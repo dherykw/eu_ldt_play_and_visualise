@@ -4,8 +4,8 @@
 
 ## General
 
-- The [Codebase Structure](./CODEBASE_STRUCTURE.md) has detailed information about how the various files in this project are structured.
-- Please ensure that any changes you make are in accordance with the [Coding Guidelines](./CODING_GUIDELINES.md) of this repository.
+- The [Codebase Structure](.\documentation\guides\CODEBASE_STRUCTURE.md) has detailed information about how the various files in this project are structured.
+- Please ensure that any changes you make are in accordance with the [Coding Guidelines](.\documentation\guides\CODING_GUIDELINES.md) of this repository.
 
 ## Submitting changes
 
@@ -22,7 +22,7 @@
   - Use one branch per fix / feature
 3. Commit your changes
   - Please provide a git message that explains what you've done
-  - Please make sure your commits follow the [Coding Guidelines](./CODING_GUIDELINES.md)
+  - Please make sure your commits follow the [Coding Guidelines](.\documentation\guides\CODING_GUIDELINES.md)
   - Commit to the cloned repository
   - Example:
     ````

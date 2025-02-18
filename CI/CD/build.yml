@@ -11,23 +11,8 @@ jobs:
     vmImage: ubuntu-latest
 
   steps:
-  - script: |
-      # Set up CURL headers + URI
-      headers="Authorization: Bearer $(System.AccessToken)"
-      uri="$(System.TeamFoundationServerUri)$(System.TeamProject)/_apis/build/builds/$(Build.BuildId)/changes"
-      
-      # Set count of changes in this Push to the ChangesCount variable
-      ChangesCount=$(echo $(curl -sSL -H "$headers" "$uri") | jq '.count')
-
-      # If PR, add 1 to ChangesCount.
-      if [ "$(Build.Reason)" == "PullRequest" ]; then ChangesCount=$(($ChangesCount+1)); fi
-
-      # Export ChangesCount variable for use in other steps
-      echo "##vso[task.setvariable variable=ChangesCount]$(echo $ChangesCount )"
-    displayName: "Calculate number of changes"
-    
   - checkout: self
-    fetchDepth: $(ChangesCount)
+    fetchDepth: 0
     displayName: "Checkout Git repository changes"
 
   - script: |

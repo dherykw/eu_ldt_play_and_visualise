@@ -13,9 +13,9 @@ jobs:
   steps:
   - checkout: self
     fetchDepth: 0
-    displayName: "Checkout Git repository changes"
+    displayName: "Checkout Git repository"
 
   - script: |
       docker run --rm -v "$(pwd)":/tmp ghcr.io/trufflesecurity/trufflehog:latest \
       --only-verified --fail --no-update git file:///tmp/
-    displayName: "Run TruffleHog for the changes"
+    displayName: "Run TruffleHog"

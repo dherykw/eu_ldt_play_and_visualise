@@ -28,10 +28,15 @@ This proyect codebase follows a [monorepo](https://monorepo.tools/) apprach with
 │   └── ☁️ variables.tf                             # Variable declarations (different values depending of the environment)  
 │  
 │── 📂 frontend/                                    # Frontend application  
+│   ├── 📂 public/                                  # Static files of the application  
+│   │   └── 📂 assets/                              # Asset files  
+│   │       └── 📂 icons/                           # Icons  
+│   │           └── 🖼️ favicon.ico                  # Web favicon  
+│   │  
 │   ├── 📂 src/                                     # Source code of the frontend application  
 │   │   ├── 📂 assets/                              # Asset files  
 │   │   │   ├── 📂 images/                          # Images  
-│   │   │   │   ├── 🖼️ favicon.png                  # Tool favicon  
+│   │   │   │   ├── 🖼️ logo.png                     # Tool logo  
 │   │   │   │   └── ...  
 │   │   │   │  
 │   │   │   ├── 📂 locales/                         # I18n localizations  
@@ -49,8 +54,8 @@ This proyect codebase follows a [monorepo](https://monorepo.tools/) apprach with
 │   │   │   ├── 🎨 App.tsx                          # App component 
 │   │   │   └── ...  
 │   │   │  
-│   │   ├── index.html                              # Base html frame
-│   │   └── main.ts                                 # App configuration and start (entry point of the frontend)  
+│   │   └── index.tsx                               # Index configuration and start  
+│   ├── index.html                                  # Base html frame (entry point of the frontend)  
 │   │  
 │   ├── 📂 tests/                                   # Tests that only require to build the frontend application to be runned (L0-L1)  
 │   │   ├── 📂 unit/                                # Unit tests (both sociable and solitary) - Verify that each individual module works correctly  

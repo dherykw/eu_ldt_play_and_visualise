@@ -1,5 +1,5 @@
 {
-  "name": "ldt_play_and_visualise_frontend",
+  "name": "eu-ldt-play-and-visualise-frontend",
   "private": true,
   "version": "0.0.0",
   "type": "module",
@@ -11,7 +11,6 @@
     "format": "prettier --write .",
     "lint": "eslint .",
     "unittest": "echo \"Error: no test specified\" && exit 1",
-    "prepare": "husky",
     "net": "vite --host",
     "sass": "sass --no-source-map --watch src/:public/"
   },
@@ -57,7 +56,6 @@
     "eslint-plugin-react-hooks": "^5.1.0",
     "eslint-plugin-react-refresh": "^0.4.19",
     "globals": "^15.15.0",
-    "husky": "^9.1.7",
     "jiti": "^2.4.2",
     "npm-run-all": "^4.1.5",
     "prettier": "^3.5.1",
@@ -65,7 +63,7 @@
     "typescript": "~5.7.3",
     "typescript-eslint": "^8.24.1",
     "vite": "^6.1.1"
-  },  
+  },
   "overrides": {
     "vite": {
       "esbuild": "^0.25.0"

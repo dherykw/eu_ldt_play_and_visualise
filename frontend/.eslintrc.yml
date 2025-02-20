@@ -30,5 +30,4 @@ settings:
   react:
     version: detect
 ignorePatterns:
-  - src/**/*.test.ts
-  - src/frontend/generated/*
+  - vite.config.ts

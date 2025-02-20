@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import LogoURL from '../assets/images/logo.png';
 import '../assets/styles/App.css';
 
-const App: React.FC = () => {
+const App: React.FC = function app() {
   const [count, setCount] = useState(0);
 
   return (
@@ -20,6 +20,6 @@ const App: React.FC = () => {
       </div>
     </div>
   );
-}
+};
 
 export default App;

@@ -26,9 +26,10 @@ rules:
   react/jsx-uses-react: off
   react/jsx-props-no-spreading: warn
   react/no-unescaped-entities: off
+  react/jsx-one-expression-per-line: off
 settings:
   react:
     version: detect
 ignorePatterns:
-  - src/**/*.test.ts
-  - src/frontend/generated/*
+  - dist/*
+  - vite.config.ts

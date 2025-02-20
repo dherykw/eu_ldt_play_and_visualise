@@ -60,7 +60,7 @@ This proyect codebase follows a [monorepo](https://monorepo.tools/) apprach with
 │   ├── 📂 tests/                                   # Tests that only require to build the frontend application to be runned (L0-L1)  
 │   │   ├── 📂 unit/                                # Unit tests (both sociable and solitary) - Verify that each individual module works correctly  
 │   │   │   ├── 📂 components/                      # Unit tests related to React components  
-│   │   │   │   ├── 🧪 App.test.ts                  # Unit tests for the App component  
+│   │   │   │   ├── 🧪 App.test.tsx                 # Unit tests for the App component  
 │   │   │   │   └── ...  
 │   │   │   └── ...  
 │   │   │ 

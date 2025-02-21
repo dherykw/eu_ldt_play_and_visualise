@@ -1,0 +1,82 @@
+pr: 
+- main 
+
+trigger: 
+- main
+
+jobs:
+- job: SecretsCheck
+  displayName: "Check for sensitive information in the repository (TruffleHog)"
+  pool:
+    vmImage: ubuntu-latest
+
+  steps:
+  - checkout: self
+    fetchDepth: 0
+    displayName: "Checkout Git repository"
+
+  - script: |
+      docker run --rm -v "$(pwd)":/tmp ghcr.io/trufflesecurity/trufflehog:latest \
+      --only-verified --fail --no-update git file:///tmp/
+    displayName: "Run TruffleHog"
+
+- job: Build
+  displayName: "Build the tool"
+  pool:
+    vmImage: ubuntu-latest
+
+  steps:
+  - checkout: self
+    displayName: "Checkout Git repository"
+
+  - task: UseNode@1
+    inputs:
+      version: '>=22.14.0'
+    displayName: "Install Node.js"
+
+#  - task: SonarQubePrepare@7
+#    displayName: "Prepeare SonarQube analysis"
+#    inputs:
+#      SonarQube: 'https://172.211.173.107:9000'
+#      scannerMode: 'cli'
+#      configMode: 'file'
+#      configFile: 'sonar-project.properties'
+
+  - script: |
+       npm install --legacy-peer-deps
+    displayName: "Install tool dependencies"
+
+  - script: |
+      npm run lint
+    displayName: "Run the linter (for each microservice)"
+
+  - script: |
+      npm run build
+    displayName: "Build all microservices"
+
+  - script: |
+      npm run tests
+    displayName: "Run the unit and integration tests (for each microservice)"
+
+#  - task: SonarQubeAnalyze@7
+#    inputs:
+#      jdkversion: 'JAVA_HOME_17_X64'
+
+#  - task: SonarQubePublish@7
+#    inputs:
+#      pollingTimeoutSec: '300'
+
+  - task: PublishTestResults@2
+    displayName: 'Publish unit and integration test results'
+    inputs:
+      testResultsFormat: 'JUnit'
+      testResultsFiles: '$(System.DefaultWorkingDirectory)/reports/**/*.junit.xml'
+      mergeTestResults: true
+      testRunTitle: 'Unit and integration tests'
+      failTaskOnFailedTests: true
+
+  - task: PublishCodeCoverageResults@2
+    displayName: 'Publish code coverage from unit and integration tests (for each microservice)'
+    inputs:
+      summaryFileLocation: '$(System.DefaultWorkingDirectory)/coverage/**/cobertura-coverage.xml'
+      failIfCoverageEmpty: true

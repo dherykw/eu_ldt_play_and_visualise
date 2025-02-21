@@ -117,6 +117,9 @@
 
 ### JavaScript/TypeScript ###
 ## Node.js & React ##
+# Package lockfiles
+**/package-lock.json
+
 # Logs
 **/logs
 **/*.log

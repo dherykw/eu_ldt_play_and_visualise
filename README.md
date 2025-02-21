@@ -140,7 +140,7 @@ npm run lint
 Run deployable-wise unit and integration tests:
 
 ```sh
-npm run test
+npm run tests
 ```
 
 Or individually:

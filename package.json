@@ -7,7 +7,7 @@
     "start": "npm run  start --workspaces",
     "dev": "npm run  dev --workspaces",
     "lint": "npm run lint --workspaces",
-    "test": "npm run test --workspaces",
+    "tests": "npm run tests --workspaces",
     "unit": "npm run unit --workspaces",
     "integration": "npm run integration --workspaces",
     "spec": "npm-run-all acceptance contract performance",

@@ -7,7 +7,7 @@
     "start": "serve -s dist -l tcp://0.0.0.0:8080",
     "dev": "npm-run-all --parallel net sass",
     "build": "tsc -b && vite build",
-    "test": "jest",
+    "tests": "jest",
     "format": "prettier --write .",
     "lint": "eslint .",
     "lint-fix": "eslint . --fix",

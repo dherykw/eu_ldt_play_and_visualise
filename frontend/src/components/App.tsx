@@ -1,10 +1,12 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import LogoURL from '../assets/images/logo.png';
+
 import '../assets/styles/App.css';
 
 const App: React.FC = function app() {
   const [count, setCount] = useState(0);
-
+  const { t } = useTranslation();
   return (
     <div className="App">
       <div className="Logo">
@@ -15,7 +17,7 @@ const App: React.FC = function app() {
       <h1>EU LDT Play & Visualise (Vite + React)</h1>
       <div className="card">
         <button onClick={() => setCount((newCount) => newCount + 1)} type="button">
-          count is {count}
+          {t('count_is', { count })}
         </button>
       </div>
     </div>

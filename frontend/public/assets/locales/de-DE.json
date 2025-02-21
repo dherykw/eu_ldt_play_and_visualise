@@ -1,0 +1,5 @@
+{
+    "count_is_zero": "Der Zähler wurde {{count}} Mal gedrückt",
+    "count_is_one": "Der Zähler wurde {{count}} Mal gedrückt",
+    "count_is_other": "Der Zähler wurde {{count}} Mal gedrückt"
+}

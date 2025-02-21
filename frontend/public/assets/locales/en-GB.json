@@ -1,0 +1,5 @@
+{
+    "count_is_zero": "The count has been clicked {{count}} times",
+    "count_is_one": "The count has been clicked {{count}} time",
+    "count_is_other": "The count has been clicked {{count}} times"
+}

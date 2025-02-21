@@ -34,6 +34,14 @@ jobs:
       version: '>=22.14.0'
     displayName: "Install Node.js"
 
+  - task: SonarQubePrepare@7
+    displayName: "Prepeare SonarQube analysis"
+    inputs:
+      SonarQube: 'https://172.211.173.107:9000'
+      scannerMode: 'cli'
+      configMode: 'file'
+      configFile: 'sonar-project.properties'
+
   - script: |
        npm install --legacy-peer-deps
     displayName: "Install tool dependencies"
@@ -49,6 +57,14 @@ jobs:
   - script: |
       npm run tests
     displayName: "Run the unit and integration tests (for each microservice)"
+
+  - task: SonarQubeAnalyze@7
+    inputs:
+      jdkversion: 'JAVA_HOME_17_X64'
+
+  - task: SonarQubePublish@7
+    inputs:
+      pollingTimeoutSec: '300'
 
   - task: PublishTestResults@2
     displayName: 'Publish unit and integration test results'

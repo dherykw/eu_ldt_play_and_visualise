@@ -108,7 +108,7 @@ You will need to have installed:
 2. Install the dependences of all components.
 
 ```sh
-npm install
+npm install --legacy-peer-deps
 ```
 
 3. Build all components.

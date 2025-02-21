@@ -150,6 +150,10 @@
 **/coverage
 **/*.lcov
 
+# Test report directory used by tools like junit
+**/reports
+**/*.junit.xml
+
 # nyc test coverage
 **/.nyc_output
 

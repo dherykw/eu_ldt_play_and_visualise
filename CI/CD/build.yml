@@ -35,6 +35,7 @@ jobs:
     displayName: "Install Node.js"
 
   - script: |
+      npm i -g npm@latest
       npm install --legacy-peer-deps
     displayName: "Install tool dependencies"
 

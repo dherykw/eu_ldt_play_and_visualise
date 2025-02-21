@@ -31,7 +31,7 @@ jobs:
 
   - task: UseNode@1
     inputs:
-      versionSpec: '>=22.14.0'
+      versionSpec: '22.14'
     displayName: "Install Node.js"
 
   - script: |

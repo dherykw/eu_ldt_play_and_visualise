@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import LogoURL from '../assets/images/logo.png';
 import '../assets/styles/App.css';
 
+var unused
+
 const App: React.FC = function app() {
   const [count, setCount] = useState(0);
 

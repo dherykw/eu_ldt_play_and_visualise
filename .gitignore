@@ -117,6 +117,9 @@
 
 ### JavaScript/TypeScript ###
 ## Node.js & React ##
+# Package lockfiles
+**/package-lock.json
+
 # Logs
 **/logs
 **/*.log
@@ -150,6 +153,10 @@
 # Coverage directory used by tools like istanbul
 **/coverage
 **/*.lcov
+
+# Test report directory used by tools like junit
+**/reports
+**/*.junit.xml
 
 # nyc test coverage
 **/.nyc_output

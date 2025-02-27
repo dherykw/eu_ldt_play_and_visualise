@@ -38,15 +38,8 @@ jobs:
     inputs:
       SonarQube: 'EU-LDT-Toolbox-Sonarqube'
       scannerMode: 'cli'
-      configMode: 'manual'
-      cliProjectKey: 'EU_LDT_Play_and_Visualise_EU_LDT_Play_and_Visualise_AZU8vwkHoX-g5gJeRIOp'
-      cliProjectName: 'EU_LDT_Play_and_Visualise'
-      cliSources: 'tool10-backend'
-      extraProperties: |
-        # Additional properties that will be passed to the scanner,
-        # Put one key=value per line, example:
-        # sonar.exclusions=**/*.bin
-        sonar.projectKey=EU_LDT_Play_and_Visualise_EU_LDT_Play_and_Visualise_AZU8vwkHoX-g5gJeRIOp
+      configMode: 'file'
+      configFile: 'sonar-project.properties'
 
   - script: |
        npm install --legacy-peer-deps

@@ -134,8 +134,9 @@
 **/*.back.*
 
 # React public files (generated when building)
-**/public/*
-!**/public/icons/*
+#**/public/*
+!**/public/assets/locales/*.json
+!**/public/assets/icons/
 
 # Diagnostic reports (https://nodejs.org/api/report.html)
 **/report.[0-9]*.[0-9]*.[0-9]*.[0-9]*.json

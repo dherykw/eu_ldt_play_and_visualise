@@ -88,7 +88,7 @@ This proyect codebase follows a [monorepo](https://monorepo.tools/) apprach with
 │   │   │   ├── 📄 map.controller.ts                # Controller for the map's requests  
 │   │   │   └── ...  
 │   │   │  
-│   │   ├── 📂 middlewares/                         # Source code for the different middlewares  
+│   │   ├── 📂 plugins/                         # Source code for the different middlewares  
 │   │   │   ├── 📄 authentication.ts                # Middleware for authentication  
 │   │   │   ├── 📄 error-handler.ts                 # Middleware for handling the errors  
 │   │   │   └── ...  
@@ -191,7 +191,6 @@ This proyect codebase follows a [monorepo](https://monorepo.tools/) apprach with
 │── ⬇️ CONTRIBUTORS.md                              # Documentation regarding the people that have contributed to the project  
 │── 🧱 CREDITS.pdf                                  # Software Bill of Materials (SBoM)  
 │── 🔑 LICENSE                                      # License of the project  
-│── 🐳 docker-compose.yml                           # Monorepo container orchestration  
 ├── 📦 package.json                                 # Monorepo information, dependencies, and scripts  
 └── 🛈  README.md                                    # General introduction  
 ```

@@ -1,8 +1,9 @@
-pr: 
-- main 
 
-trigger: 
-- main
+##trigger: 
+##- main
+
+##pr: 
+##- main 
 
 jobs:
 - job: SecretsCheck
@@ -35,9 +36,8 @@ jobs:
     displayName: "Install Node.js"
 
 #  - task: SonarQubePrepare@7
-#    displayName: "Prepeare SonarQube analysis"
 #    inputs:
-#      SonarQube: 'https://172.211.173.107:9000'
+#      SonarQube: 'EU-LDT-Toolbox-Sonarqube'
 #      scannerMode: 'cli'
 #      configMode: 'file'
 #      configFile: 'sonar-project.properties'
@@ -58,13 +58,17 @@ jobs:
       npm run tests
     displayName: "Run the unit and integration tests (for each microservice)"
 
-#  - task: SonarQubeAnalyze@7
-#    inputs:
-#      jdkversion: 'JAVA_HOME_17_X64'
-
-#  - task: SonarQubePublish@7
-#    inputs:
-#      pollingTimeoutSec: '300'
+  - task: JavaToolInstaller@1
+    inputs:
+      versionSpec: '21'
+      jdkArchitectureOption: 'x64'
+      jdkSourceOption: 'PreInstalled'
+##  - task: SonarQubeAnalyze@7
+##    inputs:
+##      jdkversion: 'JAVA_HOME_21_X64'
+##  - task: SonarQubePublish@7
+##    inputs:
+##      pollingTimeoutSec: '300'
 
   - task: PublishTestResults@2
     displayName: 'Publish unit and integration test results'

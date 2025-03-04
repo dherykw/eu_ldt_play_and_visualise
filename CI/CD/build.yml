@@ -1,8 +1,9 @@
-pr: 
-- main 
 
-trigger: 
-- main
+##trigger: 
+##- main
+
+##pr: 
+##- main 
 
 jobs:
 - job: SecretsCheck

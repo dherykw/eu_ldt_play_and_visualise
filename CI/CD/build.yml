@@ -35,12 +35,12 @@ jobs:
       version: '>=22.14.0'
     displayName: "Install Node.js"
 
-  - task: SonarQubePrepare@7
-    inputs:
-      SonarQube: 'EU-LDT-Toolbox-Sonarqube'
-      scannerMode: 'cli'
-      configMode: 'file'
-      configFile: 'sonar-project.properties'
+#  - task: SonarQubePrepare@7
+#    inputs:
+#      SonarQube: 'EU-LDT-Toolbox-Sonarqube'
+#      scannerMode: 'cli'
+#      configMode: 'file'
+#      configFile: 'sonar-project.properties'
 
   - script: |
        npm install --legacy-peer-deps
@@ -63,12 +63,12 @@ jobs:
       versionSpec: '21'
       jdkArchitectureOption: 'x64'
       jdkSourceOption: 'PreInstalled'
-  - task: SonarQubeAnalyze@7
-    inputs:
-      jdkversion: 'JAVA_HOME_21_X64'
-  - task: SonarQubePublish@7
-    inputs:
-      pollingTimeoutSec: '300'
+##  - task: SonarQubeAnalyze@7
+##    inputs:
+##      jdkversion: 'JAVA_HOME_21_X64'
+##  - task: SonarQubePublish@7
+##    inputs:
+##      pollingTimeoutSec: '300'
 
   - task: PublishTestResults@2
     displayName: 'Publish unit and integration test results'

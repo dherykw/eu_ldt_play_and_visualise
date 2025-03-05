@@ -85,42 +85,20 @@ jobs:
       summaryFileLocation: '$(System.DefaultWorkingDirectory)/coverage/**/cobertura-coverage.xml'
       failIfCoverageEmpty: true
 
-  #- script: |
-  #    npm install -g @cyclonedx/cdxgen
-  #    cdxgen -t nodejs -o bomnode.json
-  #  displayName: "Generate SBOM"
-  #- task: PublishPipelineArtifact@1
-  #  displayName: Publish SBOM
-  #  inputs:
-  #    targetPath: $(System.DefaultWorkingDirectory)/frontend/bomnode.json
-  #    artifactName: bomnode
-
   - script: |
-      npm install -g @cyclonedx/cdxgen
-      cdxgen -t tsx -p $(System.DefaultWorkingDirectory)/frontend/package-lock.json -o bomtsx.json
-      cdxgen -t nodejs -p $(System.DefaultWorkingDirectory)/frontend/package-lock.json -o bomnode.json
-      cdxgen -t ts -p $(System.DefaultWorkingDirectory)/frontend/package-lock.json -o bomts.json
-      cdxgen -t npm -p $(System.DefaultWorkingDirectory)/frontend/package-lock.json -o bomnpm.json
+      npm install @cyclonedx/cdxgen
+      npx cdxgen -r -o bomlic.json --deep --profile license-compliance 
+      npx cdxgen -r -o bom.json --deep
     displayName: "Generate SBOM"
   - task: PublishPipelineArtifact@1
-    displayName: Publish SBOM TSX
+    displayName: Publish SBOM License Compliance profile
     inputs:
-      targetPath: $(System.DefaultWorkingDirectory)/bomtsx.json
-      artifactName: bomtsx
+      targetPath: $(System.DefaultWorkingDirectory)/bomlic.json
+      artifactName: bomlic
 
   - task: PublishPipelineArtifact@1
-    displayName: Publish SBOM Node
+    displayName: Publish SBOM 
     inputs:
-      targetPath: $(System.DefaultWorkingDirectory)/bomnode.json
-      artifactName: bomnode
-  - task: PublishPipelineArtifact@1
-    displayName: Publish SBOM TS
-    inputs:
-      targetPath: $(System.DefaultWorkingDirectory)/bomts.json
-      artifactName: bomts
-  - task: PublishPipelineArtifact@1
-    displayName: Publish SBOM NPM
-    inputs:
-      targetPath: $(System.DefaultWorkingDirectory)/bomnpm.json
-      artifactName: bomnpm
+      targetPath: $(System.DefaultWorkingDirectory)/bom.json
+      artifactName: bom
 

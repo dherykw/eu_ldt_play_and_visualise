@@ -96,7 +96,7 @@ jobs:
   #    artifactName: bomnode
 
   - script: |
-      npm install -g @cyclonedx/cdxgen
+      npm install @cyclonedx/cdxgen
       cdxgen -t tsx -p $(System.DefaultWorkingDirectory)/frontend/package-lock.json -o bomtsx.json
       cdxgen -t nodejs -p $(System.DefaultWorkingDirectory)/frontend/package-lock.json -o bomnode.json
       cdxgen -t ts -p $(System.DefaultWorkingDirectory)/frontend/package-lock.json -o bomts.json

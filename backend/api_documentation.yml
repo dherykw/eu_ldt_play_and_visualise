@@ -1,0 +1,11 @@
+swagger: '2.0'
+info:
+  version: 9.4.2
+  title: '@fastify/swagger'
+definitions: {}
+paths:
+  /api/dummy:
+    get:
+      responses:
+        '200':
+          description: Default Response

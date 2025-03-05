@@ -85,9 +85,9 @@ jobs:
       summaryFileLocation: '$(System.DefaultWorkingDirectory)/coverage/**/cobertura-coverage.xml'
       failIfCoverageEmpty: true
 
-  - script:
-      cd frontend \
-      npm install -g @cyclonedx/cdxgen \
+  - script: |
+      cd frontend
+      npm install -g @cyclonedx/cdxgen
       cdxgen -t typescript -o bom.json
     displayName: "Generate SBOM"
   - task: PublishPipelineArtifact@1

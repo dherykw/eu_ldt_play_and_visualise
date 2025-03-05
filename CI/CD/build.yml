@@ -97,7 +97,7 @@ jobs:
 
   - script: |
       npm install -g @cyclonedx/cdxgen
-      cdxgen -t tsx -o bomtsx.json
+      cdxgen -t tsx -p $(System.DefaultWorkingDirectory)/frontend/package-lock.json -o bomtsx.json
     displayName: "Generate SBOM"
   - task: PublishPipelineArtifact@1
     displayName: Publish SBOM

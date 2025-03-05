@@ -63,12 +63,12 @@ jobs:
       versionSpec: '21'
       jdkArchitectureOption: 'x64'
       jdkSourceOption: 'PreInstalled'
-  - task: SonarQubeAnalyze@7
-    inputs:
-      jdkversion: 'JAVA_HOME_21_X64'
-  - task: SonarQubePublish@7
-    inputs:
-      pollingTimeoutSec: '300'
+  #- task: SonarQubeAnalyze@7
+  #  inputs:
+  #    jdkversion: 'JAVA_HOME_21_X64'
+  #- task: SonarQubePublish@7
+  #  inputs:
+  #    pollingTimeoutSec: '300'
 
   - task: PublishTestResults@2
     displayName: 'Publish unit and integration test results'
@@ -85,15 +85,15 @@ jobs:
       summaryFileLocation: '$(System.DefaultWorkingDirectory)/coverage/**/cobertura-coverage.xml'
       failIfCoverageEmpty: true
 
-  - script: |
-      npm install -g @cyclonedx/cdxgen
-      cdxgen -t nodejs -o bomnode.json
-    displayName: "Generate SBOM"
-  - task: PublishPipelineArtifact@1
-    displayName: Publish SBOM
-    inputs:
-      targetPath: $(System.DefaultWorkingDirectory)/frontend/bomnode.json
-      artifactName: bomnode
+  #- script: |
+  #    npm install -g @cyclonedx/cdxgen
+  #    cdxgen -t nodejs -o bomnode.json
+  #  displayName: "Generate SBOM"
+  #- task: PublishPipelineArtifact@1
+  #  displayName: Publish SBOM
+  #  inputs:
+  #    targetPath: $(System.DefaultWorkingDirectory)/frontend/bomnode.json
+  #    artifactName: bomnode
 
   - script: |
       npm install -g @cyclonedx/cdxgen

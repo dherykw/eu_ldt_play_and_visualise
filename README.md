@@ -108,7 +108,7 @@ You will need to have installed:
 2. Install the dependences of all components.
 
 ```sh
-npm install
+npm install --legacy-peer-deps
 ```
 
 3. Build all components.
@@ -140,7 +140,7 @@ npm run lint
 Run deployable-wise unit and integration tests:
 
 ```sh
-npm run test
+npm run tests
 ```
 
 Or individually:

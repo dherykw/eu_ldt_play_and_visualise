@@ -2,7 +2,7 @@
   "preset": "ts-jest",
   "testEnvironment": "jest-environment-jsdom",
   "testMatch": ["**/?(*.)+(test).[tj]s?(x)"],
-  "moduleFileExtensions": ["js", "json", "ts", "tsx"],
+  "moduleFileExtensions": ["js", "jsx", "ts", "tsx"],
   "rootDir": ".",
   "transform": {
     "^.+\\.(ts|tsx)$": [
@@ -15,5 +15,13 @@
   "moduleNameMapper": {
     "^.+\\.(jpg|jpeg|gif|png|mp4|mkv|avi|webm|swf|wav|mid)$": "jest-static-stubs/$1",
     "\\.(css|less|sass|scss)$": "identity-obj-proxy"
-  }
+  },
+  "reporters": [
+    "default",
+    ["jest-junit", {"outputDirectory": "../reports/", "outputName": "frontend.junit.xml"}]
+  ],
+  "collectCoverage": true,
+  "coverageReporters": ["cobertura", "lcov", ["text", {"skipFull": true}]],
+  "collectCoverageFrom": ["src/**/*.{js,jsx,ts,tsx}", "!src/**/*.d.ts"],
+  "coverageDirectory": "../coverage/frontend/"
 }

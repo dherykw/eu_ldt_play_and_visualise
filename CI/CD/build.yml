@@ -1,0 +1,127 @@
+
+##trigger: 
+##- main
+
+##pr: 
+##- main 
+
+jobs:
+- job: SecretsCheck
+  displayName: "Check for sensitive information in the repository (TruffleHog)"
+  pool:
+    vmImage: ubuntu-latest
+
+  steps:
+  - checkout: self
+    fetchDepth: 0
+    displayName: "Checkout Git repository"
+
+  - script: |
+      docker run --rm -v "$(pwd)":/tmp ghcr.io/trufflesecurity/trufflehog:latest \
+      --only-verified --fail --no-update git file:///tmp/
+    displayName: "Run TruffleHog"
+
+- job: Build
+  displayName: "Build the tool"
+  pool:
+    vmImage: ubuntu-latest
+
+  steps:
+  - checkout: self
+    displayName: "Checkout Git repository"
+
+  - task: UseNode@1
+    inputs:
+      version: '>=22.14.0'
+    displayName: "Install Node.js"
+
+  - task: SonarQubePrepare@7
+    inputs:
+      SonarQube: 'EU-LDT-Toolbox-Sonarqube'
+      scannerMode: 'cli'
+      configMode: 'file'
+      configFile: 'sonar-project.properties'
+
+  - script: |
+       npm install --legacy-peer-deps
+    displayName: "Install tool dependencies"
+
+  - script: |
+      npm run lint
+    displayName: "Run the linter (for each microservice)"
+
+  - script: |
+      npm run build
+    displayName: "Build all microservices"
+
+  - script: |
+      npm run tests
+    displayName: "Run the unit and integration tests (for each microservice)"
+
+  - task: JavaToolInstaller@1
+    inputs:
+      versionSpec: '21'
+      jdkArchitectureOption: 'x64'
+      jdkSourceOption: 'PreInstalled'
+  - task: SonarQubeAnalyze@7
+    inputs:
+      jdkversion: 'JAVA_HOME_21_X64'
+  - task: SonarQubePublish@7
+    inputs:
+      pollingTimeoutSec: '300'
+
+  - task: PublishTestResults@2
+    displayName: 'Publish unit and integration test results'
+    inputs:
+      testResultsFormat: 'JUnit'
+      testResultsFiles: '$(System.DefaultWorkingDirectory)/reports/**/*.junit.xml'
+      mergeTestResults: true
+      testRunTitle: 'Unit and integration tests'
+      failTaskOnFailedTests: true
+
+  - task: PublishCodeCoverageResults@2
+    displayName: 'Publish code coverage from unit and integration tests (for each microservice)'
+    inputs:
+      summaryFileLocation: '$(System.DefaultWorkingDirectory)/coverage/**/cobertura-coverage.xml'
+      failIfCoverageEmpty: true
+
+  - script: |
+      npm install -g @cyclonedx/cdxgen
+      cdxgen -t nodejs -o bomnode.json
+    displayName: "Generate SBOM"
+  - task: PublishPipelineArtifact@1
+    displayName: Publish SBOM
+    inputs:
+      targetPath: $(System.DefaultWorkingDirectory)/frontend/bomnode.json
+      artifactName: bomnode
+
+  - script: |
+      npm install -g @cyclonedx/cdxgen
+      cdxgen -t tsx -o bomtsx.json
+    displayName: "Generate SBOM"
+  - task: PublishPipelineArtifact@1
+    displayName: Publish SBOM
+    inputs:
+      targetPath: $(System.DefaultWorkingDirectory)/frontend/bomtsx.json
+      artifactName: bomtsx
+
+  - script: | 
+      npm install -g @cyclonedx/cdxgen
+      cdxgen -t ts -o bomts.json
+    displayName: "Generate SBOM"
+  - task: PublishPipelineArtifact@1
+    displayName: Publish SBOM
+    inputs:
+      targetPath: $(System.DefaultWorkingDirectory)/frontend/bomts.json
+      artifactName: bomts
+
+  - script: |
+      npm install -g @cyclonedx/cdxgen
+      cdxgen -t npm -o bomnpm.json
+    displayName: "Generate SBOM"
+  - task: PublishPipelineArtifact@1
+    displayName: Publish SBOM
+    inputs:
+      targetPath: $(System.DefaultWorkingDirectory)/frontend/bomnpm.json
+      artifactName: bomnpm
+

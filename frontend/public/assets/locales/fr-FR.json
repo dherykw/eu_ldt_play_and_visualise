@@ -1,0 +1,8 @@
+{
+    "app": {
+        "change_language": "Changer de langue",
+        "count_is_zero": "Le compteur a été pressé {{count}} fois",
+        "count_is_one": "Le compteur a été pressé {{count}} fois",
+        "count_is_other": "Le compteur a été pressé {{count}} fois"
+    }
+}

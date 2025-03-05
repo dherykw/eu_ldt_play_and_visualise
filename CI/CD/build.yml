@@ -96,11 +96,11 @@ jobs:
   #    artifactName: bomnode
 
   - script: |
-      npm install @cyclonedx/cdxgen
-      npx run cdxgen -t tsx -p $(System.DefaultWorkingDirectory)/frontend/package-lock.json -o bomtsx.json
-      npx run cdxgen -t nodejs -p $(System.DefaultWorkingDirectory)/frontend/package-lock.json -o bomnode.json
-      npx run cdxgen -t ts -p $(System.DefaultWorkingDirectory)/frontend/package-lock.json -o bomts.json
-      npx run cdxgen -t npm -p $(System.DefaultWorkingDirectory)/frontend/package-lock.json -o bomnpm.json
+      npm install -g @cyclonedx/cdxgen
+      cdxgen -t tsx -p $(System.DefaultWorkingDirectory)/frontend/package-lock.json -o bomtsx.json
+      cdxgen -t nodejs -p $(System.DefaultWorkingDirectory)/frontend/package-lock.json -o bomnode.json
+      cdxgen -t ts -p $(System.DefaultWorkingDirectory)/frontend/package-lock.json -o bomts.json
+      cdxgen -t npm -p $(System.DefaultWorkingDirectory)/frontend/package-lock.json -o bomnpm.json
     displayName: "Generate SBOM"
   - task: PublishPipelineArtifact@1
     displayName: Publish SBOM TSX

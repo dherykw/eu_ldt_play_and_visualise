@@ -5,7 +5,7 @@ import { FastifyRequest, FastifyReply } from 'fastify';
 
 export default fp(async (fastify: FastifyInstance) => {
   fastify.register(fastifyJwt, {
-    secret: process.env.JWT_SECRET || 'supersecretkey', // Usa variables de entorno en producción
+    secret: process.env.JWT_SECRET || 'supersecretkey',
   });
 
 interface AuthRequest extends FastifyRequest {

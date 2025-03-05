@@ -10,13 +10,11 @@ export const umzug = new Umzug({
   logger: console,
 });
 
-// Función para ejecutar las migraciones pendientes
 export const runMigrations = async () => {
   await umzug.up();
   console.log("Migrations executed successfully");
 };
 
-// Función para revertir la última migración
 export const downMigration = async () => {
   await umzug.down();
   console.log("Last migration reverted successfully");

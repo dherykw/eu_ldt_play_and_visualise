@@ -5,7 +5,7 @@ import authPlugin from './auth';
 export async function registerPlugins(server: FastifyInstance) {
   // CORS
   await server.register(cors, {
-    origin: true, // Permitir cualquier origen, ajústalo según tus necesidades
+    origin: true,
     credentials: true,
   });
 

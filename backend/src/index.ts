@@ -8,21 +8,18 @@ import yaml from 'js-yaml';
 const server = fastify({ logger: true });
 
 (async () => {
-  // Registrar plugins
   await registerPlugins(server);
 
-  // Registrar rutas después de cargar plugins
   await server.register(dummyRoutes, { prefix: '/api' });
 
-  // Configurar la aplicación
   config(server);
 
-  // Fastify
+  // Fastify API Documentation File Generation
   server.ready((err) => {
     if (err) throw err;
-    // Obtiene el esquema OpenAPI generado
+    
     const swaggerData = server.swagger();   
-    // Guarda el esquema en un archivo YAML  
+    
     fs.writeFileSync('./api_documentation.yml', yaml.dump(swaggerData));   
     console.log('OpenAPI YAML generado con éxito');
   });

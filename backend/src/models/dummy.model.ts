@@ -13,7 +13,6 @@ interface DummyAttributes {
   updatedAt?: Date;
 }
 
-// Opcional, ya que `id`, `createdAt` y `updatedAt` se generan automáticamente
 interface DummyCreationAttributes extends Optional<DummyAttributes, "id" | "createdAt" | "updatedAt"> {}
 
 export class Dummy extends Model<DummyAttributes, DummyCreationAttributes> implements DummyAttributes {
@@ -46,7 +45,7 @@ export class Dummy extends Model<DummyAttributes, DummyCreationAttributes> imple
       {
         sequelize,
         tableName: "dummy",
-        timestamps: true, // Habilita createdAt y updatedAt
+        timestamps: true,
       }
     );
   }

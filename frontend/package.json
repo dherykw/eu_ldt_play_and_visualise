@@ -9,8 +9,7 @@
     "build": "tsc -b && vite build",
     "test": "npm-run-all lint unit",
     "format": "prettier --write .",
-    "lint": "eslint .",
-    "lint:fix": "eslint --fix .",
+    "lint": "eslint --fix .",
     "unit": "jest",
     "net": "vite --host",
     "sass": "sass --no-source-map --watch src/:public/"

@@ -1,7 +1,7 @@
-import { QueryInterface, DataTypes } from "sequelize";
+import { QueryInterface, DataTypes } from 'sequelize';
 
 export const up = async ({ context }: { context: QueryInterface }) => {
-  await context.createTable("dummy", {
+  await context.createTable('dummy', {
     id: {
       type: DataTypes.UUID,
       primaryKey: true,
@@ -23,5 +23,5 @@ export const up = async ({ context }: { context: QueryInterface }) => {
 };
 
 export const down = async ({ context }: { context: QueryInterface }) => {
-  await context.dropTable("dummy");
+  await context.dropTable('dummy');
 };

@@ -1,6 +1,6 @@
 import { FastifyInstance } from 'fastify';
 import cors from '@fastify/cors';
-import authPlugin from './auth';
+import authPlugin from './auth.ts';
 
 export async function registerPlugins(server: FastifyInstance) {
   // CORS
@@ -12,7 +12,7 @@ export async function registerPlugins(server: FastifyInstance) {
   // Swagger
   await server.register(import('@fastify/swagger'));
   await server.register(import('@fastify/swagger-ui'), {
-      routePrefix: '/docs'
+    routePrefix: '/docs',
   });
 
   // Autenticación

@@ -1,9 +1,9 @@
-import { Umzug, SequelizeStorage } from "umzug";
-import { sequelize } from "./db";
+import { Umzug, SequelizeStorage } from 'umzug';
+import { sequelize } from './db';
 
 export const umzug = new Umzug({
   migrations: {
-    glob: "migrations/*.ts",
+    glob: 'migrations/*.ts',
   },
   context: sequelize,
   storage: new SequelizeStorage({ sequelize }),
@@ -12,10 +12,10 @@ export const umzug = new Umzug({
 
 export const runMigrations = async () => {
   await umzug.up();
-  console.log("Migrations executed successfully");
+  console.log('Migrations executed successfully');
 };
 
 export const downMigration = async () => {
   await umzug.down();
-  console.log("Last migration reverted successfully");
+  console.log('Last migration reverted successfully');
 };

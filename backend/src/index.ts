@@ -1,9 +1,9 @@
 import fastify from 'fastify';
+import fs from 'fs';
+import yaml from 'js-yaml';
 import { registerPlugins } from './plugins/index.ts';
 import { routes as dummyRoutes } from './routes/dummy.ts';
 import config from './config/index';
-import fs from 'fs';
-import yaml from 'js-yaml';
 
 const server = fastify({ logger: true });
 
@@ -17,10 +17,10 @@ const server = fastify({ logger: true });
   // Fastify API Documentation File Generation
   server.ready((err) => {
     if (err) throw err;
-    
-    const swaggerData = server.swagger();   
-    
-    fs.writeFileSync('./api_documentation.yml', yaml.dump(swaggerData));   
+
+    const swaggerData = server.swagger();
+
+    fs.writeFileSync('./api_documentation.yml', yaml.dump(swaggerData));
     console.log('OpenAPI YAML generado con éxito');
   });
 

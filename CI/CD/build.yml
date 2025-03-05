@@ -88,11 +88,44 @@ jobs:
   - script: |
       cd frontend
       npm install -g @cyclonedx/cdxgen
-      cdxgen -t typescript -o bom.json
+      cdxgen -t nodejs -o bomnode.json
     displayName: "Generate SBOM"
   - task: PublishPipelineArtifact@1
     displayName: Publish SBOM
     inputs:
-      targetPath: $(System.DefaultWorkingDirectory)/frontend/bom.json
-      artifactName: sbom
+      targetPath: $(System.DefaultWorkingDirectory)/frontend/bomnode.json
+      artifactName: bomnode
+
+  - script: |
+      cd frontend
+      npm install -g @cyclonedx/cdxgen
+      cdxgen -t tsx -o bomtsx.json
+    displayName: "Generate SBOM"
+  - task: PublishPipelineArtifact@1
+    displayName: Publish SBOM
+    inputs:
+      targetPath: $(System.DefaultWorkingDirectory)/frontend/bomtsx.json
+      artifactName: bomtsx
+
+  - script: |
+      cd frontend
+      npm install -g @cyclonedx/cdxgen
+      cdxgen -t ts -o bomts.json
+    displayName: "Generate SBOM"
+  - task: PublishPipelineArtifact@1
+    displayName: Publish SBOM
+    inputs:
+      targetPath: $(System.DefaultWorkingDirectory)/frontend/bomts.json
+      artifactName: bomts
+
+  - script: |
+      cd frontend
+      npm install -g @cyclonedx/cdxgen
+      cdxgen -t npm -o bomnpm.json
+    displayName: "Generate SBOM"
+  - task: PublishPipelineArtifact@1
+    displayName: Publish SBOM
+    inputs:
+      targetPath: $(System.DefaultWorkingDirectory)/frontend/bomnpm.json
+      artifactName: bomnpm
 

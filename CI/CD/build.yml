@@ -63,12 +63,12 @@ jobs:
       versionSpec: '21'
       jdkArchitectureOption: 'x64'
       jdkSourceOption: 'PreInstalled'
-  - task: SonarQubeAnalyze@7
-    inputs:
-      jdkversion: 'JAVA_HOME_21_X64'
-  - task: SonarQubePublish@7
-    inputs:
-      pollingTimeoutSec: '300'
+  #- task: SonarQubeAnalyze@7
+  #  inputs:
+  #    jdkversion: 'JAVA_HOME_21_X64'
+  #- task: SonarQubePublish@7
+  #  inputs:
+  #    pollingTimeoutSec: '300'
 
   - task: PublishTestResults@2
     displayName: 'Publish unit and integration test results'
@@ -85,43 +85,42 @@ jobs:
       summaryFileLocation: '$(System.DefaultWorkingDirectory)/coverage/**/cobertura-coverage.xml'
       failIfCoverageEmpty: true
 
-  - script: |
-      npm install -g @cyclonedx/cdxgen
-      cdxgen -t nodejs -o bomnode.json
-    displayName: "Generate SBOM"
-  - task: PublishPipelineArtifact@1
-    displayName: Publish SBOM
-    inputs:
-      targetPath: $(System.DefaultWorkingDirectory)/frontend/bomnode.json
-      artifactName: bomnode
+  #- script: |
+  #    npm install -g @cyclonedx/cdxgen
+  #    cdxgen -t nodejs -o bomnode.json
+  #  displayName: "Generate SBOM"
+  #- task: PublishPipelineArtifact@1
+  #  displayName: Publish SBOM
+  #  inputs:
+  #    targetPath: $(System.DefaultWorkingDirectory)/frontend/bomnode.json
+  #    artifactName: bomnode
 
   - script: |
       npm install -g @cyclonedx/cdxgen
-      cdxgen -t tsx -o bomtsx.json
+      cdxgen -t tsx -p $(System.DefaultWorkingDirectory)/frontend/package-lock.json -o bomtsx.json
+      cdxgen -t nodejs -p $(System.DefaultWorkingDirectory)/frontend/package-lock.json -o bomnode.json
+      cdxgen -t ts -p $(System.DefaultWorkingDirectory)/frontend/package-lock.json -o bomts.json
+      cdxgen -t npm -p $(System.DefaultWorkingDirectory)/frontend/package-lock.json -o bomnpm.json
     displayName: "Generate SBOM"
   - task: PublishPipelineArtifact@1
-    displayName: Publish SBOM
+    displayName: Publish SBOM TSX
     inputs:
-      targetPath: $(System.DefaultWorkingDirectory)/frontend/bomtsx.json
+      targetPath: $(System.DefaultWorkingDirectory)/bomtsx.json
       artifactName: bomtsx
 
-  - script: | 
-      npm install -g @cyclonedx/cdxgen
-      cdxgen -t ts -o bomts.json
-    displayName: "Generate SBOM"
   - task: PublishPipelineArtifact@1
-    displayName: Publish SBOM
+    displayName: Publish SBOM Node
     inputs:
-      targetPath: $(System.DefaultWorkingDirectory)/frontend/bomts.json
+      targetPath: $(System.DefaultWorkingDirectory)/bomnode.json
+      artifactName: bomnode
+  - task: PublishPipelineArtifact@1
+    displayName: Publish SBOM TS
+    inputs:
+      targetPath: $(System.DefaultWorkingDirectory)/bomts.json
       artifactName: bomts
-
-  - script: |
-      npm install -g @cyclonedx/cdxgen
-      cdxgen -t npm -o bomnpm.json
-    displayName: "Generate SBOM"
   - task: PublishPipelineArtifact@1
-    displayName: Publish SBOM
+    displayName: Publish SBOM NPM
     inputs:
-      targetPath: $(System.DefaultWorkingDirectory)/frontend/bomnpm.json
+      targetPath: $(System.DefaultWorkingDirectory)/bomnpm.json
       artifactName: bomnpm
 

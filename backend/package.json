@@ -10,7 +10,8 @@
     "lint": "eslint src/** --fix",
     "lint-staged": "lint-staged",
     "test": "jest",
-    "prepare": "husky"
+    "prepare": "husky",
+    "locust": "locust -H http://localhost:3000"
   },
   "keywords": [],
   "author": "",

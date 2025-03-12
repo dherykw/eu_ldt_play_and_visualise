@@ -7,7 +7,7 @@ name: Lot5RepoSync-Tool1
 
 # User defined parameters
 variables:
-- group: 'TOOL1 - PV - KV
+- group: 'TOOL1 - PV - KV'
 
 jobs:
 - job: MirrorRepoToLot5

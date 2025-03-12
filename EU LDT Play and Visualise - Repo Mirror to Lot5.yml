@@ -24,6 +24,6 @@ jobs:
         sourceGitRepositoryPersonalAccessToken: '$(PAT-LOT5-REPO-SYNC)'
         sourceGitRepositoryCloneDirectoryName: 'tmpDir'
         sourceVerifySSLCertificate: false
-        destinationGitRepositoryUri: 'https://@dev.azure.com/EULDT-Toolbox/EU%20LDT%20Toolbox/_git/EU%20LDT%20Play%20and%20Visualise'
+        destinationGitRepositoryUri: 'https://dev.azure.com/EULDT-Toolbox/EU%20LDT%20Toolbox/_git/EU%20LDT%20Play%20and%20Visualise'
         destinationGitRepositoryPersonalAccessToken: '$(PAT-LOT5-REPO-SYNC)'
         destinationVerifySSLCertificate: false

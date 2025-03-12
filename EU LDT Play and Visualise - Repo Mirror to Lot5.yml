@@ -1,0 +1,29 @@
+name: Lot5RepoSync-Tool1
+
+# trigger:
+#  branches:
+#    include:
+#      - main
+
+# User defined parameters
+variables:
+- group: 'TOOL1 - PV - KV'
+
+jobs:
+- job: MirrorRepoToLot5
+  displayName: MirrorRepoToLot5
+  steps:
+    - checkout: self
+      persistCredentials: true
+    - task: CmdLine@2
+      displayName: "Set Git Params"
+    - task: swellaby.mirror-git-repository.mirror-git-repository-vsts-task.mirror-git-repository-vsts-task@1
+      displayName: 'Mirror Git Repository'
+      inputs:
+        sourceGitRepositoryUri: 'https://dev.azure.com/EULDT-Toolbox/EU%20LDT%20Play%20and%20Visualise/_git/EU%20LDT%20Play%20and%20Visualise'
+        sourceGitRepositoryPersonalAccessToken: '$(PAT-LOT5-REPO-SYNC)'
+        sourceGitRepositoryCloneDirectoryName: 'tmpDir'
+        sourceVerifySSLCertificate: false
+        destinationGitRepositoryUri: 'https://@dev.azure.com/EULDT-Toolbox/EU%20LDT%20Toolbox/_git/EU%20LDT%20Play%20and%20Visualise'
+        destinationGitRepositoryPersonalAccessToken: '$(PAT-LOT5-REPO-SYNC)'
+        destinationVerifySSLCertificate: false

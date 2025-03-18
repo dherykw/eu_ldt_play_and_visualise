@@ -101,3 +101,8 @@ jobs:
       targetPath: $(System.DefaultWorkingDirectory)/bom.json
       artifactName: bom
 
+  - task: PublishPipelineArtifact@1
+    displayName: Export API documentation
+    inputs:
+      targetPath: $(System.DefaultWorkingDirectory)/backend/api_documentation.yml
+      artifactName: api_documentation

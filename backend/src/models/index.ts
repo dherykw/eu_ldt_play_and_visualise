@@ -1,8 +1,10 @@
-import { Dummy } from './dummy.model';
 import { sequelize } from '../config/db';
+import { CookiesPolicy } from './cookies-policy.model';
+import { Dummy } from './dummy.model';
 
 export const models = {
   Dummy,
+  CookiesPolicy,
 };
 
 export function initializeModels() {

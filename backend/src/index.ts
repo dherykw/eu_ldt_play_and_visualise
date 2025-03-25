@@ -1,16 +1,30 @@
 import fastify from 'fastify';
+import './types/fastify.d.ts';
 import fs from 'fs';
 import yaml from 'js-yaml';
-import { registerPlugins } from './plugins/index.ts';
-import { routes as dummyRoutes } from './routes/dummy.ts';
+import { registerPlugins } from './plugins/index';
 import config from './config/index';
+import { routes as dummyRoutes } from './routes/dummy.ts';
+import { authRoutes } from './routes/auth.routes.ts';
 
-const server = fastify({ logger: true });
+const server = fastify({
+  logger: {
+    transport: {
+      target: 'pino-pretty',
+      options: {
+        colorize: true, // Adds color to the logs
+        translateTime: 'HH:MM:ss.l', // Human-readable timestamp
+        ignore: 'pid,hostname', // Removes unnecessary fields
+      },
+    },
+  },
+});
 
 (async () => {
   await registerPlugins(server);
 
   await server.register(dummyRoutes, { prefix: '/api' });
+  await server.register(authRoutes, { prefix: '/api' });
 
   config(server);
 

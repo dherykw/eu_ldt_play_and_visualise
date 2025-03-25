@@ -4,7 +4,28 @@ info:
   title: '@fastify/swagger'
 definitions: {}
 paths:
+  /api/auth/login:
+    get:
+      tags: []
+      responses:
+        '200':
+          description: Default Response
   /api/dummy:
+    get:
+      responses:
+        '200':
+          description: Default Response
+  /api/auth:
+    get:
+      responses:
+        '200':
+          description: Default Response
+  /api/auth/login-url:
+    get:
+      responses:
+        '200':
+          description: Default Response
+  /api/auth/callback:
     get:
       responses:
         '200':

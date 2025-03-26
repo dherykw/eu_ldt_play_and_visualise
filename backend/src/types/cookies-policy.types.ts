@@ -1,6 +1,6 @@
 export interface CreateUserCookiesPolicyBody {
   userId: string;
-  date: Date;
+  date: string;
   content: string;
   municipalityId: string;
 }

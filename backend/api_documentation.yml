@@ -40,7 +40,6 @@ paths:
                 description: policy content
               date:
                 type: string
-                format: date-time
                 description: date of acceptance
       responses:
         '200':

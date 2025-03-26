@@ -20,7 +20,7 @@ export const CreateUserCookiesPolicySchema = {
       },
       date: {
         type: 'string',
-        format: 'date-time',
+        // format: 'date-time',
         description: 'date of acceptance',
       },
     },

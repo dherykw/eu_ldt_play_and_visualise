@@ -6,9 +6,9 @@ import { registerPlugins } from './plugins/index.ts';
 import { CookiesPolicyRoutes } from './routes/cookies-policy.routes.ts';
 import { routes as dummyRoutes } from './routes/dummy.ts';
 
-const server = fastify({ logger: true });
+const createServer = async () => {
+  const server = fastify({ logger: true });
 
-(async () => {
   await registerPlugins(server);
 
   await server.register(dummyRoutes, { prefix: '/api' });
@@ -33,6 +33,8 @@ const server = fastify({ logger: true });
     server.log.error(err);
     process.exit(1);
   }
-})();
 
-export default server;
+  return server;
+};
+
+export default createServer();

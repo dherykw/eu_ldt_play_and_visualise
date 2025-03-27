@@ -1,11 +1,11 @@
+import { Sequelize } from 'sequelize/types';
 import { Dummy } from './dummy.model';
-import { sequelize } from '../config/db';
 
 export const models = {
   Dummy,
 };
 
-export function initializeModels() {
+export function initializeModels(sequelize: Sequelize) {
   Object.values(models).forEach((model) => {
     if (typeof model.initialize === 'function') {
       model.initialize(sequelize);

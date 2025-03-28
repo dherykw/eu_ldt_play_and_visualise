@@ -1,9 +1,8 @@
 import fastify from 'fastify';
-import './types/fastify.d.ts';
 import fs from 'fs';
 import yaml from 'js-yaml';
-import { registerPlugins } from './plugins/index';
-import config from './config/index';
+import { registerPlugins } from './plugins/index.ts';
+import config from './config/index.ts';
 import { routes as dummyRoutes } from './routes/dummy.ts';
 import { authRoutes } from './routes/auth.routes.ts';
 

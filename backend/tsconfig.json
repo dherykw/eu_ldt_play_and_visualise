@@ -31,6 +31,9 @@
             "@models/*": ["src/models/*"],
             "@controllers/*": ["src/controllers/*"],
             "@config/*": ["src/config/*"],
+            "@schemas/*": ["src/schemas/*"],
+            "@routes/*": ["src/routes/*"],
+            "@plugins/*": ["src/plugins/*"],
             // Añade más según sea necesario
         },
         "inlineSourceMap": true, // Genera un source map dentro de los archivos .js

@@ -1,5 +1,5 @@
-import { Dummy } from './dummy.model';
-import { sequelize } from '../config/db';
+import { Dummy } from './dummy.model.ts';
+import { sequelize } from '../config/db.ts';
 
 export const models = {
   Dummy,

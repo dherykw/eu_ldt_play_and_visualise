@@ -17,7 +17,9 @@ export async function getUser(
     return reply.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send(user);
   } catch (error) {
     request.log.error(error);
-    return reply.status(401).send({ error: 'Unauthorized' });
+    return reply
+      .status(HTTP_CONSTANTS.HTTP_STATUS_UNAUTHORIZED)
+      .send({ error: 'Unauthorized' });
   }
 }
 
@@ -31,10 +33,12 @@ export async function getLoginUrl(
       request,
       reply
     );
-    return reply.send(loginUrl);
+    return reply.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send(loginUrl);
   } catch (error) {
     request.log.error(error);
-    return reply.status(500).send({ error: 'Authentication failed' });
+    return reply
+      .status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR)
+      .send({ error: 'Authentication failed' });
   }
 }
 
@@ -59,6 +63,8 @@ export async function callback(
     return reply.redirect(process.env.FRONTEND_URL ?? '');
   } catch (error) {
     request.log.error(error);
-    return reply.status(500).send({ error: 'Authentication failed' });
+    return reply
+      .status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR)
+      .send({ error: 'Authentication failed' });
   }
 }

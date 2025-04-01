@@ -2,6 +2,7 @@ import { Dialect, Sequelize } from 'sequelize';
 import dotenv from 'dotenv';
 import pg from 'pg';
 import { initializeModels } from '@models/index';
+import { initializeUmzug } from './umzug';
 
 dotenv.config();
 
@@ -62,10 +63,13 @@ export async function setupDB(): Promise<void> {
 
   initializeModels(sequelize);
 
+  const { runMigrations } = initializeUmzug(sequelize);
+
   await sequelize
     .authenticate()
     .then(async () => {
       console.log('Database Connection has been established successfully.');
+      await runMigrations();
 
       await sequelize
         .sync({ force: false })

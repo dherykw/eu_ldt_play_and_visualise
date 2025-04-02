@@ -1,5 +1,7 @@
 {
     "conventionalCommits.scopes": [
-        "frontend", "backend"
+        "frontend",
+        "backend",
+        "global"
     ]
 }

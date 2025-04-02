@@ -49,7 +49,7 @@ jobs:
   displayName: "Install and Run Lint"
   steps:
   - script: |
-      npm install
+      npm install --legacy-peer-deps
     displayName: "Install Lint"
   - script: |
       npm run lint

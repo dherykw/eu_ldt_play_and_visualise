@@ -12,7 +12,7 @@ const server = fastify({ logger: true });
 
   await server.register(dummyRoutes, { prefix: '/api' });
 
-  config(server);
+  config();
 
   // Fastify API Documentation File Generation
   server.ready((err) => {
@@ -21,12 +21,10 @@ const server = fastify({ logger: true });
     const swaggerData = server.swagger();
 
     fs.writeFileSync('./api_documentation.yml', yaml.dump(swaggerData));
-    console.log('OpenAPI YAML generado con éxito');
   });
 
   try {
-    await server.listen({ port: 3000 });
-    console.log('Servidor listo en http://localhost:3000');
+    await server.listen({ port: parseInt(process.env.PORT as string, 10) });
   } catch (err) {
     server.log.error(err);
     process.exit(1);

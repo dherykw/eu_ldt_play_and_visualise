@@ -1,0 +1,22 @@
+import { ReactNode } from 'react';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import ErrorPage from './components/ErrorPage/ErrorPage';
+
+interface Props {
+  children: ReactNode;
+}
+
+const MainRouter = function mainRouter({ children }: Props) {
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<Navigate to="/dashboard" replace />} />
+        <Route path="*" element={children} />
+        <Route path="not-found" element={<ErrorPage code={404} />} />
+        <Route path="internal-server-error" element={<ErrorPage code={500} />} />
+      </Routes>
+    </BrowserRouter>
+  );
+};
+
+export default MainRouter;

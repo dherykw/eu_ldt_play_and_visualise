@@ -14,7 +14,7 @@ export default fp(async (fastify: FastifyInstance) => {
       try {
         await request.jwtVerify();
       } catch (err) {
-        reply.code(401).send({ error: 'Unauthorized' });
+        reply.code(401).send({ error: `Unauthorized: ${err}` });
       }
     }
   );

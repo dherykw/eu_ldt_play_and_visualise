@@ -1,0 +1,143 @@
+name: Tool1-QualityChecks-$(date:yyyyMMdd)$(rev:.r)
+
+#trigger:
+#- main
+#pr:
+#- main
+
+pool:
+  vmImage: 'ubuntu-latest'
+
+variables:
+- group: 'TOOL1 - PV'
+- group: 'TOOL1 - PV - KV'
+
+jobs:
+- job: replaceVariablesB
+  displayName: "Replace configuration parameters and values"
+  steps:
+    - task: replacetokens@5
+      displayName: "Replace tokens Backend"
+      inputs:
+        rootDirectory: backend
+        targetFiles: '*.*'
+        tokenPattern: custom
+        tokenPrefix: __
+        tokenSuffix: __
+        writeBOM: false
+        verbosity: detailed
+        actionOnNoFiles: warn
+
+- job: replaceVariablesF
+  dependsOn: replaceVariablesB
+  displayName: "Replace configuration parameters and values"
+  steps:
+    - task: replacetokens@5
+      displayName: "Replace tokens Backend"
+      inputs:
+        rootDirectory: backend
+        targetFiles: '*.*'
+        tokenPattern: custom
+        tokenPrefix: __
+        tokenSuffix: __
+        writeBOM: false
+        verbosity: detailed
+        actionOnNoFiles: warn
+
+- job: Lint
+  dependsOn: replaceVariablesF
+  displayName: "Install and Run Lint"
+  steps:
+  - script: |
+      npm install
+    displayName: "Install Lint"
+  - script: |
+      npm run lint
+    displayName: "Run Lint"
+
+- job: UnitTests
+  dependsOn: Lint
+  displayName: "Run Unit Tests"
+  steps:
+  - script: |
+      npm run tests
+    displayName: "Run Tests"
+
+- job: SecretsCheck
+  dependsOn: UnitTests
+  displayName: "Check Secrets & Sensitive Data in the repository (TruffleHog)"
+  steps:
+  - checkout: self
+    fetchDepth: 0
+    displayName: "Checkout Git repository"
+  - script: |
+      docker run --rm -v "$(pwd)":/tmp ghcr.io/trufflesecurity/trufflehog:latest \
+      --only-verified --fail --no-update git file:///tmp/
+    displayName: "Run TruffleHog"
+
+- job: Sonarqube
+  dependsOn: SecretsCheck
+  displayName: "Sonarqube Analysis"
+  steps:
+    - task: SonarQubePrepare@7
+      inputs:
+        SonarQube: 'EU-LDT-Toolbox-Sonarqube-INT'
+        scannerMode: 'cli'
+        configMode: 'file'
+        configFile: 'sonar-project.properties'
+    - task: JavaToolInstaller@1
+      inputs:
+        versionSpec: '21'
+        jdkArchitectureOption: 'x64'
+        jdkSourceOption: 'PreInstalled'
+    - task: SonarQubeAnalyze@7
+      inputs:
+        jdkversion: 'JAVA_HOME_21_X64'
+    - task: SonarQubePublish@7
+      inputs:
+        pollingTimeoutSec: '300'
+
+- job: snykScans
+  dependsOn: Sonarqube
+  displayName: "Snyk Code & Licenses Scans"
+  steps:
+    - task: SnykSecurityScan@1
+      inputs:
+        serviceConnectionEndpoint: 'EU-LDT-Toolbox-Snyk'
+        testType: 'code'
+        failOnIssues: false
+        projectName: 'EU-LDT-Toobox-Play&Visualise'
+        organization: 'eutoolbox'
+    - task: SnykSecurityScan@1
+      inputs:
+        serviceConnectionEndpoint: 'EU-LDT-Toolbox-Snyk'
+        testType: 'app'
+        targetFile: 'backend/package.json'
+        monitorWhen: 'always'
+        failOnIssues: false
+        projectName: 'EU-LDT-Toobox-Play&Visualise'
+        organization: 'eutoolbox'
+    - task: SnykSecurityScan@1
+      inputs:
+        serviceConnectionEndpoint: 'EU-LDT-Toolbox-Snyk'
+        testType: 'app'
+        targetFile: 'frontend/package.json'
+        monitorWhen: 'always'
+        failOnIssues: false
+        projectName: 'EU-LDT-Toobox-Play&Visualise'
+        organization: 'eutoolbox'
+
+- job: sBomGeneration
+  dependsOn: snykScans
+  displayName: "SBOM File(s) generation"
+  steps:
+    - script: |
+        npm install
+        npm install @cyclonedx/cdxgen
+        npx cdxgen -r -o bom.json --deep --profile license-compliance 
+      displayName: "Generate SBOM"
+    - task: PublishPipelineArtifact@1
+      displayName: Publish SBOM
+      inputs:
+        targetPath: $(System.DefaultWorkingDirectory)/bom.json
+        artifactName: sbom

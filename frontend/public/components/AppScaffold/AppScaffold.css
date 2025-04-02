@@ -1,0 +1,30 @@
+.app-scaffold-container {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+.app-scaffold-container .wrapper {
+  display: flex;
+  flex-grow: 1;
+  overflow: hidden;
+  padding-right: 16px;
+  padding-bottom: 24px;
+}
+.app-scaffold-container .wrapper .sidebar {
+  min-width: 90px;
+  max-width: 90px;
+  padding-top: 12px;
+  padding-bottom: 56px;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 12px;
+}
+.app-scaffold-container .wrapper .app-container {
+  background-color: #FFFFFF;
+  border-radius: 16px;
+  padding: 24px;
+  width: 100%;
+  flex-grow: 1;
+  overflow: auto;
+}

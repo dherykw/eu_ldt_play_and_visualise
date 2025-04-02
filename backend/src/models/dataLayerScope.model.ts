@@ -14,10 +14,12 @@ interface DatalayerScopeCreationAttributes
 
 export class DatalayerScope
   extends BaseModel<DatalayerScopeAttributes, DatalayerScopeCreationAttributes>
-    implements DatalayerScopeAttributes
+  implements DatalayerScopeAttributes
 {
   public id!: string;
+
   public scope_type!: string;
+
   public municipality_id!: string;
 
   static initialize(sequelize: SequelizePkg.Sequelize) {

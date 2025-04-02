@@ -13,19 +13,24 @@ interface CookieAttributes {
   updatedAt?: Date;
 }
 
-interface CookieCreationAttributes
-  extends Optional<CookieAttributes, 'id'> {}
+interface CookieCreationAttributes extends Optional<CookieAttributes, 'id'> {}
 
 export class Cookie
   extends BaseModel<CookieAttributes, CookieCreationAttributes>
-    implements CookieAttributes
+  implements CookieAttributes
 {
   public id!: string;
+
   public user_id!: string;
+
   public acceptance_datetime!: Date;
+
   public cookie_policy_version!: string;
+
   public policy_id!: string;
+
   public createdAt!: Date;
+
   public updatedAt!: Date;
 
   static initialize(sequelize: SequelizePkg.Sequelize) {
@@ -74,9 +79,9 @@ export class Cookie
   }
 
   static associate(models: any) {
-    Cookie.belongsTo(models.CookiePolicy, { 
-        foreignKey: 'policy_id',
-        as: 'policy',
+    Cookie.belongsTo(models.CookiePolicy, {
+      foreignKey: 'policy_id',
+      as: 'policy',
     });
   }
 }

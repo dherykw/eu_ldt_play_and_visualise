@@ -12,10 +12,14 @@ interface UserMunicipalityCreationAttributes
   extends Optional<UserMunicipalityAttributes, 'user_id'> {}
 
 export class UserMunicipality
-  extends BaseModel<UserMunicipalityAttributes, UserMunicipalityCreationAttributes>
-    implements UserMunicipalityAttributes
+  extends BaseModel<
+    UserMunicipalityAttributes,
+    UserMunicipalityCreationAttributes
+  >
+  implements UserMunicipalityAttributes
 {
   public user_id!: string;
+
   public municipality_id!: string;
 
   static initialize(sequelize: SequelizePkg.Sequelize) {
@@ -36,7 +40,7 @@ export class UserMunicipality
         sequelize,
         tableName: 'user_municipality',
         timestamps: false,
-      },
+      }
     );
   }
 

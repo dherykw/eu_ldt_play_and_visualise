@@ -14,10 +14,12 @@ interface MapDatalayerCreationAttributes
 
 export class MapDatalayer
   extends BaseModel<MapDatalayerAttributes, MapDatalayerCreationAttributes>
-    implements MapDatalayerAttributes
+  implements MapDatalayerAttributes
 {
   public map_id!: string;
+
   public datalayer_id!: string;
+
   public display_order!: number;
 
   static initialize(sequelize: SequelizePkg.Sequelize) {

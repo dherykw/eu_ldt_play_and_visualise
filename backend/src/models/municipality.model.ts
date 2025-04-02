@@ -23,13 +23,21 @@ export class Municipality
   implements MunicipalityAttributes
 {
   public id!: string;
+
   public name!: string;
+
   public region!: string;
+
   public min_latitude!: number;
+
   public min_longitude!: number;
+
   public max_latitude!: number;
+
   public max_longitude!: number;
+
   public createdAt!: Date;
+
   public updatedAt!: Date;
 
   static initialize(sequelize: SequelizePkg.Sequelize) {

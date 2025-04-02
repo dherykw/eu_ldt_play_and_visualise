@@ -13,9 +13,10 @@ interface SecurityTypeCreationAttributes
 
 export class SecurityType
   extends BaseModel<SecurityTypeAttributes, SecurityTypeCreationAttributes>
-    implements SecurityTypeAttributes
+  implements SecurityTypeAttributes
 {
   public id!: string;
+
   public name!: string;
 
   static initialize(sequelize: SequelizePkg.Sequelize) {

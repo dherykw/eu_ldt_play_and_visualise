@@ -16,10 +16,12 @@ export function initializeUmzug(sequelize: Sequelize) {
     umzug,
     runMigrations: async () => {
       await umzug.up();
+      // eslint-disable-next-line no-console
       console.log('✅ Migrations executed successfully');
     },
     downMigration: async () => {
       await umzug.down();
+      // eslint-disable-next-line no-console
       console.log('⏪ Last migration reverted successfully');
     },
   };

@@ -16,6 +16,7 @@ export class DataSource
   implements DataSourceAttributes
 {
   public id!: string;
+
   public name!: string;
 
   static initialize(sequelize: SequelizePkg.Sequelize) {

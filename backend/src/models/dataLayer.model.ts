@@ -18,14 +18,20 @@ interface DataLayerCreationAttributes
 
 export class DataLayer
   extends BaseModel<DataLayerAttributes, DataLayerCreationAttributes>
-    implements DataLayerAttributes
+  implements DataLayerAttributes
 {
   public id!: string;
+
   public name!: string;
+
   public datasource_id!: string;
+
   public owner_id!: string;
+
   public scope_id!: string;
+
   public type_id!: string;
+
   public configuration!: string;
 
   static initialize(sequelize: SequelizePkg.Sequelize) {

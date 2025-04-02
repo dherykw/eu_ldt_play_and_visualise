@@ -13,9 +13,10 @@ interface SourceTypeCreationAttributes
 
 export class SourceType
   extends BaseModel<SourceTypeAttributes, SourceTypeCreationAttributes>
-    implements SourceTypeAttributes
+  implements SourceTypeAttributes
 {
   public id!: string;
+
   public name!: string;
 
   static initialize(sequelize: SequelizePkg.Sequelize) {

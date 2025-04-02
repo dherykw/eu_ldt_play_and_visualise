@@ -32,7 +32,7 @@ export const models = {
   SecurityType,
   SourceConfiguration,
   SourceType,
-  UserMunicipality
+  UserMunicipality,
 };
 
 export function initializeModels(sequelize: Sequelize) {
@@ -41,7 +41,7 @@ export function initializeModels(sequelize: Sequelize) {
   });
   Object.values(models).forEach((model) => {
     if (model.associate) {
-      model.associate?model.associate(models):null;
+      model.associate(models);
     }
   });
 }

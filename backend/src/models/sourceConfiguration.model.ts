@@ -14,12 +14,18 @@ interface SourceConfigurationCreationAttributes
   extends Optional<SourceConfigurationAttributes, 'id'> {}
 
 export class SourceConfiguration
-  extends BaseModel<SourceConfigurationAttributes, SourceConfigurationCreationAttributes>
-    implements SourceConfigurationAttributes
+  extends BaseModel<
+    SourceConfigurationAttributes,
+    SourceConfigurationCreationAttributes
+  >
+  implements SourceConfigurationAttributes
 {
   public id!: string;
+
   public datasource_id!: string;
+
   public source_type_id!: string;
+
   public url!: string;
 
   static initialize(sequelize: SequelizePkg.Sequelize) {

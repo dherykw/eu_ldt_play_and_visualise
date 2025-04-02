@@ -13,19 +13,24 @@ interface MapAttributes {
   updatedAt?: Date;
 }
 
-interface MapCreationAttributes
-  extends Optional<MapAttributes, 'id'> {}
+interface MapCreationAttributes extends Optional<MapAttributes, 'id'> {}
 
 export class Map
   extends BaseModel<MapAttributes, MapCreationAttributes>
-    implements MapAttributes
+  implements MapAttributes
 {
   public id!: string;
+
   public name!: string;
+
   public owner_id!: string;
+
   public scope_type!: string;
+
   public configuration!: string;
+
   public createdAt!: Date;
+
   public updatedAt!: Date;
 
   static initialize(sequelize: SequelizePkg.Sequelize) {
@@ -45,22 +50,22 @@ export class Map
           allowNull: false,
         },
         scope_type: {
-            type: DataTypes.STRING,
-            allowNull: false,
+          type: DataTypes.STRING,
+          allowNull: false,
         },
         configuration: {
           type: DataTypes.JSONB,
           allowNull: false,
         },
         createdAt: {
-            type: DataTypes.DATE,
-            allowNull: false,
-            defaultValue: DataTypes.NOW,
+          type: DataTypes.DATE,
+          allowNull: false,
+          defaultValue: DataTypes.NOW,
         },
         updatedAt: {
-            type: DataTypes.DATE,
-            allowNull: false,
-            defaultValue: DataTypes.NOW,
+          type: DataTypes.DATE,
+          allowNull: false,
+          defaultValue: DataTypes.NOW,
         },
       },
       {

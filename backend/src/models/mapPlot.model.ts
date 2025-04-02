@@ -14,10 +14,12 @@ interface MapPlotCreationAttributes
 
 export class MapPlot
   extends BaseModel<MapPlotAttributes, MapPlotCreationAttributes>
-    implements MapPlotAttributes
+  implements MapPlotAttributes
 {
   public map_id!: string;
+
   public plot_id!: string;
+
   public display_order!: number;
 
   static initialize(sequelize: SequelizePkg.Sequelize) {
@@ -42,7 +44,7 @@ export class MapPlot
         sequelize,
         tableName: 'map_plot',
         timestamps: false,
-      },
+      }
     );
   }
 

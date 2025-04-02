@@ -12,24 +12,31 @@ interface PlotAttributes {
   owner_id: string;
   configuration: string;
   createdAt?: Date;
-  updatedAt?: Date;	
+  updatedAt?: Date;
 }
 
-interface PlotCreationAttributes
-  extends Optional<PlotAttributes, 'id'> {}
+interface PlotCreationAttributes extends Optional<PlotAttributes, 'id'> {}
 
 export class Plot
   extends BaseModel<PlotAttributes, PlotCreationAttributes>
-    implements PlotAttributes
+  implements PlotAttributes
 {
   public id!: string;
+
   public name!: string;
+
   public data_layer_id!: string;
+
   public association_type!: string;
+
   public plot_type!: string;
+
   public owner_id!: string;
+
   public configuration!: string;
+
   public createdAt!: Date;
+
   public updatedAt!: Date;
 
   static initialize(sequelize: SequelizePkg.Sequelize) {

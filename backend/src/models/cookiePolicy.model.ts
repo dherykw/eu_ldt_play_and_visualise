@@ -15,11 +15,14 @@ interface CookiePolicyCreationAttributes
 
 export class CookiePolicy
   extends BaseModel<CookiePolicyAttributes, CookiePolicyCreationAttributes>
-    implements CookiePolicyAttributes
+  implements CookiePolicyAttributes
 {
   public id!: string;
+
   public content!: string;
+
   public createdAt!: Date;
+
   public deletedAt!: Date;
 
   static initialize(sequelize: SequelizePkg.Sequelize) {
@@ -35,13 +38,13 @@ export class CookiePolicy
           allowNull: false,
         },
         createdAt: {
-            type: DataTypes.DATE,
-            allowNull: false,
-            defaultValue: DataTypes.NOW,
+          type: DataTypes.DATE,
+          allowNull: false,
+          defaultValue: DataTypes.NOW,
         },
         deletedAt: {
-            type: DataTypes.DATE,
-            allowNull: true,
+          type: DataTypes.DATE,
+          allowNull: true,
         },
       },
       {

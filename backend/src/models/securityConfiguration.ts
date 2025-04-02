@@ -16,14 +16,22 @@ interface SecurityConfigurationCreationAttributes
   extends Optional<SecurityConfigurationAttributes, 'id'> {}
 
 export class SecurityConfiguration
-  extends BaseModel<SecurityConfigurationAttributes, SecurityConfigurationCreationAttributes>
-    implements SecurityConfigurationAttributes
+  extends BaseModel<
+    SecurityConfigurationAttributes,
+    SecurityConfigurationCreationAttributes
+  >
+  implements SecurityConfigurationAttributes
 {
   public id!: string;
+
   public datasource_id!: string;
+
   public security_type_id!: string;
+
   public auth_server!: string;
+
   public client_id!: string;
+
   public client_secret!: string;
 
   static initialize(sequelize: SequelizePkg.Sequelize) {

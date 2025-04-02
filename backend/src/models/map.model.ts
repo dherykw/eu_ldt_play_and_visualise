@@ -74,7 +74,7 @@ export class Map
   static associate(models: any) {
     Map.belongsTo(models.UserMunicipality, {
       foreignKey: 'owner_id',
-      targetKey: 'id',
+      targetKey: 'user_id',
     });
     Map.belongsToMany(models.DataLayer, {
       through: 'map_datalayer',

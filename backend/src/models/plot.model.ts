@@ -80,7 +80,7 @@ export class Plot
     });
     Plot.belongsTo(models.UserMunicipality, {
       foreignKey: 'owner_id',
-      targetKey: 'id',
+      targetKey: 'user_id',
     });
     Plot.belongsToMany(models.Map, {
       through: 'map_plot',

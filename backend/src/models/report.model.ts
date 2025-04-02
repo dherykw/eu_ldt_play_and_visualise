@@ -84,7 +84,7 @@ export class Report
     });
     Report.belongsTo(models.UserMunicipality, {
       foreignKey: 'owner_id',
-      targetKey: 'id',
+      targetKey: 'user_id',
     });
   }
 }

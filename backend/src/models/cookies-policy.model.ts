@@ -20,10 +20,15 @@ export class CookiesPolicy
   implements CookiesPolicyAttributes
 {
   public user_id!: string;
+
   public date!: Date;
+
   public content!: string;
+
   public municipality_id!: string;
+
   public createdAt!: Date;
+
   public updatedAt!: Date;
 
   static initialize(sequelize: SequelizePkg.Sequelize) {

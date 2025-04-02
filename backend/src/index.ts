@@ -31,7 +31,7 @@ const createServer = async () => {
     console.log('Servidor listo en http://localhost:3000');
   } catch (err) {
     server.log.error(err);
-    process.exit(1);
+    // process.exit(1);
   }
 
   return server;

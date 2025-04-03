@@ -1,0 +1,23 @@
+@import "variables";
+
+.MuiButtonBase-root.MuiButton-root {
+  background-color: $primary;
+  color: $onPrimary;
+  font-family: $font-family;
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: 0.1px;
+  text-align: center;
+  vertical-align: middle;
+  border: 1px solid $outline;
+  border-radius: 8px;
+  text-transform: capitalize;
+  min-height: 40px;
+  padding: 0 24px;
+
+  &.MuiButton-outlined {
+    color: $primary;
+    background-color: transparent;
+  }
+}

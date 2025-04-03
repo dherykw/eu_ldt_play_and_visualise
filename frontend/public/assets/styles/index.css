@@ -1,3 +1,24 @@
+.MuiButtonBase-root.MuiButton-root {
+  background-color: #004494;
+  color: #FFFFFF;
+  font-family: "Open Sans", sans-serif;
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: 0.1px;
+  text-align: center;
+  vertical-align: middle;
+  border: 1px solid #6F797A;
+  border-radius: 8px;
+  text-transform: capitalize;
+  min-height: 40px;
+  padding: 0 24px;
+}
+.MuiButtonBase-root.MuiButton-root.MuiButton-outlined {
+  color: #004494;
+  background-color: transparent;
+}
+
 :root {
   font-family: Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;
 }

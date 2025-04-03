@@ -104,7 +104,7 @@ jobs:
         organization: 'eutoolbox'
     - script: |
         cd backend
-        npm ci --legacy-peer-deps
+        npm install --legacy-peer-deps
         npm list --depth=0
       displayName: "Verify Installed Modules"
     - script: |

@@ -44,9 +44,9 @@ jobs:
         verbosity: detailed
         actionOnNoFiles: warn
 
-- job: Lint & Unit 
+- job: Lint and Unit 
   dependsOn: replaceVariablesF
-  displayName: "Install and Run Lint"
+  displayName: "Install and Run Lint & test "
   steps:
   - script: |
       npm install --legacy-peer-deps
@@ -56,7 +56,6 @@ jobs:
     displayName: "Run Lint"
   - script: |
       npm run tests
-  displayName: "Run Tests"
 
 - job: SecretsCheck
   dependsOn: UnitTests

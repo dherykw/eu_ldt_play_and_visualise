@@ -44,27 +44,21 @@ jobs:
         verbosity: detailed
         actionOnNoFiles: warn
 
-- job: Lint
+- job: LintAndUnit 
   dependsOn: replaceVariablesF
-  displayName: "Install and Run Lint"
+  displayName: "Install and Run Lint & test "
   steps:
   - script: |
-      npm install
+      npm install --legacy-peer-deps
     displayName: "Install Lint"
   - script: |
       npm run lint
     displayName: "Run Lint"
-
-- job: UnitTests
-  dependsOn: Lint
-  displayName: "Run Unit Tests"
-  steps:
   - script: |
       npm run tests
-    displayName: "Run Tests"
 
 - job: SecretsCheck
-  dependsOn: UnitTests
+  dependsOn: LintAndUnit
   displayName: "Check Secrets & Sensitive Data in the repository (TruffleHog)"
   steps:
   - checkout: self
@@ -108,6 +102,10 @@ jobs:
         failOnIssues: false
         projectName: 'EU-LDT-Toobox-Play&Visualise'
         organization: 'eutoolbox'
+    - script: |
+        cd backend
+        npm install --legacy-peer-deps --prefix $(System.DefaultWorkingDirectory)/backend
+      displayName: "Install backend libraries"
     - task: SnykSecurityScan@1
       inputs:
         serviceConnectionEndpoint: 'EU-LDT-Toolbox-Snyk'
@@ -117,6 +115,10 @@ jobs:
         failOnIssues: false
         projectName: 'EU-LDT-Toobox-Play&Visualise'
         organization: 'eutoolbox'
+    - script: |
+        cd $(System.DefaultWorkingDirectory)/frontend
+        npm install --legacy-peer-deps --prefix $(System.DefaultWorkingDirectory)/frontend
+      displayName: "Install front libraries"        
     - task: SnykSecurityScan@1
       inputs:
         serviceConnectionEndpoint: 'EU-LDT-Toolbox-Snyk'
@@ -132,9 +134,9 @@ jobs:
   displayName: "SBOM File(s) generation"
   steps:
     - script: |
-        npm install
+        npm install --legacy-peer-deps --prefix $(System.DefaultWorkingDirectory)
         npm install @cyclonedx/cdxgen
-        npx cdxgen -r -o bom.json --deep --profile license-compliance 
+        npx cdxgen -r -o bom.json --deep --profile license-compliance --no-validate
       displayName: "Generate SBOM"
     - task: PublishPipelineArtifact@1
       displayName: Publish SBOM

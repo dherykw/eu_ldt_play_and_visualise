@@ -44,7 +44,7 @@ jobs:
         verbosity: detailed
         actionOnNoFiles: warn
 
-- job: Lint and Unit 
+- job: LintAndUnit 
   dependsOn: replaceVariablesF
   displayName: "Install and Run Lint & test "
   steps:

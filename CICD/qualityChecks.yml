@@ -44,55 +44,55 @@ jobs:
         verbosity: detailed
         actionOnNoFiles: warn
 
-#- job: LintAndUnit 
-#  dependsOn: replaceVariablesF
-#  displayName: "Install and Run Lint & test "
-#  steps:
-#  - script: |
-#      npm install --legacy-peer-deps
-#    displayName: "Install Lint"
-#  - script: |
-#      npm run lint
-#    displayName: "Run Lint"
-#  - script: |
-#      npm run tests
-#
-#- job: SecretsCheck
-#  dependsOn: LintAndUnit
-#  displayName: "Check Secrets & Sensitive Data in the repository (TruffleHog)"
-#  steps:
-#  - checkout: self
-#    fetchDepth: 0
-#    displayName: "Checkout Git repository"
-#  - script: |
-#      docker run --rm -v "$(pwd)":/tmp ghcr.io/trufflesecurity/trufflehog:latest \
-#      --only-verified --fail --no-update git file:///tmp/
-#    displayName: "Run TruffleHog"
-#
-#- job: Sonarqube
-#  dependsOn: SecretsCheck
-#  displayName: "Sonarqube Analysis"
-#  steps:
-#    - task: SonarQubePrepare@7
-#      inputs:
-#        SonarQube: 'EU-LDT-Toolbox-Sonarqube-INT'
-#        scannerMode: 'cli'
-#        configMode: 'file'
-#        configFile: 'sonar-project.properties'
-#    - task: JavaToolInstaller@1
-#      inputs:
-#        versionSpec: '21'
-#        jdkArchitectureOption: 'x64'
-#        jdkSourceOption: 'PreInstalled'
-#    - task: SonarQubeAnalyze@7
-#      inputs:
-#        jdkversion: 'JAVA_HOME_21_X64'
-#    - task: SonarQubePublish@7
-#      inputs:
-#        pollingTimeoutSec: '300'
-#
+- job: LintAndUnit 
+  dependsOn: replaceVariablesF
+  displayName: "Install and Run Lint & test "
+  steps:
+  - script: |
+      npm install --legacy-peer-deps
+    displayName: "Install Lint"
+  - script: |
+      npm run lint
+    displayName: "Run Lint"
+  - script: |
+      npm run tests
+
+- job: SecretsCheck
+  dependsOn: LintAndUnit
+  displayName: "Check Secrets & Sensitive Data in the repository (TruffleHog)"
+  steps:
+  - checkout: self
+    fetchDepth: 0
+    displayName: "Checkout Git repository"
+  - script: |
+      docker run --rm -v "$(pwd)":/tmp ghcr.io/trufflesecurity/trufflehog:latest \
+      --only-verified --fail --no-update git file:///tmp/
+    displayName: "Run TruffleHog"
+
+- job: Sonarqube
+  dependsOn: SecretsCheck
+  displayName: "Sonarqube Analysis"
+  steps:
+    - task: SonarQubePrepare@7
+      inputs:
+        SonarQube: 'EU-LDT-Toolbox-Sonarqube-INT'
+        scannerMode: 'cli'
+        configMode: 'file'
+        configFile: 'sonar-project.properties'
+    - task: JavaToolInstaller@1
+      inputs:
+        versionSpec: '21'
+        jdkArchitectureOption: 'x64'
+        jdkSourceOption: 'PreInstalled'
+    - task: SonarQubeAnalyze@7
+      inputs:
+        jdkversion: 'JAVA_HOME_21_X64'
+    - task: SonarQubePublish@7
+      inputs:
+        pollingTimeoutSec: '300'
+
 - job: snykScans
-  #dependsOn: Sonarqube
+  dependsOn: Sonarqube
   displayName: "Snyk Code & Licenses Scans"
   steps:
     - task: SnykSecurityScan@1
@@ -103,13 +103,8 @@ jobs:
         projectName: 'EU-LDT-Toobox-Play&Visualise'
         organization: 'eutoolbox'
     - script: |
-        pwd
-        ls -la
         cd backend
-        pwd
-        ls -la
         npm install --legacy-peer-deps --prefix $(System.DefaultWorkingDirectory)/backend
-        ls -la ./node_modules
       displayName: "Install backend libraries"
     - task: SnykSecurityScan@1
       inputs:
@@ -121,8 +116,8 @@ jobs:
         projectName: 'EU-LDT-Toobox-Play&Visualise'
         organization: 'eutoolbox'
     - script: |
-        cd frontend
-        npm install --legacy-peer-deps
+        cd $(System.DefaultWorkingDirectory)/frontend
+        npm install --legacy-peer-deps --prefix $(System.DefaultWorkingDirectory)/frontend
       displayName: "Install front libraries"        
     - task: SnykSecurityScan@1
       inputs:

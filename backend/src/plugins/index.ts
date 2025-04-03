@@ -1,7 +1,7 @@
 import cors from '@fastify/cors';
 import { FastifyInstance } from 'fastify';
-import authPlugin from './auth.ts';
-import { setupMorganLogger } from './logging/logger.ts';
+import authPlugin from './auth';
+import { setupMorganLogger } from './logging/logger';
 
 export async function registerPlugins(server: FastifyInstance) {
   // CORS

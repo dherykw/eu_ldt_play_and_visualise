@@ -2,8 +2,8 @@ import fastify from 'fastify';
 import fs from 'fs';
 import yaml from 'js-yaml';
 import config from './config/index';
-import { registerPlugins } from './plugins/index.ts';
-import { routes as dummyRoutes } from './routes/dummy.ts';
+import { registerPlugins } from './plugins/index';
+import { routes as dummyRoutes } from './routes/dummy';
 
 const server = fastify({ logger: true });
 

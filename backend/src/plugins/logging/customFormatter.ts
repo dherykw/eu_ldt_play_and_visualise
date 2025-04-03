@@ -51,7 +51,7 @@ export const generateLogEntry = (
 
   const baseLogEntry: LogEntry = {
     timestamp: new Date().toISOString(),
-    level: level,
+    level,
     tool_name: process.env.TOOL_NAME,
     service_name: process.env.SERVICE_NAME,
     tool_version: process.env.TOOL_VERSION,
@@ -63,22 +63,20 @@ export const generateLogEntry = (
   };
 
   if (!filterLogBySeverityLevel(level)) {
-    return;
+    return '';
   }
 
   if (res.statusCode >= 400) {
-    return (
-      JSON.stringify(
-        {
-          ...baseLogEntry,
-          level: 'ERROR',
-          message: res.statusMessage ?? 'Unknown Error',
-        },
-        null,
-        2 // JSON format
-      ) + '\n'
-    );
+    return `${JSON.stringify(
+      {
+        ...baseLogEntry,
+        level: 'ERROR',
+        message: res.statusMessage ?? 'Unknown Error',
+      },
+      null,
+      2 // JSON format
+    )}\n`;
   }
 
-  return JSON.stringify(baseLogEntry, null, 2) + '\n';
+  return `${JSON.stringify(baseLogEntry, null, 2)}\n`;
 };

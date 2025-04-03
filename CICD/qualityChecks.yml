@@ -95,10 +95,6 @@ jobs:
   dependsOn: Sonarqube
   displayName: "Snyk Code & Licenses Scans"
   steps:
-    - script: |
-        cd backend
-        npm install --legacy-peer-deps
-      displayName: "Install libraries"
     - task: SnykSecurityScan@1
       inputs:
         serviceConnectionEndpoint: 'EU-LDT-Toolbox-Snyk'
@@ -106,6 +102,10 @@ jobs:
         failOnIssues: false
         projectName: 'EU-LDT-Toobox-Play&Visualise'
         organization: 'eutoolbox'
+    - script: |
+        cd backend
+        npm install --legacy-peer-deps
+      displayName: "Install backend libraries"
     - task: SnykSecurityScan@1
       inputs:
         serviceConnectionEndpoint: 'EU-LDT-Toolbox-Snyk'
@@ -115,6 +115,10 @@ jobs:
         failOnIssues: false
         projectName: 'EU-LDT-Toobox-Play&Visualise'
         organization: 'eutoolbox'
+    - script: |
+        cd frontend
+        npm install --legacy-peer-deps
+      displayName: "Install front libraries"        
     - task: SnykSecurityScan@1
       inputs:
         serviceConnectionEndpoint: 'EU-LDT-Toolbox-Snyk'

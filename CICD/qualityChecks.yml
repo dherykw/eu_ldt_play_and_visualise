@@ -104,14 +104,16 @@ jobs:
         organization: 'eutoolbox'
     - script: |
         cd backend
-        npm install --legacy-peer-deps
+        npm ci --legacy-peer-deps
         npm list --depth=0
       displayName: "Verify Installed Modules"
     - script: |
         cd backend
-        npm install --legacy-peer-deps
         pwd
-        ls ./node_modules || ls ./backend/node_modules || ls $(System.DefaultWorkingDirectory)/backend/node_modules || $(System.DefaultWorkingDirectory)/node_modules || find . -type d -name "node_modules" || ls -la
+        ls -la
+        ls -la node_modules
+        find $(Build.SourcesDirectory) -type d -name "node_modules"
+        ls -la node_modules || echo "node_modules NO ENCONTRADO"
       displayName: "Install backend libraries"
     - task: SnykSecurityScan@1
       inputs:

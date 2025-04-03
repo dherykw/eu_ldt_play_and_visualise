@@ -105,8 +105,8 @@ jobs:
     - script: |
         cd backend
         npm install --legacy-peer-deps
-        cwd
-        ls ./node_modules
+        pwd
+        ls ./node_modules || ls ./backend/node_modules
       displayName: "Install backend libraries"
     - task: SnykSecurityScan@1
       inputs:

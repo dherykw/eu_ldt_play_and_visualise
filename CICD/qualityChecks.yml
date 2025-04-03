@@ -106,7 +106,7 @@ jobs:
         cd backend
         npm install --legacy-peer-deps
         pwd
-        ls ./node_modules || ls ./backend/node_modules || ls $(System.DefaultWorkingDirectory)/backend/node_modules || $(System.DefaultWorkingDirectory)/node_modules
+        ls ./node_modules || ls ./backend/node_modules || ls $(System.DefaultWorkingDirectory)/backend/node_modules || $(System.DefaultWorkingDirectory)/node_modules || find node_modules
       displayName: "Install backend libraries"
     - task: SnykSecurityScan@1
       inputs:

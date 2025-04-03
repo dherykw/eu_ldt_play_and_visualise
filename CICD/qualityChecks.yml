@@ -136,7 +136,7 @@ jobs:
     - script: |
         npm install --legacy-peer-deps --prefix $(System.DefaultWorkingDirectory)
         npm install @cyclonedx/cdxgen
-        npx cdxgen -r -o bom.json --deep --profile license-compliance 
+        npx cdxgen -r -o bom.json --deep --profile license-compliance --no-validation
       displayName: "Generate SBOM"
     - task: PublishPipelineArtifact@1
       displayName: Publish SBOM

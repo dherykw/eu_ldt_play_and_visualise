@@ -95,6 +95,9 @@ jobs:
   dependsOn: Sonarqube
   displayName: "Snyk Code & Licenses Scans"
   steps:
+    - script: |
+        npm install --legacy-peer-deps
+      displayName: "Install libraries"
     - task: SnykSecurityScan@1
       inputs:
         serviceConnectionEndpoint: 'EU-LDT-Toolbox-Snyk'

@@ -134,7 +134,7 @@ jobs:
   displayName: "SBOM File(s) generation"
   steps:
     - script: |
-        npm install
+        npm install --legacy-peer-deps --prefix $(System.DefaultWorkingDirectory)
         npm install @cyclonedx/cdxgen
         npx cdxgen -r -o bom.json --deep --profile license-compliance 
       displayName: "Generate SBOM"

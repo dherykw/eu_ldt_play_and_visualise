@@ -58,7 +58,7 @@ jobs:
       npm run tests
 
 - job: SecretsCheck
-  dependsOn: UnitTests
+  dependsOn: LintAndUnit
   displayName: "Check Secrets & Sensitive Data in the repository (TruffleHog)"
   steps:
   - checkout: self

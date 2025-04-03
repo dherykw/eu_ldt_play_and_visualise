@@ -96,6 +96,7 @@ jobs:
   displayName: "Snyk Code & Licenses Scans"
   steps:
     - script: |
+        cd backend
         npm install --legacy-peer-deps
       displayName: "Install libraries"
     - task: SnykSecurityScan@1

@@ -44,7 +44,7 @@ jobs:
         verbosity: detailed
         actionOnNoFiles: warn
 
-- job: Lint
+- job: Lint & Unit 
   dependsOn: replaceVariablesF
   displayName: "Install and Run Lint"
   steps:
@@ -54,14 +54,9 @@ jobs:
   - script: |
       npm run lint
     displayName: "Run Lint"
-
-- job: UnitTests
-  dependsOn: Lint
-  displayName: "Run Unit Tests"
-  steps:
   - script: |
       npm run tests
-    displayName: "Run Tests"
+  displayName: "Run Tests"
 
 - job: SecretsCheck
   dependsOn: UnitTests

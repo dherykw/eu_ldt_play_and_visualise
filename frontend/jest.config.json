@@ -23,5 +23,6 @@
   "collectCoverage": true,
   "coverageReporters": ["cobertura", "lcov", ["text", {"skipFull": true}]],
   "collectCoverageFrom": ["src/**/*.{js,jsx,ts,tsx}", "!src/**/*.d.ts"],
-  "coverageDirectory": "../coverage/frontend/"
+  "coverageDirectory": "../coverage/frontend/",
+  "setupFilesAfterEnv": ["<rootDir>/jest.setup.ts"]
 }

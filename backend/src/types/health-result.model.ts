@@ -1,5 +1,5 @@
-import { HealthStatus } from './health-status.enum.ts';
-import { HealthCheck } from './health-check.model.ts';
+import { HealthStatus } from './health-status.enum';
+import { HealthCheck } from './health-check.model';
 
 export interface HealthResult {
   status: HealthStatus;

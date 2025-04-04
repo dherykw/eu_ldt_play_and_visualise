@@ -1,5 +1,5 @@
 import { FastifySchema } from 'fastify';
-import { HealthStatus } from '../types/health-status.enum.ts';
+import { HealthStatus } from '../types/health-status.enum';
 
 export const HealthCheckSchema: FastifySchema = {
   description: 'Check application health status',

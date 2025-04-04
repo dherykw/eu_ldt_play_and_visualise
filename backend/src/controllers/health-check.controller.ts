@@ -1,13 +1,13 @@
 import { FastifyReply, FastifyRequest } from 'fastify';
+import { constants as HTTP_CONSTANTS } from 'http2';
 import {
   cpuLoadCheck,
   databaseCheck,
   diskCheck,
   evaluateStatus,
   memoryLoadCheck,
-} from '../services/health-check.service.ts';
-import { constants as HTTP_CONSTANTS } from 'http2';
-import { HealthResult } from '../types/health-result.model.ts';
+} from '../services/health-check.service';
+import { HealthResult } from '../types/health-result.model';
 
 export async function healthCheck(
   request: FastifyRequest,

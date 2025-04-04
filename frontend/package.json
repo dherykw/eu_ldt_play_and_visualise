@@ -83,7 +83,6 @@
   "overrides": {
     "vite": {
       "esbuild": "^0.25.0"
-    },
-    "eslint-plugin-react-hooks": "4.3.0"
+    }
   }
 }

@@ -1,15 +1,17 @@
 import os from 'os';
-import diskusage from 'diskusage';
 import { sequelize } from '../../../src/config/db';
 import {
   cpuLoadCheck,
   databaseCheck,
-  diskCheck, evaluateStatus, memoryLoadCheck,
+  diskCheck,
+  evaluateStatus,
+  memoryLoadCheck,
 } from '../../../src/services/health-check.service';
 import { HealthStatus } from '../../../src/types/health-status.enum';
+import checkDiskSpace from 'check-disk-space';
 
 jest.mock('os');
-jest.mock('diskusage');
+jest.mock('check-disk-space');
 jest.mock('../../../src/config/db', () => ({
   sequelize: {
     authenticate: jest.fn(),
@@ -34,39 +36,42 @@ describe('HealthCheckService', () => {
   });
 
   describe('diskCheck', () => {
-    test('should return HEALTHY status if disk usage is below limit', () => {
+    test('should return HEALTHY status if disk usage is below limit', async () => {
       os.platform = jest.fn().mockReturnValueOnce('linux');
-      diskusage.checkSync = jest
-        .fn()
-        .mockReturnValueOnce({ free: 900, total: 1000 });
+      (checkDiskSpace as jest.Mock).mockResolvedValueOnce({
+        free: 900,
+        size: 1000,
+      });
 
       process.env.DISK_LIMIT = '50';
 
-      const result = diskCheck();
+      const result = await diskCheck(); // Use await since diskCheck is async
       expect(result.status).toBe(HealthStatus.HEALTHY);
     });
 
-    test('should return UNHEALTHY status if disk usage exceeds limit', () => {
+    test('should return UNHEALTHY status if disk usage exceeds limit', async () => {
       os.platform = jest.fn().mockReturnValueOnce('linux');
-      diskusage.checkSync = jest
-        .fn()
-        .mockReturnValueOnce({ free: 100, total: 1000 });
+      (checkDiskSpace as jest.Mock).mockResolvedValueOnce({
+        free: 10,
+        size: 1000,
+      });
 
       process.env.DISK_LIMIT = '50';
 
-      const result = diskCheck();
+      const result = await diskCheck();
       expect(result.status).toBe(HealthStatus.UNHEALTHY);
     });
 
-    test('should return DEGRADED status if disk usage is close to the limit', () => {
+    test('should return DEGRADED status if disk usage is close to the limit', async () => {
       os.platform = jest.fn().mockReturnValueOnce('linux');
-      diskusage.checkSync = jest
-        .fn()
-        .mockReturnValueOnce({ free: 550, total: 1000 });
+      (checkDiskSpace as jest.Mock).mockResolvedValueOnce({
+        free: 550,
+        size: 1000,
+      });
 
       process.env.DISK_LIMIT = '50';
 
-      const result = diskCheck();
+      const result = await diskCheck();
       expect(result.status).toBe(HealthStatus.DEGRADED);
     });
   });

@@ -1,7 +1,7 @@
 import os from 'os';
-import diskusage from 'diskusage';
-import { HealthCheck } from '../types/health-check.model.ts';
-import { HealthStatus } from '../types/health-status.enum.ts';
+import checkDiskSpace from 'check-disk-space';
+import { HealthCheck } from '../types/health-check.model';
+import { HealthStatus } from '../types/health-status.enum';
 import { sequelize } from '../config/db';
 
 export async function databaseCheck(): Promise<HealthCheck> {
@@ -19,15 +19,18 @@ export async function databaseCheck(): Promise<HealthCheck> {
   }
 }
 
-export function diskCheck(): HealthCheck {
+export async function diskCheck(): Promise<HealthCheck> {
   try {
-    const path = os.platform() === 'win32' ? 'C:\\' : '/';
-    const { free, total } = diskusage.checkSync(path);
-    const usedPercentage = ((total - free) / total) * 100;
+    const path = os.platform() === 'win32' ? 'C:/' : '/';
+    const diskSpace = await checkDiskSpace(path);
+    const { free, size } = diskSpace;
+    const usedPercentage = ((size - free) / size) * 100;
     const limit = process.env.DISK_LIMIT ? +process.env.DISK_LIMIT : 10;
     let status = HealthStatus.HEALTHY;
+
     if (usedPercentage > limit) status = HealthStatus.UNHEALTHY;
     else if (usedPercentage > limit - 10) status = HealthStatus.DEGRADED;
+
     return { name: 'Disk', status };
   } catch {
     return { name: 'Disk', status: HealthStatus.UNHEALTHY };

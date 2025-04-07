@@ -26,7 +26,7 @@ export class Dummy
 
   public updatedAt!: Date;
 
-  static initialize(sequelize: SequelizePkg.Sequelize) {
+  static initialize(seq: SequelizePkg.Sequelize) {
     Dummy.init(
       {
         id: {
@@ -48,7 +48,7 @@ export class Dummy
         },
       },
       {
-        sequelize,
+        sequelize: seq,
         tableName: 'dummy',
         timestamps: true,
       }

@@ -1,4 +1,5 @@
 import os from 'os';
+import { describe, expect, test, vi } from 'vitest';
 import { sequelize } from '../../../src/config/db';
 import {
   cpuLoadCheck,
@@ -8,13 +9,13 @@ import {
   memoryLoadCheck,
 } from '../../../src/services/health-check.service';
 import { HealthStatus } from '../../../src/types/health-status.enum';
-import checkDiskSpace from 'check-disk-space';
+import * as checkDiskSpace from 'check-disk-space';
 
-jest.mock('os');
-jest.mock('check-disk-space');
-jest.mock('../../../src/config/db', () => ({
+vi.mock('check-disk-space');
+
+vi.mock('../../../src/config/db', () => ({
   sequelize: {
-    authenticate: jest.fn(),
+    authenticate: vi.fn(),
   },
 }));
 
@@ -26,7 +27,7 @@ describe('HealthCheckService', () => {
     });
 
     test('should return UNHEALTHY status if database is unreachable', async () => {
-      sequelize.authenticate = jest.fn(() =>
+      sequelize.authenticate = vi.fn(() =>
         Promise.reject(new Error('Database unreachable'))
       );
 
@@ -37,10 +38,12 @@ describe('HealthCheckService', () => {
 
   describe('diskCheck', () => {
     test('should return HEALTHY status if disk usage is below limit', async () => {
-      os.platform = jest.fn().mockReturnValueOnce('linux');
-      (checkDiskSpace as jest.Mock).mockResolvedValueOnce({
+      os.platform = vi.fn().mockReturnValueOnce('linux');
+
+      vi.spyOn(checkDiskSpace, 'default').mockResolvedValue({
         free: 900,
         size: 1000,
+        diskPath: '',
       });
 
       process.env.DISK_LIMIT = '50';
@@ -50,10 +53,11 @@ describe('HealthCheckService', () => {
     });
 
     test('should return UNHEALTHY status if disk usage exceeds limit', async () => {
-      os.platform = jest.fn().mockReturnValueOnce('linux');
-      (checkDiskSpace as jest.Mock).mockResolvedValueOnce({
+      os.platform = vi.fn().mockReturnValueOnce('linux');
+      vi.spyOn(checkDiskSpace, 'default').mockResolvedValue({
         free: 10,
         size: 1000,
+        diskPath: '',
       });
 
       process.env.DISK_LIMIT = '50';
@@ -63,10 +67,11 @@ describe('HealthCheckService', () => {
     });
 
     test('should return DEGRADED status if disk usage is close to the limit', async () => {
-      os.platform = jest.fn().mockReturnValueOnce('linux');
-      (checkDiskSpace as jest.Mock).mockResolvedValueOnce({
+      os.platform = vi.fn().mockReturnValueOnce('linux');
+      vi.spyOn(checkDiskSpace, 'default').mockResolvedValue({
         free: 550,
         size: 1000,
+        diskPath: '',
       });
 
       process.env.DISK_LIMIT = '50';
@@ -78,7 +83,7 @@ describe('HealthCheckService', () => {
 
   describe('cpuLoadCheck', () => {
     test('should return HEALTHY status if CPU load is below the limit', () => {
-      os.loadavg = jest.fn().mockReturnValueOnce([10]);
+      os.loadavg = vi.fn().mockReturnValueOnce([10]);
 
       process.env.CPU_LIMIT = '90';
 
@@ -87,7 +92,7 @@ describe('HealthCheckService', () => {
     });
 
     test('should return UNHEALTHY status if CPU load exceeds the limit', () => {
-      os.loadavg = jest.fn().mockReturnValueOnce([95]);
+      os.loadavg = vi.fn().mockReturnValueOnce([95]);
 
       process.env.CPU_LIMIT = '90';
 
@@ -96,7 +101,7 @@ describe('HealthCheckService', () => {
     });
 
     test('should return DEGRADED status if CPU load is close to the limit', () => {
-      os.loadavg = jest.fn().mockReturnValueOnce([85]);
+      os.loadavg = vi.fn().mockReturnValueOnce([85]);
 
       process.env.CPU_LIMIT = '90';
 
@@ -107,8 +112,8 @@ describe('HealthCheckService', () => {
 
   describe('memoryLoadCheck', () => {
     test('should return HEALTHY status if memory usage is below the limit', () => {
-      os.totalmem = jest.fn().mockReturnValueOnce(1000);
-      os.freemem = jest.fn().mockReturnValueOnce(900);
+      os.totalmem = vi.fn().mockReturnValueOnce(1000);
+      os.freemem = vi.fn().mockReturnValueOnce(900);
 
       process.env.MEMORY_LIMIT = '90';
 
@@ -117,8 +122,8 @@ describe('HealthCheckService', () => {
     });
 
     test('should return UNHEALTHY status if memory usage exceeds the limit', () => {
-      os.totalmem = jest.fn().mockReturnValueOnce(1000);
-      os.freemem = jest.fn().mockReturnValueOnce(50);
+      os.totalmem = vi.fn().mockReturnValueOnce(1000);
+      os.freemem = vi.fn().mockReturnValueOnce(50);
 
       process.env.MEMORY_LIMIT = '90';
 
@@ -127,8 +132,8 @@ describe('HealthCheckService', () => {
     });
 
     test('should return DEGRADED status if memory usage is close to the limit', () => {
-      os.totalmem = jest.fn().mockReturnValueOnce(1000);
-      os.freemem = jest.fn().mockReturnValueOnce(100);
+      os.totalmem = vi.fn().mockReturnValueOnce(1000);
+      os.freemem = vi.fn().mockReturnValueOnce(100);
 
       process.env.MEMORY_LIMIT = '90';
 

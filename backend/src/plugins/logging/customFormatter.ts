@@ -1,11 +1,7 @@
 import { IncomingMessage, ServerResponse } from 'http';
 import { TokenIndexer } from 'morgan';
 import { v4 as uuidv4 } from 'uuid';
-import {
-  LogEntry,
-  LogEventDetails,
-  LogSourceDetails,
-} from '../../types/logger.types';
+import { LogEntry, LogEventDetails } from '../../types/logger.types';
 
 const allowedSeverityLogLevels = process.env.LOG_LEVEL
   ? process.env.LOG_LEVEL.split(',').map((level) => level.trim().toUpperCase())
@@ -43,12 +39,6 @@ export const generateLogEntry = (
     },
   };
 
-  const logSource: LogSourceDetails = {
-    environment: '',
-    file: '',
-    function: '',
-  };
-
   const baseLogEntry: LogEntry = {
     timestamp: new Date().toISOString(),
     level,
@@ -59,7 +49,6 @@ export const generateLogEntry = (
     request_id: requestId,
     response_status: res.statusCode,
     event: logEvent,
-    source: logSource,
   };
 
   if (!filterLogBySeverityLevel(level)) {

@@ -1,0 +1,42 @@
+.MuiDialog-root {
+  .MuiDialog-paper {
+    width: 536px;
+    border-radius: 16px;
+    background-color: #fcfcfc;
+    // padding: 24px;
+
+    .MuiDialogTitle-root {
+      padding-right: 24px;
+      padding-left: 24px;
+      padding-top: 24px;
+      padding-bottom: 16px;
+      height: 28px;
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .MuiDialogContent-root {
+      // background-color: yellow;
+      height: 100px;
+      padding-right: 24px;
+      padding-left: 24px;
+      padding-top: 0px;
+      padding-bottom: 0px;
+      font-size: 14px;
+      font-weight: 400;
+      font-family: 'Open Sans', sans-serif;
+      letter-spacing: 0.25px;
+      line-height: 20px;
+      vertical-align: middle;
+    }
+
+    .MuiDialogActions-root {
+      padding-right: 24px;
+      padding-left: 24px;
+      padding-top: 0px;
+      padding-bottom: 0px;
+      // background-color: blue;
+      height: 88px !important;
+    }
+  }
+}

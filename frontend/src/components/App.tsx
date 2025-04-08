@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import LogoURL from '../assets/images/logo.png';
 
 import '../assets/styles/App.css';
+import { CookieBanner } from './CookieBanner/CookieBanner';
 
 const App: React.FC = function app() {
   const [count, setCount] = useState(0);
@@ -14,6 +15,7 @@ const App: React.FC = function app() {
           <img src={LogoURL} className="" alt="Play & Visualise logo" /> 
         </a>
       </div>
+      <CookieBanner></CookieBanner>
       <h1>EU LDT Play & Visualise (Vite + React)</h1>
       <div className="card">
         <button onClick={() => setCount((newCount) => newCount + 1)} type="button">

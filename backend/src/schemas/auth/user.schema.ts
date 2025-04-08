@@ -48,9 +48,7 @@ export const AuthUserSchema: FastifySchema = {
         error: { type: 'string' },
       },
       required: ['error'],
-      examples: [
-        { error: 'Unauthorized' },
-      ],
+      examples: [{ error: 'Unauthorized' }],
     },
   },
 };

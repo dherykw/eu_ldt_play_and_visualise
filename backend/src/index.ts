@@ -25,7 +25,7 @@ const server = fastify({
   await server.register(dummyRoutes, { prefix: '/api' });
   await server.register(authRoutes, { prefix: '/api' });
 
-  config(server);
+  config();
 
   // Fastify API Documentation File Generation
   server.ready((err) => {

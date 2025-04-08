@@ -14,20 +14,21 @@ export const AuthLoginUrlSchema: FastifySchema = {
     properties: {
       redirectUri: {
         type: 'string',
-        description: 'Return URL after completing authentication.'
-      }
+        description: 'Return URL after completing authentication.',
+      },
     },
-    required: []
+    required: [],
   },
   response: {
     200: {
       type: 'string',
       description: 'Returns the authentication URL as plain text.',
-      examples: ['https://oauth2.provider.com/authorize?response_type=...']
+      examples: ['https://oauth2.provider.com/authorize?response_type=...'],
     },
     500: {
       type: 'object',
-      description: 'Error generating the login URL or processing authentication.',
+      description:
+        'Error generating the login URL or processing authentication.',
       properties: {
         error: { type: 'string' },
       },

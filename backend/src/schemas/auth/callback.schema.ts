@@ -20,13 +20,12 @@ export const AuthCallbackSchema: FastifySchema = {
   response: {
     200: {
       type: 'object',
-      description: 'Indicates successful authentication: sets a cookie and redirects to the frontend.',
+      description:
+        'Indicates successful authentication: sets a cookie and redirects to the frontend.',
       properties: {
         message: { type: 'string' },
       },
-      examples: [
-        { message: 'Authentication successful' },
-      ],
+      examples: [{ message: 'Authentication successful' }],
     },
     400: {
       type: 'object',
@@ -35,9 +34,7 @@ export const AuthCallbackSchema: FastifySchema = {
         error: { type: 'string' },
       },
       required: ['error'],
-      examples: [
-        { error: 'No code provided' },
-      ],
+      examples: [{ error: 'No code provided' }],
     },
     500: {
       type: 'object',
@@ -46,9 +43,7 @@ export const AuthCallbackSchema: FastifySchema = {
         error: { type: 'string' },
       },
       required: ['error'],
-      examples: [
-        { error: 'Authentication failed' },
-      ],
+      examples: [{ error: 'Authentication failed' }],
     },
   },
 };

@@ -1,5 +1,5 @@
-import { setupDB } from './db.ts';
-import '../models/index.ts';
+import { setupDB } from './db';
+import '../models/index';
 
 function config(): void {
   setupDB();

@@ -12,10 +12,10 @@ export const umzug = new Umzug({
 
 export const runMigrations = async () => {
   await umzug.up();
-  console.log('Migrations executed successfully');
 };
 
 export const downMigration = async () => {
   await umzug.down();
-  console.log('Last migration reverted successfully');
 };
+
+runMigrations();

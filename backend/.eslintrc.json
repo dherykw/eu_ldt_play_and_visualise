@@ -24,7 +24,22 @@
     }
   },
   "rules": {
-    "import/prefer-default-export": "off"
+    "import/prefer-default-export": "off",
+    "import/extensions": [
+      "error",
+      "ignorePackages",
+      {
+        "ts": "never",
+        "tsx": "never",
+        "js": "never",
+        "jsx": "never"
+      }
+    ],
+    "import/no-unresolved": "off",
+    "@typescript-eslint/no-unused-vars": [
+      "error",
+      { "vars": "all", "args": "none", "ignoreRestSiblings": true }
+    ]
   },
   "ignorePatterns": [
     "dist",
@@ -36,5 +51,13 @@
     "package.json",
     "package-lock.json",
     "tsconfig.json"
-  ]
+  ],
+  "settings": {
+  "import/resolver": {
+    "node": {
+      "extensions": [".ts"]
+    },
+    "typescript": {}
+  }
+}
 }

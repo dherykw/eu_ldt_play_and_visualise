@@ -1,5 +1,5 @@
 import { SequelizeStorage, Umzug } from 'umzug';
-import { sequelize } from './db.ts';
+import { sequelize } from './db';
 
 export const umzug = new Umzug({
   migrations: {

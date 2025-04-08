@@ -1,6 +1,6 @@
 import { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { constants as HTTP_CONSTANTS } from 'http2';
-import { User } from '../types/user.model.ts';
+import { User } from '../types/user.model';
 
 export async function getUser(
   request: FastifyRequest,

@@ -11,11 +11,15 @@ paths:
           description: Default Response
   /api/healthz:
     get:
-      description: Check application health status
+      summary: Application health check
+      description: Performs a health check across CPU, Memory, Disk and Database
+      tags:
+        - health
       responses:
         '200':
-          description: Default Response
+          description: Application is responding and checks were performed
           schema:
+            description: Application is responding and checks were performed
             type: object
             properties:
               status:
@@ -24,22 +28,41 @@ paths:
                   - HEALTHY
                   - UNHEALTHY
                   - DEGRADED
+                description: Overall application health status
+                example: HEALTHY
               checks:
                 type: array
+                description: Detailed status for each health check module
                 items:
                   type: object
                   properties:
                     name:
                       type: string
+                      description: Name of the check (e.g., CPU, Memory, Disk, Database)
+                      example: CPU
                     status:
                       type: string
                       enum:
                         - HEALTHY
                         - UNHEALTHY
                         - DEGRADED
+                      description: Status of the specific health check
+                      example: DEGRADED
                   required:
                     - name
                     - status
             required:
               - status
               - checks
+        '500':
+          description: Health check failed due to internal error
+          schema:
+            description: Health check failed due to internal error
+            type: object
+            properties:
+              error:
+                type: string
+                example: Internal Server Error
+              message:
+                type: string
+                example: Unexpected error during health check

@@ -13,17 +13,25 @@ export async function healthCheck(
   request: FastifyRequest,
   reply: FastifyReply
 ): Promise<HealthResult> {
-  request.log.info('Health check');
+  try {
+    request.log.info('Health check');
 
-  const checks = await Promise.all([
-    databaseCheck(),
-    diskCheck(),
-    cpuLoadCheck(),
-    memoryLoadCheck(),
-  ]);
+    const checks = await Promise.all([
+      databaseCheck(),
+      diskCheck(),
+      cpuLoadCheck(),
+      memoryLoadCheck(),
+    ]);
 
-  return reply.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send({
-    status: evaluateStatus(checks),
-    checks,
-  });
+    return reply.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send({
+      status: evaluateStatus(checks),
+      checks,
+    });
+  } catch (e) {
+    request.log.error(e);
+    return reply.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
+      error: 'Internal Server Error',
+      message: 'Unexpected error during health check',
+    });
+  }
 }

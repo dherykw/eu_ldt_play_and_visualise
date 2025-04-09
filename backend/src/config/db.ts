@@ -1,7 +1,6 @@
 import { Dialect, Sequelize } from 'sequelize';
 import dotenv from 'dotenv';
 import pg from 'pg';
-import { initializeModels } from '@models/index';
 import { initializeUmzug } from './umzug';
 
 dotenv.config();
@@ -60,8 +59,6 @@ export async function setupDB(): Promise<void> {
     port: process.env.DB_PORT as unknown as number,
     database: process.env.DB_NAME,
   });
-
-  initializeModels(sequelize);
 
   const { runMigrations } = initializeUmzug(sequelize);
 

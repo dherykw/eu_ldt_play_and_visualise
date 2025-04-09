@@ -1,6 +1,7 @@
 import fastify from 'fastify';
 import fs from 'fs';
 import yaml from 'js-yaml';
+import { healthCheckRoutes } from '@routes/health-check.routes';
 import { registerPlugins } from './plugins/index';
 import { routes as dummyRoutes } from './routes/dummy';
 import config from './config/index';
@@ -11,6 +12,7 @@ const server = fastify({ logger: true });
   await registerPlugins(server);
 
   await server.register(dummyRoutes, { prefix: '/api' });
+  await server.register(healthCheckRoutes, { prefix: '/api' });
 
   config();
 

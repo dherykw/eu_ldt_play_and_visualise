@@ -1,4 +1,4 @@
-import { Umzug, SequelizeStorage } from 'umzug';
+import { SequelizeStorage, Umzug } from 'umzug';
 import { sequelize } from './db';
 
 export const umzug = new Umzug({

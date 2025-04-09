@@ -1,13 +1,13 @@
 {
   "name": "eu-ldt-play-and-visualize",
-  "workspaces": [ "frontend"],
+  "workspaces": [ "frontend", "backend"],
   "scripts": {
     "sensitive": "docker run --rm -v $(pwd):/tmp ghcr.io/trufflesecurity/trufflehog:latest --only-verified --fail --no-update git file:///tmp/",
     "build": "npm run build --workspaces",
     "start": "npm run  start --workspaces",
     "dev": "npm run  dev --workspaces",
     "lint": "npm run lint --workspaces",
-    "tests": "npm run tests --workspaces",
+    "tests": "npm run tests --workspace=frontend",
     "unit": "npm run unit --workspaces",
     "integration": "npm run integration --workspaces",
     "spec": "npm-run-all acceptance contract performance",

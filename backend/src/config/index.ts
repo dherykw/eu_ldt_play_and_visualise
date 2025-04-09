@@ -1,6 +1,6 @@
 import { setupDB } from './db.ts';
 
-function config(app: any): void {
+function config(): void {
   setupDB();
 }
 

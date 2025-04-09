@@ -1,6 +1,6 @@
 import { FastifyInstance } from 'fastify';
 import cors from '@fastify/cors';
-import authPlugin from './auth.ts';
+import authPlugin from './auth';
 
 export async function registerPlugins(server: FastifyInstance) {
   // CORS

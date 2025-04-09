@@ -70,14 +70,12 @@ export async function setupDB(): Promise<void> {
 
       await sequelize
         .sync({ force: false })
-        .then(() => {
-          console.log('All models were synchronized successfully.');
-        })
+        .then(() => {})
         .catch((err) => {
-          console.error('Unable to synchronize models:', err);
+          return err;
         });
     })
     .catch((err) => {
-      console.error('Unable to connect to the database:', err);
+      return err;
     });
 }

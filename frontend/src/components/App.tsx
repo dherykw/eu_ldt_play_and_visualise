@@ -11,7 +11,7 @@ const App: React.FC = function app() {
     <div className="App">
       <div className="Logo">
         <a href="logo" target="_self">
-          <img src={LogoURL} className="" alt="Play & Visualise logo" /> 
+          <img src={LogoURL} className="" alt="Play & Visualise logo" />
         </a>
       </div>
       <h1>EU LDT Play & Visualise (Vite + React)</h1>

@@ -1,0 +1,37 @@
+import { FastifyReply, FastifyRequest } from 'fastify';
+import { constants as HTTP_CONSTANTS } from 'http2';
+import {
+  cpuLoadCheck,
+  databaseCheck,
+  diskCheck,
+  evaluateStatus,
+  memoryLoadCheck,
+} from '../services/health-check.service';
+import { HealthResult } from '../types/health-result.model';
+
+export async function healthCheck(
+  request: FastifyRequest,
+  reply: FastifyReply
+): Promise<HealthResult> {
+  try {
+    request.log.info('Health check');
+
+    const checks = await Promise.all([
+      databaseCheck(),
+      diskCheck(),
+      cpuLoadCheck(),
+      memoryLoadCheck(),
+    ]);
+
+    return reply.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send({
+      status: evaluateStatus(checks),
+      checks,
+    });
+  } catch (e) {
+    request.log.error(e);
+    return reply.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
+      error: 'Internal Server Error',
+      message: 'Unexpected error during health check',
+    });
+  }
+}

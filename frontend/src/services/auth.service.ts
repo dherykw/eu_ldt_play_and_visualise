@@ -1,4 +1,4 @@
-import { API_URL } from '../config/config.const';
+import API_URL from '../config/config.const';
 import UnauthorizedError from '../exceptions/UnauthorizedException';
 import { User } from '../models/user.model';
 

@@ -1,4 +1,4 @@
-import { setupDB } from './db.ts';
+import { setupDB } from './db';
 
 function config(): void {
   setupDB();

@@ -5,6 +5,7 @@ import { initializeUmzug } from './umzug';
 
 dotenv.config();
 
+// eslint-disable-next-line import/no-mutable-exports
 export let sequelize = new Sequelize({
   dialect: process.env.DB_DIALECT as Dialect,
   host: process.env.DB_HOST,
@@ -31,17 +32,21 @@ async function ensureDatabaseExists() {
     );
 
     if (res.rowCount === 0) {
+      // eslint-disable-next-line no-console
       console.log(
         `La base de datos "${process.env.DB_NAME}" no existe. Creándola...`
       );
       await client.query(`CREATE DATABASE ${process.env.DB_NAME}`);
+      // eslint-disable-next-line no-console
       console.log(
         `Base de datos "${process.env.DB_NAME}" creada exitosamente.`
       );
     } else {
+      // eslint-disable-next-line no-console
       console.log(`La base de datos "${process.env.DB_NAME}" ya existe.`);
     }
   } catch (error) {
+    // eslint-disable-next-line no-console
     console.error('Error al verificar/crear la base de datos:', error);
   } finally {
     await client.end();
@@ -65,6 +70,7 @@ export async function setupDB(): Promise<void> {
   await sequelize
     .authenticate()
     .then(async () => {
+      // eslint-disable-next-line no-console
       console.log('Database Connection has been established successfully.');
       await runMigrations();
 

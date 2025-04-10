@@ -166,6 +166,11 @@ paths:
               - error
             examples:
               - error: Authentication failed
+  /api/auth/logout:
+    post:
+      responses:
+        '200':
+          description: Default Response
   /api/healthz:
     get:
       summary: Application health check

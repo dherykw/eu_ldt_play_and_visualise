@@ -33,3 +33,27 @@ describe('CookiesPolicyService', () => {
     ).rejects.toThrow('Error creating cookie policy: Error: DB Error');
   });
 });
+
+describe('CookiesPolicyService - getUserCookiesPolicy', () => {
+  test('Should return cookie policy data for a given userId', async () => {
+    const mockData = {
+      user_id: '12345',
+      municipality_id: '67890',
+      content: 'I accept the cookie policies',
+      date: new Date().toISOString(),
+    };
+
+    (CookiesPolicy.findOne as any).mockResolvedValue(mockData);
+
+    const result = await CookiesPolicyService.getUserCookiesPolicy('12345');
+    expect(result).toEqual(mockData);
+  });
+
+  test('Should throw an error if something fails', async () => {
+    (CookiesPolicy.findOne as any).mockRejectedValue(new Error('DB Error'));
+
+    await expect(
+      CookiesPolicyService.getUserCookiesPolicy('12345')
+    ).rejects.toThrow('Error retrieving cookie policy: Error: DB Error');
+  });
+});

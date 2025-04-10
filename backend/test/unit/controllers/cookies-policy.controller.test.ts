@@ -68,3 +68,78 @@ describe('CookiesPolicyController', () => {
     });
   });
 });
+
+describe('CookiesPolicyController - getUserCookiesPolicy', () => {
+  test('Should respond with 200 and return cookie policy if found', async () => {
+    const mockUserId = '12345';
+    const mockRequest = {
+      params: { userId: mockUserId },
+    } as FastifyRequest<{ Params: { userId: string } }>;
+
+    const mockReply = {
+      status: vi.fn().mockReturnThis(),
+      send: vi.fn(),
+    } as unknown as FastifyReply;
+
+    const mockData = {
+      user_id: mockUserId,
+      municipality_id: '67890',
+      content: 'I accept the cookie policies',
+      date: new Date().toISOString(),
+    };
+
+    (CookiesPolicyService.getUserCookiesPolicy as any).mockResolvedValue(
+      mockData
+    );
+
+    await CookiesPolicyController.getUserCookiesPolicy(mockRequest, mockReply);
+
+    expect(mockReply.status).toHaveBeenCalledWith(200);
+    expect(mockReply.send).toHaveBeenCalledWith({
+      message: 'Cookie policy retrieved successfully',
+      data: mockData,
+    });
+  });
+
+  test('Should respond with 404 if no cookie policy found', async () => {
+    const mockRequest = {
+      params: { userId: 'nonexistent' },
+    } as FastifyRequest<{ Params: { userId: string } }>;
+
+    const mockReply = {
+      status: vi.fn().mockReturnThis(),
+      send: vi.fn(),
+    } as unknown as FastifyReply;
+
+    (CookiesPolicyService.getUserCookiesPolicy as any).mockResolvedValue(null);
+
+    await CookiesPolicyController.getUserCookiesPolicy(mockRequest, mockReply);
+
+    expect(mockReply.status).toHaveBeenCalledWith(404);
+    expect(mockReply.send).toHaveBeenCalledWith({
+      message: 'User not found',
+    });
+  });
+
+  test('Should respond with 400 if an error occurs in the service', async () => {
+    const mockRequest = {
+      params: { userId: '12345' },
+    } as FastifyRequest<{ Params: { userId: string } }>;
+
+    const mockReply = {
+      status: vi.fn().mockReturnThis(),
+      send: vi.fn(),
+    } as unknown as FastifyReply;
+
+    (CookiesPolicyService.getUserCookiesPolicy as any).mockRejectedValue(
+      new Error('Unexpected Error')
+    );
+
+    await CookiesPolicyController.getUserCookiesPolicy(mockRequest, mockReply);
+
+    expect(mockReply.status).toHaveBeenCalledWith(400);
+    expect(mockReply.send).toHaveBeenCalledWith({
+      message: 'Unexpected Error',
+    });
+  });
+});

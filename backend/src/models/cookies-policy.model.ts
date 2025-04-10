@@ -1,5 +1,5 @@
 import SequelizePkg, { Optional } from 'sequelize';
-import { sequelize } from '../config/db';
+import { sequelize } from '../config/db.ts';
 
 const { Model, DataTypes } = SequelizePkg;
 

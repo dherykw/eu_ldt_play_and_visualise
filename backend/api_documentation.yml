@@ -78,3 +78,44 @@ paths:
               message:
                 type: string
                 example: body must have required property 'userId'
+  /api/users/cookiePolicy/{userId}:
+    get:
+      summary: Retrieve the cookie policy for a specific user
+      description: >-
+        This endpoint retrieves the cookie policy accepted by a specific user
+        based on their userId
+      tags:
+        - Cookies Policy
+      parameters:
+        - type: string
+          description: The ID of the user
+          required: true
+          in: path
+          name: userId
+      responses:
+        '200':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              message:
+                type: string
+              data:
+                type: object
+                properties:
+                  id:
+                    type: number
+                  user_id:
+                    type: string
+                  municipality_id:
+                    type: string
+                  content:
+                    type: string
+                  date:
+                    type: string
+                    format: date-time
+                required:
+                  - user_id
+                  - municipality_id
+                  - content
+                  - date

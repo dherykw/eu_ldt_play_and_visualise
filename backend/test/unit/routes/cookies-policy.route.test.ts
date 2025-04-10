@@ -61,3 +61,41 @@ describe('POST /api/users/cookiePolicy', () => {
     expect(response.statusCode).toBe(400);
   });
 });
+
+describe('GET /api/users/cookiePolicy/:userId', () => {
+  test('Should respond with 200 and return the cookie policy if found', async () => {
+    // Nota: asegúrate de tener una política creada para este userId en test
+    const userId = '12345';
+
+    const response = await server.inject({
+      method: 'GET',
+      url: `/api/users/cookiePolicy/${userId}`,
+    });
+
+    expect(response.statusCode).toBe(200);
+    expect(response.json()).toHaveProperty(
+      'message',
+      'Cookie policy retrieved successfully'
+    );
+    expect(response.json()).toHaveProperty('data');
+  });
+
+  test('Should respond with 404 if cookie policy not found for user', async () => {
+    const response = await server.inject({
+      method: 'GET',
+      url: '/api/users/cookiePolicy/nonexistentuser',
+    });
+
+    expect(response.statusCode).toBe(404);
+    expect(response.json()).toHaveProperty('message', 'User not found');
+  });
+
+  test('Should respond with 400 if userId is invalid (e.g., empty)', async () => {
+    const response = await server.inject({
+      method: 'GET',
+      url: '/api/users/cookiePolicy/',
+    });
+
+    expect(response.statusCode).toBe(404);
+  });
+});

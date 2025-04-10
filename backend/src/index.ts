@@ -1,7 +1,7 @@
 import fastify from 'fastify';
 import fs from 'fs';
 import yaml from 'js-yaml';
-import config from './config/index';
+import config from './config/index.ts';
 import { registerPlugins } from './plugins/index.ts';
 import { CookiesPolicyRoutes } from './routes/cookies-policy.routes.ts';
 import { routes as dummyRoutes } from './routes/dummy.ts';
@@ -31,7 +31,6 @@ const createServer = async () => {
     console.log('Servidor listo en http://localhost:3000');
   } catch (err) {
     server.log.error(err);
-    // process.exit(1);
   }
 
   return server;

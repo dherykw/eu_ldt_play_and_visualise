@@ -21,5 +21,8 @@ export async function getLoginUrl(): Promise<string> {
 }
 
 export async function logout(): Promise<string> {
-  return fetch(`${API_URL}/auth/logout`, { credentials: 'include' }).then((res) => res.text());
+  return fetch(`${API_URL}/auth/logout`, {
+    method: 'POST',
+    credentials: 'include',
+  }).then((res) => res.text());
 }

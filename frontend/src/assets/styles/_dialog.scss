@@ -1,4 +1,4 @@
-@import "./variables";
+@use "./variables" as *;
 
 .MuiPaper-root.MuiDialog-paper {
   width: 400px;

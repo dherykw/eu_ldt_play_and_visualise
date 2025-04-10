@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import SettingsOutlinedIcon from '@mui/icons-material/SettingsOutlined';
 import LogoutOutlinedIcon from '@mui/icons-material/LogoutOutlined';
 import './AccountMenu.scss';
@@ -11,6 +12,7 @@ interface Props {
 }
 
 const AccountMenu = function accountMenu({ anchorEl, handleClose }: Props) {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
 
   const handleOpenLogoutDialog = () => {
@@ -45,13 +47,13 @@ const AccountMenu = function accountMenu({ anchorEl, handleClose }: Props) {
           <ListItemIcon>
             <SettingsOutlinedIcon />
           </ListItemIcon>
-          <ListItemText>Settings</ListItemText>
+          <ListItemText>{t('toolbar.menus.account.settings')}</ListItemText>
         </MenuItem>
         <MenuItem onClick={handleOpenLogoutDialog}>
           <ListItemIcon>
             <LogoutOutlinedIcon />
           </ListItemIcon>
-          <ListItemText>Logout</ListItemText>
+          <ListItemText>{t('toolbar.menus.account.logout')}</ListItemText>
         </MenuItem>
       </Menu>
 

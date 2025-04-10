@@ -5,5 +5,28 @@
     "apps": "APPs",
     "assets": "Assets",
     "log_revision": "Log Revision"
+  },
+  "toolbar": {
+    "buttons": {
+      "tools": "Tools"
+    },
+    "menus": {
+      "account": {
+        "settings": "Settings",
+        "logout": "Logout"
+      }
+    }
+  },
+  "dialog": {
+    "logout": {
+      "title": "Log out",
+      "body": "Are you sure want to log out?",
+      "buttons": {
+        "confirm": "Yes, Log out"
+      }
+    }
+  },
+  "buttons": {
+    "cancel": "Cancel"
   }
 }

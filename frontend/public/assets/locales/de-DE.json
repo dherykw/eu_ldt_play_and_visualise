@@ -5,5 +5,28 @@
     "apps": "Apps",
     "assets": "Vermögenswerte",
     "log_revision": "Protokollrevision"
+  },
+  "toolbar": {
+    "buttons": {
+      "tools": "Werkzeuge"
+    },
+    "menus": {
+      "account": {
+        "settings": "Einstellungen",
+        "logout": "Abmelden"
+      }
+    }
+  },
+  "dialog": {
+    "logout": {
+      "title": "Abmelden",
+      "body": "Sind Sie sicher, dass Sie sich abmelden möchten?",
+      "buttons": {
+        "confirm": "Ja, abmelden"
+      }
+    }
+  },
+  "buttons": {
+    "cancel": "Abbrechen"
   }
 }

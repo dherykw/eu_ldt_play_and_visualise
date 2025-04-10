@@ -6,6 +6,7 @@ import {
   DialogTitle,
 } from '@mui/material';
 import Button from '@mui/material/Button';
+import { useTranslation } from 'react-i18next';
 import { logout } from '../../../../services/auth.service';
 
 import '../../../../assets/styles/_dialog.scss';
@@ -16,24 +17,24 @@ interface Props {
 }
 
 const LogoutDialog = function logoutDialog({ open, handleClose }: Props) {
+  const { t } = useTranslation();
+
   const handleLogout = async () => {
-    logout().finally(() => {
-      handleClose();
-    });
+    window.location.href = await logout();
   };
 
   return (
     <Dialog open={open} onClose={handleClose} aria-labelledby="responsive-dialog-title">
-      <DialogTitle id="responsive-dialog-title">Log out</DialogTitle>
+      <DialogTitle id="responsive-dialog-title">{t('dialog.logout.title')}</DialogTitle>
       <DialogContent>
-        <DialogContentText>Are you sure want to log out?</DialogContentText>
+        <DialogContentText>{t('dialog.logout.body')}</DialogContentText>
       </DialogContent>
       <DialogActions>
         <Button autoFocus onClick={handleClose} variant="outlined">
-          Cancel
+          {t('buttons.cancel')}
         </Button>
         <Button onClick={handleLogout} autoFocus>
-          Yes, Log out
+          {t('dialog.logout.buttons.confirm')}
         </Button>
       </DialogActions>
     </Dialog>

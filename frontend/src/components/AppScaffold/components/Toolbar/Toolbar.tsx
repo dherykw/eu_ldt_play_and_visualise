@@ -1,5 +1,6 @@
 import './Toolbar.scss';
 import { MouseEvent, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { IconButton } from '@mui/material';
 import Button from '@mui/material/Button';
 import SettingsOutlinedIcon from '@mui/icons-material/SettingsOutlined';
@@ -11,6 +12,7 @@ import euLdtToolboxImage from '../../../../assets/images/eu-ldt-toolbox.svg';
 import AccountMenu from '../AccountMenu/AccountMenu';
 
 const Toolbar = function toolbar() {
+  const { t } = useTranslation();
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
 
   const handleTools = () => {};
@@ -22,7 +24,7 @@ const Toolbar = function toolbar() {
   const handleNotifications = () => {};
 
   const handleMenu = (event: MouseEvent<HTMLElement>) => {
-    setAnchorEl(event.currentTarget!);
+    setAnchorEl(event.currentTarget);
   };
 
   const handleClose = () => {
@@ -35,7 +37,7 @@ const Toolbar = function toolbar() {
 
       <div className="actions">
         <Button variant="outlined" startIcon={<AppsOutlinedIcon />} onClick={handleTools}>
-          Tools
+          {t('toolbar.buttons.tools')}
         </Button>
 
         <div className="icons-container">

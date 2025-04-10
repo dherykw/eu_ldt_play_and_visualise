@@ -1,4 +1,4 @@
-@import "./buttons";
+@use "./buttons" as *;
 
 :root {
   font-family: Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;

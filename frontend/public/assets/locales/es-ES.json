@@ -5,5 +5,28 @@
     "apps": "Aplicaciones",
     "assets": "Activos",
     "log_revision": "Revisión de registro"
+  },
+  "toolbar": {
+    "buttons": {
+      "tools": "Herramientas"
+    },
+    "menus": {
+      "account": {
+        "settings": "Configuración",
+        "logout": "Cerrar sesión"
+      }
+    }
+  },
+  "dialog": {
+    "logout": {
+      "title": "Cerrar sesión",
+      "body": "¿Estás seguro de que deseas cerrar sesión?",
+      "buttons": {
+        "confirm": "Sí, cerrar sesión"
+      }
+    }
+  },
+  "buttons": {
+    "cancel": "Cancelar"
   }
 }

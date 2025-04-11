@@ -85,11 +85,11 @@ jobs:
     - script: |
         cd backend
         cp .env.example .env
-        npm run test
+        npm run coverage
       displayName: 'Run Backend unit tests'
     
     - script: |
-        npm run tests --workspace=frontend
+        npm run tests:coverage --workspace=frontend
       displayName: 'Run Frontend unit tests'
 
 - job: Sonarqube

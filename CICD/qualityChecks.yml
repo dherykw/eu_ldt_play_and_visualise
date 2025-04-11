@@ -84,6 +84,7 @@ jobs:
     
     - script: |
         cd backend
+        cp .env.example .env
         npm run test
       displayName: 'Run Backend unit tests'
     

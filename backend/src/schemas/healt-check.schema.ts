@@ -1,0 +1,56 @@
+import { FastifySchema } from 'fastify';
+import { HealthStatus } from '../types/health-status.enum';
+
+export const HealthCheckSchema: FastifySchema = {
+  tags: ['health'],
+  summary: 'Application health check',
+  description: 'Performs a health check across CPU, Memory, Disk and Database',
+  response: {
+    200: {
+      description: 'Application is responding and checks were performed',
+      type: 'object',
+      properties: {
+        status: {
+          type: 'string',
+          enum: Object.values(HealthStatus),
+          description: 'Overall application health status',
+          example: HealthStatus.HEALTHY,
+        },
+        checks: {
+          type: 'array',
+          description: 'Detailed status for each health check module',
+          items: {
+            type: 'object',
+            properties: {
+              name: {
+                type: 'string',
+                description:
+                  'Name of the check (e.g., CPU, Memory, Disk, Database)',
+                example: 'CPU',
+              },
+              status: {
+                type: 'string',
+                enum: Object.values(HealthStatus),
+                description: 'Status of the specific health check',
+                example: HealthStatus.DEGRADED,
+              },
+            },
+            required: ['name', 'status'],
+          },
+        },
+      },
+      required: ['status', 'checks'],
+    },
+    500: {
+      description: 'Health check failed due to internal error',
+      type: 'object',
+      properties: {
+        error: { type: 'string', example: 'Internal Server Error' },
+        message: {
+          type: 'string',
+          example: 'Unexpected error during health check',
+        },
+      },
+    },
+  },
+};

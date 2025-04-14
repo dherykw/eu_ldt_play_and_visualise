@@ -6,6 +6,11 @@ import { isAuthenticated } from '../../../src/services/auth.service';
 import useAuth from '../../../src/hooks/useAuth';
 import { MOCK_USER } from '../../constants';
 
+jest.mock('../../../src/config/config.const', () => ({
+  __esModule: true,
+  default: 'https://mocked-api.com',
+}));
+
 jest.mock('../../../src/services/auth.service');
 
 jest.mock('react-router-dom', () => ({

@@ -111,7 +111,7 @@ jobs:
         pollingTimeoutSec: '300'
     - task: PublishCodeCoverageResults@2
       inputs:
-        summaryFileLocation: 'coverage\frontend\cobertura-coverage.xml'
+        summaryFileLocation: 'backend/coverage/cobertura-coverage.xml'
 - job: snykScans
   dependsOn: Sonarqube
   displayName: "Snyk Code & Licenses Scans"

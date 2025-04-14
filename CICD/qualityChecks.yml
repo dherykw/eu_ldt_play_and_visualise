@@ -69,9 +69,9 @@ jobs:
       --only-verified --fail --no-update git file:///tmp/
     displayName: "Run TruffleHog"
 
-- job: runUnitTests
-  dependsOn: SecretsCheck
-  displayName: "Unit tests"
+- job: Sonarqube
+  dependsOn: LintAndUnit
+  displayName: "Sonarqube Analysis"
   steps:
     - task: UseNode@1
       inputs:
@@ -92,10 +92,6 @@ jobs:
         npm run tests:coverage --workspace=frontend
       displayName: 'Run Frontend unit tests'
 
-- job: Sonarqube
-  dependsOn: runUnitTests
-  displayName: "Sonarqube Analysis"
-  steps:
     - task: SonarQubePrepare@7
       inputs:
         SonarQube: 'EU-LDT-Toolbox-Sonarqube-INT'

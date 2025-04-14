@@ -1,9 +1,9 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
-import LogRevision from '../LogRevision/LogRevision';
-import Dashboard from '../Dashboard/Dashboard';
-import Layout from '../Layout/Layout';
-import APPs from '../APPs/APPs';
-import Assets from '../Assets/Assets';
+import LogRevision from '../pages/LogRevision/LogRevision';
+import Dashboard from '../pages/Dashboard/Dashboard';
+import Layout from '../pages/Layout/Layout';
+import APPs from '../pages/APPs/APPs';
+import Assets from '../pages/Assets/Assets';
 
 const AppRouter = function appRouter() {
   return (

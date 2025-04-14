@@ -8,6 +8,7 @@ import {
 import { AuthCallbackSchema } from '@schemas/auth/callback.schema';
 import { AuthLoginUrlSchema } from '@schemas/auth/loginUrl.schema';
 import { AuthUserSchema } from '@schemas/auth/user.schema';
+import { AuthLogoutSchema } from '@schemas/auth/logout.schema';
 
 export async function authRoutes(server: FastifyInstance) {
   server.get('/auth', { schema: AuthUserSchema }, (request, reply) =>
@@ -26,7 +27,7 @@ export async function authRoutes(server: FastifyInstance) {
     (request, reply) => callback(request, reply, server)
   );
 
-  server.post('/auth/logout', (request, reply) =>
+  server.post('/auth/logout', { schema: AuthLogoutSchema }, (request, reply) =>
     logout(request, reply, server)
   );
 }

@@ -1,6 +1,8 @@
 import { ReactNode } from 'react';
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
-import ErrorPage from './components/ErrorPage/ErrorPage';
+import {
+ BrowserRouter, Navigate, Route, Routes 
+} from 'react-router-dom';
+import ErrorPage from './components/pages/ErrorPage/ErrorPage';
 import AuthGuard from './guards/AuthGuard';
 
 interface Props {

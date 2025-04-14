@@ -1,10 +1,13 @@
+import './AccountMenu.scss';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import SettingsOutlinedIcon from '@mui/icons-material/SettingsOutlined';
 import LogoutOutlinedIcon from '@mui/icons-material/LogoutOutlined';
-import './AccountMenu.scss';
+import MenuItem from '@mui/material/MenuItem';
+import Menu from '@mui/material/Menu';
+import ListItemText from '@mui/material/ListItemText';
+import ListItemIcon from '@mui/material/ListItemIcon';
 import LogoutDialog from '../LogoutDialog/LogoutDialog';
-import { ListItemIcon, ListItemText, Menu, MenuItem } from '@mui/material';
 
 interface Props {
   anchorEl: null | HTMLElement;

@@ -1,6 +1,10 @@
 import { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { constants as HTTP_CONSTANTS } from 'http2';
-import { User } from '../types/user.model';
+import {
+  getUserFromToken,
+  getLoginUrlFromProvider,
+  getTokenFromCodeFlow,
+} from '@services/auth.service';
 
 export async function getUser(
   request: FastifyRequest,
@@ -8,15 +12,14 @@ export async function getUser(
   server: FastifyInstance
 ) {
   try {
-    const token = request.cookies.access_token;
+    const user = await getUserFromToken(server, request.cookies.access_token);
 
-    if (!token) {
+    if (!user) {
       return reply
         .status(HTTP_CONSTANTS.HTTP_STATUS_UNAUTHORIZED)
         .send({ error: 'Unauthorized' });
     }
 
-    const user = (await server.oauth2.userinfo(token)) as User;
     return reply.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send(user);
   } catch (error) {
     request.log.error(error);
@@ -33,12 +36,9 @@ export async function getLoginUrl(
   server: FastifyInstance
 ) {
   try {
-    const loginUrl = await server.oauth2.generateAuthorizationUri(
-      request,
-      reply
-    );
-
-    return reply.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send(loginUrl);
+    return reply
+      .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
+      .send(await getLoginUrlFromProvider(request, reply, server));
   } catch (error) {
     request.log.error(error);
 
@@ -62,8 +62,7 @@ export async function callback(
   }
 
   try {
-    const tokenResponse =
-      await server.oauth2.getAccessTokenFromAuthorizationCodeFlow(request);
+    const tokenResponse = await getTokenFromCodeFlow(request, server);
 
     reply.setCookie('access_token', tokenResponse.token.access_token, {
       path: '/',
@@ -132,7 +131,7 @@ export async function logout(
         return reply
           .status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR)
           .send({
-            message: 'Error revoking session, please try again later.',
+            error: 'Error revoking session, please try again later.',
           });
       }
     } catch (err) {
@@ -141,7 +140,7 @@ export async function logout(
       return reply
         .status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR)
         .send({
-          message: 'Error logging out, please try again later.',
+          error: 'Error logging out, please try again later.',
         });
     }
   }

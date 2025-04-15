@@ -9,7 +9,7 @@
     "dev": "tsx watch ./src/index.ts",
     "lint": "eslint \"./src/**\" --fix",
     "lint-staged": "lint-staged",
-    "test": "vitest",
+    "tests": "vitest",
     "coverage": "vitest run --coverage --run",
     "prepare": "husky"
   },

@@ -1,18 +1,31 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { getLoginUrl, isAuthenticated } from '../services/auth.service';
+import { useActiveSession } from '../context/ActiveSessionContext';
 import UnauthorizedError from '../exceptions/UnauthorizedException';
 import { User } from '../models/user.model';
+import { getLoginUrl, isAuthenticated, refreshTokens } from '../services/auth.service';
+
 
 const useAuth = () => {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
+  const { setExpiredActiveSession } = useActiveSession(); 
 
   useEffect(() => {
     const fetchUser = async () => {
       try {
         setUser(await isAuthenticated());
+
+        const intervalId = setInterval(async () => {
+          try {
+            await refreshTokens();
+            console.log("rEFRESCADO")
+          } catch (e) {
+              setExpiredActiveSession(true); 
+              clearInterval(intervalId);
+          }
+        }, 100 * 60 * 1); // Refresh tokens every 5 minutes
       } catch (e) {
         if (!(e instanceof UnauthorizedError)) {
           navigate('/500', { replace: true });

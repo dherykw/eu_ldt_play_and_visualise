@@ -19,3 +19,16 @@ export async function isAuthenticated(): Promise<User> {
 export async function getLoginUrl(): Promise<string> {
   return fetch(`${API_URL}/auth/login-url`, { credentials: 'include' }).then((res) => res.text());
 }
+
+export const refreshTokens = async (): Promise<void> => {
+  const response = await fetch(`${API_URL}/auth/refresh-token`, {
+    method: 'POST',
+    credentials: 'include',
+  });
+
+  if (!response.ok) {
+    throw new Error(`HTTP error: ${response.status}`);
+  }
+
+  return response.json();
+};

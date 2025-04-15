@@ -39,7 +39,7 @@ const server = fastify({
   });
 
   try {
-    await server.listen({ port: parseInt(process.env.PORT as string, 10) });
+    await server.listen({ port: parseInt(process.env.PORT as string, 10), host: '0.0.0.0' });
   } catch (err) {
     server.log.error(err);
     process.exit(1);

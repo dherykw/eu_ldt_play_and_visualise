@@ -1,8 +1,13 @@
-import { FastifyInstance } from 'fastify';
-import { callback, getLoginUrl, getUser } from '@controllers/auth.controller';
+import {
+  callback,
+  getLoginUrl,
+  getUser,
+  refreshToken,
+} from '@controllers/auth.controller';
 import { AuthCallbackSchema } from '@schemas/auth/callback.schema';
 import { AuthLoginUrlSchema } from '@schemas/auth/loginUrl.schema';
 import { AuthUserSchema } from '@schemas/auth/user.schema';
+import { FastifyInstance } from 'fastify';
 
 export async function authRoutes(server: FastifyInstance) {
   server.get('/auth', { schema: AuthUserSchema }, (request, reply) =>
@@ -19,5 +24,9 @@ export async function authRoutes(server: FastifyInstance) {
     '/auth/callback',
     { schema: AuthCallbackSchema },
     (request, reply) => callback(request, reply, server)
+  );
+
+  server.post('/auth/refresh-token', (request, reply) =>
+    refreshToken(request, reply, server)
   );
 }

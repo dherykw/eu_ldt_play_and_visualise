@@ -1,10 +1,12 @@
 import { Button, Dialog, DialogActions, DialogContent, DialogTitle } from '@mui/material';
 import { getLoginUrl } from '../services/auth.service';
 
+interface SessionExpiredDialogProps {
+    open: boolean;
+}
 
-export const SessionExpiredDialog = () => {
-    const open: boolean = true;
-
+export const SessionExpiredDialog: React.FC<SessionExpiredDialogProps> = ({ open }) => {
+    
     const handleLoginRedirect = async () => {
         window.location.href = await getLoginUrl();
     }

@@ -79,52 +79,6 @@ export async function callback(
   }
 }
 
-// export async function refreshToken(
-//   request: FastifyRequest,
-//   reply: FastifyReply,
-//   server: FastifyInstance
-// ) {
-//   try {
-//     const refreshToken = request.cookies.refresh_token;
-
-//     if (!refreshToken) {
-//       return reply.status(401).send({ error: 'No hay token de refresco disponible' });
-//     }
-
-//     // Obtener un nuevo token usando el refresh_token
-//     const tokenSet = await server.oauth2.refreshAccessToken(refreshToken);
-
-//     // Actualizar cookies con los nuevos tokens
-//     reply.setCookie('access_token', tokenSet.access_token, {
-//       path: '/',
-//       httpOnly: true,
-//       secure: true,
-//       sameSite: 'lax',
-//     });
-
-//     if (tokenSet.refresh_token) {
-//       reply.setCookie('refresh_token', tokenSet.refresh_token, {
-//         path: '/',
-//         httpOnly: true,
-//         secure: true,
-//         sameSite: 'lax',
-//       });
-//     }
-
-//     return reply.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send({
-//       message: 'Token refrescado exitosamente'
-//     });
-//   } catch (error) {
-//     request.log.error(error);
-//     // Si hay un error, limpiar las cookies para forzar un nuevo login
-//     reply.clearCookie('access_token');
-//     reply.clearCookie('refresh_token');
-
-//     return reply
-//       .status(HTTP_CONSTANTS.HTTP_STATUS_UNAUTHORIZED)
-//       .send({ error: 'Error al refrescar el token' });
-//   }
-// }
 export async function refreshToken(
   request: FastifyRequest,
   reply: FastifyReply,

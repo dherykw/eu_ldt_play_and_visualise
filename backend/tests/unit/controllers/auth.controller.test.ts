@@ -161,7 +161,7 @@ describe('AuthController', () => {
     };
 
     const mockServer = (access_token?: {
-      token: { access_token: string };
+      token: { access_token: string, id_token?: string };
     }): Partial<FastifyInstance> => {
       return {
         oauth2: {
@@ -172,7 +172,7 @@ describe('AuthController', () => {
       };
     };
 
-    test('should set cookie and redirect if code is valid', async () => {
+    test('should set cookie and redirect if code is valid but id_token is not present', async () => {
       const tokenResponse = { token: { access_token: 'test-access-token' } };
 
       const request = mockRequest({ code: 'test-code' });
@@ -188,6 +188,40 @@ describe('AuthController', () => {
       expect(reply.setCookie).toHaveBeenCalledWith(
         'access_token',
         'test-access-token',
+        expect.objectContaining({
+          httpOnly: true,
+          secure: true,
+          sameSite: 'lax',
+        })
+      );
+    });
+
+    test('should set cookie and redirect if code is valid with id_token present', async () => {
+      const tokenResponse = { token: { access_token: 'test-access-token', id_token: 'test-id-token' } };
+
+      const request = mockRequest({ code: 'test-code' });
+      const reply = mockReply();
+      const server = mockServer(tokenResponse);
+
+      await callback(
+        request as FastifyRequest,
+        reply as FastifyReply,
+        server as FastifyInstance
+      );
+
+      expect(reply.setCookie).toHaveBeenCalledWith(
+        'access_token',
+        'test-access-token',
+        expect.objectContaining({
+          httpOnly: true,
+          secure: true,
+          sameSite: 'lax',
+        })
+      );
+
+      expect(reply.setCookie).toHaveBeenCalledWith(
+        'id_token',
+        'test-id-token',
         expect.objectContaining({
           httpOnly: true,
           secure: true,

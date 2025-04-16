@@ -11,23 +11,15 @@ export async function getUser(
   reply: FastifyReply,
   server: FastifyInstance
 ) {
-  try {
-    const user = await getUserFromToken(server, request.cookies.access_token);
+  const user = await getUserFromToken(server, request.cookies.access_token);
 
-    if (!user) {
-      return reply
-        .status(HTTP_CONSTANTS.HTTP_STATUS_UNAUTHORIZED)
-        .send({ error: 'Unauthorized' });
-    }
-
-    return reply.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send(user);
-  } catch (error) {
-    request.log.error(error);
-
+  if (!user) {
     return reply
       .status(HTTP_CONSTANTS.HTTP_STATUS_UNAUTHORIZED)
       .send({ error: 'Unauthorized' });
   }
+
+  return reply.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send(user);
 }
 
 export async function getLoginUrl(

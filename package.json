@@ -8,6 +8,7 @@
     "dev": "npm run  dev --workspaces",
     "lint": "npm run lint --workspaces",
     "tests": "npm run tests --workspace=frontend",
+    "tests:coverage": "npm run tests:coverage --workspace=frontend",
     "unit": "npm run unit --workspaces",
     "integration": "npm run integration --workspaces",
     "spec": "npm-run-all acceptance contract performance",

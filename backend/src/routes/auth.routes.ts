@@ -32,6 +32,6 @@ export async function authRoutes(server: FastifyInstance) {
     {
       schema: RefreshTokenSchema,
     },
-    (request, reply) => refreshToken(request, reply, server)
+    (request, reply) => refreshToken(request, reply)
   );
 }

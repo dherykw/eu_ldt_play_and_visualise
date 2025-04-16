@@ -5,17 +5,16 @@ import App from './components/App';
 import { ActiveSessionProvider } from './context/ActiveSessionContext'; // Importa el provider
 import AuthGuard from './guards/AuthGuard';
 
-
 const AppRouter: React.FC = function appRouter() {
   return (
     <BrowserRouter>
-    <ActiveSessionProvider>
-      <RoutesWithErrorHandling>
-        <Route element={<AuthGuard />}>
-          <Route path="/" element={<App />} />
-        </Route>
-      </RoutesWithErrorHandling>
-    </ActiveSessionProvider>
+      <ActiveSessionProvider>
+        <RoutesWithErrorHandling>
+          <Route element={<AuthGuard />}>
+            <Route path="/" element={<App />} />
+          </Route>
+        </RoutesWithErrorHandling>
+      </ActiveSessionProvider>
     </BrowserRouter>
   );
 };

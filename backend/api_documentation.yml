@@ -10,11 +10,6 @@ paths:
       responses:
         '200':
           description: Default Response
-  /api/dummy:
-    get:
-      responses:
-        '200':
-          description: Default Response
   /api/auth:
     get:
       summary: Get user information

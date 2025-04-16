@@ -4,7 +4,6 @@ import yaml from 'js-yaml';
 import { healthCheckRoutes } from '@routes/health-check.routes';
 import { authRoutes } from '@routes/auth.routes';
 import { registerPlugins } from './plugins/index';
-import { routes as dummyRoutes } from './routes/dummy';
 import config from './config/index';
 
 const server = fastify({
@@ -23,7 +22,6 @@ const server = fastify({
 (async () => {
   await registerPlugins(server);
 
-  await server.register(dummyRoutes, { prefix: '/api' });
   await server.register(authRoutes, { prefix: '/api' });
   await server.register(healthCheckRoutes, { prefix: '/api' });
 

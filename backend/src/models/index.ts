@@ -1,9 +1,6 @@
-import { Dummy } from './dummy.model';
 import { sequelize } from '../config/db';
 
-export const models = {
-  Dummy,
-};
+export const models = {};
 
 export function initializeModels() {
   Object.values(models).forEach((model) => {

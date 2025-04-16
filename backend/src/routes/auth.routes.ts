@@ -8,6 +8,7 @@ import { AuthCallbackSchema } from '@schemas/auth/callback.schema';
 import { AuthLoginUrlSchema } from '@schemas/auth/loginUrl.schema';
 import { AuthUserSchema } from '@schemas/auth/user.schema';
 import { FastifyInstance } from 'fastify';
+import { RefreshTokenSchema } from '../validation/auth.schema';
 
 export async function authRoutes(server: FastifyInstance) {
   server.get('/auth', { schema: AuthUserSchema }, (request, reply) =>
@@ -26,7 +27,11 @@ export async function authRoutes(server: FastifyInstance) {
     (request, reply) => callback(request, reply, server)
   );
 
-  server.post('/auth/refresh-token', (request, reply) =>
-    refreshToken(request, reply, server)
+  server.post(
+    '/auth/refresh-token',
+    {
+      schema: RefreshTokenSchema,
+    },
+    (request, reply) => refreshToken(request, reply, server)
   );
 }

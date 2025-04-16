@@ -81,13 +81,12 @@ export async function callback(
 
 export async function refreshToken(
   request: FastifyRequest,
-  reply: FastifyReply,
-  server: FastifyInstance
+  reply: FastifyReply
 ) {
   try {
     // Paso 1: Obtener el refresh_token desde las cookies
-    const refreshToken = request.cookies.refresh_token;
-    if (!refreshToken) {
+    const refreshTokenCookie = request.cookies.refresh_token;
+    if (!refreshTokenCookie) {
       return reply.status(401).send({ error: 'No refresh token found' });
     }
 
@@ -106,7 +105,7 @@ export async function refreshToken(
     // Paso 4: Crear el body para la solicitud
     const body = new URLSearchParams({
       grant_type: 'refresh_token',
-      refresh_token: refreshToken,
+      refresh_token: refreshTokenCookie,
       client_id: clientId,
       client_secret: clientSecret,
     });
@@ -122,14 +121,11 @@ export async function refreshToken(
 
     // Verificamos si la solicitud fue exitosa
     if (!response.ok) {
-      const errorDetails = await response.json();
-      console.log('Error Details:', errorDetails);
       throw new Error('Failed to refresh token');
     }
 
     // Paso 6: Obtener los datos de la respuesta (los nuevos tokens)
     const tokenResponse = await response.json();
-    console.log('Token Refreshed:', tokenResponse);
 
     // Paso 7: Guardar el nuevo access_token en las cookies
     reply.setCookie('access_token', tokenResponse.access_token, {

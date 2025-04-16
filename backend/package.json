@@ -10,7 +10,7 @@
     "lint": "eslint \"./src/**\" --fix",
     "lint-staged": "lint-staged",
     "tests": "vitest",
-    "coverage": "vitest run --coverage",
+    "coverage": "vitest run --coverage --run",
     "prepare": "husky"
   },
   "keywords": [],

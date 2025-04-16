@@ -37,10 +37,10 @@ describe('HealthCheckService', () => {
   });
 
   describe('diskCheck', () => {
-    test('should return HEALTHY status if disk usage is below limit', async () => {
+    test('should return HEALTHY status if disk usage is below limit (linux)', async () => {
       os.platform = vi.fn().mockReturnValueOnce('linux');
 
-      vi.spyOn(checkDiskSpace, 'default').mockResolvedValue({
+      const spy = vi.spyOn(checkDiskSpace, 'default').mockResolvedValue({
         free: 900,
         size: 1000,
         diskPath: '',
@@ -48,8 +48,25 @@ describe('HealthCheckService', () => {
 
       process.env.DISK_LIMIT = '50';
 
-      const result = await diskCheck(); // Use await since diskCheck is async
+      const result = await diskCheck();
       expect(result.status).toBe(HealthStatus.HEALTHY);
+      expect(spy).toHaveBeenCalledWith('/');
+    });
+
+    test('should return HEALTHY status if disk usage is below limit (windows)', async () => {
+      os.platform = vi.fn().mockReturnValueOnce('win32');
+
+      const spy = vi.spyOn(checkDiskSpace, 'default').mockResolvedValue({
+        free: 900,
+        size: 1000,
+        diskPath: '',
+      });
+
+      process.env.DISK_LIMIT = '50';
+
+      const result = await diskCheck();
+      expect(result.status).toBe(HealthStatus.HEALTHY);
+      expect(spy).toHaveBeenCalledWith('C:/');
     });
 
     test('should return UNHEALTHY status if disk usage exceeds limit', async () => {
@@ -79,6 +96,14 @@ describe('HealthCheckService', () => {
       const result = await diskCheck();
       expect(result.status).toBe(HealthStatus.DEGRADED);
     });
+
+    test('should return UNHEALTHY if disk check fails', async () => {
+      vi.spyOn(checkDiskSpace, 'default').mockRejectedValue(new Error('Error'));
+
+      const result = await diskCheck();
+
+      expect(result.status).toBe(HealthStatus.UNHEALTHY);
+    });
   });
 
   describe('cpuLoadCheck', () => {
@@ -107,6 +132,16 @@ describe('HealthCheckService', () => {
 
       const result = cpuLoadCheck();
       expect(result.status).toBe(HealthStatus.DEGRADED);
+    });
+
+    test('should return UNHEALTHY if disk check fails', async () => {
+      os.loadavg = vi.fn(() => {
+        throw new Error('Error');
+      });
+
+      const result = cpuLoadCheck();
+
+      expect(result.status).toBe(HealthStatus.UNHEALTHY);
     });
   });
 
@@ -139,6 +174,16 @@ describe('HealthCheckService', () => {
 
       const result = memoryLoadCheck();
       expect(result.status).toBe(HealthStatus.DEGRADED);
+    });
+
+    test('should return UNHEALTHY if memory usage fails', async () => {
+      os.totalmem = vi.fn(() => {
+        throw new Error('Error');
+      });
+
+      const result = memoryLoadCheck();
+
+      expect(result.status).toBe(HealthStatus.UNHEALTHY);
     });
   });
 

@@ -1,7 +1,7 @@
 import '@testing-library/jest-dom';
-import { getLoginUrl, isAuthenticated } from '../../../src/services/auth.service';
-import { MOCK_API_URL, MOCK_USER } from '../../constants';
 import UnauthorizedError from '../../../src/exceptions/UnauthorizedException';
+import { getLoginUrl, isAuthenticated, refreshTokens } from '../../../src/services/auth.service';
+import { MOCK_API_URL, MOCK_USER } from '../../constants';
 
 global.fetch = jest.fn();
 
@@ -40,5 +40,22 @@ describe('Auth Service', () => {
 
     const url = await getLoginUrl();
     expect(url).toBe(`${MOCK_API_URL}/login`);
+  });
+
+  test('should refresh tokens successfully', async () => {
+    const mockResponse = { message: 'Token refreshed' };
+    (fetch as jest.Mock).mockResolvedValue({
+      ok: true,
+      json: jest.fn().mockResolvedValue(mockResponse),
+    });
+
+    const result = await refreshTokens();
+    expect(result).toEqual(mockResponse);
+  });
+
+  test('should throw an error if refreshTokens response is not ok', async () => {
+    (fetch as jest.Mock).mockResolvedValue({ status: 401, ok: false });
+
+    await expect(refreshTokens()).rejects.toThrow('HTTP error: 401');
   });
 });

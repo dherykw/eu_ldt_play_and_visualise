@@ -25,8 +25,8 @@ const useAuth = () => {
               clearInterval(intervalId);
             }
           },
-          100 * 60 * 1,
-        ); // Refresh tokens every 5 minutes
+          1000 * 60 * 10,
+        );
       } catch (e) {
         if (!(e instanceof UnauthorizedError)) {
           navigate('/500', { replace: true });

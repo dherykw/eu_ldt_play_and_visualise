@@ -1,5 +1,5 @@
-import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
+import { beforeEach, describe, expect, test, vi } from 'vitest';
 import {
   callback,
   getLoginUrl,

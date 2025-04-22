@@ -91,6 +91,7 @@ jobs:
       displayName: 'Run Backend unit tests'
     
     - script: |
+        npm install --save-dev jest-environment-jsdom
         npm run tests:coverage --workspace=frontend
       displayName: 'Run Frontend unit tests'
 

@@ -8,6 +8,7 @@
     "dev": "npm-run-all --parallel net sass",
     "build": "tsc -b && vite build",
     "tests": "jest",
+    "tests:coverage": "jest --coverage",
     "format": "prettier --write .",
     "lint": "eslint ./src --ext .ts,.tsx --fix",
     "unit": "jest --testPathPattern=./tests/unit",

@@ -70,9 +70,28 @@ jobs:
     displayName: "Run TruffleHog"
 
 - job: Sonarqube
-  dependsOn: SecretsCheck
+  dependsOn: LintAndUnit
   displayName: "Sonarqube Analysis"
   steps:
+    - task: UseNode@1
+      inputs:
+        version: '22.14'
+      displayName: 'Install Node.js'
+    
+    - script: |
+        npm install --legacy-peer-deps
+      displayName: 'Install tool dependencies'
+    
+    - script: |
+        cd backend
+        cp .env.example .env
+        npm run coverage
+      displayName: 'Run Backend unit tests'
+    
+    - script: |
+        npm run tests:coverage --workspace=frontend
+      displayName: 'Run Frontend unit tests'
+
     - task: SonarQubePrepare@7
       inputs:
         SonarQube: 'EU-LDT-Toolbox-Sonarqube-INT'
@@ -90,7 +109,9 @@ jobs:
     - task: SonarQubePublish@7
       inputs:
         pollingTimeoutSec: '300'
-
+    - task: PublishCodeCoverageResults@2
+      inputs:
+        summaryFileLocation: 'backend/coverage/cobertura-coverage.xml'
 - job: snykScans
   dependsOn: Sonarqube
   displayName: "Snyk Code & Licenses Scans"

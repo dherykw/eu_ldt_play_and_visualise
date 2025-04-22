@@ -10,8 +10,8 @@
     "lint": "eslint \"./src/**\" --fix",
     "lint-staged": "lint-staged",
     "locust": "locust -H http://localhost:3000",
-    "test": "vitest",
-    "coverage": "vitest run --coverage",
+    "tests": "vitest",
+    "coverage": "vitest run --coverage --run",
     "prepare": "husky"
   },
   "keywords": [],

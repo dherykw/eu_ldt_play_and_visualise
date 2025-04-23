@@ -1,25 +1,15 @@
-import React, { useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import LogoURL from '../assets/images/logo.png';
+import React from 'react';
 
 import '../assets/styles/App.css';
+import useAuth from '../hooks/useAuth';
 
 const App: React.FC = function app() {
-  const [count, setCount] = useState(0);
-  const { t } = useTranslation();
+  const { user } = useAuth();
+
   return (
     <div className="App">
-      <div className="Logo">
-        <a href="logo" target="_self">
-          <img src={LogoURL} className="" alt="Play & Visualise logo" />
-        </a>
-      </div>
       <h1>EU LDT Play & Visualise (Vite + React)</h1>
-      <div className="card">
-        <button onClick={() => setCount((newCount) => newCount + 1)} type="button">
-          {t('app.count_is', { count })}
-        </button>
-      </div>
+      <div className="card">{JSON.stringify(user)}</div>
     </div>
   );
 };

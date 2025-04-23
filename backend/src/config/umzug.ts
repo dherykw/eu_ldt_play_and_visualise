@@ -1,21 +1,28 @@
+// umzug.ts
 import { Umzug, SequelizeStorage } from 'umzug';
-import { sequelize } from './db';
+import { Sequelize } from 'sequelize';
 
-export const umzug = new Umzug({
-  migrations: {
-    glob: 'migrations/*.ts',
-  },
-  context: sequelize,
-  storage: new SequelizeStorage({ sequelize }),
-  logger: console,
-});
+export function initializeUmzug(sequelize: Sequelize) {
+  const umzug = new Umzug({
+    migrations: {
+      glob: 'migrations/*.ts',
+    },
+    context: sequelize,
+    storage: new SequelizeStorage({ sequelize }),
+    logger: console,
+  });
 
-export const runMigrations = async () => {
-  await umzug.up();
-};
-
-export const downMigration = async () => {
-  await umzug.down();
-};
-
-runMigrations();
+  return {
+    umzug,
+    runMigrations: async () => {
+      await umzug.up();
+      // eslint-disable-next-line no-console
+      console.log('✅ Migrations executed successfully');
+    },
+    downMigration: async () => {
+      await umzug.down();
+      // eslint-disable-next-line no-console
+      console.log('⏪ Last migration reverted successfully');
+    },
+  };
+}

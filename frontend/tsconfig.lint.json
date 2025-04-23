@@ -1,0 +1,10 @@
+{
+    "extends": "./tsconfig.app.json",
+    "include": [
+      "src",
+      "e2e",
+      "tests-examples",
+      "playwright.config.ts"
+    ]
+  }
+  

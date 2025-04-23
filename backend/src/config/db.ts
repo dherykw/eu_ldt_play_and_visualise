@@ -34,20 +34,20 @@ async function ensureDatabaseExists() {
     if (res.rowCount === 0) {
       // eslint-disable-next-line no-console
       console.log(
-        `La base de datos "${process.env.DB_NAME}" no existe. Creándola...`
+        `The database "${process.env.DB_NAME}" does not exist. Creating it...`
       );
       await client.query(`CREATE DATABASE ${process.env.DB_NAME}`);
       // eslint-disable-next-line no-console
       console.log(
-        `Base de datos "${process.env.DB_NAME}" creada exitosamente.`
+        `Database "${process.env.DB_NAME}" created successfully.`
       );
     } else {
       // eslint-disable-next-line no-console
-      console.log(`La base de datos "${process.env.DB_NAME}" ya existe.`);
+      console.log(`The database "${process.env.DB_NAME}" already exists.`);
     }
   } catch (error) {
     // eslint-disable-next-line no-console
-    console.error('Error al verificar/crear la base de datos:', error);
+    console.error('Error while verifying/creating the database:', error);
   } finally {
     await client.end();
   }

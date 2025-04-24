@@ -28,7 +28,6 @@ export interface LogEntry {
   request_id: string;
   response_status: number;
   event: LogEventDetails;
-  source: LogSourceDetails;
   metrics?: LogMetrics;
   error_id?: string;
   error_message?: string;

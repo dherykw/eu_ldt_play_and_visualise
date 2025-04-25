@@ -1,7 +1,7 @@
 {
     "compilerOptions": {
         "target": "ESNext", // o "esnext" para utilizar las características más recientes de ECMAScript
-        "module": "commonjs",
+        "module": "ESNext",
         "outDir": "./dist",
         "rootDir": "./src", // Especifica la carpeta raíz de los archivos fuente
         "moduleResolution": "node", // Estrategia de resolución de módulos

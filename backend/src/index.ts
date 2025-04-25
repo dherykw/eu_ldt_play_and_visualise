@@ -1,10 +1,10 @@
+import { authRoutes } from '@routes/auth.routes';
+import { healthCheckRoutes } from '@routes/health-check.routes';
 import fastify from 'fastify';
 import fs from 'fs';
 import yaml from 'js-yaml';
-import { healthCheckRoutes } from '@routes/health-check.routes';
-import { authRoutes } from '@routes/auth.routes';
-import { registerPlugins } from './plugins/index';
 import config from './config/index';
+import { registerPlugins } from './plugins/index';
 
 const server = fastify({
   logger: {

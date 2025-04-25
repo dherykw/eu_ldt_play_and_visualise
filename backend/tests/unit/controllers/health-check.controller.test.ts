@@ -38,16 +38,16 @@ beforeEach(() => {
   vi.clearAllMocks();
 
   vi.spyOn(healthCheckService, 'databaseCheck').mockResolvedValue(
-      databaseCheckMockData
+    databaseCheckMockData
   );
   vi.spyOn(healthCheckService, 'diskCheck').mockResolvedValue(
-      diskCheckMockData
+    diskCheckMockData
   );
   vi.spyOn(healthCheckService, 'cpuLoadCheck').mockResolvedValue(
-      cpuLoadCheckMockData
+    cpuLoadCheckMockData
   );
   vi.spyOn(healthCheckService, 'memoryLoadCheck').mockResolvedValue(
-      memoryLoadCheckMockData
+    memoryLoadCheckMockData
   );
 });
 
@@ -118,6 +118,24 @@ describe('healthCheckController', () => {
         cpuLoadCheckMockData,
         toEvaluate,
       ],
+    });
+  });
+
+  test('should return status 500 when any check fails', async () => {
+    vi.spyOn(healthCheckService, 'databaseCheck').mockRejectedValue(
+      new Error('Failed')
+    );
+
+    const request = mockRequest();
+    const reply = mockReply();
+
+    await healthCheck(request as FastifyRequest, reply as FastifyReply);
+
+    expect(reply.status).toHaveBeenCalledWith(500);
+
+    expect(reply.send).toHaveBeenCalledWith({
+      error: 'Internal Server Error',
+      message: 'Unexpected error during health check',
     });
   });
 });

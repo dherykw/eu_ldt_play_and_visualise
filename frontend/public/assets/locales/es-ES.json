@@ -1,8 +1,32 @@
 {
-    "app": {
-        "change_language": "Cambiar de idioma",
-        "count_is_zero": "El contador ha sido pulsado {{count}} veces",
-        "count_is_one": "El contador ha sido pulsado {{count}} vez",
-        "count_is_other": "El contador ha sido pulsado {{count}} veces"
+  "sidebar": {
+    "dashboard": "Tablero",
+    "layout": "Diseño",
+    "apps": "Aplicaciones",
+    "assets": "Activos",
+    "log_revision": "Revisión de registro"
+  },
+  "toolbar": {
+    "buttons": {
+      "tools": "Herramientas"
+    },
+    "menus": {
+      "account": {
+        "settings": "Configuración",
+        "logout": "Cerrar sesión"
+      }
     }
+  },
+  "dialog": {
+    "logout": {
+      "title": "Cerrar sesión",
+      "body": "¿Estás seguro de que deseas cerrar sesión?",
+      "buttons": {
+        "confirm": "Sí, cerrar sesión"
+      }
+    }
+  },
+  "buttons": {
+    "cancel": "Cancelar"
+  }
 }

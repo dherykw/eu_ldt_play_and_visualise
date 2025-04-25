@@ -3,7 +3,7 @@ import { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import {
   callback,
   getLoginUrl,
-  getUser,
+  getUser, logout,
 } from '../../../src/controllers/auth.controller';
 import { User } from '../../../src/types/user.model';
 import { MOCK_USER } from '../../user-data.mock';
@@ -17,7 +17,7 @@ const log = {
   warn: vi.fn(),
   debug: vi.fn(),
   trace: vi.fn(),
-  silent: vi.fn().mockReturnValue(false), // mock 'silent' property
+  silent: vi.fn().mockReturnValue(false),
 };
 
 const mockReply = (): Partial<FastifyReply> => {
@@ -26,6 +26,7 @@ const mockReply = (): Partial<FastifyReply> => {
     send: vi.fn(),
     setCookie: vi.fn(),
     redirect: vi.fn(),
+    clearCookie: vi.fn()
   };
 };
 
@@ -160,7 +161,7 @@ describe('AuthController', () => {
     };
 
     const mockServer = (access_token?: {
-      token: { access_token: string };
+      token: { access_token: string, id_token?: string };
     }): Partial<FastifyInstance> => {
       return {
         oauth2: {
@@ -171,7 +172,7 @@ describe('AuthController', () => {
       };
     };
 
-    test('should set cookie and redirect if code is valid', async () => {
+    test('should set cookie and redirect if code is valid but id_token is not present', async () => {
       const tokenResponse = { token: { access_token: 'test-access-token' } };
 
       const request = mockRequest({ code: 'test-code' });
@@ -187,6 +188,40 @@ describe('AuthController', () => {
       expect(reply.setCookie).toHaveBeenCalledWith(
         'access_token',
         'test-access-token',
+        expect.objectContaining({
+          httpOnly: true,
+          secure: true,
+          sameSite: 'lax',
+        })
+      );
+    });
+
+    test('should set cookie and redirect if code is valid with id_token present', async () => {
+      const tokenResponse = { token: { access_token: 'test-access-token', id_token: 'test-id-token' } };
+
+      const request = mockRequest({ code: 'test-code' });
+      const reply = mockReply();
+      const server = mockServer(tokenResponse);
+
+      await callback(
+        request as FastifyRequest,
+        reply as FastifyReply,
+        server as FastifyInstance
+      );
+
+      expect(reply.setCookie).toHaveBeenCalledWith(
+        'access_token',
+        'test-access-token',
+        expect.objectContaining({
+          httpOnly: true,
+          secure: true,
+          sameSite: 'lax',
+        })
+      );
+
+      expect(reply.setCookie).toHaveBeenCalledWith(
+        'id_token',
+        'test-id-token',
         expect.objectContaining({
           httpOnly: true,
           secure: true,
@@ -229,4 +264,124 @@ describe('AuthController', () => {
       });
     });
   });
+
+  describe('logout', () => {
+    const loginUrl = 'http://login.url';
+
+    const mockRequest = (token?: string): Partial<FastifyRequest> => {
+      return {
+        cookies: {
+          id_token: token,
+        },
+        log,
+      };
+    };
+
+    const mockServer = (uri?: string): Partial<FastifyInstance> => {
+      return {
+        oauth2: {
+          generateAuthorizationUri: uri
+              ? vi.fn().mockResolvedValue(uri)
+              : vi.fn().mockRejectedValue(new Error('Failed')),
+        },
+      };
+    };
+
+    test('should logout and return login URL', async () => {
+      const request = mockRequest('mock-id-token');
+      const reply = mockReply();
+      const server = mockServer(loginUrl);
+
+      global.fetch = vi.fn().mockResolvedValue({
+        ok: true,
+        status: 204,
+        statusText: 'No Content',
+      }) as any;
+
+      await logout(
+          request as FastifyRequest,
+          reply as FastifyReply,
+          server as FastifyInstance
+      );
+
+      expect(global.fetch).toHaveBeenCalled();
+      expect(reply.clearCookie).toHaveBeenCalledWith(
+          'access_token',
+          expect.any(Object)
+      );
+      expect(reply.clearCookie).toHaveBeenCalledWith(
+          'id_token',
+          expect.any(Object)
+      );
+      expect(reply.status).toHaveBeenCalledWith(200);
+      expect(reply.send).toHaveBeenCalledWith(loginUrl);
+    });
+
+    test('should handle error when logout request fails', async () => {
+      const request = mockRequest('mock-id-token');
+      const reply = mockReply();
+      const server = mockServer('http://login.url');
+
+      global.fetch = vi.fn().mockResolvedValue({
+        ok: false,
+        status: 400,
+        statusText: 'Bad Request',
+      }) as any;
+
+      await logout(
+          request as FastifyRequest,
+          reply as FastifyReply,
+          server as FastifyInstance
+      );
+
+      expect(reply.status).toHaveBeenCalledWith(500);
+      expect(reply.send).toHaveBeenCalledWith({
+        error: 'Error revoking session, please try again later.',
+      });
+    });
+
+    test('should handle exception during fetch', async () => {
+      const request = mockRequest('mock-id-token');
+      const reply = mockReply();
+      const server = mockServer('http://login.url');
+
+      global.fetch = vi.fn().mockRejectedValue(new Error('Network error'));
+
+      await logout(
+          request as FastifyRequest,
+          reply as FastifyReply,
+          server as FastifyInstance
+      );
+
+      expect(reply.status).toHaveBeenCalledWith(500);
+      expect(reply.send).toHaveBeenCalledWith({
+        error: 'Error logging out, please try again later.',
+      });
+    });
+
+    test('should skip fetch if no id_token is present', async () => {
+      const request = mockRequest(undefined);
+      const reply = mockReply();
+      const loginUrl = 'http://login.url';
+      const server = mockServer(loginUrl);
+
+      await logout(
+          request as FastifyRequest,
+          reply as FastifyReply,
+          server as FastifyInstance
+      );
+
+      expect(global.fetch).not.toHaveBeenCalled();
+      expect(reply.clearCookie).toHaveBeenCalledWith(
+          'access_token',
+          expect.any(Object)
+      );
+      expect(reply.clearCookie).toHaveBeenCalledWith(
+          'id_token',
+          expect.any(Object)
+      );
+      expect(reply.status).toHaveBeenCalledWith(200);
+      expect(reply.send).toHaveBeenCalledWith(loginUrl);
+    });
+  })
 });

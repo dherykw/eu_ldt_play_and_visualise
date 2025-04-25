@@ -19,3 +19,10 @@ export async function isAuthenticated(): Promise<User> {
 export async function getLoginUrl(): Promise<string> {
   return fetch(`${API_URL}/auth/login-url`, { credentials: 'include' }).then((res) => res.text());
 }
+
+export async function logout(): Promise<string> {
+  return fetch(`${API_URL}/auth/logout`, {
+    method: 'POST',
+    credentials: 'include',
+  }).then((res) => res.text());
+}

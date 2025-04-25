@@ -5,6 +5,11 @@ import AuthGuard from '../../../src/guards/AuthGuard';
 
 const outletText = 'Mock Outlet';
 
+jest.mock('../../../src/config/config.const', () => ({
+  __esModule: true,
+  default: 'https://mocked-api.com',
+}));
+
 jest.mock('../../../src/hooks/useAuth');
 
 jest.mock('react-router-dom', () => ({

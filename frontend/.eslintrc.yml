@@ -22,6 +22,7 @@ plugins:
   - prettier
   - jest
 rules:
+  object-curly-newline: off
   react/react-in-jsx-scope: off
   react/jsx-uses-react: off
   react/jsx-props-no-spreading: warn

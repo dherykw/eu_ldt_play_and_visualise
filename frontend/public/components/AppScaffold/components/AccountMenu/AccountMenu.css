@@ -1,0 +1,25 @@
+.MuiPaper-root {
+  min-width: 200px !important;
+}
+
+.MuiButtonBase-root.MuiMenuItem-root .MuiListItemIcon-root .MuiSvgIcon-root {
+  fill: #0E1315;
+}
+.MuiButtonBase-root.MuiMenuItem-root .MuiTypography-root {
+  font-family: "Open Sans", sans-serif;
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 24px;
+  letter-spacing: 0.5px;
+  vertical-align: middle;
+}
+.MuiButtonBase-root.MuiMenuItem-root:hover {
+  background-color: #D8E2FF;
+}
+.MuiButtonBase-root.MuiMenuItem-root:hover .MuiListItemIcon-root .MuiSvgIcon-root {
+  fill: #21272A;
+}
+.MuiButtonBase-root.MuiMenuItem-root:hover .MuiTypography-root {
+  color: #004494;
+  font-weight: 700;
+}

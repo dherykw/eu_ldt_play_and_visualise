@@ -1,4 +1,4 @@
-import API_URL from '../config/config.const';
+const API_URL = 'http://localhost:3000/api';
 import UnauthorizedError from '../exceptions/UnauthorizedException';
 import { User } from '../models/user.model';
 
@@ -32,3 +32,10 @@ export const refreshTokens = async (): Promise<void> => {
 
   return response.json();
 };
+
+export async function logout(): Promise<string> {
+  return fetch(`${API_URL}/auth/logout`, {
+    method: 'POST',
+    credentials: 'include',
+  }).then((res) => res.text());
+}

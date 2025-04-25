@@ -1,0 +1,44 @@
+@use "../../../../assets/styles/variables" as *;
+
+.toolbar {
+  background-color: $toolbar-bg-color;
+  min-height: 56px;
+  max-height: 56px;
+  padding: 8px 16px;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+
+  img {
+    height: 28px;
+    width: auto;
+  }
+
+  .actions {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 16px;
+
+    .icons-container {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+
+      .MuiIconButton-root {
+        .MuiSvgIcon-root {
+          cursor: pointer;
+          fill: #3C4245;
+        }
+
+        &:last-child {
+          .MuiSvgIcon-root {
+            height: 34px;
+            width: 34px;
+          }
+        }
+      }
+    }
+  }
+}

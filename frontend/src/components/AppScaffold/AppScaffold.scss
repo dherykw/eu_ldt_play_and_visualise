@@ -1,0 +1,24 @@
+@use "../../assets/styles/variables" as *;
+
+.app-scaffold-container {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+
+  .wrapper {
+    display: flex;
+    flex-grow: 1;
+    overflow: hidden;
+    padding-right: 16px;
+    padding-bottom: 24px;
+
+    .app-container {
+      background-color: $app-container-bg-color;
+      border-radius: 16px;
+      padding: 24px;
+      width: 100%;
+      flex-grow: 1;
+      overflow: auto;
+    }
+  }
+}

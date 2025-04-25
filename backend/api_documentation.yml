@@ -1,17 +1,12 @@
 swagger: '2.0'
 info:
-  version: 9.4.2
+  version: 9.5.0
   title: '@fastify/swagger'
 definitions: {}
 paths:
   /api/auth/login:
     get:
       tags: []
-      responses:
-        '200':
-          description: Default Response
-  /api/dummy:
-    get:
       responses:
         '200':
           description: Default Response
@@ -197,6 +192,37 @@ paths:
             properties:
               error:
                 type: string
+  /api/auth/logout:
+    post:
+      summary: Logout user and return new login URL
+      description: |2-
+
+            Ends the user session by clearing authentication cookies and revoking the session with the OAuth2 provider.
+            Returns a new login URL to restart the OAuth2 flow.
+          
+      tags:
+        - Auth
+      responses:
+        '200':
+          description: Login URL for re-authentication after logout.
+          schema:
+            type: string
+            description: Login URL for re-authentication after logout.
+            examples:
+              - https://auth.example.com/oauth2/authorize?...
+        '500':
+          description: Error during logout or token revocation.
+          schema:
+            type: object
+            description: Error during logout or token revocation.
+            properties:
+              message:
+                type: string
+            required:
+              - message
+            examples:
+              - error: Error logging out, please try again later.
+              - error: Error revoking session, please try again later.
   /api/healthz:
     get:
       summary: Application health check

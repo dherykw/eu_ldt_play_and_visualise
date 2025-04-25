@@ -60,7 +60,6 @@ export async function callback(
       sameSite: 'lax',
     });
 
-    // refresh token
     if (tokenResponse.token.refresh_token) {
       reply.setCookie('refresh_token', tokenResponse.token.refresh_token, {
         path: '/',
@@ -84,25 +83,21 @@ export async function refreshToken(
   reply: FastifyReply
 ) {
   try {
-    // Paso 1: Obtener el refresh_token desde las cookies
     const refreshTokenCookie = request.cookies.refresh_token;
     if (!refreshTokenCookie) {
       return reply.status(401).send({ error: 'No refresh token found' });
     }
 
-    // Paso 2: Obtener las variables de entorno
     const tokenEndpoint = process.env.OAUTH2_TOKEN_URL!;
     const clientId = process.env.OAUTH2_CLIENT_ID;
     const clientSecret = process.env.OAUTH2_CLIENT_SECRET;
 
-    // Paso 3: Validar que clientId y clientSecret están definidos
     if (!clientId || !clientSecret) {
       return reply
         .status(500)
         .send({ error: 'OAuth2 client ID or secret is missing' });
     }
 
-    // Paso 4: Crear el body para la solicitud
     const body = new URLSearchParams({
       grant_type: 'refresh_token',
       refresh_token: refreshTokenCookie,
@@ -110,7 +105,6 @@ export async function refreshToken(
       client_secret: clientSecret,
     });
 
-    // Paso 5: Hacer la solicitud al servidor OAuth2 usando fetch
     const response = await fetch(tokenEndpoint, {
       method: 'POST',
       headers: {
@@ -119,15 +113,12 @@ export async function refreshToken(
       body: body.toString(),
     });
 
-    // Verificamos si la solicitud fue exitosa
     if (!response.ok) {
       throw new Error('Failed to refresh token');
     }
 
-    // Paso 6: Obtener los datos de la respuesta (los nuevos tokens)
     const tokenResponse = await response.json();
 
-    // Paso 7: Guardar el nuevo access_token en las cookies
     reply.setCookie('access_token', tokenResponse.access_token, {
       path: '/',
       httpOnly: true,
@@ -135,7 +126,6 @@ export async function refreshToken(
       sameSite: 'lax',
     });
 
-    // Paso 8: Si el servidor te da un nuevo refresh_token, también lo guardas
     if (tokenResponse.refresh_token) {
       reply.setCookie('refresh_token', tokenResponse.refresh_token, {
         path: '/',
@@ -145,12 +135,10 @@ export async function refreshToken(
       });
     }
 
-    // Paso 9: Responder con un mensaje de éxito
     return reply
       .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
       .send({ message: 'Token refreshed' });
   } catch (error) {
-    // Si algo falla, mostramos un error
     request.log.error(error);
     return reply
       .status(HTTP_CONSTANTS.HTTP_STATUS_UNAUTHORIZED)

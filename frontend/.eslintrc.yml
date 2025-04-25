@@ -34,3 +34,5 @@ settings:
 ignorePatterns:
   - dist/*
   - vite.config.ts
+  - demo-todo-app.spec.ts
+  - playwright.config.ts

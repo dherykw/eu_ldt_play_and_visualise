@@ -1,4 +1,4 @@
-const API_URL = 'http://localhost:3000/api';
+import API_URL from '../config/config.const';
 import UnauthorizedError from '../exceptions/UnauthorizedException';
 import { User } from '../models/user.model';
 

@@ -9,8 +9,8 @@ import { FastifyInstance } from 'fastify';
 import { AuthCallbackSchema } from '@schemas/auth/callback.schema';
 import { AuthLoginUrlSchema } from '@schemas/auth/loginUrl.schema';
 import { AuthUserSchema } from '@schemas/auth/user.schema';
-import { RefreshTokenSchema } from '../validation/auth.schema';
 import { AuthLogoutSchema } from '@schemas/auth/logout.schema';
+import { RefreshTokenSchema } from '../validation/auth.schema';
 
 export async function authRoutes(server: FastifyInstance) {
   server.get('/auth', { schema: AuthUserSchema }, (request, reply) =>

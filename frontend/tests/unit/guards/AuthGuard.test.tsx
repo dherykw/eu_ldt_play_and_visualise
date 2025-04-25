@@ -1,40 +1,35 @@
 import '@testing-library/jest-dom';
-import { fireEvent, render, screen } from '@testing-library/react';
-import SessionExpiredDialog from '../../../src/components/SessionExpiredDialog';
-import { getLoginUrl } from '../../../src/services/auth.service';
+import { render } from '@testing-library/react';
+import AuthGuard from '../../../src/guards/AuthGuard';
+import useAuth from '../../../src/hooks/useAuth';
 
-jest.mock('../../../src/services/auth.service', () => ({
-  getLoginUrl: jest.fn().mockResolvedValue('http://example.com/login'),
+const outletText = 'Mock Outlet';
+
+jest.mock('../../../src/config/config.const', () => ({
+  __esModule: true,
+  default: 'https://mocked-api.com',
 }));
 
-describe('SessionExpiredDialog', () => {
-  test('renders dialog when open is true', () => {
-    render(<SessionExpiredDialog open={true} />);
+jest.mock('../../../src/hooks/useAuth');
 
-    expect(screen.getByText('Your session expired')).toBeInTheDocument();
+jest.mock('react-router-dom', () => ({
+  Outlet: jest.fn(() => <div>{outletText}</div>),
+}));
 
-    expect(
-      screen.getByText((content) =>
-        content.includes('Your session has expired due to inactivity.')
-      )
-    ).toBeInTheDocument();
+describe('AuthGuard', () => {
+  test('should render Outlet when user is authenticated', () => {
+    (useAuth as jest.Mock).mockReturnValue({ user: {} });
 
-    expect(screen.getByRole('button', { name: /login again/i })).toBeInTheDocument();
+    const { getByText } = render(<AuthGuard />);
+
+    expect(getByText(outletText)).toBeInTheDocument();
   });
 
-  test('does not render dialog when open is false', () => {
-    render(<SessionExpiredDialog open={false} />);
+  test('should render null when user is not authenticated', () => {
+    (useAuth as jest.Mock).mockReturnValue({ user: null });
 
-    expect(screen.queryByText('Your session expired')).not.toBeInTheDocument();
-  });
+    const { container } = render(<AuthGuard />);
 
-  test('redirects to login when "Login again" is clicked', async () => {
-    render(<SessionExpiredDialog open={true} />);
-
-    const loginButton = screen.getByRole('button', { name: /login again/i });
-    fireEvent.click(loginButton);
-
-    expect(getLoginUrl).toHaveBeenCalled();
-    // Aquí podrías agregar más lógica si quieres simular la redirección
+    expect(container.firstChild).toBeNull();
   });
 });

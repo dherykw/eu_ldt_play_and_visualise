@@ -9,7 +9,7 @@ export async function getUserFromToken(
 
   try {
     return (await server.oauth2.userinfo(token)) as User;
-  } catch (error) {
+  } catch {
     return null;
   }
 }

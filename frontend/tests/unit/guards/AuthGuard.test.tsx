@@ -1,7 +1,7 @@
 import '@testing-library/jest-dom';
 import { render } from '@testing-library/react';
-import useAuth from '../../../src/hooks/useAuth';
 import AuthGuard from '../../../src/guards/AuthGuard';
+import useAuth from '../../../src/hooks/useAuth';
 
 const outletText = 'Mock Outlet';
 

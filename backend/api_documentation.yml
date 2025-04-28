@@ -161,6 +161,37 @@ paths:
               - error
             examples:
               - error: Authentication failed
+  /api/auth/refresh-token:
+    post:
+      summary: Refresh User Session
+      description: Resresh user session using refresh acess_token
+      tags:
+        - Auth
+      responses:
+        '200':
+          description: Token refreshed successfully
+          schema:
+            description: Token refreshed successfully
+            type: object
+            properties:
+              message:
+                type: string
+        '401':
+          description: Unauthorized
+          schema:
+            description: Unauthorized
+            type: object
+            properties:
+              error:
+                type: string
+        '500':
+          description: Internal Server Error
+          schema:
+            description: Internal Server Error
+            type: object
+            properties:
+              error:
+                type: string
   /api/auth/logout:
     post:
       summary: Logout user and return new login URL

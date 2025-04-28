@@ -1,10 +1,10 @@
-import { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
-import { constants as HTTP_CONSTANTS } from 'http2';
 import {
-  getUserFromToken,
   getLoginUrlFromProvider,
   getTokenFromCodeFlow,
+  getUserFromToken,
 } from '@services/auth.service';
+import { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
+import { constants as HTTP_CONSTANTS } from 'http2';
 
 export async function getUser(
   request: FastifyRequest,
@@ -75,6 +75,15 @@ export async function callback(
     reply.clearCookie('oauth2-code-verifier', { path: '/' });
     reply.clearCookie('oauth2-redirect-state', { path: '/' });
 
+    if (tokenResponse.token.refresh_token) {
+      reply.setCookie('refresh_token', tokenResponse.token.refresh_token, {
+        path: '/',
+        httpOnly: true,
+        secure: true,
+        sameSite: 'lax',
+      });
+    }
+
     return reply.redirect(process.env.FRONTEND_URL ?? '');
   } catch (error) {
     request.log.error(error);
@@ -82,6 +91,74 @@ export async function callback(
     return reply
       .status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR)
       .send({ error: 'Authentication failed' });
+  }
+}
+
+export async function refreshToken(
+  request: FastifyRequest,
+  reply: FastifyReply
+) {
+  try {
+    const refreshTokenCookie = request.cookies.refresh_token;
+    if (!refreshTokenCookie) {
+      return reply.status(401).send({ error: 'No refresh token found' });
+    }
+
+    const tokenEndpoint = process.env.OAUTH2_TOKEN_URL!;
+    const clientId = process.env.OAUTH2_CLIENT_ID;
+    const clientSecret = process.env.OAUTH2_CLIENT_SECRET;
+
+    if (!clientId || !clientSecret) {
+      return reply
+        .status(500)
+        .send({ error: 'OAuth2 client ID or secret is missing' });
+    }
+
+    const body = new URLSearchParams({
+      grant_type: 'refresh_token',
+      refresh_token: refreshTokenCookie,
+      client_id: clientId,
+      client_secret: clientSecret,
+    });
+
+    const response = await fetch(tokenEndpoint, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded',
+      },
+      body: body.toString(),
+    });
+
+    if (!response.ok) {
+      throw new Error('Failed to refresh token');
+    }
+
+    const tokenResponse = await response.json();
+
+    reply.setCookie('access_token', tokenResponse.access_token, {
+      path: '/',
+      httpOnly: true,
+      secure: true,
+      sameSite: 'lax',
+    });
+
+    if (tokenResponse.refresh_token) {
+      reply.setCookie('refresh_token', tokenResponse.refresh_token, {
+        path: '/',
+        httpOnly: true,
+        secure: true,
+        sameSite: 'lax',
+      });
+    }
+
+    return reply
+      .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
+      .send({ message: 'Token refreshed' });
+  } catch (error) {
+    request.log.error(error);
+    return reply
+      .status(HTTP_CONSTANTS.HTTP_STATUS_UNAUTHORIZED)
+      .send({ error: 'Failed to refresh token' });
   }
 }
 
@@ -138,6 +215,13 @@ export async function logout(
   }
 
   reply.clearCookie('access_token', {
+    path: '/',
+    httpOnly: true,
+    secure: true,
+    sameSite: 'lax',
+  });
+
+  reply.clearCookie('refresh_token', {
     path: '/',
     httpOnly: true,
     secure: true,

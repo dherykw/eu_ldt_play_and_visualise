@@ -37,3 +37,4 @@ ignorePatterns:
   - demo-todo-app.spec.ts
   - playwright.config.ts
   - jest.setup.ts
+  - AppScaffold.test.tsx

@@ -9,7 +9,7 @@ describe('SessionExpiredDialog component', () => {
   beforeEach(() => {
     jest.spyOn(authService, 'getLoginUrl').mockResolvedValue('https://login.url');
     delete window.location;
-    window.location = { href: '' } as any;
+    window.location = { href: '' } as Partial<Location>;
   });
 
   afterEach(() => {
@@ -17,7 +17,7 @@ describe('SessionExpiredDialog component', () => {
   });
 
   it('should render dialog with correct text when open is true', () => {
-    render(<SessionExpiredDialog open={true} />);
+    render(<SessionExpiredDialog open />);
     expect(screen.getByText('Your session expired')).toBeInTheDocument();
     expect(screen.getByText(/Your session has expired due to inactivity/i)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Login again/i })).toBeInTheDocument();
@@ -29,7 +29,7 @@ describe('SessionExpiredDialog component', () => {
   });
 
   it('should redirect to login url when button is clicked', async () => {
-    render(<SessionExpiredDialog open={true} />);
+    render(<SessionExpiredDialog open />);
     const button = screen.getByRole('button', { name: /Login again/i });
 
     fireEvent.click(button);

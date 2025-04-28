@@ -1,0 +1,69 @@
+import SequelizePkg, { Optional } from 'sequelize';
+import { BaseModel } from './base.model';
+
+const { DataTypes } = SequelizePkg;
+
+interface UserMunicipalityAttributes {
+  user_id: string;
+  municipality_id: string;
+}
+
+interface UserMunicipalityCreationAttributes
+  extends Optional<UserMunicipalityAttributes, 'user_id'> {}
+
+export class UserMunicipality
+  extends BaseModel<
+    UserMunicipalityAttributes,
+    UserMunicipalityCreationAttributes
+  >
+  implements UserMunicipalityAttributes
+{
+  public user_id!: string;
+
+  public municipality_id!: string;
+
+  static initialize(sequelize: SequelizePkg.Sequelize) {
+    UserMunicipality.init(
+      {
+        user_id: {
+          type: DataTypes.UUID,
+          primaryKey: true,
+          allowNull: false,
+        },
+        municipality_id: {
+          type: DataTypes.UUID,
+          primaryKey: true,
+          allowNull: false,
+        },
+      },
+      {
+        sequelize,
+        tableName: 'user_municipality',
+        timestamps: false,
+      }
+    );
+  }
+
+  static associate(models: any) {
+    UserMunicipality.hasMany(models.DataLayer, {
+      foreignKey: 'owner_id',
+      sourceKey: 'user_id',
+    });
+    UserMunicipality.hasMany(models.Map, {
+      foreignKey: 'owner_id',
+      sourceKey: 'user_id',
+    });
+    UserMunicipality.hasMany(models.Plot, {
+      foreignKey: 'owner_id',
+      sourceKey: 'user_id',
+    });
+    UserMunicipality.belongsTo(models.Municipality, {
+      foreignKey: 'municipality_id',
+      targetKey: 'id',
+    });
+    UserMunicipality.hasMany(models.Report, {
+      foreignKey: 'owner_id',
+      sourceKey: 'user_id',
+    });
+  }
+}

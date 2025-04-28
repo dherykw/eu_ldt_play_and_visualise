@@ -5,13 +5,15 @@ const { DataTypes } = SequelizePkg;
 
 interface CookiePolicyAttributes {
   id: string;
-  content: string;
+  user_id: string;
+  acceptance_datetime: Date;
+  cookie_id: string;
+  municipality_id: string;
   createdAt?: Date;
-  deletedAt?: Date;
+  updatedAt?: Date;
 }
 
-interface CookiePolicyCreationAttributes
-  extends Optional<CookiePolicyAttributes, 'id'> {}
+interface CookiePolicyCreationAttributes extends Optional<CookiePolicyAttributes, 'id'> {}
 
 export class CookiePolicy
   extends BaseModel<CookiePolicyAttributes, CookiePolicyCreationAttributes>
@@ -19,11 +21,17 @@ export class CookiePolicy
 {
   public id!: string;
 
-  public content!: string;
+  public user_id!: string;
+
+  public acceptance_datetime!: Date;
+
+  public cookie_id!: string;
+
+  public municipality_id!: string;
 
   public createdAt!: Date;
 
-  public deletedAt!: Date;
+  public updatedAt!: Date;
 
   static initialize(sequelize: SequelizePkg.Sequelize) {
     CookiePolicy.init(
@@ -33,8 +41,20 @@ export class CookiePolicy
           primaryKey: true,
           defaultValue: DataTypes.UUIDV4,
         },
-        content: {
-          type: DataTypes.JSONB,
+        user_id: {
+          type: DataTypes.UUID,
+          allowNull: false,
+        },
+        acceptance_datetime: {
+          type: DataTypes.DATE,
+          allowNull: false,
+        },
+        municipality_id: {
+          type: DataTypes.UUID,
+          allowNull: false,
+        },
+        cookie_id: {
+          type: DataTypes.UUID,
           allowNull: false,
         },
         createdAt: {
@@ -42,26 +62,26 @@ export class CookiePolicy
           allowNull: false,
           defaultValue: DataTypes.NOW,
         },
-        deletedAt: {
+        updatedAt: {
           type: DataTypes.DATE,
-          allowNull: true,
+          allowNull: false,
+          defaultValue: DataTypes.NOW,
         },
       },
       {
         sequelize,
-        tableName: 'cookie_policy',
+        tableName: 'cookiePolicy',
         timestamps: true,
         createdAt: 'createdAt',
-        updatedAt: false,
-        deletedAt: 'deletedAt',
+        updatedAt: 'updatedAt',
       }
     );
   }
 
   static associate(models: any) {
-    CookiePolicy.hasMany(models.Cookie, {
-      foreignKey: 'policy_id',
-      as: 'cookies',
+    CookiePolicy.belongsTo(models.CookiePolicy, {
+      foreignKey: 'cookie_id',
+      as: 'cookie',
     });
   }
 }

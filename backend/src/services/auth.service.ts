@@ -19,6 +19,8 @@ export async function getLoginUrlFromProvider(
   reply: FastifyReply,
   server: FastifyInstance
 ): Promise<string> {
+  console.log('HOOOLAAAAAAAAAAAAAAAAAAA');
+  console.log('getLoginUrlFromProvider', request.url);
   return server.oauth2.generateAuthorizationUri(request, reply);
 }
 

@@ -16,6 +16,9 @@ const useAuth = () => {
       try {
         setUser(await isAuthenticated());
 
+        navigate('/', { replace: true });
+
+
         const intervalId = setInterval(
           async () => {
             try {

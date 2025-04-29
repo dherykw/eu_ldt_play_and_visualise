@@ -1,14 +1,14 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
 import AppScaffold from './components/AppScaffold/AppScaffold';
-import APPs from './components/pages/APPs/APPs';
-import Assets from './components/pages/Assets/Assets';
-import Dashboard from './components/pages/Dashboard/Dashboard';
-import ErrorPage from './components/pages/ErrorPage/ErrorPage';
-import Layout from './components/pages/Layout/Layout';
-import LogRevision from './components/pages/LogRevision/LogRevision';
 import SessionExpiredDialog from './components/SessionExpiredDialog';
 import { useActiveSession } from './context/ActiveSessionContext';
 import AuthGuard from './guards/AuthGuard';
+import APPs from './pages/APPs/APPs';
+import Assets from './pages/Assets/Assets';
+import Dashboard from './pages/Dashboard/Dashboard';
+import ErrorPage from './pages/ErrorPage/ErrorPage';
+import Layout from './pages/Layout/Layout';
+import LogRevision from './pages/LogRevision/LogRevision';
 
 function App() {
   const { expiredActiveSession } = useActiveSession();

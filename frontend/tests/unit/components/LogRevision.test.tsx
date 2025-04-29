@@ -1,6 +1,6 @@
 import '@testing-library/jest-dom';
 import { render, screen } from '@testing-library/react';
-import LogRevision from '../../../src/components/pages/LogRevision/LogRevision';
+import LogRevision from '../../../src/pages/LogRevision/LogRevision';
 
 
 describe('LogRevision component', () => {

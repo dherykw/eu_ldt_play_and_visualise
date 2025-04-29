@@ -46,7 +46,6 @@ export async function callback(
   server: FastifyInstance
 ) {
   const { code } = request.query as { code: string };
-  console.log('Callback', request.query, code);
 
   if (!code) {
     return reply

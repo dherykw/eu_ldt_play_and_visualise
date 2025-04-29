@@ -18,7 +18,6 @@ const useAuth = () => {
 
         navigate('/', { replace: true });
 
-
         const intervalId = setInterval(
           async () => {
             try {

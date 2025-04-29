@@ -38,3 +38,5 @@ ignorePatterns:
   - playwright.config.ts
   - jest.setup.ts
   - AppScaffold.test.tsx
+  - Toolbar.test.tsx
+  - AccountMenu.test.tsx

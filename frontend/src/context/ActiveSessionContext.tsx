@@ -30,4 +30,3 @@ function useActiveSession() {
 }
 
 export { ActiveSessionProvider, useActiveSession };
-

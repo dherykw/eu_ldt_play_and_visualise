@@ -1,3 +1,125 @@
+# Changelog from D03.04.Apr to HEAD
+ 
+## feat
+- add migration for new database schema and update cookie models
+- SessionExpiredDialog test implementation
+- tests components implementation
+- mainRouter test implementation
+- logger test implementation
+- add jest-environment-jsdom package for frontend unit tests
+- install ajv-draft-04 package in backend during CI pipeline
+- add ajv-draft-04 package to backend
+- unit test implementation
+- refresh token unit test
+- upload missing files
+- remove dummy files
+- generate API documentation with swagger
+- refine tests
+- upgrade health-check controller and service tests
+- Implemented Session expired design and main front logic
+- REST API implementation to refresh session
+- Add new folders and files to sonar's exclusions
+- logout tests
+- logout linter and backend test
+- Add backend/src folder to sonar-project.properties Add lcov.info file to sonar-project.properties
+- Change backend vite.config.js file to generate a lcov.info and cobertura.xml Add backend/src folder to sonar-project.properties Add lcov.info file to sonar-project.properties
+- Create a vitest file
+- Change the coverageReport for Sonarqube
+- Change the coverageReport for Sonarqube. Change the summaryFileLocation on Pipeline
+- Add Publish coverage on qualityChecks.yml
+- Fix backend, frontend test to generate a coverage
+- Copy the .env first before run backend tests
+- Add .env.example to backend folder
+- Add backend and frontend test to ci
+- change name of test folder
+- implement logout
+- implement logout
+- migrate test to vitest
+- enhance OAuth2 endpoints and schemas with detailed descriptions and examples #10453
+- refine swagger
+- migrate test to vitest
+- remove eslint-plugin-react-hooks override from package.json
+- add Jest setup file and update configurations for improved testing and linting
+- update ESLint configuration and improve lint command for better performance
+- remove diskusage and use check-disk-space lib
+- logout dialog
+- Change --no-validation to --no-validate
+- Skip validation schema in cyclone
+- Fixing installing depencensies SBOM
+- Cleaning pipeline and improving front part
+- Trying to find node_modules
+- Trying to find node_modules
+- Trying to find node_modules
+- Trying to find node_modules
+- Trying to find node_modules
+- :green_heart: Trying to know current directory
+- :green_heart: Trying to know current directory
+- :green_heart: Trying to know current directory
+- :green_heart: Trying to know current directory
+- fix pipeline parsing
+- fix pipeline parsing
+- :green_heart: Add confirmation node module installation
+- :green_heart: Change installation order in synkScans
+- :green_heart: Run snyk backend
+- :green_heart: Add libraries installation from snyk
+- :green_heart: Fix secrects check dependence
+- :green_heart: Fix job name
+- :green_heart: Fix error with more than displayName
+- :green_heart: Merge Lint & Unit job to share npm installation
+- :white_check_mark: Configure the tscofig node to recognize jest setup
+- :sparkles: Add Jest setup file for mocking translations
+- review eslint pipeline problem
+- unit test run only front
+- fix pipeline run lint problem
+- fix pipeline run lint problem
+- fix pipeline installation problem
+- format code for consistency and readability, no lint errors or warnings
+- sidebar and navigation
+- update project configuration and improve code structure and merge
+- refactor pipelines
+- add base model and multiple new models with associations
+- implement database existence check and initialization in setupDB #10436
+- app scaffold
+- health check
+- implement health check
+- add base model and multiple new models with associations
+- implementation access logs
+- login unit test
+- login unit test
+- implement database existence check and initialization in setupDB #10436
+- login oauth2 protocol
+- add Locust command to package.json for load testing
+- add initial Locust load testing script #10442
+- add Playwright testing framework and initial tests
+
+## PR Merge
+- Database creation- coverage- Manage active session- Logout- feat(backend): Logger implementation- Playwright and Locust configuration- Add coverage to Sonarqube- Change test folder name- Login with oauth2- Health check- Add changelog- ci(qa): fix pipeline installation problem- ci(qa): refactor pipelines
+
+## refactor
+- improve database setup logging and clean up imports
+- remove unnecessary models in this branch and clean up configuration
+- simplify config function and improve schema descriptions #10453
+- create schemas and controllers and clear routes
+
+## fix
+- update database existence messages to English
+- update import path for initializeModels in db configuration
+- sonar issue
+- eslintrc
+- update ESLint configuration and add tsconfig.lint.json
+- include tests-examples in TypeScript configuration
+- resolve import
+- resolve linter issues
+- resolve linter issues
+- resolve linter issues
+- :white_check_mark: Get default language as constant
+- :art: Add eslintignre file to ignore the access log
+- update targetKey for associations to use user_id
+
+## file_changes
+- added properties to sonar config
+
+
 # Changelog from D03.04.Mar to D03.04.Apr (2025-04-02)
  
 ## feat
@@ -144,6 +266,7 @@
 - :busts_in_silhouette: Add CONTRIBUTORS #11915
 - :page_facing_up: Add LICENSE #10432
 - Add .gitignore
+
 
 
 

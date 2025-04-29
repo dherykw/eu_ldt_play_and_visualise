@@ -28,7 +28,7 @@ const useAuth = () => {
               clearInterval(intervalId);
             }
           },
-          1000 * 60 * 10,
+          500 * 60 * 1,
         );
       } catch (e) {
         if (!(e instanceof UnauthorizedError)) {

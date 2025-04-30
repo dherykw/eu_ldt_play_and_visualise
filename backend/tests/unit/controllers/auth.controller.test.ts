@@ -1,5 +1,5 @@
-import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
+import { beforeEach, describe, expect, test, vi } from 'vitest';
 import {
   callback,
   getLoginUrl,
@@ -7,6 +7,9 @@ import {
 } from '../../../src/controllers/auth.controller';
 import { User } from '../../../src/types/user.model';
 import { MOCK_USER } from '../../user-data.mock';
+
+const INVALID_TOKEN_MOCK = 'invalid-token';
+const ACCESS_TOKEN_MOCK = 'token';
 
 const log = {
   info: vi.fn(),
@@ -38,7 +41,7 @@ describe('AuthController', () => {
     const mockRequest = (token?: string): Partial<FastifyRequest> => {
       return {
         cookies: {
-          access_token: token,
+          access_token: ACCESS_TOKEN_MOCK,
         },
         log,
       };
@@ -70,7 +73,7 @@ describe('AuthController', () => {
     });
 
     test('should return Unauthorized if token is not valid', async () => {
-      const request = mockRequest('invalid-token');
+      const request = mockRequest(INVALID_TOKEN_MOCK);
       const reply = mockReply();
       const server = mockServer();
 

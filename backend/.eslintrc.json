@@ -50,7 +50,8 @@
     ".eslint*",
     "package.json",
     "package-lock.json",
-    "tsconfig.json"
+    "tsconfig.json",
+    "jest.config.js"
   ],
   "settings": {
   "import/resolver": {

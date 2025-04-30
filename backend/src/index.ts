@@ -5,7 +5,6 @@ import fs from 'fs';
 import yaml from 'js-yaml';
 import config from './config/index';
 import { registerPlugins } from './plugins/index';
-import { routes as dummyRoutes } from './routes/dummy';
 
 const server = fastify({
   logger: {
@@ -23,7 +22,6 @@ const server = fastify({
 (async () => {
   await registerPlugins(server);
 
-  await server.register(dummyRoutes, { prefix: '/api' });
   await server.register(authRoutes, { prefix: '/api' });
   await server.register(healthCheckRoutes, { prefix: '/api' });
 

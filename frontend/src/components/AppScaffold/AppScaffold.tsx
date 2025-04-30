@@ -1,19 +1,18 @@
+import { Outlet } from 'react-router-dom';
+import Breadcrumb from '../Breadcrumb/Breadcrumb';
+import Sidebar from '../Sidebar/Sidebar';
+import Toolbar from '../Toolbar/Toolbar';
 import './AppScaffold.scss';
-import Toolbar from './components/Toolbar/Toolbar';
-import Breadcrumb from './components/Breadcrumb/Breadcrumb';
-import AppRouter from './AppRouter';
-import Sidebar from './components/Sidebar/Sidebar';
 
 const AppScaffold = function appScaffold() {
   return (
     <div className="app-scaffold-container">
       <Toolbar />
       <Breadcrumb />
-
       <div className="wrapper">
         <Sidebar />
         <div className="app-container">
-          <AppRouter />
+          <Outlet />
         </div>
       </div>
     </div>

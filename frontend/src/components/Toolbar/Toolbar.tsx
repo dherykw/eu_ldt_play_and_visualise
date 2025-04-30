@@ -1,15 +1,15 @@
-import './Toolbar.scss';
-import { MouseEvent, useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { IconButton } from '@mui/material';
-import Button from '@mui/material/Button';
-import SettingsOutlinedIcon from '@mui/icons-material/SettingsOutlined';
-import HelpOutlineOutlinedIcon from '@mui/icons-material/HelpOutlineOutlined';
-import NotificationsActiveOutlinedIcon from '@mui/icons-material/NotificationsActiveOutlined';
 import AccountCircleOutlinedIcon from '@mui/icons-material/AccountCircleOutlined';
 import AppsOutlinedIcon from '@mui/icons-material/AppsOutlined';
-import euLdtToolboxImage from '../../../../assets/images/eu-ldt-toolbox.svg';
+import HelpOutlineOutlinedIcon from '@mui/icons-material/HelpOutlineOutlined';
+import NotificationsActiveOutlinedIcon from '@mui/icons-material/NotificationsActiveOutlined';
+import SettingsOutlinedIcon from '@mui/icons-material/SettingsOutlined';
+import { IconButton } from '@mui/material';
+import Button from '@mui/material/Button';
+import { MouseEvent, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import euLdtToolboxImage from '../../assets/images/eu-ldt-toolbox.svg';
 import AccountMenu from '../AccountMenu/AccountMenu';
+import './Toolbar.scss';
 
 const Toolbar = function toolbar() {
   const { t } = useTranslation();

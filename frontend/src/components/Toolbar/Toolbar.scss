@@ -1,4 +1,4 @@
-@use "../../../../assets/styles/variables" as *;
+@use '../../assets/styles/variables' as *;
 
 .toolbar {
   background-color: $toolbar-bg-color;
@@ -29,7 +29,7 @@
       .MuiIconButton-root {
         .MuiSvgIcon-root {
           cursor: pointer;
-          fill: #3C4245;
+          fill: #3c4245;
         }
 
         &:last-child {

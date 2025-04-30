@@ -30,11 +30,11 @@ const dialogContentStyle = {
   fontWeight: '400',
   lineHeight: '20px',
   letterSpacing: '0.25px',
+  paddingTop: '16px',
 };
 
 const dialogTitleStyle = {
   padding: '0px',
-  marginBottom: '16px',
   paddingTop: '24px',
   paddingRight: '24px',
   paddingLeft: '24px',
@@ -47,9 +47,9 @@ const dialogTitleStyle = {
 const actionButtonStyle = {
   textTransform: 'none',
   borderRadius: '8px',
-  width: '129px',
   height: '40px',
   backgroundColor: '#004494',
+  border: 'none',
   fontSize: '14px',
   fontWeight: '700',
   lineHeight: '20px',

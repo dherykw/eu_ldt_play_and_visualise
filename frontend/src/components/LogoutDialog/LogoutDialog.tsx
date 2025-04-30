@@ -7,9 +7,9 @@ import {
 } from '@mui/material';
 import Button from '@mui/material/Button';
 import { useTranslation } from 'react-i18next';
-import { logout } from '../../../../services/auth.service';
+import { logout } from '../../services/auth.service';
 
-import '../../../../assets/styles/_dialog.scss';
+import '../../assets/styles/_dialog.scss';
 
 interface Props {
   open: boolean;

@@ -1,7 +1,6 @@
 import '@testing-library/jest-dom';
 import { render, screen } from '@testing-library/react';
-import Assets from '../../../src/components/pages/Assets/Assets';
-
+import Assets from '../../../src/pages/Assets/Assets';
 
 describe('Assets component', () => {
   it('should render without crashing', () => {

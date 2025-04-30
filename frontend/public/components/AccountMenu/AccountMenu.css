@@ -3,7 +3,7 @@
 }
 
 .MuiButtonBase-root.MuiMenuItem-root .MuiListItemIcon-root .MuiSvgIcon-root {
-  fill: #0E1315;
+  fill: #0e1315;
 }
 .MuiButtonBase-root.MuiMenuItem-root .MuiTypography-root {
   font-family: "Open Sans", sans-serif;
@@ -17,7 +17,7 @@
   background-color: #D8E2FF;
 }
 .MuiButtonBase-root.MuiMenuItem-root:hover .MuiListItemIcon-root .MuiSvgIcon-root {
-  fill: #21272A;
+  fill: #21272a;
 }
 .MuiButtonBase-root.MuiMenuItem-root:hover .MuiTypography-root {
   color: #004494;

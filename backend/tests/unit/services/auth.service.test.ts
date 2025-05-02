@@ -4,6 +4,7 @@ import {
   getUserFromToken,
   logoutFromProvider,
 } from '../../../src/services/auth.service';
+import { TEST_ACCESS_TOKEN } from '../../constants';
 
 global.fetch = vi.fn();
 
@@ -73,8 +74,7 @@ describe('getTokenFromCodeFlow', () => {
   };
 
   test('should return token from code flow', async () => {
-    // snyk-code-ignore-next-line hardcoded
-    const mockToken = { access_token: 'test-access-token' };
+    const mockToken = { access_token: TEST_ACCESS_TOKEN };
     mockServer.oauth2.getAccessTokenFromAuthorizationCodeFlow.mockResolvedValue(
       mockToken
     );

@@ -7,14 +7,12 @@ import {
   logout,
 } from '../../../src/controllers/auth.controller';
 import { User } from '../../../src/types/user.model';
+import {
+  ACCESS_TOKEN_MOCK,
+  INVALID_TOKEN_MOCK,
+  TEST_ACCESS_TOKEN,
+} from '../../constants';
 import { MOCK_USER } from '../../user-data.mock';
-
-// snyk-code-ignore-next-line hardcoded
-const INVALID_TOKEN_MOCK = 'invalid-token';
-// snyk-code-ignore-next-line hardcoded
-const ACCESS_TOKEN_MOCK = 'token';
-// snyk-code-ignore-next-line hardcoded
-const ACCES_TOKEN_TEST_MOCK = 'test-access-token';
 
 const log = {
   info: vi.fn(),
@@ -181,8 +179,7 @@ describe('AuthController', () => {
     };
 
     test('should set cookie and redirect if code is valid but id_token is not present', async () => {
-      // snyk-code-ignore-next-line hardcoded
-      const tokenResponse = { token: { access_token: ACCES_TOKEN_TEST_MOCK } };
+      const tokenResponse = { token: { access_token: TEST_ACCESS_TOKEN } };
 
       const request = mockRequest({ code: 'test-code' });
       const reply = mockReply();
@@ -207,8 +204,7 @@ describe('AuthController', () => {
 
     test('should set cookie and redirect if code is valid with id_token present', async () => {
       const tokenResponse = {
-        // snyk-code-ignore-next-line hardcoded
-        token: { access_token: 'test-access-token', id_token: 'test-id-token' },
+        token: { access_token: TEST_ACCESS_TOKEN, id_token: 'test-id-token' },
       };
 
       const request = mockRequest({ code: 'test-code' });

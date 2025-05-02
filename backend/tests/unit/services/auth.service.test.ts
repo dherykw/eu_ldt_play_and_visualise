@@ -73,6 +73,7 @@ describe('getTokenFromCodeFlow', () => {
   };
 
   test('should return token from code flow', async () => {
+    // snyk-code-ignore-next-line hardcoded
     const mockToken = { access_token: 'test-access-token' };
     mockServer.oauth2.getAccessTokenFromAuthorizationCodeFlow.mockResolvedValue(
       mockToken

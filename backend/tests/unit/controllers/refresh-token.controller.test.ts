@@ -89,7 +89,9 @@ describe('refreshToken controller', () => {
     const reply = mockReply();
 
     const tokenResponse = {
+      // snyk-code-ignore-next-line hardcoded
       access_token: 'new-access-token',
+      // snyk-code-ignore-next-line hardcoded
       refresh_token: 'new-refresh-token',
     };
 

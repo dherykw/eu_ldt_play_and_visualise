@@ -9,9 +9,11 @@ import {
 import { User } from '../../../src/types/user.model';
 import { MOCK_USER } from '../../user-data.mock';
 
+// snyk-code-ignore-next-line hardcoded
 const INVALID_TOKEN_MOCK = 'invalid-token';
+// snyk-code-ignore-next-line hardcoded
 const ACCESS_TOKEN_MOCK = 'token';
-
+// snyk-code-ignore-next-line hardcoded
 const ACCES_TOKEN_TEST_MOCK = 'test-access-token';
 
 const log = {
@@ -179,6 +181,7 @@ describe('AuthController', () => {
     };
 
     test('should set cookie and redirect if code is valid but id_token is not present', async () => {
+      // snyk-code-ignore-next-line hardcoded
       const tokenResponse = { token: { access_token: ACCES_TOKEN_TEST_MOCK } };
 
       const request = mockRequest({ code: 'test-code' });
@@ -204,6 +207,7 @@ describe('AuthController', () => {
 
     test('should set cookie and redirect if code is valid with id_token present', async () => {
       const tokenResponse = {
+        // snyk-code-ignore-next-line hardcoded
         token: { access_token: 'test-access-token', id_token: 'test-id-token' },
       };
 

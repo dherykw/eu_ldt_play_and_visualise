@@ -1,6 +1,6 @@
-import { Dialect, Sequelize } from 'sequelize';
 import dotenv from 'dotenv';
 import pg from 'pg';
+import { Dialect, Sequelize } from 'sequelize';
 import { initializeUmzug } from './umzug';
 
 dotenv.config();
@@ -13,6 +13,7 @@ export let sequelize = new Sequelize({
   password: process.env.DB_PASSWORD,
   port: process.env.DB_PORT as unknown as number,
   database: 'postgres',
+  logging: false,
 });
 
 async function ensureDatabaseExists() {
@@ -38,9 +39,7 @@ async function ensureDatabaseExists() {
       );
       await client.query(`CREATE DATABASE ${process.env.DB_NAME}`);
       // eslint-disable-next-line no-console
-      console.log(
-        `Database "${process.env.DB_NAME}" created successfully.`
-      );
+      console.log(`Database "${process.env.DB_NAME}" created successfully.`);
     } else {
       // eslint-disable-next-line no-console
       console.log(`The database "${process.env.DB_NAME}" already exists.`);
@@ -63,6 +62,7 @@ export async function setupDB(): Promise<void> {
     password: process.env.DB_PASSWORD,
     port: process.env.DB_PORT as unknown as number,
     database: process.env.DB_NAME,
+    logging: false,
   });
 
   const { runMigrations } = initializeUmzug(sequelize);

@@ -3,9 +3,15 @@ import { beforeEach, describe, expect, test, vi } from 'vitest';
 import {
   callback,
   getLoginUrl,
-  getUser, logout,
+  getUser,
+  logout,
 } from '../../../src/controllers/auth.controller';
 import { User } from '../../../src/types/user.model';
+import {
+  ACCESS_TOKEN_MOCK,
+  INVALID_TOKEN_MOCK,
+  TEST_ACCESS_TOKEN,
+} from '../../constants';
 import { MOCK_USER } from '../../user-data.mock';
 
 const log = {
@@ -26,7 +32,7 @@ const mockReply = (): Partial<FastifyReply> => {
     send: vi.fn(),
     setCookie: vi.fn(),
     redirect: vi.fn(),
-    clearCookie: vi.fn()
+    clearCookie: vi.fn(),
   };
 };
 
@@ -39,7 +45,7 @@ describe('AuthController', () => {
     const mockRequest = (token?: string): Partial<FastifyRequest> => {
       return {
         cookies: {
-          access_token: token,
+          access_token: ACCESS_TOKEN_MOCK,
         },
         log,
       };
@@ -71,7 +77,7 @@ describe('AuthController', () => {
     });
 
     test('should return Unauthorized if token is not valid', async () => {
-      const request = mockRequest('invalid-token');
+      const request = mockRequest(INVALID_TOKEN_MOCK);
       const reply = mockReply();
       const server = mockServer();
 
@@ -161,7 +167,7 @@ describe('AuthController', () => {
     };
 
     const mockServer = (access_token?: {
-      token: { access_token: string, id_token?: string };
+      token: { access_token: string; id_token?: string };
     }): Partial<FastifyInstance> => {
       return {
         oauth2: {
@@ -173,7 +179,7 @@ describe('AuthController', () => {
     };
 
     test('should set cookie and redirect if code is valid but id_token is not present', async () => {
-      const tokenResponse = { token: { access_token: 'test-access-token' } };
+      const tokenResponse = { token: { access_token: TEST_ACCESS_TOKEN } };
 
       const request = mockRequest({ code: 'test-code' });
       const reply = mockReply();
@@ -197,7 +203,9 @@ describe('AuthController', () => {
     });
 
     test('should set cookie and redirect if code is valid with id_token present', async () => {
-      const tokenResponse = { token: { access_token: 'test-access-token', id_token: 'test-id-token' } };
+      const tokenResponse = {
+        token: { access_token: TEST_ACCESS_TOKEN, id_token: 'test-id-token' },
+      };
 
       const request = mockRequest({ code: 'test-code' });
       const reply = mockReply();
@@ -281,8 +289,8 @@ describe('AuthController', () => {
       return {
         oauth2: {
           generateAuthorizationUri: uri
-              ? vi.fn().mockResolvedValue(uri)
-              : vi.fn().mockRejectedValue(new Error('Failed')),
+            ? vi.fn().mockResolvedValue(uri)
+            : vi.fn().mockRejectedValue(new Error('Failed')),
         },
       };
     };
@@ -299,19 +307,19 @@ describe('AuthController', () => {
       }) as any;
 
       await logout(
-          request as FastifyRequest,
-          reply as FastifyReply,
-          server as FastifyInstance
+        request as FastifyRequest,
+        reply as FastifyReply,
+        server as FastifyInstance
       );
 
       expect(global.fetch).toHaveBeenCalled();
       expect(reply.clearCookie).toHaveBeenCalledWith(
-          'access_token',
-          expect.any(Object)
+        'access_token',
+        expect.any(Object)
       );
       expect(reply.clearCookie).toHaveBeenCalledWith(
-          'id_token',
-          expect.any(Object)
+        'id_token',
+        expect.any(Object)
       );
       expect(reply.status).toHaveBeenCalledWith(200);
       expect(reply.send).toHaveBeenCalledWith(loginUrl);
@@ -329,9 +337,9 @@ describe('AuthController', () => {
       }) as any;
 
       await logout(
-          request as FastifyRequest,
-          reply as FastifyReply,
-          server as FastifyInstance
+        request as FastifyRequest,
+        reply as FastifyReply,
+        server as FastifyInstance
       );
 
       expect(reply.status).toHaveBeenCalledWith(500);
@@ -348,9 +356,9 @@ describe('AuthController', () => {
       global.fetch = vi.fn().mockRejectedValue(new Error('Network error'));
 
       await logout(
-          request as FastifyRequest,
-          reply as FastifyReply,
-          server as FastifyInstance
+        request as FastifyRequest,
+        reply as FastifyReply,
+        server as FastifyInstance
       );
 
       expect(reply.status).toHaveBeenCalledWith(500);
@@ -366,22 +374,22 @@ describe('AuthController', () => {
       const server = mockServer(loginUrl);
 
       await logout(
-          request as FastifyRequest,
-          reply as FastifyReply,
-          server as FastifyInstance
+        request as FastifyRequest,
+        reply as FastifyReply,
+        server as FastifyInstance
       );
 
       expect(global.fetch).not.toHaveBeenCalled();
       expect(reply.clearCookie).toHaveBeenCalledWith(
-          'access_token',
-          expect.any(Object)
+        'access_token',
+        expect.any(Object)
       );
       expect(reply.clearCookie).toHaveBeenCalledWith(
-          'id_token',
-          expect.any(Object)
+        'id_token',
+        expect.any(Object)
       );
       expect(reply.status).toHaveBeenCalledWith(200);
       expect(reply.send).toHaveBeenCalledWith(loginUrl);
     });
-  })
+  });
 });

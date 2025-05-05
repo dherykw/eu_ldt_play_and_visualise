@@ -1,0 +1,97 @@
+import SequelizePkg, { Optional } from 'sequelize';
+import { BaseModel } from './base.model';
+
+const { DataTypes } = SequelizePkg;
+
+interface DataLayerAttributes {
+  id: string;
+  name: string;
+  datasource_id: string;
+  owner_id: string;
+  scope_id: string;
+  type_id: string;
+  configuration: string;
+}
+
+interface DataLayerCreationAttributes
+  extends Optional<DataLayerAttributes, 'id'> {}
+
+export class DataLayer
+  extends BaseModel<DataLayerAttributes, DataLayerCreationAttributes>
+  implements DataLayerAttributes
+{
+  public id!: string;
+
+  public name!: string;
+
+  public datasource_id!: string;
+
+  public owner_id!: string;
+
+  public scope_id!: string;
+
+  public type_id!: string;
+
+  public configuration!: string;
+
+  static initialize(sequelize: SequelizePkg.Sequelize) {
+    DataLayer.init(
+      {
+        id: {
+          type: DataTypes.UUID,
+          primaryKey: true,
+          defaultValue: DataTypes.UUIDV4,
+        },
+        name: {
+          type: DataTypes.STRING,
+          allowNull: false,
+        },
+        datasource_id: {
+          type: DataTypes.UUID,
+          allowNull: false,
+        },
+        owner_id: {
+          type: DataTypes.UUID,
+          allowNull: false,
+        },
+        scope_id: {
+          type: DataTypes.UUID,
+          allowNull: false,
+        },
+        type_id: {
+          type: DataTypes.UUID,
+          allowNull: false,
+        },
+        configuration: {
+          type: DataTypes.JSONB,
+          allowNull: false,
+        },
+      },
+      {
+        sequelize,
+        tableName: 'datalayer',
+        timestamps: false,
+      }
+    );
+  }
+
+  static associate(models: any) {
+    DataLayer.belongsTo(models.DataSource, {
+      foreignKey: 'datasource_id',
+      as: 'datasource',
+    });
+    DataLayer.belongsTo(models.DatalayerScope, {
+      foreignKey: 'scope_id',
+      as: 'scope',
+    });
+    DataLayer.belongsTo(models.UserMunicipality, {
+      foreignKey: 'owner_id',
+      as: 'owner',
+    });
+    DataLayer.belongsToMany(models.Map, {
+      through: 'map_datalayer',
+      foreignKey: 'datalayer_id',
+      otherKey: 'map_id',
+    });
+  }
+}

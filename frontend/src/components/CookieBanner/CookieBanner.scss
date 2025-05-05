@@ -1,42 +1,53 @@
 .MuiDialog-root {
   .MuiDialog-paper {
-    width: 536px;
+    width: 560px !important;
+    // min-height: 360px;
+    height: auto;
+    max-height: 600px !important;
     border-radius: 16px;
     background-color: #fcfcfc;
-    // padding: 24px;
 
     .MuiDialogTitle-root {
-      padding-right: 24px;
-      padding-left: 24px;
-      padding-top: 24px;
-      padding-bottom: 16px;
-      height: 28px;
-      font-size: 20px;
-      font-weight: 700;
+      font-weight: 600;
+      padding: 24px 24px 8px;
     }
 
     .MuiDialogContent-root {
-      // background-color: yellow;
-      height: 100px;
       padding-right: 24px;
       padding-left: 24px;
       padding-top: 0px;
       padding-bottom: 0px;
-      font-size: 14px;
-      font-weight: 400;
-      font-family: 'Open Sans', sans-serif;
-      letter-spacing: 0.25px;
-      line-height: 20px;
-      vertical-align: middle;
+
+      .cookie-banner-text {
+        margin-top: 0px;
+      }
+
+      .cookie-banner-accordion {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .cookie-banner-switch {
+        margin-right: 16px;
+      }
+
+      .MuiAccordion-root {
+        border-radius: 8px !important;
+        box-shadow: none !important;
+        background-color: #f2f4f5 !important;
+        margin-bottom: 8px !important;
+        margin-top: 0px !important;
+
+        &::before {
+          display: none !important;
+        }
+      }
     }
 
     .MuiDialogActions-root {
-      padding-right: 24px;
-      padding-left: 24px;
-      padding-top: 0px;
-      padding-bottom: 0px;
-      // background-color: blue;
-      height: 88px !important;
+      padding: 24px;
     }
   }
 }

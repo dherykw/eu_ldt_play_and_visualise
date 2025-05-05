@@ -1,4 +1,4 @@
-import { QueryInterface, DataTypes } from 'sequelize';
+import { DataTypes, QueryInterface } from 'sequelize';
 
 export const up = async ({ context }: { context: QueryInterface }) => {
   await context.createTable('dummy', {

@@ -1,14 +1,285 @@
 swagger: '2.0'
 info:
-  version: 9.4.2
+  version: 9.5.0
   title: '@fastify/swagger'
 definitions: {}
 paths:
-  /api/dummy:
+  /api/auth/login:
     get:
+      tags: []
       responses:
         '200':
           description: Default Response
+  /api/auth:
+    get:
+      summary: Get user information
+      description: |2-
+
+            Returns the user information associated with the access token stored in the cookie.
+            If the cookie with the access token does not exist or is invalid, responds with 401.
+          
+      tags:
+        - Auth
+      responses:
+        '200':
+          description: Authenticated user information
+          schema:
+            type: object
+            description: Authenticated user information
+            properties:
+              sub:
+                type: string
+              email_verified:
+                type: boolean
+              name:
+                type: string
+              preferred_username:
+                type: string
+              given_name:
+                type: string
+              family_name:
+                type: string
+              email:
+                type: string
+            required:
+              - sub
+              - email_verified
+              - name
+              - preferred_username
+              - given_name
+              - family_name
+              - email
+            examples:
+              - sub: '1234567890'
+                email_verified: true
+                name: Juan Pérez
+                preferred_username: juanp
+                given_name: Juan
+                family_name: Pérez
+                email: juan@example.com
+        '401':
+          description: Authentication error. The token is nonexistent or invalid.
+          schema:
+            type: object
+            description: Authentication error. The token is nonexistent or invalid.
+            properties:
+              error:
+                type: string
+            required:
+              - error
+            examples:
+              - error: Unauthorized
+  /api/auth/login-url:
+    get:
+      summary: Get OAuth2 Login URL
+      description: |2-
+
+            Generates the login URL (OAuth2).
+            This URL allows redirecting the user to the OAuth2 provider to
+            complete the authentication flow.
+          
+      tags:
+        - Auth
+      parameters:
+        - type: string
+          description: Return URL after completing authentication.
+          required: false
+          in: query
+          name: redirectUri
+      responses:
+        '200':
+          description: Returns the authentication URL as plain text.
+          schema:
+            type: string
+            description: Returns the authentication URL as plain text.
+            examples:
+              - https://oauth2.provider.com/authorize?response_type=...
+        '500':
+          description: Error generating the login URL or processing authentication.
+          schema:
+            type: object
+            description: Error generating the login URL or processing authentication.
+            properties:
+              error:
+                type: string
+            required:
+              - error
+            examples:
+              - error: Authentication failed
+  /api/auth/callback:
+    get:
+      summary: OAuth2 Callback
+      description: |2-
+
+            Handles the OAuth2 callback, receiving the 'code' from the provider.
+            With this code, it requests the access token and sets it as a cookie.
+          
+      tags:
+        - Auth
+      parameters:
+        - type: string
+          description: Authorization code returned by the OAuth2 provider
+          required: true
+          in: query
+          name: code
+      responses:
+        '200':
+          description: >-
+            Indicates successful authentication: sets a cookie and redirects to
+            the frontend.
+          schema:
+            type: object
+            description: >-
+              Indicates successful authentication: sets a cookie and redirects
+              to the frontend.
+            properties:
+              message:
+                type: string
+            examples:
+              - message: Authentication successful
+        '400':
+          description: Missing or invalid "code" parameter.
+          schema:
+            type: object
+            description: Missing or invalid "code" parameter.
+            properties:
+              error:
+                type: string
+            required:
+              - error
+            examples:
+              - error: No code provided
+        '500':
+          description: Failed to obtain token or internal error.
+          schema:
+            type: object
+            description: Failed to obtain token or internal error.
+            properties:
+              error:
+                type: string
+            required:
+              - error
+            examples:
+              - error: Authentication failed
+  /api/auth/refresh-token:
+    post:
+      summary: Refresh User Session
+      description: Resresh user session using refresh acess_token
+      tags:
+        - Auth
+      responses:
+        '200':
+          description: Token refreshed successfully
+          schema:
+            description: Token refreshed successfully
+            type: object
+            properties:
+              message:
+                type: string
+        '401':
+          description: Unauthorized
+          schema:
+            description: Unauthorized
+            type: object
+            properties:
+              error:
+                type: string
+        '500':
+          description: Internal Server Error
+          schema:
+            description: Internal Server Error
+            type: object
+            properties:
+              error:
+                type: string
+  /api/auth/logout:
+    post:
+      summary: Logout user and return new login URL
+      description: |2-
+
+            Ends the user session by clearing authentication cookies and revoking the session with the OAuth2 provider.
+            Returns a new login URL to restart the OAuth2 flow.
+          
+      tags:
+        - Auth
+      responses:
+        '200':
+          description: Login URL for re-authentication after logout.
+          schema:
+            type: string
+            description: Login URL for re-authentication after logout.
+            examples:
+              - https://auth.example.com/oauth2/authorize?...
+        '500':
+          description: Error during logout or token revocation.
+          schema:
+            type: object
+            description: Error during logout or token revocation.
+            properties:
+              message:
+                type: string
+            required:
+              - message
+            examples:
+              - error: Error logging out, please try again later.
+              - error: Error revoking session, please try again later.
+  /api/healthz:
+    get:
+      summary: Application health check
+      description: Performs a health check across CPU, Memory, Disk and Database
+      tags:
+        - health
+      responses:
+        '200':
+          description: Application is responding and checks were performed
+          schema:
+            description: Application is responding and checks were performed
+            type: object
+            properties:
+              status:
+                type: string
+                enum:
+                  - HEALTHY
+                  - UNHEALTHY
+                  - DEGRADED
+                description: Overall application health status
+                example: HEALTHY
+              checks:
+                type: array
+                description: Detailed status for each health check module
+                items:
+                  type: object
+                  properties:
+                    name:
+                      type: string
+                      description: Name of the check (e.g., CPU, Memory, Disk, Database)
+                      example: CPU
+                    status:
+                      type: string
+                      enum:
+                        - HEALTHY
+                        - UNHEALTHY
+                        - DEGRADED
+                      description: Status of the specific health check
+                      example: DEGRADED
+                  required:
+                    - name
+                    - status
+            required:
+              - status
+              - checks
+        '500':
+          description: Health check failed due to internal error
+          schema:
+            description: Health check failed due to internal error
+            type: object
+            properties:
+              error:
+                type: string
+                example: Internal Server Error
+              message:
+                type: string
+                example: Unexpected error during health check
   /api/users/cookiePolicy:
     post:
       summary: Saves the cookie policy accepted by the user

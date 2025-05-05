@@ -105,25 +105,50 @@ You will need to have installed:
 ### Installing
 
 1. Download the source code by cloning the repository.
-2. Install the dependences of all components.
+2. Create a `.env` file in the root directory of the backend project and configure the environment variables:
+
+```sh
+# Environment configuration
+PORT = 3000
+JWT_SECRET = 'secret'
+
+# Database configuration
+DB_DIALECT='database_dialect'
+DB_HOST='database_host'
+DB_USERNAME='database_user'
+DB_PASSWORD='database_password'
+DB_DATABASE='database_name'
+DB_PORT='database_port'
+```
+
+3. Create a `.env` file in the root directory of the frontend project and configure the environment variables:
+
+```sh
+# Environment configuration
+VITE_APP_NAME = 'APP Name'
+VITE_APP_API_URL = 'http://api_url:port'
+VITE_APP_DEFAULT_LANGUAGE = 'lang_code' # en-GB, es-ES, fr-FR, de-DE
+```
+
+4. Install the dependences of all components.
 
 ```sh
 npm install --legacy-peer-deps
 ```
 
-3. Build all components.
+5. Build all components.
 
 ```sh
 npm run build
 ```
 
-4. Run all components in development mode.
+6. Run all components in development mode.
 
 ```sh
 npm run dev
 ```
 
-5. Open a browser and go to [https://localhost:3000](https://localhost:3000).
+7. Open a browser and go to [https://localhost:3000](https://localhost:3000).
 
 ## 🔧 Running the tests <a name = "tests"></a>
 

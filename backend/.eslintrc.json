@@ -16,8 +16,30 @@
   "plugins": [
     "@typescript-eslint"
   ],
+  "settings": {
+    "import/resolver": {
+      "typescript": {
+        "project": "./tsconfig.json"
+      }
+    }
+  },
   "rules": {
-    "import/prefer-default-export": "off"
+    "import/prefer-default-export": "off",
+    "import/extensions": [
+      "error",
+      "ignorePackages",
+      {
+        "ts": "never",
+        "tsx": "never",
+        "js": "never",
+        "jsx": "never"
+      }
+    ],
+    "import/no-unresolved": "off",
+    "@typescript-eslint/no-unused-vars": [
+      "error",
+      { "vars": "all", "args": "none", "ignoreRestSiblings": true }
+    ]
   },
   "ignorePatterns": [
     "dist",
@@ -28,6 +50,15 @@
     ".eslint*",
     "package.json",
     "package-lock.json",
-    "tsconfig.json"
-  ]
+    "tsconfig.json",
+    "jest.config.js"
+  ],
+  "settings": {
+  "import/resolver": {
+    "node": {
+      "extensions": [".ts"]
+    },
+    "typescript": {}
+  }
+}
 }

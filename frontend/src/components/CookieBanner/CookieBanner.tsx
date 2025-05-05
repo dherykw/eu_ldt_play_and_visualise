@@ -1,62 +1,67 @@
-import { Button, Dialog, DialogActions, DialogContent, DialogTitle } from '@mui/material';
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
+import {
+  Accordion,
+  AccordionDetails,
+  AccordionSummary,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  Typography,
+} from '@mui/material';
+import Button from '@mui/material/Button';
+import CustomSwitch from '../CustomSwitch';
 import './CookieBanner.scss';
 
-const style = {
-  '& .MuiDialog-paper': {
-    width: '560px',
-    height: '264px',
-    backgroundColor: '#000000',
-    borderRadius: '16px',
-  },
-};
-
-const acceptCookiesButtonStyle = {
-  textTransform: 'none',
-  borderRadius: '8px',
-  width: '180px',
-  height: '40px',
-  backgroundColor: '#004494',
-  fontSize: '14px',
-  fontWeight: '700',
-  letterSpacing: '0.1px',
-};
-
-const denniedCookiesButtonStyle = {
-  textTransform: 'none',
-  fontSize: '14px',
-  fontWeight: '700',
-  letterSpacing: '0.1px',
-  color: '#004494'
-};
-
 export const CookieBanner = () => {
-  const open: boolean = true; // This should be a state variable to control the dialog visibility
+  const open: boolean = true;
+
   return (
-    <Dialog
-      // className="custom-dialog"
-      open={open}
-      // sx={style}
-      // sx={{
-      //   '& .MuiDialog-paper': {
-      //     // width: '560px',
-      //     // height: '264px',
-      //     // borderRadius: '16px',
-      //     // backgroundColor: '#FCFCFC',
-      //   },
-      // }}
-    >
+    <Dialog open={open} scroll="paper">
       <DialogTitle>Manage Cookie Preferences</DialogTitle>
       <DialogContent>
-        The LDT Toolbox uses only essential cookies necessary for its proper functioning. These
-        cookies cannot be disabled, as they ensure security, accessibility, and core features.
-        <br />
-        By continuing to use the application, you accept the use of essential cookies.
+        <p className="cookie-banner-text">
+          We use cookies to enhance your experience, analyze site traffic, and serve tailored
+          content. You can manage your cookie preferences below. For more details, see our [Privacy
+          Policy document].
+        </p>
+        <Accordion>
+          <AccordionSummary
+            expandIcon={<ExpandMoreIcon />}
+            aria-controls="panel1-content"
+            id="panel1-header"
+          >
+            <div className="cookie-banner-accordion">
+              <Typography component="span">Essential Cookies</Typography>
+              <CustomSwitch defaultChecked disabled={true} className="cookie-banner-switch" />
+            </div>
+          </AccordionSummary>
+          <AccordionDetails>
+            These cookies are necessary for the webapp to function and cannot be disabled. They
+            enable security, accesibility, and essential features.
+          </AccordionDetails>
+        </Accordion>
+        <Accordion>
+          <AccordionSummary
+            expandIcon={<ExpandMoreIcon />}
+            aria-controls="panel2-content"
+            id="panel2-header"
+          >
+            <div className="cookie-banner-accordion">
+              <Typography component="span">Functional Cookies</Typography>
+              <CustomSwitch defaultChecked className="cookie-banner-switch" />
+            </div>
+          </AccordionSummary>
+          <AccordionDetails>
+            These cookies enable enhanced functionality and personalization, such as remembering
+            your settings and preferences.
+          </AccordionDetails>
+        </Accordion>
       </DialogContent>
+
       <DialogActions>
-        <Button variant="text" sx={denniedCookiesButtonStyle}>Exit Application</Button>
-        <Button variant="contained" sx={acceptCookiesButtonStyle}>
-          Accept and continue
-        </Button>
+        <Button variant="text">Exit Application</Button>
+        <Button variant="contained">Accept and continue</Button>
       </DialogActions>
     </Dialog>
   );

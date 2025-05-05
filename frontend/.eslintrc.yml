@@ -11,7 +11,7 @@ parser: '@typescript-eslint/parser'
 parserOptions:
   ecmaVersion: latest
   sourceType: module
-  project: ['./tsconfig.app.json', './tsconfig.node.json']
+  project: ['./tsconfig.app.json', './tsconfig.node.json', './tsconfig.lint.json']
 env:
   browser: true
   node: true
@@ -22,6 +22,7 @@ plugins:
   - prettier
   - jest
 rules:
+  object-curly-newline: off
   react/react-in-jsx-scope: off
   react/jsx-uses-react: off
   react/jsx-props-no-spreading: warn
@@ -33,3 +34,9 @@ settings:
 ignorePatterns:
   - dist/*
   - vite.config.ts
+  - demo-todo-app.spec.ts
+  - playwright.config.ts
+  - jest.setup.ts
+  - AppScaffold.test.tsx
+  - Toolbar.test.tsx
+  - AccountMenu.test.tsx

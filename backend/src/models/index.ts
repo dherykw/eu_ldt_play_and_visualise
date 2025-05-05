@@ -1,16 +1,32 @@
-import { sequelize } from '../config/db';
-import { CookiesPolicy } from './cookies-policy.model';
-import { Dummy } from './dummy.model';
+import { Sequelize } from 'sequelize/types';
+import { Municipality } from './municipality.model';
+import { DataLayer } from './dataLayer.model';
+import { Map } from './map.model';
+import { CookiePolicy } from './cookiePolicy.model';
+import { Cookie } from './cookie.model';
+import { DatalayerScope } from './dataLayerScope.model';
+import { DataSource } from './dataSource.model';
+import { MapDatalayer } from './mapDatalayer.model';
+import { MapPlot } from './mapPlot.model';
+import { Plot } from './plot.model';
+import { Report } from './report.model';
+import { SecurityConfiguration } from './securityConfiguration';
+import { SecurityType } from './securityType.model';
+import { SourceConfiguration } from './sourceConfiguration.model';
+import { SourceType } from './sourceType.model';
+import { UserMunicipality } from './userMunicipality.model';
 
 export const models = {
   Dummy,
-  CookiesPolicy,
 };
 
-export function initializeModels() {
+export function initializeModels(sequelize: Sequelize) {
   Object.values(models).forEach((model) => {
-    if (typeof model.initialize === 'function') {
-      model.initialize(sequelize);
+    model.initialize(sequelize);
+  });
+  Object.values(models).forEach((model) => {
+    if (model.associate) {
+      model.associate(models);
     }
   });
 }

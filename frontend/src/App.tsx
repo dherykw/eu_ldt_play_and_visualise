@@ -1,6 +1,6 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
 import AppScaffold from './components/AppScaffold/AppScaffold';
-import { CookieBanner } from './components/CookieBanner/CookieBanner';
+import CookieBanner from './components/CookieBanner/CookieBanner';
 import SessionExpiredDialog from './components/SessionExpiredDialog';
 import { useActiveSession } from './context/ActiveSessionContext';
 import AuthGuard from './guards/AuthGuard';
@@ -36,8 +36,7 @@ function App() {
         <Route path="*" element={<Navigate to="/404" replace />} />
       </Routes>
       <SessionExpiredDialog open={expiredActiveSession} />
-      <CookieBanner></CookieBanner>
-
+      <CookieBanner />
     </>
   );
 }

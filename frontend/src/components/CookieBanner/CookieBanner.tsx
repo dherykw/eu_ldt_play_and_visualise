@@ -12,23 +12,22 @@ import {
 import Button from '@mui/material/Button';
 import { useEffect, useState } from 'react';
 import { useActiveSession } from '../../context/ActiveSessionContext';
-import { createCookiesPolicy, getCookies } from '../../services/cookies.service';
+import { Cookie } from '../../models/cookie.model';
+import { CookiePolicy } from '../../models/cookiePolicy.model';
+import { logout } from '../../services/auth.service';
+import {
+  createCookiesPolicy,
+  getCookies,
+  getCookiesPolicybyUserId,
+} from '../../services/cookies.service';
 import CustomSwitch from '../CustomSwitch';
 import './CookieBanner.scss';
 
-interface Cookie {
-  name: string;
-  content: string;
-  id: string;
-  // createdAt: string;
-  // deletedAt: string;
-}
-
-export const CookieBanner = () => {
+export default function CookieBanner() {
   const [cookies, setCookies] = useState<Cookie[]>([]);
   const [acceptedCookies, setAcceptedCookies] = useState<string[]>([]);
-  const open: boolean = true;
   const { user } = useActiveSession();
+  const [showBanner, setShowBanner] = useState(false);
 
   useEffect(() => {
     const fetchCookies = async () => {
@@ -39,6 +38,7 @@ export const CookieBanner = () => {
         const defaultAcceptedCookies = data.map((cookie: Cookie) => cookie.id);
         setAcceptedCookies(defaultAcceptedCookies);
       } catch (error) {
+        // eslint-disable-next-line no-console
         console.error('Error fetching cookies:', error);
       }
     };
@@ -46,36 +46,56 @@ export const CookieBanner = () => {
     fetchCookies();
   }, []);
 
+  useEffect(() => {
+    const checkCookiesPolicy = async () => {
+      if (!user) {
+        setShowBanner(false);
+        return;
+      }
+      try {
+        const hasAcceptedCookies = await getCookiesPolicybyUserId(user.sub);
+        setShowBanner(!hasAcceptedCookies);
+      } catch (error) {
+        // eslint-disable-next-line no-console
+        console.error('Error checking cookies policy:', error);
+      }
+    };
+    checkCookiesPolicy();
+  }, [user]);
+
   const handleSwitchChange = (cookieId: string, event: React.ChangeEvent<HTMLInputElement>) => {
     event.stopPropagation();
 
     setAcceptedCookies((prevAcceptedCookies) => {
       if (prevAcceptedCookies.includes(cookieId)) {
         return prevAcceptedCookies.filter((id) => id !== cookieId);
-      } else {
-        return [...prevAcceptedCookies, cookieId];
       }
+      return [...prevAcceptedCookies, cookieId];
     });
   };
 
   const handleAcceptCookies = async () => {
-    const cookiesPolicy = {
-      user_id: user?.sub,
+    const cookiesPolicy: CookiePolicy = {
+      user_id: user!.sub,
       acceptance_datetime: new Date(),
       cookie_id: acceptedCookies,
     };
 
     try {
       await createCookiesPolicy(cookiesPolicy);
-      console.log('Cookies policy created:', cookiesPolicy);
+      setShowBanner(false);
     } catch (error) {
+      // eslint-disable-next-line no-console
       console.error('Error creating cookies policy:', error);
     }
-    console.log('Accepted cookies:', cookiesPolicy);
-  }
+  };
+
+  const handleLogout = async () => {
+    window.location.href = await logout();
+  };
 
   return (
-    <Dialog open={open} scroll="paper">
+    <Dialog open={showBanner} scroll="paper">
       <DialogTitle>Manage Cookie Preferences</DialogTitle>
       <DialogContent>
         <p className="cookie-banner-text">
@@ -84,7 +104,7 @@ export const CookieBanner = () => {
           Policy document].
         </p>
         {cookies.map((cookie, index) => (
-          <Accordion key={index}>
+          <Accordion key={cookie.id}>
             <AccordionSummary
               expandIcon={<ExpandMoreIcon />}
               aria-controls={`panel${index}-content`}
@@ -106,9 +126,13 @@ export const CookieBanner = () => {
         ))}
       </DialogContent>
       <DialogActions>
-        <Button variant="text">Exit Application</Button>
-        <Button variant="contained" onClick={handleAcceptCookies}>Accept and continue</Button>
+        <Button variant="text" onClick={handleLogout}>
+          Exit Application
+        </Button>
+        <Button variant="contained" onClick={handleAcceptCookies}>
+          Accept and continue
+        </Button>
       </DialogActions>
     </Dialog>
   );
-};
+}

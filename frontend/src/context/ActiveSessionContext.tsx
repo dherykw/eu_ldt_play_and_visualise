@@ -23,7 +23,6 @@ function ActiveSessionProvider({ children }: ActiveSessionProviderProps) {
   const [expiredActiveSession, setExpiredActiveSession] = useState(false);
   const [user, setUser] = useState<User | null>(null);
 
-
   const value = useMemo(
     () => ({ expiredActiveSession, setExpiredActiveSession, user, setUser }),
     [expiredActiveSession, user],
@@ -41,4 +40,3 @@ function useActiveSession() {
 }
 
 export { ActiveSessionProvider, useActiveSession };
-

@@ -25,11 +25,16 @@ export class CookiePolicy
   implements CookiePolicyAttributes
 {
   public id!: string;
+
   public user_id!: string;
+
   public acceptance_datetime!: Date;
+
   // public municipality_id!: string;
   public cookie_id!: string[];
+
   public createdAt!: Date;
+
   public updatedAt!: Date;
 }
 

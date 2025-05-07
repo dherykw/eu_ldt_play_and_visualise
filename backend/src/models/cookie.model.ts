@@ -22,9 +22,13 @@ export class Cookie
   implements CookieAttributes
 {
   public id!: string;
+
   public name!: string;
+
   public content!: string;
+
   public createdAt!: Date;
+
   public deletedAt!: Date;
 }
 

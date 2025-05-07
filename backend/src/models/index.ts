@@ -1,12 +1,10 @@
 import { Sequelize } from 'sequelize/types';
 import Cookie from './cookie.model';
 import { CookiePolicy } from './cookiePolicy.model';
-import { CookiesPolicy } from './cookies-policy.model';
 
 export const models = {
   Dummy,
   Cookie,
-  CookiesPolicy,
   CookiePolicy,
 };
 

@@ -1,5 +1,5 @@
 import { CookiePolicy } from '@models/cookiePolicy.model.ts';
-import { CreateUserCookiesPolicyBody } from '../types/cookies-policy.types.ts';
+import { CreateUserCookiesPolicyBody } from '../types/cookies-policy.types';
 
 export class CookiesPolicyService {
   static async createUserCookiesPolicy(

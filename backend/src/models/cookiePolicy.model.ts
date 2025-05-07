@@ -1,6 +1,6 @@
 import SequelizePkg from 'sequelize';
-import { sequelize } from '../config/db.ts';
-import Cookie from './cookie.model.ts';
+import { sequelize } from '../config/db';
+import Cookie from './cookie.model';
 
 const { Model, DataTypes } = SequelizePkg;
 

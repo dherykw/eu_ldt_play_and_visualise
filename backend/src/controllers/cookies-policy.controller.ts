@@ -1,6 +1,6 @@
 import { FastifyReply, FastifyRequest } from 'fastify';
-import { CookiesPolicyService } from '../services/cookies-policy.service.ts';
-import { CreateUserCookiesPolicyBody } from '../types/cookies-policy.types.ts';
+import { CookiesPolicyService } from '../services/cookies-policy.service';
+import { CreateUserCookiesPolicyBody } from '../types/cookies-policy.types';
 
 export class CookiesPolicyController {
   static async createUserCookiesPolicy(
@@ -8,7 +8,6 @@ export class CookiesPolicyController {
     reply: FastifyReply
   ) {
     const userCookiesPolicy = request.body;
-    console.log('userCookiesPolicy', userCookiesPolicy);
 
     try {
       const result =
@@ -18,7 +17,7 @@ export class CookiesPolicyController {
         message: 'Cookie policy created successfully',
         data: result,
       });
-    } catch (err) {
+    } catch {
       return reply.status(400).send({ message: 'Unexpected Error' });
     }
   }
@@ -40,7 +39,7 @@ export class CookiesPolicyController {
         message: 'Cookie policy retrieved successfully',
         data: result,
       });
-    } catch (err) {
+    } catch {
       return reply.status(400).send({ message: 'Unexpected Error' });
     }
   }

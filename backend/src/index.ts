@@ -6,7 +6,7 @@ import fs from 'fs';
 import yaml from 'js-yaml';
 import config from './config/index';
 import { registerPlugins } from './plugins/index';
-import { CookiesPolicyRoutes } from './routes/cookies-policy.routes.ts';
+import { CookiesPolicyRoutes } from './routes/cookies-policy.routes';
 
 const server = fastify({
   logger: {

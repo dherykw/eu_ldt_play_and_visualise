@@ -1,7 +1,7 @@
-import { Cookie } from '../models/cookie.model.ts';
+import { Cookie } from '../models/cookie.model';
 
 export class CookiesService {
-  static async getCookies(request: any) {
+  static async getCookies() {
     try {
       const cookies = await Cookie.findAll();
       return cookies;

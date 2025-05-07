@@ -2,19 +2,19 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useActiveSession } from '../context/ActiveSessionContext';
 import UnauthorizedError from '../exceptions/UnauthorizedException';
-import { User } from '../models/user.model';
 import { getLoginUrl, isAuthenticated, refreshTokens } from '../services/auth.service';
 
 const useAuth = () => {
-  const [user, setUser] = useState<User | null>(null);
+  // const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
-  const { setExpiredActiveSession } = useActiveSession();
+  const { setUser, setExpiredActiveSession } = useActiveSession();
 
   useEffect(() => {
     const fetchUser = async () => {
       try {
-        setUser(await isAuthenticated());
+        const user = await isAuthenticated();
+        setUser(user);
 
         navigate('/', { replace: true });
 
@@ -27,7 +27,7 @@ const useAuth = () => {
               clearInterval(intervalId);
             }
           },
-          1000 * 60 * 10,
+          500 * 60 * 1,
         );
       } catch (e) {
         if (!(e instanceof UnauthorizedError)) {
@@ -41,9 +41,9 @@ const useAuth = () => {
       }
     };
     fetchUser();
-  }, []);
+  }, [navigate, setUser, setExpiredActiveSession]);
 
-  return { user, loading };
+  return { loading };
 };
 
 export default useAuth;

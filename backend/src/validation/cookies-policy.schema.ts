@@ -4,26 +4,29 @@ export const CreateUserCookiesPolicySchema = {
   description: 'This endpoint saves the cookie policy accepted by the user',
   body: {
     type: 'object',
-    required: ['userId', 'municipalityId', 'content', 'date'],
+    required: ['user_id', 'acceptance_datetime', 'cookie_id'],
     properties: {
-      userId: {
+      user_id: {
         type: 'string',
         minLength: 1,
         description: 'user ID',
       },
-      municipalityId: {
-        type: 'string',
-        minLength: 1,
-        description: 'municipality ID',
+      // municipalityId: {
+      //   type: 'string',
+      //   minLength: 1,
+      //   description: 'municipality ID',
+      // },
+      cookie_id: {
+        type: 'array',
+        items: {
+          type: 'string',
+          minLength: 1,
+        },
+        description: 'Array of cookie IDs',
       },
-      content: {
+      acceptance_datetime: {
         type: 'string',
-        minLength: 1,
-        description: 'policy content',
-      },
-      date: {
-        type: 'string',
-        // format: 'date-time',
+        format: 'date-time',
         description: 'date of acceptance',
       },
     },
@@ -40,10 +43,14 @@ export const CreateUserCookiesPolicySchema = {
         data: {
           type: 'object',
           properties: {
-            userId: { type: 'string' },
-            municipalityId: { type: 'string' },
-            content: { type: 'string' },
-            date: { type: 'string', format: 'date-time' },
+            id: { type: 'string' },
+            user_id: { type: 'string' },
+            cookie_id: {
+              type: 'array',
+              items: { type: 'string' },
+              description: 'Array of cookie IDs',
+            },
+            acceptance_datetime: { type: 'string', format: 'date-time' },
           },
         },
       },
@@ -67,11 +74,11 @@ export const GetUserCookiesPolicySchema = {
   tags: ['Cookies Policy'],
   summary: 'Retrieve the cookie policy for a specific user',
   description:
-    'This endpoint retrieves the cookie policy accepted by a specific user based on their userId',
+    'This endpoint retrieves the cookie policy accepted by a specific user based on their userId. If the user is not found, a 404 error is returned. Else, a 200 response is returned with user cookiePolicy data.',
   params: {
     type: 'object',
     properties: {
-      userId: { type: 'string', description: 'The ID of the user' },
+      user_id: { type: 'string', description: 'The ID of the user' },
     },
     required: ['userId'],
   },
@@ -83,13 +90,16 @@ export const GetUserCookiesPolicySchema = {
         data: {
           type: 'object',
           properties: {
-            id: { type: 'number' },
+            id: { type: 'string' },
             user_id: { type: 'string' },
-            municipality_id: { type: 'string' },
-            content: { type: 'string' },
-            date: { type: 'string', format: 'date-time' },
+            cookie_id: {
+              type: 'array',
+              items: { type: 'string' },
+              description: 'Array of cookie IDs',
+            },
+            acceptance_datetime: { type: 'string', format: 'date-time' },
           },
-          required: ['user_id', 'municipality_id', 'content', 'date'],
+          required: ['user_id', 'cookie_id', 'acceptance_datetime'],
         },
       },
     },

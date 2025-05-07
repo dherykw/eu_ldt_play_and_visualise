@@ -1,11 +1,12 @@
-import { DataTypes, QueryInterface } from 'sequelize';
+import { DataTypes, QueryInterface, Sequelize } from 'sequelize';
 
-export const up = async ({ context }: { context: QueryInterface }) => {
+export async function up({ context }: { context: QueryInterface }) {
+  await context.sequelize.query('CREATE EXTENSION IF NOT EXISTS "uuid-ossp"');
   await context.createTable('cookies', {
     id: {
       type: DataTypes.UUID,
       primaryKey: true,
-      defaultValue: DataTypes.UUIDV4,
+      defaultValue: Sequelize.literal('uuid_generate_v4()'),
     },
     name: {
       type: DataTypes.STRING,
@@ -19,13 +20,13 @@ export const up = async ({ context }: { context: QueryInterface }) => {
       type: DataTypes.DATE,
       defaultValue: DataTypes.NOW,
     },
-    updatedAt: {
+    deletedAt: {
       type: DataTypes.DATE,
-      defaultValue: DataTypes.NOW,
+      allowNull: true,
     },
   });
-};
+}
 
-export const down = async ({ context }: { context: QueryInterface }) => {
+export async function down({ context }: { context: QueryInterface }) {
   await context.dropTable('cookies');
-};
+}

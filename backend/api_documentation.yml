@@ -292,25 +292,23 @@ paths:
           schema:
             type: object
             required:
-              - userId
-              - municipalityId
-              - content
-              - date
+              - user_id
+              - acceptance_datetime
+              - cookie_id
             properties:
-              userId:
+              user_id:
                 type: string
                 minLength: 1
                 description: user ID
-              municipalityId:
+              cookie_id:
+                type: array
+                items:
+                  type: string
+                  minLength: 1
+                description: Array of cookie IDs
+              acceptance_datetime:
                 type: string
-                minLength: 1
-                description: municipality ID
-              content:
-                type: string
-                minLength: 1
-                description: policy content
-              date:
-                type: string
+                format: date-time
                 description: date of acceptance
       responses:
         '200':
@@ -325,13 +323,16 @@ paths:
               data:
                 type: object
                 properties:
-                  userId:
+                  id:
                     type: string
-                  municipalityId:
+                  user_id:
                     type: string
-                  content:
-                    type: string
-                  date:
+                  cookie_id:
+                    type: array
+                    items:
+                      type: string
+                    description: Array of cookie IDs
+                  acceptance_datetime:
                     type: string
                     format: date-time
         '400':
@@ -354,7 +355,8 @@ paths:
       summary: Retrieve the cookie policy for a specific user
       description: >-
         This endpoint retrieves the cookie policy accepted by a specific user
-        based on their userId
+        based on their userId. If the user is not found, a 404 error is
+        returned. Else, a 200 response is returned with user cookiePolicy data.
       tags:
         - Cookies Policy
       parameters:
@@ -362,7 +364,7 @@ paths:
           description: The ID of the user
           required: true
           in: path
-          name: userId
+          name: user_id
       responses:
         '200':
           description: Default Response
@@ -375,18 +377,23 @@ paths:
                 type: object
                 properties:
                   id:
-                    type: number
+                    type: string
                   user_id:
                     type: string
-                  municipality_id:
-                    type: string
-                  content:
-                    type: string
-                  date:
+                  cookie_id:
+                    type: array
+                    items:
+                      type: string
+                    description: Array of cookie IDs
+                  acceptance_datetime:
                     type: string
                     format: date-time
                 required:
                   - user_id
-                  - municipality_id
-                  - content
-                  - date
+                  - cookie_id
+                  - acceptance_datetime
+  /api/cookies:
+    get:
+      responses:
+        '200':
+          description: Default Response

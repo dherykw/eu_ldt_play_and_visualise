@@ -8,6 +8,7 @@ export class CookiesPolicyController {
     reply: FastifyReply
   ) {
     const userCookiesPolicy = request.body;
+    console.log('userCookiesPolicy', userCookiesPolicy);
 
     try {
       const result =

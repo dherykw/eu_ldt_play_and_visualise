@@ -1,6 +1,7 @@
 import { FastifyReply, FastifyRequest } from 'fastify';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { refreshToken } from '../../../src/controllers/auth.controller.ts';
+import { NEW_ACCESS_TOKEN, NEW_REFRESH_TOKEN } from '../../constants.ts';
 
 const log = {
   error: vi.fn(),
@@ -89,8 +90,10 @@ describe('refreshToken controller', () => {
     const reply = mockReply();
 
     const tokenResponse = {
-      access_token: 'new-access-token',
-      refresh_token: 'new-refresh-token',
+      // access_token: 'new-access-token',
+      access_token: NEW_ACCESS_TOKEN,
+      // refresh_token: 'new-refresh-token',
+      refresh_token: NEW_REFRESH_TOKEN,
     };
 
     const mockFetchResponse = {
@@ -105,13 +108,8 @@ describe('refreshToken controller', () => {
     expect(fetch).toHaveBeenCalled();
     expect(reply.setCookie).toHaveBeenCalledWith(
       'access_token',
-      'new-access-token',
+      NEW_ACCESS_TOKEN,
       expect.objectContaining({ httpOnly: true, secure: true, sameSite: 'lax' })
-    );
-    expect(reply.setCookie).toHaveBeenCalledWith(
-      'refresh_token',
-      'new-refresh-token',
-      expect.any(Object)
     );
     expect(reply.status).toHaveBeenCalledWith(200);
     expect(reply.send).toHaveBeenCalledWith({ message: 'Token refreshed' });

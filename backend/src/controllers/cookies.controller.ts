@@ -4,7 +4,7 @@ import { FastifyReply, FastifyRequest } from 'fastify';
 export class CookiesController {
   static async getCookies(request: FastifyRequest, reply: FastifyReply) {
     try {
-      const cookies = await CookiesService.getCookies(request);
+      const cookies = await CookiesService.getCookies();
       return reply.status(200).send({
         message: 'Cookies retrieved successfully',
         data: cookies,

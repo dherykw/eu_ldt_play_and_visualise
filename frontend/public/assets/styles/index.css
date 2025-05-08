@@ -11,7 +11,7 @@
 }
 .MuiButtonBase-root.MuiButton-root.MuiButton-contained {
   background-color: #004494;
-  color: #FFFFFF;
+  color: #ffffff;
   border: none;
   border-radius: 8px;
   padding: 0 24px;
@@ -19,7 +19,7 @@
 .MuiButtonBase-root.MuiButton-root.MuiButton-outlined {
   color: #004494;
   background-color: transparent;
-  border: 1px solid #6F797A;
+  border: 1px solid #6f797a;
   border-radius: 8px;
   padding: 0 24px;
 }

@@ -111,7 +111,7 @@ export default function CookieBanner() {
               id={`panel${index}-header`}
             >
               <div className="cookie-banner-accordion">
-                <Typography component="span">{cookie.name} Cookies</Typography>
+                <Typography className='cookie-name' component="span">{cookie.name} Cookies</Typography>
                 <CustomSwitch
                   defaultChecked
                   disabled={cookie.name.toLowerCase() === 'essential'}

@@ -1,3 +1,5 @@
+@use '../../assets/styles/variables' as *;
+
 .MuiDialog-root {
   .MuiDialog-paper {
     width: 560px !important;
@@ -7,8 +9,7 @@
     background-color: #fcfcfc;
 
     .MuiDialogTitle-root {
-      font-weight: 600;
-      padding: 24px 24px 8px;
+      @include headline-x-small-font;
     }
 
     .MuiDialogContent-root {
@@ -19,6 +20,7 @@
 
       .cookie-banner-text {
         margin-top: 0px;
+        @include body-medium-font;
       }
 
       .cookie-banner-accordion {
@@ -26,6 +28,10 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
+
+        .cookie-name {
+          @include label-large-font;
+        }
       }
 
       .cookie-banner-switch {
@@ -41,6 +47,10 @@
 
         &::before {
           display: none !important;
+        }
+
+        .MuiAccordionDetails-root {
+          @include body-medium-font;
         }
       }
     }

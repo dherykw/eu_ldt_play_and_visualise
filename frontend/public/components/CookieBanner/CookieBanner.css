@@ -6,8 +6,11 @@
   background-color: #fcfcfc;
 }
 .MuiDialog-root .MuiDialog-paper .MuiDialogTitle-root {
-  font-weight: 600;
-  padding: 24px 24px 8px;
+  font-family: "Open Sans", sans-serif;
+  font-weight: 700;
+  font-size: 20px;
+  line-height: 28px;
+  letter-spacing: 0.05px;
 }
 .MuiDialog-root .MuiDialog-paper .MuiDialogContent-root {
   padding-right: 24px;
@@ -17,12 +20,24 @@
 }
 .MuiDialog-root .MuiDialog-paper .MuiDialogContent-root .cookie-banner-text {
   margin-top: 0px;
+  font-family: "Open Sans", sans-serif;
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: 0.25px;
 }
 .MuiDialog-root .MuiDialog-paper .MuiDialogContent-root .cookie-banner-accordion {
   width: 100%;
   display: flex;
   align-items: center;
   justify-content: space-between;
+}
+.MuiDialog-root .MuiDialog-paper .MuiDialogContent-root .cookie-banner-accordion .cookie-name {
+  font-family: "Open Sans", sans-serif;
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: 0.1px;
 }
 .MuiDialog-root .MuiDialog-paper .MuiDialogContent-root .cookie-banner-switch {
   margin-right: 16px;
@@ -36,6 +51,13 @@
 }
 .MuiDialog-root .MuiDialog-paper .MuiDialogContent-root .MuiAccordion-root::before {
   display: none !important;
+}
+.MuiDialog-root .MuiDialog-paper .MuiDialogContent-root .MuiAccordion-root .MuiAccordionDetails-root {
+  font-family: "Open Sans", sans-serif;
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: 0.25px;
 }
 .MuiDialog-root .MuiDialog-paper .MuiDialogActions-root {
   padding: 24px;

@@ -45,6 +45,20 @@ async function ensureDatabaseExists() {
       // eslint-disable-next-line no-console
       console.log(`The database "${process.env.DB_NAME}" already exists.`);
     }
+
+    const clientNew = new pg.Client({
+      user: process.env.DB_USERNAME,
+      host: process.env.DB_HOST,
+      password: process.env.DB_PASSWORD,
+      port: process.env.DB_PORT as unknown as number,
+      database: process.env.DB_NAME,
+    });
+    await clientNew.connect();
+    await clientNew.query(`CREATE EXTENSION IF NOT EXISTS "uuid-ossp";`);
+    // eslint-disable-next-line no-console
+    console.log('Extensión uuid-ossp habilitada.');
+    await clientNew.end();
+
   } catch (error) {
     // eslint-disable-next-line no-console
     console.error('Error while verifying/creating the database:', error);

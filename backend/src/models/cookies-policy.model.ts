@@ -31,7 +31,7 @@ export class CookiesPolicy
 
   public updatedAt!: Date;
 
-  static initialize(sequelize: SequelizePkg.Sequelize) {
+  static initialize(sequelizeInstance: SequelizePkg.Sequelize) {
     CookiesPolicy.init(
       {
         user_id: {
@@ -60,7 +60,7 @@ export class CookiesPolicy
         },
       },
       {
-        sequelize,
+        sequelize: sequelizeInstance,
         tableName: 'cookies_policy',
         timestamps: true,
       }

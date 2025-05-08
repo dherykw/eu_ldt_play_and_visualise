@@ -1,0 +1,312 @@
+// import { afterAll, beforeAll, describe, expect, test } from 'vitest';
+// import serverPromise from '../../../src/index';
+
+// let server: any;
+
+// beforeAll(async () => {
+//   server = await serverPromise;
+//   await server.ready();
+// });
+
+// afterAll(async () => {
+//   await server.close();
+// });
+
+// describe('POST /api/users/cookiePolicy', () => {
+//   test('Should respond with 200 when the data is correct.', async () => {
+//     const response = await server.inject({
+//       method: 'POST',
+//       url: '/api/users/cookiePolicy',
+//       payload: {
+//         userId: '12345',
+//         date: new Date().toISOString(),
+//         content: 'I accept the cookie policies',
+//         municipalityId: '67890',
+//       },
+//     });
+
+//     expect(response.statusCode).toBe(200);
+//     expect(response.json()).toHaveProperty(
+//       'message',
+//       'Cookie policy created successfully'
+//     );
+//   });
+
+//   test('Should respond with 400 if there is missing information in the body.', async () => {
+//     const response = await server.inject({
+//       method: 'POST',
+//       url: '/api/users/cookiePolicy',
+//       payload: {
+//         userId: '12345',
+//         date: new Date().toISOString(),
+//         content: 'I accept the cookie policies',
+//       },
+//     });
+
+//     expect(response.statusCode).toBe(400);
+//   });
+
+//   test('Should respond with 400 if the data is invalid', async () => {
+//     const response = await server.inject({
+//       method: 'POST',
+//       url: '/api/users/cookiePolicy',
+//       payload: {
+//         userId: '12345',
+//         date: 'invalid_date',
+//         content: 'I accept the cookie policies',
+//         municipalityId: '67890',
+//       },
+//     });
+
+//     expect(response.statusCode).toBe(400);
+//   });
+// });
+
+// describe('GET /api/users/cookiePolicy/:userId', () => {
+//   test('Should respond with 200 and return the cookie policy if found', async () => {
+//     // Nota: asegúrate de tener una política creada para este userId en test
+//     const userId = '12345';
+
+//     const response = await server.inject({
+//       method: 'GET',
+//       url: `/api/users/cookiePolicy/${userId}`,
+//     });
+
+//     expect(response.statusCode).toBe(200);
+//     expect(response.json()).toHaveProperty(
+//       'message',
+//       'Cookie policy retrieved successfully'
+//     );
+//     expect(response.json()).toHaveProperty('data');
+//   });
+
+//   test('Should respond with 404 if cookie policy not found for user', async () => {
+//     const response = await server.inject({
+//       method: 'GET',
+//       url: '/api/users/cookiePolicy/nonexistentuser',
+//     });
+
+//     expect(response.statusCode).toBe(404);
+//     expect(response.json()).toHaveProperty('message', 'User not found');
+//   });
+
+//   test('Should respond with 400 if userId is invalid (e.g., empty)', async () => {
+//     const response = await server.inject({
+//       method: 'GET',
+//       url: '/api/users/cookiePolicy/',
+//     });
+
+//     expect(response.statusCode).toBe(404);
+//   });
+// });
+
+// import Fastify, { FastifyInstance } from 'fastify';
+// import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+// import { CookiesPolicyController } from '../../../src/controllers/cookies-policy.controller';
+// import { CookiesPolicyRoutes } from '../../../src/routes/cookies-policy.routes';
+// import { CookiesPolicyService } from '../../../src/services/cookies-policy.service';
+
+// // Mock the service module to prevent real database calls
+// vi.mock('../../../src/services/cookies-policy.service', () => ({
+//   CookiesPolicyService: {
+//     createUserCookiesPolicy: vi.fn(),
+//     getUserCookiesPolicy: vi.fn(),
+//   },
+// }));
+
+// // Mock the controller module to prevent real implementation calls
+// vi.mock('../../../src/controllers/cookies-policy.controller');
+
+// describe('CookiesPolicyRoutes', () => {
+//   let fastify: FastifyInstance;
+
+//   // Setup Fastify instance before each test
+//   beforeEach(async () => {
+//     fastify = Fastify();
+//     await fastify.register(CookiesPolicyRoutes);
+//   });
+
+//   // Cleanup after each test
+//   afterEach(async () => {
+//     vi.clearAllMocks();
+//     await fastify.close();
+//   });
+
+//   describe('POST /users/cookiePolicy', () => {
+//     it('should create a cookie policy successfully with valid payload', async () => {
+//       const payload = {
+//         user_id: 'user-123',
+//         cookie_id: ['cookie1', 'cookie2'],
+//         acceptance_datetime: '2025-05-08T12:00:00Z',
+//       };
+//       const mockResponse = {
+//         message: 'Cookie policy created successfully',
+//         data: {
+//           id: '123',
+//           ...payload,
+//         },
+//       };
+
+//       // Mock the service method
+//       vi.mocked(CookiesPolicyService.createUserCookiesPolicy).mockResolvedValue(
+//         payload
+//       );
+
+//       // Spy on the controller method
+//       const createSpy = vi
+//         .spyOn(CookiesPolicyController, 'createUserCookiesPolicy')
+//         .mockResolvedValue(mockResponse);
+
+//       const response = await fastify.inject({
+//         method: 'POST',
+//         url: '/users/cookiePolicy',
+//         payload,
+//       });
+
+//       expect(response.statusCode).toBe(200);
+//       expect(response.json()).toEqual(mockResponse);
+//       expect(CookiesPolicyService.createUserCookiesPolicy).toHaveBeenCalledWith(
+//         payload
+//       );
+//       expect(createSpy).toHaveBeenCalledWith(
+//         expect.objectContaining({
+//           body: payload,
+//         }),
+//         expect.anything()
+//       );
+//     }, 10000); // Keep 10s timeout for safety
+
+//     it('should return 400 for invalid payload (missing required fields)', async () => {
+//       const response = await fastify.inject({
+//         method: 'POST',
+//         url: '/users/cookiePolicy',
+//         payload: {
+//           user_id: 'user-123',
+//           // Missing cookie_id and acceptance_datetime
+//         },
+//       });
+
+//       expect(response.statusCode).toBe(400);
+//       expect(response.json()).toMatchObject({
+//         statusCode: 400,
+//         error: 'Bad Request',
+//         message: expect.stringMatching(
+//           /body must have required property '(cookie_id|acceptance_datetime)'/
+//         ),
+//       });
+//     });
+//   });
+
+//   describe('GET /users/cookiePolicy/:userId', () => {
+//     it('should retrieve cookie policy successfully for valid userId', async () => {
+//       const userId = 'user-123';
+//       const mockServiceResponse = {
+//         id: '123',
+//         user_id: userId,
+//         cookie_id: ['cookie1', 'cookie2'],
+//         acceptance_datetime: '2025-05-08T12:00:00Z',
+//       };
+//       const mockResponse = {
+//         message: 'Cookie policy retrieved successfully',
+//         data: mockServiceResponse,
+//       };
+
+//       // Mock the service method
+//       vi.mocked(CookiesPolicyService.getUserCookiesPolicy).mockResolvedValue(
+//         mockServiceResponse
+//       );
+
+//       // Spy on the controller method
+//       const getSpy = vi
+//         .spyOn(CookiesPolicyController, 'getUserCookiesPolicy')
+//         .mockResolvedValue(mockResponse);
+
+//       const response = await fastify.inject({
+//         method: 'GET',
+//         url: '/users/cookiePolicy/user-123',
+//       });
+
+//       expect(response.statusCode).toBe(200);
+//       expect(response.json()).toEqual(mockResponse);
+//       expect(CookiesPolicyService.getUserCookiesPolicy).toHaveBeenCalledWith(
+//         userId
+//       );
+//       expect(getSpy).toHaveBeenCalledWith(
+//         expect.objectContaining({
+//           params: { userId },
+//         }),
+//         expect.anything()
+//       );
+//     }, 10000); // Keep 10s timeout for safety
+
+//     it('should return 400 for invalid userId format', async () => {
+//       // Assuming schema does not validate whitespace strictly
+//       const userId = ' '; // Whitespace userId
+//       const mockServiceResponse = null; // Service returns null for invalid userId
+
+//       // Mock the service method
+//       vi.mocked(CookiesPolicyService.getUserCookiesPolicy).mockResolvedValue(
+//         mockServiceResponse
+//       );
+
+//       // Spy on the controller method to return 404 for null result
+//       const getSpy = vi
+//         .spyOn(CookiesPolicyController, 'getUserCookiesPolicy')
+//         .mockResolvedValue({ message: 'User not found' });
+
+//       const response = await fastify.inject({
+//         method: 'GET',
+//         url: '/users/cookiePolicy/%20', // Encoded space
+//       });
+
+//       // Adjust expectation based on current schema behavior
+//       // If schema allows whitespace, controller returns 404 due to null result
+//       expect(response.statusCode).toBe(404);
+//       expect(response.json()).toMatchObject({
+//         message: 'User not found',
+//       });
+//       expect(CookiesPolicyService.getUserCookiesPolicy).toHaveBeenCalledWith(
+//         userId
+//       );
+//       expect(getSpy).toHaveBeenCalledWith(
+//         expect.objectContaining({
+//           params: { userId },
+//         }),
+//         expect.anything()
+//       );
+//     });
+
+//     it('should return 404 for non-existent userId', async () => {
+//       const userId = 'non-existent-user';
+
+//       // Mock the service method to return null
+//       vi.mocked(CookiesPolicyService.getUserCookiesPolicy).mockResolvedValue(
+//         null
+//       );
+
+//       // Spy on the controller method to return 404 for null result
+//       const getSpy = vi
+//         .spyOn(CookiesPolicyController, 'getUserCookiesPolicy')
+//         .mockResolvedValue({ message: 'User not found' });
+
+//       const response = await fastify.inject({
+//         method: 'GET',
+//         url: '/users/cookiePolicy/non-existent-user',
+//       });
+
+//       expect(response.statusCode).toBe(404);
+//       expect(response.json()).toMatchObject({
+//         message: 'User not found',
+//       });
+//       expect(CookiesPolicyService.getUserCookiesPolicy).toHaveBeenCalledWith(
+//         userId
+//       );
+//       expect(getSpy).toHaveBeenCalledWith(
+//         expect.objectContaining({
+//           params: { userId },
+//         }),
+//         expect.anything()
+//       );
+//     });
+//   });
+// });

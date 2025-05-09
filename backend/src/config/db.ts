@@ -56,7 +56,7 @@ async function ensureDatabaseExists() {
     await clientNew.connect();
     await clientNew.query(`CREATE EXTENSION IF NOT EXISTS "uuid-ossp";`);
     // eslint-disable-next-line no-console
-    console.log('Extensión uuid-ossp habilitada.');
+    console.log('UUID extension created successfully.');
     await clientNew.end();
 
   } catch (error) {

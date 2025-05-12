@@ -1,4 +1,4 @@
-name: Tool1-Build&Deploy-$(date:yyyyMMdd)$(rev:.r)
+name: Tool1-Build&DeployINT-$(date:yyyyMMdd)$(rev:.r)
 
 #trigger:
 #- main
@@ -13,7 +13,6 @@ jobs:
   displayName: "Build Tool Images; Push to ACR; Deploy Tool - INTEGRATION"
   variables:
   - group: 'TOOL1 - PV - INT'
-  - group: 'TOOL1 - PV - KV - INT'
   steps:
     - task: replacetokens@5
       displayName: "Replace tokens Backend"

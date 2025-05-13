@@ -8,11 +8,15 @@ name: Tool1-Build&DeployINT-$(date:yyyyMMdd)$(rev:.r)
 pool:
   vmImage: 'ubuntu-latest'
 
+variables:
+  tag: '$(Build.BuildId)'
+
 jobs:
 - job: buildAndPushDockerfileINT
   displayName: "Build Tool Images; Push to ACR; Deploy Tool - INTEGRATION"
   variables:
   - group: 'TOOL1 - PV - INT'
+  - group: 'Tool 1 - Resources Configuration - INT'
   steps:
     - task: replacetokens@5
       displayName: "Replace tokens Backend"
@@ -46,7 +50,7 @@ jobs:
         dockerfile: backend/Dockerfile
         containerRegistry: EU-LDT-Toolbox-ACR-Shared
         tags: |
-          latest
+          be-$(tag)
 
     - task: Docker@2
       displayName: Build and push frontend
@@ -56,77 +60,77 @@ jobs:
         dockerfile: frontend/Dockerfile
         containerRegistry: EU-LDT-Toolbox-ACR-Shared
         tags: |
-          latest
+          fe-$(tag)
 
-#- job: deploymentDEV
-#  dependsOn: buildAndPushDockerfileDEV
-#  displayName: "Kubectl Tool1 deployment - DEVELOPMENT"
-#  variables:
-#  - group: 'TOOL1 - PV'
-#  - group: 'TOOL1 - PV - KV'
-#  steps:
-#    - task: replacetokens@5
-#      displayName: "Replace tokens Tools"
-#      inputs:
-#        rootDirectory: infrastructure
-#        targetFiles: 'deployment.yml'
-#        tokenPattern: custom
-#        tokenPrefix: _%
-#        tokenSuffix: '%_'
-#        writeBOM: false
-#        verbosity: detailed
-#        actionOnNoFiles: warn
-#    - task: KubectlInstaller@0
-#      displayName: "Kubectl Install"
-#      inputs:
-#        kubectlVersion: 'latest'
-#    - task: Kubernetes@1
-#      displayName: "Apply Namespaces (Tool1)"
-#      inputs:
-#        connectionType: 'Azure Resource Manager'
-#        azureSubscriptionEndpoint: 'EU-LDT-Toolbox-TF-Shared'
-#        azureResourceGroup: 'EU-LDT-Toolbox-Shared'
-#        kubernetesCluster: 'eu-ldt-tool-01-playvisualise-aks-dev'
-#        namespace: ''
-#        command: 'apply'
-#        arguments: '-f infrastructure/namespace.yml'
-#    - task: Kubernetes@1
-#      displayName: "Apply File Storage (Tool1)"
-#      inputs:
-#        connectionType: 'Azure Resource Manager'
-#        azureSubscriptionEndpoint: 'EU-LDT-Toolbox-TF-Shared'
-#        azureResourceGroup: 'EU-LDT-Toolbox-Shared'
-#        kubernetesCluster: 'eu-ldt-tool-01-playvisualise-aks-dev'
-#        namespace: ''
-#        command: 'apply'
-#        arguments: '-f infrastructure/file-storage.yml'
-#    - task: Kubernetes@1
-#      displayName: "Apply File Storage Claim (Tool1)"
-#      inputs:
-#        connectionType: 'Azure Resource Manager'
-#        azureSubscriptionEndpoint: 'EU-LDT-Toolbox-TF-Shared'
-#        azureResourceGroup: 'EU-LDT-Toolbox-Shared'
-#        kubernetesCluster: 'eu-ldt-tool-01-playvisualise-aks-dev'
-#        namespace: ''
-#        command: 'apply'
-#        arguments: '-f infrastructure/file-storage-claim.yml'  
-#    - task: Kubernetes@1
-#      displayName: "Apply Deployment (Tool1)"
-#      inputs:
-#        connectionType: 'Azure Resource Manager'
-#        azureSubscriptionEndpoint: 'EU-LDT-Toolbox-TF-Shared'
-#        azureResourceGroup: 'EU-LDT-Toolbox-Shared'
-#        kubernetesCluster: 'eu-ldt-tool-01-playvisualise-aks-dev'
-#        namespace: ''
-#        command: 'apply'
-#        arguments: '-f infrastructure/deployment.yml'
-#    - task: Kubernetes@1
-#      displayName: "Apply Service (Tool1)"
-#      inputs:
-#        connectionType: 'Azure Resource Manager'
-#        azureSubscriptionEndpoint: 'EU-LDT-Toolbox-TF-Shared'
-#        azureResourceGroup: 'EU-LDT-Toolbox-Shared'
-#        kubernetesCluster: 'eu-ldt-tool-01-playvisualise-aks-dev'
-#        namespace: ''
-#        command: 'apply'
-#        arguments: '-f infrastructure/service.yml'
+- job: deploymentINT
+  dependsOn: buildAndPushDockerfileINT
+  displayName: "Kubectl Tool1 deployment - INTEGRATION"
+  variables:
+  - group: 'TOOL1 - PV - INT'
+  - group: 'Tool 1 - Resources Configuration - INT'
+  steps:
+    - task: replacetokens@5
+      displayName: "Replace tokens Tools"
+      inputs:
+        rootDirectory: infrastructure/int
+        targetFiles: 'statefulSet.yml,configMap.yml,secretsMap.yml'
+        tokenPattern: custom
+        tokenPrefix: _%
+        tokenSuffix: '%_'
+        writeBOM: false
+        verbosity: detailed
+        actionOnNoFiles: warn
+    - task: KubectlInstaller@0
+      displayName: "Kubectl Install"
+      inputs:
+        kubectlVersion: 'latest'
+    - task: Kubernetes@1
+      displayName: "Apply Namespaces (Tool1)"
+      inputs:
+        connectionType: 'Azure Resource Manager'
+        azureSubscriptionEndpoint: 'EU-LDT-Toolbox-TF-Shared-INT'
+        azureResourceGroup: 'EU-LDT-Toolbox-Shared-int'
+        kubernetesCluster: 'eu-ldt-tool-01-playvisualise-aks-int'
+        namespace: 'playvisualise'
+        command: 'apply'
+        arguments: '-f infrastructure/int/namespace.yml'
+    - task: Kubernetes@1
+      displayName: "Apply File Storage (Tool1)"
+      inputs:
+        connectionType: 'Azure Resource Manager'
+        azureSubscriptionEndpoint: 'EU-LDT-Toolbox-TF-Shared-INT'
+        azureResourceGroup: 'EU-LDT-Toolbox-Shared-int'
+        kubernetesCluster: 'eu-ldt-tool-01-playvisualise-aks-int'
+        namespace: 'playvisualise'
+        command: 'apply'
+        arguments: '-f infrastructure/int/file-storage.yml'
+    - task: Kubernetes@1
+      displayName: "Apply File Storage Claim (Tool1)"
+      inputs:
+        connectionType: 'Azure Resource Manager'
+        azureSubscriptionEndpoint: 'EU-LDT-Toolbox-TF-Shared-INT'
+        azureResourceGroup: 'EU-LDT-Toolbox-Shared-int'
+        kubernetesCluster: 'eu-ldt-tool-01-playvisualise-aks-int'
+        namespace: ''
+        command: 'apply'
+        arguments: '-f infrastructure/int/file-storage-claim.yml'  
+    - task: Kubernetes@1
+      displayName: "Apply Deployment (Tool1)"
+      inputs:
+        connectionType: 'Azure Resource Manager'
+        azureSubscriptionEndpoint: 'EU-LDT-Toolbox-TF-Shared-INT'
+        azureResourceGroup: 'EU-LDT-Toolbox-Shared-int'
+        kubernetesCluster: 'eu-ldt-tool-01-playvisualise-aks-int'
+        namespace: 'playvisualise'
+        command: 'apply'
+        arguments: '-f infrastructure/int/statefulSet.yml'
+    - task: Kubernetes@1
+      displayName: "Apply Service (Tool1)"
+      inputs:
+        connectionType: 'Azure Resource Manager'
+        azureSubscriptionEndpoint: 'EU-LDT-Toolbox-TF-Shared-INT'
+        azureResourceGroup: 'EU-LDT-Toolbox-Shared-int'
+        kubernetesCluster: 'eu-ldt-tool-01-playvisualise-aks-int'
+        namespace: 'playvisualise'
+        command: 'apply'
+        arguments: '-f infrastructure/int/service.yml'

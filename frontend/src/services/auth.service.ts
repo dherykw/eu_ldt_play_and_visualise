@@ -3,7 +3,7 @@ import UnauthorizedError from '../exceptions/UnauthorizedException';
 import { User } from '../models/user.model';
 
 export async function isAuthenticated(): Promise<User> {
-  const response = await fetch(`${API_URL}/auth`, { credentials: 'include' });
+  const response = await fetch(`${API_URL}/getUser`, { credentials: 'include' });
 
   if (response.status === 401) {
     throw new UnauthorizedError();
@@ -16,8 +16,32 @@ export async function isAuthenticated(): Promise<User> {
   return response.json();
 }
 
+// export async function getLoginUrl(): Promise<string> {
+//   return fetch(`${API_URL}/auth/login-url`, { credentials: 'include' }).then((res) => res.text());
+// }
+
 export async function getLoginUrl(): Promise<string> {
-  return fetch(`${API_URL}/auth/login-url`, { credentials: 'include' }).then((res) => res.text());
+  try {
+    const response = await fetch(`${API_URL}/auth/login-url`, {
+      credentials: 'include',
+    });
+
+    if (!response.ok) {
+      throw new Error(`Error ${response.status}: No se pudo obtener la URL de autenticación`);
+    }
+
+    const data = await response.json();
+    const { loginUrl } = data;
+
+    if (!loginUrl || typeof loginUrl !== 'string') {
+      throw new Error('Respuesta inválida: loginUrl no encontrado');
+    }
+
+    return loginUrl; // Devolver solo la cadena de la URL
+  } catch (error) {
+    console.error('Error en getLoginUrl:', error);
+    throw new Error('No se pudo obtener la URL de autenticación');
+  }
 }
 
 export const refreshTokens = async (): Promise<void> => {

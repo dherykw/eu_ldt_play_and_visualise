@@ -16,10 +16,6 @@ export async function isAuthenticated(): Promise<User> {
   return response.json();
 }
 
-// export async function getLoginUrl(): Promise<string> {
-//   return fetch(`${API_URL}/auth/login-url`, { credentials: 'include' }).then((res) => res.text());
-// }
-
 export async function getLoginUrl(): Promise<string> {
   try {
     const response = await fetch(`${API_URL}/auth/login-url`, {
@@ -37,7 +33,7 @@ export async function getLoginUrl(): Promise<string> {
       throw new Error('Respuesta inválida: loginUrl no encontrado');
     }
 
-    return loginUrl; // Devolver solo la cadena de la URL
+    return loginUrl;
   } catch (error) {
     console.error('Error en getLoginUrl:', error);
     throw new Error('No se pudo obtener la URL de autenticación');

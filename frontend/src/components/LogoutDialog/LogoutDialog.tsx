@@ -7,7 +7,7 @@ import {
 } from '@mui/material';
 import Button from '@mui/material/Button';
 import { useTranslation } from 'react-i18next';
-import { logout } from '../../services/auth.service';
+import { getLoginUrl, logout } from '../../services/auth.service';
 
 import '../../assets/styles/_dialog.scss';
 
@@ -20,7 +20,9 @@ const LogoutDialog = function logoutDialog({ open, handleClose }: Props) {
   const { t } = useTranslation();
 
   const handleLogout = async () => {
-    window.location.href = await logout();
+    await logout();
+    const redirectToLogin = await getLoginUrl();
+    window.location.href = redirectToLogin;
   };
 
   return (

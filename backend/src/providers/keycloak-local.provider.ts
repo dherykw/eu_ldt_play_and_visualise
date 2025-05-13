@@ -110,7 +110,7 @@ export class KeycloakAuthProvider implements AuthProvider {
     });
 
     const response = await fetch(
-      `${this.keycloakBaseUrl}/protocol/openid-connect/logout`,
+      `${this.keycloakBaseUrl}/realms/${this.realm}/protocol/openid-connect/logout`,
       {
         method: 'POST',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },

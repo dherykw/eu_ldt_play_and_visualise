@@ -162,79 +162,46 @@ export async function refreshToken(
   }
 }
 
-export async function logout(
-  request: FastifyRequest,
-  reply: FastifyReply,
-  server: FastifyInstance
-) {
+export async function logout(request: FastifyRequest, reply: FastifyReply) {
   const idToken = request.cookies.id_token;
 
-  const keycloakIssuer = process.env.OAUTH2_OAUTH_ISSUER!;
-  const clientId = process.env.OAUTH2_CLIENT_ID!;
-  const clientSecret = process.env.OAUTH2_CLIENT_SECRET!;
-
-  if (idToken) {
-    const body = new URLSearchParams({
-      client_id: clientId,
-      client_secret: clientSecret,
-      id_token_hint: idToken,
-    });
-
-    try {
-      const response = await fetch(
-        `${keycloakIssuer}/protocol/openid-connect/logout`,
-        {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/x-www-form-urlencoded',
-          },
-          body,
-        }
-      );
-
-      if (!response.ok) {
-        request.log.warn(
-          `Failure to revoke token: ${response.status} ${response.statusText}`
-        );
-
-        return reply
-          .status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR)
-          .send({
-            error: 'Error revoking session, please try again later.',
-          });
-      }
-    } catch (err) {
-      request.log.error('Error logging out', err);
-
-      return reply
-        .status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR)
-        .send({
-          error: 'Error logging out, please try again later.',
-        });
-    }
+  if (!idToken) {
+    return reply
+      .status(400)
+      .send({ error: 'ID token is missing, cannot log out' });
   }
 
-  reply.clearCookie('access_token', {
-    path: '/',
-    httpOnly: true,
-    secure: true,
-    sameSite: 'lax',
-  });
+  try {
+    await authProvider.logout(idToken);
 
-  reply.clearCookie('refresh_token', {
-    path: '/',
-    httpOnly: true,
-    secure: true,
-    sameSite: 'lax',
-  });
+    reply.clearCookie('access_token', {
+      path: '/',
+      httpOnly: true,
+      secure: true,
+      sameSite: 'lax',
+    });
 
-  reply.clearCookie('id_token', {
-    path: '/',
-    httpOnly: true,
-    secure: true,
-    sameSite: 'lax',
-  });
+    reply.clearCookie('refresh_token', {
+      path: '/',
+      httpOnly: true,
+      secure: true,
+      sameSite: 'lax',
+    });
 
-  const loginUrl = await server.oauth2.generateAuthorizationUri(request, reply);
-  return reply.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send(loginUrl);
+    reply.clearCookie('id_token', {
+      path: '/',
+      httpOnly: true,
+      secure: true,
+      sameSite: 'lax',
+    });
+
+    return reply
+      .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
+      .send({ message: 'Logged out successfully' });
+  } catch (err: any) {
+    console.error('Error logging out:', err);
+    return reply
+      .status(500)
+      .send({ error: 'Failed to log out', detail: err.message });
+  }
 }

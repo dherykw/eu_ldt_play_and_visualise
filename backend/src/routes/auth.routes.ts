@@ -37,6 +37,6 @@ export async function authRoutes(server: FastifyInstance) {
   );
 
   server.post('/auth/logout', { schema: AuthLogoutSchema }, (request, reply) =>
-    logout(request, reply, server)
+    logout(request, reply)
   );
 }

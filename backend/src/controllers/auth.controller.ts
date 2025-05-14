@@ -1,9 +1,9 @@
 import { FastifyReply, FastifyRequest } from 'fastify';
 import { constants as HTTP_CONSTANTS } from 'http2';
 import { AuthProvider } from '../interfaces/auth-provider.interface';
-import { KeycloakAuthProvider } from '../providers/keycloak-local.provider';
+import { IdentityManagementAuthProvider } from '../providers/identity-management.provider';
 
-const authProvider: AuthProvider = new KeycloakAuthProvider();
+const authProvider: AuthProvider = new IdentityManagementAuthProvider();
 
 export async function getUser(request: FastifyRequest, reply: FastifyReply) {
   const accessToken = request.cookies.access_token;
@@ -44,6 +44,7 @@ export async function getLoginUrl(
 
 export async function callback(request: FastifyRequest, reply: FastifyReply) {
   const { code } = request.query as { code: string };
+  console.log('exchangeCodeForTokens', code);
 
   if (!code) {
     return reply.code(400).send({ error: 'Missing authorization code' });

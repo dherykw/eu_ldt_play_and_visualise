@@ -6,19 +6,190 @@ definitions: {}
 paths:
   /api/getUser:
     get:
+      summary: Get user information
+      description: |2-
+
+            Returns the user information associated with the access token stored in the cookie.
+            If the cookie with the access token does not exist or is invalid, responds with 401.
+          
+      tags:
+        - Auth
       responses:
         '200':
-          description: Default Response
+          description: Authenticated user information
+          schema:
+            type: object
+            description: Authenticated user information
+            properties:
+              sub:
+                type: string
+                description: Unique user identifier
+              email_verified:
+                type: boolean
+                description: Whether the email is verified
+              name:
+                type: string
+                description: Full name of the user
+              preferred_username:
+                type: string
+                description: Preferred username
+              given_name:
+                type: string
+                description: First name
+              family_name:
+                type: string
+                description: Last name
+              email:
+                type: string
+                description: Email address
+            required:
+              - sub
+              - email
+              - email_verified
+            examples:
+              - sub: '1234567890'
+                email_verified: true
+                name: Juan Pérez
+                preferred_username: juanp
+                given_name: Juan
+                family_name: Pérez
+                email: juan@example.com
+        '401':
+          description: Authentication error. The token is nonexistent or invalid.
+          schema:
+            type: object
+            description: Authentication error. The token is nonexistent or invalid.
+            properties:
+              error:
+                type: string
+            required:
+              - error
+            examples:
+              - error: Access token is missing or expired
+        '500':
+          description: Error fetching user information.
+          schema:
+            type: object
+            description: Error fetching user information.
+            properties:
+              error:
+                type: string
+              detail:
+                type: string
+            required:
+              - error
+              - detail
+            examples:
+              - error: Failed to fetch user info
+                detail: Invalid access token
   /api/auth/login-url:
     get:
+      summary: Get OAuth2 Login URL
+      description: |2-
+
+            Generates the login URL (OAuth2).
+            This URL allows redirecting the user to the OAuth2 provider to
+            complete the authentication flow.
+          
+      tags:
+        - Auth
       responses:
         '200':
-          description: Default Response
+          description: Returns the authentication URL in a JSON object.
+          schema:
+            type: object
+            description: Returns the authentication URL in a JSON object.
+            properties:
+              loginUrl:
+                type: string
+                description: The OAuth2 authentication URL.
+            required:
+              - loginUrl
+            examples:
+              - loginUrl: https://oauth2.provider.com/authorize?response_type=...
+        '500':
+          description: Error generating the login URL or processing authentication.
+          schema:
+            type: object
+            description: Error generating the login URL or processing authentication.
+            properties:
+              error:
+                type: string
+              detail:
+                type: string
+            required:
+              - error
+              - detail
+            examples:
+              - error: Failed to generate login URL
+                detail: Internal server error
   /api/auth/callback:
     get:
+      summary: OAuth2 Callback
+      description: |2-
+
+            Handles the OAuth2 callback, receiving the 'code' from the provider.
+            Exchanges the code for access, refresh, and id tokens, sets them as HTTP-only cookies
+            (id_token, access_token, refresh_token), and redirects to the frontend URL.
+          
+      tags:
+        - Auth
+      parameters:
+        - type: string
+          description: Authorization code returned by the OAuth2 provider
+          required: true
+          in: query
+          name: code
       responses:
         '200':
-          description: Default Response
+          description: |2-
+
+                    Indicates successful authentication: sets HTTP-only cookies for id_token, 
+                    access_token, and refresh_token (if provided), and redirects to the frontend URL 
+                    (configured via FRONTEND_URL or defaults to '/').
+                  
+          headers:
+            set-cookie:
+              type: string
+              description: Sets cookies for id_token, access_token, and refresh_token
+              examples:
+                - id_token=...; Path=/; HttpOnly; Secure; SameSite=Lax
+                - access_token=...; Path=/; HttpOnly; Secure; SameSite=Lax
+                - refresh_token=...; Path=/; HttpOnly; Secure; SameSite=Lax
+            location:
+              type: string
+              description: Redirect URL to the frontend
+              examples:
+                - https://frontend.com
+                - /
+        '400':
+          description: Missing or invalid "code" parameter.
+          schema:
+            type: object
+            description: Missing or invalid "code" parameter.
+            properties:
+              error:
+                type: string
+            required:
+              - error
+            examples:
+              - error: Missing authorization code
+        '500':
+          description: Failed to exchange authorization code or internal error.
+          schema:
+            type: object
+            description: Failed to exchange authorization code or internal error.
+            properties:
+              error:
+                type: string
+              detail:
+                type: string
+            required:
+              - error
+              - detail
+            examples:
+              - error: Failed to exchange authorization code
+                detail: Invalid code
   /api/auth/refresh-token:
     post:
       summary: Refresh User Session
@@ -52,35 +223,76 @@ paths:
                 type: string
   /api/auth/logout:
     post:
-      summary: Logout user and return new login URL
+      summary: Logout user
       description: |2-
 
-            Ends the user session by clearing authentication cookies and revoking the session with the OAuth2 provider.
-            Returns a new login URL to restart the OAuth2 flow.
+            Ends the user session by clearing authentication cookies (access_token, refresh_token, id_token)
+            and revoking the session with the OAuth2 provider.
           
       tags:
         - Auth
       responses:
         '200':
-          description: Login URL for re-authentication after logout.
+          description: |2-
+
+                    Indicates successful logout: clears HTTP-only cookies for access_token, refresh_token, 
+                    and id_token, and returns a success message.
+                  
+          headers:
+            set-cookie:
+              type: string
+              description: Clears cookies for access_token, refresh_token, and id_token
+              examples:
+                - >-
+                  access_token=; Path=/; HttpOnly; Secure; SameSite=Lax;
+                  Max-Age=0
+                - >-
+                  refresh_token=; Path=/; HttpOnly; Secure; SameSite=Lax;
+                  Max-Age=0
+                - id_token=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0
           schema:
-            type: string
-            description: Login URL for re-authentication after logout.
+            type: object
+            description: |2-
+
+                      Indicates successful logout: clears HTTP-only cookies for access_token, refresh_token, 
+                      and id_token, and returns a success message.
+                    
+            properties:
+              message:
+                type: string
+                description: Confirmation of successful logout
+            required:
+              - message
             examples:
-              - https://auth.example.com/oauth2/authorize?...
+              - message: Logged out successfully
+        '400':
+          description: Missing ID token cookie.
+          schema:
+            type: object
+            description: Missing ID token cookie.
+            properties:
+              error:
+                type: string
+            required:
+              - error
+            examples:
+              - error: ID token is missing, cannot log out
         '500':
           description: Error during logout or token revocation.
           schema:
             type: object
             description: Error during logout or token revocation.
             properties:
-              message:
+              error:
+                type: string
+              detail:
                 type: string
             required:
-              - message
+              - error
+              - detail
             examples:
-              - error: Error logging out, please try again later.
-              - error: Error revoking session, please try again later.
+              - error: Failed to log out
+                detail: Invalid ID token
   /api/healthz:
     get:
       summary: Application health check

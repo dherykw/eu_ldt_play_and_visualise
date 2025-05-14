@@ -68,6 +68,7 @@ jobs:
   variables:
   - group: 'TOOL1 - PV - INT'
   - group: 'Tool 1 - Resources Configuration - INT'
+  - group: 'Toolbox Shared Infrastructure - INTEGRATION'
   steps:
     - task: replacetokens@5
       displayName: "Replace tokens Tools"

@@ -85,6 +85,18 @@ jobs:
       inputs:
         kubectlVersion: 'latest'
     - task: Kubernetes@1
+      displayName: "Set ACR Pull Secret (Tool1)"
+      inputs:
+        connectionType: 'Azure Resource Manager'
+        azureSubscriptionEndpoint: 'EU-LDT-Toolbox-TF-Shared-INT'
+        azureResourceGroup: 'EU-LDT-Toolbox-Shared-int'
+        kubernetesCluster: 'eu-ldt-tool-01-playvisualise-aks-int'
+        namespace: 'playvisualise'
+        command: 'create'
+        arguments: secret docker-registry acr-secret --docker-server=euldtshared.azurecr.io --docker-username=$(TF-SP-CLIENT-ID) --docker-password=$(TF-SP-CLIENT-SECRET)
+        secretType: 'dockerRegistry'
+        containerRegistryType: 'Azure Container Registry'
+    - task: Kubernetes@1
       displayName: "Apply Namespaces (Tool1)"
       inputs:
         connectionType: 'Azure Resource Manager'

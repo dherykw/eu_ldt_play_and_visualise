@@ -5,22 +5,22 @@ import {
   logout,
   refreshToken,
 } from '@controllers/auth.controller';
+import { AuthCallbackSchema } from '@schemas/auth/callback.schema';
 import { AuthLoginUrlSchema } from '@schemas/auth/loginUrl.schema';
 import { AuthLogoutSchema } from '@schemas/auth/logout.schema';
 import { AuthUserSchema } from '@schemas/auth/user.schema';
 import { FastifyInstance } from 'fastify';
 import { RefreshTokenSchema } from '../validation/auth.schema';
-import { AuthCallbackSchema } from '@schemas/auth/callback.schema';
 
 export async function authRoutes(server: FastifyInstance) {
   server.get('/getUser', { schema: AuthUserSchema }, (request, reply) =>
-    getUser(request, reply, server)
+    getUser(request, reply)
   );
 
   server.get(
     '/auth/login-url',
     { schema: AuthLoginUrlSchema },
-    (request, reply) => getLoginUrl(request, reply, server)
+    (request, reply) => getLoginUrl(request, reply)
   );
 
   server.get(

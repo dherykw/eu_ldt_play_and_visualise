@@ -8,13 +8,16 @@ dotenv.config();
 
 export class KeycloakAuthProvider implements AuthProvider {
   private readonly keycloakBaseUrl = process.env.KEYCLOAK_URL!;
+
   private readonly clientId = process.env.KEYCLOAK_CLIENT_ID!;
+
   private readonly clientSecret = process.env.KEYCLOAK_CLIENT_SECRET!;
+
   private readonly redirectUri = process.env.REDIRECT_URL!;
+
   private readonly realm = process.env.KEYCLOAK_REALM!;
 
   async getUserInfo(accessToken: string): Promise<any> {
-    console.log('Access Token:', this.keycloakBaseUrl);
     const userInfoEndpoint = `${this.keycloakBaseUrl}/realms/${this.realm}/protocol/openid-connect/userinfo`;
     const response = await fetch(userInfoEndpoint, {
       method: 'GET',
@@ -40,7 +43,6 @@ export class KeycloakAuthProvider implements AuthProvider {
       `&redirect_uri=${encodeURIComponent(this.redirectUri)}` +
       `&response_type=code&scope=openid&state=12345&nonce=67890`;
 
-    console.log('Login URL:', loginUrl);
     return loginUrl;
   }
 

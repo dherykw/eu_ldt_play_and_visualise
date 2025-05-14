@@ -10,8 +10,7 @@ interface CookieAttributes {
   deletedAt?: Date;
 }
 
-interface CookieCreationAttributes
-  extends Optional<CookieAttributes, 'id'> {}
+interface CookieCreationAttributes extends Optional<CookieAttributes, 'id'> {}
 
 export class Cookie
   extends BaseModel<CookieAttributes, CookieCreationAttributes>

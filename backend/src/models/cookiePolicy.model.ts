@@ -13,7 +13,8 @@ interface CookiePolicyAttributes {
   updatedAt?: Date;
 }
 
-interface CookiePolicyCreationAttributes extends Optional<CookiePolicyAttributes, 'id'> {}
+interface CookiePolicyCreationAttributes
+  extends Optional<CookiePolicyAttributes, 'id'> {}
 
 export class CookiePolicy
   extends BaseModel<CookiePolicyAttributes, CookiePolicyCreationAttributes>

@@ -1,15 +1,11 @@
-import { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
+import { FastifyReply, FastifyRequest } from 'fastify';
 import { constants as HTTP_CONSTANTS } from 'http2';
 import { AuthProvider } from '../interfaces/auth-provider.interface';
 import { KeycloakAuthProvider } from '../providers/keycloak-local.provider';
 
 const authProvider: AuthProvider = new KeycloakAuthProvider();
 
-export async function getUser(
-  request: FastifyRequest,
-  reply: FastifyReply,
-  server: FastifyInstance
-) {
+export async function getUser(request: FastifyRequest, reply: FastifyReply) {
   const accessToken = request.cookies.access_token;
 
   if (!accessToken) {
@@ -23,7 +19,7 @@ export async function getUser(
 
     return reply.code(200).send(userInfo);
   } catch (err: any) {
-    console.error('Error fetching user info:', err);
+    request.log.error({ err }, 'Error fetching user info');
     return reply
       .code(500)
       .send({ error: 'Failed to fetch user info', detail: err.message });
@@ -32,15 +28,14 @@ export async function getUser(
 
 export async function getLoginUrl(
   request: FastifyRequest,
-  reply: FastifyReply,
-  server: FastifyInstance
+  reply: FastifyReply
 ) {
   try {
     const loginUrl = await authProvider.getLoginUrl();
 
     return reply.code(200).send({ loginUrl });
   } catch (error: any) {
-    console.error('Error generating login URL:', error);
+    request.log.error('Error generating login URL:', error);
     return reply
       .code(500)
       .send({ error: 'Failed to generate login URL', detail: error.message });
@@ -86,7 +81,7 @@ export async function callback(request: FastifyRequest, reply: FastifyReply) {
 
     return reply.redirect(process.env.FRONTEND_URL ?? '/');
   } catch (err: any) {
-    console.error('Error exchanging authorization code for tokens:', err);
+    request.log.error('Error exchanging authorization code for tokens:', err);
     return reply.code(500).send({
       error: 'Failed to exchange authorization code',
       detail: err.message,
@@ -199,7 +194,7 @@ export async function logout(request: FastifyRequest, reply: FastifyReply) {
       .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
       .send({ message: 'Logged out successfully' });
   } catch (err: any) {
-    console.error('Error logging out:', err);
+    request.log.error('Error logging out:', err);
     return reply
       .status(500)
       .send({ error: 'Failed to log out', detail: err.message });

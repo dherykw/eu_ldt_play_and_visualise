@@ -35,6 +35,7 @@ export async function getLoginUrl(): Promise<string> {
 
     return loginUrl;
   } catch (error) {
+    // eslint-disable-next-line no-console
     console.error('Error en getLoginUrl:', error);
     throw new Error('No se pudo obtener la URL de autenticación');
   }

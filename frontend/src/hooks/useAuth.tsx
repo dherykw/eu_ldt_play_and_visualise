@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import UnauthorizedError from '../exceptions/UnauthorizedException';
+import { User } from '../models/user.model';
 import { getLoginUrl, isAuthenticated } from '../services/auth.service';
 
 const useAuth = () => {
-  const [user, setUser] = useState<any>(null);
+  const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
   // const { setExpiredActiveSession } = useActiveSession();
@@ -13,8 +14,6 @@ const useAuth = () => {
     const fetchUser = async () => {
       try {
         setUser(await isAuthenticated());
-
-        console.log('User:', user);
 
         navigate('/', { replace: true });
 
@@ -34,11 +33,9 @@ const useAuth = () => {
           navigate('/500', { replace: true });
           return;
         }
-        
 
         const loginUrl = await getLoginUrl();
-            console.log('Redirecting to login URL:', loginUrl);
-            window.location.href = loginUrl;
+        window.location.href = loginUrl;
       } finally {
         setLoading(false);
       }

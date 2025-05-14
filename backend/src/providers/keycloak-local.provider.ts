@@ -1,21 +1,20 @@
+import dotenv from 'dotenv';
 import {
   AuthProvider,
   AuthTokens,
 } from '../interfaces/auth-provider.interface';
 
-export class KeycloakAuthProvider implements AuthProvider {
-  //   private keycloakBaseUrl = process.env.OAUTH2_OAUTH_ISSUER!;
-  //   private clientId = process.env.OAUTH2_CLIENT_ID!;
-  //   private clientSecret = process.env.OAUTH2_CLIENT_SECRET!;
-  //   private redirectUri = process.env.OAUTH2_CALLBACK_URL!;
+dotenv.config();
 
-  private keycloakBaseUrl = 'http://localhost:9080';
-  private clientId = 'admin-client';
-  private clientSecret = 'admin-secret';
-  private redirectUri = 'http://localhost:3000/api/auth/callback';
-  private realm = 'LDT';
+export class KeycloakAuthProvider implements AuthProvider {
+  private readonly keycloakBaseUrl = process.env.KEYCLOAK_URL!;
+  private readonly clientId = process.env.KEYCLOAK_CLIENT_ID!;
+  private readonly clientSecret = process.env.KEYCLOAK_CLIENT_SECRET!;
+  private readonly redirectUri = process.env.REDIRECT_URL!;
+  private readonly realm = process.env.KEYCLOAK_REALM!;
 
   async getUserInfo(accessToken: string): Promise<any> {
+    console.log('Access Token:', this.keycloakBaseUrl);
     const userInfoEndpoint = `${this.keycloakBaseUrl}/realms/${this.realm}/protocol/openid-connect/userinfo`;
     const response = await fetch(userInfoEndpoint, {
       method: 'GET',
@@ -29,7 +28,9 @@ export class KeycloakAuthProvider implements AuthProvider {
       throw new Error(`Failed to fetch user info: ${error}`);
     }
 
-    return response.json();
+    const userInfo = await response.json();
+
+    return userInfo;
   }
 
   async getLoginUrl(): Promise<string> {

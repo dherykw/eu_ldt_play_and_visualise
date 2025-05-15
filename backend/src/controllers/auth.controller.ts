@@ -49,7 +49,6 @@ export async function getLoginUrl(
 
 export async function callback(request: FastifyRequest, reply: FastifyReply) {
   const { code } = request.query as { code: string };
-  console.log('exchangeCodeForTokens', code);
 
   if (!code) {
     return reply.code(400).send({ error: 'Missing authorization code' });

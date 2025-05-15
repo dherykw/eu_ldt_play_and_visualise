@@ -1,10 +1,11 @@
 import { createHash, randomBytes } from 'crypto';
 import { AuthTokens } from '../interfaces/auth-provider.interface';
-import { BaseAuthProvider } from '../providers/auth-base.provider';
+import { BaseAuthProvider } from './auth-base.provider';
 
 export class IdentityManagementAuthProvider extends BaseAuthProvider {
   private codeVerifier: string | null = null;
 
+  /* eslint-disable class-methods-use-this */
   private generatePkcePair(): { codeVerifier: string; codeChallenge: string } {
     const codeVerifier = randomBytes(32).toString('base64url');
     const codeChallenge = createHash('sha256')
@@ -35,9 +36,6 @@ export class IdentityManagementAuthProvider extends BaseAuthProvider {
     let codeVerifier = providedCodeVerifier ?? this.codeVerifier;
 
     if (!codeVerifier) {
-      console.warn(
-        'No codeVerifier available, generating a new one. Ensure getLoginUrl was called.'
-      );
       const { codeVerifier: newVerifier } = this.generatePkcePair();
       codeVerifier = newVerifier;
     }

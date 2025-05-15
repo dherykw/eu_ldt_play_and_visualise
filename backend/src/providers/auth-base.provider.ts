@@ -9,9 +9,13 @@ dotenv.config();
 
 export abstract class BaseAuthProvider implements AuthProvider {
   protected readonly baseUrl: string;
+
   protected readonly clientId: string;
+
   protected readonly clientSecret: string;
+
   protected readonly redirectUri: string;
+
   protected readonly realm: string;
 
   constructor() {
@@ -20,18 +24,6 @@ export abstract class BaseAuthProvider implements AuthProvider {
     this.clientSecret = process.env.OAUTH2_CLIENT_SECRET!;
     this.redirectUri = process.env.OAUTH2_CALLBACK_URL!;
     this.realm = process.env.OAUTH2_REALM!;
-
-    if (
-      !this.baseUrl ||
-      !this.clientId ||
-      !this.clientSecret ||
-      !this.redirectUri ||
-      !this.realm
-    ) {
-      throw new Error(
-        'Missing required environment variables for OAuth2 configuration'
-      );
-    }
   }
 
   async getUserInfo(accessToken: string): Promise<any> {

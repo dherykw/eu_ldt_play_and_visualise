@@ -18,6 +18,7 @@ describe('Sidebar', () => {
     );
 
     expect(screen.getByText('sidebar.dashboard')).toBeInTheDocument();
+    expect(screen.getByText('sidebar.datasources')).toBeInTheDocument();
     expect(screen.getByText('sidebar.layout')).toBeInTheDocument();
     expect(screen.getByText('sidebar.apps')).toBeInTheDocument();
     expect(screen.getByText('sidebar.assets')).toBeInTheDocument();
@@ -32,6 +33,6 @@ describe('Sidebar', () => {
     );
 
     const links = screen.getAllByRole('link');
-    expect(links).toHaveLength(5);
+    expect(links).toHaveLength(6);
   });
 });

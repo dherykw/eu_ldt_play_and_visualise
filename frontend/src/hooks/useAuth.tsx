@@ -31,12 +31,15 @@ const useAuth = () => {
         );
       } catch (e) {
         if (!(e instanceof UnauthorizedError)) {
-          navigate('/500', { replace: true });
-          return;
+          try {
+            await refreshTokens();
+            setUser(await isAuthenticated());
+            navigate('/', { replace: true });
+          } catch {
+            const loginUrl = await getLoginUrl();
+            window.location.href = loginUrl;
+          }
         }
-
-        const loginUrl = await getLoginUrl();
-        window.location.href = loginUrl;
       } finally {
         setLoading(false);
       }
@@ -48,3 +51,5 @@ const useAuth = () => {
 };
 
 export default useAuth;
+
+

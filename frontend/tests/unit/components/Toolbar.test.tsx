@@ -2,12 +2,6 @@ import '@testing-library/jest-dom';
 import { fireEvent, render, screen } from '@testing-library/react';
 import Toolbar from '../../../src/components/Toolbar/Toolbar';
 
-jest.mock('react-i18next', () => ({
-  useTranslation: () => ({
-    t: (key: string) => key,
-  }),
-}));
-
 jest.mock('../../../src/assets/images/eu-ldt-toolbox.svg', () => 'logo.svg');
 
 jest.mock(

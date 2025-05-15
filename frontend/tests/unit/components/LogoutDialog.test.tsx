@@ -5,13 +5,6 @@ jest.mock('../../../src/services/auth.service', () => ({
   logout: jest.fn().mockResolvedValue('mockedLogoutUrl'),
 }));
 
-// Mock the translation hook
-jest.mock('react-i18next', () => ({
-  useTranslation: () => ({
-    t: (key: string) => key,
-  }),
-}));
-
 describe('LogoutDialog Component', () => {
   const mockHandleClose = jest.fn();
 

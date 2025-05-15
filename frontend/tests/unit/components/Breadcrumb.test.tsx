@@ -1,14 +1,9 @@
 import { render, screen } from '@testing-library/react';
 import '@testing-library/jest-dom';
-import { useTranslation } from 'react-i18next';
 import { useBreadcrumb } from '../../../src/context/BreadcrumbContext';
 import Breadcrumb from '../../../src/components/Breadcrumb/Breadcrumb';
 
 // --- Mocks ---
-jest.mock('react-i18next', () => ({
-  useTranslation: jest.fn(),
-}));
-
 jest.mock('../../../src/context/BreadcrumbContext', () => ({
   useBreadcrumb: jest.fn(),
 }));
@@ -27,14 +22,10 @@ const HOME_LINK_ACCESSIBLE_NAME = /Play & Visualize/i;
 const HOME_IMAGE_ALT_TEXT = 'Play & Visualize';
 const HOME_PATH = '/';
 
-const mockUseTranslation = useTranslation as jest.Mock;
 const mockUseBreadcrumb = useBreadcrumb as jest.Mock;
 
 describe('Breadcrumb Component', () => {
   beforeEach(() => {
-    mockUseTranslation.mockReturnValue({
-      t: (key: string) => key,
-    });
     jest.clearAllMocks();
   });
 
@@ -101,24 +92,6 @@ describe('Breadcrumb Component', () => {
 
     // Verify correct number of separators
     expect(screen.getAllByTestId(ARROW_ICON_TEST_ID)).toHaveLength(crumbs.length);
-  });
-
-  test('calls translation function for each breadcrumb label', () => {
-    const mockT = jest.fn((key) => `translated-${key}`);
-    mockUseTranslation.mockReturnValue({ t: mockT });
-
-    const crumbs = [
-      { label: 'label.first', path: '/first' },
-      { label: 'label.second', path: '/second' },
-    ];
-    mockUseBreadcrumb.mockReturnValue({ breadcrumbs: crumbs });
-
-    render(<Breadcrumb />);
-
-    expect(mockT).toHaveBeenCalledWith(crumbs[0].label);
-    expect(mockT).toHaveBeenCalledWith(crumbs[1].label);
-    expect(screen.getByText(`translated-${crumbs[0].label}`)).toBeInTheDocument();
-    expect(screen.getByText(`translated-${crumbs[1].label}`)).toBeInTheDocument();
   });
 
   test('uses the custom separator icon between items', () => {

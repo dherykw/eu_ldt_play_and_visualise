@@ -7,13 +7,6 @@ import DataSources from '../../../src/pages/DataSources/DataSources';
 import { BreadcrumbProvider } from '../../../src/context/BreadcrumbContext';
 
 const mockSetBreadcrumbs = jest.fn();
-const mockUseTranslation = jest.fn(() => ({
-  t: (key: string) => key, // Mock translation function
-}));
-
-jest.mock('react-i18next', () => ({
-  useTranslation: () => mockUseTranslation(),
-}));
 
 jest.mock('../../../src/context/BreadcrumbContext', () => {
   // Import and spread the actual module to keep other exports (like BreadcrumbProvider)
@@ -69,22 +62,15 @@ describe('DataSources component', () => {
   });
 
   it('should call handleNewDataSource when the "New Data Source" button is clicked', () => {
-    mockUseTranslation.mockImplementation(() => ({
-      t: (key: string) => {
-        if (key === 'dataSources.actions.newDataSourceButton') {
-          return 'New Data Source';
-        }
-        return key;
-      },
-    }));
-
     render(
       <BreadcrumbProvider>
         <DataSources />
       </BreadcrumbProvider>,
     );
 
-    const newDataSourceButton = screen.getByRole('button', { name: 'New Data Source' });
+    const newDataSourceButton = screen.getByRole('button', {
+      name: 'dataSources.actions.newDataSourceButton',
+    });
     fireEvent.click(newDataSourceButton);
   });
 

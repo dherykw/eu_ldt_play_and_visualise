@@ -24,7 +24,4 @@ export async function registerPlugins(server: FastifyInstance) {
   setupMorganLogger(server);
   // Cookie
   await server.register(cookiePlugin);
-
-  // OAuth2
-  // await server.register(oauth2Plugin);
 }

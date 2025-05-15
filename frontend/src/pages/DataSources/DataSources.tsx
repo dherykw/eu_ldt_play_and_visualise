@@ -6,13 +6,13 @@ import { Crumb } from '../../config/interfaces';
 import { BREADCRUMBS } from '../../config/routes.const';
 import PageHeader from '../../components/Pages/PageHeader';
 import type { ActionButtonProps } from '../../components/Pages/PageHeader';
-
-// const LogoutDialog = function logoutDialog({ open, handleClose }: Props) {
+import PVDialog from '../../components/PVDialog/PVDialog';
 
 const DataSources = function dataSources() {
   const { t } = useTranslation();
   const { setBreadcrumbs } = useBreadcrumb();
   const [showFilters, setShowFilters] = useState(false);
+  const [dialogOpen, setDialogOpen] = useState(false);
 
   useEffect(() => {
     const crumbs: Crumb[] = [BREADCRUMBS.DATASOURCES];
@@ -24,7 +24,11 @@ const DataSources = function dataSources() {
   };
 
   const handleNewDataSource = () => {
-    // console.log('@wip: New Data Source button clicked');
+    setDialogOpen(true);
+  };
+
+  const handleCloseDialog = () => {
+    setDialogOpen(false);
   };
 
   const pageActions: ActionButtonProps[] = [
@@ -37,7 +41,7 @@ const DataSources = function dataSources() {
   ];
 
   return (
-    <>
+    <Box>
       <PageHeader
         title={t(BREADCRUMBS.DATASOURCES.label)}
         onToggleFilters={handleToggleFilters}
@@ -65,7 +69,23 @@ const DataSources = function dataSources() {
           'Main content of the Data Sources page (e.g., the table) will go here...',
         )}
       </Typography>
-    </>
+      <PVDialog
+        open={dialogOpen}
+        title={t('dataSources.dialog.title', 'New Data Source')}
+        content={t(
+          'dataSources.dialog.content',
+          'WIP: We are actively working on the implementation at this time',
+        )}
+        buttons={[
+          {
+            text: t('dataSources.dialog.buttons.ok', 'Ok'),
+            onClick: handleCloseDialog,
+            variant: 'contained',
+            autoFocus: true,
+          },
+        ]}
+      />
+    </Box>
   );
 };
 

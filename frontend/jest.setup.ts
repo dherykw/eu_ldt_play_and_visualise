@@ -13,3 +13,7 @@ if (typeof global.TextEncoder === 'undefined') {
   global.TextEncoder = util.TextEncoder;
   global.TextDecoder = util.TextDecoder;
 }
+jest.mock('@mui/material/ButtonBase/TouchRipple', () => ({
+  __esModule: true,
+  default: () => null,
+}));

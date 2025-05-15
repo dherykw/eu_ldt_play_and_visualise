@@ -6,7 +6,7 @@ export interface AuthTokens {
 export interface AuthProvider {
   getLoginUrl(): Promise<string>;
   exchangeCodeForTokens(code: string): Promise<AuthTokens>;
-  //   refreshToken(refreshToken: string): Promise<AuthTokens>;
+  refreshToken(refreshToken: string): Promise<AuthTokens>;
   logout(idToken: string): Promise<void>;
   getUserInfo(code: any): Promise<any>;
 }

@@ -105,46 +105,26 @@ export async function refreshToken(
       return reply.status(401).send({ error: 'No refresh token found' });
     }
 
-    const tokenEndpoint = process.env.OAUTH2_TOKEN_URL!;
-    const clientId = process.env.OAUTH2_CLIENT_ID;
-    const clientSecret = process.env.OAUTH2_CLIENT_SECRET;
+    const tokens = await authProvider.refreshToken(refreshTokenCookie);
 
-    if (!clientId || !clientSecret) {
-      return reply
-        .status(500)
-        .send({ error: 'OAuth2 client ID or secret is missing' });
-    }
-
-    const body = new URLSearchParams({
-      grant_type: 'refresh_token',
-      refresh_token: refreshTokenCookie,
-      client_id: clientId,
-      client_secret: clientSecret,
-    });
-
-    const response = await fetch(tokenEndpoint, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/x-www-form-urlencoded',
-      },
-      body: body.toString(),
-    });
-
-    if (!response.ok) {
-      throw new Error('Failed to refresh token');
-    }
-
-    const tokenResponse = await response.json();
-
-    reply.setCookie('access_token', tokenResponse.access_token, {
+    reply.setCookie('access_token', tokens.accessToken, {
       path: '/',
       httpOnly: true,
       secure: true,
       sameSite: 'lax',
     });
 
-    if (tokenResponse.refresh_token) {
-      reply.setCookie('refresh_token', tokenResponse.refresh_token, {
+    if (tokens.refreshToken) {
+      reply.setCookie('refresh_token', tokens.refreshToken, {
+        path: '/',
+        httpOnly: true,
+        secure: true,
+        sameSite: 'lax',
+      });
+    }
+
+    if (tokens.idToken) {
+      reply.setCookie('id_token', tokens.idToken, {
         path: '/',
         httpOnly: true,
         secure: true,
@@ -155,11 +135,11 @@ export async function refreshToken(
     return reply
       .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
       .send({ message: 'Token refreshed' });
-  } catch (error) {
+  } catch (error: any) {
     request.log.error(error);
     return reply
       .status(HTTP_CONSTANTS.HTTP_STATUS_UNAUTHORIZED)
-      .send({ error: 'Failed to refresh token' });
+      .send({ error: 'Failed to refresh token', detail: error.message });
   }
 }
 

@@ -1,10 +1,16 @@
 {
   "sidebar": {
     "dashboard": "Instrumententafel",
+    "datasources": "Datenquellen",
     "layout": "Layout",
     "apps": "Apps",
     "assets": "Vermögenswerte",
     "log_revision": "Protokollrevision"
+  },
+  "breadcrumb": {
+    "datasources": {
+      "home": "Datenquellenverwaltung"
+    }
   },
   "toolbar": {
     "buttons": {

@@ -1,7 +1,10 @@
 import '@testing-library/jest-dom';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { BREADCRUMBS } from '../../../src/config/routes.const';
-import { DataSources } from '../../../src/pages/DataSources/DataSources';
+import DataSources from '../../../src/pages/DataSources/DataSources';
+
+// Import BreadcrumbProvider *after* the mock setup if it's from the mocked module
+import { BreadcrumbProvider } from '../../../src/context/BreadcrumbContext';
 
 const mockSetBreadcrumbs = jest.fn();
 const mockUseTranslation = jest.fn(() => ({
@@ -22,9 +25,6 @@ jest.mock('../../../src/context/BreadcrumbContext', () => {
     }),
   };
 });
-
-// Import BreadcrumbProvider *after* the mock setup if it's from the mocked module
-import { BreadcrumbProvider } from '../../../src/context/BreadcrumbContext';
 
 describe('DataSources component', () => {
   beforeEach(() => {

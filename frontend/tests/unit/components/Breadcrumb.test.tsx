@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { useTranslation } from 'react-i18next';
 import { useBreadcrumb } from '../../../src/context/BreadcrumbContext';
-import { Breadcrumb } from '../../../src/components/Breadcrumb/Breadcrumb';
+import Breadcrumb from '../../../src/components/Breadcrumb/Breadcrumb';
 
 // --- Mocks ---
 jest.mock('react-i18next', () => ({
@@ -16,10 +16,11 @@ jest.mock('../../../src/context/BreadcrumbContext', () => ({
 const MOCK_IMAGE_FILENAME = 'play-and-visualize-mock.svg';
 jest.mock('../../../src/assets/images/play-and-visualize.svg', () => 'play-and-visualize-mock.svg');
 
-// jest.mock('../../../src/assets/images/play-and-visualize.svg', () => MOCK_IMAGE_FILENAME);
-
 const ARROW_ICON_TEST_ID = 'arrow-back-icon';
-jest.mock('@mui/icons-material/ArrowBack', () => () => <svg data-testid={ARROW_ICON_TEST_ID} />);
+jest.mock('@mui/icons-material/ArrowBack', () => ({
+  __esModule: true,
+  default: () => <svg data-testid="arrow-back-icon" />,
+}));
 
 // --- Constants for tests ---
 const HOME_LINK_ACCESSIBLE_NAME = /Play & Visualize/i;

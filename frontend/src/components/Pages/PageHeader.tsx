@@ -25,29 +25,25 @@ interface PageHeaderProps {
  * PageHeader component. Displays a title on the left,
  * and an optional filter toggle button followed by action buttons on the right.
  */
-export const PageHeader: React.FC<PageHeaderProps> = ({
+const PageHeader = function pageHeader({
   title,
   onToggleFilters,
   actions = [],
   sx,
-}) => {
+}: PageHeaderProps) {
   return (
     <Box
       sx={{
-       display: 'flex',
-       alignItems: 'center',
-       justifyContent: 'space-between', // Keeps the title on the left and the control group on the right
-       py: 2, // Padding vertical
-       mb: 3,  // Margen inferior
-       ...sx,
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'space-between', // Keeps the title on the left and the control group on the right
+        py: 2, // Padding vertical
+        mb: 3, // Margen inferior
+        ...sx,
       }}
     >
       {/* Left section: Title ONLY */}
-      <Typography
-        variant="h5"
-        component="h1"
-        sx={{ fontWeight: 'bold' }}
-      >
+      <Typography variant="h5" component="h1" sx={{ fontWeight: 'bold' }}>
         {title}
       </Typography>
 
@@ -56,38 +52,37 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
         <Stack direction="row" spacing={1.5} alignItems="center">
           {/* Filter Toggle Button - Renders if onToggleFilters is provided */}
           {onToggleFilters && (
-           <Tooltip title="Toggle Filters">
-             <IconButton
-               onClick={onToggleFilters}
-               aria-label="toggle filters"
-               size="medium"
-               // If you need fine vertical adjustment for the icon, you can add sx here:
-               // sx={{ mt: '1px' }}
-             >
-               <FilterListIcon />
-             </IconButton>
-           </Tooltip>
+            <Tooltip title="Toggle Filters">
+              <IconButton onClick={onToggleFilters} aria-label="toggle filters" size="medium">
+                <FilterListIcon />
+              </IconButton>
+            </Tooltip>
           )}
 
           {/* Action Buttons - Renders if actions array has items */}
-          {actions.map((action, index) => (
-           <Tooltip key={index} title={action.label}>
-             <Button
-               variant={action.variant || 'contained'}
-               color={action.color || 'primary'}
-               onClick={action.onClick}
-               startIcon={action.startIcon}
-               endIcon={action.endIcon}
-               disabled={action.disabled || false}
-             >
-               {action.label}
-             </Button>
-           </Tooltip>
+          {actions.map((action) => (
+            <Tooltip key={action.label} title={action.label}>
+              <Button
+                variant={action.variant || 'contained'}
+                color={action.color || 'primary'}
+                onClick={action.onClick}
+                startIcon={action.startIcon}
+                endIcon={action.endIcon}
+                disabled={action.disabled || false}
+              >
+                {action.label}
+              </Button>
+            </Tooltip>
           ))}
         </Stack>
       )}
     </Box>
   );
+};
+PageHeader.defaultProps = {
+  onToggleFilters: () => {},
+  actions: [],
+  sx: {},
 };
 
 export default PageHeader;

@@ -10,9 +10,12 @@ import { Crumb } from '../../../src/config/interfaces';
 
 // Helper to create a wrapper component with the Provider
 const createWrapper = (initialBreadcrumbs?: Crumb[]): React.FC<{ children: ReactNode }> => {
-  return ({ children }) => (
-    <BreadcrumbProvider initialBreadcrumbs={initialBreadcrumbs}>{children}</BreadcrumbProvider>
-  );
+  function Wrapper({ children }: { children: ReactNode }) {
+    return (
+      <BreadcrumbProvider initialBreadcrumbs={initialBreadcrumbs}>{children}</BreadcrumbProvider>
+    );
+  }
+  return Wrapper;
 };
 
 describe('useBreadcrumb Hook', () => {
@@ -91,7 +94,11 @@ describe('useBreadcrumb Hook', () => {
 });
 
 describe('BreadcrumbProvider Component', () => {
-  const TestConsumer: React.FC<{ onMount?: (context: any) => void }> = ({ onMount }) => {
+  interface TestConsumerProps {
+    onMount?: (context: BreadcrumbContextType) => void;
+  }
+
+  function TestConsumer({ onMount }: TestConsumerProps): JSX.Element {
     const contextValue = useBreadcrumb();
     React.useEffect(() => {
       if (onMount) {
@@ -102,13 +109,14 @@ describe('BreadcrumbProvider Component', () => {
       <div>
         <span data-testid="breadcrumbs-output">{JSON.stringify(contextValue.breadcrumbs)}</span>
         <button
+          type="button"
           onClick={() => contextValue.setBreadcrumbs([{ label: 'Updated', path: '/updated' }])}
         >
           Update
         </button>
       </div>
     );
-  };
+  }
 
   it('should provide initial breadcrumbs to children', () => {
     const initialCrumbs: Crumb[] = [{ label: 'Test', path: '/test' }];
@@ -153,7 +161,7 @@ describe('BreadcrumbProvider Component', () => {
     let firstContext: BreadcrumbContextType | null = null;
     let secondContext: BreadcrumbContextType | null = null;
 
-    const ConsumerForStability: React.FC = () => {
+    function ConsumerForStability(): null {
       const ctx = useBreadcrumb();
       if (!firstContext) {
         firstContext = ctx;
@@ -161,7 +169,7 @@ describe('BreadcrumbProvider Component', () => {
         secondContext = ctx;
       }
       return null;
-    };
+    }
 
     const { rerender } = render(
       <BreadcrumbProvider>

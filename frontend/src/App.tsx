@@ -6,11 +6,11 @@ import { APP_ROUTES } from './config/routes.const';
 import AuthGuard from './guards/AuthGuard';
 import APPs from './pages/APPs/APPs';
 import Assets from './pages/Assets/Assets';
-import Dashboard from './pages/Dashboard/Dashboard';
+import { Dashboard } from './pages/Dashboard/Dashboard';
 import ErrorPage from './pages/ErrorPage/ErrorPage';
 import Layout from './pages/Layout/Layout';
 import LogRevision from './pages/LogRevision/LogRevision';
-import { DataSources } from './pages/DataSources/DataSources';
+import DataSources from './pages/DataSources/DataSources';
 
 function App() {
   const { expiredActiveSession } = useActiveSession();

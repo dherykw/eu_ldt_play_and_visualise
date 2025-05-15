@@ -1,5 +1,6 @@
 // src/contexts/BreadcrumbContext.tsx
-import React, { createContext, useState, useContext, useCallback, ReactNode } from 'react';
+import { createContext, useState, useContext, useCallback, ReactNode, useMemo } from 'react';
+import type { JSX } from 'react';
 import { Crumb } from '../config/interfaces';
 
 // Interface for the context value
@@ -18,19 +19,26 @@ interface BreadcrumbProviderProps {
   initialBreadcrumbs?: Crumb[];
 }
 
-export const BreadcrumbProvider: React.FC<BreadcrumbProviderProps> = ({
+export function BreadcrumbProvider({
   children,
   initialBreadcrumbs = [],
-}) => {
+}: BreadcrumbProviderProps): JSX.Element {
   const [breadcrumbs, setBreadcrumbsState] = useState<Crumb[]>(initialBreadcrumbs);
 
   const setBreadcrumbs = useCallback((newBreadcrumbs: Crumb[]) => {
     setBreadcrumbsState(newBreadcrumbs);
   }, []);
 
-  const value: BreadcrumbContextType = { breadcrumbs, setBreadcrumbs };
+  const value: BreadcrumbContextType = useMemo(
+    () => ({ breadcrumbs, setBreadcrumbs }),
+    [breadcrumbs, setBreadcrumbs],
+  );
 
   return <BreadcrumbContext.Provider value={value}>{children}</BreadcrumbContext.Provider>;
+}
+
+BreadcrumbProvider.defaultProps = {
+  initialBreadcrumbs: [],
 };
 
 // Custom hook to consume the BreadcrumbContext

@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/react';
-import { PageHeader } from '../../../../src/components/Pages/PageHeader';
+import PageHeader from '../../../../src/components/Pages/PageHeader';
 
 describe('PageHeader Component', () => {
   it('renders the component with a title', () => {

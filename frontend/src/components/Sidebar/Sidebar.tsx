@@ -22,7 +22,10 @@ const Sidebar = function sidebar() {
         </div>
       </NavLink>
 
-      <NavLink to={APP_ROUTES.DATASOURCES} className={({ isActive }) => (isActive ? 'active-link' : '')}>
+      <NavLink
+        to={APP_ROUTES.DATASOURCES}
+        className={({ isActive }) => (isActive ? 'active-link' : '')}
+      >
         <div className="item">
           <div className="icon-container">
             <WidgetsOutlinedIcon />

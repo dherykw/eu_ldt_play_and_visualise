@@ -5,11 +5,10 @@ import playAndVisualize from '../../assets/images/play-and-visualize.svg';
 import { useBreadcrumb } from '../../context/BreadcrumbContext';
 import './Breadcrumb.scss';
 
-export const Breadcrumb: React.FC = () => {
+const Breadcrumb = function breadcrumb() {
   const { t } = useTranslation();
   const { breadcrumbs } = useBreadcrumb();
 
-  // Custom separator: a left-pointing arrow icon
   const customSeparator = <ArrowBackIcon fontSize="small" />;
 
   return (
@@ -30,28 +29,21 @@ export const Breadcrumb: React.FC = () => {
         </Link>
 
         {/* Map through the breadcrumbs from context */}
-        {breadcrumbs.map((crumb, index) =>
+        {breadcrumbs.map((crumb) => {
           // Render a Link for all but the last crumb
-          index < breadcrumbs.length - 1 ? (
-            <Link
-              underline="hover"
-              color="inherit"
-              href={crumb.path}
-              key={`${crumb.path}-${index}`}
-            >
-              {t(crumb.label)}
-            </Link>
-          ) : (
-            // Render Typography for the last (current) crumb
-            <Typography
-              sx={{ color: 'text.primary' }}
-              key={`${crumb.path}-${index}`}
-              variant="body2"
-            >
+          if (crumb.path !== '/' && crumb !== breadcrumbs[breadcrumbs.length - 1]) {
+            return (
+              <Link underline="hover" color="inherit" href={crumb.path} key={crumb.path}>
+                {t(crumb.label)}
+              </Link>
+            );
+          }
+          return (
+            <Typography sx={{ color: 'text.primary' }} key={crumb.path} variant="body2">
               {t(crumb.label)}
             </Typography>
-          ),
-        )}
+          );
+        })}
       </Breadcrumbs>
     </div>
   );

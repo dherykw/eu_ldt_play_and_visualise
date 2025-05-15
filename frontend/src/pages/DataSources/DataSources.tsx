@@ -4,10 +4,12 @@ import { Box, Typography } from '@mui/material';
 import { useBreadcrumb } from '../../context/BreadcrumbContext';
 import { Crumb } from '../../config/interfaces';
 import { BREADCRUMBS } from '../../config/routes.const';
-import { PageHeader } from '../../components/Pages/PageHeader';
+import PageHeader from '../../components/Pages/PageHeader';
 import type { ActionButtonProps } from '../../components/Pages/PageHeader';
 
-export const DataSources: React.FC = () => {
+// const LogoutDialog = function logoutDialog({ open, handleClose }: Props) {
+
+const DataSources = function dataSources() {
   const { t } = useTranslation();
   const { setBreadcrumbs } = useBreadcrumb();
   const [showFilters, setShowFilters] = useState(false);
@@ -22,7 +24,7 @@ export const DataSources: React.FC = () => {
   };
 
   const handleNewDataSource = () => {
-    console.log('@wip: New Data Source button clicked');
+    // console.log('@wip: New Data Source button clicked');
   };
 
   const pageActions: ActionButtonProps[] = [
@@ -66,3 +68,5 @@ export const DataSources: React.FC = () => {
     </>
   );
 };
+
+export default DataSources;

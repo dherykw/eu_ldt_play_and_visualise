@@ -1,4 +1,4 @@
-import { Crumb } from "./interfaces";
+import { Crumb } from './interfaces';
 
 // Application Route Definitions
 export const APP_ROUTES = {
@@ -11,4 +11,4 @@ export const BREADCRUMBS = {
     label: 'breadcrumb.datasources.home',
     path: APP_ROUTES.DATASOURCES,
   },
-} as const satisfies Record<string, Crumb>; // 'as const' for literal keys, 'satisfies' for type checking
+} as const satisfies Record<string, Crumb>;

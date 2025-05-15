@@ -2,6 +2,9 @@ import '@testing-library/jest-dom';
 import { render, screen } from '@testing-library/react';
 import { Dashboard } from '../../../src/pages/Dashboard/Dashboard';
 
+// Import BreadcrumbProvider *after* the mock setup if it's from the mocked module
+import { BreadcrumbProvider } from '../../../src/context/BreadcrumbContext';
+
 const mockSetBreadcrumbs = jest.fn();
 
 jest.mock('../../../src/context/BreadcrumbContext', () => {
@@ -14,9 +17,6 @@ jest.mock('../../../src/context/BreadcrumbContext', () => {
     }),
   };
 });
-
-// Import BreadcrumbProvider *after* the mock setup if it's from the mocked module
-import { BreadcrumbProvider } from '../../../src/context/BreadcrumbContext';
 
 describe('Dashboard component', () => {
   beforeEach(() => {

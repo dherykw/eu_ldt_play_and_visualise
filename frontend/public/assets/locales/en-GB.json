@@ -14,7 +14,11 @@
   },
   "toolbar": {
     "buttons": {
-      "tools": "Tools"
+      "tools": "Tools",
+      "settings": "Settings",
+      "help": "Help",
+      "notifications": "Notifications",
+      "account": "Account"
     },
     "menus": {
       "account": {

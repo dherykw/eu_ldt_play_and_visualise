@@ -28,4 +28,22 @@ describe('Toolbar', () => {
     fireEvent.click(userIcon!);
     expect(screen.getByTestId('account-menu')).toBeInTheDocument();
   });
+
+  test('renders toolbar elements with data-testid attributes', () => {
+    render(<Toolbar />);
+    expect(screen.getByTestId('toolbar')).toBeInTheDocument();
+    expect(screen.getByTestId('eu-ldt-toolbox')).toBeInTheDocument();
+    expect(screen.getByTestId('tools-button')).toBeInTheDocument();
+    expect(screen.getByTestId('settings-button')).toBeInTheDocument();
+    expect(screen.getByTestId('help-button')).toBeInTheDocument();
+    expect(screen.getByTestId('notifications-button')).toBeInTheDocument();
+    expect(screen.getByTestId('account-button')).toBeInTheDocument();
+  });
+
+  test('opens account menu on user icon click', () => {
+    render(<Toolbar />);
+    const userIcon = screen.getByTestId('account-button');
+    fireEvent.click(userIcon);
+    expect(screen.getByTestId('account-menu')).toBeInTheDocument();
+  });
 });

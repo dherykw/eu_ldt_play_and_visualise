@@ -6,164 +6,165 @@ name: Tool1-QualityChecks-$(date:yyyyMMdd)$(rev:.r)
 #- main
 
 pool:
-  vmImage: 'ubuntu-latest'
+  vmImage: "ubuntu-latest"
 
 variables:
-- group: 'TOOL1 - PV'
-- group: 'TOOL1 - PV - KV'
+  - group: "TOOL1 - PV"
+  - group: "TOOL1 - PV - KV"
 
 jobs:
-- job: replaceVariablesB
-  displayName: "Replace configuration parameters and values"
-  steps:
-    - task: replacetokens@5
-      displayName: "Replace tokens Backend"
-      inputs:
-        rootDirectory: backend
-        targetFiles: '*.*'
-        tokenPattern: custom
-        tokenPrefix: __
-        tokenSuffix: __
-        writeBOM: false
-        verbosity: detailed
-        actionOnNoFiles: warn
+  - job: replaceVariablesB
+    displayName: "Replace configuration parameters and values"
+    steps:
+      - task: replacetokens@5
+        displayName: "Replace tokens Backend"
+        inputs:
+          rootDirectory: backend
+          targetFiles: "*.*"
+          tokenPattern: custom
+          tokenPrefix: __
+          tokenSuffix: __
+          writeBOM: false
+          verbosity: detailed
+          actionOnNoFiles: warn
 
-- job: replaceVariablesF
-  dependsOn: replaceVariablesB
-  displayName: "Replace configuration parameters and values"
-  steps:
-    - task: replacetokens@5
-      displayName: "Replace tokens Backend"
-      inputs:
-        rootDirectory: backend
-        targetFiles: '*.*'
-        tokenPattern: custom
-        tokenPrefix: __
-        tokenSuffix: __
-        writeBOM: false
-        verbosity: detailed
-        actionOnNoFiles: warn
+  - job: replaceVariablesF
+    dependsOn: replaceVariablesB
+    displayName: "Replace configuration parameters and values"
+    steps:
+      - task: replacetokens@5
+        displayName: "Replace tokens Backend"
+        inputs:
+          rootDirectory: backend
+          targetFiles: "*.*"
+          tokenPattern: custom
+          tokenPrefix: __
+          tokenSuffix: __
+          writeBOM: false
+          verbosity: detailed
+          actionOnNoFiles: warn
 
-- job: LintAndUnit 
-  dependsOn: replaceVariablesF
-  displayName: "Install and Run Lint & test "
-  steps:
-  - script: |
-      npm install --legacy-peer-deps
-    displayName: "Install Lint"
-  - script: |
-      npm run lint
-    displayName: "Run Lint"
-  - script: |
-      npm run tests
+  - job: LintAndUnit
+    dependsOn: replaceVariablesF
+    displayName: "Install and Run Lint & test "
+    steps:
+      - script: |
+          npm install --legacy-peer-deps
+        displayName: "Install Lint"
+      - script: |
+          npm run lint
+        displayName: "Run Lint"
+      - script: |
+          npm run tests
 
-- job: SecretsCheck
-  dependsOn: LintAndUnit
-  displayName: "Check Secrets & Sensitive Data in the repository (TruffleHog)"
-  steps:
-  - checkout: self
-    fetchDepth: 0
-    displayName: "Checkout Git repository"
-  - script: |
-      docker run --rm -v "$(pwd)":/tmp ghcr.io/trufflesecurity/trufflehog:latest \
-      --only-verified --fail --no-update git file:///tmp/
-    displayName: "Run TruffleHog"
+  - job: SecretsCheck
+    dependsOn: LintAndUnit
+    displayName: "Check Secrets & Sensitive Data in the repository (TruffleHog)"
+    steps:
+      - checkout: self
+        fetchDepth: 0
+        displayName: "Checkout Git repository"
+      - script: |
+          docker run --rm -v "$(pwd)":/tmp ghcr.io/trufflesecurity/trufflehog:latest \
+          --only-verified --fail --no-update git file:///tmp/
+        displayName: "Run TruffleHog"
 
-- job: Sonarqube
-  dependsOn: LintAndUnit
-  displayName: "Sonarqube Analysis"
-  steps:
-    - task: UseNode@1
-      inputs:
-        version: '22.14'
-      displayName: 'Install Node.js'
-    
-    - script: |
-        cd backend
-        npm install --legacy-peer-deps
-        npm install ajv-draft-04
-      displayName: 'Install tool dependencies'
-    
-    - script: |
-        cd backend
-        cp .env.example .env
-        npm run coverage
-      displayName: 'Run Backend unit tests'
-    
-    - script: |
-        npm install --save-dev jest-environment-jsdom
-        npm run tests:coverage --workspace=frontend
-      displayName: 'Run Frontend unit tests'
+  - job: Sonarqube
+    dependsOn: LintAndUnit
+    displayName: "Sonarqube Analysis"
+    steps:
+      - task: UseNode@1
+        inputs:
+          version: "22.14"
+        displayName: "Install Node.js"
 
-    - task: SonarQubePrepare@7
-      inputs:
-        SonarQube: 'EU-LDT-Toolbox-Sonarqube-INT'
-        scannerMode: 'cli'
-        configMode: 'file'
-        configFile: 'sonar-project.properties'
-    - task: JavaToolInstaller@1
-      inputs:
-        versionSpec: '21'
-        jdkArchitectureOption: 'x64'
-        jdkSourceOption: 'PreInstalled'
-    - task: SonarQubeAnalyze@7
-      inputs:
-        jdkversion: 'JAVA_HOME_21_X64'
-    - task: SonarQubePublish@7
-      inputs:
-        pollingTimeoutSec: '300'
-    - task: PublishCodeCoverageResults@2
-      inputs:
-        summaryFileLocation: 'backend/coverage/cobertura-coverage.xml'
-- job: snykScans
-  dependsOn: Sonarqube
-  displayName: "Snyk Code & Licenses Scans"
-  steps:
-    - task: SnykSecurityScan@1
-      inputs:
-        serviceConnectionEndpoint: 'EU-LDT-Toolbox-Snyk'
-        testType: 'code'
-        failOnIssues: false
-        projectName: 'EU-LDT-Toobox-Play&Visualise'
-        organization: 'eutoolbox'
-    - script: |
-        cd backend
-        npm install --legacy-peer-deps --prefix $(System.DefaultWorkingDirectory)/backend
-      displayName: "Install backend libraries"
-    - task: SnykSecurityScan@1
-      inputs:
-        serviceConnectionEndpoint: 'EU-LDT-Toolbox-Snyk'
-        testType: 'app'
-        targetFile: 'backend/package.json'
-        monitorWhen: 'always'
-        failOnIssues: false
-        projectName: 'EU-LDT-Toobox-Play&Visualise'
-        organization: 'eutoolbox'
-    - script: |
-        cd $(System.DefaultWorkingDirectory)/frontend
-        npm install --legacy-peer-deps --prefix $(System.DefaultWorkingDirectory)/frontend
-      displayName: "Install front libraries"        
-    - task: SnykSecurityScan@1
-      inputs:
-        serviceConnectionEndpoint: 'EU-LDT-Toolbox-Snyk'
-        testType: 'app'
-        targetFile: 'frontend/package.json'
-        monitorWhen: 'always'
-        failOnIssues: false
-        projectName: 'EU-LDT-Toobox-Play&Visualise'
-        organization: 'eutoolbox'
+      - script: |
+          cd backend
+          npm install --legacy-peer-deps
+          npm install ajv-draft-04
+        displayName: "Install tool dependencies"
 
-- job: sBomGeneration
-  dependsOn: snykScans
-  displayName: "SBOM File(s) generation"
-  steps:
-    - script: |
-        npm install --legacy-peer-deps --prefix $(System.DefaultWorkingDirectory)
-        npm install @cyclonedx/cdxgen
-        npx cdxgen -r -o bom.json --deep --profile license-compliance --no-validate
-      displayName: "Generate SBOM"
-    - task: PublishPipelineArtifact@1
-      displayName: Publish SBOM
-      inputs:
-        targetPath: $(System.DefaultWorkingDirectory)/bom.json
-        artifactName: sbom
+      - script: |
+          cd backend
+          cp .env.example .env
+          npm run coverage
+        displayName: "Run Backend unit tests"
+
+      - script: |
+          npm install --save-dev jest-environment-jsdom
+          npm run tests:coverage --workspace=frontend
+        displayName: "Run Frontend unit tests"
+
+      - task: SonarQubePrepare@7
+        inputs:
+          SonarQube: "EU-LDT-Toolbox-Sonarqube-INT"
+          scannerMode: "cli"
+          configMode: "file"
+          configFile: "sonar-project.properties"
+      - task: JavaToolInstaller@1
+        inputs:
+          versionSpec: "21"
+          jdkArchitectureOption: "x64"
+          jdkSourceOption: "PreInstalled"
+      - task: SonarQubeAnalyze@7
+        inputs:
+          jdkversion: "JAVA_HOME_21_X64"
+      - task: SonarQubePublish@7
+        inputs:
+          pollingTimeoutSec: "300"
+      - task: PublishCodeCoverageResults@2
+        inputs:
+          summaryFileLocation: "backend/coverage/cobertura-coverage.xml"
+  - job: snykScans
+    dependsOn: Sonarqube
+    displayName: "Snyk Code & Licenses Scans"
+    steps:
+      - task: SnykSecurityScan@1
+        inputs:
+          serviceConnectionEndpoint: "EU-LDT-Toolbox-Snyk"
+          testType: "code"
+          failOnIssues: false
+          projectName: "EU-LDT-Toobox-Play&Visualise"
+          organization: "eutoolbox"
+      - script: |
+          cd backend
+          npm install --legacy-peer-deps --prefix $(System.DefaultWorkingDirectory)/backend
+        displayName: "Install backend libraries"
+      - task: SnykSecurityScan@1
+        inputs:
+          serviceConnectionEndpoint: "EU-LDT-Toolbox-Snyk"
+          testType: "app"
+          targetFile: "backend/package.json"
+          monitorWhen: "always"
+          failOnIssues: false
+          projectName: "EU-LDT-Toobox-Play&Visualise"
+          organization: "eutoolbox"
+      - script: |
+          cd $(System.DefaultWorkingDirectory)/frontend
+          npm install --legacy-peer-deps --prefix $(System.DefaultWorkingDirectory)/frontend
+        displayName: "Install front libraries"
+      - task: SnykSecurityScan@1
+        inputs:
+          serviceConnectionEndpoint: "EU-LDT-Toolbox-Snyk"
+          testType: "app"
+          targetFile: "frontend/package.json"
+          monitorWhen: "always"
+          failOnIssues: false
+          projectName: "EU-LDT-Toobox-Play&Visualise"
+          organization: "eutoolbox"
+
+  - job: sBomGeneration
+    dependsOn: snykScans
+    displayName: "SBOM File(s) generation"
+    steps:
+      - script: |
+          cd backend
+          npm install --legacy-peer-deps --prefix $(System.DefaultWorkingDirectory)
+          npm install @cyclonedx/cdxgen
+          npx cdxgen -r -o bom.json --deep --profile license-compliance --no-validate
+        displayName: "Generate SBOM"
+      - task: PublishPipelineArtifact@1
+        displayName: Publish SBOM
+        inputs:
+          targetPath: $(System.DefaultWorkingDirectory)/backend/bom.json
+          artifactName: sbom

@@ -48,7 +48,8 @@ describe('Auth Service', () => {
   describe('getLoginUrl', () => {
     test('should return login URL from API', async () => {
       (fetch as jest.Mock).mockResolvedValue({
-        text: jest.fn().mockResolvedValue(`${MOCK_API_URL}/login`),
+        ok: true,
+        json: jest.fn().mockResolvedValue({ loginUrl: `${MOCK_API_URL}/login` }),
       });
 
       const url = await getLoginUrl();

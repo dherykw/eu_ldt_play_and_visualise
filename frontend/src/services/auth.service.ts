@@ -17,28 +17,21 @@ export async function isAuthenticated(): Promise<User> {
 }
 
 export async function getLoginUrl(): Promise<string> {
-  try {
-    const response = await fetch(`${API_URL}/auth/login-url`, {
-      credentials: 'include',
-    });
+  const response = await fetch(`${API_URL}/auth/login-url`, {
+    credentials: 'include',
+  });
 
-    if (!response.ok) {
-      throw new Error(`Error ${response.status}: No se pudo obtener la URL de autenticación`);
-    }
-
-    const data = await response.json();
-    const { loginUrl } = data;
-
-    if (!loginUrl || typeof loginUrl !== 'string') {
-      throw new Error('Respuesta inválida: loginUrl no encontrado');
-    }
-
-    return loginUrl;
-  } catch (error) {
-    // eslint-disable-next-line no-console
-    console.error('Error en getLoginUrl:', error);
-    throw new Error('No se pudo obtener la URL de autenticación');
+  if (!response.ok) {
+    throw new Error(`Error ${response.status}: Could not obtain authentication URL`);
   }
+
+  const data = await response.json();
+
+  if (typeof data.loginUrl !== 'string' || !data.loginUrl) {
+    throw new Error('Invalid response: loginUrl not found');
+  }
+
+  return data.loginUrl;
 }
 
 export const refreshTokens = async (): Promise<void> => {

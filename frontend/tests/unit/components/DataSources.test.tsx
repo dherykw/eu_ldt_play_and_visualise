@@ -97,4 +97,14 @@ describe('DataSources component', () => {
 
     expect(screen.queryByText('dataSources.filters.title')).not.toBeInTheDocument();
   });
+
+  it('should render an article with the class main-page-article', () => {
+    render(
+      <BreadcrumbProvider>
+        <DataSources />
+      </BreadcrumbProvider>,
+    );
+    const article = screen.getByTestId('main-page-article');
+    expect(article).toBeInTheDocument();
+  });
 });

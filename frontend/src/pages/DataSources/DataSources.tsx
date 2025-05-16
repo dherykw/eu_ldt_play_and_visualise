@@ -42,49 +42,45 @@ const DataSources = function dataSources() {
 
   return (
     <Box>
-      <PageHeader
-        title={t(BREADCRUMBS.DATASOURCES.label)}
-        onToggleFilters={handleToggleFilters}
-        actions={pageActions}
-      />
-      {showFilters && (
-        <Box
-          sx={{
-            p: 2,
-            mb: 2,
-            border: '1px dashed grey',
-            borderRadius: 1,
-            backgroundColor: 'background.paper',
-          }}
-        >
-          <Typography variant="h6">{t('dataSources.filters.title', 'Filters')}</Typography>
-          <Typography>
-            {t('dataSources.filters.placeholder', 'Search and filter controls will go here...')}
-          </Typography>
-        </Box>
-      )}
-      <Typography>
-        {t(
-          'dataSources.content.placeholder',
-          'Main content of the Data Sources page (e.g., the table) will go here...',
+      <article className="main-page-article" data-testid="main-page-article">
+        <PageHeader
+          title={t(BREADCRUMBS.DATASOURCES.label)}
+          onToggleFilters={handleToggleFilters}
+          actions={pageActions}
+        />
+        {showFilters && (
+          <Box sx={{ p: 2, mb: 2 }}>
+            <Typography component="h2" variant="h6">
+              {t('dataSources.filters.title', 'Filters')}
+            </Typography>
+            <Typography>
+              {t('dataSources.filters.placeholder', 'Search and filter controls will go here...')}
+            </Typography>
+          </Box>
         )}
-      </Typography>
-      <PVDialog
-        open={dialogOpen}
-        title={t('dataSources.dialog.title', 'New Data Source')}
-        content={t(
-          'dataSources.dialog.content',
-          'WIP: We are actively working on the implementation at this time',
-        )}
-        buttons={[
-          {
-            text: t('dataSources.dialog.buttons.ok', 'Ok'),
-            onClick: handleCloseDialog,
-            variant: 'contained',
-            autoFocus: true,
-          },
-        ]}
-      />
+        <Typography>
+          {t(
+            'dataSources.content.placeholder',
+            'Main content of the Data Sources page (e.g., the table) will go here...',
+          )}
+        </Typography>
+        <PVDialog
+          open={dialogOpen}
+          title={t('dataSources.dialog.title', 'New Data Source')}
+          content={t(
+            'dataSources.dialog.content',
+            'WIP: We are actively working on the implementation at this time',
+          )}
+          buttons={[
+            {
+              text: t('dataSources.dialog.buttons.ok', 'Ok'),
+              onClick: handleCloseDialog,
+              variant: 'contained',
+              autoFocus: true,
+            },
+          ]}
+        />
+      </article>
     </Box>
   );
 };

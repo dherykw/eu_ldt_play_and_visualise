@@ -47,13 +47,32 @@ describe('Auth Service', () => {
 
   describe('getLoginUrl', () => {
     test('should return login URL from API', async () => {
+      const mockResponse = { loginUrl: `${MOCK_API_URL}/login` };
       (fetch as jest.Mock).mockResolvedValue({
         ok: true,
-        json: jest.fn().mockResolvedValue({ loginUrl: `${MOCK_API_URL}/login` }),
+        json: jest.fn().mockResolvedValue(mockResponse),
       });
 
       const url = await getLoginUrl();
       expect(url).toBe(`${MOCK_API_URL}/login`);
+      expect(fetch).toHaveBeenCalledWith(`${MOCK_API_URL}/auth/login-url`, {
+        credentials: 'include',
+      });
+    });
+
+    test('should throw an error if response is not ok', async () => {
+      (fetch as jest.Mock).mockResolvedValue({ status: 500, ok: false });
+
+      await expect(getLoginUrl()).rejects.toThrow('Error 500: Could not obtain authentication URL');
+    });
+
+    test('should throw an error if loginUrl is invalid', async () => {
+      (fetch as jest.Mock).mockResolvedValue({
+        ok: true,
+        json: jest.fn().mockResolvedValue({}),
+      });
+
+      await expect(getLoginUrl()).rejects.toThrow('Invalid response: loginUrl not found');
     });
   });
 

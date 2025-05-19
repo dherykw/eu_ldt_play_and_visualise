@@ -112,6 +112,7 @@ jobs:
       - task: SonarQubePublish@7
         inputs:
           pollingTimeoutSec: "300"
+          failOnQualityGate: true
       - task: PublishCodeCoverageResults@2
         inputs:
           summaryFileLocation: "backend/coverage/cobertura-coverage.xml"

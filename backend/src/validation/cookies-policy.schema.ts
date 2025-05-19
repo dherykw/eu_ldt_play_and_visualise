@@ -11,11 +11,6 @@ export const CreateUserCookiesPolicySchema = {
         minLength: 1,
         description: 'user ID',
       },
-      // municipalityId: {
-      //   type: 'string',
-      //   minLength: 1,
-      //   description: 'municipality ID',
-      // },
       cookie_id: {
         type: 'array',
         items: {

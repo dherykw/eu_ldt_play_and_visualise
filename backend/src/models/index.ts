@@ -3,7 +3,6 @@ import Cookie from './cookie.model';
 import { CookiePolicy } from './cookiePolicy.model';
 
 export const models = {
-  // Dummy,
   Cookie,
   CookiePolicy,
 };

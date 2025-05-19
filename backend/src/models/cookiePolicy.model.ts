@@ -8,7 +8,6 @@ interface CookiePolicyAttributes {
   id: string;
   user_id: string;
   acceptance_datetime: Date;
-  // municipality_id: string;
   cookie_id: string[];
   createdAt?: Date;
   updatedAt?: Date;
@@ -30,7 +29,6 @@ export class CookiePolicy
 
   public acceptance_datetime!: Date;
 
-  // public municipality_id!: string;
   public cookie_id!: string[];
 
   public createdAt!: Date;
@@ -53,18 +51,10 @@ CookiePolicy.init(
       type: DataTypes.DATE,
       allowNull: false,
     },
-    // cookie_id: {
-    //   type: DataTypes.UUID,
-    //   allowNull: false,
-    // },
     cookie_id: {
-      type: DataTypes.ARRAY(DataTypes.UUID), // ARRAY de UUIDs
+      type: DataTypes.ARRAY(DataTypes.UUID),
       allowNull: false,
     },
-    // municipality_id: {
-    //   type: DataTypes.UUID,
-    //   allowNull: false,
-    // },
     createdAt: {
       type: DataTypes.DATE,
       defaultValue: DataTypes.NOW,
@@ -87,10 +77,5 @@ CookiePolicy.belongsTo(Cookie, {
   foreignKey: 'cookie_id',
   as: 'cookies',
 });
-
-// CookiePolicy.belongsTo(Municipality, {
-//   foreignKey: 'municipality_id',
-//   as: 'municipality',
-// })
 
 export default CookiePolicy;

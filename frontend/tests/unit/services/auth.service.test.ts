@@ -90,7 +90,7 @@ describe('Auth Service', () => {
   });
 
   describe('refreshTokens', () => {
-    test('should refresh tokens successfully', async () => {
+    test('should refresh tokens successfully and return JSON response', async () => {
       const mockResponse = { message: 'Token refreshed' };
       (fetch as jest.Mock).mockResolvedValue({
         ok: true,
@@ -100,6 +100,10 @@ describe('Auth Service', () => {
 
       const result = await refreshTokens();
       expect(result).toEqual(mockResponse);
+      expect(fetch).toHaveBeenCalledWith('https://mocked-api.com/auth/refresh-token', {
+        method: 'POST',
+        credentials: 'include',
+      });
     });
 
     test('should throw an error if refreshTokens response is not ok', async () => {
@@ -110,39 +114,53 @@ describe('Auth Service', () => {
   });
 
   describe('logout', () => {
-    test('should call fetch with the correct URL and options', async () => {
+    test('should call fetch with the correct URL and options and return text response', async () => {
       const mockText = 'Logged out successfully';
-      (fetch as jest.Mock).mockResolvedValue({
+      const mockFetch = jest.fn().mockResolvedValue({
         ok: true,
         status: 200,
         text: jest.fn().mockResolvedValue(mockText),
       });
+      global.fetch = mockFetch;
 
       const result = await logout();
 
-      expect(fetch).toHaveBeenCalledWith(`${MOCK_API_URL}/auth/logout`, {
+      expect(mockFetch).toHaveBeenCalledWith('https://mocked-api.com/auth/logout', {
         method: 'POST',
         credentials: 'include',
       });
       expect(result).toBe(mockText);
     });
 
-    test('should handle fetch failure', async () => {
-      (fetch as jest.Mock).mockRejectedValue(new Error('Network error'));
+    test('should handle fetch rejection', async () => {
+      const mockFetch = jest.fn().mockRejectedValue(new Error('Network error'));
+      global.fetch = mockFetch;
 
       await expect(logout()).rejects.toThrow('Network error');
     });
 
-    test('should handle non-ok response', async () => {
+    test('should return response text even when response is not ok', async () => {
       const mockText = 'Server error';
-      (fetch as jest.Mock).mockResolvedValue({
+      const mockFetch = jest.fn().mockResolvedValue({
         ok: false,
         status: 500,
         text: jest.fn().mockResolvedValue(mockText),
       });
+      global.fetch = mockFetch;
 
       const result = await logout();
       expect(result).toBe(mockText);
+    });
+
+    test('should handle text() method rejection', async () => {
+      const mockError = new Error('Failed to read response');
+      const mockFetch = jest.fn().mockResolvedValue({
+        ok: true,
+        text: jest.fn().mockRejectedValue(mockError),
+      });
+      global.fetch = mockFetch;
+
+      await expect(logout()).rejects.toThrow('Failed to read response');
     });
   });
 });

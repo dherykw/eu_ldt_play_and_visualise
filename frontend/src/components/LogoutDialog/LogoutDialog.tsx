@@ -9,8 +9,6 @@ import Button from '@mui/material/Button';
 import { useTranslation } from 'react-i18next';
 import { getLoginUrl, logout } from '../../services/auth.service';
 
-import '../../assets/styles/_dialog.scss';
-
 interface Props {
   open: boolean;
   handleClose: () => void;

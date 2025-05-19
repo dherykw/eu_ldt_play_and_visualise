@@ -1,5 +1,5 @@
 import '@testing-library/jest-dom';
-import { renderHook } from '@testing-library/react';
+import { renderHook, waitFor } from '@testing-library/react';
 import { act } from 'react';
 import { NavigateFunction, useNavigate } from 'react-router-dom';
 import { useActiveSession } from '../../../src/context/ActiveSessionContext';
@@ -21,12 +21,13 @@ jest.mock('../../../src/context/ActiveSessionContext');
 
 describe('useAuth', () => {
   let navigate: NavigateFunction;
+  const setUser = jest.fn();
   const setExpiredActiveSession = jest.fn();
 
   beforeEach(() => {
     navigate = jest.fn();
     (useNavigate as jest.Mock).mockReturnValue(navigate);
-    (useActiveSession as jest.Mock).mockReturnValue({ setExpiredActiveSession });
+    (useActiveSession as jest.Mock).mockReturnValue({ setUser, setExpiredActiveSession });
     jest.useFakeTimers();
   });
 
@@ -43,10 +44,11 @@ describe('useAuth', () => {
 
     expect(result.current.loading).toBe(true);
 
-    await act(async () => {
-      jest.runOnlyPendingTimers();
+    await waitFor(() => {
+      expect(result.current.loading).toBe(false);
     });
 
+    expect(setUser).toHaveBeenCalledWith(MOCK_USER);
     expect(result.current.user).toEqual(MOCK_USER);
     expect(navigate).toHaveBeenCalledWith('/', { replace: true });
 
@@ -55,17 +57,16 @@ describe('useAuth', () => {
     });
 
     expect(refreshTokens).toHaveBeenCalled();
-    expect(result.current.loading).toBe(false);
   });
 
   test('should call setExpiredActiveSession and stop interval on refreshTokens failure', async () => {
     (isAuthenticated as jest.Mock).mockResolvedValue(MOCK_USER);
-    (refreshTokens as jest.Mock).mockRejectedValue(new Error('fail'));
+    (refreshTokens as jest.Mock).mockRejectedValue(new Error('Token refresh failed'));
 
-    renderHook(() => useAuth());
+    const { result } = renderHook(() => useAuth());
 
-    await act(async () => {
-      jest.runOnlyPendingTimers();
+    await waitFor(() => {
+      expect(result.current.loading).toBe(false);
     });
 
     await act(async () => {
@@ -73,10 +74,29 @@ describe('useAuth', () => {
     });
 
     expect(setExpiredActiveSession).toHaveBeenCalledWith(true);
+    expect(refreshTokens).toHaveBeenCalled();
   });
 
-  test('should try to refresh tokens and set user if error is not UnauthorizedError', async () => {
-    const mockRefreshUser = MOCK_USER;
+  test('should handle UnauthorizedError in refreshTokens interval', async () => {
+    (isAuthenticated as jest.Mock).mockResolvedValue(MOCK_USER);
+    (refreshTokens as jest.Mock).mockRejectedValue(new UnauthorizedError('Unauthorized'));
+
+    const { result } = renderHook(() => useAuth());
+
+    await waitFor(() => {
+      expect(result.current.loading).toBe(false);
+    });
+
+    await act(async () => {
+      jest.advanceTimersByTime(1000 * 60 * 10);
+    });
+
+    expect(setExpiredActiveSession).toHaveBeenCalledWith(true);
+    expect(refreshTokens).toHaveBeenCalled();
+  });
+
+  test('should try to refresh tokens and set user in context if error is not UnauthorizedError', async () => {
+    const mockRefreshUser = { ...MOCK_USER, id: 'refreshed-user' };
 
     (isAuthenticated as jest.Mock)
       .mockRejectedValueOnce(new Error('Some error'))
@@ -85,20 +105,20 @@ describe('useAuth', () => {
 
     const { result } = renderHook(() => useAuth());
 
-    await act(async () => {
-      jest.runOnlyPendingTimers();
+    await waitFor(() => {
+      expect(result.current.loading).toBe(false);
     });
 
     expect(refreshTokens).toHaveBeenCalled();
-    expect(result.current.user).toEqual(mockRefreshUser);
+    expect(setUser).toHaveBeenCalledWith(mockRefreshUser);
+    expect(result.current.user).toBe(null);
     expect(navigate).toHaveBeenCalledWith('/', { replace: true });
-    expect(result.current.loading).toBe(false);
   });
 
   test('should redirect to login url if refreshTokens and isAuthenticated fail after general error', async () => {
     const mockLoginUrl = 'https://login.example.com';
     (isAuthenticated as jest.Mock).mockRejectedValue(new Error('Other Error'));
-    (refreshTokens as jest.Mock).mockRejectedValue(new Error('fail'));
+    (refreshTokens as jest.Mock).mockRejectedValue(new Error('Refresh failed'));
     (getLoginUrl as jest.Mock).mockResolvedValue(mockLoginUrl);
 
     Object.defineProperty(window, 'location', {
@@ -106,10 +126,10 @@ describe('useAuth', () => {
       writable: true,
     });
 
-    renderHook(() => useAuth());
+    const { result } = renderHook(() => useAuth());
 
-    await act(async () => {
-      jest.runOnlyPendingTimers();
+    await waitFor(() => {
+      expect(result.current.loading).toBe(false);
     });
 
     expect(getLoginUrl).toHaveBeenCalled();
@@ -121,12 +141,27 @@ describe('useAuth', () => {
 
     const { result } = renderHook(() => useAuth());
 
-    await act(async () => {
-      jest.runOnlyPendingTimers();
+    await waitFor(() => {
+      expect(result.current.loading).toBe(false);
     });
 
     expect(refreshTokens).not.toHaveBeenCalled();
+    expect(setUser).not.toHaveBeenCalled();
     expect(result.current.user).toBe(null);
-    expect(result.current.loading).toBe(false);
+  });
+
+  test('should not start interval if initial authentication fails with UnauthorizedError', async () => {
+    (isAuthenticated as jest.Mock).mockRejectedValue(new UnauthorizedError('Unauthorized'));
+
+    const setIntervalSpy = jest.spyOn(global, 'setInterval');
+
+    const { result } = renderHook(() => useAuth());
+
+    await waitFor(() => {
+      expect(result.current.loading).toBe(false);
+    });
+
+    expect(setIntervalSpy).not.toHaveBeenCalled();
+    expect(result.current.user).toBe(null);
   });
 });

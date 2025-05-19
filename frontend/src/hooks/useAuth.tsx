@@ -6,15 +6,17 @@ import { User } from '../models/user.model';
 import { getLoginUrl, isAuthenticated, refreshTokens } from '../services/auth.service';
 
 const useAuth = () => {
-  const [user, setUser] = useState<User | null>(null);
+  const [user, setUserGuard] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
-  const { setExpiredActiveSession } = useActiveSession();
+  const { setUser, setExpiredActiveSession } = useActiveSession();
 
   useEffect(() => {
     const fetchUser = async () => {
       try {
-        setUser(await isAuthenticated());
+        const loggedUser = await isAuthenticated();
+        setUser(loggedUser);
+        setUserGuard(loggedUser);
 
         navigate('/', { replace: true });
 
@@ -45,9 +47,9 @@ const useAuth = () => {
       }
     };
     fetchUser();
-  }, []);
+  }, [setUser, setExpiredActiveSession]);
 
-  return { user, loading };
+  return { loading, user };
 };
 
 export default useAuth;

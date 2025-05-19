@@ -1,14 +1,24 @@
 {
   "sidebar": {
     "dashboard": "Tableau de bord",
+    "datasources": "Sources de données",
     "layout": "Disposition",
     "apps": "Applications",
     "assets": "Actifs",
     "log_revision": "Révision du journal"
   },
+  "breadcrumb": {
+    "datasources": {
+      "home": "Gestion des sources de données"
+    }
+  },
   "toolbar": {
     "buttons": {
-      "tools": "Outils"
+      "tools": "Outils",
+      "settings": "Paramètres",
+      "help": "Aide",
+      "notifications": "Notifications",
+      "account": "Compte"
     },
     "menus": {
       "account": {

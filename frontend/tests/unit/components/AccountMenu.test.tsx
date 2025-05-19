@@ -4,12 +4,6 @@ import AccountMenu from '../../../src/components/AccountMenu/AccountMenu';
 
 jest.mock('../../../src/config/config.const', () => 'https://mock-api-url');
 
-jest.mock('react-i18next', () => ({
-  useTranslation: () => ({
-    t: (key: string) => key,
-  }),
-}));
-
 jest.mock(
   '../../../src/components/LogoutDialog/LogoutDialog',
   () =>

@@ -1,7 +1,6 @@
 {
-    "conventionalCommits.scopes": [
-        "frontend",
-        "backend",
-        "global"
-    ]
+  "conventionalCommits.scopes": ["frontend", "backend", "global"],
+  "eslint.workingDirectories": ["./frontend", "./backend"],
+  "eslint.nodePath": "${workspaceFolder}/frontend/node_modules",
+  "files.eol": "\n"
 }

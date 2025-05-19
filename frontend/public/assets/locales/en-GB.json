@@ -1,14 +1,24 @@
 {
   "sidebar": {
     "dashboard": "Dashboard",
+    "datasources": "Data Sources",
     "layout": "Layout",
     "apps": "APPs",
     "assets": "Assets",
     "log_revision": "Log Revision"
   },
+  "breadcrumb": {
+    "datasources": {
+      "home": "Managing Data Sources"
+    }
+  },
   "toolbar": {
     "buttons": {
-      "tools": "Tools"
+      "tools": "Tools",
+      "settings": "Settings",
+      "help": "Help",
+      "notifications": "Notifications",
+      "account": "Account"
     },
     "menus": {
       "account": {

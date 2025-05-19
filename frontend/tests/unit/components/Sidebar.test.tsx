@@ -3,12 +3,6 @@ import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import Sidebar from '../../../src/components/Sidebar/Sidebar';
 
-jest.mock('react-i18next', () => ({
-  useTranslation: () => ({
-    t: (key: string) => key,
-  }),
-}));
-
 describe('Sidebar', () => {
   test('renders all sidebar links with translated text', () => {
     render(
@@ -18,6 +12,7 @@ describe('Sidebar', () => {
     );
 
     expect(screen.getByText('sidebar.dashboard')).toBeInTheDocument();
+    expect(screen.getByText('sidebar.datasources')).toBeInTheDocument();
     expect(screen.getByText('sidebar.layout')).toBeInTheDocument();
     expect(screen.getByText('sidebar.apps')).toBeInTheDocument();
     expect(screen.getByText('sidebar.assets')).toBeInTheDocument();
@@ -32,6 +27,6 @@ describe('Sidebar', () => {
     );
 
     const links = screen.getAllByRole('link');
-    expect(links).toHaveLength(5);
+    expect(links).toHaveLength(6);
   });
 });

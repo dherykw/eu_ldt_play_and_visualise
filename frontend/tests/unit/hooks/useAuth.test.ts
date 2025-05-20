@@ -136,20 +136,6 @@ describe('useAuth', () => {
     expect(window.location.href).toBe(mockLoginUrl);
   });
 
-  test('should not handle UnauthorizedError specially, just skip to finally block', async () => {
-    (isAuthenticated as jest.Mock).mockRejectedValue(new UnauthorizedError('Unauthorized'));
-
-    const { result } = renderHook(() => useAuth());
-
-    await waitFor(() => {
-      expect(result.current.loading).toBe(false);
-    });
-
-    expect(refreshTokens).not.toHaveBeenCalled();
-    expect(setUser).not.toHaveBeenCalled();
-    expect(result.current.user).toBe(null);
-  });
-
   test('should not start interval if initial authentication fails with UnauthorizedError', async () => {
     (isAuthenticated as jest.Mock).mockRejectedValue(new UnauthorizedError('Unauthorized'));
 

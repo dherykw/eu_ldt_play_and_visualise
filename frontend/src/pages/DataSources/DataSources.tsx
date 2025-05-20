@@ -7,17 +7,27 @@ import { BREADCRUMBS } from '../../config/routes.const';
 import PageHeader from '../../components/Pages/PageHeader';
 import type { ActionButtonProps } from '../../components/Pages/PageHeader';
 import PVDialog from '../../components/PVDialog/PVDialog';
+import useList from '../../hooks/useList';
+// import { GetAllParams } from '../../services/api/IApiService';
+import { FetchApiService } from '../../services/api';
+import { DataSource } from '../../models/datasources.model';
+import Filters from './Filters';
+import DataList from './DataList';
 
-const DataSources = function dataSources() {
+const apiService = new FetchApiService('http://localhost:3000/api'); // @todo: Get from context
+
+const DataSources = function dataSourcesComponent() {
   const { t } = useTranslation();
   const { setBreadcrumbs } = useBreadcrumb();
   const [showFilters, setShowFilters] = useState(false);
   const [dialogOpen, setDialogOpen] = useState(false);
+  // const [params] = useState<GetAllParams>({ limit: 10 }); // @todo: Set filters, pagination, etc
+  const { data: dataSources } = useList<DataSource>(apiService, 'datasources');
 
   useEffect(() => {
     const crumbs: Crumb[] = [BREADCRUMBS.DATASOURCES];
     setBreadcrumbs(crumbs);
-  }, [setBreadcrumbs]);
+  }, []);
 
   const handleToggleFilters = () => {
     setShowFilters((prev) => !prev);
@@ -48,22 +58,14 @@ const DataSources = function dataSources() {
           onToggleFilters={handleToggleFilters}
           actions={pageActions}
         />
-        {showFilters && (
-          <Box sx={{ p: 2, mb: 2 }}>
-            <Typography component="h2" variant="h6">
-              {t('dataSources.filters.title', 'Filters')}
-            </Typography>
-            <Typography>
-              {t('dataSources.filters.placeholder', 'Search and filter controls will go here...')}
-            </Typography>
-          </Box>
-        )}
+        {showFilters && <Filters />}
         <Typography>
           {t(
             'dataSources.content.placeholder',
             'Main content of the Data Sources page (e.g., the table) will go here...',
           )}
         </Typography>
+        <DataList data={dataSources} />
         <PVDialog
           open={dialogOpen}
           title={t('dataSources.dialog.title', 'New Data Source')}

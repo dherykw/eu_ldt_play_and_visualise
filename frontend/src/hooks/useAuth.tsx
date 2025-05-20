@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useActiveSession } from '../context/ActiveSessionContext';
-import UnauthorizedError from '../exceptions/UnauthorizedException';
 import { User } from '../models/user.model';
 import { getLoginUrl, isAuthenticated, refreshTokens } from '../services/auth.service';
 
@@ -32,7 +31,6 @@ const useAuth = () => {
           1000 * 60 * 10,
         );
       } catch (e) {
-        if (!(e instanceof UnauthorizedError)) {
           try {
             await refreshTokens();
             setUser(await isAuthenticated());
@@ -41,7 +39,6 @@ const useAuth = () => {
             const loginUrl = await getLoginUrl();
             window.location.href = loginUrl;
           }
-        }
       } finally {
         setLoading(false);
       }

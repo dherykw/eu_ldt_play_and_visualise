@@ -3,6 +3,7 @@ import { healthCheckRoutes } from '@routes/health-check.routes';
 import fastify from 'fastify';
 import fs from 'fs';
 import yaml from 'js-yaml';
+import { municipalitiesRoutes } from '@routes/municipality.routes';
 import config from './config/index';
 import { registerPlugins } from './plugins/index';
 
@@ -24,6 +25,7 @@ const server = fastify({
 
   await server.register(authRoutes, { prefix: '/api' });
   await server.register(healthCheckRoutes, { prefix: '/api' });
+  await server.register(municipalitiesRoutes, { prefix: '/api' });
 
   config();
 

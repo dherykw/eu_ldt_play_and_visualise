@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { BaseAuthProvider } from '../../../src/providers/auth-base.provider';
+import { ACCESS_TOKEN_BASE_AUTH } from '../../constants';
 
 class TestAuthProvider extends BaseAuthProvider {
   async getLoginUrl(): Promise<string> {
@@ -161,7 +162,7 @@ describe('BaseAuthProvider', () => {
   describe('refreshToken', () => {
     it('refreshes token successfully', async () => {
       const fakeTokens = {
-        access_token: 'newAccess',
+        access_token: ACCESS_TOKEN_BASE_AUTH,
         refresh_token: 'newRefresh',
         id_token: 'newId',
       };
@@ -188,7 +189,7 @@ describe('BaseAuthProvider', () => {
       );
 
       expect(tokens).toEqual({
-        accessToken: 'newAccess',
+        accessToken: ACCESS_TOKEN_BASE_AUTH,
         refreshToken: 'newRefresh',
         idToken: 'newId',
       });

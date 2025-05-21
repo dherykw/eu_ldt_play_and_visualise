@@ -3,7 +3,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import CookieBanner from '../../../src/components/CookieBanner/CookieBanner';
 import { useActiveSession } from '../../../src/context/ActiveSessionContext';
 import { Cookie } from '../../../src/models/cookie.model';
-import { logout } from '../../../src/services/auth.service';
+import { logout, redirectToLogin } from '../../../src/services/auth.service';
 import {
   createCookiesPolicy,
   getCookies,
@@ -25,15 +25,9 @@ describe('CookieBanner', () => {
     { id: '2', name: 'Analytics', content: 'Analytics cookies description' },
   ];
   const mockUser = { sub: 'user-123' };
-  const mockLogoutUrl = 'https://logout.com';
 
   beforeEach(() => {
     (useActiveSession as jest.Mock).mockReturnValue({ user: null });
-
-    Object.defineProperty(window, 'location', {
-      value: { href: '' },
-      writable: true,
-    });
 
     jest.clearAllMocks();
   });
@@ -131,11 +125,12 @@ describe('CookieBanner', () => {
     });
   });
 
-  test('should call logout and redirect on exit', async () => {
+  test('should call logout and redirectToLogin on exit', async () => {
     (useActiveSession as jest.Mock).mockReturnValue({ user: mockUser });
     (getCookies as jest.Mock).mockResolvedValue(mockCookies);
     (getCookiesPolicybyUserId as jest.Mock).mockResolvedValue(false);
-    (logout as jest.Mock).mockResolvedValue(mockLogoutUrl);
+    (logout as jest.Mock).mockResolvedValue(undefined);
+    (redirectToLogin as jest.Mock).mockImplementation(() => {});
 
     render(<CookieBanner />);
 
@@ -148,7 +143,7 @@ describe('CookieBanner', () => {
 
     await waitFor(() => {
       expect(logout).toHaveBeenCalled();
-      expect(window.location.href).toBe(mockLogoutUrl);
+      expect(redirectToLogin).toHaveBeenCalled();
     });
   });
 

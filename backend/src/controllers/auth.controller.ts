@@ -38,7 +38,7 @@ export async function getLoginUrl(
   try {
     const loginUrl = await authProvider.getLoginUrl();
 
-    return reply.code(200).send({ loginUrl });
+    return reply.redirect(loginUrl);
   } catch (error: any) {
     request.log.error('Error generating login URL:', error);
     return reply

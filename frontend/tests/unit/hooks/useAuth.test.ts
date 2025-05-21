@@ -5,7 +5,11 @@ import { NavigateFunction, useNavigate } from 'react-router-dom';
 import { useActiveSession } from '../../../src/context/ActiveSessionContext';
 import UnauthorizedError from '../../../src/exceptions/UnauthorizedException';
 import useAuth from '../../../src/hooks/useAuth';
-import { getLoginUrl, isAuthenticated, refreshTokens } from '../../../src/services/auth.service';
+import {
+  isAuthenticated,
+  redirectToLogin,
+  refreshTokens,
+} from '../../../src/services/auth.service';
 import { MOCK_USER } from '../../constants';
 
 jest.mock('../../../src/config/config.const', () => ({
@@ -115,16 +119,10 @@ describe('useAuth', () => {
     expect(navigate).toHaveBeenCalledWith('/', { replace: true });
   });
 
-  test('should redirect to login url if refreshTokens and isAuthenticated fail after general error', async () => {
-    const mockLoginUrl = 'https://login.example.com';
+  test('should call redirectToLogin if refreshTokens and isAuthenticated fail after general error', async () => {
     (isAuthenticated as jest.Mock).mockRejectedValue(new Error('Other Error'));
     (refreshTokens as jest.Mock).mockRejectedValue(new Error('Refresh failed'));
-    (getLoginUrl as jest.Mock).mockResolvedValue(mockLoginUrl);
-
-    Object.defineProperty(window, 'location', {
-      value: { href: '' },
-      writable: true,
-    });
+    (redirectToLogin as jest.Mock).mockImplementation(() => {});
 
     const { result } = renderHook(() => useAuth());
 
@@ -132,12 +130,13 @@ describe('useAuth', () => {
       expect(result.current.loading).toBe(false);
     });
 
-    expect(getLoginUrl).toHaveBeenCalled();
-    expect(window.location.href).toBe(mockLoginUrl);
+    expect(redirectToLogin).toHaveBeenCalled();
+    expect(result.current.user).toBe(null);
   });
 
   test('should not start interval if initial authentication fails with UnauthorizedError', async () => {
     (isAuthenticated as jest.Mock).mockRejectedValue(new UnauthorizedError('Unauthorized'));
+    (redirectToLogin as jest.Mock).mockImplementation(() => {});
 
     const setIntervalSpy = jest.spyOn(global, 'setInterval');
 
@@ -148,6 +147,7 @@ describe('useAuth', () => {
     });
 
     expect(setIntervalSpy).not.toHaveBeenCalled();
+    expect(redirectToLogin).toHaveBeenCalled();
     expect(result.current.user).toBe(null);
   });
 });

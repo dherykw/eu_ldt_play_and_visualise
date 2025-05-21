@@ -1,12 +1,12 @@
 import '@testing-library/jest-dom';
 import UnauthorizedError from '../../../src/exceptions/UnauthorizedException';
 import {
-  getLoginUrl,
   isAuthenticated,
   logout,
+  redirectToLogin,
   refreshTokens,
 } from '../../../src/services/auth.service';
-import { MOCK_API_URL, MOCK_USER } from '../../constants';
+import { MOCK_USER } from '../../constants';
 
 global.fetch = jest.fn();
 
@@ -46,46 +46,16 @@ describe('Auth Service', () => {
     });
   });
 
-  describe('getLoginUrl', () => {
-    test('should return login URL from API', async () => {
-      const mockResponse = { loginUrl: `${MOCK_API_URL}/login` };
-      (fetch as jest.Mock).mockResolvedValue({
-        ok: true,
-        status: 200,
-        json: jest.fn().mockResolvedValue(mockResponse),
+  describe('redirectToLogin', () => {
+    test('should set window.location.href to the login URL', async () => {
+      Object.defineProperty(window, 'location', {
+        value: { href: '' },
+        writable: true,
       });
 
-      const url = await getLoginUrl();
-      expect(url).toBe(`${MOCK_API_URL}/login`);
-      expect(fetch).toHaveBeenCalledWith(`${MOCK_API_URL}/auth/login-url`, {
-        credentials: 'include',
-      });
-    });
+      await redirectToLogin();
 
-    test('should throw an error if response is not ok', async () => {
-      (fetch as jest.Mock).mockResolvedValue({ status: 500, ok: false });
-      // eslint-disable-next-line max-len
-      await expect(getLoginUrl()).rejects.toThrow('Error 500: Could not obtain authentication URL');
-    });
-
-    test('should throw an error if loginUrl is invalid', async () => {
-      (fetch as jest.Mock).mockResolvedValue({
-        ok: true,
-        status: 200,
-        json: jest.fn().mockResolvedValue({}),
-      });
-
-      await expect(getLoginUrl()).rejects.toThrow('Invalid response: loginUrl not found');
-    });
-
-    test('should throw an error if loginUrl is empty', async () => {
-      (fetch as jest.Mock).mockResolvedValue({
-        ok: true,
-        status: 200,
-        json: jest.fn().mockResolvedValue({ loginUrl: '' }),
-      });
-
-      await expect(getLoginUrl()).rejects.toThrow('Invalid response: loginUrl not found');
+      expect(window.location.href).toBe('https://mocked-api.com/auth/login-url');
     });
   });
 

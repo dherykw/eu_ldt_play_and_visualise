@@ -16,22 +16,8 @@ export async function isAuthenticated(): Promise<User> {
   return response.json();
 }
 
-export async function getLoginUrl(): Promise<string> {
-  const response = await fetch(`${API_URL}/auth/login-url`, {
-    credentials: 'include',
-  });
-
-  if (!response.ok) {
-    throw new Error(`Error ${response.status}: Could not obtain authentication URL`);
-  }
-
-  const data = await response.json();
-
-  if (typeof data.loginUrl !== 'string' || !data.loginUrl) {
-    throw new Error('Invalid response: loginUrl not found');
-  }
-
-  return data.loginUrl;
+export async function redirectToLogin(): Promise<void> {
+  window.location.href = `${API_URL}/auth/login-url`;
 }
 
 export const refreshTokens = async (): Promise<void> => {

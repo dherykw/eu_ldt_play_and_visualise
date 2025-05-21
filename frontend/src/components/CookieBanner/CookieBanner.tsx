@@ -14,7 +14,7 @@ import { useEffect, useState } from 'react';
 import { useActiveSession } from '../../context/ActiveSessionContext';
 import { Cookie } from '../../models/cookie.model';
 import { CookiePolicy } from '../../models/cookiePolicy.model';
-import { logout } from '../../services/auth.service';
+import { logout, redirectToLogin } from '../../services/auth.service';
 import {
   createCookiesPolicy,
   getCookies,
@@ -91,7 +91,8 @@ export default function CookieBanner() {
   };
 
   const handleLogout = async () => {
-    window.location.href = await logout();
+    await logout();
+    redirectToLogin();
   };
 
   return (

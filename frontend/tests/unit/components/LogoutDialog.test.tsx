@@ -1,11 +1,11 @@
 import '@testing-library/jest-dom';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import LogoutDialog from '../../../src/components/LogoutDialog/LogoutDialog';
-import { getLoginUrl, logout } from '../../../src/services/auth.service'; // <-- Import arriba
+import { logout, redirectToLogin } from '../../../src/services/auth.service';
 
 jest.mock('../../../src/services/auth.service', () => ({
-  logout: jest.fn().mockResolvedValue('mockedLogoutUrl'),
-  getLoginUrl: jest.fn().mockResolvedValue('mockedLoginUrl'),
+  logout: jest.fn().mockResolvedValue(undefined),
+  redirectToLogin: jest.fn().mockImplementation(() => {}),
 }));
 
 describe('LogoutDialog Component', () => {
@@ -31,12 +31,7 @@ describe('LogoutDialog Component', () => {
     expect(mockHandleClose).toHaveBeenCalled();
   });
 
-  test('redirects to login URL when confirm button is clicked', async () => {
-    Object.defineProperty(window, 'location', {
-      value: { href: '' },
-      writable: true,
-    });
-
+  test('calls logout and redirectToLogin when confirm button is clicked', async () => {
     render(<LogoutDialog open handleClose={mockHandleClose} />);
     const confirmButton = screen.getByText('dialog.logout.buttons.confirm');
 
@@ -44,8 +39,7 @@ describe('LogoutDialog Component', () => {
 
     await waitFor(() => {
       expect(logout).toHaveBeenCalled();
-      expect(getLoginUrl).toHaveBeenCalled();
-      expect(window.location.href).toBe('mockedLoginUrl');
+      expect(redirectToLogin).toHaveBeenCalled();
     });
   });
 });

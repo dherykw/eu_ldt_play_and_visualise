@@ -383,7 +383,7 @@ export const up = async ({ context }: { context: QueryInterface }) => {
       allowNull: false,
     },
     cookie_id: {
-      type: DataTypes.ARRAY(DataTypes.UUID),
+      type: DataTypes.UUID,
       allowNull: false,
     },
     createdAt: {

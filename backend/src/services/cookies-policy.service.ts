@@ -3,10 +3,10 @@ import { CreateUserCookiesPolicyBody } from '../types/cookies-policy.types';
 
 export class CookiesPolicyService {
   static async createUserCookiesPolicy(
-    cookiePolicy: CreateUserCookiesPolicyBody
+    cookiePolicy: CreateUserCookiesPolicyBody[]
   ) {
     try {
-      await CookiePolicy.create(cookiePolicy);
+      await CookiePolicy.bulkCreate(cookiePolicy);
       return cookiePolicy;
     } catch (error) {
       throw new Error(`Error creating cookie policy: ${error}`);

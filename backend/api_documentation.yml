@@ -352,34 +352,34 @@ paths:
                 example: Unexpected error during health check
   /api/users/cookiePolicy:
     post:
-      summary: Saves the cookie policy accepted by the user
-      description: This endpoint saves the cookie policy accepted by the user
+      summary: Saves the cookie policies accepted by the user
+      description: This endpoint saves multiple cookie policies accepted by the user
       tags:
         - Cookies Policy
       parameters:
         - name: body
           in: body
           schema:
-            type: object
-            required:
-              - user_id
-              - acceptance_datetime
-              - cookie_id
-            properties:
-              user_id:
-                type: string
-                minLength: 1
-                description: user ID
-              cookie_id:
-                type: array
-                items:
+            type: array
+            items:
+              type: object
+              required:
+                - user_id
+                - acceptance_datetime
+                - cookie_id
+              properties:
+                user_id:
                   type: string
                   minLength: 1
-                description: Array of cookie IDs
-              acceptance_datetime:
-                type: string
-                format: date-time
-                description: date of acceptance
+                  description: User ID
+                cookie_id:
+                  type: string
+                  description: Cookie ID
+                acceptance_datetime:
+                  type: string
+                  format: date-time
+                  description: Date of acceptance
+            minItems: 1
       responses:
         '200':
           description: Successful response
@@ -389,22 +389,21 @@ paths:
             properties:
               message:
                 type: string
-                example: Cookie policy created successfully
+                example: Cookie policies created successfully
               data:
-                type: object
-                properties:
-                  id:
-                    type: string
-                  user_id:
-                    type: string
-                  cookie_id:
-                    type: array
-                    items:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
                       type: string
-                    description: Array of cookie IDs
-                  acceptance_datetime:
-                    type: string
-                    format: date-time
+                    user_id:
+                      type: string
+                    cookie_id:
+                      type: string
+                    acceptance_datetime:
+                      type: string
+                      format: date-time
         '400':
           description: Bad Request
           schema:
@@ -419,7 +418,7 @@ paths:
                 example: Bad Request
               message:
                 type: string
-                example: body must have required property 'userId'
+                example: body must be array of objects with required properties
   /api/users/cookiePolicy/{userId}:
     get:
       summary: Retrieve the cookie policy for a specific user
@@ -451,10 +450,7 @@ paths:
                   user_id:
                     type: string
                   cookie_id:
-                    type: array
-                    items:
-                      type: string
-                    description: Array of cookie IDs
+                    type: string
                   acceptance_datetime:
                     type: string
                     format: date-time

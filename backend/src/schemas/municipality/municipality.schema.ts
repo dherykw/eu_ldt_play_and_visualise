@@ -18,25 +18,32 @@ export const MunicipalitySchema: FastifySchema = {
         minLength: 1,
         description: 'Region of the municipality',
       },
-      minLatitude: {
-        type: 'string',
-        minLength: 1,
-        description: 'Minimun latitude of the municipality',
-      },
-      minLongitude: {
-        type: 'string',
-        minLength: 1,
-        description: 'Minimun longitude of the municipality',
-      },
-      maxLatitude: {
-        type: 'string',
-        minLength: 1,
-        description: 'Maximum latitude of the municipality',
-      },
-      maxLongitude: {
-        type: 'string',
-        minLength: 1,
-        description: 'Maximun longitude of the municipality',
+      geographicalBoundary: {
+        type: 'object',
+        required: [
+          'minLatitude',
+          'minLongitude',
+          'maxLatitude',
+          'maxLongitude',
+        ],
+        properties: {
+          minLatitude: {
+            type: 'number',
+            description: 'Minimun latitude of the municipality',
+          },
+          minLongitude: {
+            type: 'number',
+            description: 'Minimun longitude of the municipality',
+          },
+          maxLatitude: {
+            type: 'number',
+            description: 'Maximum latitude of the municipality',
+          },
+          maxLongitude: {
+            type: 'number',
+            description: 'Maximun longitude of the municipality',
+          },
+        },
       },
       dataSources: {
         type: 'array',
@@ -47,18 +54,10 @@ export const MunicipalitySchema: FastifySchema = {
         description: 'List of datasources IDs',
       },
     },
-    required: [
-      'name',
-      'region',
-      'minLatitude',
-      'minLongitude',
-      'maxLatitude',
-      'maxLongitude',
-      'dataSources',
-    ],
+    required: ['name', 'region', 'geographicalBoundary', 'dataSources'],
   },
   response: {
-    201: {
+    200: {
       type: 'object',
       description: 'Municipality information',
       properties: {
@@ -74,10 +73,15 @@ export const MunicipalitySchema: FastifySchema = {
             },
             name: { type: 'string' },
             region: { type: 'string' },
-            minLatitude: { type: 'float' },
-            maxLatitude: { type: 'float' },
-            minLongitude: { type: 'float' },
-            maxLongitude: { type: 'float' },
+            geographicalBoundary: {
+              type: 'object',
+              properties: {
+                minLatitude: { type: 'number' },
+                minLongitude: { type: 'number' },
+                maxLatitude: { type: 'number' },
+                maxLongitude: { type: 'number' },
+              },
+            },
             dataSources: {
               type: 'array',
               items: {

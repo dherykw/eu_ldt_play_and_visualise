@@ -1,4 +1,8 @@
-import { insertMunicipality } from '@controllers/municipality.controller';
+import {
+  getAllMunicipalities,
+  getMunicipalityById,
+  insertMunicipality,
+} from '@controllers/municipality.controller';
 import { MunicipalitySchema } from '@schemas/municipality/municipality.schema';
 import { FastifyInstance } from 'fastify';
 
@@ -7,5 +11,23 @@ export async function municipalitiesRoutes(server: FastifyInstance) {
     '/municipalities',
     { schema: MunicipalitySchema },
     insertMunicipality
+  );
+
+  server.get('/municipalities', getAllMunicipalities);
+
+  server.get(
+    '/municipalities/:id',
+    {
+      schema: {
+        params: {
+          type: 'object',
+          required: ['id'],
+          properties: {
+            id: { type: 'string' },
+          },
+        },
+      },
+    },
+    getMunicipalityById
   );
 }

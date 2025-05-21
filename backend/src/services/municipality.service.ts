@@ -1,10 +1,9 @@
-import { MunicipalityBody } from '@controllers/municipality.controller';
 import { DataSource } from '@models/dataSource.model';
 import { Municipality } from '@models/municipality.model';
 import { Op } from 'sequelize';
 
 export async function insertMunicipalityBBDD(
-  request: MunicipalityBody
+  request: any
 ): Promise<Municipality> {
   const {
     name,
@@ -26,8 +25,8 @@ export async function insertMunicipalityBBDD(
   });
 
   if (dataSources !== undefined && dataSources?.length > 0) {
-    const datasourceIds: string[] = dataSources.map((id) => id.trim());
-    const datasourceInstances = await Municipality.findAll({
+    const datasourceIds: string[] = dataSources.map((id: string) => id.trim());
+    const datasourceInstances = await DataSource.findAll({
       where: {
         id: {
           [Op.in]: datasourceIds,
@@ -47,4 +46,23 @@ export async function insertMunicipalityBBDD(
   });
 
   return fullMunicipality;
+}
+
+export async function listMunicipalities(): Promise<Municipality[]> {
+  const municipalities = await Municipality.findAll();
+  return municipalities;
+}
+
+export async function findMunicipalityById(
+  id: string
+): Promise<Municipality | null> {
+  const municipality = await Municipality.findByPk(id, {
+    include: [
+      {
+        model: DataSource,
+        as: 'DataSources',
+      },
+    ],
+  });
+  return municipality;
 }

@@ -28,7 +28,6 @@ describe('CookieBanner', () => {
 
   beforeEach(() => {
     (useActiveSession as jest.Mock).mockReturnValue({ user: null });
-
     jest.clearAllMocks();
   });
 
@@ -100,7 +99,7 @@ describe('CookieBanner', () => {
     expect(analyticsSwitch).not.toBeChecked();
   });
 
-  test('should call createCookiesPolicy and hide banner on accept', async () => {
+  test('should call createCookiesPolicy with an array of policies and hide banner on accept', async () => {
     (useActiveSession as jest.Mock).mockReturnValue({ user: mockUser });
     (getCookies as jest.Mock).mockResolvedValue(mockCookies);
     (getCookiesPolicybyUserId as jest.Mock).mockResolvedValue(false);
@@ -116,11 +115,18 @@ describe('CookieBanner', () => {
     fireEvent.click(acceptButton);
 
     await waitFor(() => {
-      expect(createCookiesPolicy).toHaveBeenCalledWith({
-        user_id: mockUser.sub,
-        acceptance_datetime: expect.any(Date),
-        cookie_id: ['1', '2'],
-      });
+      expect(createCookiesPolicy).toHaveBeenCalledWith([
+        {
+          user_id: mockUser.sub,
+          acceptance_datetime: expect.any(Date),
+          cookie_id: '1',
+        },
+        {
+          user_id: mockUser.sub,
+          acceptance_datetime: expect.any(Date),
+          cookie_id: '2',
+        },
+      ]);
       expect(screen.queryByText('Manage Cookie Preferences')).not.toBeInTheDocument();
     });
   });
@@ -202,7 +208,18 @@ describe('CookieBanner', () => {
     fireEvent.click(acceptButton);
 
     await waitFor(() => {
-      expect(createCookiesPolicy).toHaveBeenCalled();
+      expect(createCookiesPolicy).toHaveBeenCalledWith([
+        {
+          user_id: mockUser.sub,
+          acceptance_datetime: expect.any(Date),
+          cookie_id: '1',
+        },
+        {
+          user_id: mockUser.sub,
+          acceptance_datetime: expect.any(Date),
+          cookie_id: '2',
+        },
+      ]);
       expect(consoleErrorSpy).toHaveBeenCalledWith(
         'Error creating cookies policy:',
         expect.any(Error),

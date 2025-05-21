@@ -75,11 +75,11 @@ export default function CookieBanner() {
   };
 
   const handleAcceptCookies = async () => {
-    const cookiesPolicy: CookiePolicy = {
+    const cookiesPolicy: CookiePolicy[] = acceptedCookies.map((cookieId) => ({
       user_id: user!.sub,
       acceptance_datetime: new Date(),
-      cookie_id: acceptedCookies,
-    };
+      cookie_id: cookieId,
+    }));
 
     try {
       await createCookiesPolicy(cookiesPolicy);

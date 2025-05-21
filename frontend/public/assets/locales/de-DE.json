@@ -7,9 +7,10 @@
     "assets": "Vermögenswerte",
     "log_revision": "Protokollrevision"
   },
-  "breadcrumb": {
+  "domains": {
     "datasources": {
-      "home": "Datenquellenverwaltung"
+      "home": "Datenquellenverwaltung",
+      "create": "Neue Datenquelle"
     }
   },
   "toolbar": {
@@ -38,5 +39,8 @@
   },
   "buttons": {
     "cancel": "Abbrechen"
+  },
+  "common": {
+    "search": "Suche"
   }
 }

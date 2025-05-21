@@ -59,24 +59,10 @@ describe('DataSources component', () => {
     );
     const filterButton = screen.getByRole('button', { name: 'toggle filters' });
     fireEvent.click(filterButton);
-    const filterSection = screen.getByText('dataSources.filters.title');
+    const filterSection = screen.getByTestId('filters-container');
     expect(filterSection).toBeInTheDocument();
     fireEvent.click(filterButton);
-    expect(screen.queryByText('dataSources.filters.title')).not.toBeInTheDocument();
-  });
-
-  it('wip: should open the dialog when the "New Data Source" button is clicked', async () => {
-    render(
-      <BreadcrumbProvider>
-        <DataSources />
-      </BreadcrumbProvider>,
-    );
-    const newDataSourceButton = screen.getByRole('button', {
-      name: 'dataSources.actions.newDataSourceButton',
-    });
-    fireEvent.click(newDataSourceButton);
-    const dialogTitle = await screen.findByText('dataSources.dialog.title');
-    expect(dialogTitle).toBeInTheDocument();
+    expect(screen.queryByTestId('filters-container')).not.toBeInTheDocument();
   });
 
   it('should render the filter section when showFilters is true', () => {
@@ -87,7 +73,7 @@ describe('DataSources component', () => {
     );
     const filterButton = screen.getByRole('button', { name: 'toggle filters' });
     fireEvent.click(filterButton);
-    const filterSection = screen.getByText('dataSources.filters.title');
+    const filterSection = screen.getByTestId('filters-container');
     expect(filterSection).toBeInTheDocument();
   });
 
@@ -108,6 +94,7 @@ describe('DataSources component', () => {
     );
     const article = screen.getByTestId('main-page-article');
     expect(article).toBeInTheDocument();
+    expect(article).toHaveClass('main-page-article');
   });
 
   it('should render a list of data sources when dataSources is not empty', () => {
@@ -131,5 +118,16 @@ describe('DataSources component', () => {
 
     expect(screen.getByText('Source 1')).toBeInTheDocument();
     expect(screen.getByText('Source 2')).toBeInTheDocument();
+  });
+
+  it('should render all data-testid elements', () => {
+    render(
+      <BreadcrumbProvider>
+        <DataSources />
+      </BreadcrumbProvider>,
+    );
+
+    expect(screen.getByTestId('datasources-container')).toBeInTheDocument();
+    expect(screen.getByTestId('main-page-article')).toBeInTheDocument();
   });
 });

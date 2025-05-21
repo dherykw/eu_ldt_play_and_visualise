@@ -1,5 +1,4 @@
 import { Box, Typography, List, ListItem, ListItemText } from '@mui/material';
-import { useTranslation } from 'react-i18next';
 import { DataSource } from '../../models/datasources.model';
 
 interface DataListProps {
@@ -7,16 +6,14 @@ interface DataListProps {
 }
 
 function DataList({ data }: DataListProps) {
-  const { t } = useTranslation();
-
   return (
-    <Box sx={{ p: 2, mb: 2 }}>
+    <Box sx={{ p: 2, mb: 2 }} data-testid="data-list-container">
       <Typography component="h2" variant="h6">
-        {t('dataSources.dataList.title', 'Data List')}
+        Data List
       </Typography>
-      <List>
+      <List data-testid="data-list">
         {data?.map((dataSource: DataSource) => (
-          <ListItem key={dataSource.id}>
+          <ListItem key={dataSource.id} data-testid="data-list-item">
             <ListItemText primary={dataSource.name} />
           </ListItem>
         ))}

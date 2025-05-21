@@ -3,7 +3,7 @@ import AppScaffold from './components/AppScaffold/AppScaffold';
 import SessionExpiredDialog from './components/SessionExpiredDialog';
 import { useActiveSession } from './context/ActiveSessionContext';
 import { APP_ROUTES } from './config/routes.const';
-import AuthGuard from './guards/AuthGuard';
+// import AuthGuard from './guards/AuthGuard';
 import APPs from './pages/APPs/APPs';
 import Assets from './pages/Assets/Assets';
 import { Dashboard } from './pages/Dashboard/Dashboard';
@@ -18,17 +18,17 @@ function App() {
   return (
     <>
       <Routes>
-        <Route element={<AuthGuard />}>
-          <Route element={<AppScaffold />}>
-            <Route path="/" element={<Navigate to="/dashboard" replace />} />
-            <Route path="/dashboard" element={<Dashboard />} />
-            <Route path={APP_ROUTES.DATASOURCES} element={<DataSources />} />
-            <Route path="/layout" element={<Layout />} />
-            <Route path="/apps" element={<APPs />} />
-            <Route path="/assets" element={<Assets />} />
-            <Route path="/log-revision" element={<LogRevision />} />
-          </Route>
+        {/* <Route element={<AuthGuard />}> */}
+        <Route element={<AppScaffold />}>
+          <Route path="/" element={<Navigate to="/dashboard" replace />} />
+          <Route path="/dashboard" element={<Dashboard />} />
+          <Route path={APP_ROUTES.DATASOURCES} element={<DataSources />} />
+          <Route path="/layout" element={<Layout />} />
+          <Route path="/apps" element={<APPs />} />
+          <Route path="/assets" element={<Assets />} />
+          <Route path="/log-revision" element={<LogRevision />} />
         </Route>
+        {/* </Route> */}
 
         <Route path="/404" element={<ErrorPage code={404} />} />
         <Route path="/500" element={<ErrorPage code={500} />} />

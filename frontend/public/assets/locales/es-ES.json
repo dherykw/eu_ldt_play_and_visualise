@@ -7,9 +7,10 @@
     "assets": "Activos",
     "log_revision": "Revisión de registro"
   },
-  "breadcrumb": {
+  "domains": {
     "datasources": {
-      "home": "Gestión de fuentes de datos"
+      "home": "Gestión de fuentes de datos",
+      "create": "Nueva fuente de datos"
     }
   },
   "toolbar": {
@@ -38,5 +39,8 @@
   },
   "buttons": {
     "cancel": "Cancelar"
+  },
+  "common": {
+    "search": "Buscar"
   }
 }

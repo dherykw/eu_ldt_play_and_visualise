@@ -7,9 +7,10 @@
     "assets": "Actifs",
     "log_revision": "Révision du journal"
   },
-  "breadcrumb": {
+  "domains": {
     "datasources": {
-      "home": "Gestion des sources de données"
+      "home": "Gestion des sources de données",
+      "create": "Nouvelle source de données"
     }
   },
   "toolbar": {
@@ -38,5 +39,8 @@
   },
   "buttons": {
     "cancel": "Annuler"
+  },
+  "common": {
+    "search": "Recherche"
   }
 }

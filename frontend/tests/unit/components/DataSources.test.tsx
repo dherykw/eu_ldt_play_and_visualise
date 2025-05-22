@@ -51,10 +51,27 @@ describe('DataSources component', () => {
     expect(mockSetBreadcrumbs).toHaveBeenCalledWith([BREADCRUMBS.DATASOURCES]);
   });
 
+  it('should render no records state', () => {
+    (useList as jest.Mock).mockReturnValue({
+      data: [],
+      loading: false,
+      error: null,
+      getAll: jest.fn(),
+    });
+
+    render(
+      <BreadcrumbProvider>
+        <DataSources defaultState="no_records" />
+      </BreadcrumbProvider>,
+    );
+
+    expect(screen.getByText('domains.datasources.no_data')).toBeInTheDocument();
+  });
+
   it('should toggle filters when the filter button is clicked', async () => {
     render(
       <BreadcrumbProvider>
-        <DataSources />
+        <DataSources defaultState="list" />
       </BreadcrumbProvider>,
     );
     const filterButton = screen.getByRole('button', { name: 'toggle filters' });
@@ -68,7 +85,7 @@ describe('DataSources component', () => {
   it('should render the filter section when showFilters is true', () => {
     render(
       <BreadcrumbProvider>
-        <DataSources />
+        <DataSources defaultState="list" />
       </BreadcrumbProvider>,
     );
     const filterButton = screen.getByRole('button', { name: 'toggle filters' });
@@ -80,7 +97,7 @@ describe('DataSources component', () => {
   it('should not render the filter section when showFilters is false', () => {
     render(
       <BreadcrumbProvider>
-        <DataSources />
+        <DataSources defaultState="list" />
       </BreadcrumbProvider>,
     );
     expect(screen.queryByText('dataSources.filters.title')).not.toBeInTheDocument();
@@ -112,7 +129,7 @@ describe('DataSources component', () => {
 
     render(
       <BreadcrumbProvider>
-        <DataSources />
+        <DataSources defaultState="list" />
       </BreadcrumbProvider>,
     );
 

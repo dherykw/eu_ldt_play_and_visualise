@@ -13,12 +13,21 @@ import { FetchApiService } from '../../services/api';
 import { DataSource } from '../../models/datasources.model';
 import Filters, { FilterFields } from './Filters';
 import DataList from './DataList';
+import EmptyState from '../../components/Pages/NoRecords';
 
 const apiService = new FetchApiService('http://localhost:3000/api'); // @todo: Get from context
 
-const DataSources = function dataSourcesComponent() {
+const LOCAL_STATES = ['no_records', 'list'] as const;
+type LocalStateType = (typeof LOCAL_STATES)[number];
+
+interface DataSourcesProps {
+  defaultState?: LocalStateType;
+}
+
+const DataSources = function dataSourcesComponent({ defaultState }: DataSourcesProps) {
   const { t } = useTranslation();
   const [currentFilters, setCurrentFilters] = useState({});
+  const [localState, setLocalState] = useState<LocalStateType>(defaultState || 'no_records');
 
   const handleFiltersChange = (filters: FilterFields) => {
     setCurrentFilters(filters);
@@ -65,12 +74,23 @@ const DataSources = function dataSourcesComponent() {
       <article className="main-page-article" data-testid="main-page-article">
         <PageHeader
           title={t(BREADCRUMBS.DATASOURCES.label)}
-          onToggleFilters={handleToggleFilters}
+          onToggleFilters={localState === 'list' ? handleToggleFilters : undefined}
           actions={pageActions}
           data-testid="datasources-page-header"
         />
-        {showFilters && <Filters onFiltersChange={handleFiltersChange} />}
-        <DataList data={dataSources} data-testid="datasources-data-list" />
+        {localState === 'list' && showFilters && <Filters onFiltersChange={handleFiltersChange} />}
+        {localState === 'list' && (
+          <DataList data={dataSources} data-testid="datasources-data-list" />
+        )}
+        {localState === 'no_records' && (
+          <EmptyState
+            title={t('domains.datasources.no_data')}
+            description={t('domains.datasources.click_new')}
+            actionText={t('domains.datasources.create')}
+            onActionClick={() => setLocalState('list')}
+            minHeight="50vh"
+          />
+        )}
         <PVDialog
           open={dialogOpen}
           title={t('domains.datasources.create')}
@@ -87,6 +107,10 @@ const DataSources = function dataSourcesComponent() {
       </article>
     </Box>
   );
+};
+
+DataSources.defaultProps = {
+  defaultState: 'loading',
 };
 
 export default DataSources;

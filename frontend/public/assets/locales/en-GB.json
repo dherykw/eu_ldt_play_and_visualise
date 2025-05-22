@@ -10,7 +10,9 @@
   "domains": {
     "datasources": {
       "home": "Managing Data Sources",
-      "create": "New Data Source"
+      "create": "New Data Source",
+      "no_data": "No data sources found.",
+      "click_new": "Click 'New Data Source' to get started."
     }
   },
   "toolbar": {

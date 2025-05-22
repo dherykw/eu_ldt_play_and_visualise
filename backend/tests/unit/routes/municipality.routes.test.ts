@@ -1,0 +1,105 @@
+import Fastify from 'fastify';
+import { municipalitiesRoutes } from '../../../src/routes/municipality.routes'; // ajusta la ruta si es necesario
+import * as controller from '../../../src/controllers/municipality.controller';
+import { vi, describe, test, expect, beforeEach } from 'vitest';
+
+describe('municipalityRoutes', () => {
+  let server: ReturnType<typeof Fastify>;
+
+  beforeEach(async () => {
+    server = Fastify();
+
+    vi.spyOn(controller, 'insertMunicipality').mockImplementation(async (req, reply) => {
+      reply.code(201).send({ success: true,
+    data: {
+      id: '550e8400-e29b-41d4-a716-446655440000',
+      name: req.body.name,
+      region: req.body.region,
+      geographicalBoundary: req.body.geographicalBoundary,
+      dataSources: req.body.dataSources.map((id: string) => ({
+        id,
+        name: `Source for ${id}`,
+      })),
+    }, });
+    });
+
+    vi.spyOn(controller, 'getAllMunicipalities').mockImplementation(async (req, reply) => {
+      reply.send([{ id: '1', name: 'Mock Municipality' }]);
+    });
+
+    vi.spyOn(controller, 'getMunicipalityById').mockImplementation(async (req, reply) => {
+      reply.send({ id: req.params.id, name: 'Mock Municipality by Id' });
+    });
+
+    await municipalitiesRoutes(server);
+
+    await server.ready();
+  });
+
+  test('POST /municipalities calls insertMunicipality controller', async () => {
+    const response = await server.inject({
+      method: 'POST',
+      url: '/municipalities',
+      payload: {
+      name: 'Test Municipality',
+      region: 'Test Region',
+      geographicalBoundary: {
+        minLatitude: 10,
+        minLongitude: 20,
+        maxLatitude: 30,
+        maxLongitude: 40,
+      },
+      dataSources: ['550e8400-e29b-41d4-a716-446655440000', '550e8400-e29b-41d4-a716-446655440001'],
+      },
+    });
+
+    expect(response.statusCode).toBe(201);
+    expect(response.json()).toEqual({ 
+        success: true,
+        data: {
+            id: '550e8400-e29b-41d4-a716-446655440000', 
+            name: 'Test Municipality',
+            region: 'Test Region',
+            geographicalBoundary: {
+                minLatitude: 10,
+                minLongitude: 20,
+                maxLatitude: 30,
+                maxLongitude: 40,
+            },
+            dataSources: [
+                {
+                id: '550e8400-e29b-41d4-a716-446655440000',
+                name: 'Source for 550e8400-e29b-41d4-a716-446655440000',
+                },
+                {
+                id: '550e8400-e29b-41d4-a716-446655440001',
+                name: 'Source for 550e8400-e29b-41d4-a716-446655440001',
+                },
+            ],
+        },
+    });
+    expect(controller.insertMunicipality).toHaveBeenCalled();
+  });
+
+  test('GET /municipalities calls getAllMunicipalities controller', async () => {
+    const response = await server.inject({
+      method: 'GET',
+      url: '/municipalities',
+    });
+
+    expect(response.statusCode).toBe(200);
+    expect(response.json()).toEqual([{ id: '1', name: 'Mock Municipality' }]);
+    expect(controller.getAllMunicipalities).toHaveBeenCalled();
+  });
+
+  test('GET /municipalities/:id calls getMunicipalityById controller', async () => {
+    const response = await server.inject({
+      method: 'GET',
+      url: '/municipalities/1',
+    });
+
+    expect(response.statusCode).toBe(200);
+    expect(response.json()).toEqual({ id: '1', name: 'Mock Municipality by Id' });
+    expect(controller.getMunicipalityById).toHaveBeenCalled();
+  });
+});

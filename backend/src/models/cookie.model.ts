@@ -32,7 +32,6 @@ export class Cookie
   public deletedAt!: Date;
 }
 
-// Inicialización directa sin método estático
 Cookie.init(
   {
     id: {
@@ -68,5 +67,4 @@ Cookie.init(
   }
 );
 
-// Exporta el modelo ya inicializado
 export default Cookie;

@@ -1,6 +1,9 @@
 {
   "name": "eu-ldt-play-and-visualize",
-  "workspaces": [ "frontend", "backend"],
+  "workspaces": [
+    "frontend",
+    "backend"
+  ],
   "scripts": {
     "sensitive": "docker run --rm -v $(pwd):/tmp ghcr.io/trufflesecurity/trufflehog:latest --only-verified --fail --no-update git file:///tmp/",
     "build": "npm run build --workspaces",
@@ -17,5 +20,8 @@
     "contract": "",
     "performance": "",
     "accesibility": ""
+  },
+  "dependencies": {
+    "@fastify/jwt": "^9.1.0"
   }
 }

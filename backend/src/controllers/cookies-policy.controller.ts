@@ -4,7 +4,7 @@ import { CreateUserCookiesPolicyBody } from '../types/cookies-policy.types';
 
 export class CookiesPolicyController {
   static async createUserCookiesPolicy(
-    request: FastifyRequest<{ Body: CreateUserCookiesPolicyBody }>,
+    request: FastifyRequest<{ Body: CreateUserCookiesPolicyBody[] }>,
     reply: FastifyReply
   ) {
     const userCookiesPolicy = request.body;

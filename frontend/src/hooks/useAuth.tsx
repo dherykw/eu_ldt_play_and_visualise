@@ -1,9 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useActiveSession } from '../context/ActiveSessionContext';
-import UnauthorizedError from '../exceptions/UnauthorizedException';
 import { User } from '../models/user.model';
-import { getLoginUrl, isAuthenticated, refreshTokens } from '../services/auth.service';
+import { isAuthenticated, redirectToLogin, refreshTokens } from '../services/auth.service';
 
 const useAuth = () => {
   const [user, setUserGuard] = useState<User | null>(null);
@@ -32,12 +31,13 @@ const useAuth = () => {
           1000 * 60 * 10,
         );
       } catch (e) {
-        if (!(e instanceof UnauthorizedError)) {
-          navigate('/500', { replace: true });
-          return;
+        try {
+          await refreshTokens();
+          setUser(await isAuthenticated());
+          navigate('/', { replace: true });
+        } catch {
+          redirectToLogin();
         }
-
-        window.location.href = await getLoginUrl();
       } finally {
         setLoading(false);
       }

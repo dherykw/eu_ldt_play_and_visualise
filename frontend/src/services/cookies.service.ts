@@ -36,7 +36,7 @@ export const getCookiesPolicybyUserId = async (userId: string): Promise<boolean>
   }
 };
 
-export async function createCookiesPolicy(cookiesPolicy: CookiePolicy) {
+export async function createCookiesPolicy(cookiesPolicy: CookiePolicy[]) {
   const response = await fetch(`${API_URL}/users/cookiePolicy`, {
     method: 'POST',
     headers: {

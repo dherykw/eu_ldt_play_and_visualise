@@ -1,8 +1,11 @@
-import { render, screen, fireEvent } from '@testing-library/react';
+import '@testing-library/jest-dom';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import LogoutDialog from '../../../src/components/LogoutDialog/LogoutDialog';
+import { logout, redirectToLogin } from '../../../src/services/auth.service';
 
 jest.mock('../../../src/services/auth.service', () => ({
-  logout: jest.fn().mockResolvedValue('mockedLogoutUrl'),
+  logout: jest.fn().mockResolvedValue(undefined),
+  redirectToLogin: jest.fn().mockImplementation(() => {}),
 }));
 
 describe('LogoutDialog Component', () => {
@@ -28,5 +31,15 @@ describe('LogoutDialog Component', () => {
     expect(mockHandleClose).toHaveBeenCalled();
   });
 
-  test.todo('redirects to logout URL when confirm button is clicked');
+  test('calls logout and redirectToLogin when confirm button is clicked', async () => {
+    render(<LogoutDialog open handleClose={mockHandleClose} />);
+    const confirmButton = screen.getByText('dialog.logout.buttons.confirm');
+
+    fireEvent.click(confirmButton);
+
+    await waitFor(() => {
+      expect(logout).toHaveBeenCalled();
+      expect(redirectToLogin).toHaveBeenCalled();
+    });
+  });
 });

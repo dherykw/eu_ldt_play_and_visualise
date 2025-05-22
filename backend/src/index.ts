@@ -1,4 +1,5 @@
 import { authRoutes } from '@routes/auth.routes';
+import { CookiesRoutes } from '@routes/cookies.routes.ts';
 import { healthCheckRoutes } from '@routes/health-check.routes';
 import fastify from 'fastify';
 import fs from 'fs';
@@ -6,6 +7,7 @@ import yaml from 'js-yaml';
 import config from './config/index';
 import { registerPlugins } from './plugins/index';
 import { datasourceRoutes } from '@routes/datasource.routes';
+import { CookiesPolicyRoutes } from './routes/cookies-policy.routes';
 
 const server = fastify({
   logger: {
@@ -25,6 +27,8 @@ const server = fastify({
 
   await server.register(authRoutes, { prefix: '/api' });
   await server.register(healthCheckRoutes, { prefix: '/api' });
+  await server.register(CookiesPolicyRoutes, { prefix: '/api' });
+  await server.register(CookiesRoutes, { prefix: '/api' });
   await server.register(datasourceRoutes, { prefix: '/api'});
 
   config();

@@ -2,27 +2,61 @@ import { FastifySchema } from 'fastify';
 
 export const AuthLogoutSchema: FastifySchema = {
   tags: ['Auth'],
-  summary: 'Logout user and return new login URL',
+  summary: 'Logout user',
   description: `
-    Ends the user session by clearing authentication cookies and revoking the session with the OAuth2 provider.
-    Returns a new login URL to restart the OAuth2 flow.
+    Ends the user session by clearing authentication cookies (access_token, refresh_token, id_token)
+    and revoking the session with the OAuth2 provider.
   `,
   response: {
     200: {
-      type: 'string',
-      description: 'Login URL for re-authentication after logout.',
-      examples: ['https://auth.example.com/oauth2/authorize?...'],
+      type: 'object',
+      description: `
+        Indicates successful logout: clears HTTP-only cookies for access_token, refresh_token, 
+        and id_token, and returns a success message.
+      `,
+      properties: {
+        message: {
+          type: 'string',
+          description: 'Confirmation of successful logout',
+        },
+      },
+      required: ['message'],
+      examples: [{ message: 'Logged out successfully' }],
+      headers: {
+        'set-cookie': {
+          type: 'string',
+          description:
+            'Clears cookies for access_token, refresh_token, and id_token',
+          examples: [
+            'access_token=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0',
+            'refresh_token=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0',
+            'id_token=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0',
+          ],
+        },
+      },
+    },
+    400: {
+      type: 'object',
+      description: 'Missing ID token cookie.',
+      properties: {
+        error: { type: 'string' },
+      },
+      required: ['error'],
+      examples: [{ error: 'ID token is missing, cannot log out' }],
     },
     500: {
       type: 'object',
       description: 'Error during logout or token revocation.',
       properties: {
-        message: { type: 'string' },
+        error: { type: 'string' },
+        detail: { type: 'string' },
       },
-      required: ['message'],
+      required: ['error', 'detail'],
       examples: [
-        { error: 'Error logging out, please try again later.' },
-        { error: 'Error revoking session, please try again later.' },
+        {
+          error: 'Failed to log out',
+          detail: 'Invalid ID token',
+        },
       ],
     },
   },

@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { logout } from '../../services/auth.service';
+import { logout, redirectToLogin } from '../../services/auth.service';
 import PVDialog from '../PVDialog/PVDialog';
 
 interface Props {
@@ -11,8 +11,8 @@ const LogoutDialog = function LogoutDialog({ open, handleClose }: Props) {
   const { t } = useTranslation();
 
   const handleLogout = async () => {
-    // @todo: redirects to logout URL when confirm button is clicked
-    window.location.href = await logout();
+    await logout();
+    redirectToLogin();
   };
 
   return (

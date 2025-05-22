@@ -1,20 +1,21 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useActiveSession } from '../context/ActiveSessionContext';
-import UnauthorizedError from '../exceptions/UnauthorizedException';
 import { User } from '../models/user.model';
-import { getLoginUrl, isAuthenticated, refreshTokens } from '../services/auth.service';
+import { isAuthenticated, redirectToLogin, refreshTokens } from '../services/auth.service';
 
 const useAuth = () => {
-  const [user, setUser] = useState<User | null>(null);
+  const [user, setUserGuard] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
-  const { setExpiredActiveSession } = useActiveSession();
+  const { setUser, setExpiredActiveSession } = useActiveSession();
 
   useEffect(() => {
     const fetchUser = async () => {
       try {
-        setUser(await isAuthenticated());
+        const loggedUser = await isAuthenticated();
+        setUser(loggedUser);
+        setUserGuard(loggedUser);
 
         navigate('/', { replace: true });
 
@@ -30,20 +31,21 @@ const useAuth = () => {
           1000 * 60 * 10,
         );
       } catch (e) {
-        if (!(e instanceof UnauthorizedError)) {
-          navigate('/500', { replace: true });
-          return;
+        try {
+          await refreshTokens();
+          setUser(await isAuthenticated());
+          navigate('/', { replace: true });
+        } catch {
+          redirectToLogin();
         }
-
-        window.location.href = await getLoginUrl();
       } finally {
         setLoading(false);
       }
     };
     fetchUser();
-  }, []);
+  }, [setUser, setExpiredActiveSession]);
 
-  return { user, loading };
+  return { loading, user };
 };
 
 export default useAuth;

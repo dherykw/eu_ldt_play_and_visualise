@@ -12,23 +12,21 @@ export const AuthUserSchema: FastifySchema = {
       type: 'object',
       description: 'Authenticated user information',
       properties: {
-        sub: { type: 'string' },
-        email_verified: { type: 'boolean' },
-        name: { type: 'string' },
-        preferred_username: { type: 'string' },
-        given_name: { type: 'string' },
-        family_name: { type: 'string' },
-        email: { type: 'string' },
+        sub: { type: 'string', description: 'Unique user identifier' },
+        email_verified: {
+          type: 'boolean',
+          description: 'Whether the email is verified',
+        },
+        name: { type: 'string', description: 'Full name of the user' },
+        preferred_username: {
+          type: 'string',
+          description: 'Preferred username',
+        },
+        given_name: { type: 'string', description: 'First name' },
+        family_name: { type: 'string', description: 'Last name' },
+        email: { type: 'string', description: 'Email address' },
       },
-      required: [
-        'sub',
-        'email_verified',
-        'name',
-        'preferred_username',
-        'given_name',
-        'family_name',
-        'email',
-      ],
+      required: ['sub', 'email', 'email_verified'],
       examples: [
         {
           sub: '1234567890',
@@ -48,7 +46,22 @@ export const AuthUserSchema: FastifySchema = {
         error: { type: 'string' },
       },
       required: ['error'],
-      examples: [{ error: 'Unauthorized' }],
+      examples: [{ error: 'Access token is missing or expired' }],
+    },
+    500: {
+      type: 'object',
+      description: 'Error fetching user information.',
+      properties: {
+        error: { type: 'string' },
+        detail: { type: 'string' },
+      },
+      required: ['error', 'detail'],
+      examples: [
+        {
+          error: 'Failed to fetch user info',
+          detail: 'Invalid access token',
+        },
+      ],
     },
   },
 };

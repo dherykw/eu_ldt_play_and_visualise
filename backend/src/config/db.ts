@@ -1,6 +1,6 @@
+import { Dialect, Sequelize } from 'sequelize';
 import dotenv from 'dotenv';
 import pg from 'pg';
-import { Dialect, Sequelize } from 'sequelize';
 import { initializeUmzug } from './umzug';
 
 dotenv.config();
@@ -12,7 +12,7 @@ export let sequelize = new Sequelize({
   username: process.env.DB_USERNAME,
   password: process.env.DB_PASSWORD,
   port: process.env.DB_PORT as unknown as number,
-  database: 'postgres',
+  database: process.env.DB_NAME,
   logging: false,
 });
 
@@ -57,7 +57,6 @@ async function ensureDatabaseExists() {
     // eslint-disable-next-line no-console
     console.log('UUID extension created successfully.');
     await clientNew.end();
-
   } catch (error) {
     // eslint-disable-next-line no-console
     console.error('Error while verifying/creating the database:', error);

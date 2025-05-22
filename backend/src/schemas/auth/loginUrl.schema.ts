@@ -8,22 +8,27 @@ export const AuthLoginUrlSchema: FastifySchema = {
     This URL allows redirecting the user to the OAuth2 provider to
     complete the authentication flow.
   `,
-  // Define a schema for 'querystring' here if necessary:
   querystring: {
     type: 'object',
-    properties: {
-      redirectUri: {
-        type: 'string',
-        description: 'Return URL after completing authentication.',
-      },
-    },
+    properties: {},
     required: [],
   },
   response: {
     200: {
-      type: 'string',
-      description: 'Returns the authentication URL as plain text.',
-      examples: ['https://oauth2.provider.com/authorize?response_type=...'],
+      type: 'object',
+      description: 'Returns the authentication URL in a JSON object.',
+      properties: {
+        loginUrl: {
+          type: 'string',
+          description: 'The OAuth2 authentication URL.',
+        },
+      },
+      required: ['loginUrl'],
+      examples: [
+        {
+          loginUrl: 'https://oauth2.provider.com/authorize?response_type=...',
+        },
+      ],
     },
     500: {
       type: 'object',
@@ -31,11 +36,13 @@ export const AuthLoginUrlSchema: FastifySchema = {
         'Error generating the login URL or processing authentication.',
       properties: {
         error: { type: 'string' },
+        detail: { type: 'string' },
       },
-      required: ['error'],
+      required: ['error', 'detail'],
       examples: [
         {
-          error: 'Authentication failed',
+          error: 'Failed to generate login URL',
+          detail: 'Internal server error',
         },
       ],
     },

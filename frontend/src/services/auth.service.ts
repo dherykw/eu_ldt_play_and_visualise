@@ -3,7 +3,7 @@ import UnauthorizedError from '../exceptions/UnauthorizedException';
 import { User } from '../models/user.model';
 
 export async function isAuthenticated(): Promise<User> {
-  const response = await fetch(`${API_URL}/auth`, { credentials: 'include' });
+  const response = await fetch(`${API_URL}/getUser`, { credentials: 'include' });
 
   if (response.status === 401) {
     throw new UnauthorizedError();
@@ -16,8 +16,8 @@ export async function isAuthenticated(): Promise<User> {
   return response.json();
 }
 
-export async function getLoginUrl(): Promise<string> {
-  return fetch(`${API_URL}/auth/login-url`, { credentials: 'include' }).then((res) => res.text());
+export async function redirectToLogin(): Promise<void> {
+  window.location.href = `${API_URL}/auth/login-url`;
 }
 
 export const refreshTokens = async (): Promise<void> => {

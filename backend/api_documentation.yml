@@ -4,13 +4,7 @@ info:
   title: '@fastify/swagger'
 definitions: {}
 paths:
-  /api/auth/login:
-    get:
-      tags: []
-      responses:
-        '200':
-          description: Default Response
-  /api/auth:
+  /api/getUser:
     get:
       summary: Get user information
       description: |2-
@@ -29,26 +23,29 @@ paths:
             properties:
               sub:
                 type: string
+                description: Unique user identifier
               email_verified:
                 type: boolean
+                description: Whether the email is verified
               name:
                 type: string
+                description: Full name of the user
               preferred_username:
                 type: string
+                description: Preferred username
               given_name:
                 type: string
+                description: First name
               family_name:
                 type: string
+                description: Last name
               email:
                 type: string
+                description: Email address
             required:
               - sub
-              - email_verified
-              - name
-              - preferred_username
-              - given_name
-              - family_name
               - email
+              - email_verified
             examples:
               - sub: '1234567890'
                 email_verified: true
@@ -68,7 +65,23 @@ paths:
             required:
               - error
             examples:
-              - error: Unauthorized
+              - error: Access token is missing or expired
+        '500':
+          description: Error fetching user information.
+          schema:
+            type: object
+            description: Error fetching user information.
+            properties:
+              error:
+                type: string
+              detail:
+                type: string
+            required:
+              - error
+              - detail
+            examples:
+              - error: Failed to fetch user info
+                detail: Invalid access token
   /api/auth/login-url:
     get:
       summary: Get OAuth2 Login URL
@@ -80,20 +93,20 @@ paths:
           
       tags:
         - Auth
-      parameters:
-        - type: string
-          description: Return URL after completing authentication.
-          required: false
-          in: query
-          name: redirectUri
       responses:
         '200':
-          description: Returns the authentication URL as plain text.
+          description: Returns the authentication URL in a JSON object.
           schema:
-            type: string
-            description: Returns the authentication URL as plain text.
+            type: object
+            description: Returns the authentication URL in a JSON object.
+            properties:
+              loginUrl:
+                type: string
+                description: The OAuth2 authentication URL.
+            required:
+              - loginUrl
             examples:
-              - https://oauth2.provider.com/authorize?response_type=...
+              - loginUrl: https://oauth2.provider.com/authorize?response_type=...
         '500':
           description: Error generating the login URL or processing authentication.
           schema:
@@ -102,17 +115,22 @@ paths:
             properties:
               error:
                 type: string
+              detail:
+                type: string
             required:
               - error
+              - detail
             examples:
-              - error: Authentication failed
+              - error: Failed to generate login URL
+                detail: Internal server error
   /api/auth/callback:
     get:
       summary: OAuth2 Callback
       description: |2-
 
             Handles the OAuth2 callback, receiving the 'code' from the provider.
-            With this code, it requests the access token and sets it as a cookie.
+            Exchanges the code for access, refresh, and id tokens, sets them as HTTP-only cookies
+            (id_token, access_token, refresh_token), and redirects to the frontend URL.
           
       tags:
         - Auth
@@ -124,19 +142,26 @@ paths:
           name: code
       responses:
         '200':
-          description: >-
-            Indicates successful authentication: sets a cookie and redirects to
-            the frontend.
-          schema:
-            type: object
-            description: >-
-              Indicates successful authentication: sets a cookie and redirects
-              to the frontend.
-            properties:
-              message:
-                type: string
-            examples:
-              - message: Authentication successful
+          description: |2-
+
+                    Indicates successful authentication: sets HTTP-only cookies for id_token, 
+                    access_token, and refresh_token (if provided), and redirects to the frontend URL 
+                    (configured via FRONTEND_URL or defaults to '/').
+                  
+          headers:
+            set-cookie:
+              type: string
+              description: Sets cookies for id_token, access_token, and refresh_token
+              examples:
+                - id_token=...; Path=/; HttpOnly; Secure; SameSite=Lax
+                - access_token=...; Path=/; HttpOnly; Secure; SameSite=Lax
+                - refresh_token=...; Path=/; HttpOnly; Secure; SameSite=Lax
+            location:
+              type: string
+              description: Redirect URL to the frontend
+              examples:
+                - https://frontend.com
+                - /
         '400':
           description: Missing or invalid "code" parameter.
           schema:
@@ -148,19 +173,23 @@ paths:
             required:
               - error
             examples:
-              - error: No code provided
+              - error: Missing authorization code
         '500':
-          description: Failed to obtain token or internal error.
+          description: Failed to exchange authorization code or internal error.
           schema:
             type: object
-            description: Failed to obtain token or internal error.
+            description: Failed to exchange authorization code or internal error.
             properties:
               error:
                 type: string
+              detail:
+                type: string
             required:
               - error
+              - detail
             examples:
-              - error: Authentication failed
+              - error: Failed to exchange authorization code
+                detail: Invalid code
   /api/auth/refresh-token:
     post:
       summary: Refresh User Session
@@ -194,35 +223,76 @@ paths:
                 type: string
   /api/auth/logout:
     post:
-      summary: Logout user and return new login URL
+      summary: Logout user
       description: |2-
 
-            Ends the user session by clearing authentication cookies and revoking the session with the OAuth2 provider.
-            Returns a new login URL to restart the OAuth2 flow.
+            Ends the user session by clearing authentication cookies (access_token, refresh_token, id_token)
+            and revoking the session with the OAuth2 provider.
           
       tags:
         - Auth
       responses:
         '200':
-          description: Login URL for re-authentication after logout.
+          description: |2-
+
+                    Indicates successful logout: clears HTTP-only cookies for access_token, refresh_token, 
+                    and id_token, and returns a success message.
+                  
+          headers:
+            set-cookie:
+              type: string
+              description: Clears cookies for access_token, refresh_token, and id_token
+              examples:
+                - >-
+                  access_token=; Path=/; HttpOnly; Secure; SameSite=Lax;
+                  Max-Age=0
+                - >-
+                  refresh_token=; Path=/; HttpOnly; Secure; SameSite=Lax;
+                  Max-Age=0
+                - id_token=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0
           schema:
-            type: string
-            description: Login URL for re-authentication after logout.
+            type: object
+            description: |2-
+
+                      Indicates successful logout: clears HTTP-only cookies for access_token, refresh_token, 
+                      and id_token, and returns a success message.
+                    
+            properties:
+              message:
+                type: string
+                description: Confirmation of successful logout
+            required:
+              - message
             examples:
-              - https://auth.example.com/oauth2/authorize?...
+              - message: Logged out successfully
+        '400':
+          description: Missing ID token cookie.
+          schema:
+            type: object
+            description: Missing ID token cookie.
+            properties:
+              error:
+                type: string
+            required:
+              - error
+            examples:
+              - error: ID token is missing, cannot log out
         '500':
           description: Error during logout or token revocation.
           schema:
             type: object
             description: Error during logout or token revocation.
             properties:
-              message:
+              error:
+                type: string
+              detail:
                 type: string
             required:
-              - message
+              - error
+              - detail
             examples:
-              - error: Error logging out, please try again later.
-              - error: Error revoking session, please try again later.
+              - error: Failed to log out
+                detail: Invalid ID token
   /api/healthz:
     get:
       summary: Application health check
@@ -280,3 +350,116 @@ paths:
               message:
                 type: string
                 example: Unexpected error during health check
+  /api/users/cookiePolicy:
+    post:
+      summary: Saves the cookie policies accepted by the user
+      description: This endpoint saves multiple cookie policies accepted by the user
+      tags:
+        - Cookies Policy
+      parameters:
+        - name: body
+          in: body
+          schema:
+            type: array
+            items:
+              type: object
+              required:
+                - user_id
+                - acceptance_datetime
+                - cookie_id
+              properties:
+                user_id:
+                  type: string
+                  minLength: 1
+                  description: User ID
+                cookie_id:
+                  type: string
+                  description: Cookie ID
+                acceptance_datetime:
+                  type: string
+                  format: date-time
+                  description: Date of acceptance
+            minItems: 1
+      responses:
+        '200':
+          description: Successful response
+          schema:
+            description: Successful response
+            type: object
+            properties:
+              message:
+                type: string
+                example: Cookie policies created successfully
+              data:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: string
+                    user_id:
+                      type: string
+                    cookie_id:
+                      type: string
+                    acceptance_datetime:
+                      type: string
+                      format: date-time
+        '400':
+          description: Bad Request
+          schema:
+            description: Bad Request
+            type: object
+            properties:
+              statusCode:
+                type: integer
+                example: 400
+              error:
+                type: string
+                example: Bad Request
+              message:
+                type: string
+                example: body must be array of objects with required properties
+  /api/users/cookiePolicy/{userId}:
+    get:
+      summary: Retrieve the cookie policy for a specific user
+      description: >-
+        This endpoint retrieves the cookie policy accepted by a specific user
+        based on their userId. If the user is not found, a 404 error is
+        returned. Else, a 200 response is returned with user cookiePolicy data.
+      tags:
+        - Cookies Policy
+      parameters:
+        - type: string
+          description: The ID of the user
+          required: true
+          in: path
+          name: user_id
+      responses:
+        '200':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              message:
+                type: string
+              data:
+                type: object
+                properties:
+                  id:
+                    type: string
+                  user_id:
+                    type: string
+                  cookie_id:
+                    type: string
+                  acceptance_datetime:
+                    type: string
+                    format: date-time
+                required:
+                  - user_id
+                  - cookie_id
+                  - acceptance_datetime
+  /api/cookies:
+    get:
+      responses:
+        '200':
+          description: Default Response

@@ -2,31 +2,31 @@ import {
   callback,
   getLoginUrl,
   getUser,
-  refreshToken,
   logout,
+  refreshToken,
 } from '@controllers/auth.controller';
-import { FastifyInstance } from 'fastify';
 import { AuthCallbackSchema } from '@schemas/auth/callback.schema';
 import { AuthLoginUrlSchema } from '@schemas/auth/loginUrl.schema';
-import { AuthUserSchema } from '@schemas/auth/user.schema';
 import { AuthLogoutSchema } from '@schemas/auth/logout.schema';
+import { AuthUserSchema } from '@schemas/auth/user.schema';
+import { FastifyInstance } from 'fastify';
 import { RefreshTokenSchema } from '../validation/auth.schema';
 
 export async function authRoutes(server: FastifyInstance) {
-  server.get('/auth', { schema: AuthUserSchema }, (request, reply) =>
-    getUser(request, reply, server)
+  server.get('/getUser', { schema: AuthUserSchema }, (request, reply) =>
+    getUser(request, reply)
   );
 
   server.get(
     '/auth/login-url',
     { schema: AuthLoginUrlSchema },
-    (request, reply) => getLoginUrl(request, reply, server)
+    (request, reply) => getLoginUrl(request, reply)
   );
 
   server.get(
     '/auth/callback',
     { schema: AuthCallbackSchema },
-    (request, reply) => callback(request, reply, server)
+    (request, reply) => callback(request, reply)
   );
 
   server.post(
@@ -38,6 +38,6 @@ export async function authRoutes(server: FastifyInstance) {
   );
 
   server.post('/auth/logout', { schema: AuthLogoutSchema }, (request, reply) =>
-    logout(request, reply, server)
+    logout(request, reply)
   );
 }

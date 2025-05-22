@@ -3,7 +3,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import CookieBanner from '../../../src/components/CookieBanner/CookieBanner';
 import { useActiveSession } from '../../../src/context/ActiveSessionContext';
 import { Cookie } from '../../../src/models/cookie.model';
-import { logout } from '../../../src/services/auth.service';
+import { logout, redirectToLogin } from '../../../src/services/auth.service';
 import {
   createCookiesPolicy,
   getCookies,
@@ -25,16 +25,9 @@ describe('CookieBanner', () => {
     { id: '2', name: 'Analytics', content: 'Analytics cookies description' },
   ];
   const mockUser = { sub: 'user-123' };
-  const mockLogoutUrl = 'https://logout.com';
 
   beforeEach(() => {
     (useActiveSession as jest.Mock).mockReturnValue({ user: null });
-
-    Object.defineProperty(window, 'location', {
-      value: { href: '' },
-      writable: true,
-    });
-
     jest.clearAllMocks();
   });
 
@@ -106,7 +99,7 @@ describe('CookieBanner', () => {
     expect(analyticsSwitch).not.toBeChecked();
   });
 
-  test('should call createCookiesPolicy and hide banner on accept', async () => {
+  test('should call createCookiesPolicy with an array of policies and hide banner on accept', async () => {
     (useActiveSession as jest.Mock).mockReturnValue({ user: mockUser });
     (getCookies as jest.Mock).mockResolvedValue(mockCookies);
     (getCookiesPolicybyUserId as jest.Mock).mockResolvedValue(false);
@@ -122,20 +115,28 @@ describe('CookieBanner', () => {
     fireEvent.click(acceptButton);
 
     await waitFor(() => {
-      expect(createCookiesPolicy).toHaveBeenCalledWith({
-        user_id: mockUser.sub,
-        acceptance_datetime: expect.any(Date),
-        cookie_id: ['1', '2'],
-      });
+      expect(createCookiesPolicy).toHaveBeenCalledWith([
+        {
+          user_id: mockUser.sub,
+          acceptance_datetime: expect.any(Date),
+          cookie_id: '1',
+        },
+        {
+          user_id: mockUser.sub,
+          acceptance_datetime: expect.any(Date),
+          cookie_id: '2',
+        },
+      ]);
       expect(screen.queryByText('Manage Cookie Preferences')).not.toBeInTheDocument();
     });
   });
 
-  test('should call logout and redirect on exit', async () => {
+  test('should call logout and redirectToLogin on exit', async () => {
     (useActiveSession as jest.Mock).mockReturnValue({ user: mockUser });
     (getCookies as jest.Mock).mockResolvedValue(mockCookies);
     (getCookiesPolicybyUserId as jest.Mock).mockResolvedValue(false);
-    (logout as jest.Mock).mockResolvedValue(mockLogoutUrl);
+    (logout as jest.Mock).mockResolvedValue(undefined);
+    (redirectToLogin as jest.Mock).mockImplementation(() => {});
 
     render(<CookieBanner />);
 
@@ -148,7 +149,7 @@ describe('CookieBanner', () => {
 
     await waitFor(() => {
       expect(logout).toHaveBeenCalled();
-      expect(window.location.href).toBe(mockLogoutUrl);
+      expect(redirectToLogin).toHaveBeenCalled();
     });
   });
 
@@ -207,7 +208,18 @@ describe('CookieBanner', () => {
     fireEvent.click(acceptButton);
 
     await waitFor(() => {
-      expect(createCookiesPolicy).toHaveBeenCalled();
+      expect(createCookiesPolicy).toHaveBeenCalledWith([
+        {
+          user_id: mockUser.sub,
+          acceptance_datetime: expect.any(Date),
+          cookie_id: '1',
+        },
+        {
+          user_id: mockUser.sub,
+          acceptance_datetime: expect.any(Date),
+          cookie_id: '2',
+        },
+      ]);
       expect(consoleErrorSpy).toHaveBeenCalledWith(
         'Error creating cookies policy:',
         expect.any(Error),

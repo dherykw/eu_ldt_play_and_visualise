@@ -1,5 +1,5 @@
 import { Button, Dialog, DialogActions, DialogContent, DialogTitle } from '@mui/material';
-import { getLoginUrl } from '../services/auth.service';
+import { redirectToLogin } from '../services/auth.service';
 
 interface SessionExpiredDialogProps {
   open: boolean;
@@ -59,7 +59,7 @@ const actionButtonStyle = {
 
 function SessionExpiredDialog({ open }: SessionExpiredDialogProps) {
   const handleLoginRedirect = async () => {
-    window.location.href = await getLoginUrl();
+    redirectToLogin();
   };
 
   return (

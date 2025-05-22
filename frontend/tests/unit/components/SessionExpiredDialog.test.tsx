@@ -7,9 +7,7 @@ jest.mock('../../../src/config/config.const', () => 'http://localhost:3000');
 
 describe('SessionExpiredDialog component', () => {
   beforeEach(() => {
-    jest.spyOn(authService, 'getLoginUrl').mockResolvedValue('https://login.url');
-    delete window.location;
-    window.location = { href: '' } as Partial<Location>;
+    jest.spyOn(authService, 'redirectToLogin').mockImplementation(async () => {});
   });
 
   afterEach(() => {
@@ -28,7 +26,7 @@ describe('SessionExpiredDialog component', () => {
     expect(screen.queryByText('Your session expired')).not.toBeInTheDocument();
   });
 
-  it('should redirect to login url when button is clicked', async () => {
+  it('should call redirectToLogin when button is clicked', async () => {
     render(<SessionExpiredDialog open />);
     const button = screen.getByRole('button', { name: /Login again/i });
 
@@ -36,6 +34,6 @@ describe('SessionExpiredDialog component', () => {
 
     await Promise.resolve();
 
-    expect(window.location.href).toBe('https://login.url');
+    expect(authService.redirectToLogin).toHaveBeenCalled();
   });
 });

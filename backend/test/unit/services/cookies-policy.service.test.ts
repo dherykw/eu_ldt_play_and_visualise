@@ -5,7 +5,7 @@ import { CreateUserCookiesPolicyBody } from '../../../src/types/cookies-policy.t
 
 vi.mock('../../../src/models/cookiePolicy.model', () => ({
   CookiePolicy: {
-    create: vi.fn(),
+    bulkCreate: vi.fn(),
     findOne: vi.fn(),
   },
 }));
@@ -16,36 +16,47 @@ describe('CookiesPolicyService', () => {
   });
 
   describe('createUserCookiesPolicy', () => {
-    it('should create a cookie policy successfully', async () => {
-      const cookiePolicy: CreateUserCookiesPolicyBody = {
-        user_id: '123',
-        accepted: true,
-        preferences: { analytics: true, marketing: false },
-      };
+    it('should create multiple cookie policies successfully', async () => {
+      const cookiePolicies: CreateUserCookiesPolicyBody[] = [
+        {
+          user_id: '123',
+          accepted: true,
+          preferences: { analytics: true, marketing: false },
+        },
+        {
+          user_id: '456',
+          accepted: false,
+          preferences: { analytics: false, marketing: true },
+        },
+      ];
 
-      vi.mocked(CookiePolicy.create).mockResolvedValue(cookiePolicy);
+      vi.mocked(CookiePolicy.bulkCreate).mockResolvedValue(cookiePolicies);
 
       const result =
-        await CookiesPolicyService.createUserCookiesPolicy(cookiePolicy);
+        await CookiesPolicyService.createUserCookiesPolicy(cookiePolicies);
 
-      expect(CookiePolicy.create).toHaveBeenCalledWith(cookiePolicy);
-      expect(result).toEqual(cookiePolicy);
+      expect(CookiePolicy.bulkCreate).toHaveBeenCalledWith(cookiePolicies);
+      expect(result).toEqual(cookiePolicies);
     });
 
     it('should throw an error if cookie policy creation fails', async () => {
-      const cookiePolicy: CreateUserCookiesPolicyBody = {
-        user_id: '123',
-        accepted: true,
-        preferences: { analytics: true, marketing: false },
-      };
+      const cookiePolicies: CreateUserCookiesPolicyBody[] = [
+        {
+          user_id: '123',
+          accepted: true,
+          preferences: { analytics: true, marketing: false },
+        },
+      ];
 
       const errorMessage = 'Database error';
-      vi.mocked(CookiePolicy.create).mockRejectedValue(new Error(errorMessage));
+      vi.mocked(CookiePolicy.bulkCreate).mockRejectedValue(
+        new Error(errorMessage)
+      );
 
       await expect(
-        CookiesPolicyService.createUserCookiesPolicy(cookiePolicy)
+        CookiesPolicyService.createUserCookiesPolicy(cookiePolicies)
       ).rejects.toThrow(`Error creating cookie policy: Error: ${errorMessage}`);
-      expect(CookiePolicy.create).toHaveBeenCalledWith(cookiePolicy);
+      expect(CookiePolicy.bulkCreate).toHaveBeenCalledWith(cookiePolicies);
     });
   });
 

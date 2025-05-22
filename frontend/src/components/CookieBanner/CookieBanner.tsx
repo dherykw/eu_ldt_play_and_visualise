@@ -14,7 +14,7 @@ import { useEffect, useState } from 'react';
 import { useActiveSession } from '../../context/ActiveSessionContext';
 import { Cookie } from '../../models/cookie.model';
 import { CookiePolicy } from '../../models/cookiePolicy.model';
-import { logout } from '../../services/auth.service';
+import { logout, redirectToLogin } from '../../services/auth.service';
 import {
   createCookiesPolicy,
   getCookies,
@@ -75,11 +75,11 @@ export default function CookieBanner() {
   };
 
   const handleAcceptCookies = async () => {
-    const cookiesPolicy: CookiePolicy = {
+    const cookiesPolicy: CookiePolicy[] = acceptedCookies.map((cookieId) => ({
       user_id: user!.sub,
       acceptance_datetime: new Date(),
-      cookie_id: acceptedCookies,
-    };
+      cookie_id: cookieId,
+    }));
 
     try {
       await createCookiesPolicy(cookiesPolicy);
@@ -91,7 +91,8 @@ export default function CookieBanner() {
   };
 
   const handleLogout = async () => {
-    window.location.href = await logout();
+    await logout();
+    redirectToLogin();
   };
 
   return (
@@ -111,7 +112,9 @@ export default function CookieBanner() {
               id={`panel${index}-header`}
             >
               <div className="cookie-banner-accordion">
-                <Typography className='cookie-name' component="span">{cookie.name} Cookies</Typography>
+                <Typography className="cookie-name" component="span">
+                  {cookie.name} Cookies
+                </Typography>
                 <CustomSwitch
                   defaultChecked
                   disabled={cookie.name.toLowerCase() === 'essential'}

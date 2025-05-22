@@ -8,7 +8,7 @@ interface CookiePolicyAttributes {
   id: string;
   user_id: string;
   acceptance_datetime: Date;
-  cookie_id: string[];
+  cookie_id: string;
   createdAt?: Date;
   updatedAt?: Date;
 }
@@ -29,7 +29,7 @@ export class CookiePolicy
 
   public acceptance_datetime!: Date;
 
-  public cookie_id!: string[];
+  public cookie_id!: string;
 
   public createdAt!: Date;
 
@@ -52,7 +52,7 @@ CookiePolicy.init(
       allowNull: false,
     },
     cookie_id: {
-      type: DataTypes.ARRAY(DataTypes.UUID),
+      type: DataTypes.UUID,
       allowNull: false,
     },
     createdAt: {

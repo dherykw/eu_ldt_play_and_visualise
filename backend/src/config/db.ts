@@ -57,7 +57,6 @@ async function ensureDatabaseExists() {
     // eslint-disable-next-line no-console
     console.log('UUID extension created successfully.');
     await clientNew.end();
-
   } catch (error) {
     // eslint-disable-next-line no-console
     console.error('Error while verifying/creating the database:', error);

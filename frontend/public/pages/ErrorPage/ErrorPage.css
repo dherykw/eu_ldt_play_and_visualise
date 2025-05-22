@@ -1,0 +1,27 @@
+.error-page-container {
+  width: 100%;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: row;
+}
+.error-page-container .content {
+  height: 436px;
+  width: 779px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+}
+.error-page-container .content img {
+  width: 205px;
+  height: 56px;
+  margin-bottom: 30px;
+}
+.error-page-container .content p {
+  text-align: center;
+  padding-left: 80px;
+  padding-right: 80px;
+  margin-bottom: 36px;
+}

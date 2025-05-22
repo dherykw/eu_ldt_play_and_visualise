@@ -87,10 +87,7 @@ export async function callback(request: FastifyRequest, reply: FastifyReply) {
     return reply.redirect(process.env.FRONTEND_URL ?? '/');
   } catch (err: any) {
     request.log.error('Error exchanging authorization code for tokens:', err);
-    return reply.code(500).send({
-      error: 'Failed to exchange authorization code',
-      detail: err.message,
-    });
+    return reply.redirect(`${process.env.FRONTEND_URL}/500`);
   }
 }
 

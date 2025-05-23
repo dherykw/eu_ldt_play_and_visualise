@@ -1,18 +1,16 @@
-import '@testing-library/jest-dom';
 import { render, screen, fireEvent } from '@testing-library/react';
-import { BREADCRUMBS } from '../../../src/config/routes.const';
-import DataSources from '../../../src/pages/DataSources/DataSources';
-import { BreadcrumbProvider } from '../../../src/context/BreadcrumbContext';
-import useList from '../../../src/hooks/useList';
-import { DataSource } from '../../../src/models/datasources.model';
+import DataSources from '../../../../../src/pages/DataSources/DataSources';
+import { BreadcrumbProvider } from '../../../../../src/context/BreadcrumbContext';
+import useList from '../../../../../src/hooks/useList';
+import { DataSourceModel } from '../../../../../src/models/datasources.model';
+import { BREADCRUMBS } from '../../../../../src/config/routes.const';
 
-jest.mock('../../../src/hooks/useList');
+jest.mock('../../../../../src/hooks/useList');
 
 const mockSetBreadcrumbs = jest.fn();
 
-jest.mock('../../../src/context/BreadcrumbContext', () => {
-  // Import and spread the actual module to keep other exports (like BreadcrumbProvider)
-  const actual = jest.requireActual('../../../src/context/BreadcrumbContext');
+jest.mock('../../../../../src/context/BreadcrumbContext', () => {
+  const actual = jest.requireActual('../../../../../src/context/BreadcrumbContext');
   return {
     ...actual,
     useBreadcrumb: () => ({
@@ -115,7 +113,7 @@ describe('DataSources component', () => {
   });
 
   it('should render a list of data sources when dataSources is not empty', () => {
-    const testData: DataSource[] = [
+    const testData: DataSourceModel[] = [
       { id: '3fbb1b78-e205-419f-8f23-32c8f1ec47f3', name: 'Source 1' },
       { id: '519942b2-2acd-44b3-bc3d-8639a1b48e0a', name: 'Source 2' },
     ];

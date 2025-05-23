@@ -1,4 +1,4 @@
-export interface DataSource {
+export interface DataSourceModel {
   id: string;
   name: string;
 }

@@ -14,6 +14,7 @@ interface MunicipalityAttributes {
   maxLongitude: number;
   createdAt?: Date;
   updatedAt?: Date;
+  dataSources?: DataSource[];
 }
 
 interface MunicipalityCreationAttributes
@@ -105,6 +106,7 @@ export class Municipality
       through: 'municipality_datasource',
       foreignKey: 'municipality_id',
       otherKey: 'datasource_id',
+      timestamps: false,
     });
     Municipality.hasMany(models.UserMunicipality, {
       foreignKey: 'municipality_id',

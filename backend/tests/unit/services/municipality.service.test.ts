@@ -88,7 +88,7 @@ describe('municipalityService', () => {
     const result = await findMunicipalityById('1');
 
     expect(Municipality.findByPk).toHaveBeenCalledWith('1', {
-      include: [{ model: DataSource, as: 'DataSources' }],
+      include: [{ model: DataSource}],
     });
     expect(result).toEqual(mockMunicipality);
   });

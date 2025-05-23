@@ -37,20 +37,22 @@ describe('municipalityController', () => {
     } as unknown as FastifyReply;
 
     const mockMunicipality = {
-      id: '1',
-      name: 'Test Municipality',
-      region: 'Test Region',
-      minLatitude: 10,
-      minLongitude: 20,
-      maxLatitude: 30,
-      maxLongitude: 40,
-      Datasources: ['Source1', 'Source2'],
+      dataValues: {
+        id: '1',
+        name: 'Test Municipality',
+        region: 'Test Region',
+        minLatitude: 10,
+        minLongitude: 20,
+        maxLatitude: 30,
+        maxLongitude: 40,
+        dataSources : ['Source1', 'Source2'],
+      }
     };
 
     (insertMunicipalityBBDD as ReturnType<typeof vi.fn>).mockResolvedValue(mockMunicipality);
 
     await insertMunicipality({ body: requestBody } as any, reply);
-
+    
     expect(reply.status).toHaveBeenCalledWith(201);
     expect(reply.send).toHaveBeenCalledWith({
       success: true,
@@ -126,24 +128,28 @@ describe('municipalityController', () => {
   test('should return all municipalities with status 200', async () => {
     const mockMunicipalities = [
         {
-        id: '1',
-        name: 'Test Municipality1',
-        region: 'Test Region1',
-        minLatitude: 10,
-        minLongitude: 20,
-        maxLatitude: 30,
-        maxLongitude: 40,
-        Datasources: ['Source1'],
+          dataValues: {
+            id: '1',
+            name: 'Test Municipality1',
+            region: 'Test Region1',
+            minLatitude: 10,
+            minLongitude: 20,
+            maxLatitude: 30,
+            maxLongitude: 40,
+            dataSources: ['Source1'],
+          }
         },
         {
-        id: '2',
-        name: 'Test Municipality2',
-        region: 'Test Region2',
-        minLatitude: 11,
-        minLongitude: 21,
-        maxLatitude: 31,
-        maxLongitude: 41,
-        Datasources: ['Source2', 'Source3'],
+          dataValues: {
+            id: '2',
+            name: 'Test Municipality2',
+            region: 'Test Region2',
+            minLatitude: 11,
+            minLongitude: 21,
+            maxLatitude: 31,
+            maxLongitude: 41,
+            dataSources: ['Source2', 'Source3'],
+          }
         },
     ];
 
@@ -160,16 +166,16 @@ describe('municipalityController', () => {
     expect(reply.send).toHaveBeenCalledWith({
       sucess: true,
       data: mockMunicipalities.map(m => ({
-        id: m.id,
-        name: m.name,
-        region: m.region,
+        id: m.dataValues.id,
+        name: m.dataValues.name,
+        region: m.dataValues.region,
         geographicalBoundary: {
-          minLatitude: m.minLatitude,
-          minLongitude: m.minLongitude,
-          maxLatitude: m.maxLatitude,
-          maxLongitude: m.maxLongitude,
+          minLatitude: m.dataValues.minLatitude,
+          minLongitude: m.dataValues.minLongitude,
+          maxLatitude: m.dataValues.maxLatitude,
+          maxLongitude: m.dataValues.maxLongitude,
         },
-        dataSources: m.Datasources,
+        dataSources: m.dataValues.dataSources,
       })),
       total: mockMunicipalities.length,
     });
@@ -194,14 +200,16 @@ describe('municipalityController', () => {
 
   test('should return municipality with status 200 if found', async () => {
     const mockMunicipality = {
-      id: '1',
-      name: 'Test Municipality',
-      region: 'Test Region',
-      minLatitude: 10,
-      minLongitude: 20,
-      maxLatitude: 30,
-      maxLongitude: 40,
-      Datasources: ['Source1', 'Source2'],
+      dataValues: {
+        id: '1',
+        name: 'Test Municipality',
+        region: 'Test Region',
+        minLatitude: 10,
+        minLongitude: 20,
+        maxLatitude: 30,
+        maxLongitude: 40,
+        dataSources: ['Source1', 'Source2'],
+      },
     };
 
     const request = {
@@ -221,16 +229,16 @@ describe('municipalityController', () => {
     expect(reply.send).toHaveBeenCalledWith({
       sucess: true,
       data: {
-        id: mockMunicipality.id,
-        name: mockMunicipality.name,
-        region: mockMunicipality.region,
+        id: mockMunicipality.dataValues.id,
+        name: mockMunicipality.dataValues.name,
+        region: mockMunicipality.dataValues.region,
         geographicalBoundary: {
-          minLatitude: mockMunicipality.minLatitude,
-          minLongitude: mockMunicipality.minLongitude,
-          maxLatitude: mockMunicipality.maxLatitude,
-          maxLongitude: mockMunicipality.maxLongitude,
+          minLatitude: mockMunicipality.dataValues.minLatitude,
+          minLongitude: mockMunicipality.dataValues.minLongitude,
+          maxLatitude: mockMunicipality.dataValues.maxLatitude,
+          maxLongitude: mockMunicipality.dataValues.maxLongitude,
         },
-        dataSources: mockMunicipality.Datasources,
+        dataSources: mockMunicipality.dataValues.dataSources,
       },
     });
   });

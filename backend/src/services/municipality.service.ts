@@ -40,7 +40,7 @@ export async function insertMunicipalityBBDD(
     include: [
       {
         model: DataSource,
-        as: 'Datasources',
+        as: 'DataSources',
       },
     ],
   });
@@ -49,7 +49,13 @@ export async function insertMunicipalityBBDD(
 }
 
 export async function listMunicipalities(): Promise<Municipality[]> {
-  const municipalities = await Municipality.findAll();
+  const municipalities = await Municipality.findAll({
+    include: [
+      {
+        model: DataSource,
+      },
+    ],
+  });
   return municipalities;
 }
 
@@ -60,7 +66,6 @@ export async function findMunicipalityById(
     include: [
       {
         model: DataSource,
-        as: 'DataSources',
       },
     ],
   });

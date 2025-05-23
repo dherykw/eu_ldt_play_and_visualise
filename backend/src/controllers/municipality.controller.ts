@@ -66,16 +66,16 @@ export const insertMunicipality = async (
     const municipality = await insertMunicipalityBBDD(municipalityData);
 
     const response = {
-      id: municipality.id,
-      name: municipality.name,
-      region: municipality.region,
+      id: municipality.dataValues.id,
+      name: municipality.dataValues.name,
+      region: municipality.dataValues.region,
       geographicalBoundary: {
-        minLatitude: municipality.minLatitude,
-        minLongitude: municipality.minLongitude,
-        maxLatitude: municipality.maxLatitude,
-        maxLongitude: municipality.maxLongitude,
+        minLatitude: municipality.dataValues.minLatitude,
+        minLongitude: municipality.dataValues.minLongitude,
+        maxLatitude: municipality.dataValues.maxLatitude,
+        maxLongitude: municipality.dataValues.maxLongitude,
       },
-      dataSources: municipality.Datasources,
+      dataSources: municipality.dataValues.dataSources || [],
     };
 
     return reply.status(HTTP_CONSTANTS.HTTP_STATUS_CREATED).send({
@@ -98,19 +98,19 @@ export const getAllMunicipalities = async (
     const municipalities = await listMunicipalities();
 
     const response = municipalities.map((municipality) => ({
-      id: municipality.id,
-      name: municipality.name,
-      region: municipality.region,
+      id: municipality.dataValues.id,
+      name: municipality.dataValues.name,
+      region: municipality.dataValues.region,
       geographicalBoundary: {
-        minLatitude: municipality.minLatitude,
-        minLongitude: municipality.minLongitude,
-        maxLatitude: municipality.maxLatitude,
-        maxLongitude: municipality.maxLongitude,
+        minLatitude: municipality.dataValues.minLatitude,
+        minLongitude: municipality.dataValues.minLongitude,
+        maxLatitude: municipality.dataValues.maxLatitude,
+        maxLongitude: municipality.dataValues.maxLongitude,
       },
-      dataSources: municipality.Datasources,
+      dataSources: municipality.dataValues.dataSources || [],
     }));
 
-    return reply.status(HTTP_CONSTANTS.HTTP_STATUS_ACCEPTED).send({
+    return reply.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send({
       sucess: true,
       data: response,
       total: municipalities.length,
@@ -145,19 +145,19 @@ export const getMunicipalityById = async (
     }
 
     const response = {
-      id: municipality.id,
-      name: municipality.name,
-      region: municipality.region,
+      id: municipality.dataValues.id,
+      name: municipality.dataValues.name,
+      region: municipality.dataValues.region,
       geographicalBoundary: {
-        minLatitude: municipality.minLatitude,
-        minLongitude: municipality.minLongitude,
-        maxLatitude: municipality.maxLatitude,
-        maxLongitude: municipality.maxLongitude,
+        minLatitude: municipality.dataValues.minLatitude,
+        minLongitude: municipality.dataValues.minLongitude,
+        maxLatitude: municipality.dataValues.maxLatitude,
+        maxLongitude: municipality.dataValues.maxLongitude,
       },
-      dataSources: municipality.Datasources,
+      dataSources: municipality.dataValues.dataSources || [],
     };
 
-    return reply.status(HTTP_CONSTANTS.HTTP_STATUS_ACCEPTED).send({
+    return reply.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send({
       sucess: true,
       data: response,
     });

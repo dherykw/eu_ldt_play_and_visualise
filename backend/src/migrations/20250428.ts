@@ -1,4 +1,4 @@
-import { DataTypes, QueryInterface } from 'sequelize';
+import { DataTypes, QueryInterface, Sequelize } from 'sequelize';
 
 export const up = async ({ context }: { context: QueryInterface }) => {
   await context.dropTable('dummy');
@@ -382,10 +382,6 @@ export const up = async ({ context }: { context: QueryInterface }) => {
       type: DataTypes.DATE,
       allowNull: false,
     },
-    municipality_id: {
-      type: DataTypes.UUID,
-      allowNull: false,
-    },
     cookie_id: {
       type: DataTypes.UUID,
       allowNull: false,
@@ -400,47 +396,13 @@ export const up = async ({ context }: { context: QueryInterface }) => {
     },
   });
 
-  await context.createTable('cookie', {
-    id: {
-      type: DataTypes.UUID,
-      primaryKey: true,
-      defaultValue: DataTypes.UUIDV4,
-    },
-    content: {
-      type: DataTypes.JSONB,
-      allowNull: false,
-    },
-    createdAt: {
-      type: DataTypes.DATE,
-      defaultValue: DataTypes.NOW,
-    },
-    deletedAt: {
-      type: DataTypes.DATE,
-      allowNull: true,
-    },
-  });
-
-  // Add foreign key constraints
-
   // Cookie policy constraints
   await context.addConstraint('cookie_policy', {
     fields: ['cookie_id'],
     type: 'foreign key',
     name: 'cookie_policy_cookie_fk',
     references: {
-      table: 'cookie',
-      field: 'id',
-    },
-    onDelete: 'CASCADE',
-    onUpdate: 'CASCADE',
-  });
-
-  await context.addConstraint('cookie_policy', {
-    fields: ['municipality_id'],
-    type: 'foreign key',
-    name: 'cookie_policy_municipality_fk',
-    references: {
-      table: 'municipality',
+      table: 'cookies',
       field: 'id',
     },
     onDelete: 'CASCADE',

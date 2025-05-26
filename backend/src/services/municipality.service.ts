@@ -71,3 +71,11 @@ export async function findMunicipalityById(
   });
   return municipality;
 }
+
+export async function deleteMunicipality(id: string): Promise<void> {
+  await Municipality.destroy({
+    where: {
+      id: id,
+    },
+  });
+}

@@ -1,4 +1,5 @@
 import {
+  deleteMunicipalityById,
   getAllMunicipalities,
   getMunicipalityById,
   insertMunicipality,
@@ -29,5 +30,21 @@ export async function municipalitiesRoutes(server: FastifyInstance) {
       },
     },
     getMunicipalityById
+  );
+
+  server.delete(
+    '/municipalities/:id',
+    {
+      schema: {
+        params: {
+          type: 'object',
+          required: ['id'],
+          properties: {
+            id: { type: 'string' },
+          },
+        },
+      },
+    },
+    deleteMunicipalityById
   );
 }

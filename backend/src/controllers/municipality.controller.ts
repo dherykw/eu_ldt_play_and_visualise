@@ -1,4 +1,5 @@
 import {
+  deleteMunicipality,
   findMunicipalityById,
   insertMunicipalityBBDD,
   listMunicipalities,
@@ -111,7 +112,7 @@ export const getAllMunicipalities = async (
     }));
 
     return reply.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send({
-      sucess: true,
+      success: true,
       data: response,
       total: municipalities.length,
     });
@@ -158,12 +159,36 @@ export const getMunicipalityById = async (
     };
 
     return reply.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send({
-      sucess: true,
+      success: true,
       data: response,
     });
   } catch (error) {
     return reply.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
       error: 'Error fetching municipality',
+      details: error instanceof Error ? error.message : 'Unknown error',
+    });
+  }
+};
+
+export const deleteMunicipalityById = async (
+  request: FastifyRequest<{ Params: MunicipalityParams }>,
+  reply: FastifyReply
+): Promise<void> => {
+  try {
+    const { id } = request.params;
+
+    if (!id) {
+      return reply.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+        error: 'ID is required',
+      });
+    }
+
+    await deleteMunicipality(id);
+
+    return reply.status(HTTP_CONSTANTS.HTTP_STATUS_NO_CONTENT).send();;
+  } catch (error) {
+    return reply.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
+      error: 'Error deleting municipality',
       details: error instanceof Error ? error.message : 'Unknown error',
     });
   }

@@ -4,13 +4,15 @@ import {
   insertMunicipalityBBDD,
   listMunicipalities,
   findMunicipalityById,
+  deleteMunicipality,
 } from '../../../src/services/municipality.service';
-import { getAllMunicipalities, getMunicipalityById, insertMunicipality } from "../../../src/controllers/municipality.controller";
+import { deleteMunicipalityById, getAllMunicipalities, getMunicipalityById, insertMunicipality } from "../../../src/controllers/municipality.controller";
 
 vi.mock('../../../src/services/municipality.service', () => ({
   insertMunicipalityBBDD: vi.fn(),
   listMunicipalities: vi.fn(),
   findMunicipalityById: vi.fn(),
+  deleteMunicipality: vi.fn(),
 }));
 
 beforeEach(() => {
@@ -164,7 +166,7 @@ describe('municipalityController', () => {
 
     expect(reply.status).toHaveBeenCalledWith(200);
     expect(reply.send).toHaveBeenCalledWith({
-      sucess: true,
+      success: true,
       data: mockMunicipalities.map(m => ({
         id: m.dataValues.id,
         name: m.dataValues.name,
@@ -227,7 +229,7 @@ describe('municipalityController', () => {
 
     expect(reply.status).toHaveBeenCalledWith(200);
     expect(reply.send).toHaveBeenCalledWith({
-      sucess: true,
+      success: true,
       data: {
         id: mockMunicipality.dataValues.id,
         name: mockMunicipality.dataValues.name,
@@ -295,6 +297,73 @@ describe('municipalityController', () => {
     expect(reply.status).toHaveBeenCalledWith(500);
     expect(reply.send).toHaveBeenCalledWith({
       error: 'Error fetching municipality',
+      details: 'DB error',
+    });
+  });
+
+  test('should return status 204 if delete the municipality', async () => {
+    const mockMunicipality = {
+      dataValues: {
+        id: '1',
+        name: 'Test Municipality',
+        region: 'Test Region',
+        minLatitude: 10,
+        minLongitude: 20,
+        maxLatitude: 30,
+        maxLongitude: 40,
+        dataSources: ['Source1', 'Source2'],
+      },
+    };
+
+    const request = {
+      params: { id: '1' },
+    } as any;
+
+    const reply = {
+      status: vi.fn().mockReturnThis(),
+      send: vi.fn(),
+    } as any;
+
+    (deleteMunicipality as ReturnType<typeof vi.fn>).mockResolvedValue(mockMunicipality);
+
+    await deleteMunicipalityById(request, reply);
+
+    expect(reply.status).toHaveBeenCalledWith(204);
+  });
+
+  test('should return 400 if service deleteMunicipalityById not have id param', async () => {
+    const request = {
+      params: {},
+    } as any;
+
+    const reply = {
+      status: vi.fn().mockReturnThis(),
+      send: vi.fn(),
+    } as any;
+
+    await deleteMunicipalityById(request, reply);
+
+    expect(reply.status).toHaveBeenCalledWith(400);
+    expect(reply.send).toHaveBeenCalledWith({ error: 'ID is required' });
+  });
+
+  test('should return 500 if service deleteMunicipalityById throws error', async () => {
+    const request = {
+      params: { id: '1' },
+    } as any;
+
+    const reply = {
+      status: vi.fn().mockReturnThis(),
+      send: vi.fn(),
+    } as any;
+
+    (deleteMunicipality as ReturnType<typeof vi.fn>).mockRejectedValue(new Error('DB error'));
+
+    await deleteMunicipalityById(request, reply);
+
+    expect(reply.status).toHaveBeenCalledWith(500);
+    expect(reply.send).toHaveBeenCalledWith({
+      error: 'Error deleting municipality',
       details: 'DB error',
     });
   });

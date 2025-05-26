@@ -1,5 +1,5 @@
 import Fastify from 'fastify';
-import { municipalitiesRoutes } from '../../../src/routes/municipality.routes'; // ajusta la ruta si es necesario
+import { municipalitiesRoutes } from '../../../src/routes/municipality.routes';
 import * as controller from '../../../src/controllers/municipality.controller';
 import { vi, describe, test, expect, beforeEach } from 'vitest';
 
@@ -10,17 +10,19 @@ describe('municipalityRoutes', () => {
     server = Fastify();
 
     vi.spyOn(controller, 'insertMunicipality').mockImplementation(async (req, reply) => {
-      reply.code(201).send({ success: true,
-    data: {
-      id: '550e8400-e29b-41d4-a716-446655440000',
-      name: req.body.name,
-      region: req.body.region,
-      geographicalBoundary: req.body.geographicalBoundary,
-      dataSources: req.body.dataSources.map((id: string) => ({
-        id,
-        name: `Source for ${id}`,
-      })),
-    }, });
+      reply.code(201).send({ 
+        success: true,
+        data: {
+          id: '550e8400-e29b-41d4-a716-446655440000',
+          name: req.body.name,
+          region: req.body.region,
+          geographicalBoundary: req.body.geographicalBoundary,
+          dataSources: req.body.dataSources.map((id: string) => ({
+            id,
+            name: `Source for ${id}`,
+          })),
+        }, 
+      });
     });
 
     vi.spyOn(controller, 'getAllMunicipalities').mockImplementation(async (req, reply) => {
@@ -29,6 +31,10 @@ describe('municipalityRoutes', () => {
 
     vi.spyOn(controller, 'getMunicipalityById').mockImplementation(async (req, reply) => {
       reply.send({ id: req.params.id, name: 'Mock Municipality by Id' });
+    });
+
+    vi.spyOn(controller, 'deleteMunicipalityById').mockImplementation(async (req, reply) => {
+      reply.status(204).send();
     });
 
     await municipalitiesRoutes(server);
@@ -101,5 +107,15 @@ describe('municipalityRoutes', () => {
     expect(response.statusCode).toBe(200);
     expect(response.json()).toEqual({ id: '1', name: 'Mock Municipality by Id' });
     expect(controller.getMunicipalityById).toHaveBeenCalled();
+  });
+
+  test('DELETE /municipalities/:id calls deleteMunicipalityById controller', async () => {
+    const response = await server.inject({
+      method: 'DELETE',
+      url: '/municipalities/1',
+    });
+
+    expect(response.statusCode).toBe(204);
+    expect(controller.deleteMunicipalityById).toHaveBeenCalled();
   });
 });

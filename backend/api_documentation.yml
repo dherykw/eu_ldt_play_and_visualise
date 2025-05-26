@@ -491,6 +491,15 @@ paths:
       responses:
         '200':
           description: Default Response
+    delete:
+      parameters:
+        - type: string
+          required: true
+          in: path
+          name: id
+      responses:
+        '200':
+          description: Default Response
   /api/users/cookiePolicy:
     post:
       summary: Saves the cookie policies accepted by the user

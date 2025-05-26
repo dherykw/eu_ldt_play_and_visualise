@@ -1,6 +1,6 @@
 import { FastifyReply } from "fastify";
 import { beforeEach, describe, expect, test, vi } from "vitest";
-import { findMunicipalityById, insertMunicipalityBBDD, listMunicipalities } from "../../../src/services/municipality.service";
+import { deleteMunicipality, findMunicipalityById, insertMunicipalityBBDD, listMunicipalities } from "../../../src/services/municipality.service";
 import { Municipality } from '../../../src/models/municipality.model';
 import { DataSource } from '../../../src/models/dataSource.model';
 import { Op } from "sequelize";
@@ -99,5 +99,18 @@ describe('municipalityService', () => {
     const result = await findMunicipalityById('unknown');
 
     expect(result).toBeNull();
+  });
+
+  test('deleteMunicipality should delete the municipality', async () => {
+    const mockId = '1';
+
+    vi.spyOn(Municipality, 'destroy').mockResolvedValue(1);
+
+    const result = await deleteMunicipality(mockId);
+
+    expect(Municipality.destroy).toHaveBeenCalledTimes(1);
+    expect(Municipality.destroy).toHaveBeenCalledWith({
+      where: { id: mockId },
+    });
   });
 });

@@ -8,7 +8,7 @@ export const APP_ROUTES = {
 // Common/Base Breadcrumb Item Definitions
 export const BREADCRUMBS = {
   DATASOURCES: {
-    label: 'breadcrumb.datasources.home',
+    label: 'domains.datasources.home',
     path: APP_ROUTES.DATASOURCES,
   },
 } as const satisfies Record<string, Crumb>;

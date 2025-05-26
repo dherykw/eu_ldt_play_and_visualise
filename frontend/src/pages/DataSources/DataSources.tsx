@@ -1,88 +1,153 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Box, Typography } from '@mui/material';
+import { Box } from '@mui/material';
 import { useBreadcrumb } from '../../context/BreadcrumbContext';
 import { Crumb } from '../../config/interfaces';
 import { BREADCRUMBS } from '../../config/routes.const';
 import PageHeader from '../../components/Pages/PageHeader';
 import type { ActionButtonProps } from '../../components/Pages/PageHeader';
-import PVDialog from '../../components/PVDialog/PVDialog';
+import useList from '../../hooks/useList';
+// import { GetAllParams } from '../../services/api/IApiService';
+import { FetchApiService } from '../../services/api';
+import { DataSourceModel } from '../../models/datasources.model';
+import Filters, { FilterFields } from './Filters';
+import DataList from './DataList';
+import EmptyState from '../../components/Pages/NoRecords';
+import Mutations from './Mutations';
+import { DataSourceFormData } from './DataSourceForm';
+import LS from '../../config/localstates.const';
 
-const DataSources = function dataSources() {
+type LocalStateType = (typeof LS)[keyof typeof LS];
+const apiService = new FetchApiService('http://localhost:3000/api'); // @todo: Get from context
+
+interface DataSourcesProps {
+  defaultState?: LocalStateType;
+}
+
+const DataSources = function dataSourcesComponent({ defaultState }: DataSourcesProps) {
   const { t } = useTranslation();
   const { setBreadcrumbs } = useBreadcrumb();
+  const [currentFilters, setCurrentFilters] = useState({});
+  const [localState, setLocalState] = useState<LocalStateType>(defaultState || LS.REQUEST_LOAD);
   const [showFilters, setShowFilters] = useState(false);
-  const [dialogOpen, setDialogOpen] = useState(false);
+  const [dataSourceToEdit, setDataSourceToEdit] = useState<DataSourceModel | undefined>(undefined);
+  const [records, setRecords] = useState<DataSourceModel[]>([]);
+  // const [params] = useState<GetAllParams>({ limit: 10 }); // @todo: Set filters, pagination, etc
+  const {
+    data,
+    loading,
+    error: listError,
+    setTrigger,
+  } = useList<DataSourceModel>(apiService, 'datasources');
+
+  useEffect(() => {
+    if (localState === LS.REQUEST_LOAD) {
+      setTrigger(Date.now());
+    }
+  }, [localState, setTrigger]);
+
+  useEffect(() => {
+    setRecords(data);
+    if (data.length === 0) {
+      setLocalState(LS.EMPTY_VIEW);
+    } else {
+      setLocalState(LS.LIST_VIEW);
+    }
+  }, [data]);
+
+  useEffect(() => {
+    if (listError) {
+      setLocalState(LS.LOAD_ERROR);
+    }
+  }, [listError]);
+
+  const handleFiltersChange = (filters: FilterFields) => {
+    setCurrentFilters(filters);
+  };
+
+  useEffect(() => {
+    // console.log('datasources.currentFilters', currentFilters);
+  }, [currentFilters]);
 
   useEffect(() => {
     const crumbs: Crumb[] = [BREADCRUMBS.DATASOURCES];
     setBreadcrumbs(crumbs);
-  }, [setBreadcrumbs]);
+  }, []);
 
   const handleToggleFilters = () => {
     setShowFilters((prev) => !prev);
   };
 
   const handleNewDataSource = () => {
-    setDialogOpen(true);
+    setDataSourceToEdit(undefined);
+    setLocalState(LS.FORM_CREATE);
   };
 
-  const handleCloseDialog = () => {
-    setDialogOpen(false);
-  };
-
-  const pageActions: ActionButtonProps[] = [
-    {
-      label: t('dataSources.actions.newDataSourceButton', 'New Data Source'),
-      onClick: handleNewDataSource,
-      variant: 'contained',
-      color: 'primary',
+  const handleSaveDataSource = useCallback(
+    (formData: DataSourceFormData): void => {
+      console.log('handleSaveDataSource.Form Data Received:', formData);
     },
-  ];
+    [
+      /* dataSourceToEdit */
+    ],
+  );
+
+  const pageActions = useCallback(
+    (currentLocalState: LocalStateType): ActionButtonProps[] => {
+      const result: ActionButtonProps[] = [];
+      if (currentLocalState === LS.EMPTY_VIEW || currentLocalState === LS.LIST_VIEW) {
+        result.push({
+          label: t('domains.datasources.create'),
+          onClick: handleNewDataSource,
+          variant: 'contained',
+          color: 'primary',
+        });
+      }
+      return result;
+    },
+    [handleNewDataSource],
+  );
 
   return (
-    <Box>
+    <Box data-testid="datasources-container">
       <article className="main-page-article" data-testid="main-page-article">
         <PageHeader
           title={t(BREADCRUMBS.DATASOURCES.label)}
-          onToggleFilters={handleToggleFilters}
-          actions={pageActions}
+          onToggleFilters={localState === LS.LIST_VIEW ? handleToggleFilters : undefined}
+          actions={pageActions(localState)}
+          data-testid="datasources-page-header"
         />
-        {showFilters && (
-          <Box sx={{ p: 2, mb: 2 }}>
-            <Typography component="h2" variant="h6">
-              {t('dataSources.filters.title', 'Filters')}
-            </Typography>
-            <Typography>
-              {t('dataSources.filters.placeholder', 'Search and filter controls will go here...')}
-            </Typography>
-          </Box>
+        {localState === LS.LIST_VIEW && showFilters && (
+          <Filters onFiltersChange={handleFiltersChange} />
         )}
-        <Typography>
-          {t(
-            'dataSources.content.placeholder',
-            'Main content of the Data Sources page (e.g., the table) will go here...',
-          )}
-        </Typography>
-        <PVDialog
-          open={dialogOpen}
-          title={t('dataSources.dialog.title', 'New Data Source')}
-          content={t(
-            'dataSources.dialog.content',
-            'WIP: We are actively working on the implementation at this time',
-          )}
-          buttons={[
-            {
-              text: t('dataSources.dialog.buttons.ok', 'Ok'),
-              onClick: handleCloseDialog,
-              variant: 'contained',
-              autoFocus: true,
-            },
-          ]}
-        />
+        <p>WIP: {JSON.stringify({ listError, localState, records, loading })}</p>
+        {localState === LS.LIST_VIEW && (
+          <DataList data={records} data-testid="datasources-data-list" />
+        )}
+        {localState === LS.EMPTY_VIEW && (
+          <EmptyState
+            title={t('domains.datasources.no_data')}
+            description={t('domains.datasources.click_new')}
+            actionText={t('domains.datasources.create')}
+            onActionClick={() => setLocalState(LS.FORM_CREATE)}
+            minHeight="50vh"
+          />
+        )}
+        {(localState === LS.FORM_CREATE || localState === LS.FORM_EDIT) && (
+          <Mutations
+            recordToManage={dataSourceToEdit}
+            onFormSubmit={handleSaveDataSource}
+            onClosePanel={() => setLocalState(LS.REQUEST_LOAD)}
+            // isParentLoading={isMutationLoading}
+          />
+        )}
       </article>
     </Box>
   );
+};
+
+DataSources.defaultProps = {
+  defaultState: 'loading',
 };
 
 export default DataSources;

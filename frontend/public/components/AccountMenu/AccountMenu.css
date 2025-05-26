@@ -14,7 +14,7 @@
   vertical-align: middle;
 }
 .MuiButtonBase-root.MuiMenuItem-root:hover {
-  background-color: #D8E2FF;
+  background-color: #d8e2ff;
 }
 .MuiButtonBase-root.MuiMenuItem-root:hover .MuiListItemIcon-root .MuiSvgIcon-root {
   fill: #21272a;

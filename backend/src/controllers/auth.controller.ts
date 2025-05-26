@@ -1,70 +1,64 @@
-import {
-  getLoginUrlFromProvider,
-  getTokenFromCodeFlow,
-  getUserFromToken,
-} from '@services/auth.service';
-import { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
+import { FastifyReply, FastifyRequest } from 'fastify';
 import { constants as HTTP_CONSTANTS } from 'http2';
+import { AuthProvider } from '../interfaces/auth-provider.interface';
 
-export async function getUser(
-  request: FastifyRequest,
-  reply: FastifyReply,
-  server: FastifyInstance
-) {
-  const user = await getUserFromToken(server, request.cookies.access_token);
+import { IdentityManagementAuthProvider } from '../providers/identity-management.provider';
+import { KeycloakAuthProvider } from '../providers/keycloak-local.provider';
 
-  if (!user) {
+const authProvider: AuthProvider =
+  process.env.AUTH_PROVIDER === 'TOOL5'
+    ? new IdentityManagementAuthProvider()
+    : new KeycloakAuthProvider();
+
+export async function getUser(request: FastifyRequest, reply: FastifyReply) {
+  const accessToken = request.cookies.access_token;
+
+  if (!accessToken) {
     return reply
-      .status(HTTP_CONSTANTS.HTTP_STATUS_UNAUTHORIZED)
-      .send({ error: 'Unauthorized' });
+      .code(401)
+      .send({ error: 'Access token is missing or expired' });
   }
 
-  return reply.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send(user);
+  try {
+    const userInfo = await authProvider.getUserInfo(accessToken);
+
+    return reply.code(200).send(userInfo);
+  } catch (err: any) {
+    request.log.error({ err }, 'Error fetching user info');
+    return reply
+      .code(500)
+      .send({ error: 'Failed to fetch user info', detail: err.message });
+  }
 }
 
 export async function getLoginUrl(
   request: FastifyRequest,
-  reply: FastifyReply,
-  server: FastifyInstance
+  reply: FastifyReply
 ) {
   try {
-    return reply
-      .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
-      .send(await getLoginUrlFromProvider(request, reply, server));
-  } catch (error) {
-    request.log.error(error);
+    const loginUrl = await authProvider.getLoginUrl();
 
+    return reply.redirect(loginUrl);
+  } catch (error: any) {
+    request.log.error('Error generating login URL:', error);
     return reply
-      .status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR)
-      .send({ error: 'Authentication failed' });
+      .code(500)
+      .send({ error: 'Failed to generate login URL', detail: error.message });
   }
 }
 
-export async function callback(
-  request: FastifyRequest,
-  reply: FastifyReply,
-  server: FastifyInstance
-) {
+export async function callback(request: FastifyRequest, reply: FastifyReply) {
   const { code } = request.query as { code: string };
 
   if (!code) {
-    return reply
-      .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
-      .send({ error: 'No code provided' });
+    return reply.code(400).send({ error: 'Missing authorization code' });
   }
 
   try {
-    const tokenResponse = await getTokenFromCodeFlow(request, server);
+    const tokens = await authProvider.exchangeCodeForTokens(code);
 
-    reply.setCookie('access_token', tokenResponse.token.access_token, {
-      path: '/',
-      httpOnly: true,
-      secure: true,
-      sameSite: 'lax',
-    });
-
-    if (tokenResponse.token.id_token) {
-      reply.setCookie('id_token', tokenResponse.token.id_token, {
+    if (tokens.idToken) {
+      reply.setCookie('id_token', tokens.idToken, {
         path: '/',
         httpOnly: true,
         secure: true,
@@ -72,11 +66,8 @@ export async function callback(
       });
     }
 
-    reply.clearCookie('oauth2-code-verifier', { path: '/' });
-    reply.clearCookie('oauth2-redirect-state', { path: '/' });
-
-    if (tokenResponse.token.refresh_token) {
-      reply.setCookie('refresh_token', tokenResponse.token.refresh_token, {
+    if (tokens.accessToken) {
+      reply.setCookie('access_token', tokens.accessToken, {
         path: '/',
         httpOnly: true,
         secure: true,
@@ -84,13 +75,19 @@ export async function callback(
       });
     }
 
-    return reply.redirect(process.env.FRONTEND_URL ?? '');
-  } catch (error) {
-    request.log.error(error);
+    if (tokens.refreshToken) {
+      reply.setCookie('refresh_token', tokens.refreshToken, {
+        path: '/',
+        httpOnly: true,
+        secure: true,
+        sameSite: 'lax',
+      });
+    }
 
-    return reply
-      .status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR)
-      .send({ error: 'Authentication failed' });
+    return reply.redirect(process.env.FRONTEND_URL ?? '/');
+  } catch (err: any) {
+    request.log.error('Error exchanging authorization code for tokens:', err);
+    return reply.redirect(`${process.env.FRONTEND_URL}/500`);
   }
 }
 
@@ -104,46 +101,26 @@ export async function refreshToken(
       return reply.status(401).send({ error: 'No refresh token found' });
     }
 
-    const tokenEndpoint = process.env.OAUTH2_TOKEN_URL!;
-    const clientId = process.env.OAUTH2_CLIENT_ID;
-    const clientSecret = process.env.OAUTH2_CLIENT_SECRET;
+    const tokens = await authProvider.refreshToken(refreshTokenCookie);
 
-    if (!clientId || !clientSecret) {
-      return reply
-        .status(500)
-        .send({ error: 'OAuth2 client ID or secret is missing' });
-    }
-
-    const body = new URLSearchParams({
-      grant_type: 'refresh_token',
-      refresh_token: refreshTokenCookie,
-      client_id: clientId,
-      client_secret: clientSecret,
-    });
-
-    const response = await fetch(tokenEndpoint, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/x-www-form-urlencoded',
-      },
-      body: body.toString(),
-    });
-
-    if (!response.ok) {
-      throw new Error('Failed to refresh token');
-    }
-
-    const tokenResponse = await response.json();
-
-    reply.setCookie('access_token', tokenResponse.access_token, {
+    reply.setCookie('access_token', tokens.accessToken, {
       path: '/',
       httpOnly: true,
       secure: true,
       sameSite: 'lax',
     });
 
-    if (tokenResponse.refresh_token) {
-      reply.setCookie('refresh_token', tokenResponse.refresh_token, {
+    if (tokens.refreshToken) {
+      reply.setCookie('refresh_token', tokens.refreshToken, {
+        path: '/',
+        httpOnly: true,
+        secure: true,
+        sameSite: 'lax',
+      });
+    }
+
+    if (tokens.idToken) {
+      reply.setCookie('id_token', tokens.idToken, {
         path: '/',
         httpOnly: true,
         secure: true,
@@ -154,87 +131,54 @@ export async function refreshToken(
     return reply
       .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
       .send({ message: 'Token refreshed' });
-  } catch (error) {
+  } catch (error: any) {
     request.log.error(error);
     return reply
       .status(HTTP_CONSTANTS.HTTP_STATUS_UNAUTHORIZED)
-      .send({ error: 'Failed to refresh token' });
+      .send({ error: 'Failed to refresh token', detail: error.message });
   }
 }
 
-export async function logout(
-  request: FastifyRequest,
-  reply: FastifyReply,
-  server: FastifyInstance
-) {
+export async function logout(request: FastifyRequest, reply: FastifyReply) {
   const idToken = request.cookies.id_token;
 
-  const keycloakIssuer = process.env.OAUTH2_OAUTH_ISSUER!;
-  const clientId = process.env.OAUTH2_CLIENT_ID!;
-  const clientSecret = process.env.OAUTH2_CLIENT_SECRET!;
-
-  if (idToken) {
-    const body = new URLSearchParams({
-      client_id: clientId,
-      client_secret: clientSecret,
-      id_token_hint: idToken,
-    });
-
-    try {
-      const response = await fetch(
-        `${keycloakIssuer}/protocol/openid-connect/logout`,
-        {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/x-www-form-urlencoded',
-          },
-          body,
-        }
-      );
-
-      if (!response.ok) {
-        request.log.warn(
-          `Failure to revoke token: ${response.status} ${response.statusText}`
-        );
-
-        return reply
-          .status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR)
-          .send({
-            error: 'Error revoking session, please try again later.',
-          });
-      }
-    } catch (err) {
-      request.log.error('Error logging out', err);
-
-      return reply
-        .status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR)
-        .send({
-          error: 'Error logging out, please try again later.',
-        });
-    }
+  if (!idToken) {
+    return reply
+      .status(400)
+      .send({ error: 'ID token is missing, cannot log out' });
   }
 
-  reply.clearCookie('access_token', {
-    path: '/',
-    httpOnly: true,
-    secure: true,
-    sameSite: 'lax',
-  });
+  try {
+    await authProvider.logout(idToken);
 
-  reply.clearCookie('refresh_token', {
-    path: '/',
-    httpOnly: true,
-    secure: true,
-    sameSite: 'lax',
-  });
+    reply.clearCookie('access_token', {
+      path: '/',
+      httpOnly: true,
+      secure: true,
+      sameSite: 'lax',
+    });
 
-  reply.clearCookie('id_token', {
-    path: '/',
-    httpOnly: true,
-    secure: true,
-    sameSite: 'lax',
-  });
+    reply.clearCookie('refresh_token', {
+      path: '/',
+      httpOnly: true,
+      secure: true,
+      sameSite: 'lax',
+    });
 
-  const loginUrl = await server.oauth2.generateAuthorizationUri(request, reply);
-  return reply.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send(loginUrl);
+    reply.clearCookie('id_token', {
+      path: '/',
+      httpOnly: true,
+      secure: true,
+      sameSite: 'lax',
+    });
+
+    return reply
+      .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
+      .send({ message: 'Logged out successfully' });
+  } catch (err: any) {
+    request.log.error('Error logging out:', err);
+    return reply
+      .status(500)
+      .send({ error: 'Failed to log out', detail: err.message });
+  }
 }

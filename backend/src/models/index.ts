@@ -2,8 +2,8 @@ import { Sequelize } from 'sequelize/types';
 import { Municipality } from './municipality.model';
 import { DataLayer } from './dataLayer.model';
 import { Map } from './map.model';
-import { CookiePolicy } from './cookiePolicy.model';
-import { Cookie } from './cookie.model';
+// import { CookiePolicy } from './cookiePolicy.model';
+// import { Cookie } from './cookie.model';
 import { DatalayerScope } from './dataLayerScope.model';
 import { DataSource } from './dataSource.model';
 import { MapDatalayer } from './mapDatalayer.model';
@@ -15,8 +15,8 @@ import { SourceConfiguration } from './sourceConfiguration.model';
 import { UserMunicipality } from './userMunicipality.model';
 
 export const models = {
-  Cookie,
-  CookiePolicy,
+  // Cookie,
+  // CookiePolicy,
   DataLayer,
   DatalayerScope,
   DataSource,

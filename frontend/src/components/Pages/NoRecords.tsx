@@ -1,0 +1,83 @@
+import React from 'react';
+import Box from '@mui/material/Box';
+import Typography from '@mui/material/Typography';
+import Button from '@mui/material/Button';
+import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
+
+interface NoRecordsProps {
+  icon?: React.ReactNode | null;
+  title: string;
+  description?: string;
+  actionText?: string;
+  onActionClick?: () => void;
+  minHeight?: string | number;
+}
+
+function NoRecords({
+  icon,
+  title,
+  description,
+  actionText,
+  onActionClick,
+  minHeight,
+}: NoRecordsProps) {
+  return (
+    <Box
+      sx={{
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        justifyContent: 'center',
+        textAlign: 'center',
+        p: 3,
+        minHeight,
+      }}
+    >
+      {icon}
+
+      <Typography variant="h6" component="p" data-testid="no-records-title" sx={{ mb: 1 }}>
+        {title}
+      </Typography>
+
+      {description && description.length > 0 && (
+        <Typography
+          variant="body1"
+          color="text.secondary"
+          data-testid="no-records-description"
+          sx={{ mb: actionText && actionText.length > 0 && onActionClick ? 3 : 0 }}
+        >
+          {description}
+        </Typography>
+      )}
+
+      {actionText && actionText.length > 0 && onActionClick && (
+        <Button
+          variant="contained"
+          color="primary"
+          data-testid="no-records-action"
+          onClick={onActionClick}
+        >
+          {actionText}
+        </Button>
+      )}
+    </Box>
+  );
+}
+
+NoRecords.defaultProps = {
+  icon: (
+    <InfoOutlinedIcon
+      sx={{
+        fontSize: '2.5rem',
+        mb: 2,
+        color: 'action.active',
+      }}
+    />
+  ),
+  description: '',
+  actionText: '',
+  onActionClick: () => {},
+  minHeight: '400px',
+};
+
+export default NoRecords;

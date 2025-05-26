@@ -17,7 +17,7 @@ describe('municipalityRoutes', () => {
           name: req.body.name,
           region: req.body.region,
           geographicalBoundary: req.body.geographicalBoundary,
-          dataSources: req.body.dataSources.map((id: string) => ({
+          dataSources: (req.body.dataSources ?? []).map((id: string) => ({
             id,
             name: `Source for ${id}`,
           })),

@@ -15,11 +15,10 @@ import DataList from './DataList';
 import EmptyState from '../../components/Pages/NoRecords';
 import Mutations from './Mutations';
 import { DataSourceFormData } from './DataSourceForm';
+import LS from '../../config/localstates.const';
 
+type LocalStateType = (typeof LS)[keyof typeof LS];
 const apiService = new FetchApiService('http://localhost:3000/api'); // @todo: Get from context
-
-const LOCAL_STATES = ['no_records', 'list', 'create'] as const;
-type LocalStateType = (typeof LOCAL_STATES)[number];
 
 interface DataSourcesProps {
   defaultState?: LocalStateType;
@@ -29,11 +28,38 @@ const DataSources = function dataSourcesComponent({ defaultState }: DataSourcesP
   const { t } = useTranslation();
   const { setBreadcrumbs } = useBreadcrumb();
   const [currentFilters, setCurrentFilters] = useState({});
-  const [localState, setLocalState] = useState<LocalStateType>(defaultState || 'no_records');
+  const [localState, setLocalState] = useState<LocalStateType>(defaultState || LS.REQUEST_LOAD);
   const [showFilters, setShowFilters] = useState(false);
   const [dataSourceToEdit, setDataSourceToEdit] = useState<DataSourceModel | undefined>(undefined);
+  const [records, setRecords] = useState<DataSourceModel[]>([]);
   // const [params] = useState<GetAllParams>({ limit: 10 }); // @todo: Set filters, pagination, etc
-  const { data: dataSources } = useList<DataSourceModel>(apiService, 'datasources');
+  const {
+    data,
+    loading,
+    error: listError,
+    setTrigger,
+  } = useList<DataSourceModel>(apiService, 'datasources');
+
+  useEffect(() => {
+    if (localState === LS.REQUEST_LOAD) {
+      setTrigger(Date.now());
+    }
+  }, [localState, setTrigger]);
+
+  useEffect(() => {
+    setRecords(data);
+    if (data.length === 0) {
+      setLocalState(LS.EMPTY_VIEW);
+    } else {
+      setLocalState(LS.LIST_VIEW);
+    }
+  }, [data]);
+
+  useEffect(() => {
+    if (listError) {
+      setLocalState(LS.LOAD_ERROR);
+    }
+  }, [listError]);
 
   const handleFiltersChange = (filters: FilterFields) => {
     setCurrentFilters(filters);
@@ -54,7 +80,7 @@ const DataSources = function dataSourcesComponent({ defaultState }: DataSourcesP
 
   const handleNewDataSource = () => {
     setDataSourceToEdit(undefined);
-    setLocalState('create');
+    setLocalState(LS.FORM_CREATE);
   };
 
   const handleSaveDataSource = useCallback(
@@ -66,42 +92,52 @@ const DataSources = function dataSourcesComponent({ defaultState }: DataSourcesP
     ],
   );
 
-  const pageActions: ActionButtonProps[] = [
-    {
-      label: t('domains.datasources.create'),
-      onClick: handleNewDataSource,
-      variant: 'contained',
-      color: 'primary',
+  const pageActions = useCallback(
+    (currentLocalState: LocalStateType): ActionButtonProps[] => {
+      const result: ActionButtonProps[] = [];
+      if (currentLocalState === LS.EMPTY_VIEW || currentLocalState === LS.LIST_VIEW) {
+        result.push({
+          label: t('domains.datasources.create'),
+          onClick: handleNewDataSource,
+          variant: 'contained',
+          color: 'primary',
+        });
+      }
+      return result;
     },
-  ];
+    [handleNewDataSource],
+  );
 
   return (
     <Box data-testid="datasources-container">
       <article className="main-page-article" data-testid="main-page-article">
         <PageHeader
           title={t(BREADCRUMBS.DATASOURCES.label)}
-          onToggleFilters={localState === 'list' ? handleToggleFilters : undefined}
-          actions={pageActions}
+          onToggleFilters={localState === LS.LIST_VIEW ? handleToggleFilters : undefined}
+          actions={pageActions(localState)}
           data-testid="datasources-page-header"
         />
-        {localState === 'list' && showFilters && <Filters onFiltersChange={handleFiltersChange} />}
-        {localState === 'list' && (
-          <DataList data={dataSources} data-testid="datasources-data-list" />
+        {localState === LS.LIST_VIEW && showFilters && (
+          <Filters onFiltersChange={handleFiltersChange} />
         )}
-        {localState === 'no_records' && (
+        <p>WIP: {JSON.stringify({ listError, localState, records, loading })}</p>
+        {localState === LS.LIST_VIEW && (
+          <DataList data={records} data-testid="datasources-data-list" />
+        )}
+        {localState === LS.EMPTY_VIEW && (
           <EmptyState
             title={t('domains.datasources.no_data')}
             description={t('domains.datasources.click_new')}
             actionText={t('domains.datasources.create')}
-            onActionClick={() => setLocalState('list')}
+            onActionClick={() => setLocalState(LS.FORM_CREATE)}
             minHeight="50vh"
           />
         )}
-        {localState === 'create' && (
+        {(localState === LS.FORM_CREATE || localState === LS.FORM_EDIT) && (
           <Mutations
             recordToManage={dataSourceToEdit}
             onFormSubmit={handleSaveDataSource}
-            onClosePanel={() => setLocalState('no_records')} // @wip: no_records or list
+            onClosePanel={() => setLocalState(LS.REQUEST_LOAD)}
             // isParentLoading={isMutationLoading}
           />
         )}

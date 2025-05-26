@@ -4,6 +4,7 @@ import { BreadcrumbProvider } from '../../../../../src/context/BreadcrumbContext
 import useList from '../../../../../src/hooks/useList';
 import { DataSourceModel } from '../../../../../src/models/datasources.model';
 import { BREADCRUMBS } from '../../../../../src/config/routes.const';
+import LOCAL_STATES_BASE from '../../../../../src/config/localstates.const';
 
 jest.mock('../../../../../src/hooks/useList');
 
@@ -27,6 +28,7 @@ describe('DataSources component', () => {
       loading: false,
       error: null,
       getAll: jest.fn(),
+      setTrigger: jest.fn(),
     });
   });
 
@@ -49,7 +51,7 @@ describe('DataSources component', () => {
     expect(mockSetBreadcrumbs).toHaveBeenCalledWith([BREADCRUMBS.DATASOURCES]);
   });
 
-  it('should render no records state', () => {
+  it('should render EMPTY_VIEW state', () => {
     (useList as jest.Mock).mockReturnValue({
       data: [],
       loading: false,
@@ -59,7 +61,7 @@ describe('DataSources component', () => {
 
     render(
       <BreadcrumbProvider>
-        <DataSources defaultState="no_records" />
+        <DataSources defaultState={LOCAL_STATES_BASE.EMPTY_VIEW} />
       </BreadcrumbProvider>,
     );
 
@@ -67,9 +69,16 @@ describe('DataSources component', () => {
   });
 
   it('should toggle filters when the filter button is clicked', async () => {
+    (useList as jest.Mock).mockReturnValue({
+      data: [{ id: '1', name: 'Test Data Source' }],
+      loading: false,
+      error: null,
+      getAll: jest.fn(),
+    });
+
     render(
       <BreadcrumbProvider>
-        <DataSources defaultState="list" />
+        <DataSources defaultState={LOCAL_STATES_BASE.LIST_VIEW} />
       </BreadcrumbProvider>,
     );
     const filterButton = screen.getByRole('button', { name: 'toggle filters' });
@@ -81,9 +90,16 @@ describe('DataSources component', () => {
   });
 
   it('should render the filter section when showFilters is true', () => {
+    (useList as jest.Mock).mockReturnValue({
+      data: [{ id: '1', name: 'Test Data Source' }],
+      loading: false,
+      error: null,
+      getAll: jest.fn(),
+    });
+
     render(
       <BreadcrumbProvider>
-        <DataSources defaultState="list" />
+        <DataSources defaultState={LOCAL_STATES_BASE.LIST_VIEW} />
       </BreadcrumbProvider>,
     );
     const filterButton = screen.getByRole('button', { name: 'toggle filters' });
@@ -95,7 +111,7 @@ describe('DataSources component', () => {
   it('should not render the filter section when showFilters is false', () => {
     render(
       <BreadcrumbProvider>
-        <DataSources defaultState="list" />
+        <DataSources defaultState={LOCAL_STATES_BASE.LIST_VIEW} />
       </BreadcrumbProvider>,
     );
     expect(screen.queryByText('dataSources.filters.title')).not.toBeInTheDocument();
@@ -127,7 +143,7 @@ describe('DataSources component', () => {
 
     render(
       <BreadcrumbProvider>
-        <DataSources defaultState="list" />
+        <DataSources defaultState={LOCAL_STATES_BASE.LIST_VIEW} />
       </BreadcrumbProvider>,
     );
 
@@ -144,5 +160,24 @@ describe('DataSources component', () => {
 
     expect(screen.getByTestId('datasources-container')).toBeInTheDocument();
     expect(screen.getByTestId('main-page-article')).toBeInTheDocument();
+  });
+
+  it('should display the error message when useList returns an error', () => {
+    const mockError = { code: '500', message: 'Failed to fetch data' };
+    (useList as jest.Mock).mockReturnValue({
+      data: [],
+      loading: false,
+      error: mockError,
+      getAll: jest.fn(),
+      setTrigger: jest.fn(),
+    });
+
+    render(
+      <BreadcrumbProvider>
+        <DataSources defaultState={LOCAL_STATES_BASE.LIST_VIEW} />
+      </BreadcrumbProvider>,
+    );
+
+    expect(screen.getByText(new RegExp(mockError.message))).toBeInTheDocument();
   });
 });

@@ -1,0 +1,12 @@
+.data-grid-table {
+  .MuiDataGrid-columnHeader {
+    background-color: #e0e0e0 !important;
+  }
+  .MuiDataGrid-columnHeaderTitle {
+    font-weight: 700 !important;
+  }
+  .alignRight {
+    justify-content: flex-end !important;
+    display: flex !important;
+  }
+}

@@ -1,6 +1,6 @@
 swagger: '2.0'
 info:
-  version: 9.5.1
+  version: 9.5.0
   title: '@fastify/swagger'
 definitions: {}
 paths:
@@ -460,6 +460,169 @@ paths:
                   - acceptance_datetime
   /api/cookies:
     get:
+      responses:
+        '200':
+          description: Default Response
+  /api/datasources:
+    get:
+      parameters:
+        - type: string
+          required: false
+          in: query
+          name: name
+        - type: string
+          required: false
+          in: query
+          name: municipalityId
+      responses:
+        '200':
+          description: Default Response
+    post:
+      summary: DataSource management
+      description: Schema for managing data sources
+      tags:
+        - DataSource
+      parameters:
+        - name: body
+          in: body
+          schema:
+            type: object
+            properties:
+              name:
+                type: string
+                minLength: 1
+                description: Name of the datasource
+              municipalities:
+                type: array
+                items:
+                  type: string
+                  format: uuid
+                description: List of municipality IDs
+              dataLayers:
+                type: array
+                items:
+                  type: string
+                  format: uuid
+                description: List of data layer IDs
+              description:
+                type: string
+                description: Optional description
+              type:
+                type: string
+                enum:
+                  - SQL
+                  - API
+                  - CSV
+                  - EXCEL
+                  - DATABASE
+                description: Type of datasource
+              connection:
+                type: object
+                properties:
+                  url:
+                    type: string
+                    format: uri
+                    description: Connection URL
+                  username:
+                    type: string
+                    description: Connection username
+                  password:
+                    type: string
+                    description: Connection password
+                required:
+                  - url
+            required:
+              - name
+              - type
+              - connection
+      responses:
+        '200':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              success:
+                type: boolean
+              data:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+                  name:
+                    type: string
+                  municipalities:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          format: uuid
+                        name:
+                          type: string
+                  dataLayers:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          format: uuid
+                        name:
+                          type: string
+            required:
+              - success
+              - data
+        '400':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+              - details
+        '404':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+            required:
+              - error
+        '500':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+              - details
+  /api/datasources/{id}:
+    get:
+      parameters:
+        - type: string
+          required: true
+          in: path
+          name: id
+      responses:
+        '200':
+          description: Default Response
+    put:
+      parameters:
+        - type: string
+          required: true
+          in: path
+          name: id
       responses:
         '200':
           description: Default Response

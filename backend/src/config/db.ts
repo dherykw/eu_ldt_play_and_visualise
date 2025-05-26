@@ -2,6 +2,7 @@ import { Dialect, Sequelize } from 'sequelize';
 import dotenv from 'dotenv';
 import pg from 'pg';
 import { initializeUmzug } from './umzug';
+import { initializeModels } from '../models';
 
 dotenv.config();
 
@@ -85,16 +86,29 @@ export async function setupDB(): Promise<void> {
     .then(async () => {
       // eslint-disable-next-line no-console
       console.log('Database Connection has been established successfully.');
+      
+      // Inicializar todos los modelos
+      initializeModels(sequelize);
+      
+      // Ejecutar migraciones
       await runMigrations();
 
+      // Sincronizar modelos con la base de datos
       await sequelize
         .sync({ force: false })
-        .then(() => {})
+        .then(() => {
+          // eslint-disable-next-line no-console
+          console.log('Models synchronized successfully.');
+        })
         .catch((err: any) => {
+          // eslint-disable-next-line no-console
+          console.error('Error synchronizing models:', err);
           return err;
         });
     })
     .catch((err: any) => {
+      // eslint-disable-next-line no-console
+      console.error('Unable to connect to the database:', err);
       return err;
     });
 }

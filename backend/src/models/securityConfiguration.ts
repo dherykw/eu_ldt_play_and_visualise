@@ -1,12 +1,13 @@
 import SequelizePkg, { Optional } from 'sequelize';
 import { BaseModel } from './base.model';
+import { SecurityType } from '../types/dataSource.types';
 
 const { DataTypes } = SequelizePkg;
 
 interface SecurityConfigurationAttributes {
   id: string;
   datasource_id: string;
-  security_type_id: string;
+  security_type_id: SecurityType;  // Changed to SecurityType enum
   auth_server: string;
   client_id: string;
   client_secret: string;
@@ -22,17 +23,17 @@ export class SecurityConfiguration
   >
   implements SecurityConfigurationAttributes
 {
-  public id!: string;
+  declare id: string;
 
-  public datasource_id!: string;
+  declare datasource_id: string;
 
-  public security_type_id!: string;
+  declare security_type_id: SecurityType;
 
-  public auth_server!: string;
+  declare auth_server: string;
 
-  public client_id!: string;
+  declare client_id: string;
 
-  public client_secret!: string;
+  declare client_secret: string;
 
   static initialize(sequelize: SequelizePkg.Sequelize) {
     SecurityConfiguration.init(
@@ -47,7 +48,7 @@ export class SecurityConfiguration
           allowNull: false,
         },
         security_type_id: {
-          type: DataTypes.UUID,
+          type: DataTypes.ENUM(...Object.values(SecurityType)),
           allowNull: false,
         },
         auth_server: {
@@ -75,10 +76,6 @@ export class SecurityConfiguration
     SecurityConfiguration.belongsTo(models.DataSource, {
       foreignKey: 'datasource_id',
       as: 'datasource',
-    });
-    SecurityConfiguration.belongsTo(models.SecurityType, {
-      foreignKey: 'security_type_id',
-      as: 'security_type',
     });
   }
 }

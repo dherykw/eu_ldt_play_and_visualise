@@ -11,9 +11,7 @@ import { MapPlot } from './mapPlot.model';
 import { Plot } from './plot.model';
 import { Report } from './report.model';
 import { SecurityConfiguration } from './securityConfiguration';
-import { SecurityType } from './securityType.model';
 import { SourceConfiguration } from './sourceConfiguration.model';
-import { SourceType } from './sourceType.model';
 import { UserMunicipality } from './userMunicipality.model';
 
 export const models = {
@@ -29,9 +27,7 @@ export const models = {
   Plot,
   Report,
   SecurityConfiguration,
-  SecurityType,
   SourceConfiguration,
-  SourceType,
   UserMunicipality,
 };
 

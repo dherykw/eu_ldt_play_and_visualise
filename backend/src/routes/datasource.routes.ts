@@ -1,49 +1,44 @@
-import { createDataSource, updateDataSource, listDataSources, getDataSourceById } from '../controllers/datasource.controller';
+import { createDataSource, listDataSources, getDataSourceById, deleteDataSource } from '../controllers/datasource.controller';
 import { FastifyInstance } from 'fastify';
-import { DataSourceSchema } from '@schemas/auth/datasource.schema';
+import { 
+  DataSourceSchema, 
+  listResponseSchema,
+  singleResponseSchema,
+  deleteDataSourceSchema
+} from '@schemas/datasource.schema'
 
 export async function datasourceRoutes(server: FastifyInstance) {
-    // Route to list all datasources with optional filtering
-    server.get('/datasources', {
+    // Route to list all data sources
+    server.get('/dataSources', {
       schema: {
-        querystring: {
-          type: 'object',
-          properties: {
-            name: { type: 'string' },
-            municipalityId: { type: 'string' }
-          }
-        }
+        ...listResponseSchema,
+        tags: ['DataSources'],
+        summary: 'List all data sources',
+        description: 'Returns a list of all configured data sources',
       }
     }, listDataSources);
 
-    // Route to get a datasource by ID
-    server.get('/datasources/:id', {
+    // Route to get a data source by ID
+    server.get('/dataSources/:dataSourceId', {
       schema: {
-        params: {
-          type: 'object',
-          required: ['id'],
-          properties: {
-            id: { type: 'string' }
-          }
-        }
+        ...singleResponseSchema,
+        tags: ['DataSources'],
+        summary: 'Get a data source by ID',
+        description: 'Returns the details of a specific data source by its ID',
       }
     }, getDataSourceById);
 
-    // Route to create a new datasource
-    server.post('/datasources', {
-      schema: DataSourceSchema
+    // Route to create a new data source
+    server.post('/dataSources', {
+      schema: {
+        ...DataSourceSchema,
+        summary: 'Create a new data source',
+        description: 'Creates a new data source with the provided configuration'
+      }
     }, createDataSource);
 
-    // Route to update an existing datasource
-    server.put('/datasources/:id', {
-      schema: {
-        params: {
-          type: 'object',
-          required: ['id'],
-          properties: {
-            id: { type: 'string' }
-          }
-        }
-      }
-    }, updateDataSource);
+    // Route to delete a data source by ID
+    server.delete('/dataSources/:dataSourceId', {
+      schema: deleteDataSourceSchema
+    }, deleteDataSource);
 }

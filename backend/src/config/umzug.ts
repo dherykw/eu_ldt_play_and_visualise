@@ -5,7 +5,7 @@ import { Sequelize } from 'sequelize';
 export function initializeUmzug(sequelize: Sequelize) {
   const umzug = new Umzug({
     migrations: {
-      glob: 'migrations/*.ts',
+      glob: 'src/migrations/*.ts',
     },
     context: sequelize,
     storage: new SequelizeStorage({ sequelize }),

@@ -1,8 +1,6 @@
 import { DataTypes, QueryInterface } from 'sequelize';
 
-export const up = async ({ context }: { context: QueryInterface }) => {
-    await context.dropTable('dummy');
-    
+export const up = async ({ context }: { context: QueryInterface }) => {    
     // Create tables for all models
     
     // Municipality table
@@ -423,6 +421,10 @@ export const up = async ({ context }: { context: QueryInterface }) => {
     // Add foreign key constraints
     
     // Cookie policy constraints
+    await context.sequelize.query(
+        `ALTER TABLE cookie_policy
+        DROP CONSTRAINT IF EXISTS "cookie_policy_cookie_fk";`
+    );
     await context.addConstraint('cookie_policy', {
         fields: ['cookie_id'],
         type: 'foreign key',
@@ -435,6 +437,10 @@ export const up = async ({ context }: { context: QueryInterface }) => {
         onUpdate: 'CASCADE'
     });
     
+    await context.sequelize.query(
+        `ALTER TABLE cookie_policy
+        DROP CONSTRAINT IF EXISTS "cookie_policy_municipality_fk";`
+    );
     await context.addConstraint('cookie_policy', {
         fields: ['municipality_id'],
         type: 'foreign key',
@@ -448,6 +454,10 @@ export const up = async ({ context }: { context: QueryInterface }) => {
     });
     
     // User-Municipality constraints
+    await context.sequelize.query(
+        `ALTER TABLE user_municipality
+        DROP CONSTRAINT IF EXISTS "user_municipality_municipality_fk";`
+    );
     await context.addConstraint('user_municipality', {
         fields: ['municipality_id'],
         type: 'foreign key',
@@ -461,6 +471,10 @@ export const up = async ({ context }: { context: QueryInterface }) => {
     });
     
     // Municipality-DataSource constraints
+    await context.sequelize.query(
+        `ALTER TABLE municipality_datasource
+        DROP CONSTRAINT IF EXISTS "municipality_datasource_municipality_fk";`
+    );
     await context.addConstraint('municipality_datasource', {
         fields: ['municipality_id'],
         type: 'foreign key',
@@ -473,6 +487,10 @@ export const up = async ({ context }: { context: QueryInterface }) => {
         onUpdate: 'CASCADE'
     });
     
+    await context.sequelize.query(
+        `ALTER TABLE municipality_datasource
+        DROP CONSTRAINT IF EXISTS "municipality_datasource_datasource_fk";`
+    );
     await context.addConstraint('municipality_datasource', {
         fields: ['datasource_id'],
         type: 'foreign key',
@@ -486,6 +504,10 @@ export const up = async ({ context }: { context: QueryInterface }) => {
     });
     
     // DataLayer constraints
+    await context.sequelize.query(
+        `ALTER TABLE datalayer
+        DROP CONSTRAINT IF EXISTS "datalayer_datasource_fk";`
+    );
     await context.addConstraint('datalayer', {
         fields: ['datasource_id'],
         type: 'foreign key',
@@ -498,6 +520,10 @@ export const up = async ({ context }: { context: QueryInterface }) => {
         onUpdate: 'CASCADE'
     });
     
+    await context.sequelize.query(
+        `ALTER TABLE datalayer
+        DROP CONSTRAINT IF EXISTS "datalayer_datalayer_scope_fk";`
+    );
     await context.addConstraint('datalayer', {
         fields: ['scope_id'],
         type: 'foreign key',
@@ -510,19 +536,27 @@ export const up = async ({ context }: { context: QueryInterface }) => {
         onUpdate: 'CASCADE'
     });
     
-    await context.addConstraint('datalayer', {
-        fields: ['owner_id'],
-        type: 'foreign key',
-        name: 'datalayer_user_municipality_fk',
-        references: {
-            table: 'user_municipality',
-            field: 'user_id'
-        },
-        onDelete: 'CASCADE',
-        onUpdate: 'CASCADE'
-    });
+    await context.sequelize.query(
+        `ALTER TABLE datalayer
+        DROP CONSTRAINT IF EXISTS "datalayer_user_municipality_fk";`
+    );
+    // await context.addConstraint('datalayer', {
+    //     fields: ['owner_id'],
+    //     type: 'foreign key',
+    //     name: 'datalayer_user_municipality_fk',
+    //     references: {
+    //         table: 'user_municipality',
+    //         field: 'user_id'
+    //     },
+    //     onDelete: 'CASCADE',
+    //     onUpdate: 'CASCADE'
+    // });
     
     // DatalayerScope constraints
+    await context.sequelize.query(
+        `ALTER TABLE datalayer_scope
+        DROP CONSTRAINT IF EXISTS "datalayer_scope_municipality_fk";`
+    );
     await context.addConstraint('datalayer_scope', {
         fields: ['municipality_id'],
         type: 'foreign key',
@@ -536,19 +570,27 @@ export const up = async ({ context }: { context: QueryInterface }) => {
     });
     
     // Map constraints
-    await context.addConstraint('map', {
-        fields: ['owner_id'],
-        type: 'foreign key',
-        name: 'map_user_municipality_fk',
-        references: {
-            table: 'user_municipality',
-            field: 'user_id'
-        },
-        onDelete: 'CASCADE',
-        onUpdate: 'CASCADE'
-    });
+    await context.sequelize.query(
+        `ALTER TABLE map
+        DROP CONSTRAINT IF EXISTS "map_user_municipality_fk";`
+    );
+    // await context.addConstraint('map', {
+    //     fields: ['owner_id'],
+    //     type: 'foreign key',
+    //     name: 'map_user_municipality_fk',
+    //     references: {
+    //         table: 'user_municipality',
+    //         field: 'user_id'
+    //     },
+    //     onDelete: 'CASCADE',
+    //     onUpdate: 'CASCADE'
+    // });
     
     // Map-Datalayer constraints
+    await context.sequelize.query(
+        `ALTER TABLE map_datalayer
+        DROP CONSTRAINT IF EXISTS "map_datalayer_map_fk";`
+    );
     await context.addConstraint('map_datalayer', {
         fields: ['map_id'],
         type: 'foreign key',
@@ -561,6 +603,10 @@ export const up = async ({ context }: { context: QueryInterface }) => {
         onUpdate: 'CASCADE'
     });
     
+    await context.sequelize.query(
+        `ALTER TABLE map_datalayer
+        DROP CONSTRAINT IF EXISTS "map_datalayer_datalayer_fk";`
+    );
     await context.addConstraint('map_datalayer', {
         fields: ['datalayer_id'],
         type: 'foreign key',
@@ -574,6 +620,10 @@ export const up = async ({ context }: { context: QueryInterface }) => {
     });
     
     // Plot constraints
+    await context.sequelize.query(
+        `ALTER TABLE plot
+        DROP CONSTRAINT IF EXISTS "plot_datalayer_fk";`
+    );
     await context.addConstraint('plot', {
         fields: ['data_layer_id'],
         type: 'foreign key',
@@ -586,19 +636,27 @@ export const up = async ({ context }: { context: QueryInterface }) => {
         onUpdate: 'CASCADE'
     });
     
-    await context.addConstraint('plot', {
-        fields: ['owner_id'],
-        type: 'foreign key',
-        name: 'plot_user_municipality_fk',
-        references: {
-            table: 'user_municipality',
-            field: 'user_id'
-        },
-        onDelete: 'CASCADE',
-        onUpdate: 'CASCADE'
-    });
+    await context.sequelize.query(
+        `ALTER TABLE plot
+        DROP CONSTRAINT IF EXISTS "plot_user_municipality_fk";`
+    );
+    // await context.addConstraint('plot', {
+    //     fields: ['owner_id'],
+    //     type: 'foreign key',
+    //     name: 'plot_user_municipality_fk',
+    //     references: {
+    //         table: 'user_municipality',
+    //         field: 'user_id'
+    //     },
+    //     onDelete: 'CASCADE',
+    //     onUpdate: 'CASCADE'
+    // });
     
     // Map-Plot constraints
+    await context.sequelize.query(
+        `ALTER TABLE map_plot
+        DROP CONSTRAINT IF EXISTS "map_plot_map_fk";`
+    );
     await context.addConstraint('map_plot', {
         fields: ['map_id'],
         type: 'foreign key',
@@ -611,6 +669,10 @@ export const up = async ({ context }: { context: QueryInterface }) => {
         onUpdate: 'CASCADE'
     });
     
+    await context.sequelize.query(
+        `ALTER TABLE map_plot
+        DROP CONSTRAINT IF EXISTS "map_plot_plot_fk";`
+    );
     await context.addConstraint('map_plot', {
         fields: ['plot_id'],
         type: 'foreign key',
@@ -624,6 +686,10 @@ export const up = async ({ context }: { context: QueryInterface }) => {
     });
     
     // Report constraints
+    await context.sequelize.query(
+        `ALTER TABLE report
+        DROP CONSTRAINT IF EXISTS "report_map_fk";`
+    );
     await context.addConstraint('report', {
         fields: ['map_id'],
         type: 'foreign key',
@@ -636,19 +702,27 @@ export const up = async ({ context }: { context: QueryInterface }) => {
         onUpdate: 'CASCADE'
     });
     
-    await context.addConstraint('report', {
-        fields: ['owner_id'],
-        type: 'foreign key',
-        name: 'report_user_municipality_fk',
-        references: {
-            table: 'user_municipality',
-            field: 'user_id'
-        },
-        onDelete: 'CASCADE',
-        onUpdate: 'CASCADE'
-    });
+    await context.sequelize.query(
+        `ALTER TABLE report
+        DROP CONSTRAINT IF EXISTS "report_user_municipality_fk";`
+    );
+    // await context.addConstraint('report', {
+    //     fields: ['owner_id'],
+    //     type: 'foreign key',
+    //     name: 'report_user_municipality_fk',
+    //     references: {
+    //         table: 'user_municipality',
+    //         field: 'user_id'
+    //     },
+    //     onDelete: 'CASCADE',
+    //     onUpdate: 'CASCADE'
+    // });
     
     // SecurityConfiguration constraints
+    await context.sequelize.query(
+        `ALTER TABLE security_configuration
+        DROP CONSTRAINT IF EXISTS "security_configuration_datasource_fk";`
+    );
     await context.addConstraint('security_configuration', {
         fields: ['datasource_id'],
         type: 'foreign key',
@@ -661,6 +735,10 @@ export const up = async ({ context }: { context: QueryInterface }) => {
         onUpdate: 'CASCADE'
     });
     
+    await context.sequelize.query(
+        `ALTER TABLE security_configuration
+        DROP CONSTRAINT IF EXISTS "security_configuration_security_type_fk";`
+    );
     await context.addConstraint('security_configuration', {
         fields: ['security_type_id'],
         type: 'foreign key',
@@ -674,6 +752,10 @@ export const up = async ({ context }: { context: QueryInterface }) => {
     });
     
     // SourceConfiguration constraints
+    await context.sequelize.query(
+        `ALTER TABLE source_configuration
+        DROP CONSTRAINT IF EXISTS "source_configuration_datasource_fk";`
+    );
     await context.addConstraint('source_configuration', {
         fields: ['datasource_id'],
         type: 'foreign key',
@@ -686,6 +768,10 @@ export const up = async ({ context }: { context: QueryInterface }) => {
         onUpdate: 'CASCADE'
     });
     
+    await context.sequelize.query(
+        `ALTER TABLE source_configuration
+        DROP CONSTRAINT IF EXISTS "source_configuration_source_type_fk";`
+    );
     await context.addConstraint('source_configuration', {
         fields: ['source_type_id'],
         type: 'foreign key',
@@ -767,20 +853,4 @@ export const down = async ({ context }: { context: QueryInterface }) => {
     await context.dropTable('datasource');
     await context.dropTable('municipality');
     
-    // Recreate the dummy table if needed
-    await context.createTable('dummy', {
-        id: {
-            type: DataTypes.INTEGER,
-            primaryKey: true,
-            autoIncrement: true
-        },
-        name: {
-            type: DataTypes.STRING,
-            allowNull: false
-        },
-        createdAt: {
-            type: DataTypes.DATE,
-            defaultValue: DataTypes.NOW,
-        }
-    });
 };

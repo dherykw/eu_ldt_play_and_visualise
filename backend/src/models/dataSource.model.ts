@@ -5,6 +5,8 @@ import { DataLayer } from './dataLayer.model';
 
 const { DataTypes } = SequelizePkg;
 
+// export { SourceConfiguration, SecurityConfiguration } from '../types/dataSource.types';
+
 interface DataSourceAttributes {
   id: string;
   name: string;

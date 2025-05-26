@@ -19,6 +19,7 @@ import LS from '../../config/localstates.const';
 
 type LocalStateType = (typeof LS)[keyof typeof LS];
 const apiService = new FetchApiService('http://localhost:3000/api'); // @todo: Get from context
+const DOMAIN = 'dataSources';
 
 interface DataSourcesProps {
   defaultState?: LocalStateType;
@@ -33,25 +34,24 @@ const DataSources = function dataSourcesComponent({ defaultState }: DataSourcesP
   const [dataSourceToEdit, setDataSourceToEdit] = useState<DataSourceModel | undefined>(undefined);
   const [records, setRecords] = useState<DataSourceModel[]>([]);
   // const [params] = useState<GetAllParams>({ limit: 10 }); // @todo: Set filters, pagination, etc
-  const {
-    data,
-    loading,
-    error: listError,
-    setTrigger,
-  } = useList<DataSourceModel>(apiService, 'datasources');
+  const { data, error: listError, setTrigger } = useList<DataSourceModel>(apiService, DOMAIN);
 
   useEffect(() => {
     if (localState === LS.REQUEST_LOAD) {
+      console.log('DataSources: Requesting data...');
       setTrigger(Date.now());
     }
   }, [localState, setTrigger]);
 
   useEffect(() => {
-    setRecords(data);
-    if (data.length === 0) {
-      setLocalState(LS.EMPTY_VIEW);
-    } else {
-      setLocalState(LS.LIST_VIEW);
+    console.log('DataSources: Data received:', data);
+    if (data) {
+      setRecords(data);
+      if (data.length === 0) {
+        setLocalState(LS.EMPTY_VIEW);
+      } else {
+        setLocalState(LS.LIST_VIEW);
+      }
     }
   }, [data]);
 
@@ -110,6 +110,7 @@ const DataSources = function dataSourcesComponent({ defaultState }: DataSourcesP
 
   return (
     <Box data-testid="datasources-container">
+      <p>WIP: {JSON.stringify({ localState, records })}</p>
       <article className="main-page-article" data-testid="main-page-article">
         <PageHeader
           title={t(BREADCRUMBS.DATASOURCES.label)}
@@ -120,7 +121,6 @@ const DataSources = function dataSourcesComponent({ defaultState }: DataSourcesP
         {localState === LS.LIST_VIEW && showFilters && (
           <Filters onFiltersChange={handleFiltersChange} />
         )}
-        <p>WIP: {JSON.stringify({ listError, localState, records, loading })}</p>
         {localState === LS.LIST_VIEW && (
           <DataList data={records} data-testid="datasources-data-list" />
         )}

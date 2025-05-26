@@ -1,8 +1,8 @@
 import { Box, Typography, List, ListItem, ListItemText } from '@mui/material';
-import { DataSource } from '../../models/datasources.model';
+import { DataSourceModel } from '../../models/datasources.model';
 
 interface DataListProps {
-  data: DataSource[] | undefined;
+  data: DataSourceModel[] | undefined;
 }
 
 function DataList({ data }: DataListProps) {
@@ -12,7 +12,7 @@ function DataList({ data }: DataListProps) {
         Data List
       </Typography>
       <List data-testid="data-list">
-        {data?.map((dataSource: DataSource) => (
+        {data?.map((dataSource: DataSourceModel) => (
           <ListItem key={dataSource.id} data-testid="data-list-item">
             <ListItemText primary={dataSource.name} />
           </ListItem>

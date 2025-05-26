@@ -1,4 +1,4 @@
-import { IApiService, GetAllParams, GetAllResponse } from './IApiService';
+import { IApiService, GetAllParams, GetAllResponse, CustomError } from './IApiService';
 
 class FetchApiService implements IApiService {
   baseURL: string;
@@ -21,19 +21,33 @@ class FetchApiService implements IApiService {
   }
 
   private async handleResponse<T>(response: Response): Promise<GetAllResponse<T>> {
+    const responseBody = await response.json();
     if (!response.ok) {
-      this.handleError(response.status);
-    }
-    return response.json();
-  }
+      let message = `${this.errorMessage}: HTTP error: ${response.status}`;
+      try {
+        if (responseBody && responseBody.message) {
+          message = responseBody.message;
+        }
+      } catch (e) {
+        // Failed to parse error message from response
+      }
 
-  private handleError(status: number): void {
-    switch (status) {
-      case 401:
-        throw new Error(`${this.errorMessage}: Unauthorized`); // Replace with your actual UnauthorizedError
-      default:
-        throw new Error(`${this.errorMessage}: HTTP error: ${status}`);
+      const { status } = response;
+      if (responseBody) {
+        message = responseBody.error || responseBody.details || message;
+      }
+      switch (status) {
+        case 401: {
+          const error = new CustomError(`${this.errorMessage}: Unauthorized`, String(status));
+          throw error;
+        }
+        default: {
+          const error = new CustomError(message, String(status));
+          throw error;
+        }
+      }
     }
+    return responseBody;
   }
 }
 

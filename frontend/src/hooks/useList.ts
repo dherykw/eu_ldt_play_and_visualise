@@ -1,22 +1,29 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { FetchApiService } from '../services/api';
-import { GetAllParams } from '../services/api/IApiService';
+import { GetAllParams, CustomError } from '../services/api/IApiService';
+
+interface UseListProps {
+  trigger?: number;
+}
 
 interface UseListResult<T> {
   data: T[];
   loading: boolean;
-  error: unknown;
+  error: CustomError | null;
   getAll: (innerEndpoint: string, innerParams?: GetAllParams) => Promise<void>;
+  setTrigger: (newTrigger: number) => void;
 }
 
 function useList<T>(
   apiService: FetchApiService,
   endpoint: string,
   params?: GetAllParams,
+  props?: UseListProps,
 ): UseListResult<T> {
   const [data, setData] = useState<T[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<unknown>(null);
+  const [error, setError] = useState<CustomError | null>(null);
+  const [trigger, setTrigger] = useState<number>(props?.trigger || 0);
 
   const getAll = useCallback(
     async (innerEndpoint: string, innerParams?: GetAllParams) => {
@@ -26,18 +33,32 @@ function useList<T>(
         setData(response.data);
         setLoading(false);
       } catch (err) {
-        setError(err);
+        let errorMessage: CustomError;
+        if (err instanceof Error) {
+          errorMessage = new CustomError(
+            err.message,
+            (err as { code?: string }).code || 'FETCH_ERROR',
+          );
+        } else {
+          errorMessage = new CustomError('An unknown error occurred', 'UNKNOWN_ERROR');
+        }
+        setError(errorMessage);
+      } finally {
         setLoading(false);
       }
     },
     [apiService],
   );
 
+  const previousTrigger = useRef<number>(trigger);
   useEffect(() => {
-    getAll(endpoint, params);
-  }, [getAll, endpoint, params]);
+    if (trigger !== previousTrigger.current) {
+      getAll(endpoint, params);
+      previousTrigger.current = trigger;
+    }
+  }, [getAll, endpoint, params, trigger]);
 
-  return { data, loading, error, getAll };
+  return { data, loading, error, getAll, setTrigger };
 }
 
 export default useList;

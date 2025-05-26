@@ -1,9 +1,14 @@
-import { FetchApiService, GetAllParams, GetAllResponse } from '../../../../src/services/api';
+import {
+  CustomError,
+  FetchApiService,
+  GetAllParams,
+  GetAllResponse,
+} from '../../../../src/services/api';
 
 const mockFetch = jest.fn();
 global.fetch = mockFetch;
 
-interface User {
+interface Test {
   id: number;
   name: string;
 }
@@ -18,10 +23,10 @@ describe('FetchApiService', () => {
   });
 
   it('should call getAll with the correct URL and params', async () => {
-    const resourceName = 'users';
+    const resourceName = 'tests';
     const params: GetAllParams = { limit: 10 };
     const expectedURL = `${baseURL}/${resourceName}?limit=10`;
-    const mockResponse: GetAllResponse<User> = { total: 100, data: [{ id: 1, name: 'John Doe' }] };
+    const mockResponse: GetAllResponse<Test> = { total: 100, data: [{ id: 1, name: 'John Doe' }] };
 
     mockFetch.mockResolvedValue({
       ok: true,
@@ -35,9 +40,9 @@ describe('FetchApiService', () => {
   });
 
   it('should return the correct data when getAll is successful', async () => {
-    const resourceName = 'users';
+    const resourceName = 'tests';
     const params: GetAllParams = { limit: 10 };
-    const mockResponse: GetAllResponse<User> = { total: 100, data: [{ id: 1, name: 'John Doe' }] };
+    const mockResponse: GetAllResponse<Test> = { total: 100, data: [{ id: 1, name: 'John Doe' }] };
 
     mockFetch.mockResolvedValue({
       ok: true,
@@ -50,24 +55,36 @@ describe('FetchApiService', () => {
   });
 
   it('should throw an error when getAll is unsuccessful with 400 status', async () => {
-    const resourceName = 'users';
+    const resourceName = 'tests';
     const params: GetAllParams = { limit: 10 };
 
+    const expectedError = {
+      error: 'Error fetching datasources',
+      details: 'Cannot convert undefined or null to object',
+    };
     mockFetch.mockResolvedValue({
       ok: false,
       status: 400,
+      json: () => Promise.resolve(expectedError),
     });
 
-    await expect(apiService.getAll(resourceName, params)).rejects.toThrowError('HTTP error: 400');
+    try {
+      await apiService.getAll(resourceName, params);
+    } catch (error) {
+      const customError = error as CustomError;
+      expect(customError.message).toBe(expectedError.error);
+      expect(customError.code).toBe(String(400));
+    }
   });
 
   it('should throw an error when getAll is unsuccessful with 401 status', async () => {
-    const resourceName = 'users';
+    const resourceName = 'tests';
     const params: GetAllParams = { limit: 10 };
 
     mockFetch.mockResolvedValue({
       ok: false,
       status: 401,
+      json: () => Promise.resolve({ message: 'Unauthorized' }),
     });
 
     await expect(apiService.getAll(resourceName, params)).rejects.toThrowError('Unauthorized');

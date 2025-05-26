@@ -2,6 +2,7 @@ import '@testing-library/jest-dom';
 import { renderHook } from '@testing-library/react';
 import { act } from 'react';
 import useList from '../../../src/hooks/useList';
+import { CustomError } from '../../../src/services/api/IApiService';
 import { FetchApiService } from '../../../src/services/api';
 
 // Mock the FetchApiService
@@ -35,8 +36,8 @@ describe('useList Hook', () => {
   });
 
   it('should handle errors when fetching data', async () => {
-    const mockError = new Error('Failed to fetch data');
-    (mockApiService.getAll as jest.Mock).mockRejectedValue(mockError);
+    const mockError = new CustomError('Failed to fetch data', 'FETCH_ERROR');
+    (mockApiService.getAll as jest.Mock).mockRejectedValue(new Error(mockError.message));
 
     const { result } = renderHook(() => useList<MockDataType>(mockApiService, 'datasources'));
 
@@ -46,6 +47,7 @@ describe('useList Hook', () => {
 
     expect(result.current.data).toEqual([]);
     expect(result.current.loading).toBe(false);
+    expect(result.current.error).toBeInstanceOf(CustomError);
     expect(result.current.error).toEqual(mockError);
   });
 
@@ -61,5 +63,25 @@ describe('useList Hook', () => {
     });
 
     expect(result.current.loading).toBe(false);
+  });
+
+  it('should not execute the query if the trigger does not change', async () => {
+    const mockData: MockDataType[] = [{ id: 1, name: 'Test' }];
+    (mockApiService.getAll as jest.Mock).mockResolvedValue({ data: mockData });
+
+    const { result, rerender } = renderHook(
+      (props) => useList<MockDataType>(mockApiService, 'testResource', undefined, props),
+      { initialProps: { trigger: 1 } },
+    );
+
+    await act(async () => {
+      await result.current.getAll('testResource');
+    });
+
+    expect(mockApiService.getAll).toHaveBeenCalledTimes(1);
+
+    rerender({ trigger: 1 });
+
+    expect(mockApiService.getAll).toHaveBeenCalledTimes(1);
   });
 });

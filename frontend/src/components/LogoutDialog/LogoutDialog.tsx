@@ -1,42 +1,38 @@
-import {
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogContentText,
-  DialogTitle,
-} from '@mui/material';
-import Button from '@mui/material/Button';
-import { useTranslation } from 'react-i18next';
 import { logout, redirectToLogin } from '../../services/auth.service';
+import PVDialog from '../PVDialog/PVDialog';
 
 interface Props {
   open: boolean;
   handleClose: () => void;
 }
 
-const LogoutDialog = function logoutDialog({ open, handleClose }: Props) {
-  const { t } = useTranslation();
-
+const LogoutDialog = function LogoutDialog({ open, handleClose }: Props) {
   const handleLogout = async () => {
     await logout();
     redirectToLogin();
   };
 
   return (
-    <Dialog open={open} onClose={handleClose} aria-labelledby="responsive-dialog-title">
-      <DialogTitle id="responsive-dialog-title">{t('dialog.logout.title')}</DialogTitle>
-      <DialogContent>
-        <DialogContentText>{t('dialog.logout.body')}</DialogContentText>
-      </DialogContent>
-      <DialogActions>
-        <Button autoFocus onClick={handleClose} variant="outlined">
-          {t('buttons.cancel')}
-        </Button>
-        <Button onClick={handleLogout} autoFocus>
-          {t('dialog.logout.buttons.confirm')}
-        </Button>
-      </DialogActions>
-    </Dialog>
+    <PVDialog
+      open={open}
+      title="Log out"
+      content="Are you sure you want to log out?"
+      width="400px"
+      height="184px"
+      buttons={[
+        {
+          text: 'Cancel',
+          onClick: handleClose,
+          variant: 'outlined',
+          autoFocus: true,
+        },
+        {
+          text: 'Yes, Log out',
+          onClick: handleLogout,
+          variant: 'contained',
+        },
+      ]}
+    />
   );
 };
 

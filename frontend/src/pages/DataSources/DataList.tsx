@@ -42,8 +42,8 @@ function DataList({ data }: DataListProps) {
       rows={data || []}
       columns={columns}
       pageSize={5}
-      checkboxSelection
-      disableRowSelectionOnClick
+      checkboxSelection={true}
+      disableRowSelectionOnClick={true}
       data-testid="data-list"
     />
   );

@@ -27,25 +27,15 @@ export class Municipality
   implements MunicipalityAttributes
 {
   public id!: string;
-
   public name!: string;
-
   public region!: string;
-
   public minLatitude!: number;
-
   public minLongitude!: number;
-
   public maxLatitude!: number;
-
   public maxLongitude!: number;
-
   public createdAt!: Date;
-
   public updatedAt!: Date;
-
   public readonly Datasources?: DataSource[];
-
   public setDatasources!: (datasources: DataSource[]) => Promise<void>;
 
   static initialize(sequelize: SequelizePkg.Sequelize) {
@@ -67,18 +57,22 @@ export class Municipality
         minLatitude: {
           type: DataTypes.FLOAT,
           allowNull: false,
+          field: 'min_latitude',
         },
         minLongitude: {
           type: DataTypes.FLOAT,
           allowNull: false,
+          field: 'min_longitude',
         },
         maxLatitude: {
           type: DataTypes.FLOAT,
           allowNull: false,
+          field: 'max_latitude',
         },
         maxLongitude: {
           type: DataTypes.FLOAT,
           allowNull: false,
+          field: 'max_longitude',
         },
         createdAt: {
           type: DataTypes.DATE,

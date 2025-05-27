@@ -26,4 +26,5 @@ export class CustomError extends Error implements ErrorType {
 
 export interface IApiService {
   getAll<T>(resourceName: string, params?: GetAllParams): Promise<GetAllResponse<T>>;
+  create<T, R>(resourceName: string, data: T): Promise<R>;
 }

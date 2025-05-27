@@ -45,7 +45,7 @@ Then('the home page is opened', async ({page}) => {
     await expect(page).toHaveURL(/localhost:5173/);
 });
 
-Then('I should see error message {string}', async ({page}, message: string) => {
+Then('I should see login error message {string}', async ({page}, message: string) => {
     const loginPage = new LoginPage(page);
     await loginPage.errorMessageDisplayed(message)
 });

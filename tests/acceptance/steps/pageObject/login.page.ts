@@ -1,7 +1,6 @@
 import {Locator, Page, expect} from '@playwright/test';
 import {CommonPage} from "./common.page";
 
-const userPassword = process.env.USER_PASSWORD || 'InvalidPassword';
 
 export class LoginPage extends CommonPage {
     readonly usernameLocator: Locator;
@@ -23,6 +22,7 @@ export class LoginPage extends CommonPage {
 
     async fillLoginDetails(username: string) {
         await this.usernameLocator.fill(username);
+        const userPassword = process.env[username.toUpperCase()] || 'InvalidPassword';
         await this.passwordLocator.fill(userPassword);
     }
 

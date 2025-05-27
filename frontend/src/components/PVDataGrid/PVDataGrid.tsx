@@ -2,7 +2,6 @@ import Box from '@mui/material/Box';
 import { DataGrid, GridColDef, GridValidRowModel } from '@mui/x-data-grid';
 import './PVDataGrid.scss';
 
-
 interface GenericDataGridProps<T extends GridValidRowModel> {
   rows: T[];
   columns: GridColDef<T>[];
@@ -25,7 +24,7 @@ export default function GenericDataGrid<T extends GridValidRowModel>(
   return (
     <Box sx={{ height: 400, width: '100%' }}>
       <DataGrid
-      className="data-grid-table"
+        className="data-grid-table"
         rows={rows}
         columns={columns}
         initialState={{
@@ -42,3 +41,9 @@ export default function GenericDataGrid<T extends GridValidRowModel>(
     </Box>
   );
 }
+
+GenericDataGrid.defaultProps = {
+  pageSize: 5,
+  checkboxSelection: false,
+  disableRowSelectionOnClick: true,
+};

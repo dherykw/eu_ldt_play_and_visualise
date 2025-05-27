@@ -57,13 +57,6 @@ export async function callback(request: FastifyRequest, reply: FastifyReply) {
   try {
     const tokens = await authProvider.exchangeCodeForTokens(code);
 
-    const decoded = request.server.jwt.decode(tokens.accessToken);
-    console.log('Decoded Access Token:', decoded);
-    console.log('Roles tool1:', JSON.stringify(decoded));
-
-    const accountRoles = decoded?.resource_access?.tool1?.roles;
-    console.log('Roles de account:', accountRoles);
-
     // if (
     //   !Array.isArray(accountRoles) ||
     //   !accountRoles.some(

@@ -1,4 +1,8 @@
-import { Box, Typography, List, ListItem, ListItemText } from '@mui/material';
+import MoreVertIcon from '@mui/icons-material/MoreVert';
+import VisibilityIcon from '@mui/icons-material/Visibility';
+import IconButton from '@mui/material/IconButton';
+import { GridColDef } from '@mui/x-data-grid';
+import GenericDataGrid from '../../components/PVDataGrid/PVDataGrid';
 import { DataSourceModel } from '../../models/datasources.model';
 
 interface DataListProps {
@@ -6,19 +10,44 @@ interface DataListProps {
 }
 
 function DataList({ data }: DataListProps) {
+  console.log('DataList rendered with data:', data);
+
+  const columns: GridColDef<DataSourceModel>[] = [
+    {
+      field: 'name',
+      headerName: 'Name',
+      flex: 1,
+      sortable: true,
+    },
+    {
+      field: 'actions',
+      headerName: '',
+      flex: 0.4,
+      sortable: false,
+      filterable: false,
+      cellClassName: 'alignRight',
+      renderCell: (params) => (
+        <>
+          <IconButton aria-label="view">
+            <VisibilityIcon />
+          </IconButton>
+          <IconButton aria-label="more">
+            <MoreVertIcon />
+          </IconButton>
+        </>
+      ),
+    },
+  ];
+
   return (
-    <Box sx={{ p: 2, mb: 2 }} data-testid="data-list-container">
-      <Typography component="h2" variant="h6">
-        Data List
-      </Typography>
-      <List data-testid="data-list">
-        {data?.map((dataSource: DataSourceModel) => (
-          <ListItem key={dataSource.id} data-testid="data-list-item">
-            <ListItemText primary={dataSource.name} />
-          </ListItem>
-        ))}
-      </List>
-    </Box>
+    <GenericDataGrid
+      rows={data || []}
+      columns={columns}
+      pageSize={5}
+      checkboxSelection={true}
+      disableRowSelectionOnClick={true}
+      data-testid="data-list"
+    />
   );
 }
 

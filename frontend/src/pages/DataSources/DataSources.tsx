@@ -34,18 +34,21 @@ const DataSources = function dataSourcesComponent({ defaultState }: DataSourcesP
   const [dataSourceToEdit, setDataSourceToEdit] = useState<DataSourceModel | undefined>(undefined);
   const [records, setRecords] = useState<DataSourceModel[]>([]);
   // const [params] = useState<GetAllParams>({ limit: 10 }); // @todo: Set filters, pagination, etc
-  const { data, error: listError, setTrigger } = useList<DataSourceModel>(apiService, DOMAIN);
+  const {
+    data,
+    error: listError,
+    setTrigger,
+    loading,
+  } = useList<DataSourceModel>(apiService, DOMAIN);
 
   useEffect(() => {
     if (localState === LS.REQUEST_LOAD) {
-      console.log('DataSources: Requesting data...');
       setTrigger(Date.now());
     }
   }, [localState, setTrigger]);
 
   useEffect(() => {
-    console.log('DataSources: Data received:', data);
-    if (data) {
+    if (localState === LS.REQUEST_LOAD && data && !listError) {
       setRecords(data);
       if (data.length === 0) {
         setLocalState(LS.EMPTY_VIEW);
@@ -53,7 +56,7 @@ const DataSources = function dataSourcesComponent({ defaultState }: DataSourcesP
         setLocalState(LS.LIST_VIEW);
       }
     }
-  }, [data]);
+  }, [data, listError, localState, loading]);
 
   useEffect(() => {
     if (listError) {
@@ -110,7 +113,7 @@ const DataSources = function dataSourcesComponent({ defaultState }: DataSourcesP
 
   return (
     <Box data-testid="datasources-container">
-      <p>WIP: {JSON.stringify({ localState, records })}</p>
+      {/* <p>WIP: {JSON.stringify({ localState, data, listError, records })}</p> */}
       <article className="main-page-article" data-testid="main-page-article">
         <PageHeader
           title={t(BREADCRUMBS.DATASOURCES.label)}
@@ -132,6 +135,9 @@ const DataSources = function dataSourcesComponent({ defaultState }: DataSourcesP
             onActionClick={() => setLocalState(LS.FORM_CREATE)}
             minHeight="50vh"
           />
+        )}
+        {localState === LS.LOAD_ERROR && (
+          <p>WIP: Mostrar página de error {JSON.stringify({ listError })}</p>
         )}
         {(localState === LS.FORM_CREATE || localState === LS.FORM_EDIT) && (
           <Mutations

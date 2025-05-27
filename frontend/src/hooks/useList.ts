@@ -27,11 +27,11 @@ function useList<T>(
 
   const getAll = useCallback(
     async (innerEndpoint: string, innerParams?: GetAllParams) => {
+      setError(null);
       setLoading(true);
       try {
         const response = await apiService.getAll<T>(innerEndpoint, innerParams);
-        setData(response.data);
-        setLoading(false);
+        if (response.data) setData(response.data);
       } catch (err) {
         let errorMessage: CustomError;
         if (err instanceof Error) {

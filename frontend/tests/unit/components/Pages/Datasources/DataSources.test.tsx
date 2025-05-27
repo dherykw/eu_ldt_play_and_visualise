@@ -57,6 +57,7 @@ describe('DataSources component', () => {
       loading: false,
       error: null,
       getAll: jest.fn(),
+      setTrigger: jest.fn(),
     });
 
     render(
@@ -74,6 +75,7 @@ describe('DataSources component', () => {
       loading: false,
       error: null,
       getAll: jest.fn(),
+      setTrigger: jest.fn(),
     });
 
     render(
@@ -95,6 +97,7 @@ describe('DataSources component', () => {
       loading: false,
       error: null,
       getAll: jest.fn(),
+      setTrigger: jest.fn(),
     });
 
     render(
@@ -139,11 +142,12 @@ describe('DataSources component', () => {
       loading: false,
       error: null,
       getAll: jest.fn(),
+      setTrigger: jest.fn(),
     });
 
     render(
       <BreadcrumbProvider>
-        <DataSources defaultState={LOCAL_STATES_BASE.LIST_VIEW} />
+        <DataSources defaultState={LOCAL_STATES_BASE.REQUEST_LOAD} />
       </BreadcrumbProvider>,
     );
 

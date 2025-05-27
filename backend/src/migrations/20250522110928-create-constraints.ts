@@ -77,18 +77,6 @@ export async function up({ context }: { context: QueryInterface }) {
     onUpdate: 'CASCADE',
   });
 
-  await context.addConstraint('datalayer', {
-    fields: ['type_id'],
-    type: 'foreign key',
-    name: 'datalayer_source_type_fk',
-    references: {
-      table: 'source_type',
-      field: 'id',
-    },
-    onDelete: 'CASCADE',
-    onUpdate: 'CASCADE',
-  });
-
   // DatalayerScope constraints
   await context.addConstraint('datalayer_scope', {
     fields: ['municipality_id'],

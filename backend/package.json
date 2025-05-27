@@ -7,6 +7,7 @@
     "build": "tsc",
     "start": "node ./dist/index.js",
     "dev": "tsx watch ./src/index.ts",
+    "swagger": "tsx watch ./src/index.ts -- false",
     "lint": "eslint \"./src/**\" --fix",
     "lint-staged": "lint-staged",
     "test": "vitest",

@@ -26,8 +26,10 @@ const server = fastify({
   await server.register(dummyRoutes, { prefix: '/api' });
   await server.register(authRoutes, { prefix: '/api' });
   await server.register(healthCheckRoutes, { prefix: '/api' });
-
-  config();
+  
+  if(!process.argv[3]) {
+    config();
+  }
 
   // Fastify API Documentation File Generation
   server.ready((err) => {

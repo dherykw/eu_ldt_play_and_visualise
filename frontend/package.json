@@ -14,7 +14,9 @@
     "unit": "jest --testPathPattern=./tests/unit",
     "integration": "jest --testPathPattern=./tests/integration",
     "net": "vite --host",
-    "sass": "sass --no-source-map --watch src/:public/"
+    "sass": "sass --no-source-map --watch src/:public/",
+    "acceptance": "npx bddgen && npx playwright test --project=chromium",
+    "acceptance:debug": "npx bddgen && npx playwright test --project=chromium --debug"
   },
   "dependencies": {
     "@babylonjs/core": "^7.50.0",
@@ -81,6 +83,7 @@
     "jest-static-stubs": "^0.0.1",
     "jiti": "^2.4.2",
     "npm-run-all": "^4.1.5",
+    "playwright-bdd": "^8.2.1",
     "prettier": "^3.5.1",
     "sass": "^1.85.0",
     "ts-jest": "^29.2.5",

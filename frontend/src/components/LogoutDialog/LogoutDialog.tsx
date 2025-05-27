@@ -1,4 +1,3 @@
-import { useTranslation } from 'react-i18next';
 import { logout, redirectToLogin } from '../../services/auth.service';
 import PVDialog from '../PVDialog/PVDialog';
 
@@ -8,8 +7,6 @@ interface Props {
 }
 
 const LogoutDialog = function LogoutDialog({ open, handleClose }: Props) {
-  const { t } = useTranslation();
-
   const handleLogout = async () => {
     await logout();
     redirectToLogin();
@@ -18,19 +15,21 @@ const LogoutDialog = function LogoutDialog({ open, handleClose }: Props) {
   return (
     <PVDialog
       open={open}
-      title={t('dialog.logout.title')}
-      content={t('dialog.logout.body')}
+      title="Log out"
+      content="Are you sure you want to log out?"
+      width="400px"
+      height="184px"
       buttons={[
         {
-          text: t('buttons.cancel'),
+          text: 'Cancel',
           onClick: handleClose,
           variant: 'outlined',
           autoFocus: true,
         },
         {
-          text: t('dialog.logout.buttons.confirm'),
+          text: 'Yes, Log out',
           onClick: handleLogout,
-          autoFocus: true,
+          variant: 'contained',
         },
       ]}
     />

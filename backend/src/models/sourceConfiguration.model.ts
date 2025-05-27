@@ -7,7 +7,7 @@ const { DataTypes } = SequelizePkg;
 interface SourceConfigurationAttributes {
   id: string;
   datasource_id: string;
-  source_type_id: SourceType;  // Cambiado a SourceType
+  source_type_id: SourceType; // Cambiado a SourceType
   url: string;
 }
 

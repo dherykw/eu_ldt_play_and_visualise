@@ -5,9 +5,9 @@ import fastify from 'fastify';
 import fs from 'fs';
 import yaml from 'js-yaml';
 import { municipalitiesRoutes } from '@routes/municipality.routes';
+import { datasourceRoutes } from '@routes/datasource.routes';
 import config from './config/index';
 import { registerPlugins } from './plugins/index';
-import { datasourceRoutes } from '@routes/datasource.routes';
 import { CookiesPolicyRoutes } from './routes/cookies-policy.routes';
 
 const server = fastify({
@@ -31,7 +31,7 @@ const server = fastify({
   await server.register(municipalitiesRoutes, { prefix: '/api' });
   await server.register(CookiesPolicyRoutes, { prefix: '/api' });
   await server.register(CookiesRoutes, { prefix: '/api' });
-  await server.register(datasourceRoutes, { prefix: '/api'});
+  await server.register(datasourceRoutes, { prefix: '/api' });
 
   config();
 

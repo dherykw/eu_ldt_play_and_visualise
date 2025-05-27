@@ -7,15 +7,19 @@ export const sourceConfigurationSchema = {
   properties: {
     type: {
       type: 'string',
-      enum: ['EU_LDT_DATA_PLATFORM', 'EU_LDT_USE_CASES_&_SCENARIOS', 'EXTERNAL'],
-      description: 'Type of the data source'
+      enum: [
+        'EU_LDT_DATA_PLATFORM',
+        'EU_LDT_USE_CASES_&_SCENARIOS',
+        'EXTERNAL',
+      ],
+      description: 'Type of the data source',
     },
     url: {
       type: 'string',
       format: 'uri',
-      description: 'URL of the data source'
-    }
-  }
+      description: 'URL of the data source',
+    },
+  },
 };
 
 export const securityConfigurationSchema = {
@@ -25,22 +29,22 @@ export const securityConfigurationSchema = {
     type: {
       type: 'string',
       enum: ['EU_LDT_IDENTITY_MANAGEMENT', 'EXTERNAL_OAUTH2'],
-      description: 'Type of security configuration'
+      description: 'Type of security configuration',
     },
     authServer: {
       type: 'string',
       format: 'uri',
-      description: 'URL of the authentication server'
+      description: 'URL of the authentication server',
     },
     clientId: {
       type: 'string',
-      description: 'Client ID for authentication'
+      description: 'Client ID for authentication',
     },
     clientSecret: {
       type: 'string',
-      description: 'Client secret for authentication'
-    }
-  }
+      description: 'Client secret for authentication',
+    },
+  },
 };
 
 // Response schemas
@@ -50,13 +54,13 @@ export const dataSourceItemSchema = {
     id: { type: 'string', format: 'uuid' },
     name: { type: 'string' },
     sourceConfiguration: sourceConfigurationSchema,
-    securityConfiguration: securityConfigurationSchema
-  }
+    securityConfiguration: securityConfigurationSchema,
+  },
 };
 
 export const listResponseSchema = {
   type: 'array',
-  items: dataSourceItemSchema
+  items: dataSourceItemSchema,
 };
 
 export const singleResponseSchema = dataSourceItemSchema;
@@ -65,9 +69,9 @@ export const errorResponseSchema = {
   type: 'object',
   properties: {
     error: { type: 'string' },
-    details: { type: 'string' }
+    details: { type: 'string' },
   },
-  required: ['error']
+  required: ['error'],
 };
 
 // Main schema
@@ -79,19 +83,19 @@ export const deleteDataSourceSchema = {
   params: {
     type: 'object',
     properties: {
-      dataSourceId: { type: 'string', format: 'uuid' }
+      dataSourceId: { type: 'string', format: 'uuid' },
     },
-    required: ['dataSourceId']
+    required: ['dataSourceId'],
   },
   response: {
     204: {
       type: 'null',
-      description: 'Data source deleted successfully'
+      description: 'Data source deleted successfully',
     },
     400: errorResponseSchema,
     404: errorResponseSchema,
-    500: errorResponseSchema
-  }
+    500: errorResponseSchema,
+  },
 } as const;
 
 export const DataSourceSchema: FastifySchema = {
@@ -105,19 +109,19 @@ export const DataSourceSchema: FastifySchema = {
       name: {
         type: 'string',
         minLength: 1,
-        description: 'Name of the data source'
+        description: 'Name of the data source',
       },
       sourceConfiguration: sourceConfigurationSchema,
-      securityConfiguration: securityConfigurationSchema
-    }
+      securityConfiguration: securityConfigurationSchema,
+    },
   },
   response: {
     201: singleResponseSchema,
     200: listResponseSchema,
     400: errorResponseSchema,
     404: errorResponseSchema,
-    500: errorResponseSchema
-  }
+    500: errorResponseSchema,
+  },
 };
 
 // Schema for getting a single data source
@@ -129,16 +133,16 @@ export const getDataSourceSchema: FastifySchema = {
     type: 'object',
     required: ['dataSourceId'],
     properties: {
-      dataSourceId: { 
+      dataSourceId: {
         type: 'string',
         format: 'uuid',
-        description: 'ID of the data source to retrieve'
-      }
-    }
+        description: 'ID of the data source to retrieve',
+      },
+    },
   },
   response: {
     200: singleResponseSchema,
     404: errorResponseSchema,
-    500: errorResponseSchema
-  }
+    500: errorResponseSchema,
+  },
 };

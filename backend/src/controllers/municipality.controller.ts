@@ -185,7 +185,7 @@ export const deleteMunicipalityById = async (
 
     await deleteMunicipality(id);
 
-    return reply.status(HTTP_CONSTANTS.HTTP_STATUS_NO_CONTENT).send();;
+    return reply.status(HTTP_CONSTANTS.HTTP_STATUS_NO_CONTENT).send();
   } catch (error) {
     return reply.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
       error: 'Error deleting municipality',

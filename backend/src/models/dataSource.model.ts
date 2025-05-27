@@ -21,12 +21,15 @@ export class DataSource
   implements DataSourceAttributes
 {
   public id!: string;
+
   public name!: string;
 
   public readonly Municipalities?: Municipality[];
+
   public readonly DataLayers?: DataLayer[];
 
   public setMunicipalities!: (municipalities: Municipality[]) => Promise<void>;
+
   public setDataLayers!: (dataLayers: DataLayer[]) => Promise<void>;
 
   static initialize(sequelize: SequelizePkg.Sequelize) {

@@ -1,4 +1,4 @@
-import { IApiService, GetAllParams, GetAllResponse, CustomError } from './IApiService';
+import { IApiService, GetAllParams, CustomError } from './IApiService';
 
 class FetchApiService implements IApiService {
   baseURL: string;
@@ -9,7 +9,7 @@ class FetchApiService implements IApiService {
     this.baseURL = baseURL;
   }
 
-  async getAll<T>(resourceName: string, params?: GetAllParams): Promise<GetAllResponse<T>> {
+  async getAll<T>(resourceName: string, params?: GetAllParams): Promise<T[]> {
     const url = new URL(`${this.baseURL}/${resourceName}`);
     if (params) {
       Object.keys(params).forEach((key) => {
@@ -17,7 +17,8 @@ class FetchApiService implements IApiService {
       });
     }
     const response = await fetch(url.toString(), { credentials: 'include' });
-    return this.handleResponse<GetAllResponse<T>>(response);
+    const responseBody = await this.handleResponse<T[]>(response);
+    return responseBody;
   }
 
   async create<T, R>(resourceName: string, data: T): Promise<R> {

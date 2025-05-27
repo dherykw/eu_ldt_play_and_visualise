@@ -2,11 +2,6 @@ export interface GetAllParams {
   limit?: number;
 }
 
-export interface GetAllResponse<T> {
-  total: number;
-  data: T[];
-}
-
 export interface ErrorType {
   code: string;
   message: string;
@@ -25,6 +20,6 @@ export class CustomError extends Error implements ErrorType {
 }
 
 export interface IApiService {
-  getAll<T>(resourceName: string, params?: GetAllParams): Promise<GetAllResponse<T>>;
+  getAll<T>(resourceName: string, params?: GetAllParams): Promise<T[]>;
   create<T, R>(resourceName: string, data: T): Promise<R>;
 }

@@ -22,7 +22,7 @@ describe('useList Hook', () => {
 
   it('should fetch data successfully', async () => {
     const mockData: MockDataType[] = [{ id: 1, name: 'Test' }];
-    (mockApiService.getAll as jest.Mock).mockResolvedValue({ data: mockData });
+    (mockApiService.getAll as jest.Mock).mockResolvedValue(mockData);
 
     const { result } = renderHook(() => useList<MockDataType>(mockApiService, 'testResource'));
 

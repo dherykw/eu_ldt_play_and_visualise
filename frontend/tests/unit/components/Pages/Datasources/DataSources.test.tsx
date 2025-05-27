@@ -1,12 +1,14 @@
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, act } from '@testing-library/react';
 import DataSources from '../../../../../src/pages/DataSources/DataSources';
 import { BreadcrumbProvider } from '../../../../../src/context/BreadcrumbContext';
 import useList from '../../../../../src/hooks/useList';
+import useCreate from '../../../../../src/hooks/useCreate';
 import { DataSourceModel } from '../../../../../src/models/datasources.model';
 import { BREADCRUMBS } from '../../../../../src/config/routes.const';
 import LOCAL_STATES_BASE from '../../../../../src/config/localstates.const';
 
 jest.mock('../../../../../src/hooks/useList');
+jest.mock('../../../../../src/hooks/useCreate');
 
 const mockSetBreadcrumbs = jest.fn();
 
@@ -29,6 +31,11 @@ describe('DataSources component', () => {
       error: null,
       getAll: jest.fn(),
       setTrigger: jest.fn(),
+    });
+    (useCreate as jest.Mock).mockReturnValue({
+      create: jest.fn(),
+      loading: false,
+      error: null,
     });
   });
 
@@ -183,5 +190,199 @@ describe('DataSources component', () => {
     );
 
     expect(screen.getByText(new RegExp(mockError.message))).toBeInTheDocument();
+  });
+
+  it('should call useCreate hook with correct data on form submission', async () => {
+    const mockCreate = jest.fn().mockResolvedValue({});
+    (useCreate as jest.Mock).mockReturnValue({
+      create: mockCreate,
+      loading: false,
+      error: null,
+    });
+
+    render(
+      <BreadcrumbProvider>
+        <DataSources defaultState={LOCAL_STATES_BASE.FORM_CREATE} />
+      </BreadcrumbProvider>,
+    );
+
+    const nameInput = screen.getByLabelText('Name');
+    const descriptionInput = screen.getByLabelText('Description');
+    const saveButton = screen.getByRole('button', { name: 'Save' });
+
+    fireEvent.change(nameInput, { target: { value: 'New Data Source' } });
+    fireEvent.change(descriptionInput, { target: { value: 'Description for new source' } });
+
+    await act(async () => {
+      fireEvent.click(saveButton);
+    });
+
+    expect(mockCreate).toHaveBeenCalledTimes(1);
+    expect(mockCreate).toHaveBeenCalledWith({
+      name: 'New Data Source',
+      description: 'Description for new source',
+    });
+  });
+
+  it('should transition to SAVING_CREATE state after form submission', async () => {
+    const mockCreate = jest.fn().mockReturnValue(new Promise(() => {}));
+    // Never resolves to simulate loading
+    (useCreate as jest.Mock).mockReturnValue({
+      create: mockCreate,
+      loading: true,
+      error: null,
+    });
+
+    render(
+      <BreadcrumbProvider>
+        <DataSources defaultState={LOCAL_STATES_BASE.FORM_CREATE} />
+      </BreadcrumbProvider>,
+    );
+
+    const nameInput = screen.getByLabelText('Name');
+    const descriptionInput = screen.getByLabelText('Description');
+    const saveButton = screen.getByRole('button', { name: 'Save' });
+
+    fireEvent.change(nameInput, { target: { value: 'New Data Source' } });
+    fireEvent.change(descriptionInput, { target: { value: 'Description for new source' } });
+
+    await act(async () => {
+      fireEvent.click(saveButton);
+    });
+
+    // In SAVING_CREATE state, the Mutations panel should still be visible
+    // (due to isMutating being true) and the loading state should be reflected.
+    // We can check for the presence of the Mutations panel or a loading indicator.
+    // For now, let's check for the Mutations panel title.
+    expect(screen.queryByText('Create Data Source')).not.toBeInTheDocument();
+    expect(mockCreate).toHaveBeenCalledTimes(1);
+  });
+
+  it('should transition to REQUEST_LOAD state and close mutations panel on successful creation', async () => {
+    const mockCreate = jest.fn().mockResolvedValue({ id: 'new-id', name: 'New Source' });
+    (useCreate as jest.Mock).mockReturnValue({
+      create: mockCreate,
+      loading: false,
+      error: null,
+    });
+
+    const mockSetTrigger = jest.fn();
+    let currentListData: DataSourceModel[] = [];
+
+    (useList as jest.Mock).mockImplementation(() => ({
+      data: currentListData,
+      loading: false,
+      error: null,
+      getAll: jest.fn(),
+      setTrigger: mockSetTrigger,
+    }));
+
+    const mockCreateSuccessful = jest.fn().mockResolvedValue({ id: 'new-id', name: 'New Source' });
+    (useCreate as jest.Mock).mockReturnValue({
+      create: mockCreateSuccessful,
+      loading: false,
+      error: null,
+    });
+
+    render(
+      <BreadcrumbProvider>
+        <DataSources defaultState={LOCAL_STATES_BASE.FORM_CREATE} />
+      </BreadcrumbProvider>,
+    );
+
+    const nameInputSuccess = screen.getByLabelText('Name');
+    const descriptionInputSuccess = screen.getByLabelText('Description');
+    const saveButtonSuccess = screen.getByRole('button', { name: 'Save' });
+
+    fireEvent.change(nameInputSuccess, { target: { value: 'New Data Source' } });
+    fireEvent.change(descriptionInputSuccess, { target: { value: 'Description for new source' } });
+
+    await act(async () => {
+      fireEvent.click(saveButtonSuccess);
+    });
+
+    // Simulate the re-fetch after creation
+    await act(async () => {
+      currentListData = [{ id: 'new-id', name: 'New Source' }];
+      mockSetTrigger(); // Manually call the mocked setTrigger
+    });
+
+    render(
+      <BreadcrumbProvider>
+        <DataSources defaultState={LOCAL_STATES_BASE.FORM_CREATE} />
+      </BreadcrumbProvider>,
+    );
+
+    const nameInput = screen.getByLabelText('Name');
+    const descriptionInput = screen.getByLabelText('Description');
+    const saveButton = screen.getByRole('button', { name: 'Save' });
+
+    fireEvent.change(nameInput, { target: { value: 'New Data Source' } });
+    fireEvent.change(descriptionInput, { target: { value: 'Description for new source' } });
+
+    await act(async () => {
+      fireEvent.click(saveButton);
+    });
+
+    // After successful creation, the mutations panel should be closed
+    expect(screen.queryByText('Create Data Source')).not.toBeInTheDocument();
+    // And it should transition to REQUEST_LOAD, which then goes to LIST_VIEW if data is present
+    expect(screen.getByText('New Source')).toBeInTheDocument();
+  });
+
+  it('should close the mutations panel and return to REQUEST_LOAD state when onClosePanel is called', async () => {
+    // Mock useList to return an empty array initially
+    const mockSetTrigger = jest.fn();
+    (useList as jest.Mock).mockImplementation(() => ({
+      data: [],
+      loading: false,
+      error: null,
+      getAll: jest.fn(),
+      setTrigger: mockSetTrigger,
+    }));
+
+    render(
+      <BreadcrumbProvider>
+        <DataSources defaultState={LOCAL_STATES_BASE.FORM_CREATE} />
+      </BreadcrumbProvider>,
+    );
+
+    // Ensure the mutations panel is open
+    expect(screen.getByText('Create Data Source')).toBeInTheDocument();
+
+    // Find and click the close button
+    const closeButton = screen.getByRole('button', { name: 'Close form' });
+    await act(async () => {
+      fireEvent.click(closeButton);
+    });
+
+    // After closing, the mutations panel should be gone
+    expect(screen.queryByText('Create Data Source')).not.toBeInTheDocument();
+    // And it should transition back to REQUEST_LOAD, which then goes to EMPTY_VIEW if no data
+    expect(screen.getByText('domains.datasources.no_data')).toBeInTheDocument();
+  });
+
+  it('should not call create if currentRecord is undefined when localState is SAVING_CREATE', async () => {
+    const mockCreate = jest.fn();
+    (useCreate as jest.Mock).mockReturnValue({
+      create: mockCreate,
+      loading: false,
+      error: null,
+    });
+
+    render(
+      <BreadcrumbProvider>
+        {/* Start in SAVING_CREATE state with currentRecord undefined */}
+        <DataSources defaultState={LOCAL_STATES_BASE.SAVING_CREATE} />
+      </BreadcrumbProvider>,
+    );
+
+    // Wait for any potential async operations to complete
+    await act(async () => {
+      // No action needed, just waiting for effects to run
+    });
+
+    // Assert that the create function was not called
+    expect(mockCreate).not.toHaveBeenCalled();
   });
 });

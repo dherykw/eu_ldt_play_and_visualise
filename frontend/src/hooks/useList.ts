@@ -31,7 +31,7 @@ function useList<T>(
       setLoading(true);
       try {
         const response = await apiService.getAll<T>(innerEndpoint, innerParams);
-        if (response.data) setData(response.data);
+        setData(response);
       } catch (err) {
         let errorMessage: CustomError;
         if (err instanceof Error) {

@@ -42,3 +42,9 @@ export default function GenericDataGrid<T extends GridValidRowModel>(
     </Box>
   );
 }
+
+GenericDataGrid.defaultProps = {
+  pageSize: 5,
+  checkboxSelection: false,
+  disableRowSelectionOnClick: true,
+};

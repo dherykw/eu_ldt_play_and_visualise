@@ -1,11 +1,15 @@
+// --- START OF FILE DataSources.tsx ---
+
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Box } from '@mui/material';
+// import { set } from 'react-hook-form';
 import { useBreadcrumb } from '../../context/BreadcrumbContext';
 import { Crumb } from '../../config/interfaces';
 import { BREADCRUMBS } from '../../config/routes.const';
 import PageHeader from '../../components/Pages/PageHeader';
 import type { ActionButtonProps } from '../../components/Pages/PageHeader';
+import useCreate from '../../hooks/useCreate';
 import useList from '../../hooks/useList';
 // import { GetAllParams } from '../../services/api/IApiService';
 import { FetchApiService } from '../../services/api';
@@ -28,18 +32,26 @@ interface DataSourcesProps {
 const DataSources = function dataSourcesComponent({ defaultState }: DataSourcesProps) {
   const { t } = useTranslation();
   const { setBreadcrumbs } = useBreadcrumb();
-  const [currentFilters, setCurrentFilters] = useState({});
   const [localState, setLocalState] = useState<LocalStateType>(defaultState || LS.REQUEST_LOAD);
+  const [currentFilters, setCurrentFilters] = useState({});
   const [showFilters, setShowFilters] = useState(false);
-  const [dataSourceToEdit, setDataSourceToEdit] = useState<DataSourceModel | undefined>(undefined);
   const [records, setRecords] = useState<DataSourceModel[]>([]);
   // const [params] = useState<GetAllParams>({ limit: 10 }); // @todo: Set filters, pagination, etc
+  const [currentRecord, setCurrentRecord] = useState<DataSourceFormData | undefined>(undefined);
+  const [isMutating, setIsMutating] = useState(false);
+
   const {
-    data,
+    data: listData,
     error: listError,
     setTrigger,
-    loading,
+    loading: listLoading,
   } = useList<DataSourceModel>(apiService, DOMAIN);
+
+  const {
+    create,
+    loading: createLoading,
+    error: createHookError,
+  } = useCreate<DataSourceFormData, DataSourceModel>(apiService, DOMAIN);
 
   useEffect(() => {
     if (localState === LS.REQUEST_LOAD) {
@@ -48,15 +60,40 @@ const DataSources = function dataSourcesComponent({ defaultState }: DataSourcesP
   }, [localState, setTrigger]);
 
   useEffect(() => {
-    if (localState === LS.REQUEST_LOAD && data && !listError) {
-      setRecords(data);
-      if (data.length === 0) {
+    if (localState === LS.REQUEST_LOAD && listData && !listError && !listLoading) {
+      setRecords(listData);
+      if (listData.length === 0) {
         setLocalState(LS.EMPTY_VIEW);
       } else {
         setLocalState(LS.LIST_VIEW);
       }
     }
-  }, [data, listError, localState, loading]);
+  }, [listData, listError, localState, listLoading]);
+
+  useEffect(() => {
+    if (isMutating && localState === LS.SAVING_CREATE && !createLoading) {
+      if (createHookError) {
+        setLocalState(LS.CREATE_ERROR);
+      } else {
+        setCurrentRecord(undefined);
+        setLocalState(LS.REQUEST_LOAD);
+      }
+      setIsMutating(false);
+    }
+  }, [isMutating, localState, createLoading, createHookError]);
+
+  useEffect(() => {
+    const saveDataSource = async () => {
+      if (currentRecord) {
+        setIsMutating(true);
+        await create(currentRecord);
+      }
+    };
+
+    if (localState === LS.SAVING_CREATE && !isMutating) {
+      saveDataSource();
+    }
+  }, [localState, currentRecord, create, isMutating]);
 
   useEffect(() => {
     if (listError) {
@@ -75,25 +112,27 @@ const DataSources = function dataSourcesComponent({ defaultState }: DataSourcesP
   useEffect(() => {
     const crumbs: Crumb[] = [BREADCRUMBS.DATASOURCES];
     setBreadcrumbs(crumbs);
-  }, []);
+  }, [setBreadcrumbs]);
 
   const handleToggleFilters = () => {
     setShowFilters((prev) => !prev);
   };
 
-  const handleNewDataSource = () => {
-    setDataSourceToEdit(undefined);
+  const handleNewDataSource = useCallback(() => {
+    setCurrentRecord(undefined);
     setLocalState(LS.FORM_CREATE);
-  };
+  }, []);
 
-  const handleSaveDataSource = useCallback(
-    (formData: DataSourceFormData): void => {
-      console.log('handleSaveDataSource.Form Data Received:', formData);
-    },
-    [
-      /* dataSourceToEdit */
-    ],
-  );
+  const handleSaveDataSource = useCallback(async (formData: DataSourceFormData): Promise<void> => {
+    setCurrentRecord(formData);
+    setLocalState(LS.SAVING_CREATE);
+  }, []);
+
+  const handleCloseMutationPanel = useCallback(() => {
+    setIsMutating(false);
+    setCurrentRecord(undefined);
+    setLocalState(LS.REQUEST_LOAD);
+  }, []);
 
   const pageActions = useCallback(
     (currentLocalState: LocalStateType): ActionButtonProps[] => {
@@ -108,12 +147,17 @@ const DataSources = function dataSourcesComponent({ defaultState }: DataSourcesP
       }
       return result;
     },
-    [handleNewDataSource],
+    [t, handleNewDataSource],
   );
+
+  const showMutations = localState === LS.FORM_CREATE || localState === LS.FORM_EDIT;
 
   return (
     <Box data-testid="datasources-container">
-      {/* <p>WIP: {JSON.stringify({ localState, data, listError, records })}</p> */}
+      {/* <p>
+        WIP:{' '}
+        {JSON.stringify({ localState, createLoading, createError: createHookError, isMutating })}
+      </p> */}
       <article className="main-page-article" data-testid="main-page-article">
         <PageHeader
           title={t(BREADCRUMBS.DATASOURCES.label)}
@@ -137,13 +181,16 @@ const DataSources = function dataSourcesComponent({ defaultState }: DataSourcesP
           />
         )}
         {localState === LS.LOAD_ERROR && (
-          <p>WIP: Mostrar página de error {JSON.stringify({ listError })}</p>
+          <p>WIP: Mostrar página load error {JSON.stringify({ listError })}</p>
         )}
-        {(localState === LS.FORM_CREATE || localState === LS.FORM_EDIT) && (
+        {localState === LS.CREATE_ERROR && (
+          <p>WIP: Mostrar página create error {JSON.stringify({ createError: createHookError })}</p>
+        )}
+        {showMutations && (
           <Mutations
-            recordToManage={dataSourceToEdit}
+            recordToManage={currentRecord}
             onFormSubmit={handleSaveDataSource}
-            onClosePanel={() => setLocalState(LS.REQUEST_LOAD)}
+            onClosePanel={handleCloseMutationPanel}
             // isParentLoading={isMutationLoading}
           />
         )}
@@ -153,7 +200,7 @@ const DataSources = function dataSourcesComponent({ defaultState }: DataSourcesP
 };
 
 DataSources.defaultProps = {
-  defaultState: 'loading',
+  defaultState: LS.REQUEST_LOAD,
 };
 
 export default DataSources;

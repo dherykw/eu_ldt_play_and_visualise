@@ -20,19 +20,19 @@ export const up = async ({ context }: { context: QueryInterface }) => {
       type: DataTypes.STRING,
       allowNull: false,
     },
-    min_latitude: {
+    minLatitude: {
       type: DataTypes.FLOAT,
       allowNull: false,
     },
-    min_longitude: {
+    minLongitude: {
       type: DataTypes.FLOAT,
       allowNull: false,
     },
-    max_latitude: {
+    maxLatitude: {
       type: DataTypes.FLOAT,
       allowNull: false,
     },
-    max_longitude: {
+    maxLongitude: {
       type: DataTypes.FLOAT,
       allowNull: false,
     },

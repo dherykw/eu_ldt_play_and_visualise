@@ -12,7 +12,20 @@
       "home": "Managing Data Sources",
       "create": "New Data Source",
       "no_data": "No data sources found.",
-      "click_new": "Click 'New Data Source' to get started."
+      "click_new": "Click 'New Data Source' to get started.",
+      "fields": {
+        "name": "Name",
+        "sourceConfiguration": {
+          "type": "Source Type",
+          "url": "Source URL"
+        },
+        "securityConfiguration": {
+          "type": "Security Type",
+          "authServer": "Auth Server",
+          "clientId": "Client ID",
+          "clientSecret": "Client Secret"
+        }
+      }
     }
   },
   "toolbar": {
@@ -39,10 +52,11 @@
       }
     }
   },
-  "buttons": {
-    "cancel": "Cancel"
-  },
   "common": {
-    "search": "Search"
+    "search": "Search",
+    "cancel": "Cancel",
+    "save": "Save",
+    "saving": "Saving...",
+    "required_field": "This field is required"
   }
 }

@@ -12,7 +12,20 @@
       "home": "Datenquellenverwaltung",
       "create": "Neue Datenquelle",
       "no_data": "Keine Datenquellen gefunden.",
-      "click_new": "Klicken Sie auf 'Neue Datenquelle', um zu beginnen."
+      "click_new": "Klicken Sie auf 'Neue Datenquelle', um zu beginnen.",
+      "fields": {
+        "name": "Name",
+        "sourceConfiguration": {
+          "type": "Quelltyp",
+          "url": "Quell-URL"
+        },
+        "securityConfiguration": {
+          "type": "Sicherheitstyp",
+          "authServer": "Auth-Server",
+          "clientId": "Client-ID",
+          "clientSecret": "Client-Geheimnis"
+        }
+      }
     }
   },
   "toolbar": {
@@ -39,10 +52,11 @@
       }
     }
   },
-  "buttons": {
-    "cancel": "Abbrechen"
-  },
   "common": {
-    "search": "Suche"
+    "search": "Suche",
+    "cancel": "Abbrechen",
+    "save": "Speichern",
+    "saving": "Speichern...",
+    "required_field": "Dieses Feld ist erforderlich"
   }
 }

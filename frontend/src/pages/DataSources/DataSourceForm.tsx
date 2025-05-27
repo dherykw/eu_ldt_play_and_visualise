@@ -1,10 +1,12 @@
-import { Box, Button } from '@mui/material';
 import React, { useEffect } from 'react';
-import { Control, SubmitHandler, useForm } from 'react-hook-form';
-import ControlledTextField from '../../components/Forms/ControlledTextField';
+import { useForm, SubmitHandler, Control } from 'react-hook-form';
+import { Box } from '@mui/material';
+import { useTranslation } from 'react-i18next';
+import FormButtons from '../../components/Forms/FormButtons';
 import { FormComponentRenderProps } from '../../components/Forms/FormManager';
-import PVSelect from '../../components/Forms/PVSelect';
+import ControlledTextField from '../../components/Forms/ControlledTextField';
 import { SecurityType, SourceType } from '../../config/config.const';
+import PVSelect from '../../components/Forms/PVSelect';
 
 export interface DataSourceFormData {
   name: string;
@@ -13,7 +15,7 @@ export interface DataSourceFormData {
     url: string;
   };
   securityConfiguration: {
-    type: string;
+    type: SecurityType;
     authServer: string;
     clientId: string;
     clientSecret: string;
@@ -25,15 +27,16 @@ interface DataSourceFormProps {
   onSubmit: SubmitHandler<DataSourceFormData>;
   onCancel: () => void;
   isLoading: boolean;
+  onChange?: (formData: DataSourceFormData) => void;
 }
 
-const SOURCE_TYPE_OPTIONS = Object.entries(SourceType).map(([key, value]) => ({
-  label: value.replace(/_/g, ' '), 
+const SOURCE_TYPE_OPTIONS = Object.entries(SourceType).map(([, value]) => ({
+  label: value.replace(/_/g, ' '),
   value,
 }));
 
-const SECURITY_TYPE_OPTIONS = Object.entries(SecurityType).map(([key, value]) => ({
-  label: value.replace(/_/g, ' '), 
+const SECURITY_TYPE_OPTIONS = Object.entries(SecurityType).map(([, value]) => ({
+  label: value.replace(/_/g, ' '),
   value,
 }));
 
@@ -42,28 +45,41 @@ function DataSourceForm({
   onSubmit,
   onCancel,
   isLoading,
+  onChange,
 }: DataSourceFormProps): React.ReactElement {
+  const { t } = useTranslation();
+
   const {
     control,
     handleSubmit,
     reset,
+    watch,
     formState: { isSubmitting, dirtyFields },
   } = useForm<DataSourceFormData>({
     mode: 'onChange',
     defaultValues: {
       name: initialData?.name || '',
       sourceConfiguration: {
-        type: initialData?.sourceConfiguration?.type,
+        type: initialData?.sourceConfiguration?.type || SourceType.EU_LDT_DATA_PLATFORM,
         url: initialData?.sourceConfiguration?.url || '',
       },
       securityConfiguration: {
-        type: initialData?.securityConfiguration?.type || '',
+        type: initialData?.securityConfiguration?.type || SecurityType.EU_LDT_IDENTITY_MANAGEMENT,
         authServer: initialData?.securityConfiguration?.authServer || '',
         clientId: initialData?.securityConfiguration?.clientId || '',
         clientSecret: initialData?.securityConfiguration?.clientSecret || '',
       },
     },
   });
+
+  useEffect(() => {
+    const subscription = watch((value) => {
+      if (onChange) {
+        onChange(value as DataSourceFormData);
+      }
+    });
+    return () => subscription.unsubscribe();
+  }, [onChange, watch]);
 
   useEffect(() => {
     reset({
@@ -73,7 +89,7 @@ function DataSourceForm({
         url: initialData?.sourceConfiguration?.url || '',
       },
       securityConfiguration: {
-        type: initialData?.securityConfiguration?.type || '',
+        type: initialData?.securityConfiguration?.type || SecurityType.EU_LDT_IDENTITY_MANAGEMENT,
         authServer: initialData?.securityConfiguration?.authServer || '',
         clientId: initialData?.securityConfiguration?.clientId || '',
         clientSecret: initialData?.securityConfiguration?.clientSecret || '',
@@ -82,7 +98,7 @@ function DataSourceForm({
   }, [initialData, reset]);
 
   const actualIsSubmitting: boolean = isSubmitting || isLoading;
-  const isEditContext: boolean = !!initialData && ('name' in initialData || 'category' in initialData);
+  const isEditContext: boolean = !!initialData && 'name' in initialData;
   const isDisabledByEditState: boolean = isEditContext && !Object.keys(dirtyFields).length;
   const isSubmitDisabled: boolean = actualIsSubmitting || isDisabledByEditState;
 
@@ -104,82 +120,86 @@ function DataSourceForm({
   };
 
   return (
-    <Box component="form" onSubmit={handleSubmit(handleFormSubmit)}>
-      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, backgroundColor: '#f5f5f5' }}>
+    <Box component="form" onSubmit={handleSubmit(handleFormSubmit)} data-testid="data-source-form">
+      <Box sx={{ backgroundColor: '#f5f5f5', p: 2 }}>
         <p>Data Source Information</p>
-        <Box>
+        <Box sx={{ mb: 2 }}>
           <ControlledTextField
             name="name"
             control={control as Control<DataSourceFormData>}
-            label="Name"
-            rules={{ required: 'Name is required' }}
+            label={t('domains.datasources.fields.name')}
+            rules={{ required: t('common.required_field') }}
           />
         </Box>
       </Box>
-      <Box sx={{ backgroundColor: '#f5f5f5' }}>
+      <Box sx={{ backgroundColor: '#f5f5f5', p: 2 }}>
         <p>Source Configuration</p>
-        <Box>
-          <PVSelect
-            name="sourceConfiguration.type"
-            control={control}
-            label="Source Type"
-            options={SOURCE_TYPE_OPTIONS}
-            rules={{ required: 'Source Type is required' }}
-          />
-        </Box>
-        <Box>
-          <ControlledTextField
-            name="sourceConfiguration.url"
-            control={control as Control<DataSourceFormData>}
-            label="Source URL"
-            rules={{ required: 'Source URL is required' }}
-          />
+        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2 }}>
+          <Box sx={{ flex: '1 1 48%' }}>
+            <PVSelect
+              name="sourceConfiguration.type"
+              control={control}
+              label={t('domains.datasources.fields.sourceConfiguration.type')}
+              options={SOURCE_TYPE_OPTIONS}
+              rules={{ required: t('common.required_field') }}
+              textFieldProps={{ fullWidth: true }}
+            />
+          </Box>
+          <Box sx={{ flex: '1 1 48%' }}>
+            <ControlledTextField
+              name="sourceConfiguration.url"
+              control={control as Control<DataSourceFormData>}
+              label={t('domains.datasources.fields.sourceConfiguration.url')}
+              rules={{ required: t('common.required_field') }}
+            />
+          </Box>
         </Box>
       </Box>
-      <Box sx={{ backgroundColor: '#f5f5f5' }}>
+      <Box sx={{ backgroundColor: '#f5f5f5', p: 2 }}>
         <p>Security Configuration</p>
-        <Box>
-          <PVSelect
-            name="securityConfiguration.type"
-            control={control}
-            label="Security Type"
-            options={SECURITY_TYPE_OPTIONS}
-            rules={{ required: 'Security Type is required' }}
-          />
-        </Box>
-        <Box>
-          <ControlledTextField
-            name="securityConfiguration.authServer"
-            control={control as Control<DataSourceFormData>}
-            label="Auth Server"
-            rules={{ required: 'Auth Server is required' }}
-          />
-        </Box>
-        <Box>
-          <ControlledTextField
-            name="securityConfiguration.clientId"
-            control={control as Control<DataSourceFormData>}
-            label="Client ID"
-            rules={{ required: 'Client ID is required' }}
-          />
-        </Box>
-        <Box>
-          <ControlledTextField
-            name="securityConfiguration.clientSecret"
-            control={control as Control<DataSourceFormData>}
-            label="Client Secret"
-            rules={{ required: 'Client Secret is required' }}
-          />
+        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2 }}>
+          <Box sx={{ flex: '1 1 48%' }}>
+            <PVSelect
+              name="securityConfiguration.type"
+              control={control}
+              label={t('domains.datasources.fields.securityConfiguration.type')}
+              options={SECURITY_TYPE_OPTIONS}
+              rules={{ required: t('common.required_field') }}
+              textFieldProps={{ fullWidth: true }}
+            />
+          </Box>
+          <Box sx={{ flex: '1 1 48%' }}>
+            <ControlledTextField
+              name="securityConfiguration.authServer"
+              control={control as Control<DataSourceFormData>}
+              label={t('domains.datasources.fields.securityConfiguration.authServer')}
+              rules={{ required: t('common.required_field') }}
+            />
+          </Box>
+          <Box sx={{ flex: '1 1 48%' }}>
+            <ControlledTextField
+              name="securityConfiguration.clientId"
+              control={control as Control<DataSourceFormData>}
+              label={t('domains.datasources.fields.securityConfiguration.clientId')}
+              rules={{ required: t('common.required_field') }}
+            />
+          </Box>
+          <Box sx={{ flex: '1 1 48%' }}>
+            <ControlledTextField
+              name="securityConfiguration.clientSecret"
+              control={control as Control<DataSourceFormData>}
+              label={t('domains.datasources.fields.securityConfiguration.clientSecret')}
+              rules={{ required: t('common.required_field') }}
+            />
+          </Box>
         </Box>
       </Box>
-      <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 3, gap: 1 }}>
-        <Button onClick={onCancel} disabled={actualIsSubmitting} variant="outlined">
-          Cancel
-        </Button>
-        <Button type="submit" variant="contained" color="primary" disabled={isSubmitDisabled}>
-          {actualIsSubmitting ? 'Saving...' : 'Save'}
-        </Button>
-      </Box>
+
+      <FormButtons
+        onCancel={onCancel}
+        isLoading={actualIsSubmitting}
+        isSubmitDisabled={isSubmitDisabled}
+      />
     </Box>
   );
 }
@@ -187,10 +207,10 @@ function DataSourceForm({
 DataSourceForm.defaultProps = {
   initialData: {
     name: '',
-    category: '',
     sourceConfiguration: { type: '', url: '' },
     securityConfiguration: { type: '', authServer: '', clientId: '', clientSecret: '' },
   },
+  onChange: () => {},
 };
 
 export function DataSourceFormAdapter({
@@ -198,6 +218,7 @@ export function DataSourceFormAdapter({
   onSubmit,
   onCancel,
   isLoading,
+  onChange,
 }: FormComponentRenderProps<DataSourceFormData>): React.ReactElement {
   return (
     <DataSourceForm
@@ -205,6 +226,7 @@ export function DataSourceFormAdapter({
       onSubmit={onSubmit}
       onCancel={onCancel}
       isLoading={isLoading}
+      onChange={onChange}
     />
   );
 }

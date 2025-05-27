@@ -12,7 +12,20 @@
       "home": "Gestión de fuentes de datos",
       "create": "Nueva fuente de datos",
       "no_data": "No se encontraron fuentes de datos.",
-      "click_new": "Haga clic en 'Nueva fuente de datos' para comenzar."
+      "click_new": "Haga clic en 'Nueva fuente de datos' para comenzar.",
+      "fields": {
+        "name": "Nombre",
+        "sourceConfiguration": {
+          "type": "Tipo de fuente",
+          "url": "URL de la fuente"
+        },
+        "securityConfiguration": {
+          "type": "Tipo de seguridad",
+          "authServer": "Servidor de autenticación",
+          "clientId": "ID de cliente",
+          "clientSecret": "Secreto de cliente"
+        }
+      }
     }
   },
   "toolbar": {
@@ -39,10 +52,11 @@
       }
     }
   },
-  "buttons": {
-    "cancel": "Cancelar"
-  },
   "common": {
-    "search": "Buscar"
+    "search": "Buscar",
+    "cancel": "Cancelar",
+    "save": "Guardar",
+    "saving": "Guardando...",
+    "required_field": "Este campo es obligatorio"
   }
 }

@@ -11,6 +11,7 @@ export interface FormManagerProps<TData, TInitData = Partial<TData>> {
   onRequestClose: () => void;
   createTitle?: string;
   editTitle?: string;
+  onChange?: (formData: TData) => void;
 }
 
 export interface FormComponentRenderProps<TData> {
@@ -19,6 +20,7 @@ export interface FormComponentRenderProps<TData> {
   onCancel: () => void;
   isLoading: boolean;
   formTitle: string;
+  onChange?: (formData: TData) => void;
 }
 
 const defaultCreateTitleText = 'Create New';
@@ -33,6 +35,7 @@ function FormManager<TData, TInitData = Partial<TData>>({
   onRequestClose,
   createTitle,
   editTitle,
+  onChange,
 }: FormManagerProps<TData, TInitData>): React.ReactElement | null {
   const isEditMode = initialData !== undefined && initialData !== null;
   const currentTitle = isEditMode ? editTitle : createTitle;
@@ -68,6 +71,7 @@ function FormManager<TData, TInitData = Partial<TData>>({
         onCancel={onRequestClose}
         isLoading={isLoading}
         formTitle=""
+        onChange={onChange}
       />
     </Paper>
   );
@@ -77,6 +81,7 @@ FormManager.defaultProps = {
   initialData: null,
   createTitle: defaultCreateTitleText,
   editTitle: defaultEditTitleText,
+  onChange: () => {},
 };
 
 export default FormManager;

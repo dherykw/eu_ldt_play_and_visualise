@@ -39,6 +39,7 @@ const DataSources = function dataSourcesComponent({ defaultState }: DataSourcesP
   // const [params] = useState<GetAllParams>({ limit: 10 }); // @todo: Set filters, pagination, etc
   const [currentRecord, setCurrentRecord] = useState<DataSourceFormData | undefined>(undefined);
   const [isMutating, setIsMutating] = useState(false);
+  const [currentFormData, setCurrentFormData] = useState<DataSourceFormData | undefined>(undefined);
 
   const {
     data: listData,
@@ -105,9 +106,17 @@ const DataSources = function dataSourcesComponent({ defaultState }: DataSourcesP
     setCurrentFilters(filters);
   };
 
+  const handleFormChange = useCallback((formData: DataSourceFormData) => {
+    setCurrentFormData(formData);
+  }, []);
+
   useEffect(() => {
     // console.log('datasources.currentFilters', currentFilters);
   }, [currentFilters]);
+
+  useEffect(() => {
+    // console.log('datasources.currentFormData', currentFormData);
+  }, [currentFormData]);
 
   useEffect(() => {
     const crumbs: Crumb[] = [BREADCRUMBS.DATASOURCES];
@@ -188,9 +197,10 @@ const DataSources = function dataSourcesComponent({ defaultState }: DataSourcesP
         )}
         {showMutations && (
           <Mutations
-            recordToManage={currentRecord}
+            recordToManage={undefined}
             onFormSubmit={handleSaveDataSource}
             onClosePanel={handleCloseMutationPanel}
+            onFormChange={handleFormChange}
             // isParentLoading={isMutationLoading}
           />
         )}

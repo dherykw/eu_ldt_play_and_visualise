@@ -12,7 +12,20 @@
       "home": "Gestion des sources de données",
       "create": "Nouvelle source de données",
       "no_data": "Aucune source de données trouvée.",
-      "click_new": "Cliquez sur 'Nouvelle source de données' pour commencer."
+      "click_new": "Cliquez sur 'Nouvelle source de données' pour commencer.",
+      "fields": {
+        "name": "Nom",
+        "sourceConfiguration": {
+          "type": "Type de source",
+          "url": "URL de la source"
+        },
+        "securityConfiguration": {
+          "type": "Type de sécurité",
+          "authServer": "Serveur d'authentification",
+          "clientId": "ID client",
+          "clientSecret": "Secret client"
+        }
+      }
     }
   },
   "toolbar": {
@@ -39,10 +52,11 @@
       }
     }
   },
-  "buttons": {
-    "cancel": "Annuler"
-  },
   "common": {
-    "search": "Recherche"
+    "search": "Recherche",
+    "cancel": "Annuler",
+    "save": "Sauvegarder",
+    "saving": "Sauvegarde...",
+    "required_field": "Ce champ est requis"
   }
 }

@@ -66,7 +66,7 @@ function PVSelect<TF extends FieldValues, TN extends Path<TF> = Path<TF>>({
               }}
             />
           )}
-          onChange={(_, value) => field.onChange(value || null)}
+          onChange={(_, value) => field.onChange(value?.value || null)}
           onBlur={field.onBlur}
           value={options.find((option) => option.value === field.value) || null}
           disabled={autocompleteProps?.disabled}

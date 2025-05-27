@@ -49,7 +49,7 @@ export async function getLoginUrl(
 
 export async function callback(request: FastifyRequest, reply: FastifyReply) {
   const { code } = request.query as { code: string };
-
+  console.log('testing stuff')
   if (!code) {
     return reply.code(400).send({ error: 'Missing authorization code' });
   }
@@ -66,6 +66,7 @@ export async function callback(request: FastifyRequest, reply: FastifyReply) {
       });
     }
 
+    console.log('ACCESSTOKEN stuff', tokens.accessToken)
     if (tokens.accessToken) {
       reply.setCookie('access_token', tokens.accessToken, {
         path: '/',
@@ -75,6 +76,7 @@ export async function callback(request: FastifyRequest, reply: FastifyReply) {
       });
     }
 
+    console.log('REFRESH stuff')
     if (tokens.refreshToken) {
       reply.setCookie('refresh_token', tokens.refreshToken, {
         path: '/',
@@ -83,7 +85,7 @@ export async function callback(request: FastifyRequest, reply: FastifyReply) {
         sameSite: 'lax',
       });
     }
-
+    console.log('ENDING stuff')
     return reply.redirect(process.env.FRONTEND_URL ?? '/');
   } catch (err: any) {
     request.log.error('Error exchanging authorization code for tokens:', err);

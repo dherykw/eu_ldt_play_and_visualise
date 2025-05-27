@@ -2,12 +2,13 @@ import { defineConfig, devices } from '@playwright/test';
 import { defineBddConfig } from 'playwright-bdd';
 import * as dotenv from 'dotenv';
 
-dotenv.config({path: '../tests/acceptance/.env'});
+
+dotenv.config({path: `${__dirname}/../tests/acceptance/.env`});
 
 const testDir = defineBddConfig({
-  features: '../tests/acceptance/features/**/*.feature',
-  steps: '../tests/acceptance/steps/**/*.steps.ts',
-  featuresRoot: '../tests/acceptance',
+  features: `${__dirname}/../tests/acceptance/features/**/*.feature`,
+  steps: `${__dirname}/../tests/acceptance/steps/**/*.steps.ts`,
+  featuresRoot: `${__dirname}/../tests/acceptance`,
 });
 
 

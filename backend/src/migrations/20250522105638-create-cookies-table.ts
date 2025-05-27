@@ -1,7 +1,6 @@
 import { DataTypes, QueryInterface, Sequelize } from 'sequelize';
 
 export async function up({ context }: { context: QueryInterface }) {
-  await context.sequelize.query('CREATE EXTENSION IF NOT EXISTS "uuid-ossp"');
   await context.createTable('cookies', {
     id: {
       type: DataTypes.UUID,
@@ -25,7 +24,6 @@ export async function up({ context }: { context: QueryInterface }) {
       allowNull: true,
     },
   });
-
   await context.sequelize.query(`
     INSERT INTO cookies (id, name, content, "createdAt")
     SELECT uuid_generate_v4(), 'Essential',

@@ -2,7 +2,7 @@ import { DataSource } from '../../../src/models/dataSource.model';
 import { Municipality } from '../../../src/models/municipality.model';
 import { DataLayer } from '../../../src/models/dataLayer.model';
 import { SourceConfiguration } from '../../../src/models/sourceConfiguration.model';
-import { SecurityConfiguration as SecurityConfigModel } from '../../../src/models/securityConfiguration.model';
+import { SecurityConfiguration as SecurityConfigModel } from '../../../src/models/securityConfiguration';
 import { Model } from 'sequelize';
 
 type DataSourceType = InstanceType<typeof DataSource>;

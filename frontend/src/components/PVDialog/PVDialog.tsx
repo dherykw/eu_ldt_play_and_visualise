@@ -6,8 +6,6 @@ import {
   DialogTitle,
 } from '@mui/material';
 import Button from '@mui/material/Button';
-import { ReactNode } from 'react';
-import './PVDialog.scss';
 
 interface ButtonConfig {
   text: string;
@@ -19,26 +17,15 @@ interface ButtonConfig {
 interface Props {
   open: boolean;
   title: string;
-  content: ReactNode;
+  content: string;
   buttons: ButtonConfig[];
-  width?: string | number;
-  height?: string | number;
 }
 
-const PVDialog = function pvDialog({ open, title, content, buttons, width, height }: Props) {
+const PVDialog = function pvDialog({ open, title, content, buttons }: Props) {
   const allButtons = [...buttons];
 
   return (
-    <Dialog
-      open={open}
-      aria-labelledby="responsive-dialog-title"
-      sx={{
-        '& .MuiDialog-paper': {
-          width,
-          height,
-        },
-      }}
-    >
+    <Dialog open={open} aria-labelledby="responsive-dialog-title">
       <DialogTitle id="responsive-dialog-title">{title}</DialogTitle>
       <DialogContent>
         <DialogContentText>{content}</DialogContentText>
@@ -61,9 +48,6 @@ const PVDialog = function pvDialog({ open, title, content, buttons, width, heigh
   );
 };
 
-PVDialog.defaultProps = {
-  width: 'auto',
-  height: 'auto',
-};
+PVDialog.defaultProps = {};
 
 export default PVDialog;

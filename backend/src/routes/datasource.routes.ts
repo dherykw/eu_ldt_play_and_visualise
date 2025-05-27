@@ -1,66 +1,44 @@
+import { createDataSource, listDataSources, getDataSourceById, deleteDataSource } from '../controllers/datasource.controller';
 import { FastifyInstance } from 'fastify';
-import {
-  DataSourceSchema,
+import { 
+  DataSourceSchema, 
   listResponseSchema,
   singleResponseSchema,
-  deleteDataSourceSchema,
-} from '@schemas/datasource.schema';
-import {
-  createDataSource,
-  listDataSources,
-  getDataSourceById,
-  deleteDataSource,
-} from '../controllers/datasource.controller';
+  deleteDataSourceSchema
+} from '@schemas/datasource.schema'
 
 export async function datasourceRoutes(server: FastifyInstance) {
-  // Route to list all data sources
-  server.get(
-    '/dataSources',
-    {
+    // Route to list all data sources
+    server.get('/dataSources', {
       schema: {
         ...listResponseSchema,
         tags: ['DataSources'],
         summary: 'List all data sources',
         description: 'Returns a list of all configured data sources',
-      },
-    },
-    listDataSources
-  );
+      }
+    }, listDataSources);
 
-  // Route to get a data source by ID
-  server.get(
-    '/dataSources/:dataSourceId',
-    {
+    // Route to get a data source by ID
+    server.get('/dataSources/:dataSourceId', {
       schema: {
         ...singleResponseSchema,
         tags: ['DataSources'],
         summary: 'Get a data source by ID',
         description: 'Returns the details of a specific data source by its ID',
-      },
-    },
-    getDataSourceById
-  );
+      }
+    }, getDataSourceById);
 
-  // Route to create a new data source
-  server.post(
-    '/dataSources',
-    {
+    // Route to create a new data source
+    server.post('/dataSources', {
       schema: {
         ...DataSourceSchema,
         summary: 'Create a new data source',
-        description:
-          'Creates a new data source with the provided configuration',
-      },
-    },
-    createDataSource
-  );
+        description: 'Creates a new data source with the provided configuration'
+      }
+    }, createDataSource);
 
-  // Route to delete a data source by ID
-  server.delete(
-    '/dataSources/:dataSourceId',
-    {
-      schema: deleteDataSourceSchema,
-    },
-    deleteDataSource
-  );
+    // Route to delete a data source by ID
+    server.delete('/dataSources/:dataSourceId', {
+      schema: deleteDataSourceSchema
+    }, deleteDataSource);
 }

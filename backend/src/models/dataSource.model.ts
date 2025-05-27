@@ -5,6 +5,8 @@ import { DataLayer } from './dataLayer.model';
 
 const { DataTypes } = SequelizePkg;
 
+// export { SourceConfiguration, SecurityConfiguration } from '../types/dataSource.types';
+
 interface DataSourceAttributes {
   id: string;
   name: string;
@@ -21,15 +23,14 @@ export class DataSource
   implements DataSourceAttributes
 {
   public id!: string;
-
   public name!: string;
 
+  // Relaciones
   public readonly Municipalities?: Municipality[];
-
   public readonly DataLayers?: DataLayer[];
 
+  // Métodos de relación
   public setMunicipalities!: (municipalities: Municipality[]) => Promise<void>;
-
   public setDataLayers!: (dataLayers: DataLayer[]) => Promise<void>;
 
   static initialize(sequelize: SequelizePkg.Sequelize) {

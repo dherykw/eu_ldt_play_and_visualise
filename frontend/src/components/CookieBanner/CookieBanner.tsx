@@ -96,7 +96,7 @@ export default function CookieBanner() {
   };
 
   return (
-    <Dialog open={showBanner} scroll="paper" className="cookie-banner-dialog">
+    <Dialog open={showBanner} scroll="paper">
       <DialogTitle>Manage Cookie Preferences</DialogTitle>
       <DialogContent>
         <p className="cookie-banner-text">

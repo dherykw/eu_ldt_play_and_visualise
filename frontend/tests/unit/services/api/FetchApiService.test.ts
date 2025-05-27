@@ -89,4 +89,78 @@ describe('FetchApiService', () => {
 
     await expect(apiService.getAll(resourceName, params)).rejects.toThrowError('Unauthorized');
   });
+
+  it('should call create with the correct URL, method, headers, body, and credentials', async () => {
+    const resourceName = 'tests';
+    const data = { name: 'New Test' };
+    const expectedURL = `${baseURL}/${resourceName}`;
+
+    mockFetch.mockResolvedValue({
+      ok: true,
+      json: () => Promise.resolve({}),
+    });
+
+    await apiService.create(resourceName, data);
+
+    expect(mockFetch).toHaveBeenCalledTimes(1);
+    expect(mockFetch).toHaveBeenCalledWith(expectedURL, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(data),
+      credentials: 'include',
+    });
+  });
+
+  it('should return the correct data when create is successful', async () => {
+    const resourceName = 'tests';
+    const data = { name: 'New Test' };
+    const mockResponse = { id: 2, name: 'New Test' };
+
+    mockFetch.mockResolvedValue({
+      ok: true,
+      json: () => Promise.resolve(mockResponse),
+    });
+
+    const response = await apiService.create(resourceName, data);
+
+    expect(response).toEqual(mockResponse);
+  });
+
+  it('should throw an error when create is unsuccessful with 400 status', async () => {
+    const resourceName = 'tests';
+    const data = { name: 'New Test' };
+
+    const expectedError = {
+      error: 'Error creating resource',
+      details: 'Invalid data provided',
+    };
+    mockFetch.mockResolvedValue({
+      ok: false,
+      status: 400,
+      json: () => Promise.resolve(expectedError),
+    });
+
+    try {
+      await apiService.create(resourceName, data);
+    } catch (error) {
+      const customError = error as CustomError;
+      expect(customError.message).toBe(expectedError.error);
+      expect(customError.code).toBe(String(400));
+    }
+  });
+
+  it('should throw an error when create is unsuccessful with 401 status', async () => {
+    const resourceName = 'tests';
+    const data = { name: 'New Test' };
+
+    mockFetch.mockResolvedValue({
+      ok: false,
+      status: 401,
+      json: () => Promise.resolve({ message: 'Unauthorized' }),
+    });
+
+    await expect(apiService.create(resourceName, data)).rejects.toThrowError('Unauthorized');
+  });
 });

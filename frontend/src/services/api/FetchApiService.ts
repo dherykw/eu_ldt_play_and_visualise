@@ -17,10 +17,23 @@ class FetchApiService implements IApiService {
       });
     }
     const response = await fetch(url.toString(), { credentials: 'include' });
-    return this.handleResponse(response);
+    return this.handleResponse<GetAllResponse<T>>(response);
   }
 
-  private async handleResponse<T>(response: Response): Promise<GetAllResponse<T>> {
+  async create<T, R>(resourceName: string, data: T): Promise<R> {
+    const url = `${this.baseURL}/${resourceName}`;
+    const response = await fetch(url, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(data),
+      credentials: 'include',
+    });
+    return this.handleResponse<R>(response);
+  }
+
+  private async handleResponse<R>(response: Response): Promise<R> {
     const responseBody = await response.json();
     if (!response.ok) {
       let message = `${this.errorMessage}: HTTP error: ${response.status}`;

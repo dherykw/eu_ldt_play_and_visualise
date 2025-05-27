@@ -10,7 +10,7 @@ import { MapDatalayer } from './mapDatalayer.model';
 import { MapPlot } from './mapPlot.model';
 import { Plot } from './plot.model';
 import { Report } from './report.model';
-import { SecurityConfiguration } from './securityConfiguration';
+import { SecurityConfiguration } from './securityConfiguration.model'
 import { SourceConfiguration } from './sourceConfiguration.model';
 import { UserMunicipality } from './userMunicipality.model';
 

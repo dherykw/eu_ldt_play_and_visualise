@@ -1,24 +1,24 @@
-.MuiDialog-root .MuiDialog-paper {
+.cookie-banner-dialog .MuiDialog-paper {
   width: 560px !important;
   height: auto;
   max-height: 600px !important;
   border-radius: 16px;
   background-color: #fcfcfc;
 }
-.MuiDialog-root .MuiDialog-paper .MuiDialogTitle-root {
+.cookie-banner-dialog .MuiDialog-paper .MuiDialogTitle-root {
   font-family: "Open Sans", sans-serif;
   font-weight: 700;
   font-size: 20px;
   line-height: 28px;
   letter-spacing: 0.05px;
 }
-.MuiDialog-root .MuiDialog-paper .MuiDialogContent-root {
+.cookie-banner-dialog .MuiDialog-paper .MuiDialogContent-root {
   padding-right: 24px;
   padding-left: 24px;
   padding-top: 0px;
   padding-bottom: 0px;
 }
-.MuiDialog-root .MuiDialog-paper .MuiDialogContent-root .cookie-banner-text {
+.cookie-banner-dialog .MuiDialog-paper .MuiDialogContent-root .cookie-banner-text {
   margin-top: 0px;
   font-family: "Open Sans", sans-serif;
   font-weight: 400;
@@ -26,39 +26,39 @@
   line-height: 20px;
   letter-spacing: 0.25px;
 }
-.MuiDialog-root .MuiDialog-paper .MuiDialogContent-root .cookie-banner-accordion {
+.cookie-banner-dialog .MuiDialog-paper .MuiDialogContent-root .cookie-banner-accordion {
   width: 100%;
   display: flex;
   align-items: center;
   justify-content: space-between;
 }
-.MuiDialog-root .MuiDialog-paper .MuiDialogContent-root .cookie-banner-accordion .cookie-name {
+.cookie-banner-dialog .MuiDialog-paper .MuiDialogContent-root .cookie-banner-accordion .cookie-name {
   font-family: "Open Sans", sans-serif;
   font-weight: 600;
   font-size: 14px;
   line-height: 20px;
   letter-spacing: 0.1px;
 }
-.MuiDialog-root .MuiDialog-paper .MuiDialogContent-root .cookie-banner-switch {
+.cookie-banner-dialog .MuiDialog-paper .MuiDialogContent-root .cookie-banner-switch {
   margin-right: 16px;
 }
-.MuiDialog-root .MuiDialog-paper .MuiDialogContent-root .MuiAccordion-root {
+.cookie-banner-dialog .MuiDialog-paper .MuiDialogContent-root .MuiAccordion-root {
   border-radius: 8px !important;
   box-shadow: none !important;
   background-color: #f2f4f5 !important;
   margin-bottom: 8px !important;
   margin-top: 0px !important;
 }
-.MuiDialog-root .MuiDialog-paper .MuiDialogContent-root .MuiAccordion-root::before {
+.cookie-banner-dialog .MuiDialog-paper .MuiDialogContent-root .MuiAccordion-root::before {
   display: none !important;
 }
-.MuiDialog-root .MuiDialog-paper .MuiDialogContent-root .MuiAccordion-root .MuiAccordionDetails-root {
+.cookie-banner-dialog .MuiDialog-paper .MuiDialogContent-root .MuiAccordion-root .MuiAccordionDetails-root {
   font-family: "Open Sans", sans-serif;
   font-weight: 400;
   font-size: 14px;
   line-height: 20px;
   letter-spacing: 0.25px;
 }
-.MuiDialog-root .MuiDialog-paper .MuiDialogActions-root {
+.cookie-banner-dialog .MuiDialog-paper .MuiDialogActions-root {
   padding: 24px;
 }

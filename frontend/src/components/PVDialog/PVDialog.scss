@@ -1,0 +1,22 @@
+@use '../../assets/styles/variables' as *;
+
+.MuiDialog-root {
+  .MuiDialog-paper {
+    border-radius: 16px;
+    .MuiDialogTitle-root {
+      @include headline-x-small-font;
+    }
+
+    .MuiDialogContent-root {
+      padding-bottom: 0px;
+      .MuiDialogContentText-root {
+        @include body-medium-font;
+        color: #3f484a;
+      }
+    }
+
+    .MuiDialogActions-root {
+      padding: 24px;
+    }
+  }
+}

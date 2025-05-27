@@ -86,10 +86,10 @@ export async function setupDB(): Promise<void> {
     .then(async () => {
       // eslint-disable-next-line no-console
       console.log('Database Connection has been established successfully.');
-      
+
       // Inicializar todos los modelos
       initializeModels(sequelize);
-      
+
       // Ejecutar migraciones
       await runMigrations();
 

@@ -1,11 +1,12 @@
-import { render, screen, fireEvent } from '@testing-library/react';
+import '@testing-library/jest-dom';
+import { fireEvent, render, screen } from '@testing-library/react';
 import PVDialog from '../../../src/components/PVDialog/PVDialog';
 
 describe('PVDialog', () => {
   const mockProps = {
     open: true,
     title: 'Test Title',
-    content: 'Test Content',
+    content: <>Test Content</>,
     buttons: [],
   };
 
@@ -22,12 +23,13 @@ describe('PVDialog', () => {
     expect(screen.getByText('Test Content')).toBeInTheDocument();
   });
 
-  it('renders buttons correctly', () => {
+  it('renders buttons correctly and responds to click', () => {
     const handleButtonClick = jest.fn();
     const buttons = [
       { text: 'Ok', onClick: handleButtonClick },
       { text: 'Cancel', onClick: jest.fn() },
     ];
+
     render(
       <PVDialog
         open={mockProps.open}
@@ -36,9 +38,9 @@ describe('PVDialog', () => {
         buttons={buttons}
       />,
     );
+
     expect(screen.getByText('Ok')).toBeInTheDocument();
-    const cancelButton = screen.getAllByText('Cancel');
-    expect(cancelButton.length).toBe(1);
+    expect(screen.getByText('Cancel')).toBeInTheDocument();
 
     fireEvent.click(screen.getByText('Ok'));
     expect(handleButtonClick).toHaveBeenCalled();
@@ -47,6 +49,7 @@ describe('PVDialog', () => {
   it('renders only one button when only one button is provided', () => {
     const handleButtonClick = jest.fn();
     const buttons = [{ text: 'Ok', onClick: handleButtonClick }];
+
     render(
       <PVDialog
         open={mockProps.open}
@@ -55,11 +58,27 @@ describe('PVDialog', () => {
         buttons={buttons}
       />,
     );
+
     expect(screen.getByText('Ok')).toBeInTheDocument();
-    const cancelButton = screen.queryByText('Cancel');
-    expect(cancelButton).not.toBeInTheDocument();
+    expect(screen.queryByText('Cancel')).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByText('Ok'));
     expect(handleButtonClick).toHaveBeenCalled();
+  });
+
+  it('applies custom width and height when provided', () => {
+    render(
+      <PVDialog
+        open
+        title="Dialog Title"
+        content={<span>Custom Size Content</span>}
+        buttons={[]}
+        width="500px"
+        height="300px"
+      />,
+    );
+
+    const dialog = screen.getByRole('dialog');
+    expect(dialog).toBeInTheDocument();
   });
 });

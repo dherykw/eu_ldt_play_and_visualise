@@ -1,5 +1,6 @@
 import SequelizePkg, { Optional } from 'sequelize';
 import { BaseModel } from './base.model';
+import { DataSource } from './dataSource.model';
 
 const { DataTypes } = SequelizePkg;
 
@@ -7,38 +8,35 @@ interface MunicipalityAttributes {
   id: string;
   name: string;
   region: string;
-  min_latitude: number;
-  min_longitude: number;
-  max_latitude: number;
-  max_longitude: number;
+  minLatitude: number;
+  minLongitude: number;
+  maxLatitude: number;
+  maxLongitude: number;
   createdAt?: Date;
   updatedAt?: Date;
+  dataSources?: DataSource[];
 }
 
 interface MunicipalityCreationAttributes
-  extends Optional<MunicipalityAttributes, 'id' | 'createdAt' | 'updatedAt'> {}
+  extends Optional<MunicipalityAttributes, 'id' | 'createdAt' | 'updatedAt'> {
+  DataSources?: any[];
+}
 
 export class Municipality
   extends BaseModel<MunicipalityAttributes, MunicipalityCreationAttributes>
   implements MunicipalityAttributes
 {
   public id!: string;
-
   public name!: string;
-
   public region!: string;
-
-  public min_latitude!: number;
-
-  public min_longitude!: number;
-
-  public max_latitude!: number;
-
-  public max_longitude!: number;
-
+  public minLatitude!: number;
+  public minLongitude!: number;
+  public maxLatitude!: number;
+  public maxLongitude!: number;
   public createdAt!: Date;
-
   public updatedAt!: Date;
+  public readonly Datasources?: DataSource[];
+  public setDatasources!: (datasources: DataSource[]) => Promise<void>;
 
   static initialize(sequelize: SequelizePkg.Sequelize) {
     Municipality.init(
@@ -56,21 +54,25 @@ export class Municipality
           type: DataTypes.STRING,
           allowNull: false,
         },
-        min_latitude: {
+        minLatitude: {
           type: DataTypes.FLOAT,
           allowNull: false,
+          field: 'min_latitude',
         },
-        min_longitude: {
+        minLongitude: {
           type: DataTypes.FLOAT,
           allowNull: false,
+          field: 'min_longitude',
         },
-        max_latitude: {
+        maxLatitude: {
           type: DataTypes.FLOAT,
           allowNull: false,
+          field: 'max_latitude',
         },
-        max_longitude: {
+        maxLongitude: {
           type: DataTypes.FLOAT,
           allowNull: false,
+          field: 'max_longitude',
         },
         createdAt: {
           type: DataTypes.DATE,
@@ -98,6 +100,7 @@ export class Municipality
       through: 'municipality_datasource',
       foreignKey: 'municipality_id',
       otherKey: 'datasource_id',
+      timestamps: false,
     });
     Municipality.hasMany(models.UserMunicipality, {
       foreignKey: 'municipality_id',

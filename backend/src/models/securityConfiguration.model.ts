@@ -7,7 +7,7 @@ const { DataTypes } = SequelizePkg;
 interface SecurityConfigurationAttributes {
   id: string;
   datasource_id: string;
-  security_type_id: SecurityType;  // Changed to SecurityType enum
+  security_type_id: SecurityType;
   auth_server: string;
   client_id: string;
   client_secret: string;

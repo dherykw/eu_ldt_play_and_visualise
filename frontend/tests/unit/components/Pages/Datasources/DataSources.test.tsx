@@ -2,13 +2,13 @@ import { render, screen, fireEvent, act } from '@testing-library/react';
 import DataSources from '../../../../../src/pages/DataSources/DataSources';
 import { BreadcrumbProvider } from '../../../../../src/context/BreadcrumbContext';
 import useList from '../../../../../src/hooks/useList';
-import useCreate from '../../../../../src/hooks/useCreate';
+import useMutate from '../../../../../src/hooks/useMutate';
 import { DataSourceModel } from '../../../../../src/models/datasources.model';
 import { BREADCRUMBS } from '../../../../../src/config/routes.const';
 import LOCAL_STATES_BASE from '../../../../../src/config/localstates.const';
 
 jest.mock('../../../../../src/hooks/useList');
-jest.mock('../../../../../src/hooks/useCreate');
+jest.mock('../../../../../src/hooks/useMutate');
 
 const mockSetBreadcrumbs = jest.fn();
 
@@ -32,8 +32,10 @@ describe('DataSources component', () => {
       getAll: jest.fn(),
       setTrigger: jest.fn(),
     });
-    (useCreate as jest.Mock).mockReturnValue({
+    (useMutate as jest.Mock).mockReturnValue({
       create: jest.fn(),
+      update: jest.fn(),
+      remove: jest.fn(),
       loading: false,
       error: null,
     });
@@ -192,10 +194,12 @@ describe('DataSources component', () => {
     expect(screen.getByText(new RegExp(mockError.message))).toBeInTheDocument();
   });
 
-  // it.skip('should call useCreate hook with correct data on form submission', async () => {
+  // it.skip('should call useMutate hook with correct data on form submission', async () => {
   //   const mockCreate = jest.fn().mockResolvedValue({});
-  //   (useCreate as jest.Mock).mockReturnValue({
+  //   (useMutate as jest.Mock).mockReturnValue({
   //     create: mockCreate,
+  //     update: jest.fn(),
+  //     remove: jest.fn(),
   //     loading: false,
   //     error: null,
   //   });
@@ -226,8 +230,10 @@ describe('DataSources component', () => {
 
   it('should transition to REQUEST_LOAD state and close mutations panel on successful creation', async () => {
     const mockCreate = jest.fn().mockResolvedValue({ id: 'new-id', name: 'New Source' });
-    (useCreate as jest.Mock).mockReturnValue({
+    (useMutate as jest.Mock).mockReturnValue({
       create: mockCreate,
+      update: jest.fn(),
+      remove: jest.fn(),
       loading: false,
       error: null,
     });
@@ -244,8 +250,10 @@ describe('DataSources component', () => {
     }));
 
     const mockCreateSuccessful = jest.fn().mockResolvedValue({ id: 'new-id', name: 'New Source' });
-    (useCreate as jest.Mock).mockReturnValue({
+    (useMutate as jest.Mock).mockReturnValue({
       create: mockCreateSuccessful,
+      update: jest.fn(),
+      remove: jest.fn(),
       loading: false,
       error: null,
     });
@@ -313,8 +321,10 @@ describe('DataSources component', () => {
 
   it('should not call create if currentRecord is undefined when localState is SAVING_CREATE', async () => {
     const mockCreate = jest.fn();
-    (useCreate as jest.Mock).mockReturnValue({
+    (useMutate as jest.Mock).mockReturnValue({
       create: mockCreate,
+      update: jest.fn(),
+      remove: jest.fn(),
       loading: false,
       error: null,
     });

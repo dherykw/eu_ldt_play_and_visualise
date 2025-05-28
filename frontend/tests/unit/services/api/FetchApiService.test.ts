@@ -1,9 +1,4 @@
-import {
-  CustomError,
-  FetchApiService,
-  GetAllParams,
-  GetAllResponse,
-} from '../../../../src/services/api';
+import { CustomError, FetchApiService, GetAllParams } from '../../../../src/services/api';
 
 const mockFetch = jest.fn();
 global.fetch = mockFetch;
@@ -26,7 +21,7 @@ describe('FetchApiService', () => {
     const resourceName = 'tests';
     const params: GetAllParams = { limit: 10 };
     const expectedURL = `${baseURL}/${resourceName}?limit=10`;
-    const mockResponse: GetAllResponse<Test> = { total: 100, data: [{ id: 1, name: 'John Doe' }] };
+    const mockResponse: Test[] = [{ id: 1, name: 'John Doe' }];
 
     mockFetch.mockResolvedValue({
       ok: true,
@@ -42,7 +37,7 @@ describe('FetchApiService', () => {
   it('should return the correct data when getAll is successful', async () => {
     const resourceName = 'tests';
     const params: GetAllParams = { limit: 10 };
-    const mockResponse: GetAllResponse<Test> = { total: 100, data: [{ id: 1, name: 'John Doe' }] };
+    const mockResponse: Test[] = [{ id: 1, name: 'John Doe' }];
 
     mockFetch.mockResolvedValue({
       ok: true,
@@ -162,5 +157,151 @@ describe('FetchApiService', () => {
     });
 
     await expect(apiService.create(resourceName, data)).rejects.toThrowError('Unauthorized');
+  });
+  it('should call update with the correct URL, method, headers, body, and credentials', async () => {
+    const resourceName = 'tests';
+    const id = '123';
+    const data = { name: 'Updated Test' };
+    const expectedURL = `${baseURL}/${resourceName}/${id}`;
+
+    mockFetch.mockResolvedValue({
+      ok: true,
+      json: () => Promise.resolve({}),
+    });
+
+    await apiService.update(resourceName, id, data);
+
+    expect(mockFetch).toHaveBeenCalledTimes(1);
+    expect(mockFetch).toHaveBeenCalledWith(expectedURL, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(data),
+      credentials: 'include',
+    });
+  });
+
+  it('should return the correct data when update is successful', async () => {
+    const resourceName = 'tests';
+    const id = '123';
+    const data = { name: 'Updated Test' };
+    const mockResponse = { id: 123, name: 'Updated Test' };
+
+    mockFetch.mockResolvedValue({
+      ok: true,
+      json: () => Promise.resolve(mockResponse),
+    });
+
+    const response = await apiService.update(resourceName, id, data);
+
+    expect(response).toEqual(mockResponse);
+  });
+
+  it('should throw an error when update is unsuccessful with 400 status', async () => {
+    const resourceName = 'tests';
+    const id = '123';
+    const data = { name: 'Updated Test' };
+
+    const expectedError = {
+      error: 'Error updating resource',
+      details: 'Invalid data provided',
+    };
+    mockFetch.mockResolvedValue({
+      ok: false,
+      status: 400,
+      json: () => Promise.resolve(expectedError),
+    });
+
+    try {
+      await apiService.update(resourceName, id, data);
+    } catch (error) {
+      const customError = error as CustomError;
+      expect(customError.message).toBe(expectedError.error);
+      expect(customError.code).toBe(String(400));
+    }
+  });
+
+  it('should throw an error when update is unsuccessful with 401 status', async () => {
+    const resourceName = 'tests';
+    const id = '123';
+    const data = { name: 'Updated Test' };
+
+    mockFetch.mockResolvedValue({
+      ok: false,
+      status: 401,
+      json: () => Promise.resolve({ message: 'Unauthorized' }),
+    });
+
+    await expect(apiService.update(resourceName, id, data)).rejects.toThrowError('Unauthorized');
+  });
+
+  it('should call delete with the correct URL, method, and credentials', async () => {
+    const resourceName = 'tests';
+    const id = '123';
+    const expectedURL = `${baseURL}/${resourceName}/${id}`;
+
+    mockFetch.mockResolvedValue({
+      ok: true,
+      json: () => Promise.resolve({}),
+    });
+
+    await apiService.delete(resourceName, id);
+
+    expect(mockFetch).toHaveBeenCalledTimes(1);
+    expect(mockFetch).toHaveBeenCalledWith(expectedURL, {
+      method: 'DELETE',
+      credentials: 'include',
+    });
+  });
+
+  it('should not return data when delete is successful', async () => {
+    const resourceName = 'tests';
+    const id = '123';
+
+    mockFetch.mockResolvedValue({
+      ok: true,
+      json: () => Promise.resolve({}),
+    });
+
+    const response = await apiService.delete(resourceName, id);
+
+    expect(response).toBeUndefined();
+  });
+
+  it('should throw an error when delete is unsuccessful with 400 status', async () => {
+    const resourceName = 'tests';
+    const id = '123';
+
+    const expectedError = {
+      error: 'Error deleting resource',
+      details: 'Resource not found',
+    };
+    mockFetch.mockResolvedValue({
+      ok: false,
+      status: 400,
+      json: () => Promise.resolve(expectedError),
+    });
+
+    try {
+      await apiService.delete(resourceName, id);
+    } catch (error) {
+      const customError = error as CustomError;
+      expect(customError.message).toBe(expectedError.error);
+      expect(customError.code).toBe(String(400));
+    }
+  });
+
+  it('should throw an error when delete is unsuccessful with 401 status', async () => {
+    const resourceName = 'tests';
+    const id = '123';
+
+    mockFetch.mockResolvedValue({
+      ok: false,
+      status: 401,
+      json: () => Promise.resolve({ message: 'Unauthorized' }),
+    });
+
+    await expect(apiService.delete(resourceName, id)).rejects.toThrowError('Unauthorized');
   });
 });

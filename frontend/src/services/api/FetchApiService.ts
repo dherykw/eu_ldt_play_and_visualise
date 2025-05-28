@@ -34,6 +34,28 @@ class FetchApiService implements IApiService {
     return this.handleResponse<R>(response);
   }
 
+  async update<T, R>(resourceName: string, id: string, data: T): Promise<R> {
+    const url = `${this.baseURL}/${resourceName}/${id}`;
+    const response = await fetch(url, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(data),
+      credentials: 'include',
+    });
+    return this.handleResponse<R>(response);
+  }
+
+  async delete(resourceName: string, id: string): Promise<void> {
+    const url = `${this.baseURL}/${resourceName}/${id}`;
+    const response = await fetch(url, {
+      method: 'DELETE',
+      credentials: 'include',
+    });
+    await this.handleResponse<void>(response);
+  }
+
   private async handleResponse<R>(response: Response): Promise<R> {
     const responseBody = await response.json();
     if (!response.ok) {

@@ -9,8 +9,8 @@ import { Crumb } from '../../config/interfaces';
 import { BREADCRUMBS } from '../../config/routes.const';
 import PageHeader from '../../components/Pages/PageHeader';
 import type { ActionButtonProps } from '../../components/Pages/PageHeader';
-import useCreate from '../../hooks/useCreate';
 import useList from '../../hooks/useList';
+import useMutate from '../../hooks/useMutate';
 // import { GetAllParams } from '../../services/api/IApiService';
 import { FetchApiService } from '../../services/api';
 import { DataSourceModel } from '../../models/datasources.model';
@@ -50,9 +50,9 @@ const DataSources = function dataSourcesComponent({ defaultState }: DataSourcesP
 
   const {
     create,
-    loading: createLoading,
-    error: createHookError,
-  } = useCreate<DataSourceFormData, DataSourceModel>(apiService, DOMAIN);
+    loading: mutateLoading,
+    error: mutateHookError,
+  } = useMutate<DataSourceFormData, DataSourceModel>(apiService, DOMAIN);
 
   useEffect(() => {
     if (localState === LS.REQUEST_LOAD) {
@@ -72,8 +72,8 @@ const DataSources = function dataSourcesComponent({ defaultState }: DataSourcesP
   }, [listData, listError, localState, listLoading]);
 
   useEffect(() => {
-    if (isMutating && localState === LS.SAVING_CREATE && !createLoading) {
-      if (createHookError) {
+    if (isMutating && localState === LS.SAVING_CREATE && !mutateLoading) {
+      if (mutateHookError) {
         setLocalState(LS.CREATE_ERROR);
       } else {
         setCurrentRecord(undefined);
@@ -81,7 +81,7 @@ const DataSources = function dataSourcesComponent({ defaultState }: DataSourcesP
       }
       setIsMutating(false);
     }
-  }, [isMutating, localState, createLoading, createHookError]);
+  }, [isMutating, localState, mutateLoading, mutateHookError]);
 
   useEffect(() => {
     const saveDataSource = async () => {
@@ -165,7 +165,7 @@ const DataSources = function dataSourcesComponent({ defaultState }: DataSourcesP
     <Box data-testid="datasources-container">
       {/* <p>
         WIP:{' '}
-        {JSON.stringify({ localState, createLoading, createError: createHookError, isMutating })}
+        {JSON.stringify({ localState, mutateLoading, mutateError: mutateHookError, isMutating })}
       </p> */}
       <article className="main-page-article" data-testid="main-page-article">
         <PageHeader
@@ -193,7 +193,7 @@ const DataSources = function dataSourcesComponent({ defaultState }: DataSourcesP
           <p>WIP: Mostrar página load error {JSON.stringify({ listError })}</p>
         )}
         {localState === LS.CREATE_ERROR && (
-          <p>WIP: Mostrar página create error {JSON.stringify({ createError: createHookError })}</p>
+          <p>WIP: Mostrar página create error {JSON.stringify({ mutateError: mutateHookError })}</p>
         )}
         {showMutations && (
           <Mutations

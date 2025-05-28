@@ -449,3 +449,4 @@
 
 # Docker
 **/volumes
+!docker-compose-local.yml

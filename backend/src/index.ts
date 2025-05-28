@@ -1,11 +1,13 @@
+import { authRoutes } from '@routes/auth.routes';
+import { CookiesRoutes } from '@routes/cookies.routes.ts';
+import { healthCheckRoutes } from '@routes/health-check.routes';
 import fastify from 'fastify';
 import fs from 'fs';
 import yaml from 'js-yaml';
-import { healthCheckRoutes } from '@routes/health-check.routes';
-import { authRoutes } from '@routes/auth.routes';
-import { registerPlugins } from './plugins/index';
-import { routes as dummyRoutes } from './routes/dummy';
+import { municipalitiesRoutes } from '@routes/municipality.routes';
 import config from './config/index';
+import { registerPlugins } from './plugins/index';
+import { CookiesPolicyRoutes } from './routes/cookies-policy.routes';
 
 const server = fastify({
   logger: {
@@ -23,9 +25,11 @@ const server = fastify({
 (async () => {
   await registerPlugins(server);
 
-  await server.register(dummyRoutes, { prefix: '/api' });
   await server.register(authRoutes, { prefix: '/api' });
   await server.register(healthCheckRoutes, { prefix: '/api' });
+  await server.register(municipalitiesRoutes, { prefix: '/api' });
+  await server.register(CookiesPolicyRoutes, { prefix: '/api' });
+  await server.register(CookiesRoutes, { prefix: '/api' });
 
   config();
 

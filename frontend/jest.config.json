@@ -21,7 +21,7 @@
     ["jest-junit", {"outputDirectory": "../reports/", "outputName": "frontend.junit.xml"}]
   ],
   "collectCoverage": true,
-  "coverageReporters": ["cobertura", "lcov", ["text", {"skipFull": true}]],
+  "coverageReporters": ["cobertura", "lcov", ["text", {"skipFull": false}]],
   "collectCoverageFrom": ["src/**/*.{js,jsx,ts,tsx}", "!src/**/*.d.ts"],
   "coverageDirectory": "../coverage/frontend/",
   "setupFilesAfterEnv": ["<rootDir>/jest.setup.ts"]

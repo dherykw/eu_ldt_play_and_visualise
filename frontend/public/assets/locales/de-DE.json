@@ -1,8 +1,32 @@
 {
-    "app": {
-        "change_language": "Sprache ändern",
-        "count_is_zero": "Der Zähler wurde {{count}} Mal gedrückt",
-        "count_is_one": "Der Zähler wurde {{count}} Mal gedrückt",
-        "count_is_other": "Der Zähler wurde {{count}} Mal gedrückt"
+  "sidebar": {
+    "dashboard": "Instrumententafel",
+    "layout": "Layout",
+    "apps": "Apps",
+    "assets": "Vermögenswerte",
+    "log_revision": "Protokollrevision"
+  },
+  "toolbar": {
+    "buttons": {
+      "tools": "Werkzeuge"
+    },
+    "menus": {
+      "account": {
+        "settings": "Einstellungen",
+        "logout": "Abmelden"
+      }
     }
+  },
+  "dialog": {
+    "logout": {
+      "title": "Abmelden",
+      "body": "Sind Sie sicher, dass Sie sich abmelden möchten?",
+      "buttons": {
+        "confirm": "Ja, abmelden"
+      }
+    }
+  },
+  "buttons": {
+    "cancel": "Abbrechen"
+  }
 }

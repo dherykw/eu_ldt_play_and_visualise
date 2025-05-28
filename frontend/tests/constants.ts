@@ -10,4 +10,4 @@ export const MOCK_USER: User = {
   email: 'anthony.leon@nunsys.com',
 };
 
-export const MOCK_API_URL = 'https://test.com';
+export const MOCK_API_URL = 'https://mocked-api.com';

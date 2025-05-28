@@ -5,6 +5,10 @@ trigger:
     include:
       - main
 
+  tags:
+    include:
+      - '*'  # This activates the pipeline with any tag
+
 # User defined parameters
 variables:
 - group: 'TOOL1 - PV - KV'

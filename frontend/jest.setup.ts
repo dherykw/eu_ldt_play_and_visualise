@@ -6,3 +6,9 @@ jest.mock('react-i18next', () => ({
     },
   }),
 }));
+
+if (typeof global.TextEncoder === 'undefined') {
+  const util = require('util');
+  global.TextEncoder = util.TextEncoder;
+  global.TextDecoder = util.TextDecoder;
+}

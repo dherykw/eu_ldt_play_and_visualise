@@ -1,0 +1,37 @@
+@use '../../assets/styles/variables' as *;
+
+.MuiPaper-root {
+  min-width: 200px !important;
+}
+
+.MuiButtonBase-root.MuiMenuItem-root {
+  .MuiListItemIcon-root {
+    .MuiSvgIcon-root {
+      fill: #0e1315;
+    }
+  }
+
+  .MuiTypography-root {
+    font-family: $font-family;
+    font-weight: 400;
+    font-size: 16px;
+    line-height: 24px;
+    letter-spacing: 0.5px;
+    vertical-align: middle;
+  }
+
+  &:hover {
+    background-color: $primaryContainer;
+
+    .MuiListItemIcon-root {
+      .MuiSvgIcon-root {
+        fill: #21272a;
+      }
+    }
+
+    .MuiTypography-root {
+      color: $primary;
+      font-weight: 700;
+    }
+  }
+}

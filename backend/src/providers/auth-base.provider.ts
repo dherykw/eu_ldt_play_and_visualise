@@ -1,0 +1,137 @@
+import dotenv from 'dotenv';
+import { URLSearchParams } from 'url';
+import {
+  AuthProvider,
+  AuthTokens,
+} from '../interfaces/auth-provider.interface';
+
+dotenv.config();
+
+export abstract class BaseAuthProvider implements AuthProvider {
+  protected readonly baseUrl: string;
+
+  protected readonly clientId: string;
+
+  protected readonly clientSecret: string;
+
+  protected readonly redirectUri: string;
+
+  protected readonly realm: string;
+
+  constructor() {
+    this.baseUrl = process.env.OAUTH2_BASE_URL!;
+    this.clientId = process.env.OAUTH2_CLIENT_ID!;
+    this.clientSecret = process.env.OAUTH2_CLIENT_SECRET!;
+    this.redirectUri = process.env.OAUTH2_CALLBACK_URL!;
+    this.realm = process.env.OAUTH2_REALM!;
+  }
+
+  async getUserInfo(accessToken: string): Promise<any> {
+    const userInfoEndpoint = `${this.baseUrl}/realms/${this.realm}/protocol/openid-connect/userinfo`;
+    const response = await fetch(userInfoEndpoint, {
+      method: 'GET',
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+        'Content-Type': 'application/json',
+      },
+    });
+
+    if (!response.ok) {
+      const errorText = await response.text();
+      throw new Error(`Failed to fetch user info: ${errorText}`);
+    }
+
+    return response.json();
+  }
+
+  abstract getLoginUrl(): Promise<string>;
+
+  async exchangeCodeForTokens(
+    code: string,
+    codeVerifier?: string
+  ): Promise<AuthTokens> {
+    const body = new URLSearchParams({
+      grant_type: 'authorization_code',
+      code,
+      client_id: this.clientId,
+      client_secret: this.clientSecret,
+      redirect_uri: this.redirectUri,
+    });
+
+    if (codeVerifier) {
+      body.append('code_verifier', codeVerifier);
+    }
+
+    const response = await fetch(
+      `${this.baseUrl}/realms/${this.realm}/protocol/openid-connect/token`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body,
+      }
+    );
+
+    if (!response.ok) {
+      const error = await response.text();
+      throw new Error(`Failed to exchange code for tokens: ${error}`);
+    }
+
+    const tokens = await response.json();
+    return {
+      accessToken: tokens.access_token,
+      refreshToken: tokens.refresh_token,
+      idToken: tokens.id_token,
+    };
+  }
+
+  async logout(idToken: string): Promise<void> {
+    const body = new URLSearchParams({
+      client_id: this.clientId,
+      client_secret: this.clientSecret,
+      id_token_hint: idToken,
+    });
+
+    const response = await fetch(
+      `${this.baseUrl}/realms/${this.realm}/protocol/openid-connect/logout`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body,
+      }
+    );
+
+    if (!response.ok) {
+      throw new Error('Failed to logout');
+    }
+  }
+
+  async refreshToken(refreshToken: string): Promise<AuthTokens> {
+    const body = new URLSearchParams({
+      grant_type: 'refresh_token',
+      refresh_token: refreshToken,
+      client_id: this.clientId,
+      client_secret: this.clientSecret,
+    });
+
+    const response = await fetch(
+      `${this.baseUrl}/realms/${this.realm}/protocol/openid-connect/token`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body,
+      }
+    );
+
+    if (!response.ok) {
+      const error = await response.text();
+      throw new Error(`Failed to refresh token: ${error}`);
+    }
+
+    const tokens = await response.json();
+    return {
+      accessToken: tokens.access_token,
+      refreshToken: tokens.refresh_token,
+      idToken: tokens.id_token,
+    };
+  }
+}

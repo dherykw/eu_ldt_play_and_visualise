@@ -13,6 +13,19 @@
       "create": "New Data Source",
       "no_data": "No data sources found.",
       "click_new": "Click 'New Data Source' to get started.",
+      "placeholders": {
+        "name": "Enter data source name",
+        "sourceConfiguration": {
+          "type": "Select source type",
+          "url": "Enter source URL"
+        },
+        "securityConfiguration": {
+          "type": "Select security type",
+          "authServer": "Enter auth server URL",
+          "clientId": "Enter client ID",
+          "clientSecret": "Enter client secret"
+        }
+      },
       "fields": {
         "name": "Name",
         "sourceConfiguration": {

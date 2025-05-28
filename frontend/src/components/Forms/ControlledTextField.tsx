@@ -1,18 +1,18 @@
-import React from 'react';
 import {
-  TextField,
   TextFieldProps as MTP,
   InputProps as MuiInputProps,
   SxProps,
+  TextField,
   Theme,
 } from '@mui/material';
+import React from 'react';
 import {
-  Controller,
   Control,
+  Controller,
   FieldValues,
   Path,
-  RegisterOptions as RHFRO,
   PathValue,
+  RegisterOptions as RHFRO,
 } from 'react-hook-form';
 
 type BaseR<TF extends FieldValues, TN extends Path<TF>> = RHFRO<TF, TN>;
@@ -28,6 +28,7 @@ interface ExplicitMuiProps {
   rows?: MTP['rows'];
   InputProps?: Partial<MuiInputProps>;
   sx?: SxProps<Theme>;
+  placeholder?: string;
 }
 
 interface Props<TF extends FieldValues, TN extends Path<TF> = Path<TF>> {
@@ -49,7 +50,7 @@ function ControlledTextField<TF extends FieldValues, TN extends Path<TF> = Path<
   defVal,
   muiProps,
 }: Props<TF, TN>): React.ReactElement {
-  const { variant, size, color, disabled, multiline, rows, InputProps, sx } = muiProps || {};
+  const { variant, size, color, disabled, multiline, rows, InputProps, sx, placeholder } = muiProps || {};
 
   return (
     <Controller
@@ -76,8 +77,14 @@ function ControlledTextField<TF extends FieldValues, TN extends Path<TF> = Path<
           disabled={disabled}
           multiline={multiline}
           rows={rows}
+          placeholder={placeholder}
           InputProps={InputProps}
           sx={sx}
+          slotProps={{
+            inputLabel: {
+              shrink: true,
+            },
+          }}
         />
       )}
     />

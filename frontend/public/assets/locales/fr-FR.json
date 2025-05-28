@@ -13,6 +13,19 @@
       "create": "Nouvelle source de données",
       "no_data": "Aucune source de données trouvée.",
       "click_new": "Cliquez sur 'Nouvelle source de données' pour commencer.",
+      "placeholders": {
+        "name": "Entrez le nom de la source de données",
+        "sourceConfiguration": {
+          "type": "Sélectionnez le type de source",
+          "url": "Entrez l'URL de la source"
+        },
+        "securityConfiguration": {
+          "type": "Sélectionnez le type de sécurité",
+          "authServer": "Entrez l'URL du serveur d'authentification",
+          "clientId": "Entrez l'ID client",
+          "clientSecret": "Entrez le secret client"
+        }
+      },
       "fields": {
         "name": "Nom",
         "sourceConfiguration": {

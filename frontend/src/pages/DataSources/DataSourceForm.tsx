@@ -1,12 +1,13 @@
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
+import { Accordion, AccordionSummary, Box, Typography } from '@mui/material';
 import React, { useEffect } from 'react';
-import { useForm, SubmitHandler, Control } from 'react-hook-form';
-import { Box } from '@mui/material';
+import { Control, SubmitHandler, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
+import ControlledTextField from '../../components/Forms/ControlledTextField';
 import FormButtons from '../../components/Forms/FormButtons';
 import { FormComponentRenderProps } from '../../components/Forms/FormManager';
-import ControlledTextField from '../../components/Forms/ControlledTextField';
-import { SecurityType, SourceType } from '../../config/config.const';
 import PVSelect from '../../components/Forms/PVSelect';
+import { SecurityType, SourceType } from '../../config/config.const';
 
 export interface DataSourceFormData {
   name: string;
@@ -60,11 +61,11 @@ function DataSourceForm({
     defaultValues: {
       name: initialData?.name || '',
       sourceConfiguration: {
-        type: initialData?.sourceConfiguration?.type || SourceType.EU_LDT_DATA_PLATFORM,
+        type: initialData?.sourceConfiguration?.type,
         url: initialData?.sourceConfiguration?.url || '',
       },
       securityConfiguration: {
-        type: initialData?.securityConfiguration?.type || SecurityType.EU_LDT_IDENTITY_MANAGEMENT,
+        type: initialData?.securityConfiguration?.type,
         authServer: initialData?.securityConfiguration?.authServer || '',
         clientId: initialData?.securityConfiguration?.clientId || '',
         clientSecret: initialData?.securityConfiguration?.clientSecret || '',
@@ -89,7 +90,7 @@ function DataSourceForm({
         url: initialData?.sourceConfiguration?.url || '',
       },
       securityConfiguration: {
-        type: initialData?.securityConfiguration?.type || SecurityType.EU_LDT_IDENTITY_MANAGEMENT,
+        type: initialData?.securityConfiguration?.type,
         authServer: initialData?.securityConfiguration?.authServer || '',
         clientId: initialData?.securityConfiguration?.clientId || '',
         clientSecret: initialData?.securityConfiguration?.clientSecret || '',
@@ -119,81 +120,142 @@ function DataSourceForm({
     onSubmit(transformedData);
   };
 
+  const inputStyles = {
+    height: '44px',
+    padding: '0 14px',
+    backgroundColor: 'white',
+
+    '& .MuiInputBase-input': {
+      padding: '0',
+      lineHeight: '44px',
+      backgroundColor: 'white',
+    },
+  };
+
+  const accordionStyles = {
+    backgroundColor: '#F6F8FA',
+    marginBottom: 2,
+    borderRadius: '8px',
+    overflow: 'hidden',
+    boxShadow: 0,
+  };
+
   return (
     <Box component="form" onSubmit={handleSubmit(handleFormSubmit)} data-testid="data-source-form">
-      <Box sx={{ backgroundColor: '#f5f5f5', p: 2 }}>
-        <p>Data Source Information</p>
-        <Box sx={{ mb: 2 }}>
+      <Accordion sx={accordionStyles} defaultExpanded={true}>
+        <AccordionSummary expandIcon={<ExpandMoreIcon />}>
+          <Typography>Data Source Information</Typography>
+        </AccordionSummary>
+
+        <Box sx={{ maxWidth: '402px', paddingLeft: '16px' }}>
           <ControlledTextField
             name="name"
             control={control as Control<DataSourceFormData>}
             label={t('domains.datasources.fields.name')}
             rules={{ required: t('common.required_field') }}
+            muiProps={{
+              InputProps: { sx: inputStyles },
+              placeholder: t('domains.datasources.placeholders.name'),
+            }}
           />
         </Box>
-      </Box>
-      <Box sx={{ backgroundColor: '#f5f5f5', p: 2 }}>
-        <p>Source Configuration</p>
-        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2 }}>
-          <Box sx={{ flex: '1 1 48%' }}>
+      </Accordion>
+
+      <Accordion sx={accordionStyles} defaultExpanded={true}>
+        <AccordionSummary expandIcon={<ExpandMoreIcon />}>
+          <Typography>Source Configuration</Typography>
+        </AccordionSummary>
+        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2, paddingLeft: '16px' }}>
+          <Box sx={{ flex: '1 1 48%', maxWidth: '402px' }}>
             <PVSelect
               name="sourceConfiguration.type"
               control={control}
               label={t('domains.datasources.fields.sourceConfiguration.type')}
               options={SOURCE_TYPE_OPTIONS}
               rules={{ required: t('common.required_field') }}
-              textFieldProps={{ fullWidth: true }}
+              textFieldProps={{
+                fullWidth: true,
+                InputProps: { sx: inputStyles },
+                placeholder: t('domains.datasources.placeholders.sourceConfiguration.type'),
+              }}
             />
           </Box>
-          <Box sx={{ flex: '1 1 48%' }}>
+          <Box sx={{ flex: '1 1 48%', maxWidth: '402px' }}>
             <ControlledTextField
               name="sourceConfiguration.url"
               control={control as Control<DataSourceFormData>}
               label={t('domains.datasources.fields.sourceConfiguration.url')}
               rules={{ required: t('common.required_field') }}
+              muiProps={{
+                InputProps: { sx: inputStyles },
+                placeholder: t('domains.datasources.placeholders.sourceConfiguration.url'),
+              }}
             />
           </Box>
         </Box>
-      </Box>
-      <Box sx={{ backgroundColor: '#f5f5f5', p: 2 }}>
-        <p>Security Configuration</p>
-        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2 }}>
-          <Box sx={{ flex: '1 1 48%' }}>
+      </Accordion>
+
+      <Accordion sx={accordionStyles} defaultExpanded={true}>
+        <AccordionSummary expandIcon={<ExpandMoreIcon />}>
+          <Typography>Security Configuration</Typography>
+        </AccordionSummary>
+        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2, paddingLeft: '16px' }}>
+          <Box sx={{ flex: '1 1 48%', maxWidth: '402px' }}>
             <PVSelect
               name="securityConfiguration.type"
               control={control}
               label={t('domains.datasources.fields.securityConfiguration.type')}
               options={SECURITY_TYPE_OPTIONS}
               rules={{ required: t('common.required_field') }}
-              textFieldProps={{ fullWidth: true }}
+              textFieldProps={{
+                fullWidth: true,
+                InputProps: { sx: inputStyles },
+                placeholder: t('domains.datasources.placeholders.securityConfiguration.type'),
+              }}
             />
           </Box>
-          <Box sx={{ flex: '1 1 48%' }}>
+          <Box sx={{ flex: '1 1 48%', maxWidth: '402px' }}>
             <ControlledTextField
               name="securityConfiguration.authServer"
               control={control as Control<DataSourceFormData>}
               label={t('domains.datasources.fields.securityConfiguration.authServer')}
               rules={{ required: t('common.required_field') }}
+              muiProps={{
+                InputProps: { sx: inputStyles },
+                placeholder: t('domains.datasources.placeholders.securityConfiguration.authServer'),
+              }}
             />
           </Box>
-          <Box sx={{ flex: '1 1 48%' }}>
+        </Box>
+        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2, paddingLeft: '16px' }}>
+          <Box sx={{ flex: '1 1 48%', maxWidth: '402px' }}>
             <ControlledTextField
               name="securityConfiguration.clientId"
               control={control as Control<DataSourceFormData>}
               label={t('domains.datasources.fields.securityConfiguration.clientId')}
               rules={{ required: t('common.required_field') }}
+              muiProps={{
+                InputProps: { sx: inputStyles },
+                placeholder: t('domains.datasources.placeholders.securityConfiguration.clientId'),
+              }}
             />
           </Box>
-          <Box sx={{ flex: '1 1 48%' }}>
+          <Box sx={{ flex: '1 1 48%', maxWidth: '402px' }}>
             <ControlledTextField
               name="securityConfiguration.clientSecret"
               control={control as Control<DataSourceFormData>}
               label={t('domains.datasources.fields.securityConfiguration.clientSecret')}
               rules={{ required: t('common.required_field') }}
+              muiProps={{
+                InputProps: { sx: inputStyles },
+                placeholder: t(
+                  'domains.datasources.placeholders.securityConfiguration.clientSecret',
+                ),
+              }}
             />
           </Box>
         </Box>
-      </Box>
+      </Accordion>
 
       <FormButtons
         onCancel={onCancel}

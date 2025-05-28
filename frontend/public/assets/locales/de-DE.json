@@ -13,6 +13,19 @@
       "create": "Neue Datenquelle",
       "no_data": "Keine Datenquellen gefunden.",
       "click_new": "Klicken Sie auf 'Neue Datenquelle', um zu beginnen.",
+      "placeholders": {
+        "name": "Datenquellenname eingeben",
+        "sourceConfiguration": {
+          "type": "Wählen Sie den Quelltyp",
+          "url": "Geben Sie die Quell-URL ein"
+        },
+        "securityConfiguration": {
+          "type": "Wählen Sie den Sicherheitstyp",
+          "authServer": "Geben Sie die URL des Auth-Servers ein",
+          "clientId": "Geben Sie die Client-ID ein",
+          "clientSecret": "Geben Sie das Client-Geheimnis ein"
+        }
+      },
       "fields": {
         "name": "Name",
         "sourceConfiguration": {

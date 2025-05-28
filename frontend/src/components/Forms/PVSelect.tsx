@@ -1,12 +1,12 @@
+import { Autocomplete, AutocompleteProps, TextField, TextFieldProps } from '@mui/material';
 import React from 'react';
-import { TextField, Autocomplete, AutocompleteProps, TextFieldProps } from '@mui/material';
 import {
   Control,
   Controller,
   FieldValues,
   Path,
-  RegisterOptions,
   PathValue,
+  RegisterOptions,
 } from 'react-hook-form';
 
 interface PVSelectOption {
@@ -43,7 +43,7 @@ function PVSelect<TF extends FieldValues, TN extends Path<TF> = Path<TF>>({
       defaultValue={defaultValue}
       render={({ field, fieldState }) => (
         <Autocomplete
-          disablePortal
+          // disablePortal
           options={options}
           getOptionLabel={(option) => option.label}
           renderInput={(params) => (
@@ -63,7 +63,27 @@ function PVSelect<TF extends FieldValues, TN extends Path<TF> = Path<TF>>({
                 input: {
                   ...params.InputProps,
                 },
+                inputLabel: {
+              shrink: true,
+            },
               }}
+              sx={{
+      '& .MuiInputBase-root': {
+        height: '44px',
+        paddingRight: '14px',
+        paddingLeft: '14px',
+        boxSizing: 'border-box',
+                backgroundColor: 'white',
+
+      },
+      '& .MuiInputBase-input': {
+        padding: 0,
+        lineHeight: '44px',
+        height: '44px',
+        boxSizing: 'border-box',
+        backgroundColor: 'white',
+      },
+    }}
             />
           )}
           onChange={(_, value) => field.onChange(value?.value || null)}

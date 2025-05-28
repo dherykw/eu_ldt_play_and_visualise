@@ -159,13 +159,12 @@ jobs:
     displayName: "SBOM File(s) generation"
     steps:
       - script: |
-          cd backend
           npm install --legacy-peer-deps --prefix $(System.DefaultWorkingDirectory)
           npm install @cyclonedx/cdxgen
-          npx cdxgen -r -o bom.json --deep --profile license-compliance --no-validate
+          npx cdxgen -r -o SBOM_Tool_1_EU_LDT_Play_and_visualise.json --deep --profile license-compliance --no-validate
         displayName: "Generate SBOM"
       - task: PublishPipelineArtifact@1
         displayName: Publish SBOM
         inputs:
-          targetPath: $(System.DefaultWorkingDirectory)/backend/bom.json
+          targetPath: $(System.DefaultWorkingDirectory)/SBOM_Tool_1_EU_LDT_Play_and_visualise.json
           artifactName: sbom

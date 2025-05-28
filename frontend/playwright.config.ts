@@ -1,10 +1,14 @@
 import { defineConfig, devices } from '@playwright/test';
 import { defineBddConfig } from 'playwright-bdd';
+import * as dotenv from 'dotenv';
+
+
+dotenv.config({path: `${__dirname}/../tests/acceptance/.env`});
 
 const testDir = defineBddConfig({
-  features: '../tests/acceptance/features/**/*.feature',
-  steps: '../tests/acceptance/steps/**/*.steps.ts',
-  featuresRoot: '../tests/acceptance',
+  features: `${__dirname}/../tests/acceptance/features/**/*.feature`,
+  steps: `${__dirname}/../tests/acceptance/steps/**/*.steps.ts`,
+  featuresRoot: `${__dirname}/../tests/acceptance`,
 });
 
 
@@ -28,7 +32,7 @@ export default defineConfig({
   /* Retry on CI only */
   retries: process.env.CI ? 2 : 1,
   /* Opt out of parallel tests on CI. */
-  workers: process.env.CI ? 1 : undefined,
+  workers: process.env.CI ? 1 : 1,
   /* Reporter to use. See https://playwright.dev/docs/test-reporters */
   reporter: 'html',
   /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
@@ -47,7 +51,10 @@ export default defineConfig({
       name: 'chromium',
       use: { ...devices['Desktop Chrome'] },
     },
-
+    {
+      name: 'webkit',
+      use: { ...devices['Desktop Safari'] },
+    },
     {
       name: 'firefox',
       use: { ...devices['Desktop Firefox'] },

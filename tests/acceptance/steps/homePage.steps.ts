@@ -1,16 +1,39 @@
 import {expect} from '@playwright/test';
 import {createBdd} from 'playwright-bdd';
 import {LoginPage} from "./pageObject/login.page";
+import {blockResponses, serverIsUnreachable} from "../support/commonFunctions";
 
-const {Given, When, Then} = createBdd();
+const {Given, When, Then, Before} = createBdd();
 
-Given('I am on home page', async ({page}) => {
+let loginPage: LoginPage;
+
+Before(async ({page}) => {
+    loginPage = new LoginPage(page);
+});
+
+Given(/I (try to |)open home page/, async ({page}) => {
     await page.goto('http://localhost:5173/');
+    await page.waitForLoadState('networkidle');
 });
 
 Given('I fill credentials for {string} User and Login', async ({page}, username: string) => {
-    const loginPage = new LoginPage(page);
     await loginPage.fillLoginDetails(username);
+    await page.route(/api\/users\/cookiePolicy/, route => {
+        route.fulfill({
+            status: 200,
+            contentType: 'application/json',
+            body: JSON.stringify({
+                    "message": "Cookie policy retrieved successfully",
+                    "data": {
+                        "user_id": "7400ddd7-a76d-479a-804e-af46cd2a3d54",
+                        "cookie_id": [],
+                        "acceptance_datetime": "2025-05-20T12:33:38.077Z",
+                        "id": "a4c0ce87-c915-4e89-8c77-1e9edcc31418"
+                    }
+                }
+            )
+        });
+    });
     await loginPage.clickButton('Sign In');
 });
 
@@ -22,7 +45,36 @@ Then('the home page is opened', async ({page}) => {
     await expect(page).toHaveURL(/localhost:5173/);
 });
 
-Then('I should see error message {string}', async ({page}, message: string) => {
+Then('I should see login error message {string}', async ({page}, message: string) => {
     const loginPage = new LoginPage(page);
     await loginPage.errorMessageDisplayed(message)
+});
+
+Given('the authentication server is unreachable', async ({page}) => {
+    await serverIsUnreachable(page);
+});
+
+Given('the redirection is unreachable', async ({page}) => {
+    await blockResponses(page, /api\/auth\/login-url/)
+});
+
+
+When('I open user menu', async ({}) => {
+    await loginPage.openUserMenu();
+});
+
+When('I click {string} menu item', async ({page}, buttonName: string) => {
+    await loginPage.clickMenuItem(buttonName);
+});
+
+Then('I can see logout dialog', async ({}) => {
+    await loginPage.logoutDialogDisplayed();
+});
+
+When('I confirm logout', async ({}) => {
+    await loginPage.clickButton('Yes, Log Out');
+});
+
+Then('I am logged out', async ({}) => {
+    await loginPage.loginPageDisplayed();
 });

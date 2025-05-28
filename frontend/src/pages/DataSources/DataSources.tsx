@@ -1,9 +1,6 @@
-// --- START OF FILE DataSources.tsx ---
-
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Box } from '@mui/material';
-// import { set } from 'react-hook-form';
 import { useBreadcrumb } from '../../context/BreadcrumbContext';
 import { Crumb } from '../../config/interfaces';
 import { BREADCRUMBS } from '../../config/routes.const';
@@ -37,7 +34,7 @@ const DataSources = function dataSourcesComponent({ defaultState }: DataSourcesP
   const [showFilters, setShowFilters] = useState(false);
   const [records, setRecords] = useState<DataSourceModel[]>([]);
   // const [params] = useState<GetAllParams>({ limit: 10 }); // @todo: Set filters, pagination, etc
-  const [currentRecord, setCurrentRecord] = useState<DataSourceFormData | undefined>(undefined);
+  const [currentRecord, setCurrentRecord] = useState<DataSourceModel | undefined>(undefined);
   const [isMutating, setIsMutating] = useState(false);
   const [currentFormData, setCurrentFormData] = useState<DataSourceFormData | undefined>(undefined);
 
@@ -50,6 +47,7 @@ const DataSources = function dataSourcesComponent({ defaultState }: DataSourcesP
 
   const {
     create,
+    update,
     loading: mutateLoading,
     error: mutateHookError,
   } = useMutate<DataSourceFormData, DataSourceModel>(apiService, DOMAIN);
@@ -61,7 +59,7 @@ const DataSources = function dataSourcesComponent({ defaultState }: DataSourcesP
   }, [localState, setTrigger]);
 
   useEffect(() => {
-    if (localState === LS.REQUEST_LOAD && listData && !listError && !listLoading) {
+    if (listData && !listError && !listLoading) {
       setRecords(listData);
       if (listData.length === 0) {
         setLocalState(LS.EMPTY_VIEW);
@@ -69,32 +67,42 @@ const DataSources = function dataSourcesComponent({ defaultState }: DataSourcesP
         setLocalState(LS.LIST_VIEW);
       }
     }
-  }, [listData, listError, localState, listLoading]);
+  }, [listData, listError, listLoading]);
 
   useEffect(() => {
-    if (isMutating && localState === LS.SAVING_CREATE && !mutateLoading) {
+    const isSaving = localState === LS.SAVING_CREATE || localState === LS.SAVING_EDIT;
+    if (isMutating && isSaving && !mutateLoading) {
       if (mutateHookError) {
-        setLocalState(LS.CREATE_ERROR);
+        if (localState === LS.SAVING_CREATE) {
+          setLocalState(LS.CREATE_ERROR);
+        } else {
+          setLocalState(LS.EDIT_ERROR);
+        }
       } else {
+        setIsMutating(false);
         setCurrentRecord(undefined);
         setLocalState(LS.REQUEST_LOAD);
       }
-      setIsMutating(false);
     }
   }, [isMutating, localState, mutateLoading, mutateHookError]);
 
   useEffect(() => {
     const saveDataSource = async () => {
-      if (currentRecord) {
+      if (currentFormData) {
         setIsMutating(true);
-        await create(currentRecord);
+        if (currentRecord && currentRecord.id) {
+          await update(currentRecord.id, currentFormData);
+        } else {
+          await create(currentFormData);
+        }
       }
     };
 
-    if (localState === LS.SAVING_CREATE && !isMutating) {
+    const isSaving = localState === LS.SAVING_CREATE || localState === LS.SAVING_EDIT;
+    if (isSaving && !isMutating) {
       saveDataSource();
     }
-  }, [localState, currentRecord, create, isMutating]);
+  }, [localState, currentRecord, currentFormData, create, update, isMutating]);
 
   useEffect(() => {
     if (listError) {
@@ -103,6 +111,7 @@ const DataSources = function dataSourcesComponent({ defaultState }: DataSourcesP
   }, [listError]);
 
   const handleFiltersChange = (filters: FilterFields) => {
+    // console.log('handleFiltersChange', filters);
     setCurrentFilters(filters);
   };
 
@@ -132,10 +141,22 @@ const DataSources = function dataSourcesComponent({ defaultState }: DataSourcesP
     setLocalState(LS.FORM_CREATE);
   }, []);
 
-  const handleSaveDataSource = useCallback(async (formData: DataSourceFormData): Promise<void> => {
-    setCurrentRecord(formData);
-    setLocalState(LS.SAVING_CREATE);
+  const handleEditDataSource = useCallback((record: DataSourceModel) => {
+    setCurrentRecord(record);
+    setLocalState(LS.FORM_EDIT);
   }, []);
+
+  const handleSaveDataSource = useCallback(
+    async (formData: DataSourceFormData): Promise<void> => {
+      setCurrentFormData(formData);
+      if (currentRecord && currentRecord.id) {
+        setLocalState(LS.SAVING_EDIT);
+      } else {
+        setLocalState(LS.SAVING_CREATE);
+      }
+    },
+    [currentRecord, setCurrentFormData],
+  );
 
   const handleCloseMutationPanel = useCallback(() => {
     setIsMutating(false);
@@ -178,7 +199,11 @@ const DataSources = function dataSourcesComponent({ defaultState }: DataSourcesP
           <Filters onFiltersChange={handleFiltersChange} />
         )}
         {localState === LS.LIST_VIEW && (
-          <DataList data={records} data-testid="datasources-data-list" />
+          <DataList
+            data={records}
+            onEdit={handleEditDataSource}
+            data-testid="datasources-data-list"
+          />
         )}
         {localState === LS.EMPTY_VIEW && (
           <EmptyState
@@ -195,9 +220,12 @@ const DataSources = function dataSourcesComponent({ defaultState }: DataSourcesP
         {localState === LS.CREATE_ERROR && (
           <p>WIP: Mostrar página create error {JSON.stringify({ mutateError: mutateHookError })}</p>
         )}
+        {localState === LS.EDIT_ERROR && (
+          <p>WIP: Mostrar página edit error {JSON.stringify({ mutateError: mutateHookError })}</p>
+        )}
         {showMutations && (
           <Mutations
-            recordToManage={undefined}
+            recordToManage={currentRecord}
             onFormSubmit={handleSaveDataSource}
             onClosePanel={handleCloseMutationPanel}
             onFormChange={handleFormChange}

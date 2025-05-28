@@ -29,7 +29,7 @@ function SearchFilterField(props: SearchFilterFieldProps) {
         placeholder={placeholder || t('common.search')}
         variant="filled"
         fullWidth
-        value={value}
+        value={value ?? ''}
         onChange={handleChange}
         slotProps={{
           input: {

@@ -50,24 +50,4 @@ export class LoginPage extends CommonPage {
         expect(schemaError).toBeUndefined();
     }
 
-    // async test(name: string) {
-    //
-    //     const requestPromise = this.page.waitForRequest(request =>
-    //         _.includes(request.url(), 'realms/LDT/login-actions/') &&
-    //         request.method() === 'POST'
-    //     );
-    //     await loginPage.clickButton('Sign In');
-    //
-    //     const response = await requestPromise;
-    //     const responseBody = await response.body();
-    //     const schema = require('../../contract/schemas/cookiePolicy.json');
-    //     let parsedBody:any;
-    //     if (Buffer.isBuffer(responseBody)) {
-    //         parsedBody = JSON.parse(decodeBuffer(responseBody));
-    //     } else {
-    //         parsedBody = responseBody;
-    //     }
-    //     const schemaError = validateSchema(parsedBody, schema);
-    //     expect(schemaError).toBeUndefined();
-    // }
 }

@@ -1,0 +1,16 @@
+{
+  "type": "object",
+  "properties": {
+    "username": {
+      "type": "string"
+    },
+    "password": {
+      "type": "string"
+    },
+    "credentialId": {
+      "type": "string"
+    }
+  },
+  "required": ["username", "password", "credentialId"],
+  "additionalProperties": false
+}

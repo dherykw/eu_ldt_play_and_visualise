@@ -1,7 +1,7 @@
 @TS12522 @TP12511
 Feature: [P&V-USE01] User login
 
-  @TC12524
+  @TC12524 @contract
   Scenario: P&V-USE01-FTC01 - The system successful logins with valid credentials
     Given I open home page
     When I fill credentials for "tool1_user" User and Login

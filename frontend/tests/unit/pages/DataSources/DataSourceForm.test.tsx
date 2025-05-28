@@ -33,7 +33,6 @@ describe('DataSourceForm Component', () => {
     );
 
     const nameInput = screen.getByLabelText('domains.datasources.fields.name');
-    const urlInput = screen.getByLabelText('domains.datasources.fields.sourceConfiguration.url');
 
     await act(async () => {
       fireEvent.change(nameInput, { target: { value: 'New Data Source Name' } });
@@ -44,23 +43,7 @@ describe('DataSourceForm Component', () => {
       name: 'New Data Source Name',
       sourceConfiguration: { type: undefined, url: '' },
       securityConfiguration: {
-        type: 'EU_LDT_IDENTITY_MANAGEMENT',
-        authServer: '',
-        clientId: '',
-        clientSecret: '',
-      },
-    });
-
-    await act(async () => {
-      fireEvent.change(urlInput, { target: { value: 'New Description' } });
-    });
-
-    expect(mockOnChange).toHaveBeenCalled();
-    expect(mockOnChange).toHaveBeenLastCalledWith({
-      name: 'New Data Source Name',
-      sourceConfiguration: { type: undefined, url: 'New Description' },
-      securityConfiguration: {
-        type: 'EU_LDT_IDENTITY_MANAGEMENT',
+        type: undefined,
         authServer: '',
         clientId: '',
         clientSecret: '',

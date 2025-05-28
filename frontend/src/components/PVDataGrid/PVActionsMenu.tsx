@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 import EditIcon from '@mui/icons-material/Edit';
+import DeleteIcon from '@mui/icons-material/Delete';
 import IconButton from '@mui/material/IconButton';
 import Menu from '@mui/material/Menu';
 import MenuItem from '@mui/material/MenuItem';
@@ -9,9 +10,10 @@ import { DataSourceModel } from '../../models/datasources.model';
 interface PVActionsMenuProps {
   record: DataSourceModel;
   onEdit?: (record: DataSourceModel) => void;
+  onRemove?: (record: DataSourceModel) => void;
 }
 
-function PVActionsMenu({ record, onEdit }: PVActionsMenuProps) {
+function PVActionsMenu({ record, onEdit, onRemove }: PVActionsMenuProps) {
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const isMenuOpen = Boolean(anchorEl);
 
@@ -26,6 +28,13 @@ function PVActionsMenu({ record, onEdit }: PVActionsMenuProps) {
   const handleEditClick = () => {
     if (onEdit) {
       onEdit(record);
+    }
+    handleClose();
+  };
+
+  const handleRemoveClick = () => {
+    if (onRemove) {
+      onRemove(record);
     }
     handleClose();
   };
@@ -64,6 +73,11 @@ function PVActionsMenu({ record, onEdit }: PVActionsMenuProps) {
             <EditIcon sx={{ mr: 1 }} /> Edit
           </MenuItem>
         )}
+        {onRemove && (
+          <MenuItem onClick={handleRemoveClick}>
+            <DeleteIcon sx={{ mr: 1 }} /> Delete
+          </MenuItem>
+        )}
       </Menu>
     </>
   );
@@ -71,6 +85,7 @@ function PVActionsMenu({ record, onEdit }: PVActionsMenuProps) {
 
 PVActionsMenu.defaultProps = {
   onEdit: undefined,
+  onRemove: undefined,
 };
 
 export default PVActionsMenu;

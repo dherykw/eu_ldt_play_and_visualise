@@ -67,7 +67,7 @@ describe('FormManager Component', () => {
         onRequestClose={onRequestCloseMock}
       />,
     );
-    const closeButton = screen.getByRole('button', { name: 'Close form' });
+    const closeButton = screen.getByRole('button', { name: 'Close' });
     closeButton.click();
     expect(onRequestCloseMock).toHaveBeenCalledTimes(1);
   });

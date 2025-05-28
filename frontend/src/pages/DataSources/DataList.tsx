@@ -8,9 +8,10 @@ import { DataSourceModel } from '../../models/datasources.model';
 interface DataListProps {
   data: DataSourceModel[] | undefined;
   onEdit?: (record: DataSourceModel) => void;
+  onRemove?: (record: DataSourceModel) => void;
 }
 
-function DataList({ data, onEdit }: DataListProps) {
+function DataList({ data, onEdit, onRemove }: DataListProps) {
   const columns: GridColDef<DataSourceModel>[] = [
     {
       field: 'name',
@@ -31,7 +32,7 @@ function DataList({ data, onEdit }: DataListProps) {
           <IconButton aria-label="view">
             <VisibilityIcon />
           </IconButton>
-          <PVActionsMenu record={params.row} onEdit={onEdit} />
+          <PVActionsMenu record={params.row} onEdit={onEdit} onRemove={onRemove} />
         </>
       ),
     },
@@ -51,6 +52,7 @@ function DataList({ data, onEdit }: DataListProps) {
 
 DataList.defaultProps = {
   onEdit: undefined,
+  onRemove: undefined,
 };
 
 export default DataList;

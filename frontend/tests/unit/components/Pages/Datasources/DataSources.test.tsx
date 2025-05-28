@@ -1,4 +1,4 @@
-import { render, screen, fireEvent, act } from '@testing-library/react';
+import { render, screen, fireEvent, act, waitFor } from '@testing-library/react';
 import DataSources from '../../../../../src/pages/DataSources/DataSources';
 import { BreadcrumbProvider } from '../../../../../src/context/BreadcrumbContext';
 import useList from '../../../../../src/hooks/useList';
@@ -218,5 +218,62 @@ describe('DataSources component', () => {
 
     // Assert that the create function was not called
     expect(mockCreate).not.toHaveBeenCalled();
+  });
+
+  it('should handle data source removal', async () => {
+    const mockRemove = jest.fn();
+    const testData: DataSourceModel[] = [{ id: 'test-id-1', name: 'Source to Delete' }];
+
+    (useList as jest.Mock).mockReturnValue({
+      data: testData,
+      loading: false,
+      error: null,
+      getAll: jest.fn(),
+      setTrigger: jest.fn(),
+    });
+
+    (useMutate as jest.Mock).mockReturnValue({
+      create: jest.fn(),
+      update: jest.fn(),
+      remove: mockRemove,
+      loading: false,
+      error: null,
+    });
+
+    render(
+      <BreadcrumbProvider>
+        <DataSources defaultState={LOCAL_STATES_BASE.LIST_VIEW} />
+      </BreadcrumbProvider>,
+    );
+
+    // Open the actions menu for the record
+    const moreButton = screen.getByLabelText('more');
+    fireEvent.click(moreButton);
+
+    // Click the delete menu item
+    const deleteMenuItem = screen.getByText('Delete');
+    await act(async () => {
+      fireEvent.click(deleteMenuItem);
+    });
+
+    // Expect the confirmation dialog to appear
+    await waitFor(() => {
+      expect(screen.getByRole('dialog')).toBeInTheDocument();
+    });
+    expect(screen.getByText('delete.title')).toBeInTheDocument();
+    expect(screen.getByText('delete.body')).toBeInTheDocument();
+
+    // Click the confirm button in the dialog
+    const confirmButton = screen.getByText('delete.buttons.confirm');
+    await act(async () => {
+      fireEvent.click(confirmButton);
+    });
+
+    // Expect the remove function to have been called
+    expect(mockRemove).toHaveBeenCalledTimes(1);
+    expect(mockRemove).toHaveBeenCalledWith('test-id-1');
+
+    // Expect the dialog to be closed and state to return to REQUEST_LOAD
+    expect(screen.queryByTestId('datasources-delete-dialog')).not.toBeInTheDocument();
   });
 });

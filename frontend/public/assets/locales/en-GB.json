@@ -65,11 +65,19 @@
       }
     }
   },
+  "delete": {
+    "title": "Delete confirmation",
+    "body": "Are you sure you want to delete this?",
+    "buttons": {
+      "confirm": "Yes, Delete"
+    }
+  },
   "common": {
     "search": "Search",
     "cancel": "Cancel",
     "save": "Save",
     "saving": "Saving...",
-    "required_field": "This field is required"
-  }
+    "required_field": "This field is required",
+    "irreversible": "This action is irreversible"
+  }  
 }

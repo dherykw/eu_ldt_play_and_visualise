@@ -8,6 +8,7 @@ import PageHeader from '../../components/Pages/PageHeader';
 import type { ActionButtonProps } from '../../components/Pages/PageHeader';
 import useList from '../../hooks/useList';
 import useMutate from '../../hooks/useMutate';
+import PVConfirmDelete from '../../components/Forms/PVConfirmDelete';
 // import { GetAllParams } from '../../services/api/IApiService';
 import { FetchApiService } from '../../services/api';
 import { DataSourceModel } from '../../models/datasources.model';
@@ -36,6 +37,7 @@ const DataSources = function dataSourcesComponent({ defaultState }: DataSourcesP
   // const [params] = useState<GetAllParams>({ limit: 10 }); // @todo: Set filters, pagination, etc
   const [currentRecord, setCurrentRecord] = useState<DataSourceModel | undefined>(undefined);
   const [isMutating, setIsMutating] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
   const [currentFormData, setCurrentFormData] = useState<DataSourceFormData | undefined>(undefined);
 
   const {
@@ -48,6 +50,7 @@ const DataSources = function dataSourcesComponent({ defaultState }: DataSourcesP
   const {
     create,
     update,
+    remove,
     loading: mutateLoading,
     error: mutateHookError,
   } = useMutate<DataSourceFormData, DataSourceModel>(apiService, DOMAIN);
@@ -71,6 +74,8 @@ const DataSources = function dataSourcesComponent({ defaultState }: DataSourcesP
 
   useEffect(() => {
     const isSaving = localState === LS.SAVING_CREATE || localState === LS.SAVING_EDIT;
+    const isRemoving = localState === LS.DELETING;
+
     if (isMutating && isSaving && !mutateLoading) {
       if (mutateHookError) {
         if (localState === LS.SAVING_CREATE) {
@@ -83,8 +88,16 @@ const DataSources = function dataSourcesComponent({ defaultState }: DataSourcesP
         setCurrentRecord(undefined);
         setLocalState(LS.REQUEST_LOAD);
       }
+    } else if (isDeleting && isRemoving && !mutateLoading) {
+      if (mutateHookError) {
+        setLocalState(LS.DELETE_ERROR);
+      } else {
+        setIsDeleting(false);
+        setCurrentRecord(undefined);
+        setLocalState(LS.REQUEST_LOAD);
+      }
     }
-  }, [isMutating, localState, mutateLoading, mutateHookError]);
+  }, [isMutating, isDeleting, localState, mutateLoading, mutateHookError]);
 
   useEffect(() => {
     const saveDataSource = async () => {
@@ -102,7 +115,7 @@ const DataSources = function dataSourcesComponent({ defaultState }: DataSourcesP
     if (isSaving && !isMutating) {
       saveDataSource();
     }
-  }, [localState, currentRecord, currentFormData, create, update, isMutating]);
+  }, [localState, currentRecord, currentFormData, create, update, remove, isMutating, isDeleting]);
 
   useEffect(() => {
     if (listError) {
@@ -164,6 +177,24 @@ const DataSources = function dataSourcesComponent({ defaultState }: DataSourcesP
     setLocalState(LS.REQUEST_LOAD);
   }, []);
 
+  const handleRemoveDataSource = useCallback((record: DataSourceModel) => {
+    setCurrentRecord(record);
+    setLocalState(LS.CONFIRM_DELETE);
+  }, []);
+
+  const handleConfirmRemove = useCallback(async () => {
+    if (currentRecord && currentRecord.id) {
+      setIsDeleting(true);
+      setLocalState(LS.DELETING);
+      await remove(currentRecord.id);
+    }
+  }, [currentRecord, remove]);
+
+  const handleCancelRemove = useCallback(() => {
+    setCurrentRecord(undefined);
+    setLocalState(LS.LIST_VIEW);
+  }, []);
+
   const pageActions = useCallback(
     (currentLocalState: LocalStateType): ActionButtonProps[] => {
       const result: ActionButtonProps[] = [];
@@ -202,6 +233,7 @@ const DataSources = function dataSourcesComponent({ defaultState }: DataSourcesP
           <DataList
             data={records}
             onEdit={handleEditDataSource}
+            onRemove={handleRemoveDataSource}
             data-testid="datasources-data-list"
           />
         )}
@@ -231,6 +263,19 @@ const DataSources = function dataSourcesComponent({ defaultState }: DataSourcesP
             onFormChange={handleFormChange}
             // isParentLoading={isMutationLoading}
           />
+        )}
+        {localState === LS.CONFIRM_DELETE && (
+          <PVConfirmDelete
+            open
+            title={t('delete.title')}
+            content={t('delete.body')}
+            onCancel={handleCancelRemove}
+            onConfirm={handleConfirmRemove}
+            data-testid="datasources-delete-dialog"
+          />
+        )}
+        {localState === LS.DELETE_ERROR && (
+          <p>WIP: Mostrar página delete error {JSON.stringify({ mutateError: mutateHookError })}</p>
         )}
       </article>
     </Box>

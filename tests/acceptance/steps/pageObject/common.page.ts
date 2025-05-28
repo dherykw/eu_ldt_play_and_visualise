@@ -1,5 +1,6 @@
 import {Locator, Page, expect} from '@playwright/test';
 
+
 export class CommonPage {
     readonly page: Page;
     readonly button: (name: string) => Locator;

@@ -10,9 +10,10 @@ const __dirname = dirname(__filename);
 
 
 dotenv.config({path: `${__dirname}/../tests/acceptance/.env`});
+const features = process.env.ACCEPTANCE_FEATURE || '**/*.feature';
 
 const testDir = defineBddConfig({
-  features: `${__dirname}/../tests/acceptance/features/**/*.feature`,
+  features: `${__dirname}/../tests/acceptance/features/${features}`,
   steps: `${__dirname}/../tests/acceptance/steps/**/*.steps.ts`,
   featuresRoot: `${__dirname}/../tests/acceptance`,
 });

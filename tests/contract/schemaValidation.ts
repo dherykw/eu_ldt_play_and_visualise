@@ -1,4 +1,4 @@
-import * as tv4 from 'tv4';
+import tv4 from 'tv4';
 
 export function validateSchema(data: any, schema: any) {
     const result = tv4.validateMultiple(data, schema, true, true);

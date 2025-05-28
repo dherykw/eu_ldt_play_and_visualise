@@ -1,15 +1,16 @@
-import MoreVertIcon from '@mui/icons-material/MoreVert';
 import VisibilityIcon from '@mui/icons-material/Visibility';
 import IconButton from '@mui/material/IconButton';
 import { GridColDef } from '@mui/x-data-grid';
 import GenericDataGrid from '../../components/PVDataGrid/PVDataGrid';
+import PVActionsMenu from '../../components/PVDataGrid/PVActionsMenu';
 import { DataSourceModel } from '../../models/datasources.model';
 
 interface DataListProps {
   data: DataSourceModel[] | undefined;
+  onEdit?: (record: DataSourceModel) => void;
 }
 
-function DataList({ data }: DataListProps) {
+function DataList({ data, onEdit }: DataListProps) {
   const columns: GridColDef<DataSourceModel>[] = [
     {
       field: 'name',
@@ -23,15 +24,14 @@ function DataList({ data }: DataListProps) {
       flex: 0.4,
       sortable: false,
       filterable: false,
+      disableColumnMenu: true,
       cellClassName: 'alignRight',
-      renderCell: () => (
+      renderCell: (params) => (
         <>
           <IconButton aria-label="view">
             <VisibilityIcon />
           </IconButton>
-          <IconButton aria-label="more">
-            <MoreVertIcon />
-          </IconButton>
+          <PVActionsMenu record={params.row} onEdit={onEdit} />
         </>
       ),
     },
@@ -42,11 +42,15 @@ function DataList({ data }: DataListProps) {
       rows={data || []}
       columns={columns}
       pageSize={5}
-      checkboxSelection={true}
-      disableRowSelectionOnClick={true}
+      checkboxSelection
+      disableRowSelectionOnClick
       data-testid="data-list"
     />
   );
 }
+
+DataList.defaultProps = {
+  onEdit: undefined,
+};
 
 export default DataList;

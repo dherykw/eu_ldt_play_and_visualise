@@ -45,7 +45,7 @@ spec:
 #  csi:
 #    driver: file.csi.azure.com
 #    readOnly: false
-#    volumeHandle: EU-LDT-Toolbox-Shared-int-group-name#euldtsharedtfstateint#tool1-shared-files  # make sure this volumeid is unique in the cluster "EU-LDT-Toolbox-Shared-int-group-name#euldtsharedtfstateint#tool0-shared-files"
+#    volumeHandle: EU-LDT-Toolbox-Shared-int-group-name#euldtsharedtfstateint#tool1-shared-files  # make sure this volumeid is unique in the cluster "EU-LDT-Toolbox-Shared-int-group-name#euldtsharedtfstateint#tool1-shared-files"
 #    volumeAttributes:
 #      resourceGroup: EU-LDT-Toolbox-Shared-int  # optional, only set this when storage account is not in the same resource group as agent node
 #      shareName: tool1-shared-files

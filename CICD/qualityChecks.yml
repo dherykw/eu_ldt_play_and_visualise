@@ -68,7 +68,6 @@ jobs:
           docker run --rm -v "$(pwd)":/tmp ghcr.io/trufflesecurity/trufflehog:latest \
           --only-verified --fail --no-update git file:///tmp/
         displayName: "Run TruffleHog"
-
   - job: Sonarqube
     dependsOn: LintAndUnit
     displayName: "Sonarqube Analysis"
@@ -77,45 +76,36 @@ jobs:
         inputs:
           version: "22.14"
         displayName: "Install Node.js"
-
       - script: |
           cd backend
           npm install --legacy-peer-deps
           npm install ajv-draft-04
         displayName: "Install tool dependencies"
-
+      - script: |
+          npm install --save-dev jest-environment-jsdom
+          npm run tests:coverage --workspace=frontend
+        displayName: "Run Frontend unit tests"
       - script: |
           cd backend
           cp .env.example .env
           npm run coverage
         displayName: "Run Backend unit tests"
-
-      - script: |
-          npm install --save-dev jest-environment-jsdom
-          npm run tests:coverage --workspace=frontend
-        displayName: "Run Frontend unit tests"
-
       - task: SonarQubePrepare@7
+        displayName: "Prepare Analysis"
         inputs:
           SonarQube: "EU-LDT-Toolbox-Sonarqube-INT"
           scannerMode: "cli"
           configMode: "file"
           configFile: "sonar-project.properties"
-      - task: JavaToolInstaller@1
-        inputs:
-          versionSpec: "21"
-          jdkArchitectureOption: "x64"
-          jdkSourceOption: "PreInstalled"
       - task: SonarQubeAnalyze@7
+        displayName: "Run Analysis"
         inputs:
           jdkversion: "JAVA_HOME_21_X64"
       - task: SonarQubePublish@7
+        displayName: "Publish Analysis Results"
         inputs:
           pollingTimeoutSec: "300"
           failOnQualityGate: true
-      - task: PublishCodeCoverageResults@2
-        inputs:
-          summaryFileLocation: "backend/coverage/cobertura-coverage.xml"
   - job: snykScans
     dependsOn: Sonarqube
     displayName: "Snyk Code & Licenses Scans"

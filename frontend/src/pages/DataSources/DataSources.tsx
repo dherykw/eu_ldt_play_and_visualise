@@ -61,7 +61,7 @@ const DataSources = function dataSourcesComponent({ defaultState }: DataSourcesP
   }, [localState, setTrigger]);
 
   useEffect(() => {
-    if (localState === LS.REQUEST_LOAD && listData && !listError && !listLoading) {
+    if (listData && !listError && !listLoading) {
       setRecords(listData);
       if (listData.length === 0) {
         setLocalState(LS.EMPTY_VIEW);
@@ -69,17 +69,17 @@ const DataSources = function dataSourcesComponent({ defaultState }: DataSourcesP
         setLocalState(LS.LIST_VIEW);
       }
     }
-  }, [listData, listError, localState, listLoading]);
+  }, [listData, listError, listLoading]);
 
   useEffect(() => {
     if (isMutating && localState === LS.SAVING_CREATE && !mutateLoading) {
       if (mutateHookError) {
         setLocalState(LS.CREATE_ERROR);
       } else {
+        setIsMutating(false);
         setCurrentRecord(undefined);
         setLocalState(LS.REQUEST_LOAD);
       }
-      setIsMutating(false);
     }
   }, [isMutating, localState, mutateLoading, mutateHookError]);
 
@@ -103,6 +103,7 @@ const DataSources = function dataSourcesComponent({ defaultState }: DataSourcesP
   }, [listError]);
 
   const handleFiltersChange = (filters: FilterFields) => {
+    // console.log('handleFiltersChange', filters);
     setCurrentFilters(filters);
   };
 

@@ -58,6 +58,7 @@ export class DataSource
       through: 'municipality_datasource',
       foreignKey: 'datasource_id',
       otherKey: 'municipality_id',
+      timestamps: false,
     });
     DataSource.hasMany(models.DataLayer, {
       foreignKey: 'datasource_id',

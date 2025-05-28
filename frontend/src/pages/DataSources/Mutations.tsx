@@ -28,8 +28,6 @@ function Mutations({
       isOpen
       onRequestClose={onClosePanel}
       onChange={onFormChange}
-      createTitle="Create Data Source"
-      editTitle="Edit Data Source"
     />
   );
 }

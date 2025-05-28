@@ -65,11 +65,19 @@
       }
     }
   },
+  "delete": {
+    "title": "Löschbestätigung",
+    "body": "Sind Sie sicher, dass Sie dies löschen möchten?",
+    "buttons": {
+      "confirm": "Ja, löschen"
+    }
+  },
   "common": {
     "search": "Suche",
     "cancel": "Abbrechen",
     "save": "Speichern",
     "saving": "Speichern...",
-    "required_field": "Dieses Feld ist erforderlich"
+    "required_field": "Dieses Feld ist erforderlich",
+    "irreversible": "Diese Aktion ist irreversibel"
   }
 }

@@ -28,7 +28,7 @@ describe('Mutations Component', () => {
       name: 'Test Data Source',
     };
     render(<MockMutations recordToManage={record} />);
-    expect(screen.getByText('Edit Data Source')).toBeInTheDocument();
+    expect(screen.getByText('Data Source Information')).toBeInTheDocument();
   });
 
   // it.skip('calls onFormSubmit when the form is submitted', async () => {
@@ -48,18 +48,6 @@ describe('Mutations Component', () => {
     const closeButton = screen.getByRole('button', { name: 'common.cancel' });
     fireEvent.click(closeButton);
     expect(closeMock).toHaveBeenCalled();
-  });
-
-  it('displays the correct title based on whether recordToManage is present', () => {
-    render(<MockMutations />);
-    expect(screen.getByText('Create Data Source')).toBeInTheDocument();
-
-    const record: DataSourceModel = {
-      id: '1',
-      name: 'Test Data Source',
-    };
-    render(<MockMutations recordToManage={record} />);
-    expect(screen.getByText('Edit Data Source')).toBeInTheDocument();
   });
 });
 

@@ -1,4 +1,5 @@
-import { Box } from '@mui/material';
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
+import { Accordion, AccordionSummary, Box, Typography } from '@mui/material';
 import React, { useEffect } from 'react';
 import { Control, SubmitHandler, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
@@ -6,7 +7,6 @@ import ControlledTextField from '../../components/Forms/ControlledTextField';
 import FormButtons from '../../components/Forms/FormButtons';
 import { FormComponentRenderProps } from '../../components/Forms/FormManager';
 import PVSelect from '../../components/Forms/PVSelect';
-import PVAccordion from '../../components/PVAccordion/PVAccordion';
 import { SecurityType, SourceType } from '../../config/config.const';
 
 export interface DataSourceFormData {
@@ -142,8 +142,12 @@ function DataSourceForm({
 
   return (
     <Box component="form" onSubmit={handleSubmit(handleFormSubmit)} data-testid="data-source-form">
-      <PVAccordion title="Data Source Information" sx={accordionStyles} defaultExpanded>
-        <Box sx={{ maxWidth: '402px' }}>
+      <Accordion sx={accordionStyles} defaultExpanded>
+        <AccordionSummary expandIcon={<ExpandMoreIcon />}>
+          <Typography>Data Source Information</Typography>
+        </AccordionSummary>
+
+        <Box sx={{ maxWidth: '402px', paddingLeft: '16px' }}>
           <ControlledTextField
             name="name"
             control={control as Control<DataSourceFormData>}
@@ -154,10 +158,13 @@ function DataSourceForm({
             }}
           />
         </Box>
-      </PVAccordion>
+      </Accordion>
 
-      <PVAccordion title="Data Source Configuration" sx={accordionStyles} defaultExpanded>
-        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2 }}>
+      <Accordion sx={accordionStyles} defaultExpanded>
+        <AccordionSummary expandIcon={<ExpandMoreIcon />}>
+          <Typography>Source Configuration</Typography>
+        </AccordionSummary>
+        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2, paddingLeft: '16px' }}>
           <Box sx={{ flex: '1 1 48%', maxWidth: '402px' }}>
             <PVSelect
               name="sourceConfiguration.type"
@@ -184,10 +191,13 @@ function DataSourceForm({
             />
           </Box>
         </Box>
-      </PVAccordion>
+      </Accordion>
 
-      <PVAccordion title="Security Configuration" sx={accordionStyles} defaultExpanded>
-        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2 }}>
+      <Accordion sx={accordionStyles} defaultExpanded>
+        <AccordionSummary expandIcon={<ExpandMoreIcon />}>
+          <Typography>Security Configuration</Typography>
+        </AccordionSummary>
+        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2, paddingLeft: '16px' }}>
           <Box sx={{ flex: '1 1 48%', maxWidth: '402px' }}>
             <PVSelect
               name="securityConfiguration.type"
@@ -214,7 +224,7 @@ function DataSourceForm({
             />
           </Box>
         </Box>
-        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2 }}>
+        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2, paddingLeft: '16px' }}>
           <Box sx={{ flex: '1 1 48%', maxWidth: '402px' }}>
             <ControlledTextField
               name="securityConfiguration.clientId"
@@ -238,7 +248,7 @@ function DataSourceForm({
             />
           </Box>
         </Box>
-      </PVAccordion>
+      </Accordion>
 
       <FormButtons
         onCancel={onCancel}

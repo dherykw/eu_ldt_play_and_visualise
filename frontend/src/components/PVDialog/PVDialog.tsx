@@ -9,7 +9,7 @@ import Button from '@mui/material/Button';
 import { ReactNode } from 'react';
 import './PVDialog.scss';
 
-interface ButtonConfig {
+export interface ButtonConfig {
   text: string;
   onClick: () => void;
   variant?: 'text' | 'outlined' | 'contained';

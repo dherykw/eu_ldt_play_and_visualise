@@ -18,6 +18,9 @@ class FetchApiService implements IApiService {
     }
     const response = await fetch(url.toString(), { credentials: 'include' });
     const responseBody = await this.handleResponse<T[]>(response);
+    if (responseBody === undefined) {
+      throw new CustomError('Expected response body but received none', 'NO_CONTENT_ERROR');
+    }
     return responseBody;
   }
 
@@ -31,7 +34,11 @@ class FetchApiService implements IApiService {
       body: JSON.stringify(data),
       credentials: 'include',
     });
-    return this.handleResponse<R>(response);
+    const responseBody = await this.handleResponse<R>(response);
+    if (responseBody === undefined) {
+      throw new CustomError('Expected response body but received none', 'NO_CONTENT_ERROR');
+    }
+    return responseBody;
   }
 
   async update<T, R>(resourceName: string, id: string, data: T): Promise<R> {
@@ -44,7 +51,11 @@ class FetchApiService implements IApiService {
       body: JSON.stringify(data),
       credentials: 'include',
     });
-    return this.handleResponse<R>(response);
+    const responseBody = await this.handleResponse<R>(response);
+    if (responseBody === undefined) {
+      throw new CustomError('Expected response body but received none', 'NO_CONTENT_ERROR');
+    }
+    return responseBody;
   }
 
   async delete(resourceName: string, id: string): Promise<void> {
@@ -56,8 +67,22 @@ class FetchApiService implements IApiService {
     await this.handleResponse<void>(response);
   }
 
-  private async handleResponse<R>(response: Response): Promise<R> {
-    const responseBody = await response.json();
+  private async handleResponse<R>(response: Response): Promise<R | undefined> {
+    if (response.status === 204) {
+      return undefined; // No content to parse for 204 No Content
+    }
+
+    let responseBody;
+    try {
+      responseBody = await response.json();
+    } catch (e) {
+      // If response is not JSON, or empty, and not 204, it's an error
+      if (response.ok) {
+        return undefined; // Successfully handled non-JSON response for OK status
+      }
+      throw new CustomError('Failed to parse response as JSON', 'JSON_PARSE_ERROR');
+    }
+
     if (!response.ok) {
       let message = `${this.errorMessage}: HTTP error: ${response.status}`;
       try {

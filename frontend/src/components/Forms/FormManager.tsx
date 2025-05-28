@@ -1,7 +1,3 @@
-import React from 'react';
-import { Paper, Box, IconButton, Typography } from '@mui/material';
-import CloseIcon from '@mui/icons-material/Close';
-
 export interface FormManagerProps<TData, TInitData = Partial<TData>> {
   FormComponent: React.ComponentType<FormComponentRenderProps<TData>>;
   initialData?: TInitData | null;
@@ -9,8 +5,6 @@ export interface FormManagerProps<TData, TInitData = Partial<TData>> {
   isLoading: boolean;
   isOpen: boolean;
   onRequestClose: () => void;
-  createTitle?: string;
-  editTitle?: string;
   onChange?: (formData: TData) => void;
 }
 
@@ -23,9 +17,6 @@ export interface FormComponentRenderProps<TData> {
   onChange?: (formData: TData) => void;
 }
 
-const defaultCreateTitleText = 'Create New';
-const defaultEditTitleText = 'Edit Record';
-
 function FormManager<TData, TInitData = Partial<TData>>({
   FormComponent,
   initialData,
@@ -33,13 +24,8 @@ function FormManager<TData, TInitData = Partial<TData>>({
   isLoading,
   isOpen,
   onRequestClose,
-  createTitle,
-  editTitle,
   onChange,
 }: FormManagerProps<TData, TInitData>): React.ReactElement | null {
-  const isEditMode = initialData !== undefined && initialData !== null;
-  const currentTitle = isEditMode ? editTitle : createTitle;
-
   const handleFormSubmit = (formDataFromComponent: TData): void => {
     onSubmit(formDataFromComponent, initialData);
   };
@@ -49,38 +35,19 @@ function FormManager<TData, TInitData = Partial<TData>>({
   }
 
   return (
-    <Paper elevation={3} sx={{ p: 2, mb: 2, position: 'relative' }}>
-      <Box
-        sx={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          mb: 2,
-        }}
-      >
-        <Typography variant="h6" component="h2">
-          {currentTitle}
-        </Typography>
-        <IconButton onClick={onRequestClose} aria-label="Close form" disabled={isLoading}>
-          <CloseIcon />
-        </IconButton>
-      </Box>
-      <FormComponent
-        initialData={initialData as Partial<TData>}
-        onSubmit={handleFormSubmit}
-        onCancel={onRequestClose}
-        isLoading={isLoading}
-        formTitle=""
-        onChange={onChange}
-      />
-    </Paper>
+    <FormComponent
+      initialData={initialData as Partial<TData>}
+      onSubmit={handleFormSubmit}
+      onCancel={onRequestClose}
+      isLoading={isLoading}
+      formTitle=""
+      onChange={onChange}
+    />
   );
 }
 
 FormManager.defaultProps = {
   initialData: null,
-  createTitle: defaultCreateTitleText,
-  editTitle: defaultEditTitleText,
   onChange: () => {},
 };
 

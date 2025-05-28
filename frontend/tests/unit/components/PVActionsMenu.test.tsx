@@ -53,6 +53,28 @@ describe('PVActionsMenu', () => {
     expect(screen.queryByRole('menu')).not.toBeInTheDocument(); // Menu should be closed after click
   });
 
+  it('calls onRemove when Delete MenuItem is clicked', () => {
+    const handleRemove = jest.fn();
+    render(<PVActionsMenu record={mockRecord} onRemove={handleRemove} />);
+    const iconButton = screen.getByLabelText('more');
+    fireEvent.click(iconButton); // Open menu
+
+    const deleteMenuItem = screen.getByText('Delete');
+    fireEvent.click(deleteMenuItem);
+
+    expect(handleRemove).toHaveBeenCalledTimes(1);
+    expect(handleRemove).toHaveBeenCalledWith(mockRecord);
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument(); // Menu should be closed
+  });
+
+  it('does not render Delete MenuItem if onRemove is not provided', () => {
+    render(<PVActionsMenu record={mockRecord} />);
+    const iconButton = screen.getByLabelText('more');
+    fireEvent.click(iconButton); // Open menu
+
+    expect(screen.queryByText('Delete')).not.toBeInTheDocument();
+  });
+
   it('does not render Edit MenuItem if onEdit is not provided', () => {
     render(<PVActionsMenu record={mockRecord} />);
     const iconButton = screen.getByLabelText('more');

@@ -50,7 +50,7 @@ function ControlledTextField<TF extends FieldValues, TN extends Path<TF> = Path<
   defVal,
   muiProps,
 }: Props<TF, TN>): React.ReactElement {
-  const { variant, size, color, disabled, multiline, rows, InputProps, sx, placeholder } = muiProps || {};
+  const { variant, size, color, disabled, multiline, rows, InputProps, sx } = muiProps || {};
 
   return (
     <Controller
@@ -77,7 +77,7 @@ function ControlledTextField<TF extends FieldValues, TN extends Path<TF> = Path<
           disabled={disabled}
           multiline={multiline}
           rows={rows}
-          placeholder={placeholder}
+          placeholder={label}
           InputProps={InputProps}
           sx={sx}
           slotProps={{

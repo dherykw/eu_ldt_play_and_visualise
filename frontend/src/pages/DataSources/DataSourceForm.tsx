@@ -142,7 +142,7 @@ function DataSourceForm({
 
   return (
     <Box component="form" onSubmit={handleSubmit(handleFormSubmit)} data-testid="data-source-form">
-      <Accordion sx={accordionStyles} defaultExpanded={true}>
+      <Accordion sx={accordionStyles} defaultExpanded>
         <AccordionSummary expandIcon={<ExpandMoreIcon />}>
           <Typography>Data Source Information</Typography>
         </AccordionSummary>
@@ -155,13 +155,12 @@ function DataSourceForm({
             rules={{ required: t('common.required_field') }}
             muiProps={{
               InputProps: { sx: inputStyles },
-              placeholder: t('domains.datasources.placeholders.name'),
             }}
           />
         </Box>
       </Accordion>
 
-      <Accordion sx={accordionStyles} defaultExpanded={true}>
+      <Accordion sx={accordionStyles} defaultExpanded>
         <AccordionSummary expandIcon={<ExpandMoreIcon />}>
           <Typography>Source Configuration</Typography>
         </AccordionSummary>
@@ -188,14 +187,13 @@ function DataSourceForm({
               rules={{ required: t('common.required_field') }}
               muiProps={{
                 InputProps: { sx: inputStyles },
-                placeholder: t('domains.datasources.placeholders.sourceConfiguration.url'),
               }}
             />
           </Box>
         </Box>
       </Accordion>
 
-      <Accordion sx={accordionStyles} defaultExpanded={true}>
+      <Accordion sx={accordionStyles} defaultExpanded>
         <AccordionSummary expandIcon={<ExpandMoreIcon />}>
           <Typography>Security Configuration</Typography>
         </AccordionSummary>
@@ -222,7 +220,6 @@ function DataSourceForm({
               rules={{ required: t('common.required_field') }}
               muiProps={{
                 InputProps: { sx: inputStyles },
-                placeholder: t('domains.datasources.placeholders.securityConfiguration.authServer'),
               }}
             />
           </Box>
@@ -236,7 +233,6 @@ function DataSourceForm({
               rules={{ required: t('common.required_field') }}
               muiProps={{
                 InputProps: { sx: inputStyles },
-                placeholder: t('domains.datasources.placeholders.securityConfiguration.clientId'),
               }}
             />
           </Box>
@@ -248,9 +244,6 @@ function DataSourceForm({
               rules={{ required: t('common.required_field') }}
               muiProps={{
                 InputProps: { sx: inputStyles },
-                placeholder: t(
-                  'domains.datasources.placeholders.securityConfiguration.clientSecret',
-                ),
               }}
             />
           </Box>

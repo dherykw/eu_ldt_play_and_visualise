@@ -1,12 +1,19 @@
 import { defineConfig, devices } from '@playwright/test';
 import { defineBddConfig } from 'playwright-bdd';
 import * as dotenv from 'dotenv';
+import { fileURLToPath } from 'url';
+import { dirname } from 'path';
+
+// @ts-ignore
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = dirname(__filename);
 
 
 dotenv.config({path: `${__dirname}/../tests/acceptance/.env`});
+const features = process.env.ACCEPTANCE_FEATURE || '**/*.feature';
 
 const testDir = defineBddConfig({
-  features: `${__dirname}/../tests/acceptance/features/**/*.feature`,
+  features: `${__dirname}/../tests/acceptance/features/${features}`,
   steps: `${__dirname}/../tests/acceptance/steps/**/*.steps.ts`,
   featuresRoot: `${__dirname}/../tests/acceptance`,
 });

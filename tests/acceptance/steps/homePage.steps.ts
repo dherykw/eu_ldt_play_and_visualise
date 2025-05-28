@@ -16,7 +16,7 @@ Given(/I (try to |)open home page/, async ({page}) => {
     await page.waitForLoadState('networkidle');
 });
 
-Given('I fill credentials for {string} User and Login', async ({page}, username: string) => {
+Given('I fill credentials for {string} User and Login', async ({page, $tags}, username: string) => {
     await loginPage.fillLoginDetails(username);
     await page.route(/api\/users\/cookiePolicy/, route => {
         route.fulfill({
@@ -34,7 +34,12 @@ Given('I fill credentials for {string} User and Login', async ({page}, username:
             )
         });
     });
-    await loginPage.clickButton('Sign In');
+    const isContractTest = $tags.some(tag => tag === '@contract');
+    if (isContractTest) {
+        await loginPage.loginWithSchemaValidation()
+    } else {
+        await loginPage.clickButton('Sign In');
+    }
 });
 
 Then('I see in title {string}', async ({page}, keyword) => {

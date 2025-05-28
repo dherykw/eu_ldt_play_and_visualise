@@ -7,6 +7,7 @@ export class CommonPage {
     readonly menuLocator: Locator;
     readonly userMenuLocator: Locator;
     readonly logoutDialog: Locator;
+    readonly sidebarLocator: Locator;
 
     constructor(page: Page) {
         this.page = page;
@@ -15,6 +16,7 @@ export class CommonPage {
         this.menuLocator = page.getByRole('menu');
         this.userMenuLocator = page.getByTestId('AccountCircleOutlinedIcon');
         this.logoutDialog = page.getByRole('dialog');
+        this.sidebarLocator = page.locator('#sidebar');
     }
 
     async clickButton(name: string) {
@@ -39,5 +41,7 @@ export class CommonPage {
         await expect(this.logoutDialog.getByRole('heading')).toContainText('Log out')
     }
 
-
+    async sidebarNavigateTo(name: string) {
+        await this.sidebarLocator.getByRole('link', {name}).click();
+    }
 }

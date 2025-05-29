@@ -1,0 +1,18 @@
+.pv-snackbar .MuiSnackbarContent-root {
+  background-color: rgba(255, 0, 0, 0.205);
+}
+
+.pv-snackbar--success .MuiSnackbarContent-root {
+  background-color: #eaf5ea !important;
+  color: #226425;
+}
+
+.pv-snackbar--error .MuiSnackbarContent-root {
+  background-color: #ffd9dd !important;
+  color: #930002;
+}
+
+.pv-snackbar--warning .MuiSnackbarContent-root {
+  background-color: #fff9c4 !important;
+  color: #663c00;
+}

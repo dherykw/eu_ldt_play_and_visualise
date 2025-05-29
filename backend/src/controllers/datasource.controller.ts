@@ -123,11 +123,11 @@ export const createDataSource = async (
       id: dataSource.dataValues.id,
       name: dataSource.dataValues.name,
       sourceConfiguration: {
-        type: sourceConfig.source_type_id as SourceType,
+        type: sourceConfig.source_type_id,
         url: sourceConfiguration.url,
       },
       securityConfiguration: {
-        type: securityConfig.security_type_id as SecurityType,
+        type: securityConfig.security_type_id,
         authServer: securityConfig.auth_server,
         clientId: securityConfig.client_id,
         clientSecret: securityConfig.client_secret,

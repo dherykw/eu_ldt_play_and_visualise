@@ -11,4 +11,4 @@ export const BREADCRUMBS = {
     label: 'domains.datasources.home',
     path: APP_ROUTES.DATASOURCES,
   },
-} as const satisfies Record<string, Crumb>;
+} satisfies Record<string, Crumb>;

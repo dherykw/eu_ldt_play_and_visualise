@@ -72,17 +72,56 @@ describe('FetchApiService', () => {
     }
   });
 
-  it('should throw an error when getAll is unsuccessful with 401 status', async () => {
+  it('should throw a generic error when getAll is unsuccessful with 500 status', async () => {
+    const resourceName = 'tests';
+    const params: GetAllParams = { limit: 10 };
+
+    const expectedError = {
+      error: 'Internal Server Error',
+      details: 'Something went wrong on the server',
+    };
+    mockFetch.mockResolvedValue({
+      ok: false,
+      status: 500,
+      json: () => Promise.resolve(expectedError),
+    });
+
+    try {
+      await apiService.getAll(resourceName, params);
+    } catch (error) {
+      const customError = error as CustomError;
+      expect(customError.message).toBe(expectedError.error);
+      expect(customError.code).toBe(String(500));
+    }
+  });
+
+  it('should throw a CustomError with NO_CONTENT_ERROR code when getAll receives a non-JSON but successful response', async () => {
+    const resourceName = 'tests';
+    const params: GetAllParams = { limit: 10 };
+
+    mockFetch.mockResolvedValue({
+      ok: true,
+      json: () => Promise.reject(new Error('Invalid JSON')), // Simulate non-JSON response
+    });
+
+    await expect(apiService.getAll(resourceName, params)).rejects.toThrow(
+      new CustomError('Expected response body but received none', 'NO_CONTENT_ERROR'),
+    );
+  });
+
+  it('should throw a CustomError with JSON_PARSE_ERROR code when getAll receives a non-JSON and unsuccessful response', async () => {
     const resourceName = 'tests';
     const params: GetAllParams = { limit: 10 };
 
     mockFetch.mockResolvedValue({
       ok: false,
-      status: 401,
-      json: () => Promise.resolve({ message: 'Unauthorized' }),
+      status: 400,
+      json: () => Promise.reject(new Error('Invalid JSON')), // Simulate non-JSON response
     });
 
-    await expect(apiService.getAll(resourceName, params)).rejects.toThrowError('Unauthorized');
+    await expect(apiService.getAll(resourceName, params)).rejects.toThrow(
+      new CustomError('Failed to parse response as JSON', 'JSON_PARSE_ERROR'),
+    );
   });
 
   it('should call create with the correct URL, method, headers, body, and credentials', async () => {
@@ -158,6 +197,22 @@ describe('FetchApiService', () => {
 
     await expect(apiService.create(resourceName, data)).rejects.toThrowError('Unauthorized');
   });
+
+  it('should throw a CustomError with NO_CONTENT_ERROR code when create receives a 204 No Content response', async () => {
+    const resourceName = 'tests';
+    const data = { name: 'New Test' };
+
+    mockFetch.mockResolvedValue({
+      ok: true,
+      status: 204,
+      json: () => Promise.resolve(undefined),
+    });
+
+    await expect(apiService.create(resourceName, data)).rejects.toThrow(
+      new CustomError('Expected response body but received none', 'NO_CONTENT_ERROR'),
+    );
+  });
+
   it('should call update with the correct URL, method, headers, body, and credentials', async () => {
     const resourceName = 'tests';
     const id = '123';
@@ -236,6 +291,22 @@ describe('FetchApiService', () => {
     await expect(apiService.update(resourceName, id, data)).rejects.toThrowError('Unauthorized');
   });
 
+  it('should throw a CustomError with NO_CONTENT_ERROR code when update receives a 204 No Content response', async () => {
+    const resourceName = 'tests';
+    const id = '123';
+    const data = { name: 'Updated Test' };
+
+    mockFetch.mockResolvedValue({
+      ok: true,
+      status: 204,
+      json: () => Promise.resolve(undefined),
+    });
+
+    await expect(apiService.update(resourceName, id, data)).rejects.toThrow(
+      new CustomError('Expected response body but received none', 'NO_CONTENT_ERROR'),
+    );
+  });
+
   it('should call delete with the correct URL, method, and credentials', async () => {
     const resourceName = 'tests';
     const id = '123';
@@ -243,7 +314,8 @@ describe('FetchApiService', () => {
 
     mockFetch.mockResolvedValue({
       ok: true,
-      json: () => Promise.resolve({}),
+      status: 204, // Explicitly set 204 status for no content
+      json: () => Promise.resolve(undefined), // Simulate no content
     });
 
     await apiService.delete(resourceName, id);

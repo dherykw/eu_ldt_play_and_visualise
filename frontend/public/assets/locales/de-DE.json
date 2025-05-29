@@ -11,6 +11,7 @@
     "datasources": {
       "home": "Datenquellenverwaltung",
       "create": "Neue Datenquelle",
+      "edit": "Datenquelle bearbeiten",
       "no_data": "Keine Datenquellen gefunden.",
       "click_new": "Klicken Sie auf 'Neue Datenquelle', um zu beginnen.",
       "placeholders": {

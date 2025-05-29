@@ -7,6 +7,10 @@ import { DataSourceModel } from '../../../../../src/models/datasources.model';
 import { BREADCRUMBS } from '../../../../../src/config/routes.const';
 import LOCAL_STATES_BASE from '../../../../../src/config/localstates.const';
 
+const DATASOURCES_HOME_TITLE = 'domains.datasources.home';
+const DATASOURCES_CREATE_TITLE = 'domains.datasources.create';
+const DATASOURCES_EDIT_TITLE = 'domains.datasources.edit';
+
 jest.mock('../../../../../src/hooks/useList');
 jest.mock('../../../../../src/hooks/useMutate');
 
@@ -48,9 +52,17 @@ describe('DataSources component', () => {
       </BreadcrumbProvider>,
     );
     expect(screen.getByText(BREADCRUMBS.DATASOURCES.label)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(DATASOURCES_HOME_TITLE);
   });
 
   it('should call setBreadcrumbs with the correct crumbs on mount', () => {
+    (useList as jest.Mock).mockReturnValue({
+      data: [],
+      loading: true, // Simulate loading to prevent useEffect from changing localState
+      error: null,
+      getAll: jest.fn(),
+      setTrigger: jest.fn(),
+    });
     render(
       <BreadcrumbProvider>
         <DataSources />
@@ -58,6 +70,7 @@ describe('DataSources component', () => {
     );
     expect(mockSetBreadcrumbs).toHaveBeenCalledTimes(1);
     expect(mockSetBreadcrumbs).toHaveBeenCalledWith([BREADCRUMBS.DATASOURCES]);
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(DATASOURCES_HOME_TITLE);
   });
 
   it('should render EMPTY_VIEW state', () => {
@@ -76,6 +89,7 @@ describe('DataSources component', () => {
     );
 
     expect(screen.getByText('domains.datasources.no_data')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(DATASOURCES_HOME_TITLE);
   });
 
   it('should toggle filters when the filter button is clicked', async () => {
@@ -92,6 +106,7 @@ describe('DataSources component', () => {
         <DataSources defaultState={LOCAL_STATES_BASE.LIST_VIEW} />
       </BreadcrumbProvider>,
     );
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(DATASOURCES_HOME_TITLE);
     const filterButton = screen.getByRole('button', { name: 'toggle filters' });
     fireEvent.click(filterButton);
     const filterSection = screen.getByTestId('filters-container');
@@ -114,6 +129,7 @@ describe('DataSources component', () => {
         <DataSources defaultState={LOCAL_STATES_BASE.LIST_VIEW} />
       </BreadcrumbProvider>,
     );
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(DATASOURCES_HOME_TITLE);
     const filterButton = screen.getByRole('button', { name: 'toggle filters' });
     fireEvent.click(filterButton);
     const filterSection = screen.getByTestId('filters-container');
@@ -127,6 +143,7 @@ describe('DataSources component', () => {
       </BreadcrumbProvider>,
     );
     expect(screen.queryByText('dataSources.filters.title')).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(DATASOURCES_HOME_TITLE);
   });
 
   it('should render an article with the class main-page-article', () => {
@@ -138,6 +155,7 @@ describe('DataSources component', () => {
     const article = screen.getByTestId('main-page-article');
     expect(article).toBeInTheDocument();
     expect(article).toHaveClass('main-page-article');
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(DATASOURCES_HOME_TITLE);
   });
 
   it('should render a list of data sources when dataSources is not empty', () => {
@@ -162,6 +180,7 @@ describe('DataSources component', () => {
 
     expect(screen.getByText('Source 1')).toBeInTheDocument();
     expect(screen.getByText('Source 2')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(DATASOURCES_HOME_TITLE);
   });
 
   it('should render all data-testid elements', () => {
@@ -173,6 +192,7 @@ describe('DataSources component', () => {
 
     expect(screen.getByTestId('datasources-container')).toBeInTheDocument();
     expect(screen.getByTestId('main-page-article')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(DATASOURCES_HOME_TITLE);
   });
 
   it('should display the error message when useList returns an error', () => {
@@ -192,6 +212,7 @@ describe('DataSources component', () => {
     );
 
     expect(screen.getByText(new RegExp(mockError.message))).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(DATASOURCES_HOME_TITLE);
   });
 
   it('should not call create if currentRecord is undefined when localState is SAVING_CREATE', async () => {
@@ -218,6 +239,7 @@ describe('DataSources component', () => {
 
     // Assert that the create function was not called
     expect(mockCreate).not.toHaveBeenCalled();
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(DATASOURCES_HOME_TITLE);
   });
 
   it('should handle data source removal', async () => {
@@ -273,7 +295,123 @@ describe('DataSources component', () => {
     expect(mockRemove).toHaveBeenCalledTimes(1);
     expect(mockRemove).toHaveBeenCalledWith('test-id-1');
 
-    // Expect the dialog to be closed and state to return to REQUEST_LOAD
     expect(screen.queryByTestId('datasources-delete-dialog')).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(DATASOURCES_HOME_TITLE);
+  });
+
+  it('should render FORM_CREATE state with correct h1', async () => {
+    (useList as jest.Mock).mockReturnValue({
+      data: [],
+      loading: true, // Simulate loading to prevent useEffect from changing localState
+      error: null,
+      getAll: jest.fn(),
+      setTrigger: jest.fn(),
+    });
+    render(
+      <BreadcrumbProvider>
+        <DataSources defaultState={LOCAL_STATES_BASE.FORM_CREATE} />
+      </BreadcrumbProvider>,
+    );
+    await waitFor(() => {
+      expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(DATASOURCES_CREATE_TITLE);
+    });
+  });
+
+  it('should render FORM_EDIT state with correct h1', async () => {
+    (useList as jest.Mock).mockReturnValue({
+      data: [],
+      loading: true, // Simulate loading to prevent useEffect from changing localState
+      error: null,
+      getAll: jest.fn(),
+      setTrigger: jest.fn(),
+    });
+    render(
+      <BreadcrumbProvider>
+        <DataSources defaultState={LOCAL_STATES_BASE.FORM_EDIT} />
+      </BreadcrumbProvider>,
+    );
+    await waitFor(() => {
+      expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(DATASOURCES_EDIT_TITLE);
+    });
+  });
+
+  it('should render LOAD_ERROR state with correct h1', () => {
+    (useList as jest.Mock).mockReturnValue({
+      data: [],
+      loading: false,
+      error: { code: '500', message: 'Failed to load' },
+      getAll: jest.fn(),
+      setTrigger: jest.fn(),
+    });
+    render(
+      <BreadcrumbProvider>
+        <DataSources defaultState={LOCAL_STATES_BASE.LOAD_ERROR} />
+      </BreadcrumbProvider>,
+    );
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(DATASOURCES_HOME_TITLE);
+  });
+
+  it('should render CREATE_ERROR state with correct h1', () => {
+    (useMutate as jest.Mock).mockReturnValue({
+      create: jest.fn(),
+      update: jest.fn(),
+      remove: jest.fn(),
+      loading: false,
+      error: { code: '500', message: 'Failed to create' },
+    });
+    render(
+      <BreadcrumbProvider>
+        <DataSources defaultState={LOCAL_STATES_BASE.CREATE_ERROR} />
+      </BreadcrumbProvider>,
+    );
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(DATASOURCES_HOME_TITLE);
+  });
+
+  it('should render EDIT_ERROR state with correct h1', () => {
+    (useMutate as jest.Mock).mockReturnValue({
+      create: jest.fn(),
+      update: jest.fn(),
+      remove: jest.fn(),
+      loading: false,
+      error: { code: '500', message: 'Failed to edit' },
+    });
+    render(
+      <BreadcrumbProvider>
+        <DataSources defaultState={LOCAL_STATES_BASE.EDIT_ERROR} />
+      </BreadcrumbProvider>,
+    );
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(DATASOURCES_HOME_TITLE);
+  });
+
+  it('should render DELETING state with correct h1', () => {
+    (useMutate as jest.Mock).mockReturnValue({
+      create: jest.fn(),
+      update: jest.fn(),
+      remove: jest.fn(),
+      loading: true, // Simulate deleting in progress
+      error: null,
+    });
+    render(
+      <BreadcrumbProvider>
+        <DataSources defaultState={LOCAL_STATES_BASE.DELETING} />
+      </BreadcrumbProvider>,
+    );
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(DATASOURCES_HOME_TITLE);
+  });
+
+  it('should render DELETE_ERROR state with correct h1', () => {
+    (useMutate as jest.Mock).mockReturnValue({
+      create: jest.fn(),
+      update: jest.fn(),
+      remove: jest.fn(),
+      loading: false,
+      error: { code: '500', message: 'Failed to delete' },
+    });
+    render(
+      <BreadcrumbProvider>
+        <DataSources defaultState={LOCAL_STATES_BASE.DELETE_ERROR} />
+      </BreadcrumbProvider>,
+    );
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(DATASOURCES_HOME_TITLE);
   });
 });

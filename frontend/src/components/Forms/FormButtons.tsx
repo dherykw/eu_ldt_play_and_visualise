@@ -20,7 +20,13 @@ function FormButtons({
       <Button onClick={onCancel} disabled={isLoading} variant="outlined">
         {t('common.cancel')}
       </Button>
-      <Button type="submit" variant="contained" color="primary" disabled={isSubmitDisabled}>
+      <Button
+        type="submit"
+        variant="contained"
+        color="primary"
+        disabled={isSubmitDisabled}
+        sx={{ opacity: isSubmitDisabled ? 0.5 : 1 }}
+      >
         {isLoading ? t('common.saving') : t('common.save')}
       </Button>
     </Box>

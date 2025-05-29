@@ -1,5 +1,5 @@
 import { authRoutes } from '@routes/auth.routes';
-import { CookiesRoutes } from '@routes/cookies.routes.ts';
+import { CookiesRoutes } from '@routes/cookies.routes';
 import { healthCheckRoutes } from '@routes/health-check.routes';
 import fastify from 'fastify';
 import fs from 'fs';

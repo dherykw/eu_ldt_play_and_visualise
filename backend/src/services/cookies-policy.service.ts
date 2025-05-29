@@ -1,4 +1,4 @@
-import { CookiePolicy } from '@models/cookiePolicy.model.ts';
+import { CookiePolicy } from '@models/cookiePolicy.model';
 import { CreateUserCookiesPolicyBody } from '../types/cookies-policy.types';
 
 export class CookiesPolicyService {

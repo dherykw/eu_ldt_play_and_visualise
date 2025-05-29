@@ -57,18 +57,6 @@ export async function callback(request: FastifyRequest, reply: FastifyReply) {
   try {
     const tokens = await authProvider.exchangeCodeForTokens(code);
 
-    // if (
-    //   !Array.isArray(accountRoles) ||
-    //   !accountRoles.some(
-    //     (role: string) =>
-    //       role.toLowerCase() === 'user' || role.toLowerCase() === 'admin'
-    //   )
-    // ) {
-    //   console.log('User does not have required role');
-    //   request.log.warn('User does not have required role');
-    //   return reply.code(403).send({ error: 'Forbidden: insufficient role' });
-    // }
-
     if (tokens.idToken) {
       reply.setCookie('id_token', tokens.idToken, {
         path: '/',

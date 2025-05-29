@@ -52,13 +52,5 @@
     "package-lock.json",
     "tsconfig.json",
     "jest.config.js"
-  ],
-  "settings": {
-  "import/resolver": {
-    "node": {
-      "extensions": [".ts"]
-    },
-    "typescript": {}
-  }
-}
+  ]
 }

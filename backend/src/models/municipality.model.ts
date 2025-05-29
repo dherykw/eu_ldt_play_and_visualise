@@ -67,18 +67,22 @@ export class Municipality
         minLatitude: {
           type: DataTypes.FLOAT,
           allowNull: false,
+          field: 'min_latitude',
         },
         minLongitude: {
           type: DataTypes.FLOAT,
           allowNull: false,
+          field: 'min_longitude',
         },
         maxLatitude: {
           type: DataTypes.FLOAT,
           allowNull: false,
+          field: 'max_latitude',
         },
         maxLongitude: {
           type: DataTypes.FLOAT,
           allowNull: false,
+          field: 'max_longitude',
         },
         createdAt: {
           type: DataTypes.DATE,

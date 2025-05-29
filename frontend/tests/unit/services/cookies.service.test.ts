@@ -13,8 +13,9 @@ jest.mock('../../../src/config/config.const', () => ({
 
 describe('Cookie Service', () => {
   const mockCookiePolicy: CookiePolicy = {
-    userId: '123',
-    accepted: true,
+    user_id: '123',
+    acceptance_datetime: new Date(),
+    cookie_id: 'mock-cookie-id',
   };
 
   const mockCookiesData = [
@@ -169,7 +170,7 @@ describe('Cookie Service', () => {
       };
       mockFetch.mockResolvedValue(mockResponse as unknown as Response);
 
-      const result = await createCookiesPolicy(mockCookiePolicy);
+      const result = await createCookiesPolicy([mockCookiePolicy]);
 
       expect(mockFetch).toHaveBeenCalledWith(`${API_URL}/users/cookiePolicy`, {
         method: 'POST',
@@ -177,7 +178,7 @@ describe('Cookie Service', () => {
           'Content-Type': 'application/json',
         },
         credentials: 'include',
-        body: JSON.stringify(mockCookiePolicy),
+        body: JSON.stringify([mockCookiePolicy]),
       });
       expect(result).toEqual(mockCookiePolicy);
     });
@@ -189,14 +190,14 @@ describe('Cookie Service', () => {
       };
       mockFetch.mockResolvedValue(mockResponse as unknown as Response);
 
-      await expect(createCookiesPolicy(mockCookiePolicy)).rejects.toThrow('HTTP error: 400');
+      await expect(createCookiesPolicy([mockCookiePolicy])).rejects.toThrow('HTTP error: 400');
       expect(mockFetch).toHaveBeenCalledWith(`${API_URL}/users/cookiePolicy`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
         credentials: 'include',
-        body: JSON.stringify(mockCookiePolicy),
+        body: JSON.stringify([mockCookiePolicy]),
       });
     });
   });

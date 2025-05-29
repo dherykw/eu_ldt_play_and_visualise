@@ -75,7 +75,7 @@ export async function findMunicipalityById(
 export async function deleteMunicipality(id: string): Promise<void> {
   await Municipality.destroy({
     where: {
-      id: id,
+      id,
     },
   });
 }

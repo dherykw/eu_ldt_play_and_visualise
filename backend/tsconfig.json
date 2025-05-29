@@ -13,8 +13,7 @@
         "forceConsistentCasingInFileNames": true,
         "resolveJsonModule": true,
         "lib": ["es2020", "dom"],
-        "noEmit": true, // No genera archivos .js
-        "allowImportingTsExtensions": true,
+        "noEmit": false, // Genera archivos .js
         "noImplicitAny": true, // No permite expresiones y declaraciones con un tipo 'any' implícito
         "noImplicitReturns": true, // No permite funciones que no tienen un retorno en todas las ramas de código
         "noImplicitThis": true, // Eleva un error cuando 'this' es de tipo 'any'

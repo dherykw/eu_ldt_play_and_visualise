@@ -1,14 +1,59 @@
 {
   "sidebar": {
     "dashboard": "Tablero",
+    "datasources": "Fuentes de datos",
     "layout": "Diseño",
     "apps": "Aplicaciones",
     "assets": "Activos",
     "log_revision": "Revisión de registro"
   },
+  "domains": {
+    "datasources": {
+      "home": "Gestión de fuentes de datos",
+      "create": "Nueva fuente de datos",
+      "create_success": "Se ha añadido una nueva fuente de datos como activo",
+      "edit": "Editar fuente de datos",
+      "edit_success": "Fuente de datos actualizada correctamente",
+      "no_data": "No se encontraron fuentes de datos.",
+      "click_new": "Haga clic en 'Nueva fuente de datos' para comenzar.",
+      "load_error": "Error al cargar las fuentes de datos",
+      "mutate_error": "Error al guardar la fuente de datos",
+      "delete_error": "Error al eliminar la fuente de datos",
+      "placeholders": {
+        "name": "Ingrese el nombre de la fuente de datos",
+        "sourceConfiguration": {
+          "type": "Seleccione el tipo de fuente",
+          "url": "Ingrese la URL de la fuente"
+        },
+        "securityConfiguration": {
+          "type": "Seleccione el tipo de seguridad",
+          "authServer": "Ingrese la URL del servidor de autenticación",
+          "clientId": "Ingrese el ID de cliente",
+          "clientSecret": "Ingrese el secreto de cliente"
+        }
+      },
+      "fields": {
+        "name": "Nombre",
+        "sourceConfiguration": {
+          "type": "Tipo de fuente",
+          "url": "URL de la fuente"
+        },
+        "securityConfiguration": {
+          "type": "Tipo de seguridad",
+          "authServer": "Servidor de autenticación",
+          "clientId": "ID de cliente",
+          "clientSecret": "Secreto de cliente"
+        }
+      }
+    }
+  },
   "toolbar": {
     "buttons": {
-      "tools": "Herramientas"
+      "tools": "Herramientas",
+      "settings": "Configuración",
+      "help": "Ayuda",
+      "notifications": "Notificaciones",
+      "account": "Cuenta"
     },
     "menus": {
       "account": {
@@ -26,7 +71,19 @@
       }
     }
   },
-  "buttons": {
-    "cancel": "Cancelar"
+  "delete": {
+    "title": "Confirmación de eliminación",
+    "body": "¿Estás seguro de que quieres eliminar esto?",
+    "buttons": {
+      "confirm": "Sí, eliminar"
+    }
+  },
+  "common": {
+    "search": "Buscar",
+    "cancel": "Cancelar",
+    "save": "Guardar",
+    "saving": "Guardando...",
+    "required_field": "Este campo es obligatorio",
+    "irreversible": "Esta acción es irreversible"
   }
 }

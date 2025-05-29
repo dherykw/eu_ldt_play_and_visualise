@@ -1,14 +1,60 @@
 {
   "sidebar": {
     "dashboard": "Dashboard",
+    "datasources": "Data Sources",
     "layout": "Layout",
     "apps": "APPs",
     "assets": "Assets",
     "log_revision": "Log Revision"
   },
+  "domains": {
+    "datasources": {
+      "home": "Managing Data Sources",
+      "create": "New Data Source",
+      "create_success": "A new Data Source has been added as an asset",
+      "edit": "Edit Data Source",
+      "edit_success": "Data Source updated successfully",
+      "delete_success": "Data Source deleted successfully",
+      "no_data": "No data sources found.",
+      "click_new": "Click 'New Data Source' to get started.",
+      "load_error": "Error loading Data Sources",
+      "mutate_error": "Error saving Data Source",
+      "delete_error": "Error deleting Data Source",
+      "placeholders": {
+        "name": "Enter data source name",
+        "sourceConfiguration": {
+          "type": "Select source type",
+          "url": "Enter source URL"
+        },
+        "securityConfiguration": {
+          "type": "Select security type",
+          "authServer": "Enter auth server URL",
+          "clientId": "Enter client ID",
+          "clientSecret": "Enter client secret"
+        }
+      },
+      "fields": {
+        "name": "Name",
+        "sourceConfiguration": {
+          "type": "Source Type",
+          "url": "Source URL"
+        },
+        "securityConfiguration": {
+          "type": "Security Type",
+          "authServer": "Auth Server",
+          "clientId": "Client ID",
+          "clientSecret": "Client Secret"
+        }
+      }
+    }
+  },
   "toolbar": {
     "buttons": {
-      "tools": "Tools"
+      "tools": "Tools",
+      "settings": "Settings",
+      "help": "Help",
+      "notifications": "Notifications",
+      "account": "Account"
     },
     "menus": {
       "account": {
@@ -26,7 +72,19 @@
       }
     }
   },
-  "buttons": {
-    "cancel": "Cancel"
-  }
+  "delete": {
+    "title": "Delete confirmation",
+    "body": "Are you sure you want to delete this?",
+    "buttons": {
+      "confirm": "Yes, Delete"
+    }
+  },
+  "common": {
+    "search": "Search",
+    "cancel": "Cancel",
+    "save": "Save",
+    "saving": "Saving...",
+    "required_field": "This field is required",
+    "irreversible": "This action is irreversible"
+  }  
 }

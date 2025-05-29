@@ -448,3 +448,4 @@
 **/.idea/**/azureSettings.xml
 
 !docker-compose-local.yml
+volumes

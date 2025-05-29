@@ -1,12 +1,13 @@
 import SequelizePkg, { Optional } from 'sequelize';
 import { BaseModel } from './base.model';
+import { SourceType } from '../types/dataSource.types';
 
 const { DataTypes } = SequelizePkg;
 
 interface SourceConfigurationAttributes {
   id: string;
   datasource_id: string;
-  source_type_id: string;
+  source_type_id: SourceType; // Cambiado a SourceType
   url: string;
 }
 
@@ -20,13 +21,13 @@ export class SourceConfiguration
   >
   implements SourceConfigurationAttributes
 {
-  public id!: string;
+  declare id: string;
 
-  public datasource_id!: string;
+  declare datasource_id: string;
 
-  public source_type_id!: string;
+  declare source_type_id: SourceType;
 
-  public url!: string;
+  declare url: string;
 
   static initialize(sequelize: SequelizePkg.Sequelize) {
     SourceConfiguration.init(
@@ -41,7 +42,7 @@ export class SourceConfiguration
           allowNull: false,
         },
         source_type_id: {
-          type: DataTypes.UUID,
+          type: DataTypes.ENUM(...Object.values(SourceType)),
           allowNull: false,
         },
         url: {
@@ -58,10 +59,6 @@ export class SourceConfiguration
   }
 
   static associate(models: any) {
-    SourceConfiguration.belongsTo(models.SourceType, {
-      foreignKey: 'source_type_id',
-      targetKey: 'id',
-    });
     SourceConfiguration.belongsTo(models.DataSource, {
       foreignKey: 'datasource_id',
       targetKey: 'id',

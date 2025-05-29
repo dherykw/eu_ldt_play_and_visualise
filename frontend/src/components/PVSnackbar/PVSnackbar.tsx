@@ -9,8 +9,29 @@ import { useState } from 'react';
 import './PVSnackbar.scss';
 
 interface PVSnackbarProps {
-  severity: 'success' | 'error' | 'warning';
+  severity: 'success' | 'error' | 'warning' | 'info';
   message: string;
+}
+
+interface SnackbarMessageProps {
+  severity: 'success' | 'error' | 'warning' | 'info';
+  message: string;
+}
+
+function SnackbarMessage({ severity, message }: SnackbarMessageProps) {
+  const icons = {
+    success: <CheckCircleIcon />,
+    error: <ErrorIcon />,
+    warning: <WarningIcon />,
+    info: <InfoIcon />,
+  };
+
+  return (
+    <div className="snackbar-message">
+      {icons[severity]}
+      <span>{message}</span>
+    </div>
+  );
 }
 
 function PVSnackbar({ severity, message }: PVSnackbarProps) {
@@ -21,13 +42,6 @@ function PVSnackbar({ severity, message }: PVSnackbarProps) {
     setOpen(false);
   };
 
-  const icons = {
-    success: <CheckCircleIcon fontSize="small" />,
-    error: <ErrorIcon fontSize="small" />,
-    warning: <WarningIcon fontSize="small" />,
-    info: <InfoIcon fontSize="small" />,
-  };
-
   const action = (
     <IconButton size="small" aria-label="close" color="inherit" onClick={handleClose}>
       <CloseIcon fontSize="small" />
@@ -36,16 +50,11 @@ function PVSnackbar({ severity, message }: PVSnackbarProps) {
 
   return (
     <Snackbar
-      className={`pv-snackbar pv-snackbar--${severity}`}
+      className={`pv-snackbar--${severity}`}
       open={open}
-      autoHideDuration={1000}
+      autoHideDuration={6000}
       onClose={handleClose}
-      message={
-        <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          {icons[severity]}
-          {message}
-        </span>
-      }
+      message={<SnackbarMessage severity={severity} message={message} />}
       action={action}
       anchorOrigin={{ vertical: 'top', horizontal: 'center' }}
     />

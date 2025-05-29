@@ -1,19 +1,17 @@
 import { FastifyReply, FastifyRequest } from 'fastify';
 import { Op } from 'sequelize';
+import { DataLayer } from '../models/dataLayer.model';
 import { DataSource } from '../models/dataSource.model';
 import { Municipality } from '../models/municipality.model';
-import { DataLayer } from '../models/dataLayer.model';
+import { SecurityConfiguration as SecurityConfigModel } from '../models/securityConfiguration.model';
+import { SourceConfiguration as SourceConfigModel } from '../models/sourceConfiguration.model';
 import {
-  SourceType,
+  SecurityConfiguration,
   SecurityType,
   SourceConfiguration,
-  SecurityConfiguration,
+  SourceType,
 } from '../types/dataSource.types';
-import { SourceConfiguration as SourceConfigModel } from '../models/sourceConfiguration.model';
-import { SecurityConfiguration as SecurityConfigModel } from '../models/securityConfiguration.model';
-// import { SecurityConfiguration } from '@models/securityConfiguration';
 
-// Interfaces for request and response types
 interface DataSourceBody {
   name: string;
   sourceConfiguration: SourceConfiguration;
@@ -52,20 +50,12 @@ export const createDataSource = async (
     } = req.body;
 
     // Validar que el tipo de fuente sea válido
-    if (
-      !Object.values(SourceType).includes(
-        sourceConfiguration.type as SourceType
-      )
-    ) {
+    if (!Object.values(SourceType).includes(sourceConfiguration.type)) {
       return res.status(400).send({ error: 'Invalid source type' });
     }
 
     // Validar que el tipo de seguridad sea válido
-    if (
-      !Object.values(SecurityType).includes(
-        securityConfiguration.type as SecurityType
-      )
-    ) {
+    if (!Object.values(SecurityType).includes(securityConfiguration.type)) {
       return res.status(400).send({ error: 'Invalid security type' });
     }
 

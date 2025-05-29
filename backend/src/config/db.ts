@@ -1,8 +1,8 @@
-import { Dialect, Sequelize } from 'sequelize';
 import dotenv from 'dotenv';
 import pg from 'pg';
-import { initializeUmzug } from './umzug';
+import { Dialect, Sequelize } from 'sequelize';
 import { initializeModels } from '../models';
+import { initializeUmzug } from './umzug';
 
 dotenv.config();
 
@@ -27,6 +27,11 @@ async function ensureDatabaseExists() {
   });
 
   try {
+    const dbName = process.env.DB_NAME;
+    if (!dbName || !/^\w+$/.test(dbName)) {
+      throw new Error('Invalid database name');
+    }
+
     await client.connect();
     const res = await client.query(
       `SELECT 1 FROM pg_database WHERE datname = $1`,
@@ -38,7 +43,7 @@ async function ensureDatabaseExists() {
       console.log(
         `The database "${process.env.DB_NAME}" does not exist. Creating it...`
       );
-      await client.query(`CREATE DATABASE ${process.env.DB_NAME}`);
+      await client.query(`CREATE DATABASE ${dbName}`);
       // eslint-disable-next-line no-console
       console.log(`Database "${process.env.DB_NAME}" created successfully.`);
     } else {

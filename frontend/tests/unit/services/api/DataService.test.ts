@@ -1,9 +1,4 @@
-import {
-  DataService,
-  IApiService,
-  GetAllParams,
-  GetAllResponse,
-} from '../../../../src/services/api';
+import { DataService, IApiService, GetAllParams } from '../../../../src/services/api';
 
 interface TestResource {
   id: number;
@@ -17,6 +12,9 @@ describe('DataService', () => {
   beforeEach(() => {
     mockApiService = {
       getAll: jest.fn(),
+      create: jest.fn(),
+      update: jest.fn(),
+      delete: jest.fn(),
     };
     dataService = new DataService(mockApiService);
   });
@@ -24,10 +22,7 @@ describe('DataService', () => {
   it('should call getAll on the apiService with the correct parameters', async () => {
     const resourceName = 'test';
     const params: GetAllParams = { limit: 10 };
-    const mockResponse: GetAllResponse<TestResource> = {
-      total: 100,
-      data: [{ id: 1, name: 'John Doe' }],
-    };
+    const mockResponse: TestResource[] = [{ id: 1, name: 'John Doe' }];
     (mockApiService.getAll as jest.Mock).mockResolvedValue(mockResponse);
 
     const response = await dataService.getAll(resourceName, params);

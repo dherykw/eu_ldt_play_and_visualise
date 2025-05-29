@@ -17,6 +17,8 @@ import EmptyState from '../../components/Pages/NoRecords';
 import Mutations from './Mutations';
 import { DataSourceFormData } from './DataSourceForm';
 import LS from '../../config/localstates.const';
+import PVSnackbar from '../../components/PVSnackbar/PVSnackbar';
+import ErrorPage from '../ErrorPage/ErrorPage';
 
 type LocalStateType = (typeof LS)[keyof typeof LS];
 const apiService = new FetchApiService('http://localhost:3000/api'); // @todo: Get from context
@@ -38,6 +40,11 @@ const DataSources = function dataSourcesComponent({ defaultState }: DataSourcesP
   const [isMutating, setIsMutating] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [currentFormData, setCurrentFormData] = useState<DataSourceFormData | undefined>(undefined);
+  const [snackbarInfo, setSnackbarInfo] = useState<{
+    message: string;
+    severity: 'success' | 'error' | 'warning' | 'info';
+    key: number;
+  } | null>(null);
 
   const {
     data: listData,
@@ -77,20 +84,42 @@ const DataSources = function dataSourcesComponent({ defaultState }: DataSourcesP
 
     if (isMutating && isSaving && !mutateLoading) {
       if (mutateHookError) {
-        if (localState === LS.SAVING_CREATE) {
-          setLocalState(LS.CREATE_ERROR);
-        } else {
-          setLocalState(LS.EDIT_ERROR);
-        }
+        setSnackbarInfo({
+          message: t('domains.datasources.mutate_error'),
+          severity: 'error',
+          key: Date.now(),
+        });
+        setIsMutating(false);
+        setLocalState(LS.REQUEST_LOAD);
       } else {
+        setSnackbarInfo({
+          message: t(
+            currentRecord && currentRecord.id
+              ? 'domains.datasources.edit_success'
+              : 'domains.datasources.create_success',
+          ),
+          severity: 'success',
+          key: Date.now(),
+        });
         setIsMutating(false);
         setCurrentRecord(undefined);
         setLocalState(LS.REQUEST_LOAD);
       }
     } else if (isDeleting && isRemoving && !mutateLoading) {
       if (mutateHookError) {
-        setLocalState(LS.DELETE_ERROR);
+        setSnackbarInfo({
+          message: t('domains.datasources.delete_error'),
+          severity: 'error',
+          key: Date.now(),
+        });
+        setIsDeleting(false);
+        setLocalState(LS.REQUEST_LOAD);
       } else {
+        setSnackbarInfo({
+          message: t('domains.datasources.delete_success'),
+          severity: 'success',
+          key: Date.now(),
+        });
         setIsDeleting(false);
         setCurrentRecord(undefined);
         setLocalState(LS.REQUEST_LOAD);
@@ -118,6 +147,11 @@ const DataSources = function dataSourcesComponent({ defaultState }: DataSourcesP
 
   useEffect(() => {
     if (listError) {
+      setSnackbarInfo({
+        message: t('domains.datasources.load_error'),
+        severity: 'error',
+        key: Date.now(),
+      });
       setLocalState(LS.LOAD_ERROR);
     }
   }, [listError]);
@@ -140,10 +174,6 @@ const DataSources = function dataSourcesComponent({ defaultState }: DataSourcesP
   }, [currentFormData]);
 
   useEffect(() => {
-    setBreadcrumbs([BREADCRUMBS.DATASOURCES]);
-  }, [setBreadcrumbs]);
-
-  useEffect(() => {
     if (localState === LS.FORM_CREATE) {
       setBreadcrumbs([
         BREADCRUMBS.DATASOURCES,
@@ -154,6 +184,8 @@ const DataSources = function dataSourcesComponent({ defaultState }: DataSourcesP
         BREADCRUMBS.DATASOURCES,
         { label: 'domains.datasources.edit', path: BREADCRUMBS.DATASOURCES.path },
       ]);
+    } else {
+      setBreadcrumbs([BREADCRUMBS.DATASOURCES]);
     }
   }, [localState, setBreadcrumbs]);
 
@@ -265,15 +297,7 @@ const DataSources = function dataSourcesComponent({ defaultState }: DataSourcesP
             minHeight="50vh"
           />
         )}
-        {localState === LS.LOAD_ERROR && (
-          <p>WIP: Mostrar página load error {JSON.stringify({ listError })}</p>
-        )}
-        {localState === LS.CREATE_ERROR && (
-          <p>WIP: Mostrar página create error {JSON.stringify({ mutateError: mutateHookError })}</p>
-        )}
-        {localState === LS.EDIT_ERROR && (
-          <p>WIP: Mostrar página edit error {JSON.stringify({ mutateError: mutateHookError })}</p>
-        )}
+        {localState === LS.LOAD_ERROR && <ErrorPage code={Number(listError?.code) || 500} />}
         {showMutations && (
           <Mutations
             recordToManage={currentRecord}
@@ -293,8 +317,12 @@ const DataSources = function dataSourcesComponent({ defaultState }: DataSourcesP
             data-testid="datasources-delete-dialog"
           />
         )}
-        {localState === LS.DELETE_ERROR && (
-          <p>WIP: Mostrar página delete error {JSON.stringify({ mutateError: mutateHookError })}</p>
+        {snackbarInfo && (
+          <PVSnackbar
+            key={snackbarInfo.key}
+            severity={snackbarInfo.severity}
+            message={snackbarInfo.message}
+          />
         )}
       </article>
     </Box>

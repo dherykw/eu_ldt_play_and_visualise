@@ -196,7 +196,7 @@ describe('DataSources component', () => {
   });
 
   it('should display the error message when useList returns an error', () => {
-    const mockError = { code: '500', message: 'Failed to fetch data' };
+    const mockError = { code: '500', message: 'domains.datasources.load_error' };
     (useList as jest.Mock).mockReturnValue({
       data: [],
       loading: false,
@@ -211,7 +211,7 @@ describe('DataSources component', () => {
       </BreadcrumbProvider>,
     );
 
-    expect(screen.getByText(new RegExp(mockError.message))).toBeInTheDocument();
+    expect(screen.getByText(mockError.message)).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(DATASOURCES_HOME_TITLE);
   });
 

@@ -11,9 +11,14 @@
     "datasources": {
       "home": "Datenquellenverwaltung",
       "create": "Neue Datenquelle",
+      "create_success": "Eine neue Datenquelle wurde als Asset hinzugefügt",
       "edit": "Datenquelle bearbeiten",
+      "edit_success": "Datenquelle erfolgreich aktualisiert",
       "no_data": "Keine Datenquellen gefunden.",
       "click_new": "Klicken Sie auf 'Neue Datenquelle', um zu beginnen.",
+      "load_error": "Fehler beim Laden der Datenquellen",
+      "mutate_error": "Fehler beim Speichern der Datenquelle",
+      "delete_error": "Fehler beim Löschen der Datenquelle",
       "placeholders": {
         "name": "Datenquellenname eingeben",
         "sourceConfiguration": {

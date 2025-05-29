@@ -11,9 +11,15 @@
     "datasources": {
       "home": "Managing Data Sources",
       "create": "New Data Source",
+      "create_success": "A new Data Source has been added as an asset",
       "edit": "Edit Data Source",
+      "edit_success": "Data Source updated successfully",
+      "delete_success": "Data Source deleted successfully",
       "no_data": "No data sources found.",
       "click_new": "Click 'New Data Source' to get started.",
+      "load_error": "Error loading Data Sources",
+      "mutate_error": "Error saving Data Source",
+      "delete_error": "Error deleting Data Source",
       "placeholders": {
         "name": "Enter data source name",
         "sourceConfiguration": {

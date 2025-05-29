@@ -98,7 +98,7 @@ describe('BreadcrumbProvider Component', () => {
     onMount?: (context: BreadcrumbContextType) => void;
   }
 
-  function TestConsumer({ onMount }: TestConsumerProps): JSX.Element {
+  function TestConsumer({ onMount }: TestConsumerProps): React.ReactElement {
     const contextValue = useBreadcrumb();
     React.useEffect(() => {
       if (onMount) {

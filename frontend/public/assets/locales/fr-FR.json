@@ -11,9 +11,14 @@
     "datasources": {
       "home": "Gestion des sources de données",
       "create": "Nouvelle source de données",
+      "create_success": "Une nouvelle source de données a été ajoutée en tant qu'actif",
       "edit": "Modifier la source de données",
+      "edit_success": "Source de données mise à jour avec succès",
       "no_data": "Aucune source de données trouvée.",
       "click_new": "Cliquez sur 'Nouvelle source de données' pour commencer.",
+      "load_error": "Erreur lors du chargement des sources de données",
+      "mutate_error": "Erreur lors de l'enregistrement de la source de données",
+      "delete_error": "Erreur lors de la suppression de la source de données",
       "placeholders": {
         "name": "Entrez le nom de la source de données",
         "sourceConfiguration": {

@@ -37,7 +37,7 @@ function SnackbarMessage({ severity, message }: SnackbarMessageProps) {
 function PVSnackbar({ severity, message }: PVSnackbarProps) {
   const [open, setOpen] = useState(true);
 
-  const handleClose = (event: React.SyntheticEvent | Event, reason?: SnackbarCloseReason) => {
+  const handleClose = (_event: React.SyntheticEvent | Event, reason?: SnackbarCloseReason) => {
     if (reason === 'clickaway') return;
     setOpen(false);
   };

@@ -2,7 +2,6 @@ import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Box } from '@mui/material';
 import { useBreadcrumb } from '../../context/BreadcrumbContext';
-import { Crumb } from '../../config/interfaces';
 import { BREADCRUMBS } from '../../config/routes.const';
 import PageHeader from '../../components/Pages/PageHeader';
 import type { ActionButtonProps } from '../../components/Pages/PageHeader';
@@ -141,9 +140,22 @@ const DataSources = function dataSourcesComponent({ defaultState }: DataSourcesP
   }, [currentFormData]);
 
   useEffect(() => {
-    const crumbs: Crumb[] = [BREADCRUMBS.DATASOURCES];
-    setBreadcrumbs(crumbs);
+    setBreadcrumbs([BREADCRUMBS.DATASOURCES]);
   }, [setBreadcrumbs]);
+
+  useEffect(() => {
+    if (localState === LS.FORM_CREATE) {
+      setBreadcrumbs([
+        BREADCRUMBS.DATASOURCES,
+        { label: 'domains.datasources.create', path: BREADCRUMBS.DATASOURCES.path },
+      ]);
+    } else if (localState === LS.FORM_EDIT) {
+      setBreadcrumbs([
+        BREADCRUMBS.DATASOURCES,
+        { label: 'domains.datasources.edit', path: BREADCRUMBS.DATASOURCES.path },
+      ]);
+    }
+  }, [localState, setBreadcrumbs]);
 
   const handleToggleFilters = () => {
     setShowFilters((prev) => !prev);

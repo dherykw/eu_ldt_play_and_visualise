@@ -56,6 +56,13 @@ describe('DataSources component', () => {
   });
 
   it('should call setBreadcrumbs with the correct crumbs on mount', () => {
+    (useList as jest.Mock).mockReturnValue({
+      data: [],
+      loading: true, // Simulate loading to prevent useEffect from changing localState
+      error: null,
+      getAll: jest.fn(),
+      setTrigger: jest.fn(),
+    });
     render(
       <BreadcrumbProvider>
         <DataSources />

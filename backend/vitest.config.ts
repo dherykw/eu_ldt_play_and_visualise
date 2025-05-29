@@ -5,7 +5,7 @@ export default defineConfig({
   plugins: [tsconfigPaths()],
   test: {
     coverage: {
-      reporter: ['text', 'lcov', 'cobertura'],
+      reporter: ['text', 'lcov', 'cobertura', 'html'],
       reportsDirectory: 'coverage',
       provider: 'v8',
       include: ['src/**/*.ts'],

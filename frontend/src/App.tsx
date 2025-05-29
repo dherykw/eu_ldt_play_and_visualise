@@ -3,13 +3,15 @@ import AppScaffold from './components/AppScaffold/AppScaffold';
 import CookieBanner from './components/CookieBanner/CookieBanner';
 import SessionExpiredDialog from './components/SessionExpiredDialog';
 import { useActiveSession } from './context/ActiveSessionContext';
+import { APP_ROUTES } from './config/routes.const';
 import AuthGuard from './guards/AuthGuard';
 import APPs from './pages/APPs/APPs';
 import Assets from './pages/Assets/Assets';
-import Dashboard from './pages/Dashboard/Dashboard';
+import { Dashboard } from './pages/Dashboard/Dashboard';
 import ErrorPage from './pages/ErrorPage/ErrorPage';
 import Layout from './pages/Layout/Layout';
 import LogRevision from './pages/LogRevision/LogRevision';
+import DataSources from './pages/DataSources/DataSources';
 
 function App() {
   const { expiredActiveSession } = useActiveSession();
@@ -21,6 +23,7 @@ function App() {
           <Route element={<AppScaffold />}>
             <Route path="/" element={<Navigate to="/dashboard" replace />} />
             <Route path="/dashboard" element={<Dashboard />} />
+            <Route path={APP_ROUTES.DATASOURCES} element={<DataSources />} />
             <Route path="/layout" element={<Layout />} />
             <Route path="/apps" element={<APPs />} />
             <Route path="/assets" element={<Assets />} />

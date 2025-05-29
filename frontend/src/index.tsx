@@ -5,13 +5,16 @@ import App from './App';
 import './assets/styles/index.scss';
 import { ActiveSessionProvider } from './context/ActiveSessionContext';
 import './i18n';
+import { BreadcrumbProvider } from './context/BreadcrumbContext';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <ActiveSessionProvider>
-      <Router>
-        <App />
-      </Router>
+      <BreadcrumbProvider>
+        <Router>
+          <App />
+        </Router>
+      </BreadcrumbProvider>
     </ActiveSessionProvider>
   </StrictMode>,
 );

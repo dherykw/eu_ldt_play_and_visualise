@@ -11,6 +11,7 @@
     "datasources": {
       "home": "Managing Data Sources",
       "create": "New Data Source",
+      "edit": "Edit Data Source",
       "no_data": "No data sources found.",
       "click_new": "Click 'New Data Source' to get started.",
       "placeholders": {

@@ -11,6 +11,7 @@
     "datasources": {
       "home": "Gestion des sources de données",
       "create": "Nouvelle source de données",
+      "edit": "Modifier la source de données",
       "no_data": "Aucune source de données trouvée.",
       "click_new": "Cliquez sur 'Nouvelle source de données' pour commencer.",
       "placeholders": {

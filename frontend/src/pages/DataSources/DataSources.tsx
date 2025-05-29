@@ -213,6 +213,13 @@ const DataSources = function dataSourcesComponent({ defaultState }: DataSourcesP
 
   const showMutations = localState === LS.FORM_CREATE || localState === LS.FORM_EDIT;
 
+  let pageTitle = BREADCRUMBS.DATASOURCES.label;
+  if (localState === LS.FORM_CREATE) {
+    pageTitle = 'domains.datasources.create';
+  } else if (localState === LS.FORM_EDIT) {
+    pageTitle = 'domains.datasources.edit';
+  }
+
   return (
     <Box data-testid="datasources-container">
       {/* <p>
@@ -221,7 +228,7 @@ const DataSources = function dataSourcesComponent({ defaultState }: DataSourcesP
       </p> */}
       <article className="main-page-article" data-testid="main-page-article">
         <PageHeader
-          title={t(BREADCRUMBS.DATASOURCES.label)}
+          title={t(pageTitle)}
           onToggleFilters={localState === LS.LIST_VIEW ? handleToggleFilters : undefined}
           actions={pageActions(localState)}
           data-testid="datasources-page-header"

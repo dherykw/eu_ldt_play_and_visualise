@@ -48,6 +48,6 @@ spec:
         pathType: ImplementationSpecific
         backend:
           service:
-            name: tool1
+            name: tool1-fe
             port:
               number: 80

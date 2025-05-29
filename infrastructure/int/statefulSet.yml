@@ -28,15 +28,15 @@ spec:
         - name: acr-secret
       containers:
       - name: tool1-be
-        image: euldtshared.azurecr.io/eu-ldt-pv-int:be-_%CONTAINER_IMAGE_TOOL_BE_TAG%_
+        image: euldtshared.azurecr.io/eu-ldt-pv-int:_%CONTAINER_IMAGE_TOOL_BE_TAG%_
         imagePullPolicy: Always
         resources:
           limits:
-            cpu: "800m"
-            memory: "3072M"
-          requests:
             cpu: "400m"
-            memory: "3072M"
+            memory: "1536M"
+          requests:
+            cpu: "200m"
+            memory: "1536M"
         ports:
         - containerPort: 3000
           name: http-api
@@ -58,15 +58,15 @@ spec:
 #          failureThreshold: 60
 #          periodSeconds: 10
       - name: tool1-fe
-        image: euldtshared.azurecr.io/eu-ldt-pv-int:fe-_%CONTAINER_IMAGE_TOOL_FE_TAG%_
+        image: euldtshared.azurecr.io/eu-ldt-pv-int:_%CONTAINER_IMAGE_TOOL_FE_TAG%_
         imagePullPolicy: Always
         resources:
           limits:
-            cpu: "800m"
-            memory: "3072M"
-          requests:
             cpu: "400m"
-            memory: "3072M"
+            memory: "1536M"
+          requests:
+            cpu: "200m"
+            memory: "1536M"
         ports:
         - containerPort: 5312
           name: http-front

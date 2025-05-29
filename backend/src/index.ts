@@ -30,8 +30,10 @@ const server = fastify({
   await server.register(municipalitiesRoutes, { prefix: '/api' });
   await server.register(CookiesPolicyRoutes, { prefix: '/api' });
   await server.register(CookiesRoutes, { prefix: '/api' });
-
-  config();
+  
+  if(!process.argv[3]) {
+    config();
+  }
 
   // Fastify API Documentation File Generation
   server.ready((err) => {

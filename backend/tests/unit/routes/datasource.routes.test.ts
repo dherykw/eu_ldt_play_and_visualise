@@ -1,4 +1,4 @@
-import Fastify from 'fastify';
+import Fastify, { FastifyInstance } from 'fastify';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import * as controller from '../../../src/controllers/datasource.controller';
 import { datasourceRoutes } from '../../../src/routes/datasource.routes';
@@ -60,15 +60,27 @@ vi.mock('../../../src/controllers/datasource.controller', () => {
   };
 });
 
-describe('datasourceRoutes', () => {
+function buildTestApp(roles: string[]) {
   const app = Fastify();
+  process.env.JWT_SECRET = 'test-secret';
+
+  vi.spyOn(authProvider, 'getUserInfo').mockResolvedValue({ roles });
+  app.register(authPlugin);
+  app.register(datasourceRoutes);
+
+  return app;
+}
+
+describe('datasourceRoutes', () => {
+  let app: FastifyInstance;
 
   beforeAll(async () => {
     vi.spyOn(authProvider, 'getUserInfo').mockResolvedValue({ roles: ['Admin'] });
 
-    await app.register(authPlugin);
-    await app.register(datasourceRoutes);
+    app = buildTestApp(['Admin']);
+    console.log('antes ready');
     await app.ready();
+    console.log('despuesq ready');
   });
 
   afterAll(async () => {
@@ -171,7 +183,7 @@ describe('datasourceRoutes', () => {
 });
 
 describe('datasourceRoutes (unauthorized)', () => {
-  const app = Fastify();
+  let app: FastifyInstance;
 
   beforeAll(async () => {
     vi.spyOn(authProvider, 'getUserInfo').mockResolvedValue({ roles: ['User'] });
@@ -182,8 +194,7 @@ describe('datasourceRoutes (unauthorized)', () => {
     mocked.createDataSource.mockClear();
     mocked.deleteDataSource.mockClear();
     
-    await app.register(authPlugin);
-    await app.register(datasourceRoutes);
+    app = buildTestApp(['User']);
     await app.ready();
   });
 

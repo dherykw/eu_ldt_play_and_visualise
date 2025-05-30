@@ -10,6 +10,7 @@ describe('municipalityRoutes', () => {
 
   beforeEach(async () => {
     server = Fastify();
+    process.env.JWT_SECRET = 'test-secret';
 
     vi.spyOn(controller, 'insertMunicipality').mockImplementation(async (req, reply) => {
       reply.code(201).send({ 

@@ -1,6 +1,8 @@
 import Fastify from 'fastify';
 import { municipalitiesRoutes } from '../../../src/routes/municipality.routes';
 import * as controller from '../../../src/controllers/municipality.controller';
+import { authProvider } from '../../../src/providers/provider-resolver';
+import authPlugin from '../../../src/plugins/auth';
 import { vi, describe, test, expect, beforeEach } from 'vitest';
 
 describe('municipalityRoutes', () => {
@@ -37,6 +39,10 @@ describe('municipalityRoutes', () => {
       reply.status(204).send();
     });
 
+    vi.spyOn(authProvider, 'getUserInfo').mockResolvedValue({ roles: ['Admin'] });
+
+    await server.register(authPlugin);
+
     await municipalitiesRoutes(server);
 
     await server.ready();
@@ -46,6 +52,9 @@ describe('municipalityRoutes', () => {
     const response = await server.inject({
       method: 'POST',
       url: '/municipalities',
+      headers: {
+        authorization: 'Bearer fake-token',
+      },
       payload: {
       name: 'Test Municipality',
       region: 'Test Region',
@@ -87,10 +96,43 @@ describe('municipalityRoutes', () => {
     expect(controller.insertMunicipality).toHaveBeenCalled();
   });
 
+  test('POST /municipalities denies access if user does not have Admin role', async () => {
+    vi.spyOn(authProvider, 'getUserInfo').mockResolvedValue({ roles: ['User'] });
+
+    const response = await server.inject({
+      method: 'POST',
+      url: '/municipalities',
+      headers: {
+        authorization: 'Bearer fake-token',
+      },
+      payload: {
+        name: 'Unauthorized Municipality',
+        region: 'No Access',
+        geographicalBoundary: {
+          minLatitude: 0,
+          minLongitude: 0,
+          maxLatitude: 0,
+          maxLongitude: 0,
+        },
+        dataSources: [],
+      },
+    });
+
+    expect(response.statusCode).toBe(403);
+    expect(response.json()).toEqual({
+      error: 'Forbidden: insufficient permissions',
+    });
+
+    expect(controller.insertMunicipality).not.toHaveBeenCalled();
+  });
+
   test('GET /municipalities calls getAllMunicipalities controller', async () => {
     const response = await server.inject({
       method: 'GET',
       url: '/municipalities',
+      headers: {
+        authorization: 'Bearer fake-token',
+      },
     });
 
     expect(response.statusCode).toBe(200);
@@ -98,10 +140,32 @@ describe('municipalityRoutes', () => {
     expect(controller.getAllMunicipalities).toHaveBeenCalled();
   });
 
+  test('GET /municipalities denies access if user does not have Admin role', async () => {
+    vi.spyOn(authProvider, 'getUserInfo').mockResolvedValue({ roles: ['User'] });
+
+    const response = await server.inject({
+      method: 'GET',
+      url: '/municipalities',
+      headers: {
+        authorization: 'Bearer fake-token',
+      },
+    });
+
+    expect(response.statusCode).toBe(403);
+    expect(response.json()).toEqual({
+      error: 'Forbidden: insufficient permissions',
+    });
+
+    expect(controller.getAllMunicipalities).not.toHaveBeenCalled();
+  });
+
   test('GET /municipalities/:id calls getMunicipalityById controller', async () => {
     const response = await server.inject({
       method: 'GET',
       url: '/municipalities/1',
+      headers: {
+        authorization: 'Bearer fake-token',
+      },
     });
 
     expect(response.statusCode).toBe(200);
@@ -109,13 +173,54 @@ describe('municipalityRoutes', () => {
     expect(controller.getMunicipalityById).toHaveBeenCalled();
   });
 
+  test('GET /municipalities/:id denies access if user does not have Admin role', async () => {
+    vi.spyOn(authProvider, 'getUserInfo').mockResolvedValue({ roles: ['User'] });
+
+    const response = await server.inject({
+      method: 'GET',
+      url: '/municipalities/1',
+      headers: {
+        authorization: 'Bearer fake-token',
+      },
+    });
+
+    expect(response.statusCode).toBe(403);
+    expect(response.json()).toEqual({
+      error: 'Forbidden: insufficient permissions',
+    });
+
+    expect(controller.getMunicipalityById).not.toHaveBeenCalled();
+  });
+
   test('DELETE /municipalities/:id calls deleteMunicipalityById controller', async () => {
     const response = await server.inject({
       method: 'DELETE',
       url: '/municipalities/1',
+      headers: {
+        authorization: 'Bearer fake-token',
+      },
     });
 
     expect(response.statusCode).toBe(204);
     expect(controller.deleteMunicipalityById).toHaveBeenCalled();
+  });
+
+  test('DELETE /municipalities/:id denies access if user does not have Admin role', async () => {
+    vi.spyOn(authProvider, 'getUserInfo').mockResolvedValue({ roles: ['User'] });
+
+    const response = await server.inject({
+      method: 'DELETE',
+      url: '/municipalities/1',
+      headers: {
+        authorization: 'Bearer fake-token',
+      },
+    });
+
+    expect(response.statusCode).toBe(403);
+    expect(response.json()).toEqual({
+      error: 'Forbidden: insufficient permissions',
+    });
+
+    expect(controller.deleteMunicipalityById).not.toHaveBeenCalled();
   });
 });

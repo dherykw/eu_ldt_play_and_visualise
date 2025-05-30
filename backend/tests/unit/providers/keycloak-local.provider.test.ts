@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { KeycloakAuthProvider } from '../../../src/providers/keycloak-local.provider';
 
 describe('KeycloakAuthProvider', () => {
@@ -36,4 +36,59 @@ describe('KeycloakAuthProvider', () => {
       'redirect_uri=https%3A%2F%2Fmyapp.com%2Fcallback%3Fx%3D1%26y%3D2'
     );
   });
+
+  describe('getUserInfo', () => {
+      it('returns user info correctly', async () => {
+        const fakeUserInfo = { name: 'John Doe' };
+        vi.stubGlobal(
+          'fetch',
+          vi.fn(() =>
+            Promise.resolve({
+              ok: true,
+              json: () => Promise.resolve(fakeUserInfo),
+            })
+          )
+        );
+
+        const payload = {
+          iss: 'https://auth.example.com',
+          realm: 'myrealm',
+        };
+        const base64urlPayload = Buffer.from(JSON.stringify(payload)).toString('base64url');
+        const token = `header.${base64urlPayload}.signature`;
+  
+        const result = await provider.getUserInfo(token);
+  
+        expect(fetch).toHaveBeenCalledWith(
+          'https://auth.example.com/realms/myrealm/protocol/openid-connect/userinfo',
+          {
+            method: 'GET',
+            headers: {
+              Authorization: `Bearer ${token}`,
+              'Content-Type': 'application/json',
+            },
+          }
+        );
+        expect(result).toEqual({
+          userInfo: fakeUserInfo,
+          roles: [],
+        });
+      });
+  
+      it('throws error when fetch is not ok', async () => {
+        vi.stubGlobal(
+          'fetch',
+          vi.fn(() =>
+            Promise.resolve({
+              ok: false,
+              text: () => Promise.resolve('Unauthorized'),
+            })
+          )
+        );
+  
+        await expect(provider.getUserInfo('badtoken')).rejects.toThrow(
+          'Failed to fetch user info: Unauthorized'
+        );
+      });
+    });
 });

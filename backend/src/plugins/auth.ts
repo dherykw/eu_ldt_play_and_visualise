@@ -1,15 +1,8 @@
 import fp from 'fastify-plugin';
 import fastifyJwt from '@fastify/jwt';
 import { FastifyInstance } from 'fastify';
-import { IdentityManagementAuthProvider } from '../providers/identity-management.provider';
-import { KeycloakAuthProvider } from '../providers/keycloak-local.provider';
-import { AuthProvider } from '../interfaces/auth-provider.interface';
 import { IAuthRequest, IAuthReply } from './auth.interfaces';
-
-const authProvider: AuthProvider =
-  process.env.AUTH_PROVIDER === 'TOOL5'
-    ? new IdentityManagementAuthProvider()
-    : new KeycloakAuthProvider();
+import { authProvider } from '../providers/provider-resolver';
 
 export default fp(async (fastify: FastifyInstance) => {
   fastify.register(fastifyJwt, {
@@ -32,7 +25,7 @@ export default fp(async (fastify: FastifyInstance) => {
     (allowedRoles: string[]) =>
       async (request: IAuthRequest, reply: IAuthReply) => {
         const token =
-          request.cookies.access_token ||
+          request.cookies?.access_token ||
           request.headers.authorization?.split(' ')[1];
 
         if (!token) {

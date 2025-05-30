@@ -26,7 +26,7 @@ export class KeycloakAuthProvider extends BaseAuthProvider {
       this.pathRole
         .split('.')
         .reduce((acc, key) => acc?.[key], decodedPayload) ?? [];
-    return { userInfo: response.json(), roles };
+    return { userInfo: await response.json(), roles };
   }
 
   async getLoginUrl(): Promise<string> {

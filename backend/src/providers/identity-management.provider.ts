@@ -30,7 +30,7 @@ export class IdentityManagementAuthProvider extends BaseAuthProvider {
       this.pathRole
         .split('.')
         .reduce((acc, key) => acc?.[key], decodedPayload) ?? [];
-    return { userInfo: response.json(), roles };
+    return { userInfo: await response.json(), roles };
   }
 
   /* eslint-disable class-methods-use-this */

@@ -2,6 +2,8 @@ import Fastify from 'fastify';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import * as controller from '../../../src/controllers/datasource.controller';
 import { datasourceRoutes } from '../../../src/routes/datasource.routes';
+import { authProvider } from '../../../src/providers/provider-resolver';
+import authPlugin from '../../../src/plugins/auth';
 
 // Mock the controller functions to match schema expectations
 vi.mock('../../../src/controllers/datasource.controller', () => {
@@ -62,6 +64,9 @@ describe('datasourceRoutes', () => {
   const app = Fastify();
 
   beforeAll(async () => {
+    vi.spyOn(authProvider, 'getUserInfo').mockResolvedValue({ roles: ['Admin'] });
+
+    await app.register(authPlugin);
     await app.register(datasourceRoutes);
     await app.ready();
   });
@@ -71,7 +76,9 @@ describe('datasourceRoutes', () => {
   });
 
   it('GET /dataSources should return list', async () => {
-    const res = await app.inject({ method: 'GET', url: '/dataSources' });
+    const res = await app.inject({ method: 'GET', url: '/dataSources', headers: {
+        authorization: 'Bearer fake-token',
+      },});
     console.log('GET /dataSources response:', res.statusCode, res.body);
     expect(res.statusCode).toBe(200);
     expect(controller.listDataSources).toHaveBeenCalledOnce();
@@ -94,6 +101,9 @@ describe('datasourceRoutes', () => {
     const res = await app.inject({
       method: 'GET',
       url: `/dataSources/${dataSourceId}`,
+      headers: {
+        authorization: 'Bearer fake-token',
+      },
     });
     console.log('GET /dataSources/:id response:', res.statusCode, res.body);
     expect(res.statusCode).toBe(200);
@@ -128,10 +138,13 @@ describe('datasourceRoutes', () => {
     const res = await app.inject({
       method: 'POST',
       url: '/dataSources',
+      headers: {
+        authorization: 'Bearer fake-token',
+      },
       payload,
     });
     console.log('POST /dataSources response:', res.statusCode, res.body);
-    expect(res.statusCode).toBe(201); // Schema specifies 201 for creation
+    expect(res.statusCode).toBe(201);
     expect(controller.createDataSource).toHaveBeenCalledOnce();
     const body = JSON.parse(res.body);
     expect(body).toMatchObject({
@@ -147,9 +160,109 @@ describe('datasourceRoutes', () => {
     const res = await app.inject({
       method: 'DELETE',
       url: `/dataSources/${dataSourceId}`,
+      headers: {
+        authorization: 'Bearer fake-token',
+      },
     });
     console.log('DELETE /dataSources/:id response:', res.statusCode, res.body);
     expect(res.statusCode).toBe(204);
     expect(controller.deleteDataSource).toHaveBeenCalledOnce();
+  });
+});
+
+describe('datasourceRoutes (unauthorized)', () => {
+  const app = Fastify();
+
+  beforeAll(async () => {
+    vi.spyOn(authProvider, 'getUserInfo').mockResolvedValue({ roles: ['User'] });
+
+    const mocked = vi.mocked(controller);
+    mocked.listDataSources.mockClear();
+    mocked.getDataSourceById.mockClear();
+    mocked.createDataSource.mockClear();
+    mocked.deleteDataSource.mockClear();
+    
+    await app.register(authPlugin);
+    await app.register(datasourceRoutes);
+    await app.ready();
+  });
+
+  afterAll(async () => {
+    await app.close();
+  });
+
+  it('GET /dataSources should return 403', async () => {
+    const res = await app.inject({
+      method: 'GET',
+      url: '/dataSources',
+      headers: { authorization: 'Bearer fake-token' },
+    });
+
+    expect(res.statusCode).toBe(403);
+    expect(res.json()).toEqual({
+      error: 'Forbidden: insufficient permissions',
+    });
+
+    expect(controller.listDataSources).not.toHaveBeenCalled();
+  });
+
+  it('GET /dataSources/:id should return 403', async () => {
+    const res = await app.inject({
+      method: 'GET',
+      url: '/dataSources/123e4567-e89b-12d3-a456-426614174000',
+      headers: { authorization: 'Bearer fake-token' },
+    });
+
+    expect(res.statusCode).toBe(403);
+    expect(res.json()).toEqual({
+      error: 'Forbidden: insufficient permissions',
+    });
+
+    expect(controller.getDataSourceById).not.toHaveBeenCalled();
+  });
+
+  it('POST /dataSources should return 403', async () => {
+    const payload = {
+      name: 'source',
+      sourceConfiguration: {
+        type: 'EXTERNAL',
+        url: 'https://example.com',
+      },
+      securityConfiguration: {
+        type: 'EXTERNAL_OAUTH2',
+        clientId: 'client123',
+        clientSecret: 'secret123',
+        authServer: 'https://auth.example.com',
+      },
+    };
+
+    const res = await app.inject({
+      method: 'POST',
+      url: '/dataSources',
+      headers: { authorization: 'Bearer fake-token' },
+      payload,
+    });
+
+    expect(res.statusCode).toBe(403);
+    expect(res.json()).toEqual({
+      error: 'Forbidden: insufficient permissions',
+    });
+
+    expect(controller.createDataSource).not.toHaveBeenCalled();
+  });
+
+  it('DELETE /dataSources/:id should return 403', async () => {
+    const res = await app.inject({
+      method: 'DELETE',
+      url: '/dataSources/123e4567-e89b-12d3-a456-426614174000',
+      headers: { authorization: 'Bearer fake-token' },
+    });
+
+    expect(res.statusCode).toBe(403);
+    expect(res.json()).toEqual({
+      error: 'Forbidden: insufficient permissions',
+    });
+
+    expect(controller.deleteDataSource).not.toHaveBeenCalled();
   });
 });

@@ -1,15 +1,17 @@
-import { FastifyInstance } from 'fastify';
 import {
   DataSourceSchema,
+  deleteDataSourceSchema,
+  getDataSourceByNameSchema,
   listResponseSchema,
   singleResponseSchema,
-  deleteDataSourceSchema,
 } from '@schemas/datasource.schema';
+import { FastifyInstance } from 'fastify';
 import {
   createDataSource,
-  listDataSources,
-  getDataSourceById,
   deleteDataSource,
+  getDataSourceById,
+  getDataSourceByName,
+  listDataSources,
 } from '../controllers/datasource.controller';
 
 export async function datasourceRoutes(server: FastifyInstance) {
@@ -62,5 +64,13 @@ export async function datasourceRoutes(server: FastifyInstance) {
       schema: deleteDataSourceSchema,
     },
     deleteDataSource
+  );
+
+  server.get(
+    '/dataSources/hola/:name',
+    {
+      schema: getDataSourceByNameSchema,
+    },
+    getDataSourceByName
   );
 }

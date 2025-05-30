@@ -10,20 +10,11 @@ import {
   SecurityType,
   SourceConfiguration,
   SourceType,
+  DataSourceParams,
+  DataSourceBody,
 } from '../types/dataSource.types';
 
-interface DataSourceBody {
-  name: string;
-  sourceConfiguration: SourceConfiguration;
-  securityConfiguration: SecurityConfiguration;
-  municipalities?: string[];
-  dataLayers?: string[];
-}
-
-interface DataSourceParams {
-  dataSourceId: string;
-}
-
+// Interfaces for request and response types
 interface DataSourceResponse {
   id: string;
   name: string;

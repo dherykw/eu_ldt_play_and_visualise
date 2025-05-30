@@ -1,3 +1,5 @@
+import { RouteGenericInterface } from 'fastify';
+
 // Source types
 export enum SourceType {
   EU_LDT_DATA_PLATFORM = 'EU_LDT_DATA_PLATFORM',
@@ -23,4 +25,21 @@ export interface SecurityConfiguration {
   authServer: string;
   clientId: string;
   clientSecret: string;
+}
+
+export interface DataSourceBody {
+  name: string;
+  sourceConfiguration: SourceConfiguration;
+  securityConfiguration: SecurityConfiguration;
+  municipalities?: string[];
+  dataLayers?: string[];
+}
+
+export interface DataSourceParams {
+  dataSourceId: string;
+}
+
+export interface DataSourceRoute extends RouteGenericInterface {
+  Body: DataSourceBody;
+  Params: DataSourceParams;
 }

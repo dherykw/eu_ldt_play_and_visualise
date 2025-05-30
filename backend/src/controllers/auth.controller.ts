@@ -20,9 +20,12 @@ export async function getUser(request: FastifyRequest, reply: FastifyReply) {
   }
 
   try {
-    const userInfo = await authProvider.getUserInfo(accessToken);
+    const { userInfo, roles } = await authProvider.getUserInfo(accessToken);
 
-    return reply.code(200).send(userInfo);
+    return reply.code(200).send({
+      user: userInfo,
+      roles,
+    });
   } catch (err: any) {
     request.log.error({ err }, 'Error fetching user info');
     return reply

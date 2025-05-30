@@ -1,220 +1,149 @@
 import { QueryInterface } from 'sequelize';
 
 export async function up({ context }: { context: QueryInterface }) {
+  async function addForeignKeyConstraint(
+    tableName: string,
+    fields: string[],
+    constraintName: string,
+    referencedTable: string
+  ) {
+    await context.addConstraint(tableName, {
+      fields,
+      type: 'foreign key',
+      name: constraintName,
+      references: {
+        table: referencedTable,
+        field: 'id',
+      },
+      onDelete: 'CASCADE',
+      onUpdate: 'CASCADE',
+    });
+  }
+
   // Cookie_policy constraints
-  await context.addConstraint('cookie_policy', {
-    fields: ['cookie_id'],
-    type: 'foreign key',
-    name: 'cookie_policy_cookie_fk',
-    references: {
-      table: 'cookies',
-      field: 'id',
-    },
-    onDelete: 'CASCADE',
-    onUpdate: 'CASCADE',
-  });
+  await addForeignKeyConstraint(
+    'cookie_policy',
+    ['cookie_id'],
+    'cookie_policy_cookie_fk',
+    'cookies'
+  );
 
   // User-Municipality constraints
-  await context.addConstraint('user_municipality', {
-    fields: ['municipality_id'],
-    type: 'foreign key',
-    name: 'user_municipality_municipality_fk',
-    references: {
-      table: 'municipality',
-      field: 'id',
-    },
-    onDelete: 'CASCADE',
-    onUpdate: 'CASCADE',
-  });
+  await addForeignKeyConstraint(
+    'user_municipality',
+    ['municipality_id'],
+    'user_municipality_municipality_fk',
+    'municipality'
+  );
 
   // Municipality-DataSource constraints
-  await context.addConstraint('municipality_datasource', {
-    fields: ['municipality_id'],
-    type: 'foreign key',
-    name: 'municipality_datasource_municipality_fk',
-    references: {
-      table: 'municipality',
-      field: 'id',
-    },
-    onDelete: 'CASCADE',
-    onUpdate: 'CASCADE',
-  });
+  await addForeignKeyConstraint(
+    'municipality_datasource',
+    ['municipality_id'],
+    'municipality_datasource_municipality_fk',
+    'municipality'
+  );
 
-  await context.addConstraint('municipality_datasource', {
-    fields: ['datasource_id'],
-    type: 'foreign key',
-    name: 'municipality_datasource_datasource_fk',
-    references: {
-      table: 'datasource',
-      field: 'id',
-    },
-    onDelete: 'CASCADE',
-    onUpdate: 'CASCADE',
-  });
+  await addForeignKeyConstraint(
+    'municipality_datasource',
+    ['datasource_id'],
+    'municipality_datasource_datasource_fk',
+    'datasource'
+  );
 
   // DataLayer constraints
-  await context.addConstraint('datalayer', {
-    fields: ['datasource_id'],
-    type: 'foreign key',
-    name: 'datalayer_datasource_fk',
-    references: {
-      table: 'datasource',
-      field: 'id',
-    },
-    onDelete: 'CASCADE',
-    onUpdate: 'CASCADE',
-  });
+  await addForeignKeyConstraint(
+    'datalayer',
+    ['datasource_id'],
+    'datalayer_datasource_fk',
+    'datasource'
+  );
 
-  await context.addConstraint('datalayer', {
-    fields: ['scope_id'],
-    type: 'foreign key',
-    name: 'datalayer_datalayer_scope_fk',
-    references: {
-      table: 'datalayer_scope',
-      field: 'id',
-    },
-    onDelete: 'CASCADE',
-    onUpdate: 'CASCADE',
-  });
+  await addForeignKeyConstraint(
+    'datalayer',
+    ['scope_id'],
+    'datalayer_datalayer_scope_fk',
+    'datalayer_scope'
+  );
 
   // DatalayerScope constraints
-  await context.addConstraint('datalayer_scope', {
-    fields: ['municipality_id'],
-    type: 'foreign key',
-    name: 'datalayer_scope_municipality_fk',
-    references: {
-      table: 'municipality',
-      field: 'id',
-    },
-    onDelete: 'CASCADE',
-    onUpdate: 'CASCADE',
-  });
+  await addForeignKeyConstraint(
+    'datalayer_scope',
+    ['municipality_id'],
+    'datalayer_scope_municipality_fk',
+    'municipality'
+  );
 
   // Map-Datalayer constraints
-  await context.addConstraint('map_datalayer', {
-    fields: ['map_id'],
-    type: 'foreign key',
-    name: 'map_datalayer_map_fk',
-    references: {
-      table: 'map',
-      field: 'id',
-    },
-    onDelete: 'CASCADE',
-    onUpdate: 'CASCADE',
-  });
+  await addForeignKeyConstraint(
+    'map_datalayer',
+    ['map_id'],
+    'map_datalayer_map_fk',
+    'map'
+  );
 
-  await context.addConstraint('map_datalayer', {
-    fields: ['datalayer_id'],
-    type: 'foreign key',
-    name: 'map_datalayer_datalayer_fk',
-    references: {
-      table: 'datalayer',
-      field: 'id',
-    },
-    onDelete: 'CASCADE',
-    onUpdate: 'CASCADE',
-  });
+  await addForeignKeyConstraint(
+    'map_datalayer',
+    ['datalayer_id'],
+    'map_datalayer_datalayer_fk',
+    'datalayer'
+  );
 
   // Plot constraints
-  await context.addConstraint('plot', {
-    fields: ['data_layer_id'],
-    type: 'foreign key',
-    name: 'plot_datalayer_fk',
-    references: {
-      table: 'datalayer',
-      field: 'id',
-    },
-    onDelete: 'CASCADE',
-    onUpdate: 'CASCADE',
-  });
+  await addForeignKeyConstraint(
+    'plot',
+    ['data_layer_id'],
+    'plot_datalayer_fk',
+    'datalayer'
+  );
 
   // Map-Plot constraints
-  await context.addConstraint('map_plot', {
-    fields: ['map_id'],
-    type: 'foreign key',
-    name: 'map_plot_map_fk',
-    references: {
-      table: 'map',
-      field: 'id',
-    },
-    onDelete: 'CASCADE',
-    onUpdate: 'CASCADE',
-  });
+  await addForeignKeyConstraint(
+    'map_plot',
+    ['map_id'],
+    'map_plot_map_fk',
+    'map'
+  );
 
-  await context.addConstraint('map_plot', {
-    fields: ['plot_id'],
-    type: 'foreign key',
-    name: 'map_plot_plot_fk',
-    references: {
-      table: 'plot',
-      field: 'id',
-    },
-    onDelete: 'CASCADE',
-    onUpdate: 'CASCADE',
-  });
+  await addForeignKeyConstraint(
+    'map_plot',
+    ['plot_id'],
+    'map_plot_plot_fk',
+    'plot'
+  );
 
   // Report constraints
-  await context.addConstraint('report', {
-    fields: ['map_id'],
-    type: 'foreign key',
-    name: 'report_map_fk',
-    references: {
-      table: 'map',
-      field: 'id',
-    },
-    onDelete: 'CASCADE',
-    onUpdate: 'CASCADE',
-  });
+  await addForeignKeyConstraint('report', ['map_id'], 'report_map_fk', 'map');
 
   // SecurityConfiguration constraints
-  await context.addConstraint('security_configuration', {
-    fields: ['datasource_id'],
-    type: 'foreign key',
-    name: 'security_configuration_datasource_fk',
-    references: {
-      table: 'datasource',
-      field: 'id',
-    },
-    onDelete: 'CASCADE',
-    onUpdate: 'CASCADE',
-  });
+  await addForeignKeyConstraint(
+    'security_configuration',
+    ['datasource_id'],
+    'security_configuration_datasource_fk',
+    'datasource'
+  );
 
-  await context.addConstraint('security_configuration', {
-    fields: ['security_type_id'],
-    type: 'foreign key',
-    name: 'security_configuration_security_type_fk',
-    references: {
-      table: 'security_type',
-      field: 'id',
-    },
-    onDelete: 'CASCADE',
-    onUpdate: 'CASCADE',
-  });
+  await addForeignKeyConstraint(
+    'security_configuration',
+    ['security_type_id'],
+    'security_configuration_security_type_fk',
+    'security_type'
+  );
 
   // SourceConfiguration constraints
-  await context.addConstraint('source_configuration', {
-    fields: ['datasource_id'],
-    type: 'foreign key',
-    name: 'source_configuration_datasource_fk',
-    references: {
-      table: 'datasource',
-      field: 'id',
-    },
-    onDelete: 'CASCADE',
-    onUpdate: 'CASCADE',
-  });
+  await addForeignKeyConstraint(
+    'source_configuration',
+    ['datasource_id'],
+    'source_configuration_datasource_fk',
+    'datasource'
+  );
 
-  await context.addConstraint('source_configuration', {
-    fields: ['source_type_id'],
-    type: 'foreign key',
-    name: 'source_configuration_source_type_fk',
-    references: {
-      table: 'source_type',
-      field: 'id',
-    },
-    onDelete: 'CASCADE',
-    onUpdate: 'CASCADE',
-  });
+  await addForeignKeyConstraint(
+    'source_configuration',
+    ['source_type_id'],
+    'source_configuration_source_type_fk',
+    'source_type'
+  );
 }
 
 export async function down({ context }: { context: QueryInterface }) {

@@ -1,108 +1,114 @@
 import { QueryInterface } from 'sequelize';
 
-const foreignKeyDefinitions = [
-  {
-    table: 'cookie_policy',
-    fields: ['cookie_id'],
-    constraintName: 'cookie_policy_cookie_fk',
-    referencedTable: 'cookies',
-  },
-  {
-    table: 'user_municipality',
-    fields: ['municipality_id'],
-    constraintName: 'user_municipality_municipality_fk',
-    referencedTable: 'municipality',
-  },
-  {
-    table: 'municipality_datasource',
-    fields: ['municipality_id'],
-    constraintName: 'municipality_datasource_municipality_fk',
-    referencedTable: 'municipality',
-  },
-  {
-    table: 'municipality_datasource',
-    fields: ['datasource_id'],
-    constraintName: 'municipality_datasource_datasource_fk',
-    referencedTable: 'datasource',
-  },
-  {
-    table: 'datalayer',
-    fields: ['datasource_id'],
-    constraintName: 'datalayer_datasource_fk',
-    referencedTable: 'datasource',
-  },
-  {
-    table: 'datalayer',
-    fields: ['scope_id'],
-    constraintName: 'datalayer_datalayer_scope_fk',
-    referencedTable: 'datalayer_scope',
-  },
-  {
-    table: 'datalayer_scope',
-    fields: ['municipality_id'],
-    constraintName: 'datalayer_scope_municipality_fk',
-    referencedTable: 'municipality',
-  },
-  {
-    table: 'map_datalayer',
-    fields: ['map_id'],
-    constraintName: 'map_datalayer_map_fk',
-    referencedTable: 'map',
-  },
-  {
-    table: 'map_datalayer',
-    fields: ['datalayer_id'],
-    constraintName: 'map_datalayer_datalayer_fk',
-    referencedTable: 'datalayer',
-  },
-  {
-    table: 'plot',
-    fields: ['data_layer_id'],
-    constraintName: 'plot_datalayer_fk',
-    referencedTable: 'datalayer',
-  },
-  {
-    table: 'map_plot',
-    fields: ['map_id'],
-    constraintName: 'map_plot_map_fk',
-    referencedTable: 'map',
-  },
-  {
-    table: 'map_plot',
-    fields: ['plot_id'],
-    constraintName: 'map_plot_plot_fk',
-    referencedTable: 'plot',
-  },
-  {
-    table: 'report',
-    fields: ['map_id'],
-    constraintName: 'report_map_fk',
-    referencedTable: 'map',
-  },
-  {
-    table: 'security_configuration',
-    fields: ['datasource_id'],
-    constraintName: 'security_configuration_datasource_fk',
-    referencedTable: 'datasource',
-  },
-  {
-    table: 'security_configuration',
-    fields: ['security_type_id'],
-    constraintName: 'security_configuration_security_type_fk',
-    referencedTable: 'security_type',
-  },
-  {
-    table: 'source_configuration',
-    fields: ['datasource_id'],
-    constraintName: 'source_configuration_datasource_fk',
-    referencedTable: 'datasource',
-  },
-  {
-    table: 'source_configuration',
-    fields: ['source_type_id'],
-    constraintName: 'source_configuration_source_type_fk',
-    referencedTable: 'source_type',
-  },
+interface ForeignKeyDefinition {
+  table: string;
+  fields: string[];
+  constraintName: string;
+  referencedTable: string;
+}
+
+function createForeignKeyConfig(
+  table: string,
+  fields: string[],
+  constraintName: string,
+  referencedTable: string
+): ForeignKeyDefinition {
+  return {
+    table,
+    fields,
+    constraintName,
+    referencedTable,
+  };
+}
+
+const foreignKeyDefinitions: ForeignKeyDefinition[] = [
+  createForeignKeyConfig(
+    'cookie_policy',
+    ['cookie_id'],
+    'cookie_policy_cookie_fk',
+    'cookies'
+  ),
+  createForeignKeyConfig(
+    'user_municipality',
+    ['municipality_id'],
+    'user_municipality_municipality_fk',
+    'municipality'
+  ),
+  createForeignKeyConfig(
+    'municipality_datasource',
+    ['municipality_id'],
+    'municipality_datasource_municipality_fk',
+    'municipality'
+  ),
+  createForeignKeyConfig(
+    'municipality_datasource',
+    ['datasource_id'],
+    'municipality_datasource_datasource_fk',
+    'datasource'
+  ),
+  createForeignKeyConfig(
+    'datalayer',
+    ['datasource_id'],
+    'datalayer_datasource_fk',
+    'datasource'
+  ),
+  createForeignKeyConfig(
+    'datalayer',
+    ['scope_id'],
+    'datalayer_datalayer_scope_fk',
+    'datalayer_scope'
+  ),
+  createForeignKeyConfig(
+    'datalayer_scope',
+    ['municipality_id'],
+    'datalayer_scope_municipality_fk',
+    'municipality'
+  ),
+  createForeignKeyConfig(
+    'map_datalayer',
+    ['map_id'],
+    'map_datalayer_map_fk',
+    'map'
+  ),
+  createForeignKeyConfig(
+    'map_datalayer',
+    ['datalayer_id'],
+    'map_datalayer_datalayer_fk',
+    'datalayer'
+  ),
+  createForeignKeyConfig(
+    'plot',
+    ['data_layer_id'],
+    'plot_datalayer_fk',
+    'datalayer'
+  ),
+  createForeignKeyConfig('map_plot', ['map_id'], 'map_plot_map_fk', 'map'),
+  createForeignKeyConfig('map_plot', ['plot_id'], 'map_plot_plot_fk', 'plot'),
+  createForeignKeyConfig('report', ['map_id'], 'report_map_fk', 'map'),
+  createForeignKeyConfig(
+    'security_configuration',
+    ['datasource_id'],
+    'security_configuration_datasource_fk',
+    'datasource'
+  ),
+  createForeignKeyConfig(
+    'security_configuration',
+    ['security_type_id'],
+    'security_configuration_security_type_fk',
+    'security_type'
+  ),
+  createForeignKeyConfig(
+    'source_configuration',
+    ['datasource_id'],
+    'source_configuration_datasource_fk',
+    'datasource'
+  ),
+  createForeignKeyConfig(
+    'source_configuration',
+    ['source_type_id'],
+    'source_configuration_source_type_fk',
+    'source_type'
+  ),
 ];
 
 export async function up({ context }: { context: QueryInterface }) {

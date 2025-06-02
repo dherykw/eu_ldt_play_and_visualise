@@ -1,4 +1,9 @@
 import { FastifySchema } from 'fastify';
+import {
+  BaseErrorSchemaPart,
+  DetailedErrorSchemaPart,
+  SuccessMessageSchemaPart,
+} from './common.schemas';
 
 export const AuthLogoutSchema: FastifySchema = {
   tags: ['Auth'],
@@ -9,9 +14,9 @@ export const AuthLogoutSchema: FastifySchema = {
   `,
   response: {
     200: {
-      type: 'object',
+      ...SuccessMessageSchemaPart,
       description: `
-        Indicates successful logout: clears HTTP-only cookies for access_token, refresh_token, 
+        Indicates successful logout: clears HTTP-only cookies for access_token, refresh_token,
         and id_token, and returns a success message.
       `,
       properties: {
@@ -20,7 +25,6 @@ export const AuthLogoutSchema: FastifySchema = {
           description: 'Confirmation of successful logout',
         },
       },
-      required: ['message'],
       examples: [{ message: 'Logged out successfully' }],
       headers: {
         'set-cookie': {
@@ -36,22 +40,13 @@ export const AuthLogoutSchema: FastifySchema = {
       },
     },
     400: {
-      type: 'object',
+      ...BaseErrorSchemaPart,
       description: 'Missing ID token cookie.',
-      properties: {
-        error: { type: 'string' },
-      },
-      required: ['error'],
       examples: [{ error: 'ID token is missing, cannot log out' }],
     },
     500: {
-      type: 'object',
+      ...DetailedErrorSchemaPart,
       description: 'Error during logout or token revocation.',
-      properties: {
-        error: { type: 'string' },
-        detail: { type: 'string' },
-      },
-      required: ['error', 'detail'],
       examples: [
         {
           error: 'Failed to log out',

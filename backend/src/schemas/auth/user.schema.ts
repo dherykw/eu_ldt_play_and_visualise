@@ -1,4 +1,5 @@
 import { FastifySchema } from 'fastify';
+import { BaseErrorSchemaPart, DetailedErrorSchemaPart } from './common.schemas';
 
 export const AuthUserSchema: FastifySchema = {
   tags: ['Auth'],
@@ -47,22 +48,13 @@ export const AuthUserSchema: FastifySchema = {
       ],
     },
     401: {
-      type: 'object',
+      ...BaseErrorSchemaPart,
       description: 'Authentication error. The token is nonexistent or invalid.',
-      properties: {
-        error: { type: 'string' },
-      },
-      required: ['error'],
       examples: [{ error: 'Access token is missing or expired' }],
     },
     500: {
-      type: 'object',
+      ...DetailedErrorSchemaPart,
       description: 'Error fetching user information.',
-      properties: {
-        error: { type: 'string' },
-        detail: { type: 'string' },
-      },
-      required: ['error', 'detail'],
       examples: [
         {
           error: 'Failed to fetch user info',

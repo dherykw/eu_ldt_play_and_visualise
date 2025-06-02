@@ -1,9 +1,8 @@
 import {expect} from '@playwright/test';
-import {createBdd} from 'playwright-bdd';
 import {LoginPage} from "./pageObject/login.page";
+import { Given, When, Then, Before } from '../support/hooks'
 import {blockResponses, serverIsUnreachable} from "../support/commonFunctions";
 
-const {Given, When, Then, Before} = createBdd();
 
 let loginPage: LoginPage;
 

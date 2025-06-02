@@ -1,8 +1,8 @@
-import { createBdd, DataTable } from "playwright-bdd";
+import { Given, When, Then, Before } from '../support/hooks'
 import { DataSourcePage } from "./pageObject/dataSource.page";
 import { blockResponses } from "../support/commonFunctions";
 
-const { Given, When, Then, Before } = createBdd();
+
 
 let dataSourcePage: DataSourcePage;
 

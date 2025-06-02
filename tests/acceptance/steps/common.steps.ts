@@ -1,7 +1,6 @@
-import { createBdd } from "playwright-bdd";
+import { Given, When, Then, Before } from '../support/hooks'
 import { CommonPage } from "./pageObject/common.page";
 
-const { Given, When, Then, Before } = createBdd();
 let commonPage: CommonPage;
 
 Before(async ({ page }) => {

@@ -1,5 +1,110 @@
 import { QueryInterface } from 'sequelize';
 
+const foreignKeyDefinitions = [
+  {
+    table: 'cookie_policy',
+    fields: ['cookie_id'],
+    constraintName: 'cookie_policy_cookie_fk',
+    referencedTable: 'cookies',
+  },
+  {
+    table: 'user_municipality',
+    fields: ['municipality_id'],
+    constraintName: 'user_municipality_municipality_fk',
+    referencedTable: 'municipality',
+  },
+  {
+    table: 'municipality_datasource',
+    fields: ['municipality_id'],
+    constraintName: 'municipality_datasource_municipality_fk',
+    referencedTable: 'municipality',
+  },
+  {
+    table: 'municipality_datasource',
+    fields: ['datasource_id'],
+    constraintName: 'municipality_datasource_datasource_fk',
+    referencedTable: 'datasource',
+  },
+  {
+    table: 'datalayer',
+    fields: ['datasource_id'],
+    constraintName: 'datalayer_datasource_fk',
+    referencedTable: 'datasource',
+  },
+  {
+    table: 'datalayer',
+    fields: ['scope_id'],
+    constraintName: 'datalayer_datalayer_scope_fk',
+    referencedTable: 'datalayer_scope',
+  },
+  {
+    table: 'datalayer_scope',
+    fields: ['municipality_id'],
+    constraintName: 'datalayer_scope_municipality_fk',
+    referencedTable: 'municipality',
+  },
+  {
+    table: 'map_datalayer',
+    fields: ['map_id'],
+    constraintName: 'map_datalayer_map_fk',
+    referencedTable: 'map',
+  },
+  {
+    table: 'map_datalayer',
+    fields: ['datalayer_id'],
+    constraintName: 'map_datalayer_datalayer_fk',
+    referencedTable: 'datalayer',
+  },
+  {
+    table: 'plot',
+    fields: ['data_layer_id'],
+    constraintName: 'plot_datalayer_fk',
+    referencedTable: 'datalayer',
+  },
+  {
+    table: 'map_plot',
+    fields: ['map_id'],
+    constraintName: 'map_plot_map_fk',
+    referencedTable: 'map',
+  },
+  {
+    table: 'map_plot',
+    fields: ['plot_id'],
+    constraintName: 'map_plot_plot_fk',
+    referencedTable: 'plot',
+  },
+  {
+    table: 'report',
+    fields: ['map_id'],
+    constraintName: 'report_map_fk',
+    referencedTable: 'map',
+  },
+  {
+    table: 'security_configuration',
+    fields: ['datasource_id'],
+    constraintName: 'security_configuration_datasource_fk',
+    referencedTable: 'datasource',
+  },
+  {
+    table: 'security_configuration',
+    fields: ['security_type_id'],
+    constraintName: 'security_configuration_security_type_fk',
+    referencedTable: 'security_type',
+  },
+  {
+    table: 'source_configuration',
+    fields: ['datasource_id'],
+    constraintName: 'source_configuration_datasource_fk',
+    referencedTable: 'datasource',
+  },
+  {
+    table: 'source_configuration',
+    fields: ['source_type_id'],
+    constraintName: 'source_configuration_source_type_fk',
+    referencedTable: 'source_type',
+  },
+];
+
 export async function up({ context }: { context: QueryInterface }) {
   async function addForeignKeyConstraint(
     tableName: string,
@@ -20,183 +125,24 @@ export async function up({ context }: { context: QueryInterface }) {
     });
   }
 
-  // Cookie_policy constraints
-  await addForeignKeyConstraint(
-    'cookie_policy',
-    ['cookie_id'],
-    'cookie_policy_cookie_fk',
-    'cookies'
+  const promises = foreignKeyDefinitions.map((fk) =>
+    addForeignKeyConstraint(
+      fk.table,
+      fk.fields,
+      fk.constraintName,
+      fk.referencedTable
+    )
   );
 
-  // User-Municipality constraints
-  await addForeignKeyConstraint(
-    'user_municipality',
-    ['municipality_id'],
-    'user_municipality_municipality_fk',
-    'municipality'
-  );
-
-  // Municipality-DataSource constraints
-  await addForeignKeyConstraint(
-    'municipality_datasource',
-    ['municipality_id'],
-    'municipality_datasource_municipality_fk',
-    'municipality'
-  );
-
-  await addForeignKeyConstraint(
-    'municipality_datasource',
-    ['datasource_id'],
-    'municipality_datasource_datasource_fk',
-    'datasource'
-  );
-
-  // DataLayer constraints
-  await addForeignKeyConstraint(
-    'datalayer',
-    ['datasource_id'],
-    'datalayer_datasource_fk',
-    'datasource'
-  );
-
-  await addForeignKeyConstraint(
-    'datalayer',
-    ['scope_id'],
-    'datalayer_datalayer_scope_fk',
-    'datalayer_scope'
-  );
-
-  // DatalayerScope constraints
-  await addForeignKeyConstraint(
-    'datalayer_scope',
-    ['municipality_id'],
-    'datalayer_scope_municipality_fk',
-    'municipality'
-  );
-
-  // Map-Datalayer constraints
-  await addForeignKeyConstraint(
-    'map_datalayer',
-    ['map_id'],
-    'map_datalayer_map_fk',
-    'map'
-  );
-
-  await addForeignKeyConstraint(
-    'map_datalayer',
-    ['datalayer_id'],
-    'map_datalayer_datalayer_fk',
-    'datalayer'
-  );
-
-  // Plot constraints
-  await addForeignKeyConstraint(
-    'plot',
-    ['data_layer_id'],
-    'plot_datalayer_fk',
-    'datalayer'
-  );
-
-  // Map-Plot constraints
-  await addForeignKeyConstraint(
-    'map_plot',
-    ['map_id'],
-    'map_plot_map_fk',
-    'map'
-  );
-
-  await addForeignKeyConstraint(
-    'map_plot',
-    ['plot_id'],
-    'map_plot_plot_fk',
-    'plot'
-  );
-
-  // Report constraints
-  await addForeignKeyConstraint('report', ['map_id'], 'report_map_fk', 'map');
-
-  // SecurityConfiguration constraints
-  await addForeignKeyConstraint(
-    'security_configuration',
-    ['datasource_id'],
-    'security_configuration_datasource_fk',
-    'datasource'
-  );
-
-  await addForeignKeyConstraint(
-    'security_configuration',
-    ['security_type_id'],
-    'security_configuration_security_type_fk',
-    'security_type'
-  );
-
-  // SourceConfiguration constraints
-  await addForeignKeyConstraint(
-    'source_configuration',
-    ['datasource_id'],
-    'source_configuration_datasource_fk',
-    'datasource'
-  );
-
-  await addForeignKeyConstraint(
-    'source_configuration',
-    ['source_type_id'],
-    'source_configuration_source_type_fk',
-    'source_type'
-  );
+  await Promise.all(promises);
 }
 
 export async function down({ context }: { context: QueryInterface }) {
-  // Remove constraints in reverse order
-  await context.removeConstraint(
-    'source_configuration',
-    'source_configuration_source_type_fk'
+  const reversedDefinitions = [...foreignKeyDefinitions].reverse();
+
+  const promises = reversedDefinitions.map((fk) =>
+    context.removeConstraint(fk.table, fk.constraintName)
   );
-  await context.removeConstraint(
-    'source_configuration',
-    'source_configuration_datasource_fk'
-  );
-  await context.removeConstraint(
-    'security_configuration',
-    'security_configuration_security_type_fk'
-  );
-  await context.removeConstraint(
-    'security_configuration',
-    'security_configuration_datasource_fk'
-  );
-  await context.removeConstraint('report', 'report_user_fk');
-  await context.removeConstraint('report', 'report_map_fk');
-  await context.removeConstraint('map_plot', 'map_plot_plot_fk');
-  await context.removeConstraint('map_plot', 'map_plot_map_fk');
-  await context.removeConstraint('plot', 'plot_user_fk');
-  await context.removeConstraint('plot', 'plot_datalayer_fk');
-  await context.removeConstraint('map_datalayer', 'map_datalayer_datalayer_fk');
-  await context.removeConstraint('map_datalayer', 'map_datalayer_map_fk');
-  await context.removeConstraint('map', 'map_user_fk');
-  await context.removeConstraint(
-    'datalayer_scope',
-    'datalayer_scope_municipality_fk'
-  );
-  await context.removeConstraint('datalayer', 'datalayer_source_type_fk');
-  await context.removeConstraint('datalayer', 'datalayer_user_fk');
-  await context.removeConstraint('datalayer', 'datalayer_datalayer_scope_fk');
-  await context.removeConstraint('datalayer', 'datalayer_datasource_fk');
-  await context.removeConstraint(
-    'municipality_datasource',
-    'municipality_datasource_datasource_fk'
-  );
-  await context.removeConstraint(
-    'municipality_datasource',
-    'municipality_datasource_municipality_fk'
-  );
-  await context.removeConstraint(
-    'user_municipality',
-    'user_municipality_user_fk'
-  );
-  await context.removeConstraint(
-    'user_municipality',
-    'user_municipality_municipality_fk'
-  );
-  await context.removeConstraint('cookie_policy', 'cookie_policy_user_fk');
-  await context.removeConstraint('cookie_policy', 'cookie_policy_cookie_fk');
+
+  await Promise.all(promises);
 }

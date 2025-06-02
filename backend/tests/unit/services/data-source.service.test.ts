@@ -1,0 +1,850 @@
+import { Op, col, fn, where } from 'sequelize';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { DataLayer } from '../../../src/models/dataLayer.model';
+import { DataSource } from '../../../src/models/dataSource.model';
+import { Municipality } from '../../../src/models/municipality.model';
+import { SecurityConfiguration } from '../../../src/models/securityConfiguration.model';
+import { SourceConfiguration } from '../../../src/models/sourceConfiguration.model';
+import {
+  createDataSourceService,
+  deleteDataSourceService,
+  getDataSourceByIdService,
+  getDataSourceByNameService,
+  listDataSourcesService,
+} from '../../../src/services/data-source.service';
+import { SecurityType, SourceType } from '../../../src/types/dataSource.types';
+
+vi.mock('../../../src/models/dataSource.model', () => ({
+  DataSource: {
+    create: vi.fn(),
+    findAll: vi.fn(),
+    findByPk: vi.fn(),
+    findOne: vi.fn(),
+  },
+}));
+
+vi.mock('../../../src/models/municipality.model', () => ({
+  Municipality: {
+    findAll: vi.fn(),
+  },
+}));
+
+vi.mock('../../../src/models/dataLayer.model', () => ({
+  DataLayer: {
+    findAll: vi.fn(),
+  },
+}));
+
+vi.mock('../../../src/models/sourceConfiguration.model', () => ({
+  SourceConfiguration: {
+    create: vi.fn(),
+    findOne: vi.fn(),
+    destroy: vi.fn(),
+  },
+}));
+
+vi.mock('../../../src/models/securityConfiguration.model', () => ({
+  SecurityConfiguration: {
+    create: vi.fn(),
+    findOne: vi.fn(),
+    destroy: vi.fn(),
+  },
+}));
+
+describe('data-source.service', () => {
+  let mockTransaction: {
+    commit: () => Promise<void>;
+    rollback: () => Promise<void>;
+  };
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mockTransaction = {
+      commit: vi.fn().mockResolvedValue(undefined),
+      rollback: vi.fn().mockResolvedValue(undefined),
+    };
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  describe('createDataSourceService', () => {
+    const mockBodyBase = {
+      name: 'TestSource',
+      sourceConfiguration: {
+        type: SourceType.EXTERNAL,
+        url: 'https://example.com',
+      },
+      securityConfiguration: {
+        type: SecurityType.EXTERNAL_OAUTH2,
+        clientId: 'client123',
+        clientSecret: 'secret123',
+        authServer: 'https://auth.example.com',
+      },
+    };
+
+    it('should create a data source with municipalities and data layers', async () => {
+      const mockBody = {
+        ...mockBodyBase,
+        municipalities: ['mun1', 'mun2'],
+        dataLayers: ['layer1'],
+      };
+      const mockDataSource = {
+        dataValues: {
+          id: '123e4567-e89b-12d3-a456-426614174000',
+          name: 'TestSource',
+        },
+        setMunicipalities: vi.fn().mockResolvedValue(undefined),
+        setDataLayers: vi.fn().mockResolvedValue(undefined),
+      };
+      const mockSourceConfig = {
+        source_type_id: SourceType.EXTERNAL,
+        url: 'https://example.com',
+      };
+      const mockSecurityConfig = {
+        security_type_id: SecurityType.EXTERNAL_OAUTH2,
+        client_id: 'client123',
+        client_secret: 'secret123',
+        auth_server: 'https://auth.example.com',
+      };
+      const mockMunicipalities = [{ id: 'mun1' }, { id: 'mun2' }];
+      const mockDataLayers = [{ id: 'layer1' }];
+
+      vi.mocked(DataSource.create).mockResolvedValue(mockDataSource);
+      vi.mocked(SourceConfiguration.create).mockResolvedValue(mockSourceConfig);
+      vi.mocked(SecurityConfiguration.create).mockResolvedValue(
+        mockSecurityConfig
+      );
+      vi.mocked(Municipality.findAll).mockResolvedValue(mockMunicipalities);
+      vi.mocked(DataLayer.findAll).mockResolvedValue(mockDataLayers);
+
+      const result = await createDataSourceService(mockBody, mockTransaction);
+
+      expect(DataSource.create).toHaveBeenCalledWith(
+        { name: 'TestSource' },
+        { transaction: mockTransaction }
+      );
+      expect(SourceConfiguration.create).toHaveBeenCalledWith(
+        {
+          datasource_id: '123e4567-e89b-12d3-a456-426614174000',
+          source_type_id: SourceType.EXTERNAL,
+          url: 'https://example.com',
+        },
+        { transaction: mockTransaction }
+      );
+      expect(SecurityConfiguration.create).toHaveBeenCalledWith(
+        {
+          datasource_id: '123e4567-e89b-12d3-a456-426614174000',
+          security_type_id: SecurityType.EXTERNAL_OAUTH2,
+          client_id: 'client123',
+          client_secret: 'secret123',
+          auth_server: 'https://auth.example.com',
+        },
+        { transaction: mockTransaction }
+      );
+      expect(Municipality.findAll).toHaveBeenCalledWith({
+        where: { id: { [Op.in]: ['mun1', 'mun2'] } },
+      });
+      expect(DataLayer.findAll).toHaveBeenCalledWith({
+        where: { id: { [Op.in]: ['layer1'] } },
+      });
+      expect(mockDataSource.setMunicipalities).toHaveBeenCalledWith(
+        mockMunicipalities
+      );
+      expect(mockDataSource.setDataLayers).toHaveBeenCalledWith(mockDataLayers);
+      expect(result).toEqual({
+        id: '123e4567-e89b-12d3-a456-426614174000',
+        name: 'TestSource',
+        sourceConfiguration: {
+          type: SourceType.EXTERNAL,
+          url: 'https://example.com',
+        },
+        securityConfiguration: {
+          type: SecurityType.EXTERNAL_OAUTH2,
+          authServer: 'https://auth.example.com',
+          clientId: 'client123',
+          clientSecret: 'secret123',
+        },
+      });
+    });
+
+    it('should create a data source without municipalities or data layers', async () => {
+      const mockBody = { ...mockBodyBase };
+      const mockDataSource = {
+        dataValues: {
+          id: '123e4567-e89b-12d3-a456-426614174000',
+          name: 'TestSource',
+        },
+        setMunicipalities: vi.fn().mockResolvedValue(undefined),
+        setDataLayers: vi.fn().mockResolvedValue(undefined),
+      };
+      const mockSourceConfig = {
+        source_type_id: SourceType.EXTERNAL,
+        url: 'https://example.com',
+      };
+      const mockSecurityConfig = {
+        security_type_id: SecurityType.EXTERNAL_OAUTH2,
+        client_id: 'client123',
+        client_secret: 'secret123',
+        auth_server: 'https://auth.example.com',
+      };
+
+      vi.mocked(DataSource.create).mockResolvedValue(mockDataSource);
+      vi.mocked(SourceConfiguration.create).mockResolvedValue(mockSourceConfig);
+      vi.mocked(SecurityConfiguration.create).mockResolvedValue(
+        mockSecurityConfig
+      );
+
+      const result = await createDataSourceService(mockBody, mockTransaction);
+
+      expect(Municipality.findAll).not.toHaveBeenCalled();
+      expect(DataLayer.findAll).not.toHaveBeenCalled();
+      expect(mockDataSource.setMunicipalities).not.toHaveBeenCalled();
+      expect(mockDataSource.setDataLayers).not.toHaveBeenCalled();
+      expect(result).toEqual({
+        id: '123e4567-e89b-12d3-a456-426614174000',
+        name: 'TestSource',
+        sourceConfiguration: {
+          type: SourceType.EXTERNAL,
+          url: 'https://example.com',
+        },
+        securityConfiguration: {
+          type: SecurityType.EXTERNAL_OAUTH2,
+          authServer: 'https://auth.example.com',
+          clientId: 'client123',
+          clientSecret: 'secret123',
+        },
+      });
+    });
+
+    it('should handle municipalities with whitespace in IDs', async () => {
+      const mockBody = {
+        ...mockBodyBase,
+        municipalities: [' mun1 ', 'mun2  '],
+      };
+      const mockDataSource = {
+        dataValues: {
+          id: '123e4567-e89b-12d3-a456-426614174000',
+          name: 'TestSource',
+        },
+        setMunicipalities: vi.fn().mockResolvedValue(undefined),
+        setDataLayers: vi.fn().mockResolvedValue(undefined),
+      };
+      const mockSourceConfig = {
+        source_type_id: SourceType.EXTERNAL,
+        url: 'https://example.com',
+      };
+      const mockSecurityConfig = {
+        security_type_id: SecurityType.EXTERNAL_OAUTH2,
+        client_id: 'client123',
+        client_secret: 'secret123',
+        auth_server: 'https://auth.example.com',
+      };
+      const mockMunicipalities = [{ id: 'mun1' }, { id: 'mun2' }];
+
+      vi.mocked(DataSource.create).mockResolvedValue(mockDataSource);
+      vi.mocked(SourceConfiguration.create).mockResolvedValue(mockSourceConfig);
+      vi.mocked(SecurityConfiguration.create).mockResolvedValue(
+        mockSecurityConfig
+      );
+      vi.mocked(Municipality.findAll).mockResolvedValue(mockMunicipalities);
+
+      const result = await createDataSourceService(mockBody, mockTransaction);
+
+      expect(Municipality.findAll).toHaveBeenCalledWith({
+        where: { id: { [Op.in]: ['mun1', 'mun2'] } },
+      });
+      expect(mockDataSource.setMunicipalities).toHaveBeenCalledWith(
+        mockMunicipalities
+      );
+      expect(result).toEqual({
+        id: '123e4567-e89b-12d3-a456-426614174000',
+        name: 'TestSource',
+        sourceConfiguration: {
+          type: SourceType.EXTERNAL,
+          url: 'https://example.com',
+        },
+        securityConfiguration: {
+          type: SecurityType.EXTERNAL_OAUTH2,
+          authServer: 'https://auth.example.com',
+          clientId: 'client123',
+          clientSecret: 'secret123',
+        },
+      });
+    });
+
+    it('should handle partial municipality matches', async () => {
+      const mockBody = {
+        ...mockBodyBase,
+        municipalities: ['mun1', 'mun2'],
+      };
+      const mockDataSource = {
+        dataValues: {
+          id: '123e4567-e89b-12d3-a456-426614174000',
+          name: 'TestSource',
+        },
+        setMunicipalities: vi.fn().mockResolvedValue(undefined),
+        setDataLayers: vi.fn().mockResolvedValue(undefined),
+      };
+      const mockSourceConfig = {
+        source_type_id: SourceType.EXTERNAL,
+        url: 'https://example.com',
+      };
+      const mockSecurityConfig = {
+        security_type_id: SecurityType.EXTERNAL_OAUTH2,
+        client_id: 'client123',
+        client_secret: 'secret123',
+        auth_server: 'https://auth.example.com',
+      };
+      const mockMunicipalities = [{ id: 'mun1' }]; // Only one match
+
+      vi.mocked(DataSource.create).mockResolvedValue(mockDataSource);
+      vi.mocked(SourceConfiguration.create).mockResolvedValue(mockSourceConfig);
+      vi.mocked(SecurityConfiguration.create).mockResolvedValue(
+        mockSecurityConfig
+      );
+      vi.mocked(Municipality.findAll).mockResolvedValue(mockMunicipalities);
+
+      const result = await createDataSourceService(mockBody, mockTransaction);
+
+      expect(Municipality.findAll).toHaveBeenCalledWith({
+        where: { id: { [Op.in]: ['mun1', 'mun2'] } },
+      });
+      expect(mockDataSource.setMunicipalities).toHaveBeenCalledWith(
+        mockMunicipalities
+      );
+      expect(result).toEqual({
+        id: '123e4567-e89b-12d3-a456-426614174000',
+        name: 'TestSource',
+        sourceConfiguration: {
+          type: SourceType.EXTERNAL,
+          url: 'https://example.com',
+        },
+        securityConfiguration: {
+          type: SecurityType.EXTERNAL_OAUTH2,
+          authServer: 'https://auth.example.com',
+          clientId: 'client123',
+          clientSecret: 'secret123',
+        },
+      });
+    });
+
+    it('should handle non-existent municipalities', async () => {
+      const mockBody = {
+        ...mockBodyBase,
+        municipalities: ['mun1', 'mun2'],
+      };
+      const mockDataSource = {
+        dataValues: {
+          id: '123e4567-e89b-12d3-a456-426614174000',
+          name: 'TestSource',
+        },
+        setMunicipalities: vi.fn().mockResolvedValue(undefined),
+        setDataLayers: vi.fn().mockResolvedValue(undefined),
+      };
+      const mockSourceConfig = {
+        source_type_id: SourceType.EXTERNAL,
+        url: 'https://example.com',
+      };
+      const mockSecurityConfig = {
+        security_type_id: SecurityType.EXTERNAL_OAUTH2,
+        client_id: 'client123',
+        client_secret: 'secret123',
+        auth_server: 'https://auth.example.com',
+      };
+
+      vi.mocked(DataSource.create).mockResolvedValue(mockDataSource);
+      vi.mocked(SourceConfiguration.create).mockResolvedValue(mockSourceConfig);
+      vi.mocked(SecurityConfiguration.create).mockResolvedValue(
+        mockSecurityConfig
+      );
+      vi.mocked(Municipality.findAll).mockResolvedValue([]);
+
+      const result = await createDataSourceService(mockBody, mockTransaction);
+
+      expect(Municipality.findAll).toHaveBeenCalledWith({
+        where: { id: { [Op.in]: ['mun1', 'mun2'] } },
+      });
+      expect(mockDataSource.setMunicipalities).toHaveBeenCalledWith([]);
+      expect(result).toEqual({
+        id: '123e4567-e89b-12d3-a456-426614174000',
+        name: 'TestSource',
+        sourceConfiguration: {
+          type: SourceType.EXTERNAL,
+          url: 'https://example.com',
+        },
+        securityConfiguration: {
+          type: SecurityType.EXTERNAL_OAUTH2,
+          authServer: 'https://auth.example.com',
+          clientId: 'client123',
+          clientSecret: 'secret123',
+        },
+      });
+    });
+
+    it('should handle partial data layer matches', async () => {
+      const mockBody = {
+        ...mockBodyBase,
+        dataLayers: ['layer1', 'layer2'],
+      };
+      const mockDataSource = {
+        dataValues: {
+          id: '123e4567-e89b-12d3-a456-426614174000',
+          name: 'TestSource',
+        },
+        setMunicipalities: vi.fn().mockResolvedValue(undefined),
+        setDataLayers: vi.fn().mockResolvedValue(undefined),
+      };
+      const mockSourceConfig = {
+        source_type_id: SourceType.EXTERNAL,
+        url: 'https://example.com',
+      };
+      const mockSecurityConfig = {
+        security_type_id: SecurityType.EXTERNAL_OAUTH2,
+        client_id: 'client123',
+        client_secret: 'secret123',
+        auth_server: 'https://auth.example.com',
+      };
+      const mockDataLayers = [{ id: 'layer1' }];
+
+      vi.mocked(DataSource.create).mockResolvedValue(mockDataSource);
+      vi.mocked(SourceConfiguration.create).mockResolvedValue(mockSourceConfig);
+      vi.mocked(SecurityConfiguration.create).mockResolvedValue(
+        mockSecurityConfig
+      );
+      vi.mocked(DataLayer.findAll).mockResolvedValue(mockDataLayers);
+
+      const result = await createDataSourceService(mockBody, mockTransaction);
+
+      expect(DataLayer.findAll).toHaveBeenCalledWith({
+        where: { id: { [Op.in]: ['layer1', 'layer2'] } },
+      });
+      expect(mockDataSource.setDataLayers).toHaveBeenCalledWith(mockDataLayers);
+      expect(result).toEqual({
+        id: '123e4567-e89b-12d3-a456-426614174000',
+        name: 'TestSource',
+        sourceConfiguration: {
+          type: SourceType.EXTERNAL,
+          url: 'https://example.com',
+        },
+        securityConfiguration: {
+          type: SecurityType.EXTERNAL_OAUTH2,
+          authServer: 'https://auth.example.com',
+          clientId: 'client123',
+          clientSecret: 'secret123',
+        },
+      });
+    });
+
+    it('should handle non-existent data layers', async () => {
+      const mockBody = {
+        ...mockBodyBase,
+        dataLayers: ['layer1'],
+      };
+      const mockDataSource = {
+        dataValues: {
+          id: '123e4567-e89b-12d3-a456-426614174000',
+          name: 'TestSource',
+        },
+        setMunicipalities: vi.fn().mockResolvedValue(undefined),
+        setDataLayers: vi.fn().mockResolvedValue(undefined),
+      };
+      const mockSourceConfig = {
+        source_type_id: SourceType.EXTERNAL,
+        url: 'https://example.com',
+      };
+      const mockSecurityConfig = {
+        security_type_id: SecurityType.EXTERNAL_OAUTH2,
+        client_id: 'client123',
+        client_secret: 'secret123',
+        auth_server: 'https://auth.example.com',
+      };
+
+      vi.mocked(DataSource.create).mockResolvedValue(mockDataSource);
+      vi.mocked(SourceConfiguration.create).mockResolvedValue(mockSourceConfig);
+      vi.mocked(SecurityConfiguration.create).mockResolvedValue(
+        mockSecurityConfig
+      );
+      vi.mocked(DataLayer.findAll).mockResolvedValue([]);
+
+      const result = await createDataSourceService(mockBody, mockTransaction);
+
+      expect(DataLayer.findAll).toHaveBeenCalledWith({
+        where: { id: { [Op.in]: ['layer1'] } },
+      });
+      expect(mockDataSource.setDataLayers).toHaveBeenCalledWith([]);
+      expect(result).toEqual({
+        id: '123e4567-e89b-12d3-a456-426614174000',
+        name: 'TestSource',
+        sourceConfiguration: {
+          type: SourceType.EXTERNAL,
+          url: 'https://example.com',
+        },
+        securityConfiguration: {
+          type: SecurityType.EXTERNAL_OAUTH2,
+          authServer: 'https://auth.example.com',
+          clientId: 'client123',
+          clientSecret: 'secret123',
+        },
+      });
+    });
+
+    it('should throw error for invalid source type', async () => {
+      const mockBody = {
+        ...mockBodyBase,
+        sourceConfiguration: { type: 'INVALID', url: 'https://example.com' },
+      };
+
+      await expect(
+        createDataSourceService(mockBody, mockTransaction)
+      ).rejects.toThrow('Invalid source type');
+      expect(DataSource.create).not.toHaveBeenCalled();
+    });
+
+    it('should throw error for invalid security type', async () => {
+      const mockBody = {
+        ...mockBodyBase,
+        securityConfiguration: {
+          type: 'INVALID',
+          clientId: 'client123',
+          clientSecret: 'secret123',
+          authServer: 'https://auth.example.com',
+        },
+      };
+
+      await expect(
+        createDataSourceService(mockBody, mockTransaction)
+      ).rejects.toThrow('Invalid security type');
+      expect(DataSource.create).not.toHaveBeenCalled();
+    });
+
+    it('should throw error if data source creation fails', async () => {
+      const mockBody = { ...mockBodyBase };
+      vi.mocked(DataSource.create).mockResolvedValue(null);
+
+      await expect(
+        createDataSourceService(mockBody, mockTransaction)
+      ).rejects.toThrow('Failed to create data source');
+    });
+  });
+
+  describe('listDataSourcesService', () => {
+    it('should list all data sources with associations', async () => {
+      const mockDataSources = [
+        {
+          dataValues: {
+            id: '123e4567-e89b-12d3-a456-426614174000',
+            name: 'TestSource',
+          },
+          Municipalities: [{ id: 'mun1' }],
+          DataLayers: [{ id: 'layer1' }],
+        },
+      ];
+      const mockSourceConfig = {
+        source_type_id: SourceType.EXTERNAL,
+        url: 'https://example.com',
+      };
+      const mockSecurityConfig = {
+        security_type_id: SecurityType.EXTERNAL_OAUTH2,
+        auth_server: 'https://auth.example.com',
+        client_id: 'client123',
+        client_secret: 'secret123',
+      };
+      vi.mocked(DataSource.findAll).mockResolvedValue(mockDataSources);
+      vi.mocked(SourceConfiguration.findOne).mockResolvedValue(
+        mockSourceConfig
+      );
+      vi.mocked(SecurityConfiguration.findOne).mockResolvedValue(
+        mockSecurityConfig
+      );
+
+      const result = await listDataSourcesService();
+
+      expect(DataSource.findAll).toHaveBeenCalledWith({
+        include: [
+          {
+            model: Municipality,
+            as: 'Municipalities',
+            through: { attributes: [] },
+          },
+          { model: DataLayer, as: 'DataLayers' },
+        ],
+      });
+      expect(SourceConfiguration.findOne).toHaveBeenCalledWith({
+        where: { datasource_id: '123e4567-e89b-12d3-a456-426614174000' },
+      });
+      expect(SecurityConfiguration.findOne).toHaveBeenCalledWith({
+        where: { datasource_id: '123e4567-e89b-12d3-a456-426614174000' },
+      });
+      expect(result).toEqual([
+        {
+          id: '123e4567-e89b-12d3-a456-426614174000',
+          name: 'TestSource',
+          sourceConfiguration: {
+            type: SourceType.EXTERNAL,
+            url: 'https://example.com',
+          },
+          securityConfiguration: {
+            type: SecurityType.EXTERNAL_OAUTH2,
+            authServer: 'https://auth.example.com',
+            clientId: 'client123',
+            clientSecret: 'secret123',
+          },
+          municipalities: [{ id: 'mun1' }],
+          dataLayers: [{ id: 'layer1' }],
+        },
+      ]);
+    });
+
+    it('should handle missing source and security configurations', async () => {
+      const mockDataSources = [
+        {
+          dataValues: {
+            id: '123e4567-e89b-12d3-a456-426614174000',
+            name: 'TestSource',
+          },
+          Municipalities: [],
+          DataLayers: [],
+        },
+      ];
+      vi.mocked(DataSource.findAll).mockResolvedValue(mockDataSources);
+      vi.mocked(SourceConfiguration.findOne).mockResolvedValue(null);
+      vi.mocked(SecurityConfiguration.findOne).mockResolvedValue(null);
+
+      const result = await listDataSourcesService();
+
+      expect(result).toEqual([
+        {
+          id: '123e4567-e89b-12d3-a456-426614174000',
+          name: 'TestSource',
+          sourceConfiguration: { type: undefined, url: '' },
+          securityConfiguration: {
+            type: undefined,
+            authServer: '',
+            clientId: '',
+            clientSecret: '',
+          },
+          municipalities: [],
+          dataLayers: [],
+        },
+      ]);
+    });
+
+    it('should handle empty data sources', async () => {
+      vi.mocked(DataSource.findAll).mockResolvedValue([]);
+
+      const result = await listDataSourcesService();
+
+      expect(DataSource.findAll).toHaveBeenCalled();
+      expect(result).toEqual([]);
+      expect(SourceConfiguration.findOne).not.toHaveBeenCalled();
+      expect(SecurityConfiguration.findOne).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('getDataSourceByIdService', () => {
+    it('should get a data source by ID', async () => {
+      const mockDataSource = {
+        dataValues: {
+          id: '123e4567-e89b-12d3-a456-426614174000',
+          name: 'TestSource',
+        },
+        Municipalities: [{ id: 'mun1' }],
+        DataLayers: [{ id: 'layer1' }],
+      };
+      const mockSourceConfig = {
+        source_type_id: SourceType.EXTERNAL,
+        url: 'https://example.com',
+      };
+      const mockSecurityConfig = {
+        security_type_id: SecurityType.EXTERNAL_OAUTH2,
+        auth_server: 'https://auth.example.com',
+        client_id: 'client123',
+        client_secret: 'secret123',
+      };
+      vi.mocked(DataSource.findByPk).mockResolvedValue(mockDataSource);
+      vi.mocked(SourceConfiguration.findOne).mockResolvedValue(
+        mockSourceConfig
+      );
+      vi.mocked(SecurityConfiguration.findOne).mockResolvedValue(
+        mockSecurityConfig
+      );
+
+      const result = await getDataSourceByIdService(
+        '123e4567-e89b-12d3-a456-426614174000'
+      );
+
+      expect(DataSource.findByPk).toHaveBeenCalledWith(
+        '123e4567-e89b-12d3-a456-426614174000',
+        {
+          include: [
+            {
+              model: Municipality,
+              as: 'Municipalities',
+              through: { attributes: [] },
+            },
+            { model: DataLayer, as: 'DataLayers' },
+          ],
+        }
+      );
+      expect(SourceConfiguration.findOne).toHaveBeenCalledWith({
+        where: { datasource_id: '123e4567-e89b-12d3-a456-426614174000' },
+      });
+      expect(SecurityConfiguration.findOne).toHaveBeenCalledWith({
+        where: { datasource_id: '123e4567-e89b-12d3-a456-426614174000' },
+      });
+      expect(result).toEqual({
+        id: '123e4567-e89b-12d3-a456-426614174000',
+        name: 'TestSource',
+        sourceConfiguration: {
+          type: SourceType.EXTERNAL,
+          url: 'https://example.com',
+        },
+        securityConfiguration: {
+          type: SecurityType.EXTERNAL_OAUTH2,
+          authServer: 'https://auth.example.com',
+          clientId: 'client123',
+          clientSecret: 'secret123',
+        },
+        municipalities: [{ id: 'mun1' }],
+        dataLayers: [{ id: 'layer1' }],
+      });
+    });
+
+    it('should throw error if dataSourceId is missing', async () => {
+      await expect(getDataSourceByIdService('')).rejects.toThrow(
+        'dataSourceId is required'
+      );
+      expect(DataSource.findByPk).not.toHaveBeenCalled();
+    });
+
+    it('should return null if data source is not found', async () => {
+      vi.mocked(DataSource.findByPk).mockResolvedValue(null);
+
+      const result = await getDataSourceByIdService(
+        '123e4567-e89b-12d3-a456-426614174000'
+      );
+
+      expect(DataSource.findByPk).toHaveBeenCalled();
+      expect(result).toBeNull();
+    });
+  });
+
+  describe('deleteDataSourceService', () => {
+    it('should delete a data source', async () => {
+      const mockDataSource = {
+        dataValues: { id: '123e4567-e89b-12d3-a456-426614174000' },
+        Municipalities: [],
+        DataLayers: [],
+        destroy: vi.fn().mockResolvedValue(undefined),
+      };
+      vi.mocked(DataSource.findByPk).mockResolvedValue(mockDataSource);
+      vi.mocked(SourceConfiguration.destroy).mockResolvedValue(1);
+      vi.mocked(SecurityConfiguration.destroy).mockResolvedValue(1);
+
+      const result = await deleteDataSourceService(
+        '123e4567-e89b-12d3-a456-426614174000',
+        mockTransaction
+      );
+
+      expect(DataSource.findByPk).toHaveBeenCalledWith(
+        '123e4567-e89b-12d3-a456-426614174000',
+        {
+          include: [
+            { model: Municipality, as: 'Municipalities' },
+            { model: DataLayer, as: 'DataLayers' },
+          ],
+          transaction: mockTransaction,
+        }
+      );
+      expect(SourceConfiguration.destroy).toHaveBeenCalledWith({
+        where: { datasource_id: '123e4567-e89b-12d3-a456-426614174000' },
+        transaction: mockTransaction,
+      });
+      expect(SecurityConfiguration.destroy).toHaveBeenCalledWith({
+        where: { datasource_id: '123e4567-e89b-12d3-a456-426614174000' },
+        transaction: mockTransaction,
+      });
+      expect(mockDataSource.destroy).toHaveBeenCalledWith({
+        transaction: mockTransaction,
+      });
+      expect(result).toEqual({ deleted: true });
+    });
+
+    it('should throw error if dataSourceId is missing', async () => {
+      await expect(
+        deleteDataSourceService('', mockTransaction)
+      ).rejects.toThrow('dataSourceId is required');
+      expect(DataSource.findByPk).not.toHaveBeenCalled();
+    });
+
+    it('should return notFound if data source does not exist', async () => {
+      vi.mocked(DataSource.findByPk).mockResolvedValue(null);
+
+      const result = await deleteDataSourceService(
+        '123e4567-e89b-12d3-a456-426614174000',
+        mockTransaction
+      );
+
+      expect(DataSource.findByPk).toHaveBeenCalled();
+      expect(result).toEqual({ notFound: true });
+    });
+
+    it('should return hasAssociations if data source has related records', async () => {
+      const mockDataSource = {
+        dataValues: { id: '123e4567-e89b-12d3-a456-426614174000' },
+        Municipalities: [{ id: 'mun1' }],
+        DataLayers: [],
+      };
+      vi.mocked(DataSource.findByPk).mockResolvedValue(mockDataSource);
+
+      const result = await deleteDataSourceService(
+        '123e4567-e89b-12d3-a456-426614174000',
+        mockTransaction
+      );
+
+      expect(DataSource.findByPk).toHaveBeenCalled();
+      expect(result).toEqual({ hasAssociations: true });
+      expect(SourceConfiguration.destroy).not.toHaveBeenCalled();
+      expect(SecurityConfiguration.destroy).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('getDataSourceByNameService', () => {
+    it('should get a data source by name', async () => {
+      const mockDataSource = {
+        dataValues: {
+          id: '123e4567-e89b-12d3-a456-426614174000',
+          name: 'TestSource',
+        },
+      };
+      vi.mocked(DataSource.findOne).mockResolvedValue(mockDataSource);
+
+      const result = await getDataSourceByNameService('TestSource');
+
+      expect(DataSource.findOne).toHaveBeenCalledWith({
+        where: where(fn('unaccent', col('name')), {
+          [Op.iLike]: fn('unaccent', 'TestSource'),
+        }),
+      });
+      expect(result).toEqual(mockDataSource);
+    });
+
+    it('should throw error if name is missing', async () => {
+      await expect(getDataSourceByNameService('')).rejects.toThrow(
+        'Name is required'
+      );
+      expect(DataSource.findOne).not.toHaveBeenCalled();
+    });
+
+    it('should return null if data source is not found', async () => {
+      vi.mocked(DataSource.findOne).mockResolvedValue(null);
+
+      const result = await getDataSourceByNameService('TestSource');
+
+      expect(DataSource.findOne).toHaveBeenCalled();
+      expect(result).toBeNull();
+    });
+  });
+});

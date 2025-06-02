@@ -9,27 +9,6 @@ import {
 } from '../services/data-source.service';
 import { DataSourceBody, DataSourceParams } from '../types/dataSource.types';
 
-// interface DataSourceBody {
-//   name: string;
-//   sourceConfiguration: SourceConfiguration;
-//   securityConfiguration: SecurityConfiguration;
-//   municipalities?: string[];
-//   dataLayers?: string[];
-// }
-
-// interface DataSourceParams {
-//   dataSourceId: string;
-// }
-
-// interface DataSourceResponse {
-//   id: string;
-//   name: string;
-//   sourceConfiguration?: SourceConfiguration;
-//   securityConfiguration?: SecurityConfiguration;
-//   municipalities?: Municipality[];
-//   dataLayers?: DataLayer[];
-// }
-
 // Create a new data source
 export const createDataSource = async (
   req: FastifyRequest<{ Body: DataSourceBody }>,

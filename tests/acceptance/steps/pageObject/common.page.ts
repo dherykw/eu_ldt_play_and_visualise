@@ -1,5 +1,7 @@
 import { Locator, Page, expect } from "@playwright/test";
 
+type AlertType = "success" | "error" | "warning" | "info";
+
 export class CommonPage {
   readonly page: Page;
   readonly button: (name: string) => Locator;
@@ -8,19 +10,21 @@ export class CommonPage {
   readonly userMenuLocator: Locator;
   readonly logoutDialog: Locator;
   readonly sidebarLocator: Locator;
-  readonly alertLocator: Locator;
+  readonly alertLocator: (type: AlertType) => Locator;
   readonly errorLocator: Locator;
   readonly dialogLocator: Locator;
+  readonly toolbar: Locator;
 
   constructor(page: Page) {
     this.page = page;
     this.button = (name: string) => page.getByRole("button", { name });
     this.errorCode = page.getByText(/Error Code:/);
     this.menuLocator = page.getByRole("menu");
-    this.userMenuLocator = page.getByTestId("AccountCircleOutlinedIcon");
+    this.toolbar = page.getByTestId("toolbar");
+    this.userMenuLocator = this.toolbar.getByTestId("account-button");
     this.logoutDialog = page.getByRole("dialog");
-    this.sidebarLocator = page.locator("#sidebar");
-    this.alertLocator = page.getByRole("alert");
+    this.sidebarLocator = page.locator(".sidebar");
+    this.alertLocator = (type: string) => page.getByTestId(`pv-snackbar-${type}`);
     this.dialogLocator = page.getByRole("dialog");
   }
 
@@ -57,20 +61,24 @@ export class CommonPage {
       .click();
   }
 
-  async alertDisplayed(type: string, message: string, visible: boolean = true) {
+  async errorMessageUnderFieldAppear(message: string) {
+    await expect(this.page.getByText(message)).toBeVisible();
+  }
+
+  async alertDisplayed(type: AlertType, message: string, visible: boolean = true) {
     if (visible) {
-      await expect(this.alertLocator.getByLabel(type))
+      await expect(this.alertLocator(type))
         .toBeVisible();
-      await expect(this.alertLocator)
+      await expect(this.alertLocator(type))
         .toContainText(message);
     } else {
-      await expect(this.alertLocator.getByLabel(type))
+      await expect(this.alertLocator(type))
         .not
         .toBeVisible();
     }
   }
 
-  async dialogDisplayed( message: string, visible: boolean = true) {
+  async dialogDisplayed(message: string, visible: boolean = true) {
     if (visible) {
       await expect(this.dialogLocator)
         .toBeVisible();

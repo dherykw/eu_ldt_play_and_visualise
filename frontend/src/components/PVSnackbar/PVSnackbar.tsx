@@ -57,6 +57,7 @@ function PVSnackbar({ severity, message }: PVSnackbarProps) {
       message={<SnackbarMessage severity={severity} message={message} />}
       action={action}
       anchorOrigin={{ vertical: 'top', horizontal: 'center' }}
+      data-testid={`pv-snackbar-${severity}`}
     />
   );
 }

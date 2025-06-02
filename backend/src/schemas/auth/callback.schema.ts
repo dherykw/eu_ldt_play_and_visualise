@@ -1,4 +1,5 @@
 import { FastifySchema } from 'fastify';
+import { BaseErrorSchemaPart, DetailedErrorSchemaPart } from './common.schemas';
 
 export const AuthCallbackSchema: FastifySchema = {
   tags: ['Auth'],
@@ -22,8 +23,8 @@ export const AuthCallbackSchema: FastifySchema = {
     200: {
       type: 'null',
       description: `
-        Indicates successful authentication: sets HTTP-only cookies for id_token, 
-        access_token, and refresh_token (if provided), and redirects to the frontend URL 
+        Indicates successful authentication: sets HTTP-only cookies for id_token,
+        access_token, and refresh_token (if provided), and redirects to the frontend URL
         (configured via FRONTEND_URL or defaults to '/').
       `,
       headers: {
@@ -45,22 +46,13 @@ export const AuthCallbackSchema: FastifySchema = {
       },
     },
     400: {
-      type: 'object',
+      ...BaseErrorSchemaPart,
       description: 'Missing or invalid "code" parameter.',
-      properties: {
-        error: { type: 'string' },
-      },
-      required: ['error'],
       examples: [{ error: 'Missing authorization code' }],
     },
     500: {
-      type: 'object',
+      ...DetailedErrorSchemaPart,
       description: 'Failed to exchange authorization code or internal error.',
-      properties: {
-        error: { type: 'string' },
-        detail: { type: 'string' },
-      },
-      required: ['error', 'detail'],
       examples: [
         {
           error: 'Failed to exchange authorization code',

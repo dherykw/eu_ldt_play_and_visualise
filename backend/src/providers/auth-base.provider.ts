@@ -18,6 +18,8 @@ export abstract class BaseAuthProvider implements AuthProvider {
 
   protected readonly realm: string;
 
+  protected readonly pathRole = 'resource_access.tool1.roles';
+
   constructor() {
     this.baseUrl = process.env.OAUTH2_BASE_URL!;
     this.clientId = process.env.OAUTH2_CLIENT_ID!;
@@ -26,7 +28,31 @@ export abstract class BaseAuthProvider implements AuthProvider {
     this.realm = process.env.OAUTH2_REALM!;
   }
 
-  abstract getUserInfo(code: any): Promise<any>;
+  async getUserInfo(accessToken: string): Promise<any> {
+    const userInfoEndpoint = `${this.baseUrl}/realms/${this.realm}/protocol/openid-connect/userinfo`;
+    const response = await fetch(userInfoEndpoint, {
+      method: 'GET',
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+        'Content-Type': 'application/json',
+      },
+    });
+
+    if (!response.ok) {
+      const errorText = await response.text();
+      throw new Error(`Failed to fetch user info: ${errorText}`);
+    }
+
+    const decodedPayload = JSON.parse(
+      Buffer.from(accessToken.split('.')[1], 'base64url').toString('utf-8')
+    );
+
+    const roles =
+      this.pathRole
+        .split('.')
+        .reduce((acc, key) => acc?.[key], decodedPayload) ?? [];
+    return { userInfo: await response.json(), roles };
+  }
 
   abstract getLoginUrl(): Promise<string>;
 

@@ -13,12 +13,14 @@ import {
   getDataSourceByName,
   listDataSources,
 } from '../controllers/datasource.controller';
+import { DataSourceRoute } from '../types/dataSource.types';
 
 export async function datasourceRoutes(server: FastifyInstance) {
   // Route to list all data sources
   server.get(
     '/dataSources',
     {
+      preHandler: [server.authorizeRoles(['Admin'])],
       schema: {
         ...listResponseSchema,
         tags: ['DataSources'],
@@ -30,9 +32,10 @@ export async function datasourceRoutes(server: FastifyInstance) {
   );
 
   // Route to get a data source by ID
-  server.get(
+  server.get<DataSourceRoute>(
     '/dataSources/:dataSourceId',
     {
+      preHandler: [server.authorizeRoles(['Admin'])],
       schema: {
         ...singleResponseSchema,
         tags: ['DataSources'],
@@ -44,9 +47,10 @@ export async function datasourceRoutes(server: FastifyInstance) {
   );
 
   // Route to create a new data source
-  server.post(
+  server.post<DataSourceRoute>(
     '/dataSources',
     {
+      preHandler: [server.authorizeRoles(['Admin'])],
       schema: {
         ...DataSourceSchema,
         summary: 'Create a new data source',
@@ -58,9 +62,10 @@ export async function datasourceRoutes(server: FastifyInstance) {
   );
 
   // Route to delete a data source by ID
-  server.delete(
+  server.delete<DataSourceRoute>(
     '/dataSources/:dataSourceId',
     {
+      preHandler: [server.authorizeRoles(['Admin'])],
       schema: deleteDataSourceSchema,
     },
     deleteDataSource

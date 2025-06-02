@@ -6,22 +6,10 @@ import {
 } from '@services/municipality.service';
 import { FastifyReply, FastifyRequest } from 'fastify';
 import { constants as HTTP_CONSTANTS } from 'http2';
-
-export interface MunicipalityBody {
-  name: string;
-  region: string;
-  geographicalBoundary: {
-    minLatitude: number;
-    minLongitude: number;
-    maxLatitude: number;
-    maxLongitude: number;
-  };
-  dataSources?: string[];
-}
-
-interface MunicipalityParams {
-  id: string;
-}
+import {
+  MunicipalityBody,
+  MunicipalityParams,
+} from '../types/municipality.types';
 
 export const insertMunicipality = async (
   request: FastifyRequest<{ Body: MunicipalityBody }>,

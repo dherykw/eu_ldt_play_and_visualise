@@ -18,6 +18,8 @@ export abstract class BaseAuthProvider implements AuthProvider {
 
   protected readonly realm: string;
 
+  protected readonly pathRole = 'resource_access.tool1.roles';
+
   constructor() {
     this.baseUrl = process.env.OAUTH2_BASE_URL!;
     this.clientId = process.env.OAUTH2_CLIENT_ID!;
@@ -41,7 +43,15 @@ export abstract class BaseAuthProvider implements AuthProvider {
       throw new Error(`Failed to fetch user info: ${errorText}`);
     }
 
-    return response.json();
+    const decodedPayload = JSON.parse(
+      Buffer.from(accessToken.split('.')[1], 'base64url').toString('utf-8')
+    );
+
+    const roles =
+      this.pathRole
+        .split('.')
+        .reduce((acc, key) => acc?.[key], decodedPayload) ?? [];
+    return { userInfo: await response.json(), roles };
   }
 
   abstract getLoginUrl(): Promise<string>;

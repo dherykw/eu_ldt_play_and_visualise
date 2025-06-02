@@ -11,7 +11,11 @@ import {
 } from '../services/data-source.service';
 import {
   SecurityConfiguration,
+  SecurityType,
   SourceConfiguration,
+  SourceType,
+  DataSourceParams,
+  DataSourceBody,
 } from '../types/dataSource.types';
 
 interface DataSourceBody {
@@ -41,13 +45,13 @@ export const createDataSource = async (
   res: FastifyReply
 ): Promise<void> => {
   const t = await DataSource.sequelize?.transaction();
+
   try {
     const response = await createDataSourceService(req.body, t);
     await t!.commit();
     return res.status(201).send(response);
   } catch (error) {
     await t!.rollback();
-    // Si el error es de validación, puedes devolver 400
     if (
       error instanceof Error &&
       (error.message === 'Invalid source type' ||

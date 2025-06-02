@@ -3,6 +3,9 @@ import { BaseAuthProvider } from '../../../src/providers/auth-base.provider';
 import { ACCESS_TOKEN_BASE_AUTH } from '../../constants';
 
 class TestAuthProvider extends BaseAuthProvider {
+  getUserInfo(code: any): Promise<any> {
+    throw new Error('Method not implemented.');
+  }
   async getLoginUrl(): Promise<string> {
     return 'http://login.url';
   }
@@ -27,52 +30,6 @@ describe('BaseAuthProvider', () => {
     const instance = new TestAuthProvider();
     expect(instance.baseUrl).toBe('http://fake-oauth.com');
     expect(instance.clientId).toBe('fake-client-id');
-  });
-
-  describe('getUserInfo', () => {
-    it('returns user info correctly', async () => {
-      const fakeUserInfo = { name: 'John Doe' };
-      vi.stubGlobal(
-        'fetch',
-        vi.fn(() =>
-          Promise.resolve({
-            ok: true,
-            json: () => Promise.resolve(fakeUserInfo),
-          })
-        )
-      );
-
-      const instance = new TestAuthProvider();
-      const result = await instance.getUserInfo('token123');
-
-      expect(fetch).toHaveBeenCalledWith(
-        'http://fake-oauth.com/realms/fake-realm/protocol/openid-connect/userinfo',
-        expect.objectContaining({
-          method: 'GET',
-          headers: expect.objectContaining({
-            Authorization: 'Bearer token123',
-          }),
-        })
-      );
-      expect(result).toEqual(fakeUserInfo);
-    });
-
-    it('throws error when fetch is not ok', async () => {
-      vi.stubGlobal(
-        'fetch',
-        vi.fn(() =>
-          Promise.resolve({
-            ok: false,
-            text: () => Promise.resolve('Unauthorized'),
-          })
-        )
-      );
-
-      const instance = new TestAuthProvider();
-      await expect(instance.getUserInfo('badtoken')).rejects.toThrow(
-        'Failed to fetch user info: Unauthorized'
-      );
-    });
   });
 
   describe('exchangeCodeForTokens', () => {

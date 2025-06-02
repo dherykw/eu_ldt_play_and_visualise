@@ -25,6 +25,13 @@ export const AuthUserSchema: FastifySchema = {
         given_name: { type: 'string', description: 'First name' },
         family_name: { type: 'string', description: 'Last name' },
         email: { type: 'string', description: 'Email address' },
+        roles: {
+          type: 'array',
+          items: {
+            type: 'string',
+          },
+          description: 'User roles',
+        },
       },
       required: ['sub', 'email', 'email_verified'],
       examples: [

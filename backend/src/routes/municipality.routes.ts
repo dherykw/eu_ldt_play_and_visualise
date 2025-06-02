@@ -6,19 +6,30 @@ import {
 } from '@controllers/municipality.controller';
 import { MunicipalitySchema } from '@schemas/municipality/municipality.schema';
 import { FastifyInstance } from 'fastify';
+import { MunicipalityRoute } from '../types/municipality.types';
 
 export async function municipalitiesRoutes(server: FastifyInstance) {
-  server.post(
+  server.post<MunicipalityRoute>(
     '/municipalities',
-    { schema: MunicipalitySchema },
+    {
+      preHandler: [server.authorizeRoles(['Admin'])],
+      schema: MunicipalitySchema,
+    },
     insertMunicipality
   );
 
-  server.get('/municipalities', getAllMunicipalities);
-
   server.get(
+    '/municipalities',
+    {
+      preHandler: [server.authorizeRoles(['Admin'])],
+    },
+    getAllMunicipalities
+  );
+
+  server.get<MunicipalityRoute>(
     '/municipalities/:id',
     {
+      preHandler: [server.authorizeRoles(['Admin'])],
       schema: {
         params: {
           type: 'object',
@@ -32,9 +43,10 @@ export async function municipalitiesRoutes(server: FastifyInstance) {
     getMunicipalityById
   );
 
-  server.delete(
+  server.delete<MunicipalityRoute>(
     '/municipalities/:id',
     {
+      preHandler: [server.authorizeRoles(['Admin'])],
       schema: {
         params: {
           type: 'object',

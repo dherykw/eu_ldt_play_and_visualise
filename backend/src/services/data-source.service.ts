@@ -1,4 +1,4 @@
-import { Op } from 'sequelize';
+import { col, fn, Op, where } from 'sequelize';
 import { DataLayer } from '../models/dataLayer.model';
 import { DataSource } from '../models/dataSource.model';
 import { Municipality } from '../models/municipality.model';
@@ -15,7 +15,6 @@ export async function createDataSourceService(body: any, transaction: any) {
     dataLayers = [],
   } = body;
 
-  // Validaciones de tipo (pueden quedarse aquí o en el controller)
   if (!Object.values(SourceType).includes(sourceConfiguration.type)) {
     throw new Error('Invalid source type');
   }
@@ -23,13 +22,11 @@ export async function createDataSourceService(body: any, transaction: any) {
     throw new Error('Invalid security type');
   }
 
-  // Crear el DataSource
   const dataSource = await DataSource.create({ name }, { transaction });
   if (!dataSource || !dataSource.dataValues.id) {
     throw new Error('Failed to create data source');
   }
 
-  // Crear la configuración de origen
   const sourceConfig = await SourceConfigModel.create(
     {
       datasource_id: dataSource.dataValues.id,
@@ -39,7 +36,6 @@ export async function createDataSourceService(body: any, transaction: any) {
     { transaction }
   );
 
-  // Crear la configuración de seguridad
   const securityConfig = await SecurityConfigModel.create(
     {
       datasource_id: dataSource.dataValues.id,
@@ -51,7 +47,6 @@ export async function createDataSourceService(body: any, transaction: any) {
     { transaction }
   );
 
-  // Asociar municipios
   if (municipalities.length > 0) {
     const municipalityIds: string[] = municipalities.map((id: string) =>
       id.trim()
@@ -62,7 +57,6 @@ export async function createDataSourceService(body: any, transaction: any) {
     await dataSource.setMunicipalities(municipalityInstances);
   }
 
-  // Asociar dataLayers
   if (dataLayers.length > 0) {
     const dataLayerIds: string[] = dataLayers.map((id: string) => id.trim());
     const dataLayerInstances = await DataLayer.findAll({
@@ -71,16 +65,15 @@ export async function createDataSourceService(body: any, transaction: any) {
     await dataSource.setDataLayers(dataLayerInstances);
   }
 
-  // Respuesta
   return {
     id: dataSource.dataValues.id,
     name: dataSource.dataValues.name,
     sourceConfiguration: {
-      type: sourceConfig.source_type_id as SourceType,
+      type: sourceConfig.source_type_id,
       url: sourceConfig.url,
     },
     securityConfiguration: {
-      type: securityConfig.security_type_id as SecurityType,
+      type: securityConfig.security_type_id,
       authServer: securityConfig.auth_server,
       clientId: securityConfig.client_id,
       clientSecret: securityConfig.client_secret,
@@ -115,13 +108,13 @@ export async function listDataSourcesService() {
         name: ds.dataValues.name,
         sourceConfiguration: {
           type: sourceConfig?.source_type_id as SourceType,
-          url: sourceConfig?.url || '',
+          url: sourceConfig?.url ?? '',
         },
         securityConfiguration: {
           type: securityConfig?.security_type_id as SecurityType,
-          authServer: securityConfig?.auth_server || '',
-          clientId: securityConfig?.client_id || '',
-          clientSecret: securityConfig?.client_secret || '',
+          authServer: securityConfig?.auth_server ?? '',
+          clientId: securityConfig?.client_id ?? '',
+          clientSecret: securityConfig?.client_secret ?? '',
         },
         municipalities: ds.Municipalities || [],
         dataLayers: ds.DataLayers || [],
@@ -162,13 +155,13 @@ export async function getDataSourceByIdService(dataSourceId: string) {
     name: dataSource.dataValues.name,
     sourceConfiguration: {
       type: sourceConfig?.source_type_id as SourceType,
-      url: sourceConfig?.url || '',
+      url: sourceConfig?.url ?? '',
     },
     securityConfiguration: {
       type: securityConfig?.security_type_id as SecurityType,
-      authServer: securityConfig?.auth_server || '',
-      clientId: securityConfig?.client_id || '',
-      clientSecret: securityConfig?.client_secret || '',
+      authServer: securityConfig?.auth_server ?? '',
+      clientId: securityConfig?.client_id ?? '',
+      clientSecret: securityConfig?.client_secret ?? '',
     },
     municipalities: dataSource.Municipalities || [],
     dataLayers: dataSource.DataLayers || [],
@@ -183,7 +176,6 @@ export async function deleteDataSourceService(
     throw new Error('dataSourceId is required');
   }
 
-  // Buscar el data source con sus asociaciones
   const dataSource = await DataSource.findByPk(dataSourceId, {
     include: [
       { model: Municipality, as: 'Municipalities' },
@@ -196,7 +188,6 @@ export async function deleteDataSourceService(
     return { notFound: true };
   }
 
-  // Verificar asociaciones
   const hasAssociations =
     (dataSource.Municipalities && dataSource.Municipalities.length > 0) ||
     (dataSource.DataLayers && dataSource.DataLayers.length > 0);
@@ -205,7 +196,6 @@ export async function deleteDataSourceService(
     return { hasAssociations: true };
   }
 
-  // Eliminar configuraciones relacionadas
   await SourceConfigModel.destroy({
     where: { datasource_id: dataSourceId },
     transaction,
@@ -216,10 +206,21 @@ export async function deleteDataSourceService(
     transaction,
   });
 
-  // Eliminar el data source
   await dataSource.destroy({ transaction });
 
   return { deleted: true };
 }
 
-export const getDataSourceByName = async (name: string) => {};
+export async function getDataSourceByNameService(name: string) {
+  if (!name) {
+    throw new Error('Name is required');
+  }
+
+  const dataSource = await DataSource.findOne({
+    where: where(fn('unaccent', col('name')), {
+      [Op.iLike]: fn('unaccent', name),
+    }),
+  });
+
+  return dataSource;
+}

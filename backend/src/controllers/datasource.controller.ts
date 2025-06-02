@@ -1,43 +1,34 @@
 import { FastifyReply, FastifyRequest } from 'fastify';
-import { col, fn, Op, where } from 'sequelize';
-import { DataLayer } from '../models/dataLayer.model';
 import { DataSource } from '../models/dataSource.model';
-import { Municipality } from '../models/municipality.model';
 import {
   createDataSourceService,
   deleteDataSourceService,
   getDataSourceByIdService,
+  getDataSourceByNameService,
   listDataSourcesService,
 } from '../services/data-source.service';
-import {
-  SecurityConfiguration,
-  SecurityType,
-  SourceConfiguration,
-  SourceType,
-  DataSourceParams,
-  DataSourceBody,
-} from '../types/dataSource.types';
+import { DataSourceBody, DataSourceParams } from '../types/dataSource.types';
 
-interface DataSourceBody {
-  name: string;
-  sourceConfiguration: SourceConfiguration;
-  securityConfiguration: SecurityConfiguration;
-  municipalities?: string[];
-  dataLayers?: string[];
-}
+// interface DataSourceBody {
+//   name: string;
+//   sourceConfiguration: SourceConfiguration;
+//   securityConfiguration: SecurityConfiguration;
+//   municipalities?: string[];
+//   dataLayers?: string[];
+// }
 
-interface DataSourceParams {
-  dataSourceId: string;
-}
+// interface DataSourceParams {
+//   dataSourceId: string;
+// }
 
-interface DataSourceResponse {
-  id: string;
-  name: string;
-  sourceConfiguration?: SourceConfiguration;
-  securityConfiguration?: SecurityConfiguration;
-  municipalities?: Municipality[];
-  dataLayers?: DataLayer[];
-}
+// interface DataSourceResponse {
+//   id: string;
+//   name: string;
+//   sourceConfiguration?: SourceConfiguration;
+//   securityConfiguration?: SecurityConfiguration;
+//   municipalities?: Municipality[];
+//   dataLayers?: DataLayer[];
+// }
 
 // Create a new data source
 export const createDataSource = async (
@@ -153,15 +144,7 @@ export const getDataSourceByName = async (
   try {
     const { name } = req.params;
 
-    if (!name) {
-      return res.status(400).send({ error: 'Name is required' });
-    }
-
-    const dataSource = await DataSource.findOne({
-      where: where(fn('unaccent', col('name')), {
-        [Op.iLike]: fn('unaccent', name),
-      }),
-    });
+    const dataSource = await getDataSourceByNameService(name);
 
     if (!dataSource) {
       return res.status(404).send({ error: 'Data source not found' });
@@ -169,6 +152,9 @@ export const getDataSourceByName = async (
 
     return res.status(200).send(dataSource);
   } catch (error) {
+    if (error instanceof Error && error.message === 'Name is required') {
+      return res.status(400).send({ error: error.message });
+    }
     return res.status(500).send({
       error: 'Error fetching data source by name',
       details: error instanceof Error ? error.message : 'Unknown error',

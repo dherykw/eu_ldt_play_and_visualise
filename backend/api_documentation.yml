@@ -42,6 +42,11 @@ paths:
               email:
                 type: string
                 description: Email address
+              roles:
+                type: array
+                items:
+                  type: string
+                description: User roles
             required:
               - sub
               - email
@@ -856,6 +861,94 @@ paths:
                 type: string
             required:
               - error
+        '404':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+        '500':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+  /api/dataSources/hola/{name}:
+    get:
+      summary: Get a data source by name
+      description: >-
+        Returns a specific data source by searching for its name, ignoring case
+        and accents
+      tags:
+        - DataSources
+      parameters:
+        - type: string
+          minLength: 1
+          description: Name of the data source to search for
+          required: true
+          in: path
+          name: name
+      responses:
+        '200':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              id:
+                type: string
+                format: uuid
+              name:
+                type: string
+              sourceConfiguration:
+                type: object
+                required:
+                  - type
+                  - url
+                properties:
+                  type:
+                    type: string
+                    enum:
+                      - EU_LDT_DATA_PLATFORM
+                      - EU_LDT_USE_CASES_&_SCENARIOS
+                      - EXTERNAL
+                    description: Type of the data source
+                  url:
+                    type: string
+                    format: uri
+                    description: URL of the data source
+              securityConfiguration:
+                type: object
+                required:
+                  - type
+                  - clientId
+                  - clientSecret
+                properties:
+                  type:
+                    type: string
+                    enum:
+                      - EU_LDT_IDENTITY_MANAGEMENT
+                      - EXTERNAL_OAUTH2
+                    description: Type of security configuration
+                  authServer:
+                    type: string
+                    format: uri
+                    description: URL of the authentication server
+                  clientId:
+                    type: string
+                    description: Client ID for authentication
+                  clientSecret:
+                    type: string
+                    description: Client secret for authentication
         '404':
           description: Default Response
           schema:

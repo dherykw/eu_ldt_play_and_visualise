@@ -15,22 +15,28 @@ export const up = async ({ context }: { context: QueryInterface }) => {
   await context.dropTable('security_type');
   await context.dropTable('source_type');
 
-  // Create PostgreSQL enum types
-  await context.sequelize.query(`
-      CREATE TYPE "enum_security_type" AS ENUM(
-        ${Object.values(SecurityType)
-          .map((v) => `'${v}'`)
-          .join(', ')}
-      );
-    `);
+  const securityValues = Object.values(SecurityType)
+    .map((v) => `'${v}'`)
+    .join(', ');
+  const sourceValues = Object.values(SourceType)
+    .map((v) => `'${v}'`)
+    .join(', ');
 
-  await context.sequelize.query(`
-      CREATE TYPE "enum_source_type" AS ENUM(
-        ${Object.values(SourceType)
-          .map((v) => `'${v}'`)
-          .join(', ')}
-      );
-    `);
+  const createEnumSecuritySql = `
+    CREATE TYPE "enum_security_type" AS ENUM(
+      ${securityValues}
+    );
+  `.trim();
+
+  const createEnumSourceSql = `
+    CREATE TYPE "enum_source_type" AS ENUM(
+      ${sourceValues}
+    );
+  `.trim();
+
+  // Create PostgreSQL enum types
+  await context.sequelize.query(createEnumSecuritySql);
+  await context.sequelize.query(createEnumSourceSql);
 };
 
 export const down = async ({ context }: { context: QueryInterface }) => {

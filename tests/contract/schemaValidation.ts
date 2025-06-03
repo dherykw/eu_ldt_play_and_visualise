@@ -1,12 +1,16 @@
-import tv4 from 'tv4';
+import Ajv from 'ajv';
 
 export function validateSchema(data: any, schema: any) {
-    const result = tv4.validateMultiple(data, schema, true, true);
-    if (!result.valid) {
+    const ajv = new Ajv({ allErrors: true });
+    const validate = ajv.compile(schema);
+    const valid = validate(data);
+
+    if (!valid) {
         const errors: string[] = [];
-        result.errors.forEach((errorLine: any) => {
-            errors.push(`Path: ${errorLine.dataPath} => ${errorLine.message}`)
-        })
+        validate.errors?.forEach((errorLine) => {
+            const path = errorLine.instancePath || '';
+            errors.push(`Path: ${path} => ${errorLine.message}`);
+        });
         return 'Schema validation failed \n' + errors.join('\n');
     }
 }

@@ -12,9 +12,9 @@ const Sidebar = function sidebar() {
   const { t } = useTranslation();
 
   return (
-    <nav className="sidebar" data-testid="sidebar">
+    <nav className="sidebar">
       <NavLink to="/dashboard" className={({ isActive }) => (isActive ? 'active-link' : '')}>
-        <div className="item" data-testid="dashboard-sidebar-link">
+        <div className="item">
           <div className="icon-container">
             <HomeOutlinedIcon />
           </div>
@@ -26,7 +26,7 @@ const Sidebar = function sidebar() {
         to={APP_ROUTES.DATASOURCES}
         className={({ isActive }) => (isActive ? 'active-link' : '')}
       >
-        <div className="item" data-testid="datasources-sidebar-link">
+        <div className="item">
           <div className="icon-container">
             <WidgetsOutlinedIcon />
           </div>
@@ -35,7 +35,7 @@ const Sidebar = function sidebar() {
       </NavLink>
 
       <NavLink to="/layout" className={({ isActive }) => (isActive ? 'active-link' : '')}>
-        <div className="item" data-testid="layout-sidebar-link">
+        <div className="item">
           <div className="icon-container">
             <WidgetsOutlinedIcon />
           </div>
@@ -44,7 +44,7 @@ const Sidebar = function sidebar() {
       </NavLink>
 
       <NavLink to="/apps" className={({ isActive }) => (isActive ? 'active-link' : '')}>
-        <div className="item" data-testid="apps-sidebar-link">
+        <div className="item">
           <div className="icon-container">
             <DataSaverOffOutlinedIcon />
           </div>
@@ -53,7 +53,7 @@ const Sidebar = function sidebar() {
       </NavLink>
 
       <NavLink to="/assets" className={({ isActive }) => (isActive ? 'active-link' : '')}>
-        <div className="item" data-testid="assets-sidebar-link">
+        <div className="item">
           <div className="icon-container">
             <AddChartOutlinedIcon />
           </div>
@@ -62,7 +62,7 @@ const Sidebar = function sidebar() {
       </NavLink>
 
       <NavLink to="/log-revision" className={({ isActive }) => (isActive ? 'active-link' : '')}>
-        <div className="item" data-testid="log_revision-sidebar-link">
+        <div className="item">
           <div className="icon-container">
             <ViewInArOutlinedIcon />
           </div>

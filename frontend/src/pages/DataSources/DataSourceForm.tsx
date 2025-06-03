@@ -142,8 +142,7 @@ function DataSourceForm({
 
   return (
     <Box component="form" onSubmit={handleSubmit(handleFormSubmit)} data-testid="data-source-form">
-      <Accordion sx={accordionStyles} defaultExpanded
-                 data-testid="data-source-information">
+      <Accordion sx={accordionStyles} defaultExpanded>
         <AccordionSummary expandIcon={<ExpandMoreIcon />}>
           <Typography>Data Source Information</Typography>
         </AccordionSummary>

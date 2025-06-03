@@ -11,6 +11,7 @@ import {
   getDataSourceByIdService,
   getDataSourceByNameService,
   listDataSourcesService,
+  updateDataSourceService,
 } from '../../../src/services/data-source.service';
 import { SecurityType, SourceType } from '../../../src/types/dataSource.types';
 
@@ -20,6 +21,7 @@ vi.mock('../../../src/models/dataSource.model', () => ({
     findAll: vi.fn(),
     findByPk: vi.fn(),
     findOne: vi.fn(),
+    update: vi.fn(),
   },
 }));
 
@@ -40,6 +42,7 @@ vi.mock('../../../src/models/sourceConfiguration.model', () => ({
     create: vi.fn(),
     findOne: vi.fn(),
     destroy: vi.fn(),
+    update: vi.fn(),
   },
 }));
 
@@ -48,6 +51,7 @@ vi.mock('../../../src/models/securityConfiguration.model', () => ({
     create: vi.fn(),
     findOne: vi.fn(),
     destroy: vi.fn(),
+    update: vi.fn(),
   },
 }));
 
@@ -846,5 +850,156 @@ describe('data-source.service', () => {
       expect(DataSource.findOne).toHaveBeenCalled();
       expect(result).toBeNull();
     });
+  });
+
+  describe('updateDataSourceService', () => {
+    it('should throw if dataSourceId is missing', async () => {
+      await expect(
+        updateDataSourceService(undefined as any, {} as any)
+      ).rejects.toThrow('dataSourceId is required');
+    });
+
+    it('should return null if data source does not exist', async () => {
+      vi.mocked(DataSource.findByPk).mockResolvedValue(null);
+
+      const result = await updateDataSourceService(
+        'non-existent-id',
+        {} as any
+      );
+
+      expect(DataSource.findByPk).toHaveBeenCalledWith('non-existent-id');
+      expect(result).toBeNull();
+    });
+
+    it('should update sourceConfiguration if provided in body', async () => {
+      const dataSourceId = 'test-id';
+      const body = {
+        sourceConfiguration: { type: 'EXTERNAL', url: 'http://test.com' },
+      };
+
+      (DataSource.findByPk as any).mockResolvedValue({
+        dataValues: { id: dataSourceId },
+        Municipalities: [],
+        DataLayers: [],
+      });
+
+      const mockSourceConfigUpdate = vi
+        .spyOn(SourceConfiguration, 'update')
+        .mockResolvedValue([1] as any);
+
+      vi.spyOn(
+        { getDataSourceByIdService },
+        'getDataSourceByIdService'
+      ).mockResolvedValue({ id: dataSourceId });
+
+      await updateDataSourceService(dataSourceId, body as any);
+
+      expect(mockSourceConfigUpdate).toHaveBeenCalledWith(
+        {
+          source_type_id: body.sourceConfiguration.type,
+          url: body.sourceConfiguration.url,
+        },
+        { where: { datasource_id: dataSourceId } }
+      );
+    });
+
+    it('should update securityConfiguration if provided in body', async () => {
+      const dataSourceId = 'test-id';
+      const body = {
+        securityConfiguration: {
+          type: 'EXTERNAL_OAUTH2',
+          clientId: 'client',
+          clientSecret: 'secret',
+          authServer: 'auth',
+        },
+      };
+
+      (DataSource.findByPk as any).mockResolvedValue({
+        dataValues: { id: dataSourceId },
+        Municipalities: [],
+        DataLayers: [],
+      });
+
+      const mockSecurityConfigUpdate = vi
+        .spyOn(SecurityConfiguration, 'update')
+        .mockResolvedValue([1] as any);
+
+      vi.spyOn(
+        { getDataSourceByIdService },
+        'getDataSourceByIdService'
+      ).mockResolvedValue({ id: dataSourceId });
+
+      await updateDataSourceService(dataSourceId, body as any);
+
+      expect(mockSecurityConfigUpdate).toHaveBeenCalledWith(
+        {
+          security_type_id: body.securityConfiguration.type,
+          client_id: body.securityConfiguration.clientId,
+          client_secret: body.securityConfiguration.clientSecret,
+          auth_server: body.securityConfiguration.authServer,
+        },
+        { where: { datasource_id: dataSourceId } }
+      );
+    });
+
+    it('should return the updated data source from getDataSourceByIdService', async () => {
+      const dataSourceId = 'test-id';
+      const body = { name: 'Updated Name' };
+      const updatedDataSource = {
+        id: dataSourceId,
+        name: 'Updated Name',
+        sourceConfiguration: { type: undefined, url: '' },
+        securityConfiguration: {
+          type: undefined,
+          authServer: '',
+          clientId: '',
+          clientSecret: '',
+        },
+        municipalities: [],
+        dataLayers: [],
+      };
+
+      (DataSource.findByPk as any).mockResolvedValue({
+        dataValues: { id: dataSourceId, name: body.name },
+        Municipalities: [],
+        DataLayers: [],
+      });
+
+      (DataSource.update as any).mockResolvedValue([1]);
+
+      vi.spyOn(
+        { getDataSourceByIdService },
+        'getDataSourceByIdService'
+      ).mockResolvedValue(updatedDataSource);
+
+      const result = await updateDataSourceService(dataSourceId, body as any);
+
+      expect(result).toEqual(updatedDataSource);
+    });
+
+    // it('should update name if provided in body', async () => {
+    //   const dataSourceId = 'test-id';
+    //   const body = { name: 'Updated Name' };
+
+    //   // Mock de DataSource
+    //   vi.spyOn(DataSource, 'findByPk').mockResolvedValue({
+    //     dataValues: { id: dataSourceId },
+    //   });
+    //   vi.spyOn(DataSource, 'update').mockResolvedValue([1]);
+
+    //   // Mock getDataSourceByIdService para evitar dependencias externas
+    //   vi.spyOn(
+    //     require('../../../src/services/data-source.service'),
+    //     'getDataSourceByIdService'
+    //   ).mockResolvedValue({ id: dataSourceId, name: body.name });
+
+    //   const result = await updateDataSourceService(dataSourceId, body as any);
+
+    //   expect(DataSource.update).toHaveBeenCalledWith(
+    //     { name: body.name },
+    //     { where: { id: dataSourceId } }
+    //   );
+    //   expect(result).toEqual({ id: dataSourceId, name: body.name });
+    // });
   });
 });

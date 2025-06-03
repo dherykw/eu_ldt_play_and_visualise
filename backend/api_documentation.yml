@@ -798,6 +798,8 @@ paths:
                 type: string
               details:
                 type: string
+              message:
+                type: string
             required:
               - error
         '404':
@@ -809,6 +811,8 @@ paths:
                 type: string
               details:
                 type: string
+              message:
+                type: string
             required:
               - error
         '500':
@@ -819,6 +823,8 @@ paths:
               error:
                 type: string
               details:
+                type: string
+              message:
                 type: string
             required:
               - error
@@ -859,6 +865,8 @@ paths:
                 type: string
               details:
                 type: string
+              message:
+                type: string
             required:
               - error
         '404':
@@ -870,6 +878,8 @@ paths:
                 type: string
               details:
                 type: string
+              message:
+                type: string
             required:
               - error
         '500':
@@ -880,6 +890,8 @@ paths:
               error:
                 type: string
               details:
+                type: string
+              message:
                 type: string
             required:
               - error
@@ -938,16 +950,6 @@ paths:
                   clientSecret:
                     type: string
                     description: Client secret for authentication
-              municipalities:
-                type: array
-                items:
-                  type: string
-                description: List of municipality IDs to associate with the data source
-              dataLayers:
-                type: array
-                items:
-                  type: string
-                description: List of data layer IDs to associate with the data source
         - type: string
           format: uuid
           description: ID of the data source to update
@@ -1014,6 +1016,8 @@ paths:
                 type: string
               details:
                 type: string
+              message:
+                type: string
             required:
               - error
         '404':
@@ -1025,6 +1029,8 @@ paths:
                 type: string
               details:
                 type: string
+              message:
+                type: string
             required:
               - error
         '500':
@@ -1035,6 +1041,8 @@ paths:
               error:
                 type: string
               details:
+                type: string
+              message:
                 type: string
             required:
               - error
@@ -1113,6 +1121,8 @@ paths:
                 type: string
               details:
                 type: string
+              message:
+                type: string
             required:
               - error
         '500':
@@ -1123,6 +1133,8 @@ paths:
               error:
                 type: string
               details:
+                type: string
+              message:
                 type: string
             required:
               - error

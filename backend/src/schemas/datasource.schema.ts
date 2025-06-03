@@ -70,6 +70,7 @@ export const errorResponseSchema = {
   properties: {
     error: { type: 'string' },
     details: { type: 'string' },
+    message: { type: 'string' },
   },
   required: ['error'],
 };
@@ -195,17 +196,6 @@ export const updateDataSourceSchema: FastifySchema = {
       },
       sourceConfiguration: sourceConfigurationSchema,
       securityConfiguration: securityConfigurationSchema,
-      municipalities: {
-        type: 'array',
-        items: { type: 'string' },
-        description:
-          'List of municipality IDs to associate with the data source',
-      },
-      dataLayers: {
-        type: 'array',
-        items: { type: 'string' },
-        description: 'List of data layer IDs to associate with the data source',
-      },
     },
   },
   response: {

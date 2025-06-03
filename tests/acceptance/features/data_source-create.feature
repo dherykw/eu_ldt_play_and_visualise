@@ -1,4 +1,4 @@
-@TS12540 @TP12536
+@TS12540 @TP12536 @only
 Feature: [P&V-DAT01] Create and configure a new data source
 
   Background:

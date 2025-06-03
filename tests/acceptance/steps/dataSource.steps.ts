@@ -1,8 +1,7 @@
-import { Given, When, Then, Before } from '../support/hooks'
-import { DataSourcePage } from "./pageObject/dataSource.page";
+import { Given, When, Then, Before } from "../support/hooks";
+import { DataTable } from "playwright-bdd";
+import { DataSourceConfiguration, DataSourcePage } from "./pageObject/dataSource.page";
 import { blockResponses } from "../support/commonFunctions";
-
-
 
 let dataSourcePage: DataSourcePage;
 
@@ -18,15 +17,15 @@ Then("a form to add a new data source is displayed", async ({}) => {
   await dataSourcePage.dataSourcePageDisplayed();
 });
 
-When("I filled required fields for data source:", async ({ page }, dataTable: DataTable) => {
-  await dataSourcePage.fillDataSourceForm(dataTable.hashes()[0]);
+When("I filled required fields for data source:", async ({}, dataTable: DataTable) => {
+  await dataSourcePage.fillDataSourceForm(dataTable.hashes()[0] as unknown as DataSourceConfiguration);
 });
 
-Then("new {string} data source is displayed in list", async ({ page }, name: string) => {
-  await dataSourcePage.verifyDataSourceInList(name);
+Then("new {string} data source is( not) displayed in list", async ({ $step }, name: string) => {
+  await dataSourcePage.verifyDataSourceInList(name, !$step.title.includes(" not"));
 });
 
-When("I open more {string} data source", async ({ page }, name: string) => {
+When("I open more {string} data source", async ({}, name: string) => {
   await dataSourcePage.openMoreDataSource(name);
 });
 

@@ -51,7 +51,7 @@ export default defineConfig({
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
   },
-
+  globalTeardown: '../tests/acceptance/support/globalTeardown.ts',
   /* Configure projects for major browsers */
   projects: [
     {

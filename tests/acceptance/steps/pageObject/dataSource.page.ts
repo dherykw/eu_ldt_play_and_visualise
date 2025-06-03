@@ -1,7 +1,7 @@
 import { Locator, Page, expect } from "@playwright/test";
 import { CommonPage } from "./common.page";
 
-interface DataSourceConfiguration {
+export interface DataSourceConfiguration {
   Name: string;
   "Source Configuration Type": string;
   "Source Configuration Url": string;
@@ -19,6 +19,7 @@ export class DataSourcePage extends CommonPage {
   readonly securityConfigurationType: Locator;
   readonly securityConfigurationServer: Locator;
   readonly securityConfigurationClientId: Locator;
+  readonly clearButton: (label: string) => Locator;
 
   constructor(page: Page) {
     super(page);
@@ -29,6 +30,8 @@ export class DataSourcePage extends CommonPage {
     this.securityConfigurationType = this.page.getByRole("combobox", { name: "Security Type" });
     this.securityConfigurationServer = this.securityConfiguration.getByLabel("Server");
     this.securityConfigurationClientId = this.securityConfiguration.getByLabel("Client ID");
+    this.clearButton = (label: string) => this.page.getByLabel(label)
+      .getByTitle("clear");
 
   }
 
@@ -45,6 +48,12 @@ export class DataSourcePage extends CommonPage {
         .click();
       await this.page.getByRole("option", { name: type })
         .click();
+    } else {
+      if (await this.clearButton("Source Type")
+        .isVisible()) {
+        await this.clearButton("Source Type")
+          .click();
+      }
     }
     await this.page.getByRole("textbox", { name: "Source URL" })
       .fill(sourceUrl);
@@ -55,6 +64,12 @@ export class DataSourcePage extends CommonPage {
       await this.securityConfigurationType.click();
       await this.page.getByRole("option", { name: type })
         .click();
+    } else {
+      if (await this.clearButton("Security Type")
+        .isVisible()) {
+        await this.clearButton("Security Type")
+          .click();
+      }
     }
     await this.page.getByRole("textbox", { name: "Auth Server" })
       .fill(server);
@@ -69,10 +84,17 @@ export class DataSourcePage extends CommonPage {
     await this.fillSecurityConfigurationDetails(data["Security Configuration Type"], data["Auth Server"], data["Client ID"], data["Client Secret"]);
   }
 
-  async verifyDataSourceInList(name: string) {
-    await expect(this.page.getByRole("gridcell", { name })
-      .first())
-      .toBeVisible();
+  async verifyDataSourceInList(name: string, visible: boolean = true) {
+    if (visible) {
+      await expect(this.page.getByRole("gridcell", { name })
+        .first())
+        .toBeVisible();
+    } else {
+      await expect(this.page.getByRole("gridcell", { name })
+        .first())
+        .not
+        .toBeVisible();
+    }
   }
 
   async openMoreDataSource(name: string) {
@@ -88,10 +110,11 @@ export class DataSourcePage extends CommonPage {
       await expect(this.page.getByRole("row")
         .filter({ hasText: name }))
         .toBeVisible();
-    }else{
+    } else {
       await expect(this.page.getByRole("row")
         .filter({ hasText: name }))
-        .not.toBeVisible();
+        .not
+        .toBeVisible();
     }
   }
 }

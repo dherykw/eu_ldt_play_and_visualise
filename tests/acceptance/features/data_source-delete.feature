@@ -4,7 +4,6 @@ Feature: [P&V-DAT03] Delete a data source
   Background:
     Given I am logged in as admin
     And I navigate to "Data Source"
-#    And I set data source mock
 
   @TC12586 @admin
   Scenario: P&V-DAT03-FTC01 - The system successfully deleted the data source

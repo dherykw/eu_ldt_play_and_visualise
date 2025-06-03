@@ -4,6 +4,7 @@ import {
   getDataSourceByNameSchema,
   listResponseSchema,
   singleResponseSchema,
+  updateDataSourceSchema,
 } from '@schemas/datasource.schema';
 import { FastifyInstance } from 'fastify';
 import {
@@ -12,6 +13,7 @@ import {
   getDataSourceById,
   getDataSourceByName,
   listDataSources,
+  updateDataSource,
 } from '../controllers/datasource.controller';
 import { DataSourceRoute } from '../types/dataSource.types';
 
@@ -71,11 +73,21 @@ export async function datasourceRoutes(server: FastifyInstance) {
     deleteDataSource
   );
 
-  server.get(
-    '/dataSources/hola/:name',
+  server.get<{ Params: { name: string } }>(
+    '/dataSources/name/:name',
     {
+      preHandler: [server.authorizeRoles(['Admin'])],
       schema: getDataSourceByNameSchema,
     },
     getDataSourceByName
+  );
+
+  server.put<DataSourceRoute>(
+    '/dataSources/:dataSourceId',
+    {
+      preHandler: [server.authorizeRoles(['Admin'])],
+      schema: updateDataSourceSchema,
+    },
+    updateDataSource
   );
 }

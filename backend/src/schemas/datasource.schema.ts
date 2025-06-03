@@ -169,3 +169,49 @@ export const getDataSourceByNameSchema: FastifySchema = {
     500: errorResponseSchema,
   },
 };
+
+export const updateDataSourceSchema: FastifySchema = {
+  tags: ['DataSources'],
+  summary: 'Update a data source',
+  description: 'Updates an existing data source by its ID',
+  params: {
+    type: 'object',
+    required: ['dataSourceId'],
+    properties: {
+      dataSourceId: {
+        type: 'string',
+        format: 'uuid',
+        description: 'ID of the data source to update',
+      },
+    },
+  },
+  body: {
+    type: 'object',
+    properties: {
+      name: {
+        type: 'string',
+        minLength: 1,
+        description: 'Name of the data source',
+      },
+      sourceConfiguration: sourceConfigurationSchema,
+      securityConfiguration: securityConfigurationSchema,
+      municipalities: {
+        type: 'array',
+        items: { type: 'string' },
+        description:
+          'List of municipality IDs to associate with the data source',
+      },
+      dataLayers: {
+        type: 'array',
+        items: { type: 'string' },
+        description: 'List of data layer IDs to associate with the data source',
+      },
+    },
+  },
+  response: {
+    200: singleResponseSchema,
+    400: errorResponseSchema,
+    404: errorResponseSchema,
+    500: errorResponseSchema,
+  },
+};

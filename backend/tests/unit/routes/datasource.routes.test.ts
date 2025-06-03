@@ -203,17 +203,17 @@ describe('datasourceRoutes', () => {
     expect(controller.deleteDataSource).toHaveBeenCalledOnce();
   });
 
-  it('GET /dataSources/hola/:name should return one', async () => {
+  it('GET /dataSources/name/:name should return one', async () => {
     const dataSourceName = 'TestName';
     const res = await app.inject({
       method: 'GET',
-      url: `/dataSources/hola/${dataSourceName}`,
+      url: `/dataSources/name/${dataSourceName}`,
       headers: {
         authorization: 'Bearer fake-token',
       },
     });
     console.log(
-      'GET /dataSources/hola/:name response:',
+      'GET /dataSources/name/:name response:',
       res.statusCode,
       res.body
     );
@@ -331,11 +331,11 @@ describe('datasourceRoutes (unauthorized)', () => {
     expect(controller.deleteDataSource).not.toHaveBeenCalled();
   });
 
-  it('GET /dataSources/hola/:name should return one (no auth required)', async () => {
+  it('GET /dataSources/name/:name should return one (no auth required)', async () => {
     const dataSourceName = 'TestName';
     const res = await app.inject({
       method: 'GET',
-      url: `/dataSources/hola/${dataSourceName}`,
+      url: `/dataSources/name/${dataSourceName}`,
       headers: { authorization: 'Bearer fake-token' },
     });
 

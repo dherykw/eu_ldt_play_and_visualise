@@ -6,6 +6,7 @@ import {
   getDataSourceByIdService,
   getDataSourceByNameService,
   listDataSourcesService,
+  updateDataSourceService,
 } from '../services/data-source.service';
 import { DataSourceBody, DataSourceParams } from '../types/dataSource.types';
 
@@ -136,6 +137,34 @@ export const getDataSourceByName = async (
     }
     return res.status(500).send({
       error: 'Error fetching data source by name',
+      details: error instanceof Error ? error.message : 'Unknown error',
+    });
+  }
+};
+
+export const updateDataSource = async (
+  req: FastifyRequest<{ Params: DataSourceParams; Body: DataSourceBody }>,
+  res: FastifyReply
+): Promise<void> => {
+  const t = await DataSource.sequelize?.transaction();
+
+  try {
+    const { dataSourceId } = req.params;
+    if (!dataSourceId) {
+      return res.status(400).send({ error: 'dataSourceId is required' });
+    }
+
+    const updated = await updateDataSourceService(dataSourceId, req.body);
+
+    if (!updated) {
+      return res.status(404).send({ error: 'Data source not found' });
+    }
+
+    return res.status(200).send(updated);
+  } catch (error) {
+    await t?.rollback();
+    return res.status(500).send({
+      error: 'Error updating data source',
       details: error instanceof Error ? error.message : 'Unknown error',
     });
   }

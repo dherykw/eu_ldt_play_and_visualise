@@ -160,8 +160,7 @@ function DataSourceForm({
         </Box>
       </Accordion>
 
-      <Accordion sx={accordionStyles} defaultExpanded
-                 data-testid="data-source-configuration">
+      <Accordion sx={accordionStyles} defaultExpanded>
         <AccordionSummary expandIcon={<ExpandMoreIcon />}>
           <Typography>Source Configuration</Typography>
         </AccordionSummary>

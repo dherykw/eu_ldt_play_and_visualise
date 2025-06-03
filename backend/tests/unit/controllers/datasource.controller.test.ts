@@ -6,6 +6,7 @@ import {
   getDataSourceById,
   getDataSourceByName,
   listDataSources,
+  updateDataSource,
 } from '../../../src/controllers/datasource.controller';
 import { DataSource } from '../../../src/models/dataSource.model';
 import {
@@ -14,6 +15,7 @@ import {
   getDataSourceByIdService,
   getDataSourceByNameService,
   listDataSourcesService,
+  updateDataSourceService,
 } from '../../../src/services/data-source.service';
 import {
   DataSourceBody,
@@ -29,6 +31,7 @@ vi.mock('../../../src/services/data-source.service', () => ({
   getDataSourceByIdService: vi.fn(),
   getDataSourceByNameService: vi.fn(),
   deleteDataSourceService: vi.fn(),
+  updateDataSourceService: vi.fn(),
 }));
 
 // Mock the Sequelize transaction
@@ -570,6 +573,227 @@ describe('datasource.controller', () => {
         error: 'Error fetching data source by name',
         details: 'Database error',
       });
+    });
+  });
+
+  describe('updateDataSource', () => {
+    it('should update a data source and return 200', async () => {
+      const mockBody: DataSourceBody = {
+        name: 'UpdatedSource',
+        sourceConfiguration: {
+          type: SourceType.EXTERNAL,
+          url: 'https://updated.example.com',
+        },
+        securityConfiguration: {
+          type: SecurityType.EXTERNAL_OAUTH2,
+          clientId: 'newClient123',
+          clientSecret: 'newSecret123',
+          authServer: 'https://newauth.example.com',
+        },
+        municipalities: ['mun1', 'mun2'],
+        dataLayers: ['layer1'],
+      };
+      const mockResponse = {
+        id: '123e4567-e89b-12d3-a456-426614174000',
+        name: 'UpdatedSource',
+        sourceConfiguration: mockBody.sourceConfiguration,
+        securityConfiguration: mockBody.securityConfiguration,
+        municipalities: mockBody.municipalities,
+        dataLayers: mockBody.dataLayers,
+      };
+      const mockRequest: FastifyRequest<{
+        Params: DataSourceParams;
+        Body: DataSourceBody;
+      }> = {
+        params: { dataSourceId: '123e4567-e89b-12d3-a456-426614174000' },
+        body: mockBody,
+      } as FastifyRequest<{ Params: DataSourceParams; Body: DataSourceBody }>;
+
+      vi.mocked(updateDataSourceService).mockResolvedValue(mockResponse);
+
+      await updateDataSource(mockRequest, mockReply);
+
+      expect(updateDataSourceService).toHaveBeenCalledWith(
+        '123e4567-e89b-12d3-a456-426614174000',
+        mockBody
+      );
+      expect(mockReply.status).toHaveBeenCalledWith(200);
+      expect(mockReply.send).toHaveBeenCalledWith(mockResponse);
+    });
+
+    it('should return 400 if dataSourceId is missing', async () => {
+      const mockBody: DataSourceBody = {
+        name: 'UpdatedSource',
+        sourceConfiguration: {
+          type: SourceType.EXTERNAL,
+          url: 'https://updated.example.com',
+        },
+        securityConfiguration: {
+          type: SecurityType.EXTERNAL_OAUTH2,
+          clientId: 'newClient123',
+          clientSecret: 'newSecret123',
+          authServer: 'https://newauth.example.com',
+        },
+      };
+      const mockRequest: FastifyRequest<{
+        Params: DataSourceParams;
+        Body: DataSourceBody;
+      }> = {
+        params: {} as DataSourceParams,
+        body: mockBody,
+      } as FastifyRequest<{ Params: DataSourceParams; Body: DataSourceBody }>;
+
+      await updateDataSource(mockRequest, mockReply);
+
+      expect(mockReply.status).toHaveBeenCalledWith(400);
+      expect(mockReply.send).toHaveBeenCalledWith({
+        error: 'dataSourceId is required',
+      });
+      expect(updateDataSourceService).not.toHaveBeenCalled();
+    });
+
+    it('should return 400 if dataSourceId is empty', async () => {
+      const mockBody: DataSourceBody = {
+        name: 'UpdatedSource',
+        sourceConfiguration: {
+          type: SourceType.EXTERNAL,
+          url: 'https://updated.example.com',
+        },
+        securityConfiguration: {
+          type: SecurityType.EXTERNAL_OAUTH2,
+          clientId: 'newClient123',
+          clientSecret: 'newSecret123',
+          authServer: 'https://newauth.example.com',
+        },
+      };
+      const mockRequest: FastifyRequest<{
+        Params: DataSourceParams;
+        Body: DataSourceBody;
+      }> = {
+        params: { dataSourceId: '' },
+        body: mockBody,
+      } as FastifyRequest<{ Params: DataSourceParams; Body: DataSourceBody }>;
+
+      await updateDataSource(mockRequest, mockReply);
+
+      expect(mockReply.status).toHaveBeenCalledWith(400);
+      expect(mockReply.send).toHaveBeenCalledWith({
+        error: 'dataSourceId is required',
+      });
+      expect(updateDataSourceService).not.toHaveBeenCalled();
+    });
+
+    it('should return 404 if data source is not found', async () => {
+      const mockBody: DataSourceBody = {
+        name: 'UpdatedSource',
+        sourceConfiguration: {
+          type: SourceType.EXTERNAL,
+          url: 'https://updated.example.com',
+        },
+        securityConfiguration: {
+          type: SecurityType.EXTERNAL_OAUTH2,
+          clientId: 'newClient123',
+          clientSecret: 'newSecret123',
+          authServer: 'https://newauth.example.com',
+        },
+      };
+      const mockRequest: FastifyRequest<{
+        Params: DataSourceParams;
+        Body: DataSourceBody;
+      }> = {
+        params: { dataSourceId: '123e4567-e89b-12d3-a456-426614174000' },
+        body: mockBody,
+      } as FastifyRequest<{ Params: DataSourceParams; Body: DataSourceBody }>;
+
+      vi.mocked(updateDataSourceService).mockResolvedValue(null);
+
+      await updateDataSource(mockRequest, mockReply);
+
+      expect(updateDataSourceService).toHaveBeenCalledWith(
+        '123e4567-e89b-12d3-a456-426614174000',
+        mockBody
+      );
+      expect(mockReply.status).toHaveBeenCalledWith(404);
+      expect(mockReply.send).toHaveBeenCalledWith({
+        error: 'Data source not found',
+      });
+    });
+
+    it('should return 500 for unexpected errors', async () => {
+      const mockBody: DataSourceBody = {
+        name: 'UpdatedSource',
+        sourceConfiguration: {
+          type: SourceType.EXTERNAL,
+          url: 'https://updated.example.com',
+        },
+        securityConfiguration: {
+          type: SecurityType.EXTERNAL_OAUTH2,
+          clientId: 'newClient123',
+          clientSecret: 'newSecret123',
+          authServer: 'https://newauth.example.com',
+        },
+      };
+      const mockRequest: FastifyRequest<{
+        Params: DataSourceParams;
+        Body: DataSourceBody;
+      }> = {
+        params: { dataSourceId: '123e4567-e89b-12d3-a456-426614174000' },
+        body: mockBody,
+      } as FastifyRequest<{ Params: DataSourceParams; Body: DataSourceBody }>;
+
+      vi.mocked(updateDataSourceService).mockRejectedValue(
+        new Error('Database error')
+      );
+
+      await updateDataSource(mockRequest, mockReply);
+
+      expect(updateDataSourceService).toHaveBeenCalledWith(
+        '123e4567-e89b-12d3-a456-426614174000',
+        mockBody
+      );
+      expect(mockReply.status).toHaveBeenCalledWith(500);
+      expect(mockReply.send).toHaveBeenCalledWith({
+        error: 'Error updating data source',
+        details: 'Database error',
+      });
+    });
+
+    it('should handle partial updates and return 200', async () => {
+      const mockBody: DataSourceBody = {
+        name: 'UpdatedSource',
+      };
+      const mockResponse = {
+        id: '123e4567-e89b-12d3-a456-426614174000',
+        name: 'UpdatedSource',
+        sourceConfiguration: {
+          type: SourceType.EXTERNAL,
+          url: 'https://example.com',
+        },
+        securityConfiguration: {
+          type: SecurityType.EXTERNAL_OAUTH2,
+          clientId: 'client123',
+          clientSecret: 'secret123',
+          authServer: 'https://auth.example.com',
+        },
+      };
+      const mockRequest: FastifyRequest<{
+        Params: DataSourceParams;
+        Body: DataSourceBody;
+      }> = {
+        params: { dataSourceId: '123e4567-e89b-12d3-a456-426614174000' },
+        body: mockBody,
+      } as FastifyRequest<{ Params: DataSourceParams; Body: DataSourceBody }>;
+
+      vi.mocked(updateDataSourceService).mockResolvedValue(mockResponse);
+
+      await updateDataSource(mockRequest, mockReply);
+
+      expect(updateDataSourceService).toHaveBeenCalledWith(
+        '123e4567-e89b-12d3-a456-426614174000',
+        mockBody
+      );
+      expect(mockReply.status).toHaveBeenCalledWith(200);
+      expect(mockReply.send).toHaveBeenCalledWith(mockResponse);
     });
   });
 });

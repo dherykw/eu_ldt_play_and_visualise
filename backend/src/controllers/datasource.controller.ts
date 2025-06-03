@@ -146,8 +146,6 @@ export const updateDataSource = async (
   req: FastifyRequest<{ Params: DataSourceParams; Body: DataSourceBody }>,
   res: FastifyReply
 ): Promise<void> => {
-  const t = await DataSource.sequelize?.transaction();
-
   try {
     const { dataSourceId } = req.params;
     if (!dataSourceId) {
@@ -162,7 +160,6 @@ export const updateDataSource = async (
 
     return res.status(200).send(updated);
   } catch (error) {
-    await t?.rollback();
     return res.status(500).send({
       error: 'Error updating data source',
       details: error instanceof Error ? error.message : 'Unknown error',

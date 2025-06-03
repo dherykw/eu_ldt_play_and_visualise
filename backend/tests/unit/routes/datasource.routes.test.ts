@@ -73,6 +73,32 @@ vi.mock('../../../src/controllers/datasource.controller', () => {
         },
       });
     }),
+    updateDataSource: vi.fn((req, res) => {
+      console.log(
+        'updateDataSource mock called with id:',
+        req.params.dataSourceId,
+        'and body:',
+        req.body
+      );
+      if (!req.params.dataSourceId) {
+        return res.status(400).send({ error: 'dataSourceId is required' });
+      }
+      const updated = {
+        id: req.params.dataSourceId,
+        name: req.body.name || 'Test',
+        sourceConfiguration: req.body.sourceConfiguration || {
+          type: 'EXTERNAL',
+          url: 'https://example.com',
+        },
+        securityConfiguration: req.body.securityConfiguration || {
+          type: 'EXTERNAL_OAUTH2',
+          clientId: 'client123',
+          clientSecret: 'secret123',
+          authServer: 'https://auth.example.com',
+        },
+      };
+      return res.status(200).send(updated);
+    }),
   };
 });
 
@@ -231,6 +257,49 @@ describe('datasourceRoutes', () => {
       },
     });
   });
+
+  it('PUT /dataSources/:id should update', async () => {
+    const dataSourceId = '123e4567-e89b-12d3-a456-426614174000';
+    const payload = {
+      name: 'UpdatedSource',
+      sourceConfiguration: {
+        type: 'EXTERNAL',
+        url: 'https://updated.example.com',
+      },
+      securityConfiguration: {
+        type: 'EXTERNAL_OAUTH2',
+        clientId: 'newClient123',
+        clientSecret: 'newSecret123',
+        authServer: 'https://newauth.example.com',
+      },
+    };
+    const res = await app.inject({
+      method: 'PUT',
+      url: `/dataSources/${dataSourceId}`,
+      headers: {
+        authorization: 'Bearer fake-token',
+      },
+      payload,
+    });
+    console.log('PUT /dataSources/:id response:', res.statusCode, res.body);
+    expect(res.statusCode).toBe(200);
+    expect(controller.updateDataSource).toHaveBeenCalledOnce();
+    const body = JSON.parse(res.body);
+    expect(body).toMatchObject({
+      id: dataSourceId,
+      name: 'UpdatedSource',
+      sourceConfiguration: {
+        type: 'EXTERNAL',
+        url: 'https://updated.example.com',
+      },
+      securityConfiguration: {
+        type: 'EXTERNAL_OAUTH2',
+        clientId: 'newClient123',
+        clientSecret: 'newSecret123',
+        authServer: 'https://newauth.example.com',
+      },
+    });
+  });
 });
 
 describe('datasourceRoutes (unauthorized)', () => {
@@ -247,6 +316,7 @@ describe('datasourceRoutes (unauthorized)', () => {
     mocked.createDataSource.mockClear();
     mocked.deleteDataSource.mockClear();
     mocked.getDataSourceByName.mockClear();
+    mocked.updateDataSource.mockClear();
 
     app = buildTestApp(['User']);
     await app.ready();
@@ -331,7 +401,7 @@ describe('datasourceRoutes (unauthorized)', () => {
     expect(controller.deleteDataSource).not.toHaveBeenCalled();
   });
 
-  it('GET /dataSources/name/:name should return one (no auth required)', async () => {
+  it('GET /dataSources/name/:name should return 403', async () => {
     const dataSourceName = 'TestName';
     const res = await app.inject({
       method: 'GET',
@@ -339,18 +409,41 @@ describe('datasourceRoutes (unauthorized)', () => {
       headers: { authorization: 'Bearer fake-token' },
     });
 
-    expect(res.statusCode).toBe(200);
-    expect(controller.getDataSourceByName).toHaveBeenCalledOnce();
-    const body = JSON.parse(res.body);
-    expect(body).toMatchObject({
-      id: '123e4567-e89b-12d3-a456-426614174000',
-      name: dataSourceName,
-      sourceConfiguration: { type: 'EXTERNAL', url: 'https://example.com' },
+    expect(res.statusCode).toBe(403);
+    expect(res.json()).toEqual({
+      error: 'Forbidden: insufficient permissions',
+    });
+
+    expect(controller.getDataSourceByName).not.toHaveBeenCalled();
+  });
+
+  it('PUT /dataSources/:id should return 403', async () => {
+    const dataSourceId = '123e4567-e89b-12d3-a456-426614174000';
+    const payload = {
+      name: 'UpdatedSource',
+      sourceConfiguration: {
+        type: 'EXTERNAL',
+        url: 'https://updated.example.com',
+      },
       securityConfiguration: {
         type: 'EXTERNAL_OAUTH2',
-        clientId: 'client123',
-        clientSecret: 'secret123',
+        clientId: 'newClient123',
+        clientSecret: 'newSecret123',
+        authServer: 'https://newauth.example.com',
       },
+    };
+    const res = await app.inject({
+      method: 'PUT',
+      url: `/dataSources/${dataSourceId}`,
+      headers: { authorization: 'Bearer fake-token' },
+      payload,
     });
+
+    expect(res.statusCode).toBe(403);
+    expect(res.json()).toEqual({
+      error: 'Forbidden: insufficient permissions',
+    });
+
+    expect(controller.updateDataSource).not.toHaveBeenCalled();
   });
 });

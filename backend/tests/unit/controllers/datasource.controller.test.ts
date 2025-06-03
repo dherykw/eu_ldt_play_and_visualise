@@ -1,290 +1,297 @@
+import { FastifyReply, FastifyRequest } from 'fastify';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+  createDataSource,
+  deleteDataSource,
+  getDataSourceById,
+  getDataSourceByName,
+  listDataSources,
+} from '../../../src/controllers/datasource.controller';
 import { DataSource } from '../../../src/models/dataSource.model';
-import { Municipality } from '../../../src/models/municipality.model';
-import { DataLayer } from '../../../src/models/dataLayer.model';
-import { SourceConfiguration } from '../../../src/models/sourceConfiguration.model';
-import { SecurityConfiguration as SecurityConfigModel } from '../../../src/models/securityConfiguration.model';
-import { Model } from 'sequelize';
+import {
+  createDataSourceService,
+  deleteDataSourceService,
+  getDataSourceByIdService,
+  getDataSourceByNameService,
+  listDataSourcesService,
+} from '../../../src/services/data-source.service';
+import {
+  DataSourceBody,
+  DataSourceParams,
+  SecurityType,
+  SourceType,
+} from '../../../src/types/dataSource.types';
 
-type DataSourceType = InstanceType<typeof DataSource>;
-type MunicipalityType = InstanceType<typeof Municipality>;
-type DataLayerType = InstanceType<typeof DataLayer>;
-import { createDataSource, listDataSources } from '../../../src/controllers/datasource.controller';
-import { SourceType, SecurityType } from '../../../src/types/dataSource.types';
-import { FastifyRequest, FastifyReply } from 'fastify';
-import { beforeEach, afterEach, beforeAll, afterAll, describe, expect, it, vi, MockedFunction } from 'vitest';
+// Mock the service layer
+vi.mock('../../../src/services/data-source.service', () => ({
+  createDataSourceService: vi.fn(),
+  listDataSourcesService: vi.fn(),
+  getDataSourceByIdService: vi.fn(),
+  getDataSourceByNameService: vi.fn(),
+  deleteDataSourceService: vi.fn(),
+}));
 
-describe('DataSource Controller', () => {
-  let mockRequest: Partial<FastifyRequest>;
-  let mockReply: {
-    status: MockedFunction<FastifyReply['status']>;
-    send: MockedFunction<FastifyReply['send']>;
+// Mock the Sequelize transaction
+vi.mock('../../../src/models/dataSource.model', () => ({
+  DataSource: {
+    sequelize: {
+      transaction: vi.fn(),
+    },
+  },
+}));
+
+describe('datasource.controller', () => {
+  let mockReply: FastifyReply;
+  let mockTransaction: {
+    commit: () => Promise<void>;
+    rollback: () => Promise<void>;
   };
-  let mockDataSourceCreate: any;
-  let mockFindAll: any;
-  let mockTransaction: any;
-  let originalSequelize: any;
-
-  beforeAll(() => {
-    // Save the original sequelize property
-    originalSequelize = Object.getOwnPropertyDescriptor(DataSource, 'sequelize');
-    
-    // Mock DataSource.sequelize with proper typing
-    Object.defineProperty(DataSource, 'sequelize', {
-      get: vi.fn(() => ({
-        transaction: vi.fn().mockResolvedValue(mockTransaction),
-        query: vi.fn(),
-        close: vi.fn(),
-      })),
-      set: vi.fn(),
-      configurable: true, // Allow redefinition in tests if needed
-    });
-  });
-
-  afterAll(() => {
-    // Restore the original sequelize property
-    if (originalSequelize) {
-      Object.defineProperty(DataSource, 'sequelize', originalSequelize);
-    } else {
-      delete (DataSource as any).sequelize;
-    }
-  });
 
   beforeEach(() => {
-    // Mock Fastify reply methods
+    // Reset mocks before each test
+    vi.clearAllMocks();
+
+    // Mock FastifyReply with proper chaining
     mockReply = {
       status: vi.fn().mockReturnThis(),
       send: vi.fn().mockReturnThis(),
-    };
+      code: vi.fn().mockReturnThis(),
+    } as unknown as FastifyReply;
 
-    // Mock transaction
+    // Mock transaction object
     mockTransaction = {
       commit: vi.fn().mockResolvedValue(undefined),
       rollback: vi.fn().mockResolvedValue(undefined),
     };
-
-    // Mock DataSource model methods
-    mockDataSourceCreate = vi.spyOn(DataSource, 'create');
-    mockFindAll = vi.spyOn(DataSource, 'findAll');
-
-    // Reset the sequelize mock implementation
-    const sequelizeMock = {
-      transaction: vi.fn().mockResolvedValue(mockTransaction),
-      query: vi.fn(),
-      close: vi.fn(),
-    };
-    
-    // Update the mock implementation
-    (Object.getOwnPropertyDescriptor(DataSource, 'sequelize')?.get as any)?.mockImplementation(
-      () => sequelizeMock
+    vi.mocked(DataSource.sequelize!.transaction).mockResolvedValue(
+      mockTransaction
     );
-
-    // Mock SourceConfigModel.create
-    vi.spyOn(SourceConfiguration, 'create').mockResolvedValue({
-      datasource_id: 'test-datasource-id',
-      source_type_id: SourceType.EXTERNAL,
-      url: 'http://test.com/api',
-    } as any);
-
-    // Mock SecurityConfigModel.create
-    vi.spyOn(SecurityConfigModel, 'create').mockResolvedValue({
-      datasource_id: 'test-datasource-id',
-      security_type_id: SecurityType.EXTERNAL_OAUTH2,
-      client_id: 'test-client-id',
-      client_secret: 'test-client-secret',
-      auth_server: 'http://auth.test.com',
-    } as any);
   });
 
   afterEach(() => {
-    vi.clearAllMocks();
-    vi.restoreAllMocks();
-    
-    // Reset the transaction mock
-    mockTransaction.commit.mockClear();
-    mockTransaction.rollback.mockClear();
+    vi.resetAllMocks();
   });
 
   describe('createDataSource', () => {
-    const validRequest = {
-      body: {
-        name: 'Test DataSource',
+    it('should create a data source and return 201', async () => {
+      const mockBody: DataSourceBody = {
+        name: 'TestSource',
         sourceConfiguration: {
           type: SourceType.EXTERNAL,
-          url: 'http://test.com/api',
+          url: 'https://example.com',
         },
         securityConfiguration: {
           type: SecurityType.EXTERNAL_OAUTH2,
-          authServer: 'http://auth.test.com',
-          clientId: 'test-client-id',
-          clientSecret: 'test-client-secret',
+          clientId: 'client123',
+          clientSecret: 'secret123',
+          authServer: 'https://auth.example.com',
         },
-      },
-    };
+        municipalities: ['mun1', 'mun2'],
+        dataLayers: ['layer1'],
+      };
+      const mockResponse = {
+        id: '123e4567-e89b-12d3-a456-426614174000',
+        name: 'TestSource',
+        sourceConfiguration: mockBody.sourceConfiguration,
+        securityConfiguration: mockBody.securityConfiguration,
+        municipalities: mockBody.municipalities,
+        dataLayers: mockBody.dataLayers,
+      };
+      const mockRequest: FastifyRequest<{ Body: DataSourceBody }> = {
+        body: mockBody,
+      } as FastifyRequest<{ Body: DataSourceBody }>;
 
-    it('should create a new datasource successfully', async () => {
-      // Mock successful creation
-      mockDataSourceCreate.mockResolvedValueOnce({
-        dataValues: {
-          id: 'test-datasource-id',
-          name: 'Test DataSource',
-        },
-        setMunicipalities: vi.fn().mockResolvedValue(undefined),
-        setDataLayers: vi.fn().mockResolvedValue(undefined),
-      } as any);
+      vi.mocked(createDataSourceService).mockResolvedValue(mockResponse);
 
-      await createDataSource(
-        validRequest as any,
-        mockReply as any
+      await createDataSource(mockRequest, mockReply);
+
+      expect(DataSource.sequelize!.transaction).toHaveBeenCalled();
+      expect(createDataSourceService).toHaveBeenCalledWith(
+        mockBody,
+        mockTransaction
       );
-
-      expect(mockDataSourceCreate).toHaveBeenCalledWith(
-        { name: 'Test DataSource' },
-        { transaction: mockTransaction }
-      );
-      expect(mockReply.status).toHaveBeenCalledWith(201);
-      expect(mockReply.send).toHaveBeenCalledWith({
-        id: 'test-datasource-id',
-        name: 'Test DataSource',
-        sourceConfiguration: {
-          type: SourceType.EXTERNAL,
-          url: 'http://test.com/api',
-        },
-        securityConfiguration: {
-          type: SecurityType.EXTERNAL_OAUTH2,
-          authServer: 'http://auth.test.com',
-          clientId: 'test-client-id',
-          clientSecret: 'test-client-secret',
-        },
-      });
       expect(mockTransaction.commit).toHaveBeenCalled();
+      expect(mockReply.status).toHaveBeenCalledWith(201);
+      expect(mockReply.send).toHaveBeenCalledWith(mockResponse);
     });
 
     it('should return 400 for invalid source type', async () => {
-      // Mock the transaction to be undefined since we return early
-      (Object.getOwnPropertyDescriptor(DataSource, 'sequelize')?.get as any)?.mockImplementationOnce(() => ({
-        transaction: vi.fn().mockResolvedValue(undefined)
-      }));
-
-      const invalidRequest = {
-        ...validRequest,
-        body: {
-          ...validRequest.body,
-          sourceConfiguration: {
-            ...validRequest.body.sourceConfiguration,
-            type: 'INVALID_TYPE',
-          },
+      const mockBody: DataSourceBody = {
+        name: 'TestSource',
+        sourceConfiguration: {
+          type: 'INVALID' as any,
+          url: 'https://example.com',
+        },
+        securityConfiguration: {
+          type: SecurityType.EXTERNAL_OAUTH2,
+          clientId: 'client123',
+          clientSecret: 'secret123',
+          authServer: 'https://auth.example.com',
         },
       };
+      const mockRequest: FastifyRequest<{ Body: DataSourceBody }> = {
+        body: mockBody,
+      } as FastifyRequest<{ Body: DataSourceBody }>;
 
-      await createDataSource(
-        invalidRequest as any,
-        mockReply as any
+      vi.mocked(createDataSourceService).mockRejectedValue(
+        new Error('Invalid source type')
       );
 
+      await createDataSource(mockRequest, mockReply);
+
+      expect(DataSource.sequelize!.transaction).toHaveBeenCalled();
+      expect(mockTransaction.rollback).toHaveBeenCalled();
       expect(mockReply.status).toHaveBeenCalledWith(400);
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Invalid source type',
       });
-      // Should not call rollback since we return before transaction starts
-      expect(mockTransaction.rollback).not.toHaveBeenCalled();
     });
 
-    it('should handle errors during creation', async () => {
-      const error = new Error('Database error');
-      mockDataSourceCreate.mockRejectedValueOnce(error);
+    it('should return 400 for invalid security type', async () => {
+      const mockBody: DataSourceBody = {
+        name: 'TestSource',
+        sourceConfiguration: {
+          type: SourceType.EXTERNAL,
+          url: 'https://example.com',
+        },
+        securityConfiguration: {
+          type: 'INVALID' as any,
+          clientId: 'client123',
+          clientSecret: 'secret123',
+          authServer: 'https://auth.example.com',
+        },
+      };
+      const mockRequest: FastifyRequest<{ Body: DataSourceBody }> = {
+        body: mockBody,
+      } as FastifyRequest<{ Body: DataSourceBody }>;
 
-      await createDataSource(
-        validRequest as any,
-        mockReply as any
+      vi.mocked(createDataSourceService).mockRejectedValue(
+        new Error('Invalid security type')
       );
 
+      await createDataSource(mockRequest, mockReply);
+
+      expect(DataSource.sequelize!.transaction).toHaveBeenCalled();
+      expect(mockTransaction.rollback).toHaveBeenCalled();
+      expect(mockReply.status).toHaveBeenCalledWith(400);
+      expect(mockReply.send).toHaveBeenCalledWith({
+        error: 'Invalid security type',
+      });
+    });
+
+    it('should return 500 for unexpected errors', async () => {
+      const mockBody: DataSourceBody = {
+        name: 'TestSource',
+        sourceConfiguration: {
+          type: SourceType.EXTERNAL,
+          url: 'https://example.com',
+        },
+        securityConfiguration: {
+          type: SecurityType.EXTERNAL_OAUTH2,
+          clientId: 'client123',
+          clientSecret: 'secret123',
+          authServer: 'https://auth.example.com',
+        },
+      };
+      const mockRequest: FastifyRequest<{ Body: DataSourceBody }> = {
+        body: mockBody,
+      } as FastifyRequest<{ Body: DataSourceBody }>;
+
+      vi.mocked(createDataSourceService).mockRejectedValue(
+        new Error('Database error')
+      );
+
+      await createDataSource(mockRequest, mockReply);
+
+      expect(DataSource.sequelize!.transaction).toHaveBeenCalled();
+      expect(mockTransaction.rollback).toHaveBeenCalled();
       expect(mockReply.status).toHaveBeenCalledWith(500);
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Error creating data source',
         details: 'Database error',
       });
-      expect(mockTransaction.rollback).toHaveBeenCalled();
+    });
+
+    it('should handle missing optional fields and return 201', async () => {
+      const mockBody: DataSourceBody = {
+        name: 'TestSource',
+        sourceConfiguration: {
+          type: SourceType.EU_LDT_DATA_PLATFORM,
+          url: 'https://eu-ldt.com',
+        },
+        securityConfiguration: {
+          type: SecurityType.EU_LDT_IDENTITY_MANAGEMENT,
+          clientId: 'client123',
+          clientSecret: 'secret123',
+          authServer: 'https://auth.eu-ldt.com',
+        },
+      };
+      const mockResponse = {
+        id: '123e4567-e89b-12d3-a456-426614174000',
+        name: 'TestSource',
+        sourceConfiguration: mockBody.sourceConfiguration,
+        securityConfiguration: mockBody.securityConfiguration,
+      };
+      const mockRequest: FastifyRequest<{ Body: DataSourceBody }> = {
+        body: mockBody,
+      } as FastifyRequest<{ Body: DataSourceBody }>;
+
+      vi.mocked(createDataSourceService).mockResolvedValue(mockResponse);
+
+      await createDataSource(mockRequest, mockReply);
+
+      expect(DataSource.sequelize!.transaction).toHaveBeenCalled();
+      expect(createDataSourceService).toHaveBeenCalledWith(
+        mockBody,
+        mockTransaction
+      );
+      expect(mockTransaction.commit).toHaveBeenCalled();
+      expect(mockReply.status).toHaveBeenCalledWith(201);
+      expect(mockReply.send).toHaveBeenCalledWith(mockResponse);
     });
   });
 
   describe('listDataSources', () => {
-    it('should return a list of datasources', async () => {
-      const mockDataSources = [
+    it('should list data sources and return 200', async () => {
+      const mockResponse = [
         {
-          dataValues: {
-            id: 'ds1',
-            name: 'DS 1',
-          },
-          Municipalities: [],
-          DataLayers: [],
-        },
-      ];
-
-      mockFindAll.mockResolvedValueOnce(mockDataSources);
-
-      // Mock SourceConfigModel.findOne
-      vi.spyOn(SourceConfiguration, 'findOne').mockResolvedValue({
-        source_type_id: SourceType.EXTERNAL,
-        url: 'http://test1.com/api',
-      } as any);
-
-      // Mock SecurityConfigModel.findOne
-      vi.spyOn(SecurityConfigModel, 'findOne').mockResolvedValue({
-        security_type_id: SecurityType.EXTERNAL_OAUTH2,
-        auth_server: 'http://auth.test.com',
-        client_id: 'client1',
-        client_secret: 'secret1',
-      } as any);
-
-      await listDataSources(
-        {} as any,
-        mockReply as any
-      );
-
-      expect(mockFindAll).toHaveBeenCalledWith({
-        include: [
-          {
-            model: Municipality,
-            as: 'Municipalities',
-            through: { attributes: [] },
-          },
-          { model: DataLayer, as: 'DataLayers' },
-        ],
-      });
-      expect(mockReply.status).toHaveBeenCalledWith(200);
-      expect(mockReply.send).toHaveBeenCalledWith([
-        {
-          id: 'ds1',
-          name: 'DS 1',
+          id: '123e4567-e89b-12d3-a456-426614174000',
+          name: 'TestSource',
           sourceConfiguration: {
             type: SourceType.EXTERNAL,
-            url: 'http://test1.com/api',
+            url: 'https://example.com',
           },
           securityConfiguration: {
             type: SecurityType.EXTERNAL_OAUTH2,
-            authServer: 'http://auth.test.com',
-            clientId: 'client1',
-            clientSecret: 'secret1',
+            clientId: 'client123',
+            clientSecret: 'secret123',
+            authServer: 'https://auth.example.com',
           },
-          municipalities: [],
-          dataLayers: [],
+          municipalities: ['mun1'],
+          dataLayers: ['layer1'],
         },
-      ]);
+      ];
+      const mockRequest: FastifyRequest = {} as FastifyRequest;
+
+      vi.mocked(listDataSourcesService).mockResolvedValue(mockResponse);
+
+      await listDataSources(mockRequest, mockReply);
+
+      expect(listDataSourcesService).toHaveBeenCalled();
+      expect(mockReply.status).toHaveBeenCalledWith(200);
+      expect(mockReply.send).toHaveBeenCalledWith(mockResponse);
     });
 
-    it('should handle errors when listing datasources', async () => {
-      const error = new Error('Database error');
-      mockFindAll.mockRejectedValueOnce(error);
+    it('should return 500 for unexpected errors', async () => {
+      const mockRequest: FastifyRequest = {} as FastifyRequest;
 
-      // Mock the findOne methods to avoid unhandled rejections
-      vi.spyOn(SourceConfiguration, 'findOne').mockResolvedValue(null);
-      vi.spyOn(SecurityConfigModel, 'findOne').mockResolvedValue(null);
-
-      await listDataSources(
-        {} as any,
-        mockReply as any
+      vi.mocked(listDataSourcesService).mockRejectedValue(
+        new Error('Database error')
       );
 
+      await listDataSources(mockRequest, mockReply);
+
+      expect(listDataSourcesService).toHaveBeenCalled();
       expect(mockReply.status).toHaveBeenCalledWith(500);
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Error listing data sources',
@@ -293,279 +300,276 @@ describe('DataSource Controller', () => {
     });
   });
 
-  describe('deleteDataSource', () => {
-    const dataSourceId = '123e4567-e89b-12d3-a456-426614174000';
-    let mockTransaction: any;
-    let mockDataSource: any;
-
-    beforeEach(() => {
-      // Setup mock transaction
-      mockTransaction = {
-        commit: vi.fn().mockResolvedValue(undefined),
-        rollback: vi.fn().mockResolvedValue(undefined)
-      };
-
-      // Setup request with params
-      mockRequest = {
-        params: { dataSourceId }
-      };
-
-      // Setup reply mock
-      mockReply = {
-        status: vi.fn().mockReturnThis(),
-        send: vi.fn().mockReturnThis()
-      };
-
-      // Mock sequelize transaction
-      const mockSequelize = {
-        transaction: vi.fn().mockResolvedValue(mockTransaction),
-        // Add required Sequelize properties
-        fn: vi.fn(),
-        col: vi.fn(),
-        cast: vi.fn(),
-        literal: vi.fn(),
-        and: vi.fn(),
-        or: vi.fn(),
-        where: vi.fn(),
-        Op: {},
-        QueryTypes: {},
-        // Add any other required Sequelize properties
-        models: {},
-        authenticate: vi.fn().mockResolvedValue(undefined),
-        sync: vi.fn().mockResolvedValue(undefined),
-        close: vi.fn().mockResolvedValue(undefined)
-      } as unknown as typeof DataSource.sequelize;
-      
-      // Mock DataSource static methods and properties
-      vi.spyOn(DataSource, 'sequelize', 'get').mockReturnValue(mockSequelize);
-      
-      // Create a mock DataSource instance with all required properties
-      mockDataSource = {
-        id: dataSourceId,
-        name: 'Test DataSource',
-        description: 'Test Description',
-        sourceConfigurationId: 'config-1',
-        securityConfigurationId: 'sec-1',
-        Municipalities: [],
-        DataLayers: [],
-        destroy: vi.fn().mockResolvedValue(1),
-        // Add required Sequelize model properties
-        _model: { name: 'DataSource' },
-        isNewRecord: false,
-        dataValues: { 
-          id: dataSourceId,
-          name: 'Test DataSource',
-          description: 'Test Description',
-          sourceConfigurationId: 'config-1',
-          securityConfigurationId: 'sec-1'
+  describe('getDataSourceById', () => {
+    it('should get a data source by ID and return 200', async () => {
+      const mockResponse = {
+        id: '123e4567-e89b-12d3-a456-426614174000',
+        name: 'TestSource',
+        sourceConfiguration: {
+          type: SourceType.EXTERNAL,
+          url: 'https://example.com',
         },
-        _previousDataValues: {},
-        _changed: new Set(),
-        _options: { isNewRecord: false, _schema: null, _schemaDelimiter: '' },
-        _factory: undefined,
-        isSoftDeleted: () => false,
-        getDataValue: vi.fn().mockImplementation(function(this: any, key: string) { 
-          return this.dataValues[key]; 
-        }),
-        setDataValue: vi.fn().mockImplementation(function(this: any, key: string, value: any) { 
-          this.dataValues[key] = value; 
-        }),
-        validate: vi.fn().mockResolvedValue(undefined),
-        save: vi.fn().mockResolvedValue(undefined),
-        reload: vi.fn().mockResolvedValue(undefined),
-        update: vi.fn().mockResolvedValue(undefined),
-        toJSON: vi.fn().mockImplementation(function(this: any) {
-          return { 
-            id: this.dataValues.id,
-            name: this.dataValues.name,
-            description: this.dataValues.description,
-            sourceConfigurationId: this.dataValues.sourceConfigurationId,
-            securityConfigurationId: this.dataValues.securityConfigurationId,
-            Municipalities: [],
-            DataLayers: []
-          };
-        }),
-        // Add other required Model methods
-        changed: vi.fn().mockReturnValue(false),
-        previous: vi.fn().mockReturnValue(undefined),
-        set: vi.fn().mockReturnThis(),
-        get: vi.fn().mockImplementation(function(this: any, key: string) { 
-          return this.dataValues[key]; 
-        }),
-        // Add other required properties
-        sequelize: {
-          options: {},
-          config: {},
-          models: {}
-        } as any
-      } as unknown as DataSourceType;
-      vi.spyOn(DataSource, 'findByPk').mockResolvedValue(mockDataSource);
-      
-      // Mock related models
-      vi.spyOn(SourceConfiguration, 'destroy').mockResolvedValue(1);
-      vi.spyOn(SecurityConfigModel, 'destroy').mockResolvedValue(1);
-    });
-    
-    afterEach(() => {
-      vi.clearAllMocks();
+        securityConfiguration: {
+          type: SecurityType.EXTERNAL_OAUTH2,
+          clientId: 'client123',
+          clientSecret: 'secret123',
+          authServer: 'https://auth.example.com',
+        },
+      };
+      const mockRequest: FastifyRequest<{ Params: DataSourceParams }> = {
+        params: { dataSourceId: '123e4567-e89b-12d3-a456-426614174000' },
+      } as FastifyRequest<{ Params: DataSourceParams }>;
+
+      vi.mocked(getDataSourceByIdService).mockResolvedValue(mockResponse);
+
+      await getDataSourceById(mockRequest, mockReply);
+
+      expect(getDataSourceByIdService).toHaveBeenCalledWith(
+        '123e4567-e89b-12d3-a456-426614174000'
+      );
+      expect(mockReply.status).toHaveBeenCalledWith(200);
+      expect(mockReply.send).toHaveBeenCalledWith(mockResponse);
     });
 
-    it('should prevent deletion when datasource has associated municipalities', async () => {
-      // Create a mock DataSource with municipalities
-      const mockMunicipality = {
-        id: 'municipality-1',
-        name: 'Test Municipality',
-        // Add required model properties for the association
-        _model: { name: 'Municipality' },
-        isNewRecord: false,
-        dataValues: { id: 'municipality-1', name: 'Test Municipality' },
-        toJSON: vi.fn().mockReturnValue({ id: 'municipality-1', name: 'Test Municipality' })
-      } as unknown as MunicipalityType;
-      
-      const mockDataSourceWithMun = {
-        ...mockDataSource,
-        Municipalities: [mockMunicipality],
-        toJSON: vi.fn().mockImplementation(() => ({
-          id: dataSourceId,
-          Municipalities: [{ id: 'municipality-1', name: 'Test Municipality' }],
-          DataLayers: []
-        }))
-      } as unknown as DataSourceType;
-      vi.mocked(DataSource.findByPk).mockResolvedValue(mockDataSourceWithMun);
-      
-      const { deleteDataSource } = await import('../../../src/controllers/datasource.controller');
-      
-      await deleteDataSource(
-        mockRequest as any,
-        mockReply as any
-      );
-      
+    it('should return 400 if dataSourceId is missing', async () => {
+      const mockRequest: FastifyRequest<{ Params: DataSourceParams }> = {
+        params: {} as DataSourceParams,
+      } as FastifyRequest<{ Params: DataSourceParams }>;
+
+      await getDataSourceById(mockRequest, mockReply);
+
       expect(mockReply.status).toHaveBeenCalledWith(400);
       expect(mockReply.send).toHaveBeenCalledWith({
-        error: 'Cannot delete data source',
-        details: 'Data source has associated municipalities or data layers. Please remove all associations before deleting.'
+        error: 'dataSourceId is required',
       });
-      
-      expect(SourceConfiguration.destroy).not.toHaveBeenCalled();
-      expect(SecurityConfigModel.destroy).not.toHaveBeenCalled();
-      expect(mockDataSourceWithMun.destroy).not.toHaveBeenCalled();
-      expect(mockTransaction.commit).not.toHaveBeenCalled();
+      expect(getDataSourceByIdService).not.toHaveBeenCalled();
     });
 
-    it('should prevent deletion when datasource has associated data layers', async () => {
-      // Create a mock DataSource with data layers
-      const mockDataLayer = {
-        id: 'layer-1',
-        name: 'Test Layer',
-        // Add required model properties for the association
-        _model: { name: 'DataLayer' },
-        isNewRecord: false,
-        dataValues: { id: 'layer-1', name: 'Test Layer' },
-        toJSON: vi.fn().mockReturnValue({ id: 'layer-1', name: 'Test Layer' })
-      } as unknown as DataLayerType;
-      
-      const mockDataSourceWithLayers = {
-        ...mockDataSource,
-        DataLayers: [mockDataLayer],
-        toJSON: vi.fn().mockImplementation(() => ({
-          id: dataSourceId,
-          Municipalities: [],
-          DataLayers: [{ id: 'layer-1', name: 'Test Layer' }]
-        }))
-      } as unknown as DataSourceType;
-      vi.mocked(DataSource.findByPk).mockResolvedValue(mockDataSourceWithLayers);
-      
-      const { deleteDataSource } = await import('../../../src/controllers/datasource.controller');
-      
-      await deleteDataSource(
-        mockRequest as any,
-        mockReply as any
-      );
-      
+    it('should return 400 if dataSourceId is empty', async () => {
+      const mockRequest: FastifyRequest<{ Params: DataSourceParams }> = {
+        params: { dataSourceId: '' },
+      } as FastifyRequest<{ Params: DataSourceParams }>;
+
+      await getDataSourceById(mockRequest, mockReply);
+
       expect(mockReply.status).toHaveBeenCalledWith(400);
       expect(mockReply.send).toHaveBeenCalledWith({
-        error: 'Cannot delete data source',
-        details: 'Data source has associated municipalities or data layers. Please remove all associations before deleting.'
+        error: 'dataSourceId is required',
+      });
+      expect(getDataSourceByIdService).not.toHaveBeenCalled();
+    });
+
+    it('should return 404 if data source is not found', async () => {
+      const mockRequest: FastifyRequest<{ Params: DataSourceParams }> = {
+        params: { dataSourceId: '123e4567-e89b-12d3-a456-426614174000' },
+      } as FastifyRequest<{ Params: DataSourceParams }>;
+
+      vi.mocked(getDataSourceByIdService).mockResolvedValue(null);
+
+      await getDataSourceById(mockRequest, mockReply);
+
+      expect(getDataSourceByIdService).toHaveBeenCalledWith(
+        '123e4567-e89b-12d3-a456-426614174000'
+      );
+      expect(mockReply.status).toHaveBeenCalledWith(404);
+      expect(mockReply.send).toHaveBeenCalledWith({
+        error: 'Data source not found',
       });
     });
 
-    it('should delete a datasource successfully when no associations exist', async () => {
-      const { deleteDataSource } = await import('../../../src/controllers/datasource.controller');
-      
-      await deleteDataSource(
-        mockRequest as any,
-        mockReply as any
+    it('should return 500 for unexpected errors', async () => {
+      const mockRequest: FastifyRequest<{ Params: DataSourceParams }> = {
+        params: { dataSourceId: '123e4567-e89b-12d3-a456-426614174000' },
+      } as FastifyRequest<{ Params: DataSourceParams }>;
+
+      vi.mocked(getDataSourceByIdService).mockRejectedValue(
+        new Error('Database error')
       );
-      
-      expect(DataSource.findByPk).toHaveBeenCalledWith(dataSourceId, {
-        include: [
-          { model: Municipality, as: 'Municipalities' },
-          { model: DataLayer, as: 'DataLayers' }
-        ],
-        transaction: mockTransaction
+
+      await getDataSourceById(mockRequest, mockReply);
+
+      expect(getDataSourceByIdService).toHaveBeenCalledWith(
+        '123e4567-e89b-12d3-a456-426614174000'
+      );
+      expect(mockReply.status).toHaveBeenCalledWith(500);
+      expect(mockReply.send).toHaveBeenCalledWith({
+        error: 'Error fetching data source',
+        details: 'Database error',
       });
-      
-      expect(SourceConfiguration.destroy).toHaveBeenCalledWith({
-        where: { datasource_id: dataSourceId },
-        transaction: mockTransaction
-      });
-      
-      expect(SecurityConfigModel.destroy).toHaveBeenCalledWith({
-        where: { datasource_id: dataSourceId },
-        transaction: mockTransaction
-      });
-      
-      expect(mockDataSource.destroy).toHaveBeenCalledWith({ transaction: mockTransaction });
+    });
+  });
+
+  describe('deleteDataSource', () => {
+    it('should delete a data source and return 204', async () => {
+      const mockRequest: FastifyRequest<{ Params: DataSourceParams }> = {
+        params: { dataSourceId: '123e4567-e89b-12d3-a456-426614174000' },
+      } as FastifyRequest<{ Params: DataSourceParams }>;
+
+      vi.mocked(deleteDataSourceService).mockResolvedValue({});
+
+      await deleteDataSource(mockRequest, mockReply);
+
+      expect(DataSource.sequelize!.transaction).toHaveBeenCalled();
+      expect(deleteDataSourceService).toHaveBeenCalledWith(
+        '123e4567-e89b-12d3-a456-426614174000',
+        mockTransaction
+      );
       expect(mockTransaction.commit).toHaveBeenCalled();
       expect(mockReply.status).toHaveBeenCalledWith(204);
       expect(mockReply.send).toHaveBeenCalled();
     });
 
-    it('should return 404 if datasource not found', async () => {
-      vi.mocked(DataSource.findByPk).mockResolvedValue(null);
-      
-      const { deleteDataSource } = await import('../../../src/controllers/datasource.controller');
-      
-      await deleteDataSource(
-        mockRequest as any,
-        mockReply as any
+    it('should return 404 if data source is not found', async () => {
+      const mockRequest: FastifyRequest<{ Params: DataSourceParams }> = {
+        params: { dataSourceId: '123e4567-e89b-12d3-a456-426614174000' },
+      } as FastifyRequest<{ Params: DataSourceParams }>;
+
+      vi.mocked(deleteDataSourceService).mockResolvedValue({ notFound: true });
+
+      await deleteDataSource(mockRequest, mockReply);
+
+      expect(DataSource.sequelize!.transaction).toHaveBeenCalled();
+      expect(deleteDataSourceService).toHaveBeenCalledWith(
+        '123e4567-e89b-12d3-a456-426614174000',
+        mockTransaction
       );
-      
-      expect(DataSource.findByPk).toHaveBeenCalledWith(dataSourceId, {
-        include: [
-          { model: Municipality, as: 'Municipalities' },
-          { model: DataLayer, as: 'DataLayers' }
-        ],
-        transaction: mockTransaction
-      });
-      
+      expect(mockTransaction.rollback).toHaveBeenCalled();
       expect(mockReply.status).toHaveBeenCalledWith(404);
       expect(mockReply.send).toHaveBeenCalledWith({
-        error: 'Data source not found'
+        error: 'Data source not found',
       });
-      
-      expect(mockTransaction.rollback).not.toHaveBeenCalled();
-      expect(mockTransaction.commit).not.toHaveBeenCalled();
     });
 
-    it('should handle errors during deletion', async () => {
-      const error = new Error('Database error');
-      vi.mocked(DataSource.findByPk).mockRejectedValue(error);
-      
-      const { deleteDataSource } = await import('../../../src/controllers/datasource.controller');
-      
-      await deleteDataSource(
-        mockRequest as any,
-        mockReply as any
+    it('should return 400 if data source has associations', async () => {
+      const mockRequest: FastifyRequest<{ Params: DataSourceParams }> = {
+        params: { dataSourceId: '123e4567-e89b-12d3-a456-426614174000' },
+      } as FastifyRequest<{ Params: DataSourceParams }>;
+
+      vi.mocked(deleteDataSourceService).mockResolvedValue({
+        hasAssociations: true,
+      });
+
+      await deleteDataSource(mockRequest, mockReply);
+
+      expect(DataSource.sequelize!.transaction).toHaveBeenCalled();
+      expect(deleteDataSourceService).toHaveBeenCalledWith(
+        '123e4567-e89b-12d3-a456-426614174000',
+        mockTransaction
       );
-      
+      expect(mockTransaction.rollback).toHaveBeenCalled();
+      expect(mockReply.status).toHaveBeenCalledWith(400);
+      expect(mockReply.send).toHaveBeenCalledWith({
+        error: 'Cannot delete data source',
+        details:
+          'Data source has associated municipalities or data layers. Please remove all associations before deleting.',
+      });
+    });
+
+    it('should return 500 for unexpected errors', async () => {
+      const mockRequest: FastifyRequest<{ Params: DataSourceParams }> = {
+        params: { dataSourceId: '123e4567-e89b-12d3-a456-426614174000' },
+      } as FastifyRequest<{ Params: DataSourceParams }>;
+
+      vi.mocked(deleteDataSourceService).mockRejectedValue(
+        new Error('Database error')
+      );
+
+      await deleteDataSource(mockRequest, mockReply);
+
+      expect(DataSource.sequelize!.transaction).toHaveBeenCalled();
+      expect(deleteDataSourceService).toHaveBeenCalledWith(
+        '123e4567-e89b-12d3-a456-426614174000',
+        mockTransaction
+      );
+      expect(mockTransaction.rollback).toHaveBeenCalled();
       expect(mockReply.status).toHaveBeenCalledWith(500);
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Error deleting data source',
-        details: 'Database error'
+        details: 'Database error',
       });
-      
-      expect(mockTransaction.rollback).toHaveBeenCalled();
+    });
+  });
+
+  describe('getDataSourceByName', () => {
+    it('should get a data source by name and return 200', async () => {
+      const mockResponse = {
+        id: '123e4567-e89b-12d3-a456-426614174000',
+        name: 'TestSource',
+        sourceConfiguration: {
+          type: SourceType.EXTERNAL,
+          url: 'https://example.com',
+        },
+        securityConfiguration: {
+          type: SecurityType.EXTERNAL_OAUTH2,
+          clientId: 'client123',
+          clientSecret: 'secret123',
+          authServer: 'https://auth.example.com',
+        },
+      };
+      const mockRequest: FastifyRequest<{ Params: { name: string } }> = {
+        params: { name: 'TestSource' },
+      } as FastifyRequest<{ Params: { name: string } }>;
+
+      vi.mocked(getDataSourceByNameService).mockResolvedValue(mockResponse);
+
+      await getDataSourceByName(mockRequest, mockReply);
+
+      expect(getDataSourceByNameService).toHaveBeenCalledWith('TestSource');
+      expect(mockReply.status).toHaveBeenCalledWith(200);
+      expect(mockReply.send).toHaveBeenCalledWith(mockResponse);
+    });
+
+    it('should return 404 if data source is not found', async () => {
+      const mockRequest: FastifyRequest<{ Params: { name: string } }> = {
+        params: { name: 'TestSource' },
+      } as FastifyRequest<{ Params: { name: string } }>;
+
+      vi.mocked(getDataSourceByNameService).mockResolvedValue(null);
+
+      await getDataSourceByName(mockRequest, mockReply);
+
+      expect(getDataSourceByNameService).toHaveBeenCalledWith('TestSource');
+      expect(mockReply.status).toHaveBeenCalledWith(404);
+      expect(mockReply.send).toHaveBeenCalledWith({
+        error: 'Data source not found',
+      });
+    });
+
+    it('should return 400 if name is missing or empty', async () => {
+      const mockRequest: FastifyRequest<{ Params: { name: string } }> = {
+        params: { name: '' },
+      } as FastifyRequest<{ Params: { name: string } }>;
+
+      vi.mocked(getDataSourceByNameService).mockRejectedValue(
+        new Error('Name is required')
+      );
+
+      await getDataSourceByName(mockRequest, mockReply);
+
+      expect(getDataSourceByNameService).toHaveBeenCalledWith('');
+      expect(mockReply.status).toHaveBeenCalledWith(400);
+      expect(mockReply.send).toHaveBeenCalledWith({
+        error: 'Name is required',
+      });
+    });
+
+    it('should return 500 for unexpected errors', async () => {
+      const mockRequest: FastifyRequest<{ Params: { name: string } }> = {
+        params: { name: 'TestSource' },
+      } as FastifyRequest<{ Params: { name: string } }>;
+
+      vi.mocked(getDataSourceByNameService).mockRejectedValue(
+        new Error('Database error')
+      );
+
+      await getDataSourceByName(mockRequest, mockReply);
+
+      expect(getDataSourceByNameService).toHaveBeenCalledWith('TestSource');
+      expect(mockReply.status).toHaveBeenCalledWith(500);
+      expect(mockReply.send).toHaveBeenCalledWith({
+        error: 'Error fetching data source by name',
+        details: 'Database error',
+      });
     });
   });
 });

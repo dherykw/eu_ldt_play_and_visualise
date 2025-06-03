@@ -146,3 +146,26 @@ export const getDataSourceSchema: FastifySchema = {
     500: errorResponseSchema,
   },
 };
+
+export const getDataSourceByNameSchema: FastifySchema = {
+  tags: ['DataSources'],
+  summary: 'Get a data source by name',
+  description:
+    'Returns a specific data source by searching for its name, ignoring case and accents',
+  params: {
+    type: 'object',
+    required: ['name'],
+    properties: {
+      name: {
+        type: 'string',
+        minLength: 1,
+        description: 'Name of the data source to search for',
+      },
+    },
+  },
+  response: {
+    200: singleResponseSchema,
+    404: errorResponseSchema,
+    500: errorResponseSchema,
+  },
+};

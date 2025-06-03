@@ -1,14 +1,6 @@
 import { FastifyReply, FastifyRequest } from 'fastify';
 import { constants as HTTP_CONSTANTS } from 'http2';
-import { AuthProvider } from '../interfaces/auth-provider.interface';
-
-import { IdentityManagementAuthProvider } from '../providers/identity-management.provider';
-import { KeycloakAuthProvider } from '../providers/keycloak-local.provider';
-
-const authProvider: AuthProvider =
-  process.env.AUTH_PROVIDER === 'TOOL5'
-    ? new IdentityManagementAuthProvider()
-    : new KeycloakAuthProvider();
+import { authProvider } from '../providers/provider-resolver';
 
 export async function getUser(request: FastifyRequest, reply: FastifyReply) {
   const accessToken = request.cookies.access_token;
@@ -20,7 +12,9 @@ export async function getUser(request: FastifyRequest, reply: FastifyReply) {
   }
 
   try {
-    const userInfo = await authProvider.getUserInfo(accessToken);
+    const { userInfo, roles } = await authProvider.getUserInfo(accessToken);
+
+    userInfo.roles = roles;
 
     return reply.code(200).send(userInfo);
   } catch (err: any) {

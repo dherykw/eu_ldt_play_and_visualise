@@ -1,5 +1,5 @@
 import SequelizePkg, { Optional } from 'sequelize';
-import { BaseModel } from './base.model';
+import { BaseModel } from './base.model.js';
 
 const { DataTypes } = SequelizePkg;
 

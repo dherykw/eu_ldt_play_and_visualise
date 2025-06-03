@@ -1,4 +1,4 @@
-import { CookiesService } from '@services/cookies.service';
+import { CookiesService } from '@services/cookies.service.js';
 import { FastifyReply, FastifyRequest } from 'fastify';
 
 export class CookiesController {

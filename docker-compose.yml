@@ -1,37 +1,32 @@
 services:
-  database:
-    image: postgres
-    container_name: database
+  postgres:
+    image: postgres:17
+    container_name: postgres-container
     environment:
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: password
-      POSTGRES_DB: postgres
-    restart: always
+      POSTGRES_USER: myuser
+      POSTGRES_PASSWORD: mypassword
+      POSTGRES_DB: mydatabase
+    ports:
+      - "5433:5432"
     volumes:
       - ./volumes/postgres:/var/lib/postgresql/data
-    ports:
-      - "5432:5432"
-  backend:
+  play_and_visualise_backend:
     build:
       context: ./backend
       dockerfile: Dockerfile
-    container_name: backend
+    container_name: play_and_visualise_backend
     environment:
       - DATABASE_URL=postgresql://postgres:postgres@database:5432/postgres
     depends_on:
-      - database
+      - postgres
     ports:
       - "3000:3000"
-    # volumes:
-      # - ./backend:/app
-  frontend:
+  play_and_visualise_frontend:
     build:
       context: ./frontend
       dockerfile: Dockerfile
-    container_name: frontend
+    container_name: play_and_visualise_frontend
     ports:
-      - "5173:5173"
-    # volumes:
-    #   - ./frontend:/app
+      - "8080:8080"
     depends_on:
-      - backend
+      - play_and_visualise_backend

@@ -1,20 +1,66 @@
-# Usamos una imagen oficial de Node. Se recomienda usar la versión LTS para entornos productivos.
-FROM node:23.11-alpine
-
-# Establecemos el directorio de trabajo dentro del contenedor.
+# Builder Stage
+FROM node:22-alpine as builder
 WORKDIR /app
 
-# Copiamos primero los archivos de dependencias para aprovechar el cache de Docker.
+# Copy package files and install dependencies
 COPY package*.json ./
+RUN npm install && npm install
+# RUN npm ci
 
-# Instalamos las dependencias de la aplicación.
-RUN npm install
+# Copy source code and tsconfig
+COPY tsconfig.json ./
+COPY vitest.config.ts ./
+COPY src/ ./src
+COPY .env .
 
-# Copiamos el resto del código de la aplicación al contenedor.
-COPY . .
+# Add a non-root user
+RUN addgroup -S app && adduser -S -G app app && \ 
+    chown -R app:app /app
+USER app
 
-# Definimos el puerto en el que la aplicación va a escucharse.
+# Build the application and validate output
+RUN npm run build && \ 
+if [ ! -f dist/index.js ]; then \
+    echo "❌ ERROR: dist/index.js not found after build" && exit 1; \
+elif [ ! -s dist/index.js ]; then \
+    echo "❌ ERROR: dist/index.js is empty" && exit 1; \
+else \
+    echo "✅ Build output validated: dist/index.js exists and it is not empty"; \
+fi
+
+# CMD ["tail", "-f", "/dev/null"]
+
+# Production Stage
+FROM node:22-alpine AS production
+
+# Add environment variables
+ENV NODE_ENV=production
+
+ENV APP_NAME='EU LDT Play and Visualise'
+ENV APP_VERSION='0.0.1'
+ENV SERVICE_NAME='Play and Visualise Backend'
+ENV USE_SWAGGER=true
+ENV CORS_ORIGINS=*
+ENV DISK_THRESHOLD=10
+ENV CPU_THRESHOLD=90
+ENV MEMORY_THRESHOLD=80
+ENV PORT=3000
+
+# Add non-root user
+RUN addgroup -S appgroup && adduser -S appuser -G appgroup
+WORKDIR /app
+
+# Copy only necessary files
+COPY --from=builder /app/dist ./dist
+COPY --from=builder /app/node_modules ./node_modules
+COPY --from=builder /app/package*.json ./
+COPY --from=builder /app/.env ./
+
+RUN chown -R appuser:appgroup /app && chmod -R 775 /app
+
+USER appuser
+
 EXPOSE 3000
 
-# Comando para ejecutar la aplicación.
-CMD ["npm", "run", "dev"]
+# Start the app
+CMD ["npm", "start"]

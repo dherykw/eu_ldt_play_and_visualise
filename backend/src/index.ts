@@ -1,13 +1,13 @@
-import { authRoutes } from '@routes/auth.routes';
-import { CookiesRoutes } from '@routes/cookies.routes.ts';
-import { healthCheckRoutes } from '@routes/health-check.routes';
+import { authRoutes } from '@routes/auth.routes.js';
+import { CookiesRoutes } from '@routes/cookies.routes.js';
+import { healthCheckRoutes } from '@routes/health-check.routes.js';
 import fastify from 'fastify';
 import fs from 'fs';
 import yaml from 'js-yaml';
-import { municipalitiesRoutes } from '@routes/municipality.routes';
-import config from './config/index';
-import { registerPlugins } from './plugins/index';
-import { CookiesPolicyRoutes } from './routes/cookies-policy.routes';
+import { municipalitiesRoutes } from '@routes/municipality.routes.js';
+import config from './config/index.js';
+import { registerPlugins } from './plugins/index.js';
+import { CookiesPolicyRoutes } from './routes/cookies-policy.routes.js';
 
 const server = fastify({
   logger: {
@@ -30,8 +30,8 @@ const server = fastify({
   await server.register(municipalitiesRoutes, { prefix: '/api' });
   await server.register(CookiesPolicyRoutes, { prefix: '/api' });
   await server.register(CookiesRoutes, { prefix: '/api' });
-  
-  if(!process.argv[3]) {
+
+  if (!process.argv[3]) {
     config();
   }
 
@@ -45,7 +45,10 @@ const server = fastify({
   });
 
   try {
-    await server.listen({ port: parseInt(process.env.PORT as string, 10), host: '0.0.0.0' });
+    await server.listen({
+      port: parseInt(process.env.PORT as string, 10),
+      host: '0.0.0.0',
+    });
   } catch (err) {
     server.log.error(err);
     process.exit(1);

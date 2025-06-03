@@ -3,8 +3,8 @@ import {
   getAllMunicipalities,
   getMunicipalityById,
   insertMunicipality,
-} from '@controllers/municipality.controller';
-import { MunicipalitySchema } from '@schemas/municipality/municipality.schema';
+} from '@controllers/municipality.controller.js';
+import { MunicipalitySchema } from '@schemas/municipality/municipality.schema.js';
 import { FastifyInstance } from 'fastify';
 
 export async function municipalitiesRoutes(server: FastifyInstance) {

@@ -1,7 +1,7 @@
 import { Dialect, Sequelize } from 'sequelize';
 import dotenv from 'dotenv';
 import pg from 'pg';
-import { initializeUmzug } from './umzug';
+import { initializeUmzug } from './umzug.js';
 
 dotenv.config();
 

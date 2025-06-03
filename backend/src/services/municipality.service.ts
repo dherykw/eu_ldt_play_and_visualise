@@ -1,5 +1,5 @@
-import { DataSource } from '@models/dataSource.model';
-import { Municipality } from '@models/municipality.model';
+import { DataSource } from '@models/dataSource.model.js';
+import { Municipality } from '@models/municipality.model.js';
 import { Op } from 'sequelize';
 
 export async function insertMunicipalityBBDD(
@@ -75,7 +75,7 @@ export async function findMunicipalityById(
 export async function deleteMunicipality(id: string): Promise<void> {
   await Municipality.destroy({
     where: {
-      id: id,
+      id,
     },
   });
 }

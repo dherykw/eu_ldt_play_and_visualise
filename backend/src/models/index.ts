@@ -1,18 +1,18 @@
 import { Sequelize } from 'sequelize/types';
-import Cookie from './cookie.model';
-import { CookiePolicy } from './cookiePolicy.model';
-import { DataLayer } from './dataLayer.model';
-import { DatalayerScope } from './dataLayerScope.model';
-import { DataSource } from './dataSource.model';
-import { Municipality } from './municipality.model';
-import { Plot } from './plot.model';
-import { Map } from './map.model';
-import { Report } from './report.model';
-import { UserMunicipality } from './userMunicipality.model';
+// import Cookie from './cookie.model.js';
+// import { CookiePolicy } from './cookiePolicy.model.js';
+import { DataLayer } from './dataLayer.model.js';
+import { DatalayerScope } from './dataLayerScope.model.js';
+import { DataSource } from './dataSource.model.js';
+import { Municipality } from './municipality.model.js';
+import { Plot } from './plot.model.js';
+import { Map } from './map.model.js';
+import { Report } from './report.model.js';
+import { UserMunicipality } from './userMunicipality.model.js';
 
 export const models = {
-  Cookie,
-  CookiePolicy,
+  // Cookie,
+  // CookiePolicy,
   Municipality,
   DataSource,
   UserMunicipality,

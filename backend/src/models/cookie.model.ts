@@ -1,5 +1,5 @@
 import SequelizePkg from 'sequelize';
-import { sequelize } from '../config/db';
+import { sequelize } from '../config/db.js';
 
 const { Model, DataTypes } = SequelizePkg;
 

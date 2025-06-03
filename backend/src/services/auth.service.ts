@@ -1,5 +1,5 @@
 import { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
-import { User } from '../types/user.model';
+import { User } from '../types/user.model.js';
 
 export async function getUserFromToken(
   server: FastifyInstance,

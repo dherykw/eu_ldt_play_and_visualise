@@ -1,9 +1,9 @@
 import { FastifyReply, FastifyRequest } from 'fastify';
 import { constants as HTTP_CONSTANTS } from 'http2';
-import { AuthProvider } from '../interfaces/auth-provider.interface';
+import { AuthProvider } from '../interfaces/auth-provider.interface.js';
 
-import { IdentityManagementAuthProvider } from '../providers/identity-management.provider';
-import { KeycloakAuthProvider } from '../providers/keycloak-local.provider';
+import { IdentityManagementAuthProvider } from '../providers/identity-management.provider.js';
+import { KeycloakAuthProvider } from '../providers/keycloak-local.provider.js';
 
 const authProvider: AuthProvider =
   process.env.AUTH_PROVIDER === 'TOOL5'

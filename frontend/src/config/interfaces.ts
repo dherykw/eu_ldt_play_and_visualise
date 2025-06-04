@@ -1,4 +1,4 @@
 export interface Crumb {
   label: string;
-  path: string;
+  path?: string;
 }

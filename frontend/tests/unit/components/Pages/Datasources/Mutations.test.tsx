@@ -1,7 +1,7 @@
 import { render, screen, fireEvent } from '@testing-library/react';
-import Mutations from './Mutations';
-import { DataSourceModel } from '../../models/datasources.model';
-import { DataSourceFormData } from './DataSourceForm';
+import Mutations from '../../../../../src/pages/DataSources/Mutations';
+import { DataSourceModel } from '../../../../../src/models/datasources.model';
+import { DataSourceFormData } from '../../../../../src/pages/DataSources/DataSourceForm';
 
 const submitMock = jest.fn();
 const closeMock = jest.fn();
@@ -30,17 +30,6 @@ describe('Mutations Component', () => {
     render(<MockMutations recordToManage={record} />);
     expect(screen.getByText('Data Source Information')).toBeInTheDocument();
   });
-
-  // it.skip('calls onFormSubmit when the form is submitted', async () => {
-  //   render(<MockMutations />);
-  //   // Simulate form submission (replace with actual form interaction)
-  //   const nameInput = screen.getByRole('textbox', { name: /Name/i });
-  //   fireEvent.change(nameInput, { target: { value: 'Test Data Source' } });
-  //   const submitButton = screen.getByRole('button', { name: 'common.save' });
-  //   fireEvent.click(submitButton);
-  //   await screen.findByText('common.saving');
-  //   expect(submitMock).toHaveBeenCalled();
-  // });
 
   it('calls onClosePanel when the request close is triggered', () => {
     render(<MockMutations />);

@@ -1,6 +1,15 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, useReducer, ReactElement, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Box } from '@mui/material';
+import { Box, Typography, Alert } from '@mui/material';
+import {
+  getCrumbCfg,
+  getListAct,
+  getMutCmd,
+  getMutOut,
+  shouldReload,
+  getNotifications,
+  getErrSnack,
+} from '../../hooks/crud.utils';
 import { useBreadcrumb } from '../../context/BreadcrumbContext';
 import { BREADCRUMBS } from '../../config/routes.const';
 import PageHeader from '../../components/Pages/PageHeader';
@@ -8,306 +17,323 @@ import type { ActionButtonProps } from '../../components/Pages/PageHeader';
 import useList from '../../hooks/useList';
 import useMutate from '../../hooks/useMutate';
 import PVConfirmDelete from '../../components/Forms/PVConfirmDelete';
-// import { GetAllParams } from '../../services/api/IApiService';
 import { FetchApiService } from '../../services/api';
-import { DataSourceModel } from '../../models/datasources.model';
+import { DataSourceModel as DSModel } from '../../models/datasources.model';
 import Filters, { FilterFields } from './Filters';
 import DataList from './DataList';
 import EmptyState from '../../components/Pages/NoRecords';
 import Mutations from './Mutations';
-import { DataSourceFormData } from './DataSourceForm';
-import LS from '../../config/localstates.const';
-import PVSnackbar from '../../components/PVSnackbar/PVSnackbar';
-import ErrorPage from '../ErrorPage/ErrorPage';
+import { DataSourceFormData as DSFormData } from './DataSourceForm';
+import {
+  crudReducer,
+  getInitialState,
+  CRUD_STATE as CS,
+  CrudAction,
+  CrudState,
+} from '../../hooks/crudReducer';
+import PVSnackbar, { PVSnackbarProps } from '../../components/PVSnackbar/PVSnackbar';
 
-type LocalStateType = (typeof LS)[keyof typeof LS];
+type DSState = CrudState<DSModel, DSFormData>;
+type DSAction = CrudAction<DSModel, DSFormData>;
+
 const apiService = new FetchApiService('http://localhost:3000/api'); // @todo: Get from context
 const DOMAIN = 'dataSources';
 
-interface DataSourcesProps {
-  defaultState?: LocalStateType;
-}
-
-const DataSources = function dataSourcesComponent({ defaultState }: DataSourcesProps) {
+const DataSources = function DataSourcesComponent(): ReactElement {
   const { t } = useTranslation();
   const { setBreadcrumbs } = useBreadcrumb();
-  const [localState, setLocalState] = useState<LocalStateType>(defaultState || LS.REQUEST_LOAD);
-  const [currentFilters, setCurrentFilters] = useState({});
+
+  const localReducer: React.Reducer<DSState, DSAction> = crudReducer;
+  const initialState: DSState = getInitialState<DSModel, DSFormData>(CS.LOADING);
+
+  const [state, dispatch] = useReducer(localReducer, initialState);
+  const [currentFilters, setCurrentFilters] = useState<FilterFields>({});
   const [showFilters, setShowFilters] = useState(false);
-  const [records, setRecords] = useState<DataSourceModel[]>([]);
-  // const [params] = useState<GetAllParams>({ limit: 10 }); // @todo: Set filters, pagination, etc
-  const [currentRecord, setCurrentRecord] = useState<DataSourceModel | undefined>(undefined);
-  const [isMutating, setIsMutating] = useState(false);
-  const [isDeleting, setIsDeleting] = useState(false);
-  const [currentFormData, setCurrentFormData] = useState<DataSourceFormData | undefined>(undefined);
-  const [snackbarInfo, setSnackbarInfo] = useState<{
+  const [successNotification, setSuccessNotification] = useState<{
     message: string;
-    severity: 'success' | 'error' | 'warning' | 'info';
-    key: number;
+    severity: 'success';
   } | null>(null);
+  const [operationError, setOperationError] = useState<unknown>(null);
+  const [listFetchError, setListFetchError] = useState<unknown>(null);
+  const [activeSnackbars, setActiveSnackbars] = useState<(PVSnackbarProps & { id: string })[]>([]);
+
+  const prevMutateHookLoading = useRef<boolean | undefined>(undefined);
 
   const {
-    data: listData,
-    error: listError,
-    setTrigger,
-    loading: listLoading,
-  } = useList<DataSourceModel>(apiService, DOMAIN);
+    data: listHookData,
+    error: listHookError,
+    setTrigger: setListTrigger,
+    loading: listHookLoading,
+  } = useList<DSModel>(apiService, DOMAIN);
 
   const {
     create,
     update,
     remove,
-    loading: mutateLoading,
+    loading: mutateHookLoading,
     error: mutateHookError,
-  } = useMutate<DataSourceFormData, DataSourceModel>(apiService, DOMAIN);
+  } = useMutate<DSFormData, DSModel>(apiService, DOMAIN);
 
   useEffect(() => {
-    if (localState === LS.REQUEST_LOAD) {
-      setTrigger(Date.now());
+    if (state.status === CS.LOADING && state.isLoadingList) {
+      setListTrigger(Date.now());
     }
-  }, [localState, setTrigger]);
+  }, [state.status, state.isLoadingList, setListTrigger, currentFilters]);
 
   useEffect(() => {
-    if (listData && !listError && !listLoading) {
-      setRecords(listData);
-      if (listData.length === 0) {
-        setLocalState(LS.EMPTY_VIEW);
-      } else {
-        setLocalState(LS.LIST_VIEW);
+    const act = getListAct<DSModel, DSFormData>(
+      listHookLoading,
+      listHookError,
+      listHookData,
+      state.status,
+    );
+    if (act) {
+      dispatch(act.dispatchAct);
+      if (act.error) {
+        setListFetchError(act.error);
       }
     }
-  }, [listData, listError, listLoading]);
+  }, [listHookData, listHookError, listHookLoading, dispatch, state.status]);
 
   useEffect(() => {
-    const isSaving = localState === LS.SAVING_CREATE || localState === LS.SAVING_EDIT;
-    const isRemoving = localState === LS.DELETING;
-
-    if (isMutating && isSaving && !mutateLoading) {
-      if (mutateHookError) {
-        setSnackbarInfo({
-          message: t('domains.datasources.mutate_error'),
-          severity: 'error',
-          key: Date.now(),
-        });
-        setIsMutating(false);
-        setLocalState(LS.REQUEST_LOAD);
-      } else {
-        setSnackbarInfo({
-          message: t(
-            currentRecord && currentRecord.id
-              ? 'domains.datasources.edit_success'
-              : 'domains.datasources.create_success',
-          ),
-          severity: 'success',
-          key: Date.now(),
-        });
-        setIsMutating(false);
-        setCurrentRecord(undefined);
-        setLocalState(LS.REQUEST_LOAD);
+    const performMutation = async (): Promise<void> => {
+      const cmd = getMutCmd<DSModel, DSFormData>(
+        state.status,
+        state.form,
+        state.current,
+        state.targetId,
+      );
+      if (!state.isMutating || !cmd) {
+        return;
       }
-    } else if (isDeleting && isRemoving && !mutateLoading) {
-      if (mutateHookError) {
-        setSnackbarInfo({
-          message: t('domains.datasources.delete_error'),
-          severity: 'error',
-          key: Date.now(),
-        });
-        setIsDeleting(false);
-        setLocalState(LS.REQUEST_LOAD);
-      } else {
-        setSnackbarInfo({
-          message: t('domains.datasources.delete_success'),
-          severity: 'success',
-          key: Date.now(),
-        });
-        setIsDeleting(false);
-        setCurrentRecord(undefined);
-        setLocalState(LS.REQUEST_LOAD);
-      }
-    }
-  }, [isMutating, isDeleting, localState, mutateLoading, mutateHookError]);
-
-  useEffect(() => {
-    const saveDataSource = async () => {
-      if (currentFormData) {
-        setIsMutating(true);
-        if (currentRecord && currentRecord.id) {
-          await update(currentRecord.id, currentFormData);
-        } else {
-          await create(currentFormData);
-        }
+      if (cmd.type === 'create') {
+        await create(cmd.args[0] as DSFormData);
+      } else if (cmd.type === 'edit') {
+        await update(cmd.args[0] as string, cmd.args[1] as DSFormData);
+      } else if (cmd.type === 'delete') {
+        await remove(cmd.args[0] as string);
       }
     };
 
-    const isSaving = localState === LS.SAVING_CREATE || localState === LS.SAVING_EDIT;
-    if (isSaving && !isMutating) {
-      saveDataSource();
-    }
-  }, [localState, currentRecord, currentFormData, create, update, remove, isMutating, isDeleting]);
+    performMutation();
+  }, [
+    state.status,
+    state.isMutating,
+    state.form,
+    state.current,
+    state.targetId,
+    create,
+    update,
+    remove,
+  ]);
 
   useEffect(() => {
-    if (listError) {
-      setSnackbarInfo({
-        message: t('domains.datasources.load_error'),
-        severity: 'error',
-        key: Date.now(),
-      });
-      setLocalState(LS.LOAD_ERROR);
-    }
-  }, [listError]);
+    if (state.isMutating && !mutateHookLoading && prevMutateHookLoading.current === true) {
+      const out = getMutOut<DSModel, DSFormData>(
+        state.status,
+        mutateHookLoading,
+        mutateHookError,
+        t(`domains.${DOMAIN.toLowerCase()}.create_success`),
+        t(`domains.${DOMAIN.toLowerCase()}.edit_success`),
+        t(`domains.${DOMAIN.toLowerCase()}.delete_success`),
+      );
 
-  const handleFiltersChange = (filters: FilterFields) => {
-    // console.log('handleFiltersChange', filters);
+      if (out) {
+        if (out.dispatchAct) {
+          dispatch(out.dispatchAct);
+        }
+        if (out.snack) {
+          setSuccessNotification(out.snack);
+        }
+        if (out.error) {
+          setOperationError(out.error);
+        }
+      }
+    }
+    prevMutateHookLoading.current = mutateHookLoading;
+  }, [state.isMutating, state.status, mutateHookLoading, mutateHookError, dispatch, t]);
+
+  useEffect(() => {
+    const newNotif = getNotifications({
+      status: state.status,
+      successInfo: successNotification,
+      operationError,
+      listFetchError,
+      errorMessages: {
+        mutateErrorMsg: t(`domains.${DOMAIN.toLowerCase()}.mutate_error`),
+        deleteErrorMsg: t(`domains.${DOMAIN.toLowerCase()}.delete_error`),
+        loadErrorMsg: t(`domains.${DOMAIN.toLowerCase()}.load_error`),
+      },
+      getErrSnackFunc: getErrSnack,
+    });
+
+    if (newNotif.length > 0) {
+      setActiveSnackbars((prevSnackbars) => [
+        ...prevSnackbars,
+        ...newNotif.map((snack) => ({ ...snack, id: Date.now().toString() + Math.random() })),
+      ]);
+    }
+
+    if (successNotification) setSuccessNotification(null);
+    if (operationError) setOperationError(null);
+    if (listFetchError) setListFetchError(null);
+  }, [state.status, t, successNotification, operationError, listFetchError, setActiveSnackbars]);
+
+  useEffect(() => {
+    if (shouldReload(state.status)) {
+      dispatch({ type: 'LOAD_REQ' });
+    }
+  }, [state.status, dispatch]);
+
+  useEffect(() => {
+    setBreadcrumbs(
+      getCrumbCfg(
+        state.status,
+        BREADCRUMBS.DATASOURCES,
+        `domains.${DOMAIN.toLowerCase()}.create`,
+        `domains.${DOMAIN.toLowerCase()}.edit`,
+      ),
+    );
+  }, [state.status, setBreadcrumbs, t]);
+
+  const handleFiltersChange = (filters: FilterFields): void => {
     setCurrentFilters(filters);
   };
 
-  const handleFormChange = useCallback((formData: DataSourceFormData) => {
-    setCurrentFormData(formData);
-  }, []);
-
-  useEffect(() => {
-    // console.log('datasources.currentFilters', currentFilters);
-  }, [currentFilters]);
-
-  useEffect(() => {
-    // console.log('datasources.currentFormData', currentFormData);
-  }, [currentFormData]);
-
-  useEffect(() => {
-    if (localState === LS.FORM_CREATE) {
-      setBreadcrumbs([
-        BREADCRUMBS.DATASOURCES,
-        { label: 'domains.datasources.create', path: BREADCRUMBS.DATASOURCES.path },
-      ]);
-    } else if (localState === LS.FORM_EDIT) {
-      setBreadcrumbs([
-        BREADCRUMBS.DATASOURCES,
-        { label: 'domains.datasources.edit', path: BREADCRUMBS.DATASOURCES.path },
-      ]);
-    } else {
-      setBreadcrumbs([BREADCRUMBS.DATASOURCES]);
-    }
-  }, [localState, setBreadcrumbs]);
-
-  const handleToggleFilters = () => {
+  const handleToggleFilters = (): void => {
     setShowFilters((prev) => !prev);
   };
 
-  const handleNewDataSource = useCallback(() => {
-    setCurrentRecord(undefined);
-    setLocalState(LS.FORM_CREATE);
-  }, []);
+  const handleNewDataSource = useCallback((): void => {
+    dispatch({ type: 'NEW_FORM_REQ' });
+  }, [dispatch]);
 
-  const handleEditDataSource = useCallback((record: DataSourceModel) => {
-    setCurrentRecord(record);
-    setLocalState(LS.FORM_EDIT);
-  }, []);
+  const handleEditDataSource = useCallback(
+    (record: DSModel): void => {
+      dispatch({ type: 'EDIT_FORM_REQ', payload: record });
+    },
+    [dispatch],
+  );
 
   const handleSaveDataSource = useCallback(
-    async (formData: DataSourceFormData): Promise<void> => {
-      setCurrentFormData(formData);
-      if (currentRecord && currentRecord.id) {
-        setLocalState(LS.SAVING_EDIT);
+    (formData: DSFormData): void => {
+      dispatch({ type: 'FORM_UPDATE', payload: formData });
+      if (state.current && state.current.id) {
+        dispatch({ type: 'SAVE_EDIT_REQ' });
       } else {
-        setLocalState(LS.SAVING_CREATE);
+        dispatch({ type: 'SAVE_NEW_REQ' });
       }
     },
-    [currentRecord, setCurrentFormData],
+    [dispatch, state.current],
   );
 
-  const handleCloseMutationPanel = useCallback(() => {
-    setIsMutating(false);
-    setCurrentRecord(undefined);
-    setLocalState(LS.REQUEST_LOAD);
-  }, []);
+  const handleFormChange = useCallback(
+    (formData: DSFormData): void => {
+      dispatch({ type: 'FORM_UPDATE', payload: formData });
+    },
+    [dispatch],
+  );
 
-  const handleRemoveDataSource = useCallback((record: DataSourceModel) => {
-    setCurrentRecord(record);
-    setLocalState(LS.CONFIRM_DELETE);
-  }, []);
+  const handleCloseMutationPanel = useCallback((): void => {
+    dispatch({ type: 'FORM_CLOSE', reload: false });
+  }, [dispatch]);
 
-  const handleConfirmRemove = useCallback(async () => {
-    if (currentRecord && currentRecord.id) {
-      setIsDeleting(true);
-      setLocalState(LS.DELETING);
-      await remove(currentRecord.id);
+  const handleRemoveDataSource = useCallback(
+    (record: DSModel): void => {
+      dispatch({ type: 'DELETE_CONFIRM_REQ', payload: { id: record.id } });
+    },
+    [dispatch],
+  );
+
+  const handleConfirmRemove = useCallback(async (): Promise<void> => {
+    dispatch({ type: 'DELETE_REQ' });
+  }, [dispatch]);
+
+  const handleCancelRemove = useCallback((): void => {
+    dispatch({ type: 'DELETE_CONFIRM_CANCEL' });
+  }, [dispatch]);
+
+  const pageActions = useCallback((): ActionButtonProps[] => {
+    const result: ActionButtonProps[] = [];
+    const isEmptyView = state.status === CS.EMPTY_VIEW;
+    const isListView = state.status === CS.LIST_VIEW;
+    const isLoadError = state.status === CS.LOAD_ERROR;
+    const isViewableState = isEmptyView || isListView || isLoadError;
+    if (isViewableState) {
+      result.push({
+        label: t(`domains.${DOMAIN.toLowerCase()}.create`),
+        onClick: handleNewDataSource,
+        variant: 'contained',
+        color: 'primary',
+      });
     }
-  }, [currentRecord, remove]);
+    return result;
+  }, [t, handleNewDataSource, state.status]);
 
-  const handleCancelRemove = useCallback(() => {
-    setCurrentRecord(undefined);
-    setLocalState(LS.LIST_VIEW);
-  }, []);
+  const isFormNew = state.status === CS.FORM_NEW;
+  const isFormEdit = state.status === CS.FORM_EDIT;
+  const isNewError = state.status === CS.NEW_ERROR;
+  const isEditError = state.status === CS.EDIT_ERROR;
 
-  const pageActions = useCallback(
-    (currentLocalState: LocalStateType): ActionButtonProps[] => {
-      const result: ActionButtonProps[] = [];
-      if (currentLocalState === LS.EMPTY_VIEW || currentLocalState === LS.LIST_VIEW) {
-        result.push({
-          label: t('domains.datasources.create'),
-          onClick: handleNewDataSource,
-          variant: 'contained',
-          color: 'primary',
-        });
-      }
-      return result;
-    },
-    [t, handleNewDataSource],
-  );
+  const showMutations = isFormNew || isFormEdit || isNewError || isEditError;
 
-  const showMutations = localState === LS.FORM_CREATE || localState === LS.FORM_EDIT;
-
-  let pageTitle = BREADCRUMBS.DATASOURCES.label;
-  if (localState === LS.FORM_CREATE) {
-    pageTitle = 'domains.datasources.create';
-  } else if (localState === LS.FORM_EDIT) {
-    pageTitle = 'domains.datasources.edit';
+  let pageTitle = t(BREADCRUMBS.DATASOURCES.label);
+  if (state.status === CS.FORM_NEW || state.status === CS.NEW_ERROR) {
+    pageTitle = t(`domains.${DOMAIN.toLowerCase()}.create`);
+  } else if (state.status === CS.FORM_EDIT || state.status === CS.EDIT_ERROR) {
+    pageTitle = t(`domains.${DOMAIN.toLowerCase()}.edit`);
   }
 
   return (
     <Box data-testid="datasources-container">
-      {/* <p>
-        WIP:{' '}
-        {JSON.stringify({ localState, mutateLoading, mutateError: mutateHookError, isMutating })}
-      </p> */}
       <article className="main-page-article" data-testid="main-page-article">
         <PageHeader
-          title={t(pageTitle)}
-          onToggleFilters={localState === LS.LIST_VIEW ? handleToggleFilters : undefined}
-          actions={pageActions(localState)}
+          title={pageTitle}
+          onToggleFilters={state.status === CS.LIST_VIEW ? handleToggleFilters : undefined}
+          actions={pageActions()}
           data-testid="datasources-page-header"
         />
-        {localState === LS.LIST_VIEW && showFilters && (
+        {activeSnackbars.map((snackbar) => (
+          <PVSnackbar key={snackbar.id} severity={snackbar.severity} message={snackbar.message} />
+        ))}
+        {state.status === CS.LIST_VIEW && showFilters && (
           <Filters onFiltersChange={handleFiltersChange} />
         )}
-        {localState === LS.LIST_VIEW && (
+        {state.status === CS.LIST_VIEW && (
           <DataList
-            data={records}
+            data={state.items}
             onEdit={handleEditDataSource}
             onRemove={handleRemoveDataSource}
             data-testid="datasources-data-list"
           />
         )}
-        {localState === LS.EMPTY_VIEW && (
+        {state.status === CS.LOAD_ERROR && listHookError && (
+          <Box sx={{ display: 'flex', justifyContent: 'center', width: '100%', mt: 2 }}>
+            <Alert severity="error" sx={{ borderRadius: '8px' }}>
+              <Typography variant="body1">
+                Error: {listHookError?.code} - {listHookError?.message}
+              </Typography>
+            </Alert>
+          </Box>
+        )}
+        {state.status === CS.EMPTY_VIEW && (
           <EmptyState
-            title={t('domains.datasources.no_data')}
-            description={t('domains.datasources.click_new')}
-            actionText={t('domains.datasources.create')}
-            onActionClick={() => setLocalState(LS.FORM_CREATE)}
+            title={t(`domains.${DOMAIN.toLowerCase()}.no_data`)}
+            description={t(`domains.${DOMAIN.toLowerCase()}.click_new`)}
+            actionText={t(`domains.${DOMAIN.toLowerCase()}.create`)}
+            onActionClick={handleNewDataSource}
             minHeight="50vh"
           />
         )}
-        {localState === LS.LOAD_ERROR && <ErrorPage code={Number(listError?.code) || 500} />}
         {showMutations && (
           <Mutations
-            recordToManage={currentRecord}
+            recordToManage={state.current}
             onFormSubmit={handleSaveDataSource}
             onClosePanel={handleCloseMutationPanel}
             onFormChange={handleFormChange}
-            // isParentLoading={isMutationLoading}
           />
         )}
-        {localState === LS.CONFIRM_DELETE && (
+        {state.status === CS.CONFIRM_DEL && (
           <PVConfirmDelete
             open
             title={t('delete.title')}
@@ -317,20 +343,9 @@ const DataSources = function dataSourcesComponent({ defaultState }: DataSourcesP
             data-testid="datasources-delete-dialog"
           />
         )}
-        {snackbarInfo && (
-          <PVSnackbar
-            key={snackbarInfo.key}
-            severity={snackbarInfo.severity}
-            message={snackbarInfo.message}
-          />
-        )}
       </article>
     </Box>
   );
-};
-
-DataSources.defaultProps = {
-  defaultState: LS.REQUEST_LOAD,
 };
 
 export default DataSources;

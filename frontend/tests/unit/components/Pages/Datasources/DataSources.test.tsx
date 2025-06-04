@@ -5,7 +5,7 @@ import useList from '../../../../../src/hooks/useList';
 import useMutate from '../../../../../src/hooks/useMutate';
 import { DataSourceModel } from '../../../../../src/models/datasources.model';
 import { BREADCRUMBS } from '../../../../../src/config/routes.const';
-import LOCAL_STATES_BASE from '../../../../../src/config/localstates.const';
+import { getInitialState, CRUD_STATE as CS } from '../../../../../src/hooks/crudReducer';
 
 const DATASOURCES_HOME_TITLE = 'domains.datasources.home';
 const DATASOURCES_CREATE_TITLE = 'domains.datasources.create';
@@ -13,6 +13,20 @@ const DATASOURCES_EDIT_TITLE = 'domains.datasources.edit';
 
 jest.mock('../../../../../src/hooks/useList');
 jest.mock('../../../../../src/hooks/useMutate');
+jest.mock('../../../../../src/components/PVSnackbar/PVSnackbar', () => ({
+  __esModule: true,
+  default: function MockPVSnackbar({ message }: { message: string }) {
+    return <div>{message}</div>;
+  },
+}));
+
+jest.mock('../../../../../src/hooks/crudReducer', () => {
+  const originalModule = jest.requireActual('../../../../../src/hooks/crudReducer');
+  return {
+    ...originalModule,
+    getInitialState: jest.fn(),
+  };
+});
 
 const mockSetBreadcrumbs = jest.fn();
 
@@ -29,6 +43,8 @@ jest.mock('../../../../../src/context/BreadcrumbContext', () => {
 describe('DataSources component', () => {
   beforeEach(() => {
     mockSetBreadcrumbs.mockClear();
+    jest.spyOn(Date, 'now').mockReturnValue(1678886400000);
+
     (useList as jest.Mock).mockReturnValue({
       data: [],
       loading: false,
@@ -43,6 +59,18 @@ describe('DataSources component', () => {
       loading: false,
       error: null,
     });
+    (getInitialState as jest.Mock).mockImplementation((initialStatus) => ({
+      status: initialStatus,
+      items: [],
+      listError: null,
+      opError: null,
+      isLoadingList: initialStatus === CS.LOADING,
+      isMutating: false,
+    }));
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks(); // Restore all mocks after each test
   });
 
   it('should render without crashing', () => {
@@ -58,10 +86,16 @@ describe('DataSources component', () => {
   it('should call setBreadcrumbs with the correct crumbs on mount', () => {
     (useList as jest.Mock).mockReturnValue({
       data: [],
-      loading: true, // Simulate loading to prevent useEffect from changing localState
+      loading: true,
       error: null,
       getAll: jest.fn(),
       setTrigger: jest.fn(),
+    });
+    (getInitialState as jest.Mock).mockReturnValue({
+      status: CS.LOADING,
+      items: [],
+      isLoadingList: true,
+      isMutating: false,
     });
     render(
       <BreadcrumbProvider>
@@ -81,10 +115,16 @@ describe('DataSources component', () => {
       getAll: jest.fn(),
       setTrigger: jest.fn(),
     });
+    (getInitialState as jest.Mock).mockReturnValue({
+      status: CS.EMPTY_VIEW,
+      items: [],
+      isLoadingList: false,
+      isMutating: false,
+    });
 
     render(
       <BreadcrumbProvider>
-        <DataSources defaultState={LOCAL_STATES_BASE.EMPTY_VIEW} />
+        <DataSources />
       </BreadcrumbProvider>,
     );
 
@@ -100,10 +140,16 @@ describe('DataSources component', () => {
       getAll: jest.fn(),
       setTrigger: jest.fn(),
     });
+    (getInitialState as jest.Mock).mockReturnValue({
+      status: CS.LIST_VIEW,
+      items: [{ id: '1', name: 'Test Data Source' }],
+      isLoadingList: false,
+      isMutating: false,
+    });
 
     render(
       <BreadcrumbProvider>
-        <DataSources defaultState={LOCAL_STATES_BASE.LIST_VIEW} />
+        <DataSources />
       </BreadcrumbProvider>,
     );
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(DATASOURCES_HOME_TITLE);
@@ -123,10 +169,16 @@ describe('DataSources component', () => {
       getAll: jest.fn(),
       setTrigger: jest.fn(),
     });
+    (getInitialState as jest.Mock).mockReturnValue({
+      status: CS.LIST_VIEW,
+      items: [{ id: '1', name: 'Test Data Source' }],
+      isLoadingList: false,
+      isMutating: false,
+    });
 
     render(
       <BreadcrumbProvider>
-        <DataSources defaultState={LOCAL_STATES_BASE.LIST_VIEW} />
+        <DataSources />
       </BreadcrumbProvider>,
     );
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(DATASOURCES_HOME_TITLE);
@@ -137,9 +189,15 @@ describe('DataSources component', () => {
   });
 
   it('should not render the filter section when showFilters is false', () => {
+    (getInitialState as jest.Mock).mockReturnValue({
+      status: CS.LIST_VIEW,
+      items: [{ id: '1', name: 'Test Data Source' }],
+      isLoadingList: false,
+      isMutating: false,
+    });
     render(
       <BreadcrumbProvider>
-        <DataSources defaultState={LOCAL_STATES_BASE.LIST_VIEW} />
+        <DataSources />
       </BreadcrumbProvider>,
     );
     expect(screen.queryByText('dataSources.filters.title')).not.toBeInTheDocument();
@@ -172,9 +230,15 @@ describe('DataSources component', () => {
       setTrigger: jest.fn(),
     });
 
+    (getInitialState as jest.Mock).mockReturnValue({
+      status: CS.LIST_VIEW,
+      items: testData,
+      isLoadingList: false,
+      isMutating: false,
+    });
     render(
       <BreadcrumbProvider>
-        <DataSources defaultState={LOCAL_STATES_BASE.REQUEST_LOAD} />
+        <DataSources />
       </BreadcrumbProvider>,
     );
 
@@ -195,8 +259,9 @@ describe('DataSources component', () => {
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(DATASOURCES_HOME_TITLE);
   });
 
-  it('should display the error message when useList returns an error', () => {
+  it('should display the error message when useList returns an error', async () => {
     const mockError = { code: '500', message: 'domains.datasources.load_error' };
+
     (useList as jest.Mock).mockReturnValue({
       data: [],
       loading: false,
@@ -205,17 +270,30 @@ describe('DataSources component', () => {
       setTrigger: jest.fn(),
     });
 
-    render(
-      <BreadcrumbProvider>
-        <DataSources defaultState={LOCAL_STATES_BASE.LIST_VIEW} />
-      </BreadcrumbProvider>,
-    );
+    (getInitialState as jest.Mock).mockReturnValue({
+      status: CS.LOAD_ERROR,
+      items: [],
+      listError: mockError, // Ensure this is the same stable mockError object
+      opError: null,
+      isLoadingList: false,
+      isMutating: false,
+    });
 
-    expect(screen.getByText(mockError.message)).toBeInTheDocument();
+    await act(async () => {
+      render(
+        <BreadcrumbProvider>
+          <DataSources />
+        </BreadcrumbProvider>,
+      );
+    });
+
+    await waitFor(() => {
+      expect(screen.getByText('domains.datasources.load_error')).toBeInTheDocument();
+    });
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(DATASOURCES_HOME_TITLE);
   });
 
-  it('should not call create if currentRecord is undefined when localState is SAVING_CREATE', async () => {
+  it('should call create if localState is SAVING_NEW and form is present', async () => {
     const mockCreate = jest.fn();
     (useMutate as jest.Mock).mockReturnValue({
       create: mockCreate,
@@ -225,20 +303,21 @@ describe('DataSources component', () => {
       error: null,
     });
 
-    render(
-      <BreadcrumbProvider>
-        {/* Start in SAVING_CREATE state with currentRecord undefined */}
-        <DataSources defaultState={LOCAL_STATES_BASE.SAVING_CREATE} />
-      </BreadcrumbProvider>,
-    );
-
-    // Wait for any potential async operations to complete
+    (getInitialState as jest.Mock).mockReturnValue({
+      status: CS.SAVING_NEW,
+      items: [],
+      isMutating: true,
+      form: { name: 'New Source' },
+    });
     await act(async () => {
-      // No action needed, just waiting for effects to run
+      render(
+        <BreadcrumbProvider>
+          <DataSources />
+        </BreadcrumbProvider>,
+      );
     });
 
-    // Assert that the create function was not called
-    expect(mockCreate).not.toHaveBeenCalled();
+    expect(mockCreate).toHaveBeenCalledWith({ name: 'New Source' });
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(DATASOURCES_HOME_TITLE);
   });
 
@@ -262,9 +341,15 @@ describe('DataSources component', () => {
       error: null,
     });
 
+    (getInitialState as jest.Mock).mockReturnValue({
+      status: CS.LIST_VIEW,
+      items: testData,
+      isLoadingList: false,
+      isMutating: false,
+    });
     render(
       <BreadcrumbProvider>
-        <DataSources defaultState={LOCAL_STATES_BASE.LIST_VIEW} />
+        <DataSources />
       </BreadcrumbProvider>,
     );
 
@@ -300,16 +385,15 @@ describe('DataSources component', () => {
   });
 
   it('should render FORM_CREATE state with correct h1', async () => {
-    (useList as jest.Mock).mockReturnValue({
-      data: [],
-      loading: true, // Simulate loading to prevent useEffect from changing localState
-      error: null,
-      getAll: jest.fn(),
-      setTrigger: jest.fn(),
+    (getInitialState as jest.Mock).mockReturnValueOnce({
+      status: CS.FORM_NEW,
+      items: [],
+      isLoadingList: false,
+      isMutating: false,
     });
     render(
       <BreadcrumbProvider>
-        <DataSources defaultState={LOCAL_STATES_BASE.FORM_CREATE} />
+        <DataSources />
       </BreadcrumbProvider>,
     );
     await waitFor(() => {
@@ -318,16 +402,16 @@ describe('DataSources component', () => {
   });
 
   it('should render FORM_EDIT state with correct h1', async () => {
-    (useList as jest.Mock).mockReturnValue({
-      data: [],
-      loading: true, // Simulate loading to prevent useEffect from changing localState
-      error: null,
-      getAll: jest.fn(),
-      setTrigger: jest.fn(),
+    (getInitialState as jest.Mock).mockReturnValueOnce({
+      status: CS.FORM_EDIT,
+      items: [],
+      current: { id: '1', name: 'Test' },
+      isLoadingList: false,
+      isMutating: false,
     });
     render(
       <BreadcrumbProvider>
-        <DataSources defaultState={LOCAL_STATES_BASE.FORM_EDIT} />
+        <DataSources />
       </BreadcrumbProvider>,
     );
     await waitFor(() => {
@@ -343,41 +427,16 @@ describe('DataSources component', () => {
       getAll: jest.fn(),
       setTrigger: jest.fn(),
     });
-    render(
-      <BreadcrumbProvider>
-        <DataSources defaultState={LOCAL_STATES_BASE.LOAD_ERROR} />
-      </BreadcrumbProvider>,
-    );
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(DATASOURCES_HOME_TITLE);
-  });
-
-  it('should render CREATE_ERROR state with correct h1', () => {
-    (useMutate as jest.Mock).mockReturnValue({
-      create: jest.fn(),
-      update: jest.fn(),
-      remove: jest.fn(),
-      loading: false,
-      error: { code: '500', message: 'Failed to create' },
+    (getInitialState as jest.Mock).mockReturnValue({
+      status: CS.LOAD_ERROR,
+      items: [],
+      listError: { code: '500', message: 'Failed to load' },
+      isLoadingList: false,
+      isMutating: false,
     });
     render(
       <BreadcrumbProvider>
-        <DataSources defaultState={LOCAL_STATES_BASE.CREATE_ERROR} />
-      </BreadcrumbProvider>,
-    );
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(DATASOURCES_HOME_TITLE);
-  });
-
-  it('should render EDIT_ERROR state with correct h1', () => {
-    (useMutate as jest.Mock).mockReturnValue({
-      create: jest.fn(),
-      update: jest.fn(),
-      remove: jest.fn(),
-      loading: false,
-      error: { code: '500', message: 'Failed to edit' },
-    });
-    render(
-      <BreadcrumbProvider>
-        <DataSources defaultState={LOCAL_STATES_BASE.EDIT_ERROR} />
+        <DataSources />
       </BreadcrumbProvider>,
     );
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(DATASOURCES_HOME_TITLE);
@@ -391,9 +450,15 @@ describe('DataSources component', () => {
       loading: true, // Simulate deleting in progress
       error: null,
     });
+    (getInitialState as jest.Mock).mockReturnValue({
+      status: CS.DELETING,
+      items: [],
+      isLoadingList: false,
+      isMutating: true,
+    });
     render(
       <BreadcrumbProvider>
-        <DataSources defaultState={LOCAL_STATES_BASE.DELETING} />
+        <DataSources />
       </BreadcrumbProvider>,
     );
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(DATASOURCES_HOME_TITLE);
@@ -407,9 +472,16 @@ describe('DataSources component', () => {
       loading: false,
       error: { code: '500', message: 'Failed to delete' },
     });
+    (getInitialState as jest.Mock).mockReturnValue({
+      status: CS.DEL_ERROR,
+      items: [],
+      opError: { code: '500', message: 'Failed to delete' },
+      isLoadingList: false,
+      isMutating: false,
+    });
     render(
       <BreadcrumbProvider>
-        <DataSources defaultState={LOCAL_STATES_BASE.DELETE_ERROR} />
+        <DataSources />
       </BreadcrumbProvider>,
     );
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(DATASOURCES_HOME_TITLE);

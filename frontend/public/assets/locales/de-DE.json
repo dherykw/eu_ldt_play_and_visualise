@@ -84,6 +84,7 @@
     "save": "Speichern",
     "saving": "Speichern...",
     "required_field": "Dieses Feld ist erforderlich",
-    "irreversible": "Diese Aktion ist irreversibel"
+    "irreversible": "Diese Aktion ist irreversibel",
+    "invalidUrl": "Ungültige URL"
   }
 }

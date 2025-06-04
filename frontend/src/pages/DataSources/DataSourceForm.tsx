@@ -57,7 +57,7 @@ function DataSourceForm({
     watch,
     formState: { isSubmitting, dirtyFields },
   } = useForm<DataSourceFormData>({
-    mode: 'onChange',
+    mode: 'onBlur',
     defaultValues: {
       name: initialData?.name || '',
       sourceConfiguration: {
@@ -184,7 +184,13 @@ function DataSourceForm({
               name="sourceConfiguration.url"
               control={control as Control<DataSourceFormData>}
               label={t('domains.datasources.fields.sourceConfiguration.url')}
-              rules={{ required: t('common.required_field') }}
+              rules={{
+                required: t('common.required_field'),
+                pattern: {
+                  value: /^(https?:\/\/)[^\s/$.?#].[^\s]*$/i,
+                  message: t('common.invalidUrl'),
+                },
+              }}
               muiProps={{
                 InputProps: { sx: inputStyles },
               }}
@@ -217,7 +223,13 @@ function DataSourceForm({
               name="securityConfiguration.authServer"
               control={control as Control<DataSourceFormData>}
               label={t('domains.datasources.fields.securityConfiguration.authServer')}
-              rules={{ required: t('common.required_field') }}
+              rules={{
+                required: t('common.required_field'),
+                pattern: {
+                  value: /^(https?:\/\/)[^\s/$.?#].[^\s]*$/i,
+                  message: t('common.invalidUrl'),
+                },
+              }}
               muiProps={{
                 InputProps: { sx: inputStyles },
               }}

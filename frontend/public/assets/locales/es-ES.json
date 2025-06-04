@@ -84,6 +84,7 @@
     "save": "Guardar",
     "saving": "Guardando...",
     "required_field": "Este campo es obligatorio",
-    "irreversible": "Esta acción es irreversible"
+    "irreversible": "Esta acción es irreversible",
+    "invalidUrl": "URL no válida"
   }
 }

@@ -2,6 +2,8 @@ import { Given, When, Then, Before } from "../support/hooks";
 import { DataTable } from "playwright-bdd";
 import { DataSourceConfiguration, DataSourcePage } from "./pageObject/dataSource.page";
 import { blockResponses } from "../support/commonFunctions";
+import { checkAccessibility } from "../support/checkAccessibility";
+import { expect } from "@playwright/test";
 
 let dataSourcePage: DataSourcePage;
 
@@ -17,8 +19,13 @@ Then("a form to add a new data source is displayed", async ({}) => {
   await dataSourcePage.dataSourcePageDisplayed();
 });
 
-When("I filled required fields for data source:", async ({}, dataTable: DataTable) => {
+When("I filled required fields for data source:", async ({page, $tags}, dataTable: DataTable) => {
   await dataSourcePage.fillDataSourceForm(dataTable.hashes()[0] as unknown as DataSourceConfiguration);
+  if($tags.includes("@axe")) {
+    const violations = await checkAccessibility(page);
+    expect(violations)
+      .toHaveLength(0);
+  }
 });
 
 Then("new {string} data source is( not) displayed in list", async ({ $step }, name: string) => {

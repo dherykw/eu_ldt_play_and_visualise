@@ -3,6 +3,7 @@ import { LoginPage } from "./pageObject/login.page";
 import { Given, When, Then, Before } from "../support/hooks";
 import { blockResponses, serverIsUnreachable } from "../support/commonFunctions";
 import * as fs from "fs";
+import { checkAccessibility } from "../support/checkAccessibility";
 
 let loginPage: LoginPage;
 
@@ -49,6 +50,9 @@ Then("I see in title {string}", async ({ page }, keyword) => {
 Then("the home page is opened", async ({ page }) => {
   await expect(page)
     .toHaveURL(/localhost:5173/);
+  const violations = await checkAccessibility(page);
+  expect(violations)
+    .toHaveLength(0);
 });
 
 Then("I should see login error message {string}", async ({ page }, message: string) => {

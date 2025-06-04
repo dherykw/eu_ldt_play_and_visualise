@@ -7,7 +7,7 @@ Feature: [P&V-DAT01] Create and configure a new data source
     When I click "New data source" button
     Then a form to add a new data source is displayed
 
-  @TC12541 @admin
+  @TC12541 @admin @axe
   Scenario: P&V-DAT01-FTC01 - The system successfully creates a new EU LDT Data Platform data source with valid data
     When I filled required fields for data source:
       | Name        | Source Configuration Type | Source Configuration Url | Security Configuration Type | Auth Server            | Client ID | Client Secret |
@@ -34,7 +34,7 @@ Feature: [P&V-DAT01] Create and configure a new data source
     Then "A new Data Source has been added as an asset" message is displayed
     And new "AT_External" data source is displayed in list
 
-  @TC12569 @admin
+  @TC12569 @admin @axe
   Scenario Outline: P&V-DAT01-FTC04 - The system displays a validation error when attempting to create a data source with missing required fields
     When I filled required fields for data source:
       | Name   | Source Configuration Type | Source Configuration Url | Security Configuration Type | Auth Server  | Client ID  | Client Secret  |

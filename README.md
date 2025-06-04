@@ -1,154 +1,162 @@
 <p align="center">
   <a href="" rel="noopener">
- <img width=200px height=200px src="https://i.imgur.com/6wj0hh6.jpg" alt="Project logo"></a>
+ <img width="200px" height="200px" src="https://i.imgur.com/6wj0hh6.jpg" alt="Project logo"></a>
 </p>
 
 <h3 align="center">EU LDT Play & Visualise</h3>
 
 <div align="center">
 
-  [![Contributor Covenant](https://img.shields.io/badge/Contributor%20Covenant-2.1-4baaaa.svg)](.\CODE_OF_CONDUCT.md)
-  [![License](https://img.shields.io/badge/license-EUPL_1.2-blue.svg)](.\LICENSE)
+  [![Contributor Covenant](https://img.shields.io/badge/Contributor%20Covenant-2.1-4baaaa.svg)](./CODE_OF_CONDUCT.md)
+  [![License](https://img.shields.io/badge/license-EUPL_1.2-blue.svg)](./LICENSE)
 
 </div>
 
 ---
 
-<p align="center"> <i>The EU LDT Play & Visualise is designed to visualise urban digital twins of European cities and communities.</i>
+<p align="center"> <i>EU LDT Play & Visualise is designed to visualise urban digital twins of European cities and communities.</i>
     <br>
 </p>
 
 ## 📝 Table of Contents
-- 📝 [Table of Contents](#table-of-contents)
-- 🧐 [About](#about)
+- [About](#about)
   - [Concepts](#concepts)
-- 🏁 [Getting Started](#getting-started)
+- [Getting Started](#getting-started)
   - [Prerequisites](#prerequisites)
   - [Installing](#installing)
-- 🔧 [Running the tests](#running-the-tests)
-  - [Coding style check](#coding-style-check)
-  - [L0 and L1 tests](#l0-and-l1-tests)
-  - [Sensitive information check](#sensitive-information-check)
-  - [L2 and L3 tests](#l2-and-l3-tests)
-  - [Accessibility tests](#accessibility-tests)
-- 🎈 [Usage](#usage)
-- 🚀 [Deployment](#deployment)
-- 🧩 [Integration](#integration)
-- ⛏️ [Built Using](#️built-using)
-- ✍️ [Authors](#️authors)
-- 🎉 [Acknowledgements](#acknowledgements)
+- [Running the Tests](#running-the-tests)
+  - [Coding Style Check](#coding-style-check)
+  - [L0 and L1 Tests](#l0-and-l1-tests)
+  - [Sensitive Information Check](#sensitive-information-check)
+  - [Setup playwright](#setup-playwright)
+  - [L2 and L3 Tests](#l2-and-l3-tests)
+  - [Accessibility Tests](#accessibility-tests)
+- [Usage](#usage)
+- [Deployment](#deployment)
+- [Integration](#integration)
+- [Built Using](#built-using)
+- [Authors](#authors)
+- [Acknowledgements](#acknowledgements)
 
 ## 🧐 About <a name = "about"></a>
-The **EU LDT Play & Visualise** integrates information from the different tools of the **EU LDT Toolbox** into layers that can be represented on a map, allowing the city technicians to visualise combinations different data sources, compare and contrast different scenarios for a use case, drill-down on the results of a given simulation, or monitor the data provided by sensors in near-real time.
+The **EU LDT Play & Visualise** integrates information from various tools within the **EU LDT Toolbox** into layers that can be displayed on a map. This enables city technicians to visualise combinations of different data sources, compare and contrast various scenarios for a use case, delve into the results of a specific simulation, or monitor data from sensors in near real-time.
 
 ### Concepts
 #### **Municipalities**
-Municipalities are tenant-like shared entities with the EU LDT Identity Management that can group and compartmentalise the access of users to different data sources, data layers, plots, and maps. It also defines the geospatial boundaries of the map visualizations.
+Municipalities are tenant-like entities managed by the EU LDT Identity Management system. They group and compartmentalise user access to different data sources, data layers, plots, and maps. They also define the geospatial boundaries for map visualisations.
 
 #### **Users**
-Users are an external resource managed by the EU LDT Identity Management that are used for:
-- **Authorization**: Knowing the municipalities and roles associated with a user, allow the tool to restrict the actions that a user can perform on the resources.
-- **Lineage**: Knowing the user that is the owner of each resource, and the users involved in each of their changes for auditing purposes.
-- **UI customization**: Knowing the locale and the preferences the users to customize the tool interface to their preferences.
+Users are external entities managed by the EU LDT Identity Management system and are used for:
+- **Authorisation**: Determining the municipalities and roles associated with a user to restrict actions on resources.
+- **Lineage**: Tracking the owner of each resource and the users involved in changes for auditing purposes.
+- **UI Customisation**: Adapting the tool's interface to the user's locale and preferences.
 
-#### **Data sources**
-Data sources represent different types of connections from where the tool can obtain geospatial data that the user can use to create data layers. The different types of data sources are:
-- **EU LDT Data Platform**: Allows the tool to obtain data from sensors, databases, data spaces configured with the EU LDT Toolbox.
-- **EU LDT Use Cases & Scenarios**: Allows the tool to discover and receive data form the different scenarios and experiments created with the EU LDT Toolbox.
-- **External**: Allows the tool to connect with other data sources using their APIs.
+#### **Data Sources**
+Data sources represent connections from which the tool can obtain geospatial data for creating data layers. The types of data sources are:
+- **EU LDT Data Platform**: Enables the tool to retrieve data from sensors, databases, and data spaces configured with the EU LDT Toolbox.
+- **EU LDT Use Cases & Scenarios**: Allows the tool to discover and receive data from scenarios and experiments created with the EU LDT Toolbox.
+- **External**: Enables connections to other data sources via their APIs.
 
-#### **Data layers**
-Data layers represent different types of geospatial data that the tool has access to, and the user can configure to be displayed as part of a map visualization. The different types of layers are:
-- **Base data layers**: This layer is used to represent cartographic data that will be used as the background of a map visualization.
-- **Static data layers**: This layer is used to represent an immutable set of data to be added to a map visualization, requiring manual updates.
-- **Scheduled data layers**: This layer is used to represent a mutable set of data to be added to a map visualization, requiring the tool to check for periodical updates.
-- **Scenario data layers**: This layer is used to represent a set of data that represents a use case’s scenario and its simulation results.
-- **Real-time data layers**: This layer is used to represent a set of data that is requires to be updated in near real-time.
+#### **Data Layers**
+Data layers represent types of geospatial data accessible to the tool, which users can configure for map visualisations. The types of layers are:
+- **Base Data Layers**: Used to display cartographic data as the background of a map visualisation.
+- **Static Data Layers**: Represent immutable data sets added to a map visualisation, requiring manual updates.
+- **Scheduled Data Layers**: Represent mutable data sets added to a map visualisation, with the tool checking for periodic updates.
+- **Scenario Data Layers**: Represent data sets for a use case’s scenario and its simulation results.
+- **Real-Time Data Layers**: Represent data sets that require near real-time updates.
 
 Each layer must have one of the following scopes:
-- **Private**: This layer can only be seen and used by the user that has created it and his maps.
-- **Municipality**: This layer can only be seen and used by the users the municipality and their maps.
-- **Universal**: This layer can be seen and used by all the users of the tool.
+- **Private**: Visible and usable only by the user who created it and their maps.
+- **Municipality**: Visible and usable only by users within the municipality and their maps.
+- **Universal**: Visible and usable by all users of the tool.
 
 #### **Plots**
-Plots are visual representations of analytical data associated to the data layers that user can configure to be displayed as part of a dashboard on a map visualization or a map report. The different types of plots are:
-- **Element-type plot**: This plot can be associated to geospatial element type with unique instance identifiers in any data layer; so that information is filtered by the element’s instance unique identifier and presented when the user interacts with such instance. 
-- **Layer-type plot**: This plot can be associated to a data layer and presented as part of the map dashboard or the map reports.
-- **Scenario-type plot**: This plot can only be associated to a scenario data layer; so that information about that scenario simulations can be grouped in a single plot and presented as part of the map dashboard or the map reports.
+Plots are visual representations of analytical data associated with data layers, configurable for display on a dashboard within a map visualisation or report. The types of plots are:
+- **Element-Type Plot**: Associated with a geospatial element type with unique instance identifiers in any data layer, filtering information by the element’s unique identifier and displayed upon user interaction.
+- **Layer-Type Plot**: Associated with a data layer and displayed as part of the map dashboard or reports.
+- **Scenario-Type Plot**: Associated with a scenario data layer, grouping simulation data for display in the map dashboard or reports.
 
-The scope of each plot is the same as the scope of the data layer that they are associated with.
+The scope of each plot matches the scope of its associated data layer.
 
 #### **Maps**
-Maps are a set of data layers, and their associated plots configured to look like a consistent whole, which can be rendered to be exported or visualised in 2D or 3D.
+Maps are sets of data layers and their associated plots, configured to appear as a cohesive whole, which can be rendered for export or visualised in 2D or 3D.
 
 Each map must have one of the following scopes:
-- **Private**: This map and its associated plots can only be seen by the user that has created it.
-- **Restricted**: This map and its associated plots can only be seen users of the municipality, but images of it cannot be exported.
-- **Public**: This map and its associated plots can only be seen users of the municipality, but images of it can be exported.
+- **Private**: Visible only to the user who created it and their associated plots.
+- **Restricted**: Visible to users within the municipality, but images cannot be exported.
+- **Public**: Visible to users within the municipality, with images exportable.
 
 #### **Reports**
-Reports are a configurable written text version of the key information available in a map.
+Reports are configurable written summaries of key information from a map.
 
-The scope of each report is the same as the scope of the map that they are associated with.
+The scope of each report matches the scope of its associated map.
 
-
-## 🏁 Getting Started <a name = "getting_started"></a>
-These instructions will get you a copy of the project up and running on your local machine for development and testing purposes. See [deployment](#deployment) for notes on how to deploy the project on a live system.
+## 🏁 Getting Started <a name = "getting-started"></a>
+These instructions will help you set up the project on your local machine for development and testing. See [Deployment](#deployment) for notes on deploying the project in a production environment.
 
 ### Prerequisites
 
-You will need to have installed:
+You will need the following installed:
 - Node.js >= v22.14.0 (LTS)
 - Git
 - Docker
 
 ### Installing
 
-1. Download the source code by cloning the repository.
+1. Clone the repository to download the source code.
 2. Create a `.env` file in the root directory of the backend project and configure the environment variables:
 
 ```sh
 # Environment configuration
-PORT = 3000
-JWT_SECRET = 'secret'
+PORT=3000
+JWT_SECRET='secret'
 
 # Database configuration
-DB_DIALECT='database_dialect'
-DB_HOST='database_host'
-DB_USERNAME='database_user'
-DB_PASSWORD='database_password'
-DB_DATABASE='database_name'
-DB_PORT='database_port'
+DB_DIALECT=postgres
+DB_HOST=localhost
+DB_USERNAME=myuser
+DB_PASSWORD=mypassword
+DB_DATABASE=mydatabase
+DB_NAME=mydatabase
+DB_PORT=5432
+
+# OAUTH2 - IDENTITY-MANAGEMENT TOOL5 (DEVELOPMENT)
+AUTH_PROVIDER=TOOL5
+OAUTH2_REALM=LDT
+OAUTH2_CLIENT_ID=tool1
+OAUTH2_BASE_URL=https://im-int.ldttoolbox.app
+OAUTH2_CLIENT_SECRET=client_secret
+OAUTH2_CALLBACK_URL=http://localhost:3000/api/auth/callback
+FRONTEND_URL=http://localhost:5173
+
+COOKIE_SECRET=clave_secreta
 ```
 
-3. Create a `.env` file in the root directory of the frontend project and configure the environment variables:
-
-```sh
-# Environment configuration
-VITE_APP_NAME = 'APP Name'
-VITE_APP_API_URL = 'http://api_url:port'
-VITE_APP_DEFAULT_LANGUAGE = 'lang_code' # en-GB, es-ES, fr-FR, de-DE
-```
-
-4. Install the dependences of all components.
+3. Install the dependences of all components.
 
 ```sh
 npm install --legacy-peer-deps
 ```
 
-5. Build all components.
+4. Run docker with PostgreSQL database.
 
 ```sh
-npm run build
+docker compose -f .\docker-compose-local.yml up -d
 ```
 
-6. Run all components in development mode.
+5. Run backend in development mode.
+
+```sh
+npm run startBackend
+```
+
+6. Run frontend in development mode.
 
 ```sh
 npm run dev
 ```
 
-7. Open a browser and go to [https://localhost:3000](https://localhost:3000).
+7. Open a browser and go to [http://localhost:5173](http://localhost:5173).
 
 ## 🔧 Running the tests <a name = "tests"></a>
 
@@ -168,18 +176,19 @@ Run deployable-wise unit and integration tests:
 npm run tests
 ```
 
-Or individually:
-```sh
-npm run unit
-npm run integration
-```
-
 ### Sensitive information check
 
 Run tool-wise sensitive information checks:
 
 ```sh
 npm run sensitive
+```
+
+### Setup playwright
+Install Playwright for L2 L3 tests:
+
+```sh
+npx playwright install
 ```
 
 ### L2 and L3 tests
@@ -224,11 +233,16 @@ See the [developer's manual]() for the detailed documentation on how to develop 
 ## ✍️ Authors <a name = "authors"></a>
 Thanks to the [NUNSYS](https://en.nunsys.com/) employees that did the initial contributions to this proyect:
 
+- [Adriel García Díaz \<adriel.garcia@nunsys.com\>](https://www.linkedin.com/in/adriel-garcía-díaz-65747318b/)
 - [Alonso Gragera Aguaza \<alonso.gragera@nunsys.com\>](https://www.linkedin.com/in/ellyster/)
+- [Diego Urseira Alvarez \<a2508@inycom.es\>](https://www.linkedin.com/in/diego-urseira-alvarez-b5bba91b6/)
 - [Elena Mengual Mesa  \<elena.menugal@nunsys.com\>](https://www.linkedin.com/in/elena-mengual-mesa-845836ba/)
-- [Sara Granados Rojas \<sara.granados@nunsys.com\>](https://www.linkedin.com/in/saragranados/)
+- [Fernando Navarro Paez \<fernando.navarro@nunsys.com\>](https://www.linkedin.com/in/fernandonavarropaez/)
 - [Jennifer Denise Cherini \<jennifer.denise@nunsys.com\>](https://www.linkedin.com/in/jennifercherini/)
+- [Laura Podkoritnik \<laura.podkoritnik@nunsys.com\>](https://www.linkedin.com/in/laura-podkoritnik//)
+- [Luís Avilés Carrión \<luis.aviles@nunsys.com\>](https://www.linkedin.com/in/luis-aviles-288557292/)
 - [Ruben Ascaso Laliena\<ruben.ascaso@inycom.es\>](https://www.linkedin.com/in/rub%C3%A9n-ascaso-laliena-4212186a/)
+- [Sara Granados Rojas \<sara.granados@nunsys.com\>](https://www.linkedin.com/in/saragranados/)
 - [Victor Ruiperez Oya \<victor.ruiperez@nunsys.com\>](https://www.linkedin.com/in/victor-joaquin-ruiperez-oya-6b234252/)
 
 See also the full list of [contributors](.\CONTRIBUTORS.md) who participated in this project.

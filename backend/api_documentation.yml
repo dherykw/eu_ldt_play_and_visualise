@@ -63,19 +63,18 @@ paths:
           description: Authentication error. The token is nonexistent or invalid.
           schema:
             type: object
-            description: Authentication error. The token is nonexistent or invalid.
             properties:
               error:
                 type: string
             required:
               - error
+            description: Authentication error. The token is nonexistent or invalid.
             examples:
               - error: Access token is missing or expired
         '500':
           description: Error fetching user information.
           schema:
             type: object
-            description: Error fetching user information.
             properties:
               error:
                 type: string
@@ -84,6 +83,7 @@ paths:
             required:
               - error
               - detail
+            description: Error fetching user information.
             examples:
               - error: Failed to fetch user info
                 detail: Invalid access token
@@ -149,8 +149,8 @@ paths:
         '200':
           description: |2-
 
-                    Indicates successful authentication: sets HTTP-only cookies for id_token, 
-                    access_token, and refresh_token (if provided), and redirects to the frontend URL 
+                    Indicates successful authentication: sets HTTP-only cookies for id_token,
+                    access_token, and refresh_token (if provided), and redirects to the frontend URL
                     (configured via FRONTEND_URL or defaults to '/').
                   
           headers:
@@ -171,19 +171,18 @@ paths:
           description: Missing or invalid "code" parameter.
           schema:
             type: object
-            description: Missing or invalid "code" parameter.
             properties:
               error:
                 type: string
             required:
               - error
+            description: Missing or invalid "code" parameter.
             examples:
               - error: Missing authorization code
         '500':
           description: Failed to exchange authorization code or internal error.
           schema:
             type: object
-            description: Failed to exchange authorization code or internal error.
             properties:
               error:
                 type: string
@@ -192,6 +191,7 @@ paths:
             required:
               - error
               - detail
+            description: Failed to exchange authorization code or internal error.
             examples:
               - error: Failed to exchange authorization code
                 detail: Invalid code
@@ -240,7 +240,7 @@ paths:
         '200':
           description: |2-
 
-                    Indicates successful logout: clears HTTP-only cookies for access_token, refresh_token, 
+                    Indicates successful logout: clears HTTP-only cookies for access_token, refresh_token,
                     and id_token, and returns a success message.
                   
           headers:
@@ -257,36 +257,35 @@ paths:
                 - id_token=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0
           schema:
             type: object
-            description: |2-
-
-                      Indicates successful logout: clears HTTP-only cookies for access_token, refresh_token, 
-                      and id_token, and returns a success message.
-                    
             properties:
               message:
                 type: string
                 description: Confirmation of successful logout
             required:
               - message
+            description: |2-
+
+                      Indicates successful logout: clears HTTP-only cookies for access_token, refresh_token,
+                      and id_token, and returns a success message.
+                    
             examples:
               - message: Logged out successfully
         '400':
           description: Missing ID token cookie.
           schema:
             type: object
-            description: Missing ID token cookie.
             properties:
               error:
                 type: string
             required:
               - error
+            description: Missing ID token cookie.
             examples:
               - error: ID token is missing, cannot log out
         '500':
           description: Error during logout or token revocation.
           schema:
             type: object
-            description: Error during logout or token revocation.
             properties:
               error:
                 type: string
@@ -295,6 +294,7 @@ paths:
             required:
               - error
               - detail
+            description: Error during logout or token revocation.
             examples:
               - error: Failed to log out
                 detail: Invalid ID token
@@ -360,7 +360,7 @@ paths:
       summary: Municipality management
       description: Schema for managing municipality
       tags:
-        - Municipality
+        - Municipalities
       parameters:
         - name: body
           in: body
@@ -407,48 +407,40 @@ paths:
               - geographicalBoundary
               - dataSources
       responses:
-        '200':
+        '201':
           description: Municipality information
           schema:
             type: object
             description: Municipality information
             properties:
-              success:
-                type: boolean
-              data:
+              id:
+                type: string
+                format: uuid
+              name:
+                type: string
+              region:
+                type: string
+              geographicalBoundary:
                 type: object
                 properties:
-                  id:
-                    type: string
-                    format: uuid
-                  name:
-                    type: string
-                  region:
-                    type: string
-                  geographicalBoundary:
-                    type: object
-                    properties:
-                      minLatitude:
-                        type: number
-                      minLongitude:
-                        type: number
-                      maxLatitude:
-                        type: number
-                      maxLongitude:
-                        type: number
-                  dataSources:
-                    type: array
-                    items:
-                      type: object
-                      properties:
-                        id:
-                          type: string
-                          format: uuid
-                        name:
-                          type: string
-            required:
-              - success
-              - data
+                  minLatitude:
+                    type: number
+                  minLongitude:
+                    type: number
+                  maxLatitude:
+                    type: number
+                  maxLongitude:
+                    type: number
+              dataSources:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: string
+                      format: uuid
+                    name:
+                      type: string
         '400':
           description: Default Response
           schema:
@@ -460,13 +452,14 @@ paths:
                 type: string
             required:
               - error
-              - details
         '404':
           description: Default Response
           schema:
             type: object
             properties:
               error:
+                type: string
+              details:
                 type: string
             required:
               - error
@@ -481,30 +474,191 @@ paths:
                 type: string
             required:
               - error
-              - details
     get:
+      summary: Get municipalities by filter
+      description: Returns all municipalities with the filter
+      tags:
+        - Municipalities
+      parameters:
+        - type: string
+          required: false
+          in: query
+          name: filters
       responses:
         '200':
           description: Default Response
+          schema:
+            type: array
+            items:
+              type: object
+              description: Municipality information
+              properties:
+                id:
+                  type: string
+                  format: uuid
+                name:
+                  type: string
+                region:
+                  type: string
+                geographicalBoundary:
+                  type: object
+                  properties:
+                    minLatitude:
+                      type: number
+                    minLongitude:
+                      type: number
+                    maxLatitude:
+                      type: number
+                    maxLongitude:
+                      type: number
+                dataSources:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                        format: uuid
+                      name:
+                        type: string
+        '500':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
   /api/municipalities/{id}:
     get:
+      summary: Get municipality by ID
+      description: Returns a single municipality by its ID
+      tags:
+        - Municipalities
       parameters:
         - type: string
+          format: uuid
           required: true
           in: path
           name: id
       responses:
         '200':
+          description: Municipality information
+          schema:
+            type: object
+            description: Municipality information
+            properties:
+              id:
+                type: string
+                format: uuid
+              name:
+                type: string
+              region:
+                type: string
+              geographicalBoundary:
+                type: object
+                properties:
+                  minLatitude:
+                    type: number
+                  minLongitude:
+                    type: number
+                  maxLatitude:
+                    type: number
+                  maxLongitude:
+                    type: number
+              dataSources:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: string
+                      format: uuid
+                    name:
+                      type: string
+        '400':
           description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+        '404':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+        '500':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
     delete:
+      summary: Delete municipality by ID
+      description: Delete a single municipality by its ID
+      tags:
+        - Municipalities
       parameters:
         - type: string
+          format: uuid
           required: true
           in: path
           name: id
       responses:
-        '200':
+        '204':
+          description: Municipality deleted successfully
+        '400':
           description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+        '404':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+        '500':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
   /api/users/cookiePolicy:
     post:
       summary: Saves the cookie policies accepted by the user

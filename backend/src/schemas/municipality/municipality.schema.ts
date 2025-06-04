@@ -1,7 +1,58 @@
 import { FastifySchema } from 'fastify';
 
-export const MunicipalitySchema: FastifySchema = {
-  tags: ['Municipality'],
+export const municipalityItemSchema = {
+  type: 'object',
+  description: 'Municipality information',
+  properties: {
+    id: {
+      type: 'string',
+      format: 'uuid',
+    },
+    name: { type: 'string' },
+    region: { type: 'string' },
+    geographicalBoundary: {
+      type: 'object',
+      properties: {
+        minLatitude: { type: 'number' },
+        minLongitude: { type: 'number' },
+        maxLatitude: { type: 'number' },
+        maxLongitude: { type: 'number' },
+      },
+    },
+    dataSources: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: {
+          id: {
+            type: 'string',
+            format: 'uuid',
+          },
+          name: {
+            type: 'string',
+          },
+        },
+      },
+    },
+  },
+};
+
+export const listMunicipalitiesItems = {
+  type: 'array',
+  items: municipalityItemSchema,
+};
+
+export const errorResponseSchema = {
+  type: 'object',
+  properties: {
+    error: { type: 'string' },
+    details: { type: 'string' },
+  },
+  required: ['error'],
+};
+
+export const municipalitySchema: FastifySchema = {
+  tags: ['Municipalities'],
   summary: 'Municipality management',
   description: 'Schema for managing municipality',
 
@@ -57,83 +108,66 @@ export const MunicipalitySchema: FastifySchema = {
     required: ['name', 'region', 'geographicalBoundary', 'dataSources'],
   },
   response: {
-    200: {
-      type: 'object',
-      description: 'Municipality information',
-      properties: {
-        success: {
-          type: 'boolean',
-        },
-        data: {
-          type: 'object',
-          properties: {
-            id: {
-              type: 'string',
-              format: 'uuid',
-            },
-            name: { type: 'string' },
-            region: { type: 'string' },
-            geographicalBoundary: {
-              type: 'object',
-              properties: {
-                minLatitude: { type: 'number' },
-                minLongitude: { type: 'number' },
-                maxLatitude: { type: 'number' },
-                maxLongitude: { type: 'number' },
-              },
-            },
-            dataSources: {
-              type: 'array',
-              items: {
-                type: 'object',
-                properties: {
-                  id: {
-                    type: 'string',
-                    format: 'uuid',
-                  },
-                  name: {
-                    type: 'string',
-                  },
-                },
-              },
-            },
-          },
-        },
-      },
-      required: ['success', 'data'],
+    201: municipalityItemSchema,
+    400: errorResponseSchema,
+    404: errorResponseSchema,
+    500: errorResponseSchema,
+  },
+};
+
+export const getMunicipalitySchema: FastifySchema = {
+  tags: ['Municipalities'],
+  summary: 'Get municipality by ID',
+  description: 'Returns a single municipality by its ID',
+  params: {
+    type: 'object',
+    required: ['id'],
+    properties: {
+      id: { type: 'string', format: 'uuid' },
     },
-    400: {
-      type: 'object',
-      properties: {
-        error: {
-          type: 'string',
-        },
-        details: {
-          type: 'string',
-        },
-      },
-      required: ['error', 'details'],
+  },
+  response: {
+    200: municipalityItemSchema,
+    400: errorResponseSchema,
+    404: errorResponseSchema,
+    500: errorResponseSchema,
+  },
+};
+
+export const getAllMunicipalitiesSchema: FastifySchema = {
+  tags: ['Municipalities'],
+  summary: 'Get municipalities by filter',
+  description: 'Returns all municipalities with the filter',
+  querystring: {
+    type: 'object',
+    properties: {
+      filters: { type: 'string' },
     },
-    404: {
-      type: 'object',
-      properties: {
-        error: {
-          type: 'string',
-        },
-      },
-      required: ['error'],
+  },
+  response: {
+    200: listMunicipalitiesItems,
+    500: errorResponseSchema,
+  },
+};
+
+export const deleteMunicipalitySchema: FastifySchema = {
+  tags: ['Municipalities'],
+  summary: 'Delete municipality by ID',
+  description: 'Delete a single municipality by its ID',
+  params: {
+    type: 'object',
+    required: ['id'],
+    properties: {
+      id: { type: 'string', format: 'uuid' },
     },
-    500: {
-      type: 'object',
-      properties: {
-        error: {
-          type: 'string',
-        },
-        details: {
-          type: 'string',
-        },
-      },
-      required: ['error', 'details'],
+  },
+  response: {
+    204: {
+      type: 'null',
+      description: 'Municipality deleted successfully',
     },
+    400: errorResponseSchema,
+    404: errorResponseSchema,
+    500: errorResponseSchema,
   },
 };

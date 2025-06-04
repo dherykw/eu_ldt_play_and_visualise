@@ -14,10 +14,11 @@ import {
   listDataSources,
 } from '../controllers/datasource.controller';
 import { DataSourceRoute } from '../types/dataSource.types';
+import { FilterRoute } from '../types/filter.type';
 
 export async function datasourceRoutes(server: FastifyInstance) {
   // Route to list all data sources
-  server.get(
+  server.get<FilterRoute>(
     '/dataSources',
     {
       preHandler: [server.authorizeRoles(['Admin'])],

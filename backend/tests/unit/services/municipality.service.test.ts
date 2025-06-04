@@ -1,5 +1,4 @@
-import { FastifyReply } from "fastify";
-import { beforeEach, describe, expect, test, vi } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 import { deleteMunicipality, findMunicipalityById, insertMunicipalityBBDD, listMunicipalities } from "../../../src/services/municipality.service";
 import { Municipality } from '../../../src/models/municipality.model';
 import { DataSource } from '../../../src/models/dataSource.model';
@@ -74,9 +73,49 @@ describe('municipalityService', () => {
 
     vi.spyOn(Municipality, 'findAll').mockResolvedValue(mockMunicipalities as any);
 
-    const result = await listMunicipalities();
+    const params = [];
+
+    const result = await listMunicipalities(params);
 
     expect(Municipality.findAll).toHaveBeenCalled();
+    expect(result).toEqual(mockMunicipalities);
+  });
+
+  test('listMunicipalities should return filtered list of municipalities', async () => {
+    const mockMunicipalities = [
+      { id: '1', name: 'Test Municipality1' },
+    ];
+
+    vi.spyOn(Municipality, 'getAttributes').mockReturnValue({
+      name: { type: { constructor: { name: 'STRING' } } },
+    } as any);
+
+    const filters = [
+      {
+        field: 'name',
+        op: 'lk',
+        value: 'Test',
+      },
+    ];
+
+    const expectedWhere = {
+      name: {
+        [Op.like]: '%Test%',
+      },
+    };
+
+    const findAllSpy = vi
+      .spyOn(Municipality, 'findAll')
+      .mockResolvedValue(mockMunicipalities as any);
+
+    const result = await listMunicipalities(filters);
+
+    expect(findAllSpy).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expectedWhere,
+      })
+    );
+
     expect(result).toEqual(mockMunicipalities);
   });
 
@@ -106,7 +145,7 @@ describe('municipalityService', () => {
 
     vi.spyOn(Municipality, 'destroy').mockResolvedValue(1);
 
-    const result = await deleteMunicipality(mockId);
+    await deleteMunicipality(mockId);
 
     expect(Municipality.destroy).toHaveBeenCalledTimes(1);
     expect(Municipality.destroy).toHaveBeenCalledWith({

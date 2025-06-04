@@ -1,6 +1,7 @@
 import { DataSource } from '@models/dataSource.model';
 import { Municipality } from '@models/municipality.model';
 import { Op } from 'sequelize';
+import { buildQuery } from '../utils/buildQueryFilter';
 
 export async function insertMunicipalityBBDD(
   request: any
@@ -48,8 +49,10 @@ export async function insertMunicipalityBBDD(
   return fullMunicipality;
 }
 
-export async function listMunicipalities(): Promise<Municipality[]> {
+export async function listMunicipalities(params: any): Promise<Municipality[]> {
+  const filter = buildQuery(params, Municipality);
   const municipalities = await Municipality.findAll({
+    where: filter,
     include: [
       {
         model: DataSource,

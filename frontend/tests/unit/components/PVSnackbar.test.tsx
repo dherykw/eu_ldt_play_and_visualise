@@ -1,5 +1,5 @@
 import '@testing-library/jest-dom';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import PVSnackbar from '../../../src/components/PVSnackbar/PVSnackbar';
 
 jest.useFakeTimers();
@@ -39,9 +39,13 @@ describe('PVSnackbar', () => {
   });
 
   it('auto hides after 6000ms', async () => {
-    render(<PVSnackbar severity="info" message="Auto hide test" />);
+    act(() => {
+      render(<PVSnackbar severity="info" message="Auto hide test" />);
+    });
     expect(screen.getByText('Auto hide test')).toBeInTheDocument();
-    jest.advanceTimersByTime(6000);
+    act(() => {
+      jest.advanceTimersByTime(6000);
+    });
     await waitFor(() => {
       expect(screen.queryByText('Auto hide test')).not.toBeInTheDocument();
     });

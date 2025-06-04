@@ -8,17 +8,12 @@ import Snackbar, { SnackbarCloseReason } from '@mui/material/Snackbar';
 import { useState } from 'react';
 import './PVSnackbar.scss';
 
-interface PVSnackbarProps {
+export interface PVSnackbarProps {
   severity: 'success' | 'error' | 'warning' | 'info';
   message: string;
 }
 
-interface SnackbarMessageProps {
-  severity: 'success' | 'error' | 'warning' | 'info';
-  message: string;
-}
-
-function SnackbarMessage({ severity, message }: SnackbarMessageProps) {
+function SnackbarMessage({ severity, message }: PVSnackbarProps) {
   const icons = {
     success: <CheckCircleIcon />,
     error: <ErrorIcon />,
@@ -57,6 +52,7 @@ function PVSnackbar({ severity, message }: PVSnackbarProps) {
       message={<SnackbarMessage severity={severity} message={message} />}
       action={action}
       anchorOrigin={{ vertical: 'top', horizontal: 'center' }}
+      data-test-id={`pv-snackbar-${severity}`}
     />
   );
 }

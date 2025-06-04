@@ -14,7 +14,7 @@ const Sidebar = function sidebar() {
   return (
     <nav className="sidebar">
       <NavLink to="/dashboard" className={({ isActive }) => (isActive ? 'active-link' : '')}>
-        <div className="item">
+        <div className="item" data-testid="dashboard_sidebar_link">
           <div className="icon-container">
             <HomeOutlinedIcon />
           </div>
@@ -26,7 +26,7 @@ const Sidebar = function sidebar() {
         to={APP_ROUTES.DATASOURCES}
         className={({ isActive }) => (isActive ? 'active-link' : '')}
       >
-        <div className="item">
+        <div className="item" data-testid="datasources_sidebar_link">
           <div className="icon-container">
             <WidgetsOutlinedIcon />
           </div>
@@ -35,7 +35,7 @@ const Sidebar = function sidebar() {
       </NavLink>
 
       <NavLink to="/layout" className={({ isActive }) => (isActive ? 'active-link' : '')}>
-        <div className="item">
+        <div className="item" data-testid="layout_sidebar_link">
           <div className="icon-container">
             <WidgetsOutlinedIcon />
           </div>
@@ -44,7 +44,7 @@ const Sidebar = function sidebar() {
       </NavLink>
 
       <NavLink to="/apps" className={({ isActive }) => (isActive ? 'active-link' : '')}>
-        <div className="item">
+        <div className="item" data-testid="apps_sidebar_link">
           <div className="icon-container">
             <DataSaverOffOutlinedIcon />
           </div>
@@ -53,7 +53,7 @@ const Sidebar = function sidebar() {
       </NavLink>
 
       <NavLink to="/assets" className={({ isActive }) => (isActive ? 'active-link' : '')}>
-        <div className="item">
+        <div className="item" data-testid="assets_sidebar_link">
           <div className="icon-container">
             <AddChartOutlinedIcon />
           </div>
@@ -62,7 +62,7 @@ const Sidebar = function sidebar() {
       </NavLink>
 
       <NavLink to="/log-revision" className={({ isActive }) => (isActive ? 'active-link' : '')}>
-        <div className="item">
+        <div className="item" data-testid="log_revision_sidebar_link">
           <div className="icon-container">
             <ViewInArOutlinedIcon />
           </div>

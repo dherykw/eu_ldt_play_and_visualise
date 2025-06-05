@@ -42,6 +42,11 @@ paths:
               email:
                 type: string
                 description: Email address
+              roles:
+                type: array
+                items:
+                  type: string
+                description: User roles
             required:
               - sub
               - email
@@ -58,19 +63,18 @@ paths:
           description: Authentication error. The token is nonexistent or invalid.
           schema:
             type: object
-            description: Authentication error. The token is nonexistent or invalid.
             properties:
               error:
                 type: string
             required:
               - error
+            description: Authentication error. The token is nonexistent or invalid.
             examples:
               - error: Access token is missing or expired
         '500':
           description: Error fetching user information.
           schema:
             type: object
-            description: Error fetching user information.
             properties:
               error:
                 type: string
@@ -79,6 +83,7 @@ paths:
             required:
               - error
               - detail
+            description: Error fetching user information.
             examples:
               - error: Failed to fetch user info
                 detail: Invalid access token
@@ -144,8 +149,8 @@ paths:
         '200':
           description: |2-
 
-                    Indicates successful authentication: sets HTTP-only cookies for id_token, 
-                    access_token, and refresh_token (if provided), and redirects to the frontend URL 
+                    Indicates successful authentication: sets HTTP-only cookies for id_token,
+                    access_token, and refresh_token (if provided), and redirects to the frontend URL
                     (configured via FRONTEND_URL or defaults to '/').
                   
           headers:
@@ -166,19 +171,18 @@ paths:
           description: Missing or invalid "code" parameter.
           schema:
             type: object
-            description: Missing or invalid "code" parameter.
             properties:
               error:
                 type: string
             required:
               - error
+            description: Missing or invalid "code" parameter.
             examples:
               - error: Missing authorization code
         '500':
           description: Failed to exchange authorization code or internal error.
           schema:
             type: object
-            description: Failed to exchange authorization code or internal error.
             properties:
               error:
                 type: string
@@ -187,6 +191,7 @@ paths:
             required:
               - error
               - detail
+            description: Failed to exchange authorization code or internal error.
             examples:
               - error: Failed to exchange authorization code
                 detail: Invalid code
@@ -235,7 +240,7 @@ paths:
         '200':
           description: |2-
 
-                    Indicates successful logout: clears HTTP-only cookies for access_token, refresh_token, 
+                    Indicates successful logout: clears HTTP-only cookies for access_token, refresh_token,
                     and id_token, and returns a success message.
                   
           headers:
@@ -252,36 +257,35 @@ paths:
                 - id_token=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0
           schema:
             type: object
-            description: |2-
-
-                      Indicates successful logout: clears HTTP-only cookies for access_token, refresh_token, 
-                      and id_token, and returns a success message.
-                    
             properties:
               message:
                 type: string
                 description: Confirmation of successful logout
             required:
               - message
+            description: |2-
+
+                      Indicates successful logout: clears HTTP-only cookies for access_token, refresh_token,
+                      and id_token, and returns a success message.
+                    
             examples:
               - message: Logged out successfully
         '400':
           description: Missing ID token cookie.
           schema:
             type: object
-            description: Missing ID token cookie.
             properties:
               error:
                 type: string
             required:
               - error
+            description: Missing ID token cookie.
             examples:
               - error: ID token is missing, cannot log out
         '500':
           description: Error during logout or token revocation.
           schema:
             type: object
-            description: Error during logout or token revocation.
             properties:
               error:
                 type: string
@@ -290,6 +294,7 @@ paths:
             required:
               - error
               - detail
+            description: Error during logout or token revocation.
             examples:
               - error: Failed to log out
                 detail: Invalid ID token
@@ -613,3 +618,356 @@ paths:
       responses:
         '200':
           description: Default Response
+  /api/dataSources:
+    get:
+      summary: List all data sources
+      description: Returns a list of all configured data sources
+      tags:
+        - DataSources
+      responses:
+        '200':
+          description: Default Response
+    post:
+      summary: Create a new data source
+      description: Creates a new data source with the provided configuration
+      tags:
+        - DataSources
+      parameters:
+        - name: body
+          in: body
+          schema:
+            type: object
+            required:
+              - name
+              - sourceConfiguration
+              - securityConfiguration
+            properties:
+              name:
+                type: string
+                minLength: 1
+                description: Name of the data source
+              sourceConfiguration:
+                type: object
+                required:
+                  - type
+                  - url
+                properties:
+                  type:
+                    type: string
+                    enum:
+                      - EU_LDT_DATA_PLATFORM
+                      - EU_LDT_USE_CASES_&_SCENARIOS
+                      - EXTERNAL
+                    description: Type of the data source
+                  url:
+                    type: string
+                    format: uri
+                    description: URL of the data source
+              securityConfiguration:
+                type: object
+                required:
+                  - type
+                  - clientId
+                  - clientSecret
+                properties:
+                  type:
+                    type: string
+                    enum:
+                      - EU_LDT_IDENTITY_MANAGEMENT
+                      - EXTERNAL_OAUTH2
+                    description: Type of security configuration
+                  authServer:
+                    type: string
+                    format: uri
+                    description: URL of the authentication server
+                  clientId:
+                    type: string
+                    description: Client ID for authentication
+                  clientSecret:
+                    type: string
+                    description: Client secret for authentication
+      responses:
+        '200':
+          description: Default Response
+          schema:
+            type: array
+            items:
+              type: object
+              properties:
+                id:
+                  type: string
+                  format: uuid
+                name:
+                  type: string
+                sourceConfiguration:
+                  type: object
+                  required:
+                    - type
+                    - url
+                  properties:
+                    type:
+                      type: string
+                      enum:
+                        - EU_LDT_DATA_PLATFORM
+                        - EU_LDT_USE_CASES_&_SCENARIOS
+                        - EXTERNAL
+                      description: Type of the data source
+                    url:
+                      type: string
+                      format: uri
+                      description: URL of the data source
+                securityConfiguration:
+                  type: object
+                  required:
+                    - type
+                    - clientId
+                    - clientSecret
+                  properties:
+                    type:
+                      type: string
+                      enum:
+                        - EU_LDT_IDENTITY_MANAGEMENT
+                        - EXTERNAL_OAUTH2
+                      description: Type of security configuration
+                    authServer:
+                      type: string
+                      format: uri
+                      description: URL of the authentication server
+                    clientId:
+                      type: string
+                      description: Client ID for authentication
+                    clientSecret:
+                      type: string
+                      description: Client secret for authentication
+        '201':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              id:
+                type: string
+                format: uuid
+              name:
+                type: string
+              sourceConfiguration:
+                type: object
+                required:
+                  - type
+                  - url
+                properties:
+                  type:
+                    type: string
+                    enum:
+                      - EU_LDT_DATA_PLATFORM
+                      - EU_LDT_USE_CASES_&_SCENARIOS
+                      - EXTERNAL
+                    description: Type of the data source
+                  url:
+                    type: string
+                    format: uri
+                    description: URL of the data source
+              securityConfiguration:
+                type: object
+                required:
+                  - type
+                  - clientId
+                  - clientSecret
+                properties:
+                  type:
+                    type: string
+                    enum:
+                      - EU_LDT_IDENTITY_MANAGEMENT
+                      - EXTERNAL_OAUTH2
+                    description: Type of security configuration
+                  authServer:
+                    type: string
+                    format: uri
+                    description: URL of the authentication server
+                  clientId:
+                    type: string
+                    description: Client ID for authentication
+                  clientSecret:
+                    type: string
+                    description: Client secret for authentication
+        '400':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+        '404':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+        '500':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+  /api/dataSources/{dataSourceId}:
+    get:
+      summary: Get a data source by ID
+      description: Returns the details of a specific data source by its ID
+      tags:
+        - DataSources
+      parameters:
+        - type: string
+          required: true
+          in: path
+          name: dataSourceId
+      responses:
+        '200':
+          description: Default Response
+    delete:
+      summary: Delete a data source
+      description: Deletes a data source by its ID
+      tags:
+        - DataSources
+      parameters:
+        - type: string
+          format: uuid
+          required: true
+          in: path
+          name: dataSourceId
+      responses:
+        '204':
+          description: Data source deleted successfully
+        '400':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+        '404':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+        '500':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+  /api/dataSources/hola/{name}:
+    get:
+      summary: Get a data source by name
+      description: >-
+        Returns a specific data source by searching for its name, ignoring case
+        and accents
+      tags:
+        - DataSources
+      parameters:
+        - type: string
+          minLength: 1
+          description: Name of the data source to search for
+          required: true
+          in: path
+          name: name
+      responses:
+        '200':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              id:
+                type: string
+                format: uuid
+              name:
+                type: string
+              sourceConfiguration:
+                type: object
+                required:
+                  - type
+                  - url
+                properties:
+                  type:
+                    type: string
+                    enum:
+                      - EU_LDT_DATA_PLATFORM
+                      - EU_LDT_USE_CASES_&_SCENARIOS
+                      - EXTERNAL
+                    description: Type of the data source
+                  url:
+                    type: string
+                    format: uri
+                    description: URL of the data source
+              securityConfiguration:
+                type: object
+                required:
+                  - type
+                  - clientId
+                  - clientSecret
+                properties:
+                  type:
+                    type: string
+                    enum:
+                      - EU_LDT_IDENTITY_MANAGEMENT
+                      - EXTERNAL_OAUTH2
+                    description: Type of security configuration
+                  authServer:
+                    type: string
+                    format: uri
+                    description: URL of the authentication server
+                  clientId:
+                    type: string
+                    description: Client ID for authentication
+                  clientSecret:
+                    type: string
+                    description: Client secret for authentication
+        '404':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+        '500':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error

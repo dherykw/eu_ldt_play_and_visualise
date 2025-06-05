@@ -1,6 +1,6 @@
 import { Sequelize } from 'sequelize/types';
-// import Cookie from './cookie.model.js';
-// import { CookiePolicy } from './cookiePolicy.model.js';
+import Cookie from './cookie.model.js';
+import { CookiePolicy } from './cookiePolicy.model.js';
 import { DataLayer } from './dataLayer.model.js';
 import { DatalayerScope } from './dataLayerScope.model.js';
 import { DataSource } from './dataSource.model.js';
@@ -9,18 +9,26 @@ import { Plot } from './plot.model.js';
 import { Map } from './map.model.js';
 import { Report } from './report.model.js';
 import { UserMunicipality } from './userMunicipality.model.js';
+import { SecurityConfiguration } from './securityConfiguration.model.js';
+import { MapDatalayer } from './mapDatalayer.model.js';
+import { MapPlot } from './mapPlot.model.js';
+import { SourceConfiguration } from './sourceConfiguration.model.js';
 
 export const models = {
-  // Cookie,
-  // CookiePolicy,
+  Cookie,
+  CookiePolicy,
   Municipality,
   DataSource,
   UserMunicipality,
   DatalayerScope,
-  DataLayer,
   Map,
+  MapDatalayer,
+  MapPlot,
   Plot,
   Report,
+  SecurityConfiguration,
+  SourceConfiguration,
+  DataLayer
 };
 
 export function initializeModels(sequelize: Sequelize) {

@@ -32,6 +32,6 @@ COPY --from=builder /app/package*.json ./
 # Expose port 80
 EXPOSE 8080
 
-# Start Nginx
-# CMD ["npm", "start"]
-CMD ["tail", "-f", "/dev/null"]
+# Start
+CMD ["npm", "start"]
+# CMD ["tail", "-f", "/dev/null"]

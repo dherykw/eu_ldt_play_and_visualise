@@ -7,7 +7,8 @@ import yaml from 'js-yaml';
 import { municipalitiesRoutes } from '@routes/municipality.routes.js';
 import config from './config/index.js';
 import { registerPlugins } from './plugins/index.js';
-import { CookiesPolicyRoutes } from './routes/cookies-policy.routes.js';
+import { CookiesPolicyRoutes } from '@routes/cookies-policy.routes.js';
+import { datasourceRoutes } from '@routes/datasource.routes.js';
 
 const server = fastify({
   logger: {
@@ -30,6 +31,7 @@ const server = fastify({
   await server.register(municipalitiesRoutes, { prefix: '/api' });
   await server.register(CookiesPolicyRoutes, { prefix: '/api' });
   await server.register(CookiesRoutes, { prefix: '/api' });
+  await server.register(datasourceRoutes, { prefix: '/api' });
 
   if (!process.argv[3]) {
     config();

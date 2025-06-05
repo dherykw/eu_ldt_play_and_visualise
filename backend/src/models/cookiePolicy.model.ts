@@ -1,8 +1,7 @@
-import SequelizePkg from 'sequelize';
-import { sequelize } from '../config/db.js';
-import Cookie from './cookie.model.js';
+import SequelizePkg, { Optional } from 'sequelize';
+import { BaseModel } from './base.model.js';
 
-const { Model, DataTypes } = SequelizePkg;
+const { DataTypes } = SequelizePkg;
 
 interface CookiePolicyAttributes {
   id: string;
@@ -14,68 +13,64 @@ interface CookiePolicyAttributes {
 }
 
 interface CookiePolicyCreationAttributes
-  extends SequelizePkg.Optional<
-    CookiePolicyAttributes,
-    'id' | 'createdAt' | 'updatedAt'
-  > {}
+  extends Optional<CookiePolicyAttributes, 'id' | 'createdAt' | 'updatedAt'> {}
 
 export class CookiePolicy
-  extends Model<CookiePolicyAttributes, CookiePolicyCreationAttributes>
+  extends BaseModel<CookiePolicyAttributes, CookiePolicyCreationAttributes>
   implements CookiePolicyAttributes
 {
   public id!: string;
-
   public user_id!: string;
-
   public acceptance_datetime!: Date;
-
   public cookie_id!: string;
-
   public createdAt!: Date;
-
   public updatedAt!: Date;
-}
 
-CookiePolicy.init(
-  {
-    id: {
-      type: DataTypes.UUID,
-      primaryKey: true,
-      defaultValue: DataTypes.UUIDV4,
-    },
-    user_id: {
-      type: DataTypes.UUID,
-      allowNull: false,
-    },
-    acceptance_datetime: {
-      type: DataTypes.DATE,
-      allowNull: false,
-    },
-    cookie_id: {
-      type: DataTypes.UUID,
-      allowNull: false,
-    },
-    createdAt: {
-      type: DataTypes.DATE,
-      defaultValue: DataTypes.NOW,
-    },
-    updatedAt: {
-      type: DataTypes.DATE,
-      defaultValue: DataTypes.NOW,
-    },
-  },
-  {
-    sequelize,
-    tableName: 'cookie_policy',
-    timestamps: true,
-    createdAt: 'createdAt',
-    updatedAt: 'updatedAt',
+  static initialize(sequelize: SequelizePkg.Sequelize) {
+    CookiePolicy.init(
+      {
+        id: {
+          type: DataTypes.UUID,
+          primaryKey: true,
+          defaultValue: DataTypes.UUIDV4,
+        },
+        user_id: {
+          type: DataTypes.UUID,
+          allowNull: false,
+        },
+        acceptance_datetime: {
+          type: DataTypes.DATE,
+          allowNull: false,
+        },
+        cookie_id: {
+          type: DataTypes.UUID,
+          allowNull: false,
+        },
+        createdAt: {
+          type: DataTypes.DATE,
+          defaultValue: DataTypes.NOW,
+        },
+        updatedAt: {
+          type: DataTypes.DATE,
+          defaultValue: DataTypes.NOW,
+        },
+      },
+      {
+        sequelize,
+        tableName: 'cookie_policy',
+        timestamps: true,
+        createdAt: 'createdAt',
+        updatedAt: 'updatedAt',
+      }
+    );
   }
-);
 
-CookiePolicy.belongsTo(Cookie, {
-  foreignKey: 'cookie_id',
-  as: 'cookies',
-});
+  static associate(models: any) {
+    CookiePolicy.belongsTo(models.Cookie, {
+      foreignKey: 'cookie_id',
+      as: 'cookies',
+    });
+  }
+}
 
 export default CookiePolicy;

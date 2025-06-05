@@ -1,5 +1,7 @@
 import SequelizePkg, { Optional } from 'sequelize';
 import { BaseModel } from './base.model.js';
+import { Municipality } from './municipality.model.js';
+import { DataLayer } from './dataLayer.model.js';
 
 const { DataTypes } = SequelizePkg;
 
@@ -9,7 +11,10 @@ interface DataSourceAttributes {
 }
 
 interface DataSourceCreationAttributes
-  extends Optional<DataSourceAttributes, 'id'> {}
+  extends Optional<DataSourceAttributes, 'id'> {
+  Municipalities?: any[];
+  DataLayers?: any[];
+}
 
 export class DataSource
   extends BaseModel<DataSourceAttributes, DataSourceCreationAttributes>
@@ -18,6 +23,14 @@ export class DataSource
   public id!: string;
 
   public name!: string;
+
+  public readonly Municipalities?: Municipality[];
+
+  public readonly DataLayers?: DataLayer[];
+
+  public setMunicipalities!: (municipalities: Municipality[]) => Promise<void>;
+
+  public setDataLayers!: (dataLayers: DataLayer[]) => Promise<void>;
 
   static initialize(sequelize: SequelizePkg.Sequelize) {
     DataSource.init(
@@ -45,6 +58,7 @@ export class DataSource
       through: 'municipality_datasource',
       foreignKey: 'datasource_id',
       otherKey: 'municipality_id',
+      timestamps: false,
     });
     DataSource.hasMany(models.DataLayer, {
       foreignKey: 'datasource_id',

@@ -1,6 +1,13 @@
 import {Locator, Page, expect} from '@playwright/test';
 import {CommonPage} from "./common.page";
+import {validateSchema} from "../../../contract/schemaValidation";
+import * as fs from "fs";
+import { fileURLToPath } from 'url';
+import { dirname } from 'path';
 
+// @ts-ignore
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = dirname(__filename);
 
 export class LoginPage extends CommonPage {
     readonly usernameLocator: Locator;
@@ -30,5 +37,17 @@ export class LoginPage extends CommonPage {
         await expect(this.errorMessageLocator).toContainText(errorMessage);
     }
 
+    async loginWithSchemaValidation() {
+        const requestPromise = this.page.waitForRequest(request =>
+            request.url().includes('realms/LDT/login-actions/')&&
+            request.method() === 'POST'
+        );
+        const loginSchema = JSON.parse(fs.readFileSync(__dirname + '/../../../contract/schemas/login.json', 'utf8'))
+        await this.button('Sign In').click();
+        const request = await requestPromise;
+        const loginData = await request.postDataJSON();
+        const schemaError = validateSchema(loginData, loginSchema);
+        expect(schemaError).toBeUndefined();
+    }
 
 }

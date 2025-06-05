@@ -1,4 +1,104 @@
-# Changelog from D03.04.Apr to HEAD
+# Changelog from D03.04.May to HEAD
+ 
+## fix
+- fix backend build
+- enhance error handling for response body in FetchApiService
+- :bug: fix sbom generation from all the project
+- PVDataGrid component
+- correct import path for SecurityConfiguration model
+- delete migration file
+- fix test municipality routes
+- fix test
+- fix lint
+- fix Hardcoded Secret in baseAuthProvider test
+- update log message for uuid-ossp extension creation to English
+
+## refactor
+- remove unused authentication service functions
+- change timestamps table municipality_datasource
+- change timestamps table municipality_datasource
+- remove debug logging and unused role extraction in callback function
+- update migration files to remove and recreate security and source types
+- use generic dialog PVDialog
+- initialize models and refactor insert and get municipalities
+- remove obsolete migration files for cookies and dummy tables
+- separate migrations into individuals files
+- enhance error handling and UI with improved messaging and redirect functionality
+- update CookiePolicy model to support multiple cookie IDs and adjust related functions
+- update cookie policy handling to support multiple policies and adjust schema accordingly
+- replace getLoginUrl with redirectToLogin for improved login handling and avoid open redirect vulnerability
+- remove test for UnauthorizedError handling
+- remove unused UnauthorizedError import and related error handling
+- remove commented-out code and unused attributes  from CookiePolicy
+- refactor auth service test to pass coverage
+- refactor auth service test to pass coverage
+- modifying auth service test to pass sonar specifications
+- remove commented-out code
+- remove OAuth2 plugin and related references from the project
+- improve error handling in useAuth hook for token refresh and navigation
+- implement refresh token logic in auth provider and update related hooks
+- support multiple identity providers and streamline OAuth2 configuration
+
+## feat
+- update Formbutton save style
+- add  breadcrumb for create/edit DataSources
+- update page title
+- generic Snackbar alert
+- :bug: correct coverage report generation for backend and frontend in SonarQube
+- add delete functionality to DataSources and PVActionsMenu
+- implement generic Accordion
+- modifying DataSourceForm test
+- enhance DataSourceForm with placeholders and accordion layout for better user experience
+- add update to Datasources
+- update useList hook
+- add SecurityConfiguration model and update imports
+- update DataSources component
+- implement useCreate hook and associated API service methods
+- update DataSources component
+- pull branch
+- Datasource endpoints Get, GetAll, Create and Delete
+- update datasources
+- Delete municipality + test
+- update datasources
+- add form components
+- test for municipalities
+- add NoRecords component
+- change postgres-container port to 5432
+- generate cookies at the migration if they don-�t exist
+- Started filters components
+- update @fastify/jwt dependency
+- Add new frontend dependencies
+- List all municipalities and get by id
+- update fastify version
+- Started data access components
+- municipality insertion
+- Add the failOnQualityGate to the Qualitycheck pipeline
+- merge branch main
+- add datasource management routes and controller with schema validation
+- manage keyboard navigation
+- implementing LogoutDialog test
+- fix SBOM artifact publishing by correcting output path
+- add a11y and data-testid to Toolbar component
+- add unit tests for authentication service
+- update useAuth tests to match updated hook logic
+- implement auth backend tests
+- start DataSources
+- add PageHeader component
+- add Breadcrumb component
+- add Breadcrumb context
+- update package versions and format workspace dependencies
+- add uuid-ossp extension creation in database setup
+- frontend test implementation
+- lot5 repo sync pipeline
+- api get and unit test implementation
+- Integration and unit tests implementation
+- Rest api implementation for cookie policy
+
+## PR Merge
+- Datasources: Create, List, ListAll and Delete- ci(backend): :bug: correct coverage report generation for backend and fronten...- Add contract test for Login- Create tests for Login and Logout- fix(global): :bug: fix sbom generation from all the project- Split migrations into individual files- Create, gets and delete municipalities- refactor(dialogs): use generic dialog PVDialog- Initialise Test Automation- Generate cookies automatically- Login- add pv front end dependencias- Add the failOnQualityGate to the Qualitycheck pipeline- Cookies Policy- feat: add uuid-ossp extension creation in database setup- CI(QA): lot5 repo sync pipeline- Fix snyk code report  errors- Modifying Frontend Structure- Add changelog
+
+
+# Changelog from D03.04.Apr to D03.04.May
  
 ## feat
 - add migration for new database schema and update cookie models
@@ -266,6 +366,7 @@
 - :busts_in_silhouette: Add CONTRIBUTORS #11915
 - :page_facing_up: Add LICENSE #10432
 - Add .gitignore
+
 
 
 

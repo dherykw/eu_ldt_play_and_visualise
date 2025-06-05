@@ -1,0 +1,142 @@
+import { FastifyReply, FastifyRequest } from 'fastify';
+import { DataSource } from '../models/dataSource.model.js';
+import {
+  createDataSourceService,
+  deleteDataSourceService,
+  getDataSourceByIdService,
+  getDataSourceByNameService,
+  listDataSourcesService,
+} from '../services/data-source.service.js';
+import { DataSourceBody, DataSourceParams } from '../types/dataSource.types.js';
+
+// Create a new data source
+export const createDataSource = async (
+  req: FastifyRequest<{ Body: DataSourceBody }>,
+  res: FastifyReply
+): Promise<void> => {
+  const t = await DataSource.sequelize?.transaction();
+
+  try {
+    const response = await createDataSourceService(req.body, t);
+    await t!.commit();
+    return res.status(201).send(response);
+  } catch (error) {
+    await t!.rollback();
+    if (
+      error instanceof Error &&
+      (error.message === 'Invalid source type' ||
+        error.message === 'Invalid security type')
+    ) {
+      return res.status(400).send({ error: error.message });
+    }
+    return res.status(500).send({
+      error: 'Error creating data source',
+      details: error instanceof Error ? error.message : 'Unknown error',
+    });
+  }
+};
+
+// List all data sources
+export const listDataSources = async (
+  req: FastifyRequest,
+  res: FastifyReply
+): Promise<void> => {
+  try {
+    const responses = await listDataSourcesService();
+    return res.status(200).send(responses);
+  } catch (error) {
+    return res.status(500).send({
+      error: 'Error listing data sources',
+      details: error instanceof Error ? error.message : 'Unknown error',
+    });
+  }
+};
+
+// Get a data source by ID
+export const getDataSourceById = async (
+  req: FastifyRequest<{ Params: DataSourceParams }>,
+  res: FastifyReply
+): Promise<void> => {
+  try {
+    const { dataSourceId } = req.params;
+
+    if (!dataSourceId) {
+      return res.status(400).send({ error: 'dataSourceId is required' });
+    }
+
+    const response = await getDataSourceByIdService(dataSourceId);
+
+    if (!response) {
+      return res.status(404).send({ error: 'Data source not found' });
+    }
+
+    return res.status(200).send(response);
+  } catch (error) {
+    return res.status(500).send({
+      error: 'Error fetching data source',
+      details: error instanceof Error ? error.message : 'Unknown error',
+    });
+  }
+};
+
+// Delete a data source by ID
+export const deleteDataSource = async (
+  req: FastifyRequest<{ Params: DataSourceParams }>,
+  res: FastifyReply
+): Promise<void> => {
+  const t = await DataSource.sequelize?.transaction();
+
+  try {
+    const { dataSourceId } = req.params;
+
+    const result = await deleteDataSourceService(dataSourceId, t);
+
+    if (result?.notFound) {
+      await t?.rollback();
+      return res.status(404).send({ error: 'Data source not found' });
+    }
+
+    if (result?.hasAssociations) {
+      await t?.rollback();
+      return res.status(400).send({
+        error: 'Cannot delete data source',
+        details:
+          'Data source has associated municipalities or data layers. Please remove all associations before deleting.',
+      });
+    }
+
+    await t?.commit();
+    return res.status(204).send();
+  } catch (error) {
+    await t?.rollback();
+    return res.status(500).send({
+      error: 'Error deleting data source',
+      details: error instanceof Error ? error.message : 'Unknown error',
+    });
+  }
+};
+
+export const getDataSourceByName = async (
+  req: FastifyRequest<{ Params: { name: string } }>,
+  res: FastifyReply
+): Promise<void> => {
+  try {
+    const { name } = req.params;
+
+    const dataSource = await getDataSourceByNameService(name);
+
+    if (!dataSource) {
+      return res.status(404).send({ error: 'Data source not found' });
+    }
+
+    return res.status(200).send(dataSource);
+  } catch (error) {
+    if (error instanceof Error && error.message === 'Name is required') {
+      return res.status(400).send({ error: error.message });
+    }
+    return res.status(500).send({
+      error: 'Error fetching data source by name',
+      details: error instanceof Error ? error.message : 'Unknown error',
+    });
+  }
+};

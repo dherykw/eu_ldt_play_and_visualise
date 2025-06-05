@@ -15,7 +15,7 @@ describe('Cookie Service', () => {
   const mockCookiePolicy: CookiePolicy = {
     user_id: '123',
     acceptance_datetime: new Date(),
-    cookie_id: 'cookie123'
+    cookie_id: 'mock-cookie-id',
   };
 
   const mockCookiesData = [
@@ -178,7 +178,7 @@ describe('Cookie Service', () => {
           'Content-Type': 'application/json',
         },
         credentials: 'include',
-        body: JSON.stringify(mockCookiePolicy),
+        body: JSON.stringify([mockCookiePolicy]),
       });
       expect(result).toEqual(mockCookiePolicy);
     });
@@ -197,7 +197,7 @@ describe('Cookie Service', () => {
           'Content-Type': 'application/json',
         },
         credentials: 'include',
-        body: JSON.stringify(mockCookiePolicy),
+        body: JSON.stringify([mockCookiePolicy]),
       });
     });
   });

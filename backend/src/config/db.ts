@@ -1,7 +1,8 @@
-import { Dialect, Sequelize } from 'sequelize';
 import dotenv from 'dotenv';
 import pg from 'pg';
+import { Dialect, Sequelize } from 'sequelize';
 import { initializeUmzug } from './umzug.js';
+import { initializeModels } from '@models/index.js';
 
 dotenv.config();
 
@@ -26,6 +27,11 @@ async function ensureDatabaseExists() {
   });
 
   try {
+    const dbName = process.env.DB_NAME;
+    if (!dbName || !/^\w+$/.test(dbName)) {
+      throw new Error('Invalid database name');
+    }
+
     await client.connect();
     const res = await client.query(
       `SELECT 1 FROM pg_database WHERE datname = $1`,
@@ -37,7 +43,7 @@ async function ensureDatabaseExists() {
       console.log(
         `The database "${process.env.DB_NAME}" does not exist. Creating it...`
       );
-      await client.query(`CREATE DATABASE ${process.env.DB_NAME}`);
+      await client.query(`CREATE DATABASE ${dbName}`);
       // eslint-disable-next-line no-console
       console.log(`Database "${process.env.DB_NAME}" created successfully.`);
     } else {
@@ -85,16 +91,29 @@ export async function setupDB(): Promise<void> {
     .then(async () => {
       // eslint-disable-next-line no-console
       console.log('Database Connection has been established successfully.');
+
+      // Inicializar todos los modelos
+      initializeModels(sequelize);
+
+      // Ejecutar migraciones
       await runMigrations();
 
+      // Sincronizar modelos con la base de datos
       await sequelize
         .sync({ force: false })
-        .then(() => {})
+        .then(() => {
+          // eslint-disable-next-line no-console
+          console.log('Models synchronized successfully.');
+        })
         .catch((err: any) => {
+          // eslint-disable-next-line no-console
+          console.error('Error synchronizing models:', err);
           return err;
         });
     })
     .catch((err: any) => {
+      // eslint-disable-next-line no-console
+      console.error('Unable to connect to the database:', err);
       return err;
     });
 }

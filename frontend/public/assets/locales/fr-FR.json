@@ -14,6 +14,7 @@
       "create_success": "Une nouvelle source de données a été ajoutée en tant qu'actif",
       "edit": "Modifier la source de données",
       "edit_success": "Source de données mise à jour avec succès",
+      "delete_success": "Source de données supprimée avec succès",
       "no_data": "Aucune source de données trouvée.",
       "click_new": "Cliquez sur 'Nouvelle source de données' pour commencer.",
       "load_error": "Erreur lors du chargement des sources de données",

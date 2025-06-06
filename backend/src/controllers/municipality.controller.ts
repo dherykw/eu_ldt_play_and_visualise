@@ -10,6 +10,7 @@ import {
   MunicipalityBody,
   MunicipalityParams,
 } from '../types/municipality.types';
+import { FilterParams, FilterRoute } from '../types/filter.type';
 
 export const insertMunicipality = async (
   request: FastifyRequest<{ Body: MunicipalityBody }>,
@@ -67,10 +68,7 @@ export const insertMunicipality = async (
       dataSources: municipality.dataValues.dataSources || [],
     };
 
-    return reply.status(HTTP_CONSTANTS.HTTP_STATUS_CREATED).send({
-      success: true,
-      data: response,
-    });
+    return reply.status(HTTP_CONSTANTS.HTTP_STATUS_CREATED).send(response);
   } catch (error) {
     return reply.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
       error: 'Error creating municipality',
@@ -80,11 +78,24 @@ export const insertMunicipality = async (
 };
 
 export const getAllMunicipalities = async (
-  request: FastifyRequest,
+  request: FastifyRequest<FilterRoute>,
   reply: FastifyReply
 ): Promise<void> => {
   try {
-    const municipalities = await listMunicipalities();
+    let filters: FilterParams[] = [];
+
+    if (request.query.filters) {
+      try {
+        filters = JSON.parse(request.query.filters);
+      } catch (error) {
+        return reply.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+          error: 'Invalid filters format',
+          details: error instanceof Error ? error.message : 'Unknown error',
+        });
+      }
+    }
+
+    const municipalities = await listMunicipalities(filters);
 
     const response = municipalities.map((municipality) => ({
       id: municipality.dataValues.id,
@@ -99,11 +110,7 @@ export const getAllMunicipalities = async (
       dataSources: municipality.dataValues.dataSources || [],
     }));
 
-    return reply.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send({
-      success: true,
-      data: response,
-      total: municipalities.length,
-    });
+    return reply.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send(response);
   } catch (error) {
     return reply.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
       error: 'Error fetching municipalities',
@@ -146,10 +153,7 @@ export const getMunicipalityById = async (
       dataSources: municipality.dataValues.dataSources || [],
     };
 
-    return reply.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send({
-      success: true,
-      data: response,
-    });
+    return reply.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send(response);
   } catch (error) {
     return reply.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
       error: 'Error fetching municipality',

@@ -14,6 +14,7 @@
       "create_success": "Eine neue Datenquelle wurde als Asset hinzugefügt",
       "edit": "Datenquelle bearbeiten",
       "edit_success": "Datenquelle erfolgreich aktualisiert",
+      "delete_success": "Datenquelle erfolgreich gelöscht",
       "no_data": "Keine Datenquellen gefunden.",
       "click_new": "Klicken Sie auf 'Neue Datenquelle', um zu beginnen.",
       "load_error": "Fehler beim Laden der Datenquellen",

@@ -14,6 +14,7 @@
       "create_success": "Se ha añadido una nueva fuente de datos como activo",
       "edit": "Editar fuente de datos",
       "edit_success": "Fuente de datos actualizada correctamente",
+      "delete_success": "Fuente de datos eliminada correctamente",
       "no_data": "No se encontraron fuentes de datos.",
       "click_new": "Haga clic en 'Nueva fuente de datos' para comenzar.",
       "load_error": "Error al cargar las fuentes de datos",

@@ -18,15 +18,15 @@ function DataList({ data, onEdit, onRemove }: DataListProps) {
       headerName: 'Name',
       flex: 1,
       sortable: true,
+      disableColumnMenu: true,
     },
     {
       field: 'actions',
-      headerName: '',
-      flex: 0.4,
+      renderHeader: () => null, // Correcto para no renderizar contenido
       sortable: false,
       filterable: false,
       disableColumnMenu: true,
-      cellClassName: 'alignRight',
+      // width: 10, // Es importante definir un ancho
       renderCell: (params) => (
         <>
           <IconButton aria-label="view">

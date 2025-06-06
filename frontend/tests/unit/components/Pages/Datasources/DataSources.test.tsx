@@ -81,6 +81,11 @@ describe('DataSources component', () => {
     );
     expect(screen.getByText(BREADCRUMBS.DATASOURCES.label)).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(DATASOURCES_HOME_TITLE);
+    const createButtons = screen.getAllByRole('button', { name: DATASOURCES_CREATE_TITLE });
+    expect(createButtons.length).toStrictEqual(2);
+    createButtons.forEach((button) => {
+      expect(button).toBeEnabled();
+    });
   });
 
   it('should call setBreadcrumbs with the correct crumbs on mount', () => {
@@ -105,6 +110,8 @@ describe('DataSources component', () => {
     expect(mockSetBreadcrumbs).toHaveBeenCalledTimes(1);
     expect(mockSetBreadcrumbs).toHaveBeenCalledWith([BREADCRUMBS.DATASOURCES]);
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(DATASOURCES_HOME_TITLE);
+    expect(screen.getByRole('button', { name: DATASOURCES_CREATE_TITLE })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: DATASOURCES_CREATE_TITLE })).toBeDisabled();
   });
 
   it('should render EMPTY_VIEW state', () => {
@@ -130,6 +137,11 @@ describe('DataSources component', () => {
 
     expect(screen.getByText('domains.datasources.no_data')).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(DATASOURCES_HOME_TITLE);
+    const createButtons = screen.getAllByRole('button', { name: DATASOURCES_CREATE_TITLE });
+    expect(createButtons.length).toStrictEqual(2);
+    createButtons.forEach((button) => {
+      expect(button).toBeEnabled();
+    });
   });
 
   it('should toggle filters when the filter button is clicked', async () => {
@@ -159,6 +171,8 @@ describe('DataSources component', () => {
     expect(filterSection).toBeInTheDocument();
     fireEvent.click(filterButton);
     expect(screen.queryByTestId('filters-container')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: DATASOURCES_CREATE_TITLE })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: DATASOURCES_CREATE_TITLE })).not.toBeDisabled();
   });
 
   it('should render the filter section when showFilters is true', () => {
@@ -186,6 +200,8 @@ describe('DataSources component', () => {
     fireEvent.click(filterButton);
     const filterSection = screen.getByTestId('filters-container');
     expect(filterSection).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: DATASOURCES_CREATE_TITLE })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: DATASOURCES_CREATE_TITLE })).not.toBeDisabled();
   });
 
   it('should not render the filter section when showFilters is false', () => {
@@ -245,6 +261,8 @@ describe('DataSources component', () => {
     expect(screen.getByText('Source 1')).toBeInTheDocument();
     expect(screen.getByText('Source 2')).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(DATASOURCES_HOME_TITLE);
+    expect(screen.getByRole('button', { name: DATASOURCES_CREATE_TITLE })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: DATASOURCES_CREATE_TITLE })).not.toBeDisabled();
   });
 
   it('should render all data-testid elements', () => {
@@ -291,6 +309,8 @@ describe('DataSources component', () => {
       expect(screen.getByText('domains.datasources.load_error')).toBeInTheDocument();
     });
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(DATASOURCES_HOME_TITLE);
+    expect(screen.getByRole('button', { name: DATASOURCES_CREATE_TITLE })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: DATASOURCES_CREATE_TITLE })).not.toBeDisabled();
   });
 
   it('should call create if localState is SAVING_NEW and form is present', async () => {
@@ -369,6 +389,8 @@ describe('DataSources component', () => {
     });
     expect(screen.getByText('delete.title')).toBeInTheDocument();
     expect(screen.getByText('delete.body')).toBeInTheDocument();
+    // Assert that the DataList is still visible in the background
+    expect(screen.getByText('Source to Delete')).toBeInTheDocument();
 
     // Click the confirm button in the dialog
     const confirmButton = screen.getByText('delete.buttons.confirm');

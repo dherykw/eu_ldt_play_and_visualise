@@ -19,10 +19,10 @@ import useMutate from '../../hooks/useMutate';
 import PVConfirmDelete from '../../components/Forms/PVConfirmDelete';
 import { FetchApiService } from '../../services/api';
 import { DataSourceModel as DSModel } from '../../models/datasources.model';
-import Filters, { FilterFields } from './Filters';
+import DataSourceFilters from './DataSourceFilters';
 import DataList from './DataList';
 import EmptyState from '../../components/Pages/NoRecords';
-import Mutations from './Mutations';
+import DataSourceMutations from './DataSourceMutations';
 import { DataSourceFormData as DSFormData } from './DataSourceForm';
 import {
   crudReducer,
@@ -30,8 +30,10 @@ import {
   CRUD_STATE as CS,
   CrudAction,
   CrudState,
+  CrudStateType,
 } from '../../hooks/crudReducer';
 import PVSnackbar, { PVSnackbarProps } from '../../components/PVSnackbar/PVSnackbar';
+import { IFilter } from '../../config/interfaces';
 
 type DSState = CrudState<DSModel, DSFormData>;
 type DSAction = CrudAction<DSModel, DSFormData>;
@@ -47,7 +49,7 @@ const DataSources = function DataSourcesComponent(): ReactElement {
   const initialState: DSState = getInitialState<DSModel, DSFormData>(CS.LOADING);
 
   const [state, dispatch] = useReducer(localReducer, initialState);
-  const [currentFilters, setCurrentFilters] = useState<FilterFields>({});
+  const [currentFilters, setCurrentFilters] = useState<IFilter[]>([]);
   const [showFilters, setShowFilters] = useState(false);
   const [successNotification, setSuccessNotification] = useState<{
     message: string;
@@ -64,7 +66,7 @@ const DataSources = function DataSourcesComponent(): ReactElement {
     error: listHookError,
     setTrigger: setListTrigger,
     loading: listHookLoading,
-  } = useList<DSModel>(apiService, DOMAIN);
+  } = useList<DSModel>(apiService, DOMAIN, { filters: currentFilters });
 
   const {
     create,
@@ -196,7 +198,12 @@ const DataSources = function DataSourcesComponent(): ReactElement {
     );
   }, [state.status, setBreadcrumbs, t]);
 
-  const handleFiltersChange = (filters: FilterFields): void => {
+  useEffect(() => {
+    // console.log('Current filters updated:', currentFilters);
+    setListTrigger(Date.now());
+  }, [currentFilters]);
+
+  const handleFiltersChange = (filters: IFilter[]): void => {
     setCurrentFilters(filters);
   };
 
@@ -255,16 +262,26 @@ const DataSources = function DataSourcesComponent(): ReactElement {
 
   const pageActions = useCallback((): ActionButtonProps[] => {
     const result: ActionButtonProps[] = [];
-    const isEmptyView = state.status === CS.EMPTY_VIEW;
-    const isListView = state.status === CS.LIST_VIEW;
-    const isLoadError = state.status === CS.LOAD_ERROR;
-    const isViewableState = isEmptyView || isListView || isLoadError;
-    if (isViewableState) {
+
+    const isStatusEmptyView = state.status === CS.EMPTY_VIEW;
+    const isStatusListView = state.status === CS.LIST_VIEW;
+    const isStatusLoadError = state.status === CS.LOAD_ERROR;
+    const isVisibleAndActive = isStatusEmptyView || isStatusListView || isStatusLoadError;
+
+    const isLoading = state.status === CS.LOADING;
+    const isSaving = state.status === CS.SAVING_NEW || state.status === CS.SAVING_EDIT;
+    const isDeleting = state.status === CS.DELETING;
+    const isConfirmDel = state.status === CS.CONFIRM_DEL;
+    const isVisibleAndDisabled = isLoading || isSaving || isDeleting || isConfirmDel;
+
+    if (isVisibleAndActive || isVisibleAndDisabled) {
       result.push({
         label: t(`domains.${DOMAIN.toLowerCase()}.create`),
         onClick: handleNewDataSource,
         variant: 'contained',
         color: 'primary',
+        disabled: isVisibleAndDisabled,
+        sx: { opacity: isVisibleAndDisabled ? 0.5 : 1 },
       });
     }
     return result;
@@ -284,6 +301,9 @@ const DataSources = function DataSourcesComponent(): ReactElement {
     pageTitle = t(`domains.${DOMAIN.toLowerCase()}.edit`);
   }
 
+  const listViewStates = [CS.LIST_VIEW, CS.CONFIRM_DEL, CS.LOADING] as CrudStateType[];
+  const isListViewState = listViewStates.includes(state.status);
+
   return (
     <Box data-testid="datasources-container">
       <article className="main-page-article" data-testid="main-page-article">
@@ -296,10 +316,13 @@ const DataSources = function DataSourcesComponent(): ReactElement {
         {activeSnackbars.map((snackbar) => (
           <PVSnackbar key={snackbar.id} severity={snackbar.severity} message={snackbar.message} />
         ))}
-        {state.status === CS.LIST_VIEW && showFilters && (
-          <Filters onFiltersChange={handleFiltersChange} />
+        {showFilters && (
+          <DataSourceFilters
+            onFiltersChange={handleFiltersChange}
+            currentFilters={currentFilters}
+          />
         )}
-        {state.status === CS.LIST_VIEW && (
+        {isListViewState && (
           <DataList
             data={state.items}
             onEdit={handleEditDataSource}
@@ -326,11 +349,13 @@ const DataSources = function DataSourcesComponent(): ReactElement {
           />
         )}
         {showMutations && (
-          <Mutations
+          <DataSourceMutations
             recordToManage={state.current}
             onFormSubmit={handleSaveDataSource}
             onClosePanel={handleCloseMutationPanel}
             onFormChange={handleFormChange}
+            isParentLoading={state.isMutating}
+            isFormOpen={showMutations}
           />
         )}
         {state.status === CS.CONFIRM_DEL && (

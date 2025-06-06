@@ -1,4 +1,4 @@
-import { IApiService, GetAllParams, CustomError } from './IApiService';
+import { IApiService, GetAllParams, CustomError, HttpMethod } from './IApiService';
 
 class FetchApiService implements IApiService {
   baseURL: string;
@@ -12,8 +12,16 @@ class FetchApiService implements IApiService {
   async getAll<T>(resourceName: string, params?: GetAllParams): Promise<T[]> {
     const url = new URL(`${this.baseURL}/${resourceName}`);
     if (params) {
+      // Handle filters specifically
+      if (params.filters) {
+        url.searchParams.append('filters', JSON.stringify(params.filters));
+      }
+
+      // Handle all other parameters
       Object.keys(params).forEach((key) => {
-        url.searchParams.append(key, String(params[key as keyof typeof params]));
+        if (key !== 'filters') {
+          url.searchParams.append(key, String(params[key as keyof typeof params]));
+        }
       });
     }
     const response = await fetch(url.toString(), { credentials: 'include' });
@@ -67,7 +75,25 @@ class FetchApiService implements IApiService {
     await this.handleResponse<void>(response);
   }
 
-  private async handleResponse<R>(response: Response): Promise<R | undefined> {
+  async request<T>(resourceName: string, method: HttpMethod, options?: RequestInit): Promise<T> {
+    const url = `${this.baseURL}/${resourceName}`;
+    const response = await fetch(url, {
+      method,
+      credentials: 'include',
+      ...options,
+      headers: {
+        'Content-Type': 'application/json',
+        ...options?.headers,
+      },
+    });
+    const responseBody = await this.handleResponse<T>(response);
+    if (responseBody === undefined) {
+      throw new CustomError('Expected response body but received none', 'NO_CONTENT_ERROR');
+    }
+    return responseBody;
+  }
+
+  public async handleResponse<R>(response: Response): Promise<R | undefined> {
     if (response.status === 204) {
       return undefined; // No content to parse for 204 No Content
     }

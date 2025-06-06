@@ -1,5 +1,5 @@
 import { render, screen, fireEvent, act } from '@testing-library/react';
-import DataSourceForm from '../../../../src/pages/DataSources/DataSourceForm';
+import DataSourceForm from '../../../../../src/pages/DataSources/DataSourceForm';
 
 describe('DataSourceForm Component', () => {
   const mockOnSubmit = jest.fn();

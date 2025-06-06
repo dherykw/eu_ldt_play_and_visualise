@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { FetchApiService } from '../services/api';
-import { GetAllParams, CustomError } from '../services/api/IApiService';
+import { CustomError, GetAllParams } from '../services/api/IApiService';
 
 interface UseListProps {
   trigger?: number;

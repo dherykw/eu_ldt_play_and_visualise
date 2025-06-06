@@ -3,12 +3,14 @@ import {
   getAllMunicipalities,
   getMunicipalityById,
   insertMunicipality,
+  updateMunicipalityById,
 } from '@controllers/municipality.controller';
 import {
   deleteMunicipalitySchema,
   getAllMunicipalitiesSchema,
   getMunicipalitySchema,
   municipalitySchema,
+  updateMunicipalitySchema,
 } from '@schemas/municipality/municipality.schema';
 import { FastifyInstance } from 'fastify';
 import { FilterRoute } from '../types/filter.type';
@@ -49,5 +51,14 @@ export async function municipalitiesRoutes(server: FastifyInstance) {
       schema: deleteMunicipalitySchema,
     },
     deleteMunicipalityById
+  );
+
+  server.put<MunicipalityRoute>(
+    '/municipalities/:id',
+    {
+      preHandler: [server.authorizeRoles(['Admin'])],
+      schema: updateMunicipalitySchema,
+    },
+    updateMunicipalityById
   );
 }

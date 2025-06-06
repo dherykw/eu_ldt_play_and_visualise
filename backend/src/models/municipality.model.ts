@@ -14,7 +14,7 @@ interface MunicipalityAttributes {
   maxLongitude: number;
   createdAt?: Date;
   updatedAt?: Date;
-  dataSources?: DataSource[];
+  DataSources?: DataSource[];
 }
 
 interface MunicipalityCreationAttributes
@@ -22,32 +22,10 @@ interface MunicipalityCreationAttributes
   DataSources?: any[];
 }
 
-export class Municipality
-  extends BaseModel<MunicipalityAttributes, MunicipalityCreationAttributes>
-  implements MunicipalityAttributes
-{
-  public id!: string;
-
-  public name!: string;
-
-  public region!: string;
-
-  public minLatitude!: number;
-
-  public minLongitude!: number;
-
-  public maxLatitude!: number;
-
-  public maxLongitude!: number;
-
-  public createdAt!: Date;
-
-  public updatedAt!: Date;
-
-  public readonly Datasources?: DataSource[];
-
-  public setDatasources!: (datasources: DataSource[]) => Promise<void>;
-
+export class Municipality extends BaseModel<
+  MunicipalityAttributes,
+  MunicipalityCreationAttributes
+> {
   static initialize(sequelize: SequelizePkg.Sequelize) {
     Municipality.init(
       {

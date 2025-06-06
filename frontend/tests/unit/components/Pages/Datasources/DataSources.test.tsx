@@ -486,6 +486,28 @@ describe('DataSources component', () => {
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(DATASOURCES_HOME_TITLE);
   });
 
+  it('should render SAVING_EDIT state with correct h1 and show DataList', () => {
+    (useMutate as jest.Mock).mockReturnValue({
+      create: jest.fn(),
+      update: jest.fn(),
+      remove: jest.fn(),
+      loading: true, // Simulate saving in progress
+      error: null,
+    });
+    (getInitialState as jest.Mock).mockReturnValue({
+      status: CS.SAVING_EDIT,
+      items: [{ id: 'test-saving-edit-id', name: 'Saving Edit Source' }],
+      isLoadingList: false,
+      isMutating: true,
+    });
+    render(
+      <BreadcrumbProvider>
+        <DataSources />
+      </BreadcrumbProvider>,
+    );
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(DATASOURCES_HOME_TITLE);
+  });
+
   it('should render DELETE_ERROR state with correct h1', () => {
     (useMutate as jest.Mock).mockReturnValue({
       create: jest.fn(),

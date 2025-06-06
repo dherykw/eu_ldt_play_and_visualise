@@ -30,7 +30,6 @@ import {
   CRUD_STATE as CS,
   CrudAction,
   CrudState,
-  CrudStateType,
 } from '../../hooks/crudReducer';
 import PVSnackbar, { PVSnackbarProps } from '../../components/PVSnackbar/PVSnackbar';
 import { IFilter } from '../../config/interfaces';
@@ -77,6 +76,7 @@ const DataSources = function DataSourcesComponent(): ReactElement {
   } = useMutate<DSFormData, DSModel>(apiService, DOMAIN);
 
   useEffect(() => {
+    // console.log('DataSources state.status triggered', { ...state, items: state.items.length });
     if (state.status === CS.LOADING && state.isLoadingList) {
       setListTrigger(Date.now());
     }
@@ -301,9 +301,6 @@ const DataSources = function DataSourcesComponent(): ReactElement {
     pageTitle = t(`domains.${DOMAIN.toLowerCase()}.edit`);
   }
 
-  const listViewStates = [CS.LIST_VIEW, CS.CONFIRM_DEL, CS.LOADING] as CrudStateType[];
-  const isListViewState = listViewStates.includes(state.status);
-
   return (
     <Box data-testid="datasources-container">
       <article className="main-page-article" data-testid="main-page-article">
@@ -322,15 +319,7 @@ const DataSources = function DataSourcesComponent(): ReactElement {
             currentFilters={currentFilters}
           />
         )}
-        {isListViewState && (
-          <DataList
-            data={state.items}
-            onEdit={handleEditDataSource}
-            onRemove={handleRemoveDataSource}
-            data-testid="datasources-data-list"
-          />
-        )}
-        {state.status === CS.LOAD_ERROR && listHookError && (
+        {!showMutations && state.status === CS.LOAD_ERROR && listHookError && (
           <Box sx={{ display: 'flex', justifyContent: 'center', width: '100%', mt: 2 }}>
             <Alert severity="error" sx={{ borderRadius: '8px' }}>
               <Typography variant="body1">
@@ -339,13 +328,21 @@ const DataSources = function DataSourcesComponent(): ReactElement {
             </Alert>
           </Box>
         )}
-        {state.status === CS.EMPTY_VIEW && (
+        {!showMutations && state.status === CS.EMPTY_VIEW && (
           <EmptyState
             title={t(`domains.${DOMAIN.toLowerCase()}.no_data`)}
             description={t(`domains.${DOMAIN.toLowerCase()}.click_new`)}
             actionText={t(`domains.${DOMAIN.toLowerCase()}.create`)}
             onActionClick={handleNewDataSource}
             minHeight="50vh"
+          />
+        )}
+        {!showMutations && state.status !== CS.LOAD_ERROR && state.status !== CS.EMPTY_VIEW && (
+          <DataList
+            data={state.items}
+            onEdit={handleEditDataSource}
+            onRemove={handleRemoveDataSource}
+            data-testid="datasources-data-list"
           />
         )}
         {showMutations && (

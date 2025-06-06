@@ -13,9 +13,36 @@ all: init tests
 # Environment initialization
 init:
 	@echo "Initializing environment..."
+	@echo "Required Node, python and Docker"
 	cd $(BACKEND_DIR) && npm install
 	cd $(FRONTEND_DIR) && npm install
 	cd $(PROJECT_DIR) && npm install
+
+
+replace-tokens: replace-tokens-build replace-tokens-local-deploy
+
+replace-tokens-build:
+	@echo Replace Tokens to Build process
+	@echo -------- Replace --------------
+	python CICD/replace_tokens.py backend/Dockerfile CICD/values.conf --formato=2
+	@echo --------         --------------
+	@echo
+	@echo
+	
+replace-tokens-local-deploy:
+	@echo Replace Tokens to Deploy process
+	python CICD/replace_tokens.py Makefile CICD/values.conf --formato=1
+	
+replace-tokens-deploy:
+	@echo Replace Tokens to Deploy process
+	python CICD/replace_tokens.py infrastructure/int/tool5/configMap.yml CICD/values.conf --formato=1
+	@echo --------Replace--------------
+	python CICD/replace_tokens.py infrastructure/int/tool5/secretsMap.yml CICD/values.conf --formato=1
+	@echo --------Replace--------------
+	python CICD/replace_tokens.py infrastructure/int/tool5/statefulSet.yml CICD/values.conf --formato=1
+	@echo --------       --------------
+	@echo
+	@echo
 
 # Backend unit tests
 test-backend:
@@ -31,6 +58,25 @@ test-frontend:
 
 # All Tests
 tests: test-backend test-frontend
+
+# Start All Containers
+docker-all:
+	docker-compose -f docker-compose.yml up -d
+
+# Start only PostgreSQL container
+docker-postgres:
+	@echo "Starting PostgreSQL container..."
+	docker-compose up -d postgres
+
+# Start only Backend container
+docker-backend:
+	@echo "Starting Backend container..."
+	docker-compose up -d play_and_visualise_backend
+
+# Start only Frontend container
+docker-frontend:
+	@echo "Starting Frontend container..."
+	docker-compose up -d play_and_visualise_frontend
 
 # Optional: Clean node_modules
 clean:
@@ -51,28 +97,28 @@ generate_api_doc:
 	@echo "API Documentation generated"
  
 acceptance-tests:
-    @for browser in $(BROWSERS); do \
-        npx bddgen \
-        --config playwright.config.$$browser.ts \
-        && npx playwright test \
-        --config=playwright.config.$$browser.ts || true; \
-    done
- 
+	@for browser in $(BROWSERS); do \
+		npx bddgen \
+		--config playwright.config.$$browser.ts \
+		&& npx playwright test \
+		--config=playwright.config.$$browser.ts || true; \
+	done
+
 #ACCEPTANCE_FEATURE if specify than it will run only that file
 one-feature-acceptance-tests:
-    @for browser in $(BROWSERS); do \
-        npx bddgen \
-        --config playwright.config.$$browser.ts \
-        && npx playwright test \
-        --config=playwright.config.$$browser.ts; \
-    done
- 
+	@for browser in $(BROWSERS); do \
+		npx bddgen \
+		--config playwright.config.$$browser.ts \
+		&& npx playwright test \
+		--config=playwright.config.$$browser.ts; \
+	done
+
 load-env-file:
-    export $(grep -v '^#' .env | xargs -d '\n')
- 
+	export $(grep -v '^#' .env | xargs -d '\n')
+
 contract-tests:
-    npx bddgen \
-    --config playwright.config.chromium.ts \
-    && npx playwright test \
-    --config=playwright.config.chromium.ts \
-    --grep @contract || true; \
+	npx bddgen \
+	--config playwright.config.chromium.ts \
+	&& npx playwright test \
+	--config=playwright.config.chromium.ts \
+	--grep @contract || true;

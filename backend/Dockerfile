@@ -11,7 +11,6 @@ RUN npm install && npm install
 COPY tsconfig.json ./
 COPY vitest.config.ts ./
 COPY src/ ./src
-COPY .env .
 
 # Add a non-root user
 RUN addgroup -S app && adduser -S -G app app && \ 
@@ -39,7 +38,6 @@ ENV NODE_ENV=production
 ENV APP_NAME='EU LDT Play and Visualise'
 ENV APP_VERSION='0.0.1'
 ENV SERVICE_NAME='Play and Visualise Backend'
-ENV USE_SWAGGER=true
 ENV CORS_ORIGINS=*
 ENV DISK_THRESHOLD=10
 ENV CPU_THRESHOLD=90

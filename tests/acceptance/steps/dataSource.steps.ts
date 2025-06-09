@@ -1,4 +1,4 @@
-import { Given, When, Then, Before } from '../support/hooks'
+import { Given, When, Then, Before } from "../support/hooks";
 import { DataSourcePage } from "./pageObject/dataSource.page";
 import { blockResponses } from "../support/commonFunctions";
 
@@ -18,7 +18,7 @@ Then("a form to add a new data source is displayed", async ({}) => {
   await dataSourcePage.dataSourcePageDisplayed();
 });
 
-When("I filled required fields for data source:", async ({ page }, dataTable: DataTable) => {
+When("I fill required fields for data source:", async ({ page }, dataTable) => {
   await dataSourcePage.fillDataSourceForm(dataTable.hashes()[0]);
 });
 

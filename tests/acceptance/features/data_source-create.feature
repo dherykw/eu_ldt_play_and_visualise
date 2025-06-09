@@ -9,7 +9,7 @@ Feature: [P&V-DAT01] Create and configure a new data source
 
   @TC12541 @admin
   Scenario: P&V-DAT01-FTC01 - The system successfully creates a new EU LDT Data Platform data source with valid data
-    When I filled required fields for data source:
+    When I fill required fields for data source:
       | Name        | Source Configuration Type | Source Configuration Url | Security Configuration Type | Auth Server            | Client ID | Client Secret |
       | AT_Platform | EU LDT Data Platform      | http://localhost:1233/   | EU LDT IDENTITY MANAGEMENT  | http://localhost:1233/ | testId    | testSecret    |
     And I click "Save" button
@@ -18,7 +18,7 @@ Feature: [P&V-DAT01] Create and configure a new data source
 
   @TC12566 @admin
   Scenario: P&V-DAT01-FTC02 - The system successfully creates a new EU LDT Use Cases & Scenarios data source with valid data
-    When I filled required fields for data source:
+    When I fill required fields for data source:
       | Name         | Source Configuration Type    | Source Configuration Url | Security Configuration Type | Auth Server            | Client ID | Client Secret |
       | AT_Scenarios | EU LDT Use Cases & Scenarios | http://localhost:1233/   | EU LDT IDENTITY MANAGEMENT  | http://localhost:1233/ | testId    | testSecret    |
     And I click "Save" button
@@ -27,7 +27,7 @@ Feature: [P&V-DAT01] Create and configure a new data source
 
   @TC12568 @admin
   Scenario: P&V-DAT01-FTC03 - The system successfully creates a new External data source with valid data
-    When I filled required fields for data source:
+    When I fill required fields for data source:
       | Name        | Source Configuration Type | Source Configuration Url | Security Configuration Type | Auth Server            | Client ID | Client Secret |
       | AT_External | External                  | http://localhost:1233/   | EXTERNAL OAUTH2             | http://localhost:1233/ | testId    | testSecret    |
     And I click "Save" button
@@ -36,7 +36,7 @@ Feature: [P&V-DAT01] Create and configure a new data source
 
   @TC12569 @admin
   Scenario Outline: P&V-DAT01-FTC04 - The system displays a validation error when attempting to create a data source with missing required fields
-    When I filled required fields for data source:
+    When I fill required fields for data source:
       | Name   | Source Configuration Type | Source Configuration Url | Security Configuration Type | Auth Server  | Client ID  | Client Secret  |
       | <Name> | <SourceConfigurationType> | <SourceConfigurationUrl> | <SecurityConfigurationType> | <AuthServer> | <ClientID> | <ClientSecret> |
     And I click "Save" button
@@ -54,7 +54,7 @@ Feature: [P&V-DAT01] Create and configure a new data source
 
   @TC12571 @admin @skip
   Scenario Outline: P&V-DAT01-FTC05 - The system displays a validation error when trying to add a data source with invalid data
-    When I filled required fields for data source:
+    When I fill required fields for data source:
       | Name   | Source Configuration Type | Source Configuration Url | Security Configuration Type | Auth Server  | Client ID  | Client Secret  |
       | <Name> | EU LDT Data Platform      | <SourceConfigurationUrl> | EXTERNAL OAUTH2             | <AuthServer> | <ClientID> | <ClientSecret> |
     And I click "Save" button
@@ -70,7 +70,7 @@ Feature: [P&V-DAT01] Create and configure a new data source
 
   @TC12572 @admin @skip
   Scenario Outline: P&V-DAT01-FTC06 - The system displays a validation error when trying to add a data source that already exists
-    When I filled required fields for data source:
+    When I fill required fields for data source:
       | Name    | Source Configuration Type | Source Configuration Url | Security Configuration Type | Auth Server            | Client ID | Client Secret |
       | AT_TEST | <DataType>                | http://localhost:1233/   | EU LDT IDENTITY MANAGEMENT  | http://localhost:1233/ | testId    | testSecret    |
     And I click "Save" button
@@ -84,7 +84,7 @@ Feature: [P&V-DAT01] Create and configure a new data source
 
   @TC12569 @admin
   Scenario Outline: P&V-DAT01-FTC07 - The system does not create a new data source when the creation is cancelled
-    When I filled required fields for data source:
+    When I fill required fields for data source:
       | Name        | Source Configuration Type | Source Configuration Url | Security Configuration Type | Auth Server            | Client ID | Client Secret |
       | AT_Platform | <DataType>                | http://localhost:1233/   | EU LDT IDENTITY MANAGEMENT  | http://localhost:1233/ | testId    | testSecret    |
     And I click "Cancel" button

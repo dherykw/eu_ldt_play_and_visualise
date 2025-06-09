@@ -10,4 +10,4 @@ data:
   DB_USERNAME : _%TOOL1-PG-USER%_
   DB_PORT : ${TOOL1_PG_SERVICE_PORT}
   DB_NAME : playvisualise
-  ENV USE_SWAGGER: "true"
+  USE_SWAGGER: "true"

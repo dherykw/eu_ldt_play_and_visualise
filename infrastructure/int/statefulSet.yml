@@ -45,6 +45,12 @@ spec:
             name: tool1-config
         - secretRef:
             name: tool1-secrets
+        env:
+        - name: DB_DIALECT
+          valueFrom:
+            configMapKeyRef:
+              name: tool1-config  
+              key: DB_DIALECT
 #        livenessProbe:
 #          httpGet:
 #            path: /health

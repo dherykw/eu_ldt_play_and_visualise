@@ -4,10 +4,10 @@ import {
   getMunicipalityById,
   insertMunicipality,
 } from '@controllers/municipality.controller.js';
-import { MunicipalitySchema } from '@schemas/municipality/municipality.schema.js';
 import { FastifyInstance } from 'fastify';
 import { FilterRoute } from '../types/filter.type';
 import { MunicipalityRoute } from '../types/municipality.types';
+import { deleteMunicipalitySchema, getAllMunicipalitiesSchema, getMunicipalitySchema, municipalitySchema } from '../schemas/municipality/municipality.schema.js';
 
 export async function municipalitiesRoutes(server: FastifyInstance) {
   server.post<MunicipalityRoute>(

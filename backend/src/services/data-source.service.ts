@@ -5,6 +5,7 @@ import { Municipality } from '../models/municipality.model.js';
 import { SecurityConfiguration as SecurityConfigModel } from '../models/securityConfiguration.model.js';
 import { SourceConfiguration as SourceConfigModel } from '../models/sourceConfiguration.model.js';
 import { SecurityType, SourceType } from '../types/dataSource.types.js';
+import { buildQuery } from '../utils/buildQueryFilter.js';
 
 export async function createDataSourceService(body: any, transaction: any) {
   const {

@@ -8,6 +8,7 @@ import {
   listDataSourcesService,
 } from '../services/data-source.service.js';
 import { DataSourceBody, DataSourceParams } from '../types/dataSource.types.js';
+import { FilterParams, FilterRoute } from '../types/filter.type.js';
 
 // Create a new data source
 export const createDataSource = async (

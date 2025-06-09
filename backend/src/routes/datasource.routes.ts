@@ -14,6 +14,7 @@ import {
   listDataSources,
 } from '../controllers/datasource.controller.js';
 import { DataSourceRoute } from '../types/dataSource.types.js';
+import { FilterRoute } from '../types/filter.type.js';
 
 export async function datasourceRoutes(server: FastifyInstance) {
   // Route to list all data sources

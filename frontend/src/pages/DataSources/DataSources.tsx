@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, useReducer, ReactElement, useRef } from 'react';
+import { useCallback, useEffect, useState, useReducer, ReactElement, useRef, useContext } from 'react'; // Add useContext
 import { useTranslation } from 'react-i18next';
 import { Box, Typography, Alert } from '@mui/material';
 import {
@@ -17,7 +17,6 @@ import type { ActionButtonProps } from '../../components/Pages/PageHeader';
 import useList from '../../hooks/useList';
 import useMutate from '../../hooks/useMutate';
 import PVConfirmDelete from '../../components/Forms/PVConfirmDelete';
-import { FetchApiService } from '../../services/api';
 import { DataSourceModel as DSModel } from '../../models/datasources.model';
 import DataSourceFilters from './DataSourceFilters';
 import DataList from './DataList';
@@ -33,16 +32,21 @@ import {
 } from '../../hooks/crudReducer';
 import PVSnackbar, { PVSnackbarProps } from '../../components/PVSnackbar/PVSnackbar';
 import { IFilter } from '../../config/interfaces';
+import { ApiServiceContext } from '../../context/ApiServiceContext';
 
 type DSState = CrudState<DSModel, DSFormData>;
 type DSAction = CrudAction<DSModel, DSFormData>;
 
-const apiService = new FetchApiService('http://localhost:3000/api'); // @todo: Get from context
 const DOMAIN = 'dataSources';
 
 const DataSources = function DataSourcesComponent(): ReactElement {
   const { t } = useTranslation();
   const { setBreadcrumbs } = useBreadcrumb();
+
+  const apiService = useContext(ApiServiceContext);
+  if (!apiService) {
+    return <p>Error: API service not available.</p>;
+  }
 
   const localReducer: React.Reducer<DSState, DSAction> = crudReducer;
   const initialState: DSState = getInitialState<DSModel, DSFormData>(CS.LOADING);

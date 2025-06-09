@@ -1,6 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { FetchApiService } from '../services/api';
-import { CustomError, GetAllParams } from '../services/api/IApiService';
+import { IApiService, CustomError, GetAllParams } from '../services/api/IApiService';
 
 interface UseListProps {
   trigger?: number;
@@ -15,7 +14,7 @@ interface UseListResult<T> {
 }
 
 function useList<T>(
-  apiService: FetchApiService,
+  apiService: IApiService,
   endpoint: string,
   params?: GetAllParams,
   props?: UseListProps,

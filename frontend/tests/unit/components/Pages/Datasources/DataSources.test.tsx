@@ -1,15 +1,26 @@
 import { render, screen, fireEvent, act, waitFor } from '@testing-library/react';
 import DataSources from '../../../../../src/pages/DataSources/DataSources';
 import { BreadcrumbProvider } from '../../../../../src/context/BreadcrumbContext';
+import { ApiServiceContext } from '../../../../../src/context/ApiServiceContext';
 import useList from '../../../../../src/hooks/useList';
 import useMutate from '../../../../../src/hooks/useMutate';
 import { DataSourceModel } from '../../../../../src/models/datasources.model';
+import { IApiService } from '../../../../../src/services/api/IApiService';
 import { BREADCRUMBS } from '../../../../../src/config/routes.const';
 import { getInitialState, CRUD_STATE as CS } from '../../../../../src/hooks/crudReducer';
 
 const DATASOURCES_HOME_TITLE = 'domains.datasources.home';
 const DATASOURCES_CREATE_TITLE = 'domains.datasources.create';
 const DATASOURCES_EDIT_TITLE = 'domains.datasources.edit';
+
+// Mock the ApiService
+const mockApiService: IApiService = {
+  getAll: jest.fn(),
+  create: jest.fn(),
+  update: jest.fn(),
+  delete: jest.fn(),
+  request: jest.fn(),
+};
 
 jest.mock('../../../../../src/hooks/useList');
 jest.mock('../../../../../src/hooks/useMutate');
@@ -73,12 +84,19 @@ describe('DataSources component', () => {
     jest.restoreAllMocks(); // Restore all mocks after each test
   });
 
-  it('should render without crashing', () => {
-    render(
+  const renderWithContext = (component: React.ReactElement) => {
+    return render(
       <BreadcrumbProvider>
-        <DataSources />
-      </BreadcrumbProvider>,
+        <ApiServiceContext.Provider value={mockApiService}>
+          {component}
+        </ApiServiceContext.Provider>
+      </BreadcrumbProvider>
     );
+  };
+
+
+  it('should render without crashing', () => {
+    renderWithContext(<DataSources />);
     expect(screen.getByText(BREADCRUMBS.DATASOURCES.label)).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(DATASOURCES_HOME_TITLE);
     const createButtons = screen.getAllByRole('button', { name: DATASOURCES_CREATE_TITLE });
@@ -102,11 +120,7 @@ describe('DataSources component', () => {
       isLoadingList: true,
       isMutating: false,
     });
-    render(
-      <BreadcrumbProvider>
-        <DataSources />
-      </BreadcrumbProvider>,
-    );
+    renderWithContext(<DataSources />);
     expect(mockSetBreadcrumbs).toHaveBeenCalledTimes(1);
     expect(mockSetBreadcrumbs).toHaveBeenCalledWith([BREADCRUMBS.DATASOURCES]);
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(DATASOURCES_HOME_TITLE);
@@ -129,11 +143,7 @@ describe('DataSources component', () => {
       isMutating: false,
     });
 
-    render(
-      <BreadcrumbProvider>
-        <DataSources />
-      </BreadcrumbProvider>,
-    );
+    renderWithContext(<DataSources />);
 
     expect(screen.getByText('domains.datasources.no_data')).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(DATASOURCES_HOME_TITLE);
@@ -159,11 +169,7 @@ describe('DataSources component', () => {
       isMutating: false,
     });
 
-    render(
-      <BreadcrumbProvider>
-        <DataSources />
-      </BreadcrumbProvider>,
-    );
+    renderWithContext(<DataSources />);
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(DATASOURCES_HOME_TITLE);
     const filterButton = screen.getByRole('button', { name: 'toggle filters' });
     fireEvent.click(filterButton);
@@ -190,11 +196,7 @@ describe('DataSources component', () => {
       isMutating: false,
     });
 
-    render(
-      <BreadcrumbProvider>
-        <DataSources />
-      </BreadcrumbProvider>,
-    );
+    renderWithContext(<DataSources />);
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(DATASOURCES_HOME_TITLE);
     const filterButton = screen.getByRole('button', { name: 'toggle filters' });
     fireEvent.click(filterButton);
@@ -211,21 +213,13 @@ describe('DataSources component', () => {
       isLoadingList: false,
       isMutating: false,
     });
-    render(
-      <BreadcrumbProvider>
-        <DataSources />
-      </BreadcrumbProvider>,
-    );
+    renderWithContext(<DataSources />);
     expect(screen.queryByText('dataSources.filters.title')).not.toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(DATASOURCES_HOME_TITLE);
   });
 
   it('should render an article with the class main-page-article', () => {
-    render(
-      <BreadcrumbProvider>
-        <DataSources />
-      </BreadcrumbProvider>,
-    );
+    renderWithContext(<DataSources />);
     const article = screen.getByTestId('main-page-article');
     expect(article).toBeInTheDocument();
     expect(article).toHaveClass('main-page-article');
@@ -252,11 +246,7 @@ describe('DataSources component', () => {
       isLoadingList: false,
       isMutating: false,
     });
-    render(
-      <BreadcrumbProvider>
-        <DataSources />
-      </BreadcrumbProvider>,
-    );
+    renderWithContext(<DataSources />);
 
     expect(screen.getByText('Source 1')).toBeInTheDocument();
     expect(screen.getByText('Source 2')).toBeInTheDocument();
@@ -266,11 +256,7 @@ describe('DataSources component', () => {
   });
 
   it('should render all data-testid elements', () => {
-    render(
-      <BreadcrumbProvider>
-        <DataSources />
-      </BreadcrumbProvider>,
-    );
+    renderWithContext(<DataSources />);
 
     expect(screen.getByTestId('datasources-container')).toBeInTheDocument();
     expect(screen.getByTestId('main-page-article')).toBeInTheDocument();
@@ -298,11 +284,7 @@ describe('DataSources component', () => {
     });
 
     await act(async () => {
-      render(
-        <BreadcrumbProvider>
-          <DataSources />
-        </BreadcrumbProvider>,
-      );
+      renderWithContext(<DataSources />);
     });
 
     await waitFor(() => {
@@ -330,11 +312,7 @@ describe('DataSources component', () => {
       form: { name: 'New Source' },
     });
     await act(async () => {
-      render(
-        <BreadcrumbProvider>
-          <DataSources />
-        </BreadcrumbProvider>,
-      );
+      renderWithContext(<DataSources />);
     });
 
     expect(mockCreate).toHaveBeenCalledWith({ name: 'New Source' });
@@ -367,11 +345,7 @@ describe('DataSources component', () => {
       isLoadingList: false,
       isMutating: false,
     });
-    render(
-      <BreadcrumbProvider>
-        <DataSources />
-      </BreadcrumbProvider>,
-    );
+    renderWithContext(<DataSources />);
 
     // Open the actions menu for the record
     const moreButton = screen.getByLabelText('more');
@@ -413,11 +387,7 @@ describe('DataSources component', () => {
       isLoadingList: false,
       isMutating: false,
     });
-    render(
-      <BreadcrumbProvider>
-        <DataSources />
-      </BreadcrumbProvider>,
-    );
+    renderWithContext(<DataSources />);
     await waitFor(() => {
       expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(DATASOURCES_CREATE_TITLE);
     });
@@ -431,11 +401,7 @@ describe('DataSources component', () => {
       isLoadingList: false,
       isMutating: false,
     });
-    render(
-      <BreadcrumbProvider>
-        <DataSources />
-      </BreadcrumbProvider>,
-    );
+    renderWithContext(<DataSources />);
     await waitFor(() => {
       expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(DATASOURCES_EDIT_TITLE);
     });
@@ -456,11 +422,7 @@ describe('DataSources component', () => {
       isLoadingList: false,
       isMutating: false,
     });
-    render(
-      <BreadcrumbProvider>
-        <DataSources />
-      </BreadcrumbProvider>,
-    );
+    renderWithContext(<DataSources />);
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(DATASOURCES_HOME_TITLE);
   });
 
@@ -478,11 +440,7 @@ describe('DataSources component', () => {
       isLoadingList: false,
       isMutating: true,
     });
-    render(
-      <BreadcrumbProvider>
-        <DataSources />
-      </BreadcrumbProvider>,
-    );
+    renderWithContext(<DataSources />);
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(DATASOURCES_HOME_TITLE);
   });
 
@@ -500,11 +458,7 @@ describe('DataSources component', () => {
       isLoadingList: false,
       isMutating: true,
     });
-    render(
-      <BreadcrumbProvider>
-        <DataSources />
-      </BreadcrumbProvider>,
-    );
+    renderWithContext(<DataSources />);
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(DATASOURCES_HOME_TITLE);
   });
 
@@ -523,11 +477,7 @@ describe('DataSources component', () => {
       isLoadingList: false,
       isMutating: false,
     });
-    render(
-      <BreadcrumbProvider>
-        <DataSources />
-      </BreadcrumbProvider>,
-    );
+    renderWithContext(<DataSources />);
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(DATASOURCES_HOME_TITLE);
   });
 });

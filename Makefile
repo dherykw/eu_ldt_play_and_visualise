@@ -14,9 +14,7 @@ all: init tests
 init:
 	@echo "Initializing environment..."
 	@echo "Required Node, python and Docker"
-	cd $(BACKEND_DIR) && npm install
-	cd $(FRONTEND_DIR) && npm install
-	cd $(PROJECT_DIR) && npm install
+	cd $(PROJECT_DIR) && npm install --legacy-peer-deps
 
 
 replace-tokens: replace-tokens-build replace-tokens-local-deploy
@@ -60,23 +58,23 @@ test-frontend:
 tests: test-backend test-frontend
 
 # Start All Containers
-docker-all:
-	docker-compose -f docker-compose.yml up -d
+build-all:
+	docker compose -f docker-compose.yml up -d
 
 # Start only PostgreSQL container
-docker-postgres:
+build-postgres:
 	@echo "Starting PostgreSQL container..."
-	docker-compose up -d postgres
+	docker compose -f docker-compose.yml up -d --build 'postgres'
 
 # Start only Backend container
-docker-backend:
+build-backend:
 	@echo "Starting Backend container..."
-	docker-compose up -d play_and_visualise_backend
+	docker compose -f docker-compose.yml up -d --build 'play_and_visualise_backend'
 
 # Start only Frontend container
-docker-frontend:
+build-frontend:
 	@echo "Starting Frontend container..."
-	docker-compose up -d play_and_visualise_frontend
+	docker compose -f docker-compose.yml up -d --build 'play_and_visualise_frontend'
 
 # Optional: Clean node_modules
 clean:

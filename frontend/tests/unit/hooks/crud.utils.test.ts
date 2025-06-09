@@ -86,8 +86,8 @@ describe('crud.utils', () => {
     const mockData: MockModel[] = [{ id: '1', name: 'Test' }];
     const mockError = new Error('Test Error');
 
-    it('should return LOAD_REQ if loading and status is not LOADING', () => {
-      expect(getListAct(true, null, null, CS.IDLE)).toEqual({ dispatchAct: { type: 'LOAD_REQ' } });
+    it('should return null if loading and status is not LOADING', () => {
+      expect(getListAct(true, null, null, CS.IDLE)).toBeNull();
     });
 
     it('should return null if loading and status is LOADING', () => {
@@ -351,6 +351,19 @@ describe('crud.utils', () => {
           CS.SAVING_NEW,
           true,
           null,
+          createSuccessKey,
+          editSuccessKey,
+          deleteSuccessKey,
+        ),
+      ).toBeNull();
+    });
+
+    it('should return null if crudOp is undefined and mutError exists', () => {
+      expect(
+        getMutOut<MockModel, MockFormData>(
+          CS.IDLE,
+          false,
+          mockMutateError,
           createSuccessKey,
           editSuccessKey,
           deleteSuccessKey,

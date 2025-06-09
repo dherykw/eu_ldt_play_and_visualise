@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, useReducer, ReactElement, useRef, useContext } from 'react'; // Add useContext
+import { useCallback, useEffect, useState, useReducer, ReactElement, useRef, useContext } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Box, Typography, Alert } from '@mui/material';
 import {
@@ -80,7 +80,6 @@ const DataSources = function DataSourcesComponent(): ReactElement {
   } = useMutate<DSFormData, DSModel>(apiService, DOMAIN);
 
   useEffect(() => {
-    // console.log('DataSources state.status triggered', { ...state, items: state.items.length });
     if (state.status === CS.LOADING && state.isLoadingList) {
       setListTrigger(Date.now());
     }
@@ -187,7 +186,8 @@ const DataSources = function DataSourcesComponent(): ReactElement {
 
   useEffect(() => {
     if (shouldReload(state.status)) {
-      dispatch({ type: 'LOAD_REQ' });
+      const action: DSAction = { type: 'LOAD_REQ' };
+      dispatch(action);
     }
   }, [state.status, dispatch]);
 
@@ -203,7 +203,6 @@ const DataSources = function DataSourcesComponent(): ReactElement {
   }, [state.status, setBreadcrumbs, t]);
 
   useEffect(() => {
-    // console.log('Current filters updated:', currentFilters);
     setListTrigger(Date.now());
   }, [currentFilters]);
 
@@ -216,23 +215,28 @@ const DataSources = function DataSourcesComponent(): ReactElement {
   };
 
   const handleNewDataSource = useCallback((): void => {
-    dispatch({ type: 'NEW_FORM_REQ' });
+    const action: DSAction = { type: 'NEW_FORM_REQ' };
+    dispatch(action);
   }, [dispatch]);
 
   const handleEditDataSource = useCallback(
     (record: DSModel): void => {
-      dispatch({ type: 'EDIT_FORM_REQ', payload: record });
+      const action: DSAction = { type: 'EDIT_FORM_REQ', payload: record };
+      dispatch(action);
     },
     [dispatch],
   );
 
   const handleSaveDataSource = useCallback(
     (formData: DSFormData): void => {
-      dispatch({ type: 'FORM_UPDATE', payload: formData });
+      const formUpdateAction: DSAction = { type: 'FORM_UPDATE', payload: formData };
+      dispatch(formUpdateAction);
       if (state.current && state.current.id) {
-        dispatch({ type: 'SAVE_EDIT_REQ' });
+        const saveEditAction: DSAction = { type: 'SAVE_EDIT_REQ' };
+        dispatch(saveEditAction);
       } else {
-        dispatch({ type: 'SAVE_NEW_REQ' });
+        const saveNewAction: DSAction = { type: 'SAVE_NEW_REQ' };
+        dispatch(saveNewAction);
       }
     },
     [dispatch, state.current],
@@ -240,28 +244,33 @@ const DataSources = function DataSourcesComponent(): ReactElement {
 
   const handleFormChange = useCallback(
     (formData: DSFormData): void => {
-      dispatch({ type: 'FORM_UPDATE', payload: formData });
+      const action: DSAction = { type: 'FORM_UPDATE', payload: formData };
+      dispatch(action);
     },
     [dispatch],
   );
 
   const handleCloseMutationPanel = useCallback((): void => {
-    dispatch({ type: 'FORM_CLOSE', reload: false });
+    const action: DSAction = { type: 'FORM_CLOSE', reload: false };
+    dispatch(action);
   }, [dispatch]);
 
   const handleRemoveDataSource = useCallback(
     (record: DSModel): void => {
-      dispatch({ type: 'DELETE_CONFIRM_REQ', payload: { id: record.id } });
+      const action: DSAction = { type: 'DELETE_CONFIRM_REQ', payload: { id: record.id } };
+      dispatch(action);
     },
     [dispatch],
   );
 
   const handleConfirmRemove = useCallback(async (): Promise<void> => {
-    dispatch({ type: 'DELETE_REQ' });
+    const action: DSAction = { type: 'DELETE_REQ' };
+    dispatch(action);
   }, [dispatch]);
 
   const handleCancelRemove = useCallback((): void => {
-    dispatch({ type: 'DELETE_CONFIRM_CANCEL' });
+    const action: DSAction = { type: 'DELETE_CONFIRM_CANCEL' };
+    dispatch(action);
   }, [dispatch]);
 
   const pageActions = useCallback((): ActionButtonProps[] => {

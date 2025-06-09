@@ -40,11 +40,11 @@ spec:
         ports:
         - containerPort: 3000
           name: http-api
-          envFrom:                  
-          - configMapRef:
-              name: tool1-config
-          - secretRef:
-              name: tool1-secrets
+        envFrom:                  
+        - configMapRef:
+            name: tool1-config
+        - secretRef:
+            name: tool1-secrets
 #        livenessProbe:
 #          httpGet:
 #            path: /health

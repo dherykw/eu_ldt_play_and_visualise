@@ -17,6 +17,7 @@
     "integration": "npm run integration --workspaces",
     "spec": "npm-run-all acceptance contract performance",
     "startBackend": "npm run dev --workspace=backend",
+    "startFrontend": "npm run dev --workspace=frontend",
     "acceptance": "npm run acceptance --workspace=frontend",
     "contract": "",
     "performance": "",

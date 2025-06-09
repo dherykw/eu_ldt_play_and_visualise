@@ -360,7 +360,7 @@ paths:
       summary: Municipality management
       description: Schema for managing municipality
       tags:
-        - Municipality
+        - Municipalities
       parameters:
         - name: body
           in: body
@@ -407,48 +407,40 @@ paths:
               - geographicalBoundary
               - dataSources
       responses:
-        '200':
+        '201':
           description: Municipality information
           schema:
             type: object
             description: Municipality information
             properties:
-              success:
-                type: boolean
-              data:
+              id:
+                type: string
+                format: uuid
+              name:
+                type: string
+              region:
+                type: string
+              geographicalBoundary:
                 type: object
                 properties:
-                  id:
-                    type: string
-                    format: uuid
-                  name:
-                    type: string
-                  region:
-                    type: string
-                  geographicalBoundary:
-                    type: object
-                    properties:
-                      minLatitude:
-                        type: number
-                      minLongitude:
-                        type: number
-                      maxLatitude:
-                        type: number
-                      maxLongitude:
-                        type: number
-                  dataSources:
-                    type: array
-                    items:
-                      type: object
-                      properties:
-                        id:
-                          type: string
-                          format: uuid
-                        name:
-                          type: string
-            required:
-              - success
-              - data
+                  minLatitude:
+                    type: number
+                  minLongitude:
+                    type: number
+                  maxLatitude:
+                    type: number
+                  maxLongitude:
+                    type: number
+              dataSources:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: string
+                      format: uuid
+                    name:
+                      type: string
         '400':
           description: Default Response
           schema:
@@ -460,13 +452,14 @@ paths:
                 type: string
             required:
               - error
-              - details
         '404':
           description: Default Response
           schema:
             type: object
             properties:
               error:
+                type: string
+              details:
                 type: string
             required:
               - error
@@ -481,30 +474,191 @@ paths:
                 type: string
             required:
               - error
-              - details
     get:
+      summary: Get municipalities by filter
+      description: Returns all municipalities with the filter
+      tags:
+        - Municipalities
+      parameters:
+        - type: string
+          required: false
+          in: query
+          name: filters
       responses:
         '200':
           description: Default Response
+          schema:
+            type: array
+            items:
+              type: object
+              description: Municipality information
+              properties:
+                id:
+                  type: string
+                  format: uuid
+                name:
+                  type: string
+                region:
+                  type: string
+                geographicalBoundary:
+                  type: object
+                  properties:
+                    minLatitude:
+                      type: number
+                    minLongitude:
+                      type: number
+                    maxLatitude:
+                      type: number
+                    maxLongitude:
+                      type: number
+                dataSources:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                        format: uuid
+                      name:
+                        type: string
+        '500':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
   /api/municipalities/{id}:
     get:
+      summary: Get municipality by ID
+      description: Returns a single municipality by its ID
+      tags:
+        - Municipalities
       parameters:
         - type: string
+          format: uuid
           required: true
           in: path
           name: id
       responses:
         '200':
+          description: Municipality information
+          schema:
+            type: object
+            description: Municipality information
+            properties:
+              id:
+                type: string
+                format: uuid
+              name:
+                type: string
+              region:
+                type: string
+              geographicalBoundary:
+                type: object
+                properties:
+                  minLatitude:
+                    type: number
+                  minLongitude:
+                    type: number
+                  maxLatitude:
+                    type: number
+                  maxLongitude:
+                    type: number
+              dataSources:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: string
+                      format: uuid
+                    name:
+                      type: string
+        '400':
           description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+        '404':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+        '500':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
     delete:
+      summary: Delete municipality by ID
+      description: Delete a single municipality by its ID
+      tags:
+        - Municipalities
       parameters:
         - type: string
+          format: uuid
           required: true
           in: path
           name: id
       responses:
-        '200':
+        '204':
+          description: Municipality deleted successfully
+        '400':
           description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+        '404':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+        '500':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
   /api/users/cookiePolicy:
     post:
       summary: Saves the cookie policies accepted by the user

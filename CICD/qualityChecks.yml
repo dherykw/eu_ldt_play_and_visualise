@@ -55,6 +55,8 @@ jobs:
           npm run lint
         displayName: "Run Lint"
       - script: |
+          cd backend
+          cp .env.example .env
           npm run tests
 
   - job: SecretsCheck

@@ -38,11 +38,24 @@ export const createDataSource = async (
 
 // List all data sources
 export const listDataSources = async (
-  req: FastifyRequest,
+  req: FastifyRequest<FilterRoute>,
   res: FastifyReply
 ): Promise<void> => {
   try {
-    const responses = await listDataSourcesService();
+    let filters: FilterParams[] = [];
+
+    if (req.query.filters) {
+      try {
+        filters = JSON.parse(req.query.filters);
+      } catch (error) {
+        return res.status(400).send({
+          error: 'Invalid filters format',
+          details: error instanceof Error ? error.message : 'Unknown error',
+        });
+      }
+    }
+
+    const responses = await listDataSourcesService(filters);
     return res.status(200).send(responses);
   } catch (error) {
     return res.status(500).send({

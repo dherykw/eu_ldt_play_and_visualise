@@ -17,7 +17,7 @@ import { DataSourceRoute } from '../types/dataSource.types.js';
 
 export async function datasourceRoutes(server: FastifyInstance) {
   // Route to list all data sources
-  server.get(
+  server.get<FilterRoute>(
     '/dataSources',
     {
       preHandler: [server.authorizeRoles(['Admin'])],

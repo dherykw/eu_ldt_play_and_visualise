@@ -44,6 +44,8 @@ ENV CPU_THRESHOLD=90
 ENV MEMORY_THRESHOLD=80
 ENV PORT=3000
 ENV DB_DIALECT='postgres'
+ENV JWT_SECRET='_%TOOL1-JWT-SECRET%_'
+ENV SESSION_SECRET='_%SESSION-SECRET%_'
 
 # Add non-root user
 RUN addgroup -S appgroup && adduser -S appuser -G appgroup

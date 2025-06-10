@@ -1,4 +1,9 @@
-import { crudReducer, getInitialState, CRUD_STATE } from '../../../src/hooks/crudReducer';
+import {
+  crudReducer,
+  getInitialState,
+  CRUD_STATE,
+  CRUD_ACTION_TYPE,
+} from '../../../src/hooks/crudReducer';
 import type {
   CrudState,
   CrudAction,
@@ -38,7 +43,7 @@ describe('crudReducer', () => {
   });
 
   describe('LOAD_REQ', () => {
-    const action: CrudAction<MockItem, MockFormData> = { type: 'LOAD_REQ' };
+    const action: CrudAction<MockItem, MockFormData> = { type: CRUD_ACTION_TYPE.LOAD_REQ };
 
     it('should transition to LOADING from IDLE', () => {
       const initialState = createInitialState(CRUD_STATE.IDLE);
@@ -66,7 +71,7 @@ describe('crudReducer', () => {
       const initialState = createInitialState(CRUD_STATE.LOADING);
       const items: MockItem[] = [{ id: '1', name: 'Item 1' }];
       const action: CrudAction<MockItem, MockFormData> = {
-        type: 'LOAD_OK',
+        type: CRUD_ACTION_TYPE.LOAD_OK,
         payload: items,
       };
       const newState = crudReducer(initialState, action);
@@ -78,7 +83,7 @@ describe('crudReducer', () => {
     it('should transition to EMPTY_VIEW if payload is empty', () => {
       const initialState = createInitialState(CRUD_STATE.LOADING);
       const action: CrudAction<MockItem, MockFormData> = {
-        type: 'LOAD_OK',
+        type: CRUD_ACTION_TYPE.LOAD_OK,
         payload: [],
       };
       const newState = crudReducer(initialState, action);
@@ -92,7 +97,7 @@ describe('crudReducer', () => {
     it('should transition to LOAD_ERROR without storing the error payload', () => {
       const initialState = createInitialState(CRUD_STATE.LOADING);
       const action: CrudAction<MockItem, MockFormData> = {
-        type: 'LOAD_ERR',
+        type: CRUD_ACTION_TYPE.LOAD_ERR,
       };
       const newState = crudReducer(initialState, action);
       expect(newState.status).toBe(CRUD_STATE.LOAD_ERROR);
@@ -109,7 +114,7 @@ describe('crudReducer', () => {
         form: { name: 'Old Form' },
       };
       const action: CrudAction<MockItem, MockFormData> = {
-        type: 'NEW_FORM_REQ',
+        type: CRUD_ACTION_TYPE.NEW_FORM_REQ,
       };
       const newState = crudReducer(initialState, action);
       expect(newState.status).toBe(CRUD_STATE.FORM_NEW);
@@ -124,7 +129,7 @@ describe('crudReducer', () => {
       const initialState = createInitialState(CRUD_STATE.LIST_VIEW);
       const itemToEdit: MockItem = { id: 'edit1', name: 'Edit Me' };
       const action: CrudAction<MockItem, MockFormData> = {
-        type: 'EDIT_FORM_REQ',
+        type: CRUD_ACTION_TYPE.EDIT_FORM_REQ,
         payload: itemToEdit,
       };
       const newState = crudReducer(initialState, action);
@@ -140,7 +145,7 @@ describe('crudReducer', () => {
       const initialState = createInitialState(CRUD_STATE.FORM_NEW);
       const formData: MockFormData = { name: 'Updated Name' };
       const action: CrudAction<MockItem, MockFormData> = {
-        type: 'FORM_UPDATE',
+        type: CRUD_ACTION_TYPE.FORM_UPDATE,
         payload: formData,
       };
       const newState = crudReducer(initialState, action);
@@ -149,7 +154,7 @@ describe('crudReducer', () => {
   });
 
   describe('SAVE_NEW_REQ', () => {
-    const action: CrudAction<MockItem, MockFormData> = { type: 'SAVE_NEW_REQ' };
+    const action: CrudAction<MockItem, MockFormData> = { type: CRUD_ACTION_TYPE.SAVE_NEW_REQ };
     it('should transition to SAVING_NEW if not mutating', () => {
       const initialState = createInitialState(CRUD_STATE.FORM_NEW);
       const newState = crudReducer(initialState, action);
@@ -168,7 +173,7 @@ describe('crudReducer', () => {
 
   describe('SAVE_EDIT_REQ', () => {
     const action: CrudAction<MockItem, MockFormData> = {
-      type: 'SAVE_EDIT_REQ',
+      type: CRUD_ACTION_TYPE.SAVE_EDIT_REQ,
     };
     it('should transition to SAVING_EDIT if not mutating', () => {
       const initialState: CrudState<MockItem, MockFormData> = {
@@ -197,7 +202,7 @@ describe('crudReducer', () => {
     it('should transition to CONFIRM_DEL and set targetId', () => {
       const initialState = createInitialState(CRUD_STATE.LIST_VIEW);
       const action: CrudAction<MockItem, MockFormData> = {
-        type: 'DELETE_CONFIRM_REQ',
+        type: CRUD_ACTION_TYPE.DELETE_CONFIRM_REQ,
         payload: { id: 'del1' },
       };
       const newState = crudReducer(initialState, action);
@@ -207,7 +212,7 @@ describe('crudReducer', () => {
   });
 
   describe('DELETE_REQ', () => {
-    const action: CrudAction<MockItem, MockFormData> = { type: 'DELETE_REQ' };
+    const action: CrudAction<MockItem, MockFormData> = { type: CRUD_ACTION_TYPE.DELETE_REQ };
     it('should transition to DELETING if not mutating and targetId is set', () => {
       const initialState: CrudState<MockItem, MockFormData> = {
         ...createInitialState(CRUD_STATE.CONFIRM_DEL),
@@ -253,7 +258,7 @@ describe('crudReducer', () => {
           form: { name: 'Form Data' },
         };
         const action: CrudAction<MockItem, MockFormData> = {
-          type: 'OP_SUCCESS',
+          type: CRUD_ACTION_TYPE.OP_SUCCESS,
           operation: op,
         };
         const newState = crudReducer(initialState, action);
@@ -271,7 +276,7 @@ describe('crudReducer', () => {
     it('should transition to NEW_ERROR on create failure', () => {
       const initialState = createInitialState(CRUD_STATE.SAVING_NEW);
       const action: CrudAction<MockItem, MockFormData> = {
-        type: 'OP_ERROR',
+        type: CRUD_ACTION_TYPE.OP_ERROR,
         operation: 'create',
       };
       const newState = crudReducer(initialState, action);
@@ -285,7 +290,7 @@ describe('crudReducer', () => {
         targetId: 'edit1',
       };
       const action: CrudAction<MockItem, MockFormData> = {
-        type: 'OP_ERROR',
+        type: CRUD_ACTION_TYPE.OP_ERROR,
         operation: 'edit',
       };
       const newState = crudReducer(initialState, action);
@@ -300,7 +305,7 @@ describe('crudReducer', () => {
         targetId: 'del1',
       };
       const action: CrudAction<MockItem, MockFormData> = {
-        type: 'OP_ERROR',
+        type: CRUD_ACTION_TYPE.OP_ERROR,
         operation: 'delete',
       };
       const newState = crudReducer(initialState, action);
@@ -321,7 +326,7 @@ describe('crudReducer', () => {
 
     it('should transition to LOADING if reload is true', () => {
       const action: CrudAction<MockItem, MockFormData> = {
-        type: 'FORM_CLOSE',
+        type: CRUD_ACTION_TYPE.FORM_CLOSE,
         reload: true,
       };
       const newState = crudReducer(getBaseFormState(), action);
@@ -339,7 +344,7 @@ describe('crudReducer', () => {
         items: [{ id: '1', name: 'Item' }],
       };
       const action: CrudAction<MockItem, MockFormData> = {
-        type: 'FORM_CLOSE',
+        type: CRUD_ACTION_TYPE.FORM_CLOSE,
         reload: false,
       };
       const newState = crudReducer(stateWithItems, action);
@@ -351,7 +356,7 @@ describe('crudReducer', () => {
     it('should transition to LOADING if reload is false and items are empty', () => {
       const stateWithEmptyItems = { ...getBaseFormState(), items: [] };
       const action: CrudAction<MockItem, MockFormData> = {
-        type: 'FORM_CLOSE',
+        type: CRUD_ACTION_TYPE.FORM_CLOSE,
         reload: false,
       };
       const newState = crudReducer(stateWithEmptyItems, action);
@@ -366,7 +371,7 @@ describe('crudReducer', () => {
         items: undefined as unknown as MockItem[],
       };
       const action: CrudAction<MockItem, MockFormData> = {
-        type: 'FORM_CLOSE',
+        type: CRUD_ACTION_TYPE.FORM_CLOSE,
         reload: false,
       };
       const newState = crudReducer(testStateWithUndefinedItems, action);
@@ -381,7 +386,7 @@ describe('crudReducer', () => {
         items: [{ id: '1', name: 'Item' }],
       };
       const action: CrudAction<MockItem, MockFormData> = {
-        type: 'FORM_CLOSE',
+        type: CRUD_ACTION_TYPE.FORM_CLOSE,
         reload: undefined, // Test with undefined reload
       };
       const newState = crudReducer(stateWithItems, action);
@@ -393,7 +398,7 @@ describe('crudReducer', () => {
     it('should transition to LOADING if reload is undefined and items are empty (cancel from form)', () => {
       const stateWithEmptyItems = { ...getBaseFormState(), items: [] };
       const action: CrudAction<MockItem, MockFormData> = {
-        type: 'FORM_CLOSE',
+        type: CRUD_ACTION_TYPE.FORM_CLOSE,
         reload: undefined, // Test with undefined reload
       };
       const newState = crudReducer(stateWithEmptyItems, action);
@@ -405,7 +410,7 @@ describe('crudReducer', () => {
 
   describe('DELETE_CONFIRM_CANCEL', () => {
     const action: CrudAction<MockItem, MockFormData> = {
-      type: 'DELETE_CONFIRM_CANCEL',
+      type: CRUD_ACTION_TYPE.DELETE_CONFIRM_CANCEL,
     };
     it('should transition to LOADING if items exist', () => {
       const initialState: CrudState<MockItem, MockFormData> = {

@@ -15,6 +15,23 @@ export const CRUD_STATE = {
   DEL_ERROR: 'DEL_ERROR',
 } as const;
 
+export const CRUD_ACTION_TYPE = {
+  LOAD_REQ: 'LOAD_REQ',
+  LOAD_OK: 'LOAD_OK',
+  LOAD_ERR: 'LOAD_ERR',
+  NEW_FORM_REQ: 'NEW_FORM_REQ',
+  EDIT_FORM_REQ: 'EDIT_FORM_REQ',
+  FORM_UPDATE: 'FORM_UPDATE',
+  SAVE_NEW_REQ: 'SAVE_NEW_REQ',
+  SAVE_EDIT_REQ: 'SAVE_EDIT_REQ',
+  DELETE_CONFIRM_REQ: 'DELETE_CONFIRM_REQ',
+  DELETE_REQ: 'DELETE_REQ',
+  OP_SUCCESS: 'OP_SUCCESS',
+  OP_ERROR: 'OP_ERROR',
+  FORM_CLOSE: 'FORM_CLOSE',
+  DELETE_CONFIRM_CANCEL: 'DELETE_CONFIRM_CANCEL',
+} as const;
+
 export type CrudStateKey = keyof typeof CRUD_STATE;
 export type CrudStateType = (typeof CRUD_STATE)[CrudStateKey];
 
@@ -36,20 +53,20 @@ export type CrudSnack = { message: string; severity: 'success' };
 export type CrudOp = 'create' | 'edit' | 'delete';
 
 export type CrudAction<TModel, TFormData> =
-  | { type: 'LOAD_REQ' }
-  | { type: 'LOAD_OK'; payload: TModel[] }
-  | { type: 'LOAD_ERR' }
-  | { type: 'NEW_FORM_REQ' }
-  | { type: 'EDIT_FORM_REQ'; payload: TModel }
-  | { type: 'FORM_UPDATE'; payload: TFormData }
-  | { type: 'SAVE_NEW_REQ' }
-  | { type: 'SAVE_EDIT_REQ' }
-  | { type: 'DELETE_CONFIRM_REQ'; payload: { id: string } }
-  | { type: 'DELETE_REQ' }
-  | { type: 'OP_SUCCESS'; operation: CrudOp; newRecord?: TModel }
-  | { type: 'OP_ERROR'; operation: CrudOp }
-  | { type: 'FORM_CLOSE'; reload?: boolean }
-  | { type: 'DELETE_CONFIRM_CANCEL' };
+  | { type: typeof CRUD_ACTION_TYPE.LOAD_REQ }
+  | { type: typeof CRUD_ACTION_TYPE.LOAD_OK; payload: TModel[] }
+  | { type: typeof CRUD_ACTION_TYPE.LOAD_ERR }
+  | { type: typeof CRUD_ACTION_TYPE.NEW_FORM_REQ }
+  | { type: typeof CRUD_ACTION_TYPE.EDIT_FORM_REQ; payload: TModel }
+  | { type: typeof CRUD_ACTION_TYPE.FORM_UPDATE; payload: TFormData }
+  | { type: typeof CRUD_ACTION_TYPE.SAVE_NEW_REQ }
+  | { type: typeof CRUD_ACTION_TYPE.SAVE_EDIT_REQ }
+  | { type: typeof CRUD_ACTION_TYPE.DELETE_CONFIRM_REQ; payload: { id: string } }
+  | { type: typeof CRUD_ACTION_TYPE.DELETE_REQ }
+  | { type: typeof CRUD_ACTION_TYPE.OP_SUCCESS; operation: CrudOp; newRecord?: TModel }
+  | { type: typeof CRUD_ACTION_TYPE.OP_ERROR; operation: CrudOp }
+  | { type: typeof CRUD_ACTION_TYPE.FORM_CLOSE; reload?: boolean }
+  | { type: typeof CRUD_ACTION_TYPE.DELETE_CONFIRM_CANCEL };
 
 export function getInitialState<TModel, TFormData>(
   initialStatus: CrudStateType = CRUD_STATE.IDLE,
@@ -68,7 +85,7 @@ export function crudReducer<TModel extends Identifiable, TFormData>(
   action: CrudAction<TModel, TFormData>,
 ): CrudState<TModel, TFormData> {
   switch (action.type) {
-    case 'LOAD_REQ':
+    case CRUD_ACTION_TYPE.LOAD_REQ:
       if (state.isLoadingList && state.status === CRUD_STATE.LOADING) {
         return state;
       }
@@ -77,7 +94,7 @@ export function crudReducer<TModel extends Identifiable, TFormData>(
         status: CRUD_STATE.LOADING,
         isLoadingList: true,
       };
-    case 'LOAD_OK': {
+    case CRUD_ACTION_TYPE.LOAD_OK: {
       const newState = {
         ...state,
         status: action.payload.length === 0 ? CRUD_STATE.EMPTY_VIEW : CRUD_STATE.LIST_VIEW,
@@ -86,13 +103,13 @@ export function crudReducer<TModel extends Identifiable, TFormData>(
       };
       return newState;
     }
-    case 'LOAD_ERR':
+    case CRUD_ACTION_TYPE.LOAD_ERR:
       return {
         ...state,
         status: CRUD_STATE.LOAD_ERROR,
         isLoadingList: false,
       };
-    case 'NEW_FORM_REQ':
+    case CRUD_ACTION_TYPE.NEW_FORM_REQ:
       return {
         ...state,
         status: CRUD_STATE.FORM_NEW,
@@ -100,7 +117,7 @@ export function crudReducer<TModel extends Identifiable, TFormData>(
         targetId: undefined,
         form: undefined,
       };
-    case 'EDIT_FORM_REQ':
+    case CRUD_ACTION_TYPE.EDIT_FORM_REQ:
       return {
         ...state,
         status: CRUD_STATE.FORM_EDIT,
@@ -108,39 +125,39 @@ export function crudReducer<TModel extends Identifiable, TFormData>(
         targetId: action.payload.id,
         form: undefined,
       };
-    case 'FORM_UPDATE':
+    case CRUD_ACTION_TYPE.FORM_UPDATE:
       return {
         ...state,
         form: action.payload,
       };
-    case 'SAVE_NEW_REQ':
+    case CRUD_ACTION_TYPE.SAVE_NEW_REQ:
       if (state.isMutating) return state;
       return {
         ...state,
         status: CRUD_STATE.SAVING_NEW,
         isMutating: true,
       };
-    case 'SAVE_EDIT_REQ':
+    case CRUD_ACTION_TYPE.SAVE_EDIT_REQ:
       if (state.isMutating) return state;
       return {
         ...state,
         status: CRUD_STATE.SAVING_EDIT,
         isMutating: true,
       };
-    case 'DELETE_CONFIRM_REQ':
+    case CRUD_ACTION_TYPE.DELETE_CONFIRM_REQ:
       return {
         ...state,
         status: CRUD_STATE.CONFIRM_DEL,
         targetId: action.payload.id,
       };
-    case 'DELETE_REQ':
+    case CRUD_ACTION_TYPE.DELETE_REQ:
       if (state.isMutating || !state.targetId) return state;
       return {
         ...state,
         status: CRUD_STATE.DELETING,
         isMutating: true,
       };
-    case 'OP_SUCCESS':
+    case CRUD_ACTION_TYPE.OP_SUCCESS:
       return {
         ...state,
         status: CRUD_STATE.LOADING,
@@ -150,7 +167,7 @@ export function crudReducer<TModel extends Identifiable, TFormData>(
         targetId: undefined,
         form: undefined,
       };
-    case 'OP_ERROR': {
+    case CRUD_ACTION_TYPE.OP_ERROR: {
       let errorStatus: CrudStateType;
       switch (action.operation) {
         case 'create':
@@ -172,7 +189,7 @@ export function crudReducer<TModel extends Identifiable, TFormData>(
         isMutating: false,
       };
     }
-    case 'FORM_CLOSE': {
+    case CRUD_ACTION_TYPE.FORM_CLOSE: {
       const resetState = {
         current: undefined,
         targetId: undefined,
@@ -194,7 +211,7 @@ export function crudReducer<TModel extends Identifiable, TFormData>(
         isLoadingList: true,
       };
     }
-    case 'DELETE_CONFIRM_CANCEL': {
+    case CRUD_ACTION_TYPE.DELETE_CONFIRM_CANCEL: {
       // Always transition to LOADING to trigger a list refresh after canceling delete
       return {
         ...state,

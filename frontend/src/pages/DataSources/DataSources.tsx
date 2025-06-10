@@ -35,6 +35,7 @@ import {
   crudReducer,
   getInitialState,
   CRUD_STATE as CS,
+  CRUD_ACTION_TYPE as CAT,
   CrudAction,
   CrudState,
 } from '../../hooks/crudReducer';
@@ -194,7 +195,7 @@ const DataSources = function DataSourcesComponent(): ReactElement {
 
   useEffect(() => {
     if (shouldReload(state.status)) {
-      const action: DSAction = { type: 'LOAD_REQ' };
+      const action: DSAction = { type: CAT.LOAD_REQ };
       dispatch(action);
     }
   }, [state.status, dispatch]);
@@ -223,13 +224,13 @@ const DataSources = function DataSourcesComponent(): ReactElement {
   };
 
   const handleNewDataSource = useCallback((): void => {
-    const action: DSAction = { type: 'NEW_FORM_REQ' };
+    const action: DSAction = { type: CAT.NEW_FORM_REQ };
     dispatch(action);
   }, [dispatch]);
 
   const handleEditDataSource = useCallback(
     (record: DSModel): void => {
-      const action: DSAction = { type: 'EDIT_FORM_REQ', payload: record };
+      const action: DSAction = { type: CAT.EDIT_FORM_REQ, payload: record };
       dispatch(action);
     },
     [dispatch],
@@ -237,13 +238,13 @@ const DataSources = function DataSourcesComponent(): ReactElement {
 
   const handleSaveDataSource = useCallback(
     (formData: DSFormData): void => {
-      const formUpdateAction: DSAction = { type: 'FORM_UPDATE', payload: formData };
+      const formUpdateAction: DSAction = { type: CAT.FORM_UPDATE, payload: formData };
       dispatch(formUpdateAction);
       if (state.current && state.current.id) {
-        const saveEditAction: DSAction = { type: 'SAVE_EDIT_REQ' };
+        const saveEditAction: DSAction = { type: CAT.SAVE_EDIT_REQ };
         dispatch(saveEditAction);
       } else {
-        const saveNewAction: DSAction = { type: 'SAVE_NEW_REQ' };
+        const saveNewAction: DSAction = { type: CAT.SAVE_NEW_REQ };
         dispatch(saveNewAction);
       }
     },
@@ -252,32 +253,32 @@ const DataSources = function DataSourcesComponent(): ReactElement {
 
   const handleFormChange = useCallback(
     (formData: DSFormData): void => {
-      const action: DSAction = { type: 'FORM_UPDATE', payload: formData };
+      const action: DSAction = { type: CAT.FORM_UPDATE, payload: formData };
       dispatch(action);
     },
     [dispatch],
   );
 
   const handleCloseMutationPanel = useCallback((): void => {
-    const action: DSAction = { type: 'FORM_CLOSE', reload: false };
+    const action: DSAction = { type: CAT.FORM_CLOSE, reload: false };
     dispatch(action);
   }, [dispatch]);
 
   const handleRemoveDataSource = useCallback(
     (record: DSModel): void => {
-      const action: DSAction = { type: 'DELETE_CONFIRM_REQ', payload: { id: record.id } };
+      const action: DSAction = { type: CAT.DELETE_CONFIRM_REQ, payload: { id: record.id } };
       dispatch(action);
     },
     [dispatch],
   );
 
   const handleConfirmRemove = useCallback(async (): Promise<void> => {
-    const action: DSAction = { type: 'DELETE_REQ' };
+    const action: DSAction = { type: CAT.DELETE_REQ };
     dispatch(action);
   }, [dispatch]);
 
   const handleCancelRemove = useCallback((): void => {
-    const action: DSAction = { type: 'DELETE_CONFIRM_CANCEL' };
+    const action: DSAction = { type: CAT.DELETE_CONFIRM_CANCEL };
     dispatch(action);
   }, [dispatch]);
 

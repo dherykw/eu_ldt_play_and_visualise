@@ -107,17 +107,17 @@ jobs:
         arguments: secret docker-registry acr-secret --docker-server=euldtshared.azurecr.io --docker-username=$(TF-SP-CLIENT-ID) --docker-password=$(TF-SP-CLIENT-SECRET)
         secretType: 'dockerRegistry'
         containerRegistryType: 'Azure Container Registry'
-    - task: Kubernetes@1
-      displayName: "Set Shared Storage Secret (Tool1)"
-      inputs:
-        connectionType: 'Azure Resource Manager'
-        azureSubscriptionEndpoint: 'EU-LDT-Toolbox-TF-Shared-INT'
-        azureResourceGroup: 'EU-LDT-Toolbox-Shared-int'
-        kubernetesCluster: 'eu-ldt-tool-01-playvisualise-aks-int'
-        namespace: 'playvisualise'
-        command: 'create'
-        arguments: secret generic storage-secret --from-literal=azurestorageaccountname=euldtsharedtfstateint --from-literal=azurestorageaccountkey=$(STORAGE-ACCOUNT-KEY)
-        secretType: 'generic'
+#    - task: Kubernetes@1
+#      displayName: "Set Shared Storage Secret (Tool1)"
+#      inputs:
+#        connectionType: 'Azure Resource Manager'
+#        azureSubscriptionEndpoint: 'EU-LDT-Toolbox-TF-Shared-INT'
+#        azureResourceGroup: 'EU-LDT-Toolbox-Shared-int'
+#        kubernetesCluster: 'eu-ldt-tool-01-playvisualise-aks-int'
+#        namespace: 'playvisualise'
+#        command: 'create'
+#        arguments: secret generic storage-secret --from-literal=azurestorageaccountname=euldtsharedtfstateint --from-literal=azurestorageaccountkey=$(STORAGE-ACCOUNT-KEY)
+#        secretType: 'generic'
     - task: Kubernetes@1
       displayName: "Apply File Storage (Tool1)"
       inputs:

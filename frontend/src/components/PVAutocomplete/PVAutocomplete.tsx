@@ -1,3 +1,4 @@
+
 import CheckBoxIcon from '@mui/icons-material/CheckBox';
 import CheckBoxOutlineBlankIcon from '@mui/icons-material/CheckBoxOutlineBlank';
 import Autocomplete from '@mui/material/Autocomplete';
@@ -16,7 +17,12 @@ interface PVAutocompleteProps {
   value?: any[];
   onChange?: (event: any, value: any[]) => void;
   width?: number;
-  getOptionLabelKey?: string; 
+  getOptionLabelKey?: string;
+  loading?: boolean;
+  disabled?: boolean;
+  error?: boolean;
+  helperText?: string;
+  textFieldProps?: any;
 }
 
 export default function PVAutocomplete({
@@ -26,25 +32,26 @@ export default function PVAutocomplete({
   value = [],
   onChange,
   width = 500,
-  getOptionLabelKey,
+  getOptionLabelKey = 'name',
+  loading = false,
+  disabled = false,
+  error = false,
+  helperText = '',
+  textFieldProps = {},
 }: PVAutocompleteProps) {
   const [options, setOptions] = useState<any[]>([]);
-  const [loading, setLoading] = useState(false);
   const [open, setOpen] = useState(false);
   const loaded = React.useRef(false);
 
   const handleOpen = async () => {
     setOpen(true);
     if (!loaded.current) {
-      setLoading(true);
       try {
         const data = await Options();
         setOptions(data);
         loaded.current = true;
       } catch (err) {
         console.error('Error loading options:', err);
-      } finally {
-        setLoading(false);
       }
     }
   };
@@ -56,10 +63,15 @@ export default function PVAutocomplete({
       onOpen={handleOpen}
       onClose={() => setOpen(false)}
       limitTags={2}
-      options={options}
       disableCloseOnSelect
+      options={options}
+      isOptionEqualToValue={(option, value) => option.id === value.id} // 🔑 Esto permite eliminar correctamente
       getOptionLabel={(option) => option[getOptionLabelKey] || ''}
+      value={value}
+      onChange={onChange}
       loading={loading}
+      disabled={disabled}
+      style={{ width }}
       renderOption={(props, option, { selected }) => (
         <li {...props}>
           <Checkbox
@@ -71,14 +83,13 @@ export default function PVAutocomplete({
           {option[getOptionLabelKey] || ''}
         </li>
       )}
-      value={value}
-      onChange={onChange}
-      style={{ width }}
       renderInput={(params) => (
         <TextField
           {...params}
           label={label}
           placeholder={placeholder}
+          error={error}
+          helperText={helperText}
           InputProps={{
             ...params.InputProps,
             endAdornment: (
@@ -88,6 +99,7 @@ export default function PVAutocomplete({
               </>
             ),
           }}
+          {...textFieldProps}
         />
       )}
     />

@@ -8,7 +8,7 @@ FRONTEND_DIR:=frontend
 BROWSERS:=chromium firefox msedge webkit
 
 # Default task
-all: init tests
+all: init build-all
 
 # Environment initialization
 init:

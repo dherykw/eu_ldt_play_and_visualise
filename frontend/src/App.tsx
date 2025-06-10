@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import AppScaffold from './components/AppScaffold/AppScaffold';
 import CookieBanner from './components/CookieBanner/CookieBanner';
@@ -18,8 +19,8 @@ import DataSources from './pages/DataSources/DataSources';
 function App() {
   const { expiredActiveSession } = useActiveSession();
 
-  // Instantiate the API service
-  const apiService = new FetchApiService('http://localhost:3000/api'); // @todo: get the URL from config
+  // Instantiate the API service. @todo: get the URL from config
+  const apiService = useMemo(() => new FetchApiService('http://localhost:3000/api'), []);
 
   return (
     <>
@@ -44,7 +45,7 @@ function App() {
 
           <Route path="*" element={<Navigate to="/404" replace />} />
         </Routes>
-      </ApiServiceContext.Provider> {/* Close ApiServiceContext.Provider */}
+      </ApiServiceContext.Provider>
       <SessionExpiredDialog open={expiredActiveSession} />
       <CookieBanner />
     </>

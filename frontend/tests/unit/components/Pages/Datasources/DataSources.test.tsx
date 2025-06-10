@@ -84,16 +84,13 @@ describe('DataSources component', () => {
     jest.restoreAllMocks(); // Restore all mocks after each test
   });
 
-  const renderWithContext = (component: React.ReactElement) => {
+  function renderWithContext(component: React.ReactElement) {
     return render(
       <BreadcrumbProvider>
-        <ApiServiceContext.Provider value={mockApiService}>
-          {component}
-        </ApiServiceContext.Provider>
-      </BreadcrumbProvider>
+        <ApiServiceContext.Provider value={mockApiService}>{component}</ApiServiceContext.Provider>
+      </BreadcrumbProvider>,
     );
-  };
-
+  }
 
   it('should render without crashing', () => {
     renderWithContext(<DataSources />);

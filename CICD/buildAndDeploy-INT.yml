@@ -22,7 +22,7 @@ jobs:
       displayName: "Replace tokens Backend"
       inputs:
         rootDirectory: backend
-        targetFiles: '*.*'
+        targetFiles: 'Dockerfile'
         tokenPattern: custom
         tokenPrefix: _%
         tokenSuffix: '%_'

@@ -1,46 +1,48 @@
 import CheckBoxIcon from '@mui/icons-material/CheckBox';
 import CheckBoxOutlineBlankIcon from '@mui/icons-material/CheckBoxOutlineBlank';
-import Autocomplete from '@mui/material/Autocomplete';
+import Autocomplete, { AutocompleteRenderOptionState } from '@mui/material/Autocomplete';
 import Checkbox from '@mui/material/Checkbox';
 import CircularProgress from '@mui/material/CircularProgress';
-import TextField from '@mui/material/TextField';
-import React, { useState } from 'react';
+import TextField, { TextFieldProps } from '@mui/material/TextField';
+import React, { useRef, useState } from 'react';
 
-const icon = <CheckBoxOutlineBlankIcon fontSize="small" />;
-const checkedIcon = <CheckBoxIcon fontSize="small" />;
+interface Option {
+  id: string | number;
+  [key: string]: unknown;
+}
 
-interface PVAutocompleteProps {
+interface PVAutocompleteProps<T extends Option> {
   label: string;
   placeholder?: string;
-  Options: () => Promise<{ [key: string]: any }[]>;
-  value?: any[];
-  onChange?: (event: any, value: any[]) => void;
+  Options: () => Promise<T[]>;
+  value?: T[];
+  onChange?: (event: React.SyntheticEvent, value: T[]) => void;
   width?: number;
-  getOptionLabelKey?: string;
+  getOptionLabelKey?: Extract<keyof T, string>;
   loading?: boolean;
   disabled?: boolean;
   error?: boolean;
   helperText?: string;
-  textFieldProps?: any;
+  textFieldProps?: TextFieldProps;
 }
 
-export default function PVAutocomplete({
+export default function PVAutocomplete<T extends Option>({
   label,
   placeholder = '',
   Options,
   value = [],
   onChange,
   width = 500,
-  getOptionLabelKey = 'name',
+  getOptionLabelKey = 'name' as Extract<keyof T, string>,
   loading = false,
   disabled = false,
   error = false,
   helperText = '',
   textFieldProps = {},
-}: PVAutocompleteProps) {
-  const [options, setOptions] = useState<any[]>([]);
+}: Readonly<PVAutocompleteProps<T>>) {
+  const [options, setOptions] = useState<T[]>([]);
   const [open, setOpen] = useState(false);
-  const loaded = React.useRef(false);
+  const loaded = useRef(false);
 
   const handleOpen = async () => {
     setOpen(true);
@@ -64,27 +66,24 @@ export default function PVAutocomplete({
       limitTags={3}
       disableCloseOnSelect
       options={options}
-      isOptionEqualToValue={(option, value) => option.id === value.id}
-      getOptionLabel={(option) => option[getOptionLabelKey] || ''}
+      isOptionEqualToValue={(option: T, otherValue: T) => option.id === otherValue.id}
+      getOptionLabel={(option: T) => String(option[getOptionLabelKey] ?? '')}
       value={value}
       onChange={onChange}
       loading={loading}
       disabled={disabled}
       style={{ width }}
-      renderOption={(props, option, { selected }) => {
-        const { key, ...restProps } = props; // Extract key and spread the rest
-        return (
-          <li key={key} {...restProps}>
-            <Checkbox
-              icon={icon}
-              checkedIcon={checkedIcon}
-              style={{ marginRight: 8 }}
-              checked={selected}
-            />
-            {option[getOptionLabelKey] || ''}
-          </li>
-        );
-      }}
+      renderOption={(props, option: T, { selected }: AutocompleteRenderOptionState) => (
+        <li {...props} key={option.id}>
+          <Checkbox
+            icon={<CheckBoxOutlineBlankIcon fontSize="small" />}
+            checkedIcon={<CheckBoxIcon fontSize="small" />}
+            style={{ marginRight: 8 }}
+            checked={selected}
+          />
+          {String(option[getOptionLabelKey] ?? '')}
+        </li>
+      )}
       renderInput={(params) => (
         <TextField
           {...params}
@@ -92,14 +91,19 @@ export default function PVAutocomplete({
           placeholder={placeholder}
           error={error}
           helperText={helperText}
-          InputProps={{
-            ...params.InputProps,
-            endAdornment: (
-              <>
-                {loading ? <CircularProgress color="inherit" size={20} /> : null}
-                {params.InputProps.endAdornment}
-              </>
-            ),
+          slotProps={{
+            input: {
+              ...params.InputProps,
+              endAdornment: (
+                <>
+                  {loading ? <CircularProgress color="inherit" size={20} /> : null}
+                  {params.InputProps?.endAdornment}
+                </>
+              ),
+            },
+            inputLabel: {
+              shrink: true,
+            },
           }}
           {...textFieldProps}
         />
@@ -107,3 +111,15 @@ export default function PVAutocomplete({
     />
   );
 }
+PVAutocomplete.defaultProps = {
+  placeholder: '',
+  value: [],
+  onChange: () => {},
+  width: 500,
+  getOptionLabelKey: 'name',
+  loading: false,
+  disabled: false,
+  error: false,
+  helperText: '',
+  textFieldProps: {},
+};

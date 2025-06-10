@@ -11,53 +11,57 @@ import useList from '../../hooks/useList';
 import FetchApiService from '../../services/api/FetchApiService';
 import PVAutocomplete from '../PVAutocomplete/PVAutocomplete';
 
-const apiService = new FetchApiService('http://localhost:3000/api'); // @todo: Get from context
-const DOMAIN = 'dataSources';
+interface Option {
+  id: string | number;
+  [key: string]: unknown;
+}
 
-interface PVDataSelectProps<TF extends FieldValues, TN extends Path<TF> = Path<TF>> {
+const apiService = new FetchApiService('http://localhost:3000/api'); // @todo: Get from context
+interface PVDataSelectProps<
+  TF extends FieldValues,
+  TN extends Path<TF> = Path<TF>,
+  TOption extends Option = Option,
+> {
   name: TN;
   control: Control<TF>;
   label: string;
+  DOMAIN: string;
   placeholder?: string;
-  getOptionLabelKey?: string;
+  getOptionLabelKey?: Extract<keyof TOption, string>;
   rules?: RegisterOptions<TF, TN>;
   defaultValue?: PathValue<TF, TN>;
   width?: number;
-  selectedOptions?: string[];
-  textFieldProps?: any;
+  textFieldProps?: Record<string, unknown>;
 }
 
-export default function PVDataSelect<TF extends FieldValues, TN extends Path<TF> = Path<TF>>({
+export default function PVDataSelect<
+  TF extends FieldValues,
+  TN extends Path<TF> = Path<TF>,
+  TOption extends Option = Option,
+>({
   name,
   control,
   label,
-  placeholder,
-  getOptionLabelKey = 'name',
+  placeholder = '',
+  getOptionLabelKey = 'name' as Extract<keyof TOption, string>,
   rules,
   defaultValue,
   width = 500,
-  selectedOptions = [],
   textFieldProps = {},
-}: PVDataSelectProps<TF, TN>) {
-  const { data, loading, error, setTrigger } = useList<{ [key: string]: any }>(apiService, DOMAIN);
+  DOMAIN,
+}: PVDataSelectProps<TF, TN, TOption>) {
+  const { data, loading, error, setTrigger } = useList<TOption>(apiService, DOMAIN);
 
   useEffect(() => {
     setTrigger(Date.now());
-  }, []);
+  }, [setTrigger]);
 
-  const fetchOptions = async (): Promise<{ [key: string]: any }[]> => {
+  const fetchOptions = async (): Promise<TOption[]> => {
     if (error) {
-      console.error('Error al cargar datos:', error);
       throw error;
     }
-    if (!data || data.length === 0) {
-      return [];
-    }
-    return data;
+    return data || [];
   };
-
-  console.log('DEFAULT VALUES:', defaultValue);
-  console.log('SELECTED OPTIONS:', selectedOptions);
 
   return (
     <Controller
@@ -66,23 +70,12 @@ export default function PVDataSelect<TF extends FieldValues, TN extends Path<TF>
       rules={rules}
       defaultValue={defaultValue}
       render={({ field, fieldState }) => (
-        // console.log('PVDataSelect field:', field);
-        // useEffect(() => {
-        //   if (data && selectedOptions.length > 0 && (!field.value || field.value.length === 0)) {
-        //     const selected = data.filter((item) => selectedOptions.includes(item.id ?? item.value));
-
-        //     console.log('Selected options:', selected);
-        //     field.onChange(selected);
-        //   }
-        // }, [data]);
-
         <PVAutocomplete
           label={label}
           placeholder={placeholder}
           Options={fetchOptions}
           value={field.value || []}
-          onChange={(event, value) => field.onChange(value)}
-          onBlur={field.onBlur}
+          onChange={(_, value) => field.onChange(value)}
           getOptionLabelKey={getOptionLabelKey}
           loading={loading}
           disabled={!!error}
@@ -95,3 +88,12 @@ export default function PVDataSelect<TF extends FieldValues, TN extends Path<TF>
     />
   );
 }
+
+PVDataSelect.defaultProps = {
+  placeholder: '',
+  getOptionLabelKey: 'name',
+  rules: undefined,
+  defaultValue: undefined,
+  width: 500,
+  textFieldProps: {},
+};

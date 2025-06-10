@@ -24,8 +24,8 @@ jobs:
         rootDirectory: backend
         targetFiles: '*.*'
         tokenPattern: custom
-        tokenPrefix: __
-        tokenSuffix: __
+        tokenPrefix: _%
+        tokenSuffix: '%_'
         writeBOM: false
         verbosity: detailed
         actionOnNoFiles: warn
@@ -36,8 +36,8 @@ jobs:
         rootDirectory: frontend
         targetFiles: '*.*'
         tokenPattern: custom
-        tokenPrefix: __
-        tokenSuffix: __
+        tokenPrefix: _%
+        tokenSuffix: '%_'
         writeBOM: false
         verbosity: detailed
         actionOnNoFiles: warn

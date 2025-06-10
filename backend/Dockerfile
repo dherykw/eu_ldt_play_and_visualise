@@ -43,6 +43,7 @@ ENV DISK_THRESHOLD=10
 ENV CPU_THRESHOLD=90
 ENV MEMORY_THRESHOLD=80
 ENV PORT=3000
+ENV DB_DIALECT='postgres'
 
 # Add non-root user
 RUN addgroup -S appgroup && adduser -S appuser -G appgroup

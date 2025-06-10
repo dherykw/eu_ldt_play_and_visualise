@@ -1,4 +1,3 @@
-
 import CheckBoxIcon from '@mui/icons-material/CheckBox';
 import CheckBoxOutlineBlankIcon from '@mui/icons-material/CheckBoxOutlineBlank';
 import Autocomplete from '@mui/material/Autocomplete';
@@ -62,27 +61,30 @@ export default function PVAutocomplete({
       open={open}
       onOpen={handleOpen}
       onClose={() => setOpen(false)}
-      limitTags={2}
+      limitTags={3}
       disableCloseOnSelect
       options={options}
-      isOptionEqualToValue={(option, value) => option.id === value.id} // 🔑 Esto permite eliminar correctamente
+      isOptionEqualToValue={(option, value) => option.id === value.id}
       getOptionLabel={(option) => option[getOptionLabelKey] || ''}
       value={value}
       onChange={onChange}
       loading={loading}
       disabled={disabled}
       style={{ width }}
-      renderOption={(props, option, { selected }) => (
-        <li {...props}>
-          <Checkbox
-            icon={icon}
-            checkedIcon={checkedIcon}
-            style={{ marginRight: 8 }}
-            checked={selected}
-          />
-          {option[getOptionLabelKey] || ''}
-        </li>
-      )}
+      renderOption={(props, option, { selected }) => {
+        const { key, ...restProps } = props; // Extract key and spread the rest
+        return (
+          <li key={key} {...restProps}>
+            <Checkbox
+              icon={icon}
+              checkedIcon={checkedIcon}
+              style={{ marginRight: 8 }}
+              checked={selected}
+            />
+            {option[getOptionLabelKey] || ''}
+          </li>
+        );
+      }}
       renderInput={(params) => (
         <TextField
           {...params}

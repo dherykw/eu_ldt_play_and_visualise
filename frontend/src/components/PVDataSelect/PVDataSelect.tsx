@@ -1,4 +1,3 @@
-
 import { useEffect } from 'react';
 import {
   Control,
@@ -57,43 +56,42 @@ export default function PVDataSelect<TF extends FieldValues, TN extends Path<TF>
     return data;
   };
 
+  console.log('DEFAULT VALUES:', defaultValue);
+  console.log('SELECTED OPTIONS:', selectedOptions);
+
   return (
     <Controller
       name={name}
       control={control}
       rules={rules}
       defaultValue={defaultValue}
-      render={({ field, fieldState }) => {
-        // Si `selectedOptions` está definido y aún no se han seteado los valores, filtrarlos desde `data`
-        useEffect(() => {
-          if (data && selectedOptions.length > 0 && (!field.value || field.value.length === 0)) {
-            const selected = data.filter((item) =>
-              selectedOptions.includes(item.id ?? item.value)
-            );
+      render={({ field, fieldState }) => (
+        // console.log('PVDataSelect field:', field);
+        // useEffect(() => {
+        //   if (data && selectedOptions.length > 0 && (!field.value || field.value.length === 0)) {
+        //     const selected = data.filter((item) => selectedOptions.includes(item.id ?? item.value));
 
-            console.log('Selected options:', selected);
-            field.onChange(selected);
-          }
-        }, [data]);
+        //     console.log('Selected options:', selected);
+        //     field.onChange(selected);
+        //   }
+        // }, [data]);
 
-        return (
-          <PVAutocomplete
-            label={label}
-            placeholder={placeholder}
-            Options={fetchOptions}
-            value={field.value || []}
-            onChange={(event, value) => field.onChange(value)}
-            onBlur={field.onBlur}
-            getOptionLabelKey={getOptionLabelKey}
-            loading={loading}
-            disabled={!!error}
-            width={width}
-            error={!!fieldState.error}
-            helperText={fieldState.error?.message}
-            textFieldProps={textFieldProps}
-          />
-        );
-      }}
+        <PVAutocomplete
+          label={label}
+          placeholder={placeholder}
+          Options={fetchOptions}
+          value={field.value || []}
+          onChange={(event, value) => field.onChange(value)}
+          onBlur={field.onBlur}
+          getOptionLabelKey={getOptionLabelKey}
+          loading={loading}
+          disabled={!!error}
+          width={width}
+          error={!!fieldState.error}
+          helperText={fieldState.error?.message}
+          textFieldProps={textFieldProps}
+        />
+      )}
     />
   );
 }

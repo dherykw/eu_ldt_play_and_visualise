@@ -9,7 +9,7 @@
     "sensitive": "docker run --rm -v $(pwd):/tmp ghcr.io/trufflesecurity/trufflehog:latest --only-verified --fail --no-update git file:///tmp/",
     "build": "npm run build --workspaces",
     "start": "npm run  start --workspaces",
-    "dev": "npm run  dev --workspaces=frontend",
+    "dev": "npm run  dev --workspace=frontend",
     "lint": "npm run lint --workspaces",
     "tests": "npm run tests:backend && npm run tests:frontend",
     "tests:frontend": "npm run tests --workspace=frontend",

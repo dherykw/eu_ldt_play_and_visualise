@@ -450,3 +450,6 @@
 # Docker
 **/volumes
 !docker-compose-local.yml
+
+**/test-results
+**/.features-gen

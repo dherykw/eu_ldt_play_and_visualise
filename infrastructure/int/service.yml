@@ -20,7 +20,7 @@ metadata:
 spec:
   type: ClusterIP
   ports:
-  - targetPort: 5132
+  - targetPort: 8080
     port: 80   
   selector:
     app: tool1

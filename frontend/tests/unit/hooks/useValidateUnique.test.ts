@@ -26,10 +26,8 @@ describe('useValidateUnique', () => {
   });
 
   it('should return true for a unique value in create mode', async () => {
-    // Simulate 404 for unique
-    (mockApiService.request as jest.Mock).mockRejectedValueOnce({
-      response: { status: 404 },
-    });
+    // Simulate API returning an empty array for unique name
+    (mockApiService.request as jest.Mock).mockResolvedValueOnce([]);
 
     const createModeConfig = {
       apiService: mockApiService,
@@ -77,6 +75,66 @@ describe('useValidateUnique', () => {
     await waitFor(() => {
       expect(validationResult).toBe(false);
       expect(mockApiService.request).toHaveBeenCalledWith('dataSources/name/duplicateName', 'GET');
+      expect(result.current.isValidating).toBe(false);
+    });
+  });
+
+  it('should return true when API returns an empty array (unique)', async () => {
+    // Simulate API returning an empty array for unique name
+    (mockApiService.request as jest.Mock).mockResolvedValueOnce([]);
+
+    const createModeConfig = {
+      apiService: mockApiService,
+      resourceName: 'dataSources',
+      fieldName: 'name',
+      isEditContext: false,
+    };
+    const { result } = renderHook(() => useValidateUnique(createModeConfig));
+
+    let validationResult: boolean | undefined;
+    await act(async () => {
+      const validationPromise = result.current.validator('uniqueNameFromArray');
+      jest.runAllTimers(); // Advance timers for debounce
+      validationResult = await validationPromise;
+    });
+
+    await waitFor(() => {
+      expect(validationResult).toBe(true);
+      expect(mockApiService.request).toHaveBeenCalledWith(
+        'dataSources/name/uniqueNameFromArray',
+        'GET',
+      );
+      expect(result.current.isValidating).toBe(false);
+    });
+  });
+
+  it('should return false when API returns a non-empty array (duplicate)', async () => {
+    // Simulate API returning a non-empty array for duplicate name
+    (mockApiService.request as jest.Mock).mockResolvedValueOnce([
+      { name: 'duplicateNameFromArray' },
+    ]);
+
+    const duplicateValueConfig = {
+      apiService: mockApiService,
+      resourceName: 'dataSources',
+      fieldName: 'name',
+      isEditContext: false,
+    };
+    const { result } = renderHook(() => useValidateUnique(duplicateValueConfig));
+
+    let validationResult: boolean | undefined;
+    await act(async () => {
+      const validationPromise = result.current.validator('duplicateNameFromArray');
+      jest.runAllTimers(); // Advance timers for debounce
+      validationResult = await validationPromise;
+    });
+
+    await waitFor(() => {
+      expect(validationResult).toBe(false);
+      expect(mockApiService.request).toHaveBeenCalledWith(
+        'dataSources/name/duplicateNameFromArray',
+        'GET',
+      );
       expect(result.current.isValidating).toBe(false);
     });
   });

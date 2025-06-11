@@ -31,7 +31,8 @@ export function getListAct<TModel extends Identifiable, TFormData>(
 ): { dispatchAct: CrudAction<TModel, TFormData>; error?: unknown } | null {
   if (error) {
     return { dispatchAct: { type: 'LOAD_ERR' }, error };
-  } else if (!loading && !error) {
+  }
+  if (!loading && !error) {
     const isListView = status === CS.LIST_VIEW;
     const isEmptyView = status === CS.EMPTY_VIEW;
     const isLoadError = status === CS.LOAD_ERROR;

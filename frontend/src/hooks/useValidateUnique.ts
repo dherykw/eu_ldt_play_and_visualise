@@ -33,23 +33,18 @@ export const useValidateUnique = ({
 
       setIsValidating(true);
       try {
-        const response = await apiService.request<DataSourceModel>(
+        const response = await apiService.request<DataSourceModel[]>(
           `${resourceName}/${fieldName}/${value}`,
           'GET',
         );
-        if (response) {
-          return false;
-        }
-        return true;
-      } catch (error: unknown) {
-        if (
-          typeof error === 'object' &&
-          error !== null &&
-          'response' in error &&
-          (error as { response?: { status?: number } }).response?.status === 404
-        ) {
+        // If the response is an empty array, the value is unique
+        if (Array.isArray(response) && response.length === 0) {
           return true;
         }
+        // If the response is a non-empty array, the value is not unique
+        return false;
+      } catch (error) {
+        // Handle any other API call failures as non-unique for safety
         return false;
       } finally {
         setIsValidating(false);

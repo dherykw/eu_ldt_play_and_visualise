@@ -271,11 +271,13 @@ describe('datasource.controller', () => {
           dataLayers: ['layer1'],
         },
       ];
-      const mockRequest: FastifyRequest = {} as FastifyRequest;
+      const mockRequest = {
+        query: {}
+      } as FastifyRequest;
 
       vi.mocked(listDataSourcesService).mockResolvedValue(mockResponse);
 
-      await listDataSources(mockRequest, mockReply);
+      await listDataSources(mockRequest as any, mockReply);
 
       expect(listDataSourcesService).toHaveBeenCalled();
       expect(mockReply.status).toHaveBeenCalledWith(200);
@@ -283,19 +285,42 @@ describe('datasource.controller', () => {
     });
 
     it('should return 500 for unexpected errors', async () => {
-      const mockRequest: FastifyRequest = {} as FastifyRequest;
+      const mockRequest = {
+        query: {}
+      } as FastifyRequest;
 
       vi.mocked(listDataSourcesService).mockRejectedValue(
         new Error('Database error')
       );
 
-      await listDataSources(mockRequest, mockReply);
+      await listDataSources(mockRequest as any, mockReply);
 
       expect(listDataSourcesService).toHaveBeenCalled();
       expect(mockReply.status).toHaveBeenCalledWith(500);
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Error listing data sources',
         details: 'Database error',
+      });
+    });
+
+    it('should return 400 if filters query is not valid JSON', async () => {
+      const mockRequest = {
+        query: {
+          filters: 'not-a-valid-json'
+        }
+      } as FastifyRequest;
+
+      const mockReply = {
+        status: vi.fn().mockReturnThis(),
+        send: vi.fn(),
+      } as any;
+
+      await listDataSources(mockRequest as any, mockReply);
+
+      expect(mockReply.status).toHaveBeenCalledWith(400);
+      expect(mockReply.send).toHaveBeenCalledWith({
+        error: 'Invalid filters format',
+        details: expect.stringContaining("Unexpected token")
       });
     });
   });

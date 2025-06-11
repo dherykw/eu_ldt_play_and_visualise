@@ -1,31 +1,31 @@
 import { DataSource } from '@models/dataSource.model';
 import { Municipality } from '@models/municipality.model';
 import { Op } from 'sequelize';
+import { MunicipalityBody } from '../types/municipality.types';
+import { buildQuery } from '../utils/buildQueryFilter';
 
 export async function insertMunicipalityBBDD(
-  request: any
+  request: MunicipalityBody,
+  transaction: any
 ): Promise<Municipality> {
-  const {
-    name,
-    region,
-    minLatitude,
-    minLongitude,
-    maxLatitude,
-    maxLongitude,
-    dataSources,
-  } = request;
+  const municipality = await Municipality.create(
+    {
+      name: request.name,
+      region: request.region,
+      minLatitude: request.geographicalBoundary.minLatitude,
+      minLongitude: request.geographicalBoundary.minLongitude,
+      maxLatitude: request.geographicalBoundary.maxLatitude,
+      maxLongitude: request.geographicalBoundary.maxLongitude,
+    },
+    {
+      transaction,
+    }
+  );
 
-  const municipality = await Municipality.create({
-    name,
-    region,
-    minLatitude,
-    minLongitude,
-    maxLatitude,
-    maxLongitude,
-  });
-
-  if (dataSources !== undefined && dataSources?.length > 0) {
-    const datasourceIds: string[] = dataSources.map((id: string) => id.trim());
+  if (request.dataSources !== undefined && request.dataSources?.length > 0) {
+    const datasourceIds: string[] = request.dataSources.map((id: string) =>
+      id.trim()
+    );
     const datasourceInstances = await DataSource.findAll({
       where: {
         id: {
@@ -33,23 +33,25 @@ export async function insertMunicipalityBBDD(
         },
       },
     });
-    await municipality.setDatasources(datasourceInstances);
+    await municipality.setDataSources(datasourceInstances, { transaction });
   }
 
   const fullMunicipality = await municipality.reload({
     include: [
       {
         model: DataSource,
-        as: 'DataSources',
       },
     ],
+    transaction,
   });
 
   return fullMunicipality;
 }
 
-export async function listMunicipalities(): Promise<Municipality[]> {
+export async function listMunicipalities(params: any): Promise<Municipality[]> {
+  const filter = buildQuery(params, Municipality);
   const municipalities = await Municipality.findAll({
+    where: filter,
     include: [
       {
         model: DataSource,
@@ -72,10 +74,60 @@ export async function findMunicipalityById(
   return municipality;
 }
 
-export async function deleteMunicipality(id: string): Promise<void> {
-  await Municipality.destroy({
-    where: {
-      id,
-    },
+export async function deleteMunicipality(
+  id: string,
+  transaction: any
+): Promise<boolean> {
+  const municipality = await Municipality.findByPk(id);
+
+  if (!municipality) {
+    return false;
+  }
+
+  await municipality.setDataSources([], { transaction });
+
+  await municipality.destroy({ transaction });
+
+  return true;
+}
+
+export async function updateMunicipality(
+  municipalityId: string,
+  body: MunicipalityBody,
+  transaction: any
+): Promise<Municipality | null> {
+  const municipality = await Municipality.findByPk(municipalityId, {
+    include: [
+      {
+        model: DataSource,
+      },
+    ],
   });
+
+  if (!municipality) {
+    return null;
+  }
+
+  municipality.name = body.name;
+  municipality.region = body.region;
+  municipality.minLatitude = body.geographicalBoundary.minLatitude;
+  municipality.minLongitude = body.geographicalBoundary.minLongitude;
+  municipality.maxLatitude = body.geographicalBoundary.maxLatitude;
+  municipality.maxLongitude = body.geographicalBoundary.maxLongitude;
+
+  await municipality.save({ transaction });
+
+  if (body.dataSources && body.dataSources.length > 0) {
+    const datasourceInstances = await DataSource.findAll({
+      where: {
+        id: {
+          [Op.in]: body.dataSources.map((id) => id.trim()),
+        },
+      },
+    });
+
+    await municipality.setDataSources(datasourceInstances, { transaction });
+  }
+
+  return findMunicipalityById(municipalityId);
 }

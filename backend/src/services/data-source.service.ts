@@ -5,6 +5,7 @@ import { Municipality } from '../models/municipality.model';
 import { SecurityConfiguration as SecurityConfigModel } from '../models/securityConfiguration.model';
 import { SourceConfiguration as SourceConfigModel } from '../models/sourceConfiguration.model';
 import { SecurityType, SourceType } from '../types/dataSource.types';
+import { buildQuery } from '../utils/buildQueryFilter';
 
 export async function createDataSourceService(body: any, transaction: any) {
   const {
@@ -81,8 +82,10 @@ export async function createDataSourceService(body: any, transaction: any) {
   };
 }
 
-export async function listDataSourcesService() {
+export async function listDataSourcesService(paramas: any) {
+  const filter = buildQuery(paramas, DataSource);
   const dataSources = await DataSource.findAll({
+    where: filter,
     include: [
       {
         model: Municipality,
@@ -116,8 +119,8 @@ export async function listDataSourcesService() {
           clientId: securityConfig?.client_id ?? '',
           clientSecret: securityConfig?.client_secret ?? '',
         },
-        municipalities: ds.Municipalities || [],
-        dataLayers: ds.DataLayers || [],
+        municipalities: ds.dataValues.Municipalities || [],
+        dataLayers: ds.dataValues.DataLayers || [],
       };
     })
   );
@@ -163,8 +166,8 @@ export async function getDataSourceByIdService(dataSourceId: string) {
       clientId: securityConfig?.client_id ?? '',
       clientSecret: securityConfig?.client_secret ?? '',
     },
-    municipalities: dataSource.Municipalities || [],
-    dataLayers: dataSource.DataLayers || [],
+    municipalities: dataSource.dataValues.Municipalities || [],
+    dataLayers: dataSource.dataValues.DataLayers || [],
   };
 }
 

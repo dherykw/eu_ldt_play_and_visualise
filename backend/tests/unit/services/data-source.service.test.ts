@@ -536,9 +536,9 @@ describe('data-source.service', () => {
           dataValues: {
             id: '123e4567-e89b-12d3-a456-426614174000',
             name: 'TestSource',
+            Municipalities: [{ id: 'mun1' }],
+            DataLayers: [{ id: 'layer1' }],
           },
-          Municipalities: [{ id: 'mun1' }],
-          DataLayers: [{ id: 'layer1' }],
         },
       ];
       const mockSourceConfig = {
@@ -559,9 +559,12 @@ describe('data-source.service', () => {
         mockSecurityConfig
       );
 
-      const result = await listDataSourcesService();
+      const params = [];
+
+      const result = await listDataSourcesService(params);
 
       expect(DataSource.findAll).toHaveBeenCalledWith({
+        where: {},
         include: [
           {
             model: Municipality,
@@ -612,7 +615,9 @@ describe('data-source.service', () => {
       vi.mocked(SourceConfiguration.findOne).mockResolvedValue(null);
       vi.mocked(SecurityConfiguration.findOne).mockResolvedValue(null);
 
-      const result = await listDataSourcesService();
+      const params = [];
+
+      const result = await listDataSourcesService(params);
 
       expect(result).toEqual([
         {
@@ -634,7 +639,9 @@ describe('data-source.service', () => {
     it('should handle empty data sources', async () => {
       vi.mocked(DataSource.findAll).mockResolvedValue([]);
 
-      const result = await listDataSourcesService();
+      const params = [];
+
+      const result = await listDataSourcesService(params);
 
       expect(DataSource.findAll).toHaveBeenCalled();
       expect(result).toEqual([]);
@@ -649,9 +656,9 @@ describe('data-source.service', () => {
         dataValues: {
           id: '123e4567-e89b-12d3-a456-426614174000',
           name: 'TestSource',
+          Municipalities: [{ id: 'mun1' }],
+          DataLayers: [{ id: 'layer1' }],
         },
-        Municipalities: [{ id: 'mun1' }],
-        DataLayers: [{ id: 'layer1' }],
       };
       const mockSourceConfig = {
         source_type_id: SourceType.EXTERNAL,

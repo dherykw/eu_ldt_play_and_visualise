@@ -53,9 +53,6 @@ export function getShowUI(inputs: ShowUiInputs): ShowUiFlags {
 
     case CS.LIST_VIEW:
       flags.showList = true;
-      if (hasFilterComponent && userWantsFilters) {
-        flags.showFilters = true;
-      }
       break;
 
     case CS.FORM_NEW:
@@ -93,6 +90,14 @@ export function getShowUI(inputs: ShowUiInputs): ShowUiFlags {
         flags.showEmpty = true;
       }
       break;
+  }
+
+  if (hasFilterComponent && userWantsFilters) {
+    flags.showFilters = true;
+  }
+
+  if (flags.showForm || flags.showDeleteConfirm) {
+    flags.showFilters = false;
   }
 
   return flags;

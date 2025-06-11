@@ -46,6 +46,20 @@ describe('getShowUI', () => {
     });
   });
 
+  it('should show filters when status is EMPTY_VIEW and user wants filters', () => {
+    const flags = getShowUI({
+      ...defaultInputs,
+      opStatus: CS.EMPTY_VIEW,
+      userWantsFilters: true,
+      itemCount: 0, // Ensure it's empty view
+    });
+    expect(flags).toEqual({
+      ...allFlagsFalse,
+      showEmpty: true,
+      showFilters: true, // This will fail initially
+    });
+  });
+
   it('should show the list when status is LIST_VIEW and there are items', () => {
     const flags = getShowUI({ ...defaultInputs, opStatus: CS.LIST_VIEW, itemCount: 5 });
     expect(flags).toEqual({

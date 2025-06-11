@@ -1,4 +1,3 @@
-/* eslint-disable operator-linebreak */
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { IApiService } from '../services/api';
 import { DataSourceModel } from '../models/datasources.model';

@@ -51,12 +51,12 @@ describe('getShowUI', () => {
       ...defaultInputs,
       opStatus: CS.EMPTY_VIEW,
       userWantsFilters: true,
-      itemCount: 0, // Ensure it's empty view
+      itemCount: 0,
     });
     expect(flags).toEqual({
       ...allFlagsFalse,
       showEmpty: true,
-      showFilters: true, // This will fail initially
+      showFilters: true,
     });
   });
 

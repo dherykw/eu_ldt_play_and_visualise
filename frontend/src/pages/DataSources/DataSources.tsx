@@ -1,6 +1,3 @@
-/* eslint-disable implicit-arrow-linebreak */
-/* eslint-disable prettier/prettier */
-/* eslint-disable @typescript-eslint/indent */
 import {
   useCallback,
   useEffect,
@@ -9,7 +6,7 @@ import {
   ReactElement,
   useRef,
   useContext,
-  useMemo, // Import useMemo
+  useMemo,
 } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Box, Typography, Alert } from '@mui/material';
@@ -22,7 +19,6 @@ import {
   getNotifications,
   getErrSnack,
 } from '../../hooks/crud.utils';
-// Asegúrate de que la ruta de importación sea correcta para tu proyecto
 import { getShowUI } from '../../hooks/getShowUI';
 import { useBreadcrumb } from '../../context/BreadcrumbContext';
 import { BREADCRUMBS } from '../../config/routes.const';
@@ -288,20 +284,17 @@ const DataSources = function DataSourcesComponent(): ReactElement {
     dispatch(action);
   }, [dispatch]);
 
-  // ** NUEVO: Cálculo centralizado de las banderas de UI **
-  const uiFlags = useMemo(
-    () =>
-      getShowUI({
+  const uiFlags = useMemo(() => {
+    const params = {
       opStatus: state.status,
       userWantsFilters: showFilters,
       hasLoadError: !!listHookError,
       itemCount: state.items.length,
-      // En este componente, los componentes de filtro/formulario no son opcionales
       hasFilterComponent: true,
       hasFormComponent: true,
-    }),
-    [state.status, showFilters, listHookError, state.items.length],
-  );
+    };
+    return getShowUI(params);
+  }, [state.status, showFilters, listHookError, state.items.length]);
 
   const pageActions = useCallback((): ActionButtonProps[] => {
     const result: ActionButtonProps[] = [];
@@ -339,7 +332,6 @@ const DataSources = function DataSourcesComponent(): ReactElement {
       <article className="main-page-article" data-testid="main-page-article">
         <PageHeader
           title={pageTitle}
-          // ** REFACTORIZADO: El botón de filtros solo aparece si la lista se está mostrando **
           onToggleFilters={uiFlags.showList ? handleToggleFilters : undefined}
           actions={pageActions()}
           data-testid="datasources-page-header"
@@ -347,8 +339,6 @@ const DataSources = function DataSourcesComponent(): ReactElement {
         {activeSnackbars.map((snackbar) => (
           <PVSnackbar key={snackbar.id} severity={snackbar.severity} message={snackbar.message} />
         ))}
-
-        {/* ** REFACTORIZADO: Renderizado condicional simplificado usando uiFlags ** */}
 
         {uiFlags.showFilters && (
           <DataSourceFilters

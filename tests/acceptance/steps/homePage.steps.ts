@@ -3,7 +3,7 @@ import {LoginPage} from "./pageObject/login.page";
 import { Given, When, Then, Before } from '../support/hooks'
 import {blockResponses, serverIsUnreachable} from "../support/commonFunctions";
 
-
+const homePageUrl = process.env.HOME_URL || 'http://localhost:5173/';
 let loginPage: LoginPage;
 
 Before(async ({page}) => {
@@ -11,7 +11,7 @@ Before(async ({page}) => {
 });
 
 Given(/I (try to |)open home page/, async ({page}) => {
-    await page.goto('http://localhost:5173/');
+    await page.goto(homePageUrl);
     await page.waitForLoadState('networkidle');
 });
 
@@ -84,7 +84,7 @@ Then('I am logged out', async ({}) => {
 });
 
 Given('I am logged in as admin', async ({page}) => {
-    await page.goto('http://localhost:5173/');
+    await page.goto(homePageUrl);
     await page.waitForLoadState('networkidle');
     await loginPage.fillLoginDetails('tool1_admin');
     await page.route(/api\/users\/cookiePolicy/, route => {

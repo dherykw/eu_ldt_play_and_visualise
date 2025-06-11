@@ -77,6 +77,11 @@ export class CommonPage {
         .toBeVisible();
     }
   }
+  async verifyItemIsInList(name: string) {
+    await expect(this.page.getByRole("gridcell", { name })
+      .first())
+      .toBeVisible();
+  }
 
   async dialogDisplayed(message: string, visible: boolean = true) {
     if (visible) {
@@ -88,6 +93,26 @@ export class CommonPage {
       await expect(this.dialogLocator)
         .not
         .toBeVisible();
+    }
+  }
+
+  async openMoreInTable(name: string) {
+    await this.page.getByRole("row")
+      .filter({ hasText: name })
+      .first()
+      .getByTestId("MoreVertIcon")
+      .click();
+  }
+
+  async nameInList(name: string, visible: boolean = true) {
+    if (visible) {
+      await expect(this.page.getByRole("row")
+        .filter({ hasText: name }))
+        .toBeVisible();
+    }else{
+      await expect(this.page.getByRole("row")
+        .filter({ hasText: name }))
+        .not.toBeVisible();
     }
   }
 }

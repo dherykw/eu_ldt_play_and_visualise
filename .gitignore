@@ -157,6 +157,8 @@
 # Test report directory used by tools like junit
 **/reports
 **/*.junit.xml
+**/test-results
+**/.features-gen
 
 # nyc test coverage
 **/.nyc_output

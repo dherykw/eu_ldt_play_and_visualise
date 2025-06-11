@@ -21,7 +21,7 @@ import PVSnackbar from '../../components/PVSnackbar/PVSnackbar';
 import ErrorPage from '../ErrorPage/ErrorPage';
 
 type LocalStateType = (typeof LS)[keyof typeof LS];
-const apiService = new FetchApiService('http://localhost:3000/api'); // @todo: Get from context
+const apiService = new FetchApiService('https://pv-int.ldttoolbox.app/api'); // @todo: Get from context
 const DOMAIN = 'dataSources';
 
 interface DataSourcesProps {

@@ -10,13 +10,13 @@ Feature: [P&V-MUN04] Add a data source to a municipality (ID: 12636)
 
   @TC12637
   Scenario: P&V-MUN04-FTC01 - The system successfully added the data source to a municipality
-    When add data source "AT_DS_2"
+    When add data source "AT_DS_2" to municipality
     And I click "Save" button
     Then "Municipalities updated" message is displayed
 
   @TC12638
   Scenario: P&V-MUN04-FTC02 - The system does not list data sources already related to the municipality
-    When I open data source dropdown
+    When I open data source dropdown in municipality
     Then I can not see data source already connected to municipality
 
   @TC12639

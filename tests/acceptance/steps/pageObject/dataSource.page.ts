@@ -32,7 +32,7 @@ export class DataSourcePage extends CommonPage {
 
   }
 
-  async dataSourcePageDisplayed() {
+  async dataSourceFormDisplayed() {
     await expect(this.dataSourceForm)
       .toBeVisible();
   }
@@ -69,29 +69,5 @@ export class DataSourcePage extends CommonPage {
     await this.fillSecurityConfigurationDetails(data["Security Configuration Type"], data["Auth Server"], data["Client ID"], data["Client Secret"]);
   }
 
-  async verifyDataSourceInList(name: string) {
-    await expect(this.page.getByRole("gridcell", { name })
-      .first())
-      .toBeVisible();
-  }
 
-  async openMoreDataSource(name: string) {
-    await this.page.getByRole("row")
-      .filter({ hasText: name })
-      .first()
-      .getByTestId("MoreVertIcon")
-      .click();
-  }
-
-  async dataSourceInList(name: string, visible: boolean = true) {
-    if (visible) {
-      await expect(this.page.getByRole("row")
-        .filter({ hasText: name }))
-        .toBeVisible();
-    }else{
-      await expect(this.page.getByRole("row")
-        .filter({ hasText: name }))
-        .not.toBeVisible();
-    }
-  }
 }

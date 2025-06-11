@@ -53,3 +53,6 @@ Then("I can see delete dialog", async ({}) => {
   await commonPage.dialogDisplayed("Delete confirmation");
 });
 
+Then('I can see Cancel dialog', async ({}) => {
+  await commonPage.dialogDisplayed("Discard changes");
+});

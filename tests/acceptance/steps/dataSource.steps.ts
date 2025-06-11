@@ -15,19 +15,19 @@ Given("I navigate to {string}", async ({ page }, name: string) => {
 });
 
 Then("a form to add a new data source is displayed", async ({}) => {
-  await dataSourcePage.dataSourcePageDisplayed();
+  await dataSourcePage.dataSourceFormDisplayed();
 });
 
-When("I fill required fields for data source:", async ({ page }, dataTable) => {
+When("I fill required fields for data source:", async ({  }, dataTable) => {
   await dataSourcePage.fillDataSourceForm(dataTable.hashes()[0]);
 });
 
 Then("new {string} data source is displayed in list", async ({ page }, name: string) => {
-  await dataSourcePage.verifyDataSourceInList(name);
+  await dataSourcePage.verifyItemIsInList(name);
 });
 
 When("I open more {string} data source", async ({ page }, name: string) => {
-  await dataSourcePage.openMoreDataSource(name);
+  await dataSourcePage.openMoreInTable(name);
 });
 
 Then("{string} data source is( not) removed from list", async ({ $step }, name: string) => {
@@ -35,7 +35,7 @@ Then("{string} data source is( not) removed from list", async ({ $step }, name: 
   if ($step.title.includes(" not")) {
     visible = true;
   }
-  await dataSourcePage.dataSourceInList(name, visible);
+  await dataSourcePage.nameInList(name, visible);
 });
 
 When("data source is unavailable", async ({ page }) => {

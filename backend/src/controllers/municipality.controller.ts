@@ -3,73 +3,78 @@ import {
   findMunicipalityById,
   insertMunicipalityBBDD,
   listMunicipalities,
-} from '@services/municipality.service.js';
+  updateMunicipality,
+} from '../services/municipality.service.js';
 import { FastifyReply, FastifyRequest } from 'fastify';
 import { constants as HTTP_CONSTANTS } from 'http2';
+import { Municipality } from '../models/municipality.model.js';
 import {
   MunicipalityBody,
   MunicipalityParams,
 } from '../types/municipality.types';
-import { FilterParams, FilterRoute } from '../types/filter.type';
+import { FilterParams, FilterRoute } from '../types/filter.type.js';
+
+function isMunicipalityBodyValid(body: MunicipalityBody): boolean {
+  if (!body?.name || !body?.region || !body?.geographicalBoundary) {
+    return false;
+  }
+
+  const { minLatitude, minLongitude, maxLatitude, maxLongitude } =
+    body.geographicalBoundary;
+
+  const geographicalFieldsAreValid =
+    minLatitude !== undefined &&
+    minLongitude !== undefined &&
+    maxLatitude !== undefined &&
+    maxLongitude !== undefined;
+
+  const dataSourcesAreValid =
+    body.dataSources === undefined ||
+    (Array.isArray(body.dataSources) &&
+      body.dataSources.every(
+        (id) => typeof id === 'string' && id.trim().length > 0
+      ));
+
+  return geographicalFieldsAreValid && dataSourcesAreValid;
+}
+
+function createResponse(municipality: any) {
+  return {
+    id: municipality.dataValues.id,
+    name: municipality.dataValues.name,
+    region: municipality.dataValues.region,
+    geographicalBoundary: {
+      minLatitude: municipality.dataValues.minLatitude,
+      minLongitude: municipality.dataValues.minLongitude,
+      maxLatitude: municipality.dataValues.maxLatitude,
+      maxLongitude: municipality.dataValues.maxLongitude,
+    },
+    dataSources: municipality.dataValues.DataSources || [],
+  };
+}
 
 export const insertMunicipality = async (
   request: FastifyRequest<{ Body: MunicipalityBody }>,
   reply: FastifyReply
 ): Promise<void> => {
-  try {
-    const {
-      name,
-      region,
-      geographicalBoundary: {
-        minLatitude,
-        minLongitude,
-        maxLatitude,
-        maxLongitude,
-      },
-      dataSources = [],
-    } = request.body;
+  const t = await Municipality.sequelize?.transaction();
 
-    if (
-      !name ||
-      !region ||
-      !minLatitude ||
-      !minLongitude ||
-      !maxLatitude ||
-      !maxLongitude ||
-      !dataSources
-    ) {
+  try {
+    if (!isMunicipalityBodyValid(request.body)) {
       return reply
         .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
         .send({ error: 'Mandatory information is missing' });
     }
 
-    const municipalityData = {
-      name,
-      region,
-      minLatitude,
-      minLongitude,
-      maxLatitude,
-      maxLongitude,
-      dataSources,
-    };
+    const municipality = await insertMunicipalityBBDD(request.body, t);
 
-    const municipality = await insertMunicipalityBBDD(municipalityData);
+    await t!.commit();
 
-    const response = {
-      id: municipality.dataValues.id,
-      name: municipality.dataValues.name,
-      region: municipality.dataValues.region,
-      geographicalBoundary: {
-        minLatitude: municipality.dataValues.minLatitude,
-        minLongitude: municipality.dataValues.minLongitude,
-        maxLatitude: municipality.dataValues.maxLatitude,
-        maxLongitude: municipality.dataValues.maxLongitude,
-      },
-      dataSources: municipality.dataValues.dataSources || [],
-    };
+    const response = createResponse(municipality);
 
     return reply.status(HTTP_CONSTANTS.HTTP_STATUS_CREATED).send(response);
   } catch (error) {
+    await t!.rollback();
     return reply.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
       error: 'Error creating municipality',
       details: error instanceof Error ? error.message : 'Unknown error',
@@ -107,7 +112,7 @@ export const getAllMunicipalities = async (
         maxLatitude: municipality.dataValues.maxLatitude,
         maxLongitude: municipality.dataValues.maxLongitude,
       },
-      dataSources: municipality.dataValues.dataSources || [],
+      dataSources: municipality.dataValues.DataSources || [],
     }));
 
     return reply.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send(response);
@@ -140,18 +145,7 @@ export const getMunicipalityById = async (
       });
     }
 
-    const response = {
-      id: municipality.dataValues.id,
-      name: municipality.dataValues.name,
-      region: municipality.dataValues.region,
-      geographicalBoundary: {
-        minLatitude: municipality.dataValues.minLatitude,
-        minLongitude: municipality.dataValues.minLongitude,
-        maxLatitude: municipality.dataValues.maxLatitude,
-        maxLongitude: municipality.dataValues.maxLongitude,
-      },
-      dataSources: municipality.dataValues.dataSources || [],
-    };
+    const response = createResponse(municipality);
 
     return reply.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send(response);
   } catch (error) {
@@ -166,6 +160,8 @@ export const deleteMunicipalityById = async (
   request: FastifyRequest<{ Params: MunicipalityParams }>,
   reply: FastifyReply
 ): Promise<void> => {
+  const t = await Municipality.sequelize?.transaction();
+
   try {
     const { id } = request.params;
 
@@ -175,12 +171,67 @@ export const deleteMunicipalityById = async (
       });
     }
 
-    await deleteMunicipality(id);
+    const municipality = await deleteMunicipality(id, t);
+
+    await t!.commit();
+
+    if (!municipality) {
+      return reply.status(HTTP_CONSTANTS.HTTP_STATUS_NOT_FOUND).send({
+        error: 'Municipality not found',
+      });
+    }
 
     return reply.status(HTTP_CONSTANTS.HTTP_STATUS_NO_CONTENT).send();
   } catch (error) {
+    await t!.rollback();
     return reply.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
       error: 'Error deleting municipality',
+      details: error instanceof Error ? error.message : 'Unknown error',
+    });
+  }
+};
+
+export const updateMunicipalityById = async (
+  request: FastifyRequest<{
+    Body: MunicipalityBody;
+    Params: MunicipalityParams;
+  }>,
+  reply: FastifyReply
+): Promise<void> => {
+  const t = await Municipality.sequelize?.transaction();
+
+  try {
+    const { id } = request.params;
+
+    if (!id) {
+      return reply.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+        error: 'ID is required',
+      });
+    }
+
+    if (!isMunicipalityBodyValid(request.body)) {
+      return reply
+        .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
+        .send({ error: 'Mandatory information is missing' });
+    }
+
+    const municipality = await updateMunicipality(id, request.body, t);
+
+    await t!.commit();
+
+    if (!municipality) {
+      return reply.status(HTTP_CONSTANTS.HTTP_STATUS_NOT_FOUND).send({
+        error: 'Municipality not found',
+      });
+    }
+
+    const response = createResponse(municipality);
+
+    return reply.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send(response);
+  } catch (error) {
+    await t!.rollback();
+    return reply.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
+      error: 'Error updating municipality',
       details: error instanceof Error ? error.message : 'Unknown error',
     });
   }

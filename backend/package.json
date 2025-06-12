@@ -11,7 +11,7 @@
     "lint": "eslint \"./src/**\" --fix",
     "lint-staged": "lint-staged",
     "locust": "locust -H http://localhost:3000",
-    "tests": "vitest",
+    "tests": "vitest --watch=false",
     "coverage": "vitest run --coverage --run",
     "prepare": "husky"
   },

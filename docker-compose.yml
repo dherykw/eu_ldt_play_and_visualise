@@ -5,7 +5,7 @@ services:
     environment:
       POSTGRES_USER: myuser
       POSTGRES_PASSWORD: mypassword
-      POSTGRES_DB: mydatabase
+      POSTGRES_DB: playAndVisualise
     ports:
       - "5433:5432"
     volumes:
@@ -15,8 +15,7 @@ services:
       context: ./backend
       dockerfile: Dockerfile
     container_name: play_and_visualise_backend
-    environment:
-      - DATABASE_URL=postgresql://postgres:postgres@database:5432/postgres
+    env_file: ./backend/.env
     depends_on:
       - postgres
     ports:

@@ -6,6 +6,7 @@ import CookieBanner from './components/CookieBanner/CookieBanner';
 import SessionExpiredDialog from './components/SessionExpiredDialog';
 import { useActiveSession } from './context/ActiveSessionContext';
 import { ApiServiceContext } from './context/ApiServiceContext';
+import { AppConfigProvider, useAppConfigContext } from './context/AppConfigContext';
 import FetchApiService from './services/api/FetchApiService';
 import { APP_ROUTES } from './config/routes.const';
 import AuthGuard from './guards/AuthGuard';
@@ -16,11 +17,10 @@ import ErrorPage from './pages/ErrorPage/ErrorPage';
 import Layout from './pages/Layout/Layout';
 import LogRevision from './pages/LogRevision/LogRevision';
 import DataSources from './pages/DataSources/DataSources';
-import { useAppConfig } from './hooks/useAppConfig';
 
-function App() {
+function AppContent() {
   const { expiredActiveSession } = useActiveSession();
-  const { config, loading, error } = useAppConfig();
+  const { config, loading, error } = useAppConfigContext();
 
   const apiService = useMemo(() => {
     if (config) {
@@ -54,32 +54,44 @@ function App() {
   }
 
   return (
-    <>
-      <ApiServiceContext.Provider value={apiService}>
-        <Routes>
-          <Route element={<AuthGuard />}>
-            <Route element={<AppScaffold />}>
-              <Route path="/" element={<Navigate to="/dashboard" replace />} />
-              <Route path="/dashboard" element={<Dashboard />} />
-              <Route path={APP_ROUTES.DATASOURCES} element={<DataSources />} />
-              <Route path="/layout" element={<Layout />} />
-              <Route path="/apps" element={<APPs />} />
-              <Route path="/assets" element={<Assets />} />
-              <Route path="/log-revision" element={<LogRevision />} />
-            </Route>
+    <ApiServiceContext.Provider value={apiService}>
+      <Routes>
+        <Route element={<AuthGuard />}>
+          <Route element={<AppScaffold />}>
+            <Route path="/" element={<Navigate to="/dashboard" replace />} />
+            <Route path="/dashboard" element={<Dashboard />} />
+            <Route path={APP_ROUTES.DATASOURCES} element={<DataSources />} />
+            <Route path="/layout" element={<Layout />} />
+            <Route path="/apps" element={<APPs />} />
+            <Route path="/assets" element={<Assets />} />
+            <Route path="/log-revision" element={<LogRevision />} />
           </Route>
+        </Route>
 
-          <Route path="/404" element={<ErrorPage code={404} />} />
-          <Route path="/500" element={<ErrorPage code={500} />} />
-          <Route path="/not-found" element={<ErrorPage code={404} />} />
-          <Route path="/internal-server-error" element={<ErrorPage code={500} />} />
+        <Route path="/404" element={<ErrorPage code={404} apiBaseUrl={config.apiBaseUrl} />} />
+        <Route path="/500" element={<ErrorPage code={500} apiBaseUrl={config.apiBaseUrl} />} />
+        <Route
+          path="/not-found"
+          element={<ErrorPage code={404} apiBaseUrl={config.apiBaseUrl} />}
+        />
+        <Route
+          path="/internal-server-error"
+          element={<ErrorPage code={500} apiBaseUrl={config.apiBaseUrl} />}
+        />
 
-          <Route path="*" element={<Navigate to="/404" replace />} />
-        </Routes>
-      </ApiServiceContext.Provider>
+        <Route path="*" element={<Navigate to="/404" replace />} />
+      </Routes>
       <SessionExpiredDialog open={expiredActiveSession} />
-      <CookieBanner />
-    </>
+      <CookieBanner apiService={apiService} />
+    </ApiServiceContext.Provider>
+  );
+}
+
+function App() {
+  return (
+    <AppConfigProvider>
+      <AppContent />
+    </AppConfigProvider>
   );
 }
 

@@ -6,11 +6,12 @@ class FetchApiService implements IApiService {
   private readonly errorMessage: string = 'An error occurred';
 
   constructor(baseURL: string) {
-    this.baseURL = baseURL;
+    this.baseURL = baseURL.endsWith('/') ? baseURL.slice(0, -1) : baseURL;
   }
 
   async getAll<T>(resourceName: string, params?: GetAllParams): Promise<T[]> {
-    const url = new URL(`${this.baseURL}/${resourceName}`);
+    const cleanedResourceName = resourceName.startsWith('/') ? resourceName.slice(1) : resourceName;
+    const url = new URL(`${this.baseURL}/${cleanedResourceName}`);
     if (params) {
       // Handle filters specifically
       if (params.filters) {
@@ -33,7 +34,8 @@ class FetchApiService implements IApiService {
   }
 
   async create<T, R>(resourceName: string, data: T): Promise<R> {
-    const url = `${this.baseURL}/${resourceName}`;
+    const cleanedResourceName = resourceName.startsWith('/') ? resourceName.slice(1) : resourceName;
+    const url = `${this.baseURL}/${cleanedResourceName}`;
     const response = await fetch(url, {
       method: 'POST',
       headers: {
@@ -50,7 +52,8 @@ class FetchApiService implements IApiService {
   }
 
   async update<T, R>(resourceName: string, id: string, data: T): Promise<R> {
-    const url = `${this.baseURL}/${resourceName}/${id}`;
+    const cleanedResourceName = resourceName.startsWith('/') ? resourceName.slice(1) : resourceName;
+    const url = `${this.baseURL}/${cleanedResourceName}/${id}`;
     const response = await fetch(url, {
       method: 'PUT',
       headers: {
@@ -67,7 +70,8 @@ class FetchApiService implements IApiService {
   }
 
   async delete(resourceName: string, id: string): Promise<void> {
-    const url = `${this.baseURL}/${resourceName}/${id}`;
+    const cleanedResourceName = resourceName.startsWith('/') ? resourceName.slice(1) : resourceName;
+    const url = `${this.baseURL}/${cleanedResourceName}/${id}`;
     const response = await fetch(url, {
       method: 'DELETE',
       credentials: 'include',
@@ -76,7 +80,8 @@ class FetchApiService implements IApiService {
   }
 
   async request<T>(resourceName: string, method: HttpMethod, options?: RequestInit): Promise<T> {
-    const url = `${this.baseURL}/${resourceName}`;
+    const cleanedResourceName = resourceName.startsWith('/') ? resourceName.slice(1) : resourceName;
+    const url = `${this.baseURL}/${cleanedResourceName}`;
     const response = await fetch(url, {
       method,
       credentials: 'include',

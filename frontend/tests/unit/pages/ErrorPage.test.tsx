@@ -9,6 +9,8 @@ jest.mock('../../../src/services/auth.service', () => ({
   redirectToLogin: jest.fn(),
 }));
 
+const MOCK_API_BASE_URL = 'http://localhost:3000/api';
+
 describe('ErrorPage', () => {
   beforeEach(() => {
     jest.clearAllMocks();
@@ -20,7 +22,7 @@ describe('ErrorPage', () => {
 
   test('should render error page with provided error code', () => {
     const errorCode = 500;
-    render(<ErrorPage code={errorCode} />);
+    render(<ErrorPage code={errorCode} apiBaseUrl={MOCK_API_BASE_URL} />);
 
     expect(screen.getByText(`Error Code: ${errorCode}`)).toBeInTheDocument();
     expect(screen.getByText('Oops! It seems there was a server issue')).toBeInTheDocument();
@@ -32,7 +34,7 @@ describe('ErrorPage', () => {
   });
 
   test('should render logo image', () => {
-    render(<ErrorPage code={404} />);
+    render(<ErrorPage code={404} apiBaseUrl={MOCK_API_BASE_URL} />);
 
     const logo = screen.getByAltText('Logo');
     expect(logo).toBeInTheDocument();
@@ -40,21 +42,21 @@ describe('ErrorPage', () => {
   });
 
   test('should call redirectToLogin when Return to Login Page button is clicked', () => {
-    render(<ErrorPage code={503} />);
+    render(<ErrorPage code={503} apiBaseUrl={MOCK_API_BASE_URL} />);
 
     const button = screen.getByRole('button', { name: /Return to Login Page/i });
     expect(button).toBeInTheDocument();
 
     fireEvent.click(button);
 
-    expect(redirectToLogin).toHaveBeenCalledTimes(1);
+    expect(redirectToLogin).toHaveBeenCalledWith(MOCK_API_BASE_URL);
   });
 
   test('should render correctly with different error codes', () => {
     const errorCodes = [400, 404, 500, 503];
 
     errorCodes.forEach((code) => {
-      render(<ErrorPage code={code} />);
+      render(<ErrorPage code={code} apiBaseUrl={MOCK_API_BASE_URL} />);
 
       expect(screen.getByText(`Error Code: ${code}`)).toBeInTheDocument();
       expect(screen.getByText('Oops! It seems there was a server issue')).toBeInTheDocument();

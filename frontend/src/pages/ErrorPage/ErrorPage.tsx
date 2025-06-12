@@ -5,11 +5,12 @@ import './ErrorPage.scss';
 
 interface Props {
   code: number;
+  apiBaseUrl: string;
 }
 
-const ErrorPage = function errorPage({ code }: Props) {
+const ErrorPage = function errorPage({ code, apiBaseUrl }: Props) {
   const handleClick = async () => {
-    redirectToLogin();
+    redirectToLogin(apiBaseUrl);
   };
 
   return (

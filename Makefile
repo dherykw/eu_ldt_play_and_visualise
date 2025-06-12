@@ -16,7 +16,6 @@ init:
 	@echo "Required Node, python and Docker"
 	cd $(PROJECT_DIR) && npm install --legacy-peer-deps
 
-
 replace-tokens: replace-tokens-build replace-tokens-local-deploy
 
 replace-tokens-build:
@@ -45,13 +44,13 @@ replace-tokens-deploy:
 # Backend unit tests
 test-backend:
 	@echo "Running backend tests..."
-	cd $(BACKEND_DIR) && npm run coverage
+	cd $(BACKEND_DIR) && npm run tests
 	@echo "Backend coverage report generated"
 
 # Frontend unit tests
 test-frontend:
 	@echo "Running frontend tests..."
-	cd $(PROJECT_DIR) && npm run tests:coverage
+	cd $(PROJECT_DIR) && npm run tests
 	@echo "Frontend coverage report generated"
 
 # All Tests
@@ -78,7 +77,18 @@ build-frontend:
 
 # Optional: Clean node_modules
 clean:
-	rm -rf $(BACKEND_DIR)/node_modules $(FRONTEND_DIR)/node_modules $(PROJECT_DIR)/node_modules 
+	@echo "Deleting root node_modules"
+	cd $(PROJECT_DIR) && rm -rf node_modules
+
+clean-frontend:
+	@echo "Deleting frontend node_modules"
+	cd $(FRONTEND_DIR) && rm -rf node_modules
+
+clean-backend:
+	@echo "Deleting backend node_modules"
+	cd $(BACKEND_DIR) && rm -rf node_modules
+
+clean-all: clean clean-frontend clean-backend
 
 # Conventional commit
 git-conventional-commit:

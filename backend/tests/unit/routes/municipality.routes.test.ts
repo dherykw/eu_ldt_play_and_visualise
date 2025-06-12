@@ -37,6 +37,19 @@ describe('municipalityRoutes', () => {
       reply.status(204).send();
     });
 
+    vi.spyOn(controller, 'updateMunicipalityById').mockImplementation(async (req, reply) => {
+      reply.code(200).send({ 
+        id: '550e8400-e29b-41d4-a716-446655440000',
+        name: req.body.name,
+        region: req.body.region,
+        geographicalBoundary: req.body.geographicalBoundary,
+        dataSources: (req.body.dataSources ?? []).map((id: string) => ({
+          id,
+          name: `Source for ${id}`,
+        })), 
+      });
+    });
+
     vi.spyOn(authProvider, 'getUserInfo').mockResolvedValue({ roles: ['Admin'] });
 
     await server.register(authPlugin);
@@ -217,5 +230,80 @@ describe('municipalityRoutes', () => {
     });
 
     expect(controller.deleteMunicipalityById).not.toHaveBeenCalled();
+  });
+
+  test('UPDATE /municipalities/:id calls updateMunicipalityById controller', async () => {
+    const response = await server.inject({
+      method: 'PUT',
+      url: '/municipalities/550e8400-e29b-41d4-a716-446655440000',
+      headers: {
+        authorization: 'Bearer fake-token',
+      },
+      payload: {
+        name: 'Test Municipality',
+        region: 'Test Region',
+        geographicalBoundary: {
+          minLatitude: 10,
+          minLongitude: 20,
+          maxLatitude: 30,
+          maxLongitude: 40,
+        },
+        dataSources: ['550e8400-e29b-41d4-a716-446655440000', '550e8400-e29b-41d4-a716-446655440001'],
+      }
+    });
+
+    expect(response.statusCode).toBe(200);
+    expect(response.json()).toEqual({ 
+      id: '550e8400-e29b-41d4-a716-446655440000', 
+      name: 'Test Municipality',
+      region: 'Test Region',
+      geographicalBoundary: {
+          minLatitude: 10,
+          minLongitude: 20,
+          maxLatitude: 30,
+          maxLongitude: 40,
+      },
+      dataSources: [
+          {
+          id: '550e8400-e29b-41d4-a716-446655440000',
+          name: 'Source for 550e8400-e29b-41d4-a716-446655440000',
+          },
+          {
+          id: '550e8400-e29b-41d4-a716-446655440001',
+          name: 'Source for 550e8400-e29b-41d4-a716-446655440001',
+          },
+      ],
+    });
+    expect(controller.updateMunicipalityById).toHaveBeenCalled();
+  });
+
+  test('UPDATE /municipalities/:id denies access if user does not have Admin role', async () => {
+    vi.spyOn(authProvider, 'getUserInfo').mockResolvedValue({ roles: ['User'] });
+
+    const response = await server.inject({
+      method: 'PUT',
+      url: '/municipalities/550e8400-e29b-41d4-a716-446655440000',
+      headers: {
+        authorization: 'Bearer fake-token',
+      },
+      payload: {
+        name: 'Test Municipality',
+        region: 'Test Region',
+        geographicalBoundary: {
+          minLatitude: 10,
+          minLongitude: 20,
+          maxLatitude: 30,
+          maxLongitude: 40,
+        },
+        dataSources: ['550e8400-e29b-41d4-a716-446655440000', '550e8400-e29b-41d4-a716-446655440001'],
+      }
+    });
+
+    expect(response.statusCode).toBe(403);
+    expect(response.json()).toEqual({
+      error: 'Forbidden: insufficient permissions',
+    });
+
+    expect(controller.updateMunicipalityById).not.toHaveBeenCalled();
   });
 });

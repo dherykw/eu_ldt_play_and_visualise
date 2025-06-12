@@ -119,8 +119,8 @@ export async function listDataSourcesService(paramas: any) {
           clientId: securityConfig?.client_id ?? '',
           clientSecret: securityConfig?.client_secret ?? '',
         },
-        municipalities: ds.Municipalities || [],
-        dataLayers: ds.DataLayers || [],
+        municipalities: ds.dataValues.Municipalities || [],
+        dataLayers: ds.dataValues.DataLayers || [],
       };
     })
   );
@@ -166,8 +166,8 @@ export async function getDataSourceByIdService(dataSourceId: string) {
       clientId: securityConfig?.client_id ?? '',
       clientSecret: securityConfig?.client_secret ?? '',
     },
-    municipalities: dataSource.Municipalities || [],
-    dataLayers: dataSource.DataLayers || [],
+    municipalities: dataSource.dataValues.Municipalities || [],
+    dataLayers: dataSource.dataValues.DataLayers || [],
   };
 }
 

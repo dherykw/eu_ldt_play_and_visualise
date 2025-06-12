@@ -1,5 +1,8 @@
 import { FastifySchema } from 'fastify';
-import { BaseErrorSchemaPart, DetailedErrorSchemaPart } from './common.schemas.js';
+import {
+  BaseErrorSchemaPart,
+  DetailedErrorSchemaPart,
+} from './common.schemas.js';
 
 export const AuthCallbackSchema: FastifySchema = {
   tags: ['Auth'],

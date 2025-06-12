@@ -5,10 +5,10 @@ import fastify from 'fastify';
 import fs from 'fs';
 import yaml from 'js-yaml';
 import { municipalitiesRoutes } from '@routes/municipality.routes.js';
-import config from './config/index.js';
-import { registerPlugins } from './plugins/index.js';
 import { CookiesPolicyRoutes } from '@routes/cookies-policy.routes.js';
 import { datasourceRoutes } from '@routes/datasource.routes.js';
+import config from './config/index.js';
+import { registerPlugins } from './plugins/index.js';
 
 const server = fastify({
   logger: {

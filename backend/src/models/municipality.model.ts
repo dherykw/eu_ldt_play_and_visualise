@@ -27,6 +27,7 @@ export class Municipality extends BaseModel<
   MunicipalityCreationAttributes
 > {
   [x: string]: any;
+
   static initialize(sequelize: SequelizePkg.Sequelize) {
     Municipality.init(
       {

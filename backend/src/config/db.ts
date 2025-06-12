@@ -1,8 +1,8 @@
 import dotenv from 'dotenv';
 import pg from 'pg';
 import { Dialect, Sequelize } from 'sequelize';
-import { initializeUmzug } from './umzug.js';
 import { initializeModels } from '@models/index.js';
+import { initializeUmzug } from './umzug.js';
 
 dotenv.config();
 

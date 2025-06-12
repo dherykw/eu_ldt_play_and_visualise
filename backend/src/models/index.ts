@@ -28,7 +28,7 @@ export const models = {
   Report,
   SecurityConfiguration,
   SourceConfiguration,
-  DataLayer
+  DataLayer,
 };
 
 export function initializeModels(sequelize: Sequelize) {

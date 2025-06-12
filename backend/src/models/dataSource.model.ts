@@ -21,6 +21,7 @@ export class DataSource extends BaseModel<
   DataSourceCreationAttributes
 > {
   [x: string]: any;
+
   static initialize(sequelize: SequelizePkg.Sequelize) {
     DataSource.init(
       {

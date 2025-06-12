@@ -1,3 +1,5 @@
+import { FastifyReply, FastifyRequest } from 'fastify';
+import { constants as HTTP_CONSTANTS } from 'http2';
 import {
   deleteMunicipality,
   findMunicipalityById,
@@ -5,8 +7,6 @@ import {
   listMunicipalities,
   updateMunicipality,
 } from '../services/municipality.service.js';
-import { FastifyReply, FastifyRequest } from 'fastify';
-import { constants as HTTP_CONSTANTS } from 'http2';
 import { Municipality } from '../models/municipality.model.js';
 import {
   MunicipalityBody,

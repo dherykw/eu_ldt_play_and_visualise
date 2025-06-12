@@ -19,9 +19,13 @@ export class Cookie
   implements CookieAttributes
 {
   public id!: string;
+
   public name!: string;
+
   public content!: string;
+
   public createdAt!: Date;
+
   public deletedAt!: Date;
 
   static initialize(sequelize: SequelizePkg.Sequelize) {
@@ -59,11 +63,6 @@ export class Cookie
         paranoid: true,
       }
     );
-  }
-
-
-  static associate(models: any) {
-    // Add associations here if needed
   }
 }
 

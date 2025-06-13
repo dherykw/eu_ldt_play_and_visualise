@@ -1,0 +1,21 @@
+import { DataLayer } from '@models/dataLayer.model';
+import { DatalayerScope } from '../models/dataLayerScope.model';
+import { toDataLayerResponse } from '../utils/datalayer.mapper';
+
+export async function createDataLayerService(body: any) {
+  const scope = await DatalayerScope.create({
+    scope_type: body.scope.type,
+    municipality_id: body.scope.municipality,
+  });
+
+  const dataLayer = await DataLayer.create({
+    name: body.name,
+    datasource_id: body.dataSource,
+    owner_id: body.owner,
+    scope_id: scope.dataValues.id,
+    type: body.type,
+    configuration: body.configuration,
+  });
+
+  return toDataLayerResponse(dataLayer, scope);
+}

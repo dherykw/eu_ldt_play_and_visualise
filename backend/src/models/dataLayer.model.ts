@@ -1,4 +1,5 @@
 import SequelizePkg, { Optional } from 'sequelize';
+import { DataLayerType } from '../types/dataLayer.types';
 import { BaseModel } from './base.model';
 
 const { DataTypes } = SequelizePkg;
@@ -9,7 +10,7 @@ interface DataLayerAttributes {
   datasource_id: string;
   owner_id: string;
   scope_id: string;
-  type_id: string;
+  type: DataLayerType;
   configuration: string;
 }
 
@@ -30,7 +31,7 @@ export class DataLayer
 
   public scope_id!: string;
 
-  public type_id!: string;
+  public type!: DataLayerType;
 
   public configuration!: string;
 
@@ -58,8 +59,8 @@ export class DataLayer
           type: DataTypes.UUID,
           allowNull: false,
         },
-        type_id: {
-          type: DataTypes.UUID,
+        type: {
+          type: DataTypes.ENUM(...Object.values(DataLayerType)),
           allowNull: false,
         },
         configuration: {

@@ -1,0 +1,118 @@
+import { FastifySchema } from 'fastify';
+
+export const configurationSchema = {
+  type: 'object',
+  additionalProperties: { type: 'string' },
+  description: 'Configuration object for the data layer',
+  maxProperties: 250, // Aproximación para limitar VARCHAR(250)
+};
+
+export const dataTypeSchema = {
+  type: 'string',
+  enum: ['BASE', 'STATIC', 'SCHEDULED', 'SCENARIO', 'REAL_TIME'],
+  description: 'Type of the data layer',
+};
+
+export const errorResponseSchema = {
+  type: 'object',
+  properties: {
+    error: { type: 'string' },
+    details: { type: 'string' },
+    message: { type: 'string' },
+  },
+  required: ['error'],
+};
+
+export const scopeSchema = {
+  type: 'object',
+  required: ['type', 'municipality'],
+  properties: {
+    type: {
+      type: 'string',
+      enum: ['UNIVERSAL', 'MUNICIPALITY', 'PRIVATE'],
+      description: 'Type of the scope for the data layer',
+    },
+    municipality: {
+      type: 'string',
+      format: 'uuid',
+      description: 'Municipality ID',
+    },
+  },
+};
+
+export const dataLayerItemSchema = {
+  type: 'object',
+  properties: {
+    id: { type: 'string', format: 'uuid', description: 'ID of the data layer' },
+    name: {
+      type: 'string',
+      maxLength: 50,
+      description: 'Name of the data layer',
+    },
+    owner: { type: 'string', format: 'uuid', description: 'Owner ID' },
+    dataSource: {
+      type: 'string',
+      format: 'uuid',
+      description: 'Data source ID',
+    },
+    scope: {
+      type: 'object',
+      properties: {
+        id: { type: 'string', format: 'uuid', description: 'ID of the scope' },
+        type: {
+          type: 'string',
+          enum: ['UNIVERSAL', 'MUNICIPALITY', 'PRIVATE'],
+          description: 'Type of the scope',
+        },
+        municipality: {
+          type: 'string',
+          format: 'uuid',
+          description: 'Municipality ID',
+        },
+      },
+    },
+    type: dataTypeSchema,
+    configuration: configurationSchema,
+  },
+};
+
+export const listResponseSchema = {
+  type: 'array',
+  items: dataLayerItemSchema,
+};
+
+export const createDataLayerSchema: FastifySchema = {
+  tags: ['DataLayers'],
+  summary: 'Create a new data layer',
+  description: 'Creates a new data layer with the specified details',
+  body: {
+    type: 'object',
+    required: ['name', 'owner', 'dataSource', 'scope', 'type', 'configuration'],
+    properties: {
+      name: {
+        type: 'string',
+        maxLength: 50,
+        minLength: 1,
+        description: 'Name of the data layer',
+      },
+      owner: {
+        type: 'string',
+        format: 'uuid',
+        description: 'Owner ID of the data layer',
+      },
+      dataSource: {
+        type: 'string',
+        format: 'uuid',
+        description: 'Data source ID',
+      },
+      scope: scopeSchema,
+      type: dataTypeSchema,
+      configuration: configurationSchema,
+    },
+  },
+  response: {
+    201: dataLayerItemSchema,
+    400: errorResponseSchema,
+    500: errorResponseSchema,
+  },
+};

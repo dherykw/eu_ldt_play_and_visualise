@@ -1,11 +1,12 @@
 import { authRoutes } from '@routes/auth.routes';
 import { CookiesRoutes } from '@routes/cookies.routes';
+import { dataLayerRoutes } from '@routes/dataLayer.routes';
+import { datasourceRoutes } from '@routes/datasource.routes';
 import { healthCheckRoutes } from '@routes/health-check.routes';
+import { municipalitiesRoutes } from '@routes/municipality.routes';
 import fastify from 'fastify';
 import fs from 'fs';
 import yaml from 'js-yaml';
-import { municipalitiesRoutes } from '@routes/municipality.routes';
-import { datasourceRoutes } from '@routes/datasource.routes';
 import config from './config/index';
 import { registerPlugins } from './plugins/index';
 import { CookiesPolicyRoutes } from './routes/cookies-policy.routes';
@@ -32,6 +33,7 @@ const server = fastify({
   await server.register(CookiesPolicyRoutes, { prefix: '/api' });
   await server.register(CookiesRoutes, { prefix: '/api' });
   await server.register(datasourceRoutes, { prefix: '/api' });
+  await server.register(dataLayerRoutes, { prefix: '/api' });
 
   config();
 

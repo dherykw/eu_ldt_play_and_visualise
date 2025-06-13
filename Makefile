@@ -16,30 +16,6 @@ init:
 	@echo "Required Node, python and Docker"
 	cd $(PROJECT_DIR) && npm install --legacy-peer-deps
 
-replace-tokens: replace-tokens-build replace-tokens-local-deploy
-
-replace-tokens-build:
-	@echo Replace Tokens to Build process
-	@echo -------- Replace --------------
-	python CICD/replace_tokens.py backend/Dockerfile CICD/values.conf --formato=2
-	@echo --------         --------------
-	@echo
-	@echo
-	
-replace-tokens-local-deploy:
-	@echo Replace Tokens to Deploy process
-	python CICD/replace_tokens.py Makefile CICD/values.conf --formato=1
-	
-replace-tokens-deploy:
-	@echo Replace Tokens to Deploy process
-	python CICD/replace_tokens.py infrastructure/int/tool5/configMap.yml CICD/values.conf --formato=1
-	@echo --------Replace--------------
-	python CICD/replace_tokens.py infrastructure/int/tool5/secretsMap.yml CICD/values.conf --formato=1
-	@echo --------Replace--------------
-	python CICD/replace_tokens.py infrastructure/int/tool5/statefulSet.yml CICD/values.conf --formato=1
-	@echo --------       --------------
-	@echo
-	@echo
 
 # Backend unit tests
 test-backend:
@@ -104,6 +80,21 @@ generate_api_doc:
 	cd $(BACKEND_DIR) && npm run swagger
 	@echo "API Documentation generated"
  
+lint-backend:
+	@echo Backend Lint Quality
+	cd $(BACKEND_DIR) && npm run lint
+ 
+lint-frontend:
+	@echo Fronted Lint Quality
+	cd $(FRONTEND_DIR) && npm run lint
+
+lint: lint-backend lint-frontend
+
+secret-discovery:
+	@echo Secrets discovery
+	docker run --rm -v $(pwd):/tmp ghcr.io/trufflesecurity/trufflehog:latest --only-verified --fail --no-update git file:///tmp/
+
+
 acceptance-tests:
 	@for browser in $(BROWSERS); do \
 		npx bddgen \

@@ -449,3 +449,7 @@
 
 !docker-compose-local.yml
 volumes
+
+# Exclude IDE and editor directories
+/.idea/
+/.vscode/

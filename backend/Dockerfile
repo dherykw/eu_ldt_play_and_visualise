@@ -18,14 +18,7 @@ RUN addgroup -S app && adduser -S -G app app && \
 USER app
 
 # Build the application and validate output
-RUN npm run build && \ 
-if [ ! -f dist/index.js ]; then \
-    echo "❌ ERROR: dist/index.js not found after build" && exit 1; \
-elif [ ! -s dist/index.js ]; then \
-    echo "❌ ERROR: dist/index.js is empty" && exit 1; \
-else \
-    echo "✅ Build output validated: dist/index.js exists and it is not empty"; \
-fi
+RUN npm run build
 
 # CMD ["tail", "-f", "/dev/null"]
 

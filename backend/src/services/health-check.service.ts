@@ -1,8 +1,8 @@
 import os from 'os';
 import checkDiskSpace from 'check-disk-space';
-import { HealthCheck } from '../types/health-check.model';
-import { HealthStatus } from '../types/health-status.enum';
-import { sequelize } from '../config/db';
+import { HealthCheck } from '../types/health-check.model.js';
+import { HealthStatus } from '../types/health-status.enum.js';
+import { sequelize } from '../config/db.js';
 
 export async function databaseCheck(): Promise<HealthCheck> {
   try {

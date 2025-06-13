@@ -4,13 +4,13 @@ import {
   getUser,
   logout,
   refreshToken,
-} from '@controllers/auth.controller';
-import { AuthCallbackSchema } from '@schemas/auth/callback.schema';
-import { AuthLoginUrlSchema } from '@schemas/auth/loginUrl.schema';
-import { AuthLogoutSchema } from '@schemas/auth/logout.schema';
-import { AuthUserSchema } from '@schemas/auth/user.schema';
+} from '@controllers/auth.controller.js';
+import { AuthCallbackSchema } from '@schemas/auth/callback.schema.js';
+import { AuthLoginUrlSchema } from '@schemas/auth/loginUrl.schema.js';
+import { AuthLogoutSchema } from '@schemas/auth/logout.schema.js';
+import { AuthUserSchema } from '@schemas/auth/user.schema.js';
 import { FastifyInstance } from 'fastify';
-import { RefreshTokenSchema } from '../validation/auth.schema';
+import { RefreshTokenSchema } from '../validation/auth.schema.js';
 
 export async function authRoutes(server: FastifyInstance) {
   server.get('/getUser', { schema: AuthUserSchema }, (request, reply) =>

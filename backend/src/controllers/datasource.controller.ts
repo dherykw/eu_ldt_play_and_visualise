@@ -1,14 +1,14 @@
 import { FastifyReply, FastifyRequest } from 'fastify';
-import { DataSource } from '../models/dataSource.model';
+import { DataSource } from '../models/dataSource.model.js';
 import {
   createDataSourceService,
   deleteDataSourceService,
   getDataSourceByIdService,
   getDataSourceByNameService,
   listDataSourcesService,
-} from '../services/data-source.service';
-import { DataSourceBody, DataSourceParams } from '../types/dataSource.types';
-import { FilterParams, FilterRoute } from '../types/filter.type';
+} from '../services/data-source.service.js';
+import { DataSourceBody, DataSourceParams } from '../types/dataSource.types.js';
+import { FilterParams, FilterRoute } from '../types/filter.type.js';
 
 // Create a new data source
 export const createDataSource = async (

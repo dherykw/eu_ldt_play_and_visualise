@@ -3,7 +3,7 @@ import {
   BaseErrorSchemaPart,
   DetailedErrorSchemaPart,
   SuccessMessageSchemaPart,
-} from './common.schemas';
+} from './common.schemas.js';
 
 export const AuthLogoutSchema: FastifySchema = {
   tags: ['Auth'],

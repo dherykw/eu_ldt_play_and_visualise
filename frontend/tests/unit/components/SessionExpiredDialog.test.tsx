@@ -3,7 +3,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import SessionExpiredDialog from '../../../src/components/SessionExpiredDialog';
 import * as authService from '../../../src/services/auth.service';
 
-jest.mock('../../../src/config/config.const', () => 'http://localhost:3000');
+jest.mock('../../../src/config/config.const', () => 'https://pv-int.ldttoolbox.app/api');
 
 describe('SessionExpiredDialog component', () => {
   beforeEach(() => {

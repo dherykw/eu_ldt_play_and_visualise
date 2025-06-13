@@ -1,4 +1,4 @@
-import { Cookie } from '../models/cookie.model';
+import { Cookie } from '../models/cookie.model.js';
 
 export class CookiesService {
   static async getCookies() {

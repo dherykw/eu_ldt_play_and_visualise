@@ -12,8 +12,6 @@ COPY . .
 # Build the application
 RUN npm run build
 
-# Add a non-root user
-
 # Development command (keep the container running for development)
 # CMD ["tail", "-f", "/dev/null"]
 
@@ -21,6 +19,8 @@ RUN npm run build
 FROM node:20-alpine AS production
 WORKDIR /app
 RUN npm install -g serve
+
+# Add a non-root user
 RUN apk update && apk add --no-cache shadow && \
     addgroup -S appgroup && adduser -S appuser -G appgroup && \
     chown -R appuser:appgroup /app

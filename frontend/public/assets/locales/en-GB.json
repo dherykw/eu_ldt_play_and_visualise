@@ -20,6 +20,14 @@
       "load_error": "Error loading Data Sources",
       "mutate_error": "Error saving Data Source",
       "delete_error": "Error deleting Data Source",
+      "errors": {
+        "nameExists": "Data Source name already exists"
+      },
+      "sections": {
+        "dataSourceInformation": "Data Source Information",
+        "sourceConfiguration": "Source Configuration",
+        "securityConfiguration": "Security Configuration"
+      },
       "placeholders": {
         "name": "Enter data source name",
         "sourceConfiguration": {

@@ -1,13 +1,16 @@
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import { Accordion, AccordionSummary, Box, Typography } from '@mui/material';
-import React, { useEffect } from 'react';
+import React, { useEffect, useContext } from 'react';
 import { Control, SubmitHandler, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import ControlledTextField from '../../components/Forms/ControlledTextField';
+import ControlledTextField from '../../components/Forms/PVTextField';
 import FormButtons from '../../components/Forms/FormButtons';
 import { FormComponentRenderProps } from '../../components/Forms/FormManager';
 import PVSelect from '../../components/Forms/PVSelect';
 import { SecurityType, SourceType } from '../../config/config.const';
+import { IApiService } from '../../services/api/IApiService';
+import { ApiServiceContext } from '../../context/ApiServiceContext';
+import { useValidateUnique } from '../../hooks/useValidateUnique';
 
 export interface DataSourceFormData {
   name: string;
@@ -49,6 +52,19 @@ function DataSourceForm({
   onChange,
 }: DataSourceFormProps): React.ReactElement {
   const { t } = useTranslation();
+  const apiService: IApiService = useContext(ApiServiceContext)!;
+
+  const DATA_SOURCES_PREFIX = 'domains.datasources';
+
+  const isEditContext: boolean = !!initialData && 'name' in initialData;
+
+  const { validator, isValidating } = useValidateUnique({
+    apiService,
+    resourceName: 'dataSources',
+    fieldName: 'name',
+    initialValue: initialData?.name,
+    isEditContext,
+  });
 
   const {
     control,
@@ -99,9 +115,8 @@ function DataSourceForm({
   }, [initialData, reset]);
 
   const actualIsSubmitting: boolean = isSubmitting || isLoading;
-  const isEditContext: boolean = !!initialData && 'name' in initialData;
   const isDisabledByEditState: boolean = isEditContext && !Object.keys(dirtyFields).length;
-  const isSubmitDisabled: boolean = actualIsSubmitting || isDisabledByEditState;
+  const isSubmitDisabled: boolean = actualIsSubmitting || isDisabledByEditState || isValidating;
 
   const handleFormSubmit: SubmitHandler<DataSourceFormData> = (data) => {
     const transformedData = {
@@ -144,15 +159,21 @@ function DataSourceForm({
     <Box component="form" onSubmit={handleSubmit(handleFormSubmit)} data-testid="data-source-form">
       <Accordion sx={accordionStyles} defaultExpanded>
         <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-          <Typography>Data Source Information</Typography>
+          <Typography>{t(`${DATA_SOURCES_PREFIX}.sections.dataSourceInformation`)}</Typography>
         </AccordionSummary>
 
         <Box sx={{ maxWidth: '402px', paddingLeft: '16px' }}>
           <ControlledTextField
             name="name"
             control={control as Control<DataSourceFormData>}
-            label={t('domains.datasources.fields.name')}
-            rules={{ required: t('common.required_field') }}
+            label={t(`${DATA_SOURCES_PREFIX}.fields.name`)}
+            rules={{
+              required: t('common.required_field'),
+              validate: async (value) => {
+                const isUnique = await validator(value);
+                return isUnique || t(`${DATA_SOURCES_PREFIX}.errors.nameExists`);
+              },
+            }}
             muiProps={{
               InputProps: { sx: inputStyles },
             }}
@@ -162,20 +183,20 @@ function DataSourceForm({
 
       <Accordion sx={accordionStyles} defaultExpanded>
         <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-          <Typography>Source Configuration</Typography>
+          <Typography>{t(`${DATA_SOURCES_PREFIX}.sections.sourceConfiguration`)}</Typography>
         </AccordionSummary>
         <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2, paddingLeft: '16px' }}>
           <Box sx={{ flex: '1 1 48%', maxWidth: '402px' }}>
             <PVSelect
               name="sourceConfiguration.type"
               control={control}
-              label={t('domains.datasources.fields.sourceConfiguration.type')}
+              label={t(`${DATA_SOURCES_PREFIX}.fields.sourceConfiguration.type`)}
               options={SOURCE_TYPE_OPTIONS}
               rules={{ required: t('common.required_field') }}
               textFieldProps={{
                 fullWidth: true,
                 InputProps: { sx: inputStyles },
-                placeholder: t('domains.datasources.placeholders.sourceConfiguration.type'),
+                placeholder: t(`${DATA_SOURCES_PREFIX}.placeholders.sourceConfiguration.type`),
               }}
             />
           </Box>
@@ -183,7 +204,7 @@ function DataSourceForm({
             <ControlledTextField
               name="sourceConfiguration.url"
               control={control as Control<DataSourceFormData>}
-              label={t('domains.datasources.fields.sourceConfiguration.url')}
+              label={t(`${DATA_SOURCES_PREFIX}.fields.sourceConfiguration.url`)}
               rules={{
                 required: t('common.required_field'),
                 pattern: {
@@ -201,20 +222,20 @@ function DataSourceForm({
 
       <Accordion sx={accordionStyles} defaultExpanded>
         <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-          <Typography>Security Configuration</Typography>
+          <Typography>{t(`${DATA_SOURCES_PREFIX}.sections.securityConfiguration`)}</Typography>
         </AccordionSummary>
         <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2, paddingLeft: '16px' }}>
           <Box sx={{ flex: '1 1 48%', maxWidth: '402px' }}>
             <PVSelect
               name="securityConfiguration.type"
               control={control}
-              label={t('domains.datasources.fields.securityConfiguration.type')}
+              label={t(`${DATA_SOURCES_PREFIX}.fields.securityConfiguration.type`)}
               options={SECURITY_TYPE_OPTIONS}
               rules={{ required: t('common.required_field') }}
               textFieldProps={{
                 fullWidth: true,
                 InputProps: { sx: inputStyles },
-                placeholder: t('domains.datasources.placeholders.securityConfiguration.type'),
+                placeholder: t(`${DATA_SOURCES_PREFIX}.placeholders.securityConfiguration.type`),
               }}
             />
           </Box>
@@ -222,7 +243,7 @@ function DataSourceForm({
             <ControlledTextField
               name="securityConfiguration.authServer"
               control={control as Control<DataSourceFormData>}
-              label={t('domains.datasources.fields.securityConfiguration.authServer')}
+              label={t(`${DATA_SOURCES_PREFIX}.fields.securityConfiguration.authServer`)}
               rules={{
                 required: t('common.required_field'),
                 pattern: {
@@ -241,7 +262,7 @@ function DataSourceForm({
             <ControlledTextField
               name="securityConfiguration.clientId"
               control={control as Control<DataSourceFormData>}
-              label={t('domains.datasources.fields.securityConfiguration.clientId')}
+              label={t(`${DATA_SOURCES_PREFIX}.fields.securityConfiguration.clientId`)}
               rules={{ required: t('common.required_field') }}
               muiProps={{
                 InputProps: { sx: inputStyles },
@@ -252,7 +273,7 @@ function DataSourceForm({
             <ControlledTextField
               name="securityConfiguration.clientSecret"
               control={control as Control<DataSourceFormData>}
-              label={t('domains.datasources.fields.securityConfiguration.clientSecret')}
+              label={t(`${DATA_SOURCES_PREFIX}.fields.securityConfiguration.clientSecret`)}
               rules={{ required: t('common.required_field') }}
               muiProps={{
                 InputProps: { sx: inputStyles },

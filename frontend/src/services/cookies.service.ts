@@ -1,55 +1,40 @@
-import API_URL from '../config/config.const';
+import { Cookie } from '../models/cookie.model';
 import { CookiePolicy } from '../models/cookiePolicy.model';
+import { IApiService, CustomError } from './api/IApiService';
 
-export async function getCookies() {
-  const response = await fetch(`${API_URL}/cookies`, { credentials: 'include' });
-  if (!response.ok) {
-    throw new Error(`HTTP error: ${response.status}`);
-  }
+interface CookiesResponse {
+  data: Cookie[];
+}
 
-  const data = await response.json();
+interface CookiePolicyResponse {
+  data: CookiePolicy[];
+}
 
+export async function getCookies(apiService: IApiService) {
+  const data = await apiService.request<CookiesResponse>('cookies', 'GET');
   return data.data;
 }
 
-export const getCookiesPolicybyUserId = async (userId: string): Promise<boolean> => {
+export const getCookiesPolicybyUserId = async (
+  apiService: IApiService,
+  userId: string,
+): Promise<boolean> => {
   try {
-    const response = await fetch(`${API_URL}/users/cookiePolicy/${userId}`, {
-      method: 'GET',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      credentials: 'include',
-    });
-
-    if (response.status === 200) {
-      return true;
-    }
-    if (response.status === 404) {
+    await apiService.request<CookiePolicy[]>(`users/cookiePolicy/${userId}`, 'GET');
+    return true;
+  } catch (error: unknown) {
+    if (error instanceof CustomError && error.code === '404') {
       return false;
     }
-    throw new Error(`Unexpected response status: ${response.status}`);
-  } catch (error) {
     // eslint-disable-next-line no-console
     console.error('Error checking cookies policy:', error);
     return false;
   }
 };
 
-export async function createCookiesPolicy(cookiesPolicy: CookiePolicy[]) {
-  const response = await fetch(`${API_URL}/users/cookiePolicy`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-    credentials: 'include',
+export async function createCookiesPolicy(apiService: IApiService, cookiesPolicy: CookiePolicy[]) {
+  const data = await apiService.request<CookiePolicyResponse>('users/cookiePolicy', 'POST', {
     body: JSON.stringify(cookiesPolicy),
   });
-  if (!response.ok) {
-    throw new Error(`HTTP error: ${response.status}`);
-  }
-
-  const data = await response.json();
-
   return data.data;
 }

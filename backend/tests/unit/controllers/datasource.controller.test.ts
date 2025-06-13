@@ -24,7 +24,6 @@ import {
   SourceType,
 } from '../../../src/types/dataSource.types';
 
-// Mock the service layer
 vi.mock('../../../src/services/data-source.service', () => ({
   createDataSourceService: vi.fn(),
   listDataSourcesService: vi.fn(),
@@ -34,7 +33,6 @@ vi.mock('../../../src/services/data-source.service', () => ({
   updateDataSourceService: vi.fn(),
 }));
 
-// Mock the Sequelize transaction
 vi.mock('../../../src/models/dataSource.model', () => ({
   DataSource: {
     sequelize: {
@@ -51,17 +49,14 @@ describe('datasource.controller', () => {
   };
 
   beforeEach(() => {
-    // Reset mocks before each test
     vi.clearAllMocks();
 
-    // Mock FastifyReply with proper chaining
     mockReply = {
       status: vi.fn().mockReturnThis(),
       send: vi.fn().mockReturnThis(),
       code: vi.fn().mockReturnThis(),
     } as unknown as FastifyReply;
 
-    // Mock transaction object
     mockTransaction = {
       commit: vi.fn().mockResolvedValue(undefined),
       rollback: vi.fn().mockResolvedValue(undefined),
@@ -275,7 +270,7 @@ describe('datasource.controller', () => {
         },
       ];
       const mockRequest = {
-        query: {}
+        query: {},
       } as FastifyRequest;
 
       vi.mocked(listDataSourcesService).mockResolvedValue(mockResponse);
@@ -289,7 +284,7 @@ describe('datasource.controller', () => {
 
     it('should return 500 for unexpected errors', async () => {
       const mockRequest = {
-        query: {}
+        query: {},
       } as FastifyRequest;
 
       vi.mocked(listDataSourcesService).mockRejectedValue(
@@ -309,8 +304,8 @@ describe('datasource.controller', () => {
     it('should return 400 if filters query is not valid JSON', async () => {
       const mockRequest = {
         query: {
-          filters: 'not-a-valid-json'
-        }
+          filters: 'not-a-valid-json',
+        },
       } as FastifyRequest;
 
       const mockReply = {
@@ -323,7 +318,7 @@ describe('datasource.controller', () => {
       expect(mockReply.status).toHaveBeenCalledWith(400);
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Invalid filters format',
-        details: expect.stringContaining("Unexpected token")
+        details: expect.stringContaining('Unexpected token'),
       });
     });
   });
@@ -519,7 +514,7 @@ describe('datasource.controller', () => {
   });
 
   describe('getDataSourceByName', () => {
-    it('should get a data source by name and return 200', async () => {
+    it('should get a data source by name and return 200 with an array', async () => {
       const mockResponse = {
         id: '123e4567-e89b-12d3-a456-426614174000',
         name: 'TestSource',
@@ -544,10 +539,10 @@ describe('datasource.controller', () => {
 
       expect(getDataSourceByNameService).toHaveBeenCalledWith('TestSource');
       expect(mockReply.status).toHaveBeenCalledWith(200);
-      expect(mockReply.send).toHaveBeenCalledWith(mockResponse);
+      expect(mockReply.send).toHaveBeenCalledWith([mockResponse]);
     });
 
-    it('should return 404 if data source is not found', async () => {
+    it('should return 200 with an empty array if data source is not found', async () => {
       const mockRequest: FastifyRequest<{ Params: { name: string } }> = {
         params: { name: 'TestSource' },
       } as FastifyRequest<{ Params: { name: string } }>;
@@ -557,10 +552,8 @@ describe('datasource.controller', () => {
       await getDataSourceByName(mockRequest, mockReply);
 
       expect(getDataSourceByNameService).toHaveBeenCalledWith('TestSource');
-      expect(mockReply.status).toHaveBeenCalledWith(404);
-      expect(mockReply.send).toHaveBeenCalledWith({
-        error: 'Data source not found',
-      });
+      expect(mockReply.status).toHaveBeenCalledWith(200);
+      expect(mockReply.send).toHaveBeenCalledWith([]);
     });
 
     it('should return 400 if name is missing or empty', async () => {
@@ -600,6 +593,89 @@ describe('datasource.controller', () => {
       });
     });
   });
+
+  // describe('getDataSourceByName', () => {
+  //   it('should get a data source by name and return 200', async () => {
+  //     const mockResponse = {
+  //       id: '123e4567-e89b-12d3-a456-426614174000',
+  //       name: 'TestSource',
+  //       sourceConfiguration: {
+  //         type: SourceType.EXTERNAL,
+  //         url: 'https://example.com',
+  //       },
+  //       securityConfiguration: {
+  //         type: SecurityType.EXTERNAL_OAUTH2,
+  //         clientId: 'client123',
+  //         clientSecret: 'secret123',
+  //         authServer: 'https://auth.example.com',
+  //       },
+  //     };
+  //     const mockRequest: FastifyRequest<{ Params: { name: string } }> = {
+  //       params: { name: 'TestSource' },
+  //     } as FastifyRequest<{ Params: { name: string } }>;
+
+  //     vi.mocked(getDataSourceByNameService).mockResolvedValue(mockResponse);
+
+  //     await getDataSourceByName(mockRequest, mockReply);
+
+  //     expect(getDataSourceByNameService).toHaveBeenCalledWith('TestSource');
+  //     expect(mockReply.status).toHaveBeenCalledWith(200);
+  //     expect(mockReply.send).toHaveBeenCalledWith(mockResponse);
+  //   });
+
+  //   it('should return 404 if data source is not found', async () => {
+  //     const mockRequest: FastifyRequest<{ Params: { name: string } }> = {
+  //       params: { name: 'TestSource' },
+  //     } as FastifyRequest<{ Params: { name: string } }>;
+
+  //     vi.mocked(getDataSourceByNameService).mockResolvedValue(null);
+
+  //     await getDataSourceByName(mockRequest, mockReply);
+
+  //     expect(getDataSourceByNameService).toHaveBeenCalledWith('TestSource');
+  //     expect(mockReply.status).toHaveBeenCalledWith(404);
+  //     expect(mockReply.send).toHaveBeenCalledWith({
+  //       error: 'Data source not found',
+  //     });
+  //   });
+
+  //   it('should return 400 if name is missing or empty', async () => {
+  //     const mockRequest: FastifyRequest<{ Params: { name: string } }> = {
+  //       params: { name: '' },
+  //     } as FastifyRequest<{ Params: { name: string } }>;
+
+  //     vi.mocked(getDataSourceByNameService).mockRejectedValue(
+  //       new Error('Name is required')
+  //     );
+
+  //     await getDataSourceByName(mockRequest, mockReply);
+
+  //     expect(getDataSourceByNameService).toHaveBeenCalledWith('');
+  //     expect(mockReply.status).toHaveBeenCalledWith(400);
+  //     expect(mockReply.send).toHaveBeenCalledWith({
+  //       error: 'Name is required',
+  //     });
+  //   });
+
+  //   it('should return 500 for unexpected errors', async () => {
+  //     const mockRequest: FastifyRequest<{ Params: { name: string } }> = {
+  //       params: { name: 'TestSource' },
+  //     } as FastifyRequest<{ Params: { name: string } }>;
+
+  //     vi.mocked(getDataSourceByNameService).mockRejectedValue(
+  //       new Error('Database error')
+  //     );
+
+  //     await getDataSourceByName(mockRequest, mockReply);
+
+  //     expect(getDataSourceByNameService).toHaveBeenCalledWith('TestSource');
+  //     expect(mockReply.status).toHaveBeenCalledWith(500);
+  //     expect(mockReply.send).toHaveBeenCalledWith({
+  //       error: 'Error fetching data source by name',
+  //       details: 'Database error',
+  //     });
+  //   });
+  // });
 
   describe('updateDataSource', () => {
     it('should update a data source and return 200', async () => {

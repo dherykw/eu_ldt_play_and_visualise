@@ -63,6 +63,21 @@ describe('useApiCall', () => {
     expect(result.current.data).toBeNull();
   });
 
+  it('should set error on API call with !response.ok', async () => {
+    const mockError = new CustomError('Bad Request', 'API_CALL_ERROR');
+    jest.spyOn(apiService, 'request').mockRejectedValueOnce(mockError);
+
+    const { result } = renderHook(() => useApiCall(apiService));
+
+    await act(async () => {
+      await result.current.makeCall('test-resource', 'POST');
+    });
+
+    expect(result.current.error).toBeInstanceOf(CustomError);
+    expect(result.current.error).toEqual(mockError);
+    expect(result.current.data).toBeNull();
+  });
+
   it('should reset error and data on new call', async () => {
     const mockError = new CustomError('Network Error', 'NETWORK_ERROR');
     jest.spyOn(apiService, 'request').mockRejectedValueOnce(mockError);
@@ -111,5 +126,19 @@ describe('useApiCall', () => {
     });
 
     expect(apiService.request).toHaveBeenCalledWith(resourceName, method, options);
+  });
+
+  it('should handle non-Error rejection with default message', async () => {
+    jest.spyOn(apiService, 'request').mockRejectedValueOnce('Just a string error');
+
+    const { result } = renderHook(() => useApiCall(apiService));
+
+    await act(async () => {
+      await result.current.makeCall('test-resource', 'GET');
+    });
+
+    expect(result.current.error).toBeInstanceOf(CustomError);
+    expect(result.current.error?.message).toBe('An unknown error occurred');
+    expect(result.current.error?.code).toBe('UNKNOWN_ERROR');
   });
 });

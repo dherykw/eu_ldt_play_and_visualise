@@ -40,6 +40,16 @@ describe('FetchApiService', () => {
     jest.restoreAllMocks();
   });
 
+  it('should correctly set the baseURL when no trailing slash is provided', () => {
+    const service = new FetchApiService('http://localhost:8080/api');
+    expect(service.baseURL).toBe('http://localhost:8080/api');
+  });
+
+  it('should correctly set the baseURL when a trailing slash is provided', () => {
+    const service = new FetchApiService('http://localhost:8080/api/');
+    expect(service.baseURL).toBe('http://localhost:8080/api');
+  });
+
   describe('request', () => {
     it('should make a generic API call with the specified method and options', async () => {
       const mockData = { message: 'Success' };
@@ -65,6 +75,189 @@ describe('FetchApiService', () => {
           headers: {
             'Content-Type': 'application/json',
             'X-Custom-Header': 'test',
+          },
+        }),
+      );
+      expect(result).toEqual(mockData);
+    });
+
+    it('should make a generic API call when resourceName has a leading slash', async () => {
+      const mockData = { message: 'Success' };
+      (global.fetch as jest.Mock).mockResolvedValueOnce(
+        createMockResponse(true, 200, async () => mockData),
+      );
+
+      const resourceName = '/test-resource';
+      const method = 'GET';
+
+      const result = await apiService.request(resourceName, method);
+
+      expect(global.fetch).toHaveBeenCalledWith(
+        `${baseURL}/test-resource`,
+        expect.objectContaining({
+          method,
+          credentials: 'include',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+        }),
+      );
+      expect(result).toEqual(mockData);
+    });
+
+    it('should handle undefined options gracefully', async () => {
+      const mockData = { message: 'Success' };
+      (global.fetch as jest.Mock).mockResolvedValueOnce(
+        createMockResponse(true, 200, async () => mockData),
+      );
+
+      const resourceName = 'test-resource';
+      const method = 'GET';
+
+      const result = await apiService.request(resourceName, method, undefined);
+
+      expect(global.fetch).toHaveBeenCalledWith(
+        `${baseURL}/${resourceName}`,
+        expect.objectContaining({
+          method,
+          credentials: 'include',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+        }),
+      );
+      expect(result).toEqual(mockData);
+    });
+
+    it('should handle undefined options.headers gracefully', async () => {
+      const mockData = { message: 'Success' };
+      (global.fetch as jest.Mock).mockResolvedValueOnce(
+        createMockResponse(true, 200, async () => mockData),
+      );
+
+      const resourceName = 'test-resource';
+      const method = 'GET';
+      const options: RequestInit = {
+        body: JSON.stringify({ key: 'value' }),
+        headers: undefined,
+      };
+
+      const result = await apiService.request(resourceName, method, options);
+
+      expect(global.fetch).toHaveBeenCalledWith(
+        `${baseURL}/${resourceName}`,
+        expect.objectContaining({
+          method,
+          credentials: 'include',
+          body: options.body,
+          headers: {
+            'Content-Type': 'application/json',
+          },
+        }),
+      );
+      expect(result).toEqual(mockData);
+    });
+
+    it('should handle undefined options.body gracefully', async () => {
+      const mockData = { message: 'Success' };
+      (global.fetch as jest.Mock).mockResolvedValueOnce(
+        createMockResponse(true, 200, async () => mockData),
+      );
+
+      const resourceName = 'test-resource';
+      const method = 'POST';
+      const options: RequestInit = {
+        body: undefined,
+        headers: { 'X-Custom-Header': 'test' },
+      };
+
+      const result = await apiService.request(resourceName, method, options);
+
+      expect(global.fetch).toHaveBeenCalledWith(
+        `${baseURL}/${resourceName}`,
+        expect.objectContaining({
+          method,
+          credentials: 'include',
+          body: undefined,
+          headers: {
+            'Content-Type': 'application/json',
+            'X-Custom-Header': 'test',
+          },
+        }),
+      );
+      expect(result).toEqual(mockData);
+    });
+
+    it('should make a generic API call with GET method', async () => {
+      const mockData = { message: 'Success' };
+      (global.fetch as jest.Mock).mockResolvedValueOnce(
+        createMockResponse(true, 200, async () => mockData),
+      );
+
+      const resourceName = 'test-resource';
+      const method = 'GET';
+
+      const result = await apiService.request(resourceName, method);
+
+      expect(global.fetch).toHaveBeenCalledWith(
+        `${baseURL}/${resourceName}`,
+        expect.objectContaining({
+          method,
+          credentials: 'include',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+        }),
+      );
+      expect(result).toEqual(mockData);
+    });
+
+    it('should make a generic API call with PUT method', async () => {
+      const mockData = { message: 'Success' };
+      (global.fetch as jest.Mock).mockResolvedValueOnce(
+        createMockResponse(true, 200, async () => mockData),
+      );
+
+      const resourceName = 'test-resource';
+      const method = 'PUT';
+      const options: RequestInit = {
+        body: JSON.stringify({ key: 'value' }),
+      };
+
+      const result = await apiService.request(resourceName, method, options);
+
+      expect(global.fetch).toHaveBeenCalledWith(
+        `${baseURL}/${resourceName}`,
+        expect.objectContaining({
+          method,
+          credentials: 'include',
+          body: options.body,
+          headers: {
+            'Content-Type': 'application/json',
+          },
+        }),
+      );
+      expect(result).toEqual(mockData);
+    });
+
+    it('should make a generic API call with DELETE method', async () => {
+      const mockData = { message: 'Success' };
+      (global.fetch as jest.Mock).mockResolvedValueOnce(
+        createMockResponse(true, 200, async () => mockData),
+      );
+
+      const resourceName = 'test-resource';
+      const method = 'DELETE';
+
+      const result = await apiService.request(resourceName, method);
+
+      expect(global.fetch).toHaveBeenCalledWith(
+        `${baseURL}/${resourceName}`,
+        expect.objectContaining({
+          method,
+          credentials: 'include',
+          headers: {
+            'Content-Type': 'application/json',
           },
         }),
       );
@@ -140,6 +333,17 @@ describe('FetchApiService', () => {
       expect(global.fetch).toHaveBeenCalledWith(`${baseURL}/items`, { credentials: 'include' });
     });
 
+    it('should fetch resources when resourceName has a leading slash', async () => {
+      const mockData = [{ id: '1', name: 'Test' }];
+      (global.fetch as jest.Mock).mockResolvedValueOnce(
+        createMockResponse(true, 200, async () => mockData),
+      );
+
+      const result = await apiService.getAll('/items');
+      expect(result).toEqual(mockData);
+      expect(global.fetch).toHaveBeenCalledWith(`${baseURL}/items`, { credentials: 'include' });
+    });
+
     it('should include filters in getAll request', async () => {
       const mockData = [{ id: '1', name: 'Filtered Test' }];
       (global.fetch as jest.Mock).mockResolvedValueOnce(
@@ -199,6 +403,24 @@ describe('FetchApiService', () => {
       );
     });
 
+    it('should create a resource when resourceName has a leading slash', async () => {
+      const mockData = { id: '1', name: 'New Item' };
+      (global.fetch as jest.Mock).mockResolvedValueOnce(
+        createMockResponse(true, 201, async () => mockData, 'Created'),
+      );
+
+      const result = await apiService.create('/items', { name: 'New Item' });
+      expect(result).toEqual(mockData);
+      expect(global.fetch).toHaveBeenCalledWith(
+        `${baseURL}/items`,
+        expect.objectContaining({
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name: 'New Item' }),
+        }),
+      );
+    });
+
     it('should throw CustomError if response body is undefined for create', async () => {
       (global.fetch as jest.Mock).mockResolvedValueOnce(
         createMockResponse(true, 201, async () => undefined, 'Created'),
@@ -229,6 +451,24 @@ describe('FetchApiService', () => {
       );
     });
 
+    it('should update a resource when resourceName has a leading slash', async () => {
+      const mockData = { id: '123', name: 'Updated Item' };
+      (global.fetch as jest.Mock).mockResolvedValueOnce(
+        createMockResponse(true, 200, async () => mockData, 'OK'),
+      );
+
+      const result = await apiService.update('/items', '123', { name: 'Updated Item' });
+      expect(result).toEqual(mockData);
+      expect(global.fetch).toHaveBeenCalledWith(
+        `${baseURL}/items/123`,
+        expect.objectContaining({
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name: 'Updated Item' }),
+        }),
+      );
+    });
+
     it('should throw CustomError if response body is undefined for update', async () => {
       (global.fetch as jest.Mock).mockResolvedValueOnce(
         createMockResponse(true, 200, async () => undefined, 'OK'),
@@ -247,6 +487,21 @@ describe('FetchApiService', () => {
       );
 
       await expect(apiService.delete('items', '123')).resolves.toBeUndefined();
+      expect(global.fetch).toHaveBeenCalledWith(
+        `${baseURL}/items/123`,
+        expect.objectContaining({
+          method: 'DELETE',
+          credentials: 'include',
+        }),
+      );
+    });
+
+    it('should delete a resource when resourceName has a leading slash', async () => {
+      (global.fetch as jest.Mock).mockResolvedValueOnce(
+        createMockResponse(true, 204, async () => undefined, 'No Content'),
+      );
+
+      await expect(apiService.delete('/items', '123')).resolves.toBeUndefined();
       expect(global.fetch).toHaveBeenCalledWith(
         `${baseURL}/items/123`,
         expect.objectContaining({
@@ -356,6 +611,25 @@ describe('FetchApiService', () => {
       );
       await expect(apiService.handleResponse(mockResponse)).rejects.toThrow(
         new CustomError('Failed to parse response as JSON', 'JSON_PARSE_ERROR'),
+      );
+    });
+
+    it('should return the response body for a successful 200 OK response', async () => {
+      const mockData = { id: '1', name: 'Test' };
+      const mockResponse = createMockResponse(true, 200, async () => mockData, 'OK');
+      const result = await apiService.handleResponse(mockResponse);
+      expect(result).toEqual(mockData);
+    });
+
+    it('should throw CustomError with message from responseBody.message', async () => {
+      const mockResponse = createMockResponse(
+        false,
+        400,
+        async () => ({ message: 'Error from Server Message' }),
+        'Bad Request',
+      );
+      await expect(apiService.handleResponse(mockResponse)).rejects.toThrow(
+        new CustomError('Error from Server Message', '400'),
       );
     });
   });

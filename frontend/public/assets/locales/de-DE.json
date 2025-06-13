@@ -20,6 +20,14 @@
       "load_error": "Fehler beim Laden der Datenquellen",
       "mutate_error": "Fehler beim Speichern der Datenquelle",
       "delete_error": "Fehler beim Löschen der Datenquelle",
+      "errors": {
+        "nameExists": "Datenquellenname existiert bereits"
+      },
+      "sections": {
+        "dataSourceInformation": "Informationen zur Datenquelle",
+        "sourceConfiguration": "Quellkonfiguration",
+        "securityConfiguration": "Sicherheitskonfiguration"
+      },
       "placeholders": {
         "name": "Datenquellenname eingeben",
         "sourceConfiguration": {

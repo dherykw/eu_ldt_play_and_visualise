@@ -2,12 +2,25 @@ import '@testing-library/jest-dom';
 import { fireEvent, render, screen } from '@testing-library/react';
 import SessionExpiredDialog from '../../../src/components/SessionExpiredDialog';
 import * as authService from '../../../src/services/auth.service';
+import { AppConfigProvider, useAppConfigContext } from '../../../src/context/AppConfigContext';
 
 jest.mock('../../../src/config/config.const', () => 'http://localhost:3000');
+jest.mock('../../../src/context/AppConfigContext', () => ({
+  __esModule: true,
+  AppConfigProvider: ({ children }: { children: React.ReactNode }) => children,
+  useAppConfigContext: jest.fn(),
+}));
+
+const MOCK_API_BASE_URL = 'http://localhost:3000/api';
 
 describe('SessionExpiredDialog component', () => {
   beforeEach(() => {
     jest.spyOn(authService, 'redirectToLogin').mockImplementation(async () => {});
+    (useAppConfigContext as jest.Mock).mockReturnValue({
+      config: { apiBaseUrl: MOCK_API_BASE_URL },
+      loading: false,
+      error: null,
+    });
   });
 
   afterEach(() => {
@@ -15,25 +28,37 @@ describe('SessionExpiredDialog component', () => {
   });
 
   it('should render dialog with correct text when open is true', () => {
-    render(<SessionExpiredDialog open />);
+    render(
+      <AppConfigProvider>
+        <SessionExpiredDialog open />
+      </AppConfigProvider>,
+    );
     expect(screen.getByText('Your session expired')).toBeInTheDocument();
     expect(screen.getByText(/Your session has expired due to inactivity/i)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Login again/i })).toBeInTheDocument();
   });
 
   it('should not render dialog when open is false', () => {
-    render(<SessionExpiredDialog open={false} />);
+    render(
+      <AppConfigProvider>
+        <SessionExpiredDialog open={false} />
+      </AppConfigProvider>,
+    );
     expect(screen.queryByText('Your session expired')).not.toBeInTheDocument();
   });
 
   it('should call redirectToLogin when button is clicked', async () => {
-    render(<SessionExpiredDialog open />);
+    render(
+      <AppConfigProvider>
+        <SessionExpiredDialog open />
+      </AppConfigProvider>,
+    );
     const button = screen.getByRole('button', { name: /Login again/i });
 
     fireEvent.click(button);
 
     await Promise.resolve();
 
-    expect(authService.redirectToLogin).toHaveBeenCalled();
+    expect(authService.redirectToLogin).toHaveBeenCalledWith(MOCK_API_BASE_URL);
   });
 });

@@ -7,7 +7,7 @@ import useMutate from '../../../../../src/hooks/useMutate';
 import { DataSourceModel } from '../../../../../src/models/datasources.model';
 import { IApiService } from '../../../../../src/services/api/IApiService';
 import { BREADCRUMBS } from '../../../../../src/config/routes.const';
-import { getInitialState, CRUD_STATE as CS } from '../../../../../src/hooks/crudReducer';
+import { getInitialState, CRUD_STATE as CS } from '../../../../../src/crud/crudReducer';
 
 const DATASOURCES_HOME_TITLE = 'domains.datasources.home';
 const DATASOURCES_CREATE_TITLE = 'domains.datasources.create';
@@ -31,8 +31,8 @@ jest.mock('../../../../../src/components/PVSnackbar/PVSnackbar', () => ({
   },
 }));
 
-jest.mock('../../../../../src/hooks/crudReducer', () => {
-  const originalModule = jest.requireActual('../../../../../src/hooks/crudReducer');
+jest.mock('../../../../../src/crud/crudReducer', () => {
+  const originalModule = jest.requireActual('../../../../../src/crud/crudReducer');
   return {
     ...originalModule,
     getInitialState: jest.fn(),

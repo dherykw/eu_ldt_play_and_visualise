@@ -63,7 +63,7 @@ vi.mock('../../../src/controllers/datasource.controller', () => {
         'getDataSourceByName mock called with name:',
         name
       );
-      return res.send({
+      const dataSource = {
         id: '123e4567-e89b-12d3-a456-426614174000',
         name: name,
         sourceConfiguration: { type: 'EXTERNAL', url: 'https://example.com' },
@@ -73,7 +73,8 @@ vi.mock('../../../src/controllers/datasource.controller', () => {
           clientSecret: 'secret123',
           authServer: 'https://auth.example.com',
         },
-      });
+      };
+      return res.status(200).send([dataSource]);
     }),
     updateDataSource: vi.fn((req, res) => {
       console.log(
@@ -243,19 +244,25 @@ describe('datasourceRoutes', () => {
       res.statusCode,
       res.body
     );
+    if (res.statusCode !== 200) {
+      console.error('Error response body:', res.body);
+    }
     expect(res.statusCode).toBe(200);
     expect(controller.getDataSourceByName).toHaveBeenCalledOnce();
     const body = JSON.parse(res.body);
-    expect(body).toMatchObject({
-      id: '123e4567-e89b-12d3-a456-426614174000',
-      name: dataSourceName,
-      sourceConfiguration: { type: 'EXTERNAL', url: 'https://example.com' },
-      securityConfiguration: {
-        type: 'EXTERNAL_OAUTH2',
-        clientId: 'client123',
-        clientSecret: 'secret123',
+    expect(body).toEqual([
+      {
+        id: '123e4567-e89b-12d3-a456-426614174000',
+        name: dataSourceName,
+        sourceConfiguration: { type: 'EXTERNAL', url: 'https://example.com' },
+        securityConfiguration: {
+          type: 'EXTERNAL_OAUTH2',
+          clientId: 'client123',
+          clientSecret: 'secret123',
+          authServer: 'https://auth.example.com',
+        },
       },
-    });
+    ]);
   });
 
   it('PUT /dataSources/:id should update', async () => {

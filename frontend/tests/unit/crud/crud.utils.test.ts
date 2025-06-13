@@ -10,8 +10,8 @@ import {
   GetNotificationsParams,
   GetErrSnackFn,
   shouldReload,
-} from '../../../src/hooks/crud.utils';
-import { CRUD_STATE as CS, Identifiable } from '../../../src/hooks/crudReducer';
+} from '../../../src/crud/crud.utils';
+import { CRUD_STATE as CS, Identifiable } from '../../../src/crud/crudReducer';
 import { BREADCRUMBS } from '../../../src/config/routes.const';
 import { CustomError } from '../../../src/services/api/IApiService';
 

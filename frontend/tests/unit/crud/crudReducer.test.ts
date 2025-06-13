@@ -3,13 +3,13 @@ import {
   getInitialState,
   CRUD_STATE,
   CRUD_ACTION_TYPE,
-} from '../../../src/hooks/crudReducer';
+} from '../../../src/crud/crudReducer';
 import type {
   CrudState,
   CrudAction,
   CrudStateType,
   Identifiable,
-} from '../../../src/hooks/crudReducer';
+} from '../../../src/crud/crudReducer';
 
 interface MockItem extends Identifiable {
   id: string;

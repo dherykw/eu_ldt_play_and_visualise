@@ -6,6 +6,7 @@ import {
   ReactElement,
   useRef,
   useContext,
+  useMemo,
 } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Box, Typography, Alert } from '@mui/material';
@@ -17,7 +18,8 @@ import {
   shouldReload,
   getNotifications,
   getErrSnack,
-} from '../../hooks/crud.utils';
+} from '../../crud/crud.utils';
+import { getShowUI } from '../../crud/getShowUI';
 import { useBreadcrumb } from '../../context/BreadcrumbContext';
 import { BREADCRUMBS } from '../../config/routes.const';
 import PageHeader from '../../components/Pages/PageHeader';
@@ -27,7 +29,7 @@ import useMutate from '../../hooks/useMutate';
 import PVConfirmDelete from '../../components/Forms/PVConfirmDelete';
 import { DataSourceModel as DSModel } from '../../models/datasources.model';
 import DataSourceFilters from './DataSourceFilters';
-import DataList from './DataList';
+import DataList from './DataSourceList';
 import EmptyState from '../../components/Pages/NoRecords';
 import DataSourceMutations from './DataSourceMutations';
 import { DataSourceFormData as DSFormData } from './DataSourceForm';
@@ -38,7 +40,7 @@ import {
   CRUD_ACTION_TYPE as CAT,
   CrudAction,
   CrudState,
-} from '../../hooks/crudReducer';
+} from '../../crud/crudReducer';
 import PVSnackbar, { PVSnackbarProps } from '../../components/PVSnackbar/PVSnackbar';
 import { IFilter } from '../../config/interfaces';
 import { ApiServiceContext } from '../../context/ApiServiceContext';
@@ -282,20 +284,29 @@ const DataSources = function DataSourcesComponent(): ReactElement {
     dispatch(action);
   }, [dispatch]);
 
+  const uiFlags = useMemo(() => {
+    const params = {
+      opStatus: state.status,
+      userWantsFilters: showFilters,
+      hasLoadError: !!listHookError,
+      itemCount: state.items.length,
+      hasFilterComponent: true,
+      hasFormComponent: true,
+    };
+    return getShowUI(params);
+  }, [state.status, showFilters, listHookError, state.items.length]);
+
   const pageActions = useCallback((): ActionButtonProps[] => {
     const result: ActionButtonProps[] = [];
-
     const isStatusEmptyView = state.status === CS.EMPTY_VIEW;
     const isStatusListView = state.status === CS.LIST_VIEW;
     const isStatusLoadError = state.status === CS.LOAD_ERROR;
     const isVisibleAndActive = isStatusEmptyView || isStatusListView || isStatusLoadError;
-
     const isLoading = state.status === CS.LOADING;
     const isSaving = state.status === CS.SAVING_NEW || state.status === CS.SAVING_EDIT;
     const isDeleting = state.status === CS.DELETING;
     const isConfirmDel = state.status === CS.CONFIRM_DEL;
     const isVisibleAndDisabled = isLoading || isSaving || isDeleting || isConfirmDel;
-
     if (isVisibleAndActive || isVisibleAndDisabled) {
       result.push({
         label: t(`domains.${DOMAIN.toLowerCase()}.create`),
@@ -309,13 +320,6 @@ const DataSources = function DataSourcesComponent(): ReactElement {
     return result;
   }, [t, handleNewDataSource, state.status]);
 
-  const isFormNew = state.status === CS.FORM_NEW;
-  const isFormEdit = state.status === CS.FORM_EDIT;
-  const isNewError = state.status === CS.NEW_ERROR;
-  const isEditError = state.status === CS.EDIT_ERROR;
-
-  const showMutations = isFormNew || isFormEdit || isNewError || isEditError;
-
   let pageTitle = t(BREADCRUMBS.DATASOURCES.label);
   if (state.status === CS.FORM_NEW || state.status === CS.NEW_ERROR) {
     pageTitle = t(`domains.${DOMAIN.toLowerCase()}.create`);
@@ -328,20 +332,22 @@ const DataSources = function DataSourcesComponent(): ReactElement {
       <article className="main-page-article" data-testid="main-page-article">
         <PageHeader
           title={pageTitle}
-          onToggleFilters={state.status === CS.LIST_VIEW ? handleToggleFilters : undefined}
+          onToggleFilters={uiFlags.showList ? handleToggleFilters : undefined}
           actions={pageActions()}
           data-testid="datasources-page-header"
         />
         {activeSnackbars.map((snackbar) => (
           <PVSnackbar key={snackbar.id} severity={snackbar.severity} message={snackbar.message} />
         ))}
-        {showFilters && (
+
+        {uiFlags.showFilters && (
           <DataSourceFilters
             onFiltersChange={handleFiltersChange}
             currentFilters={currentFilters}
           />
         )}
-        {!showMutations && state.status === CS.LOAD_ERROR && listHookError && (
+
+        {uiFlags.showLoadError && listHookError && (
           <Box sx={{ display: 'flex', justifyContent: 'center', width: '100%', mt: 2 }}>
             <Alert severity="error" sx={{ borderRadius: '8px' }}>
               <Typography variant="body1">
@@ -350,7 +356,8 @@ const DataSources = function DataSourcesComponent(): ReactElement {
             </Alert>
           </Box>
         )}
-        {!showMutations && state.status === CS.EMPTY_VIEW && (
+
+        {uiFlags.showEmpty && (
           <EmptyState
             title={t(`domains.${DOMAIN.toLowerCase()}.no_data`)}
             description={t(`domains.${DOMAIN.toLowerCase()}.click_new`)}
@@ -359,7 +366,8 @@ const DataSources = function DataSourcesComponent(): ReactElement {
             minHeight="50vh"
           />
         )}
-        {!showMutations && state.status !== CS.LOAD_ERROR && state.status !== CS.EMPTY_VIEW && (
+
+        {uiFlags.showList && (
           <DataList
             data={state.items}
             onEdit={handleEditDataSource}
@@ -367,17 +375,19 @@ const DataSources = function DataSourcesComponent(): ReactElement {
             data-testid="datasources-data-list"
           />
         )}
-        {showMutations && (
+
+        {uiFlags.showForm && (
           <DataSourceMutations
             recordToManage={state.current}
             onFormSubmit={handleSaveDataSource}
             onClosePanel={handleCloseMutationPanel}
             onFormChange={handleFormChange}
             isParentLoading={state.isMutating}
-            isFormOpen={showMutations}
+            isFormOpen={uiFlags.showForm}
           />
         )}
-        {state.status === CS.CONFIRM_DEL && (
+
+        {uiFlags.showDeleteConfirm && (
           <PVConfirmDelete
             open
             title={t('delete.title')}

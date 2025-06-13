@@ -140,11 +140,7 @@ export const getDataSourceByName = async (
 
     const dataSource = await getDataSourceByNameService(name);
 
-    if (!dataSource) {
-      return res.status(404).send({ error: 'Data source not found' });
-    }
-
-    return res.status(200).send(dataSource);
+    return res.status(200).send(dataSource ? [dataSource] : []);
   } catch (error) {
     if (error instanceof Error && error.message === 'Name is required') {
       return res.status(400).send({ error: error.message });

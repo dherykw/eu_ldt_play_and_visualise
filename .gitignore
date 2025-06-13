@@ -447,8 +447,12 @@
 # https://plugins.jetbrains.com/plugin/8053-azure-toolkit-for-intellij
 **/.idea/**/azureSettings.xml
 
+# Docker
+**/volumes
 !docker-compose-local.yml
-volumes
+
+**/test-results
+**/.features-gen
 
 # Exclude IDE and editor directories
 /.idea/

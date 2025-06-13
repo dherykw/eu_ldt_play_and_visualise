@@ -1,13 +1,13 @@
 import SequelizePkg, { Optional } from 'sequelize';
-import { BaseModel } from './base.model';
-import { Municipality } from './municipality.model';
-import { DataLayer } from './dataLayer.model';
+import { BaseModel } from './base.model.js';
 
 const { DataTypes } = SequelizePkg;
 
 interface DataSourceAttributes {
   id: string;
   name: string;
+  Municipalities?: any[];
+  DataLayers?: any[];
 }
 
 interface DataSourceCreationAttributes
@@ -16,21 +16,11 @@ interface DataSourceCreationAttributes
   DataLayers?: any[];
 }
 
-export class DataSource
-  extends BaseModel<DataSourceAttributes, DataSourceCreationAttributes>
-  implements DataSourceAttributes
-{
-  public id!: string;
-
-  public name!: string;
-
-  public readonly Municipalities?: Municipality[];
-
-  public readonly DataLayers?: DataLayer[];
-
-  public setMunicipalities!: (municipalities: Municipality[]) => Promise<void>;
-
-  public setDataLayers!: (dataLayers: DataLayer[]) => Promise<void>;
+export class DataSource extends BaseModel<
+  DataSourceAttributes,
+  DataSourceCreationAttributes
+> {
+  [x: string]: any;
 
   static initialize(sequelize: SequelizePkg.Sequelize) {
     DataSource.init(

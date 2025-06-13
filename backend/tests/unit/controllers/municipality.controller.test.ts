@@ -5,19 +5,39 @@ import {
   listMunicipalities,
   findMunicipalityById,
   deleteMunicipality,
+  updateMunicipality,
 } from '../../../src/services/municipality.service';
-import { deleteMunicipalityById, getAllMunicipalities, getMunicipalityById, insertMunicipality } from "../../../src/controllers/municipality.controller";
+import { deleteMunicipalityById, getAllMunicipalities, getMunicipalityById, insertMunicipality, updateMunicipalityById } from "../../../src/controllers/municipality.controller";
 import { MunicipalityBody, MunicipalityParams } from "../../../src/types/municipality.types";
+import { Municipality } from "../../../src/models/municipality.model";
 
 vi.mock('../../../src/services/municipality.service', () => ({
   insertMunicipalityBBDD: vi.fn(),
   listMunicipalities: vi.fn(),
   findMunicipalityById: vi.fn(),
   deleteMunicipality: vi.fn(),
+  updateMunicipality: vi.fn(),
 }));
 
+vi.mock('../../../src/models/municipality.model', () => ({
+  Municipality: {
+    sequelize: {
+      transaction: vi.fn(),
+    },
+  },
+}));
+
+const mockTransaction = {
+  commit: vi.fn(),
+  rollback: vi.fn(),
+};
+
 beforeEach(() => {
-    vi.resetAllMocks();
+  vi.resetAllMocks();
+
+  vi.mocked(Municipality.sequelize!.transaction).mockResolvedValue(
+    mockTransaction
+  );
 });
 
 describe('municipalityController', () => {
@@ -48,7 +68,7 @@ describe('municipalityController', () => {
         minLongitude: 20,
         maxLatitude: 30,
         maxLongitude: 40,
-        dataSources : ['Source1', 'Source2'],
+        DataSources : ['Source1', 'Source2'],
       }
     };
 
@@ -140,7 +160,7 @@ describe('municipalityController', () => {
           minLongitude: 20,
           maxLatitude: 30,
           maxLongitude: 40,
-          dataSources: ['Source1'],
+          DataSources: ['Source1'],
         }
       },
       {
@@ -152,7 +172,7 @@ describe('municipalityController', () => {
           minLongitude: 21,
           maxLatitude: 31,
           maxLongitude: 41,
-          dataSources: ['Source2', 'Source3'],
+          DataSources: ['Source2', 'Source3'],
         }
       },
     ];
@@ -176,7 +196,7 @@ describe('municipalityController', () => {
         maxLatitude: m.dataValues.maxLatitude,
         maxLongitude: m.dataValues.maxLongitude,
       },
-      dataSources: m.dataValues.dataSources,
+      dataSources: m.dataValues.DataSources,
     }));
 
     expect(reply.status).toHaveBeenCalledWith(200);
@@ -231,7 +251,7 @@ describe('municipalityController', () => {
         minLongitude: 20,
         maxLatitude: 30,
         maxLongitude: 40,
-        dataSources: ['Source1', 'Source2'],
+        DataSources: ['Source1', 'Source2'],
       },
     };
 
@@ -259,7 +279,7 @@ describe('municipalityController', () => {
         maxLatitude: mockMunicipality.dataValues.maxLatitude,
         maxLongitude: mockMunicipality.dataValues.maxLongitude,
       },
-      dataSources: mockMunicipality.dataValues.dataSources,
+      dataSources: mockMunicipality.dataValues.DataSources,
     });
   });
 
@@ -351,6 +371,26 @@ describe('municipalityController', () => {
 
   test('should return 400 if service deleteMunicipalityById not have id param', async () => {
     const request = {
+      params: { id: 'notfound' },
+    } as any;
+
+    const reply = {
+      status: vi.fn().mockReturnThis(),
+      send: vi.fn(),
+    } as any;
+
+    (deleteMunicipality as ReturnType<typeof vi.fn>).mockResolvedValue(false);
+
+    await deleteMunicipalityById(request, reply);
+
+    expect(reply.status).toHaveBeenCalledWith(404);
+    expect(reply.send).toHaveBeenCalledWith({
+      error: 'Municipality not found',
+    });
+  });
+
+  test('should return 404 if service deleteMunicipalityById not found municipality', async () => {
+    const request = {
       params: {},
     } as any;
 
@@ -380,9 +420,175 @@ describe('municipalityController', () => {
     await deleteMunicipalityById(request as any, reply);
 
     expect(reply.status).toHaveBeenCalledWith(500);
+    expect(mockTransaction.rollback).toHaveBeenCalled();
     expect(reply.send).toHaveBeenCalledWith({
       error: 'Error deleting municipality',
       details: 'DB error',
     });
   });
+
+  test('should return the municipality updated', async () => {
+  const request: FastifyRequest<{ Body: MunicipalityBody; Params: MunicipalityParams }> = {
+    params: { id: '550e8400-e29b-41d4-a716-446655440000' },
+    body: {
+      name: 'Test Municipality',
+      region: 'Test Region',
+      geographicalBoundary: {
+        minLatitude: 10,
+        minLongitude: 20,
+        maxLatitude: 30,
+        maxLongitude: 40,
+      },
+      dataSources: ['Source1', 'Source2'],
+    },
+  } as any;
+
+  const reply = {
+    status: vi.fn().mockReturnThis(),
+    send: vi.fn(),
+  } as unknown as FastifyReply;
+
+  (updateMunicipality as ReturnType<typeof vi.fn>).mockResolvedValue({
+    dataValues: {
+      id: '550e8400-e29b-41d4-a716-446655440000',
+      name: 'Test Municipality',
+      region: 'Test Region',
+      minLatitude: 10,
+      minLongitude: 20,
+      maxLatitude: 30,
+      maxLongitude: 40,
+      DataSources: ['Source1', 'Source2'],
+    },
+  });
+
+  await updateMunicipalityById(request, reply);
+
+  expect(reply.status).toHaveBeenCalledWith(200);
+  expect(reply.send).toHaveBeenCalledWith({
+    id: '550e8400-e29b-41d4-a716-446655440000',
+    name: 'Test Municipality',
+    region: 'Test Region',
+    geographicalBoundary: {
+      minLatitude: 10,
+      minLongitude: 20,
+      maxLatitude: 30,
+      maxLongitude: 40,
+    },
+    dataSources: ['Source1', 'Source2'],
+  });
+});
+
+test('should return status 400 if service updateMunicipalityById not have id param', async () => {
+  const request = {
+    params: {},
+    body: {
+      name: 'Test Municipality',
+      region: 'Test Region',
+      geographicalBoundary: {
+        minLatitude: 10,
+        minLongitude: 20,
+        maxLatitude: 30,
+        maxLongitude: 40,
+      },
+      dataSources: ['Source1', 'Source2'],
+    },
+  } as any;
+
+  const reply = {
+    status: vi.fn().mockReturnThis(),
+    send: vi.fn(),
+  } as unknown as FastifyReply;
+
+  await updateMunicipalityById(request, reply);
+
+  expect(reply.status).toHaveBeenCalledWith(400);
+  expect(reply.send).toHaveBeenCalledWith({ error: 'ID is required' });
+});
+
+test('should return 400 if body is invalid in updateMunicipalityById', async () => {
+  const request = {
+    params: { id: '550e8400-e29b-41d4-a716-446655440000' },
+    body: {
+      name: 'Test',
+      region: 'Test Region',
+      geographicalBoundary: {
+        minLongitude: 20,
+        maxLatitude: 30,
+        maxLongitude: 40,
+      },
+      dataSources: ['Source1', 'Source2'],
+    },
+  } as any;
+
+  const reply = {
+    status: vi.fn().mockReturnThis(),
+    send: vi.fn(),
+  } as unknown as FastifyReply;
+
+  await updateMunicipalityById(request, reply);
+
+  expect(reply.status).toHaveBeenCalledWith(400);
+  expect(reply.send).toHaveBeenCalledWith({ error: 'Mandatory information is missing' });
+});
+
+test('should return 404 if municipality not found in updateMunicipalityById', async () => {
+  const request = {
+    params: { id: '550e8400-e29b-41d4-a716-446655440000' },
+    body: {
+      name: 'Test Municipality',
+      region: 'Test Region',
+      geographicalBoundary: {
+        minLatitude: 10,
+        minLongitude: 20,
+        maxLatitude: 30,
+        maxLongitude: 40,
+      },
+      dataSources: ['Source1', 'Source2'],
+    },
+  } as any;
+
+  const reply = {
+    status: vi.fn().mockReturnThis(),
+    send: vi.fn(),
+  } as unknown as FastifyReply;
+
+  (updateMunicipality as ReturnType<typeof vi.fn>).mockResolvedValue(null);
+
+  await updateMunicipalityById(request, reply);
+
+  expect(reply.status).toHaveBeenCalledWith(404);
+  expect(reply.send).toHaveBeenCalledWith({ error: 'Municipality not found' });
+});
+
+test('should return 500 on service error in updateMunicipalityById', async () => {
+  const request = {
+    params: { id: '550e8400-e29b-41d4-a716-446655440000' },
+    body: {
+      name: 'Test Municipality',
+      region: 'Test Region',
+      geographicalBoundary: {
+        minLatitude: 10,
+        minLongitude: 20,
+        maxLatitude: 30,
+        maxLongitude: 40,
+      },
+      dataSources: ['Source1', 'Source2'],
+    },
+  } as any;
+
+  const reply = {
+    status: vi.fn().mockReturnThis(),
+    send: vi.fn(),
+  } as unknown as FastifyReply;
+
+  (updateMunicipality as ReturnType<typeof vi.fn>).mockRejectedValue(new Error('DB error'));
+
+  await updateMunicipalityById(request, reply);
+
+  expect(reply.status).toHaveBeenCalledWith(500);
+  expect(reply.send).toHaveBeenCalledWith({
+    error: 'Error updating municipality',
+    details: 'DB error',
+  });
+});
 });

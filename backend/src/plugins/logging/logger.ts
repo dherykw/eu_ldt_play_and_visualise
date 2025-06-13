@@ -5,7 +5,7 @@ import morgan from 'morgan';
 import path from 'path';
 import * as rfs from 'rotating-file-stream';
 import { fileURLToPath } from 'url';
-import { generateLogEntry } from './customFormatter';
+import { generateLogEntry } from './customFormatter.js';
 
 dotenv.config();
 

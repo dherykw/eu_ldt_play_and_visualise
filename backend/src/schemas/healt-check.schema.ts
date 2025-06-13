@@ -1,5 +1,5 @@
 import { FastifySchema } from 'fastify';
-import { HealthStatus } from '../types/health-status.enum';
+import { HealthStatus } from '../types/health-status.enum.js';
 
 export const HealthCheckSchema: FastifySchema = {
   tags: ['health'],

@@ -540,9 +540,9 @@ describe('data-source.service', () => {
           dataValues: {
             id: '123e4567-e89b-12d3-a456-426614174000',
             name: 'TestSource',
+            Municipalities: [{ id: 'mun1' }],
+            DataLayers: [{ id: 'layer1' }],
           },
-          Municipalities: [{ id: 'mun1' }],
-          DataLayers: [{ id: 'layer1' }],
         },
       ];
       const mockSourceConfig = {
@@ -660,9 +660,9 @@ describe('data-source.service', () => {
         dataValues: {
           id: '123e4567-e89b-12d3-a456-426614174000',
           name: 'TestSource',
+          Municipalities: [{ id: 'mun1' }],
+          DataLayers: [{ id: 'layer1' }],
         },
-        Municipalities: [{ id: 'mun1' }],
-        DataLayers: [{ id: 'layer1' }],
       };
       const mockSourceConfig = {
         source_type_id: SourceType.EXTERNAL,

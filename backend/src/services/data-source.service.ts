@@ -1,15 +1,15 @@
 import { col, fn, Op, where } from 'sequelize';
-import { DataLayer } from '../models/dataLayer.model';
-import { DataSource } from '../models/dataSource.model';
-import { Municipality } from '../models/municipality.model';
-import { SecurityConfiguration as SecurityConfigModel } from '../models/securityConfiguration.model';
-import { SourceConfiguration as SourceConfigModel } from '../models/sourceConfiguration.model';
+import { DataLayer } from '../models/dataLayer.model.js';
+import { DataSource } from '../models/dataSource.model.js';
+import { Municipality } from '../models/municipality.model.js';
+import { SecurityConfiguration as SecurityConfigModel } from '../models/securityConfiguration.model.js';
+import { SourceConfiguration as SourceConfigModel } from '../models/sourceConfiguration.model.js';
 import {
   DataSourceBody,
   SecurityType,
   SourceType,
-} from '../types/dataSource.types';
-import { buildQuery } from '../utils/buildQueryFilter';
+} from '../types/dataSource.types.js';
+import { buildQuery } from '../utils/buildQueryFilter.js';
 
 export async function createDataSourceService(body: any, transaction: any) {
   const {
@@ -123,8 +123,8 @@ export async function listDataSourcesService(paramas: any) {
           clientId: securityConfig?.client_id ?? '',
           clientSecret: securityConfig?.client_secret ?? '',
         },
-        municipalities: ds.Municipalities || [],
-        dataLayers: ds.DataLayers || [],
+        municipalities: ds.dataValues.Municipalities || [],
+        dataLayers: ds.dataValues.DataLayers || [],
       };
     })
   );
@@ -170,8 +170,8 @@ export async function getDataSourceByIdService(dataSourceId: string) {
       clientId: securityConfig?.client_id ?? '',
       clientSecret: securityConfig?.client_secret ?? '',
     },
-    municipalities: dataSource.Municipalities || [],
-    dataLayers: dataSource.DataLayers || [],
+    municipalities: dataSource.dataValues.Municipalities || [],
+    dataLayers: dataSource.dataValues.DataLayers || [],
   };
 }
 

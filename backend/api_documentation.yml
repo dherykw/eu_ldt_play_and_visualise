@@ -1,6 +1,6 @@
 swagger: '2.0'
 info:
-  version: 9.5.0
+  version: 9.5.1
   title: '@fastify/swagger'
 definitions: {}
 paths:
@@ -626,6 +626,129 @@ paths:
       responses:
         '204':
           description: Municipality deleted successfully
+        '400':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+        '404':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+        '500':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+    put:
+      summary: Update municipality by ID
+      description: Update a single municipality by its ID
+      tags:
+        - Municipalities
+      parameters:
+        - name: body
+          in: body
+          schema:
+            type: object
+            properties:
+              name:
+                type: string
+                minLength: 1
+                description: Name of the municipality
+              region:
+                type: string
+                minLength: 1
+                description: Region of the municipality
+              geographicalBoundary:
+                type: object
+                required:
+                  - minLatitude
+                  - minLongitude
+                  - maxLatitude
+                  - maxLongitude
+                properties:
+                  minLatitude:
+                    type: number
+                    description: Minimun latitude of the municipality
+                  minLongitude:
+                    type: number
+                    description: Minimun longitude of the municipality
+                  maxLatitude:
+                    type: number
+                    description: Maximum latitude of the municipality
+                  maxLongitude:
+                    type: number
+                    description: Maximun longitude of the municipality
+              dataSources:
+                type: array
+                items:
+                  type: string
+                  format: uuid
+                description: List of datasources IDs
+            required:
+              - name
+              - region
+              - geographicalBoundary
+              - dataSources
+        - type: string
+          format: uuid
+          required: true
+          in: path
+          name: id
+      responses:
+        '200':
+          description: Municipality information
+          schema:
+            type: object
+            description: Municipality information
+            properties:
+              id:
+                type: string
+                format: uuid
+              name:
+                type: string
+              region:
+                type: string
+              geographicalBoundary:
+                type: object
+                properties:
+                  minLatitude:
+                    type: number
+                  minLongitude:
+                    type: number
+                  maxLatitude:
+                    type: number
+                  maxLongitude:
+                    type: number
+              dataSources:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: string
+                      format: uuid
+                    name:
+                      type: string
         '400':
           description: Default Response
           schema:

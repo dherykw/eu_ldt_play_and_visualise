@@ -1,6 +1,6 @@
 import { FastifyReply, FastifyRequest } from 'fastify';
-import { CookiesPolicyService } from '../services/cookies-policy.service';
-import { CreateUserCookiesPolicyBody } from '../types/cookies-policy.types';
+import { CookiesPolicyService } from '../services/cookies-policy.service.js';
+import { CreateUserCookiesPolicyBody } from '../types/cookies-policy.types.js';
 
 export class CookiesPolicyController {
   static async createUserCookiesPolicy(

@@ -1,8 +1,8 @@
 import cors from '@fastify/cors';
 import { FastifyInstance } from 'fastify';
-import authPlugin from './auth';
-import cookiePlugin from './cookie';
-import { setupMorganLogger } from './logging/logger';
+import authPlugin from './auth.js';
+import cookiePlugin from './cookie.js';
+import { setupMorganLogger } from './logging/logger.js';
 
 export async function registerPlugins(server: FastifyInstance) {
   // CORS

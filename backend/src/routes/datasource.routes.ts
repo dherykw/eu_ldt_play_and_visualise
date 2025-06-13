@@ -4,7 +4,7 @@ import {
   getDataSourceByNameSchema,
   listResponseSchema,
   singleResponseSchema,
-} from '@schemas/datasource.schema';
+} from '@schemas/datasource.schema.js';
 import { FastifyInstance } from 'fastify';
 import {
   createDataSource,
@@ -12,9 +12,9 @@ import {
   getDataSourceById,
   getDataSourceByName,
   listDataSources,
-} from '../controllers/datasource.controller';
-import { DataSourceRoute } from '../types/dataSource.types';
-import { FilterRoute } from '../types/filter.type';
+} from '../controllers/datasource.controller.js';
+import { DataSourceRoute } from '../types/dataSource.types.js';
+import { FilterRoute } from '../types/filter.type.js';
 
 export async function datasourceRoutes(server: FastifyInstance) {
   // Route to list all data sources

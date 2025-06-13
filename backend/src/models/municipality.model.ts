@@ -1,6 +1,6 @@
 import SequelizePkg, { Optional } from 'sequelize';
-import { BaseModel } from './base.model';
-import { DataSource } from './dataSource.model';
+import { BaseModel } from './base.model.js';
+import { DataSource } from './dataSource.model.js';
 
 const { DataTypes } = SequelizePkg;
 
@@ -26,6 +26,8 @@ export class Municipality extends BaseModel<
   MunicipalityAttributes,
   MunicipalityCreationAttributes
 > {
+  [x: string]: any;
+
   static initialize(sequelize: SequelizePkg.Sequelize) {
     Municipality.init(
       {

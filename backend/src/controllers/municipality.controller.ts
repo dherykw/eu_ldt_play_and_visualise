@@ -1,18 +1,18 @@
+import { FastifyReply, FastifyRequest } from 'fastify';
+import { constants as HTTP_CONSTANTS } from 'http2';
 import {
   deleteMunicipality,
   findMunicipalityById,
   insertMunicipalityBBDD,
   listMunicipalities,
   updateMunicipality,
-} from '@services/municipality.service';
-import { FastifyReply, FastifyRequest } from 'fastify';
-import { constants as HTTP_CONSTANTS } from 'http2';
-import { Municipality } from '@models/municipality.model';
+} from '../services/municipality.service.js';
+import { Municipality } from '../models/municipality.model.js';
 import {
   MunicipalityBody,
   MunicipalityParams,
 } from '../types/municipality.types';
-import { FilterParams, FilterRoute } from '../types/filter.type';
+import { FilterParams, FilterRoute } from '../types/filter.type.js';
 
 function isMunicipalityBodyValid(body: MunicipalityBody): boolean {
   if (!body?.name || !body?.region || !body?.geographicalBoundary) {

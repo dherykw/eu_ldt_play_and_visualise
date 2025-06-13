@@ -1,7 +1,7 @@
 import { IncomingMessage, ServerResponse } from 'http';
 import { TokenIndexer } from 'morgan';
 import { v4 as uuidv4 } from 'uuid';
-import { LogEntry, LogEventDetails } from '../../types/logger.types';
+import { LogEntry, LogEventDetails } from '../../types/logger.types.js';
 
 const allowedSeverityLogLevels = process.env.LOG_LEVEL
   ? process.env.LOG_LEVEL.split(',').map((level) => level.trim().toUpperCase())

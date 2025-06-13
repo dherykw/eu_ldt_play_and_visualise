@@ -109,6 +109,36 @@ const foreignKeyDefinitions: ForeignKeyDefinition[] = [
     'source_configuration_source_type_fk',
     'source_type'
   ),
+  createForeignKeyConfig(
+    'assets_changes',
+    ['action'],
+    'fk_assets_changes_action',
+    'actions_type'
+  ),
+  createForeignKeyConfig(
+    'assets_changes',
+    ['main_asset_id'],
+    'fk_assets_changes_main_asset_id',
+    'assets'
+  ),
+  createForeignKeyConfig(
+    'assets_lineages',
+    ['relation'],
+    'fk_assets_lineages_relation',
+    'relations_type'
+  ),
+  createForeignKeyConfig(
+    'assets_lineages',
+    ['main_asset_id'],
+    'fk_assets_lineages_main_asset_id',
+    'assets'
+  ),
+  createForeignKeyConfig(
+    'assets_fields',
+    ['asset_change_id'],
+    'fk_assets_fields_asset_change_id',
+    'assets_changes'
+  ),
 ];
 
 export async function up({ context }: { context: QueryInterface }) {

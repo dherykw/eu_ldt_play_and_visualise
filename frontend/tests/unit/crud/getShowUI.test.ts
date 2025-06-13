@@ -1,5 +1,5 @@
-import { getShowUI, ShowUiFlags } from '../../../src/hooks/getShowUI';
-import { CRUD_STATE as CS } from '../../../src/hooks/crudReducer';
+import { getShowUI, ShowUiFlags } from '../../../src/crud/getShowUI';
+import { CRUD_STATE as CS } from '../../../src/crud/crudReducer';
 
 describe('getShowUI', () => {
   const allFlagsFalse: ShowUiFlags = {

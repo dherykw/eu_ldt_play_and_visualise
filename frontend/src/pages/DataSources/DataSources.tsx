@@ -18,8 +18,8 @@ import {
   shouldReload,
   getNotifications,
   getErrSnack,
-} from '../../hooks/crud.utils';
-import { getShowUI } from '../../hooks/getShowUI';
+} from '../../crud/crud.utils';
+import { getShowUI } from '../../crud/getShowUI';
 import { useBreadcrumb } from '../../context/BreadcrumbContext';
 import { BREADCRUMBS } from '../../config/routes.const';
 import PageHeader from '../../components/Pages/PageHeader';
@@ -40,7 +40,7 @@ import {
   CRUD_ACTION_TYPE as CAT,
   CrudAction,
   CrudState,
-} from '../../hooks/crudReducer';
+} from '../../crud/crudReducer';
 import PVSnackbar, { PVSnackbarProps } from '../../components/PVSnackbar/PVSnackbar';
 import { IFilter } from '../../config/interfaces';
 import { ApiServiceContext } from '../../context/ApiServiceContext';

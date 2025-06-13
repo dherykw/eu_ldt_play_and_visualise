@@ -29,7 +29,7 @@ import useMutate from '../../hooks/useMutate';
 import PVConfirmDelete from '../../components/Forms/PVConfirmDelete';
 import { DataSourceModel as DSModel } from '../../models/datasources.model';
 import DataSourceFilters from './DataSourceFilters';
-import DataList from './DataList';
+import DataList from './DataSourceList';
 import EmptyState from '../../components/Pages/NoRecords';
 import DataSourceMutations from './DataSourceMutations';
 import { DataSourceFormData as DSFormData } from './DataSourceForm';

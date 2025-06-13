@@ -107,4 +107,15 @@ describe('AppConfigContext', () => {
     expect(getByTestId('config')).toHaveTextContent(mockConfig.apiBaseUrl);
     expect(getByTestId('another-config')).toHaveTextContent(mockConfig.apiBaseUrl);
   });
+
+  it('should throw an error if useAppConfigContext is used outside AppConfigProvider', () => {
+    function TestComponentWrapper() {
+      useAppConfigContext();
+      return null;
+    }
+
+    expect(() => render(<TestComponentWrapper />)).toThrow(
+      'useAppConfigContext must be used within an AppConfigProvider',
+    );
+  });
 });

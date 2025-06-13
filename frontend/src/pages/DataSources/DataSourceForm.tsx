@@ -3,7 +3,7 @@ import { Accordion, AccordionSummary, Box, Typography } from '@mui/material';
 import React, { useEffect, useContext } from 'react';
 import { Control, SubmitHandler, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import ControlledTextField from '../../components/Forms/ControlledTextField';
+import ControlledTextField from '../../components/Forms/PVTextField';
 import FormButtons from '../../components/Forms/FormButtons';
 import { FormComponentRenderProps } from '../../components/Forms/FormManager';
 import PVSelect from '../../components/Forms/PVSelect';

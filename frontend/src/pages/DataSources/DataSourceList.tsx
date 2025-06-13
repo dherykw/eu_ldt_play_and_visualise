@@ -5,13 +5,13 @@ import GenericDataGrid from '../../components/PVDataGrid/PVDataGrid';
 import PVActionsMenu from '../../components/PVDataGrid/PVActionsMenu';
 import { DataSourceModel } from '../../models/datasources.model';
 
-interface DataListProps {
+interface DataSourceListProps {
   data: DataSourceModel[] | undefined;
   onEdit?: (record: DataSourceModel) => void;
   onRemove?: (record: DataSourceModel) => void;
 }
 
-function DataList({ data, onEdit, onRemove }: DataListProps) {
+function DataSourceList({ data, onEdit, onRemove }: DataSourceListProps) {
   const columns: GridColDef<DataSourceModel>[] = [
     {
       field: 'name',
@@ -22,11 +22,10 @@ function DataList({ data, onEdit, onRemove }: DataListProps) {
     },
     {
       field: 'actions',
-      renderHeader: () => null, // Correcto para no renderizar contenido
+      renderHeader: () => null,
       sortable: false,
       filterable: false,
       disableColumnMenu: true,
-      // width: 10, // Es importante definir un ancho
       renderCell: (params) => (
         <>
           <IconButton aria-label="view">
@@ -50,9 +49,9 @@ function DataList({ data, onEdit, onRemove }: DataListProps) {
   );
 }
 
-DataList.defaultProps = {
+DataSourceList.defaultProps = {
   onEdit: undefined,
   onRemove: undefined,
 };
 
-export default DataList;
+export default DataSourceList;

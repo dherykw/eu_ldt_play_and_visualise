@@ -1,4 +1,5 @@
 import Fastify, { FastifyInstance } from 'fastify';
+import { escape } from 'lodash';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import * as controller from '../../../src/controllers/datasource.controller';
 import authPlugin from '../../../src/plugins/auth';
@@ -57,13 +58,14 @@ vi.mock('../../../src/controllers/datasource.controller', () => {
       return res.code(204).send();
     }),
     getDataSourceByName: vi.fn((req, res) => {
+      const name = escape(req.params.name);
       console.log(
         'getDataSourceByName mock called with name:',
-        req.params.name
+        name
       );
       return res.send({
         id: '123e4567-e89b-12d3-a456-426614174000',
-        name: req.params.name,
+        name: name,
         sourceConfiguration: { type: 'EXTERNAL', url: 'https://example.com' },
         securityConfiguration: {
           type: 'EXTERNAL_OAUTH2',
@@ -122,9 +124,7 @@ describe('datasourceRoutes', () => {
     });
 
     app = buildTestApp(['Admin']);
-    console.log('antes ready');
     await app.ready();
-    console.log('despues ready');
   });
 
   afterAll(async () => {

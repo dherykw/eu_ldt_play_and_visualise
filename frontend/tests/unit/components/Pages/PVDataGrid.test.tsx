@@ -36,7 +36,6 @@
 //   });
 // });
 
-
 // import type { GridColDef } from '@mui/x-data-grid';
 // import { render, screen } from '@testing-library/react';
 // import GenericDataGrid from '../../../../src/components/PVDataGrid/PVDataGrid';
@@ -92,7 +91,6 @@
 //   });
 // });
 
-
 import type { GridColDef } from '@mui/x-data-grid';
 import { render, screen } from '@testing-library/react';
 import GenericDataGrid from '../../../../src/components/PVDataGrid/PVDataGrid';
@@ -120,8 +118,8 @@ describe('GenericDataGrid', () => {
         columns={testColumns}
         pageSize={5}
         checkboxSelection={false}
-        disableRowSelectionOnClick={true}
-      />
+        disableRowSelectionOnClick
+      />,
     );
 
     expect(screen.getByText('ID')).toBeInTheDocument();
@@ -139,7 +137,7 @@ describe('GenericDataGrid', () => {
           { field: 'name', headerName: 'Name', flex: 1 },
         ]}
         // No pageSize, checkboxSelection, or disableRowSelectionOnClick
-      />
+      />,
     );
 
     expect(screen.getByText('Sample Name')).toBeInTheDocument();

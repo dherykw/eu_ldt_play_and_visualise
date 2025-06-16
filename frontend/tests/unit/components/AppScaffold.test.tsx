@@ -3,6 +3,7 @@ import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import AppScaffold from '../../../src/components/AppScaffold/AppScaffold.tsx';
 import { Routes, Route } from 'react-router-dom';
+import { AppConfigProvider } from '../../../src/context/AppConfigContext';
 
 jest.mock(
   '../../../src/components/Toolbar/Toolbar',
@@ -44,7 +45,9 @@ describe('AppScaffold component', () => {
   it('renders without crashing and displays main sections', () => {
     render(
       <MemoryRouter>
-        <AppScaffold />
+        <AppConfigProvider>
+          <AppScaffold />
+        </AppConfigProvider>
       </MemoryRouter>
     );
 
@@ -59,7 +62,9 @@ describe('AppScaffold component', () => {
   it('attaches mainContentRef to the app-scaffold-container and executes setTimeout', () => {
     render(
       <MemoryRouter>
-        <AppScaffold />
+        <AppConfigProvider>
+          <AppScaffold />
+        </AppConfigProvider>
       </MemoryRouter>
     );
 
@@ -87,10 +92,12 @@ describe('AppScaffold component', () => {
 
     render(
       <MemoryRouter initialEntries={['/test']}>
-        <AppScaffold />
-        <Routes>
-          <Route path="/test" element={<MockDataSources />} />
-        </Routes>
+        <AppConfigProvider>
+          <AppScaffold />
+          <Routes>
+            <Route path="/test" element={<MockDataSources />} />
+          </Routes>
+        </AppConfigProvider>
       </MemoryRouter>
     );
 

@@ -1,41 +1,46 @@
 import React from 'react';
 import { DataSourceModel } from '../../models/datasources.model';
-import FormManager from '../../components/Forms/FormManager';
 import { DataSourceFormAdapter, DataSourceFormData as DSFormData } from './DataSourceForm';
+import Mutations from '../../components/Forms/Mutations'; // Import the new generic Mutations component
 
-interface MutationsProps {
+interface DataSourceMutationsProps {
   recordToManage?: DataSourceModel;
   onFormSubmit: (formData: DSFormData) => Promise<void> | void;
   onClosePanel: () => void;
   isParentLoading?: boolean;
   onFormChange?: (formData: DSFormData) => void;
+  isFormOpen: boolean;
 }
 
-function Mutations({
+function DataSourceMutations({
   recordToManage,
   onFormSubmit,
   onClosePanel,
   isParentLoading,
   onFormChange,
-}: MutationsProps): React.ReactElement {
+  isFormOpen,
+}: DataSourceMutationsProps): React.ReactElement {
   const handleSubmission = (formData: DSFormData): Promise<void> | void => onFormSubmit(formData);
+
+  const isOpen = isFormOpen;
+
   return (
-    <FormManager<DSFormData, DataSourceModel | undefined>
+    <Mutations<DSFormData, DataSourceModel>
       FormComponent={DataSourceFormAdapter}
       initialData={recordToManage}
       onSubmit={handleSubmission}
       isLoading={isParentLoading || false}
-      isOpen
+      isOpen={isOpen}
       onRequestClose={onClosePanel}
       onChange={onFormChange}
     />
   );
 }
 
-Mutations.defaultProps = {
+DataSourceMutations.defaultProps = {
   recordToManage: undefined,
   isParentLoading: false,
   onFormChange: () => {},
 };
 
-export default Mutations;
+export default DataSourceMutations;

@@ -37,6 +37,7 @@ export interface DataSourceBody {
 
 export interface DataSourceParams {
   dataSourceId: string;
+  name?: string;
 }
 
 export interface DataSourceRoute extends RouteGenericInterface {

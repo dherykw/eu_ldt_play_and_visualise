@@ -1,6 +1,6 @@
 swagger: '2.0'
 info:
-  version: 9.5.1
+  version: 9.5.0
   title: '@fastify/swagger'
 definitions: {}
 paths:
@@ -1075,6 +1075,8 @@ paths:
                 type: string
               details:
                 type: string
+              message:
+                type: string
             required:
               - error
         '404':
@@ -1086,6 +1088,8 @@ paths:
                 type: string
               details:
                 type: string
+              message:
+                type: string
             required:
               - error
         '500':
@@ -1096,6 +1100,8 @@ paths:
               error:
                 type: string
               details:
+                type: string
+              message:
                 type: string
             required:
               - error
@@ -1136,6 +1142,8 @@ paths:
                 type: string
               details:
                 type: string
+              message:
+                type: string
             required:
               - error
         '404':
@@ -1146,6 +1154,8 @@ paths:
               error:
                 type: string
               details:
+                type: string
+              message:
                 type: string
             required:
               - error
@@ -1158,23 +1168,71 @@ paths:
                 type: string
               details:
                 type: string
+              message:
+                type: string
             required:
               - error
-  /api/dataSources/hola/{name}:
-    get:
-      summary: Get a data source by name
-      description: >-
-        Returns a specific data source by searching for its name, ignoring case
-        and accents
+    put:
+      summary: Update a data source
+      description: Updates an existing data source by its ID
       tags:
         - DataSources
       parameters:
+        - name: body
+          in: body
+          schema:
+            type: object
+            properties:
+              name:
+                type: string
+                minLength: 1
+                description: Name of the data source
+              sourceConfiguration:
+                type: object
+                required:
+                  - type
+                  - url
+                properties:
+                  type:
+                    type: string
+                    enum:
+                      - EU_LDT_DATA_PLATFORM
+                      - EU_LDT_USE_CASES_&_SCENARIOS
+                      - EXTERNAL
+                    description: Type of the data source
+                  url:
+                    type: string
+                    format: uri
+                    description: URL of the data source
+              securityConfiguration:
+                type: object
+                required:
+                  - type
+                  - clientId
+                  - clientSecret
+                properties:
+                  type:
+                    type: string
+                    enum:
+                      - EU_LDT_IDENTITY_MANAGEMENT
+                      - EXTERNAL_OAUTH2
+                    description: Type of security configuration
+                  authServer:
+                    type: string
+                    format: uri
+                    description: URL of the authentication server
+                  clientId:
+                    type: string
+                    description: Client ID for authentication
+                  clientSecret:
+                    type: string
+                    description: Client secret for authentication
         - type: string
-          minLength: 1
-          description: Name of the data source to search for
+          format: uuid
+          description: ID of the data source to update
           required: true
           in: path
-          name: name
+          name: dataSourceId
       responses:
         '200':
           description: Default Response
@@ -1226,6 +1284,19 @@ paths:
                   clientSecret:
                     type: string
                     description: Client secret for authentication
+        '400':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+              message:
+                type: string
+            required:
+              - error
         '404':
           description: Default Response
           schema:
@@ -1234,6 +1305,8 @@ paths:
               error:
                 type: string
               details:
+                type: string
+              message:
                 type: string
             required:
               - error
@@ -1245,6 +1318,102 @@ paths:
               error:
                 type: string
               details:
+                type: string
+              message:
+                type: string
+            required:
+              - error
+  /api/dataSources/name/{name}:
+    get:
+      summary: Get a data source by name
+      description: >-
+        Returns a specific data source by searching for its name, ignoring case
+        and accents
+      tags:
+        - DataSources
+      parameters:
+        - type: string
+          minLength: 1
+          description: Name of the data source to search for
+          required: true
+          in: path
+          name: name
+      responses:
+        '200':
+          description: Default Response
+          schema:
+            type: array
+            items:
+              type: object
+              properties:
+                id:
+                  type: string
+                  format: uuid
+                name:
+                  type: string
+                sourceConfiguration:
+                  type: object
+                  required:
+                    - type
+                    - url
+                  properties:
+                    type:
+                      type: string
+                      enum:
+                        - EU_LDT_DATA_PLATFORM
+                        - EU_LDT_USE_CASES_&_SCENARIOS
+                        - EXTERNAL
+                      description: Type of the data source
+                    url:
+                      type: string
+                      format: uri
+                      description: URL of the data source
+                securityConfiguration:
+                  type: object
+                  required:
+                    - type
+                    - clientId
+                    - clientSecret
+                  properties:
+                    type:
+                      type: string
+                      enum:
+                        - EU_LDT_IDENTITY_MANAGEMENT
+                        - EXTERNAL_OAUTH2
+                      description: Type of security configuration
+                    authServer:
+                      type: string
+                      format: uri
+                      description: URL of the authentication server
+                    clientId:
+                      type: string
+                      description: Client ID for authentication
+                    clientSecret:
+                      type: string
+                      description: Client secret for authentication
+        '400':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+              message:
+                type: string
+            required:
+              - error
+        '500':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+              message:
                 type: string
             required:
               - error

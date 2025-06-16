@@ -37,6 +37,7 @@ export default function GenericDataGrid<T extends GridValidRowModel>(
         pageSizeOptions={[pageSize]}
         checkboxSelection={checkboxSelection}
         disableRowSelectionOnClick={disableRowSelectionOnClick}
+        disableColumnResize
       />
     </Box>
   );

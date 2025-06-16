@@ -1,9 +1,10 @@
-import { authRoutes } from '@routes/auth.routes.js';
-import { CookiesRoutes } from '@routes/cookies.routes.js';
-import { healthCheckRoutes } from '@routes/health-check.routes.js';
+import ajvErrors from 'ajv-errors';
 import fastify from 'fastify';
 import fs from 'fs';
 import yaml from 'js-yaml';
+import { authRoutes } from '@routes/auth.routes.js';
+import { CookiesRoutes } from '@routes/cookies.routes.js';
+import { healthCheckRoutes } from '@routes/health-check.routes.js';
 import { municipalitiesRoutes } from '@routes/municipality.routes.js';
 import { CookiesPolicyRoutes } from '@routes/cookies-policy.routes.js';
 import { datasourceRoutes } from '@routes/datasource.routes.js';
@@ -20,6 +21,13 @@ const server = fastify({
         ignore: 'pid,hostname',
       },
     },
+  },
+  ajv: {
+    customOptions: {
+      allErrors: true,
+      strict: false,
+    },
+    plugins: [ajvErrors],
   },
 });
 

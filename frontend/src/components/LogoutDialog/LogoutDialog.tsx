@@ -1,5 +1,8 @@
+import { useContext } from 'react';
 import { logout, redirectToLogin } from '../../services/auth.service';
 import PVDialog from '../PVDialog/PVDialog';
+import { ApiServiceContext } from '../../context/ApiServiceContext';
+import { useAppConfigContext } from '../../context/AppConfigContext';
 
 interface Props {
   open: boolean;
@@ -7,9 +10,14 @@ interface Props {
 }
 
 const LogoutDialog = function LogoutDialog({ open, handleClose }: Props) {
+  const apiService = useContext(ApiServiceContext);
+  const { config } = useAppConfigContext();
+
   const handleLogout = async () => {
-    await logout();
-    redirectToLogin();
+    if (apiService && config) {
+      await logout(apiService);
+      redirectToLogin(config.apiBaseUrl);
+    }
   };
 
   return (

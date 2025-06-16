@@ -39,4 +39,4 @@ function useActiveSession() {
   return context;
 }
 
-export { ActiveSessionProvider, useActiveSession };
+export { ActiveSessionProvider, useActiveSession, ActiveSessionContext };

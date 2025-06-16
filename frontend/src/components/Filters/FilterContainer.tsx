@@ -1,15 +1,16 @@
 import React, { useEffect } from 'react';
 import { Button, Stack } from '@mui/material';
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
+import { IFilter } from '../../config/interfaces';
 
-interface FilterContainerProps<TFilters extends object> {
+interface FilterContainerProps {
   children: React.ReactNode;
   onRemoveAllFilters: () => void;
-  currentFilterValues: TFilters; // Usa el tipo genérico
-  onFiltersChange: (filters: TFilters) => void;
+  currentFilterValues: IFilter[];
+  onFiltersChange: (filters: IFilter[]) => void;
 }
 
-function FilterContainer<TFilters extends object>(props: FilterContainerProps<TFilters>) {
+function FilterContainer(props: FilterContainerProps) {
   const { children, onRemoveAllFilters, currentFilterValues, onFiltersChange } = props;
 
   useEffect(() => {

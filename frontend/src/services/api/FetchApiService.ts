@@ -1,4 +1,4 @@
-import { IApiService, GetAllParams, CustomError } from './IApiService';
+import { IApiService, GetAllParams, CustomError, HttpMethod } from './IApiService';
 
 class FetchApiService implements IApiService {
   baseURL: string;
@@ -6,14 +6,23 @@ class FetchApiService implements IApiService {
   private readonly errorMessage: string = 'An error occurred';
 
   constructor(baseURL: string) {
-    this.baseURL = baseURL;
+    this.baseURL = baseURL.endsWith('/') ? baseURL.slice(0, -1) : baseURL;
   }
 
   async getAll<T>(resourceName: string, params?: GetAllParams): Promise<T[]> {
-    const url = new URL(`${this.baseURL}/${resourceName}`);
+    const cleanedResourceName = resourceName.startsWith('/') ? resourceName.slice(1) : resourceName;
+    const url = new URL(`${this.baseURL}/${cleanedResourceName}`);
     if (params) {
+      // Handle filters specifically
+      if (params.filters) {
+        url.searchParams.append('filters', JSON.stringify(params.filters));
+      }
+
+      // Handle all other parameters
       Object.keys(params).forEach((key) => {
-        url.searchParams.append(key, String(params[key as keyof typeof params]));
+        if (key !== 'filters') {
+          url.searchParams.append(key, String(params[key as keyof typeof params]));
+        }
       });
     }
     const response = await fetch(url.toString(), { credentials: 'include' });
@@ -25,7 +34,8 @@ class FetchApiService implements IApiService {
   }
 
   async create<T, R>(resourceName: string, data: T): Promise<R> {
-    const url = `${this.baseURL}/${resourceName}`;
+    const cleanedResourceName = resourceName.startsWith('/') ? resourceName.slice(1) : resourceName;
+    const url = `${this.baseURL}/${cleanedResourceName}`;
     const response = await fetch(url, {
       method: 'POST',
       headers: {
@@ -42,7 +52,8 @@ class FetchApiService implements IApiService {
   }
 
   async update<T, R>(resourceName: string, id: string, data: T): Promise<R> {
-    const url = `${this.baseURL}/${resourceName}/${id}`;
+    const cleanedResourceName = resourceName.startsWith('/') ? resourceName.slice(1) : resourceName;
+    const url = `${this.baseURL}/${cleanedResourceName}/${id}`;
     const response = await fetch(url, {
       method: 'PUT',
       headers: {
@@ -59,7 +70,8 @@ class FetchApiService implements IApiService {
   }
 
   async delete(resourceName: string, id: string): Promise<void> {
-    const url = `${this.baseURL}/${resourceName}/${id}`;
+    const cleanedResourceName = resourceName.startsWith('/') ? resourceName.slice(1) : resourceName;
+    const url = `${this.baseURL}/${cleanedResourceName}/${id}`;
     const response = await fetch(url, {
       method: 'DELETE',
       credentials: 'include',
@@ -67,7 +79,26 @@ class FetchApiService implements IApiService {
     await this.handleResponse<void>(response);
   }
 
-  private async handleResponse<R>(response: Response): Promise<R | undefined> {
+  async request<T>(resourceName: string, method: HttpMethod, options?: RequestInit): Promise<T> {
+    const cleanedResourceName = resourceName.startsWith('/') ? resourceName.slice(1) : resourceName;
+    const url = `${this.baseURL}/${cleanedResourceName}`;
+    const response = await fetch(url, {
+      method,
+      credentials: 'include',
+      ...options,
+      headers: {
+        'Content-Type': 'application/json',
+        ...options?.headers,
+      },
+    });
+    const responseBody = await this.handleResponse<T>(response);
+    if (responseBody === undefined) {
+      throw new CustomError('Expected response body but received none', 'NO_CONTENT_ERROR');
+    }
+    return responseBody;
+  }
+
+  public async handleResponse<R>(response: Response): Promise<R | undefined> {
     if (response.status === 204) {
       return undefined; // No content to parse for 204 No Content
     }

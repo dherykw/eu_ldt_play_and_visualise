@@ -12,6 +12,7 @@ interface ActionButtonProps {
   startIcon?: ReactNode;
   endIcon?: ReactNode;
   disabled?: boolean;
+  sx?: SxProps<Theme>;
 }
 
 interface PageHeaderProps {
@@ -62,16 +63,33 @@ const PageHeader = function pageHeader({
           {/* Action Buttons - Renders if actions array has items */}
           {actions.map((action) => (
             <Tooltip key={action.label} title={action.label}>
-              <Button
-                variant={action.variant || 'contained'}
-                color={action.color || 'primary'}
-                onClick={action.onClick}
-                startIcon={action.startIcon}
-                endIcon={action.endIcon}
-                disabled={action.disabled || false}
-              >
-                {action.label}
-              </Button>
+              {action.disabled ? (
+                <span>
+                  <Button
+                    variant={action.variant || 'contained'}
+                    color={action.color || 'primary'}
+                    onClick={action.onClick}
+                    startIcon={action.startIcon}
+                    endIcon={action.endIcon}
+                    disabled={action.disabled || false}
+                    sx={action.sx}
+                  >
+                    {action.label}
+                  </Button>
+                </span>
+              ) : (
+                <Button
+                  variant={action.variant || 'contained'}
+                  color={action.color || 'primary'}
+                  onClick={action.onClick}
+                  startIcon={action.startIcon}
+                  endIcon={action.endIcon}
+                  disabled={action.disabled || false}
+                  sx={action.sx}
+                >
+                  {action.label}
+                </Button>
+              )}
             </Tooltip>
           ))}
         </Stack>

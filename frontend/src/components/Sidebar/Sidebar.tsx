@@ -37,7 +37,7 @@ export const sidebarItems: SidebarItem[] = [
     translationKey: 'sidebar.layout',
     icon: WidgetsOutlinedIcon,
     testId: 'layout_sidebar_link',
-    requiredRoles: ['User', 'Admin'],
+    requiredRoles: ['Admin'],
   },
   {
     to: '/apps',
@@ -51,14 +51,14 @@ export const sidebarItems: SidebarItem[] = [
     translationKey: 'sidebar.assets',
     icon: AddChartOutlinedIcon,
     testId: 'assets_sidebar_link',
-    requiredRoles: ['User', 'Admin'],
+    requiredRoles: ['Admin'],
   },
   {
     to: '/log-revision',
     translationKey: 'sidebar.log_revision',
     icon: ViewInArOutlinedIcon,
     testId: 'log_revision_sidebar_link',
-    requiredRoles: ['User', 'Admin'],
+    requiredRoles: ['Admin'],
   },
 ];
 

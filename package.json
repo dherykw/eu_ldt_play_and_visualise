@@ -34,5 +34,16 @@
   },
   "devDependencies": {
     "husky": "^9.1.7"
+  },
+  "lint-staged": {
+    "frontend/**/*.{js,jsx,ts,tsx,json,scss,css}": [
+      "npm run lint --workspace=frontend",
+      "npm run tests --workspace=frontend",
+      "npm run i18n:check"
+    ],
+    "backend/**/*.{js,ts,json}": [
+      "npm run lint --workspace=backend",
+      "npm run tests --workspace=backend"
+    ]
   }
 }

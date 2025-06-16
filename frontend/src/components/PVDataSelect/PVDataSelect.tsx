@@ -8,15 +8,14 @@ import {
   RegisterOptions,
 } from 'react-hook-form';
 import useList from '../../hooks/useList';
-import FetchApiService from '../../services/api/FetchApiService';
 import PVAutocomplete from '../PVAutocomplete/PVAutocomplete';
+import { useApiService } from '../../context/ApiServiceContext';
 
 interface Option {
   id: string | number;
   [key: string]: unknown;
 }
 
-const apiService = new FetchApiService('http://localhost:3000/api'); // @todo: Get from context
 interface PVDataSelectProps<
   TF extends FieldValues,
   TN extends Path<TF> = Path<TF>,
@@ -50,6 +49,8 @@ export default function PVDataSelect<
   textFieldProps = {},
   DOMAIN,
 }: PVDataSelectProps<TF, TN, TOption>) {
+  const apiService = useApiService();
+
   const { data, loading, error, setTrigger } = useList<TOption>(apiService, DOMAIN);
 
   useEffect(() => {

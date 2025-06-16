@@ -1,41 +1,34 @@
-import API_URL from '../config/config.const';
-import UnauthorizedError from '../exceptions/UnauthorizedException';
 import { User } from '../models/user.model';
+import { IApiService } from './api/IApiService'; // New import
 
-export async function isAuthenticated(): Promise<User> {
-  const response = await fetch(`${API_URL}/getUser`, { credentials: 'include' });
-
-  if (response.status === 401) {
-    throw new UnauthorizedError();
-  }
-
-  if (!response.ok) {
-    throw new Error(`HTTP error: ${response.status}`);
-  }
-
-  return response.json();
+export async function isAuthenticated(apiService: IApiService): Promise<User> {
+  // Use apiService.request for GET requests
+  const user = await apiService.request<User>('/getUser', 'GET', { credentials: 'include' });
+  // Assuming apiService.request handles !response.ok and throws appropriate errors
+  return user;
 }
 
-export async function redirectToLogin(): Promise<void> {
-  window.location.href = `${API_URL}/auth/login-url`;
+export function redirectToLogin(apiBaseUrl: string): void {
+  window.location.href = `${apiBaseUrl}/auth/login-url`;
 }
 
-export const refreshTokens = async (): Promise<void> => {
-  const response = await fetch(`${API_URL}/auth/refresh-token`, {
-    method: 'POST',
+export const refreshTokens = async (apiService: IApiService): Promise<void> => {
+  await apiService.request('/auth/refresh-token', 'POST', {
     credentials: 'include',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({}), // Send an empty JSON object as body
   });
-
-  if (!response.ok) {
-    throw new Error(`HTTP error: ${response.status}`);
-  }
-
-  return response.json();
 };
 
-export async function logout(): Promise<string> {
-  return fetch(`${API_URL}/auth/logout`, {
-    method: 'POST',
+export async function logout(apiService: IApiService): Promise<string> {
+  // Use apiService.request for POST requests
+  return apiService.request<string>('/auth/logout', 'POST', {
     credentials: 'include',
-  }).then((res) => res.text());
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({}), // Send an empty JSON object as body
+  });
 }

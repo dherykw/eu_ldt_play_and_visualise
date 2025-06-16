@@ -9,7 +9,7 @@ services:
     ports:
       - "5433:5432"
     volumes:
-      - ./volumes/postgres:/var/lib/postgresql/data
+      - postgres_data:/var/lib/postgresql/data
   play_and_visualise_backend:
     build:
       context: ./backend
@@ -29,3 +29,5 @@ services:
       - "8080:8080"
     depends_on:
       - play_and_visualise_backend
+volumes:
+  postgres_data:

@@ -5,9 +5,8 @@ import SearchIcon from '@mui/icons-material/Search';
 import { SxProps, Theme } from '@mui/material/styles';
 
 interface SearchFilterFieldProps {
-  name: string;
   value: string | undefined;
-  onChange: (name: string, value: unknown) => void;
+  onChange: (value: string) => void;
   placeholder?: string;
   width?: SxProps<Theme>;
 }
@@ -16,10 +15,10 @@ const defaultWidthValue: SxProps<Theme> = { xs: '100%', sm: 300, md: 350 };
 
 function SearchFilterField(props: SearchFilterFieldProps) {
   const { t } = useTranslation();
-  const { value, onChange, placeholder, width = defaultWidthValue, name } = props;
+  const { value, onChange, placeholder, width = defaultWidthValue } = props;
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    onChange(name, e.target.value);
+    onChange(e.target.value);
   };
 
   return (

@@ -1,11 +1,16 @@
+import { IFilter } from '../../config/interfaces';
+
 export interface GetAllParams {
-  limit?: number;
+  filters?: IFilter[];
+  [key: string]: string | number | boolean | IFilter[] | undefined;
 }
 
 export interface ErrorType {
   code: string;
   message: string;
 }
+
+export type HttpMethod = 'GET' | 'POST' | 'PUT' | 'DELETE' | 'PATCH' | 'HEAD' | 'OPTIONS';
 
 export class CustomError extends Error implements ErrorType {
   code: string;
@@ -24,4 +29,5 @@ export interface IApiService {
   create<T, R>(resourceName: string, data: T): Promise<R>;
   update<T, R>(resourceName: string, id: string, data: T): Promise<R>;
   delete(resourceName: string, id: string): Promise<void>;
+  request<T>(resourceName: string, method: string, options?: RequestInit): Promise<T>;
 }

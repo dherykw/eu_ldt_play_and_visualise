@@ -3,6 +3,8 @@ import userEvent from '@testing-library/user-event';
 import { Control, FieldValues, useForm } from 'react-hook-form';
 import PVDataSelect from '../../../src/components/PVDataSelect/PVDataSelect';
 import * as useListModule from '../../../src/hooks/useList';
+import { ApiServiceContext } from '../../../src/context/ApiServiceContext';
+import { IApiService } from '../../../src/services/api/IApiService';
 
 const mockData = [
   { id: 1, name: 'Option 1', category: 'A' },
@@ -20,14 +22,27 @@ jest.spyOn(useListModule, 'default').mockReturnValue({
   },
 });
 
-// Test wrapper to provide form context
+// Mock ApiService
+const mockApiService: IApiService = {
+  getAll: jest.fn(),
+  create: jest.fn(),
+  update: jest.fn(),
+  delete: jest.fn(),
+  request: jest.fn(),
+};
+
+// Test wrapper to provide form context and ApiServiceContext
 interface TestWrapperProps {
   children: (methods: ReturnType<typeof useForm>) => React.ReactNode;
 }
 
 function TestWrapper({ children }: TestWrapperProps) {
   const methods = useForm();
-  return <>{children(methods)}</>;
+  return (
+    <ApiServiceContext.Provider value={mockApiService}>
+      {children(methods)}
+    </ApiServiceContext.Provider>
+  );
 }
 
 describe('PVDataSelect Component', () => {

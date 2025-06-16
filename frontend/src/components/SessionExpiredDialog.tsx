@@ -1,13 +1,19 @@
 import { redirectToLogin } from '../services/auth.service';
 import PVDialog from './PVDialog/PVDialog';
 
+import { useAppConfigContext } from '../context/AppConfigContext';
+
 interface SessionExpiredDialogProps {
   open: boolean;
 }
 
 function SessionExpiredDialog({ open }: SessionExpiredDialogProps) {
+  const { config } = useAppConfigContext();
+
   const handleLoginRedirect = () => {
-    redirectToLogin();
+    if (config) {
+      redirectToLogin(config.apiBaseUrl);
+    }
   };
 
   return (

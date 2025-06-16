@@ -453,3 +453,7 @@
 
 **/test-results
 **/.features-gen
+
+# Exclude IDE and editor directories
+/.idea/
+/.vscode/

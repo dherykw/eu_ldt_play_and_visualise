@@ -6,6 +6,7 @@ import {
   getDataSourceByIdService,
   getDataSourceByNameService,
   listDataSourcesService,
+  updateDataSourceService,
 } from '../services/data-source.service.js';
 import { DataSourceBody, DataSourceParams } from '../types/dataSource.types.js';
 import { FilterParams, FilterRoute } from '../types/filter.type.js';
@@ -139,17 +140,38 @@ export const getDataSourceByName = async (
 
     const dataSource = await getDataSourceByNameService(name);
 
-    if (!dataSource) {
-      return res.status(404).send({ error: 'Data source not found' });
-    }
-
-    return res.status(200).send(dataSource);
+    return res.status(200).send(dataSource ? [dataSource] : []);
   } catch (error) {
     if (error instanceof Error && error.message === 'Name is required') {
       return res.status(400).send({ error: error.message });
     }
     return res.status(500).send({
       error: 'Error fetching data source by name',
+      details: error instanceof Error ? error.message : 'Unknown error',
+    });
+  }
+};
+
+export const updateDataSource = async (
+  req: FastifyRequest<{ Params: DataSourceParams; Body: DataSourceBody }>,
+  res: FastifyReply
+): Promise<void> => {
+  try {
+    const { dataSourceId } = req.params;
+    if (!dataSourceId) {
+      return res.status(400).send({ error: 'dataSourceId is required' });
+    }
+
+    const updated = await updateDataSourceService(dataSourceId, req.body);
+
+    if (!updated) {
+      return res.status(404).send({ error: 'Data source not found' });
+    }
+
+    return res.status(200).send(updated);
+  } catch (error) {
+    return res.status(500).send({
+      error: 'Error updating data source',
       details: error instanceof Error ? error.message : 'Unknown error',
     });
   }

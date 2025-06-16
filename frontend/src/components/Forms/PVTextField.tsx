@@ -41,7 +41,7 @@ interface Props<TF extends FieldValues, TN extends Path<TF> = Path<TF>> {
   muiProps?: ExplicitMuiProps;
 }
 
-function ControlledTextField<TF extends FieldValues, TN extends Path<TF> = Path<TF>>({
+function PVTextField<TF extends FieldValues, TN extends Path<TF> = Path<TF>>({
   name,
   control,
   label,
@@ -91,11 +91,11 @@ function ControlledTextField<TF extends FieldValues, TN extends Path<TF> = Path<
   );
 }
 
-ControlledTextField.defaultProps = {
+PVTextField.defaultProps = {
   rules: {},
   type: 'text',
   defVal: undefined, // `undefined` allows useForm's defaultValues to take precedence.
   muiProps: {},
 };
 
-export default ControlledTextField;
+export default PVTextField;

@@ -20,6 +20,14 @@
       "load_error": "Erreur lors du chargement des sources de données",
       "mutate_error": "Erreur lors de l'enregistrement de la source de données",
       "delete_error": "Erreur lors de la suppression de la source de données",
+      "errors": {
+        "nameExists": "Le nom de la source de données existe déjà"
+      },
+      "sections": {
+        "dataSourceInformation": "Informations sur la source de données",
+        "sourceConfiguration": "Configuration de la source",
+        "securityConfiguration": "Configuration de la sécurité"
+      },
       "placeholders": {
         "name": "Entrez le nom de la source de données",
         "sourceConfiguration": {

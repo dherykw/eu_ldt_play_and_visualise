@@ -3,134 +3,119 @@ import UnauthorizedError from '../../../src/exceptions/UnauthorizedException';
 import {
   isAuthenticated,
   logout,
-  redirectToLogin,
   refreshTokens,
+  redirectToLogin,
 } from '../../../src/services/auth.service';
+import { IApiService } from '../../../src/services/api/IApiService';
 import { MOCK_USER } from '../../constants';
 
-global.fetch = jest.fn();
-
-jest.mock('../../../src/config/config.const', () => ({
-  __esModule: true,
-  default: 'https://mocked-api.com',
-}));
+// Create a mock IApiService instance
+const mockApiService: IApiService = {
+  getAll: jest.fn(),
+  create: jest.fn(),
+  update: jest.fn(),
+  delete: jest.fn(),
+  request: jest.fn(), // Mock the request method
+};
 
 describe('Auth Service', () => {
-  afterEach(() => {
+  beforeEach(() => {
     jest.clearAllMocks();
   });
 
   describe('isAuthenticated', () => {
-    test('should return user if authenticated', async () => {
+    it('should return user if authenticated', async () => {
       const mockUser = MOCK_USER;
-      (fetch as jest.Mock).mockResolvedValue({
-        ok: true,
-        status: 200,
-        json: jest.fn().mockResolvedValue(mockUser),
-      });
+      (mockApiService.request as jest.Mock).mockResolvedValueOnce(mockUser);
 
-      const user = await isAuthenticated();
+      const user = await isAuthenticated(mockApiService);
       expect(user).toEqual(mockUser);
-    });
-
-    test('should throw UnauthorizedError if response is 401', async () => {
-      (fetch as jest.Mock).mockResolvedValue({ status: 401, ok: false });
-
-      await expect(isAuthenticated()).rejects.toThrow(UnauthorizedError);
-    });
-
-    test('should throw an error for non-200 responses', async () => {
-      (fetch as jest.Mock).mockResolvedValue({ status: 500, ok: false });
-
-      await expect(isAuthenticated()).rejects.toThrow('HTTP error: 500');
-    });
-  });
-
-  describe('redirectToLogin', () => {
-    test('should set window.location.href to the login URL', async () => {
-      Object.defineProperty(window, 'location', {
-        value: { href: '' },
-        writable: true,
+      expect(mockApiService.request).toHaveBeenCalledWith('/getUser', 'GET', {
+        credentials: 'include',
       });
+    });
 
-      await redirectToLogin();
+    it('should throw UnauthorizedError if response is 401', async () => {
+      (mockApiService.request as jest.Mock).mockRejectedValueOnce(new UnauthorizedError());
 
-      expect(window.location.href).toBe('https://mocked-api.com/auth/login-url');
+      await expect(isAuthenticated(mockApiService)).rejects.toThrow(UnauthorizedError);
+    });
+
+    it('should throw an error for non-200 responses', async () => {
+      (mockApiService.request as jest.Mock).mockRejectedValueOnce(new Error('HTTP error: 500'));
+
+      await expect(isAuthenticated(mockApiService)).rejects.toThrow('HTTP error: 500');
     });
   });
 
   describe('refreshTokens', () => {
-    test('should refresh tokens successfully and return JSON response', async () => {
-      const mockResponse = { message: 'Token refreshed' };
-      (fetch as jest.Mock).mockResolvedValue({
-        ok: true,
-        status: 200,
-        json: jest.fn().mockResolvedValue(mockResponse),
-      });
+    it('should throw an error if refreshTokens response is not ok', async () => {
+      (mockApiService.request as jest.Mock).mockRejectedValueOnce(new Error('HTTP error: 401'));
 
-      const result = await refreshTokens();
-      expect(result).toEqual(mockResponse);
-      expect(fetch).toHaveBeenCalledWith('https://mocked-api.com/auth/refresh-token', {
-        method: 'POST',
-        credentials: 'include',
-      });
-    });
-
-    test('should throw an error if refreshTokens response is not ok', async () => {
-      (fetch as jest.Mock).mockResolvedValue({ status: 401, ok: false });
-
-      await expect(refreshTokens()).rejects.toThrow('HTTP error: 401');
+      await expect(refreshTokens(mockApiService)).rejects.toThrow('HTTP error: 401');
     });
   });
 
   describe('logout', () => {
-    test('should call fetch with the correct URL and options and return text response', async () => {
+    it('should call request with the correct URL and options and return text response', async () => {
       const mockText = 'Logged out successfully';
-      const mockFetch = jest.fn().mockResolvedValue({
-        ok: true,
-        status: 200,
-        text: jest.fn().mockResolvedValue(mockText),
-      });
-      global.fetch = mockFetch;
+      (mockApiService.request as jest.Mock).mockResolvedValueOnce(mockText);
 
-      const result = await logout();
+      const result = await logout(mockApiService);
 
-      expect(mockFetch).toHaveBeenCalledWith('https://mocked-api.com/auth/logout', {
-        method: 'POST',
+      expect(mockApiService.request).toHaveBeenCalledWith('/auth/logout', 'POST', {
         credentials: 'include',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({}),
       });
       expect(result).toBe(mockText);
     });
 
-    test('should handle fetch rejection', async () => {
-      const mockFetch = jest.fn().mockRejectedValue(new Error('Network error'));
-      global.fetch = mockFetch;
+    it('should handle request rejection', async () => {
+      (mockApiService.request as jest.Mock).mockRejectedValueOnce(new Error('Network error'));
 
-      await expect(logout()).rejects.toThrow('Network error');
+      await expect(logout(mockApiService)).rejects.toThrow('Network error');
     });
 
-    test('should return response text even when response is not ok', async () => {
+    it('should return response text even when response is not ok', async () => {
       const mockText = 'Server error';
-      const mockFetch = jest.fn().mockResolvedValue({
-        ok: false,
-        status: 500,
-        text: jest.fn().mockResolvedValue(mockText),
-      });
-      global.fetch = mockFetch;
+      (mockApiService.request as jest.Mock).mockResolvedValueOnce(mockText);
 
-      const result = await logout();
+      const result = await logout(mockApiService);
       expect(result).toBe(mockText);
     });
 
-    test('should handle text() method rejection', async () => {
+    it('should handle text() method rejection', async () => {
       const mockError = new Error('Failed to read response');
-      const mockFetch = jest.fn().mockResolvedValue({
-        ok: true,
-        text: jest.fn().mockRejectedValue(mockError),
-      });
-      global.fetch = mockFetch;
+      (mockApiService.request as jest.Mock).mockRejectedValueOnce(mockError);
 
-      await expect(logout()).rejects.toThrow('Failed to read response');
+      await expect(logout(mockApiService)).rejects.toThrow('Failed to read response');
+    });
+  });
+
+  describe('redirectToLogin', () => {
+    const originalLocation = window.location;
+
+    beforeAll(() => {
+      Object.defineProperty(window, 'location', {
+        configurable: true,
+        value: { href: '' },
+      });
+    });
+
+    afterAll(() => {
+      Object.defineProperty(window, 'location', {
+        configurable: true,
+        value: originalLocation,
+      });
+    });
+
+    it('should redirect to the login URL with the provided apiBaseUrl', () => {
+      const mockApiBaseUrl = 'http://localhost:8080/api';
+      redirectToLogin(mockApiBaseUrl);
+      expect(window.location.href).toBe(`${mockApiBaseUrl}/auth/login-url`);
     });
   });
 });

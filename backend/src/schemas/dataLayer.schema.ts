@@ -4,7 +4,7 @@ export const configurationSchema = {
   type: 'object',
   additionalProperties: { type: 'string' },
   description: 'Configuration object for the data layer',
-  maxProperties: 250, // Aproximación para limitar VARCHAR(250)
+  maxProperties: 250,
 };
 
 export const dataTypeSchema = {
@@ -112,6 +112,29 @@ export const createDataLayerSchema: FastifySchema = {
   },
   response: {
     201: dataLayerItemSchema,
+    400: errorResponseSchema,
+    500: errorResponseSchema,
+  },
+};
+
+export const getDataLayerByIdSchema: FastifySchema = {
+  tags: ['DataLayers'],
+  summary: 'Get data layer by ID',
+  description: 'Retrieves a single data layer by its unique identifier',
+  params: {
+    type: 'object',
+    properties: {
+      dataLayerId: {
+        type: 'string',
+        format: 'uuid',
+        description: 'ID of the data layer',
+      },
+    },
+    required: ['dataLayerId'],
+  },
+
+  response: {
+    200: dataLayerItemSchema,
     400: errorResponseSchema,
     500: errorResponseSchema,
   },

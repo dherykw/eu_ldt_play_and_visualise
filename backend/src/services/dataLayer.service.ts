@@ -19,3 +19,24 @@ export async function createDataLayerService(body: any) {
 
   return toDataLayerResponse(dataLayer, scope);
 }
+
+export async function getDataLayerByIdService(dataLayerId: string) {
+  if (!dataLayerId) {
+    throw new Error('dataLayerId is required');
+  }
+
+  const dataLayer = await DataLayer.findByPk(dataLayerId, {
+    include: [
+      {
+        model: DatalayerScope,
+        as: 'scope',
+      },
+    ],
+  });
+
+  if (!dataLayer) {
+    return null;
+  }
+
+  return toDataLayerResponse(dataLayer, (dataLayer as any).scope);
+}

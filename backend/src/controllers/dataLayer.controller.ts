@@ -1,7 +1,10 @@
-import { createDataLayerService } from '@services/dataLayer.service';
+import {
+  createDataLayerService,
+  getDataLayerByIdService,
+} from '@services/dataLayer.service';
 import { FastifyReply, FastifyRequest } from 'fastify';
 import { constants as HTTP_CONSTANTS } from 'http2';
-import { DataLayerBody } from '../types/dataLayer.types';
+import { DataLayerBody, DataLayerParams } from '../types/dataLayer.types';
 
 export const createDataLayer = async (
   req: FastifyRequest<{ Body: DataLayerBody }>,
@@ -21,6 +24,36 @@ export const createDataLayer = async (
     res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
       error: 'Error creating data layer',
       details: errorMessage,
+    });
+  }
+};
+
+export const getDataLayerById = async (
+  req: FastifyRequest<{ Params: DataLayerParams }>,
+  res: FastifyReply
+): Promise<void> => {
+  try {
+    const { dataLayerId } = req.params;
+
+    if (!dataLayerId) {
+      return res
+        .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
+        .send({ error: 'dataLayerId is required' });
+    }
+
+    const dataLayer = await getDataLayerByIdService(dataLayerId);
+
+    if (!dataLayer) {
+      return res
+        .status(HTTP_CONSTANTS.HTTP_STATUS_NOT_FOUND)
+        .send({ error: 'Data layer not found' });
+    }
+
+    return res.status(HTTP_CONSTANTS.HTTP_STATUS_CREATED).send(dataLayer);
+  } catch (error) {
+    return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
+      error: 'Error retrieving data layer',
+      details: error instanceof Error ? error.message : 'Unknown error',
     });
   }
 };

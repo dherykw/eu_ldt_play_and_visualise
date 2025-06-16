@@ -5,29 +5,9 @@ import {
 } from '@services/dataLayer.service';
 import { FastifyReply, FastifyRequest } from 'fastify';
 import { constants as HTTP_CONSTANTS } from 'http2';
-import sanitizeHtml from 'sanitize-html';
 import { DataLayerBody, DataLayerParams } from '../types/dataLayer.types';
 import { FilterRoute } from '../types/filter.type';
-
-const sanitizeData = (data: any): any => {
-  if (typeof data === 'string') {
-    return sanitizeHtml(data, {
-      allowedTags: [],
-      allowedAttributes: {},
-    });
-  }
-  if (Array.isArray(data)) {
-    return data.map((item) => sanitizeData(item));
-  }
-  if (typeof data === 'object' && data !== null) {
-    const sanitizedObject: { [key: string]: any } = {};
-    Object.keys(data).forEach((key) => {
-      sanitizedObject[key] = sanitizeData(data[key]);
-    });
-    return sanitizedObject;
-  }
-  return data;
-};
+import { sanitizeResponse } from '../utils/sanitizeResponse';
 
 export const createDataLayer = async (
   req: FastifyRequest<{ Body: DataLayerBody }>,
@@ -38,10 +18,12 @@ export const createDataLayer = async (
       res.status(400).send({ error: 'Request body is required' });
       return;
     }
-    const sanitizedBody = sanitizeData(req.body);
 
-    const createdLayer = await createDataLayerService(sanitizedBody);
-    res.status(HTTP_CONSTANTS.HTTP_STATUS_CREATED).send(createdLayer);
+    const createdLayer = await createDataLayerService(req.body);
+
+    res
+      .status(HTTP_CONSTANTS.HTTP_STATUS_CREATED)
+      .send(sanitizeResponse(createdLayer));
   } catch (error) {
     const errorMessage =
       error instanceof Error ? error.message : 'Unknown error';
@@ -73,7 +55,9 @@ export const getDataLayerById = async (
         .send({ error: 'Data layer not found' });
     }
 
-    return res.status(HTTP_CONSTANTS.HTTP_STATUS_CREATED).send(dataLayer);
+    return res
+      .status(HTTP_CONSTANTS.HTTP_STATUS_CREATED)
+      .send(sanitizeResponse(dataLayer));
   } catch (error) {
     return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
       error: 'Error retrieving data layer',
@@ -101,7 +85,9 @@ export const listDataLayers = async (
     }
 
     const responses = await listDataLayersService(filters);
-    return res.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send(responses);
+    return res
+      .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
+      .send(sanitizeResponse(responses));
   } catch (error) {
     return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
       error: 'Error listing data layers',

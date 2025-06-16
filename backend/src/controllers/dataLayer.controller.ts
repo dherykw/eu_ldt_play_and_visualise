@@ -5,8 +5,29 @@ import {
 } from '@services/dataLayer.service';
 import { FastifyReply, FastifyRequest } from 'fastify';
 import { constants as HTTP_CONSTANTS } from 'http2';
+import sanitizeHtml from 'sanitize-html';
 import { DataLayerBody, DataLayerParams } from '../types/dataLayer.types';
 import { FilterRoute } from '../types/filter.type';
+
+const sanitizeData = (data: any): any => {
+  if (typeof data === 'string') {
+    return sanitizeHtml(data, {
+      allowedTags: [],
+      allowedAttributes: {},
+    });
+  }
+  if (Array.isArray(data)) {
+    return data.map((item) => sanitizeData(item));
+  }
+  if (typeof data === 'object' && data !== null) {
+    const sanitizedObject: { [key: string]: any } = {};
+    Object.keys(data).forEach((key) => {
+      sanitizedObject[key] = sanitizeData(data[key]);
+    });
+    return sanitizedObject;
+  }
+  return data;
+};
 
 export const createDataLayer = async (
   req: FastifyRequest<{ Body: DataLayerBody }>,
@@ -17,8 +38,9 @@ export const createDataLayer = async (
       res.status(400).send({ error: 'Request body is required' });
       return;
     }
+    const sanitizedBody = sanitizeData(req.body);
 
-    const createdLayer = await createDataLayerService(req.body);
+    const createdLayer = await createDataLayerService(sanitizedBody);
     res.status(HTTP_CONSTANTS.HTTP_STATUS_CREATED).send(createdLayer);
   } catch (error) {
     const errorMessage =

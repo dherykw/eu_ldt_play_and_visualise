@@ -983,30 +983,5 @@ describe('data-source.service', () => {
 
       expect(result).toEqual(updatedDataSource);
     });
-
-    // it('should update name if provided in body', async () => {
-    //   const dataSourceId = 'test-id';
-    //   const body = { name: 'Updated Name' };
-
-    //   // Mock de DataSource
-    //   vi.spyOn(DataSource, 'findByPk').mockResolvedValue({
-    //     dataValues: { id: dataSourceId },
-    //   });
-    //   vi.spyOn(DataSource, 'update').mockResolvedValue([1]);
-
-    //   // Mock getDataSourceByIdService para evitar dependencias externas
-    //   vi.spyOn(
-    //     require('../../../src/services/data-source.service'),
-    //     'getDataSourceByIdService'
-    //   ).mockResolvedValue({ id: dataSourceId, name: body.name });
-
-    //   const result = await updateDataSourceService(dataSourceId, body as any);
-
-    //   expect(DataSource.update).toHaveBeenCalledWith(
-    //     { name: body.name },
-    //     { where: { id: dataSourceId } }
-    //   );
-    //   expect(result).toEqual({ id: dataSourceId, name: body.name });
-    // });
   });
 });

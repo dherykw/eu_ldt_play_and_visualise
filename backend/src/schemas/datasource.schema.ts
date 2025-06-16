@@ -160,7 +160,7 @@ export const getDataSourceByNameSchema: FastifySchema = {
       name: {
         type: 'string',
         minLength: 1,
-        description: 'Nombre del data source a buscar',
+        description: 'Name of the data source to search for',
       },
     },
   },

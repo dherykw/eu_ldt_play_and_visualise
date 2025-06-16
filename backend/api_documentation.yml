@@ -1,6 +1,6 @@
 swagger: '2.0'
 info:
-  version: 9.5.1
+  version: 9.5.0
   title: '@fastify/swagger'
 definitions: {}
 paths:
@@ -1334,7 +1334,7 @@ paths:
       parameters:
         - type: string
           minLength: 1
-          description: Nombre del data source a buscar
+          description: Name of the data source to search for
           required: true
           in: path
           name: name

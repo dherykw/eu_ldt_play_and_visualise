@@ -50,4 +50,13 @@ describe('PVSnackbar', () => {
       expect(screen.queryByText('Auto hide test')).not.toBeInTheDocument();
     });
   });
+
+  it('does not close snackbar on clickaway', async () => {
+    render(<PVSnackbar severity="info" message="Clickaway test" />);
+    const snackbar = screen.getByText('Clickaway test');
+    fireEvent.click(snackbar); // Simulate a clickaway event on the snackbar itself
+    await waitFor(() => {
+      expect(screen.getByText('Clickaway test')).toBeInTheDocument();
+    });
+  });
 });

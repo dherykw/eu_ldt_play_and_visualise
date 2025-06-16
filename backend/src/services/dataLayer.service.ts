@@ -1,5 +1,6 @@
 import { DataLayer } from '@models/dataLayer.model';
 import { DatalayerScope } from '../models/dataLayerScope.model';
+import { buildQuery } from '../utils/buildQueryFilter';
 import { toDataLayerResponse } from '../utils/datalayer.mapper';
 
 export async function createDataLayerService(body: any) {
@@ -39,4 +40,26 @@ export async function getDataLayerByIdService(dataLayerId: string) {
   }
 
   return toDataLayerResponse(dataLayer, (dataLayer as any).scope);
+}
+
+export async function listDataLayersService(filters: any) {
+  const filter = buildQuery(filters, DataLayer);
+
+  const dataLayers = await DataLayer.findAll({
+    where: filter,
+    include: [
+      {
+        model: DatalayerScope,
+        as: 'scope',
+      },
+    ],
+  });
+
+  if (!dataLayers || dataLayers.length === 0) {
+    return [];
+  }
+
+  return dataLayers.map((dataLayer) =>
+    toDataLayerResponse(dataLayer, (dataLayer as any).scope)
+  );
 }

@@ -76,9 +76,24 @@ export const dataLayerItemSchema = {
   },
 };
 
-export const listResponseSchema = {
-  type: 'array',
-  items: dataLayerItemSchema,
+export const listDataLayerSchema: FastifySchema = {
+  tags: ['DataLayers'],
+  summary: 'List all data layers',
+  description: 'Retrieves a list of all data layers',
+  querystring: {
+    type: 'object',
+    properties: {
+      filters: { type: 'string' },
+    },
+  },
+  response: {
+    200: {
+      type: 'array',
+      items: dataLayerItemSchema,
+    },
+    400: errorResponseSchema,
+    500: errorResponseSchema,
+  },
 };
 
 export const createDataLayerSchema: FastifySchema = {

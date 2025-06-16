@@ -1,13 +1,16 @@
 import {
   createDataLayer,
   getDataLayerById,
+  listDataLayers,
 } from '@controllers/dataLayer.controller';
 import {
   createDataLayerSchema,
   getDataLayerByIdSchema,
+  listDataLayerSchema,
 } from '@schemas/dataLayer.schema';
 import { FastifyInstance } from 'fastify';
 import { DataLayerRoute } from '../types/dataLayer.types';
+import { FilterRoute } from '../types/filter.type';
 
 export async function dataLayerRoutes(server: FastifyInstance) {
   server.post<DataLayerRoute>(
@@ -26,5 +29,13 @@ export async function dataLayerRoutes(server: FastifyInstance) {
       schema: getDataLayerByIdSchema,
     },
     getDataLayerById
+  );
+
+  server.get<FilterRoute>(
+    '/dataLayers',
+    {
+      schema: listDataLayerSchema,
+    },
+    listDataLayers
   );
 }

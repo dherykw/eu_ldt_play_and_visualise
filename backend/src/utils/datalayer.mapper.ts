@@ -6,6 +6,7 @@ import { DataLayerScope } from '../types/dataLayerScope.type';
 
 export interface DataLayerResponse {
   id: string;
+  name: string;
   owner: string;
   dataSource: string;
   scope: DataLayerScope;
@@ -19,6 +20,7 @@ export function toDataLayerResponse(
 ): DataLayerResponse {
   return {
     id: dataLayer.dataValues.id,
+    name: dataLayer.dataValues.name,
     owner: dataLayer.dataValues.owner_id,
     dataSource: dataLayer.dataValues.datasource_id,
     scope: {

@@ -1,10 +1,12 @@
 import {
   createDataLayerService,
   getDataLayerByIdService,
+  listDataLayersService,
 } from '@services/dataLayer.service';
 import { FastifyReply, FastifyRequest } from 'fastify';
 import { constants as HTTP_CONSTANTS } from 'http2';
 import { DataLayerBody, DataLayerParams } from '../types/dataLayer.types';
+import { FilterRoute } from '../types/filter.type';
 
 export const createDataLayer = async (
   req: FastifyRequest<{ Body: DataLayerBody }>,
@@ -53,6 +55,34 @@ export const getDataLayerById = async (
   } catch (error) {
     return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
       error: 'Error retrieving data layer',
+      details: error instanceof Error ? error.message : 'Unknown error',
+    });
+  }
+};
+
+export const listDataLayers = async (
+  req: FastifyRequest<FilterRoute>,
+  res: FastifyReply
+): Promise<void> => {
+  try {
+    let filters: any[] = [];
+
+    if (req.query.filters) {
+      try {
+        filters = JSON.parse(req.query.filters);
+      } catch (error) {
+        return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+          error: 'Invalid filters format',
+          details: error instanceof Error ? error.message : 'Unknown error',
+        });
+      }
+    }
+
+    const responses = await listDataLayersService(filters);
+    return res.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send(responses);
+  } catch (error) {
+    return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
+      error: 'Error listing data layers',
       details: error instanceof Error ? error.message : 'Unknown error',
     });
   }

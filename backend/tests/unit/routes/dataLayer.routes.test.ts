@@ -1,0 +1,200 @@
+import Fastify from 'fastify';
+import { beforeEach, describe, expect, test, vi } from 'vitest';
+import * as controller from '../../../src/controllers/dataLayer.controller';
+import authPlugin from '../../../src/plugins/auth';
+import { authProvider } from '../../../src/providers/provider-resolver';
+import { dataLayerRoutes } from '../../../src/routes/dataLayer.routes';
+
+describe('dataLayerRoutes', () => {
+  let server: ReturnType<typeof Fastify>;
+
+  beforeEach(async () => {
+    server = Fastify();
+    process.env.JWT_SECRET = 'test-secret';
+
+    vi.spyOn(controller, 'createDataLayer').mockImplementation(
+      async (req, reply) => {
+        reply.code(201).send({
+          id: '123e4567-e89b-12d3-a456-426614174000',
+          name: req.body.name,
+          owner: req.body.owner,
+          dataSource: req.body.dataSource,
+          scope: req.body.scope,
+          type: req.body.type,
+          configuration: req.body.configuration,
+        });
+      }
+    );
+
+    vi.spyOn(controller, 'getDataLayerById').mockImplementation(
+      async (req, reply) => {
+        reply.send({
+          id: req.params.dataLayerId,
+          name: 'Mock Data Layer',
+          owner: 'owner-id',
+          dataSource: 'ds-id',
+          scope: { type: 'MUNICIPALITY', municipality: 'mun-id' },
+          type: 'STATIC',
+          configuration: {},
+        });
+      }
+    );
+
+    vi.spyOn(controller, 'listDataLayers').mockImplementation(
+      async (req, reply) => {
+        reply.send([
+          {
+            id: '123e4567-e89b-12d3-a456-426614174000',
+            name: 'Mock Data Layer 1',
+            owner: 'owner-id',
+            dataSource: 'ds-id',
+            scope: { type: 'MUNICIPALITY', municipality: 'mun-id' },
+            type: 'STATIC',
+            configuration: {},
+          },
+        ]);
+      }
+    );
+
+    vi.spyOn(authProvider, 'getUserInfo').mockResolvedValue({
+      roles: ['Technician'],
+    });
+
+    await server.register(authPlugin);
+    await dataLayerRoutes(server);
+    await server.ready();
+  });
+
+  test('POST /dataLayers calls createDataLayer controller', async () => {
+    const response = await server.inject({
+      method: 'POST',
+      url: '/dataLayers',
+      headers: {
+        authorization: 'Bearer fake-token',
+      },
+      payload: {
+        name: 'Test Data Layer',
+        owner: '550e8400-e29b-41d4-a716-446655440000',
+        dataSource: '550e8400-e29b-41d4-a716-446655440001',
+        scope: {
+          type: 'MUNICIPALITY',
+          municipality: '550e8400-e29b-41d4-a716-446655440002',
+        },
+        type: 'STATIC',
+        configuration: {},
+      },
+    });
+
+    expect(response.statusCode).toBe(201);
+    expect(response.json()).toEqual({
+      id: '123e4567-e89b-12d3-a456-426614174000',
+      name: 'Test Data Layer',
+      owner: '550e8400-e29b-41d4-a716-446655440000',
+      dataSource: '550e8400-e29b-41d4-a716-446655440001',
+      scope: {
+        type: 'MUNICIPALITY',
+        municipality: '550e8400-e29b-41d4-a716-446655440002',
+      },
+      type: 'STATIC',
+      configuration: {},
+    });
+    expect(controller.createDataLayer).toHaveBeenCalled();
+  });
+
+  test('POST /dataLayers denies access if user does not have Technician role', async () => {
+    vi.spyOn(authProvider, 'getUserInfo').mockResolvedValue({
+      roles: ['User'],
+    });
+
+    const response = await server.inject({
+      method: 'POST',
+      url: '/dataLayers',
+      headers: {
+        authorization: 'Bearer fake-token',
+      },
+      payload: {
+        name: 'Unauthorized Data Layer',
+        owner: '550e8400-e29b-41d4-a716-446655440000',
+        dataSource: '550e8400-e29b-41d4-a716-446655440001',
+        scope: {
+          type: 'MUNICIPALITY',
+          municipality: '550e8400-e29b-41d4-a716-446655440002',
+        },
+        type: 'STATIC',
+        configuration: {},
+      },
+    });
+
+    expect(response.statusCode).toBe(403);
+    expect(response.json()).toEqual({
+      error: 'Forbidden: insufficient permissions',
+    });
+    expect(controller.createDataLayer).not.toHaveBeenCalled();
+  });
+
+  test('GET /dataLayers/:dataLayerId calls getDataLayerById controller', async () => {
+    const response = await server.inject({
+      method: 'GET',
+      url: '/dataLayers/123e4567-e89b-12d3-a456-426614174000',
+      headers: {
+        authorization: 'Bearer fake-token',
+      },
+    });
+
+    expect(response.statusCode).toBe(200);
+    expect(response.json()).toEqual({
+      id: '123e4567-e89b-12d3-a456-426614174000',
+      name: 'Mock Data Layer',
+      owner: 'owner-id',
+      dataSource: 'ds-id',
+      scope: { type: 'MUNICIPALITY', municipality: 'mun-id' },
+      type: 'STATIC',
+      configuration: {},
+    });
+    expect(controller.getDataLayerById).toHaveBeenCalled();
+  });
+
+  test('GET /dataLayers/:dataLayerId denies access if user does not have Technician role', async () => {
+    vi.spyOn(authProvider, 'getUserInfo').mockResolvedValue({
+      roles: ['User'],
+    });
+
+    const response = await server.inject({
+      method: 'GET',
+      url: '/dataLayers/123e4567-e89b-12d3-a456-426614174000',
+      headers: {
+        authorization: 'Bearer fake-token',
+      },
+    });
+
+    expect(response.statusCode).toBe(403);
+    expect(response.json()).toEqual({
+      error: 'Forbidden: insufficient permissions',
+    });
+    expect(controller.getDataLayerById).not.toHaveBeenCalled();
+  });
+
+  test('GET /dataLayers calls listDataLayers controller', async () => {
+    const response = await server.inject({
+      method: 'GET',
+      url: '/dataLayers',
+      headers: {
+        authorization: 'Bearer fake-token',
+      },
+    });
+
+    expect(response.statusCode).toBe(200);
+    expect(response.json()).toEqual([
+      {
+        id: '123e4567-e89b-12d3-a456-426614174000',
+        name: 'Mock Data Layer 1',
+        owner: 'owner-id',
+        dataSource: 'ds-id',
+        scope: { type: 'MUNICIPALITY', municipality: 'mun-id' },
+        type: 'STATIC',
+        configuration: {},
+      },
+    ]);
+    expect(controller.listDataLayers).toHaveBeenCalled();
+  });
+});

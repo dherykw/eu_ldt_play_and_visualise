@@ -16,23 +16,17 @@ RUN npm run build
 # CMD ["tail", "-f", "/dev/null"]
 
 # # Production Stage
-FROM node:20-alpine AS production
-WORKDIR /app
-RUN npm install -g serve
-
-# Add a non-root user
-RUN apk update && apk add --no-cache shadow && \
-    addgroup -S appgroup && adduser -S appuser -G appgroup && \
-    chown -R appuser:appgroup /app
-USER appuser
+FROM nginxinc/nginx-unprivileged:stable-alpine AS production
+WORKDIR /usr/share/nginx/html
 
 # Copy the build output to replace the default nginx contents
-COPY --from=builder /app/dist ./dist
-COPY --from=builder /app/package*.json ./
+COPY --from=builder /app/dist /usr/share/nginx/html
 
-# Expose port 80
+# Copy the custom Nginx configuration
+COPY nginx.conf /etc/nginx/conf.d/default.conf
+
+# Expose port 8080
 EXPOSE 8080
 
-# Start
-CMD ["npm", "start"]
-# CMD ["tail", "-f", "/dev/null"]
+# Command to start Nginx (already configured in the base image)
+# CMD ["nginx", "-g", "daemon off;"]

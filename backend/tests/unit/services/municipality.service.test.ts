@@ -1,8 +1,14 @@
-import { beforeEach, describe, expect, test, vi } from "vitest";
-import { deleteMunicipality, findMunicipalityById, insertMunicipalityBBDD, listMunicipalities, updateMunicipality } from "../../../src/services/municipality.service";
+import { beforeEach, describe, expect, test, vi } from 'vitest';
+import { Op } from 'sequelize';
+import {
+  deleteMunicipality,
+  findMunicipalityById,
+  insertMunicipalityBBDD,
+  listMunicipalities,
+  updateMunicipality,
+} from '../../../src/services/municipality.service';
 import { Municipality } from '../../../src/models/municipality.model';
 import { DataSource } from '../../../src/models/dataSource.model';
-import { Op } from "sequelize";
 
 describe('municipalityService', () => {
   let mockTransaction: {
@@ -46,31 +52,44 @@ describe('municipalityService', () => {
       }),
     };
 
-    vi.spyOn(Municipality, 'create').mockResolvedValue(mockMunicipalityInstance as any);
+    vi.spyOn(Municipality, 'create').mockResolvedValue(
+      mockMunicipalityInstance as any
+    );
 
-    vi.spyOn(DataSource, 'findAll').mockResolvedValue([{ id: 'Source1' }, { id: 'Source2' }] as any);
+    vi.spyOn(DataSource, 'findAll').mockResolvedValue([
+      { id: 'Source1' },
+      { id: 'Source2' },
+    ] as any);
 
-    const result = await insertMunicipalityBBDD(mockMunicipality, mockTransaction);
+    const result = await insertMunicipalityBBDD(
+      mockMunicipality,
+      mockTransaction
+    );
 
-    expect(Municipality.create).toHaveBeenCalledWith({
-      name: 'Test Municipality',
-      region: 'Test Region',
-      minLatitude: 10,
-      minLongitude: 20,
-      maxLatitude: 30,
-      maxLongitude: 40,
-    },
-    {
-      transaction: mockTransaction,
-    });
+    expect(Municipality.create).toHaveBeenCalledWith(
+      {
+        name: 'Test Municipality',
+        region: 'Test Region',
+        minLatitude: 10,
+        minLongitude: 20,
+        maxLatitude: 30,
+        maxLongitude: 40,
+      },
+      {
+        transaction: mockTransaction,
+      }
+    );
 
     expect(DataSource.findAll).toHaveBeenCalledWith({
       where: { id: { [Op.in]: ['Source1', 'Source2'] } },
     });
 
-    expect(mockMunicipalityInstance.setDataSources).toHaveBeenCalledWith([{ id: 'Source1' }, { id: 'Source2' }],{
-      transaction: mockTransaction,
-    });
+    expect(mockMunicipalityInstance.setDataSources).toHaveBeenCalledWith(
+      [{ id: 'Source1' }, { id: 'Source2' }],
+      {
+        transaction: mockTransaction,
+      }
+    );
     expect(mockMunicipalityInstance.reload).toHaveBeenCalled();
 
     expect(result).toEqual({
@@ -91,7 +110,9 @@ describe('municipalityService', () => {
       { id: '2', name: 'Test Municipality2' },
     ];
 
-    vi.spyOn(Municipality, 'findAll').mockResolvedValue(mockMunicipalities as any);
+    vi.spyOn(Municipality, 'findAll').mockResolvedValue(
+      mockMunicipalities as any
+    );
 
     const params = [];
 
@@ -102,9 +123,7 @@ describe('municipalityService', () => {
   });
 
   test('listMunicipalities should return filtered list of municipalities', async () => {
-    const mockMunicipalities = [
-      { id: '1', name: 'Test Municipality1' },
-    ];
+    const mockMunicipalities = [{ id: '1', name: 'Test Municipality1' }];
 
     vi.spyOn(Municipality, 'getAttributes').mockReturnValue({
       name: { type: { constructor: { name: 'STRING' } } },
@@ -142,12 +161,14 @@ describe('municipalityService', () => {
   test('findMunicipalityById should return municipality if found', async () => {
     const mockMunicipality = { id: '1', name: 'Test Municipality' };
 
-    vi.spyOn(Municipality, 'findByPk').mockResolvedValue(mockMunicipality as any);
+    vi.spyOn(Municipality, 'findByPk').mockResolvedValue(
+      mockMunicipality as any
+    );
 
     const result = await findMunicipalityById('1');
 
     expect(Municipality.findByPk).toHaveBeenCalledWith('1', {
-      include: [{ model: DataSource}],
+      include: [{ model: DataSource }],
     });
     expect(result).toEqual(mockMunicipality);
   });
@@ -170,11 +191,15 @@ describe('municipalityService', () => {
       destroy: mockDestroy,
     };
 
-    vi.spyOn(Municipality, 'findByPk').mockResolvedValue(mockMunicipality as any);
+    vi.spyOn(Municipality, 'findByPk').mockResolvedValue(
+      mockMunicipality as any
+    );
 
     const result = await deleteMunicipality(mockId, mockTransaction);
 
-    expect(mockSetDataSources).toHaveBeenCalledWith([], { transaction: mockTransaction });
+    expect(mockSetDataSources).toHaveBeenCalledWith([], {
+      transaction: mockTransaction,
+    });
     expect(mockDestroy).toHaveBeenCalledWith({ transaction: mockTransaction });
     expect(result).toBe(true);
   });
@@ -232,7 +257,10 @@ describe('municipalityService', () => {
       .mockResolvedValueOnce(mockMunicipality as any)
       .mockResolvedValueOnce(mockUpdatedMunicipality as any);
 
-    vi.spyOn(DataSource, 'findAll').mockResolvedValue([{ id: 'Source1' }, { id: 'Source2' }] as any);
+    vi.spyOn(DataSource, 'findAll').mockResolvedValue([
+      { id: 'Source1' },
+      { id: 'Source2' },
+    ] as any);
 
     const result = await updateMunicipality(mockId, mockBody, mockTransaction);
 
@@ -242,10 +270,18 @@ describe('municipalityService', () => {
 
     expect(mockMunicipality.name).toBe(mockBody.name);
     expect(mockMunicipality.region).toBe(mockBody.region);
-    expect(mockMunicipality.minLatitude).toBe(mockBody.geographicalBoundary.minLatitude);
-    expect(mockMunicipality.minLongitude).toBe(mockBody.geographicalBoundary.minLongitude);
-    expect(mockMunicipality.maxLatitude).toBe(mockBody.geographicalBoundary.maxLatitude);
-    expect(mockMunicipality.maxLongitude).toBe(mockBody.geographicalBoundary.maxLongitude);
+    expect(mockMunicipality.minLatitude).toBe(
+      mockBody.geographicalBoundary.minLatitude
+    );
+    expect(mockMunicipality.minLongitude).toBe(
+      mockBody.geographicalBoundary.minLongitude
+    );
+    expect(mockMunicipality.maxLatitude).toBe(
+      mockBody.geographicalBoundary.maxLatitude
+    );
+    expect(mockMunicipality.maxLongitude).toBe(
+      mockBody.geographicalBoundary.maxLongitude
+    );
 
     expect(mockSave).toHaveBeenCalledWith({ transaction: mockTransaction });
 
@@ -257,9 +293,12 @@ describe('municipalityService', () => {
       },
     });
 
-    expect(mockSetDataSources).toHaveBeenCalledWith([{ id: 'Source1' }, { id: 'Source2' }], {
-      transaction: mockTransaction,
-    });
+    expect(mockSetDataSources).toHaveBeenCalledWith(
+      [{ id: 'Source1' }, { id: 'Source2' }],
+      {
+        transaction: mockTransaction,
+      }
+    );
 
     expect(result).toEqual(mockUpdatedMunicipality);
   });
@@ -267,17 +306,21 @@ describe('municipalityService', () => {
   test('updateMunicipality should return null if municipality not found', async () => {
     vi.spyOn(Municipality, 'findByPk').mockResolvedValue(null);
 
-    const result = await updateMunicipality('invalid-id', {
-      name: 'Test',
-      region: 'Region',
-      geographicalBoundary: {
-        minLatitude: 0,
-        minLongitude: 0,
-        maxLatitude: 0,
-        maxLongitude: 0,
+    const result = await updateMunicipality(
+      'invalid-id',
+      {
+        name: 'Test',
+        region: 'Region',
+        geographicalBoundary: {
+          minLatitude: 0,
+          minLongitude: 0,
+          maxLatitude: 0,
+          maxLongitude: 0,
+        },
+        dataSources: [],
       },
-      dataSources: [],
-    }, mockTransaction);
+      mockTransaction
+    );
 
     expect(result).toBeNull();
   });

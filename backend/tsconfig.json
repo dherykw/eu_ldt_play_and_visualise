@@ -3,7 +3,7 @@
         "target": "ESNext", // o "esnext" para utilizar las características más recientes de ECMAScript
         "module": "ESNext",
         "outDir": "./dist",
-        "rootDir": "./src", // Especifica la carpeta raíz de los archivos fuente
+        "rootDir": "./", // Especifica la carpeta raíz de los archivos fuente
         "moduleResolution": "node", // Estrategia de resolución de módulos
         "strict": true, // Habilita todas las opciones estrictas de tipo
         "esModuleInterop": true,
@@ -39,6 +39,6 @@
         "inlineSourceMap": true, // Genera un source map dentro de los archivos .js
         "inlineSources": true, // Incluye el código fuente dentro de los mapas de fuente
     },
-    "include": ["src/**/*"],
+    "include": ["src/**/*", "tests/**/*"], // Incluye todos los archivos .ts y .tsx en src y tests
     "exclude": ["node_modules", "**/*.spec.ts"]
 }

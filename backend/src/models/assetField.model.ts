@@ -14,7 +14,10 @@ interface AssetFieldAttributes {
 }
 
 interface AssetFieldCreationAttributes
-  extends Optional<AssetFieldAttributes, 'id'> {}
+  extends Optional<
+    AssetFieldAttributes,
+    'id' | 'created_at' | 'updated_at' | 'is_deleted' | 'is_hidden'
+  > {}
 
 export class AssetField extends BaseModel<
   AssetFieldAttributes,

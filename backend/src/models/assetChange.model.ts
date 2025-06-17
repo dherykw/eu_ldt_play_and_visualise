@@ -20,7 +20,7 @@ interface AssetChangeAttributes {
 interface AssetChangeCreationAttributes
   extends Optional<
     AssetChangeAttributes,
-    'id' | 'created_at' | 'updated_at' | 'is_deleted' | 'is_hidden'
+    'id' | 'timestap' | 'created_at' | 'updated_at' | 'is_deleted' | 'is_hidden'
   > {}
 
 export class AssetChange extends BaseModel<

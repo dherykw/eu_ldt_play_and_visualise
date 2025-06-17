@@ -19,6 +19,10 @@ export async function up({ context }: { context: QueryInterface }) {
       type: DataTypes.STRING,
       allowNull: false,
     },
+    data_id: {
+      type: DataTypes.UUID,
+      allowNull: false,
+    },
     created_at: {
       type: DataTypes.DATE,
       allowNull: false,

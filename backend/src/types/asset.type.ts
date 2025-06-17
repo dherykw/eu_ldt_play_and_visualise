@@ -1,3 +1,5 @@
+import { RouteGenericInterface } from "fastify";
+
 export enum ActionType {
   CREATE = 'CREATE',
   UPDATE = 'UPDATE',
@@ -9,23 +11,39 @@ export enum RelationType {
   CHILD = 'CHILD',
 }
 
-export interface AssetLineage {
-  asset_id: string;
-  timestap: Date;
-  relation: RelationType;
+export enum AssetsType {
+  MUNICIPALITY = 'Municipality',
+  DATASOURCE = 'DataSource',
+  DATALAYER = 'DataLayer',
 }
 
-export interface AssetChange {
+export interface AssetLineageType {
+  asset_id: string;
+  relation: RelationType;
+  timestap?: Date;
+}
+
+export interface AssetChangeType {
   user_id: string;
-  timestap: Date;
   action: ActionType;
   fields?: string[];
+  timestap?: Date;
+}
+
+export interface AssetParams {
+  id: string;
 }
 
 export interface AssetBody {
   name: string;
   type: string;
   owner: string;
-  lineage: AssetLineage[];
-  change: AssetChange[];
+  data_id: string;
+  lineage: AssetLineageType[];
+  change: AssetChangeType;
+}
+
+export interface AssetRoute extends RouteGenericInterface {
+  Body: AssetBody;
+  Params: AssetParams;
 }

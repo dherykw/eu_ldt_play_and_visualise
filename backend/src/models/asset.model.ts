@@ -10,6 +10,7 @@ interface AssetAttributes {
   name: string;
   type: string;
   owner: string;
+  data_id: string;
   created_at: Date;
   last_modified: Date;
   deleted: boolean;
@@ -18,12 +19,18 @@ interface AssetAttributes {
   changes?: AssetChange[];
 }
 
-interface AssetCreationAttributes extends Optional<AssetAttributes, 'id'> {
+interface AssetCreationAttributes
+  extends Optional<
+    AssetAttributes,
+    'id' | 'created_at' | 'last_modified' | 'deleted' | 'is_hidden'
+  > {
   lineage?: AssetLineage[];
   changes?: AssetChange[];
 }
 
 export class Asset extends BaseModel<AssetAttributes, AssetCreationAttributes> {
+  last_modified!: () => number;
+
   static initialize(sequelize: SequelizePkg.Sequelize) {
     Asset.init(
       {
@@ -41,6 +48,10 @@ export class Asset extends BaseModel<AssetAttributes, AssetCreationAttributes> {
           allowNull: false,
         },
         owner: {
+          type: DataTypes.UUID,
+          allowNull: false,
+        },
+        data_id: {
           type: DataTypes.UUID,
           allowNull: false,
         },

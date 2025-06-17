@@ -18,7 +18,11 @@ export const createDataSource = async (
   const t = await DataSource.sequelize?.transaction();
 
   try {
-    const response = await createDataSourceService(req.body, t);
+    const response = await createDataSourceService(
+      req.body,
+      t,
+      req.cookies.access_token
+    );
     await t!.commit();
     return res.status(201).send(response);
   } catch (error) {
@@ -103,7 +107,11 @@ export const deleteDataSource = async (
   try {
     const { dataSourceId } = req.params;
 
-    const result = await deleteDataSourceService(dataSourceId, t);
+    const result = await deleteDataSourceService(
+      dataSourceId,
+      t,
+      req.cookies.access_token
+    );
 
     if (result?.notFound) {
       await t?.rollback();

@@ -8,11 +8,22 @@ import {
 import { FastifyReply, FastifyRequest } from 'fastify';
 import { constants as HTTP_CONSTANTS } from 'http2';
 import { Municipality } from '@models/municipality.model';
+import { getAssetByDataId } from '@services/asset.service';
 import {
   MunicipalityBody,
   MunicipalityParams,
 } from '../types/municipality.types';
 import { FilterParams, FilterRoute } from '../types/filter.type';
+import { createAsset, updateAsset } from './asset.controller';
+import {
+  ActionType,
+  AssetBody,
+  AssetChangeType,
+  AssetLineageType,
+  AssetsType,
+  RelationType,
+} from '../types/asset.type';
+import { authProvider } from '../providers/provider-resolver';
 
 function isMunicipalityBodyValid(body: MunicipalityBody): boolean {
   if (!body?.name || !body?.region || !body?.geographicalBoundary) {
@@ -68,9 +79,46 @@ export const insertMunicipality = async (
 
     const municipality = await insertMunicipalityBBDD(request.body, t);
 
-    await t!.commit();
-
     const response = createResponse(municipality);
+
+    const fields = [JSON.stringify(request.body)];
+
+    const { user } = await authProvider.getUserInfo(
+      request.cookies.access_token
+    );
+
+    const assetChange: AssetChangeType = {
+      user_id: user.sub,
+      action: ActionType.CREATE,
+      fields,
+    };
+
+    const assetLineage: AssetLineageType[] = [];
+
+    if (municipality.dataValues.DataSources) {
+      municipality.dataValues.DataSources.forEach(async (data) => {
+        const lineage = await getAssetByDataId(data.id);
+        if (lineage) {
+          assetLineage.push({
+            asset_id: lineage.dataValues.id,
+            relation: RelationType.PARENT,
+          });
+        }
+      });
+    }
+
+    const assetBody: AssetBody = {
+      name: 'Prueba',
+      type: AssetsType.MUNICIPALITY,
+      owner: user.sub,
+      data_id: response.id,
+      lineage: assetLineage,
+      change: assetChange,
+    };
+
+    createAsset(assetBody, t);
+
+    await t!.commit();
 
     return reply.status(HTTP_CONSTANTS.HTTP_STATUS_CREATED).send(response);
   } catch (error) {
@@ -173,13 +221,34 @@ export const deleteMunicipalityById = async (
 
     const municipality = await deleteMunicipality(id, t);
 
-    await t!.commit();
-
     if (!municipality) {
       return reply.status(HTTP_CONSTANTS.HTTP_STATUS_NOT_FOUND).send({
         error: 'Municipality not found',
       });
     }
+
+    const asset = await getAssetByDataId(id);
+
+    if (!asset) {
+      return reply.status(HTTP_CONSTANTS.HTTP_STATUS_NOT_FOUND).send({
+        error: 'Asset not found',
+      });
+    }
+
+    const { user } = await authProvider.getUserInfo(
+      request.cookies.access_token
+    );
+
+    const assetChange: AssetChangeType = {
+      user_id: user.sub,
+      action: ActionType.DELETE,
+    };
+
+    const assetLineage: AssetLineageType[] = [];
+
+    updateAsset(asset.dataValues.id, assetChange, assetLineage, t);
+
+    await t!.commit();
 
     return reply.status(HTTP_CONSTANTS.HTTP_STATUS_NO_CONTENT).send();
   } catch (error) {
@@ -217,8 +286,6 @@ export const updateMunicipalityById = async (
 
     const municipality = await updateMunicipality(id, request.body, t);
 
-    await t!.commit();
-
     if (!municipality) {
       return reply.status(HTTP_CONSTANTS.HTTP_STATUS_NOT_FOUND).send({
         error: 'Municipality not found',
@@ -226,6 +293,41 @@ export const updateMunicipalityById = async (
     }
 
     const response = createResponse(municipality);
+
+    const asset = await getAssetByDataId(response.id);
+
+    if (!asset) {
+      return reply.status(HTTP_CONSTANTS.HTTP_STATUS_NOT_FOUND).send({
+        error: 'Asset not found',
+      });
+    }
+
+    const fields = [JSON.stringify(request.body)];
+
+    const { user } = await authProvider.getUserInfo(
+      request.cookies.access_token
+    );
+
+    const assetChange: AssetChangeType = {
+      user_id: user.sub,
+      action: ActionType.UPDATE,
+      fields,
+    };
+
+    const assetLineage: AssetLineageType[] = [];
+
+    if (municipality.dataValues.DataSources) {
+      municipality.dataValues.DataSources.forEach((data) => {
+        assetLineage.push({
+          asset_id: data.id,
+          relation: RelationType.PARENT,
+        });
+      });
+    }
+
+    updateAsset(asset.dataValues.id, assetChange, assetLineage, t);
+
+    await t!.commit();
 
     return reply.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send(response);
   } catch (error) {

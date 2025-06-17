@@ -2,7 +2,7 @@ import { Page } from "@playwright/test";
 
 
 export async function blockResponses(page: Page, url: string | RegExp) {
-  await page.route(url, route => {
+  await page.route(url, (route) => {
     route.fulfill({
       status: 500,
       contentType: "application/json",
@@ -12,6 +12,24 @@ export async function blockResponses(page: Page, url: string | RegExp) {
         statusCode: 500
       })
     });
+  });
+}
+
+export async function blockEditing(page: Page, url: string | RegExp) {
+  await page.route(url, (route) => {
+    if(route.request().method() === "PUT"){
+      route.fulfill({
+        status: 500,
+        contentType: "application/json",
+        body: JSON.stringify({
+          error: "Internal Server Error",
+          message: "Something went wrong",
+          statusCode: 500
+        })
+      });
+    } else {
+      route.continue();
+    }
   });
 }
 

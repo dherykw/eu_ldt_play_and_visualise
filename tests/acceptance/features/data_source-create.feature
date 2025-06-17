@@ -1,4 +1,4 @@
-@TS12540 @TP12536 @only
+@TS12540 @TP12536
 Feature: [P&V-DAT01] Create and configure a new data source
 
   Background:
@@ -14,6 +14,7 @@ Feature: [P&V-DAT01] Create and configure a new data source
       | AT_Platform | EU LDT Data Platform      | http://localhost:1233/   | EU LDT IDENTITY MANAGEMENT  | http://localhost:1233/ | testId    | testSecret    |
     And I click "Save" button
     Then "A new Data Source has been added as an asset" message is displayed
+    And I filter data source with "AT_Platform"
     And new "AT_Platform" data source is displayed in list
 
   @TC12566 @admin
@@ -23,6 +24,7 @@ Feature: [P&V-DAT01] Create and configure a new data source
       | AT_Scenarios | EU LDT Use Cases & Scenarios | http://localhost:1233/   | EU LDT IDENTITY MANAGEMENT  | http://localhost:1233/ | testId    | testSecret    |
     And I click "Save" button
     Then "A new Data Source has been added as an asset" message is displayed
+    And I filter data source with "AT_Scenarios"
     And new "AT_Scenarios" data source is displayed in list
 
   @TC12568 @admin
@@ -32,6 +34,7 @@ Feature: [P&V-DAT01] Create and configure a new data source
       | AT_External | External                  | http://localhost:1233/   | EXTERNAL OAUTH2             | http://localhost:1233/ | testId    | testSecret    |
     And I click "Save" button
     Then "A new Data Source has been added as an asset" message is displayed
+    And I filter data source with "AT_External"
     And new "AT_External" data source is displayed in list
 
   @TC12569 @admin @axe
@@ -52,35 +55,26 @@ Feature: [P&V-DAT01] Create and configure a new data source
       | AT_TestName | EU LDT Data Platform    | http://localhost:1233/ | EXTERNAL OAUTH2           | http://localhost:1233/ |          | testSecret   |
       | AT_TestName | EU LDT Data Platform    | http://localhost:1233/ | EXTERNAL OAUTH2           | http://localhost:1233/ | testId   |              |
 
-  @TC12571 @admin @skip
+  @TC12571 @admin
   Scenario Outline: P&V-DAT01-FTC05 - The system displays a validation error when trying to add a data source with invalid data
     When I filled required fields for data source:
       | Name   | Source Configuration Type | Source Configuration Url | Security Configuration Type | Auth Server  | Client ID  | Client Secret  |
       | <Name> | EU LDT Data Platform      | <SourceConfigurationUrl> | EXTERNAL OAUTH2             | <AuthServer> | <ClientID> | <ClientSecret> |
     And I click "Save" button
-    Then error message "<ErrorMessage>" appear
+    Then error message "<ErrorMessage>" appear for field
 
     Examples:
       | Name    | SourceConfigurationUrl | AuthServer             | ClientID | ClientSecret | ErrorMessage |
-      | A       | http://localhost:1233/ | http://localhost:1233/ | testId   | testSecret   |              |
-      | AT_name | localhost              | http://localhost:1233/ | testId   | testSecret   |              |
-      | AT_name | http://localhost:1233/ | localhost              | testId   | testSecret   |              |
-      | AT_name | http://localhost:1233/ | http://localhost:1233/ | a        | testSecret   |              |
-      | AT_name | http://localhost:1233/ | http://localhost:1233/ | testId   | a            |              |
+      | AT_name | localhost              | http://localhost:1233/ | testId   | testSecret   | Invalid URL  |
+      | AT_name | http://localhost:1233/ | localhost              | testId   | testSecret   | Invalid URL  |
 
-  @TC12572 @admin @skip
-  Scenario Outline: P&V-DAT01-FTC06 - The system displays a validation error when trying to add a data source that already exists
+  @TC12572 @admin
+  Scenario: P&V-DAT01-FTC06 - The system displays a validation error when trying to add a data source that already exists
     When I filled required fields for data source:
-      | Name    | Source Configuration Type | Source Configuration Url | Security Configuration Type | Auth Server            | Client ID | Client Secret |
-      | AT_TEST | <DataType>                | http://localhost:1233/   | EU LDT IDENTITY MANAGEMENT  | http://localhost:1233/ | testId    | testSecret    |
-    And I click "Save" button
-    Then warning message "The Data Source already exists." appear
+      | Name        | Source Configuration Type | Source Configuration Url | Security Configuration Type | Auth Server            | Client ID | Client Secret |
+      | AT_Platform | EU LDT Data Platform      | http://localhost:1233/   | EU LDT IDENTITY MANAGEMENT  | http://localhost:1233/ | testId    | testSecret    |
+    Then error message "Data Source name already exists" appear for field
 
-    Examples:
-      | DataType                     |
-      | EU LDT Data Platform         |
-      | EU LDT Use Cases & Scenarios |
-      | External                     |
 
   @TC12569 @admin
   Scenario Outline: P&V-DAT01-FTC07 - The system does not create a new data source when the creation is cancelled

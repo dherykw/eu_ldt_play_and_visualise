@@ -5,6 +5,7 @@ import { blockResponses, serverIsUnreachable } from "../support/commonFunctions"
 import * as fs from "fs";
 import { checkAccessibility } from "../support/checkAccessibility";
 
+const homePageUrl = process.env.HOME_URL || "http://localhost:5173/";
 let loginPage: LoginPage;
 
 Before(async ({ page }) => {
@@ -12,7 +13,7 @@ Before(async ({ page }) => {
 });
 
 Given(/I (try to |)open home page/, async ({ page }) => {
-  await page.goto("http://localhost:5173/");
+  await page.goto(homePageUrl);
   await page.waitForLoadState("networkidle");
 });
 
@@ -49,7 +50,7 @@ Then("I see in title {string}", async ({ page }, keyword) => {
 
 Then("the home page is opened", async ({ page }) => {
   await expect(page)
-    .toHaveURL(/localhost:5173/);
+    .toHaveURL(new RegExp(homePageUrl));
   const violations = await checkAccessibility(page);
   expect(violations)
     .toHaveLength(0);
@@ -89,7 +90,7 @@ Then("I am logged out", async ({}) => {
 });
 
 Given("I am logged in as admin", async ({ page, context }) => {
-  await page.goto("http://localhost:5173/");
+  await page.goto(homePageUrl);
   await page.waitForLoadState("networkidle");
   await loginPage.fillLoginDetails("tool1_admin");
   await page.route(/api\/users\/cookiePolicy/, route => {

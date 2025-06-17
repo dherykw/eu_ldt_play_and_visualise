@@ -30,8 +30,7 @@ export class DataSourcePage extends CommonPage {
     this.securityConfigurationType = this.page.getByRole("combobox", { name: "Security Type" });
     this.securityConfigurationServer = this.securityConfiguration.getByLabel("Server");
     this.securityConfigurationClientId = this.securityConfiguration.getByLabel("Client ID");
-    this.clearButton = (label: string) => this.page.getByLabel(label)
-      .getByTitle("clear");
+    this.clearButton = (label: string) => this.page.getByRole('region').filter({ hasText: new RegExp(label) }).getByLabel('Clear')
 
   }
 
@@ -49,10 +48,10 @@ export class DataSourcePage extends CommonPage {
       await this.page.getByRole("option", { name: type })
         .click();
     } else {
-      if (await this.clearButton("Source Type")
-        .isVisible()) {
-        await this.clearButton("Source Type")
-          .click();
+      await this.page.getByRole("combobox", { name: "Source Type" })
+        .focus();
+      if (await this.clearButton("Source Type").isVisible()) {
+        await this.clearButton("Source Type").click();
       }
     }
     await this.page.getByRole("textbox", { name: "Source URL" })
@@ -65,10 +64,10 @@ export class DataSourcePage extends CommonPage {
       await this.page.getByRole("option", { name: type })
         .click();
     } else {
-      if (await this.clearButton("Security Type")
-        .isVisible()) {
-        await this.clearButton("Security Type")
-          .click();
+      await this.page.getByRole("combobox", { name: "Security Type" })
+        .focus();
+      if (await this.clearButton("Security Type").isVisible()) {
+        await this.clearButton("Security Type").click();
       }
     }
     await this.page.getByRole("textbox", { name: "Auth Server" })
@@ -77,6 +76,7 @@ export class DataSourcePage extends CommonPage {
       .fill(clientId);
     await this.page.getByRole("textbox", { name: "Client Secret" })
       .fill(clientSecret);
+    await this.page.getByRole("textbox", { name: "Client Secret" }).press("Tab");
   }
 
   async fillDataSourceForm(data: DataSourceConfiguration) {
@@ -101,7 +101,7 @@ export class DataSourcePage extends CommonPage {
     await this.page.getByRole("row")
       .filter({ hasText: name })
       .first()
-      .getByTestId("MoreVertIcon")
+      .locator("[id^=\"long-button-\"]")
       .click();
   }
 

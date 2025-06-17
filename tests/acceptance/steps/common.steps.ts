@@ -48,7 +48,7 @@ Then("error message {string} appear", async ({}, message: string) => {
 
 });
 
-Then("error message {string} appear for required field", async ({ page, $tags }, message: string) => {
+Then("error message {string} appear for (required )field", async ({ page, $tags }, message: string) => {
   await commonPage.errorMessageUnderFieldAppear(message);
   if ($tags.includes("@axe")) {
     const violations = await checkAccessibility(page);
@@ -74,3 +74,6 @@ Then("I can see delete dialog", async ({ page, $tags }) => {
   }
 });
 
+Given(/^I close displayed dialog$/, async () => {
+  await commonPage.closeAlertDialog()
+});

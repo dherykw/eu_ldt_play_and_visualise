@@ -14,6 +14,8 @@ export class CommonPage {
   readonly errorLocator: Locator;
   readonly dialogLocator: Locator;
   readonly toolbar: Locator;
+  readonly filterButton: Locator;
+  readonly filterContainer: Locator;
 
   constructor(page: Page) {
     this.page = page;
@@ -26,6 +28,8 @@ export class CommonPage {
     this.sidebarLocator = page.locator(".sidebar");
     this.alertLocator = (type: string) => page.getByTestId(`pv-snackbar-${type}`);
     this.dialogLocator = page.getByRole("dialog");
+    this.filterButton = page.getByRole('button', { name: 'toggle filters' })
+    this.filterContainer = page.getByTestId('filter-container')
   }
 
   async clickButton(name: string) {
@@ -62,7 +66,9 @@ export class CommonPage {
   }
 
   async errorMessageUnderFieldAppear(message: string) {
-    await expect(this.page.getByText(message)).toBeVisible();
+    await this.page.waitForLoadState("networkidle");
+    await expect(this.page.getByText(message))
+      .toBeVisible();
   }
 
   async alertDisplayed(type: AlertType, message: string, visible: boolean = true) {
@@ -89,5 +95,17 @@ export class CommonPage {
         .not
         .toBeVisible();
     }
+  }
+
+  async closeAlertDialog() {
+    await this.page.getByTestId(/pv-snackbar-/)
+      .getByRole("button")
+      .click();
+  }
+
+  async setFilterWith(name: string) {
+    if (!(await this.filterContainer.isVisible())) await this.filterButton.click();
+    await this.filterContainer.getByRole('textbox', { name: 'Search' }).fill(name);
+
   }
 }

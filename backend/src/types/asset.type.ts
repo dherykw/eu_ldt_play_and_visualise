@@ -1,4 +1,4 @@
-import { RouteGenericInterface } from "fastify";
+import { RouteGenericInterface } from 'fastify';
 
 export enum ActionType {
   CREATE = 'CREATE',

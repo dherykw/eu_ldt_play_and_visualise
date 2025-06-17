@@ -236,7 +236,7 @@ export async function getDataSourceByIdService(dataSourceId: string) {
 export async function deleteDataSourceService(
   dataSourceId: string,
   transaction: any,
-  token: any,
+  token: any
 ) {
   if (!dataSourceId) {
     throw new Error('dataSourceId is required');

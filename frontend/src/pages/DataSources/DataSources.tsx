@@ -1,15 +1,5 @@
-import {
-  useCallback,
-  useEffect,
-  useState,
-  useReducer,
-  ReactElement,
-  useRef,
-  useContext,
-  useMemo,
-} from 'react';
+import { useCallback, useEffect, useState, useReducer, ReactElement, useRef, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Box, Typography, Alert } from '@mui/material';
 import {
   getCrumbCfg,
   getListAct,
@@ -22,15 +12,11 @@ import {
 import { getShowUI } from '../../crud/getShowUI';
 import { useBreadcrumb } from '../../context/BreadcrumbContext';
 import { BREADCRUMBS } from '../../config/routes.const';
-import PageHeader from '../../components/Pages/PageHeader';
-import type { ActionButtonProps } from '../../components/Pages/PageHeader';
 import useList from '../../hooks/useList';
 import useMutate from '../../hooks/useMutate';
-import PVConfirmDelete from '../../components/Forms/PVConfirmDelete';
 import { DataSourceModel as DSModel } from '../../models/datasources.model';
 import DataSourceFilters from './DataSourceFilters';
 import DataList from './DataSourceList';
-import EmptyState from '../../components/Pages/NoRecords';
 import DataSourceMutations from './DataSourceMutations';
 import { DataSourceFormData as DSFormData } from './DataSourceForm';
 import {
@@ -41,23 +27,23 @@ import {
   CrudAction,
   CrudState,
 } from '../../crud/crudReducer';
-import PVSnackbar, { PVSnackbarProps } from '../../components/PVSnackbar/PVSnackbar';
 import { IFilter } from '../../config/interfaces';
-import { ApiServiceContext } from '../../context/ApiServiceContext';
+import { useApiService } from '../../context/ApiServiceContext';
+import CrudView from '../../crud/CrudView';
+import type { CrudViewProps, MutationsProps } from '../../crud/CrudView';
+import type { PVSnackbarProps } from '../../components/PVSnackbar/PVSnackbar';
 
 type DSState = CrudState<DSModel, DSFormData>;
 type DSAction = CrudAction<DSModel, DSFormData>;
 
-const DOMAIN = 'dataSources';
+const API_DOMAIN = 'dataSources';
+const DOMAIN = API_DOMAIN.toLowerCase();
+const domainKey = `domains.${DOMAIN}`;
 
 const DataSources = function DataSourcesComponent(): ReactElement {
   const { t } = useTranslation();
   const { setBreadcrumbs } = useBreadcrumb();
-
-  const apiService = useContext(ApiServiceContext);
-  if (!apiService) {
-    return <p>Error: API service not available.</p>;
-  }
+  const apiService = useApiService();
 
   const localReducer: React.Reducer<DSState, DSAction> = crudReducer;
   const initialState: DSState = getInitialState<DSModel, DSFormData>(CS.LOADING);
@@ -80,7 +66,7 @@ const DataSources = function DataSourcesComponent(): ReactElement {
     error: listHookError,
     setTrigger: setListTrigger,
     loading: listHookLoading,
-  } = useList<DSModel>(apiService, DOMAIN, { filters: currentFilters });
+  } = useList<DSModel>(apiService, API_DOMAIN, { filters: currentFilters });
 
   const {
     create,
@@ -88,7 +74,7 @@ const DataSources = function DataSourcesComponent(): ReactElement {
     remove,
     loading: mutateHookLoading,
     error: mutateHookError,
-  } = useMutate<DSFormData, DSModel>(apiService, DOMAIN);
+  } = useMutate<DSFormData, DSModel>(apiService, API_DOMAIN);
 
   useEffect(() => {
     if (state.status === CS.LOADING && state.isLoadingList) {
@@ -149,9 +135,9 @@ const DataSources = function DataSourcesComponent(): ReactElement {
         state.status,
         mutateHookLoading,
         mutateHookError,
-        t(`domains.${DOMAIN.toLowerCase()}.create_success`),
-        t(`domains.${DOMAIN.toLowerCase()}.edit_success`),
-        t(`domains.${DOMAIN.toLowerCase()}.delete_success`),
+        t(`${domainKey}.create_success`),
+        t(`${domainKey}.edit_success`),
+        t(`${domainKey}.delete_success`),
       );
 
       if (out) {
@@ -176,9 +162,9 @@ const DataSources = function DataSourcesComponent(): ReactElement {
       operationError,
       listFetchError,
       errorMessages: {
-        mutateErrorMsg: t(`domains.${DOMAIN.toLowerCase()}.mutate_error`),
-        deleteErrorMsg: t(`domains.${DOMAIN.toLowerCase()}.delete_error`),
-        loadErrorMsg: t(`domains.${DOMAIN.toLowerCase()}.load_error`),
+        mutateErrorMsg: t(`${domainKey}.mutate_error`),
+        deleteErrorMsg: t(`${domainKey}.delete_error`),
+        loadErrorMsg: t(`${domainKey}.load_error`),
       },
       getErrSnackFunc: getErrSnack,
     });
@@ -207,8 +193,8 @@ const DataSources = function DataSourcesComponent(): ReactElement {
       getCrumbCfg(
         state.status,
         BREADCRUMBS.DATASOURCES,
-        `domains.${DOMAIN.toLowerCase()}.create`,
-        `domains.${DOMAIN.toLowerCase()}.edit`,
+        `${domainKey}.create`,
+        `${domainKey}.edit`,
       ),
     );
   }, [state.status, setBreadcrumbs, t]);
@@ -296,8 +282,8 @@ const DataSources = function DataSourcesComponent(): ReactElement {
     return getShowUI(params);
   }, [state.status, showFilters, listHookError, state.items.length]);
 
-  const pageActions = useCallback((): ActionButtonProps[] => {
-    const result: ActionButtonProps[] = [];
+  const pageActions = useCallback((): CrudViewProps<DSModel, DSFormData>['pageActions'] => {
+    const result: CrudViewProps<DSModel, DSFormData>['pageActions'] = [];
     const isStatusEmptyView = state.status === CS.EMPTY_VIEW;
     const isStatusListView = state.status === CS.LIST_VIEW;
     const isStatusLoadError = state.status === CS.LOAD_ERROR;
@@ -309,7 +295,7 @@ const DataSources = function DataSourcesComponent(): ReactElement {
     const isVisibleAndDisabled = isLoading || isSaving || isDeleting || isConfirmDel;
     if (isVisibleAndActive || isVisibleAndDisabled) {
       result.push({
-        label: t(`domains.${DOMAIN.toLowerCase()}.create`),
+        label: t(`${domainKey}.create`),
         onClick: handleNewDataSource,
         variant: 'contained',
         color: 'primary',
@@ -322,83 +308,62 @@ const DataSources = function DataSourcesComponent(): ReactElement {
 
   let pageTitle = t(BREADCRUMBS.DATASOURCES.label);
   if (state.status === CS.FORM_NEW || state.status === CS.NEW_ERROR) {
-    pageTitle = t(`domains.${DOMAIN.toLowerCase()}.create`);
+    pageTitle = t(`${domainKey}.create`);
   } else if (state.status === CS.FORM_EDIT || state.status === CS.EDIT_ERROR) {
-    pageTitle = t(`domains.${DOMAIN.toLowerCase()}.edit`);
+    pageTitle = t(`${domainKey}.edit`);
   }
 
+  const crudViewProps: CrudViewProps<DSModel, DSFormData> = {
+    components: {
+      Filters: DataSourceFilters,
+      List: DataList,
+      Mutations: DataSourceMutations as React.ComponentType<MutationsProps<DSModel, DSFormData>>,
+    },
+    uiFlags,
+    pageTitle,
+    pageActions: pageActions(),
+    activeSnackbars,
+    listHookError: listHookError as { code?: string; message?: string } | null,
+    items: state.items,
+    currentRecord: state.current as DSModel | null,
+    currentFilters,
+    isMutating: state.isMutating,
+    handlers: {
+      onToggleFilters: handleToggleFilters,
+      onFiltersChange: handleFiltersChange,
+      onNew: handleNewDataSource,
+      onEdit: handleEditDataSource,
+      onRemove: handleRemoveDataSource,
+      onSave: handleSaveDataSource,
+      onFormChange: handleFormChange,
+      onClosePanel: handleCloseMutationPanel,
+      onConfirmRemove: handleConfirmRemove,
+      onCancelRemove: handleCancelRemove,
+    },
+    text: {
+      domain: DOMAIN,
+      deleteTitle: t('delete.title'),
+      deleteBody: t('delete.body'),
+    },
+    t,
+  };
+
   return (
-    <Box data-testid="datasources-container">
-      <article className="main-page-article" data-testid="main-page-article">
-        <PageHeader
-          title={pageTitle}
-          onToggleFilters={uiFlags.showList ? handleToggleFilters : undefined}
-          actions={pageActions()}
-          data-testid="datasources-page-header"
-        />
-        {activeSnackbars.map((snackbar) => (
-          <PVSnackbar key={snackbar.id} severity={snackbar.severity} message={snackbar.message} />
-        ))}
-
-        {uiFlags.showFilters && (
-          <DataSourceFilters
-            onFiltersChange={handleFiltersChange}
-            currentFilters={currentFilters}
-          />
-        )}
-
-        {uiFlags.showLoadError && listHookError && (
-          <Box sx={{ display: 'flex', justifyContent: 'center', width: '100%', mt: 2 }}>
-            <Alert severity="error" sx={{ borderRadius: '8px' }}>
-              <Typography variant="body1">
-                Error: {listHookError?.code} - {listHookError?.message}
-              </Typography>
-            </Alert>
-          </Box>
-        )}
-
-        {uiFlags.showEmpty && (
-          <EmptyState
-            title={t(`domains.${DOMAIN.toLowerCase()}.no_data`)}
-            description={t(`domains.${DOMAIN.toLowerCase()}.click_new`)}
-            actionText={t(`domains.${DOMAIN.toLowerCase()}.create`)}
-            onActionClick={handleNewDataSource}
-            minHeight="50vh"
-          />
-        )}
-
-        {uiFlags.showList && (
-          <DataList
-            data={state.items}
-            onEdit={handleEditDataSource}
-            onRemove={handleRemoveDataSource}
-            data-testid="datasources-data-list"
-          />
-        )}
-
-        {uiFlags.showForm && (
-          <DataSourceMutations
-            recordToManage={state.current}
-            onFormSubmit={handleSaveDataSource}
-            onClosePanel={handleCloseMutationPanel}
-            onFormChange={handleFormChange}
-            isParentLoading={state.isMutating}
-            isFormOpen={uiFlags.showForm}
-          />
-        )}
-
-        {uiFlags.showDeleteConfirm && (
-          <PVConfirmDelete
-            open
-            title={t('delete.title')}
-            content={t('delete.body')}
-            onCancel={handleCancelRemove}
-            onConfirm={handleConfirmRemove}
-            data-testid="datasources-delete-dialog"
-          />
-        )}
-      </article>
-    </Box>
+    <CrudView
+      components={crudViewProps.components}
+      uiFlags={crudViewProps.uiFlags}
+      pageTitle={crudViewProps.pageTitle}
+      pageActions={crudViewProps.pageActions}
+      activeSnackbars={crudViewProps.activeSnackbars}
+      listHookError={crudViewProps.listHookError}
+      items={crudViewProps.items}
+      currentRecord={crudViewProps.currentRecord}
+      currentFilters={crudViewProps.currentFilters}
+      isMutating={crudViewProps.isMutating}
+      handlers={crudViewProps.handlers}
+      text={crudViewProps.text}
+      t={crudViewProps.t}
+    />
   );
 };
 

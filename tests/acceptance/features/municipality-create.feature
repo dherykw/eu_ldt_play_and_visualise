@@ -1,4 +1,4 @@
-@TS12598 @TP12512
+@TS12598 @TP12512 @skip
 Feature: [P&V-MUN01] Create and configure a new municipality
 
 

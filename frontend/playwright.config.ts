@@ -9,7 +9,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
 
-dotenv.config({path: `${__dirname}/../tests/acceptance/.env`});
+dotenv.config({ path: `${__dirname}/../tests/acceptance/.env` });
 const features = process.env.ACCEPTANCE_FEATURE || '**/*.feature';
 
 const testDir = defineBddConfig({
@@ -17,7 +17,6 @@ const testDir = defineBddConfig({
   steps: `${__dirname}/../tests/acceptance/steps/**/*.steps.ts`,
   featuresRoot: `${__dirname}/../tests/acceptance`,
 });
-
 
 /**
  * Read environment variables from file.
@@ -51,7 +50,7 @@ export default defineConfig({
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
   },
-
+  globalTeardown: `${__dirname}/../tests/acceptance/support/globalTeardown.ts`,
   /* Configure projects for major browsers */
   projects: [
     {
@@ -69,6 +68,6 @@ export default defineConfig({
     {
       name: 'MicrosoftEdge',
       use: { ...devices['Desktop Edge'], channel: 'msedge' },
-    }
+    },
   ],
 });

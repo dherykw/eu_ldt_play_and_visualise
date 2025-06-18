@@ -1,7 +1,7 @@
 import { Locator, Page, expect } from "@playwright/test";
 import { CommonPage } from "./common.page";
 
-interface DataSourceConfiguration {
+export interface DataSourceConfiguration {
   Name: string;
   "Source Configuration Type": string;
   "Source Configuration Url": string;
@@ -19,6 +19,7 @@ export class DataSourcePage extends CommonPage {
   readonly securityConfigurationType: Locator;
   readonly securityConfigurationServer: Locator;
   readonly securityConfigurationClientId: Locator;
+  readonly clearButton: (label: string) => Locator;
 
   constructor(page: Page) {
     super(page);
@@ -29,6 +30,7 @@ export class DataSourcePage extends CommonPage {
     this.securityConfigurationType = this.page.getByRole("combobox", { name: "Security Type" });
     this.securityConfigurationServer = this.securityConfiguration.getByLabel("Server");
     this.securityConfigurationClientId = this.securityConfiguration.getByLabel("Client ID");
+    this.clearButton = (label: string) => this.page.getByRole('region').filter({ hasText: new RegExp(label) }).getByLabel('Clear')
 
   }
 
@@ -45,6 +47,12 @@ export class DataSourcePage extends CommonPage {
         .click();
       await this.page.getByRole("option", { name: type })
         .click();
+    } else {
+      await this.page.getByRole("combobox", { name: "Source Type" })
+        .focus();
+      if (await this.clearButton("Source Type").isVisible()) {
+        await this.clearButton("Source Type").click();
+      }
     }
     await this.page.getByRole("textbox", { name: "Source URL" })
       .fill(sourceUrl);
@@ -55,6 +63,12 @@ export class DataSourcePage extends CommonPage {
       await this.securityConfigurationType.click();
       await this.page.getByRole("option", { name: type })
         .click();
+    } else {
+      await this.page.getByRole("combobox", { name: "Security Type" })
+        .focus();
+      if (await this.clearButton("Security Type").isVisible()) {
+        await this.clearButton("Security Type").click();
+      }
     }
     await this.page.getByRole("textbox", { name: "Auth Server" })
       .fill(server);
@@ -62,12 +76,11 @@ export class DataSourcePage extends CommonPage {
       .fill(clientId);
     await this.page.getByRole("textbox", { name: "Client Secret" })
       .fill(clientSecret);
+    await this.page.getByRole("textbox", { name: "Client Secret" }).press("Tab");
   }
 
   async fillDataSourceForm(data: DataSourceConfiguration) {
     await this.fillDataSourceDetails(data.Name, data["Source Configuration Type"], data["Source Configuration Url"]);
     await this.fillSecurityConfigurationDetails(data["Security Configuration Type"], data["Auth Server"], data["Client ID"], data["Client Secret"]);
   }
-
-
 }

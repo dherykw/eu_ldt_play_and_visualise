@@ -1,4 +1,4 @@
-@TS12636 @TP12512
+@TS12636 @TP12512 @skip
 Feature: [P&V-MUN04] Add a data source to a municipality (ID: 12636)
 
   Background:

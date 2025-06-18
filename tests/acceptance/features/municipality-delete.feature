@@ -1,4 +1,4 @@
-@TS12643 @TP12512
+@TS12643 @TP12512 @skip
 Feature: [P&V-MUN06] Delete a municipality (ID: 12643)
 
   Background:

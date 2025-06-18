@@ -10,4 +10,4 @@ Feature: [P&V-USE02] User logout
     Then I can see logout dialog
     When I confirm logout
     Then I am logged out
-    And I see in title "Sign in to LDT"
+    And I see in title "Sign in to EU LDT Toolbox"

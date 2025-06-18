@@ -1,8 +1,7 @@
 import { createBdd } from "playwright-bdd";
-import { cleanup } from "./commonFunctions";
 
-export const { Given, When, Then, AfterWorker, Before } = createBdd();
+export const { Given, When, Then, AfterAll, Before } = createBdd();
 
-AfterWorker(async ({}) => {
-  await cleanup()
+AfterAll(async ({}) => {
+
 });

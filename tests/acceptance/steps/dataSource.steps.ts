@@ -1,8 +1,9 @@
 import { Given, When, Then, Before } from "../support/hooks";
-import { DataSourcePage } from "./pageObject/dataSource.page";
-import { blockResponses } from "../support/commonFunctions";
-
-
+import { DataTable } from "playwright-bdd";
+import { DataSourceConfiguration, DataSourcePage } from "./pageObject/dataSource.page";
+import { blockEditing, blockResponses } from "../support/commonFunctions";
+import { checkAccessibility } from "../support/checkAccessibility";
+import { expect } from "@playwright/test";
 
 let dataSourcePage: DataSourcePage;
 
@@ -18,15 +19,20 @@ Then("a form to add a new data source is displayed", async ({}) => {
   await dataSourcePage.dataSourceFormDisplayed();
 });
 
-When("I fill required fields for data source:", async ({  }, dataTable) => {
-  await dataSourcePage.fillDataSourceForm(dataTable.hashes()[0]);
+When("I fill required fields for data source:", async ({ page, $tags }, dataTable: DataTable) => {
+  await dataSourcePage.fillDataSourceForm(dataTable.hashes()[0] as unknown as DataSourceConfiguration);
+  if ($tags.includes("@axe")) {
+    const violations = await checkAccessibility(page);
+    expect(violations)
+      .toHaveLength(0);
+  }
 });
 
-Then("new {string} data source is displayed in list", async ({ page }, name: string) => {
-  await dataSourcePage.verifyItemIsInList(name);
+Then("new {string} data source is( not) displayed in list", async ({ $step }, name: string) => {
+  await dataSourcePage.verifyItemIsInList(name, !$step.title.includes(" not"));
 });
 
-When("I open more {string} data source", async ({ page }, name: string) => {
+When("I open more {string} data source", async ({}, name: string) => {
   await dataSourcePage.openMoreInTable(name);
 });
 
@@ -40,4 +46,32 @@ Then("{string} data source is( not) removed from list", async ({ $step }, name: 
 
 When("data source is unavailable", async ({ page }) => {
   await blockResponses(page, /api\/dataSources\//);
+});
+
+When("data source is unavailable for saving", async ({ page }) => {
+  await blockEditing(page, /api\/dataSources\//);
+});
+
+Given(/^I create data source for deletion tests$/, async ({ page }) => {
+  const dataSourceForDeletion: DataSourceConfiguration = {
+    Name: "AT_del" + Date.now(),
+    "Source Configuration Type": "EU LDT Data Platform",
+    "Source Configuration Url": "http://localhost.eu",
+    "Security Configuration Type": "EU LDT IDENTITY MANAGEMENT",
+    "Auth Server": "http://localhost.eu",
+    "Client ID": "string",
+    "Client Secret": "string"
+  };
+  await page.getByRole("button", { name: "New data source" })
+    .first()
+    .click();
+  await dataSourcePage.fillDataSourceForm(dataSourceForDeletion);
+  await page.getByRole("button", { name: "Save" })
+    .first()
+    .click();
+  await dataSourcePage.closeAlertDialog();
+});
+
+When(/^I filter data source with "([^"]*)"$/, async ({}, name: string) => {
+  await dataSourcePage.setFilterWith(name);
 });

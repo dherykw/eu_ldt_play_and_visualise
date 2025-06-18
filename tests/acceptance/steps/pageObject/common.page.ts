@@ -11,9 +11,13 @@ export class CommonPage {
   readonly logoutDialog: Locator;
   readonly sidebarLocator: Locator;
   readonly alertLocator: (type: AlertType) => Locator;
-  readonly errorLocator: Locator;
+  readonly alertDialog: Locator;
   readonly dialogLocator: Locator;
   readonly toolbar: Locator;
+  readonly filterButton: Locator;
+  readonly filterContainer: Locator;
+  readonly rowWithName: (name: string) => Locator;
+  readonly moreButtonInRowName: (name: string) => Locator;
 
   constructor(page: Page) {
     this.page = page;
@@ -26,6 +30,14 @@ export class CommonPage {
     this.sidebarLocator = page.locator(".sidebar");
     this.alertLocator = (type: string) => page.getByTestId(`pv-snackbar-${type}`);
     this.dialogLocator = page.getByRole("dialog");
+    this.alertDialog = page.getByTestId(/pv-snackbar-/);
+    this.filterButton = page.getByRole("button", { name: "toggle filters" });
+    this.filterContainer = page.getByTestId("filter-container");
+    this.rowWithName = (name: string) => this.page.getByRole("row")
+      .filter({ hasText: name });
+    this.moreButtonInRowName = (name: string) => this.rowWithName(name)
+      .first()
+      .locator("[id^=\"long-button-\"]");
   }
 
   async clickButton(name: string) {
@@ -62,7 +74,9 @@ export class CommonPage {
   }
 
   async errorMessageUnderFieldAppear(message: string) {
-    await expect(this.page.getByText(message)).toBeVisible();
+    await this.page.waitForLoadState("networkidle");
+    await expect(this.page.getByText(message))
+      .toBeVisible();
   }
 
   async alertDisplayed(type: AlertType, message: string, visible: boolean = true) {
@@ -77,10 +91,18 @@ export class CommonPage {
         .toBeVisible();
     }
   }
-  async verifyItemIsInList(name: string) {
-    await expect(this.page.getByRole("gridcell", { name })
-      .first())
-      .toBeVisible();
+
+  async verifyItemIsInList(name: string, visible: boolean = true) {
+    if (visible) {
+      await expect(this.page.getByRole("gridcell", { name })
+        .first())
+        .toBeVisible();
+    } else {
+      await expect(this.page.getByRole("gridcell", { name })
+        .first())
+        .not
+        .toBeVisible();
+    }
   }
 
   async dialogDisplayed(message: string, visible: boolean = true) {
@@ -96,23 +118,31 @@ export class CommonPage {
     }
   }
 
+  async closeAlertDialog() {
+    await this.alertDialog.getByRole("button")
+      .click();
+  }
+
+  async setFilterWith(name: string) {
+    if (!(await this.filterContainer.isVisible())) await this.filterButton.click();
+    await this.filterContainer.getByRole("textbox", { name: "Search" })
+      .fill(name);
+
+  }
+
   async openMoreInTable(name: string) {
-    await this.page.getByRole("row")
-      .filter({ hasText: name })
-      .first()
-      .getByTestId("MoreVertIcon")
+    await this.moreButtonInRowName(name)
       .click();
   }
 
   async nameInList(name: string, visible: boolean = true) {
     if (visible) {
-      await expect(this.page.getByRole("row")
-        .filter({ hasText: name }))
+      await expect(this.rowWithName(name))
         .toBeVisible();
-    }else{
-      await expect(this.page.getByRole("row")
-        .filter({ hasText: name }))
-        .not.toBeVisible();
+    } else {
+      await expect(this.rowWithName(name))
+        .not
+        .toBeVisible();
     }
   }
 }

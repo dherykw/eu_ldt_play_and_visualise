@@ -6,7 +6,7 @@ data:
   postgres_user: _%TOOL1-PG-USER%_
   pg_jdbc_url: jdbc:postgresql://${TOOL1_PG_SERVICE_HOST}:5432/default
   DB_DIALECT : postgres
-  DB_HOST : ${TOOL1_PG_SERVICE_HOST}
+  DB_HOST : tool1-0
   DB_USERNAME : _%TOOL1-PG-USER%_
   DB_PORT : "5432"
   DB_NAME : playvisualise

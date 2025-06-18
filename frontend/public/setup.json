@@ -1,3 +1,3 @@
 {
-  "apiBaseUrl": "http://localhost:3000/api"
+  "apiBaseUrl": "_%TOOL2_API_BASE_URL%_/api"
 }

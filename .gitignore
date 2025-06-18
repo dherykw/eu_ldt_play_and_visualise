@@ -157,6 +157,8 @@
 # Test report directory used by tools like junit
 **/reports
 **/*.junit.xml
+**/test-results
+**/.features-gen
 
 # nyc test coverage
 **/.nyc_output
@@ -447,13 +449,5 @@
 # https://plugins.jetbrains.com/plugin/8053-azure-toolkit-for-intellij
 **/.idea/**/azureSettings.xml
 
-# Docker
-**/volumes
 !docker-compose-local.yml
-
-**/test-results
-**/.features-gen
-
-# Exclude IDE and editor directories
-/.idea/
-/.vscode/
+volumes

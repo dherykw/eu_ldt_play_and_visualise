@@ -8,6 +8,6 @@ data:
   DB_DIALECT : postgres
   DB_HOST : ${TOOL1_PG_SERVICE_HOST}
   DB_USERNAME : _%TOOL1-PG-USER%_
-  DB_PORT : ${TOOL1_PG_SERVICE_PORT}
+  DB_PORT : "5432"
   DB_NAME : playvisualise
   USE_SWAGGER: "true"

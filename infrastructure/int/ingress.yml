@@ -6,8 +6,6 @@ metadata:
     kubernetes.io/ingress.class: nginx
     service.beta.kubernetes.io/azure-load-balancer-internal: "true"
     nginx.ingress.kubernetes.io/ssl-redirect: "false"
-    nginx.ingress.kubernetes.io/use-regex: "true"
-    nginx.ingress.kubernetes.io/rewrite-target: /api
     nginx.ingress.kubernetes.io/proxy-connect-timeout: "300"
     nginx.ingress.kubernetes.io/proxy-read-timeout: "60"
 spec:
@@ -16,8 +14,8 @@ spec:
   - host: pv-int.ldttoolbox.app
     http:
       paths:
-      - path: /api(/|$)(.*)
-        pathType: ImplementationSpecific
+      - path: /api
+        pathType: Prefix
         backend:
           service:
             name: tool1-api

@@ -41,6 +41,18 @@ ENV JWT_SECRET='_%TOOL1-JWT-SECRET%_'
 ENV SESSION_SECRET='_%SESSION-SECRET%_'
 ENV DB_PORT=5432
 
+
+ENV AUTH_PROVIDER='TOOL5'
+ENV OAUTH2_REALM='LDT'
+ENV OAUTH2_CLIENT_ID='tool1'
+ENV OAUTH2_BASE_URL='https://im-int.ldttoolbox.app'
+ENV OAUTH2_CLIENT_SECRET='your_secret'
+ENV OAUTH2_CALLBACK_URL='https://pv-int.ldttoolbox.app/api/auth/callback'
+ENV FRONTEND_URL='https://pv-int.ldttoolbox.app'
+
+
+
+
 # Add non-root user
 RUN addgroup -S appgroup && adduser -S appuser -G appgroup
 WORKDIR /app

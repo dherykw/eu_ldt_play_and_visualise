@@ -34,7 +34,7 @@ jobs:
       displayName: "Replace tokens Frontend"
       inputs:
         rootDirectory: frontend
-        targetFiles: '*.*'
+        targetFiles: '*.*,public/setup.json'
         tokenPattern: custom
         tokenPrefix: _%
         tokenSuffix: '%_'

@@ -4,7 +4,7 @@ import { Control, FieldValues, useForm } from 'react-hook-form';
 import PVDataSelect from '../../../src/components/PVDataSelect/PVDataSelect';
 import * as useListModule from '../../../src/hooks/useList';
 import { ApiServiceContext } from '../../../src/context/ApiServiceContext';
-import { IApiService } from '../../../src/services/api/IApiService';
+import { CustomError, IApiService } from '../../../src/services/api/IApiService';
 
 const mockData = [
   { id: 1, name: 'Option 1', category: 'A' },
@@ -99,7 +99,131 @@ describe('PVDataSelect Component', () => {
     });
 
     await waitFor(() => {
-      expect(getValuesRef && getValuesRef(name)).toEqual([mockData[0]]);
+      expect(getValuesRef && getValuesRef(name)).toEqual([mockData[0].id]);
     });
+  });
+
+  it('displays initial data correctly when valueKey is "id"', async () => {
+    const initialSelectedIds = [mockData[0].id];
+    const name = 'testField';
+
+    render(
+      <TestWrapper>
+        {({ control }) => (
+          <PVDataSelect
+            name={name}
+            control={control as Control<FieldValues>}
+            label="Test Label"
+            DOMAIN="TEST_DOMAIN"
+            defaultValue={initialSelectedIds}
+          />
+        )}
+      </TestWrapper>,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText(mockData[0].name)).toBeInTheDocument();
+    });
+  });
+
+  it('returns the selected option ID to the form when valueKey is "id"', async () => {
+    const user = userEvent.setup();
+    const name = 'testField';
+    let getValuesRef: ((name: string) => unknown) | undefined;
+
+    render(
+      <TestWrapper>
+        {({ control, getValues }) => {
+          getValuesRef = getValues;
+          return (
+            <PVDataSelect
+              name={name}
+              control={control as Control<FieldValues>}
+              label="Test Label"
+              DOMAIN="TEST_DOMAIN"
+            />
+          );
+        }}
+      </TestWrapper>,
+    );
+
+    const input = screen.getByRole('combobox', { name: 'Test Label' });
+    await user.click(input);
+
+    const optionToSelect = mockData[1];
+    await waitFor(() => {
+      const optionElement = screen.getByRole('option', { name: optionToSelect.name });
+      user.click(optionElement);
+    });
+
+    await waitFor(() => {
+      expect(getValuesRef && getValuesRef(name)).toEqual([mockData[1].id]);
+    });
+  });
+
+  it('handles custom valueKey correctly', async () => {
+    const user = userEvent.setup();
+    const name = 'testField';
+    let getValuesRef: ((name: string) => unknown) | undefined;
+
+    render(
+      <TestWrapper>
+        {({ control, getValues }) => {
+          getValuesRef = getValues;
+          return (
+            <PVDataSelect
+              name={name}
+              control={control as Control<FieldValues>}
+              label="Test Label"
+              DOMAIN="TEST_DOMAIN"
+              valueKey="category" // Custom valueKey
+              getOptionLabelKey="name"
+            />
+          );
+        }}
+      </TestWrapper>,
+    );
+
+    const input = screen.getByRole('combobox', { name: 'Test Label' });
+    await user.click(input);
+
+    const optionToSelect = mockData[0];
+    await waitFor(() => {
+      const optionElement = screen.getByRole('option', { name: optionToSelect.name });
+      user.click(optionElement);
+    });
+
+    await waitFor(() => {
+      expect(getValuesRef && getValuesRef(name)).toEqual([mockData[0].category]);
+    });
+  });
+
+  it('disables the component and shows error when useList returns an error', async () => {
+    jest.spyOn(useListModule, 'default').mockReturnValue({
+      data: [],
+      loading: false,
+      error: new CustomError('Failed to fetch data', 'FETCH_ERROR'),
+      setTrigger: jest.fn(),
+      getAll(): Promise<void> {
+        throw new Error('Function not implemented.');
+      },
+    });
+
+    render(
+      <TestWrapper>
+        {({ control }) => (
+          <PVDataSelect
+            name="testField"
+            control={control as Control<FieldValues>}
+            label="Test Label"
+            DOMAIN="TEST_DOMAIN"
+          />
+        )}
+      </TestWrapper>,
+    );
+
+    const input = screen.getByRole('combobox', { name: 'Test Label' });
+    expect(input).toBeDisabled();
+    expect(screen.getByText('Failed to fetch data')).toBeInTheDocument();
   });
 });

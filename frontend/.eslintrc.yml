@@ -12,6 +12,7 @@ parserOptions:
   ecmaVersion: latest
   sourceType: module
   project: ['./tsconfig.app.json', './tsconfig.node.json', './tsconfig.lint.json']
+  extraFileExtensions: ['.json']
 env:
   browser: true
   node: true

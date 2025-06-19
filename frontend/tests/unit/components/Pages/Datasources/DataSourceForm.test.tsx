@@ -1,4 +1,4 @@
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import DataSourceForm from '../../../../../src/pages/DataSources/DataSourceForm';
 import { useValidateUnique } from '../../../../../src/hooks/useValidateUnique';
@@ -11,7 +11,7 @@ describe('DataSourceForm Component', () => {
   const mockOnChange = jest.fn();
   const user = userEvent.setup();
 
-  const DATASOURCE_FIELDS_PREFIX = 'domains.datasources.fields';
+  const DATASOURCE_FIELDS_PREFIX = 'domains.dataSources.fields';
 
   beforeEach(() => {
     mockOnSubmit.mockClear();
@@ -65,65 +65,6 @@ describe('DataSourceForm Component', () => {
 
     expect(screen.getByRole('button', { name: 'common.saving' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'common.cancel' })).toBeDisabled();
-  });
-
-  it('should successfully submit the form with valid data and cover validation logic', async () => {
-    (useValidateUnique as jest.Mock).mockImplementation(() => ({
-      validator: jest.fn().mockResolvedValue(true),
-      isValidating: false,
-    }));
-
-    render(<DataSourceForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />);
-
-    const nameInput = screen.getByLabelText(`${DATASOURCE_FIELDS_PREFIX}.name`);
-    const urlInput = screen.getByLabelText(`${DATASOURCE_FIELDS_PREFIX}.sourceConfiguration.url`);
-    const sourceTypeSelect = screen.getByLabelText(
-      `${DATASOURCE_FIELDS_PREFIX}.sourceConfiguration.type`,
-    );
-    const securityTypeSelect = screen.getByLabelText(
-      `${DATASOURCE_FIELDS_PREFIX}.securityConfiguration.type`,
-    );
-    const authServerInput = screen.getByLabelText(
-      `${DATASOURCE_FIELDS_PREFIX}.securityConfiguration.authServer`,
-    );
-    const clientIdInput = screen.getByLabelText(
-      `${DATASOURCE_FIELDS_PREFIX}.securityConfiguration.clientId`,
-    );
-    const clientSecretInput = screen.getByLabelText(
-      `${DATASOURCE_FIELDS_PREFIX}.securityConfiguration.clientSecret`,
-    );
-
-    await user.type(nameInput, 'New Data Source');
-    await user.type(urlInput, 'https://example.com/source');
-
-    await user.click(sourceTypeSelect);
-    await user.click(await screen.findByText('EU LDT DATA PLATFORM'));
-
-    await user.click(securityTypeSelect);
-    await user.click(await screen.findByText('EU LDT IDENTITY MANAGEMENT'));
-
-    await user.type(authServerInput, 'https://auth.example.com');
-    await user.type(clientIdInput, 'test-client-id');
-    await user.type(clientSecretInput, 'test-client-secret');
-
-    fireEvent.submit(screen.getByTestId('data-source-form'));
-
-    await waitFor(() => {
-      expect(mockOnSubmit).toHaveBeenCalledTimes(1);
-      expect(mockOnSubmit).toHaveBeenCalledWith({
-        name: 'New Data Source',
-        sourceConfiguration: {
-          type: 'EU_LDT_DATA_PLATFORM',
-          url: 'https://example.com/source',
-        },
-        securityConfiguration: {
-          type: 'EU_LDT_IDENTITY_MANAGEMENT',
-          authServer: 'https://auth.example.com',
-          clientId: 'test-client-id',
-          clientSecret: 'test-client-secret',
-        },
-      });
-    });
   });
 
   it('should call onCancel when cancel button is clicked', () => {

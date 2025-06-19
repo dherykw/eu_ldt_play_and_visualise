@@ -1,17 +1,17 @@
 import { useCallback } from 'react';
 import { Box } from '@mui/material';
-import FilterContainer from '../../components/Filters/FilterContainer';
-import SearchFilterField from '../../components/Filters/SearchFilterField';
-import { IFilter, IFilterOperator } from '../../config/interfaces';
+import FilterContainer from '../components/Filters/FilterContainer';
+import SearchFilterField from '../components/Filters/SearchFilterField';
+import { IFilter, IFilterOperator } from '../config/interfaces';
 
-const SEARCH_FIELD_NAME = 'name';
-
-interface DataSourceFiltersProps {
+interface SearchFilterProps {
   onFiltersChange: (filters: IFilter[]) => void;
   currentFilters: IFilter[];
 }
 
-function DataSourceFilters({ onFiltersChange, currentFilters }: DataSourceFiltersProps) {
+const SEARCH_FIELD_NAME = 'name';
+
+function SearchFilter({ onFiltersChange, currentFilters }: SearchFilterProps) {
   const handleSearchChange = useCallback(
     (value: string): void => {
       const newFilters = currentFilters.filter((filter) => filter.field !== SEARCH_FIELD_NAME);
@@ -45,4 +45,4 @@ function DataSourceFilters({ onFiltersChange, currentFilters }: DataSourceFilter
   );
 }
 
-export default DataSourceFilters;
+export default SearchFilter;

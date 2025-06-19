@@ -6,6 +6,8 @@ import DataSaverOffOutlinedIcon from '@mui/icons-material/DataSaverOffOutlined';
 import AddChartOutlinedIcon from '@mui/icons-material/AddchartOutlined';
 import ViewInArOutlinedIcon from '@mui/icons-material/ViewInArOutlined';
 import WidgetsOutlinedIcon from '@mui/icons-material/WidgetsOutlined';
+import MyLocationIcon from '@mui/icons-material/MyLocation';
+import FormatListBulletedIcon from '@mui/icons-material/FormatListBulleted';
 import { APP_ROUTES } from '../../config/routes.const';
 import { useActiveSession } from '../../context/ActiveSessionContext';
 
@@ -26,9 +28,16 @@ export const sidebarItems: SidebarItem[] = [
     requiredRoles: ['User', 'Admin'],
   },
   {
+    to: APP_ROUTES.MUNICIPALITIES,
+    translationKey: 'sidebar.municipalities',
+    icon: MyLocationIcon,
+    testId: 'municipalities_sidebar_link',
+    requiredRoles: ['Admin'],
+  },
+  {
     to: APP_ROUTES.DATASOURCES,
     translationKey: 'sidebar.datasources',
-    icon: WidgetsOutlinedIcon,
+    icon: FormatListBulletedIcon,
     testId: 'datasources_sidebar_link',
     requiredRoles: ['Admin'],
   },

@@ -5,10 +5,11 @@
     "layout": "Disposition",
     "apps": "Applications",
     "assets": "Actifs",
-    "log_revision": "Révision du journal"
+    "log_revision": "Révision du journal",
+    "municipalities": "Municipalités"
   },
   "domains": {
-    "datasources": {
+    "dataSources": {
       "home": "Gestion des sources de données",
       "create": "Nouvelle source de données",
       "create_success": "Une nouvelle source de données a été ajoutée en tant qu'actif",
@@ -54,6 +55,46 @@
           "clientSecret": "Secret client"
         }
       }
+    },
+    "municipalities": {
+      "home": "Gestion des Municipalités",
+      "create": "Nouvelle Municipalité",
+      "create_success": "Une nouvelle Municipalité a été ajoutée",
+      "edit": "Modifier la Municipalité",
+      "edit_success": "Municipalité mise à jour avec succès",
+      "delete_success": "Municipalité supprimée avec succès",
+      "no_data": "Aucune municipalité trouvée.",
+      "click_new": "Cliquez sur 'Nouvelle Municipalité' pour commencer.",
+      "load_error": "Erreur lors du chargement des Municipalités",
+      "mutate_error": "Erreur lors de l'enregistrement de la Municipalité",
+      "delete_error": "Erreur lors de la suppression de la Municipalité",
+      "sections": {
+        "municipalityInformation": "Informations sur la Municipalité",
+        "geographicalBoundary": "Limite Géographique",
+        "associatedDataSources": "Sources de Données Associées"
+      },
+      "placeholders": {
+        "name": "Entrez le nom de la municipalité",
+        "region": "Entrez la région",
+        "geographicalBoundary": {
+          "minLatitude": "Entrez la latitude minimale",
+          "minLongitude": "Entrez la longitude minimale",
+          "maxLatitude": "Entrez la latitude maximale",
+          "maxLongitude": "Entrez la longitude maximale"
+        },
+        "dataSources": "Sélectionnez les sources de données associées"
+      },
+      "fields": {
+        "name": "Nom",
+        "region": "Région",
+        "geographicalBoundary": {
+          "minLatitude": "Lat. Min.",
+          "minLongitude": "Long. Min.",
+          "maxLatitude": "Lat. Max.",
+          "maxLongitude": "Long. Max."
+        },
+        "dataSources": "Sources de Données"
+      }
     }
   },
   "toolbar": {
@@ -94,6 +135,7 @@
     "saving": "Sauvegarde...",
     "required_field": "Ce champ est requis",
     "irreversible": "Cette action est irréversible",
-    "invalidUrl": "URL invalide"
+    "invalidUrl": "URL invalide",
+    "invalid": "Valeur invalide"
   }
 }

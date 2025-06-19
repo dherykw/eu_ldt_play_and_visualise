@@ -15,7 +15,7 @@ import { BREADCRUMBS } from '../../config/routes.const';
 import useList from '../../hooks/useList';
 import useMutate from '../../hooks/useMutate';
 import { DataSourceModel as DSModel } from '../../models/datasources.model';
-import DataSourceFilters from './DataSourceFilters';
+import SearchFilter from '../../crud/SearchFilter';
 import DataList from './DataSourceList';
 import DataSourceMutations from './DataSourceMutations';
 import { DataSourceFormData as DSFormData } from './DataSourceForm';
@@ -36,8 +36,7 @@ import type { PVSnackbarProps } from '../../components/PVSnackbar/PVSnackbar';
 type DSState = CrudState<DSModel, DSFormData>;
 type DSAction = CrudAction<DSModel, DSFormData>;
 
-const API_DOMAIN = 'dataSources';
-const DOMAIN = API_DOMAIN.toLowerCase();
+const DOMAIN = 'dataSources';
 const domainKey = `domains.${DOMAIN}`;
 
 const DataSources = function DataSourcesComponent(): ReactElement {
@@ -60,13 +59,14 @@ const DataSources = function DataSourcesComponent(): ReactElement {
   const [activeSnackbars, setActiveSnackbars] = useState<(PVSnackbarProps & { id: string })[]>([]);
 
   const prevMutateHookLoading = useRef<boolean | undefined>(undefined);
+  const mutationTriggeredRef = useRef(false);
 
   const {
     data: listHookData,
     error: listHookError,
     setTrigger: setListTrigger,
     loading: listHookLoading,
-  } = useList<DSModel>(apiService, API_DOMAIN, { filters: currentFilters });
+  } = useList<DSModel>(apiService, DOMAIN, { filters: currentFilters });
 
   const {
     create,
@@ -74,7 +74,7 @@ const DataSources = function DataSourcesComponent(): ReactElement {
     remove,
     loading: mutateHookLoading,
     error: mutateHookError,
-  } = useMutate<DSFormData, DSModel>(apiService, API_DOMAIN);
+  } = useMutate<DSFormData, DSModel>(apiService, DOMAIN);
 
   useEffect(() => {
     if (state.status === CS.LOADING && state.isLoadingList) {
@@ -108,6 +108,12 @@ const DataSources = function DataSourcesComponent(): ReactElement {
       if (!state.isMutating || !cmd) {
         return;
       }
+      if (mutationTriggeredRef.current) {
+        // Mutation already triggered by this effect, prevent duplicate call
+        return;
+      }
+      mutationTriggeredRef.current = true; // Mark mutation as triggered
+
       if (cmd.type === 'create') {
         await create(cmd.args[0] as DSFormData);
       } else if (cmd.type === 'edit') {
@@ -151,6 +157,7 @@ const DataSources = function DataSourcesComponent(): ReactElement {
           setOperationError(out.error);
         }
       }
+      mutationTriggeredRef.current = false; // Reset the flag after mutation completes
     }
     prevMutateHookLoading.current = mutateHookLoading;
   }, [state.isMutating, state.status, mutateHookLoading, mutateHookError, dispatch, t]);
@@ -315,7 +322,7 @@ const DataSources = function DataSourcesComponent(): ReactElement {
 
   const crudViewProps: CrudViewProps<DSModel, DSFormData> = {
     components: {
-      Filters: DataSourceFilters,
+      Filters: SearchFilter,
       List: DataList,
       Mutations: DataSourceMutations as React.ComponentType<MutationsProps<DSModel, DSFormData>>,
     },

@@ -1,0 +1,405 @@
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import MunicipalitiesForm from '../../../../src/pages/Municipalities/MunicipalitiesForm';
+import { IApiService } from '../../../../src/services/api';
+import { ApiServiceContext } from '../../../../src/context/ApiServiceContext';
+import useList from '../../../../src/hooks/useList';
+
+jest.mock('../../../../src/hooks/useList');
+
+// Mock the IApiService
+const mockApiService: IApiService = {
+  getAll: jest.fn(),
+  create: jest.fn(),
+  update: jest.fn(),
+  delete: jest.fn(),
+  request: jest.fn(),
+};
+
+describe('MunicipalitiesForm Component', () => {
+  const mockOnSubmit = jest.fn();
+  const mockOnCancel = jest.fn();
+  const mockOnChange = jest.fn();
+  const user = userEvent.setup();
+
+  const TRANSLATION_PREFIX = 'domains.municipalities';
+
+  beforeEach(() => {
+    mockOnSubmit.mockClear();
+    mockOnCancel.mockClear();
+    mockOnChange.mockClear();
+    (useList as jest.Mock).mockReturnValue({
+      data: [],
+      loading: false,
+      error: null,
+      getAll: jest.fn(),
+      setTrigger: jest.fn(),
+    });
+  });
+
+  it('should render without crashing', () => {
+    render(
+      <ApiServiceContext.Provider value={mockApiService}>
+        <MunicipalitiesForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />
+      </ApiServiceContext.Provider>,
+    );
+
+    expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name`)).toBeInTheDocument();
+    expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.region`)).toBeInTheDocument();
+    expect(
+      screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLatitude`),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLongitude`),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.geographicalBoundary.maxLatitude`),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.geographicalBoundary.maxLongitude`),
+    ).toBeInTheDocument();
+    expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.dataSources`)).toBeInTheDocument();
+
+    expect(screen.getByRole('button', { name: 'common.save' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'common.cancel' })).toBeInTheDocument();
+
+    expect(
+      screen.getByText(`${TRANSLATION_PREFIX}.sections.municipalityInformation`),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(`${TRANSLATION_PREFIX}.sections.geographicalBoundary`),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(`${TRANSLATION_PREFIX}.sections.associatedDataSources`),
+    ).toBeInTheDocument();
+  });
+
+  it('should call onChange with updated form data when a field changes', async () => {
+    render(
+      <ApiServiceContext.Provider value={mockApiService}>
+        <MunicipalitiesForm
+          onSubmit={mockOnSubmit}
+          onCancel={mockOnCancel}
+          isLoading={false}
+          onChange={mockOnChange}
+        />
+      </ApiServiceContext.Provider>,
+    );
+
+    const nameInput = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name`);
+    await user.type(nameInput, 'New Municipality Name');
+
+    expect(mockOnChange).toHaveBeenCalled();
+    expect(mockOnChange).toHaveBeenLastCalledWith({
+      name: 'New Municipality Name',
+      region: '',
+      geographicalBoundary: {
+        minLatitude: 0,
+        minLongitude: 0,
+        maxLatitude: 0,
+        maxLongitude: 0,
+      },
+      dataSources: [],
+    });
+
+    const regionInput = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.region`);
+    await user.type(regionInput, 'New Region');
+
+    expect(mockOnChange).toHaveBeenCalled();
+    expect(mockOnChange).toHaveBeenLastCalledWith({
+      name: 'New Municipality Name',
+      region: 'New Region',
+      geographicalBoundary: {
+        minLatitude: 0,
+        minLongitude: 0,
+        maxLatitude: 0,
+        maxLongitude: 0,
+      },
+      dataSources: [],
+    });
+  });
+
+  it('should display "Saving..." when isLoading is true', () => {
+    render(
+      <ApiServiceContext.Provider value={mockApiService}>
+        <MunicipalitiesForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading />
+      </ApiServiceContext.Provider>,
+    );
+
+    expect(screen.getByRole('button', { name: 'common.saving' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'common.cancel' })).toBeDisabled();
+  });
+
+  it('should display required field validation messages', async () => {
+    render(
+      <ApiServiceContext.Provider value={mockApiService}>
+        <MunicipalitiesForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />
+      </ApiServiceContext.Provider>,
+    );
+
+    fireEvent.submit(screen.getByTestId('municipality-form'));
+
+    await waitFor(() => {
+      // Initially, only name and region might show errors due to onBlur mode
+      expect(screen.getAllByText('common.required_field').length).toBeGreaterThanOrEqual(2);
+    });
+
+    const nameInput = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name`);
+    const regionInput = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.region`);
+    const minLatitudeInput = screen.getByLabelText(
+      `${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLatitude`,
+    );
+    const minLongitudeInput = screen.getByLabelText(
+      `${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLongitude`,
+    );
+    const maxLatitudeInput = screen.getByLabelText(
+      `${TRANSLATION_PREFIX}.fields.geographicalBoundary.maxLatitude`,
+    );
+    const maxLongitudeInput = screen.getByLabelText(
+      `${TRANSLATION_PREFIX}.fields.geographicalBoundary.maxLongitude`,
+    );
+
+    // Interact with each required field to trigger validation
+    await user.type(nameInput, 'a');
+    await user.clear(nameInput);
+    fireEvent.blur(nameInput);
+
+    await user.type(regionInput, 'a');
+    await user.clear(regionInput);
+    fireEvent.blur(regionInput);
+
+    await user.type(minLatitudeInput, '1');
+    await user.clear(minLatitudeInput);
+    fireEvent.blur(minLatitudeInput);
+
+    await user.type(minLongitudeInput, '1');
+    await user.clear(minLongitudeInput);
+    fireEvent.blur(minLongitudeInput);
+
+    await user.type(maxLatitudeInput, '1');
+    await user.clear(maxLatitudeInput);
+    fireEvent.blur(maxLatitudeInput);
+
+    await user.type(maxLongitudeInput, '1');
+    await user.clear(maxLongitudeInput);
+    fireEvent.blur(maxLongitudeInput);
+
+    await waitFor(() => {
+      expect(screen.getAllByText('common.required_field').length).toBe(6);
+      expect(
+        screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name`),
+      ).toHaveAccessibleDescription('common.required_field');
+      expect(
+        screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.region`),
+      ).toHaveAccessibleDescription('common.required_field');
+      expect(
+        screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLatitude`),
+      ).toHaveAccessibleDescription('common.required_field');
+      expect(
+        screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLongitude`),
+      ).toHaveAccessibleDescription('common.required_field');
+      expect(
+        screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.geographicalBoundary.maxLatitude`),
+      ).toHaveAccessibleDescription('common.required_field');
+      expect(
+        screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.geographicalBoundary.maxLongitude`),
+      ).toHaveAccessibleDescription('common.required_field');
+    });
+  });
+
+  it('should display geographical boundary number validation messages', async () => {
+    render(
+      <ApiServiceContext.Provider value={mockApiService}>
+        <MunicipalitiesForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />
+      </ApiServiceContext.Provider>,
+    );
+
+    const minLatitudeInput = screen.getByLabelText(
+      `${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLatitude`,
+    );
+    await user.type(minLatitudeInput, '100'); // Invalid latitude
+    fireEvent.blur(minLatitudeInput);
+    await waitFor(() => {
+      expect(screen.getByText('common.invalid')).toBeInTheDocument();
+    });
+
+    const minLongitudeInput = screen.getByLabelText(
+      `${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLongitude`,
+    );
+    await user.type(minLongitudeInput, '200'); // Invalid longitude
+    fireEvent.blur(minLongitudeInput);
+    await waitFor(() => {
+      expect(screen.getByText('common.invalid')).toBeInTheDocument();
+    });
+  });
+
+  it('should call onCancel when cancel button is clicked', () => {
+    render(
+      <ApiServiceContext.Provider value={mockApiService}>
+        <MunicipalitiesForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />
+      </ApiServiceContext.Provider>,
+    );
+
+    const cancelButton = screen.getByRole('button', { name: 'common.cancel' });
+    fireEvent.click(cancelButton);
+    expect(mockOnCancel).toHaveBeenCalledTimes(1);
+  });
+
+  it('should disable save button if no changes in edit context', () => {
+    const initialData = {
+      name: 'Existing Municipality',
+      region: 'Existing Region',
+      geographicalBoundary: { minLatitude: 0, minLongitude: 0, maxLatitude: 0, maxLongitude: 0 },
+      dataSources: [],
+    };
+    render(
+      <ApiServiceContext.Provider value={mockApiService}>
+        <MunicipalitiesForm
+          initialData={initialData}
+          onSubmit={mockOnSubmit}
+          onCancel={mockOnCancel}
+          isLoading={false}
+        />
+      </ApiServiceContext.Provider>,
+    );
+    const saveButton = screen.getByRole('button', { name: 'common.save' });
+    expect(saveButton).toBeDisabled();
+  });
+
+  it('should enable save button if changes are made in edit context', async () => {
+    const initialData = {
+      name: 'Existing Municipality',
+      region: 'Existing Region',
+      geographicalBoundary: { minLatitude: 0, minLongitude: 0, maxLatitude: 0, maxLongitude: 0 },
+      dataSources: [],
+    };
+    render(
+      <ApiServiceContext.Provider value={mockApiService}>
+        <MunicipalitiesForm
+          initialData={initialData}
+          onSubmit={mockOnSubmit}
+          onCancel={mockOnCancel}
+          isLoading={false}
+        />
+      </ApiServiceContext.Provider>,
+    );
+    const nameInput = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name`);
+    await user.type(nameInput, 'Updated Name');
+
+    const saveButton = screen.getByRole('button', { name: 'common.save' });
+    expect(saveButton).not.toBeDisabled();
+  });
+
+  it('should populate form fields with initialData', () => {
+    const initialData = {
+      name: 'Initial Municipality',
+      region: 'Initial Region',
+      geographicalBoundary: {
+        minLatitude: 10,
+        minLongitude: 20,
+        maxLatitude: 30,
+        maxLongitude: 40,
+      },
+      dataSources: ['uuid1', 'uuid2'],
+    };
+    render(
+      <ApiServiceContext.Provider value={mockApiService}>
+        <MunicipalitiesForm
+          initialData={initialData}
+          onSubmit={mockOnSubmit}
+          onCancel={mockOnCancel}
+          isLoading={false}
+        />
+      </ApiServiceContext.Provider>,
+    );
+
+    expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name`)).toHaveValue(
+      'Initial Municipality',
+    );
+    expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.region`)).toHaveValue(
+      'Initial Region',
+    );
+    expect(
+      screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLatitude`),
+    ).toHaveValue(10);
+    expect(
+      screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLongitude`),
+    ).toHaveValue(20);
+    expect(
+      screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.geographicalBoundary.maxLatitude`),
+    ).toHaveValue(30);
+    expect(
+      screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.geographicalBoundary.maxLongitude`),
+    ).toHaveValue(40);
+    // For PVDataSelect, checking value might be more complex
+    // expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.dataSources`))
+    // .toHaveValue('uuid1,uuid2');
+  });
+
+  it('should reset form values when initialData changes', async () => {
+    const { rerender } = render(
+      <ApiServiceContext.Provider value={mockApiService}>
+        <MunicipalitiesForm
+          initialData={{
+            name: 'Old Name',
+            region: 'Old Region',
+            geographicalBoundary: {
+              minLatitude: 1,
+              minLongitude: 2,
+              maxLatitude: 3,
+              maxLongitude: 4,
+            },
+            dataSources: [],
+          }}
+          onSubmit={mockOnSubmit}
+          onCancel={mockOnCancel}
+          isLoading={false}
+        />
+      </ApiServiceContext.Provider>,
+    );
+
+    expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name`)).toHaveValue('Old Name');
+
+    const newInitialData = {
+      name: 'New Name',
+      region: 'New Region',
+      geographicalBoundary: {
+        minLatitude: 10,
+        minLongitude: 20,
+        maxLatitude: 30,
+        maxLongitude: 40,
+      },
+      dataSources: [],
+    };
+
+    rerender(
+      <ApiServiceContext.Provider value={mockApiService}>
+        <MunicipalitiesForm
+          initialData={newInitialData}
+          onSubmit={mockOnSubmit}
+          onCancel={mockOnCancel}
+          isLoading={false}
+        />
+      </ApiServiceContext.Provider>,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name`)).toHaveValue('New Name');
+      expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.region`)).toHaveValue(
+        'New Region',
+      );
+      expect(
+        screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLatitude`),
+      ).toHaveValue(10);
+      expect(
+        screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLongitude`),
+      ).toHaveValue(20);
+      expect(
+        screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.geographicalBoundary.maxLatitude`),
+      ).toHaveValue(30);
+      expect(
+        screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.geographicalBoundary.maxLongitude`),
+      ).toHaveValue(40);
+    });
+  });
+});

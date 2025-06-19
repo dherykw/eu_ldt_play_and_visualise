@@ -17,6 +17,7 @@ export interface ListProps<TModel> {
   data: TModel[];
   onEdit: (record: TModel) => void;
   onRemove: (record: TModel) => void;
+  checkboxSelection: boolean;
 }
 export interface MutationsProps<TModel, TFormData> {
   recordToManage: TModel | null;
@@ -124,7 +125,12 @@ function CrudView<TModel, TFormData>({
         )}
 
         {uiFlags.showList && (
-          <List data={items} onEdit={handlers.onEdit} onRemove={handlers.onRemove} />
+          <List
+            data={items}
+            onEdit={handlers.onEdit}
+            onRemove={handlers.onRemove}
+            checkboxSelection
+          />
         )}
 
         {uiFlags.showForm && (

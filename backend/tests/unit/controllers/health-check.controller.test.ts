@@ -1,6 +1,6 @@
 import { beforeEach, expect, test, vi, describe } from 'vitest';
-import { healthCheck } from '../../../src/controllers/health-check.controller';
 import { FastifyReply, FastifyRequest } from 'fastify';
+import { healthCheck } from '../../../src/controllers/health-check.controller';
 import { HealthStatus } from '../../../src/types/health-status.enum';
 import * as healthCheckService from '../../../src/services/health-check.service';
 

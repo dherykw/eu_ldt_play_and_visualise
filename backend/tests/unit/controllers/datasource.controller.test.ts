@@ -308,11 +308,6 @@ describe('datasource.controller', () => {
         },
       } as FastifyRequest;
 
-      const mockReply = {
-        status: vi.fn().mockReturnThis(),
-        send: vi.fn(),
-      } as any;
-
       await listDataSources(mockRequest as any, mockReply);
 
       expect(mockReply.status).toHaveBeenCalledWith(400);

@@ -21,7 +21,9 @@ interface AssetChangeCreationAttributes
   extends Optional<
     AssetChangeAttributes,
     'id' | 'timestap' | 'created_at' | 'updated_at' | 'is_deleted' | 'is_hidden'
-  > {}
+  > {
+  fields?: string[];
+}
 
 export class AssetChange extends BaseModel<
   AssetChangeAttributes,
@@ -46,10 +48,6 @@ export class AssetChange extends BaseModel<
         },
         action: {
           type: DataTypes.ENUM(...Object.values(ActionType)),
-          allowNull: false,
-        },
-        fields: {
-          type: DataTypes.ARRAY(DataTypes.STRING),
           allowNull: false,
         },
         main_asset_id: {
@@ -80,6 +78,7 @@ export class AssetChange extends BaseModel<
       {
         sequelize,
         tableName: 'assets_changes',
+        timestamps: false,
       }
     );
   }

@@ -33,10 +33,7 @@ function validateAssetBody(body: AssetBody): boolean {
     );
 
   const changeIsValid =
-    Array.isArray(body.change) &&
-    body.change.every(
-      (item) => item.user_id && Object.values(ActionType).includes(item.action)
-    );
+    body.change && Object.values(ActionType).includes(body.change.action);
 
   return lineageIsValid && changeIsValid;
 }
@@ -45,11 +42,15 @@ export const createAsset = async (
   body: AssetBody,
   transaction: any
 ): Promise<void> => {
-  if (!validateAssetBody(body)) {
-    throw new Error('Mandatory information for assets is missing');
-  }
+  try {
+    if (!validateAssetBody(body)) {
+      throw new Error('Mandatory information for assets is missing');
+    }
 
-  insertAsset(body, transaction);
+    await insertAsset(body, transaction);
+  } catch (error) {
+    throw new Error(error instanceof Error ? error.message : 'Unknown error');
+  }
 };
 
 export const updateAsset = async (
@@ -58,45 +59,58 @@ export const updateAsset = async (
   lineage: AssetLineageType[],
   transaction: any
 ): Promise<void> => {
-  const asset = await getAssetByDataId(id);
+  try {
+    if (!id) {
+      throw new Error('Asset id is required');
+    }
 
-  if (!asset) {
-    throw new Error('Asset not found');
-  }
+    const asset = await getAssetByIdService(id);
 
-  const oldLineages = asset.dataValues.lineage || [];
-  const newLineage = await Promise.all(
-    lineage.map(async (data) => {
-      const assetRelation = await getAssetByDataId(data.asset_id);
-      return assetRelation?.dataValues.id ?? null;
-    })
-  );
-  const oldLineage = oldLineages.map((data) => data.dataValues.asset_id);
-
-  lineage.forEach(async (data) => {
-    const assetLineage = await getAssetByDataId(data.asset_id);
-
-    if (!assetLineage) {
+    if (!asset) {
       throw new Error('Asset not found');
     }
-    if (!oldLineage.includes(assetLineage.dataValues.id)) {
-      const newItem: AssetLineageType = {
-        asset_id: assetLineage.dataValues.id,
-        relation: data.relation,
-      };
-      addLineage(asset.dataValues.id, newItem, transaction);
-    }
-  });
 
-  oldLineages.forEach(async (data) => {
-    if (!newLineage.includes(data.dataValues.asset_id)) {
-      deleteLineage(data.dataValues.asset_id, transaction);
-    }
-  });
+    const oldLineages = asset.dataValues.lineage || [];
+    const newLineage = await Promise.all(
+      lineage.map(async (data) => {
+        const assetRelation = await getAssetByDataId(data.asset_id);
+        return assetRelation?.dataValues.id ?? null;
+      })
+    );
+    const oldLineage = oldLineages.map((data) => data.dataValues.asset_id);
 
-  addChange(asset.dataValues.id, assetChange, transaction);
+    await Promise.all(
+      lineage.map(async (data) => {
+        const assetLineage = await getAssetByDataId(data.asset_id);
 
-  updateAssetService(id, transaction);
+        if (!assetLineage) {
+          throw new Error('Asset lineage not found');
+        }
+
+        if (!oldLineage.includes(assetLineage.dataValues.id)) {
+          const newItem: AssetLineageType = {
+            asset_id: assetLineage.dataValues.id,
+            relation: data.relation,
+          };
+          await addLineage(asset.dataValues.id, newItem, transaction);
+        }
+      })
+    );
+
+    await Promise.all(
+      oldLineages.map(async (data) => {
+        if (!newLineage.includes(data.dataValues.asset_id)) {
+          await deleteLineage(data.dataValues.asset_id, transaction);
+        }
+      })
+    );
+
+    await addChange(asset.dataValues.id, assetChange, transaction);
+
+    await updateAssetService(id, assetChange.action, transaction);
+  } catch (error) {
+    throw new Error(error instanceof Error ? error.message : 'Unknown error');
+  }
 };
 
 export const listAssets = async (
@@ -130,9 +144,9 @@ export const listAssets = async (
 function createResponse(asset: any) {
   const assetValue = asset.dataValues;
   const lineage: AssetLineageType[] = [];
-  const change: AssetChangeType[] = [];
+  const changes: AssetChangeType[] = [];
 
-  assetValue.lineage.forEach((data: AssetLineageType) => {
+  assetValue.AssetLineages?.forEach((data: AssetLineageType) => {
     lineage.push({
       timestap: data.timestap,
       asset_id: data.asset_id,
@@ -140,8 +154,8 @@ function createResponse(asset: any) {
     });
   });
 
-  assetValue.changes.forEach((data: AssetChangeType) => {
-    change.push({
+  assetValue.AssetChanges?.forEach((data: AssetChangeType) => {
+    changes.push({
       timestap: data.timestap,
       user_id: data.user_id,
       action: data.action,
@@ -158,7 +172,7 @@ function createResponse(asset: any) {
     last_modified: assetValue.last_modified,
     deleted: assetValue.deleted,
     lineage,
-    change,
+    changes,
   };
 
   return assetBody;
@@ -181,7 +195,7 @@ export const getAssetById = async (
 
     if (!asset) {
       return res.status(HTTP_CONSTANTS.HTTP_STATUS_NOT_FOUND).send({
-        error: 'Municipality not found',
+        error: 'Asset not found',
       });
     }
 
@@ -190,7 +204,7 @@ export const getAssetById = async (
     return res.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send(response);
   } catch (error) {
     return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
-      error: 'Error fetching municipality',
+      error: 'Error fetching asset',
       details: error instanceof Error ? error.message : 'Unknown error',
     });
   }

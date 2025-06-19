@@ -1,30 +1,42 @@
 import { Sequelize } from 'sequelize/types';
-import { DataLayer } from './dataLayer.model';
-import { DatalayerScope } from './dataLayerScope.model';
-import { DataSource } from './dataSource.model';
-import { Map } from './map.model';
-import { MapDatalayer } from './mapDatalayer.model';
-import { MapPlot } from './mapPlot.model';
-import { Municipality } from './municipality.model';
-import { Plot } from './plot.model';
-import { Report } from './report.model';
-import { SecurityConfiguration } from './securityConfiguration.model';
-import { SourceConfiguration } from './sourceConfiguration.model';
-import { UserMunicipality } from './userMunicipality.model';
+import Cookie from './cookie.model.js';
+import { CookiePolicy } from './cookiePolicy.model.js';
+import { DataLayer } from './dataLayer.model.js';
+import { DatalayerScope } from './dataLayerScope.model.js';
+import { DataSource } from './dataSource.model.js';
+import { Municipality } from './municipality.model.js';
+import { Plot } from './plot.model.js';
+import { Map } from './map.model.js';
+import { Report } from './report.model.js';
+import { UserMunicipality } from './userMunicipality.model.js';
+import { SecurityConfiguration } from './securityConfiguration.model.js';
+import { MapDatalayer } from './mapDatalayer.model.js';
+import { MapPlot } from './mapPlot.model.js';
+import { SourceConfiguration } from './sourceConfiguration.model.js';
+import { Asset } from './asset.model.js';
+import { AssetChange } from './assetChange.model.js';
+import { AssetLineage } from './assetLineage.model.js';
+import { AssetField } from './assetField.model.js';
 
 export const models = {
-  DataLayer,
-  DatalayerScope,
+  Asset,
+  AssetChange,
+  AssetLineage,
+  AssetField,
+  Cookie,
+  CookiePolicy,
+  Municipality,
   DataSource,
+  UserMunicipality,
+  DatalayerScope,
   Map,
   MapDatalayer,
   MapPlot,
-  Municipality,
   Plot,
   Report,
   SecurityConfiguration,
   SourceConfiguration,
-  UserMunicipality,
+  DataLayer,
 };
 
 export function initializeModels(sequelize: Sequelize) {

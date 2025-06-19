@@ -8,7 +8,6 @@ export async function assetsRoutes(server: FastifyInstance) {
   server.get<FilterRoute>(
     '/assets',
     {
-      preHandler: [server.authorizeRoles(['Admin'])],
       schema: getAllAssetsSchema,
     },
     listAssets
@@ -17,7 +16,6 @@ export async function assetsRoutes(server: FastifyInstance) {
   server.get<AssetRoute>(
     '/assets/:id',
     {
-      preHandler: [server.authorizeRoles(['Admin'])],
       schema: getAssetSchema,
     },
     getAssetById

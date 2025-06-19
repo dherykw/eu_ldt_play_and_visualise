@@ -75,6 +75,7 @@ export class AssetLineage extends BaseModel<
       {
         sequelize,
         tableName: 'assets_lineages',
+        timestamps: false,
       }
     );
   }

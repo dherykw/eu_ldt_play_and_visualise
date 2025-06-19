@@ -10,6 +10,9 @@ import {
 import { deleteMunicipalityById, getAllMunicipalities, getMunicipalityById, insertMunicipality, updateMunicipalityById } from "../../../src/controllers/municipality.controller";
 import { MunicipalityBody, MunicipalityParams } from "../../../src/types/municipality.types";
 import { Municipality } from "../../../src/models/municipality.model";
+import { getAssetByDataId } from "../../../src/services/asset.service";
+import { authProvider } from "../../../src/providers/provider-resolver";
+import { updateAsset } from "../../../src/controllers/asset.controller";
 
 vi.mock('../../../src/services/municipality.service', () => ({
   insertMunicipalityBBDD: vi.fn(),
@@ -17,6 +20,21 @@ vi.mock('../../../src/services/municipality.service', () => ({
   findMunicipalityById: vi.fn(),
   deleteMunicipality: vi.fn(),
   updateMunicipality: vi.fn(),
+}));
+
+vi.mock('../../../src/services/asset.service', () => ({
+  getAssetByDataId: vi.fn(), 
+}));
+
+vi.mock('../../../src/controllers/asset.controller', () => ({
+  createAsset: vi.fn(),
+  updateAsset: vi.fn(),
+}));
+
+vi.mock('../../../src/providers/provider-resolver', () => ({
+  authProvider: {
+    getUserInfo: vi.fn(),
+  }
 }));
 
 vi.mock('../../../src/models/municipality.model', () => ({
@@ -31,6 +49,18 @@ const mockTransaction = {
   commit: vi.fn(),
   rollback: vi.fn(),
 };
+
+const mockAsset = {
+  id: '550e8400-e29b-41d4-a716-446655440050',
+  name: 'AssetTest',
+  type: 'Municipality',
+  owner: '550e8400-e29b-41d4-a716-446655440080',
+  created_at: '2025-06-17T10:00:00Z',
+  last_modified: '2025-06-17T11:00:00Z',
+  deleted: false,
+  lineage: [],
+  changes: [],
+}
 
 beforeEach(() => {
   vi.resetAllMocks();
@@ -68,13 +98,25 @@ describe('municipalityController', () => {
         minLongitude: 20,
         maxLatitude: 30,
         maxLongitude: 40,
-        DataSources : ['Source1', 'Source2'],
+        DataSources : [{ id: 'Source1' }, { id: 'Source2' }],
       }
     };
 
     const mockRequest: FastifyRequest<{ Body: MunicipalityBody }> = {
       body: requestBody,
-    } as FastifyRequest<{ Body: MunicipalityBody }>;
+      cookies: {
+        access_token: 'fake-token-123',
+      },
+    } as any;
+
+    vi.mocked(getAssetByDataId).mockResolvedValue({dataValues: {
+      id: 'asset-id-123',
+      lineage: [],
+    },});
+    vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+      user: { sub: 'user-id-123' },
+    });
+    vi.mocked(updateAsset).mockResolvedValue(undefined);
 
     (insertMunicipalityBBDD as ReturnType<typeof vi.fn>).mockResolvedValue(mockMunicipality);
 
@@ -91,7 +133,7 @@ describe('municipalityController', () => {
         maxLatitude: 30,
         maxLongitude: 40,
       },
-      dataSources: ['Source1', 'Source2'],
+      dataSources: [{ id: 'Source1' }, { id: 'Source2' }],
     });
   });
 
@@ -349,18 +391,30 @@ describe('municipalityController', () => {
         minLongitude: 20,
         maxLatitude: 30,
         maxLongitude: 40,
-        dataSources: ['Source1', 'Source2'],
+        dataSources: [{ id: 'Source1' }, { id: 'Source2' }],
       },
     };
 
     const request = {
       params: { id: '550e8400-e29b-41d4-a716-446655440000' },
+      cookies: {
+        access_token: 'fake-token-123',
+      },
     } as any;
 
     const reply = {
       status: vi.fn().mockReturnThis(),
       send: vi.fn(),
     } as any;
+
+    vi.mocked(getAssetByDataId).mockResolvedValue({dataValues: {
+      id: 'asset-id-123',
+      lineage: [],
+    },});
+    vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+      user: { sub: 'user-id-123' },
+    });
+    vi.mocked(updateAsset).mockResolvedValue(undefined);
 
     (deleteMunicipality as ReturnType<typeof vi.fn>).mockResolvedValue(mockMunicipality);
 
@@ -441,6 +495,9 @@ describe('municipalityController', () => {
       },
       dataSources: ['Source1', 'Source2'],
     },
+    cookies: {
+      access_token: 'fake-token-123',
+    },
   } as any;
 
   const reply = {
@@ -457,9 +514,18 @@ describe('municipalityController', () => {
       minLongitude: 20,
       maxLatitude: 30,
       maxLongitude: 40,
-      DataSources: ['Source1', 'Source2'],
+      DataSources: [{ id: 'Source1' }, { id: 'Source2' }],
     },
   });
+
+  vi.mocked(getAssetByDataId).mockResolvedValue({dataValues: {
+    id: 'asset-id-123',
+    lineage: [],
+  },});
+  vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+    user: { sub: 'user-id-123' },
+  });
+  vi.mocked(updateAsset).mockResolvedValue(undefined);
 
   await updateMunicipalityById(request, reply);
 
@@ -474,7 +540,7 @@ describe('municipalityController', () => {
       maxLatitude: 30,
       maxLongitude: 40,
     },
-    dataSources: ['Source1', 'Source2'],
+    dataSources: [{ id: 'Source1' }, { id: 'Source2' }],
   });
 });
 
@@ -553,6 +619,11 @@ test('should return 404 if municipality not found in updateMunicipalityById', as
   } as unknown as FastifyReply;
 
   (updateMunicipality as ReturnType<typeof vi.fn>).mockResolvedValue(null);
+  vi.mocked(getAssetByDataId).mockResolvedValue(mockAsset);
+  vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+    user: { sub: 'user-id-123' },
+  });
+  vi.mocked(updateAsset).mockResolvedValue(undefined);
 
   await updateMunicipalityById(request, reply);
 

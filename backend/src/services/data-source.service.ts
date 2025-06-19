@@ -1,12 +1,16 @@
 import { col, fn, Op, where } from 'sequelize';
 import { createAsset, updateAsset } from '@controllers/asset.controller';
-import { DataLayer } from '../models/dataLayer.model';
-import { DataSource } from '../models/dataSource.model';
-import { Municipality } from '../models/municipality.model';
-import { SecurityConfiguration as SecurityConfigModel } from '../models/securityConfiguration.model';
-import { SourceConfiguration as SourceConfigModel } from '../models/sourceConfiguration.model';
-import { SecurityType, SourceType } from '../types/dataSource.types';
-import { buildQuery } from '../utils/buildQueryFilter';
+import { DataLayer } from '../models/dataLayer.model.js';
+import { DataSource } from '../models/dataSource.model.js';
+import { Municipality } from '../models/municipality.model.js';
+import { SecurityConfiguration as SecurityConfigModel } from '../models/securityConfiguration.model.js';
+import { SourceConfiguration as SourceConfigModel } from '../models/sourceConfiguration.model.js';
+import {
+  DataSourceBody,
+  SecurityType,
+  SourceType,
+} from '../types/dataSource.types.js';
+import { buildQuery } from '../utils/buildQueryFilter.js';
 import { authProvider } from '../providers/provider-resolver';
 import {
   AssetChangeType,
@@ -17,6 +21,7 @@ import {
   ActionType,
 } from '../types/asset.type';
 import { getAssetByDataId } from './asset.service';
+import { extractPrimitiveValues } from '../utils/processJson.js';
 
 export async function createDataSourceService(
   body: any,
@@ -39,7 +44,7 @@ export async function createDataSourceService(
   }
 
   const dataSource = await DataSource.create({ name }, { transaction });
-  if (!dataSource || !dataSource.dataValues.id) {
+  if (!dataSource?.dataValues?.id) {
     throw new Error('Failed to create data source');
   }
 
@@ -81,52 +86,59 @@ export async function createDataSourceService(
     await dataSource.setDataLayers(dataLayerInstances);
   }
 
-  const fields = [JSON.stringify(body)];
+  const fields = extractPrimitiveValues(body);
 
-  const { user } = await authProvider.getUserInfo(token);
+  const { userInfo } = await authProvider.getUserInfo(token);
 
   const assetChange: AssetChangeType = {
-    user_id: user.sub,
+    user_id: userInfo.sub,
     action: ActionType.CREATE,
     fields,
   };
 
-  const assetLineage: AssetLineageType[] = [];
+  const dataLayerLineages = (
+    await Promise.all(
+      (dataSource.dataValues.DataLayers ?? []).map(async (data) => {
+        const lineage = await getAssetByDataId(data.id);
+        return lineage
+          ? {
+              asset_id: lineage.dataValues.id,
+              relation: RelationType.CHILD,
+            }
+          : null;
+      })
+    )
+  ).filter(Boolean) as AssetLineageType[];
 
-  if (dataSource.dataValues.DataLayers) {
-    dataSource.dataValues.DataLayers.forEach(async (data) => {
-      const lineage = await getAssetByDataId(data.id);
-      if (lineage) {
-        assetLineage.push({
-          asset_id: lineage.dataValues.id,
-          relation: RelationType.CHILD,
-        });
-      }
-    });
-  }
+  const municipalityLineages = (
+    await Promise.all(
+      (dataSource.dataValues.Municipalities ?? []).map(async (data) => {
+        const lineage = await getAssetByDataId(data.id);
+        return lineage
+          ? {
+              asset_id: lineage.dataValues.id,
+              relation: RelationType.CHILD,
+            }
+          : null;
+      })
+    )
+  ).filter(Boolean) as AssetLineageType[];
 
-  if (dataSource.dataValues.Municipalities) {
-    dataSource.dataValues.Municipalities.forEach(async (data) => {
-      const lineage = await getAssetByDataId(data.id);
-      if (lineage) {
-        assetLineage.push({
-          asset_id: lineage.dataValues.id,
-          relation: RelationType.CHILD,
-        });
-      }
-    });
-  }
+  const assetLineage: AssetLineageType[] = [
+    ...dataLayerLineages.filter(Boolean),
+    ...municipalityLineages.filter(Boolean),
+  ];
 
   const assetBody: AssetBody = {
     name: 'Prueba',
     type: AssetsType.DATASOURCE,
-    owner: user.sub,
+    owner: userInfo.sub,
     data_id: dataSource.dataValues.id,
     lineage: assetLineage,
     change: assetChange,
   };
 
-  createAsset(assetBody, transaction);
+  await createAsset(assetBody, transaction);
 
   return {
     id: dataSource.dataValues.id,
@@ -280,16 +292,21 @@ export async function deleteDataSourceService(
     return { notFound: true };
   }
 
-  const { user } = await authProvider.getUserInfo(token);
+  const { userInfo } = await authProvider.getUserInfo(token);
 
   const assetChange: AssetChangeType = {
-    user_id: user.sub,
+    user_id: userInfo.sub,
     action: ActionType.DELETE,
   };
 
   const assetLineage: AssetLineageType[] = [];
 
-  updateAsset(asset.dataValues.id, assetChange, assetLineage, transaction);
+  await updateAsset(
+    asset.dataValues.id,
+    assetChange,
+    assetLineage,
+    transaction
+  );
 
   return { deleted: true };
 }
@@ -306,4 +323,113 @@ export async function getDataSourceByNameService(name: string) {
   });
 
   return dataSource;
+}
+
+export async function updateDataSourceService(
+  dataSourceId: string,
+  body: DataSourceBody,
+  transaction: any,
+  token: any
+) {
+  if (!dataSourceId) {
+    throw new Error('dataSourceId is required');
+  }
+
+  const dataSource = await DataSource.findByPk(dataSourceId);
+  if (!dataSource) {
+    return null;
+  }
+
+  if (body.name) {
+    await DataSource.update(
+      { name: body.name },
+      { where: { id: dataSourceId }, transaction }
+    );
+  }
+
+  if (body.sourceConfiguration) {
+    await SourceConfigModel.update(
+      {
+        source_type_id: body.sourceConfiguration.type,
+        url: body.sourceConfiguration.url,
+      },
+      {
+        where: { datasource_id: dataSourceId },
+        transaction,
+      }
+    );
+  }
+
+  if (body.securityConfiguration) {
+    await SecurityConfigModel.update(
+      {
+        security_type_id: body.securityConfiguration.type,
+        client_id: body.securityConfiguration.clientId,
+        client_secret: body.securityConfiguration.clientSecret,
+        auth_server: body.securityConfiguration.authServer,
+      },
+      {
+        where: { datasource_id: dataSourceId },
+        transaction,
+      }
+    );
+  }
+
+  const asset = await getAssetByDataId(dataSourceId);
+
+  if (!asset) {
+    return null;
+  }
+
+  const fields = extractPrimitiveValues(body);
+
+  const { userInfo } = await authProvider.getUserInfo(token);
+
+  const assetChange: AssetChangeType = {
+    user_id: userInfo.sub,
+    action: ActionType.UPDATE,
+    fields,
+  };
+
+  const dataLayerLineages = (
+    await Promise.all(
+      (dataSource.dataValues.DataLayers ?? []).map(async (data) => {
+        const lineage = await getAssetByDataId(data.id);
+        return lineage
+          ? {
+              asset_id: lineage.dataValues.id,
+              relation: RelationType.CHILD,
+            }
+          : null;
+      })
+    )
+  ).filter(Boolean) as AssetLineageType[];
+
+  const municipalityLineages = (
+    await Promise.all(
+      (dataSource.dataValues.Municipalities ?? []).map(async (data) => {
+        const lineage = await getAssetByDataId(data.id);
+        return lineage
+          ? {
+              asset_id: lineage.dataValues.id,
+              relation: RelationType.CHILD,
+            }
+          : null;
+      })
+    )
+  ).filter(Boolean) as AssetLineageType[];
+
+  const assetLineage: AssetLineageType[] = [
+    ...dataLayerLineages.filter(Boolean),
+    ...municipalityLineages.filter(Boolean),
+  ];
+
+  await updateAsset(
+    asset.dataValues.id,
+    assetChange,
+    assetLineage,
+    transaction
+  );
+
+  return getDataSourceByIdService(dataSourceId);
 }

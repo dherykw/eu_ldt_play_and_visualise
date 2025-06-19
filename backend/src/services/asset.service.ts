@@ -3,6 +3,7 @@ import { AssetChange } from '@models/assetChange.model';
 import { AssetField } from '@models/assetField.model';
 import { AssetLineage } from '@models/assetLineage.model';
 import {
+  ActionType,
   AssetBody,
   AssetChangeType,
   AssetLineageType,
@@ -36,30 +37,30 @@ export async function insertAsset(
     }
   );
 
-  body.change.fields?.forEach(async (field: string) => {
-    await AssetField.create(
-      {
-        name: field,
-        asset_change_id: assetChange.dataValues.id,
-      },
-      {
-        transaction,
-      }
-    );
-  });
+  await Promise.all(
+    (body.change.fields ?? []).map((field) =>
+      AssetField.create(
+        {
+          name: field,
+          asset_change_id: assetChange.dataValues.id,
+        },
+        { transaction }
+      )
+    )
+  );
 
-  body.lineage.forEach(async (data: AssetLineageType) => {
-    await AssetLineage.create(
-      {
-        asset_id: data.asset_id,
-        relation: data.relation,
-        main_asset_id: asset.dataValues.id,
-      },
-      {
-        transaction,
-      }
-    );
-  });
+  await Promise.all(
+    body.lineage.map((data) =>
+      AssetLineage.create(
+        {
+          asset_id: data.asset_id,
+          relation: data.relation,
+          main_asset_id: asset.dataValues.id,
+        },
+        { transaction }
+      )
+    )
+  );
 }
 
 export async function addLineage(
@@ -95,21 +96,22 @@ export async function addChange(
     }
   );
 
-  change.fields?.forEach(async (field: string) => {
-    await AssetField.create(
-      {
-        name: field,
-        asset_change_id: assetChange.dataValues.id,
-      },
-      {
-        transaction,
-      }
-    );
-  });
+  await Promise.all(
+    (change.fields ?? []).map((field) =>
+      AssetField.create(
+        {
+          name: field,
+          asset_change_id: assetChange.dataValues.id,
+        },
+        { transaction }
+      )
+    )
+  );
 }
 
 export async function updateAssetService(
   id: string,
+  changeAction: ActionType,
   transaction: any
 ): Promise<boolean> {
   const oldAsset = await Asset.findByPk(id);
@@ -119,7 +121,10 @@ export async function updateAssetService(
   }
 
   oldAsset.last_modified = Date.now;
-  oldAsset.save({ transaction });
+  if (changeAction === ActionType.DELETE) {
+    oldAsset.deleted = true;
+  }
+  await oldAsset.save({ transaction });
 
   return true;
 }
@@ -127,7 +132,7 @@ export async function updateAssetService(
 export async function getAssetByDataId(id: string): Promise<Asset | null> {
   const asset = await Asset.findOne({
     where: {
-      id,
+      data_id: id,
     },
     include: [{ model: AssetChange }, { model: AssetLineage }],
   });
@@ -162,7 +167,17 @@ export async function listAssetsService(params: any) {
 
 export async function getAssetByIdService(id: string): Promise<Asset | null> {
   const asset = await Asset.findByPk(id, {
-    include: [{ model: AssetChange }, { model: AssetLineage }],
+    include: [
+      {
+        model: AssetChange,
+        include: [
+          {
+            model: AssetField,
+          },
+        ],
+      },
+      { model: AssetLineage },
+    ],
   });
   return asset;
 }

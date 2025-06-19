@@ -3,11 +3,14 @@ import { BaseAuthProvider } from '../../../src/providers/auth-base.provider';
 import { ACCESS_TOKEN_BASE_AUTH } from '../../constants';
 
 class TestAuthProvider extends BaseAuthProvider {
-  getUserInfo(code: any): Promise<any> {
+  private readonly loginUrl = 'http://login.url';
+
+  static getUserInfo(): Promise<any> {
     throw new Error('Method not implemented.');
   }
-  async getLoginUrl(): Promise<string> {
-    return 'http://login.url';
+
+  getLoginUrl(): Promise<string> {
+    return Promise.resolve(this.loginUrl);
   }
 }
 
@@ -70,7 +73,7 @@ describe('BaseAuthProvider', () => {
         idToken: 'id',
       });
 
-      const callBody = (fetch as unknown as jest.Mock).mock.calls[0][1].body;
+      const callBody = (fetch as vi.Mock).mock.calls[0][1].body;
       expect(callBody.toString()).toContain('code_verifier=verifier123');
     });
 
@@ -94,7 +97,7 @@ describe('BaseAuthProvider', () => {
       const tokens = await instance.exchangeCodeForTokens('code456');
 
       expect(tokens.accessToken).toBe('access2');
-      const callBody = (fetch as unknown as jest.Mock).mock.calls[0][1].body;
+      const callBody = (fetch as vi.Mock).mock.calls[0][1].body;
       expect(callBody.toString()).not.toContain('code_verifier');
     });
 

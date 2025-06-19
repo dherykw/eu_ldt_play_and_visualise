@@ -2,12 +2,12 @@ import {
   createDataLayerService,
   getDataLayerByIdService,
   listDataLayersService,
-} from '@services/dataLayer.service';
+} from '@services/dataLayer.service.js';
 import { FastifyReply, FastifyRequest } from 'fastify';
 import { constants as HTTP_CONSTANTS } from 'http2';
-import { DataLayerBody, DataLayerParams } from '../types/dataLayer.types';
-import { FilterRoute } from '../types/filter.type';
-import { sanitizeResponse } from '../utils/sanitizeResponse';
+import { DataLayerBody, DataLayerParams } from '../types/dataLayer.types.js';
+import { FilterRoute } from '../types/filter.type.js';
+import { sanitizeResponse } from '../utils/sanitizeResponse.js';
 
 export const createDataLayer = async (
   req: FastifyRequest<{ Body: DataLayerBody }>,

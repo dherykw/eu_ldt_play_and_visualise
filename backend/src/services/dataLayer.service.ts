@@ -1,7 +1,7 @@
-import { DataLayer } from '@models/dataLayer.model';
-import { DatalayerScope } from '../models/dataLayerScope.model';
-import { buildQuery } from '../utils/buildQueryFilter';
-import { toDataLayerResponse } from '../utils/datalayer.mapper';
+import { DataLayer } from '@models/dataLayer.model.js';
+import { DatalayerScope } from '../models/dataLayerScope.model.js';
+import { buildQuery } from '../utils/buildQueryFilter.js';
+import { toDataLayerResponse } from '../utils/datalayer.mapper.js';
 
 export async function createDataLayerService(body: any) {
   const scope = await DatalayerScope.create({

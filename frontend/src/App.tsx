@@ -1,8 +1,13 @@
+import { useMemo } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
+import { CircularProgress, Box } from '@mui/material';
 import AppScaffold from './components/AppScaffold/AppScaffold';
 import CookieBanner from './components/CookieBanner/CookieBanner';
 import SessionExpiredDialog from './components/SessionExpiredDialog';
 import { useActiveSession } from './context/ActiveSessionContext';
+import { ApiServiceContext } from './context/ApiServiceContext';
+import { AppConfigProvider, useAppConfigContext } from './context/AppConfigContext';
+import FetchApiService from './services/api/FetchApiService';
 import { APP_ROUTES } from './config/routes.const';
 import AuthGuard from './guards/AuthGuard';
 import APPs from './pages/APPs/APPs';
@@ -13,11 +18,43 @@ import Layout from './pages/Layout/Layout';
 import LogRevision from './pages/LogRevision/LogRevision';
 import DataSources from './pages/DataSources/DataSources';
 
-function App() {
+function AppContent() {
   const { expiredActiveSession } = useActiveSession();
+  const { config, loading, error } = useAppConfigContext();
+
+  const apiService = useMemo(() => {
+    if (config) {
+      return new FetchApiService(config.apiBaseUrl);
+    }
+    return null;
+  }, [config]);
+
+  if (loading) {
+    return (
+      <Box
+        sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh' }}
+      >
+        <CircularProgress />
+      </Box>
+    );
+  }
+
+  if (error) {
+    return (
+      <div style={{ padding: '20px', textAlign: 'center', color: 'red' }}>
+        <h1>Configuration Error</h1>
+        <p>{`Failed to load application configuration: ${error.message}`}</p>
+        <p>Please ensure the setup.json file is accessible and correctly formatted.</p>
+      </div>
+    );
+  }
+
+  if (!config || !apiService) {
+    return <div>Initializing application...</div>;
+  }
 
   return (
-    <>
+    <ApiServiceContext.Provider value={apiService}>
       <Routes>
         <Route element={<AuthGuard />}>
           <Route element={<AppScaffold />}>
@@ -31,16 +68,30 @@ function App() {
           </Route>
         </Route>
 
-        <Route path="/404" element={<ErrorPage code={404} />} />
-        <Route path="/500" element={<ErrorPage code={500} />} />
-        <Route path="/not-found" element={<ErrorPage code={404} />} />
-        <Route path="/internal-server-error" element={<ErrorPage code={500} />} />
+        <Route path="/404" element={<ErrorPage code={404} apiBaseUrl={config.apiBaseUrl} />} />
+        <Route path="/500" element={<ErrorPage code={500} apiBaseUrl={config.apiBaseUrl} />} />
+        <Route
+          path="/not-found"
+          element={<ErrorPage code={404} apiBaseUrl={config.apiBaseUrl} />}
+        />
+        <Route
+          path="/internal-server-error"
+          element={<ErrorPage code={500} apiBaseUrl={config.apiBaseUrl} />}
+        />
 
         <Route path="*" element={<Navigate to="/404" replace />} />
       </Routes>
       <SessionExpiredDialog open={expiredActiveSession} />
-      <CookieBanner />
-    </>
+      <CookieBanner apiService={apiService} />
+    </ApiServiceContext.Provider>
+  );
+}
+
+function App() {
+  return (
+    <AppConfigProvider>
+      <AppContent />
+    </AppConfigProvider>
   );
 }
 

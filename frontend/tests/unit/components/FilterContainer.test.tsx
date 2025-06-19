@@ -1,12 +1,13 @@
 import { render, screen, fireEvent } from '@testing-library/react';
 import FilterContainer from '../../../src/components/Filters/FilterContainer';
+import { IFilter, IFilterOperator } from '../../../src/config/interfaces';
 
 describe('FilterContainer Component', () => {
   it('renders children correctly', () => {
     render(
       <FilterContainer
         onRemoveAllFilters={() => {}}
-        currentFilterValues={{}}
+        currentFilterValues={[]}
         onFiltersChange={() => {}}
       >
         <div>Child 1</div>
@@ -23,7 +24,7 @@ describe('FilterContainer Component', () => {
     render(
       <FilterContainer
         onRemoveAllFilters={onRemoveAllFilters}
-        currentFilterValues={{}}
+        currentFilterValues={[]}
         onFiltersChange={() => {}}
       >
         <div>Child</div>
@@ -37,7 +38,9 @@ describe('FilterContainer Component', () => {
 
   it('calls onFiltersChange with currentFilterValues on mount and update', () => {
     const onFiltersChange = jest.fn();
-    const currentFilterValues = { filter1: 'value1' };
+    const currentFilterValues: IFilter[] = [
+      { field: 'filter1', op: IFilterOperator.LK, value: 'value1' },
+    ];
     const { rerender } = render(
       <FilterContainer
         onRemoveAllFilters={() => {}}
@@ -51,7 +54,9 @@ describe('FilterContainer Component', () => {
     expect(onFiltersChange).toHaveBeenCalledTimes(1);
     expect(onFiltersChange).toHaveBeenCalledWith(currentFilterValues);
 
-    const newFilterValues = { filter1: 'value2' };
+    const newFilterValues: IFilter[] = [
+      { field: 'filter1', op: IFilterOperator.LK, value: 'value2' },
+    ];
     rerender(
       <FilterContainer
         onRemoveAllFilters={() => {}}
@@ -70,7 +75,7 @@ describe('FilterContainer Component', () => {
     render(
       <FilterContainer
         onRemoveAllFilters={() => {}}
-        currentFilterValues={{}}
+        currentFilterValues={[]}
         onFiltersChange={() => {}}
       >
         <div>Child</div>

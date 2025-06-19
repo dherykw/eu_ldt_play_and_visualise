@@ -1,4 +1,4 @@
-import { HealthStatus } from './health-status.enum';
+import { HealthStatus } from './health-status.enum.js';
 
 export interface HealthCheck {
   name: string;

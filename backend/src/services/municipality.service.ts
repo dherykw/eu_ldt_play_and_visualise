@@ -1,8 +1,8 @@
-import { DataSource } from '@models/dataSource.model';
-import { Municipality } from '@models/municipality.model';
+import { DataSource } from '@models/dataSource.model.js';
+import { Municipality } from '@models/municipality.model.js';
 import { Op } from 'sequelize';
-import { MunicipalityBody } from '../types/municipality.types';
-import { buildQuery } from '../utils/buildQueryFilter';
+import { MunicipalityBody } from '../types/municipality.types.js';
+import { buildQuery } from '../utils/buildQueryFilter.js';
 
 export async function insertMunicipalityBBDD(
   request: MunicipalityBody,

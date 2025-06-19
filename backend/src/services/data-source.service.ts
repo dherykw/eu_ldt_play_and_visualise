@@ -1,11 +1,15 @@
 import { col, fn, Op, where } from 'sequelize';
-import { DataLayer } from '../models/dataLayer.model';
-import { DataSource } from '../models/dataSource.model';
-import { Municipality } from '../models/municipality.model';
-import { SecurityConfiguration as SecurityConfigModel } from '../models/securityConfiguration.model';
-import { SourceConfiguration as SourceConfigModel } from '../models/sourceConfiguration.model';
-import { SecurityType, SourceType } from '../types/dataSource.types';
-import { buildQuery } from '../utils/buildQueryFilter';
+import { DataLayer } from '../models/dataLayer.model.js';
+import { DataSource } from '../models/dataSource.model.js';
+import { Municipality } from '../models/municipality.model.js';
+import { SecurityConfiguration as SecurityConfigModel } from '../models/securityConfiguration.model.js';
+import { SourceConfiguration as SourceConfigModel } from '../models/sourceConfiguration.model.js';
+import {
+  DataSourceBody,
+  SecurityType,
+  SourceType,
+} from '../types/dataSource.types.js';
+import { buildQuery } from '../utils/buildQueryFilter.js';
 
 export async function createDataSourceService(body: any, transaction: any) {
   const {
@@ -226,4 +230,53 @@ export async function getDataSourceByNameService(name: string) {
   });
 
   return dataSource;
+}
+
+export async function updateDataSourceService(
+  dataSourceId: string,
+  body: DataSourceBody
+) {
+  if (!dataSourceId) {
+    throw new Error('dataSourceId is required');
+  }
+
+  const dataSource = await DataSource.findByPk(dataSourceId);
+  if (!dataSource) {
+    return null;
+  }
+
+  if (body.name) {
+    await DataSource.update(
+      { name: body.name },
+      { where: { id: dataSourceId } }
+    );
+  }
+
+  if (body.sourceConfiguration) {
+    await SourceConfigModel.update(
+      {
+        source_type_id: body.sourceConfiguration.type,
+        url: body.sourceConfiguration.url,
+      },
+      {
+        where: { datasource_id: dataSourceId },
+      }
+    );
+  }
+
+  if (body.securityConfiguration) {
+    await SecurityConfigModel.update(
+      {
+        security_type_id: body.securityConfiguration.type,
+        client_id: body.securityConfiguration.clientId,
+        client_secret: body.securityConfiguration.clientSecret,
+        auth_server: body.securityConfiguration.authServer,
+      },
+      {
+        where: { datasource_id: dataSourceId },
+      }
+    );
+  }
+
+  return getDataSourceByIdService(dataSourceId);
 }

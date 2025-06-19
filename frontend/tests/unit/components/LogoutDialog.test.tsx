@@ -2,28 +2,64 @@ import '@testing-library/jest-dom';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import LogoutDialog from '../../../src/components/LogoutDialog/LogoutDialog';
 import { logout, redirectToLogin } from '../../../src/services/auth.service';
+import { ApiServiceContext } from '../../../src/context/ApiServiceContext';
+import { AppConfigProvider, useAppConfigContext } from '../../../src/context/AppConfigContext';
+import { IApiService } from '../../../src/services/api/IApiService';
 
 jest.mock('../../../src/services/auth.service', () => ({
   logout: jest.fn().mockResolvedValue(undefined),
   redirectToLogin: jest.fn().mockImplementation(() => {}),
 }));
 
+jest.mock('../../../src/context/AppConfigContext', () => ({
+  __esModule: true,
+  AppConfigProvider: ({ children }: { children: React.ReactNode }) => children,
+  useAppConfigContext: jest.fn(),
+}));
+
+const MOCK_API_BASE_URL = 'http://localhost:3000/api';
+
+const mockApiService: IApiService = {
+  getAll: jest.fn(),
+  create: jest.fn(),
+  update: jest.fn(),
+  delete: jest.fn(),
+  request: jest.fn(),
+};
+
 describe('LogoutDialog Component', () => {
   const mockHandleClose = jest.fn();
 
   beforeEach(() => {
     mockHandleClose.mockClear();
+    (useAppConfigContext as jest.Mock).mockReturnValue({
+      config: { apiBaseUrl: MOCK_API_BASE_URL },
+      loading: false,
+      error: null,
+    });
   });
 
   test('renders the dialog with title and body', () => {
-    render(<LogoutDialog open handleClose={mockHandleClose} />);
+    render(
+      <AppConfigProvider>
+        <ApiServiceContext.Provider value={mockApiService}>
+          <LogoutDialog open handleClose={mockHandleClose} />
+        </ApiServiceContext.Provider>
+      </AppConfigProvider>,
+    );
 
     expect(screen.getByText('Log out')).toBeInTheDocument();
     expect(screen.getByText('Are you sure you want to log out?')).toBeInTheDocument();
   });
 
   test('calls handleClose when cancel button is clicked', () => {
-    render(<LogoutDialog open handleClose={mockHandleClose} />);
+    render(
+      <AppConfigProvider>
+        <ApiServiceContext.Provider value={mockApiService}>
+          <LogoutDialog open handleClose={mockHandleClose} />
+        </ApiServiceContext.Provider>
+      </AppConfigProvider>,
+    );
 
     const cancelButton = screen.getByText('Cancel');
     fireEvent.click(cancelButton);
@@ -32,14 +68,20 @@ describe('LogoutDialog Component', () => {
   });
 
   test('calls logout and redirectToLogin when confirm button is clicked', async () => {
-    render(<LogoutDialog open handleClose={mockHandleClose} />);
+    render(
+      <AppConfigProvider>
+        <ApiServiceContext.Provider value={mockApiService}>
+          <LogoutDialog open handleClose={mockHandleClose} />
+        </ApiServiceContext.Provider>
+      </AppConfigProvider>,
+    );
     const confirmButton = screen.getByText('Yes, Log out');
 
     fireEvent.click(confirmButton);
 
     await waitFor(() => {
-      expect(logout).toHaveBeenCalled();
-      expect(redirectToLogin).toHaveBeenCalled();
+      expect(logout).toHaveBeenCalledWith(mockApiService);
+      expect(redirectToLogin).toHaveBeenCalledWith(MOCK_API_BASE_URL);
     });
   });
 });

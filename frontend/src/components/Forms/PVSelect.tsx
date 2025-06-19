@@ -64,26 +64,25 @@ function PVSelect<TF extends FieldValues, TN extends Path<TF> = Path<TF>>({
                   ...params.InputProps,
                 },
                 inputLabel: {
-              shrink: true,
-            },
+                  shrink: true,
+                },
               }}
               sx={{
-      '& .MuiInputBase-root': {
-        height: '44px',
-        paddingRight: '14px',
-        paddingLeft: '14px',
-        boxSizing: 'border-box',
-                backgroundColor: 'white',
-
-      },
-      '& .MuiInputBase-input': {
-        padding: 0,
-        lineHeight: '44px',
-        height: '44px',
-        boxSizing: 'border-box',
-        backgroundColor: 'white',
-      },
-    }}
+                '& .MuiInputBase-root': {
+                  height: '44px',
+                  paddingRight: '14px',
+                  paddingLeft: '14px',
+                  boxSizing: 'border-box',
+                  backgroundColor: 'white',
+                },
+                '& .MuiInputBase-input': {
+                  padding: 0,
+                  lineHeight: '44px',
+                  height: '44px',
+                  boxSizing: 'border-box',
+                  backgroundColor: 'white',
+                },
+              }}
             />
           )}
           onChange={(_, value) => field.onChange(value?.value || null)}

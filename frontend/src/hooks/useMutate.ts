@@ -1,6 +1,5 @@
 import { useState, useCallback } from 'react';
-import { FetchApiService } from '../services/api';
-import { CustomError } from '../services/api/IApiService';
+import { IApiService, CustomError } from '../services/api/IApiService';
 
 interface UseMutateResult<T, R> {
   data: R | null;
@@ -8,10 +7,10 @@ interface UseMutateResult<T, R> {
   error: CustomError | null;
   create: (payload: T) => Promise<void>;
   update: (id: string, payload: T) => Promise<void>;
-  remove: (id: string) => Promise<void>; // Renamed delete to remove to avoid keyword conflict
+  remove: (id: string) => Promise<void>;
 }
 
-function useMutate<T, R>(apiService: FetchApiService, endpoint: string): UseMutateResult<T, R> {
+function useMutate<T, R>(apiService: IApiService, endpoint: string): UseMutateResult<T, R> {
   const [data, setData] = useState<R | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<CustomError | null>(null);
@@ -64,7 +63,6 @@ function useMutate<T, R>(apiService: FetchApiService, endpoint: string): UseMuta
   );
 
   const remove = useCallback(
-    // Renamed delete to remove
     async (id: string): Promise<void> => {
       await executeMutation(apiService.delete.bind(apiService), endpoint, id);
     },

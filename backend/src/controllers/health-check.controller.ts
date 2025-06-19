@@ -6,8 +6,8 @@ import {
   diskCheck,
   evaluateStatus,
   memoryLoadCheck,
-} from '../services/health-check.service';
-import { HealthResult } from '../types/health-result.model';
+} from '../services/health-check.service.js';
+import { HealthResult } from '../types/health-result.model.js';
 
 export async function healthCheck(
   request: FastifyRequest,

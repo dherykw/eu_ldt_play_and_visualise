@@ -5,10 +5,11 @@
     "layout": "Layout",
     "apps": "Apps",
     "assets": "Vermögenswerte",
-    "log_revision": "Protokollrevision"
+    "log_revision": "Protokollrevision",
+    "municipalities": "Gemeinden"
   },
   "domains": {
-    "datasources": {
+    "dataSources": {
       "home": "Datenquellenverwaltung",
       "create": "Neue Datenquelle",
       "create_success": "Eine neue Datenquelle wurde als Asset hinzugefügt",
@@ -54,6 +55,46 @@
           "clientSecret": "Client-Geheimnis"
         }
       }
+    },
+    "municipalities": {
+      "home": "Gemeinden verwalten",
+      "create": "Neue Gemeinde",
+      "create_success": "Eine neue Gemeinde wurde hinzugefügt",
+      "edit": "Gemeinde bearbeiten",
+      "edit_success": "Gemeinde erfolgreich aktualisiert",
+      "delete_success": "Gemeinde erfolgreich gelöscht",
+      "no_data": "Keine Gemeinden gefunden.",
+      "click_new": "Klicken Sie auf 'Neue Gemeinde', um zu beginnen.",
+      "load_error": "Fehler beim Laden der Gemeinden",
+      "mutate_error": "Fehler beim Speichern der Gemeinde",
+      "delete_error": "Fehler beim Löschen der Gemeinde",
+      "sections": {
+        "municipalityInformation": "Gemeindeinformationen",
+        "geographicalBoundary": "Geografische Grenze",
+        "associatedDataSources": "Zugehörige Datenquellen"
+      },
+      "placeholders": {
+        "name": "Gemeindename eingeben",
+        "region": "Region eingeben",
+        "geographicalBoundary": {
+          "minLatitude": "Minimale Breite eingeben",
+          "minLongitude": "Minimale Länge eingeben",
+          "maxLatitude": "Maximale Breite eingeben",
+          "maxLongitude": "Maximale Länge eingeben"
+        },
+        "dataSources": "Zugehörige Datenquellen auswählen"
+      },
+      "fields": {
+        "name": "Name",
+        "region": "Region",
+        "geographicalBoundary": {
+          "minLatitude": "Min. Breite",
+          "minLongitude": "Min. Länge",
+          "maxLatitude": "Max. Breite",
+          "maxLongitude": "Max. Länge"
+        },
+        "dataSources": "Datenquellen"
+      }
     }
   },
   "toolbar": {
@@ -94,6 +135,7 @@
     "saving": "Speichern...",
     "required_field": "Dieses Feld ist erforderlich",
     "irreversible": "Diese Aktion ist irreversibel",
-    "invalidUrl": "Ungültige URL"
+    "invalidUrl": "Ungültige URL",
+    "invalid": "Ungültiger Wert"
   }
 }

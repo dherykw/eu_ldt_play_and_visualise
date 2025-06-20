@@ -1,4 +1,5 @@
 import { DataTypes, QueryInterface, Sequelize } from 'sequelize';
+import { commonsFields } from '../types/models.type';
 
 export async function up({ context }: { context: QueryInterface }) {
   await context.createTable('assets_fields', {
@@ -15,26 +16,7 @@ export async function up({ context }: { context: QueryInterface }) {
       type: DataTypes.UUID,
       allowNull: false,
     },
-    created_at: {
-      type: DataTypes.DATE,
-      allowNull: false,
-      defaultValue: DataTypes.NOW,
-    },
-    updated_at: {
-      type: DataTypes.DATE,
-      allowNull: false,
-      defaultValue: DataTypes.NOW,
-    },
-    is_deleted: {
-      type: DataTypes.BOOLEAN,
-      allowNull: false,
-      defaultValue: false,
-    },
-    is_hidden: {
-      type: DataTypes.BOOLEAN,
-      allowNull: false,
-      defaultValue: false,
-    },
+    ...commonsFields,
   });
 }
 

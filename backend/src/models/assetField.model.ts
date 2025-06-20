@@ -1,5 +1,6 @@
 import SequelizePkg, { Optional } from 'sequelize';
 import { BaseModel } from './base.model';
+import { commonsFields } from '../types/models.type';
 
 const { DataTypes } = SequelizePkg;
 
@@ -39,26 +40,7 @@ export class AssetField extends BaseModel<
           type: DataTypes.UUID,
           allowNull: false,
         },
-        created_at: {
-          type: DataTypes.DATE,
-          allowNull: false,
-          defaultValue: DataTypes.NOW,
-        },
-        updated_at: {
-          type: DataTypes.DATE,
-          allowNull: false,
-          defaultValue: DataTypes.NOW,
-        },
-        is_deleted: {
-          type: DataTypes.BOOLEAN,
-          allowNull: false,
-          defaultValue: false,
-        },
-        is_hidden: {
-          type: DataTypes.BOOLEAN,
-          allowNull: false,
-          defaultValue: false,
-        },
+        ...commonsFields,
       },
       {
         sequelize,

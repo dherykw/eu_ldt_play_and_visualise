@@ -1,6 +1,7 @@
 import SequelizePkg, { Optional } from 'sequelize';
 import { RelationType } from '../types/asset.type';
 import { BaseModel } from './base.model';
+import { commonLineageChange, commonsFields } from '../types/models.type';
 
 const { DataTypes } = SequelizePkg;
 
@@ -38,39 +39,12 @@ export class AssetLineage extends BaseModel<
           type: DataTypes.UUID,
           allowNull: false,
         },
-        timestap: {
-          type: DataTypes.DATE,
-          allowNull: false,
-          defaultValue: DataTypes.NOW,
-        },
         relation: {
           type: DataTypes.ENUM(...Object.values(RelationType)),
           allowNull: false,
         },
-        main_asset_id: {
-          type: DataTypes.UUID,
-          allowNull: false,
-        },
-        created_at: {
-          type: DataTypes.DATE,
-          allowNull: false,
-          defaultValue: DataTypes.NOW,
-        },
-        updated_at: {
-          type: DataTypes.DATE,
-          allowNull: false,
-          defaultValue: DataTypes.NOW,
-        },
-        is_deleted: {
-          type: DataTypes.BOOLEAN,
-          allowNull: false,
-          defaultValue: false,
-        },
-        is_hidden: {
-          type: DataTypes.BOOLEAN,
-          allowNull: false,
-          defaultValue: false,
-        },
+        ...commonLineageChange,
+        ...commonsFields,
       },
       {
         sequelize,

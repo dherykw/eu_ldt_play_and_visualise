@@ -23,6 +23,59 @@ import {
 import { getAssetByDataId } from './asset.service';
 import { extractPrimitiveValues } from '../utils/processJson.js';
 
+async function getLineages(id: string): Promise<AssetLineageType | null> {
+  const lineage = await getAssetByDataId(id);
+  return lineage
+    ? {
+        asset_id: lineage.dataValues.id,
+        relation: RelationType.CHILD,
+      }
+    : null;
+}
+
+async function buildAssetChangeAndLineage(
+  token: string,
+  body: any,
+  dataSource: any,
+  action: ActionType
+): Promise<{
+  assetChange: AssetChangeType;
+  assetLineage: AssetLineageType[];
+  userInfo: { sub: string };
+}> {
+  const fields = extractPrimitiveValues(body);
+  const { userInfo } = await authProvider.getUserInfo(token);
+
+  const assetChange: AssetChangeType = {
+    user_id: userInfo.sub,
+    action,
+    fields,
+  };
+
+  const dataLayerLineages = (
+    await Promise.all(
+      (dataSource.dataValues.DataLayers ?? []).map((data: any) =>
+        getLineages(data.id)
+      )
+    )
+  ).filter(Boolean) as AssetLineageType[];
+
+  const municipalityLineages = (
+    await Promise.all(
+      (dataSource.dataValues.Municipalities ?? []).map((data: any) =>
+        getLineages(data.id)
+      )
+    )
+  ).filter(Boolean) as AssetLineageType[];
+
+  const assetLineage: AssetLineageType[] = [
+    ...dataLayerLineages,
+    ...municipalityLineages,
+  ];
+
+  return { assetChange, assetLineage, userInfo };
+}
+
 export async function createDataSourceService(
   body: any,
   transaction: any,
@@ -86,48 +139,13 @@ export async function createDataSourceService(
     await dataSource.setDataLayers(dataLayerInstances);
   }
 
-  const fields = extractPrimitiveValues(body);
-
-  const { userInfo } = await authProvider.getUserInfo(token);
-
-  const assetChange: AssetChangeType = {
-    user_id: userInfo.sub,
-    action: ActionType.CREATE,
-    fields,
-  };
-
-  const dataLayerLineages = (
-    await Promise.all(
-      (dataSource.dataValues.DataLayers ?? []).map(async (data) => {
-        const lineage = await getAssetByDataId(data.id);
-        return lineage
-          ? {
-              asset_id: lineage.dataValues.id,
-              relation: RelationType.CHILD,
-            }
-          : null;
-      })
-    )
-  ).filter(Boolean) as AssetLineageType[];
-
-  const municipalityLineages = (
-    await Promise.all(
-      (dataSource.dataValues.Municipalities ?? []).map(async (data) => {
-        const lineage = await getAssetByDataId(data.id);
-        return lineage
-          ? {
-              asset_id: lineage.dataValues.id,
-              relation: RelationType.CHILD,
-            }
-          : null;
-      })
-    )
-  ).filter(Boolean) as AssetLineageType[];
-
-  const assetLineage: AssetLineageType[] = [
-    ...dataLayerLineages.filter(Boolean),
-    ...municipalityLineages.filter(Boolean),
-  ];
+  const { assetChange, assetLineage, userInfo } =
+    await buildAssetChangeAndLineage(
+      token,
+      body,
+      dataSource,
+      ActionType.CREATE
+    );
 
   const assetBody: AssetBody = {
     name: 'Prueba',
@@ -381,48 +399,12 @@ export async function updateDataSourceService(
     return null;
   }
 
-  const fields = extractPrimitiveValues(body);
-
-  const { userInfo } = await authProvider.getUserInfo(token);
-
-  const assetChange: AssetChangeType = {
-    user_id: userInfo.sub,
-    action: ActionType.UPDATE,
-    fields,
-  };
-
-  const dataLayerLineages = (
-    await Promise.all(
-      (dataSource.dataValues.DataLayers ?? []).map(async (data) => {
-        const lineage = await getAssetByDataId(data.id);
-        return lineage
-          ? {
-              asset_id: lineage.dataValues.id,
-              relation: RelationType.CHILD,
-            }
-          : null;
-      })
-    )
-  ).filter(Boolean) as AssetLineageType[];
-
-  const municipalityLineages = (
-    await Promise.all(
-      (dataSource.dataValues.Municipalities ?? []).map(async (data) => {
-        const lineage = await getAssetByDataId(data.id);
-        return lineage
-          ? {
-              asset_id: lineage.dataValues.id,
-              relation: RelationType.CHILD,
-            }
-          : null;
-      })
-    )
-  ).filter(Boolean) as AssetLineageType[];
-
-  const assetLineage: AssetLineageType[] = [
-    ...dataLayerLineages.filter(Boolean),
-    ...municipalityLineages.filter(Boolean),
-  ];
+  const { assetChange, assetLineage } = await buildAssetChangeAndLineage(
+    token,
+    body,
+    dataSource,
+    ActionType.UPDATE
+  );
 
   await updateAsset(
     asset.dataValues.id,

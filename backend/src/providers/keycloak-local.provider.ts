@@ -1,4 +1,4 @@
-import { BaseAuthProvider } from './auth-base.provider';
+import { BaseAuthProvider } from './auth-base.provider.js';
 
 export class KeycloakAuthProvider extends BaseAuthProvider {
   async getLoginUrl(): Promise<string> {

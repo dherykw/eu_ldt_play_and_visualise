@@ -1,4 +1,4 @@
-import { setupDB } from './db';
+import { setupDB } from './db.js';
 
 function config(): void {
   setupDB();

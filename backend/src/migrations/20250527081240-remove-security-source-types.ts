@@ -1,5 +1,5 @@
 import { DataTypes, QueryInterface } from 'sequelize';
-import { SecurityType, SourceType } from '../types/dataSource.types';
+import { SecurityType, SourceType } from '../types/dataSource.types.js';
 
 export const up = async ({ context }: { context: QueryInterface }) => {
   await context.removeConstraint(

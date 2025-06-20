@@ -1,9 +1,12 @@
 import '@testing-library/jest-dom';
+
+const stableT = (key: string) => key;
 jest.mock('react-i18next', () => ({
   useTranslation: () => ({
-    t: (key: string) => key,
+    t: stableT, // Use the stable reference
     i18n: {
       changeLanguage: () => new Promise(() => {}),
+      // you can add other i18n properties here if your component relies on them
     },
   }),
 }));

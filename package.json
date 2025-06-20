@@ -9,7 +9,6 @@
     "sensitive": "docker run --rm -v $(pwd):/tmp ghcr.io/trufflesecurity/trufflehog:latest --only-verified --fail --no-update git file:///tmp/",
     "build": "npm run build --workspaces",
     "start": "npm run  start --workspaces",
-    "dev": "npm run  dev --workspace=frontend",
     "lint": "npm run lint --workspaces",
     "tests": "npm run tests:backend && npm run tests:frontend",
     "tests:frontend": "npm run tests --workspace=frontend",
@@ -19,15 +18,32 @@
     "integration": "npm run integration --workspaces",
     "spec": "npm-run-all acceptance contract performance",
     "startBackend": "npm run dev --workspace=backend",
+    "startFrontend": "npm run dev --workspace=frontend",
     "acceptance": "npm run acceptance --workspace=frontend",
     "contract": "",
     "performance": "",
-    "accesibility": ""
+    "accesibility": "",
+    "i18n:check": "node ./sync-i18n-keys.js",
+    "prepare": "husky"
   },
   "dependencies": {
     "@fastify/jwt": "^9.1.0",
     "ajv": "8.17.1",
     "ajv-draft-04": "^1.0.0",
     "ajv-formats": "3.0.1"
+  },
+  "devDependencies": {
+    "husky": "^9.1.7"
+  },
+  "lint-staged": {
+    "frontend/**/*.{js,jsx,ts,tsx,json,scss,css}": [
+      "npm run lint --workspace=frontend",
+      "npm run tests --workspace=frontend -- --findRelatedTests --passWithNoTests",
+      "npm run i18n:check"
+    ],
+    "backend/**/*.{js,ts,json}": [
+      "npm run lint --workspace=backend",
+      "npm run tests --workspace=backend -- --passWithNoTests"
+    ]
   }
 }

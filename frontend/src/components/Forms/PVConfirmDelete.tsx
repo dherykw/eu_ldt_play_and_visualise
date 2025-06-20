@@ -30,7 +30,7 @@ const PVConfirmDelete = function PVConfirmDelete({
       variant: 'contained',
     },
   ];
-  return <PVDialog open={open} title={title} content={t(content)} buttons={buttons} />;
+  return <PVDialog open={open} title={title} content={content} buttons={buttons} />;
 };
 
 export default PVConfirmDelete;

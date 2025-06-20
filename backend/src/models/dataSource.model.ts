@@ -1,5 +1,5 @@
 import SequelizePkg, { Optional } from 'sequelize';
-import { BaseModel } from './base.model';
+import { BaseModel } from './base.model.js';
 
 const { DataTypes } = SequelizePkg;
 
@@ -20,6 +20,8 @@ export class DataSource extends BaseModel<
   DataSourceAttributes,
   DataSourceCreationAttributes
 > {
+  [x: string]: any;
+
   static initialize(sequelize: SequelizePkg.Sequelize) {
     DataSource.init(
       {

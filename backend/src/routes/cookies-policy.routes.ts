@@ -1,9 +1,9 @@
 import { FastifyInstance } from 'fastify';
-import { CookiesPolicyController } from '../controllers/cookies-policy.controller';
+import { CookiesPolicyController } from '../controllers/cookies-policy.controller.js';
 import {
   CreateUserCookiesPolicySchema,
   GetUserCookiesPolicySchema,
-} from '../validation/cookies-policy.schema';
+} from '../validation/cookies-policy.schema.js';
 
 export async function CookiesPolicyRoutes(server: FastifyInstance) {
   server.post(

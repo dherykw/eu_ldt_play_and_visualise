@@ -1,0 +1,548 @@
+import {
+  needsReload,
+  canLoad,
+  getCrumbCfg,
+  getListAct,
+  getErrSnack,
+  getMutCmd,
+  getMutOut,
+  getNotifications,
+  GetNotificationsParams,
+  GetErrSnackFn,
+  shouldReload,
+} from '../../../src/crud/crud.utils';
+import { CRUD_STATE as CS, Identifiable } from '../../../src/crud/crudReducer';
+import { BREADCRUMBS } from '../../../src/config/routes.const';
+import { CustomError } from '../../../src/services/api/IApiService';
+
+describe('crud.utils', () => {
+  describe('needsReload', () => {
+    it('should return true if status is DEL_ERROR', () => {
+      expect(needsReload(CS.DEL_ERROR)).toBe(true);
+    });
+
+    it('should return false if status is not DEL_ERROR', () => {
+      expect(needsReload(CS.IDLE)).toBe(false);
+      expect(needsReload(CS.LOADING)).toBe(false);
+      expect(needsReload(CS.LIST_VIEW)).toBe(false);
+      expect(needsReload(CS.EMPTY_VIEW)).toBe(false);
+      expect(needsReload(CS.LOAD_ERROR)).toBe(false);
+      expect(needsReload(CS.FORM_NEW)).toBe(false);
+      expect(needsReload(CS.FORM_EDIT)).toBe(false);
+      expect(needsReload(CS.SAVING_NEW)).toBe(false);
+      expect(needsReload(CS.SAVING_EDIT)).toBe(false);
+      expect(needsReload(CS.NEW_ERROR)).toBe(false);
+      expect(needsReload(CS.EDIT_ERROR)).toBe(false);
+      expect(needsReload(CS.CONFIRM_DEL)).toBe(false);
+      expect(needsReload(CS.DELETING)).toBe(false);
+    });
+  });
+
+  describe('canLoad', () => {
+    it('should return true if status is LOADING and isLoadingList is true', () => {
+      expect(canLoad(CS.LOADING, true)).toBe(true);
+    });
+
+    it('should return false if status is not LOADING', () => {
+      expect(canLoad(CS.IDLE, true)).toBe(false);
+      expect(canLoad(CS.LIST_VIEW, true)).toBe(false);
+    });
+
+    it('should return false if isLoadingList is false', () => {
+      expect(canLoad(CS.LOADING, false)).toBe(false);
+    });
+
+    it('should return false if status is not LOADING and isLoadingList is false', () => {
+      expect(canLoad(CS.IDLE, false)).toBe(false);
+    });
+  });
+
+  describe('getCrumbCfg', () => {
+    const base = BREADCRUMBS.DATASOURCES;
+    const createKey = 'domains.datasources.create';
+    const editKey = 'domains.datasources.edit';
+
+    it('should return base and create crumb for FORM_NEW status', () => {
+      const expected = [base, { label: createKey, path: base.path }];
+      expect(getCrumbCfg(CS.FORM_NEW, base, createKey, editKey)).toEqual(expected);
+    });
+
+    it('should return base and edit crumb for FORM_EDIT status', () => {
+      const expected = [base, { label: editKey, path: base.path }];
+      expect(getCrumbCfg(CS.FORM_EDIT, base, createKey, editKey)).toEqual(expected);
+    });
+
+    it('should return only base crumb for other statuses', () => {
+      expect(getCrumbCfg(CS.LIST_VIEW, base, createKey, editKey)).toEqual([base]);
+      expect(getCrumbCfg(CS.IDLE, base, createKey, editKey)).toEqual([base]);
+      expect(getCrumbCfg(CS.LOADING, base, createKey, editKey)).toEqual([base]);
+    });
+  });
+
+  describe('getListAct', () => {
+    interface MockModel extends Identifiable {
+      name: string;
+    }
+    const mockData: MockModel[] = [{ id: '1', name: 'Test' }];
+    const mockError = new Error('Test Error');
+
+    it('should return null if loading and status is not LOADING', () => {
+      expect(getListAct(true, null, null, CS.IDLE)).toBeNull();
+    });
+
+    it('should return null if loading and status is LOADING', () => {
+      expect(getListAct(true, null, null, CS.LOADING)).toBeNull();
+    });
+
+    it('should return LOAD_ERR and error payload if error exists', () => {
+      expect(getListAct(false, mockError, null, CS.IDLE)).toEqual({
+        dispatchAct: { type: 'LOAD_ERR' },
+        error: mockError,
+      });
+    });
+
+    it('should return LOAD_OK if not loading, no error, and status allows', () => {
+      expect(getListAct(false, null, mockData, CS.LOADING)).toEqual({
+        dispatchAct: { type: 'LOAD_OK', payload: mockData },
+      });
+      expect(getListAct(false, null, mockData, CS.LIST_VIEW)).toEqual({
+        dispatchAct: { type: 'LOAD_OK', payload: mockData },
+      });
+      expect(getListAct(false, null, [], CS.EMPTY_VIEW)).toEqual({
+        dispatchAct: { type: 'LOAD_OK', payload: [] },
+      });
+      expect(getListAct(false, null, mockData, CS.LOAD_ERROR)).toEqual({
+        dispatchAct: { type: 'LOAD_OK', payload: mockData },
+      });
+      expect(getListAct(false, null, mockData, CS.IDLE)).toEqual({
+        dispatchAct: { type: 'LOAD_OK', payload: mockData },
+      });
+    });
+
+    it('should return null if no conditions met', () => {
+      expect(getListAct(false, null, null, CS.FORM_NEW)).toBeNull();
+    });
+  });
+
+  describe('getErrSnack', () => {
+    const mutateErrorKey = 'domains.datasources.mutate_error';
+    const deleteErrorKey = 'domains.datasources.delete_error';
+    const loadErrorKey = 'domains.datasources.load_error';
+    const mockOpError = new Error('Operation Error');
+    const mockListError = new Error('List Error');
+
+    it('should return mutate error snack for NEW_ERROR status with opError', () => {
+      expect(
+        getErrSnack(CS.NEW_ERROR, mockOpError, null, mutateErrorKey, deleteErrorKey, loadErrorKey),
+      ).toEqual({ message: mutateErrorKey, severity: 'error' });
+    });
+
+    it('should return edit error snack for EDIT_ERROR status with opError', () => {
+      expect(
+        getErrSnack(CS.EDIT_ERROR, mockOpError, null, mutateErrorKey, deleteErrorKey, loadErrorKey),
+      ).toEqual({ message: mutateErrorKey, severity: 'error' });
+    });
+
+    it('should return delete error snack for DEL_ERROR status with opError', () => {
+      expect(
+        getErrSnack(CS.DEL_ERROR, mockOpError, null, mutateErrorKey, deleteErrorKey, loadErrorKey),
+      ).toEqual({ message: deleteErrorKey, severity: 'error' });
+    });
+
+    it('should return general mutate error snack if opError exists but status is not specific error', () => {
+      expect(
+        getErrSnack(CS.IDLE, mockOpError, null, mutateErrorKey, deleteErrorKey, loadErrorKey),
+      ).toEqual({ message: mutateErrorKey, severity: 'error' });
+    });
+
+    it('should return load error snack for LOAD_ERROR status with listError', () => {
+      expect(
+        getErrSnack(
+          CS.LOAD_ERROR,
+          null,
+          mockListError,
+          mutateErrorKey,
+          deleteErrorKey,
+          loadErrorKey,
+        ),
+      ).toEqual({ message: loadErrorKey, severity: 'error' });
+    });
+
+    it('should return null if no errors and no error status', () => {
+      expect(
+        getErrSnack(CS.LIST_VIEW, null, null, mutateErrorKey, deleteErrorKey, loadErrorKey),
+      ).toBeNull();
+    });
+  });
+
+  describe('getMutCmd', () => {
+    interface MockModel extends Identifiable {
+      id: string;
+      name: string;
+    }
+    interface MockFormData {
+      name: string;
+    }
+    const mockForm: MockFormData = { name: 'New Data' };
+    const mockCurrent: MockModel = { id: '123', name: 'Existing Data' };
+    const mockTargetId = '456';
+
+    it('should return create command for SAVING_NEW status with form', () => {
+      const expected = { type: 'create', args: [mockForm], opKey: 'create' };
+      expect(getMutCmd(CS.SAVING_NEW, mockForm, undefined, undefined)).toEqual(expected);
+    });
+
+    it('should return edit command for SAVING_EDIT status with form and current', () => {
+      const expected = { type: 'edit', args: [mockCurrent.id, mockForm], opKey: 'edit' };
+      expect(getMutCmd(CS.SAVING_EDIT, mockForm, mockCurrent, undefined)).toEqual(expected);
+    });
+
+    it('should return delete command for DELETING status with targetId', () => {
+      const expected = { type: 'delete', args: [mockTargetId], opKey: 'delete' };
+      expect(getMutCmd(CS.DELETING, undefined, undefined, mockTargetId)).toEqual(expected);
+    });
+
+    it('should return null if status does not match any mutation type', () => {
+      expect(getMutCmd(CS.IDLE, mockForm, mockCurrent, mockTargetId)).toBeNull();
+    });
+
+    it('should return null if SAVING_NEW but no form', () => {
+      expect(getMutCmd(CS.SAVING_NEW, undefined, undefined, undefined)).toBeNull();
+    });
+
+    it('should return null if SAVING_EDIT but no form or current', () => {
+      expect(getMutCmd(CS.SAVING_EDIT, undefined, mockCurrent, undefined)).toBeNull();
+      expect(getMutCmd(CS.SAVING_EDIT, mockForm, undefined, undefined)).toBeNull();
+    });
+
+    it('should return null if DELETING but no targetId', () => {
+      expect(getMutCmd(CS.DELETING, undefined, undefined, undefined)).toBeNull();
+    });
+  });
+
+  describe('getMutOut', () => {
+    interface MockModel extends Identifiable {
+      id: string;
+      name: string;
+    }
+    interface MockFormData {
+      name: string;
+    }
+    const createSuccessKey = 'domains.datasources.create_success';
+    const editSuccessKey = 'domains.datasources.edit_success';
+    const deleteSuccessKey = 'domains.datasources.delete_success';
+    const mockOpError = new Error('Operation Error');
+    const mockMutateError = new Error('Mutate Hook Error');
+
+    it('should return OP_SUCCESS and snack for successful create mutation', () => {
+      const expected = {
+        dispatchAct: { type: 'OP_SUCCESS', operation: 'create' },
+        snack: { message: createSuccessKey, severity: 'success' },
+      };
+      expect(
+        getMutOut<MockModel, MockFormData>(
+          CS.SAVING_NEW,
+          false,
+          null,
+          createSuccessKey,
+          editSuccessKey,
+          deleteSuccessKey,
+        ),
+      ).toEqual(expected);
+    });
+
+    it('should return OP_SUCCESS and snack for successful edit mutation', () => {
+      const expected = {
+        dispatchAct: { type: 'OP_SUCCESS', operation: 'edit' },
+        snack: { message: editSuccessKey, severity: 'success' },
+      };
+      expect(
+        getMutOut<MockModel, MockFormData>(
+          CS.SAVING_EDIT,
+          false,
+          null,
+          createSuccessKey,
+          editSuccessKey,
+          deleteSuccessKey,
+        ),
+      ).toEqual(expected);
+    });
+
+    it('should return OP_SUCCESS and snack for successful delete mutation', () => {
+      const expected = {
+        dispatchAct: { type: 'OP_SUCCESS', operation: 'delete' },
+        snack: { message: deleteSuccessKey, severity: 'success' },
+      };
+      expect(
+        getMutOut<MockModel, MockFormData>(
+          CS.DELETING,
+          false,
+          null,
+          createSuccessKey,
+          editSuccessKey,
+          deleteSuccessKey,
+        ),
+      ).toEqual(expected);
+    });
+
+    it('should return OP_ERROR and error payload if mutateHookError exists', () => {
+      const expected = {
+        dispatchAct: { type: 'OP_ERROR', operation: 'create' },
+        error: mockMutateError,
+      };
+      expect(
+        getMutOut<MockModel, MockFormData>(
+          CS.SAVING_NEW,
+          false,
+          mockMutateError,
+          createSuccessKey,
+          editSuccessKey,
+          deleteSuccessKey,
+        ),
+      ).toEqual(expected);
+    });
+
+    it('should return OP_ERROR and error payload if opError exists', () => {
+      const expected = {
+        dispatchAct: { type: 'OP_ERROR', operation: 'create' },
+        error: mockOpError,
+      };
+      expect(
+        getMutOut<MockModel, MockFormData>(
+          CS.SAVING_NEW,
+          false,
+          mockOpError, // Pass mockOpError as mutError
+          createSuccessKey,
+          editSuccessKey,
+          deleteSuccessKey,
+        ),
+      ).toEqual(expected);
+    });
+
+    it('should return null if isAnyMutationErrorStatus is true but no direct errors', () => {
+      expect(
+        getMutOut<MockModel, MockFormData>(
+          CS.NEW_ERROR,
+          false,
+          null, // No mutError
+          createSuccessKey,
+          editSuccessKey,
+          deleteSuccessKey,
+        ),
+      ).toBeNull();
+    });
+
+    it('should return null if not actually mutating in reducer', () => {
+      expect(
+        getMutOut<MockModel, MockFormData>(
+          CS.LIST_VIEW,
+          false,
+          null,
+          createSuccessKey,
+          editSuccessKey,
+          deleteSuccessKey,
+        ),
+      ).toBeNull();
+    });
+
+    it('should return null if mutLoading is true', () => {
+      expect(
+        getMutOut<MockModel, MockFormData>(
+          CS.SAVING_NEW,
+          true,
+          null,
+          createSuccessKey,
+          editSuccessKey,
+          deleteSuccessKey,
+        ),
+      ).toBeNull();
+    });
+
+    it('should return null if crudOp is undefined and mutError exists', () => {
+      expect(
+        getMutOut<MockModel, MockFormData>(
+          CS.IDLE,
+          false,
+          mockMutateError,
+          createSuccessKey,
+          editSuccessKey,
+          deleteSuccessKey,
+        ),
+      ).toBeNull();
+    });
+  });
+});
+
+describe('getNotifications', () => {
+  const errorMessages = {
+    mutateErrorMsg: 'Mutation Error',
+    deleteErrorMsg: 'Delete Error',
+    loadErrorMsg: 'Load Error',
+  };
+
+  const mockGetErrSnack: GetErrSnackFn = (
+    status,
+    opError,
+    listError,
+    mutateErrorM,
+    deleteErrorMessage,
+    loadErrorMessage,
+  ) => getErrSnack(status, opError, listError, mutateErrorM, deleteErrorMessage, loadErrorMessage);
+
+  it('should return a success notification if successInfo is provided during a mutating state', () => {
+    const params: GetNotificationsParams = {
+      status: CS.SAVING_NEW, // A mutating state
+      successInfo: { message: 'Operation successful', severity: 'success' },
+      operationError: null,
+      listFetchError: null,
+      errorMessages,
+      getErrSnackFunc: mockGetErrSnack,
+    };
+    const notifications = getNotifications(params);
+    expect(notifications.length).toBe(1);
+    expect(notifications[0].message).toBe('Operation successful');
+    expect(notifications[0].severity).toBe('success');
+    expect(notifications[0].id).toMatch(/^success-\d+$/);
+  });
+
+  it('should return an error notification if operationError exists during a mutating state', () => {
+    const params: GetNotificationsParams = {
+      status: CS.SAVING_EDIT, // A mutating state
+      successInfo: null,
+      operationError: new CustomError('Failed to update', '404'),
+      listFetchError: null,
+      errorMessages,
+      getErrSnackFunc: mockGetErrSnack,
+    };
+    const notifications = getNotifications(params);
+    expect(notifications.length).toBe(1);
+    expect(notifications[0].message).toBe(errorMessages.mutateErrorMsg);
+    expect(notifications[0].severity).toBe('error');
+    expect(notifications[0].id).toMatch(/^error-\d+$/);
+  });
+
+  it('should return a success notification if successInfo is provided and not mutating', () => {
+    const params: GetNotificationsParams = {
+      status: CS.LIST_VIEW,
+      successInfo: { message: 'Operation successful', severity: 'success' },
+      operationError: null,
+      listFetchError: null,
+      errorMessages,
+      getErrSnackFunc: mockGetErrSnack,
+    };
+    const notifications = getNotifications(params);
+    expect(notifications.length).toBe(1);
+    expect(notifications[0].message).toBe('Operation successful');
+    expect(notifications[0].severity).toBe('success');
+    expect(notifications[0].id).toMatch(/^success-\d+$/);
+  });
+
+  it('should return an error notification if operationError exists and not mutating', () => {
+    const params: GetNotificationsParams = {
+      status: CS.NEW_ERROR,
+      successInfo: null,
+      operationError: new CustomError('Failed to create', '400'),
+      listFetchError: null,
+      errorMessages,
+      getErrSnackFunc: mockGetErrSnack,
+    };
+    const notifications = getNotifications(params);
+    expect(notifications.length).toBe(1);
+    expect(notifications[0].message).toBe(errorMessages.mutateErrorMsg);
+    expect(notifications[0].severity).toBe('error');
+    expect(notifications[0].id).toMatch(/^error-\d+$/);
+  });
+
+  it('should return an error notification if listFetchError exists and status is LOAD_ERROR', () => {
+    const params: GetNotificationsParams = {
+      status: CS.LOAD_ERROR,
+      successInfo: null,
+      operationError: null,
+      listFetchError: new CustomError('Failed to load', '500'),
+      errorMessages,
+      getErrSnackFunc: mockGetErrSnack,
+    };
+    const notifications = getNotifications(params);
+    expect(notifications.length).toBe(1);
+    expect(notifications[0].message).toBe(errorMessages.loadErrorMsg);
+    expect(notifications[0].severity).toBe('error');
+    expect(notifications[0].id).toMatch(/^error-\d+$/);
+  });
+
+  it('should return no notifications if no success or error conditions are met', () => {
+    const params: GetNotificationsParams = {
+      status: CS.LIST_VIEW,
+      successInfo: null,
+      operationError: null,
+      listFetchError: null,
+      errorMessages,
+      getErrSnackFunc: mockGetErrSnack,
+    };
+    expect(getNotifications(params)).toEqual([]);
+  });
+
+  it('should prioritize operation error over list error if both exist and status is an operation error state', () => {
+    const params: GetNotificationsParams = {
+      status: CS.NEW_ERROR,
+      successInfo: null,
+      operationError: new CustomError('Op Error', '400'),
+      listFetchError: new CustomError('List Error', '500'),
+      errorMessages,
+      getErrSnackFunc: mockGetErrSnack,
+    };
+    const notifications = getNotifications(params);
+    expect(notifications.length).toBe(1);
+    expect(notifications[0].message).toBe(errorMessages.mutateErrorMsg);
+    expect(notifications[0].severity).toBe('error');
+  });
+
+  it('should return both success and error notifications if applicable and not mutating', () => {
+    const customMockGetErrSnack: GetErrSnackFn = (
+      _status,
+      _opError,
+      listError,
+      _mutateErrorMessage,
+      _deleteErrorMessage,
+      loadErrorMessage,
+    ) => {
+      if (listError) {
+        return { message: loadErrorMessage, severity: 'error' };
+      }
+      return null;
+    };
+
+    const params: GetNotificationsParams = {
+      status: CS.LIST_VIEW, // Not a mutating state
+      successInfo: { message: 'Success message', severity: 'success' },
+      operationError: null,
+      listFetchError: new CustomError('List Error', '500'), // This will trigger customMockGetErrSnack
+      errorMessages,
+      getErrSnackFunc: customMockGetErrSnack,
+    };
+
+    const notifications = getNotifications(params);
+    expect(notifications.length).toBe(2);
+    expect(notifications[0].message).toBe('Success message');
+    expect(notifications[0].severity).toBe('success');
+    expect(notifications[1].message).toBe(errorMessages.loadErrorMsg);
+    expect(notifications[1].severity).toBe('error');
+  });
+});
+
+describe('shouldReload', () => {
+  it('should return true if status is DEL_ERROR', () => {
+    expect(shouldReload(CS.DEL_ERROR)).toBe(true);
+  });
+
+  it('should return false for other error states', () => {
+    expect(shouldReload(CS.NEW_ERROR)).toBe(false);
+    expect(shouldReload(CS.EDIT_ERROR)).toBe(false);
+    expect(shouldReload(CS.LOAD_ERROR)).toBe(false);
+  });
+
+  it('should return false for non-error states', () => {
+    expect(shouldReload(CS.LIST_VIEW)).toBe(false);
+    expect(shouldReload(CS.LOADING)).toBe(false);
+    expect(shouldReload(CS.IDLE)).toBe(false);
+  });
+});

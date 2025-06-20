@@ -59,7 +59,7 @@ vi.mock('../../../src/models/securityConfiguration.model', () => ({
 }));
 
 vi.mock('../../../src/services/asset.service', () => ({
-  getAssetByDataId: vi.fn(), 
+  getAssetByDataId: vi.fn(),
 }));
 
 vi.mock('../../../src/controllers/asset.controller', () => ({
@@ -70,7 +70,7 @@ vi.mock('../../../src/controllers/asset.controller', () => ({
 vi.mock('../../../src/providers/provider-resolver', () => ({
   authProvider: {
     getUserInfo: vi.fn(),
-  }
+  },
 }));
 
 describe('data-source.service', () => {
@@ -146,7 +146,11 @@ describe('data-source.service', () => {
         userInfo: { sub: 'user-id-123' },
       });
 
-      const result = await createDataSourceService(mockBody, mockTransaction, fakeToken);
+      const result = await createDataSourceService(
+        mockBody,
+        mockTransaction,
+        fakeToken
+      );
 
       expect(DataSource.create).toHaveBeenCalledWith(
         { name: 'TestSource' },
@@ -226,7 +230,11 @@ describe('data-source.service', () => {
         userInfo: { sub: 'user-id-123' },
       });
 
-      const result = await createDataSourceService(mockBody, mockTransaction, fakeToken);
+      const result = await createDataSourceService(
+        mockBody,
+        mockTransaction,
+        fakeToken
+      );
 
       expect(Municipality.findAll).not.toHaveBeenCalled();
       expect(DataLayer.findAll).not.toHaveBeenCalled();
@@ -283,7 +291,11 @@ describe('data-source.service', () => {
         userInfo: { sub: 'user-id-123' },
       });
 
-      const result = await createDataSourceService(mockBody, mockTransaction, fakeToken);
+      const result = await createDataSourceService(
+        mockBody,
+        mockTransaction,
+        fakeToken
+      );
 
       expect(Municipality.findAll).toHaveBeenCalledWith({
         where: { id: { [Op.in]: ['mun1', 'mun2'] } },
@@ -342,7 +354,11 @@ describe('data-source.service', () => {
         userInfo: { sub: 'user-id-123' },
       });
 
-      const result = await createDataSourceService(mockBody, mockTransaction, fakeToken);
+      const result = await createDataSourceService(
+        mockBody,
+        mockTransaction,
+        fakeToken
+      );
 
       expect(Municipality.findAll).toHaveBeenCalledWith({
         where: { id: { [Op.in]: ['mun1', 'mun2'] } },
@@ -400,7 +416,11 @@ describe('data-source.service', () => {
         userInfo: { sub: 'user-id-123' },
       });
 
-      const result = await createDataSourceService(mockBody, mockTransaction, fakeToken);
+      const result = await createDataSourceService(
+        mockBody,
+        mockTransaction,
+        fakeToken
+      );
 
       expect(Municipality.findAll).toHaveBeenCalledWith({
         where: { id: { [Op.in]: ['mun1', 'mun2'] } },
@@ -457,7 +477,11 @@ describe('data-source.service', () => {
         userInfo: { sub: 'user-id-123' },
       });
 
-      const result = await createDataSourceService(mockBody, mockTransaction, fakeToken);
+      const result = await createDataSourceService(
+        mockBody,
+        mockTransaction,
+        fakeToken
+      );
 
       expect(DataLayer.findAll).toHaveBeenCalledWith({
         where: { id: { [Op.in]: ['layer1', 'layer2'] } },
@@ -513,7 +537,11 @@ describe('data-source.service', () => {
         userInfo: { sub: 'user-id-123' },
       });
 
-      const result = await createDataSourceService(mockBody, mockTransaction, fakeToken);
+      const result = await createDataSourceService(
+        mockBody,
+        mockTransaction,
+        fakeToken
+      );
 
       expect(DataLayer.findAll).toHaveBeenCalledWith({
         where: { id: { [Op.in]: ['layer1'] } },
@@ -915,7 +943,12 @@ describe('data-source.service', () => {
   describe('updateDataSourceService', () => {
     it('should throw if dataSourceId is missing', async () => {
       await expect(
-        updateDataSourceService(undefined as any, {} as any)
+        updateDataSourceService(
+          undefined as any,
+          {} as any,
+          mockTransaction,
+          fakeToken
+        )
       ).rejects.toThrow('dataSourceId is required');
     });
 
@@ -924,7 +957,9 @@ describe('data-source.service', () => {
 
       const result = await updateDataSourceService(
         'non-existent-id',
-        {} as any
+        {} as any,
+        mockTransaction,
+        fakeToken
       );
 
       expect(DataSource.findByPk).toHaveBeenCalledWith('non-existent-id');
@@ -943,6 +978,16 @@ describe('data-source.service', () => {
         DataLayers: [],
       });
 
+      vi.mocked(getAssetByDataId).mockResolvedValue({
+        dataValues: { id: 'asset-id-123' },
+      });
+
+      vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+        userInfo: { sub: 'user-id-123' },
+      });
+
+      vi.mocked(updateAsset).mockResolvedValue(undefined);
+
       const mockSourceConfigUpdate = vi
         .spyOn(SourceConfiguration, 'update')
         .mockResolvedValue([1] as any);
@@ -952,14 +997,19 @@ describe('data-source.service', () => {
         'getDataSourceByIdService'
       ).mockResolvedValue({ id: dataSourceId });
 
-      await updateDataSourceService(dataSourceId, body as any);
+      await updateDataSourceService(
+        dataSourceId,
+        body as any,
+        mockTransaction,
+        fakeToken
+      );
 
       expect(mockSourceConfigUpdate).toHaveBeenCalledWith(
         {
           source_type_id: body.sourceConfiguration.type,
           url: body.sourceConfiguration.url,
         },
-        { where: { datasource_id: dataSourceId } }
+        { where: { datasource_id: dataSourceId }, transaction: mockTransaction }
       );
     });
 
@@ -984,12 +1034,27 @@ describe('data-source.service', () => {
         .spyOn(SecurityConfiguration, 'update')
         .mockResolvedValue([1] as any);
 
+      vi.mocked(getAssetByDataId).mockResolvedValue({
+        dataValues: { id: 'asset-id-123' },
+      });
+
+      vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+        userInfo: { sub: 'user-id-123' },
+      });
+
+      vi.mocked(updateAsset).mockResolvedValue(undefined);
+
       vi.spyOn(
         { getDataSourceByIdService },
         'getDataSourceByIdService'
       ).mockResolvedValue({ id: dataSourceId });
 
-      await updateDataSourceService(dataSourceId, body as any);
+      await updateDataSourceService(
+        dataSourceId,
+        body as any,
+        mockTransaction,
+        fakeToken
+      );
 
       expect(mockSecurityConfigUpdate).toHaveBeenCalledWith(
         {
@@ -998,7 +1063,7 @@ describe('data-source.service', () => {
           client_secret: body.securityConfiguration.clientSecret,
           auth_server: body.securityConfiguration.authServer,
         },
-        { where: { datasource_id: dataSourceId } }
+        { where: { datasource_id: dataSourceId }, transaction: mockTransaction }
       );
     });
 
@@ -1025,6 +1090,16 @@ describe('data-source.service', () => {
         DataLayers: [],
       });
 
+      vi.mocked(getAssetByDataId).mockResolvedValue({
+        dataValues: { id: 'asset-id-123' },
+      });
+
+      vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+        userInfo: { sub: 'user-id-123' },
+      });
+
+      vi.mocked(updateAsset).mockResolvedValue(undefined);
+
       (DataSource.update as any).mockResolvedValue([1]);
 
       vi.spyOn(
@@ -1032,7 +1107,12 @@ describe('data-source.service', () => {
         'getDataSourceByIdService'
       ).mockResolvedValue(updatedDataSource);
 
-      const result = await updateDataSourceService(dataSourceId, body as any);
+      const result = await updateDataSourceService(
+        dataSourceId,
+        body as any,
+        mockTransaction,
+        fakeToken
+      );
 
       expect(result).toEqual(updatedDataSource);
     });

@@ -1,6 +1,6 @@
-import { buildQuery } from '../../../src/utils/buildQueryFilter';
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from 'vitest';
 import { Op } from 'sequelize';
+import { buildQuery } from '../../../src/utils/buildQueryFilter';
 
 const mockModel = {
   getAttributes: () => ({
@@ -33,10 +33,14 @@ describe('buildQuery', () => {
   });
 
   test('should handle DATE conversion', () => {
-    const filters = [{ field: 'createdAt', op: 'eq', value: '2024-01-01T00:00:00Z' }];
+    const filters = [
+      { field: 'createdAt', op: 'eq', value: '2024-01-01T00:00:00Z' },
+    ];
     const result = buildQuery(filters, mockModel as any);
     expect(result.createdAt[Op.eq]).toBeInstanceOf(Date);
-    expect(result.createdAt[Op.eq].toISOString()).toEqual('2024-01-01T00:00:00.000Z');
+    expect(result.createdAt[Op.eq].toISOString()).toEqual(
+      '2024-01-01T00:00:00.000Z'
+    );
   });
 
   test('should handle FLOAT conversion', () => {
@@ -66,7 +70,7 @@ describe('buildQuery', () => {
   test('should correctly build multiple filters', () => {
     const filters = [
       { field: 'name', op: 'eq', value: 'Alice' },
-      { field: 'age', op: 'gte', value: '18' }
+      { field: 'age', op: 'gte', value: '18' },
     ];
     const result = buildQuery(filters, mockModel as any);
     expect(result).toEqual({

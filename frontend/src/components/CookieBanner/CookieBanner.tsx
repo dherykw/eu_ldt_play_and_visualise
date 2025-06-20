@@ -15,6 +15,8 @@ import { useActiveSession } from '../../context/ActiveSessionContext';
 import { Cookie } from '../../models/cookie.model';
 import { CookiePolicy } from '../../models/cookiePolicy.model';
 import { logout, redirectToLogin } from '../../services/auth.service';
+import { IApiService } from '../../services/api/IApiService';
+import { useAppConfigContext } from '../../context/AppConfigContext';
 import {
   createCookiesPolicy,
   getCookies,
@@ -23,16 +25,21 @@ import {
 import CustomSwitch from '../CustomSwitch';
 import './CookieBanner.scss';
 
-export default function CookieBanner() {
+interface CookieBannerProps {
+  apiService: IApiService;
+}
+
+export default function CookieBanner({ apiService }: CookieBannerProps) {
   const [cookies, setCookies] = useState<Cookie[]>([]);
   const [acceptedCookies, setAcceptedCookies] = useState<string[]>([]);
   const { user } = useActiveSession();
   const [showBanner, setShowBanner] = useState(false);
+  const { config } = useAppConfigContext();
 
   useEffect(() => {
     const fetchCookies = async () => {
       try {
-        const data = await getCookies();
+        const data = await getCookies(apiService);
         setCookies(data);
 
         const defaultAcceptedCookies = data.map((cookie: Cookie) => cookie.id);
@@ -44,7 +51,7 @@ export default function CookieBanner() {
     };
 
     fetchCookies();
-  }, []);
+  }, [apiService]);
 
   useEffect(() => {
     const checkCookiesPolicy = async () => {
@@ -53,7 +60,7 @@ export default function CookieBanner() {
         return;
       }
       try {
-        const hasAcceptedCookies = await getCookiesPolicybyUserId(user.sub);
+        const hasAcceptedCookies = await getCookiesPolicybyUserId(apiService, user.sub);
         setShowBanner(!hasAcceptedCookies);
       } catch (error) {
         // eslint-disable-next-line no-console
@@ -61,7 +68,7 @@ export default function CookieBanner() {
       }
     };
     checkCookiesPolicy();
-  }, [user]);
+  }, [user, apiService]);
 
   const handleSwitchChange = (cookieId: string, event: React.ChangeEvent<HTMLInputElement>) => {
     event.stopPropagation();
@@ -82,7 +89,7 @@ export default function CookieBanner() {
     }));
 
     try {
-      await createCookiesPolicy(cookiesPolicy);
+      await createCookiesPolicy(apiService, cookiesPolicy);
       setShowBanner(false);
     } catch (error) {
       // eslint-disable-next-line no-console
@@ -91,8 +98,10 @@ export default function CookieBanner() {
   };
 
   const handleLogout = async () => {
-    await logout();
-    redirectToLogin();
+    if (config && apiService) {
+      await logout(apiService);
+      redirectToLogin(config.apiBaseUrl);
+    }
   };
 
   return (

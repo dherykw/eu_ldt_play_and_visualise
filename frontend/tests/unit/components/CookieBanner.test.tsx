@@ -4,6 +4,8 @@ import CookieBanner from '../../../src/components/CookieBanner/CookieBanner';
 import { useActiveSession } from '../../../src/context/ActiveSessionContext';
 import { Cookie } from '../../../src/models/cookie.model';
 import { logout, redirectToLogin } from '../../../src/services/auth.service';
+import { IApiService } from '../../../src/services/api/IApiService';
+import { AppConfigProvider, useAppConfigContext } from '../../../src/context/AppConfigContext';
 import {
   createCookiesPolicy,
   getCookies,
@@ -18,6 +20,22 @@ jest.mock('../../../src/config/config.const', () => ({
 jest.mock('../../../src/context/ActiveSessionContext');
 jest.mock('../../../src/services/cookies.service');
 jest.mock('../../../src/services/auth.service');
+jest.mock('../../../src/context/AppConfigContext', () => ({
+  __esModule: true,
+  AppConfigProvider: ({ children }: { children: React.ReactNode }) => children,
+  useAppConfigContext: jest.fn(),
+}));
+
+const MOCK_API_BASE_URL = 'http://localhost:3000/api';
+
+// Mock IApiService
+const mockApiService: IApiService = {
+  getAll: jest.fn(),
+  create: jest.fn(),
+  update: jest.fn(),
+  delete: jest.fn(),
+  request: jest.fn(),
+};
 
 describe('CookieBanner', () => {
   const mockCookies: Cookie[] = [
@@ -28,6 +46,11 @@ describe('CookieBanner', () => {
 
   beforeEach(() => {
     (useActiveSession as jest.Mock).mockReturnValue({ user: null });
+    (useAppConfigContext as jest.Mock).mockReturnValue({
+      config: { apiBaseUrl: MOCK_API_BASE_URL },
+      loading: false,
+      error: null,
+    });
     jest.clearAllMocks();
   });
 
@@ -35,7 +58,11 @@ describe('CookieBanner', () => {
     (useActiveSession as jest.Mock).mockReturnValue({ user: null });
     (getCookies as jest.Mock).mockResolvedValue(mockCookies);
 
-    render(<CookieBanner />);
+    render(
+      <AppConfigProvider>
+        <CookieBanner apiService={mockApiService} />
+      </AppConfigProvider>,
+    );
 
     await waitFor(() => {
       expect(screen.queryByText('Manage Cookie Preferences')).not.toBeInTheDocument();
@@ -47,7 +74,11 @@ describe('CookieBanner', () => {
     (getCookies as jest.Mock).mockResolvedValue(mockCookies);
     (getCookiesPolicybyUserId as jest.Mock).mockResolvedValue(false);
 
-    render(<CookieBanner />);
+    render(
+      <AppConfigProvider>
+        <CookieBanner apiService={mockApiService} />
+      </AppConfigProvider>,
+    );
 
     await waitFor(() => {
       expect(screen.getByText('Manage Cookie Preferences')).toBeInTheDocument();
@@ -61,7 +92,11 @@ describe('CookieBanner', () => {
     (getCookies as jest.Mock).mockResolvedValue(mockCookies);
     (getCookiesPolicybyUserId as jest.Mock).mockResolvedValue(false);
 
-    render(<CookieBanner />);
+    render(
+      <AppConfigProvider>
+        <CookieBanner apiService={mockApiService} />
+      </AppConfigProvider>,
+    );
 
     await waitFor(() => {
       const essentialAccordion = screen
@@ -86,7 +121,11 @@ describe('CookieBanner', () => {
     (getCookies as jest.Mock).mockResolvedValue(mockCookies);
     (getCookiesPolicybyUserId as jest.Mock).mockResolvedValue(false);
 
-    render(<CookieBanner />);
+    render(
+      <AppConfigProvider>
+        <CookieBanner apiService={mockApiService} />
+      </AppConfigProvider>,
+    );
 
     await waitFor(() => {
       expect(screen.getByText('Manage Cookie Preferences')).toBeInTheDocument();
@@ -105,7 +144,11 @@ describe('CookieBanner', () => {
     (getCookiesPolicybyUserId as jest.Mock).mockResolvedValue(false);
     (createCookiesPolicy as jest.Mock).mockResolvedValue({});
 
-    render(<CookieBanner />);
+    render(
+      <AppConfigProvider>
+        <CookieBanner apiService={mockApiService} />
+      </AppConfigProvider>,
+    );
 
     await waitFor(() => {
       expect(screen.getByText('Manage Cookie Preferences')).toBeInTheDocument();
@@ -115,7 +158,7 @@ describe('CookieBanner', () => {
     fireEvent.click(acceptButton);
 
     await waitFor(() => {
-      expect(createCookiesPolicy).toHaveBeenCalledWith([
+      expect(createCookiesPolicy).toHaveBeenCalledWith(mockApiService, [
         {
           user_id: mockUser.sub,
           acceptance_datetime: expect.any(Date),
@@ -138,7 +181,11 @@ describe('CookieBanner', () => {
     (logout as jest.Mock).mockResolvedValue(undefined);
     (redirectToLogin as jest.Mock).mockImplementation(() => {});
 
-    render(<CookieBanner />);
+    render(
+      <AppConfigProvider>
+        <CookieBanner apiService={mockApiService} />
+      </AppConfigProvider>,
+    );
 
     await waitFor(() => {
       expect(screen.getByText('Manage Cookie Preferences')).toBeInTheDocument();
@@ -148,8 +195,8 @@ describe('CookieBanner', () => {
     fireEvent.click(exitButton);
 
     await waitFor(() => {
-      expect(logout).toHaveBeenCalled();
-      expect(redirectToLogin).toHaveBeenCalled();
+      expect(logout).toHaveBeenCalledWith(mockApiService);
+      expect(redirectToLogin).toHaveBeenCalledWith(MOCK_API_BASE_URL);
     });
   });
 
@@ -160,7 +207,11 @@ describe('CookieBanner', () => {
 
     const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation();
 
-    render(<CookieBanner />);
+    render(
+      <AppConfigProvider>
+        <CookieBanner apiService={mockApiService} />
+      </AppConfigProvider>,
+    );
 
     await waitFor(() => {
       expect(consoleErrorSpy).toHaveBeenCalledWith('Error fetching cookies:', expect.any(Error));
@@ -177,7 +228,11 @@ describe('CookieBanner', () => {
 
     const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation();
 
-    render(<CookieBanner />);
+    render(
+      <AppConfigProvider>
+        <CookieBanner apiService={mockApiService} />
+      </AppConfigProvider>,
+    );
 
     await waitFor(() => {
       expect(consoleErrorSpy).toHaveBeenCalledWith(
@@ -198,7 +253,11 @@ describe('CookieBanner', () => {
 
     const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation();
 
-    render(<CookieBanner />);
+    render(
+      <AppConfigProvider>
+        <CookieBanner apiService={mockApiService} />
+      </AppConfigProvider>,
+    );
 
     await waitFor(() => {
       expect(screen.getByText('Manage Cookie Preferences')).toBeInTheDocument();
@@ -208,7 +267,7 @@ describe('CookieBanner', () => {
     fireEvent.click(acceptButton);
 
     await waitFor(() => {
-      expect(createCookiesPolicy).toHaveBeenCalledWith([
+      expect(createCookiesPolicy).toHaveBeenCalledWith(mockApiService, [
         {
           user_id: mockUser.sub,
           acceptance_datetime: expect.any(Date),

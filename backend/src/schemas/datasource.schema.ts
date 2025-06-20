@@ -70,6 +70,7 @@ export const errorResponseSchema = {
   properties: {
     error: { type: 'string' },
     details: { type: 'string' },
+    message: { type: 'string' },
   },
   required: ['error'],
 };
@@ -164,7 +165,45 @@ export const getDataSourceByNameSchema: FastifySchema = {
     },
   },
   response: {
+    200: {
+      type: 'array',
+      items: singleResponseSchema,
+    },
+    400: errorResponseSchema,
+    500: errorResponseSchema,
+  },
+};
+
+export const updateDataSourceSchema: FastifySchema = {
+  tags: ['DataSources'],
+  summary: 'Update a data source',
+  description: 'Updates an existing data source by its ID',
+  params: {
+    type: 'object',
+    required: ['dataSourceId'],
+    properties: {
+      dataSourceId: {
+        type: 'string',
+        format: 'uuid',
+        description: 'ID of the data source to update',
+      },
+    },
+  },
+  body: {
+    type: 'object',
+    properties: {
+      name: {
+        type: 'string',
+        minLength: 1,
+        description: 'Name of the data source',
+      },
+      sourceConfiguration: sourceConfigurationSchema,
+      securityConfiguration: securityConfigurationSchema,
+    },
+  },
+  response: {
     200: singleResponseSchema,
+    400: errorResponseSchema,
     404: errorResponseSchema,
     500: errorResponseSchema,
   },

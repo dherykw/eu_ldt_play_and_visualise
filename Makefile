@@ -1,4 +1,99 @@
-BROWSERS := chromium firefox msedge webkit
+PROJECT_DIR := .
+
+BASE_DIR = $(shell pwd)
+
+# Variables
+BACKEND_DIR:=backend
+FRONTEND_DIR:=frontend
+BROWSERS:=chromium firefox msedge webkit
+
+# Default task
+all: init build-all
+
+# Environment initialization
+init:
+	@echo "Initializing environment..."
+	@echo "Required Node, python and Docker"
+	cd $(PROJECT_DIR) && npm install --legacy-peer-deps
+
+
+# Backend unit tests
+test-backend:
+	@echo "Running backend tests..."
+	cd $(BACKEND_DIR) && npm run tests
+	@echo "Backend coverage report generated"
+
+# Frontend unit tests
+test-frontend:
+	@echo "Running frontend tests..."
+	cd $(PROJECT_DIR) && npm run tests
+	@echo "Frontend coverage report generated"
+
+# All Tests
+tests: test-backend test-frontend
+
+# Start All Containers
+build-all:
+	docker compose -f docker-compose.yml up -d
+
+# Start only PostgreSQL container
+build-postgres:
+	@echo "Starting PostgreSQL container..."
+	docker compose -f docker-compose.yml up -d --build 'postgres'
+
+# Start only Backend container
+build-backend:
+	@echo "Starting Backend container..."
+	docker compose -f docker-compose.yml up -d --build 'play_and_visualise_backend'
+
+# Start only Frontend container
+build-frontend:
+	@echo "Starting Frontend container..."
+	docker compose -f docker-compose.yml up -d --build 'play_and_visualise_frontend'
+
+# Optional: Clean node_modules
+clean:
+	@echo "Deleting root node_modules"
+	cd $(PROJECT_DIR) && rm -rf node_modules
+
+clean-frontend:
+	@echo "Deleting frontend node_modules"
+	cd $(FRONTEND_DIR) && rm -rf node_modules
+
+clean-backend:
+	@echo "Deleting backend node_modules"
+	cd $(BACKEND_DIR) && rm -rf node_modules
+
+clean-all: clean clean-frontend clean-backend
+
+# Conventional commit
+git-conventional-commit:
+	cz commit
+	# or manually git commit -m "<conventional-commit-message>"
+
+# Conventional commit  retry
+git-conventional-commit-retry:
+	cz commit --retry
+
+# Generate API Documentation
+generate_api_doc:
+	cd $(BACKEND_DIR) && npm run swagger
+	@echo "API Documentation generated"
+ 
+lint-backend:
+	@echo Backend Lint Quality
+	cd $(BACKEND_DIR) && npm run lint
+ 
+lint-frontend:
+	@echo Fronted Lint Quality
+	cd $(FRONTEND_DIR) && npm run lint
+
+lint: lint-backend lint-frontend
+
+secret-discovery:
+	@echo Secrets discovery
+	docker run --rm -v $(pwd):/tmp ghcr.io/trufflesecurity/trufflehog:latest --only-verified --fail --no-update git file:///tmp/
+
 
 acceptance-tests:
 	@for browser in $(BROWSERS); do \
@@ -11,10 +106,10 @@ acceptance-tests:
 #ACCEPTANCE_FEATURE if specify than it will run only that file
 one-feature-acceptance-tests:
 	@for browser in $(BROWSERS); do \
- 	 	npx bddgen \
-  		--config playwright.config.$$browser.ts \
-  		&& npx playwright test \
-  		--config=playwright.config.$$browser.ts; \
+		npx bddgen \
+		--config playwright.config.$$browser.ts \
+		&& npx playwright test \
+		--config=playwright.config.$$browser.ts; \
 	done
 
 load-env-file:
@@ -25,4 +120,4 @@ contract-tests:
 	--config playwright.config.chromium.ts \
 	&& npx playwright test \
 	--config=playwright.config.chromium.ts \
-	--grep @contract || true; \
+	--grep @contract || true;

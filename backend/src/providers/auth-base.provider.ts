@@ -3,7 +3,7 @@ import { URLSearchParams } from 'url';
 import {
   AuthProvider,
   AuthTokens,
-} from '../interfaces/auth-provider.interface';
+} from '../interfaces/auth-provider.interface.js';
 
 dotenv.config();
 

@@ -1,0 +1,226 @@
+export const CRUD_STATE = {
+  IDLE: 'IDLE',
+  LOADING: 'LOADING',
+  LIST_VIEW: 'LIST_VIEW',
+  EMPTY_VIEW: 'EMPTY_VIEW',
+  LOAD_ERROR: 'LOAD_ERROR',
+  FORM_NEW: 'FORM_NEW',
+  FORM_EDIT: 'FORM_EDIT',
+  SAVING_NEW: 'SAVING_NEW',
+  SAVING_EDIT: 'SAVING_EDIT',
+  NEW_ERROR: 'NEW_ERROR',
+  EDIT_ERROR: 'EDIT_ERROR',
+  CONFIRM_DEL: 'CONFIRM_DEL',
+  DELETING: 'DELETING',
+  DEL_ERROR: 'DEL_ERROR',
+} as const;
+
+export const CRUD_ACTION_TYPE = {
+  LOAD_REQ: 'LOAD_REQ',
+  LOAD_OK: 'LOAD_OK',
+  LOAD_ERR: 'LOAD_ERR',
+  NEW_FORM_REQ: 'NEW_FORM_REQ',
+  EDIT_FORM_REQ: 'EDIT_FORM_REQ',
+  FORM_UPDATE: 'FORM_UPDATE',
+  SAVE_NEW_REQ: 'SAVE_NEW_REQ',
+  SAVE_EDIT_REQ: 'SAVE_EDIT_REQ',
+  DELETE_CONFIRM_REQ: 'DELETE_CONFIRM_REQ',
+  DELETE_REQ: 'DELETE_REQ',
+  OP_SUCCESS: 'OP_SUCCESS',
+  OP_ERROR: 'OP_ERROR',
+  FORM_CLOSE: 'FORM_CLOSE',
+  DELETE_CONFIRM_CANCEL: 'DELETE_CONFIRM_CANCEL',
+} as const;
+
+export type CrudStateKey = keyof typeof CRUD_STATE;
+export type CrudStateType = (typeof CRUD_STATE)[CrudStateKey];
+
+export interface Identifiable {
+  id: string;
+}
+
+export interface CrudState<TModel, TFormData> {
+  status: CrudStateType;
+  items: TModel[];
+  current?: TModel;
+  targetId?: string;
+  form?: TFormData;
+  isLoadingList: boolean;
+  isMutating: boolean;
+}
+
+export type CrudSnack = { message: string; severity: 'success' };
+export type CrudOp = 'create' | 'edit' | 'delete';
+
+export type CrudAction<TModel, TFormData> =
+  | { type: typeof CRUD_ACTION_TYPE.LOAD_REQ }
+  | { type: typeof CRUD_ACTION_TYPE.LOAD_OK; payload: TModel[] }
+  | { type: typeof CRUD_ACTION_TYPE.LOAD_ERR }
+  | { type: typeof CRUD_ACTION_TYPE.NEW_FORM_REQ }
+  | { type: typeof CRUD_ACTION_TYPE.EDIT_FORM_REQ; payload: TModel }
+  | { type: typeof CRUD_ACTION_TYPE.FORM_UPDATE; payload: TFormData }
+  | { type: typeof CRUD_ACTION_TYPE.SAVE_NEW_REQ }
+  | { type: typeof CRUD_ACTION_TYPE.SAVE_EDIT_REQ }
+  | { type: typeof CRUD_ACTION_TYPE.DELETE_CONFIRM_REQ; payload: { id: string } }
+  | { type: typeof CRUD_ACTION_TYPE.DELETE_REQ }
+  | { type: typeof CRUD_ACTION_TYPE.OP_SUCCESS; operation: CrudOp; newRecord?: TModel }
+  | { type: typeof CRUD_ACTION_TYPE.OP_ERROR; operation: CrudOp }
+  | { type: typeof CRUD_ACTION_TYPE.FORM_CLOSE; reload?: boolean }
+  | { type: typeof CRUD_ACTION_TYPE.DELETE_CONFIRM_CANCEL };
+
+export function getInitialState<TModel, TFormData>(
+  initialStatus: CrudStateType = CRUD_STATE.IDLE,
+  initialItems: TModel[] = [],
+): CrudState<TModel, TFormData> {
+  return {
+    status: initialStatus,
+    items: initialItems,
+    isLoadingList: initialStatus === CRUD_STATE.LOADING,
+    isMutating: false,
+  };
+}
+
+export function crudReducer<TModel extends Identifiable, TFormData>(
+  state: CrudState<TModel, TFormData>,
+  action: CrudAction<TModel, TFormData>,
+): CrudState<TModel, TFormData> {
+  switch (action.type) {
+    case CRUD_ACTION_TYPE.LOAD_REQ:
+      if (state.isLoadingList && state.status === CRUD_STATE.LOADING) {
+        return state;
+      }
+      return {
+        ...state,
+        status: CRUD_STATE.LOADING,
+        isLoadingList: true,
+      };
+    case CRUD_ACTION_TYPE.LOAD_OK: {
+      const newState = {
+        ...state,
+        status: action.payload.length === 0 ? CRUD_STATE.EMPTY_VIEW : CRUD_STATE.LIST_VIEW,
+        items: action.payload,
+        isLoadingList: false,
+      };
+      return newState;
+    }
+    case CRUD_ACTION_TYPE.LOAD_ERR:
+      return {
+        ...state,
+        status: CRUD_STATE.LOAD_ERROR,
+        isLoadingList: false,
+      };
+    case CRUD_ACTION_TYPE.NEW_FORM_REQ:
+      return {
+        ...state,
+        status: CRUD_STATE.FORM_NEW,
+        current: undefined,
+        targetId: undefined,
+        form: undefined,
+      };
+    case CRUD_ACTION_TYPE.EDIT_FORM_REQ:
+      return {
+        ...state,
+        status: CRUD_STATE.FORM_EDIT,
+        current: action.payload,
+        targetId: action.payload.id,
+        form: undefined,
+      };
+    case CRUD_ACTION_TYPE.FORM_UPDATE:
+      return {
+        ...state,
+        form: action.payload,
+      };
+    case CRUD_ACTION_TYPE.SAVE_NEW_REQ:
+      if (state.isMutating) return state;
+      return {
+        ...state,
+        status: CRUD_STATE.SAVING_NEW,
+        isMutating: true,
+      };
+    case CRUD_ACTION_TYPE.SAVE_EDIT_REQ:
+      if (state.isMutating) return state;
+      return {
+        ...state,
+        status: CRUD_STATE.SAVING_EDIT,
+        isMutating: true,
+      };
+    case CRUD_ACTION_TYPE.DELETE_CONFIRM_REQ:
+      return {
+        ...state,
+        status: CRUD_STATE.CONFIRM_DEL,
+        targetId: action.payload.id,
+      };
+    case CRUD_ACTION_TYPE.DELETE_REQ:
+      if (state.isMutating || !state.targetId) return state;
+      return {
+        ...state,
+        status: CRUD_STATE.DELETING,
+        isMutating: true,
+      };
+    case CRUD_ACTION_TYPE.OP_SUCCESS:
+      return {
+        ...state,
+        status: CRUD_STATE.LOADING,
+        isLoadingList: true,
+        isMutating: false,
+        current: undefined,
+        targetId: undefined,
+        form: undefined,
+      };
+    case CRUD_ACTION_TYPE.OP_ERROR: {
+      let errorStatus: CrudStateType;
+      switch (action.operation) {
+        case 'create':
+          errorStatus = CRUD_STATE.NEW_ERROR;
+          break;
+        case 'edit':
+          errorStatus = CRUD_STATE.EDIT_ERROR;
+          break;
+        case 'delete':
+          errorStatus = CRUD_STATE.DEL_ERROR;
+          break;
+        default:
+          errorStatus = state.status;
+          break;
+      }
+      return {
+        ...state,
+        status: errorStatus,
+        isMutating: false,
+      };
+    }
+    case CRUD_ACTION_TYPE.FORM_CLOSE: {
+      const resetState = {
+        current: undefined,
+        targetId: undefined,
+        form: undefined,
+        isMutating: false,
+      };
+      if (action.reload) {
+        return {
+          ...state,
+          ...resetState,
+          status: CRUD_STATE.LOADING,
+          isLoadingList: true,
+        };
+      }
+      return {
+        ...state,
+        ...resetState,
+        status: CRUD_STATE.LOADING,
+        isLoadingList: true,
+      };
+    }
+    case CRUD_ACTION_TYPE.DELETE_CONFIRM_CANCEL: {
+      // Always transition to LOADING to trigger a list refresh after canceling delete
+      return {
+        ...state,
+        status: CRUD_STATE.LOADING,
+        isLoadingList: true,
+        targetId: undefined,
+      };
+    }
+    default:
+      return state;
+  }
+}

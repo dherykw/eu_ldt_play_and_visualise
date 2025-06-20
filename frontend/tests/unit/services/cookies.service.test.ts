@@ -1,10 +1,10 @@
-import API_URL from '../../../src/config/config.const';
 import { CookiePolicy } from '../../../src/models/cookiePolicy.model';
 import {
   createCookiesPolicy,
   getCookies,
   getCookiesPolicybyUserId,
 } from '../../../src/services/cookies.service';
+import { CustomError, IApiService } from '../../../src/services/api/IApiService';
 
 jest.mock('../../../src/config/config.const', () => ({
   __esModule: true,
@@ -23,134 +23,85 @@ describe('Cookie Service', () => {
     { name: 'analytics', value: 'xyz789' },
   ];
 
-  let mockFetch: jest.SpyInstance;
+  let mockApiService: IApiService;
 
   beforeEach(() => {
-    if (!global.fetch) {
-      global.fetch = jest.fn();
-    }
-    mockFetch = jest.spyOn(global, 'fetch');
+    mockApiService = {
+      request: jest.fn(),
+      getAll: jest.fn(),
+      create: jest.fn(),
+      update: jest.fn(),
+      delete: jest.fn(),
+    };
     jest.clearAllMocks();
   });
 
-  afterEach(() => {
-    mockFetch.mockRestore();
-  });
-
   describe('getCookies', () => {
-    test('should return cookies data on successful fetch', async () => {
-      const mockResponse = {
-        ok: true,
-        status: 200,
-        json: jest.fn().mockResolvedValue({ data: mockCookiesData }),
-      };
-      mockFetch.mockResolvedValue(mockResponse as unknown as Response);
+    it('should return cookies data on successful fetch', async () => {
+      (mockApiService.request as jest.Mock).mockResolvedValueOnce({ data: mockCookiesData });
 
-      const result = await getCookies();
+      const result = await getCookies(mockApiService);
 
-      expect(mockFetch).toHaveBeenCalledWith(`${API_URL}/cookies`, {
-        credentials: 'include',
-      });
+      expect(mockApiService.request).toHaveBeenCalledWith('cookies', 'GET');
       expect(result).toEqual(mockCookiesData);
     });
 
-    test('should throw an error on failed fetch', async () => {
-      const mockResponse = {
-        ok: false,
-        status: 500,
-      };
-      mockFetch.mockResolvedValue(mockResponse as unknown as Response);
+    it('should throw an error on failed fetch', async () => {
+      (mockApiService.request as jest.Mock).mockRejectedValueOnce(new Error('HTTP error: 500'));
 
-      await expect(getCookies()).rejects.toThrow('HTTP error: 500');
-      expect(mockFetch).toHaveBeenCalledWith(`${API_URL}/cookies`, {
-        credentials: 'include',
-      });
+      await expect(getCookies(mockApiService)).rejects.toThrow('HTTP error: 500');
+      expect(mockApiService.request).toHaveBeenCalledWith('cookies', 'GET');
     });
   });
 
   describe('getCookiesPolicybyUserId', () => {
-    test('should return true if policy exists (status 200)', async () => {
-      const mockResponse = {
-        ok: true,
-        status: 200,
-        json: jest.fn().mockResolvedValue({}),
-      };
-      mockFetch.mockResolvedValue(mockResponse as unknown as Response);
+    it('should return true if policy exists (status 200)', async () => {
+      (mockApiService.request as jest.Mock).mockResolvedValueOnce({});
 
-      const result = await getCookiesPolicybyUserId('123');
+      const result = await getCookiesPolicybyUserId(mockApiService, '123');
 
-      expect(mockFetch).toHaveBeenCalledWith(`${API_URL}/users/cookiePolicy/123`, {
-        method: 'GET',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        credentials: 'include',
-      });
+      expect(mockApiService.request).toHaveBeenCalledWith('users/cookiePolicy/123', 'GET');
       expect(result).toBe(true);
     });
 
-    test('should return false if policy does not exist (status 404)', async () => {
-      const mockResponse = {
-        ok: false,
-        status: 404,
-        json: jest.fn().mockResolvedValue({}),
-      };
-      mockFetch.mockResolvedValue(mockResponse as unknown as Response);
+    it('should return false if policy does not exist (status 404)', async () => {
+      (mockApiService.request as jest.Mock).mockRejectedValueOnce(
+        new CustomError('Not Found', '404'),
+      );
 
-      const result = await getCookiesPolicybyUserId('123');
+      const result = await getCookiesPolicybyUserId(mockApiService, '123');
 
-      expect(mockFetch).toHaveBeenCalledWith(`${API_URL}/users/cookiePolicy/123`, {
-        method: 'GET',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        credentials: 'include',
-      });
+      expect(mockApiService.request).toHaveBeenCalledWith('users/cookiePolicy/123', 'GET');
       expect(result).toBe(false);
     });
 
-    test('should return false for unexpected status codes', async () => {
-      const mockResponse = {
-        ok: false,
-        status: 500,
-        json: jest.fn().mockResolvedValue({}),
-      };
-      mockFetch.mockResolvedValue(mockResponse as unknown as Response);
+    it('should return false for unexpected status codes', async () => {
+      (mockApiService.request as jest.Mock).mockRejectedValueOnce(
+        new CustomError('HTTP error: 500', '500'),
+      );
 
       const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation();
 
-      const result = await getCookiesPolicybyUserId('123');
+      const result = await getCookiesPolicybyUserId(mockApiService, '123');
 
-      expect(mockFetch).toHaveBeenCalledWith(`${API_URL}/users/cookiePolicy/123`, {
-        method: 'GET',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        credentials: 'include',
-      });
+      expect(mockApiService.request).toHaveBeenCalledWith('users/cookiePolicy/123', 'GET');
       expect(result).toBe(false);
       expect(consoleErrorSpy).toHaveBeenCalledWith(
         'Error checking cookies policy:',
-        expect.any(Error),
+        expect.any(CustomError),
       );
 
       consoleErrorSpy.mockRestore();
     });
 
-    test('should return false on network error', async () => {
-      mockFetch.mockRejectedValue(new Error('Network error'));
+    it('should return false on network error', async () => {
+      (mockApiService.request as jest.Mock).mockRejectedValueOnce(new Error('Network error'));
 
       const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation();
 
-      const result = await getCookiesPolicybyUserId('123');
+      const result = await getCookiesPolicybyUserId(mockApiService, '123');
 
-      expect(mockFetch).toHaveBeenCalledWith(`${API_URL}/users/cookiePolicy/123`, {
-        method: 'GET',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        credentials: 'include',
-      });
+      expect(mockApiService.request).toHaveBeenCalledWith('users/cookiePolicy/123', 'GET');
       expect(result).toBe(false);
       expect(consoleErrorSpy).toHaveBeenCalledWith(
         'Error checking cookies policy:',
@@ -162,41 +113,24 @@ describe('Cookie Service', () => {
   });
 
   describe('createCookiesPolicy', () => {
-    test('should return created policy data on successful fetch', async () => {
-      const mockResponse = {
-        ok: true,
-        status: 201,
-        json: jest.fn().mockResolvedValue({ data: mockCookiePolicy }),
-      };
-      mockFetch.mockResolvedValue(mockResponse as unknown as Response);
+    it('should return created policy data on successful fetch', async () => {
+      (mockApiService.request as jest.Mock).mockResolvedValueOnce({ data: mockCookiePolicy });
 
-      const result = await createCookiesPolicy([mockCookiePolicy]);
+      const result = await createCookiesPolicy(mockApiService, [mockCookiePolicy]);
 
-      expect(mockFetch).toHaveBeenCalledWith(`${API_URL}/users/cookiePolicy`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        credentials: 'include',
+      expect(mockApiService.request).toHaveBeenCalledWith('users/cookiePolicy', 'POST', {
         body: JSON.stringify([mockCookiePolicy]),
       });
       expect(result).toEqual(mockCookiePolicy);
     });
 
-    test('should throw an error on failed fetch', async () => {
-      const mockResponse = {
-        ok: false,
-        status: 400,
-      };
-      mockFetch.mockResolvedValue(mockResponse as unknown as Response);
+    it('should throw an error on failed fetch', async () => {
+      (mockApiService.request as jest.Mock).mockRejectedValueOnce(new Error('HTTP error: 400'));
 
-      await expect(createCookiesPolicy([mockCookiePolicy])).rejects.toThrow('HTTP error: 400');
-      expect(mockFetch).toHaveBeenCalledWith(`${API_URL}/users/cookiePolicy`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        credentials: 'include',
+      await expect(createCookiesPolicy(mockApiService, [mockCookiePolicy])).rejects.toThrow(
+        'HTTP error: 400',
+      );
+      expect(mockApiService.request).toHaveBeenCalledWith('users/cookiePolicy', 'POST', {
         body: JSON.stringify([mockCookiePolicy]),
       });
     });

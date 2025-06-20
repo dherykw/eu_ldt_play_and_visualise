@@ -1,6 +1,6 @@
 import { createHash, randomBytes } from 'crypto';
-import { AuthTokens } from '../interfaces/auth-provider.interface';
-import { BaseAuthProvider } from './auth-base.provider';
+import { AuthTokens } from '../interfaces/auth-provider.interface.js';
+import { BaseAuthProvider } from './auth-base.provider.js';
 
 export class IdentityManagementAuthProvider extends BaseAuthProvider {
   private codeVerifier: string | null = null;

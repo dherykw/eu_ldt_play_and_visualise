@@ -2,6 +2,7 @@ import SequelizePkg, { Optional } from 'sequelize';
 import { BaseModel } from './base.model';
 import { AssetLineage } from './assetLineage.model';
 import { AssetChange } from './assetChange.model';
+import { commonAsset } from '../types/models.type';
 
 const { DataTypes } = SequelizePkg;
 
@@ -45,34 +46,7 @@ export class Asset extends BaseModel<AssetAttributes, AssetCreationAttributes> {
           type: DataTypes.STRING,
           allowNull: false,
         },
-        owner: {
-          type: DataTypes.UUID,
-          allowNull: false,
-        },
-        data_id: {
-          type: DataTypes.UUID,
-          allowNull: false,
-        },
-        created_at: {
-          type: DataTypes.DATE,
-          allowNull: false,
-          defaultValue: DataTypes.NOW,
-        },
-        last_modified: {
-          type: DataTypes.DATE,
-          allowNull: false,
-          defaultValue: DataTypes.NOW,
-        },
-        deleted: {
-          type: DataTypes.BOOLEAN,
-          allowNull: false,
-          defaultValue: false,
-        },
-        is_hidden: {
-          type: DataTypes.BOOLEAN,
-          allowNull: false,
-          defaultValue: false,
-        },
+        ...commonAsset,
       },
       {
         sequelize,

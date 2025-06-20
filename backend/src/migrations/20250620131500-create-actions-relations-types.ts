@@ -1,5 +1,11 @@
-import { DataTypes, QueryInterface } from 'sequelize';
+import { QueryInterface } from 'sequelize';
 import { ActionType, RelationType } from '../types/asset.type';
+import {
+  addAssetsChangesActionConstraint,
+  addAssetsLineagesRelationConstraint,
+  createActionsTypeTable,
+  createRelationsTypeTable,
+} from '../utils/assetMigrationsUtils';
 
 export const up = async ({ context }: { context: QueryInterface }) => {
   await context.removeConstraint('assets_changes', 'fk_assets_changes_action');
@@ -30,54 +36,17 @@ export const up = async ({ context }: { context: QueryInterface }) => {
     );
   `.trim();
 
-  // Create PostgreSQL enum types
   await context.sequelize.query(createEnumActionSql);
   await context.sequelize.query(createEnumRelationSql);
 };
 
 export const down = async ({ context }: { context: QueryInterface }) => {
-  // Revert: drop enum types y recrear tablas
   await context.sequelize.query(`DROP TYPE IF EXISTS "enum_action_type";`);
   await context.sequelize.query(`DROP TYPE IF EXISTS "enum_relation_type";`);
 
-  await context.createTable('actions_type', {
-    id: {
-      type: DataTypes.UUID,
-      primaryKey: true,
-      defaultValue: DataTypes.UUIDV4,
-    },
-    name: { type: DataTypes.STRING, allowNull: false },
-  });
+  await createActionsTypeTable(context);
+  await createRelationsTypeTable(context);
 
-  await context.createTable('relations_type', {
-    id: {
-      type: DataTypes.UUID,
-      primaryKey: true,
-      defaultValue: DataTypes.UUIDV4,
-    },
-    name: { type: DataTypes.STRING, allowNull: false },
-  });
-
-  await context.addConstraint('assets_changes', {
-    fields: ['action'],
-    type: 'foreign key',
-    name: 'fk_assets_changes_action',
-    references: {
-      table: 'actions_type',
-      field: 'id',
-    },
-    onDelete: 'CASCADE',
-    onUpdate: 'CASCADE',
-  });
-  await context.addConstraint('assets_lineages', {
-    fields: ['relation'],
-    type: 'foreign key',
-    name: 'fk_assets_lineages_relation',
-    references: {
-      table: 'relations_type',
-      field: 'id',
-    },
-    onDelete: 'CASCADE',
-    onUpdate: 'CASCADE',
-  });
+  await addAssetsChangesActionConstraint(context);
+  await addAssetsLineagesRelationConstraint(context);
 };

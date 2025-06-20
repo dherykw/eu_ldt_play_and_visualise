@@ -34,3 +34,34 @@ export const commonLineageChange = {
     allowNull: false,
   },
 };
+
+export const commonAsset = {
+  owner: {
+    type: DataTypes.STRING,
+    allowNull: false,
+  },
+  data_id: {
+    type: DataTypes.UUID,
+    allowNull: false,
+  },
+  created_at: {
+    type: DataTypes.DATE,
+    allowNull: false,
+    defaultValue: DataTypes.NOW,
+  },
+  last_modified: {
+    type: DataTypes.DATE,
+    allowNull: false,
+    defaultValue: DataTypes.NOW,
+  },
+  deleted: {
+    type: DataTypes.BOOLEAN,
+    allowNull: false,
+    defaultValue: false,
+  },
+  is_hidden: {
+    type: DataTypes.BOOLEAN,
+    allowNull: false,
+    defaultValue: false,
+  },
+};

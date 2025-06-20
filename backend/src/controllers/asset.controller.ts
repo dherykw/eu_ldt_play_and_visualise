@@ -154,12 +154,16 @@ function createResponse(asset: any) {
     });
   });
 
-  assetValue.AssetChanges?.forEach((data: AssetChangeType) => {
+  assetValue.AssetChanges?.forEach((data: any) => {
+    const listFields: any[] = [];
+    data.AssetFields?.forEach((field: any) => {
+      listFields.push(field.name);
+    });
     changes.push({
       timestap: data.timestap,
       user_id: data.user_id,
       action: data.action,
-      fields: data.fields,
+      fields: listFields,
     });
   });
 
@@ -168,7 +172,7 @@ function createResponse(asset: any) {
     name: assetValue.name,
     type: assetValue.type,
     owner: assetValue.owner,
-    create_at: assetValue.create_at,
+    created_at: assetValue.created_at,
     last_modified: assetValue.last_modified,
     deleted: assetValue.deleted,
     lineage,

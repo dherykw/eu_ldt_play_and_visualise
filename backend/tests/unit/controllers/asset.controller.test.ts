@@ -239,7 +239,7 @@ describe('asset.controller', () => {
           name: 'Test',
           type: 'Municipality',
           owner: '123e4567-e89b-12d3-a456-426614174020',
-          create_at: '2025-06-17T10:00:00Z',
+          created_at: '2025-06-17T10:00:00Z',
           last_modified: '2025-06-17T10:00:00Z',
           deleted: false,
           AssetLineages: [
@@ -254,7 +254,7 @@ describe('asset.controller', () => {
               timestap: '2025-06-17T10:00:00Z',
               user_id: '123e4567-e89b-12d3-a456-426614174020',
               action: 'CREATE',
-              fields: ['Test2', 'Datasource'],
+              fields: [],
             },
           ],
         },
@@ -267,7 +267,7 @@ describe('asset.controller', () => {
         name: 'Test',
         type: 'Municipality',
         owner: '123e4567-e89b-12d3-a456-426614174020',
-        create_at: '2025-06-17T10:00:00Z',
+        created_at: '2025-06-17T10:00:00Z',
         last_modified: '2025-06-17T10:00:00Z',
         deleted: false,
         lineage: [
@@ -282,7 +282,7 @@ describe('asset.controller', () => {
             timestap: '2025-06-17T10:00:00Z',
             user_id: '123e4567-e89b-12d3-a456-426614174020',
             action: 'CREATE',
-            fields: ['Test2', 'Datasource'],
+            fields: [],
           },
         ],
       };

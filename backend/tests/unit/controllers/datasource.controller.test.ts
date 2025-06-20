@@ -655,7 +655,10 @@ describe('datasource.controller', () => {
       }> = {
         params: { dataSourceId: '123e4567-e89b-12d3-a456-426614174000' },
         body: mockBody,
-      } as FastifyRequest<{ Params: DataSourceParams; Body: DataSourceBody }>;
+        cookies: {
+          access_token: 'fake-token-123',
+        },
+      } as any;
 
       vi.mocked(updateDataSourceService).mockResolvedValue(mockResponse);
 
@@ -663,7 +666,9 @@ describe('datasource.controller', () => {
 
       expect(updateDataSourceService).toHaveBeenCalledWith(
         '123e4567-e89b-12d3-a456-426614174000',
-        mockBody
+        mockBody,
+        mockTransaction,
+        fakeToken
       );
       expect(mockReply.status).toHaveBeenCalledWith(200);
       expect(mockReply.send).toHaveBeenCalledWith(mockResponse);
@@ -751,7 +756,10 @@ describe('datasource.controller', () => {
       }> = {
         params: { dataSourceId: '123e4567-e89b-12d3-a456-426614174000' },
         body: mockBody,
-      } as FastifyRequest<{ Params: DataSourceParams; Body: DataSourceBody }>;
+        cookies: {
+          access_token: 'fake-token-123',
+        },
+      } as any;
 
       vi.mocked(updateDataSourceService).mockResolvedValue(null);
 
@@ -759,7 +767,9 @@ describe('datasource.controller', () => {
 
       expect(updateDataSourceService).toHaveBeenCalledWith(
         '123e4567-e89b-12d3-a456-426614174000',
-        mockBody
+        mockBody,
+        mockTransaction,
+        fakeToken
       );
       expect(mockReply.status).toHaveBeenCalledWith(404);
       expect(mockReply.send).toHaveBeenCalledWith({
@@ -787,7 +797,10 @@ describe('datasource.controller', () => {
       }> = {
         params: { dataSourceId: '123e4567-e89b-12d3-a456-426614174000' },
         body: mockBody,
-      } as FastifyRequest<{ Params: DataSourceParams; Body: DataSourceBody }>;
+        cookies: {
+          access_token: 'fake-token-123',
+        },
+      } as any;
 
       vi.mocked(updateDataSourceService).mockRejectedValue(
         new Error('Database error')
@@ -797,7 +810,9 @@ describe('datasource.controller', () => {
 
       expect(updateDataSourceService).toHaveBeenCalledWith(
         '123e4567-e89b-12d3-a456-426614174000',
-        mockBody
+        mockBody,
+        mockTransaction,
+        fakeToken
       );
       expect(mockReply.status).toHaveBeenCalledWith(500);
       expect(mockReply.send).toHaveBeenCalledWith({
@@ -830,7 +845,10 @@ describe('datasource.controller', () => {
       }> = {
         params: { dataSourceId: '123e4567-e89b-12d3-a456-426614174000' },
         body: mockBody,
-      } as FastifyRequest<{ Params: DataSourceParams; Body: DataSourceBody }>;
+        cookies: {
+          access_token: 'fake-token-123',
+        },
+      } as any;
 
       vi.mocked(updateDataSourceService).mockResolvedValue(mockResponse);
 
@@ -838,7 +856,9 @@ describe('datasource.controller', () => {
 
       expect(updateDataSourceService).toHaveBeenCalledWith(
         '123e4567-e89b-12d3-a456-426614174000',
-        mockBody
+        mockBody,
+        mockTransaction,
+        fakeToken
       );
       expect(mockReply.status).toHaveBeenCalledWith(200);
       expect(mockReply.send).toHaveBeenCalledWith(mockResponse);

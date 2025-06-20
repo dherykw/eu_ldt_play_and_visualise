@@ -119,10 +119,9 @@ export async function updateAssetService(
   if (!oldAsset) {
     return false;
   }
-
-  oldAsset.last_modified = Date.now;
+  oldAsset.setDataValue('last_modified', new Date());
   if (changeAction === ActionType.DELETE) {
-    oldAsset.deleted = true;
+    oldAsset.setDataValue('deleted', true);
   }
   await oldAsset.save({ transaction });
 

@@ -29,10 +29,6 @@ interface AssetCreationAttributes
 }
 
 export class Asset extends BaseModel<AssetAttributes, AssetCreationAttributes> {
-  last_modified!: () => number;
-
-  deleted: boolean = false;
-
   static initialize(sequelize: SequelizePkg.Sequelize) {
     Asset.init(
       {

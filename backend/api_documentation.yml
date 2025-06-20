@@ -1417,3 +1417,196 @@ paths:
                 type: string
             required:
               - error
+  /api/assets:
+    get:
+      summary: Get assets by filter
+      description: Returns all assets with the filter
+      tags:
+        - Assets
+      parameters:
+        - type: string
+          required: false
+          in: query
+          name: filters
+      responses:
+        '200':
+          description: Default Response
+          schema:
+            type: array
+            items:
+              type: object
+              description: Asset information
+              properties:
+                id:
+                  type: string
+                  format: uuid
+                name:
+                  type: string
+                type:
+                  type: string
+                owner:
+                  type: string
+                  format: uuid
+                created_at:
+                  type: string
+                  format: date-time
+                last_modified:
+                  type: string
+                  format: date-time
+                deleted:
+                  type: boolean
+                lineage:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      timestap:
+                        type: string
+                        format: date-time
+                      asset_id:
+                        type: string
+                        format: uuid
+                      relation:
+                        type: string
+                        enum:
+                          - PARENT
+                          - CHILD
+                changes:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      timestap:
+                        type: string
+                        format: date-time
+                      user_id:
+                        type: string
+                        format: uuid
+                      action:
+                        type: string
+                        enum:
+                          - CREATE
+                          - UPDATE
+                          - DELETE
+                      fields:
+                        type: array
+                        items:
+                          type: string
+        '500':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+  /api/assets/{id}:
+    get:
+      summary: Get asset by ID
+      description: Returns a single asset by its ID
+      tags:
+        - Assets
+      parameters:
+        - type: string
+          format: uuid
+          required: true
+          in: path
+          name: id
+      responses:
+        '200':
+          description: Asset information
+          schema:
+            type: object
+            description: Asset information
+            properties:
+              id:
+                type: string
+                format: uuid
+              name:
+                type: string
+              type:
+                type: string
+              owner:
+                type: string
+                format: uuid
+              created_at:
+                type: string
+                format: date-time
+              last_modified:
+                type: string
+                format: date-time
+              deleted:
+                type: boolean
+              lineage:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    timestap:
+                      type: string
+                      format: date-time
+                    asset_id:
+                      type: string
+                      format: uuid
+                    relation:
+                      type: string
+                      enum:
+                        - PARENT
+                        - CHILD
+              changes:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    timestap:
+                      type: string
+                      format: date-time
+                    user_id:
+                      type: string
+                      format: uuid
+                    action:
+                      type: string
+                      enum:
+                        - CREATE
+                        - UPDATE
+                        - DELETE
+                    fields:
+                      type: array
+                      items:
+                        type: string
+        '400':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+        '404':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+        '500':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error

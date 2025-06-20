@@ -3,6 +3,7 @@ import {
   addChange,
   addLineage,
   deleteLineage,
+  getAssetByDataId,
   getAssetByIdService,
   insertAsset,
   listAssetsService,
@@ -210,6 +211,41 @@ describe('asset.service', () => {
     });
   });
 
+  describe('getAssetByDataId', () => {
+    it('should return asset with changes and lineage for given data_id', async () => {
+      const mockAsset = {
+        id: 'asset-id',
+        data_id: 'data-id-123',
+        name: 'Test Asset',
+        AssetChanges: [{ action: 'CREATE' }],
+        AssetLineages: [{ relation: 'PARENT' }],
+      };
+
+      vi.mocked(Asset.findOne).mockResolvedValue(mockAsset as any);
+
+      const result = await getAssetByDataId('data-id-123');
+
+      expect(Asset.findOne).toHaveBeenCalledWith({
+        where: { data_id: 'data-id-123' },
+        include: [{ model: AssetChange }, { model: AssetLineage }],
+      });
+
+      expect(result).toBe(mockAsset);
+    });
+
+    it('should return null if no asset is found', async () => {
+      vi.mocked(Asset.findOne).mockResolvedValue(null);
+
+      const result = await getAssetByDataId('nonexistent-id');
+
+      expect(result).toBeNull();
+      expect(Asset.findOne).toHaveBeenCalledWith({
+        where: { data_id: 'nonexistent-id' },
+        include: [{ model: AssetChange }, { model: AssetLineage }],
+      });
+    });
+  });
+
   describe('deleteLineage', () => {
     it('should delete lineage and return true', async () => {
       const mockDestroy = vi.fn().mockResolvedValue({});
@@ -238,11 +274,13 @@ describe('asset.service', () => {
       const mockSave = vi.fn().mockResolvedValue({});
 
       vi.mocked(Asset.findByPk).mockResolvedValue({
-        last_modified: undefined,
-        deleted: false,
+        getDataValue: vi.fn((key) => {
+          if (key === 'deleted') return false;
+          return undefined;
+        }),
+        setDataValue: vi.fn(),
         save: mockSave,
       } as any);
-
       const result = await updateAssetService(
         'asset-id',
         ActionType.DELETE,

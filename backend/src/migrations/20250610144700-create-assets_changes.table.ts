@@ -19,10 +19,6 @@ export async function up({ context }: { context: QueryInterface }) {
       type: DataTypes.UUID,
       allowNull: false,
     },
-    fields: {
-      type: DataTypes.DATE,
-      allowNull: false,
-    },
     main_asset_id: {
       type: DataTypes.UUID,
       allowNull: false,

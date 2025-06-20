@@ -23,7 +23,9 @@ const AccountMenu = function accountMenu({ anchorEl, handleClose }: Props) {
     setOpen(true);
   };
 
-  const handleAccountSettings = () => {};
+  const handleAccountSettings = () => {
+    handleClose();
+  };
 
   const handleCloseLogoutDialog = () => {
     setOpen(false);

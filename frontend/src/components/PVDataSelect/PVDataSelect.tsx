@@ -27,6 +27,7 @@ interface PVDataSelectProps<
   DOMAIN: string;
   placeholder?: string;
   getOptionLabelKey?: Extract<keyof TOption, string>;
+  valueKey?: Extract<keyof TOption, string>;
   rules?: RegisterOptions<TF, TN>;
   defaultValue?: PathValue<TF, TN>;
   width?: number;
@@ -43,6 +44,7 @@ export default function PVDataSelect<
   label,
   placeholder = '',
   getOptionLabelKey = 'name' as Extract<keyof TOption, string>,
+  valueKey = 'id' as Extract<keyof TOption, string>,
   rules,
   defaultValue,
   width = 500,
@@ -75,14 +77,21 @@ export default function PVDataSelect<
           label={label}
           placeholder={placeholder}
           Options={fetchOptions}
-          value={field.value || []}
-          onChange={(_, value) => field.onChange(value)}
+          value={
+            ((field.value as (string | number)[]) || [])
+              .map((id) => data?.find((option) => option[valueKey] === id))
+              .filter(Boolean) as TOption[]
+          }
+          onChange={(_, value) => {
+            const mappedValue = (value as TOption[]).map((option) => option[valueKey]);
+            field.onChange(mappedValue);
+          }}
           getOptionLabelKey={getOptionLabelKey}
           loading={loading}
           disabled={!!error}
           width={width}
-          error={!!fieldState.error}
-          helperText={fieldState.error?.message}
+          error={!!fieldState.error || !!error}
+          helperText={fieldState.error?.message || error?.message}
           textFieldProps={textFieldProps}
         />
       )}
@@ -93,6 +102,7 @@ export default function PVDataSelect<
 PVDataSelect.defaultProps = {
   placeholder: '',
   getOptionLabelKey: 'name',
+  valueKey: 'id',
   rules: undefined,
   defaultValue: undefined,
   width: 500,

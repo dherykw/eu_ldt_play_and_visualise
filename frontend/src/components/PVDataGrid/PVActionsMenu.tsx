@@ -5,15 +5,18 @@ import DeleteIcon from '@mui/icons-material/Delete';
 import IconButton from '@mui/material/IconButton';
 import Menu from '@mui/material/Menu';
 import MenuItem from '@mui/material/MenuItem';
-import { DataSourceModel } from '../../models/datasources.model';
 
-interface PVActionsMenuProps {
-  record: DataSourceModel;
-  onEdit?: (record: DataSourceModel) => void;
-  onRemove?: (record: DataSourceModel) => void;
+interface BaseModel {
+  id: string | number;
 }
 
-function PVActionsMenu({ record, onEdit, onRemove }: PVActionsMenuProps) {
+interface PVActionsMenuProps<T extends BaseModel> {
+  record: T;
+  onEdit?: (record: T) => void;
+  onRemove?: (record: T) => void;
+}
+
+function PVActionsMenu<T extends BaseModel>({ record, onEdit, onRemove }: PVActionsMenuProps<T>) {
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const isMenuOpen = Boolean(anchorEl);
 
@@ -43,7 +46,7 @@ function PVActionsMenu({ record, onEdit, onRemove }: PVActionsMenuProps) {
     <>
       <IconButton
         aria-label="more"
-        id={`long-button-${record.id}`} // Unique ID for each row's menu
+        id={`long-button-${record.id}`}
         aria-controls={isMenuOpen ? `long-menu-${record.id}` : undefined}
         aria-expanded={isMenuOpen ? 'true' : undefined}
         aria-haspopup="true"
@@ -52,7 +55,7 @@ function PVActionsMenu({ record, onEdit, onRemove }: PVActionsMenuProps) {
         <MoreVertIcon />
       </IconButton>
       <Menu
-        id={`long-menu-${record.id}`} // Unique ID for each row's menu
+        id={`long-menu-${record.id}`}
         anchorEl={anchorEl}
         open={isMenuOpen}
         onClose={handleClose}

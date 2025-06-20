@@ -17,6 +17,7 @@ import ErrorPage from './pages/ErrorPage/ErrorPage';
 import Layout from './pages/Layout/Layout';
 import LogRevision from './pages/LogRevision/LogRevision';
 import DataSources from './pages/DataSources/DataSources';
+import Municipalities from './pages/Municipalities/Municipalities';
 
 function AppContent() {
   const { expiredActiveSession } = useActiveSession();
@@ -61,6 +62,7 @@ function AppContent() {
             <Route path="/" element={<Navigate to="/dashboard" replace />} />
             <Route path="/dashboard" element={<Dashboard />} />
             <Route path={APP_ROUTES.DATASOURCES} element={<DataSources />} />
+            <Route path={APP_ROUTES.MUNICIPALITIES} element={<Municipalities />} />
             <Route path="/layout" element={<Layout />} />
             <Route path="/apps" element={<APPs />} />
             <Route path="/assets" element={<Assets />} />

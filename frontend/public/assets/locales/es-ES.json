@@ -5,10 +5,11 @@
     "layout": "Diseño",
     "apps": "Aplicaciones",
     "assets": "Activos",
-    "log_revision": "Revisión de registro"
+    "log_revision": "Revisión de registro",
+    "municipalities": "Municipios"
   },
   "domains": {
-    "datasources": {
+    "dataSources": {
       "home": "Gestión de fuentes de datos",
       "create": "Nueva fuente de datos",
       "create_success": "Se ha añadido una nueva fuente de datos como activo",
@@ -54,6 +55,46 @@
           "clientSecret": "Secreto de cliente"
         }
       }
+    },
+    "municipalities": {
+      "home": "Gestión de Municipios",
+      "create": "Nuevo Municipio",
+      "create_success": "Se ha añadido un nuevo Municipio",
+      "edit": "Editar Municipio",
+      "edit_success": "Municipio actualizado correctamente",
+      "delete_success": "Municipio eliminado correctamente",
+      "no_data": "No se encontraron municipios.",
+      "click_new": "Haga clic en 'Nuevo Municipio' para comenzar.",
+      "load_error": "Error al cargar los Municipios",
+      "mutate_error": "Error al guardar el Municipio",
+      "delete_error": "Error al eliminar el Municipio",
+      "sections": {
+        "municipalityInformation": "Información del Municipio",
+        "geographicalBoundary": "Límite Geográfico",
+        "associatedDataSources": "Fuentes de Datos Asociadas"
+      },
+      "placeholders": {
+        "name": "Ingrese el nombre del municipio",
+        "region": "Ingrese la región",
+        "geographicalBoundary": {
+          "minLatitude": "Ingrese latitud mínima",
+          "minLongitude": "Ingrese longitud mínima",
+          "maxLatitude": "Ingrese latitud máxima",
+          "maxLongitude": "Ingrese longitud máxima"
+        },
+        "dataSources": "Seleccione fuentes de datos asociadas"
+      },
+      "fields": {
+        "name": "Nombre",
+        "region": "Región",
+        "geographicalBoundary": {
+          "minLatitude": "Latitud Mín.",
+          "minLongitude": "Longitud Mín.",
+          "maxLatitude": "Latitud Máx.",
+          "maxLongitude": "Longitud Máx."
+        },
+        "dataSources": "Fuentes de Datos"
+      }
     }
   },
   "toolbar": {
@@ -94,6 +135,7 @@
     "saving": "Guardando...",
     "required_field": "Este campo es obligatorio",
     "irreversible": "Esta acción es irreversible",
-    "invalidUrl": "URL no válida"
+    "invalidUrl": "URL no válida",
+    "invalid": "Valor no válido"
   }
 }

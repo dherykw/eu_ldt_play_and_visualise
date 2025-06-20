@@ -1,3 +1,6 @@
+import { DataLayer } from '@models/dataLayer.model';
+import { DatalayerScope } from '@models/dataLayerScope.model';
+
 export enum DataLayerScopeType {
   UNIVERSAL = 'UNIVERSAL',
   MUNICIPALITY = 'MUNICIPALITY',
@@ -6,5 +9,9 @@ export enum DataLayerScopeType {
 
 export interface DataLayerScope {
   type: DataLayerScopeType;
-  municipality?: string;
+  municipality: string;
+}
+
+export interface DataLayerWithScope extends DataLayer {
+  scope: DatalayerScope;
 }

@@ -17,6 +17,7 @@ import { SecurityType, SourceType } from '../../../src/types/dataSource.types';
 import { getAssetByDataId } from '../../../src/services/asset.service';
 import { authProvider } from '../../../src/providers/provider-resolver';
 import { updateAsset } from '../../../src/controllers/asset.controller';
+import { RelationType } from '../../../src/types/asset.type';
 
 vi.mock('../../../src/models/dataSource.model', () => ({
   DataSource: {
@@ -118,6 +119,8 @@ describe('data-source.service', () => {
         dataValues: {
           id: '123e4567-e89b-12d3-a456-426614174000',
           name: 'TestSource',
+          DataLayers: [{ id: 'layer1' }],
+          Municipalities: [{ id: 'mun1' }, { id: 'mun2' }],
         },
         setMunicipalities: vi.fn().mockResolvedValue(undefined),
         setDataLayers: vi.fn().mockResolvedValue(undefined),
@@ -144,6 +147,12 @@ describe('data-source.service', () => {
       vi.mocked(DataLayer.findAll).mockResolvedValue(mockDataLayers);
       vi.mocked(authProvider.getUserInfo).mockResolvedValue({
         userInfo: { sub: 'user-id-123' },
+      });
+      vi.mocked(getAssetByDataId).mockResolvedValue({
+        dataValues: {
+          id: 'asset-id-123',
+          relation: RelationType.CHILD,
+        },
       });
 
       const result = await createDataSourceService(

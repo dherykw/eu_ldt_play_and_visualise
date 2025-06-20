@@ -121,7 +121,6 @@ describe('municipalityController', () => {
     vi.mocked(getAssetByDataId).mockResolvedValue({
       dataValues: {
         id: 'asset-id-123',
-        lineage: [],
       },
     });
     vi.mocked(authProvider.getUserInfo).mockResolvedValue({
@@ -453,7 +452,7 @@ describe('municipalityController', () => {
 
   test('should return 400 if service deleteMunicipalityById not have id param', async () => {
     const request = {
-      params: { id: 'notfound' },
+      params: {},
     } as any;
 
     const reply = {
@@ -465,15 +464,18 @@ describe('municipalityController', () => {
 
     await deleteMunicipalityById(request, reply);
 
-    expect(reply.status).toHaveBeenCalledWith(404);
+    expect(reply.status).toHaveBeenCalledWith(400);
     expect(reply.send).toHaveBeenCalledWith({
-      error: 'Municipality not found',
+      error: 'ID is required',
     });
   });
 
   test('should return 404 if service deleteMunicipalityById not found municipality', async () => {
     const request = {
-      params: {},
+      params: { id: '550e8400-e29b-41d4-a716-446655440000' },
+      cookies: {
+        access_token: 'fake-token-123',
+      },
     } as any;
 
     const reply = {
@@ -483,8 +485,48 @@ describe('municipalityController', () => {
 
     await deleteMunicipalityById(request, reply);
 
-    expect(reply.status).toHaveBeenCalledWith(400);
-    expect(reply.send).toHaveBeenCalledWith({ error: 'ID is required' });
+    expect(reply.status).toHaveBeenCalledWith(404);
+    expect(reply.send).toHaveBeenCalledWith({
+      error: 'Municipality not found',
+    });
+  });
+
+  test('should return 404 if asset not found', async () => {
+    const mockMunicipality = {
+      dataValues: {
+        id: '550e8400-e29b-41d4-a716-446655440000',
+        name: 'Test Municipality',
+        region: 'Test Region',
+        minLatitude: 10,
+        minLongitude: 20,
+        maxLatitude: 30,
+        maxLongitude: 40,
+        dataSources: [{ id: 'Source1' }, { id: 'Source2' }],
+      },
+    };
+
+    vi.mocked(getAssetByDataId).mockResolvedValue(null);
+
+    (deleteMunicipality as ReturnType<typeof vi.fn>).mockResolvedValue(
+      mockMunicipality
+    );
+
+    const request = {
+      params: { id: '550e8400-e29b-41d4-a716-446655440000' },
+      cookies: {
+        access_token: 'fake-token-123',
+      },
+    } as any;
+
+    const reply = {
+      status: vi.fn().mockReturnThis(),
+      send: vi.fn(),
+    } as any;
+
+    await deleteMunicipalityById(request, reply);
+
+    expect(reply.status).toHaveBeenCalledWith(404);
+    expect(reply.send).toHaveBeenCalledWith({ error: 'Asset not found' });
   });
 
   test('should return 500 if service deleteMunicipalityById throws error', async () => {
@@ -668,6 +710,54 @@ describe('municipalityController', () => {
     expect(reply.send).toHaveBeenCalledWith({
       error: 'Municipality not found',
     });
+  });
+
+  test('should return 404 if asset not found in updateMunicipalityById', async () => {
+    const request: FastifyRequest<{
+      Body: MunicipalityBody;
+      Params: MunicipalityParams;
+    }> = {
+      params: { id: '550e8400-e29b-41d4-a716-446655440000' },
+      body: {
+        name: 'Test Municipality',
+        region: 'Test Region',
+        geographicalBoundary: {
+          minLatitude: 10,
+          minLongitude: 20,
+          maxLatitude: 30,
+          maxLongitude: 40,
+        },
+        dataSources: ['Source1', 'Source2'],
+      },
+      cookies: {
+        access_token: 'fake-token-123',
+      },
+    } as any;
+
+    (updateMunicipality as ReturnType<typeof vi.fn>).mockResolvedValue({
+      dataValues: {
+        id: '550e8400-e29b-41d4-a716-446655440000',
+        name: 'Test Municipality',
+        region: 'Test Region',
+        minLatitude: 10,
+        minLongitude: 20,
+        maxLatitude: 30,
+        maxLongitude: 40,
+        DataSources: [{ id: 'Source1' }, { id: 'Source2' }],
+      },
+    });
+
+    vi.mocked(getAssetByDataId).mockResolvedValue(null);
+
+    const reply = {
+      status: vi.fn().mockReturnThis(),
+      send: vi.fn(),
+    } as any;
+
+    await updateMunicipalityById(request, reply);
+
+    expect(reply.status).toHaveBeenCalledWith(404);
+    expect(reply.send).toHaveBeenCalledWith({ error: 'Asset not found' });
   });
 
   test('should return 500 on service error in updateMunicipalityById', async () => {

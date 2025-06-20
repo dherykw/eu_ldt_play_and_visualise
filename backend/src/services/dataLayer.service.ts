@@ -1,5 +1,6 @@
 import { DataLayer } from '@models/dataLayer.model.js';
 import { DatalayerScope } from '../models/dataLayerScope.model.js';
+import { DataLayerBody } from '../types/dataLayer.types.js';
 import { buildQuery } from '../utils/buildQueryFilter.js';
 import { toDataLayerResponse } from '../utils/datalayer.mapper.js';
 
@@ -62,4 +63,85 @@ export async function listDataLayersService(filters: any) {
   return dataLayers.map((dataLayer) =>
     toDataLayerResponse(dataLayer, (dataLayer as any).scope)
   );
+}
+
+export async function updateDataLayerService(
+  dataLayerId: string,
+  body: DataLayerBody
+) {
+  const t = await DataLayer.sequelize?.transaction();
+
+  try {
+    if (!dataLayerId) {
+      throw new Error('dataLayerId is required');
+    }
+
+    const dataLayer = await DataLayer.findByPk(dataLayerId, {
+      include: [{ model: DatalayerScope, as: 'scope' }],
+      transaction: t,
+    });
+
+    if (!dataLayer) {
+      await t?.rollback();
+      return null;
+    }
+
+    const updateData: Partial<DataLayer> = {};
+    if (body.name) updateData.name = body.name;
+    if (body.owner) updateData.owner_id = body.owner;
+    if (body.dataSource) updateData.datasource_id = body.dataSource;
+    if (body.type) updateData.type = body.type;
+    if (body.configuration) updateData.configuration = body.configuration;
+
+    await dataLayer.update(updateData, { transaction: t });
+
+    if (body.scope) {
+      const scope = await DatalayerScope.findByPk(dataLayer.scope_id, {
+        transaction: t,
+      });
+
+      if (scope) {
+        await scope.update(
+          {
+            scope_type: body.scope.type,
+            municipality_id: body.scope.municipality,
+          },
+          { transaction: t }
+        );
+      } else {
+        if (!body.scope?.municipality) {
+          throw new Error('Municipality is required');
+        }
+
+        const newScope = await DatalayerScope.create(
+          {
+            scope_type: body.scope.type,
+            municipality_id: body.scope.municipality,
+          },
+          { transaction: t }
+        );
+
+        await dataLayer.update(
+          { scope_id: newScope.dataValues.id },
+          { transaction: t }
+        );
+      }
+    }
+
+    const updatedDataLayer = await DataLayer.findByPk(dataLayerId, {
+      include: [{ model: DatalayerScope, as: 'scope' }],
+      transaction: t,
+    });
+
+    await t?.commit();
+
+    if (!updatedDataLayer) {
+      return null;
+    }
+
+    return getDataLayerByIdService(dataLayerId);
+  } catch (err) {
+    await t?.rollback();
+    throw err;
+  }
 }

@@ -2,11 +2,13 @@ import {
   createDataLayer,
   getDataLayerById,
   listDataLayers,
+  updateDataLayer,
 } from '@controllers/dataLayer.controller.js';
 import {
   createDataLayerSchema,
   getDataLayerByIdSchema,
   listDataLayerSchema,
+  updateDataLayerSchema,
 } from '@schemas/dataLayer.schema.js';
 import { FastifyInstance } from 'fastify';
 import { DataLayerRoute } from '../types/dataLayer.types.js';
@@ -37,5 +39,14 @@ export async function dataLayerRoutes(server: FastifyInstance) {
       schema: listDataLayerSchema,
     },
     listDataLayers
+  );
+
+  server.put<DataLayerRoute>(
+    '/dataLayers/:dataLayerId',
+    {
+      preHandler: [server.authorizeRoles(['Technician'])],
+      schema: updateDataLayerSchema,
+    },
+    updateDataLayer
   );
 }

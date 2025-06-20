@@ -1749,3 +1749,148 @@ paths:
                 type: string
             required:
               - error
+    put:
+      summary: Update an existing data layer
+      description: >-
+        Updates a data layer identified by its unique ID with the provided
+        details
+      tags:
+        - DataLayers
+      parameters:
+        - name: body
+          in: body
+          schema:
+            type: object
+            properties:
+              name:
+                type: string
+                maxLength: 50
+                minLength: 1
+                description: Name of the data layer
+              owner:
+                type: string
+                format: uuid
+                description: Owner ID of the data layer
+              dataSource:
+                type: string
+                format: uuid
+                description: Data source ID
+              scope:
+                type: object
+                required:
+                  - type
+                  - municipality
+                properties:
+                  type:
+                    type: string
+                    enum:
+                      - UNIVERSAL
+                      - MUNICIPALITY
+                      - PRIVATE
+                    description: Type of the scope for the data layer
+                  municipality:
+                    type: string
+                    format: uuid
+                    description: Municipality ID
+              type:
+                type: string
+                enum:
+                  - BASE
+                  - STATIC
+                  - SCHEDULED
+                  - SCENARIO
+                  - REAL_TIME
+                description: Type of the data layer
+              configuration:
+                type: object
+                additionalProperties:
+                  type: string
+                description: Configuration object for the data layer
+                maxProperties: 250
+        - type: string
+          format: uuid
+          description: ID of the data layer to update
+          required: true
+          in: path
+          name: dataLayerId
+      responses:
+        '200':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              id:
+                type: string
+                format: uuid
+                description: ID of the data layer
+              name:
+                type: string
+                maxLength: 50
+                description: Name of the data layer
+              owner:
+                type: string
+                format: uuid
+                description: Owner ID
+              dataSource:
+                type: string
+                format: uuid
+                description: Data source ID
+              scope:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+                    description: ID of the scope
+                  type:
+                    type: string
+                    enum:
+                      - UNIVERSAL
+                      - MUNICIPALITY
+                      - PRIVATE
+                    description: Type of the scope
+                  municipality:
+                    type: string
+                    format: uuid
+                    description: Municipality ID
+              type:
+                type: string
+                enum:
+                  - BASE
+                  - STATIC
+                  - SCHEDULED
+                  - SCENARIO
+                  - REAL_TIME
+                description: Type of the data layer
+              configuration:
+                type: object
+                additionalProperties:
+                  type: string
+                description: Configuration object for the data layer
+                maxProperties: 250
+        '400':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+              message:
+                type: string
+            required:
+              - error
+        '500':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+              message:
+                type: string
+            required:
+              - error

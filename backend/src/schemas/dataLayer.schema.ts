@@ -154,3 +154,50 @@ export const getDataLayerByIdSchema: FastifySchema = {
     500: errorResponseSchema,
   },
 };
+
+export const updateDataLayerSchema: FastifySchema = {
+  tags: ['DataLayers'],
+  summary: 'Update an existing data layer',
+  description:
+    'Updates a data layer identified by its unique ID with the provided details',
+  params: {
+    type: 'object',
+    properties: {
+      dataLayerId: {
+        type: 'string',
+        format: 'uuid',
+        description: 'ID of the data layer to update',
+      },
+    },
+    required: ['dataLayerId'],
+  },
+  body: {
+    type: 'object',
+    properties: {
+      name: {
+        type: 'string',
+        maxLength: 50,
+        minLength: 1,
+        description: 'Name of the data layer',
+      },
+      owner: {
+        type: 'string',
+        format: 'uuid',
+        description: 'Owner ID of the data layer',
+      },
+      dataSource: {
+        type: 'string',
+        format: 'uuid',
+        description: 'Data source ID',
+      },
+      scope: scopeSchema,
+      type: dataTypeSchema,
+      configuration: configurationSchema,
+    },
+  },
+  response: {
+    200: dataLayerItemSchema,
+    400: errorResponseSchema,
+    500: errorResponseSchema,
+  },
+};

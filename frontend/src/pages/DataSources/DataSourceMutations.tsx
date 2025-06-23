@@ -1,7 +1,7 @@
 import React from 'react';
 import { DataSourceModel } from '../../models/datasources.model';
 import { DataSourceFormAdapter, DataSourceFormData as DSFormData } from './DataSourceForm';
-import Mutations from '../../components/Forms/Mutations'; // Import the new generic Mutations component
+import Mutations from '../../components/Forms/Mutations';
 
 interface DataSourceMutationsProps {
   recordToManage?: DataSourceModel;
@@ -32,7 +32,7 @@ function DataSourceMutations({
       isLoading={isParentLoading || false}
       isOpen={isOpen}
       onRequestClose={onClosePanel}
-      onChange={onFormChange}
+      onChange={onFormChange || DataSourceMutations.defaultProps.onFormChange}
     />
   );
 }

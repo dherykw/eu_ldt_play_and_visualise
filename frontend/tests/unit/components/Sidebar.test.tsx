@@ -5,7 +5,6 @@ import Sidebar, { sidebarItems } from '../../../src/components/Sidebar/Sidebar';
 import { useActiveSession } from '../../../src/context/ActiveSessionContext';
 import { User } from '../../../src/models/user.model';
 
-// Mock del hook useActiveSession
 jest.mock('../../../src/context/ActiveSessionContext', () => ({
   useActiveSession: jest.fn(),
 }));
@@ -13,7 +12,6 @@ jest.mock('../../../src/context/ActiveSessionContext', () => ({
 const mockUseActiveSession = useActiveSession as jest.Mock;
 
 describe('Sidebar', () => {
-  // Restablecer el mock antes de cada test
   beforeEach(() => {
     mockUseActiveSession.mockReturnValue({
       user: {
@@ -29,7 +27,7 @@ describe('Sidebar', () => {
     });
   });
 
-  test('renders all sidebar links with translated text when user has all roles', () => {
+  it('Admin User sees all links', () => {
     render(
       <MemoryRouter>
         <Sidebar />
@@ -37,25 +35,50 @@ describe('Sidebar', () => {
     );
 
     expect(screen.getByText('sidebar.dashboard')).toBeInTheDocument();
+    expect(screen.getByText('sidebar.municipalities')).toBeInTheDocument();
     expect(screen.getByText('sidebar.datasources')).toBeInTheDocument();
     expect(screen.getByText('sidebar.layout')).toBeInTheDocument();
     expect(screen.getByText('sidebar.apps')).toBeInTheDocument();
     expect(screen.getByText('sidebar.assets')).toBeInTheDocument();
     expect(screen.getByText('sidebar.log_revision')).toBeInTheDocument();
+
+    const links = screen.getAllByRole('link');
+    expect(links).toHaveLength(7);
   });
 
-  test('renders correct number of navigation links when user has all roles', () => {
+  it('Regular User sees only "User" required links', () => {
+    mockUseActiveSession.mockReturnValue({
+      user: {
+        sub: 'test-sub',
+        email_verified: true,
+        name: 'Test User',
+        preferred_username: 'test.user',
+        given_name: 'Test',
+        family_name: 'User',
+        email: 'test.user@example.com',
+        roles: ['User'],
+      } as User,
+    });
     render(
       <MemoryRouter>
         <Sidebar />
       </MemoryRouter>,
     );
 
+    expect(screen.getByText('sidebar.dashboard')).toBeInTheDocument();
+    expect(screen.getByText('sidebar.apps')).toBeInTheDocument();
+
+    expect(screen.queryByText('sidebar.municipalities')).not.toBeInTheDocument();
+    expect(screen.queryByText('sidebar.datasources')).not.toBeInTheDocument();
+    expect(screen.queryByText('sidebar.layout')).not.toBeInTheDocument();
+    expect(screen.queryByText('sidebar.assets')).not.toBeInTheDocument();
+    expect(screen.queryByText('sidebar.log_revision')).not.toBeInTheDocument();
+
     const links = screen.getAllByRole('link');
-    expect(links).toHaveLength(6);
+    expect(links).toHaveLength(2);
   });
 
-  test('applies active-link class to active NavLink', () => {
+  it('applies active-link class to active NavLink', () => {
     sidebarItems.forEach((activeLink) => {
       const { unmount } = render(
         <MemoryRouter initialEntries={[activeLink.to]}>
@@ -89,49 +112,7 @@ describe('Sidebar', () => {
     });
   });
 
-  test('renders "Data Sources" link when user has "Admin" role', () => {
-    mockUseActiveSession.mockReturnValue({
-      user: {
-        sub: 'test-sub',
-        email_verified: true,
-        name: 'Test Admin',
-        preferred_username: 'test.admin',
-        given_name: 'Test',
-        family_name: 'Admin',
-        email: 'test.admin@example.com',
-        roles: ['Admin', 'User'],
-      } as User,
-    });
-    render(
-      <MemoryRouter>
-        <Sidebar />
-      </MemoryRouter>,
-    );
-    expect(screen.getByText('sidebar.datasources')).toBeInTheDocument();
-  });
-
-  test('does not render "Data Sources" link when user does not have "Admin" role', () => {
-    mockUseActiveSession.mockReturnValue({
-      user: {
-        sub: 'test-sub',
-        email_verified: true,
-        name: 'Test User',
-        preferred_username: 'test.user',
-        given_name: 'Test',
-        family_name: 'User',
-        email: 'test.user@example.com',
-        roles: ['User'],
-      } as User,
-    });
-    render(
-      <MemoryRouter>
-        <Sidebar />
-      </MemoryRouter>,
-    );
-    expect(screen.queryByText('sidebar.datasources')).not.toBeInTheDocument();
-  });
-
-  test('does not render "Data Sources" link when user is null', () => {
+  it('No User sees no links', () => {
     mockUseActiveSession.mockReturnValue({
       user: null,
     });
@@ -140,10 +121,11 @@ describe('Sidebar', () => {
         <Sidebar />
       </MemoryRouter>,
     );
-    expect(screen.queryByText('sidebar.datasources')).not.toBeInTheDocument();
+    const links = screen.queryAllByRole('link');
+    expect(links).toHaveLength(0);
   });
 
-  test('does not render "Data Sources" link when user roles are empty', () => {
+  it('User with Empty Roles sees no links', () => {
     mockUseActiveSession.mockReturnValue({
       user: {
         sub: 'test-sub',
@@ -161,6 +143,7 @@ describe('Sidebar', () => {
         <Sidebar />
       </MemoryRouter>,
     );
-    expect(screen.queryByText('sidebar.datasources')).not.toBeInTheDocument();
+    const links = screen.queryAllByRole('link');
+    expect(links).toHaveLength(0);
   });
 });

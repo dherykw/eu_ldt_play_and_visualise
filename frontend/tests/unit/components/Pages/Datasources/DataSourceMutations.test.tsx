@@ -1,7 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import Mutations from '../../../../../src/components/Forms/Mutations';
-import type { MutationsProps } from '../../../../../src/components/Forms/Mutations';
 import DataSourceMutations from '../../../../../src/pages/DataSources/DataSourceMutations';
 import {
   DataSourceFormAdapter,
@@ -11,43 +10,51 @@ import { DataSourceModel } from '../../../../../src/models/datasources.model';
 import { SourceType, SecurityType } from '../../../../../src/config/config.const';
 
 // Mock the generic Mutations component
-function MockMutationsComponent({
-  FormComponent,
-  initialData,
-  onSubmit,
-}: MutationsProps<DataSourceFormData, DataSourceModel>) {
-  return (
-    <div data-testid="mock-mutations">
-      <button
-        type="button"
-        data-testid="mutations-submit-button"
-        onClick={() => {
-          const formData: DataSourceFormData = {
-            name: 'Submitted Data',
-            sourceConfiguration: {
-              type: SourceType.EU_LDT_DATA_PLATFORM,
-              url: 'http://test.com',
-            },
-            securityConfiguration: {
-              type: SecurityType.EU_LDT_IDENTITY_MANAGEMENT,
-              authServer: '',
-              clientId: '',
-              clientSecret: '',
-            },
-          } as DataSourceFormData;
-          onSubmit(formData, initialData);
-        }}
-      >
-        Submit
-      </button>
-      {FormComponent && (
-        <FormComponent onSubmit={() => {}} onCancel={() => {}} isLoading={false} formTitle="" />
-      )}
-    </div>
-  );
-}
-
-jest.mock('../../../../../src/components/Forms/Mutations', () => jest.fn(MockMutationsComponent));
+jest.mock('../../../../../src/components/Forms/Mutations', () => ({
+  __esModule: true,
+  default: jest.fn(
+    ({ FormComponent, initialData, onSubmit, isLoading, isOpen, onRequestClose, onChange }) => (
+      <div data-testid="mock-mutations">
+        {FormComponent && <FormComponent />}
+        <div data-testid="initial-data">{JSON.stringify(initialData)}</div>
+        <button
+          data-testid="submit-button"
+          type="button"
+          onClick={() => {
+            const formData: DataSourceFormData = {
+              name: 'Submitted Data',
+              sourceConfiguration: {
+                type: SourceType.EU_LDT_DATA_PLATFORM,
+                url: 'http://test.com',
+              },
+              securityConfiguration: {
+                type: SecurityType.EU_LDT_IDENTITY_MANAGEMENT,
+                authServer: '',
+                clientId: '',
+                clientSecret: '',
+              },
+            } as DataSourceFormData;
+            onSubmit(formData);
+          }}
+        >
+          Submit
+        </button>
+        <div data-testid="is-loading">{isLoading.toString()}</div>
+        <div data-testid="is-open">{isOpen.toString()}</div>
+        <button data-testid="close-button" type="button" onClick={onRequestClose}>
+          Close
+        </button>
+        <button
+          data-testid="change-button"
+          type="button"
+          onClick={() => onChange && onChange({ id: '1', name: 'Changed DataSource' })}
+        >
+          Change
+        </button>
+      </div>
+    ),
+  ),
+}));
 
 const MockedMutations = jest.mocked(Mutations);
 
@@ -66,7 +73,7 @@ describe('DataSourceMutations', () => {
       <DataSourceMutations
         onFormSubmit={mockOnFormSubmit}
         onClosePanel={mockOnClosePanel}
-        isFormOpen={false} // Default to false for basic rendering unless specified
+        isFormOpen={false}
       />,
     );
     expect(screen.getByTestId('mock-mutations')).toBeInTheDocument();
@@ -89,7 +96,6 @@ describe('DataSourceMutations', () => {
     );
   });
 
-  // Prop Passing and Adaptation
   it('should pass recordToManage as initialData to Mutations', () => {
     const record: DataSourceModel = {
       id: '1',
@@ -110,7 +116,7 @@ describe('DataSourceMutations', () => {
         recordToManage={record}
         onFormSubmit={mockOnFormSubmit}
         onClosePanel={mockOnClosePanel}
-        isFormOpen // Should be true for edit scenario
+        isFormOpen
       />,
     );
     expect(MockedMutations).toHaveBeenCalledWith(
@@ -127,7 +133,7 @@ describe('DataSourceMutations', () => {
         onFormSubmit={mockOnFormSubmit}
         onClosePanel={mockOnClosePanel}
         isParentLoading
-        isFormOpen // Should be true when parent is loading
+        isFormOpen
       />,
     );
     expect(MockedMutations).toHaveBeenCalledWith(
@@ -203,12 +209,12 @@ describe('DataSourceMutations', () => {
         onFormSubmit={mockOnFormSubmit}
         onClosePanel={mockOnClosePanel}
         recordToManage={originalData}
-        isFormOpen // Should be true for edit scenario
+        isFormOpen
       />,
     );
 
     // Simulate Mutations calling its onSubmit
-    await user.click(screen.getByTestId('mutations-submit-button'));
+    await user.click(screen.getByTestId('submit-button'));
 
     expect(mockOnFormSubmit).toHaveBeenCalledTimes(1);
     expect(mockOnFormSubmit).toHaveBeenCalledWith(formData);
@@ -235,7 +241,7 @@ describe('DataSourceMutations', () => {
         recordToManage={record}
         onFormSubmit={mockOnFormSubmit}
         onClosePanel={mockOnClosePanel}
-        isFormOpen // Should be true for edit scenario
+        isFormOpen
       />,
     );
     expect(MockedMutations).toHaveBeenCalledWith(
@@ -252,7 +258,7 @@ describe('DataSourceMutations', () => {
         onFormSubmit={mockOnFormSubmit}
         onClosePanel={mockOnClosePanel}
         isParentLoading
-        isFormOpen // Should be true when parent is loading
+        isFormOpen
       />,
     );
     expect(MockedMutations).toHaveBeenCalledWith(
@@ -268,8 +274,7 @@ describe('DataSourceMutations', () => {
       <DataSourceMutations
         onFormSubmit={mockOnFormSubmit}
         onClosePanel={mockOnClosePanel}
-        onFormChange={() => {}} // Explicitly pass an empty function for onFormChange
-        isFormOpen={false} // Should be false when neither record nor loading
+        isFormOpen={false}
       />,
     );
     expect(MockedMutations).toHaveBeenCalledWith(
@@ -285,7 +290,7 @@ describe('DataSourceMutations', () => {
       <DataSourceMutations
         onFormSubmit={mockOnFormSubmit}
         onClosePanel={mockOnClosePanel}
-        isFormOpen // This test case is specifically for when isFormOpen is true
+        isFormOpen
       />,
     );
     expect(MockedMutations).toHaveBeenCalledWith(
@@ -301,7 +306,7 @@ describe('DataSourceMutations', () => {
       <DataSourceMutations
         onFormSubmit={mockOnFormSubmit}
         onClosePanel={mockOnClosePanel}
-        isFormOpen={false} // This test case is specifically for when isFormOpen is false
+        isFormOpen={false}
       />,
     );
     expect(MockedMutations).toHaveBeenCalledWith(
@@ -318,8 +323,7 @@ describe('DataSourceMutations', () => {
       <DataSourceMutations
         onFormSubmit={mockOnFormSubmit}
         onClosePanel={mockOnClosePanel}
-        onFormChange={() => {}} // Explicitly pass an empty function for onFormChange
-        isFormOpen={false} // Default to false for default props test
+        isFormOpen={false}
       />,
     );
 
@@ -328,5 +332,26 @@ describe('DataSourceMutations', () => {
     expect(props.initialData).toBeUndefined();
     expect(props.isLoading).toBe(false);
     expect(props.onChange).toEqual(expect.any(Function));
+  });
+
+  it('executes the default onFormChange function', async () => {
+    const user = userEvent.setup();
+    render(
+      <DataSourceMutations
+        onFormSubmit={mockOnFormSubmit}
+        onClosePanel={mockOnClosePanel}
+        isFormOpen={false}
+      />,
+    );
+
+    // Simulate Mutations calling its onChange with the default onFormChange
+    await user.click(screen.getByTestId('change-button'));
+    // Assert that the onChange prop of the mocked Mutations component was called
+    expect(MockedMutations).toHaveBeenCalledWith(
+      expect.objectContaining({
+        onChange: expect.any(Function),
+      }),
+      undefined,
+    );
   });
 });

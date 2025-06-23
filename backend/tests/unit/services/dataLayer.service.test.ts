@@ -26,10 +26,19 @@ describe('createDataLayerService', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+
+    const commit = vi.fn();
+    const rollback = vi.fn();
+    (DataLayer as any).sequelize = {
+      transaction: vi.fn().mockResolvedValue({
+        commit,
+        rollback,
+      }),
+    };
   });
 
   it('should create scope, dataLayer and return mapped response', async () => {
-    const scopeMock = { dataValues: { id: 'scope-id' } };
+    const scopeMock = { id: 'scope-id' };
     const dataLayerMock = { id: 'layer-id' };
     const mappedResponse = { id: 'layer-id', scope: { id: 'scope-id' } };
 
@@ -45,18 +54,24 @@ describe('createDataLayerService', () => {
 
     const result = await createDataLayerService(body);
 
-    expect(DatalayerScope.create).toHaveBeenCalledWith({
-      scope_type: body.scope.type,
-      municipality_id: body.scope.municipality,
-    });
-    expect(DataLayer.create).toHaveBeenCalledWith({
-      name: body.name,
-      datasource_id: body.dataSource,
-      owner_id: body.owner,
-      scope_id: scopeMock.dataValues.id,
-      type: body.type,
-      configuration: body.configuration,
-    });
+    expect(DatalayerScope.create).toHaveBeenCalledWith(
+      {
+        scope_type: body.scope.type,
+        municipality_id: body.scope.municipality,
+      },
+      { transaction: expect.any(Object) }
+    );
+    expect(DataLayer.create).toHaveBeenCalledWith(
+      {
+        name: body.name,
+        datasource_id: body.dataSource,
+        owner_id: body.owner,
+        scope_id: scopeMock.id,
+        type: body.type,
+        configuration: body.configuration,
+      },
+      { transaction: expect.any(Object) }
+    );
     expect(toDataLayerResponse).toHaveBeenCalledWith(dataLayerMock, scopeMock);
     expect(result).toEqual(mappedResponse);
   });

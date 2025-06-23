@@ -59,8 +59,8 @@ describe('crud.utils', () => {
 
   describe('getCrumbCfg', () => {
     const base = BREADCRUMBS.DATASOURCES;
-    const createKey = 'domains.datasources.create';
-    const editKey = 'domains.datasources.edit';
+    const createKey = 'domains.dataSources.create';
+    const editKey = 'domains.dataSources.edit';
 
     it('should return base and create crumb for FORM_NEW status', () => {
       const expected = [base, { label: createKey, path: base.path }];
@@ -125,9 +125,9 @@ describe('crud.utils', () => {
   });
 
   describe('getErrSnack', () => {
-    const mutateErrorKey = 'domains.datasources.mutate_error';
-    const deleteErrorKey = 'domains.datasources.delete_error';
-    const loadErrorKey = 'domains.datasources.load_error';
+    const mutateErrorKey = 'domains.dataSources.mutate_error';
+    const deleteErrorKey = 'domains.dataSources.delete_error';
+    const loadErrorKey = 'domains.dataSources.load_error';
     const mockOpError = new Error('Operation Error');
     const mockListError = new Error('List Error');
 
@@ -228,9 +228,9 @@ describe('crud.utils', () => {
     interface MockFormData {
       name: string;
     }
-    const createSuccessKey = 'domains.datasources.create_success';
-    const editSuccessKey = 'domains.datasources.edit_success';
-    const deleteSuccessKey = 'domains.datasources.delete_success';
+    const createSuccessKey = 'domains.dataSources.create_success';
+    const editSuccessKey = 'domains.dataSources.edit_success';
+    const deleteSuccessKey = 'domains.dataSources.delete_success';
     const mockOpError = new Error('Operation Error');
     const mockMutateError = new Error('Mutate Hook Error');
 
@@ -391,7 +391,7 @@ describe('getNotifications', () => {
 
   it('should return a success notification if successInfo is provided during a mutating state', () => {
     const params: GetNotificationsParams = {
-      status: CS.SAVING_NEW, // A mutating state
+      status: CS.SAVING_NEW,
       successInfo: { message: 'Operation successful', severity: 'success' },
       operationError: null,
       listFetchError: null,
@@ -407,7 +407,7 @@ describe('getNotifications', () => {
 
   it('should return an error notification if operationError exists during a mutating state', () => {
     const params: GetNotificationsParams = {
-      status: CS.SAVING_EDIT, // A mutating state
+      status: CS.SAVING_EDIT,
       successInfo: null,
       operationError: new CustomError('Failed to update', '404'),
       listFetchError: null,
@@ -512,10 +512,10 @@ describe('getNotifications', () => {
     };
 
     const params: GetNotificationsParams = {
-      status: CS.LIST_VIEW, // Not a mutating state
+      status: CS.LIST_VIEW,
       successInfo: { message: 'Success message', severity: 'success' },
       operationError: null,
-      listFetchError: new CustomError('List Error', '500'), // This will trigger customMockGetErrSnack
+      listFetchError: new CustomError('List Error', '500'),
       errorMessages,
       getErrSnackFunc: customMockGetErrSnack,
     };

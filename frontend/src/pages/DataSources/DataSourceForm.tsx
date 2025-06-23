@@ -3,7 +3,7 @@ import { Accordion, AccordionSummary, Box, Typography } from '@mui/material';
 import React, { useEffect, useContext } from 'react';
 import { Control, SubmitHandler, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import ControlledTextField from '../../components/Forms/PVTextField';
+import PVTextField from '../../components/Forms/PVTextField';
 import FormButtons from '../../components/Forms/FormButtons';
 import { FormComponentRenderProps } from '../../components/Forms/FormManager';
 import PVSelect from '../../components/Forms/PVSelect';
@@ -54,7 +54,7 @@ function DataSourceForm({
   const { t } = useTranslation();
   const apiService: IApiService = useContext(ApiServiceContext)!;
 
-  const DATA_SOURCES_PREFIX = 'domains.datasources';
+  const DATA_SOURCES_PREFIX = 'domains.dataSources';
 
   const isEditContext: boolean = !!initialData && 'name' in initialData;
 
@@ -163,7 +163,7 @@ function DataSourceForm({
         </AccordionSummary>
 
         <Box sx={{ maxWidth: '402px', paddingLeft: '16px' }}>
-          <ControlledTextField
+          <PVTextField
             name="name"
             control={control as Control<DataSourceFormData>}
             label={t(`${DATA_SOURCES_PREFIX}.fields.name`)}
@@ -201,7 +201,7 @@ function DataSourceForm({
             />
           </Box>
           <Box sx={{ flex: '1 1 48%', maxWidth: '402px' }}>
-            <ControlledTextField
+            <PVTextField
               name="sourceConfiguration.url"
               control={control as Control<DataSourceFormData>}
               label={t(`${DATA_SOURCES_PREFIX}.fields.sourceConfiguration.url`)}
@@ -240,7 +240,7 @@ function DataSourceForm({
             />
           </Box>
           <Box sx={{ flex: '1 1 48%', maxWidth: '402px' }}>
-            <ControlledTextField
+            <PVTextField
               name="securityConfiguration.authServer"
               control={control as Control<DataSourceFormData>}
               label={t(`${DATA_SOURCES_PREFIX}.fields.securityConfiguration.authServer`)}
@@ -259,7 +259,7 @@ function DataSourceForm({
         </Box>
         <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2, paddingLeft: '16px' }}>
           <Box sx={{ flex: '1 1 48%', maxWidth: '402px' }}>
-            <ControlledTextField
+            <PVTextField
               name="securityConfiguration.clientId"
               control={control as Control<DataSourceFormData>}
               label={t(`${DATA_SOURCES_PREFIX}.fields.securityConfiguration.clientId`)}
@@ -270,7 +270,7 @@ function DataSourceForm({
             />
           </Box>
           <Box sx={{ flex: '1 1 48%', maxWidth: '402px' }}>
-            <ControlledTextField
+            <PVTextField
               name="securityConfiguration.clientSecret"
               control={control as Control<DataSourceFormData>}
               label={t(`${DATA_SOURCES_PREFIX}.fields.securityConfiguration.clientSecret`)}

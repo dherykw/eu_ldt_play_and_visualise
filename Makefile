@@ -100,8 +100,7 @@ lint: lint-backend lint-frontend
 
 secret-discovery:
 	@echo Secrets discovery
-	docker run --rm -v $(pwd):/tmp ghcr.io/trufflesecurity/trufflehog:latest --only-verified --fail --no-update git file:///tmp/
-
+	MSYS_NO_PATHCONV=1 docker run --rm -v "$$(pwd -W):/src" ghcr.io/trufflesecurity/trufflehog:latest --fail --no-update filesystem /src/backend/ /src/frontend/ /src/infraastructure/
 
 acceptance-tests:
 	@for browser in $(BROWSERS); do \

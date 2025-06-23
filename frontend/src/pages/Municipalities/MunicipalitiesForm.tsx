@@ -9,6 +9,7 @@ import FormButtons from '../../components/Forms/FormButtons';
 import { FormComponentRenderProps } from '../../components/Forms/FormManager';
 import usePairedValidation from '../../components/Forms/validations/usePairedValidation';
 import isLessThan from '../../components/Forms/validations/isLessThan';
+import isDecimalPlacesValid from '../../components/Forms/validations/isDecimalPlacesValid';
 
 export interface MunicipalitiesFormData {
   name: string;
@@ -28,6 +29,17 @@ interface MunicipalitiesFormProps {
   onCancel: () => void;
   isLoading: boolean;
   onChange?: (formData: MunicipalitiesFormData) => void;
+}
+
+function transformDataSources(sources: (string | { id: string | number })[] | undefined): string[] {
+  return (
+    sources?.map((source) => {
+      if (typeof source === 'object' && source !== null && 'id' in source) {
+        return String(source.id);
+      }
+      return String(source);
+    }) || []
+  );
 }
 
 function MunicipalitiesForm({
@@ -62,7 +74,7 @@ function MunicipalitiesForm({
         maxLatitude: initialData?.geographicalBoundary?.maxLatitude ?? 0,
         maxLongitude: initialData?.geographicalBoundary?.maxLongitude ?? 0,
       },
-      dataSources: initialData?.dataSources || [],
+      dataSources: transformDataSources(initialData?.dataSources),
     },
   });
 
@@ -85,7 +97,7 @@ function MunicipalitiesForm({
         maxLatitude: initialData?.geographicalBoundary?.maxLatitude ?? 0,
         maxLongitude: initialData?.geographicalBoundary?.maxLongitude ?? 0,
       },
-      dataSources: initialData?.dataSources || [],
+      dataSources: transformDataSources(initialData?.dataSources),
     });
   }, [initialData, reset]);
 
@@ -123,7 +135,7 @@ function MunicipalitiesForm({
         maxLatitude: Number(data.geographicalBoundary.maxLatitude),
         maxLongitude: Number(data.geographicalBoundary.maxLongitude),
       },
-      dataSources: data.dataSources,
+      dataSources: transformDataSources(data.dataSources),
     };
     onSubmit(transformedData);
   };
@@ -137,6 +149,20 @@ function MunicipalitiesForm({
       padding: '0',
       lineHeight: '44px',
       backgroundColor: 'white',
+    },
+  };
+
+  const numberInputSpinButtonStyles = {
+    '& input[type=number]': {
+      '-moz-appearance': 'textfield',
+      '&::-webkit-outer-spin-button': {
+        '-webkit-appearance': 'none',
+        margin: 0,
+      },
+      '&::-webkit-inner-spin-button': {
+        '-webkit-appearance': 'none',
+        margin: 0,
+      },
     },
   };
 
@@ -197,10 +223,18 @@ function MunicipalitiesForm({
                 required: t('common.required_field'),
                 min: { value: -90, message: t('common.invalid') },
                 max: { value: 90, message: t('common.invalid') },
-                validate: { paired: validateMinLatitude },
+                validate: {
+                  paired: validateMinLatitude,
+                  decimalPlaces: (value) => isDecimalPlacesValid(value, 6) || t('common.invalid'),
+                },
               }}
               muiProps={{
-                InputProps: { sx: inputStyles },
+                InputProps: {
+                  sx: {
+                    ...inputStyles,
+                    ...numberInputSpinButtonStyles,
+                  },
+                },
               }}
               onChange={() => trigger('geographicalBoundary.maxLatitude')}
             />
@@ -215,10 +249,18 @@ function MunicipalitiesForm({
                 required: t('common.required_field'),
                 min: { value: -90, message: t('common.invalid') },
                 max: { value: 90, message: t('common.invalid') },
-                validate: { paired: validateMaxLatitude },
+                validate: {
+                  paired: validateMaxLatitude,
+                  decimalPlaces: (value) => isDecimalPlacesValid(value, 6) || t('common.invalid'),
+                },
               }}
               muiProps={{
-                InputProps: { sx: inputStyles },
+                InputProps: {
+                  sx: {
+                    ...inputStyles,
+                    ...numberInputSpinButtonStyles,
+                  },
+                },
               }}
               onChange={() => trigger('geographicalBoundary.minLatitude')}
             />
@@ -235,10 +277,18 @@ function MunicipalitiesForm({
                 required: t('common.required_field'),
                 min: { value: -180, message: t('common.invalid') },
                 max: { value: 180, message: t('common.invalid') },
-                validate: { paired: validateMinLong },
+                validate: {
+                  paired: validateMinLong,
+                  decimalPlaces: (value) => isDecimalPlacesValid(value, 6) || t('common.invalid'),
+                },
               }}
               muiProps={{
-                InputProps: { sx: inputStyles },
+                InputProps: {
+                  sx: {
+                    ...inputStyles,
+                    ...numberInputSpinButtonStyles,
+                  },
+                },
               }}
               onChange={() => trigger('geographicalBoundary.maxLongitude')}
             />
@@ -253,10 +303,18 @@ function MunicipalitiesForm({
                 required: t('common.required_field'),
                 min: { value: -180, message: t('common.invalid') },
                 max: { value: 180, message: t('common.invalid') },
-                validate: { paired: validateMaxLong },
+                validate: {
+                  paired: validateMaxLong,
+                  decimalPlaces: (value) => isDecimalPlacesValid(value, 6) || t('common.invalid'),
+                },
               }}
               muiProps={{
-                InputProps: { sx: inputStyles },
+                InputProps: {
+                  sx: {
+                    ...inputStyles,
+                    ...numberInputSpinButtonStyles,
+                  },
+                },
               }}
               onChange={() => trigger('geographicalBoundary.minLongitude')}
             />

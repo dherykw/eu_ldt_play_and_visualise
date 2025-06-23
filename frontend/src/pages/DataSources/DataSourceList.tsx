@@ -1,21 +1,23 @@
 import VisibilityIcon from '@mui/icons-material/Visibility';
 import IconButton from '@mui/material/IconButton';
 import { GridColDef } from '@mui/x-data-grid';
+import { useTranslation } from 'react-i18next';
 import GenericDataGrid from '../../components/PVDataGrid/PVDataGrid';
 import PVActionsMenu from '../../components/PVDataGrid/PVActionsMenu';
 import { DataSourceModel } from '../../models/datasources.model';
 
 interface DataSourceListProps {
-  data: DataSourceModel[] | undefined;
-  onEdit?: (record: DataSourceModel) => void;
-  onRemove?: (record: DataSourceModel) => void;
+  data: DataSourceModel[];
+  onEdit: (record: DataSourceModel) => void;
+  onRemove: (record: DataSourceModel) => void;
 }
 
 function DataSourceList({ data, onEdit, onRemove }: DataSourceListProps) {
+  const { t } = useTranslation();
   const columns: GridColDef<DataSourceModel>[] = [
     {
       field: 'name',
-      headerName: 'Name',
+      headerName: t('domains.dataSources.fields.name'),
       flex: 1,
       sortable: true,
       disableColumnMenu: true,
@@ -31,7 +33,7 @@ function DataSourceList({ data, onEdit, onRemove }: DataSourceListProps) {
           <IconButton aria-label="view">
             <VisibilityIcon />
           </IconButton>
-          <PVActionsMenu record={params.row} onEdit={onEdit} onRemove={onRemove} />
+          <PVActionsMenu<DataSourceModel> record={params.row} onEdit={onEdit} onRemove={onRemove} />
         </>
       ),
     },
@@ -39,7 +41,7 @@ function DataSourceList({ data, onEdit, onRemove }: DataSourceListProps) {
 
   return (
     <GenericDataGrid
-      rows={data || []}
+      rows={data}
       columns={columns}
       pageSize={5}
       checkboxSelection
@@ -48,10 +50,5 @@ function DataSourceList({ data, onEdit, onRemove }: DataSourceListProps) {
     />
   );
 }
-
-DataSourceList.defaultProps = {
-  onEdit: undefined,
-  onRemove: undefined,
-};
 
 export default DataSourceList;

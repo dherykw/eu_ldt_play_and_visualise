@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { render, screen, fireEvent } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useValidateUnique } from '../../../../../src/hooks/useValidateUnique';
 import DataSourceForm from '../../../../../src/pages/DataSources/DataSourceForm';
@@ -11,7 +11,7 @@ describe('DataSourceForm Component', () => {
   const mockOnChange = jest.fn();
   const user = userEvent.setup();
 
-  const DATASOURCE_FIELDS_PREFIX = 'domains.datasources.fields';
+  const DATASOURCE_FIELDS_PREFIX = 'domains.dataSources.fields';
 
   beforeEach(() => {
     mockOnSubmit.mockClear();

@@ -5,10 +5,11 @@
     "layout": "Layout",
     "apps": "APPs",
     "assets": "Assets",
-    "log_revision": "Log Revision"
+    "log_revision": "Log Revision",
+    "municipalities": "Municipalities"
   },
   "domains": {
-    "datasources": {
+    "dataSources": {
       "home": "Managing Data Sources",
       "create": "New Data Source",
       "create_success": "A new Data Source has been added as an asset",
@@ -54,6 +55,46 @@
           "clientSecret": "Client Secret"
         }
       }
+    },
+    "municipalities": {
+      "home": "Managing Municipalities",
+      "create": "New Municipality",
+      "create_success": "A new Municipality has been added",
+      "edit": "Edit Municipality",
+      "edit_success": "Municipality updated successfully",
+      "delete_success": "Municipality deleted successfully",
+      "no_data": "No municipalities found.",
+      "click_new": "Click 'New Municipality' to get started.",
+      "load_error": "Error loading Municipalities",
+      "mutate_error": "Error saving Municipality",
+      "delete_error": "Error deleting Municipality",
+      "sections": {
+        "municipalityInformation": "Municipality Information",
+        "geographicalBoundary": "Geographical Boundary",
+        "associatedDataSources": "Associated Data Sources"
+      },
+      "placeholders": {
+        "name": "Enter municipality name",
+        "region": "Enter region",
+        "geographicalBoundary": {
+          "minLatitude": "Enter minimum latitude",
+          "minLongitude": "Enter minimum longitude",
+          "maxLatitude": "Enter maximum latitude",
+          "maxLongitude": "Enter maximum longitude"
+        },
+        "dataSources": "Select associated data sources"
+      },
+      "fields": {
+        "name": "Name",
+        "region": "Region",
+        "geographicalBoundary": {
+          "minLatitude": "Min Latitude",
+          "minLongitude": "Min Longitude",
+          "maxLatitude": "Max Latitude",
+          "maxLongitude": "Max Longitude"
+        },
+        "dataSources": "Data Sources"
+      }
     }
   },
   "toolbar": {
@@ -94,6 +135,7 @@
     "saving": "Saving...",
     "required_field": "This field is required",
     "irreversible": "This action is irreversible",
-    "invalidUrl": "Invalid URL"
-  }  
+    "invalidUrl": "Invalid URL",
+    "invalid": "Invalid value"
+  }
 }

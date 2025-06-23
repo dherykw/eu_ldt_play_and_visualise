@@ -5,14 +5,21 @@ import {
   createDataLayer,
   getDataLayerById,
   listDataLayers,
+  updateDataLayer,
 } from '../../../src/controllers/dataLayer.controller';
 import {
   createDataLayerService,
   getDataLayerByIdService,
   listDataLayersService,
+  updateDataLayerService,
 } from '../../../src/services/dataLayer.service';
 
-vi.mock('../../../src/services/dataLayer.service');
+vi.mock('../../../src/services/dataLayer.service', () => ({
+  createDataLayerService: vi.fn(),
+  getDataLayerByIdService: vi.fn(),
+  listDataLayersService: vi.fn(),
+  updateDataLayerService: vi.fn(),
+}));
 
 describe('createDataLayer controller', () => {
   let req: Partial<FastifyRequest>;
@@ -248,6 +255,104 @@ describe('listDataLayers controller', () => {
     expect(statusMock).toHaveBeenCalledWith(500);
     expect(sendMock).toHaveBeenCalledWith({
       error: 'Error listing data layers',
+      details: 'Unknown error',
+    });
+  });
+});
+
+describe('updateDataLayer controller', () => {
+  let req: Partial<FastifyRequest>;
+  let res: Partial<FastifyReply>;
+  let sendMock: ReturnType<typeof vi.fn>;
+  let statusMock: ReturnType<typeof vi.fn>;
+
+  beforeEach(() => {
+    sendMock = vi.fn();
+    statusMock = vi.fn().mockReturnValue({ send: sendMock });
+    req = {
+      params: { dataLayerId: 'layer-id' },
+      body: {
+        name: 'Updated Layer',
+        owner: 'owner-id',
+        dataSource: 'ds-id',
+        scope: { type: 'UNIVERSAL', municipality: 'mun-id' },
+        type: 'BASE',
+        configuration: {},
+      },
+    };
+    res = { status: statusMock } as unknown as FastifyReply;
+    vi.clearAllMocks();
+  });
+
+  it('should return 400 if dataLayerId is missing', async () => {
+    req.params = {};
+    await updateDataLayer(req as FastifyRequest, res as FastifyReply);
+    expect(statusMock).toHaveBeenCalledWith(400);
+    expect(sendMock).toHaveBeenCalledWith({ error: 'dataLayerId is required' });
+  });
+
+  it('should return 400 if body is missing', async () => {
+    req.body = undefined;
+    await updateDataLayer(req as FastifyRequest, res as FastifyReply);
+    expect(statusMock).toHaveBeenCalledWith(400);
+    expect(sendMock).toHaveBeenCalledWith({
+      error: 'Request body is required',
+    });
+  });
+
+  it('should return 404 if dataLayer not found', async () => {
+    (
+      updateDataLayerService as unknown as ReturnType<typeof vi.fn>
+    ).mockResolvedValue(null);
+
+    await updateDataLayer(req as FastifyRequest, res as FastifyReply);
+
+    expect(updateDataLayerService).toHaveBeenCalledWith('layer-id', req.body);
+    expect(statusMock).toHaveBeenCalledWith(404);
+    expect(sendMock).toHaveBeenCalledWith({ error: 'DataLayer not found' });
+  });
+
+  it('should update data layer and return 200', async () => {
+    const updatedLayer = { id: 'layer-id', name: 'Updated Layer' };
+    (
+      updateDataLayerService as unknown as ReturnType<typeof vi.fn>
+    ).mockResolvedValue(updatedLayer);
+
+    await updateDataLayer(req as FastifyRequest, res as FastifyReply);
+
+    expect(updateDataLayerService).toHaveBeenCalledWith('layer-id', req.body);
+    expect(statusMock).toHaveBeenCalledWith(200);
+    expect(sendMock).toHaveBeenCalledWith(updatedLayer);
+  });
+
+  it('should handle errors and return 500', async () => {
+    (
+      updateDataLayerService as unknown as ReturnType<typeof vi.fn>
+    ).mockRejectedValue(new Error('fail'));
+
+    await updateDataLayer(req as FastifyRequest, res as FastifyReply);
+
+    expect(statusMock).toHaveBeenCalledWith(
+      HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
+    );
+    expect(sendMock).toHaveBeenCalledWith({
+      error: 'Error updating data layer',
+      details: 'fail',
+    });
+  });
+
+  it('should handle non-Error exceptions and return 500', async () => {
+    (
+      updateDataLayerService as unknown as ReturnType<typeof vi.fn>
+    ).mockRejectedValue('fail-string');
+
+    await updateDataLayer(req as FastifyRequest, res as FastifyReply);
+
+    expect(statusMock).toHaveBeenCalledWith(
+      HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
+    );
+    expect(sendMock).toHaveBeenCalledWith({
+      error: 'Error updating data layer',
       details: 'Unknown error',
     });
   });

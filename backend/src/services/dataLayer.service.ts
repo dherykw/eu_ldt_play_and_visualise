@@ -83,10 +83,6 @@ export async function updateDataLayerService(
   const t = await DataLayer.sequelize?.transaction();
 
   try {
-    if (!dataLayerId) {
-      throw new Error('dataLayerId is required');
-    }
-
     const dataLayer = await DataLayer.findByPk(dataLayerId, {
       include: [{ model: DatalayerScope, as: 'scope' }],
       transaction: t,
@@ -94,7 +90,7 @@ export async function updateDataLayerService(
 
     if (!dataLayer) {
       await t?.rollback();
-      return null;
+      throw new Error('DataLayer not found');
     }
 
     const updateData: Partial<DataLayer> = {};
@@ -139,20 +135,13 @@ export async function updateDataLayerService(
       }
     }
 
-    const updatedDataLayer = await DataLayer.findByPk(dataLayerId, {
-      include: [{ model: DatalayerScope, as: 'scope' }],
-      transaction: t,
-    });
-
     await t?.commit();
-
-    if (!updatedDataLayer) {
-      return null;
-    }
 
     return getDataLayerByIdService(dataLayerId);
   } catch (err) {
     await t?.rollback();
-    throw err;
+    throw new Error(
+      `Failed to update data layer: ${err instanceof Error ? err.message : String(err)}`
+    );
   }
 }

@@ -56,6 +56,28 @@ describe('dataLayerRoutes', () => {
       }
     );
 
+    vi.spyOn(controller, 'updateDataLayer').mockImplementation(
+      async (req, reply) => {
+        if (Object.keys(req.body).length === 0) {
+          return reply.status(400).send({ error: 'Request body is required' });
+        }
+        return reply.send({
+          id: req.params.dataLayerId,
+          name: req.body.name || 'Mock Data Layer',
+          owner: req.body.owner || 'owner-id',
+          dataSource: req.body.dataSource || 'ds-id',
+          scope: req.body.scope || {
+            type: 'MUNICIPALITY',
+            municipality: 'mun-id',
+          },
+          type: req.body.type || 'STATIC',
+          configuration: req.body.configuration
+            ? { ...req.body.configuration }
+            : {},
+        });
+      }
+    );
+
     vi.spyOn(authProvider, 'getUserInfo').mockResolvedValue({
       roles: ['Technician'],
     });
@@ -196,5 +218,64 @@ describe('dataLayerRoutes', () => {
       },
     ]);
     expect(controller.listDataLayers).toHaveBeenCalled();
+  });
+
+  test('PUT /dataLayers/:dataLayerId denies access if user does not have Technician role', async () => {
+    vi.spyOn(authProvider, 'getUserInfo').mockResolvedValue({
+      roles: ['User'],
+    });
+
+    const response = await server.inject({
+      method: 'PUT',
+      url: '/dataLayers/123e4567-e89b-12d3-a456-426614174000',
+      headers: {
+        authorization: 'Bearer fake-token',
+      },
+      payload: {
+        name: 'Unauthorized Update',
+      },
+    });
+
+    expect(response.statusCode).toBe(403);
+    expect(response.json()).toEqual({
+      error: 'Forbidden: insufficient permissions',
+    });
+    expect(controller.updateDataLayer).not.toHaveBeenCalled();
+  });
+
+  test('PUT /dataLayers/:dataLayerId returns 400 if dataLayerId is invalid', async () => {
+    const response = await server.inject({
+      method: 'PUT',
+      url: '/dataLayers/invalid-uuid',
+      headers: {
+        authorization: 'Bearer fake-token',
+      },
+      payload: {
+        name: 'Invalid ID Update',
+      },
+    });
+
+    expect(response.statusCode).toBe(400);
+    expect(response.json()).toMatchObject({
+      error: 'Bad Request',
+    });
+    expect(controller.updateDataLayer).not.toHaveBeenCalled();
+  });
+
+  test('PUT /dataLayers/:dataLayerId returns 400 if body is empty', async () => {
+    const response = await server.inject({
+      method: 'PUT',
+      url: '/dataLayers/123e4567-e89b-12d3-a456-426614174000',
+      headers: {
+        authorization: 'Bearer fake-token',
+      },
+      payload: {},
+    });
+
+    expect(response.statusCode).toBe(400);
+    expect(response.json()).toEqual({
+      error: 'Request body is required',
+    });
+    expect(controller.updateDataLayer).toHaveBeenCalled();
   });
 });

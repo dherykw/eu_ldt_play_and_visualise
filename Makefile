@@ -8,7 +8,7 @@ FRONTEND_DIR:=frontend
 BROWSERS:=chromium firefox msedge webkit
 
 # Default task
-all: init build-all
+all: init replace-tokens build-all
 
 # Environment initialization
 init:
@@ -18,11 +18,11 @@ init:
 
 replace-tokens:
 	@echo "Replacing tokens in .env file..."
-	python CICD/replace_tokens.py backend/.env CICD/values.conf --formato=1
+	python CICD/replace_tokens.py backend/.env CICD/values.conf
 	@echo "Replacing tokens in backend Dockerfile file..."
-	python CICD/replace_tokens.py backend/Dockerfile CICD/values.conf --formato=1
+	python CICD/replace_tokens.py backend/Dockerfile CICD/values.conf
 	@echo "Replacing tokens in frontend setup file..."
-	python CICD/replace_tokens.py frontend/public/setup.json CICD/values.conf --formato=1
+	python CICD/replace_tokens.py frontend/public/setup.json CICD/values.conf
 	@echo "Tokens replaced successfully."
 
 # Backend unit tests

@@ -610,4 +610,241 @@ describe('MunicipalitiesForm Component', () => {
       });
     });
   });
+
+  describe('geographical boundary decimal places validation', () => {
+    const commonInvalidErrorKey = 'common.invalid';
+    const validMinLat = '10.123456';
+    const validMaxLat = '20.123456';
+    const invalidMinLat = '10.1234567';
+    const invalidMaxLat = '20.1234567';
+    const validMinLong = '30.123456';
+    const validMaxLong = '40.123456';
+    const invalidMinLong = '30.1234567';
+    const invalidMaxLong = '40.1234567';
+
+    it('should not display error for valid decimal places in latitude fields', async () => {
+      render(
+        <ApiServiceContext.Provider value={mockApiService}>
+          <MunicipalitiesForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />
+        </ApiServiceContext.Provider>,
+      );
+
+      const minLatitudeInput = screen.getByLabelText(
+        `${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLatitude`,
+      );
+      const maxLatitudeInput = screen.getByLabelText(
+        `${TRANSLATION_PREFIX}.fields.geographicalBoundary.maxLatitude`,
+      );
+
+      await user.type(minLatitudeInput, validMinLat);
+      await user.type(maxLatitudeInput, validMaxLat);
+      fireEvent.blur(minLatitudeInput);
+      fireEvent.blur(maxLatitudeInput);
+
+      await waitFor(() => {
+        expect(screen.queryByText(commonInvalidErrorKey)).not.toBeInTheDocument();
+      });
+    });
+
+    it('should display error for invalid decimal places in minLatitude', async () => {
+      render(
+        <ApiServiceContext.Provider value={mockApiService}>
+          <MunicipalitiesForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />
+        </ApiServiceContext.Provider>,
+      );
+
+      const minLatitudeInput = screen.getByLabelText(
+        `${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLatitude`,
+      );
+      const maxLatitudeInput = screen.getByLabelText(
+        `${TRANSLATION_PREFIX}.fields.geographicalBoundary.maxLatitude`,
+      );
+
+      await user.type(minLatitudeInput, invalidMinLat);
+      await user.type(maxLatitudeInput, validMaxLat); // Ensure max > min for paired validation
+      fireEvent.blur(minLatitudeInput);
+
+      await waitFor(() => {
+        expect(minLatitudeInput).toHaveAccessibleDescription(commonInvalidErrorKey);
+      });
+    });
+
+    it('should display error for invalid decimal places in maxLatitude', async () => {
+      render(
+        <ApiServiceContext.Provider value={mockApiService}>
+          <MunicipalitiesForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />
+        </ApiServiceContext.Provider>,
+      );
+
+      const minLatitudeInput = screen.getByLabelText(
+        `${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLatitude`,
+      );
+      const maxLatitudeInput = screen.getByLabelText(
+        `${TRANSLATION_PREFIX}.fields.geographicalBoundary.maxLatitude`,
+      );
+
+      await user.type(minLatitudeInput, validMinLat); // Ensure min < max for paired validation
+      await user.type(maxLatitudeInput, invalidMaxLat);
+      fireEvent.blur(maxLatitudeInput);
+
+      await waitFor(() => {
+        expect(maxLatitudeInput).toHaveAccessibleDescription(commonInvalidErrorKey);
+      });
+    });
+
+    it('should not display error for valid decimal places in longitude fields', async () => {
+      render(
+        <ApiServiceContext.Provider value={mockApiService}>
+          <MunicipalitiesForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />
+        </ApiServiceContext.Provider>,
+      );
+
+      const minLongitudeInput = screen.getByLabelText(
+        `${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLongitude`,
+      );
+      const maxLongitudeInput = screen.getByLabelText(
+        `${TRANSLATION_PREFIX}.fields.geographicalBoundary.maxLongitude`,
+      );
+
+      await user.type(minLongitudeInput, validMinLong);
+      await user.type(maxLongitudeInput, validMaxLong);
+      fireEvent.blur(minLongitudeInput);
+      fireEvent.blur(maxLongitudeInput);
+
+      await waitFor(() => {
+        expect(screen.queryByText(commonInvalidErrorKey)).not.toBeInTheDocument();
+      });
+    });
+
+    it('should display error for invalid decimal places in minLongitude', async () => {
+      render(
+        <ApiServiceContext.Provider value={mockApiService}>
+          <MunicipalitiesForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />
+        </ApiServiceContext.Provider>,
+      );
+
+      const minLongitudeInput = screen.getByLabelText(
+        `${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLongitude`,
+      );
+      const maxLongitudeInput = screen.getByLabelText(
+        `${TRANSLATION_PREFIX}.fields.geographicalBoundary.maxLongitude`,
+      );
+
+      await user.type(minLongitudeInput, invalidMinLong);
+      await user.type(maxLongitudeInput, validMaxLong); // Ensure max > min for paired validation
+      fireEvent.blur(minLongitudeInput);
+
+      await waitFor(() => {
+        expect(minLongitudeInput).toHaveAccessibleDescription(commonInvalidErrorKey);
+      });
+    });
+
+    it('should display error for invalid decimal places in maxLongitude', async () => {
+      render(
+        <ApiServiceContext.Provider value={mockApiService}>
+          <MunicipalitiesForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />
+        </ApiServiceContext.Provider>,
+      );
+
+      const minLongitudeInput = screen.getByLabelText(
+        `${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLongitude`,
+      );
+      const maxLongitudeInput = screen.getByLabelText(
+        `${TRANSLATION_PREFIX}.fields.geographicalBoundary.maxLongitude`,
+      );
+
+      await user.type(minLongitudeInput, validMinLong); // Ensure min < max for paired validation
+      await user.type(maxLongitudeInput, invalidMaxLong);
+      fireEvent.blur(maxLongitudeInput);
+
+      await waitFor(() => {
+        expect(maxLongitudeInput).toHaveAccessibleDescription(commonInvalidErrorKey);
+      });
+    });
+
+    it('should allow form submission with valid decimal places', async () => {
+      render(
+        <ApiServiceContext.Provider value={mockApiService}>
+          <MunicipalitiesForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />
+        </ApiServiceContext.Provider>,
+      );
+
+      const nameInput = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name`);
+      const regionInput = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.region`);
+      const minLatitudeInput = screen.getByLabelText(
+        `${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLatitude`,
+      );
+      const maxLatitudeInput = screen.getByLabelText(
+        `${TRANSLATION_PREFIX}.fields.geographicalBoundary.maxLatitude`,
+      );
+      const minLongitudeInput = screen.getByLabelText(
+        `${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLongitude`,
+      );
+      const maxLongitudeInput = screen.getByLabelText(
+        `${TRANSLATION_PREFIX}.fields.geographicalBoundary.maxLongitude`,
+      );
+
+      await user.type(nameInput, 'Test Municipality');
+      await user.type(regionInput, 'Test Region');
+      await user.type(minLatitudeInput, validMinLat);
+      await user.type(maxLatitudeInput, validMaxLat);
+      await user.type(minLongitudeInput, validMinLong);
+      await user.type(maxLongitudeInput, validMaxLong);
+
+      fireEvent.submit(screen.getByTestId('municipality-form'));
+
+      await waitFor(() => {
+        expect(mockOnSubmit).toHaveBeenCalledTimes(1);
+        expect(mockOnSubmit).toHaveBeenCalledWith(
+          expect.objectContaining({
+            name: 'Test Municipality',
+            region: 'Test Region',
+            geographicalBoundary: {
+              minLatitude: parseFloat(validMinLat),
+              minLongitude: parseFloat(validMinLong),
+              maxLatitude: parseFloat(validMaxLat),
+              maxLongitude: parseFloat(validMaxLong),
+            },
+          }),
+        );
+      });
+    });
+
+    it('should prevent form submission with invalid decimal places', async () => {
+      render(
+        <ApiServiceContext.Provider value={mockApiService}>
+          <MunicipalitiesForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />
+        </ApiServiceContext.Provider>,
+      );
+
+      const nameInput = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name`);
+      const regionInput = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.region`);
+      const minLatitudeInput = screen.getByLabelText(
+        `${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLatitude`,
+      );
+      const maxLatitudeInput = screen.getByLabelText(
+        `${TRANSLATION_PREFIX}.fields.geographicalBoundary.maxLatitude`,
+      );
+      const minLongitudeInput = screen.getByLabelText(
+        `${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLongitude`,
+      );
+      const maxLongitudeInput = screen.getByLabelText(
+        `${TRANSLATION_PREFIX}.fields.geographicalBoundary.maxLongitude`,
+      );
+
+      await user.type(nameInput, 'Test Municipality');
+      await user.type(regionInput, 'Test Region');
+      await user.type(minLatitudeInput, invalidMinLat); // Invalid
+      await user.type(maxLatitudeInput, validMaxLat); // Ensure max > min for paired validation
+      await user.type(minLongitudeInput, validMinLong);
+      await user.type(maxLongitudeInput, validMaxLong);
+
+      fireEvent.submit(screen.getByTestId('municipality-form'));
+
+      await waitFor(() => {
+        expect(mockOnSubmit).not.toHaveBeenCalled();
+        expect(minLatitudeInput).toHaveAccessibleDescription(commonInvalidErrorKey);
+      });
+    });
+  });
 });

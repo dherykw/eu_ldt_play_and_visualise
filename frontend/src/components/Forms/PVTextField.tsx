@@ -39,6 +39,7 @@ interface Props<TF extends FieldValues, TN extends Path<TF> = Path<TF>> {
   type?: React.HTMLInputTypeAttribute;
   defVal?: PathValue<TF, TN>;
   muiProps?: ExplicitMuiProps;
+  onChange?: (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => void;
 }
 
 function PVTextField<TF extends FieldValues, TN extends Path<TF> = Path<TF>>({
@@ -49,6 +50,7 @@ function PVTextField<TF extends FieldValues, TN extends Path<TF> = Path<TF>>({
   type,
   defVal,
   muiProps,
+  onChange,
 }: Props<TF, TN>): React.ReactElement {
   const { variant, size, color, disabled, multiline, rows, InputProps, sx } = muiProps || {};
 
@@ -62,7 +64,12 @@ function PVTextField<TF extends FieldValues, TN extends Path<TF> = Path<TF>>({
         <TextField
           name={field.name}
           value={field.value ?? ''}
-          onChange={field.onChange}
+          onChange={(event) => {
+            field.onChange(event);
+            if (onChange) {
+              onChange(event);
+            }
+          }}
           onBlur={field.onBlur}
           inputRef={field.ref}
           label={label}
@@ -94,8 +101,9 @@ function PVTextField<TF extends FieldValues, TN extends Path<TF> = Path<TF>>({
 PVTextField.defaultProps = {
   rules: {},
   type: 'text',
-  defVal: undefined, // `undefined` allows useForm's defaultValues to take precedence.
+  defVal: undefined,
   muiProps: {},
+  onChange: undefined,
 };
 
 export default PVTextField;

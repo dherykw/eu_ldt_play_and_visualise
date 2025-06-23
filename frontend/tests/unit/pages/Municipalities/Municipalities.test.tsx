@@ -342,7 +342,9 @@ describe('Municipalities Component', () => {
           name: 'domains.municipalities.fields.geographicalBoundary.maxLongitude',
         }),
       );
-      fireEvent.click(screen.getByRole('button', { name: 'common.save' }));
+      await act(async () => {
+        fireEvent.click(screen.getByRole('button', { name: 'common.save' }));
+      });
     });
 
     await waitFor(() => {
@@ -438,7 +440,9 @@ describe('Municipalities Component', () => {
           name: 'domains.municipalities.fields.geographicalBoundary.maxLongitude',
         }),
       );
-      fireEvent.click(screen.getByRole('button', { name: 'common.save' }));
+      await act(async () => {
+        fireEvent.click(screen.getByRole('button', { name: 'common.save' }));
+      });
     });
 
     await waitFor(() => {
@@ -614,7 +618,9 @@ describe('Municipalities Component', () => {
           name: 'domains.municipalities.fields.geographicalBoundary.maxLongitude',
         }),
       );
-      fireEvent.click(screen.getByRole('button', { name: 'common.save' }));
+      await act(async () => {
+        fireEvent.click(screen.getByRole('button', { name: 'common.save' }));
+      });
     });
 
     await waitFor(() => {
@@ -737,7 +743,9 @@ describe('Municipalities Component', () => {
           name: 'domains.municipalities.fields.geographicalBoundary.maxLongitude',
         }),
       );
-      fireEvent.click(screen.getByRole('button', { name: 'common.save' }));
+      await act(async () => {
+        fireEvent.click(screen.getByRole('button', { name: 'common.save' }));
+      });
     });
 
     await waitFor(() => {
@@ -844,7 +852,9 @@ describe('Municipalities Component', () => {
         }),
       );
 
-      fireEvent.click(screen.getByRole('button', { name: 'common.save' }));
+      await act(async () => {
+        fireEvent.click(screen.getByRole('button', { name: 'common.save' }));
+      });
     });
 
     await waitFor(() => {

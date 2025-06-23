@@ -7,6 +7,9 @@ import PVDataSelect from '../../components/PVDataSelect/PVDataSelect';
 import PVTextField from '../../components/Forms/PVTextField';
 import FormButtons from '../../components/Forms/FormButtons';
 import { FormComponentRenderProps } from '../../components/Forms/FormManager';
+import usePairedValidation from '../../components/Forms/validations/usePairedValidation';
+import isLessThan from '../../components/Forms/validations/isLessThan';
+import isDecimalPlacesValid from '../../components/Forms/validations/isDecimalPlacesValid';
 
 export interface MunicipalitiesFormData {
   name: string;
@@ -28,6 +31,17 @@ interface MunicipalitiesFormProps {
   onChange?: (formData: MunicipalitiesFormData) => void;
 }
 
+function transformDataSources(sources: (string | { id: string | number })[] | undefined): string[] {
+  return (
+    sources?.map((source) => {
+      if (typeof source === 'object' && source !== null && 'id' in source) {
+        return String(source.id);
+      }
+      return String(source);
+    }) || []
+  );
+}
+
 function MunicipalitiesForm({
   initialData,
   onSubmit,
@@ -46,6 +60,8 @@ function MunicipalitiesForm({
     handleSubmit,
     reset,
     watch,
+    getValues,
+    trigger,
     formState: { isSubmitting, dirtyFields },
   } = useForm<MunicipalitiesFormData>({
     mode: 'onBlur',
@@ -58,7 +74,7 @@ function MunicipalitiesForm({
         maxLatitude: initialData?.geographicalBoundary?.maxLatitude ?? 0,
         maxLongitude: initialData?.geographicalBoundary?.maxLongitude ?? 0,
       },
-      dataSources: initialData?.dataSources || [],
+      dataSources: transformDataSources(initialData?.dataSources),
     },
   });
 
@@ -81,7 +97,7 @@ function MunicipalitiesForm({
         maxLatitude: initialData?.geographicalBoundary?.maxLatitude ?? 0,
         maxLongitude: initialData?.geographicalBoundary?.maxLongitude ?? 0,
       },
-      dataSources: initialData?.dataSources || [],
+      dataSources: transformDataSources(initialData?.dataSources),
     });
   }, [initialData, reset]);
 
@@ -89,17 +105,37 @@ function MunicipalitiesForm({
   const isDisabledByEditState: boolean = isEditContext && !Object.keys(dirtyFields).length;
   const isSubmitDisabled: boolean = actualIsSubmitting || isDisabledByEditState;
 
+  const latErrorMsg = t('common.max_must_be_greater_than_min');
+  const validationHooks = usePairedValidation({
+    leftFieldName: 'geographicalBoundary.minLatitude',
+    rightFieldName: 'geographicalBoundary.maxLatitude',
+    comparisonFn: isLessThan,
+    errorMessage: latErrorMsg,
+    getValues,
+  });
+  const { validateLeft: validateMinLatitude, validateRight: validateMaxLatitude } = validationHooks;
+
+  const longErrorMsg = t('common.max_must_be_greater_than_min');
+  const longValidationHooks = usePairedValidation({
+    leftFieldName: 'geographicalBoundary.minLongitude',
+    rightFieldName: 'geographicalBoundary.maxLongitude',
+    comparisonFn: isLessThan,
+    errorMessage: longErrorMsg,
+    getValues,
+  });
+  const { validateLeft: validateMinLong, validateRight: validateMaxLong } = longValidationHooks;
+
   const handleFormSubmit: SubmitHandler<MunicipalitiesFormData> = (data) => {
     const transformedData = {
       name: data.name,
       region: data.region,
       geographicalBoundary: {
-        minLatitude: data.geographicalBoundary.minLatitude,
-        minLongitude: data.geographicalBoundary.minLongitude,
-        maxLatitude: data.geographicalBoundary.maxLatitude,
-        maxLongitude: data.geographicalBoundary.maxLongitude,
+        minLatitude: Number(data.geographicalBoundary.minLatitude),
+        minLongitude: Number(data.geographicalBoundary.minLongitude),
+        maxLatitude: Number(data.geographicalBoundary.maxLatitude),
+        maxLongitude: Number(data.geographicalBoundary.maxLongitude),
       },
-      dataSources: data.dataSources,
+      dataSources: transformDataSources(data.dataSources),
     };
     onSubmit(transformedData);
   };
@@ -113,6 +149,20 @@ function MunicipalitiesForm({
       padding: '0',
       lineHeight: '44px',
       backgroundColor: 'white',
+    },
+  };
+
+  const numberInputSpinButtonStyles = {
+    '& input[type=number]': {
+      '-moz-appearance': 'textfield',
+      '&::-webkit-outer-spin-button': {
+        '-webkit-appearance': 'none',
+        margin: 0,
+      },
+      '&::-webkit-inner-spin-button': {
+        '-webkit-appearance': 'none',
+        margin: 0,
+      },
     },
   };
 
@@ -153,6 +203,7 @@ function MunicipalitiesForm({
             muiProps={{
               InputProps: { sx: inputStyles },
             }}
+            onChange={() => trigger('geographicalBoundary.maxLatitude')}
           />
         </Box>
       </Accordion>
@@ -173,15 +224,19 @@ function MunicipalitiesForm({
                 min: { value: -90, message: t('common.invalid') },
                 max: { value: 90, message: t('common.invalid') },
                 validate: {
-                  minLessThanMax: (value) => {
-                    const maxLatitude = watch('geographicalBoundary.maxLatitude');
-                    return value < maxLatitude || t('common.max_must_be_greater_than_min');
-                  },
+                  paired: validateMinLatitude,
+                  decimalPlaces: (value) => isDecimalPlacesValid(value, 6) || t('common.invalid'),
                 },
               }}
               muiProps={{
-                InputProps: { sx: inputStyles },
+                InputProps: {
+                  sx: {
+                    ...inputStyles,
+                    ...numberInputSpinButtonStyles,
+                  },
+                },
               }}
+              onChange={() => trigger('geographicalBoundary.maxLatitude')}
             />
           </Box>
           <Box sx={{ flex: '1 1 48%', maxWidth: '402px' }}>
@@ -195,15 +250,19 @@ function MunicipalitiesForm({
                 min: { value: -90, message: t('common.invalid') },
                 max: { value: 90, message: t('common.invalid') },
                 validate: {
-                  maxGreaterThanMin: (value) => {
-                    const minLatitude = watch('geographicalBoundary.minLatitude');
-                    return value > minLatitude || t('common.max_must_be_greater_than_min');
-                  },
+                  paired: validateMaxLatitude,
+                  decimalPlaces: (value) => isDecimalPlacesValid(value, 6) || t('common.invalid'),
                 },
               }}
               muiProps={{
-                InputProps: { sx: inputStyles },
+                InputProps: {
+                  sx: {
+                    ...inputStyles,
+                    ...numberInputSpinButtonStyles,
+                  },
+                },
               }}
+              onChange={() => trigger('geographicalBoundary.minLatitude')}
             />
           </Box>
         </Box>
@@ -219,15 +278,19 @@ function MunicipalitiesForm({
                 min: { value: -180, message: t('common.invalid') },
                 max: { value: 180, message: t('common.invalid') },
                 validate: {
-                  minLessThanMax: (value) => {
-                    const maxLongitude = watch('geographicalBoundary.maxLongitude');
-                    return value < maxLongitude || t('common.max_must_be_greater_than_min');
-                  },
+                  paired: validateMinLong,
+                  decimalPlaces: (value) => isDecimalPlacesValid(value, 6) || t('common.invalid'),
                 },
               }}
               muiProps={{
-                InputProps: { sx: inputStyles },
+                InputProps: {
+                  sx: {
+                    ...inputStyles,
+                    ...numberInputSpinButtonStyles,
+                  },
+                },
               }}
+              onChange={() => trigger('geographicalBoundary.maxLongitude')}
             />
           </Box>
           <Box sx={{ flex: '1 1 48%', maxWidth: '402px' }}>
@@ -241,15 +304,19 @@ function MunicipalitiesForm({
                 min: { value: -180, message: t('common.invalid') },
                 max: { value: 180, message: t('common.invalid') },
                 validate: {
-                  maxGreaterThanMin: (value) => {
-                    const minLongitude = watch('geographicalBoundary.minLongitude');
-                    return value > minLongitude || t('common.max_must_be_greater_than_min');
-                  },
+                  paired: validateMaxLong,
+                  decimalPlaces: (value) => isDecimalPlacesValid(value, 6) || t('common.invalid'),
                 },
               }}
               muiProps={{
-                InputProps: { sx: inputStyles },
+                InputProps: {
+                  sx: {
+                    ...inputStyles,
+                    ...numberInputSpinButtonStyles,
+                  },
+                },
               }}
+              onChange={() => trigger('geographicalBoundary.minLongitude')}
             />
           </Box>
         </Box>

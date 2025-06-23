@@ -11,17 +11,6 @@ const mockData = [
   { id: 2, name: 'Option 2', category: 'B' },
 ];
 
-jest.mock('../../../src/services/api/FetchApiService');
-jest.spyOn(useListModule, 'default').mockReturnValue({
-  data: mockData,
-  loading: false,
-  error: null,
-  setTrigger: jest.fn(),
-  getAll(): Promise<void> {
-    throw new Error('Function not implemented.');
-  },
-});
-
 // Mock ApiService
 const mockApiService: IApiService = {
   getAll: jest.fn(),
@@ -48,6 +37,15 @@ function TestWrapper({ children }: TestWrapperProps) {
 describe('PVDataSelect Component', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    jest.spyOn(useListModule, 'default').mockReturnValue({
+      data: mockData,
+      loading: false,
+      error: null,
+      setTrigger: jest.fn(),
+      getAll(): Promise<void> {
+        throw new Error('Function not implemented.');
+      },
+    });
   });
 
   it('renders the label', () => {
@@ -176,7 +174,7 @@ describe('PVDataSelect Component', () => {
               control={control as Control<FieldValues>}
               label="Test Label"
               DOMAIN="TEST_DOMAIN"
-              valueKey="category" // Custom valueKey
+              valueKey="category"
               getOptionLabelKey="name"
             />
           );
@@ -225,5 +223,131 @@ describe('PVDataSelect Component', () => {
     const input = screen.getByRole('combobox', { name: 'Test Label' });
     expect(input).toBeDisabled();
     expect(screen.getByText('Failed to fetch data')).toBeInTheDocument();
+  });
+
+  it('shows loading indicator when data is loading', () => {
+    jest.spyOn(useListModule, 'default').mockReturnValue({
+      data: [],
+      loading: true,
+      error: null,
+      setTrigger: jest.fn(),
+      getAll(): Promise<void> {
+        throw new Error('Function not implemented.');
+      },
+    });
+
+    render(
+      <TestWrapper>
+        {({ control }) => (
+          <PVDataSelect
+            name="testField"
+            control={control as Control<FieldValues>}
+            label="Test Label"
+            DOMAIN="TEST_DOMAIN"
+          />
+        )}
+      </TestWrapper>,
+    );
+
+    expect(screen.getByRole('progressbar')).toBeInTheDocument();
+  });
+
+  it('displays placeholder text when provided', () => {
+    const placeholderText = 'Select an option...';
+    render(
+      <TestWrapper>
+        {({ control }) => (
+          <PVDataSelect
+            name="testField"
+            control={control as Control<FieldValues>}
+            label="Test Label"
+            DOMAIN="TEST_DOMAIN"
+            placeholder={placeholderText}
+          />
+        )}
+      </TestWrapper>,
+    );
+    expect(screen.getByPlaceholderText(placeholderText)).toBeInTheDocument();
+  });
+
+  it('uses getOptionLabelKey to display option labels', async () => {
+    const user = userEvent.setup();
+    render(
+      <TestWrapper>
+        {({ control }) => (
+          <PVDataSelect
+            name="testField"
+            control={control as Control<FieldValues>}
+            label="Test Label"
+            DOMAIN="TEST_DOMAIN"
+            getOptionLabelKey="category"
+          />
+        )}
+      </TestWrapper>,
+    );
+
+    const input = screen.getByRole('combobox', { name: 'Test Label' });
+    await user.click(input);
+    await waitFor(() => {
+      expect(screen.getByRole('option', { name: mockData[0].category })).toBeInTheDocument();
+      expect(screen.getByRole('option', { name: mockData[1].category })).toBeInTheDocument();
+    });
+  });
+
+  it('displays "common.allSelected" when all options are selected', async () => {
+    const user = userEvent.setup();
+    render(
+      <TestWrapper>
+        {({ control }) => (
+          <PVDataSelect
+            name="testField"
+            control={control as Control<FieldValues>}
+            label="Test Label"
+            DOMAIN="TEST_DOMAIN"
+            defaultValue={[mockData[0].id, mockData[1].id]}
+          />
+        )}
+      </TestWrapper>,
+    );
+
+    const input = screen.getByRole('combobox', { name: 'Test Label' });
+    await user.click(input);
+
+    await waitFor(() => {
+      expect(screen.getByText('common.allSelected')).toBeInTheDocument();
+    });
+  });
+
+  it('displays "common.noOptions" when no options are available', async () => {
+    jest.spyOn(useListModule, 'default').mockReturnValue({
+      data: [],
+      loading: false,
+      error: null,
+      setTrigger: jest.fn(),
+      getAll(): Promise<void> {
+        throw new Error('Function not implemented.');
+      },
+    });
+
+    const user = userEvent.setup();
+    render(
+      <TestWrapper>
+        {({ control }) => (
+          <PVDataSelect
+            name="testField"
+            control={control as Control<FieldValues>}
+            label="Test Label"
+            DOMAIN="TEST_DOMAIN"
+          />
+        )}
+      </TestWrapper>,
+    );
+
+    const input = screen.getByRole('combobox', { name: 'Test Label' });
+    await user.click(input);
+
+    await waitFor(() => {
+      expect(screen.getByText('common.noOptions')).toBeInTheDocument();
+    });
   });
 });

@@ -136,6 +136,9 @@
     "required_field": "Ce champ est requis",
     "irreversible": "Cette action est irréversible",
     "invalidUrl": "URL invalide",
-    "invalid": "Valeur invalide"
+    "invalid": "Valeur invalide",
+    "max_must_be_greater_than_min": "Le maximum doit être supérieur au minimum",
+    "allSelected": "Toutes les options sélectionnées",
+    "noOptions": "Plus d'options"
   }
 }

@@ -172,30 +172,18 @@ function MunicipalitiesForm({
                 required: t('common.required_field'),
                 min: { value: -90, message: t('common.invalid') },
                 max: { value: 90, message: t('common.invalid') },
+                validate: {
+                  minLessThanMax: (value) => {
+                    const maxLatitude = watch('geographicalBoundary.maxLatitude');
+                    return value < maxLatitude || t('common.max_must_be_greater_than_min');
+                  },
+                },
               }}
               muiProps={{
                 InputProps: { sx: inputStyles },
               }}
             />
           </Box>
-          <Box sx={{ flex: '1 1 48%', maxWidth: '402px' }}>
-            <PVTextField
-              name="geographicalBoundary.minLongitude"
-              control={control as Control<MunicipalitiesFormData>}
-              label={t(`${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLongitude`)}
-              type="number"
-              rules={{
-                required: t('common.required_field'),
-                min: { value: -180, message: t('common.invalid') },
-                max: { value: 180, message: t('common.invalid') },
-              }}
-              muiProps={{
-                InputProps: { sx: inputStyles },
-              }}
-            />
-          </Box>
-        </Box>
-        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2, paddingLeft: '16px' }}>
           <Box sx={{ flex: '1 1 48%', maxWidth: '402px' }}>
             <PVTextField
               name="geographicalBoundary.maxLatitude"
@@ -206,6 +194,36 @@ function MunicipalitiesForm({
                 required: t('common.required_field'),
                 min: { value: -90, message: t('common.invalid') },
                 max: { value: 90, message: t('common.invalid') },
+                validate: {
+                  maxGreaterThanMin: (value) => {
+                    const minLatitude = watch('geographicalBoundary.minLatitude');
+                    return value > minLatitude || t('common.max_must_be_greater_than_min');
+                  },
+                },
+              }}
+              muiProps={{
+                InputProps: { sx: inputStyles },
+              }}
+            />
+          </Box>
+        </Box>
+        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2, paddingLeft: '16px' }}>
+          <Box sx={{ flex: '1 1 48%', maxWidth: '402px' }}>
+            <PVTextField
+              name="geographicalBoundary.minLongitude"
+              control={control as Control<MunicipalitiesFormData>}
+              label={t(`${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLongitude`)}
+              type="number"
+              rules={{
+                required: t('common.required_field'),
+                min: { value: -180, message: t('common.invalid') },
+                max: { value: 180, message: t('common.invalid') },
+                validate: {
+                  minLessThanMax: (value) => {
+                    const maxLongitude = watch('geographicalBoundary.maxLongitude');
+                    return value < maxLongitude || t('common.max_must_be_greater_than_min');
+                  },
+                },
               }}
               muiProps={{
                 InputProps: { sx: inputStyles },
@@ -222,6 +240,12 @@ function MunicipalitiesForm({
                 required: t('common.required_field'),
                 min: { value: -180, message: t('common.invalid') },
                 max: { value: 180, message: t('common.invalid') },
+                validate: {
+                  maxGreaterThanMin: (value) => {
+                    const minLongitude = watch('geographicalBoundary.minLongitude');
+                    return value > minLongitude || t('common.max_must_be_greater_than_min');
+                  },
+                },
               }}
               muiProps={{
                 InputProps: { sx: inputStyles },
@@ -235,18 +259,15 @@ function MunicipalitiesForm({
         <AccordionSummary expandIcon={<ExpandMoreIcon />}>
           <Typography>{t(`${TRANSLATION_PREFIX}.sections.associatedDataSources`)}</Typography>
         </AccordionSummary>
-        <Box sx={{ maxWidth: '402px', paddingLeft: '16px' }}>
+        <Box sx={{ paddingLeft: '16px' }}>
           <PVDataSelect
             name="dataSources"
             control={control as Control<MunicipalitiesFormData>}
             label={t(`${TRANSLATION_PREFIX}.fields.dataSources`)}
             DOMAIN="dataSources"
-            // rules={{ required: t('common.required_field') }}
-            textFieldProps={{
-              fullWidth: true,
-              InputProps: { sx: inputStyles },
-              placeholder: t(`${TRANSLATION_PREFIX}.placeholders.dataSources`),
-            }}
+            width="100%"
+            placeholder={t(`${TRANSLATION_PREFIX}.placeholders.dataSources`)}
+            defaultValue={initialData?.dataSources || []}
           />
         </Box>
       </Accordion>

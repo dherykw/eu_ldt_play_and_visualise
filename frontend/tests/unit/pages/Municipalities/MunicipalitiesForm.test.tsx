@@ -402,4 +402,212 @@ describe('MunicipalitiesForm Component', () => {
       ).toHaveValue(40);
     });
   });
+
+  describe('geographical boundary cross-field validation', () => {
+    const commonMinMaxErrorKey = 'common.max_must_be_greater_than_min';
+
+    it('should display error when minLatitude is greater than maxLatitude', async () => {
+      render(
+        <ApiServiceContext.Provider value={mockApiService}>
+          <MunicipalitiesForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />
+        </ApiServiceContext.Provider>,
+      );
+
+      const minLatitudeInput = screen.getByLabelText(
+        `${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLatitude`,
+      );
+      const maxLatitudeInput = screen.getByLabelText(
+        `${TRANSLATION_PREFIX}.fields.geographicalBoundary.maxLatitude`,
+      );
+
+      await user.type(minLatitudeInput, '20');
+      await user.type(maxLatitudeInput, '10');
+      fireEvent.blur(minLatitudeInput);
+      fireEvent.blur(maxLatitudeInput);
+
+      await waitFor(() => {
+        expect(screen.getAllByText(commonMinMaxErrorKey).length).toBe(2);
+        expect(minLatitudeInput).toHaveAccessibleDescription(commonMinMaxErrorKey);
+        expect(maxLatitudeInput).toHaveAccessibleDescription(commonMinMaxErrorKey);
+      });
+    });
+
+    it('should display error when maxLatitude is less than minLatitude', async () => {
+      render(
+        <ApiServiceContext.Provider value={mockApiService}>
+          <MunicipalitiesForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />
+        </ApiServiceContext.Provider>,
+      );
+
+      const minLatitudeInput = screen.getByLabelText(
+        `${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLatitude`,
+      );
+      const maxLatitudeInput = screen.getByLabelText(
+        `${TRANSLATION_PREFIX}.fields.geographicalBoundary.maxLatitude`,
+      );
+
+      await user.type(minLatitudeInput, '20');
+      await user.type(maxLatitudeInput, '10');
+      fireEvent.blur(minLatitudeInput);
+      fireEvent.blur(maxLatitudeInput);
+
+      await waitFor(() => {
+        expect(screen.getAllByText(commonMinMaxErrorKey).length).toBe(2);
+        expect(minLatitudeInput).toHaveAccessibleDescription(commonMinMaxErrorKey);
+        expect(maxLatitudeInput).toHaveAccessibleDescription(commonMinMaxErrorKey);
+      });
+    });
+
+    it('should display error when minLongitude is greater than maxLongitude', async () => {
+      render(
+        <ApiServiceContext.Provider value={mockApiService}>
+          <MunicipalitiesForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />
+        </ApiServiceContext.Provider>,
+      );
+
+      const minLongitudeInput = screen.getByLabelText(
+        `${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLongitude`,
+      );
+      const maxLongitudeInput = screen.getByLabelText(
+        `${TRANSLATION_PREFIX}.fields.geographicalBoundary.maxLongitude`,
+      );
+
+      await user.type(minLongitudeInput, '20');
+      await user.type(maxLongitudeInput, '10');
+      fireEvent.blur(minLongitudeInput);
+      fireEvent.blur(maxLongitudeInput);
+
+      await waitFor(() => {
+        expect(screen.getAllByText(commonMinMaxErrorKey).length).toBe(2);
+        expect(minLongitudeInput).toHaveAccessibleDescription(commonMinMaxErrorKey);
+        expect(maxLongitudeInput).toHaveAccessibleDescription(commonMinMaxErrorKey);
+      });
+    });
+
+    it('should display error when maxLongitude is less than minLongitude', async () => {
+      render(
+        <ApiServiceContext.Provider value={mockApiService}>
+          <MunicipalitiesForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />
+        </ApiServiceContext.Provider>,
+      );
+
+      const minLongitudeInput = screen.getByLabelText(
+        `${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLongitude`,
+      );
+      const maxLongitudeInput = screen.getByLabelText(
+        `${TRANSLATION_PREFIX}.fields.geographicalBoundary.maxLongitude`,
+      );
+
+      await user.type(minLongitudeInput, '20');
+      await user.type(maxLongitudeInput, '10');
+      fireEvent.blur(minLongitudeInput);
+      fireEvent.blur(maxLongitudeInput);
+
+      await waitFor(() => {
+        expect(screen.getAllByText(commonMinMaxErrorKey).length).toBe(2);
+        expect(minLongitudeInput).toHaveAccessibleDescription(commonMinMaxErrorKey);
+        expect(maxLongitudeInput).toHaveAccessibleDescription(commonMinMaxErrorKey);
+      });
+    });
+
+    it('should not display error when latitude range is valid', async () => {
+      render(
+        <ApiServiceContext.Provider value={mockApiService}>
+          <MunicipalitiesForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />
+        </ApiServiceContext.Provider>,
+      );
+
+      const minLatitudeInput = screen.getByLabelText(
+        `${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLatitude`,
+      );
+      const maxLatitudeInput = screen.getByLabelText(
+        `${TRANSLATION_PREFIX}.fields.geographicalBoundary.maxLatitude`,
+      );
+
+      await user.type(minLatitudeInput, '10');
+      await user.type(maxLatitudeInput, '20');
+      fireEvent.blur(minLatitudeInput);
+      fireEvent.blur(maxLatitudeInput);
+
+      await waitFor(() => {
+        expect(screen.queryByText(commonMinMaxErrorKey)).not.toBeInTheDocument();
+      });
+    });
+
+    it('should not display error when longitude range is valid', async () => {
+      render(
+        <ApiServiceContext.Provider value={mockApiService}>
+          <MunicipalitiesForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />
+        </ApiServiceContext.Provider>,
+      );
+
+      const minLongitudeInput = screen.getByLabelText(
+        `${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLongitude`,
+      );
+      const maxLongitudeInput = screen.getByLabelText(
+        `${TRANSLATION_PREFIX}.fields.geographicalBoundary.maxLongitude`,
+      );
+
+      await user.type(minLongitudeInput, '10');
+      await user.type(maxLongitudeInput, '20');
+      fireEvent.blur(minLongitudeInput);
+      fireEvent.blur(maxLongitudeInput);
+
+      await waitFor(() => {
+        expect(screen.queryByText(commonMinMaxErrorKey)).not.toBeInTheDocument();
+      });
+    });
+
+    it('should display error when minLatitude and maxLatitude are the same', async () => {
+      render(
+        <ApiServiceContext.Provider value={mockApiService}>
+          <MunicipalitiesForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />
+        </ApiServiceContext.Provider>,
+      );
+
+      const minLatitudeInput = screen.getByLabelText(
+        `${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLatitude`,
+      );
+      const maxLatitudeInput = screen.getByLabelText(
+        `${TRANSLATION_PREFIX}.fields.geographicalBoundary.maxLatitude`,
+      );
+
+      await user.type(minLatitudeInput, '10');
+      await user.type(maxLatitudeInput, '10');
+      fireEvent.blur(minLatitudeInput);
+      fireEvent.blur(maxLatitudeInput);
+
+      await waitFor(() => {
+        expect(screen.getAllByText(commonMinMaxErrorKey).length).toBe(2);
+        expect(minLatitudeInput).toHaveAccessibleDescription(commonMinMaxErrorKey);
+        expect(maxLatitudeInput).toHaveAccessibleDescription(commonMinMaxErrorKey);
+      });
+    });
+
+    it('should display error when minLongitude and maxLongitude are the same', async () => {
+      render(
+        <ApiServiceContext.Provider value={mockApiService}>
+          <MunicipalitiesForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />
+        </ApiServiceContext.Provider>,
+      );
+
+      const minLongitudeInput = screen.getByLabelText(
+        `${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLongitude`,
+      );
+      const maxLongitudeInput = screen.getByLabelText(
+        `${TRANSLATION_PREFIX}.fields.geographicalBoundary.maxLongitude`,
+      );
+
+      await user.type(minLongitudeInput, '10');
+      await user.type(maxLongitudeInput, '10');
+      fireEvent.blur(minLongitudeInput);
+      fireEvent.blur(maxLongitudeInput);
+
+      await waitFor(() => {
+        expect(screen.getAllByText(commonMinMaxErrorKey).length).toBe(2);
+        expect(minLongitudeInput).toHaveAccessibleDescription(commonMinMaxErrorKey);
+        expect(maxLongitudeInput).toHaveAccessibleDescription(commonMinMaxErrorKey);
+      });
+    });
+  });
 });

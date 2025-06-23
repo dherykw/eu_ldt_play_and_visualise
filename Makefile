@@ -79,11 +79,11 @@ git-conventional-commit-retry:
 generate_api_doc:
 	cd $(BACKEND_DIR) && npm run swagger
 	@echo "API Documentation generated"
- 
+
 lint-backend:
 	@echo Backend Lint Quality
 	cd $(BACKEND_DIR) && npm run lint
- 
+
 lint-frontend:
 	@echo Fronted Lint Quality
 	cd $(FRONTEND_DIR) && npm run lint
@@ -121,3 +121,10 @@ contract-tests:
 	&& npx playwright test \
 	--config=playwright.config.chromium.ts \
 	--grep @contract || true;
+
+accessibility-tests:
+	npx bddgen \
+	--config playwright.config.chromium.ts \
+	&& npx playwright test \
+	--config=playwright.config.chromium.ts \
+	--grep @axe || true;

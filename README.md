@@ -178,25 +178,90 @@ Install Playwright for L2 L3 tests:
 npx playwright install
 ```
 
+### Environment Variables for Testing
+Before running the acceptance tests, you need to set up the following environment variables in a `.env` file in the `tests/acceptance` directory:
+
+#### Authentication Credentials
+These variables are used for authentication in the tests:
+
+```sh
+# User credentials for different roles
+TOOL1_USER=your_user_password
+TOOL1_ADMIN=your_admin_password
+TOOL1_TECHNICIAN=your_technician_password
+TOOL6_USER=your_tool6_user_password
+```
+
+#### Application URLs
+These variables are used to specify the URLs for the application:
+
+```sh
+# API and frontend URLs
+API_URL=http://localhost:3000/
+HOME_URL=http://localhost:8080/
+```
+
+Example `.env` file:
+```sh
+TOOL1_USER=o4GVJzIwxW0Ejsn
+TOOL1_ADMIN=1JYqlKrS9Q28*_
+TOOL1_TECHNICIAN=dKBT30L1ttEREtG
+TOOL6_USER=y04S76Ti0K01
+
+API_URL=http://localhost:3000/
+HOME_URL=http://localhost:8080/
+```
+
 ### L2 and L3 tests
-Run tool-wise acceptance, contract, and performance specifications:
+Run tool-wise acceptance, contract, and accessibility specifications
 
 ```sh
-npm run spec
+make acceptance-tests
+make contract-tests
+make accessibility-tests
 ```
 
-Or individually:
+#### Using Makefile for Acceptance Tests
+
+You can run acceptance tests using the Makefile with the following command:
+
 ```sh
-npm run acceptance
-npm run contract
-npm run performance
+make acceptance-tests
 ```
+
+This will run the acceptance tests in all configured browsers (chromium, firefox, msedge, webkit). The tests will be executed sequentially for each browser.
+
+If you want to run a specific feature file, you can use:
+
+```sh
+ACCEPTANCE_FEATURE=features/your-feature-file.feature make one-feature-acceptance-tests
+```
+
+#### Using Makefile for Contract Tests
+
+Contract tests are acceptance tests tagged with `@contract`. You can run them using the Makefile with:
+
+```sh
+make contract-tests
+```
+
+This will run only the tests tagged with `@contract` using the chromium browser configuration.
 
 ### Accessibility tests
-Run deployable-wise accesibility tests:
+Accessibility tests are integrated into the acceptance tests and are automatically run for test scenarios tagged with `@axe`. These tests use the AxeBuilder from "@axe-core/playwright" to check for WCAG 2.0, 2.1, and 2.2 compliance at levels A, AA.
+
+You can run accessibility tests as part of the acceptance tests using:
 
 ```sh
-npm run accesibility
+make acceptance-tests
+```
+
+Or you can run specific accessibility tests by running acceptance tests for features that include scenarios tagged with `@axe`.
+
+You can also run deployable-wise accessibility tests directly:
+
+```sh
+make accessibility-tests
 ```
 
 ## 🎈 Usage <a name="usage"></a>

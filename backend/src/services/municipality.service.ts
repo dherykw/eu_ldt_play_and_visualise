@@ -1,6 +1,6 @@
 import { DataSource } from '@models/dataSource.model.js';
 import { Municipality } from '@models/municipality.model.js';
-import { Op } from 'sequelize';
+import { col, fn, Op, where } from 'sequelize';
 import { MunicipalityBody } from '../types/municipality.types.js';
 import { buildQuery } from '../utils/buildQueryFilter.js';
 
@@ -130,4 +130,20 @@ export async function updateMunicipality(
   }
 
   return findMunicipalityById(municipalityId);
+}
+
+export async function findMunicipalityByNameService(
+  name: string
+): Promise<Municipality | null> {
+  if (!name) {
+    throw new Error('Name is required');
+  }
+
+  const municipality = await Municipality.findOne({
+    where: where(fn('unaccent', col('name')), {
+      [Op.iLike]: fn('unaccent', name),
+    }),
+  });
+
+  return municipality;
 }

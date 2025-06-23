@@ -1,18 +1,19 @@
 import { FastifyReply, FastifyRequest } from 'fastify';
 import { constants as HTTP_CONSTANTS } from 'http2';
+import { Municipality } from '../models/municipality.model.js';
 import {
   deleteMunicipality,
   findMunicipalityById,
+  findMunicipalityByNameService,
   insertMunicipalityBBDD,
   listMunicipalities,
   updateMunicipality,
 } from '../services/municipality.service.js';
-import { Municipality } from '../models/municipality.model.js';
+import { FilterParams, FilterRoute } from '../types/filter.type.js';
 import {
   MunicipalityBody,
   MunicipalityParams,
 } from '../types/municipality.types';
-import { FilterParams, FilterRoute } from '../types/filter.type.js';
 
 function isMunicipalityBodyValid(body: MunicipalityBody): boolean {
   if (!body?.name || !body?.region || !body?.geographicalBoundary) {
@@ -232,6 +233,32 @@ export const updateMunicipalityById = async (
     await t!.rollback();
     return reply.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
       error: 'Error updating municipality',
+      details: error instanceof Error ? error.message : 'Unknown error',
+    });
+  }
+};
+
+export const getMunicipalityByName = async (
+  request: FastifyRequest<{ Params: { name: string } }>,
+  reply: FastifyReply
+): Promise<void> => {
+  try {
+    const { name } = request.params;
+
+    if (!name) {
+      return reply.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+        error: 'Name is required',
+      });
+    }
+
+    const municipality = await findMunicipalityByNameService(name);
+
+    return reply
+      .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
+      .send(municipality ? [municipality] : []);
+  } catch (error) {
+    return reply.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
+      error: 'Error fetching municipality by name',
       details: error instanceof Error ? error.message : 'Unknown error',
     });
   }

@@ -1,14 +1,15 @@
-import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { Op } from 'sequelize';
+import { beforeEach, describe, expect, test, vi } from 'vitest';
+import { DataSource } from '../../../src/models/dataSource.model';
+import { Municipality } from '../../../src/models/municipality.model';
 import {
   deleteMunicipality,
   findMunicipalityById,
+  findMunicipalityByNameService,
   insertMunicipalityBBDD,
   listMunicipalities,
   updateMunicipality,
 } from '../../../src/services/municipality.service';
-import { Municipality } from '../../../src/models/municipality.model';
-import { DataSource } from '../../../src/models/dataSource.model';
 
 describe('municipalityService', () => {
   let mockTransaction: {
@@ -323,5 +324,109 @@ describe('municipalityService', () => {
     );
 
     expect(result).toBeNull();
+  });
+
+  test('findMunicipalityByNameService should return municipality if found', async () => {
+    const mockMunicipality = {
+      id: '1',
+      name: 'Test Municipality',
+      region: 'Test Region',
+      minLatitude: 10,
+      minLongitude: 20,
+      maxLatitude: 30,
+      maxLongitude: 40,
+      dataSources: [{ id: 'Source1' }],
+    };
+
+    vi.spyOn(Municipality, 'findOne').mockResolvedValue(
+      mockMunicipality as any
+    );
+
+    const result = await findMunicipalityByNameService('Test Municipality');
+
+    expect(Municipality.findOne).toHaveBeenCalledWith({
+      where: expect.objectContaining({
+        attribute: expect.objectContaining({
+          fn: 'unaccent',
+          args: [expect.objectContaining({ col: 'name' })],
+        }),
+        comparator: '=',
+        logic: expect.objectContaining({
+          [Op.iLike]: expect.objectContaining({
+            fn: 'unaccent',
+            args: ['Test Municipality'],
+          }),
+        }),
+      }),
+    });
+    expect(result).toEqual(mockMunicipality);
+  });
+
+  test('findMunicipalityByNameService should return municipality with case-insensitive and accent-insensitive matching', async () => {
+    const mockMunicipality = {
+      id: '1',
+      name: 'São Paulo',
+      region: 'Test Region',
+      minLatitude: 10,
+      minLongitude: 20,
+      maxLatitude: 30,
+      maxLongitude: 40,
+      dataSources: [{ id: 'Source1' }],
+    };
+
+    vi.spyOn(Municipality, 'findOne').mockResolvedValue(
+      mockMunicipality as any
+    );
+
+    const result = await findMunicipalityByNameService('sao paulo');
+
+    expect(Municipality.findOne).toHaveBeenCalledWith({
+      where: expect.objectContaining({
+        attribute: expect.objectContaining({
+          fn: 'unaccent',
+          args: [expect.objectContaining({ col: 'name' })],
+        }),
+        comparator: '=',
+        logic: expect.objectContaining({
+          [Op.iLike]: expect.objectContaining({
+            fn: 'unaccent',
+            args: ['sao paulo'],
+          }),
+        }),
+      }),
+    });
+    expect(result).toEqual(mockMunicipality);
+  });
+
+  test('findMunicipalityByNameService should return null if municipality not found', async () => {
+    vi.spyOn(Municipality, 'findOne').mockResolvedValue(null);
+
+    const result = await findMunicipalityByNameService(
+      'Nonexistent Municipality'
+    );
+
+    expect(Municipality.findOne).toHaveBeenCalledWith({
+      where: expect.objectContaining({
+        attribute: expect.objectContaining({
+          fn: 'unaccent',
+          args: [expect.objectContaining({ col: 'name' })],
+        }),
+        comparator: '=',
+        logic: expect.objectContaining({
+          [Op.iLike]: expect.objectContaining({
+            fn: 'unaccent',
+            args: ['Nonexistent Municipality'],
+          }),
+        }),
+      }),
+    });
+    expect(result).toBeNull();
+  });
+
+  test('findMunicipalityByNameService should throw error if name is not provided', async () => {
+    await expect(findMunicipalityByNameService('')).rejects.toThrow(
+      'Name is required'
+    );
+    expect(Municipality.findOne).not.toHaveBeenCalled();
   });
 });

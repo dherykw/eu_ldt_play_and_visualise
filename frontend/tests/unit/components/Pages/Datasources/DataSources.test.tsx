@@ -9,9 +9,9 @@ import { IApiService } from '../../../../../src/services/api/IApiService';
 import { BREADCRUMBS } from '../../../../../src/config/routes.const';
 import { getInitialState, CRUD_STATE as CS } from '../../../../../src/crud/crudReducer';
 
-const DATASOURCES_HOME_TITLE = 'domains.datasources.home';
-const DATASOURCES_CREATE_TITLE = 'domains.datasources.create';
-const DATASOURCES_EDIT_TITLE = 'domains.datasources.edit';
+const DATASOURCES_HOME_TITLE = 'domains.dataSources.home';
+const DATASOURCES_CREATE_TITLE = 'domains.dataSources.create';
+const DATASOURCES_EDIT_TITLE = 'domains.dataSources.edit';
 
 // Mock the ApiService
 const mockApiService: IApiService = {
@@ -142,7 +142,7 @@ describe('DataSources component', () => {
 
     renderWithContext(<DataSources />);
 
-    expect(screen.getByText('domains.datasources.no_data')).toBeInTheDocument();
+    expect(screen.getByText('domains.dataSources.no_data')).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(DATASOURCES_HOME_TITLE);
     const createButtons = screen.getAllByRole('button', { name: DATASOURCES_CREATE_TITLE });
     expect(createButtons.length).toStrictEqual(2);
@@ -255,13 +255,13 @@ describe('DataSources component', () => {
   it('should render all data-testid elements', () => {
     renderWithContext(<DataSources />);
 
-    expect(screen.getByTestId('datasources-container')).toBeInTheDocument();
+    expect(screen.getByTestId('dataSources-container')).toBeInTheDocument();
     expect(screen.getByTestId('main-page-article')).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(DATASOURCES_HOME_TITLE);
   });
 
   it('should display the error message when useList returns an error', async () => {
-    const mockError = { code: '500', message: 'domains.datasources.load_error' };
+    const mockError = { code: '500', message: 'domains.dataSources.load_error' };
 
     (useList as jest.Mock).mockReturnValue({
       data: [],
@@ -274,7 +274,7 @@ describe('DataSources component', () => {
     (getInitialState as jest.Mock).mockReturnValue({
       status: CS.LOAD_ERROR,
       items: [],
-      listError: mockError, // Ensure this is the same stable mockError object
+      listError: mockError,
       opError: null,
       isLoadingList: false,
       isMutating: false,
@@ -285,7 +285,7 @@ describe('DataSources component', () => {
     });
 
     await waitFor(() => {
-      expect(screen.getByText('domains.datasources.load_error')).toBeInTheDocument();
+      expect(screen.getByText('domains.dataSources.load_error')).toBeInTheDocument();
     });
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(DATASOURCES_HOME_TITLE);
     expect(screen.getByRole('button', { name: DATASOURCES_CREATE_TITLE })).toBeInTheDocument();
@@ -428,7 +428,7 @@ describe('DataSources component', () => {
       create: jest.fn(),
       update: jest.fn(),
       remove: jest.fn(),
-      loading: true, // Simulate deleting in progress
+      loading: true,
       error: null,
     });
     (getInitialState as jest.Mock).mockReturnValue({
@@ -446,7 +446,7 @@ describe('DataSources component', () => {
       create: jest.fn(),
       update: jest.fn(),
       remove: jest.fn(),
-      loading: true, // Simulate saving in progress
+      loading: true,
       error: null,
     });
     (getInitialState as jest.Mock).mockReturnValue({

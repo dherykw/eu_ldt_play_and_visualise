@@ -1,145 +1,93 @@
-// import type { GridColDef } from '@mui/x-data-grid';
-// import { render, screen } from '@testing-library/react';
-// import GenericDataGrid from '../../../../src/components/PVDataGrid/PVDataGrid';
-
-// interface MockRow {
-//   id: number;
-//   name: string;
-// }
-
-// describe('GenericDataGrid', () => {
-//   const mockRows: MockRow[] = [
-//     { id: 1, name: 'Jon Snow' },
-//     { id: 2, name: 'Arya Stark' },
-//   ];
-
-//   const mockColumns: GridColDef<MockRow>[] = [
-//     { field: 'id', headerName: 'ID', flex: 1 },
-//     { field: 'name', headerName: 'Name', flex: 1 },
-//   ];
-
-//   it('renders the data grid with given rows and columns', () => {
-//     render(
-//       <GenericDataGrid
-//         rows={mockRows}
-//         columns={mockColumns}
-//         pageSize={5}
-//         checkboxSelection={false}
-//       />
-//     );
-
-//     // Verifica que el encabezado y una celda estén presentes
-//     expect(screen.getByText('ID')).toBeInTheDocument();
-//     expect(screen.getByText('Name')).toBeInTheDocument();
-//     expect(screen.getByText('Jon Snow')).toBeInTheDocument();
-//     expect(screen.getByText('Arya Stark')).toBeInTheDocument();
-//   });
-// });
-
-// import type { GridColDef } from '@mui/x-data-grid';
-// import { render, screen } from '@testing-library/react';
-// import GenericDataGrid from '../../../../src/components/PVDataGrid/PVDataGrid';
-
-// interface MockRow {
-//   id: number;
-//   name: string;
-// }
-
-// describe('GenericDataGrid', () => {
-//   const mockRows: MockRow[] = [
-//     { id: 1, name: 'Jon Snow' },
-//     { id: 2, name: 'Arya Stark' },
-//   ];
-
-//   const mockColumns: GridColDef<MockRow>[] = [
-//     { field: 'id', headerName: 'ID', flex: 1 },
-//     { field: 'name', headerName: 'Name', flex: 1 },
-//   ];
-
-//   it('renders the data grid with given rows and columns', () => {
-//     render(
-//       <GenericDataGrid
-//         rows={mockRows}
-//         columns={mockColumns}
-//         pageSize={5}
-//         checkboxSelection={false}
-//         disableRowSelectionOnClick={true}
-//       />
-//     );
-
-//     // Verifica encabezados y celdas
-//     expect(screen.getByText('ID')).toBeInTheDocument();
-//     expect(screen.getByText('Name')).toBeInTheDocument();
-//     expect(screen.getByText('Jon Snow')).toBeInTheDocument();
-//     expect(screen.getByText('Arya Stark')).toBeInTheDocument();
-//   });
-
-//   it('uses default props when optional props are not provided', () => {
-//     render(
-//       <GenericDataGrid
-//         rows={[{ id: 3, name: 'Sansa Stark' }]}
-//         columns={[
-//           { field: 'id', headerName: 'ID', flex: 1 },
-//           { field: 'name', headerName: 'Name', flex: 1 },
-//         ]}
-//         // Sin pageSize, checkboxSelection ni disableRowSelectionOnClick
-//       />
-//     );
-
-//     // Verifica que se renderice correctamente con props por defecto
-//     expect(screen.getByText('Sansa Stark')).toBeInTheDocument();
-//   });
-// });
-
-import type { GridColDef } from '@mui/x-data-grid';
 import { render, screen } from '@testing-library/react';
-import GenericDataGrid from '../../../../src/components/PVDataGrid/PVDataGrid';
+import userEvent from '@testing-library/user-event';
+import { GridColDef, GridValidRowModel } from '@mui/x-data-grid';
+import PVDataGrid from '../../../../src/components/PVDataGrid/PVDataGrid';
 
-interface MockRow {
-  id: number;
-  name: string;
+interface MockRow extends GridValidRowModel {
+  id: string;
+  col1: string;
+  col2: string;
 }
 
-describe('GenericDataGrid', () => {
-  const testRows: MockRow[] = [
-    { id: 1, name: 'Test User 1' },
-    { id: 2, name: 'Test User 2' },
-  ];
+const mockColumns: GridColDef<MockRow>[] = [
+  { field: 'col1', headerName: 'Column 1', width: 150 },
+  { field: 'col2', headerName: 'Column 2', width: 150 },
+];
 
-  const testColumns: GridColDef<MockRow>[] = [
-    { field: 'id', headerName: 'ID', flex: 1 },
-    { field: 'name', headerName: 'Name', flex: 1 },
-  ];
+const generateMockRows = (count: number): MockRow[] => {
+  const rows = Array.from({ length: count }, (_, i) => ({
+    id: `${i + 1}`,
+    col1: `Column 1 Row ${i + 1}`,
+    col2: `Column 2 Row ${i + 1}`,
+  }));
+  return rows;
+};
 
-  it('renders the data grid with provided test rows and columns', () => {
-    render(
-      <GenericDataGrid
-        rows={testRows}
-        columns={testColumns}
-        pageSize={5}
-        checkboxSelection={false}
-        disableRowSelectionOnClick
-      />,
-    );
+describe('PVDataGrid', () => {
+  it('renders with default props and covers default branches', async () => {
+    const rowsWithMoreThanDefaultPageSize = generateMockRows(6);
+    render(<PVDataGrid rows={rowsWithMoreThanDefaultPageSize} columns={mockColumns} />);
 
-    expect(screen.getByText('ID')).toBeInTheDocument();
-    expect(screen.getByText('Name')).toBeInTheDocument();
-    expect(screen.getByText('Test User 1')).toBeInTheDocument();
-    expect(screen.getByText('Test User 2')).toBeInTheDocument();
+    // Check that only 5 rows are visible (excluding the header row)
+    const dataRows = screen.getAllByRole('row').filter((row) => {
+      const isColumnHeader = row.querySelector('[role="columnheader"]');
+      return !isColumnHeader;
+    });
+    expect(dataRows).toHaveLength(5);
+
+    // Check for default checkboxSelection (false) - no checkboxes should be present
+    expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
+
+    // Check for default disableRowSelectionOnClick (true) - rows should not be selectable by click
+    const user = userEvent.setup();
+    const firstRow = screen.getByText('Column 1 Row 1').closest('.MuiDataGrid-row');
+    expect(firstRow).toBeInTheDocument();
+    if (firstRow) {
+      await user.click(firstRow);
+      // Expect the row NOT to have the 'Mui-selected' class
+      expect(firstRow).not.toHaveClass('Mui-selected');
+    }
   });
 
-  it('uses default props when optional props are not provided', () => {
+  it('renders with checkboxSelection set to true', () => {
+    const twoRows = generateMockRows(2);
+    render(<PVDataGrid rows={twoRows} columns={mockColumns} checkboxSelection />);
+
+    // Check that checkboxes are present (header checkbox + one for each row)
+    expect(screen.getAllByRole('checkbox')).toHaveLength(twoRows.length + 1);
+  });
+
+  it('renders with disableRowSelectionOnClick set to false', async () => {
+    const user = userEvent.setup();
+    const twoRows = generateMockRows(2);
+    render(<PVDataGrid rows={twoRows} columns={mockColumns} disableRowSelectionOnClick={false} />);
+
+    // Simulate a click on a row to ensure it's selectable (proxy for prop being active)
+    const firstRow = screen.getByText('Column 1 Row 1').closest('.MuiDataGrid-row');
+    expect(firstRow).toBeInTheDocument();
+    if (firstRow) {
+      await user.click(firstRow);
+      // Check if the row has the 'Mui-selected' class, indicating it's selectable
+      expect(firstRow).toHaveClass('Mui-selected');
+    }
+  });
+
+  it('renders with a custom pageSize', () => {
+    const rowsWithMoreThanCustomPageSize = generateMockRows(11);
     render(
-      <GenericDataGrid
-        rows={[{ id: 3, name: 'Sample Name' }]}
-        columns={[
-          { field: 'id', headerName: 'ID', flex: 1 },
-          { field: 'name', headerName: 'Name', flex: 1 },
-        ]}
-        // No pageSize, checkboxSelection, or disableRowSelectionOnClick
-      />,
+      <PVDataGrid rows={rowsWithMoreThanCustomPageSize} columns={mockColumns} pageSize={10} />,
     );
 
-    expect(screen.getByText('Sample Name')).toBeInTheDocument();
+    // Check that only 10 rows are visible (excluding the header row)
+    const dataRows = screen.getAllByRole('row').filter((row) => {
+      const isColumnHeader = row.querySelector('[role="columnheader"]');
+      return !isColumnHeader;
+    });
+    expect(dataRows).toHaveLength(10);
+  });
+
+  it('renders "No rows" when no data is provided', () => {
+    render(<PVDataGrid rows={[]} columns={mockColumns} />);
+    expect(screen.getByText('No rows')).toBeInTheDocument();
   });
 });

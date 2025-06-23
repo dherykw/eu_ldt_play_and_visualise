@@ -1,5 +1,6 @@
 import os from 'os';
 import { describe, expect, test, vi } from 'vitest';
+import * as checkDiskSpace from 'check-disk-space';
 import { sequelize } from '../../../src/config/db';
 import {
   cpuLoadCheck,
@@ -9,7 +10,6 @@ import {
   memoryLoadCheck,
 } from '../../../src/services/health-check.service';
 import { HealthStatus } from '../../../src/types/health-status.enum';
-import * as checkDiskSpace from 'check-disk-space';
 
 vi.mock('check-disk-space');
 

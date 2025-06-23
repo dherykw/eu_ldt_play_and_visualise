@@ -23,6 +23,7 @@ import {
   SecurityType,
   SourceType,
 } from '../../../src/types/dataSource.types';
+import { FAKE_TOKEN } from '../../constants';
 
 vi.mock('../../../src/services/data-source.service', () => ({
   createDataSourceService: vi.fn(),
@@ -48,7 +49,7 @@ describe('datasource.controller', () => {
     rollback: () => Promise<void>;
   };
 
-  const fakeToken = 'fake-token-123';
+  const fakeToken = FAKE_TOKEN;
 
   beforeEach(() => {
     vi.clearAllMocks();
@@ -100,7 +101,7 @@ describe('datasource.controller', () => {
       const mockRequest: FastifyRequest<{ Body: DataSourceBody }> = {
         body: mockBody,
         cookies: {
-          access_token: 'fake-token-123',
+          access_token: fakeToken,
         },
       } as any;
 
@@ -136,7 +137,7 @@ describe('datasource.controller', () => {
       const mockRequest: FastifyRequest<{ Body: DataSourceBody }> = {
         body: mockBody,
         cookies: {
-          access_token: 'fake-token-123',
+          access_token: fakeToken,
         },
       } as any;
 
@@ -171,7 +172,7 @@ describe('datasource.controller', () => {
       const mockRequest: FastifyRequest<{ Body: DataSourceBody }> = {
         body: mockBody,
         cookies: {
-          access_token: 'fake-token-123',
+          access_token: fakeToken,
         },
       } as any;
 
@@ -206,7 +207,7 @@ describe('datasource.controller', () => {
       const mockRequest: FastifyRequest<{ Body: DataSourceBody }> = {
         body: mockBody,
         cookies: {
-          access_token: 'fake-token-123',
+          access_token: fakeToken,
         },
       } as any;
 
@@ -248,7 +249,7 @@ describe('datasource.controller', () => {
       const mockRequest: FastifyRequest<{ Body: DataSourceBody }> = {
         body: mockBody,
         cookies: {
-          access_token: 'fake-token-123',
+          access_token: fakeToken,
         },
       } as any;
 
@@ -441,7 +442,7 @@ describe('datasource.controller', () => {
       const mockRequest: FastifyRequest<{ Params: DataSourceParams }> = {
         params: { dataSourceId: '123e4567-e89b-12d3-a456-426614174000' },
         cookies: {
-          access_token: 'fake-token-123',
+          access_token: fakeToken,
         },
       } as any;
 
@@ -464,7 +465,7 @@ describe('datasource.controller', () => {
       const mockRequest: FastifyRequest<{ Params: DataSourceParams }> = {
         params: { dataSourceId: '123e4567-e89b-12d3-a456-426614174000' },
         cookies: {
-          access_token: 'fake-token-123',
+          access_token: fakeToken,
         },
       } as any;
 
@@ -489,7 +490,7 @@ describe('datasource.controller', () => {
       const mockRequest: FastifyRequest<{ Params: DataSourceParams }> = {
         params: { dataSourceId: '123e4567-e89b-12d3-a456-426614174000' },
         cookies: {
-          access_token: 'fake-token-123',
+          access_token: fakeToken,
         },
       } as any;
 
@@ -518,7 +519,7 @@ describe('datasource.controller', () => {
       const mockRequest: FastifyRequest<{ Params: DataSourceParams }> = {
         params: { dataSourceId: '123e4567-e89b-12d3-a456-426614174000' },
         cookies: {
-          access_token: 'fake-token-123',
+          access_token: fakeToken,
         },
       } as any;
 
@@ -656,7 +657,7 @@ describe('datasource.controller', () => {
         params: { dataSourceId: '123e4567-e89b-12d3-a456-426614174000' },
         body: mockBody,
         cookies: {
-          access_token: 'fake-token-123',
+          access_token: fakeToken,
         },
       } as any;
 
@@ -757,7 +758,7 @@ describe('datasource.controller', () => {
         params: { dataSourceId: '123e4567-e89b-12d3-a456-426614174000' },
         body: mockBody,
         cookies: {
-          access_token: 'fake-token-123',
+          access_token: fakeToken,
         },
       } as any;
 
@@ -798,7 +799,7 @@ describe('datasource.controller', () => {
         params: { dataSourceId: '123e4567-e89b-12d3-a456-426614174000' },
         body: mockBody,
         cookies: {
-          access_token: 'fake-token-123',
+          access_token: fakeToken,
         },
       } as any;
 
@@ -846,7 +847,7 @@ describe('datasource.controller', () => {
         params: { dataSourceId: '123e4567-e89b-12d3-a456-426614174000' },
         body: mockBody,
         cookies: {
-          access_token: 'fake-token-123',
+          access_token: fakeToken,
         },
       } as any;
 

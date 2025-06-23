@@ -1,12 +1,6 @@
 import { FastifyReply, FastifyRequest } from 'fastify';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
-import {
-  insertMunicipalityBBDD,
-  listMunicipalities,
-  findMunicipalityById,
-  deleteMunicipality,
-  updateMunicipality,
-} from '../../../src/services/municipality.service';
+import { updateAsset } from '../../../src/controllers/asset.controller';
 import {
   deleteMunicipalityById,
   getAllMunicipalities,
@@ -14,14 +8,23 @@ import {
   insertMunicipality,
   updateMunicipalityById,
 } from '../../../src/controllers/municipality.controller';
+import { Municipality } from '../../../src/models/municipality.model';
+import { authProvider } from '../../../src/providers/provider-resolver';
+import { getAssetByDataId } from '../../../src/services/asset.service';
+import {
+  deleteMunicipality,
+  findMunicipalityById,
+  insertMunicipalityBBDD,
+  listMunicipalities,
+  updateMunicipality,
+} from '../../../src/services/municipality.service';
 import {
   MunicipalityBody,
   MunicipalityParams,
 } from '../../../src/types/municipality.types';
-import { Municipality } from '../../../src/models/municipality.model';
-import { getAssetByDataId } from '../../../src/services/asset.service';
-import { authProvider } from '../../../src/providers/provider-resolver';
-import { updateAsset } from '../../../src/controllers/asset.controller';
+import { FAKE_TOKEN } from '../../constants';
+
+const fakeToken = FAKE_TOKEN;
 
 vi.mock('../../../src/services/municipality.service', () => ({
   insertMunicipalityBBDD: vi.fn(),
@@ -114,7 +117,7 @@ describe('municipalityController', () => {
     const mockRequest: FastifyRequest<{ Body: MunicipalityBody }> = {
       body: requestBody,
       cookies: {
-        access_token: 'fake-token-123',
+        access_token: fakeToken,
       },
     } as any;
 
@@ -421,7 +424,7 @@ describe('municipalityController', () => {
     const request = {
       params: { id: '550e8400-e29b-41d4-a716-446655440000' },
       cookies: {
-        access_token: 'fake-token-123',
+        access_token: fakeToken,
       },
     } as any;
 
@@ -474,7 +477,7 @@ describe('municipalityController', () => {
     const request = {
       params: { id: '550e8400-e29b-41d4-a716-446655440000' },
       cookies: {
-        access_token: 'fake-token-123',
+        access_token: fakeToken,
       },
     } as any;
 
@@ -514,7 +517,7 @@ describe('municipalityController', () => {
     const request = {
       params: { id: '550e8400-e29b-41d4-a716-446655440000' },
       cookies: {
-        access_token: 'fake-token-123',
+        access_token: fakeToken,
       },
     } as any;
 
@@ -571,7 +574,7 @@ describe('municipalityController', () => {
         dataSources: ['Source1', 'Source2'],
       },
       cookies: {
-        access_token: 'fake-token-123',
+        access_token: fakeToken,
       },
     } as any;
 
@@ -730,7 +733,7 @@ describe('municipalityController', () => {
         dataSources: ['Source1', 'Source2'],
       },
       cookies: {
-        access_token: 'fake-token-123',
+        access_token: fakeToken,
       },
     } as any;
 

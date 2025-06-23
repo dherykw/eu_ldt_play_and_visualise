@@ -18,7 +18,8 @@ import {
   AssetParams,
   RelationType,
 } from '../types/asset.type';
-import { FilterRoute, FilterParams } from '../types/filter.type';
+import { FilterParams, FilterRoute } from '../types/filter.type';
+import { sanitizeResponse } from '../utils/sanitizeResponse';
 
 function validateAssetBody(body: AssetBody): boolean {
   if (!body?.name || !body?.owner || !body?.type) {
@@ -132,7 +133,9 @@ export const listAssets = async (
     }
 
     const responses = await listAssetsService(filters);
-    return res.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send(responses);
+    return res
+      .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
+      .send(sanitizeResponse(responses));
   } catch (error) {
     return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
       error: 'Error listing assets',

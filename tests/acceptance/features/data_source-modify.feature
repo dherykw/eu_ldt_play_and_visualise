@@ -8,7 +8,7 @@ Feature: [P&V-DAT02] Modify a data source
   @TC12577 @admin
   Scenario: P&V-DAT02-FTC01 - The system successfully modified an EU LDT Data Platform data source with valid data
     When I click "New data source" button
-    And I filled required fields for data source:
+    And I fill required fields for data source:
       | Name             | Source Configuration Type | Source Configuration Url | Security Configuration Type | Auth Server            | Client ID | Client Secret |
       | AT_Edit_Platform | EU LDT Data Platform      | http://localhost:1233/   | EU LDT IDENTITY MANAGEMENT  | http://localhost:1233/ | testId    | testSecret    |
     And I click "Save" button
@@ -16,7 +16,7 @@ Feature: [P&V-DAT02] Modify a data source
     And I filter data source with "AT_Edit_Platform"
     And I open more "AT_Edit_Platform" data source
     And I click "Edit" menu item
-    When I filled required fields for data source:
+    When I fill required fields for data source:
       | Name      | Source Configuration Type | Source Configuration Url | Security Configuration Type | Auth Server            | Client ID | Client Secret |
       | AT_Edit_P | EU LDT Data Platform      | http://localhost:3211/   | EU LDT IDENTITY MANAGEMENT  | http://localhost:3211/ | edited    | edited        |
     And I click "Save" button
@@ -27,7 +27,7 @@ Feature: [P&V-DAT02] Modify a data source
   @TC12578 @admin
   Scenario: P&V-DAT02-FTC02 - The system successfully modified an EU LDT Use Cases & Scenarios data source with valid data
     When I click "New data source" button
-    And I filled required fields for data source:
+    And I fill required fields for data source:
       | Name        | Source Configuration Type    | Source Configuration Url | Security Configuration Type | Auth Server            | Client ID | Client Secret |
       | AT_Edit_Use | EU LDT Use Cases & Scenarios | http://localhost:1233/   | EU LDT IDENTITY MANAGEMENT  | http://localhost:1233/ | testId    | testSecret    |
     And I click "Save" button
@@ -35,7 +35,7 @@ Feature: [P&V-DAT02] Modify a data source
     And I filter data source with "AT_Edit_Use"
     And I open more "AT_Edit_Use" data source
     And I click "Edit" menu item
-    When I filled required fields for data source:
+    When I fill required fields for data source:
       | Name      | Source Configuration Type    | Source Configuration Url | Security Configuration Type | Auth Server            | Client ID | Client Secret |
       | AT_Edit_U | EU LDT Use Cases & Scenarios | http://localhost:3211/   | EU LDT IDENTITY MANAGEMENT  | http://localhost:3211/ | edited    | edited        |
     And I click "Save" button
@@ -47,7 +47,7 @@ Feature: [P&V-DAT02] Modify a data source
   @TC12579 @admin
   Scenario: P&V-DAT02-FTC03 - The system successfully modified an External data source with valid data
     When I click "New data source" button
-    And I filled required fields for data source:
+    And I fill required fields for data source:
       | Name             | Source Configuration Type | Source Configuration Url | Security Configuration Type | Auth Server            | Client ID | Client Secret |
       | AT_Edit_External | External                  | http://localhost:1233/   | EU LDT IDENTITY MANAGEMENT  | http://localhost:1233/ | testId    | testSecret    |
     And I click "Save" button
@@ -55,7 +55,7 @@ Feature: [P&V-DAT02] Modify a data source
     And I filter data source with "AT_Edit_External"
     And I open more "AT_Edit_External" data source
     And I click "Edit" menu item
-    When I filled required fields for data source:
+    When I fill required fields for data source:
       | Name      | Source Configuration Type | Source Configuration Url | Security Configuration Type | Auth Server            | Client ID | Client Secret |
       | AT_Edit_E | External                  | http://localhost:3211/   | EU LDT IDENTITY MANAGEMENT  | http://localhost:3211/ | edited    | edited        |
     And I click "Save" button
@@ -68,7 +68,7 @@ Feature: [P&V-DAT02] Modify a data source
     And I filter data source with "AT_Edit_P"
     And I open more "AT_Edit_P" data source
     And I click "Edit" menu item
-    When I filled required fields for data source:
+    When I fill required fields for data source:
       | Name   | Source Configuration Type | Source Configuration Url | Security Configuration Type | Auth Server  | Client ID  | Client Secret  |
       | <Name> | <SourceConfigurationType> | <SourceConfigurationUrl> | <SecurityConfigurationType> | <AuthServer> | <ClientID> | <ClientSecret> |
     Then error message "This field is required" appear for required field
@@ -88,7 +88,7 @@ Feature: [P&V-DAT02] Modify a data source
     And I filter data source with "AT_Edit_P"
     And I open more "AT_Edit_P" data source
     And I click "Edit" menu item
-    When I filled required fields for data source:
+    When I fill required fields for data source:
       | Name   | Source Configuration Type | Source Configuration Url | Security Configuration Type | Auth Server  | Client ID  | Client Secret  |
       | <Name> | EU LDT Data Platform      | <SourceConfigurationUrl> | EXTERNAL OAUTH2             | <AuthServer> | <ClientID> | <ClientSecret> |
     And I click "Save" button
@@ -102,14 +102,14 @@ Feature: [P&V-DAT02] Modify a data source
   @TC12582 @admin
   Scenario: P&V-DAT02-FTC06 - The system displays a validation error when trying to modify a data source into one that already exists
     And I click "New data source" button
-    And I filled required fields for data source:
+    And I fill required fields for data source:
       | Name       | Source Configuration Type | Source Configuration Url | Security Configuration Type | Auth Server            | Client ID | Client Secret |
       | AT_Edit_Ex | External                  | http://localhost:1233/   | EU LDT IDENTITY MANAGEMENT  | http://localhost:1233/ | testId    | testSecret    |
     And I click "Save" button
     And I filter data source with "AT_Edit_Ex"
     And I open more "AT_Edit_Ex" data source
     And I click "Edit" menu item
-    When I filled required fields for data source:
+    When I fill required fields for data source:
       | Name      | Source Configuration Type | Source Configuration Url | Security Configuration Type | Auth Server            | Client ID | Client Secret |
       | AT_Edit_P | External                  | http://localhost:3211/   | EU LDT IDENTITY MANAGEMENT  | http://localhost:3211/ | edited    | edited        |
     Then error message "Data Source name already exists" appear for field
@@ -119,7 +119,7 @@ Feature: [P&V-DAT02] Modify a data source
     And I filter data source with "AT_Edit_P"
     And I open more "AT_Edit_P" data source
     And I click "Edit" menu item
-    When I filled required fields for data source:
+    When I fill required fields for data source:
       | Name       | Source Configuration Type | Source Configuration Url | Security Configuration Type | Auth Server            | Client ID | Client Secret |
       | AT_Edit_PL | EU LDT Data Platform      | http://localhost:3211/   | EU LDT IDENTITY MANAGEMENT  | http://localhost:3211/ | edited    | edited        |
     And I click "Cancel" button
@@ -131,7 +131,7 @@ Feature: [P&V-DAT02] Modify a data source
     And I filter data source with "AT_Edit_P"
     And I open more "AT_Edit_P" data source
     And I click "Edit" menu item
-    When I filled required fields for data source:
+    When I fill required fields for data source:
       | Name       | Source Configuration Type | Source Configuration Url | Security Configuration Type | Auth Server            | Client ID | Client Secret |
       | AT_Edit_PL | EU LDT Data Platform      | http://localhost:3211/   | EU LDT IDENTITY MANAGEMENT  | http://localhost:3211/ | edited    | edited        |
     And data source is unavailable for saving

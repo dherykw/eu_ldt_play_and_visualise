@@ -34,7 +34,7 @@ export class DataSourcePage extends CommonPage {
 
   }
 
-  async dataSourcePageDisplayed() {
+  async dataSourceFormDisplayed() {
     await expect(this.dataSourceForm)
       .toBeVisible();
   }
@@ -82,39 +82,5 @@ export class DataSourcePage extends CommonPage {
   async fillDataSourceForm(data: DataSourceConfiguration) {
     await this.fillDataSourceDetails(data.Name, data["Source Configuration Type"], data["Source Configuration Url"]);
     await this.fillSecurityConfigurationDetails(data["Security Configuration Type"], data["Auth Server"], data["Client ID"], data["Client Secret"]);
-  }
-
-  async verifyDataSourceInList(name: string, visible: boolean = true) {
-    if (visible) {
-      await expect(this.page.getByRole("gridcell", { name })
-        .first())
-        .toBeVisible();
-    } else {
-      await expect(this.page.getByRole("gridcell", { name })
-        .first())
-        .not
-        .toBeVisible();
-    }
-  }
-
-  async openMoreDataSource(name: string) {
-    await this.page.getByRole("row")
-      .filter({ hasText: name })
-      .first()
-      .locator("[id^=\"long-button-\"]")
-      .click();
-  }
-
-  async dataSourceInList(name: string, visible: boolean = true) {
-    if (visible) {
-      await expect(this.page.getByRole("row")
-        .filter({ hasText: name }))
-        .toBeVisible();
-    } else {
-      await expect(this.page.getByRole("row")
-        .filter({ hasText: name }))
-        .not
-        .toBeVisible();
-    }
   }
 }

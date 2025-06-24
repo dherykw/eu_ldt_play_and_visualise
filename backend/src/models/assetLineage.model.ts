@@ -1,0 +1,63 @@
+import SequelizePkg, { Optional } from 'sequelize';
+import { RelationType } from '../types/asset.type';
+import { BaseModel } from './base.model';
+import { commonLineageChange, commonsFields } from '../types/models.type';
+
+const { DataTypes } = SequelizePkg;
+
+interface AssetLineageAttributes {
+  id: string;
+  asset_id: string;
+  timestap: Date;
+  relation: RelationType;
+  main_asset_id: string;
+  created_at: Date;
+  updated_at: Date;
+  is_deleted: boolean;
+  is_hidden: boolean;
+}
+
+interface AssetLineageCreationAttributes
+  extends Optional<
+    AssetLineageAttributes,
+    'id' | 'timestap' | 'created_at' | 'updated_at' | 'is_deleted' | 'is_hidden'
+  > {}
+
+export class AssetLineage extends BaseModel<
+  AssetLineageAttributes,
+  AssetLineageCreationAttributes
+> {
+  static initialize(sequelize: SequelizePkg.Sequelize) {
+    AssetLineage.init(
+      {
+        id: {
+          type: DataTypes.UUID,
+          primaryKey: true,
+          defaultValue: DataTypes.UUIDV4,
+        },
+        asset_id: {
+          type: DataTypes.UUID,
+          allowNull: false,
+        },
+        relation: {
+          type: DataTypes.ENUM(...Object.values(RelationType)),
+          allowNull: false,
+        },
+        ...commonLineageChange,
+        ...commonsFields,
+      },
+      {
+        sequelize,
+        tableName: 'assets_lineages',
+        timestamps: false,
+      }
+    );
+  }
+
+  static associate(models: any) {
+    AssetLineage.belongsTo(models.Asset, {
+      foreignKey: 'main_asset_id',
+      targetKey: 'id',
+    });
+  }
+}

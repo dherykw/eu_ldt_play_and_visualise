@@ -16,10 +16,10 @@ Given("I navigate to {string}", async ({ page }, name: string) => {
 });
 
 Then("a form to add a new data source is displayed", async ({}) => {
-  await dataSourcePage.dataSourcePageDisplayed();
+  await dataSourcePage.dataSourceFormDisplayed();
 });
 
-When("I filled required fields for data source:", async ({ page, $tags }, dataTable: DataTable) => {
+When("I fill required fields for data source:", async ({ page, $tags }, dataTable: DataTable) => {
   await dataSourcePage.fillDataSourceForm(dataTable.hashes()[0] as unknown as DataSourceConfiguration);
   if ($tags.includes("@axe")) {
     const violations = await checkAccessibility(page);
@@ -29,11 +29,11 @@ When("I filled required fields for data source:", async ({ page, $tags }, dataTa
 });
 
 Then("new {string} data source is( not) displayed in list", async ({ $step }, name: string) => {
-  await dataSourcePage.verifyDataSourceInList(name, !$step.title.includes(" not"));
+  await dataSourcePage.verifyItemIsInList(name, !$step.title.includes(" not"));
 });
 
 When("I open more {string} data source", async ({}, name: string) => {
-  await dataSourcePage.openMoreDataSource(name);
+  await dataSourcePage.openMoreInTable(name);
 });
 
 Then("{string} data source is( not) removed from list", async ({ $step }, name: string) => {
@@ -41,7 +41,7 @@ Then("{string} data source is( not) removed from list", async ({ $step }, name: 
   if ($step.title.includes(" not")) {
     visible = true;
   }
-  await dataSourcePage.dataSourceInList(name, visible);
+  await dataSourcePage.nameInList(name, visible);
 });
 
 When("data source is unavailable", async ({ page }) => {
@@ -71,6 +71,7 @@ Given(/^I create data source for deletion tests$/, async ({ page }) => {
     .click();
   await dataSourcePage.closeAlertDialog();
 });
+
 When(/^I filter data source with "([^"]*)"$/, async ({}, name: string) => {
-await dataSourcePage.setFilterWith(name)
+  await dataSourcePage.setFilterWith(name);
 });

@@ -9,6 +9,7 @@ import { healthCheckRoutes } from '@routes/health-check.routes.js';
 import { municipalitiesRoutes } from '@routes/municipality.routes.js';
 import { CookiesPolicyRoutes } from '@routes/cookies-policy.routes.js';
 import { datasourceRoutes } from '@routes/datasource.routes.js';
+import { assetsRoutes } from '@routes/asset.routes.js';
 import config from './config/index.js';
 import { registerPlugins } from './plugins/index.js';
 
@@ -41,6 +42,7 @@ const server = fastify({
   await server.register(CookiesPolicyRoutes, { prefix: '/api' });
   await server.register(CookiesRoutes, { prefix: '/api' });
   await server.register(datasourceRoutes, { prefix: '/api' });
+  await server.register(assetsRoutes, { prefix: '/api' });
   await server.register(dataLayerRoutes, { prefix: '/api' });
 
   if (!process.argv[3]) {

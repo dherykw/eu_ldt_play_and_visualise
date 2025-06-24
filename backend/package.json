@@ -9,7 +9,6 @@
     "dev": "tsx watch ./src/index.ts",
     "swagger": "tsx watch ./src/index.ts -- false",
     "lint": "eslint \"src/**/*\" \"tests/**/*\" --fix",
-
     "lint-staged": "lint-staged",
     "locust": "locust -H http://localhost:3000",
     "tests": "vitest --watch=false",

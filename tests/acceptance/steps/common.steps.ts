@@ -74,6 +74,9 @@ Then("I can see delete dialog", async ({ page, $tags }) => {
   }
 });
 
+Then('I can see Cancel dialog', async ({}) => {
+  await commonPage.dialogDisplayed("Discard changes");
+});
 Given(/^I close displayed dialog$/, async () => {
   await commonPage.closeAlertDialog()
 });

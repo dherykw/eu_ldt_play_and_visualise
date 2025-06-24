@@ -1,9 +1,9 @@
 import { render, screen, fireEvent } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { useValidateUnique } from '../../../../../src/hooks/useValidateUnique';
-import DataSourceForm from '../../../../../src/pages/DataSources/DataSourceForm';
+import { useValidateUnique } from '../../../../src/hooks/useValidateUnique';
+import DataSourceForm from '../../../../src/pages/DataSources/DataSourceForm';
 
-jest.mock('../../../../../src/hooks/useValidateUnique');
+jest.mock('../../../../src/hooks/useValidateUnique');
 
 describe('DataSourceForm Component', () => {
   const mockOnSubmit = jest.fn();

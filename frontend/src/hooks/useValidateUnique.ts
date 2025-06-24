@@ -1,6 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { IApiService } from '../services/api';
-import { DataSourceModel } from '../models/datasources.model';
 
 interface UseValidateUniqueProps {
   apiService: IApiService;
@@ -10,7 +9,7 @@ interface UseValidateUniqueProps {
   isEditContext: boolean;
 }
 
-export const useValidateUnique = ({
+export const useValidateUnique = <T extends { id: string | number }>({
   apiService,
   resourceName,
   fieldName,
@@ -30,7 +29,7 @@ export const useValidateUnique = ({
         return true;
       }
 
-      const response = await apiService.request<DataSourceModel[]>(
+      const response = await apiService.request<T[]>(
         `${resourceName}/${fieldName}/${value}`,
         'GET',
       );

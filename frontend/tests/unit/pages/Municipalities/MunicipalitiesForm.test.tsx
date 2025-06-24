@@ -4,8 +4,10 @@ import MunicipalitiesForm from '../../../../src/pages/Municipalities/Municipalit
 import { IApiService } from '../../../../src/services/api';
 import { ApiServiceContext } from '../../../../src/context/ApiServiceContext';
 import useList from '../../../../src/hooks/useList';
+import { useValidateUnique } from '../../../../src/hooks/useValidateUnique';
 
 jest.mock('../../../../src/hooks/useList');
+jest.mock('../../../../src/hooks/useValidateUnique');
 
 // Mock the IApiService
 const mockApiService: IApiService = {
@@ -34,6 +36,10 @@ describe('MunicipalitiesForm Component', () => {
       error: null,
       getAll: jest.fn(),
       setTrigger: jest.fn(),
+    });
+    (useValidateUnique as jest.Mock).mockReturnValue({
+      validator: jest.fn().mockResolvedValue(true), // Always valid
+      isValidating: false,
     });
   });
 
@@ -331,9 +337,6 @@ describe('MunicipalitiesForm Component', () => {
     expect(
       screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.geographicalBoundary.maxLongitude`),
     ).toHaveValue(40);
-    // For PVDataSelect, checking value might be more complex
-    // expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.dataSources`))
-    // .toHaveValue('uuid1,uuid2');
   });
 
   it('should reset form values when initialData changes', async () => {
@@ -785,11 +788,24 @@ describe('MunicipalitiesForm Component', () => {
       );
 
       await user.type(nameInput, 'Test Municipality');
+      fireEvent.blur(nameInput);
       await user.type(regionInput, 'Test Region');
+      fireEvent.blur(regionInput);
       await user.type(minLatitudeInput, validMinLat);
+      fireEvent.blur(minLatitudeInput);
       await user.type(maxLatitudeInput, validMaxLat);
+      fireEvent.blur(maxLatitudeInput);
       await user.type(minLongitudeInput, validMinLong);
+      fireEvent.blur(minLongitudeInput);
       await user.type(maxLongitudeInput, validMaxLong);
+      fireEvent.blur(maxLongitudeInput);
+
+      // Wait for all validations to settle
+      await waitFor(() => {
+        expect(screen.queryByText(commonInvalidErrorKey)).not.toBeInTheDocument();
+        expect(screen.queryByText('common.required_field')).not.toBeInTheDocument();
+        expect(screen.queryByText('common.max_must_be_greater_than_min')).not.toBeInTheDocument();
+      });
 
       fireEvent.submit(screen.getByTestId('municipality-form'));
 

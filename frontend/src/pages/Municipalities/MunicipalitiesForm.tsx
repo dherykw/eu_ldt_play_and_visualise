@@ -1,8 +1,12 @@
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import { Accordion, AccordionSummary, Box, Typography } from '@mui/material';
-import React, { useEffect } from 'react';
+import React, { useEffect, useContext } from 'react';
 import { Control, SubmitHandler, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
+import { IApiService } from '../../services/api/IApiService';
+import { ApiServiceContext } from '../../context/ApiServiceContext';
+import { useValidateUnique } from '../../hooks/useValidateUnique';
+import { MunicipalitiesModel } from '../../models/municipalities.model';
 import PVDataSelect from '../../components/PVDataSelect/PVDataSelect';
 import PVTextField from '../../components/Forms/PVTextField';
 import FormButtons from '../../components/Forms/FormButtons';
@@ -50,10 +54,19 @@ function MunicipalitiesForm({
   onChange,
 }: MunicipalitiesFormProps): React.ReactElement {
   const { t } = useTranslation();
+  const apiService: IApiService = useContext(ApiServiceContext)!;
 
   const TRANSLATION_PREFIX = 'domains.municipalities';
 
   const isEditContext: boolean = !!initialData && 'name' in initialData;
+
+  const { validator, isValidating } = useValidateUnique<MunicipalitiesModel>({
+    apiService,
+    resourceName: 'municipalities',
+    fieldName: 'name',
+    initialValue: initialData?.name,
+    isEditContext,
+  });
 
   const {
     control,
@@ -103,7 +116,7 @@ function MunicipalitiesForm({
 
   const actualIsSubmitting: boolean = isSubmitting || isLoading;
   const isDisabledByEditState: boolean = isEditContext && !Object.keys(dirtyFields).length;
-  const isSubmitDisabled: boolean = actualIsSubmitting || isDisabledByEditState;
+  const isSubmitDisabled: boolean = actualIsSubmitting || isDisabledByEditState || isValidating;
 
   const latErrorMsg = t('common.max_must_be_greater_than_min');
   const validationHooks = usePairedValidation({
@@ -188,6 +201,14 @@ function MunicipalitiesForm({
             label={t(`${TRANSLATION_PREFIX}.fields.name`)}
             rules={{
               required: t('common.required_field'),
+              validate: async (value) => {
+                try {
+                  const isUnique = await validator(value);
+                  return isUnique || t(`${TRANSLATION_PREFIX}.errors.nameExists`);
+                } catch (error) {
+                  return t('common.apiError');
+                }
+              },
             }}
             muiProps={{
               InputProps: { sx: inputStyles },

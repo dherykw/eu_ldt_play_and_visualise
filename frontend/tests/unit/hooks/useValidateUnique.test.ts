@@ -2,7 +2,6 @@ import { renderHook, act, waitFor } from '@testing-library/react';
 import { IApiService } from '../../../src/services/api';
 import { useValidateUnique } from '../../../src/hooks/useValidateUnique';
 
-// Mock the IApiService
 const mockApiService: IApiService = {
   request: jest.fn() as jest.Mock,
   getAll: jest.fn(),
@@ -12,21 +11,19 @@ const mockApiService: IApiService = {
 };
 
 describe('useValidateUnique', () => {
-  // Increase timeout for async tests
   jest.setTimeout(10000);
 
   beforeEach(() => {
     jest.clearAllMocks();
-    jest.useFakeTimers(); // Use fake timers for debouncing
+    jest.useFakeTimers();
   });
 
   afterEach(() => {
     jest.runOnlyPendingTimers();
-    jest.useRealTimers(); // Restore real timers
+    jest.useRealTimers();
   });
 
   it('should return true for a unique value in create mode', async () => {
-    // Simulate API returning an empty array for unique name
     (mockApiService.request as jest.Mock).mockResolvedValueOnce([]);
 
     const createModeConfig = {
@@ -52,10 +49,9 @@ describe('useValidateUnique', () => {
   });
 
   it('should return false for a duplicate value in create mode', async () => {
-    // Simulate existing record
-    (mockApiService.request as jest.Mock).mockResolvedValueOnce({
-      name: 'duplicateName',
-    });
+    (mockApiService.request as jest.Mock).mockResolvedValueOnce([
+      { id: '1', name: 'duplicateName' },
+    ]);
 
     const duplicateValueConfig = {
       apiService: mockApiService,
@@ -80,7 +76,6 @@ describe('useValidateUnique', () => {
   });
 
   it('should return true when API returns an empty array (unique)', async () => {
-    // Simulate API returning an empty array for unique name
     (mockApiService.request as jest.Mock).mockResolvedValueOnce([]);
 
     const createModeConfig = {
@@ -109,7 +104,6 @@ describe('useValidateUnique', () => {
   });
 
   it('should return false when API returns a non-empty array (duplicate)', async () => {
-    // Simulate API returning a non-empty array for duplicate name
     (mockApiService.request as jest.Mock).mockResolvedValueOnce([
       { name: 'duplicateNameFromArray' },
     ]);
@@ -140,10 +134,7 @@ describe('useValidateUnique', () => {
   });
 
   it('should return true for a duplicate value matching initialValue in edit mode', async () => {
-    // Simulate existing record
-    (mockApiService.request as jest.Mock).mockResolvedValueOnce({
-      name: 'initialName',
-    });
+    (mockApiService.request as jest.Mock).mockResolvedValueOnce([{ id: '1', name: 'initialName' }]);
 
     const editModeInitialValueConfig = {
       apiService: mockApiService,
@@ -163,17 +154,13 @@ describe('useValidateUnique', () => {
 
     await waitFor(() => {
       expect(validationResult).toBe(true);
-      // No API call expected if value matches initialValue in edit context
       expect(mockApiService.request).not.toHaveBeenCalled();
       expect(result.current.isValidating).toBe(false);
     });
   });
 
   it('should return false for a duplicate value not matching initialValue in edit mode', async () => {
-    // Simulate existing record
-    (mockApiService.request as jest.Mock).mockResolvedValueOnce({
-      name: 'anotherName',
-    });
+    (mockApiService.request as jest.Mock).mockResolvedValueOnce([{ id: '2', name: 'anotherName' }]);
 
     const editModeDuplicateValueConfig = {
       apiService: mockApiService,
@@ -274,6 +261,86 @@ describe('useValidateUnique', () => {
     await waitFor(() => {
       expect(validationResult).toBe(true);
       expect(mockApiService.request).not.toHaveBeenCalled();
+      expect(result.current.isValidating).toBe(false);
+    });
+  });
+
+  it('should work correctly with MunicipalitiesModel', async () => {
+    interface MunicipalitiesModel {
+      id: string;
+      name: string;
+      region: string;
+    }
+
+    (mockApiService.request as jest.Mock).mockResolvedValueOnce([]);
+
+    const municipalitiesConfig = {
+      apiService: mockApiService,
+      resourceName: 'municipalities',
+      fieldName: 'name',
+      isEditContext: false,
+    };
+    const { result } = renderHook(() => {
+      const hook = useValidateUnique<MunicipalitiesModel>(municipalitiesConfig);
+      return hook;
+    });
+
+    let validationResult: boolean;
+    await act(async () => {
+      const validationPromise = result.current.validator('uniqueMunicipality');
+      jest.runAllTimers();
+      validationResult = await validationPromise;
+    });
+
+    await waitFor(() => {
+      expect(validationResult).toBe(true);
+      expect(mockApiService.request).toHaveBeenCalledWith(
+        'municipalities/name/uniqueMunicipality',
+        'GET',
+      );
+      expect(result.current.isValidating).toBe(false);
+    });
+
+    (mockApiService.request as jest.Mock).mockResolvedValueOnce([
+      { id: 'muni1', name: 'duplicateMunicipality' },
+    ]);
+
+    await act(async () => {
+      const validationPromise = result.current.validator('duplicateMunicipality');
+      jest.runAllTimers();
+      validationResult = await validationPromise;
+    });
+
+    await waitFor(() => {
+      expect(validationResult).toBe(false);
+      expect(mockApiService.request).toHaveBeenCalledWith(
+        'municipalities/name/duplicateMunicipality',
+        'GET',
+      );
+      expect(result.current.isValidating).toBe(false);
+    });
+
+    (mockApiService.request as jest.Mock).mockRejectedValueOnce(
+      new Error('Network error for municipalities'),
+    );
+
+    let caughtErrorMunicipality: Error;
+    await act(async () => {
+      const validationPromise = result.current.validator('someMunicipality');
+      jest.runAllTimers();
+      try {
+        await validationPromise;
+      } catch (error: unknown) {
+        caughtErrorMunicipality = error as Error;
+      }
+    });
+
+    await waitFor(() => {
+      expect(caughtErrorMunicipality).toEqual(new Error('API_CONNECTION_ERROR'));
+      expect(mockApiService.request).toHaveBeenCalledWith(
+        'municipalities/name/someMunicipality',
+        'GET',
+      );
       expect(result.current.isValidating).toBe(false);
     });
   });

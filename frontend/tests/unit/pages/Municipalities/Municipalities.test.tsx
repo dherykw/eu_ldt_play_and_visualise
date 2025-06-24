@@ -9,6 +9,13 @@ jest.mock('../../../../src/context/BreadcrumbContext', () => ({
   useBreadcrumb: jest.fn(),
 }));
 
+jest.mock('../../../../src/hooks/useValidateUnique', () => ({
+  useValidateUnique: jest.fn(() => ({
+    validator: jest.fn().mockResolvedValue(true), // Always valid
+    isValidating: false,
+  })),
+}));
+
 const mockApiService: IApiService = {
   getAll: jest.fn(),
   create: jest.fn(),
@@ -18,7 +25,7 @@ const mockApiService: IApiService = {
 };
 
 describe('Municipalities Component', () => {
-  jest.setTimeout(10000); // Added to avoid timeout issues in CI environments
+  jest.setTimeout(10000);
   const mockSetBreadcrumbs = jest.fn();
 
   beforeEach(() => {

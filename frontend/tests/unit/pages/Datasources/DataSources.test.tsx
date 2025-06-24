@@ -1,13 +1,13 @@
 import { render, screen, fireEvent, act, waitFor } from '@testing-library/react';
-import DataSources from '../../../../../src/pages/DataSources/DataSources';
-import { BreadcrumbProvider } from '../../../../../src/context/BreadcrumbContext';
-import { ApiServiceContext } from '../../../../../src/context/ApiServiceContext';
-import useList from '../../../../../src/hooks/useList';
-import useMutate from '../../../../../src/hooks/useMutate';
-import { DataSourceModel } from '../../../../../src/models/datasources.model';
-import { IApiService } from '../../../../../src/services/api/IApiService';
-import { BREADCRUMBS } from '../../../../../src/config/routes.const';
-import { getInitialState, CRUD_STATE as CS } from '../../../../../src/crud/crudReducer';
+import DataSources from '../../../../src/pages/DataSources/DataSources';
+import { BreadcrumbProvider } from '../../../../src/context/BreadcrumbContext';
+import { ApiServiceContext } from '../../../../src/context/ApiServiceContext';
+import useList from '../../../../src/hooks/useList';
+import useMutate from '../../../../src/hooks/useMutate';
+import { DataSourceModel } from '../../../../src/models/datasources.model';
+import { IApiService } from '../../../../src/services/api/IApiService';
+import { BREADCRUMBS } from '../../../../src/config/routes.const';
+import { getInitialState, CRUD_STATE as CS } from '../../../../src/crud/crudReducer';
 
 const DATASOURCES_HOME_TITLE = 'domains.dataSources.home';
 const DATASOURCES_CREATE_TITLE = 'domains.dataSources.create';
@@ -22,17 +22,17 @@ const mockApiService: IApiService = {
   request: jest.fn(),
 };
 
-jest.mock('../../../../../src/hooks/useList');
-jest.mock('../../../../../src/hooks/useMutate');
-jest.mock('../../../../../src/components/PVSnackbar/PVSnackbar', () => ({
+jest.mock('../../../../src/hooks/useList');
+jest.mock('../../../../src/hooks/useMutate');
+jest.mock('../../../../src/components/PVSnackbar/PVSnackbar', () => ({
   __esModule: true,
   default: function MockPVSnackbar({ message }: { message: string }) {
     return <div>{message}</div>;
   },
 }));
 
-jest.mock('../../../../../src/crud/crudReducer', () => {
-  const originalModule = jest.requireActual('../../../../../src/crud/crudReducer');
+jest.mock('../../../../src/crud/crudReducer', () => {
+  const originalModule = jest.requireActual('../../../../src/crud/crudReducer');
   return {
     ...originalModule,
     getInitialState: jest.fn(),
@@ -41,8 +41,8 @@ jest.mock('../../../../../src/crud/crudReducer', () => {
 
 const mockSetBreadcrumbs = jest.fn();
 
-jest.mock('../../../../../src/context/BreadcrumbContext', () => {
-  const actual = jest.requireActual('../../../../../src/context/BreadcrumbContext');
+jest.mock('../../../../src/context/BreadcrumbContext', () => {
+  const actual = jest.requireActual('../../../../src/context/BreadcrumbContext');
   return {
     ...actual,
     useBreadcrumb: () => ({

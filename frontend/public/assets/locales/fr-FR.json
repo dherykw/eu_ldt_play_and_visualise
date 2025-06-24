@@ -68,6 +68,9 @@
       "load_error": "Erreur lors du chargement des Municipalités",
       "mutate_error": "Erreur lors de l'enregistrement de la Municipalité",
       "delete_error": "Erreur lors de la suppression de la Municipalité",
+      "errors": {
+        "nameExists": "Le nom de la municipalité existe déjà"
+      },
       "sections": {
         "municipalityInformation": "Informations sur la Municipalité",
         "geographicalBoundary": "Limite Géographique",

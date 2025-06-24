@@ -19,7 +19,11 @@ export const createDataSource = async (
   const t = await DataSource.sequelize?.transaction();
 
   try {
-    const response = await createDataSourceService(req.body, t);
+    const response = await createDataSourceService(
+      req.body,
+      t,
+      req.cookies.access_token
+    );
     await t!.commit();
     return res.status(201).send(response);
   } catch (error) {
@@ -104,7 +108,11 @@ export const deleteDataSource = async (
   try {
     const { dataSourceId } = req.params;
 
-    const result = await deleteDataSourceService(dataSourceId, t);
+    const result = await deleteDataSourceService(
+      dataSourceId,
+      t,
+      req.cookies.access_token
+    );
 
     if (result?.notFound) {
       await t?.rollback();
@@ -156,20 +164,31 @@ export const updateDataSource = async (
   req: FastifyRequest<{ Params: DataSourceParams; Body: DataSourceBody }>,
   res: FastifyReply
 ): Promise<void> => {
+  const t = await DataSource.sequelize?.transaction();
+
   try {
     const { dataSourceId } = req.params;
     if (!dataSourceId) {
+      await t?.rollback();
       return res.status(400).send({ error: 'dataSourceId is required' });
     }
 
-    const updated = await updateDataSourceService(dataSourceId, req.body);
+    const updated = await updateDataSourceService(
+      dataSourceId,
+      req.body,
+      t,
+      req.cookies.access_token
+    );
 
     if (!updated) {
+      await t?.rollback();
       return res.status(404).send({ error: 'Data source not found' });
     }
 
+    await t?.commit();
     return res.status(200).send(updated);
   } catch (error) {
+    await t?.rollback();
     return res.status(500).send({
       error: 'Error updating data source',
       details: error instanceof Error ? error.message : 'Unknown error',

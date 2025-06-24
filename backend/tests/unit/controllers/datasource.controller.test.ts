@@ -23,6 +23,7 @@ import {
   SecurityType,
   SourceType,
 } from '../../../src/types/dataSource.types';
+import { FAKE_TOKEN } from '../../constants';
 
 vi.mock('../../../src/services/data-source.service', () => ({
   createDataSourceService: vi.fn(),
@@ -47,6 +48,8 @@ describe('datasource.controller', () => {
     commit: () => Promise<void>;
     rollback: () => Promise<void>;
   };
+
+  const fakeToken = FAKE_TOKEN;
 
   beforeEach(() => {
     vi.clearAllMocks();
@@ -97,7 +100,10 @@ describe('datasource.controller', () => {
       };
       const mockRequest: FastifyRequest<{ Body: DataSourceBody }> = {
         body: mockBody,
-      } as FastifyRequest<{ Body: DataSourceBody }>;
+        cookies: {
+          access_token: fakeToken,
+        },
+      } as any;
 
       vi.mocked(createDataSourceService).mockResolvedValue(mockResponse);
 
@@ -106,7 +112,8 @@ describe('datasource.controller', () => {
       expect(DataSource.sequelize!.transaction).toHaveBeenCalled();
       expect(createDataSourceService).toHaveBeenCalledWith(
         mockBody,
-        mockTransaction
+        mockTransaction,
+        fakeToken
       );
       expect(mockTransaction.commit).toHaveBeenCalled();
       expect(mockReply.status).toHaveBeenCalledWith(201);
@@ -129,7 +136,10 @@ describe('datasource.controller', () => {
       };
       const mockRequest: FastifyRequest<{ Body: DataSourceBody }> = {
         body: mockBody,
-      } as FastifyRequest<{ Body: DataSourceBody }>;
+        cookies: {
+          access_token: fakeToken,
+        },
+      } as any;
 
       vi.mocked(createDataSourceService).mockRejectedValue(
         new Error('Invalid source type')
@@ -161,7 +171,10 @@ describe('datasource.controller', () => {
       };
       const mockRequest: FastifyRequest<{ Body: DataSourceBody }> = {
         body: mockBody,
-      } as FastifyRequest<{ Body: DataSourceBody }>;
+        cookies: {
+          access_token: fakeToken,
+        },
+      } as any;
 
       vi.mocked(createDataSourceService).mockRejectedValue(
         new Error('Invalid security type')
@@ -193,7 +206,10 @@ describe('datasource.controller', () => {
       };
       const mockRequest: FastifyRequest<{ Body: DataSourceBody }> = {
         body: mockBody,
-      } as FastifyRequest<{ Body: DataSourceBody }>;
+        cookies: {
+          access_token: fakeToken,
+        },
+      } as any;
 
       vi.mocked(createDataSourceService).mockRejectedValue(
         new Error('Database error')
@@ -232,7 +248,10 @@ describe('datasource.controller', () => {
       };
       const mockRequest: FastifyRequest<{ Body: DataSourceBody }> = {
         body: mockBody,
-      } as FastifyRequest<{ Body: DataSourceBody }>;
+        cookies: {
+          access_token: fakeToken,
+        },
+      } as any;
 
       vi.mocked(createDataSourceService).mockResolvedValue(mockResponse);
 
@@ -241,7 +260,8 @@ describe('datasource.controller', () => {
       expect(DataSource.sequelize!.transaction).toHaveBeenCalled();
       expect(createDataSourceService).toHaveBeenCalledWith(
         mockBody,
-        mockTransaction
+        mockTransaction,
+        fakeToken
       );
       expect(mockTransaction.commit).toHaveBeenCalled();
       expect(mockReply.status).toHaveBeenCalledWith(201);
@@ -421,7 +441,10 @@ describe('datasource.controller', () => {
     it('should delete a data source and return 204', async () => {
       const mockRequest: FastifyRequest<{ Params: DataSourceParams }> = {
         params: { dataSourceId: '123e4567-e89b-12d3-a456-426614174000' },
-      } as FastifyRequest<{ Params: DataSourceParams }>;
+        cookies: {
+          access_token: fakeToken,
+        },
+      } as any;
 
       vi.mocked(deleteDataSourceService).mockResolvedValue({});
 
@@ -430,7 +453,8 @@ describe('datasource.controller', () => {
       expect(DataSource.sequelize!.transaction).toHaveBeenCalled();
       expect(deleteDataSourceService).toHaveBeenCalledWith(
         '123e4567-e89b-12d3-a456-426614174000',
-        mockTransaction
+        mockTransaction,
+        fakeToken
       );
       expect(mockTransaction.commit).toHaveBeenCalled();
       expect(mockReply.status).toHaveBeenCalledWith(204);
@@ -440,7 +464,10 @@ describe('datasource.controller', () => {
     it('should return 404 if data source is not found', async () => {
       const mockRequest: FastifyRequest<{ Params: DataSourceParams }> = {
         params: { dataSourceId: '123e4567-e89b-12d3-a456-426614174000' },
-      } as FastifyRequest<{ Params: DataSourceParams }>;
+        cookies: {
+          access_token: fakeToken,
+        },
+      } as any;
 
       vi.mocked(deleteDataSourceService).mockResolvedValue({ notFound: true });
 
@@ -449,7 +476,8 @@ describe('datasource.controller', () => {
       expect(DataSource.sequelize!.transaction).toHaveBeenCalled();
       expect(deleteDataSourceService).toHaveBeenCalledWith(
         '123e4567-e89b-12d3-a456-426614174000',
-        mockTransaction
+        mockTransaction,
+        fakeToken
       );
       expect(mockTransaction.rollback).toHaveBeenCalled();
       expect(mockReply.status).toHaveBeenCalledWith(404);
@@ -461,7 +489,10 @@ describe('datasource.controller', () => {
     it('should return 400 if data source has associations', async () => {
       const mockRequest: FastifyRequest<{ Params: DataSourceParams }> = {
         params: { dataSourceId: '123e4567-e89b-12d3-a456-426614174000' },
-      } as FastifyRequest<{ Params: DataSourceParams }>;
+        cookies: {
+          access_token: fakeToken,
+        },
+      } as any;
 
       vi.mocked(deleteDataSourceService).mockResolvedValue({
         hasAssociations: true,
@@ -472,7 +503,8 @@ describe('datasource.controller', () => {
       expect(DataSource.sequelize!.transaction).toHaveBeenCalled();
       expect(deleteDataSourceService).toHaveBeenCalledWith(
         '123e4567-e89b-12d3-a456-426614174000',
-        mockTransaction
+        mockTransaction,
+        fakeToken
       );
       expect(mockTransaction.rollback).toHaveBeenCalled();
       expect(mockReply.status).toHaveBeenCalledWith(400);
@@ -486,7 +518,10 @@ describe('datasource.controller', () => {
     it('should return 500 for unexpected errors', async () => {
       const mockRequest: FastifyRequest<{ Params: DataSourceParams }> = {
         params: { dataSourceId: '123e4567-e89b-12d3-a456-426614174000' },
-      } as FastifyRequest<{ Params: DataSourceParams }>;
+        cookies: {
+          access_token: fakeToken,
+        },
+      } as any;
 
       vi.mocked(deleteDataSourceService).mockRejectedValue(
         new Error('Database error')
@@ -497,7 +532,8 @@ describe('datasource.controller', () => {
       expect(DataSource.sequelize!.transaction).toHaveBeenCalled();
       expect(deleteDataSourceService).toHaveBeenCalledWith(
         '123e4567-e89b-12d3-a456-426614174000',
-        mockTransaction
+        mockTransaction,
+        fakeToken
       );
       expect(mockTransaction.rollback).toHaveBeenCalled();
       expect(mockReply.status).toHaveBeenCalledWith(500);
@@ -620,7 +656,10 @@ describe('datasource.controller', () => {
       }> = {
         params: { dataSourceId: '123e4567-e89b-12d3-a456-426614174000' },
         body: mockBody,
-      } as FastifyRequest<{ Params: DataSourceParams; Body: DataSourceBody }>;
+        cookies: {
+          access_token: fakeToken,
+        },
+      } as any;
 
       vi.mocked(updateDataSourceService).mockResolvedValue(mockResponse);
 
@@ -628,7 +667,9 @@ describe('datasource.controller', () => {
 
       expect(updateDataSourceService).toHaveBeenCalledWith(
         '123e4567-e89b-12d3-a456-426614174000',
-        mockBody
+        mockBody,
+        mockTransaction,
+        fakeToken
       );
       expect(mockReply.status).toHaveBeenCalledWith(200);
       expect(mockReply.send).toHaveBeenCalledWith(mockResponse);
@@ -716,7 +757,10 @@ describe('datasource.controller', () => {
       }> = {
         params: { dataSourceId: '123e4567-e89b-12d3-a456-426614174000' },
         body: mockBody,
-      } as FastifyRequest<{ Params: DataSourceParams; Body: DataSourceBody }>;
+        cookies: {
+          access_token: fakeToken,
+        },
+      } as any;
 
       vi.mocked(updateDataSourceService).mockResolvedValue(null);
 
@@ -724,7 +768,9 @@ describe('datasource.controller', () => {
 
       expect(updateDataSourceService).toHaveBeenCalledWith(
         '123e4567-e89b-12d3-a456-426614174000',
-        mockBody
+        mockBody,
+        mockTransaction,
+        fakeToken
       );
       expect(mockReply.status).toHaveBeenCalledWith(404);
       expect(mockReply.send).toHaveBeenCalledWith({
@@ -752,7 +798,10 @@ describe('datasource.controller', () => {
       }> = {
         params: { dataSourceId: '123e4567-e89b-12d3-a456-426614174000' },
         body: mockBody,
-      } as FastifyRequest<{ Params: DataSourceParams; Body: DataSourceBody }>;
+        cookies: {
+          access_token: fakeToken,
+        },
+      } as any;
 
       vi.mocked(updateDataSourceService).mockRejectedValue(
         new Error('Database error')
@@ -762,7 +811,9 @@ describe('datasource.controller', () => {
 
       expect(updateDataSourceService).toHaveBeenCalledWith(
         '123e4567-e89b-12d3-a456-426614174000',
-        mockBody
+        mockBody,
+        mockTransaction,
+        fakeToken
       );
       expect(mockReply.status).toHaveBeenCalledWith(500);
       expect(mockReply.send).toHaveBeenCalledWith({
@@ -795,7 +846,10 @@ describe('datasource.controller', () => {
       }> = {
         params: { dataSourceId: '123e4567-e89b-12d3-a456-426614174000' },
         body: mockBody,
-      } as FastifyRequest<{ Params: DataSourceParams; Body: DataSourceBody }>;
+        cookies: {
+          access_token: fakeToken,
+        },
+      } as any;
 
       vi.mocked(updateDataSourceService).mockResolvedValue(mockResponse);
 
@@ -803,7 +857,9 @@ describe('datasource.controller', () => {
 
       expect(updateDataSourceService).toHaveBeenCalledWith(
         '123e4567-e89b-12d3-a456-426614174000',
-        mockBody
+        mockBody,
+        mockTransaction,
+        fakeToken
       );
       expect(mockReply.status).toHaveBeenCalledWith(200);
       expect(mockReply.send).toHaveBeenCalledWith(mockResponse);

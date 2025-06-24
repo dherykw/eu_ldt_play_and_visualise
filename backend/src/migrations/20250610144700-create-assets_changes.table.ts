@@ -1,0 +1,26 @@
+import { DataTypes, QueryInterface, Sequelize } from 'sequelize';
+import { commonLineageChange, commonsFields } from '../types/models.type';
+
+export async function up({ context }: { context: QueryInterface }) {
+  await context.createTable('assets_changes', {
+    id: {
+      type: DataTypes.UUID,
+      primaryKey: true,
+      defaultValue: Sequelize.literal('uuid_generate_v4()'),
+    },
+    user_id: {
+      type: DataTypes.UUID,
+      allowNull: false,
+    },
+    action: {
+      type: DataTypes.UUID,
+      allowNull: false,
+    },
+    ...commonLineageChange,
+    ...commonsFields,
+  });
+}
+
+export async function down({ context }: { context: QueryInterface }) {
+  await context.dropTable('assets_changes');
+}

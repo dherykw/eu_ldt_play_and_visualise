@@ -13,8 +13,16 @@ import { SecurityConfiguration } from './securityConfiguration.model.js';
 import { MapDatalayer } from './mapDatalayer.model.js';
 import { MapPlot } from './mapPlot.model.js';
 import { SourceConfiguration } from './sourceConfiguration.model.js';
+import { Asset } from './asset.model.js';
+import { AssetChange } from './assetChange.model.js';
+import { AssetLineage } from './assetLineage.model.js';
+import { AssetField } from './assetField.model.js';
 
 export const models = {
+  Asset,
+  AssetChange,
+  AssetLineage,
+  AssetField,
   Cookie,
   CookiePolicy,
   Municipality,

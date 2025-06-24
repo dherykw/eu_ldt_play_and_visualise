@@ -30,24 +30,16 @@ export const useValidateUnique = ({
         return true;
       }
 
-      setIsValidating(true);
-      try {
-        const response = await apiService.request<DataSourceModel[]>(
-          `${resourceName}/${fieldName}/${value}`,
-          'GET',
-        );
-        // If the response is an empty array, the value is unique
-        if (Array.isArray(response) && response.length === 0) {
-          return true;
-        }
-        // If the response is a non-empty array, the value is not unique
-        return false;
-      } catch (error) {
-        // Handle any other API call failures as non-unique for safety
-        return false;
-      } finally {
-        setIsValidating(false);
+      const response = await apiService.request<DataSourceModel[]>(
+        `${resourceName}/${fieldName}/${value}`,
+        'GET',
+      );
+      // If the response is an empty array, the value is unique
+      if (Array.isArray(response) && response.length === 0) {
+        return true;
       }
+      // If the response is a non-empty array, the value is not unique
+      return false;
     },
     [apiService, resourceName, fieldName, initialValue, isEditContext],
   );
@@ -58,10 +50,17 @@ export const useValidateUnique = ({
         clearTimeout(debounceTimer.current);
       }
 
-      return new Promise<boolean>((resolve) => {
+      return new Promise<boolean>((resolve, reject) => {
         debounceTimer.current = setTimeout(async () => {
-          const result = await performValidation(value);
-          resolve(result);
+          setIsValidating(true);
+          try {
+            const result = await performValidation(value);
+            resolve(result);
+          } catch (error) {
+            reject(new Error('API_CONNECTION_ERROR'));
+          } finally {
+            setIsValidating(false);
+          }
         }, 500);
       });
     },

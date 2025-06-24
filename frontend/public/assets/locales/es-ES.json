@@ -139,6 +139,7 @@
     "invalid": "Valor no válido",
     "max_must_be_greater_than_min": "Máximo debe ser mayor que mínimo",
     "allSelected": "Todas las opciones seleccionadas",
-    "noOptions": "No hay más opciones"
+    "noOptions": "No hay más opciones",
+    "apiError": "Ha ocurrido un error de API. Por favor, inténtelo de nuevo más tarde."
   }
 }

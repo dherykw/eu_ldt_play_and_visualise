@@ -4,7 +4,7 @@ import { useValidateUnique } from '../../../src/hooks/useValidateUnique';
 
 // Mock the IApiService
 const mockApiService: IApiService = {
-  request: jest.fn(),
+  request: jest.fn() as jest.Mock,
   getAll: jest.fn(),
   create: jest.fn(),
   update: jest.fn(),
@@ -37,10 +37,10 @@ describe('useValidateUnique', () => {
     };
     const { result } = renderHook(() => useValidateUnique(createModeConfig));
 
-    let validationResult: boolean | undefined;
+    let validationResult: boolean;
     await act(async () => {
       const validationPromise = result.current.validator('uniqueName');
-      jest.runAllTimers(); // Advance timers for debounce
+      jest.runAllTimers();
       validationResult = await validationPromise;
     });
 
@@ -65,10 +65,10 @@ describe('useValidateUnique', () => {
     };
     const { result } = renderHook(() => useValidateUnique(duplicateValueConfig));
 
-    let validationResult: boolean | undefined;
+    let validationResult: boolean;
     await act(async () => {
       const validationPromise = result.current.validator('duplicateName');
-      jest.runAllTimers(); // Advance timers for debounce
+      jest.runAllTimers();
       validationResult = await validationPromise;
     });
 
@@ -91,10 +91,10 @@ describe('useValidateUnique', () => {
     };
     const { result } = renderHook(() => useValidateUnique(createModeConfig));
 
-    let validationResult: boolean | undefined;
+    let validationResult: boolean;
     await act(async () => {
       const validationPromise = result.current.validator('uniqueNameFromArray');
-      jest.runAllTimers(); // Advance timers for debounce
+      jest.runAllTimers();
       validationResult = await validationPromise;
     });
 
@@ -122,10 +122,10 @@ describe('useValidateUnique', () => {
     };
     const { result } = renderHook(() => useValidateUnique(duplicateValueConfig));
 
-    let validationResult: boolean | undefined;
+    let validationResult: boolean;
     await act(async () => {
       const validationPromise = result.current.validator('duplicateNameFromArray');
-      jest.runAllTimers(); // Advance timers for debounce
+      jest.runAllTimers();
       validationResult = await validationPromise;
     });
 
@@ -154,10 +154,10 @@ describe('useValidateUnique', () => {
     };
     const { result } = renderHook(() => useValidateUnique(editModeInitialValueConfig));
 
-    let validationResult: boolean | undefined;
+    let validationResult: boolean;
     await act(async () => {
       const validationPromise = result.current.validator('initialName');
-      jest.runAllTimers(); // Advance timers for debounce
+      jest.runAllTimers();
       validationResult = await validationPromise;
     });
 
@@ -184,10 +184,10 @@ describe('useValidateUnique', () => {
     };
     const { result } = renderHook(() => useValidateUnique(editModeDuplicateValueConfig));
 
-    let validationResult: boolean | undefined;
+    let validationResult: boolean;
     await act(async () => {
       const validationPromise = result.current.validator('anotherName');
-      jest.runAllTimers(); // Advance timers for debounce
+      jest.runAllTimers();
       validationResult = await validationPromise;
     });
 
@@ -226,27 +226,30 @@ describe('useValidateUnique', () => {
     });
   });
 
-  it('should handle API call failures gracefully', async () => {
-    // Simulate network error
+  it('should handle API connection error (API call throws an error)', async () => {
     (mockApiService.request as jest.Mock).mockRejectedValueOnce(new Error('Network error'));
 
-    const apiFailureConfig = {
+    const apiErrorConfig = {
       apiService: mockApiService,
       resourceName: 'dataSources',
       fieldName: 'name',
       isEditContext: false,
     };
-    const { result } = renderHook(() => useValidateUnique(apiFailureConfig));
+    const { result } = renderHook(() => useValidateUnique(apiErrorConfig));
 
-    let validationResult: boolean | undefined;
+    let caughtError: Error;
     await act(async () => {
       const validationPromise = result.current.validator('someName');
       jest.runAllTimers();
-      validationResult = await validationPromise;
+      try {
+        await validationPromise;
+      } catch (error: unknown) {
+        caughtError = error as Error;
+      }
     });
 
     await waitFor(() => {
-      expect(validationResult).toBe(false);
+      expect(caughtError).toEqual(new Error('API_CONNECTION_ERROR'));
       expect(mockApiService.request).toHaveBeenCalledWith('dataSources/name/someName', 'GET');
       expect(result.current.isValidating).toBe(false);
     });
@@ -261,7 +264,7 @@ describe('useValidateUnique', () => {
     };
     const { result } = renderHook(() => useValidateUnique(emptyValueConfig));
 
-    let validationResult: boolean | undefined;
+    let validationResult: boolean;
     await act(async () => {
       const validationPromise = result.current.validator('');
       jest.runAllTimers();

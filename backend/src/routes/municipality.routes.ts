@@ -65,7 +65,7 @@ export async function municipalitiesRoutes(server: FastifyInstance) {
   );
 
   server.get<{ Params: { name: string } }>(
-    '/municipalities/municipalityName/:name',
+    '/municipalities/name/:name',
     {
       preHandler: [server.authorizeRoles(['Admin'])],
       schema: getMunicipalityByNameSchema,

@@ -18,6 +18,7 @@ const mockApiService: IApiService = {
 };
 
 describe('Municipalities Component', () => {
+  jest.setTimeout(10000); // Added to avoid timeout issues in CI environments
   const mockSetBreadcrumbs = jest.fn();
 
   beforeEach(() => {

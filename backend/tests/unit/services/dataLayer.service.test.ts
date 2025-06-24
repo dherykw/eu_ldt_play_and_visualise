@@ -3,6 +3,7 @@ import { DataLayer } from '../../../src/models/dataLayer.model';
 import { DatalayerScope } from '../../../src/models/dataLayerScope.model';
 import {
   createDataLayerService,
+  deleteDataLayerService,
   getDataLayerByIdService,
   listDataLayersService,
 } from '../../../src/services/dataLayer.service';
@@ -38,7 +39,7 @@ describe('createDataLayerService', () => {
   });
 
   it('should create scope, dataLayer and return mapped response', async () => {
-    const scopeMock = { id: 'scope-id' };
+    const scopeMock = { dataValues: { id: 'scope-id' } };
     const dataLayerMock = { id: 'layer-id' };
     const mappedResponse = { id: 'layer-id', scope: { id: 'scope-id' } };
 
@@ -66,7 +67,7 @@ describe('createDataLayerService', () => {
         name: body.name,
         datasource_id: body.dataSource,
         owner_id: body.owner,
-        scope_id: scopeMock.id,
+        scope_id: scopeMock.dataValues.id,
         type: body.type,
         configuration: body.configuration,
       },
@@ -165,5 +166,90 @@ describe('listDataLayersService', () => {
     });
     expect(toDataLayerResponse).toHaveBeenCalledWith(dataLayerMock, scopeMock);
     expect(result).toEqual([mapped]);
+  });
+});
+
+describe('deleteDataLayerService', () => {
+  let transactionMock: {
+    commit: ReturnType<typeof vi.fn>;
+    rollback: ReturnType<typeof vi.fn>;
+  };
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+
+    transactionMock = {
+      commit: vi.fn(),
+      rollback: vi.fn(),
+    };
+    (DataLayer as any).sequelize = {
+      transaction: vi.fn().mockResolvedValue(transactionMock),
+    };
+  });
+
+  it('should throw error if dataLayerId is missing', async () => {
+    await expect(deleteDataLayerService(undefined as any)).rejects.toThrow(
+      'dataLayerId is required'
+    );
+    expect(DataLayer.sequelize?.transaction).not.toHaveBeenCalled();
+  });
+
+  it('should throw error if dataLayer not found', async () => {
+    (
+      DataLayer.findByPk as unknown as ReturnType<typeof vi.fn>
+    ).mockResolvedValue(null);
+
+    await expect(deleteDataLayerService('layer-id')).rejects.toThrow(
+      'DataLayer not found'
+    );
+    expect(DataLayer.findByPk).toHaveBeenCalledWith('layer-id', {
+      include: [{ model: DatalayerScope, as: 'scope' }],
+    });
+    expect(transactionMock.rollback).toHaveBeenCalled();
+    expect(transactionMock.commit).not.toHaveBeenCalled();
+  });
+
+  it('should delete dataLayer and scope and return true', async () => {
+    const scopeMock = { destroy: vi.fn() };
+    const dataLayerMock = {
+      id: 'layer-id',
+      scope: scopeMock,
+      destroy: vi.fn(),
+    };
+
+    (
+      DataLayer.findByPk as unknown as ReturnType<typeof vi.fn>
+    ).mockResolvedValue(dataLayerMock);
+
+    const result = await deleteDataLayerService('layer-id');
+
+    expect(DataLayer.findByPk).toHaveBeenCalledWith('layer-id', {
+      include: [{ model: DatalayerScope, as: 'scope' }],
+    });
+    expect(dataLayerMock.destroy).toHaveBeenCalledWith({
+      transaction: transactionMock,
+    });
+    expect(scopeMock.destroy).toHaveBeenCalledWith({
+      transaction: transactionMock,
+    });
+    expect(transactionMock.commit).toHaveBeenCalled();
+    expect(transactionMock.rollback).not.toHaveBeenCalled();
+    expect(result).toBe(true);
+  });
+
+  it('should handle errors and throw with details', async () => {
+    const error = new Error('Database error');
+    (
+      DataLayer.findByPk as unknown as ReturnType<typeof vi.fn>
+    ).mockRejectedValue(error);
+
+    await expect(deleteDataLayerService('layer-id')).rejects.toThrow(
+      `Failed to delete data layer: ${error.message}`
+    );
+    expect(DataLayer.findByPk).toHaveBeenCalledWith('layer-id', {
+      include: [{ model: DatalayerScope, as: 'scope' }],
+    });
+    expect(transactionMock.rollback).toHaveBeenCalled();
+    expect(transactionMock.commit).not.toHaveBeenCalled();
   });
 });

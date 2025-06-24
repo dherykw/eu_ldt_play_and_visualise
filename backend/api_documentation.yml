@@ -1894,3 +1894,58 @@ paths:
                 type: string
             required:
               - error
+  /apidataLayers/{dataLayerId}:
+    delete:
+      summary: Delete a data layer
+      description: Deletes a data layer identified by its unique ID
+      tags:
+        - DataLayers
+      parameters:
+        - type: string
+          format: uuid
+          description: ID of the data layer to delete
+          required: true
+          in: path
+          name: dataLayerId
+      responses:
+        '204':
+          description: Data layer deleted successfully
+        '400':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+              message:
+                type: string
+            required:
+              - error
+        '404':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+              message:
+                type: string
+            required:
+              - error
+        '500':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+              message:
+                type: string
+            required:
+              - error

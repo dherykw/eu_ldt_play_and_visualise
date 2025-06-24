@@ -1,5 +1,6 @@
 import {
   createDataLayerService,
+  deleteDataLayerService,
   getDataLayerByIdService,
   listDataLayersService,
   updateDataLayerService,
@@ -135,6 +136,38 @@ export const updateDataLayer = async (
       error instanceof Error ? error.message : 'Unknown error';
     return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
       error: 'Error updating data layer',
+      details: errorMessage,
+    });
+  }
+};
+
+export const deleteDataLayer = async (
+  req: FastifyRequest<{ Params: DataLayerParams }>,
+  res: FastifyReply
+): Promise<void> => {
+  const { dataLayerId } = req.params;
+
+  if (!dataLayerId) {
+    return res
+      .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
+      .send({ error: 'dataLayerId is required' });
+  }
+
+  try {
+    const result = await deleteDataLayerService(dataLayerId);
+
+    if (!result) {
+      return res
+        .status(HTTP_CONSTANTS.HTTP_STATUS_NOT_FOUND)
+        .send({ error: 'Data layer not found' });
+    }
+
+    return res.status(HTTP_CONSTANTS.HTTP_STATUS_NO_CONTENT).send();
+  } catch (error) {
+    const errorMessage =
+      error instanceof Error ? error.message : 'Unknown error';
+    return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
+      error: 'Error deleting data layer',
       details: errorMessage,
     });
   }

@@ -22,7 +22,7 @@ export async function createDataLayerService(body: DataLayerBody) {
         name: body.name,
         datasource_id: body.dataSource,
         owner_id: body.owner,
-        scope_id: scope.id,
+        scope_id: scope.dataValues.id,
         type: body.type,
         configuration: body.configuration,
       },
@@ -142,6 +142,35 @@ export async function updateDataLayerService(
     await t?.rollback();
     throw new Error(
       `Failed to update data layer: ${err instanceof Error ? err.message : String(err)}`
+    );
+  }
+}
+
+export async function deleteDataLayerService(dataLayerId: string) {
+  if (!dataLayerId) {
+    throw new Error('dataLayerId is required');
+  }
+
+  const t = await DataLayer.sequelize?.transaction();
+  try {
+    const dataLayer = (await DataLayer.findByPk(dataLayerId, {
+      include: [{ model: DatalayerScope, as: 'scope' }],
+    })) as DataLayerWithScope;
+
+    if (!dataLayer) {
+      await t?.rollback();
+      throw new Error('DataLayer not found');
+    }
+
+    await dataLayer.destroy({ transaction: t });
+    await dataLayer.scope.destroy({ transaction: t });
+
+    await t?.commit();
+    return true;
+  } catch (error) {
+    await t?.rollback();
+    throw new Error(
+      `Failed to delete data layer: ${error instanceof Error ? error.message : String(error)}`
     );
   }
 }

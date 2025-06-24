@@ -201,3 +201,29 @@ export const updateDataLayerSchema: FastifySchema = {
     500: errorResponseSchema,
   },
 };
+
+export const deleteDataLayerSchema: FastifySchema = {
+  tags: ['DataLayers'],
+  summary: 'Delete a data layer',
+  description: 'Deletes a data layer identified by its unique ID',
+  params: {
+    type: 'object',
+    properties: {
+      dataLayerId: {
+        type: 'string',
+        format: 'uuid',
+        description: 'ID of the data layer to delete',
+      },
+    },
+    required: ['dataLayerId'],
+  },
+  response: {
+    204: {
+      type: 'null',
+      description: 'Data layer deleted successfully',
+    },
+    400: errorResponseSchema,
+    404: errorResponseSchema,
+    500: errorResponseSchema,
+  },
+};

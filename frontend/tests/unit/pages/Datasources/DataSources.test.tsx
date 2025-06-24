@@ -358,8 +358,8 @@ describe('DataSources component', () => {
     await waitFor(() => {
       expect(screen.getByRole('dialog')).toBeInTheDocument();
     });
-    expect(screen.getByText('delete.title')).toBeInTheDocument();
-    expect(screen.getByText('delete.body')).toBeInTheDocument();
+    expect(screen.getByText('domains.dataSources.delete_title')).toBeInTheDocument();
+    expect(screen.getByText('domains.dataSources.delete_body')).toBeInTheDocument();
     // Assert that the DataList is still visible in the background
     expect(screen.getByText('Source to Delete')).toBeInTheDocument();
 

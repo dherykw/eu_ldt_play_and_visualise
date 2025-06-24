@@ -21,6 +21,8 @@
       "load_error": "Fehler beim Laden der Datenquellen",
       "mutate_error": "Fehler beim Speichern der Datenquelle",
       "delete_error": "Fehler beim Löschen der Datenquelle",
+      "delete_title": "Datenquelle löschen",
+      "delete_body": "Sind Sie sicher, dass Sie diese Datenquelle löschen möchten?",
       "errors": {
         "nameExists": "Datenquellenname existiert bereits"
       },
@@ -68,6 +70,8 @@
       "load_error": "Fehler beim Laden der Gemeinden",
       "mutate_error": "Fehler beim Speichern der Gemeinde",
       "delete_error": "Fehler beim Löschen der Gemeinde",
+      "delete_title": "Gemeinde löschen",
+      "delete_body": "Sind Sie sicher, dass Sie diese Gemeinde löschen möchten?",
       "errors": {
         "nameExists": "Gemeindename existiert bereits"
       },
@@ -125,8 +129,6 @@
     }
   },
   "delete": {
-    "title": "Löschbestätigung",
-    "body": "Sind Sie sicher, dass Sie dies löschen möchten?",
     "buttons": {
       "confirm": "Ja, löschen"
     }

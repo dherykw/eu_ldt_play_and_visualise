@@ -483,8 +483,8 @@ describe('Municipalities Component', () => {
     });
 
     await waitFor(() => {
-      expect(screen.getByText('delete.title')).toBeInTheDocument();
-      expect(screen.getByText('delete.body')).toBeInTheDocument();
+      expect(screen.getByText('domains.municipalities.delete_title')).toBeInTheDocument();
+      expect(screen.getByText('domains.municipalities.delete_body')).toBeInTheDocument();
     });
   });
 
@@ -513,7 +513,7 @@ describe('Municipalities Component', () => {
     });
 
     await waitFor(() => {
-      expect(screen.getByText('delete.title')).toBeInTheDocument();
+      expect(screen.getByText('domains.municipalities.delete_title')).toBeInTheDocument();
     });
 
     await act(async () => {
@@ -521,7 +521,7 @@ describe('Municipalities Component', () => {
     });
 
     await waitFor(() => {
-      expect(screen.queryByText('delete.title')).not.toBeInTheDocument();
+      expect(screen.queryByText('domains.municipalities.delete_title')).not.toBeInTheDocument();
     });
 
     expect(mockApiService.delete).not.toHaveBeenCalled();
@@ -896,7 +896,7 @@ describe('Municipalities Component', () => {
     });
 
     await waitFor(() => {
-      expect(screen.getByText('delete.title')).toBeInTheDocument();
+      expect(screen.getByText('domains.municipalities.delete_title')).toBeInTheDocument();
     });
 
     await act(async () => {
@@ -904,7 +904,7 @@ describe('Municipalities Component', () => {
     });
 
     await waitFor(() => {
-      expect(screen.queryByText('delete.title')).not.toBeInTheDocument();
+      expect(screen.queryByText('domains.municipalities.delete_title')).not.toBeInTheDocument();
     });
 
     expect(mockApiService.delete).toHaveBeenCalledWith('municipalities', mockMunicipality.id);

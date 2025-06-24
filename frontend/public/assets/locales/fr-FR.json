@@ -21,6 +21,8 @@
       "load_error": "Erreur lors du chargement des sources de données",
       "mutate_error": "Erreur lors de l'enregistrement de la source de données",
       "delete_error": "Erreur lors de la suppression de la source de données",
+      "delete_title": "Supprimer la source de données",
+      "delete_body": "Êtes-vous sûr de vouloir supprimer cette source de données ?",
       "errors": {
         "nameExists": "Le nom de la source de données existe déjà"
       },
@@ -68,6 +70,8 @@
       "load_error": "Erreur lors du chargement des Municipalités",
       "mutate_error": "Erreur lors de l'enregistrement de la Municipalité",
       "delete_error": "Erreur lors de la suppression de la Municipalité",
+      "delete_title": "Supprimer la Municipalité",
+      "delete_body": "Êtes-vous sûr de vouloir supprimer cette Municipalité ?",
       "errors": {
         "nameExists": "Le nom de la municipalité existe déjà"
       },
@@ -125,8 +129,6 @@
     }
   },
   "delete": {
-    "title": "Confirmation de suppression",
-    "body": "Êtes-vous sûr de vouloir supprimer ceci ?",
     "buttons": {
       "confirm": "Oui, supprimer"
     }

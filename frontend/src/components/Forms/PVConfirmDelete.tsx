@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import WarningIcon from '@mui/icons-material/Warning';
 import PVDialog, { ButtonConfig } from '../PVDialog/PVDialog';
 
 interface PVConfirmDeleteProps {
@@ -30,7 +31,15 @@ const PVConfirmDelete = function PVConfirmDelete({
       variant: 'contained',
     },
   ];
-  return <PVDialog open={open} title={title} content={content} buttons={buttons} />;
+  return (
+    <PVDialog
+      open={open}
+      title={title}
+      content={content}
+      buttons={buttons}
+      dialogIcon={<WarningIcon color="error" />}
+    />
+  );
 };
 
 export default PVConfirmDelete;

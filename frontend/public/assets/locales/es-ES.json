@@ -21,6 +21,8 @@
       "load_error": "Error al cargar las fuentes de datos",
       "mutate_error": "Error al guardar la fuente de datos",
       "delete_error": "Error al eliminar la fuente de datos",
+      "delete_title": "Eliminar fuente de datos",
+      "delete_body": "¿Estás seguro de que quieres eliminar esta fuente de datos?",
       "errors": {
         "nameExists": "El nombre de la fuente de datos ya existe"
       },
@@ -68,6 +70,8 @@
       "load_error": "Error al cargar los Municipios",
       "mutate_error": "Error al guardar el Municipio",
       "delete_error": "Error al eliminar el Municipio",
+      "delete_title": "Eliminar Municipio",
+      "delete_body": "¿Estás seguro de que quieres eliminar este Municipio?",
       "errors": {
         "nameExists": "El nombre del municipio ya existe"
       },
@@ -125,8 +129,6 @@
     }
   },
   "delete": {
-    "title": "Confirmación de eliminación",
-    "body": "¿Estás seguro de que quieres eliminar esto?",
     "buttons": {
       "confirm": "Sí, eliminar"
     }

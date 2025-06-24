@@ -1,16 +1,16 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import Mutations from '../../../../../src/components/Forms/Mutations';
-import DataSourceMutations from '../../../../../src/pages/DataSources/DataSourceMutations';
+import Mutations from '../../../../src/components/Forms/Mutations';
+import DataSourceMutations from '../../../../src/pages/DataSources/DataSourceMutations';
 import {
   DataSourceFormAdapter,
   DataSourceFormData,
-} from '../../../../../src/pages/DataSources/DataSourceForm';
-import { DataSourceModel } from '../../../../../src/models/datasources.model';
-import { SourceType, SecurityType } from '../../../../../src/config/config.const';
+} from '../../../../src/pages/DataSources/DataSourceForm';
+import { DataSourceModel } from '../../../../src/models/datasources.model';
+import { SourceType, SecurityType } from '../../../../src/config/config.const';
 
 // Mock the generic Mutations component
-jest.mock('../../../../../src/components/Forms/Mutations', () => ({
+jest.mock('../../../../src/components/Forms/Mutations', () => ({
   __esModule: true,
   default: jest.fn(
     ({ FormComponent, initialData, onSubmit, isLoading, isOpen, onRequestClose, onChange }) => (

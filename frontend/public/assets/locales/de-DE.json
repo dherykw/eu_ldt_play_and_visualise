@@ -68,6 +68,9 @@
       "load_error": "Fehler beim Laden der Gemeinden",
       "mutate_error": "Fehler beim Speichern der Gemeinde",
       "delete_error": "Fehler beim Löschen der Gemeinde",
+      "errors": {
+        "nameExists": "Gemeindename existiert bereits"
+      },
       "sections": {
         "municipalityInformation": "Gemeindeinformationen",
         "geographicalBoundary": "Geografische Grenze",

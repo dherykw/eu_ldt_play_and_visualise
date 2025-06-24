@@ -68,6 +68,9 @@
       "load_error": "Error al cargar los Municipios",
       "mutate_error": "Error al guardar el Municipio",
       "delete_error": "Error al eliminar el Municipio",
+      "errors": {
+        "nameExists": "El nombre del municipio ya existe"
+      },
       "sections": {
         "municipalityInformation": "Información del Municipio",
         "geographicalBoundary": "Límite Geográfico",

@@ -68,6 +68,9 @@
       "load_error": "Error loading Municipalities",
       "mutate_error": "Error saving Municipality",
       "delete_error": "Error deleting Municipality",
+      "errors": {
+        "nameExists": "Municipality name already exists"
+      },
       "sections": {
         "municipalityInformation": "Municipality Information",
         "geographicalBoundary": "Geographical Boundary",

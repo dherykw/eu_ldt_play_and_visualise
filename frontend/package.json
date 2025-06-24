@@ -16,7 +16,8 @@
     "net": "vite --host",
     "sass": "sass --no-source-map --watch src/:public/",
     "acceptance": "npx bddgen && npx playwright test",
-    "acceptance:debug": "npx bddgen && npx playwright test --project=chromium --debug"
+    "acceptance:debug": "npx bddgen && npx playwright test --project=chromium --debug",
+    "acceptance:chromium": "npx bddgen && npx playwright test --project=chromium"
   },
   "dependencies": {
     "@babylonjs/core": "^7.50.0",

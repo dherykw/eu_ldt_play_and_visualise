@@ -1,0 +1,94 @@
+import { Given, When, Then, Before } from "../support/hooks";
+import { MunicipalityPage } from "./pageObject/municipality.page";
+import { blockResponses } from "../support/commonFunctions";
+import { checkAccessibility } from "../support/checkAccessibility";
+import { expect } from "@playwright/test";
+
+let municipalityPage: MunicipalityPage;
+
+Before(async ({ page }) => {
+  municipalityPage = new MunicipalityPage(page);
+});
+
+Then(/a form to (add a new|edit) municipality is displayed/, async ({}) => {
+  await municipalityPage.municipalityFormDisplayed();
+});
+
+When("I fill required fields for municipality {string}", async ({ page, $tags }, name: string) => {
+  await municipalityPage.fillMunicipalityForm(name);
+  if ($tags.includes("@axe")) {
+    const violations = await checkAccessibility(page);
+    expect(violations)
+      .toHaveLength(0);
+  }
+});
+
+When("I fill municipality without {string} value", async ({}, emptyFieldName: string) => {
+  await municipalityPage.fillMunicipalityFormWithoutField(emptyFieldName);
+});
+
+When("I fill municipality with {string} invalid value", async ({}, invalidFieldName: string) => {
+  await municipalityPage.fillMunicipalityFormWithInvalidFieldValue(invalidFieldName);
+
+});
+
+When("municipality connection to database is unavailable", async ({ page }) => {
+  await blockResponses(page, /api\/municipalities/);
+});
+
+When("I open more {string} municipality", async ({}, name: string) => {
+  await municipalityPage.openMoreInTable(name);
+});
+
+Then("{string} municipality is( not) removed from list", async ({ $step }, name: string) => {
+  let visible = false;
+  if ($step.title.includes(" not")) {
+    visible = true;
+  }
+  await municipalityPage.nameInList(name, visible);
+});
+
+When("add data source {string} to municipality", async ({}, arg: string) => {
+//TODO
+});
+
+When("I open data source dropdown in municipality", async ({}) => {
+  //TODO
+});
+
+Then("I (can not )see data source already connected to municipality", async ({}) => {
+  //TODO
+});
+
+Then("(new ){string} municipality is( not) displayed in list", async ({ $step }, name: string) => {
+  let visible = true;
+  if ($step.title.includes(" not")) {
+    visible = false;
+  }
+  await municipalityPage.nameInList(name, visible);
+});
+
+When("I fill boundary information for municipality", async ({}) => {
+  //TODO
+});
+
+When("I fill invalid boundary information for municipality", async ({}) => {
+  //TODO
+});
+
+When("I fill overlapping boundary information for municipality", async ({}) => {
+  //TODO
+});
+Given(/^I create municipality for deletion tests$/, async ({ page }) => {
+  await page.getByRole("button", { name: "New Municipality" })
+    .first()
+    .click();
+  await municipalityPage.fillMunicipalityForm("AT_MUN_del" + Date.now());
+  await page.getByRole("button", { name: "Save" })
+    .first()
+    .click();
+  await municipalityPage.closeAlertDialog();
+});
+Given(/^I set filter with "([^"]*)"$/, async ({ page }, name) => {
+  await municipalityPage.setFilterWith(name);
+});

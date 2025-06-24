@@ -1,5 +1,14 @@
 import { FastifyReply, FastifyRequest } from 'fastify';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
+import { updateAsset } from '../../../src/controllers/asset.controller';
+import {
+  insertMunicipalityBBDD,
+  listMunicipalities,
+  findMunicipalityById,
+  findMunicipalityByNameService,
+  deleteMunicipality,
+  updateMunicipality,
+} from '../../../src/services/municipality.service';
 import {
   deleteMunicipalityById,
   getAllMunicipalities,
@@ -8,19 +17,17 @@ import {
   insertMunicipality,
   updateMunicipalityById,
 } from '../../../src/controllers/municipality.controller';
-import { Municipality } from '../../../src/models/municipality.model';
-import {
-  deleteMunicipality,
-  findMunicipalityById,
-  findMunicipalityByNameService,
-  insertMunicipalityBBDD,
-  listMunicipalities,
-  updateMunicipality,
-} from '../../../src/services/municipality.service';
 import {
   MunicipalityBody,
   MunicipalityParams,
 } from '../../../src/types/municipality.types';
+import { Municipality } from '../../../src/models/municipality.model';
+import { authProvider } from '../../../src/providers/provider-resolver';
+import { getAssetByDataId } from '../../../src/services/asset.service';
+
+import { FAKE_TOKEN } from '../../constants';
+
+const fakeToken = FAKE_TOKEN;
 
 vi.mock('../../../src/services/municipality.service', () => ({
   insertMunicipalityBBDD: vi.fn(),
@@ -29,6 +36,21 @@ vi.mock('../../../src/services/municipality.service', () => ({
   deleteMunicipality: vi.fn(),
   updateMunicipality: vi.fn(),
   findMunicipalityByNameService: vi.fn(),
+}));
+
+vi.mock('../../../src/services/asset.service', () => ({
+  getAssetByDataId: vi.fn(),
+}));
+
+vi.mock('../../../src/controllers/asset.controller', () => ({
+  createAsset: vi.fn(),
+  updateAsset: vi.fn(),
+}));
+
+vi.mock('../../../src/providers/provider-resolver', () => ({
+  authProvider: {
+    getUserInfo: vi.fn(),
+  },
 }));
 
 vi.mock('../../../src/models/municipality.model', () => ({
@@ -42,6 +64,18 @@ vi.mock('../../../src/models/municipality.model', () => ({
 const mockTransaction = {
   commit: vi.fn(),
   rollback: vi.fn(),
+};
+
+const mockAsset = {
+  id: '550e8400-e29b-41d4-a716-446655440050',
+  name: 'AssetTest',
+  type: 'Municipality',
+  owner: '550e8400-e29b-41d4-a716-446655440080',
+  created_at: '2025-06-17T10:00:00Z',
+  last_modified: '2025-06-17T11:00:00Z',
+  deleted: false,
+  lineage: [],
+  changes: [],
 };
 
 beforeEach(() => {
@@ -80,13 +114,26 @@ describe('municipalityController', () => {
         minLongitude: 20,
         maxLatitude: 30,
         maxLongitude: 40,
-        DataSources: ['Source1', 'Source2'],
+        DataSources: [{ id: 'Source1' }, { id: 'Source2' }],
       },
     };
 
     const mockRequest: FastifyRequest<{ Body: MunicipalityBody }> = {
       body: requestBody,
-    } as FastifyRequest<{ Body: MunicipalityBody }>;
+      cookies: {
+        access_token: fakeToken,
+      },
+    } as any;
+
+    vi.mocked(getAssetByDataId).mockResolvedValue({
+      dataValues: {
+        id: 'asset-id-123',
+      },
+    });
+    vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+      userInfo: { sub: 'user-id-123' },
+    });
+    vi.mocked(updateAsset).mockResolvedValue(undefined);
 
     (insertMunicipalityBBDD as ReturnType<typeof vi.fn>).mockResolvedValue(
       mockMunicipality
@@ -105,7 +152,7 @@ describe('municipalityController', () => {
         maxLatitude: 30,
         maxLongitude: 40,
       },
-      dataSources: ['Source1', 'Source2'],
+      dataSources: [{ id: 'Source1' }, { id: 'Source2' }],
     });
   });
 
@@ -374,18 +421,32 @@ describe('municipalityController', () => {
         minLongitude: 20,
         maxLatitude: 30,
         maxLongitude: 40,
-        dataSources: ['Source1', 'Source2'],
+        dataSources: [{ id: 'Source1' }, { id: 'Source2' }],
       },
     };
 
     const request = {
       params: { id: '550e8400-e29b-41d4-a716-446655440000' },
+      cookies: {
+        access_token: fakeToken,
+      },
     } as any;
 
     const reply = {
       status: vi.fn().mockReturnThis(),
       send: vi.fn(),
     } as any;
+
+    vi.mocked(getAssetByDataId).mockResolvedValue({
+      dataValues: {
+        id: 'asset-id-123',
+        lineage: [],
+      },
+    });
+    vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+      userInfo: { sub: 'user-id-123' },
+    });
+    vi.mocked(updateAsset).mockResolvedValue(undefined);
 
     (deleteMunicipality as ReturnType<typeof vi.fn>).mockResolvedValue(
       mockMunicipality
@@ -398,7 +459,7 @@ describe('municipalityController', () => {
 
   test('should return 400 if service deleteMunicipalityById not have id param', async () => {
     const request = {
-      params: { id: 'notfound' },
+      params: {},
     } as any;
 
     const reply = {
@@ -410,15 +471,18 @@ describe('municipalityController', () => {
 
     await deleteMunicipalityById(request, reply);
 
-    expect(reply.status).toHaveBeenCalledWith(404);
+    expect(reply.status).toHaveBeenCalledWith(400);
     expect(reply.send).toHaveBeenCalledWith({
-      error: 'Municipality not found',
+      error: 'ID is required',
     });
   });
 
   test('should return 404 if service deleteMunicipalityById not found municipality', async () => {
     const request = {
-      params: {},
+      params: { id: '550e8400-e29b-41d4-a716-446655440000' },
+      cookies: {
+        access_token: fakeToken,
+      },
     } as any;
 
     const reply = {
@@ -428,8 +492,48 @@ describe('municipalityController', () => {
 
     await deleteMunicipalityById(request, reply);
 
-    expect(reply.status).toHaveBeenCalledWith(400);
-    expect(reply.send).toHaveBeenCalledWith({ error: 'ID is required' });
+    expect(reply.status).toHaveBeenCalledWith(404);
+    expect(reply.send).toHaveBeenCalledWith({
+      error: 'Municipality not found',
+    });
+  });
+
+  test('should return 404 if asset not found', async () => {
+    const mockMunicipality = {
+      dataValues: {
+        id: '550e8400-e29b-41d4-a716-446655440000',
+        name: 'Test Municipality',
+        region: 'Test Region',
+        minLatitude: 10,
+        minLongitude: 20,
+        maxLatitude: 30,
+        maxLongitude: 40,
+        dataSources: [{ id: 'Source1' }, { id: 'Source2' }],
+      },
+    };
+
+    vi.mocked(getAssetByDataId).mockResolvedValue(null);
+
+    (deleteMunicipality as ReturnType<typeof vi.fn>).mockResolvedValue(
+      mockMunicipality
+    );
+
+    const request = {
+      params: { id: '550e8400-e29b-41d4-a716-446655440000' },
+      cookies: {
+        access_token: fakeToken,
+      },
+    } as any;
+
+    const reply = {
+      status: vi.fn().mockReturnThis(),
+      send: vi.fn(),
+    } as any;
+
+    await deleteMunicipalityById(request, reply);
+
+    expect(reply.status).toHaveBeenCalledWith(404);
+    expect(reply.send).toHaveBeenCalledWith({ error: 'Asset not found' });
   });
 
   test('should return 500 if service deleteMunicipalityById throws error', async () => {
@@ -473,6 +577,9 @@ describe('municipalityController', () => {
         },
         dataSources: ['Source1', 'Source2'],
       },
+      cookies: {
+        access_token: fakeToken,
+      },
     } as any;
 
     const reply = {
@@ -489,9 +596,20 @@ describe('municipalityController', () => {
         minLongitude: 20,
         maxLatitude: 30,
         maxLongitude: 40,
-        DataSources: ['Source1', 'Source2'],
+        DataSources: [{ id: 'Source1' }, { id: 'Source2' }],
       },
     });
+
+    vi.mocked(getAssetByDataId).mockResolvedValue({
+      dataValues: {
+        id: 'asset-id-123',
+        lineage: [],
+      },
+    });
+    vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+      userInfo: { sub: 'user-id-123' },
+    });
+    vi.mocked(updateAsset).mockResolvedValue(undefined);
 
     await updateMunicipalityById(request, reply);
 
@@ -506,7 +624,7 @@ describe('municipalityController', () => {
         maxLatitude: 30,
         maxLongitude: 40,
       },
-      dataSources: ['Source1', 'Source2'],
+      dataSources: [{ id: 'Source1' }, { id: 'Source2' }],
     });
   });
 
@@ -587,6 +705,11 @@ describe('municipalityController', () => {
     } as unknown as FastifyReply;
 
     (updateMunicipality as ReturnType<typeof vi.fn>).mockResolvedValue(null);
+    vi.mocked(getAssetByDataId).mockResolvedValue(mockAsset);
+    vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+      userInfo: { sub: 'user-id-123' },
+    });
+    vi.mocked(updateAsset).mockResolvedValue(undefined);
 
     await updateMunicipalityById(request, reply);
 
@@ -594,6 +717,54 @@ describe('municipalityController', () => {
     expect(reply.send).toHaveBeenCalledWith({
       error: 'Municipality not found',
     });
+  });
+
+  test('should return 404 if asset not found in updateMunicipalityById', async () => {
+    const request: FastifyRequest<{
+      Body: MunicipalityBody;
+      Params: MunicipalityParams;
+    }> = {
+      params: { id: '550e8400-e29b-41d4-a716-446655440000' },
+      body: {
+        name: 'Test Municipality',
+        region: 'Test Region',
+        geographicalBoundary: {
+          minLatitude: 10,
+          minLongitude: 20,
+          maxLatitude: 30,
+          maxLongitude: 40,
+        },
+        dataSources: ['Source1', 'Source2'],
+      },
+      cookies: {
+        access_token: fakeToken,
+      },
+    } as any;
+
+    (updateMunicipality as ReturnType<typeof vi.fn>).mockResolvedValue({
+      dataValues: {
+        id: '550e8400-e29b-41d4-a716-446655440000',
+        name: 'Test Municipality',
+        region: 'Test Region',
+        minLatitude: 10,
+        minLongitude: 20,
+        maxLatitude: 30,
+        maxLongitude: 40,
+        DataSources: [{ id: 'Source1' }, { id: 'Source2' }],
+      },
+    });
+
+    vi.mocked(getAssetByDataId).mockResolvedValue(null);
+
+    const reply = {
+      status: vi.fn().mockReturnThis(),
+      send: vi.fn(),
+    } as any;
+
+    await updateMunicipalityById(request, reply);
+
+    expect(reply.status).toHaveBeenCalledWith(404);
+    expect(reply.send).toHaveBeenCalledWith({ error: 'Asset not found' });
   });
 
   test('should return 500 on service error in updateMunicipalityById', async () => {

@@ -1,0 +1,35 @@
+@TS12628 @TP12512 @skip
+Feature:[P&V-MUN03] Select boundaries of a municipality
+
+
+  Background:
+    Given I am logged in as admin
+    And I navigate to "Municipalities"
+    And I open more "AT_Edit_P" municipality
+    And I click "Edit" menu item
+    Then a form to edit municipality is displayed
+
+  @TS12629
+  Scenario: P&V-MUN03-FTC01 - The system displays the municipality's current boundary information (if any) when the admin selects a municipality to define or update boundaries
+    When I fill boundary information for municipality
+    And I click "Save" button
+    Then "Municipalities updated" message is displayed
+
+  @TS12630
+  Scenario: P&V-MUN03-FTC02 - The system displays an error message when the selected boundaries are invalid and prompts the admin to correct them
+    When I fill invalid boundary information for municipality
+    And I click "Save" button
+    Then error message "ERROR" appear for required field
+
+  @TS12631
+  Scenario: P&V-MUN03-FTC03 - The system warns the admin when the selected boundaries overlap with another municipality and prompts for modification
+    When I fill overlapping boundary information for municipality
+    And I click "Save" button
+    Then error message "ERROR" appear for required field
+
+  @TS12632
+  Scenario: P&V-MUN03-FTC04 - The system discards changes and returns to the municipality details page
+    When I fill boundary information for municipality
+    And I click "Cancel" button
+    Then "Municipalities updated" message is not displayed
+

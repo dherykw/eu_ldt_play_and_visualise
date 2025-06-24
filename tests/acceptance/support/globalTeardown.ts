@@ -10,7 +10,7 @@ dotenv.config({path: `${__dirname}/../.env`});
 
 
 const baseurl = process.env.API_URL;
-const dataPaths = ["api/dataSources"];
+const dataPaths = ["api/dataSources", 'api/municipalities'];
 
 export async function globalTeardown() {
   if(fs.existsSync("accessToken.txt")) {

@@ -275,7 +275,7 @@ describe('Municipalities Component', () => {
       await mockGetAllPromise;
     });
 
-    await waitFor(() => {
+    await act(async () => {
       const createButtons = screen.getAllByRole('button', {
         name: 'domains.municipalities.create',
       });
@@ -350,9 +350,7 @@ describe('Municipalities Component', () => {
           name: 'domains.municipalities.fields.geographicalBoundary.maxLongitude',
         }),
       );
-      await act(async () => {
-        fireEvent.click(screen.getByRole('button', { name: 'common.save' }));
-      });
+      fireEvent.click(screen.getByRole('button', { name: 'common.save' }));
     });
 
     await waitFor(() => {
@@ -374,7 +372,7 @@ describe('Municipalities Component', () => {
       await mockGetAllPromise;
     });
 
-    await waitFor(() => {
+    await act(async () => {
       const createButtons = screen.getAllByRole('button', {
         name: 'domains.municipalities.create',
       });
@@ -448,9 +446,7 @@ describe('Municipalities Component', () => {
           name: 'domains.municipalities.fields.geographicalBoundary.maxLongitude',
         }),
       );
-      await act(async () => {
-        fireEvent.click(screen.getByRole('button', { name: 'common.save' }));
-      });
+      fireEvent.click(screen.getByRole('button', { name: 'common.save' }));
     });
 
     await waitFor(() => {
@@ -472,12 +468,12 @@ describe('Municipalities Component', () => {
       await mockGetAllPromise;
     });
 
-    await waitFor(() => {
+    await act(async () => {
       const moreVertButton = screen.getByRole('button', { name: 'more' });
       fireEvent.click(moreVertButton);
     });
 
-    await waitFor(() => {
+    await act(async () => {
       const deleteMenuItem = screen.getByText('Delete');
       fireEvent.click(deleteMenuItem);
     });
@@ -502,12 +498,12 @@ describe('Municipalities Component', () => {
       await mockGetAllPromise;
     });
 
-    await waitFor(() => {
+    await act(async () => {
       const moreVertButton = screen.getByRole('button', { name: 'more' });
       fireEvent.click(moreVertButton);
     });
 
-    await waitFor(() => {
+    await act(async () => {
       const deleteMenuItem = screen.getByText('Delete');
       fireEvent.click(deleteMenuItem);
     });
@@ -552,7 +548,7 @@ describe('Municipalities Component', () => {
       await mockGetAllPromise;
     });
 
-    await waitFor(() => {
+    await act(async () => {
       const createButtons = screen.getAllByRole('button', {
         name: 'domains.municipalities.create',
       });
@@ -626,9 +622,7 @@ describe('Municipalities Component', () => {
           name: 'domains.municipalities.fields.geographicalBoundary.maxLongitude',
         }),
       );
-      await act(async () => {
-        fireEvent.click(screen.getByRole('button', { name: 'common.save' }));
-      });
+      fireEvent.click(screen.getByRole('button', { name: 'common.save' }));
     });
 
     await waitFor(() => {
@@ -674,12 +668,12 @@ describe('Municipalities Component', () => {
       await mockGetAllPromise;
     });
 
-    await waitFor(() => {
+    await act(async () => {
       const moreVertButton = screen.getByRole('button', { name: 'more' });
       fireEvent.click(moreVertButton);
     });
 
-    await waitFor(() => {
+    await act(async () => {
       const editMenuItem = screen.getByText('Edit');
       fireEvent.click(editMenuItem);
     });
@@ -751,9 +745,7 @@ describe('Municipalities Component', () => {
           name: 'domains.municipalities.fields.geographicalBoundary.maxLongitude',
         }),
       );
-      await act(async () => {
-        fireEvent.click(screen.getByRole('button', { name: 'common.save' }));
-      });
+      fireEvent.click(screen.getByRole('button', { name: 'common.save' }));
     });
 
     await waitFor(() => {
@@ -785,7 +777,7 @@ describe('Municipalities Component', () => {
 
     const callsBefore = (mockApiService.getAll as jest.Mock).mock.calls.length;
 
-    await waitFor(() => {
+    await act(async () => {
       const createButtons = screen.getAllByRole('button', {
         name: 'domains.municipalities.create',
       });
@@ -860,9 +852,7 @@ describe('Municipalities Component', () => {
         }),
       );
 
-      await act(async () => {
-        fireEvent.click(screen.getByRole('button', { name: 'common.save' }));
-      });
+      fireEvent.click(screen.getByRole('button', { name: 'common.save' }));
     });
 
     await waitFor(() => {

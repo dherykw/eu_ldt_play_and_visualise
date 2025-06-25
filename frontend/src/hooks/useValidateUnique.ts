@@ -30,7 +30,7 @@ export const useValidateUnique = <T extends { id: string | number }>({
       }
 
       const response = await apiService.request<T[]>(
-        `${resourceName}/${fieldName}/${value}`,
+        `${resourceName}/${fieldName}/${encodeURIComponent(value)}`,
         'GET',
       );
       // If the response is an empty array, the value is unique

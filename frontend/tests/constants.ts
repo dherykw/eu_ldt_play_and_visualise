@@ -8,6 +8,7 @@ export const MOCK_USER: User = {
   given_name: 'Anthony',
   family_name: 'Leon',
   email: 'anthony.leon@nunsys.com',
+  roles: ['Admin'],
 };
 
 export default MOCK_USER;

@@ -1,5 +1,5 @@
 import { DataTypes, QueryInterface, Sequelize } from 'sequelize';
-import { commonAsset } from '../types/models.type';
+import { commonAsset } from '../types/models.type.js';
 
 export async function up({ context }: { context: QueryInterface }) {
   await context.createTable('assets', {

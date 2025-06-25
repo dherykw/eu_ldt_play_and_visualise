@@ -7,7 +7,7 @@ import {
   insertAsset,
   listAssetsService,
   updateAssetService,
-} from '@services/asset.service';
+} from '@services/asset.service.js';
 import { FastifyReply, FastifyRequest } from 'fastify';
 import { constants as HTTP_CONSTANTS } from 'http2';
 import {
@@ -17,9 +17,9 @@ import {
   AssetLineageType,
   AssetParams,
   RelationType,
-} from '../types/asset.type';
-import { FilterParams, FilterRoute } from '../types/filter.type';
-import { sanitizeResponse } from '../utils/sanitizeResponse';
+} from '../types/asset.type.js';
+import { FilterParams, FilterRoute } from '../types/filter.type.js';
+import { sanitizeResponse } from '../utils/sanitizeResponse.js';
 
 function validateAssetBody(body: AssetBody): boolean {
   if (!body?.name || !body?.owner || !body?.type) {

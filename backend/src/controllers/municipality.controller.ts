@@ -1,6 +1,8 @@
+import { getAssetByDataId } from '@services/asset.service.js';
 import { FastifyReply, FastifyRequest } from 'fastify';
 import { constants as HTTP_CONSTANTS } from 'http2';
-import { getAssetByDataId } from '@services/asset.service';
+import { Municipality } from '../models/municipality.model.js';
+import { authProvider } from '../providers/provider-resolver.js';
 import {
   deleteMunicipality,
   findMunicipalityById,
@@ -8,13 +10,6 @@ import {
   listMunicipalities,
   updateMunicipality,
 } from '../services/municipality.service.js';
-import { Municipality } from '../models/municipality.model.js';
-import {
-  MunicipalityBody,
-  MunicipalityParams,
-} from '../types/municipality.types';
-import { FilterParams, FilterRoute } from '../types/filter.type';
-import { createAsset, updateAsset } from './asset.controller';
 import {
   ActionType,
   AssetBody,
@@ -22,9 +17,14 @@ import {
   AssetLineageType,
   AssetsType,
   RelationType,
-} from '../types/asset.type';
-import { authProvider } from '../providers/provider-resolver';
+} from '../types/asset.type.js';
+import { FilterParams, FilterRoute } from '../types/filter.type.js';
+import {
+  MunicipalityBody,
+  MunicipalityParams,
+} from '../types/municipality.types';
 import { extractPrimitiveValues } from '../utils/processJson.js';
+import { createAsset, updateAsset } from './asset.controller.js';
 
 function isMunicipalityBodyValid(body: MunicipalityBody): boolean {
   if (!body?.name || !body?.region || !body?.geographicalBoundary) {

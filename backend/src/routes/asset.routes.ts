@@ -1,8 +1,8 @@
-import { getAssetById, listAssets } from '@controllers/asset.controller';
+import { getAssetById, listAssets } from '@controllers/asset.controller.js';
+import { getAllAssetsSchema, getAssetSchema } from '@schemas/asset.schema.js';
 import { FastifyInstance } from 'fastify';
-import { getAllAssetsSchema, getAssetSchema } from '@schemas/asset.schema';
-import { FilterRoute } from '../types/filter.type';
-import { AssetRoute } from '../types/asset.type';
+import { AssetRoute } from '../types/asset.type.js';
+import { FilterRoute } from '../types/filter.type.js';
 
 export async function assetsRoutes(server: FastifyInstance) {
   server.get<FilterRoute>(

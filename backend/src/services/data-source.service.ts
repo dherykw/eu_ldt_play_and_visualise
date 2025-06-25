@@ -1,27 +1,27 @@
+import { createAsset, updateAsset } from '@controllers/asset.controller.js';
 import { col, fn, Op, where } from 'sequelize';
-import { createAsset, updateAsset } from '@controllers/asset.controller';
 import { DataLayer } from '../models/dataLayer.model.js';
 import { DataSource } from '../models/dataSource.model.js';
 import { Municipality } from '../models/municipality.model.js';
 import { SecurityConfiguration as SecurityConfigModel } from '../models/securityConfiguration.model.js';
 import { SourceConfiguration as SourceConfigModel } from '../models/sourceConfiguration.model.js';
+import { authProvider } from '../providers/provider-resolver.js';
+import {
+  ActionType,
+  AssetBody,
+  AssetChangeType,
+  AssetLineageType,
+  AssetsType,
+  RelationType,
+} from '../types/asset.type.js';
 import {
   DataSourceBody,
   SecurityType,
   SourceType,
 } from '../types/dataSource.types.js';
 import { buildQuery } from '../utils/buildQueryFilter.js';
-import { authProvider } from '../providers/provider-resolver';
-import {
-  AssetChangeType,
-  AssetBody,
-  AssetsType,
-  RelationType,
-  AssetLineageType,
-  ActionType,
-} from '../types/asset.type';
-import { getAssetByDataId } from './asset.service';
 import { extractPrimitiveValues } from '../utils/processJson.js';
+import { getAssetByDataId } from './asset.service.js';
 
 async function getLineages(id: string): Promise<AssetLineageType | null> {
   const lineage = await getAssetByDataId(id);

@@ -1,5 +1,5 @@
 import { DataTypes, QueryInterface, Sequelize } from 'sequelize';
-import { commonLineageChange, commonsFields } from '../types/models.type';
+import { commonLineageChange, commonsFields } from '../types/models.type.js';
 
 export async function up({ context }: { context: QueryInterface }) {
   await context.createTable('assets_changes', {

@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: tool1-fe-config
+  namespace: playvisualise
+data:
+  setup.json: |
+    {
+      "apiBaseUrl": "_%TOOL2_API_BASE_URL%_/api"
+    }

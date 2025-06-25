@@ -8,7 +8,7 @@ FRONTEND_DIR:=frontend
 BROWSERS:=chromium firefox msedge webkit
 
 # Default task
-all: init replace-tokens build-all
+all: init generate-env replace-tokens build-all
 
 # Environment initialization
 init:
@@ -24,6 +24,10 @@ replace-tokens:
 	@echo "Replacing tokens in frontend setup file..."
 	python CICD/replace_tokens.py frontend/public/setup.json CICD/values.conf
 	@echo "Tokens replaced successfully."
+
+generate-env:
+	@echo "Generating .env file from .env.example"
+	cp backend/.env.example backend/.env
 
 # Backend unit tests
 test-backend:

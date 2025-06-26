@@ -6,5 +6,5 @@ metadata:
 data:
   setup.json: |
     {
-      "apiBaseUrl": "_%TOOL2_API_BASE_URL%_/api"
+      "apiBaseUrl": "_%TOOL1_API_BASE_URL%_/api"
     }

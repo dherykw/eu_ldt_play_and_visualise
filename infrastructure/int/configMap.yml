@@ -7,7 +7,7 @@ data:
   pg_jdbc_url: jdbc:postgresql://${TOOL1_PG_SERVICE_HOST}:5432/default
   DB_DIALECT : postgres
   DB_HOST : tool1-0
-  DB_USERNAME : _%TOOL1-PG-USER%_
+  DB_USERNAME : _%TOOL1-APP-PG-USER%_
   DB_PORT : "5432"
   DB_NAME : playvisualise
   USE_SWAGGER: "true"

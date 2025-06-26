@@ -132,14 +132,14 @@ spec:
         volumeMounts:
         - name: tool1pgstorage
           mountPath: /var/lib/postgresql/data
+      volumes:
+      - name: tool1pgstorage
+        persistentVolumeClaim:
+          claimName: postgres-pvc
       - name: fe-config-volume
         configMap:
           name: tool1-fe-config
           items:
           - key: setup.json
             path: setup.json
-      volumes:
-      - name: tool1pgstorage
-        persistentVolumeClaim:
-          claimName: postgres-pvc
 

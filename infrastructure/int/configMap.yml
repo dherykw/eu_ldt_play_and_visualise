@@ -11,3 +11,6 @@ data:
   DB_PORT : "5432"
   DB_NAME : playvisualise
   USE_SWAGGER: "true"
+  AUTH_PROVIDER: 'TOOL5'
+  OAUTH2_REALM: 'LDT'
+  OAUTH2_CLIENT_ID: 'tool1'

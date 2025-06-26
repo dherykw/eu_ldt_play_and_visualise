@@ -18,29 +18,29 @@ jobs:
   - group: 'TOOL1 - PV - INT'
   - group: 'Tool 1 - Resources Configuration - INT'
   steps:
-    - task: replacetokens@5
-      displayName: "Replace tokens Backend"
-      inputs:
-        rootDirectory: backend
-        targetFiles: 'Dockerfile'
-        tokenPattern: custom
-        tokenPrefix: _%
-        tokenSuffix: '%_'
-        writeBOM: false
-        verbosity: detailed
-        actionOnNoFiles: warn
+    # - task: replacetokens@5
+    #   displayName: "Replace tokens Backend"
+    #   inputs:
+    #     rootDirectory: backend
+    #     targetFiles: 'Dockerfile'
+    #     tokenPattern: custom
+    #     tokenPrefix: _%
+    #     tokenSuffix: '%_'
+    #     writeBOM: false
+    #     verbosity: detailed
+    #     actionOnNoFiles: warn
 
-    - task: replacetokens@5
-      displayName: "Replace tokens Frontend"
-      inputs:
-        rootDirectory: frontend
-        targetFiles: '*.*,public/setup.json'
-        tokenPattern: custom
-        tokenPrefix: _%
-        tokenSuffix: '%_'
-        writeBOM: false
-        verbosity: detailed
-        actionOnNoFiles: warn
+    # - task: replacetokens@5
+    #   displayName: "Replace tokens Frontend"
+    #   inputs:
+    #     rootDirectory: frontend
+    #     targetFiles: '*.*,public/setup.json'
+    #     tokenPattern: custom
+    #     tokenPrefix: _%
+    #     tokenSuffix: '%_'
+    #     writeBOM: false
+    #     verbosity: detailed
+    #     actionOnNoFiles: warn
 
     - task: Docker@2
       displayName: Build and push backend
@@ -74,7 +74,7 @@ jobs:
       displayName: "Replace tokens Tools"
       inputs:
         rootDirectory: infrastructure/int
-        targetFiles: 'statefulSet.yml,configMap.yml,secretsMap.yml'
+        targetFiles: 'statefulSet.yml,configMap.yml,secretsMap.yml,tool1-fe-config-configmap.yaml'
         tokenPattern: custom
         tokenPrefix: _%
         tokenSuffix: '%_'

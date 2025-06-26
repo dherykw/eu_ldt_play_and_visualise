@@ -1,0 +1,34 @@
+import { AggregateError } from '../types/log-err.types.js';
+
+function isDbConnectionError(err: unknown): boolean {
+  const errorMsg = err instanceof Error ? err.message : String(err);
+  return (
+    (err instanceof Error && (err as AggregateError).code === 'ECONNREFUSED') ||
+    errorMsg.includes('connect ECONNREFUSED')
+  );
+}
+
+export function createErrorDetails(err: unknown) {
+  const errorMsg = err instanceof Error ? err.message : String(err);
+  const isDbError = isDbConnectionError(err);
+
+  return {
+    message: isDbError
+      ? 'Unable to connect to the database'
+      : 'Failed to start the application',
+    error: {
+      message: errorMsg,
+      stack: err instanceof Error ? err.stack : undefined,
+      code: err instanceof Error ? (err as AggregateError).code : undefined,
+      aggregateErrors:
+        err instanceof Error && (err as AggregateError).errors
+          ? (err as AggregateError).errors?.map((e) => ({
+              message: e.message,
+              code: e.code,
+              address: e.address,
+              port: e.port,
+            }))
+          : undefined,
+    },
+  };
+}

@@ -11,7 +11,7 @@ import fs from 'fs';
 import yaml from 'js-yaml';
 import config from './config/index.js';
 import { registerPlugins } from './plugins/index.js';
-import { AggregateError } from './types/log-err.types.js';
+import { createErrorDetails } from './utils/error-handler.js';
 
 const server = fastify({
   logger: {
@@ -61,32 +61,7 @@ const server = fastify({
       host: '0.0.0.0',
     });
   } catch (err: unknown) {
-    const errorMsg = err instanceof Error ? err.message : String(err);
-    const isDbConnectionError =
-      (err instanceof Error &&
-        (err as AggregateError).code === 'ECONNREFUSED') ||
-      errorMsg.includes('connect ECONNREFUSED');
-
-    const errorDetails = {
-      message: isDbConnectionError
-        ? 'Unable to connect to the database'
-        : 'Failed to start the application',
-      error: {
-        message: errorMsg,
-        stack: err instanceof Error ? err.stack : undefined,
-        code: err instanceof Error ? (err as AggregateError).code : undefined,
-        aggregateErrors:
-          err instanceof Error && (err as AggregateError).errors
-            ? (err as AggregateError).errors?.map((e) => ({
-                message: e.message,
-                code: e.code,
-                address: e.address,
-                port: e.port,
-              }))
-            : undefined,
-      },
-    };
-
+    const errorDetails = createErrorDetails(err);
     server.log.error(errorDetails);
     process.exit(1);
   }

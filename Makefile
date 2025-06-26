@@ -19,10 +19,6 @@ init:
 replace-tokens:
 	@echo "Replacing tokens in .env file..."
 	python CICD/replace_tokens.py backend/.env CICD/values.conf
-	@echo "Replacing tokens in backend Dockerfile file..."
-	python CICD/replace_tokens.py backend/Dockerfile CICD/values.conf
-	@echo "Replacing tokens in frontend setup file..."
-	python CICD/replace_tokens.py frontend/public/setup.json CICD/values.conf
 	@echo "Tokens replaced successfully."
 
 generate-env:

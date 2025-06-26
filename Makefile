@@ -24,6 +24,7 @@ replace-tokens:
 generate-env:
 	@echo "Generating .env file from .env.example"
 	cp backend/.env.example backend/.env
+	make replace-tokens
 
 # Backend unit tests
 test-backend:

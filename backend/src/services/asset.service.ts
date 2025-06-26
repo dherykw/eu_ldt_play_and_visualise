@@ -8,6 +8,7 @@ import {
   AssetChangeType,
   AssetLineageType,
 } from '../types/asset.type.js';
+import { toAssetsListResponse } from '../utils/assets.mapper.js';
 import { buildQuery } from '../utils/buildQueryFilter.js';
 
 export async function insertAsset(
@@ -160,8 +161,7 @@ export async function listAssetsService(params: any) {
     where: filter,
     include: [{ model: AssetChange }, { model: AssetLineage }],
   });
-
-  return assets;
+  return toAssetsListResponse(assets);
 }
 
 export async function getAssetByIdService(id: string): Promise<Asset | null> {

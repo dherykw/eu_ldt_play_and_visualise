@@ -1,4 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { Asset } from '../../../src/models/asset.model';
+import { AssetChange } from '../../../src/models/assetChange.model';
+import { AssetField } from '../../../src/models/assetField.model';
+import { AssetLineage } from '../../../src/models/assetLineage.model';
 import {
   addChange,
   addLineage,
@@ -15,10 +19,6 @@ import {
   AssetLineageType,
   RelationType,
 } from '../../../src/types/asset.type';
-import { Asset } from '../../../src/models/asset.model';
-import { AssetChange } from '../../../src/models/assetChange.model';
-import { AssetLineage } from '../../../src/models/assetLineage.model';
-import { AssetField } from '../../../src/models/assetField.model';
 
 vi.mock('../../../src/models/asset.model', () => ({
   Asset: {
@@ -173,15 +173,55 @@ describe('asset.service', () => {
   describe('listAssetsService', () => {
     it('should list assets with filter and includes', async () => {
       const mockAssets = [
-        { id: '1', name: 'Asset 1' },
-        { id: '2', name: 'Asset 2' },
+        {
+          dataValues: {
+            id: '1',
+            name: 'Asset 1',
+            type: 'Municipality',
+            owner: 'owner-1',
+            created_at: new Date('2024-01-01T00:00:00Z'),
+            last_modified: new Date('2024-01-02T00:00:00Z'),
+            deleted: false,
+          },
+        },
+        {
+          dataValues: {
+            id: '2',
+            name: 'Asset 2',
+            type: 'Datasource',
+            owner: 'owner-2',
+            created_at: new Date('2024-01-03T00:00:00Z'),
+            last_modified: new Date('2024-01-04T00:00:00Z'),
+            deleted: true,
+          },
+        },
       ];
 
       vi.mocked(Asset.findAll).mockResolvedValue(mockAssets as any);
 
       const result = await listAssetsService([]);
 
-      expect(result).toEqual(mockAssets);
+      expect(result).toEqual([
+        {
+          id: '1',
+          name: 'Asset 1',
+          type: 'Municipality',
+          owner: 'owner-1',
+          created_at: '2024-01-01T00:00:00.000Z',
+          last_modified: '2024-01-02T00:00:00.000Z',
+          deleted: false,
+        },
+        {
+          id: '2',
+          name: 'Asset 2',
+          type: 'Datasource',
+          owner: 'owner-2',
+          created_at: '2024-01-03T00:00:00.000Z',
+          last_modified: '2024-01-04T00:00:00.000Z',
+          deleted: true,
+        },
+      ]);
+
       expect(Asset.findAll).toHaveBeenCalledWith({
         where: {},
         include: [{ model: AssetChange }, { model: AssetLineage }],

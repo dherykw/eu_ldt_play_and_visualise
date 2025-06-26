@@ -3,10 +3,7 @@ import { Sequelize } from 'sequelize';
 import { SequelizeStorage, Umzug } from 'umzug';
 
 export function initializeUmzug(sequelize: Sequelize) {
-  const migrationsPath =
-    process.env?.NODE_ENV === 'production'
-      ? 'dist/migrations/*.{js,ts}'
-      : 'src/migrations/*.{js,ts}';
+  const migrationsPath = 'dist/migrations/*.js';
 
   const umzug = new Umzug({
     migrations: {

@@ -1,0 +1,73 @@
+import { describe, expect, it } from 'vitest';
+import { sanitizeResponse } from '../../../src/utils/sanitizeResponse';
+
+describe('sanitizeResponse', () => {
+  it('should sanitize HTML strings by removing all tags and attributes', () => {
+    const htmlString = '<p>Hello <script>alert("xss")</script>World</p>';
+    const expected = 'Hello World';
+    expect(sanitizeResponse(htmlString)).toBe(expected);
+  });
+
+  it('should return an array without changes if it contains safe data', () => {
+    const safeArray = [
+      {
+        id: '028ed210-c25d-4ec0-9716-99dae7a21b0c',
+        name: 'Prueba',
+        type: 'DataSource',
+        owner: '81584738-f909-42e4-9edb-c94e01c32eea',
+        created_at: '2025-06-26T06:13:03.782Z',
+        last_modified: '2025-06-26T07:33:37.983Z',
+        deleted: false,
+      },
+    ];
+    expect(sanitizeResponse(safeArray)).toEqual(safeArray);
+  });
+
+  it('should recursively sanitize strings within an array', () => {
+    const arrayWithHtml = ['<p>test</p>', '<span>another</span>'];
+    const expected = ['test', 'another'];
+    expect(sanitizeResponse(arrayWithHtml)).toEqual(expected);
+  });
+
+  it('should recursively sanitize strings within a nested object', () => {
+    const nestedObject = {
+      a: '<b>bold</b>',
+      b: {
+        c: '<i>italic</i>',
+        d: ['<p>array item</p>'],
+      },
+    };
+    const expected = {
+      a: 'bold',
+      b: {
+        c: 'italic',
+        d: ['array item'],
+      },
+    };
+    expect(sanitizeResponse(nestedObject)).toEqual(expected);
+  });
+
+  it('should return primitive types as is', () => {
+    expect(sanitizeResponse(123)).toBe(123);
+    expect(sanitizeResponse(true)).toBe(true);
+    expect(sanitizeResponse(null)).toBe(null);
+    expect(sanitizeResponse(undefined)).toBe(undefined);
+  });
+
+  it('should handle empty strings', () => {
+    expect(sanitizeResponse('')).toBe('');
+  });
+
+  it('should handle empty arrays', () => {
+    expect(sanitizeResponse([])).toEqual([]);
+  });
+
+  it('should handle empty objects', () => {
+    expect(sanitizeResponse({})).toEqual({});
+  });
+
+  it('should not modify strings without HTML', () => {
+    const plainString = 'This is a plain string.';
+    expect(sanitizeResponse(plainString)).toBe(plainString);
+  });
+});

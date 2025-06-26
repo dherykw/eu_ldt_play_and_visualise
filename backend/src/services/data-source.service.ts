@@ -148,7 +148,7 @@ export async function createDataSourceService(
     );
 
   const assetBody: AssetBody = {
-    name: 'Prueba',
+    name: body.name,
     type: AssetsType.DATASOURCE,
     owner: userInfo.sub,
     data_id: dataSource.dataValues.id,

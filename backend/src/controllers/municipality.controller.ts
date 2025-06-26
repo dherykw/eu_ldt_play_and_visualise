@@ -113,7 +113,7 @@ export const insertMunicipality = async (
     );
 
     const assetBody: AssetBody = {
-      name: 'Prueba',
+      name: request.body.name,
       type: AssetsType.MUNICIPALITY,
       owner: userInfo.sub,
       data_id: response.id,

@@ -1,4 +1,3 @@
-// umzug.ts
 import { Sequelize } from 'sequelize';
 import { SequelizeStorage, Umzug } from 'umzug';
 

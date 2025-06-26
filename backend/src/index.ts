@@ -1,16 +1,10 @@
-import { assetsRoutes } from '@routes/asset.routes.js';
-import { authRoutes } from '@routes/auth.routes.js';
-import { CookiesPolicyRoutes } from '@routes/cookies-policy.routes.js';
-import { CookiesRoutes } from '@routes/cookies.routes.js';
-import { datasourceRoutes } from '@routes/datasource.routes.js';
-import { healthCheckRoutes } from '@routes/health-check.routes.js';
-import { municipalitiesRoutes } from '@routes/municipality.routes.js';
 import ajvErrors from 'ajv-errors';
 import fastify from 'fastify';
 import fs from 'fs';
 import yaml from 'js-yaml';
 import config from './config/index.js';
 import { registerPlugins } from './plugins/index.js';
+import { registerRoutes } from './routes/index.js';
 import { createErrorDetails } from './utils/error-handler.js';
 
 const server = fastify({
@@ -36,14 +30,7 @@ const server = fastify({
 (async () => {
   try {
     await registerPlugins(server);
-
-    await server.register(authRoutes, { prefix: '/api' });
-    await server.register(healthCheckRoutes, { prefix: '/api' });
-    await server.register(municipalitiesRoutes, { prefix: '/api' });
-    await server.register(CookiesPolicyRoutes, { prefix: '/api' });
-    await server.register(CookiesRoutes, { prefix: '/api' });
-    await server.register(datasourceRoutes, { prefix: '/api' });
-    await server.register(assetsRoutes, { prefix: '/api' });
+    await registerRoutes(server);
 
     if (!process.argv[3]) {
       await config();

@@ -83,7 +83,7 @@ spec:
           name: http-front
         volumeMounts:
         - name: fe-config-volume
-          mountPath: /app/public/setup.json
+          mountPath: /usr/share/nginx/html/setup.json
           subPath: setup.json
 #        livenessProbe:
 #          httpGet:

@@ -149,6 +149,16 @@ jobs:
         command: 'apply'
         arguments: '-f infrastructure/int/secretsMap.yml'
     - task: Kubernetes@1
+      displayName: "Apply Frontend ConfigMap (Tool1)"
+      inputs:
+        connectionType: 'Azure Resource Manager'
+        azureSubscriptionEndpoint: 'EU-LDT-Toolbox-TF-Shared-INT'
+        azureResourceGroup: 'EU-LDT-Toolbox-Shared-int'
+        kubernetesCluster: 'eu-ldt-tool-01-playvisualise-aks-int'
+        namespace: 'playvisualise'
+        command: 'apply'
+        arguments: '-f infrastructure/int/tool1-fe-config-configmap.yaml'
+    - task: Kubernetes@1
       displayName: "Apply Deployment (Tool1)"
       inputs:
         connectionType: 'Azure Resource Manager'

@@ -78,7 +78,7 @@
       "sections": {
         "municipalityInformation": "Información del Municipio",
         "geographicalBoundary": "Límite Geográfico",
-        "associatedDataSources": "Fuentes de Datos Asociadas"
+        "associatedDataSources": "Fuentes de Datos"
       },
       "placeholders": {
         "name": "Ingrese el nombre del municipio",
@@ -101,6 +101,9 @@
           "maxLongitude": "Longitud Máx."
         },
         "dataSources": "Fuentes de Datos"
+      },
+      "confirmation": {
+        "dataSourcesModified": "Las fuentes de datos han sido modificadas. ¿Desea guardar los cambios?"
       }
     }
   },
@@ -145,6 +148,7 @@
     "max_must_be_greater_than_min": "Máximo debe ser mayor que mínimo",
     "allSelected": "Todas las opciones seleccionadas",
     "noOptions": "No hay más opciones",
-    "apiError": "Ha ocurrido un error de API. Por favor, inténtelo de nuevo más tarde."
+    "apiError": "Ha ocurrido un error de API. Por favor, inténtelo de nuevo más tarde.",
+    "confirmation": "Confirmación"
   }
 }

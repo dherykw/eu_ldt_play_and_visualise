@@ -78,7 +78,7 @@
       "sections": {
         "municipalityInformation": "Informations sur la Municipalité",
         "geographicalBoundary": "Limite Géographique",
-        "associatedDataSources": "Sources de Données Associées"
+        "associatedDataSources": "Sources de Données"
       },
       "placeholders": {
         "name": "Entrez le nom de la municipalité",
@@ -101,6 +101,9 @@
           "maxLongitude": "Long. Max."
         },
         "dataSources": "Sources de Données"
+      },
+      "confirmation": {
+        "dataSourcesModified": "Les sources de données ont été modifiées. Voulez-vous enregistrer les modifications ?"
       }
     }
   },
@@ -145,6 +148,7 @@
     "max_must_be_greater_than_min": "Le maximum doit être supérieur au minimum",
     "allSelected": "Toutes les options sélectionnées",
     "noOptions": "Plus d'options",
-    "apiError": "Une erreur d'API s'est produite. Veuillez réessayer plus tard."
+    "apiError": "Une erreur d'API s'est produite. Veuillez réessayer plus tard.",
+    "confirmation": "Confirmation"
   }
 }

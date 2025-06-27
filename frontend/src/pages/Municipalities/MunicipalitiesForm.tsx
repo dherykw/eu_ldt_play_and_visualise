@@ -1,6 +1,6 @@
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import { Accordion, AccordionSummary, Box, Typography } from '@mui/material';
-import React, { useEffect, useContext } from 'react';
+import React, { useEffect, useContext, useState, useRef } from 'react';
 import { Control, SubmitHandler, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { IApiService } from '../../services/api/IApiService';
@@ -8,6 +8,7 @@ import { ApiServiceContext } from '../../context/ApiServiceContext';
 import { useValidateUnique } from '../../hooks/useValidateUnique';
 import { MunicipalitiesModel } from '../../models/municipalities.model';
 import PVDataSelect from '../../components/PVDataSelect/PVDataSelect';
+import PVDialog from '../../components/PVDialog/PVDialog';
 import PVTextField from '../../components/Forms/PVTextField';
 import FormButtons from '../../components/Forms/FormButtons';
 import { FormComponentRenderProps } from '../../components/Forms/FormManager';
@@ -138,7 +139,16 @@ function MunicipalitiesForm({
   });
   const { validateLeft: validateMinLong, validateRight: validateMaxLong } = longValidationHooks;
 
-  const handleFormSubmit: SubmitHandler<MunicipalitiesFormData> = (data) => {
+  const [showConfirmationDialog, setShowConfirmationDialog] = useState<boolean>(false);
+  const originalDataSourcesRef = useRef<string[]>([]);
+
+  useEffect(() => {
+    if (initialData?.dataSources) {
+      originalDataSourcesRef.current = transformDataSources(initialData.dataSources);
+    }
+  }, [initialData]);
+
+  const handleActualSubmit: SubmitHandler<MunicipalitiesFormData> = (data) => {
     const transformedData = {
       name: data.name,
       region: data.region,
@@ -151,6 +161,25 @@ function MunicipalitiesForm({
       dataSources: transformDataSources(data.dataSources),
     };
     onSubmit(transformedData);
+  };
+
+  const handleFormSubmit: SubmitHandler<MunicipalitiesFormData> = (data) => {
+    const currentDataSources = transformDataSources(data.dataSources);
+    const lenghtChange = currentDataSources.length !== originalDataSourcesRef.current.length;
+    const hasNewSources = currentDataSources.some(
+      (source) => !originalDataSourcesRef.current.includes(source),
+    );
+    const hasRemoved = originalDataSourcesRef.current.some(
+      (source) => !currentDataSources.includes(source),
+    );
+
+    const hasDataSourcesChanged = isEditContext && (lenghtChange || hasNewSources || hasRemoved);
+
+    if (hasDataSourcesChanged) {
+      setShowConfirmationDialog(true);
+    } else {
+      handleActualSubmit(data);
+    }
   };
 
   const inputStyles = {
@@ -225,6 +254,23 @@ function MunicipalitiesForm({
               InputProps: { sx: inputStyles },
             }}
             onChange={() => trigger('geographicalBoundary.maxLatitude')}
+          />
+        </Box>
+      </Accordion>
+
+      <Accordion sx={accordionStyles} defaultExpanded>
+        <AccordionSummary expandIcon={<ExpandMoreIcon />}>
+          <Typography>{t(`${TRANSLATION_PREFIX}.sections.associatedDataSources`)}</Typography>
+        </AccordionSummary>
+        <Box sx={{ paddingLeft: '16px' }}>
+          <PVDataSelect
+            name="dataSources"
+            control={control as Control<MunicipalitiesFormData>}
+            label={t(`${TRANSLATION_PREFIX}.fields.dataSources`)}
+            DOMAIN="dataSources"
+            width="100%"
+            placeholder={t(`${TRANSLATION_PREFIX}.placeholders.dataSources`)}
+            defaultValue={initialData?.dataSources || []}
           />
         </Box>
       </Accordion>
@@ -343,27 +389,31 @@ function MunicipalitiesForm({
         </Box>
       </Accordion>
 
-      <Accordion sx={accordionStyles} defaultExpanded>
-        <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-          <Typography>{t(`${TRANSLATION_PREFIX}.sections.associatedDataSources`)}</Typography>
-        </AccordionSummary>
-        <Box sx={{ paddingLeft: '16px' }}>
-          <PVDataSelect
-            name="dataSources"
-            control={control as Control<MunicipalitiesFormData>}
-            label={t(`${TRANSLATION_PREFIX}.fields.dataSources`)}
-            DOMAIN="dataSources"
-            width="100%"
-            placeholder={t(`${TRANSLATION_PREFIX}.placeholders.dataSources`)}
-            defaultValue={initialData?.dataSources || []}
-          />
-        </Box>
-      </Accordion>
-
       <FormButtons
         onCancel={onCancel}
         isLoading={actualIsSubmitting}
         isSubmitDisabled={isSubmitDisabled}
+      />
+
+      <PVDialog
+        open={showConfirmationDialog}
+        title={t('common.confirmation')}
+        content={t('domains.municipalities.confirmation.dataSourcesModified')}
+        buttons={[
+          {
+            text: t('common.cancel'),
+            onClick: () => setShowConfirmationDialog(false),
+            variant: 'outlined',
+          },
+          {
+            text: t('common.save'),
+            onClick: () => {
+              handleActualSubmit(getValues());
+              setShowConfirmationDialog(false);
+            },
+            variant: 'contained',
+          },
+        ]}
       />
     </Box>
   );

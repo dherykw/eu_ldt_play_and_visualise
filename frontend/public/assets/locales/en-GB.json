@@ -78,7 +78,7 @@
       "sections": {
         "municipalityInformation": "Municipality Information",
         "geographicalBoundary": "Geographical Boundary",
-        "associatedDataSources": "Associated Data Sources"
+        "associatedDataSources": "Data Sources"
       },
       "placeholders": {
         "name": "Enter municipality name",
@@ -101,6 +101,9 @@
           "maxLongitude": "Max Longitude"
         },
         "dataSources": "Data Sources"
+      },
+      "confirmation": {
+        "dataSourcesModified": "Data sources have been modified. Do you want to save changes?"
       }
     }
   },
@@ -145,6 +148,7 @@
     "max_must_be_greater_than_min": "Maximum must be greater than minimum",
     "allSelected": "All options selected",
     "noOptions": "No more options",
-    "apiError": "An API error occurred. Please try again later."
+    "apiError": "An API error occurred. Please try again later.",
+    "confirmation": "Confirmation"
   }
 }

@@ -78,7 +78,7 @@
       "sections": {
         "municipalityInformation": "Gemeindeinformationen",
         "geographicalBoundary": "Geografische Grenze",
-        "associatedDataSources": "Zugehörige Datenquellen"
+        "associatedDataSources": "Datenquellen"
       },
       "placeholders": {
         "name": "Gemeindename eingeben",
@@ -101,6 +101,9 @@
           "maxLongitude": "Max. Länge"
         },
         "dataSources": "Datenquellen"
+      },
+      "confirmation": {
+        "dataSourcesModified": "Datenquellen wurden geändert. Möchten Sie die Änderungen speichern?"
       }
     }
   },
@@ -145,6 +148,7 @@
     "max_must_be_greater_than_min": "Maximum muss größer sein als Minimum",
     "allSelected": "Alle Optionen ausgewählt",
     "noOptions": "Keine weiteren Optionen",
-    "apiError": "Ein API-Fehler ist aufgetreten. Bitte versuchen Sie es später erneut."
+    "apiError": "Ein API-Fehler ist aufgetreten. Bitte versuchen Sie es später erneut.",
+    "confirmation": "Bestätigung"
   }
 }

@@ -212,6 +212,33 @@ describe('MunicipalitiesForm Component', () => {
       ).toHaveAccessibleDescription('common.required_field');
     });
   });
+  it('should display unique name validation message when name is not unique', async () => {
+    (useValidateUnique as jest.Mock).mockReturnValue({
+      validator: jest.fn().mockResolvedValue(false), // Simulate non-unique name
+      isValidating: false,
+    });
+
+    render(
+      <ApiServiceContext.Provider value={mockApiService}>
+        <MunicipalitiesForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />
+      </ApiServiceContext.Provider>,
+    );
+
+    const nameInput = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name`);
+    await user.type(nameInput, 'Existing Municipality Name');
+    fireEvent.blur(nameInput);
+
+    await waitFor(() => {
+      expect(nameInput).toHaveAccessibleDescription(`${TRANSLATION_PREFIX}.errors.nameExists`);
+    });
+
+    // Attempt to submit the form to ensure it's prevented
+    fireEvent.submit(screen.getByTestId('municipality-form'));
+
+    await waitFor(() => {
+      expect(mockOnSubmit).not.toHaveBeenCalled();
+    });
+  });
 
   it('should display geographical boundary number validation messages', async () => {
     render(
@@ -403,6 +430,148 @@ describe('MunicipalitiesForm Component', () => {
       expect(
         screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.geographicalBoundary.maxLongitude`),
       ).toHaveValue(40);
+    });
+  });
+
+  it('should handle dataSources field interaction and update form data', async () => {
+    const mockDataSources = [
+      { id: 'uuid1', name: 'Source 1' },
+      { id: 'uuid2', name: 'Source 2' },
+    ];
+    (useList as jest.Mock).mockReturnValue({
+      data: mockDataSources,
+      loading: false,
+      error: null,
+      getAll: jest.fn(),
+      setTrigger: jest.fn(),
+    });
+
+    render(
+      <ApiServiceContext.Provider value={mockApiService}>
+        <MunicipalitiesForm
+          onSubmit={mockOnSubmit}
+          onCancel={mockOnCancel}
+          isLoading={false}
+          onChange={mockOnChange}
+        />
+      </ApiServiceContext.Provider>,
+    );
+
+    const dataSourcesInput = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.dataSources`);
+
+    // Click the input to open the dropdown
+    await user.click(dataSourcesInput);
+
+    // Select 'Source 1'
+    const option1 = await screen.findByRole('option', { name: 'Source 1' });
+    await user.click(option1);
+
+    await waitFor(() => {
+      expect(mockOnChange).toHaveBeenCalledWith(
+        expect.objectContaining({
+          dataSources: ['uuid1'],
+        }),
+      );
+    });
+
+    // Select 'Source 2'
+    const option2 = await screen.findByRole('option', { name: 'Source 2' });
+    await user.click(option2);
+
+    await waitFor(() => {
+      expect(mockOnChange).toHaveBeenCalledWith(
+        expect.objectContaining({
+          dataSources: ['uuid1', 'uuid2'],
+        }),
+      );
+    });
+
+    // Submit the form and verify dataSources are included
+    const nameInput = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name`);
+    const regionInput = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.region`);
+    const minLatitudeInput = screen.getByLabelText(
+      `${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLatitude`,
+    );
+    const maxLatitudeInput = screen.getByLabelText(
+      `${TRANSLATION_PREFIX}.fields.geographicalBoundary.maxLatitude`,
+    );
+    const minLongitudeInput = screen.getByLabelText(
+      `${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLongitude`,
+    );
+    const maxLongitudeInput = screen.getByLabelText(
+      `${TRANSLATION_PREFIX}.fields.geographicalBoundary.maxLongitude`,
+    );
+
+    await user.type(nameInput, 'Test Municipality with Sources');
+    await user.type(regionInput, 'Test Region with Sources');
+    await user.type(minLatitudeInput, '1');
+    await user.type(maxLatitudeInput, '2');
+    await user.type(minLongitudeInput, '3');
+    await user.type(maxLongitudeInput, '4');
+
+    fireEvent.submit(screen.getByTestId('municipality-form'));
+
+    await waitFor(() => {
+      expect(mockOnSubmit).toHaveBeenCalledWith(
+        expect.objectContaining({
+          name: 'Test Municipality with Sources',
+          region: 'Test Region with Sources',
+          geographicalBoundary: {
+            minLatitude: 1,
+            minLongitude: 3,
+            maxLatitude: 2,
+            maxLongitude: 4,
+          },
+          dataSources: ['uuid1', 'uuid2'],
+        }),
+      );
+    });
+  });
+
+  it('should call onSubmit with valid form data', async () => {
+    render(
+      <ApiServiceContext.Provider value={mockApiService}>
+        <MunicipalitiesForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />
+      </ApiServiceContext.Provider>,
+    );
+
+    const nameInput = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name`);
+    const regionInput = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.region`);
+    const minLatitudeInput = screen.getByLabelText(
+      `${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLatitude`,
+    );
+    const maxLatitudeInput = screen.getByLabelText(
+      `${TRANSLATION_PREFIX}.fields.geographicalBoundary.maxLatitude`,
+    );
+    const minLongitudeInput = screen.getByLabelText(
+      `${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLongitude`,
+    );
+    const maxLongitudeInput = screen.getByLabelText(
+      `${TRANSLATION_PREFIX}.fields.geographicalBoundary.maxLongitude`,
+    );
+
+    await user.type(nameInput, 'Test Municipality');
+    await user.type(regionInput, 'Test Region');
+    await user.type(minLatitudeInput, '10');
+    await user.type(maxLatitudeInput, '20');
+    await user.type(minLongitudeInput, '30');
+    await user.type(maxLongitudeInput, '40');
+
+    fireEvent.submit(screen.getByTestId('municipality-form'));
+
+    await waitFor(() => {
+      expect(mockOnSubmit).toHaveBeenCalledTimes(1);
+      expect(mockOnSubmit).toHaveBeenCalledWith({
+        name: 'Test Municipality',
+        region: 'Test Region',
+        geographicalBoundary: {
+          minLatitude: 10,
+          minLongitude: 30,
+          maxLatitude: 20,
+          maxLongitude: 40,
+        },
+        dataSources: [],
+      });
     });
   });
 

@@ -304,6 +304,60 @@ describe('municipalityService', () => {
     expect(result).toEqual(mockUpdatedMunicipality);
   });
 
+  test('updateMunicipality should clear datasources if an empty array is provided in the body', async () => {
+    const mockId = '1';
+    const mockBody = {
+      name: 'Updated Municipality',
+      region: 'Updated Region',
+      geographicalBoundary: {
+        minLatitude: 11,
+        minLongitude: 21,
+        maxLatitude: 31,
+        maxLongitude: 41,
+      },
+      dataSources: [], // Empty array provided
+    };
+
+    const mockSave = vi.fn().mockResolvedValue(undefined);
+    const mockSetDataSources = vi.fn().mockResolvedValue(undefined);
+
+    const mockMunicipality = {
+      id: mockId,
+      name: 'Old Name',
+      region: 'Old Region',
+      minLatitude: 0,
+      minLongitude: 0,
+      maxLatitude: 0,
+      maxLongitude: 0,
+      save: mockSave,
+      setDataSources: mockSetDataSources,
+      DataSources: [{ id: 'ExistingSource1' }, { id: 'ExistingSource2' }], // Existing data sources
+    };
+
+    const mockUpdatedMunicipality = {
+      id: mockId,
+      name: 'Updated Municipality',
+      region: 'Updated Region',
+      minLatitude: 11,
+      minLongitude: 21,
+      maxLatitude: 31,
+      maxLongitude: 41,
+      DataSources: [], // Data sources should be cleared
+    };
+
+    vi.spyOn(Municipality, 'findByPk')
+      .mockResolvedValueOnce(mockMunicipality as any)
+      .mockResolvedValueOnce(mockUpdatedMunicipality as any); // Return updated municipality for reload if needed
+
+    const result = await updateMunicipality(mockId, mockBody, mockTransaction);
+
+    expect(mockSave).toHaveBeenCalledWith({ transaction: mockTransaction });
+    expect(mockSetDataSources).toHaveBeenCalledWith([], {
+      transaction: mockTransaction,
+    }); // Assert that setDataSources was called with an empty array
+    expect(result).toEqual(mockUpdatedMunicipality);
+  });
+
   test('updateMunicipality should return null if municipality not found', async () => {
     vi.spyOn(Municipality, 'findByPk').mockResolvedValue(null);
 

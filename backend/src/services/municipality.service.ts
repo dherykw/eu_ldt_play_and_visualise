@@ -117,16 +117,20 @@ export async function updateMunicipality(
 
   await municipality.save({ transaction });
 
-  if (body.dataSources && body.dataSources.length > 0) {
-    const datasourceInstances = await DataSource.findAll({
-      where: {
-        id: {
-          [Op.in]: body.dataSources.map((id) => id.trim()),
+  if (body.dataSources !== undefined) {
+    if (body.dataSources.length > 0) {
+      const datasourceInstances = await DataSource.findAll({
+        where: {
+          id: {
+            [Op.in]: body.dataSources.map((id) => id.trim()),
+          },
         },
-      },
-    });
-
-    await municipality.setDataSources(datasourceInstances, { transaction });
+      });
+      await municipality.setDataSources(datasourceInstances, { transaction });
+    } else {
+      // If dataSources is an empty array, clear all associations
+      await municipality.setDataSources([], { transaction });
+    }
   }
 
   return findMunicipalityById(municipalityId);

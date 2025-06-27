@@ -1,4 +1,191 @@
-# Changelog from D03.04.May to HEAD
+# Changelog from D03.04.Jun to HEAD
+ 
+## fix
+- update mountPath for fe-config-volume to correct location
+- add task to apply Frontend ConfigMap for Tool1 deployment
+- add OAUTH2_BASE_URL, OAUTH2_CALLBACK_URL, and FRONTEND_URL for configuration consistency
+- move volumes definition for tool1pgstorage to the correct position
+- update apiBaseUrl to use TOOL1_API_BASE_URL for consistency
+- remove quotes from JWT_SECRET and SESSION_SECRET for consistency
+- comment out token replacement tasks and update configMap and secretsMap with authentication variables
+- ensure replace-tokens is called after generating .env file
+- update DB_HOST to use postgres-container and correct DB_PORT to 5432
+- remove TOOL1_API_BASE_URL and redundant token replacement commands
+- update apiBaseUrl to use local development URL
+- remove sanitizeResponse from assets to prevent maximum call stack size exceeded error
+- stop backend if DB connection fails
+- update default task to include generate-env and correct database name casing
+- update JWT_SECRET and SESSION_SECRET to use placeholders for consistency
+- remove secret discovery command from pre-commit hook
+- update OAUTH2_BASE_URL and TOOL1_API_BASE_URL for correct API endpoints
+- update import paths to include file js extensions for consistency
+- add types in devDependencies
+- update migrations path to use dynamic environment configuration
+- update pre-commit hook to include secret discovery and improve Docker command for secrets scanning
+- snyk code errors in PR
+- remove quotes from JWT_SECRET, TOOL1-JWT-SECRET, and SESSION-SECRET for consistency
+- correct formatting of OAUTH2 environment variables
+- correct SESSION_SECRET key format and ensure consistency
+- remove json file type from frontend linting configuration
+- update DataLayer model and services to use correct types for configuration and scope
+- fix duplicated code asset
+- fix duplicated code
+- remove json files types from lint-staged configuration
+- add tsconfig-tests.json and update .eslintignore
+- lint and tests errors
+- fix lint
+- sanitize response to avoid XSS vulnerability
+- fix backend XSS vulnerability
+- update lint-staged configuration to run related tests for frontend and backend
+- correct data-test-id attribute to data-testid at PVSnackbar
+- remove commented out code
+- restrict required roles at Sidebar
+- standardize Dockerfile syntax for builder stage
+- update parserOptions project paths in .eslintrc.yml
+- fix linter errors
+- fix errors in cookies policy controller
+- update filter visibility logic in getShowUI
+- PVAutocomplete checkbox implementation
+- fix Makefile to run project with Docker
+- fix imports to build backend application adding file extension
+- add delete success message to locale files
+- fix security hotspots migrations
+- fix duplicated code in providers
+- return roles into user when getUser
+- This assertion is unnecessary... #15752
+- update volume path in docker-compose and add to .gitignore #13146
+
+## refactor
+- refactor updateDatalayerService to reduce cognitive complexity
+- streamline tokens replacement process and remove unused parameters
+- split migration
+- move non-root user addition to production stage
+- refactor PVDataSelect and PVAutocomplete
+- add CRUD_ACTION_TYPE in crudReducer
+
+## feat
+- update installation instructions to use make for generating .env file
+- update updateMunicipality to clear dataSources when an empty array is provided
+- update MunicipalitiesForm with confirmation dialog for data source changes
+- separate pg user for the tool
+- refactor route registration into separate registerRoutes function
+- refactor error handling in index.ts to reduce cognitive complexity
+- implement asset response mapping and restore sanitizeResponse usage
+- add unit tests for sanitizeResponse function
+- base64
+- add volume mounts for frontend config
+- add roles to MOCK_USER and test user in ActiveSession tests
+- add build steps in quality checks
+- implement delete data layer functionality with API documentation and tests
+- rename API route
+- improve error handling in useValidateUnique hook and tests
+- REST API implementation: find municipality by name
+- add controller and route test
+- add replace-tokens target for automated token replacement in local environment
+- use global variables in config files for automated or production-time substitution
+- modify dataLayer unit tests to add transaction
+- better coverage
+- add fields and deleted
+- implement REST API - update DataLayer
+- add asset test and fix datasource and municipality test
+- update AccountMenu component
+- add .js extension to all DataLayer imports
+- Add Municipalities on frontend
+- int: api url parametrization
+- crud asset
+- add CrudView component and update DataSources page
+- update PVDataSelect to use ApiService from context
+- implement dataLayer backend unit test
+- add lint-staged configuration for pre-commit checks
+- implement REST API - list dataLayers
+- implement REST API - get dataLayer by id
+- implement role-based rendering for sidebar items
+- change docker image to nginxinc/nginx-unprivileged
+- update postgres volume to use named volume
+- add models and create BBDD assets
+- fix datasourceroute test
+- Create DataLayer rest api implementation
+- clean up IDE configuration files
+- Clean replace-tokens script on make file. Delete unused replace-tokens files and change the Readme to use Makefile
+- clean dist/index.js file exists check in Backend/Dockerfile
+- change API_URL const by config.apiBaseUrl
+- add env_file to backend docker to use .env variables
+- change test scripts on makefile to run tests instead of coverage. Create clean scripts to delete node_modules
+- add --watch on backend tests to avoid user control on cmd
+- add configuration using setup.json
+- remove unused DataService component
+- modify PVAutocomplete to show chips outside
+- clean up unused eslint rules
+- change backend local url to production url
+- add datasource name unique validation
+- implement PVAutocomplete and PVDataSelect with react hook form
+- int environment - update ingress annotations
+- int environment - update frontend service port
+- int environment - replace values on backend dockerfile
+- int environment - fix replace tokens pattern
+- int environment - replace values on backend dockerfile
+- clear unused db_database on .env.example
+- Add test folders on gitignore
+- change default make task
+- int environment - fix create storage secret
+- int environment - add env DB_DIALECT to backend
+- update dev in package json
+- update api documentation
+- fix DataSources lint error
+- fix lint errors
+- simplify getListAct logic and update tests
+- int environment - add env DB_DIALECT to backend
+- int environment - fix statefulSet yaml
+- int environment - add envFrom to backend
+- int environment - fix configMap
+- int environment - fix dockerfile .env copy
+- int environment - deploy parametrization
+- add env configuration on .env.example file
+- clear unused script on package.json
+- add  ApiServiceContext
+- add i18n sync check and pre-commit hook
+- update package.json and remove duplicate docker-compose file
+- Add token replacement script and configuration values
+- add disableColumnMenu to table columns
+- add update call and fix associations errors
+- update list rendering
+- implement PVDataSelect and PVAutocomplete
+- add data-testid to Sidebar
+- update PVSnackbar component
+- copy .env.example to .env before run test on pipeline
+- add search with filters
+- :memo: update contributors, package.json and README.md
+- add unit tests for updateDataSource controller and route
+- rest api implementation - update dataSource
+- add specific exclusions for code duplication in migrations
+- delete commented out code
+- implement new datasources endpoint getDataSource by name
+- remove duplicated lines at schemas #15752
+- merge P&V-DAT-01
+- streamline foreign key constraint definitions #15752
+- add jwt secret
+- Change routes test
+- Permissions control api calls
+- :memo: add changelog
+- deploy for INT environment - fix services name
+- deploy for INT environment - add config and ingress tasks
+- deploy for INT environment - fix tag names
+- deploy for INT environment - reorder tasks
+- deploy for INT environment
+- add Makefile with front/back tests and API doc generation
+- deploy for INT environment - add toolbox tf parameters
+- deploy for INT environment - add acr-secret creation
+- deploy for INT environment - remove apply pvc file task
+- deploy for INT environment - move deploy files
+- deploy for INT environment
+- build and push for INT environment
+- add Docker support with Dockerfiles and docker-compose #13148
+
+## PR Merge
+- feat(docs): update installation instructions to use make for generating .env...- Datalayer backend- P&V Deploy- Add Municipalities- fix: update import paths to include file js extensions for consistency- fix: add types in devdependencies- merge SEC03 into main- Add Municipalities tests and update documentation in Readme- fix: remove json files types from lint-staged configuration- Merge main into MUN02- Add Municipalities in frontend- Fix linter/eslint erros & tsconfig files- Add and update tests for Data Source- P&V Add DataSources- Dockerized Build & Azure Infra Updates- PVDataSelect (generic component with data access)- merge MUN02 to main- fix(locales): add delete success message to locale files- Fix the readme.md file- merger Filter-data into main- Add Data Source Automated tests- fix (CI): fix sonarqube issues- docs(global): :memo: add changelog
+
+
+# Changelog from D03.04.May to D03.04.Jun
  
 ## fix
 - fix backend build
@@ -220,31 +407,6 @@
 - added properties to sonar config
 
 
-# Changelog from D03.04.Mar to D03.04.Apr (2025-04-02)
- 
-## feat
-- refactor pipelines
-- :hammer: Include a global as scopte
-- :construction_worker: Add backend as workspace in global package.json
-- export API documentation as an artifact
-- lot5 repo sync pipeline
-- Update README to include environment variable configuration for backend and frontend
-
-## PR Merge
-- ci(qa): refactor pipelines- Linter errors and README- ci(pipeline): export API documentation as an artifact- Renamed tol5 to lot5- Update EU LDT Play and Visualise - Repo Mirror to Lot5.yml- Updated EU LDT Play and Visualise - Repo Mirror to Lot5.yml- CI(QA): lot5 repo sync pipeline
-
-## refactor
-- :zap: Update title dynamically and enhance language default handling
-- :recycle: Improove plugin use and configuration #12063
-
-## fix
-- :art: Fix sonar error with a error don't responsed
-- :art: Fix linter configuration with unussed vars
-
-## file_changes
-- Renamed tol5 to lot5- Deleted EU LDT Play and Visualise - Repo Mirror to Lot5.yml- Added EU LDT Play and Visualise - Repo Mirror to Lot5.yml- Renamed EU LDT AI Notebook - Repo Mirror to Lot5.yml to EU LDT Play and Visualise - Repo Mirror to Lot5.yml
-
-
 # Changelog from Initial Commit to D03.04.Mar (2025-03-05)
  
 ## refactor
@@ -366,6 +528,7 @@
 - :busts_in_silhouette: Add CONTRIBUTORS #11915
 - :page_facing_up: Add LICENSE #10432
 - Add .gitignore
+
 
 
 

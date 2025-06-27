@@ -1,0 +1,183 @@
+import { DataLayer } from '@models/dataLayer.model.js';
+import { DatalayerScope } from '../models/dataLayerScope.model.js';
+import { DataLayerBody } from '../types/dataLayer.types.js';
+import { DataLayerWithScope } from '../types/dataLayerScope.type.js';
+import { buildQuery } from '../utils/buildQueryFilter.js';
+import { toDataLayerResponse } from '../utils/datalayer.mapper.js';
+
+export async function createDataLayerService(body: DataLayerBody) {
+  const transaction = await DataLayer.sequelize!.transaction();
+
+  try {
+    const scope = await DatalayerScope.create(
+      {
+        scope_type: body.scope.type,
+        municipality_id: body.scope.municipality,
+      },
+      { transaction }
+    );
+
+    const dataLayer = await DataLayer.create(
+      {
+        name: body.name,
+        datasource_id: body.dataSource,
+        owner_id: body.owner,
+        scope_id: scope.dataValues.id,
+        type: body.type,
+        configuration: body.configuration,
+      },
+      { transaction }
+    );
+
+    await transaction.commit();
+
+    return toDataLayerResponse(dataLayer, scope);
+  } catch (error) {
+    await transaction.rollback();
+    throw error;
+  }
+}
+
+export async function getDataLayerByIdService(dataLayerId: string) {
+  if (!dataLayerId) {
+    throw new Error('dataLayerId is required');
+  }
+
+  const dataLayer = (await DataLayer.findByPk(dataLayerId, {
+    include: [{ model: DatalayerScope, as: 'scope' }],
+  })) as DataLayerWithScope;
+
+  if (!dataLayer) {
+    return null;
+  }
+
+  return toDataLayerResponse(dataLayer, dataLayer.scope);
+}
+
+export async function listDataLayersService(filters: any) {
+  const filter = buildQuery(filters, DataLayer);
+
+  const dataLayers = (await DataLayer.findAll({
+    where: filter,
+    include: [
+      {
+        model: DatalayerScope,
+        as: 'scope',
+      },
+    ],
+  })) as DataLayerWithScope[];
+
+  if (!dataLayers || dataLayers.length === 0) {
+    return [];
+  }
+
+  return dataLayers.map((dataLayer) =>
+    toDataLayerResponse(dataLayer, dataLayer.scope)
+  );
+}
+
+function buildUpdateData(body: DataLayerBody): Partial<DataLayer> {
+  const updateData: Partial<DataLayer> = {};
+
+  if (body.name) updateData.name = body.name;
+  if (body.owner) updateData.owner_id = body.owner;
+  if (body.dataSource) updateData.datasource_id = body.dataSource;
+  if (body.type) updateData.type = body.type;
+  if (body.configuration) updateData.configuration = body.configuration;
+
+  return updateData;
+}
+
+export async function updateDataLayerService(
+  dataLayerId: string,
+  body: DataLayerBody
+) {
+  const t = await DataLayer.sequelize?.transaction();
+
+  try {
+    const dataLayer = await DataLayer.findByPk(dataLayerId, {
+      include: [{ model: DatalayerScope, as: 'scope' }],
+      transaction: t,
+    });
+
+    if (!dataLayer) {
+      await t?.rollback();
+      throw new Error('DataLayer not found');
+    }
+
+    const updateData = buildUpdateData(body);
+
+    await dataLayer.update(updateData, { transaction: t });
+
+    if (body.scope) {
+      const scope = await DatalayerScope.findByPk(dataLayer.scope_id, {
+        transaction: t,
+      });
+
+      if (scope) {
+        await scope.update(
+          {
+            scope_type: body.scope.type,
+            municipality_id: body.scope.municipality,
+          },
+          { transaction: t }
+        );
+      } else {
+        if (!body.scope?.municipality) {
+          throw new Error('Municipality is required');
+        }
+
+        const newScope = await DatalayerScope.create(
+          {
+            scope_type: body.scope.type,
+            municipality_id: body.scope.municipality,
+          },
+          { transaction: t }
+        );
+
+        await dataLayer.update(
+          { scope_id: newScope.dataValues.id },
+          { transaction: t }
+        );
+      }
+    }
+
+    await t?.commit();
+
+    return getDataLayerByIdService(dataLayerId);
+  } catch (err) {
+    await t?.rollback();
+    throw new Error(
+      `Failed to update data layer: ${err instanceof Error ? err.message : String(err)}`
+    );
+  }
+}
+
+export async function deleteDataLayerService(dataLayerId: string) {
+  if (!dataLayerId) {
+    throw new Error('dataLayerId is required');
+  }
+
+  const t = await DataLayer.sequelize?.transaction();
+  try {
+    const dataLayer = (await DataLayer.findByPk(dataLayerId, {
+      include: [{ model: DatalayerScope, as: 'scope' }],
+    })) as DataLayerWithScope;
+
+    if (!dataLayer) {
+      await t?.rollback();
+      throw new Error('DataLayer not found');
+    }
+
+    await dataLayer.destroy({ transaction: t });
+    await dataLayer.scope.destroy({ transaction: t });
+
+    await t?.commit();
+    return true;
+  } catch (error) {
+    await t?.rollback();
+    throw new Error(
+      `Failed to delete data layer: ${error instanceof Error ? error.message : String(error)}`
+    );
+  }
+}

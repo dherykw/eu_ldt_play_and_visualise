@@ -1,0 +1,174 @@
+import {
+  createDataLayerService,
+  deleteDataLayerService,
+  getDataLayerByIdService,
+  listDataLayersService,
+  updateDataLayerService,
+} from '@services/dataLayer.service.js';
+import { FastifyReply, FastifyRequest } from 'fastify';
+import { constants as HTTP_CONSTANTS } from 'http2';
+import { DataLayerBody, DataLayerParams } from '../types/dataLayer.types.js';
+import { FilterRoute } from '../types/filter.type.js';
+import { sanitizeResponse } from '../utils/sanitizeResponse.js';
+
+export const createDataLayer = async (
+  req: FastifyRequest<{ Body: DataLayerBody }>,
+  res: FastifyReply
+): Promise<void> => {
+  try {
+    if (!req.body) {
+      res.status(400).send({ error: 'Request body is required' });
+      return;
+    }
+
+    const createdLayer = await createDataLayerService(req.body);
+
+    res
+      .status(HTTP_CONSTANTS.HTTP_STATUS_CREATED)
+      .send(sanitizeResponse(createdLayer));
+  } catch (error) {
+    const errorMessage =
+      error instanceof Error ? error.message : 'Unknown error';
+    res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
+      error: 'Error creating data layer',
+      details: errorMessage,
+    });
+  }
+};
+
+export const getDataLayerById = async (
+  req: FastifyRequest<{ Params: DataLayerParams }>,
+  res: FastifyReply
+): Promise<void> => {
+  try {
+    const { dataLayerId } = req.params;
+
+    if (!dataLayerId) {
+      return res
+        .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
+        .send({ error: 'dataLayerId is required' });
+    }
+
+    const dataLayer = await getDataLayerByIdService(dataLayerId);
+
+    if (!dataLayer) {
+      return res
+        .status(HTTP_CONSTANTS.HTTP_STATUS_NOT_FOUND)
+        .send({ error: 'Data layer not found' });
+    }
+
+    return res
+      .status(HTTP_CONSTANTS.HTTP_STATUS_CREATED)
+      .send(sanitizeResponse(dataLayer));
+  } catch (error) {
+    return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
+      error: 'Error retrieving data layer',
+      details: error instanceof Error ? error.message : 'Unknown error',
+    });
+  }
+};
+
+export const listDataLayers = async (
+  req: FastifyRequest<FilterRoute>,
+  res: FastifyReply
+): Promise<void> => {
+  try {
+    let filters: any[] = [];
+
+    if (req.query.filters) {
+      try {
+        filters = JSON.parse(req.query.filters);
+      } catch (error) {
+        return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+          error: 'Invalid filters format',
+          details: error instanceof Error ? error.message : 'Unknown error',
+        });
+      }
+    }
+
+    const responses = await listDataLayersService(filters);
+    return res
+      .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
+      .send(sanitizeResponse(responses));
+  } catch (error) {
+    return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
+      error: 'Error listing data layers',
+      details: error instanceof Error ? error.message : 'Unknown error',
+    });
+  }
+};
+
+export const updateDataLayer = async (
+  req: FastifyRequest<{ Params: DataLayerParams; Body: DataLayerBody }>,
+  res: FastifyReply
+): Promise<void> => {
+  try {
+    const { dataLayerId } = req.params;
+
+    if (!dataLayerId) {
+      return res
+        .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
+        .send({ error: 'dataLayerId is required' });
+    }
+
+    if (!req.body) {
+      return res
+        .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
+        .send({ error: 'Request body is required' });
+    }
+
+    const updatedDataLayer = await updateDataLayerService(
+      dataLayerId,
+      req.body
+    );
+
+    if (!updatedDataLayer) {
+      return res.status(HTTP_CONSTANTS.HTTP_STATUS_NOT_FOUND).send({
+        error: 'DataLayer not found',
+      });
+    }
+
+    return res
+      .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
+      .send(sanitizeResponse(updatedDataLayer));
+  } catch (error) {
+    const errorMessage =
+      error instanceof Error ? error.message : 'Unknown error';
+    return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
+      error: 'Error updating data layer',
+      details: errorMessage,
+    });
+  }
+};
+
+export const deleteDataLayer = async (
+  req: FastifyRequest<{ Params: DataLayerParams }>,
+  res: FastifyReply
+): Promise<void> => {
+  const { dataLayerId } = req.params;
+
+  if (!dataLayerId) {
+    return res
+      .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
+      .send({ error: 'dataLayerId is required' });
+  }
+
+  try {
+    const result = await deleteDataLayerService(dataLayerId);
+
+    if (!result) {
+      return res
+        .status(HTTP_CONSTANTS.HTTP_STATUS_NOT_FOUND)
+        .send({ error: 'Data layer not found' });
+    }
+
+    return res.status(HTTP_CONSTANTS.HTTP_STATUS_NO_CONTENT).send();
+  } catch (error) {
+    const errorMessage =
+      error instanceof Error ? error.message : 'Unknown error';
+    return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
+      error: 'Error deleting data layer',
+      details: errorMessage,
+    });
+  }
+};

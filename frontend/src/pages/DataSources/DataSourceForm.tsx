@@ -170,8 +170,12 @@ function DataSourceForm({
             rules={{
               required: t('common.required_field'),
               validate: async (value) => {
-                const isUnique = await validator(value);
-                return isUnique || t(`${DATA_SOURCES_PREFIX}.errors.nameExists`);
+                try {
+                  const isUnique = await validator(value);
+                  return isUnique || t(`${DATA_SOURCES_PREFIX}.errors.nameExists`);
+                } catch (error) {
+                  return t('common.apiError');
+                }
               },
             }}
             muiProps={{

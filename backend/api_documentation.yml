@@ -782,6 +782,87 @@ paths:
                 type: string
             required:
               - error
+  /api/municipalities/name/{name}:
+    get:
+      summary: Get municipality by name
+      description: Returns a single municipality by its name
+      tags:
+        - Municipalities
+      parameters:
+        - type: string
+          required: true
+          in: path
+          name: name
+      responses:
+        '200':
+          description: Default Response
+          schema:
+            type: array
+            items:
+              type: object
+              description: Municipality information
+              properties:
+                id:
+                  type: string
+                  format: uuid
+                name:
+                  type: string
+                region:
+                  type: string
+                geographicalBoundary:
+                  type: object
+                  properties:
+                    minLatitude:
+                      type: number
+                    minLongitude:
+                      type: number
+                    maxLatitude:
+                      type: number
+                    maxLongitude:
+                      type: number
+                dataSources:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                        format: uuid
+                      name:
+                        type: string
+        '400':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+        '404':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+        '500':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
   /api/users/cookiePolicy:
     post:
       summary: Saves the cookie policies accepted by the user

@@ -1,6 +1,6 @@
 import { DataSource } from '@models/dataSource.model.js';
 import { Municipality } from '@models/municipality.model.js';
-import { Op } from 'sequelize';
+import { col, fn, Op, where } from 'sequelize';
 import { MunicipalityBody } from '../types/municipality.types.js';
 import { buildQuery } from '../utils/buildQueryFilter.js';
 
@@ -117,17 +117,37 @@ export async function updateMunicipality(
 
   await municipality.save({ transaction });
 
-  if (body.dataSources && body.dataSources.length > 0) {
-    const datasourceInstances = await DataSource.findAll({
-      where: {
-        id: {
-          [Op.in]: body.dataSources.map((id) => id.trim()),
+  if (body.dataSources !== undefined) {
+    if (body.dataSources.length > 0) {
+      const datasourceInstances = await DataSource.findAll({
+        where: {
+          id: {
+            [Op.in]: body.dataSources.map((id) => id.trim()),
+          },
         },
-      },
-    });
-
-    await municipality.setDataSources(datasourceInstances, { transaction });
+      });
+      await municipality.setDataSources(datasourceInstances, { transaction });
+    } else {
+      // If dataSources is an empty array, clear all associations
+      await municipality.setDataSources([], { transaction });
+    }
   }
 
   return findMunicipalityById(municipalityId);
+}
+
+export async function findMunicipalityByNameService(
+  name: string
+): Promise<Municipality | null> {
+  if (!name) {
+    throw new Error('Name is required');
+  }
+
+  const municipality = await Municipality.findOne({
+    where: where(fn('unaccent', col('name')), {
+      [Op.iLike]: fn('unaccent', name),
+    }),
+  });
+
+  return municipality;
 }

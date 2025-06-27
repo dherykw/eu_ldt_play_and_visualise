@@ -21,6 +21,8 @@
       "load_error": "Fehler beim Laden der Datenquellen",
       "mutate_error": "Fehler beim Speichern der Datenquelle",
       "delete_error": "Fehler beim Löschen der Datenquelle",
+      "delete_title": "Datenquelle löschen",
+      "delete_body": "Sind Sie sicher, dass Sie diese Datenquelle löschen möchten?",
       "errors": {
         "nameExists": "Datenquellenname existiert bereits"
       },
@@ -68,10 +70,15 @@
       "load_error": "Fehler beim Laden der Gemeinden",
       "mutate_error": "Fehler beim Speichern der Gemeinde",
       "delete_error": "Fehler beim Löschen der Gemeinde",
+      "delete_title": "Gemeinde löschen",
+      "delete_body": "Sind Sie sicher, dass Sie diese Gemeinde löschen möchten?",
+      "errors": {
+        "nameExists": "Gemeindename existiert bereits"
+      },
       "sections": {
         "municipalityInformation": "Gemeindeinformationen",
         "geographicalBoundary": "Geografische Grenze",
-        "associatedDataSources": "Zugehörige Datenquellen"
+        "associatedDataSources": "Datenquellen"
       },
       "placeholders": {
         "name": "Gemeindename eingeben",
@@ -94,6 +101,9 @@
           "maxLongitude": "Max. Länge"
         },
         "dataSources": "Datenquellen"
+      },
+      "confirmation": {
+        "dataSourcesModified": "Datenquellen wurden geändert. Möchten Sie die Änderungen speichern?"
       }
     }
   },
@@ -122,8 +132,6 @@
     }
   },
   "delete": {
-    "title": "Löschbestätigung",
-    "body": "Sind Sie sicher, dass Sie dies löschen möchten?",
     "buttons": {
       "confirm": "Ja, löschen"
     }
@@ -136,6 +144,11 @@
     "required_field": "Dieses Feld ist erforderlich",
     "irreversible": "Diese Aktion ist irreversibel",
     "invalidUrl": "Ungültige URL",
-    "invalid": "Ungültiger Wert"
+    "invalid": "Ungültiger Wert",
+    "max_must_be_greater_than_min": "Maximum muss größer sein als Minimum",
+    "allSelected": "Alle Optionen ausgewählt",
+    "noOptions": "Keine weiteren Optionen",
+    "apiError": "Ein API-Fehler ist aufgetreten. Bitte versuchen Sie es später erneut.",
+    "confirmation": "Bestätigung"
   }
 }

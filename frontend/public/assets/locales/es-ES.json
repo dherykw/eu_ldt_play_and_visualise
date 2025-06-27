@@ -21,6 +21,8 @@
       "load_error": "Error al cargar las fuentes de datos",
       "mutate_error": "Error al guardar la fuente de datos",
       "delete_error": "Error al eliminar la fuente de datos",
+      "delete_title": "Eliminar fuente de datos",
+      "delete_body": "¿Estás seguro de que quieres eliminar esta fuente de datos?",
       "errors": {
         "nameExists": "El nombre de la fuente de datos ya existe"
       },
@@ -68,10 +70,15 @@
       "load_error": "Error al cargar los Municipios",
       "mutate_error": "Error al guardar el Municipio",
       "delete_error": "Error al eliminar el Municipio",
+      "delete_title": "Eliminar Municipio",
+      "delete_body": "¿Estás seguro de que quieres eliminar este Municipio?",
+      "errors": {
+        "nameExists": "El nombre del municipio ya existe"
+      },
       "sections": {
         "municipalityInformation": "Información del Municipio",
         "geographicalBoundary": "Límite Geográfico",
-        "associatedDataSources": "Fuentes de Datos Asociadas"
+        "associatedDataSources": "Fuentes de Datos"
       },
       "placeholders": {
         "name": "Ingrese el nombre del municipio",
@@ -94,6 +101,9 @@
           "maxLongitude": "Longitud Máx."
         },
         "dataSources": "Fuentes de Datos"
+      },
+      "confirmation": {
+        "dataSourcesModified": "Las fuentes de datos han sido modificadas. ¿Desea guardar los cambios?"
       }
     }
   },
@@ -122,8 +132,6 @@
     }
   },
   "delete": {
-    "title": "Confirmación de eliminación",
-    "body": "¿Estás seguro de que quieres eliminar esto?",
     "buttons": {
       "confirm": "Sí, eliminar"
     }
@@ -136,6 +144,11 @@
     "required_field": "Este campo es obligatorio",
     "irreversible": "Esta acción es irreversible",
     "invalidUrl": "URL no válida",
-    "invalid": "Valor no válido"
+    "invalid": "Valor no válido",
+    "max_must_be_greater_than_min": "Máximo debe ser mayor que mínimo",
+    "allSelected": "Todas las opciones seleccionadas",
+    "noOptions": "No hay más opciones",
+    "apiError": "Ha ocurrido un error de API. Por favor, inténtelo de nuevo más tarde.",
+    "confirmation": "Confirmación"
   }
 }

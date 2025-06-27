@@ -1,0 +1,24 @@
+import { FastifyInstance } from 'fastify';
+import { assetsRoutes } from './asset.routes.js';
+import { authRoutes } from './auth.routes.js';
+import { CookiesPolicyRoutes } from './cookies-policy.routes.js';
+import { CookiesRoutes } from './cookies.routes.js';
+import { datasourceRoutes } from './datasource.routes.js';
+import { healthCheckRoutes } from './health-check.routes.js';
+import { municipalitiesRoutes } from './municipality.routes.js';
+
+export async function registerRoutes(server: FastifyInstance) {
+  const routes = [
+    authRoutes,
+    healthCheckRoutes,
+    municipalitiesRoutes,
+    CookiesPolicyRoutes,
+    CookiesRoutes,
+    datasourceRoutes,
+    assetsRoutes,
+  ];
+
+  routes.forEach((route) => {
+    server.register(route, { prefix: '/api' });
+  });
+}

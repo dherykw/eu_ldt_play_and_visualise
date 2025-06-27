@@ -177,3 +177,25 @@ export const updateMunicipalitySchema: FastifySchema = {
     500: errorResponseSchema,
   },
 };
+
+export const getMunicipalityByNameSchema: FastifySchema = {
+  tags: ['Municipalities'],
+  summary: 'Get municipality by name',
+  description: 'Returns a single municipality by its name',
+  params: {
+    type: 'object',
+    required: ['name'],
+    properties: {
+      name: { type: 'string' },
+    },
+  },
+  response: {
+    200: {
+      type: 'array',
+      items: municipalityItemSchema,
+    },
+    400: errorResponseSchema,
+    404: errorResponseSchema,
+    500: errorResponseSchema,
+  },
+};

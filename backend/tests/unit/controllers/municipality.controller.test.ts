@@ -2,26 +2,29 @@ import { FastifyReply, FastifyRequest } from 'fastify';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { updateAsset } from '../../../src/controllers/asset.controller';
 import {
+  insertMunicipalityBBDD,
+  listMunicipalities,
+  findMunicipalityById,
+  findMunicipalityByNameService,
+  deleteMunicipality,
+  updateMunicipality,
+} from '../../../src/services/municipality.service';
+import {
   deleteMunicipalityById,
   getAllMunicipalities,
   getMunicipalityById,
+  getMunicipalityByName,
   insertMunicipality,
   updateMunicipalityById,
 } from '../../../src/controllers/municipality.controller';
-import { Municipality } from '../../../src/models/municipality.model';
-import { authProvider } from '../../../src/providers/provider-resolver';
-import { getAssetByDataId } from '../../../src/services/asset.service';
-import {
-  deleteMunicipality,
-  findMunicipalityById,
-  insertMunicipalityBBDD,
-  listMunicipalities,
-  updateMunicipality,
-} from '../../../src/services/municipality.service';
 import {
   MunicipalityBody,
   MunicipalityParams,
 } from '../../../src/types/municipality.types';
+import { Municipality } from '../../../src/models/municipality.model';
+import { authProvider } from '../../../src/providers/provider-resolver';
+import { getAssetByDataId } from '../../../src/services/asset.service';
+
 import { FAKE_TOKEN } from '../../constants';
 
 const fakeToken = FAKE_TOKEN;
@@ -32,6 +35,7 @@ vi.mock('../../../src/services/municipality.service', () => ({
   findMunicipalityById: vi.fn(),
   deleteMunicipality: vi.fn(),
   updateMunicipality: vi.fn(),
+  findMunicipalityByNameService: vi.fn(),
 }));
 
 vi.mock('../../../src/services/asset.service', () => ({
@@ -793,6 +797,95 @@ describe('municipalityController', () => {
     expect(reply.status).toHaveBeenCalledWith(500);
     expect(reply.send).toHaveBeenCalledWith({
       error: 'Error updating municipality',
+      details: 'DB error',
+    });
+  });
+});
+
+describe('getMunicipalityByName', () => {
+  let mockRequest: FastifyRequest<{ Params: { name: string } }>;
+  let mockReply: FastifyReply;
+
+  beforeEach(() => {
+    vi.resetAllMocks();
+
+    mockReply = {
+      status: vi.fn().mockReturnThis(),
+      send: vi.fn(),
+    } as unknown as FastifyReply;
+
+    mockRequest = {
+      params: { name: '' },
+    } as FastifyRequest<{ Params: { name: string } }>;
+  });
+
+  test('should return municipality with status 200 if found', async () => {
+    const mockMunicipality = {
+      dataValues: {
+        id: '550e8400-e29b-41d4-a716-446655440000',
+        name: 'Test Municipality',
+        region: 'Test Region',
+        minLatitude: 10,
+        minLongitude: 20,
+        maxLatitude: 30,
+        maxLongitude: 40,
+        DataSources: ['Source1', 'Source2'],
+      },
+    };
+
+    mockRequest.params.name = 'Test Municipality';
+    vi.mocked(findMunicipalityByNameService).mockResolvedValue(
+      mockMunicipality
+    );
+
+    await getMunicipalityByName(mockRequest, mockReply);
+
+    expect(findMunicipalityByNameService).toHaveBeenCalledWith(
+      'Test Municipality'
+    );
+    expect(mockReply.status).toHaveBeenCalledWith(200);
+    expect(mockReply.send).toHaveBeenCalledWith([mockMunicipality]);
+  });
+
+  test('should return empty array with status 200 if municipality not found', async () => {
+    mockRequest.params.name = 'Nonexistent Municipality';
+    vi.mocked(findMunicipalityByNameService).mockResolvedValue(null);
+
+    await getMunicipalityByName(mockRequest, mockReply);
+
+    expect(findMunicipalityByNameService).toHaveBeenCalledWith(
+      'Nonexistent Municipality'
+    );
+    expect(mockReply.status).toHaveBeenCalledWith(200);
+    expect(mockReply.send).toHaveBeenCalledWith([]);
+  });
+
+  test('should return status 400 if name is not provided', async () => {
+    mockRequest.params.name = '';
+
+    await getMunicipalityByName(mockRequest, mockReply);
+
+    expect(findMunicipalityByNameService).not.toHaveBeenCalled();
+    expect(mockReply.status).toHaveBeenCalledWith(400);
+    expect(mockReply.send).toHaveBeenCalledWith({
+      error: 'Name is required',
+    });
+  });
+
+  test('should return status 500 if service throws error', async () => {
+    mockRequest.params.name = 'Test Municipality';
+    vi.mocked(findMunicipalityByNameService).mockRejectedValue(
+      new Error('DB error')
+    );
+
+    await getMunicipalityByName(mockRequest, mockReply);
+
+    expect(findMunicipalityByNameService).toHaveBeenCalledWith(
+      'Test Municipality'
+    );
+    expect(mockReply.status).toHaveBeenCalledWith(500);
+    expect(mockReply.send).toHaveBeenCalledWith({
+      error: 'Error fetching municipality by name',
       details: 'DB error',
     });
   });

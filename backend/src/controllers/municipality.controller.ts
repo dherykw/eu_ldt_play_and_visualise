@@ -6,6 +6,7 @@ import { authProvider } from '../providers/provider-resolver.js';
 import {
   deleteMunicipality,
   findMunicipalityById,
+  findMunicipalityByNameService,
   insertMunicipalityBBDD,
   listMunicipalities,
   updateMunicipality,
@@ -112,7 +113,7 @@ export const insertMunicipality = async (
     );
 
     const assetBody: AssetBody = {
-      name: 'Prueba',
+      name: request.body.name,
       type: AssetsType.MUNICIPALITY,
       owner: userInfo.sub,
       data_id: response.id,
@@ -341,6 +342,32 @@ export const updateMunicipalityById = async (
     await t!.rollback();
     return reply.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
       error: 'Error updating municipality',
+      details: error instanceof Error ? error.message : 'Unknown error',
+    });
+  }
+};
+
+export const getMunicipalityByName = async (
+  request: FastifyRequest<{ Params: { name: string } }>,
+  reply: FastifyReply
+): Promise<void> => {
+  try {
+    const { name } = request.params;
+
+    if (!name) {
+      return reply.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+        error: 'Name is required',
+      });
+    }
+
+    const municipality = await findMunicipalityByNameService(name);
+
+    return reply
+      .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
+      .send(municipality ? [municipality] : []);
+  } catch (error) {
+    return reply.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
+      error: 'Error fetching municipality by name',
       details: error instanceof Error ? error.message : 'Unknown error',
     });
   }

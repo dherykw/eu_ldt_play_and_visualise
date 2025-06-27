@@ -1,7 +1,7 @@
 import { setupDB } from './db.js';
 
-function config(): void {
-  setupDB();
+function config(): Promise<void> {
+  return setupDB();
 }
 
 export default config;

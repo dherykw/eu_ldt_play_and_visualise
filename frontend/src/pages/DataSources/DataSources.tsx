@@ -349,8 +349,8 @@ const DataSources = function DataSourcesComponent(): ReactElement {
     },
     text: {
       domain: DOMAIN,
-      deleteTitle: t('delete.title'),
-      deleteBody: t('delete.body'),
+      deleteTitle: t(`${domainKey}.delete_title`),
+      deleteBody: t(`${domainKey}.delete_body`),
     },
     t,
   };

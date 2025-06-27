@@ -4,6 +4,7 @@ import {
   DialogContent,
   DialogContentText,
   DialogTitle,
+  Box,
 } from '@mui/material';
 import Button from '@mui/material/Button';
 import { ReactNode } from 'react';
@@ -23,9 +24,18 @@ interface Props {
   buttons: ButtonConfig[];
   width?: string | number;
   height?: string | number;
+  dialogIcon?: ReactNode;
 }
 
-const PVDialog = function pvDialog({ open, title, content, buttons, width, height }: Props) {
+const PVDialog = function pvDialog({
+  open,
+  title,
+  content,
+  buttons,
+  width,
+  height,
+  dialogIcon,
+}: Props) {
   const allButtons = [...buttons];
 
   return (
@@ -39,7 +49,12 @@ const PVDialog = function pvDialog({ open, title, content, buttons, width, heigh
         },
       }}
     >
-      <DialogTitle id="responsive-dialog-title">{title}</DialogTitle>
+      <DialogTitle id="responsive-dialog-title">
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+          {dialogIcon && dialogIcon}
+          {title}
+        </Box>
+      </DialogTitle>
       <DialogContent>
         <DialogContentText>{content}</DialogContentText>
       </DialogContent>
@@ -64,6 +79,7 @@ const PVDialog = function pvDialog({ open, title, content, buttons, width, heigh
 PVDialog.defaultProps = {
   width: 'auto',
   height: 'auto',
+  dialogIcon: null,
 };
 
 export default PVDialog;

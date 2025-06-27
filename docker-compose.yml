@@ -20,6 +20,7 @@ services:
       - postgres
     ports:
       - "3000:3000"
+    restart: unless-stopped
   play_and_visualise_frontend:
     build:
       context: ./frontend

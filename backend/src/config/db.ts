@@ -1,7 +1,7 @@
+import { initializeModels } from '@models/index.js';
 import dotenv from 'dotenv';
 import pg from 'pg';
 import { Dialect, Sequelize } from 'sequelize';
-import { initializeModels } from '@models/index.js';
 import { initializeUmzug } from './umzug.js';
 
 dotenv.config();
@@ -60,12 +60,15 @@ async function ensureDatabaseExists() {
     });
     await clientNew.connect();
     await clientNew.query(`CREATE EXTENSION IF NOT EXISTS "uuid-ossp";`);
-    // eslint-disable-next-line no-console
-    console.log('UUID extension created successfully.');
+
     await clientNew.end();
   } catch (error) {
+    const errorMsg = error instanceof Error ? error.message : String(error);
     // eslint-disable-next-line no-console
-    console.error('Error while verifying/creating the database:', error);
+    console.error(
+      `❌ Failed to verify/create database "${process.env.DB_NAME}": ${errorMsg}`
+    );
+    throw error;
   } finally {
     await client.end();
   }
@@ -86,34 +89,20 @@ export async function setupDB(): Promise<void> {
 
   const { runMigrations } = initializeUmzug(sequelize);
 
-  await sequelize
-    .authenticate()
-    .then(async () => {
-      // eslint-disable-next-line no-console
-      console.log('Database Connection has been established successfully.');
+  try {
+    await sequelize.authenticate();
+    // eslint-disable-next-line no-console
+    console.log('Database Connection has been established successfully.');
 
-      // Inicializar todos los modelos
-      initializeModels(sequelize);
-
-      // Ejecutar migraciones
-      await runMigrations();
-
-      // Sincronizar modelos con la base de datos
-      await sequelize
-        .sync({ force: false })
-        .then(() => {
-          // eslint-disable-next-line no-console
-          console.log('Models synchronized successfully.');
-        })
-        .catch((err: any) => {
-          // eslint-disable-next-line no-console
-          console.error('Error synchronizing models:', err);
-          return err;
-        });
-    })
-    .catch((err: any) => {
-      // eslint-disable-next-line no-console
-      console.error('Unable to connect to the database:', err);
-      return err;
-    });
+    initializeModels(sequelize);
+    await runMigrations();
+    await sequelize.sync({ force: false });
+    // eslint-disable-next-line no-console
+    console.log('Models synchronized successfully.');
+  } catch (err) {
+    const errorMsg = err instanceof Error ? err.message : String(err);
+    // eslint-disable-next-line no-console
+    console.error(`Failed to set up database connection: ${errorMsg}`);
+    throw err;
+  }
 }

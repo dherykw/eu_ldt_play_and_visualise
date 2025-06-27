@@ -1,6 +1,6 @@
 import SequelizePkg, { Optional } from 'sequelize';
-import { BaseModel } from './base.model';
-import { commonsFields } from '../types/models.type';
+import { commonsFields } from '../types/models.type.js';
+import { BaseModel } from './base.model.js';
 
 const { DataTypes } = SequelizePkg;
 

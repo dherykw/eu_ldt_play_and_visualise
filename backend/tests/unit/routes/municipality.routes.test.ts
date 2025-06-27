@@ -1,9 +1,9 @@
 import Fastify from 'fastify';
-import { vi, describe, test, expect, beforeEach } from 'vitest';
-import { municipalitiesRoutes } from '../../../src/routes/municipality.routes';
+import { beforeEach, describe, expect, test, vi } from 'vitest';
 import * as controller from '../../../src/controllers/municipality.controller';
-import { authProvider } from '../../../src/providers/provider-resolver';
 import authPlugin from '../../../src/plugins/auth';
+import { authProvider } from '../../../src/providers/provider-resolver';
+import { municipalitiesRoutes } from '../../../src/routes/municipality.routes';
 
 describe('municipalityRoutes', () => {
   let server: ReturnType<typeof Fastify>;

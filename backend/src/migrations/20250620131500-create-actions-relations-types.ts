@@ -1,11 +1,11 @@
 import { QueryInterface } from 'sequelize';
-import { ActionType, RelationType } from '../types/asset.type';
+import { ActionType, RelationType } from '../types/asset.type.js';
 import {
   addAssetsChangesActionConstraint,
   addAssetsLineagesRelationConstraint,
   createActionsTypeTable,
   createRelationsTypeTable,
-} from '../utils/assetMigrationsUtils';
+} from '../utils/assetMigrationsUtils.js';
 
 export const up = async ({ context }: { context: QueryInterface }) => {
   await context.removeConstraint('assets_changes', 'fk_assets_changes_action');

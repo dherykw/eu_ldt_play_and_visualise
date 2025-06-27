@@ -57,6 +57,7 @@ jobs:
       - script: |
           cd backend
           cp .env.example .env
+          npm run build
           npm run tests
 
   - job: SecretsCheck
@@ -85,6 +86,9 @@ jobs:
         displayName: "Install tool dependencies"
       - script: |
           npm install --save-dev jest-environment-jsdom
+          npm run build --workspace=frontend
+        displayName: "Build Frontend"
+      - script: |
           npm run tests:coverage --workspace=frontend
         displayName: "Run Frontend unit tests"
       - script: |

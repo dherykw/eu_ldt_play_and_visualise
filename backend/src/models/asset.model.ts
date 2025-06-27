@@ -1,8 +1,8 @@
 import SequelizePkg, { Optional } from 'sequelize';
-import { BaseModel } from './base.model';
-import { AssetLineage } from './assetLineage.model';
-import { AssetChange } from './assetChange.model';
-import { commonAsset } from '../types/models.type';
+import { commonAsset } from '../types/models.type.js';
+import { AssetChange } from './assetChange.model.js';
+import { AssetLineage } from './assetLineage.model.js';
+import { BaseModel } from './base.model.js';
 
 const { DataTypes } = SequelizePkg;
 

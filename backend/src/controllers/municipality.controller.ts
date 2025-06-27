@@ -1,20 +1,16 @@
+import { getAssetByDataId } from '@services/asset.service.js';
 import { FastifyReply, FastifyRequest } from 'fastify';
 import { constants as HTTP_CONSTANTS } from 'http2';
-import { getAssetByDataId } from '@services/asset.service';
+import { Municipality } from '../models/municipality.model.js';
+import { authProvider } from '../providers/provider-resolver.js';
 import {
   deleteMunicipality,
   findMunicipalityById,
+  findMunicipalityByNameService,
   insertMunicipalityBBDD,
   listMunicipalities,
   updateMunicipality,
 } from '../services/municipality.service.js';
-import { Municipality } from '../models/municipality.model.js';
-import {
-  MunicipalityBody,
-  MunicipalityParams,
-} from '../types/municipality.types';
-import { FilterParams, FilterRoute } from '../types/filter.type';
-import { createAsset, updateAsset } from './asset.controller';
 import {
   ActionType,
   AssetBody,
@@ -22,9 +18,14 @@ import {
   AssetLineageType,
   AssetsType,
   RelationType,
-} from '../types/asset.type';
-import { authProvider } from '../providers/provider-resolver';
+} from '../types/asset.type.js';
+import { FilterParams, FilterRoute } from '../types/filter.type.js';
+import {
+  MunicipalityBody,
+  MunicipalityParams,
+} from '../types/municipality.types';
 import { extractPrimitiveValues } from '../utils/processJson.js';
+import { createAsset, updateAsset } from './asset.controller.js';
 
 function isMunicipalityBodyValid(body: MunicipalityBody): boolean {
   if (!body?.name || !body?.region || !body?.geographicalBoundary) {
@@ -112,7 +113,7 @@ export const insertMunicipality = async (
     );
 
     const assetBody: AssetBody = {
-      name: 'Prueba',
+      name: request.body.name,
       type: AssetsType.MUNICIPALITY,
       owner: userInfo.sub,
       data_id: response.id,
@@ -341,6 +342,32 @@ export const updateMunicipalityById = async (
     await t!.rollback();
     return reply.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
       error: 'Error updating municipality',
+      details: error instanceof Error ? error.message : 'Unknown error',
+    });
+  }
+};
+
+export const getMunicipalityByName = async (
+  request: FastifyRequest<{ Params: { name: string } }>,
+  reply: FastifyReply
+): Promise<void> => {
+  try {
+    const { name } = request.params;
+
+    if (!name) {
+      return reply.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+        error: 'Name is required',
+      });
+    }
+
+    const municipality = await findMunicipalityByNameService(name);
+
+    return reply
+      .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
+      .send(municipality ? [municipality] : []);
+  } catch (error) {
+    return reply.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
+      error: 'Error fetching municipality by name',
       details: error instanceof Error ? error.message : 'Unknown error',
     });
   }

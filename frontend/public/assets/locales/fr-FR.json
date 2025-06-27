@@ -21,6 +21,8 @@
       "load_error": "Erreur lors du chargement des sources de données",
       "mutate_error": "Erreur lors de l'enregistrement de la source de données",
       "delete_error": "Erreur lors de la suppression de la source de données",
+      "delete_title": "Supprimer la source de données",
+      "delete_body": "Êtes-vous sûr de vouloir supprimer cette source de données ?",
       "errors": {
         "nameExists": "Le nom de la source de données existe déjà"
       },
@@ -68,10 +70,15 @@
       "load_error": "Erreur lors du chargement des Municipalités",
       "mutate_error": "Erreur lors de l'enregistrement de la Municipalité",
       "delete_error": "Erreur lors de la suppression de la Municipalité",
+      "delete_title": "Supprimer la Municipalité",
+      "delete_body": "Êtes-vous sûr de vouloir supprimer cette Municipalité ?",
+      "errors": {
+        "nameExists": "Le nom de la municipalité existe déjà"
+      },
       "sections": {
         "municipalityInformation": "Informations sur la Municipalité",
         "geographicalBoundary": "Limite Géographique",
-        "associatedDataSources": "Sources de Données Associées"
+        "associatedDataSources": "Sources de Données"
       },
       "placeholders": {
         "name": "Entrez le nom de la municipalité",
@@ -94,6 +101,9 @@
           "maxLongitude": "Long. Max."
         },
         "dataSources": "Sources de Données"
+      },
+      "confirmation": {
+        "dataSourcesModified": "Les sources de données ont été modifiées. Voulez-vous enregistrer les modifications ?"
       }
     }
   },
@@ -122,8 +132,6 @@
     }
   },
   "delete": {
-    "title": "Confirmation de suppression",
-    "body": "Êtes-vous sûr de vouloir supprimer ceci ?",
     "buttons": {
       "confirm": "Oui, supprimer"
     }
@@ -136,6 +144,11 @@
     "required_field": "Ce champ est requis",
     "irreversible": "Cette action est irréversible",
     "invalidUrl": "URL invalide",
-    "invalid": "Valeur invalide"
+    "invalid": "Valeur invalide",
+    "max_must_be_greater_than_min": "Le maximum doit être supérieur au minimum",
+    "allSelected": "Toutes les options sélectionnées",
+    "noOptions": "Plus d'options",
+    "apiError": "Une erreur d'API s'est produite. Veuillez réessayer plus tard.",
+    "confirmation": "Confirmation"
   }
 }

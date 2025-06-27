@@ -31,6 +31,7 @@ function TestComponent() {
             given_name: 'Test',
             family_name: 'User',
             email: 'test@example.com',
+            roles: ['User'],
           };
           setUser(testUser);
         }}

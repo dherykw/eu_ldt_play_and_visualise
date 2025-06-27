@@ -1,14 +1,15 @@
-import { Asset } from '@models/asset.model';
-import { AssetChange } from '@models/assetChange.model';
-import { AssetField } from '@models/assetField.model';
-import { AssetLineage } from '@models/assetLineage.model';
+import { Asset } from '@models/asset.model.js';
+import { AssetChange } from '@models/assetChange.model.js';
+import { AssetField } from '@models/assetField.model.js';
+import { AssetLineage } from '@models/assetLineage.model.js';
 import {
   ActionType,
   AssetBody,
   AssetChangeType,
   AssetLineageType,
-} from '../types/asset.type';
-import { buildQuery } from '../utils/buildQueryFilter';
+} from '../types/asset.type.js';
+import { toAssetsListResponse } from '../utils/assets.mapper.js';
+import { buildQuery } from '../utils/buildQueryFilter.js';
 
 export async function insertAsset(
   body: AssetBody,
@@ -160,8 +161,7 @@ export async function listAssetsService(params: any) {
     where: filter,
     include: [{ model: AssetChange }, { model: AssetLineage }],
   });
-
-  return assets;
+  return toAssetsListResponse(assets);
 }
 
 export async function getAssetByIdService(id: string): Promise<Asset | null> {

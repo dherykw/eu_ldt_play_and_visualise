@@ -21,6 +21,8 @@
       "load_error": "Error loading Data Sources",
       "mutate_error": "Error saving Data Source",
       "delete_error": "Error deleting Data Source",
+      "delete_title": "Delete Data Source",
+      "delete_body": "Are you sure you want to delete this Data Source?",
       "errors": {
         "nameExists": "Data Source name already exists"
       },
@@ -68,10 +70,15 @@
       "load_error": "Error loading Municipalities",
       "mutate_error": "Error saving Municipality",
       "delete_error": "Error deleting Municipality",
+      "delete_title": "Delete Municipality",
+      "delete_body": "Are you sure you want to delete this Municipality?",
+      "errors": {
+        "nameExists": "Municipality name already exists"
+      },
       "sections": {
         "municipalityInformation": "Municipality Information",
         "geographicalBoundary": "Geographical Boundary",
-        "associatedDataSources": "Associated Data Sources"
+        "associatedDataSources": "Data Sources"
       },
       "placeholders": {
         "name": "Enter municipality name",
@@ -94,6 +101,9 @@
           "maxLongitude": "Max Longitude"
         },
         "dataSources": "Data Sources"
+      },
+      "confirmation": {
+        "dataSourcesModified": "Data sources have been modified. Do you want to save changes?"
       }
     }
   },
@@ -122,8 +132,6 @@
     }
   },
   "delete": {
-    "title": "Delete confirmation",
-    "body": "Are you sure you want to delete this?",
     "buttons": {
       "confirm": "Yes, Delete"
     }
@@ -136,6 +144,11 @@
     "required_field": "This field is required",
     "irreversible": "This action is irreversible",
     "invalidUrl": "Invalid URL",
-    "invalid": "Invalid value"
+    "invalid": "Invalid value",
+    "max_must_be_greater_than_min": "Maximum must be greater than minimum",
+    "allSelected": "All options selected",
+    "noOptions": "No more options",
+    "apiError": "An API error occurred. Please try again later.",
+    "confirmation": "Confirmation"
   }
 }

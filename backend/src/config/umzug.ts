@@ -1,11 +1,12 @@
-// umzug.ts
 import { Sequelize } from 'sequelize';
 import { SequelizeStorage, Umzug } from 'umzug';
 
 export function initializeUmzug(sequelize: Sequelize) {
+  const migrationsPath = 'dist/migrations/*.js';
+
   const umzug = new Umzug({
     migrations: {
-      glob: 'dist/migrations/*.{js,ts}',
+      glob: migrationsPath,
     },
     context: sequelize.getQueryInterface(),
     storage: new SequelizeStorage({ sequelize }),

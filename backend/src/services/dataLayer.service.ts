@@ -76,6 +76,18 @@ export async function listDataLayersService(filters: any) {
   );
 }
 
+function buildUpdateData(body: DataLayerBody): Partial<DataLayer> {
+  const updateData: Partial<DataLayer> = {};
+
+  if (body.name) updateData.name = body.name;
+  if (body.owner) updateData.owner_id = body.owner;
+  if (body.dataSource) updateData.datasource_id = body.dataSource;
+  if (body.type) updateData.type = body.type;
+  if (body.configuration) updateData.configuration = body.configuration;
+
+  return updateData;
+}
+
 export async function updateDataLayerService(
   dataLayerId: string,
   body: DataLayerBody
@@ -93,12 +105,7 @@ export async function updateDataLayerService(
       throw new Error('DataLayer not found');
     }
 
-    const updateData: Partial<DataLayer> = {};
-    if (body.name) updateData.name = body.name;
-    if (body.owner) updateData.owner_id = body.owner;
-    if (body.dataSource) updateData.datasource_id = body.dataSource;
-    if (body.type) updateData.type = body.type;
-    if (body.configuration) updateData.configuration = body.configuration;
+    const updateData = buildUpdateData(body);
 
     await dataLayer.update(updateData, { transaction: t });
 

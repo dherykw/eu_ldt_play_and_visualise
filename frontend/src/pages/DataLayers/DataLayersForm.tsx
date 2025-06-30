@@ -1,9 +1,17 @@
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import { Accordion, AccordionSummary, Box, Typography } from '@mui/material';
-import React, { useEffect } from 'react';
+import React, { useEffect, useContext } from 'react';
 import { Control, SubmitHandler, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { ConfigurationModel, DataLayerType, ScopeType } from '../../models/dataLayers.model';
+import {
+  ConfigurationModel,
+  DataLayerModel,
+  DataLayerType,
+  ScopeType,
+} from '../../models/dataLayers.model';
+import { IApiService } from '../../services/api/IApiService';
+import { ApiServiceContext } from '../../context/ApiServiceContext';
+import { useValidateUnique } from '../../hooks/useValidateUnique';
 import PVDataSelect from '../../components/PVDataSelect/PVDataSelect';
 import PVTextField from '../../components/Forms/PVTextField';
 import FormButtons from '../../components/Forms/FormButtons';
@@ -12,7 +20,6 @@ import PVSelect from '../../components/Forms/PVSelect';
 
 export interface DataLayersFormData {
   name: string;
-  owner: string; // UUID
   dataSource: string; // UUID
   scope: {
     type: ScopeType;
@@ -38,9 +45,18 @@ function DataLayersForm({
   onChange,
 }: DataLayersFormProps): React.ReactElement {
   const { t } = useTranslation();
+  const apiService: IApiService = useContext(ApiServiceContext)!;
   const TRANSLATION_PREFIX = 'domains.dataLayers';
 
   const isEditContext: boolean = !!initialData && 'name' in initialData;
+
+  const { validator, isValidating } = useValidateUnique<DataLayerModel>({
+    apiService,
+    resourceName: 'dataLayers',
+    fieldName: 'name',
+    initialValue: initialData?.name,
+    isEditContext,
+  });
 
   const {
     control,
@@ -52,7 +68,6 @@ function DataLayersForm({
     mode: 'onBlur',
     defaultValues: {
       name: initialData?.name || '',
-      owner: initialData?.owner || '',
       dataSource: initialData?.dataSource || '',
       scope: {
         type: initialData?.scope?.type || 'UNIVERSAL',
@@ -75,7 +90,6 @@ function DataLayersForm({
   useEffect(() => {
     reset({
       name: initialData?.name || '',
-      owner: initialData?.owner || '',
       dataSource: initialData?.dataSource || '',
       scope: {
         type: initialData?.scope?.type || 'UNIVERSAL',
@@ -88,7 +102,7 @@ function DataLayersForm({
 
   const actualIsSubmitting: boolean = isSubmitting || isLoading;
   const isDisabledByEditState: boolean = isEditContext && !Object.keys(dirtyFields).length;
-  const isSubmitDisabled: boolean = actualIsSubmitting || isDisabledByEditState;
+  const isSubmitDisabled: boolean = actualIsSubmitting || isDisabledByEditState || isValidating;
 
   const handleActualSubmit: SubmitHandler<DataLayersFormData> = (data) => {
     onSubmit(data);
@@ -132,26 +146,14 @@ function DataLayersForm({
             label={t(`${TRANSLATION_PREFIX}.fields.name`)}
             rules={{
               required: t('common.required_field'),
-              // Temporarily disabled validation
-              // validate: async (value) => {
-              //   try {
-              //     const isUnique = await validator(value);
-              //     return isUnique || t(`${TRANSLATION_PREFIX}.errors.nameExists`);
-              //   } catch (error) {
-              //     return t('common.apiError');
-              //   }
-              // },
-            }}
-            muiProps={{
-              InputProps: { sx: inputStyles },
-            }}
-          />
-          <PVTextField
-            name="owner"
-            control={control as Control<DataLayersFormData>}
-            label={t(`${TRANSLATION_PREFIX}.fields.owner`)}
-            rules={{
-              required: t('common.required_field'),
+              validate: async (value) => {
+                try {
+                  const isUnique = await validator(value);
+                  return isUnique || t(`${TRANSLATION_PREFIX}.errors.nameExists`);
+                } catch (error) {
+                  return t('common.apiError');
+                }
+              },
             }}
             muiProps={{
               InputProps: { sx: inputStyles },
@@ -174,9 +176,9 @@ function DataLayersForm({
             control={control as Control<DataLayersFormData>}
             label={t(`${TRANSLATION_PREFIX}.fields.scopeType`)}
             options={[
-              { label: 'UNIVERSAL', value: 'UNIVERSAL' },
-              { label: 'MUNICIPALITY', value: 'MUNICIPALITY' },
-              { label: 'PRIVATE', value: 'PRIVATE' },
+              { label: t(`${TRANSLATION_PREFIX}.scopeTypes.UNIVERSAL`), value: 'UNIVERSAL' },
+              { label: t(`${TRANSLATION_PREFIX}.scopeTypes.MUNICIPALITY`), value: 'MUNICIPALITY' },
+              { label: t(`${TRANSLATION_PREFIX}.scopeTypes.PRIVATE`), value: 'PRIVATE' },
             ]}
             rules={{ required: t('common.required_field') }}
             textFieldProps={{
@@ -202,11 +204,11 @@ function DataLayersForm({
             control={control as Control<DataLayersFormData>}
             label={t(`${TRANSLATION_PREFIX}.fields.type`)}
             options={[
-              { label: 'BASE', value: 'BASE' },
-              { label: 'STATIC', value: 'STATIC' },
-              { label: 'SCHEDULED', value: 'SCHEDULED' },
-              { label: 'SCENARIO', value: 'SCENARIO' },
-              { label: 'REAL_TIME', value: 'REAL_TIME' },
+              { label: t(`${TRANSLATION_PREFIX}.dataLayerTypes.BASE`), value: 'BASE' },
+              { label: t(`${TRANSLATION_PREFIX}.dataLayerTypes.STATIC`), value: 'STATIC' },
+              { label: t(`${TRANSLATION_PREFIX}.dataLayerTypes.SCHEDULED`), value: 'SCHEDULED' },
+              { label: t(`${TRANSLATION_PREFIX}.dataLayerTypes.SCENARIO`), value: 'SCENARIO' },
+              { label: t(`${TRANSLATION_PREFIX}.dataLayerTypes.REAL_TIME`), value: 'REAL_TIME' },
             ]}
             rules={{ required: t('common.required_field') }}
             textFieldProps={{
@@ -235,7 +237,6 @@ function DataLayersForm({
 DataLayersForm.defaultProps = {
   initialData: {
     name: '',
-    owner: '',
     dataSource: '',
     scope: {
       type: 'UNIVERSAL',

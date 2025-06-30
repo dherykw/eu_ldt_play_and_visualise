@@ -2,8 +2,6 @@
   "sidebar": {
     "dashboard": "Tableau de bord",
     "datasources": "Sources de données",
-    "layout": "Disposition",
-    "apps": "Applications",
     "assets": "Actifs",
     "log_revision": "Révision du journal",
     "municipalities": "Municipalités",
@@ -159,7 +157,7 @@
         "STATIC": "Statique",
         "SCHEDULED": "Programmé",
         "SCENARIO": "Scénario",
-        "REAL_TIME": "Temps Réel"
+        "REAL_TIME": "Temps réel"
       }
     }
   },

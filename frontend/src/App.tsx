@@ -10,11 +10,9 @@ import { AppConfigProvider, useAppConfigContext } from './context/AppConfigConte
 import FetchApiService from './services/api/FetchApiService';
 import { APP_ROUTES } from './config/routes.const';
 import AuthGuard from './guards/AuthGuard';
-import APPs from './pages/APPs/APPs';
 import Assets from './pages/Assets/Assets';
 import { Dashboard } from './pages/Dashboard/Dashboard';
 import ErrorPage from './pages/ErrorPage/ErrorPage';
-import Layout from './pages/Layout/Layout';
 import LogRevision from './pages/LogRevision/LogRevision';
 import DataSources from './pages/DataSources/DataSources';
 import Municipalities from './pages/Municipalities/Municipalities';
@@ -65,8 +63,6 @@ function AppContent() {
             <Route path={APP_ROUTES.DATASOURCES} element={<DataSources />} />
             <Route path={APP_ROUTES.MUNICIPALITIES} element={<Municipalities />} />
             <Route path={APP_ROUTES.DATALAYERS} element={<DataLayers />} />
-            <Route path="/layout" element={<Layout />} />
-            <Route path="/apps" element={<APPs />} />
             <Route path="/assets" element={<Assets />} />
             <Route path="/log-revision" element={<LogRevision />} />
           </Route>

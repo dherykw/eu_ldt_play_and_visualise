@@ -2,10 +2,9 @@ import './Sidebar.scss';
 import { NavLink } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import HomeOutlinedIcon from '@mui/icons-material/HomeOutlined';
-import DataSaverOffOutlinedIcon from '@mui/icons-material/DataSaverOffOutlined';
 import AddChartOutlinedIcon from '@mui/icons-material/AddchartOutlined';
 import ViewInArOutlinedIcon from '@mui/icons-material/ViewInArOutlined';
-import WidgetsOutlinedIcon from '@mui/icons-material/WidgetsOutlined';
+import LayersOutlinedIcon from '@mui/icons-material/LayersOutlined';
 import MyLocationIcon from '@mui/icons-material/MyLocation';
 import FormatListBulletedIcon from '@mui/icons-material/FormatListBulleted';
 import { APP_ROUTES } from '../../config/routes.const';
@@ -28,6 +27,13 @@ export const sidebarItems: SidebarItem[] = [
     requiredRoles: ['User', 'Admin'],
   },
   {
+    to: APP_ROUTES.DATALAYERS,
+    translationKey: 'sidebar.datalayers',
+    icon: LayersOutlinedIcon,
+    testId: 'datalayers_sidebar_link',
+    requiredRoles: ['Admin', 'Technician'],
+  },
+  {
     to: APP_ROUTES.MUNICIPALITIES,
     translationKey: 'sidebar.municipalities',
     icon: MyLocationIcon,
@@ -40,27 +46,6 @@ export const sidebarItems: SidebarItem[] = [
     icon: FormatListBulletedIcon,
     testId: 'datasources_sidebar_link',
     requiredRoles: ['Admin'],
-  },
-  {
-    to: APP_ROUTES.DATALAYERS,
-    translationKey: 'sidebar.datalayers',
-    icon: WidgetsOutlinedIcon,
-    testId: 'datalayers_sidebar_link',
-    requiredRoles: ['Admin', 'Technician'],
-  },
-  {
-    to: '/layout',
-    translationKey: 'sidebar.layout',
-    icon: WidgetsOutlinedIcon,
-    testId: 'layout_sidebar_link',
-    requiredRoles: ['Admin'],
-  },
-  {
-    to: '/apps',
-    translationKey: 'sidebar.apps',
-    icon: DataSaverOffOutlinedIcon,
-    testId: 'apps_sidebar_link',
-    requiredRoles: ['User', 'Admin'],
   },
   {
     to: '/assets',

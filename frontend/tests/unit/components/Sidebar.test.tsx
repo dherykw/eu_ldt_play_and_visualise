@@ -38,13 +38,11 @@ describe('Sidebar', () => {
     expect(screen.getByText('sidebar.municipalities')).toBeInTheDocument();
     expect(screen.getByText('sidebar.datasources')).toBeInTheDocument();
     expect(screen.getByText('sidebar.datalayers')).toBeInTheDocument();
-    expect(screen.getByText('sidebar.layout')).toBeInTheDocument();
-    expect(screen.getByText('sidebar.apps')).toBeInTheDocument();
     expect(screen.getByText('sidebar.assets')).toBeInTheDocument();
     expect(screen.getByText('sidebar.log_revision')).toBeInTheDocument();
 
     const links = screen.getAllByRole('link');
-    expect(links).toHaveLength(8);
+    expect(links).toHaveLength(6);
   });
 
   it('Regular User sees only "User" required links', () => {
@@ -67,17 +65,15 @@ describe('Sidebar', () => {
     );
 
     expect(screen.getByText('sidebar.dashboard')).toBeInTheDocument();
-    expect(screen.getByText('sidebar.apps')).toBeInTheDocument();
 
     expect(screen.queryByText('sidebar.municipalities')).not.toBeInTheDocument();
     expect(screen.queryByText('sidebar.datasources')).not.toBeInTheDocument();
     expect(screen.queryByText('sidebar.datalayers')).not.toBeInTheDocument();
-    expect(screen.queryByText('sidebar.layout')).not.toBeInTheDocument();
     expect(screen.queryByText('sidebar.assets')).not.toBeInTheDocument();
     expect(screen.queryByText('sidebar.log_revision')).not.toBeInTheDocument();
 
     const links = screen.getAllByRole('link');
-    expect(links).toHaveLength(2);
+    expect(links).toHaveLength(1);
   });
 
   it('applies active-link class to active NavLink', () => {
@@ -169,16 +165,14 @@ describe('Sidebar', () => {
     );
 
     expect(screen.getByText('sidebar.dashboard')).toBeInTheDocument();
-    expect(screen.getByText('sidebar.apps')).toBeInTheDocument();
     expect(screen.getByText('sidebar.datalayers')).toBeInTheDocument();
 
     expect(screen.queryByText('sidebar.municipalities')).not.toBeInTheDocument();
     expect(screen.queryByText('sidebar.datasources')).not.toBeInTheDocument();
-    expect(screen.queryByText('sidebar.layout')).not.toBeInTheDocument();
     expect(screen.queryByText('sidebar.assets')).not.toBeInTheDocument();
     expect(screen.queryByText('sidebar.log_revision')).not.toBeInTheDocument();
 
     const links = screen.getAllByRole('link');
-    expect(links).toHaveLength(3);
+    expect(links).toHaveLength(2);
   });
 });

@@ -18,6 +18,7 @@ import Layout from './pages/Layout/Layout';
 import LogRevision from './pages/LogRevision/LogRevision';
 import DataSources from './pages/DataSources/DataSources';
 import Municipalities from './pages/Municipalities/Municipalities';
+import DataLayers from './pages/DataLayers/DataLayers';
 
 function AppContent() {
   const { expiredActiveSession } = useActiveSession();
@@ -63,6 +64,7 @@ function AppContent() {
             <Route path="/dashboard" element={<Dashboard />} />
             <Route path={APP_ROUTES.DATASOURCES} element={<DataSources />} />
             <Route path={APP_ROUTES.MUNICIPALITIES} element={<Municipalities />} />
+            <Route path={APP_ROUTES.DATALAYERS} element={<DataLayers />} />
             <Route path="/layout" element={<Layout />} />
             <Route path="/apps" element={<APPs />} />
             <Route path="/assets" element={<Assets />} />

@@ -37,13 +37,14 @@ describe('Sidebar', () => {
     expect(screen.getByText('sidebar.dashboard')).toBeInTheDocument();
     expect(screen.getByText('sidebar.municipalities')).toBeInTheDocument();
     expect(screen.getByText('sidebar.datasources')).toBeInTheDocument();
+    expect(screen.getByText('sidebar.datalayers')).toBeInTheDocument();
     expect(screen.getByText('sidebar.layout')).toBeInTheDocument();
     expect(screen.getByText('sidebar.apps')).toBeInTheDocument();
     expect(screen.getByText('sidebar.assets')).toBeInTheDocument();
     expect(screen.getByText('sidebar.log_revision')).toBeInTheDocument();
 
     const links = screen.getAllByRole('link');
-    expect(links).toHaveLength(7);
+    expect(links).toHaveLength(8);
   });
 
   it('Regular User sees only "User" required links', () => {
@@ -70,6 +71,7 @@ describe('Sidebar', () => {
 
     expect(screen.queryByText('sidebar.municipalities')).not.toBeInTheDocument();
     expect(screen.queryByText('sidebar.datasources')).not.toBeInTheDocument();
+    expect(screen.queryByText('sidebar.datalayers')).not.toBeInTheDocument();
     expect(screen.queryByText('sidebar.layout')).not.toBeInTheDocument();
     expect(screen.queryByText('sidebar.assets')).not.toBeInTheDocument();
     expect(screen.queryByText('sidebar.log_revision')).not.toBeInTheDocument();
@@ -145,5 +147,38 @@ describe('Sidebar', () => {
     );
     const links = screen.queryAllByRole('link');
     expect(links).toHaveLength(0);
+  });
+
+  it('Technician User sees only "User" and "Technician" required links', () => {
+    mockUseActiveSession.mockReturnValue({
+      user: {
+        sub: 'test-sub',
+        email_verified: true,
+        name: 'Technician User',
+        preferred_username: 'technician.user',
+        given_name: 'Technician',
+        family_name: 'User',
+        email: 'technician.user@example.com',
+        roles: ['Technician', 'User'],
+      } as User,
+    });
+    render(
+      <MemoryRouter>
+        <Sidebar />
+      </MemoryRouter>,
+    );
+
+    expect(screen.getByText('sidebar.dashboard')).toBeInTheDocument();
+    expect(screen.getByText('sidebar.apps')).toBeInTheDocument();
+    expect(screen.getByText('sidebar.datalayers')).toBeInTheDocument();
+
+    expect(screen.queryByText('sidebar.municipalities')).not.toBeInTheDocument();
+    expect(screen.queryByText('sidebar.datasources')).not.toBeInTheDocument();
+    expect(screen.queryByText('sidebar.layout')).not.toBeInTheDocument();
+    expect(screen.queryByText('sidebar.assets')).not.toBeInTheDocument();
+    expect(screen.queryByText('sidebar.log_revision')).not.toBeInTheDocument();
+
+    const links = screen.getAllByRole('link');
+    expect(links).toHaveLength(3);
   });
 });

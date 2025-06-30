@@ -42,6 +42,13 @@ export const sidebarItems: SidebarItem[] = [
     requiredRoles: ['Admin'],
   },
   {
+    to: APP_ROUTES.DATALAYERS,
+    translationKey: 'sidebar.datalayers',
+    icon: WidgetsOutlinedIcon,
+    testId: 'datalayers_sidebar_link',
+    requiredRoles: ['Admin', 'Technician'],
+  },
+  {
     to: '/layout',
     translationKey: 'sidebar.layout',
     icon: WidgetsOutlinedIcon,

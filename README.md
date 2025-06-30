@@ -104,31 +104,11 @@ You will need the following installed:
 ### Installing
 
 1. Clone the repository to download the source code.
-2. Create a `.env` file in the root directory of the backend project and configure the environment variables:
+
+2. Generate `.env` file in the root directory of the backend project and configure the environment variables:
 
 ```sh
-# Environment configuration
-PORT = 3000
-
-# Database configuration
-DB_DIALECT = postgres
-DB_HOST = postgres-container
-DB_USERNAME = myuser
-DB_PASSWORD = mypassword
-DB_DATABASE = mydatabase
-DB_PORT = 5432
-DB_NAME = eu_ldt_play_and_visualise
-
-# OAUTH2 - IDENTITY-MANAGEMENT TOOL5 (DEVELOPMENT)
-AUTH_PROVIDER = TOOL5
-OAUTH2_REALM = LDT
-OAUTH2_CLIENT_ID = tool1
-OAUTH2_BASE_URL = https://im-int.ldttoolbox.app
-OAUTH2_CLIENT_SECRET = client_secret
-OAUTH2_CALLBACK_URL = http://localhost:3000/api/auth/callback
-
-FRONTEND_URL = http://localhost:8080
-
+make generate-env
 ```
 
 3. Install the dependences of all components.

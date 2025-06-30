@@ -1,4 +1,8 @@
 import SequelizePkg, { Optional } from 'sequelize';
+import {
+  DataLayerConfiguration,
+  DataLayerType,
+} from '../types/dataLayer.types.js';
 import { BaseModel } from './base.model.js';
 
 const { DataTypes } = SequelizePkg;
@@ -9,8 +13,8 @@ interface DataLayerAttributes {
   datasource_id: string;
   owner_id: string;
   scope_id: string;
-  type_id: string;
-  configuration: string;
+  type: DataLayerType;
+  configuration: DataLayerConfiguration;
 }
 
 interface DataLayerCreationAttributes
@@ -30,9 +34,9 @@ export class DataLayer
 
   public scope_id!: string;
 
-  public type_id!: string;
+  public type!: DataLayerType;
 
-  public configuration!: string;
+  public configuration!: DataLayerConfiguration;
 
   static initialize(sequelize: SequelizePkg.Sequelize) {
     DataLayer.init(
@@ -58,8 +62,8 @@ export class DataLayer
           type: DataTypes.UUID,
           allowNull: false,
         },
-        type_id: {
-          type: DataTypes.UUID,
+        type: {
+          type: DataTypes.ENUM(...Object.values(DataLayerType)),
           allowNull: false,
         },
         configuration: {

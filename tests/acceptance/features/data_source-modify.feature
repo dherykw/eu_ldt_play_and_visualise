@@ -1,4 +1,4 @@
-@TS12576 @TP12536
+@TS12576 @TP12536 @mode:serial
 Feature: [P&V-DAT02] Modify a data source
 
   Background:

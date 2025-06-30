@@ -20,7 +20,14 @@ export class MunicipalityPage extends CommonPage {
     await this.page.getByRole("textbox", { name: "Region" })
       .fill("AT_test");
     await this.page.getByRole("combobox", { name: "Data Sources" })
-      .fill("AT_test");
+      .fill("MUN_test");
+    await this.page.getByRole("option", { name: "MUN_test" })
+      .click();
+    await this.page.getByRole("spinbutton", { name: "Max Latitude" })
+      .fill("1");
+    await this.page.getByRole("spinbutton", { name: "Max Longitude" })
+      .fill("1");
+
   }
 
   async fillMunicipalityFormWithoutField(emptyFieldName: string) {

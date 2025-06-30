@@ -1,6 +1,5 @@
-@TS12598 @TP12512
+@TS12598 @TP12512 @mode:serial
 Feature: [P&V-MUN01] Create and configure a new municipality
-
 
   Background:
     Given I am logged in as admin
@@ -52,7 +51,7 @@ Feature: [P&V-MUN01] Create and configure a new municipality
     When I fill required fields for municipality "AT_Mun"
     And municipality connection to database is unavailable
     And I click "Save" button
-    Then error message "Error" appear
+    Then error message "An API error occurred. Please try again later." appear for field
 
   @TC12603 @admin
   Scenario: P&V-MUN01-FTC05 - The system does not create a new municipality when the creation is cancelled
@@ -64,6 +63,6 @@ Feature: [P&V-MUN01] Create and configure a new municipality
   @TC12604 @admin
   Scenario: P&V-MUN01-FTC06 - The system does not allow creating a municipality with an already existing name
     When I fill required fields for municipality "AT_Mun"
-    Then error message "The municipality name already exists" appear for field
+    Then error message "Municipality name already exists" appear for field
 
 

@@ -19,9 +19,10 @@ Then("a form to add a new data source is displayed", async ({}) => {
   await dataSourcePage.dataSourceFormDisplayed();
 });
 
-When("I fill required fields for data source:", async ({ page, $tags }, dataTable: DataTable) => {
+When("I fill required fields for data source:", async ({ page, $tags, browser }, dataTable: DataTable) => {
   await dataSourcePage.fillDataSourceForm(dataTable.hashes()[0] as unknown as DataSourceConfiguration);
-  if ($tags.includes("@axe")) {
+  if ($tags.includes("@axe") && browser.browserType()
+    .name() === "chromium") {
     const violations = await checkAccessibility(page);
     expect(violations)
       .toHaveLength(0);

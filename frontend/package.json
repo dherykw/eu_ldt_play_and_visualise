@@ -18,7 +18,7 @@
     "acceptance": "npx bddgen && npx playwright test",
     "acceptance:debug": "npx bddgen && npx playwright test --project=firefox --debug",
     "acceptance:chromium": "npx bddgen && npx playwright test --project=chromium",
-    "generate-report": "tsx generate-report.ts"
+    "generate-report": "tsx ../tests/acceptance/utils/generate-report.ts"
   },
   "dependencies": {
     "@babylonjs/core": "^7.50.0",

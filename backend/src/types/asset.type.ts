@@ -17,6 +17,11 @@ export enum AssetsType {
   DATALAYER = 'DataLayer',
 }
 
+export type RelationConfig = {
+  relationName: string;
+  relationType: RelationType;
+};
+
 export interface AssetLineageType {
   asset_id: string;
   relation: RelationType;

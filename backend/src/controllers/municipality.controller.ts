@@ -13,10 +13,8 @@ import {
 } from '../services/municipality.service.js';
 import {
   ActionType,
-  AssetBody,
   AssetChangeType,
   AssetLineageType,
-  AssetsType,
   RelationType,
 } from '../types/asset.type.js';
 import { FilterParams, FilterRoute } from '../types/filter.type.js';
@@ -25,7 +23,7 @@ import {
   MunicipalityParams,
 } from '../types/municipality.types';
 import { extractPrimitiveValues } from '../utils/processJson.js';
-import { createAsset, updateAsset } from './asset.controller.js';
+import { updateAsset } from './asset.controller.js';
 
 function isMunicipalityBodyValid(body: MunicipalityBody): boolean {
   if (!body?.name || !body?.region || !body?.geographicalBoundary) {
@@ -80,48 +78,17 @@ export const insertMunicipality = async (
         .send({ error: 'Mandatory information is missing' });
     }
 
-    const municipality = await insertMunicipalityBBDD(request.body, t);
-
-    const response = createResponse(municipality);
-
-    const fields = extractPrimitiveValues(request.body);
-
     const { userInfo } = await authProvider.getUserInfo(
       request.cookies.access_token
     );
 
-    const assetChange: AssetChangeType = {
-      user_id: userInfo.sub,
-      action: ActionType.CREATE,
-      fields,
-    };
-
-    const lineageResults = await Promise.all(
-      (municipality.dataValues.DataSources ?? []).map(async (data) => {
-        const lineage = await getAssetByDataId(data.id);
-        return lineage
-          ? {
-              asset_id: lineage.dataValues.id,
-              relation: RelationType.PARENT,
-            }
-          : null;
-      })
+    const municipality = await insertMunicipalityBBDD(
+      request.body,
+      t,
+      userInfo.sub
     );
 
-    const assetLineage: AssetLineageType[] = lineageResults.filter(
-      (x): x is AssetLineageType => x !== null
-    );
-
-    const assetBody: AssetBody = {
-      name: request.body.name,
-      type: AssetsType.MUNICIPALITY,
-      owner: userInfo.sub,
-      data_id: response.id,
-      lineage: assetLineage,
-      change: assetChange,
-    };
-
-    await createAsset(assetBody, t);
+    const response = createResponse(municipality);
 
     await t!.commit();
 

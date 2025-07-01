@@ -2,6 +2,7 @@ import { Op } from 'sequelize';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { DataSource } from '../../../src/models/dataSource.model';
 import { Municipality } from '../../../src/models/municipality.model';
+import { insertAsset } from '../../../src/services/asset.service';
 import {
   deleteMunicipality,
   findMunicipalityById,
@@ -10,6 +11,11 @@ import {
   listMunicipalities,
   updateMunicipality,
 } from '../../../src/services/municipality.service';
+import { AssetsType, RelationType } from '../../../src/types/asset.type';
+import { createAssetHandler } from '../../../src/utils/assetHelper';
+
+vi.mock('../../../src/utils/assetHelper');
+vi.mock('../../../src/services/asset.service');
 
 describe('municipalityService', () => {
   let mockTransaction: {
@@ -26,8 +32,7 @@ describe('municipalityService', () => {
   });
 
   test('insertMunicipalityBBDD should create municipality and link datasources', async () => {
-    const mockMunicipality = {
-      id: '1',
+    const mockRequest = {
       name: 'Test Municipality',
       region: 'Test Region',
       geographicalBoundary: {
@@ -39,7 +44,16 @@ describe('municipalityService', () => {
       dataSources: ['Source1', 'Source2'],
     };
 
+    const mockUserId = 'user123';
+
     const mockMunicipalityInstance = {
+      id: '1',
+      name: 'Test Municipality',
+      region: 'Test Region',
+      minLatitude: 10,
+      minLongitude: 20,
+      maxLatitude: 30,
+      maxLongitude: 40,
       setDataSources: vi.fn().mockResolvedValue(undefined),
       reload: vi.fn().mockResolvedValue({
         id: '1',
@@ -50,7 +64,51 @@ describe('municipalityService', () => {
         maxLatitude: 30,
         maxLongitude: 40,
         dataSources: [{ id: 'Source1' }, { id: 'Source2' }],
+        dataValues: {
+          id: '1',
+          name: 'Test Municipality',
+          region: 'Test Region',
+          minLatitude: 10,
+          minLongitude: 20,
+          maxLatitude: 30,
+          maxLongitude: 40,
+          dataSources: [{ id: 'Source1' }, { id: 'Source2' }],
+        },
       }),
+    };
+
+    const mockFullMunicipality = {
+      id: '1',
+      name: 'Test Municipality',
+      region: 'Test Region',
+      minLatitude: 10,
+      minLongitude: 20,
+      maxLatitude: 30,
+      maxLongitude: 40,
+      dataSources: [{ id: 'Source1' }, { id: 'Source2' }],
+      dataValues: {
+        id: '1',
+        name: 'Test Municipality',
+        region: 'Test Region',
+        minLatitude: 10,
+        minLongitude: 20,
+        maxLatitude: 30,
+        maxLongitude: 40,
+        dataSources: [{ id: 'Source1' }, { id: 'Source2' }],
+      },
+    };
+
+    const mockAssetBody = {
+      name: 'Test Municipality',
+      type: AssetsType.MUNICIPALITY,
+      owner: mockUserId,
+      data_id: '1',
+      lineage: [],
+      change: {
+        user_id: mockUserId,
+        action: 'CREATE',
+        fields: {},
+      },
     };
 
     vi.spyOn(Municipality, 'create').mockResolvedValue(
@@ -62,9 +120,16 @@ describe('municipalityService', () => {
       { id: 'Source2' },
     ] as any);
 
+    mockMunicipalityInstance.reload.mockResolvedValue(mockFullMunicipality);
+
+    vi.mocked(createAssetHandler).mockResolvedValue(mockAssetBody as any);
+
+    vi.mocked(insertAsset).mockResolvedValue(undefined);
+
     const result = await insertMunicipalityBBDD(
-      mockMunicipality,
-      mockTransaction
+      mockRequest,
+      mockTransaction,
+      mockUserId
     );
 
     expect(Municipality.create).toHaveBeenCalledWith(
@@ -91,18 +156,78 @@ describe('municipalityService', () => {
         transaction: mockTransaction,
       }
     );
-    expect(mockMunicipalityInstance.reload).toHaveBeenCalled();
 
-    expect(result).toEqual({
-      id: '1',
+    expect(mockMunicipalityInstance.reload).toHaveBeenCalledWith({
+      include: [{ model: DataSource }],
+      transaction: mockTransaction,
+    });
+
+    expect(createAssetHandler).toHaveBeenCalledWith(
+      mockRequest,
+      [{ relationName: 'DataSources', relationType: RelationType.PARENT }],
+      mockUserId,
+      mockFullMunicipality.dataValues,
+      mockFullMunicipality.dataValues.id,
+      AssetsType.MUNICIPALITY
+    );
+
+    expect(insertAsset).toHaveBeenCalledWith(mockAssetBody, mockTransaction);
+
+    expect(result).toEqual(mockFullMunicipality);
+  });
+
+  test('insertMunicipalityBBDD should create municipality without datasources', async () => {
+    const mockRequest = {
       name: 'Test Municipality',
       region: 'Test Region',
-      minLatitude: 10,
-      minLongitude: 20,
-      maxLatitude: 30,
-      maxLongitude: 40,
-      dataSources: [{ id: 'Source1' }, { id: 'Source2' }],
-    });
+      geographicalBoundary: {
+        minLatitude: 10,
+        minLongitude: 20,
+        maxLatitude: 30,
+        maxLongitude: 40,
+      },
+    };
+
+    const mockUserId = 'user123';
+
+    const mockMunicipalityInstance = {
+      id: '1',
+      setDataSources: vi.fn(),
+      reload: vi.fn().mockResolvedValue({
+        id: '1',
+        name: 'Test Municipality',
+        dataValues: {
+          id: '1',
+          name: 'Test Municipality',
+        },
+      }),
+    };
+
+    const mockAssetBody = {
+      name: 'Test Municipality',
+      type: AssetsType.MUNICIPALITY,
+      owner: mockUserId,
+      data_id: '1',
+    };
+
+    vi.spyOn(Municipality, 'create').mockResolvedValue(
+      mockMunicipalityInstance as any
+    );
+    vi.mocked(createAssetHandler).mockResolvedValue(mockAssetBody as any);
+    vi.mocked(insertAsset).mockResolvedValue(undefined);
+
+    const result = await insertMunicipalityBBDD(
+      mockRequest,
+      mockTransaction,
+      mockUserId
+    );
+
+    expect(Municipality.create).toHaveBeenCalled();
+    expect(DataSource.findAll).not.toHaveBeenCalled();
+    expect(mockMunicipalityInstance.setDataSources).not.toHaveBeenCalled();
+    expect(createAssetHandler).toHaveBeenCalled();
+    expect(insertAsset).toHaveBeenCalled();
+    expect(result).toBeDefined();
   });
 
   test('listMunicipalities should return list of municipalities', async () => {

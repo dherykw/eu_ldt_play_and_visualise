@@ -1,12 +1,20 @@
 import { DataSource } from '@models/dataSource.model.js';
 import { Municipality } from '@models/municipality.model.js';
 import { col, fn, Op, where } from 'sequelize';
+import {
+  AssetsType,
+  RelationConfig,
+  RelationType,
+} from '../types/asset.type.js';
 import { MunicipalityBody } from '../types/municipality.types.js';
+import { createAssetHandler } from '../utils/assetHelper.js';
 import { buildQuery } from '../utils/buildQueryFilter.js';
+import { insertAsset } from './asset.service.js';
 
 export async function insertMunicipalityBBDD(
   request: MunicipalityBody,
-  transaction: any
+  transaction: any,
+  userId: string
 ): Promise<Municipality> {
   const municipality = await Municipality.create(
     {
@@ -44,6 +52,21 @@ export async function insertMunicipalityBBDD(
     ],
     transaction,
   });
+
+  const relationConfigs: RelationConfig[] = [
+    { relationName: 'DataSources', relationType: RelationType.PARENT },
+  ];
+
+  const assetBody = await createAssetHandler(
+    request,
+    relationConfigs,
+    userId,
+    fullMunicipality.dataValues,
+    fullMunicipality.dataValues.id,
+    AssetsType.MUNICIPALITY
+  );
+
+  await insertAsset(assetBody, transaction);
 
   return fullMunicipality;
 }

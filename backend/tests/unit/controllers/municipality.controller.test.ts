@@ -2,14 +2,6 @@ import { FastifyReply, FastifyRequest } from 'fastify';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { updateAsset } from '../../../src/controllers/asset.controller';
 import {
-  insertMunicipalityBBDD,
-  listMunicipalities,
-  findMunicipalityById,
-  findMunicipalityByNameService,
-  deleteMunicipality,
-  updateMunicipality,
-} from '../../../src/services/municipality.service';
-import {
   deleteMunicipalityById,
   getAllMunicipalities,
   getMunicipalityById,
@@ -17,13 +9,21 @@ import {
   insertMunicipality,
   updateMunicipalityById,
 } from '../../../src/controllers/municipality.controller';
+import { Municipality } from '../../../src/models/municipality.model';
+import { authProvider } from '../../../src/providers/provider-resolver';
+import { getAssetByDataId } from '../../../src/services/asset.service';
+import {
+  deleteMunicipality,
+  findMunicipalityById,
+  findMunicipalityByNameService,
+  insertMunicipalityBBDD,
+  listMunicipalities,
+  updateMunicipality,
+} from '../../../src/services/municipality.service';
 import {
   MunicipalityBody,
   MunicipalityParams,
 } from '../../../src/types/municipality.types';
-import { Municipality } from '../../../src/models/municipality.model';
-import { authProvider } from '../../../src/providers/provider-resolver';
-import { getAssetByDataId } from '../../../src/services/asset.service';
 
 import { FAKE_TOKEN } from '../../constants';
 
@@ -43,7 +43,6 @@ vi.mock('../../../src/services/asset.service', () => ({
 }));
 
 vi.mock('../../../src/controllers/asset.controller', () => ({
-  createAsset: vi.fn(),
   updateAsset: vi.fn(),
 }));
 
@@ -64,18 +63,6 @@ vi.mock('../../../src/models/municipality.model', () => ({
 const mockTransaction = {
   commit: vi.fn(),
   rollback: vi.fn(),
-};
-
-const mockAsset = {
-  id: '550e8400-e29b-41d4-a716-446655440050',
-  name: 'AssetTest',
-  type: 'Municipality',
-  owner: '550e8400-e29b-41d4-a716-446655440080',
-  created_at: '2025-06-17T10:00:00Z',
-  last_modified: '2025-06-17T11:00:00Z',
-  deleted: false,
-  lineage: [],
-  changes: [],
 };
 
 beforeEach(() => {
@@ -125,22 +112,15 @@ describe('municipalityController', () => {
       },
     } as any;
 
-    vi.mocked(getAssetByDataId).mockResolvedValue({
-      dataValues: {
-        id: 'asset-id-123',
-      },
-    });
     vi.mocked(authProvider.getUserInfo).mockResolvedValue({
       userInfo: { sub: 'user-id-123' },
     });
-    vi.mocked(updateAsset).mockResolvedValue(undefined);
 
-    (insertMunicipalityBBDD as ReturnType<typeof vi.fn>).mockResolvedValue(
-      mockMunicipality
-    );
+    vi.mocked(insertMunicipalityBBDD).mockResolvedValue(mockMunicipality);
 
     await insertMunicipality(mockRequest, reply);
 
+    expect(mockTransaction.commit).toHaveBeenCalled();
     expect(reply.status).toHaveBeenCalledWith(201);
     expect(reply.send).toHaveBeenCalledWith({
       id: '550e8400-e29b-41d4-a716-446655440000',
@@ -175,6 +155,7 @@ describe('municipalityController', () => {
 
     await insertMunicipality({ body: invalidRequestBody } as any, reply);
 
+    expect(mockTransaction.rollback).toHaveBeenCalled();
     expect(reply.status).toHaveBeenCalledWith(400);
     expect(reply.send).toHaveBeenCalledWith({
       error: 'Mandatory information is missing',
@@ -199,12 +180,22 @@ describe('municipalityController', () => {
       send: vi.fn(),
     } as unknown as FastifyReply;
 
-    (insertMunicipalityBBDD as ReturnType<typeof vi.fn>).mockRejectedValue(
-      new Error('DB error')
-    );
+    const mockRequest: FastifyRequest<{ Body: MunicipalityBody }> = {
+      body: requestBody,
+      cookies: {
+        access_token: fakeToken,
+      },
+    } as any;
 
-    await insertMunicipality({ body: requestBody } as any, reply);
+    vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+      userInfo: { sub: 'user-id-123' },
+    });
 
+    vi.mocked(insertMunicipalityBBDD).mockRejectedValue(new Error('DB error'));
+
+    await insertMunicipality(mockRequest, reply);
+
+    expect(mockTransaction.rollback).toHaveBeenCalled();
     expect(reply.status).toHaveBeenCalledWith(500);
     expect(reply.send).toHaveBeenCalledWith({
       error: 'Error creating municipality',
@@ -240,9 +231,7 @@ describe('municipalityController', () => {
       },
     ];
 
-    (listMunicipalities as ReturnType<typeof vi.fn>).mockResolvedValue(
-      mockMunicipalities
-    );
+    vi.mocked(listMunicipalities).mockResolvedValue(mockMunicipalities);
 
     const reply = {
       status: vi.fn().mockReturnThis(),
@@ -269,9 +258,7 @@ describe('municipalityController', () => {
   });
 
   test('should return status 500 if service findAll throws error', async () => {
-    (listMunicipalities as ReturnType<typeof vi.fn>).mockRejectedValue(
-      new Error('DB failure')
-    );
+    vi.mocked(listMunicipalities).mockRejectedValue(new Error('DB failure'));
 
     const reply = {
       status: vi.fn().mockReturnThis(),
@@ -331,9 +318,7 @@ describe('municipalityController', () => {
       send: vi.fn(),
     } as any;
 
-    (findMunicipalityById as ReturnType<typeof vi.fn>).mockResolvedValue(
-      mockMunicipality
-    );
+    vi.mocked(findMunicipalityById).mockResolvedValue(mockMunicipality);
 
     await getMunicipalityById(request as any, reply);
 
@@ -378,7 +363,7 @@ describe('municipalityController', () => {
       send: vi.fn(),
     } as any;
 
-    (findMunicipalityById as ReturnType<typeof vi.fn>).mockResolvedValue(null);
+    vi.mocked(findMunicipalityById).mockResolvedValue(null);
 
     await getMunicipalityById(request, reply);
 
@@ -398,9 +383,7 @@ describe('municipalityController', () => {
       send: vi.fn(),
     } as any;
 
-    (findMunicipalityById as ReturnType<typeof vi.fn>).mockRejectedValue(
-      new Error('DB error')
-    );
+    vi.mocked(findMunicipalityById).mockRejectedValue(new Error('DB error'));
 
     await getMunicipalityById(request as any, reply);
 
@@ -448,9 +431,7 @@ describe('municipalityController', () => {
     });
     vi.mocked(updateAsset).mockResolvedValue(undefined);
 
-    (deleteMunicipality as ReturnType<typeof vi.fn>).mockResolvedValue(
-      mockMunicipality
-    );
+    vi.mocked(deleteMunicipality).mockResolvedValue(mockMunicipality);
 
     await deleteMunicipalityById(request, reply);
 
@@ -467,10 +448,11 @@ describe('municipalityController', () => {
       send: vi.fn(),
     } as any;
 
-    (deleteMunicipality as ReturnType<typeof vi.fn>).mockResolvedValue(false);
+    vi.mocked(deleteMunicipality).mockResolvedValue(false);
 
     await deleteMunicipalityById(request, reply);
 
+    expect(mockTransaction.rollback).toHaveBeenCalled();
     expect(reply.status).toHaveBeenCalledWith(400);
     expect(reply.send).toHaveBeenCalledWith({
       error: 'ID is required',
@@ -490,8 +472,11 @@ describe('municipalityController', () => {
       send: vi.fn(),
     } as any;
 
+    vi.mocked(deleteMunicipality).mockResolvedValue(null);
+
     await deleteMunicipalityById(request, reply);
 
+    expect(mockTransaction.rollback).toHaveBeenCalled();
     expect(reply.status).toHaveBeenCalledWith(404);
     expect(reply.send).toHaveBeenCalledWith({
       error: 'Municipality not found',
@@ -514,9 +499,7 @@ describe('municipalityController', () => {
 
     vi.mocked(getAssetByDataId).mockResolvedValue(null);
 
-    (deleteMunicipality as ReturnType<typeof vi.fn>).mockResolvedValue(
-      mockMunicipality
-    );
+    vi.mocked(deleteMunicipality).mockResolvedValue(mockMunicipality);
 
     const request = {
       params: { id: '550e8400-e29b-41d4-a716-446655440000' },
@@ -532,6 +515,7 @@ describe('municipalityController', () => {
 
     await deleteMunicipalityById(request, reply);
 
+    expect(mockTransaction.rollback).toHaveBeenCalled();
     expect(reply.status).toHaveBeenCalledWith(404);
     expect(reply.send).toHaveBeenCalledWith({ error: 'Asset not found' });
   });
@@ -546,14 +530,12 @@ describe('municipalityController', () => {
       send: vi.fn(),
     } as any;
 
-    (deleteMunicipality as ReturnType<typeof vi.fn>).mockRejectedValue(
-      new Error('DB error')
-    );
+    vi.mocked(deleteMunicipality).mockRejectedValue(new Error('DB error'));
 
     await deleteMunicipalityById(request as any, reply);
 
-    expect(reply.status).toHaveBeenCalledWith(500);
     expect(mockTransaction.rollback).toHaveBeenCalled();
+    expect(reply.status).toHaveBeenCalledWith(500);
     expect(reply.send).toHaveBeenCalledWith({
       error: 'Error deleting municipality',
       details: 'DB error',
@@ -587,7 +569,7 @@ describe('municipalityController', () => {
       send: vi.fn(),
     } as unknown as FastifyReply;
 
-    (updateMunicipality as ReturnType<typeof vi.fn>).mockResolvedValue({
+    vi.mocked(updateMunicipality).mockResolvedValue({
       dataValues: {
         id: '550e8400-e29b-41d4-a716-446655440000',
         name: 'Test Municipality',
@@ -651,6 +633,7 @@ describe('municipalityController', () => {
 
     await updateMunicipalityById(request, reply);
 
+    expect(mockTransaction.rollback).toHaveBeenCalled();
     expect(reply.status).toHaveBeenCalledWith(400);
     expect(reply.send).toHaveBeenCalledWith({ error: 'ID is required' });
   });
@@ -677,6 +660,7 @@ describe('municipalityController', () => {
 
     await updateMunicipalityById(request, reply);
 
+    expect(mockTransaction.rollback).toHaveBeenCalled();
     expect(reply.status).toHaveBeenCalledWith(400);
     expect(reply.send).toHaveBeenCalledWith({
       error: 'Mandatory information is missing',
@@ -704,8 +688,13 @@ describe('municipalityController', () => {
       send: vi.fn(),
     } as unknown as FastifyReply;
 
-    (updateMunicipality as ReturnType<typeof vi.fn>).mockResolvedValue(null);
-    vi.mocked(getAssetByDataId).mockResolvedValue(mockAsset);
+    vi.mocked(updateMunicipality).mockResolvedValue(null);
+    vi.mocked(getAssetByDataId).mockResolvedValue({
+      dataValues: {
+        id: 'asset-id-123',
+        lineage: [],
+      },
+    });
     vi.mocked(authProvider.getUserInfo).mockResolvedValue({
       userInfo: { sub: 'user-id-123' },
     });
@@ -713,6 +702,7 @@ describe('municipalityController', () => {
 
     await updateMunicipalityById(request, reply);
 
+    expect(mockTransaction.rollback).toHaveBeenCalled();
     expect(reply.status).toHaveBeenCalledWith(404);
     expect(reply.send).toHaveBeenCalledWith({
       error: 'Municipality not found',
@@ -741,7 +731,7 @@ describe('municipalityController', () => {
       },
     } as any;
 
-    (updateMunicipality as ReturnType<typeof vi.fn>).mockResolvedValue({
+    vi.mocked(updateMunicipality).mockResolvedValue({
       dataValues: {
         id: '550e8400-e29b-41d4-a716-446655440000',
         name: 'Test Municipality',
@@ -763,6 +753,7 @@ describe('municipalityController', () => {
 
     await updateMunicipalityById(request, reply);
 
+    expect(mockTransaction.rollback).toHaveBeenCalled();
     expect(reply.status).toHaveBeenCalledWith(404);
     expect(reply.send).toHaveBeenCalledWith({ error: 'Asset not found' });
   });
@@ -788,12 +779,11 @@ describe('municipalityController', () => {
       send: vi.fn(),
     } as unknown as FastifyReply;
 
-    (updateMunicipality as ReturnType<typeof vi.fn>).mockRejectedValue(
-      new Error('DB error')
-    );
+    vi.mocked(updateMunicipality).mockRejectedValue(new Error('DB error'));
 
     await updateMunicipalityById(request, reply);
 
+    expect(mockTransaction.rollback).toHaveBeenCalled();
     expect(reply.status).toHaveBeenCalledWith(500);
     expect(reply.send).toHaveBeenCalledWith({
       error: 'Error updating municipality',

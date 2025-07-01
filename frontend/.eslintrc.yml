@@ -42,3 +42,4 @@ ignorePatterns:
   - Toolbar.test.tsx
   - AccountMenu.test.tsx
   - __mocks__/*
+  - reports/*

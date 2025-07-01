@@ -16,8 +16,10 @@
     "net": "vite --host",
     "sass": "sass --no-source-map --watch src/:public/",
     "acceptance": "npx bddgen && npx playwright test",
-    "acceptance:debug": "npx bddgen && npx playwright test --project=firefox --debug",
+    "acceptance:debug": "npx bddgen && npx playwright test --project=chromium --debug",
     "acceptance:chromium": "npx bddgen && npx playwright test --project=chromium",
+    "acceptance:firefox": "npx bddgen && npx playwright test --project=firefox",
+    "acceptance:msedge": "npx bddgen && npx playwright test --project=msedge",
     "generate-report": "tsx ../tests/acceptance/utils/generate-report.ts"
   },
   "dependencies": {

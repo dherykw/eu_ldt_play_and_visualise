@@ -1,5 +1,5 @@
 import { Page } from "@playwright/test";
-
+import * as fs from "fs";
 
 export async function blockResponses(page: Page, url: string | RegExp) {
   await page.route(url, (route) => {
@@ -38,4 +38,18 @@ export async function serverIsUnreachable(page: Page) {
   const index = pageUrl.indexOf("code_challenge_method=S256") - 3;
   const updatedPage = pageUrl.slice(0, index) + "AA" + pageUrl.slice(index + 2);
   await page.goto(updatedPage);
+}
+
+export function isAuthStateFresh(filePath: string, maxAgeMinutes: number): boolean {
+  try {
+    if (!fs.existsSync(filePath)) {
+      return false;
+    }
+    const stats = fs.statSync(filePath);
+    const fileAgeMinutes = (Date.now() - stats.mtime.getTime()) / 1000 / 60;
+    return fileAgeMinutes < maxAgeMinutes;
+  } catch (error) {
+    console.warn(`Error checking auth state file: ${error.message}`);
+    return false;
+  }
 }

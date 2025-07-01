@@ -16,7 +16,7 @@ export class LoginPage extends CommonPage {
 
     constructor(page: Page) {
         super(page);
-        this.usernameLocator = page.getByRole('textbox', {name: 'username'});
+        this.usernameLocator = page.getByRole('textbox', {name: 'Username or email' });
         this.passwordLocator = page.getByRole('textbox', {name: 'password'});
         this.errorMessageLocator = page.locator('#username-error');
 

@@ -1,4 +1,4 @@
-@TS12523 @TP12510
+@TS12523 @TP12510 @mode:serial
 Feature: [P&V-USE02] User logout
 
   @TC12526

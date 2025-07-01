@@ -1,5 +1,5 @@
 import { defineConfig, devices } from '@playwright/test';
-import { defineBddConfig } from 'playwright-bdd';
+import { cucumberReporter, defineBddConfig } from 'playwright-bdd';
 import * as dotenv from 'dotenv';
 import { fileURLToPath } from 'url';
 import { dirname } from 'path';
@@ -7,6 +7,8 @@ import { dirname } from 'path';
 // @ts-ignore
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
+const browser = process.env.BROWSER || 'chromium';
+const device = process.env.DEVICE || 'desktop';
 
 
 dotenv.config({ path: `${__dirname}/../tests/acceptance/.env` });
@@ -18,17 +20,6 @@ const testDir = defineBddConfig({
   featuresRoot: `${__dirname}/../tests/acceptance`,
 });
 
-/**
- * Read environment variables from file.
- * https://github.com/motdotla/dotenv
- */
-// import dotenv from 'dotenv';
-// import path from 'path';
-// dotenv.config({ path: path.resolve(__dirname, '.env') });
-
-/**
- * See https://playwright.dev/docs/test-configuration.
- */
 export default defineConfig({
   testDir,
   /* Run tests in files in parallel */
@@ -40,7 +31,12 @@ export default defineConfig({
   /* Opt out of parallel tests on CI. */
   workers: process.env.CI ? 1 : 1,
   /* Reporter to use. See https://playwright.dev/docs/test-reporters */
-  reporter: 'html',
+  reporter: [
+    ["html", { outputFolder: `frontend/reports/acceptance/${browser}/html/acceptance-report.html`, open: "never" }],
+    cucumberReporter('json', {
+      outputFile: `frontend/reports/acceptance/${browser}/json/acceptance-report-${browser}-${device}.json`,
+    }),
+  ],
   /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
   use: {
     /* Base URL to use in actions like `await page.goto('/')`. */
@@ -50,16 +46,12 @@ export default defineConfig({
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
   },
-  globalTeardown: `${__dirname}/../tests/acceptance/support/globalTeardown.ts`,
+  // globalTeardown: `${__dirname}/../tests/acceptance/support/globalTeardown.ts`,
   /* Configure projects for major browsers */
   projects: [
     {
       name: 'chromium',
       use: { ...devices['Desktop Chrome'] },
-    },
-    {
-      name: 'webkit',
-      use: { ...devices['Desktop Safari'] },
     },
     {
       name: 'firefox',

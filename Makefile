@@ -5,7 +5,7 @@ BASE_DIR = $(shell pwd)
 # Variables
 BACKEND_DIR:=backend
 FRONTEND_DIR:=frontend
-BROWSERS:=chromium firefox msedge webkit
+BROWSERS:= chromium firefox msedge
 
 # Default task
 all: init generate-env replace-tokens build-all
@@ -103,17 +103,27 @@ secret-discovery:
 	@echo Secrets discovery
 	MSYS_NO_PATHCONV=1 docker run --rm -v "$$(pwd -W):/src" ghcr.io/trufflesecurity/trufflehog:latest --fail --no-update filesystem /src/backend/ /src/frontend/ /src/infraastructure/
 
+docker-stop:
+	@if [ -n "$$(docker ps -aq)" ]; then \
+		docker rm -f $$(docker ps -aq); \
+	fi
+
+
 acceptance-tests:
 	@for browser in $(BROWSERS); do \
-		npx bddgen \
-		--config playwright.config.$$browser.ts \
-		&& npx playwright test \
-		--config=playwright.config.$$browser.ts || true; \
+		make docker-stop \
+  		&& docker compose -f docker-compose.yml -p play-and-visualize-test-$$browser up -d \
+		&& npx bddgen \
+		--config playwright.config.ts \
+		&& BROWSER=$$browser npx playwright test \
+		--config=playwright.config.ts || true ;\
 	done
 
 #ACCEPTANCE_FEATURE if specify than it will run only that file
 one-feature-acceptance-tests:
 	@for browser in $(BROWSERS); do \
+  		make docker-stop \
+    	&& docker compose -f docker-compose.yml -p play-and-visualize-test-$$browser up -d \
 		npx bddgen \
 		--config playwright.config.$$browser.ts \
 		&& npx playwright test \
@@ -136,3 +146,6 @@ accessibility-tests:
 	&& npx playwright test \
 	--config=playwright.config.chromium.ts \
 	--grep @axe || true;
+
+create-acceptance-report:
+	cd frontend && npm run generate-report

@@ -14,9 +14,10 @@ Then(/a form to (add a new|edit) municipality is displayed/, async ({}) => {
   await municipalityPage.municipalityFormDisplayed();
 });
 
-When("I fill required fields for municipality {string}", async ({ page, $tags }, name: string) => {
+When("I fill required fields for municipality {string}", async ({ page, $tags, browser }, name: string) => {
   await municipalityPage.fillMunicipalityForm(name);
-  if ($tags.includes("@axe")) {
+  if ($tags.includes("@axe") && browser.browserType()
+    .name() === "chromium") {
     const violations = await checkAccessibility(page);
     expect(violations)
       .toHaveLength(0);

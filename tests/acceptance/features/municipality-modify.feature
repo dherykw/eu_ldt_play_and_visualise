@@ -1,4 +1,4 @@
-@TS12605 @TP12512 @skip
+@TS12605 @TP12512 @skip @mode:serial
 Feature: [P&V-MUN02] Modify the configuration of a municipality
 
   Background:

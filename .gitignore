@@ -457,3 +457,4 @@
 # Exclude IDE and editor directories
 /.idea/
 /.vscode/
+.auth

@@ -1,4 +1,4 @@
-@TS12628 @TP12512 @skip
+@TS12628 @TP12512 @skip @mode:serial
 Feature:[P&V-MUN03] Select boundaries of a municipality
 
 

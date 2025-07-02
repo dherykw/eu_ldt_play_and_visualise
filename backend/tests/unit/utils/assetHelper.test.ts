@@ -37,6 +37,142 @@ describe('assetHelper', () => {
       expect(result).toEqual([]);
     });
 
+    it('should handle string ID relationships (datasource_id)', async () => {
+      const entity = {
+        datasource_id: 'datasource-123',
+      };
+      const relationConfigs: RelationConfig[] = [
+        { relationName: 'datasource_id', relationType: RelationType.PARENT },
+      ];
+
+      vi.mocked(getAssetByDataId).mockResolvedValue({
+        dataValues: { id: 'asset-456' },
+      });
+
+      const result = await buildAssetLineage(entity, relationConfigs);
+
+      expect(result).toEqual([
+        {
+          asset_id: 'asset-456',
+          relation: RelationType.PARENT,
+          timestap: expect.any(Date),
+        },
+      ]);
+      expect(getAssetByDataId).toHaveBeenCalledWith('datasource-123');
+    });
+
+    it('should handle object with ID relationships', async () => {
+      const entity = {
+        municipality: { id: 'municipality-789' },
+      };
+      const relationConfigs: RelationConfig[] = [
+        { relationName: 'municipality', relationType: RelationType.PARENT },
+      ];
+
+      vi.mocked(getAssetByDataId).mockResolvedValue({
+        dataValues: { id: 'asset-999' },
+      });
+
+      const result = await buildAssetLineage(entity, relationConfigs);
+
+      expect(result).toEqual([
+        {
+          asset_id: 'asset-999',
+          relation: RelationType.PARENT,
+          timestap: expect.any(Date),
+        },
+      ]);
+      expect(getAssetByDataId).toHaveBeenCalledWith('municipality-789');
+    });
+
+    it('should handle null and undefined values gracefully', async () => {
+      const entity = {
+        nullProp: null,
+        undefinedProp: undefined,
+        emptyString: '',
+      };
+      const relationConfigs: RelationConfig[] = [
+        { relationName: 'nullProp', relationType: RelationType.PARENT },
+        { relationName: 'undefinedProp', relationType: RelationType.CHILD },
+        { relationName: 'emptyString', relationType: RelationType.PARENT },
+      ];
+
+      const result = await buildAssetLineage(entity, relationConfigs);
+
+      expect(result).toEqual([]);
+      expect(getAssetByDataId).not.toHaveBeenCalled();
+    });
+
+    it('should handle mixed relationship types (string, array, object)', async () => {
+      const entity = {
+        datasource_id: 'datasource-123',
+        dataSources: [{ id: 'source1' }, { id: 'source2' }],
+        municipality: { id: 'municipality-456' },
+        nullValue: null,
+      };
+      const relationConfigs: RelationConfig[] = [
+        { relationName: 'datasource_id', relationType: RelationType.PARENT },
+        { relationName: 'dataSources', relationType: RelationType.CHILD },
+        { relationName: 'municipality', relationType: RelationType.PARENT },
+        { relationName: 'nullValue', relationType: RelationType.CHILD },
+      ];
+
+      vi.mocked(getAssetByDataId).mockImplementation(async (id: string) => {
+        const mockAssets = {
+          'datasource-123': { dataValues: { id: 'asset-ds' } },
+          source1: { dataValues: { id: 'asset-s1' } },
+          source2: { dataValues: { id: 'asset-s2' } },
+          'municipality-456': { dataValues: { id: 'asset-mun' } },
+        };
+        return mockAssets[id] || null;
+      });
+
+      const result = await buildAssetLineage(entity, relationConfigs);
+
+      expect(result).toHaveLength(4);
+      expect(result).toEqual(
+        expect.arrayContaining([
+          {
+            asset_id: 'asset-ds',
+            relation: RelationType.PARENT,
+            timestap: expect.any(Date),
+          },
+          {
+            asset_id: 'asset-s1',
+            relation: RelationType.CHILD,
+            timestap: expect.any(Date),
+          },
+          {
+            asset_id: 'asset-s2',
+            relation: RelationType.CHILD,
+            timestap: expect.any(Date),
+          },
+          {
+            asset_id: 'asset-mun',
+            relation: RelationType.PARENT,
+            timestap: expect.any(Date),
+          },
+        ])
+      );
+      expect(getAssetByDataId).toHaveBeenCalledTimes(4);
+    });
+
+    it('should handle asset not found for string ID', async () => {
+      const entity = {
+        datasource_id: 'non-existent-id',
+      };
+      const relationConfigs: RelationConfig[] = [
+        { relationName: 'datasource_id', relationType: RelationType.PARENT },
+      ];
+
+      vi.mocked(getAssetByDataId).mockResolvedValue(null);
+
+      const result = await buildAssetLineage(entity, relationConfigs);
+
+      expect(result).toEqual([]);
+      expect(getAssetByDataId).toHaveBeenCalledWith('non-existent-id');
+    });
+
     it('should return lineage for valid related entities', async () => {
       const entity = {
         dataSources: [{ id: 'source1' }, { id: 'source2' }],

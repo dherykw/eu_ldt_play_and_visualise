@@ -1,11 +1,25 @@
 import { DataLayer } from '@models/dataLayer.model.js';
 import { DatalayerScope } from '../models/dataLayerScope.model.js';
+import {
+  AssetsType,
+  RelationConfig,
+  RelationType,
+} from '../types/asset.type.js';
 import { DataLayerBody } from '../types/dataLayer.types.js';
 import { DataLayerWithScope } from '../types/dataLayerScope.type.js';
+import {
+  createAssetHandler,
+  deleteAssetHandler,
+  updateAssetHandler,
+} from '../utils/assetHelper.js';
 import { buildQuery } from '../utils/buildQueryFilter.js';
 import { toDataLayerResponse } from '../utils/datalayer.mapper.js';
+import { insertAsset } from './asset.service.js';
 
-export async function createDataLayerService(body: DataLayerBody) {
+export async function createDataLayerService(
+  body: DataLayerBody,
+  userId: string
+) {
   const transaction = await DataLayer.sequelize!.transaction();
 
   try {
@@ -28,6 +42,21 @@ export async function createDataLayerService(body: DataLayerBody) {
       },
       { transaction }
     );
+
+    const relationConfigs: RelationConfig[] = [
+      { relationName: 'datasource_id', relationType: RelationType.PARENT },
+    ];
+
+    const assetBody = await createAssetHandler(
+      body,
+      relationConfigs,
+      userId,
+      dataLayer.dataValues,
+      dataLayer.dataValues.id,
+      AssetsType.DATALAYER
+    );
+
+    await insertAsset(assetBody, transaction);
 
     await transaction.commit();
 
@@ -90,7 +119,8 @@ function buildUpdateData(body: DataLayerBody): Partial<DataLayer> {
 
 export async function updateDataLayerService(
   dataLayerId: string,
-  body: DataLayerBody
+  body: DataLayerBody,
+  userId: string
 ) {
   const t = await DataLayer.sequelize?.transaction();
 
@@ -142,9 +172,24 @@ export async function updateDataLayerService(
       }
     }
 
+    const dataLayerWithRelations = await getDataLayerByIdService(dataLayerId);
+
+    const relationConfigs: RelationConfig[] = [
+      { relationName: 'DataSources', relationType: RelationType.PARENT },
+    ];
+
+    await updateAssetHandler(
+      body,
+      dataLayerId,
+      userId,
+      dataLayerWithRelations,
+      relationConfigs,
+      t
+    );
+
     await t?.commit();
 
-    return getDataLayerByIdService(dataLayerId);
+    return dataLayerWithRelations;
   } catch (err) {
     await t?.rollback();
     throw new Error(
@@ -153,7 +198,10 @@ export async function updateDataLayerService(
   }
 }
 
-export async function deleteDataLayerService(dataLayerId: string) {
+export async function deleteDataLayerService(
+  dataLayerId: string,
+  userId: string
+) {
   if (!dataLayerId) {
     throw new Error('dataLayerId is required');
   }
@@ -171,6 +219,8 @@ export async function deleteDataLayerService(dataLayerId: string) {
 
     await dataLayer.destroy({ transaction: t });
     await dataLayer.scope.destroy({ transaction: t });
+
+    await deleteAssetHandler(dataLayerId, userId, t);
 
     await t?.commit();
     return true;

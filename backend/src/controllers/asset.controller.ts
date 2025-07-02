@@ -70,7 +70,7 @@ export const updateAsset = async (
       throw new Error('Asset not found');
     }
 
-    const oldLineages = asset.dataValues.lineage || [];
+    const oldLineages = asset.dataValues.AssetLineages ?? [];
     const newLineageIds = lineage.map((data) => data.asset_id);
     const oldLineageIds = oldLineages.map((data) => data.dataValues.asset_id);
 

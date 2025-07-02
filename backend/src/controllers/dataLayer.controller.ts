@@ -7,6 +7,7 @@ import {
 } from '@services/dataLayer.service.js';
 import { FastifyReply, FastifyRequest } from 'fastify';
 import { constants as HTTP_CONSTANTS } from 'http2';
+import { authProvider } from '../providers/provider-resolver.js';
 import { DataLayerBody, DataLayerParams } from '../types/dataLayer.types.js';
 import { FilterRoute } from '../types/filter.type.js';
 import { sanitizeResponse } from '../utils/sanitizeResponse.js';
@@ -21,7 +22,11 @@ export const createDataLayer = async (
       return;
     }
 
-    const createdLayer = await createDataLayerService(req.body);
+    const { userInfo } = await authProvider.getUserInfo(
+      req.cookies.access_token
+    );
+
+    const createdLayer = await createDataLayerService(req.body, userInfo.sub);
 
     res
       .status(HTTP_CONSTANTS.HTTP_STATUS_CREATED)
@@ -117,9 +122,14 @@ export const updateDataLayer = async (
         .send({ error: 'Request body is required' });
     }
 
+    const { userInfo } = await authProvider.getUserInfo(
+      req.cookies.access_token
+    );
+
     const updatedDataLayer = await updateDataLayerService(
       dataLayerId,
-      req.body
+      req.body,
+      userInfo.sub
     );
 
     if (!updatedDataLayer) {
@@ -154,7 +164,10 @@ export const deleteDataLayer = async (
   }
 
   try {
-    const result = await deleteDataLayerService(dataLayerId);
+    const { userInfo } = await authProvider.getUserInfo(
+      req.cookies.access_token
+    );
+    const result = await deleteDataLayerService(dataLayerId, userInfo.sub);
 
     if (!result) {
       return res

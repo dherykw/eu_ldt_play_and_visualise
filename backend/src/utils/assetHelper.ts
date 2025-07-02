@@ -18,18 +18,59 @@ export async function buildAssetLineage(
     relationConfigs.flatMap((config) => {
       const { relationName, relationType } = config;
 
-      const relatedEntities = entity[relationName] ?? [];
+      const relatedValue = entity[relationName];
 
-      return relatedEntities.map(async (data: { id: string }) => {
-        const asset = await getAssetByDataId(data.id);
-        return asset
-          ? {
-              asset_id: asset.dataValues.id, // <- ESTE ES EL ID DEL ASSET, NO EL data.id
-              relation: relationType,
-              timestap: new Date(),
-            }
-          : null;
-      });
+      if (!relatedValue) {
+        return [];
+      }
+
+      // If it is a string (direct ID),it creates an array with one element.
+      if (typeof relatedValue === 'string') {
+        return [
+          (async () => {
+            const asset = await getAssetByDataId(relatedValue);
+            return asset
+              ? ({
+                  asset_id: asset.dataValues.id,
+                  relation: relationType,
+                  timestap: new Date(),
+                } as AssetLineageType)
+              : null;
+          })(),
+        ];
+      }
+
+      // If it's an array, just use the original code
+      if (Array.isArray(relatedValue)) {
+        return relatedValue.map(async (data: { id: string }) => {
+          const asset = await getAssetByDataId(data.id);
+          return asset
+            ? ({
+                asset_id: asset.dataValues.id,
+                relation: relationType,
+                timestap: new Date(),
+              } as AssetLineageType)
+            : null;
+        });
+      }
+
+      // Unic object with id
+      if (relatedValue && typeof relatedValue === 'object' && relatedValue.id) {
+        return [
+          (async () => {
+            const asset = await getAssetByDataId(relatedValue.id);
+            return asset
+              ? ({
+                  asset_id: asset.dataValues.id,
+                  relation: relationType,
+                  timestap: new Date(),
+                } as AssetLineageType)
+              : null;
+          })(),
+        ];
+      }
+
+      return [];
     })
   );
 
@@ -67,6 +108,7 @@ export const createAssetHandler = async (
     }
 
     const assetChange = buildAssetChange(userId, ActionType.CREATE, body);
+
     const lineages = await buildAssetLineage(entity, relationConfigs);
 
     const assetBody: AssetBody = {

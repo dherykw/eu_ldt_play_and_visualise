@@ -14,8 +14,12 @@ Then(/a form to (add a new|edit) municipality is displayed/, async ({}) => {
   await municipalityPage.municipalityFormDisplayed();
 });
 
-When("I fill required fields for municipality {string}", async ({ page, $tags, browser }, name: string) => {
-  await municipalityPage.fillMunicipalityForm(name);
+When(/^I (fill|edit) required fields for municipality "([^"]*)"/, async ({
+                                                                           page,
+                                                                           $tags,
+                                                                           browser
+                                                                         }, operation: string, name: string) => {
+  await municipalityPage.fillMunicipalityForm(name, operation.includes("edit"));
   if ($tags.includes("@axe") && browser.browserType()
     .name() === "chromium") {
     const violations = await checkAccessibility(page);
@@ -70,11 +74,11 @@ Then("(new ){string} municipality is( not) displayed in list", async ({ $step },
 });
 
 When("I fill boundary information for municipality", async ({}) => {
-  //TODO
+  await municipalityPage.fillGeoBoundary({});
 });
 
-When("I fill invalid boundary information for municipality", async ({}) => {
-  //TODO
+When("I fill invalid boundary information for municipality field {string}", async ({}, fieldName) => {
+  await municipalityPage.fillGeoBoundary({ fieldName, lengthAfterDot: 7 });
 });
 
 When("I fill overlapping boundary information for municipality", async ({}) => {

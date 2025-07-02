@@ -17,6 +17,7 @@ Feature: [P&V-DAT01] Create and configure a new data source
     And I filter data source with "AT_Platform"
     And new "AT_Platform" data source is displayed in list
 
+  @preconditions
   Scenario: Add Data Source for MUN tests
     When I fill required fields for data source:
       | Name     | Source Configuration Type | Source Configuration Url | Security Configuration Type | Auth Server            | Client ID | Client Secret |

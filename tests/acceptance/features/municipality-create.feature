@@ -14,8 +14,21 @@ Feature: [P&V-MUN01] Create and configure a new municipality
     Then "A new Municipality has been added" message is displayed
     And new "AT_Mun" municipality is displayed in list
 
+  @preconditions
+  Scenario: Create municipality for P&V-MUN02 & P&V-MUN03 tests
+    When I fill required fields for municipality "MUN_test"
+    And I click "Save" button
+    Then "A new Municipality has been added" message is displayed
+    And I close displayed dialog
+    And I click "New Municipality" button
+    When I fill required fields for municipality "MUN_modify"
+    And I click "Save" button
+    Then "A new Municipality has been added" message is displayed
+    And I close displayed dialog
+
   @TC12600 @admin @axe
   Scenario Outline: P&V-MUN01-FTC02 - The system displays a validation error when attempting to create a municipality with missing required fields
+    When I fill required fields for municipality "AT_Mun_test"
     When I fill municipality without "<missingField>" value
     And I click "Save" button
     Then error message "This field is required" appear for required field
@@ -30,21 +43,18 @@ Feature: [P&V-MUN01] Create and configure a new municipality
       | Max Longitude |
 
 
-  @TC12601 @admin @skip
+  @TC12601 @admin
   Scenario Outline: P&V-MUN01-FTC03 - The system displays a validation error when attempting to create a municipality with invalid fields
-    When I fill municipality with "<invalidField>" invalid value
-    And I click "Save" button
-    Then error message "This field is required" appear for required field
+    When I fill required fields for municipality "MUN_test"
+    When I fill invalid boundary information for municipality field "<invalidField>"
+    Then error message "Invalid value" appear for field
 
     Examples:
-      | invalidField      |
-      | Name              |
-      | Region            |
-      | Data Source       |
-      | Minimum Latitude  |
-      | Maximum Latitude  |
-      | Minimum Longitude |
-      | Maximum Longitude |
+      | invalidField  |
+      | Min Latitude  |
+      | Max Latitude  |
+      | Min Longitude |
+      | Max Longitude |
 
   @TC12602 @admin
   Scenario: P&V-MUN01-FTC04 - The system handles a database error during the municipality creation process

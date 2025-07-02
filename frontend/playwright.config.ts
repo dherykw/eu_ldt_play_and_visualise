@@ -32,9 +32,9 @@ export default defineConfig({
   workers: process.env.CI ? 1 : 1,
   /* Reporter to use. See https://playwright.dev/docs/test-reporters */
   reporter: [
-    ["html", { outputFolder: `frontend/reports/acceptance/${browser}/html/acceptance-report.html`, open: "never" }],
+    ["html", { outputFolder: `${__dirname}/reports/acceptance/${browser}/html/acceptance-report.html`, open:  process.env.CI ? "never" : "on-failure" }],
     cucumberReporter('json', {
-      outputFile: `frontend/reports/acceptance/${browser}/json/acceptance-report-${browser}-${device}.json`,
+      outputFile: `${__dirname}/reports/acceptance/${browser}/json/acceptance-report-${browser}-${device}.json`,
     }),
   ],
   /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */

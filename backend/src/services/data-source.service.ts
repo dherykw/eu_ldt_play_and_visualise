@@ -1,4 +1,3 @@
-import { createAsset, updateAsset } from '@controllers/asset.controller.js';
 import { col, fn, Op, where } from 'sequelize';
 import { DataLayer } from '../models/dataLayer.model.js';
 import { DataSource } from '../models/dataSource.model.js';
@@ -6,75 +5,19 @@ import { Municipality } from '../models/municipality.model.js';
 import { SecurityConfiguration as SecurityConfigModel } from '../models/securityConfiguration.model.js';
 import { SourceConfiguration as SourceConfigModel } from '../models/sourceConfiguration.model.js';
 import { authProvider } from '../providers/provider-resolver.js';
-import {
-  ActionType,
-  AssetBody,
-  AssetChangeType,
-  AssetLineageType,
-  AssetsType,
-  RelationType,
-} from '../types/asset.type.js';
+import { AssetsType } from '../types/asset.type.js';
 import {
   DataSourceBody,
   SecurityType,
   SourceType,
 } from '../types/dataSource.types.js';
+import {
+  createAssetHandler,
+  deleteAssetHandler,
+  updateAssetHandler,
+} from '../utils/assetHelper.js';
 import { buildQuery } from '../utils/buildQueryFilter.js';
-import { extractPrimitiveValues } from '../utils/processJson.js';
-import { getAssetByDataId } from './asset.service.js';
-
-async function getLineages(id: string): Promise<AssetLineageType | null> {
-  const lineage = await getAssetByDataId(id);
-  return lineage
-    ? {
-        asset_id: lineage.dataValues.id,
-        relation: RelationType.CHILD,
-      }
-    : null;
-}
-
-async function buildAssetChangeAndLineage(
-  token: string,
-  body: any,
-  dataSource: any,
-  action: ActionType
-): Promise<{
-  assetChange: AssetChangeType;
-  assetLineage: AssetLineageType[];
-  userInfo: { sub: string };
-}> {
-  const fields = extractPrimitiveValues(body);
-  const { userInfo } = await authProvider.getUserInfo(token);
-
-  const assetChange: AssetChangeType = {
-    user_id: userInfo.sub,
-    action,
-    fields,
-  };
-
-  const dataLayerLineages = (
-    await Promise.all(
-      (dataSource.dataValues.DataLayers ?? []).map((data: any) =>
-        getLineages(data.id)
-      )
-    )
-  ).filter(Boolean) as AssetLineageType[];
-
-  const municipalityLineages = (
-    await Promise.all(
-      (dataSource.dataValues.Municipalities ?? []).map((data: any) =>
-        getLineages(data.id)
-      )
-    )
-  ).filter(Boolean) as AssetLineageType[];
-
-  const assetLineage: AssetLineageType[] = [
-    ...dataLayerLineages,
-    ...municipalityLineages,
-  ];
-
-  return { assetChange, assetLineage, userInfo };
-}
+import { insertAsset } from './asset.service.js';
 
 export async function createDataSourceService(
   body: any,
@@ -139,24 +82,18 @@ export async function createDataSourceService(
     await dataSource.setDataLayers(dataLayerInstances);
   }
 
-  const { assetChange, assetLineage, userInfo } =
-    await buildAssetChangeAndLineage(
-      token,
-      body,
-      dataSource,
-      ActionType.CREATE
-    );
+  const { userInfo } = await authProvider.getUserInfo(token);
 
-  const assetBody: AssetBody = {
-    name: body.name,
-    type: AssetsType.DATASOURCE,
-    owner: userInfo.sub,
-    data_id: dataSource.dataValues.id,
-    lineage: assetLineage,
-    change: assetChange,
-  };
+  const assetBody = await createAssetHandler(
+    body,
+    [],
+    userInfo.sub,
+    dataSource.dataValues,
+    dataSource.dataValues.id,
+    AssetsType.DATASOURCE
+  );
 
-  await createAsset(assetBody, transaction);
+  await insertAsset(assetBody, transaction);
 
   return {
     id: dataSource.dataValues.id,
@@ -304,27 +241,9 @@ export async function deleteDataSourceService(
 
   await dataSource.destroy({ transaction });
 
-  const asset = await getAssetByDataId(dataSourceId);
-
-  if (!asset) {
-    return { notFound: true };
-  }
-
   const { userInfo } = await authProvider.getUserInfo(token);
 
-  const assetChange: AssetChangeType = {
-    user_id: userInfo.sub,
-    action: ActionType.DELETE,
-  };
-
-  const assetLineage: AssetLineageType[] = [];
-
-  await updateAsset(
-    asset.dataValues.id,
-    assetChange,
-    assetLineage,
-    transaction
-  );
+  await deleteAssetHandler(dataSourceId, userInfo.sub, transaction);
 
   return { deleted: true };
 }
@@ -393,23 +312,14 @@ export async function updateDataSourceService(
     );
   }
 
-  const asset = await getAssetByDataId(dataSourceId);
+  const { userInfo } = await authProvider.getUserInfo(token);
 
-  if (!asset) {
-    return null;
-  }
-
-  const { assetChange, assetLineage } = await buildAssetChangeAndLineage(
-    token,
+  await updateAssetHandler(
     body,
-    dataSource,
-    ActionType.UPDATE
-  );
-
-  await updateAsset(
-    asset.dataValues.id,
-    assetChange,
-    assetLineage,
+    dataSourceId,
+    userInfo.sub,
+    DataSource,
+    [],
     transaction
   );
 

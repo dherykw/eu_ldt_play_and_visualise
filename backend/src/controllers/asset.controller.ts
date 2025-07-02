@@ -2,7 +2,6 @@ import {
   addChange,
   addLineage,
   deleteLineage,
-  getAssetByDataId,
   getAssetByIdService,
   insertAsset,
   listAssetsService,
@@ -72,42 +71,26 @@ export const updateAsset = async (
     }
 
     const oldLineages = asset.dataValues.lineage || [];
-    const newLineage = await Promise.all(
-      lineage.map(async (data) => {
-        const assetRelation = await getAssetByDataId(data.asset_id);
-        return assetRelation?.dataValues.id ?? null;
-      })
-    );
-    const oldLineage = oldLineages.map((data) => data.dataValues.asset_id);
+    const newLineageIds = lineage.map((data) => data.asset_id);
+    const oldLineageIds = oldLineages.map((data) => data.dataValues.asset_id);
 
     await Promise.all(
       lineage.map(async (data) => {
-        const assetLineage = await getAssetByDataId(data.asset_id);
-
-        if (!assetLineage) {
-          throw new Error('Asset lineage not found');
-        }
-
-        if (!oldLineage.includes(assetLineage.dataValues.id)) {
-          const newItem: AssetLineageType = {
-            asset_id: assetLineage.dataValues.id,
-            relation: data.relation,
-          };
-          await addLineage(asset.dataValues.id, newItem, transaction);
+        if (!oldLineageIds.includes(data.asset_id)) {
+          await addLineage(asset.dataValues.id, data, transaction);
         }
       })
     );
 
     await Promise.all(
       oldLineages.map(async (data) => {
-        if (!newLineage.includes(data.dataValues.asset_id)) {
+        if (!newLineageIds.includes(data.dataValues.asset_id)) {
           await deleteLineage(data.dataValues.asset_id, transaction);
         }
       })
     );
 
     await addChange(asset.dataValues.id, assetChange, transaction);
-
     await updateAssetService(id, assetChange.action, transaction);
   } catch (error) {
     throw new Error(error instanceof Error ? error.message : 'Unknown error');

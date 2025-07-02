@@ -1,12 +1,12 @@
 import { FastifyReply, FastifyRequest } from 'fastify';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { Asset } from '../../../src/models/asset.model';
 import {
   createAsset,
   getAssetById,
   listAssets,
   updateAsset,
 } from '../../../src/controllers/asset.controller';
+import { Asset } from '../../../src/models/asset.model';
 import {
   addChange,
   addLineage,
@@ -414,21 +414,6 @@ describe('asset.controller', () => {
         updateAsset(id, change, lineage, mockTransaction)
       ).rejects.toThrow('Asset not found');
       expect(updateAssetService).not.toHaveBeenCalled();
-    });
-
-    it('should return 404 if asset lineage is not found', async () => {
-      vi.mocked(getAssetByIdService).mockResolvedValue({
-        dataValues: {
-          id: '123e4567-e89b-12d3-a456-426614174000',
-          lineage: [],
-        },
-      } as any);
-
-      vi.mocked(getAssetByDataId).mockResolvedValue(null);
-
-      await expect(
-        updateAsset(id, change, lineage, mockTransaction)
-      ).rejects.toThrow('Asset lineage not found');
     });
 
     it('should return 500 for unexpected errors', async () => {

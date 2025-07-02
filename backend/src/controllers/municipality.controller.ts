@@ -1,4 +1,3 @@
-import { getAssetByDataId } from '@services/asset.service.js';
 import { FastifyReply, FastifyRequest } from 'fastify';
 import { constants as HTTP_CONSTANTS } from 'http2';
 import { Municipality } from '../models/municipality.model.js';
@@ -11,19 +10,11 @@ import {
   listMunicipalities,
   updateMunicipality,
 } from '../services/municipality.service.js';
-import {
-  ActionType,
-  AssetChangeType,
-  AssetLineageType,
-  RelationType,
-} from '../types/asset.type.js';
 import { FilterParams, FilterRoute } from '../types/filter.type.js';
 import {
   MunicipalityBody,
   MunicipalityParams,
 } from '../types/municipality.types';
-import { extractPrimitiveValues } from '../utils/processJson.js';
-import { updateAsset } from './asset.controller.js';
 
 function isMunicipalityBodyValid(body: MunicipalityBody): boolean {
   if (!body?.name || !body?.region || !body?.geographicalBoundary) {
@@ -192,7 +183,11 @@ export const deleteMunicipalityById = async (
       });
     }
 
-    const municipality = await deleteMunicipality(id, t);
+    const { userInfo } = await authProvider.getUserInfo(
+      request.cookies.access_token
+    );
+
+    const municipality = await deleteMunicipality(id, userInfo.sub, t);
 
     if (!municipality) {
       await t!.rollback();
@@ -200,28 +195,6 @@ export const deleteMunicipalityById = async (
         error: 'Municipality not found',
       });
     }
-
-    const asset = await getAssetByDataId(id);
-
-    if (!asset) {
-      await t!.rollback();
-      return reply.status(HTTP_CONSTANTS.HTTP_STATUS_NOT_FOUND).send({
-        error: 'Asset not found',
-      });
-    }
-
-    const { userInfo } = await authProvider.getUserInfo(
-      request.cookies.access_token
-    );
-
-    const assetChange: AssetChangeType = {
-      user_id: userInfo.sub,
-      action: ActionType.DELETE,
-    };
-
-    const assetLineage: AssetLineageType[] = [];
-
-    await updateAsset(asset.dataValues.id, assetChange, assetLineage, t);
 
     await t!.commit();
 
@@ -261,7 +234,16 @@ export const updateMunicipalityById = async (
         .send({ error: 'Mandatory information is missing' });
     }
 
-    const municipality = await updateMunicipality(id, request.body, t);
+    const { userInfo } = await authProvider.getUserInfo(
+      request.cookies.access_token
+    );
+
+    const municipality = await updateMunicipality(
+      id,
+      request.body,
+      userInfo.sub,
+      t
+    );
 
     if (!municipality) {
       await t!.rollback();
@@ -271,36 +253,6 @@ export const updateMunicipalityById = async (
     }
 
     const response = createResponse(municipality);
-
-    const asset = await getAssetByDataId(response.id);
-
-    if (!asset) {
-      await t!.rollback();
-      return reply.status(HTTP_CONSTANTS.HTTP_STATUS_NOT_FOUND).send({
-        error: 'Asset not found',
-      });
-    }
-
-    const fields = extractPrimitiveValues(request.body);
-
-    const { userInfo } = await authProvider.getUserInfo(
-      request.cookies.access_token
-    );
-
-    const assetChange: AssetChangeType = {
-      user_id: userInfo.sub,
-      action: ActionType.UPDATE,
-      fields,
-    };
-
-    const assetLineage: AssetLineageType[] = (
-      municipality.dataValues.DataSources ?? []
-    ).map((data) => ({
-      asset_id: data.id,
-      relation: RelationType.PARENT,
-    }));
-
-    await updateAsset(asset.dataValues.id, assetChange, assetLineage, t);
 
     await t!.commit();
 

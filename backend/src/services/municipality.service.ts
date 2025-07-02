@@ -7,7 +7,11 @@ import {
   RelationType,
 } from '../types/asset.type.js';
 import { MunicipalityBody } from '../types/municipality.types.js';
-import { createAssetHandler } from '../utils/assetHelper.js';
+import {
+  createAssetHandler,
+  deleteAssetHandler,
+  updateAssetHandler,
+} from '../utils/assetHelper.js';
 import { buildQuery } from '../utils/buildQueryFilter.js';
 import { insertAsset } from './asset.service.js';
 
@@ -99,6 +103,7 @@ export async function findMunicipalityById(
 
 export async function deleteMunicipality(
   id: string,
+  userId: string,
   transaction: any
 ): Promise<boolean> {
   const municipality = await Municipality.findByPk(id);
@@ -111,12 +116,15 @@ export async function deleteMunicipality(
 
   await municipality.destroy({ transaction });
 
+  await deleteAssetHandler(id, userId, transaction);
+
   return true;
 }
 
 export async function updateMunicipality(
   municipalityId: string,
   body: MunicipalityBody,
+  userId: string,
   transaction: any
 ): Promise<Municipality | null> {
   const municipality = await Municipality.findByPk(municipalityId, {
@@ -156,7 +164,23 @@ export async function updateMunicipality(
     }
   }
 
-  return findMunicipalityById(municipalityId);
+  const relationConfigs: RelationConfig[] = [
+    { relationName: 'DataSources', relationType: RelationType.PARENT },
+  ];
+
+  const municipalityWithAssociations =
+    await findMunicipalityById(municipalityId);
+
+  await updateAssetHandler(
+    body,
+    municipalityId,
+    userId,
+    municipalityWithAssociations?.dataValues,
+    relationConfigs,
+    transaction
+  );
+
+  return municipalityWithAssociations;
 }
 
 export async function findMunicipalityByNameService(

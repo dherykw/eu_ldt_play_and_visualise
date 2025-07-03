@@ -1,3 +1,4 @@
+import { DataLayer } from '@models/dataLayer.model.js';
 import {
   createDataLayerService,
   deleteDataLayerService,
@@ -107,16 +108,20 @@ export const updateDataLayer = async (
   req: FastifyRequest<{ Params: DataLayerParams; Body: DataLayerBody }>,
   res: FastifyReply
 ): Promise<void> => {
+  const t = await DataLayer.sequelize?.transaction();
+
   try {
     const { dataLayerId } = req.params;
 
     if (!dataLayerId) {
+      await t!.rollback();
       return res
         .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
         .send({ error: 'dataLayerId is required' });
     }
 
     if (!req.body) {
+      await t!.rollback();
       return res
         .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
         .send({ error: 'Request body is required' });
@@ -129,19 +134,24 @@ export const updateDataLayer = async (
     const updatedDataLayer = await updateDataLayerService(
       dataLayerId,
       req.body,
-      userInfo.sub
+      userInfo.sub,
+      t
     );
 
     if (!updatedDataLayer) {
+      await t!.rollback();
       return res.status(HTTP_CONSTANTS.HTTP_STATUS_NOT_FOUND).send({
         error: 'DataLayer not found',
       });
     }
 
+    await t!.commit();
+
     return res
       .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
       .send(sanitizeResponse(updatedDataLayer));
   } catch (error) {
+    await t!.rollback();
     const errorMessage =
       error instanceof Error ? error.message : 'Unknown error';
     return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({

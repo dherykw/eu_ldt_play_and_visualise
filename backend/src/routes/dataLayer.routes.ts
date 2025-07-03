@@ -20,7 +20,7 @@ export async function dataLayerRoutes(server: FastifyInstance) {
   server.post<DataLayerRoute>(
     '/dataLayers',
     {
-      // preHandler: [server.authorizeRoles(['Technician'])],
+      preHandler: [server.authorizeRoles(['Technician'])],
       schema: createDataLayerSchema,
     },
     createDataLayer

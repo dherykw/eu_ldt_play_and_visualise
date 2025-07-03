@@ -105,7 +105,7 @@ export async function listDataLayersService(filters: any) {
   );
 }
 
-function buildUpdateData(body: DataLayerBody): Partial<DataLayer> {
+export function buildUpdateData(body: DataLayerBody): Partial<DataLayer> {
   const updateData: Partial<DataLayer> = {};
 
   if (body.name) updateData.name = body.name;
@@ -120,29 +120,24 @@ function buildUpdateData(body: DataLayerBody): Partial<DataLayer> {
 export async function updateDataLayerService(
   dataLayerId: string,
   body: DataLayerBody,
-  userId: string
+  userId: string,
+  transaction: any
 ) {
-  const t = await DataLayer.sequelize?.transaction();
+  const dataLayer = await DataLayer.findByPk(dataLayerId, {
+    include: [{ model: DatalayerScope, as: 'scope' }],
+  });
+
+  if (!dataLayer) {
+    throw new Error('DataLayer not found');
+  }
 
   try {
-    const dataLayer = await DataLayer.findByPk(dataLayerId, {
-      include: [{ model: DatalayerScope, as: 'scope' }],
-      transaction: t,
-    });
-
-    if (!dataLayer) {
-      await t?.rollback();
-      throw new Error('DataLayer not found');
-    }
-
     const updateData = buildUpdateData(body);
 
-    await dataLayer.update(updateData, { transaction: t });
+    await dataLayer.update(updateData, { transaction });
 
     if (body.scope) {
-      const scope = await DatalayerScope.findByPk(dataLayer.scope_id, {
-        transaction: t,
-      });
+      const scope = await DatalayerScope.findByPk(dataLayer.scope_id, {});
 
       if (scope) {
         await scope.update(
@@ -150,7 +145,7 @@ export async function updateDataLayerService(
             scope_type: body.scope.type,
             municipality_id: body.scope.municipality,
           },
-          { transaction: t }
+          { transaction }
         );
       } else {
         if (!body.scope?.municipality) {
@@ -162,12 +157,12 @@ export async function updateDataLayerService(
             scope_type: body.scope.type,
             municipality_id: body.scope.municipality,
           },
-          { transaction: t }
+          { transaction }
         );
 
         await dataLayer.update(
           { scope_id: newScope.dataValues.id },
-          { transaction: t }
+          { transaction }
         );
       }
     }
@@ -184,14 +179,11 @@ export async function updateDataLayerService(
       userId,
       dataLayerWithRelations,
       relationConfigs,
-      t
+      transaction
     );
-
-    await t?.commit();
 
     return dataLayerWithRelations;
   } catch (err) {
-    await t?.rollback();
     throw new Error(
       `Failed to update data layer: ${err instanceof Error ? err.message : String(err)}`
     );

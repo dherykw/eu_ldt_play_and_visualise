@@ -209,10 +209,11 @@ export const getDataLayerByName = async (
     }
 
     const dataLayer = await getDataLayerByNameService(name);
+    const sanitizeDataLayer = sanitizeResponse(dataLayer);
 
     return res
       .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
-      .send(dataLayer ? [dataLayer] : []);
+      .send(sanitizeDataLayer ? [sanitizeDataLayer] : []);
   } catch (error) {
     return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
       error: 'Error retrieving data layer by name',

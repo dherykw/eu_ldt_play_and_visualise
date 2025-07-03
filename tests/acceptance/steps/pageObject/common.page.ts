@@ -145,4 +145,8 @@ export class CommonPage {
         .toBeVisible();
     }
   }
+
+  async pressKeyboard(key: string) {
+    await this.page.keyboard.press(key);
+  }
 }

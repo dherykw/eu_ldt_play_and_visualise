@@ -15,6 +15,7 @@
     "integration": "jest --testPathPattern=./tests/integration",
     "net": "vite --host",
     "sass": "sass --no-source-map --watch src/:public/",
+    "preconditions": "npx bddgen --tags \"@preconditions\" && npx playwright test --project=chromium",
     "acceptance": "npx bddgen && npx playwright test",
     "acceptance:debug": "npx bddgen && npx playwright test --project=chromium --debug",
     "acceptance:chromium": "npx bddgen && npx playwright test --project=chromium",

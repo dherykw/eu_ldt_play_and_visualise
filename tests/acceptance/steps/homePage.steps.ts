@@ -114,5 +114,4 @@ Given("I am logged in as admin", async ({ page }) => {
     await loginPage.clickButton("Sign In");
     await page.waitForLoadState("networkidle");
   }
-
 });

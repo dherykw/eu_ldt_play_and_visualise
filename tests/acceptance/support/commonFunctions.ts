@@ -53,3 +53,10 @@ export function isAuthStateFresh(filePath: string, maxAgeMinutes: number): boole
     return false;
   }
 }
+
+export function toCamelCase(str: string): string {
+  return str
+    .replace(/[^a-zA-Z0-9]+(.)/g, (_, chr) => chr.toUpperCase())
+    .replace(/^[A-Z]/, firstChar => firstChar.toLowerCase());
+}
+

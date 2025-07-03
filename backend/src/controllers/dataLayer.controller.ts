@@ -3,6 +3,7 @@ import {
   createDataLayerService,
   deleteDataLayerService,
   getDataLayerByIdService,
+  getDataLayerByNameService,
   listDataLayersService,
   updateDataLayerService,
 } from '@services/dataLayer.service.js';
@@ -145,8 +146,6 @@ export const updateDataLayer = async (
       });
     }
 
-    await t!.commit();
-
     return res
       .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
       .send(sanitizeResponse(updatedDataLayer));
@@ -192,6 +191,32 @@ export const deleteDataLayer = async (
     return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
       error: 'Error deleting data layer',
       details: errorMessage,
+    });
+  }
+};
+
+export const getDataLayerByName = async (
+  req: FastifyRequest<{ Params: { name: string } }>,
+  res: FastifyReply
+): Promise<void> => {
+  try {
+    const { name } = req.params;
+
+    if (!name) {
+      return res
+        .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
+        .send({ error: 'Name is required' });
+    }
+
+    const dataLayer = await getDataLayerByNameService(name);
+
+    return res
+      .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
+      .send(dataLayer ? [dataLayer] : []);
+  } catch (error) {
+    return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
+      error: 'Error retrieving data layer by name',
+      details: error instanceof Error ? error.message : 'Unknown error',
     });
   }
 };

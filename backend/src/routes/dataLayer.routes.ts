@@ -2,6 +2,7 @@ import {
   createDataLayer,
   deleteDataLayer,
   getDataLayerById,
+  getDataLayerByName,
   listDataLayers,
   updateDataLayer,
 } from '@controllers/dataLayer.controller.js';
@@ -9,6 +10,7 @@ import {
   createDataLayerSchema,
   deleteDataLayerSchema,
   getDataLayerByIdSchema,
+  getDataLayerByNameSchema,
   listDataLayerSchema,
   updateDataLayerSchema,
 } from '@schemas/dataLayer.schema.js';
@@ -59,5 +61,14 @@ export async function dataLayerRoutes(server: FastifyInstance) {
       schema: deleteDataLayerSchema,
     },
     deleteDataLayer
+  );
+
+  server.get<{ Params: { name: string } }>(
+    '/dataLayers/name/:name',
+    {
+      // preHandler: [server.authorizeRoles(['Technician'])],
+      schema: getDataLayerByNameSchema,
+    },
+    getDataLayerByName
   );
 }

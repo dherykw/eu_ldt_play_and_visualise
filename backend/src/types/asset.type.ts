@@ -52,3 +52,19 @@ export interface AssetRoute extends RouteGenericInterface {
   Body: AssetBody;
   Params: AssetParams;
 }
+
+export interface AssetWithAssociations {
+  dataValues: {
+    id: string;
+    name: string;
+    type: string;
+    owner: string;
+    data_id: string;
+    created_at: Date;
+    last_modified: Date;
+    deleted: boolean;
+    is_hidden: boolean;
+    AssetLineages?: AssetLineageType[];
+    AssetChanges?: AssetChangeType[];
+  };
+}

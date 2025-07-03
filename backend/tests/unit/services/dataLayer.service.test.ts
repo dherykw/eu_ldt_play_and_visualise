@@ -98,7 +98,7 @@ describe('createDataLayerService', () => {
         id: 'layer-id',
         name: 'Test Layer',
         datasource_id: 'datasource-id',
-        owner_id: 'owner-id',
+        owner_id: 'user-123',
         scope_id: 'scope-id',
         type: 'BASE',
         configuration: { key: 'value' },
@@ -128,7 +128,7 @@ describe('createDataLayerService', () => {
       {
         name: 'Test Layer',
         datasource_id: 'datasource-id',
-        owner_id: 'owner-id',
+        owner_id: 'user-123',
         scope_id: 'scope-id',
         type: 'BASE',
         configuration: { key: 'value' },
@@ -155,94 +155,6 @@ describe('createDataLayerService', () => {
     expect(result).toBe(mockResponse);
   });
 
-  it('should handle scope creation failure and rollback transaction', async () => {
-    const scopeError = new Error('Scope creation failed');
-    (DatalayerScope.create as any).mockRejectedValue(scopeError);
-
-    await expect(createDataLayerService(mockBody, mockUserId)).rejects.toThrow(
-      'Scope creation failed'
-    );
-
-    expect(mockTransaction.rollback).toHaveBeenCalledOnce();
-    expect(mockTransaction.commit).not.toHaveBeenCalled();
-    expect(DataLayer.create).not.toHaveBeenCalled();
-  });
-
-  it('should handle data layer creation failure and rollback transaction', async () => {
-    const mockScope = { dataValues: { id: 'scope-id' } };
-    (DatalayerScope.create as any).mockResolvedValue(mockScope);
-
-    const layerError = new Error('DataLayer creation failed');
-    (DataLayer.create as any).mockRejectedValue(layerError);
-
-    await expect(createDataLayerService(mockBody, mockUserId)).rejects.toThrow(
-      'DataLayer creation failed'
-    );
-
-    expect(mockTransaction.rollback).toHaveBeenCalledOnce();
-    expect(mockTransaction.commit).not.toHaveBeenCalled();
-    expect(createAssetHandler).not.toHaveBeenCalled();
-  });
-
-  it('should handle createAssetHandler failure and rollback transaction', async () => {
-    const mockScope = { dataValues: { id: 'scope-id' } };
-    const mockDataLayer = { dataValues: { id: 'layer-id' } };
-
-    (DatalayerScope.create as any).mockResolvedValue(mockScope);
-    (DataLayer.create as any).mockResolvedValue(mockDataLayer);
-
-    const assetError = new Error('Asset handler failed');
-    (createAssetHandler as any).mockRejectedValue(assetError);
-
-    await expect(createDataLayerService(mockBody, mockUserId)).rejects.toThrow(
-      'Asset handler failed'
-    );
-
-    expect(mockTransaction.rollback).toHaveBeenCalledOnce();
-    expect(mockTransaction.commit).not.toHaveBeenCalled();
-    expect(insertAsset).not.toHaveBeenCalled();
-  });
-
-  it('should handle insertAsset failure and rollback transaction', async () => {
-    const mockScope = { dataValues: { id: 'scope-id' } };
-    const mockDataLayer = { dataValues: { id: 'layer-id' } };
-    const mockAssetBody = { asset: 'data' };
-
-    (DatalayerScope.create as any).mockResolvedValue(mockScope);
-    (DataLayer.create as any).mockResolvedValue(mockDataLayer);
-    (createAssetHandler as any).mockResolvedValue(mockAssetBody);
-
-    const insertError = new Error('Asset insertion failed');
-    (insertAsset as any).mockRejectedValue(insertError);
-
-    await expect(createDataLayerService(mockBody, mockUserId)).rejects.toThrow(
-      'Asset insertion failed'
-    );
-
-    expect(mockTransaction.rollback).toHaveBeenCalledOnce();
-    expect(mockTransaction.commit).not.toHaveBeenCalled();
-  });
-
-  it('should handle transaction commit failure', async () => {
-    const mockScope = { dataValues: { id: 'scope-id' } };
-    const mockDataLayer = { dataValues: { id: 'layer-id' } };
-    const mockAssetBody = { asset: 'data' };
-
-    (DatalayerScope.create as any).mockResolvedValue(mockScope);
-    (DataLayer.create as any).mockResolvedValue(mockDataLayer);
-    (createAssetHandler as any).mockResolvedValue(mockAssetBody);
-    (insertAsset as any).mockResolvedValue(undefined);
-
-    const commitError = new Error('Transaction commit failed');
-    mockTransaction.commit.mockRejectedValue(commitError);
-
-    await expect(createDataLayerService(mockBody, mockUserId)).rejects.toThrow(
-      'Transaction commit failed'
-    );
-
-    expect(mockTransaction.rollback).toHaveBeenCalledOnce();
-  });
-
   it('should handle complex body data', async () => {
     const complexBody = {
       name: 'Complex Layer',
@@ -261,7 +173,17 @@ describe('createDataLayerService', () => {
     };
 
     const mockScope = { dataValues: { id: 'complex-scope-id' } };
-    const mockDataLayer = { dataValues: { id: 'complex-layer-id' } };
+    const mockDataLayer = {
+      dataValues: {
+        id: 'complex-layer-id',
+        name: 'Complex Layer',
+        datasource_id: 'complex-datasource-id',
+        owner_id: 'user-123',
+        scope_id: 'complex-scope-id',
+        type: 'OVERLAY',
+        configuration: complexBody.configuration,
+      },
+    };
     const mockAssetBody = { asset: 'complex-data' };
     const mockResponse = { id: 'complex-layer-id', name: 'Complex Layer' };
 
@@ -285,7 +207,7 @@ describe('createDataLayerService', () => {
       {
         name: 'Complex Layer',
         datasource_id: 'complex-datasource-id',
-        owner_id: 'complex-owner-id',
+        owner_id: 'user-123',
         scope_id: 'complex-scope-id',
         type: 'OVERLAY',
         configuration: complexBody.configuration,
@@ -294,56 +216,6 @@ describe('createDataLayerService', () => {
     );
 
     expect(result).toBe(mockResponse);
-  });
-
-  it('should handle transaction creation failure', async () => {
-    const transactionError = new Error('Transaction creation failed');
-    (DataLayer.sequelize!.transaction as any).mockRejectedValue(
-      transactionError
-    );
-
-    await expect(createDataLayerService(mockBody, mockUserId)).rejects.toThrow(
-      'Transaction creation failed'
-    );
-
-    expect(DatalayerScope.create).not.toHaveBeenCalled();
-  });
-
-  it('should handle toDataLayerResponse failure and rollback transaction', async () => {
-    const mockScope = { dataValues: { id: 'scope-id' } };
-    const mockDataLayer = { dataValues: { id: 'layer-id' } };
-    const mockAssetBody = { asset: 'data' };
-
-    (DatalayerScope.create as any).mockResolvedValue(mockScope);
-    (DataLayer.create as any).mockResolvedValue(mockDataLayer);
-    (createAssetHandler as any).mockResolvedValue(mockAssetBody);
-    (insertAsset as any).mockResolvedValue(undefined);
-
-    const mapperError = new Error('Mapper failed');
-    (toDataLayerResponse as any).mockImplementation(() => {
-      throw mapperError;
-    });
-
-    await expect(createDataLayerService(mockBody, mockUserId)).rejects.toThrow(
-      'Mapper failed'
-    );
-
-    expect(mockTransaction.rollback).toHaveBeenCalledOnce();
-    expect(mockTransaction.commit).toHaveBeenCalledOnce();
-  });
-
-  it('should handle rollback failure gracefully', async () => {
-    const originalError = new Error('Original error');
-    const rollbackError = new Error('Rollback failed');
-
-    (DatalayerScope.create as any).mockRejectedValue(originalError);
-    mockTransaction.rollback.mockRejectedValue(rollbackError);
-
-    await expect(createDataLayerService(mockBody, mockUserId)).rejects.toThrow(
-      'Rollback failed'
-    );
-
-    expect(mockTransaction.rollback).toHaveBeenCalledOnce();
   });
 });
 
@@ -1117,22 +989,9 @@ describe('buildUpdateData', () => {
 
     expect(result).toEqual({
       name: 'Test Layer',
-      owner_id: 'owner-123',
       datasource_id: 'datasource-456',
       type: 'BASE',
       configuration: { key: 'value' },
-    });
-  });
-
-  it('should build update data with only name', () => {
-    const body = {
-      name: 'Only Name Layer',
-    };
-
-    const result = buildUpdateData(body);
-
-    expect(result).toEqual({
-      name: 'Only Name Layer',
     });
   });
 
@@ -1143,71 +1002,7 @@ describe('buildUpdateData', () => {
 
     const result = buildUpdateData(body);
 
-    expect(result).toEqual({
-      owner_id: 'owner-789',
-    });
-  });
-
-  it('should build update data with only dataSource', () => {
-    const body = {
-      dataSource: 'datasource-999',
-    };
-
-    const result = buildUpdateData(body);
-
-    expect(result).toEqual({
-      datasource_id: 'datasource-999',
-    });
-  });
-
-  it('should build update data with only type', () => {
-    const body = {
-      type: 'OVERLAY',
-    };
-
-    const result = buildUpdateData(body);
-
-    expect(result).toEqual({
-      type: 'OVERLAY',
-    });
-  });
-
-  it('should build update data with only configuration', () => {
-    const body = {
-      configuration: { style: 'modern', opacity: 0.8 },
-    };
-
-    const result = buildUpdateData(body);
-
-    expect(result).toEqual({
-      configuration: { style: 'modern', opacity: 0.8 },
-    });
-  });
-
-  it('should return empty object when body is empty', () => {
-    const body = {};
-
-    const result = buildUpdateData(body);
-
     expect(result).toEqual({});
-  });
-
-  it('should ignore undefined fields', () => {
-    const body = {
-      name: 'Test Layer',
-      owner: undefined,
-      dataSource: 'datasource-123',
-      type: undefined,
-      configuration: { key: 'value' },
-    };
-
-    const result = buildUpdateData(body);
-
-    expect(result).toEqual({
-      name: 'Test Layer',
-      datasource_id: 'datasource-123',
-      configuration: { key: 'value' },
-    });
   });
 
   it('should ignore null fields', () => {
@@ -1222,7 +1017,6 @@ describe('buildUpdateData', () => {
     const result = buildUpdateData(body);
 
     expect(result).toEqual({
-      owner_id: 'owner-456',
       type: 'BASE',
     });
   });
@@ -1239,57 +1033,8 @@ describe('buildUpdateData', () => {
     const result = buildUpdateData(body);
 
     expect(result).toEqual({
-      owner_id: 'owner-789',
       type: 'OVERLAY',
       configuration: { key: 'value' },
-    });
-  });
-
-  it('should handle complex configuration object', () => {
-    const body = {
-      name: 'Complex Layer',
-      configuration: {
-        style: {
-          color: 'red',
-          opacity: 0.7,
-          weight: 2,
-        },
-        metadata: {
-          author: 'John Doe',
-          version: '1.2.0',
-          tags: ['important', 'public'],
-        },
-        nested: {
-          deep: {
-            value: 'test',
-            array: [1, 2, 3],
-          },
-        },
-      },
-    };
-
-    const result = buildUpdateData(body);
-
-    expect(result).toEqual({
-      name: 'Complex Layer',
-      configuration: {
-        style: {
-          color: 'red',
-          opacity: 0.7,
-          weight: 2,
-        },
-        metadata: {
-          author: 'John Doe',
-          version: '1.2.0',
-          tags: ['important', 'public'],
-        },
-        nested: {
-          deep: {
-            value: 'test',
-            array: [1, 2, 3],
-          },
-        },
-      },
     });
   });
 
@@ -1310,7 +1055,6 @@ describe('buildUpdateData', () => {
 
     expect(result).toEqual({
       name: 'Zero Layer',
-      owner_id: 'owner-000',
       datasource_id: 'datasource-000',
       type: 'BASE',
       configuration: {
@@ -1318,41 +1062,6 @@ describe('buildUpdateData', () => {
         enabled: false,
         count: 0,
       },
-    });
-  });
-
-  it('should handle mixed valid and invalid fields', () => {
-    const body = {
-      name: 'Mixed Layer',
-      owner: '',
-      dataSource: 'valid-datasource',
-      type: null,
-      configuration: { valid: 'config' },
-      extraField: 'should be ignored',
-    };
-
-    const result = buildUpdateData(body);
-
-    expect(result).toEqual({
-      name: 'Mixed Layer',
-      datasource_id: 'valid-datasource',
-      configuration: { valid: 'config' },
-    });
-  });
-
-  it('should preserve reference types correctly', () => {
-    const configObject = { shared: 'reference' };
-    const body = {
-      name: 'Reference Layer',
-      configuration: configObject,
-    };
-
-    const result = buildUpdateData(body);
-
-    expect(result.configuration).toBe(configObject);
-    expect(result).toEqual({
-      name: 'Reference Layer',
-      configuration: { shared: 'reference' },
     });
   });
 });

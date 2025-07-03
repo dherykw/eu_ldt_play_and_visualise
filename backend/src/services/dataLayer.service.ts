@@ -1,4 +1,5 @@
 import { DataLayer } from '@models/dataLayer.model.js';
+import { col, fn, Op, where } from 'sequelize';
 import { DatalayerScope } from '../models/dataLayerScope.model.js';
 import {
   AssetsType,
@@ -35,7 +36,7 @@ export async function createDataLayerService(
       {
         name: body.name,
         datasource_id: body.dataSource,
-        owner_id: body.owner,
+        owner_id: userId,
         scope_id: scope.dataValues.id,
         type: body.type,
         configuration: body.configuration,
@@ -109,7 +110,6 @@ export function buildUpdateData(body: DataLayerBody): Partial<DataLayer> {
   const updateData: Partial<DataLayer> = {};
 
   if (body.name) updateData.name = body.name;
-  if (body.owner) updateData.owner_id = body.owner;
   if (body.dataSource) updateData.datasource_id = body.dataSource;
   if (body.type) updateData.type = body.type;
   if (body.configuration) updateData.configuration = body.configuration;
@@ -168,7 +168,6 @@ export async function updateDataLayerService(
     }
 
     const dataLayerWithRelations = await getDataLayerByIdService(dataLayerId);
-
     const relationConfigs: RelationConfig[] = [
       { relationName: 'DataSources', relationType: RelationType.PARENT },
     ];
@@ -182,7 +181,9 @@ export async function updateDataLayerService(
       transaction
     );
 
-    return dataLayerWithRelations;
+    await transaction.commit();
+
+    return await getDataLayerByIdService(dataLayerId);
   } catch (err) {
     throw new Error(
       `Failed to update data layer: ${err instanceof Error ? err.message : String(err)}`
@@ -222,4 +223,22 @@ export async function deleteDataLayerService(
       `Failed to delete data layer: ${error instanceof Error ? error.message : String(error)}`
     );
   }
+}
+
+export async function getDataLayerByNameService(name: string) {
+  if (!name) {
+    throw new Error('Name is required');
+  }
+
+  const dataLayer = await DataLayer.findOne({
+    where: where(fn('unaccent', col('name')), {
+      [Op.iLike]: fn('unaccent', name),
+    }),
+  });
+
+  if (!dataLayer) {
+    return null;
+  }
+
+  return dataLayer;
 }

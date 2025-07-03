@@ -78,6 +78,27 @@ describe('dataLayerRoutes', () => {
       }
     );
 
+    vi.spyOn(controller, 'getDataLayerByName').mockImplementation(
+      async (req, reply) => {
+        const { name } = req.params;
+        if (name === 'test-layer') {
+          reply.send([
+            {
+              id: '123e4567-e89b-12d3-a456-426614174000',
+              name: 'test-layer',
+              owner: 'owner-id',
+              dataSource: 'ds-id',
+              scope: { type: 'MUNICIPALITY', municipality: 'mun-id' },
+              type: 'STATIC',
+              configuration: {},
+            },
+          ]);
+        } else {
+          reply.send([]);
+        }
+      }
+    );
+
     vi.spyOn(authProvider, 'getUserInfo').mockResolvedValue({
       roles: ['Technician'],
     });
@@ -277,5 +298,62 @@ describe('dataLayerRoutes', () => {
       error: 'Request body is required',
     });
     expect(controller.updateDataLayer).toHaveBeenCalled();
+  });
+
+  describe('GET /dataLayers/name/:name', () => {
+    test('calls getDataLayerByName controller and returns data layer', async () => {
+      const response = await server.inject({
+        method: 'GET',
+        url: '/dataLayers/name/test-layer',
+        headers: {
+          authorization: 'Bearer fake-token',
+        },
+      });
+
+      expect(response.statusCode).toBe(200);
+      expect(response.json()).toEqual([
+        {
+          id: '123e4567-e89b-12d3-a456-426614174000',
+          name: 'test-layer',
+          owner: 'owner-id',
+          dataSource: 'ds-id',
+          scope: { type: 'MUNICIPALITY', municipality: 'mun-id' },
+          type: 'STATIC',
+          configuration: {},
+        },
+      ]);
+      expect(controller.getDataLayerByName).toHaveBeenCalled();
+    });
+
+    test('returns empty array when no data layer is found', async () => {
+      const response = await server.inject({
+        method: 'GET',
+        url: '/dataLayers/name/non-existent',
+        headers: {
+          authorization: 'Bearer fake-token',
+        },
+      });
+
+      expect(response.statusCode).toBe(200);
+      expect(response.json()).toEqual([]);
+      expect(controller.getDataLayerByName).toHaveBeenCalled();
+    });
+
+    test('returns 400 when name is missing', async () => {
+      const response = await server.inject({
+        method: 'GET',
+        url: '/dataLayers/name/',
+        headers: {
+          authorization: 'Bearer fake-token',
+        },
+      });
+
+      expect(response.statusCode).toBe(400);
+      expect(response.json()).toMatchObject({
+        error: 'Bad Request',
+        message: 'params/name must NOT have fewer than 1 characters',
+      });
+      expect(controller.getDataLayerByName).not.toHaveBeenCalled();
+    });
   });
 });

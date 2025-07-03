@@ -15,6 +15,7 @@ import {
   AssetChangeType,
   AssetLineageType,
   AssetParams,
+  AssetWithAssociations,
   RelationType,
 } from '../types/asset.type.js';
 import { FilterParams, FilterRoute } from '../types/filter.type.js';
@@ -64,7 +65,7 @@ export const updateAsset = async (
       throw new Error('Asset id is required');
     }
 
-    const asset = await getAssetByIdService(id);
+    const asset = (await getAssetByIdService(id)) as AssetWithAssociations;
 
     if (!asset) {
       throw new Error('Asset not found');
@@ -72,7 +73,9 @@ export const updateAsset = async (
 
     const oldLineages = asset.dataValues.AssetLineages ?? [];
     const newLineageIds = lineage.map((data) => data.asset_id);
-    const oldLineageIds = oldLineages.map((data) => data.dataValues.asset_id);
+    const oldLineageIds = oldLineages.map(
+      (data: any) => data.dataValues.asset_id
+    );
 
     await Promise.all(
       lineage.map(async (data) => {
@@ -83,7 +86,7 @@ export const updateAsset = async (
     );
 
     await Promise.all(
-      oldLineages.map(async (data) => {
+      oldLineages.map(async (data: any) => {
         if (!newLineageIds.includes(data.dataValues.asset_id)) {
           await deleteLineage(data.dataValues.asset_id, transaction);
         }

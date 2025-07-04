@@ -5,6 +5,7 @@
   "types": "dist/index.d.ts",
   "private": true,
   "scripts": {
-    "build": "tsc"
+    "build": "tsc",
+    "lint": "echo 'No linting rules needed for this package'"
   }
 }

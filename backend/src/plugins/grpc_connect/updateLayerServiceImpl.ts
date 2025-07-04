@@ -1,7 +1,7 @@
 import {
   UpdateLayerRequest,
   LayerUpdateEvent,
-} from '../../grpc/gen/layer_update_pb.js';
+} from '@eu-ldt-play-and-visualize/grpc-client';
 
 // How to test this service from the root of the project using PowerShell
 // '{"dataSourceUrl": "http://example.com/data", "geoJsonData": {}}' | npx buf curl --schema backend/grpc/layer_update.proto --protocol grpcweb --data '@-' http://localhost:3000/api/layerupdate.UpdateLayerService/UpdateLayer

@@ -1,9 +1,9 @@
 import { describe, it, expect, vi } from 'vitest';
-import updateLayerServiceImpl from '../../../src/plugins/grpc_connect/updateLayerServiceImpl.js';
 import {
-  LayerUpdateEvent,
   UpdateLayerRequest,
-} from '../../../src/grpc/gen/layer_update_pb.js';
+  LayerUpdateEvent,
+} from '@eu-ldt-play-and-visualize/grpc-client';
+import updateLayerServiceImpl from '../../../src/plugins/grpc_connect/updateLayerServiceImpl.js';
 
 describe('updateLayerServiceImpl', () => {
   const mockRequest: UpdateLayerRequest = {

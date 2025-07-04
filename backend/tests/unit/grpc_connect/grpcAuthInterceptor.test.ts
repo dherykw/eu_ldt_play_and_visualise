@@ -23,19 +23,19 @@ describe('grpcAuthInterceptor', () => {
   });
 
   it('should throw ConnectError with Code.Unauthenticated if authProvider.getUserInfo throws an error', async () => {
-    mockReq.header.set('authorization', 'Bearer some-token');
+    mockReq.header.set('cookie', 'access_token=some-token');
     vi.spyOn(authProvider, 'getUserInfo').mockRejectedValueOnce(
       new Error('Invalid token')
     );
 
     await expect(grpcAuthInterceptor(mockNext)(mockReq)).rejects.toThrow(
-      new ConnectError('Unauthorized: Invalid token', Code.Unauthenticated)
+      new ConnectError('Unauthorized: Invalid token', Code.Unauthenticated) // This message is still correct if authProvider.getUserInfo throws 'Invalid token'
     );
     expect(mockNext).not.toHaveBeenCalled();
   });
 
   it('should throw ConnectError with Code.PermissionDenied if user has no roles', async () => {
-    mockReq.header.set('authorization', 'Bearer valid-token');
+    mockReq.header.set('cookie', 'access_token=valid-token');
     vi.spyOn(authProvider, 'getUserInfo').mockResolvedValueOnce({ roles: [] });
 
     await expect(grpcAuthInterceptor(mockNext)(mockReq)).rejects.toThrow(
@@ -48,7 +48,7 @@ describe('grpcAuthInterceptor', () => {
   });
 
   it('should call next if user has roles', async () => {
-    mockReq.header.set('authorization', 'Bearer valid-token-with-roles');
+    mockReq.header.set('cookie', 'access_token=valid-token-with-roles');
     vi.spyOn(authProvider, 'getUserInfo').mockResolvedValueOnce({
       roles: ['admin'],
     });

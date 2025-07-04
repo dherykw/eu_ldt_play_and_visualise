@@ -1,0 +1,10 @@
+{
+  "name": "@eu-ldt-play-and-visualize/grpc-client",
+  "version": "1.0.0",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "private": true,
+  "scripts": {
+    "build": "tsc"
+  }
+}

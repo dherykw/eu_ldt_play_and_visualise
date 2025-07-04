@@ -2,7 +2,10 @@ import { Op } from 'sequelize';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { DataLayer } from '../../../src/models/dataLayer.model';
 import { DatalayerScope } from '../../../src/models/dataLayerScope.model';
-import { insertAsset } from '../../../src/services/asset.service';
+import {
+  insertAsset,
+  updateAssetWithLineage,
+} from '../../../src/services/asset.service';
 import {
   buildUpdateData,
   createDataLayerService,
@@ -45,6 +48,7 @@ vi.mock('../../../src/utils/assetHelper', () => ({
 
 vi.mock('../../../src/services/asset.service', () => ({
   insertAsset: vi.fn(),
+  updateAssetWithLineage: vi.fn(),
 }));
 
 vi.mock('../../../src/utils/datalayer.mapper', () => ({
@@ -55,6 +59,7 @@ vi.mock('../../../src/utils/datalayer.mapper', () => ({
 vi.mock('../../../src/utils/buildQueryFilter', () => ({
   buildQuery: vi.fn(),
 }));
+
 describe('createDataLayerService', () => {
   let mockTransaction: any;
   let mockBody: any;
@@ -770,40 +775,45 @@ describe('deleteDataLayerService', () => {
       id: 'scope-123',
       destroy: vi.fn().mockResolvedValue(undefined),
     };
-
     const mockDataLayer = {
       id: 'layer-123',
       scope_id: 'scope-123',
       scope: mockScope,
       destroy: vi.fn().mockResolvedValue(undefined),
     };
+    const mockAssetsData = {
+      assetId: 'asset-123',
+      assetChange: { change: 'delete' },
+      assetLineage: { lineage: 'data' },
+    };
 
     (DataLayer.findByPk as any).mockResolvedValue(mockDataLayer);
-    (deleteAssetHandler as any).mockResolvedValue(undefined);
+    (deleteAssetHandler as any).mockResolvedValue(mockAssetsData);
+    (updateAssetWithLineage as any).mockResolvedValue(undefined);
 
     const result = await deleteDataLayerService(mockDataLayerId, mockUserId);
 
     expect(DataLayer.findByPk).toHaveBeenCalledWith(mockDataLayerId, {
       include: [{ model: DatalayerScope, as: 'scope' }],
     });
-
     expect(mockDataLayer.destroy).toHaveBeenCalledWith({
       transaction: mockTransaction,
     });
-
     expect(mockScope.destroy).toHaveBeenCalledWith({
       transaction: mockTransaction,
     });
-
     expect(deleteAssetHandler).toHaveBeenCalledWith(
       mockDataLayerId,
-      mockUserId,
+      mockUserId
+    );
+    expect(updateAssetWithLineage).toHaveBeenCalledWith(
+      mockAssetsData.assetId,
+      mockAssetsData.assetChange,
+      mockAssetsData.assetLineage,
       mockTransaction
     );
-
     expect(mockTransaction.commit).toHaveBeenCalledOnce();
     expect(mockTransaction.rollback).not.toHaveBeenCalled();
-
     expect(result).toBe(true);
   });
 
@@ -852,7 +862,6 @@ describe('deleteDataLayerService', () => {
       id: 'scope-123',
       destroy: vi.fn().mockResolvedValue(undefined),
     };
-
     const mockDataLayer = {
       id: 'layer-123',
       scope: mockScope,
@@ -876,7 +885,6 @@ describe('deleteDataLayerService', () => {
       id: 'scope-123',
       destroy: vi.fn().mockRejectedValue(new Error('Scope destroy failed')),
     };
-
     const mockDataLayer = {
       id: 'layer-123',
       scope: mockScope,
@@ -899,7 +907,6 @@ describe('deleteDataLayerService', () => {
       id: 'scope-123',
       destroy: vi.fn().mockResolvedValue(undefined),
     };
-
     const mockDataLayer = {
       id: 'layer-123',
       scope: mockScope,
@@ -919,27 +926,36 @@ describe('deleteDataLayerService', () => {
     expect(mockTransaction.commit).not.toHaveBeenCalled();
   });
 
-  it('should handle transaction commit failure and rollback', async () => {
+  it('should handle updateAssetWithLineage failure and rollback', async () => {
     const mockScope = {
       id: 'scope-123',
       destroy: vi.fn().mockResolvedValue(undefined),
     };
-
     const mockDataLayer = {
       id: 'layer-123',
       scope: mockScope,
       destroy: vi.fn().mockResolvedValue(undefined),
     };
+    const mockAssetsData = {
+      assetId: 'asset-123',
+      assetChange: { change: 'delete' },
+      assetLineage: { lineage: 'data' },
+    };
 
     (DataLayer.findByPk as any).mockResolvedValue(mockDataLayer);
-    (deleteAssetHandler as any).mockResolvedValue(undefined);
-    mockTransaction.commit.mockRejectedValue(new Error('Commit failed'));
+    (deleteAssetHandler as any).mockResolvedValue(mockAssetsData);
+    (updateAssetWithLineage as any).mockRejectedValue(
+      new Error('Asset lineage update failed')
+    );
 
     await expect(
       deleteDataLayerService(mockDataLayerId, mockUserId)
-    ).rejects.toThrow('Failed to delete data layer: Commit failed');
+    ).rejects.toThrow(
+      'Failed to delete data layer: Asset lineage update failed'
+    );
 
     expect(mockTransaction.rollback).toHaveBeenCalledOnce();
+    expect(mockTransaction.commit).not.toHaveBeenCalled();
   });
 
   it('should handle data layer without scope', async () => {
@@ -948,16 +964,34 @@ describe('deleteDataLayerService', () => {
       scope: null,
       destroy: vi.fn().mockResolvedValue(undefined),
     };
+    const mockAssetsData = {
+      assetId: 'asset-123',
+      assetChange: { change: 'delete' },
+      assetLineage: { lineage: 'data' },
+    };
 
     (DataLayer.findByPk as any).mockResolvedValue(mockDataLayer);
-    (deleteAssetHandler as any).mockResolvedValue(undefined);
+    (deleteAssetHandler as any).mockResolvedValue(mockAssetsData);
+    (updateAssetWithLineage as any).mockResolvedValue(undefined);
 
-    await expect(
-      deleteDataLayerService(mockDataLayerId, mockUserId)
-    ).rejects.toThrow('Failed to delete data layer');
+    const result = await deleteDataLayerService(mockDataLayerId, mockUserId);
 
-    expect(mockTransaction.rollback).toHaveBeenCalledOnce();
-    expect(mockTransaction.commit).not.toHaveBeenCalled();
+    expect(mockDataLayer.destroy).toHaveBeenCalledWith({
+      transaction: mockTransaction,
+    });
+    expect(deleteAssetHandler).toHaveBeenCalledWith(
+      mockDataLayerId,
+      mockUserId
+    );
+    expect(updateAssetWithLineage).toHaveBeenCalledWith(
+      mockAssetsData.assetId,
+      mockAssetsData.assetChange,
+      mockAssetsData.assetLineage,
+      mockTransaction
+    );
+    expect(mockTransaction.commit).toHaveBeenCalledOnce();
+    expect(mockTransaction.rollback).not.toHaveBeenCalled();
+    expect(result).toBe(true);
   });
 
   it('should handle database error gracefully', async () => {

@@ -4,24 +4,16 @@ import {
   createAsset,
   getAssetById,
   listAssets,
-  updateAsset,
 } from '../../../src/controllers/asset.controller';
 import { Asset } from '../../../src/models/asset.model';
 import {
-  addChange,
-  addLineage,
-  deleteLineage,
-  getAssetByDataId,
   getAssetByIdService,
   insertAsset,
   listAssetsService,
-  updateAssetService,
 } from '../../../src/services/asset.service';
 import {
   ActionType,
   AssetBody,
-  AssetChangeType,
-  AssetLineageType,
   AssetParams,
   RelationType,
 } from '../../../src/types/asset.type';
@@ -349,93 +341,6 @@ describe('asset.controller', () => {
         error: 'Error fetching asset',
         details: 'Database error',
       });
-    });
-  });
-
-  describe('updateAsset', () => {
-    const id = '123e4567-e89b-12d3-a456-426614174000';
-
-    const lineage: AssetLineageType[] = [
-      {
-        timestap: new Date('2025-06-16T10:00:00Z'),
-        asset_id: '123e4567-e89b-12d3-a456-426614174500',
-        relation: RelationType.PARENT,
-      },
-    ];
-
-    const change: AssetChangeType = {
-      timestap: new Date('2025-06-17T10:00:00Z'),
-      user_id: '123e4567-e89b-12d3-a456-426614174020',
-      action: ActionType.CREATE,
-      fields: ['Test2', 'Datasource'],
-    };
-
-    it('should update a asset', async () => {
-      vi.mocked(getAssetByIdService).mockResolvedValue({
-        dataValues: {
-          id: 'asset-id',
-          lineage: [],
-        },
-      });
-
-      vi.mocked(getAssetByDataId).mockResolvedValue({
-        dataValues: { id: 'related-id' },
-      });
-
-      vi.mocked(addLineage).mockResolvedValue();
-      vi.mocked(deleteLineage).mockResolvedValue(true);
-      vi.mocked(addChange).mockResolvedValue();
-      vi.mocked(updateAssetService).mockResolvedValue(true);
-
-      await expect(
-        updateAsset(id, change, lineage, mockTransaction)
-      ).resolves.toBe(undefined);
-
-      expect(updateAssetService).toHaveBeenCalledWith(
-        id,
-        change.action,
-        mockTransaction
-      );
-    });
-
-    it('should return 400 if id is missing', async () => {
-      vi.mocked(updateAssetService).mockResolvedValue(true);
-
-      await expect(
-        updateAsset(undefined as any, change, lineage, mockTransaction)
-      ).rejects.toThrow('Asset id is required');
-      expect(updateAssetService).not.toHaveBeenCalled();
-    });
-
-    it('should return 404 if asset is not found', async () => {
-      vi.mocked(getAssetByIdService).mockResolvedValue(null);
-
-      await expect(
-        updateAsset(id, change, lineage, mockTransaction)
-      ).rejects.toThrow('Asset not found');
-      expect(updateAssetService).not.toHaveBeenCalled();
-    });
-
-    it('should return 500 for unexpected errors', async () => {
-      vi.mocked(getAssetByIdService).mockResolvedValue({
-        dataValues: {
-          id: 'asset-id',
-          lineage: [],
-        },
-      } as any);
-
-      vi.mocked(getAssetByDataId).mockResolvedValue({
-        dataValues: { id: 'linked-id' },
-      } as any);
-
-      vi.mocked(addChange).mockResolvedValue();
-      vi.mocked(updateAssetService).mockRejectedValue(
-        new Error('DB update failed')
-      );
-
-      await expect(
-        updateAsset(id, change, lineage, mockTransaction)
-      ).rejects.toThrow('DB update failed');
     });
   });
 });

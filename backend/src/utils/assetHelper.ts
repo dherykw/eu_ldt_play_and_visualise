@@ -1,5 +1,4 @@
 import { getAssetByDataId } from '@services/asset.service.js';
-import { updateAsset } from '../controllers/asset.controller.js';
 import {
   ActionType,
   AssetBody,
@@ -131,9 +130,12 @@ export const updateAssetHandler = async (
   dataId: string,
   userId: string,
   entity: any,
-  relationConfigs: RelationConfig[],
-  transaction?: any
-): Promise<void> => {
+  relationConfigs: RelationConfig[]
+): Promise<{
+  assetId: string;
+  assetChange: AssetChangeType;
+  assetLineage: AssetLineageType[];
+}> => {
   try {
     if (!body || !dataId || !userId) {
       throw new Error('Invalid input parameters');
@@ -148,12 +150,11 @@ export const updateAssetHandler = async (
     const assetChange = buildAssetChange(userId, ActionType.UPDATE, body);
     const assetLineage = await buildAssetLineage(entity, relationConfigs);
 
-    await updateAsset(
-      asset.dataValues.id,
+    return {
+      assetId: asset.dataValues.id,
       assetChange,
       assetLineage,
-      transaction
-    );
+    };
   } catch (error) {
     throw new Error(error instanceof Error ? error.message : 'Unknown error');
   }
@@ -161,9 +162,12 @@ export const updateAssetHandler = async (
 
 export const deleteAssetHandler = async (
   dataId: string,
-  userId: string,
-  transaction?: any
-): Promise<void> => {
+  userId: string
+): Promise<{
+  assetId: string;
+  assetChange: AssetChangeType;
+  assetLineage: AssetLineageType[];
+}> => {
   try {
     if (!dataId || !userId) {
       throw new Error('Invalid input parameters');
@@ -178,12 +182,11 @@ export const deleteAssetHandler = async (
     const assetChange = buildAssetChange(userId, ActionType.DELETE);
     const assetLineage: AssetLineageType[] = [];
 
-    await updateAsset(
-      asset.dataValues.id,
+    return {
+      assetId: asset.dataValues.id,
       assetChange,
       assetLineage,
-      transaction
-    );
+    };
   } catch (error) {
     throw new Error(error instanceof Error ? error.message : 'Unknown error');
   }

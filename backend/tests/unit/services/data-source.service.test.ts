@@ -6,7 +6,10 @@ import { Municipality } from '../../../src/models/municipality.model';
 import { SecurityConfiguration } from '../../../src/models/securityConfiguration.model';
 import { SourceConfiguration } from '../../../src/models/sourceConfiguration.model';
 import { authProvider } from '../../../src/providers/provider-resolver';
-import { insertAsset } from '../../../src/services/asset.service';
+import {
+  insertAsset,
+  updateAssetWithLineage,
+} from '../../../src/services/asset.service';
 import {
   createDataSourceService,
   deleteDataSourceService,
@@ -71,6 +74,7 @@ vi.mock('../../../src/utils/assetHelper', () => ({
 
 vi.mock('../../../src/services/asset.service', () => ({
   insertAsset: vi.fn(),
+  updateAssetWithLineage: vi.fn(),
 }));
 
 vi.mock('../../../src/providers/provider-resolver', () => ({
@@ -989,13 +993,19 @@ describe('data-source.service', () => {
         DataLayers: [],
         destroy: vi.fn().mockResolvedValue(undefined),
       };
+      const mockAssetsData = {
+        assetId: 'asset-123',
+        assetChange: { user_id: 'user-id-123', action: 'DELETE', fields: {} },
+        assetLineage: [],
+      };
       vi.mocked(DataSource.findByPk).mockResolvedValue(mockDataSource);
       vi.mocked(SourceConfiguration.destroy).mockResolvedValue(1);
       vi.mocked(SecurityConfiguration.destroy).mockResolvedValue(1);
       vi.mocked(authProvider.getUserInfo).mockResolvedValue({
         userInfo: { sub: 'user-id-123' },
       });
-      vi.mocked(deleteAssetHandler).mockResolvedValue(undefined);
+      vi.mocked(deleteAssetHandler).mockResolvedValue(mockAssetsData);
+      vi.mocked(updateAssetWithLineage).mockResolvedValue(undefined);
 
       const result = await deleteDataSourceService(
         '123e4567-e89b-12d3-a456-426614174000',
@@ -1026,7 +1036,12 @@ describe('data-source.service', () => {
       });
       expect(deleteAssetHandler).toHaveBeenCalledWith(
         '123e4567-e89b-12d3-a456-426614174000',
-        'user-id-123',
+        'user-id-123'
+      );
+      expect(updateAssetWithLineage).toHaveBeenCalledWith(
+        mockAssetsData.assetId,
+        mockAssetsData.assetChange,
+        mockAssetsData.assetLineage,
         mockTransaction
       );
       expect(result).toEqual({ deleted: true });
@@ -1038,6 +1053,7 @@ describe('data-source.service', () => {
       ).rejects.toThrow('dataSourceId is required');
       expect(DataSource.findByPk).not.toHaveBeenCalled();
       expect(deleteAssetHandler).not.toHaveBeenCalled();
+      expect(updateAssetWithLineage).not.toHaveBeenCalled();
     });
 
     it('should return notFound if data source does not exist', async () => {
@@ -1051,6 +1067,7 @@ describe('data-source.service', () => {
 
       expect(DataSource.findByPk).toHaveBeenCalled();
       expect(deleteAssetHandler).not.toHaveBeenCalled();
+      expect(updateAssetWithLineage).not.toHaveBeenCalled();
       expect(result).toEqual({ notFound: true });
     });
 
@@ -1072,6 +1089,7 @@ describe('data-source.service', () => {
       expect(SourceConfiguration.destroy).not.toHaveBeenCalled();
       expect(SecurityConfiguration.destroy).not.toHaveBeenCalled();
       expect(deleteAssetHandler).not.toHaveBeenCalled();
+      expect(updateAssetWithLineage).not.toHaveBeenCalled();
       expect(result).toEqual({ hasAssociations: true });
     });
   });
@@ -1124,6 +1142,7 @@ describe('data-source.service', () => {
         )
       ).rejects.toThrow('dataSourceId is required');
       expect(updateAssetHandler).not.toHaveBeenCalled();
+      expect(updateAssetWithLineage).not.toHaveBeenCalled();
     });
 
     it('should return null if data source does not exist', async () => {
@@ -1138,6 +1157,7 @@ describe('data-source.service', () => {
 
       expect(DataSource.findByPk).toHaveBeenCalledWith('non-existent-id');
       expect(updateAssetHandler).not.toHaveBeenCalled();
+      expect(updateAssetWithLineage).not.toHaveBeenCalled();
       expect(result).toBeNull();
     });
 
@@ -1146,6 +1166,11 @@ describe('data-source.service', () => {
       const body = { name: 'Updated Name' };
       const mockDataSource = {
         dataValues: { id: dataSourceId, name: body.name },
+      };
+      const mockAssetsData = {
+        assetId: 'asset-123',
+        assetChange: { user_id: 'user-id-123', action: 'UPDATE', fields: {} },
+        assetLineage: [],
       };
       const updatedDataSource = {
         id: dataSourceId,
@@ -1166,7 +1191,8 @@ describe('data-source.service', () => {
       vi.mocked(authProvider.getUserInfo).mockResolvedValue({
         userInfo: { sub: 'user-id-123' },
       });
-      vi.mocked(updateAssetHandler).mockResolvedValue(undefined);
+      vi.mocked(updateAssetHandler).mockResolvedValue(mockAssetsData);
+      vi.mocked(updateAssetWithLineage).mockResolvedValue(undefined);
       vi.spyOn(
         { getDataSourceByIdService },
         'getDataSourceByIdService'
@@ -1188,7 +1214,12 @@ describe('data-source.service', () => {
         dataSourceId,
         'user-id-123',
         DataSource,
-        [],
+        []
+      );
+      expect(updateAssetWithLineage).toHaveBeenCalledWith(
+        mockAssetsData.assetId,
+        mockAssetsData.assetChange,
+        mockAssetsData.assetLineage,
         mockTransaction
       );
       expect(result).toEqual(updatedDataSource);
@@ -1199,6 +1230,11 @@ describe('data-source.service', () => {
       const body = { name: 'Updated Name' };
       const mockDataSource = {
         dataValues: { id: dataSourceId, name: body.name },
+      };
+      const mockAssetsData = {
+        assetId: 'asset-123',
+        assetChange: { user_id: 'user-id-123', action: 'UPDATE', fields: {} },
+        assetLineage: [],
       };
       const updatedDataSource = {
         id: dataSourceId,
@@ -1219,7 +1255,8 @@ describe('data-source.service', () => {
       vi.mocked(authProvider.getUserInfo).mockResolvedValue({
         userInfo: { sub: 'user-id-123' },
       });
-      vi.mocked(updateAssetHandler).mockResolvedValue(undefined);
+      vi.mocked(updateAssetHandler).mockResolvedValue(mockAssetsData);
+      vi.mocked(updateAssetWithLineage).mockResolvedValue(undefined);
       vi.spyOn(
         { getDataSourceByIdService },
         'getDataSourceByIdService'
@@ -1237,7 +1274,12 @@ describe('data-source.service', () => {
         dataSourceId,
         'user-id-123',
         DataSource,
-        [],
+        []
+      );
+      expect(updateAssetWithLineage).toHaveBeenCalledWith(
+        mockAssetsData.assetId,
+        mockAssetsData.assetChange,
+        mockAssetsData.assetLineage,
         mockTransaction
       );
       expect(result).toEqual(updatedDataSource);

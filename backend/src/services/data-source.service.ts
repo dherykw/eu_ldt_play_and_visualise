@@ -17,7 +17,7 @@ import {
   updateAssetHandler,
 } from '../utils/assetHelper.js';
 import { buildQuery } from '../utils/buildQueryFilter.js';
-import { insertAsset } from './asset.service.js';
+import { insertAsset, updateAssetWithLineage } from './asset.service.js';
 
 export async function createDataSourceService(
   body: any,
@@ -243,7 +243,14 @@ export async function deleteDataSourceService(
 
   const { userInfo } = await authProvider.getUserInfo(token);
 
-  await deleteAssetHandler(dataSourceId, userInfo.sub, transaction);
+  const assetsData = await deleteAssetHandler(dataSourceId, userInfo.sub);
+
+  await updateAssetWithLineage(
+    assetsData.assetId,
+    assetsData.assetChange,
+    assetsData.assetLineage,
+    transaction
+  );
 
   return { deleted: true };
 }
@@ -314,12 +321,18 @@ export async function updateDataSourceService(
 
   const { userInfo } = await authProvider.getUserInfo(token);
 
-  await updateAssetHandler(
+  const assetsData = await updateAssetHandler(
     body,
     dataSourceId,
     userInfo.sub,
     DataSource,
-    [],
+    []
+  );
+
+  await updateAssetWithLineage(
+    assetsData.assetId,
+    assetsData.assetChange,
+    assetsData.assetLineage,
     transaction
   );
 

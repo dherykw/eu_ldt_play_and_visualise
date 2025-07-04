@@ -1,5 +1,4 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { updateAsset } from '../../../src/controllers/asset.controller';
 import { getAssetByDataId } from '../../../src/services/asset.service';
 import {
   ActionType,
@@ -391,7 +390,7 @@ describe('assetHelper', () => {
   });
 
   describe('updateAssetHandler', () => {
-    it('should update an asset with valid inputs', async () => {
+    it('should return update data with valid inputs', async () => {
       const body = { name: 'Updated Municipality' };
       const dataId = 'muni123';
       const userId = 'user123';
@@ -401,7 +400,6 @@ describe('assetHelper', () => {
       const relationConfigs: RelationConfig[] = [
         { relationName: 'dataSources', relationType: RelationType.PARENT },
       ];
-      const transaction = {};
 
       vi.mocked(getAssetByDataId).mockResolvedValueOnce({
         dataValues: { id: 'asset123' },
@@ -412,118 +410,101 @@ describe('assetHelper', () => {
       vi.mocked(extractPrimitiveValues).mockReturnValue({
         name: 'Updated Municipality',
       });
-      vi.mocked(updateAsset).mockResolvedValue();
 
-      await updateAssetHandler(
+      const result = await updateAssetHandler(
         body,
         dataId,
         userId,
         entity,
-        relationConfigs,
-        transaction
+        relationConfigs
       );
 
-      expect(getAssetByDataId).toHaveBeenCalledWith(dataId);
-      expect(extractPrimitiveValues).toHaveBeenCalledWith(body);
-      expect(updateAsset).toHaveBeenCalledWith(
-        'asset123',
-        {
+      expect(result).toEqual({
+        assetId: 'asset123',
+        assetChange: {
           user_id: userId,
           action: ActionType.UPDATE,
           fields: { name: 'Updated Municipality' },
         },
-        [
+        assetLineage: [
           {
             asset_id: 'asset1',
             relation: RelationType.PARENT,
             timestap: expect.any(Date),
           },
         ],
-        transaction
-      );
+      });
+      expect(getAssetByDataId).toHaveBeenCalledWith(dataId);
+      expect(extractPrimitiveValues).toHaveBeenCalledWith(body);
     });
 
     it('should throw an error if asset is not found', async () => {
       vi.mocked(getAssetByDataId).mockResolvedValue(null);
 
       await expect(
-        updateAssetHandler({ name: 'Test' }, 'muni123', 'user123', {}, [], {})
+        updateAssetHandler({ name: 'Test' }, 'muni123', 'user123', {}, [])
       ).rejects.toThrow('Asset not found');
     });
 
     it('should throw an error if body is missing', async () => {
       await expect(
-        updateAssetHandler(null, 'muni123', 'user123', {}, [], {})
+        updateAssetHandler(null, 'muni123', 'user123', {}, [])
       ).rejects.toThrow('Invalid input parameters');
     });
 
     it('should throw an error if dataId is missing', async () => {
       await expect(
-        updateAssetHandler({ name: 'Test' }, '', 'user123', {}, [], {})
+        updateAssetHandler({ name: 'Test' }, '', 'user123', {}, [])
       ).rejects.toThrow('Invalid input parameters');
     });
 
     it('should throw an error if userId is missing', async () => {
       await expect(
-        updateAssetHandler({ name: 'Test' }, 'muni123', '', {}, [], {})
+        updateAssetHandler({ name: 'Test' }, 'muni123', '', {}, [])
       ).rejects.toThrow('Invalid input parameters');
     });
   });
 
   describe('deleteAssetHandler', () => {
-    it('should delete an asset with valid inputs', async () => {
+    it('should return delete data with valid inputs', async () => {
       const dataId = 'muni123';
       const userId = 'user123';
-      const transaction = {};
 
       vi.mocked(getAssetByDataId).mockResolvedValue({
         dataValues: { id: 'asset123' },
       });
-      vi.mocked(updateAsset).mockResolvedValue();
 
-      await deleteAssetHandler(dataId, userId, transaction);
+      const result = await deleteAssetHandler(dataId, userId);
 
-      expect(getAssetByDataId).toHaveBeenCalledWith(dataId);
-      expect(updateAsset).toHaveBeenCalledWith(
-        'asset123',
-        {
+      expect(result).toEqual({
+        assetId: 'asset123',
+        assetChange: {
           user_id: userId,
           action: ActionType.DELETE,
         },
-        [],
-        transaction
-      );
+        assetLineage: [],
+      });
+      expect(getAssetByDataId).toHaveBeenCalledWith(dataId);
     });
 
     it('should throw an error if asset is not found', async () => {
       vi.mocked(getAssetByDataId).mockResolvedValue(null);
 
-      await expect(
-        deleteAssetHandler('muni123', 'user123', {})
-      ).rejects.toThrow('Asset not found');
+      await expect(deleteAssetHandler('muni123', 'user123')).rejects.toThrow(
+        'Asset not found'
+      );
     });
 
     it('should throw an error if dataId is missing', async () => {
-      await expect(deleteAssetHandler('', 'user123', {})).rejects.toThrow(
+      await expect(deleteAssetHandler('', 'user123')).rejects.toThrow(
         'Invalid input parameters'
       );
     });
 
     it('should throw an error if userId is missing', async () => {
-      await expect(deleteAssetHandler('muni123', '', {})).rejects.toThrow(
+      await expect(deleteAssetHandler('muni123', '')).rejects.toThrow(
         'Invalid input parameters'
       );
-    });
-
-    it('should handle updateAsset errors', async () => {
-      vi.mocked(getAssetByDataId).mockResolvedValue({
-        dataValues: { id: 'asset123' },
-      });
-      vi.mocked(updateAsset).mockRejectedValue(new Error('Database error'));
-
-      await expect(
-        deleteAssetHandler('muni123', 'user123', {})
-      ).rejects.toThrow('Database error');
     });
   });
 });

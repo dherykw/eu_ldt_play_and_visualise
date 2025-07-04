@@ -13,7 +13,7 @@ import {
   updateAssetHandler,
 } from '../utils/assetHelper.js';
 import { buildQuery } from '../utils/buildQueryFilter.js';
-import { insertAsset } from './asset.service.js';
+import { insertAsset, updateAssetWithLineage } from './asset.service.js';
 
 export async function insertMunicipalityBBDD(
   request: MunicipalityBody,
@@ -116,7 +116,14 @@ export async function deleteMunicipality(
 
   await municipality.destroy({ transaction });
 
-  await deleteAssetHandler(id, userId, transaction);
+  const assetsData = await deleteAssetHandler(id, userId);
+
+  await updateAssetWithLineage(
+    assetsData.assetId,
+    assetsData.assetChange,
+    assetsData.assetLineage,
+    transaction
+  );
 
   return true;
 }
@@ -171,12 +178,18 @@ export async function updateMunicipality(
   const municipalityWithAssociations =
     await findMunicipalityById(municipalityId);
 
-  await updateAssetHandler(
+  const assetsData = await updateAssetHandler(
     body,
     municipalityId,
     userId,
     municipalityWithAssociations?.dataValues,
-    relationConfigs,
+    relationConfigs
+  );
+
+  await updateAssetWithLineage(
+    assetsData.assetId,
+    assetsData.assetChange,
+    assetsData.assetLineage,
     transaction
   );
 

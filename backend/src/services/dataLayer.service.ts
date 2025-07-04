@@ -15,7 +15,7 @@ import {
 } from '../utils/assetHelper.js';
 import { buildQuery } from '../utils/buildQueryFilter.js';
 import { toDataLayerResponse } from '../utils/datalayer.mapper.js';
-import { insertAsset } from './asset.service.js';
+import { insertAsset, updateAssetWithLineage } from './asset.service.js';
 
 export async function createDataLayerService(
   body: DataLayerBody,
@@ -172,12 +172,18 @@ export async function updateDataLayerService(
       { relationName: 'DataSources', relationType: RelationType.PARENT },
     ];
 
-    await updateAssetHandler(
+    const assetsData = await updateAssetHandler(
       body,
       dataLayerId,
       userId,
       dataLayerWithRelations,
-      relationConfigs,
+      relationConfigs
+    );
+
+    await updateAssetWithLineage(
+      assetsData.assetId,
+      assetsData.assetChange,
+      assetsData.assetLineage,
       transaction
     );
 
@@ -211,10 +217,18 @@ export async function deleteDataLayerService(
     }
 
     await dataLayer.destroy({ transaction: t });
-    await dataLayer.scope.destroy({ transaction: t });
+    if (dataLayer.scope) {
+      await dataLayer.scope.destroy({ transaction: t });
+    }
 
-    await deleteAssetHandler(dataLayerId, userId, t);
+    const assetsData = await deleteAssetHandler(dataLayerId, userId);
 
+    await updateAssetWithLineage(
+      assetsData.assetId,
+      assetsData.assetChange,
+      assetsData.assetLineage,
+      t
+    );
     await t?.commit();
     return true;
   } catch (error) {

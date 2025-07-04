@@ -2,7 +2,10 @@ import { Op } from 'sequelize';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { DataSource } from '../../../src/models/dataSource.model';
 import { Municipality } from '../../../src/models/municipality.model';
-import { insertAsset } from '../../../src/services/asset.service';
+import {
+  insertAsset,
+  updateAssetWithLineage,
+} from '../../../src/services/asset.service';
 import {
   deleteMunicipality,
   findMunicipalityById,
@@ -11,7 +14,11 @@ import {
   listMunicipalities,
   updateMunicipality,
 } from '../../../src/services/municipality.service';
-import { AssetsType, RelationType } from '../../../src/types/asset.type';
+import {
+  ActionType,
+  AssetsType,
+  RelationType,
+} from '../../../src/types/asset.type';
 import {
   createAssetHandler,
   deleteAssetHandler,
@@ -359,10 +366,20 @@ describe('municipalityService', () => {
         destroy: mockDestroy,
       };
 
+      const mockAssetData = {
+        assetId: 'asset-123',
+        assetChange: {
+          user_id: mockUserId,
+          action: ActionType.DELETE,
+        },
+        assetLineage: [],
+      };
+
       vi.spyOn(Municipality, 'findByPk').mockResolvedValue(
         mockMunicipality as any
       );
-      vi.mocked(deleteAssetHandler).mockResolvedValue(undefined);
+      vi.mocked(deleteAssetHandler).mockResolvedValue(mockAssetData);
+      vi.mocked(updateAssetWithLineage).mockResolvedValue(undefined);
 
       const result = await deleteMunicipality(
         mockId,
@@ -377,9 +394,11 @@ describe('municipalityService', () => {
       expect(mockDestroy).toHaveBeenCalledWith({
         transaction: mockTransaction,
       });
-      expect(deleteAssetHandler).toHaveBeenCalledWith(
-        mockId,
-        mockUserId,
+      expect(deleteAssetHandler).toHaveBeenCalledWith(mockId, mockUserId);
+      expect(updateAssetWithLineage).toHaveBeenCalledWith(
+        mockAssetData.assetId,
+        mockAssetData.assetChange,
+        mockAssetData.assetLineage,
         mockTransaction
       );
       expect(result).toBe(true);
@@ -396,6 +415,7 @@ describe('municipalityService', () => {
 
       expect(Municipality.findByPk).toHaveBeenCalledWith('invalid-id');
       expect(deleteAssetHandler).not.toHaveBeenCalled();
+      expect(updateAssetWithLineage).not.toHaveBeenCalled();
       expect(result).toBe(false);
     });
   });
@@ -416,9 +436,6 @@ describe('municipalityService', () => {
         dataSources: ['Source1', 'Source2'],
       };
 
-      const mockSave = vi.fn().mockResolvedValue(undefined);
-      const mockSetDataSources = vi.fn().mockResolvedValue(undefined);
-
       const mockMunicipality = {
         id: mockId,
         name: 'Old Name',
@@ -427,8 +444,8 @@ describe('municipalityService', () => {
         minLongitude: 0,
         maxLatitude: 0,
         maxLongitude: 0,
-        save: mockSave,
-        setDataSources: mockSetDataSources,
+        setDataSources: vi.fn().mockResolvedValue(undefined),
+        save: vi.fn().mockResolvedValue(undefined),
         dataSources: [],
         dataValues: {
           id: mockId,
@@ -462,6 +479,22 @@ describe('municipalityService', () => {
         },
       };
 
+      const mockAssetData = {
+        assetId: 'asset-123',
+        assetChange: {
+          user_id: mockUserId,
+          action: ActionType.UPDATE,
+          fields: { name: 'Updated Municipality' },
+        },
+        assetLineage: [
+          {
+            asset_id: 'related-asset-1',
+            relation: RelationType.PARENT,
+            timestap: new Date(),
+          },
+        ],
+      };
+
       vi.spyOn(Municipality, 'findByPk')
         .mockResolvedValueOnce(mockMunicipality as any)
         .mockResolvedValueOnce(mockUpdatedMunicipality as any);
@@ -469,7 +502,8 @@ describe('municipalityService', () => {
         { id: 'Source1' },
         { id: 'Source2' },
       ] as any);
-      vi.mocked(updateAssetHandler).mockResolvedValue(undefined);
+      vi.mocked(updateAssetHandler).mockResolvedValue(mockAssetData);
+      vi.mocked(updateAssetWithLineage).mockResolvedValue(undefined);
 
       const result = await updateMunicipality(
         mockId,
@@ -478,7 +512,10 @@ describe('municipalityService', () => {
         mockTransaction
       );
 
-      expect(Municipality.findByPk).toHaveBeenCalledWith(mockId, {
+      expect(Municipality.findByPk).toHaveBeenNthCalledWith(1, mockId, {
+        include: [{ model: DataSource }],
+      });
+      expect(Municipality.findByPk).toHaveBeenNthCalledWith(2, mockId, {
         include: [{ model: DataSource }],
       });
 
@@ -497,13 +534,15 @@ describe('municipalityService', () => {
         mockBody.geographicalBoundary.maxLongitude
       );
 
-      expect(mockSave).toHaveBeenCalledWith({ transaction: mockTransaction });
+      expect(mockMunicipality.save).toHaveBeenCalledWith({
+        transaction: mockTransaction,
+      });
 
       expect(DataSource.findAll).toHaveBeenCalledWith({
         where: { id: { [Op.in]: ['Source1', 'Source2'] } },
       });
 
-      expect(mockSetDataSources).toHaveBeenCalledWith(
+      expect(mockMunicipality.setDataSources).toHaveBeenCalledWith(
         [{ id: 'Source1' }, { id: 'Source2' }],
         { transaction: mockTransaction }
       );
@@ -513,7 +552,13 @@ describe('municipalityService', () => {
         mockId,
         mockUserId,
         mockUpdatedMunicipality.dataValues,
-        [{ relationName: 'DataSources', relationType: RelationType.PARENT }],
+        [{ relationName: 'DataSources', relationType: RelationType.PARENT }]
+      );
+
+      expect(updateAssetWithLineage).toHaveBeenCalledWith(
+        mockAssetData.assetId,
+        mockAssetData.assetChange,
+        mockAssetData.assetLineage,
         mockTransaction
       );
 
@@ -535,9 +580,6 @@ describe('municipalityService', () => {
         dataSources: [],
       };
 
-      const mockSave = vi.fn().mockResolvedValue(undefined);
-      const mockSetDataSources = vi.fn().mockResolvedValue(undefined);
-
       const mockMunicipality = {
         id: mockId,
         name: 'Old Name',
@@ -546,8 +588,8 @@ describe('municipalityService', () => {
         minLongitude: 0,
         maxLatitude: 0,
         maxLongitude: 0,
-        save: mockSave,
-        setDataSources: mockSetDataSources,
+        save: vi.fn().mockResolvedValue(undefined),
+        setDataSources: vi.fn().mockResolvedValue(undefined),
         dataSources: [{ id: 'ExistingSource1' }],
         dataValues: {
           id: mockId,
@@ -581,10 +623,21 @@ describe('municipalityService', () => {
         },
       };
 
+      const mockAssetData = {
+        assetId: 'asset-123',
+        assetChange: {
+          user_id: mockUserId,
+          action: ActionType.UPDATE,
+          save: vi.fn().mockResolvedValue(undefined),
+        },
+        assetLineage: [],
+      };
+
       vi.spyOn(Municipality, 'findByPk')
         .mockResolvedValueOnce(mockMunicipality as any)
         .mockResolvedValueOnce(mockUpdatedMunicipality as any);
-      vi.mocked(updateAssetHandler).mockResolvedValue(undefined);
+      vi.mocked(updateAssetHandler).mockResolvedValue(mockAssetData);
+      vi.mocked(updateAssetWithLineage).mockResolvedValue(undefined);
 
       const result = await updateMunicipality(
         mockId,
@@ -593,8 +646,10 @@ describe('municipalityService', () => {
         mockTransaction
       );
 
-      expect(mockSave).toHaveBeenCalledWith({ transaction: mockTransaction });
-      expect(mockSetDataSources).toHaveBeenCalledWith([], {
+      expect(mockMunicipality.save).toHaveBeenCalledWith({
+        transaction: mockTransaction,
+      });
+      expect(mockMunicipality.setDataSources).toHaveBeenCalledWith([], {
         transaction: mockTransaction,
       });
       expect(updateAssetHandler).toHaveBeenCalledWith(
@@ -602,7 +657,12 @@ describe('municipalityService', () => {
         mockId,
         mockUserId,
         mockUpdatedMunicipality.dataValues,
-        [{ relationName: 'DataSources', relationType: RelationType.PARENT }],
+        [{ relationName: 'DataSources', relationType: RelationType.PARENT }]
+      );
+      expect(updateAssetWithLineage).toHaveBeenCalledWith(
+        mockAssetData.assetId,
+        mockAssetData.assetChange,
+        mockAssetData.assetLineage,
         mockTransaction
       );
       expect(result).toEqual(mockUpdatedMunicipality);
@@ -632,7 +692,108 @@ describe('municipalityService', () => {
         include: [{ model: DataSource }],
       });
       expect(updateAssetHandler).not.toHaveBeenCalled();
+      expect(updateAssetWithLineage).not.toHaveBeenCalled();
       expect(result).toBeNull();
+    });
+
+    test('should not update datasources if not provided in body', async () => {
+      const mockId = '1';
+      const mockUserId = 'user123';
+      const mockBody = {
+        name: 'Updated Municipality',
+        region: 'Updated Region',
+        geographicalBoundary: {
+          minLatitude: 11,
+          minLongitude: 21,
+          maxLatitude: 31,
+          maxLongitude: 41,
+        },
+      };
+
+      const mockMunicipality = {
+        id: mockId,
+        name: 'Old Name',
+        region: 'Old Region',
+        minLatitude: 0,
+        minLongitude: 0,
+        maxLatitude: 0,
+        maxLongitude: 0,
+        save: vi.fn().mockResolvedValue(undefined),
+        setDataSources: vi.fn().mockResolvedValue(undefined),
+        dataSources: [{ id: 'ExistingSource1' }],
+        dataValues: {
+          id: mockId,
+          name: 'Old Name',
+          region: 'Old Region',
+          minLatitude: 0,
+          minLongitude: 0,
+          maxLatitude: 0,
+          maxLongitude: 0,
+        },
+      };
+
+      const mockUpdatedMunicipality = {
+        id: mockId,
+        name: 'Updated Municipality',
+        region: 'Updated Region',
+        minLatitude: 11,
+        minLongitude: 21,
+        maxLatitude: 31,
+        maxLongitude: 41,
+        dataSources: [{ id: 'ExistingSource1' }],
+        dataValues: {
+          id: mockId,
+          name: 'Updated Municipality',
+          region: 'Updated Region',
+          minLatitude: 11,
+          minLongitude: 21,
+          maxLatitude: 31,
+          maxLongitude: 41,
+          dataSources: [{ id: 'ExistingSource1' }],
+        },
+      };
+
+      const mockAssetData = {
+        assetId: 'asset-123',
+        assetChange: {
+          user_id: mockUserId,
+          action: ActionType.UPDATE,
+          fields: { name: 'Updated Municipality' },
+        },
+        assetLineage: [],
+      };
+
+      vi.spyOn(Municipality, 'findByPk')
+        .mockResolvedValueOnce(mockMunicipality as any)
+        .mockResolvedValueOnce(mockUpdatedMunicipality as any);
+      vi.mocked(updateAssetHandler).mockResolvedValue(mockAssetData);
+      vi.mocked(updateAssetWithLineage).mockResolvedValue(undefined);
+
+      const result = await updateMunicipality(
+        mockId,
+        mockBody,
+        mockUserId,
+        mockTransaction
+      );
+
+      expect(mockMunicipality.save).toHaveBeenCalledWith({
+        transaction: mockTransaction,
+      });
+      expect(mockMunicipality.setDataSources).not.toHaveBeenCalled();
+      expect(updateAssetHandler).toHaveBeenCalledWith(
+        mockBody,
+        mockId,
+        mockUserId,
+        mockUpdatedMunicipality.dataValues,
+        [{ relationName: 'DataSources', relationType: RelationType.PARENT }]
+      );
+      expect(updateAssetWithLineage).toHaveBeenCalledWith(
+        mockAssetData.assetId,
+        mockAssetData.assetChange,
+        mockAssetData.assetLineage,
+        mockTransaction
+      );
+      expect(result).toEqual(mockUpdatedMunicipality);
     });
   });
 

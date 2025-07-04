@@ -1,12 +1,15 @@
+import { DataLayer } from '@models/dataLayer.model.js';
 import {
   createDataLayerService,
   deleteDataLayerService,
   getDataLayerByIdService,
+  getDataLayerByNameService,
   listDataLayersService,
   updateDataLayerService,
 } from '@services/dataLayer.service.js';
 import { FastifyReply, FastifyRequest } from 'fastify';
 import { constants as HTTP_CONSTANTS } from 'http2';
+import { authProvider } from '../providers/provider-resolver.js';
 import { DataLayerBody, DataLayerParams } from '../types/dataLayer.types.js';
 import { FilterRoute } from '../types/filter.type.js';
 import { sanitizeResponse } from '../utils/sanitizeResponse.js';
@@ -21,7 +24,11 @@ export const createDataLayer = async (
       return;
     }
 
-    const createdLayer = await createDataLayerService(req.body);
+    const { userInfo } = await authProvider.getUserInfo(
+      req.cookies.access_token
+    );
+
+    const createdLayer = await createDataLayerService(req.body, userInfo.sub);
 
     res
       .status(HTTP_CONSTANTS.HTTP_STATUS_CREATED)
@@ -102,27 +109,38 @@ export const updateDataLayer = async (
   req: FastifyRequest<{ Params: DataLayerParams; Body: DataLayerBody }>,
   res: FastifyReply
 ): Promise<void> => {
+  const t = await DataLayer.sequelize?.transaction();
+
   try {
     const { dataLayerId } = req.params;
 
     if (!dataLayerId) {
+      await t!.rollback();
       return res
         .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
         .send({ error: 'dataLayerId is required' });
     }
 
     if (!req.body) {
+      await t!.rollback();
       return res
         .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
         .send({ error: 'Request body is required' });
     }
 
+    const { userInfo } = await authProvider.getUserInfo(
+      req.cookies.access_token
+    );
+
     const updatedDataLayer = await updateDataLayerService(
       dataLayerId,
-      req.body
+      req.body,
+      userInfo.sub,
+      t
     );
 
     if (!updatedDataLayer) {
+      await t!.rollback();
       return res.status(HTTP_CONSTANTS.HTTP_STATUS_NOT_FOUND).send({
         error: 'DataLayer not found',
       });
@@ -132,6 +150,7 @@ export const updateDataLayer = async (
       .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
       .send(sanitizeResponse(updatedDataLayer));
   } catch (error) {
+    await t!.rollback();
     const errorMessage =
       error instanceof Error ? error.message : 'Unknown error';
     return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
@@ -154,7 +173,10 @@ export const deleteDataLayer = async (
   }
 
   try {
-    const result = await deleteDataLayerService(dataLayerId);
+    const { userInfo } = await authProvider.getUserInfo(
+      req.cookies.access_token
+    );
+    const result = await deleteDataLayerService(dataLayerId, userInfo.sub);
 
     if (!result) {
       return res
@@ -169,6 +191,33 @@ export const deleteDataLayer = async (
     return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
       error: 'Error deleting data layer',
       details: errorMessage,
+    });
+  }
+};
+
+export const getDataLayerByName = async (
+  req: FastifyRequest<{ Params: { name: string } }>,
+  res: FastifyReply
+): Promise<void> => {
+  try {
+    const { name } = req.params;
+
+    if (!name) {
+      return res
+        .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
+        .send({ error: 'Name is required' });
+    }
+
+    const dataLayer = await getDataLayerByNameService(name);
+    const sanitizeDataLayer = sanitizeResponse(dataLayer);
+
+    return res
+      .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
+      .send(sanitizeDataLayer ? [sanitizeDataLayer] : []);
+  } catch (error) {
+    return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
+      error: 'Error retrieving data layer by name',
+      details: error instanceof Error ? error.message : 'Unknown error',
     });
   }
 };

@@ -49,13 +49,9 @@ jobs:
     displayName: "Install and Run Lint & test "
     steps:
       - script: |
-          npm cache clean --force
-        displayName: "Clear npm cache"
-      - script: |
           npm install --legacy-peer-deps
         displayName: "Install Lint"
       - script: |
-          export NODE_OPTIONS=--max-old-space-size=8192
           npm run lint
         displayName: "Run Lint"
       - script: |

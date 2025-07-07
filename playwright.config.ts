@@ -1,4 +1,4 @@
-import * as oldConfig from "./frontend/playwright.config";
+import * as oldConfig from "./tests/playwright.config";
 import { devices } from "@playwright/test";
 const browser: string = process.env.BROWSER || 'chromium';
 

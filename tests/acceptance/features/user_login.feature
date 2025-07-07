@@ -5,7 +5,7 @@ Feature: [P&V-USE01] User login
   Scenario: P&V-USE01-FTC01 - The system successful logins with valid credentials
     Given I open home page
     When I fill credentials for "tool1_admin" User and Login
-#    Then I see in title "Play & Visualise"
+    Then I see in title "Play & Visualise"
     Then the home page is opened
 
   @TC12527

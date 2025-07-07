@@ -1,4 +1,3 @@
-import * as reporter from "cucumber-html-reporter";
 import * as multiReporter from "multiple-cucumber-html-reporter";
 import * as path from "path";
 import * as fs from "fs";
@@ -7,46 +6,9 @@ import { glob } from "glob";
 import { fileURLToPath } from "url";
 import { dirname } from "path";
 
-const browser = process.env.BROWSER || "chromium";
-const device = process.env.DEVICE || "desktop";
-const multiple = process.env.MULTIPLE || true;
-
 // @ts-ignore
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
-
-const generateSingleReport = () => {
-  const jsonInputPath = path.join(__dirname, "../../../frontend/reports", "acceptance", browser, "json", `acceptance-report-${browser}-${device}*.json`);
-  const jsonFiles = glob.sync(jsonInputPath);
-
-  if (jsonFiles.length !== 1) {
-    console.error(`ERROR: No .json files in path: ${jsonInputPath} or there is more than 1.`);
-    console.error("Check for error in the execution of tests.");
-    console.error("Check again using a different path.");
-    console.error("Exiting HTML Generation.");
-    process.exit(1);
-  }
-
-  const options = {
-    theme: "bootstrap",
-    jsonFile: jsonFiles[0],
-    output: jsonFiles[0].replace(".json", ".html"),
-    reportSuiteAsScenarios: true,
-    scenarioTimestamp: true,
-    launchReport: true,
-    metadata: {
-      "App Version": "1.0.0",
-      "Test Environment": "STAGING",
-      "Browser": browser,
-      "Device": device,
-      "Platform": os.platform(),
-      "Executed": "Local"
-    }
-  };
-
-  // @ts-ignore
-  reporter.generate(options);
-};
 
 const generateMultiReport = () => {
   const jsonDir = path.join(__dirname, "../../../frontend/reports", "acceptance", "**", "json");
@@ -115,5 +77,4 @@ if (!fs.existsSync(reportsDir)) {
   fs.mkdirSync(reportsDir, { recursive: true });
 }
 
-if (multiple) generateMultiReport();
-else generateSingleReport();
+generateMultiReport();

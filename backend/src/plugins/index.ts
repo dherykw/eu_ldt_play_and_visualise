@@ -7,7 +7,7 @@ import { setupMorganLogger } from './logging/logger.js';
 
 import updateLayerServiceImpl from './grpc_connect/updateLayerServiceImpl.js';
 import { UpdateLayerService } from '../grpc-gen/layer_update_pb.js';
-// import { grpcAuthInterceptor } from './grpc_connect/grpcAuthInterceptor.js';
+import { grpcAuthInterceptor } from './grpc_connect/grpcAuthInterceptor.js';
 
 export async function registerPlugins(server: FastifyInstance) {
   // CORS
@@ -20,10 +20,9 @@ export async function registerPlugins(server: FastifyInstance) {
   await server.register(fastifyConnectPlugin, {
     prefix: '/api',
     routes: (router) => {
-      router.service(UpdateLayerService, updateLayerServiceImpl, {});
-      // router.service(UpdateLayerService, updateLayerServiceImpl, {
-      //   interceptors: [grpcAuthInterceptor],
-      // });
+      router.service(UpdateLayerService, updateLayerServiceImpl, {
+        interceptors: [grpcAuthInterceptor],
+      });
     },
   });
 

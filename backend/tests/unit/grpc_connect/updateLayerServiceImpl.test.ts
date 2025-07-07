@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from 'vitest';
 import {
   UpdateLayerRequest,
   LayerUpdateEvent,
-} from '@eu-ldt-play-and-visualize/grpc-client';
+} from '../../../src/grpc-gen/layer_update_pb.js';
 import updateLayerServiceImpl from '../../../src/plugins/grpc_connect/updateLayerServiceImpl.js';
 
 describe('updateLayerServiceImpl', () => {

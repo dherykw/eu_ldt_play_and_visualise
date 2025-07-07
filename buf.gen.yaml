@@ -1,7 +1,12 @@
 version: v2
 plugins:
   - local: protoc-gen-es
-    out: packages/grpc-client/src
+    out: backend/src/grpc-gen
+    # Also generate any imported dependencies
+    include_imports: true
+    opt: target=ts
+  - local: protoc-gen-es
+    out: frontend/src/grpc-gen
     # Also generate any imported dependencies
     include_imports: true
     opt: target=ts

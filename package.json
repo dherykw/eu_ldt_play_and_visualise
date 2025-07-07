@@ -2,8 +2,7 @@
   "name": "eu-ldt-play-and-visualize",
   "workspaces": [
     "frontend",
-    "backend",
-    "packages/*"
+    "backend"
   ],
   "type": "module",
   "scripts": {
@@ -26,7 +25,7 @@
     "accesibility": "",
     "i18n:check": "node ./sync-i18n-keys.js",
     "prepare": "husky",
-    "grpc:generate": "npm run build --workspace=packages/grpc-client && npx buf generate"
+    "grpc:generate": "npx buf generate"
   },
   "dependencies": {
     "@bufbuild/buf": "^1.55.1",

@@ -1,7 +1,7 @@
 @TS12523 @TP12510 @mode:serial
 Feature: [P&V-USE02] User logout
 
-  @TC12526 @skip
+  @TC12526
   Scenario: P&V-USE02-FTC01 - The system successful logout
     Given I open home page
     And I fill credentials for "tool1_user" User and Login

@@ -15,6 +15,7 @@ import { FormComponentRenderProps } from '../../components/Forms/FormManager';
 import usePairedValidation from '../../components/Forms/validations/usePairedValidation';
 import isLessThan from '../../components/Forms/validations/isLessThan';
 import isDecimalPlacesValid from '../../components/Forms/validations/isDecimalPlacesValid';
+import '../../assets/styles/components.scss';
 
 export interface MunicipalitiesFormData {
   name: string;
@@ -182,43 +183,9 @@ function MunicipalitiesForm({
     }
   };
 
-  const inputStyles = {
-    height: '44px',
-    padding: '0 14px',
-    backgroundColor: 'white',
-
-    '& .MuiInputBase-input': {
-      padding: '0',
-      lineHeight: '44px',
-      backgroundColor: 'white',
-    },
-  };
-
-  const numberInputSpinButtonStyles = {
-    '& input[type=number]': {
-      '-moz-appearance': 'textfield',
-      '&::-webkit-outer-spin-button': {
-        '-webkit-appearance': 'none',
-        margin: 0,
-      },
-      '&::-webkit-inner-spin-button': {
-        '-webkit-appearance': 'none',
-        margin: 0,
-      },
-    },
-  };
-
-  const accordionStyles = {
-    backgroundColor: '#F6F8FA',
-    marginBottom: 2,
-    borderRadius: '8px',
-    overflow: 'hidden',
-    boxShadow: 0,
-  };
-
   return (
     <Box component="form" onSubmit={handleSubmit(handleFormSubmit)} data-testid="municipality-form">
-      <Accordion sx={accordionStyles} defaultExpanded>
+      <Accordion className="accordion-style" defaultExpanded>
         <AccordionSummary expandIcon={<ExpandMoreIcon />}>
           <Typography>{t(`${TRANSLATION_PREFIX}.sections.municipalityInformation`)}</Typography>
         </AccordionSummary>
@@ -240,7 +207,7 @@ function MunicipalitiesForm({
               },
             }}
             muiProps={{
-              InputProps: { sx: inputStyles },
+              InputProps: { className: 'input-style' },
             }}
           />
           <PVTextField
@@ -251,14 +218,14 @@ function MunicipalitiesForm({
               required: t('common.required_field'),
             }}
             muiProps={{
-              InputProps: { sx: inputStyles },
+              InputProps: { className: 'input-style' },
             }}
             onChange={() => trigger('geographicalBoundary.maxLatitude')}
           />
         </Box>
       </Accordion>
 
-      <Accordion sx={accordionStyles} defaultExpanded>
+      <Accordion className="accordion-style" defaultExpanded>
         <AccordionSummary expandIcon={<ExpandMoreIcon />}>
           <Typography>{t(`${TRANSLATION_PREFIX}.sections.associatedDataSources`)}</Typography>
         </AccordionSummary>
@@ -275,7 +242,7 @@ function MunicipalitiesForm({
         </Box>
       </Accordion>
 
-      <Accordion sx={accordionStyles} defaultExpanded>
+      <Accordion className="accordion-style" defaultExpanded>
         <AccordionSummary expandIcon={<ExpandMoreIcon />}>
           <Typography>{t(`${TRANSLATION_PREFIX}.sections.geographicalBoundary`)}</Typography>
         </AccordionSummary>
@@ -297,10 +264,7 @@ function MunicipalitiesForm({
               }}
               muiProps={{
                 InputProps: {
-                  sx: {
-                    ...inputStyles,
-                    ...numberInputSpinButtonStyles,
-                  },
+                  className: 'input-style number-input-style',
                 },
               }}
               onChange={() => trigger('geographicalBoundary.maxLatitude')}
@@ -323,10 +287,7 @@ function MunicipalitiesForm({
               }}
               muiProps={{
                 InputProps: {
-                  sx: {
-                    ...inputStyles,
-                    ...numberInputSpinButtonStyles,
-                  },
+                  className: 'input-style number-input-style',
                 },
               }}
               onChange={() => trigger('geographicalBoundary.minLatitude')}
@@ -351,10 +312,7 @@ function MunicipalitiesForm({
               }}
               muiProps={{
                 InputProps: {
-                  sx: {
-                    ...inputStyles,
-                    ...numberInputSpinButtonStyles,
-                  },
+                  className: 'input-style number-input-style',
                 },
               }}
               onChange={() => trigger('geographicalBoundary.maxLongitude')}
@@ -377,10 +335,7 @@ function MunicipalitiesForm({
               }}
               muiProps={{
                 InputProps: {
-                  sx: {
-                    ...inputStyles,
-                    ...numberInputSpinButtonStyles,
-                  },
+                  className: 'input-style number-input-style',
                 },
               }}
               onChange={() => trigger('geographicalBoundary.minLongitude')}

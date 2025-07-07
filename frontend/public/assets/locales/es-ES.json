@@ -5,7 +5,12 @@
     "assets": "Activos",
     "log_revision": "Revisión de registro",
     "municipalities": "Municipios",
-    "datalayers": "Capas de datos"
+    "maps": "Mapas"
+  },
+  "maps": {
+    "datalayers": "Capas de datos",
+    "maps_visualisation": "Visualización de mapas",
+    "plots": "Parcelas"
   },
   "domains": {
     "dataSources": {
@@ -124,7 +129,10 @@
         "invalidJsonConfiguration": "La configuración debe ser un objeto JSON válido"
       },
       "sections": {
-        "dataLayerInformation": "Información de la Capa de Datos"
+        "dataLayerInformation": "Información de la Capa de Datos",
+        "dataSourceInformation": "Fuente de Datos",
+        "dataScopeInformation": "Municipio",
+        "configurationInformation": "Configuración"
       },
       "fields": {
         "name": "Nombre",
@@ -198,6 +206,7 @@
     "required_field": "Este campo es obligatorio",
     "irreversible": "Esta acción es irreversible",
     "invalidUrl": "URL no válida",
+    "invalid_uuid": "UUID no valido",
     "invalid": "Valor no válido",
     "max_must_be_greater_than_min": "Máximo debe ser mayor que mínimo",
     "allSelected": "Todas las opciones seleccionadas",

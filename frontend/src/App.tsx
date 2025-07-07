@@ -16,7 +16,9 @@ import ErrorPage from './pages/ErrorPage/ErrorPage';
 import LogRevision from './pages/LogRevision/LogRevision';
 import DataSources from './pages/DataSources/DataSources';
 import Municipalities from './pages/Municipalities/Municipalities';
-import DataLayers from './pages/DataLayers/DataLayers';
+import Datalayers from './pages/Datalayers/DataLayers';
+import MapsVisualisation from './pages/MapsVisualisation/MapsVisualisation';
+import Plots from './pages/Plots/Plots';
 
 function AppContent() {
   const { expiredActiveSession } = useActiveSession();
@@ -62,7 +64,13 @@ function AppContent() {
             <Route path="/dashboard" element={<Dashboard />} />
             <Route path={APP_ROUTES.DATASOURCES} element={<DataSources />} />
             <Route path={APP_ROUTES.MUNICIPALITIES} element={<Municipalities />} />
-            <Route path={APP_ROUTES.DATALAYERS} element={<DataLayers />} />
+            <Route
+              path={APP_ROUTES.MAPS}
+              element={<Navigate to={APP_ROUTES.MAPS_VISUALISATION} replace />}
+            />
+            <Route path={APP_ROUTES.MAPS_VISUALISATION} element={<MapsVisualisation />} />
+            <Route path={APP_ROUTES.DATALAYERS} element={<Datalayers />} />
+            <Route path={APP_ROUTES.PLOTS} element={<Plots />} />
             <Route path="/assets" element={<Assets />} />
             <Route path="/log-revision" element={<LogRevision />} />
           </Route>

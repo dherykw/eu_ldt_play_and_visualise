@@ -5,7 +5,12 @@
     "assets": "Assets",
     "log_revision": "Log Revision",
     "municipalities": "Municipalities",
-    "datalayers": "Data Layers"
+    "maps": "Maps"
+  },
+  "maps": {
+    "datalayers": "Data Layers",
+    "maps_visualisation": "Maps visualisation",
+    "plots": "Plots"
   },
   "domains": {
     "dataSources": {
@@ -124,7 +129,10 @@
         "invalidJsonConfiguration": "Configuration must be a valid JSON object"
       },
       "sections": {
-        "dataLayerInformation": "Data Layer Information"
+        "dataLayerInformation": "Data Layer Information",
+        "dataSourceInformation": "Data Source",
+        "dataScopeInformation": "Municipality",
+        "configurationInformation": "Configuration"
       },
       "fields": {
         "name": "Name",
@@ -198,6 +206,7 @@
     "required_field": "This field is required",
     "irreversible": "This action is irreversible",
     "invalidUrl": "Invalid URL",
+    "invalid_uuid": "Invalid UUID",
     "invalid": "Invalid value",
     "max_must_be_greater_than_min": "Maximum must be greater than minimum",
     "allSelected": "All options selected",

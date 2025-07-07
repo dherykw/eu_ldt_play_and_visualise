@@ -24,6 +24,20 @@ function DataLayersList({ data, onEdit, onRemove, checkboxSelection }: DataLayer
       disableColumnMenu: true,
     },
     {
+      field: 'type',
+      headerName: t('domains.dataLayers.fields.type'),
+      flex: 1,
+      sortable: true,
+      disableColumnMenu: true,
+    },
+    {
+      field: 'dataSource',
+      headerName: t('domains.dataLayers.fields.dataSource'),
+      flex: 1,
+      sortable: true,
+      disableColumnMenu: true,
+    },
+    {
       field: 'actions',
       renderHeader: () => null,
       sortable: false,

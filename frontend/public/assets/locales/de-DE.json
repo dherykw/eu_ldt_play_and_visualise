@@ -5,7 +5,12 @@
     "assets": "Vermögenswerte",
     "log_revision": "Protokollrevision",
     "municipalities": "Gemeinden",
-    "datalayers": "Datenebenen"
+    "maps": "Karten"
+  },
+  "maps": {
+    "datalayers": "Datenschichten",
+    "maps_visualisation": "Visualisierung der Karten",
+    "plots": "Grundstücke"
   },
   "domains": {
     "dataSources": {
@@ -124,7 +129,10 @@
         "invalidJsonConfiguration": "Konfiguration muss ein gültiges JSON-Objekt sein"
       },
       "sections": {
-        "dataLayerInformation": "Informationen zur Datenebene"
+        "dataLayerInformation": "Informationen zur Datenebene",
+        "dataSourceInformation": "Datenquelle",
+        "dataScopeInformation": "Kommune",
+        "configurationInformation": "Konfiguration"
       },
       "fields": {
         "name": "Name",
@@ -198,6 +206,7 @@
     "required_field": "Dieses Feld ist erforderlich",
     "irreversible": "Diese Aktion ist irreversibel",
     "invalidUrl": "Ungültige URL",
+    "invalid_uuid": "Ungültige UUID",
     "invalid": "Ungültiger Wert",
     "max_must_be_greater_than_min": "Maximum muss größer sein als Minimum",
     "allSelected": "Alle Optionen ausgewählt",

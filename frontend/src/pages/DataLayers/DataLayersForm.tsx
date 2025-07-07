@@ -1,6 +1,7 @@
+/* eslint-disable operator-linebreak */
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import { Accordion, AccordionSummary, Box, Typography } from '@mui/material';
-import React, { useEffect, useContext } from 'react';
+import React, { useContext, useEffect } from 'react';
 import { Control, SubmitHandler, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import {
@@ -17,13 +18,15 @@ import PVTextField from '../../components/Forms/PVTextField';
 import FormButtons from '../../components/Forms/FormButtons';
 import { FormComponentRenderProps } from '../../components/Forms/FormManager';
 import PVSelect from '../../components/Forms/PVSelect';
+import '../../assets/styles/components.scss';
 
 export interface DataLayersFormData {
   name: string;
-  dataSource: string; // UUID
+  owner: string;
+  dataSource: string;
   scope: {
     type: ScopeType;
-    municipality: string; // UUID
+    municipality: string;
   };
   type: DataLayerType;
   configuration: ConfigurationModel;
@@ -45,8 +48,8 @@ function DataLayersForm({
   onChange,
 }: DataLayersFormProps): React.ReactElement {
   const { t } = useTranslation();
-  const apiService: IApiService = useContext(ApiServiceContext)!;
   const TRANSLATION_PREFIX = 'domains.dataLayers';
+  const apiService: IApiService = useContext(ApiServiceContext)!;
 
   const isEditContext: boolean = !!initialData && 'name' in initialData;
 
@@ -112,53 +115,79 @@ function DataLayersForm({
     handleActualSubmit(data);
   };
 
-  const inputStyles = {
-    height: '44px',
-    padding: '0 14px',
-    backgroundColor: 'white',
-
-    '& .MuiInputBase-input': {
-      padding: '0',
-      lineHeight: '44px',
-      backgroundColor: 'white',
-    },
-  };
-
-  const accordionStyles = {
-    backgroundColor: '#F6F8FA',
-    marginBottom: 2,
-    borderRadius: '8px',
-    overflow: 'hidden',
-    boxShadow: 0,
-  };
-
   return (
-    <Box component="form" onSubmit={handleSubmit(handleFormSubmit)} data-testid="municipality-form">
-      <Accordion sx={accordionStyles} defaultExpanded>
+    <Box component="form" onSubmit={handleSubmit(handleFormSubmit)} data-testid="data-layer-form">
+      <Accordion className="accordion-style" defaultExpanded>
         <AccordionSummary expandIcon={<ExpandMoreIcon />}>
           <Typography>{t(`${TRANSLATION_PREFIX}.sections.dataLayerInformation`)}</Typography>
         </AccordionSummary>
-
+        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 3, paddingLeft: '16px' }}>
+          <Box sx={{ flex: '1 1 48%', maxWidth: '402px' }}>
+            <PVTextField
+              name="name"
+              control={control as Control<DataLayersFormData>}
+              label={t(`${TRANSLATION_PREFIX}.fields.name`)}
+              rules={{
+                required: t('common.required_field'),
+                validate: async (value) => {
+                  try {
+                    const isUnique = await validator(value);
+                    return isUnique || t(`${TRANSLATION_PREFIX}.errors.nameExists`);
+                  } catch (error) {
+                    return t('common.apiError');
+                  }
+                },
+              }}
+              muiProps={{
+                InputProps: { className: 'input-style' },
+              }}
+            />
+          </Box>
+          <Box sx={{ flex: '1 1 48%', maxWidth: '402px' }}>
+            <PVTextField
+              name="owner"
+              control={control as Control<DataLayersFormData>}
+              label={t(`${TRANSLATION_PREFIX}.fields.owner`)}
+              rules={{
+                required: t('common.required_field'),
+                validate: (value) => {
+                  const uuidRegex =
+                    /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+                  return uuidRegex.test(value) || t('common.invalid_uuid');
+                },
+              }}
+              muiProps={{
+                InputProps: { className: 'input-style' },
+              }}
+            />
+          </Box>
+          <Box sx={{ flex: '1 1 48%', maxWidth: '402px' }}>
+            <PVSelect
+              name="type"
+              control={control as Control<DataLayersFormData>}
+              label={t(`${TRANSLATION_PREFIX}.fields.type`)}
+              options={[
+                { label: 'BASE', value: 'BASE' },
+                { label: 'STATIC', value: 'STATIC' },
+                { label: 'SCHEDULED', value: 'SCHEDULED' },
+                { label: 'SCENARIO', value: 'SCENARIO' },
+                { label: 'REAL_TIME', value: 'REAL_TIME' },
+              ]}
+              rules={{ required: t('common.required_field') }}
+              textFieldProps={{
+                fullWidth: true,
+                InputProps: { className: 'input-style' },
+                placeholder: t(`${TRANSLATION_PREFIX}.placeholders.type`),
+              }}
+            />
+          </Box>
+        </Box>
+      </Accordion>
+      <Accordion className="accordion-style" defaultExpanded>
+        <AccordionSummary expandIcon={<ExpandMoreIcon />}>
+          <Typography>{t(`${TRANSLATION_PREFIX}.sections.dataSourceInformation`)}</Typography>
+        </AccordionSummary>
         <Box sx={{ maxWidth: '402px', paddingLeft: '16px' }}>
-          <PVTextField
-            name="name"
-            control={control as Control<DataLayersFormData>}
-            label={t(`${TRANSLATION_PREFIX}.fields.name`)}
-            rules={{
-              required: t('common.required_field'),
-              validate: async (value) => {
-                try {
-                  const isUnique = await validator(value);
-                  return isUnique || t(`${TRANSLATION_PREFIX}.errors.nameExists`);
-                } catch (error) {
-                  return t('common.apiError');
-                }
-              },
-            }}
-            muiProps={{
-              InputProps: { sx: inputStyles },
-            }}
-          />
           <PVDataSelect
             name="dataSource"
             control={control as Control<DataLayersFormData>}
@@ -171,57 +200,55 @@ function DataLayersForm({
             }}
             multiple={false}
           />
-          <PVSelect
-            name="scope.type"
-            control={control as Control<DataLayersFormData>}
-            label={t(`${TRANSLATION_PREFIX}.fields.scopeType`)}
-            options={[
-              { label: t(`${TRANSLATION_PREFIX}.scopeTypes.UNIVERSAL`), value: 'UNIVERSAL' },
-              { label: t(`${TRANSLATION_PREFIX}.scopeTypes.MUNICIPALITY`), value: 'MUNICIPALITY' },
-              { label: t(`${TRANSLATION_PREFIX}.scopeTypes.PRIVATE`), value: 'PRIVATE' },
-            ]}
-            rules={{ required: t('common.required_field') }}
-            textFieldProps={{
-              fullWidth: true,
-              InputProps: { sx: inputStyles },
-              placeholder: t(`${TRANSLATION_PREFIX}.placeholders.scopeType`),
-            }}
-          />
-          <PVDataSelect
-            name="scope.municipality"
-            control={control as Control<DataLayersFormData>}
-            label={t(`${TRANSLATION_PREFIX}.fields.municipality`)}
-            DOMAIN="municipalities"
-            width="100%"
-            placeholder={t(`${TRANSLATION_PREFIX}.placeholders.municipality`)}
-            rules={{
-              required: t('common.required_field'),
-            }}
-            multiple={false}
-          />
-          <PVSelect
-            name="type"
-            control={control as Control<DataLayersFormData>}
-            label={t(`${TRANSLATION_PREFIX}.fields.type`)}
-            options={[
-              { label: t(`${TRANSLATION_PREFIX}.dataLayerTypes.BASE`), value: 'BASE' },
-              { label: t(`${TRANSLATION_PREFIX}.dataLayerTypes.STATIC`), value: 'STATIC' },
-              { label: t(`${TRANSLATION_PREFIX}.dataLayerTypes.SCHEDULED`), value: 'SCHEDULED' },
-              { label: t(`${TRANSLATION_PREFIX}.dataLayerTypes.SCENARIO`), value: 'SCENARIO' },
-              { label: t(`${TRANSLATION_PREFIX}.dataLayerTypes.REAL_TIME`), value: 'REAL_TIME' },
-            ]}
-            rules={{ required: t('common.required_field') }}
-            textFieldProps={{
-              fullWidth: true,
-              InputProps: { sx: inputStyles },
-              placeholder: t(`${TRANSLATION_PREFIX}.placeholders.type`),
-            }}
-          />
-          <Box sx={{ marginBottom: 2, paddingLeft: '16px' }}>
-            <Typography variant="subtitle1" color="textSecondary" fontStyle="italic">
-              Configuration: Under Construction
-            </Typography>
+        </Box>
+      </Accordion>
+      <Accordion className="accordion-style" defaultExpanded>
+        <AccordionSummary expandIcon={<ExpandMoreIcon />}>
+          <Typography>{t(`${TRANSLATION_PREFIX}.sections.dataScopeInformation`)}</Typography>
+        </AccordionSummary>
+        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2, paddingLeft: '16px' }}>
+          <Box sx={{ flex: '1 1 48%', maxWidth: '402px' }}>
+            <PVSelect
+              name="scope.type"
+              control={control as Control<DataLayersFormData>}
+              label={t(`${TRANSLATION_PREFIX}.fields.scopeType`)}
+              options={[
+                { label: 'UNIVERSAL', value: 'UNIVERSAL' },
+                { label: 'MUNICIPALITY', value: 'MUNICIPALITY' },
+                { label: 'PRIVATE', value: 'PRIVATE' },
+              ]}
+              rules={{ required: t('common.required_field') }}
+              textFieldProps={{
+                fullWidth: true,
+                InputProps: { className: 'input-style' },
+                placeholder: t(`${TRANSLATION_PREFIX}.placeholders.scopeType`),
+              }}
+            />
           </Box>
+          <Box sx={{ flex: '1 1 48%', maxWidth: '402px' }}>
+            <PVDataSelect
+              name="scope.municipality"
+              control={control as Control<DataLayersFormData>}
+              label={t(`${TRANSLATION_PREFIX}.fields.municipality`)}
+              DOMAIN="municipalities"
+              width="100%"
+              placeholder={t(`${TRANSLATION_PREFIX}.placeholders.municipality`)}
+              rules={{
+                required: t('common.required_field'),
+              }}
+              multiple={false}
+            />
+          </Box>
+        </Box>
+      </Accordion>
+      <Accordion className="accordion-style" defaultExpanded>
+        <AccordionSummary expandIcon={<ExpandMoreIcon />}>
+          <Typography>{t(`${TRANSLATION_PREFIX}.sections.configurationInformation`)}</Typography>
+        </AccordionSummary>
+        <Box sx={{ marginBottom: 2, paddingLeft: '16px' }}>
+          <Typography variant="subtitle1" color="textSecondary" fontStyle="italic">
+            Configuration: Under Construction
+          </Typography>
         </Box>
       </Accordion>
 

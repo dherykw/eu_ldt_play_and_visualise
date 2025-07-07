@@ -40,3 +40,5 @@ ignorePatterns:
   - playwright.config.*
   - jest.setup.ts
   - __mocks__/*
+  - '**/*.scss'
+  - '**/*.css'

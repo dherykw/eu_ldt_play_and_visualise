@@ -10,7 +10,7 @@ Before(async ({ page }) => {
   municipalityPage = new MunicipalityPage(page);
 });
 
-Then(/a form to (add a new|edit) municipality is displayed/, async ({}) => {
+Then(/a form to (add a new|edit) municipality is displayed/, async () => {
   await municipalityPage.municipalityFormDisplayed();
 });
 
@@ -53,7 +53,7 @@ Then("{string} municipality is( not) removed from list", async ({ $step }, name:
   await municipalityPage.nameInList(name, visible);
 });
 
-When("add data source {string} to municipality", async ({}, arg: string) => {
+When("add data source {string} to municipality", async ({}) => {
 //TODO
 });
 
@@ -94,6 +94,6 @@ Given(/^I create municipality for deletion tests$/, async ({ page }) => {
     .click();
   await municipalityPage.closeAlertDialog();
 });
-Given(/^I set filter with "([^"]*)"$/, async ({ page }, name) => {
+Given(/^I set filter with "([^"]*)"$/, async ({}, name) => {
   await municipalityPage.setFilterWith(name);
 });

@@ -5,8 +5,8 @@ BASE_DIR = $(shell pwd)
 # Variables
 BACKEND_DIR:=backend
 FRONTEND_DIR:=frontend
-BROWSERS:= chromium
-ENV_VARS := PORT \
+BROWSERS:= chromium firefox msedge
+BACKEND_VARS := PORT \
             JWT_SECRET \
             SESSION_SECRET \
             DB_DIALECT \
@@ -129,7 +129,7 @@ docker-stop:
 
 save-backend-env:
 	@echo "Saving environment variables to .env file..."
-	@for var in $(ENV_VARS); do \
+	@for var in $(BACKEND_VARS); do \
 		eval val=\$$$$var; \
 		if [ -n "$$val" ]; then \
 			echo "$$var=$$val" >> backend/.env; \
@@ -141,7 +141,6 @@ acceptance-tests:
 	@for browser in $(BROWSERS); do \
 		make docker-stop \
   		&& docker compose -f docker-compose.yml -p play-and-visualize-test-$$browser up -d \
-  		&& docker ps \
 		&& npx bddgen \
 		--config playwright.config.ts \
 		&& BROWSER=$$browser npx playwright test \

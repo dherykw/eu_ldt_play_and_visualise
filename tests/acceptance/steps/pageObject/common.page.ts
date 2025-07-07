@@ -150,7 +150,8 @@ export class CommonPage {
     }
   }
 
-  async pressKeyboard(key: string) {
-    await this.page.keyboard.press(key);
+  async verifyTitlePage(titleName: string) {
+    await expect(this.page)
+      .toHaveTitle(new RegExp(titleName));
   }
 }

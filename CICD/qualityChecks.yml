@@ -124,6 +124,14 @@ jobs:
           projectName: "EU-LDT-Toobox-Play&Visualise"
           organization: "eutoolbox"
       - script: |
+          cd packages/grpc-client
+          npm install --legacy-peer-deps
+        displayName: "Install grpc-client dependencies"
+      - script: |
+          cd packages/grpc-client
+          npm run build
+        displayName: "Build grpc-client"
+      - script: |
           cd backend
           npm install --legacy-peer-deps --prefix $(System.DefaultWorkingDirectory)/backend
         displayName: "Install backend libraries"

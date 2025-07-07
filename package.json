@@ -2,7 +2,8 @@
   "name": "eu-ldt-play-and-visualize",
   "workspaces": [
     "frontend",
-    "backend"
+    "backend",
+    "tests"
   ],
   "type": "module",
   "scripts": {
@@ -19,7 +20,7 @@
     "spec": "npm-run-all acceptance contract performance",
     "startBackend": "npm run dev --workspace=backend",
     "startFrontend": "npm run dev --workspace=frontend",
-    "acceptance": "npm run acceptance --workspace=frontend",
+    "acceptance": "npm run acceptance --workspace=tests",
     "contract": "",
     "performance": "",
     "accesibility": "",

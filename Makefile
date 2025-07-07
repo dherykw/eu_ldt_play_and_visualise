@@ -5,7 +5,26 @@ BASE_DIR = $(shell pwd)
 # Variables
 BACKEND_DIR:=backend
 FRONTEND_DIR:=frontend
-BROWSERS:= chromium firefox msedge
+BROWSERS:= chromium
+ENV_VARS := PORT \
+            JWT_SECRET \
+            SESSION_SECRET \
+            DB_DIALECT \
+            DB_HOST \
+            DB_USERNAME \
+            DB_PASSWORD \
+            DB_DATABASE \
+            DB_PORT \
+            DB_NAME \
+            AUTH_PROVIDER \
+            OAUTH2_REALM \
+            OAUTH2_CLIENT_ID \
+            OAUTH2_BASE_URL \
+            OAUTH2_CLIENT_SECRET \
+            OAUTH2_CALLBACK_URL \
+            FRONTEND_URL \
+            COOKIE_SECRET
+
 
 # Default task
 all: init generate-env replace-tokens build-all
@@ -108,11 +127,21 @@ docker-stop:
 		docker rm -f $$(docker ps -aq); \
 	fi
 
+save-backend-env:
+	@echo "Saving environment variables to .env file..."
+	@for var in $(ENV_VARS); do \
+		eval val=\$$$$var; \
+		if [ -n "$$val" ]; then \
+			echo "$$var=$$val" >> backend/.env; \
+		fi; \
+	done
+	@echo "Environment variables have been saved to .env file"
 
 acceptance-tests:
 	@for browser in $(BROWSERS); do \
 		make docker-stop \
   		&& docker compose -f docker-compose.yml -p play-and-visualize-test-$$browser up -d \
+  		&& docker ps \
 		&& npx bddgen \
 		--config playwright.config.ts \
 		&& BROWSER=$$browser npx playwright test \

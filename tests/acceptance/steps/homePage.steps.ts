@@ -42,9 +42,8 @@ Given("I fill credentials for {string} User and Login", async ({ page, $tags }, 
   }
 });
 
-Then("I see in title {string}", async ({ page }, keyword) => {
-  await expect(page)
-    .toHaveTitle(new RegExp(keyword));
+Then("I see in title {string}", async ({context }, titleName) => {
+  await loginPage.verifyUserIsLoggedIn(titleName)
 });
 
 Then("the home page is opened", async ({ page }) => {
@@ -57,8 +56,7 @@ Then("the home page is opened", async ({ page }) => {
     .storageState({ path: ".auth/auth.json" });
 });
 
-Then("I should see login error message {string}", async ({ page }, message: string) => {
-  const loginPage = new LoginPage(page);
+Then("I should see login error message {string}", async ({}, message: string) => {
   await loginPage.errorMessageDisplayed(message);
 });
 

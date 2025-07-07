@@ -8,8 +8,7 @@ describe('authRoutes', () => {
 
   beforeEach(async () => {
     server = Fastify();
-    server.register(import('@fastify/cookie')); // Register cookie plugin
-    // Removed: server.register(import('@fastify/redirect')); // Register redirect plugin
+    server.register(import('@fastify/cookie'));
     await server.register(authRoutes);
     await server.ready();
 
@@ -29,13 +28,11 @@ describe('authRoutes', () => {
       accessToken: 'mock_access_token',
       refreshToken: 'mock_refresh_token',
       idToken: 'mock_id_token',
-      // Removed: expiresIn: 3600,
     });
     vi.spyOn(authProvider, 'refreshToken').mockResolvedValue({
       accessToken: 'new_mock_access_token',
       refreshToken: 'new_mock_refresh_token',
       idToken: 'new_mock_id_token',
-      // Removed: expiresIn: 3600,
     });
     vi.spyOn(authProvider, 'logout').mockResolvedValue(undefined);
 
@@ -91,7 +88,6 @@ describe('authRoutes', () => {
     });
   });
 
-  // GET /auth/login-url tests
   test('GET /auth/login-url redirects to login URL on success', async () => {
     const response = await server.inject({
       method: 'GET',
@@ -120,7 +116,6 @@ describe('authRoutes', () => {
     });
   });
 
-  // GET /auth/callback tests
   test('GET /auth/callback redirects and sets cookies on success', async () => {
     const response = await server.inject({
       method: 'GET',
@@ -168,7 +163,6 @@ describe('authRoutes', () => {
     expect(response.headers.location).toBe('http://localhost:3000/500');
   });
 
-  // POST /auth/refresh-token tests
   test('POST /auth/refresh-token returns 200 OK and sets new access token on success', async () => {
     const response = await server.inject({
       method: 'POST',
@@ -218,7 +212,6 @@ describe('authRoutes', () => {
     });
   });
 
-  // POST /auth/logout tests
   test('POST /auth/logout returns 200 OK and clears cookies on success', async () => {
     const response = await server.inject({
       method: 'POST',

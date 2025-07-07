@@ -20,7 +20,7 @@ describe('healthCheckRoutes', () => {
           ],
         };
         reply.code(200).send(healthResult);
-        return healthResult; // Return the HealthResult object
+        return healthResult;
       }
     );
 

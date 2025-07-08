@@ -46,7 +46,7 @@ jobs:
 
   - job: LintAndUnit
     dependsOn: replaceVariablesF
-    displayName: "Install and Run Lint & test "
+    displayName: "Install and Run Lint"
     steps:
       - task: UseNode@1
         inputs:
@@ -58,7 +58,6 @@ jobs:
       - script: |
           npm run lint
         displayName: "Run Lint"
-      - script: |
 
   - job: SecretsCheck
     dependsOn: LintAndUnit
@@ -163,10 +162,6 @@ jobs:
     dependsOn: snykScans
     displayName: "SBOM File(s) generation"
     steps:
-      - task: UseNode@1
-        inputs:
-          version: "22.14"
-        displayName: "Install Node.js"
       - script: |
           npm install --legacy-peer-deps --prefix $(System.DefaultWorkingDirectory)
           npm install @cyclonedx/cdxgen

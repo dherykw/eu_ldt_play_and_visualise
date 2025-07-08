@@ -42,12 +42,12 @@ Given("I fill credentials for {string} User and Login", async ({ page, $tags }, 
   }
 });
 
-Then("I see in title {string}", async ({ page }, keyword) => {
-  await expect(page)
-    .toHaveTitle(new RegExp(keyword));
+Then("I see in title {string}", async ({}, titleName) => {
+  await loginPage.verifyTitlePage(titleName);
 });
 
 Then("the home page is opened", async ({ page }) => {
+  await loginPage.verifyUserIsLoggedIn(true);
   await expect(page)
     .toHaveURL(new RegExp(homePageUrl));
   const violations = await checkAccessibility(page);
@@ -57,8 +57,7 @@ Then("the home page is opened", async ({ page }) => {
     .storageState({ path: ".auth/auth.json" });
 });
 
-Then("I should see login error message {string}", async ({ page }, message: string) => {
-  const loginPage = new LoginPage(page);
+Then("I should see login error message {string}", async ({}, message: string) => {
   await loginPage.errorMessageDisplayed(message);
 });
 
@@ -74,7 +73,7 @@ When("I open user menu", async ({}) => {
   await loginPage.openUserMenu();
 });
 
-When("I click {string} menu item", async ({ page }, buttonName: string) => {
+When("I click {string} menu item", async ({}, buttonName: string) => {
   await loginPage.clickMenuItem(buttonName);
 });
 
@@ -109,7 +108,8 @@ Given("I am logged in as admin", async ({ page }) => {
   });
   await page.goto(homePageUrl);
   await page.waitForLoadState("networkidle");
-  if( await page.getByRole('button', {name: 'Sign In'}).isVisible()) {
+  if (await page.getByRole("button", { name: "Sign In" })
+    .isVisible()) {
     await loginPage.fillLoginDetails("tool1_admin");
     await loginPage.clickButton("Sign In");
     await page.waitForLoadState("networkidle");

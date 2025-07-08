@@ -12,6 +12,7 @@ import {
   insertAsset,
   listAssetsService,
   updateAssetService,
+  updateAssetWithLineage,
 } from '../../../src/services/asset.service';
 import {
   ActionType,
@@ -341,6 +342,244 @@ describe('asset.service', () => {
         {}
       );
       expect(result).toBe(false);
+    });
+  });
+
+  describe('updateAssetWithLineage', () => {
+    const mockAssetChange: AssetChangeType = {
+      user_id: 'user-id',
+      action: ActionType.UPDATE,
+      fields: ['name', 'type'],
+    };
+
+    const mockNewLineage: AssetLineageType[] = [
+      {
+        asset_id: 'asset-1',
+        relation: RelationType.PARENT,
+      },
+      {
+        asset_id: 'asset-2',
+        relation: RelationType.CHILD,
+      },
+    ];
+
+    it('should update asset with new lineage successfully', async () => {
+      const mockAsset = {
+        dataValues: {
+          id: 'asset-id',
+          AssetLineages: [
+            {
+              dataValues: {
+                id: 'lineage-1',
+                asset_id: 'asset-3',
+              },
+            },
+          ],
+        },
+      };
+
+      const mockSave = vi.fn().mockResolvedValue({});
+      const mockSetDataValue = vi.fn();
+
+      vi.mocked(Asset.findByPk).mockResolvedValueOnce(mockAsset as any);
+      vi.mocked(Asset.findByPk).mockResolvedValueOnce({
+        setDataValue: mockSetDataValue,
+        save: mockSave,
+      } as any);
+
+      vi.mocked(AssetLineage.create).mockResolvedValue({});
+      vi.mocked(AssetLineage.findByPk).mockResolvedValue({
+        destroy: vi.fn().mockResolvedValue({}),
+      } as any);
+      vi.mocked(AssetChange.create).mockResolvedValue({
+        dataValues: { id: 'change-id' },
+      } as any);
+      vi.mocked(AssetField.create).mockResolvedValue({});
+
+      await updateAssetWithLineage(
+        'asset-id',
+        mockAssetChange,
+        mockNewLineage,
+        mockTransaction
+      );
+
+      expect(Asset.findByPk).toHaveBeenCalledTimes(2);
+      expect(AssetLineage.create).toHaveBeenCalledTimes(2);
+      expect(AssetChange.create).toHaveBeenCalledWith(
+        {
+          user_id: 'user-id',
+          action: ActionType.UPDATE,
+          main_asset_id: 'asset-id',
+        },
+        { transaction: mockTransaction }
+      );
+      expect(mockSetDataValue).toHaveBeenCalledWith(
+        'last_modified',
+        expect.any(Date)
+      );
+      expect(mockSave).toHaveBeenCalledWith({ transaction: mockTransaction });
+    });
+
+    it('should add new lineages and remove old ones', async () => {
+      const mockAsset = {
+        dataValues: {
+          id: 'asset-id',
+          AssetLineages: [
+            {
+              dataValues: {
+                id: 'lineage-1',
+                asset_id: 'asset-old',
+              },
+            },
+          ],
+        },
+      };
+
+      const mockDestroy = vi.fn().mockResolvedValue({});
+      const mockSave = vi.fn().mockResolvedValue({});
+      const mockSetDataValue = vi.fn();
+
+      vi.mocked(Asset.findByPk).mockResolvedValueOnce(mockAsset as any);
+      vi.mocked(Asset.findByPk).mockResolvedValueOnce({
+        setDataValue: mockSetDataValue,
+        save: mockSave,
+      } as any);
+
+      vi.mocked(AssetLineage.create).mockResolvedValue({});
+      vi.mocked(AssetLineage.findByPk).mockResolvedValue({
+        destroy: mockDestroy,
+      } as any);
+      vi.mocked(AssetChange.create).mockResolvedValue({
+        dataValues: { id: 'change-id' },
+      } as any);
+      vi.mocked(AssetField.create).mockResolvedValue({});
+
+      await updateAssetWithLineage(
+        'asset-id',
+        mockAssetChange,
+        mockNewLineage,
+        mockTransaction
+      );
+
+      expect(AssetLineage.create).toHaveBeenCalledTimes(2);
+      expect(AssetLineage.create).toHaveBeenCalledWith(
+        {
+          asset_id: 'asset-1',
+          relation: RelationType.PARENT,
+          main_asset_id: 'asset-id',
+        },
+        { transaction: mockTransaction }
+      );
+
+      expect(AssetLineage.findByPk).toHaveBeenCalledWith('lineage-1');
+      expect(mockDestroy).toHaveBeenCalledWith({
+        transaction: mockTransaction,
+      });
+    });
+
+    it('should handle empty lineage arrays', async () => {
+      const mockAsset = {
+        dataValues: {
+          id: 'asset-id',
+          AssetLineages: [],
+        },
+      };
+
+      const mockSave = vi.fn().mockResolvedValue({});
+      const mockSetDataValue = vi.fn();
+
+      vi.mocked(Asset.findByPk).mockResolvedValueOnce(mockAsset as any);
+      vi.mocked(Asset.findByPk).mockResolvedValueOnce({
+        setDataValue: mockSetDataValue,
+        save: mockSave,
+      } as any);
+
+      vi.mocked(AssetChange.create).mockResolvedValue({
+        dataValues: { id: 'change-id' },
+      } as any);
+      vi.mocked(AssetField.create).mockResolvedValue({});
+
+      await updateAssetWithLineage(
+        'asset-id',
+        mockAssetChange,
+        [],
+        mockTransaction
+      );
+
+      expect(AssetLineage.create).not.toHaveBeenCalled();
+      expect(AssetLineage.findByPk).not.toHaveBeenCalled();
+      expect(AssetChange.create).toHaveBeenCalledOnce();
+    });
+
+    it('should throw error if asset id is not provided', async () => {
+      await expect(
+        updateAssetWithLineage('', mockAssetChange, [], mockTransaction)
+      ).rejects.toThrow('Asset id is required');
+    });
+
+    it('should throw error if asset is not found', async () => {
+      vi.mocked(Asset.findByPk).mockResolvedValue(null);
+
+      await expect(
+        updateAssetWithLineage(
+          'non-existent-id',
+          mockAssetChange,
+          [],
+          mockTransaction
+        )
+      ).rejects.toThrow('Asset not found');
+    });
+
+    it('should handle undefined AssetLineages', async () => {
+      const mockAsset = {
+        dataValues: {
+          id: 'asset-id',
+          AssetLineages: undefined,
+        },
+      };
+
+      const mockSave = vi.fn().mockResolvedValue({});
+      const mockSetDataValue = vi.fn();
+
+      vi.mocked(Asset.findByPk).mockResolvedValueOnce(mockAsset as any);
+      vi.mocked(Asset.findByPk).mockResolvedValueOnce({
+        setDataValue: mockSetDataValue,
+        save: mockSave,
+      } as any);
+
+      vi.mocked(AssetLineage.create).mockResolvedValue({});
+      vi.mocked(AssetChange.create).mockResolvedValue({
+        dataValues: { id: 'change-id' },
+      } as any);
+      vi.mocked(AssetField.create).mockResolvedValue({});
+
+      await updateAssetWithLineage(
+        'asset-id',
+        mockAssetChange,
+        mockNewLineage,
+        mockTransaction
+      );
+
+      expect(AssetLineage.create).toHaveBeenCalledTimes(2);
+      expect(AssetLineage.findByPk).not.toHaveBeenCalled();
+    });
+
+    it('should throw error with custom message on database error', async () => {
+      vi.mocked(Asset.findByPk).mockRejectedValue(
+        new Error('Database connection failed')
+      );
+
+      await expect(
+        updateAssetWithLineage('asset-id', mockAssetChange, [], mockTransaction)
+      ).rejects.toThrow('Database connection failed');
+    });
+
+    it('should throw generic error message for unknown errors', async () => {
+      vi.mocked(Asset.findByPk).mockRejectedValue('Unknown error type');
+
+      await expect(
+        updateAssetWithLineage('asset-id', mockAssetChange, [], mockTransaction)
+      ).rejects.toThrow('Unknown error');
     });
   });
 });

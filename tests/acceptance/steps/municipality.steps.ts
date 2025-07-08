@@ -5,13 +5,12 @@ import { checkAccessibility } from "../support/checkAccessibility";
 import { expect } from "@playwright/test";
 
 let municipalityPage: MunicipalityPage;
-let municipalityName: string;
 
 Before(async ({ page }) => {
   municipalityPage = new MunicipalityPage(page);
 });
 
-Then(/a form to (add a new|edit) municipality is displayed/, async ({}) => {
+Then(/a form to (add a new|edit) municipality is displayed/, async () => {
   await municipalityPage.municipalityFormDisplayed();
 });
 
@@ -24,13 +23,8 @@ When(/^I (fill|edit) required fields for municipality "([^"]*)"/, async ({
   if ($tags.includes("@axe") && browser.browserType()
     .name() === "chromium") {
     const violations = await checkAccessibility(page);
-    /*
-      expect(violations)
+    expect(violations)
       .toHaveLength(0);
-      */
-     if (violations.length > 0) {
-      console.warn("⚠️ Accessibility ignored in this test:", violations);
-    }
   }
 });
 
@@ -52,16 +46,17 @@ When("I open more {string} municipality", async ({}, name: string) => {
 });
 
 Then("{string} municipality is( not) removed from list", async ({ $step }, name: string) => {
-  const actualName = name === "AT_MUN_del" ? municipalityName : name;
-  const visible = !$step.title.includes("not");
-  await municipalityPage.nameInList(actualName, visible);
+  let visible = false;
+  if ($step.title.includes(" not")) {
+    visible = true;
+  }
+  await municipalityPage.nameInList(name, visible);
 });
 
 When("add data source {string} to municipality", async ({}, dataSource: string) => {
-  //TODO
-  const combobox = await municipalityPage.page.getByRole("combobox", { name: "Data Sources" });
+  const combobox = municipalityPage.page.getByRole("combobox", { name: "Data Sources" });
   await combobox.fill(dataSource);
-  
+
   const option = municipalityPage.page.getByRole("option", { name: dataSource });
 
   const count = await option.count();
@@ -70,15 +65,15 @@ When("add data source {string} to municipality", async ({}, dataSource: string) 
   } else {
     console.warn(`⚠️ Data source "${dataSource}" already selected or not available in options.`);
   }
+When("add data source {string} to municipality", async ({}) => {
+//TODO
 });
 
 When("I open data source dropdown in municipality", async ({}) => {
-  //TODO
   await municipalityPage.page.getByRole("combobox", { name: "Data Sources" }).click();
 });
 
 Then("I (can not )see data source already connected to municipality", async ({ $step }) => {
-  //TODO
   const shouldBeVisible = !$step.title.includes("can not");
   const option = municipalityPage.page.getByRole("option", { name: "AT_DS_2" });
 
@@ -111,17 +106,16 @@ When("I fill overlapping boundary information for municipality", async ({}) => {
   //TODO
 });
 Given(/^I create municipality for deletion tests$/, async ({ page }) => {
-  municipalityName = "AT_MUN_del" + Date.now();
   await page.getByRole("button", { name: "New Municipality" })
     .first()
     .click();
-  await municipalityPage.fillMunicipalityForm(municipalityName);
+  await municipalityPage.fillMunicipalityForm("AT_MUN_del" + Date.now());
   await page.getByRole("button", { name: "Save" })
     .first()
     .click();
   await municipalityPage.closeAlertDialog();
 });
-Given(/^I set filter with "([^"]*)"$/, async ({ page }, name) => {
+Given(/^I set filter with "([^"]*)"$/, async ({}, name) => {
   await municipalityPage.setFilterWith(name);
 });
 

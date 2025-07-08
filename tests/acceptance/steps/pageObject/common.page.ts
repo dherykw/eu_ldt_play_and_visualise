@@ -18,6 +18,7 @@ export class CommonPage {
   readonly filterContainer: Locator;
   readonly rowWithName: (name: string) => Locator;
   readonly moreButtonInRowName: (name: string) => Locator;
+  readonly logoIconLocator: Locator
 
   constructor(page: Page) {
     this.page = page;
@@ -38,6 +39,8 @@ export class CommonPage {
     this.moreButtonInRowName = (name: string) => this.rowWithName(name)
       .first()
       .locator("[id^=\"long-button-\"]");
+    this.logoIconLocator = page.getByTestId('eu-ldt-toolbox');
+
   }
 
   async clickButton(name: string) {
@@ -127,6 +130,7 @@ export class CommonPage {
   async openMoreInTable(name: string) {
     await this.moreButtonInRowName(name)
       .click();
+    await this.page.waitForLoadState("networkidle");
   }
 
   async nameInList(name: string, visible: boolean = true) {
@@ -139,7 +143,8 @@ export class CommonPage {
     }
   }
 
-  async pressKeyboard(key: string) {
-    await this.page.keyboard.press(key);
+  async verifyTitlePage(titleName: string) {
+    await expect(this.page)
+      .toHaveTitle(new RegExp(titleName));
   }
 }

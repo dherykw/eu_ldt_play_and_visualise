@@ -1704,7 +1704,6 @@ paths:
             type: object
             required:
               - name
-              - owner
               - dataSource
               - scope
               - type
@@ -1715,10 +1714,6 @@ paths:
                 maxLength: 50
                 minLength: 1
                 description: Name of the data layer
-              owner:
-                type: string
-                format: uuid
-                description: Owner ID of the data layer
               dataSource:
                 type: string
                 format: uuid
@@ -2041,10 +2036,6 @@ paths:
                 maxLength: 50
                 minLength: 1
                 description: Name of the data layer
-              owner:
-                type: string
-                format: uuid
-                description: Owner ID of the data layer
               dataSource:
                 type: string
                 format: uuid
@@ -2209,6 +2200,162 @@ paths:
                 type: string
             required:
               - error
+        '500':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+              message:
+                type: string
+            required:
+              - error
+  /api/dataLayers/name/{name}:
+    get:
+      summary: Get data layer by name
+      description: >-
+        Returns a specific DataLayer source by searching for its name, ignoring
+        case and accents
+      tags:
+        - DataLayers
+      parameters:
+        - type: string
+          maxLength: 50
+          minLength: 1
+          description: Name of the data layer
+          required: true
+          in: path
+          name: name
+      responses:
+        '200':
+          description: Default Response
+          schema:
+            type: array
+            items:
+              type: object
+              properties:
+                id:
+                  type: string
+                  format: uuid
+                  description: ID of the data layer
+                name:
+                  type: string
+                  maxLength: 50
+                  description: Name of the data layer
+                owner:
+                  type: string
+                  format: uuid
+                  description: Owner ID
+                dataSource:
+                  type: string
+                  format: uuid
+                  description: Data source ID
+                scope:
+                  type: object
+                  properties:
+                    id:
+                      type: string
+                      format: uuid
+                      description: ID of the scope
+                    type:
+                      type: string
+                      enum:
+                        - UNIVERSAL
+                        - MUNICIPALITY
+                        - PRIVATE
+                      description: Type of the scope
+                    municipality:
+                      type: string
+                      format: uuid
+                      description: Municipality ID
+                type:
+                  type: string
+                  enum:
+                    - BASE
+                    - STATIC
+                    - SCHEDULED
+                    - SCENARIO
+                    - REAL_TIME
+                  description: Type of the data layer
+                configuration:
+                  type: object
+                  additionalProperties:
+                    type: string
+                  description: Configuration object for the data layer
+                  maxProperties: 250
+        '400':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+              message:
+                type: string
+            required:
+              - error
+        '404':
+          description: Returns empty array when no data layer is found
+          schema:
+            type: array
+            items:
+              type: object
+              properties:
+                id:
+                  type: string
+                  format: uuid
+                  description: ID of the data layer
+                name:
+                  type: string
+                  maxLength: 50
+                  description: Name of the data layer
+                owner:
+                  type: string
+                  format: uuid
+                  description: Owner ID
+                dataSource:
+                  type: string
+                  format: uuid
+                  description: Data source ID
+                scope:
+                  type: object
+                  properties:
+                    id:
+                      type: string
+                      format: uuid
+                      description: ID of the scope
+                    type:
+                      type: string
+                      enum:
+                        - UNIVERSAL
+                        - MUNICIPALITY
+                        - PRIVATE
+                      description: Type of the scope
+                    municipality:
+                      type: string
+                      format: uuid
+                      description: Municipality ID
+                type:
+                  type: string
+                  enum:
+                    - BASE
+                    - STATIC
+                    - SCHEDULED
+                    - SCENARIO
+                    - REAL_TIME
+                  description: Type of the data layer
+                configuration:
+                  type: object
+                  additionalProperties:
+                    type: string
+                  description: Configuration object for the data layer
+                  maxProperties: 250
+            description: Returns empty array when no data layer is found
         '500':
           description: Default Response
           schema:

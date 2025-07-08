@@ -11,7 +11,7 @@ Before(async ({ page }) => {
   dataSourcePage = new DataSourcePage(page);
 });
 
-Given("I navigate to {string}", async ({ page }, name: string) => {
+Given("I navigate to {string}", async ({}, name: string) => {
   await dataSourcePage.sidebarNavigateTo(name);
 });
 

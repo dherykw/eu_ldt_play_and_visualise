@@ -7,6 +7,7 @@ import {
   AssetBody,
   AssetChangeType,
   AssetLineageType,
+  AssetWithAssociations,
 } from '../types/asset.type.js';
 import { toAssetsListResponse } from '../utils/assets.mapper.js';
 import { buildQuery } from '../utils/buildQueryFilter.js';
@@ -179,4 +180,51 @@ export async function getAssetByIdService(id: string): Promise<Asset | null> {
     ],
   });
   return asset;
+}
+
+export async function updateAssetWithLineage(
+  id: string,
+  assetChange: AssetChangeType,
+  lineage: AssetLineageType[],
+  transaction: any
+): Promise<void> {
+  try {
+    if (!id) {
+      throw new Error('Asset id is required');
+    }
+
+    const asset = (await getAssetByIdService(id)) as AssetWithAssociations;
+
+    if (!asset) {
+      throw new Error('Asset not found');
+    }
+
+    const oldLineages = asset.dataValues.AssetLineages ?? [];
+    const newLineageIds = lineage.map((data) => data.asset_id);
+    const oldLineageIds = oldLineages.map(
+      (data: any) => data.dataValues.asset_id
+    );
+
+    await Promise.all(
+      lineage.map(async (data) => {
+        if (!oldLineageIds.includes(data.asset_id)) {
+          await addLineage(id, data, transaction);
+        }
+      })
+    );
+
+    await Promise.all(
+      oldLineages.map(async (data: any) => {
+        if (!newLineageIds.includes(data.dataValues.asset_id)) {
+          await deleteLineage(data.dataValues.id, transaction);
+        }
+      })
+    );
+
+    await addChange(id, assetChange, transaction);
+
+    await updateAssetService(id, assetChange.action, transaction);
+  } catch (error) {
+    throw new Error(error instanceof Error ? error.message : 'Unknown error');
+  }
 }

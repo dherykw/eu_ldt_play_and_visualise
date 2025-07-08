@@ -1,11 +1,26 @@
 import { DataLayer } from '@models/dataLayer.model.js';
+import { col, fn, Op, where } from 'sequelize';
 import { DatalayerScope } from '../models/dataLayerScope.model.js';
+import {
+  AssetsType,
+  RelationConfig,
+  RelationType,
+} from '../types/asset.type.js';
 import { DataLayerBody } from '../types/dataLayer.types.js';
 import { DataLayerWithScope } from '../types/dataLayerScope.type.js';
+import {
+  createAssetHandler,
+  deleteAssetHandler,
+  updateAssetHandler,
+} from '../utils/assetHelper.js';
 import { buildQuery } from '../utils/buildQueryFilter.js';
 import { toDataLayerResponse } from '../utils/datalayer.mapper.js';
+import { insertAsset, updateAssetWithLineage } from './asset.service.js';
 
-export async function createDataLayerService(body: DataLayerBody) {
+export async function createDataLayerService(
+  body: DataLayerBody,
+  userId: string
+) {
   const transaction = await DataLayer.sequelize!.transaction();
 
   try {
@@ -21,13 +36,28 @@ export async function createDataLayerService(body: DataLayerBody) {
       {
         name: body.name,
         datasource_id: body.dataSource,
-        owner_id: body.owner,
+        owner_id: userId,
         scope_id: scope.dataValues.id,
         type: body.type,
         configuration: body.configuration,
       },
       { transaction }
     );
+
+    const relationConfigs: RelationConfig[] = [
+      { relationName: 'datasource_id', relationType: RelationType.PARENT },
+    ];
+
+    const assetBody = await createAssetHandler(
+      body,
+      relationConfigs,
+      userId,
+      dataLayer.dataValues,
+      dataLayer.dataValues.id,
+      AssetsType.DATALAYER
+    );
+
+    await insertAsset(assetBody, transaction);
 
     await transaction.commit();
 
@@ -76,11 +106,10 @@ export async function listDataLayersService(filters: any) {
   );
 }
 
-function buildUpdateData(body: DataLayerBody): Partial<DataLayer> {
+export function buildUpdateData(body: DataLayerBody): Partial<DataLayer> {
   const updateData: Partial<DataLayer> = {};
 
   if (body.name) updateData.name = body.name;
-  if (body.owner) updateData.owner_id = body.owner;
   if (body.dataSource) updateData.datasource_id = body.dataSource;
   if (body.type) updateData.type = body.type;
   if (body.configuration) updateData.configuration = body.configuration;
@@ -90,29 +119,25 @@ function buildUpdateData(body: DataLayerBody): Partial<DataLayer> {
 
 export async function updateDataLayerService(
   dataLayerId: string,
-  body: DataLayerBody
+  body: DataLayerBody,
+  userId: string,
+  transaction: any
 ) {
-  const t = await DataLayer.sequelize?.transaction();
+  const dataLayer = await DataLayer.findByPk(dataLayerId, {
+    include: [{ model: DatalayerScope, as: 'scope' }],
+  });
+
+  if (!dataLayer) {
+    throw new Error('DataLayer not found');
+  }
 
   try {
-    const dataLayer = await DataLayer.findByPk(dataLayerId, {
-      include: [{ model: DatalayerScope, as: 'scope' }],
-      transaction: t,
-    });
-
-    if (!dataLayer) {
-      await t?.rollback();
-      throw new Error('DataLayer not found');
-    }
-
     const updateData = buildUpdateData(body);
 
-    await dataLayer.update(updateData, { transaction: t });
+    await dataLayer.update(updateData, { transaction });
 
     if (body.scope) {
-      const scope = await DatalayerScope.findByPk(dataLayer.scope_id, {
-        transaction: t,
-      });
+      const scope = await DatalayerScope.findByPk(dataLayer.scope_id, {});
 
       if (scope) {
         await scope.update(
@@ -120,7 +145,7 @@ export async function updateDataLayerService(
             scope_type: body.scope.type,
             municipality_id: body.scope.municipality,
           },
-          { transaction: t }
+          { transaction }
         );
       } else {
         if (!body.scope?.municipality) {
@@ -132,28 +157,50 @@ export async function updateDataLayerService(
             scope_type: body.scope.type,
             municipality_id: body.scope.municipality,
           },
-          { transaction: t }
+          { transaction }
         );
 
         await dataLayer.update(
           { scope_id: newScope.dataValues.id },
-          { transaction: t }
+          { transaction }
         );
       }
     }
 
-    await t?.commit();
+    const dataLayerWithRelations = await getDataLayerByIdService(dataLayerId);
+    const relationConfigs: RelationConfig[] = [
+      { relationName: 'DataSources', relationType: RelationType.PARENT },
+    ];
 
-    return getDataLayerByIdService(dataLayerId);
+    const assetsData = await updateAssetHandler(
+      body,
+      dataLayerId,
+      userId,
+      dataLayerWithRelations,
+      relationConfigs
+    );
+
+    await updateAssetWithLineage(
+      assetsData.assetId,
+      assetsData.assetChange,
+      assetsData.assetLineage,
+      transaction
+    );
+
+    await transaction.commit();
+
+    return await getDataLayerByIdService(dataLayerId);
   } catch (err) {
-    await t?.rollback();
     throw new Error(
       `Failed to update data layer: ${err instanceof Error ? err.message : String(err)}`
     );
   }
 }
 
-export async function deleteDataLayerService(dataLayerId: string) {
+export async function deleteDataLayerService(
+  dataLayerId: string,
+  userId: string
+) {
   if (!dataLayerId) {
     throw new Error('dataLayerId is required');
   }
@@ -170,8 +217,18 @@ export async function deleteDataLayerService(dataLayerId: string) {
     }
 
     await dataLayer.destroy({ transaction: t });
-    await dataLayer.scope.destroy({ transaction: t });
+    if (dataLayer.scope) {
+      await dataLayer.scope.destroy({ transaction: t });
+    }
 
+    const assetsData = await deleteAssetHandler(dataLayerId, userId);
+
+    await updateAssetWithLineage(
+      assetsData.assetId,
+      assetsData.assetChange,
+      assetsData.assetLineage,
+      t
+    );
     await t?.commit();
     return true;
   } catch (error) {
@@ -180,4 +237,22 @@ export async function deleteDataLayerService(dataLayerId: string) {
       `Failed to delete data layer: ${error instanceof Error ? error.message : String(error)}`
     );
   }
+}
+
+export async function getDataLayerByNameService(name: string) {
+  if (!name) {
+    throw new Error('Name is required');
+  }
+
+  const dataLayer = await DataLayer.findOne({
+    where: where(fn('unaccent', col('name')), {
+      [Op.iLike]: fn('unaccent', name),
+    }),
+  });
+
+  if (!dataLayer) {
+    return null;
+  }
+
+  return dataLayer;
 }

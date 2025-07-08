@@ -2,8 +2,8 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import MunMutations from '../../../../src/pages/DataLayers/DataLayersMutations';
 import Mutations from '../../../../src/components/Forms/Mutations';
-import { DataLayersFormAdapter } from '../../../../src/pages/DataLayers/DataLayersForm';
 import { DataLayerModel } from '../../../../src/models/dataLayers.model';
+import { DataLayersFormAdapter } from '../../../../src/pages/Datalayers/DataLayersForm';
 
 // Mock the Mutations component
 jest.mock('../../../../src/components/Forms/Mutations', () => ({

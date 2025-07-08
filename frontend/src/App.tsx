@@ -16,7 +16,7 @@ import ErrorPage from './pages/ErrorPage/ErrorPage';
 import LogRevision from './pages/LogRevision/LogRevision';
 import DataSources from './pages/DataSources/DataSources';
 import Municipalities from './pages/Municipalities/Municipalities';
-import Datalayers from './pages/Datalayers/DataLayers';
+import DataLayers from './pages/DataLayers/DataLayers';
 import MapsVisualisation from './pages/MapsVisualisation/MapsVisualisation';
 import Plots from './pages/Plots/Plots';
 
@@ -69,7 +69,7 @@ function AppContent() {
               element={<Navigate to={APP_ROUTES.MAPS_VISUALISATION} replace />}
             />
             <Route path={APP_ROUTES.MAPS_VISUALISATION} element={<MapsVisualisation />} />
-            <Route path={APP_ROUTES.DATALAYERS} element={<Datalayers />} />
+            <Route path={APP_ROUTES.DATALAYERS} element={<DataLayers />} />
             <Route path={APP_ROUTES.PLOTS} element={<Plots />} />
             <Route path="/assets" element={<Assets />} />
             <Route path="/log-revision" element={<LogRevision />} />

@@ -2,6 +2,8 @@ name: Tests-Execution-$(date:yyyyMMdd)$(rev:.r)
 
 trigger:
   - main
+strategy:
+  parallel: 3
 
 pool:
   vmImage: 'ubuntu-latest'
@@ -10,7 +12,6 @@ variables:
   - group: "TOOL1 - Acceptance Tests"
   - name: NODE_VERSION
     value: '22.x'
-
 
 stages:
   - stage: TestExecution
@@ -50,5 +51,6 @@ stages:
               testResultsFormat: 'JUnit'
               testResultsFiles: '**/junit-*.xml'
               mergeTestResults: true
+              failTaskOnFailedTests: true
               testRunTitle: 'Acceptance Tests with Playwright / Axe (Frontend)'
             displayName: 'Publish Playwright / Axe Test Results (Frontend)'

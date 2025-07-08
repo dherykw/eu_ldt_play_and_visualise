@@ -155,7 +155,7 @@ one-feature-acceptance-tests:
 		npx bddgen \
 		--config playwright.config.$$browser.ts \
 		&& npx playwright test \
-		--config=playwright.config.$$browser.ts; \
+		--config=playwright.config.$$browser.ts || true ; \
 	done
 
 load-env-file:
@@ -166,14 +166,14 @@ contract-tests:
 	--config playwright.config.chromium.ts \
 	&& npx playwright test \
 	--config=playwright.config.chromium.ts \
-	--grep @contract || true;
+	--grep @contract;
 
 accessibility-tests:
 	npx bddgen \
 	--config playwright.config.chromium.ts \
 	&& npx playwright test \
 	--config=playwright.config.chromium.ts \
-	--grep @axe || true;
+	--grep @axe;
 
 create-acceptance-report:
 	cd frontend && npm run generate-report

@@ -6,6 +6,13 @@ import { authProvider } from '../../../src/providers/provider-resolver';
 describe('authRoutes', () => {
   let server: ReturnType<typeof Fastify>;
 
+  const MOCK_ACCESS_TOKEN = `mock_access_token_${Date.now()}`;
+  const MOCK_REFRESH_TOKEN = `mock_refresh_token_${Date.now()}`;
+  const MOCK_ID_TOKEN = `mock_id_token_${Date.now()}`;
+  const NEW_MOCK_ACCESS_TOKEN = `new_mock_access_token_${Date.now()}`;
+  const NEW_MOCK_REFRESH_TOKEN = `new_mock_refresh_token_${Date.now()}`;
+  const NEW_MOCK_ID_TOKEN = `new_mock_id_token_${Date.now()}`;
+
   beforeEach(async () => {
     server = Fastify();
     server.register(import('@fastify/cookie'));
@@ -25,14 +32,14 @@ describe('authRoutes', () => {
       'http://mock-login-url.com'
     );
     vi.spyOn(authProvider, 'exchangeCodeForTokens').mockResolvedValue({
-      accessToken: 'mock_access_token',
-      refreshToken: 'mock_refresh_token',
-      idToken: 'mock_id_token',
+      accessToken: MOCK_ACCESS_TOKEN,
+      refreshToken: MOCK_REFRESH_TOKEN,
+      idToken: MOCK_ID_TOKEN,
     });
     vi.spyOn(authProvider, 'refreshToken').mockResolvedValue({
-      accessToken: 'new_mock_access_token',
-      refreshToken: 'new_mock_refresh_token',
-      idToken: 'new_mock_id_token',
+      accessToken: NEW_MOCK_ACCESS_TOKEN,
+      refreshToken: NEW_MOCK_REFRESH_TOKEN,
+      idToken: NEW_MOCK_ID_TOKEN,
     });
     vi.spyOn(authProvider, 'logout').mockResolvedValue(undefined);
 
@@ -126,13 +133,13 @@ describe('authRoutes', () => {
     expect(response.headers.location).toBe('http://localhost:3000');
     expect(response.headers['set-cookie']).toBeDefined();
     expect(response.headers['set-cookie']).toContain(
-      'id_token=mock_id_token; Path=/; HttpOnly; Secure; SameSite=Lax'
+      `id_token=${MOCK_ID_TOKEN}; Path=/; HttpOnly; Secure; SameSite=Lax`
     );
     expect(response.headers['set-cookie']).toContain(
-      'access_token=mock_access_token; Path=/; HttpOnly; Secure; SameSite=Lax'
+      `access_token=${MOCK_ACCESS_TOKEN}; Path=/; HttpOnly; Secure; SameSite=Lax`
     );
     expect(response.headers['set-cookie']).toContain(
-      'refresh_token=mock_refresh_token; Path=/; HttpOnly; Secure; SameSite=Lax'
+      `refresh_token=${MOCK_REFRESH_TOKEN}; Path=/; HttpOnly; Secure; SameSite=Lax`
     );
     expect(authProvider.exchangeCodeForTokens).toHaveBeenCalledWith(
       'mock_code'
@@ -174,13 +181,13 @@ describe('authRoutes', () => {
     expect(response.json()).toEqual({ message: 'Token refreshed' });
     expect(response.headers['set-cookie']).toBeDefined();
     expect(response.headers['set-cookie']).toContain(
-      'access_token=new_mock_access_token; Path=/; HttpOnly; Secure; SameSite=Lax'
+      `access_token=${NEW_MOCK_ACCESS_TOKEN}; Path=/; HttpOnly; Secure; SameSite=Lax`
     );
     expect(response.headers['set-cookie']).toContain(
-      'refresh_token=new_mock_refresh_token; Path=/; HttpOnly; Secure; SameSite=Lax'
+      `refresh_token=${NEW_MOCK_REFRESH_TOKEN}; Path=/; HttpOnly; Secure; SameSite=Lax`
     );
     expect(response.headers['set-cookie']).toContain(
-      'id_token=new_mock_id_token; Path=/; HttpOnly; Secure; SameSite=Lax'
+      `id_token=${NEW_MOCK_ID_TOKEN}; Path=/; HttpOnly; Secure; SameSite=Lax`
     );
     expect(authProvider.refreshToken).toHaveBeenCalledWith('old_refresh_token');
   });

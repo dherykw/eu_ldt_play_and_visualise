@@ -42,11 +42,23 @@ def replace_tokens_in_file(target_path, values):
 
 if __name__ == "__main__":
     if len(sys.argv) < 3:
-        print("Usage: python replace_tokens.py <target_file> <values_file>")
+        print("Usage: python replace_tokens.py <target_file> <values_file>", file=sys.stderr)
         sys.exit(1)
 
-    target_file = sys.argv[1]
-    values_file = sys.argv[2]
+    try:
+        project_root = os.path.realpath(os.getcwd())
+        
+        target_file = os.path.realpath(sys.argv[1])
+        values_file = os.path.realpath(sys.argv[2])
 
+        if not target_file.startswith(project_root) or \
+           not values_file.startswith(project_root):
+            print("Error: File paths must be within the current project directory.", file=sys.stderr)
+            sys.exit(1)
+
+    except FileNotFoundError:
+        print("Error: One of the specified files does not exist.", file=sys.stderr)
+        sys.exit(1)
+        
     values = load_values(values_file)
     replace_tokens_in_file(target_file, values)

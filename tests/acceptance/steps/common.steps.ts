@@ -28,16 +28,9 @@ When("I click {string} button", async ({ page }, name: string) => {
   await page.getByRole("button", { name })
     .first()
     .click();
-
-    // If the button was "Save", handle the confirmation popup
-    if (name === "Save") {
-      const confirmDialog = page.getByRole("dialog", { name: "Confirmation" });
-      await expect(confirmDialog).toBeVisible();
-      await confirmDialog.getByRole("button", { name: "Save" }).click();
-    }
 });
 
-When("I click {string} menu item in municipality page", async ({}, name: string) => {
+When("I click {string} menu item", async ({}, name: string) => {
   await commonPage.clickMenuItem(name);
 });
 
@@ -93,4 +86,8 @@ Then('I can see Cancel dialog', async ({}) => {
 
 Given(/^I close displayed dialog$/, async () => {
   await commonPage.closeAlertDialog()
+});
+
+Then('I can see Confirmation dialog', async ({}) => {
+  await commonPage.dialogDisplayed("Confirmation");
 });

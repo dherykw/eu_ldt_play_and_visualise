@@ -61,30 +61,21 @@ When("add data source {string} to municipality", async ({}, dataSource: string) 
 
   const count = await option.count();
   if (count > 0) {
-    await option.first().click();
+    await option.first()
+      .click();
   } else {
     console.warn(`⚠️ Data source "${dataSource}" already selected or not available in options.`);
   }
-When("add data source {string} to municipality", async ({}) => {
-//TODO
 });
 
 When("I open data source dropdown in municipality", async ({}) => {
-  await municipalityPage.page.getByRole("combobox", { name: "Data Sources" }).click();
+  await municipalityPage.openDataSourceDropDown();
 });
 
-Then("I (can not )see data source already connected to municipality", async ({ $step }) => {
+Then("I (can not )see data source {string} already connected to municipality", async ({ $step }, name: string) => {
   const shouldBeVisible = !$step.title.includes("can not");
-  const option = municipalityPage.page.getByRole("option", { name: "AT_DS_2" });
-
-  if (shouldBeVisible) {
-    await expect(option).toBeVisible();
-  } else {
-    const dropdownList = municipalityPage.page.locator('[role="listbox"]');
-    await expect(dropdownList.getByRole("option", { name: "AT_DS_2" })).toHaveCount(0);
-  }
+  await municipalityPage.dataSourcesListContain(name, shouldBeVisible)
 });
-
 
 Then("(new ){string} municipality is( not) displayed in list", async ({ $step }, name: string) => {
   let visible = true;
@@ -119,26 +110,3 @@ Given(/^I set filter with "([^"]*)"$/, async ({}, name) => {
   await municipalityPage.setFilterWith(name);
 });
 
-Given("municipality {string} exists", async ({ page }, name: string) => {
-  await municipalityPage.sidebarNavigateTo("Municipalities");
-
-  await municipalityPage.setFilterWith(name);
-  const row = page.getByRole("row", { name });
-  const exists = await row.isVisible().catch(() => false);
-
-  if (!exists) {
-    await page.getByRole("button", { name: "New Municipality" }).first().click();
-
-    await page.getByLabel("Name").fill(name);
-    await page.getByLabel("Region").fill("AT_test");
-
-    await page.getByLabel("Min Latitude").fill("10");
-    await page.getByLabel("Max Latitude").fill("20");
-    await page.getByLabel("Min Longitude").fill("30");
-    await page.getByLabel("Max Longitude").fill("40");
-
-    await page.getByRole("button", { name: "Save" }).click();
-    await page.waitForTimeout(1000);
-
-  }
-});

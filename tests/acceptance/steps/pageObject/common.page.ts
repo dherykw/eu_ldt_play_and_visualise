@@ -18,7 +18,7 @@ export class CommonPage {
   readonly filterContainer: Locator;
   readonly rowWithName: (name: string) => Locator;
   readonly moreButtonInRowName: (name: string) => Locator;
-  readonly logoIconLocator: Locator
+  readonly logoIconLocator: Locator;
 
   constructor(page: Page) {
     this.page = page;
@@ -39,7 +39,7 @@ export class CommonPage {
     this.moreButtonInRowName = (name: string) => this.rowWithName(name)
       .first()
       .locator("[id^=\"long-button-\"]");
-    this.logoIconLocator = page.getByTestId('eu-ldt-toolbox');
+    this.logoIconLocator = page.getByTestId("eu-ldt-toolbox");
 
   }
 
@@ -83,12 +83,16 @@ export class CommonPage {
   }
 
   async alertDisplayed(type: AlertType, message: string, visible: boolean = true) {
-    const locator = this.alertLocator(type).filter({ hasText: message }).first();
-
+    const locator = this.alertLocator(type)
+      .filter({ hasText: message })
+      .first();
     if (visible) {
-      await expect(locator).toBeVisible();
+      await expect(locator)
+        .toBeVisible();
     } else {
-      await expect(locator).not.toBeVisible();
+      await expect(locator)
+        .not
+        .toBeVisible();
     }
   }
 
@@ -106,12 +110,15 @@ export class CommonPage {
   }
 
   async dialogDisplayed(message: string, visible: boolean = true) {
-    const dialog = this.page.getByRole("dialog").filter({ hasText: message });
-
     if (visible) {
-      await expect(dialog).toBeVisible();
+      await expect(this.dialogLocator)
+        .toBeVisible();
+      await expect(this.dialogLocator)
+        .toContainText(message);
     } else {
-      await expect(dialog).not.toBeVisible();
+      await expect(this.dialogLocator)
+        .not
+        .toBeVisible();
     }
   }
 
@@ -134,12 +141,13 @@ export class CommonPage {
   }
 
   async nameInList(name: string, visible: boolean = true) {
-      const row = this.rowWithName(name);
-
-      if (visible) {
-      await expect(row).toBeVisible();
+    if (visible) {
+      await expect(this.rowWithName(name))
+        .toBeVisible();
     } else {
-      await expect(row).not.toBeVisible();
+      await expect(this.rowWithName(name))
+        .not
+        .toBeVisible();
     }
   }
 

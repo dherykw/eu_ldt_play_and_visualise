@@ -73,10 +73,6 @@ When("I open user menu", async ({}) => {
   await loginPage.openUserMenu();
 });
 
-When("I click {string} menu item", async ({}, buttonName: string) => {
-  await loginPage.clickMenuItem(buttonName);
-});
-
 Then("I can see logout dialog", async ({}) => {
   await loginPage.logoutDialogDisplayed();
 });

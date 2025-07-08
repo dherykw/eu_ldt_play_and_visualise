@@ -71,7 +71,7 @@ describe('DataLayers Component', () => {
 
     await waitFor(() => {
       expect(mockApiService.getAll).toHaveBeenCalledTimes(1);
-      expect(screen.getByText('domains.datalayers.no_data')).toBeInTheDocument();
+      expect(screen.getByText('domains.dataLayers.no_data')).toBeInTheDocument();
     });
   });
 
@@ -144,16 +144,16 @@ describe('DataLayers Component', () => {
 
     await waitFor(() => {
       expect(mockApiService.getAll).toHaveBeenCalledTimes(1);
-      const createButton = screen.getByRole('button', { name: 'domains.datalayers.create' });
+      const createButton = screen.getByRole('button', { name: 'domains.dataLayers.create' });
       expect(createButton).toBeInTheDocument();
     });
 
     act(() => {
-      fireEvent.click(screen.getByRole('button', { name: 'domains.datalayers.create' }));
+      fireEvent.click(screen.getByRole('button', { name: 'domains.dataLayers.create' }));
     });
 
     await waitFor(() => {
-      expect(screen.getByText('domains.datalayers.create')).toBeInTheDocument();
+      expect(screen.getByText('domains.dataLayers.create')).toBeInTheDocument();
       expect(
         screen.getByText('domains.dataLayers.sections.dataLayerInformation'),
       ).toBeInTheDocument();
@@ -163,7 +163,7 @@ describe('DataLayers Component', () => {
             label: BREADCRUMBS.DATALAYERS.label,
           }),
           expect.objectContaining({
-            label: 'domains.datalayers.create',
+            label: 'domains.dataLayers.create',
           }),
         ]),
       );
@@ -204,7 +204,7 @@ describe('DataLayers Component', () => {
     });
 
     await waitFor(() => {
-      expect(screen.getByText('domains.datalayers.edit')).toBeInTheDocument();
+      expect(screen.getByText('domains.dataLayers.edit')).toBeInTheDocument();
       expect(
         screen.getByText('domains.dataLayers.sections.dataLayerInformation'),
       ).toBeInTheDocument();
@@ -214,7 +214,7 @@ describe('DataLayers Component', () => {
             label: BREADCRUMBS.DATALAYERS.label,
           }),
           expect.objectContaining({
-            label: 'domains.datalayers.edit',
+            label: 'domains.dataLayers.edit',
           }),
         ]),
       );
@@ -235,11 +235,11 @@ describe('DataLayers Component', () => {
     });
 
     await waitFor(() => {
-      fireEvent.click(screen.getByRole('button', { name: 'domains.datalayers.create' }));
+      fireEvent.click(screen.getByRole('button', { name: 'domains.dataLayers.create' }));
     });
 
     await waitFor(() => {
-      expect(screen.getByText('domains.datalayers.create')).toBeInTheDocument();
+      expect(screen.getByText('domains.dataLayers.create')).toBeInTheDocument();
     });
 
     const callsBefore = (mockApiService.getAll as jest.Mock).mock.calls.length;
@@ -278,7 +278,7 @@ describe('DataLayers Component', () => {
 
     await act(async () => {
       const createButtons = screen.getAllByRole('button', {
-        name: 'domains.datalayers.create',
+        name: 'domains.dataLayers.create',
       });
       expect(createButtons).toHaveLength(2); // One for the list, one for the form
       fireEvent.click(createButtons[0]);
@@ -286,13 +286,13 @@ describe('DataLayers Component', () => {
 
     await act(async () => {
       // Simulate input for required fields
-      fireEvent.change(screen.getByRole('textbox', { name: 'domains.datalayers.fields.name' }), {
+      fireEvent.change(screen.getByRole('textbox', { name: 'domains.dataLayers.fields.name' }), {
         target: { value: 'New DataLayer Name' },
       });
       fireEvent.blur(screen.getByRole('textbox', { name: 'domains.dataLayers.fields.name' }));
 
       fireEvent.change(
-        screen.getByRole('combobox', { name: 'domains.datalayers.fields.dataSource' }),
+        screen.getByRole('combobox', { name: 'domains.dataLayers.fields.dataSource' }),
         { target: { value: 'some-uuid-for-datasource' } },
       );
       fireEvent.blur(
@@ -300,12 +300,12 @@ describe('DataLayers Component', () => {
       );
 
       fireEvent.change(
-        screen.getByRole('combobox', { name: 'domains.datalayers.fields.scopeType' }),
+        screen.getByRole('combobox', { name: 'domains.dataLayers.fields.scopeType' }),
         { target: { value: 'UNIVERSAL' } },
       );
       fireEvent.blur(screen.getByRole('combobox', { name: 'domains.dataLayers.fields.scopeType' }));
 
-      fireEvent.change(screen.getByRole('combobox', { name: 'domains.datalayers.fields.type' }), {
+      fireEvent.change(screen.getByRole('combobox', { name: 'domains.dataLayers.fields.type' }), {
         target: { value: 'BASE' },
       });
       fireEvent.blur(screen.getByRole('combobox', { name: 'domains.dataLayers.fields.type' }));
@@ -314,7 +314,7 @@ describe('DataLayers Component', () => {
     });
 
     await waitFor(() => {
-      expect(screen.getByText('domains.datalayers.create_success')).toBeInTheDocument();
+      expect(screen.getByText('domains.dataLayers.create_success')).toBeInTheDocument();
     });
   });
 
@@ -334,20 +334,20 @@ describe('DataLayers Component', () => {
 
     await act(async () => {
       const createButtons = screen.getAllByRole('button', {
-        name: 'domains.datalayers.create',
+        name: 'domains.dataLayers.create',
       });
       fireEvent.click(createButtons[0]);
     });
 
     await act(async () => {
       // Simulate input for required fields
-      fireEvent.change(screen.getByRole('textbox', { name: 'domains.datalayers.fields.name' }), {
+      fireEvent.change(screen.getByRole('textbox', { name: 'domains.dataLayers.fields.name' }), {
         target: { value: 'New DataLayer Name' },
       });
       fireEvent.blur(screen.getByRole('textbox', { name: 'domains.dataLayers.fields.name' }));
 
       fireEvent.change(
-        screen.getByRole('combobox', { name: 'domains.datalayers.fields.dataSource' }),
+        screen.getByRole('combobox', { name: 'domains.dataLayers.fields.dataSource' }),
         { target: { value: 'some-uuid-for-datasource' } },
       );
       fireEvent.blur(
@@ -355,12 +355,12 @@ describe('DataLayers Component', () => {
       );
 
       fireEvent.change(
-        screen.getByRole('combobox', { name: 'domains.datalayers.fields.scopeType' }),
+        screen.getByRole('combobox', { name: 'domains.dataLayers.fields.scopeType' }),
         { target: { value: 'UNIVERSAL' } },
       );
       fireEvent.blur(screen.getByRole('combobox', { name: 'domains.dataLayers.fields.scopeType' }));
 
-      fireEvent.change(screen.getByRole('combobox', { name: 'domains.datalayers.fields.type' }), {
+      fireEvent.change(screen.getByRole('combobox', { name: 'domains.dataLayers.fields.type' }), {
         target: { value: 'BASE' },
       });
       fireEvent.blur(screen.getByRole('combobox', { name: 'domains.dataLayers.fields.type' }));
@@ -369,7 +369,7 @@ describe('DataLayers Component', () => {
     });
 
     await waitFor(() => {
-      expect(screen.getByText('domains.datalayers.mutate_error')).toBeInTheDocument();
+      expect(screen.getByText('domains.dataLayers.mutate_error')).toBeInTheDocument();
     });
   });
 
@@ -398,8 +398,8 @@ describe('DataLayers Component', () => {
     });
 
     await waitFor(() => {
-      expect(screen.getByText('domains.datalayers.delete_title')).toBeInTheDocument();
-      expect(screen.getByText('domains.datalayers.delete_body')).toBeInTheDocument();
+      expect(screen.getByText('domains.dataLayers.delete_title')).toBeInTheDocument();
+      expect(screen.getByText('domains.dataLayers.delete_body')).toBeInTheDocument();
     });
   });
 
@@ -428,7 +428,7 @@ describe('DataLayers Component', () => {
     });
 
     await waitFor(() => {
-      expect(screen.getByText('domains.datalayers.delete_title')).toBeInTheDocument();
+      expect(screen.getByText('domains.dataLayers.delete_title')).toBeInTheDocument();
     });
 
     await act(async () => {
@@ -436,7 +436,7 @@ describe('DataLayers Component', () => {
     });
 
     await waitFor(() => {
-      expect(screen.queryByText('domains.datalayers.delete_title')).not.toBeInTheDocument();
+      expect(screen.queryByText('domains.dataLayers.delete_title')).not.toBeInTheDocument();
     });
 
     expect(mockApiService.delete).not.toHaveBeenCalled();
@@ -462,20 +462,20 @@ describe('DataLayers Component', () => {
 
     await act(async () => {
       const createButtons = screen.getAllByRole('button', {
-        name: 'domains.datalayers.create',
+        name: 'domains.dataLayers.create',
       });
       fireEvent.click(createButtons[0]);
     });
 
     await act(async () => {
       // Simulate input for required fields
-      fireEvent.change(screen.getByRole('textbox', { name: 'domains.datalayers.fields.name' }), {
+      fireEvent.change(screen.getByRole('textbox', { name: 'domains.dataLayers.fields.name' }), {
         target: { value: 'New DataLayer Name' },
       });
       fireEvent.blur(screen.getByRole('textbox', { name: 'domains.dataLayers.fields.name' }));
 
       fireEvent.change(
-        screen.getByRole('combobox', { name: 'domains.datalayers.fields.dataSource' }),
+        screen.getByRole('combobox', { name: 'domains.dataLayers.fields.dataSource' }),
         { target: { value: 'some-uuid-for-datasource' } },
       );
       fireEvent.blur(
@@ -483,12 +483,12 @@ describe('DataLayers Component', () => {
       );
 
       fireEvent.change(
-        screen.getByRole('combobox', { name: 'domains.datalayers.fields.scopeType' }),
+        screen.getByRole('combobox', { name: 'domains.dataLayers.fields.scopeType' }),
         { target: { value: 'UNIVERSAL' } },
       );
       fireEvent.blur(screen.getByRole('combobox', { name: 'domains.dataLayers.fields.scopeType' }));
 
-      fireEvent.change(screen.getByRole('combobox', { name: 'domains.datalayers.fields.type' }), {
+      fireEvent.change(screen.getByRole('combobox', { name: 'domains.dataLayers.fields.type' }), {
         target: { value: 'BASE' },
       });
       fireEvent.blur(screen.getByRole('combobox', { name: 'domains.dataLayers.fields.type' }));
@@ -573,7 +573,7 @@ describe('DataLayers Component', () => {
 
     await act(async () => {
       const createButtons = screen.getAllByRole('button', {
-        name: 'domains.datalayers.create',
+        name: 'domains.dataLayers.create',
       });
       fireEvent.click(createButtons[0]);
     });
@@ -614,7 +614,7 @@ describe('DataLayers Component', () => {
     });
 
     await waitFor(() => {
-      expect(screen.getByText('domains.datalayers.delete_title')).toBeInTheDocument();
+      expect(screen.getByText('domains.dataLayers.delete_title')).toBeInTheDocument();
     });
 
     await act(async () => {
@@ -622,13 +622,13 @@ describe('DataLayers Component', () => {
     });
 
     await waitFor(() => {
-      expect(screen.queryByText('domains.datalayers.delete_title')).not.toBeInTheDocument();
+      expect(screen.queryByText('domains.dataLayers.delete_title')).not.toBeInTheDocument();
     });
 
-    expect(mockApiService.delete).toHaveBeenCalledWith('datalayers', mockDataLayer.id);
+    expect(mockApiService.delete).toHaveBeenCalledWith('dataLayers', mockDataLayer.id);
 
     await waitFor(() => {
-      expect(screen.getByText('domains.datalayers.delete_success')).toBeInTheDocument();
+      expect(screen.getByText('domains.dataLayers.delete_success')).toBeInTheDocument();
     });
   });
 });

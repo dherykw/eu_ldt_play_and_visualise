@@ -35,7 +35,7 @@ import type { PVSnackbarProps } from '../../components/PVSnackbar/PVSnackbar';
 type DSState = CrudState<DSModel, DataLayersFormData>;
 type DSAction = CrudAction<DSModel, DataLayersFormData>;
 
-const DOMAIN = 'datalayers';
+const DOMAIN = 'dataLayers';
 const domainKey = `domains.${DOMAIN}`;
 
 const DataLayers = function DataLayersComponent(): ReactElement {

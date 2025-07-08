@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { DataTypes } from 'sequelize';
-import { CookiePolicy } from '../../../src/models/cookiePolicy.model.js';
+import { CookiePolicy } from '../../../src/models/cookiePolicy.model';
 
 vi.mock('../../../src/models/base.model.js', () => {
   class MockBaseModel {

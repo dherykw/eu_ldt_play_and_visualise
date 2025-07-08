@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { DataTypes } from 'sequelize';
-import { Municipality } from '../../../src/models/municipality.model.js';
+import { Municipality } from '../../../src/models/municipality.model';
 
 vi.mock('../../../src/models/base.model.js', () => {
   class MockBaseModel {

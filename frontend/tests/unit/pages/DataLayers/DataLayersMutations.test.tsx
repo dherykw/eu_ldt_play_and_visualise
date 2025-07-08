@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import MunMutations from '../../../../src/pages/DataLayers/DataLayersMutations';
 import Mutations from '../../../../src/components/Forms/Mutations';
 import { DataLayerModel } from '../../../../src/models/dataLayers.model';
-import { DataLayersFormAdapter } from '../../../../src/pages/Datalayers/DataLayersForm';
+import { DataLayersFormAdapter } from '../../../../src/pages/DataLayers/DataLayersForm';
 
 // Mock the Mutations component
 jest.mock('../../../../src/components/Forms/Mutations', () => ({

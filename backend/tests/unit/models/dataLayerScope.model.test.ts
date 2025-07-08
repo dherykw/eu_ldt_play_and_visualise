@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { DataTypes } from 'sequelize';
-import { DatalayerScope } from '../../../src/models/dataLayerScope.model.js';
+import { DatalayerScope } from '../../../src/models/dataLayerScope.model';
 
 vi.mock('../../../src/models/base.model.js', () => {
   class MockBaseModel {

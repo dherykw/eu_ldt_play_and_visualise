@@ -1,12 +1,12 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { DataTypes } from 'sequelize';
-import { AssetLineage } from '../../../src/models/assetLineage.model.js';
+import { AssetLineage } from '../../../src/models/assetLineage.model';
 
 import {
   commonLineageChange,
   commonsFields,
-} from '../../../src/types/models.type.js';
-import { RelationType } from '../../../src/types/asset.type.js';
+} from '../../../src/types/models.type';
+import { RelationType } from '../../../src/types/asset.type';
 
 vi.mock('../../../src/models/base.model.js', () => {
   class MockBaseModel {

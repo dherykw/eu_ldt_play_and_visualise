@@ -1,8 +1,8 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { DataTypes } from 'sequelize';
-import { SourceConfiguration } from '../../../src/models/sourceConfiguration.model.js';
+import { SourceConfiguration } from '../../../src/models/sourceConfiguration.model';
 
-import { SourceType } from '../../../src/types/dataSource.types.js';
+import { SourceType } from '../../../src/types/dataSource.types';
 
 vi.mock('../../../src/models/base.model.js', () => {
   class MockBaseModel {

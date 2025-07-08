@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { DataTypes } from 'sequelize';
-import { AssetChange } from '../../../src/models/assetChange.model.js';
+import { AssetChange } from '../../../src/models/assetChange.model';
 
 import {
   commonLineageChange,

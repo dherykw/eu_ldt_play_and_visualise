@@ -1,8 +1,8 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { DataTypes } from 'sequelize';
-import { AssetField } from '../../../src/models/assetField.model.js';
+import { AssetField } from '../../../src/models/assetField.model';
 
-import { commonsFields } from '../../../src/types/models.type.js';
+import { commonsFields } from '../../../src/types/models.type';
 
 vi.mock('../../../src/models/base.model.js', () => {
   class MockBaseModel {

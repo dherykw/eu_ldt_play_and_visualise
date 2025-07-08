@@ -28,7 +28,19 @@ When("I click {string} button", async ({ page }, name: string) => {
   await page.getByRole("button", { name })
     .first()
     .click();
+
+    // If the button was "Save", handle the confirmation popup
+    if (name === "Save") {
+      const confirmDialog = page.getByRole("dialog", { name: "Confirmation" });
+      await expect(confirmDialog).toBeVisible();
+      await confirmDialog.getByRole("button", { name: "Save" }).click();
+    }
 });
+
+When("I click {string} menu item in municipality page", async ({}, name: string) => {
+  await commonPage.clickMenuItem(name);
+});
+
 
 Then("{string} message is( not) displayed", async ({ page, $tags, $step, browser }, message: string) => {
   if ($step.title.includes("not")) {
@@ -78,6 +90,7 @@ Then("I can see delete dialog", async ({ page, $tags, browser }) => {
 Then('I can see Cancel dialog', async ({}) => {
   await commonPage.dialogDisplayed("Discard changes");
 });
+
 Given(/^I close displayed dialog$/, async () => {
   await commonPage.closeAlertDialog()
 });

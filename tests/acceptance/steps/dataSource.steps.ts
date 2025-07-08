@@ -76,3 +76,23 @@ Given(/^I create data source for deletion tests$/, async ({ page }) => {
 When(/^I filter data source with "([^"]*)"$/, async ({}, name: string) => {
   await dataSourcePage.setFilterWith(name);
 });
+
+Given('data source {string} exists', async ({ page }, name: string) => {
+  const newDataSource: DataSourceConfiguration = {
+    Name: name,
+    "Source Configuration Type": "EU LDT Data Platform",
+    "Source Configuration Url": "http://localhost.eu",
+    "Security Configuration Type": "EU LDT IDENTITY MANAGEMENT",
+    "Auth Server": "http://localhost.eu",
+    "Client ID": "string",
+    "Client Secret": "string"
+  };
+
+  await dataSourcePage.sidebarNavigateTo("Data Sources");
+
+  await page.getByRole("button", { name: "New data source" }).first().click();
+  await dataSourcePage.fillDataSourceForm(newDataSource);
+  await page.getByRole("button", { name: "Save" }).first().click();
+  await page.waitForTimeout(1000);
+});
+

@@ -80,15 +80,12 @@ export class CommonPage {
   }
 
   async alertDisplayed(type: AlertType, message: string, visible: boolean = true) {
+    const locator = this.alertLocator(type).filter({ hasText: message }).first();
+
     if (visible) {
-      await expect(this.alertLocator(type))
-        .toBeVisible();
-      await expect(this.alertLocator(type))
-        .toContainText(message);
+      await expect(locator).toBeVisible();
     } else {
-      await expect(this.alertLocator(type))
-        .not
-        .toBeVisible();
+      await expect(locator).not.toBeVisible();
     }
   }
 
@@ -106,15 +103,12 @@ export class CommonPage {
   }
 
   async dialogDisplayed(message: string, visible: boolean = true) {
+    const dialog = this.page.getByRole("dialog").filter({ hasText: message });
+
     if (visible) {
-      await expect(this.dialogLocator)
-        .toBeVisible();
-      await expect(this.dialogLocator)
-        .toContainText(message);
+      await expect(dialog).toBeVisible();
     } else {
-      await expect(this.dialogLocator)
-        .not
-        .toBeVisible();
+      await expect(dialog).not.toBeVisible();
     }
   }
 
@@ -136,13 +130,12 @@ export class CommonPage {
   }
 
   async nameInList(name: string, visible: boolean = true) {
-    if (visible) {
-      await expect(this.rowWithName(name))
-        .toBeVisible();
+      const row = this.rowWithName(name);
+
+      if (visible) {
+      await expect(row).toBeVisible();
     } else {
-      await expect(this.rowWithName(name))
-        .not
-        .toBeVisible();
+      await expect(row).not.toBeVisible();
     }
   }
 

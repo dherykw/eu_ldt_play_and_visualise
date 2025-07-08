@@ -37,7 +37,7 @@ describe('Sidebar', () => {
     expect(screen.getByText('sidebar.dashboard')).toBeInTheDocument();
     expect(screen.getByText('sidebar.municipalities')).toBeInTheDocument();
     expect(screen.getByText('sidebar.datasources')).toBeInTheDocument();
-    expect(screen.getByText('sidebar.datalayers')).toBeInTheDocument();
+    expect(screen.getByText('sidebar.maps')).toBeInTheDocument();
     expect(screen.getByText('sidebar.assets')).toBeInTheDocument();
     expect(screen.getByText('sidebar.log_revision')).toBeInTheDocument();
 
@@ -68,7 +68,7 @@ describe('Sidebar', () => {
 
     expect(screen.queryByText('sidebar.municipalities')).not.toBeInTheDocument();
     expect(screen.queryByText('sidebar.datasources')).not.toBeInTheDocument();
-    expect(screen.queryByText('sidebar.datalayers')).not.toBeInTheDocument();
+    expect(screen.queryByText('sidebar.maps')).not.toBeInTheDocument();
     expect(screen.queryByText('sidebar.assets')).not.toBeInTheDocument();
     expect(screen.queryByText('sidebar.log_revision')).not.toBeInTheDocument();
 
@@ -165,7 +165,7 @@ describe('Sidebar', () => {
     );
 
     expect(screen.getByText('sidebar.dashboard')).toBeInTheDocument();
-    expect(screen.getByText('sidebar.datalayers')).toBeInTheDocument();
+    expect(screen.getByText('sidebar.maps')).toBeInTheDocument();
 
     expect(screen.queryByText('sidebar.municipalities')).not.toBeInTheDocument();
     expect(screen.queryByText('sidebar.datasources')).not.toBeInTheDocument();

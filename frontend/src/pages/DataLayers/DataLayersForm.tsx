@@ -121,7 +121,7 @@ function DataLayersForm({
         <AccordionSummary expandIcon={<ExpandMoreIcon />}>
           <Typography>{t(`${TRANSLATION_PREFIX}.sections.dataLayerInformation`)}</Typography>
         </AccordionSummary>
-        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 3, paddingLeft: '16px' }}>
+        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2, paddingLeft: '16px' }}>
           <Box sx={{ flex: '1 1 48%', maxWidth: '402px' }}>
             <PVTextField
               name="name"
@@ -136,24 +136,6 @@ function DataLayersForm({
                   } catch (error) {
                     return t('common.apiError');
                   }
-                },
-              }}
-              muiProps={{
-                InputProps: { className: 'input-style' },
-              }}
-            />
-          </Box>
-          <Box sx={{ flex: '1 1 48%', maxWidth: '402px' }}>
-            <PVTextField
-              name="owner"
-              control={control as Control<DataLayersFormData>}
-              label={t(`${TRANSLATION_PREFIX}.fields.owner`)}
-              rules={{
-                required: t('common.required_field'),
-                validate: (value) => {
-                  const uuidRegex =
-                    /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-                  return uuidRegex.test(value) || t('common.invalid_uuid');
                 },
               }}
               muiProps={{

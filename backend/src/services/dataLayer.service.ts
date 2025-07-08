@@ -1,5 +1,6 @@
 import { DataLayer } from '@models/dataLayer.model.js';
 import { col, fn, Op, where } from 'sequelize';
+import { DataSource } from '@models/dataSource.model.js';
 import { DatalayerScope } from '../models/dataLayerScope.model.js';
 import {
   AssetsType,
@@ -14,7 +15,10 @@ import {
   updateAssetHandler,
 } from '../utils/assetHelper.js';
 import { buildQuery } from '../utils/buildQueryFilter.js';
-import { toDataLayerResponse } from '../utils/datalayer.mapper.js';
+import {
+  toDataLayerListResponse,
+  toDataLayerResponse,
+} from '../utils/datalayer.mapper.js';
 import { insertAsset, updateAssetWithLineage } from './asset.service.js';
 
 export async function createDataLayerService(
@@ -94,6 +98,10 @@ export async function listDataLayersService(filters: any) {
         model: DatalayerScope,
         as: 'scope',
       },
+      {
+        model: DataSource,
+        as: 'datasource',
+      },
     ],
   })) as DataLayerWithScope[];
 
@@ -102,7 +110,7 @@ export async function listDataLayersService(filters: any) {
   }
 
   return dataLayers.map((dataLayer) =>
-    toDataLayerResponse(dataLayer, dataLayer.scope)
+    toDataLayerListResponse(dataLayer, dataLayer.scope, dataLayer.datasource)
   );
 }
 

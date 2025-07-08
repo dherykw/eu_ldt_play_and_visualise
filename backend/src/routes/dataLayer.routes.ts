@@ -41,6 +41,7 @@ export async function dataLayerRoutes(server: FastifyInstance) {
   server.get<FilterRoute>(
     '/dataLayers',
     {
+      preHandler: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
       schema: listDataLayerSchema,
     },
     listDataLayers
@@ -67,7 +68,7 @@ export async function dataLayerRoutes(server: FastifyInstance) {
   server.get<{ Params: { name: string } }>(
     '/dataLayers/name/:name',
     {
-      // preHandler: [server.authorizeRoles(['Technician'])],
+      preHandler: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
       schema: getDataLayerByNameSchema,
     },
     getDataLayerByName

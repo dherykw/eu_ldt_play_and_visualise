@@ -2,6 +2,7 @@ import { Op } from 'sequelize';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { DataLayer } from '../../../src/models/dataLayer.model';
 import { DatalayerScope } from '../../../src/models/dataLayerScope.model';
+import { DataSource } from '../../../src/models/dataSource.model';
 import {
   insertAsset,
   updateAssetWithLineage,
@@ -19,7 +20,10 @@ import {
   deleteAssetHandler,
 } from '../../../src/utils/assetHelper';
 import { buildQuery } from '../../../src/utils/buildQueryFilter';
-import { toDataLayerResponse } from '../../../src/utils/datalayer.mapper';
+import {
+  toDataLayerResponse,
+  toDataLayerListResponse,
+} from '../../../src/utils/datalayer.mapper';
 
 vi.mock('../../../src/models/dataLayer.model', () => ({
   DataLayer: {
@@ -40,6 +44,14 @@ vi.mock('../../../src/models/dataLayerScope.model', () => ({
   },
 }));
 
+vi.mock('../../../src/models/dataSource.model', () => ({
+  DataSource: {
+    create: vi.fn(),
+    findByPk: vi.fn(),
+    update: vi.fn(),
+  },
+}));
+
 vi.mock('../../../src/utils/assetHelper', () => ({
   createAssetHandler: vi.fn(),
   updateAssetHandler: vi.fn(),
@@ -54,6 +66,7 @@ vi.mock('../../../src/services/asset.service', () => ({
 vi.mock('../../../src/utils/datalayer.mapper', () => ({
   toDataLayerResponse: vi.fn(),
   buildUpdateData: vi.fn(),
+  toDataLayerListResponse: vi.fn(),
 }));
 
 vi.mock('../../../src/utils/buildQueryFilter', () => ({
@@ -408,6 +421,10 @@ describe('listDataLayersService', () => {
           model: DatalayerScope,
           as: 'scope',
         },
+        {
+          model: DataSource,
+          as: 'datasource',
+        },
       ],
     });
     expect(result).toEqual([]);
@@ -441,6 +458,7 @@ describe('listDataLayersService', () => {
           scope_type: 'UNIVERSAL',
           municipality_id: 'municipality-1',
         },
+        datasource: null,
       },
       {
         id: 'layer-2',
@@ -454,6 +472,7 @@ describe('listDataLayersService', () => {
           scope_type: 'REGIONAL',
           municipality_id: 'municipality-2',
         },
+        datasource: null,
       },
     ];
     const mockMappedResponses = [
@@ -485,7 +504,7 @@ describe('listDataLayersService', () => {
 
     (buildQuery as any).mockReturnValue(mockFilter);
     (DataLayer.findAll as any).mockResolvedValue(mockDataLayers);
-    (toDataLayerResponse as any)
+    (toDataLayerListResponse as any)
       .mockReturnValueOnce(mockMappedResponses[0])
       .mockReturnValueOnce(mockMappedResponses[1]);
 
@@ -499,18 +518,24 @@ describe('listDataLayersService', () => {
           model: DatalayerScope,
           as: 'scope',
         },
+        {
+          model: DataSource,
+          as: 'datasource',
+        },
       ],
     });
-    expect(toDataLayerResponse).toHaveBeenCalledTimes(2);
-    expect(toDataLayerResponse).toHaveBeenNthCalledWith(
+    expect(toDataLayerListResponse).toHaveBeenCalledTimes(2);
+    expect(toDataLayerListResponse).toHaveBeenNthCalledWith(
       1,
       mockDataLayers[0],
-      mockDataLayers[0].scope
+      mockDataLayers[0].scope,
+      null
     );
-    expect(toDataLayerResponse).toHaveBeenNthCalledWith(
+    expect(toDataLayerListResponse).toHaveBeenNthCalledWith(
       2,
       mockDataLayers[1],
-      mockDataLayers[1].scope
+      mockDataLayers[1].scope,
+      null
     );
     expect(result).toEqual(mockMappedResponses);
   });
@@ -533,6 +558,7 @@ describe('listDataLayersService', () => {
         type: 'BASE',
         owner_id: 'user1',
         scope: { id: 'scope-1' },
+        datasource: { id: 'datasource-1' },
       },
     ];
     const mockMappedResponse = [
@@ -541,7 +567,7 @@ describe('listDataLayersService', () => {
 
     (buildQuery as any).mockReturnValue(mockFilter);
     (DataLayer.findAll as any).mockResolvedValue(mockDataLayers);
-    (toDataLayerResponse as any).mockReturnValue(mockMappedResponse[0]);
+    (toDataLayerListResponse as any).mockReturnValue(mockMappedResponse[0]);
 
     const result = await listDataLayersService(complexFilters);
 
@@ -557,12 +583,13 @@ describe('listDataLayersService', () => {
         id: 'layer-1',
         name: 'All Layers',
         scope: { id: 'scope-1' },
+        datasource: { id: 'datasource-1' },
       },
     ];
 
     (buildQuery as any).mockReturnValue(mockFilter);
     (DataLayer.findAll as any).mockResolvedValue(mockDataLayers);
-    (toDataLayerResponse as any).mockReturnValue(mockDataLayers[0]);
+    (toDataLayerListResponse as any).mockReturnValue(mockDataLayers[0]);
 
     const result = await listDataLayersService(filters);
 
@@ -573,6 +600,10 @@ describe('listDataLayersService', () => {
         {
           model: DatalayerScope,
           as: 'scope',
+        },
+        {
+          model: DataSource,
+          as: 'datasource',
         },
       ],
     });
@@ -599,9 +630,13 @@ describe('listDataLayersService', () => {
           model: DatalayerScope,
           as: 'scope',
         },
+        {
+          model: DataSource,
+          as: 'datasource',
+        },
       ],
     });
-    expect(toDataLayerResponse).not.toHaveBeenCalled();
+    expect(toDataLayerListResponse).not.toHaveBeenCalled();
   });
 
   it('should handle buildQuery error', async () => {
@@ -620,7 +655,7 @@ describe('listDataLayersService', () => {
     expect(DataLayer.findAll).not.toHaveBeenCalled();
   });
 
-  it('should handle toDataLayerResponse error', async () => {
+  it('should handle toDataLayerListResponse error', async () => {
     const filters = { name: 'test' };
     const mockFilter = { name: { [Op.like]: '%test%' } };
     const mockDataLayers = [
@@ -628,13 +663,14 @@ describe('listDataLayersService', () => {
         id: 'layer-1',
         name: 'Test Layer',
         scope: { id: 'scope-1' },
+        datasource: { id: 'datasource-1' },
       },
     ];
     const mapperError = new Error('Mapper failed');
 
     (buildQuery as any).mockReturnValue(mockFilter);
     (DataLayer.findAll as any).mockResolvedValue(mockDataLayers);
-    (toDataLayerResponse as any).mockImplementation(() => {
+    (toDataLayerListResponse as any).mockImplementation(() => {
       throw mapperError;
     });
 
@@ -643,9 +679,10 @@ describe('listDataLayersService', () => {
     );
 
     expect(DataLayer.findAll).toHaveBeenCalled();
-    expect(toDataLayerResponse).toHaveBeenCalledWith(
+    expect(toDataLayerListResponse).toHaveBeenCalledWith(
       mockDataLayers[0],
-      mockDataLayers[0].scope
+      mockDataLayers[0].scope,
+      mockDataLayers[0].datasource
     );
   });
 
@@ -657,6 +694,7 @@ describe('listDataLayersService', () => {
         id: 'layer-without-scope',
         name: 'Layer Without Scope',
         scope: null,
+        datasource: null,
       },
     ];
     const mockMappedResponse = {
@@ -666,11 +704,15 @@ describe('listDataLayersService', () => {
 
     (buildQuery as any).mockReturnValue(mockFilter);
     (DataLayer.findAll as any).mockResolvedValue(mockDataLayers);
-    (toDataLayerResponse as any).mockReturnValue(mockMappedResponse);
+    (toDataLayerListResponse as any).mockReturnValue(mockMappedResponse);
 
     const result = await listDataLayersService(filters);
 
-    expect(toDataLayerResponse).toHaveBeenCalledWith(mockDataLayers[0], null);
+    expect(toDataLayerListResponse).toHaveBeenCalledWith(
+      mockDataLayers[0],
+      null,
+      null
+    );
     expect(result).toEqual([mockMappedResponse]);
   });
 
@@ -690,12 +732,12 @@ describe('listDataLayersService', () => {
     (buildQuery as any).mockReturnValue(mockFilter);
     (DataLayer.findAll as any).mockResolvedValue(mockDataLayers);
     mockMappedResponses.forEach((response) => {
-      (toDataLayerResponse as any).mockReturnValueOnce(response);
+      (toDataLayerListResponse as any).mockReturnValueOnce(response);
     });
 
     const result = await listDataLayersService(filters);
 
-    expect(toDataLayerResponse).toHaveBeenCalledTimes(100);
+    expect(toDataLayerListResponse).toHaveBeenCalledTimes(100);
     expect(result).toHaveLength(100);
     expect(result).toEqual(mockMappedResponses);
   });
@@ -708,42 +750,48 @@ describe('listDataLayersService', () => {
         id: 'layer-1',
         name: 'Layer With Scope',
         scope: { id: 'scope-1', scope_type: 'UNIVERSAL' },
+        datasource: null,
       },
       {
         id: 'layer-2',
         name: 'Layer Without Scope',
         scope: null,
+        datasource: null,
       },
       {
         id: 'layer-3',
         name: 'Another Layer With Scope',
         scope: { id: 'scope-3', scope_type: 'REGIONAL' },
+        datasource: null,
       },
     ];
 
     (buildQuery as any).mockReturnValue(mockFilter);
     (DataLayer.findAll as any).mockResolvedValue(mockDataLayers);
-    (toDataLayerResponse as any)
+    (toDataLayerListResponse as any)
       .mockReturnValueOnce({ id: 'layer-1', name: 'Layer With Scope' })
       .mockReturnValueOnce({ id: 'layer-2', name: 'Layer Without Scope' })
       .mockReturnValueOnce({ id: 'layer-3', name: 'Another Layer With Scope' });
 
     const result = await listDataLayersService(filters);
 
-    expect(toDataLayerResponse).toHaveBeenNthCalledWith(
+    expect(toDataLayerListResponse).toHaveBeenNthCalledWith(
       1,
       mockDataLayers[0],
-      mockDataLayers[0].scope
-    );
-    expect(toDataLayerResponse).toHaveBeenNthCalledWith(
-      2,
-      mockDataLayers[1],
+      mockDataLayers[0].scope,
       null
     );
-    expect(toDataLayerResponse).toHaveBeenNthCalledWith(
+    expect(toDataLayerListResponse).toHaveBeenNthCalledWith(
+      2,
+      mockDataLayers[1],
+      null,
+      null
+    );
+    expect(toDataLayerListResponse).toHaveBeenNthCalledWith(
       3,
       mockDataLayers[2],
-      mockDataLayers[2].scope
+      mockDataLayers[2].scope,
+      null
     );
     expect(result).toHaveLength(3);
   });

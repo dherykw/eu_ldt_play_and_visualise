@@ -1,5 +1,6 @@
 import { DataLayer } from '@models/dataLayer.model';
 import { DatalayerScope } from '@models/dataLayerScope.model';
+import { DataSourceBody } from './dataSource.types';
 
 export enum DataLayerScopeType {
   UNIVERSAL = 'UNIVERSAL',
@@ -14,4 +15,5 @@ export interface DataLayerScope {
 
 export interface DataLayerWithScope extends DataLayer {
   scope: DatalayerScope;
+  datasource: DataSourceBody;
 }

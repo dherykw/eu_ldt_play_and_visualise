@@ -1,4 +1,4 @@
-@TS12585 @TP12536
+@TS12585 @TP12536 @mode:serial
 Feature: [P&V-DAT03] Delete a data source
 
   Background:

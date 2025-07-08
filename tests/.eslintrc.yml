@@ -1,0 +1,37 @@
+
+root: true
+extends:
+  - eslint:recommended
+  - plugin:@typescript-eslint/recommended
+  - plugin:react/recommended
+parser: '@typescript-eslint/parser'
+parserOptions:
+  ecmaVersion: latest
+  sourceType: module
+  ecmaFeatures:
+    jsx: true
+env:
+  browser: true
+  es2024: true
+  node: true
+rules:
+  no-empty-pattern: off
+  '@typescript-eslint/no-explicit-any': off
+  '@typescript-eslint/ban-ts-comment':
+    - warn
+    - 'ts-ignore': false
+      'ts-expect-error': true
+      'ts-nocheck': true
+      'ts-check': true
+
+plugins:
+  - '@typescript-eslint'
+settings:
+  react:
+    version: detect
+ignorePatterns:
+  - node_modules
+  - dist
+  - build
+  - playwright.config.ts
+  - performance/*

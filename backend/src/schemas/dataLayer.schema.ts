@@ -102,18 +102,13 @@ export const createDataLayerSchema: FastifySchema = {
   description: 'Creates a new data layer with the specified details',
   body: {
     type: 'object',
-    required: ['name', 'owner', 'dataSource', 'scope', 'type', 'configuration'],
+    required: ['name', 'dataSource', 'scope', 'type', 'configuration'],
     properties: {
       name: {
         type: 'string',
         maxLength: 50,
         minLength: 1,
         description: 'Name of the data layer',
-      },
-      owner: {
-        type: 'string',
-        format: 'uuid',
-        description: 'Owner ID of the data layer',
       },
       dataSource: {
         type: 'string',
@@ -180,11 +175,6 @@ export const updateDataLayerSchema: FastifySchema = {
         minLength: 1,
         description: 'Name of the data layer',
       },
-      owner: {
-        type: 'string',
-        format: 'uuid',
-        description: 'Owner ID of the data layer',
-      },
       dataSource: {
         type: 'string',
         format: 'uuid',
@@ -224,6 +214,38 @@ export const deleteDataLayerSchema: FastifySchema = {
     },
     400: errorResponseSchema,
     404: errorResponseSchema,
+    500: errorResponseSchema,
+  },
+};
+
+export const getDataLayerByNameSchema: FastifySchema = {
+  tags: ['DataLayers'],
+  summary: 'Get data layer by name',
+  description:
+    'Returns a specific DataLayer source by searching for its name, ignoring case and accents',
+  params: {
+    type: 'object',
+    required: ['name'],
+    properties: {
+      name: {
+        type: 'string',
+        maxLength: 50,
+        minLength: 1,
+        description: 'Name of the data layer',
+      },
+    },
+  },
+  response: {
+    200: {
+      type: 'array',
+      items: dataLayerItemSchema,
+    },
+    400: errorResponseSchema,
+    404: {
+      type: 'array',
+      items: dataLayerItemSchema,
+      description: 'Returns empty array when no data layer is found',
+    },
     500: errorResponseSchema,
   },
 };

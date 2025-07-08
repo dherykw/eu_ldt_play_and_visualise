@@ -9,9 +9,9 @@ Before(async ({ page }) => {
   commonPage = new CommonPage(page);
 });
 
-Given("I am redirected to error page", async ({ page, $tags }) => {
+Given("I am redirected to error page", async ({ page, $tags, browser }) => {
   await commonPage.errorPageDisplayed();
-  if ($tags.includes("@axe")) {
+  if ($tags.includes("@axe")  && browser.browserType().name() === 'chromium') {
     const violations = await checkAccessibility(page);
     expect(violations)
       .toHaveLength(0);
@@ -30,13 +30,13 @@ When("I click {string} button", async ({ page }, name: string) => {
     .click();
 });
 
-Then("{string} message is( not) displayed", async ({ page, $tags, $step }, message: string) => {
+Then("{string} message is( not) displayed", async ({ page, $tags, $step, browser }, message: string) => {
   if ($step.title.includes("not")) {
     await commonPage.alertDisplayed("success", message, false);
   } else {
     await commonPage.alertDisplayed("success", message, true);
   }
-  if ($tags.includes("@axe")) {
+  if ($tags.includes("@axe") && browser.browserType().name() === 'chromium') {
     const violations = await checkAccessibility(page);
     expect(violations)
       .toHaveLength(0);
@@ -48,9 +48,9 @@ Then("error message {string} appear", async ({}, message: string) => {
 
 });
 
-Then("error message {string} appear for (required )field", async ({ page, $tags }, message: string) => {
+Then("error message {string} appear for (required )field", async ({ page, $tags, browser }, message: string) => {
   await commonPage.errorMessageUnderFieldAppear(message);
-  if ($tags.includes("@axe")) {
+  if ($tags.includes("@axe") && browser.browserType().name() === 'chromium') {
     const violations = await checkAccessibility(page);
     expect(violations)
       .toHaveLength(0);
@@ -65,9 +65,10 @@ Then("warning dialog {string} appear", async ({}, message: string) => {
   await commonPage.dialogDisplayed(message, true);
 });
 
-Then("I can see delete dialog", async ({ page, $tags }) => {
-  await commonPage.dialogDisplayed("Delete confirmation");
-  if ($tags.includes("@axe")) {
+Then("I can see delete dialog", async ({ page, $tags, browser }) => {
+  await commonPage.dialogDisplayed("Delete ");
+  await commonPage.dialogDisplayed("Are you sure you want to delete this ");
+  if ($tags.includes("@axe") && browser.browserType().name() === 'chromium') {
     const violations = await checkAccessibility(page);
     expect(violations)
       .toHaveLength(0);

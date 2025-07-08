@@ -15,7 +15,7 @@ export interface DataLayerConfiguration {
 
 export interface DataLayerBody {
   name: string;
-  owner: string;
+  // owner: string;
   dataSource: string;
   scope: DataLayerScope;
   type: DataLayerType;

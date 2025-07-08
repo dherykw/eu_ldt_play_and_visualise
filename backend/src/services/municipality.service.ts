@@ -1,12 +1,24 @@
 import { DataSource } from '@models/dataSource.model.js';
 import { Municipality } from '@models/municipality.model.js';
 import { col, fn, Op, where } from 'sequelize';
+import {
+  AssetsType,
+  RelationConfig,
+  RelationType,
+} from '../types/asset.type.js';
 import { MunicipalityBody } from '../types/municipality.types.js';
+import {
+  createAssetHandler,
+  deleteAssetHandler,
+  updateAssetHandler,
+} from '../utils/assetHelper.js';
 import { buildQuery } from '../utils/buildQueryFilter.js';
+import { insertAsset, updateAssetWithLineage } from './asset.service.js';
 
 export async function insertMunicipalityBBDD(
   request: MunicipalityBody,
-  transaction: any
+  transaction: any,
+  userId: string
 ): Promise<Municipality> {
   const municipality = await Municipality.create(
     {
@@ -45,6 +57,21 @@ export async function insertMunicipalityBBDD(
     transaction,
   });
 
+  const relationConfigs: RelationConfig[] = [
+    { relationName: 'DataSources', relationType: RelationType.PARENT },
+  ];
+
+  const assetBody = await createAssetHandler(
+    request,
+    relationConfigs,
+    userId,
+    fullMunicipality.dataValues,
+    fullMunicipality.dataValues.id,
+    AssetsType.MUNICIPALITY
+  );
+
+  await insertAsset(assetBody, transaction);
+
   return fullMunicipality;
 }
 
@@ -76,6 +103,7 @@ export async function findMunicipalityById(
 
 export async function deleteMunicipality(
   id: string,
+  userId: string,
   transaction: any
 ): Promise<boolean> {
   const municipality = await Municipality.findByPk(id);
@@ -88,12 +116,22 @@ export async function deleteMunicipality(
 
   await municipality.destroy({ transaction });
 
+  const assetsData = await deleteAssetHandler(id, userId);
+
+  await updateAssetWithLineage(
+    assetsData.assetId,
+    assetsData.assetChange,
+    assetsData.assetLineage,
+    transaction
+  );
+
   return true;
 }
 
 export async function updateMunicipality(
   municipalityId: string,
   body: MunicipalityBody,
+  userId: string,
   transaction: any
 ): Promise<Municipality | null> {
   const municipality = await Municipality.findByPk(municipalityId, {
@@ -133,7 +171,29 @@ export async function updateMunicipality(
     }
   }
 
-  return findMunicipalityById(municipalityId);
+  const relationConfigs: RelationConfig[] = [
+    { relationName: 'DataSources', relationType: RelationType.PARENT },
+  ];
+
+  const municipalityWithAssociations =
+    await findMunicipalityById(municipalityId);
+
+  const assetsData = await updateAssetHandler(
+    body,
+    municipalityId,
+    userId,
+    municipalityWithAssociations?.dataValues,
+    relationConfigs
+  );
+
+  await updateAssetWithLineage(
+    assetsData.assetId,
+    assetsData.assetChange,
+    assetsData.assetLineage,
+    transaction
+  );
+
+  return municipalityWithAssociations;
 }
 
 export async function findMunicipalityByNameService(

@@ -2,7 +2,6 @@ import { expect } from "@playwright/test";
 import { LoginPage } from "./pageObject/login.page";
 import { Given, When, Then, Before } from "../support/hooks";
 import { blockResponses, serverIsUnreachable } from "../support/commonFunctions";
-import * as fs from "fs";
 import { checkAccessibility } from "../support/checkAccessibility";
 
 const homePageUrl = process.env.HOME_URL || "http://localhost:5173/";
@@ -43,21 +42,22 @@ Given("I fill credentials for {string} User and Login", async ({ page, $tags }, 
   }
 });
 
-Then("I see in title {string}", async ({ page }, keyword) => {
-  await expect(page)
-    .toHaveTitle(new RegExp(keyword));
+Then("I see in title {string}", async ({}, titleName) => {
+  await loginPage.verifyTitlePage(titleName);
 });
 
 Then("the home page is opened", async ({ page }) => {
+  await loginPage.verifyUserIsLoggedIn(true);
   await expect(page)
     .toHaveURL(new RegExp(homePageUrl));
   const violations = await checkAccessibility(page);
   expect(violations)
     .toHaveLength(0);
+  await page.context()
+    .storageState({ path: ".auth/auth.json" });
 });
 
-Then("I should see login error message {string}", async ({ page }, message: string) => {
-  const loginPage = new LoginPage(page);
+Then("I should see login error message {string}", async ({}, message: string) => {
   await loginPage.errorMessageDisplayed(message);
 });
 
@@ -73,7 +73,7 @@ When("I open user menu", async ({}) => {
   await loginPage.openUserMenu();
 });
 
-When("I click {string} menu item", async ({ page }, buttonName: string) => {
+When("I click {string} menu item", async ({}, buttonName: string) => {
   await loginPage.clickMenuItem(buttonName);
 });
 
@@ -89,10 +89,7 @@ Then("I am logged out", async ({}) => {
   await loginPage.loginPageDisplayed();
 });
 
-Given("I am logged in as admin", async ({ page, context }) => {
-  await page.goto(homePageUrl);
-  await page.waitForLoadState("networkidle");
-  await loginPage.fillLoginDetails("tool1_admin");
+Given("I am logged in as admin", async ({ page }) => {
   await page.route(/api\/users\/cookiePolicy/, route => {
     route.fulfill({
       status: 200,
@@ -109,9 +106,12 @@ Given("I am logged in as admin", async ({ page, context }) => {
       )
     });
   });
-  await loginPage.clickButton("Sign In");
+  await page.goto(homePageUrl);
   await page.waitForLoadState("networkidle");
-  const cookies = await context.cookies();
-  const accessToken = cookies.find(cookie => cookie.name === "access_token").value;
-  fs.writeFileSync("./accessToken.txt", accessToken);
+  if (await page.getByRole("button", { name: "Sign In" })
+    .isVisible()) {
+    await loginPage.fillLoginDetails("tool1_admin");
+    await loginPage.clickButton("Sign In");
+    await page.waitForLoadState("networkidle");
+  }
 });

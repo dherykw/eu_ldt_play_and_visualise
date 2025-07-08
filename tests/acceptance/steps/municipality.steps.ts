@@ -10,13 +10,18 @@ Before(async ({ page }) => {
   municipalityPage = new MunicipalityPage(page);
 });
 
-Then(/a form to (add a new|edit) municipality is displayed/, async ({}) => {
+Then(/a form to (add a new|edit) municipality is displayed/, async () => {
   await municipalityPage.municipalityFormDisplayed();
 });
 
-When("I fill required fields for municipality {string}", async ({ page, $tags }, name: string) => {
-  await municipalityPage.fillMunicipalityForm(name);
-  if ($tags.includes("@axe")) {
+When(/^I (fill|edit) required fields for municipality "([^"]*)"/, async ({
+                                                                           page,
+                                                                           $tags,
+                                                                           browser
+                                                                         }, operation: string, name: string) => {
+  await municipalityPage.fillMunicipalityForm(name, operation.includes("edit"));
+  if ($tags.includes("@axe") && browser.browserType()
+    .name() === "chromium") {
     const violations = await checkAccessibility(page);
     expect(violations)
       .toHaveLength(0);
@@ -48,7 +53,7 @@ Then("{string} municipality is( not) removed from list", async ({ $step }, name:
   await municipalityPage.nameInList(name, visible);
 });
 
-When("add data source {string} to municipality", async ({}, arg: string) => {
+When("add data source {string} to municipality", async ({}) => {
 //TODO
 });
 
@@ -69,11 +74,11 @@ Then("(new ){string} municipality is( not) displayed in list", async ({ $step },
 });
 
 When("I fill boundary information for municipality", async ({}) => {
-  //TODO
+  await municipalityPage.fillGeoBoundary({});
 });
 
-When("I fill invalid boundary information for municipality", async ({}) => {
-  //TODO
+When("I fill invalid boundary information for municipality field {string}", async ({}, fieldName) => {
+  await municipalityPage.fillGeoBoundary({ fieldName, lengthAfterDot: 7 });
 });
 
 When("I fill overlapping boundary information for municipality", async ({}) => {
@@ -89,6 +94,6 @@ Given(/^I create municipality for deletion tests$/, async ({ page }) => {
     .click();
   await municipalityPage.closeAlertDialog();
 });
-Given(/^I set filter with "([^"]*)"$/, async ({ page }, name) => {
+Given(/^I set filter with "([^"]*)"$/, async ({}, name) => {
   await municipalityPage.setFilterWith(name);
 });

@@ -81,6 +81,10 @@ spec:
         ports:
         - containerPort: 8080
           name: http-front
+        volumeMounts:
+        - name: fe-config-volume
+          mountPath: /usr/share/nginx/html/setup.json
+          subPath: setup.json
 #        livenessProbe:
 #          httpGet:
 #            path: /health
@@ -132,4 +136,10 @@ spec:
       - name: tool1pgstorage
         persistentVolumeClaim:
           claimName: postgres-pvc
+      - name: fe-config-volume
+        configMap:
+          name: tool1-fe-config
+          items:
+          - key: setup.json
+            path: setup.json
 

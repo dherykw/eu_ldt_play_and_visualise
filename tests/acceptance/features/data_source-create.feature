@@ -1,4 +1,4 @@
-@TS12540 @TP12536
+@TS12540 @TP12536 @mode:serial
 Feature: [P&V-DAT01] Create and configure a new data source
 
   Background:
@@ -16,6 +16,14 @@ Feature: [P&V-DAT01] Create and configure a new data source
     Then "A new Data Source has been added as an asset" message is displayed
     And I filter data source with "AT_Platform"
     And new "AT_Platform" data source is displayed in list
+
+  @preconditions
+  Scenario: Add Data Source for MUN tests
+    When I fill required fields for data source:
+      | Name     | Source Configuration Type | Source Configuration Url | Security Configuration Type | Auth Server            | Client ID | Client Secret |
+      | MUN_test | EU LDT Data Platform      | http://localhost:1233/   | EU LDT IDENTITY MANAGEMENT  | http://localhost:1233/ | testId    | testSecret    |
+    And I click "Save" button
+    Then "A new Data Source has been added as an asset" message is displayed
 
   @TC12566 @admin
   Scenario: P&V-DAT01-FTC02 - The system successfully creates a new EU LDT Use Cases & Scenarios data source with valid data

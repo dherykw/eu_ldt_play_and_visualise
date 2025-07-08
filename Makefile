@@ -5,10 +5,29 @@ BASE_DIR = $(shell pwd)
 # Variables
 BACKEND_DIR:=backend
 FRONTEND_DIR:=frontend
-BROWSERS:=chromium firefox msedge webkit
+BROWSERS:= chromium firefox msedge
+BACKEND_VARS := PORT \
+            JWT_SECRET \
+            SESSION_SECRET \
+            DB_DIALECT \
+            DB_HOST \
+            DB_USERNAME \
+            DB_PASSWORD \
+            DB_DATABASE \
+            DB_PORT \
+            DB_NAME \
+            AUTH_PROVIDER \
+            OAUTH2_REALM \
+            OAUTH2_CLIENT_ID \
+            OAUTH2_BASE_URL \
+            OAUTH2_CLIENT_SECRET \
+            OAUTH2_CALLBACK_URL \
+            FRONTEND_URL \
+            COOKIE_SECRET
+
 
 # Default task
-all: init build-all
+all: init generate-env replace-tokens build-all
 
 # Environment initialization
 init:
@@ -16,6 +35,15 @@ init:
 	@echo "Required Node, python and Docker"
 	cd $(PROJECT_DIR) && npm install --legacy-peer-deps
 
+replace-tokens:
+	@echo "Replacing tokens in .env file..."
+	python CICD/replace_tokens.py backend/.env CICD/values.conf
+	@echo "Tokens replaced successfully."
+
+generate-env:
+	@echo "Generating .env file from .env.example"
+	cp backend/.env.example backend/.env
+	make replace-tokens
 
 # Backend unit tests
 test-backend:
@@ -92,20 +120,38 @@ lint: lint-backend lint-frontend
 
 secret-discovery:
 	@echo Secrets discovery
-	docker run --rm -v $(pwd):/tmp ghcr.io/trufflesecurity/trufflehog:latest --only-verified --fail --no-update git file:///tmp/
+	MSYS_NO_PATHCONV=1 docker run --rm -v "$$(pwd -W):/src" ghcr.io/trufflesecurity/trufflehog:latest --fail --no-update filesystem /src/backend/ /src/frontend/ /src/infraastructure/
 
+docker-stop:
+	@if [ -n "$$(docker ps -aq)" ]; then \
+		docker rm -f $$(docker ps -aq); \
+	fi
+
+save-backend-env:
+	@echo "Saving environment variables to .env file..."
+	@for var in $(BACKEND_VARS); do \
+		eval val=\$$$$var; \
+		if [ -n "$$val" ]; then \
+			echo "$$var=$$val" >> backend/.env; \
+		fi; \
+	done
+	@echo "Environment variables have been saved to .env file"
 
 acceptance-tests:
 	@for browser in $(BROWSERS); do \
-		npx bddgen \
-		--config playwright.config.$$browser.ts \
-		&& npx playwright test \
-		--config=playwright.config.$$browser.ts || true; \
+		make docker-stop \
+  		&& docker compose -f docker-compose.yml -p play-and-visualize-test-$$browser up -d \
+		&& npx bddgen \
+		--config playwright.config.ts \
+		&& BROWSER=$$browser npx playwright test \
+		--config=playwright.config.ts || true ;\
 	done
 
 #ACCEPTANCE_FEATURE if specify than it will run only that file
 one-feature-acceptance-tests:
 	@for browser in $(BROWSERS); do \
+  		make docker-stop \
+    	&& docker compose -f docker-compose.yml -p play-and-visualize-test-$$browser up -d \
 		npx bddgen \
 		--config playwright.config.$$browser.ts \
 		&& npx playwright test \
@@ -128,3 +174,6 @@ accessibility-tests:
 	&& npx playwright test \
 	--config=playwright.config.chromium.ts \
 	--grep @axe || true;
+
+create-acceptance-report:
+	cd frontend && npm run generate-report

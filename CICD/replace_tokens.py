@@ -2,17 +2,6 @@ import sys
 import os
 import re
 
-def validate_and_resolve_path(user_path, base_dir):
-    try:
-        resolved_path = os.path.realpath(user_path)
-    except FileNotFoundError:
-        raise FileNotFoundError(f"One of the specified files does not exist: {user_path}")
-
-    if not resolved_path.startswith(base_dir):
-        raise ValueError("File paths must be within the current project directory.")
-    
-    return resolved_path
-
 def load_values(values_path):
     values = {}
     with open(values_path, 'r', encoding='utf-8') as f:
@@ -57,13 +46,24 @@ if __name__ == "__main__":
         sys.exit(1)
 
     try:
-        project_root = os.path.realpath(os.getcwd())
+        base_dir = os.path.abspath(os.getcwd())
+
+        target_path_from_user = sys.argv[1]
+        values_path_from_user = sys.argv[2]
         
-        target_file = validate_and_resolve_path(sys.argv[1], project_root)
-        values_file = validate_and_resolve_path(sys.argv[2], project_root)
+        if '..' in os.path.normpath(target_path_from_user).split(os.sep) or \
+           '..' in os.path.normpath(values_path_from_user).split(os.sep):
+             raise ValueError("Path Traversal characters ('..') are not allowed.")
+
+        abs_target_path = os.path.abspath(os.path.join(base_dir, target_path_from_user))
+        abs_values_path = os.path.abspath(os.path.join(base_dir, values_path_from_user))
         
-        values = load_values(values_file)
-        replace_tokens_in_file(target_file, values)
+        if os.path.commonpath([abs_target_path, base_dir]) != base_dir or \
+           os.path.commonpath([abs_values_path, base_dir]) != base_dir:
+            raise ValueError("Path Traversal attempt detected. Final path is outside the project directory.")
+
+        values = load_values(abs_values_path)
+        replace_tokens_in_file(abs_target_path, values)
 
     except (FileNotFoundError, ValueError) as e:
         print(f"Error: {e}", file=sys.stderr)

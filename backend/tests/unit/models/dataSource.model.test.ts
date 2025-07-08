@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import SequelizePkg from 'sequelize';
-import { DataSource } from '../../../src/models/DataSource.model';
+import { DataSource } from '../../../src/models/dataSource.model';
 
 const { DataTypes } = SequelizePkg;
 

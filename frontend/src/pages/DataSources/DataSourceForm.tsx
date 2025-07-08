@@ -165,7 +165,6 @@ function DataSourceForm({
           />
         </Box>
       </Accordion>
-
       <Accordion className="accordion-style" defaultExpanded>
         <AccordionSummary expandIcon={<ExpandMoreIcon />}>
           <Typography>{t(`${DATA_SOURCES_PREFIX}.sections.sourceConfiguration`)}</Typography>
@@ -204,7 +203,6 @@ function DataSourceForm({
           </Box>
         </Box>
       </Accordion>
-
       <Accordion className="accordion-style" defaultExpanded>
         <AccordionSummary expandIcon={<ExpandMoreIcon />}>
           <Typography>{t(`${DATA_SOURCES_PREFIX}.sections.securityConfiguration`)}</Typography>
@@ -267,7 +265,6 @@ function DataSourceForm({
           </Box>
         </Box>
       </Accordion>
-
       <FormButtons
         onCancel={onCancel}
         isLoading={actualIsSubmitting}

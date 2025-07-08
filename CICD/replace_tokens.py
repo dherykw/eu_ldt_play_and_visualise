@@ -2,6 +2,17 @@ import sys
 import os
 import re
 
+def validate_and_resolve_path(user_path, base_dir):
+    try:
+        resolved_path = os.path.realpath(user_path)
+    except FileNotFoundError:
+        raise FileNotFoundError(f"One of the specified files does not exist: {user_path}")
+
+    if not resolved_path.startswith(base_dir):
+        raise ValueError("File paths must be within the current project directory.")
+    
+    return resolved_path
+
 def load_values(values_path):
     values = {}
     with open(values_path, 'r', encoding='utf-8') as f:
@@ -48,17 +59,12 @@ if __name__ == "__main__":
     try:
         project_root = os.path.realpath(os.getcwd())
         
-        target_file = os.path.realpath(sys.argv[1])
-        values_file = os.path.realpath(sys.argv[2])
-
-        if not target_file.startswith(project_root) or \
-           not values_file.startswith(project_root):
-            print("Error: File paths must be within the current project directory.", file=sys.stderr)
-            sys.exit(1)
-
-    except FileNotFoundError:
-        print("Error: One of the specified files does not exist.", file=sys.stderr)
-        sys.exit(1)
+        target_file = validate_and_resolve_path(sys.argv[1], project_root)
+        values_file = validate_and_resolve_path(sys.argv[2], project_root)
         
-    values = load_values(values_file)
-    replace_tokens_in_file(target_file, values)
+        values = load_values(values_file)
+        replace_tokens_in_file(target_file, values)
+
+    except (FileNotFoundError, ValueError) as e:
+        print(f"Error: {e}", file=sys.stderr)
+        sys.exit(1)

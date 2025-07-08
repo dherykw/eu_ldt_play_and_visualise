@@ -52,7 +52,7 @@ describe('authRoutes', () => {
     const response = await server.inject({
       method: 'GET',
       url: '/getUser',
-      cookies: { access_token: 'valid_access_token' },
+      cookies: { access_token: MOCK_ACCESS_TOKEN },
     });
 
     expect(response.statusCode).toBe(200);
@@ -62,7 +62,7 @@ describe('authRoutes', () => {
       email_verified: true,
       roles: ['user'],
     });
-    expect(authProvider.getUserInfo).toHaveBeenCalledWith('valid_access_token');
+    expect(authProvider.getUserInfo).toHaveBeenCalledWith(MOCK_ACCESS_TOKEN);
   });
 
   test('GET /getUser returns 401 if access token is missing', async () => {
@@ -85,7 +85,7 @@ describe('authRoutes', () => {
     const response = await server.inject({
       method: 'GET',
       url: '/getUser',
-      cookies: { access_token: 'valid_access_token' },
+      cookies: { access_token: MOCK_ACCESS_TOKEN },
     });
 
     expect(response.statusCode).toBe(500);

@@ -1,18 +1,28 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import '@testing-library/jest-dom';
 
 import CrudView, { type CrudViewProps } from '../../../src/crud/CrudView';
 
+// Mock PageHeader at the top level
 jest.mock('../../../src/components/Pages/PageHeader', () => {
-  function PageHeaderMock({ title }: { title: string }) {
+  interface MockPageHeaderProps {
+    title: string;
+    onToggleView?: () => void;
+    currentView?: 'list' | 'kanban';
+  }
+  return function MockPageHeader({ title, onToggleView, currentView }: MockPageHeaderProps) {
     return (
       <div data-testid="mock-page-header">
         <h1>{title}</h1>
+        {onToggleView && (
+          <button type="button" onClick={onToggleView} data-testid="toggle-view-button">
+            Toggle View
+          </button>
+        )}
+        {currentView && <span data-testid="current-view-prop">{currentView}</span>}
       </div>
     );
-  }
-  PageHeaderMock.displayName = 'PageHeaderMock';
-  return PageHeaderMock;
+  };
 });
 jest.mock('../../../src/components/Pages/NoRecords', () => {
   function EmptyStateMock({ title }: { title: string }) {
@@ -66,6 +76,7 @@ const getMockProps = (
       Filters: jest.fn(() => <div data-testid="mock-filters" />),
       List: jest.fn(() => <div data-testid="mock-list" />),
       Mutations: jest.fn(() => <div data-testid="mock-mutations" />),
+      kanbanViewComponent: jest.fn(() => <div data-testid="mock-kanban-view" />),
     },
     uiFlags: {
       showList: false,
@@ -74,6 +85,7 @@ const getMockProps = (
       showForm: false,
       showDeleteConfirm: false,
       showLoadError: false,
+      showKanbanView: false,
     },
     pageTitle: 'Gestión de Entidades',
     pageActions: [{ label: 'Nueva Entidad', onClick: jest.fn() }],
@@ -94,6 +106,7 @@ const getMockProps = (
       onClosePanel: jest.fn(),
       onConfirmRemove: jest.fn(),
       onCancelRemove: jest.fn(),
+      onToggleView: jest.fn(),
     },
     text: {
       domain: 'test-domain',
@@ -101,6 +114,7 @@ const getMockProps = (
       deleteBody: '¿Está seguro de que desea eliminar este elemento?',
     },
     t: (key: string) => key,
+    activeView: 'list',
   };
 
   const mergedProps = {
@@ -135,6 +149,7 @@ describe('CrudView', () => {
         handlers={props.handlers}
         text={props.text}
         t={props.t}
+        activeView={props.activeView}
       />,
     );
 
@@ -162,6 +177,7 @@ describe('CrudView', () => {
           handlers={props.handlers}
           text={props.text}
           t={props.t}
+          activeView={props.activeView}
         />,
       );
       expect(screen.getByTestId('mock-filters')).toBeInTheDocument();
@@ -184,6 +200,7 @@ describe('CrudView', () => {
           handlers={props.handlers}
           text={props.text}
           t={props.t}
+          activeView={props.activeView}
         />,
       );
       expect(screen.getByTestId('mock-list')).toBeInTheDocument();
@@ -208,6 +225,7 @@ describe('CrudView', () => {
           handlers={props.handlers}
           text={props.text}
           t={props.t}
+          activeView={props.activeView}
         />,
       );
       expect(screen.getByTestId('mock-pv-snackbar')).toBeInTheDocument();
@@ -234,6 +252,7 @@ describe('CrudView', () => {
           handlers={props.handlers}
           text={props.text}
           t={props.t}
+          activeView={props.activeView}
         />,
       );
       expect(screen.getByText('Error: 404 - Not Found')).toBeInTheDocument();
@@ -256,6 +275,7 @@ describe('CrudView', () => {
           handlers={props.handlers}
           text={props.text}
           t={props.t}
+          activeView={props.activeView}
         />,
       );
       expect(screen.getByTestId('mock-empty-state')).toBeInTheDocument();
@@ -279,6 +299,7 @@ describe('CrudView', () => {
           handlers={props.handlers}
           text={props.text}
           t={props.t}
+          activeView={props.activeView}
         />,
       );
       expect(screen.getByTestId('mock-mutations')).toBeInTheDocument();
@@ -301,10 +322,164 @@ describe('CrudView', () => {
           handlers={props.handlers}
           text={props.text}
           t={props.t}
+          activeView={props.activeView}
         />,
       );
       expect(screen.getByTestId('mock-pv-confirm-delete')).toBeInTheDocument();
       expect(screen.getByText('Confirmar Eliminación')).toBeInTheDocument();
+    });
+
+    it('should render kanbanViewComponent when uiFlags.showKanbanView is true and kanbanViewComponent is provided', () => {
+      const props = getMockProps({
+        uiFlags: { showKanbanView: true, showList: false },
+        components: { kanbanViewComponent: jest.fn(() => <div data-testid="mock-kanban-view" />) },
+      });
+      render(
+        <CrudView
+          components={props.components}
+          uiFlags={props.uiFlags}
+          pageTitle={props.pageTitle}
+          pageActions={props.pageActions}
+          activeSnackbars={props.activeSnackbars}
+          listHookError={props.listHookError}
+          items={props.items}
+          currentRecord={props.currentRecord}
+          currentFilters={props.currentFilters}
+          isMutating={props.isMutating}
+          handlers={props.handlers}
+          text={props.text}
+          t={props.t}
+          activeView={props.activeView}
+        />,
+      );
+      expect(screen.getByTestId('mock-kanban-view')).toBeInTheDocument();
+      expect(screen.queryByTestId('mock-list')).not.toBeInTheDocument();
+    });
+
+    it('should pass onToggleView and activeView to PageHeader', () => {
+      const handleToggleView = jest.fn();
+      const props = getMockProps({
+        handlers: { onToggleView: handleToggleView },
+        activeView: 'kanban',
+      });
+
+      render(
+        <CrudView
+          components={props.components}
+          uiFlags={props.uiFlags}
+          pageTitle={props.pageTitle}
+          pageActions={props.pageActions}
+          activeSnackbars={props.activeSnackbars}
+          listHookError={props.listHookError}
+          items={props.items}
+          currentRecord={props.currentRecord}
+          currentFilters={props.currentFilters}
+          isMutating={props.isMutating}
+          handlers={props.handlers}
+          text={props.text}
+          t={props.t}
+          activeView={props.activeView}
+        />,
+      );
+
+      expect(screen.getByTestId('toggle-view-button')).toBeInTheDocument();
+      expect(screen.getByTestId('current-view-prop')).toHaveTextContent('kanban');
+      fireEvent.click(screen.getByTestId('toggle-view-button'));
+      expect(handleToggleView).toHaveBeenCalledTimes(1);
+    });
+
+    it('should only render one view (List or Kanban) at a time based on uiFlags', () => {
+      // Case 1: showList is true, showKanbanView is false
+      let props = getMockProps({ uiFlags: { showList: true, showKanbanView: false } });
+      const { rerender } = render(
+        <CrudView
+          components={props.components}
+          uiFlags={props.uiFlags}
+          pageTitle={props.pageTitle}
+          pageActions={props.pageActions}
+          activeSnackbars={props.activeSnackbars}
+          listHookError={props.listHookError}
+          items={props.items}
+          currentRecord={props.currentRecord}
+          currentFilters={props.currentFilters}
+          isMutating={props.isMutating}
+          handlers={props.handlers}
+          text={props.text}
+          t={props.t}
+          activeView={props.activeView}
+        />,
+      );
+      expect(screen.getByTestId('mock-list')).toBeInTheDocument();
+      expect(screen.queryByTestId('mock-kanban-view')).not.toBeInTheDocument();
+
+      // Case 2: showKanbanView is true, showList is false
+      props = getMockProps({ uiFlags: { showList: false, showKanbanView: true } });
+      rerender(
+        <CrudView
+          components={props.components}
+          uiFlags={props.uiFlags}
+          pageTitle={props.pageTitle}
+          pageActions={props.pageActions}
+          activeSnackbars={props.activeSnackbars}
+          listHookError={props.listHookError}
+          items={props.items}
+          currentRecord={props.currentRecord}
+          currentFilters={props.currentFilters}
+          isMutating={props.isMutating}
+          handlers={props.handlers}
+          text={props.text}
+          t={props.t}
+          activeView={props.activeView}
+        />,
+      );
+      expect(screen.getByTestId('mock-kanban-view')).toBeInTheDocument();
+      expect(screen.queryByTestId('mock-list')).not.toBeInTheDocument();
+
+      // Case 3: Both showList and showKanbanView are false
+      props = getMockProps({ uiFlags: { showList: false, showKanbanView: false } });
+      rerender(
+        <CrudView
+          components={props.components}
+          uiFlags={props.uiFlags}
+          pageTitle={props.pageTitle}
+          pageActions={props.pageActions}
+          activeSnackbars={props.activeSnackbars}
+          listHookError={props.listHookError}
+          items={props.items}
+          currentRecord={props.currentRecord}
+          currentFilters={props.currentFilters}
+          isMutating={props.isMutating}
+          handlers={props.handlers}
+          text={props.text}
+          t={props.t}
+          activeView={props.activeView}
+        />,
+      );
+      expect(screen.queryByTestId('mock-list')).not.toBeInTheDocument();
+      expect(screen.queryByTestId('mock-kanban-view')).not.toBeInTheDocument();
+
+      // Case 4: Both showList and showKanbanView are true (showList takes precedence)
+      props = getMockProps({ uiFlags: { showList: true, showKanbanView: true } });
+      rerender(
+        <CrudView
+          components={props.components}
+          uiFlags={props.uiFlags}
+          pageTitle={props.pageTitle}
+          pageActions={props.pageActions}
+          activeSnackbars={props.activeSnackbars}
+          listHookError={props.listHookError}
+          items={props.items}
+          currentRecord={props.currentRecord}
+          currentFilters={props.currentFilters}
+          isMutating={props.isMutating}
+          handlers={props.handlers}
+          text={props.text}
+          t={props.t}
+          activeView={props.activeView}
+        />,
+      );
+      expect(screen.getByTestId('mock-list')).toBeInTheDocument();
+      expect(screen.queryByTestId('mock-kanban-view')).not.toBeInTheDocument();
     });
   });
 });

@@ -44,7 +44,11 @@ const DataLayers = function DataLayersComponent(): ReactElement {
   const apiService = useApiService();
 
   const localReducer: React.Reducer<DSState, DSAction> = crudReducer;
-  const initialState: DSState = getInitialState<DSModel, DataLayersFormData>(CS.LOADING);
+  const initialState: DSState = {
+    ...getInitialState<DSModel, DataLayersFormData>(CS.LOADING),
+    viewMode: 'list',
+    hasKanbanView: false,
+  };
 
   const [state, dispatch] = useReducer(localReducer, initialState);
   const [currentFilters, setCurrentFilters] = useState<IFilter[]>([]);
@@ -279,9 +283,18 @@ const DataLayers = function DataLayersComponent(): ReactElement {
       itemCount: state.items.length,
       hasFilterComponent: true,
       hasFormComponent: true,
+      viewMode: state.viewMode,
+      hasKanbanView: state.hasKanbanView,
     };
     return getShowUI(params);
-  }, [state.status, showFilters, listHookError, state.items.length]);
+  }, [
+    state.status,
+    showFilters,
+    listHookError,
+    state.items.length,
+    state.viewMode,
+    state.hasKanbanView,
+  ]);
 
   const pageActions = useCallback((): CrudViewProps<DSModel, DataLayersFormData>['pageActions'] => {
     const result: CrudViewProps<DSModel, DataLayersFormData>['pageActions'] = [];
@@ -329,6 +342,7 @@ const DataLayers = function DataLayersComponent(): ReactElement {
     currentRecord: state.current as DSModel | null,
     currentFilters,
     isMutating: state.isMutating,
+    activeView: state.viewMode,
     handlers: {
       onToggleFilters: handleToggleFilters,
       onFiltersChange: handleFiltersChange,
@@ -361,6 +375,7 @@ const DataLayers = function DataLayersComponent(): ReactElement {
       currentRecord={crudViewProps.currentRecord}
       currentFilters={crudViewProps.currentFilters}
       isMutating={crudViewProps.isMutating}
+      activeView={crudViewProps.activeView}
       handlers={crudViewProps.handlers}
       text={crudViewProps.text}
       t={crudViewProps.t}

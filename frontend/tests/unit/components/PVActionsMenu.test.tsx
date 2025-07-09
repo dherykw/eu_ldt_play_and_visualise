@@ -45,7 +45,7 @@ describe('PVActionsMenu', () => {
     const iconButton = screen.getByLabelText('more');
     fireEvent.click(iconButton); // Open menu
 
-    const editMenuItem = screen.getByText('Edit');
+    const editMenuItem = screen.getByText('common.edit');
     fireEvent.click(editMenuItem);
 
     expect(handleEdit).toHaveBeenCalledTimes(1);
@@ -59,7 +59,7 @@ describe('PVActionsMenu', () => {
     const iconButton = screen.getByLabelText('more');
     fireEvent.click(iconButton); // Open menu
 
-    const deleteMenuItem = screen.getByText('Delete');
+    const deleteMenuItem = screen.getByText('common.remove');
     fireEvent.click(deleteMenuItem);
 
     expect(handleRemove).toHaveBeenCalledTimes(1);

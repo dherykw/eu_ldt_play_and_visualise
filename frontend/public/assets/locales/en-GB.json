@@ -213,6 +213,10 @@
     "noOptions": "No more options",
     "apiError": "An API error occurred. Please try again later.",
     "confirmation": "Confirmation",
-    "submit": "Submit"
+    "submit": "Submit",
+    "information": "Information",
+    "open": "Open",
+    "edit": "Edit",
+    "remove": "Remove"
   }
 }

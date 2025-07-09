@@ -213,6 +213,10 @@
     "noOptions": "Plus d'options",
     "apiError": "Une erreur d'API s'est produite. Veuillez réessayer plus tard.",
     "confirmation": "Confirmation",
-    "submit": "Soumettre"
+    "submit": "Soumettre",
+    "information": "Information",
+    "open": "Ouvrir",
+    "edit": "Modifier",
+    "remove": "Supprimer"
   }
 }

@@ -5,6 +5,7 @@ import DeleteIcon from '@mui/icons-material/Delete';
 import IconButton from '@mui/material/IconButton';
 import Menu from '@mui/material/Menu';
 import MenuItem from '@mui/material/MenuItem';
+import { useTranslation } from 'react-i18next';
 
 interface BaseModel {
   id: string | number;
@@ -17,6 +18,7 @@ interface PVActionsMenuProps<T extends BaseModel> {
 }
 
 function PVActionsMenu<T extends BaseModel>({ record, onEdit, onRemove }: PVActionsMenuProps<T>) {
+  const { t } = useTranslation();
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const isMenuOpen = Boolean(anchorEl);
 
@@ -73,12 +75,12 @@ function PVActionsMenu<T extends BaseModel>({ record, onEdit, onRemove }: PVActi
       >
         {onEdit && (
           <MenuItem onClick={handleEditClick}>
-            <EditIcon sx={{ mr: 1 }} /> Edit
+            <EditIcon sx={{ mr: 1 }} /> {t('common.edit')}
           </MenuItem>
         )}
         {onRemove && (
           <MenuItem onClick={handleRemoveClick}>
-            <DeleteIcon sx={{ mr: 1 }} /> Delete
+            <DeleteIcon sx={{ mr: 1 }} /> {t('common.remove')}
           </MenuItem>
         )}
       </Menu>

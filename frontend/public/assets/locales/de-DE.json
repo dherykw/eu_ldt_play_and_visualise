@@ -213,6 +213,10 @@
     "noOptions": "Keine weiteren Optionen",
     "apiError": "Ein API-Fehler ist aufgetreten. Bitte versuchen Sie es später erneut.",
     "confirmation": "Bestätigung",
-    "submit": "Senden"
+    "submit": "Senden",
+    "information": "Informationen",
+    "open": "Öffnen",
+    "edit": "Bearbeiten",
+    "remove": "Entfernen"
   }
 }

@@ -3,6 +3,8 @@ import type { ReactNode } from 'react';
 import { Box, Typography, Button, IconButton, Stack, Tooltip } from '@mui/material';
 import type { SxProps, Theme } from '@mui/material/styles';
 import FilterListIcon from '@mui/icons-material/FilterList';
+import ListIcon from '@mui/icons-material/List';
+import DashboardIcon from '@mui/icons-material/Dashboard';
 
 interface ActionButtonProps {
   label: string;
@@ -19,6 +21,8 @@ interface PageHeaderProps {
   title: string;
   onToggleFilters?: () => void; // The filter button will be displayed if this prop is present
   actions?: ActionButtonProps[];
+  onToggleView?: () => void; // The view toggle buttons will be displayed if this prop is present
+  currentView?: 'list' | 'kanban';
   sx?: SxProps<Theme>;
 }
 
@@ -30,6 +34,8 @@ const PageHeader = function pageHeader({
   title,
   onToggleFilters,
   actions = [],
+  onToggleView,
+  currentView,
   sx,
 }: PageHeaderProps) {
   return (
@@ -47,6 +53,53 @@ const PageHeader = function pageHeader({
       <Typography variant="h5" component="h1" sx={{ fontWeight: 'bold' }}>
         {title}
       </Typography>
+
+      {/* Central section: View Toggle Buttons - Renders if onToggleView is provided */}
+      {onToggleView && (
+        <Stack
+          direction="row"
+          spacing={1}
+          alignItems="center"
+          sx={{ flexGrow: 1, justifyContent: 'center' }}
+        >
+          <Tooltip title="List View">
+            <span>
+              <IconButton
+                onClick={currentView === 'kanban' ? onToggleView : undefined}
+                aria-label="list view"
+                size="medium"
+                color={currentView === 'list' ? 'primary' : 'default'}
+                disabled={currentView === 'list'}
+                sx={
+                  currentView === 'list'
+                    ? { color: 'primary.main', '&.Mui-disabled': { color: 'primary.main' } }
+                    : {}
+                }
+              >
+                <ListIcon />
+              </IconButton>
+            </span>
+          </Tooltip>
+          <Tooltip title="Kanban View">
+            <span>
+              <IconButton
+                onClick={currentView === 'list' ? onToggleView : undefined}
+                aria-label="kanban view"
+                size="medium"
+                color={currentView === 'kanban' ? 'primary' : 'default'}
+                disabled={currentView === 'kanban'}
+                sx={
+                  currentView === 'kanban'
+                    ? { color: 'primary.main', '&.Mui-disabled': { color: 'primary.main' } }
+                    : {}
+                }
+              >
+                <DashboardIcon />
+              </IconButton>
+            </span>
+          </Tooltip>
+        </Stack>
+      )}
 
       {/* Right section: Filter Button (if any) AND Action Buttons (if any) */}
       {(onToggleFilters || actions.length > 0) && (
@@ -98,8 +151,10 @@ const PageHeader = function pageHeader({
   );
 };
 PageHeader.defaultProps = {
-  onToggleFilters: () => {},
+  onToggleFilters: undefined,
   actions: [],
+  onToggleView: undefined,
+  currentView: 'list',
   sx: {},
 };
 

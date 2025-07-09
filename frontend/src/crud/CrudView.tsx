@@ -33,6 +33,7 @@ export interface CrudViewProps<TModel, TFormData> {
     Filters: React.ComponentType<FiltersProps>;
     List: React.ComponentType<ListProps<TModel>>;
     Mutations: React.ComponentType<MutationsProps<TModel, TFormData>>;
+    kanbanViewComponent?: React.ComponentType<ListProps<TModel>>;
   };
   uiFlags: {
     showList: boolean;
@@ -41,6 +42,7 @@ export interface CrudViewProps<TModel, TFormData> {
     showForm: boolean;
     showDeleteConfirm: boolean;
     showLoadError: boolean;
+    showKanbanView: boolean;
   };
   pageTitle: string;
   pageActions: ActionButtonProps[];
@@ -61,6 +63,7 @@ export interface CrudViewProps<TModel, TFormData> {
     onClosePanel: () => void;
     onConfirmRemove: () => void;
     onCancelRemove: () => void;
+    onToggleView?: () => void;
   };
   text: {
     domain: string;
@@ -68,6 +71,7 @@ export interface CrudViewProps<TModel, TFormData> {
     deleteBody: string;
   };
   t: (key: string) => string;
+  activeView: 'list' | 'kanban';
 }
 
 function CrudView<TModel, TFormData>({
@@ -84,6 +88,7 @@ function CrudView<TModel, TFormData>({
   handlers,
   text,
   t,
+  activeView,
 }: CrudViewProps<TModel, TFormData>): ReactElement {
   const { Filters, List, Mutations } = components;
 
@@ -94,6 +99,8 @@ function CrudView<TModel, TFormData>({
           title={pageTitle}
           onToggleFilters={uiFlags.showList ? handlers.onToggleFilters : undefined}
           actions={pageActions}
+          onToggleView={handlers.onToggleView}
+          currentView={activeView}
           data-testid={`${text.domain}-page-header`}
         />
         {activeSnackbars.map((snackbar) => (
@@ -126,6 +133,14 @@ function CrudView<TModel, TFormData>({
 
         {uiFlags.showList && (
           <List
+            data={items}
+            onEdit={handlers.onEdit}
+            onRemove={handlers.onRemove}
+            checkboxSelection
+          />
+        )}
+        {!uiFlags.showList && uiFlags.showKanbanView && components.kanbanViewComponent && (
+          <components.kanbanViewComponent
             data={items}
             onEdit={handlers.onEdit}
             onRemove={handlers.onRemove}

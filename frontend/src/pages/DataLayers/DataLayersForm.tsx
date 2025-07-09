@@ -1,4 +1,3 @@
-/* eslint-disable operator-linebreak */
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import { Accordion, AccordionSummary, Box, Typography } from '@mui/material';
 import React, { useContext, useEffect } from 'react';
@@ -149,11 +148,11 @@ function DataLayersForm({
               control={control as Control<DataLayersFormData>}
               label={t(`${TRANSLATION_PREFIX}.fields.type`)}
               options={[
-                { label: 'BASE', value: 'BASE' },
-                { label: 'STATIC', value: 'STATIC' },
-                { label: 'SCHEDULED', value: 'SCHEDULED' },
-                { label: 'SCENARIO', value: 'SCENARIO' },
-                { label: 'REAL_TIME', value: 'REAL_TIME' },
+                { label: t(`${TRANSLATION_PREFIX}.dataLayerTypes.BASE`), value: 'BASE' },
+                { label: t(`${TRANSLATION_PREFIX}.dataLayerTypes.STATIC`), value: 'STATIC' },
+                { label: t(`${TRANSLATION_PREFIX}.dataLayerTypes.SCHEDULED`), value: 'SCHEDULED' },
+                { label: t(`${TRANSLATION_PREFIX}.dataLayerTypes.SCENARIO`), value: 'SCENARIO' },
+                { label: t(`${TRANSLATION_PREFIX}.dataLayerTypes.REAL_TIME`), value: 'REAL_TIME' },
               ]}
               rules={{ required: t('common.required_field') }}
               textFieldProps={{
@@ -195,9 +194,12 @@ function DataLayersForm({
               control={control as Control<DataLayersFormData>}
               label={t(`${TRANSLATION_PREFIX}.fields.scopeType`)}
               options={[
-                { label: 'UNIVERSAL', value: 'UNIVERSAL' },
-                { label: 'MUNICIPALITY', value: 'MUNICIPALITY' },
-                { label: 'PRIVATE', value: 'PRIVATE' },
+                { label: t(`${TRANSLATION_PREFIX}.scopeTypes.UNIVERSAL`), value: 'UNIVERSAL' },
+                {
+                  label: t(`${TRANSLATION_PREFIX}.scopeTypes.MUNICIPALITY`),
+                  value: 'MUNICIPALITY',
+                },
+                { label: t(`${TRANSLATION_PREFIX}.scopeTypes.PRIVATE`), value: 'PRIVATE' },
               ]}
               rules={{ required: t('common.required_field') }}
               textFieldProps={{

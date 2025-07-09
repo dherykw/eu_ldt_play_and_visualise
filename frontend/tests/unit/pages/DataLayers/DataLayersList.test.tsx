@@ -71,9 +71,13 @@ describe('DataLayersList', () => {
 
     expect(document.querySelector('.data-grid-table')).toBeInTheDocument();
     expect(screen.getByText('domains.dataLayers.fields.name')).toBeInTheDocument();
+    expect(screen.getByText('domains.dataLayers.fields.type')).toBeInTheDocument();
+    expect(screen.getByText('domains.dataLayers.fields.dataSource')).toBeInTheDocument();
 
     expect(screen.getByText('DataLayer A')).toBeInTheDocument();
+    expect(screen.getByText('domains.dataLayers.dataLayerTypes.BASE')).toBeInTheDocument();
     expect(screen.getByText('DataLayer B')).toBeInTheDocument();
+    expect(screen.getByText('domains.dataLayers.dataLayerTypes.STATIC')).toBeInTheDocument();
 
     const visibilityIcons = screen.getAllByLabelText('view');
     expect(visibilityIcons).toHaveLength(mockDataLayers.length);

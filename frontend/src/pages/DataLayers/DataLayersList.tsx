@@ -29,6 +29,7 @@ function DataLayersList({ data, onEdit, onRemove, checkboxSelection }: DataLayer
       flex: 1,
       sortable: true,
       disableColumnMenu: true,
+      renderCell: (params) => t(`domains.dataLayers.dataLayerTypes.${params.value}`),
     },
     {
       field: 'dataSource',

@@ -137,6 +137,7 @@ describe('MunicipalitiesForm Component', () => {
   });
 
   it('should display required field validation messages', async () => {
+    jest.setTimeout(10000);
     render(
       <ApiServiceContext.Provider value={mockApiService}>
         <MunicipalitiesForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />

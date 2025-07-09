@@ -74,6 +74,7 @@ export class CommonPage {
   async sidebarNavigateTo(name: string) {
     await this.sidebarLocator.getByRole("link", { name })
       .click();
+    await this.page.waitForLoadState("networkidle");
   }
 
   async errorMessageUnderFieldAppear(message: string) {
@@ -134,6 +135,7 @@ export class CommonPage {
   }
 
   async openMoreInTable(name: string) {
+    await this.page.waitForLoadState("networkidle");
     await this.moreButtonInRowName(name)
       .click();
     await this.page.waitForLoadState("networkidle");

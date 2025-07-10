@@ -1,12 +1,70 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { render, screen, fireEvent } from '@testing-library/react';
+import EditIcon from '@mui/icons-material/Edit';
+import DeleteIcon from '@mui/icons-material/Delete';
+import { PVActionsMenuItem } from '../../../src/components/PVDataGrid/PVActionsMenu';
 import ListCard from '../../../src/components/KanbanView/ListCard';
 
+interface MockListCardItem {
+  id: string | number;
+  title: string;
+  description?: string;
+  imageUrl?: string;
+}
+
+interface MockBaseModel {
+  id: string | number;
+}
+
+jest.mock('../../../src/components/PVDataGrid/PVActionsMenu', () => ({
+  __esModule: true,
+  default: jest.fn(
+    <T extends MockBaseModel>({
+      record,
+      actions,
+    }: {
+      record: T;
+      actions: PVActionsMenuItem<T>[];
+    }) => (
+      <div data-testid="pv-actions-menu">
+        {actions.map((action: PVActionsMenuItem<T>) => (
+          <button
+            key={action.label}
+            type="button"
+            onClick={() => action.onClick(record)}
+            data-testid={`${action.label.toLowerCase().replace('common.', '')}-button`}
+          >
+            {action.label}
+          </button>
+        ))}
+      </div>
+    ),
+  ),
+  createDefaultPVActions: jest.fn((t, onEdit, onRemove) => {
+    const actions: PVActionsMenuItem<MockListCardItem>[] = [];
+    if (onEdit) {
+      actions.push({
+        label: t('common.edit'),
+        icon: EditIcon,
+        onClick: onEdit,
+      });
+    }
+    if (onRemove) {
+      actions.push({
+        label: t('common.remove'),
+        icon: DeleteIcon,
+        onClick: onRemove,
+      });
+    }
+    return actions;
+  }),
+}));
+
 describe('ListCard', () => {
-  const mockCard = {
+  const mockCard: MockListCardItem = {
     id: '1',
     title: 'Test Card',
     description: 'This is a test description.',
-    imageUrl: 'https://via.placeholder.com/150',
+    imageUrl: 'https://example.com/image.jpg',
   };
 
   const mockOnEdit = jest.fn();
@@ -19,24 +77,30 @@ describe('ListCard', () => {
   it('renders card details correctly', () => {
     render(<ListCard card={mockCard} onEdit={mockOnEdit} onRemove={mockOnRemove} />);
 
+    expect(screen.getByText('common.information')).toBeInTheDocument();
     expect(screen.getByText('Test Card')).toBeInTheDocument();
     expect(screen.getByText('This is a test description.')).toBeInTheDocument();
-    expect(screen.getByAltText(`Map for ${mockCard.title}`)).toBeInTheDocument();
-    expect(screen.getByText('common.information')).toBeInTheDocument(); // Check for translated chip label
-    expect(screen.getByText('common.open')).toBeInTheDocument(); // Check for translated button label
+    expect(screen.getByAltText('Map for Test Card')).toBeInTheDocument();
+    expect(screen.getByText('common.open')).toBeInTheDocument();
   });
 
-  it('calls onEdit when PVActionsMenu edit is clicked', () => {
+  it('calls onEdit when edit button is clicked', () => {
     render(<ListCard card={mockCard} onEdit={mockOnEdit} onRemove={mockOnRemove} />);
-    fireEvent.click(screen.getByLabelText('more'));
-    fireEvent.click(screen.getByText('common.edit'));
+
+    const editButton = screen.getByTestId('edit-button');
+    fireEvent.click(editButton);
+
+    expect(mockOnEdit).toHaveBeenCalledTimes(1);
     expect(mockOnEdit).toHaveBeenCalledWith(mockCard);
   });
 
-  it('calls onRemove when PVActionsMenu remove is clicked', () => {
+  it('calls onRemove when remove button is clicked', () => {
     render(<ListCard card={mockCard} onEdit={mockOnEdit} onRemove={mockOnRemove} />);
-    fireEvent.click(screen.getByLabelText('more'));
-    fireEvent.click(screen.getByText('common.remove'));
+
+    const removeButton = screen.getByTestId('remove-button');
+    fireEvent.click(removeButton);
+
+    expect(mockOnRemove).toHaveBeenCalledTimes(1);
     expect(mockOnRemove).toHaveBeenCalledWith(mockCard);
   });
 });

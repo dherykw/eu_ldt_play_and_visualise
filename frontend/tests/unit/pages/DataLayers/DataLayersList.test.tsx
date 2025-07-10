@@ -1,19 +1,56 @@
 import { render, screen, fireEvent } from '@testing-library/react';
+import EditIcon from '@mui/icons-material/Edit';
+import DeleteIcon from '@mui/icons-material/Delete';
 import DataLayersList from '../../../../src/pages/DataLayers/DataLayersList';
 import { DataLayerModel } from '../../../../src/models/dataLayers.model';
+import { PVActionsMenuItem } from '../../../../src/components/PVDataGrid/PVActionsMenu';
+
+interface MockBaseModel {
+  id: string | number;
+}
 
 jest.mock('../../../../src/components/PVDataGrid/PVActionsMenu', () => ({
   __esModule: true,
-  default: jest.fn(({ record, onEdit, onRemove }) => (
-    <div data-testid="pv-actions-menu">
-      <button type="button" onClick={() => onEdit?.(record)} data-testid="edit-button">
-        Edit
-      </button>
-      <button type="button" onClick={() => onRemove?.(record)} data-testid="remove-button">
-        Remove
-      </button>
-    </div>
-  )),
+  default: jest.fn(
+    <T extends MockBaseModel>({
+      record,
+      actions,
+    }: {
+      record: T;
+      actions: PVActionsMenuItem<T>[];
+    }) => (
+      <div data-testid="pv-actions-menu">
+        {actions.map((action: PVActionsMenuItem<T>) => (
+          <button
+            key={action.label}
+            type="button"
+            onClick={() => action.onClick(record)}
+            data-testid={`${action.label.toLowerCase().replace('common.', '')}-button`}
+          >
+            {action.label}
+          </button>
+        ))}
+      </div>
+    ),
+  ),
+  createDefaultPVActions: jest.fn((t, onEdit, onRemove) => {
+    const actions: PVActionsMenuItem<DataLayerModel>[] = [];
+    if (onEdit) {
+      actions.push({
+        label: t('common.edit'),
+        icon: EditIcon,
+        onClick: onEdit,
+      });
+    }
+    if (onRemove) {
+      actions.push({
+        label: t('common.remove'),
+        icon: DeleteIcon,
+        onClick: onRemove,
+      });
+    }
+    return actions;
+  }),
 }));
 
 describe('DataLayersList', () => {

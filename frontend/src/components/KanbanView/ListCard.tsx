@@ -1,6 +1,7 @@
 import { Card, CardMedia, CardContent, Typography, Button, Chip, Box } from '@mui/material';
 import { useTranslation } from 'react-i18next';
-import PVActionsMenu from '../PVDataGrid/PVActionsMenu';
+import { useMemo } from 'react';
+import PVActionsMenu, { createDefaultPVActions } from '../PVDataGrid/PVActionsMenu';
 
 interface ListCardItem {
   id: string | number;
@@ -21,6 +22,12 @@ export default function ListCard<TModel extends ListCardItem>({
   onRemove,
 }: ListCardProps<TModel>) {
   const { t } = useTranslation();
+
+  const actions = useMemo(() => {
+    const editAction = () => onEdit(card);
+    const removeAction = () => onRemove(card);
+    return createDefaultPVActions(t, editAction, removeAction);
+  }, [t, onEdit, onRemove, card]);
 
   const handleOpen = () => {
     // TODO: Implement opening the map details
@@ -46,7 +53,7 @@ export default function ListCard<TModel extends ListCardItem>({
             {card.title}
           </Typography>
         </Box>
-        <PVActionsMenu record={card} onEdit={onEdit} onRemove={onRemove} />
+        <PVActionsMenu record={card} actions={actions} /> {/* Modified prop */}
       </Box>
 
       <CardMedia component="img" height="140" image={card.imageUrl} alt={`Map for ${card.title}`} />

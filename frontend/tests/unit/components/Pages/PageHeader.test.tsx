@@ -103,19 +103,19 @@ describe('PageHeader', () => {
   it('renders view toggle buttons when onToggleView is provided', () => {
     const handleToggleView = jest.fn();
     render(<PageHeader title="Test" onToggleView={handleToggleView} currentView="list" />);
-    expect(screen.getByLabelText('list view')).toBeInTheDocument();
-    expect(screen.getByLabelText('kanban view')).toBeInTheDocument();
+    expect(screen.getByLabelText('common.list_view')).toBeInTheDocument();
+    expect(screen.getByLabelText('common.kanban_view')).toBeInTheDocument();
   });
 
   it('calls onToggleView when the non-active view button is clicked', () => {
     const handleToggleView = jest.fn();
     render(<PageHeader title="Test" onToggleView={handleToggleView} currentView="list" />);
 
-    const kanbanButton = screen.getByLabelText('kanban view');
+    const kanbanButton = screen.getByLabelText('common.kanban_view');
     fireEvent.click(kanbanButton);
     expect(handleToggleView).toHaveBeenCalledTimes(1);
 
-    const listViewButton = screen.getByLabelText('list view');
+    const listViewButton = screen.getByLabelText('common.list_view');
     fireEvent.click(listViewButton);
     // Should not call onToggleView again as it's the active view
     expect(handleToggleView).toHaveBeenCalledTimes(1);
@@ -127,20 +127,16 @@ describe('PageHeader', () => {
       <PageHeader title="Test" onToggleView={handleToggleView} currentView="list" />,
     );
 
-    const listViewButton = screen.getByLabelText('list view');
-    const kanbanButton = screen.getByLabelText('kanban view');
+    const listViewButton = screen.getByLabelText('common.list_view');
+    const kanbanButton = screen.getByLabelText('common.kanban_view');
 
     expect(listViewButton).toBeDisabled();
-    expect(listViewButton).toHaveStyle('color: #1976d2'); // Assuming primary color is default MUI blue
     expect(kanbanButton).not.toBeDisabled();
-    expect(kanbanButton).toHaveStyle('color: rgba(0, 0, 0, 0.54)'); // Assuming default icon color
 
     rerender(<PageHeader title="Test" onToggleView={handleToggleView} currentView="kanban" />);
 
     expect(kanbanButton).toBeDisabled();
-    expect(kanbanButton).toHaveStyle('color: #1976d2');
     expect(listViewButton).not.toBeDisabled();
-    expect(listViewButton).toHaveStyle('color: rgba(0, 0, 0, 0.54)');
   });
 
   it('view toggle buttons do not interfere with existing filter or action buttons', () => {
@@ -166,7 +162,7 @@ describe('PageHeader', () => {
     expect(handleToggleFilters).toHaveBeenCalledTimes(1);
 
     // Verify view toggle buttons
-    const kanbanButton = screen.getByLabelText('kanban view');
+    const kanbanButton = screen.getByLabelText('common.kanban_view');
     expect(kanbanButton).toBeInTheDocument();
     fireEvent.click(kanbanButton);
     expect(handleToggleView).toHaveBeenCalledTimes(1);

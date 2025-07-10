@@ -97,9 +97,13 @@ function CrudView<TModel, TFormData>({
       <article className="main-page-article" data-testid="main-page-article">
         <PageHeader
           title={pageTitle}
-          onToggleFilters={uiFlags.showList ? handlers.onToggleFilters : undefined}
+          onToggleFilters={
+            components.Filters && handlers.onToggleFilters ? handlers.onToggleFilters : undefined
+          }
           actions={pageActions}
-          onToggleView={handlers.onToggleView}
+          onToggleView={
+            uiFlags.showList || uiFlags.showKanbanView ? handlers.onToggleView : undefined
+          }
           currentView={activeView}
           data-testid={`${text.domain}-page-header`}
         />

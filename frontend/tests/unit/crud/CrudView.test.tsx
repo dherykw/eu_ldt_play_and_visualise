@@ -1,7 +1,12 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import '@testing-library/jest-dom';
 
-import CrudView, { type CrudViewProps } from '../../../src/crud/CrudView';
+import CrudView, {
+  type CrudViewProps,
+  type FiltersProps,
+  type ListProps,
+  type MutationsProps,
+} from '../../../src/crud/CrudView';
 
 // Mock PageHeader at the top level
 jest.mock('../../../src/components/Pages/PageHeader', () => {
@@ -9,14 +14,25 @@ jest.mock('../../../src/components/Pages/PageHeader', () => {
     title: string;
     onToggleView?: () => void;
     currentView?: 'list' | 'kanban';
+    onToggleFilters?: () => void;
   }
-  return function MockPageHeader({ title, onToggleView, currentView }: MockPageHeaderProps) {
+  return function MockPageHeader({
+    title,
+    onToggleView,
+    currentView,
+    onToggleFilters,
+  }: MockPageHeaderProps) {
     return (
       <div data-testid="mock-page-header">
         <h1>{title}</h1>
         {onToggleView && (
-          <button type="button" onClick={onToggleView} data-testid="toggle-view-button">
+          <button type="button" onClick={onToggleView} aria-label="Toggle View">
             Toggle View
+          </button>
+        )}
+        {onToggleFilters && (
+          <button type="button" onClick={onToggleFilters} aria-label="Toggle Filters">
+            Toggle Filters
           </button>
         )}
         {currentView && <span data-testid="current-view-prop">{currentView}</span>}
@@ -24,6 +40,7 @@ jest.mock('../../../src/components/Pages/PageHeader', () => {
     );
   };
 });
+
 jest.mock('../../../src/components/Pages/NoRecords', () => {
   function EmptyStateMock({ title }: { title: string }) {
     return <div data-testid="mock-empty-state">{title}</div>;
@@ -31,6 +48,7 @@ jest.mock('../../../src/components/Pages/NoRecords', () => {
   EmptyStateMock.displayName = 'EmptyStateMock';
   return EmptyStateMock;
 });
+
 jest.mock('../../../src/components/Forms/PVConfirmDelete', () => {
   function PVConfirmDeleteMock({ title, content }: { title: string; content: string }) {
     return (
@@ -43,6 +61,7 @@ jest.mock('../../../src/components/Forms/PVConfirmDelete', () => {
   PVConfirmDeleteMock.displayName = 'PVConfirmDeleteMock';
   return PVConfirmDeleteMock;
 });
+
 jest.mock('../../../src/components/PVSnackbar/PVSnackbar', () => {
   function PVSnackbarMock({ message }: { message: string }) {
     return <div data-testid="mock-pv-snackbar">{message}</div>;
@@ -68,15 +87,31 @@ type DeepPartial<T> = {
       : T[P];
 };
 
+const mockFiltersComponent = jest.fn(() => (
+  <div data-testid="mock-filters" />
+)) as React.ComponentType<FiltersProps>;
+const mockListComponent = jest.fn((): React.ReactElement => {
+  const element = <div data-testid="mock-list" />;
+  return element;
+}) as React.ComponentType<ListProps<TestModel>>;
+const mockMutationsComponent = jest.fn((): React.ReactElement => {
+  const element = <div data-testid="mock-mutations" />;
+  return element;
+}) as React.ComponentType<MutationsProps<TestModel, TestFormData>>;
+const mockKanbanViewComponent = jest.fn((): React.ReactElement => {
+  const element = <div data-testid="mock-kanban-view" />;
+  return element;
+}) as React.ComponentType<ListProps<TestModel>>;
+
 const getMockProps = (
   overrides: DeepPartial<CrudViewProps<TestModel, TestFormData>> = {},
 ): CrudViewProps<TestModel, TestFormData> => {
   const baseProps: CrudViewProps<TestModel, TestFormData> = {
     components: {
-      Filters: jest.fn(() => <div data-testid="mock-filters" />),
-      List: jest.fn(() => <div data-testid="mock-list" />),
-      Mutations: jest.fn(() => <div data-testid="mock-mutations" />),
-      kanbanViewComponent: jest.fn(() => <div data-testid="mock-kanban-view" />),
+      Filters: mockFiltersComponent,
+      List: mockListComponent,
+      Mutations: mockMutationsComponent,
+      kanbanViewComponent: mockKanbanViewComponent,
     },
     uiFlags: {
       showList: false,
@@ -110,8 +145,8 @@ const getMockProps = (
     },
     text: {
       domain: 'test-domain',
-      deleteTitle: 'Confirmar Eliminación',
-      deleteBody: '¿Está seguro de que desea eliminar este elemento?',
+      deleteTitle: 'delete.title',
+      deleteBody: 'delete.body',
     },
     t: (key: string) => key,
     activeView: 'list',
@@ -120,12 +155,14 @@ const getMockProps = (
   const mergedProps = {
     ...baseProps,
     ...overrides,
-    // Merge profundo explícito para objetos anidados
-    components: { ...baseProps.components, ...overrides.components },
     uiFlags: { ...baseProps.uiFlags, ...overrides.uiFlags },
     handlers: { ...baseProps.handlers, ...overrides.handlers },
     text: { ...baseProps.text, ...overrides.text },
   };
+
+  if (overrides.components) {
+    mergedProps.components = { ...mergedProps.components, ...overrides.components };
+  }
 
   return mergedProps as CrudViewProps<TestModel, TestFormData>;
 };
@@ -326,7 +363,7 @@ describe('CrudView', () => {
         />,
       );
       expect(screen.getByTestId('mock-pv-confirm-delete')).toBeInTheDocument();
-      expect(screen.getByText('Confirmar Eliminación')).toBeInTheDocument();
+      expect(screen.getByText('delete.title')).toBeInTheDocument();
     });
 
     it('should render kanbanViewComponent when uiFlags.showKanbanView is true and kanbanViewComponent is provided', () => {
@@ -356,9 +393,43 @@ describe('CrudView', () => {
       expect(screen.queryByTestId('mock-list')).not.toBeInTheDocument();
     });
 
-    it('should pass onToggleView and activeView to PageHeader', () => {
+    it('should render toggle view button when uiFlags.showList is true', () => {
       const handleToggleView = jest.fn();
       const props = getMockProps({
+        uiFlags: { showList: true },
+        handlers: { onToggleView: handleToggleView },
+        activeView: 'list',
+      });
+
+      render(
+        <CrudView
+          components={props.components}
+          uiFlags={props.uiFlags}
+          pageTitle={props.pageTitle}
+          pageActions={props.pageActions}
+          activeSnackbars={props.activeSnackbars}
+          listHookError={props.listHookError}
+          items={props.items}
+          currentRecord={props.currentRecord}
+          currentFilters={props.currentFilters}
+          isMutating={props.isMutating}
+          handlers={props.handlers}
+          text={props.text}
+          t={props.t}
+          activeView={props.activeView}
+        />,
+      );
+
+      expect(screen.getByRole('button', { name: /toggle view/i })).toBeInTheDocument();
+      expect(screen.getByText('list')).toBeInTheDocument();
+      fireEvent.click(screen.getByRole('button', { name: /toggle view/i }));
+      expect(handleToggleView).toHaveBeenCalledTimes(1);
+    });
+
+    it('should render toggle view button when uiFlags.showKanbanView is true', () => {
+      const handleToggleView = jest.fn();
+      const props = getMockProps({
+        uiFlags: { showKanbanView: true },
         handlers: { onToggleView: handleToggleView },
         activeView: 'kanban',
       });
@@ -382,10 +453,41 @@ describe('CrudView', () => {
         />,
       );
 
-      expect(screen.getByTestId('toggle-view-button')).toBeInTheDocument();
-      expect(screen.getByTestId('current-view-prop')).toHaveTextContent('kanban');
-      fireEvent.click(screen.getByTestId('toggle-view-button'));
+      expect(screen.getByRole('button', { name: /toggle view/i })).toBeInTheDocument();
+      expect(screen.getByText('kanban')).toBeInTheDocument();
+      fireEvent.click(screen.getByRole('button', { name: /toggle view/i }));
       expect(handleToggleView).toHaveBeenCalledTimes(1);
+    });
+
+    it('should NOT render toggle view button when both uiFlags.showList and uiFlags.showKanbanView are false', () => {
+      const handleToggleView = jest.fn();
+      const props = getMockProps({
+        uiFlags: { showList: false, showKanbanView: false },
+        handlers: { onToggleView: handleToggleView },
+        activeView: 'list',
+      });
+
+      render(
+        <CrudView
+          components={props.components}
+          uiFlags={props.uiFlags}
+          pageTitle={props.pageTitle}
+          pageActions={props.pageActions}
+          activeSnackbars={props.activeSnackbars}
+          listHookError={props.listHookError}
+          items={props.items}
+          currentRecord={props.currentRecord}
+          currentFilters={props.currentFilters}
+          isMutating={props.isMutating}
+          handlers={props.handlers}
+          text={props.text}
+          t={props.t}
+          activeView={props.activeView}
+        />,
+      );
+
+      expect(screen.queryByRole('button', { name: /toggle view/i })).not.toBeInTheDocument();
+      expect(handleToggleView).not.toHaveBeenCalled();
     });
 
     it('should only render one view (List or Kanban) at a time based on uiFlags', () => {
@@ -480,6 +582,98 @@ describe('CrudView', () => {
       );
       expect(screen.getByTestId('mock-list')).toBeInTheDocument();
       expect(screen.queryByTestId('mock-kanban-view')).not.toBeInTheDocument();
+    });
+
+    describe('Filter Toggle Button', () => {
+      it('should render the filter toggle button when components.Filters is provided and onToggleFilters handler exists', () => {
+        const handleToggleFilters = jest.fn();
+        const props = getMockProps({
+          components: { Filters: mockFiltersComponent },
+          handlers: { onToggleFilters: handleToggleFilters },
+        });
+
+        render(
+          <CrudView
+            components={props.components}
+            uiFlags={props.uiFlags}
+            pageTitle={props.pageTitle}
+            pageActions={props.pageActions}
+            activeSnackbars={props.activeSnackbars}
+            listHookError={props.listHookError}
+            items={props.items}
+            currentRecord={props.currentRecord}
+            currentFilters={props.currentFilters}
+            isMutating={props.isMutating}
+            handlers={props.handlers}
+            text={props.text}
+            t={props.t}
+            activeView={props.activeView}
+          />,
+        );
+
+        const toggleButton = screen.getByRole('button', { name: /toggle filters/i });
+        expect(toggleButton).toBeInTheDocument();
+        fireEvent.click(toggleButton);
+        expect(handleToggleFilters).toHaveBeenCalledTimes(1);
+      });
+
+      it('should NOT render the filter toggle button when components.Filters is NOT provided', () => {
+        const handleToggleFilters = jest.fn();
+        const props = getMockProps({
+          components: { Filters: undefined }, // Filters component is not provided
+          handlers: { onToggleFilters: handleToggleFilters },
+        });
+
+        render(
+          <CrudView
+            components={props.components}
+            uiFlags={props.uiFlags}
+            pageTitle={props.pageTitle}
+            pageActions={props.pageActions}
+            activeSnackbars={props.activeSnackbars}
+            listHookError={props.listHookError}
+            items={props.items}
+            currentRecord={props.currentRecord}
+            currentFilters={props.currentFilters}
+            isMutating={props.isMutating}
+            handlers={props.handlers}
+            text={props.text}
+            t={props.t}
+            activeView={props.activeView}
+          />,
+        );
+
+        expect(screen.queryByRole('button', { name: /toggle filters/i })).not.toBeInTheDocument();
+        expect(handleToggleFilters).not.toHaveBeenCalled();
+      });
+
+      it('should NOT render the filter toggle button when onToggleFilters handler is NOT provided', () => {
+        const props = getMockProps({
+          components: { Filters: mockFiltersComponent },
+          handlers: { onToggleFilters: undefined }, // onToggleFilters handler is not provided
+        });
+
+        render(
+          <CrudView
+            components={props.components}
+            uiFlags={props.uiFlags}
+            pageTitle={props.pageTitle}
+            pageActions={props.pageActions}
+            activeSnackbars={props.activeSnackbars}
+            listHookError={props.listHookError}
+            items={props.items}
+            currentRecord={props.currentRecord}
+            currentFilters={props.currentFilters}
+            isMutating={props.isMutating}
+            handlers={props.handlers}
+            text={props.text}
+            t={props.t}
+            activeView={props.activeView}
+          />,
+        );
+
+        expect(screen.queryByRole('button', { name: /toggle filters/i })).not.toBeInTheDocument();
+      });
     });
   });
 });

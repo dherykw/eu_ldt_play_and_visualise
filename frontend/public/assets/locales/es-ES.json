@@ -217,6 +217,8 @@
     "information": "Información",
     "open": "Abrir",
     "edit": "Editar",
-    "remove": "Eliminar"
+    "remove": "Eliminar",
+    "kanban_view": "Vista Kanban",
+    "list_view": "Vista de lista"
   }
 }

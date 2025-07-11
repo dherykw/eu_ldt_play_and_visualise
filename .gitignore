@@ -115,11 +115,6 @@
 **/.env.production.local
 **/.env.local
 
-### JavaScript/TypeScript ###
-## Node.js & React ##
-# Package lockfiles
-**/package-lock.json
-
 # Logs
 **/logs
 **/*.log

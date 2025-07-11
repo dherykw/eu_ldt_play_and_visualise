@@ -220,5 +220,11 @@
     "remove": "Entfernen",
     "kanban_view": "Kanban-Ansicht",
     "list_view": "Listenansicht"
+  },
+  "errorBoundary": {
+    "title": "Hoppla! Etwas ist schief gelaufen.",
+    "message": "Es tut uns leid für die Unannehmlichkeiten. Bitte versuchen Sie eine der folgenden Optionen.",
+    "retryButton": "Wiederholen",
+    "homeButton": "Zur Startseite"
   }
 }

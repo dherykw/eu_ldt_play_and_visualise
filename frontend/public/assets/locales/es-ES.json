@@ -10,7 +10,7 @@
   "maps": {
     "datalayers": "Capas de datos",
     "maps_visualisation": "Visualización de mapas",
-    "plots": "Parcelas"
+    "plots": "Gráficos"
   },
   "domains": {
     "dataSources": {
@@ -220,5 +220,11 @@
     "remove": "Eliminar",
     "kanban_view": "Vista Kanban",
     "list_view": "Vista de lista"
+  },
+  "errorBoundary": {
+    "title": "¡Ups! Algo salió mal.",
+    "message": "Lo sentimos por el inconveniente. Por favor, intente una de las opciones a continuación.",
+    "retryButton": "Reintentar",
+    "homeButton": "Ir a Inicio"
   }
 }

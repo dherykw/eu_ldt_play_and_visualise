@@ -220,5 +220,11 @@
     "remove": "Remove",
     "kanban_view": "Kanban view",
     "list_view": "List view"
+  },
+  "errorBoundary": {
+    "title": "Oops! Something went wrong.",
+    "message": "We're sorry for the inconvenience. Please try one of the options below.",
+    "retryButton": "Retry",
+    "homeButton": "Go to Home"
   }
 }

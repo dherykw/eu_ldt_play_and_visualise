@@ -220,5 +220,11 @@
     "remove": "Supprimer",
     "kanban_view": "Vue Kanban",
     "list_view": "Vue de liste"
+  },
+  "errorBoundary": {
+    "title": "Oups ! Quelque chose s'est mal passé.",
+    "message": "Nous sommes désolés pour le désagrément. Veuillez essayer l'une des options ci-dessous.",
+    "retryButton": "Réessayer",
+    "homeButton": "Aller à l'accueil"
   }
 }

@@ -137,7 +137,6 @@ describe('MunicipalitiesForm Component', () => {
   });
 
   it('should display required field validation messages', async () => {
-    jest.setTimeout(10000);
     render(
       <ApiServiceContext.Provider value={mockApiService}>
         <MunicipalitiesForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />
@@ -212,7 +211,7 @@ describe('MunicipalitiesForm Component', () => {
         screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.geographicalBoundary.maxLongitude`),
       ).toHaveAccessibleDescription('common.required_field');
     });
-  });
+  }, 10000);
   it('should display unique name validation message when name is not unique', async () => {
     (useValidateUnique as jest.Mock).mockReturnValue({
       validator: jest.fn().mockResolvedValue(false), // Simulate non-unique name

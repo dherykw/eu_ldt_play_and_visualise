@@ -219,7 +219,11 @@
     "edit": "Edit",
     "remove": "Remove",
     "kanban_view": "Kanban view",
-    "list_view": "List view"
+    "list_view": "List view",
+    "add": "Add",
+    "delete": "Delete",
+    "key": "Key",
+    "value": "Value"
   },
   "errorBoundary": {
     "title": "Oops! Something went wrong.",

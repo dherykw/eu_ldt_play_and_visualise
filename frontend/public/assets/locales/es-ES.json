@@ -219,7 +219,11 @@
     "edit": "Editar",
     "remove": "Eliminar",
     "kanban_view": "Vista Kanban",
-    "list_view": "Vista de lista"
+    "list_view": "Vista de lista",
+    "key": "Clave",
+    "value": "Valor",
+    "add": "Añadir",
+    "delete": "Eliminar"
   },
   "errorBoundary": {
     "title": "¡Ups! Algo salió mal.",

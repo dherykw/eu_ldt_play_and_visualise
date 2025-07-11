@@ -219,7 +219,11 @@
     "edit": "Bearbeiten",
     "remove": "Entfernen",
     "kanban_view": "Kanban-Ansicht",
-    "list_view": "Listenansicht"
+    "list_view": "Listenansicht",
+    "key": "Schlüssel",
+    "value": "Wert",
+    "add": "Hinzufügen",
+    "delete": "Löschen"
   },
   "errorBoundary": {
     "title": "Hoppla! Etwas ist schief gelaufen.",

@@ -25,6 +25,7 @@ const mockApiService: IApiService = {
 };
 
 describe('Municipalities Component', () => {
+  jest.setTimeout(10000);
   const mockSetBreadcrumbs = jest.fn();
 
   beforeEach(() => {

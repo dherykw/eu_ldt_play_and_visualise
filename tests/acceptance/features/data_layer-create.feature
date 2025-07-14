@@ -14,8 +14,9 @@ Feature: [P&V-LAY01] Create and configure a new data layer
   @TC12648 @TC12649 @TC12650 @TC12651 @TC12652 @technician
   Scenario Outline: P&V-LAY01-<Test> - The system successfully creates a new base data layer with valid data
     Given I am logged in as technician
+    And I navigate to "Maps"
     And I navigate to "Data Layers"
-    When I click "Create new data layer" button
+    When I click "New data layer" button
     Then a form to add a new data layer is displayed
     When I fill required fields for data layer:
       | Name   | Layer Type  | Data Sources | Region | Scope |
@@ -34,54 +35,58 @@ Feature: [P&V-LAY01] Create and configure a new data layer
   @TC12653 @technician
   Scenario Outline: P&V-LAY01-FTC06 - The system displays a validation error when attempting to create a data layer with missing required fields
     Given I am logged in as technician
+    And I navigate to "Maps"
     And I navigate to "Data Layers"
-    When I click "Create new data layer" button
+    When I click "New data layer" button
     Then a form to add a new data layer is displayed
     When I fill required fields for data layer:
-      | Name   | Layer Type  | Data Sources  | Region   | Scope   |
-      | <name> | <layerType> | <dataSources> | <region> | <scope> |
+      | Name   | Data Layer Type | Data Sources  | Scope Type | Municipality   |
+      | <name> | <layerType>     | <dataSources> | Universal  | <municipality> |
     Then error message "This field is required" appear for required field
 
 
     Examples:
-      | name  | layerType | dataSources | region | scope |
-      |       | Base      | AT_DL_DS    | test   | test  |
-      | FTC06 |           | AT_DL_DS    | test   | test  |
-      | FTC06 | Base      |             | test   | test  |
-      | FTC06 | Base      | AT_DL_DS    |        | test  |
-      | FTC06 | Base      | AT_DL_DS    | test   |       |
+      | name  | layerType | dataSources | municipality |
+      |       | Base      | AT_DL_DS    | AT_DL_MUN    |
+      | FTC06 |           | AT_DL_DS    | AT_DL_MUN    |
+      | FTC06 | Base      |             | AT_DL_MUN    |
+      | FTC06 | Base      | AT_DL_DS    | AT_DL_MUN    |
+      | FTC06 | Base      | AT_DL_DS    |              |
 
   Scenario: P&V-LAY01-FTC08 - The system handles a data source error during the data layer creation process
     Given I am logged in as technician
+    And I navigate to "Maps"
     And I navigate to "Data Layers"
-    When I click "Create new data layer" button
+    When I click "New data layer" button
     Then a form to add a new data layer is displayed
     When I fill required fields for data layer:
-      | Name  | Layer Type | Data Sources | Region | Scope |
-      | FTC08 | Base       | AT_DL_DS     | test   | test  |
+      | Name  | Data Layer Type | Data Sources | Scope Type | Municipality |
+      | FTC01 | Base            | AT_DL_DS     | Universal  | AT_DL_MUN    |
     And data source is unavailable
     And I click "Save" button
     Then "A new Data layer has been added" message is displayed
 
   Scenario: P&V-LAY01-FTC09 - The system does not create a new data layer when the creation is cancelled
     Given I am logged in as technician
+    And I navigate to "Maps"
     And I navigate to "Data Layers"
-    When I click "Create new data layer" button
+    When I click "New data layer" button
     Then a form to add a new data layer is displayed
     When I fill required fields for data layer:
-      | Name  | Layer Type | Data Sources | Region | Scope |
-      | FTC09 | Base       | AT_DL_DS     | test   | test  |
+      | Name  | Data Layer Type | Data Sources | Scope Type | Municipality |
+      | FTC01 | Base            | AT_DL_DS     | Universal  | AT_DL_MUN    |
     And data source is unavailable
     And I click "Cancel" button
     Then "A new Data layer has been added" message is not displayed
 
   Scenario: P&V-LAY01-FTC10 - The system does not allow creating a data layer with an already existing name
     Given I am logged in as technician
+    And I navigate to "Maps"
     And I navigate to "Data Layers"
-    When I click "Create new data layer" button
+    When I click "New data layer" button
     Then a form to add a new data layer is displayed
     When I fill required fields for data layer:
-      | Name  | Layer Type | Data Sources | Region | Scope |
-      | FTC01 | Base       | AT_DL_DS     | test   | test  |
+      | Name  | Data Layer Type | Data Sources | Scope Type | Municipality |
+      | FTC01 | Base            | AT_DL_DS     | Universal  | AT_DL_MUN    |
     And I click "Save" button
     Then error message "Data Layer name already exists" appear for field

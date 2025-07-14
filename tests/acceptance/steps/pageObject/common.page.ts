@@ -22,7 +22,7 @@ export class CommonPage {
 
   constructor(page: Page) {
     this.page = page;
-    this.button = (name: string) => page.getByRole("button", { name });
+    this.button = (name: string) => page.getByRole("button", { name }).first();
     this.errorCode = page.getByText(/Error Code:/);
     this.menuLocator = page.getByRole("menu");
     this.toolbar = page.getByTestId("toolbar");

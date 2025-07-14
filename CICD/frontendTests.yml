@@ -25,7 +25,7 @@ jobs:
           script: |
             make save-backend-env
             docker compose -f docker-compose.yml build
-            IMAGES=$(docker-compose config | grep 'image:' | awk '{print $2}')
+            IMAGES=$(docker compose config | grep 'image:' | awk '{print $2}')
             docker save $(echo $IMAGES) -o $(System.DefaultWorkingDirectory)/docker-images.tar
             echo "Saved images:"
             echo "$IMAGES"

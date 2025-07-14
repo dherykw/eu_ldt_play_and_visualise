@@ -2,6 +2,8 @@ name: Tests-Execution-$(date:yyyyMMdd)$(rev:.r)
 
 trigger:
   - main
+strategy:
+  parallel: 3
 
 pool:
   vmImage: 'ubuntu-latest'
@@ -11,11 +13,18 @@ variables:
   - name: NODE_VERSION
     value: '22.x'
 
-
 stages:
   - stage: TestExecution
     jobs:
-      - job: RunTests
+      - job: BrowserTests
+        strategy:
+          matrix:
+            chrome:
+              BROWSER: 'chromium'
+            firefox:
+              BROWSER: 'firefox'
+            edge:
+              BROWSER: 'msedge'
         steps:
           - task: NodeTool@0
             inputs:
@@ -26,23 +35,21 @@ stages:
             inputs:
               targetType: 'inline'
               script: |
-                # Install make if not present
                 sudo apt-get update
                 sudo apt-get install -y make
-
-                # Run make init-tests
                 make save-backend-env
                 npm install --workspace=tests --legacy-peer-deps
-                # Install Playwright browsers with dependencies
-                npx playwright install --with-deps
-            displayName: 'Initialize Environment and Install Dependencies'
+                npx playwright install --with-deps $(BROWSER)
+                docker compose -f docker-compose.yml -p play-and-visualize-test-$(BROWSER) up -d
+            displayName: 'Initialize Environment for $(BROWSER)'
 
           - task: Bash@3
             inputs:
               targetType: 'inline'
               script: |
-                make acceptance-tests
-            displayName: 'Run Acceptance Tests - Playwright / Axe (Frontend)'
+                npm 
+                BROWSER=$(BROWSER) npx playwright test
+            displayName: 'Run Tests - $(BROWSER)'
 
           - task: PublishTestResults@2
             condition: always()
@@ -51,5 +58,5 @@ stages:
               testResultsFiles: '**/junit-*.xml'
               mergeTestResults: true
               failTaskOnFailedTests: true
-              testRunTitle: 'Acceptance Tests with Playwright / Axe (Frontend)'
-            displayName: 'Publish Playwright / Axe Test Results (Frontend)'
+              testRunTitle: 'Acceptance Tests - $(BROWSER)'
+            displayName: 'Publish Test Results - $(BROWSER)'

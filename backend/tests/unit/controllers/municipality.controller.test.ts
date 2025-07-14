@@ -232,13 +232,23 @@ describe('municipalityController', () => {
     ];
 
     vi.mocked(listMunicipalities).mockResolvedValue(mockMunicipalities);
+    vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+      roles: ['Admin'],
+    });
 
     const reply = {
       status: vi.fn().mockReturnThis(),
       send: vi.fn(),
     } as any;
 
-    await getAllMunicipalities({ query: {} } as any, reply);
+    const request = {
+      query: {},
+      cookies: {
+        access_token: 'mock-token',
+      },
+    } as any;
+
+    await getAllMunicipalities(request, reply);
 
     const result = mockMunicipalities.map((m) => ({
       id: m.dataValues.id,
@@ -311,12 +321,18 @@ describe('municipalityController', () => {
 
     const request: MunicipalityParams = {
       params: { id: '550e8400-e29b-41d4-a716-446655440000' },
+      cookies: {
+        access_token: 'mock-token',
+      },
     } as any;
 
     const reply = {
       status: vi.fn().mockReturnThis(),
       send: vi.fn(),
     } as any;
+    vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+      roles: ['Admin'],
+    });
 
     vi.mocked(findMunicipalityById).mockResolvedValue(mockMunicipality);
 

@@ -24,7 +24,7 @@ export async function datasourceRoutes(server: FastifyInstance) {
   server.get<FilterRoute>(
     '/dataSources',
     {
-      preHandler: [server.authorizeRoles([Roles.ADMIN])],
+      preHandler: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
       schema: {
         ...listResponseSchema,
         tags: ['DataSources'],
@@ -39,7 +39,7 @@ export async function datasourceRoutes(server: FastifyInstance) {
   server.get<DataSourceRoute>(
     '/dataSources/:dataSourceId',
     {
-      preHandler: [server.authorizeRoles([Roles.ADMIN])],
+      preHandler: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
       schema: {
         ...singleResponseSchema,
         tags: ['DataSources'],

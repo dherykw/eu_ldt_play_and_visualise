@@ -61,7 +61,10 @@ export const listDataSources = async (
       }
     }
 
-    const responses = await listDataSourcesService(filters);
+    const responses = await listDataSourcesService(
+      filters,
+      req.cookies.access_token
+    );
     return res.status(200).send(responses);
   } catch (error) {
     return res.status(500).send({
@@ -83,7 +86,10 @@ export const getDataSourceById = async (
       return res.status(400).send({ error: 'dataSourceId is required' });
     }
 
-    const response = await getDataSourceByIdService(dataSourceId);
+    const response = await getDataSourceByIdService(
+      dataSourceId,
+      req.cookies.access_token
+    );
 
     if (!response) {
       return res.status(404).send({ error: 'Data source not found' });

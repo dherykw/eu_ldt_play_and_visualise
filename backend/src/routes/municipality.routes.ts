@@ -32,7 +32,7 @@ export async function municipalitiesRoutes(server: FastifyInstance) {
   server.get<FilterRoute>(
     '/municipalities',
     {
-      preHandler: [server.authorizeRoles([Roles.ADMIN])],
+      preHandler: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
       schema: getAllMunicipalitiesSchema,
     },
     getAllMunicipalities
@@ -41,7 +41,7 @@ export async function municipalitiesRoutes(server: FastifyInstance) {
   server.get<MunicipalityRoute>(
     '/municipalities/:id',
     {
-      preHandler: [server.authorizeRoles([Roles.ADMIN])],
+      preHandler: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
       schema: getMunicipalitySchema,
     },
     getMunicipalityById

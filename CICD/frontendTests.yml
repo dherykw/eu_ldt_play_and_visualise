@@ -26,7 +26,7 @@ jobs:
           targetType: 'inline'
           script: |
             make save-backend-env
-            docker compose -f docker-compose.yml build -p play-and-visualize
+            docker compose -f docker-compose.yml -p play-and-visualize build 
             docker save - play-and-visualize_play_and_visualise_backend play-and-visualize_play_and_visualise_frontend > play_and_visualise.tar
 
         displayName: 'Build Docker Image'

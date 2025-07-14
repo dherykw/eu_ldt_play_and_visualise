@@ -39,7 +39,6 @@ jobs:
     pool:
       vmImage: 'ubuntu-latest'
     strategy:
-      parallel: 3
       matrix:
         chrome:
           BROWSER: 'chromium'

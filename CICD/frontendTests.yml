@@ -43,6 +43,7 @@ jobs:
         inputs:
           targetType: 'inline'
           script: |
+            npx bddgen
             BROWSER=$(BROWSER) npx playwright test
         displayName: 'Run Tests - $(BROWSER)'
 

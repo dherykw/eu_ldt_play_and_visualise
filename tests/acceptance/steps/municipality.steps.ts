@@ -97,3 +97,8 @@ Given(/^I create municipality for deletion tests$/, async ({ page }) => {
 Given(/^I set filter with "([^"]*)"$/, async ({}, name) => {
   await municipalityPage.setFilterWith(name);
 });
+Then(/^I create municipality "([^"]*)" connected to "([^"]*)"$/, async ({}, name:string, dataSourceName:string) => {
+  await municipalityPage.clickButton("New Municipality")
+  await municipalityPage.fillMunicipalityForm(name, false, dataSourceName);
+  await municipalityPage.clickButton("Save");
+});

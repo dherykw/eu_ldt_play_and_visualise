@@ -89,7 +89,7 @@ Then("I am logged out", async ({}) => {
   await loginPage.loginPageDisplayed();
 });
 
-Given("I am logged in as admin", async ({ page }) => {
+Given("I am logged in( as admin)( as technician)", async ({ page, $step }) => {
   await page.route(/api\/users\/cookiePolicy/, route => {
     route.fulfill({
       status: 200,
@@ -108,9 +108,12 @@ Given("I am logged in as admin", async ({ page }) => {
   });
   await page.goto(homePageUrl);
   await page.waitForLoadState("networkidle");
+  let userName = "tool1_user"
+  if($step.title.includes('admin')) userName = "tool1_admin"
+  if($step.title.includes('technician')) userName = "tool1_technician"
   if (await page.getByRole("button", { name: "Sign In" })
     .isVisible()) {
-    await loginPage.fillLoginDetails("tool1_admin");
+    await loginPage.fillLoginDetails(userName);
     await loginPage.clickButton("Sign In");
     await page.waitForLoadState("networkidle");
   }

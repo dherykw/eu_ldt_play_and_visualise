@@ -22,15 +22,15 @@ export class MunicipalityPage extends CommonPage {
       .toBeVisible();
   }
 
-  async fillMunicipalityForm(name: string, isEditing?: boolean) {
+  async fillMunicipalityForm(name: string, isEditing?: boolean, dataSourceName = "MUN_test") {
     await this.page.getByRole("textbox", { name: "Name" })
       .fill(name);
     await this.page.getByRole("textbox", { name: "Region" })
       .fill("AT_test");
-    if(!isEditing){
+    if (!isEditing) {
       await this.page.getByRole("combobox", { name: "Data Sources" })
-        .fill("MUN_test");
-      await this.page.getByRole("option", { name: "MUN_test" })
+        .fill(dataSourceName);
+      await this.page.getByRole("option", { name: dataSourceName })
         .click();
     }
     await this.page.getByRole("spinbutton", { name: "Max Latitude" })
@@ -42,8 +42,9 @@ export class MunicipalityPage extends CommonPage {
 
   async fillMunicipalityFormWithoutField(emptyFieldName: string) {
     if (emptyFieldName === "Data Sources") {
-      await this.page.getByRole("combobox", { name: "Data Sources" }).click()
-        await this.page.keyboard
+      await this.page.getByRole("combobox", { name: "Data Sources" })
+        .click();
+      await this.page.keyboard
         .press("Backspace");
     } else if (emptyFieldName.includes("Min") || emptyFieldName.includes("Max")) {
       await this.spinButtonLocator(emptyFieldName)

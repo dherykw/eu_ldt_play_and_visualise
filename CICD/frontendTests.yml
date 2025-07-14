@@ -13,50 +13,47 @@ variables:
   - name: NODE_VERSION
     value: '22.x'
 
-stages:
-  - stage: TestExecution
-    jobs:
-      - job: BrowserTests
-        strategy:
-          matrix:
-            chrome:
-              BROWSER: 'chromium'
-            firefox:
-              BROWSER: 'firefox'
-            edge:
-              BROWSER: 'msedge'
-        steps:
-          - task: NodeTool@0
-            inputs:
-              versionSpec: '$(NODE_VERSION)'
-            displayName: 'Install Node.js'
+jobs:
+  - job: BrowserTests
+    strategy:
+      matrix:
+        chrome:
+          BROWSER: 'chromium'
+        firefox:
+          BROWSER: 'firefox'
+        edge:
+          BROWSER: 'msedge'
+    steps:
+      - task: NodeTool@0
+        inputs:
+          versionSpec: '$(NODE_VERSION)'
+        displayName: 'Install Node.js'
 
-          - task: Bash@3
-            inputs:
-              targetType: 'inline'
-              script: |
-                sudo apt-get update
-                sudo apt-get install -y make
-                make save-backend-env
-                npm install --workspace=tests --legacy-peer-deps
-                npx playwright install --with-deps $(BROWSER)
-                docker compose -f docker-compose.yml -p play-and-visualize-test-$(BROWSER) up -d
-            displayName: 'Initialize Environment for $(BROWSER)'
+      - task: Bash@3
+        inputs:
+          targetType: 'inline'
+          script: |
+            sudo apt-get update
+            sudo apt-get install -y make
+            make save-backend-env
+            npm install --workspace=tests --legacy-peer-deps
+            npx playwright install --with-deps $(BROWSER)
+            docker compose -f docker-compose.yml -p play-and-visualize-test-$(BROWSER) up -d
+        displayName: 'Initialize Environment for $(BROWSER)'
 
-          - task: Bash@3
-            inputs:
-              targetType: 'inline'
-              script: |
-                npm 
-                BROWSER=$(BROWSER) npx playwright test
-            displayName: 'Run Tests - $(BROWSER)'
+      - task: Bash@3
+        inputs:
+          targetType: 'inline'
+          script: |
+            BROWSER=$(BROWSER) npx playwright test
+        displayName: 'Run Tests - $(BROWSER)'
 
-          - task: PublishTestResults@2
-            condition: always()
-            inputs:
-              testResultsFormat: 'JUnit'
-              testResultsFiles: '**/junit-*.xml'
-              mergeTestResults: true
-              failTaskOnFailedTests: true
-              testRunTitle: 'Acceptance Tests - $(BROWSER)'
-            displayName: 'Publish Test Results - $(BROWSER)'
+      - task: PublishTestResults@2
+        condition: always()
+        inputs:
+          testResultsFormat: 'JUnit'
+          testResultsFiles: '**/junit-*.xml'
+          mergeTestResults: true
+          failTaskOnFailedTests: true
+          testRunTitle: 'Acceptance Tests - $(BROWSER)'
+        displayName: 'Publish Test Results - $(BROWSER)'

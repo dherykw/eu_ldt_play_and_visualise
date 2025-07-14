@@ -3,24 +3,15 @@ name: Tests-Execution-$(date:yyyyMMdd)$(rev:.r)
 trigger:
   - main
 
-pool:
-  vmImage: 'ubuntu-latest'
-
 variables:
   - group: "TOOL1 - Acceptance Tests"
   - name: NODE_VERSION
     value: '22.x'
 
 jobs:
-  - job: BrowserTests
-    strategy:
-      matrix:
-        chrome:
-          BROWSER: 'chromium'
-        firefox:
-          BROWSER: 'firefox'
-        edge:
-          BROWSER: 'msedge'
+  - job: BuildDockerEnvironment
+    pool:
+      vmImage: 'ubuntu-latest'
     steps:
       - task: NodeTool@0
         inputs:
@@ -34,8 +25,46 @@ jobs:
             sudo apt-get update
             sudo apt-get install -y make
             make save-backend-env
+            docker compose -f docker-compose.yml build
+        displayName: 'Build Docker Environment'
+
+      - task: PublishPipelineArtifact@1
+        inputs:
+          targetPath: '$(System.DefaultWorkingDirectory)'
+          artifact: 'docker-build'
+        displayName: 'Publish Docker Build'
+
+  - job: BrowserTests
+    dependsOn: BuildDockerEnvironment
+    pool:
+      vmImage: 'ubuntu-latest'
+    strategy:
+      parallel: 3
+      matrix:
+        chrome:
+          BROWSER: 'chromium'
+        firefox:
+          BROWSER: 'firefox'
+        edge:
+          BROWSER: 'msedge'
+    steps:
+      - task: DownloadPipelineArtifact@2
+        inputs:
+          artifactName: 'docker-build'
+          targetPath: '$(System.DefaultWorkingDirectory)'
+        displayName: 'Download Docker Build'
+
+      - task: NodeTool@0
+        inputs:
+          versionSpec: '$(NODE_VERSION)'
+        displayName: 'Install Node.js'
+
+      - task: Bash@3
+        inputs:
+          targetType: 'inline'
+          script: |
             npm install --workspace=tests --legacy-peer-deps
-            npx playwright install --with-deps $(BROWSER)
+            npx playwright install --with-deps
             docker compose -f docker-compose.yml -p play-and-visualize-test-$(BROWSER) up -d
         displayName: 'Initialize Environment for $(BROWSER)'
 

@@ -7,6 +7,9 @@ variables:
   - group: "TOOL1 - Acceptance Tests"
   - name: NODE_VERSION
     value: '22.x'
+  - name: DOCKER_IMAGE_NAME
+    value: 'play-and-visualize-test'
+
 
 jobs:
   - job: BuildDockerEnvironment
@@ -26,13 +29,20 @@ jobs:
             sudo apt-get install -y make
             make save-backend-env
             docker compose -f docker-compose.yml build
-        displayName: 'Build Docker Environment'
+            docker save $(DOCKER_IMAGE_NAME) > $(DOCKER_IMAGE_NAME).tar
+        displayName: 'Build Docker Image'
+
+      - task: PublishPipelineArtifact@1
+        inputs:
+          targetPath: '$(System.DefaultWorkingDirectory)/$(DOCKER_IMAGE_NAME).tar'
+          artifact: 'docker-image'
+        displayName: 'Publish Docker Image'
 
       - task: PublishPipelineArtifact@1
         inputs:
           targetPath: '$(System.DefaultWorkingDirectory)'
-          artifact: 'docker-build'
-        displayName: 'Publish Docker Build'
+          artifact: 'workspace'
+        displayName: 'Publish Workspace'
 
   - job: BrowserTests
     dependsOn: BuildDockerEnvironment
@@ -49,9 +59,15 @@ jobs:
     steps:
       - task: DownloadPipelineArtifact@2
         inputs:
-          artifactName: 'docker-build'
+          artifactName: 'workspace'
           targetPath: '$(System.DefaultWorkingDirectory)'
-        displayName: 'Download Docker Build'
+        displayName: 'Download Workspace'
+
+      - task: DownloadPipelineArtifact@2
+        inputs:
+          artifactName: 'docker-image'
+          targetPath: '$(System.DefaultWorkingDirectory)'
+        displayName: 'Download Docker Image'
 
       - task: NodeTool@0
         inputs:
@@ -62,6 +78,8 @@ jobs:
         inputs:
           targetType: 'inline'
           script: |
+            # Load the docker image
+            docker load < $(DOCKER_IMAGE_NAME).tar
             npm install --workspace=tests --legacy-peer-deps
             npx playwright install --with-deps
             docker compose -f docker-compose.yml -p play-and-visualize-test-$(BROWSER) up -d

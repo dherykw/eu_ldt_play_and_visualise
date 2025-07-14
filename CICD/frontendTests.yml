@@ -25,21 +25,19 @@ jobs:
           script: |
             make save-backend-env
             docker compose -f docker-compose.yml build
-            docker save play_and_visualise_frontend > play_and_visualise_frontend.tar
-            docker save play_and_visualise_backend > play_and_visualise_backend.tar
+            IMAGES=$(docker-compose config | grep 'image:' | awk '{print $2}')
+            docker save $(echo $IMAGES) -o $(System.DefaultWorkingDirectory)/docker-images.tar
+            echo "Saved images:"
+            echo "$IMAGES"
+
         displayName: 'Build Docker Image'
 
       - task: PublishPipelineArtifact@1
         inputs:
-          targetPath: '$(System.DefaultWorkingDirectory)/$(DOCKER_IMAGE_NAME).tar'
-          artifact: 'docker-image'
-        displayName: 'Publish Docker Image'
+          targetPath: '$(System.DefaultWorkingDirectory)/docker-images.tar'
+          artifact: 'docker-images'
+          publishLocation: 'pipeline'
 
-      - task: PublishPipelineArtifact@1
-        inputs:
-          targetPath: '$(System.DefaultWorkingDirectory)'
-          artifact: 'workspace'
-        displayName: 'Publish Workspace'
 
   - job: BrowserTests
     dependsOn: BuildDockerEnvironment
@@ -56,15 +54,13 @@ jobs:
     steps:
       - task: DownloadPipelineArtifact@2
         inputs:
-          artifactName: 'workspace'
+          artifactName: 'docker-images'
           targetPath: '$(System.DefaultWorkingDirectory)'
-        displayName: 'Download Workspace'
 
-      - task: DownloadPipelineArtifact@2
-        inputs:
-          artifactName: 'docker-image'
-          targetPath: '$(System.DefaultWorkingDirectory)'
-        displayName: 'Download Docker Image'
+      - script: | 
+          docker load -i $(System.DefaultWorkingDirectory)/docker-images.tar
+          docker-compose up -d
+        displayName: 'Load and start services'
 
       - task: NodeTool@0
         inputs:
@@ -75,12 +71,8 @@ jobs:
         inputs:
           targetType: 'inline'
           script: |
-            # Load the docker image
-            docker load < play_and_visualise_frontend.tar
-            docker load < play_and_visualise_backend.tar
             npm install --workspace=tests --legacy-peer-deps
             npx playwright install --with-deps
-            docker compose -f docker-compose.yml -p play-and-visualize-test-$(BROWSER) up -d
         displayName: 'Initialize Environment for $(BROWSER)'
 
       - task: Bash@3

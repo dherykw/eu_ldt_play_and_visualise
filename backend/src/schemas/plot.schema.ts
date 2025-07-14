@@ -1,0 +1,152 @@
+import { FastifySchema } from 'fastify';
+
+// export const plotItemSchema = {
+//   type: 'object',
+//   properties: {
+//     id: {
+//       type: 'string',
+//       format: 'uuid',
+//       description: 'Unique identifier for the plot',
+//     },
+//     name: { type: 'string', description: 'Name of the plot' },
+//     associationType: {
+//       type: 'string',
+//       enum: ['ELEMENT', 'LAYER', 'SCENARIO'],
+//       description: 'Type of association for the plot',
+//     },
+//     plotType: {
+//       type: 'string',
+//       enum: [
+//         'BAR_DIAGRAM',
+//         'PIE_CHART',
+//         'HISTOGRAM',
+//         'SCATTERPLOT',
+//         'TIME_SERIES_PLOT',
+//       ],
+//       description: 'Type of plot',
+//     },
+//     configuration: {
+//       type: 'object',
+//       additionalProperties: { type: 'string' },
+//       description: 'Configuration settings for the plot',
+//     },
+//     dataLayerId: {
+//       type: 'string',
+//       format: 'uuid',
+//       description: 'ID of the associated data layer',
+//     },
+//   },
+// };
+
+export const plotItemSchema = {
+  type: 'object',
+  properties: {
+    id: {
+      type: 'string',
+      format: 'uuid',
+      description: 'Unique identifier for the plot',
+    },
+    name: {
+      type: 'string',
+      description: 'Name of the plot',
+    },
+    data_layer_id: {
+      type: 'string',
+      format: 'uuid',
+      description: 'ID of the associated data layer',
+    },
+    association_type: {
+      type: 'string',
+      enum: ['ELEMENT', 'LAYER', 'SCENARIO'],
+      description: 'Type of association for the plot',
+    },
+    plot_type: {
+      type: 'string',
+      enum: [
+        'BAR_DIAGRAM',
+        'PIE_CHART',
+        'HISTOGRAM',
+        'SCATTERPLOT',
+        'TIME_SERIES_PLOT',
+      ],
+      description: 'Type of plot',
+    },
+    owner_id: {
+      type: 'string',
+      format: 'uuid',
+      description: 'ID of the plot owner',
+    },
+    configuration: {
+      type: 'object',
+      additionalProperties: { type: 'string' },
+      description: 'Configuration settings for the plot',
+    },
+  },
+};
+
+export const errorResponseSchema = {
+  type: 'object',
+  properties: {
+    error: { type: 'string' },
+    details: { type: 'string' },
+    message: { type: 'string' },
+  },
+  required: ['error'],
+};
+
+export const createPlotSchema: FastifySchema = {
+  tags: ['Plots'],
+  summary: 'Create a new plot for a data layer',
+  description: 'Creates a new plot associated with a specific data layer.',
+  body: {
+    type: 'object',
+    required: ['name', 'associationType', 'plotType', 'configuration'],
+    properties: {
+      name: {
+        type: 'string',
+        maxLength: 50,
+        minLength: 1,
+        description: 'Name of the plot',
+      },
+      associationType: {
+        type: 'string',
+        enum: ['ELEMENT', 'LAYER', 'SCENARIO'],
+        description: 'Type of association for the plot',
+      },
+      plotType: {
+        type: 'string',
+        enum: [
+          'BAR_DIAGRAM',
+          'PIE_CHART',
+          'HISTOGRAM',
+          'SCATTERPLOT',
+          'TIME_SERIES_PLOT',
+        ],
+        description: 'Type of plot to create',
+      },
+      configuration: {
+        type: 'object',
+        additionalProperties: {
+          type: 'string',
+        },
+        description: 'Configuration settings for the plot',
+      },
+    },
+  },
+  params: {
+    type: 'object',
+    properties: {
+      dataLayerId: {
+        type: 'string',
+        format: 'uuid',
+        description: 'ID of the data layer to associate with the plot',
+      },
+    },
+    required: ['dataLayerId'],
+  },
+  response: {
+    201: plotItemSchema,
+    400: errorResponseSchema,
+    500: errorResponseSchema,
+  },
+};

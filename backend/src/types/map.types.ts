@@ -1,0 +1,46 @@
+import { Map } from '@models/map.model';
+import { RouteGenericInterface } from 'fastify';
+
+export enum MapScope {
+  PRIVATE = 'PRIVATE',
+  RESTRICTED = 'RESTRICTED',
+  PUBLIC = 'PUBLIC',
+}
+
+export interface Configuration {
+  [key: string]: string;
+}
+
+export interface MapLayersPlots {
+  id: string;
+  configuration: Configuration;
+}
+
+export interface MapBody {
+  name: string;
+  scope: MapScope;
+  description: string;
+  data: string;
+  layers: MapLayersPlots[];
+  plots: MapLayersPlots[];
+}
+
+export interface MapParams {
+  mapId: string;
+}
+
+export interface MapRoute extends RouteGenericInterface {
+  Body: MapBody;
+  Params: MapParams;
+}
+
+export interface DataLayePlotMap {
+  id: string;
+  name: string;
+  configuration: Configuration;
+}
+
+export interface MapWithDataLayerPlot extends Map {
+  DataLayers: DataLayePlotMap;
+  Plots: DataLayePlotMap;
+}

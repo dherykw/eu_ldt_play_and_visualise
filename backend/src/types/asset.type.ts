@@ -15,6 +15,7 @@ export enum AssetsType {
   MUNICIPALITY = 'Municipality',
   DATASOURCE = 'DataSource',
   DATALAYER = 'DataLayer',
+  MAP = 'Map',
 }
 
 export type RelationConfig = {

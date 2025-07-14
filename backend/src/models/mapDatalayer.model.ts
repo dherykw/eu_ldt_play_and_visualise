@@ -6,7 +6,6 @@ const { DataTypes } = SequelizePkg;
 interface MapDatalayerAttributes {
   map_id: string;
   datalayer_id: string;
-  display_order: number;
 }
 
 interface MapDatalayerCreationAttributes
@@ -20,8 +19,6 @@ export class MapDatalayer
 
   public datalayer_id!: string;
 
-  public display_order!: number;
-
   static initialize(sequelize: SequelizePkg.Sequelize) {
     MapDatalayer.init(
       {
@@ -33,10 +30,6 @@ export class MapDatalayer
         datalayer_id: {
           type: DataTypes.UUID,
           primaryKey: true,
-          allowNull: false,
-        },
-        display_order: {
-          type: DataTypes.INTEGER,
           allowNull: false,
         },
       },

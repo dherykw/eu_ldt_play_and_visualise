@@ -41,6 +41,13 @@ function isMunicipalityBodyValid(body: MunicipalityBody): boolean {
 }
 
 function createResponse(municipality: any) {
+  const dataSources = (municipality.dataValues.DataSources ?? []).map(
+    (datasource: any) => ({
+      id: datasource.id,
+      name: datasource.name,
+    })
+  );
+
   return {
     id: municipality.dataValues.id,
     name: municipality.dataValues.name,
@@ -51,7 +58,7 @@ function createResponse(municipality: any) {
       maxLatitude: municipality.dataValues.maxLatitude,
       maxLongitude: municipality.dataValues.maxLongitude,
     },
-    dataSources: municipality.dataValues.DataSources ?? [],
+    dataSources,
   };
 }
 
@@ -113,18 +120,9 @@ export const getAllMunicipalities = async (
 
     const municipalities = await listMunicipalities(filters);
 
-    const response = municipalities.map((municipality) => ({
-      id: municipality.dataValues.id,
-      name: municipality.dataValues.name,
-      region: municipality.dataValues.region,
-      geographicalBoundary: {
-        minLatitude: municipality.dataValues.minLatitude,
-        minLongitude: municipality.dataValues.minLongitude,
-        maxLatitude: municipality.dataValues.maxLatitude,
-        maxLongitude: municipality.dataValues.maxLongitude,
-      },
-      dataSources: municipality.dataValues.DataSources || [],
-    }));
+    const response = municipalities.map((municipality) =>
+      createResponse(municipality)
+    );
 
     return reply.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send(response);
   } catch (error) {

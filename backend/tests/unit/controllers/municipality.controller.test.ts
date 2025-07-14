@@ -214,7 +214,12 @@ describe('municipalityController', () => {
           minLongitude: 20,
           maxLatitude: 30,
           maxLongitude: 40,
-          DataSources: ['Source1'],
+          DataSources: [
+            {
+              id: 'Source1',
+              name: 'Prueba1',
+            },
+          ],
         },
       },
       {
@@ -226,7 +231,16 @@ describe('municipalityController', () => {
           minLongitude: 21,
           maxLatitude: 31,
           maxLongitude: 41,
-          DataSources: ['Source2', 'Source3'],
+          DataSources: [
+            {
+              id: 'Source3',
+              name: 'Prueba3',
+            },
+            {
+              id: 'Source2',
+              name: 'Prueba2',
+            },
+          ],
         },
       },
     ];
@@ -305,7 +319,16 @@ describe('municipalityController', () => {
         minLongitude: 20,
         maxLatitude: 30,
         maxLongitude: 40,
-        DataSources: ['Source1', 'Source2'],
+        DataSources: [
+          {
+            id: 'Source1',
+            name: 'Prueba1',
+          },
+          {
+            id: 'Source2',
+            name: 'Prueba2',
+          },
+        ],
       },
     };
 

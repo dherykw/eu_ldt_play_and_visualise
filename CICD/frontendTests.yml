@@ -7,8 +7,6 @@ variables:
   - group: "TOOL1 - Acceptance Tests"
   - name: NODE_VERSION
     value: '22.x'
-  - name: DOCKER_IMAGE_NAME
-    value: 'play-and-visualize-test'
 
 
 jobs:
@@ -25,11 +23,10 @@ jobs:
         inputs:
           targetType: 'inline'
           script: |
-            sudo apt-get update
-            sudo apt-get install -y make
             make save-backend-env
             docker compose -f docker-compose.yml build
-            docker save $(DOCKER_IMAGE_NAME) > $(DOCKER_IMAGE_NAME).tar
+            docker save play_and_visualise_frontend > play_and_visualise_frontend.tar
+            docker save play_and_visualise_backend > play_and_visualise_backend.tar
         displayName: 'Build Docker Image'
 
       - task: PublishPipelineArtifact@1
@@ -79,7 +76,8 @@ jobs:
           targetType: 'inline'
           script: |
             # Load the docker image
-            docker load < $(DOCKER_IMAGE_NAME).tar
+            docker load < play_and_visualise_frontend.tar
+            docker load < play_and_visualise_backend.tar
             npm install --workspace=tests --legacy-peer-deps
             npx playwright install --with-deps
             docker compose -f docker-compose.yml -p play-and-visualize-test-$(BROWSER) up -d

@@ -8,6 +8,7 @@ vi.mock('../../../src/providers/provider-resolver.js');
 vi.stubGlobal('fetch', vi.fn());
 
 describe('ToolsService', () => {
+  const MOCK_ACCESS_TOKEN = `mock_access_token_${Date.now()}`;
   let toolsService: ToolsService;
   let mockRequest: Partial<FastifyRequest>;
 
@@ -30,10 +31,10 @@ describe('ToolsService', () => {
         silent: vi.fn().mockReturnValue(false),
       },
       cookies: {
-        access_token: 'mock_access_token',
+        access_token: MOCK_ACCESS_TOKEN,
       },
       headers: {
-        cookie: 'access_token=mock_access_token; id_token=mock_id_token',
+        cookie: `access_token=${MOCK_ACCESS_TOKEN}; id_token=mock_id_token`,
       },
     };
   });
@@ -95,7 +96,7 @@ describe('ToolsService', () => {
       expect(fetch).toHaveBeenCalledWith('http://mock-tools-api.com', {
         method: 'GET',
         headers: {
-          Authorization: 'Bearer mock_access_token',
+          Authorization: `Bearer ${MOCK_ACCESS_TOKEN}`,
           'Content-Type': 'application/json',
         },
       });

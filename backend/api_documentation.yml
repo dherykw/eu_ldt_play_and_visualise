@@ -1769,9 +1769,13 @@ paths:
                 format: uuid
                 description: Owner ID
               dataSource:
-                type: string
-                format: uuid
-                description: Data source ID
+                id:
+                  type: string
+                  format: uuid
+                  description: Data source ID
+                name:
+                  type: string
+                  description: Name of the data source
               scope:
                 type: object
                 properties:
@@ -1787,9 +1791,13 @@ paths:
                       - PRIVATE
                     description: Type of the scope
                   municipality:
-                    type: string
-                    format: uuid
-                    description: Municipality ID
+                    id:
+                      type: string
+                      format: uuid
+                      description: Municipality ID
+                    name:
+                      type: string
+                      description: Name of the municipality
               type:
                 type: string
                 enum:
@@ -1862,9 +1870,13 @@ paths:
                   format: uuid
                   description: Owner ID
                 dataSource:
-                  type: string
-                  format: uuid
-                  description: Data source ID
+                  id:
+                    type: string
+                    format: uuid
+                    description: Data source ID
+                  name:
+                    type: string
+                    description: Name of the data source
                 scope:
                   type: object
                   properties:
@@ -1880,9 +1892,13 @@ paths:
                         - PRIVATE
                       description: Type of the scope
                     municipality:
-                      type: string
-                      format: uuid
-                      description: Municipality ID
+                      id:
+                        type: string
+                        format: uuid
+                        description: Municipality ID
+                      name:
+                        type: string
+                        description: Name of the municipality
                 type:
                   type: string
                   enum:
@@ -1956,9 +1972,13 @@ paths:
                 format: uuid
                 description: Owner ID
               dataSource:
-                type: string
-                format: uuid
-                description: Data source ID
+                id:
+                  type: string
+                  format: uuid
+                  description: Data source ID
+                name:
+                  type: string
+                  description: Name of the data source
               scope:
                 type: object
                 properties:
@@ -1974,9 +1994,13 @@ paths:
                       - PRIVATE
                     description: Type of the scope
                   municipality:
-                    type: string
-                    format: uuid
-                    description: Municipality ID
+                    id:
+                      type: string
+                      format: uuid
+                      description: Municipality ID
+                    name:
+                      type: string
+                      description: Name of the municipality
               type:
                 type: string
                 enum:
@@ -2097,9 +2121,13 @@ paths:
                 format: uuid
                 description: Owner ID
               dataSource:
-                type: string
-                format: uuid
-                description: Data source ID
+                id:
+                  type: string
+                  format: uuid
+                  description: Data source ID
+                name:
+                  type: string
+                  description: Name of the data source
               scope:
                 type: object
                 properties:
@@ -2115,9 +2143,13 @@ paths:
                       - PRIVATE
                     description: Type of the scope
                   municipality:
-                    type: string
-                    format: uuid
-                    description: Municipality ID
+                    id:
+                      type: string
+                      format: uuid
+                      description: Municipality ID
+                    name:
+                      type: string
+                      description: Name of the municipality
               type:
                 type: string
                 enum:
@@ -2250,9 +2282,13 @@ paths:
                   format: uuid
                   description: Owner ID
                 dataSource:
-                  type: string
-                  format: uuid
-                  description: Data source ID
+                  id:
+                    type: string
+                    format: uuid
+                    description: Data source ID
+                  name:
+                    type: string
+                    description: Name of the data source
                 scope:
                   type: object
                   properties:
@@ -2268,9 +2304,13 @@ paths:
                         - PRIVATE
                       description: Type of the scope
                     municipality:
-                      type: string
-                      format: uuid
-                      description: Municipality ID
+                      id:
+                        type: string
+                        format: uuid
+                        description: Municipality ID
+                      name:
+                        type: string
+                        description: Name of the municipality
                 type:
                   type: string
                   enum:
@@ -2319,9 +2359,13 @@ paths:
                   format: uuid
                   description: Owner ID
                 dataSource:
-                  type: string
-                  format: uuid
-                  description: Data source ID
+                  id:
+                    type: string
+                    format: uuid
+                    description: Data source ID
+                  name:
+                    type: string
+                    description: Name of the data source
                 scope:
                   type: object
                   properties:
@@ -2337,9 +2381,13 @@ paths:
                         - PRIVATE
                       description: Type of the scope
                     municipality:
-                      type: string
-                      format: uuid
-                      description: Municipality ID
+                      id:
+                        type: string
+                        format: uuid
+                        description: Municipality ID
+                      name:
+                        type: string
+                        description: Name of the municipality
                 type:
                   type: string
                   enum:

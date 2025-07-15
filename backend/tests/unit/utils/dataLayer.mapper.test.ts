@@ -1,8 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  toDataLayerResponse,
-  toDataLayerListResponse,
-} from '../../../src/utils/datalayer.mapper';
+import { toDataLayerResponse } from '../../../src/utils/datalayer.mapper';
 
 describe('datalayer.mapper', () => {
   describe('toDataLayerResponse', () => {
@@ -23,17 +20,40 @@ describe('datalayer.mapper', () => {
           municipality_id: 'muni-001',
         },
       };
+      const mockDatasource = {
+        dataValues: {
+          id: 'ds-789',
+          name: 'MyDataSourceName',
+        },
+      };
+      const mockMunicipality = {
+        dataValues: {
+          id: 'muni-001',
+          name: 'Mun1',
+        },
+      };
 
-      const result = toDataLayerResponse(mockDataLayer, mockScope);
+      const result = toDataLayerResponse(
+        mockDataLayer,
+        mockScope,
+        mockDatasource,
+        mockMunicipality
+      );
 
       expect(result).toEqual({
         id: 'dl-123',
         name: 'Test DataLayer',
         owner: 'owner-456',
-        dataSource: 'ds-789',
+        dataSource: {
+          id: 'ds-789',
+          name: 'MyDataSourceName',
+        },
         scope: {
           type: 'Municipality',
-          municipality: 'muni-001',
+          municipality: {
+            id: 'muni-001',
+            name: 'Mun1',
+          },
         },
         type: 'Vector',
         configuration: { key: 'value' },
@@ -61,24 +81,38 @@ describe('datalayer.mapper', () => {
       };
       const mockDatasource = {
         dataValues: {
+          id: 'ds-789',
           name: 'MyDataSourceName',
         },
       };
+      const mockMunicipality = {
+        dataValues: {
+          id: 'muni-001',
+          name: 'Mun1',
+        },
+      };
 
-      const result = toDataLayerListResponse(
+      const result = toDataLayerResponse(
         mockDataLayer,
         mockScope,
-        mockDatasource
+        mockDatasource,
+        mockMunicipality
       );
 
       expect(result).toEqual({
         id: 'dl-123',
         name: 'Test DataLayer',
         owner: 'owner-456',
-        dataSource: 'MyDataSourceName', // Verify this comes from datasource.name
+        dataSource: {
+          id: 'ds-789',
+          name: 'MyDataSourceName',
+        },
         scope: {
           type: 'Municipality',
-          municipality: 'muni-001',
+          municipality: {
+            id: 'muni-001',
+            name: 'Mun1',
+          },
         },
         type: 'Vector',
         configuration: { key: 'value' },

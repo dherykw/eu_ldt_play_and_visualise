@@ -55,6 +55,7 @@ export class DatalayerScope
     DatalayerScope.belongsTo(models.Municipality, {
       foreignKey: 'municipality_id',
       targetKey: 'id',
+      as: 'municipality',
     });
   }
 }

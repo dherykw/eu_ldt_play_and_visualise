@@ -1,6 +1,7 @@
 import { DataLayer } from '@models/dataLayer.model.js';
 import { col, fn, Op, where } from 'sequelize';
 import { DataSource } from '@models/dataSource.model.js';
+import { Municipality } from '@models/municipality.model.js';
 import { DatalayerScope } from '../models/dataLayerScope.model.js';
 import {
   AssetsType,
@@ -8,17 +9,17 @@ import {
   RelationType,
 } from '../types/asset.type.js';
 import { DataLayerBody } from '../types/dataLayer.types.js';
-import { DataLayerWithScope } from '../types/dataLayerScope.type.js';
+import {
+  DataLayerWithScope,
+  DataLayerWithScopeMunicipality,
+} from '../types/dataLayerScope.type.js';
 import {
   createAssetHandler,
   deleteAssetHandler,
   updateAssetHandler,
 } from '../utils/assetHelper.js';
 import { buildQuery } from '../utils/buildQueryFilter.js';
-import {
-  toDataLayerListResponse,
-  toDataLayerResponse,
-} from '../utils/datalayer.mapper.js';
+import { toDataLayerResponse } from '../utils/datalayer.mapper.js';
 import { insertAsset, updateAssetWithLineage } from './asset.service.js';
 
 export async function createDataLayerService(
@@ -48,6 +49,9 @@ export async function createDataLayerService(
       { transaction }
     );
 
+    const dataSource = await DataSource.findByPk(body.dataSource);
+    const municipality = await Municipality.findByPk(body.scope.municipality);
+
     const relationConfigs: RelationConfig[] = [
       { relationName: 'datasource_id', relationType: RelationType.PARENT },
     ];
@@ -65,7 +69,7 @@ export async function createDataLayerService(
 
     await transaction.commit();
 
-    return toDataLayerResponse(dataLayer, scope);
+    return toDataLayerResponse(dataLayer, scope, dataSource, municipality);
   } catch (error) {
     await transaction.rollback();
     throw error;
@@ -78,14 +82,34 @@ export async function getDataLayerByIdService(dataLayerId: string) {
   }
 
   const dataLayer = (await DataLayer.findByPk(dataLayerId, {
-    include: [{ model: DatalayerScope, as: 'scope' }],
-  })) as DataLayerWithScope;
+    include: [
+      {
+        model: DatalayerScope,
+        as: 'scope',
+        include: [
+          {
+            model: Municipality,
+            as: 'municipality',
+          },
+        ],
+      },
+      {
+        model: DataSource,
+        as: 'datasource',
+      },
+    ],
+  })) as DataLayerWithScopeMunicipality;
 
   if (!dataLayer) {
     return null;
   }
 
-  return toDataLayerResponse(dataLayer, dataLayer.scope);
+  return toDataLayerResponse(
+    dataLayer,
+    dataLayer.scope,
+    dataLayer.datasource,
+    dataLayer.scope.municipality
+  );
 }
 
 export async function listDataLayersService(filters: any) {
@@ -97,20 +121,31 @@ export async function listDataLayersService(filters: any) {
       {
         model: DatalayerScope,
         as: 'scope',
+        include: [
+          {
+            model: Municipality,
+            as: 'municipality',
+          },
+        ],
       },
       {
         model: DataSource,
         as: 'datasource',
       },
     ],
-  })) as DataLayerWithScope[];
+  })) as DataLayerWithScopeMunicipality[];
 
   if (!dataLayers || dataLayers.length === 0) {
     return [];
   }
 
   return dataLayers.map((dataLayer) =>
-    toDataLayerListResponse(dataLayer, dataLayer.scope, dataLayer.datasource)
+    toDataLayerResponse(
+      dataLayer,
+      dataLayer.scope,
+      dataLayer.datasource,
+      dataLayer.scope.municipality
+    )
   );
 }
 

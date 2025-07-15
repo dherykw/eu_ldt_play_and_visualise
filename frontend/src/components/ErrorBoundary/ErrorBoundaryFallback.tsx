@@ -41,11 +41,8 @@ function ErrorBoundaryFallback() {
           alt="Logo"
           style={{ width: '205px', height: '56px', marginBottom: '30px' }}
         />
-        <Typography variant="h5" component="h3" gutterBottom>
+        <Typography variant="h5" component="h2" gutterBottom>
           {t('errorBoundary.title')}
-        </Typography>
-        <Typography variant="h4" component="h2" gutterBottom>
-          {t('errorBoundary.message')}
         </Typography>
         <Typography
           variant="body1"

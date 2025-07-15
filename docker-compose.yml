@@ -16,6 +16,7 @@ services:
       dockerfile: Dockerfile
     container_name: play_and_visualise_backend
     env_file: ./backend/.env
+    image: play_and_visualise_backend
     depends_on:
       - postgres
     ports:
@@ -26,6 +27,7 @@ services:
       context: ./frontend
       dockerfile: Dockerfile
     container_name: play_and_visualise_frontend
+    image: play_and_visualise_frontend
     ports:
       - "8080:8080"
     depends_on:

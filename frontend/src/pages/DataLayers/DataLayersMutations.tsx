@@ -1,7 +1,7 @@
 import React from 'react';
-import { DataLayersFormAdapter, DataLayersFormData as DSFormData } from './DataLayersForm';
+import { DataLayersFormAdapter } from './DataLayersForm';
 import Mutations from '../../components/Forms/Mutations';
-import { DataLayerModel } from '../../models/dataLayers.model';
+import { DataLayerModel, DataLayersFormData as DSFormData } from '../../models/dataLayers.model';
 
 interface DataLayersMutationsProps {
   recordToManage?: DataLayerModel;

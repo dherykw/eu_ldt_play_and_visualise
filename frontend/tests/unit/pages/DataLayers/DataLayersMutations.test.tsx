@@ -75,10 +75,10 @@ describe('DataLayersMutations Component', () => {
       id: '1',
       name: 'Test DataLayer',
       owner: 'test-owner-id',
-      dataSource: 'test-datasource-id',
+      dataSource: { id: 'test-datasource-id', name: 'Test DataSource' },
       scope: {
         type: 'UNIVERSAL',
-        municipality: 'test-municipality-id',
+        municipality: { id: 'test-municipality-id', name: 'Test Municipality' },
       },
       type: 'BASE',
       configuration: {},

@@ -97,7 +97,7 @@ describe('ToolsMenu', () => {
     const appA1ListItem = screen.getByText('App A1').closest('a');
     const appA1Icon = appA1ListItem?.querySelector('img');
     expect(appA1Icon).toBeInTheDocument();
-    expect(appA1Icon).toHaveAttribute('src', `data:image/svg+xml;base64,${MOCK_SVG_ICON_BASE64}`);
+    expect(appA1Icon).toHaveAttribute('src', MOCK_SVG_ICON_BASE64);
     expect(appA1Icon).toHaveAttribute('alt', 'App A1');
 
     const appA2ListItem = screen.getByText('App A2').closest('a');

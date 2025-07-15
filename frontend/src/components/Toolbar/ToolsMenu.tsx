@@ -58,12 +58,7 @@ function ApplicationLink({ app }: { app: Tool }) {
     >
       <ListItemIcon sx={appIconSx}>
         {app.icon ? (
-          <Box
-            component="img"
-            src={`data:image/svg+xml;base64,${app.icon}`}
-            alt={app.name}
-            sx={{ width: 24, height: 24 }}
-          />
+          <Box component="img" src={app.icon} alt={app.name} sx={{ width: 24, height: 24 }} />
         ) : (
           <AppsIcon />
         )}

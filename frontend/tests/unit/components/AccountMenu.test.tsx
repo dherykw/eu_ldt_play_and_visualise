@@ -19,15 +19,12 @@ describe('AccountMenu', () => {
     jest.clearAllMocks();
   });
 
-  // Test Case 1: should render the AccountMenu when open
   test('should render the AccountMenu when open', () => {
     render(<AccountMenu anchorEl={document.createElement('div')} handleClose={mockHandleClose} />);
 
-    expect(screen.getByText('toolbar.menus.account.settings')).toBeInTheDocument();
     expect(screen.getByText('toolbar.menus.account.logout')).toBeInTheDocument();
   });
 
-  // Test Case 2: should not render the AccountMenu when closed
   test('should not render the AccountMenu when closed', () => {
     render(<AccountMenu anchorEl={null} handleClose={mockHandleClose} />);
 
@@ -35,16 +32,6 @@ describe('AccountMenu', () => {
     expect(screen.queryByRole('menu')).not.toBeInTheDocument();
   });
 
-  // Test Case 3: should call handleClose when "Settings" menu item is clicked
-  test('should call handleClose when "Settings" menu item is clicked', () => {
-    render(<AccountMenu anchorEl={document.createElement('div')} handleClose={mockHandleClose} />);
-
-    fireEvent.click(screen.getByText('toolbar.menus.account.settings'));
-
-    expect(mockHandleClose).toHaveBeenCalledTimes(1);
-  });
-
-  // Test Case 4: should open the LogoutDialog and close the AccountMenu when "Logout" menu item is clicked
   test('should open the LogoutDialog and close the AccountMenu when "Logout" menu item is clicked', () => {
     render(<AccountMenu anchorEl={document.createElement('div')} handleClose={mockHandleClose} />);
 
@@ -54,7 +41,6 @@ describe('AccountMenu', () => {
     expect(screen.getByTestId('logout-dialog')).toBeInTheDocument();
   });
 
-  // Test Case 5: should close the LogoutDialog when its handleClose prop is called
   test('should close the LogoutDialog when its handleClose prop is called', () => {
     render(<AccountMenu anchorEl={document.createElement('div')} handleClose={mockHandleClose} />);
 

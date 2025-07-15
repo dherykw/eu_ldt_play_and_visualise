@@ -3,7 +3,7 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import ToolsMenu, { ToolsMenuProps } from '../../../../src/components/Toolbar/ToolsMenu';
 
-const MOCK_SVG_ICON_BASE64 = 'MOCK_SVG_ICON_BASE64';
+const MOCK_SVG_ICON_BASE64 = `MOCK_SVG_ICON_BASE64_${Date.now()}`;
 
 describe('ToolsMenu', () => {
   const mockToolsData: ToolsMenuProps['toolsData'] = {

@@ -115,3 +115,6 @@ Given("I am logged in as admin", async ({ page }) => {
     await page.waitForLoadState("networkidle");
   }
 });
+Then('I should( not) see Tool menu button',  async ({ $step }) => {
+  await loginPage.checkToolsButtonVisibility(!$step.title.includes(' not'))
+});

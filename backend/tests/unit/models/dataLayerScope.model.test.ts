@@ -83,6 +83,7 @@ describe('DatalayerScope Model', () => {
       expect(belongsToSpy).toHaveBeenCalledWith(mockModels.Municipality, {
         foreignKey: 'municipality_id',
         targetKey: 'id',
+        as: 'municipality',
       });
     });
   });

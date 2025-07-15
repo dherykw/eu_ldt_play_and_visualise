@@ -28,7 +28,7 @@ jobs:
             make save-backend-env
             docker compose -f docker-compose.yml build 
             docker images
-            docker save - euldtplayandvisualise-play_and_visualise_backend euldtplayandvisualise-play_and_visualise_frontend > play_and_visualise.tar
+            docker save - s-play_and_visualise_backend s-play_and_visualise_frontend > play_and_visualise.tar
 
         displayName: 'Build Docker Image'
 

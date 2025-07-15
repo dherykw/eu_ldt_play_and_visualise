@@ -3,12 +3,7 @@ import { Accordion, AccordionSummary, Box, Typography } from '@mui/material';
 import React, { useContext, useEffect } from 'react';
 import { Control, SubmitHandler, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import {
-  ConfigurationModel,
-  DataLayerModel,
-  DataLayerType,
-  ScopeType,
-} from '../../models/dataLayers.model';
+import { DataLayerModel, DataLayersFormData } from '../../models/dataLayers.model';
 import { IApiService } from '../../services/api/IApiService';
 import { ApiServiceContext } from '../../context/ApiServiceContext';
 import { useValidateUnique } from '../../hooks/useValidateUnique';
@@ -17,19 +12,8 @@ import PVTextField from '../../components/Forms/PVTextField';
 import FormButtons from '../../components/Forms/FormButtons';
 import { FormComponentRenderProps } from '../../components/Forms/FormManager';
 import PVSelect from '../../components/Forms/PVSelect';
+import { getIdFromObjectOrString } from '../../components/Forms/utils/formUtils';
 import '../../assets/styles/components.scss';
-
-export interface DataLayersFormData {
-  name: string;
-  owner: string;
-  dataSource: string;
-  scope: {
-    type: ScopeType;
-    municipality: string;
-  };
-  type: DataLayerType;
-  configuration: ConfigurationModel;
-}
 
 interface DataLayersFormProps {
   initialData?: Partial<DataLayersFormData>;
@@ -70,10 +54,10 @@ function DataLayersForm({
     mode: 'onBlur',
     defaultValues: {
       name: initialData?.name || '',
-      dataSource: initialData?.dataSource || '',
+      dataSource: getIdFromObjectOrString(initialData?.dataSource),
       scope: {
         type: initialData?.scope?.type || 'UNIVERSAL',
-        municipality: initialData?.scope?.municipality || '',
+        municipality: getIdFromObjectOrString(initialData?.scope?.municipality),
       },
       type: initialData?.type || 'BASE',
       configuration: initialData?.configuration || {},
@@ -92,10 +76,10 @@ function DataLayersForm({
   useEffect(() => {
     reset({
       name: initialData?.name || '',
-      dataSource: initialData?.dataSource || '',
+      dataSource: getIdFromObjectOrString(initialData?.dataSource),
       scope: {
         type: initialData?.scope?.type || 'UNIVERSAL',
-        municipality: initialData?.scope?.municipality || '',
+        municipality: getIdFromObjectOrString(initialData?.scope?.municipality),
       },
       type: initialData?.type || 'BASE',
       configuration: initialData?.configuration || {},

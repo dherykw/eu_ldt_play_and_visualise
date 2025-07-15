@@ -27,7 +27,14 @@ export async function registerPlugins(server: FastifyInstance) {
   });
 
   // Swagger
-  await server.register(import('@fastify/swagger'));
+  await server.register(import('@fastify/swagger'), {
+    swagger: {
+      info: {
+        title: '@fastify/swagger',
+        version: '0.0.0',
+      },
+    },
+  });
   await server.register(import('@fastify/swagger-ui'), {
     routePrefix: '/api/docs',
   });

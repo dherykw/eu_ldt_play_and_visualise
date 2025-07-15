@@ -1,7 +1,7 @@
 swagger: '2.0'
 info:
-  version: 9.5.0
   title: '@fastify/swagger'
+  version: 0.0.0
 definitions: {}
 paths:
   /api/getUser:

@@ -1,7 +1,15 @@
-import { createPlot } from '@controllers/plot.controller';
-import { createPlotSchema } from '@schemas/plot.schema';
+import {
+  createPlot,
+  listPlotById,
+  listPlots,
+} from '@controllers/plot.controller';
+import {
+  createPlotSchema,
+  listPlotByIdSchema,
+  listPlotsSchema,
+} from '@schemas/plot.schema';
 import { FastifyInstance } from 'fastify';
-import { PlotRoute } from '../types/plots.type';
+import { PlotListRoute, PlotRoute } from '../types/plots.type';
 
 export async function plotRoutes(server: FastifyInstance) {
   server.post<PlotRoute>(
@@ -11,5 +19,23 @@ export async function plotRoutes(server: FastifyInstance) {
       schema: createPlotSchema,
     },
     createPlot
+  );
+
+  server.get<PlotListRoute>(
+    '/dataLayers/:dataLayerId/plots',
+    {
+      preHandler: [server.authorizeRoles(['Technician', 'Administrator'])],
+      schema: listPlotsSchema,
+    },
+    listPlots
+  );
+
+  server.get<PlotRoute>(
+    '/dataLayers/:dataLayerId/plots/:plotId',
+    {
+      preHandler: [server.authorizeRoles(['Technician', 'Administrator'])],
+      schema: listPlotByIdSchema,
+    },
+    listPlotById
   );
 }

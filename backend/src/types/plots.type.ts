@@ -1,17 +1,3 @@
-// {
-//  "name": "string",
-//  "associationType": "ELEMENT" | "LAYER" | "SCENARIO",
-//  "plotType": "BAR_DIAGRAM" | "PIE_CHART" | "HISTOGRAM" |
-// "SCATTERPLOT" | "TIME_SERIES_PLOT",
-//  "owner": "UUID",
-//  "configuration": {
-//  "key": "value",
-//  "key": "value",
-//  "key": "value",
-//  "key": "value"
-//  }
-// }
-
 import { RouteGenericInterface } from 'fastify';
 
 export enum PlotAssociationType {
@@ -46,4 +32,11 @@ export interface PlotParams {
 export interface PlotRoute extends RouteGenericInterface {
   Body: PlotBody;
   Params: PlotParams;
+}
+
+export interface PlotListRoute extends RouteGenericInterface {
+  Params: PlotParams;
+  Querystring: {
+    filters?: string;
+  };
 }

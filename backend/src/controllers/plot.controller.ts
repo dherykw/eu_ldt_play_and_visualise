@@ -1,8 +1,12 @@
-import { createPlotService } from '@services/plot.service';
+import {
+  createPlotService,
+  listPlotByIdService,
+  listPlotsService,
+} from '@services/plot.service';
 import { FastifyReply, FastifyRequest } from 'fastify';
 import { constants as HTTP_CONSTANTS } from 'http2';
 import { authProvider } from '../providers/provider-resolver';
-import { PlotBody, PlotParams } from '../types/plots.type';
+import { PlotBody, PlotListRoute, PlotParams } from '../types/plots.type';
 import { sanitizeResponse } from '../utils/sanitizeResponse';
 
 export const createPlot = async (
@@ -35,6 +39,79 @@ export const createPlot = async (
       error instanceof Error ? error.message : 'Unknown error';
     return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
       error: 'Error creating plot',
+      details: errorMessage,
+    });
+  }
+};
+
+export const listPlots = async (
+  req: FastifyRequest<PlotListRoute>,
+  res: FastifyReply
+): Promise<void> => {
+  try {
+    const { dataLayerId } = req.params;
+    if (!dataLayerId) {
+      return res
+        .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
+        .send({ error: 'dataLayerId is required' });
+    }
+
+    let filters: any[] = [];
+
+    if (req.query.filters) {
+      try {
+        filters = JSON.parse(req.query.filters);
+      } catch (error) {
+        return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+          error: 'Invalid filters format',
+          details: error instanceof Error ? error.message : 'Unknown error',
+        });
+      }
+    }
+
+    const plotList = await listPlotsService(dataLayerId, filters);
+
+    return res
+      .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
+      .send(sanitizeResponse(plotList));
+  } catch (error) {
+    const errorMessage =
+      error instanceof Error ? error.message : 'Unknown error';
+    return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
+      error: 'Error listing plots',
+      details: errorMessage,
+    });
+  }
+};
+
+export const listPlotById = async (
+  req: FastifyRequest<{ Params: PlotParams }>,
+  res: FastifyReply
+): Promise<void> => {
+  try {
+    const { dataLayerId, plotId } = req.params;
+    if (!dataLayerId || !plotId) {
+      return res
+        .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
+        .send({ error: 'dataLayerId and plotId are required' });
+    }
+
+    const plot = await listPlotByIdService(dataLayerId, plotId);
+
+    if (plot?.length === 0) {
+      return res
+        .status(HTTP_CONSTANTS.HTTP_STATUS_NOT_FOUND)
+        .send({ error: 'Plot not found' });
+    }
+
+    return res
+      .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
+      .send(sanitizeResponse(plot));
+  } catch (error) {
+    const errorMessage =
+      error instanceof Error ? error.message : 'Unknown error';
+    return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
+      error: 'Error retrieving plot',
       details: errorMessage,
     });
   }

@@ -2486,3 +2486,176 @@ paths:
                 type: string
             required:
               - error
+    get:
+      summary: List all plots for a data layer
+      description: Retrieves all plots associated with a specific data layer.
+      tags:
+        - Plots
+      parameters:
+        - type: string
+          required: false
+          in: query
+          name: filters
+        - type: string
+          format: uuid
+          description: ID of the data layer to retrieve plots for
+          required: true
+          in: path
+          name: dataLayerId
+      responses:
+        '200':
+          description: Default Response
+          schema:
+            type: array
+            items:
+              type: object
+              properties:
+                id:
+                  type: string
+                  format: uuid
+                  description: Unique identifier for the plot
+                name:
+                  type: string
+                  description: Name of the plot
+                data_layer_id:
+                  type: string
+                  format: uuid
+                  description: ID of the associated data layer
+                association_type:
+                  type: string
+                  enum:
+                    - ELEMENT
+                    - LAYER
+                    - SCENARIO
+                  description: Type of association for the plot
+                plot_type:
+                  type: string
+                  enum:
+                    - BAR_DIAGRAM
+                    - PIE_CHART
+                    - HISTOGRAM
+                    - SCATTERPLOT
+                    - TIME_SERIES_PLOT
+                  description: Type of plot
+                owner_id:
+                  type: string
+                  format: uuid
+                  description: ID of the plot owner
+                configuration:
+                  type: object
+                  additionalProperties:
+                    type: string
+                  description: Configuration settings for the plot
+        '400':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+              message:
+                type: string
+            required:
+              - error
+        '500':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+              message:
+                type: string
+            required:
+              - error
+  /api/dataLayers/{dataLayerId}/plots/{plotId}:
+    get:
+      summary: Get a plot by ID
+      description: Retrieves a specific plot by its unique identifier.
+      tags:
+        - Plots
+      parameters:
+        - type: string
+          format: uuid
+          description: ID of the plot to retrieve
+          required: true
+          in: path
+          name: plotId
+        - type: string
+          format: uuid
+          description: ID of the data layer associated with the plot
+          required: true
+          in: path
+          name: dataLayerId
+      responses:
+        '200':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              id:
+                type: string
+                format: uuid
+                description: Unique identifier for the plot
+              name:
+                type: string
+                description: Name of the plot
+              data_layer_id:
+                type: string
+                format: uuid
+                description: ID of the associated data layer
+              association_type:
+                type: string
+                enum:
+                  - ELEMENT
+                  - LAYER
+                  - SCENARIO
+                description: Type of association for the plot
+              plot_type:
+                type: string
+                enum:
+                  - BAR_DIAGRAM
+                  - PIE_CHART
+                  - HISTOGRAM
+                  - SCATTERPLOT
+                  - TIME_SERIES_PLOT
+                description: Type of plot
+              owner_id:
+                type: string
+                format: uuid
+                description: ID of the plot owner
+              configuration:
+                type: object
+                additionalProperties:
+                  type: string
+                description: Configuration settings for the plot
+        '400':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+              message:
+                type: string
+            required:
+              - error
+        '500':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+              message:
+                type: string
+            required:
+              - error

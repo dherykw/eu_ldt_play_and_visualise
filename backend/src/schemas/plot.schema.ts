@@ -150,3 +150,61 @@ export const createPlotSchema: FastifySchema = {
     500: errorResponseSchema,
   },
 };
+
+export const listPlotsSchema: FastifySchema = {
+  tags: ['Plots'],
+  summary: 'List all plots for a data layer',
+  description: 'Retrieves all plots associated with a specific data layer.',
+  params: {
+    type: 'object',
+    properties: {
+      dataLayerId: {
+        type: 'string',
+        format: 'uuid',
+        description: 'ID of the data layer to retrieve plots for',
+      },
+    },
+    required: ['dataLayerId'],
+  },
+  querystring: {
+    type: 'object',
+    properties: {
+      filters: { type: 'string' },
+    },
+  },
+  response: {
+    200: {
+      type: 'array',
+      items: plotItemSchema,
+    },
+    400: errorResponseSchema,
+    500: errorResponseSchema,
+  },
+};
+
+export const listPlotByIdSchema: FastifySchema = {
+  tags: ['Plots'],
+  summary: 'Get a plot by ID',
+  description: 'Retrieves a specific plot by its unique identifier.',
+  params: {
+    type: 'object',
+    properties: {
+      plotId: {
+        type: 'string',
+        format: 'uuid',
+        description: 'ID of the plot to retrieve',
+      },
+      dataLayerId: {
+        type: 'string',
+        format: 'uuid',
+        description: 'ID of the data layer associated with the plot',
+      },
+    },
+    required: ['plotId', 'dataLayerId'],
+  },
+  response: {
+    200: plotItemSchema,
+    400: errorResponseSchema,
+    500: errorResponseSchema,
+  },
+};

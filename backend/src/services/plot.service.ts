@@ -1,8 +1,13 @@
 import { DataLayer } from '@models/dataLayer.model';
 import { Plot } from '@models/plot.model';
+import { AssetsType, RelationConfig, RelationType } from '../types/asset.type';
+import { PlotBody } from '../types/plots.type';
+import { createAssetHandler } from '../utils/assetHelper';
+import { buildQuery } from '../utils/buildQueryFilter';
+import { insertAsset } from './asset.service';
 
 export async function createPlotService(
-  body: any,
+  body: PlotBody,
   dataLayerId: string,
   userId: string
 ) {
@@ -26,6 +31,22 @@ export async function createPlotService(
       },
       { transaction }
     );
+
+    const relationConfigs: RelationConfig[] = [
+      { relationName: 'data_layer_id', relationType: RelationType.PARENT },
+    ];
+
+    const assetBody = await createAssetHandler(
+      body,
+      relationConfigs,
+      userId,
+      plot.dataValues,
+      plot.dataValues.id,
+      AssetsType.PLOT
+    );
+
+    await insertAsset(assetBody, transaction);
+
     await transaction.commit();
 
     return plot.dataValues;
@@ -33,4 +54,48 @@ export async function createPlotService(
     await transaction.rollback();
     throw error;
   }
+}
+
+export async function listPlotsService(dataLayerId: string, filters: any) {
+  const filter = buildQuery(filters, Plot);
+  if (!dataLayerId) {
+    throw new Error('dataLayerId is required');
+  }
+
+  try {
+    // const plots = await Plot.findAll({
+    //   where: { data_layer_id: dataLayerId },
+    // });
+
+    const plots = await Plot.findAll({
+      where: { data_layer_id: dataLayerId, ...filter },
+    });
+
+    return plots.map((plot) => plot.dataValues);
+  } catch (err) {
+    throw new Error(
+      `Failed to create plot: ${err instanceof Error ? err.message : String(err)}`
+    );
+  }
+}
+
+export async function listPlotByIdService(dataLayerId: string, plotId: string) {
+  if (!dataLayerId) {
+    throw new Error('dataLayerId is required');
+  }
+  if (!plotId) {
+    throw new Error('plotId is required');
+  }
+
+  const plot = await Plot.findOne({
+    where: { data_layer_id: dataLayerId, id: plotId },
+  });
+
+  if (!plot) {
+    throw new Error(
+      `No plot found for dataLayerId '${dataLayerId}' and plotId '${plotId}'`
+    );
+  }
+
+  return plot.dataValues;
 }

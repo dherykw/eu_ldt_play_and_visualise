@@ -1,11 +1,7 @@
-import { FastifyRequest, FastifyReply } from 'fastify';
-
-interface IAuthRequest extends FastifyRequest {
-  jwtVerify: () => Promise<void>;
-}
+import { FastifyReply } from 'fastify';
 
 interface IAuthReply extends FastifyReply {
   code: (statusCode: number) => IAuthReply;
 }
 
-export { IAuthRequest, IAuthReply };
+export { IAuthReply };

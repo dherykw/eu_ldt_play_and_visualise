@@ -10,14 +10,12 @@ describe('dataLayerRoutes', () => {
 
   beforeEach(async () => {
     server = Fastify();
-    process.env.JWT_SECRET = 'test-secret';
 
     vi.spyOn(controller, 'createDataLayer').mockImplementation(
       async (req, reply) => {
         reply.code(201).send({
           id: '123e4567-e89b-12d3-a456-426614174000',
           name: req.body.name,
-          owner: req.body.owner,
           dataSource: req.body.dataSource,
           scope: req.body.scope,
           type: req.body.type,
@@ -64,7 +62,6 @@ describe('dataLayerRoutes', () => {
         return reply.send({
           id: req.params.dataLayerId,
           name: req.body.name || 'Mock Data Layer',
-          owner: req.body.owner || 'owner-id',
           dataSource: req.body.dataSource || 'ds-id',
           scope: req.body.scope || {
             type: 'MUNICIPALITY',
@@ -132,7 +129,6 @@ describe('dataLayerRoutes', () => {
     expect(response.json()).toEqual({
       id: '123e4567-e89b-12d3-a456-426614174000',
       name: 'Test Data Layer',
-      owner: '550e8400-e29b-41d4-a716-446655440000',
       dataSource: '550e8400-e29b-41d4-a716-446655440001',
       scope: {
         type: 'MUNICIPALITY',

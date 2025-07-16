@@ -116,5 +116,7 @@ Given("I am logged in( as admin)( as technician)", async ({ page, $step }) => {
     await loginPage.fillLoginDetails(userName);
     await loginPage.clickButton("Sign In");
     await page.waitForLoadState("networkidle");
-  }
+  } else if (!await page.getByTestId('eu-ldt-toolbox').isVisible()) {
+        await page.reload()
+    }
 });

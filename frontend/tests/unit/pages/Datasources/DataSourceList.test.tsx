@@ -1,30 +1,108 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, fireEvent } from '@testing-library/react';
+import EditIcon from '@mui/icons-material/Edit';
+import DeleteIcon from '@mui/icons-material/Delete';
 import { DataSourceModel } from '../../../../src/models/datasources.model';
 import DataSourceList from '../../../../src/pages/DataSources/DataSourceList';
+import { PVActionsMenuItem } from '../../../../src/components/PVDataGrid/PVActionsMenu';
+
+interface MockBaseModel {
+  id: string | number;
+}
+
+jest.mock('../../../../src/components/PVDataGrid/PVActionsMenu', () => ({
+  __esModule: true,
+  default: jest.fn(
+    <T extends MockBaseModel>({
+      record,
+      actions,
+    }: {
+      record: T;
+      actions: PVActionsMenuItem<T>[];
+    }) => (
+      <div data-testid="pv-actions-menu">
+        {actions.map((action: PVActionsMenuItem<T>) => (
+          <button
+            key={action.label}
+            type="button"
+            onClick={() => action.onClick(record)}
+            data-testid={`${action.label.toLowerCase().replace('common.', '')}-button`}
+          >
+            {action.label}
+          </button>
+        ))}
+      </div>
+    ),
+  ),
+  createDefaultPVActions: jest.fn((t, onEdit, onRemove) => {
+    const actions: PVActionsMenuItem<DataSourceModel>[] = [];
+    if (onEdit) {
+      actions.push({
+        label: t('common.edit'),
+        icon: EditIcon,
+        onClick: onEdit,
+      });
+    }
+    if (onRemove) {
+      actions.push({
+        label: t('common.remove'),
+        icon: DeleteIcon,
+        onClick: onRemove,
+      });
+    }
+    return actions;
+  }),
+}));
 
 describe('DataSourceList', () => {
-  const mockData: DataSourceModel[] = [
+  const mockDataSources: DataSourceModel[] = [
     { id: '1', name: 'Test Data Source 1' },
     { id: '2', name: 'Test Data Source 2' },
   ];
 
-  it('renders correctly with provided data', () => {
-    render(<DataSourceList data={mockData} onEdit={jest.fn()} onRemove={jest.fn()} />);
-    const dataGrid = screen.getByRole('grid');
-    expect(dataGrid).toBeInTheDocument();
+  const mockOnEdit = jest.fn();
+  const mockOnRemove = jest.fn();
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
+  it('renders with no data', () => {
+    render(<DataSourceList data={[]} onEdit={mockOnEdit} onRemove={mockOnRemove} />);
+    expect(document.querySelector('.data-grid-table')).toBeInTheDocument();
+    expect(screen.getByText('No rows')).toBeInTheDocument();
+    expect(screen.queryByText('Test Data Source 1')).not.toBeInTheDocument();
+  });
+
+  it('renders with provided data and translated headers', () => {
+    render(<DataSourceList data={mockDataSources} onEdit={mockOnEdit} onRemove={mockOnRemove} />);
+
+    expect(document.querySelector('.data-grid-table')).toBeInTheDocument();
+    expect(screen.getByText('domains.dataSources.fields.name')).toBeInTheDocument();
+
     expect(screen.getByText('Test Data Source 1')).toBeInTheDocument();
     expect(screen.getByText('Test Data Source 2')).toBeInTheDocument();
+
+    const pvActionsMenus = screen.getAllByTestId('pv-actions-menu');
+    expect(pvActionsMenus).toHaveLength(mockDataSources.length);
   });
 
-  it('renders correctly when data prop is undefined', () => {
-    render(<DataSourceList data={[]} onEdit={jest.fn()} onRemove={jest.fn()} />);
-    const dataGrid = screen.getByRole('grid');
-    expect(dataGrid).toBeInTheDocument();
+  it('calls onEdit when edit button is clicked', () => {
+    render(<DataSourceList data={mockDataSources} onEdit={mockOnEdit} onRemove={mockOnRemove} />);
+
+    const editButtons = screen.getAllByTestId('edit-button');
+    fireEvent.click(editButtons[0]);
+
+    expect(mockOnEdit).toHaveBeenCalledTimes(1);
+    expect(mockOnEdit).toHaveBeenCalledWith(mockDataSources[0]);
   });
 
-  it('renders correctly when data prop is an empty array', () => {
-    render(<DataSourceList data={[]} onEdit={jest.fn()} onRemove={jest.fn()} />);
-    const dataGrid = screen.getByRole('grid');
-    expect(dataGrid).toBeInTheDocument();
+  it('calls onRemove when remove button is clicked', () => {
+    render(<DataSourceList data={mockDataSources} onEdit={mockOnEdit} onRemove={mockOnRemove} />);
+
+    const removeButtons = screen.getAllByTestId('remove-button');
+    fireEvent.click(removeButtons[1]);
+
+    expect(mockOnRemove).toHaveBeenCalledTimes(1);
+    expect(mockOnRemove).toHaveBeenCalledWith(mockDataSources[1]);
   });
 });

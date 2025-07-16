@@ -1,0 +1,74 @@
+import { Card, CardMedia, CardContent, Typography, Button, Chip, Box } from '@mui/material';
+import { useTranslation } from 'react-i18next';
+import { useMemo } from 'react';
+import PVActionsMenu, { createDefaultPVActions } from '../PVDataGrid/PVActionsMenu';
+
+interface ListCardItem {
+  id: string | number;
+  title: string;
+  description?: string;
+  imageUrl?: string;
+}
+
+interface ListCardProps<TModel extends ListCardItem> {
+  card: TModel;
+  onEdit: (item: TModel) => void;
+  onRemove: (item: TModel) => void;
+}
+
+export default function ListCard<TModel extends ListCardItem>({
+  card,
+  onEdit,
+  onRemove,
+}: ListCardProps<TModel>) {
+  const { t } = useTranslation();
+
+  const actions = useMemo(() => {
+    const editAction = () => onEdit(card);
+    const removeAction = () => onRemove(card);
+    return createDefaultPVActions(t, editAction, removeAction);
+  }, [t, onEdit, onRemove, card]);
+
+  const handleOpen = () => {
+    // TODO: Implement opening the map details
+  };
+
+  return (
+    <Card sx={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
+      <Box
+        sx={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'flex-start',
+          p: 2,
+        }}
+      >
+        <Box>
+          <Chip
+            label={t('common.information')}
+            size="small"
+            sx={{ mb: 1, backgroundColor: '#eef2ff', color: '#4355b9', fontWeight: 'medium' }}
+          />
+          <Typography variant="h6" component="div">
+            {card.title}
+          </Typography>
+        </Box>
+        <PVActionsMenu record={card} actions={actions} /> {/* Modified prop */}
+      </Box>
+
+      <CardMedia component="img" height="140" image={card.imageUrl} alt={`Map for ${card.title}`} />
+
+      <CardContent sx={{ flexGrow: 1 }}>
+        <Typography variant="body2" color="text.secondary">
+          {card.description}
+        </Typography>
+      </CardContent>
+
+      <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', pb: 2 }}>
+        <Button size="small" variant="text" onClick={handleOpen}>
+          {t('common.open')}
+        </Button>
+      </Box>
+    </Card>
+  );
+}

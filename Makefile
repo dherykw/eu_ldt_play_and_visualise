@@ -7,8 +7,6 @@ BACKEND_DIR:=backend
 FRONTEND_DIR:=frontend
 BROWSERS:= chromium firefox msedge
 BACKEND_VARS := PORT \
-            JWT_SECRET \
-            SESSION_SECRET \
             DB_DIALECT \
             DB_HOST \
             DB_USERNAME \
@@ -22,8 +20,7 @@ BACKEND_VARS := PORT \
             OAUTH2_BASE_URL \
             OAUTH2_CLIENT_SECRET \
             OAUTH2_CALLBACK_URL \
-            FRONTEND_URL \
-            COOKIE_SECRET
+            FRONTEND_URL
 
 
 # Default task

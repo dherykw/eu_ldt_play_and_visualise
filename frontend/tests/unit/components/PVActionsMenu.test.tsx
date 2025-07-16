@@ -1,6 +1,12 @@
 import { render, screen, fireEvent } from '@testing-library/react';
 import '@testing-library/jest-dom';
-import PVActionsMenu from '../../../src/components/PVDataGrid/PVActionsMenu';
+import EditIcon from '@mui/icons-material/Edit';
+import DeleteIcon from '@mui/icons-material/Delete';
+import { TFunction } from 'i18next';
+import PVActionsMenu, {
+  createDefaultPVActions,
+  PVActionsMenuItem,
+} from '../../../src/components/PVDataGrid/PVActionsMenu';
 
 interface MockModel {
   id: string;
@@ -10,88 +16,170 @@ interface MockModel {
 describe('PVActionsMenu', () => {
   const mockRecord: MockModel = {
     id: '123',
-    name: 'Test DataSource',
+    name: 'Test Record',
   };
 
-  it('renders the IconButton', () => {
-    render(<PVActionsMenu record={mockRecord} />);
+  it('returns null when actions array is empty', () => {
+    const { container } = render(<PVActionsMenu record={mockRecord} actions={[]} />);
+    expect(container.firstChild).toBeNull();
+  });
+
+  it('renders the IconButton when actions are provided', () => {
+    const mockAction: PVActionsMenuItem<MockModel> = {
+      label: 'Test Action',
+      icon: EditIcon,
+      onClick: jest.fn(),
+    };
+    render(<PVActionsMenu record={mockRecord} actions={[mockAction]} />);
     const iconButton = screen.getByLabelText('more');
     expect(iconButton).toBeInTheDocument();
   });
 
-  it('opens the menu when IconButton is clicked', () => {
-    render(<PVActionsMenu record={mockRecord} />);
+  it('opens the menu and renders menu items when IconButton is clicked', () => {
+    const mockAction1: PVActionsMenuItem<MockModel> = {
+      label: 'Action 1',
+      icon: EditIcon,
+      onClick: jest.fn(),
+    };
+    const mockAction2: PVActionsMenuItem<MockModel> = {
+      label: 'Action 2',
+      icon: DeleteIcon,
+      onClick: jest.fn(),
+    };
+    render(<PVActionsMenu record={mockRecord} actions={[mockAction1, mockAction2]} />);
+
+    const iconButton = screen.getByLabelText('more');
+    fireEvent.click(iconButton);
+
+    const menu = screen.getByRole('menu');
+    expect(menu).toBeInTheDocument();
+    expect(iconButton).toHaveAttribute('aria-expanded', 'true');
+
+    expect(screen.getByText('Action 1')).toBeInTheDocument();
+    expect(screen.getByText('Action 2')).toBeInTheDocument();
+  });
+
+  it('calls the correct action onClick handler and closes the menu', () => {
+    const mockAction1Click = jest.fn();
+    const mockAction2Click = jest.fn();
+    const mockAction1: PVActionsMenuItem<MockModel> = {
+      label: 'Action 1',
+      icon: EditIcon,
+      onClick: mockAction1Click,
+    };
+    const mockAction2: PVActionsMenuItem<MockModel> = {
+      label: 'Action 2',
+      icon: DeleteIcon,
+      onClick: mockAction2Click,
+    };
+    render(<PVActionsMenu record={mockRecord} actions={[mockAction1, mockAction2]} />);
+
+    fireEvent.click(screen.getByLabelText('more'));
+    fireEvent.click(screen.getByText('Action 1'));
+
+    expect(mockAction1Click).toHaveBeenCalledTimes(1);
+    expect(mockAction1Click).toHaveBeenCalledWith(mockRecord);
+    expect(mockAction2Click).not.toHaveBeenCalled();
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+  });
+
+  it('closes the menu when clicking outside or pressing escape', () => {
+    const mockAction: PVActionsMenuItem<MockModel> = {
+      label: 'Test Action',
+      icon: EditIcon,
+      onClick: jest.fn(),
+    };
+    render(<PVActionsMenu record={mockRecord} actions={[mockAction]} />);
     const iconButton = screen.getByLabelText('more');
     fireEvent.click(iconButton);
     const menu = screen.getByRole('menu');
     expect(menu).toBeInTheDocument();
-    expect(iconButton).toHaveAttribute('aria-expanded', 'true'); // Check aria-expanded on the IconButton
+
+    fireEvent.keyDown(menu, { key: 'Escape' });
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+  });
+});
+
+describe('createDefaultPVActions', () => {
+  const mockTFn = jest.fn((key: string) => key);
+  const mockT = mockTFn as unknown as TFunction<'translation', undefined>;
+
+  const mockOnEdit = jest.fn();
+  const mockOnRemove = jest.fn();
+
+  const mockRecord: MockModel = { id: '123', name: 'Test Record' };
+
+  beforeEach(() => {
+    jest.clearAllMocks();
   });
 
-  it('closes the menu when clicking outside or pressing escape', () => {
-    render(<PVActionsMenu record={mockRecord} />);
-    const iconButton = screen.getByLabelText('more');
-    fireEvent.click(iconButton); // Open menu
-    const menu = screen.getByRole('menu');
-    expect(menu).toBeInTheDocument();
-
-    fireEvent.keyDown(menu, { key: 'Escape' }); // Simulate escape key press
-    expect(screen.queryByRole('menu')).not.toBeInTheDocument(); // Menu should be closed
+  it('should return an empty array when no callbacks are provided', () => {
+    const actions = createDefaultPVActions(mockT);
+    expect(actions).toEqual([]);
+    expect(mockTFn).not.toHaveBeenCalled();
   });
 
-  it('calls onEdit when Edit MenuItem is clicked', () => {
-    const handleEdit = jest.fn();
-    render(<PVActionsMenu record={mockRecord} onEdit={handleEdit} />);
-    const iconButton = screen.getByLabelText('more');
-    fireEvent.click(iconButton); // Open menu
+  it('should return only the edit action when only onEdit is provided', () => {
+    const actions = createDefaultPVActions(mockT, mockOnEdit);
 
-    const editMenuItem = screen.getByText('Edit');
-    fireEvent.click(editMenuItem);
+    expect(actions).toHaveLength(1);
+    expect(actions[0].label).toBe('common.edit');
+    expect(actions[0].icon).toBe(EditIcon);
+    expect(actions[0].onClick).toBe(mockOnEdit);
 
-    expect(handleEdit).toHaveBeenCalledTimes(1);
-    expect(handleEdit).toHaveBeenCalledWith(mockRecord);
-    expect(screen.queryByRole('menu')).not.toBeInTheDocument(); // Menu should be closed after click
+    expect(mockTFn).toHaveBeenCalledWith('common.edit', 'Edit');
+    expect(mockTFn).toHaveBeenCalledTimes(1);
   });
 
-  it('calls onRemove when Delete MenuItem is clicked', () => {
-    const handleRemove = jest.fn();
-    render(<PVActionsMenu record={mockRecord} onRemove={handleRemove} />);
-    const iconButton = screen.getByLabelText('more');
-    fireEvent.click(iconButton); // Open menu
+  it('should return only the remove action when only onRemove is provided', () => {
+    const actions = createDefaultPVActions(mockT, undefined, mockOnRemove);
 
-    const deleteMenuItem = screen.getByText('Delete');
-    fireEvent.click(deleteMenuItem);
+    expect(actions).toHaveLength(1);
+    expect(actions[0].label).toBe('common.remove');
+    expect(actions[0].icon).toBe(DeleteIcon);
+    expect(actions[0].onClick).toBe(mockOnRemove);
 
-    expect(handleRemove).toHaveBeenCalledTimes(1);
-    expect(handleRemove).toHaveBeenCalledWith(mockRecord);
-    expect(screen.queryByRole('menu')).not.toBeInTheDocument(); // Menu should be closed
+    expect(mockTFn).toHaveBeenCalledWith('common.remove', 'Remove');
+    expect(mockTFn).toHaveBeenCalledTimes(1);
   });
 
-  it('does not render Delete MenuItem if onRemove is not provided', () => {
-    render(<PVActionsMenu record={mockRecord} />);
-    const iconButton = screen.getByLabelText('more');
-    fireEvent.click(iconButton); // Open menu
+  it('should return both edit and remove actions when both callbacks are provided', () => {
+    const actions = createDefaultPVActions(mockT, mockOnEdit, mockOnRemove);
 
-    expect(screen.queryByText('Delete')).not.toBeInTheDocument();
+    expect(actions).toHaveLength(2);
+
+    expect(actions[0]).toMatchObject({
+      label: 'common.edit',
+      icon: EditIcon,
+      onClick: mockOnEdit,
+    });
+
+    expect(actions[1]).toMatchObject({
+      label: 'common.remove',
+      icon: DeleteIcon,
+      onClick: mockOnRemove,
+    });
+
+    expect(mockTFn).toHaveBeenCalledWith('common.edit', 'Edit');
+    expect(mockTFn).toHaveBeenCalledWith('common.remove', 'Remove');
+    expect(mockTFn).toHaveBeenCalledTimes(2);
   });
 
-  it('does not render Edit MenuItem if onEdit is not provided', () => {
-    render(<PVActionsMenu record={mockRecord} />);
-    const iconButton = screen.getByLabelText('more');
-    fireEvent.click(iconButton); // Open menu
+  it('should call onEdit with the record when the edit action is invoked', () => {
+    const actions = createDefaultPVActions(mockT, mockOnEdit, mockOnRemove);
+    actions[0].onClick(mockRecord);
 
-    expect(screen.queryByText('Edit')).not.toBeInTheDocument();
+    expect(mockOnEdit).toHaveBeenCalledTimes(1);
+    expect(mockOnEdit).toHaveBeenCalledWith(mockRecord);
+    expect(mockOnRemove).not.toHaveBeenCalled();
   });
 
-  it('does not throw error if onEdit is not provided and menu is clicked', () => {
-    render(<PVActionsMenu record={mockRecord} />);
-    const iconButton = screen.getByLabelText('more');
-    fireEvent.click(iconButton); // Open menu
+  it('should call onRemove with the record when the remove action is invoked', () => {
+    const actions = createDefaultPVActions(mockT, mockOnEdit, mockOnRemove);
+    actions[1].onClick(mockRecord);
 
-    // Even if an edit menu item were somehow present, clicking it shouldn't error
-    // This test primarily ensures no crash when onEdit is undefined
-    expect(() => {
-      fireEvent.click(iconButton); // Click again to close, no error expected
-    }).not.toThrow();
+    expect(mockOnRemove).toHaveBeenCalledTimes(1);
+    expect(mockOnRemove).toHaveBeenCalledWith(mockRecord);
+    expect(mockOnEdit).not.toHaveBeenCalled();
   });
 });

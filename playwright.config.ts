@@ -43,5 +43,4 @@ defineConfig.projects = [
     dependencies: ["Authorisation"]
   }
 ];
-console.log(defineConfig);
 export default defineConfig;

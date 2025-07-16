@@ -19,6 +19,7 @@ export class CommonPage {
   readonly rowWithName: (name: string) => Locator;
   readonly moreButtonInRowName: (name: string) => Locator;
   readonly logoIconLocator: Locator
+  readonly spinButtonLocator: (name: string) => Locator;
 
   constructor(page: Page) {
     this.page = page;
@@ -40,6 +41,7 @@ export class CommonPage {
       .first()
       .locator("[id^=\"long-button-\"]");
     this.logoIconLocator = page.getByTestId('eu-ldt-toolbox');
+    this.spinButtonLocator = (name: string) => this.page.getByRole("spinbutton", { name: name });
 
   }
 

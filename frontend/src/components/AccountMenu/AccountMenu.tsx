@@ -1,5 +1,4 @@
 import LogoutOutlinedIcon from '@mui/icons-material/LogoutOutlined';
-import SettingsOutlinedIcon from '@mui/icons-material/SettingsOutlined';
 import ListItemIcon from '@mui/material/ListItemIcon';
 import ListItemText from '@mui/material/ListItemText';
 import Menu from '@mui/material/Menu';
@@ -23,10 +22,6 @@ const AccountMenu = function accountMenu({ anchorEl, handleClose }: Props) {
     setOpen(true);
   };
 
-  const handleAccountSettings = () => {
-    handleClose();
-  };
-
   const handleCloseLogoutDialog = () => {
     setOpen(false);
   };
@@ -48,12 +43,6 @@ const AccountMenu = function accountMenu({ anchorEl, handleClose }: Props) {
         open={Boolean(anchorEl)}
         onClose={handleClose}
       >
-        <MenuItem onClick={handleAccountSettings}>
-          <ListItemIcon>
-            <SettingsOutlinedIcon />
-          </ListItemIcon>
-          <ListItemText>{t('toolbar.menus.account.settings')}</ListItemText>
-        </MenuItem>
         <MenuItem onClick={handleOpenLogoutDialog}>
           <ListItemIcon>
             <LogoutOutlinedIcon />

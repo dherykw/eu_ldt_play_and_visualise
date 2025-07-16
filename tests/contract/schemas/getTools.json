@@ -1,0 +1,53 @@
+{
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "groups": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "order": {
+                "type": "integer"
+              },
+              "applications": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "order": {
+                      "type": "integer"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "url": {
+                      "type": "string"
+                    },
+                    "icon": {
+                      "type": "string",
+                      "pattern": "^data:image/[a-zA-Z]+;base64,"
+                    }
+                  },
+                  "required": ["order", "name", "url"],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": ["name", "order", "applications"],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": ["groups"],
+      "additionalProperties": false
+    },
+    {
+      "type": "null"
+    }
+  ]
+}

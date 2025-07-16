@@ -11,8 +11,6 @@ const mockApiService: IApiService = {
 };
 
 describe('useValidateUnique', () => {
-  jest.setTimeout(10000);
-
   beforeEach(() => {
     jest.clearAllMocks();
     jest.useFakeTimers();

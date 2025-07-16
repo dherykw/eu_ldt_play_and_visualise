@@ -21,13 +21,21 @@
     "startBackend": "npm run dev --workspace=backend",
     "startFrontend": "npm run dev --workspace=frontend",
     "acceptance": "npm run acceptance --workspace=tests",
-    "contract": "",
+    "acceptance:chrome": "npm run acceptance:chrome --workspace=tests",
+    "acceptance:firefox": "npm run acceptance:firefox --workspace=tests",
+    "acceptance:msedge": "npm run acceptance:msedge --workspace=tests",
     "performance": "",
     "accesibility": "",
     "i18n:check": "node ./sync-i18n-keys.js",
-    "prepare": "husky"
+    "prepare": "husky",
+    "grpc:generate": "npx buf generate"
   },
   "dependencies": {
+    "@bufbuild/buf": "^1.55.1",
+    "@bufbuild/protobuf": "^2.6.0",
+    "@bufbuild/protoc-gen-es": "^2.6.0",
+    "@connectrpc/connect": "^2.0.2",
+    "@connectrpc/connect-fastify": "^2.0.2",
     "@fastify/jwt": "^9.1.0",
     "ajv": "8.17.1",
     "ajv-draft-04": "^1.0.0",

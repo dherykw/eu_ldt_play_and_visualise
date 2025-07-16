@@ -17,12 +17,13 @@ import {
 import { FastifyInstance } from 'fastify';
 import { DataLayerRoute } from '../types/dataLayer.types.js';
 import { FilterRoute } from '../types/filter.type.js';
+import { Roles } from '../types/roles.enum.js';
 
 export async function dataLayerRoutes(server: FastifyInstance) {
   server.post<DataLayerRoute>(
     '/dataLayers',
     {
-      preHandler: [server.authorizeRoles(['Technician'])],
+      preHandler: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
       schema: createDataLayerSchema,
     },
     createDataLayer
@@ -31,7 +32,7 @@ export async function dataLayerRoutes(server: FastifyInstance) {
   server.get<DataLayerRoute>(
     '/dataLayers/:dataLayerId',
     {
-      preHandler: [server.authorizeRoles(['Technician'])],
+      preHandler: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
       schema: getDataLayerByIdSchema,
     },
     getDataLayerById
@@ -40,6 +41,7 @@ export async function dataLayerRoutes(server: FastifyInstance) {
   server.get<FilterRoute>(
     '/dataLayers',
     {
+      preHandler: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
       schema: listDataLayerSchema,
     },
     listDataLayers
@@ -48,7 +50,7 @@ export async function dataLayerRoutes(server: FastifyInstance) {
   server.put<DataLayerRoute>(
     '/dataLayers/:dataLayerId',
     {
-      preHandler: [server.authorizeRoles(['Technician'])],
+      preHandler: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
       schema: updateDataLayerSchema,
     },
     updateDataLayer
@@ -57,7 +59,7 @@ export async function dataLayerRoutes(server: FastifyInstance) {
   server.delete<DataLayerRoute>(
     '/dataLayers/:dataLayerId',
     {
-      preHandler: [server.authorizeRoles(['Technician'])],
+      preHandler: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
       schema: deleteDataLayerSchema,
     },
     deleteDataLayer
@@ -66,7 +68,7 @@ export async function dataLayerRoutes(server: FastifyInstance) {
   server.get<{ Params: { name: string } }>(
     '/dataLayers/name/:name',
     {
-      // preHandler: [server.authorizeRoles(['Technician'])],
+      preHandler: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
       schema: getDataLayerByNameSchema,
     },
     getDataLayerByName

@@ -1,7 +1,6 @@
 import '@testing-library/jest-dom';
 import { renderHook, waitFor } from '@testing-library/react';
 import { act } from 'react';
-import { NavigateFunction, useNavigate } from 'react-router-dom';
 import { useActiveSession } from '../../../src/context/ActiveSessionContext';
 import UnauthorizedError from '../../../src/exceptions/UnauthorizedException';
 import useAuth from '../../../src/hooks/useAuth';
@@ -20,9 +19,6 @@ jest.mock('../../../src/config/config.const', () => ({
 }));
 
 jest.mock('../../../src/services/auth.service');
-jest.mock('react-router-dom', () => ({
-  useNavigate: jest.fn(),
-}));
 jest.mock('../../../src/context/ActiveSessionContext');
 jest.mock('../../../src/context/AppConfigContext', () => ({
   __esModule: true,
@@ -48,13 +44,10 @@ jest.mock('../../../src/services/api/FetchApiService', () => {
 });
 
 describe('useAuth', () => {
-  let navigate: NavigateFunction;
   const setUser = jest.fn();
   const setExpiredActiveSession = jest.fn();
 
   beforeEach(() => {
-    navigate = jest.fn();
-    (useNavigate as jest.Mock).mockReturnValue(navigate);
     (useActiveSession as jest.Mock).mockReturnValue({ setUser, setExpiredActiveSession });
     (useAppConfigContext as jest.Mock).mockReturnValue({
       config: { apiBaseUrl: MOCK_API_BASE_URL },
@@ -86,7 +79,6 @@ describe('useAuth', () => {
     expect(isAuthenticated).toHaveBeenCalledWith(mockApiService);
     expect(setUser).toHaveBeenCalledWith(MOCK_USER);
     expect(result.current.user).toEqual(MOCK_USER);
-    expect(navigate).toHaveBeenCalledWith('/', { replace: true });
 
     await act(async () => {
       jest.advanceTimersByTime(1000 * 60 * 10);
@@ -155,7 +147,6 @@ describe('useAuth', () => {
     expect(isAuthenticated).toHaveBeenCalledWith(mockApiService);
     expect(setUser).toHaveBeenCalledWith(mockRefreshUser);
     expect(result.current.user).toBe(null);
-    expect(navigate).toHaveBeenCalledWith('/', { replace: true });
   });
 
   test('should call redirectToLogin if refreshTokens and isAuthenticated fail after general error', async () => {

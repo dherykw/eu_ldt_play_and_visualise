@@ -291,11 +291,14 @@ describe('datasource.controller', () => {
       ];
       const mockRequest = {
         query: {},
-      } as FastifyRequest;
+        cookies: {
+          access_token: fakeToken,
+        },
+      } as any;
 
       vi.mocked(listDataSourcesService).mockResolvedValue(mockResponse);
 
-      await listDataSources(mockRequest as any, mockReply);
+      await listDataSources(mockRequest, mockReply);
 
       expect(listDataSourcesService).toHaveBeenCalled();
       expect(mockReply.status).toHaveBeenCalledWith(200);
@@ -305,13 +308,16 @@ describe('datasource.controller', () => {
     it('should return 500 for unexpected errors', async () => {
       const mockRequest = {
         query: {},
-      } as FastifyRequest;
+        cookies: {
+          access_token: fakeToken,
+        },
+      } as any;
 
       vi.mocked(listDataSourcesService).mockRejectedValue(
         new Error('Database error')
       );
 
-      await listDataSources(mockRequest as any, mockReply);
+      await listDataSources(mockRequest, mockReply);
 
       expect(listDataSourcesService).toHaveBeenCalled();
       expect(mockReply.status).toHaveBeenCalledWith(500);
@@ -354,16 +360,20 @@ describe('datasource.controller', () => {
           authServer: 'https://auth.example.com',
         },
       };
-      const mockRequest: FastifyRequest<{ Params: DataSourceParams }> = {
+      const mockRequest = {
         params: { dataSourceId: '123e4567-e89b-12d3-a456-426614174000' },
-      } as FastifyRequest<{ Params: DataSourceParams }>;
+        cookies: {
+          access_token: fakeToken,
+        },
+      } as any;
 
       vi.mocked(getDataSourceByIdService).mockResolvedValue(mockResponse);
 
       await getDataSourceById(mockRequest, mockReply);
 
       expect(getDataSourceByIdService).toHaveBeenCalledWith(
-        '123e4567-e89b-12d3-a456-426614174000'
+        '123e4567-e89b-12d3-a456-426614174000',
+        fakeToken
       );
       expect(mockReply.status).toHaveBeenCalledWith(200);
       expect(mockReply.send).toHaveBeenCalledWith(mockResponse);
@@ -398,16 +408,20 @@ describe('datasource.controller', () => {
     });
 
     it('should return 404 if data source is not found', async () => {
-      const mockRequest: FastifyRequest<{ Params: DataSourceParams }> = {
+      const mockRequest = {
         params: { dataSourceId: '123e4567-e89b-12d3-a456-426614174000' },
-      } as FastifyRequest<{ Params: DataSourceParams }>;
+        cookies: {
+          access_token: fakeToken,
+        },
+      } as any;
 
       vi.mocked(getDataSourceByIdService).mockResolvedValue(null);
 
       await getDataSourceById(mockRequest, mockReply);
 
       expect(getDataSourceByIdService).toHaveBeenCalledWith(
-        '123e4567-e89b-12d3-a456-426614174000'
+        '123e4567-e89b-12d3-a456-426614174000',
+        fakeToken
       );
       expect(mockReply.status).toHaveBeenCalledWith(404);
       expect(mockReply.send).toHaveBeenCalledWith({
@@ -416,9 +430,12 @@ describe('datasource.controller', () => {
     });
 
     it('should return 500 for unexpected errors', async () => {
-      const mockRequest: FastifyRequest<{ Params: DataSourceParams }> = {
+      const mockRequest = {
         params: { dataSourceId: '123e4567-e89b-12d3-a456-426614174000' },
-      } as FastifyRequest<{ Params: DataSourceParams }>;
+        cookies: {
+          access_token: fakeToken,
+        },
+      } as any;
 
       vi.mocked(getDataSourceByIdService).mockRejectedValue(
         new Error('Database error')
@@ -427,7 +444,8 @@ describe('datasource.controller', () => {
       await getDataSourceById(mockRequest, mockReply);
 
       expect(getDataSourceByIdService).toHaveBeenCalledWith(
-        '123e4567-e89b-12d3-a456-426614174000'
+        '123e4567-e89b-12d3-a456-426614174000',
+        fakeToken
       );
       expect(mockReply.status).toHaveBeenCalledWith(500);
       expect(mockReply.send).toHaveBeenCalledWith({

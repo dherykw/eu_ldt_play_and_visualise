@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { Box, Typography, Button, IconButton, Stack, Tooltip } from '@mui/material';
 import type { SxProps, Theme } from '@mui/material/styles';
 import FilterListIcon from '@mui/icons-material/FilterList';
+import ToggleListView from './ToggleListView';
 
 interface ActionButtonProps {
   label: string;
@@ -19,6 +20,8 @@ interface PageHeaderProps {
   title: string;
   onToggleFilters?: () => void; // The filter button will be displayed if this prop is present
   actions?: ActionButtonProps[];
+  onToggleView?: () => void; // The view toggle buttons will be displayed if this prop is present
+  currentView?: 'list' | 'kanban';
   sx?: SxProps<Theme>;
 }
 
@@ -30,6 +33,8 @@ const PageHeader = function pageHeader({
   title,
   onToggleFilters,
   actions = [],
+  onToggleView,
+  currentView,
   sx,
 }: PageHeaderProps) {
   return (
@@ -47,6 +52,9 @@ const PageHeader = function pageHeader({
       <Typography variant="h5" component="h1" sx={{ fontWeight: 'bold' }}>
         {title}
       </Typography>
+
+      {/* Central section: View Toggle Buttons - Renders if onToggleView is provided */}
+      {onToggleView && <ToggleListView onToggleView={onToggleView} currentView={currentView!} />}
 
       {/* Right section: Filter Button (if any) AND Action Buttons (if any) */}
       {(onToggleFilters || actions.length > 0) && (
@@ -98,8 +106,10 @@ const PageHeader = function pageHeader({
   );
 };
 PageHeader.defaultProps = {
-  onToggleFilters: () => {},
+  onToggleFilters: undefined,
   actions: [],
+  onToggleView: undefined,
+  currentView: 'list',
   sx: {},
 };
 

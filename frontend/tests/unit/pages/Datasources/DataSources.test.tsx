@@ -349,7 +349,7 @@ describe('DataSources component', () => {
     fireEvent.click(moreButton);
 
     // Click the delete menu item
-    const deleteMenuItem = screen.getByText('Delete');
+    const deleteMenuItem = screen.getByText('common.remove');
     await act(async () => {
       fireEvent.click(deleteMenuItem);
     });

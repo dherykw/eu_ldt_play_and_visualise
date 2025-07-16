@@ -34,12 +34,12 @@ settings:
     version: detect
 ignorePatterns:
   - dist/*
+  - coverage/*
+  - node_modules/*
   - vite.config.ts
-  - demo-todo-app.spec.ts
   - playwright.config.*
   - jest.setup.ts
-  - AppScaffold.test.tsx
-  - Toolbar.test.tsx
-  - AccountMenu.test.tsx
   - __mocks__/*
   - reports/*
+  - '**/*.scss'
+  - '**/*.css'

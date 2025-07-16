@@ -1,0 +1,51 @@
+.mapsbar {
+  min-width: 160px;
+  max-width: 160px;
+  padding-top: 12px;
+  padding-bottom: 56px;
+  display: flex;
+  flex-direction: column;
+  margin-right: 12px;
+  margin-left: 12px;
+  background-color: rgba(249, 249, 249, 0.3647058824);
+  border-right: 1px solid #ddd;
+  border-radius: 12px;
+}
+.mapsbar .section-title {
+  font-size: 13px;
+  font-weight: 500;
+  color: #444;
+  padding: 0 16px;
+  margin: 0 0 8px 0;
+}
+.mapsbar a {
+  text-decoration: none;
+  color: inherit;
+}
+.mapsbar a .item {
+  padding: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.mapsbar a .item .icon-container {
+  width: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.mapsbar a .item span {
+  font-size: 14px;
+}
+.mapsbar a.active-link {
+  background-color: #fbe186;
+  border-radius: 10px;
+  margin: 10px 10px 10px 10px;
+  font-weight: bold;
+}
+.mapsbar::after {
+  content: "";
+  display: block;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.231372549);
+  margin: 12px 16px 0 16px;
+}

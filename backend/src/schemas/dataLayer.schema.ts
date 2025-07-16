@@ -51,9 +51,15 @@ export const dataLayerItemSchema = {
     },
     owner: { type: 'string', format: 'uuid', description: 'Owner ID' },
     dataSource: {
-      type: 'string',
-      format: 'uuid',
-      description: 'Data source ID',
+      id: {
+        type: 'string',
+        format: 'uuid',
+        description: 'Data source ID',
+      },
+      name: {
+        type: 'string',
+        description: 'Name of the data source',
+      },
     },
     scope: {
       type: 'object',
@@ -65,9 +71,15 @@ export const dataLayerItemSchema = {
           description: 'Type of the scope',
         },
         municipality: {
-          type: 'string',
-          format: 'uuid',
-          description: 'Municipality ID',
+          id: {
+            type: 'string',
+            format: 'uuid',
+            description: 'Municipality ID',
+          },
+          name: {
+            type: 'string',
+            description: 'Name of the municipality',
+          },
         },
       },
     },

@@ -10,14 +10,16 @@ import { AppConfigProvider, useAppConfigContext } from './context/AppConfigConte
 import FetchApiService from './services/api/FetchApiService';
 import { APP_ROUTES } from './config/routes.const';
 import AuthGuard from './guards/AuthGuard';
-import APPs from './pages/APPs/APPs';
 import Assets from './pages/Assets/Assets';
 import { Dashboard } from './pages/Dashboard/Dashboard';
 import ErrorPage from './pages/ErrorPage/ErrorPage';
-import Layout from './pages/Layout/Layout';
 import LogRevision from './pages/LogRevision/LogRevision';
 import DataSources from './pages/DataSources/DataSources';
 import Municipalities from './pages/Municipalities/Municipalities';
+import DataLayers from './pages/DataLayers/DataLayers';
+import MapsVisualisation from './pages/MapsVisualisation/MapsVisualisation';
+import Plots from './pages/Plots/Plots';
+import ErrorBoundary from './components/ErrorBoundary/ErrorBoundary';
 
 function AppContent() {
   const { expiredActiveSession } = useActiveSession();
@@ -56,33 +58,40 @@ function AppContent() {
 
   return (
     <ApiServiceContext.Provider value={apiService}>
-      <Routes>
-        <Route element={<AuthGuard />}>
-          <Route element={<AppScaffold />}>
-            <Route path="/" element={<Navigate to="/dashboard" replace />} />
-            <Route path="/dashboard" element={<Dashboard />} />
-            <Route path={APP_ROUTES.DATASOURCES} element={<DataSources />} />
-            <Route path={APP_ROUTES.MUNICIPALITIES} element={<Municipalities />} />
-            <Route path="/layout" element={<Layout />} />
-            <Route path="/apps" element={<APPs />} />
-            <Route path="/assets" element={<Assets />} />
-            <Route path="/log-revision" element={<LogRevision />} />
+      <ErrorBoundary>
+        <Routes>
+          <Route element={<AuthGuard />}>
+            <Route element={<AppScaffold />}>
+              <Route path="/" element={<Navigate to="/dashboard" replace />} />
+              <Route path="/dashboard" element={<Dashboard />} />
+              <Route path={APP_ROUTES.DATASOURCES} element={<DataSources />} />
+              <Route path={APP_ROUTES.MUNICIPALITIES} element={<Municipalities />} />
+              <Route
+                path={APP_ROUTES.MAPS}
+                element={<Navigate to={APP_ROUTES.MAPS_VISUALISATION} replace />}
+              />
+              <Route path={APP_ROUTES.MAPS_VISUALISATION} element={<MapsVisualisation />} />
+              <Route path={APP_ROUTES.DATALAYERS} element={<DataLayers />} />
+              <Route path={APP_ROUTES.PLOTS} element={<Plots />} />
+              <Route path="/assets" element={<Assets />} />
+              <Route path="/log-revision" element={<LogRevision />} />
+            </Route>
           </Route>
-        </Route>
 
-        <Route path="/404" element={<ErrorPage code={404} apiBaseUrl={config.apiBaseUrl} />} />
-        <Route path="/500" element={<ErrorPage code={500} apiBaseUrl={config.apiBaseUrl} />} />
-        <Route
-          path="/not-found"
-          element={<ErrorPage code={404} apiBaseUrl={config.apiBaseUrl} />}
-        />
-        <Route
-          path="/internal-server-error"
-          element={<ErrorPage code={500} apiBaseUrl={config.apiBaseUrl} />}
-        />
+          <Route path="/404" element={<ErrorPage code={404} apiBaseUrl={config.apiBaseUrl} />} />
+          <Route path="/500" element={<ErrorPage code={500} apiBaseUrl={config.apiBaseUrl} />} />
+          <Route
+            path="/not-found"
+            element={<ErrorPage code={404} apiBaseUrl={config.apiBaseUrl} />}
+          />
+          <Route
+            path="/internal-server-error"
+            element={<ErrorPage code={500} apiBaseUrl={config.apiBaseUrl} />}
+          />
 
-        <Route path="*" element={<Navigate to="/404" replace />} />
-      </Routes>
+          <Route path="*" element={<Navigate to="/404" replace />} />
+        </Routes>
+      </ErrorBoundary>
       <SessionExpiredDialog open={expiredActiveSession} />
       <CookieBanner apiService={apiService} />
     </ApiServiceContext.Provider>

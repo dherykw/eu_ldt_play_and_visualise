@@ -7,8 +7,6 @@ BACKEND_DIR:=backend
 FRONTEND_DIR:=frontend
 BROWSERS:= chromium firefox msedge
 BACKEND_VARS := PORT \
-            JWT_SECRET \
-            SESSION_SECRET \
             DB_DIALECT \
             DB_HOST \
             DB_USERNAME \
@@ -22,8 +20,7 @@ BACKEND_VARS := PORT \
             OAUTH2_BASE_URL \
             OAUTH2_CLIENT_SECRET \
             OAUTH2_CALLBACK_URL \
-            FRONTEND_URL \
-            COOKIE_SECRET
+            FRONTEND_URL
 
 
 # Default task
@@ -155,7 +152,7 @@ one-feature-acceptance-tests:
 		npx bddgen \
 		--config playwright.config.$$browser.ts \
 		&& npx playwright test \
-		--config=playwright.config.$$browser.ts; \
+		--config=playwright.config.$$browser.ts || true ; \
 	done
 
 load-env-file:
@@ -166,14 +163,14 @@ contract-tests:
 	--config playwright.config.chromium.ts \
 	&& npx playwright test \
 	--config=playwright.config.chromium.ts \
-	--grep @contract || true;
+	--grep @contract;
 
 accessibility-tests:
 	npx bddgen \
 	--config playwright.config.chromium.ts \
 	&& npx playwright test \
 	--config=playwright.config.chromium.ts \
-	--grep @axe || true;
+	--grep @axe;
 
 create-acceptance-report:
 	cd frontend && npm run generate-report

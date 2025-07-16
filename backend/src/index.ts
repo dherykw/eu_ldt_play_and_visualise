@@ -39,7 +39,6 @@ const server = fastify({
     // Fastify API Documentation File Generation
     server.ready((err) => {
       if (err) throw err;
-
       const swaggerData = server.swagger();
 
       fs.writeFileSync('./api_documentation.yml', yaml.dump(swaggerData));

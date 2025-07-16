@@ -42,11 +42,29 @@ def replace_tokens_in_file(target_path, values):
 
 if __name__ == "__main__":
     if len(sys.argv) < 3:
-        print("Usage: python replace_tokens.py <target_file> <values_file>")
+        print("Usage: python replace_tokens.py <target_file> <values_file>", file=sys.stderr)
         sys.exit(1)
 
-    target_file = sys.argv[1]
-    values_file = sys.argv[2]
+    try:
+        base_dir = os.path.abspath(os.getcwd())
 
-    values = load_values(values_file)
-    replace_tokens_in_file(target_file, values)
+        target_path_from_user = sys.argv[1]
+        values_path_from_user = sys.argv[2]
+        
+        if '..' in os.path.normpath(target_path_from_user).split(os.sep) or \
+           '..' in os.path.normpath(values_path_from_user).split(os.sep):
+             raise ValueError("Path Traversal characters ('..') are not allowed.")
+
+        abs_target_path = os.path.abspath(os.path.join(base_dir, target_path_from_user))
+        abs_values_path = os.path.abspath(os.path.join(base_dir, values_path_from_user))
+        
+        if os.path.commonpath([abs_target_path, base_dir]) != base_dir or \
+           os.path.commonpath([abs_values_path, base_dir]) != base_dir:
+            raise ValueError("Path Traversal attempt detected. Final path is outside the project directory.")
+
+        values = load_values(abs_values_path)
+        replace_tokens_in_file(abs_target_path, values)
+
+    except (FileNotFoundError, ValueError) as e:
+        print(f"Error: {e}", file=sys.stderr)
+        sys.exit(1)

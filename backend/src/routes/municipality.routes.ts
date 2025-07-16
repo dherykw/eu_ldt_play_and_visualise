@@ -17,12 +17,13 @@ import {
 } from '../schemas/municipality/municipality.schema.js';
 import { FilterRoute } from '../types/filter.type';
 import { MunicipalityRoute } from '../types/municipality.types';
+import { Roles } from '../types/roles.enum.js';
 
 export async function municipalitiesRoutes(server: FastifyInstance) {
   server.post<MunicipalityRoute>(
     '/municipalities',
     {
-      preHandler: [server.authorizeRoles(['Admin'])],
+      preHandler: [server.authorizeRoles([Roles.ADMIN])],
       schema: municipalitySchema,
     },
     insertMunicipality
@@ -31,7 +32,7 @@ export async function municipalitiesRoutes(server: FastifyInstance) {
   server.get<FilterRoute>(
     '/municipalities',
     {
-      preHandler: [server.authorizeRoles(['Admin'])],
+      preHandler: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
       schema: getAllMunicipalitiesSchema,
     },
     getAllMunicipalities
@@ -40,7 +41,7 @@ export async function municipalitiesRoutes(server: FastifyInstance) {
   server.get<MunicipalityRoute>(
     '/municipalities/:id',
     {
-      preHandler: [server.authorizeRoles(['Admin'])],
+      preHandler: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
       schema: getMunicipalitySchema,
     },
     getMunicipalityById
@@ -49,7 +50,7 @@ export async function municipalitiesRoutes(server: FastifyInstance) {
   server.delete<MunicipalityRoute>(
     '/municipalities/:id',
     {
-      preHandler: [server.authorizeRoles(['Admin'])],
+      preHandler: [server.authorizeRoles([Roles.ADMIN])],
       schema: deleteMunicipalitySchema,
     },
     deleteMunicipalityById
@@ -58,7 +59,7 @@ export async function municipalitiesRoutes(server: FastifyInstance) {
   server.put<MunicipalityRoute>(
     '/municipalities/:id',
     {
-      preHandler: [server.authorizeRoles(['Admin'])],
+      preHandler: [server.authorizeRoles([Roles.ADMIN])],
       schema: updateMunicipalitySchema,
     },
     updateMunicipalityById
@@ -67,7 +68,7 @@ export async function municipalitiesRoutes(server: FastifyInstance) {
   server.get<{ Params: { name: string } }>(
     '/municipalities/name/:name',
     {
-      preHandler: [server.authorizeRoles(['Admin'])],
+      preHandler: [server.authorizeRoles([Roles.ADMIN])],
       schema: getMunicipalityByNameSchema,
     },
     getMunicipalityByName

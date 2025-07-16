@@ -25,7 +25,11 @@ interface MockFormData {
 const createInitialState = (
   status?: CrudStateType,
   items: MockItem[] = [],
-): CrudState<MockItem, MockFormData> => getInitialState<MockItem, MockFormData>(status, items);
+  hasKanbanView: boolean = false,
+): CrudState<MockItem, MockFormData> => {
+  const initialState = getInitialState<MockItem, MockFormData>(status, items, hasKanbanView);
+  return initialState;
+};
 
 describe('crudReducer', () => {
   it('should return initial IDLE state by default', () => {
@@ -34,6 +38,14 @@ describe('crudReducer', () => {
     expect(initialState.isLoadingList).toBe(false);
     expect(initialState.isMutating).toBe(false);
     expect(initialState.items).toEqual([]);
+    expect(initialState.viewMode).toBe('list');
+    expect(initialState.hasKanbanView).toBe(false); // Default initialization
+  });
+
+  it('should return initial state with hasKanbanView true if specified', () => {
+    const initialState = getInitialState<MockItem, MockFormData>(CRUD_STATE.IDLE, [], true);
+    expect(initialState.hasKanbanView).toBe(true);
+    expect(initialState.viewMode).toBe('list');
   });
 
   it('should return initial LOADING state if specified', () => {
@@ -444,6 +456,47 @@ describe('crudReducer', () => {
       expect(newState.status).toBe(CRUD_STATE.LOADING);
       expect(newState.isLoadingList).toBe(true);
       expect(newState.targetId).toBeUndefined();
+    });
+  });
+
+  describe('TOGGLE_VIEW', () => {
+    const action: CrudAction<MockItem, MockFormData> = {
+      type: CRUD_ACTION_TYPE.TOGGLE_VIEW,
+    };
+
+    it("should toggle viewMode from 'list' to 'kanban' when hasKanbanView is true", () => {
+      const initialState = createInitialState(CRUD_STATE.LIST_VIEW, [], true);
+      const newState = crudReducer(initialState, action);
+      expect(newState.viewMode).toBe('kanban');
+    });
+
+    it("should toggle viewMode from 'kanban' to 'list' when hasKanbanView is true", () => {
+      const initialState: CrudState<MockItem, MockFormData> = {
+        ...createInitialState(CRUD_STATE.LIST_VIEW, [], true),
+        viewMode: 'kanban',
+      };
+      const newState = crudReducer(initialState, action);
+      expect(newState.viewMode).toBe('list');
+    });
+
+    it("should not toggle viewMode to 'kanban' if hasKanbanView is false (stays 'list')", () => {
+      const initialState = createInitialState(CRUD_STATE.LIST_VIEW, [], false);
+      const newState = crudReducer(initialState, action);
+      expect(newState.viewMode).toBe('list');
+    });
+
+    it("should toggle viewMode from 'kanban' to 'list' if hasKanbanView is false (resets to 'list')", () => {
+      const initialState: CrudState<MockItem, MockFormData> = {
+        ...createInitialState(CRUD_STATE.LIST_VIEW, [], true),
+        viewMode: 'kanban',
+      };
+      // Simulate hasKanbanView becoming false dynamically (e.g., component unmounts)
+      const stateWithKanbanViewFalse: CrudState<MockItem, MockFormData> = {
+        ...initialState,
+        hasKanbanView: false,
+      };
+      const newState = crudReducer(stateWithKanbanViewFalse, action);
+      expect(newState.viewMode).toBe('list');
     });
   });
 });

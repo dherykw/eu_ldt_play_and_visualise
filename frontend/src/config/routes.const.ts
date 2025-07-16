@@ -4,7 +4,17 @@ import { Crumb } from './interfaces';
 export const APP_ROUTES = {
   DATASOURCES: '/datasources',
   MUNICIPALITIES: '/municipalities',
+  DATALAYERS: '/dataLayers',
+  MAPS: '/maps',
+  MAPS_VISUALISATION: '/maps_visualisation',
+  PLOTS: '/plots',
 } as const; // 'as const' for literal type inference
+
+export const ACCESS_PERMISSIONS = {
+  ADMIN: 'Admin',
+  TECHNICIAN: 'Technician',
+  USER: 'User',
+} as const;
 
 // Common/Base Breadcrumb Item Definitions
 export const BREADCRUMBS = {
@@ -15,5 +25,9 @@ export const BREADCRUMBS = {
   MUNICIPALITIES: {
     label: 'domains.municipalities.home',
     path: APP_ROUTES.MUNICIPALITIES,
+  },
+  DATALAYERS: {
+    label: 'domains.dataLayers.home',
+    path: APP_ROUTES.DATALAYERS,
   },
 } satisfies Record<string, Crumb>;

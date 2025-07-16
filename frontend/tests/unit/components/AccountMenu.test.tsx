@@ -1,15 +1,19 @@
 import { render, screen, fireEvent } from '@testing-library/react';
 import AccountMenu from '../../../src/components/AccountMenu/AccountMenu';
 
-// Mock LogoutDialog
 jest.mock('../../../src/components/LogoutDialog/LogoutDialog', () => ({
   __esModule: true,
-  default: jest.fn(({ open, handleClose }) => (open ? (
-    <div data-testid="logout-dialog">
-      Logout Dialog Content
-      <button onClick={handleClose}>Close Logout Dialog</button>
-    </div>
-  ) : null)),
+  default: jest.fn(({ open, handleClose }) => {
+    const dialogContent = open ? (
+      <div data-testid="logout-dialog">
+        Logout Dialog Content
+        <button type="button" onClick={handleClose}>
+          Close Logout Dialog
+        </button>
+      </div>
+    ) : null;
+    return dialogContent;
+  }),
 }));
 
 describe('AccountMenu', () => {

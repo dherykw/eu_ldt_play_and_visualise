@@ -1,0 +1,264 @@
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import DataLayersForm, {
+  DataLayersFormAdapter,
+} from '../../../../src/pages/DataLayers/DataLayersForm';
+import { IApiService } from '../../../../src/services/api/IApiService';
+import { ApiServiceContext } from '../../../../src/context/ApiServiceContext';
+import useList from '../../../../src/hooks/useList';
+import { useValidateUnique } from '../../../../src/hooks/useValidateUnique';
+import { DataLayerType, ScopeType } from '../../../../src/models/dataLayers.model';
+
+jest.mock('../../../../src/hooks/useList');
+jest.mock('../../../../src/hooks/useValidateUnique');
+
+// Mock the IApiService
+const mockApiService: IApiService = {
+  getAll: jest.fn(),
+  create: jest.fn(),
+  update: jest.fn(),
+  delete: jest.fn(),
+  request: jest.fn(),
+};
+
+describe('DataLayersForm Component', () => {
+  const mockOnSubmit = jest.fn();
+  const mockOnCancel = jest.fn();
+  const mockOnChange = jest.fn();
+  const user = userEvent.setup();
+
+  const TRANSLATION_PREFIX = 'domains.dataLayers';
+
+  beforeEach(() => {
+    mockOnSubmit.mockClear();
+    mockOnCancel.mockClear();
+    mockOnChange.mockClear();
+    (useList as jest.Mock).mockReturnValue({
+      data: [],
+      loading: false,
+      error: null,
+      getAll: jest.fn(),
+      setTrigger: jest.fn(),
+    });
+    (useValidateUnique as jest.Mock).mockReturnValue({
+      validator: jest.fn().mockResolvedValue(true), // Always valid
+      isValidating: false,
+    });
+  });
+
+  it('should render without crashing', () => {
+    render(
+      <ApiServiceContext.Provider value={mockApiService}>
+        <DataLayersForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />
+      </ApiServiceContext.Provider>,
+    );
+
+    expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name`)).toBeInTheDocument();
+    expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.type`)).toBeInTheDocument();
+    expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.dataSource`)).toBeInTheDocument();
+    expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.scopeType`)).toBeInTheDocument();
+    expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.municipality`)).toBeInTheDocument();
+
+    expect(screen.getByRole('button', { name: 'common.save' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'common.cancel' })).toBeInTheDocument();
+
+    expect(
+      screen.getByText(`${TRANSLATION_PREFIX}.sections.dataLayerInformation`),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(`${TRANSLATION_PREFIX}.sections.dataSourceInformation`),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(`${TRANSLATION_PREFIX}.sections.dataScopeInformation`),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(`${TRANSLATION_PREFIX}.sections.configurationInformation`),
+    ).toBeInTheDocument();
+  });
+
+  it('should display "Saving..." when isLoading is true', () => {
+    render(
+      <ApiServiceContext.Provider value={mockApiService}>
+        <DataLayersForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading />
+      </ApiServiceContext.Provider>,
+    );
+
+    expect(screen.getByRole('button', { name: 'common.saving' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'common.cancel' })).toBeDisabled();
+  });
+
+  it('should display unique name validation message when name is not unique', async () => {
+    (useValidateUnique as jest.Mock).mockReturnValue({
+      validator: jest.fn().mockResolvedValue(false), // Simulate non-unique name
+      isValidating: false,
+    });
+
+    render(
+      <ApiServiceContext.Provider value={mockApiService}>
+        <DataLayersForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />
+      </ApiServiceContext.Provider>,
+    );
+
+    const nameInput = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name`);
+    await user.type(nameInput, 'Existing Data Layer Name');
+    fireEvent.blur(nameInput);
+
+    await waitFor(() => {
+      expect(nameInput).toHaveAccessibleDescription(`${TRANSLATION_PREFIX}.errors.nameExists`);
+    });
+
+    // Attempt to submit the form to ensure it's prevented
+    fireEvent.submit(screen.getByTestId('data-layer-form'));
+
+    await waitFor(() => {
+      expect(mockOnSubmit).not.toHaveBeenCalled();
+    });
+  });
+
+  it('should display API error message during name validation', async () => {
+    (useValidateUnique as jest.Mock).mockReturnValue({
+      validator: jest.fn().mockRejectedValue(new Error('API Error')), // Simulate API error
+      isValidating: false,
+    });
+
+    render(
+      <ApiServiceContext.Provider value={mockApiService}>
+        <DataLayersForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />
+      </ApiServiceContext.Provider>,
+    );
+
+    const nameInput = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name`);
+    await user.type(nameInput, 'Test Name');
+    fireEvent.blur(nameInput);
+
+    await waitFor(() => {
+      expect(nameInput).toHaveAccessibleDescription('common.apiError');
+    });
+  });
+
+  it('should prevent form submission with validation errors', async () => {
+    render(
+      <ApiServiceContext.Provider value={mockApiService}>
+        <DataLayersForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />
+      </ApiServiceContext.Provider>,
+    );
+
+    // Do not fill any required fields
+    fireEvent.submit(screen.getByTestId('data-layer-form'));
+
+    await waitFor(() => {
+      expect(mockOnSubmit).not.toHaveBeenCalled();
+      expect(screen.getAllByText('common.required_field').length).toBeGreaterThanOrEqual(1);
+    });
+  });
+
+  it('should call onCancel when cancel button is clicked', () => {
+    render(
+      <ApiServiceContext.Provider value={mockApiService}>
+        <DataLayersForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />
+      </ApiServiceContext.Provider>,
+    );
+
+    const cancelButton = screen.getByRole('button', { name: 'common.cancel' });
+    fireEvent.click(cancelButton);
+    expect(mockOnCancel).toHaveBeenCalledTimes(1);
+  });
+
+  it('should disable save button if no changes in edit context', () => {
+    const initialData = {
+      name: 'Existing Data Layer',
+      dataSource: 'existing-source',
+      scope: { type: 'UNIVERSAL' as ScopeType, municipality: '' },
+      type: 'BASE' as DataLayerType,
+      configuration: {},
+    };
+    render(
+      <ApiServiceContext.Provider value={mockApiService}>
+        <DataLayersForm
+          initialData={initialData}
+          onSubmit={mockOnSubmit}
+          onCancel={mockOnCancel}
+          isLoading={false}
+        />
+      </ApiServiceContext.Provider>,
+    );
+    const saveButton = screen.getByRole('button', { name: 'common.save' });
+    expect(saveButton).toBeDisabled();
+  });
+
+  it('should enable save button if changes are made in edit context', async () => {
+    const initialData = {
+      name: 'Existing Data Layer',
+      dataSource: 'existing-source',
+      scope: { type: 'UNIVERSAL' as ScopeType, municipality: '' },
+      type: 'BASE' as DataLayerType,
+      configuration: {},
+    };
+    render(
+      <ApiServiceContext.Provider value={mockApiService}>
+        <DataLayersForm
+          initialData={initialData}
+          onSubmit={mockOnSubmit}
+          onCancel={mockOnCancel}
+          isLoading={false}
+        />
+      </ApiServiceContext.Provider>,
+    );
+    const nameInput = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name`);
+    await user.type(nameInput, 'Updated Name');
+
+    const saveButton = screen.getByRole('button', { name: 'common.save' });
+    expect(saveButton).not.toBeDisabled();
+  });
+});
+
+describe('DataLayersFormAdapter', () => {
+  const mockOnSubmit = jest.fn();
+  const mockOnCancel = jest.fn();
+  const mockOnChange = jest.fn();
+
+  beforeEach(() => {
+    mockOnSubmit.mockClear();
+    mockOnCancel.mockClear();
+    mockOnChange.mockClear();
+    (useList as jest.Mock).mockReturnValue({
+      data: [],
+      loading: false,
+      error: null,
+      getAll: jest.fn(),
+      setTrigger: jest.fn(),
+    });
+    (useValidateUnique as jest.Mock).mockReturnValue({
+      validator: jest.fn().mockResolvedValue(true), // Always valid
+      isValidating: false,
+    });
+  });
+
+  it('should render DataLayersForm with correct props', () => {
+    const initialData = {
+      name: 'Test Data Layer',
+      dataSource: 'test-source',
+      scope: { type: 'UNIVERSAL' as ScopeType, municipality: '' },
+      type: 'BASE' as DataLayerType,
+      configuration: {},
+    };
+
+    render(
+      <ApiServiceContext.Provider value={mockApiService}>
+        <DataLayersFormAdapter
+          initialData={initialData}
+          onSubmit={mockOnSubmit}
+          onCancel={mockOnCancel}
+          isLoading={false}
+          onChange={mockOnChange}
+          formTitle="Test Form Title"
+        />
+      </ApiServiceContext.Provider>,
+    );
+
+    // Verify that DataLayersForm is rendered by checking for an element it renders
+    expect(screen.getByLabelText('domains.dataLayers.fields.name')).toBeInTheDocument();
+    expect(screen.getByLabelText('domains.dataLayers.fields.type')).toBeInTheDocument();
+    expect(screen.getByLabelText('domains.dataLayers.fields.dataSource')).toBeInTheDocument();
+  });
+});

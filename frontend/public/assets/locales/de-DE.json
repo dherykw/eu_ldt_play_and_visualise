@@ -2,11 +2,15 @@
   "sidebar": {
     "dashboard": "Instrumententafel",
     "datasources": "Datenquellen",
-    "layout": "Layout",
-    "apps": "Apps",
     "assets": "Vermögenswerte",
     "log_revision": "Protokollrevision",
-    "municipalities": "Gemeinden"
+    "municipalities": "Gemeinden",
+    "maps": "Karten"
+  },
+  "maps": {
+    "datalayers": "Datenschichten",
+    "maps_visualisation": "Visualisierung der Karten",
+    "plots": "Grundstücke"
   },
   "domains": {
     "dataSources": {
@@ -105,6 +109,64 @@
       "confirmation": {
         "dataSourcesModified": "Datenquellen wurden geändert. Möchten Sie die Änderungen speichern?"
       }
+    },
+    "dataLayers": {
+      "home": "Datenebenen verwalten",
+      "create": "Neue Datenebene",
+      "create_success": "Eine neue Datenebene wurde hinzugefügt",
+      "edit": "Datenebene bearbeiten",
+      "edit_success": "Datenebene erfolgreich aktualisiert",
+      "delete_success": "Datenebene erfolgreich gelöscht",
+      "no_data": "Keine Datenebenen gefunden.",
+      "click_new": "Klicken Sie auf 'Neue Datenebene', um zu beginnen.",
+      "load_error": "Fehler beim Laden der Datenebenen",
+      "mutate_error": "Fehler beim Speichern der Datenebene",
+      "delete_error": "Fehler beim Löschen der Datenebene",
+      "delete_title": "Datenebene löschen",
+      "delete_body": "Sind Sie sicher, dass Sie diese Datenebene löschen möchten?",
+      "errors": {
+        "nameExists": "Datenebenenname existiert bereits",
+        "invalidJsonConfiguration": "Konfiguration muss ein gültiges JSON-Objekt sein"
+      },
+      "sections": {
+        "dataLayerInformation": "Informationen zur Datenebene",
+        "dataSourceInformation": "Datenquelle",
+        "dataScopeInformation": "Kommune",
+        "configurationInformation": "Konfiguration"
+      },
+      "fields": {
+        "name": "Name",
+        "owner": "Eigentümer",
+        "dataSource": "Datenquelle",
+        "scopeType": "Umfangstyp",
+        "municipality": "Gemeinde",
+        "type": "Datenebenentyp",
+        "configuration": "Konfiguration"
+      },
+      "placeholders": {
+        "name": "Geben Sie den Namen der Datenebene ein",
+        "owner": "Geben Sie die Eigentümer-ID ein",
+        "dataSource": "Datenquelle auswählen",
+        "scopeType": "Umfangstyp auswählen",
+        "municipality": "Gemeinde auswählen",
+        "type": "Datenebenentyp auswählen",
+        "configuration": "JSON-Konfiguration eingeben"
+      },
+      "confirmation": {
+        "dataSourcesModified": "Datenquellen wurden geändert. Möchten Sie die Änderungen speichern?"
+      },
+      "scopeTypes": {
+        "UNIVERSAL": "Universal",
+        "MUNICIPALITY": "Gemeinde",
+        "PRIVATE": "Privat"
+      },
+      "dataLayerTypes": {
+        "BASE": "Basis",
+        "STATIC": "Statisch",
+        "SCHEDULED": "Geplant",
+        "SCENARIO": "Szenario",
+        "REAL_TIME": "Echtzeit"
+      }
     }
   },
   "toolbar": {
@@ -144,11 +206,29 @@
     "required_field": "Dieses Feld ist erforderlich",
     "irreversible": "Diese Aktion ist irreversibel",
     "invalidUrl": "Ungültige URL",
+    "invalid_uuid": "Ungültige UUID",
     "invalid": "Ungültiger Wert",
     "max_must_be_greater_than_min": "Maximum muss größer sein als Minimum",
     "allSelected": "Alle Optionen ausgewählt",
     "noOptions": "Keine weiteren Optionen",
     "apiError": "Ein API-Fehler ist aufgetreten. Bitte versuchen Sie es später erneut.",
-    "confirmation": "Bestätigung"
+    "confirmation": "Bestätigung",
+    "submit": "Senden",
+    "information": "Informationen",
+    "open": "Öffnen",
+    "edit": "Bearbeiten",
+    "remove": "Entfernen",
+    "kanban_view": "Kanban-Ansicht",
+    "list_view": "Listenansicht",
+    "key": "Schlüssel",
+    "value": "Wert",
+    "add": "Hinzufügen",
+    "delete": "Löschen"
+  },
+  "errorBoundary": {
+    "title": "Hoppla! Etwas ist schief gelaufen.",
+    "message": "Es tut uns leid für die Unannehmlichkeiten. Bitte versuchen Sie eine der folgenden Optionen.",
+    "retryButton": "Wiederholen",
+    "homeButton": "Zur Startseite"
   }
 }

@@ -9,6 +9,7 @@ describe('getShowUI', () => {
     showFilters: false,
     showForm: false,
     showDeleteConfirm: false,
+    showKanbanView: false,
   };
 
   const defaultInputs = {
@@ -18,6 +19,8 @@ describe('getShowUI', () => {
     itemCount: 0,
     hasFilterComponent: true,
     hasFormComponent: true,
+    viewMode: 'list' as 'list' | 'kanban',
+    hasKanbanView: false,
   };
 
   it('should show nothing when status is LOADING', () => {
@@ -33,8 +36,26 @@ describe('getShowUI', () => {
     });
   });
 
-  it('should show nothing when status is LOAD_ERROR but hasLoadError is false', () => {
-    const flags = getShowUI({ ...defaultInputs, opStatus: CS.LOAD_ERROR, hasLoadError: false });
+  it('should show empty message when status is LOAD_ERROR but hasLoadError is false and no items', () => {
+    const flags = getShowUI({
+      ...defaultInputs,
+      opStatus: CS.LOAD_ERROR,
+      hasLoadError: false,
+      itemCount: 0,
+    });
+    expect(flags).toEqual({
+      ...allFlagsFalse,
+      showEmpty: true,
+    });
+  });
+
+  it('should show nothing when status is LOAD_ERROR, hasLoadError is false, and there are items', () => {
+    const flags = getShowUI({
+      ...defaultInputs,
+      opStatus: CS.LOAD_ERROR,
+      hasLoadError: false,
+      itemCount: 5,
+    });
     expect(flags).toEqual(allFlagsFalse);
   });
 
@@ -173,6 +194,109 @@ describe('getShowUI', () => {
     expect(flags).toEqual({
       ...allFlagsFalse,
       showEmpty: true,
+    });
+  });
+
+  it('should show kanban view when status is LIST_VIEW, items exist, viewMode is kanban, and hasKanbanView is true', () => {
+    const flags = getShowUI({
+      ...defaultInputs,
+      opStatus: CS.LIST_VIEW,
+      itemCount: 5,
+      viewMode: 'kanban',
+      hasKanbanView: true,
+    });
+    expect(flags).toEqual({
+      ...allFlagsFalse,
+      showKanbanView: true,
+    });
+  });
+
+  it('should show list view when status is LIST_VIEW, items exist, viewMode is kanban, but hasKanbanView is false', () => {
+    const flags = getShowUI({
+      ...defaultInputs,
+      opStatus: CS.LIST_VIEW,
+      itemCount: 5,
+      viewMode: 'kanban',
+      hasKanbanView: false,
+    });
+    expect(flags).toEqual({
+      ...allFlagsFalse,
+      showList: true,
+    });
+  });
+
+  it('should show kanban view and filters when status is LIST_VIEW, items exist, viewMode is kanban, hasKanbanView is true, and user wants filters', () => {
+    const flags = getShowUI({
+      ...defaultInputs,
+      opStatus: CS.LIST_VIEW,
+      itemCount: 5,
+      viewMode: 'kanban',
+      hasKanbanView: true,
+      userWantsFilters: true,
+    });
+    expect(flags).toEqual({
+      ...allFlagsFalse,
+      showKanbanView: true,
+      showFilters: true,
+    });
+  });
+
+  it('should show filters if showKanbanView is true and user wants them', () => {
+    const flags = getShowUI({
+      ...defaultInputs,
+      opStatus: CS.LIST_VIEW,
+      itemCount: 5,
+      viewMode: 'kanban',
+      hasKanbanView: true,
+      userWantsFilters: true,
+    });
+    expect(flags).toEqual({
+      ...allFlagsFalse,
+      showKanbanView: true,
+      showFilters: true,
+    });
+  });
+
+  it('should show kanban view when status is CONFIRM_DEL, items exist, viewMode is kanban, and hasKanbanView is true', () => {
+    const flags = getShowUI({
+      ...defaultInputs,
+      opStatus: CS.CONFIRM_DEL,
+      itemCount: 3,
+      viewMode: 'kanban',
+      hasKanbanView: true,
+    });
+    expect(flags).toEqual({
+      ...allFlagsFalse,
+      showDeleteConfirm: true,
+      showKanbanView: true,
+    });
+  });
+
+  it('should show kanban view when status is DELETING, items exist, viewMode is kanban, and hasKanbanView is true', () => {
+    const flags = getShowUI({
+      ...defaultInputs,
+      opStatus: CS.DELETING,
+      itemCount: 2,
+      viewMode: 'kanban',
+      hasKanbanView: true,
+    });
+    expect(flags).toEqual({
+      ...allFlagsFalse,
+      showKanbanView: true,
+    });
+  });
+
+  it('should show kanban view for an unknown status if items exist, viewMode is kanban, and hasKanbanView is true', () => {
+    const flags = getShowUI({
+      ...defaultInputs,
+      opStatus: 'UNKNOWN_STATE' as unknown as keyof typeof CS,
+      itemCount: 1,
+      viewMode: 'kanban',
+      hasKanbanView: true,
+    });
+    expect(flags).toEqual({
+      ...allFlagsFalse,
+      showKanbanView: true,
     });
   });
 });

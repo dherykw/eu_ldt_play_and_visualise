@@ -10,7 +10,6 @@ describe('datasourceRoutes', () => {
 
   beforeEach(async () => {
     server = Fastify();
-    process.env.JWT_SECRET = 'test-secret';
 
     vi.spyOn(controller, 'getDataSourceById').mockImplementation(
       async (req, reply) => {

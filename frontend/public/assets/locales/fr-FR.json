@@ -2,11 +2,15 @@
   "sidebar": {
     "dashboard": "Tableau de bord",
     "datasources": "Sources de données",
-    "layout": "Disposition",
-    "apps": "Applications",
     "assets": "Actifs",
     "log_revision": "Révision du journal",
-    "municipalities": "Municipalités"
+    "municipalities": "Municipalités",
+    "maps": "Cartes"
+  },
+  "maps": {
+    "datalayers": "Couches de données",
+    "maps_visualisation": "Visualisation de cartes",
+    "plots": "Parcelles"
   },
   "domains": {
     "dataSources": {
@@ -105,6 +109,64 @@
       "confirmation": {
         "dataSourcesModified": "Les sources de données ont été modifiées. Voulez-vous enregistrer les modifications ?"
       }
+    },
+    "dataLayers": {
+      "home": "Gestion des couches de données",
+      "create": "Nouvelle couche de données",
+      "create_success": "Une nouvelle couche de données a été ajoutée",
+      "edit": "Modifier la couche de données",
+      "edit_success": "Couche de données mise à jour avec succès",
+      "delete_success": "Couche de données supprimée avec succès",
+      "no_data": "Aucune couche de données trouvée.",
+      "click_new": "Cliquez sur 'Nouvelle couche de données' pour commencer.",
+      "load_error": "Erreur lors du chargement des couches de données",
+      "mutate_error": "Erreur lors de l'enregistrement de la couche de données",
+      "delete_error": "Erreur lors de la suppression de la couche de données",
+      "delete_title": "Supprimer la couche de données",
+      "delete_body": "Êtes-vous sûr de vouloir supprimer cette couche de données ?",
+      "errors": {
+        "nameExists": "Le nom de la couche de données existe déjà",
+        "invalidJsonConfiguration": "La configuration doit être un objet JSON valide"
+      },
+      "sections": {
+        "dataLayerInformation": "Informations sur la couche de données",
+        "dataSourceInformation": "Source des données",
+        "dataScopeInformation": "Municipalité",
+        "configurationInformation": "Configuration"
+      },
+      "fields": {
+        "name": "Nom",
+        "owner": "Propriétaire",
+        "dataSource": "Source de données",
+        "scopeType": "Type de portée",
+        "municipality": "Municipalité",
+        "type": "Type de couche de données",
+        "configuration": "Configuration"
+      },
+      "placeholders": {
+        "name": "Entrez le nom de la couche de données",
+        "owner": "Entrez l'ID du propriétaire",
+        "dataSource": "Sélectionnez la source de données",
+        "scopeType": "Sélectionnez le type de portée",
+        "municipality": "Sélectionnez la municipalité",
+        "type": "Sélectionnez le type de couche de données",
+        "configuration": "Entrez la configuration JSON"
+      },
+      "confirmation": {
+        "dataSourcesModified": "Les sources de données ont été modifiées. Voulez-vous enregistrer les modifications ?"
+      },
+      "scopeTypes": {
+        "UNIVERSAL": "Universel",
+        "MUNICIPALITY": "Municipalité",
+        "PRIVATE": "Privé"
+      },
+      "dataLayerTypes": {
+        "BASE": "Base",
+        "STATIC": "Statique",
+        "SCHEDULED": "Programmé",
+        "SCENARIO": "Scénario",
+        "REAL_TIME": "Temps réel"
+      }
     }
   },
   "toolbar": {
@@ -144,11 +206,29 @@
     "required_field": "Ce champ est requis",
     "irreversible": "Cette action est irréversible",
     "invalidUrl": "URL invalide",
+    "invalid_uuid": "UUID invalide",
     "invalid": "Valeur invalide",
     "max_must_be_greater_than_min": "Le maximum doit être supérieur au minimum",
     "allSelected": "Toutes les options sélectionnées",
     "noOptions": "Plus d'options",
     "apiError": "Une erreur d'API s'est produite. Veuillez réessayer plus tard.",
-    "confirmation": "Confirmation"
+    "confirmation": "Confirmation",
+    "submit": "Soumettre",
+    "information": "Information",
+    "open": "Ouvrir",
+    "edit": "Modifier",
+    "remove": "Supprimer",
+    "kanban_view": "Vue Kanban",
+    "list_view": "Vue de liste",
+    "key": "Clé",
+    "value": "Valeur",
+    "add": "Ajouter",
+    "delete": "Supprimer"
+  },
+  "errorBoundary": {
+    "title": "Oups ! Quelque chose s'est mal passé.",
+    "message": "Nous sommes désolés pour le désagrément. Veuillez essayer l'une des options ci-dessous.",
+    "retryButton": "Réessayer",
+    "homeButton": "Aller à l'accueil"
   }
 }

@@ -1,19 +1,56 @@
 import { render, screen, fireEvent } from '@testing-library/react';
+import EditIcon from '@mui/icons-material/Edit';
+import DeleteIcon from '@mui/icons-material/Delete';
 import MunicipalitiesList from '../../../../src/pages/Municipalities/MunicipalitiesList';
 import { MunicipalitiesModel } from '../../../../src/models/municipalities.model';
+import { PVActionsMenuItem } from '../../../../src/components/PVDataGrid/PVActionsMenu';
+
+interface MockBaseModel {
+  id: string | number;
+}
 
 jest.mock('../../../../src/components/PVDataGrid/PVActionsMenu', () => ({
   __esModule: true,
-  default: jest.fn(({ record, onEdit, onRemove }) => (
-    <div data-testid="pv-actions-menu">
-      <button type="button" onClick={() => onEdit?.(record)} data-testid="edit-button">
-        Edit
-      </button>
-      <button type="button" onClick={() => onRemove?.(record)} data-testid="remove-button">
-        Remove
-      </button>
-    </div>
-  )),
+  default: jest.fn(
+    <T extends MockBaseModel>({
+      record,
+      actions,
+    }: {
+      record: T;
+      actions: PVActionsMenuItem<T>[];
+    }) => (
+      <div data-testid="pv-actions-menu">
+        {actions.map((action: PVActionsMenuItem<T>) => (
+          <button
+            key={action.label}
+            type="button"
+            onClick={() => action.onClick(record)}
+            data-testid={`${action.label.toLowerCase().replace('common.', '')}-button`}
+          >
+            {action.label}
+          </button>
+        ))}
+      </div>
+    ),
+  ),
+  createDefaultPVActions: jest.fn((t, onEdit, onRemove) => {
+    const actions: PVActionsMenuItem<MunicipalitiesModel>[] = [];
+    if (onEdit) {
+      actions.push({
+        label: t('common.edit'),
+        icon: EditIcon,
+        onClick: onEdit,
+      });
+    }
+    if (onRemove) {
+      actions.push({
+        label: t('common.remove'),
+        icon: DeleteIcon,
+        onClick: onRemove,
+      });
+    }
+    return actions;
+  }),
 }));
 
 describe('MunicipalitiesList', () => {
@@ -55,7 +92,6 @@ describe('MunicipalitiesList', () => {
       />,
     );
     expect(document.querySelector('.data-grid-table')).toBeInTheDocument();
-    // Expect "No rows" to be rendered when no data is provided
     expect(screen.getByText('No rows')).toBeInTheDocument();
     expect(screen.queryByText('Municipality A')).not.toBeInTheDocument();
   });
@@ -71,17 +107,15 @@ describe('MunicipalitiesList', () => {
     );
 
     expect(document.querySelector('.data-grid-table')).toBeInTheDocument();
-    // Check if headers are translated
+
     expect(screen.getByText('domains.municipalities.fields.name')).toBeInTheDocument();
     expect(screen.getByText('domains.municipalities.fields.region')).toBeInTheDocument();
 
-    // Check if data is rendered
     expect(screen.getByText('Municipality A')).toBeInTheDocument();
     expect(screen.getByText('Region 1')).toBeInTheDocument();
     expect(screen.getByText('Municipality B')).toBeInTheDocument();
     expect(screen.getByText('Region 2')).toBeInTheDocument();
 
-    // Check for visibility icon and PVActionsMenu for each row
     const visibilityIcons = screen.getAllByLabelText('view');
     expect(visibilityIcons).toHaveLength(mockMunicipalities.length);
 
@@ -99,10 +133,8 @@ describe('MunicipalitiesList', () => {
       />,
     );
 
-    // Check that the checkbox for selecting all rows is not present
     expect(screen.queryByLabelText('Select all rows')).not.toBeInTheDocument();
 
-    // Check that individual row checkboxes are not present
     expect(screen.queryAllByRole('checkbox')).toHaveLength(0);
   });
 

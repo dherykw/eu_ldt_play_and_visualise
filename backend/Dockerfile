@@ -4,18 +4,13 @@ WORKDIR /app
 
 # Copy package files and install dependencies
 COPY package*.json ./
-RUN npm install && npm install
-# RUN npm ci
+RUN npm install
+# RUN npm ci --omit=dev # The `npm ci` command can only install with an existing package-lock.json
 
 # Copy source code and tsconfig
 COPY tsconfig.json ./
 COPY vitest.config.ts ./
 COPY src/ ./src
-
-# Add a non-root user
-RUN addgroup -S app && adduser -S -G app app && \ 
-    chown -R app:app /app
-USER app
 
 # Build the application and validate output
 RUN npm run build
@@ -39,8 +34,6 @@ ENV PORT=3000
 ENV DB_DIALECT='postgres'
 ENV DB_PORT=5432
 
-# Add non-root user
-RUN addgroup -S appgroup && adduser -S appuser -G appgroup
 WORKDIR /app
 
 # Copy only necessary files
@@ -48,9 +41,12 @@ COPY --from=builder /app/dist ./dist
 COPY --from=builder /app/node_modules ./node_modules
 COPY --from=builder /app/package*.json ./
 
-RUN chown -R appuser:appgroup /app && chmod -R 775 /app
+RUN mkdir -p /app/dist/plugins/logging/logs
+RUN chown -R node:node /app/dist/plugins/logging/logs
+RUN touch /app/api_documentation.yml
+RUN chown -R node:node /app/api_documentation.yml
 
-USER appuser
+USER node
 
 EXPOSE 3000
 

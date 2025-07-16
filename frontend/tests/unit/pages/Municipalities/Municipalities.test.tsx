@@ -195,7 +195,7 @@ describe('Municipalities Component', () => {
     });
 
     await waitFor(() => {
-      const editMenuItem = screen.getByText('Edit');
+      const editMenuItem = screen.getByText('common.edit');
       expect(editMenuItem).toBeInTheDocument();
 
       act(() => {
@@ -474,7 +474,7 @@ describe('Municipalities Component', () => {
     });
 
     await act(async () => {
-      const deleteMenuItem = screen.getByText('Delete');
+      const deleteMenuItem = screen.getByText('common.remove');
       fireEvent.click(deleteMenuItem);
     });
 
@@ -504,7 +504,7 @@ describe('Municipalities Component', () => {
     });
 
     await act(async () => {
-      const deleteMenuItem = screen.getByText('Delete');
+      const deleteMenuItem = screen.getByText('common.remove');
       fireEvent.click(deleteMenuItem);
     });
 
@@ -674,7 +674,7 @@ describe('Municipalities Component', () => {
     });
 
     await act(async () => {
-      const editMenuItem = screen.getByText('Edit');
+      const editMenuItem = screen.getByText('common.edit');
       fireEvent.click(editMenuItem);
     });
 
@@ -881,7 +881,7 @@ describe('Municipalities Component', () => {
     });
 
     await waitFor(() => {
-      const deleteMenuItem = screen.getByText('Delete');
+      const deleteMenuItem = screen.getByText('common.remove');
       fireEvent.click(deleteMenuItem);
     });
 

@@ -9,13 +9,12 @@ import { ApiServiceContext } from '../../../src/context/ApiServiceContext';
 jest.mock('../../../src/hooks/useApiCall');
 jest.mock('../../../src/services/api/FetchApiService');
 jest.mock('../../../src/assets/images/eu-ldt-toolbox.svg', () => 'logo.svg');
-jest.mock(
-  '../../../src/components/AccountMenu/AccountMenu',
-  () =>
-    function MockAccountMenu() {
-      return <div data-testid="account-menu">Mocked AccountMenu</div>;
-    },
-);
+jest.mock('../../../src/components/AccountMenu/AccountMenu', () => {
+  function MockAccountMenu() {
+    return <div data-testid="account-menu">Mocked AccountMenu</div>;
+  }
+  return MockAccountMenu;
+});
 
 const mockToolsData = {
   groups: [

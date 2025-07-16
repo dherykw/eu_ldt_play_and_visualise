@@ -113,6 +113,8 @@ Given("I am logged in as admin", async ({page}) => {
         await loginPage.fillLoginDetails("tool1_admin");
         await loginPage.clickButton("Sign In");
         await page.waitForLoadState("networkidle");
+    } else if (!await page.getByTestId('eu-ldt-toolbox').isVisible()) {
+        await page.reload()
     }
 });
 

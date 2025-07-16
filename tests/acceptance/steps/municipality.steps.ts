@@ -54,18 +54,7 @@ Then("{string} municipality is( not) removed from list", async ({ $step }, name:
 });
 
 When("add data source {string} to municipality", async ({}, dataSource: string) => {
-  const combobox = municipalityPage.page.getByRole("combobox", { name: "Data Sources" });
-  await combobox.fill(dataSource);
-
-  const option = municipalityPage.page.getByRole("option", { name: dataSource });
-
-  const count = await option.count();
-  if (count > 0) {
-    await option.first()
-      .click();
-  } else {
-    console.warn(`⚠️ Data source "${dataSource}" already selected or not available in options.`);
-  }
+  await municipalityPage.addDataSource(dataSource);
 });
 
 When("I open data source dropdown in municipality", async ({}) => {

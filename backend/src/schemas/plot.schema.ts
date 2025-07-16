@@ -170,3 +170,32 @@ export const listPlotByIdSchema: FastifySchema = {
     500: errorResponseSchema,
   },
 };
+
+export const findPlotByNameSchema: FastifySchema = {
+  tags: ['Plots'],
+  summary: 'Find a plot by name',
+  description: 'Retrieves a plot by its name within a specific data layer.',
+  params: {
+    type: 'object',
+    properties: {
+      dataLayerId: {
+        type: 'string',
+        format: 'uuid',
+        description: 'ID of the data layer to search in',
+      },
+      plotName: {
+        type: 'string',
+        description: 'Name of the plot to find',
+      },
+    },
+    required: ['dataLayerId', 'plotName'],
+  },
+  response: {
+    200: {
+      type: 'array',
+      items: plotItemSchema,
+    },
+    400: errorResponseSchema,
+    500: errorResponseSchema,
+  },
+};

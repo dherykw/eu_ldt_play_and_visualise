@@ -1,10 +1,12 @@
 import {
   createPlot,
+  findDataLayerByName,
   listPlotById,
   listPlots,
 } from '@controllers/plot.controller';
 import {
   createPlotSchema,
+  findPlotByNameSchema,
   listPlotByIdSchema,
   listPlotsSchema,
 } from '@schemas/plot.schema';
@@ -37,5 +39,14 @@ export async function plotRoutes(server: FastifyInstance) {
       schema: listPlotByIdSchema,
     },
     listPlotById
+  );
+
+  server.get<PlotRoute>(
+    '/dataLayers/:dataLayerId/plots/name/:plotName',
+    {
+      preHandler: [server.authorizeRoles(['Technician', 'Administrator'])],
+      schema: findPlotByNameSchema,
+    },
+    findDataLayerByName
   );
 }

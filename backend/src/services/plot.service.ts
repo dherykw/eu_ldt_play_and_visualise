@@ -103,3 +103,30 @@ export async function listPlotByIdService(dataLayerId: string, plotId: string) {
 
   return plot.dataValues;
 }
+
+export async function findPlotByNameService(
+  datalayerId: string,
+  plotName: string
+) {
+  if (!datalayerId) {
+    throw new Error('DataLayer ID is required');
+  }
+  if (!plotName) {
+    throw new Error('Plot name is required');
+  }
+
+  const dataLayer = await DataLayer.findByPk(datalayerId);
+  if (!dataLayer) {
+    throw new Error('DataLayer not found');
+  }
+
+  const plot = await Plot.findOne({
+    where: { data_layer_id: datalayerId, name: plotName },
+  });
+
+  if (!plot) {
+    return null;
+  }
+
+  return plot.dataValues;
+}

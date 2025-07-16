@@ -27,6 +27,7 @@ export interface PlotBody {
 export interface PlotParams {
   plotId: string;
   dataLayerId: string;
+  plotName?: string;
 }
 
 export interface PlotRoute extends RouteGenericInterface {

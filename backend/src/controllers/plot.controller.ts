@@ -1,5 +1,6 @@
 import {
   createPlotService,
+  findPlotByNameService,
   listPlotByIdService,
   listPlotsService,
 } from '@services/plot.service';
@@ -136,6 +137,72 @@ export const listPlotById = async (
 
     return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
       error: 'Error retrieving plot',
+      details: errorMessage,
+    });
+  }
+};
+
+// export const findDataLayerByName = async (
+//   req: FastifyRequest<{ Params: PlotParams }>,
+//   res: FastifyReply
+// ): Promise<void> => {
+//   try {
+//     const { dataLayerId, plotName } = req.params;
+//     if (!dataLayerId || !plotName) {
+//       return res
+//         .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
+//         .send({ error: 'dataLayerId and plotName are required' });
+//     }
+
+//     const plot = await findPlotByNameService(dataLayerId, plotName);
+//     const sanitizedPlot = sanitizeResponse(plot);
+
+//     return res
+//       .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
+//       .send(sanitizedPlot ? [sanitizedPlot] : []);
+//   } catch (error) {
+//     const errorMessage =
+//       error instanceof Error ? error.message : 'Unknown error';
+//     return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
+//       error: 'Error finding plot by name',
+//       details: errorMessage,
+//     });
+//   }
+// };
+
+export const findDataLayerByName = async (
+  req: FastifyRequest<{ Params: PlotParams }>,
+  res: FastifyReply
+): Promise<void> => {
+  try {
+    const { dataLayerId, plotName } = req.params;
+    if (!dataLayerId || !plotName) {
+      return res
+        .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
+        .send({ error: 'dataLayerId and plotName are required' });
+    }
+
+    const plot = await findPlotByNameService(dataLayerId, plotName);
+
+    if (!plot) {
+      return res.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send([]);
+    }
+
+    const sanitizedPlot = sanitizeResponse(plot);
+    return res.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send([sanitizedPlot]);
+  } catch (error) {
+    const errorMessage =
+      error instanceof Error ? error.message : 'Unknown error';
+
+    if (errorMessage.includes('DataLayer not found')) {
+      return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+        error: 'Bad Request',
+        details: errorMessage,
+      });
+    }
+
+    return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
+      error: 'Error finding plot by name',
       details: errorMessage,
     });
   }

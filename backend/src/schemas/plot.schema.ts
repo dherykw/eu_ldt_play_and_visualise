@@ -1,43 +1,5 @@
 import { FastifySchema } from 'fastify';
 
-// export const plotItemSchema = {
-//   type: 'object',
-//   properties: {
-//     id: {
-//       type: 'string',
-//       format: 'uuid',
-//       description: 'Unique identifier for the plot',
-//     },
-//     name: { type: 'string', description: 'Name of the plot' },
-//     associationType: {
-//       type: 'string',
-//       enum: ['ELEMENT', 'LAYER', 'SCENARIO'],
-//       description: 'Type of association for the plot',
-//     },
-//     plotType: {
-//       type: 'string',
-//       enum: [
-//         'BAR_DIAGRAM',
-//         'PIE_CHART',
-//         'HISTOGRAM',
-//         'SCATTERPLOT',
-//         'TIME_SERIES_PLOT',
-//       ],
-//       description: 'Type of plot',
-//     },
-//     configuration: {
-//       type: 'object',
-//       additionalProperties: { type: 'string' },
-//       description: 'Configuration settings for the plot',
-//     },
-//     dataLayerId: {
-//       type: 'string',
-//       format: 'uuid',
-//       description: 'ID of the associated data layer',
-//     },
-//   },
-// };
-
 export const plotItemSchema = {
   type: 'object',
   properties: {

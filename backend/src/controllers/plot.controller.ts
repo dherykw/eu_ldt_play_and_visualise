@@ -37,6 +37,14 @@ export const createPlot = async (
   } catch (error) {
     const errorMessage =
       error instanceof Error ? error.message : 'Unknown error';
+
+    if (errorMessage.includes('DataLayer not found')) {
+      return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+        error: 'Bad Request',
+        details: errorMessage,
+      });
+    }
+
     return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
       error: 'Error creating plot',
       details: errorMessage,
@@ -77,6 +85,14 @@ export const listPlots = async (
   } catch (error) {
     const errorMessage =
       error instanceof Error ? error.message : 'Unknown error';
+
+    if (errorMessage.includes('DataLayer not found')) {
+      return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+        error: 'Bad Request',
+        details: errorMessage,
+      });
+    }
+
     return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
       error: 'Error listing plots',
       details: errorMessage,
@@ -98,18 +114,26 @@ export const listPlotById = async (
 
     const plot = await listPlotByIdService(dataLayerId, plotId);
 
-    if (plot?.length === 0) {
-      return res
-        .status(HTTP_CONSTANTS.HTTP_STATUS_NOT_FOUND)
-        .send({ error: 'Plot not found' });
-    }
-
     return res
       .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
       .send(sanitizeResponse(plot));
   } catch (error) {
     const errorMessage =
       error instanceof Error ? error.message : 'Unknown error';
+    if (errorMessage.includes('Plot not found')) {
+      return res.status(HTTP_CONSTANTS.HTTP_STATUS_NOT_FOUND).send({
+        error: 'Plot not found',
+        details: errorMessage,
+      });
+    }
+
+    if (errorMessage.includes('DataLayer not found')) {
+      return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+        error: 'Bad Request',
+        details: errorMessage,
+      });
+    }
+
     return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
       error: 'Error retrieving plot',
       details: errorMessage,

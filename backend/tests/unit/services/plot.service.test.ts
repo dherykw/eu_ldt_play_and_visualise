@@ -2,7 +2,11 @@ import { beforeEach, describe, expect, it, Mock, vi } from 'vitest';
 import { DataLayer } from '../../../src/models/dataLayer.model';
 import { Plot } from '../../../src/models/plot.model';
 import { insertAsset } from '../../../src/services/asset.service';
-import { createPlotService } from '../../../src/services/plot.service';
+import {
+  createPlotService,
+  listPlotByIdService,
+  listPlotsService,
+} from '../../../src/services/plot.service';
 import { AssetsType, RelationType } from '../../../src/types/asset.type';
 import { PlotAssociationType, PlotType } from '../../../src/types/plots.type';
 import { createAssetHandler } from '../../../src/utils/assetHelper';
@@ -41,7 +45,6 @@ describe('createPlotService', () => {
 
     vi.clearAllMocks();
 
-    // Mock DataLayer.sequelize.transaction (as used in the actual service)
     (DataLayer.sequelize as any) = {
       transaction: vi.fn().mockResolvedValue(mockTransaction),
     };
@@ -533,5 +536,128 @@ describe('createPlotService', () => {
     );
 
     expect(result.name).toBe('Test Plot (2024) - Analysis #1 @special chars!');
+  });
+});
+
+describe('listPlotsService', () => {
+  const mockDataLayerId = 'data-layer-123';
+  const mockPlots = [
+    { dataValues: { id: 'plot-1', name: 'Plot 1' } },
+    { dataValues: { id: 'plot-2', name: 'Plot 2' } },
+  ];
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it('should return a list of plots for a given dataLayerId', async () => {
+    (DataLayer.findByPk as Mock).mockResolvedValue({ id: mockDataLayerId });
+    (Plot.findAll as Mock).mockResolvedValue(mockPlots);
+
+    const result = await listPlotsService(mockDataLayerId, []);
+
+    expect(DataLayer.findByPk).toHaveBeenCalledWith(mockDataLayerId);
+    expect(Plot.findAll).toHaveBeenCalledWith({
+      where: { data_layer_id: mockDataLayerId, ...{} },
+    });
+    expect(result).toEqual(mockPlots.map((plot) => plot.dataValues));
+  });
+
+  it('should throw an error if dataLayerId is not provided', async () => {
+    await expect(listPlotsService('', [])).rejects.toThrow(
+      'dataLayerId is required'
+    );
+    expect(DataLayer.findByPk).not.toHaveBeenCalled();
+    expect(Plot.findAll).not.toHaveBeenCalled();
+  });
+
+  it('should throw an error if DataLayer is not found', async () => {
+    (DataLayer.findByPk as Mock).mockResolvedValue(null);
+
+    await expect(listPlotsService(mockDataLayerId, [])).rejects.toThrow(
+      'DataLayer not found'
+    );
+    expect(DataLayer.findByPk).toHaveBeenCalledWith(mockDataLayerId);
+    expect(Plot.findAll).not.toHaveBeenCalled();
+  });
+
+  it('should throw an error if Plot.findAll fails', async () => {
+    const errorMessage = 'Database error during plot retrieval';
+    (DataLayer.findByPk as Mock).mockResolvedValue({ id: mockDataLayerId });
+    (Plot.findAll as Mock).mockRejectedValue(new Error(errorMessage));
+
+    await expect(listPlotsService(mockDataLayerId, [])).rejects.toThrow(
+      `Failed to list plots: ${errorMessage}`
+    );
+    expect(DataLayer.findByPk).toHaveBeenCalledWith(mockDataLayerId);
+    expect(Plot.findAll).toHaveBeenCalledWith({
+      where: { data_layer_id: mockDataLayerId, ...{} },
+    });
+  });
+});
+
+describe('listPlotByIdService', () => {
+  const mockDataLayerId = 'data-layer-123';
+  const mockPlotId = 'plot-id-1';
+  const mockPlot = { dataValues: { id: mockPlotId, name: 'Test Plot' } };
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it('should return a plot by its ID for a given dataLayerId', async () => {
+    (DataLayer.findByPk as Mock).mockResolvedValue({ id: mockDataLayerId });
+    (Plot.findOne as Mock).mockResolvedValue(mockPlot);
+
+    const result = await listPlotByIdService(mockDataLayerId, mockPlotId);
+
+    expect(DataLayer.findByPk).toHaveBeenCalledWith(mockDataLayerId);
+    expect(Plot.findOne).toHaveBeenCalledWith({
+      where: { data_layer_id: mockDataLayerId, id: mockPlotId },
+    });
+    expect(result).toEqual(mockPlot.dataValues);
+  });
+
+  it('should throw an error if dataLayerId is not provided', async () => {
+    await expect(listPlotByIdService('', mockPlotId)).rejects.toThrow(
+      'dataLayerId is required'
+    );
+    expect(DataLayer.findByPk).not.toHaveBeenCalled();
+    expect(Plot.findOne).not.toHaveBeenCalled();
+  });
+
+  it('should throw an error if plotId is not provided', async () => {
+    await expect(listPlotByIdService('', '')).rejects.toThrow(
+      'dataLayerId is required'
+    );
+    expect(DataLayer.findByPk).not.toHaveBeenCalled();
+    expect(Plot.findOne).not.toHaveBeenCalled();
+  });
+
+  it('should throw an error if Plot is not found for the given dataLayerId', async () => {
+    (DataLayer.findByPk as Mock).mockResolvedValue({ id: mockDataLayerId });
+    (Plot.findOne as Mock).mockResolvedValue(null);
+
+    await expect(
+      listPlotByIdService(mockDataLayerId, mockPlotId)
+    ).rejects.toThrow('Plot not found for dataLayerId');
+    expect(DataLayer.findByPk).toHaveBeenCalledWith(mockDataLayerId);
+    expect(Plot.findOne).toHaveBeenCalledWith({
+      where: { data_layer_id: mockDataLayerId, id: mockPlotId },
+    });
+  });
+
+  it('should handle database errors during Plot.findOne', async () => {
+    const errorMessage = 'Database connection failed';
+    (DataLayer.findByPk as Mock).mockResolvedValue({ id: mockDataLayerId });
+    (Plot.findOne as Mock).mockRejectedValue(new Error(errorMessage));
+
+    await expect(
+      listPlotByIdService(mockDataLayerId, mockPlotId)
+    ).rejects.toThrow(errorMessage);
+    expect(DataLayer.findByPk).toHaveBeenCalledWith(mockDataLayerId);
+    expect(Plot.findOne).toHaveBeenCalledWith({
+      where: { data_layer_id: mockDataLayerId, id: mockPlotId },
+    });
   });
 });

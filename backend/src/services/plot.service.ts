@@ -63,9 +63,10 @@ export async function listPlotsService(dataLayerId: string, filters: any) {
   }
 
   try {
-    // const plots = await Plot.findAll({
-    //   where: { data_layer_id: dataLayerId },
-    // });
+    const dataLayer = await DataLayer.findByPk(dataLayerId);
+    if (!dataLayer) {
+      throw new Error('DataLayer not found');
+    }
 
     const plots = await Plot.findAll({
       where: { data_layer_id: dataLayerId, ...filter },
@@ -74,7 +75,7 @@ export async function listPlotsService(dataLayerId: string, filters: any) {
     return plots.map((plot) => plot.dataValues);
   } catch (err) {
     throw new Error(
-      `Failed to create plot: ${err instanceof Error ? err.message : String(err)}`
+      `Failed to list plots: ${err instanceof Error ? err.message : String(err)}`
     );
   }
 }
@@ -87,14 +88,17 @@ export async function listPlotByIdService(dataLayerId: string, plotId: string) {
     throw new Error('plotId is required');
   }
 
+  const dataLayer = await DataLayer.findByPk(dataLayerId);
+  if (!dataLayer) {
+    throw new Error('DataLayer not found');
+  }
+
   const plot = await Plot.findOne({
     where: { data_layer_id: dataLayerId, id: plotId },
   });
 
   if (!plot) {
-    throw new Error(
-      `No plot found for dataLayerId '${dataLayerId}' and plotId '${plotId}'`
-    );
+    throw new Error('Plot not found for dataLayerId');
   }
 
   return plot.dataValues;

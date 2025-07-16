@@ -1,79 +1,122 @@
 import { describe, expect, it } from 'vitest';
-import {
-  DataLayerConfiguration,
-  DataLayerType,
-} from '../../../src/types/dataLayer.types';
 import { toDataLayerResponse } from '../../../src/utils/datalayer.mapper';
 
-const mockDataLayerType: DataLayerType = 'BASE';
-const mockConfiguration: DataLayerConfiguration = { nu: 'string' };
+describe('datalayer.mapper', () => {
+  describe('toDataLayerResponse', () => {
+    it('should correctly map dataLayer and scope to DataLayerResponse', () => {
+      const mockDataLayer = {
+        dataValues: {
+          id: 'dl-123',
+          name: 'Test DataLayer',
+          owner_id: 'owner-456',
+          datasource_id: 'ds-789',
+          type: 'Vector',
+          configuration: { key: 'value' },
+        },
+      };
+      const mockScope = {
+        dataValues: {
+          scope_type: 'Municipality',
+          municipality_id: 'muni-001',
+        },
+      };
+      const mockDatasource = {
+        dataValues: {
+          id: 'ds-789',
+          name: 'MyDataSourceName',
+        },
+      };
+      const mockMunicipality = {
+        dataValues: {
+          id: 'muni-001',
+          name: 'Mun1',
+        },
+      };
 
-describe('toDataLayerResponse', () => {
-  it('should correctly transform dataLayer and scope into DataLayerResponse', () => {
-    const mockDataLayer = {
-      dataValues: {
-        id: '123e4567-e89b-12d3-a456-426614174000',
-        name: 'Test Layer',
-        owner_id: '3fa85f64-5717-4562-b3fc-2c963f66afa6',
-        datasource_id: '61f5ea2d-515f-4688-b5f1-ed72f2ca2da5',
-        type: mockDataLayerType,
-        configuration: mockConfiguration,
-      },
-    };
+      const result = toDataLayerResponse(
+        mockDataLayer,
+        mockScope,
+        mockDatasource,
+        mockMunicipality
+      );
 
-    const mockScope = {
-      dataValues: {
-        scope_type: 'UNIVERSAL',
-        municipality_id: '987fcdeb-9f7a-4d1e-8c9a-5b6d7e2f3a4b',
-      },
-    };
-
-    const result = toDataLayerResponse(mockDataLayer, mockScope);
-
-    expect(result).toMatchObject({
-      id: mockDataLayer.dataValues.id,
-      name: mockDataLayer.dataValues.name,
-      owner: mockDataLayer.dataValues.owner_id,
-      dataSource: mockDataLayer.dataValues.datasource_id,
-      scope: {
-        type: mockScope.dataValues.scope_type,
-        municipality: mockScope.dataValues.municipality_id,
-      },
-      type: mockDataLayer.dataValues.type,
-      configuration: mockDataLayer.dataValues.configuration,
+      expect(result).toEqual({
+        id: 'dl-123',
+        name: 'Test DataLayer',
+        owner: 'owner-456',
+        dataSource: {
+          id: 'ds-789',
+          name: 'MyDataSourceName',
+        },
+        scope: {
+          type: 'Municipality',
+          municipality: {
+            id: 'muni-001',
+            name: 'Mun1',
+          },
+        },
+        type: 'Vector',
+        configuration: { key: 'value' },
+      });
     });
-
-    expect(typeof result.id).toBe('string');
-    expect(typeof result.name).toBe('string');
-    expect(typeof result.owner).toBe('string');
-    expect(typeof result.dataSource).toBe('string');
-    expect(typeof result.scope.type).toBe('string');
-    expect(typeof result.scope.municipality).toBe('string');
-    expect(result.type).toBe(mockDataLayerType);
-    expect(result.configuration).toEqual(mockConfiguration);
   });
 
-  it('should handle missing municipality_id as undefined', () => {
-    const mockDataLayer = {
-      dataValues: {
-        id: '123e4567-e89b-12d3-a456-426614174000',
-        name: 'Test Layer',
-        owner_id: '3fa85f64-5717-4562-b3fc-2c963f66afa6',
-        datasource_id: '61f5ea2d-515f-4688-b5f1-ed72f2ca2da5',
-        type: mockDataLayerType,
-        configuration: mockConfiguration,
-      },
-    };
+  describe('toDataLayerListResponse', () => {
+    it('should correctly map dataLayer, scope, and datasource to DataLayerResponse', () => {
+      const mockDataLayer = {
+        dataValues: {
+          id: 'dl-123',
+          name: 'Test DataLayer',
+          owner_id: 'owner-456',
+          datasource_id: 'ds-789', // This should be ignored in favor of datasource.name
+          type: 'Vector',
+          configuration: { key: 'value' },
+        },
+      };
+      const mockScope = {
+        dataValues: {
+          scope_type: 'Municipality',
+          municipality_id: 'muni-001',
+        },
+      };
+      const mockDatasource = {
+        dataValues: {
+          id: 'ds-789',
+          name: 'MyDataSourceName',
+        },
+      };
+      const mockMunicipality = {
+        dataValues: {
+          id: 'muni-001',
+          name: 'Mun1',
+        },
+      };
 
-    const mockScope = {
-      dataValues: {
-        scope_type: 'UNIVERSAL',
-        municipality_id: undefined,
-      },
-    };
+      const result = toDataLayerResponse(
+        mockDataLayer,
+        mockScope,
+        mockDatasource,
+        mockMunicipality
+      );
 
-    const result = toDataLayerResponse(mockDataLayer, mockScope);
-
-    expect(result.scope.municipality).toBeUndefined();
+      expect(result).toEqual({
+        id: 'dl-123',
+        name: 'Test DataLayer',
+        owner: 'owner-456',
+        dataSource: {
+          id: 'ds-789',
+          name: 'MyDataSourceName',
+        },
+        scope: {
+          type: 'Municipality',
+          municipality: {
+            id: 'muni-001',
+            name: 'Mun1',
+          },
+        },
+        type: 'Vector',
+        configuration: { key: 'value' },
+      });
+    });
   });
 });

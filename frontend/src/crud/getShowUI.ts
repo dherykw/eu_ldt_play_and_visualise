@@ -7,6 +7,7 @@ export interface ShowUiFlags {
   showFilters: boolean;
   showForm: boolean;
   showDeleteConfirm: boolean;
+  showKanbanView: boolean;
 }
 
 interface ShowUiInputs {
@@ -16,6 +17,8 @@ interface ShowUiInputs {
   itemCount: number;
   hasFilterComponent: boolean;
   hasFormComponent: boolean;
+  viewMode: 'list' | 'kanban';
+  hasKanbanView: boolean;
 }
 
 export function getShowUI(inputs: ShowUiInputs): ShowUiFlags {
@@ -26,6 +29,8 @@ export function getShowUI(inputs: ShowUiInputs): ShowUiFlags {
     itemCount,
     hasFilterComponent,
     hasFormComponent,
+    viewMode,
+    hasKanbanView,
   } = inputs;
 
   const flags: ShowUiFlags = {
@@ -35,6 +40,7 @@ export function getShowUI(inputs: ShowUiInputs): ShowUiFlags {
     showFilters: false,
     showForm: false,
     showDeleteConfirm: false,
+    showKanbanView: false,
   };
 
   switch (opStatus) {
@@ -44,15 +50,13 @@ export function getShowUI(inputs: ShowUiInputs): ShowUiFlags {
     case CS.LOAD_ERROR:
       if (hasLoadError) {
         flags.showLoadError = true;
+      } else if (itemCount === 0) {
+        flags.showEmpty = true;
       }
       break;
 
     case CS.EMPTY_VIEW:
       flags.showEmpty = true;
-      break;
-
-    case CS.LIST_VIEW:
-      flags.showList = true;
       break;
 
     case CS.FORM_NEW:
@@ -69,7 +73,11 @@ export function getShowUI(inputs: ShowUiInputs): ShowUiFlags {
     case CS.CONFIRM_DEL:
       flags.showDeleteConfirm = true;
       if (itemCount > 0) {
-        flags.showList = true;
+        if (viewMode === 'kanban' && hasKanbanView) {
+          flags.showKanbanView = true;
+        } else {
+          flags.showList = true;
+        }
       } else {
         flags.showEmpty = true;
       }
@@ -77,15 +85,24 @@ export function getShowUI(inputs: ShowUiInputs): ShowUiFlags {
 
     case CS.DELETING:
       if (itemCount > 0) {
-        flags.showList = true;
+        if (viewMode === 'kanban' && hasKanbanView) {
+          flags.showKanbanView = true;
+        } else {
+          flags.showList = true;
+        }
       } else {
         flags.showEmpty = true;
       }
       break;
 
+    case CS.LIST_VIEW:
     default:
       if (itemCount > 0) {
-        flags.showList = true;
+        if (viewMode === 'kanban' && hasKanbanView) {
+          flags.showKanbanView = true;
+        } else {
+          flags.showList = true;
+        }
       } else if (!hasLoadError) {
         flags.showEmpty = true;
       }

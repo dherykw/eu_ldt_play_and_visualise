@@ -1,89 +1,176 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, fireEvent } from '@testing-library/react';
 import PageHeader from '../../../../src/components/Pages/PageHeader';
+import '@testing-library/jest-dom';
 
-describe('PageHeader Component', () => {
-  it('renders the component with a title', () => {
-    const title = 'Test Title';
-
-    render(<PageHeader title={title} />);
-
-    const headingElement = screen.getByText(title);
-    expect(headingElement).toBeInTheDocument();
+describe('PageHeader', () => {
+  it('renders with only title', () => {
+    render(<PageHeader title="Dashboard" />);
+    expect(screen.getByText('Dashboard')).toBeInTheDocument();
+    expect(screen.queryByLabelText('toggle filters')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
   });
 
-  it('renders the filter button when onToggleFilters is provided', () => {
-    const title = 'Test Title';
-    const onToggleFilters = jest.fn();
-
-    render(<PageHeader title={title} onToggleFilters={onToggleFilters} />);
-
-    const filterButton = screen.getByRole('button', { name: 'toggle filters' });
-    expect(filterButton).toBeInTheDocument();
+  it('renders with title and onToggleFilters', () => {
+    const handleToggleFilters = jest.fn();
+    render(<PageHeader title="Users" onToggleFilters={handleToggleFilters} />);
+    expect(screen.getByText('Users')).toBeInTheDocument();
+    expect(screen.getByLabelText('toggle filters')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /action/i })).not.toBeInTheDocument();
   });
 
   it('calls onToggleFilters when the filter button is clicked', () => {
-    const title = 'Test Title';
-    const onToggleFilters = jest.fn();
-
-    render(<PageHeader title={title} onToggleFilters={onToggleFilters} />);
-
-    const filterButton = screen.getByRole('button', { name: 'toggle filters' });
-    filterButton.click();
-    expect(onToggleFilters).toHaveBeenCalled();
+    const handleToggleFilters = jest.fn();
+    render(<PageHeader title="Settings" onToggleFilters={handleToggleFilters} />);
+    fireEvent.click(screen.getByLabelText('toggle filters'));
+    expect(handleToggleFilters).toHaveBeenCalledTimes(1);
   });
 
-  it('renders action buttons when actions are provided', () => {
-    const title = 'Test Title';
+  it('renders with title and enabled action buttons', () => {
+    const handleClick1 = jest.fn();
+    const handleClick2 = jest.fn();
     const actions = [
-      { label: 'Action 1', onClick: jest.fn() },
-      { label: 'Action 2', onClick: jest.fn() },
+      { label: 'Add New', onClick: handleClick1, disabled: false },
+      { label: 'Export', onClick: handleClick2, variant: 'outlined' as const, disabled: false },
     ];
-
-    render(<PageHeader title={title} actions={actions} />);
-
-    const actionButton1 = screen.getByRole('button', { name: 'Action 1' });
-    const actionButton2 = screen.getByRole('button', { name: 'Action 2' });
-    expect(actionButton1).toBeInTheDocument();
-    expect(actionButton2).toBeInTheDocument();
+    render(<PageHeader title="Products" actions={actions} />);
+    expect(screen.getByText('Products')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Add New' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Export' })).toBeInTheDocument();
+    expect(screen.queryByLabelText('toggle filters')).not.toBeInTheDocument();
   });
 
-  it('calls onClick when an action button is clicked', () => {
-    const title = 'Test Title';
-    const onClick1 = jest.fn();
-    const onClick2 = jest.fn();
-    const actions = [
-      { label: 'Action 1', onClick: onClick1 },
-      { label: 'Action 2', onClick: onClick2 },
-    ];
-
-    render(<PageHeader title={title} actions={actions} />);
-
-    const actionButton1 = screen.getByRole('button', { name: 'Action 1' });
-    actionButton1.click();
-    expect(onClick1).toHaveBeenCalled();
-
-    const actionButton2 = screen.getByRole('button', { name: 'Action 2' });
-    actionButton2.click();
-    expect(onClick2).toHaveBeenCalled();
+  it('calls onClick for enabled action buttons', () => {
+    const handleClick = jest.fn();
+    const actions = [{ label: 'Save', onClick: handleClick }];
+    render(<PageHeader title="Form" actions={actions} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    expect(handleClick).toHaveBeenCalledTimes(1);
   });
 
-  it('does not render the filter button when onToggleFilters is not provided', () => {
-    const title = 'Test Title';
-
-    render(<PageHeader title={title} />);
-
-    const filterButton = screen.queryByRole('button', { name: 'toggle filters' });
-    expect(filterButton).not.toBeInTheDocument();
+  it('renders with action button when disabled prop is undefined', () => {
+    const handleClick = jest.fn();
+    const actions = [{ label: 'Undefined Disabled', onClick: handleClick }];
+    render(<PageHeader title="Undefined Test" actions={actions} />);
+    const button = screen.getByRole('button', { name: 'Undefined Disabled' });
+    expect(button).toBeInTheDocument();
+    expect(button).not.toBeDisabled();
+    fireEvent.click(button);
+    expect(handleClick).toHaveBeenCalledTimes(1);
   });
 
-  it('does not render action buttons when actions are not provided', () => {
-    const title = 'Test Title';
+  it('renders with title and disabled action buttons', () => {
+    const handleClick = jest.fn();
+    const actions = [{ label: 'Delete', onClick: handleClick, disabled: true }];
+    render(<PageHeader title="Items" actions={actions} />);
+    expect(screen.getByText('Items')).toBeInTheDocument();
+    const deleteButton = screen.getByRole('button', { name: 'Delete' });
+    expect(deleteButton).toBeInTheDocument();
+    expect(deleteButton).toBeDisabled();
+    // Verify that the button is wrapped in a span when disabled
+    expect(deleteButton.closest('span')).toBeInTheDocument();
+  });
 
-    render(<PageHeader title={title} />);
+  it('does not call onClick for disabled action buttons', () => {
+    const handleClick = jest.fn();
+    const actions = [{ label: 'Archive', onClick: handleClick, disabled: true }];
+    render(<PageHeader title="Documents" actions={actions} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Archive' }));
+    expect(handleClick).not.toHaveBeenCalled();
+  });
 
-    const actionButton1 = screen.queryByRole('button', { name: 'Action 1' });
-    const actionButton2 = screen.queryByRole('button', { name: 'Action 2' });
-    expect(actionButton1).not.toBeInTheDocument();
-    expect(actionButton2).not.toBeInTheDocument();
+  it('renders with title, onToggleFilters, and action buttons', () => {
+    const handleToggleFilters = jest.fn();
+    const handleClick = jest.fn();
+    const actions = [{ label: 'Create', onClick: handleClick }];
+    render(<PageHeader title="Reports" onToggleFilters={handleToggleFilters} actions={actions} />);
+    expect(screen.getByText('Reports')).toBeInTheDocument();
+    expect(screen.getByLabelText('toggle filters')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Create' })).toBeInTheDocument();
+  });
+
+  it('applies custom sx prop', () => {
+    render(<PageHeader title="Custom" sx={{ backgroundColor: 'red' }} />);
+    expect(screen.getByText('Custom').closest('div')).toHaveStyle('background-color: red');
+  });
+
+  // New tests for view toggle buttons
+  it('does not render view toggle buttons if onToggleView is not provided', () => {
+    render(<PageHeader title="Test" />);
+    expect(screen.queryByLabelText('list view')).not.toBeInTheDocument();
+    expect(screen.queryByLabelText('kanban view')).not.toBeInTheDocument();
+  });
+
+  it('renders view toggle buttons when onToggleView is provided', () => {
+    const handleToggleView = jest.fn();
+    render(<PageHeader title="Test" onToggleView={handleToggleView} currentView="list" />);
+    expect(screen.getByLabelText('common.list_view')).toBeInTheDocument();
+    expect(screen.getByLabelText('common.kanban_view')).toBeInTheDocument();
+  });
+
+  it('calls onToggleView when the non-active view button is clicked', () => {
+    const handleToggleView = jest.fn();
+    render(<PageHeader title="Test" onToggleView={handleToggleView} currentView="list" />);
+
+    const kanbanButton = screen.getByLabelText('common.kanban_view');
+    fireEvent.click(kanbanButton);
+    expect(handleToggleView).toHaveBeenCalledTimes(1);
+
+    const listViewButton = screen.getByLabelText('common.list_view');
+    fireEvent.click(listViewButton);
+    // Should not call onToggleView again as it's the active view
+    expect(handleToggleView).toHaveBeenCalledTimes(1);
+  });
+
+  it('active view button is disabled and highlighted', () => {
+    const handleToggleView = jest.fn();
+    const { rerender } = render(
+      <PageHeader title="Test" onToggleView={handleToggleView} currentView="list" />,
+    );
+
+    const listViewButton = screen.getByLabelText('common.list_view');
+    const kanbanButton = screen.getByLabelText('common.kanban_view');
+
+    expect(listViewButton).toBeDisabled();
+    expect(kanbanButton).not.toBeDisabled();
+
+    rerender(<PageHeader title="Test" onToggleView={handleToggleView} currentView="kanban" />);
+
+    expect(kanbanButton).toBeDisabled();
+    expect(listViewButton).not.toBeDisabled();
+  });
+
+  it('view toggle buttons do not interfere with existing filter or action buttons', () => {
+    const handleToggleFilters = jest.fn();
+    const handleToggleView = jest.fn();
+    const handleActionClick = jest.fn();
+    const actions = [{ label: 'New Item', onClick: handleActionClick }];
+
+    render(
+      <PageHeader
+        title="Combined Test"
+        onToggleFilters={handleToggleFilters}
+        onToggleView={handleToggleView}
+        currentView="list"
+        actions={actions}
+      />,
+    );
+
+    // Verify filter button
+    const filterButton = screen.getByLabelText('toggle filters');
+    expect(filterButton).toBeInTheDocument();
+    fireEvent.click(filterButton);
+    expect(handleToggleFilters).toHaveBeenCalledTimes(1);
+
+    // Verify view toggle buttons
+    const kanbanButton = screen.getByLabelText('common.kanban_view');
+    expect(kanbanButton).toBeInTheDocument();
+    fireEvent.click(kanbanButton);
+    expect(handleToggleView).toHaveBeenCalledTimes(1);
+
+    // Verify action button
+    const actionButton = screen.getByRole('button', { name: 'New Item' });
+    expect(actionButton).toBeInTheDocument();
+    fireEvent.click(actionButton);
+    expect(handleActionClick).toHaveBeenCalledTimes(1);
   });
 });

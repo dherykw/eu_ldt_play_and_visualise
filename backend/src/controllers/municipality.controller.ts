@@ -15,6 +15,11 @@ import {
   MunicipalityBody,
   MunicipalityParams,
 } from '../types/municipality.types';
+import {
+  toMunicipalityResponse,
+  toMunicipalityTechnicianResponse,
+} from '../utils/municipalities.mapper.js';
+import { Roles } from '../types/roles.enum.js';
 
 function isMunicipalityBodyValid(body: MunicipalityBody): boolean {
   if (!body?.name || !body?.region || !body?.geographicalBoundary) {
@@ -38,28 +43,6 @@ function isMunicipalityBodyValid(body: MunicipalityBody): boolean {
       ));
 
   return geographicalFieldsAreValid && dataSourcesAreValid;
-}
-
-function createResponse(municipality: any) {
-  const dataSources = (municipality.dataValues.DataSources ?? []).map(
-    (datasource: any) => ({
-      id: datasource.id,
-      name: datasource.name,
-    })
-  );
-
-  return {
-    id: municipality.dataValues.id,
-    name: municipality.dataValues.name,
-    region: municipality.dataValues.region,
-    geographicalBoundary: {
-      minLatitude: municipality.dataValues.minLatitude,
-      minLongitude: municipality.dataValues.minLongitude,
-      maxLatitude: municipality.dataValues.maxLatitude,
-      maxLongitude: municipality.dataValues.maxLongitude,
-    },
-    dataSources,
-  };
 }
 
 export const insertMunicipality = async (
@@ -86,7 +69,7 @@ export const insertMunicipality = async (
       userInfo.sub
     );
 
-    const response = createResponse(municipality);
+    const response = toMunicipalityResponse(municipality);
 
     await t!.commit();
 
@@ -120,9 +103,21 @@ export const getAllMunicipalities = async (
 
     const municipalities = await listMunicipalities(filters);
 
-    const response = municipalities.map((municipality) =>
-      createResponse(municipality)
+    const { roles } = await authProvider.getUserInfo(
+      request.cookies.access_token
     );
+
+    let response;
+
+    if (roles.includes(Roles.TECHNICIAN)) {
+      response = municipalities.map((municipality) =>
+        toMunicipalityTechnicianResponse(municipality)
+      );
+    } else {
+      response = municipalities.map((municipality) =>
+        toMunicipalityResponse(municipality)
+      );
+    }
 
     return reply.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send(response);
   } catch (error) {
@@ -154,7 +149,17 @@ export const getMunicipalityById = async (
       });
     }
 
-    const response = createResponse(municipality);
+    const { roles } = await authProvider.getUserInfo(
+      request.cookies.access_token
+    );
+
+    let response;
+
+    if (roles.includes(Roles.TECHNICIAN)) {
+      response = toMunicipalityTechnicianResponse(municipality);
+    } else {
+      response = toMunicipalityResponse(municipality);
+    }
 
     return reply.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send(response);
   } catch (error) {
@@ -250,7 +255,7 @@ export const updateMunicipalityById = async (
       });
     }
 
-    const response = createResponse(municipality);
+    const response = toMunicipalityResponse(municipality);
 
     await t!.commit();
 

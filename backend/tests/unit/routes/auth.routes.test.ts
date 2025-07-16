@@ -1,0 +1,268 @@
+import Fastify from 'fastify';
+import { beforeEach, describe, expect, test, vi } from 'vitest';
+import { authRoutes } from '../../../src/routes/auth.routes';
+import { authProvider } from '../../../src/providers/provider-resolver';
+
+describe('authRoutes', () => {
+  let server: ReturnType<typeof Fastify>;
+
+  const MOCK_ACCESS_TOKEN = `mock_access_token_${Date.now()}`;
+  const MOCK_REFRESH_TOKEN = `mock_refresh_token_${Date.now()}`;
+  const MOCK_ID_TOKEN = `mock_id_token_${Date.now()}`;
+  const NEW_MOCK_ACCESS_TOKEN = `new_mock_access_token_${Date.now()}`;
+  const NEW_MOCK_REFRESH_TOKEN = `new_mock_refresh_token_${Date.now()}`;
+  const NEW_MOCK_ID_TOKEN = `new_mock_id_token_${Date.now()}`;
+
+  beforeEach(async () => {
+    server = Fastify();
+    server.register(import('@fastify/cookie'));
+    await server.register(authRoutes);
+    await server.ready();
+
+    // Mock authProvider methods
+    vi.spyOn(authProvider, 'getUserInfo').mockResolvedValue({
+      userInfo: {
+        sub: 'user123',
+        email: 'test@example.com',
+        email_verified: true,
+      },
+      roles: ['user'],
+    });
+    vi.spyOn(authProvider, 'getLoginUrl').mockResolvedValue(
+      'http://mock-login-url.com'
+    );
+    vi.spyOn(authProvider, 'exchangeCodeForTokens').mockResolvedValue({
+      accessToken: MOCK_ACCESS_TOKEN,
+      refreshToken: MOCK_REFRESH_TOKEN,
+      idToken: MOCK_ID_TOKEN,
+    });
+    vi.spyOn(authProvider, 'refreshToken').mockResolvedValue({
+      accessToken: NEW_MOCK_ACCESS_TOKEN,
+      refreshToken: NEW_MOCK_REFRESH_TOKEN,
+      idToken: NEW_MOCK_ID_TOKEN,
+    });
+    vi.spyOn(authProvider, 'logout').mockResolvedValue(undefined);
+
+    // Mock process.env.FRONTEND_URL
+    process.env.FRONTEND_URL = 'http://localhost:3000';
+  });
+
+  // GET /getUser tests
+  test('GET /getUser returns 200 OK with user info on success', async () => {
+    const response = await server.inject({
+      method: 'GET',
+      url: '/getUser',
+      cookies: { access_token: MOCK_ACCESS_TOKEN },
+    });
+
+    expect(response.statusCode).toBe(200);
+    expect(response.json()).toEqual({
+      sub: 'user123',
+      email: 'test@example.com',
+      email_verified: true,
+      roles: ['user'],
+    });
+    expect(authProvider.getUserInfo).toHaveBeenCalledWith(MOCK_ACCESS_TOKEN);
+  });
+
+  test('GET /getUser returns 401 if access token is missing', async () => {
+    const response = await server.inject({
+      method: 'GET',
+      url: '/getUser',
+    });
+
+    expect(response.statusCode).toBe(401);
+    expect(response.json()).toEqual({
+      error: 'Access token is missing or expired',
+    });
+  });
+
+  test('GET /getUser returns 500 on authProvider.getUserInfo error', async () => {
+    vi.spyOn(authProvider, 'getUserInfo').mockRejectedValue(
+      new Error('Provider error')
+    );
+
+    const response = await server.inject({
+      method: 'GET',
+      url: '/getUser',
+      cookies: { access_token: MOCK_ACCESS_TOKEN },
+    });
+
+    expect(response.statusCode).toBe(500);
+    expect(response.json()).toEqual({
+      error: 'Failed to fetch user info',
+      detail: 'Provider error',
+    });
+  });
+
+  test('GET /auth/login-url redirects to login URL on success', async () => {
+    const response = await server.inject({
+      method: 'GET',
+      url: '/auth/login-url',
+    });
+
+    expect(response.statusCode).toBe(302);
+    expect(response.headers.location).toBe('http://mock-login-url.com');
+    expect(authProvider.getLoginUrl).toHaveBeenCalled();
+  });
+
+  test('GET /auth/login-url returns 500 on authProvider.getLoginUrl error', async () => {
+    vi.spyOn(authProvider, 'getLoginUrl').mockRejectedValue(
+      new Error('Login URL error')
+    );
+
+    const response = await server.inject({
+      method: 'GET',
+      url: '/auth/login-url',
+    });
+
+    expect(response.statusCode).toBe(500);
+    expect(response.json()).toEqual({
+      error: 'Failed to generate login URL',
+      detail: 'Login URL error',
+    });
+  });
+
+  test('GET /auth/callback redirects and sets cookies on success', async () => {
+    const response = await server.inject({
+      method: 'GET',
+      url: '/auth/callback?code=mock_code',
+    });
+
+    expect(response.statusCode).toBe(302);
+    expect(response.headers.location).toBe('http://localhost:3000');
+    expect(response.headers['set-cookie']).toBeDefined();
+    expect(response.headers['set-cookie']).toContain(
+      `id_token=${MOCK_ID_TOKEN}; Path=/; HttpOnly; Secure; SameSite=Lax`
+    );
+    expect(response.headers['set-cookie']).toContain(
+      `access_token=${MOCK_ACCESS_TOKEN}; Path=/; HttpOnly; Secure; SameSite=Lax`
+    );
+    expect(response.headers['set-cookie']).toContain(
+      `refresh_token=${MOCK_REFRESH_TOKEN}; Path=/; HttpOnly; Secure; SameSite=Lax`
+    );
+    expect(authProvider.exchangeCodeForTokens).toHaveBeenCalledWith(
+      'mock_code'
+    );
+  });
+
+  test('GET /auth/callback returns 400 if authorization code is missing', async () => {
+    const response = await server.inject({
+      method: 'GET',
+      url: '/auth/callback',
+    });
+
+    expect(response.statusCode).toBe(400);
+    expect(response.json()).toEqual({ error: 'Bad Request' });
+  });
+
+  test('GET /auth/callback redirects to /500 on authProvider.exchangeCodeForTokens error', async () => {
+    vi.spyOn(authProvider, 'exchangeCodeForTokens').mockRejectedValue(
+      new Error('Exchange error')
+    );
+
+    const response = await server.inject({
+      method: 'GET',
+      url: '/auth/callback?code=mock_code',
+    });
+
+    expect(response.statusCode).toBe(302);
+    expect(response.headers.location).toBe('http://localhost:3000/500');
+  });
+
+  test('POST /auth/refresh-token returns 200 OK and sets new access token on success', async () => {
+    const response = await server.inject({
+      method: 'POST',
+      url: '/auth/refresh-token',
+      cookies: { refresh_token: 'old_refresh_token' },
+    });
+
+    expect(response.statusCode).toBe(200);
+    expect(response.json()).toEqual({ message: 'Token refreshed' });
+    expect(response.headers['set-cookie']).toBeDefined();
+    expect(response.headers['set-cookie']).toContain(
+      `access_token=${NEW_MOCK_ACCESS_TOKEN}; Path=/; HttpOnly; Secure; SameSite=Lax`
+    );
+    expect(response.headers['set-cookie']).toContain(
+      `refresh_token=${NEW_MOCK_REFRESH_TOKEN}; Path=/; HttpOnly; Secure; SameSite=Lax`
+    );
+    expect(response.headers['set-cookie']).toContain(
+      `id_token=${NEW_MOCK_ID_TOKEN}; Path=/; HttpOnly; Secure; SameSite=Lax`
+    );
+    expect(authProvider.refreshToken).toHaveBeenCalledWith('old_refresh_token');
+  });
+
+  test('POST /auth/refresh-token returns 401 if refresh token is missing', async () => {
+    const response = await server.inject({
+      method: 'POST',
+      url: '/auth/refresh-token',
+    });
+
+    expect(response.statusCode).toBe(401);
+    expect(response.json()).toEqual({ error: 'No refresh token found' });
+  });
+
+  test('POST /auth/refresh-token returns 401 on authProvider.refreshToken error', async () => {
+    vi.spyOn(authProvider, 'refreshToken').mockRejectedValue(
+      new Error('Refresh error')
+    );
+
+    const response = await server.inject({
+      method: 'POST',
+      url: '/auth/refresh-token',
+      cookies: { refresh_token: 'invalid_refresh_token' },
+    });
+
+    expect(response.statusCode).toBe(401);
+    expect(response.json()).toEqual({
+      error: 'Failed to refresh token',
+    });
+  });
+
+  test('POST /auth/logout returns 200 OK and clears cookies on success', async () => {
+    const response = await server.inject({
+      method: 'POST',
+      url: '/auth/logout',
+      cookies: {
+        id_token: 'valid_id_token',
+        access_token: 'abc',
+        refresh_token: 'xyz',
+      },
+    });
+
+    expect(response.statusCode).toBe(200);
+    expect(response.json()).toEqual({ message: 'Logged out successfully' });
+    expect(response.headers['set-cookie']).toBeDefined();
+    expect(authProvider.logout).toHaveBeenCalledWith('valid_id_token');
+  });
+
+  test('POST /auth/logout returns 400 if ID token is missing', async () => {
+    const response = await server.inject({
+      method: 'POST',
+      url: '/auth/logout',
+    });
+
+    expect(response.statusCode).toBe(400);
+    expect(response.json()).toEqual({
+      error: 'ID token is missing, cannot log out',
+    });
+  });
+
+  test('POST /auth/logout returns 500 on authProvider.logout error', async () => {
+    vi.spyOn(authProvider, 'logout').mockRejectedValue(
+      new Error('Logout error')
+    );
+
+    const response = await server.inject({
+      method: 'POST',
+      url: '/auth/logout',
+      cookies: { id_token: 'invalid_id_token' },
+    });
+
+    expect(response.statusCode).toBe(500);
+    expect(response.json()).toEqual({
+      error: 'Failed to log out',
+      detail: 'Logout error',
+    });
+  });
+});

@@ -1,8 +1,9 @@
 import * as oldConfig from "./tests/playwright.config";
-import { devices } from "@playwright/test";
+import {devices} from "@playwright/test";
+
 const browser: string = process.env.BROWSER || 'chromium';
 
-function useBrowser(browserName:string) {
+function useBrowser(browserName: string) {
   const projectObject = {
     name: "chromium",
     browser: "Desktop Chrome",
@@ -15,7 +16,7 @@ function useBrowser(browserName:string) {
       break;
     case "msedge":
       projectObject.name = 'msedge';
-      projectObject.browser ="Desktop Edge";
+      projectObject.browser = "Desktop Edge";
       projectObject.channel = 'msedge'
   }
   return projectObject
@@ -26,7 +27,10 @@ defineConfig.projects = [
   {
     name: "Authorisation",
     testMatch: /log(in|out)/,
-    use: { ...devices["Desktop Chrome"] }
+    use: {
+      ...devices[useBrowser(browser).browser],
+      channel: useBrowser(browser).channel,
+    }
   },
   {
     name: useBrowser(browser).name,
@@ -39,5 +43,4 @@ defineConfig.projects = [
     dependencies: ["Authorisation"]
   }
 ];
-
 export default defineConfig;

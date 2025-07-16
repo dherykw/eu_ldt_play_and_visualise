@@ -1,33 +1,37 @@
 import '@testing-library/jest-dom';
+import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import { render, screen } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
-import AppScaffold from '../../../src/components/AppScaffold/AppScaffold.tsx';
-import { Routes, Route } from 'react-router-dom';
 import { AppConfigProvider } from '../../../src/context/AppConfigContext';
+import AppScaffold from '../../../src/components/AppScaffold/AppScaffold';
 
-jest.mock(
-  '../../../src/components/Toolbar/Toolbar',
-  () =>
-    function ToolbarMock() {
+jest.mock('../../../src/components/Toolbar/Toolbar', () => {
+  function ToolbarMock() {
     return <div>Toolbar Mock</div>;
-  },
-);
+  }
+  return ToolbarMock;
+});
 
-jest.mock(
-  '../../../src/components/Breadcrumb/Breadcrumb',
-  () =>
-    function BreadcrumbMock() {
+jest.mock('../../../src/components/Breadcrumb/Breadcrumb', () => {
+  function BreadcrumbMock() {
     return <div>Breadcrumb Mock</div>;
-  },
-);
+  }
+  return BreadcrumbMock;
+});
 
-jest.mock(
-  '../../../src/components/Sidebar/Sidebar',
-  () =>
-    function SidebarMock() {
+jest.mock('../../../src/components/Sidebar/Sidebar', () => {
+  function SidebarMock() {
     return <div>Sidebar Mock</div>;
-  },
-);
+  }
+  return SidebarMock;
+});
+
+function MockDataSources() {
+  return (
+    <article className="main-page-article">
+      <div>Main content of the page</div>
+    </article>
+  );
+}
 
 describe('AppScaffold component', () => {
   let setTimeoutSpy: jest.SpyInstance;
@@ -48,7 +52,7 @@ describe('AppScaffold component', () => {
         <AppConfigProvider>
           <AppScaffold />
         </AppConfigProvider>
-      </MemoryRouter>
+      </MemoryRouter>,
     );
 
     expect(screen.getByText('Toolbar Mock')).toBeInTheDocument();
@@ -65,7 +69,7 @@ describe('AppScaffold component', () => {
         <AppConfigProvider>
           <AppScaffold />
         </AppConfigProvider>
-      </MemoryRouter>
+      </MemoryRouter>,
     );
 
     const appScaffoldContainer = document.querySelector('.app-scaffold-container') as HTMLElement;
@@ -84,12 +88,6 @@ describe('AppScaffold component', () => {
   });
 
   it('attaches mainContentRef to the app-scaffold-container and executes setTimeout, including article', async () => {
-    const MockDataSources = () => (
-      <article className="main-page-article">
-        <div>Main content of the page</div>
-      </article>
-    );
-
     render(
       <MemoryRouter initialEntries={['/test']}>
         <AppConfigProvider>
@@ -98,7 +96,7 @@ describe('AppScaffold component', () => {
             <Route path="/test" element={<MockDataSources />} />
           </Routes>
         </AppConfigProvider>
-      </MemoryRouter>
+      </MemoryRouter>,
     );
 
     // Wait for the article content to be rendered

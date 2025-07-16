@@ -4,7 +4,6 @@ import fp from 'fastify-plugin';
 
 export default fp(async (fastify: FastifyInstance) => {
   await fastify.register(fastifyCookie, {
-    secret: process.env.COOKIE_SECRET,
     parseOptions: { httpOnly: true, secure: true, sameSite: 'lax' },
   });
 });

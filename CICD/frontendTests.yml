@@ -7,45 +7,9 @@ variables:
   - group: "TOOL1 - Acceptance Tests"
   - name: NODE_VERSION
     value: '22.x'
-  - name: DOCKER_IMAGE_NAME
-    value: 'play-and-visualize-test'
-
 
 jobs:
-  - job: BuildDockerEnvironment
-    pool:
-      vmImage: 'ubuntu-latest'
-    steps:
-      - task: NodeTool@0
-        inputs:
-          versionSpec: '$(NODE_VERSION)'
-        displayName: 'Install Node.js'
-
-      - task: Bash@3
-        inputs:
-          targetType: 'inline'
-          script: |
-            make save-backend-env
-            docker compose -f docker-compose.yml build 
-            docker images
-            docker save - s-play_and_visualise_backend s-play_and_visualise_frontend > play_and_visualise.tar
-
-        displayName: 'Build Docker Image'
-
-      - task: PublishPipelineArtifact@1
-        inputs:
-          targetPath: '$(System.DefaultWorkingDirectory)/play_and_visualise.tar'
-          artifact: 'docker-image'
-        displayName: 'Publish Docker Image'
-
-      - task: PublishPipelineArtifact@1
-        inputs:
-          targetPath: '$(System.DefaultWorkingDirectory)'
-          artifact: 'workspace'
-        displayName: 'Publish Workspace'
-
   - job: BrowserTests
-    dependsOn: BuildDockerEnvironment
     pool:
       vmImage: 'ubuntu-latest'
     strategy:
@@ -57,18 +21,6 @@ jobs:
         edge:
           BROWSER: 'msedge'
     steps:
-      - task: DownloadPipelineArtifact@2
-        inputs:
-          artifactName: 'workspace'
-          targetPath: '$(System.DefaultWorkingDirectory)'
-        displayName: 'Download Workspace'
-
-      - task: DownloadPipelineArtifact@2
-        inputs:
-          artifactName: 'docker-image'
-          targetPath: '$(System.DefaultWorkingDirectory)'
-        displayName: 'Download Docker Image'
-
       - task: NodeTool@0
         inputs:
           versionSpec: '$(NODE_VERSION)'

@@ -1,0 +1,841 @@
+import { Op, col, fn, where } from 'sequelize';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { DataLayer } from '../../../src/models/dataLayer.model';
+import { Map } from '../../../src/models/map.model';
+import { Plot } from '../../../src/models/plot.model';
+import {
+  insertAsset,
+  updateAssetWithLineage,
+} from '../../../src/services/asset.service';
+import {
+  createMapService,
+  deleteMapService,
+  getMapByIdService,
+  getMapByNameService,
+  listMapsService,
+  updateMapService,
+} from '../../../src/services/map.service';
+import { ActionType, AssetsType } from '../../../src/types/asset.type';
+import {
+  createAssetHandler,
+  deleteAssetHandler,
+  updateAssetHandler,
+} from '../../../src/utils/assetHelper';
+import { MapScope } from '../../../src/types/map.types';
+
+vi.mock('../../../src/models/map.model', () => ({
+  Map: {
+    create: vi.fn(),
+    findAll: vi.fn(),
+    findByPk: vi.fn(),
+    findOne: vi.fn(),
+    update: vi.fn(),
+    sequelize: {
+      transaction: vi.fn(),
+    },
+  },
+}));
+
+vi.mock('../../../src/models/plot.model', () => ({
+  Plot: {
+    findAll: vi.fn(),
+  },
+}));
+
+vi.mock('../../../src/models/dataLayer.model', () => ({
+  DataLayer: {
+    findAll: vi.fn(),
+  },
+}));
+
+vi.mock('../../../src/utils/assetHelper', () => ({
+  createAssetHandler: vi.fn(),
+  updateAssetHandler: vi.fn(),
+  deleteAssetHandler: vi.fn(),
+}));
+
+vi.mock('../../../src/services/asset.service', () => ({
+  insertAsset: vi.fn(),
+  updateAssetWithLineage: vi.fn(),
+}));
+
+vi.mock('../../../src/providers/provider-resolver', () => ({
+  authProvider: {
+    getUserInfo: vi.fn(),
+  },
+}));
+
+describe('map.service', () => {
+  let mockTransaction: {
+    commit: () => Promise<void>;
+    rollback: () => Promise<void>;
+  };
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mockTransaction = {
+      commit: vi.fn().mockResolvedValue(undefined),
+      rollback: vi.fn().mockResolvedValue(undefined),
+    };
+    vi.mocked(Map.sequelize!.transaction).mockResolvedValue(mockTransaction);
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  describe('createMapService', () => {
+    const mockBodyBase = {
+      name: 'TestMap',
+      description: 'Description Test',
+      data: 'Image test',
+      scope: MapScope.PRIVATE,
+      layers: [
+        {
+          id: 'lay1',
+          configuration: {},
+        },
+      ],
+      plots: [
+        {
+          id: 'plot1',
+          configuration: {},
+        },
+      ],
+    };
+
+    it('should create a map', async () => {
+      const mockBody = {
+        ...mockBodyBase,
+      };
+      const mockMap = {
+        dataValues: {
+          id: '123e4567-e89b-12d3-a456-426614174000',
+          name: 'TestMap',
+          description: 'Description Test',
+          owner_id: 'user-id-123',
+          data: 'Image test',
+          scope_type: MapScope.PRIVATE,
+          DataLayers: [
+            {
+              dataValues: {
+                id: 'lay1',
+                name: 'layer1',
+                configuration: {},
+              },
+            },
+          ],
+          Plots: [
+            {
+              dataValues: {
+                id: 'plot1',
+                name: 'plot',
+                configuration: {},
+              },
+            },
+          ],
+        },
+        reload: vi.fn(),
+        setPlots: vi.fn().mockResolvedValue(undefined),
+        setDataLayers: vi.fn().mockResolvedValue(undefined),
+      };
+      const mockPlots = [{ id: 'plot1' }];
+      const mockDataLayers = [{ id: 'lay1' }];
+      const mockAssetBody = {
+        name: 'TestMap',
+        type: AssetsType.MAP,
+        owner: 'user-id-123',
+        data_id: '123e4567-e89b-12d3-a456-426614174000',
+        lineage: [],
+        change: {
+          user_id: 'user-id-123',
+          action: ActionType.CREATE,
+          fields: expect.any(Object),
+        },
+      };
+      const relationAsset = [
+        {
+          relationName: 'DataLayers',
+          relationType: 'CHILD',
+        },
+        {
+          relationName: 'Plots',
+          relationType: 'CHILD',
+        },
+      ];
+
+      vi.mocked(Map.create).mockResolvedValue(mockMap);
+      vi.mocked(Plot.findAll).mockResolvedValue(mockPlots);
+      vi.mocked(DataLayer.findAll).mockResolvedValue(mockDataLayers);
+      mockMap.reload.mockResolvedValue(mockMap);
+      vi.mocked(createAssetHandler).mockResolvedValue(mockAssetBody);
+      vi.mocked(insertAsset).mockResolvedValue(undefined);
+
+      const result = await createMapService(mockBody, 'user-id-123');
+
+      expect(Map.create).toHaveBeenCalledWith(
+        {
+          name: 'TestMap',
+          owner_id: 'user-id-123',
+          description: 'Description Test',
+          data: 'Image test',
+          scope_type: MapScope.PRIVATE,
+        },
+        { transaction: mockTransaction }
+      );
+      expect(Plot.findAll).toHaveBeenCalledWith({
+        where: { id: { [Op.in]: ['plot1'] } },
+      });
+      expect(DataLayer.findAll).toHaveBeenCalledWith({
+        where: { id: { [Op.in]: ['lay1'] } },
+      });
+      expect(mockMap.setPlots).toHaveBeenCalledWith(mockPlots);
+      expect(mockMap.setDataLayers).toHaveBeenCalledWith(mockDataLayers);
+      expect(createAssetHandler).toHaveBeenCalledWith(
+        mockBody,
+        relationAsset,
+        'user-id-123',
+        mockMap.dataValues,
+        mockMap.dataValues.id,
+        AssetsType.MAP
+      );
+      expect(insertAsset).toHaveBeenCalledWith(mockAssetBody, mockTransaction);
+      expect(result).toEqual({
+        id: '123e4567-e89b-12d3-a456-426614174000',
+        name: 'TestMap',
+        owner: 'user-id-123',
+        description: 'Description Test',
+        data: 'Image test',
+        scope: MapScope.PRIVATE,
+        layers: [
+          {
+            id: 'lay1',
+            name: 'layer1',
+            configuration: {},
+          },
+        ],
+        plots: [
+          {
+            id: 'plot1',
+            name: 'plot',
+            configuration: {},
+          },
+        ],
+      });
+    });
+
+    it('throw a error', async () => {
+      const mockBody = {
+        ...mockBodyBase,
+      };
+
+      vi.mocked(Map.create).mockRejectedValue(new Error('create failed'));
+
+      expect(createMapService(mockBody, 'user-id-123')).rejects.toThrow(
+        'create failed'
+      );
+    });
+  });
+
+  describe('listMapsService', () => {
+    it('should list all maps with associations', async () => {
+      const mockMap = [
+        {
+          dataValues: {
+            id: '123e4567-e89b-12d3-a456-426614174000',
+            name: 'TestMap',
+            owner_id: '123e4567-e89b-12d3-a456-426614175000',
+            description: 'Description Test',
+            data: 'Image test',
+            scope_type: MapScope.PRIVATE,
+            DataLayers: [
+              {
+                dataValues: {
+                  id: 'lay1',
+                  name: 'layer1',
+                  configuration: {},
+                },
+              },
+            ],
+            Plots: [
+              {
+                dataValues: {
+                  id: 'plot1',
+                  name: 'plot',
+                  configuration: {},
+                },
+              },
+            ],
+          },
+        },
+      ];
+      vi.mocked(Map.findAll).mockResolvedValue(mockMap);
+
+      const params = [];
+
+      const result = await listMapsService(params);
+
+      expect(Map.findAll).toHaveBeenCalledWith({
+        where: {},
+        include: [
+          { model: DataLayer, as: 'DataLayers' },
+          { model: Plot, as: 'Plots' },
+        ],
+      });
+      expect(result).toEqual([
+        {
+          id: '123e4567-e89b-12d3-a456-426614174000',
+          name: 'TestMap',
+          owner: '123e4567-e89b-12d3-a456-426614175000',
+          description: 'Description Test',
+          data: 'Image test',
+          scope: MapScope.PRIVATE,
+          layers: [
+            {
+              id: 'lay1',
+              name: 'layer1',
+              configuration: {},
+            },
+          ],
+          plots: [
+            {
+              id: 'plot1',
+              name: 'plot',
+              configuration: {},
+            },
+          ],
+        },
+      ]);
+    });
+
+    it('should handle empty maps', async () => {
+      vi.mocked(Map.findAll).mockResolvedValue([]);
+
+      const params = [];
+
+      const result = await listMapsService(params);
+
+      expect(Map.findAll).toHaveBeenCalled();
+      expect(result).toEqual([]);
+    });
+  });
+
+  describe('getMapByIdService', () => {
+    it('should get a map by ID', async () => {
+      const mockMap = {
+        dataValues: {
+          id: '123e4567-e89b-12d3-a456-426614174000',
+          name: 'TestMap',
+          owner_id: '123e4567-e89b-12d3-a456-426614175000',
+          description: 'Description Test',
+          data: 'Image test',
+          scope_type: MapScope.PRIVATE,
+          DataLayers: [
+            {
+              dataValues: {
+                id: 'lay1',
+                name: 'layer1',
+                configuration: {},
+              },
+            },
+          ],
+          Plots: [
+            {
+              dataValues: {
+                id: 'plot1',
+                name: 'plot',
+                configuration: {},
+              },
+            },
+          ],
+        },
+      };
+      vi.mocked(Map.findByPk).mockResolvedValue(mockMap);
+
+      const result = await getMapByIdService(
+        '123e4567-e89b-12d3-a456-426614174000'
+      );
+
+      expect(Map.findByPk).toHaveBeenCalledWith(
+        '123e4567-e89b-12d3-a456-426614174000',
+        {
+          include: [
+            { model: DataLayer, as: 'DataLayers' },
+            { model: Plot, as: 'Plots' },
+          ],
+        }
+      );
+      expect(result).toEqual({
+        id: '123e4567-e89b-12d3-a456-426614174000',
+        name: 'TestMap',
+        owner: '123e4567-e89b-12d3-a456-426614175000',
+        description: 'Description Test',
+        data: 'Image test',
+        scope: MapScope.PRIVATE,
+        layers: [
+          {
+            id: 'lay1',
+            name: 'layer1',
+            configuration: {},
+          },
+        ],
+        plots: [
+          {
+            id: 'plot1',
+            name: 'plot',
+            configuration: {},
+          },
+        ],
+      });
+    });
+
+    it('should throw error if mapId is missing', async () => {
+      await expect(getMapByIdService('')).rejects.toThrow('mapId is required');
+      expect(Map.findByPk).not.toHaveBeenCalled();
+    });
+
+    it('should return null if map is not found', async () => {
+      vi.mocked(Map.findByPk).mockResolvedValue(null);
+
+      const result = await getMapByIdService(
+        '123e4567-e89b-12d3-a456-426614174000'
+      );
+
+      expect(Map.findByPk).toHaveBeenCalled();
+      expect(result).toBeNull();
+    });
+  });
+
+  describe('deleteMapService', () => {
+    it('should delete a map', async () => {
+      const mockMap = {
+        dataValues: {
+          id: '123e4567-e89b-12d3-a456-426614174000',
+          name: 'TestMap',
+          owner: '123e4567-e89b-12d3-a456-426614175000',
+          description: 'Description Test',
+          data: 'Image test',
+          scope: MapScope.PRIVATE,
+          layers: [
+            {
+              id: 'lay1',
+              name: 'layer1',
+              configuration: {},
+            },
+          ],
+          plots: [
+            {
+              id: 'plot1',
+              name: 'plot',
+              configuration: {},
+            },
+          ],
+        },
+        destroy: vi.fn().mockResolvedValue(undefined),
+      };
+      const mockAssetsData = {
+        assetId: 'asset-123',
+        assetChange: {
+          user_id: 'user-id-123',
+          action: ActionType.DELETE,
+          fields: {},
+        },
+        assetLineage: [],
+      };
+      vi.mocked(Map.findByPk).mockResolvedValue(mockMap);
+      vi.mocked(deleteAssetHandler).mockResolvedValue(mockAssetsData);
+      vi.mocked(updateAssetWithLineage).mockResolvedValue(undefined);
+
+      const result = await deleteMapService(
+        '123e4567-e89b-12d3-a456-426614174000',
+        'user-id-123'
+      );
+
+      expect(Map.findByPk).toHaveBeenCalledWith(
+        '123e4567-e89b-12d3-a456-426614174000',
+        {
+          include: [
+            { model: DataLayer, as: 'DataLayers' },
+            { model: Plot, as: 'Plots' },
+          ],
+        }
+      );
+      expect(mockMap.destroy).toHaveBeenCalledWith({
+        transaction: mockTransaction,
+      });
+      expect(deleteAssetHandler).toHaveBeenCalledWith(
+        '123e4567-e89b-12d3-a456-426614174000',
+        'user-id-123'
+      );
+      expect(updateAssetWithLineage).toHaveBeenCalledWith(
+        mockAssetsData.assetId,
+        mockAssetsData.assetChange,
+        mockAssetsData.assetLineage,
+        mockTransaction
+      );
+      expect(result).toEqual(true);
+    });
+
+    it('should throw error if mapId is missing', async () => {
+      await expect(deleteMapService('', 'user-id-123')).rejects.toThrow(
+        'mapId is required'
+      );
+      expect(Map.findByPk).not.toHaveBeenCalled();
+      expect(deleteAssetHandler).not.toHaveBeenCalled();
+      expect(updateAssetWithLineage).not.toHaveBeenCalled();
+    });
+
+    it('should return notFound if map does not exist', async () => {
+      vi.mocked(Map.findByPk).mockResolvedValue(null);
+
+      await expect(deleteMapService('123', 'user-id-123')).rejects.toThrow(
+        'map not found'
+      );
+
+      expect(Map.findByPk).toHaveBeenCalled();
+      expect(deleteAssetHandler).not.toHaveBeenCalled();
+      expect(updateAssetWithLineage).not.toHaveBeenCalled();
+    });
+
+    it('should throw a error', async () => {
+      const mockMap = {
+        dataValues: {
+          id: '123e4567-e89b-12d3-a456-426614174000',
+          name: 'TestMap',
+          owner: '123e4567-e89b-12d3-a456-426614175000',
+          description: 'Description Test',
+          data: 'Image test',
+          scope: MapScope.PRIVATE,
+          layers: [
+            {
+              id: 'lay1',
+              name: 'layer1',
+              configuration: {},
+            },
+          ],
+          plots: [
+            {
+              id: 'plot1',
+              name: 'plot',
+              configuration: {},
+            },
+          ],
+        },
+        destroy: vi.fn().mockRejectedValue(new Error('delete failed')),
+      };
+      const mockAssetsData = {
+        assetId: 'asset-123',
+        assetChange: {
+          user_id: 'user-id-123',
+          action: ActionType.DELETE,
+          fields: {},
+        },
+        assetLineage: [],
+      };
+      vi.mocked(Map.findByPk).mockResolvedValue(mockMap);
+      vi.mocked(deleteAssetHandler).mockResolvedValue(mockAssetsData);
+      vi.mocked(updateAssetWithLineage).mockResolvedValue(undefined);
+
+      expect(
+        deleteMapService('123e4567-e89b-12d3-a456-426614174000', 'user-id-123')
+      ).rejects.toThrow('Failed to delete map: delete failed');
+    });
+  });
+
+  describe('getMapByNameService', () => {
+    it('should get a map by name', async () => {
+      const mockMap = {
+        dataValues: {
+          id: '123e4567-e89b-12d3-a456-426614174000',
+          name: 'TestMap',
+          owner: '123e4567-e89b-12d3-a456-426614175000',
+          description: 'Description Test',
+          data: 'Image test',
+          scope: MapScope.PRIVATE,
+          layers: [
+            {
+              id: 'lay1',
+              name: 'layer1',
+              configuration: {},
+            },
+          ],
+          plots: [
+            {
+              id: 'plot1',
+              name: 'plot',
+              configuration: {},
+            },
+          ],
+        },
+      };
+      vi.mocked(Map.findOne).mockResolvedValue(mockMap);
+
+      const result = await getMapByNameService('TestMap');
+
+      expect(Map.findOne).toHaveBeenCalledWith({
+        where: where(fn('unaccent', col('name')), {
+          [Op.iLike]: fn('unaccent', 'TestMap'),
+        }),
+      });
+      expect(result).toEqual(mockMap);
+    });
+
+    it('should throw error if name is missing', async () => {
+      await expect(getMapByNameService('')).rejects.toThrow('Name is required');
+      expect(Map.findOne).not.toHaveBeenCalled();
+    });
+
+    it('should return null if map is not found', async () => {
+      vi.mocked(Map.findOne).mockResolvedValue(null);
+
+      const result = await getMapByNameService('TestMap');
+
+      expect(Map.findOne).toHaveBeenCalled();
+      expect(result).toBeNull();
+    });
+  });
+
+  describe('updateMapService', () => {
+    it('should return null if map does not exist', async () => {
+      vi.mocked(Map.findByPk).mockResolvedValue(null);
+
+      await expect(
+        updateMapService(
+          'non-existent-id',
+          {} as any,
+          'user-id-123',
+          mockTransaction
+        )
+      ).rejects.toThrow('map not found');
+
+      expect(Map.findByPk).toHaveBeenCalledWith('non-existent-id', {
+        include: [
+          { model: DataLayer, as: 'DataLayers' },
+          { model: Plot, as: 'Plots' },
+        ],
+      });
+      expect(updateAssetHandler).not.toHaveBeenCalled();
+      expect(updateAssetWithLineage).not.toHaveBeenCalled();
+    });
+
+    it('should update name if provided in body', async () => {
+      const mapId = 'test-id';
+      const body = {
+        name: 'TestMap',
+        owner: '123e4567-e89b-12d3-a456-426614175000',
+        description: 'Description Test',
+        data: 'Image test',
+        scope: MapScope.PRIVATE,
+        layers: [
+          {
+            id: 'lay1',
+            name: 'layer1',
+            configuration: {},
+          },
+        ],
+        plots: [
+          {
+            id: 'plot1',
+            name: 'plot',
+            configuration: {},
+          },
+        ],
+      };
+      const mockMap = {
+        dataValues: {
+          id: '123e4567-e89b-12d3-a456-426614174000',
+          name: 'TestMap',
+          description: 'Description Test',
+          owner_id: 'user-id-123',
+          data: 'Image test',
+          scope_type: MapScope.PRIVATE,
+          DataLayers: [
+            {
+              dataValues: {
+                id: 'lay1',
+                name: 'layer1',
+                configuration: {},
+              },
+            },
+          ],
+          Plots: [
+            {
+              dataValues: {
+                id: 'plot1',
+                name: 'plot',
+                configuration: {},
+              },
+            },
+          ],
+        },
+        update: vi.fn().mockResolvedValue(undefined),
+      };
+      const mockAssetsData = {
+        assetId: 'asset-123',
+        assetChange: {
+          user_id: 'user-id-123',
+          action: ActionType.UPDATE,
+          fields: {},
+        },
+        assetLineage: [],
+      };
+      const updatedMap = {
+        id: '123e4567-e89b-12d3-a456-426614174000',
+        name: 'TestMap',
+        owner: 'user-id-123',
+        description: 'Description Test',
+        data: 'Image test',
+        scope: MapScope.PRIVATE,
+        layers: [
+          {
+            id: 'lay1',
+            name: 'layer1',
+            configuration: {},
+          },
+        ],
+        plots: [
+          {
+            id: 'plot1',
+            name: 'plot',
+            configuration: {},
+          },
+        ],
+      };
+      const relationAsset = [
+        {
+          relationName: 'DataLayers',
+          relationType: 'CHILD',
+        },
+        {
+          relationName: 'Plots',
+          relationType: 'CHILD',
+        },
+      ];
+
+      vi.mocked(Map.findByPk).mockResolvedValue(mockMap);
+      vi.mocked(updateAssetHandler).mockResolvedValue(mockAssetsData);
+      vi.mocked(updateAssetWithLineage).mockResolvedValue(undefined);
+      vi.spyOn({ getMapByIdService }, 'getMapByIdService').mockResolvedValue(
+        updatedMap
+      );
+
+      const result = await updateMapService(
+        mapId,
+        body as any,
+        'user-id-123',
+        mockTransaction
+      );
+
+      expect(updateAssetHandler).toHaveBeenCalledWith(
+        body,
+        mapId,
+        'user-id-123',
+        updatedMap,
+        relationAsset
+      );
+      expect(updateAssetWithLineage).toHaveBeenCalledWith(
+        mockAssetsData.assetId,
+        mockAssetsData.assetChange,
+        mockAssetsData.assetLineage,
+        mockTransaction
+      );
+      expect(result).toEqual(updatedMap);
+    });
+
+    it('should throw a error', async () => {
+      const mapId = 'test-id';
+      const body = {
+        name: 'TestMap',
+        owner: '123e4567-e89b-12d3-a456-426614175000',
+        description: 'Description Test',
+        data: 'Image test',
+        scope: MapScope.PRIVATE,
+        layers: [
+          {
+            id: 'lay1',
+            name: 'layer1',
+            configuration: {},
+          },
+        ],
+        plots: [
+          {
+            id: 'plot1',
+            name: 'plot',
+            configuration: {},
+          },
+        ],
+      };
+      const mockMap = {
+        dataValues: {
+          id: '123e4567-e89b-12d3-a456-426614174000',
+          name: 'TestMap',
+          description: 'Description Test',
+          owner_id: 'user-id-123',
+          data: 'Image test',
+          scope_type: MapScope.PRIVATE,
+          DataLayers: [
+            {
+              dataValues: {
+                id: 'lay1',
+                name: 'layer1',
+                configuration: {},
+              },
+            },
+          ],
+          Plots: [
+            {
+              dataValues: {
+                id: 'plot1',
+                name: 'plot',
+                configuration: {},
+              },
+            },
+          ],
+        },
+        update: vi.fn().mockRejectedValue(new Error('update failed')),
+      };
+      const mockAssetsData = {
+        assetId: 'asset-123',
+        assetChange: {
+          user_id: 'user-id-123',
+          action: ActionType.UPDATE,
+          fields: {},
+        },
+        assetLineage: [],
+      };
+      const updatedMap = {
+        id: '123e4567-e89b-12d3-a456-426614174000',
+        name: 'TestMap',
+        owner: 'user-id-123',
+        description: 'Description Test',
+        data: 'Image test',
+        scope: MapScope.PRIVATE,
+        layers: [
+          {
+            id: 'lay1',
+            name: 'layer1',
+            configuration: {},
+          },
+        ],
+        plots: [
+          {
+            id: 'plot1',
+            name: 'plot',
+            configuration: {},
+          },
+        ],
+      };
+
+      vi.mocked(Map.findByPk).mockResolvedValue(mockMap);
+      vi.mocked(updateAssetHandler).mockResolvedValue(mockAssetsData);
+      vi.mocked(updateAssetWithLineage).mockResolvedValue(undefined);
+      vi.spyOn({ getMapByIdService }, 'getMapByIdService').mockResolvedValue(
+        updatedMap
+      );
+
+      expect(
+        updateMapService(mapId, body as any, 'user-id-123', mockTransaction)
+      ).rejects.toThrow('Failed to update map: update failed');
+    });
+  });
+});

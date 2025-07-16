@@ -43,7 +43,7 @@ export async function createMapService(body: MapBody, userId: string) {
       const datalayerInstances = await DataLayer.findAll({
         where: { id: { [Op.in]: layerIds } },
       });
-      await map.setDataLayers(datalayerInstances, { transaction });
+      await map.setDataLayers(datalayerInstances);
     }
 
     if (body.plots.length > 0) {

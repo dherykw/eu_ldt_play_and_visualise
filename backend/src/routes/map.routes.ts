@@ -22,7 +22,7 @@ export async function mapRoutes(server: FastifyInstance) {
   server.post<MapRoute>(
     '/maps',
     {
-      // preHandler: [server.authorizeRoles(['Technician'])],
+      preHandler: [server.authorizeRoles(['Technician', 'Admin'])],
       schema: createMapSchema,
     },
     createMap
@@ -31,7 +31,7 @@ export async function mapRoutes(server: FastifyInstance) {
   server.get<MapRoute>(
     '/maps/:mapId',
     {
-      // preHandler: [server.authorizeRoles(['Technician'])],
+      preHandler: [server.authorizeRoles(['Technician', 'Admin'])],
       schema: getMapByIdSchema,
     },
     getMapById
@@ -40,6 +40,7 @@ export async function mapRoutes(server: FastifyInstance) {
   server.get<FilterRoute>(
     '/maps',
     {
+      preHandler: [server.authorizeRoles(['Technician', 'Admin'])],
       schema: listMapSchema,
     },
     listMaps
@@ -48,7 +49,7 @@ export async function mapRoutes(server: FastifyInstance) {
   server.put<MapRoute>(
     '/maps/:mapId',
     {
-      // preHandler: [server.authorizeRoles(['Technician'])],
+      preHandler: [server.authorizeRoles(['Technician', 'Admin'])],
       schema: updateMapSchema,
     },
     updateMap
@@ -57,7 +58,7 @@ export async function mapRoutes(server: FastifyInstance) {
   server.delete<MapRoute>(
     '/maps/:mapId',
     {
-      // preHandler: [server.authorizeRoles(['Technician'])],
+      preHandler: [server.authorizeRoles(['Technician', 'Admin'])],
       schema: deleteMapSchema,
     },
     deleteMap
@@ -66,7 +67,7 @@ export async function mapRoutes(server: FastifyInstance) {
   server.get<{ Params: { name: string } }>(
     '/maps/name/:name',
     {
-      // preHandler: [server.authorizeRoles(['Technician'])],
+      preHandler: [server.authorizeRoles(['Technician', 'Admin'])],
       schema: getMapByNameSchema,
     },
     getMapByName

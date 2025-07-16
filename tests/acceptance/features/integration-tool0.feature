@@ -9,5 +9,7 @@ Feature: P&V-INT-TOOL0
     Given Mock response from getTools with applications
     When I am logged in as admin
     Then I should see Tool menu button
-#    When I select "Identity Management" tool
+    When I open Tool menu
+    And I select "Identity Management" tool
+    Then New page is opened
 

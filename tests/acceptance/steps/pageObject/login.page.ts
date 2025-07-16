@@ -15,6 +15,7 @@ export class LoginPage extends CommonPage {
     readonly errorMessageLocator: Locator;
     readonly playAndVisualizeLinkLocator: Locator;
     readonly toolsButtonLocator: Locator;
+    readonly toolNameLocator: (name: string) => Locator;
 
     constructor(page: Page) {
         super(page);
@@ -23,6 +24,7 @@ export class LoginPage extends CommonPage {
         this.errorMessageLocator = page.locator("#username-error");
         this.playAndVisualizeLinkLocator = page.getByRole("link", {name: "Play & Visualize"});
         this.toolsButtonLocator = page.getByTestId('tools-button')
+        this.toolNameLocator = (name: string) => page.getByTestId(`app-link-${name}`);
     }
 
     async loginPageDisplayed() {
@@ -65,7 +67,6 @@ export class LoginPage extends CommonPage {
         const getToolsSchema = JSON.parse(fs.readFileSync(__dirname + "/../../../contract/schemas/getTools-response.json", "utf8"));
 
         const requestGetToolsResponse = await requestGetTools;
-        console.log(await requestGetToolsResponse.response());
         const schemaErrorGetTools = validateSchema(await requestGetToolsResponse.postDataJSON(), getToolsSchema);
         expect(schemaErrorGetTools)
             .toBeUndefined();
@@ -99,5 +100,9 @@ export class LoginPage extends CommonPage {
                 .not
                 .toBeVisible();
         }
+    }
+
+    async selectToolFromList(toolName: string) {
+        await this.toolNameLocator(toolName).click()
     }
 }

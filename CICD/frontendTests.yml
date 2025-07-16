@@ -3,53 +3,53 @@ name: Tests-Execution-$(date:yyyyMMdd)$(rev:.r)
 trigger:
   - main
 
-pool:
-  vmImage: 'ubuntu-latest'
-
 variables:
   - group: "TOOL1 - Acceptance Tests"
   - name: NODE_VERSION
     value: '22.x'
 
+jobs:
+  - job: BrowserTests
+    pool:
+      vmImage: 'ubuntu-latest'
+    strategy:
+      matrix:
+        chrome:
+          BROWSER: 'chromium'
+        firefox:
+          BROWSER: 'firefox'
+        edge:
+          BROWSER: 'msedge'
+    steps:
+      - task: NodeTool@0
+        inputs:
+          versionSpec: '$(NODE_VERSION)'
+        displayName: 'Install Node.js'
 
-stages:
-  - stage: TestExecution
-    jobs:
-      - job: RunTests
-        steps:
-          - task: NodeTool@0
-            inputs:
-              versionSpec: '$(NODE_VERSION)'
-            displayName: 'Install Node.js'
+      - task: Bash@3
+        inputs:
+          targetType: 'inline'
+          script: |
+            make save-backend-env
+            npm install --workspace=tests --legacy-peer-deps
+            npx playwright install --with-deps
+            docker compose -f docker-compose.yml up -d
+        displayName: 'Initialize Environment for $(BROWSER)'
 
-          - task: Bash@3
-            inputs:
-              targetType: 'inline'
-              script: |
-                # Install make if not present
-                sudo apt-get update
-                sudo apt-get install -y make
+      - task: Bash@3
+        inputs:
+          targetType: 'inline'
+          script: |
+            npx bddgen
+            BROWSER=$(BROWSER) npx playwright test
+        displayName: 'Run Tests - $(BROWSER)'
 
-                # Run make init-tests
-                make save-backend-env
-                npm install --workspace=tests --legacy-peer-deps
-                # Install Playwright browsers with dependencies
-                npx playwright install --with-deps
-            displayName: 'Initialize Environment and Install Dependencies'
-
-          - task: Bash@3
-            inputs:
-              targetType: 'inline'
-              script: |
-                make acceptance-tests
-            displayName: 'Run Acceptance Tests - Playwright / Axe (Frontend)'
-
-          - task: PublishTestResults@2
-            condition: always()
-            inputs:
-              testResultsFormat: 'JUnit'
-              testResultsFiles: '**/junit-*.xml'
-              mergeTestResults: true
-              failTaskOnFailedTests: true
-              testRunTitle: 'Acceptance Tests with Playwright / Axe (Frontend)'
-            displayName: 'Publish Playwright / Axe Test Results (Frontend)'
+      - task: PublishTestResults@2
+        condition: always()
+        inputs:
+          testResultsFormat: 'JUnit'
+          testResultsFiles: '**/junit-*.xml'
+          mergeTestResults: true
+          failTaskOnFailedTests: true
+          testRunTitle: 'Acceptance Tests - $(BROWSER)'
+        displayName: 'Publish Test Results - $(BROWSER)'

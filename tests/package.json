@@ -19,7 +19,7 @@
     "axios": "^1.7.9",
     "jwt-decode": "^4.0.0",
     "@axe-core/playwright": "^4.10.2",
-    "@playwright/test": "^1.52.0",
+    "@playwright/test": "^1.54.1",
     "dotenv": "^16.4.7",
     "eslint": "^8.57.1",
     "glob": "^11.0.3",

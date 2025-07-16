@@ -64,7 +64,7 @@ export class LoginPage extends CommonPage {
         const schemaError = validateSchema(loginData, loginSchema);
         expect(schemaError)
             .toBeUndefined();
-        const getToolsSchema = JSON.parse(fs.readFileSync(__dirname + "/../../../contract/schemas/getTools-response.json", "utf8"));
+        const getToolsSchema = JSON.parse(fs.readFileSync(__dirname + "/../../../contract/schemas/getTools.json", "utf8"));
 
         const requestGetToolsResponse = await requestGetTools;
         const schemaErrorGetTools = validateSchema(await requestGetToolsResponse.postDataJSON(), getToolsSchema);

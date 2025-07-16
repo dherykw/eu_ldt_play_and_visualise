@@ -805,10 +805,13 @@ describe('data-source.service', () => {
       vi.mocked(SecurityConfiguration.findOne).mockResolvedValue(
         mockSecurityConfig
       );
+      vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+        roles: ['Admin'],
+      });
 
       const params = [];
 
-      const result = await listDataSourcesService(params);
+      const result = await listDataSourcesService(params, fakeToken);
 
       expect(DataSource.findAll).toHaveBeenCalledWith({
         where: {},
@@ -861,10 +864,13 @@ describe('data-source.service', () => {
       vi.mocked(DataSource.findAll).mockResolvedValue(mockDataSources);
       vi.mocked(SourceConfiguration.findOne).mockResolvedValue(null);
       vi.mocked(SecurityConfiguration.findOne).mockResolvedValue(null);
+      vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+        roles: ['Admin'],
+      });
 
       const params = [];
 
-      const result = await listDataSourcesService(params);
+      const result = await listDataSourcesService(params, fakeToken);
 
       expect(result).toEqual([
         {
@@ -885,10 +891,13 @@ describe('data-source.service', () => {
 
     it('should handle empty data sources', async () => {
       vi.mocked(DataSource.findAll).mockResolvedValue([]);
+      vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+        roles: ['Admin'],
+      });
 
       const params = [];
 
-      const result = await listDataSourcesService(params);
+      const result = await listDataSourcesService(params, fakeToken);
 
       expect(DataSource.findAll).toHaveBeenCalled();
       expect(result).toEqual([]);
@@ -924,9 +933,13 @@ describe('data-source.service', () => {
       vi.mocked(SecurityConfiguration.findOne).mockResolvedValue(
         mockSecurityConfig
       );
+      vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+        roles: ['Admin'],
+      });
 
       const result = await getDataSourceByIdService(
-        '123e4567-e89b-12d3-a456-426614174000'
+        '123e4567-e89b-12d3-a456-426614174000',
+        fakeToken
       );
 
       expect(DataSource.findByPk).toHaveBeenCalledWith(
@@ -1190,6 +1203,7 @@ describe('data-source.service', () => {
       vi.mocked(DataSource.update).mockResolvedValue([1]);
       vi.mocked(authProvider.getUserInfo).mockResolvedValue({
         userInfo: { sub: 'user-id-123' },
+        roles: ['Admin'],
       });
       vi.mocked(updateAssetHandler).mockResolvedValue(mockAssetsData);
       vi.mocked(updateAssetWithLineage).mockResolvedValue(undefined);
@@ -1254,6 +1268,7 @@ describe('data-source.service', () => {
       vi.mocked(DataSource.update).mockResolvedValue([1]);
       vi.mocked(authProvider.getUserInfo).mockResolvedValue({
         userInfo: { sub: 'user-id-123' },
+        roles: ['Admin'],
       });
       vi.mocked(updateAssetHandler).mockResolvedValue(mockAssetsData);
       vi.mocked(updateAssetWithLineage).mockResolvedValue(undefined);

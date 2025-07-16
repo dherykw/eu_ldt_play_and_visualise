@@ -2,11 +2,15 @@
   "sidebar": {
     "dashboard": "Dashboard",
     "datasources": "Data Sources",
-    "layout": "Layout",
-    "apps": "APPs",
     "assets": "Assets",
     "log_revision": "Log Revision",
-    "municipalities": "Municipalities"
+    "municipalities": "Municipalities",
+    "maps": "Maps"
+  },
+  "maps": {
+    "datalayers": "Data Layers",
+    "maps_visualisation": "Maps visualisation",
+    "plots": "Plots"
   },
   "domains": {
     "dataSources": {
@@ -105,6 +109,64 @@
       "confirmation": {
         "dataSourcesModified": "Data sources have been modified. Do you want to save changes?"
       }
+    },
+    "dataLayers": {
+      "home": "Managing Data Layers",
+      "create": "New Data Layer",
+      "create_success": "A new data layer has been added",
+      "edit": "Edit Data Layer",
+      "edit_success": "Data layer updated successfully",
+      "delete_success": "Data layer deleted successfully",
+      "no_data": "No data layers found.",
+      "click_new": "Click 'New Data Layer' to get started.",
+      "load_error": "Error loading data layers",
+      "mutate_error": "Error saving data layer",
+      "delete_error": "Error deleting data layer",
+      "delete_title": "Delete Data Layer",
+      "delete_body": "Are you sure you want to delete this data layer?",
+      "errors": {
+        "nameExists": "Data layer name already exists",
+        "invalidJsonConfiguration": "Configuration must be a valid JSON object"
+      },
+      "sections": {
+        "dataLayerInformation": "Data Layer Information",
+        "dataSourceInformation": "Data Source",
+        "dataScopeInformation": "Municipality",
+        "configurationInformation": "Configuration"
+      },
+      "fields": {
+        "name": "Name",
+        "owner": "Owner",
+        "dataSource": "Data Source",
+        "scopeType": "Scope Type",
+        "municipality": "Municipality",
+        "type": "Data Layer Type",
+        "configuration": "Configuration"
+      },
+      "placeholders": {
+        "name": "Enter data layer name",
+        "owner": "Enter owner ID",
+        "dataSource": "Select data source",
+        "scopeType": "Select scope type",
+        "municipality": "Select municipality",
+        "type": "Select data layer type",
+        "configuration": "Enter JSON configuration"
+      },
+      "confirmation": {
+        "dataSourcesModified": "Data sources have been modified. Do you want to save changes?"
+      },
+      "scopeTypes": {
+        "UNIVERSAL": "Universal",
+        "MUNICIPALITY": "Municipality",
+        "PRIVATE": "Private"
+      },
+      "dataLayerTypes": {
+        "BASE": "Base",
+        "STATIC": "Static",
+        "SCHEDULED": "Scheduled",
+        "SCENARIO": "Scenario",
+        "REAL_TIME": "Real time"
+      }
     }
   },
   "toolbar": {
@@ -144,11 +206,29 @@
     "required_field": "This field is required",
     "irreversible": "This action is irreversible",
     "invalidUrl": "Invalid URL",
+    "invalid_uuid": "Invalid UUID",
     "invalid": "Invalid value",
     "max_must_be_greater_than_min": "Maximum must be greater than minimum",
     "allSelected": "All options selected",
     "noOptions": "No more options",
     "apiError": "An API error occurred. Please try again later.",
-    "confirmation": "Confirmation"
+    "confirmation": "Confirmation",
+    "submit": "Submit",
+    "information": "Information",
+    "open": "Open",
+    "edit": "Edit",
+    "remove": "Delete",
+    "kanban_view": "Kanban view",
+    "list_view": "List view",
+    "add": "Add",
+    "delete": "Delete",
+    "key": "Key",
+    "value": "Value"
+  },
+  "errorBoundary": {
+    "title": "Oops! Something went wrong.",
+    "message": "We're sorry for the inconvenience. Please try one of the options below.",
+    "retryButton": "Retry",
+    "homeButton": "Go to Home"
   }
 }

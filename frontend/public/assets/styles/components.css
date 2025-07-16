@@ -1,0 +1,27 @@
+.input-style.MuiInputBase-root {
+  height: 44px;
+  padding: 0 14px;
+  background-color: white;
+}
+.input-style.MuiInputBase-root .MuiInputBase-input {
+  padding: 0;
+  line-height: 44px;
+  background-color: white;
+}
+
+.accordion-style.MuiAccordion-root {
+  background-color: #F6F8FA;
+  margin-bottom: 2px;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: none;
+}
+
+.number-input-style.MuiInputBase-root input[type=number] {
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+.number-input-style.MuiInputBase-root input[type=number]::-webkit-outer-spin-button, .number-input-style.MuiInputBase-root input[type=number]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}

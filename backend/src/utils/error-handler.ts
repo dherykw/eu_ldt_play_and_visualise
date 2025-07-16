@@ -1,6 +1,6 @@
 import { AggregateError } from '../types/log-err.types.js';
 
-function isDbConnectionError(err: unknown): boolean {
+export function isDbConnectionError(err: unknown): boolean {
   const errorMsg = err instanceof Error ? err.message : String(err);
   return (
     (err instanceof Error && (err as AggregateError).code === 'ECONNREFUSED') ||

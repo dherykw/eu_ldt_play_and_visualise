@@ -1,5 +1,4 @@
 import { useEffect, useState, useMemo } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { useActiveSession } from '../context/ActiveSessionContext';
 import { useAppConfigContext } from '../context/AppConfigContext';
 import FetchApiService from '../services/api/FetchApiService';
@@ -9,7 +8,6 @@ import { isAuthenticated, redirectToLogin, refreshTokens } from '../services/aut
 const useAuth = () => {
   const [user, setUserGuard] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
-  const navigate = useNavigate();
   const { setUser, setExpiredActiveSession } = useActiveSession();
   const { config } = useAppConfigContext();
 
@@ -21,7 +19,7 @@ const useAuth = () => {
   }, [config]);
 
   useEffect(() => {
-    let intervalId: NodeJS.Timeout | undefined; // Declare intervalId here, initialized to undefined
+    let intervalId: NodeJS.Timeout | undefined;
 
     const fetchUser = async () => {
       if (!config || !apiService) {
@@ -34,8 +32,6 @@ const useAuth = () => {
         const loggedUser = await isAuthenticated(apiService);
         setUser(loggedUser);
         setUserGuard(loggedUser);
-
-        navigate('/', { replace: true });
 
         intervalId = setInterval(
           async () => {
@@ -54,7 +50,6 @@ const useAuth = () => {
         try {
           await refreshTokens(apiService);
           setUser(await isAuthenticated(apiService));
-          navigate('/', { replace: true });
         } catch {
           redirectToLogin(config.apiBaseUrl);
         }

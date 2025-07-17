@@ -2,9 +2,9 @@ import { DataLayer } from '@models/dataLayer.model';
 import { Plot } from '@models/plot.model';
 import { AssetsType, RelationConfig, RelationType } from '../types/asset.type';
 import { PlotBody } from '../types/plots.type';
-import { createAssetHandler } from '../utils/assetHelper';
+import { createAssetHandler, updateAssetHandler } from '../utils/assetHelper';
 import { buildQuery } from '../utils/buildQueryFilter';
-import { insertAsset } from './asset.service';
+import { insertAsset, updateAssetWithLineage } from './asset.service';
 
 export async function createPlotService(
   body: PlotBody,
@@ -164,7 +164,26 @@ export async function updatePlotService(
       configuration: body.configuration,
     };
 
-    await plot.update(updateData, { transaction });
+    const updatedPlot = await plot.update(updateData, { transaction });
+
+    const relationConfigs: RelationConfig[] = [
+      { relationName: 'data_layer_id', relationType: RelationType.PARENT },
+    ];
+
+    const assetsData = await updateAssetHandler(
+      body,
+      plotId,
+      userId,
+      updatedPlot.dataValues,
+      relationConfigs
+    );
+
+    await updateAssetWithLineage(
+      assetsData.assetId,
+      assetsData.assetChange,
+      assetsData.assetLineage,
+      transaction
+    );
 
     await transaction.commit();
 

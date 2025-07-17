@@ -1,16 +1,23 @@
 import { beforeEach, describe, expect, it, Mock, vi } from 'vitest';
 import { DataLayer } from '../../../src/models/dataLayer.model';
 import { Plot } from '../../../src/models/plot.model';
-import { insertAsset } from '../../../src/services/asset.service';
+import {
+  insertAsset,
+  updateAssetWithLineage,
+} from '../../../src/services/asset.service';
 import {
   createPlotService,
   findPlotByNameService,
   listPlotByIdService,
   listPlotsService,
+  updatePlotService,
 } from '../../../src/services/plot.service';
 import { AssetsType, RelationType } from '../../../src/types/asset.type';
 import { PlotAssociationType, PlotType } from '../../../src/types/plots.type';
-import { createAssetHandler } from '../../../src/utils/assetHelper';
+import {
+  createAssetHandler,
+  updateAssetHandler,
+} from '../../../src/utils/assetHelper';
 
 vi.mock('../../../src/models/plot.model');
 vi.mock('../../../src/models/dataLayer.model');
@@ -742,5 +749,291 @@ describe('findPlotByNameService', () => {
     expect(Plot.findOne).toHaveBeenCalledWith({
       where: { data_layer_id: mockDataLayerId, name: mockPlotName },
     });
+  });
+});
+
+describe('updatePlotService', () => {
+  let mockTransaction: any;
+  let mockBody: any;
+  let mockDataLayerId: string;
+  let mockUserId: string;
+  let mockPlotId: string;
+
+  beforeEach(() => {
+    mockTransaction = {
+      commit: vi.fn(),
+      rollback: vi.fn(),
+    };
+
+    mockBody = {
+      name: 'Updated Plot',
+      associationType: 'element',
+      plotType: 'bar',
+      configuration: {
+        x: 'new_column1',
+        y: 'new_column2',
+      },
+    };
+
+    mockDataLayerId = 'data-layer-123';
+    mockUserId = 'user-123';
+    mockPlotId = 'plot-id-123';
+
+    vi.clearAllMocks();
+
+    (DataLayer.sequelize as any) = {
+      transaction: vi.fn().mockResolvedValue(mockTransaction),
+    };
+  });
+
+  it('should update plot successfully when DataLayer and Plot exist', async () => {
+    const mockDataLayer = { id: mockDataLayerId };
+    const mockPlot = {
+      dataValues: {
+        id: mockPlotId,
+        name: 'Original Plot',
+        association_type: 'direct',
+        plot_type: 'scatter',
+        owner_id: mockUserId,
+        configuration: {},
+        data_layer_id: mockDataLayerId,
+      },
+      update: vi.fn().mockResolvedValue({
+        dataValues: {
+          id: mockPlotId,
+          name: mockBody.name,
+          association_type: mockBody.associationType,
+          plot_type: mockBody.plotType,
+          owner_id: mockUserId,
+          configuration: mockBody.configuration,
+          data_layer_id: mockDataLayerId,
+        },
+      }),
+    };
+
+    (DataLayer.findByPk as Mock).mockResolvedValue(mockDataLayer);
+    (Plot.findByPk as Mock).mockResolvedValue(mockPlot);
+    (updateAssetHandler as Mock).mockResolvedValue({
+      assetId: 'asset-id-123',
+      assetChange: { changed: true },
+      assetLineage: { lineage: 'data' },
+    });
+    (updateAssetWithLineage as Mock).mockResolvedValue(undefined);
+
+    const result = await updatePlotService(
+      mockBody,
+      mockDataLayerId,
+      mockUserId,
+      mockPlotId,
+      mockTransaction
+    );
+
+    expect(DataLayer.findByPk).toHaveBeenCalledWith(mockDataLayerId);
+    expect(Plot.findByPk).toHaveBeenCalledWith(mockPlotId, {
+      transaction: mockTransaction,
+    });
+    expect(mockPlot.update).toHaveBeenCalledWith(
+      {
+        name: mockBody.name,
+        association_type: mockBody.associationType,
+        plot_type: mockBody.plotType,
+        owner_id: mockUserId,
+        configuration: mockBody.configuration,
+      },
+      { transaction: mockTransaction }
+    );
+    expect(updateAssetHandler).toHaveBeenCalledWith(
+      mockBody,
+      mockPlotId,
+      mockUserId,
+      expect.any(Object), // updatedPlot.dataValues
+      [{ relationName: 'data_layer_id', relationType: RelationType.PARENT }]
+    );
+    expect(updateAssetWithLineage).toHaveBeenCalledWith(
+      'asset-id-123',
+      { changed: true },
+      { lineage: 'data' },
+      mockTransaction
+    );
+    expect(mockTransaction.commit).toHaveBeenCalledOnce();
+    expect(mockTransaction.rollback).not.toHaveBeenCalled();
+    expect(result).toEqual(mockPlot.dataValues);
+  });
+
+  it('should throw error when dataLayerId is not provided', async () => {
+    await expect(
+      updatePlotService(mockBody, '', mockUserId, mockPlotId, mockTransaction)
+    ).rejects.toThrow('dataLayerId is required');
+    expect(DataLayer.findByPk).not.toHaveBeenCalled();
+    expect(Plot.findByPk).not.toHaveBeenCalled();
+    expect(mockTransaction.rollback).not.toHaveBeenCalled();
+    expect(mockTransaction.commit).not.toHaveBeenCalled();
+  });
+
+  it('should throw error when plotId is not provided', async () => {
+    await expect(
+      updatePlotService(
+        mockBody,
+        mockDataLayerId,
+        mockUserId,
+        '',
+        mockTransaction
+      )
+    ).rejects.toThrow('plotId is required');
+    expect(DataLayer.findByPk).not.toHaveBeenCalled();
+    expect(Plot.findByPk).not.toHaveBeenCalled();
+    expect(mockTransaction.rollback).not.toHaveBeenCalled();
+    expect(mockTransaction.commit).not.toHaveBeenCalled();
+  });
+
+  it('should throw error when DataLayer is not found', async () => {
+    (DataLayer.findByPk as Mock).mockResolvedValue(null);
+
+    await expect(
+      updatePlotService(
+        mockBody,
+        mockDataLayerId,
+        mockUserId,
+        mockPlotId,
+        mockTransaction
+      )
+    ).rejects.toThrow('DataLayer not found');
+    expect(DataLayer.findByPk).toHaveBeenCalledWith(mockDataLayerId);
+    expect(Plot.findByPk).not.toHaveBeenCalled();
+    expect(mockTransaction.rollback).toHaveBeenCalledOnce();
+    expect(mockTransaction.commit).not.toHaveBeenCalled();
+  });
+
+  it('should throw error when Plot is not found', async () => {
+    const mockDataLayer = { id: mockDataLayerId };
+    (DataLayer.findByPk as Mock).mockResolvedValue(mockDataLayer);
+    (Plot.findByPk as Mock).mockResolvedValue(null);
+
+    await expect(
+      updatePlotService(
+        mockBody,
+        mockDataLayerId,
+        mockUserId,
+        mockPlotId,
+        mockTransaction
+      )
+    ).rejects.toThrow('Plot not found');
+    expect(DataLayer.findByPk).toHaveBeenCalledWith(mockDataLayerId);
+    expect(Plot.findByPk).toHaveBeenCalledWith(mockPlotId, {
+      transaction: mockTransaction,
+    });
+    expect(mockTransaction.rollback).toHaveBeenCalledOnce();
+    expect(mockTransaction.commit).not.toHaveBeenCalled();
+  });
+
+  it('should rollback transaction on plot.update error', async () => {
+    const mockDataLayer = { id: mockDataLayerId };
+    const mockPlot = {
+      dataValues: { id: mockPlotId },
+      update: vi.fn().mockRejectedValue(new Error('Plot update failed')),
+    };
+
+    (DataLayer.findByPk as Mock).mockResolvedValue(mockDataLayer);
+    (Plot.findByPk as Mock).mockResolvedValue(mockPlot);
+
+    await expect(
+      updatePlotService(
+        mockBody,
+        mockDataLayerId,
+        mockUserId,
+        mockPlotId,
+        mockTransaction
+      )
+    ).rejects.toThrow('Failed to update plot: Plot update failed');
+    expect(mockTransaction.rollback).toHaveBeenCalledOnce();
+    expect(mockTransaction.commit).not.toHaveBeenCalled();
+  });
+
+  it('should rollback transaction on updateAssetHandler error', async () => {
+    const mockDataLayer = { id: mockDataLayerId };
+    const mockPlot = {
+      dataValues: { id: mockPlotId },
+      update: vi.fn().mockResolvedValue({ dataValues: { id: mockPlotId } }),
+    };
+
+    (DataLayer.findByPk as Mock).mockResolvedValue(mockDataLayer);
+    (Plot.findByPk as Mock).mockResolvedValue(mockPlot);
+    (updateAssetHandler as Mock).mockRejectedValue(
+      new Error('Asset handler error')
+    );
+
+    await expect(
+      updatePlotService(
+        mockBody,
+        mockDataLayerId,
+        mockUserId,
+        mockPlotId,
+        mockTransaction
+      )
+    ).rejects.toThrow('Failed to update plot: Asset handler error');
+    expect(mockTransaction.rollback).toHaveBeenCalledOnce();
+    expect(mockTransaction.commit).not.toHaveBeenCalled();
+  });
+
+  it('should rollback transaction on updateAssetWithLineage error', async () => {
+    const mockDataLayer = { id: mockDataLayerId };
+    const mockPlot = {
+      dataValues: { id: mockPlotId },
+      update: vi.fn().mockResolvedValue({ dataValues: { id: mockPlotId } }),
+    };
+
+    (DataLayer.findByPk as Mock).mockResolvedValue(mockDataLayer);
+    (Plot.findByPk as Mock).mockResolvedValue(mockPlot);
+    (updateAssetHandler as Mock).mockResolvedValue({
+      assetId: 'asset-id-123',
+      assetChange: { changed: true },
+      assetLineage: { lineage: 'data' },
+    });
+    (updateAssetWithLineage as Mock).mockRejectedValue(
+      new Error('Update asset with lineage error')
+    );
+
+    await expect(
+      updatePlotService(
+        mockBody,
+        mockDataLayerId,
+        mockUserId,
+        mockPlotId,
+        mockTransaction
+      )
+    ).rejects.toThrow('Failed to update plot: Update asset with lineage error');
+    expect(mockTransaction.rollback).toHaveBeenCalledOnce();
+    expect(mockTransaction.commit).not.toHaveBeenCalled();
+  });
+
+  it('should handle transaction commit failure', async () => {
+    const mockDataLayer = { id: mockDataLayerId };
+    const mockPlot = {
+      dataValues: { id: mockPlotId },
+      update: vi.fn().mockResolvedValue({ dataValues: { id: mockPlotId } }),
+    };
+
+    (DataLayer.findByPk as Mock).mockResolvedValue(mockDataLayer);
+    (Plot.findByPk as Mock).mockResolvedValue(mockPlot);
+    (updateAssetHandler as Mock).mockResolvedValue({
+      assetId: 'asset-id-123',
+      assetChange: { changed: true },
+      assetLineage: { lineage: 'data' },
+    });
+    (updateAssetWithLineage as Mock).mockResolvedValue(undefined);
+    mockTransaction.commit.mockRejectedValue(
+      new Error('Transaction commit failed')
+    );
+
+    await expect(
+      updatePlotService(
+        mockBody,
+        mockDataLayerId,
+        mockUserId,
+        mockPlotId,
+        mockTransaction
+      )
+    ).rejects.toThrow('Failed to update plot: Transaction commit failed');
+    expect(mockTransaction.rollback).toHaveBeenCalledOnce();
   });
 });

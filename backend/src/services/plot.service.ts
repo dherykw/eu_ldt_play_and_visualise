@@ -189,6 +189,9 @@ export async function updatePlotService(
 
     return plot.dataValues;
   } catch (err) {
+    if (transaction) {
+      await transaction.rollback();
+    }
     throw new Error(
       `Failed to update plot: ${err instanceof Error ? err.message : String(err)}`
     );

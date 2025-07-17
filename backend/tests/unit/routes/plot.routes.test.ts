@@ -91,6 +91,33 @@ describe('plotRoutes', () => {
       }
     );
 
+    vi.spyOn(controller, 'updatePlot').mockImplementation(
+      async (req, reply) => {
+        if (req.params.dataLayerId === '123e4567-e89b-12d3-a456-426614174999') {
+          return reply
+            .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
+            .send({ error: 'Bad Request', details: 'DataLayer not found' });
+        }
+        if (req.params.plotId === '123e4567-e89b-12d3-a456-426614174002') {
+          return reply
+            .status(HTTP_CONSTANTS.HTTP_STATUS_NOT_FOUND)
+            .send({ error: 'Plot not found', details: 'Plot not found' });
+        }
+        if (typeof req.body.name !== 'string') {
+          return reply
+            .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
+            .send({ error: 'Bad Request', details: 'Invalid request body' });
+        }
+        return reply.send({
+          id: req.params.plotId,
+          name: req.body.name,
+          configuration: req.body.configuration,
+          associationType: req.body.associationType,
+          plotType: req.body.plotType,
+        });
+      }
+    );
+
     vi.spyOn(authProvider, 'getUserInfo').mockResolvedValue({
       roles: ['Technician'],
       sub: 'owner-id',

@@ -195,6 +195,7 @@ export const updatePlot = async (
   try {
     const { dataLayerId, plotId } = req.params;
     if (!dataLayerId || !plotId) {
+      await transaction!.rollback();
       return res
         .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
         .send({ error: 'dataLayerId and plotId are required' });
@@ -212,6 +213,7 @@ export const updatePlot = async (
       transaction
     );
 
+    await transaction!.commit();
     return res
       .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
       .send(sanitizeResponse(updatedPlot));

@@ -1,13 +1,20 @@
+import { Plot } from '@models/plot.model';
 import {
   createPlotService,
   findPlotByNameService,
   listPlotByIdService,
   listPlotsService,
+  updatePlotService,
 } from '@services/plot.service';
 import { FastifyReply, FastifyRequest } from 'fastify';
 import { constants as HTTP_CONSTANTS } from 'http2';
 import { authProvider } from '../providers/provider-resolver';
-import { PlotBody, PlotListRoute, PlotParams } from '../types/plots.type';
+import {
+  PlotBody,
+  PlotListRoute,
+  PlotParams,
+  PlotRoute,
+} from '../types/plots.type';
 import { sanitizeResponse } from '../utils/sanitizeResponse';
 
 export const createPlot = async (
@@ -175,6 +182,57 @@ export const findDataLayerByName = async (
 
     return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
       error: 'Error finding plot by name',
+      details: errorMessage,
+    });
+  }
+};
+
+export const updatePlot = async (
+  req: FastifyRequest<PlotRoute>,
+  res: FastifyReply
+): Promise<void> => {
+  const transaction = await Plot.sequelize?.transaction();
+  try {
+    const { dataLayerId, plotId } = req.params;
+    if (!dataLayerId || !plotId) {
+      return res
+        .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
+        .send({ error: 'dataLayerId and plotId are required' });
+    }
+
+    const { userInfo } = await authProvider.getUserInfo(
+      req.cookies.access_token
+    );
+
+    const updatedPlot = await updatePlotService(
+      req.body,
+      dataLayerId,
+      userInfo.sub,
+      plotId,
+      transaction
+    );
+
+    return res
+      .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
+      .send(sanitizeResponse(updatedPlot));
+  } catch (error) {
+    await transaction!.rollback();
+
+    const errorMessage =
+      error instanceof Error ? error.message : 'Unknown error';
+
+    if (
+      errorMessage.includes('DataLayer not found') ||
+      errorMessage.includes('Plot not found')
+    ) {
+      return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+        error: 'Bad Request',
+        details: errorMessage,
+      });
+    }
+
+    return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
+      error: 'Error updating plot',
       details: errorMessage,
     });
   }

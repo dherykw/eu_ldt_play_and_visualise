@@ -130,3 +130,48 @@ export async function findPlotByNameService(
 
   return plot.dataValues;
 }
+
+export async function updatePlotService(
+  body: PlotBody,
+  dataLayerId: string,
+  userId: string,
+  plotId: string,
+  transaction?: any
+) {
+  if (!dataLayerId) {
+    throw new Error('dataLayerId is required');
+  }
+  if (!plotId) {
+    throw new Error('plotId is required');
+  }
+
+  try {
+    const dataLayer = await DataLayer.findByPk(dataLayerId);
+    if (!dataLayer) {
+      throw new Error('DataLayer not found');
+    }
+
+    const plot = await Plot.findByPk(plotId, { transaction });
+    if (!plot) {
+      throw new Error('Plot not found');
+    }
+
+    const updateData: Partial<Plot> = {
+      name: body.name,
+      association_type: body.associationType,
+      plot_type: body.plotType,
+      owner_id: userId,
+      configuration: body.configuration,
+    };
+
+    await plot.update(updateData, { transaction });
+
+    await transaction.commit();
+
+    return plot.dataValues;
+  } catch (err) {
+    throw new Error(
+      `Failed to update plot: ${err instanceof Error ? err.message : String(err)}`
+    );
+  }
+}

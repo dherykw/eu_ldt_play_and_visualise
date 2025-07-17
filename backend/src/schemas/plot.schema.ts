@@ -199,3 +199,56 @@ export const findPlotByNameSchema: FastifySchema = {
     500: errorResponseSchema,
   },
 };
+
+export const updatePlotSchema: FastifySchema = {
+  tags: ['Plots'],
+  summary: 'Update a plot by ID',
+  description:
+    'Updates the details of a specific plot of a specific dataLayer identified by its ID.',
+  params: {
+    type: 'object',
+    properties: {
+      dataLayerId: {
+        type: 'string',
+        format: 'uuid',
+        description: 'ID of the data layer associated with the plot',
+      },
+      plotId: {
+        type: 'string',
+        format: 'uuid',
+        description: 'ID of the plot to update',
+      },
+    },
+    required: ['dataLayerId', 'plotId'],
+  },
+  body: {
+    type: 'object',
+    properties: {
+      name: { type: 'string', maxLength: 50, minLength: 1 },
+      associationType: {
+        type: 'string',
+        enum: ['ELEMENT', 'LAYER', 'SCENARIO'],
+      },
+      plotType: {
+        type: 'string',
+        enum: [
+          'BAR_DIAGRAM',
+          'PIE_CHART',
+          'HISTOGRAM',
+          'SCATTERPLOT',
+          'TIME_SERIES_PLOT',
+        ],
+      },
+      configuration: {
+        type: 'object',
+        additionalProperties: { type: 'string' },
+      },
+    },
+    required: ['name', 'associationType', 'plotType', 'configuration'],
+  },
+  response: {
+    200: plotItemSchema,
+    400: errorResponseSchema,
+    500: errorResponseSchema,
+  },
+};

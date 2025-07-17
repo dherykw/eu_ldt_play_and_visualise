@@ -3,12 +3,14 @@ import {
   findDataLayerByName,
   listPlotById,
   listPlots,
+  updatePlot,
 } from '@controllers/plot.controller';
 import {
   createPlotSchema,
   findPlotByNameSchema,
   listPlotByIdSchema,
   listPlotsSchema,
+  updatePlotSchema,
 } from '@schemas/plot.schema';
 import { FastifyInstance } from 'fastify';
 import { PlotListRoute, PlotRoute } from '../types/plots.type';
@@ -48,5 +50,14 @@ export async function plotRoutes(server: FastifyInstance) {
       schema: findPlotByNameSchema,
     },
     findDataLayerByName
+  );
+
+  server.put<PlotRoute>(
+    '/dataLayers/:dataLayerId/plots/:plotId',
+    {
+      preHandler: [server.authorizeRoles(['Technician', 'Administrator'])],
+      schema: updatePlotSchema,
+    },
+    updatePlot
   );
 }

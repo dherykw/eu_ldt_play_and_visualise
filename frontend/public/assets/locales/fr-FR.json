@@ -52,7 +52,8 @@
         "name": "Nom",
         "sourceConfiguration": {
           "type": "Type de source",
-          "url": "URL de la source"
+          "url": "URL de la source",
+          "headers": "En-têtes"
         },
         "securityConfiguration": {
           "type": "Type de sécurité",

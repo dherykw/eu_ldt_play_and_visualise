@@ -52,7 +52,8 @@
         "name": "Name",
         "sourceConfiguration": {
           "type": "Source Type",
-          "url": "Source URL"
+          "url": "Source URL",
+          "headers": "Headers"
         },
         "securityConfiguration": {
           "type": "Security Type",

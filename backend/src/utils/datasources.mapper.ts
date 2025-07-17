@@ -6,6 +6,7 @@ export interface DataSourceResponse {
   sourceConfiguration: {
     type: SourceType;
     url: string;
+    headers?: object;
   };
   securityConfiguration: {
     type: SecurityType;
@@ -33,6 +34,7 @@ export function toDataSourceResponse(
     sourceConfiguration: {
       type: sourceConfig?.source_type_id as SourceType,
       url: sourceConfig?.url ?? '',
+      headers: sourceConfig?.headers ?? [],
     },
     securityConfiguration: {
       type: securityConfig?.security_type_id as SecurityType,

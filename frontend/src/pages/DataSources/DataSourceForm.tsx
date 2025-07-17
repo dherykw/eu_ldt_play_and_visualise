@@ -4,6 +4,7 @@ import React, { useEffect, useContext } from 'react';
 import { Control, SubmitHandler, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import PVTextField from '../../components/Forms/PVTextField';
+import KeyValueArrayField from '../../components/Forms/KeyValueArrayField';
 import FormButtons from '../../components/Forms/FormButtons';
 import { FormComponentRenderProps } from '../../components/Forms/FormManager';
 import PVSelect from '../../components/Forms/PVSelect';
@@ -18,6 +19,7 @@ export interface DataSourceFormData {
   sourceConfiguration: {
     type: SourceType;
     url: string;
+    headers?: { key: string; value: string }[];
   };
   securityConfiguration: {
     type: SecurityType;
@@ -80,6 +82,7 @@ function DataSourceForm({
       sourceConfiguration: {
         type: initialData?.sourceConfiguration?.type,
         url: initialData?.sourceConfiguration?.url || '',
+        headers: initialData?.sourceConfiguration?.headers || [],
       },
       securityConfiguration: {
         type: initialData?.securityConfiguration?.type,
@@ -105,6 +108,7 @@ function DataSourceForm({
       sourceConfiguration: {
         type: initialData?.sourceConfiguration?.type,
         url: initialData?.sourceConfiguration?.url || '',
+        headers: initialData?.sourceConfiguration?.headers || [],
       },
       securityConfiguration: {
         type: initialData?.securityConfiguration?.type,
@@ -125,6 +129,7 @@ function DataSourceForm({
       sourceConfiguration: {
         type: data.sourceConfiguration.type,
         url: data.sourceConfiguration.url,
+        headers: data.sourceConfiguration.headers,
       },
       securityConfiguration: {
         type: data.securityConfiguration.type,
@@ -199,6 +204,13 @@ function DataSourceForm({
               muiProps={{
                 InputProps: { className: 'input-style' },
               }}
+            />
+          </Box>
+          <Box sx={{ flex: '1 1 100%', maxWidth: '816px' }}>
+            <KeyValueArrayField
+              name="sourceConfiguration.headers"
+              control={control as Control<DataSourceFormData>}
+              label={t(`${DATA_SOURCES_PREFIX}.fields.sourceConfiguration.headers`)}
             />
           </Box>
         </Box>
@@ -277,7 +289,7 @@ function DataSourceForm({
 DataSourceForm.defaultProps = {
   initialData: {
     name: '',
-    sourceConfiguration: { type: '', url: '' },
+    sourceConfiguration: { type: '', url: '', headers: [] },
     securityConfiguration: { type: '', authServer: '', clientId: '', clientSecret: '' },
   },
   onChange: () => {},

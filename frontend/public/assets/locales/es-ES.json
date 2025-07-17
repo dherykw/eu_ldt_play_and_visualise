@@ -52,7 +52,8 @@
         "name": "Nombre",
         "sourceConfiguration": {
           "type": "Tipo de fuente",
-          "url": "URL de la fuente"
+          "url": "URL de la fuente",
+          "headers": "Encabezados"
         },
         "securityConfiguration": {
           "type": "Tipo de seguridad",

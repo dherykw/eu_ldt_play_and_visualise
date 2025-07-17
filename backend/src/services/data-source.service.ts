@@ -54,6 +54,7 @@ export async function createDataSourceService(
       datasource_id: dataSource.dataValues.id,
       source_type_id: sourceConfiguration.type,
       url: sourceConfiguration.url,
+      headers: sourceConfiguration.headers,
     },
     { transaction }
   );
@@ -106,6 +107,7 @@ export async function createDataSourceService(
     sourceConfiguration: {
       type: sourceConfig.source_type_id,
       url: sourceConfig.url,
+      headers: sourceConfig.headers,
     },
     securityConfiguration: {
       type: securityConfig.security_type_id,
@@ -290,6 +292,7 @@ export async function updateDataSourceService(
       {
         source_type_id: body.sourceConfiguration.type,
         url: body.sourceConfiguration.url,
+        headers: body.sourceConfiguration.headers,
       },
       {
         where: { datasource_id: dataSourceId },

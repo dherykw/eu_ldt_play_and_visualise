@@ -30,6 +30,7 @@ describe('DataSourceForm Component', () => {
     expect(
       screen.getByLabelText(`${DATASOURCE_FIELDS_PREFIX}.sourceConfiguration.url`),
     ).toBeInTheDocument();
+    expect(screen.getByTestId('sourceConfiguration.headers-field')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'common.save' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'common.cancel' })).toBeInTheDocument();
   });
@@ -50,7 +51,43 @@ describe('DataSourceForm Component', () => {
     expect(mockOnChange).toHaveBeenCalled();
     expect(mockOnChange).toHaveBeenLastCalledWith({
       name: 'New Data Source Name',
-      sourceConfiguration: { type: undefined, url: '' },
+      sourceConfiguration: { type: undefined, url: '', headers: [] },
+      securityConfiguration: {
+        type: undefined,
+        authServer: '',
+        clientId: '',
+        clientSecret: '',
+      },
+    });
+  });
+
+  it('should call onChange with updated form data when headers are added', async () => {
+    render(
+      <DataSourceForm
+        onSubmit={mockOnSubmit}
+        onCancel={mockOnCancel}
+        isLoading={false}
+        onChange={mockOnChange}
+      />,
+    );
+
+    const addHeaderButton = screen.getByTestId('sourceConfiguration.headers-add-button');
+    await user.click(addHeaderButton);
+
+    const keyInput = screen.getByTestId('sourceConfiguration.headers-key-0');
+    const valueInput = screen.getByTestId('sourceConfiguration.headers-value-0');
+
+    await user.type(keyInput, 'Test-Key');
+    await user.type(valueInput, 'Test-Value');
+
+    expect(mockOnChange).toHaveBeenCalled();
+    expect(mockOnChange).toHaveBeenLastCalledWith({
+      name: '',
+      sourceConfiguration: {
+        type: undefined,
+        url: '',
+        headers: [{ key: 'Test-Key', value: 'Test-Value' }],
+      },
       securityConfiguration: {
         type: undefined,
         authServer: '',

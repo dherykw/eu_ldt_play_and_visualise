@@ -1,0 +1,201 @@
+import { describe, expect, it } from 'vitest';
+import {
+  toDataSourceResponse,
+  toDataSourceTechnicianResponse,
+} from '../../../src/utils/datasources.mapper';
+import { SecurityType, SourceType } from '../../../src/types/dataSource.types';
+
+describe('datasources.mapper', () => {
+  describe('toDataSourceResponse', () => {
+    it('should correctly map dataSource, sourceConfig, and securityConfig to DataSourceResponse with all fields', () => {
+      const mockDataSource = {
+        dataValues: {
+          id: 'ds-123',
+          name: 'Test DataSource',
+          Municipalities: [{ id: 'mun1', name: 'Municipality 1' }],
+          DataLayers: [{ id: 'dl1', name: 'Data Layer 1' }],
+        },
+      };
+      const mockSourceConfig = {
+        source_type_id: SourceType.EXTERNAL,
+        url: 'https://example.com',
+        headers: [{ key: 'Content-Type', value: 'application/json' }],
+      };
+      const mockSecurityConfig = {
+        security_type_id: SecurityType.EXTERNAL_OAUTH2,
+        auth_server: 'https://auth.example.com',
+        client_id: 'client123',
+        client_secret: 'secret123',
+      };
+
+      const result = toDataSourceResponse(
+        mockDataSource,
+        mockSourceConfig,
+        mockSecurityConfig
+      );
+
+      expect(result).toEqual({
+        id: 'ds-123',
+        name: 'Test DataSource',
+        sourceConfiguration: {
+          type: SourceType.EXTERNAL,
+          url: 'https://example.com',
+          headers: [{ key: 'Content-Type', value: 'application/json' }],
+        },
+        securityConfiguration: {
+          type: SecurityType.EXTERNAL_OAUTH2,
+          authServer: 'https://auth.example.com',
+          clientId: 'client123',
+          clientSecret: 'secret123',
+        },
+        municipalities: [{ id: 'mun1', name: 'Municipality 1' }],
+        dataLayers: [{ id: 'dl1', name: 'Data Layer 1' }],
+      });
+    });
+
+    it('should handle missing source configuration', () => {
+      const mockDataSource = {
+        dataValues: {
+          id: 'ds-123',
+          name: 'Test DataSource',
+          Municipalities: [],
+          DataLayers: [],
+        },
+      };
+      const mockSourceConfig = null;
+      const mockSecurityConfig = {
+        security_type_id: SecurityType.EXTERNAL_OAUTH2,
+        auth_server: 'https://auth.example.com',
+        client_id: 'client123',
+        client_secret: 'secret123',
+      };
+
+      const result = toDataSourceResponse(
+        mockDataSource,
+        mockSourceConfig,
+        mockSecurityConfig
+      );
+
+      expect(result).toEqual({
+        id: 'ds-123',
+        name: 'Test DataSource',
+        sourceConfiguration: {
+          type: undefined,
+          url: '',
+          headers: [],
+        },
+        securityConfiguration: {
+          type: SecurityType.EXTERNAL_OAUTH2,
+          authServer: 'https://auth.example.com',
+          clientId: 'client123',
+          clientSecret: 'secret123',
+        },
+        municipalities: [],
+        dataLayers: [],
+      });
+    });
+
+    it('should handle missing security configuration', () => {
+      const mockDataSource = {
+        dataValues: {
+          id: 'ds-123',
+          name: 'Test DataSource',
+          Municipalities: [],
+          DataLayers: [],
+        },
+      };
+      const mockSourceConfig = {
+        source_type_id: SourceType.EXTERNAL,
+        url: 'https://example.com',
+        headers: [],
+      };
+      const mockSecurityConfig = null;
+
+      const result = toDataSourceResponse(
+        mockDataSource,
+        mockSourceConfig,
+        mockSecurityConfig
+      );
+
+      expect(result).toEqual({
+        id: 'ds-123',
+        name: 'Test DataSource',
+        sourceConfiguration: {
+          type: SourceType.EXTERNAL,
+          url: 'https://example.com',
+          headers: [],
+        },
+        securityConfiguration: {
+          type: undefined,
+          authServer: '',
+          clientId: '',
+          clientSecret: '',
+        },
+        municipalities: [],
+        dataLayers: [],
+      });
+    });
+
+    it('should handle missing municipalities and data layers', () => {
+      const mockDataSource = {
+        dataValues: {
+          id: 'ds-123',
+          name: 'Test DataSource',
+        },
+      };
+      const mockSourceConfig = {
+        source_type_id: SourceType.EXTERNAL,
+        url: 'https://example.com',
+        headers: [],
+      };
+      const mockSecurityConfig = {
+        security_type_id: SecurityType.EXTERNAL_OAUTH2,
+        auth_server: 'https://auth.example.com',
+        client_id: 'client123',
+        client_secret: 'secret123',
+      };
+
+      const result = toDataSourceResponse(
+        mockDataSource,
+        mockSourceConfig,
+        mockSecurityConfig
+      );
+
+      expect(result).toEqual({
+        id: 'ds-123',
+        name: 'Test DataSource',
+        sourceConfiguration: {
+          type: SourceType.EXTERNAL,
+          url: 'https://example.com',
+          headers: [],
+        },
+        securityConfiguration: {
+          type: SecurityType.EXTERNAL_OAUTH2,
+          authServer: 'https://auth.example.com',
+          clientId: 'client123',
+          clientSecret: 'secret123',
+        },
+        municipalities: [],
+        dataLayers: [],
+      });
+    });
+  });
+
+  describe('toDataSourceTechnicianResponse', () => {
+    it('should correctly map dataSource to DataSourceTechnicianResponse', () => {
+      const mockDataSource = {
+        dataValues: {
+          id: 'ds-456',
+          name: 'Technician DataSource',
+        },
+      };
+
+      const result = toDataSourceTechnicianResponse(mockDataSource);
+
+      expect(result).toEqual({
+        id: 'ds-456',
+        name: 'Technician DataSource',
+      });
+    });
+  });
+});

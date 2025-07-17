@@ -17,6 +17,7 @@ export enum SecurityType {
 export interface SourceConfiguration {
   type: SourceType;
   url: string;
+  headers?: object;
 }
 
 // Security configuration interface

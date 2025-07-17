@@ -18,13 +18,14 @@ import {
   listDataSourcesService,
   updateDataSourceService,
 } from '../../../src/services/data-source.service';
-import { AssetsType } from '../../../src/types/asset.type';
+import { ActionType, AssetsType } from '../../../src/types/asset.type';
 import { SecurityType, SourceType } from '../../../src/types/dataSource.types';
 import {
   createAssetHandler,
   deleteAssetHandler,
   updateAssetHandler,
 } from '../../../src/utils/assetHelper';
+import { Roles } from '../../../src/types/roles.enum';
 
 vi.mock('../../../src/models/dataSource.model', () => ({
   DataSource: {
@@ -89,7 +90,7 @@ describe('data-source.service', () => {
     rollback: () => Promise<void>;
   };
 
-  const fakeToken = 'mocked.jwt.token';
+  const fakeToken = `mocked.jwt.token.${Date.now()}`;
 
   beforeEach(() => {
     vi.clearAllMocks();
@@ -117,6 +118,91 @@ describe('data-source.service', () => {
         authServer: 'https://auth.example.com',
       },
     };
+
+    it('should create a data source with headers', async () => {
+      const mockBody = {
+        ...mockBodyBase,
+        sourceConfiguration: {
+          ...mockBodyBase.sourceConfiguration,
+          headers: [{ key: 'Test', value: 'Test Value' }],
+        },
+      };
+      const mockDataSource = {
+        dataValues: {
+          id: '123e4567-e89b-12d3-a456-426614174000',
+          name: 'TestSource',
+        },
+        setMunicipalities: vi.fn().mockResolvedValue(undefined),
+        setDataLayers: vi.fn().mockResolvedValue(undefined),
+      };
+      const mockSourceConfig = {
+        source_type_id: SourceType.EXTERNAL,
+        url: 'https://example.com',
+        headers: mockBody.sourceConfiguration.headers,
+      };
+      const mockSecurityConfig = {
+        security_type_id: SecurityType.EXTERNAL_OAUTH2,
+        client_id: 'client123',
+        client_secret: 'secret123',
+        auth_server: 'https://auth.example.com',
+      };
+      const mockAssetBody = {
+        name: 'TestSource',
+        type: AssetsType.DATASOURCE,
+        owner: 'user-id-123',
+        data_id: '123e4567-e89b-12d3-a456-426614174000',
+        lineage: [],
+        change: {
+          user_id: 'user-id-123',
+          action: ActionType.CREATE,
+          fields: [],
+        },
+      };
+
+      vi.mocked(DataSource.create).mockResolvedValue(mockDataSource as any);
+      vi.mocked(SourceConfiguration.create).mockResolvedValue(
+        mockSourceConfig as any
+      );
+      vi.mocked(SecurityConfiguration.create).mockResolvedValue(
+        mockSecurityConfig as any
+      );
+      vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+        userInfo: { sub: 'user-id-123' },
+      });
+      vi.mocked(createAssetHandler).mockResolvedValue(mockAssetBody);
+      vi.mocked(insertAsset).mockResolvedValue(undefined);
+
+      const result = await createDataSourceService(
+        mockBody,
+        mockTransaction,
+        fakeToken
+      );
+
+      expect(SourceConfiguration.create).toHaveBeenCalledWith(
+        {
+          datasource_id: '123e4567-e89b-12d3-a456-426614174000',
+          source_type_id: SourceType.EXTERNAL,
+          url: 'https://example.com',
+          headers: mockBody.sourceConfiguration.headers,
+        },
+        { transaction: mockTransaction }
+      );
+      expect(result).toEqual({
+        id: '123e4567-e89b-12d3-a456-426614174000',
+        name: 'TestSource',
+        sourceConfiguration: {
+          type: SourceType.EXTERNAL,
+          url: 'https://example.com',
+          headers: mockBody.sourceConfiguration.headers,
+        },
+        securityConfiguration: {
+          type: SecurityType.EXTERNAL_OAUTH2,
+          authServer: 'https://auth.example.com',
+          clientId: 'client123',
+          clientSecret: 'secret123',
+        },
+      });
+    });
 
     it('should create a data source with municipalities and data layers', async () => {
       const mockBody = {
@@ -152,18 +238,22 @@ describe('data-source.service', () => {
         lineage: [],
         change: {
           user_id: 'user-id-123',
-          action: 'CREATE',
-          fields: expect.any(Object),
+          action: ActionType.CREATE,
+          fields: [],
         },
       };
 
-      vi.mocked(DataSource.create).mockResolvedValue(mockDataSource);
-      vi.mocked(SourceConfiguration.create).mockResolvedValue(mockSourceConfig);
-      vi.mocked(SecurityConfiguration.create).mockResolvedValue(
-        mockSecurityConfig
+      vi.mocked(DataSource.create).mockResolvedValue(mockDataSource as any);
+      vi.mocked(SourceConfiguration.create).mockResolvedValue(
+        mockSourceConfig as any
       );
-      vi.mocked(Municipality.findAll).mockResolvedValue(mockMunicipalities);
-      vi.mocked(DataLayer.findAll).mockResolvedValue(mockDataLayers);
+      vi.mocked(SecurityConfiguration.create).mockResolvedValue(
+        mockSecurityConfig as any
+      );
+      vi.mocked(Municipality.findAll).mockResolvedValue(
+        mockMunicipalities as any
+      );
+      vi.mocked(DataLayer.findAll).mockResolvedValue(mockDataLayers as any);
       vi.mocked(authProvider.getUserInfo).mockResolvedValue({
         userInfo: { sub: 'user-id-123' },
       });
@@ -261,15 +351,17 @@ describe('data-source.service', () => {
         lineage: [],
         change: {
           user_id: 'user-id-123',
-          action: 'CREATE',
-          fields: expect.any(Object),
+          action: ActionType.CREATE,
+          fields: [],
         },
       };
 
-      vi.mocked(DataSource.create).mockResolvedValue(mockDataSource);
-      vi.mocked(SourceConfiguration.create).mockResolvedValue(mockSourceConfig);
+      vi.mocked(DataSource.create).mockResolvedValue(mockDataSource as any);
+      vi.mocked(SourceConfiguration.create).mockResolvedValue(
+        mockSourceConfig as any
+      );
       vi.mocked(SecurityConfiguration.create).mockResolvedValue(
-        mockSecurityConfig
+        mockSecurityConfig as any
       );
       vi.mocked(authProvider.getUserInfo).mockResolvedValue({
         userInfo: { sub: 'user-id-123' },
@@ -344,17 +436,21 @@ describe('data-source.service', () => {
         lineage: [],
         change: {
           user_id: 'user-id-123',
-          action: 'CREATE',
-          fields: expect.any(Object),
+          action: ActionType.CREATE,
+          fields: [],
         },
       };
 
-      vi.mocked(DataSource.create).mockResolvedValue(mockDataSource);
-      vi.mocked(SourceConfiguration.create).mockResolvedValue(mockSourceConfig);
-      vi.mocked(SecurityConfiguration.create).mockResolvedValue(
-        mockSecurityConfig
+      vi.mocked(DataSource.create).mockResolvedValue(mockDataSource as any);
+      vi.mocked(SourceConfiguration.create).mockResolvedValue(
+        mockSourceConfig as any
       );
-      vi.mocked(Municipality.findAll).mockResolvedValue(mockMunicipalities);
+      vi.mocked(SecurityConfiguration.create).mockResolvedValue(
+        mockSecurityConfig as any
+      );
+      vi.mocked(Municipality.findAll).mockResolvedValue(
+        mockMunicipalities as any
+      );
       vi.mocked(authProvider.getUserInfo).mockResolvedValue({
         userInfo: { sub: 'user-id-123' },
       });
@@ -430,17 +526,21 @@ describe('data-source.service', () => {
         lineage: [],
         change: {
           user_id: 'user-id-123',
-          action: 'CREATE',
-          fields: expect.any(Object),
+          action: ActionType.CREATE,
+          fields: [],
         },
       };
 
-      vi.mocked(DataSource.create).mockResolvedValue(mockDataSource);
-      vi.mocked(SourceConfiguration.create).mockResolvedValue(mockSourceConfig);
-      vi.mocked(SecurityConfiguration.create).mockResolvedValue(
-        mockSecurityConfig
+      vi.mocked(DataSource.create).mockResolvedValue(mockDataSource as any);
+      vi.mocked(SourceConfiguration.create).mockResolvedValue(
+        mockSourceConfig as any
       );
-      vi.mocked(Municipality.findAll).mockResolvedValue(mockMunicipalities);
+      vi.mocked(SecurityConfiguration.create).mockResolvedValue(
+        mockSecurityConfig as any
+      );
+      vi.mocked(Municipality.findAll).mockResolvedValue(
+        mockMunicipalities as any
+      );
       vi.mocked(authProvider.getUserInfo).mockResolvedValue({
         userInfo: { sub: 'user-id-123' },
       });
@@ -515,15 +615,17 @@ describe('data-source.service', () => {
         lineage: [],
         change: {
           user_id: 'user-id-123',
-          action: 'CREATE',
-          fields: expect.any(Object),
+          action: ActionType.CREATE,
+          fields: [],
         },
       };
 
-      vi.mocked(DataSource.create).mockResolvedValue(mockDataSource);
-      vi.mocked(SourceConfiguration.create).mockResolvedValue(mockSourceConfig);
+      vi.mocked(DataSource.create).mockResolvedValue(mockDataSource as any);
+      vi.mocked(SourceConfiguration.create).mockResolvedValue(
+        mockSourceConfig as any
+      );
       vi.mocked(SecurityConfiguration.create).mockResolvedValue(
-        mockSecurityConfig
+        mockSecurityConfig as any
       );
       vi.mocked(Municipality.findAll).mockResolvedValue([]);
       vi.mocked(authProvider.getUserInfo).mockResolvedValue({
@@ -599,17 +701,19 @@ describe('data-source.service', () => {
         lineage: [],
         change: {
           user_id: 'user-id-123',
-          action: 'CREATE',
-          fields: expect.any(Object),
+          action: ActionType.CREATE,
+          fields: [],
         },
       };
 
-      vi.mocked(DataSource.create).mockResolvedValue(mockDataSource);
-      vi.mocked(SourceConfiguration.create).mockResolvedValue(mockSourceConfig);
-      vi.mocked(SecurityConfiguration.create).mockResolvedValue(
-        mockSecurityConfig
+      vi.mocked(DataSource.create).mockResolvedValue(mockDataSource as any);
+      vi.mocked(SourceConfiguration.create).mockResolvedValue(
+        mockSourceConfig as any
       );
-      vi.mocked(DataLayer.findAll).mockResolvedValue(mockDataLayers);
+      vi.mocked(SecurityConfiguration.create).mockResolvedValue(
+        mockSecurityConfig as any
+      );
+      vi.mocked(DataLayer.findAll).mockResolvedValue(mockDataLayers as any);
       vi.mocked(authProvider.getUserInfo).mockResolvedValue({
         userInfo: { sub: 'user-id-123' },
       });
@@ -682,15 +786,17 @@ describe('data-source.service', () => {
         lineage: [],
         change: {
           user_id: 'user-id-123',
-          action: 'CREATE',
-          fields: expect.any(Object),
+          action: ActionType.CREATE,
+          fields: [],
         },
       };
 
-      vi.mocked(DataSource.create).mockResolvedValue(mockDataSource);
-      vi.mocked(SourceConfiguration.create).mockResolvedValue(mockSourceConfig);
+      vi.mocked(DataSource.create).mockResolvedValue(mockDataSource as any);
+      vi.mocked(SourceConfiguration.create).mockResolvedValue(
+        mockSourceConfig as any
+      );
       vi.mocked(SecurityConfiguration.create).mockResolvedValue(
-        mockSecurityConfig
+        mockSecurityConfig as any
       );
       vi.mocked(DataLayer.findAll).mockResolvedValue([]);
       vi.mocked(authProvider.getUserInfo).mockResolvedValue({
@@ -798,15 +904,15 @@ describe('data-source.service', () => {
         client_id: 'client123',
         client_secret: 'secret123',
       };
-      vi.mocked(DataSource.findAll).mockResolvedValue(mockDataSources);
+      vi.mocked(DataSource.findAll).mockResolvedValue(mockDataSources as any);
       vi.mocked(SourceConfiguration.findOne).mockResolvedValue(
-        mockSourceConfig
+        mockSourceConfig as any
       );
       vi.mocked(SecurityConfiguration.findOne).mockResolvedValue(
-        mockSecurityConfig
+        mockSecurityConfig as any
       );
       vi.mocked(authProvider.getUserInfo).mockResolvedValue({
-        roles: ['Admin'],
+        roles: [Roles.ADMIN],
       });
 
       const params = [];
@@ -837,6 +943,7 @@ describe('data-source.service', () => {
           sourceConfiguration: {
             type: SourceType.EXTERNAL,
             url: 'https://example.com',
+            headers: [],
           },
           securityConfiguration: {
             type: SecurityType.EXTERNAL_OAUTH2,
@@ -861,11 +968,11 @@ describe('data-source.service', () => {
           },
         },
       ];
-      vi.mocked(DataSource.findAll).mockResolvedValue(mockDataSources);
+      vi.mocked(DataSource.findAll).mockResolvedValue(mockDataSources as any);
       vi.mocked(SourceConfiguration.findOne).mockResolvedValue(null);
       vi.mocked(SecurityConfiguration.findOne).mockResolvedValue(null);
       vi.mocked(authProvider.getUserInfo).mockResolvedValue({
-        roles: ['Admin'],
+        roles: [Roles.ADMIN],
       });
 
       const params = [];
@@ -876,7 +983,7 @@ describe('data-source.service', () => {
         {
           id: '123e4567-e89b-12d3-a456-426614174000',
           name: 'TestSource',
-          sourceConfiguration: { type: undefined, url: '' },
+          sourceConfiguration: { type: undefined, url: '', headers: [] },
           securityConfiguration: {
             type: undefined,
             authServer: '',
@@ -889,10 +996,36 @@ describe('data-source.service', () => {
       ]);
     });
 
-    it('should handle empty data sources', async () => {
-      vi.mocked(DataSource.findAll).mockResolvedValue([]);
+    it('should return technician response if user has TECHNICIAN role', async () => {
+      const mockDataSources = [
+        {
+          dataValues: {
+            id: '123e4567-e89b-12d3-a456-426614174000',
+            name: 'TestSource',
+          },
+        },
+      ];
+      vi.mocked(DataSource.findAll).mockResolvedValue(mockDataSources as any);
       vi.mocked(authProvider.getUserInfo).mockResolvedValue({
-        roles: ['Admin'],
+        roles: [Roles.TECHNICIAN],
+      });
+
+      const params = [];
+
+      const result = await listDataSourcesService(params, fakeToken);
+
+      expect(result).toEqual([
+        {
+          id: '123e4567-e89b-12d3-a456-426614174000',
+          name: 'TestSource',
+        },
+      ]);
+    });
+
+    it('should handle empty data sources', async () => {
+      vi.mocked(DataSource.findAll).mockResolvedValue([] as any);
+      vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+        roles: [Roles.ADMIN],
       });
 
       const params = [];
@@ -926,15 +1059,15 @@ describe('data-source.service', () => {
         client_id: 'client123',
         client_secret: 'secret123',
       };
-      vi.mocked(DataSource.findByPk).mockResolvedValue(mockDataSource);
+      vi.mocked(DataSource.findByPk).mockResolvedValue(mockDataSource as any);
       vi.mocked(SourceConfiguration.findOne).mockResolvedValue(
-        mockSourceConfig
+        mockSourceConfig as any
       );
       vi.mocked(SecurityConfiguration.findOne).mockResolvedValue(
-        mockSecurityConfig
+        mockSecurityConfig as any
       );
       vi.mocked(authProvider.getUserInfo).mockResolvedValue({
-        roles: ['Admin'],
+        roles: [Roles.ADMIN],
       });
 
       const result = await getDataSourceByIdService(
@@ -967,6 +1100,7 @@ describe('data-source.service', () => {
         sourceConfiguration: {
           type: SourceType.EXTERNAL,
           url: 'https://example.com',
+          headers: [],
         },
         securityConfiguration: {
           type: SecurityType.EXTERNAL_OAUTH2,
@@ -980,7 +1114,7 @@ describe('data-source.service', () => {
     });
 
     it('should throw error if dataSourceId is missing', async () => {
-      await expect(getDataSourceByIdService('')).rejects.toThrow(
+      await expect(getDataSourceByIdService('', fakeToken)).rejects.toThrow(
         'dataSourceId is required'
       );
       expect(DataSource.findByPk).not.toHaveBeenCalled();
@@ -990,11 +1124,35 @@ describe('data-source.service', () => {
       vi.mocked(DataSource.findByPk).mockResolvedValue(null);
 
       const result = await getDataSourceByIdService(
-        '123e4567-e89b-12d3-a456-426614174000'
+        '123e4567-e89b-12d3-a456-426614174000',
+        fakeToken
       );
 
       expect(DataSource.findByPk).toHaveBeenCalled();
       expect(result).toBeNull();
+    });
+
+    it('should return technician response if user has TECHNICIAN role', async () => {
+      const mockDataSource = {
+        dataValues: {
+          id: '123e4567-e89b-12d3-a456-426614174000',
+          name: 'TestSource',
+        },
+      };
+      vi.mocked(DataSource.findByPk).mockResolvedValue(mockDataSource as any);
+      vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+        roles: [Roles.TECHNICIAN],
+      });
+
+      const result = await getDataSourceByIdService(
+        '123e4567-e89b-12d3-a456-426614174000',
+        fakeToken
+      );
+
+      expect(result).toEqual({
+        id: '123e4567-e89b-12d3-a456-426614174000',
+        name: 'TestSource',
+      });
     });
   });
 
@@ -1008,10 +1166,14 @@ describe('data-source.service', () => {
       };
       const mockAssetsData = {
         assetId: 'asset-123',
-        assetChange: { user_id: 'user-id-123', action: 'DELETE', fields: {} },
+        assetChange: {
+          user_id: 'user-id-123',
+          action: ActionType.DELETE,
+          fields: [],
+        },
         assetLineage: [],
       };
-      vi.mocked(DataSource.findByPk).mockResolvedValue(mockDataSource);
+      vi.mocked(DataSource.findByPk).mockResolvedValue(mockDataSource as any);
       vi.mocked(SourceConfiguration.destroy).mockResolvedValue(1);
       vi.mocked(SecurityConfiguration.destroy).mockResolvedValue(1);
       vi.mocked(authProvider.getUserInfo).mockResolvedValue({
@@ -1070,7 +1232,7 @@ describe('data-source.service', () => {
     });
 
     it('should return notFound if data source does not exist', async () => {
-      vi.mocked(DataSource.findByPk).mockResolvedValue(null);
+      vi.mocked(DataSource.findByPk).mockResolvedValue(null as any);
 
       const result = await deleteDataSourceService(
         '123e4567-e89b-12d3-a456-426614174000',
@@ -1090,7 +1252,7 @@ describe('data-source.service', () => {
         Municipalities: [{ id: 'mun1' }],
         DataLayers: [],
       };
-      vi.mocked(DataSource.findByPk).mockResolvedValue(mockDataSource);
+      vi.mocked(DataSource.findByPk).mockResolvedValue(mockDataSource as any);
 
       const result = await deleteDataSourceService(
         '123e4567-e89b-12d3-a456-426614174000',
@@ -1115,7 +1277,7 @@ describe('data-source.service', () => {
           name: 'TestSource',
         },
       };
-      vi.mocked(DataSource.findOne).mockResolvedValue(mockDataSource);
+      vi.mocked(DataSource.findOne).mockResolvedValue(mockDataSource as any);
 
       const result = await getDataSourceByNameService('TestSource');
 
@@ -1135,7 +1297,7 @@ describe('data-source.service', () => {
     });
 
     it('should return null if data source is not found', async () => {
-      vi.mocked(DataSource.findOne).mockResolvedValue(null);
+      vi.mocked(DataSource.findOne).mockResolvedValue(null as any);
 
       const result = await getDataSourceByNameService('TestSource');
 
@@ -1159,7 +1321,7 @@ describe('data-source.service', () => {
     });
 
     it('should return null if data source does not exist', async () => {
-      vi.mocked(DataSource.findByPk).mockResolvedValue(null);
+      vi.mocked(DataSource.findByPk).mockResolvedValue(null as any);
 
       const result = await updateDataSourceService(
         'non-existent-id',
@@ -1182,13 +1344,17 @@ describe('data-source.service', () => {
       };
       const mockAssetsData = {
         assetId: 'asset-123',
-        assetChange: { user_id: 'user-id-123', action: 'UPDATE', fields: {} },
+        assetChange: {
+          user_id: 'user-id-123',
+          action: ActionType.UPDATE,
+          fields: [],
+        },
         assetLineage: [],
       };
       const updatedDataSource = {
         id: dataSourceId,
         name: 'Updated Name',
-        sourceConfiguration: { type: undefined, url: '' },
+        sourceConfiguration: { type: undefined, url: '', headers: [] },
         securityConfiguration: {
           type: undefined,
           authServer: '',
@@ -1199,11 +1365,11 @@ describe('data-source.service', () => {
         dataLayers: [],
       };
 
-      vi.mocked(DataSource.findByPk).mockResolvedValue(mockDataSource);
+      vi.mocked(DataSource.findByPk).mockResolvedValue(mockDataSource as any);
       vi.mocked(DataSource.update).mockResolvedValue([1]);
       vi.mocked(authProvider.getUserInfo).mockResolvedValue({
         userInfo: { sub: 'user-id-123' },
-        roles: ['Admin'],
+        roles: [Roles.ADMIN],
       });
       vi.mocked(updateAssetHandler).mockResolvedValue(mockAssetsData);
       vi.mocked(updateAssetWithLineage).mockResolvedValue(undefined);
@@ -1247,13 +1413,17 @@ describe('data-source.service', () => {
       };
       const mockAssetsData = {
         assetId: 'asset-123',
-        assetChange: { user_id: 'user-id-123', action: 'UPDATE', fields: {} },
+        assetChange: {
+          user_id: 'user-id-123',
+          action: ActionType.UPDATE,
+          fields: [],
+        },
         assetLineage: [],
       };
       const updatedDataSource = {
         id: dataSourceId,
         name: 'Updated Name',
-        sourceConfiguration: { type: undefined, url: '' },
+        sourceConfiguration: { type: undefined, url: '', headers: [] },
         securityConfiguration: {
           type: undefined,
           authServer: '',
@@ -1264,11 +1434,11 @@ describe('data-source.service', () => {
         dataLayers: [],
       };
 
-      vi.mocked(DataSource.findByPk).mockResolvedValue(mockDataSource);
+      vi.mocked(DataSource.findByPk).mockResolvedValue(mockDataSource as any);
       vi.mocked(DataSource.update).mockResolvedValue([1]);
       vi.mocked(authProvider.getUserInfo).mockResolvedValue({
         userInfo: { sub: 'user-id-123' },
-        roles: ['Admin'],
+        roles: [Roles.ADMIN],
       });
       vi.mocked(updateAssetHandler).mockResolvedValue(mockAssetsData);
       vi.mocked(updateAssetWithLineage).mockResolvedValue(undefined);
@@ -1284,6 +1454,183 @@ describe('data-source.service', () => {
         fakeToken
       );
 
+      expect(updateAssetHandler).toHaveBeenCalledWith(
+        body,
+        dataSourceId,
+        'user-id-123',
+        DataSource,
+        []
+      );
+      expect(updateAssetWithLineage).toHaveBeenCalledWith(
+        mockAssetsData.assetId,
+        mockAssetsData.assetChange,
+        mockAssetsData.assetLineage,
+        mockTransaction
+      );
+      expect(result).toEqual(updatedDataSource);
+    });
+
+    it('should update sourceConfiguration if provided in body', async () => {
+      const dataSourceId = 'test-id';
+      const body = {
+        sourceConfiguration: {
+          type: SourceType.EXTERNAL,
+          url: 'https://updated.com',
+          headers: [{ key: 'X-Custom', value: 'Value' }],
+        },
+      };
+      const mockDataSource = {
+        dataValues: { id: dataSourceId, name: 'Original Name' },
+      };
+      const mockAssetsData = {
+        assetId: 'asset-123',
+        assetChange: {
+          user_id: 'user-id-123',
+          action: ActionType.UPDATE,
+          fields: [],
+        },
+        assetLineage: [],
+      };
+      const updatedDataSource = {
+        id: dataSourceId,
+        name: 'Original Name',
+        sourceConfiguration: {
+          type: SourceType.EXTERNAL,
+          url: 'https://updated.com',
+          headers: [{ key: 'X-Custom', value: 'Value' }],
+        },
+        securityConfiguration: {
+          type: undefined,
+          authServer: '',
+          clientId: '',
+          clientSecret: '',
+        },
+        municipalities: [],
+        dataLayers: [],
+      };
+
+      vi.mocked(DataSource.findByPk).mockResolvedValue(mockDataSource as any);
+      vi.mocked(SourceConfiguration.update).mockResolvedValue([1]);
+      vi.mocked(SourceConfiguration.findOne).mockResolvedValue({
+        source_type_id: body.sourceConfiguration.type,
+        url: body.sourceConfiguration.url,
+        headers: body.sourceConfiguration.headers,
+      } as any);
+      vi.mocked(SecurityConfiguration.findOne).mockResolvedValue(null);
+      vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+        userInfo: { sub: 'user-id-123' },
+        roles: [Roles.ADMIN],
+      });
+      vi.mocked(updateAssetHandler).mockResolvedValue(mockAssetsData);
+      vi.mocked(updateAssetWithLineage).mockResolvedValue(undefined);
+      vi.spyOn(
+        { getDataSourceByIdService },
+        'getDataSourceByIdService'
+      ).mockResolvedValue(updatedDataSource);
+
+      const result = await updateDataSourceService(
+        dataSourceId,
+        body as any,
+        mockTransaction,
+        fakeToken
+      );
+
+      expect(SourceConfiguration.update).toHaveBeenCalledWith(
+        {
+          source_type_id: body.sourceConfiguration.type,
+          url: body.sourceConfiguration.url,
+          headers: body.sourceConfiguration.headers,
+        },
+        { where: { datasource_id: dataSourceId }, transaction: mockTransaction }
+      );
+      expect(updateAssetHandler).toHaveBeenCalledWith(
+        body,
+        dataSourceId,
+        'user-id-123',
+        DataSource,
+        []
+      );
+      expect(updateAssetWithLineage).toHaveBeenCalledWith(
+        mockAssetsData.assetId,
+        mockAssetsData.assetChange,
+        mockAssetsData.assetLineage,
+        mockTransaction
+      );
+      expect(result).toEqual(updatedDataSource);
+    });
+
+    it('should update securityConfiguration if provided in body', async () => {
+      const dataSourceId = 'test-id';
+      const body = {
+        securityConfiguration: {
+          type: SecurityType.EXTERNAL_OAUTH2,
+          authServer: 'https://updated-auth.com',
+          clientId: 'updated-client',
+          clientSecret: 'updated-secret',
+        },
+      };
+      const mockDataSource = {
+        dataValues: { id: dataSourceId, name: 'Original Name' },
+      };
+      const mockAssetsData = {
+        assetId: 'asset-123',
+        assetChange: {
+          user_id: 'user-id-123',
+          action: ActionType.UPDATE,
+          fields: [],
+        },
+        assetLineage: [],
+      };
+      const updatedDataSource = {
+        id: dataSourceId,
+        name: 'Original Name',
+        sourceConfiguration: { type: undefined, url: '', headers: [] },
+        securityConfiguration: {
+          type: SecurityType.EXTERNAL_OAUTH2,
+          authServer: 'https://updated-auth.com',
+          clientId: 'updated-client',
+          clientSecret: 'updated-secret',
+        },
+        municipalities: [],
+        dataLayers: [],
+      };
+
+      vi.mocked(DataSource.findByPk).mockResolvedValue(mockDataSource as any);
+      vi.mocked(SecurityConfiguration.update).mockResolvedValue([1]);
+      vi.mocked(SourceConfiguration.findOne).mockResolvedValue(null);
+      vi.mocked(SecurityConfiguration.findOne).mockResolvedValue({
+        security_type_id: body.securityConfiguration.type,
+        auth_server: body.securityConfiguration.authServer,
+        client_id: body.securityConfiguration.clientId,
+        client_secret: body.securityConfiguration.clientSecret,
+      } as any);
+      vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+        userInfo: { sub: 'user-id-123' },
+        roles: [Roles.ADMIN],
+      });
+      vi.mocked(updateAssetHandler).mockResolvedValue(mockAssetsData);
+      vi.mocked(updateAssetWithLineage).mockResolvedValue(undefined);
+      vi.spyOn(
+        { getDataSourceByIdService },
+        'getDataSourceByIdService'
+      ).mockResolvedValue(updatedDataSource);
+
+      const result = await updateDataSourceService(
+        dataSourceId,
+        body as any,
+        mockTransaction,
+        fakeToken
+      );
+
+      expect(SecurityConfiguration.update).toHaveBeenCalledWith(
+        {
+          security_type_id: body.securityConfiguration.type,
+          auth_server: body.securityConfiguration.authServer,
+          client_id: body.securityConfiguration.clientId,
+          client_secret: body.securityConfiguration.clientSecret,
+        },
+        { where: { datasource_id: dataSourceId }, transaction: mockTransaction }
+      );
       expect(updateAssetHandler).toHaveBeenCalledWith(
         body,
         dataSourceId,

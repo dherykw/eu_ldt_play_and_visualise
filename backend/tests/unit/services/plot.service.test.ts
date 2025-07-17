@@ -4,6 +4,7 @@ import { Plot } from '../../../src/models/plot.model';
 import { insertAsset } from '../../../src/services/asset.service';
 import {
   createPlotService,
+  findPlotByNameService,
   listPlotByIdService,
   listPlotsService,
 } from '../../../src/services/plot.service';
@@ -658,6 +659,88 @@ describe('listPlotByIdService', () => {
     expect(DataLayer.findByPk).toHaveBeenCalledWith(mockDataLayerId);
     expect(Plot.findOne).toHaveBeenCalledWith({
       where: { data_layer_id: mockDataLayerId, id: mockPlotId },
+    });
+  });
+});
+
+describe('findPlotByNameService', () => {
+  const mockDataLayerId = 'data-layer-123';
+  const mockPlotName = 'Test Plot Name';
+  const mockPlot = {
+    dataValues: {
+      id: 'plot-id-1',
+      name: mockPlotName,
+      data_layer_id: mockDataLayerId,
+    },
+  };
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it('should return a plot by its name for a given dataLayerId', async () => {
+    (DataLayer.findByPk as Mock).mockResolvedValue({ id: mockDataLayerId });
+    (Plot.findOne as Mock).mockResolvedValue(mockPlot);
+
+    const result = await findPlotByNameService(mockDataLayerId, mockPlotName);
+
+    expect(DataLayer.findByPk).toHaveBeenCalledWith(mockDataLayerId);
+    expect(Plot.findOne).toHaveBeenCalledWith({
+      where: { data_layer_id: mockDataLayerId, name: mockPlotName },
+    });
+    expect(result).toEqual(mockPlot.dataValues);
+  });
+
+  it('should return null if plot is not found for the given dataLayerId and name', async () => {
+    (DataLayer.findByPk as Mock).mockResolvedValue({ id: mockDataLayerId });
+    (Plot.findOne as Mock).mockResolvedValue(null);
+
+    const result = await findPlotByNameService(mockDataLayerId, mockPlotName);
+
+    expect(DataLayer.findByPk).toHaveBeenCalledWith(mockDataLayerId);
+    expect(Plot.findOne).toHaveBeenCalledWith({
+      where: { data_layer_id: mockDataLayerId, name: mockPlotName },
+    });
+    expect(result).toBeNull();
+  });
+
+  it('should throw an error if datalayerId is not provided', async () => {
+    await expect(findPlotByNameService('', mockPlotName)).rejects.toThrow(
+      'DataLayer ID is required'
+    );
+    expect(DataLayer.findByPk).not.toHaveBeenCalled();
+    expect(Plot.findOne).not.toHaveBeenCalled();
+  });
+
+  it('should throw an error if plotName is not provided', async () => {
+    await expect(findPlotByNameService(mockDataLayerId, '')).rejects.toThrow(
+      'Plot name is required'
+    );
+    expect(DataLayer.findByPk).not.toHaveBeenCalled();
+    expect(Plot.findOne).not.toHaveBeenCalled();
+  });
+
+  it('should throw an error if DataLayer is not found', async () => {
+    (DataLayer.findByPk as Mock).mockResolvedValue(null);
+
+    await expect(
+      findPlotByNameService(mockDataLayerId, mockPlotName)
+    ).rejects.toThrow('DataLayer not found');
+    expect(DataLayer.findByPk).toHaveBeenCalledWith(mockDataLayerId);
+    expect(Plot.findOne).not.toHaveBeenCalled();
+  });
+
+  it('should handle database errors during Plot.findOne', async () => {
+    const errorMessage = 'Database connection failed';
+    (DataLayer.findByPk as Mock).mockResolvedValue({ id: mockDataLayerId });
+    (Plot.findOne as Mock).mockRejectedValue(new Error(errorMessage));
+
+    await expect(
+      findPlotByNameService(mockDataLayerId, mockPlotName)
+    ).rejects.toThrow(errorMessage);
+    expect(DataLayer.findByPk).toHaveBeenCalledWith(mockDataLayerId);
+    expect(Plot.findOne).toHaveBeenCalledWith({
+      where: { data_layer_id: mockDataLayerId, name: mockPlotName },
     });
   });
 });

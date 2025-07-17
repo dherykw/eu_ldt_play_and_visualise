@@ -142,34 +142,6 @@ export const listPlotById = async (
   }
 };
 
-// export const findDataLayerByName = async (
-//   req: FastifyRequest<{ Params: PlotParams }>,
-//   res: FastifyReply
-// ): Promise<void> => {
-//   try {
-//     const { dataLayerId, plotName } = req.params;
-//     if (!dataLayerId || !plotName) {
-//       return res
-//         .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
-//         .send({ error: 'dataLayerId and plotName are required' });
-//     }
-
-//     const plot = await findPlotByNameService(dataLayerId, plotName);
-//     const sanitizedPlot = sanitizeResponse(plot);
-
-//     return res
-//       .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
-//       .send(sanitizedPlot ? [sanitizedPlot] : []);
-//   } catch (error) {
-//     const errorMessage =
-//       error instanceof Error ? error.message : 'Unknown error';
-//     return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
-//       error: 'Error finding plot by name',
-//       details: errorMessage,
-//     });
-//   }
-// };
-
 export const findDataLayerByName = async (
   req: FastifyRequest<{ Params: PlotParams }>,
   res: FastifyReply

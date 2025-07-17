@@ -71,6 +71,26 @@ describe('plotRoutes', () => {
       }
     );
 
+    vi.spyOn(controller, 'findDataLayerByName').mockImplementation(
+      async (req, reply) => {
+        if (req.params.dataLayerId === '123e4567-e89b-12d3-a456-426614174999') {
+          return reply
+            .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
+            .send({ error: 'Bad Request', details: 'DataLayer not found' });
+        }
+        if (req.params.plotName === 'non-existent-plot') {
+          return reply.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send([]);
+        }
+        return reply.send([
+          {
+            id: '123e4567-e89b-12d3-a456-426614174003',
+            name: req.params.plotName,
+            configuration: {},
+          },
+        ]);
+      }
+    );
+
     vi.spyOn(authProvider, 'getUserInfo').mockResolvedValue({
       roles: ['Technician'],
       sub: 'owner-id',
@@ -313,6 +333,76 @@ describe('plotRoutes', () => {
         details: 'DataLayer not found',
       });
       expect(controller.listPlotById).toHaveBeenCalled();
+    });
+  });
+
+  describe('GET /dataLayers/:dataLayerId/plots/name/:plotName', () => {
+    test('denies access if user does not have Technician or Administrator role', async () => {
+      vi.spyOn(authProvider, 'getUserInfo').mockResolvedValue({
+        roles: ['User'],
+        sub: 'owner-id',
+      });
+
+      const response = await server.inject({
+        method: 'GET',
+        url: '/dataLayers/123e4567-e89b-12d3-a456-426614174000/plots/name/TestPlot',
+        headers: {
+          authorization: 'Bearer fake-token',
+        },
+      });
+
+      expect(response.statusCode).toBe(HTTP_CONSTANTS.HTTP_STATUS_FORBIDDEN);
+      expect(response.json()).toEqual({
+        error: 'Forbidden: insufficient permissions',
+      });
+      expect(controller.findDataLayerByName).not.toHaveBeenCalled();
+    });
+
+    test('returns 400 if dataLayerId or plotName is invalid', async () => {
+      const response = await server.inject({
+        method: 'GET',
+        url: '/dataLayers/invalid-uuid/plots/name/invalid-name',
+        headers: {
+          authorization: 'Bearer fake-token',
+        },
+      });
+
+      expect(response.statusCode).toBe(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST);
+      expect(response.json()).toMatchObject({
+        error: 'Bad Request',
+      });
+      expect(controller.findDataLayerByName).not.toHaveBeenCalled();
+    });
+
+    test('returns 200 with empty array if plot is not found', async () => {
+      const response = await server.inject({
+        method: 'GET',
+        url: '/dataLayers/123e4567-e89b-12d3-a456-426614174000/plots/name/non-existent-plot',
+        headers: {
+          authorization: 'Bearer fake-token',
+        },
+      });
+
+      expect(response.statusCode).toBe(HTTP_CONSTANTS.HTTP_STATUS_OK);
+      expect(response.json()).toEqual([]);
+      expect(controller.findDataLayerByName).toHaveBeenCalled();
+    });
+
+    test('returns 400 if DataLayer not found', async () => {
+      const response = await server.inject({
+        method: 'GET',
+        url: '/dataLayers/123e4567-e89b-12d3-a456-426614174999/plots/name/TestPlot',
+        headers: {
+          authorization: 'Bearer fake-token',
+        },
+      });
+
+      expect(response.statusCode).toBe(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST);
+      expect(response.json()).toEqual({
+        error: 'Bad Request',
+        details: 'DataLayer not found',
+      });
+      expect(controller.findDataLayerByName).toHaveBeenCalled();
     });
   });
 });

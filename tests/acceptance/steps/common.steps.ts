@@ -2,6 +2,7 @@ import { Given, When, Then, Before } from "../support/hooks";
 import { CommonPage } from "./pageObject/common.page";
 import { checkAccessibility } from "../support/checkAccessibility";
 import { expect } from "@playwright/test";
+import {mockGetTools} from "../support/commonFunctions";
 
 let commonPage: CommonPage;
 
@@ -76,6 +77,7 @@ Then("I can see delete dialog", async ({ page, $tags, browser }) => {
 Then('I can see Cancel dialog', async ({}) => {
   await commonPage.dialogDisplayed("Discard changes");
 });
+
 Given(/^I close displayed dialog$/, async () => {
   await commonPage.closeAlertDialog()
 });

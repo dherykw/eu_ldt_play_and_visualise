@@ -25,6 +25,11 @@ Feature: [P&V-MUN01] Create and configure a new municipality
     And I click "Save" button
     Then "A new Municipality has been added" message is displayed
     And I close displayed dialog
+    And I click "New Municipality" button
+    When I fill required fields for municipality "MUN_data"
+    And I click "Save" button
+    Then "A new Municipality has been added" message is displayed
+    And I close displayed dialog
 
   @TC12600 @admin @axe
   Scenario Outline: P&V-MUN01-FTC02 - The system displays a validation error when attempting to create a municipality with missing required fields

@@ -31,6 +31,7 @@ describe('DataSourceForm Component', () => {
       screen.getByLabelText(`${DATASOURCE_FIELDS_PREFIX}.sourceConfiguration.url`),
     ).toBeInTheDocument();
     expect(screen.getByTestId('sourceConfiguration.headers-field')).toBeInTheDocument();
+    expect(screen.getByTestId('securityConfiguration.headers-field')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'common.save' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'common.cancel' })).toBeInTheDocument();
   });
@@ -57,6 +58,7 @@ describe('DataSourceForm Component', () => {
         authServer: '',
         clientId: '',
         clientSecret: '',
+        headers: [],
       },
     });
   });
@@ -93,6 +95,7 @@ describe('DataSourceForm Component', () => {
         authServer: '',
         clientId: '',
         clientSecret: '',
+        headers: [],
       },
     });
   });
@@ -141,5 +144,41 @@ describe('DataSourceForm Component', () => {
 
     const saveButton = screen.getByRole('button', { name: 'common.save' });
     expect(saveButton).not.toBeDisabled();
+  });
+  it('should call onChange with updated form data when security headers are added', async () => {
+    render(
+      <DataSourceForm
+        onSubmit={mockOnSubmit}
+        onCancel={mockOnCancel}
+        isLoading={false}
+        onChange={mockOnChange}
+      />,
+    );
+
+    const addHeaderButton = screen.getByTestId('securityConfiguration.headers-add-button');
+    await user.click(addHeaderButton);
+
+    const keyInput = screen.getByTestId('securityConfiguration.headers-key-0');
+    const valueInput = screen.getByTestId('securityConfiguration.headers-value-0');
+
+    await user.type(keyInput, 'Auth-Key');
+    await user.type(valueInput, 'Auth-Value');
+
+    expect(mockOnChange).toHaveBeenCalled();
+    expect(mockOnChange).toHaveBeenLastCalledWith({
+      name: '',
+      sourceConfiguration: {
+        type: undefined,
+        url: '',
+        headers: [],
+      },
+      securityConfiguration: {
+        type: undefined,
+        authServer: '',
+        clientId: '',
+        clientSecret: '',
+        headers: [{ key: 'Auth-Key', value: 'Auth-Value' }],
+      },
+    });
   });
 });

@@ -26,6 +26,7 @@ export interface DataSourceFormData {
     authServer: string;
     clientId: string;
     clientSecret: string;
+    headers?: { key: string; value: string }[];
   };
 }
 
@@ -89,6 +90,7 @@ function DataSourceForm({
         authServer: initialData?.securityConfiguration?.authServer || '',
         clientId: initialData?.securityConfiguration?.clientId || '',
         clientSecret: initialData?.securityConfiguration?.clientSecret || '',
+        headers: initialData?.securityConfiguration?.headers || [],
       },
     },
   });
@@ -115,6 +117,7 @@ function DataSourceForm({
         authServer: initialData?.securityConfiguration?.authServer || '',
         clientId: initialData?.securityConfiguration?.clientId || '',
         clientSecret: initialData?.securityConfiguration?.clientSecret || '',
+        headers: initialData?.securityConfiguration?.headers || [],
       },
     });
   }, [initialData, reset]);
@@ -136,6 +139,7 @@ function DataSourceForm({
         authServer: data.securityConfiguration.authServer,
         clientId: data.securityConfiguration.clientId,
         clientSecret: data.securityConfiguration.clientSecret,
+        headers: data.securityConfiguration.headers,
       },
     };
     onSubmit(transformedData);
@@ -174,7 +178,7 @@ function DataSourceForm({
         <AccordionSummary expandIcon={<ExpandMoreIcon />}>
           <Typography>{t(`${DATA_SOURCES_PREFIX}.sections.sourceConfiguration`)}</Typography>
         </AccordionSummary>
-        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2, paddingLeft: '16px' }}>
+        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, paddingLeft: '16px' }}>
           <Box sx={{ flex: '1 1 48%', maxWidth: '402px' }}>
             <PVSelect
               name="sourceConfiguration.type"
@@ -219,7 +223,7 @@ function DataSourceForm({
         <AccordionSummary expandIcon={<ExpandMoreIcon />}>
           <Typography>{t(`${DATA_SOURCES_PREFIX}.sections.securityConfiguration`)}</Typography>
         </AccordionSummary>
-        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2, paddingLeft: '16px' }}>
+        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, paddingLeft: '16px' }}>
           <Box sx={{ flex: '1 1 48%', maxWidth: '402px' }}>
             <PVSelect
               name="securityConfiguration.type"
@@ -252,7 +256,7 @@ function DataSourceForm({
             />
           </Box>
         </Box>
-        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2, paddingLeft: '16px' }}>
+        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, paddingLeft: '16px' }}>
           <Box sx={{ flex: '1 1 48%', maxWidth: '402px' }}>
             <PVTextField
               name="securityConfiguration.clientId"
@@ -275,6 +279,13 @@ function DataSourceForm({
               }}
             />
           </Box>
+          <Box sx={{ flex: '1 1 100%', maxWidth: '816px' }}>
+            <KeyValueArrayField
+              name="securityConfiguration.headers"
+              control={control as Control<DataSourceFormData>}
+              label={t(`${DATA_SOURCES_PREFIX}.fields.securityConfiguration.headers`)}
+            />
+          </Box>
         </Box>
       </Accordion>
       <FormButtons
@@ -290,7 +301,13 @@ DataSourceForm.defaultProps = {
   initialData: {
     name: '',
     sourceConfiguration: { type: '', url: '', headers: [] },
-    securityConfiguration: { type: '', authServer: '', clientId: '', clientSecret: '' },
+    securityConfiguration: {
+      type: '',
+      authServer: '',
+      clientId: '',
+      clientSecret: '',
+      headers: [],
+    },
   },
   onChange: () => {},
 };

@@ -13,6 +13,7 @@ export interface DataSourceResponse {
     authServer: string;
     clientId: string;
     clientSecret: string;
+    headers?: object;
   };
   municipalities: any;
   dataLayers: any;
@@ -41,6 +42,7 @@ export function toDataSourceResponse(
       authServer: securityConfig?.auth_server ?? '',
       clientId: securityConfig?.client_id ?? '',
       clientSecret: securityConfig?.client_secret ?? '',
+      headers: securityConfig?.headers ?? [],
     },
     municipalities: dataSource.dataValues.Municipalities || [],
     dataLayers: dataSource.dataValues.DataLayers || [],

@@ -26,6 +26,7 @@ describe('datasources.mapper', () => {
         auth_server: 'https://auth.example.com',
         client_id: 'client123',
         client_secret: 'secret123',
+        headers: [{ key: 'Auth', value: 'Bearer Token' }],
       };
 
       const result = toDataSourceResponse(
@@ -47,6 +48,7 @@ describe('datasources.mapper', () => {
           authServer: 'https://auth.example.com',
           clientId: 'client123',
           clientSecret: 'secret123',
+          headers: [{ key: 'Auth', value: 'Bearer Token' }],
         },
         municipalities: [{ id: 'mun1', name: 'Municipality 1' }],
         dataLayers: [{ id: 'dl1', name: 'Data Layer 1' }],
@@ -89,6 +91,7 @@ describe('datasources.mapper', () => {
           authServer: 'https://auth.example.com',
           clientId: 'client123',
           clientSecret: 'secret123',
+          headers: [],
         },
         municipalities: [],
         dataLayers: [],
@@ -130,6 +133,7 @@ describe('datasources.mapper', () => {
           authServer: '',
           clientId: '',
           clientSecret: '',
+          headers: [],
         },
         municipalities: [],
         dataLayers: [],
@@ -174,6 +178,7 @@ describe('datasources.mapper', () => {
           authServer: 'https://auth.example.com',
           clientId: 'client123',
           clientSecret: 'secret123',
+          headers: [],
         },
         municipalities: [],
         dataLayers: [],

@@ -6,6 +6,10 @@ import { SecurityType } from '../../../src/types/dataSource.types';
 
 vi.mock('../../../src/models/base.model.js', () => {
   class MockBaseModel {
+    constructor(attributes: any) {
+      Object.assign(this, attributes);
+    }
+
     static init() {}
 
     static associate() {}
@@ -65,6 +69,10 @@ describe('SecurityConfiguration Model', () => {
           type: DataTypes.STRING,
           allowNull: false,
         },
+        headers: {
+          type: DataTypes.JSONB,
+          allowNull: true,
+        },
       };
 
       const expectedOptions = {
@@ -91,5 +99,34 @@ describe('SecurityConfiguration Model', () => {
         as: 'datasource',
       });
     });
+  });
+
+  it('should allow creating a security configuration with headers', async () => {
+    const securityConfig = new SecurityConfiguration({
+      id: 'some-uuid-1',
+      datasource_id: 'some-datasource-uuid',
+      security_type_id: SecurityType.EXTERNAL_OAUTH2,
+      auth_server: 'http://auth.example.com',
+      client_id: 'client123',
+      client_secret: 'secret123',
+      headers: [{ key: 'X-Custom-Header', value: 'CustomValue' }],
+    });
+
+    expect(securityConfig.headers).toEqual([
+      { key: 'X-Custom-Header', value: 'CustomValue' },
+    ]);
+  });
+
+  it('should allow creating a security configuration without headers', async () => {
+    const securityConfig = new SecurityConfiguration({
+      id: 'some-uuid-2',
+      datasource_id: 'some-datasource-uuid-2',
+      security_type_id: SecurityType.EU_LDT_IDENTITY_MANAGEMENT,
+      auth_server: 'http://auth.another.example.com',
+      client_id: 'client456',
+      client_secret: 'secret456',
+    });
+
+    expect(securityConfig.headers).toBeUndefined();
   });
 });

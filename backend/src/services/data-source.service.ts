@@ -66,6 +66,7 @@ export async function createDataSourceService(
       client_id: securityConfiguration.clientId,
       client_secret: securityConfiguration.clientSecret,
       auth_server: securityConfiguration.authServer,
+      headers: securityConfiguration.headers,
     },
     { transaction }
   );
@@ -114,6 +115,7 @@ export async function createDataSourceService(
       authServer: securityConfig.auth_server,
       clientId: securityConfig.client_id,
       clientSecret: securityConfig.client_secret,
+      headers: securityConfig.headers,
     },
   };
 }
@@ -308,6 +310,7 @@ export async function updateDataSourceService(
         client_id: body.securityConfiguration.clientId,
         client_secret: body.securityConfiguration.clientSecret,
         auth_server: body.securityConfiguration.authServer,
+        headers: body.securityConfiguration.headers,
       },
       {
         where: { datasource_id: dataSourceId },

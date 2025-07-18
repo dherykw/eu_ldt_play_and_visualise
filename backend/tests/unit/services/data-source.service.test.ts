@@ -116,6 +116,7 @@ describe('data-source.service', () => {
         clientId: 'client123',
         clientSecret: 'secret123',
         authServer: 'https://auth.example.com',
+        headers: [{ key: 'Initial', value: 'InitialValue' }],
       },
     };
 
@@ -145,6 +146,7 @@ describe('data-source.service', () => {
         client_id: 'client123',
         client_secret: 'secret123',
         auth_server: 'https://auth.example.com',
+        headers: mockBody.securityConfiguration.headers,
       };
       const mockAssetBody = {
         name: 'TestSource',
@@ -200,6 +202,7 @@ describe('data-source.service', () => {
           authServer: 'https://auth.example.com',
           clientId: 'client123',
           clientSecret: 'secret123',
+          headers: mockBody.securityConfiguration.headers,
         },
       });
     });
@@ -227,6 +230,7 @@ describe('data-source.service', () => {
         client_id: 'client123',
         client_secret: 'secret123',
         auth_server: 'https://auth.example.com',
+        headers: mockBodyBase.securityConfiguration.headers,
       };
       const mockMunicipalities = [{ id: 'mun1' }, { id: 'mun2' }];
       const mockDataLayers = [{ id: 'layer1' }];
@@ -285,6 +289,7 @@ describe('data-source.service', () => {
           client_id: 'client123',
           client_secret: 'secret123',
           auth_server: 'https://auth.example.com',
+          headers: mockBodyBase.securityConfiguration.headers,
         },
         { transaction: mockTransaction }
       );
@@ -319,6 +324,7 @@ describe('data-source.service', () => {
           authServer: 'https://auth.example.com',
           clientId: 'client123',
           clientSecret: 'secret123',
+          headers: mockBodyBase.securityConfiguration.headers,
         },
       });
     });
@@ -903,6 +909,7 @@ describe('data-source.service', () => {
         auth_server: 'https://auth.example.com',
         client_id: 'client123',
         client_secret: 'secret123',
+        headers: [{ key: 'Test', value: 'Test Value' }],
       };
       vi.mocked(DataSource.findAll).mockResolvedValue(mockDataSources as any);
       vi.mocked(SourceConfiguration.findOne).mockResolvedValue(
@@ -950,6 +957,7 @@ describe('data-source.service', () => {
             authServer: 'https://auth.example.com',
             clientId: 'client123',
             clientSecret: 'secret123',
+            headers: [{ key: 'Test', value: 'Test Value' }],
           },
           municipalities: [{ id: 'mun1' }],
           dataLayers: [{ id: 'layer1' }],
@@ -989,6 +997,7 @@ describe('data-source.service', () => {
             authServer: '',
             clientId: '',
             clientSecret: '',
+            headers: [],
           },
           municipalities: [],
           dataLayers: [],
@@ -1058,6 +1067,7 @@ describe('data-source.service', () => {
         auth_server: 'https://auth.example.com',
         client_id: 'client123',
         client_secret: 'secret123',
+        headers: [{ key: 'Test', value: 'Test Value' }],
       };
       vi.mocked(DataSource.findByPk).mockResolvedValue(mockDataSource as any);
       vi.mocked(SourceConfiguration.findOne).mockResolvedValue(
@@ -1107,6 +1117,7 @@ describe('data-source.service', () => {
           authServer: 'https://auth.example.com',
           clientId: 'client123',
           clientSecret: 'secret123',
+          headers: [{ key: 'Test', value: 'Test Value' }],
         },
         municipalities: [{ id: 'mun1' }],
         dataLayers: [{ id: 'layer1' }],
@@ -1360,6 +1371,7 @@ describe('data-source.service', () => {
           authServer: '',
           clientId: '',
           clientSecret: '',
+          headers: [],
         },
         municipalities: [],
         dataLayers: [],
@@ -1429,6 +1441,7 @@ describe('data-source.service', () => {
           authServer: '',
           clientId: '',
           clientSecret: '',
+          headers: [],
         },
         municipalities: [],
         dataLayers: [],
@@ -1504,6 +1517,7 @@ describe('data-source.service', () => {
           authServer: '',
           clientId: '',
           clientSecret: '',
+          headers: [],
         },
         municipalities: [],
         dataLayers: [],
@@ -1567,6 +1581,7 @@ describe('data-source.service', () => {
           authServer: 'https://updated-auth.com',
           clientId: 'updated-client',
           clientSecret: 'updated-secret',
+          headers: [{ key: 'X-Updated', value: 'UpdatedValue' }],
         },
       };
       const mockDataSource = {
@@ -1590,6 +1605,7 @@ describe('data-source.service', () => {
           authServer: 'https://updated-auth.com',
           clientId: 'updated-client',
           clientSecret: 'updated-secret',
+          headers: [{ key: 'X-Updated', value: 'UpdatedValue' }],
         },
         municipalities: [],
         dataLayers: [],
@@ -1603,6 +1619,7 @@ describe('data-source.service', () => {
         auth_server: body.securityConfiguration.authServer,
         client_id: body.securityConfiguration.clientId,
         client_secret: body.securityConfiguration.clientSecret,
+        headers: body.securityConfiguration.headers,
       } as any);
       vi.mocked(authProvider.getUserInfo).mockResolvedValue({
         userInfo: { sub: 'user-id-123' },
@@ -1628,6 +1645,7 @@ describe('data-source.service', () => {
           auth_server: body.securityConfiguration.authServer,
           client_id: body.securityConfiguration.clientId,
           client_secret: body.securityConfiguration.clientSecret,
+          headers: body.securityConfiguration.headers,
         },
         { where: { datasource_id: dataSourceId }, transaction: mockTransaction }
       );

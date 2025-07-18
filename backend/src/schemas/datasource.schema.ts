@@ -19,6 +19,19 @@ export const sourceConfigurationSchema = {
       format: 'uri',
       description: 'URL of the data source',
     },
+    headers: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: {
+          key: { type: 'string' },
+          value: { type: 'string' },
+        },
+        required: ['key', 'value'],
+      },
+      description: 'Headers for the data source',
+      nullable: true,
+    },
   },
 };
 
@@ -43,6 +56,19 @@ export const securityConfigurationSchema = {
     clientSecret: {
       type: 'string',
       description: 'Client secret for authentication',
+    },
+    headers: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: {
+          key: { type: 'string' },
+          value: { type: 'string' },
+        },
+        required: ['key', 'value'],
+      },
+      description: 'Headers for the security configuration',
+      nullable: true,
     },
   },
 };
@@ -75,6 +101,14 @@ export const errorResponseSchema = {
   required: ['error'],
 };
 
+export const unauthorizedResponseSchema = {
+  description: 'Unauthorized',
+  type: 'object',
+  properties: {
+    error: { type: 'string' },
+  },
+};
+
 // Main schema
 // Schema for delete operation
 export const deleteDataSourceSchema = {
@@ -94,6 +128,7 @@ export const deleteDataSourceSchema = {
       description: 'Data source deleted successfully',
     },
     400: errorResponseSchema,
+    401: unauthorizedResponseSchema,
     404: errorResponseSchema,
     500: errorResponseSchema,
   },
@@ -120,6 +155,7 @@ export const DataSourceSchema: FastifySchema = {
     201: singleResponseSchema,
     200: listResponseSchema,
     400: errorResponseSchema,
+    401: unauthorizedResponseSchema,
     404: errorResponseSchema,
     500: errorResponseSchema,
   },
@@ -143,6 +179,7 @@ export const getDataSourceSchema: FastifySchema = {
   },
   response: {
     200: singleResponseSchema,
+    401: unauthorizedResponseSchema,
     404: errorResponseSchema,
     500: errorResponseSchema,
   },
@@ -167,9 +204,17 @@ export const getDataSourceByNameSchema: FastifySchema = {
   response: {
     200: {
       type: 'array',
-      items: singleResponseSchema,
+      items: {
+        type: 'object',
+        properties: {
+          id: { type: 'string', format: 'uuid' },
+          name: { type: 'string' },
+        },
+        required: ['id', 'name'],
+      },
     },
     400: errorResponseSchema,
+    401: unauthorizedResponseSchema,
     500: errorResponseSchema,
   },
 };
@@ -204,6 +249,7 @@ export const updateDataSourceSchema: FastifySchema = {
   response: {
     200: singleResponseSchema,
     400: errorResponseSchema,
+    401: unauthorizedResponseSchema,
     404: errorResponseSchema,
     500: errorResponseSchema,
   },

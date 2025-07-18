@@ -26,6 +26,7 @@ export interface SecurityConfiguration {
   authServer: string;
   clientId: string;
   clientSecret: string;
+  headers?: object;
 }
 
 export interface DataSourceBody {

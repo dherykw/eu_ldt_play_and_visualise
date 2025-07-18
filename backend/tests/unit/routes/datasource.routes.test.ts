@@ -48,8 +48,6 @@ describe('datasourceRoutes', () => {
     expect(response.json()).toEqual({
       id: '123e4567-e89b-12d3-a456-426614174000',
       name: 'Mock Data Source',
-      type: 'DATABASE',
-      configuration: {},
     });
     expect(controller.getDataSourceById).toHaveBeenCalled();
   });

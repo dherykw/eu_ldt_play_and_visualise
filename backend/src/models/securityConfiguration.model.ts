@@ -11,6 +11,7 @@ interface SecurityConfigurationAttributes {
   auth_server: string;
   client_id: string;
   client_secret: string;
+  headers?: object;
 }
 
 interface SecurityConfigurationCreationAttributes
@@ -34,6 +35,8 @@ export class SecurityConfiguration
   declare client_id: string;
 
   declare client_secret: string;
+
+  declare headers?: object;
 
   static initialize(sequelize: SequelizePkg.Sequelize) {
     SecurityConfiguration.init(
@@ -62,6 +65,10 @@ export class SecurityConfiguration
         client_secret: {
           type: DataTypes.STRING,
           allowNull: false,
+        },
+        headers: {
+          type: DataTypes.JSONB,
+          allowNull: true,
         },
       },
       {

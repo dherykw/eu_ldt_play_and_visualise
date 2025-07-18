@@ -59,7 +59,8 @@
           "type": "Security Type",
           "authServer": "Auth Server",
           "clientId": "Client ID",
-          "clientSecret": "Client Secret"
+          "clientSecret": "Client Secret",
+          "headers": "Headers"
         }
       }
     },

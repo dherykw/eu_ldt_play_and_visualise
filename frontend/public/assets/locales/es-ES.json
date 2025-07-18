@@ -59,7 +59,8 @@
           "type": "Tipo de seguridad",
           "authServer": "Servidor de autenticación",
           "clientId": "ID de cliente",
-          "clientSecret": "Secreto de cliente"
+          "clientSecret": "Secreto de cliente",
+          "headers": "Encabezados"
         }
       }
     },

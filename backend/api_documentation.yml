@@ -982,9 +982,127 @@ paths:
       description: Returns a list of all configured data sources
       tags:
         - DataSources
+      parameters:
+        - type: string
+          description: JSON string of filters to apply
+          required: false
+          in: query
+          name: filters
       responses:
         '200':
           description: Default Response
+          schema:
+            type: array
+            items:
+              type: object
+              properties:
+                id:
+                  type: string
+                  format: uuid
+                name:
+                  type: string
+                sourceConfiguration:
+                  type: object
+                  required:
+                    - type
+                    - url
+                  properties:
+                    type:
+                      type: string
+                      enum:
+                        - EU_LDT_DATA_PLATFORM
+                        - EU_LDT_USE_CASES_&_SCENARIOS
+                        - EXTERNAL
+                      description: Type of the data source
+                    url:
+                      type: string
+                      format: uri
+                      description: URL of the data source
+                    headers:
+                      type: array
+                      items:
+                        type: object
+                        properties:
+                          key:
+                            type: string
+                          value:
+                            type: string
+                        required:
+                          - key
+                          - value
+                      description: Headers for the data source
+                      nullable: true
+                securityConfiguration:
+                  type: object
+                  required:
+                    - type
+                    - clientId
+                    - clientSecret
+                  properties:
+                    type:
+                      type: string
+                      enum:
+                        - EU_LDT_IDENTITY_MANAGEMENT
+                        - EXTERNAL_OAUTH2
+                      description: Type of security configuration
+                    authServer:
+                      type: string
+                      format: uri
+                      description: URL of the authentication server
+                    clientId:
+                      type: string
+                      description: Client ID for authentication
+                    clientSecret:
+                      type: string
+                      description: Client secret for authentication
+                    headers:
+                      type: array
+                      items:
+                        type: object
+                        properties:
+                          key:
+                            type: string
+                          value:
+                            type: string
+                        required:
+                          - key
+                          - value
+                      description: Headers for the security configuration
+                      nullable: true
+        '400':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+              message:
+                type: string
+            required:
+              - error
+        '401':
+          description: Unauthorized
+          schema:
+            description: Unauthorized
+            type: object
+            properties:
+              error:
+                type: string
+        '500':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+              message:
+                type: string
+            required:
+              - error
     post:
       summary: Create a new data source
       description: Creates a new data source with the provided configuration
@@ -1021,6 +1139,20 @@ paths:
                     type: string
                     format: uri
                     description: URL of the data source
+                  headers:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        key:
+                          type: string
+                        value:
+                          type: string
+                      required:
+                        - key
+                        - value
+                    description: Headers for the data source
+                    nullable: true
               securityConfiguration:
                 type: object
                 required:
@@ -1044,6 +1176,20 @@ paths:
                   clientSecret:
                     type: string
                     description: Client secret for authentication
+                  headers:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        key:
+                          type: string
+                        value:
+                          type: string
+                      required:
+                        - key
+                        - value
+                    description: Headers for the security configuration
+                    nullable: true
       responses:
         '200':
           description: Default Response
@@ -1074,6 +1220,20 @@ paths:
                       type: string
                       format: uri
                       description: URL of the data source
+                    headers:
+                      type: array
+                      items:
+                        type: object
+                        properties:
+                          key:
+                            type: string
+                          value:
+                            type: string
+                        required:
+                          - key
+                          - value
+                      description: Headers for the data source
+                      nullable: true
                 securityConfiguration:
                   type: object
                   required:
@@ -1097,6 +1257,20 @@ paths:
                     clientSecret:
                       type: string
                       description: Client secret for authentication
+                    headers:
+                      type: array
+                      items:
+                        type: object
+                        properties:
+                          key:
+                            type: string
+                          value:
+                            type: string
+                        required:
+                          - key
+                          - value
+                      description: Headers for the security configuration
+                      nullable: true
         '201':
           description: Default Response
           schema:
@@ -1124,6 +1298,20 @@ paths:
                     type: string
                     format: uri
                     description: URL of the data source
+                  headers:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        key:
+                          type: string
+                        value:
+                          type: string
+                      required:
+                        - key
+                        - value
+                    description: Headers for the data source
+                    nullable: true
               securityConfiguration:
                 type: object
                 required:
@@ -1147,6 +1335,20 @@ paths:
                   clientSecret:
                     type: string
                     description: Client secret for authentication
+                  headers:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        key:
+                          type: string
+                        value:
+                          type: string
+                      required:
+                        - key
+                        - value
+                    description: Headers for the security configuration
+                    nullable: true
         '400':
           description: Default Response
           schema:
@@ -1160,6 +1362,14 @@ paths:
                 type: string
             required:
               - error
+        '401':
+          description: Unauthorized
+          schema:
+            description: Unauthorized
+            type: object
+            properties:
+              error:
+                type: string
         '404':
           description: Default Response
           schema:
@@ -1200,6 +1410,129 @@ paths:
       responses:
         '200':
           description: Default Response
+          schema:
+            type: object
+            properties:
+              id:
+                type: string
+                format: uuid
+              name:
+                type: string
+              sourceConfiguration:
+                type: object
+                required:
+                  - type
+                  - url
+                properties:
+                  type:
+                    type: string
+                    enum:
+                      - EU_LDT_DATA_PLATFORM
+                      - EU_LDT_USE_CASES_&_SCENARIOS
+                      - EXTERNAL
+                    description: Type of the data source
+                  url:
+                    type: string
+                    format: uri
+                    description: URL of the data source
+                  headers:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        key:
+                          type: string
+                        value:
+                          type: string
+                      required:
+                        - key
+                        - value
+                    description: Headers for the data source
+                    nullable: true
+              securityConfiguration:
+                type: object
+                required:
+                  - type
+                  - clientId
+                  - clientSecret
+                properties:
+                  type:
+                    type: string
+                    enum:
+                      - EU_LDT_IDENTITY_MANAGEMENT
+                      - EXTERNAL_OAUTH2
+                    description: Type of security configuration
+                  authServer:
+                    type: string
+                    format: uri
+                    description: URL of the authentication server
+                  clientId:
+                    type: string
+                    description: Client ID for authentication
+                  clientSecret:
+                    type: string
+                    description: Client secret for authentication
+                  headers:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        key:
+                          type: string
+                        value:
+                          type: string
+                      required:
+                        - key
+                        - value
+                    description: Headers for the security configuration
+                    nullable: true
+        '400':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+              message:
+                type: string
+            required:
+              - error
+        '401':
+          description: Unauthorized
+          schema:
+            description: Unauthorized
+            type: object
+            properties:
+              error:
+                type: string
+        '404':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+              message:
+                type: string
+            required:
+              - error
+        '500':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+              message:
+                type: string
+            required:
+              - error
     delete:
       summary: Delete a data source
       description: Deletes a data source by its ID
@@ -1227,6 +1560,14 @@ paths:
                 type: string
             required:
               - error
+        '401':
+          description: Unauthorized
+          schema:
+            description: Unauthorized
+            type: object
+            properties:
+              error:
+                type: string
         '404':
           description: Default Response
           schema:
@@ -1285,6 +1626,20 @@ paths:
                     type: string
                     format: uri
                     description: URL of the data source
+                  headers:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        key:
+                          type: string
+                        value:
+                          type: string
+                      required:
+                        - key
+                        - value
+                    description: Headers for the data source
+                    nullable: true
               securityConfiguration:
                 type: object
                 required:
@@ -1308,6 +1663,20 @@ paths:
                   clientSecret:
                     type: string
                     description: Client secret for authentication
+                  headers:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        key:
+                          type: string
+                        value:
+                          type: string
+                      required:
+                        - key
+                        - value
+                    description: Headers for the security configuration
+                    nullable: true
         - type: string
           format: uuid
           description: ID of the data source to update
@@ -1342,6 +1711,20 @@ paths:
                     type: string
                     format: uri
                     description: URL of the data source
+                  headers:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        key:
+                          type: string
+                        value:
+                          type: string
+                      required:
+                        - key
+                        - value
+                    description: Headers for the data source
+                    nullable: true
               securityConfiguration:
                 type: object
                 required:
@@ -1365,6 +1748,20 @@ paths:
                   clientSecret:
                     type: string
                     description: Client secret for authentication
+                  headers:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        key:
+                          type: string
+                        value:
+                          type: string
+                      required:
+                        - key
+                        - value
+                    description: Headers for the security configuration
+                    nullable: true
         '400':
           description: Default Response
           schema:
@@ -1378,6 +1775,14 @@ paths:
                 type: string
             required:
               - error
+        '401':
+          description: Unauthorized
+          schema:
+            description: Unauthorized
+            type: object
+            properties:
+              error:
+                type: string
         '404':
           description: Default Response
           schema:
@@ -1432,46 +1837,9 @@ paths:
                   format: uuid
                 name:
                   type: string
-                sourceConfiguration:
-                  type: object
-                  required:
-                    - type
-                    - url
-                  properties:
-                    type:
-                      type: string
-                      enum:
-                        - EU_LDT_DATA_PLATFORM
-                        - EU_LDT_USE_CASES_&_SCENARIOS
-                        - EXTERNAL
-                      description: Type of the data source
-                    url:
-                      type: string
-                      format: uri
-                      description: URL of the data source
-                securityConfiguration:
-                  type: object
-                  required:
-                    - type
-                    - clientId
-                    - clientSecret
-                  properties:
-                    type:
-                      type: string
-                      enum:
-                        - EU_LDT_IDENTITY_MANAGEMENT
-                        - EXTERNAL_OAUTH2
-                      description: Type of security configuration
-                    authServer:
-                      type: string
-                      format: uri
-                      description: URL of the authentication server
-                    clientId:
-                      type: string
-                      description: Client ID for authentication
-                    clientSecret:
-                      type: string
-                      description: Client secret for authentication
+              required:
+                - id
+                - name
         '400':
           description: Default Response
           schema:
@@ -1485,6 +1853,14 @@ paths:
                 type: string
             required:
               - error
+        '401':
+          description: Unauthorized
+          schema:
+            description: Unauthorized
+            type: object
+            properties:
+              error:
+                type: string
         '500':
           description: Default Response
           schema:

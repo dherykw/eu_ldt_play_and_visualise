@@ -1,6 +1,7 @@
 import { Plot } from '@models/plot.model';
 import {
   createPlotService,
+  deletePlotService,
   findPlotByNameService,
   listPlotByIdService,
   listPlotsService,
@@ -235,6 +236,52 @@ export const updatePlot = async (
 
     return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
       error: 'Error updating plot',
+      details: errorMessage,
+    });
+  }
+};
+
+export const deletePlot = async (
+  req: FastifyRequest<{ Params: PlotParams }>,
+  res: FastifyReply
+): Promise<void> => {
+  const transaction = await Plot.sequelize?.transaction();
+
+  try {
+    const { dataLayerId, plotId } = req.params;
+    if (!dataLayerId || !plotId) {
+      return res
+        .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
+        .send({ error: 'dataLayerId and plotId are required' });
+    }
+
+    const { userInfo } = await authProvider.getUserInfo(
+      req.cookies.access_token
+    );
+
+    await deletePlotService(dataLayerId, plotId, userInfo.sub, transaction);
+
+    await transaction!.commit();
+
+    return res.status(HTTP_CONSTANTS.HTTP_STATUS_NO_CONTENT).send();
+  } catch (error) {
+    await transaction!.rollback();
+
+    const errorMessage =
+      error instanceof Error ? error.message : 'Unknown error';
+
+    if (
+      errorMessage.includes('DataLayer not found') ||
+      errorMessage.includes('Plot not found')
+    ) {
+      return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+        error: 'Bad Request',
+        details: errorMessage,
+      });
+    }
+
+    return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
+      error: 'Error deleting plot',
       details: errorMessage,
     });
   }

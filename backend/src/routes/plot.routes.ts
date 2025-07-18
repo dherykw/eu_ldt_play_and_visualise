@@ -1,5 +1,6 @@
 import {
   createPlot,
+  deletePlot,
   findDataLayerByName,
   listPlotById,
   listPlots,
@@ -7,6 +8,7 @@ import {
 } from '@controllers/plot.controller';
 import {
   createPlotSchema,
+  deletePlotSchema,
   findPlotByNameSchema,
   listPlotByIdSchema,
   listPlotsSchema,
@@ -59,5 +61,14 @@ export async function plotRoutes(server: FastifyInstance) {
       schema: updatePlotSchema,
     },
     updatePlot
+  );
+
+  server.delete<PlotRoute>(
+    '/dataLayers/:dataLayerId/plots/:plotId',
+    {
+      preHandler: [server.authorizeRoles(['Technician', 'Administrator'])],
+      schema: deletePlotSchema,
+    },
+    deletePlot
   );
 }

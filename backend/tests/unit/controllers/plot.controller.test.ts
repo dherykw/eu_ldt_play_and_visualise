@@ -4,6 +4,7 @@ import { Transaction } from 'sequelize';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   createPlot,
+  deletePlot,
   findDataLayerByName,
   listPlotById,
   listPlots,
@@ -13,6 +14,7 @@ import { Plot } from '../../../src/models/plot.model';
 import { authProvider } from '../../../src/providers/provider-resolver';
 import {
   createPlotService,
+  deletePlotService,
   findPlotByNameService,
   listPlotByIdService,
   listPlotsService,
@@ -933,6 +935,259 @@ describe('updatePlot controller', () => {
     expect(sendMock).toHaveBeenCalledWith(
       expect.objectContaining({
         error: 'Error updating plot',
+        details: expect.any(String),
+      })
+    );
+    expect(transactionMock.rollback).toHaveBeenCalled();
+  });
+});
+
+describe('deletePlot controller', () => {
+  let req: MockRequest;
+  let res: FastifyReply;
+  let sendMock: ReturnType<typeof vi.fn>;
+  let statusMock: ReturnType<typeof vi.fn>;
+  let transactionMock: Transaction;
+
+  beforeEach(() => {
+    sendMock = vi.fn();
+    statusMock = vi.fn().mockReturnValue({ send: sendMock });
+    transactionMock = {
+      commit: vi.fn(),
+      rollback: vi.fn(),
+      afterCommit: vi.fn(),
+      LOCK: {} as any,
+    } as unknown as Transaction;
+    req = {
+      params: {
+        dataLayerId: 'data-layer-123',
+        plotId: 'plot-id-456',
+      },
+      cookies: {
+        access_token: ACCESS_TOKEN_MOCK,
+      },
+    } as unknown as MockRequest;
+    res = { status: statusMock } as unknown as FastifyReply;
+    vi.clearAllMocks();
+    vi.mocked((Plot.sequelize as any).transaction).mockResolvedValue(
+      transactionMock
+    );
+  });
+
+  it('should return 400 if dataLayerId is missing', async () => {
+    req.params = { plotId: 'plot-id-456' } as PlotParams;
+
+    await deletePlot(req, res);
+
+    expect(statusMock).toHaveBeenCalledWith(
+      HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
+    );
+    expect(sendMock).toHaveBeenCalledWith({
+      error: 'dataLayerId and plotId are required',
+    });
+    expect(transactionMock.rollback).not.toHaveBeenCalled();
+  });
+
+  it('should return 400 if plotId is missing', async () => {
+    req.params = { dataLayerId: 'data-layer-123' } as PlotParams;
+
+    await deletePlot(req, res);
+
+    expect(statusMock).toHaveBeenCalledWith(
+      HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
+    );
+    expect(sendMock).toHaveBeenCalledWith({
+      error: 'dataLayerId and plotId are required',
+    });
+    expect(transactionMock.rollback).not.toHaveBeenCalled();
+  });
+
+  it('should return 204 if plot is deleted successfully', async () => {
+    const mockUserInfo = { sub: 'user-123' };
+
+    vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+      userInfo: mockUserInfo,
+    });
+    vi.mocked(deletePlotService).mockResolvedValue(undefined);
+
+    await deletePlot(req, res);
+
+    expect(authProvider.getUserInfo).toHaveBeenCalledWith(ACCESS_TOKEN_MOCK);
+    expect(deletePlotService).toHaveBeenCalledWith(
+      'data-layer-123',
+      'plot-id-456',
+      'user-123',
+      transactionMock
+    );
+    expect(transactionMock.commit).toHaveBeenCalled();
+    expect(transactionMock.rollback).not.toHaveBeenCalled();
+    expect(statusMock).toHaveBeenCalledWith(
+      HTTP_CONSTANTS.HTTP_STATUS_NO_CONTENT
+    );
+    expect(sendMock).toHaveBeenCalledWith();
+  });
+
+  it('should handle errors from authProvider and return 500', async () => {
+    vi.mocked(authProvider.getUserInfo).mockRejectedValue(
+      new Error('Auth failed')
+    );
+
+    await deletePlot(req, res);
+
+    expect(statusMock).toHaveBeenCalledWith(
+      HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
+    );
+    expect(sendMock).toHaveBeenCalledWith({
+      error: 'Error deleting plot',
+      details: 'Auth failed',
+    });
+    expect(transactionMock.rollback).toHaveBeenCalled();
+  });
+
+  it('should handle DataLayer not found error from deletePlotService and return 400', async () => {
+    const mockUserInfo = { sub: 'user-123' };
+
+    vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+      userInfo: mockUserInfo,
+    });
+    vi.mocked(deletePlotService).mockRejectedValue(
+      new Error('DataLayer not found')
+    );
+
+    await deletePlot(req, res);
+
+    expect(statusMock).toHaveBeenCalledWith(
+      HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
+    );
+    expect(sendMock).toHaveBeenCalledWith({
+      error: 'Bad Request',
+      details: 'DataLayer not found',
+    });
+    expect(transactionMock.rollback).toHaveBeenCalled();
+  });
+
+  it('should handle Plot not found error from deletePlotService and return 400', async () => {
+    const mockUserInfo = { sub: 'user-123' };
+
+    vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+      userInfo: mockUserInfo,
+    });
+    vi.mocked(deletePlotService).mockRejectedValue(new Error('Plot not found'));
+
+    await deletePlot(req, res);
+
+    expect(statusMock).toHaveBeenCalledWith(
+      HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
+    );
+    expect(sendMock).toHaveBeenCalledWith({
+      error: 'Bad Request',
+      details: 'Plot not found',
+    });
+    expect(transactionMock.rollback).toHaveBeenCalled();
+  });
+
+  it('should handle generic errors from deletePlotService and return 500', async () => {
+    const mockUserInfo = { sub: 'user-123' };
+
+    vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+      userInfo: mockUserInfo,
+    });
+    vi.mocked(deletePlotService).mockRejectedValue(new Error('Service failed'));
+
+    await deletePlot(req, res);
+
+    expect(statusMock).toHaveBeenCalledWith(
+      HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
+    );
+    expect(sendMock).toHaveBeenCalledWith({
+      error: 'Error deleting plot',
+      details: 'Service failed',
+    });
+    expect(transactionMock.rollback).toHaveBeenCalled();
+  });
+
+  it('should handle non-Error exceptions and return 500', async () => {
+    const mockUserInfo = { sub: 'user-123' };
+
+    vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+      userInfo: mockUserInfo,
+    });
+    vi.mocked(deletePlotService).mockRejectedValue('fail-string');
+
+    await deletePlot(req, res);
+
+    expect(statusMock).toHaveBeenCalledWith(
+      HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
+    );
+    expect(sendMock).toHaveBeenCalledWith({
+      error: 'Error deleting plot',
+      details: 'Unknown error',
+    });
+    expect(transactionMock.rollback).toHaveBeenCalled();
+  });
+
+  it('should handle missing access_token in cookies', async () => {
+    req.cookies = {};
+
+    await deletePlot(req, res);
+
+    expect(statusMock).toHaveBeenCalledWith(
+      HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
+    );
+    expect(sendMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        error: 'Error deleting plot',
+        details: expect.any(String),
+      })
+    );
+    expect(transactionMock.rollback).toHaveBeenCalled();
+  });
+
+  it('should handle undefined cookies', async () => {
+    req.cookies = undefined as any;
+
+    await deletePlot(req, res);
+
+    expect(statusMock).toHaveBeenCalledWith(
+      HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
+    );
+    expect(sendMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        error: 'Error deleting plot',
+        details: expect.any(String),
+      })
+    );
+    expect(transactionMock.rollback).toHaveBeenCalled();
+  });
+
+  it('should handle null dataLayerId', async () => {
+    req.params = {
+      dataLayerId: null,
+      plotId: 'mock-plot-id',
+    } as unknown as PlotParams;
+
+    await deletePlot(req, res);
+
+    expect(statusMock).toHaveBeenCalledWith(
+      HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
+    );
+    expect(sendMock).toHaveBeenCalledWith({
+      error: 'dataLayerId and plotId are required',
+    });
+    expect(transactionMock.rollback).not.toHaveBeenCalled();
+  });
+
+  it('should handle missing params object', async () => {
+    req.params = undefined as any;
+
+    await deletePlot(req, res);
+
+    expect(statusMock).toHaveBeenCalledWith(
+      HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
+    );
+    expect(sendMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        error: 'Error deleting plot',
         details: expect.any(String),
       })
     );

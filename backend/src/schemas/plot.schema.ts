@@ -252,3 +252,30 @@ export const updatePlotSchema: FastifySchema = {
     500: errorResponseSchema,
   },
 };
+
+export const deletePlotSchema: FastifySchema = {
+  tags: ['Plots'],
+  summary: 'Delete a plot by ID',
+  description: 'Deletes a specific plot related with a specific data layer.',
+  params: {
+    type: 'object',
+    properties: {
+      dataLayerId: {
+        type: 'string',
+        format: 'uuid',
+        description: 'ID of the data layer associated with the plot',
+      },
+      plotId: {
+        type: 'string',
+        format: 'uuid',
+        description: 'ID of the plot to delete',
+      },
+    },
+    required: ['dataLayerId', 'plotId'],
+  },
+  response: {
+    204: {},
+    400: errorResponseSchema,
+    500: errorResponseSchema,
+  },
+};

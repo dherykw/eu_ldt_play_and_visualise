@@ -2,7 +2,11 @@ import { DataLayer } from '@models/dataLayer.model';
 import { Plot } from '@models/plot.model';
 import { AssetsType, RelationConfig, RelationType } from '../types/asset.type';
 import { PlotBody } from '../types/plots.type';
-import { createAssetHandler, updateAssetHandler } from '../utils/assetHelper';
+import {
+  createAssetHandler,
+  deleteAssetHandler,
+  updateAssetHandler,
+} from '../utils/assetHelper';
 import { buildQuery } from '../utils/buildQueryFilter';
 import { insertAsset, updateAssetWithLineage } from './asset.service';
 
@@ -194,6 +198,50 @@ export async function updatePlotService(
     }
     throw new Error(
       `Failed to update plot: ${err instanceof Error ? err.message : String(err)}`
+    );
+  }
+}
+
+export async function deletePlotService(
+  dataLayerId: string,
+  plotId: string,
+  userId: string,
+  transaction?: any
+) {
+  if (!dataLayerId) {
+    throw new Error('dataLayerId is required');
+  }
+  if (!plotId) {
+    throw new Error('plotId is required');
+  }
+
+  try {
+    const dataLayer = await DataLayer.findByPk(dataLayerId);
+    if (!dataLayer) {
+      throw new Error('DataLayer not found');
+    }
+
+    const plot = await Plot.findByPk(plotId, { transaction });
+    if (!plot) {
+      throw new Error('Plot not found');
+    }
+
+    await plot.destroy({ transaction });
+
+    const assetsData = await deleteAssetHandler(plotId, userId);
+
+    await updateAssetWithLineage(
+      assetsData.assetId,
+      assetsData.assetChange,
+      assetsData.assetLineage,
+      transaction
+    );
+  } catch (err) {
+    if (transaction) {
+      await transaction.rollback();
+    }
+    throw new Error(
+      `Failed to delete plot: ${err instanceof Error ? err.message : String(err)}`
     );
   }
 }

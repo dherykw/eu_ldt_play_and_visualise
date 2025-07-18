@@ -2779,6 +2779,54 @@ paths:
                 type: string
             required:
               - error
+    delete:
+      summary: Delete a plot by ID
+      description: Deletes a specific plot related with a specific data layer.
+      tags:
+        - Plots
+      parameters:
+        - type: string
+          format: uuid
+          description: ID of the data layer associated with the plot
+          required: true
+          in: path
+          name: dataLayerId
+        - type: string
+          format: uuid
+          description: ID of the plot to delete
+          required: true
+          in: path
+          name: plotId
+      responses:
+        '204':
+          description: Default Response
+          schema: {}
+        '400':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+              message:
+                type: string
+            required:
+              - error
+        '500':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+              message:
+                type: string
+            required:
+              - error
   /api/dataLayers/{dataLayerId}/plots/name/{plotName}:
     get:
       summary: Find a plot by name

@@ -6,7 +6,7 @@ import {checkAccessibility} from "../support/checkAccessibility";
 
 const homePageUrl = process.env.HOME_URL || "http://localhost:5173/";
 let loginPage: LoginPage;
-
+let newPagePromise: Promise<any>;
 Before(async ({page}) => {
     loginPage = new LoginPage(page);
 });
@@ -116,4 +116,23 @@ Given("I am logged in as admin", async ({page}) => {
     } else if (!await page.getByTestId('eu-ldt-toolbox').isVisible()) {
         await page.reload()
     }
+});
+
+Then('I should( not) see Tool menu button', async ({$step}) => {
+    await loginPage.checkToolsButtonVisibility(!$step.title.includes(' not'))
+});
+
+Then('I open Tool menu', async ({}) => {
+    await loginPage.toolsButtonLocator.click()
+});
+
+When(/^I select "([^"]*)" tool$/, async ({page}, toolName: string) => {
+    newPagePromise = page.waitForEvent('popup');
+
+    await loginPage.selectToolFromList(toolName)
+});
+
+Then(/^New page is opened$/, async ({}) => {
+    const newPage = await newPagePromise;
+    expect(newPage).toBeTruthy()
 });

@@ -59,15 +59,15 @@ describe('SecurityConfiguration Model', () => {
         },
         auth_server: {
           type: DataTypes.STRING,
-          allowNull: false,
+          allowNull: true,
         },
         client_id: {
           type: DataTypes.STRING,
-          allowNull: false,
+          allowNull: true,
         },
         client_secret: {
           type: DataTypes.STRING,
-          allowNull: false,
+          allowNull: true,
         },
         headers: {
           type: DataTypes.JSONB,
@@ -128,5 +128,17 @@ describe('SecurityConfiguration Model', () => {
     });
 
     expect(securityConfig.headers).toBeUndefined();
+  });
+
+  it('should allow creating a security configuration with OTHER type without auth_server, client_id, and client_secret', async () => {
+    const securityConfig = new SecurityConfiguration({
+      id: 'some-uuid-3',
+      datasource_id: 'some-datasource-uuid-3',
+      security_type_id: SecurityType.OTHER,
+    });
+
+    expect(securityConfig.auth_server).toBeUndefined();
+    expect(securityConfig.client_id).toBeUndefined();
+    expect(securityConfig.client_secret).toBeUndefined();
   });
 });

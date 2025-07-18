@@ -62,6 +62,16 @@
           "clientSecret": "Secreto de cliente",
           "headers": "Encabezados"
         }
+      },
+      "sourceType": {
+        "EU_LDT_DATA_PLATFORM": "Plataforma de Datos EU LDT",
+        "EU_LDT_USE_CASES_&_SCENARIOS": "Casos de Uso y Escenarios EU LDT",
+        "EXTERNAL": "Externo"
+      },
+      "securityType": {
+        "EU_LDT_IDENTITY_MANAGEMENT": "Gestión de Identidad EU LDT",
+        "EXTERNAL_OAUTH2": "OAuth2 Externo",
+        "OTHER": "Otro"
       }
     },
     "municipalities": {

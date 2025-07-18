@@ -1036,25 +1036,27 @@ paths:
                   type: object
                   required:
                     - type
-                    - clientId
-                    - clientSecret
                   properties:
                     type:
                       type: string
                       enum:
                         - EU_LDT_IDENTITY_MANAGEMENT
                         - EXTERNAL_OAUTH2
+                        - OTHER
                       description: Type of security configuration
                     authServer:
                       type: string
                       format: uri
                       description: URL of the authentication server
+                      nullable: true
                     clientId:
                       type: string
                       description: Client ID for authentication
+                      nullable: true
                     clientSecret:
                       type: string
                       description: Client secret for authentication
+                      nullable: true
                     headers:
                       type: array
                       items:
@@ -1069,6 +1071,16 @@ paths:
                           - value
                       description: Headers for the security configuration
                       nullable: true
+                  if:
+                    properties:
+                      type:
+                        enum:
+                          - EXTERNAL_OAUTH2
+                  then:
+                    required:
+                      - authServer
+                      - clientId
+                      - clientSecret
         '400':
           description: Default Response
           schema:
@@ -1157,25 +1169,27 @@ paths:
                 type: object
                 required:
                   - type
-                  - clientId
-                  - clientSecret
                 properties:
                   type:
                     type: string
                     enum:
                       - EU_LDT_IDENTITY_MANAGEMENT
                       - EXTERNAL_OAUTH2
+                      - OTHER
                     description: Type of security configuration
                   authServer:
                     type: string
                     format: uri
                     description: URL of the authentication server
+                    nullable: true
                   clientId:
                     type: string
                     description: Client ID for authentication
+                    nullable: true
                   clientSecret:
                     type: string
                     description: Client secret for authentication
+                    nullable: true
                   headers:
                     type: array
                     items:
@@ -1190,6 +1204,16 @@ paths:
                         - value
                     description: Headers for the security configuration
                     nullable: true
+                if:
+                  properties:
+                    type:
+                      enum:
+                        - EXTERNAL_OAUTH2
+                then:
+                  required:
+                    - authServer
+                    - clientId
+                    - clientSecret
       responses:
         '200':
           description: Default Response
@@ -1238,25 +1262,27 @@ paths:
                   type: object
                   required:
                     - type
-                    - clientId
-                    - clientSecret
                   properties:
                     type:
                       type: string
                       enum:
                         - EU_LDT_IDENTITY_MANAGEMENT
                         - EXTERNAL_OAUTH2
+                        - OTHER
                       description: Type of security configuration
                     authServer:
                       type: string
                       format: uri
                       description: URL of the authentication server
+                      nullable: true
                     clientId:
                       type: string
                       description: Client ID for authentication
+                      nullable: true
                     clientSecret:
                       type: string
                       description: Client secret for authentication
+                      nullable: true
                     headers:
                       type: array
                       items:
@@ -1271,6 +1297,16 @@ paths:
                           - value
                       description: Headers for the security configuration
                       nullable: true
+                  if:
+                    properties:
+                      type:
+                        enum:
+                          - EXTERNAL_OAUTH2
+                  then:
+                    required:
+                      - authServer
+                      - clientId
+                      - clientSecret
         '201':
           description: Default Response
           schema:
@@ -1316,25 +1352,27 @@ paths:
                 type: object
                 required:
                   - type
-                  - clientId
-                  - clientSecret
                 properties:
                   type:
                     type: string
                     enum:
                       - EU_LDT_IDENTITY_MANAGEMENT
                       - EXTERNAL_OAUTH2
+                      - OTHER
                     description: Type of security configuration
                   authServer:
                     type: string
                     format: uri
                     description: URL of the authentication server
+                    nullable: true
                   clientId:
                     type: string
                     description: Client ID for authentication
+                    nullable: true
                   clientSecret:
                     type: string
                     description: Client secret for authentication
+                    nullable: true
                   headers:
                     type: array
                     items:
@@ -1349,6 +1387,16 @@ paths:
                         - value
                     description: Headers for the security configuration
                     nullable: true
+                if:
+                  properties:
+                    type:
+                      enum:
+                        - EXTERNAL_OAUTH2
+                then:
+                  required:
+                    - authServer
+                    - clientId
+                    - clientSecret
         '400':
           description: Default Response
           schema:
@@ -1453,25 +1501,27 @@ paths:
                 type: object
                 required:
                   - type
-                  - clientId
-                  - clientSecret
                 properties:
                   type:
                     type: string
                     enum:
                       - EU_LDT_IDENTITY_MANAGEMENT
                       - EXTERNAL_OAUTH2
+                      - OTHER
                     description: Type of security configuration
                   authServer:
                     type: string
                     format: uri
                     description: URL of the authentication server
+                    nullable: true
                   clientId:
                     type: string
                     description: Client ID for authentication
+                    nullable: true
                   clientSecret:
                     type: string
                     description: Client secret for authentication
+                    nullable: true
                   headers:
                     type: array
                     items:
@@ -1486,6 +1536,16 @@ paths:
                         - value
                     description: Headers for the security configuration
                     nullable: true
+                if:
+                  properties:
+                    type:
+                      enum:
+                        - EXTERNAL_OAUTH2
+                then:
+                  required:
+                    - authServer
+                    - clientId
+                    - clientSecret
         '400':
           description: Default Response
           schema:
@@ -1644,25 +1704,27 @@ paths:
                 type: object
                 required:
                   - type
-                  - clientId
-                  - clientSecret
                 properties:
                   type:
                     type: string
                     enum:
                       - EU_LDT_IDENTITY_MANAGEMENT
                       - EXTERNAL_OAUTH2
+                      - OTHER
                     description: Type of security configuration
                   authServer:
                     type: string
                     format: uri
                     description: URL of the authentication server
+                    nullable: true
                   clientId:
                     type: string
                     description: Client ID for authentication
+                    nullable: true
                   clientSecret:
                     type: string
                     description: Client secret for authentication
+                    nullable: true
                   headers:
                     type: array
                     items:
@@ -1677,6 +1739,16 @@ paths:
                         - value
                     description: Headers for the security configuration
                     nullable: true
+                if:
+                  properties:
+                    type:
+                      enum:
+                        - EXTERNAL_OAUTH2
+                then:
+                  required:
+                    - authServer
+                    - clientId
+                    - clientSecret
         - type: string
           format: uuid
           description: ID of the data source to update
@@ -1729,25 +1801,27 @@ paths:
                 type: object
                 required:
                   - type
-                  - clientId
-                  - clientSecret
                 properties:
                   type:
                     type: string
                     enum:
                       - EU_LDT_IDENTITY_MANAGEMENT
                       - EXTERNAL_OAUTH2
+                      - OTHER
                     description: Type of security configuration
                   authServer:
                     type: string
                     format: uri
                     description: URL of the authentication server
+                    nullable: true
                   clientId:
                     type: string
                     description: Client ID for authentication
+                    nullable: true
                   clientSecret:
                     type: string
                     description: Client secret for authentication
+                    nullable: true
                   headers:
                     type: array
                     items:
@@ -1762,6 +1836,16 @@ paths:
                         - value
                     description: Headers for the security configuration
                     nullable: true
+                if:
+                  properties:
+                    type:
+                      enum:
+                        - EXTERNAL_OAUTH2
+                then:
+                  required:
+                    - authServer
+                    - clientId
+                    - clientSecret
         '400':
           description: Default Response
           schema:

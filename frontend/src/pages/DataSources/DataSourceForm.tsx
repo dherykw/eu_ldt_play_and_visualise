@@ -23,9 +23,9 @@ export interface DataSourceFormData {
   };
   securityConfiguration: {
     type: SecurityType;
-    authServer: string;
-    clientId: string;
-    clientSecret: string;
+    authServer?: string;
+    clientId?: string;
+    clientSecret?: string;
     headers?: { key: string; value: string }[];
   };
 }
@@ -38,16 +38,6 @@ interface DataSourceFormProps {
   onChange?: (formData: DataSourceFormData) => void;
 }
 
-const SOURCE_TYPE_OPTIONS = Object.entries(SourceType).map(([, value]) => ({
-  label: value.replace(/_/g, ' '),
-  value,
-}));
-
-const SECURITY_TYPE_OPTIONS = Object.entries(SecurityType).map(([, value]) => ({
-  label: value.replace(/_/g, ' '),
-  value,
-}));
-
 function DataSourceForm({
   initialData,
   onSubmit,
@@ -59,8 +49,17 @@ function DataSourceForm({
   const apiService: IApiService = useContext(ApiServiceContext)!;
 
   const DATA_SOURCES_PREFIX = 'domains.dataSources';
-
   const isEditContext: boolean = !!initialData && 'name' in initialData;
+
+  const SOURCE_TYPE_OPTIONS = Object.entries(SourceType).map(([, value]) => ({
+    label: t(`${DATA_SOURCES_PREFIX}.sourceType.${value}`),
+    value,
+  }));
+
+  const SECURITY_TYPE_OPTIONS = Object.entries(SecurityType).map(([, value]) => ({
+    label: t(`${DATA_SOURCES_PREFIX}.securityType.${value}`),
+    value,
+  }));
 
   const { validator, isValidating } = useValidateUnique({
     apiService,
@@ -75,6 +74,7 @@ function DataSourceForm({
     handleSubmit,
     reset,
     watch,
+    setValue,
     formState: { isSubmitting, dirtyFields },
   } = useForm<DataSourceFormData>({
     mode: 'onBlur',
@@ -87,13 +87,23 @@ function DataSourceForm({
       },
       securityConfiguration: {
         type: initialData?.securityConfiguration?.type,
-        authServer: initialData?.securityConfiguration?.authServer || '',
-        clientId: initialData?.securityConfiguration?.clientId || '',
-        clientSecret: initialData?.securityConfiguration?.clientSecret || '',
+        authServer: initialData?.securityConfiguration?.authServer,
+        clientId: initialData?.securityConfiguration?.clientId,
+        clientSecret: initialData?.securityConfiguration?.clientSecret,
         headers: initialData?.securityConfiguration?.headers || [],
       },
     },
   });
+
+  const securityType = watch('securityConfiguration.type');
+
+  useEffect(() => {
+    if (securityType !== SecurityType.EXTERNAL_OAUTH2) {
+      setValue('securityConfiguration.authServer', undefined);
+      setValue('securityConfiguration.clientId', undefined);
+      setValue('securityConfiguration.clientSecret', undefined);
+    }
+  }, [securityType, setValue]);
 
   useEffect(() => {
     const subscription = watch((value) => {
@@ -114,9 +124,9 @@ function DataSourceForm({
       },
       securityConfiguration: {
         type: initialData?.securityConfiguration?.type,
-        authServer: initialData?.securityConfiguration?.authServer || '',
-        clientId: initialData?.securityConfiguration?.clientId || '',
-        clientSecret: initialData?.securityConfiguration?.clientSecret || '',
+        authServer: initialData?.securityConfiguration?.authServer,
+        clientId: initialData?.securityConfiguration?.clientId,
+        clientSecret: initialData?.securityConfiguration?.clientSecret,
         headers: initialData?.securityConfiguration?.headers || [],
       },
     });
@@ -136,9 +146,11 @@ function DataSourceForm({
       },
       securityConfiguration: {
         type: data.securityConfiguration.type,
-        authServer: data.securityConfiguration.authServer,
-        clientId: data.securityConfiguration.clientId,
-        clientSecret: data.securityConfiguration.clientSecret,
+        ...(data.securityConfiguration.type === SecurityType.EXTERNAL_OAUTH2 && {
+          authServer: data.securityConfiguration.authServer,
+          clientId: data.securityConfiguration.clientId,
+          clientSecret: data.securityConfiguration.clientSecret,
+        }),
         headers: data.securityConfiguration.headers,
       },
     };
@@ -238,54 +250,56 @@ function DataSourceForm({
               }}
             />
           </Box>
-          <Box sx={{ flex: '1 1 48%', maxWidth: '402px' }}>
-            <PVTextField
-              name="securityConfiguration.authServer"
-              control={control as Control<DataSourceFormData>}
-              label={t(`${DATA_SOURCES_PREFIX}.fields.securityConfiguration.authServer`)}
-              rules={{
-                required: t('common.required_field'),
-                pattern: {
-                  value: /^(https?:\/\/)[^\s/$.?#].[^\s]*$/i,
-                  message: t('common.invalidUrl'),
-                },
-              }}
-              muiProps={{
-                InputProps: { className: 'input-style' },
-              }}
-            />
-          </Box>
+          {securityType === SecurityType.EXTERNAL_OAUTH2 && (
+            <>
+              <Box sx={{ flex: '1 1 48%', maxWidth: '402px' }}>
+                <PVTextField
+                  name="securityConfiguration.authServer"
+                  control={control as Control<DataSourceFormData>}
+                  label={t(`${DATA_SOURCES_PREFIX}.fields.securityConfiguration.authServer`)}
+                  rules={{
+                    required: t('common.required_field'),
+                    pattern: {
+                      value: /^(https?:\/\/)[^\s/$.?#].[^\s]*$/i,
+                      message: t('common.invalidUrl'),
+                    },
+                  }}
+                  muiProps={{
+                    InputProps: { className: 'input-style' },
+                  }}
+                />
+              </Box>
+              <Box sx={{ flex: '1 1 48%', maxWidth: '402px' }}>
+                <PVTextField
+                  name="securityConfiguration.clientId"
+                  control={control as Control<DataSourceFormData>}
+                  label={t(`${DATA_SOURCES_PREFIX}.fields.securityConfiguration.clientId`)}
+                  rules={{ required: t('common.required_field') }}
+                  muiProps={{
+                    InputProps: { className: 'input-style' },
+                  }}
+                />
+              </Box>
+              <Box sx={{ flex: '1 1 48%', maxWidth: '402px' }}>
+                <PVTextField
+                  name="securityConfiguration.clientSecret"
+                  control={control as Control<DataSourceFormData>}
+                  label={t(`${DATA_SOURCES_PREFIX}.fields.securityConfiguration.clientSecret`)}
+                  rules={{ required: t('common.required_field') }}
+                  muiProps={{
+                    InputProps: { className: 'input-style' },
+                  }}
+                />
+              </Box>
+            </>
+          )}
         </Box>
-        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, paddingLeft: '16px' }}>
-          <Box sx={{ flex: '1 1 48%', maxWidth: '402px' }}>
-            <PVTextField
-              name="securityConfiguration.clientId"
-              control={control as Control<DataSourceFormData>}
-              label={t(`${DATA_SOURCES_PREFIX}.fields.securityConfiguration.clientId`)}
-              rules={{ required: t('common.required_field') }}
-              muiProps={{
-                InputProps: { className: 'input-style' },
-              }}
-            />
-          </Box>
-          <Box sx={{ flex: '1 1 48%', maxWidth: '402px' }}>
-            <PVTextField
-              name="securityConfiguration.clientSecret"
-              control={control as Control<DataSourceFormData>}
-              label={t(`${DATA_SOURCES_PREFIX}.fields.securityConfiguration.clientSecret`)}
-              rules={{ required: t('common.required_field') }}
-              muiProps={{
-                InputProps: { className: 'input-style' },
-              }}
-            />
-          </Box>
-          <Box sx={{ flex: '1 1 100%', maxWidth: '816px' }}>
-            <KeyValueArrayField
-              name="securityConfiguration.headers"
-              control={control as Control<DataSourceFormData>}
-              label={t(`${DATA_SOURCES_PREFIX}.fields.securityConfiguration.headers`)}
-            />
-          </Box>
+        <Box sx={{ flex: '1 1 100%', maxWidth: '816px', paddingLeft: '16px' }}>
+          <KeyValueArrayField
+            name="securityConfiguration.headers"
+            control={control as Control<DataSourceFormData>}
+            label={t(`${DATA_SOURCES_PREFIX}.fields.securityConfiguration.headers`)}
+          />
         </Box>
       </Accordion>
       <FormButtons
@@ -302,10 +316,7 @@ DataSourceForm.defaultProps = {
     name: '',
     sourceConfiguration: { type: '', url: '', headers: [] },
     securityConfiguration: {
-      type: '',
-      authServer: '',
-      clientId: '',
-      clientSecret: '',
+      type: '' as SecurityType,
       headers: [],
     },
   },

@@ -1,6 +1,5 @@
 import { FastifySchema } from 'fastify';
 
-// Base schemas for reuse
 export const sourceConfigurationSchema = {
   type: 'object',
   required: ['type', 'url'],
@@ -37,25 +36,28 @@ export const sourceConfigurationSchema = {
 
 export const securityConfigurationSchema = {
   type: 'object',
-  required: ['type', 'clientId', 'clientSecret'],
+  required: ['type'],
   properties: {
     type: {
       type: 'string',
-      enum: ['EU_LDT_IDENTITY_MANAGEMENT', 'EXTERNAL_OAUTH2'],
+      enum: ['EU_LDT_IDENTITY_MANAGEMENT', 'EXTERNAL_OAUTH2', 'OTHER'],
       description: 'Type of security configuration',
     },
     authServer: {
       type: 'string',
       format: 'uri',
       description: 'URL of the authentication server',
+      nullable: true,
     },
     clientId: {
       type: 'string',
       description: 'Client ID for authentication',
+      nullable: true,
     },
     clientSecret: {
       type: 'string',
       description: 'Client secret for authentication',
+      nullable: true,
     },
     headers: {
       type: 'array',
@@ -71,9 +73,16 @@ export const securityConfigurationSchema = {
       nullable: true,
     },
   },
+  if: {
+    properties: {
+      type: { const: 'EXTERNAL_OAUTH2' },
+    },
+  },
+  then: {
+    required: ['authServer', 'clientId', 'clientSecret'],
+  },
 };
 
-// Response schemas
 export const dataSourceItemSchema = {
   type: 'object',
   properties: {
@@ -109,8 +118,6 @@ export const unauthorizedResponseSchema = {
   },
 };
 
-// Main schema
-// Schema for delete operation
 export const deleteDataSourceSchema = {
   tags: ['DataSources'],
   summary: 'Delete a data source',
@@ -161,7 +168,6 @@ export const DataSourceSchema: FastifySchema = {
   },
 };
 
-// Schema for getting a single data source
 export const getDataSourceSchema: FastifySchema = {
   tags: ['DataSources'],
   summary: 'Get data source by ID',

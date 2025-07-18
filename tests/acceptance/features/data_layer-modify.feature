@@ -16,8 +16,8 @@ Feature: [P&V-LAY02] Modify the configuration of a data layer (ID: 12659)
     Given I am logged in as technician
     And I navigate to "Maps"
     And I navigate to maps "Data Layers"
-    When I click "New data layer" button
-    Then a form to add a new data layer is displayed
+    And I open more "<Test>" in table
+    And I click "Edit" menu item
     When I fill required fields for data layer:
       | Name   | Data Layer Type |
       | <Test> | <layerType>     |

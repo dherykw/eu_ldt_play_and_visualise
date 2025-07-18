@@ -72,7 +72,7 @@ Given(/^I create data source for deletion tests$/, async ({ page }) => {
   await dataSourcePage.closeAlertDialog();
 });
 
-When(/^I filter data source with "([^"]*)"$/, async ({}, name: string) => {
+When('I filter data (source )with {string}', async ({}, name: string) => {
   await dataSourcePage.setFilterWith(name);
 });
 

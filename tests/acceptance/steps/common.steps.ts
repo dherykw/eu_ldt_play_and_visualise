@@ -98,3 +98,6 @@ Then('I can see Confirmation dialog', async ({}) => {
 When("I click {string} menu item", async ({}, name: string) => {
     await commonPage.clickMenuItem(name);
 });
+Given(/^I open more "([^"]*)" in table$/, async ({}, name: string) => {
+    await commonPage.openMoreInTable(name)
+});

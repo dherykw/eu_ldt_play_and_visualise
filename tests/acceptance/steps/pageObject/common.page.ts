@@ -132,7 +132,8 @@ export class CommonPage {
 
   async setFilterWith(name: string) {
     await this.page.waitForLoadState("networkidle");
-    if (!(await this.filterContainer.isVisible())) await this.filterButton.click();
+    if (!await this.page.getByRole("grid").isVisible()) await this.page.waitForTimeout(500);
+    if (!await this.filterContainer.isVisible()) await this.filterButton.click();
     await this.filterContainer.getByRole("textbox", { name: "Search" })
       .fill(name);
 

@@ -5,7 +5,7 @@ import {
   listPlotById,
   listPlots,
   updatePlot,
-} from '@controllers/plot.controller';
+} from '@controllers/plot.controller.js';
 import {
   createPlotSchema,
   deletePlotSchema,
@@ -13,9 +13,9 @@ import {
   listPlotByIdSchema,
   listPlotsSchema,
   updatePlotSchema,
-} from '@schemas/plot.schema';
+} from '@schemas/plot.schema.js';
 import { FastifyInstance } from 'fastify';
-import { PlotListRoute, PlotRoute } from '../types/plots.type';
+import { PlotListRoute, PlotRoute } from '../types/plots.type.js';
 
 export async function plotRoutes(server: FastifyInstance) {
   server.post<PlotRoute>(

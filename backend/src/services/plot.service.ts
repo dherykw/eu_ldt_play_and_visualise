@@ -1,14 +1,18 @@
-import { DataLayer } from '@models/dataLayer.model';
-import { Plot } from '@models/plot.model';
-import { AssetsType, RelationConfig, RelationType } from '../types/asset.type';
-import { PlotBody } from '../types/plots.type';
+import { DataLayer } from '@models/dataLayer.model.js';
+import { Plot } from '@models/plot.model.js';
+import {
+  AssetsType,
+  RelationConfig,
+  RelationType,
+} from '../types/asset.type.js';
+import { PlotBody } from '../types/plots.type.js';
 import {
   createAssetHandler,
   deleteAssetHandler,
   updateAssetHandler,
-} from '../utils/assetHelper';
-import { buildQuery } from '../utils/buildQueryFilter';
-import { insertAsset, updateAssetWithLineage } from './asset.service';
+} from '../utils/assetHelper.js';
+import { buildQuery } from '../utils/buildQueryFilter.js';
+import { insertAsset, updateAssetWithLineage } from './asset.service.js';
 
 export async function createPlotService(
   body: PlotBody,

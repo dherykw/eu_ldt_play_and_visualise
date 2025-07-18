@@ -1,4 +1,4 @@
-import { Plot } from '@models/plot.model';
+import { Plot } from '@models/plot.model.js';
 import {
   createPlotService,
   deletePlotService,
@@ -6,17 +6,17 @@ import {
   listPlotByIdService,
   listPlotsService,
   updatePlotService,
-} from '@services/plot.service';
+} from '@services/plot.service.js';
 import { FastifyReply, FastifyRequest } from 'fastify';
 import { constants as HTTP_CONSTANTS } from 'http2';
-import { authProvider } from '../providers/provider-resolver';
+import { authProvider } from '../providers/provider-resolver.js';
 import {
   PlotBody,
   PlotListRoute,
   PlotParams,
   PlotRoute,
-} from '../types/plots.type';
-import { sanitizeResponse } from '../utils/sanitizeResponse';
+} from '../types/plots.type.js';
+import { sanitizeResponse } from '../utils/sanitizeResponse.js';
 
 export const createPlot = async (
   req: FastifyRequest<{ Body: PlotBody; Params: PlotParams }>,

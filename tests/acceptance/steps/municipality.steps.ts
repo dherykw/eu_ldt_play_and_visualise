@@ -53,16 +53,17 @@ Then("{string} municipality is( not) removed from list", async ({ $step }, name:
   await municipalityPage.nameInList(name, visible);
 });
 
-When("add data source {string} to municipality", async ({}) => {
-//TODO
+When("add data source {string} to municipality", async ({}, dataSource: string) => {
+  await municipalityPage.addDataSource(dataSource);
 });
 
 When("I open data source dropdown in municipality", async ({}) => {
-  //TODO
+  await municipalityPage.openDataSourceDropDown();
 });
 
-Then("I (can not )see data source already connected to municipality", async ({}) => {
-  //TODO
+Then("I (can not )see data source {string} already connected to municipality", async ({ $step }, name: string) => {
+  const shouldBeVisible = !$step.title.includes("can not");
+  await municipalityPage.dataSourcesListContain(name, shouldBeVisible)
 });
 
 Then("(new ){string} municipality is( not) displayed in list", async ({ $step }, name: string) => {

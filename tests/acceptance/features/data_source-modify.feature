@@ -114,7 +114,7 @@ Feature: [P&V-DAT02] Modify a data source
       | AT_Edit_P | External                  | http://localhost:3211/   | EU LDT IDENTITY MANAGEMENT  | http://localhost:3211/ | edited    | edited        |
     Then error message "Data Source name already exists" appear for field
 
-  @TC12577 @admin
+  @TC12583 @admin
   Scenario: P&V-DAT02-FTC07 - The system does not modify a data source when the creation is cancelled
     And I filter data source with "AT_Edit_P"
     And I open more "AT_Edit_P" data source

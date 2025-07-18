@@ -76,8 +76,8 @@ When(/^I filter data source with "([^"]*)"$/, async ({}, name: string) => {
   await dataSourcePage.setFilterWith(name);
 });
 
-Given(/^I create data source "([^"]*)"$/, async ({}, name: string) => {
-  const dataSourceConfiguration: DataSourceConfiguration = {
+Given('data source {string} exists', async ({ page }, name: string) => {
+  const newDataSource: DataSourceConfiguration = {
     Name: name,
     "Source Configuration Type": "EU LDT Data Platform",
     "Source Configuration Url": "http://localhost.eu",
@@ -86,7 +86,27 @@ Given(/^I create data source "([^"]*)"$/, async ({}, name: string) => {
     "Client ID": "string",
     "Client Secret": "string"
   };
-  await dataSourcePage.clickButton("New data source");
-  await dataSourcePage.fillDataSourceForm(dataSourceConfiguration);
-  await dataSourcePage.clickButton("Save");
+
+  await dataSourcePage.sidebarNavigateTo("Data Sources");
+
+  await page.getByRole("button", { name: "New data source" }).first().click();
+  await dataSourcePage.fillDataSourceForm(newDataSource);
+  await page.getByRole("button", { name: "Save" }).first().click();
+  await page.waitForTimeout(1000);
+});
+
+
+Given(/^I create data source "([^"]*)"$/, async ({}, name: string) => {
+    const dataSourceConfiguration: DataSourceConfiguration = {
+        Name: name,
+        "Source Configuration Type": "EU LDT Data Platform",
+        "Source Configuration Url": "http://localhost.eu",
+        "Security Configuration Type": "EU LDT IDENTITY MANAGEMENT",
+        "Auth Server": "http://localhost.eu",
+        "Client ID": "string",
+        "Client Secret": "string"
+    };
+    await dataSourcePage.clickButton("New data source");
+    await dataSourcePage.fillDataSourceForm(dataSourceConfiguration);
+    await dataSourcePage.clickButton("Save");
 });

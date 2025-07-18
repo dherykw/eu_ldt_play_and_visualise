@@ -2165,7 +2165,7 @@ describe('data-source.service', () => {
           type: SecurityType.OTHER,
           authServer: 'https://should-be-null.com',
           clientId: 'should-be-null',
-          clientSecret: 'should-be-null',
+          clientSecret: `should-be-null_${Date.now()}`,
           headers: [],
         },
       };

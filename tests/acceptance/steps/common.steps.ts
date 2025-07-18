@@ -90,3 +90,12 @@ Given('Mock response from getTools with (no )applications', async ({page, $step}
         await mockGetTools(page, true)
     }
 });
+
+Then('I can see Confirmation dialog', async ({}) => {
+    await commonPage.dialogDisplayed("Confirmation");
+});
+
+
+When("I click {string} menu item", async ({}, name: string) => {
+    await commonPage.clickMenuItem(name);
+});

@@ -1,6 +1,6 @@
 import { FastifyReply, FastifyRequest } from 'fastify';
-import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { Transaction } from 'sequelize';
+import { beforeEach, describe, expect, test, vi } from 'vitest';
 import {
   deleteMunicipalityById,
   getAllMunicipalities,
@@ -158,7 +158,8 @@ describe('municipalityController', () => {
     expect(mockTransaction.rollback).toHaveBeenCalled();
     expect(reply.status).toHaveBeenCalledWith(400);
     expect(reply.send).toHaveBeenCalledWith({
-      error: 'Mandatory information is missing',
+      error:
+        'Invalid request data. Please check required fields and data format.',
     });
   });
 

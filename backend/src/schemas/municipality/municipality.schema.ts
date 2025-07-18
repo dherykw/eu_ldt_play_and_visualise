@@ -97,11 +97,21 @@ export const listMunicipalitiesItems = {
   items: municipalityItemSchema,
 };
 
+// export const errorResponseSchema = {
+//   type: 'object',
+//   properties: {
+//     error: { type: 'string' },
+//     details: { type: 'string' },
+//   },
+//   required: ['error'],
+// };
+
 export const errorResponseSchema = {
   type: 'object',
   properties: {
     error: { type: 'string' },
     details: { type: 'string' },
+    message: { type: 'string' },
   },
   required: ['error'],
 };

@@ -15,11 +15,12 @@ import {
   MunicipalityBody,
   MunicipalityParams,
 } from '../types/municipality.types';
+import { Roles } from '../types/roles.enum.js';
 import {
   toMunicipalityResponse,
   toMunicipalityTechnicianResponse,
 } from '../utils/municipalities.mapper.js';
-import { Roles } from '../types/roles.enum.js';
+import { sanitizeResponse } from '../utils/sanitizeResponse.js';
 
 function isMunicipalityBodyValid(body: MunicipalityBody): boolean {
   if (!body?.name || !body?.region || !body?.geographicalBoundary) {
@@ -33,7 +34,9 @@ function isMunicipalityBodyValid(body: MunicipalityBody): boolean {
     minLatitude !== undefined &&
     minLongitude !== undefined &&
     maxLatitude !== undefined &&
-    maxLongitude !== undefined;
+    maxLongitude !== undefined &&
+    maxLatitude > minLatitude &&
+    maxLongitude > minLongitude;
 
   const dataSourcesAreValid =
     body.dataSources === undefined ||
@@ -54,9 +57,10 @@ export const insertMunicipality = async (
   try {
     if (!isMunicipalityBodyValid(request.body)) {
       await t!.rollback();
-      return reply
-        .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
-        .send({ error: 'Mandatory information is missing' });
+      return reply.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+        error:
+          'Invalid request data. Please check required fields and data format.',
+      });
     }
 
     const { userInfo } = await authProvider.getUserInfo(
@@ -161,7 +165,9 @@ export const getMunicipalityById = async (
       response = toMunicipalityResponse(municipality);
     }
 
-    return reply.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send(response);
+    return reply
+      .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
+      .send(sanitizeResponse(response));
   } catch (error) {
     return reply.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
       error: 'Error fetching municipality',

@@ -7,7 +7,7 @@ export async function getUser(request: FastifyRequest, reply: FastifyReply) {
 
   if (!accessToken) {
     return reply
-      .code(401)
+      .code(HTTP_CONSTANTS.HTTP_STATUS_UNAUTHORIZED)
       .send({ error: 'Access token is missing or expired' });
   }
 
@@ -19,9 +19,18 @@ export async function getUser(request: FastifyRequest, reply: FastifyReply) {
     return reply.code(200).send(userInfo);
   } catch (err: any) {
     request.log.error({ err }, 'Error fetching user info');
-    return reply
-      .code(500)
-      .send({ error: 'Failed to fetch user info', detail: err.message });
+
+    if (err.message.includes('Failed to fetch user info')) {
+      return reply
+        .code(HTTP_CONSTANTS.HTTP_STATUS_UNAUTHORIZED)
+        .send({ error: 'Failed to fetch user info' });
+    }
+
+    return reply.code(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
+      error: 'Internal Server Error',
+      message: 'An unexpected error occurred while retrieving user info',
+      detail: err.message,
+    });
   }
 }
 

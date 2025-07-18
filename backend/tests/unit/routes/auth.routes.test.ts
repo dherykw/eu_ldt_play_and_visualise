@@ -1,7 +1,7 @@
 import Fastify from 'fastify';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
-import { authRoutes } from '../../../src/routes/auth.routes';
 import { authProvider } from '../../../src/providers/provider-resolver';
+import { authRoutes } from '../../../src/routes/auth.routes';
 
 describe('authRoutes', () => {
   let server: ReturnType<typeof Fastify>;
@@ -90,7 +90,7 @@ describe('authRoutes', () => {
 
     expect(response.statusCode).toBe(500);
     expect(response.json()).toEqual({
-      error: 'Failed to fetch user info',
+      error: 'Internal Server Error',
       detail: 'Provider error',
     });
   });

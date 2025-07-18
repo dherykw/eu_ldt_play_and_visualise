@@ -30,6 +30,7 @@ export const CRUD_ACTION_TYPE = {
   OP_ERROR: 'OP_ERROR',
   FORM_CLOSE: 'FORM_CLOSE',
   DELETE_CONFIRM_CANCEL: 'DELETE_CONFIRM_CANCEL',
+  TOGGLE_VIEW: 'TOGGLE_VIEW',
 } as const;
 
 export type CrudStateKey = keyof typeof CRUD_STATE;
@@ -47,6 +48,8 @@ export interface CrudState<TModel, TFormData> {
   form?: TFormData;
   isLoadingList: boolean;
   isMutating: boolean;
+  viewMode: 'list' | 'kanban';
+  hasKanbanView: boolean;
 }
 
 export type CrudSnack = { message: string; severity: 'success' };
@@ -66,17 +69,21 @@ export type CrudAction<TModel, TFormData> =
   | { type: typeof CRUD_ACTION_TYPE.OP_SUCCESS; operation: CrudOp; newRecord?: TModel }
   | { type: typeof CRUD_ACTION_TYPE.OP_ERROR; operation: CrudOp }
   | { type: typeof CRUD_ACTION_TYPE.FORM_CLOSE; reload?: boolean }
-  | { type: typeof CRUD_ACTION_TYPE.DELETE_CONFIRM_CANCEL };
+  | { type: typeof CRUD_ACTION_TYPE.DELETE_CONFIRM_CANCEL }
+  | { type: typeof CRUD_ACTION_TYPE.TOGGLE_VIEW };
 
 export function getInitialState<TModel, TFormData>(
   initialStatus: CrudStateType = CRUD_STATE.IDLE,
   initialItems: TModel[] = [],
+  hasKanbanView: boolean = false,
 ): CrudState<TModel, TFormData> {
   return {
     status: initialStatus,
     items: initialItems,
     isLoadingList: initialStatus === CRUD_STATE.LOADING,
     isMutating: false,
+    viewMode: 'list',
+    hasKanbanView,
   };
 }
 
@@ -109,6 +116,18 @@ export function crudReducer<TModel extends Identifiable, TFormData>(
         status: CRUD_STATE.LOAD_ERROR,
         isLoadingList: false,
       };
+    case CRUD_ACTION_TYPE.TOGGLE_VIEW: {
+      let newViewMode: 'list' | 'kanban';
+      if (state.viewMode === 'list' && state.hasKanbanView) {
+        newViewMode = 'kanban';
+      } else {
+        newViewMode = 'list';
+      }
+      return {
+        ...state,
+        viewMode: newViewMode,
+      };
+    }
     case CRUD_ACTION_TYPE.NEW_FORM_REQ:
       return {
         ...state,

@@ -37,8 +37,9 @@ interface PVDataSelectProps<
   getOptionLabelKey?: Extract<keyof TOption, string>;
   valueKey?: Extract<keyof TOption, string>;
   rules?: RegisterOptions<TF, TN>;
-  defaultValue?: (string | number)[];
+  defaultValue?: (string | number)[] | string | number;
   width?: number | string;
+  multiple?: boolean;
 }
 
 export default function PVDataSelect<
@@ -56,6 +57,7 @@ export default function PVDataSelect<
   rules,
   defaultValue,
   width,
+  multiple = true, // Default to true for backward compatibility
 }: PVDataSelectProps<TF, TN, TOption>) {
   const { t } = useTranslation();
   const apiService = useApiService();
@@ -72,46 +74,62 @@ export default function PVDataSelect<
       name={name}
       control={control}
       rules={rules}
-      defaultValue={(defaultValue || []) as PathValue<TF, TN>}
+      defaultValue={
+        (multiple
+          ? (defaultValue as (string | number)[]) || []
+          : (defaultValue as string | number) || '') as PathValue<TF, TN>
+      }
       render={({ field, fieldState }) => {
         const selectedOptions = useMemo(() => {
-          const valueSet = new Set<string>(
-            (field.value || []).map((val: Option | string | number) => {
-              if (typeof val === 'object' && val !== null && valueKey in val) {
-                return String(val[valueKey]);
-              }
-              return String(val);
-            }),
-          );
-          const filteredOptions = options.filter((option) => {
-            const id = String(option[valueKey]);
-            return valueSet.has(id);
-          });
-          return filteredOptions;
-        }, [options, field.value, valueKey]);
+          if (multiple) {
+            const valueSet = new Set<string>(
+              (field.value || []).map((val: Option | string | number) => {
+                if (typeof val === 'object' && val !== null && valueKey in val) {
+                  return String(val[valueKey]);
+                }
+                return String(val);
+              }),
+            );
+            return options.filter((option) => {
+              const id = String(option[valueKey]);
+              return valueSet.has(id);
+            });
+          }
+          // Single selection
+          const value = String(field.value || '');
+          return options.filter((option) => String(option[valueKey]) === value);
+        }, [options, field.value, valueKey, multiple]);
 
         const allSelected = options.length > 0 && selectedOptions.length === options.length;
 
         return (
           <FormControl sx={{ width }}>
             <Autocomplete
-              multiple
+              multiple={multiple}
               options={options}
-              value={selectedOptions}
+              value={multiple ? selectedOptions : selectedOptions[0] || null}
               loading={loading}
               disabled={loading || !!error}
-              disableCloseOnSelect
-              filterSelectedOptions
+              disableCloseOnSelect={multiple} // Only disable close on select for multiple
+              filterSelectedOptions={multiple} // Only filter selected options for multiple
               getOptionLabel={(option) => String(option[getOptionLabelKey])}
               onChange={(_, newValue) => {
-                const newIds = newValue.map((option) => option[valueKey]);
-                field.onChange(newIds);
+                if (multiple) {
+                  const newIds = (newValue as TOption[]).map((option) => option[valueKey]);
+                  field.onChange(newIds);
+                } else {
+                  // Single selection
+                  field.onChange((newValue as TOption | null)?.[valueKey] || '');
+                }
               }}
               isOptionEqualToValue={(option, value) => {
+                if (!value) return false; // Handle null/undefined value for single select
                 const isEqual = String(option[valueKey]) === String(value[valueKey]);
                 return isEqual;
               }}
-              noOptionsText={allSelected ? t('common.allSelected') : t('common.noOptions')}
+              noOptionsText={
+                multiple && allSelected ? t('common.allSelected') : t('common.noOptions')
+              }
               renderInput={(params) => (
                 <TextField
                   // eslint-disable-next-line react/jsx-props-no-spreading
@@ -150,4 +168,5 @@ PVDataSelect.defaultProps = {
   rules: undefined,
   defaultValue: undefined,
   width: '100%',
+  multiple: true,
 };

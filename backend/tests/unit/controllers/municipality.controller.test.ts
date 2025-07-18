@@ -1,6 +1,6 @@
 import { FastifyReply, FastifyRequest } from 'fastify';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
-import { updateAsset } from '../../../src/controllers/asset.controller';
+import { Transaction } from 'sequelize';
 import {
   deleteMunicipalityById,
   getAllMunicipalities,
@@ -60,10 +60,10 @@ vi.mock('../../../src/models/municipality.model', () => ({
   },
 }));
 
-const mockTransaction = {
+const mockTransaction: Transaction = {
   commit: vi.fn(),
   rollback: vi.fn(),
-};
+} as unknown as Transaction;
 
 beforeEach(() => {
   vi.resetAllMocks();
@@ -232,13 +232,23 @@ describe('municipalityController', () => {
     ];
 
     vi.mocked(listMunicipalities).mockResolvedValue(mockMunicipalities);
+    vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+      roles: ['Admin'],
+    });
 
     const reply = {
       status: vi.fn().mockReturnThis(),
       send: vi.fn(),
     } as any;
 
-    await getAllMunicipalities({ query: {} } as any, reply);
+    const request = {
+      query: {},
+      cookies: {
+        access_token: fakeToken,
+      },
+    } as any;
+
+    await getAllMunicipalities(request, reply);
 
     const result = mockMunicipalities.map((m) => ({
       id: m.dataValues.id,
@@ -311,12 +321,18 @@ describe('municipalityController', () => {
 
     const request: MunicipalityParams = {
       params: { id: '550e8400-e29b-41d4-a716-446655440000' },
+      cookies: {
+        access_token: fakeToken,
+      },
     } as any;
 
     const reply = {
       status: vi.fn().mockReturnThis(),
       send: vi.fn(),
     } as any;
+    vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+      roles: ['Admin'],
+    });
 
     vi.mocked(findMunicipalityById).mockResolvedValue(mockMunicipality);
 
@@ -395,19 +411,6 @@ describe('municipalityController', () => {
   });
 
   test('should return status 204 if delete the municipality', async () => {
-    const mockMunicipality = {
-      dataValues: {
-        id: '550e8400-e29b-41d4-a716-446655440000',
-        name: 'Test Municipality',
-        region: 'Test Region',
-        minLatitude: 10,
-        minLongitude: 20,
-        maxLatitude: 30,
-        maxLongitude: 40,
-        dataSources: [{ id: 'Source1' }, { id: 'Source2' }],
-      },
-    };
-
     const request = {
       params: { id: '550e8400-e29b-41d4-a716-446655440000' },
       cookies: {
@@ -429,9 +432,8 @@ describe('municipalityController', () => {
     vi.mocked(authProvider.getUserInfo).mockResolvedValue({
       userInfo: { sub: 'user-id-123' },
     });
-    vi.mocked(updateAsset).mockResolvedValue(undefined);
 
-    vi.mocked(deleteMunicipality).mockResolvedValue(mockMunicipality);
+    vi.mocked(deleteMunicipality).mockResolvedValue(true);
 
     await deleteMunicipalityById(request, reply);
 
@@ -476,7 +478,7 @@ describe('municipalityController', () => {
       userInfo: { sub: 'user-id-123' },
     });
 
-    vi.mocked(deleteMunicipality).mockResolvedValue(null);
+    vi.mocked(deleteMunicipality).mockResolvedValue(false);
 
     await deleteMunicipalityById(request, reply);
 
@@ -564,7 +566,6 @@ describe('municipalityController', () => {
     vi.mocked(authProvider.getUserInfo).mockResolvedValue({
       userInfo: { sub: 'user-id-123' },
     });
-    vi.mocked(updateAsset).mockResolvedValue(undefined);
 
     await updateMunicipalityById(request, reply);
 
@@ -674,7 +675,6 @@ describe('municipalityController', () => {
     vi.mocked(authProvider.getUserInfo).mockResolvedValue({
       userInfo: { sub: 'user-id-123' },
     });
-    vi.mocked(updateAsset).mockResolvedValue(undefined);
 
     await updateMunicipalityById(request, reply);
 
@@ -719,7 +719,6 @@ describe('municipalityController', () => {
     vi.mocked(authProvider.getUserInfo).mockResolvedValue({
       userInfo: { sub: 'user-id-123' },
     });
-    vi.mocked(updateAsset).mockResolvedValue(undefined);
 
     await updateMunicipalityById(request, reply);
 

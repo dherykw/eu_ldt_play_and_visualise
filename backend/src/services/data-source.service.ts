@@ -18,6 +18,11 @@ import {
 } from '../utils/assetHelper.js';
 import { buildQuery } from '../utils/buildQueryFilter.js';
 import { insertAsset, updateAssetWithLineage } from './asset.service.js';
+import {
+  toDataSourceResponse,
+  toDataSourceTechnicianResponse,
+} from '../utils/datasources.mapper.js';
+import { Roles } from '../types/roles.enum.js';
 
 export async function createDataSourceService(
   body: any,
@@ -111,7 +116,7 @@ export async function createDataSourceService(
   };
 }
 
-export async function listDataSourcesService(params: any) {
+export async function listDataSourcesService(params: any, token: any) {
   const filter = buildQuery(params, DataSource);
   const dataSources = await DataSource.findAll({
     where: filter,
@@ -125,6 +130,16 @@ export async function listDataSourcesService(params: any) {
     ],
   });
 
+  const { roles } = await authProvider.getUserInfo(token);
+
+  if (roles.includes(Roles.TECHNICIAN)) {
+    return Promise.all(
+      dataSources.map(async (ds) => {
+        return toDataSourceTechnicianResponse(ds);
+      })
+    );
+  }
+
   return Promise.all(
     dataSources.map(async (ds) => {
       const { id } = ds.dataValues;
@@ -135,27 +150,15 @@ export async function listDataSourcesService(params: any) {
         where: { datasource_id: id },
       });
 
-      return {
-        id,
-        name: ds.dataValues.name,
-        sourceConfiguration: {
-          type: sourceConfig?.source_type_id as SourceType,
-          url: sourceConfig?.url ?? '',
-        },
-        securityConfiguration: {
-          type: securityConfig?.security_type_id as SecurityType,
-          authServer: securityConfig?.auth_server ?? '',
-          clientId: securityConfig?.client_id ?? '',
-          clientSecret: securityConfig?.client_secret ?? '',
-        },
-        municipalities: ds.dataValues.Municipalities || [],
-        dataLayers: ds.dataValues.DataLayers || [],
-      };
+      return toDataSourceResponse(ds, sourceConfig, securityConfig);
     })
   );
 }
 
-export async function getDataSourceByIdService(dataSourceId: string) {
+export async function getDataSourceByIdService(
+  dataSourceId: string,
+  token: any
+) {
   if (!dataSourceId) {
     throw new Error('dataSourceId is required');
   }
@@ -182,22 +185,13 @@ export async function getDataSourceByIdService(dataSourceId: string) {
     where: { datasource_id: dataSource.dataValues.id },
   });
 
-  return {
-    id: dataSource.dataValues.id,
-    name: dataSource.dataValues.name,
-    sourceConfiguration: {
-      type: sourceConfig?.source_type_id as SourceType,
-      url: sourceConfig?.url ?? '',
-    },
-    securityConfiguration: {
-      type: securityConfig?.security_type_id as SecurityType,
-      authServer: securityConfig?.auth_server ?? '',
-      clientId: securityConfig?.client_id ?? '',
-      clientSecret: securityConfig?.client_secret ?? '',
-    },
-    municipalities: dataSource.dataValues.Municipalities || [],
-    dataLayers: dataSource.dataValues.DataLayers || [],
-  };
+  const { roles } = await authProvider.getUserInfo(token);
+
+  if (roles.includes(Roles.TECHNICIAN)) {
+    return toDataSourceTechnicianResponse(dataSource);
+  }
+
+  return toDataSourceResponse(dataSource, sourceConfig, securityConfig);
 }
 
 export async function deleteDataSourceService(
@@ -336,5 +330,5 @@ export async function updateDataSourceService(
     transaction
   );
 
-  return getDataSourceByIdService(dataSourceId);
+  return getDataSourceByIdService(dataSourceId, token);
 }

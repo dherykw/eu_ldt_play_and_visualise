@@ -1,0 +1,108 @@
+import { describe, it, expect, vi, afterEach } from 'vitest';
+import { DataTypes } from 'sequelize';
+import { Report } from '../../../src/models/report.model';
+
+vi.mock('../../../src/models/base.model.js', () => {
+  class MockBaseModel {
+    static init() {}
+
+    static associate() {}
+
+    static belongsToMany() {}
+
+    static hasMany() {}
+
+    static belongsTo() {}
+  }
+  return {
+    BaseModel: MockBaseModel,
+  };
+});
+
+describe('Report Model', () => {
+  const mockSequelize: any = {
+    define: vi.fn(),
+  };
+
+  const initSpy = vi.spyOn(Report, 'init');
+  const belongsToSpy = vi.spyOn(Report, 'belongsTo');
+
+  afterEach(() => {
+    vi.clearAllMocks();
+  });
+
+  describe('initialize', () => {
+    it('should call init with the correct attributes and options', () => {
+      Report.initialize(mockSequelize);
+
+      expect(initSpy).toHaveBeenCalledOnce();
+
+      const expectedAttributes = {
+        id: {
+          type: DataTypes.UUID,
+          primaryKey: true,
+          defaultValue: DataTypes.UUIDV4,
+        },
+        name: {
+          type: DataTypes.STRING,
+          allowNull: false,
+        },
+        map_id: {
+          type: DataTypes.UUID,
+          allowNull: false,
+        },
+        content: {
+          type: DataTypes.JSONB,
+          allowNull: false,
+        },
+        owner_id: {
+          type: DataTypes.UUID,
+          allowNull: false,
+        },
+        configuration: {
+          type: DataTypes.JSONB,
+          allowNull: false,
+        },
+        createdAt: {
+          type: DataTypes.DATE,
+          allowNull: false,
+          defaultValue: DataTypes.NOW,
+        },
+        updatedAt: {
+          type: DataTypes.DATE,
+          allowNull: false,
+          defaultValue: DataTypes.NOW,
+        },
+      };
+
+      const expectedOptions = {
+        sequelize: mockSequelize,
+        tableName: 'report',
+        timestamps: false,
+      };
+
+      expect(initSpy).toHaveBeenCalledWith(expectedAttributes, expectedOptions);
+    });
+  });
+
+  describe('associate', () => {
+    it('should configure associations correctly', () => {
+      const mockModels = {
+        Map: 'MockMapModel',
+        UserMunicipality: 'MockUserMunicipalityModel',
+      };
+
+      Report.associate(mockModels);
+
+      expect(belongsToSpy).toHaveBeenCalledTimes(2);
+      expect(belongsToSpy).toHaveBeenCalledWith(mockModels.Map, {
+        foreignKey: 'map_id',
+        as: 'map',
+      });
+      expect(belongsToSpy).toHaveBeenCalledWith(mockModels.UserMunicipality, {
+        foreignKey: 'owner_id',
+        targetKey: 'user_id',
+      });
+    });
+  });
+});

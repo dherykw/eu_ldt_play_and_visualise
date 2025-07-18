@@ -1,0 +1,87 @@
+import { describe, it, expect, vi, afterEach } from 'vitest';
+import SequelizePkg from 'sequelize';
+import { DataSource } from '../../../src/models/dataSource.model';
+
+const { DataTypes } = SequelizePkg;
+
+vi.mock('../../../src/models/base.model.js', () => {
+  class MockBaseModel {
+    static init() {}
+
+    static associate() {}
+
+    static belongsToMany() {}
+
+    static hasMany() {}
+  }
+  return {
+    BaseModel: MockBaseModel,
+  };
+});
+
+describe('DataSource Model', () => {
+  const mockSequelize: any = {
+    define: vi.fn(),
+  };
+
+  const initSpy = vi.spyOn(DataSource, 'init');
+  const belongsToManySpy = vi.spyOn(DataSource, 'belongsToMany');
+  const hasManySpy = vi.spyOn(DataSource, 'hasMany');
+
+  afterEach(() => {
+    vi.clearAllMocks();
+  });
+
+  describe('initialize', () => {
+    it('debería llamar a init con los atributos y opciones correctas', () => {
+      DataSource.initialize(mockSequelize);
+
+      expect(initSpy).toHaveBeenCalledOnce();
+
+      const expectedAttributes = {
+        id: {
+          type: DataTypes.UUID,
+          primaryKey: true,
+          defaultValue: DataTypes.UUIDV4,
+        },
+        name: {
+          type: DataTypes.STRING,
+          allowNull: false,
+        },
+      };
+
+      const expectedOptions = {
+        sequelize: mockSequelize,
+        tableName: 'datasource',
+        timestamps: false,
+      };
+
+      expect(initSpy).toHaveBeenCalledWith(expectedAttributes, expectedOptions);
+    });
+  });
+
+  describe('associate', () => {
+    it('debería configurar las asociaciones correctamente', () => {
+      const mockModels = {
+        Municipality: 'MockMunicipalityModel',
+        DataLayer: 'MockDataLayerModel',
+      };
+
+      DataSource.associate(mockModels);
+
+      expect(belongsToManySpy).toHaveBeenCalledOnce();
+      expect(belongsToManySpy).toHaveBeenCalledWith(mockModels.Municipality, {
+        through: 'municipality_datasource',
+        foreignKey: 'datasource_id',
+        otherKey: 'municipality_id',
+        timestamps: false,
+      });
+
+      expect(hasManySpy).toHaveBeenCalledOnce();
+      expect(hasManySpy).toHaveBeenCalledWith(mockModels.DataLayer, {
+        foreignKey: 'datasource_id',
+        sourceKey: 'id',
+      });
+    });
+  });
+});

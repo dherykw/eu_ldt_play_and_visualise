@@ -129,6 +129,7 @@ export class CommonPage {
   }
 
   async setFilterWith(name: string) {
+    await this.page.waitForLoadState("networkidle");
     if (!(await this.filterContainer.isVisible())) await this.filterButton.click();
     await this.filterContainer.getByRole("textbox", { name: "Search" })
       .fill(name);

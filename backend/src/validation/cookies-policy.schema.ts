@@ -1,19 +1,45 @@
+import { dataLayerItemSchema } from '@schemas/dataLayer.schema';
+
+export const errorResponseSchema = {
+  type: 'object',
+  properties: {
+    error: { type: 'string' },
+    details: { type: 'string' },
+    message: { type: 'string' },
+  },
+  required: ['error'],
+};
+
+export const CookiePolicyItemSchema = {
+  type: 'object',
+  properties: {
+    data: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: {
+          id: { type: 'string', format: 'uuid' },
+          user_id: { type: 'string' },
+          cookie_id: { type: 'string' },
+          acceptance_datetime: { type: 'string', format: 'date-time' },
+        },
+      },
+    },
+  },
+  required: ['cookie_id', 'acceptance_datetime'],
+};
+
 export const CreateUserCookiesPolicySchema = {
   tags: ['Cookies Policy'],
   summary: 'Saves the cookie policies accepted by the user',
   description:
-    'This endpoint saves multiple cookie policies accepted by the user',
+    'Creates a new cookie policy for a user. This endpoint is used to record the cookies accepted by the user.',
   body: {
     type: 'array',
     items: {
       type: 'object',
-      required: ['user_id', 'acceptance_datetime', 'cookie_id'],
+      required: ['acceptance_datetime', 'cookie_id'],
       properties: {
-        user_id: {
-          type: 'string',
-          minLength: 1,
-          description: 'User ID',
-        },
         cookie_id: {
           type: 'string',
           description: 'Cookie ID',
@@ -29,47 +55,19 @@ export const CreateUserCookiesPolicySchema = {
   },
   response: {
     200: {
-      description: 'Successful response',
-      type: 'object',
-      properties: {
-        message: {
-          type: 'string',
-          example: 'Cookie policies created successfully',
-        },
-        data: {
-          type: 'array',
-          items: {
-            type: 'object',
-            properties: {
-              id: { type: 'string' },
-              user_id: { type: 'string' },
-              cookie_id: { type: 'string' },
-              acceptance_datetime: { type: 'string', format: 'date-time' },
-            },
-          },
-        },
-      },
+      type: 'array',
+      items: CookiePolicyItemSchema,
     },
-    400: {
-      description: 'Bad Request',
-      type: 'object',
-      properties: {
-        statusCode: { type: 'integer', example: 400 },
-        error: { type: 'string', example: 'Bad Request' },
-        message: {
-          type: 'string',
-          example: 'body must be array of objects with required properties',
-        },
-      },
-    },
+    400: errorResponseSchema,
+    500: errorResponseSchema,
   },
 };
 
 export const GetUserCookiesPolicySchema = {
   tags: ['Cookies Policy'],
-  summary: 'Retrieve the cookie policy for a specific user',
+  summary: 'Retrieve the cookie policy (cookies accepted) for a specific user',
   description:
-    'This endpoint retrieves the cookie policy accepted by a specific user based on their userId. If the user is not found, a 404 error is returned. Else, a 200 response is returned with user cookiePolicy data.',
+    'This endpoint retrieves the cookie policy accepted by a specific user based on their userId.',
   params: {
     type: 'object',
     properties: {
@@ -79,20 +77,10 @@ export const GetUserCookiesPolicySchema = {
   },
   response: {
     200: {
-      type: 'object',
-      properties: {
-        message: { type: 'string' },
-        data: {
-          type: 'object',
-          properties: {
-            id: { type: 'string' },
-            user_id: { type: 'string' },
-            cookie_id: { type: 'string' },
-            acceptance_datetime: { type: 'string', format: 'date-time' },
-          },
-          required: ['user_id', 'cookie_id', 'acceptance_datetime'],
-        },
-      },
+      type: 'array',
+      items: dataLayerItemSchema,
     },
+    400: errorResponseSchema,
+    500: errorResponseSchema,
   },
 };

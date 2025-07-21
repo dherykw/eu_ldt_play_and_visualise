@@ -1,5 +1,8 @@
 import { FastifyInstance } from 'fastify';
-import { CookiesPolicyController } from '../controllers/cookies-policy.controller.js';
+import {
+  createUserCookiesPolicy,
+  findCookiePolicyByUserId,
+} from '../controllers/cookies-policy.controller.js';
 import {
   CreateUserCookiesPolicySchema,
   GetUserCookiesPolicySchema,
@@ -7,18 +10,18 @@ import {
 
 export async function CookiesPolicyRoutes(server: FastifyInstance) {
   server.post(
-    '/users/cookiePolicy',
+    '/cookies/cookiePolicy',
     {
       schema: CreateUserCookiesPolicySchema,
     },
-    CookiesPolicyController.createUserCookiesPolicy
+    createUserCookiesPolicy
   );
 
   server.get(
-    '/users/cookiePolicy/:userId',
+    '/cookies/cookiePolicy/:userId',
     {
       schema: GetUserCookiesPolicySchema,
     },
-    CookiesPolicyController.getUserCookiesPolicy
+    findCookiePolicyByUserId
   );
 }

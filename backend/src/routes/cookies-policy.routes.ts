@@ -3,23 +3,31 @@ import {
   createUserCookiesPolicy,
   findCookiePolicyByUserId,
 } from '../controllers/cookies-policy.controller.js';
+import { CookiePolicyRoute } from '../types/cookie.types.js';
+import { Roles } from '../types/roles.enum.js';
 import {
   CreateUserCookiesPolicySchema,
   GetUserCookiesPolicySchema,
 } from '../validation/cookies-policy.schema.js';
 
 export async function CookiesPolicyRoutes(server: FastifyInstance) {
-  server.post(
+  server.post<CookiePolicyRoute>(
     '/cookies/cookiePolicy',
     {
+      preHandler: [
+        server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN, Roles.USER]),
+      ],
       schema: CreateUserCookiesPolicySchema,
     },
     createUserCookiesPolicy
   );
 
-  server.get(
+  server.get<CookiePolicyRoute>(
     '/cookies/cookiePolicy/:userId',
     {
+      preHandler: [
+        server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN, Roles.USER]),
+      ],
       schema: GetUserCookiesPolicySchema,
     },
     findCookiePolicyByUserId

@@ -1,12 +1,13 @@
 import SequelizePkg, { Optional } from 'sequelize';
 import { BaseModel } from './base.model.js';
+import { DataLayerConfiguration } from '../types/dataLayer.types.js';
 
 const { DataTypes } = SequelizePkg;
 
 interface MapPlotAttributes {
   map_id: string;
   plot_id: string;
-  display_order: number;
+  configuration: DataLayerConfiguration;
 }
 
 interface MapPlotCreationAttributes
@@ -20,7 +21,7 @@ export class MapPlot
 
   public plot_id!: string;
 
-  public display_order!: number;
+  public configuration!: DataLayerConfiguration;
 
   static initialize(sequelize: SequelizePkg.Sequelize) {
     MapPlot.init(
@@ -35,8 +36,8 @@ export class MapPlot
           primaryKey: true,
           allowNull: false,
         },
-        display_order: {
-          type: DataTypes.INTEGER,
+        configuration: {
+          type: DataTypes.JSONB,
           allowNull: false,
         },
       },

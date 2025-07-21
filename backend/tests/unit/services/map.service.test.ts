@@ -3,6 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DataLayer } from '../../../src/models/dataLayer.model';
 import { Map } from '../../../src/models/map.model';
 import { Plot } from '../../../src/models/plot.model';
+import { MapDatalayer } from '../../../src/models/mapDatalayer.model';
+import { MapPlot } from '../../../src/models/mapPlot.model';
 import {
   insertAsset,
   updateAssetWithLineage,
@@ -45,6 +47,18 @@ vi.mock('../../../src/models/plot.model', () => ({
 vi.mock('../../../src/models/dataLayer.model', () => ({
   DataLayer: {
     findAll: vi.fn(),
+  },
+}));
+
+vi.mock('../../../src/models/mapDatalayer.model', () => ({
+  MapDatalayer: {
+    bulkCreate: vi.fn(),
+  },
+}));
+
+vi.mock('../../../src/models/mapPlot.model', () => ({
+  MapPlot: {
+    bulkCreate: vi.fn(),
   },
 }));
 
@@ -136,11 +150,9 @@ describe('map.service', () => {
           ],
         },
         reload: vi.fn(),
-        setPlots: vi.fn().mockResolvedValue(undefined),
-        setDataLayers: vi.fn().mockResolvedValue(undefined),
       };
-      const mockPlots = [{ id: 'plot1' }];
-      const mockDataLayers = [{ id: 'lay1' }];
+      const mockPlots = [{ dataValues: { id: 'plot1' } }];
+      const mockDataLayers = [{ dataValues: { id: 'lay1' } }];
       const mockAssetBody = {
         name: 'TestMap',
         type: AssetsType.MAP,
@@ -167,6 +179,8 @@ describe('map.service', () => {
       vi.mocked(Map.create).mockResolvedValue(mockMap);
       vi.mocked(Plot.findAll).mockResolvedValue(mockPlots);
       vi.mocked(DataLayer.findAll).mockResolvedValue(mockDataLayers);
+      vi.mocked(MapDatalayer.bulkCreate).mockResolvedValue(undefined);
+      vi.mocked(MapPlot.bulkCreate).mockResolvedValue(undefined);
       mockMap.reload.mockResolvedValue(mockMap);
       vi.mocked(createAssetHandler).mockResolvedValue(mockAssetBody);
       vi.mocked(insertAsset).mockResolvedValue(undefined);
@@ -189,8 +203,6 @@ describe('map.service', () => {
       expect(DataLayer.findAll).toHaveBeenCalledWith({
         where: { id: { [Op.in]: ['lay1'] } },
       });
-      expect(mockMap.setPlots).toHaveBeenCalledWith(mockPlots);
-      expect(mockMap.setDataLayers).toHaveBeenCalledWith(mockDataLayers);
       expect(createAssetHandler).toHaveBeenCalledWith(
         mockBody,
         relationAsset,

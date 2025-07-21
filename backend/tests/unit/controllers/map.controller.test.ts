@@ -337,7 +337,7 @@ describe('map.controller', () => {
       expect(getMapByIdService).toHaveBeenCalledWith(
         '123e4567-e89b-12d3-a456-426614174000'
       );
-      expect(mockReply.status).toHaveBeenCalledWith(404);
+      expect(mockReply.status).toHaveBeenCalledWith(400);
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'map not found',
       });
@@ -402,7 +402,7 @@ describe('map.controller', () => {
         '123e4567-e89b-12d3-a456-426614174000',
         { sub: '123e4567-e89b-12d3-a456-426614175000' }
       );
-      expect(mockReply.status).toHaveBeenCalledWith(404);
+      expect(mockReply.status).toHaveBeenCalledWith(400);
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'map not found',
       });
@@ -738,7 +738,7 @@ describe('map.controller', () => {
         { sub: '123e4567-e89b-12d3-a456-426614175000' },
         mockTransaction
       );
-      expect(mockReply.status).toHaveBeenCalledWith(404);
+      expect(mockReply.status).toHaveBeenCalledWith(400);
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Map not found',
       });

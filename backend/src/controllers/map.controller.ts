@@ -60,7 +60,7 @@ export const getMapById = async (
 
     if (!map) {
       return res
-        .status(HTTP_CONSTANTS.HTTP_STATUS_NOT_FOUND)
+        .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
         .send({ error: 'map not found' });
     }
 
@@ -136,7 +136,7 @@ export const updateMap = async (
 
     if (!updatedMap) {
       await t!.rollback();
-      return res.status(HTTP_CONSTANTS.HTTP_STATUS_NOT_FOUND).send({
+      return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
         error: 'Map not found',
       });
     }
@@ -175,7 +175,7 @@ export const deleteMap = async (
 
     if (!result) {
       return res
-        .status(HTTP_CONSTANTS.HTTP_STATUS_NOT_FOUND)
+        .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
         .send({ error: 'map not found' });
     }
 

@@ -17,12 +17,13 @@ import {
 } from '@controllers/map.controller.js';
 import { FilterRoute } from '../types/filter.type.js';
 import { MapRoute } from '../types/map.types.js';
+import { Roles } from '../types/roles.enum.js';
 
 export async function mapRoutes(server: FastifyInstance) {
   server.post<MapRoute>(
     '/maps',
     {
-      preHandler: [server.authorizeRoles(['Technician', 'Admin'])],
+      preHandler: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
       schema: createMapSchema,
     },
     createMap
@@ -31,7 +32,7 @@ export async function mapRoutes(server: FastifyInstance) {
   server.get<MapRoute>(
     '/maps/:mapId',
     {
-      preHandler: [server.authorizeRoles(['Technician', 'Admin'])],
+      preHandler: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
       schema: getMapByIdSchema,
     },
     getMapById
@@ -40,7 +41,7 @@ export async function mapRoutes(server: FastifyInstance) {
   server.get<FilterRoute>(
     '/maps',
     {
-      preHandler: [server.authorizeRoles(['Technician', 'Admin'])],
+      preHandler: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
       schema: listMapSchema,
     },
     listMaps
@@ -49,7 +50,7 @@ export async function mapRoutes(server: FastifyInstance) {
   server.put<MapRoute>(
     '/maps/:mapId',
     {
-      preHandler: [server.authorizeRoles(['Technician', 'Admin'])],
+      preHandler: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
       schema: updateMapSchema,
     },
     updateMap
@@ -58,7 +59,7 @@ export async function mapRoutes(server: FastifyInstance) {
   server.delete<MapRoute>(
     '/maps/:mapId',
     {
-      preHandler: [server.authorizeRoles(['Technician', 'Admin'])],
+      preHandler: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
       schema: deleteMapSchema,
     },
     deleteMap
@@ -67,7 +68,7 @@ export async function mapRoutes(server: FastifyInstance) {
   server.get<{ Params: { name: string } }>(
     '/maps/name/:name',
     {
-      preHandler: [server.authorizeRoles(['Technician', 'Admin'])],
+      preHandler: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
       schema: getMapByNameSchema,
     },
     getMapByName

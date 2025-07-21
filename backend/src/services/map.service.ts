@@ -2,16 +2,14 @@ import { Map } from '@models/map.model.js';
 import { col, fn, Op, where } from 'sequelize';
 import { DataLayer } from '@models/dataLayer.model.js';
 import { Plot } from '@models/plot.model.js';
+import { MapDatalayer } from '@models/mapDatalayer.model.js';
+import { MapPlot } from '@models/mapPlot.model.js';
 import {
   AssetsType,
   RelationConfig,
   RelationType,
 } from '../types/asset.type.js';
-import {
-  MapBody,
-  MapLayersPlots,
-  MapWithDataLayerPlot,
-} from '../types/map.types.js';
+import { MapBody, MapWithDataLayerPlot } from '../types/map.types.js';
 import {
   createAssetHandler,
   deleteAssetHandler,
@@ -37,23 +35,49 @@ export async function createMapService(body: MapBody, userId: string) {
     );
 
     if (body.layers.length > 0) {
-      const layerIds: string[] = body.layers.map((layer: MapLayersPlots) =>
-        layer.id.trim()
-      );
-      const datalayerInstances = await DataLayer.findAll({
+      const layerIds: string[] = body.layers.map((layer) => layer.id.trim());
+
+      const existingDataLayers = await DataLayer.findAll({
         where: { id: { [Op.in]: layerIds } },
       });
-      await map.setDataLayers(datalayerInstances);
+
+      const validLayerIds = new Set(
+        existingDataLayers.map((dl) => dl.dataValues.id)
+      );
+
+      const mapDataLayerEntries = body.layers
+        .filter((layer) => validLayerIds.has(layer.id.trim()))
+        .map((layer) => ({
+          map_id: map.dataValues.id,
+          datalayer_id: layer.id.trim(),
+          configuration: layer.configuration,
+        }));
+
+      if (mapDataLayerEntries.length > 0) {
+        await MapDatalayer.bulkCreate(mapDataLayerEntries, { transaction });
+      }
     }
 
     if (body.plots.length > 0) {
-      const plotIds: string[] = body.plots.map((plot: MapLayersPlots) =>
-        plot.id.trim()
-      );
-      const plotInstances = await Plot.findAll({
+      const plotIds: string[] = body.plots.map((plot) => plot.id.trim());
+
+      const existingPlots = await Plot.findAll({
         where: { id: { [Op.in]: plotIds } },
       });
-      await map.setPlots(plotInstances);
+
+      const validPlotIds = new Set(existingPlots.map((plot) => plot.id));
+
+      const mapPlotEntries = body.plots
+        .filter((plot) => validPlotIds.has(plot.id.trim()))
+        .map((plot) => ({
+          map_id: map.id,
+          plot_id: plot.id.trim(),
+          configuration: plot.configuration,
+        }));
+
+      if (mapPlotEntries.length > 0) {
+        await MapPlot.bulkCreate(mapPlotEntries, { transaction });
+      }
     }
 
     const relationConfigs: RelationConfig[] = [
@@ -136,7 +160,7 @@ export function buildUpdateData(body: MapBody): Partial<Map> {
   const updateData: Partial<Map> = {};
 
   if (body.name) updateData.name = body.name;
-  if (body.scope) updateData.scope = body.scope;
+  if (body.scope) updateData.scope_type = body.scope;
   if (body.description) updateData.description = body.description;
   if (body.data) updateData.data = body.data;
 

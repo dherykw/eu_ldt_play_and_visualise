@@ -48,6 +48,10 @@ describe('MapDatalayer Model', () => {
           primaryKey: true,
           allowNull: false,
         },
+        configuration: {
+          type: DataTypes.JSONB,
+          allowNull: false,
+        },
       };
 
       const expectedOptions = {

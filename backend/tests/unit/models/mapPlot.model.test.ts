@@ -48,8 +48,8 @@ describe('MapPlot Model', () => {
           primaryKey: true,
           allowNull: false,
         },
-        display_order: {
-          type: DataTypes.INTEGER,
+        configuration: {
+          type: DataTypes.JSONB,
           allowNull: false,
         },
       };

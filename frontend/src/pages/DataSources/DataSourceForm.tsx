@@ -205,7 +205,7 @@ function DataSourceForm({
               }}
             />
           </Box>
-          <Box sx={{ flex: '1 1 48%', maxWidth: '402px' }}>
+          <Box sx={{ flexGrow: 1, maxWidth: '1024px' }}>
             <PVTextField
               name="sourceConfiguration.url"
               control={control as Control<DataSourceFormData>}
@@ -222,7 +222,7 @@ function DataSourceForm({
               }}
             />
           </Box>
-          <Box sx={{ flex: '1 1 100%', maxWidth: '816px' }}>
+          <Box sx={{ flex: '1 1 100%' }}>
             <KeyValueArrayField
               name="sourceConfiguration.headers"
               control={control as Control<DataSourceFormData>}
@@ -294,7 +294,7 @@ function DataSourceForm({
             </>
           )}
         </Box>
-        <Box sx={{ flex: '1 1 100%', maxWidth: '816px', paddingLeft: '16px' }}>
+        <Box sx={{ flex: '1 1 100%', paddingLeft: '16px' }}>
           <KeyValueArrayField
             name="securityConfiguration.headers"
             control={control as Control<DataSourceFormData>}

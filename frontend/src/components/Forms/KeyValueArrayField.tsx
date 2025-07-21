@@ -88,7 +88,7 @@ function KeyValueArrayField<TFormValues extends FieldValues, TName extends Array
                   onBlur={onBlur}
                   value={value}
                   inputRef={ref}
-                  sx={{ flex: '1 1 60%' }}
+                  fullWidth
                   slotProps={{
                     input: { className: 'input-style' },
                     inputLabel: { shrink: true },

@@ -1050,9 +1050,9 @@ describe('data-source.service', () => {
           sourceConfiguration: { type: undefined, url: '', headers: [] },
           securityConfiguration: {
             type: undefined,
-            authServer: '',
-            clientId: '',
-            clientSecret: '',
+            authServer: null,
+            clientId: null,
+            clientSecret: null,
             headers: [],
           },
           municipalities: [],
@@ -1620,7 +1620,10 @@ describe('data-source.service', () => {
 
     it('should update name if provided in body', async () => {
       const dataSourceId = 'test-id';
-      const body = { name: 'Updated Name' };
+      const body = {
+        name: 'Updated Name',
+        securityConfiguration: { type: SecurityType.OTHER },
+      };
       const mockDataSource = {
         dataValues: { id: dataSourceId, name: body.name },
       };
@@ -1638,10 +1641,10 @@ describe('data-source.service', () => {
         name: 'Updated Name',
         sourceConfiguration: { type: undefined, url: '', headers: [] },
         securityConfiguration: {
-          type: undefined,
-          authServer: '',
-          clientId: '',
-          clientSecret: '',
+          type: SecurityType.OTHER,
+          authServer: null,
+          clientId: null,
+          clientSecret: null,
           headers: [],
         },
         municipalities: [],
@@ -1650,6 +1653,14 @@ describe('data-source.service', () => {
 
       vi.mocked(DataSource.findByPk).mockResolvedValue(mockDataSource as any);
       vi.mocked(DataSource.update).mockResolvedValue([1]);
+      vi.mocked(SourceConfiguration.findOne).mockResolvedValue(null);
+      vi.mocked(SecurityConfiguration.findOne).mockResolvedValue({
+        security_type_id: SecurityType.OTHER,
+        auth_server: null,
+        client_id: null,
+        client_secret: null,
+        headers: [],
+      } as any);
       vi.mocked(authProvider.getUserInfo).mockResolvedValue({
         userInfo: { sub: 'user-id-123' },
         roles: [Roles.ADMIN],
@@ -1690,7 +1701,10 @@ describe('data-source.service', () => {
 
     it('should return the updated data source from getDataSourceByIdService', async () => {
       const dataSourceId = 'test-id';
-      const body = { name: 'Updated Name' };
+      const body = {
+        name: 'Updated Name',
+        securityConfiguration: { type: SecurityType.OTHER },
+      };
       const mockDataSource = {
         dataValues: { id: dataSourceId, name: body.name },
       };
@@ -1708,10 +1722,10 @@ describe('data-source.service', () => {
         name: 'Updated Name',
         sourceConfiguration: { type: undefined, url: '', headers: [] },
         securityConfiguration: {
-          type: undefined,
-          authServer: '',
-          clientId: '',
-          clientSecret: '',
+          type: SecurityType.OTHER,
+          authServer: null,
+          clientId: null,
+          clientSecret: null,
           headers: [],
         },
         municipalities: [],
@@ -1720,6 +1734,14 @@ describe('data-source.service', () => {
 
       vi.mocked(DataSource.findByPk).mockResolvedValue(mockDataSource as any);
       vi.mocked(DataSource.update).mockResolvedValue([1]);
+      vi.mocked(SourceConfiguration.findOne).mockResolvedValue(null);
+      vi.mocked(SecurityConfiguration.findOne).mockResolvedValue({
+        security_type_id: SecurityType.OTHER,
+        auth_server: null,
+        client_id: null,
+        client_secret: null,
+        headers: [],
+      } as any);
       vi.mocked(authProvider.getUserInfo).mockResolvedValue({
         userInfo: { sub: 'user-id-123' },
         roles: [Roles.ADMIN],
@@ -1762,6 +1784,7 @@ describe('data-source.service', () => {
           url: 'https://updated.com',
           headers: [{ key: 'X-Custom', value: 'Value' }],
         },
+        securityConfiguration: { type: SecurityType.OTHER },
       };
       const mockDataSource = {
         dataValues: { id: dataSourceId, name: 'Original Name' },
@@ -1784,10 +1807,10 @@ describe('data-source.service', () => {
           headers: [{ key: 'X-Custom', value: 'Value' }],
         },
         securityConfiguration: {
-          type: undefined,
-          authServer: '',
-          clientId: '',
-          clientSecret: '',
+          type: SecurityType.OTHER,
+          authServer: null,
+          clientId: null,
+          clientSecret: null,
           headers: [],
         },
         municipalities: [],
@@ -1801,7 +1824,13 @@ describe('data-source.service', () => {
         url: body.sourceConfiguration.url,
         headers: body.sourceConfiguration.headers,
       } as any);
-      vi.mocked(SecurityConfiguration.findOne).mockResolvedValue(null);
+      vi.mocked(SecurityConfiguration.findOne).mockResolvedValue({
+        security_type_id: SecurityType.OTHER,
+        auth_server: null,
+        client_id: null,
+        client_secret: null,
+        headers: [],
+      } as any);
       vi.mocked(authProvider.getUserInfo).mockResolvedValue({
         userInfo: { sub: 'user-id-123' },
         roles: [Roles.ADMIN],
@@ -2057,6 +2086,7 @@ describe('data-source.service', () => {
       const dataSourceId = 'test-id';
       const body = {
         securityConfiguration: {
+          type: SecurityType.OTHER,
           authServer: 'https://partial-auth.com',
         },
       };
@@ -2077,10 +2107,10 @@ describe('data-source.service', () => {
         name: 'Original Name',
         sourceConfiguration: { type: undefined, url: '', headers: [] },
         securityConfiguration: {
-          type: undefined,
-          authServer: 'https://partial-auth.com',
-          clientId: '',
-          clientSecret: '',
+          type: SecurityType.OTHER,
+          authServer: null,
+          clientId: null,
+          clientSecret: null,
           headers: [],
         },
         municipalities: [],
@@ -2091,7 +2121,7 @@ describe('data-source.service', () => {
       vi.mocked(SecurityConfiguration.update).mockResolvedValue([1]);
       vi.mocked(SourceConfiguration.findOne).mockResolvedValue(null);
       vi.mocked(SecurityConfiguration.findOne).mockResolvedValue({
-        security_type_id: undefined,
+        security_type_id: SecurityType.OTHER,
         auth_server: body.securityConfiguration.authServer,
         client_id: undefined,
         client_secret: undefined,
@@ -2117,7 +2147,90 @@ describe('data-source.service', () => {
 
       expect(SecurityConfiguration.update).toHaveBeenCalledWith(
         {
-          auth_server: body.securityConfiguration.authServer,
+          auth_server: null,
+          client_id: null,
+          client_secret: null,
+          headers: undefined,
+          security_type_id: SecurityType.OTHER,
+        },
+        { where: { datasource_id: dataSourceId }, transaction: mockTransaction }
+      );
+      expect(result).toEqual(updatedDataSource);
+    });
+
+    it('should ensure authServer, clientId, and clientSecret are null when security type is not EXTERNAL_OAUTH2', async () => {
+      const dataSourceId = 'test-id';
+      const body = {
+        securityConfiguration: {
+          type: SecurityType.OTHER,
+          authServer: 'https://should-be-null.com',
+          clientId: 'should-be-null',
+          clientSecret: 'should-be-null',
+          headers: [],
+        },
+      };
+      const mockDataSource = {
+        dataValues: { id: dataSourceId, name: 'Original Name' },
+      };
+      const mockAssetsData = {
+        assetId: 'asset-123',
+        assetChange: {
+          user_id: 'user-id-123',
+          action: ActionType.UPDATE,
+          fields: [],
+        },
+        assetLineage: [],
+      };
+      const updatedDataSource = {
+        id: dataSourceId,
+        name: 'Original Name',
+        sourceConfiguration: { type: undefined, url: '', headers: [] },
+        securityConfiguration: {
+          type: SecurityType.OTHER,
+          authServer: null,
+          clientId: null,
+          clientSecret: null,
+          headers: [],
+        },
+        municipalities: [],
+        dataLayers: [],
+      };
+
+      vi.mocked(DataSource.findByPk).mockResolvedValue(mockDataSource as any);
+      vi.mocked(SecurityConfiguration.update).mockResolvedValue([1]);
+      vi.mocked(SourceConfiguration.findOne).mockResolvedValue(null);
+      vi.mocked(SecurityConfiguration.findOne).mockResolvedValue({
+        security_type_id: body.securityConfiguration.type,
+        auth_server: null,
+        client_id: null,
+        client_secret: null,
+        headers: [],
+      } as any);
+      vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+        userInfo: { sub: 'user-id-123' },
+        roles: [Roles.ADMIN],
+      });
+      vi.mocked(updateAssetHandler).mockResolvedValue(mockAssetsData);
+      vi.mocked(updateAssetWithLineage).mockResolvedValue(undefined);
+      vi.spyOn(
+        { getDataSourceByIdService },
+        'getDataSourceByIdService'
+      ).mockResolvedValue(updatedDataSource);
+
+      const result = await updateDataSourceService(
+        dataSourceId,
+        body as any,
+        mockTransaction,
+        fakeToken
+      );
+
+      expect(SecurityConfiguration.update).toHaveBeenCalledWith(
+        {
+          security_type_id: body.securityConfiguration.type,
+          auth_server: null,
+          client_id: null,
+          client_secret: null,
+          headers: body.securityConfiguration.headers,
         },
         { where: { datasource_id: dataSourceId }, transaction: mockTransaction }
       );

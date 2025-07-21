@@ -1081,6 +1081,12 @@ paths:
                       - authServer
                       - clientId
                       - clientSecret
+                  example:
+                    type: EU_LDT_DATA_PLATFORM
+                    authServer: null
+                    clientId: null
+                    clientSecret: null
+                    headers: []
         '400':
           description: Default Response
           schema:
@@ -1307,6 +1313,12 @@ paths:
                       - authServer
                       - clientId
                       - clientSecret
+                  example:
+                    type: EU_LDT_DATA_PLATFORM
+                    authServer: null
+                    clientId: null
+                    clientSecret: null
+                    headers: []
         '201':
           description: Default Response
           schema:
@@ -1397,6 +1409,12 @@ paths:
                     - authServer
                     - clientId
                     - clientSecret
+                example:
+                  type: EU_LDT_DATA_PLATFORM
+                  authServer: null
+                  clientId: null
+                  clientSecret: null
+                  headers: []
         '400':
           description: Default Response
           schema:
@@ -1546,6 +1564,12 @@ paths:
                     - authServer
                     - clientId
                     - clientSecret
+                example:
+                  type: EU_LDT_DATA_PLATFORM
+                  authServer: null
+                  clientId: null
+                  clientSecret: null
+                  headers: []
         '400':
           description: Default Response
           schema:
@@ -1846,6 +1870,12 @@ paths:
                     - authServer
                     - clientId
                     - clientSecret
+                example:
+                  type: EU_LDT_DATA_PLATFORM
+                  authServer: null
+                  clientId: null
+                  clientSecret: null
+                  headers: []
         '400':
           description: Default Response
           schema:

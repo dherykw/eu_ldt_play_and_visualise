@@ -130,9 +130,9 @@ describe('datasources.mapper', () => {
         },
         securityConfiguration: {
           type: undefined,
-          authServer: '',
-          clientId: '',
-          clientSecret: '',
+          authServer: null,
+          clientId: null,
+          clientSecret: null,
           headers: [],
         },
         municipalities: [],

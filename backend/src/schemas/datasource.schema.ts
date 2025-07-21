@@ -83,13 +83,24 @@ export const securityConfigurationSchema = {
   },
 };
 
+export const securityConfigurationExample = {
+  type: 'EU_LDT_DATA_PLATFORM',
+  authServer: null,
+  clientId: null,
+  clientSecret: null,
+  headers: [],
+};
+
 export const dataSourceItemSchema = {
   type: 'object',
   properties: {
     id: { type: 'string', format: 'uuid' },
     name: { type: 'string' },
     sourceConfiguration: sourceConfigurationSchema,
-    securityConfiguration: securityConfigurationSchema,
+    securityConfiguration: {
+      ...securityConfigurationSchema,
+      example: securityConfigurationExample,
+    },
   },
 };
 

@@ -10,9 +10,9 @@ export interface DataSourceResponse {
   };
   securityConfiguration: {
     type: SecurityType;
-    authServer: string;
-    clientId: string;
-    clientSecret: string;
+    authServer: string | null;
+    clientId: string | null;
+    clientSecret: string | null;
     headers?: object;
   };
   municipalities: any;
@@ -39,9 +39,18 @@ export function toDataSourceResponse(
     },
     securityConfiguration: {
       type: securityConfig?.security_type_id as SecurityType,
-      authServer: securityConfig?.auth_server ?? '',
-      clientId: securityConfig?.client_id ?? '',
-      clientSecret: securityConfig?.client_secret ?? '',
+      authServer:
+        securityConfig?.security_type_id === SecurityType.EXTERNAL_OAUTH2
+          ? (securityConfig?.auth_server ?? null)
+          : null,
+      clientId:
+        securityConfig?.security_type_id === SecurityType.EXTERNAL_OAUTH2
+          ? (securityConfig?.client_id ?? null)
+          : null,
+      clientSecret:
+        securityConfig?.security_type_id === SecurityType.EXTERNAL_OAUTH2
+          ? (securityConfig?.client_secret ?? null)
+          : null,
       headers: securityConfig?.headers ?? [],
     },
     municipalities: dataSource.dataValues.Municipalities || [],

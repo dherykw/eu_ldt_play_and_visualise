@@ -137,6 +137,16 @@ function DataSourceForm({
   const isSubmitDisabled: boolean = actualIsSubmitting || isDisabledByEditState || isValidating;
 
   const handleFormSubmit: SubmitHandler<DataSourceFormData> = (data) => {
+    const securityConfiguration: DataSourceFormData['securityConfiguration'] = {
+      type: data.securityConfiguration.type,
+      headers: data.securityConfiguration.headers,
+    };
+    if (data.securityConfiguration.type === SecurityType.EXTERNAL_OAUTH2) {
+      securityConfiguration.authServer = data.securityConfiguration.authServer;
+      securityConfiguration.clientId = data.securityConfiguration.clientId;
+      securityConfiguration.clientSecret = data.securityConfiguration.clientSecret;
+    }
+
     const transformedData = {
       name: data.name,
       sourceConfiguration: {
@@ -144,15 +154,7 @@ function DataSourceForm({
         url: data.sourceConfiguration.url,
         headers: data.sourceConfiguration.headers,
       },
-      securityConfiguration: {
-        type: data.securityConfiguration.type,
-        ...(data.securityConfiguration.type === SecurityType.EXTERNAL_OAUTH2 && {
-          authServer: data.securityConfiguration.authServer,
-          clientId: data.securityConfiguration.clientId,
-          clientSecret: data.securityConfiguration.clientSecret,
-        }),
-        headers: data.securityConfiguration.headers,
-      },
+      securityConfiguration,
     };
     onSubmit(transformedData);
   };

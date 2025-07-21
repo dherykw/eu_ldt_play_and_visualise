@@ -317,16 +317,16 @@ export async function updateDataSourceService(
       headers: body.securityConfiguration.headers,
     };
 
-    if (body.securityConfiguration.authServer !== undefined) {
+    if (body.securityConfiguration.type === SecurityType.EXTERNAL_OAUTH2) {
       updateSecurityConfigData.auth_server =
         body.securityConfiguration.authServer;
-    }
-    if (body.securityConfiguration.clientId !== undefined) {
       updateSecurityConfigData.client_id = body.securityConfiguration.clientId;
-    }
-    if (body.securityConfiguration.clientSecret !== undefined) {
       updateSecurityConfigData.client_secret =
         body.securityConfiguration.clientSecret;
+    } else {
+      updateSecurityConfigData.auth_server = null;
+      updateSecurityConfigData.client_id = null;
+      updateSecurityConfigData.client_secret = null;
     }
 
     await SecurityConfigModel.update(updateSecurityConfigData, {

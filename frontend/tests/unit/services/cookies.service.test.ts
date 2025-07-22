@@ -1,10 +1,10 @@
 import { CookiePolicy } from '../../../src/models/cookiePolicy.model';
+import { CustomError, IApiService } from '../../../src/services/api/IApiService';
 import {
   createCookiesPolicy,
   getCookies,
   getCookiesPolicybyUserId,
 } from '../../../src/services/cookies.service';
-import { CustomError, IApiService } from '../../../src/services/api/IApiService';
 
 jest.mock('../../../src/config/config.const', () => ({
   __esModule: true,
@@ -56,11 +56,11 @@ describe('Cookie Service', () => {
 
   describe('getCookiesPolicybyUserId', () => {
     it('should return true if policy exists (status 200)', async () => {
-      (mockApiService.request as jest.Mock).mockResolvedValueOnce({});
+      (mockApiService.request as jest.Mock).mockResolvedValueOnce({ data: [mockCookiePolicy] });
 
       const result = await getCookiesPolicybyUserId(mockApiService, '123');
 
-      expect(mockApiService.request).toHaveBeenCalledWith('users/cookiePolicy/123', 'GET');
+      expect(mockApiService.request).toHaveBeenCalledWith('cookies/cookiePolicy/123', 'GET');
       expect(result).toBe(true);
     });
 
@@ -71,7 +71,7 @@ describe('Cookie Service', () => {
 
       const result = await getCookiesPolicybyUserId(mockApiService, '123');
 
-      expect(mockApiService.request).toHaveBeenCalledWith('users/cookiePolicy/123', 'GET');
+      expect(mockApiService.request).toHaveBeenCalledWith('cookies/cookiePolicy/123', 'GET');
       expect(result).toBe(false);
     });
 
@@ -84,7 +84,7 @@ describe('Cookie Service', () => {
 
       const result = await getCookiesPolicybyUserId(mockApiService, '123');
 
-      expect(mockApiService.request).toHaveBeenCalledWith('users/cookiePolicy/123', 'GET');
+      expect(mockApiService.request).toHaveBeenCalledWith('cookies/cookiePolicy/123', 'GET');
       expect(result).toBe(false);
       expect(consoleErrorSpy).toHaveBeenCalledWith(
         'Error checking cookies policy:',
@@ -101,7 +101,7 @@ describe('Cookie Service', () => {
 
       const result = await getCookiesPolicybyUserId(mockApiService, '123');
 
-      expect(mockApiService.request).toHaveBeenCalledWith('users/cookiePolicy/123', 'GET');
+      expect(mockApiService.request).toHaveBeenCalledWith('cookies/cookiePolicy/123', 'GET');
       expect(result).toBe(false);
       expect(consoleErrorSpy).toHaveBeenCalledWith(
         'Error checking cookies policy:',
@@ -118,7 +118,7 @@ describe('Cookie Service', () => {
 
       const result = await createCookiesPolicy(mockApiService, [mockCookiePolicy]);
 
-      expect(mockApiService.request).toHaveBeenCalledWith('users/cookiePolicy', 'POST', {
+      expect(mockApiService.request).toHaveBeenCalledWith('cookies/cookiePolicy', 'POST', {
         body: JSON.stringify([mockCookiePolicy]),
       });
       expect(result).toEqual(mockCookiePolicy);
@@ -130,7 +130,7 @@ describe('Cookie Service', () => {
       await expect(createCookiesPolicy(mockApiService, [mockCookiePolicy])).rejects.toThrow(
         'HTTP error: 400',
       );
-      expect(mockApiService.request).toHaveBeenCalledWith('users/cookiePolicy', 'POST', {
+      expect(mockApiService.request).toHaveBeenCalledWith('cookies/cookiePolicy', 'POST', {
         body: JSON.stringify([mockCookiePolicy]),
       });
     });

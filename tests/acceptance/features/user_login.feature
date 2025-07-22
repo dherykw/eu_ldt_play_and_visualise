@@ -22,11 +22,12 @@ Feature: [P&V-USE01] User login
     Then I am redirected to error page
 
 
-  @TC12530 @skip
+  @TC12530
   Scenario: P&V-USE01-FTC05 - The system displays an error when there is a successful login with valid credentials but not permission for the tool
     Given I try to open home page
-    When I fill credentials for "tool6_user" User and Login
+    When I fill username "tool1_noaccess@noaccess.com"
+    And I fill password "4b6Dv{Sw2j<9"
+    And I click "Sign In" button
     Then I see in title "Play & Visualise"
-    And the home page is opened
     And no permission error appear
 

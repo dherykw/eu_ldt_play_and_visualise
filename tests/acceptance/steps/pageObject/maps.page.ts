@@ -20,29 +20,35 @@ export class MapsPage extends CommonPage {
             .toBeVisible();
     }
 
-    async fillDataLayerForm(data:any) {
-        await this.page.getByRole('textbox', {name: 'Name'}).fill(data.Name);
-        if(data['Data Layer Type']) {
+    async fillDataLayerForm(data: any) {
+        if (data.Name !== undefined) await this.page.getByRole('textbox', {name: 'Name'}).fill(data.Name);
+        if (data['Data Layer Type'] !== undefined) {
             await this.page.getByRole('combobox', {name: 'Data Layer Type'}).click();
             await this.page.getByRole('option', {name: data['Data Layer Type']}).click();
         }
-        if(data['Data Source']) {
+        if (data['Data Source'] !== undefined) {
             await this.page.getByRole('combobox', {name: 'Data Source'}).click();
-            await this.page.getByRole('combobox', { name: 'Data Source' }).fill(data['Data Source']);
-            await this.page.getByRole('option', {name: data['Data Source']}).click();
+            if (data['Data Source'] === '') {
+                await this.clearButton('Data Source').click();
+            } else {
+                await this.page.getByRole('combobox', {name: 'Data Source'}).fill(data['Data Source']);
+                await this.page.getByRole('option', {name: data['Data Source']}).click();
+            }
+
         }
-        if(data['Scope Type']) {
+        if (data['Scope Type'] !== undefined) {
             await this.page.getByRole('combobox', {name: 'Scope Type'}).click();
             await this.page.getByRole('option', {name: data['Scope Type']}).click();
         }
-        if(data['Municipality']) {
+        if (data['Municipality'] !== undefined) {
             await this.page.getByRole('combobox', {name: 'Municipality'}).click();
-            await this.page.getByRole('combobox', { name: 'Municipality' }).fill(data['Municipality']);
-            await this.page.getByRole('option', {name: data['Municipality']}).click();
+            if (data['Municipality'] === '') {
+                await this.clearButton('Municipality').click();
+            } else {
+                await this.page.getByRole('combobox', {name: 'Municipality'}).fill(data['Municipality']);
+                await this.page.getByRole('option', {name: data['Municipality']}).click();
+            }
         }
 
-        // await this.page.getByRole("textbox", {name: "Name"})
-        //     .fill(name);
-        //
     }
 }

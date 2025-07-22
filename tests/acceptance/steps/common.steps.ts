@@ -20,9 +20,7 @@ Given("I am redirected to error page", async ({ page, $tags, browser }) => {
 });
 
 Then("no permission error appear", async ({}) => {
-//TODO add step implementation
-  expect(false)
-    .toBeTruthy();
+    await commonPage.noPermissionAppear()
 });
 
 When("I click {string} button", async ({}, name: string) => {

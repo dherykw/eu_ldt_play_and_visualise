@@ -19,7 +19,6 @@ export class DataSourcePage extends CommonPage {
   readonly securityConfigurationType: Locator;
   readonly securityConfigurationServer: Locator;
   readonly securityConfigurationClientId: Locator;
-  readonly clearButton: (label: string) => Locator;
 
   constructor(page: Page) {
     super(page);
@@ -30,7 +29,6 @@ export class DataSourcePage extends CommonPage {
     this.securityConfigurationType = this.page.getByRole("combobox", { name: "Security Type" });
     this.securityConfigurationServer = this.securityConfiguration.getByLabel("Server");
     this.securityConfigurationClientId = this.securityConfiguration.getByLabel("Client ID");
-    this.clearButton = (label: string) => this.page.getByRole('region').filter({ hasText: new RegExp(label) }).getByLabel('Clear')
 
   }
 

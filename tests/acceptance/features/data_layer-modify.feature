@@ -32,63 +32,62 @@ Feature: [P&V-LAY02] Modify the configuration of a data layer (ID: 12659)
       | FTC04 | Real time |
       | FTC05 | Base      |
 
-#  @TC12653 @technician
-#  Scenario Outline: P&V-LAY01-FTC06 - (AA) The system displays a validation error when attempting to create a data layer with missing required fields
-#    Given I am logged in as technician
-#    And I navigate to "Maps"
-#    And I navigate to maps "Data Layers"
-#    When I click "New data layer" button
-#    Then a form to add a new data layer is displayed
-#    When I fill required fields for data layer:
-#      | Name   | Data Layer Type | Data Source   | Municipality   | Scope type |
-#      | <name> | Base            | <dataSources> | <municipality> | Universal  |
-#    And I click "Save" button
-#    Then error message "This field is required" appear for required field
-#
-#
-#    Examples:
-#      | name    | dataSources | municipality |
-#      |         | AT_DL_DS    | AT_DL_MUN    |
-#      | FTC06_1 |             | AT_DL_MUN    |
-#      | FTC06_2 | AT_DL_DS    |              |
-#
-#  @TC12655 @technician
-#  Scenario: P&V-LAY01-FTC08 - The system handles a data source error during the data layer creation process
-#    Given I am logged in as technician
-#    And I navigate to "Maps"
-#    And I navigate to maps "Data Layers"
-#    When I click "New data layer" button
-#    Then a form to add a new data layer is displayed
-#    When I fill required fields for data layer:
-#      | Name  | Data Layer Type | Data Source | Scope Type | Municipality |
-#      | FTC08 | Base            | AT_DL_DS    | Universal  | AT_DL_MUN    |
-#    And maps data layer is unavailable
-#    And I click "Save" button
-#    Then error message "An API error occurred. Please try again later." appear for field
-#
-#  @TC12656 @technician
-#  Scenario: P&V-LAY01-FTC09 - The system does not create a new data layer when the creation is cancelled
-#    Given I am logged in as technician
-#    And I navigate to "Maps"
-#    And I navigate to maps "Data Layers"
-#    When I click "New data layer" button
-#    Then a form to add a new data layer is displayed
-#    When I fill required fields for data layer:
-#      | Name  | Data Layer Type | Data Source | Scope Type | Municipality |
-#      | FTC09 | Base            | AT_DL_DS    | Universal  | AT_DL_MUN    |
-#    And data source is unavailable
-#    And I click "Cancel" button
-#    Then "A new Data layer has been added" message is not displayed
-#
-#  @TC12657 @technician
-#  Scenario: P&V-LAY01-FTC10 - The system does not allow creating a data layer with an already existing name
-#    Given I am logged in as technician
-#    And I navigate to "Maps"
-#    And I navigate to maps "Data Layers"
-#    When I click "New data layer" button
-#    Then a form to add a new data layer is displayed
-#    When I fill required fields for data layer:
-#      | Name  | Data Layer Type | Data Source | Scope Type | Municipality |
-#      | FTC01 | Base            | AT_DL_DS    | Universal  | AT_DL_MUN    |
-#    And I click "Save" button
-#    Then error message "Data Layer name already exists" appear for field
+  @TC12665 @technician
+  Scenario Outline: P&V-LAY02-FTC06 - The system displays a validation error when attempting to modify a data layer with missing required fields
+    Given I am logged in as technician
+    And I navigate to "Maps"
+    And I navigate to maps "Data Layers"
+    And I open more "FTC01" in table
+    And I click "Edit" menu item
+    When I fill required fields for data layer:
+      | Name   | Data Source   | Municipality   |
+      | <name> | <dataSources> | <municipality> |
+    And I click "Save" button
+    Then error message "This field is required" appear for required field
+
+
+    Examples:
+      | name    | dataSources | municipality |
+      |         | AT_DL_DS_m  | AT_DL_MUN_m  |
+      | FTC06_1 |             | AT_DL_MUN_m  |
+      | FTC06_2 | AT_DL_DS_m  |              |
+
+  @TC12667 @technician
+  Scenario: P&V-LAY02-FTC08 - The system handles a data source error during the data layer modification process
+    Given I am logged in as technician
+    And I navigate to "Maps"
+    And I navigate to maps "Data Layers"
+    And I open more "FTC01" in table
+    And I click "Edit" menu item
+    When I fill required fields for data layer:
+      | Name  | Data Layer Type |
+      | FTC08 | Base            |
+    And maps data layer is unavailable
+    And I click "Save" button
+    Then error message "An API error occurred. Please try again later." appear for field
+
+  @TC12656 @technician
+  Scenario: P&V-LAY02-FTC09 - The system does not modify a new data layer when the modification is cancelled
+    Given I am logged in as technician
+    And I navigate to "Maps"
+    And I navigate to maps "Data Layers"
+    And I open more "FTC01" in table
+    And I click "Edit" menu item
+    When I fill required fields for data layer:
+      | Name  | Data Layer Type |
+      | FTC08 | Base            |
+    And I click "Cancel" button
+    Then "Data layer updated successfully" message is not displayed
+
+  @TC12657 @technician
+  Scenario: P&V-LAY02-FTC10 - The system displays a validation error when trying to modify a data layer into one that already exists
+    Given I am logged in as technician
+    And I navigate to "Maps"
+    And I navigate to maps "Data Layers"
+    And I open more "FTC01" in table
+    And I click "Edit" menu item
+    When I fill required fields for data layer:
+      | Name  | Data Layer Type |
+      | FTC02 | Base            |
+    And I click "Save" button
+    Then error message "Data Layer name already exists" appear for field

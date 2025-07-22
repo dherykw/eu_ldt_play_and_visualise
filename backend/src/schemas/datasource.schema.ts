@@ -254,3 +254,23 @@ export const findDataSourceById = {
     500: errorResponseSchema,
   },
 };
+
+export const findAllDataSource = {
+  tags: ['DataSources'],
+  summary: 'Get all data sources',
+  description: 'Returns a list of all data sources',
+  params: {
+    type: 'object',
+    required: [],
+    properties: {},
+  },
+  response: {
+    200: {
+      type: 'array',
+      items: singleResponseSchema,
+    },
+    400: errorResponseSchema,
+    404: errorResponseSchema,
+    500: errorResponseSchema,
+  },
+};

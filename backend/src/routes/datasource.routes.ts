@@ -1,9 +1,9 @@
 import {
   DataSourceSchema,
   deleteDataSourceSchema,
+  findAllDataSource,
   findDataSourceById,
   getDataSourceByNameSchema,
-  listResponseSchema,
   updateDataSourceSchema,
 } from '@schemas/datasource.schema.js';
 import { FastifyInstance } from 'fastify';
@@ -25,12 +25,13 @@ export async function datasourceRoutes(server: FastifyInstance) {
     '/dataSources',
     {
       preHandler: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
-      schema: {
-        ...listResponseSchema,
-        tags: ['DataSources'],
-        summary: 'List all data sources',
-        description: 'Returns a list of all configured data sources',
-      },
+      // schema: {
+      //   ...listResponseSchema,
+      //   tags: ['DataSources'],
+      //   summary: 'List all data sources',
+      //   description: 'Returns a list of all configured data sources',
+      // },
+      schema: findAllDataSource,
     },
     listDataSources
   );

@@ -81,7 +81,6 @@ export const findCookiePolicyByUserId = async (
     const result = await findCookiePolicyByUserIdService(userId);
 
     const sanitizedResult = sanitizeResponse(result);
-    console.log('Sanitized Result:', sanitizedResult);
 
     return reply
       .status(HTTP_CONSTANTS.HTTP_STATUS_OK)

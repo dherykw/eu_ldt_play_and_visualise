@@ -468,7 +468,9 @@ describe('datasource.controller', () => {
         },
       } as any;
 
-      vi.mocked(deleteDataSourceService).mockResolvedValue({});
+      vi.mocked(deleteDataSourceService).mockResolvedValue({
+        deleted: true,
+      });
 
       await deleteDataSource(mockRequest, mockReply);
 
@@ -483,7 +485,7 @@ describe('datasource.controller', () => {
       expect(mockReply.send).toHaveBeenCalled();
     });
 
-    it('should return 404 if data source is not found', async () => {
+    it('should return 400 if data source is not found', async () => {
       const mockRequest: FastifyRequest<{ Params: DataSourceParams }> = {
         params: { dataSourceId: '123e4567-e89b-12d3-a456-426614174000' },
         cookies: {
@@ -491,7 +493,9 @@ describe('datasource.controller', () => {
         },
       } as any;
 
-      vi.mocked(deleteDataSourceService).mockResolvedValue({ notFound: true });
+      vi.mocked(deleteDataSourceService).mockRejectedValue(
+        new Error('dataSource not found')
+      );
 
       await deleteDataSource(mockRequest, mockReply);
 
@@ -502,9 +506,9 @@ describe('datasource.controller', () => {
         fakeToken
       );
       expect(mockTransaction.rollback).toHaveBeenCalled();
-      expect(mockReply.status).toHaveBeenCalledWith(404);
+      expect(mockReply.status).toHaveBeenCalledWith(400);
       expect(mockReply.send).toHaveBeenCalledWith({
-        error: 'Data source not found',
+        error: 'dataSource not found',
       });
     });
 

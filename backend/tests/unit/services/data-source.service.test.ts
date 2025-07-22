@@ -1071,19 +1071,20 @@ describe('data-source.service', () => {
       expect(updateAssetWithLineage).not.toHaveBeenCalled();
     });
 
-    it('should return notFound if data source does not exist', async () => {
+    it('should throw error if data source does not exist', async () => {
       vi.mocked(DataSource.findByPk).mockResolvedValue(null);
 
-      const result = await deleteDataSourceService(
-        '123e4567-e89b-12d3-a456-426614174000',
-        mockTransaction,
-        fakeToken
-      );
+      await expect(
+        deleteDataSourceService(
+          '123e4567-e89b-12d3-a456-426614174000',
+          mockTransaction,
+          fakeToken
+        )
+      ).rejects.toThrow('dataSource not found');
 
       expect(DataSource.findByPk).toHaveBeenCalled();
       expect(deleteAssetHandler).not.toHaveBeenCalled();
       expect(updateAssetWithLineage).not.toHaveBeenCalled();
-      expect(result).toEqual({ notFound: true });
     });
 
     it('should return hasAssociations if data source has related records', async () => {

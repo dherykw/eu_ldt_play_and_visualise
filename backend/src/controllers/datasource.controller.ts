@@ -130,20 +130,28 @@ export const deleteDataSource = async (
   try {
     const { dataSourceId } = req.params;
 
+    if (!dataSourceId) {
+      return res
+        .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
+        .send({ error: 'dataSourceId is required' });
+    }
+
     const result = await deleteDataSourceService(
       dataSourceId,
       t,
       req.cookies.access_token
     );
 
-    if (result?.notFound) {
-      await t?.rollback();
-      return res.status(404).send({ error: 'Data source not found' });
-    }
+    // if (result?.notFound) {
+    //   await t?.rollback();
+    //   return res
+    //     .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
+    //     .send({ error: 'Data source not found' });
+    // }
 
     if (result?.hasAssociations) {
       await t?.rollback();
-      return res.status(400).send({
+      return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
         error: 'Cannot delete data source',
         details:
           'Data source has associated municipalities or data layers. Please remove all associations before deleting.',
@@ -154,9 +162,21 @@ export const deleteDataSource = async (
     return res.status(204).send();
   } catch (error) {
     await t?.rollback();
-    return res.status(500).send({
+    const errorMessage =
+      error instanceof Error ? error.message : 'Unknown error';
+
+    if (
+      errorMessage === 'dataSourceId is required' ||
+      errorMessage === 'dataSource not found'
+    ) {
+      return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+        error: errorMessage,
+      });
+    }
+
+    return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
       error: 'Error deleting data source',
-      details: error instanceof Error ? error.message : 'Unknown error',
+      details: errorMessage,
     });
   }
 };

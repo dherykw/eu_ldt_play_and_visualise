@@ -212,7 +212,7 @@ export async function deleteDataSourceService(
   });
 
   if (!dataSource) {
-    return { notFound: true };
+    throw new Error('dataSource not found');
   }
 
   const hasAssociations =

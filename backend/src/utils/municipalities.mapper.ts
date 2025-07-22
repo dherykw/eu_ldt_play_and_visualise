@@ -19,6 +19,8 @@ export interface MunicipalityTechnicianResponse {
 export function toMunicipalityResponse(
   municipality: any
 ): MunicipalityResponse {
+  const dataSources = municipality.dataValues.DataSources || [];
+
   return {
     id: municipality.dataValues.id,
     name: municipality.dataValues.name,
@@ -29,10 +31,15 @@ export function toMunicipalityResponse(
       maxLatitude: municipality.dataValues.maxLatitude,
       maxLongitude: municipality.dataValues.maxLongitude,
     },
-    dataSources: municipality.dataValues.DataSources.map((ds: any) => ({
-      id: ds.dataValues.id,
-      name: ds.dataValues.name,
-    })),
+    dataSources: dataSources.map((ds: any) => {
+      if (typeof ds === 'string') {
+        return { id: ds };
+      }
+      if (ds.dataValues) {
+        return { id: ds.dataValues.id, name: ds.dataValues.name };
+      }
+      return { id: ds.id, name: ds.name };
+    }),
   };
 }
 

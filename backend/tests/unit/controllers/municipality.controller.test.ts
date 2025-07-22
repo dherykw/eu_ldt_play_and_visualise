@@ -261,7 +261,9 @@ describe('municipalityController', () => {
         maxLatitude: m.dataValues.maxLatitude,
         maxLongitude: m.dataValues.maxLongitude,
       },
-      dataSources: m.dataValues.DataSources,
+      dataSources: m.dataValues.DataSources.map((ds: any) =>
+        typeof ds === 'string' ? { id: ds } : { id: ds.id, name: ds.name }
+      ),
     }));
 
     expect(reply.status).toHaveBeenCalledWith(200);
@@ -350,7 +352,7 @@ describe('municipalityController', () => {
         maxLatitude: mockMunicipality.dataValues.maxLatitude,
         maxLongitude: mockMunicipality.dataValues.maxLongitude,
       },
-      dataSources: mockMunicipality.dataValues.DataSources,
+      dataSources: [{ id: 'Source1' }, { id: 'Source2' }],
     });
   });
 

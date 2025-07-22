@@ -123,7 +123,9 @@ export const getAllMunicipalities = async (
       );
     }
 
-    return reply.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send(response);
+    return reply
+      .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
+      .send(sanitizeResponse(response));
   } catch (error) {
     return reply.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
       error: 'Error fetching municipalities',

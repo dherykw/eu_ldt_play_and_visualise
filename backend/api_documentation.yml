@@ -527,6 +527,19 @@ paths:
                         format: uuid
                       name:
                         type: string
+        '400':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+              message:
+                type: string
+            required:
+              - error
         '500':
           description: Default Response
           schema:
@@ -895,10 +908,12 @@ paths:
                 type: string
             required:
               - error
-  /api/users/cookiePolicy:
+  /api/cookies/cookiePolicy:
     post:
       summary: Saves the cookie policies accepted by the user
-      description: This endpoint saves multiple cookie policies accepted by the user
+      description: >-
+        Creates a new cookie policy for a user. This endpoint is used to record
+        the cookies accepted by the user.
       tags:
         - Cookies Policy
       parameters:
@@ -909,14 +924,9 @@ paths:
             items:
               type: object
               required:
-                - user_id
                 - acceptance_datetime
                 - cookie_id
               properties:
-                user_id:
-                  type: string
-                  minLength: 1
-                  description: User ID
                 cookie_id:
                   type: string
                   description: Cookie ID
@@ -927,50 +937,62 @@ paths:
             minItems: 1
       responses:
         '200':
-          description: Successful response
+          description: Default Response
           schema:
-            description: Successful response
-            type: object
-            properties:
-              message:
-                type: string
-                example: Cookie policies created successfully
-              data:
-                type: array
-                items:
-                  type: object
-                  properties:
-                    id:
-                      type: string
-                    user_id:
-                      type: string
-                    cookie_id:
-                      type: string
-                    acceptance_datetime:
-                      type: string
-                      format: date-time
+            type: array
+            items:
+              type: object
+              properties:
+                data:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                        format: uuid
+                      user_id:
+                        type: string
+                      cookie_id:
+                        type: string
+                      acceptance_datetime:
+                        type: string
+                        format: date-time
+              required:
+                - cookie_id
+                - acceptance_datetime
         '400':
-          description: Bad Request
+          description: Default Response
           schema:
-            description: Bad Request
             type: object
             properties:
-              statusCode:
-                type: integer
-                example: 400
               error:
                 type: string
-                example: Bad Request
+              details:
+                type: string
               message:
                 type: string
-                example: body must be array of objects with required properties
-  /api/users/cookiePolicy/{userId}:
+            required:
+              - error
+        '500':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+              message:
+                type: string
+            required:
+              - error
+  /api/cookies/cookiePolicy/{userId}:
     get:
-      summary: Retrieve the cookie policy for a specific user
+      summary: Retrieve the cookie policy (cookies accepted) for a specific user
       description: >-
         This endpoint retrieves the cookie policy accepted by a specific user
-        based on their userId. If the user is not found, a 404 error is
-        returned. Else, a 200 response is returned with user cookiePolicy data.
+        based on their userId.
       tags:
         - Cookies Policy
       parameters:
@@ -983,26 +1005,93 @@ paths:
         '200':
           description: Default Response
           schema:
-            type: object
-            properties:
-              message:
-                type: string
-              data:
-                type: object
-                properties:
+            type: array
+            items:
+              type: object
+              properties:
+                id:
+                  type: string
+                  format: uuid
+                  description: ID of the data layer
+                name:
+                  type: string
+                  maxLength: 50
+                  description: Name of the data layer
+                owner:
+                  type: string
+                  format: uuid
+                  description: Owner ID
+                dataSource:
                   id:
                     type: string
-                  user_id:
+                    format: uuid
+                    description: Data source ID
+                  name:
                     type: string
-                  cookie_id:
+                    description: Name of the data source
+                scope:
+                  type: object
+                  properties:
+                    id:
+                      type: string
+                      format: uuid
+                      description: ID of the scope
+                    type:
+                      type: string
+                      enum:
+                        - UNIVERSAL
+                        - MUNICIPALITY
+                        - PRIVATE
+                      description: Type of the scope
+                    municipality:
+                      id:
+                        type: string
+                        format: uuid
+                        description: Municipality ID
+                      name:
+                        type: string
+                        description: Name of the municipality
+                type:
+                  type: string
+                  enum:
+                    - BASE
+                    - STATIC
+                    - SCHEDULED
+                    - SCENARIO
+                    - REAL_TIME
+                  description: Type of the data layer
+                configuration:
+                  type: object
+                  additionalProperties:
                     type: string
-                  acceptance_datetime:
-                    type: string
-                    format: date-time
-                required:
-                  - user_id
-                  - cookie_id
-                  - acceptance_datetime
+                  description: Configuration object for the data layer
+                  maxProperties: 250
+        '400':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+              message:
+                type: string
+            required:
+              - error
+        '500':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+              message:
+                type: string
+            required:
+              - error
   /api/cookies:
     get:
       responses:

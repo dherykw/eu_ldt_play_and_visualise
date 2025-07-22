@@ -29,7 +29,10 @@ export function toMunicipalityResponse(
       maxLatitude: municipality.dataValues.maxLatitude,
       maxLongitude: municipality.dataValues.maxLongitude,
     },
-    dataSources: municipality.dataValues.DataSources || [],
+    dataSources: municipality.dataValues.DataSources.map((ds: any) => ({
+      id: ds.dataValues.id,
+      name: ds.dataValues.name,
+    })),
   };
 }
 

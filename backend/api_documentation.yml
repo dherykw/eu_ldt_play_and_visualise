@@ -915,7 +915,7 @@ paths:
         Creates a new cookie policy for a user. This endpoint is used to record
         the cookies accepted by the user.
       tags:
-        - Cookies Policy
+        - Cookies
       parameters:
         - name: body
           in: body
@@ -989,12 +989,12 @@ paths:
               - error
   /api/cookies/cookiePolicy/{userId}:
     get:
-      summary: Retrieve the cookie policy (cookies accepted) for a specific user
+      summary: Retrieve the cookie policy (acepted cookies) for a specific user
       description: >-
         This endpoint retrieves the cookie policy accepted by a specific user
         based on their userId.
       tags:
-        - Cookies Policy
+        - Cookies
       parameters:
         - type: string
           description: The ID of the user
@@ -1094,9 +1094,57 @@ paths:
               - error
   /api/cookies:
     get:
+      summary: Retrieve all available cookies
+      description: This endpoint retrieves all cookies that can be accepted by users.
+      tags:
+        - Cookies
       responses:
         '200':
           description: Default Response
+          schema:
+            type: array
+            items:
+              type: object
+              properties:
+                id:
+                  type: string
+                  format: uuid
+                name:
+                  type: string
+                content:
+                  type: string
+                created_at:
+                  type: string
+                  format: date-time
+                updated_at:
+                  type: string
+                  format: date-time
+        '400':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+              message:
+                type: string
+            required:
+              - error
+        '500':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+              message:
+                type: string
+            required:
+              - error
   /api/dataSources:
     get:
       summary: List all data sources

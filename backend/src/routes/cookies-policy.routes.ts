@@ -3,12 +3,12 @@ import {
   createUserCookiesPolicy,
   findCookiePolicyByUserId,
 } from '../controllers/cookies-policy.controller.js';
-import { CookiePolicyRoute } from '../types/cookie.types.js';
-import { Roles } from '../types/roles.enum.js';
 import {
   CreateUserCookiesPolicySchema,
   GetUserCookiesPolicySchema,
-} from '../validation/cookies-policy.schema.js';
+} from '../schemas/cookies-policy.schema.js';
+import { CookiePolicyRoute } from '../types/cookie.types.js';
+import { Roles } from '../types/roles.enum.js';
 
 export async function CookiesPolicyRoutes(server: FastifyInstance) {
   server.post<CookiePolicyRoute>(

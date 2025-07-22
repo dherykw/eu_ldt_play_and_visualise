@@ -30,7 +30,7 @@ export const CookiePolicyItemSchema = {
 };
 
 export const CreateUserCookiesPolicySchema = {
-  tags: ['Cookies Policy'],
+  tags: ['Cookies'],
   summary: 'Saves the cookie policies accepted by the user',
   description:
     'Creates a new cookie policy for a user. This endpoint is used to record the cookies accepted by the user.',
@@ -64,8 +64,8 @@ export const CreateUserCookiesPolicySchema = {
 };
 
 export const GetUserCookiesPolicySchema = {
-  tags: ['Cookies Policy'],
-  summary: 'Retrieve the cookie policy (cookies accepted) for a specific user',
+  tags: ['Cookies'],
+  summary: 'Retrieve the cookie policy (acepted cookies) for a specific user',
   description:
     'This endpoint retrieves the cookie policy accepted by a specific user based on their userId.',
   params: {

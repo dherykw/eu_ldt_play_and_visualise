@@ -1,4 +1,6 @@
 import { FastifyReply, FastifyRequest } from 'fastify';
+import { constants as HTTP_CONSTANTS } from 'http2';
+
 import { DataSource } from '../models/dataSource.model.js';
 import {
   createDataSourceService,
@@ -8,6 +10,7 @@ import {
   listDataSourcesService,
   updateDataSourceService,
 } from '../services/data-source.service.js';
+
 import { DataSourceBody, DataSourceParams } from '../types/dataSource.types.js';
 import { FilterParams, FilterRoute } from '../types/filter.type.js';
 
@@ -83,7 +86,9 @@ export const getDataSourceById = async (
     const { dataSourceId } = req.params;
 
     if (!dataSourceId) {
-      return res.status(400).send({ error: 'dataSourceId is required' });
+      return res
+        .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
+        .send({ error: 'dataSourceId is required' });
     }
 
     const response = await getDataSourceByIdService(
@@ -97,9 +102,20 @@ export const getDataSourceById = async (
 
     return res.status(200).send(response);
   } catch (error) {
-    return res.status(500).send({
+    const errorMessage =
+      error instanceof Error ? error.message : 'Unknown error';
+
+    if (
+      errorMessage === 'dataSourceId is required' ||
+      errorMessage === 'Data source not found'
+    ) {
+      return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+        error: errorMessage,
+      });
+    }
+    return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
       error: 'Error fetching data source',
-      details: error instanceof Error ? error.message : 'Unknown error',
+      details: errorMessage,
     });
   }
 };

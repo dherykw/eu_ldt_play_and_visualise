@@ -55,15 +55,37 @@ export const dataSourceItemSchema = {
     name: { type: 'string' },
     sourceConfiguration: sourceConfigurationSchema,
     securityConfiguration: securityConfigurationSchema,
+    municipalities: {
+      type: 'array',
+      items: { type: 'object' },
+    },
+    dataLayers: {
+      type: 'array',
+      items: { type: 'object' },
+    },
   },
+  required: ['id', 'name'],
+};
+
+export const dataSourceTechnicianSchema = {
+  type: 'object',
+  properties: {
+    id: { type: 'string', format: 'uuid' },
+    name: { type: 'string' },
+  },
+  required: ['id', 'name'],
 };
 
 export const listResponseSchema = {
   type: 'array',
-  items: dataSourceItemSchema,
+  items: {
+    oneOf: [dataSourceItemSchema, dataSourceTechnicianSchema],
+  },
 };
 
-export const singleResponseSchema = dataSourceItemSchema;
+export const singleResponseSchema = {
+  oneOf: [dataSourceItemSchema, dataSourceTechnicianSchema],
+};
 
 export const errorResponseSchema = {
   type: 'object',
@@ -143,6 +165,7 @@ export const getDataSourceSchema: FastifySchema = {
   },
   response: {
     200: singleResponseSchema,
+    400: errorResponseSchema,
     404: errorResponseSchema,
     500: errorResponseSchema,
   },
@@ -199,6 +222,29 @@ export const updateDataSourceSchema: FastifySchema = {
       },
       sourceConfiguration: sourceConfigurationSchema,
       securityConfiguration: securityConfigurationSchema,
+    },
+  },
+  response: {
+    200: singleResponseSchema,
+    400: errorResponseSchema,
+    404: errorResponseSchema,
+    500: errorResponseSchema,
+  },
+};
+
+export const findDataSourceById = {
+  tags: ['DataSources'],
+  summary: 'Get a data source by ID',
+  description: 'Returns a specific data source by its ID',
+  params: {
+    type: 'object',
+    required: ['dataSourceId'],
+    properties: {
+      dataSourceId: {
+        type: 'string',
+        format: 'uuid',
+        description: 'ID of the data source to retrieve',
+      },
     },
   },
   response: {

@@ -359,6 +359,8 @@ describe('datasource.controller', () => {
           clientSecret: 'secret123',
           authServer: 'https://auth.example.com',
         },
+        municipalities: [],
+        dataLayers: [],
       };
       const mockRequest = {
         params: { dataSourceId: '123e4567-e89b-12d3-a456-426614174000' },
@@ -415,7 +417,9 @@ describe('datasource.controller', () => {
         },
       } as any;
 
-      vi.mocked(getDataSourceByIdService).mockResolvedValue(null);
+      vi.mocked(getDataSourceByIdService).mockRejectedValue(
+        new Error('Data source not found')
+      );
 
       await getDataSourceById(mockRequest, mockReply);
 
@@ -423,7 +427,7 @@ describe('datasource.controller', () => {
         '123e4567-e89b-12d3-a456-426614174000',
         fakeToken
       );
-      expect(mockReply.status).toHaveBeenCalledWith(404);
+      expect(mockReply.status).toHaveBeenCalledWith(400);
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Data source not found',
       });

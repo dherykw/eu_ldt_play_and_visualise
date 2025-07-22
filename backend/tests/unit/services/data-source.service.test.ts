@@ -980,21 +980,23 @@ describe('data-source.service', () => {
     });
 
     it('should throw error if dataSourceId is missing', async () => {
-      await expect(getDataSourceByIdService('')).rejects.toThrow(
+      await expect(getDataSourceByIdService('', 'fake-token')).rejects.toThrow(
         'dataSourceId is required'
       );
       expect(DataSource.findByPk).not.toHaveBeenCalled();
     });
 
-    it('should return null if data source is not found', async () => {
+    it('should throw error if data source is not found', async () => {
       vi.mocked(DataSource.findByPk).mockResolvedValue(null);
 
-      const result = await getDataSourceByIdService(
-        '123e4567-e89b-12d3-a456-426614174000'
-      );
+      await expect(
+        getDataSourceByIdService(
+          '123e4567-e89b-12d3-a456-426614174000',
+          'fake-token'
+        )
+      ).rejects.toThrow('Data source not found');
 
       expect(DataSource.findByPk).toHaveBeenCalled();
-      expect(result).toBeNull();
     });
   });
 

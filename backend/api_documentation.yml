@@ -1172,103 +1172,147 @@ paths:
           schema:
             type: array
             items:
-              type: object
-              properties:
-                id:
-                  type: string
-                  format: uuid
-                name:
-                  type: string
-                sourceConfiguration:
-                  type: object
-                  required:
-                    - type
-                    - url
+              oneOf:
+                - type: object
                   properties:
-                    type:
+                    id:
                       type: string
-                      enum:
-                        - EU_LDT_DATA_PLATFORM
-                        - EU_LDT_USE_CASES_&_SCENARIOS
-                        - EXTERNAL
-                      description: Type of the data source
-                    url:
+                      format: uuid
+                    name:
                       type: string
-                      format: uri
-                      description: URL of the data source
-                securityConfiguration:
-                  type: object
+                    sourceConfiguration:
+                      type: object
+                      required:
+                        - type
+                        - url
+                      properties:
+                        type:
+                          type: string
+                          enum:
+                            - EU_LDT_DATA_PLATFORM
+                            - EU_LDT_USE_CASES_&_SCENARIOS
+                            - EXTERNAL
+                          description: Type of the data source
+                        url:
+                          type: string
+                          format: uri
+                          description: URL of the data source
+                    securityConfiguration:
+                      type: object
+                      required:
+                        - type
+                        - clientId
+                        - clientSecret
+                      properties:
+                        type:
+                          type: string
+                          enum:
+                            - EU_LDT_IDENTITY_MANAGEMENT
+                            - EXTERNAL_OAUTH2
+                          description: Type of security configuration
+                        authServer:
+                          type: string
+                          format: uri
+                          description: URL of the authentication server
+                        clientId:
+                          type: string
+                          description: Client ID for authentication
+                        clientSecret:
+                          type: string
+                          description: Client secret for authentication
+                    municipalities:
+                      type: array
+                      items:
+                        type: object
+                    dataLayers:
+                      type: array
+                      items:
+                        type: object
                   required:
-                    - type
-                    - clientId
-                    - clientSecret
+                    - id
+                    - name
+                - type: object
                   properties:
-                    type:
+                    id:
                       type: string
-                      enum:
-                        - EU_LDT_IDENTITY_MANAGEMENT
-                        - EXTERNAL_OAUTH2
-                      description: Type of security configuration
-                    authServer:
+                      format: uuid
+                    name:
                       type: string
-                      format: uri
-                      description: URL of the authentication server
-                    clientId:
-                      type: string
-                      description: Client ID for authentication
-                    clientSecret:
-                      type: string
-                      description: Client secret for authentication
+                  required:
+                    - id
+                    - name
         '201':
           description: Default Response
           schema:
-            type: object
-            properties:
-              id:
-                type: string
-                format: uuid
-              name:
-                type: string
-              sourceConfiguration:
-                type: object
-                required:
-                  - type
-                  - url
+            oneOf:
+              - type: object
                 properties:
-                  type:
+                  id:
                     type: string
-                    enum:
-                      - EU_LDT_DATA_PLATFORM
-                      - EU_LDT_USE_CASES_&_SCENARIOS
-                      - EXTERNAL
-                    description: Type of the data source
-                  url:
+                    format: uuid
+                  name:
                     type: string
-                    format: uri
-                    description: URL of the data source
-              securityConfiguration:
-                type: object
+                  sourceConfiguration:
+                    type: object
+                    required:
+                      - type
+                      - url
+                    properties:
+                      type:
+                        type: string
+                        enum:
+                          - EU_LDT_DATA_PLATFORM
+                          - EU_LDT_USE_CASES_&_SCENARIOS
+                          - EXTERNAL
+                        description: Type of the data source
+                      url:
+                        type: string
+                        format: uri
+                        description: URL of the data source
+                  securityConfiguration:
+                    type: object
+                    required:
+                      - type
+                      - clientId
+                      - clientSecret
+                    properties:
+                      type:
+                        type: string
+                        enum:
+                          - EU_LDT_IDENTITY_MANAGEMENT
+                          - EXTERNAL_OAUTH2
+                        description: Type of security configuration
+                      authServer:
+                        type: string
+                        format: uri
+                        description: URL of the authentication server
+                      clientId:
+                        type: string
+                        description: Client ID for authentication
+                      clientSecret:
+                        type: string
+                        description: Client secret for authentication
+                  municipalities:
+                    type: array
+                    items:
+                      type: object
+                  dataLayers:
+                    type: array
+                    items:
+                      type: object
                 required:
-                  - type
-                  - clientId
-                  - clientSecret
+                  - id
+                  - name
+              - type: object
                 properties:
-                  type:
+                  id:
                     type: string
-                    enum:
-                      - EU_LDT_IDENTITY_MANAGEMENT
-                      - EXTERNAL_OAUTH2
-                    description: Type of security configuration
-                  authServer:
+                    format: uuid
+                  name:
                     type: string
-                    format: uri
-                    description: URL of the authentication server
-                  clientId:
-                    type: string
-                    description: Client ID for authentication
-                  clientSecret:
-                    type: string
-                    description: Client secret for authentication
+                required:
+                  - id
+                  - name
         '400':
           description: Default Response
           schema:
@@ -1311,17 +1355,128 @@ paths:
   /api/dataSources/{dataSourceId}:
     get:
       summary: Get a data source by ID
-      description: Returns the details of a specific data source by its ID
+      description: Returns a specific data source by its ID
       tags:
         - DataSources
       parameters:
         - type: string
+          format: uuid
+          description: ID of the data source to retrieve
           required: true
           in: path
           name: dataSourceId
       responses:
         '200':
           description: Default Response
+          schema:
+            oneOf:
+              - type: object
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+                  name:
+                    type: string
+                  sourceConfiguration:
+                    type: object
+                    required:
+                      - type
+                      - url
+                    properties:
+                      type:
+                        type: string
+                        enum:
+                          - EU_LDT_DATA_PLATFORM
+                          - EU_LDT_USE_CASES_&_SCENARIOS
+                          - EXTERNAL
+                        description: Type of the data source
+                      url:
+                        type: string
+                        format: uri
+                        description: URL of the data source
+                  securityConfiguration:
+                    type: object
+                    required:
+                      - type
+                      - clientId
+                      - clientSecret
+                    properties:
+                      type:
+                        type: string
+                        enum:
+                          - EU_LDT_IDENTITY_MANAGEMENT
+                          - EXTERNAL_OAUTH2
+                        description: Type of security configuration
+                      authServer:
+                        type: string
+                        format: uri
+                        description: URL of the authentication server
+                      clientId:
+                        type: string
+                        description: Client ID for authentication
+                      clientSecret:
+                        type: string
+                        description: Client secret for authentication
+                  municipalities:
+                    type: array
+                    items:
+                      type: object
+                  dataLayers:
+                    type: array
+                    items:
+                      type: object
+                required:
+                  - id
+                  - name
+              - type: object
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+                  name:
+                    type: string
+                required:
+                  - id
+                  - name
+        '400':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+              message:
+                type: string
+            required:
+              - error
+        '404':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+              message:
+                type: string
+            required:
+              - error
+        '500':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+              message:
+                type: string
+            required:
+              - error
     delete:
       summary: Delete a data source
       description: Deletes a data source by its ID
@@ -1440,53 +1595,75 @@ paths:
         '200':
           description: Default Response
           schema:
-            type: object
-            properties:
-              id:
-                type: string
-                format: uuid
-              name:
-                type: string
-              sourceConfiguration:
-                type: object
-                required:
-                  - type
-                  - url
+            oneOf:
+              - type: object
                 properties:
-                  type:
+                  id:
                     type: string
-                    enum:
-                      - EU_LDT_DATA_PLATFORM
-                      - EU_LDT_USE_CASES_&_SCENARIOS
-                      - EXTERNAL
-                    description: Type of the data source
-                  url:
+                    format: uuid
+                  name:
                     type: string
-                    format: uri
-                    description: URL of the data source
-              securityConfiguration:
-                type: object
+                  sourceConfiguration:
+                    type: object
+                    required:
+                      - type
+                      - url
+                    properties:
+                      type:
+                        type: string
+                        enum:
+                          - EU_LDT_DATA_PLATFORM
+                          - EU_LDT_USE_CASES_&_SCENARIOS
+                          - EXTERNAL
+                        description: Type of the data source
+                      url:
+                        type: string
+                        format: uri
+                        description: URL of the data source
+                  securityConfiguration:
+                    type: object
+                    required:
+                      - type
+                      - clientId
+                      - clientSecret
+                    properties:
+                      type:
+                        type: string
+                        enum:
+                          - EU_LDT_IDENTITY_MANAGEMENT
+                          - EXTERNAL_OAUTH2
+                        description: Type of security configuration
+                      authServer:
+                        type: string
+                        format: uri
+                        description: URL of the authentication server
+                      clientId:
+                        type: string
+                        description: Client ID for authentication
+                      clientSecret:
+                        type: string
+                        description: Client secret for authentication
+                  municipalities:
+                    type: array
+                    items:
+                      type: object
+                  dataLayers:
+                    type: array
+                    items:
+                      type: object
                 required:
-                  - type
-                  - clientId
-                  - clientSecret
+                  - id
+                  - name
+              - type: object
                 properties:
-                  type:
+                  id:
                     type: string
-                    enum:
-                      - EU_LDT_IDENTITY_MANAGEMENT
-                      - EXTERNAL_OAUTH2
-                    description: Type of security configuration
-                  authServer:
+                    format: uuid
+                  name:
                     type: string
-                    format: uri
-                    description: URL of the authentication server
-                  clientId:
-                    type: string
-                    description: Client ID for authentication
-                  clientSecret:
-                    type: string
-                    description: Client secret for authentication
+                required:
+                  - id
+                  - name
         '400':
           description: Default Response
           schema:
@@ -1547,53 +1724,75 @@ paths:
           schema:
             type: array
             items:
-              type: object
-              properties:
-                id:
-                  type: string
-                  format: uuid
-                name:
-                  type: string
-                sourceConfiguration:
-                  type: object
-                  required:
-                    - type
-                    - url
+              oneOf:
+                - type: object
                   properties:
-                    type:
+                    id:
                       type: string
-                      enum:
-                        - EU_LDT_DATA_PLATFORM
-                        - EU_LDT_USE_CASES_&_SCENARIOS
-                        - EXTERNAL
-                      description: Type of the data source
-                    url:
+                      format: uuid
+                    name:
                       type: string
-                      format: uri
-                      description: URL of the data source
-                securityConfiguration:
-                  type: object
+                    sourceConfiguration:
+                      type: object
+                      required:
+                        - type
+                        - url
+                      properties:
+                        type:
+                          type: string
+                          enum:
+                            - EU_LDT_DATA_PLATFORM
+                            - EU_LDT_USE_CASES_&_SCENARIOS
+                            - EXTERNAL
+                          description: Type of the data source
+                        url:
+                          type: string
+                          format: uri
+                          description: URL of the data source
+                    securityConfiguration:
+                      type: object
+                      required:
+                        - type
+                        - clientId
+                        - clientSecret
+                      properties:
+                        type:
+                          type: string
+                          enum:
+                            - EU_LDT_IDENTITY_MANAGEMENT
+                            - EXTERNAL_OAUTH2
+                          description: Type of security configuration
+                        authServer:
+                          type: string
+                          format: uri
+                          description: URL of the authentication server
+                        clientId:
+                          type: string
+                          description: Client ID for authentication
+                        clientSecret:
+                          type: string
+                          description: Client secret for authentication
+                    municipalities:
+                      type: array
+                      items:
+                        type: object
+                    dataLayers:
+                      type: array
+                      items:
+                        type: object
                   required:
-                    - type
-                    - clientId
-                    - clientSecret
+                    - id
+                    - name
+                - type: object
                   properties:
-                    type:
+                    id:
                       type: string
-                      enum:
-                        - EU_LDT_IDENTITY_MANAGEMENT
-                        - EXTERNAL_OAUTH2
-                      description: Type of security configuration
-                    authServer:
+                      format: uuid
+                    name:
                       type: string
-                      format: uri
-                      description: URL of the authentication server
-                    clientId:
-                      type: string
-                      description: Client ID for authentication
-                    clientSecret:
-                      type: string
-                      description: Client secret for authentication
+                  required:
+                    - id
+                    - name
         '400':
           description: Default Response
           schema:

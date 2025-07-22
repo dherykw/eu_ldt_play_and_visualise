@@ -1,0 +1,38 @@
+{
+  "groups": [
+    {
+      "order": 3,
+      "name": "test2",
+      "applications": [
+        {
+          "order": 0,
+          "name": "Play and Visualise",
+          "url": "https://pv-int.ldttoolbox.app/",
+          "icon": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAAACXBIWXMAAAsTAAALEwEAmpwYAAAAkElEQVR4nO2UQQqAIBBF36pNRYsuld2o2nalLlTrzmAILkLKGrVF4IdBFP3PcQYhS6ge2AAdGBugfIAYc21j9QGkZjjjef1SUnNXSQH6dMY9mwTw/wy0MLsMQPREA9AA80Mxg2tQAPuLbgkGGJXAaOetsBFeZbAA9U3fRwPMzStgSg34/LtWdkOMeecDZOHqAEpFHJeUIAn2AAAAAElFTkSuQmCC"
+        }
+      ]
+    },
+    {
+      "order": 4,
+      "name": "Test3",
+      "applications": [
+        {
+          "order": 0,
+          "name": "Data Platform",
+          "url": "https://dp-int.ldttoolbox.app/assets/"
+        }
+      ]
+    },
+    {
+      "order": 5,
+      "name": "New Group",
+      "applications": [
+        {
+          "order": 7,
+          "name": "Identity Management",
+          "url": "https://im-int.ldttoolbox.app/"
+        }
+      ]
+    }
+  ]
+}

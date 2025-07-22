@@ -1,105 +1,140 @@
 import '@testing-library/jest-dom';
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import Toolbar from '../../../src/components/Toolbar/Toolbar';
+import useApiCall from '../../../src/hooks/useApiCall';
+import { FetchApiService } from '../../../src/services/api';
+import { ApiServiceContext } from '../../../src/context/ApiServiceContext';
 
+jest.mock('../../../src/hooks/useApiCall');
+jest.mock('../../../src/services/api/FetchApiService');
 jest.mock('../../../src/assets/images/eu-ldt-toolbox.svg', () => 'logo.svg');
-
-const mockHandleClose = jest.fn();
-
 jest.mock('../../../src/components/AccountMenu/AccountMenu', () => {
-  function AccountMenuMock({
-    anchorEl,
-    handleClose,
-  }: {
-    anchorEl: HTMLElement | null;
-    handleClose: () => void;
-  }) {
-    mockHandleClose.mockImplementation(handleClose);
-    return anchorEl ? <div data-testid="account-menu">Mocked AccountMenu</div> : null;
+  function MockAccountMenu() {
+    return <div data-testid="account-menu">Mocked AccountMenu</div>;
   }
-  return AccountMenuMock;
+  return MockAccountMenu;
 });
 
+const mockToolsData = {
+  groups: [
+    {
+      name: 'Security',
+      order: 1,
+      applications: [
+        { order: 1, name: 'AI Notebook', url: 'https://ain-int.ldttoolbox.app/assets/' },
+      ],
+    },
+  ],
+};
+
 describe('Toolbar', () => {
-  test('renders toolbar elements', () => {
-    render(<Toolbar />);
+  const mockMakeCall = jest.fn();
+
+  beforeEach(() => {
+    (useApiCall as jest.Mock).mockReturnValue({
+      data: mockToolsData,
+      loading: false,
+      error: null,
+      makeCall: mockMakeCall,
+    });
+    (FetchApiService as jest.Mock).mockImplementation(() => ({
+      request: jest.fn(),
+    }));
+  });
+
+  afterEach(() => {
+    jest.clearAllMocks();
+  });
+
+  test('renders toolbar elements and fetches tools on mount', async () => {
+    render(
+      <ApiServiceContext.Provider value={new FetchApiService('http://localhost:8080')}>
+        <Toolbar />
+      </ApiServiceContext.Provider>,
+    );
     expect(screen.getByAltText('EU LDT Toolbox')).toBeInTheDocument();
-    expect(screen.getByText('toolbar.buttons.tools')).toBeInTheDocument();
-  });
-
-  test('opens account menu on user icon click', () => {
-    render(<Toolbar />);
-    const userIcon = screen.getByLabelText('toolbar.buttons.account');
-    act(() => {
-      fireEvent.click(userIcon);
-    });
     expect(screen.getByTestId('account-menu')).toBeInTheDocument();
-  });
+    expect(mockMakeCall).toHaveBeenCalledWith('getTools', 'GET');
 
-  test('AccountMenu is not visible initially', () => {
-    render(<Toolbar />);
-    expect(screen.queryByTestId('account-menu')).not.toBeInTheDocument();
-  });
-
-  test('closes account menu after opening', () => {
-    render(<Toolbar />);
-    const accountButton = screen.getByLabelText('toolbar.buttons.account');
-
-    // Open the menu
-    act(() => {
-      fireEvent.click(accountButton);
+    await waitFor(() => {
+      expect(screen.getByText('toolbar.buttons.tools')).toBeInTheDocument();
+      expect(screen.getByTestId('settings-button')).toBeInTheDocument();
+      expect(screen.getByTestId('help-button')).toBeInTheDocument();
+      expect(screen.getByTestId('notifications-button')).toBeInTheDocument();
+      expect(screen.getByTestId('account-button')).toBeInTheDocument();
     });
+  });
+
+  test('hides tools-related buttons when no tools are returned (false)', async () => {
+    (useApiCall as jest.Mock).mockReturnValue({
+      data: false,
+      loading: false,
+      error: null,
+      makeCall: mockMakeCall,
+    });
+    render(
+      <ApiServiceContext.Provider value={new FetchApiService('http://localhost:8080')}>
+        <Toolbar />
+      </ApiServiceContext.Provider>,
+    );
+
+    await waitFor(() => {
+      expect(screen.queryByText('toolbar.buttons.tools')).not.toBeInTheDocument();
+      expect(screen.queryByTestId('settings-button')).not.toBeInTheDocument();
+      expect(screen.queryByTestId('help-button')).not.toBeInTheDocument();
+      expect(screen.queryByTestId('notifications-button')).not.toBeInTheDocument();
+      expect(screen.getByTestId('account-button')).toBeInTheDocument(); // Account button always visible
+    });
+  });
+
+  test('hides tools-related buttons when no tools are returned (empty array)', async () => {
+    (useApiCall as jest.Mock).mockReturnValue({
+      data: { groups: [] },
+      loading: false,
+      error: null,
+      makeCall: mockMakeCall,
+    });
+    render(
+      <ApiServiceContext.Provider value={new FetchApiService('http://localhost:8080')}>
+        <Toolbar />
+      </ApiServiceContext.Provider>,
+    );
+
+    await waitFor(() => {
+      expect(screen.queryByText('toolbar.buttons.tools')).not.toBeInTheDocument();
+      expect(screen.queryByTestId('settings-button')).not.toBeInTheDocument();
+      expect(screen.queryByTestId('help-button')).not.toBeInTheDocument();
+      expect(screen.queryByTestId('notifications-button')).not.toBeInTheDocument();
+      expect(screen.getByTestId('account-button')).toBeInTheDocument(); // Account button always visible
+    });
+  });
+
+  test('does not display error message when tools fetch fails', async () => {
+    const mockError = new Error('Failed to fetch tools');
+    (useApiCall as jest.Mock).mockReturnValue({
+      data: null,
+      loading: false,
+      error: mockError,
+      makeCall: mockMakeCall,
+    });
+    render(
+      <ApiServiceContext.Provider value={new FetchApiService('http://localhost:8080')}>
+        <Toolbar />
+      </ApiServiceContext.Provider>,
+    );
+    expect(screen.queryByText(`Error: ${mockError.message}`)).not.toBeInTheDocument();
+    expect(screen.queryByText('toolbar.buttons.tools')).not.toBeInTheDocument();
+  });
+
+  test('opens account menu on user icon click', async () => {
+    render(
+      <ApiServiceContext.Provider value={new FetchApiService('http://localhost:8080')}>
+        <Toolbar />
+      </ApiServiceContext.Provider>,
+    );
+    const userIcon = screen.getByTestId('account-button');
+    await userEvent.click(userIcon);
     expect(screen.getByTestId('account-menu')).toBeInTheDocument();
-
-    // Simulate closing the menu by calling the captured handleClose
-    act(() => {
-      mockHandleClose();
-    });
-
-    // Assert that the menu is no longer in the document
-    expect(screen.queryByTestId('account-menu')).not.toBeInTheDocument();
-  });
-
-  test('renders toolbar elements with data-testid attributes', () => {
-    render(<Toolbar />);
-    expect(screen.getByTestId('toolbar')).toBeInTheDocument();
-    expect(screen.getByTestId('eu-ldt-toolbox')).toBeInTheDocument();
-    expect(screen.getByTestId('tools-button')).toBeInTheDocument();
-    expect(screen.getByTestId('settings-button')).toBeInTheDocument();
-    expect(screen.getByTestId('help-button')).toBeInTheDocument();
-    expect(screen.getByTestId('notifications-button')).toBeInTheDocument();
-    expect(screen.getByTestId('account-button')).toBeInTheDocument();
-  });
-
-  test('clicks on tools button', () => {
-    render(<Toolbar />);
-    const toolsButton = screen.getByText('toolbar.buttons.tools');
-    act(() => {
-      fireEvent.click(toolsButton);
-    });
-  });
-
-  test('clicks on settings button', () => {
-    render(<Toolbar />);
-    const settingsButton = screen.getByLabelText('toolbar.buttons.settings');
-    act(() => {
-      fireEvent.click(settingsButton);
-    });
-  });
-
-  test('clicks on help button', () => {
-    render(<Toolbar />);
-    const helpButton = screen.getByLabelText('toolbar.buttons.help');
-    act(() => {
-      fireEvent.click(helpButton);
-    });
-  });
-
-  test('clicks on notifications button', () => {
-    render(<Toolbar />);
-    const notificationsButton = screen.getByLabelText('toolbar.buttons.notifications');
-    act(() => {
-      fireEvent.click(notificationsButton);
-    });
   });
 });

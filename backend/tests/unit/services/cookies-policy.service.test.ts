@@ -162,11 +162,15 @@ describe('findCookiePolicyByUserIdService', () => {
 
   test('should return cookie policy when found', async () => {
     const userId = 'user-123';
-    const mockCookiePolicy = {
+    const mockCookiePolicyData = {
       id: 1,
       user_id: userId,
       cookie_id: 'cookie-1',
       acceptance_datetime: new Date('2025-01-01'),
+    };
+
+    const mockCookiePolicy = {
+      dataValues: mockCookiePolicyData,
     };
 
     vi.mocked(CookiePolicy.findOne).mockResolvedValue(mockCookiePolicy as any);
@@ -176,7 +180,7 @@ describe('findCookiePolicyByUserIdService', () => {
     expect(CookiePolicy.findOne).toHaveBeenCalledWith({
       where: { user_id: userId },
     });
-    expect(result).toEqual(mockCookiePolicy);
+    expect(result).toEqual(mockCookiePolicyData);
   });
 
   test('should return null when no cookie policy is found', async () => {

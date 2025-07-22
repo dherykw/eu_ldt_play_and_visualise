@@ -2,9 +2,7 @@ import { Cookie } from '../models/cookie.model';
 import { CookiePolicy } from '../models/cookiePolicy.model';
 import { IApiService } from './api/IApiService';
 
-interface CookiesResponse {
-  data: Cookie[];
-}
+type CookiesResponse = Cookie[];
 
 interface CookiePolicyResponse {
   data: CookiePolicy[];
@@ -12,7 +10,7 @@ interface CookiePolicyResponse {
 
 export async function getCookies(apiService: IApiService) {
   const data = await apiService.request<CookiesResponse>('cookies', 'GET');
-  return data.data;
+  return data;
 }
 
 export const getCookiesPolicybyUserId = async (

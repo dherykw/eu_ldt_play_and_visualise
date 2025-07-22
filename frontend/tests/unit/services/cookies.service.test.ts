@@ -38,7 +38,7 @@ describe('Cookie Service', () => {
 
   describe('getCookies', () => {
     it('should return cookies data on successful fetch', async () => {
-      (mockApiService.request as jest.Mock).mockResolvedValueOnce({ data: mockCookiesData });
+      (mockApiService.request as jest.Mock).mockResolvedValueOnce(mockCookiesData);
 
       const result = await getCookies(mockApiService);
 

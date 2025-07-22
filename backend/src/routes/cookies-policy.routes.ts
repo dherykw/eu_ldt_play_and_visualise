@@ -25,9 +25,9 @@ export async function CookiesPolicyRoutes(server: FastifyInstance) {
   server.get<CookiePolicyRoute>(
     '/cookies/cookiePolicy/:userId',
     {
-      preHandler: [
-        server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN, Roles.USER]),
-      ],
+      // preHandler: [
+      //   server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN, Roles.USER]),
+      // ],
       schema: GetUserCookiesPolicySchema,
     },
     findCookiePolicyByUserId

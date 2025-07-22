@@ -1000,7 +1000,7 @@ paths:
           description: The ID of the user
           required: true
           in: path
-          name: user_id
+          name: userId
       responses:
         '200':
           description: Default Response
@@ -1012,60 +1012,13 @@ paths:
                 id:
                   type: string
                   format: uuid
-                  description: ID of the data layer
-                name:
+                user_id:
                   type: string
-                  maxLength: 50
-                  description: Name of the data layer
-                owner:
+                cookie_id:
                   type: string
-                  format: uuid
-                  description: Owner ID
-                dataSource:
-                  id:
-                    type: string
-                    format: uuid
-                    description: Data source ID
-                  name:
-                    type: string
-                    description: Name of the data source
-                scope:
-                  type: object
-                  properties:
-                    id:
-                      type: string
-                      format: uuid
-                      description: ID of the scope
-                    type:
-                      type: string
-                      enum:
-                        - UNIVERSAL
-                        - MUNICIPALITY
-                        - PRIVATE
-                      description: Type of the scope
-                    municipality:
-                      id:
-                        type: string
-                        format: uuid
-                        description: Municipality ID
-                      name:
-                        type: string
-                        description: Name of the municipality
-                type:
+                acceptance_datetime:
                   type: string
-                  enum:
-                    - BASE
-                    - STATIC
-                    - SCHEDULED
-                    - SCENARIO
-                    - REAL_TIME
-                  description: Type of the data layer
-                configuration:
-                  type: object
-                  additionalProperties:
-                    type: string
-                  description: Configuration object for the data layer
-                  maxProperties: 250
+                  format: date-time
         '400':
           description: Default Response
           schema:

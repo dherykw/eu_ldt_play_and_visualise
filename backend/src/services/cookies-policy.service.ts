@@ -42,5 +42,5 @@ export async function findCookiePolicyByUserIdService(userId: string) {
     return null;
   }
 
-  return cookiePolicy;
+  return cookiePolicy.dataValues;
 }

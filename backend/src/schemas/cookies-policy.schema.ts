@@ -1,5 +1,3 @@
-import { dataLayerItemSchema } from '@schemas/dataLayer.schema';
-
 export const errorResponseSchema = {
   type: 'object',
   properties: {
@@ -27,6 +25,16 @@ export const CookiePolicyItemSchema = {
     },
   },
   required: ['cookie_id', 'acceptance_datetime'],
+};
+
+export const GetUserCookiesPolicyResponseSchema = {
+  type: 'object',
+  properties: {
+    id: { type: 'string', format: 'uuid' },
+    user_id: { type: 'string' },
+    cookie_id: { type: 'string' },
+    acceptance_datetime: { type: 'string', format: 'date-time' },
+  },
 };
 
 export const CreateUserCookiesPolicySchema = {
@@ -71,14 +79,14 @@ export const GetUserCookiesPolicySchema = {
   params: {
     type: 'object',
     properties: {
-      user_id: { type: 'string', description: 'The ID of the user' },
+      userId: { type: 'string', description: 'The ID of the user' },
     },
     required: ['userId'],
   },
   response: {
     200: {
       type: 'array',
-      items: dataLayerItemSchema,
+      items: GetUserCookiesPolicyResponseSchema,
     },
     400: errorResponseSchema,
     500: errorResponseSchema,

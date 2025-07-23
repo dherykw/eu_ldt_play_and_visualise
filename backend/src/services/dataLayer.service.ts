@@ -1,7 +1,7 @@
 import { DataLayer } from '@models/dataLayer.model.js';
-import { col, fn, Op, where } from 'sequelize';
 import { DataSource } from '@models/dataSource.model.js';
 import { Municipality } from '@models/municipality.model.js';
+import { col, fn, Op, where } from 'sequelize';
 import { DatalayerScope } from '../models/dataLayerScope.model.js';
 import {
   AssetsType,
@@ -29,6 +29,18 @@ export async function createDataLayerService(
   const transaction = await DataLayer.sequelize!.transaction();
 
   try {
+    const dataSource = await DataSource.findByPk(body.dataSource);
+
+    if (!dataSource) {
+      throw new Error('DataSource not found');
+    }
+
+    const municipality = await Municipality.findByPk(body.scope.municipality);
+
+    if (!municipality) {
+      throw new Error('Municipality not found');
+    }
+
     const scope = await DatalayerScope.create(
       {
         scope_type: body.scope.type,
@@ -48,9 +60,6 @@ export async function createDataLayerService(
       },
       { transaction }
     );
-
-    const dataSource = await DataSource.findByPk(body.dataSource);
-    const municipality = await Municipality.findByPk(body.scope.municipality);
 
     const relationConfigs: RelationConfig[] = [
       { relationName: 'datasource_id', relationType: RelationType.PARENT },

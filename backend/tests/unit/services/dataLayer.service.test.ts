@@ -1,9 +1,9 @@
 import { Op } from 'sequelize';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { DataLayer } from '../../../src/models/dataLayer.model';
-import { Municipality } from '../../../src/models/municipality.model';
 import { DatalayerScope } from '../../../src/models/dataLayerScope.model';
 import { DataSource } from '../../../src/models/dataSource.model';
+import { Municipality } from '../../../src/models/municipality.model';
 import {
   insertAsset,
   updateAssetWithLineage,
@@ -16,6 +16,8 @@ import {
   listDataLayersService,
 } from '../../../src/services/dataLayer.service';
 import { AssetsType, RelationType } from '../../../src/types/asset.type';
+import { DataLayerType } from '../../../src/types/dataLayer.types';
+import { DataLayerScopeType } from '../../../src/types/dataLayerScope.type';
 import {
   createAssetHandler,
   deleteAssetHandler,
@@ -71,7 +73,6 @@ vi.mock('../../../src/services/asset.service', () => ({
 
 vi.mock('../../../src/utils/datalayer.mapper', () => ({
   toDataLayerResponse: vi.fn(),
-  buildUpdateData: vi.fn(),
   toDataLayerListResponse: vi.fn(),
 }));
 
@@ -128,8 +129,22 @@ describe('createDataLayerService', () => {
       },
     };
     (DataLayer.create as any).mockResolvedValue(mockDataLayer);
-    (DataSource.findByPk as any).mockResolvedValue(null);
-    (Municipality.findByPk as any).mockResolvedValue(null);
+
+    const mockDataSource = {
+      dataValues: {
+        id: 'datasource-id',
+        name: 'Test DataSource',
+      },
+    };
+    (DataSource.findByPk as any).mockResolvedValue(mockDataSource);
+
+    const mockMunicipality = {
+      dataValues: {
+        id: 'municipality-id',
+        name: 'Test Municipality',
+      },
+    };
+    (Municipality.findByPk as any).mockResolvedValue(mockMunicipality);
 
     const mockAssetBody = { asset: 'data' };
     (createAssetHandler as any).mockResolvedValue(mockAssetBody);
@@ -178,8 +193,8 @@ describe('createDataLayerService', () => {
     expect(toDataLayerResponse).toHaveBeenCalledWith(
       mockDataLayer,
       mockScope,
-      null,
-      null
+      mockDataSource,
+      mockMunicipality
     );
 
     expect(result).toBe(mockResponse);
@@ -190,14 +205,15 @@ describe('createDataLayerService', () => {
       name: 'Complex Layer',
       dataSource: 'complex-datasource-id',
       scope: {
-        type: 'UNIVERSAL',
+        type: DataLayerScopeType.UNIVERSAL,
         municipality: 'complex-municipality-id',
       },
-      type: 'BASE',
+      type: DataLayerType.BASE,
       configuration: {
-        style: { color: 'red', opacity: 0.8 },
-        metadata: { author: 'test', version: '1.0' },
-        nested: { deep: { value: 'test' } },
+        style: 'red',
+        opacity: '0.8',
+        author: 'test',
+        version: '1.0',
       },
     };
 
@@ -221,8 +237,22 @@ describe('createDataLayerService', () => {
     (createAssetHandler as any).mockResolvedValue(mockAssetBody);
     (insertAsset as any).mockResolvedValue(undefined);
     (toDataLayerResponse as any).mockReturnValue(mockResponse);
-    (DataSource.findByPk as any).mockResolvedValue(null);
-    (Municipality.findByPk as any).mockResolvedValue(null);
+
+    const mockDataSource = {
+      dataValues: {
+        id: 'complex-datasource-id',
+        name: 'Complex DataSource',
+      },
+    };
+    (DataSource.findByPk as any).mockResolvedValue(mockDataSource);
+
+    const mockMunicipality = {
+      dataValues: {
+        id: 'complex-municipality-id',
+        name: 'Complex Municipality',
+      },
+    };
+    (Municipality.findByPk as any).mockResolvedValue(mockMunicipality);
 
     const result = await createDataLayerService(complexBody, mockUserId);
 
@@ -1188,9 +1218,12 @@ describe('buildUpdateData', () => {
   it('should build update data with all fields', () => {
     const body = {
       name: 'Test Layer',
-      owner: 'owner-123',
       dataSource: 'datasource-456',
-      type: 'BASE',
+      scope: {
+        type: DataLayerScopeType.UNIVERSAL,
+        municipality: 'municipality-123',
+      },
+      type: DataLayerType.BASE,
       configuration: { key: 'value' },
     };
 
@@ -1199,50 +1232,27 @@ describe('buildUpdateData', () => {
     expect(result).toEqual({
       name: 'Test Layer',
       datasource_id: 'datasource-456',
-      type: 'BASE',
+      type: DataLayerType.BASE,
       configuration: { key: 'value' },
-    });
-  });
-
-  it('should build update data with only owner', () => {
-    const body = {
-      owner: 'owner-789',
-    };
-
-    const result = buildUpdateData(body);
-
-    expect(result).toEqual({});
-  });
-
-  it('should ignore null fields', () => {
-    const body = {
-      name: null,
-      owner: 'owner-456',
-      dataSource: null,
-      type: 'BASE',
-      configuration: null,
-    };
-
-    const result = buildUpdateData(body);
-
-    expect(result).toEqual({
-      type: 'BASE',
     });
   });
 
   it('should ignore empty string fields', () => {
     const body = {
       name: '',
-      owner: 'owner-789',
       dataSource: '',
-      type: 'OVERLAY',
+      scope: {
+        type: DataLayerScopeType.UNIVERSAL,
+        municipality: 'municipality-123',
+      },
+      type: DataLayerType.BASE,
       configuration: { key: 'value' },
     };
 
     const result = buildUpdateData(body);
 
     expect(result).toEqual({
-      type: 'OVERLAY',
+      type: DataLayerType.BASE,
       configuration: { key: 'value' },
     });
   });
@@ -1250,13 +1260,16 @@ describe('buildUpdateData', () => {
   it('should handle falsy but valid values', () => {
     const body = {
       name: 'Zero Layer',
-      owner: 'owner-000',
       dataSource: 'datasource-000',
-      type: 'BASE',
+      scope: {
+        type: DataLayerScopeType.UNIVERSAL,
+        municipality: 'municipality-123',
+      },
+      type: DataLayerType.BASE,
       configuration: {
-        opacity: 0,
-        enabled: false,
-        count: 0,
+        opacity: '0',
+        enabled: 'false',
+        count: '0',
       },
     };
 
@@ -1265,11 +1278,11 @@ describe('buildUpdateData', () => {
     expect(result).toEqual({
       name: 'Zero Layer',
       datasource_id: 'datasource-000',
-      type: 'BASE',
+      type: DataLayerType.BASE,
       configuration: {
-        opacity: 0,
-        enabled: false,
-        count: 0,
+        opacity: '0',
+        enabled: 'false',
+        count: '0',
       },
     });
   });

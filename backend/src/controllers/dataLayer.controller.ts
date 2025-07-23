@@ -20,7 +20,9 @@ export const createDataLayer = async (
 ): Promise<void> => {
   try {
     if (!req.body) {
-      res.status(400).send({ error: 'Request body is required' });
+      res
+        .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
+        .send({ error: 'Request body is required' });
       return;
     }
 
@@ -36,6 +38,17 @@ export const createDataLayer = async (
   } catch (error) {
     const errorMessage =
       error instanceof Error ? error.message : 'Unknown error';
+
+    if (
+      errorMessage.includes('DataSource not found') ||
+      errorMessage.includes('Municipality not found')
+    ) {
+      res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+        error: 'Bad Request',
+        details: errorMessage,
+      });
+    }
+
     res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
       error: 'Error creating data layer',
       details: errorMessage,

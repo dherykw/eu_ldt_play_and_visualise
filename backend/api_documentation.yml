@@ -2971,7 +2971,7 @@ paths:
             Retrieves a list of available tools from an external API.
             Functionality is disabled if TOOLS_LIST_API environment variable is not set,
             has no value, the external API call fails, or the current user has no roles.
-
+          
       tags:
         - Tools
       responses:

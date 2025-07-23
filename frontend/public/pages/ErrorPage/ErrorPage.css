@@ -23,5 +23,8 @@
   text-align: center;
   padding-left: 80px;
   padding-right: 80px;
-  margin-bottom: 36px;
+  margin: 0px;
+}
+.error-page-container .content .error-summary {
+  margin-bottom: 35px;
 }

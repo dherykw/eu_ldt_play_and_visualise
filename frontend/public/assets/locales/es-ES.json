@@ -230,5 +230,20 @@
     "message": "Lo sentimos por el inconveniente. Por favor, intente una de las opciones a continuación.",
     "retryButton": "Reintentar",
     "homeButton": "Ir a Inicio"
+  },
+  "errorPage": {
+    "unauthorized": {
+      "title": "¡Ups! Parece que no tienes permiso para acceder.",
+      "description": "No tienes permiso para acceder a este recurso.",
+      "summary" : "Asegúrate de tener las credenciales o derechos de acceso necesarios."
+    },
+    "internalServerError": {
+      "title": "¡Ups! Parece que hubo un problema con el servidor",
+      "description": "Nuestro sitio está actualmente en mantenimiento o experimentando un alto tráfico.",
+      "summary": "Nos disculpamos por las molestias y agradecemos tu paciencia."
+    },
+    "button": {
+      "returnToLogin": "Volver a la página de inicio de sesión"
+    }
   }
 }

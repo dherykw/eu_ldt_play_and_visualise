@@ -1,4 +1,5 @@
 import { Button } from '@mui/material';
+import { useTranslation } from 'react-i18next';
 import logo from '../../assets/images/eu-ldt-toolbox.svg';
 import { redirectToLogin } from '../../services/auth.service';
 import './ErrorPage.scss';
@@ -9,22 +10,44 @@ interface Props {
 }
 
 const ErrorPage = function errorPage({ code, apiBaseUrl }: Props) {
+  const { t } = useTranslation();
+
   const handleClick = async () => {
     redirectToLogin(apiBaseUrl);
   };
+
+  const errorMessages: Record<number, { title: string; description: string; summary: string }> = {
+    403: {
+      title: t('errorPage.unauthorized.title'),
+      description: t('errorPage.unauthorized.description'),
+      summary: t('errorPage.unauthorized.summary'),
+    },
+    500: {
+      title: t('errorPage.internalServerError.title'),
+      description: t('errorPage.internalServerError.description'),
+      summary: t('errorPage.unauthorized.summary'),
+    },
+  };
+
+  const defaultError = {
+    title: 'Oops! Something went wrong',
+    description:
+      'An unexpected error occurred. Please try again later or contact support if the problem persists.',
+  };
+
+  const currentError = errorMessages[code] || defaultError;
 
   return (
     <div className="error-page-container">
       <div className="content">
         <img src={logo} alt="Logo" className="logo" />
         <h3>Error Code: {code}</h3>
-        <h2>Oops! It seems there was a server issue</h2>
-        <p>
-          Our site is currently down for maintenance or experiencing high traffic. We apologize for
-          the inconvenience and thank you for your patience.
-        </p>
+        <h2>{currentError.title}</h2>
+        <p>{currentError.description}</p>
+        <p className="error-summary">{currentError.summary}</p>
+
         <Button variant="contained" onClick={handleClick}>
-          Return to Login Page
+          {t('errorPage.button.returnToLogin')}
         </Button>
       </div>
     </div>

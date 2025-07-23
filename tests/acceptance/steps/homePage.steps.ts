@@ -85,6 +85,9 @@ Given("I am logged in( as admin)( as technician)", async ({page, $step}) => {
     } else if (!await page.getByTestId('eu-ldt-toolbox').isVisible()) {
         await page.reload()
     }
+    if (await page.getByTestId('InfoOutlinedIcon').isVisible() && await page.getByRole("button", {name: "Accept"}).isVisible()) {
+        await page.getByRole("button", {name: "Accept"}).click()
+    }
 });
 
 Then('I should( not) see Tool menu button', async ({$step}) => {
@@ -106,7 +109,7 @@ Then(/^New page is opened$/, async ({}) => {
     expect(newPage).toBeTruthy()
 });
 When(/^I fill (username|password) "([^"]*)"$/, async ({page}, fieldName: string, value: string) => {
-    if(fieldName==='username')    await loginPage.usernameLocator.fill(value);
-    if(fieldName==='password')    await loginPage.passwordLocator.fill(value);
+    if (fieldName === 'username') await loginPage.usernameLocator.fill(value);
+    if (fieldName === 'password') await loginPage.passwordLocator.fill(value);
     await mockPolicy(page)
 });

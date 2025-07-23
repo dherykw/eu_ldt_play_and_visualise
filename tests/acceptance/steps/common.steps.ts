@@ -76,7 +76,7 @@ Then('I can see Cancel dialog', async ({}) => {
   await commonPage.dialogDisplayed("Discard changes");
 });
 
-Given(/^I close displayed dialog$/, async () => {
+Given('I close displayed dialog', async () => {
   await commonPage.closeAlertDialog()
 });
 
@@ -96,6 +96,11 @@ Then('I can see Confirmation dialog', async ({}) => {
 When("I click {string} menu item", async ({}, name: string) => {
     await commonPage.clickMenuItem(name);
 });
-Given(/^I open more "([^"]*)" in table$/, async ({}, name: string) => {
+
+Given('I open more {string} in table', async ({}, name: string) => {
     await commonPage.openMoreInTable(name)
+});
+
+Given('I set filter with {string}', async ({}, name) => {
+    await commonPage.setFilterWith(name);
 });

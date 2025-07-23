@@ -52,5 +52,6 @@ Feature: [P&V-MUN02] Modify the configuration of a municipality
   Scenario: P&V-MUN02-FTC01 - The system successfully saves the updated municipality with valid data
     When I edit required fields for municipality "AT_Mun_edited"
     And I click "Save" button
+    Then error message "Municipality updated successfully" appear for field
     And I filter data with "AT_Mun_edited"
     Then "AT_Mun_edited" municipality is displayed in list

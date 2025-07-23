@@ -1,6 +1,7 @@
-import { describe, it, expect, vi, afterEach } from 'vitest';
 import { DataTypes } from 'sequelize';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Plot } from '../../../src/models/plot.model';
+import { PlotType } from '../../../src/types/plots.type.js';
 
 vi.mock('../../../src/models/base.model.js', () => {
   class MockBaseModel {
@@ -57,7 +58,7 @@ describe('Plot Model', () => {
           allowNull: false,
         },
         plot_type: {
-          type: DataTypes.STRING,
+          type: DataTypes.ENUM(...Object.values(PlotType)),
           allowNull: false,
         },
         owner_id: {

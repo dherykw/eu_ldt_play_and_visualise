@@ -18,7 +18,7 @@ export class CommonPage {
   readonly filterContainer: Locator;
   readonly rowWithName: (name: string) => Locator;
   readonly moreButtonInRowName: (name: string) => Locator;
-  readonly logoIconLocator: Locator
+  readonly logoIconLocator: Locator;
 
   constructor(page: Page) {
     this.page = page;
@@ -39,7 +39,7 @@ export class CommonPage {
     this.moreButtonInRowName = (name: string) => this.rowWithName(name)
       .first()
       .locator("[id^=\"long-button-\"]");
-    this.logoIconLocator = page.getByTestId('eu-ldt-toolbox');
+    this.logoIconLocator = page.getByTestId("eu-ldt-toolbox");
 
   }
 
@@ -84,13 +84,14 @@ export class CommonPage {
   }
 
   async alertDisplayed(type: AlertType, message: string, visible: boolean = true) {
+    const locator = this.alertLocator(type)
+      .filter({ hasText: message })
+      .first();
     if (visible) {
-      await expect(this.alertLocator(type))
+      await expect(locator)
         .toBeVisible();
-      await expect(this.alertLocator(type))
-        .toContainText(message);
     } else {
-      await expect(this.alertLocator(type))
+      await expect(locator)
         .not
         .toBeVisible();
     }
@@ -128,6 +129,7 @@ export class CommonPage {
   }
 
   async setFilterWith(name: string) {
+    await this.page.waitForLoadState("networkidle");
     if (!(await this.filterContainer.isVisible())) await this.filterButton.click();
     await this.filterContainer.getByRole("textbox", { name: "Search" })
       .fill(name);

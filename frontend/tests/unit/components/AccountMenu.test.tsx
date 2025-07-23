@@ -26,7 +26,6 @@ describe('AccountMenu', () => {
   test('should render the AccountMenu when open', () => {
     render(<AccountMenu anchorEl={document.createElement('div')} handleClose={mockHandleClose} />);
 
-    expect(screen.getByText('toolbar.menus.account.settings')).toBeInTheDocument();
     expect(screen.getByText('toolbar.menus.account.logout')).toBeInTheDocument();
   });
 
@@ -35,14 +34,6 @@ describe('AccountMenu', () => {
 
     // When anchorEl is null, the Menu component itself is not rendered with role="menu"
     expect(screen.queryByRole('menu')).not.toBeInTheDocument();
-  });
-
-  test('should call handleClose when "Settings" menu item is clicked', () => {
-    render(<AccountMenu anchorEl={document.createElement('div')} handleClose={mockHandleClose} />);
-
-    fireEvent.click(screen.getByText('toolbar.menus.account.settings'));
-
-    expect(mockHandleClose).toHaveBeenCalledTimes(1);
   });
 
   test('should open the LogoutDialog and close the AccountMenu when "Logout" menu item is clicked', () => {

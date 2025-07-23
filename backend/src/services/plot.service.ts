@@ -1,0 +1,251 @@
+import { DataLayer } from '@models/dataLayer.model.js';
+import { Plot } from '@models/plot.model.js';
+import {
+  AssetsType,
+  RelationConfig,
+  RelationType,
+} from '../types/asset.type.js';
+import { PlotBody } from '../types/plots.type.js';
+import {
+  createAssetHandler,
+  deleteAssetHandler,
+  updateAssetHandler,
+} from '../utils/assetHelper.js';
+import { buildQuery } from '../utils/buildQueryFilter.js';
+import { insertAsset, updateAssetWithLineage } from './asset.service.js';
+
+export async function createPlotService(
+  body: PlotBody,
+  dataLayerId: string,
+  userId: string
+) {
+  const transaction = await DataLayer.sequelize!.transaction();
+
+  try {
+    const dataLayer = await DataLayer.findByPk(dataLayerId);
+
+    if (!dataLayer) {
+      throw new Error('DataLayer not found');
+    }
+
+    const plot = await Plot.create(
+      {
+        name: body.name,
+        association_type: body.associationType,
+        plot_type: body.plotType,
+        owner_id: userId,
+        configuration: body.configuration,
+        data_layer_id: dataLayerId,
+      },
+      { transaction }
+    );
+
+    const relationConfigs: RelationConfig[] = [
+      { relationName: 'data_layer_id', relationType: RelationType.PARENT },
+    ];
+
+    const assetBody = await createAssetHandler(
+      body,
+      relationConfigs,
+      userId,
+      plot.dataValues,
+      plot.dataValues.id,
+      AssetsType.PLOT
+    );
+
+    await insertAsset(assetBody, transaction);
+
+    await transaction.commit();
+
+    return plot.dataValues;
+  } catch (error) {
+    await transaction.rollback();
+    throw error;
+  }
+}
+
+export async function listPlotsService(dataLayerId: string, filters: any) {
+  const filter = buildQuery(filters, Plot);
+  if (!dataLayerId) {
+    throw new Error('dataLayerId is required');
+  }
+
+  try {
+    const dataLayer = await DataLayer.findByPk(dataLayerId);
+    if (!dataLayer) {
+      throw new Error('DataLayer not found');
+    }
+
+    const plots = await Plot.findAll({
+      where: { data_layer_id: dataLayerId, ...filter },
+    });
+
+    return plots.map((plot) => plot.dataValues);
+  } catch (err) {
+    throw new Error(
+      `Failed to list plots: ${err instanceof Error ? err.message : String(err)}`
+    );
+  }
+}
+
+export async function listPlotByIdService(dataLayerId: string, plotId: string) {
+  if (!dataLayerId) {
+    throw new Error('dataLayerId is required');
+  }
+  if (!plotId) {
+    throw new Error('plotId is required');
+  }
+
+  const dataLayer = await DataLayer.findByPk(dataLayerId);
+  if (!dataLayer) {
+    throw new Error('DataLayer not found');
+  }
+
+  const plot = await Plot.findOne({
+    where: { data_layer_id: dataLayerId, id: plotId },
+  });
+
+  if (!plot) {
+    throw new Error('Plot not found for dataLayerId');
+  }
+
+  return plot.dataValues;
+}
+
+export async function findPlotByNameService(
+  datalayerId: string,
+  plotName: string
+) {
+  if (!datalayerId) {
+    throw new Error('DataLayer ID is required');
+  }
+  if (!plotName) {
+    throw new Error('Plot name is required');
+  }
+
+  const dataLayer = await DataLayer.findByPk(datalayerId);
+  if (!dataLayer) {
+    throw new Error('DataLayer not found');
+  }
+
+  const plot = await Plot.findOne({
+    where: { data_layer_id: datalayerId, name: plotName },
+  });
+
+  if (!plot) {
+    return null;
+  }
+
+  return plot.dataValues;
+}
+
+export async function updatePlotService(
+  body: PlotBody,
+  dataLayerId: string,
+  userId: string,
+  plotId: string,
+  transaction?: any
+) {
+  if (!dataLayerId) {
+    throw new Error('dataLayerId is required');
+  }
+  if (!plotId) {
+    throw new Error('plotId is required');
+  }
+
+  try {
+    const dataLayer = await DataLayer.findByPk(dataLayerId);
+    if (!dataLayer) {
+      throw new Error('DataLayer not found');
+    }
+
+    const plot = await Plot.findByPk(plotId, { transaction });
+    if (!plot) {
+      throw new Error('Plot not found');
+    }
+
+    const updateData: Partial<Plot> = {
+      name: body.name,
+      association_type: body.associationType,
+      plot_type: body.plotType,
+      owner_id: userId,
+      configuration: body.configuration,
+    };
+
+    const updatedPlot = await plot.update(updateData, { transaction });
+
+    const relationConfigs: RelationConfig[] = [
+      { relationName: 'data_layer_id', relationType: RelationType.PARENT },
+    ];
+
+    const assetsData = await updateAssetHandler(
+      body,
+      plotId,
+      userId,
+      updatedPlot.dataValues,
+      relationConfigs
+    );
+
+    await updateAssetWithLineage(
+      assetsData.assetId,
+      assetsData.assetChange,
+      assetsData.assetLineage,
+      transaction
+    );
+
+    await transaction.commit();
+
+    return plot.dataValues;
+  } catch (err) {
+    if (transaction) {
+      await transaction.rollback();
+    }
+    throw new Error(
+      `Failed to update plot: ${err instanceof Error ? err.message : String(err)}`
+    );
+  }
+}
+
+export async function deletePlotService(
+  dataLayerId: string,
+  plotId: string,
+  userId: string,
+  transaction?: any
+) {
+  if (!dataLayerId) {
+    throw new Error('dataLayerId is required');
+  }
+  if (!plotId) {
+    throw new Error('plotId is required');
+  }
+
+  try {
+    const dataLayer = await DataLayer.findByPk(dataLayerId);
+    if (!dataLayer) {
+      throw new Error('DataLayer not found');
+    }
+
+    const plot = await Plot.findByPk(plotId, { transaction });
+    if (!plot) {
+      throw new Error('Plot not found');
+    }
+
+    await plot.destroy({ transaction });
+
+    const assetsData = await deleteAssetHandler(plotId, userId);
+
+    await updateAssetWithLineage(
+      assetsData.assetId,
+      assetsData.assetChange,
+      assetsData.assetLineage,
+      transaction
+    );
+  } catch (err) {
+    if (transaction) {
+      await transaction.rollback();
+    }
+    throw new Error(
+      `Failed to delete plot: ${err instanceof Error ? err.message : String(err)}`
+    );
+  }
+}

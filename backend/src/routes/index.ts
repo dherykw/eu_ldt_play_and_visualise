@@ -7,6 +7,8 @@ import { dataLayerRoutes } from './dataLayer.routes.js';
 import { datasourceRoutes } from './datasource.routes.js';
 import { healthCheckRoutes } from './health-check.routes.js';
 import { municipalitiesRoutes } from './municipality.routes.js';
+import { plotRoutes } from './plot.routes.js';
+import { toolsRoutes } from './tools.routes.js';
 
 export async function registerRoutes(server: FastifyInstance) {
   const routes = [
@@ -18,6 +20,8 @@ export async function registerRoutes(server: FastifyInstance) {
     datasourceRoutes,
     assetsRoutes,
     dataLayerRoutes,
+    plotRoutes,
+    toolsRoutes,
   ];
 
   routes.forEach((route) => {

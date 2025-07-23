@@ -1,0 +1,48 @@
+import { FastifyRequest } from 'fastify';
+import { authProvider } from '../providers/provider-resolver.js';
+
+export class ToolsService {
+  private toolsListApiUrl: string | undefined;
+
+  constructor() {
+    this.toolsListApiUrl = process.env.TOOLS_LIST_API;
+  }
+
+  public async getTools(request: FastifyRequest): Promise<any | false> {
+    if (!this.toolsListApiUrl) {
+      return false;
+    }
+
+    const accessToken = request.cookies.access_token;
+    if (!accessToken) {
+      return false;
+    }
+
+    try {
+      const { roles } = await authProvider.getUserInfo(accessToken);
+      if (!roles || roles.length === 0) {
+        return false;
+      }
+    } catch {
+      return false;
+    }
+
+    try {
+      const response = await fetch(this.toolsListApiUrl, {
+        method: 'GET',
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+          'Content-Type': 'application/json',
+        },
+      });
+
+      if (!response.ok) {
+        return false;
+      }
+
+      return await response.json();
+    } catch {
+      return false;
+    }
+  }
+}

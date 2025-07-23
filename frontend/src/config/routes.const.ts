@@ -30,4 +30,8 @@ export const BREADCRUMBS = {
     label: 'domains.dataLayers.home',
     path: APP_ROUTES.DATALAYERS,
   },
+  MAPS: {
+    label: 'domains.maps.home',
+    path: APP_ROUTES.MAPS,
+  },
 } satisfies Record<string, Crumb>;

@@ -1,3 +1,5 @@
+import { Control, FieldValues } from 'react-hook-form';
+
 export interface FormManagerProps<TData, TInitData = Partial<TData>> {
   FormComponent: React.ComponentType<FormComponentRenderProps<TData>>;
   initialData?: TInitData | null;
@@ -15,6 +17,12 @@ export interface FormComponentRenderProps<TData> {
   isLoading: boolean;
   formTitle: string;
   onChange?: (formData: TData) => void;
+}
+
+export interface FormMapComponentRenderProps<TData extends FieldValues> {
+  control: Control<TData>;
+  onSubmit: (e?: React.BaseSyntheticEvent) => void;
+  validateName: (value: string) => Promise<boolean | string>;
 }
 
 function FormManager<TData, TInitData = Partial<TData>>({

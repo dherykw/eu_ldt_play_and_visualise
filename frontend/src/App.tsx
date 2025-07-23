@@ -17,7 +17,7 @@ import LogRevision from './pages/LogRevision/LogRevision';
 import DataSources from './pages/DataSources/DataSources';
 import Municipalities from './pages/Municipalities/Municipalities';
 import DataLayers from './pages/DataLayers/DataLayers';
-import MapsVisualisation from './pages/MapsVisualisation/MapsVisualisation';
+import MapsVisualisation from './pages/Maps/Maps';
 import Plots from './pages/Plots/Plots';
 import ErrorBoundary from './components/ErrorBoundary/ErrorBoundary';
 

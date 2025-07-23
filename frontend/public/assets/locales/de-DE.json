@@ -167,6 +167,57 @@
         "SCENARIO": "Szenario",
         "REAL_TIME": "Echtzeit"
       }
+    },
+    "maps": {
+      "home": "Kartenverwaltung",
+      "create": "Neue Karte",
+      "create_success": "Eine neue Karte wurde hinzugefügt",
+      "edit": "Karte bearbeiten",
+      "edit_success": "Karte erfolgreich aktualisiert",
+      "delete_success": "Karte erfolgreich gelöscht",
+      "no_data": "Keine Karten gefunden.",
+      "click_new": "Klicken Sie auf 'Neue Karte', um zu beginnen.",
+      "load_error": "Fehler beim Laden der Karte",
+      "mutate_error": "Fehler beim Speichern der Karte",
+      "delete_error": "Fehler beim Löschen der Karte",
+      "delete_title": "Karte löschen",
+      "delete_body": "Sind Sie sicher, dass Sie diese Karte löschen möchten?",
+      "close": "schließen",
+      "open": "öffnen",
+      "errors": {
+        "nameExists": "Der Kartenname existiert bereits",
+        "invalidJsonConfiguration": "Die Konfiguration muss ein gültiges JSON-Objekt sein"
+      },
+      "sections": {
+        "mapInformation": "Karteninformationen",
+        "dataSourceInformation": "Datenquelle",
+        "layersInformation": "Schichten",
+        "configurationInformation": "Konfiguration"
+      },
+      "fields": {
+        "name": "Name",
+        "description": "Beschreibung",
+        "data": "Kartenbild",
+        "scope": "Gültigkeitstyp",
+        "layers": "Ebenen",
+        "plots": "Parzelle"
+      },
+      "placeholders": {
+        "name": "Geben Sie den Kartennamen ein",
+        "description": "Geben Sie die Kartenbeschreibung ein",
+        "data": "Kartenbild",
+        "scope": "Wählen Sie den Gültigkeitstyp",
+        "layers": "Wählen Sie die Ebenen",
+        "plots": "Wählen Sie die Parzelle"
+      },
+      "confirmation": {
+        "mapsModified": "Die Karte wurde geändert. Möchten Sie die Änderungen speichern?"
+      },
+      "scopeTypes": {
+        "PUBLIC": "Öffentlich",
+        "RESTRICTED": "Eingeschränkt",
+        "PRIVATE": "Privat"
+      }
     }
   },
   "toolbar": {

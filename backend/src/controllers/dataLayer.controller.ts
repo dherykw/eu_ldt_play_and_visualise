@@ -166,6 +166,18 @@ export const updateDataLayer = async (
     await t!.rollback();
     const errorMessage =
       error instanceof Error ? error.message : 'Unknown error';
+
+    if (
+      errorMessage.includes('DataSource not found') ||
+      errorMessage.includes('Municipality not found') ||
+      errorMessage.includes('DataLayer not found')
+    ) {
+      res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+        error: 'Bad Request',
+        details: errorMessage,
+      });
+    }
+
     return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
       error: 'Error updating data layer',
       details: errorMessage,
@@ -201,6 +213,14 @@ export const deleteDataLayer = async (
   } catch (error) {
     const errorMessage =
       error instanceof Error ? error.message : 'Unknown error';
+
+    if (errorMessage.includes('DataLayer not found')) {
+      res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+        error: 'Bad Request',
+        details: errorMessage,
+      });
+    }
+
     return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
       error: 'Error deleting data layer',
       details: errorMessage,

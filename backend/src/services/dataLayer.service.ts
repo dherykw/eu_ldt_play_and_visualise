@@ -184,6 +184,18 @@ export async function updateDataLayerService(
   }
 
   try {
+    const dataSource = await DataSource.findByPk(body.dataSource);
+
+    if (!dataSource) {
+      throw new Error('DataSource not found');
+    }
+
+    const municipality = await Municipality.findByPk(body.scope.municipality);
+
+    if (!municipality) {
+      throw new Error('Municipality not found');
+    }
+
     const updateData = buildUpdateData(body);
 
     await dataLayer.update(updateData, { transaction });
@@ -264,7 +276,6 @@ export async function deleteDataLayerService(
     })) as DataLayerWithScope;
 
     if (!dataLayer) {
-      await t?.rollback();
       throw new Error('DataLayer not found');
     }
 

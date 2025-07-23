@@ -21,7 +21,7 @@ Feature: [P&V-USE01] User login
     When I fill credentials for "tool1_user" User and Login
     Then I am redirected to error page
 
-  @TC12530 @fail @only
+  @TC12530 @fail
   Scenario: P&V-USE01-FTC05 - The system displays an error when there is a successful login with valid credentials but not permission for the tool
     Given I try to open home page
     When I fill username "tool1_noaccess@noaccess.com"

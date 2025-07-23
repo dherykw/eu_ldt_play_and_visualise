@@ -29,7 +29,9 @@ export class MapsPage extends CommonPage {
         if (data['Data Source'] !== undefined) {
             await this.page.getByRole('combobox', {name: 'Data Source'}).click();
             if (data['Data Source'] === '') {
-                await this.clearButton('Data Source').click();
+                if (await this.clearButton('Data Source').isVisible()) {
+                    await this.clearButton('Data Source').click();
+                }
             } else {
                 await this.page.getByRole('combobox', {name: 'Data Source'}).fill(data['Data Source']);
                 await this.page.getByRole('option', {name: data['Data Source']}).click();
@@ -43,7 +45,9 @@ export class MapsPage extends CommonPage {
         if (data['Municipality'] !== undefined) {
             await this.page.getByRole('combobox', {name: 'Municipality'}).click();
             if (data['Municipality'] === '') {
-                await this.clearButton('Municipality').click();
+                if (await this.clearButton('Municipality').isVisible()) {
+                    await this.clearButton('Municipality').click();
+                }
             } else {
                 await this.page.getByRole('combobox', {name: 'Municipality'}).fill(data['Municipality']);
                 await this.page.getByRole('option', {name: data['Municipality']}).click();

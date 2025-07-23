@@ -25,6 +25,9 @@ Given("I fill credentials for {string} User and Login", async ({page, $tags}, us
     } else {
         await loginPage.clickButton("Sign In");
     }
+    if (await page.getByTestId('InfoOutlinedIcon').isVisible() && await page.getByRole("button", {name: "Accept"}).isVisible()) {
+        await page.getByRole("button", {name: "Accept"}).click()
+    }
 });
 
 Then("I see in title {string}", async ({}, titleName) => {

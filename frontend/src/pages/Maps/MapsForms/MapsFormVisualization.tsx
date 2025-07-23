@@ -1,7 +1,20 @@
-import { Box } from '@mui/material';
-import React from 'react';
+import Box from '@mui/material/Box';
+import MapView from '../../../components/Maps/MapView';
+import type { MapInitialViewState } from '../../../components/Maps/MapView';
+import 'maplibre-gl/dist/maplibre-gl.css';
 
-function MapsFormVisualization(): React.ReactElement {
+function MapsFormVisualization() {
+  const initialViewState: MapInitialViewState = {
+    longitude: -3.7, // Centro aproximado de España
+    latitude: 40.0,
+    zoom: 4,
+    // pitch: 60,
+    bearing: 0,
+  };
+
+  const mapStyle = 'https://tiles.openfreemap.org/styles/liberty';
+  const style = { width: '100%', height: '100%' };
+
   return (
     <Box
       sx={{
@@ -12,10 +25,13 @@ function MapsFormVisualization(): React.ReactElement {
         right: 0,
       }}
     >
-      <img
-        src="/mnt/data/d33be405-395b-4000-9ab1-60ce605e91c4.png"
-        alt="Mapa ejemplo"
-        style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+      <MapView
+        sources={[]}
+        layers={[]}
+        initialViewState={initialViewState}
+        mapStyle={mapStyle}
+        style={style}
+        maxPitch={85}
       />
     </Box>
   );

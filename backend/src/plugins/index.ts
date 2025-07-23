@@ -1,19 +1,21 @@
+import { fastifyConnectPlugin } from '@connectrpc/connect-fastify';
 import cors from '@fastify/cors';
 import { FastifyInstance } from 'fastify';
-import { fastifyConnectPlugin } from '@connectrpc/connect-fastify';
 import authPlugin from './auth.js';
 import cookiePlugin from './cookie.js';
 import { setupMorganLogger } from './logging/logger.js';
 
-import updateLayerServiceImpl from './grpc_connect/updateLayerServiceImpl.js';
 import { UpdateLayerService } from '../grpc-gen/layer_update_pb.js';
 import { grpcAuthInterceptor } from './grpc_connect/grpcAuthInterceptor.js';
+import updateLayerServiceImpl from './grpc_connect/updateLayerServiceImpl.js';
 
 export async function registerPlugins(server: FastifyInstance) {
   // CORS
   await server.register(cors, {
-    origin: true,
+    origin: [process.env.FRONTEND_URL!],
     credentials: true,
+    methods: ['GET', 'POST', 'PUT', 'DELETE'],
+    allowedHeaders: ['Content-Type', 'Authorization'],
   });
 
   // gRPC Connect

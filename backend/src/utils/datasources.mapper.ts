@@ -1,4 +1,4 @@
-import { SecurityType, SourceType } from '../types/dataSource.types';
+import { SecurityType, SourceType } from '../types/dataSource.types.js';
 
 export interface DataSourceResponse {
   id: string;

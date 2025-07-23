@@ -142,13 +142,6 @@ export const deleteDataSource = async (
       req.cookies.access_token
     );
 
-    // if (result?.notFound) {
-    //   await t?.rollback();
-    //   return res
-    //     .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
-    //     .send({ error: 'Data source not found' });
-    // }
-
     if (result?.hasAssociations) {
       await t?.rollback();
       return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({

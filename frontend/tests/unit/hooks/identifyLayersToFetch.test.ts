@@ -1,8 +1,5 @@
-import {
-  LayerIdentifier,
-  InternalLayerState,
-  identifyLayersToFetch,
-} from '../../../src/hooks/useLayerManager';
+import { InternalLayerState, identifyLayersToFetch } from '../../../src/hooks/useLayerManager';
+import { LayerIdentifier } from '../../../src/models/map.model';
 
 describe('identifyLayersToFetch', () => {
   it('should return an empty array when layerConfigs is empty', () => {

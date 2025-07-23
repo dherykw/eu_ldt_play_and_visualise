@@ -1,14 +1,17 @@
 import Box from '@mui/material/Box';
+import MapController from '../../../components/Maps/MapController';
 import MapView from '../../../components/Maps/MapView';
+import { useApiService } from '../../../context/ApiServiceContext';
 import type { MapInitialViewState } from '../../../components/Maps/MapView';
 import 'maplibre-gl/dist/maplibre-gl.css';
 
 function MapsFormVisualization() {
+  const apiService = useApiService();
   const initialViewState: MapInitialViewState = {
-    longitude: -3.7, // Centro aproximado de España
+    longitude: -3.7,
     latitude: 40.0,
     zoom: 4,
-    // pitch: 60,
+    pitch: 0,
     bearing: 0,
   };
 
@@ -25,13 +28,14 @@ function MapsFormVisualization() {
         right: 0,
       }}
     >
-      <MapView
-        sources={[]}
-        layers={[]}
+      <MapController
+        id={undefined}
+        apiService={apiService}
         initialViewState={initialViewState}
         mapStyle={mapStyle}
         style={style}
         maxPitch={85}
+        MapViewComponent={MapView}
       />
     </Box>
   );

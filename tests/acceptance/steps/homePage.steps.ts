@@ -25,9 +25,7 @@ Given("I fill credentials for {string} User and Login", async ({page, $tags}, us
     } else {
         await loginPage.clickButton("Sign In");
     }
-    if (await page.getByTestId('InfoOutlinedIcon').isVisible() && await page.getByRole("button", {name: "Accept"}).isVisible()) {
-        await page.getByRole("button", {name: "Accept"}).click()
-    }
+    await loginPage.acceptInformationOnLogin()
 });
 
 Then("I see in title {string}", async ({}, titleName) => {
@@ -88,9 +86,7 @@ Given("I am logged in( as admin)( as technician)", async ({page, $step}) => {
     } else if (!await page.getByTestId('eu-ldt-toolbox').isVisible()) {
         await page.reload()
     }
-    if (await page.getByTestId('InfoOutlinedIcon').isVisible() && await page.getByRole("button", {name: "Accept"}).isVisible()) {
-        await page.getByRole("button", {name: "Accept"}).click()
-    }
+    await loginPage.acceptInformationOnLogin()
 });
 
 Then('I should( not) see Tool menu button', async ({$step}) => {

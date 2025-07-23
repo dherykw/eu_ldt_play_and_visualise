@@ -37,8 +37,7 @@ defineConfig.projects = [
     testMatch: /^(?!.*log(in|out)).*$/,
     use: {
       ...devices[useBrowser(browser).browser],
-      channel: useBrowser(browser).channel,
-      storageState: ".auth/auth.json"
+      channel: useBrowser(browser).channel
     },
     dependencies: ["Authorisation"]
   }

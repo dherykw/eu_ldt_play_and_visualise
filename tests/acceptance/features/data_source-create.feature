@@ -27,14 +27,14 @@ Feature: [P&V-DAT01] Create and configure a new data source
     And I close displayed dialog
     And I click "New data source" button
     When I fill required fields for data source:
-      | Name     | Source Configuration Type | Source Configuration Url | Security Configuration Type | Auth Server            | Client ID | Client Secret |
+      | Name    | Source Configuration Type | Source Configuration Url | Security Configuration Type | Auth Server            | Client ID | Client Secret |
       | AT_DS_2 | EU LDT Data Platform      | http://localhost:1233/   | EU LDT IDENTITY MANAGEMENT  | http://localhost:1233/ | testId    | testSecret    |
     And I click "Save" button
     Then "A new Data Source has been added as an asset" message is displayed
     And I close displayed dialog
     And I click "New data source" button
     When I fill required fields for data source:
-      | Name     | Source Configuration Type | Source Configuration Url | Security Configuration Type | Auth Server            | Client ID | Client Secret |
+      | Name    | Source Configuration Type | Source Configuration Url | Security Configuration Type | Auth Server            | Client ID | Client Secret |
       | AT_DS_1 | EU LDT Data Platform      | http://localhost:1233/   | EU LDT IDENTITY MANAGEMENT  | http://localhost:1233/ | testId    | testSecret    |
     And I click "Save" button
     Then "A new Data Source has been added as an asset" message is displayed

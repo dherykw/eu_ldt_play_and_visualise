@@ -3,6 +3,7 @@ import {LoginPage} from "./pageObject/login.page";
 import {Given, When, Then, Before} from "../support/hooks";
 import {blockResponses, mockPolicy, serverIsUnreachable} from "../support/commonFunctions";
 import {checkAccessibility} from "../support/checkAccessibility";
+import {returnGeneratedToken} from "../support/generateToken";
 
 const homePageUrl = process.env.HOME_URL || "http://localhost:5173/";
 let loginPage: LoginPage;
@@ -73,20 +74,33 @@ Then("I am logged out", async ({}) => {
 
 Given("I am logged in( as admin)( as technician)", async ({page, $step}) => {
     await mockPolicy(page)
-    await page.goto(homePageUrl);
-    await page.waitForLoadState("networkidle");
     let userName = "tool1_user"
     if ($step.title.includes('admin')) userName = "tool1_admin"
     if ($step.title.includes('technician')) userName = "tool1_technician"
-    if (await page.getByRole("button", {name: "Sign In"})
-        .isVisible()) {
-        await loginPage.fillLoginDetails(userName);
-        await loginPage.clickButton("Sign In");
-        await page.waitForLoadState("networkidle");
-    } else if (!await page.getByTestId('eu-ldt-toolbox').isVisible()) {
-        await page.reload()
-    }
-    await loginPage.acceptInformationOnLogin()
+    const userPassword = process.env[userName.toUpperCase()] || "InvalidPassword";
+    const tokens = await returnGeneratedToken(userName, userPassword)
+    await page.context().addCookies([
+        {
+            name: "access_token",
+            value: tokens.access_token,
+            domain: "localhost",
+            path: "/"
+        },
+        {
+            name: "refresh_token",
+            value: tokens.refresh_token,
+            domain: "localhost",
+            path: "/"
+        },
+        {
+            name: "id_token",
+            value: tokens.id_token,
+            domain: "localhost",
+            path: "/"
+        }
+    ]);
+
+    await page.goto(homePageUrl);
 });
 
 Then('I should( not) see Tool menu button', async ({$step}) => {

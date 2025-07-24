@@ -70,7 +70,7 @@ Feature: [P&V-DAT02] Modify a data source
     And I click "Edit" menu item
     When I fill required fields for data source:
       | Name   | Source Configuration Type | Source Configuration Url | Security Configuration Type | Auth Server  | Client ID  | Client Secret  |
-      | <Name> | <SourceConfigurationType> | <SourceConfigurationUrl> | EXTERNAL OAUTH2 | <AuthServer> | <ClientID> | <ClientSecret> |
+      | <Name> | <SourceConfigurationType> | <SourceConfigurationUrl> | EXTERNAL OAUTH2             | <AuthServer> | <ClientID> | <ClientSecret> |
     Then error message "This field is required" appear for required field
 
     Examples:

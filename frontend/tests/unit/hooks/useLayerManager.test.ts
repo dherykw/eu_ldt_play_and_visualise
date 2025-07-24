@@ -1,12 +1,12 @@
 import { renderHook, waitFor } from '@testing-library/react';
 import type {
-  LayerIdentifier,
   DetailedLayerConfig,
   SourceConfig,
-  GenericLayerConfig,
+  LayerConfig,
 } from '../../../src/hooks/useLayerManager';
 import { IApiService, CustomError } from '../../../src/services/api/IApiService';
 import { useLayerManager } from '../../../src/hooks/useLayerManager';
+import { LayerIdentifier } from '../../../src/models/map.model';
 
 describe('useLayerManager', () => {
   let mockApiService: IApiService;
@@ -55,7 +55,7 @@ describe('useLayerManager', () => {
     });
 
     expect(mockApiService.request).toHaveBeenCalledTimes(1);
-    expect(mockApiService.request).toHaveBeenCalledWith('datalayers/layer1', 'GET');
+    expect(mockApiService.request).toHaveBeenCalledWith('dataLayers/layer1/data', 'GET');
     expect(result.current.sources.length).toBe(1);
     expect(result.current.sources[0]).toEqual({
       id: 'source-1',
@@ -68,7 +68,7 @@ describe('useLayerManager', () => {
       source: 'source-1',
       type: 'circle',
       sourceType: 'geojson',
-    } as GenericLayerConfig);
+    } as LayerConfig);
     expect(result.current.errors).toEqual([]);
   });
 
@@ -152,13 +152,13 @@ describe('useLayerManager', () => {
     await waitFor(() => expect(result.current.isLoading).toBe(false));
 
     expect(mockApiService.request).toHaveBeenCalledTimes(2);
-    expect(mockApiService.request).toHaveBeenLastCalledWith('datalayers/layer2', 'GET');
+    expect(mockApiService.request).toHaveBeenLastCalledWith('dataLayers/layer2/data', 'GET');
     expect(result.current.layers.length).toBe(2);
     expect(result.current.layers[1]).toEqual({
       id: 'layer-layer2',
       source: 'source-2',
       type: 'fill',
       sourceType: 'geojson',
-    } as GenericLayerConfig);
+    } as LayerConfig);
   });
 });

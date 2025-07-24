@@ -29,8 +29,16 @@ import {
 import { IFilter } from '../../config/interfaces';
 import { useApiService } from '../../context/ApiServiceContext';
 import CrudView from '../../crud/CrudView';
-import type { CrudViewProps, MutationsProps } from '../../crud/CrudView';
+import MapGrid from '../../components/KanbanView/MapGrid';
+import type { CrudViewProps, MutationsProps, ListProps } from '../../crud/CrudView';
 import type { PVSnackbarProps } from '../../components/PVSnackbar/PVSnackbar';
+
+interface MapGridItem {
+  id: string;
+  title: string;
+  description?: string;
+  imageUrl?: string;
+}
 
 type DSState = CrudState<DSModel, MapsFormData>;
 type DSAction = CrudAction<DSModel, MapsFormData>;
@@ -46,8 +54,8 @@ const Maps = function MapsComponent(): ReactElement {
   const localReducer: React.Reducer<DSState, DSAction> = crudReducer;
   const initialState: DSState = {
     ...getInitialState<DSModel, MapsFormData>(CS.LOADING),
-    viewMode: 'list',
-    hasKanbanView: false,
+    viewMode: 'kanban',
+    hasKanbanView: true,
   };
 
   const [state, dispatch] = useReducer(localReducer, initialState);
@@ -296,6 +304,15 @@ const Maps = function MapsComponent(): ReactElement {
     state.hasKanbanView,
   ]);
 
+  const mappedItemsForKanban = useMemo((): MapGridItem[] => {
+    const items: MapGridItem[] = state.items.map((item) => ({
+      id: item.id,
+      title: item.name,
+      description: item.description,
+    }));
+    return items;
+  }, [state.items]);
+
   const pageActions = useCallback((): CrudViewProps<DSModel, MapsFormData>['pageActions'] => {
     const result: CrudViewProps<DSModel, MapsFormData>['pageActions'] = [];
     const isStatusEmptyView = state.status === CS.EMPTY_VIEW;
@@ -332,13 +349,15 @@ const Maps = function MapsComponent(): ReactElement {
       Filters: SearchFilter,
       List: DataList,
       Mutations: MunMutations as React.ComponentType<MutationsProps<DSModel, MapsFormData>>,
+      kanbanViewComponent: MapGrid as React.ComponentType<ListProps<DSModel>>,
     },
     uiFlags,
     pageTitle,
     pageActions: pageActions(),
     activeSnackbars,
     listHookError: listHookError as { code?: string; message?: string } | null,
-    items: state.items,
+    items:
+      state.viewMode === 'kanban' ? (mappedItemsForKanban as unknown as DSModel[]) : state.items,
     currentRecord: state.current as DSModel | null,
     currentFilters,
     isMutating: state.isMutating,
@@ -354,6 +373,9 @@ const Maps = function MapsComponent(): ReactElement {
       onClosePanel: handleCloseMutationPanel,
       onConfirmRemove: handleConfirmRemove,
       onCancelRemove: handleCancelRemove,
+      onToggleView: () => {
+        dispatch({ type: CAT.TOGGLE_VIEW });
+      },
     },
     text: {
       domain: DOMAIN,

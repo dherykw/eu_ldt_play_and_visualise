@@ -1,10 +1,6 @@
 import { useState, useEffect, useMemo } from 'react';
 import { IApiService, CustomError } from '../services/api/IApiService';
-
-export interface LayerIdentifier {
-  id: string;
-  configuration: { [key: string]: unknown };
-}
+import { LayerIdentifier } from '../models/map.model';
 
 export interface DetailedLayerConfig {
   id: string;
@@ -26,7 +22,7 @@ export interface SourceConfig {
   [key: string]: unknown;
 }
 
-export interface GenericLayerConfig {
+export interface LayerConfig {
   id: string;
   source: string;
   type: string;
@@ -40,7 +36,7 @@ export interface LayerError {
 
 export interface UseLayerManagerReturn {
   sources: SourceConfig[];
-  layers: GenericLayerConfig[];
+  layers: LayerConfig[];
   errors: LayerError[];
   isLoading: boolean;
 }
@@ -61,6 +57,9 @@ export const identifyLayersToFetch = (
 ): LayerIdentifier[] => {
   const seenIds = new Set<string>();
   return layerStubs.filter((stub) => {
+    if (!stub || !stub.id) {
+      return false;
+    }
     const isAlreadyPresent = fetchedData.has(stub.id);
     const isAlreadySeen = seenIds.has(stub.id);
     if (isAlreadyPresent || isAlreadySeen) {
@@ -71,7 +70,7 @@ export const identifyLayersToFetch = (
   });
 };
 
-const LAYER_RESOURCE_NAME = 'datalayers';
+const LAYER_RESOURCE_NAME = 'dataLayers';
 
 export function useLayerManager(
   apiService: IApiService,
@@ -99,7 +98,7 @@ export function useLayerManager(
 
       try {
         const config = await apiService.request<DetailedLayerConfig>(
-          `${LAYER_RESOURCE_NAME}/${id}`,
+          `${LAYER_RESOURCE_NAME}/${id}/data`,
           'GET',
         );
         setInternalState((prev) => {
@@ -140,7 +139,7 @@ export function useLayerManager(
 
   return useMemo(() => {
     const sources = new Map<string, SourceConfig>();
-    const layers: GenericLayerConfig[] = [];
+    const layers: LayerConfig[] = [];
     const errors: LayerError[] = [];
     let isLoading = false;
 
@@ -149,7 +148,7 @@ export function useLayerManager(
         case 'success':
           if (result.config) {
             const { id: layerId, dataSource, configuration } = result.config;
-            if (!sources.has(dataSource.id)) {
+            if (dataSource && !sources.has(dataSource.id)) {
               const sourceObject: SourceConfig = {
                 id: dataSource.id,
                 type: configuration.sourceType,
@@ -157,12 +156,14 @@ export function useLayerManager(
               };
               sources.set(dataSource.id, sourceObject);
             }
-            const layerObject: GenericLayerConfig = {
-              id: layerId,
-              source: dataSource.id,
-              ...configuration,
-            };
-            layers.push(layerObject);
+            if (dataSource) {
+              const layerObject: LayerConfig = {
+                id: layerId,
+                source: dataSource.id,
+                ...configuration,
+              };
+              layers.push(layerObject);
+            }
           }
           break;
         case 'error':

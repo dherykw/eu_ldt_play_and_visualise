@@ -5,7 +5,7 @@ import MapView, {
   mapGenericSourceToSourceProps,
   mapGenericLayerToLayerProps,
 } from '../../../../src/components/Maps/MapView';
-import { SourceConfig, GenericLayerConfig } from '../../../../src/hooks/useLayerManager';
+import { SourceConfig, LayerConfig } from '../../../../src/hooks/useLayerManager';
 
 // mock prop interfaces
 interface MockMapComponentProps
@@ -126,7 +126,7 @@ describe('mapGenericSourceToSourceProps', () => {
 
 describe('mapGenericLayerToLayerProps', () => {
   it('should correctly map a layer without a source (background type)', () => {
-    const layer: GenericLayerConfig = {
+    const layer: LayerConfig = {
       id: 'test-background-layer',
       type: 'background',
       source: 'some-source-id', // Should be omitted
@@ -141,7 +141,7 @@ describe('mapGenericLayerToLayerProps', () => {
   });
 
   it('should correctly map a layer without a source (custom type)', () => {
-    const layer: GenericLayerConfig = {
+    const layer: LayerConfig = {
       id: 'test-custom-layer',
       type: 'custom',
       source: 'some-source-id', // Should be omitted
@@ -156,7 +156,7 @@ describe('mapGenericLayerToLayerProps', () => {
   });
 
   it('should correctly map a layer with a source (fill type)', () => {
-    const layer: GenericLayerConfig = {
+    const layer: LayerConfig = {
       id: 'test-fill-layer',
       type: 'fill',
       source: 'geojson-source',
@@ -172,7 +172,7 @@ describe('mapGenericLayerToLayerProps', () => {
   });
 
   it('should handle empty configuration', () => {
-    const layer: GenericLayerConfig = {
+    const layer: LayerConfig = {
       id: 'test-empty-config-layer',
       type: 'line',
       source: 'vector-source',
@@ -187,7 +187,7 @@ describe('mapGenericLayerToLayerProps', () => {
   });
 
   it('should handle undefined configuration', () => {
-    const layer: GenericLayerConfig = {
+    const layer: LayerConfig = {
       id: 'test-undefined-config-layer',
       type: 'line',
       source: 'vector-source',
@@ -208,7 +208,7 @@ describe('MapView', () => {
     latitude: 0,
     zoom: 10,
   };
-  const mockMapStyle = 'mapbox://styles/mapbox/streets-v11';
+  const mockMapStyle = 'http://test.tld/mock-style';
   const mockStyle = { width: '100%', height: '100%' };
 
   it('should render the Map component with correct props', () => {
@@ -245,7 +245,7 @@ describe('MapView', () => {
   });
 
   it('should render Layer components for each layer', () => {
-    const mockLayers: GenericLayerConfig[] = [
+    const mockLayers: LayerConfig[] = [
       { id: 'layer1', type: 'fill', source: 'source1', configuration: {} },
       { id: 'layer2', type: 'line', source: 'source2', configuration: {} },
     ];

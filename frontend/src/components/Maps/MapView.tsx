@@ -6,7 +6,7 @@ import Map, {
   LayerProps,
   NavigationControl,
 } from 'react-map-gl/maplibre';
-import { SourceConfig, GenericLayerConfig } from '../../hooks/useLayerManager';
+import { SourceConfig, LayerConfig } from '../../hooks/useLayerManager';
 
 export type MapInitialViewState = {
   longitude: number;
@@ -16,9 +16,9 @@ export type MapInitialViewState = {
   bearing?: number;
 };
 
-interface MapViewProps {
+export interface MapViewProps {
   sources: SourceConfig[];
-  layers: GenericLayerConfig[];
+  layers: LayerConfig[];
   initialViewState: MapInitialViewState;
   mapStyle: string;
   style: CSSProperties;
@@ -48,7 +48,7 @@ export const mapGenericSourceToSourceProps = (source: SourceConfig): SourceProps
       };
   }
 };
-export const mapGenericLayerToLayerProps = (layer: GenericLayerConfig): LayerProps => {
+export const mapGenericLayerToLayerProps = (layer: LayerConfig): LayerProps => {
   const { id, type, source, configuration } = layer;
   const config = configuration as Record<string, unknown>;
 

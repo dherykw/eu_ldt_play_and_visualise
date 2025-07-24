@@ -73,11 +73,11 @@ export class DataSourcePage extends CommonPage {
                 }
             }
         }
-        if (server) await this.page.getByRole("textbox", {name: "Auth Server"})
+        if (server !== undefined) await this.page.getByRole("textbox", {name: "Auth Server"})
             .fill(server);
-        if (clientId) await this.page.getByRole("textbox", {name: "Client ID"})
+        if (clientId !== undefined) await this.page.getByRole("textbox", {name: "Client ID"})
             .fill(clientId);
-        if (clientSecret) {
+        if (clientSecret !== undefined) {
             await this.page.getByRole("textbox", {name: "Client Secret"})
                 .fill(clientSecret);
             await this.page.getByRole("textbox", {name: "Client Secret"}).press("Tab");

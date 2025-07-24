@@ -19,10 +19,9 @@ Then("a form to add a new data source is displayed", async ({}) => {
   await dataSourcePage.dataSourceFormDisplayed();
 });
 
-When("I fill required fields for data source:", async ({ page, $tags, browser }, dataTable: DataTable) => {
+When("I fill required fields for data source:", async ({ page, $tags }, dataTable: DataTable) => {
   await dataSourcePage.fillDataSourceForm(dataTable.hashes()[0] as unknown as DataSourceConfiguration);
-  if ($tags.includes("@axe") && browser.browserType()
-    .name() === "chromium") {
+  if ($tags.includes("@axe") ) {
     const violations = await checkAccessibility(page);
     expect(violations)
       .toHaveLength(0);
@@ -70,7 +69,7 @@ Given(/^I create data source for deletion tests$/, async ({ page }) => {
   await dataSourcePage.closeAlertDialog();
 });
 
-When(/^I filter data source with "([^"]*)"$/, async ({}, name: string) => {
+When('I filter data (source )with {string}', async ({}, name: string) => {
   await dataSourcePage.setFilterWith(name);
 });
 
@@ -93,3 +92,15 @@ Given('data source {string} exists', async ({ page }, name: string) => {
   await page.waitForTimeout(1000);
 });
 
+
+Given(/^I create data source "([^"]*)"$/, async ({}, name: string) => {
+    const dataSourceConfiguration: DataSourceConfiguration = {
+        Name: name,
+        "Source Configuration Type": "EU LDT Data Platform",
+        "Source Configuration Url": "http://localhost.eu",
+        "Security Configuration Type": "EU LDT IDENTITY MANAGEMENT"
+    };
+    await dataSourcePage.clickButton("New data source");
+    await dataSourcePage.fillDataSourceForm(dataSourceConfiguration);
+    await dataSourcePage.clickButton("Save");
+});

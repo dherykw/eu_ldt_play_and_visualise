@@ -28,7 +28,7 @@ export const createMap = async (
       req.cookies.access_token
     );
 
-    const createdMap = await createMapService(req.body, userInfo);
+    const createdMap = await createMapService(req.body, userInfo.sub);
 
     res
       .status(HTTP_CONSTANTS.HTTP_STATUS_CREATED)
@@ -132,7 +132,7 @@ export const updateMap = async (
       req.cookies.access_token
     );
 
-    const updatedMap = await updateMapService(mapId, req.body, userInfo, t);
+    const updatedMap = await updateMapService(mapId, req.body, userInfo.sub, t);
 
     if (!updatedMap) {
       await t!.rollback();
@@ -171,7 +171,7 @@ export const deleteMap = async (
     const { userInfo } = await authProvider.getUserInfo(
       req.cookies.access_token
     );
-    const result = await deleteMapService(mapId, userInfo);
+    const result = await deleteMapService(mapId, userInfo.sub);
 
     if (!result) {
       return res

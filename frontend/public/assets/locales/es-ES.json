@@ -242,8 +242,15 @@
       "description": "Nuestro sitio está actualmente en mantenimiento o experimentando un alto tráfico.",
       "summary": "Nos disculpamos por las molestias y agradecemos tu paciencia."
     },
+    "defaultError": {
+      "title": "¡Ups! Algo salió mal.",
+      "description": "Un error inesperado ha ocurrido.",
+      "summary": "Por favor, inténtelo de nuevo más tarde o contacte con el soporte si el problema persiste."
+    },
     "button": {
       "returnToLogin": "Volver a la página de inicio de sesión"
-    }
+    },
+    "errorCode" : "Código de Error: "
+
   }
 }

@@ -242,8 +242,14 @@
       "description": "Unsere Website ist derzeit wegen Wartungsarbeiten oder aufgrund hoher Auslastung nicht erreichbar.",
       "summary": "Wir entschuldigen uns für die Unannehmlichkeiten und danken Ihnen für Ihre Geduld."
     },
+    "defaultError": {
+      "title": "Hoppla! Etwas ist schief gelaufen.",
+      "description": "Ein unerwarteter Fehler ist aufgetreten.",
+      "summary": "Bitte versuchen Sie es später erneut oder wenden Sie sich an den Support, wenn das Problem weiterhin besteht."
+    },
     "button": {
       "returnToLogin": "Zur Anmeldeseite zurückkehren"
-    }
+    },
+    "errorCode" : "Fehlercode: "
   }
 }

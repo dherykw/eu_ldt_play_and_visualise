@@ -25,14 +25,14 @@ const ErrorPage = function errorPage({ code, apiBaseUrl }: Props) {
     500: {
       title: t('errorPage.internalServerError.title'),
       description: t('errorPage.internalServerError.description'),
-      summary: t('errorPage.unauthorized.summary'),
+      summary: t('errorPage.internalServerError.summary'),
     },
   };
 
   const defaultError = {
-    title: 'Oops! Something went wrong',
-    description:
-      'An unexpected error occurred. Please try again later or contact support if the problem persists.',
+    title: t('errorPage.defaultError.title'),
+    description: t('errorPage.defaultError.description'),
+    summary: t('errorPage.defaultError.summary'),
   };
 
   const currentError = errorMessages[code] || defaultError;
@@ -41,7 +41,9 @@ const ErrorPage = function errorPage({ code, apiBaseUrl }: Props) {
     <div className="error-page-container">
       <div className="content">
         <img src={logo} alt="Logo" className="logo" />
-        <h3>Error Code: {code}</h3>
+        <h3>
+          {t('errorPage.errorCode')} {code}
+        </h3>
         <h2>{currentError.title}</h2>
         <p>{currentError.description}</p>
         <p className="error-summary">{currentError.summary}</p>

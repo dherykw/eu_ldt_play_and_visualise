@@ -242,8 +242,15 @@
       "description": "Notre site est actuellement en maintenance ou rencontre un trafic élevé.",
       "summary": "Nous nous excusons pour le désagrément et vous remercions de votre patience."
     },
+    "defaultError": {
+      "title": "Oups ! Quelque chose s'est mal passé.",
+      "description": "Une erreur inattendue est survenue.",
+      "summary": "Veuillez réessayer plus tard ou contacter le support si le problème persiste."
+    },
     "button": {
       "returnToLogin": "Retourner à la page de connexion"
-    }
+    },
+    "errorCode" : "Code d'erreur: "
+
   }
 }

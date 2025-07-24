@@ -1,6 +1,31 @@
 import { FastifyReply, FastifyRequest } from 'fastify';
 import { constants as HTTP_CONSTANTS } from 'http2';
 import { authProvider } from '../providers/provider-resolver.js';
+import { Roles } from '../types/roles.enum.js';
+
+async function getUserPermission(accessToken: string): Promise<boolean> {
+  if (!accessToken) {
+    throw new Error('Access token is required for permission check');
+  }
+
+  try {
+    const { roles } = await authProvider.getUserInfo(accessToken);
+
+    const allowedRoles = Object.values(Roles);
+
+    const hasAllowedRole = roles.some((role: string) =>
+      allowedRoles.includes(role as Roles)
+    );
+
+    if (!hasAllowedRole) {
+      return false;
+    }
+
+    return true;
+  } catch {
+    return false;
+  }
+}
 
 export async function getUser(request: FastifyRequest, reply: FastifyReply) {
   const accessToken = request.cookies.access_token;
@@ -50,6 +75,13 @@ export async function callback(request: FastifyRequest, reply: FastifyReply) {
 
   try {
     const tokens = await authProvider.exchangeCodeForTokens(code);
+
+    const authorizedUser = await getUserPermission(tokens.accessToken);
+
+    if (!authorizedUser && tokens.idToken) {
+      await authProvider.logout(tokens.idToken);
+      return reply.redirect(`${process.env.FRONTEND_URL}/403`);
+    }
 
     if (tokens.idToken) {
       reply.setCookie('id_token', tokens.idToken, {

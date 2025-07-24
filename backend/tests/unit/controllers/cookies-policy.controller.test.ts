@@ -12,6 +12,7 @@ import {
 } from '../../../src/services/cookies-policy.service';
 import { CreateUserCookiesPolicyBody } from '../../../src/types/cookies-policy.types';
 import { sanitizeResponse } from '../../../src/utils/sanitizeResponse';
+import { ACCESS_TOKEN_MOCK } from '../../constants';
 
 vi.mock('../../../src/services/cookies-policy.service');
 vi.mock('../../../src/providers/provider-resolver');
@@ -34,7 +35,7 @@ describe('createUserCookiesPolicy', () => {
         },
       ],
       cookies: {
-        access_token: 'mock-access-token',
+        access_token: ACCESS_TOKEN_MOCK,
       },
     } as unknown as FastifyRequest<{ Body: CreateUserCookiesPolicyBody[] }>;
 
@@ -68,7 +69,7 @@ describe('createUserCookiesPolicy', () => {
 
     await createUserCookiesPolicy(mockRequest, mockReply);
 
-    expect(authProvider.getUserInfo).toHaveBeenCalledWith('mock-access-token');
+    expect(authProvider.getUserInfo).toHaveBeenCalledWith(ACCESS_TOKEN_MOCK);
     expect(createUserCookiesPolicyService).toHaveBeenCalledWith(
       mockRequest.body,
       'user-123'
@@ -178,7 +179,7 @@ describe('findCookiePolicyByUserId', () => {
         userId: 'user-123',
       },
       cookies: {
-        access_token: 'mock-access-token',
+        access_token: ACCESS_TOKEN_MOCK,
       },
     } as unknown as FastifyRequest<{ Params: { userId: string } }>;
 
@@ -213,7 +214,7 @@ describe('findCookiePolicyByUserId', () => {
 
     await findCookiePolicyByUserId(mockRequest, mockReply);
 
-    expect(authProvider.getUserInfo).toHaveBeenCalledWith('mock-access-token');
+    expect(authProvider.getUserInfo).toHaveBeenCalledWith(ACCESS_TOKEN_MOCK);
     expect(findCookiePolicyByUserIdService).toHaveBeenCalledWith('user-123');
     expect(sanitizeResponse).toHaveBeenCalledWith(mockResult);
     expect(mockReply.status).toHaveBeenCalledWith(

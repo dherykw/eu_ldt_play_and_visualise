@@ -6,6 +6,7 @@ import {
   findCookiePolicyByUserId,
 } from '../../../src/controllers/cookies-policy.controller';
 import { CookiesPolicyRoutes } from '../../../src/routes/cookies-policy.routes';
+import { ACCESS_TOKEN_MOCK } from '../../constants';
 
 vi.mock('../../../src/controllers/cookies-policy.controller');
 
@@ -66,7 +67,7 @@ describe('CookiesPolicyRoutes', () => {
         url: '/cookies/cookiePolicy',
         payload: mockRequestBody,
         cookies: {
-          access_token: 'mock-token',
+          access_token: ACCESS_TOKEN_MOCK,
         },
       });
 
@@ -85,7 +86,7 @@ describe('CookiesPolicyRoutes', () => {
         url: '/cookies/cookiePolicy',
         payload: invalidRequestBody,
         cookies: {
-          access_token: 'mock-token',
+          access_token: ACCESS_TOKEN_MOCK,
         },
       });
 
@@ -115,7 +116,7 @@ describe('CookiesPolicyRoutes', () => {
         url: '/cookies/cookiePolicy',
         payload: mockRequestBody,
         cookies: {
-          access_token: 'mock-token',
+          access_token: ACCESS_TOKEN_MOCK,
         },
       });
 
@@ -143,7 +144,7 @@ describe('CookiesPolicyRoutes', () => {
         method: 'GET',
         url: `/cookies/cookiePolicy/${userId}`,
         cookies: {
-          access_token: 'mock-token',
+          access_token: ACCESS_TOKEN_MOCK,
         },
       });
 
@@ -165,7 +166,7 @@ describe('CookiesPolicyRoutes', () => {
         method: 'GET',
         url: `/cookies/cookiePolicy/${userId}`,
         cookies: {
-          access_token: 'mock-token',
+          access_token: ACCESS_TOKEN_MOCK,
         },
       });
 
@@ -190,7 +191,7 @@ describe('CookiesPolicyRoutes', () => {
         method: 'GET',
         url: `/cookies/cookiePolicy/${userId}`,
         cookies: {
-          access_token: 'mock-token',
+          access_token: ACCESS_TOKEN_MOCK,
         },
       });
 
@@ -219,7 +220,7 @@ describe('CookiesPolicyRoutes', () => {
         method: 'GET',
         url: `/cookies/cookiePolicy/${userId}`,
         cookies: {
-          access_token: 'mock-token',
+          access_token: ACCESS_TOKEN_MOCK,
         },
       });
 

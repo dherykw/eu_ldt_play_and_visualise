@@ -12,6 +12,7 @@ import * as controller from '../../../src/controllers/datasource.controller';
 import authPlugin from '../../../src/plugins/auth';
 import { authProvider } from '../../../src/providers/provider-resolver';
 import { datasourceRoutes } from '../../../src/routes/datasource.routes';
+import { INVALID_TOKEN_MOCK } from '../../constants';
 
 describe('datasourceRoutes', () => {
   let server: ReturnType<typeof Fastify>;
@@ -73,7 +74,7 @@ describe('datasourceRoutes', () => {
         authorization: 'Bearer fake-token',
       },
       cookies: {
-        access_token: 'fake-access-token',
+        access_token: INVALID_TOKEN_MOCK,
       },
     });
 
@@ -95,7 +96,7 @@ describe('datasourceRoutes', () => {
         authorization: 'Bearer fake-token',
       },
       cookies: {
-        access_token: 'fake-access-token',
+        access_token: INVALID_TOKEN_MOCK,
       },
     });
 
@@ -131,7 +132,7 @@ describe('datasourceRoutes', () => {
         authorization: 'Bearer fake-token',
       },
       cookies: {
-        access_token: 'fake-access-token',
+        access_token: INVALID_TOKEN_MOCK,
       },
     });
 

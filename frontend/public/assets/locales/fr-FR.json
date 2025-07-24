@@ -202,8 +202,10 @@
       },
       "sections": {
         "mapInformation": "Informations sur la Carte",
+        "mapStyleInformation": "Informations sur le style de carte",
         "dataSourceInformation": "Source de Données",
         "layersInformation": "Couches",
+        "plotsInformation": "Parcelle",
         "configurationInformation": "Configuration"
       },
       "fields": {
@@ -211,6 +213,7 @@
         "description": "Description",
         "data": "Image de la carte",
         "scope": "Type de Portée",
+        "style": "Style",
         "layers": "Couches",
         "plots": "Parcelle"
       },
@@ -219,6 +222,7 @@
         "description": "Entrez la description de la carte",
         "data": "Image de la carte",
         "scope": "Sélectionnez le type de portée",
+        "style": "Sélectionner le style",
         "layers": "Sélectionnez les couches",
         "plots": "Sélectionnez la parcelle"
       },
@@ -229,6 +233,10 @@
         "PUBLIC": "Public",
         "RESTRICTED": "Restreint",
         "PRIVATE": "Privé"
+      },
+      "buttons": {
+        "layer": "Ajouter Couche",
+        "plot": "Ajouter Parcelle"
       }
     }
   },

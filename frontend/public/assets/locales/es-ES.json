@@ -202,8 +202,10 @@
       },
       "sections": {
         "mapInformation": "Información del Mapa",
+        "mapStyleInformation": "Información del Estilo del Mapa",
         "dataSourceInformation": "Fuente de Datos",
         "layersInformation": "Capas",
+        "plotsInformation": "Parcelas",
         "configurationInformation": "Configuración"
       },
       "fields": {
@@ -211,6 +213,7 @@
         "description": "Descripción",
         "data": "Imagen mapa",
         "scope": "Tipo de Alcance",
+        "style": "Estilo",
         "layers": "Capas",
         "plots": "Parcela"
       },
@@ -219,6 +222,7 @@
         "description": "Ingrese la descripción del mapa",
         "data": "Imagen del mapa",
         "scope": "Seleccione el tipo de alcance",
+        "style": "Seleccione el estilo",
         "layers": "Seleccione las capas",
         "plots": "Seleccione la parcela"
       },
@@ -229,6 +233,10 @@
         "PUBLIC": "Público",
         "RESTRICTED": "Restringido",
         "PRIVATE": "Privado"
+      },
+      "buttons": {
+        "layer": "Añadir Capa",
+        "plot": "Añadir Parcela"
       }
     }
   },

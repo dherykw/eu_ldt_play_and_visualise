@@ -23,6 +23,8 @@ export interface FormMapComponentRenderProps<TData extends FieldValues> {
   control: Control<TData>;
   onSubmit: (e?: React.BaseSyntheticEvent) => void;
   validateName: (value: string) => Promise<boolean | string>;
+  expandedSections: Record<string, boolean>;
+  onToggleSection: (section: string) => void;
 }
 
 function FormManager<TData, TInitData = Partial<TData>>({

@@ -1,6 +1,5 @@
-import { Box, Typography } from '@mui/material';
+import { Box, Button } from '@mui/material';
 import ArrowBackIosNewIcon from '@mui/icons-material/ArrowBackIosNew';
-import ArrowForwardIosIcon from '@mui/icons-material/ArrowForwardIos';
 import React, { useContext, useEffect, useState } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
@@ -10,7 +9,6 @@ import { ApiServiceContext } from '../../../context/ApiServiceContext';
 import { useValidateUnique } from '../../../hooks/useValidateUnique';
 import { FormComponentRenderProps } from '../../../components/Forms/FormManager';
 import '../../../assets/styles/components.scss';
-import FormButtons from '../../../components/Forms/FormButtons';
 import MapsFormVisualization from './MapsFormVisualization';
 import MapsFormToolbar from './MapsFormToolbar';
 import MapsFormGeneral from './MapsFormGeneral';
@@ -18,16 +16,12 @@ import MapsFormGeneral from './MapsFormGeneral';
 interface MapsFormProps {
   initialData?: Partial<MapsFormData>;
   onSubmit: SubmitHandler<MapsFormData>;
-  onCancel: () => void;
-  isLoading: boolean;
   onChange?: (formData: MapsFormData) => void;
 }
 
 function MapsForm({
   initialData,
   onSubmit,
-  onCancel,
-  isLoading,
   onChange,
 }: MapsFormProps): React.ReactElement {
   const { t } = useTranslation();
@@ -36,7 +30,7 @@ function MapsForm({
 
   const isEditContext: boolean = !!initialData && 'name' in initialData;
 
-  const { validator, isValidating } = useValidateUnique<MapsModel>({
+  const { validator } = useValidateUnique<MapsModel>({
     apiService,
     resourceName: 'maps',
     fieldName: 'name',
@@ -49,7 +43,6 @@ function MapsForm({
     handleSubmit,
     reset,
     watch,
-    formState: { isSubmitting, dirtyFields },
   } = useForm<MapsFormData>({
     mode: 'onBlur',
     defaultValues: {
@@ -73,6 +66,18 @@ function MapsForm({
 
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
 
+  const [expandedSections, setExpandedSections] = useState<Record<string, boolean>>({
+    layers: true,
+    plots: true,
+  });
+
+  const toggleSection = (section: string) => {
+    setExpandedSections((prev) => ({
+      ...prev,
+      [section]: !prev[section],
+    }));
+  };
+
   useEffect(() => {
     const subscription = watch((value) => {
       if (onChange) {
@@ -93,82 +98,54 @@ function MapsForm({
     });
   }, [initialData, reset]);
 
-  const actualIsSubmitting: boolean = isSubmitting || isLoading;
-  const isDisabledByEditState: boolean = isEditContext && !Object.keys(dirtyFields).length;
-  const isSubmitDisabled: boolean = actualIsSubmitting || isDisabledByEditState || isValidating;
-
   const handleActualSubmit: SubmitHandler<MapsFormData> = (data) => {
     onSubmit(data);
   };
 
   return (
-    <Box sx={{ display: 'flex', height: '100%', width: '100%', minWidth: 0 }}>
+    <Box sx={{ display: 'flex', height: '100vh', width: '100%', minWidth: 0 }}>
       {isSidebarOpen && (
-        <Box sx={{ width: '320px', overflowY: 'auto', borderRight: '1px solid #ccc', padding: 2 }}>
+        <Box
+          sx={{
+            width: '320px',
+            overflowY: 'auto',
+            borderRight: '1px solid #ccc',
+            padding: 2,
+            position: 'relative',
+            backgroundColor: '#ffffffff',
+            mt: 1,
+          }}
+        >
           <Box
             sx={{
-              width: '320px',
-              overflowY: 'auto',
-              borderRight: '1px solid #ccc',
-              paddingTop: '48px',
-              paddingLeft: '16px',
-              paddingX: 2,
-              paddingBottom: 2,
-              position: 'relative',
-              backgroundColor: '#f9f9f9',
+              position: 'absolute',
+              top: 8,
+              right: 8,
+              zIndex: 10,
             }}
           >
-            <Box
-              sx={{
-                position: 'absolute',
-                top: 8,
-                right: 8,
-                display: 'flex',
-                alignItems: 'center',
-                gap: 0.5,
-                cursor: 'pointer',
-                color: 'primary.main',
-                fontSize: 14,
-                fontWeight: 500,
-                zIndex: 1,
-              }}
+            <Button
               onClick={() => setIsSidebarOpen(false)}
+              startIcon={<ArrowBackIosNewIcon fontSize="small" />}
             >
-              <ArrowBackIosNewIcon fontSize="small" />
-              <Typography>{t(`${TRANSLATION_PREFIX}.close`)}</Typography>
-            </Box>
+              {t(`${TRANSLATION_PREFIX}.close`)}
+            </Button>
           </Box>
-          <MapsFormGeneral
-            control={control}
-            onSubmit={handleSubmit(handleActualSubmit)}
-            validateName={validateName}
-          />
-          <FormButtons
-            onCancel={onCancel}
-            isLoading={actualIsSubmitting}
-            isSubmitDisabled={isSubmitDisabled}
-          />
+          <Box sx={{ paddingTop: '32px' }}>
+            <MapsFormGeneral
+              control={control}
+              onSubmit={handleSubmit(handleActualSubmit)}
+              validateName={validateName}
+              expandedSections={expandedSections}
+              onToggleSection={toggleSection}
+            />
+          </Box>
         </Box>
       )}
       <Box sx={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0 }}>
-        {!isSidebarOpen && (
-          <Box
-            sx={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: 0.5,
-              cursor: 'pointer',
-              color: 'primary.main',
-              fontSize: 14,
-              fontWeight: 500,
-            }}
-            onClick={() => setIsSidebarOpen(true)}
-          >
-            <ArrowForwardIosIcon fontSize="small" />
-            <Typography>{t(`${TRANSLATION_PREFIX}.open`)}</Typography>
-          </Box>
-        )}
-        <MapsFormToolbar />
+        <MapsFormToolbar 
+          isSidebarOpen={isSidebarOpen}
+          onOpenSidebar={() => setIsSidebarOpen(true)} />
         <Box sx={{ flex: 1, position: 'relative' }}>
           <MapsFormVisualization />
         </Box>
@@ -192,16 +169,12 @@ MapsForm.defaultProps = {
 export function MapsFormAdapter({
   initialData,
   onSubmit,
-  onCancel,
-  isLoading,
   onChange,
 }: FormComponentRenderProps<MapsFormData>): React.ReactElement {
   return (
     <MapsForm
       initialData={initialData}
       onSubmit={onSubmit}
-      onCancel={onCancel}
-      isLoading={isLoading}
       onChange={onChange}
     />
   );

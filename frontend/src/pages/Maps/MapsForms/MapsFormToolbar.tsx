@@ -1,7 +1,20 @@
 import { Box, Button } from '@mui/material';
+import ArrowForwardIosIcon from '@mui/icons-material/ArrowForwardIos';
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 
-function MapsFormToolbar(): React.ReactElement {
+interface MapsFormToolbarProps {
+  isSidebarOpen: boolean;
+  onOpenSidebar: () => void;
+}
+
+function MapsFormToolbar({
+  isSidebarOpen,
+  onOpenSidebar,
+}: MapsFormToolbarProps): React.ReactElement {
+  const { t } = useTranslation();
+  const TRANSLATION_PREFIX = 'domains.maps';
+
   return (
     <Box
       sx={{
@@ -13,6 +26,11 @@ function MapsFormToolbar(): React.ReactElement {
         backgroundColor: '#ffffffff',
       }}
     >
+      {!isSidebarOpen && (
+        <Button onClick={onOpenSidebar} startIcon={<ArrowForwardIosIcon fontSize="small" />}>
+          {t(`${TRANSLATION_PREFIX}.open`)}
+        </Button>
+      )}
       <Box sx={{ display: 'flex', gap: 2 }}>
         <Button>Map Summary</Button>
         <Button>Compare</Button>

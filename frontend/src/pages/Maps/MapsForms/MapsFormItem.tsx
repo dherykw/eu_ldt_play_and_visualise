@@ -1,0 +1,84 @@
+import { Box, IconButton, Typography, Tooltip } from '@mui/material';
+import VisibilityOffIcon from '@mui/icons-material/VisibilityOff';
+import ZoomOutMapIcon from '@mui/icons-material/ZoomOutMap';
+import MoreVertIcon from '@mui/icons-material/MoreVert';
+
+export interface MapsFormItemProps {
+  name: string;
+  type?: string;
+  color?: string;
+  onZoom?: () => void;
+  onToggleVisibility?: () => void;
+  onMenuClick?: () => void;
+}
+
+function MapsFormItem({
+  name,
+  type,
+  color = '#1E88E5',
+  onZoom,
+  onToggleVisibility,
+  onMenuClick,
+}: MapsFormItemProps): React.ReactElement {
+  return (
+    <Box
+      sx={{
+        display: 'flex',
+        alignItems: 'center',
+        paddingY: 1,
+        paddingX: 1.5,
+        borderBottom: '1px solid #eee',
+      }}
+    >
+      {/* Color bar */}
+      <Box
+        sx={{
+          width: '4px',
+          height: '40px',
+          backgroundColor: color,
+          borderRadius: '4px',
+          marginRight: 1.5,
+        }}
+      />
+      {/* Name + type */}
+      <Box sx={{ flexGrow: 1 }}>
+        <Typography fontWeight={500} variant="body2">
+          {name}
+        </Typography>
+        {type && (
+          <Typography variant="caption" color="text.secondary">
+            [{type}]
+          </Typography>
+        )}
+      </Box>
+      {/* Actions */}
+      <Box sx={{ display: 'flex', gap: 0.5 }}>
+        <Tooltip title="Zoom to item">
+          <IconButton size="small" onClick={onZoom}>
+            <ZoomOutMapIcon fontSize="small" />
+          </IconButton>
+        </Tooltip>
+        <Tooltip title="Toggle visibility">
+          <IconButton size="small" onClick={onToggleVisibility}>
+            <VisibilityOffIcon fontSize="small" />
+          </IconButton>
+        </Tooltip>
+        <Tooltip title="Options">
+          <IconButton size="small" onClick={onMenuClick}>
+            <MoreVertIcon fontSize="small" />
+          </IconButton>
+        </Tooltip>
+      </Box>
+    </Box>
+  );
+}
+
+MapsFormItem.defaultProps = {
+  type: '',
+  color: '#1E88E5',
+  onZoom: () => {},
+  onToggleVisibility: () => {},
+  onMenuClick: () => {},
+};
+
+export default MapsFormItem;

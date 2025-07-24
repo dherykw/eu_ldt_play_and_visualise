@@ -202,8 +202,10 @@
       },
       "sections": {
         "mapInformation": "Karteninformationen",
+        "mapStyleInformation": "Informationen zum Kartenstil",
         "dataSourceInformation": "Datenquelle",
         "layersInformation": "Schichten",
+        "plotsInformation": "Parzelle",
         "configurationInformation": "Konfiguration"
       },
       "fields": {
@@ -211,6 +213,7 @@
         "description": "Beschreibung",
         "data": "Kartenbild",
         "scope": "Gültigkeitstyp",
+        "style": "Stil",
         "layers": "Ebenen",
         "plots": "Parzelle"
       },
@@ -219,6 +222,7 @@
         "description": "Geben Sie die Kartenbeschreibung ein",
         "data": "Kartenbild",
         "scope": "Wählen Sie den Gültigkeitstyp",
+        "style": "Wählen Sie den Stil",
         "layers": "Wählen Sie die Ebenen",
         "plots": "Wählen Sie die Parzelle"
       },
@@ -229,6 +233,10 @@
         "PUBLIC": "Öffentlich",
         "RESTRICTED": "Eingeschränkt",
         "PRIVATE": "Privat"
+      },
+      "buttons": {
+        "layer": "Ebene Hinzufügen",
+        "plot": "Plot Hinzufügen"
       }
     }
   },

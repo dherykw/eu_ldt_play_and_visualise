@@ -202,8 +202,10 @@
       },
       "sections": {
         "mapInformation": "Map Information",
+        "mapStyleInformation": "Map Style Information",
         "dataSourceInformation": "Data Source",
         "layersInformation": "Layers",
+        "plotsInformation": "Plots",
         "configurationInformation": "Configuration"
       },
       "fields": {
@@ -211,6 +213,7 @@
         "description": "Description",
         "data": "Map Image",
         "scope": "Scope Type",
+        "style": "Style",
         "layers": "Layers",
         "plots": "Plot"
       },
@@ -219,6 +222,7 @@
         "description": "Enter the map description",
         "data": "Map image",
         "scope": "Select the scope type",
+        "style": "Select the style",
         "layers": "Select the layers",
         "plots": "Select the plot"
       },
@@ -229,6 +233,10 @@
         "PUBLIC": "Public",
         "RESTRICTED": "Restricted",
         "PRIVATE": "Private"
+      },
+      "buttons": {
+        "layer": "Add Layer",
+        "plot": "Add Plot"
       }
     }
   },

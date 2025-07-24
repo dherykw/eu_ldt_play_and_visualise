@@ -10,8 +10,8 @@ Feature: [P&V-DAT01] Create and configure a new data source
   @TC12541 @admin @axe
   Scenario: P&V-DAT01-FTC01 - The system successfully creates a new EU LDT Data Platform data source with valid data
     When I fill required fields for data source:
-      | Name        | Source Configuration Type | Source Configuration Url | Security Configuration Type | Auth Server            | Client ID | Client Secret |
-      | AT_Platform | EU LDT Data Platform      | http://localhost:1233/   | EU LDT IDENTITY MANAGEMENT  | http://localhost:1233/ | testId    | testSecret    |
+      | Name        | Source Configuration Type | Source Configuration Url | Security Configuration Type |
+      | AT_Platform | EU LDT Data Platform      | http://localhost:1233/   | EU LDT IDENTITY MANAGEMENT  |
     And I click "Save" button
     Then "A new Data Source has been added as an asset" message is displayed
     And I filter data source with "AT_Platform"
@@ -20,8 +20,8 @@ Feature: [P&V-DAT01] Create and configure a new data source
   @preconditions
   Scenario: Add Data Source for MUN tests
     When I fill required fields for data source:
-      | Name     | Source Configuration Type | Source Configuration Url | Security Configuration Type | Auth Server            | Client ID | Client Secret |
-      | MUN_test | EU LDT Data Platform      | http://localhost:1233/   | EU LDT IDENTITY MANAGEMENT  | http://localhost:1233/ | testId    | testSecret    |
+      | Name     | Source Configuration Type | Source Configuration Url | Security Configuration Type |
+      | MUN_test | EU LDT Data Platform      | http://localhost:1233/   | EU LDT IDENTITY MANAGEMENT  |
     And I click "Save" button
     Then "A new Data Source has been added as an asset" message is displayed
     And I close displayed dialog
@@ -42,8 +42,8 @@ Feature: [P&V-DAT01] Create and configure a new data source
   @TC12566 @admin
   Scenario: P&V-DAT01-FTC02 - The system successfully creates a new EU LDT Use Cases & Scenarios data source with valid data
     When I fill required fields for data source:
-      | Name         | Source Configuration Type    | Source Configuration Url | Security Configuration Type | Auth Server            | Client ID | Client Secret |
-      | AT_Scenarios | EU LDT Use Cases & Scenarios | http://localhost:1233/   | EU LDT IDENTITY MANAGEMENT  | http://localhost:1233/ | testId    | testSecret    |
+      | Name         | Source Configuration Type    | Source Configuration Url | Security Configuration Type |
+      | AT_Scenarios | EU LDT Use Cases & Scenarios | http://localhost:1233/   | EU LDT IDENTITY MANAGEMENT  |
     And I click "Save" button
     Then "A new Data Source has been added as an asset" message is displayed
     And I filter data source with "AT_Scenarios"
@@ -63,19 +63,18 @@ Feature: [P&V-DAT01] Create and configure a new data source
   Scenario Outline: P&V-DAT01-FTC04 - The system displays a validation error when attempting to create a data source with missing required fields
     When I fill required fields for data source:
       | Name   | Source Configuration Type | Source Configuration Url | Security Configuration Type | Auth Server  | Client ID  | Client Secret  |
-      | <Name> | <SourceConfigurationType> | <SourceConfigurationUrl> | <SecurityConfigurationType> | <AuthServer> | <ClientID> | <ClientSecret> |
+      | <Name> | <SourceConfigurationType> | <SourceConfigurationUrl> | EXTERNAL OAUTH2  | <AuthServer> | <ClientID> | <ClientSecret> |
     And I click "Save" button
     Then error message "This field is required" appear for required field
 
     Examples:
-      | Name        | SourceConfigurationType | SourceConfigurationUrl | SecurityConfigurationType | AuthServer             | ClientID | ClientSecret |
-      |             | EU LDT Data Platform    | http://localhost:1233/ | EXTERNAL OAUTH2           | http://localhost:1233/ | testId   | testSecret   |
-      | AT_TestName |                         | http://localhost:1233/ | EXTERNAL OAUTH2           | http://localhost:1233/ | testId   | testSecret   |
-      | AT_TestName | EU LDT Data Platform    |                        | EXTERNAL OAUTH2           | http://localhost:1233/ | testId   | testSecret   |
-      | AT_TestName | EU LDT Data Platform    | http://localhost:1233/ |                           | http://localhost:1233/ | testId   | testSecret   |
-      | AT_TestName | EU LDT Data Platform    | http://localhost:1233/ | EXTERNAL OAUTH2           |                        | testId   | testSecret   |
-      | AT_TestName | EU LDT Data Platform    | http://localhost:1233/ | EXTERNAL OAUTH2           | http://localhost:1233/ |          | testSecret   |
-      | AT_TestName | EU LDT Data Platform    | http://localhost:1233/ | EXTERNAL OAUTH2           | http://localhost:1233/ | testId   |              |
+      | Name        | SourceConfigurationType | SourceConfigurationUrl | AuthServer             | ClientID | ClientSecret |
+      |             | EU LDT Data Platform    | http://localhost:1233/ | http://localhost:1233/ | testId   | testSecret   |
+      | AT_TestName |                         | http://localhost:1233/ | http://localhost:1233/ | testId   | testSecret   |
+      | AT_TestName | EU LDT Data Platform    |                        | http://localhost:1233/ | testId   | testSecret   |
+      | AT_TestName | EU LDT Data Platform    | http://localhost:1233/ |                        | testId   | testSecret   |
+      | AT_TestName | EU LDT Data Platform    | http://localhost:1233/ | http://localhost:1233/ |          | testSecret   |
+      | AT_TestName | EU LDT Data Platform    | http://localhost:1233/ | http://localhost:1233/ | testId   |              |
 
   @TC12571 @admin
   Scenario Outline: P&V-DAT01-FTC05 - The system displays a validation error when trying to add a data source with invalid data
@@ -93,16 +92,16 @@ Feature: [P&V-DAT01] Create and configure a new data source
   @TC12572 @admin
   Scenario: P&V-DAT01-FTC06 - The system displays a validation error when trying to add a data source that already exists
     When I fill required fields for data source:
-      | Name        | Source Configuration Type | Source Configuration Url | Security Configuration Type | Auth Server            | Client ID | Client Secret |
-      | AT_Platform | EU LDT Data Platform      | http://localhost:1233/   | EU LDT IDENTITY MANAGEMENT  | http://localhost:1233/ | testId    | testSecret    |
+      | Name        | Source Configuration Type | Source Configuration Url | Security Configuration Type |
+      | AT_Platform | EU LDT Data Platform      | http://localhost:1233/   | EU LDT IDENTITY MANAGEMENT  |
     Then error message "Data Source name already exists" appear for field
 
 
   @TC12569 @admin
   Scenario Outline: P&V-DAT01-FTC07 - The system does not create a new data source when the creation is cancelled
     When I fill required fields for data source:
-      | Name        | Source Configuration Type | Source Configuration Url | Security Configuration Type | Auth Server            | Client ID | Client Secret |
-      | AT_Platform | <DataType>                | http://localhost:1233/   | EU LDT IDENTITY MANAGEMENT  | http://localhost:1233/ | testId    | testSecret    |
+      | Name        | Source Configuration Type | Source Configuration Url | Security Configuration Type |
+      | AT_Platform | <DataType>                | http://localhost:1233/   | EU LDT IDENTITY MANAGEMENT  |
     And I click "Cancel" button
     Then "A new Data Source has been added as an asset" message is not displayed
 

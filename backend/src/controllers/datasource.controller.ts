@@ -26,7 +26,7 @@ export const createDataSource = async (
     );
     await t!.commit();
     return res.status(201).send(response);
-  } catch (error) {
+  } catch (error: unknown) {
     await t!.rollback();
     if (
       error instanceof Error &&
@@ -35,9 +35,8 @@ export const createDataSource = async (
     ) {
       return res.status(400).send({ error: error.message });
     }
-    return res.status(500).send({
+    return res.status(400).send({
       error: 'Error creating data source',
-      details: error instanceof Error ? error.message : 'Unknown error',
     });
   }
 };
@@ -53,10 +52,9 @@ export const listDataSources = async (
     if (req.query.filters) {
       try {
         filters = JSON.parse(req.query.filters);
-      } catch (error) {
+      } catch {
         return res.status(400).send({
           error: 'Invalid filters format',
-          details: error instanceof Error ? error.message : 'Unknown error',
         });
       }
     }
@@ -66,10 +64,9 @@ export const listDataSources = async (
       req.cookies.access_token
     );
     return res.status(200).send(responses);
-  } catch (error) {
-    return res.status(500).send({
+  } catch {
+    return res.status(400).send({
       error: 'Error listing data sources',
-      details: error instanceof Error ? error.message : 'Unknown error',
     });
   }
 };
@@ -92,14 +89,13 @@ export const getDataSourceById = async (
     );
 
     if (!response) {
-      return res.status(404).send({ error: 'Data source not found' });
+      return res.status(400).send({ error: 'Data source not found' });
     }
 
     return res.status(200).send(response);
-  } catch (error) {
-    return res.status(500).send({
+  } catch {
+    return res.status(400).send({
       error: 'Error fetching data source',
-      details: error instanceof Error ? error.message : 'Unknown error',
     });
   }
 };
@@ -122,7 +118,7 @@ export const deleteDataSource = async (
 
     if (result?.notFound) {
       await t?.rollback();
-      return res.status(404).send({ error: 'Data source not found' });
+      return res.status(400).send({ error: 'Data source not found' });
     }
 
     if (result?.hasAssociations) {
@@ -136,11 +132,10 @@ export const deleteDataSource = async (
 
     await t?.commit();
     return res.status(204).send();
-  } catch (error) {
+  } catch {
     await t?.rollback();
-    return res.status(500).send({
+    return res.status(400).send({
       error: 'Error deleting data source',
-      details: error instanceof Error ? error.message : 'Unknown error',
     });
   }
 };
@@ -155,13 +150,12 @@ export const getDataSourceByName = async (
     const dataSource = await getDataSourceByNameService(name);
 
     return res.status(200).send(dataSource ? [dataSource] : []);
-  } catch (error) {
+  } catch (error: unknown) {
     if (error instanceof Error && error.message === 'Name is required') {
       return res.status(400).send({ error: error.message });
     }
-    return res.status(500).send({
+    return res.status(400).send({
       error: 'Error fetching data source by name',
-      details: error instanceof Error ? error.message : 'Unknown error',
     });
   }
 };
@@ -188,16 +182,15 @@ export const updateDataSource = async (
 
     if (!updated) {
       await t?.rollback();
-      return res.status(404).send({ error: 'Data source not found' });
+      return res.status(400).send({ error: 'Data source not found' });
     }
 
     await t?.commit();
     return res.status(200).send(updated);
-  } catch (error) {
+  } catch {
     await t?.rollback();
-    return res.status(500).send({
+    return res.status(400).send({
       error: 'Error updating data source',
-      details: error instanceof Error ? error.message : 'Unknown error',
     });
   }
 };

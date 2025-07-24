@@ -5,6 +5,8 @@ import {
   listResponseSchema,
   singleResponseSchema,
   updateDataSourceSchema,
+  errorResponseSchema,
+  unauthorizedResponseSchema,
 } from '@schemas/datasource.schema.js';
 import { FastifyInstance } from 'fastify';
 import {
@@ -26,10 +28,24 @@ export async function datasourceRoutes(server: FastifyInstance) {
     {
       preHandler: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
       schema: {
-        ...listResponseSchema,
         tags: ['DataSources'],
         summary: 'List all data sources',
         description: 'Returns a list of all configured data sources',
+        querystring: {
+          type: 'object',
+          properties: {
+            filters: {
+              type: 'string',
+              description: 'JSON string of filters to apply',
+            },
+          },
+        },
+        response: {
+          200: listResponseSchema,
+          400: errorResponseSchema,
+          401: unauthorizedResponseSchema,
+          500: errorResponseSchema,
+        },
       },
     },
     listDataSources
@@ -41,10 +57,16 @@ export async function datasourceRoutes(server: FastifyInstance) {
     {
       preHandler: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
       schema: {
-        ...singleResponseSchema,
         tags: ['DataSources'],
         summary: 'Get a data source by ID',
         description: 'Returns the details of a specific data source by its ID',
+        response: {
+          200: singleResponseSchema,
+          400: errorResponseSchema,
+          401: unauthorizedResponseSchema,
+          404: errorResponseSchema,
+          500: errorResponseSchema,
+        },
       },
     },
     getDataSourceById
@@ -60,6 +82,14 @@ export async function datasourceRoutes(server: FastifyInstance) {
         summary: 'Create a new data source',
         description:
           'Creates a new data source with the provided configuration',
+        response: {
+          201: (DataSourceSchema.response as any)['201'],
+          200: (DataSourceSchema.response as any)['200'],
+          400: (DataSourceSchema.response as any)['400'],
+          404: (DataSourceSchema.response as any)['404'],
+          500: (DataSourceSchema.response as any)['500'],
+          401: unauthorizedResponseSchema,
+        },
       },
     },
     createDataSource
@@ -79,7 +109,15 @@ export async function datasourceRoutes(server: FastifyInstance) {
     '/dataSources/name/:name',
     {
       preHandler: [server.authorizeRoles([Roles.ADMIN])],
-      schema: getDataSourceByNameSchema,
+      schema: {
+        ...getDataSourceByNameSchema,
+        response: {
+          200: (getDataSourceByNameSchema.response as any)['200'],
+          400: (getDataSourceByNameSchema.response as any)['400'],
+          500: (getDataSourceByNameSchema.response as any)['500'],
+          401: unauthorizedResponseSchema,
+        },
+      },
     },
     getDataSourceByName
   );

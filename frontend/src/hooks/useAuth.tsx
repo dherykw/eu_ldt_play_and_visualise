@@ -44,7 +44,7 @@ const useAuth = () => {
               }
             }
           },
-          1000 * 60 * 2,
+          1000 * 60 * 5, // Refresh tokens every 5 minutes
         );
       } catch (e) {
         try {

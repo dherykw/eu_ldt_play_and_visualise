@@ -450,8 +450,6 @@ paths:
                 type: string
               details:
                 type: string
-              message:
-                type: string
             required:
               - error
         '404':
@@ -463,8 +461,6 @@ paths:
                 type: string
               details:
                 type: string
-              message:
-                type: string
             required:
               - error
         '500':
@@ -475,8 +471,6 @@ paths:
               error:
                 type: string
               details:
-                type: string
-              message:
                 type: string
             required:
               - error
@@ -527,19 +521,6 @@ paths:
                         format: uuid
                       name:
                         type: string
-        '400':
-          description: Default Response
-          schema:
-            type: object
-            properties:
-              error:
-                type: string
-              details:
-                type: string
-              message:
-                type: string
-            required:
-              - error
         '500':
           description: Default Response
           schema:
@@ -548,8 +529,6 @@ paths:
               error:
                 type: string
               details:
-                type: string
-              message:
                 type: string
             required:
               - error
@@ -609,8 +588,6 @@ paths:
                 type: string
               details:
                 type: string
-              message:
-                type: string
             required:
               - error
         '404':
@@ -622,8 +599,6 @@ paths:
                 type: string
               details:
                 type: string
-              message:
-                type: string
             required:
               - error
         '500':
@@ -634,8 +609,6 @@ paths:
               error:
                 type: string
               details:
-                type: string
-              message:
                 type: string
             required:
               - error
@@ -662,8 +635,6 @@ paths:
                 type: string
               details:
                 type: string
-              message:
-                type: string
             required:
               - error
         '404':
@@ -675,8 +646,6 @@ paths:
                 type: string
               details:
                 type: string
-              message:
-                type: string
             required:
               - error
         '500':
@@ -687,8 +656,6 @@ paths:
               error:
                 type: string
               details:
-                type: string
-              message:
                 type: string
             required:
               - error
@@ -791,8 +758,6 @@ paths:
                 type: string
               details:
                 type: string
-              message:
-                type: string
             required:
               - error
         '404':
@@ -804,8 +769,6 @@ paths:
                 type: string
               details:
                 type: string
-              message:
-                type: string
             required:
               - error
         '500':
@@ -816,8 +779,6 @@ paths:
               error:
                 type: string
               details:
-                type: string
-              message:
                 type: string
             required:
               - error
@@ -878,8 +839,6 @@ paths:
                 type: string
               details:
                 type: string
-              message:
-                type: string
             required:
               - error
         '404':
@@ -891,8 +850,6 @@ paths:
                 type: string
               details:
                 type: string
-              message:
-                type: string
             required:
               - error
         '500':
@@ -904,18 +861,14 @@ paths:
                 type: string
               details:
                 type: string
-              message:
-                type: string
             required:
               - error
-  /api/cookies/cookiePolicy:
+  /api/users/cookiePolicy:
     post:
       summary: Saves the cookie policies accepted by the user
-      description: >-
-        Creates a new cookie policy for a user. This endpoint is used to record
-        the cookies accepted by the user.
+      description: This endpoint saves multiple cookie policies accepted by the user
       tags:
-        - Cookies
+        - Cookies Policy
       parameters:
         - name: body
           in: body
@@ -924,9 +877,14 @@ paths:
             items:
               type: object
               required:
+                - user_id
                 - acceptance_datetime
                 - cookie_id
               properties:
+                user_id:
+                  type: string
+                  minLength: 1
+                  description: User ID
                 cookie_id:
                   type: string
                   description: Cookie ID
@@ -937,120 +895,99 @@ paths:
             minItems: 1
       responses:
         '200':
-          description: Default Response
+          description: Successful response
           schema:
-            type: array
-            items:
-              type: object
-              properties:
-                data:
-                  type: array
-                  items:
-                    type: object
-                    properties:
-                      id:
-                        type: string
-                        format: uuid
-                      user_id:
-                        type: string
-                      cookie_id:
-                        type: string
-                      acceptance_datetime:
-                        type: string
-                        format: date-time
-              required:
-                - cookie_id
-                - acceptance_datetime
+            description: Successful response
+            type: object
+            properties:
+              message:
+                type: string
+                example: Cookie policies created successfully
+              data:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: string
+                    user_id:
+                      type: string
+                    cookie_id:
+                      type: string
+                    acceptance_datetime:
+                      type: string
+                      format: date-time
         '400':
-          description: Default Response
+          description: Bad Request
           schema:
+            description: Bad Request
             type: object
             properties:
+              statusCode:
+                type: integer
+                example: 400
               error:
                 type: string
-              details:
-                type: string
+                example: Bad Request
               message:
                 type: string
-            required:
-              - error
-        '500':
-          description: Default Response
-          schema:
-            type: object
-            properties:
-              error:
-                type: string
-              details:
-                type: string
-              message:
-                type: string
-            required:
-              - error
-  /api/cookies/cookiePolicy/{userId}:
+                example: body must be array of objects with required properties
+  /api/users/cookiePolicy/{userId}:
     get:
-      summary: Retrieve the cookie policy (acepted cookies) for a specific user
+      summary: Retrieve the cookie policy for a specific user
       description: >-
         This endpoint retrieves the cookie policy accepted by a specific user
-        based on their userId.
+        based on their userId. If the user is not found, a 404 error is
+        returned. Else, a 200 response is returned with user cookiePolicy data.
       tags:
-        - Cookies
+        - Cookies Policy
       parameters:
         - type: string
           description: The ID of the user
           required: true
           in: path
-          name: userId
+          name: user_id
       responses:
         '200':
           description: Default Response
           schema:
-            type: array
-            items:
-              type: object
-              properties:
-                id:
-                  type: string
-                  format: uuid
-                user_id:
-                  type: string
-                cookie_id:
-                  type: string
-                acceptance_datetime:
-                  type: string
-                  format: date-time
-        '400':
-          description: Default Response
-          schema:
             type: object
             properties:
-              error:
-                type: string
-              details:
-                type: string
               message:
                 type: string
-            required:
-              - error
-        '500':
-          description: Default Response
-          schema:
-            type: object
-            properties:
-              error:
-                type: string
-              details:
-                type: string
-              message:
-                type: string
-            required:
-              - error
+              data:
+                type: object
+                properties:
+                  id:
+                    type: string
+                  user_id:
+                    type: string
+                  cookie_id:
+                    type: string
+                  acceptance_datetime:
+                    type: string
+                    format: date-time
+                required:
+                  - user_id
+                  - cookie_id
+                  - acceptance_datetime
   /api/cookies:
     get:
-      summary: Retrieve all available cookies
-      description: This endpoint retrieves all cookies that can be accepted by users.
+      responses:
+        '200':
+          description: Default Response
+  /api/dataSources:
+    get:
+      summary: List all data sources
+      description: Returns a list of all configured data sources
       tags:
-        - Cookies
+        - DataSources
+      parameters:
+        - type: string
+          description: JSON string of filters to apply
+          required: false
+          in: query
+          name: filters
       responses:
         '200':
           description: Default Response
@@ -1064,14 +1001,92 @@ paths:
                   format: uuid
                 name:
                   type: string
-                content:
-                  type: string
-                created_at:
-                  type: string
-                  format: date-time
-                updated_at:
-                  type: string
-                  format: date-time
+                sourceConfiguration:
+                  type: object
+                  required:
+                    - type
+                    - url
+                  properties:
+                    type:
+                      type: string
+                      enum:
+                        - EU_LDT_DATA_PLATFORM
+                        - EU_LDT_USE_CASES_&_SCENARIOS
+                        - EXTERNAL
+                      description: Type of the data source
+                    url:
+                      type: string
+                      format: uri
+                      description: URL of the data source
+                    headers:
+                      type: array
+                      items:
+                        type: object
+                        properties:
+                          key:
+                            type: string
+                          value:
+                            type: string
+                        required:
+                          - key
+                          - value
+                      description: Headers for the data source
+                      nullable: true
+                securityConfiguration:
+                  type: object
+                  required:
+                    - type
+                  properties:
+                    type:
+                      type: string
+                      enum:
+                        - EU_LDT_IDENTITY_MANAGEMENT
+                        - EXTERNAL_OAUTH2
+                        - OTHER
+                      description: Type of security configuration
+                    authServer:
+                      type: string
+                      format: uri
+                      description: URL of the authentication server
+                      nullable: true
+                    clientId:
+                      type: string
+                      description: Client ID for authentication
+                      nullable: true
+                    clientSecret:
+                      type: string
+                      description: Client secret for authentication
+                      nullable: true
+                    headers:
+                      type: array
+                      items:
+                        type: object
+                        properties:
+                          key:
+                            type: string
+                          value:
+                            type: string
+                        required:
+                          - key
+                          - value
+                      description: Headers for the security configuration
+                      nullable: true
+                  if:
+                    properties:
+                      type:
+                        enum:
+                          - EXTERNAL_OAUTH2
+                  then:
+                    required:
+                      - authServer
+                      - clientId
+                      - clientSecret
+                  example:
+                    type: EU_LDT_DATA_PLATFORM
+                    authServer: null
+                    clientId: null
+                    clientSecret: null
+                    headers: []
         '400':
           description: Default Response
           schema:
@@ -1085,126 +1100,14 @@ paths:
                 type: string
             required:
               - error
-        '500':
-          description: Default Response
+        '401':
+          description: Unauthorized
           schema:
+            description: Unauthorized
             type: object
             properties:
               error:
                 type: string
-              details:
-                type: string
-              message:
-                type: string
-            required:
-              - error
-  /api/dataSources:
-    get:
-      summary: Get all data sources
-      description: Returns a list of all data sources
-      tags:
-        - DataSources
-      responses:
-        '200':
-          description: Default Response
-          schema:
-            type: array
-            items:
-              oneOf:
-                - type: object
-                  properties:
-                    id:
-                      type: string
-                      format: uuid
-                    name:
-                      type: string
-                    sourceConfiguration:
-                      type: object
-                      required:
-                        - type
-                        - url
-                      properties:
-                        type:
-                          type: string
-                          enum:
-                            - EU_LDT_DATA_PLATFORM
-                            - EU_LDT_USE_CASES_&_SCENARIOS
-                            - EXTERNAL
-                          description: Type of the data source
-                        url:
-                          type: string
-                          format: uri
-                          description: URL of the data source
-                    securityConfiguration:
-                      type: object
-                      required:
-                        - type
-                        - clientId
-                        - clientSecret
-                      properties:
-                        type:
-                          type: string
-                          enum:
-                            - EU_LDT_IDENTITY_MANAGEMENT
-                            - EXTERNAL_OAUTH2
-                          description: Type of security configuration
-                        authServer:
-                          type: string
-                          format: uri
-                          description: URL of the authentication server
-                        clientId:
-                          type: string
-                          description: Client ID for authentication
-                        clientSecret:
-                          type: string
-                          description: Client secret for authentication
-                    municipalities:
-                      type: array
-                      items:
-                        type: object
-                    dataLayers:
-                      type: array
-                      items:
-                        type: object
-                  required:
-                    - id
-                    - name
-                - type: object
-                  properties:
-                    id:
-                      type: string
-                      format: uuid
-                    name:
-                      type: string
-                  required:
-                    - id
-                    - name
-        '400':
-          description: Default Response
-          schema:
-            type: object
-            properties:
-              error:
-                type: string
-              details:
-                type: string
-              message:
-                type: string
-            required:
-              - error
-        '404':
-          description: Default Response
-          schema:
-            type: object
-            properties:
-              error:
-                type: string
-              details:
-                type: string
-              message:
-                type: string
-            required:
-              - error
         '500':
           description: Default Response
           schema:
@@ -1254,176 +1157,264 @@ paths:
                     type: string
                     format: uri
                     description: URL of the data source
+                  headers:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        key:
+                          type: string
+                        value:
+                          type: string
+                      required:
+                        - key
+                        - value
+                    description: Headers for the data source
+                    nullable: true
               securityConfiguration:
                 type: object
                 required:
                   - type
-                  - clientId
-                  - clientSecret
                 properties:
                   type:
                     type: string
                     enum:
                       - EU_LDT_IDENTITY_MANAGEMENT
                       - EXTERNAL_OAUTH2
+                      - OTHER
                     description: Type of security configuration
                   authServer:
                     type: string
                     format: uri
                     description: URL of the authentication server
+                    nullable: true
                   clientId:
                     type: string
                     description: Client ID for authentication
+                    nullable: true
                   clientSecret:
                     type: string
                     description: Client secret for authentication
+                    nullable: true
+                  headers:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        key:
+                          type: string
+                        value:
+                          type: string
+                      required:
+                        - key
+                        - value
+                    description: Headers for the security configuration
+                    nullable: true
+                if:
+                  properties:
+                    type:
+                      enum:
+                        - EXTERNAL_OAUTH2
+                then:
+                  required:
+                    - authServer
+                    - clientId
+                    - clientSecret
       responses:
         '200':
           description: Default Response
           schema:
             type: array
             items:
-              oneOf:
-                - type: object
+              type: object
+              properties:
+                id:
+                  type: string
+                  format: uuid
+                name:
+                  type: string
+                sourceConfiguration:
+                  type: object
+                  required:
+                    - type
+                    - url
                   properties:
-                    id:
+                    type:
                       type: string
-                      format: uuid
-                    name:
+                      enum:
+                        - EU_LDT_DATA_PLATFORM
+                        - EU_LDT_USE_CASES_&_SCENARIOS
+                        - EXTERNAL
+                      description: Type of the data source
+                    url:
                       type: string
-                    sourceConfiguration:
-                      type: object
-                      required:
-                        - type
-                        - url
-                      properties:
-                        type:
-                          type: string
-                          enum:
-                            - EU_LDT_DATA_PLATFORM
-                            - EU_LDT_USE_CASES_&_SCENARIOS
-                            - EXTERNAL
-                          description: Type of the data source
-                        url:
-                          type: string
-                          format: uri
-                          description: URL of the data source
-                    securityConfiguration:
-                      type: object
-                      required:
-                        - type
-                        - clientId
-                        - clientSecret
-                      properties:
-                        type:
-                          type: string
-                          enum:
-                            - EU_LDT_IDENTITY_MANAGEMENT
-                            - EXTERNAL_OAUTH2
-                          description: Type of security configuration
-                        authServer:
-                          type: string
-                          format: uri
-                          description: URL of the authentication server
-                        clientId:
-                          type: string
-                          description: Client ID for authentication
-                        clientSecret:
-                          type: string
-                          description: Client secret for authentication
-                    municipalities:
+                      format: uri
+                      description: URL of the data source
+                    headers:
                       type: array
                       items:
                         type: object
-                    dataLayers:
+                        properties:
+                          key:
+                            type: string
+                          value:
+                            type: string
+                        required:
+                          - key
+                          - value
+                      description: Headers for the data source
+                      nullable: true
+                securityConfiguration:
+                  type: object
+                  required:
+                    - type
+                  properties:
+                    type:
+                      type: string
+                      enum:
+                        - EU_LDT_IDENTITY_MANAGEMENT
+                        - EXTERNAL_OAUTH2
+                        - OTHER
+                      description: Type of security configuration
+                    authServer:
+                      type: string
+                      format: uri
+                      description: URL of the authentication server
+                      nullable: true
+                    clientId:
+                      type: string
+                      description: Client ID for authentication
+                      nullable: true
+                    clientSecret:
+                      type: string
+                      description: Client secret for authentication
+                      nullable: true
+                    headers:
                       type: array
                       items:
                         type: object
-                  required:
-                    - id
-                    - name
-                - type: object
-                  properties:
-                    id:
-                      type: string
-                      format: uuid
-                    name:
-                      type: string
-                  required:
-                    - id
-                    - name
+                        properties:
+                          key:
+                            type: string
+                          value:
+                            type: string
+                        required:
+                          - key
+                          - value
+                      description: Headers for the security configuration
+                      nullable: true
+                  if:
+                    properties:
+                      type:
+                        enum:
+                          - EXTERNAL_OAUTH2
+                  then:
+                    required:
+                      - authServer
+                      - clientId
+                      - clientSecret
+                  example:
+                    type: EU_LDT_DATA_PLATFORM
+                    authServer: null
+                    clientId: null
+                    clientSecret: null
+                    headers: []
         '201':
           description: Default Response
           schema:
-            oneOf:
-              - type: object
+            type: object
+            properties:
+              id:
+                type: string
+                format: uuid
+              name:
+                type: string
+              sourceConfiguration:
+                type: object
+                required:
+                  - type
+                  - url
                 properties:
-                  id:
+                  type:
                     type: string
-                    format: uuid
-                  name:
+                    enum:
+                      - EU_LDT_DATA_PLATFORM
+                      - EU_LDT_USE_CASES_&_SCENARIOS
+                      - EXTERNAL
+                    description: Type of the data source
+                  url:
                     type: string
-                  sourceConfiguration:
-                    type: object
-                    required:
-                      - type
-                      - url
-                    properties:
-                      type:
-                        type: string
-                        enum:
-                          - EU_LDT_DATA_PLATFORM
-                          - EU_LDT_USE_CASES_&_SCENARIOS
-                          - EXTERNAL
-                        description: Type of the data source
-                      url:
-                        type: string
-                        format: uri
-                        description: URL of the data source
-                  securityConfiguration:
-                    type: object
-                    required:
-                      - type
-                      - clientId
-                      - clientSecret
-                    properties:
-                      type:
-                        type: string
-                        enum:
-                          - EU_LDT_IDENTITY_MANAGEMENT
-                          - EXTERNAL_OAUTH2
-                        description: Type of security configuration
-                      authServer:
-                        type: string
-                        format: uri
-                        description: URL of the authentication server
-                      clientId:
-                        type: string
-                        description: Client ID for authentication
-                      clientSecret:
-                        type: string
-                        description: Client secret for authentication
-                  municipalities:
+                    format: uri
+                    description: URL of the data source
+                  headers:
                     type: array
                     items:
                       type: object
-                  dataLayers:
+                      properties:
+                        key:
+                          type: string
+                        value:
+                          type: string
+                      required:
+                        - key
+                        - value
+                    description: Headers for the data source
+                    nullable: true
+              securityConfiguration:
+                type: object
+                required:
+                  - type
+                properties:
+                  type:
+                    type: string
+                    enum:
+                      - EU_LDT_IDENTITY_MANAGEMENT
+                      - EXTERNAL_OAUTH2
+                      - OTHER
+                    description: Type of security configuration
+                  authServer:
+                    type: string
+                    format: uri
+                    description: URL of the authentication server
+                    nullable: true
+                  clientId:
+                    type: string
+                    description: Client ID for authentication
+                    nullable: true
+                  clientSecret:
+                    type: string
+                    description: Client secret for authentication
+                    nullable: true
+                  headers:
                     type: array
                     items:
                       type: object
-                required:
-                  - id
-                  - name
-              - type: object
-                properties:
-                  id:
-                    type: string
-                    format: uuid
-                  name:
-                    type: string
-                required:
-                  - id
-                  - name
+                      properties:
+                        key:
+                          type: string
+                        value:
+                          type: string
+                      required:
+                        - key
+                        - value
+                    description: Headers for the security configuration
+                    nullable: true
+                if:
+                  properties:
+                    type:
+                      enum:
+                        - EXTERNAL_OAUTH2
+                then:
+                  required:
+                    - authServer
+                    - clientId
+                    - clientSecret
+                example:
+                  type: EU_LDT_DATA_PLATFORM
+                  authServer: null
+                  clientId: null
+                  clientSecret: null
+                  headers: []
         '400':
           description: Default Response
           schema:
@@ -1437,6 +1428,14 @@ paths:
                 type: string
             required:
               - error
+        '401':
+          description: Unauthorized
+          schema:
+            description: Unauthorized
+            type: object
+            properties:
+              error:
+                type: string
         '404':
           description: Default Response
           schema:
@@ -1466,13 +1465,11 @@ paths:
   /api/dataSources/{dataSourceId}:
     get:
       summary: Get a data source by ID
-      description: Returns a specific data source by its ID
+      description: Returns the details of a specific data source by its ID
       tags:
         - DataSources
       parameters:
         - type: string
-          format: uuid
-          description: ID of the data source to retrieve
           required: true
           in: path
           name: dataSourceId
@@ -1480,75 +1477,99 @@ paths:
         '200':
           description: Default Response
           schema:
-            oneOf:
-              - type: object
+            type: object
+            properties:
+              id:
+                type: string
+                format: uuid
+              name:
+                type: string
+              sourceConfiguration:
+                type: object
+                required:
+                  - type
+                  - url
                 properties:
-                  id:
+                  type:
                     type: string
-                    format: uuid
-                  name:
+                    enum:
+                      - EU_LDT_DATA_PLATFORM
+                      - EU_LDT_USE_CASES_&_SCENARIOS
+                      - EXTERNAL
+                    description: Type of the data source
+                  url:
                     type: string
-                  sourceConfiguration:
-                    type: object
-                    required:
-                      - type
-                      - url
-                    properties:
-                      type:
-                        type: string
-                        enum:
-                          - EU_LDT_DATA_PLATFORM
-                          - EU_LDT_USE_CASES_&_SCENARIOS
-                          - EXTERNAL
-                        description: Type of the data source
-                      url:
-                        type: string
-                        format: uri
-                        description: URL of the data source
-                  securityConfiguration:
-                    type: object
-                    required:
-                      - type
-                      - clientId
-                      - clientSecret
-                    properties:
-                      type:
-                        type: string
-                        enum:
-                          - EU_LDT_IDENTITY_MANAGEMENT
-                          - EXTERNAL_OAUTH2
-                        description: Type of security configuration
-                      authServer:
-                        type: string
-                        format: uri
-                        description: URL of the authentication server
-                      clientId:
-                        type: string
-                        description: Client ID for authentication
-                      clientSecret:
-                        type: string
-                        description: Client secret for authentication
-                  municipalities:
+                    format: uri
+                    description: URL of the data source
+                  headers:
                     type: array
                     items:
                       type: object
-                  dataLayers:
+                      properties:
+                        key:
+                          type: string
+                        value:
+                          type: string
+                      required:
+                        - key
+                        - value
+                    description: Headers for the data source
+                    nullable: true
+              securityConfiguration:
+                type: object
+                required:
+                  - type
+                properties:
+                  type:
+                    type: string
+                    enum:
+                      - EU_LDT_IDENTITY_MANAGEMENT
+                      - EXTERNAL_OAUTH2
+                      - OTHER
+                    description: Type of security configuration
+                  authServer:
+                    type: string
+                    format: uri
+                    description: URL of the authentication server
+                    nullable: true
+                  clientId:
+                    type: string
+                    description: Client ID for authentication
+                    nullable: true
+                  clientSecret:
+                    type: string
+                    description: Client secret for authentication
+                    nullable: true
+                  headers:
                     type: array
                     items:
                       type: object
-                required:
-                  - id
-                  - name
-              - type: object
-                properties:
-                  id:
-                    type: string
-                    format: uuid
-                  name:
-                    type: string
-                required:
-                  - id
-                  - name
+                      properties:
+                        key:
+                          type: string
+                        value:
+                          type: string
+                      required:
+                        - key
+                        - value
+                    description: Headers for the security configuration
+                    nullable: true
+                if:
+                  properties:
+                    type:
+                      enum:
+                        - EXTERNAL_OAUTH2
+                then:
+                  required:
+                    - authServer
+                    - clientId
+                    - clientSecret
+                example:
+                  type: EU_LDT_DATA_PLATFORM
+                  authServer: null
+                  clientId: null
+                  clientSecret: null
+                  headers: []
         '400':
           description: Default Response
           schema:
@@ -1562,6 +1583,14 @@ paths:
                 type: string
             required:
               - error
+        '401':
+          description: Unauthorized
+          schema:
+            description: Unauthorized
+            type: object
+            properties:
+              error:
+                type: string
         '404':
           description: Default Response
           schema:
@@ -1615,6 +1644,14 @@ paths:
                 type: string
             required:
               - error
+        '401':
+          description: Unauthorized
+          schema:
+            description: Unauthorized
+            type: object
+            properties:
+              error:
+                type: string
         '404':
           description: Default Response
           schema:
@@ -1673,29 +1710,69 @@ paths:
                     type: string
                     format: uri
                     description: URL of the data source
+                  headers:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        key:
+                          type: string
+                        value:
+                          type: string
+                      required:
+                        - key
+                        - value
+                    description: Headers for the data source
+                    nullable: true
               securityConfiguration:
                 type: object
                 required:
                   - type
-                  - clientId
-                  - clientSecret
                 properties:
                   type:
                     type: string
                     enum:
                       - EU_LDT_IDENTITY_MANAGEMENT
                       - EXTERNAL_OAUTH2
+                      - OTHER
                     description: Type of security configuration
                   authServer:
                     type: string
                     format: uri
                     description: URL of the authentication server
+                    nullable: true
                   clientId:
                     type: string
                     description: Client ID for authentication
+                    nullable: true
                   clientSecret:
                     type: string
                     description: Client secret for authentication
+                    nullable: true
+                  headers:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        key:
+                          type: string
+                        value:
+                          type: string
+                      required:
+                        - key
+                        - value
+                    description: Headers for the security configuration
+                    nullable: true
+                if:
+                  properties:
+                    type:
+                      enum:
+                        - EXTERNAL_OAUTH2
+                then:
+                  required:
+                    - authServer
+                    - clientId
+                    - clientSecret
         - type: string
           format: uuid
           description: ID of the data source to update
@@ -1706,75 +1783,99 @@ paths:
         '200':
           description: Default Response
           schema:
-            oneOf:
-              - type: object
+            type: object
+            properties:
+              id:
+                type: string
+                format: uuid
+              name:
+                type: string
+              sourceConfiguration:
+                type: object
+                required:
+                  - type
+                  - url
                 properties:
-                  id:
+                  type:
                     type: string
-                    format: uuid
-                  name:
+                    enum:
+                      - EU_LDT_DATA_PLATFORM
+                      - EU_LDT_USE_CASES_&_SCENARIOS
+                      - EXTERNAL
+                    description: Type of the data source
+                  url:
                     type: string
-                  sourceConfiguration:
-                    type: object
-                    required:
-                      - type
-                      - url
-                    properties:
-                      type:
-                        type: string
-                        enum:
-                          - EU_LDT_DATA_PLATFORM
-                          - EU_LDT_USE_CASES_&_SCENARIOS
-                          - EXTERNAL
-                        description: Type of the data source
-                      url:
-                        type: string
-                        format: uri
-                        description: URL of the data source
-                  securityConfiguration:
-                    type: object
-                    required:
-                      - type
-                      - clientId
-                      - clientSecret
-                    properties:
-                      type:
-                        type: string
-                        enum:
-                          - EU_LDT_IDENTITY_MANAGEMENT
-                          - EXTERNAL_OAUTH2
-                        description: Type of security configuration
-                      authServer:
-                        type: string
-                        format: uri
-                        description: URL of the authentication server
-                      clientId:
-                        type: string
-                        description: Client ID for authentication
-                      clientSecret:
-                        type: string
-                        description: Client secret for authentication
-                  municipalities:
+                    format: uri
+                    description: URL of the data source
+                  headers:
                     type: array
                     items:
                       type: object
-                  dataLayers:
+                      properties:
+                        key:
+                          type: string
+                        value:
+                          type: string
+                      required:
+                        - key
+                        - value
+                    description: Headers for the data source
+                    nullable: true
+              securityConfiguration:
+                type: object
+                required:
+                  - type
+                properties:
+                  type:
+                    type: string
+                    enum:
+                      - EU_LDT_IDENTITY_MANAGEMENT
+                      - EXTERNAL_OAUTH2
+                      - OTHER
+                    description: Type of security configuration
+                  authServer:
+                    type: string
+                    format: uri
+                    description: URL of the authentication server
+                    nullable: true
+                  clientId:
+                    type: string
+                    description: Client ID for authentication
+                    nullable: true
+                  clientSecret:
+                    type: string
+                    description: Client secret for authentication
+                    nullable: true
+                  headers:
                     type: array
                     items:
                       type: object
-                required:
-                  - id
-                  - name
-              - type: object
-                properties:
-                  id:
-                    type: string
-                    format: uuid
-                  name:
-                    type: string
-                required:
-                  - id
-                  - name
+                      properties:
+                        key:
+                          type: string
+                        value:
+                          type: string
+                      required:
+                        - key
+                        - value
+                    description: Headers for the security configuration
+                    nullable: true
+                if:
+                  properties:
+                    type:
+                      enum:
+                        - EXTERNAL_OAUTH2
+                then:
+                  required:
+                    - authServer
+                    - clientId
+                    - clientSecret
+                example:
+                  type: EU_LDT_DATA_PLATFORM
+                  authServer: null
+                  clientId: null
+                  clientSecret: null
+                  headers: []
         '400':
           description: Default Response
           schema:
@@ -1788,6 +1889,14 @@ paths:
                 type: string
             required:
               - error
+        '401':
+          description: Unauthorized
+          schema:
+            description: Unauthorized
+            type: object
+            properties:
+              error:
+                type: string
         '404':
           description: Default Response
           schema:
@@ -1835,75 +1944,16 @@ paths:
           schema:
             type: array
             items:
-              oneOf:
-                - type: object
-                  properties:
-                    id:
-                      type: string
-                      format: uuid
-                    name:
-                      type: string
-                    sourceConfiguration:
-                      type: object
-                      required:
-                        - type
-                        - url
-                      properties:
-                        type:
-                          type: string
-                          enum:
-                            - EU_LDT_DATA_PLATFORM
-                            - EU_LDT_USE_CASES_&_SCENARIOS
-                            - EXTERNAL
-                          description: Type of the data source
-                        url:
-                          type: string
-                          format: uri
-                          description: URL of the data source
-                    securityConfiguration:
-                      type: object
-                      required:
-                        - type
-                        - clientId
-                        - clientSecret
-                      properties:
-                        type:
-                          type: string
-                          enum:
-                            - EU_LDT_IDENTITY_MANAGEMENT
-                            - EXTERNAL_OAUTH2
-                          description: Type of security configuration
-                        authServer:
-                          type: string
-                          format: uri
-                          description: URL of the authentication server
-                        clientId:
-                          type: string
-                          description: Client ID for authentication
-                        clientSecret:
-                          type: string
-                          description: Client secret for authentication
-                    municipalities:
-                      type: array
-                      items:
-                        type: object
-                    dataLayers:
-                      type: array
-                      items:
-                        type: object
-                  required:
-                    - id
-                    - name
-                - type: object
-                  properties:
-                    id:
-                      type: string
-                      format: uuid
-                    name:
-                      type: string
-                  required:
-                    - id
-                    - name
+              type: object
+              properties:
+                id:
+                  type: string
+                  format: uuid
+                name:
+                  type: string
+              required:
+                - id
+                - name
         '400':
           description: Default Response
           schema:
@@ -1917,6 +1967,14 @@ paths:
                 type: string
             required:
               - error
+        '401':
+          description: Unauthorized
+          schema:
+            description: Unauthorized
+            type: object
+            properties:
+              error:
+                type: string
         '500':
           description: Default Response
           schema:
@@ -3403,7 +3461,7 @@ paths:
             Retrieves a list of available tools from an external API.
             Functionality is disabled if TOOLS_LIST_API environment variable is not set,
             has no value, the external API call fails, or the current user has no roles.
-          
+
       tags:
         - Tools
       responses:

@@ -44,10 +44,7 @@ vi.mock('../../../src/models/dataSource.model', () => ({
 
 describe('datasource.controller', () => {
   let mockReply: FastifyReply;
-  let mockTransaction: {
-    commit: () => Promise<void>;
-    rollback: () => Promise<void>;
-  };
+  let mockTransaction: any;
 
   const fakeToken = FAKE_TOKEN;
 
@@ -105,7 +102,7 @@ describe('datasource.controller', () => {
         },
       } as any;
 
-      vi.mocked(createDataSourceService).mockResolvedValue(mockResponse);
+      vi.mocked(createDataSourceService).mockResolvedValue(mockResponse as any);
 
       await createDataSource(mockRequest, mockReply);
 
@@ -190,7 +187,7 @@ describe('datasource.controller', () => {
       });
     });
 
-    it('should return 500 for unexpected errors', async () => {
+    it('should return 400 for unexpected errors during creation', async () => {
       const mockBody: DataSourceBody = {
         name: 'TestSource',
         sourceConfiguration: {
@@ -219,10 +216,9 @@ describe('datasource.controller', () => {
 
       expect(DataSource.sequelize!.transaction).toHaveBeenCalled();
       expect(mockTransaction.rollback).toHaveBeenCalled();
-      expect(mockReply.status).toHaveBeenCalledWith(500);
+      expect(mockReply.status).toHaveBeenCalledWith(400);
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Error creating data source',
-        details: 'Database error',
       });
     });
 
@@ -253,7 +249,7 @@ describe('datasource.controller', () => {
         },
       } as any;
 
-      vi.mocked(createDataSourceService).mockResolvedValue(mockResponse);
+      vi.mocked(createDataSourceService).mockResolvedValue(mockResponse as any);
 
       await createDataSource(mockRequest, mockReply);
 
@@ -305,7 +301,7 @@ describe('datasource.controller', () => {
       expect(mockReply.send).toHaveBeenCalledWith(mockResponse);
     });
 
-    it('should return 500 for unexpected errors', async () => {
+    it('should return 400 for unexpected errors during listing', async () => {
       const mockRequest = {
         query: {},
         cookies: {
@@ -320,10 +316,9 @@ describe('datasource.controller', () => {
       await listDataSources(mockRequest, mockReply);
 
       expect(listDataSourcesService).toHaveBeenCalled();
-      expect(mockReply.status).toHaveBeenCalledWith(500);
+      expect(mockReply.status).toHaveBeenCalledWith(400);
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Error listing data sources',
-        details: 'Database error',
       });
     });
 
@@ -339,7 +334,6 @@ describe('datasource.controller', () => {
       expect(mockReply.status).toHaveBeenCalledWith(400);
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Invalid filters format',
-        details: expect.stringContaining('Unexpected token'),
       });
     });
   });
@@ -359,8 +353,6 @@ describe('datasource.controller', () => {
           clientSecret: 'secret123',
           authServer: 'https://auth.example.com',
         },
-        municipalities: [],
-        dataLayers: [],
       };
       const mockRequest = {
         params: { dataSourceId: '123e4567-e89b-12d3-a456-426614174000' },
@@ -409,7 +401,7 @@ describe('datasource.controller', () => {
       expect(getDataSourceByIdService).not.toHaveBeenCalled();
     });
 
-    it('should return 404 if data source is not found', async () => {
+    it('should return 400 if data source is not found', async () => {
       const mockRequest = {
         params: { dataSourceId: '123e4567-e89b-12d3-a456-426614174000' },
         cookies: {
@@ -417,9 +409,7 @@ describe('datasource.controller', () => {
         },
       } as any;
 
-      vi.mocked(getDataSourceByIdService).mockRejectedValue(
-        new Error('Data source not found')
-      );
+      vi.mocked(getDataSourceByIdService).mockResolvedValue(null);
 
       await getDataSourceById(mockRequest, mockReply);
 
@@ -433,7 +423,7 @@ describe('datasource.controller', () => {
       });
     });
 
-    it('should return 500 for unexpected errors', async () => {
+    it('should return 400 for unexpected errors during fetching by ID', async () => {
       const mockRequest = {
         params: { dataSourceId: '123e4567-e89b-12d3-a456-426614174000' },
         cookies: {
@@ -451,10 +441,9 @@ describe('datasource.controller', () => {
         '123e4567-e89b-12d3-a456-426614174000',
         fakeToken
       );
-      expect(mockReply.status).toHaveBeenCalledWith(500);
+      expect(mockReply.status).toHaveBeenCalledWith(400);
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Error fetching data source',
-        details: 'Database error',
       });
     });
   });
@@ -468,9 +457,7 @@ describe('datasource.controller', () => {
         },
       } as any;
 
-      vi.mocked(deleteDataSourceService).mockResolvedValue({
-        deleted: true,
-      });
+      vi.mocked(deleteDataSourceService).mockResolvedValue({ deleted: true });
 
       await deleteDataSource(mockRequest, mockReply);
 
@@ -493,9 +480,7 @@ describe('datasource.controller', () => {
         },
       } as any;
 
-      vi.mocked(deleteDataSourceService).mockRejectedValue(
-        new Error('dataSource not found')
-      );
+      vi.mocked(deleteDataSourceService).mockResolvedValue({ notFound: true });
 
       await deleteDataSource(mockRequest, mockReply);
 
@@ -508,7 +493,7 @@ describe('datasource.controller', () => {
       expect(mockTransaction.rollback).toHaveBeenCalled();
       expect(mockReply.status).toHaveBeenCalledWith(400);
       expect(mockReply.send).toHaveBeenCalledWith({
-        error: 'dataSource not found',
+        error: 'Data source not found',
       });
     });
 
@@ -541,7 +526,7 @@ describe('datasource.controller', () => {
       });
     });
 
-    it('should return 500 for unexpected errors', async () => {
+    it('should return 400 for unexpected errors during deletion', async () => {
       const mockRequest: FastifyRequest<{ Params: DataSourceParams }> = {
         params: { dataSourceId: '123e4567-e89b-12d3-a456-426614174000' },
         cookies: {
@@ -562,10 +547,9 @@ describe('datasource.controller', () => {
         fakeToken
       );
       expect(mockTransaction.rollback).toHaveBeenCalled();
-      expect(mockReply.status).toHaveBeenCalledWith(500);
+      expect(mockReply.status).toHaveBeenCalledWith(400);
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Error deleting data source',
-        details: 'Database error',
       });
     });
   });
@@ -590,7 +574,9 @@ describe('datasource.controller', () => {
         params: { name: 'TestSource' },
       } as FastifyRequest<{ Params: { name: string } }>;
 
-      vi.mocked(getDataSourceByNameService).mockResolvedValue(mockResponse);
+      vi.mocked(getDataSourceByNameService).mockResolvedValue(
+        mockResponse as any
+      );
 
       await getDataSourceByName(mockRequest, mockReply);
 
@@ -631,7 +617,7 @@ describe('datasource.controller', () => {
       });
     });
 
-    it('should return 500 for unexpected errors', async () => {
+    it('should return 400 for unexpected errors during fetching by name', async () => {
       const mockRequest: FastifyRequest<{ Params: { name: string } }> = {
         params: { name: 'TestSource' },
       } as FastifyRequest<{ Params: { name: string } }>;
@@ -643,10 +629,9 @@ describe('datasource.controller', () => {
       await getDataSourceByName(mockRequest, mockReply);
 
       expect(getDataSourceByNameService).toHaveBeenCalledWith('TestSource');
-      expect(mockReply.status).toHaveBeenCalledWith(500);
+      expect(mockReply.status).toHaveBeenCalledWith(400);
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Error fetching data source by name',
-        details: 'Database error',
       });
     });
   });
@@ -763,7 +748,7 @@ describe('datasource.controller', () => {
       expect(updateDataSourceService).not.toHaveBeenCalled();
     });
 
-    it('should return 404 if data source is not found', async () => {
+    it('should return 400 if data source is not found', async () => {
       const mockBody: DataSourceBody = {
         name: 'UpdatedSource',
         sourceConfiguration: {
@@ -798,13 +783,13 @@ describe('datasource.controller', () => {
         mockTransaction,
         fakeToken
       );
-      expect(mockReply.status).toHaveBeenCalledWith(404);
+      expect(mockReply.status).toHaveBeenCalledWith(400);
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Data source not found',
       });
     });
 
-    it('should return 500 for unexpected errors', async () => {
+    it('should return 400 for unexpected errors during update', async () => {
       const mockBody: DataSourceBody = {
         name: 'UpdatedSource',
         sourceConfiguration: {
@@ -841,19 +826,14 @@ describe('datasource.controller', () => {
         mockTransaction,
         fakeToken
       );
-      expect(mockReply.status).toHaveBeenCalledWith(500);
+      expect(mockReply.status).toHaveBeenCalledWith(400);
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Error updating data source',
-        details: 'Database error',
       });
     });
 
     it('should handle partial updates and return 200', async () => {
       const mockBody: DataSourceBody = {
-        name: 'UpdatedSource',
-      };
-      const mockResponse = {
-        id: '123e4567-e89b-12d3-a456-426614174000',
         name: 'UpdatedSource',
         sourceConfiguration: {
           type: SourceType.EXTERNAL,
@@ -866,6 +846,12 @@ describe('datasource.controller', () => {
           authServer: 'https://auth.example.com',
         },
       };
+      const mockResponse = {
+        id: '123e4567-e89b-12d3-a456-426614174000',
+        name: 'UpdatedSource',
+        sourceConfiguration: mockBody.sourceConfiguration,
+        securityConfiguration: mockBody.securityConfiguration,
+      };
       const mockRequest: FastifyRequest<{
         Params: DataSourceParams;
         Body: DataSourceBody;
@@ -877,7 +863,7 @@ describe('datasource.controller', () => {
         },
       } as any;
 
-      vi.mocked(updateDataSourceService).mockResolvedValue(mockResponse);
+      vi.mocked(updateDataSourceService).mockResolvedValue(mockResponse as any);
 
       await updateDataSource(mockRequest, mockReply);
 

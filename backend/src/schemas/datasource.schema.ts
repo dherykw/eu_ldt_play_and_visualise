@@ -1,6 +1,5 @@
 import { FastifySchema } from 'fastify';
 
-// Base schemas for reuse
 export const sourceConfigurationSchema = {
   type: 'object',
   required: ['type', 'url'],
@@ -19,73 +18,98 @@ export const sourceConfigurationSchema = {
       format: 'uri',
       description: 'URL of the data source',
     },
+    headers: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: {
+          key: { type: 'string' },
+          value: { type: 'string' },
+        },
+        required: ['key', 'value'],
+      },
+      description: 'Headers for the data source',
+      nullable: true,
+    },
   },
 };
 
 export const securityConfigurationSchema = {
   type: 'object',
-  required: ['type', 'clientId', 'clientSecret'],
+  required: ['type'],
   properties: {
     type: {
       type: 'string',
-      enum: ['EU_LDT_IDENTITY_MANAGEMENT', 'EXTERNAL_OAUTH2'],
+      enum: ['EU_LDT_IDENTITY_MANAGEMENT', 'EXTERNAL_OAUTH2', 'OTHER'],
       description: 'Type of security configuration',
     },
     authServer: {
       type: 'string',
       format: 'uri',
       description: 'URL of the authentication server',
+      nullable: true,
     },
     clientId: {
       type: 'string',
       description: 'Client ID for authentication',
+      nullable: true,
     },
     clientSecret: {
       type: 'string',
       description: 'Client secret for authentication',
+      nullable: true,
     },
+    headers: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: {
+          key: { type: 'string' },
+          value: { type: 'string' },
+        },
+        required: ['key', 'value'],
+      },
+      description: 'Headers for the security configuration',
+      nullable: true,
+    },
+  },
+  if: {
+    properties: {
+      type: { const: 'EXTERNAL_OAUTH2' },
+    },
+  },
+  then: {
+    required: ['authServer', 'clientId', 'clientSecret'],
   },
 };
 
-// Response schemas
+export const securityConfigurationExample = {
+  type: 'EU_LDT_DATA_PLATFORM',
+  authServer: null,
+  clientId: null,
+  clientSecret: null,
+  headers: [],
+};
+
 export const dataSourceItemSchema = {
   type: 'object',
   properties: {
     id: { type: 'string', format: 'uuid' },
     name: { type: 'string' },
     sourceConfiguration: sourceConfigurationSchema,
-    securityConfiguration: securityConfigurationSchema,
-    municipalities: {
-      type: 'array',
-      items: { type: 'object' },
-    },
-    dataLayers: {
-      type: 'array',
-      items: { type: 'object' },
+    securityConfiguration: {
+      ...securityConfigurationSchema,
+      example: securityConfigurationExample,
     },
   },
-  required: ['id', 'name'],
-};
-
-export const dataSourceTechnicianSchema = {
-  type: 'object',
-  properties: {
-    id: { type: 'string', format: 'uuid' },
-    name: { type: 'string' },
-  },
-  required: ['id', 'name'],
 };
 
 export const listResponseSchema = {
   type: 'array',
-  items: {
-    oneOf: [dataSourceItemSchema, dataSourceTechnicianSchema],
-  },
+  items: dataSourceItemSchema,
 };
 
-export const singleResponseSchema = {
-  oneOf: [dataSourceItemSchema, dataSourceTechnicianSchema],
-};
+export const singleResponseSchema = dataSourceItemSchema;
 
 export const errorResponseSchema = {
   type: 'object',
@@ -97,8 +121,14 @@ export const errorResponseSchema = {
   required: ['error'],
 };
 
-// Main schema
-// Schema for delete operation
+export const unauthorizedResponseSchema = {
+  description: 'Unauthorized',
+  type: 'object',
+  properties: {
+    error: { type: 'string' },
+  },
+};
+
 export const deleteDataSourceSchema = {
   tags: ['DataSources'],
   summary: 'Delete a data source',
@@ -116,6 +146,7 @@ export const deleteDataSourceSchema = {
       description: 'Data source deleted successfully',
     },
     400: errorResponseSchema,
+    401: unauthorizedResponseSchema,
     404: errorResponseSchema,
     500: errorResponseSchema,
   },
@@ -142,12 +173,12 @@ export const DataSourceSchema: FastifySchema = {
     201: singleResponseSchema,
     200: listResponseSchema,
     400: errorResponseSchema,
+    401: unauthorizedResponseSchema,
     404: errorResponseSchema,
     500: errorResponseSchema,
   },
 };
 
-// Schema for getting a single data source
 export const getDataSourceSchema: FastifySchema = {
   tags: ['DataSources'],
   summary: 'Get data source by ID',
@@ -165,7 +196,7 @@ export const getDataSourceSchema: FastifySchema = {
   },
   response: {
     200: singleResponseSchema,
-    400: errorResponseSchema,
+    401: unauthorizedResponseSchema,
     404: errorResponseSchema,
     500: errorResponseSchema,
   },
@@ -190,9 +221,17 @@ export const getDataSourceByNameSchema: FastifySchema = {
   response: {
     200: {
       type: 'array',
-      items: singleResponseSchema,
+      items: {
+        type: 'object',
+        properties: {
+          id: { type: 'string', format: 'uuid' },
+          name: { type: 'string' },
+        },
+        required: ['id', 'name'],
+      },
     },
     400: errorResponseSchema,
+    401: unauthorizedResponseSchema,
     500: errorResponseSchema,
   },
 };
@@ -227,49 +266,7 @@ export const updateDataSourceSchema: FastifySchema = {
   response: {
     200: singleResponseSchema,
     400: errorResponseSchema,
-    404: errorResponseSchema,
-    500: errorResponseSchema,
-  },
-};
-
-export const findDataSourceById = {
-  tags: ['DataSources'],
-  summary: 'Get a data source by ID',
-  description: 'Returns a specific data source by its ID',
-  params: {
-    type: 'object',
-    required: ['dataSourceId'],
-    properties: {
-      dataSourceId: {
-        type: 'string',
-        format: 'uuid',
-        description: 'ID of the data source to retrieve',
-      },
-    },
-  },
-  response: {
-    200: singleResponseSchema,
-    400: errorResponseSchema,
-    404: errorResponseSchema,
-    500: errorResponseSchema,
-  },
-};
-
-export const findAllDataSource = {
-  tags: ['DataSources'],
-  summary: 'Get all data sources',
-  description: 'Returns a list of all data sources',
-  params: {
-    type: 'object',
-    required: [],
-    properties: {},
-  },
-  response: {
-    200: {
-      type: 'array',
-      items: singleResponseSchema,
-    },
-    400: errorResponseSchema,
+    401: unauthorizedResponseSchema,
     404: errorResponseSchema,
     500: errorResponseSchema,
   },

@@ -4,8 +4,8 @@ export enum SourceType {
   EXTERNAL = 'EXTERNAL',
 }
 
-// Security types
 export enum SecurityType {
   EU_LDT_IDENTITY_MANAGEMENT = 'EU_LDT_IDENTITY_MANAGEMENT',
   EXTERNAL_OAUTH2 = 'EXTERNAL_OAUTH2',
+  OTHER = 'OTHER',
 }

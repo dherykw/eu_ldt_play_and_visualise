@@ -28,21 +28,21 @@ export class Map
 {
   [x: string]: any;
 
-  public id!: string;
+  declare id: string;
 
-  public name!: string;
+  declare name: string;
 
-  public owner_id!: string;
+  declare owner_id: string;
 
-  public scope_type!: string;
+  declare scope_type: string;
 
-  public description!: string;
+  declare description: string;
 
-  public data!: string;
+  declare data: string;
 
-  public created_at!: Date;
+  declare created_at: Date;
 
-  public updated_at!: Date;
+  declare updated_at: Date;
 
   static initialize(sequelize: SequelizePkg.Sequelize) {
     Map.init(

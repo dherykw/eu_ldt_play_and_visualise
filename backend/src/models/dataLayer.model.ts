@@ -24,19 +24,19 @@ export class DataLayer
   extends BaseModel<DataLayerAttributes, DataLayerCreationAttributes>
   implements DataLayerAttributes
 {
-  public id!: string;
+  declare id: string;
 
-  public name!: string;
+  declare name: string;
 
-  public datasource_id!: string;
+  declare datasource_id: string;
 
-  public owner_id!: string;
+  declare owner_id: string;
 
-  public scope_id!: string;
+  declare scope_id: string;
 
-  public type!: DataLayerType;
+  declare type: DataLayerType;
 
-  public configuration!: DataLayerConfiguration;
+  declare configuration: DataLayerConfiguration;
 
   static initialize(sequelize: SequelizePkg.Sequelize) {
     DataLayer.init(

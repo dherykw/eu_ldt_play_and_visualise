@@ -129,9 +129,10 @@ describe('map.controller', () => {
 
       await createMap(mockRequest, mockReply);
 
-      expect(createMapService).toHaveBeenCalledWith(mockBody, {
-        sub: '123e4567-e89b-12d3-a456-426614175000',
-      });
+      expect(createMapService).toHaveBeenCalledWith(
+        mockBody,
+        '123e4567-e89b-12d3-a456-426614175000'
+      );
       expect(mockReply.status).toHaveBeenCalledWith(201);
       expect(mockReply.send).toHaveBeenCalledWith(mockResponse);
     });
@@ -380,7 +381,7 @@ describe('map.controller', () => {
 
       expect(deleteMapService).toHaveBeenCalledWith(
         '123e4567-e89b-12d3-a456-426614174000',
-        { sub: '123e4567-e89b-12d3-a456-426614175000' }
+        '123e4567-e89b-12d3-a456-426614175000'
       );
       expect(mockReply.status).toHaveBeenCalledWith(204);
       expect(mockReply.send).toHaveBeenCalled();
@@ -400,7 +401,7 @@ describe('map.controller', () => {
 
       expect(deleteMapService).toHaveBeenCalledWith(
         '123e4567-e89b-12d3-a456-426614174000',
-        { sub: '123e4567-e89b-12d3-a456-426614175000' }
+        '123e4567-e89b-12d3-a456-426614175000'
       );
       expect(mockReply.status).toHaveBeenCalledWith(400);
       expect(mockReply.send).toHaveBeenCalledWith({
@@ -443,7 +444,7 @@ describe('map.controller', () => {
 
       expect(deleteMapService).toHaveBeenCalledWith(
         '123e4567-e89b-12d3-a456-426614174000',
-        { sub: '123e4567-e89b-12d3-a456-426614175000' }
+        '123e4567-e89b-12d3-a456-426614175000'
       );
       expect(mockReply.status).toHaveBeenCalledWith(500);
       expect(mockReply.send).toHaveBeenCalledWith({
@@ -601,7 +602,7 @@ describe('map.controller', () => {
       expect(updateMapService).toHaveBeenCalledWith(
         '123e4567-e89b-12d3-a456-426614174000',
         mockBody,
-        { sub: '123e4567-e89b-12d3-a456-426614175000' },
+        '123e4567-e89b-12d3-a456-426614175000',
         mockTransaction
       );
       expect(mockReply.status).toHaveBeenCalledWith(200);
@@ -735,7 +736,7 @@ describe('map.controller', () => {
       expect(updateMapService).toHaveBeenCalledWith(
         '123e4567-e89b-12d3-a456-426614174000',
         mockBody,
-        { sub: '123e4567-e89b-12d3-a456-426614175000' },
+        '123e4567-e89b-12d3-a456-426614175000',
         mockTransaction
       );
       expect(mockReply.status).toHaveBeenCalledWith(400);
@@ -783,7 +784,7 @@ describe('map.controller', () => {
       expect(updateMapService).toHaveBeenCalledWith(
         '123e4567-e89b-12d3-a456-426614174000',
         mockBody,
-        { sub: '123e4567-e89b-12d3-a456-426614175000' },
+        '123e4567-e89b-12d3-a456-426614175000',
         mockTransaction
       );
       expect(mockReply.status).toHaveBeenCalledWith(500);

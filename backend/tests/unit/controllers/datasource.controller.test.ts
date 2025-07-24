@@ -409,7 +409,7 @@ describe('datasource.controller', () => {
         },
       } as any;
 
-      vi.mocked(getDataSourceByIdService).mockResolvedValue(null);
+      vi.mocked(getDataSourceByIdService).mockResolvedValue(null as any);
 
       await getDataSourceById(mockRequest, mockReply);
 
@@ -480,7 +480,9 @@ describe('datasource.controller', () => {
         },
       } as any;
 
-      vi.mocked(deleteDataSourceService).mockResolvedValue({ notFound: true });
+      vi.mocked(deleteDataSourceService).mockRejectedValue(
+        new Error('dataSource not found')
+      );
 
       await deleteDataSource(mockRequest, mockReply);
 
@@ -493,7 +495,8 @@ describe('datasource.controller', () => {
       expect(mockTransaction.rollback).toHaveBeenCalled();
       expect(mockReply.status).toHaveBeenCalledWith(400);
       expect(mockReply.send).toHaveBeenCalledWith({
-        error: 'Data source not found',
+        error: 'Error deleting data source',
+        details: 'dataSource not found',
       });
     });
 

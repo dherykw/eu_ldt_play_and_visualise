@@ -20,12 +20,12 @@ import {
 } from '../../../src/services/data-source.service';
 import { ActionType, AssetsType } from '../../../src/types/asset.type';
 import { SecurityType, SourceType } from '../../../src/types/dataSource.types';
+import { Roles } from '../../../src/types/roles.enum';
 import {
   createAssetHandler,
   deleteAssetHandler,
   updateAssetHandler,
 } from '../../../src/utils/assetHelper';
-import { Roles } from '../../../src/types/roles.enum';
 
 vi.mock('../../../src/models/dataSource.model', () => ({
   DataSource: {
@@ -1228,16 +1228,17 @@ describe('data-source.service', () => {
       expect(DataSource.findByPk).not.toHaveBeenCalled();
     });
 
-    it('should return null if data source is not found', async () => {
+    it('should throw error if data source is not found', async () => {
       vi.mocked(DataSource.findByPk).mockResolvedValue(null);
 
-      const result = await getDataSourceByIdService(
-        '123e4567-e89b-12d3-a456-426614174000',
-        fakeToken
-      );
+      await expect(
+        getDataSourceByIdService(
+          '123e4567-e89b-12d3-a456-426614174000',
+          fakeToken
+        )
+      ).rejects.toThrow('Data source not found');
 
       expect(DataSource.findByPk).toHaveBeenCalled();
-      expect(result).toBeNull();
     });
 
     it('should return technician response if user has TECHNICIAN role', async () => {
@@ -1355,19 +1356,20 @@ describe('data-source.service', () => {
       expect(updateAssetWithLineage).not.toHaveBeenCalled();
     });
 
-    it('should return notFound if data source does not exist', async () => {
+    it('should throw error if data source does not exist', async () => {
       vi.mocked(DataSource.findByPk).mockResolvedValue(null as any);
 
-      const result = await deleteDataSourceService(
-        '123e4567-e89b-12d3-a456-426614174000',
-        mockTransaction,
-        fakeToken
-      );
+      await expect(
+        deleteDataSourceService(
+          '123e4567-e89b-12d3-a456-426614174000',
+          mockTransaction,
+          fakeToken
+        )
+      ).rejects.toThrow('dataSource not found');
 
       expect(DataSource.findByPk).toHaveBeenCalled();
       expect(deleteAssetHandler).not.toHaveBeenCalled();
       expect(updateAssetWithLineage).not.toHaveBeenCalled();
-      expect(result).toEqual({ notFound: true });
     });
 
     it('should return hasAssociations if data source has related records', async () => {

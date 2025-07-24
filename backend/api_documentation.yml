@@ -982,9 +982,145 @@ paths:
       description: Returns a list of all configured data sources
       tags:
         - DataSources
+      parameters:
+        - type: string
+          description: JSON string of filters to apply
+          required: false
+          in: query
+          name: filters
       responses:
         '200':
           description: Default Response
+          schema:
+            type: array
+            items:
+              type: object
+              properties:
+                id:
+                  type: string
+                  format: uuid
+                name:
+                  type: string
+                sourceConfiguration:
+                  type: object
+                  required:
+                    - type
+                    - url
+                  properties:
+                    type:
+                      type: string
+                      enum:
+                        - EU_LDT_DATA_PLATFORM
+                        - EU_LDT_USE_CASES_&_SCENARIOS
+                        - EXTERNAL
+                      description: Type of the data source
+                    url:
+                      type: string
+                      format: uri
+                      description: URL of the data source
+                    headers:
+                      type: array
+                      items:
+                        type: object
+                        properties:
+                          key:
+                            type: string
+                          value:
+                            type: string
+                        required:
+                          - key
+                          - value
+                      description: Headers for the data source
+                      nullable: true
+                securityConfiguration:
+                  type: object
+                  required:
+                    - type
+                  properties:
+                    type:
+                      type: string
+                      enum:
+                        - EU_LDT_IDENTITY_MANAGEMENT
+                        - EXTERNAL_OAUTH2
+                        - OTHER
+                      description: Type of security configuration
+                    authServer:
+                      type: string
+                      format: uri
+                      description: URL of the authentication server
+                      nullable: true
+                    clientId:
+                      type: string
+                      description: Client ID for authentication
+                      nullable: true
+                    clientSecret:
+                      type: string
+                      description: Client secret for authentication
+                      nullable: true
+                    headers:
+                      type: array
+                      items:
+                        type: object
+                        properties:
+                          key:
+                            type: string
+                          value:
+                            type: string
+                        required:
+                          - key
+                          - value
+                      description: Headers for the security configuration
+                      nullable: true
+                  if:
+                    properties:
+                      type:
+                        enum:
+                          - EXTERNAL_OAUTH2
+                  then:
+                    required:
+                      - authServer
+                      - clientId
+                      - clientSecret
+                  example:
+                    type: EU_LDT_DATA_PLATFORM
+                    authServer: null
+                    clientId: null
+                    clientSecret: null
+                    headers: []
+        '400':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+              message:
+                type: string
+            required:
+              - error
+        '401':
+          description: Unauthorized
+          schema:
+            description: Unauthorized
+            type: object
+            properties:
+              error:
+                type: string
+        '500':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+              message:
+                type: string
+            required:
+              - error
     post:
       summary: Create a new data source
       description: Creates a new data source with the provided configuration
@@ -1021,29 +1157,69 @@ paths:
                     type: string
                     format: uri
                     description: URL of the data source
+                  headers:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        key:
+                          type: string
+                        value:
+                          type: string
+                      required:
+                        - key
+                        - value
+                    description: Headers for the data source
+                    nullable: true
               securityConfiguration:
                 type: object
                 required:
                   - type
-                  - clientId
-                  - clientSecret
                 properties:
                   type:
                     type: string
                     enum:
                       - EU_LDT_IDENTITY_MANAGEMENT
                       - EXTERNAL_OAUTH2
+                      - OTHER
                     description: Type of security configuration
                   authServer:
                     type: string
                     format: uri
                     description: URL of the authentication server
+                    nullable: true
                   clientId:
                     type: string
                     description: Client ID for authentication
+                    nullable: true
                   clientSecret:
                     type: string
                     description: Client secret for authentication
+                    nullable: true
+                  headers:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        key:
+                          type: string
+                        value:
+                          type: string
+                      required:
+                        - key
+                        - value
+                    description: Headers for the security configuration
+                    nullable: true
+                if:
+                  properties:
+                    type:
+                      enum:
+                        - EXTERNAL_OAUTH2
+                then:
+                  required:
+                    - authServer
+                    - clientId
+                    - clientSecret
       responses:
         '200':
           description: Default Response
@@ -1074,29 +1250,75 @@ paths:
                       type: string
                       format: uri
                       description: URL of the data source
+                    headers:
+                      type: array
+                      items:
+                        type: object
+                        properties:
+                          key:
+                            type: string
+                          value:
+                            type: string
+                        required:
+                          - key
+                          - value
+                      description: Headers for the data source
+                      nullable: true
                 securityConfiguration:
                   type: object
                   required:
                     - type
-                    - clientId
-                    - clientSecret
                   properties:
                     type:
                       type: string
                       enum:
                         - EU_LDT_IDENTITY_MANAGEMENT
                         - EXTERNAL_OAUTH2
+                        - OTHER
                       description: Type of security configuration
                     authServer:
                       type: string
                       format: uri
                       description: URL of the authentication server
+                      nullable: true
                     clientId:
                       type: string
                       description: Client ID for authentication
+                      nullable: true
                     clientSecret:
                       type: string
                       description: Client secret for authentication
+                      nullable: true
+                    headers:
+                      type: array
+                      items:
+                        type: object
+                        properties:
+                          key:
+                            type: string
+                          value:
+                            type: string
+                        required:
+                          - key
+                          - value
+                      description: Headers for the security configuration
+                      nullable: true
+                  if:
+                    properties:
+                      type:
+                        enum:
+                          - EXTERNAL_OAUTH2
+                  then:
+                    required:
+                      - authServer
+                      - clientId
+                      - clientSecret
+                  example:
+                    type: EU_LDT_DATA_PLATFORM
+                    authServer: null
+                    clientId: null
+                    clientSecret: null
+                    headers: []
         '201':
           description: Default Response
           schema:
@@ -1124,29 +1346,75 @@ paths:
                     type: string
                     format: uri
                     description: URL of the data source
+                  headers:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        key:
+                          type: string
+                        value:
+                          type: string
+                      required:
+                        - key
+                        - value
+                    description: Headers for the data source
+                    nullable: true
               securityConfiguration:
                 type: object
                 required:
                   - type
-                  - clientId
-                  - clientSecret
                 properties:
                   type:
                     type: string
                     enum:
                       - EU_LDT_IDENTITY_MANAGEMENT
                       - EXTERNAL_OAUTH2
+                      - OTHER
                     description: Type of security configuration
                   authServer:
                     type: string
                     format: uri
                     description: URL of the authentication server
+                    nullable: true
                   clientId:
                     type: string
                     description: Client ID for authentication
+                    nullable: true
                   clientSecret:
                     type: string
                     description: Client secret for authentication
+                    nullable: true
+                  headers:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        key:
+                          type: string
+                        value:
+                          type: string
+                      required:
+                        - key
+                        - value
+                    description: Headers for the security configuration
+                    nullable: true
+                if:
+                  properties:
+                    type:
+                      enum:
+                        - EXTERNAL_OAUTH2
+                then:
+                  required:
+                    - authServer
+                    - clientId
+                    - clientSecret
+                example:
+                  type: EU_LDT_DATA_PLATFORM
+                  authServer: null
+                  clientId: null
+                  clientSecret: null
+                  headers: []
         '400':
           description: Default Response
           schema:
@@ -1160,6 +1428,14 @@ paths:
                 type: string
             required:
               - error
+        '401':
+          description: Unauthorized
+          schema:
+            description: Unauthorized
+            type: object
+            properties:
+              error:
+                type: string
         '404':
           description: Default Response
           schema:
@@ -1200,6 +1476,147 @@ paths:
       responses:
         '200':
           description: Default Response
+          schema:
+            type: object
+            properties:
+              id:
+                type: string
+                format: uuid
+              name:
+                type: string
+              sourceConfiguration:
+                type: object
+                required:
+                  - type
+                  - url
+                properties:
+                  type:
+                    type: string
+                    enum:
+                      - EU_LDT_DATA_PLATFORM
+                      - EU_LDT_USE_CASES_&_SCENARIOS
+                      - EXTERNAL
+                    description: Type of the data source
+                  url:
+                    type: string
+                    format: uri
+                    description: URL of the data source
+                  headers:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        key:
+                          type: string
+                        value:
+                          type: string
+                      required:
+                        - key
+                        - value
+                    description: Headers for the data source
+                    nullable: true
+              securityConfiguration:
+                type: object
+                required:
+                  - type
+                properties:
+                  type:
+                    type: string
+                    enum:
+                      - EU_LDT_IDENTITY_MANAGEMENT
+                      - EXTERNAL_OAUTH2
+                      - OTHER
+                    description: Type of security configuration
+                  authServer:
+                    type: string
+                    format: uri
+                    description: URL of the authentication server
+                    nullable: true
+                  clientId:
+                    type: string
+                    description: Client ID for authentication
+                    nullable: true
+                  clientSecret:
+                    type: string
+                    description: Client secret for authentication
+                    nullable: true
+                  headers:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        key:
+                          type: string
+                        value:
+                          type: string
+                      required:
+                        - key
+                        - value
+                    description: Headers for the security configuration
+                    nullable: true
+                if:
+                  properties:
+                    type:
+                      enum:
+                        - EXTERNAL_OAUTH2
+                then:
+                  required:
+                    - authServer
+                    - clientId
+                    - clientSecret
+                example:
+                  type: EU_LDT_DATA_PLATFORM
+                  authServer: null
+                  clientId: null
+                  clientSecret: null
+                  headers: []
+        '400':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+              message:
+                type: string
+            required:
+              - error
+        '401':
+          description: Unauthorized
+          schema:
+            description: Unauthorized
+            type: object
+            properties:
+              error:
+                type: string
+        '404':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+              message:
+                type: string
+            required:
+              - error
+        '500':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+              message:
+                type: string
+            required:
+              - error
     delete:
       summary: Delete a data source
       description: Deletes a data source by its ID
@@ -1227,6 +1644,14 @@ paths:
                 type: string
             required:
               - error
+        '401':
+          description: Unauthorized
+          schema:
+            description: Unauthorized
+            type: object
+            properties:
+              error:
+                type: string
         '404':
           description: Default Response
           schema:
@@ -1285,29 +1710,69 @@ paths:
                     type: string
                     format: uri
                     description: URL of the data source
+                  headers:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        key:
+                          type: string
+                        value:
+                          type: string
+                      required:
+                        - key
+                        - value
+                    description: Headers for the data source
+                    nullable: true
               securityConfiguration:
                 type: object
                 required:
                   - type
-                  - clientId
-                  - clientSecret
                 properties:
                   type:
                     type: string
                     enum:
                       - EU_LDT_IDENTITY_MANAGEMENT
                       - EXTERNAL_OAUTH2
+                      - OTHER
                     description: Type of security configuration
                   authServer:
                     type: string
                     format: uri
                     description: URL of the authentication server
+                    nullable: true
                   clientId:
                     type: string
                     description: Client ID for authentication
+                    nullable: true
                   clientSecret:
                     type: string
                     description: Client secret for authentication
+                    nullable: true
+                  headers:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        key:
+                          type: string
+                        value:
+                          type: string
+                      required:
+                        - key
+                        - value
+                    description: Headers for the security configuration
+                    nullable: true
+                if:
+                  properties:
+                    type:
+                      enum:
+                        - EXTERNAL_OAUTH2
+                then:
+                  required:
+                    - authServer
+                    - clientId
+                    - clientSecret
         - type: string
           format: uuid
           description: ID of the data source to update
@@ -1342,29 +1807,75 @@ paths:
                     type: string
                     format: uri
                     description: URL of the data source
+                  headers:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        key:
+                          type: string
+                        value:
+                          type: string
+                      required:
+                        - key
+                        - value
+                    description: Headers for the data source
+                    nullable: true
               securityConfiguration:
                 type: object
                 required:
                   - type
-                  - clientId
-                  - clientSecret
                 properties:
                   type:
                     type: string
                     enum:
                       - EU_LDT_IDENTITY_MANAGEMENT
                       - EXTERNAL_OAUTH2
+                      - OTHER
                     description: Type of security configuration
                   authServer:
                     type: string
                     format: uri
                     description: URL of the authentication server
+                    nullable: true
                   clientId:
                     type: string
                     description: Client ID for authentication
+                    nullable: true
                   clientSecret:
                     type: string
                     description: Client secret for authentication
+                    nullable: true
+                  headers:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        key:
+                          type: string
+                        value:
+                          type: string
+                      required:
+                        - key
+                        - value
+                    description: Headers for the security configuration
+                    nullable: true
+                if:
+                  properties:
+                    type:
+                      enum:
+                        - EXTERNAL_OAUTH2
+                then:
+                  required:
+                    - authServer
+                    - clientId
+                    - clientSecret
+                example:
+                  type: EU_LDT_DATA_PLATFORM
+                  authServer: null
+                  clientId: null
+                  clientSecret: null
+                  headers: []
         '400':
           description: Default Response
           schema:
@@ -1378,6 +1889,14 @@ paths:
                 type: string
             required:
               - error
+        '401':
+          description: Unauthorized
+          schema:
+            description: Unauthorized
+            type: object
+            properties:
+              error:
+                type: string
         '404':
           description: Default Response
           schema:
@@ -1432,46 +1951,9 @@ paths:
                   format: uuid
                 name:
                   type: string
-                sourceConfiguration:
-                  type: object
-                  required:
-                    - type
-                    - url
-                  properties:
-                    type:
-                      type: string
-                      enum:
-                        - EU_LDT_DATA_PLATFORM
-                        - EU_LDT_USE_CASES_&_SCENARIOS
-                        - EXTERNAL
-                      description: Type of the data source
-                    url:
-                      type: string
-                      format: uri
-                      description: URL of the data source
-                securityConfiguration:
-                  type: object
-                  required:
-                    - type
-                    - clientId
-                    - clientSecret
-                  properties:
-                    type:
-                      type: string
-                      enum:
-                        - EU_LDT_IDENTITY_MANAGEMENT
-                        - EXTERNAL_OAUTH2
-                      description: Type of security configuration
-                    authServer:
-                      type: string
-                      format: uri
-                      description: URL of the authentication server
-                    clientId:
-                      type: string
-                      description: Client ID for authentication
-                    clientSecret:
-                      type: string
-                      description: Client secret for authentication
+              required:
+                - id
+                - name
         '400':
           description: Default Response
           schema:
@@ -1485,6 +1967,14 @@ paths:
                 type: string
             required:
               - error
+        '401':
+          description: Unauthorized
+          schema:
+            description: Unauthorized
+            type: object
+            properties:
+              error:
+                type: string
         '500':
           description: Default Response
           schema:
@@ -2417,6 +2907,646 @@ paths:
                 type: string
             required:
               - error
+  /api/dataLayers/{dataLayerId}/plots:
+    post:
+      summary: Create a new plot for a data layer
+      description: Creates a new plot associated with a specific data layer.
+      tags:
+        - Plots
+      parameters:
+        - name: body
+          in: body
+          schema:
+            type: object
+            required:
+              - name
+              - associationType
+              - plotType
+              - configuration
+            properties:
+              name:
+                type: string
+                maxLength: 50
+                minLength: 1
+                description: Name of the plot
+              associationType:
+                type: string
+                enum:
+                  - ELEMENT
+                  - LAYER
+                  - SCENARIO
+                description: Type of association for the plot
+              plotType:
+                type: string
+                enum:
+                  - BAR_DIAGRAM
+                  - PIE_CHART
+                  - HISTOGRAM
+                  - SCATTERPLOT
+                  - TIME_SERIES_PLOT
+                description: Type of plot to create
+              configuration:
+                type: object
+                additionalProperties:
+                  type: string
+                description: Configuration settings for the plot
+        - type: string
+          format: uuid
+          description: ID of the data layer to associate with the plot
+          required: true
+          in: path
+          name: dataLayerId
+      responses:
+        '201':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              id:
+                type: string
+                format: uuid
+                description: Unique identifier for the plot
+              name:
+                type: string
+                description: Name of the plot
+              data_layer_id:
+                type: string
+                format: uuid
+                description: ID of the associated data layer
+              association_type:
+                type: string
+                enum:
+                  - ELEMENT
+                  - LAYER
+                  - SCENARIO
+                description: Type of association for the plot
+              plot_type:
+                type: string
+                enum:
+                  - BAR_DIAGRAM
+                  - PIE_CHART
+                  - HISTOGRAM
+                  - SCATTERPLOT
+                  - TIME_SERIES_PLOT
+                description: Type of plot
+              owner_id:
+                type: string
+                format: uuid
+                description: ID of the plot owner
+              configuration:
+                type: object
+                additionalProperties:
+                  type: string
+                description: Configuration settings for the plot
+        '400':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+              message:
+                type: string
+            required:
+              - error
+        '500':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+              message:
+                type: string
+            required:
+              - error
+    get:
+      summary: List all plots for a data layer
+      description: Retrieves all plots associated with a specific data layer.
+      tags:
+        - Plots
+      parameters:
+        - type: string
+          required: false
+          in: query
+          name: filters
+        - type: string
+          format: uuid
+          description: ID of the data layer to retrieve plots for
+          required: true
+          in: path
+          name: dataLayerId
+      responses:
+        '200':
+          description: Default Response
+          schema:
+            type: array
+            items:
+              type: object
+              properties:
+                id:
+                  type: string
+                  format: uuid
+                  description: Unique identifier for the plot
+                name:
+                  type: string
+                  description: Name of the plot
+                data_layer_id:
+                  type: string
+                  format: uuid
+                  description: ID of the associated data layer
+                association_type:
+                  type: string
+                  enum:
+                    - ELEMENT
+                    - LAYER
+                    - SCENARIO
+                  description: Type of association for the plot
+                plot_type:
+                  type: string
+                  enum:
+                    - BAR_DIAGRAM
+                    - PIE_CHART
+                    - HISTOGRAM
+                    - SCATTERPLOT
+                    - TIME_SERIES_PLOT
+                  description: Type of plot
+                owner_id:
+                  type: string
+                  format: uuid
+                  description: ID of the plot owner
+                configuration:
+                  type: object
+                  additionalProperties:
+                    type: string
+                  description: Configuration settings for the plot
+        '400':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+              message:
+                type: string
+            required:
+              - error
+        '500':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+              message:
+                type: string
+            required:
+              - error
+  /api/dataLayers/{dataLayerId}/plots/{plotId}:
+    get:
+      summary: Get a plot by ID
+      description: Retrieves a specific plot by its unique identifier.
+      tags:
+        - Plots
+      parameters:
+        - type: string
+          format: uuid
+          description: ID of the plot to retrieve
+          required: true
+          in: path
+          name: plotId
+        - type: string
+          format: uuid
+          description: ID of the data layer associated with the plot
+          required: true
+          in: path
+          name: dataLayerId
+      responses:
+        '200':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              id:
+                type: string
+                format: uuid
+                description: Unique identifier for the plot
+              name:
+                type: string
+                description: Name of the plot
+              data_layer_id:
+                type: string
+                format: uuid
+                description: ID of the associated data layer
+              association_type:
+                type: string
+                enum:
+                  - ELEMENT
+                  - LAYER
+                  - SCENARIO
+                description: Type of association for the plot
+              plot_type:
+                type: string
+                enum:
+                  - BAR_DIAGRAM
+                  - PIE_CHART
+                  - HISTOGRAM
+                  - SCATTERPLOT
+                  - TIME_SERIES_PLOT
+                description: Type of plot
+              owner_id:
+                type: string
+                format: uuid
+                description: ID of the plot owner
+              configuration:
+                type: object
+                additionalProperties:
+                  type: string
+                description: Configuration settings for the plot
+        '400':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+              message:
+                type: string
+            required:
+              - error
+        '500':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+              message:
+                type: string
+            required:
+              - error
+    put:
+      summary: Update a plot by ID
+      description: >-
+        Updates the details of a specific plot of a specific dataLayer
+        identified by its ID.
+      tags:
+        - Plots
+      parameters:
+        - name: body
+          in: body
+          schema:
+            type: object
+            properties:
+              name:
+                type: string
+                maxLength: 50
+                minLength: 1
+              associationType:
+                type: string
+                enum:
+                  - ELEMENT
+                  - LAYER
+                  - SCENARIO
+              plotType:
+                type: string
+                enum:
+                  - BAR_DIAGRAM
+                  - PIE_CHART
+                  - HISTOGRAM
+                  - SCATTERPLOT
+                  - TIME_SERIES_PLOT
+              configuration:
+                type: object
+                additionalProperties:
+                  type: string
+            required:
+              - name
+              - associationType
+              - plotType
+              - configuration
+        - type: string
+          format: uuid
+          description: ID of the data layer associated with the plot
+          required: true
+          in: path
+          name: dataLayerId
+        - type: string
+          format: uuid
+          description: ID of the plot to update
+          required: true
+          in: path
+          name: plotId
+      responses:
+        '200':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              id:
+                type: string
+                format: uuid
+                description: Unique identifier for the plot
+              name:
+                type: string
+                description: Name of the plot
+              data_layer_id:
+                type: string
+                format: uuid
+                description: ID of the associated data layer
+              association_type:
+                type: string
+                enum:
+                  - ELEMENT
+                  - LAYER
+                  - SCENARIO
+                description: Type of association for the plot
+              plot_type:
+                type: string
+                enum:
+                  - BAR_DIAGRAM
+                  - PIE_CHART
+                  - HISTOGRAM
+                  - SCATTERPLOT
+                  - TIME_SERIES_PLOT
+                description: Type of plot
+              owner_id:
+                type: string
+                format: uuid
+                description: ID of the plot owner
+              configuration:
+                type: object
+                additionalProperties:
+                  type: string
+                description: Configuration settings for the plot
+        '400':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+              message:
+                type: string
+            required:
+              - error
+        '500':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+              message:
+                type: string
+            required:
+              - error
+    delete:
+      summary: Delete a plot by ID
+      description: Deletes a specific plot related with a specific data layer.
+      tags:
+        - Plots
+      parameters:
+        - type: string
+          format: uuid
+          description: ID of the data layer associated with the plot
+          required: true
+          in: path
+          name: dataLayerId
+        - type: string
+          format: uuid
+          description: ID of the plot to delete
+          required: true
+          in: path
+          name: plotId
+      responses:
+        '204':
+          description: Default Response
+          schema: {}
+        '400':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+              message:
+                type: string
+            required:
+              - error
+        '500':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+              message:
+                type: string
+            required:
+              - error
+  /api/dataLayers/{dataLayerId}/plots/name/{plotName}:
+    get:
+      summary: Find a plot by name
+      description: Retrieves a plot by its name within a specific data layer.
+      tags:
+        - Plots
+      parameters:
+        - type: string
+          format: uuid
+          description: ID of the data layer to search in
+          required: true
+          in: path
+          name: dataLayerId
+        - type: string
+          description: Name of the plot to find
+          required: true
+          in: path
+          name: plotName
+      responses:
+        '200':
+          description: Default Response
+          schema:
+            type: array
+            items:
+              type: object
+              properties:
+                id:
+                  type: string
+                  format: uuid
+                  description: Unique identifier for the plot
+                name:
+                  type: string
+                  description: Name of the plot
+                data_layer_id:
+                  type: string
+                  format: uuid
+                  description: ID of the associated data layer
+                association_type:
+                  type: string
+                  enum:
+                    - ELEMENT
+                    - LAYER
+                    - SCENARIO
+                  description: Type of association for the plot
+                plot_type:
+                  type: string
+                  enum:
+                    - BAR_DIAGRAM
+                    - PIE_CHART
+                    - HISTOGRAM
+                    - SCATTERPLOT
+                    - TIME_SERIES_PLOT
+                  description: Type of plot
+                owner_id:
+                  type: string
+                  format: uuid
+                  description: ID of the plot owner
+                configuration:
+                  type: object
+                  additionalProperties:
+                    type: string
+                  description: Configuration settings for the plot
+        '400':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+              message:
+                type: string
+            required:
+              - error
+        '500':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+              message:
+                type: string
+            required:
+              - error
+  /api/getTools:
+    get:
+      summary: Get list of available tools
+      description: |2-
+
+            Retrieves a list of available tools from an external API.
+            Functionality is disabled if TOOLS_LIST_API environment variable is not set,
+            has no value, the external API call fails, or the current user has no roles.
+
+      tags:
+        - Tools
+      responses:
+        '200':
+          description: Default Response
+          schema:
+            oneOf:
+              - type: object
+                description: List of tools grouped by categories
+                properties:
+                  groups:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        name:
+                          type: string
+                        order:
+                          type: number
+                        applications:
+                          type: array
+                          items:
+                            type: object
+                            properties:
+                              order:
+                                type: number
+                              name:
+                                type: string
+                              url:
+                                type: string
+                              icon:
+                                type: string
+                                nullable: true
+                            required:
+                              - order
+                              - name
+                              - url
+                      required:
+                        - name
+                        - order
+                        - applications
+                required:
+                  - groups
+                examples:
+                  - groups:
+                      - name: Security
+                        order: 1
+                        applications:
+                          - order: 1
+                            name: AI Notebook
+                            url: https://ain-int.ldttoolbox.app/assets/
+              - type: boolean
+                description: Indicates if the functionality is disabled
+                enum:
+                  - false
+                examples:
+                  - false
+        '401':
+          description: Authentication error. The access token is missing or expired.
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+            required:
+              - error
+            description: Authentication error. The access token is missing or expired.
+            examples:
+              - error: Access token is missing or expired
+        '500':
+          description: Error fetching tools information from the external API.
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              detail:
+                type: string
+            required:
+              - error
+              - detail
+            description: Error fetching tools information from the external API.
+            examples:
+              - error: Failed to fetch tools info
+                detail: Error message from external API or internal processing
   /api/maps:
     post:
       summary: Create a new map

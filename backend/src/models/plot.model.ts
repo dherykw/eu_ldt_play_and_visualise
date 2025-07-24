@@ -1,4 +1,5 @@
 import SequelizePkg, { Optional } from 'sequelize';
+import { PlotConfiguration, PlotType } from '../types/plots.type.js';
 import { BaseModel } from './base.model.js';
 
 const { DataTypes } = SequelizePkg;
@@ -8,9 +9,9 @@ interface PlotAttributes {
   name: string;
   data_layer_id: string;
   association_type: string;
-  plot_type: string;
+  plot_type: PlotType;
   owner_id: string;
-  configuration: string;
+  configuration: PlotConfiguration;
   createdAt?: Date;
   updatedAt?: Date;
 }
@@ -29,11 +30,11 @@ export class Plot
 
   public association_type!: string;
 
-  public plot_type!: string;
+  public plot_type!: PlotType;
 
   public owner_id!: string;
 
-  public configuration!: string;
+  public configuration!: PlotConfiguration;
 
   public createdAt!: Date;
 
@@ -60,7 +61,7 @@ export class Plot
           allowNull: false,
         },
         plot_type: {
-          type: DataTypes.STRING,
+          type: DataTypes.ENUM(...Object.values(PlotType)),
           allowNull: false,
         },
         owner_id: {

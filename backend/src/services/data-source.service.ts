@@ -54,20 +54,30 @@ export async function createDataSourceService(
       datasource_id: dataSource.dataValues.id,
       source_type_id: sourceConfiguration.type,
       url: sourceConfiguration.url,
+      headers: sourceConfiguration.headers,
     },
     { transaction }
   );
 
-  const securityConfig = await SecurityConfigModel.create(
-    {
-      datasource_id: dataSource.dataValues.id,
-      security_type_id: securityConfiguration.type,
-      client_id: securityConfiguration.clientId,
-      client_secret: securityConfiguration.clientSecret,
-      auth_server: securityConfiguration.authServer,
-    },
-    { transaction }
-  );
+  const securityConfigData: any = {
+    datasource_id: dataSource.dataValues.id,
+    security_type_id: securityConfiguration.type,
+    headers: securityConfiguration.headers,
+  };
+
+  if (securityConfiguration.authServer !== undefined) {
+    securityConfigData.auth_server = securityConfiguration.authServer;
+  }
+  if (securityConfiguration.clientId !== undefined) {
+    securityConfigData.client_id = securityConfiguration.clientId;
+  }
+  if (securityConfiguration.clientSecret !== undefined) {
+    securityConfigData.client_secret = securityConfiguration.clientSecret;
+  }
+
+  const securityConfig = await SecurityConfigModel.create(securityConfigData, {
+    transaction,
+  });
 
   if (municipalities.length > 0) {
     const municipalityIds: string[] = municipalities.map((id: string) =>
@@ -106,12 +116,14 @@ export async function createDataSourceService(
     sourceConfiguration: {
       type: sourceConfig.source_type_id,
       url: sourceConfig.url,
+      headers: sourceConfig.headers,
     },
     securityConfiguration: {
       type: securityConfig.security_type_id,
       authServer: securityConfig.auth_server,
       clientId: securityConfig.client_id,
       clientSecret: securityConfig.client_secret,
+      headers: securityConfig.headers,
     },
   };
 }
@@ -290,6 +302,7 @@ export async function updateDataSourceService(
       {
         source_type_id: body.sourceConfiguration.type,
         url: body.sourceConfiguration.url,
+        headers: body.sourceConfiguration.headers,
       },
       {
         where: { datasource_id: dataSourceId },
@@ -299,18 +312,27 @@ export async function updateDataSourceService(
   }
 
   if (body.securityConfiguration) {
-    await SecurityConfigModel.update(
-      {
-        security_type_id: body.securityConfiguration.type,
-        client_id: body.securityConfiguration.clientId,
-        client_secret: body.securityConfiguration.clientSecret,
-        auth_server: body.securityConfiguration.authServer,
-      },
-      {
-        where: { datasource_id: dataSourceId },
-        transaction,
-      }
-    );
+    const updateSecurityConfigData: any = {
+      security_type_id: body.securityConfiguration.type,
+      headers: body.securityConfiguration.headers,
+    };
+
+    if (body.securityConfiguration.type === SecurityType.EXTERNAL_OAUTH2) {
+      updateSecurityConfigData.auth_server =
+        body.securityConfiguration.authServer;
+      updateSecurityConfigData.client_id = body.securityConfiguration.clientId;
+      updateSecurityConfigData.client_secret =
+        body.securityConfiguration.clientSecret;
+    } else {
+      updateSecurityConfigData.auth_server = null;
+      updateSecurityConfigData.client_id = null;
+      updateSecurityConfigData.client_secret = null;
+    }
+
+    await SecurityConfigModel.update(updateSecurityConfigData, {
+      where: { datasource_id: dataSourceId },
+      transaction,
+    });
   }
 
   const { userInfo } = await authProvider.getUserInfo(token);

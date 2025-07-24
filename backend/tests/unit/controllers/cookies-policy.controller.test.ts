@@ -127,11 +127,12 @@ describe('createUserCookiesPolicy', () => {
       HTTP_CONSTANTS.HTTP_STATUS_CONFLICT
     );
     expect(mockReply.send).toHaveBeenCalledWith({
-      error: 'Cookie policy already accepted for this user',
+      error: 'Error creating cookie policy',
+      details: 'Cookie policy already accepted',
     });
   });
 
-  test('should return 400 for general errors', async () => {
+  test('should return 500 for general errors', async () => {
     const mockUserInfo = { sub: 'user-123' };
     const error = new Error('Some general error');
 
@@ -142,10 +143,11 @@ describe('createUserCookiesPolicy', () => {
 
     await createUserCookiesPolicy(mockRequest, mockReply);
 
-    expect(mockReply.status).toHaveBeenCalledWith(400);
+    expect(mockReply.status).toHaveBeenCalledWith(
+      HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
+    );
     expect(mockReply.send).toHaveBeenCalledWith({
-      error: 'Bad Request',
-      details: 'Some general error',
+      error: 'Error creating cookie policy',
     });
   });
 
@@ -161,10 +163,11 @@ describe('createUserCookiesPolicy', () => {
 
     await createUserCookiesPolicy(mockRequest, mockReply);
 
-    expect(mockReply.status).toHaveBeenCalledWith(400);
+    expect(mockReply.status).toHaveBeenCalledWith(
+      HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
+    );
     expect(mockReply.send).toHaveBeenCalledWith({
-      error: 'Bad Request',
-      details: 'Unknown error',
+      error: 'Error creating cookie policy',
     });
   });
 });
@@ -285,7 +288,8 @@ describe('findCookiePolicyByUserId', () => {
       HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
     );
     expect(mockReply.send).toHaveBeenCalledWith({
-      error: 'User ID is required',
+      error: 'Error finding user cookies policy',
+      details: 'User ID is required',
     });
   });
 
@@ -305,7 +309,6 @@ describe('findCookiePolicyByUserId', () => {
     );
     expect(mockReply.send).toHaveBeenCalledWith({
       error: 'Error finding user cookies policy',
-      details: 'Database connection error',
     });
   });
 
@@ -326,7 +329,6 @@ describe('findCookiePolicyByUserId', () => {
     );
     expect(mockReply.send).toHaveBeenCalledWith({
       error: 'Error finding user cookies policy',
-      details: 'Unknown error',
     });
   });
 });

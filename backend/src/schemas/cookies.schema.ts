@@ -3,7 +3,6 @@ export const errorResponseSchema = {
   properties: {
     error: { type: 'string' },
     details: { type: 'string' },
-    message: { type: 'string' },
   },
   required: ['error'],
 };

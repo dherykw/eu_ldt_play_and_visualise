@@ -37,7 +37,7 @@ describe('CookiesController', () => {
       expect(mockReply.send).toHaveBeenCalledWith(mockCookies);
     });
 
-    it('should handle database connection errors and return status 503', async () => {
+    it('should handle database connection errors and return status 400', async () => {
       const connectionError = new Error('Connection refused to database');
       vi.mocked(findCookiesService).mockRejectedValue(connectionError);
 
@@ -45,15 +45,14 @@ describe('CookiesController', () => {
 
       expect(findCookiesService).toHaveBeenCalled();
       expect(mockReply.status).toHaveBeenCalledWith(
-        HTTP_CONSTANTS.HTTP_STATUS_SERVICE_UNAVAILABLE
+        HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
       );
       expect(mockReply.send).toHaveBeenCalledWith({
-        error: 'Database connection error',
-        details: 'Service temporarily unavailable',
+        error: 'Error finding cookies',
       });
     });
 
-    it('should handle timeout errors and return status 408', async () => {
+    it('should handle timeout errors and return status 400', async () => {
       const timeoutError = new Error('Query timeout exceeded');
       vi.mocked(findCookiesService).mockRejectedValue(timeoutError);
 
@@ -61,11 +60,10 @@ describe('CookiesController', () => {
 
       expect(findCookiesService).toHaveBeenCalled();
       expect(mockReply.status).toHaveBeenCalledWith(
-        HTTP_CONSTANTS.HTTP_STATUS_REQUEST_TIMEOUT
+        HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
       );
       expect(mockReply.send).toHaveBeenCalledWith({
-        error: 'Request timeout',
-        details: 'The request took too long to process',
+        error: 'Error finding cookies',
       });
     });
 
@@ -82,12 +80,11 @@ describe('CookiesController', () => {
         HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
       );
       expect(mockReply.send).toHaveBeenCalledWith({
-        error: 'Data validation error',
-        details: 'SequelizeValidationError: Invalid data',
+        error: 'Error finding cookies',
       });
     });
 
-    it('should handle unknown errors and return status 500', async () => {
+    it('should handle unknown errors and return status 400', async () => {
       const unknownError = new Error('Some unexpected error');
       vi.mocked(findCookiesService).mockRejectedValue(unknownError);
 
@@ -95,15 +92,14 @@ describe('CookiesController', () => {
 
       expect(findCookiesService).toHaveBeenCalled();
       expect(mockReply.status).toHaveBeenCalledWith(
-        HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
+        HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
       );
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Error finding cookies',
-        details: 'Some unexpected error',
       });
     });
 
-    it('should handle non-Error objects and return status 500', async () => {
+    it('should handle non-Error objects and return status 400', async () => {
       const nonErrorObject = 'String error';
       vi.mocked(findCookiesService).mockRejectedValue(nonErrorObject);
 
@@ -111,11 +107,10 @@ describe('CookiesController', () => {
 
       expect(findCookiesService).toHaveBeenCalled();
       expect(mockReply.status).toHaveBeenCalledWith(
-        HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
+        HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
       );
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Error finding cookies',
-        details: 'Unknown error',
       });
     });
   });

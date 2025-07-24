@@ -347,7 +347,6 @@ describe('dataLayerRoutes', () => {
       expect(response.statusCode).toBe(400);
       expect(response.json()).toMatchObject({
         error: 'Bad Request',
-        message: 'params/name must NOT have fewer than 1 characters',
       });
       expect(controller.getDataLayerByName).not.toHaveBeenCalled();
     });

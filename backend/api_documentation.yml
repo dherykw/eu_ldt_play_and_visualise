@@ -970,8 +970,6 @@ paths:
                 type: string
               details:
                 type: string
-              message:
-                type: string
             required:
               - error
         '500':
@@ -982,8 +980,6 @@ paths:
               error:
                 type: string
               details:
-                type: string
-              message:
                 type: string
             required:
               - error
@@ -1028,8 +1024,6 @@ paths:
                 type: string
               details:
                 type: string
-              message:
-                type: string
             required:
               - error
         '500':
@@ -1040,8 +1034,6 @@ paths:
               error:
                 type: string
               details:
-                type: string
-              message:
                 type: string
             required:
               - error
@@ -1081,8 +1073,6 @@ paths:
                 type: string
               details:
                 type: string
-              message:
-                type: string
             required:
               - error
         '500':
@@ -1093,8 +1083,6 @@ paths:
               error:
                 type: string
               details:
-                type: string
-              message:
                 type: string
             required:
               - error
@@ -2402,8 +2390,6 @@ paths:
                 type: string
               details:
                 type: string
-              message:
-                type: string
             required:
               - error
         '500':
@@ -2414,8 +2400,6 @@ paths:
               error:
                 type: string
               details:
-                type: string
-              message:
                 type: string
             required:
               - error
@@ -2503,8 +2487,6 @@ paths:
                 type: string
               details:
                 type: string
-              message:
-                type: string
             required:
               - error
         '500':
@@ -2515,8 +2497,6 @@ paths:
               error:
                 type: string
               details:
-                type: string
-              message:
                 type: string
             required:
               - error
@@ -2605,8 +2585,6 @@ paths:
                 type: string
               details:
                 type: string
-              message:
-                type: string
             required:
               - error
         '500':
@@ -2617,8 +2595,6 @@ paths:
               error:
                 type: string
               details:
-                type: string
-              message:
                 type: string
             required:
               - error
@@ -2754,8 +2730,6 @@ paths:
                 type: string
               details:
                 type: string
-              message:
-                type: string
             required:
               - error
         '500':
@@ -2766,8 +2740,6 @@ paths:
               error:
                 type: string
               details:
-                type: string
-              message:
                 type: string
             required:
               - error
@@ -2795,8 +2767,6 @@ paths:
                 type: string
               details:
                 type: string
-              message:
-                type: string
             required:
               - error
         '404':
@@ -2808,8 +2778,6 @@ paths:
                 type: string
               details:
                 type: string
-              message:
-                type: string
             required:
               - error
         '500':
@@ -2820,8 +2788,6 @@ paths:
               error:
                 type: string
               details:
-                type: string
-              message:
                 type: string
             required:
               - error
@@ -2915,8 +2881,6 @@ paths:
                 type: string
               details:
                 type: string
-              message:
-                type: string
             required:
               - error
         '404':
@@ -2992,8 +2956,6 @@ paths:
               error:
                 type: string
               details:
-                type: string
-              message:
                 type: string
             required:
               - error

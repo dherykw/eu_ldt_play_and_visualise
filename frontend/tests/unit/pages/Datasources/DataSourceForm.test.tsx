@@ -12,6 +12,7 @@ describe('DataSourceForm Component', () => {
   const user = userEvent.setup();
 
   const DATASOURCE_FIELDS_PREFIX = 'domains.dataSources.fields';
+  const COMMON_ERRORS_PREFIX = 'common';
 
   beforeEach(() => {
     mockOnSubmit.mockClear();
@@ -30,6 +31,8 @@ describe('DataSourceForm Component', () => {
     expect(
       screen.getByLabelText(`${DATASOURCE_FIELDS_PREFIX}.sourceConfiguration.url`),
     ).toBeInTheDocument();
+    expect(screen.getByTestId('sourceConfiguration.headers-field')).toBeInTheDocument();
+    expect(screen.getByTestId('securityConfiguration.headers-field')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'common.save' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'common.cancel' })).toBeInTheDocument();
   });
@@ -50,12 +53,50 @@ describe('DataSourceForm Component', () => {
     expect(mockOnChange).toHaveBeenCalled();
     expect(mockOnChange).toHaveBeenLastCalledWith({
       name: 'New Data Source Name',
-      sourceConfiguration: { type: undefined, url: '' },
+      sourceConfiguration: { type: undefined, url: '', headers: [] },
       securityConfiguration: {
         type: undefined,
-        authServer: '',
-        clientId: '',
-        clientSecret: '',
+        authServer: undefined,
+        clientId: undefined,
+        clientSecret: undefined,
+        headers: [],
+      },
+    });
+  });
+
+  it('should call onChange with updated form data when headers are added', async () => {
+    render(
+      <DataSourceForm
+        onSubmit={mockOnSubmit}
+        onCancel={mockOnCancel}
+        isLoading={false}
+        onChange={mockOnChange}
+      />,
+    );
+
+    const addHeaderButton = screen.getByTestId('sourceConfiguration.headers-add-button');
+    await user.click(addHeaderButton);
+
+    const keyInput = screen.getByTestId('sourceConfiguration.headers-key-0');
+    const valueInput = screen.getByTestId('sourceConfiguration.headers-value-0');
+
+    await user.type(keyInput, 'Test-Key');
+    await user.type(valueInput, 'Test-Value');
+
+    expect(mockOnChange).toHaveBeenCalled();
+    expect(mockOnChange).toHaveBeenLastCalledWith({
+      name: '',
+      sourceConfiguration: {
+        type: undefined,
+        url: '',
+        headers: [{ key: 'Test-Key', value: 'Test-Value' }],
+      },
+      securityConfiguration: {
+        type: undefined,
+        authServer: undefined,
+        clientId: undefined,
+        clientSecret: undefined,
+        headers: [],
       },
     });
   });
@@ -104,5 +145,219 @@ describe('DataSourceForm Component', () => {
 
     const saveButton = screen.getByRole('button', { name: 'common.save' });
     expect(saveButton).not.toBeDisabled();
+  });
+  it('should call onChange with updated form data when security headers are added', async () => {
+    render(
+      <DataSourceForm
+        onSubmit={mockOnSubmit}
+        onCancel={mockOnCancel}
+        isLoading={false}
+        onChange={mockOnChange}
+      />,
+    );
+
+    const addHeaderButton = screen.getByTestId('securityConfiguration.headers-add-button');
+    await user.click(addHeaderButton);
+
+    const keyInput = screen.getByTestId('securityConfiguration.headers-key-0');
+    const valueInput = screen.getByTestId('securityConfiguration.headers-value-0');
+
+    await user.type(keyInput, 'Auth-Key');
+    await user.type(valueInput, 'Auth-Value');
+
+    expect(mockOnChange).toHaveBeenCalled();
+    expect(mockOnChange).toHaveBeenLastCalledWith({
+      name: '',
+      sourceConfiguration: {
+        type: undefined,
+        url: '',
+        headers: [],
+      },
+      securityConfiguration: {
+        type: undefined,
+        authServer: undefined,
+        clientId: undefined,
+        clientSecret: undefined,
+        headers: [{ key: 'Auth-Key', value: 'Auth-Value' }],
+      },
+    });
+  });
+
+  describe('Security Configuration Type Behavior', () => {
+    it('should correctly display and hide OAuth2-specific fields based on securityConfiguration.type selection, and ensure their values are cleared when type changes from EXTERNAL_OAUTH2', async () => {
+      render(
+        <DataSourceForm
+          onSubmit={mockOnSubmit}
+          onCancel={mockOnCancel}
+          isLoading={false}
+          onChange={mockOnChange}
+        />,
+      );
+
+      const securityTypeSelect = screen.getByLabelText(
+        `${DATASOURCE_FIELDS_PREFIX}.securityConfiguration.type`,
+      );
+
+      // Initially, OAuth2 fields should not be in the document
+      expect(
+        screen.queryByLabelText(`${DATASOURCE_FIELDS_PREFIX}.securityConfiguration.authServer`),
+      ).not.toBeInTheDocument();
+      expect(
+        screen.queryByLabelText(`${DATASOURCE_FIELDS_PREFIX}.securityConfiguration.clientId`),
+      ).not.toBeInTheDocument();
+      expect(
+        screen.queryByLabelText(`${DATASOURCE_FIELDS_PREFIX}.securityConfiguration.clientSecret`),
+      ).not.toBeInTheDocument();
+
+      // Select EXTERNAL_OAUTH2
+      await user.click(securityTypeSelect);
+      await user.click(screen.getByText('domains.dataSources.securityType.EXTERNAL_OAUTH2'));
+
+      // OAuth2 fields should now be visible
+      const authServerInput = screen.getByLabelText(
+        `${DATASOURCE_FIELDS_PREFIX}.securityConfiguration.authServer`,
+      );
+      const clientIdInput = screen.getByLabelText(
+        `${DATASOURCE_FIELDS_PREFIX}.securityConfiguration.clientId`,
+      );
+      const clientSecretInput = screen.getByLabelText(
+        `${DATASOURCE_FIELDS_PREFIX}.securityConfiguration.clientSecret`,
+      );
+
+      expect(authServerInput).toBeInTheDocument();
+      expect(clientIdInput).toBeInTheDocument();
+      expect(clientSecretInput).toBeInTheDocument();
+
+      // Type some values into OAuth2 fields
+      await user.type(authServerInput, 'http://auth.server');
+      await user.type(clientIdInput, 'test-client-id');
+      await user.type(clientSecretInput, 'test-client-secret');
+
+      await user.click(securityTypeSelect);
+      await user.click(screen.getByText('domains.dataSources.securityType.OTHER'));
+
+      // OAuth2 fields should be hidden again
+      expect(
+        screen.queryByLabelText(`${DATASOURCE_FIELDS_PREFIX}.securityConfiguration.authServer`),
+      ).not.toBeInTheDocument();
+      expect(
+        screen.queryByLabelText(`${DATASOURCE_FIELDS_PREFIX}.securityConfiguration.clientId`),
+      ).not.toBeInTheDocument();
+      expect(
+        screen.queryByLabelText(`${DATASOURCE_FIELDS_PREFIX}.securityConfiguration.clientSecret`),
+      ).not.toBeInTheDocument();
+
+      // Verify that onChange was called and values are cleared
+      expect(mockOnChange).toHaveBeenCalled();
+      const lastCallArgs = mockOnChange.mock.calls[mockOnChange.mock.calls.length - 1][0];
+      expect(lastCallArgs.securityConfiguration.authServer).toBeUndefined();
+      expect(lastCallArgs.securityConfiguration.clientId).toBeUndefined();
+      expect(lastCallArgs.securityConfiguration.clientSecret).toBeUndefined();
+    });
+
+    it('should enforce required field validation for securityConfiguration.type', async () => {
+      render(<DataSourceForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />);
+
+      const securityTypeSelect = screen.getByLabelText(
+        `${DATASOURCE_FIELDS_PREFIX}.securityConfiguration.type`,
+      );
+      const saveButton = screen.getByRole('button', { name: 'common.save' });
+
+      // Ensure other required fields are filled to isolate security type validation
+      await user.type(screen.getByLabelText(`${DATASOURCE_FIELDS_PREFIX}.name`), 'Test Name');
+      await user.type(
+        screen.getByLabelText(`${DATASOURCE_FIELDS_PREFIX}.sourceConfiguration.url`),
+        'http://test.url',
+      );
+
+      await user.click(saveButton);
+
+      expect(
+        await screen.findByText(`${COMMON_ERRORS_PREFIX}.required_field`, {
+          selector: `#${securityTypeSelect.id}-helper-text`,
+        }),
+      ).toBeInTheDocument();
+      expect(mockOnSubmit).not.toHaveBeenCalled();
+
+      await user.click(securityTypeSelect);
+      await user.click(screen.getByText('domains.dataSources.securityType.OTHER'));
+      await user.click(saveButton);
+
+      expect(
+        screen.queryByText(`${COMMON_ERRORS_PREFIX}.required_field`, {
+          selector: `#${securityTypeSelect.id}-helper-text`,
+        }),
+      ).not.toBeInTheDocument();
+    });
+
+    it('should enforce required field validation only when securityConfiguration.type is EXTERNAL_OAUTH2', async () => {
+      render(<DataSourceForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />);
+
+      const securityTypeSelect = screen.getByLabelText(
+        `${DATASOURCE_FIELDS_PREFIX}.securityConfiguration.type`,
+      );
+      const saveButton = screen.getByRole('button', { name: 'common.save' });
+
+      // Ensure other required fields are filled to isolate OAuth2 validation
+      await user.type(screen.getByLabelText(`${DATASOURCE_FIELDS_PREFIX}.name`), 'Test Name');
+      await user.type(
+        screen.getByLabelText(`${DATASOURCE_FIELDS_PREFIX}.sourceConfiguration.url`),
+        'http://test.url',
+      );
+
+      await user.click(securityTypeSelect);
+      await user.click(screen.getByText('domains.dataSources.securityType.EXTERNAL_OAUTH2'));
+
+      await user.click(saveButton);
+
+      const authServerInput = screen.getByLabelText(
+        `${DATASOURCE_FIELDS_PREFIX}.securityConfiguration.authServer`,
+      );
+      const clientIdInput = screen.getByLabelText(
+        `${DATASOURCE_FIELDS_PREFIX}.securityConfiguration.clientId`,
+      );
+      const clientSecretInput = screen.getByLabelText(
+        `${DATASOURCE_FIELDS_PREFIX}.securityConfiguration.clientSecret`,
+      );
+
+      expect(
+        await screen.findByText(`${COMMON_ERRORS_PREFIX}.required_field`, {
+          selector: `#${authServerInput.id}-helper-text`,
+        }),
+      ).toBeInTheDocument();
+      expect(
+        await screen.findByText(`${COMMON_ERRORS_PREFIX}.required_field`, {
+          selector: `#${clientIdInput.id}-helper-text`,
+        }),
+      ).toBeInTheDocument();
+      expect(
+        await screen.findByText(`${COMMON_ERRORS_PREFIX}.required_field`, {
+          selector: `#${clientSecretInput.id}-helper-text`,
+        }),
+      ).toBeInTheDocument();
+      expect(mockOnSubmit).not.toHaveBeenCalled();
+
+      await user.type(authServerInput, 'http://valid.auth.server');
+      await user.type(clientIdInput, 'valid-client-id');
+      await user.type(clientSecretInput, 'valid-client-secret');
+
+      await user.click(saveButton);
+
+      expect(
+        screen.queryByText(`${COMMON_ERRORS_PREFIX}.required_field`, {
+          selector: `#${authServerInput.id}-helper-text`,
+        }),
+      ).not.toBeInTheDocument();
+      expect(
+        screen.queryByText(`${COMMON_ERRORS_PREFIX}.required_field`, {
+          selector: `#${clientIdInput.id}-helper-text`,
+        }),
+      ).not.toBeInTheDocument();
+      expect(
+        screen.queryByText(`${COMMON_ERRORS_PREFIX}.required_field`, {
+          selector: `#${clientSecretInput.id}-helper-text`,
+        }),
+      ).not.toBeInTheDocument();
+    });
   });
 });

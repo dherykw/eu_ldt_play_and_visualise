@@ -6,6 +6,10 @@ import { SourceType } from '../../../src/types/dataSource.types';
 
 vi.mock('../../../src/models/base.model.js', () => {
   class MockBaseModel {
+    constructor(attributes: any) {
+      Object.assign(this, attributes);
+    }
+
     static init() {}
 
     static associate() {}
@@ -57,6 +61,10 @@ describe('SourceConfiguration Model', () => {
           type: DataTypes.STRING,
           allowNull: false,
         },
+        headers: {
+          type: DataTypes.JSONB,
+          allowNull: true,
+        },
       };
 
       const expectedOptions = {
@@ -83,5 +91,30 @@ describe('SourceConfiguration Model', () => {
         targetKey: 'id',
       });
     });
+  });
+
+  it('should allow creating a source configuration with headers', async () => {
+    const sourceConfig = new SourceConfiguration({
+      id: 'some-uuid-1',
+      datasource_id: 'some-datasource-uuid',
+      source_type_id: SourceType.EXTERNAL,
+      url: 'http://example.com/api',
+      headers: [{ key: 'Test', value: 'Test value' }],
+    });
+
+    expect(sourceConfig.headers).toEqual([
+      { key: 'Test', value: 'Test value' },
+    ]);
+  });
+
+  it('should allow creating a source configuration without headers', async () => {
+    const sourceConfig = new SourceConfiguration({
+      id: 'some-uuid-2',
+      datasource_id: 'some-datasource-uuid-2',
+      source_type_id: SourceType.EU_LDT_DATA_PLATFORM,
+      url: 'http://another.example.com/data',
+    });
+
+    expect(sourceConfig.headers).toBeUndefined();
   });
 });

@@ -37,11 +37,11 @@ function KeyValueArrayField<TFormValues extends FieldValues, TName extends Array
   };
 
   return (
-    <Box sx={{ p: 2 }} data-testid={`${name}-field`}>
+    <Box data-testid={`${name}-field`}>
       <Typography variant="subtitle1" gutterBottom>
         {label}
       </Typography>
-      <Stack spacing={2}>
+      <Stack spacing={1} sx={{ mt: 1 }}>
         {fields.map((item, index) => (
           <Stack direction="row" spacing={2} key={item.id} alignItems="flex-start">
             <Controller
@@ -56,14 +56,14 @@ function KeyValueArrayField<TFormValues extends FieldValues, TName extends Array
                   size="small"
                   margin="dense"
                   error={!!error}
-                  helperText={error?.message || ' '}
+                  helperText={error?.message}
                   onChange={onChange}
                   onBlur={onBlur}
                   value={value}
                   inputRef={ref}
                   sx={{ flex: '1 1 30%' }}
                   slotProps={{
-                    formHelperText: { sx: { minHeight: '1.25em' } },
+                    input: { className: 'input-style' },
                     inputLabel: { shrink: true },
                     htmlInput: { 'data-testid': `${name}-key-${index}` },
                   }}
@@ -83,14 +83,14 @@ function KeyValueArrayField<TFormValues extends FieldValues, TName extends Array
                   size="small"
                   margin="dense"
                   error={!!error}
-                  helperText={error?.message || ' '}
+                  helperText={error?.message}
                   onChange={onChange}
                   onBlur={onBlur}
                   value={value}
                   inputRef={ref}
-                  sx={{ flex: '1 1 60%' }}
+                  fullWidth
                   slotProps={{
-                    formHelperText: { sx: { minHeight: '1.25em' } },
+                    input: { className: 'input-style' },
                     inputLabel: { shrink: true },
                     htmlInput: { 'data-testid': `${name}-value-${index}` },
                   }}
@@ -115,7 +115,6 @@ function KeyValueArrayField<TFormValues extends FieldValues, TName extends Array
         variant="text"
         startIcon={<AddCircleOutlineIcon />}
         onClick={handleAppend}
-        sx={{ mt: 2 }}
         data-testid={`${name}-add-button`}
       >
         {t('common.add')}

@@ -42,22 +42,22 @@ export const createUserCookiesPolicy = async (
     const errorMessage =
       error instanceof Error ? error.message : 'Unknown error';
 
-    if (
-      errorMessage.includes('Cookie policy already accepted') ||
-      errorMessage.includes('Invalid data')
-    ) {
+    if (errorMessage.includes('Cookie policy already accepted')) {
       res
         .status(HTTP_CONSTANTS.HTTP_STATUS_CONFLICT)
         .send({ error: 'Error creating cookie policy', details: errorMessage });
     }
 
-    if (errorMessage.includes('Invalid data')) {
+    if (
+      errorMessage.includes('Invalid data') ||
+      errorMessage.includes('Cookie not found')
+    ) {
       res
         .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
         .send({ error: 'Error creating cookie policy', details: errorMessage });
     }
 
-    res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
+    res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
       error: 'Error creating cookie policy',
     });
   }
@@ -104,7 +104,7 @@ export const findCookiePolicyByUserId = async (
       });
     }
 
-    return reply.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
+    return reply.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
       error: 'Error finding user cookies policy',
     });
   }

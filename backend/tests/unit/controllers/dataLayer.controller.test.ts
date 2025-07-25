@@ -204,7 +204,7 @@ describe('updateDataLayer controller', () => {
 
     expect(mockTransaction.rollback).toHaveBeenCalled();
     expect(statusMock).toHaveBeenCalledWith(
-      HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
+      HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
     );
     expect(sendMock).toHaveBeenCalledWith({
       error: 'Error updating data layer',
@@ -226,7 +226,7 @@ describe('updateDataLayer controller', () => {
 
     expect(mockTransaction.rollback).toHaveBeenCalled();
     expect(statusMock).toHaveBeenCalledWith(
-      HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
+      HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
     );
     expect(sendMock).toHaveBeenCalledWith({
       error: 'Error updating data layer',
@@ -245,7 +245,7 @@ describe('updateDataLayer controller', () => {
 
     expect(mockTransaction.rollback).toHaveBeenCalled();
     expect(statusMock).toHaveBeenCalledWith(
-      HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
+      HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
     );
     expect(sendMock).toHaveBeenCalledWith({
       error: 'Error updating data layer',
@@ -259,7 +259,7 @@ describe('updateDataLayer controller', () => {
 
     expect(mockTransaction.rollback).toHaveBeenCalled();
     expect(statusMock).toHaveBeenCalledWith(
-      HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
+      HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
     );
     expect(sendMock).toHaveBeenCalledWith({
       error: 'Error updating data layer',
@@ -291,7 +291,7 @@ describe('updateDataLayer controller', () => {
 
     expect(mockTransaction.rollback).toHaveBeenCalled();
     expect(statusMock).toHaveBeenCalledWith(
-      HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
+      HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
     );
     expect(sendMock).toHaveBeenCalledWith({
       error: 'Error updating data layer',
@@ -439,7 +439,7 @@ describe('createDataLayer controller', () => {
     await createDataLayer(req as any, res as FastifyReply);
 
     expect(statusMock).toHaveBeenCalledWith(
-      HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
+      HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
     );
     expect(sendMock).toHaveBeenCalledWith({
       error: 'Error creating data layer',
@@ -459,7 +459,7 @@ describe('createDataLayer controller', () => {
     await createDataLayer(req as any, res as FastifyReply);
 
     expect(statusMock).toHaveBeenCalledWith(
-      HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
+      HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
     );
     expect(sendMock).toHaveBeenCalledWith({
       error: 'Error creating data layer',
@@ -477,7 +477,7 @@ describe('createDataLayer controller', () => {
     await createDataLayer(req as any, res as FastifyReply);
 
     expect(statusMock).toHaveBeenCalledWith(
-      HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
+      HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
     );
     expect(sendMock).toHaveBeenCalledWith({
       error: 'Error creating data layer',
@@ -490,7 +490,7 @@ describe('createDataLayer controller', () => {
     await createDataLayer(req as any, res as FastifyReply);
 
     expect(statusMock).toHaveBeenCalledWith(
-      HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
+      HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
     );
     expect(sendMock).toHaveBeenCalledWith({
       error: 'Error creating data layer',
@@ -503,7 +503,7 @@ describe('createDataLayer controller', () => {
     await createDataLayer(req as any, res as FastifyReply);
 
     expect(statusMock).toHaveBeenCalledWith(
-      HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
+      HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
     );
     expect(sendMock).toHaveBeenCalledWith({
       error: 'Error creating data layer',
@@ -542,7 +542,7 @@ describe('getDataLayerById controller', () => {
     expect(sendMock).toHaveBeenCalledWith({ error: 'Data layer not found' });
   });
 
-  it('should return 201 and the dataLayer if found', async () => {
+  it('should return 200 and the dataLayer if found', async () => {
     const dataLayer = {
       id: 'layer-id',
       name: 'Layer',
@@ -558,7 +558,7 @@ describe('getDataLayerById controller', () => {
     await getDataLayerById(req as any, res as FastifyReply);
 
     expect(getDataLayerByIdService).toHaveBeenCalledWith('layer-id');
-    expect(statusMock).toHaveBeenCalledWith(HTTP_CONSTANTS.HTTP_STATUS_CREATED);
+    expect(statusMock).toHaveBeenCalledWith(HTTP_CONSTANTS.HTTP_STATUS_OK);
     expect(sendMock).toHaveBeenCalledWith(dataLayer);
   });
 
@@ -816,7 +816,7 @@ describe('listDataLayers controller', () => {
     await listDataLayers(req as any, res as FastifyReply);
 
     expect(statusMock).toHaveBeenCalledWith(
-      HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
+      HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
     );
     expect(sendMock).toHaveBeenCalledWith({
       error: 'Error listing data layers',
@@ -830,7 +830,7 @@ describe('listDataLayers controller', () => {
     await listDataLayers(req as any, res as FastifyReply);
 
     expect(statusMock).toHaveBeenCalledWith(
-      HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
+      HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
     );
     expect(sendMock).toHaveBeenCalledWith({
       error: 'Error listing data layers',
@@ -859,7 +859,7 @@ describe('listDataLayers controller', () => {
     await listDataLayers(req as any, res as FastifyReply);
 
     expect(statusMock).toHaveBeenCalledWith(
-      HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
+      HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
     );
     expect(sendMock).toHaveBeenCalledWith({
       error: 'Error listing data layers',
@@ -873,7 +873,7 @@ describe('listDataLayers controller', () => {
     await listDataLayers(req as any, res as FastifyReply);
 
     expect(statusMock).toHaveBeenCalledWith(
-      HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
+      HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
     );
     expect(sendMock).toHaveBeenCalledWith({
       error: 'Error listing data layers',
@@ -981,7 +981,7 @@ describe('deleteDataLayer controller', () => {
     await deleteDataLayer(req as any, res as FastifyReply);
 
     expect(statusMock).toHaveBeenCalledWith(
-      HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
+      HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
     );
     expect(sendMock).toHaveBeenCalledWith({
       error: 'Error deleting data layer',
@@ -1002,7 +1002,7 @@ describe('deleteDataLayer controller', () => {
     await deleteDataLayer(req as any, res as FastifyReply);
 
     expect(statusMock).toHaveBeenCalledWith(
-      HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
+      HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
     );
     expect(sendMock).toHaveBeenCalledWith({
       error: 'Error deleting data layer',
@@ -1020,7 +1020,7 @@ describe('deleteDataLayer controller', () => {
     await deleteDataLayer(req as any, res as FastifyReply);
 
     expect(statusMock).toHaveBeenCalledWith(
-      HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
+      HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
     );
     expect(sendMock).toHaveBeenCalledWith({
       error: 'Error deleting data layer',
@@ -1033,7 +1033,7 @@ describe('deleteDataLayer controller', () => {
     await deleteDataLayer(req as any, res as FastifyReply);
 
     expect(statusMock).toHaveBeenCalledWith(
-      HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
+      HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
     );
     expect(sendMock).toHaveBeenCalledWith({
       error: 'Error deleting data layer',
@@ -1046,7 +1046,7 @@ describe('deleteDataLayer controller', () => {
     await deleteDataLayer(req as any, res as FastifyReply);
 
     expect(statusMock).toHaveBeenCalledWith(
-      HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
+      HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
     );
     expect(sendMock).toHaveBeenCalledWith({
       error: 'Error deleting data layer',

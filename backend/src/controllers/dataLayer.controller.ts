@@ -49,7 +49,7 @@ export const createDataLayer = async (
       });
     }
 
-    res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
+    res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
       error: 'Error creating data layer',
     });
   }
@@ -77,7 +77,7 @@ export const getDataLayerById = async (
     }
 
     return res
-      .status(HTTP_CONSTANTS.HTTP_STATUS_CREATED)
+      .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
       .send(sanitizeResponse(dataLayer));
   } catch {
     return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
@@ -108,7 +108,7 @@ export const listDataLayers = async (
       .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
       .send(sanitizeResponse(responses));
   } catch (error) {
-    return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
+    return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
       error: 'Error listing data layers',
       details: error instanceof Error ? error.message : 'Unknown error',
     });
@@ -176,7 +176,7 @@ export const updateDataLayer = async (
       });
     }
 
-    return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
+    return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
       error: 'Error updating data layer',
     });
   }
@@ -218,7 +218,7 @@ export const deleteDataLayer = async (
       });
     }
 
-    return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
+    return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
       error: 'Error deleting data layer',
     });
   }

@@ -144,7 +144,7 @@ describe('createUserCookiesPolicy', () => {
     await createUserCookiesPolicy(mockRequest, mockReply);
 
     expect(mockReply.status).toHaveBeenCalledWith(
-      HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
+      HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
     );
     expect(mockReply.send).toHaveBeenCalledWith({
       error: 'Error creating cookie policy',
@@ -164,7 +164,7 @@ describe('createUserCookiesPolicy', () => {
     await createUserCookiesPolicy(mockRequest, mockReply);
 
     expect(mockReply.status).toHaveBeenCalledWith(
-      HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
+      HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
     );
     expect(mockReply.send).toHaveBeenCalledWith({
       error: 'Error creating cookie policy',
@@ -305,7 +305,7 @@ describe('findCookiePolicyByUserId', () => {
     await findCookiePolicyByUserId(mockRequest, mockReply);
 
     expect(mockReply.status).toHaveBeenCalledWith(
-      HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
+      HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
     );
     expect(mockReply.send).toHaveBeenCalledWith({
       error: 'Error finding user cookies policy',
@@ -325,7 +325,7 @@ describe('findCookiePolicyByUserId', () => {
     await findCookiePolicyByUserId(mockRequest, mockReply);
 
     expect(mockReply.status).toHaveBeenCalledWith(
-      HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
+      HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
     );
     expect(mockReply.send).toHaveBeenCalledWith({
       error: 'Error finding user cookies policy',

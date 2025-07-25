@@ -6,6 +6,12 @@ import {
 } from '../../../src/services/cookies-policy.service';
 import { CreateUserCookiesPolicyBody } from '../../../src/types/cookies-policy.types';
 
+vi.mock('../../../src/models/cookie.model', () => ({
+  Cookie: {
+    findAll: vi.fn(),
+  },
+}));
+
 vi.mock('../../../src/models/cookiePolicy.model', () => ({
   CookiePolicy: {
     bulkCreate: vi.fn(),
@@ -19,6 +25,8 @@ describe('createUserCookiesPolicyService', () => {
   });
 
   test('should create cookies policy successfully when no existing policy exists', async () => {
+    const { Cookie } = await import('../../../src/models/cookie.model');
+
     const mockBody: CreateUserCookiesPolicyBody[] = [
       {
         acceptance_datetime: new Date('2025-01-01'),
@@ -44,6 +52,11 @@ describe('createUserCookiesPolicyService', () => {
       },
     ];
 
+    vi.mocked(Cookie.findAll).mockResolvedValue([
+      { id: 'cookie-1' },
+      { id: 'cookie-2' },
+    ] as any);
+
     vi.mocked(CookiePolicy.findOne).mockResolvedValue(null);
     vi.mocked(CookiePolicy.bulkCreate).mockResolvedValue(
       expectedCookiePolicies as any
@@ -51,6 +64,10 @@ describe('createUserCookiesPolicyService', () => {
 
     const result = await createUserCookiesPolicyService(mockBody, userId);
 
+    expect(Cookie.findAll).toHaveBeenCalledWith({
+      where: { id: ['cookie-1', 'cookie-2'] },
+      attributes: ['id'],
+    });
     expect(CookiePolicy.findOne).toHaveBeenCalledWith({
       where: { user_id: userId },
     });
@@ -86,6 +103,8 @@ describe('createUserCookiesPolicyService', () => {
   });
 
   test('should throw error when cookie policy already exists for user', async () => {
+    const { Cookie } = await import('../../../src/models/cookie.model');
+
     const mockBody: CreateUserCookiesPolicyBody[] = [
       {
         acceptance_datetime: new Date(),
@@ -101,12 +120,18 @@ describe('createUserCookiesPolicyService', () => {
       acceptance_datetime: new Date(),
     };
 
+    vi.mocked(Cookie.findAll).mockResolvedValue([{ id: 'cookie-1' }] as any);
+
     vi.mocked(CookiePolicy.findOne).mockResolvedValue(existingPolicy as any);
 
     await expect(
       createUserCookiesPolicyService(mockBody, userId)
     ).rejects.toThrow('Cookie policy already accepted for this user');
 
+    expect(Cookie.findAll).toHaveBeenCalledWith({
+      where: { id: ['cookie-1'] },
+      attributes: ['id'],
+    });
     expect(CookiePolicy.findOne).toHaveBeenCalledWith({
       where: { user_id: userId },
     });
@@ -114,6 +139,8 @@ describe('createUserCookiesPolicyService', () => {
   });
 
   test('should throw error when bulkCreate fails', async () => {
+    const { Cookie } = await import('../../../src/models/cookie.model');
+
     const mockBody: CreateUserCookiesPolicyBody[] = [
       {
         acceptance_datetime: new Date(),
@@ -122,6 +149,7 @@ describe('createUserCookiesPolicyService', () => {
     ];
     const userId = 'user-123';
 
+    vi.mocked(Cookie.findAll).mockResolvedValue([{ id: 'cookie-1' }] as any);
     vi.mocked(CookiePolicy.findOne).mockResolvedValue(null);
     vi.mocked(CookiePolicy.bulkCreate).mockRejectedValue(
       new Error('Database error')
@@ -131,6 +159,10 @@ describe('createUserCookiesPolicyService', () => {
       createUserCookiesPolicyService(mockBody, userId)
     ).rejects.toThrow('Error creating cookie policies: Error: Database error');
 
+    expect(Cookie.findAll).toHaveBeenCalledWith({
+      where: { id: ['cookie-1'] },
+      attributes: ['id'],
+    });
     expect(CookiePolicy.findOne).toHaveBeenCalledWith({
       where: { user_id: userId },
     });
@@ -138,6 +170,8 @@ describe('createUserCookiesPolicyService', () => {
   });
 
   test('should handle non-Error objects thrown by bulkCreate', async () => {
+    const { Cookie } = await import('../../../src/models/cookie.model');
+
     const mockBody: CreateUserCookiesPolicyBody[] = [
       {
         acceptance_datetime: new Date(),
@@ -146,6 +180,7 @@ describe('createUserCookiesPolicyService', () => {
     ];
     const userId = 'user-123';
 
+    vi.mocked(Cookie.findAll).mockResolvedValue([{ id: 'cookie-1' }] as any);
     vi.mocked(CookiePolicy.findOne).mockResolvedValue(null);
     vi.mocked(CookiePolicy.bulkCreate).mockRejectedValue('String error');
 

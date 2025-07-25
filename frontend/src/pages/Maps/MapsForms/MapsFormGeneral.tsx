@@ -3,11 +3,11 @@ import { Accordion, AccordionSummary, Box, Typography } from '@mui/material';
 import React from 'react';
 import { Control } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { MapsFormData } from '../../../models/maps.model';
-import PVTextField from '../../../components/Forms/PVTextField';
+import '../../../assets/styles/components.scss';
 import { FormMapComponentRenderProps } from '../../../components/Forms/FormManager';
 import PVSelect from '../../../components/Forms/PVSelect';
-import '../../../assets/styles/components.scss';
+import PVTextField from '../../../components/Forms/PVTextField';
+import { MapsFormData } from '../../../models/maps.model';
 import MapsFormListItem from './MapsFormListItem';
 
 interface MapsFormGeneralProps {
@@ -121,18 +121,19 @@ function MapsFormGeneral({
         </AccordionSummary>
         <Box sx={{ flex: '1 1 48%', maxWidth: '402px', paddingLeft: '16px', paddingRight: '16px' }}>
           <PVSelect
-            name="scope"
+            name="style"
             control={control}
             label={t(`${TRANSLATION_PREFIX}.fields.style`)}
+            defaultValue="liberty"
             options={[
-              { label: t(`${TRANSLATION_PREFIX}.scopeTypes.PUBLIC`), value: 'PUBLIC' },
+              { label: 'Positron', value: 'positron' },
               {
-                label: t(`${TRANSLATION_PREFIX}.scopeTypes.RESTRICTED`),
-                value: 'RESTRICTED',
+                label: 'Bright',
+                value: 'bright',
               },
               {
-                label: t(`${TRANSLATION_PREFIX}.scopeTypes.PRIVATE`),
-                value: 'PRIVATE',
+                label: 'Liberty',
+                value: 'liberty',
               },
             ]}
             rules={{ required: t('common.required_field') }}

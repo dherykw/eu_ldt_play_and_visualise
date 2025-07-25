@@ -1,15 +1,16 @@
 import Box from '@mui/material/Box';
+import 'maplibre-gl/dist/maplibre-gl.css';
 import MapController from '../../../components/Maps/MapController';
+import type { MapInitialViewState } from '../../../components/Maps/maps.interfaces';
 import MapView from '../../../components/Maps/MapView';
 import { useApiService } from '../../../context/ApiServiceContext';
-import type { MapInitialViewState } from '../../../components/Maps/maps.interfaces';
-import 'maplibre-gl/dist/maplibre-gl.css';
 
 interface MapsFormVisualizationProps {
   id: string | undefined;
+  mapStyle: string;
 }
 
-function MapsFormVisualization({ id }: MapsFormVisualizationProps) {
+function MapsFormVisualization({ id, mapStyle }: MapsFormVisualizationProps) {
   const apiService = useApiService();
   const initialViewState: MapInitialViewState = {
     longitude: -3.7,
@@ -19,7 +20,6 @@ function MapsFormVisualization({ id }: MapsFormVisualizationProps) {
     bearing: 0,
   };
 
-  const mapStyle = 'https://tiles.openfreemap.org/styles/liberty';
   const style = { width: '100%', height: '100%' };
 
   return (

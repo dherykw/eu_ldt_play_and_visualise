@@ -1,17 +1,17 @@
 /* eslint-disable react/jsx-wrap-multilines */
 import React, { useContext, useEffect, useState } from 'react';
-import { SubmitHandler, useForm } from 'react-hook-form';
+import { SubmitHandler, useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { MapsModel, MapsFormData } from '../../../models/maps.model';
-import { IApiService } from '../../../services/api/IApiService';
+import '../../../assets/styles/components.scss';
+import { FormComponentRenderProps } from '../../../components/Forms/FormManager';
 import { ApiServiceContext } from '../../../context/ApiServiceContext';
 import { useValidateUnique } from '../../../hooks/useValidateUnique';
-import { FormComponentRenderProps } from '../../../components/Forms/FormManager';
-import '../../../assets/styles/components.scss';
-import MapsFormVisualization from './MapsFormVisualization';
-import MapsFormToolbar from './MapsFormToolbar';
+import { MapsFormData, MapsModel } from '../../../models/maps.model';
+import { IApiService } from '../../../services/api/IApiService';
 import MapsFormGeneral from './MapsFormGeneral';
 import MapsFormLayout from './MapsFormLayout';
+import MapsFormToolbar from './MapsFormToolbar';
+import MapsFormVisualization from './MapsFormVisualization';
 
 interface MapsFormProps {
   initialData?: Partial<MapsFormData>;
@@ -20,6 +20,8 @@ interface MapsFormProps {
 }
 
 function MapsForm({ initialData, onSubmit, onChange }: MapsFormProps): React.ReactElement {
+  // const mapStyle = 'https://tiles.openfreemap.org/styles/positron';
+
   const { t } = useTranslation();
   const TRANSLATION_PREFIX = 'domains.maps';
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
@@ -45,6 +47,7 @@ function MapsForm({ initialData, onSubmit, onChange }: MapsFormProps): React.Rea
       description: initialData?.description || '',
       data: initialData?.data || '',
       scope: initialData?.scope || 'PRIVATE',
+      style: initialData?.style || 'liberty',
       layers: [],
       plots: [],
     },
@@ -66,8 +69,16 @@ function MapsForm({ initialData, onSubmit, onChange }: MapsFormProps): React.Rea
     }));
   };
 
+  const currentStyle = useWatch({
+    control,
+    name: 'style',
+  });
+
+  const mapStyle = `https://tiles.openfreemap.org/styles/${currentStyle || 'liberty'}`;
+
   useEffect(() => {
     const subscription = watch((value) => {
+      console.log('Valor de style:', value);
       if (onChange) {
         onChange(value as MapsFormData);
       }
@@ -81,6 +92,7 @@ function MapsForm({ initialData, onSubmit, onChange }: MapsFormProps): React.Rea
       description: initialData?.description || '',
       data: initialData?.data || '',
       scope: initialData?.scope || 'PRIVATE',
+      style: initialData?.style || 'liberty',
       layers: initialData?.layers || [],
       plots: initialData?.plots || [],
     });
@@ -109,7 +121,7 @@ function MapsForm({ initialData, onSubmit, onChange }: MapsFormProps): React.Rea
           onOpenSidebar={() => setIsSidebarOpen(true)}
         />
       }
-      visualizationContent={<MapsFormVisualization id={initialData?.id} />}
+      visualizationContent={<MapsFormVisualization id={initialData?.id} mapStyle={mapStyle} />}
     />
   );
 }
@@ -120,6 +132,7 @@ MapsForm.defaultProps = {
     scope: 'PRIVATE',
     description: '',
     data: '',
+    style: 'liberty',
     layers: [],
     plots: [],
   },

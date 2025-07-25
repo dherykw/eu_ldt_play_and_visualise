@@ -49,14 +49,13 @@ export const createPlot = async (
 
     if (errorMessage.includes('DataLayer not found')) {
       return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
-        error: 'Bad Request',
+        error: 'Error creating plot',
         details: errorMessage,
       });
     }
 
-    return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
+    return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
       error: 'Error creating plot',
-      details: errorMessage,
     });
   }
 };
@@ -68,9 +67,10 @@ export const listPlots = async (
   try {
     const { dataLayerId } = req.params;
     if (!dataLayerId) {
-      return res
-        .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
-        .send({ error: 'dataLayerId is required' });
+      return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+        error: 'Error fetching plots',
+        details: 'DataLayerId is required',
+      });
     }
 
     let filters: any[] = [];
@@ -78,10 +78,10 @@ export const listPlots = async (
     if (req.query.filters) {
       try {
         filters = JSON.parse(req.query.filters);
-      } catch (error) {
+      } catch {
         return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
-          error: 'Invalid filters format',
-          details: error instanceof Error ? error.message : 'Unknown error',
+          error: 'Error fetching plots',
+          details: 'Invalid filters format',
         });
       }
     }
@@ -97,14 +97,13 @@ export const listPlots = async (
 
     if (errorMessage.includes('DataLayer not found')) {
       return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
-        error: 'Bad Request',
+        error: 'Error fetching plots',
         details: errorMessage,
       });
     }
 
-    return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
+    return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
       error: 'Error listing plots',
-      details: errorMessage,
     });
   }
 };
@@ -116,9 +115,10 @@ export const listPlotById = async (
   try {
     const { dataLayerId, plotId } = req.params;
     if (!dataLayerId || !plotId) {
-      return res
-        .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
-        .send({ error: 'dataLayerId and plotId are required' });
+      return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+        error: 'Error fetching plot by Id',
+        details: 'dataLayerId and plotId are required',
+      });
     }
 
     const plot = await listPlotByIdService(dataLayerId, plotId);
@@ -130,22 +130,21 @@ export const listPlotById = async (
     const errorMessage =
       error instanceof Error ? error.message : 'Unknown error';
     if (errorMessage.includes('Plot not found')) {
-      return res.status(HTTP_CONSTANTS.HTTP_STATUS_NOT_FOUND).send({
-        error: 'Plot not found',
+      return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+        error: 'Error fetching plot by Id',
         details: errorMessage,
       });
     }
 
     if (errorMessage.includes('DataLayer not found')) {
       return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
-        error: 'Bad Request',
+        error: 'Error fetching plot by Id',
         details: errorMessage,
       });
     }
 
-    return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
-      error: 'Error retrieving plot',
-      details: errorMessage,
+    return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+      error: 'Error fetching plot by Id',
     });
   }
 };
@@ -157,9 +156,10 @@ export const findDataLayerByName = async (
   try {
     const { dataLayerId, plotName } = req.params;
     if (!dataLayerId || !plotName) {
-      return res
-        .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
-        .send({ error: 'dataLayerId and plotName are required' });
+      return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+        error: 'Error fetching plot by name',
+        details: 'dataLayerId and plotName are required',
+      });
     }
 
     const plot = await findPlotByNameService(dataLayerId, plotName);
@@ -176,14 +176,13 @@ export const findDataLayerByName = async (
 
     if (errorMessage.includes('DataLayer not found')) {
       return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
-        error: 'Bad Request',
+        error: 'Error fetching plot by name',
         details: errorMessage,
       });
     }
 
-    return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
-      error: 'Error finding plot by name',
-      details: errorMessage,
+    return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+      error: 'Error fetching plot by name',
     });
   }
 };
@@ -197,9 +196,10 @@ export const updatePlot = async (
     const { dataLayerId, plotId } = req.params;
     if (!dataLayerId || !plotId) {
       await transaction!.rollback();
-      return res
-        .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
-        .send({ error: 'dataLayerId and plotId are required' });
+      return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+        error: 'Error updating plot',
+        details: 'dataLayerId and plotId are required',
+      });
     }
 
     const { userInfo } = await authProvider.getUserInfo(
@@ -229,14 +229,13 @@ export const updatePlot = async (
       errorMessage.includes('Plot not found')
     ) {
       return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
-        error: 'Bad Request',
+        error: 'Error updating plot',
         details: errorMessage,
       });
     }
 
-    return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
+    return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
       error: 'Error updating plot',
-      details: errorMessage,
     });
   }
 };
@@ -250,9 +249,10 @@ export const deletePlot = async (
   try {
     const { dataLayerId, plotId } = req.params;
     if (!dataLayerId || !plotId) {
-      return res
-        .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
-        .send({ error: 'dataLayerId and plotId are required' });
+      return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+        error: 'Error deleting plot',
+        details: 'dataLayerId and plotId are required',
+      });
     }
 
     const { userInfo } = await authProvider.getUserInfo(
@@ -275,14 +275,13 @@ export const deletePlot = async (
       errorMessage.includes('Plot not found')
     ) {
       return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
-        error: 'Bad Request',
+        error: 'Error deleting plot',
         details: errorMessage,
       });
     }
 
-    return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
+    return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
       error: 'Error deleting plot',
-      details: errorMessage,
     });
   }
 };

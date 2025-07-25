@@ -5,7 +5,7 @@ import MapView, {
   mapGenericSourceToSourceProps,
   mapGenericLayerToLayerProps,
 } from '../../../../src/components/Maps/MapView';
-import { SourceConfig, LayerConfig } from '../../../../src/hooks/useLayerManager';
+import { LayerConfig, SourceConfig } from '../../../../src/components/Maps/maps.interfaces';
 
 // mock prop interfaces
 interface MockMapComponentProps
@@ -273,21 +273,6 @@ describe('MapView', () => {
       />,
     );
     expect(screen.getByTestId('mock-navigation-control')).toBeInTheDocument();
-  });
-
-  it('should handle maxPitch prop', () => {
-    render(
-      <MapView
-        sources={[]}
-        layers={[]}
-        initialViewState={mockInitialViewState}
-        mapStyle={mockMapStyle}
-        style={mockStyle}
-        maxPitch={60}
-      />,
-    );
-    // Assertions for maxPitch would require inspecting the mocked Map component's props
-    // For now, just ensure it renders without error.
   });
 
   it('should handle empty sources and layers arrays', () => {

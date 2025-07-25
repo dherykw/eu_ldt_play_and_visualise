@@ -6,15 +6,7 @@ import Map, {
   LayerProps,
   NavigationControl,
 } from 'react-map-gl/maplibre';
-import { SourceConfig, LayerConfig } from '../../hooks/useLayerManager';
-
-export type MapInitialViewState = {
-  longitude: number;
-  latitude: number;
-  zoom: number;
-  pitch?: number;
-  bearing?: number;
-};
+import { LayerConfig, MapInitialViewState, SourceConfig } from './maps.interfaces';
 
 export interface MapViewProps {
   sources: SourceConfig[];

@@ -26,6 +26,7 @@ export interface MapsModel {
 }
 
 export interface MapsFormData {
+  id?: string;
   name: string;
   scope: MapScope;
   description: string;

@@ -1,8 +1,7 @@
-import { useState, useEffect, CSSProperties, useMemo } from 'react';
-import { MapInitialViewState } from './MapView';
+import { useState, useEffect, CSSProperties } from 'react';
+import { MapInitialViewState } from './maps.interfaces';
 import type { MapViewProps } from './MapView';
-import { useLayerManager } from '../../hooks/useLayerManager';
-import { MapDataResponse, LayerIdentifier } from '../../models/map.model';
+import { MapDataResponse } from '../../models/map.model';
 import { IApiService } from '../../services/api/IApiService';
 
 interface MapControllerProps {
@@ -16,6 +15,7 @@ interface MapControllerProps {
 }
 
 const API_MAPS = 'maps';
+const URL_API = 'http://localhost:3000/api'; // @WIP
 
 function MapController({
   apiService,
@@ -26,7 +26,7 @@ function MapController({
   id,
   MapViewComponent,
 }: MapControllerProps): React.ReactElement {
-  const [layerStubs, setLayerStubs] = useState<LayerIdentifier[]>([]);
+  const [mapSources, setMapSources] = useState<{ id: string; type: string; url: string }[]>([]);
   const [isLoadingMapData, setIsLoadingMapData] = useState<boolean>(true);
   const [mapDataError, setMapDataError] = useState<Error | null>(null);
 
@@ -37,9 +37,14 @@ function MapController({
       try {
         if (id) {
           const response = await apiService.request<MapDataResponse>(`${API_MAPS}/${id}`, 'GET');
-          setLayerStubs(response.layers);
+          const sources = response.layers.map((layer) => ({
+            id: layer.id,
+            type: 'geojson',
+            url: `${URL_API}/dataLayers/${layer.id}/data`,
+          }));
+          setMapSources(sources);
         } else {
-          setLayerStubs([]);
+          setMapSources([]);
         }
       } catch (error) {
         setMapDataError(error as Error);
@@ -51,54 +56,19 @@ function MapController({
     fetchMapData();
   }, [apiService, id]);
 
-  const {
-    sources,
-    layers,
-    errors,
-    isLoading: isLoadingManagedLayers,
-  } = useLayerManager(apiService, layerStubs);
-
-  const overallLoading = useMemo(
-    () => isLoadingMapData || isLoadingManagedLayers,
-    [isLoadingMapData, isLoadingManagedLayers],
-  );
-
-  const overallErrors = useMemo(() => {
-    const initialErrorMessages = mapDataError
-      ? [{ layerId: 'initial', message: mapDataError.message }]
-      : [];
-    return [...initialErrorMessages, ...errors];
-  }, [mapDataError, errors]);
-
-  if (overallLoading) {
-    return <div>Loading map...</div>;
-  }
-
-  if (overallErrors.length > 0) {
-    return (
-      <div>
-        Error loading map:
-        <ul>
-          {overallErrors.map((err, index) => (
-            <li key={err.layerId || index}>
-              {err.layerId ? `Layer ${err.layerId}: ` : ''}
-              {err.message}
-            </li>
-          ))}
-        </ul>
-      </div>
-    );
-  }
-
   return (
-    <MapViewComponent
-      sources={sources}
-      layers={layers}
-      initialViewState={initialViewState}
-      mapStyle={mapStyle}
-      style={style}
-      maxPitch={maxPitch}
-    />
+    <>
+      {isLoadingMapData && <div>Loading map...</div>}
+      <MapViewComponent
+        sources={mapSources}
+        layers={[]}
+        initialViewState={initialViewState}
+        mapStyle={mapStyle}
+        style={style}
+        maxPitch={maxPitch}
+      />
+      {mapDataError && <p>{String(mapDataError)}</p>}
+    </>
   );
 }
 

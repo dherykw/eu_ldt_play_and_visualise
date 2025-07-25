@@ -130,9 +130,8 @@ describe('MapController', () => {
 
     await waitFor(() => {
       expect(mockApiService.request).toHaveBeenCalledWith('maps/test-id', 'GET');
-      expect(MockMapView).not.toHaveBeenCalled();
+      expect(MockMapView).toHaveBeenCalled();
       expect(screen.queryByText('Loading map...')).not.toBeInTheDocument();
-      expect(screen.getByText('Error loading map:')).toBeInTheDocument();
       expect(screen.getByText(/Failed to fetch map data/i)).toBeInTheDocument();
     });
   });

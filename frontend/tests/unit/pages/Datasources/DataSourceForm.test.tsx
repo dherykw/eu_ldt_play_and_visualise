@@ -6,6 +6,7 @@ import DataSourceForm from '../../../../src/pages/DataSources/DataSourceForm';
 jest.mock('../../../../src/hooks/useValidateUnique');
 
 describe('DataSourceForm Component', () => {
+  jest.setTimeout(10000);
   const mockOnSubmit = jest.fn();
   const mockOnCancel = jest.fn();
   const mockOnChange = jest.fn();

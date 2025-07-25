@@ -1,0 +1,61 @@
+import React from 'react';
+import { Box, Button } from '@mui/material';
+import ArrowBackIosNewIcon from '@mui/icons-material/ArrowBackIosNew';
+import { useTranslation } from 'react-i18next';
+
+interface MapsFormLayoutProps {
+  isSidebarOpen: boolean;
+  onCloseSidebar: () => void;
+  sidebarContent: React.ReactNode;
+  toolbarContent: React.ReactNode;
+  visualizationContent: React.ReactNode;
+}
+
+function MapsFormLayout({
+  isSidebarOpen,
+  onCloseSidebar,
+  sidebarContent,
+  toolbarContent,
+  visualizationContent,
+}: MapsFormLayoutProps): React.ReactElement {
+  const { t } = useTranslation();
+  const TRANSLATION_PREFIX = 'domains.maps';
+
+  return (
+    <Box sx={{ display: 'flex', height: '100vh', width: '100%', minWidth: 0 }}>
+      {isSidebarOpen && (
+        <Box
+          sx={{
+            width: '320px',
+            overflowY: 'auto',
+            borderRight: '1px solid #ccc',
+            padding: 2,
+            position: 'relative',
+            backgroundColor: '#ffffffff',
+            mt: 1,
+          }}
+        >
+          <Box
+            sx={{
+              position: 'absolute',
+              top: 8,
+              right: 8,
+              zIndex: 10,
+            }}
+          >
+            <Button onClick={onCloseSidebar} startIcon={<ArrowBackIosNewIcon fontSize="small" />}>
+              {t(`${TRANSLATION_PREFIX}.close`)}
+            </Button>
+          </Box>
+          <Box sx={{ paddingTop: '32px' }}>{sidebarContent}</Box>
+        </Box>
+      )}
+      <Box sx={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0 }}>
+        {toolbarContent}
+        <Box sx={{ flex: 1, position: 'relative' }}>{visualizationContent}</Box>
+      </Box>
+    </Box>
+  );
+}
+
+export default MapsFormLayout;

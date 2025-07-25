@@ -2,10 +2,14 @@ import Box from '@mui/material/Box';
 import MapController from '../../../components/Maps/MapController';
 import MapView from '../../../components/Maps/MapView';
 import { useApiService } from '../../../context/ApiServiceContext';
-import type { MapInitialViewState } from '../../../components/Maps/MapView';
+import type { MapInitialViewState } from '../../../components/Maps/maps.interfaces';
 import 'maplibre-gl/dist/maplibre-gl.css';
 
-function MapsFormVisualization() {
+interface MapsFormVisualizationProps {
+  id: string | undefined;
+}
+
+function MapsFormVisualization({ id }: MapsFormVisualizationProps) {
   const apiService = useApiService();
   const initialViewState: MapInitialViewState = {
     longitude: -3.7,
@@ -29,7 +33,7 @@ function MapsFormVisualization() {
       }}
     >
       <MapController
-        id={undefined}
+        id={id}
         apiService={apiService}
         initialViewState={initialViewState}
         mapStyle={mapStyle}

@@ -1,4 +1,4 @@
-import { Accordion, AccordionSummary, Box, Button, IconButton, Typography } from '@mui/material';
+import { Accordion, AccordionSummary, Box, Typography } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
@@ -43,16 +43,19 @@ function MapsFormListItem({
           <Typography sx={{ alignItems: 'center' }}>{title}</Typography>
           {expanded && (
             <Box sx={{ display: 'flex', gap: 1, alignItems: 'center', ml: 'auto' }}>
-              <Button
-                variant="contained"
-                disableElevation
-                size="small"
-                startIcon={<AddIcon sx={{ fontSize: 14 }} />}
+              <Box
+                component="div"
                 onClick={(e) => {
                   e.stopPropagation();
                   onAdd?.();
                 }}
                 sx={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  cursor: 'pointer',
+                  backgroundColor: 'primary.main',
+                  color: 'primary.contrastText',
                   padding: '2px 8px !important',
                   minHeight: '28px !important',
                   minWidth: 'fit-content',
@@ -61,19 +64,35 @@ function MapsFormListItem({
                   borderRadius: '8px',
                   textTransform: 'none',
                   whiteSpace: 'nowrap',
+                  '&:hover': {
+                    backgroundColor: 'primary.dark',
+                  },
                 }}
               >
+                <AddIcon sx={{ fontSize: 14, mr: 0.5 }} />
                 {titleButton}
-              </Button>
-              <IconButton
-                size="small"
+              </Box>
+              <Box
+                component="div"
                 onClick={(e) => {
                   e.stopPropagation();
                   onMenuClick?.();
                 }}
+                sx={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  cursor: 'pointer',
+                  borderRadius: '50%',
+                  width: 32,
+                  height: 32,
+                  '&:hover': {
+                    backgroundColor: 'action.hover',
+                  },
+                }}
               >
-                <MoreVertIcon />
-              </IconButton>
+                <MoreVertIcon sx={{ fontSize: 20 }} />
+              </Box>
             </Box>
           )}
         </Box>

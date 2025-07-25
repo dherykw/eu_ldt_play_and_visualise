@@ -233,7 +233,7 @@
   },
   "errorPage": {
     "unauthorized": {
-      "title": "Oops! It seems you don´t have permission to access.",
+      "title": "Oops! It seems you don't have permission to access.",
       "description": "You do not have permission to access this resource.",
       "summary" : "Ensure you have the necessary credentials or access rights."
     },

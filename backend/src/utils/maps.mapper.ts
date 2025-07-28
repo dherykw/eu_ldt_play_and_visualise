@@ -6,7 +6,8 @@ export interface MapResponse {
   owner: string;
   scope: MapScope;
   description: string;
-  data: string;
+  style_url: string;
+  map_image: string;
   layers: DataLayePlotMap[];
   plots: DataLayePlotMap[];
 }
@@ -34,7 +35,8 @@ export function toMapResponse(map: any): MapResponse {
     owner: map.dataValues.owner_id,
     scope: map.dataValues.scope_type,
     description: map.dataValues.description,
-    data: map.dataValues.data,
+    style_url: map.dataValues.style_url,
+    map_image: map.dataValues.map_image,
     layers: datalayers,
     plots,
   };

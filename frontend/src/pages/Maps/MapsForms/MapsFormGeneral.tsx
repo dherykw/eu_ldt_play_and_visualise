@@ -12,10 +12,13 @@ import MapsFormListItem from './MapsFormListItem';
 
 interface MapsFormGeneralProps {
   control: Control<MapsFormData>;
-  onSubmit: (e?: React.BaseSyntheticEvent) => void;
   validateName: (value: string) => Promise<boolean | string>;
   expandedSections: Record<string, boolean>;
   onToggleSection: (section: string) => void;
+  onAddLayer: () => void;
+  onAddPlot: () => void;
+  layerForm?: React.ReactNode;
+  plotForm?: React.ReactNode;
 }
 
 const mockLayers = [
@@ -26,16 +29,19 @@ const mockLayers = [
 
 function MapsFormGeneral({
   control,
-  onSubmit,
   validateName,
   expandedSections,
   onToggleSection,
+  onAddLayer,
+  onAddPlot,
+  layerForm,
+  plotForm,
 }: MapsFormGeneralProps): React.ReactElement {
   const { t } = useTranslation();
   const TRANSLATION_PREFIX = 'domains.maps';
 
   return (
-    <Box component="form" onSubmit={onSubmit} data-testid="map-form">
+    <Box data-testid="map-form">
       <Accordion className="accordion-style" defaultExpanded>
         <AccordionSummary expandIcon={<ExpandMoreIcon />}>
           <Typography>{t(`${TRANSLATION_PREFIX}.sections.mapInformation`)}</Typography>
@@ -44,7 +50,7 @@ function MapsFormGeneral({
           sx={{
             display: 'flex',
             flexWrap: 'wrap',
-            gap: 4,
+            gap: 3,
             paddingLeft: '16px',
             paddingRight: '16px',
           }}
@@ -68,19 +74,6 @@ function MapsFormGeneral({
               name="description"
               control={control}
               label={t(`${TRANSLATION_PREFIX}.fields.description`)}
-              rules={{
-                required: t('common.required_field'),
-              }}
-              muiProps={{
-                InputProps: { className: 'input-style' },
-              }}
-            />
-          </Box>
-          <Box sx={{ flex: '1 1 48%', maxWidth: '402px' }}>
-            <PVTextField
-              name="data"
-              control={control}
-              label={t(`${TRANSLATION_PREFIX}.fields.data`)}
               rules={{
                 required: t('common.required_field'),
               }}
@@ -151,8 +144,9 @@ function MapsFormGeneral({
         items={mockLayers}
         expanded={expandedSections.layers}
         onToggle={() => onToggleSection('layers')}
-        onAdd={() => console.log('Add layer')}
+        onAdd={onAddLayer}
         onMenuClick={() => console.log('Layer menu')}
+        form={layerForm}
       />
       <MapsFormListItem
         title={t(`${TRANSLATION_PREFIX}.sections.plotsInformation`)}
@@ -160,8 +154,9 @@ function MapsFormGeneral({
         items={mockLayers}
         expanded={expandedSections.plots}
         onToggle={() => onToggleSection('plots')}
-        onAdd={() => console.log('Add layer')}
+        onAdd={onAddPlot}
         onMenuClick={() => console.log('Layer menu')}
+        form={plotForm}
       />
     </Box>
   );
@@ -169,20 +164,31 @@ function MapsFormGeneral({
 
 export function MapsFormGeneralAdapter({
   control,
-  onSubmit,
   validateName,
   expandedSections,
   onToggleSection,
+  onAddLayer,
+  onAddPlot,
+  layerForm,
+  plotForm,
 }: FormMapComponentRenderProps<MapsFormData>): React.ReactElement {
   return (
     <MapsFormGeneral
       control={control}
-      onSubmit={onSubmit}
       validateName={validateName}
       expandedSections={expandedSections}
       onToggleSection={onToggleSection}
+      onAddLayer={onAddLayer}
+      onAddPlot={onAddPlot}
+      layerForm={layerForm}
+      plotForm={plotForm}
     />
   );
 }
+
+MapsFormGeneral.defaultProps = {
+  layerForm: null,
+  plotForm: null,
+};
 
 export default MapsFormGeneral;

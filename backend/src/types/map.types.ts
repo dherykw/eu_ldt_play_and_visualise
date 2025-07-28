@@ -20,7 +20,8 @@ export interface MapBody {
   name: string;
   scope: MapScope;
   description: string;
-  data: string;
+  style_url: string;
+  map_image: string;
   layers: MapLayersPlots[];
   plots: MapLayersPlots[];
 }

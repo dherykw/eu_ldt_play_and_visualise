@@ -21,10 +21,13 @@ export interface FormComponentRenderProps<TData> {
 
 export interface FormMapComponentRenderProps<TData extends FieldValues> {
   control: Control<TData>;
-  onSubmit: (e?: React.BaseSyntheticEvent) => void;
   validateName: (value: string) => Promise<boolean | string>;
   expandedSections: Record<string, boolean>;
   onToggleSection: (section: string) => void;
+  onAddLayer: () => void;
+  onAddPlot: () => void;
+  layerForm?: React.ReactNode;
+  plotForm?: React.ReactNode;
 }
 
 function FormManager<TData, TInitData = Partial<TData>>({

@@ -128,10 +128,7 @@ describe('createUserCookiesPolicyService', () => {
       createUserCookiesPolicyService(mockBody, userId)
     ).rejects.toThrow('Cookie policy already accepted for this user');
 
-    expect(Cookie.findAll).toHaveBeenCalledWith({
-      where: { id: ['cookie-1'] },
-      attributes: ['id'],
-    });
+    expect(Cookie.findAll).not.toHaveBeenCalled();
     expect(CookiePolicy.findOne).toHaveBeenCalledWith({
       where: { user_id: userId },
     });

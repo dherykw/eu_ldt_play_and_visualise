@@ -2907,6 +2907,85 @@ paths:
                 type: string
             required:
               - error
+  /api/dataLayers/{dataLayerId}/data:
+    get:
+      summary: Get data for a specific data layer
+      description: >-
+        Retrieves data (properties and GeoJSON features) for a given data layer
+        ID.
+      tags:
+        - DataLayers
+      parameters:
+        - type: string
+          format: uuid
+          description: ID of the data layer
+          required: true
+          in: path
+          name: dataLayerId
+      responses:
+        '200':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              data:
+                type: array
+                items:
+                  type: object
+                description: Array of data layer properties
+              features:
+                type: array
+                items:
+                  type: object
+                description: Array of GeoJSON features
+              errors:
+                type: array
+                items:
+                  type: object
+                description: Array of errors encountered during data retrieval/processing
+            required:
+              - data
+              - features
+              - errors
+        '400':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+              message:
+                type: string
+            required:
+              - error
+        '404':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+              message:
+                type: string
+            required:
+              - error
+        '500':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+              message:
+                type: string
+            required:
+              - error
   /api/dataLayers/{dataLayerId}/plots:
     post:
       summary: Create a new plot for a data layer

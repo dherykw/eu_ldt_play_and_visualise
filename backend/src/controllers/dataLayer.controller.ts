@@ -7,6 +7,12 @@ import {
   listDataLayersService,
   updateDataLayerService,
 } from '@services/dataLayer.service.js';
+import {
+  fetchDataLayerData,
+  getDataFromDB,
+  getAPIAuthInfo,
+  getDataFromAPI,
+} from '@services/dataLayerData.service.js';
 import { FastifyReply, FastifyRequest } from 'fastify';
 import { constants as HTTP_CONSTANTS } from 'http2';
 import { authProvider } from '../providers/provider-resolver.js';
@@ -33,12 +39,9 @@ export const createDataLayer = async (
     res
       .status(HTTP_CONSTANTS.HTTP_STATUS_CREATED)
       .send(sanitizeResponse(createdLayer));
-  } catch (error) {
-    const errorMessage =
-      error instanceof Error ? error.message : 'Unknown error';
+  } catch {
     res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
       error: 'Error creating data layer',
-      details: errorMessage,
     });
   }
 };
@@ -67,10 +70,9 @@ export const getDataLayerById = async (
     return res
       .status(HTTP_CONSTANTS.HTTP_STATUS_CREATED)
       .send(sanitizeResponse(dataLayer));
-  } catch (error) {
+  } catch {
     return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
       error: 'Error retrieving data layer',
-      details: error instanceof Error ? error.message : 'Unknown error',
     });
   }
 };
@@ -85,10 +87,9 @@ export const listDataLayers = async (
     if (req.query.filters) {
       try {
         filters = JSON.parse(req.query.filters);
-      } catch (error) {
+      } catch {
         return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
           error: 'Invalid filters format',
-          details: error instanceof Error ? error.message : 'Unknown error',
         });
       }
     }
@@ -97,10 +98,9 @@ export const listDataLayers = async (
     return res
       .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
       .send(sanitizeResponse(responses));
-  } catch (error) {
+  } catch {
     return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
       error: 'Error listing data layers',
-      details: error instanceof Error ? error.message : 'Unknown error',
     });
   }
 };
@@ -146,16 +146,14 @@ export const updateDataLayer = async (
       });
     }
 
+    await t!.commit();
     return res
       .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
       .send(sanitizeResponse(updatedDataLayer));
-  } catch (error) {
+  } catch {
     await t!.rollback();
-    const errorMessage =
-      error instanceof Error ? error.message : 'Unknown error';
     return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
       error: 'Error updating data layer',
-      details: errorMessage,
     });
   }
 };
@@ -185,12 +183,9 @@ export const deleteDataLayer = async (
     }
 
     return res.status(HTTP_CONSTANTS.HTTP_STATUS_NO_CONTENT).send();
-  } catch (error) {
-    const errorMessage =
-      error instanceof Error ? error.message : 'Unknown error';
+  } catch {
     return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
       error: 'Error deleting data layer',
-      details: errorMessage,
     });
   }
 };
@@ -214,10 +209,38 @@ export const getDataLayerByName = async (
     return res
       .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
       .send(sanitizeDataLayer ? [sanitizeDataLayer] : []);
-  } catch (error) {
+  } catch {
     return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
       error: 'Error retrieving data layer by name',
-      details: error instanceof Error ? error.message : 'Unknown error',
+    });
+  }
+};
+
+export const getDataLayerData = async (
+  req: FastifyRequest<{ Params: DataLayerParams }>,
+  res: FastifyReply
+): Promise<void> => {
+  try {
+    const { dataLayerId } = req.params;
+
+    if (!dataLayerId) {
+      return res
+        .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
+        .send({ error: 'dataLayerId is required' });
+    }
+
+    const { data, features, errors } = await fetchDataLayerData(dataLayerId, {
+      getDataFromDB,
+      getAPIAuthInfo,
+      getDataFromAPI,
+    });
+
+    return res
+      .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
+      .send({ data, features, errors });
+  } catch {
+    return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
+      error: 'Error retrieving data layer data',
     });
   }
 };

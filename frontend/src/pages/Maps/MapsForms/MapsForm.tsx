@@ -19,6 +19,8 @@ interface MapsFormProps {
   onChange?: (formData: MapsFormData) => void;
 }
 
+const URL_API_STYLES = 'https://tiles.openfreemap.org/styles/';
+
 function MapsForm({ initialData, onSubmit, onChange }: MapsFormProps): React.ReactElement {
   // const mapStyle = 'https://tiles.openfreemap.org/styles/positron';
 
@@ -74,11 +76,10 @@ function MapsForm({ initialData, onSubmit, onChange }: MapsFormProps): React.Rea
     name: 'style',
   });
 
-  const mapStyle = `https://tiles.openfreemap.org/styles/${currentStyle || 'liberty'}`;
+  const mapStyle = `${URL_API_STYLES}${currentStyle || 'liberty'}`;
 
   useEffect(() => {
     const subscription = watch((value) => {
-      console.log('Valor de style:', value);
       if (onChange) {
         onChange(value as MapsFormData);
       }

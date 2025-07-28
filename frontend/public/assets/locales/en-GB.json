@@ -242,5 +242,26 @@
     "message": "We're sorry for the inconvenience. Please try one of the options below.",
     "retryButton": "Retry",
     "homeButton": "Go to Home"
+  },
+  "errorPage": {
+    "unauthorized": {
+      "title": "Oops! It seems you don't have permission to access.",
+      "description": "You do not have permission to access this resource.",
+      "summary" : "Ensure you have the necessary credentials or access rights."
+    },
+    "internalServerError": {
+      "title": "Oops! It seems there was a server issue",
+      "description": "Our site is currently down for maintenance or experiencing high traffic.",
+      "summary": "We apologize for the inconvenience and thank you for your patience."
+    },
+    "defaultError": {
+      "title": "Oops! Something went wrong.",
+      "description": "An unexpected error occurred.",
+      "summary": "Please try again later or contact support if the issue persists."
+    },
+    "button": {
+      "returnToLogin": "Return to Login Page"
+    },
+    "errorCode" : "Error Code: "
   }
 }

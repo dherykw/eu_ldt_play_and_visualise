@@ -242,5 +242,27 @@
     "message": "Nous sommes désolés pour le désagrément. Veuillez essayer l'une des options ci-dessous.",
     "retryButton": "Réessayer",
     "homeButton": "Aller à l'accueil"
+  },
+  "errorPage": {
+    "unauthorized": {
+      "title": "Oups ! Il semble que vous n'ayez pas la permission d'accéder.",
+      "description": "Vous n'avez pas la permission d'accéder à cette ressource.",
+      "summary": "Assurez-vous de disposer des identifiants ou des droits d'accès nécessaires."
+    },
+    "internalServerError": {
+      "title": "Oups ! Il semble qu'il y ait un problème de serveur",
+      "description": "Notre site est actuellement en maintenance ou rencontre un trafic élevé.",
+      "summary": "Nous nous excusons pour le désagrément et vous remercions de votre patience."
+    },
+    "defaultError": {
+      "title": "Oups ! Quelque chose s'est mal passé.",
+      "description": "Une erreur inattendue est survenue.",
+      "summary": "Veuillez réessayer plus tard ou contacter le support si le problème persiste."
+    },
+    "button": {
+      "returnToLogin": "Retourner à la page de connexion"
+    },
+    "errorCode" : "Code d'erreur: "
+
   }
 }

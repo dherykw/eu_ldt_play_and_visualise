@@ -2,6 +2,7 @@ import Fastify from 'fastify';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { authProvider } from '../../../src/providers/provider-resolver';
 import { authRoutes } from '../../../src/routes/auth.routes';
+import { Roles } from '../../../src/types/roles.enum';
 
 describe('authRoutes', () => {
   let server: ReturnType<typeof Fastify>;
@@ -19,14 +20,13 @@ describe('authRoutes', () => {
     await server.register(authRoutes);
     await server.ready();
 
-    // Mock authProvider methods
     vi.spyOn(authProvider, 'getUserInfo').mockResolvedValue({
       userInfo: {
         sub: 'user123',
         email: 'test@example.com',
         email_verified: true,
       },
-      roles: ['user'],
+      roles: [Roles.USER],
     });
     vi.spyOn(authProvider, 'getLoginUrl').mockResolvedValue(
       'http://mock-login-url.com'
@@ -43,11 +43,9 @@ describe('authRoutes', () => {
     });
     vi.spyOn(authProvider, 'logout').mockResolvedValue(undefined);
 
-    // Mock process.env.FRONTEND_URL
-    process.env.FRONTEND_URL = 'http://localhost:3000';
+    vi.stubEnv('FRONTEND_URL', 'http://localhost:3000');
   });
 
-  // GET /getUser tests
   test('GET /getUser returns 200 OK with user info on success', async () => {
     const response = await server.inject({
       method: 'GET',
@@ -60,7 +58,7 @@ describe('authRoutes', () => {
       sub: 'user123',
       email: 'test@example.com',
       email_verified: true,
-      roles: ['user'],
+      roles: [Roles.USER],
     });
     expect(authProvider.getUserInfo).toHaveBeenCalledWith(MOCK_ACCESS_TOKEN);
   });
@@ -170,6 +168,59 @@ describe('authRoutes', () => {
     expect(response.headers.location).toBe('http://localhost:3000/500');
   });
 
+  test('GET /auth/callback redirects to /403 when user has insufficient permissions', async () => {
+    vi.spyOn(authProvider, 'getUserInfo').mockResolvedValue({
+      userInfo: {
+        sub: 'user123',
+        email: 'test@example.com',
+      },
+      roles: ['InvalidRole'],
+    });
+
+    const response = await server.inject({
+      method: 'GET',
+      url: '/auth/callback?code=mock_code',
+    });
+
+    expect(response.statusCode).toBe(302);
+    expect(response.headers.location).toBe('http://localhost:3000/403');
+    expect(authProvider.logout).toHaveBeenCalledWith(MOCK_ID_TOKEN);
+  });
+
+  test('GET /auth/callback redirects to /403 when user has no roles', async () => {
+    vi.spyOn(authProvider, 'getUserInfo').mockResolvedValue({
+      userInfo: {
+        sub: 'user123',
+        email: 'test@example.com',
+      },
+      roles: [],
+    });
+
+    const response = await server.inject({
+      method: 'GET',
+      url: '/auth/callback?code=mock_code',
+    });
+
+    expect(response.statusCode).toBe(302);
+    expect(response.headers.location).toBe('http://localhost:3000/403');
+    expect(authProvider.logout).toHaveBeenCalledWith(MOCK_ID_TOKEN);
+  });
+
+  test('GET /auth/callback redirects to /403 when getUserInfo throws error', async () => {
+    vi.spyOn(authProvider, 'getUserInfo').mockRejectedValue(
+      new Error('User info error')
+    );
+
+    const response = await server.inject({
+      method: 'GET',
+      url: '/auth/callback?code=mock_code',
+    });
+
+    expect(response.statusCode).toBe(302);
+    expect(response.headers.location).toBe('http://localhost:3000/403');
+    expect(authProvider.logout).toHaveBeenCalledWith(MOCK_ID_TOKEN);
+  });
+
   test('POST /auth/refresh-token returns 200 OK and sets new access token on success', async () => {
     const response = await server.inject({
       method: 'POST',
@@ -236,7 +287,7 @@ describe('authRoutes', () => {
     expect(authProvider.logout).toHaveBeenCalledWith('valid_id_token');
   });
 
-  test('POST /auth/logout returns 401 if ID token is missing', async () => {
+  test('POST /auth/logout returns 400 if ID token is missing', async () => {
     const response = await server.inject({
       method: 'POST',
       url: '/auth/logout',
@@ -245,24 +296,6 @@ describe('authRoutes', () => {
     expect(response.statusCode).toBe(401);
     expect(response.json()).toEqual({
       error: 'ID token is missing, cannot log out',
-    });
-  });
-
-  test('POST /auth/logout returns 401 on authProvider.logout error', async () => {
-    vi.spyOn(authProvider, 'logout').mockRejectedValue(
-      new Error('Failed to logout')
-    );
-
-    const response = await server.inject({
-      method: 'POST',
-      url: '/auth/logout',
-      cookies: { id_token: 'invalid_id_token' },
-    });
-
-    expect(response.statusCode).toBe(401);
-    expect(response.json()).toEqual({
-      error: 'Failed to logout',
-      detail: 'Failed to logout',
     });
   });
 

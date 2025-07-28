@@ -242,5 +242,26 @@
     "message": "Es tut uns leid für die Unannehmlichkeiten. Bitte versuchen Sie eine der folgenden Optionen.",
     "retryButton": "Wiederholen",
     "homeButton": "Zur Startseite"
+  },
+  "errorPage": {
+    "unauthorized": {
+      "title": "Hoppla! Es scheint, dass Sie keine Berechtigung zum Zugriff haben.",
+      "description": "Sie haben keine Berechtigung, auf diese Ressource zuzugreifen.",
+      "summary": "Stellen Sie sicher, dass Sie über die erforderlichen Anmeldeinformationen oder Zugriffsrechte verfügen."
+    },
+    "internalServerError": {
+      "title": "Hoppla! Es scheint ein Serverproblem zu geben",
+      "description": "Unsere Website ist derzeit wegen Wartungsarbeiten oder aufgrund hoher Auslastung nicht erreichbar.",
+      "summary": "Wir entschuldigen uns für die Unannehmlichkeiten und danken Ihnen für Ihre Geduld."
+    },
+    "defaultError": {
+      "title": "Hoppla! Etwas ist schief gelaufen.",
+      "description": "Ein unerwarteter Fehler ist aufgetreten.",
+      "summary": "Bitte versuchen Sie es später erneut oder wenden Sie sich an den Support, wenn das Problem weiterhin besteht."
+    },
+    "button": {
+      "returnToLogin": "Zur Anmeldeseite zurückkehren"
+    },
+    "errorCode" : "Fehlercode: "
   }
 }

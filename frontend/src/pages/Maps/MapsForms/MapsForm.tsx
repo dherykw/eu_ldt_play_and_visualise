@@ -1,20 +1,20 @@
 /* eslint-disable react/jsx-wrap-multilines */
-import React, { useContext, useEffect, useState, useRef } from 'react';
+import React, { useContext, useEffect, useRef, useState } from 'react';
 import { SubmitHandler, useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import '../../../assets/styles/components.scss';
 import { MapRef } from 'react-map-gl/maplibre';
+import '../../../assets/styles/components.scss';
 import { FormComponentRenderProps } from '../../../components/Forms/FormManager';
 import { ApiServiceContext } from '../../../context/ApiServiceContext';
 import { useValidateUnique } from '../../../hooks/useValidateUnique';
 import { MapsFormData, MapsModel } from '../../../models/maps.model';
 import { IApiService } from '../../../services/api/IApiService';
 import MapsFormGeneral from './MapsFormGeneral';
+import MapsFormLayer from './MapsFormLayer';
 import MapsFormLayout from './MapsFormLayout';
+import MapsFormPlot from './MapsFormPlot';
 import MapsFormToolbar from './MapsFormToolbar';
 import MapsFormVisualization from './MapsFormVisualization';
-import MapsFormLayer from './MapsFormLayer';
-import MapsFormPlot from './MapsFormPlot';
 
 interface MapsFormProps {
   initialData?: Partial<MapsFormData>;
@@ -72,7 +72,7 @@ function MapsForm({
       description: initialData?.description || '',
       map_image: initialData?.map_image || '',
       scope: initialData?.scope || 'PRIVATE',
-      style: initialData?.style || 'liberty',
+      style_url: initialData?.style_url || 'liberty',
       layers: [],
       plots: [],
     },
@@ -96,7 +96,7 @@ function MapsForm({
 
   const currentStyle = useWatch({
     control,
-    name: 'style',
+    name: 'style_url',
   });
 
   const mapStyle = `${URL_API_STYLES}${currentStyle || 'liberty'}`;
@@ -132,7 +132,7 @@ function MapsForm({
       description: initialData?.description || '',
       map_image: initialData?.map_image || '',
       scope: initialData?.scope || 'PRIVATE',
-      style: initialData?.style || 'liberty',
+      style_url: initialData?.style_url || 'liberty',
       layers: initialData?.layers || [],
       plots: initialData?.plots || [],
     });

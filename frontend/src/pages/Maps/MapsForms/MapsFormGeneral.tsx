@@ -114,7 +114,7 @@ function MapsFormGeneral({
         </AccordionSummary>
         <Box sx={{ flex: '1 1 48%', maxWidth: '402px', paddingLeft: '16px', paddingRight: '16px' }}>
           <PVSelect
-            name="style"
+            name="style_url"
             control={control}
             label={t(`${TRANSLATION_PREFIX}.fields.style`)}
             defaultValue="liberty"

@@ -57,6 +57,14 @@ export const mapItemSchema = {
       type: 'string',
       description: 'Data of the map',
     },
+    style_url: {
+      type: 'string',
+      description: 'Style URL of the map',
+    },
+    map_image: {
+      type: 'string',
+      description: 'Image of the map',
+    },
     layers: {
       type: 'array',
       items: dataLayerSchema,

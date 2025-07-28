@@ -168,7 +168,6 @@ export const updateMap = async (
         error: 'Error updating map',
         details: errorMessage,
       });
-      return;
     }
     await t!.rollback();
     return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
@@ -211,7 +210,6 @@ export const deleteMap = async (
         error: 'Error deleting map',
         details: errorMessage,
       });
-      return;
     }
     return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
       error: 'Error deleting map',

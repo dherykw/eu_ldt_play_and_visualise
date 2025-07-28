@@ -1,0 +1,400 @@
+/* eslint-disable max-classes-per-file */
+import { afterEach, beforeEach, describe, expect, it, vi, Mock } from 'vitest';
+import { URLSearchParams } from 'url';
+import { BaseAuthProvider } from '../../../src/providers/auth-base.provider';
+import { ACCESS_TOKEN_BASE_AUTH } from '../../constants';
+
+class TestAuthProvider extends BaseAuthProvider {
+  private readonly loginUrl = 'http://login.url';
+
+  getLoginUrl(): Promise<string> {
+    return Promise.resolve(this.loginUrl);
+  }
+
+  // Public getters for protected properties for testing purposes
+  public getBaseUrl(): string {
+    return this.baseUrl;
+  }
+
+  public getClientId(): string {
+    return this.clientId;
+  }
+}
+describe('BaseAuthProvider', () => {
+  beforeEach(() => {
+    process.env.OAUTH2_BASE_URL = 'http://fake-oauth.com';
+    process.env.OAUTH2_CLIENT_ID = 'fake-client-id';
+    process.env.OAUTH2_CLIENT_SECRET = 'fake-client-secret';
+    process.env.OAUTH2_CALLBACK_URL = 'http://callback.url';
+    process.env.OAUTH2_REALM = 'fake-realm';
+
+    vi.clearAllMocks();
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('constructor initializes correctly', () => {
+    const instance = new TestAuthProvider();
+    expect(instance.getBaseUrl()).toBe('http://fake-oauth.com');
+    expect(instance.getClientId()).toBe('fake-client-id');
+  });
+
+  describe('exchangeCodeForTokens', () => {
+    it('exchanges code for tokens with codeVerifier', async () => {
+      const fakeTokens = {
+        access_token: 'access',
+        refresh_token: 'refresh',
+        id_token: 'id',
+      };
+      vi.stubGlobal(
+        'fetch',
+        vi.fn(() =>
+          Promise.resolve({
+            ok: true,
+            json: () => Promise.resolve(fakeTokens),
+          })
+        )
+      );
+
+      const instance = new TestAuthProvider();
+      const tokens = await instance.exchangeCodeForTokens(
+        'code123',
+        'verifier123'
+      );
+
+      expect(fetch).toHaveBeenCalledWith(
+        'http://fake-oauth.com/realms/fake-realm/protocol/openid-connect/token',
+        expect.objectContaining({
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: expect.any(URLSearchParams),
+        })
+      );
+
+      expect(tokens).toEqual({
+        accessToken: 'access',
+        refreshToken: 'refresh',
+        idToken: 'id',
+      });
+
+      const callBody = (fetch as Mock).mock.calls[0][1].body;
+      expect(callBody.toString()).toContain('code_verifier=verifier123');
+    });
+
+    it('exchanges code without codeVerifier', async () => {
+      const fakeTokens = {
+        access_token: 'access2',
+        refresh_token: 'refresh2',
+        id_token: 'id2',
+      };
+      vi.stubGlobal(
+        'fetch',
+        vi.fn(() =>
+          Promise.resolve({
+            ok: true,
+            json: () => Promise.resolve(fakeTokens),
+          })
+        )
+      );
+
+      const instance = new TestAuthProvider();
+      const tokens = await instance.exchangeCodeForTokens('code456');
+
+      expect(tokens.accessToken).toBe('access2');
+      const callBody = (fetch as Mock).mock.calls[0][1].body;
+      expect(callBody.toString()).not.toContain('code_verifier');
+    });
+
+    it('throws error if fetch is not ok', async () => {
+      vi.stubGlobal(
+        'fetch',
+        vi.fn(() =>
+          Promise.resolve({
+            ok: false,
+            text: () => Promise.resolve('Bad request'),
+          })
+        )
+      );
+
+      const instance = new TestAuthProvider();
+      await expect(instance.exchangeCodeForTokens('badcode')).rejects.toThrow(
+        'Failed to exchange code for tokens: Bad request'
+      );
+    });
+  });
+
+  describe('refreshToken', () => {
+    it('refreshes token successfully', async () => {
+      const fakeTokens = {
+        access_token: ACCESS_TOKEN_BASE_AUTH,
+        refresh_token: 'newRefresh',
+        id_token: 'newId',
+      };
+      vi.stubGlobal(
+        'fetch',
+        vi.fn(() =>
+          Promise.resolve({
+            ok: true,
+            json: () => Promise.resolve(fakeTokens),
+          })
+        )
+      );
+
+      const instance = new TestAuthProvider();
+      const tokens = await instance.refreshToken('oldRefresh');
+
+      expect(fetch).toHaveBeenCalledWith(
+        'http://fake-oauth.com/realms/fake-realm/protocol/openid-connect/token',
+        expect.objectContaining({
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: expect.any(URLSearchParams),
+        })
+      );
+
+      expect(tokens).toEqual({
+        accessToken: ACCESS_TOKEN_BASE_AUTH,
+        refreshToken: 'newRefresh',
+        idToken: 'newId',
+      });
+    });
+
+    it('throws error if refresh token fail', async () => {
+      vi.stubGlobal(
+        'fetch',
+        vi.fn(() =>
+          Promise.resolve({
+            ok: false,
+            text: () => Promise.resolve('Refresh failed'),
+          })
+        )
+      );
+
+      const instance = new TestAuthProvider();
+      await expect(instance.refreshToken('badRefresh')).rejects.toThrow(
+        'Failed to refresh token: Refresh failed'
+      );
+    });
+  });
+
+  describe('logout', () => {
+    it('logout succesfully', async () => {
+      vi.stubGlobal(
+        'fetch',
+        vi.fn(() => Promise.resolve({ ok: true }))
+      );
+
+      const instance = new TestAuthProvider();
+      await expect(instance.logout('idToken123')).resolves.toBeUndefined();
+
+      expect(fetch).toHaveBeenCalledWith(
+        'http://fake-oauth.com/realms/fake-realm/protocol/openid-connect/logout',
+        expect.objectContaining({
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: expect.any(URLSearchParams),
+        })
+      );
+    });
+
+    it('throws error if logout fails', async () => {
+      vi.stubGlobal(
+        'fetch',
+        vi.fn(() => Promise.resolve({ ok: false }))
+      );
+
+      const instance = new TestAuthProvider();
+      await expect(instance.logout('badIdToken')).rejects.toThrow(
+        'Failed to logout'
+      );
+    });
+  });
+
+  describe('getUserInfo', () => {
+    const mockAccessToken =
+      'header.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyLCJyZXNvdXJjZV9hY2Nlc3MiOnsidG9vbDEiOnsicm9sZXMiOlsiYWRtaW4iLCJ1c2VyIl19fQ.signature';
+    const mockAccessTokenNoRoles =
+      'header.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.signature';
+    const mockUserInfo = {
+      sub: '1234567890',
+      name: 'John Doe',
+      email: 'john.doe@example.com',
+    };
+
+    beforeEach(() => {
+      vi.clearAllMocks();
+      vi.spyOn(Buffer, 'from').mockImplementation((input: any) => {
+        const str = input.toString(); // Ensure input is treated as string for comparison
+        return {
+          toString: () => {
+            if (
+              str ===
+              'eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyLCJyZXNvdXJjZV9hY2Nlc3MiOnsidG9vbDEiOnsicm9sZXMiOlsiYWRtaW4iLCJ1c2VyIl19fQ'
+            ) {
+              return '{"sub":"1234567890","name":"John Doe","iat":1516239022,"resource_access":{"tool1":{"roles":["admin","user"]}}}';
+            }
+            if (
+              str ===
+              'eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ'
+            ) {
+              return '{"sub":"1234567890","name":"John Doe","iat":1516239022}';
+            }
+            return '';
+          },
+        } as any;
+      });
+    });
+
+    it('should return user info and roles successfully', async () => {
+      vi.stubGlobal(
+        'fetch',
+        vi.fn(() =>
+          Promise.resolve({
+            ok: true,
+            json: () => Promise.resolve(mockUserInfo),
+          })
+        )
+      );
+
+      const instance = new TestAuthProvider();
+      const result = await instance.getUserInfo(mockAccessToken);
+
+      expect(fetch).toHaveBeenCalledWith(
+        'http://fake-oauth.com/realms/fake-realm/protocol/openid-connect/userinfo',
+        expect.objectContaining({
+          method: 'GET',
+          headers: {
+            Authorization: `Bearer ${mockAccessToken}`,
+            'Content-Type': 'application/json',
+          },
+        })
+      );
+      expect(result).toEqual({
+        userInfo: mockUserInfo,
+        roles: ['admin', 'user'],
+      });
+    });
+
+    it('should return user info with empty roles if pathRole is not found', async () => {
+      vi.stubGlobal(
+        'fetch',
+        vi.fn(() =>
+          Promise.resolve({
+            ok: true,
+            json: () => Promise.resolve(mockUserInfo),
+          })
+        )
+      );
+
+      const instance = new TestAuthProvider();
+      const result = await instance.getUserInfo(mockAccessTokenNoRoles);
+
+      expect(result).toEqual({ userInfo: mockUserInfo, roles: [] });
+    });
+
+    it('should throw an error if fetching user info fails', async () => {
+      vi.stubGlobal(
+        'fetch',
+        vi.fn(() =>
+          Promise.resolve({
+            ok: false,
+            text: () => Promise.resolve('User info fetch failed'),
+          })
+        )
+      );
+
+      const instance = new TestAuthProvider();
+      await expect(instance.getUserInfo('invalidToken')).rejects.toThrow(
+        'Failed to fetch user info: User info fetch failed'
+      );
+    });
+  });
+});
+
+describe('getClientCredentialsToken', () => {
+  const authServer = 'http://test-auth.com';
+  const clientId = 'test-client';
+  const clientSecret = 'test-secret';
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it('should obtain client credentials token successfully', async () => {
+    const fakeAccessToken = 'mock-client-access-token';
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() =>
+        Promise.resolve({
+          ok: true,
+          json: () => Promise.resolve({ access_token: fakeAccessToken }),
+        })
+      )
+    );
+
+    const token = await BaseAuthProvider.getClientCredentialsToken(
+      authServer,
+      clientId,
+      clientSecret
+    );
+
+    expect(fetch).toHaveBeenCalledWith(
+      `${authServer}/protocol/openid-connect/token`,
+      expect.objectContaining({
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: expect.any(URLSearchParams),
+      })
+    );
+    expect(token).toBe(fakeAccessToken);
+
+    const callBody = (fetch as Mock).mock.calls[0][1].body;
+    expect(callBody.toString()).toContain('grant_type=client_credentials');
+    expect(callBody.toString()).toContain(`client_id=${clientId}`);
+    expect(callBody.toString()).toContain(`client_secret=${clientSecret}`);
+  });
+
+  it('should throw error if fetch is not ok', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() =>
+        Promise.resolve({
+          ok: false,
+          text: () => Promise.resolve('Client credentials error'),
+        })
+      )
+    );
+
+    await expect(
+      BaseAuthProvider.getClientCredentialsToken(
+        authServer,
+        clientId,
+        clientSecret
+      )
+    ).rejects.toThrow(
+      'Failed to obtain client credentials token: Client credentials error'
+    );
+  });
+
+  it('should throw error if access token is not found in response', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() =>
+        Promise.resolve({
+          ok: true,
+          json: () => Promise.resolve({}), // Missing access_token
+        })
+      )
+    );
+
+    await expect(
+      BaseAuthProvider.getClientCredentialsToken(
+        authServer,
+        clientId,
+        clientSecret
+      )
+    ).rejects.toThrow('Access token not found in response');
+  });
+});

@@ -185,7 +185,7 @@ describe('DataSourceForm Component', () => {
   });
 
   describe('Security Configuration Type Behavior', () => {
-    it('should correctly display and hide OAuth2-specific fields based on securityConfiguration.type selection, and ensure their values are cleared when type changes from EXTERNAL_OAUTH2', async () => {
+    it('should correctly manage OAuth2-specific fields', async () => {
       render(
         <DataSourceForm
           onSubmit={mockOnSubmit}

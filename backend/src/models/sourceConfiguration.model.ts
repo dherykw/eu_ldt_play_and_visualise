@@ -7,8 +7,9 @@ const { DataTypes } = SequelizePkg;
 interface SourceConfigurationAttributes {
   id: string;
   datasource_id: string;
-  source_type_id: SourceType; // Cambiado a SourceType
+  source_type_id: SourceType;
   url: string;
+  headers?: object;
 }
 
 interface SourceConfigurationCreationAttributes
@@ -29,6 +30,8 @@ export class SourceConfiguration
 
   declare url: string;
 
+  declare headers?: object;
+
   static initialize(sequelize: SequelizePkg.Sequelize) {
     SourceConfiguration.init(
       {
@@ -48,6 +51,10 @@ export class SourceConfiguration
         url: {
           type: DataTypes.STRING,
           allowNull: false,
+        },
+        headers: {
+          type: DataTypes.JSONB,
+          allowNull: true,
         },
       },
       {

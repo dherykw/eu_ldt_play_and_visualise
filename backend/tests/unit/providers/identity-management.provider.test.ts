@@ -96,7 +96,7 @@ describe('IdentityManagementAuthProvider', () => {
       );
 
       await expect(provider.getUserInfo('badtoken')).rejects.toThrow(
-        'Failed to fetch user info: Unauthorized'
+        'Failed to fetch user info'
       );
     });
   });

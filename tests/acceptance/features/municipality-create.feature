@@ -8,7 +8,7 @@ Feature: [P&V-MUN01] Create and configure a new municipality
     Then a form to add a new municipality is displayed
 
   @TC12599 @admin @axe
-  Scenario: P&V-MUN01-FTC01 - The system successfully creates a new municipality with valid data
+  Scenario: P&V-MUN01-FTC01 - (AA) The system successfully creates a new municipality with valid data
     When I fill required fields for municipality "AT_Mun"
     And I click "Save" button
     Then "A new Municipality has been added" message is displayed
@@ -32,7 +32,7 @@ Feature: [P&V-MUN01] Create and configure a new municipality
     And I close displayed dialog
 
   @TC12600 @admin @axe
-  Scenario Outline: P&V-MUN01-FTC02 - The system displays a validation error when attempting to create a municipality with missing required fields
+  Scenario Outline: P&V-MUN01-FTC02 - (AA) The system displays a validation error when attempting to create a municipality with missing required fields
     When I fill required fields for municipality "AT_Mun_test"
     When I fill municipality without "<missingField>" value
     And I click "Save" button

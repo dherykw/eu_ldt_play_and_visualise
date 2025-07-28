@@ -16,7 +16,7 @@ export class LoginPage extends CommonPage {
     readonly playAndVisualizeLinkLocator: Locator;
     readonly toolsButtonLocator: Locator;
     readonly toolNameLocator: (name: string) => Locator;
-
+    readonly informationIconLocator: Locator;
     constructor(page: Page) {
         super(page);
         this.usernameLocator = page.locator("#username-label");
@@ -25,6 +25,7 @@ export class LoginPage extends CommonPage {
         this.playAndVisualizeLinkLocator = page.getByRole("link", {name: "Play & Visualize"});
         this.toolsButtonLocator = page.getByTestId('tools-button')
         this.toolNameLocator = (name: string) => page.getByTestId(`app-link-${name}`);
+        this.informationIconLocator = page.getByTestId('InfoOutlinedIcon');
     }
 
     async loginPageDisplayed() {
@@ -45,6 +46,12 @@ export class LoginPage extends CommonPage {
             .toContainText(errorMessage);
     }
 
+    async acceptInformationOnLogin() {
+        if (await this.informationIconLocator.isVisible() && await this.page.getByRole("button", {name: "Accept"}).isVisible()) {
+            await this.page.getByRole("button", {name: "Accept"}).click()
+        }
+    }
+
     async loginWithSchemaValidation() {
         const requestPromise = this.page.waitForRequest(request =>
             request.url()
@@ -59,6 +66,7 @@ export class LoginPage extends CommonPage {
         const loginSchema = JSON.parse(fs.readFileSync(__dirname + "/../../../contract/schemas/login.json", "utf8"));
         await this.button("Sign In")
             .click();
+        await this.acceptInformationOnLogin()
         const request = await requestPromise;
         const loginData = await request.postDataJSON();
         const schemaError = validateSchema(loginData, loginSchema);

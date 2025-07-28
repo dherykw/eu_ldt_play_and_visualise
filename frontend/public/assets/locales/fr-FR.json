@@ -52,14 +52,26 @@
         "name": "Nom",
         "sourceConfiguration": {
           "type": "Type de source",
-          "url": "URL de la source"
+          "url": "URL de la source",
+          "headers": "En-têtes"
         },
         "securityConfiguration": {
           "type": "Type de sécurité",
           "authServer": "Serveur d'authentification",
           "clientId": "ID client",
-          "clientSecret": "Secret client"
+          "clientSecret": "Secret client",
+          "headers": "En-têtes"
         }
+      },
+      "sourceType": {
+        "EU_LDT_DATA_PLATFORM": "Plateforme de Données EU LDT",
+        "EU_LDT_USE_CASES_&_SCENARIOS": "Cas d'Utilisation et Scénarios EU LDT",
+        "EXTERNAL": "Externe"
+      },
+      "securityType": {
+        "EU_LDT_IDENTITY_MANAGEMENT": "Gestion d'Identité EU LDT",
+        "EXTERNAL_OAUTH2": "OAuth2 Externe",
+        "OTHER": "Autre"
       }
     },
     "municipalities": {

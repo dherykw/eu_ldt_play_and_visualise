@@ -1,6 +1,6 @@
 import { FastifyReply, FastifyRequest } from 'fastify';
-import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { Transaction } from 'sequelize';
+import { beforeEach, describe, expect, test, vi } from 'vitest';
 import {
   deleteMunicipalityById,
   getAllMunicipalities,
@@ -158,11 +158,13 @@ describe('municipalityController', () => {
     expect(mockTransaction.rollback).toHaveBeenCalled();
     expect(reply.status).toHaveBeenCalledWith(400);
     expect(reply.send).toHaveBeenCalledWith({
-      error: 'Mandatory information is missing',
+      error: 'Error creating municipality',
+      details:
+        'Invalid request data. Please check required fields and data format.',
     });
   });
 
-  test('should return status 500 if service insertMunicipality throws error', async () => {
+  test('should return status 400 if service insertMunicipality throws error', async () => {
     const requestBody: MunicipalityBody = {
       name: 'Test Municipality',
       region: 'Test Region',
@@ -196,10 +198,9 @@ describe('municipalityController', () => {
     await insertMunicipality(mockRequest, reply);
 
     expect(mockTransaction.rollback).toHaveBeenCalled();
-    expect(reply.status).toHaveBeenCalledWith(500);
+    expect(reply.status).toHaveBeenCalledWith(400);
     expect(reply.send).toHaveBeenCalledWith({
       error: 'Error creating municipality',
-      details: 'DB error',
     });
   });
 
@@ -260,14 +261,16 @@ describe('municipalityController', () => {
         maxLatitude: m.dataValues.maxLatitude,
         maxLongitude: m.dataValues.maxLongitude,
       },
-      dataSources: m.dataValues.DataSources,
+      dataSources: m.dataValues.DataSources.map((ds: any) =>
+        typeof ds === 'string' ? { id: ds } : { id: ds.id, name: ds.name }
+      ),
     }));
 
     expect(reply.status).toHaveBeenCalledWith(200);
     expect(reply.send).toHaveBeenCalledWith(result);
   });
 
-  test('should return status 500 if service findAll throws error', async () => {
+  test('should return status 400 if service findAll throws error', async () => {
     vi.mocked(listMunicipalities).mockRejectedValue(new Error('DB failure'));
 
     const reply = {
@@ -277,10 +280,9 @@ describe('municipalityController', () => {
 
     await getAllMunicipalities({ query: {} } as any, reply);
 
-    expect(reply.status).toHaveBeenCalledWith(500);
+    expect(reply.status).toHaveBeenCalledWith(400);
     expect(reply.send).toHaveBeenCalledWith({
       error: 'Error fetching municipalities',
-      details: 'DB failure',
     });
   });
 
@@ -300,8 +302,8 @@ describe('municipalityController', () => {
 
     expect(reply.status).toHaveBeenCalledWith(400);
     expect(reply.send).toHaveBeenCalledWith({
-      error: 'Invalid filters format',
-      details: expect.stringContaining("Unexpected token 'o'"),
+      error: 'Error Listing municipalities',
+      details: 'Invalid filters format',
     });
   });
 
@@ -349,7 +351,7 @@ describe('municipalityController', () => {
         maxLatitude: mockMunicipality.dataValues.maxLatitude,
         maxLongitude: mockMunicipality.dataValues.maxLongitude,
       },
-      dataSources: mockMunicipality.dataValues.DataSources,
+      dataSources: [{ id: 'Source1' }, { id: 'Source2' }],
     });
   });
 
@@ -385,11 +387,12 @@ describe('municipalityController', () => {
 
     expect(reply.status).toHaveBeenCalledWith(404);
     expect(reply.send).toHaveBeenCalledWith({
-      error: 'Municipality not found',
+      error: 'Error fetching municipality',
+      details: 'Municipality not found',
     });
   });
 
-  test('should return 500 if service findById throws error', async () => {
+  test('should return 400 if service findById throws error', async () => {
     const request: MunicipalityParams = {
       params: { id: '550e8400-e29b-41d4-a716-446655440000' },
     } as any;
@@ -403,10 +406,9 @@ describe('municipalityController', () => {
 
     await getMunicipalityById(request as any, reply);
 
-    expect(reply.status).toHaveBeenCalledWith(500);
+    expect(reply.status).toHaveBeenCalledWith(400);
     expect(reply.send).toHaveBeenCalledWith({
       error: 'Error fetching municipality',
-      details: 'DB error',
     });
   });
 
@@ -457,11 +459,12 @@ describe('municipalityController', () => {
     expect(mockTransaction.rollback).toHaveBeenCalled();
     expect(reply.status).toHaveBeenCalledWith(400);
     expect(reply.send).toHaveBeenCalledWith({
-      error: 'ID is required',
+      error: 'Error deleting municipality',
+      details: 'ID is required',
     });
   });
 
-  test('should return 404 if service deleteMunicipalityById not found municipality', async () => {
+  test('should return 400 if service deleteMunicipalityById not found municipality', async () => {
     const request = {
       params: { id: '550e8400-e29b-41d4-a716-446655440000' },
       cookies: {
@@ -483,13 +486,14 @@ describe('municipalityController', () => {
     await deleteMunicipalityById(request, reply);
 
     expect(mockTransaction.rollback).toHaveBeenCalled();
-    expect(reply.status).toHaveBeenCalledWith(404);
+    expect(reply.status).toHaveBeenCalledWith(400);
     expect(reply.send).toHaveBeenCalledWith({
-      error: 'Municipality not found',
+      error: 'Error deleting municipality',
+      details: 'Municipality not found',
     });
   });
 
-  test('should return 500 if service deleteMunicipalityById throws error', async () => {
+  test('should return 400 if service deleteMunicipalityById throws error', async () => {
     const request: MunicipalityParams = {
       params: { id: '550e8400-e29b-41d4-a716-446655440000' },
       cookies: {
@@ -511,10 +515,9 @@ describe('municipalityController', () => {
     await deleteMunicipalityById(request as any, reply);
 
     expect(mockTransaction.rollback).toHaveBeenCalled();
-    expect(reply.status).toHaveBeenCalledWith(500);
+    expect(reply.status).toHaveBeenCalledWith(400);
     expect(reply.send).toHaveBeenCalledWith({
       error: 'Error deleting municipality',
-      details: 'DB error',
     });
   });
   test('should return the municipality updated', async () => {
@@ -609,7 +612,10 @@ describe('municipalityController', () => {
 
     expect(mockTransaction.rollback).toHaveBeenCalled();
     expect(reply.status).toHaveBeenCalledWith(400);
-    expect(reply.send).toHaveBeenCalledWith({ error: 'ID is required' });
+    expect(reply.send).toHaveBeenCalledWith({
+      error: 'Error updating municipality',
+      details: 'ID is required',
+    });
   });
 
   test('should return 400 if body is invalid in updateMunicipalityById', async () => {
@@ -637,7 +643,8 @@ describe('municipalityController', () => {
     expect(mockTransaction.rollback).toHaveBeenCalled();
     expect(reply.status).toHaveBeenCalledWith(400);
     expect(reply.send).toHaveBeenCalledWith({
-      error: 'Mandatory information is missing',
+      error: 'Error updating municipality',
+      details: 'Invalid request body',
     });
   });
 
@@ -679,13 +686,14 @@ describe('municipalityController', () => {
     await updateMunicipalityById(request, reply);
 
     expect(mockTransaction.rollback).toHaveBeenCalled();
-    expect(reply.status).toHaveBeenCalledWith(404);
+    expect(reply.status).toHaveBeenCalledWith(400);
     expect(reply.send).toHaveBeenCalledWith({
-      error: 'Municipality not found',
+      error: 'Error updating municipality',
+      details: 'Municipality not found',
     });
   });
 
-  test('should return 404 if municipality not found in updateMunicipalityById', async () => {
+  test('should return 400 if municipality not found in updateMunicipalityById', async () => {
     const request = {
       params: { id: '550e8400-e29b-41d4-a716-446655440000' },
       body: {
@@ -723,13 +731,14 @@ describe('municipalityController', () => {
     await updateMunicipalityById(request, reply);
 
     expect(mockTransaction.rollback).toHaveBeenCalled();
-    expect(reply.status).toHaveBeenCalledWith(404);
+    expect(reply.status).toHaveBeenCalledWith(400);
     expect(reply.send).toHaveBeenCalledWith({
-      error: 'Municipality not found',
+      error: 'Error updating municipality',
+      details: 'Municipality not found',
     });
   });
 
-  test('should return 500 on service error in updateMunicipalityById', async () => {
+  test('should return 400 on service error in updateMunicipalityById', async () => {
     const request = {
       params: { id: '550e8400-e29b-41d4-a716-446655440000' },
       body: {
@@ -762,10 +771,9 @@ describe('municipalityController', () => {
     await updateMunicipalityById(request, reply);
 
     expect(mockTransaction.rollback).toHaveBeenCalled();
-    expect(reply.status).toHaveBeenCalledWith(500);
+    expect(reply.status).toHaveBeenCalledWith(400);
     expect(reply.send).toHaveBeenCalledWith({
       error: 'Error updating municipality',
-      details: 'DB error',
     });
   });
 });
@@ -836,11 +844,12 @@ describe('getMunicipalityByName', () => {
     expect(findMunicipalityByNameService).not.toHaveBeenCalled();
     expect(mockReply.status).toHaveBeenCalledWith(400);
     expect(mockReply.send).toHaveBeenCalledWith({
-      error: 'Name is required',
+      error: 'Error fetching municipality by name',
+      details: 'Name is required',
     });
   });
 
-  test('should return status 500 if service throws error', async () => {
+  test('should return status 400 if service throws error', async () => {
     mockRequest.params.name = 'Test Municipality';
     vi.mocked(findMunicipalityByNameService).mockRejectedValue(
       new Error('DB error')
@@ -851,10 +860,9 @@ describe('getMunicipalityByName', () => {
     expect(findMunicipalityByNameService).toHaveBeenCalledWith(
       'Test Municipality'
     );
-    expect(mockReply.status).toHaveBeenCalledWith(500);
+    expect(mockReply.status).toHaveBeenCalledWith(400);
     expect(mockReply.send).toHaveBeenCalledWith({
       error: 'Error fetching municipality by name',
-      details: 'DB error',
     });
   });
 });

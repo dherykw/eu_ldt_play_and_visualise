@@ -73,21 +73,21 @@ describe('updateDataLayer controller', () => {
         type: 'BASE',
         configuration: {},
       },
-      cookies: {
-        access_token: TEST_ACCESS_TOKEN,
-      },
+    } as any;
+    (req as any).cookies = {
+      access_token: TEST_ACCESS_TOKEN,
     };
     res = { status: statusMock } as unknown as FastifyReply;
     vi.clearAllMocks();
     vi.mocked(DataLayer.sequelize!.transaction).mockResolvedValue(
-      mockTransaction
+      mockTransaction as any
     );
   });
 
   it('should return 400 if dataLayerId is missing', async () => {
     req.params = {};
 
-    await updateDataLayer(req as FastifyRequest, res as FastifyReply);
+    await updateDataLayer(req as any, res as FastifyReply);
 
     expect(mockTransaction.rollback).toHaveBeenCalled();
     expect(statusMock).toHaveBeenCalledWith(
@@ -101,7 +101,7 @@ describe('updateDataLayer controller', () => {
   it('should return 400 if body is missing', async () => {
     req.body = undefined;
 
-    await updateDataLayer(req as FastifyRequest, res as FastifyReply);
+    await updateDataLayer(req as any, res as FastifyReply);
 
     expect(mockTransaction.rollback).toHaveBeenCalled();
     expect(statusMock).toHaveBeenCalledWith(
@@ -117,7 +117,7 @@ describe('updateDataLayer controller', () => {
   it('should return 400 if body is null', async () => {
     req.body = null;
 
-    await updateDataLayer(req as FastifyRequest, res as FastifyReply);
+    await updateDataLayer(req as any, res as FastifyReply);
 
     expect(mockTransaction.rollback).toHaveBeenCalled();
     expect(statusMock).toHaveBeenCalledWith(
@@ -138,7 +138,7 @@ describe('updateDataLayer controller', () => {
     });
     vi.mocked(updateDataLayerService).mockResolvedValue(null);
 
-    await updateDataLayer(req as FastifyRequest, res as FastifyReply);
+    await updateDataLayer(req as any, res as FastifyReply);
 
     expect(authProvider.getUserInfo).toHaveBeenCalledWith('test-access-token');
     expect(updateDataLayerService).toHaveBeenCalledWith(
@@ -156,16 +156,32 @@ describe('updateDataLayer controller', () => {
 
   it('should update data layer and return 200', async () => {
     const mockUserInfo = { sub: 'user-123' };
-    const updatedLayer = { id: 'layer-id', name: 'Updated Layer' };
-    const sanitizedLayer = { id: 'layer-id', name: 'Updated Layer' };
+    const updatedLayer = {
+      id: 'layer-id',
+      name: 'Updated Layer',
+      owner: 'owner-id',
+      dataSource: { id: 'ds-id', name: 'DataSource' },
+      scope: { type: 'UNIVERSAL' as const, municipality: 'mun-id' },
+      type: 'BASE' as const,
+      configuration: {},
+    };
+    const sanitizedLayer = {
+      id: 'layer-id',
+      name: 'Updated Layer',
+      owner: 'owner-id',
+      dataSource: { id: 'ds-id', name: 'DataSource' },
+      scope: { type: 'UNIVERSAL' as const, municipality: 'mun-id' },
+      type: 'BASE' as const,
+      configuration: {},
+    };
 
     vi.mocked(authProvider.getUserInfo).mockResolvedValue({
       userInfo: mockUserInfo,
     });
-    vi.mocked(updateDataLayerService).mockResolvedValue(updatedLayer);
+    vi.mocked(updateDataLayerService).mockResolvedValue(updatedLayer as any);
     vi.mocked(sanitizeResponse).mockReturnValue(sanitizedLayer);
 
-    await updateDataLayer(req as FastifyRequest, res as FastifyReply);
+    await updateDataLayer(req as any, res as FastifyReply);
 
     expect(authProvider.getUserInfo).toHaveBeenCalledWith('test-access-token');
     expect(updateDataLayerService).toHaveBeenCalledWith(
@@ -184,15 +200,14 @@ describe('updateDataLayer controller', () => {
       new Error('Auth failed')
     );
 
-    await updateDataLayer(req as FastifyRequest, res as FastifyReply);
+    await updateDataLayer(req as any, res as FastifyReply);
 
     expect(mockTransaction.rollback).toHaveBeenCalled();
     expect(statusMock).toHaveBeenCalledWith(
-      HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
+      HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
     );
     expect(sendMock).toHaveBeenCalledWith({
       error: 'Error updating data layer',
-      details: 'Auth failed',
     });
     expect(updateDataLayerService).not.toHaveBeenCalled();
   });
@@ -207,15 +222,14 @@ describe('updateDataLayer controller', () => {
       new Error('Database error')
     );
 
-    await updateDataLayer(req as FastifyRequest, res as FastifyReply);
+    await updateDataLayer(req as any, res as FastifyReply);
 
     expect(mockTransaction.rollback).toHaveBeenCalled();
     expect(statusMock).toHaveBeenCalledWith(
-      HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
+      HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
     );
     expect(sendMock).toHaveBeenCalledWith({
       error: 'Error updating data layer',
-      details: 'Database error',
     });
   });
 
@@ -227,57 +241,60 @@ describe('updateDataLayer controller', () => {
     });
     vi.mocked(updateDataLayerService).mockRejectedValue('fail-string');
 
-    await updateDataLayer(req as FastifyRequest, res as FastifyReply);
+    await updateDataLayer(req as any, res as FastifyReply);
 
     expect(mockTransaction.rollback).toHaveBeenCalled();
     expect(statusMock).toHaveBeenCalledWith(
-      HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
+      HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
     );
     expect(sendMock).toHaveBeenCalledWith({
       error: 'Error updating data layer',
-      details: 'Unknown error',
     });
   });
 
   it('should handle undefined cookies', async () => {
-    delete req.cookies;
+    (req as any).cookies = undefined;
 
-    await updateDataLayer(req as FastifyRequest, res as FastifyReply);
+    await updateDataLayer(req as any, res as FastifyReply);
 
     expect(mockTransaction.rollback).toHaveBeenCalled();
     expect(statusMock).toHaveBeenCalledWith(
-      HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
+      HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
     );
-    expect(sendMock).toHaveBeenCalledWith(
-      expect.objectContaining({
-        error: 'Error updating data layer',
-        details: expect.any(String),
-      })
-    );
+    expect(sendMock).toHaveBeenCalledWith({
+      error: 'Error updating data layer',
+    });
     expect(updateDataLayerService).not.toHaveBeenCalled();
   });
 
   it('should handle errors from sanitizeResponse', async () => {
     const mockUserInfo = { sub: 'user-123' };
-    const updatedLayer = { id: 'layer-id', name: 'Updated Layer' };
+    const updatedLayer = {
+      id: 'layer-id',
+      name: 'Updated Layer',
+      owner: 'owner-id',
+      dataSource: { id: 'ds-id', name: 'DataSource' },
+      scope: { type: 'UNIVERSAL' as const, municipality: 'mun-id' },
+      type: 'BASE' as const,
+      configuration: {},
+    };
 
     vi.mocked(authProvider.getUserInfo).mockResolvedValue({
       userInfo: mockUserInfo,
     });
-    vi.mocked(updateDataLayerService).mockResolvedValue(updatedLayer);
+    vi.mocked(updateDataLayerService).mockResolvedValue(updatedLayer as any);
     vi.mocked(sanitizeResponse).mockImplementation(() => {
       throw new Error('Sanitization error');
     });
 
-    await updateDataLayer(req as FastifyRequest, res as FastifyReply);
+    await updateDataLayer(req as any, res as FastifyReply);
 
     expect(mockTransaction.rollback).toHaveBeenCalled();
     expect(statusMock).toHaveBeenCalledWith(
-      HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
+      HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
     );
     expect(sendMock).toHaveBeenCalledWith({
       error: 'Error updating data layer',
-      details: 'Sanitization error',
     });
   });
 
@@ -288,11 +305,11 @@ describe('updateDataLayer controller', () => {
       owner: 'owner-id',
       dataSource: 'ds-id',
       scope: {
-        type: 'REGIONAL',
+        type: 'REGIONAL' as const,
         municipality: 'mun-id',
         boundaries: { north: 1, south: 2, east: 3, west: 4 },
       },
-      type: 'OVERLAY',
+      type: 'OVERLAY' as const,
       configuration: {
         style: { color: 'red', opacity: 0.8 },
         metadata: { author: 'test', version: '1.0' },
@@ -300,16 +317,24 @@ describe('updateDataLayer controller', () => {
     };
     req.body = complexBody;
 
-    const updatedLayer = { id: 'layer-id', ...complexBody };
-    const sanitizedLayer = { id: 'layer-id', ...complexBody };
+    const updatedLayer = {
+      id: 'layer-id',
+      name: complexBody.name,
+      owner: complexBody.owner,
+      dataSource: { id: 'ds-id', name: 'DataSource' },
+      scope: complexBody.scope,
+      type: complexBody.type,
+      configuration: complexBody.configuration,
+    };
+    const sanitizedLayer = { ...updatedLayer };
 
     vi.mocked(authProvider.getUserInfo).mockResolvedValue({
       userInfo: mockUserInfo,
     });
-    vi.mocked(updateDataLayerService).mockResolvedValue(updatedLayer);
+    vi.mocked(updateDataLayerService).mockResolvedValue(updatedLayer as any);
     vi.mocked(sanitizeResponse).mockReturnValue(sanitizedLayer);
 
-    await updateDataLayer(req as FastifyRequest, res as FastifyReply);
+    await updateDataLayer(req as any, res as FastifyReply);
 
     expect(updateDataLayerService).toHaveBeenCalledWith(
       'layer-id',
@@ -324,7 +349,7 @@ describe('updateDataLayer controller', () => {
   it('should handle empty string dataLayerId', async () => {
     req.params = { dataLayerId: '' };
 
-    await updateDataLayer(req as FastifyRequest, res as FastifyReply);
+    await updateDataLayer(req as any, res as FastifyReply);
 
     expect(mockTransaction.rollback).toHaveBeenCalled();
     expect(statusMock).toHaveBeenCalledWith(
@@ -353,9 +378,9 @@ describe('createDataLayer controller', () => {
         type: 'BASE',
         configuration: {},
       },
-      cookies: {
-        access_token: TEST_ACCESS_TOKEN,
-      },
+    } as any;
+    (req as any).cookies = {
+      access_token: TEST_ACCESS_TOKEN,
     };
     res = { status: statusMock } as unknown as FastifyReply;
     vi.clearAllMocks();
@@ -363,7 +388,7 @@ describe('createDataLayer controller', () => {
 
   it('should return 400 if body is missing', async () => {
     req.body = undefined;
-    await createDataLayer(req as FastifyRequest, res as FastifyReply);
+    await createDataLayer(req as any, res as FastifyReply);
     expect(statusMock).toHaveBeenCalledWith(400);
     expect(sendMock).toHaveBeenCalledWith({
       error: 'Request body is required',
@@ -372,16 +397,32 @@ describe('createDataLayer controller', () => {
 
   it('should create data layer and return 201', async () => {
     const mockUserInfo = { sub: 'user-123' };
-    const createdLayer = { id: 'layer-id', name: 'Layer' };
-    const sanitizedLayer = { id: 'layer-id', name: 'Layer' };
+    const createdLayer = {
+      id: 'layer-id',
+      name: 'Layer',
+      owner: 'owner-id',
+      dataSource: { id: 'ds-id', name: 'DataSource' },
+      scope: { type: 'UNIVERSAL' as const, municipality: 'mun-id' },
+      type: 'BASE' as const,
+      configuration: {},
+    };
+    const sanitizedLayer = {
+      id: 'layer-id',
+      name: 'Layer',
+      owner: 'owner-id',
+      dataSource: { id: 'ds-id', name: 'DataSource' },
+      scope: { type: 'UNIVERSAL' as const, municipality: 'mun-id' },
+      type: 'BASE' as const,
+      configuration: {},
+    };
 
     vi.mocked(authProvider.getUserInfo).mockResolvedValue({
       userInfo: mockUserInfo,
     });
-    vi.mocked(createDataLayerService).mockResolvedValue(createdLayer);
+    vi.mocked(createDataLayerService).mockResolvedValue(createdLayer as any);
     vi.mocked(sanitizeResponse).mockReturnValue(sanitizedLayer);
 
-    await createDataLayer(req as FastifyRequest, res as FastifyReply);
+    await createDataLayer(req as any, res as FastifyReply);
 
     expect(authProvider.getUserInfo).toHaveBeenCalledWith('test-access-token');
     expect(createDataLayerService).toHaveBeenCalledWith(req.body, 'user-123');
@@ -395,14 +436,13 @@ describe('createDataLayer controller', () => {
       new Error('Auth failed')
     );
 
-    await createDataLayer(req as FastifyRequest, res as FastifyReply);
+    await createDataLayer(req as any, res as FastifyReply);
 
     expect(statusMock).toHaveBeenCalledWith(
-      HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
+      HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
     );
     expect(sendMock).toHaveBeenCalledWith({
       error: 'Error creating data layer',
-      details: 'Auth failed',
     });
   });
 
@@ -416,14 +456,13 @@ describe('createDataLayer controller', () => {
       new Error('Service failed')
     );
 
-    await createDataLayer(req as FastifyRequest, res as FastifyReply);
+    await createDataLayer(req as any, res as FastifyReply);
 
     expect(statusMock).toHaveBeenCalledWith(
-      HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
+      HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
     );
     expect(sendMock).toHaveBeenCalledWith({
       error: 'Error creating data layer',
-      details: 'Service failed',
     });
   });
 
@@ -435,47 +474,40 @@ describe('createDataLayer controller', () => {
     });
     vi.mocked(createDataLayerService).mockRejectedValue('fail-string');
 
-    await createDataLayer(req as FastifyRequest, res as FastifyReply);
+    await createDataLayer(req as any, res as FastifyReply);
 
     expect(statusMock).toHaveBeenCalledWith(
-      HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
+      HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
     );
     expect(sendMock).toHaveBeenCalledWith({
       error: 'Error creating data layer',
-      details: 'Unknown error',
     });
   });
 
   it('should handle missing access_token in cookies', async () => {
-    req.cookies = {};
+    (req as any).cookies = {};
 
-    await createDataLayer(req as FastifyRequest, res as FastifyReply);
+    await createDataLayer(req as any, res as FastifyReply);
 
     expect(statusMock).toHaveBeenCalledWith(
-      HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
+      HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
     );
-    expect(sendMock).toHaveBeenCalledWith(
-      expect.objectContaining({
-        error: 'Error creating data layer',
-        details: expect.any(String),
-      })
-    );
+    expect(sendMock).toHaveBeenCalledWith({
+      error: 'Error creating data layer',
+    });
   });
 
   it('should handle undefined cookies', async () => {
-    delete req.cookies;
+    (req as any).cookies = undefined;
 
-    await createDataLayer(req as FastifyRequest, res as FastifyReply);
+    await createDataLayer(req as any, res as FastifyReply);
 
     expect(statusMock).toHaveBeenCalledWith(
-      HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
+      HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
     );
-    expect(sendMock).toHaveBeenCalledWith(
-      expect.objectContaining({
-        error: 'Error creating data layer',
-        details: expect.any(String),
-      })
-    );
+    expect(sendMock).toHaveBeenCalledWith({
+      error: 'Error creating data layer',
+    });
   });
 });
 
@@ -495,7 +527,7 @@ describe('getDataLayerById controller', () => {
 
   it('should return 400 if dataLayerId is missing', async () => {
     req.params = {};
-    await getDataLayerById(req as FastifyRequest, res as FastifyReply);
+    await getDataLayerById(req as any, res as FastifyReply);
     expect(statusMock).toHaveBeenCalledWith(400);
     expect(sendMock).toHaveBeenCalledWith({ error: 'dataLayerId is required' });
   });
@@ -503,50 +535,52 @@ describe('getDataLayerById controller', () => {
   it('should return 404 if dataLayer not found', async () => {
     vi.mocked(getDataLayerByIdService).mockResolvedValue(null);
 
-    await getDataLayerById(req as FastifyRequest, res as FastifyReply);
+    await getDataLayerById(req as any, res as FastifyReply);
 
     expect(getDataLayerByIdService).toHaveBeenCalledWith('layer-id');
-    expect(statusMock).toHaveBeenCalledWith(404);
+    expect(statusMock).toHaveBeenCalledWith(400);
     expect(sendMock).toHaveBeenCalledWith({ error: 'Data layer not found' });
   });
 
-  it('should return 201 and the dataLayer if found', async () => {
-    const dataLayer = { id: 'layer-id', name: 'Layer' };
+  it('should return 200 and the dataLayer if found', async () => {
+    const dataLayer = {
+      id: 'layer-id',
+      name: 'Layer',
+      owner: 'owner-id',
+      dataSource: { id: 'ds-id', name: 'DataSource' },
+      scope: { type: 'UNIVERSAL' as const, municipality: 'mun-id' },
+      type: 'BASE' as const,
+      configuration: {},
+    };
     vi.mocked(sanitizeResponse).mockReturnValue(dataLayer);
-    vi.mocked(getDataLayerByIdService).mockResolvedValue(dataLayer);
+    vi.mocked(getDataLayerByIdService).mockResolvedValue(dataLayer as any);
 
-    await getDataLayerById(req as FastifyRequest, res as FastifyReply);
+    await getDataLayerById(req as any, res as FastifyReply);
 
     expect(getDataLayerByIdService).toHaveBeenCalledWith('layer-id');
-    expect(statusMock).toHaveBeenCalledWith(HTTP_CONSTANTS.HTTP_STATUS_CREATED);
+    expect(statusMock).toHaveBeenCalledWith(HTTP_CONSTANTS.HTTP_STATUS_OK);
     expect(sendMock).toHaveBeenCalledWith(dataLayer);
   });
 
   it('should handle errors and return 500', async () => {
     vi.mocked(getDataLayerByIdService).mockRejectedValue(new Error('fail'));
 
-    await getDataLayerById(req as FastifyRequest, res as FastifyReply);
+    await getDataLayerById(req as any, res as FastifyReply);
 
-    expect(statusMock).toHaveBeenCalledWith(
-      HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
-    );
+    expect(statusMock).toHaveBeenCalledWith(400);
     expect(sendMock).toHaveBeenCalledWith({
-      error: 'Error retrieving data layer',
-      details: 'fail',
+      error: 'Error retrieving data layer by ID',
     });
   });
 
   it('should handle non-Error exceptions and return 500', async () => {
     vi.mocked(getDataLayerByIdService).mockRejectedValue('fail-string');
 
-    await getDataLayerById(req as FastifyRequest, res as FastifyReply);
+    await getDataLayerById(req as any, res as FastifyReply);
 
-    expect(statusMock).toHaveBeenCalledWith(
-      HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
-    );
+    expect(statusMock).toHaveBeenCalledWith(400);
     expect(sendMock).toHaveBeenCalledWith({
-      error: 'Error retrieving data layer',
-      details: 'Unknown error',
+      error: 'Error retrieving data layer by ID',
     });
   });
 });
@@ -566,13 +600,33 @@ describe('listDataLayers controller', () => {
   });
 
   it('should call service with empty filters and return 200', async () => {
-    const response = [{ id: '1', name: 'Layer 1' }];
-    const sanitizedResponse = [{ id: '1', name: 'Layer 1' }];
+    const response = [
+      {
+        id: '1',
+        name: 'Layer 1',
+        owner: 'owner-id',
+        dataSource: { id: 'ds-id', name: 'DataSource' },
+        scope: { type: 'UNIVERSAL' as const, municipality: 'mun-id' },
+        type: 'BASE' as const,
+        configuration: {},
+      },
+    ];
+    const sanitizedResponse = [
+      {
+        id: '1',
+        name: 'Layer 1',
+        owner: 'owner-id',
+        dataSource: { id: 'ds-id', name: 'DataSource' },
+        scope: { type: 'UNIVERSAL' as const, municipality: 'mun-id' },
+        type: 'BASE' as const,
+        configuration: {},
+      },
+    ];
 
-    vi.mocked(listDataLayersService).mockResolvedValue(response);
+    vi.mocked(listDataLayersService).mockResolvedValue(response as any);
     vi.mocked(sanitizeResponse).mockReturnValue(sanitizedResponse);
 
-    await listDataLayers(req as FastifyRequest, res as FastifyReply);
+    await listDataLayers(req as any, res as FastifyReply);
 
     expect(listDataLayersService).toHaveBeenCalledWith([]);
     expect(sanitizeResponse).toHaveBeenCalledWith(response);
@@ -583,13 +637,33 @@ describe('listDataLayers controller', () => {
   it('should parse filters from query and call service', async () => {
     const filters = [{ field: 'name', value: 'Layer' }];
     req.query = { filters: JSON.stringify(filters) };
-    const response = [{ id: '2', name: 'Layer 2' }];
-    const sanitizedResponse = [{ id: '2', name: 'Layer 2' }];
+    const response = [
+      {
+        id: '2',
+        name: 'Layer 2',
+        owner: 'owner-id',
+        dataSource: { id: 'ds-id', name: 'DataSource' },
+        scope: { type: 'UNIVERSAL' as const, municipality: 'mun-id' },
+        type: 'BASE' as const,
+        configuration: {},
+      },
+    ];
+    const sanitizedResponse = [
+      {
+        id: '2',
+        name: 'Layer 2',
+        owner: 'owner-id',
+        dataSource: { id: 'ds-id', name: 'DataSource' },
+        scope: { type: 'UNIVERSAL' as const, municipality: 'mun-id' },
+        type: 'BASE' as const,
+        configuration: {},
+      },
+    ];
 
-    vi.mocked(listDataLayersService).mockResolvedValue(response);
+    vi.mocked(listDataLayersService).mockResolvedValue(response as any);
     vi.mocked(sanitizeResponse).mockReturnValue(sanitizedResponse);
 
-    await listDataLayers(req as FastifyRequest, res as FastifyReply);
+    await listDataLayers(req as any, res as FastifyReply);
 
     expect(listDataLayersService).toHaveBeenCalledWith(filters);
     expect(sanitizeResponse).toHaveBeenCalledWith(response);
@@ -599,13 +673,33 @@ describe('listDataLayers controller', () => {
 
   it('should handle empty filters string', async () => {
     req.query = { filters: '' };
-    const response = [{ id: '3' }];
-    const sanitizedResponse = [{ id: '3' }];
+    const response = [
+      {
+        id: '3',
+        name: 'Layer 3',
+        owner: 'owner-id',
+        dataSource: { id: 'ds-id', name: 'DataSource' },
+        scope: { type: 'UNIVERSAL' as const, municipality: 'mun-id' },
+        type: 'BASE' as const,
+        configuration: {},
+      },
+    ];
+    const sanitizedResponse = [
+      {
+        id: '3',
+        name: 'Layer 3',
+        owner: 'owner-id',
+        dataSource: { id: 'ds-id', name: 'DataSource' },
+        scope: { type: 'UNIVERSAL' as const, municipality: 'mun-id' },
+        type: 'BASE' as const,
+        configuration: {},
+      },
+    ];
 
-    vi.mocked(listDataLayersService).mockResolvedValue(response);
+    vi.mocked(listDataLayersService).mockResolvedValue(response as any);
     vi.mocked(sanitizeResponse).mockReturnValue(sanitizedResponse);
 
-    await listDataLayers(req as FastifyRequest, res as FastifyReply);
+    await listDataLayers(req as any, res as FastifyReply);
 
     expect(listDataLayersService).toHaveBeenCalledWith([]);
     expect(statusMock).toHaveBeenCalledWith(HTTP_CONSTANTS.HTTP_STATUS_OK);
@@ -614,13 +708,33 @@ describe('listDataLayers controller', () => {
 
   it('should handle null filters', async () => {
     req.query = { filters: null };
-    const response = [{ id: '4' }];
-    const sanitizedResponse = [{ id: '4' }];
+    const response = [
+      {
+        id: '4',
+        name: 'Layer 4',
+        owner: 'owner-id',
+        dataSource: { id: 'ds-id', name: 'DataSource' },
+        scope: { type: 'UNIVERSAL' as const, municipality: 'mun-id' },
+        type: 'BASE' as const,
+        configuration: {},
+      },
+    ];
+    const sanitizedResponse = [
+      {
+        id: '4',
+        name: 'Layer 4',
+        owner: 'owner-id',
+        dataSource: { id: 'ds-id', name: 'DataSource' },
+        scope: { type: 'UNIVERSAL' as const, municipality: 'mun-id' },
+        type: 'BASE' as const,
+        configuration: {},
+      },
+    ];
 
-    vi.mocked(listDataLayersService).mockResolvedValue(response);
+    vi.mocked(listDataLayersService).mockResolvedValue(response as any);
     vi.mocked(sanitizeResponse).mockReturnValue(sanitizedResponse);
 
-    await listDataLayers(req as FastifyRequest, res as FastifyReply);
+    await listDataLayers(req as any, res as FastifyReply);
 
     expect(listDataLayersService).toHaveBeenCalledWith([]);
     expect(statusMock).toHaveBeenCalledWith(HTTP_CONSTANTS.HTTP_STATUS_OK);
@@ -630,31 +744,27 @@ describe('listDataLayers controller', () => {
   it('should return 400 if filters is invalid JSON', async () => {
     req.query = { filters: '{invalidJson}' };
 
-    await listDataLayers(req as FastifyRequest, res as FastifyReply);
+    await listDataLayers(req as any, res as FastifyReply);
 
     expect(statusMock).toHaveBeenCalledWith(
       HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
     );
-    expect(sendMock).toHaveBeenCalledWith(
-      expect.objectContaining({
-        error: 'Invalid filters format',
-        details: expect.any(String),
-      })
-    );
+    expect(sendMock).toHaveBeenCalledWith({
+      error: 'Error retrieving data layers',
+    });
     expect(listDataLayersService).not.toHaveBeenCalled();
   });
 
   it('should return 400 with specific error message for invalid JSON', async () => {
     req.query = { filters: '{"incomplete":' };
 
-    await listDataLayers(req as FastifyRequest, res as FastifyReply);
+    await listDataLayers(req as any, res as FastifyReply);
 
     expect(statusMock).toHaveBeenCalledWith(
       HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
     );
     expect(sendMock).toHaveBeenCalledWith({
-      error: 'Invalid filters format',
-      details: expect.stringContaining('Unexpected end of JSON input'),
+      error: 'Error retrieving data layers',
     });
   });
 
@@ -665,13 +775,33 @@ describe('listDataLayers controller', () => {
       { field: 'owner', operator: 'in', value: ['user1', 'user2'] },
     ];
     req.query = { filters: JSON.stringify(complexFilters) };
-    const response = [{ id: '5', name: 'Complex Layer' }];
-    const sanitizedResponse = [{ id: '5', name: 'Complex Layer' }];
+    const response = [
+      {
+        id: '5',
+        name: 'Complex Layer',
+        owner: 'owner-id',
+        dataSource: { id: 'ds-id', name: 'DataSource' },
+        scope: { type: 'UNIVERSAL' as const, municipality: 'mun-id' },
+        type: 'BASE' as const,
+        configuration: {},
+      },
+    ];
+    const sanitizedResponse = [
+      {
+        id: '5',
+        name: 'Complex Layer',
+        owner: 'owner-id',
+        dataSource: { id: 'ds-id', name: 'DataSource' },
+        scope: { type: 'UNIVERSAL' as const, municipality: 'mun-id' },
+        type: 'BASE' as const,
+        configuration: {},
+      },
+    ];
 
-    vi.mocked(listDataLayersService).mockResolvedValue(response);
+    vi.mocked(listDataLayersService).mockResolvedValue(response as any);
     vi.mocked(sanitizeResponse).mockReturnValue(sanitizedResponse);
 
-    await listDataLayers(req as FastifyRequest, res as FastifyReply);
+    await listDataLayers(req as any, res as FastifyReply);
 
     expect(listDataLayersService).toHaveBeenCalledWith(complexFilters);
     expect(statusMock).toHaveBeenCalledWith(HTTP_CONSTANTS.HTTP_STATUS_OK);
@@ -683,10 +813,10 @@ describe('listDataLayers controller', () => {
       new Error('Database connection failed')
     );
 
-    await listDataLayers(req as FastifyRequest, res as FastifyReply);
+    await listDataLayers(req as any, res as FastifyReply);
 
     expect(statusMock).toHaveBeenCalledWith(
-      HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
+      HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
     );
     expect(sendMock).toHaveBeenCalledWith({
       error: 'Error listing data layers',
@@ -697,10 +827,10 @@ describe('listDataLayers controller', () => {
   it('should handle non-Error exceptions from service and return 500', async () => {
     vi.mocked(listDataLayersService).mockRejectedValue('fail-string');
 
-    await listDataLayers(req as FastifyRequest, res as FastifyReply);
+    await listDataLayers(req as any, res as FastifyReply);
 
     expect(statusMock).toHaveBeenCalledWith(
-      HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
+      HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
     );
     expect(sendMock).toHaveBeenCalledWith({
       error: 'Error listing data layers',
@@ -709,17 +839,27 @@ describe('listDataLayers controller', () => {
   });
 
   it('should handle errors from sanitizeResponse', async () => {
-    const response = [{ id: '6' }];
+    const response = [
+      {
+        id: '6',
+        name: 'Layer 6',
+        owner: 'owner-id',
+        dataSource: { id: 'ds-id', name: 'DataSource' },
+        scope: { type: 'UNIVERSAL' as const, municipality: 'mun-id' },
+        type: 'BASE' as const,
+        configuration: {},
+      },
+    ];
 
-    vi.mocked(listDataLayersService).mockResolvedValue(response);
+    vi.mocked(listDataLayersService).mockResolvedValue(response as any);
     vi.mocked(sanitizeResponse).mockImplementation(() => {
       throw new Error('Sanitization error');
     });
 
-    await listDataLayers(req as FastifyRequest, res as FastifyReply);
+    await listDataLayers(req as any, res as FastifyReply);
 
     expect(statusMock).toHaveBeenCalledWith(
-      HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
+      HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
     );
     expect(sendMock).toHaveBeenCalledWith({
       error: 'Error listing data layers',
@@ -730,10 +870,10 @@ describe('listDataLayers controller', () => {
   it('should handle undefined query object', async () => {
     req.query = undefined;
 
-    await listDataLayers(req as FastifyRequest, res as FastifyReply);
+    await listDataLayers(req as any, res as FastifyReply);
 
     expect(statusMock).toHaveBeenCalledWith(
-      HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
+      HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
     );
     expect(sendMock).toHaveBeenCalledWith({
       error: 'Error listing data layers',
@@ -754,9 +894,9 @@ describe('deleteDataLayer controller', () => {
     statusMock = vi.fn().mockReturnValue({ send: sendMock });
     req = {
       params: { dataLayerId: 'layer-id' },
-      cookies: {
-        access_token: TEST_ACCESS_TOKEN,
-      },
+    } as any;
+    (req as any).cookies = {
+      access_token: TEST_ACCESS_TOKEN,
     };
     res = { status: statusMock } as unknown as FastifyReply;
     vi.clearAllMocks();
@@ -765,7 +905,7 @@ describe('deleteDataLayer controller', () => {
   it('should return 400 if dataLayerId is missing', async () => {
     req.params = { dataLayerId: '' };
 
-    await deleteDataLayer(req as FastifyRequest, res as FastifyReply);
+    await deleteDataLayer(req as any, res as FastifyReply);
 
     expect(statusMock).toHaveBeenCalledWith(
       HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
@@ -778,7 +918,7 @@ describe('deleteDataLayer controller', () => {
   it('should return 400 if dataLayerId is undefined', async () => {
     req.params = { dataLayerId: undefined };
 
-    await deleteDataLayer(req as FastifyRequest, res as FastifyReply);
+    await deleteDataLayer(req as any, res as FastifyReply);
 
     expect(statusMock).toHaveBeenCalledWith(
       HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
@@ -789,7 +929,7 @@ describe('deleteDataLayer controller', () => {
   it('should return 400 if dataLayerId is null', async () => {
     req.params = { dataLayerId: null };
 
-    await deleteDataLayer(req as FastifyRequest, res as FastifyReply);
+    await deleteDataLayer(req as any, res as FastifyReply);
 
     expect(statusMock).toHaveBeenCalledWith(
       HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
@@ -803,9 +943,9 @@ describe('deleteDataLayer controller', () => {
     vi.mocked(authProvider.getUserInfo).mockResolvedValue({
       userInfo: mockUserInfo,
     });
-    vi.mocked(deleteDataLayerService).mockResolvedValue(null);
+    vi.mocked(deleteDataLayerService).mockResolvedValue(false);
 
-    await deleteDataLayer(req as FastifyRequest, res as FastifyReply);
+    await deleteDataLayer(req as any, res as FastifyReply);
 
     expect(authProvider.getUserInfo).toHaveBeenCalledWith('test-access-token');
     expect(deleteDataLayerService).toHaveBeenCalledWith('layer-id', 'user-123');
@@ -823,7 +963,7 @@ describe('deleteDataLayer controller', () => {
     });
     vi.mocked(deleteDataLayerService).mockResolvedValue(true);
 
-    await deleteDataLayer(req as FastifyRequest, res as FastifyReply);
+    await deleteDataLayer(req as any, res as FastifyReply);
 
     expect(authProvider.getUserInfo).toHaveBeenCalledWith('test-access-token');
     expect(deleteDataLayerService).toHaveBeenCalledWith('layer-id', 'user-123');
@@ -838,14 +978,13 @@ describe('deleteDataLayer controller', () => {
       new Error('Auth failed')
     );
 
-    await deleteDataLayer(req as FastifyRequest, res as FastifyReply);
+    await deleteDataLayer(req as any, res as FastifyReply);
 
     expect(statusMock).toHaveBeenCalledWith(
-      HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
+      HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
     );
     expect(sendMock).toHaveBeenCalledWith({
       error: 'Error deleting data layer',
-      details: 'Auth failed',
     });
     expect(deleteDataLayerService).not.toHaveBeenCalled();
   });
@@ -860,14 +999,13 @@ describe('deleteDataLayer controller', () => {
       new Error('Database error')
     );
 
-    await deleteDataLayer(req as FastifyRequest, res as FastifyReply);
+    await deleteDataLayer(req as any, res as FastifyReply);
 
     expect(statusMock).toHaveBeenCalledWith(
-      HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
+      HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
     );
     expect(sendMock).toHaveBeenCalledWith({
       error: 'Error deleting data layer',
-      details: 'Database error',
     });
   });
 
@@ -879,47 +1017,40 @@ describe('deleteDataLayer controller', () => {
     });
     vi.mocked(deleteDataLayerService).mockRejectedValue('fail-string');
 
-    await deleteDataLayer(req as FastifyRequest, res as FastifyReply);
+    await deleteDataLayer(req as any, res as FastifyReply);
 
     expect(statusMock).toHaveBeenCalledWith(
-      HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
+      HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
     );
     expect(sendMock).toHaveBeenCalledWith({
       error: 'Error deleting data layer',
-      details: 'Unknown error',
     });
   });
 
   it('should handle missing access_token in cookies', async () => {
-    req.cookies = {};
+    (req as any).cookies = {};
 
-    await deleteDataLayer(req as FastifyRequest, res as FastifyReply);
+    await deleteDataLayer(req as any, res as FastifyReply);
 
     expect(statusMock).toHaveBeenCalledWith(
-      HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
+      HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
     );
-    expect(sendMock).toHaveBeenCalledWith(
-      expect.objectContaining({
-        error: 'Error deleting data layer',
-        details: expect.any(String),
-      })
-    );
+    expect(sendMock).toHaveBeenCalledWith({
+      error: 'Error deleting data layer',
+    });
   });
 
   it('should handle undefined cookies', async () => {
-    delete req.cookies;
+    (req as any).cookies = undefined;
 
-    await deleteDataLayer(req as FastifyRequest, res as FastifyReply);
+    await deleteDataLayer(req as any, res as FastifyReply);
 
     expect(statusMock).toHaveBeenCalledWith(
-      HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
+      HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
     );
-    expect(sendMock).toHaveBeenCalledWith(
-      expect.objectContaining({
-        error: 'Error deleting data layer',
-        details: expect.any(String),
-      })
-    );
+    expect(sendMock).toHaveBeenCalledWith({
+      error: 'Error deleting data layer',
+    });
   });
 
   it('should handle spaces-only dataLayerId (truthy but potentially invalid)', async () => {
@@ -931,7 +1062,7 @@ describe('deleteDataLayer controller', () => {
     });
     vi.mocked(deleteDataLayerService).mockResolvedValue(true);
 
-    await deleteDataLayer(req as FastifyRequest, res as FastifyReply);
+    await deleteDataLayer(req as any, res as FastifyReply);
 
     expect(deleteDataLayerService).toHaveBeenCalledWith('   ', 'user-123');
     expect(statusMock).toHaveBeenCalledWith(
@@ -943,7 +1074,7 @@ describe('deleteDataLayer controller', () => {
     req.params = undefined;
 
     await expect(
-      deleteDataLayer(req as FastifyRequest, res as FastifyReply)
+      deleteDataLayer(req as any, res as FastifyReply)
     ).rejects.toThrow(
       "Cannot destructure property 'dataLayerId' of 'req.params' as it is undefined."
     );
@@ -960,7 +1091,7 @@ describe('deleteDataLayer controller', () => {
     });
     vi.mocked(deleteDataLayerService).mockResolvedValue(false);
 
-    await deleteDataLayer(req as FastifyRequest, res as FastifyReply);
+    await deleteDataLayer(req as any, res as FastifyReply);
 
     expect(statusMock).toHaveBeenCalledWith(
       HTTP_CONSTANTS.HTTP_STATUS_NOT_FOUND
@@ -974,9 +1105,9 @@ describe('deleteDataLayer controller', () => {
     vi.mocked(authProvider.getUserInfo).mockResolvedValue({
       userInfo: mockUserInfo,
     });
-    vi.mocked(deleteDataLayerService).mockResolvedValue(0);
+    vi.mocked(deleteDataLayerService).mockResolvedValue(false);
 
-    await deleteDataLayer(req as FastifyRequest, res as FastifyReply);
+    await deleteDataLayer(req as any, res as FastifyReply);
 
     expect(statusMock).toHaveBeenCalledWith(
       HTTP_CONSTANTS.HTTP_STATUS_NOT_FOUND
@@ -990,11 +1121,9 @@ describe('deleteDataLayer controller', () => {
     vi.mocked(authProvider.getUserInfo).mockResolvedValue({
       userInfo: mockUserInfo,
     });
-    vi.mocked(deleteDataLayerService).mockResolvedValue({
-      deletedCount: 1,
-    });
+    vi.mocked(deleteDataLayerService).mockResolvedValue(true);
 
-    await deleteDataLayer(req as FastifyRequest, res as FastifyReply);
+    await deleteDataLayer(req as any, res as FastifyReply);
 
     expect(statusMock).toHaveBeenCalledWith(
       HTTP_CONSTANTS.HTTP_STATUS_NO_CONTENT
@@ -1012,7 +1141,7 @@ describe('deleteDataLayer controller', () => {
     });
     vi.mocked(deleteDataLayerService).mockResolvedValue(true);
 
-    await deleteDataLayer(req as FastifyRequest, res as FastifyReply);
+    await deleteDataLayer(req as any, res as FastifyReply);
 
     expect(deleteDataLayerService).toHaveBeenCalledWith(complexId, 'user-123');
     expect(statusMock).toHaveBeenCalledWith(
@@ -1038,7 +1167,7 @@ describe('getDataLayerByName controller', () => {
   it('should return 400 if name is missing', async () => {
     req.params = { name: '' };
 
-    await getDataLayerByName(req as FastifyRequest, res as FastifyReply);
+    await getDataLayerByName(req as any, res as FastifyReply);
 
     expect(statusMock).toHaveBeenCalledWith(
       HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
@@ -1050,7 +1179,7 @@ describe('getDataLayerByName controller', () => {
   it('should return 400 if name is undefined', async () => {
     req.params = { name: undefined };
 
-    await getDataLayerByName(req as FastifyRequest, res as FastifyReply);
+    await getDataLayerByName(req as any, res as FastifyReply);
 
     expect(statusMock).toHaveBeenCalledWith(
       HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
@@ -1062,7 +1191,7 @@ describe('getDataLayerByName controller', () => {
   it('should return 400 if name is null', async () => {
     req.params = { name: null };
 
-    await getDataLayerByName(req as FastifyRequest, res as FastifyReply);
+    await getDataLayerByName(req as any, res as FastifyReply);
 
     expect(statusMock).toHaveBeenCalledWith(
       HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
@@ -1091,7 +1220,7 @@ describe('getDataLayerByName controller', () => {
     vi.mocked(getDataLayerByNameService).mockResolvedValue(dataLayer);
     vi.mocked(sanitizeResponse).mockReturnValue(sanitizedDataLayer);
 
-    await getDataLayerByName(req as FastifyRequest, res as FastifyReply);
+    await getDataLayerByName(req as any, res as FastifyReply);
 
     expect(getDataLayerByNameService).toHaveBeenCalledWith('test-layer');
     expect(sanitizeResponse).toHaveBeenCalledWith(dataLayer);
@@ -1103,7 +1232,7 @@ describe('getDataLayerByName controller', () => {
     vi.mocked(getDataLayerByNameService).mockResolvedValue(null);
     vi.mocked(sanitizeResponse).mockReturnValue(null);
 
-    await getDataLayerByName(req as FastifyRequest, res as FastifyReply);
+    await getDataLayerByName(req as any, res as FastifyReply);
 
     expect(getDataLayerByNameService).toHaveBeenCalledWith('test-layer');
     expect(sanitizeResponse).toHaveBeenCalledWith(null);
@@ -1116,30 +1245,24 @@ describe('getDataLayerByName controller', () => {
       new Error('Database error')
     );
 
-    await getDataLayerByName(req as FastifyRequest, res as FastifyReply);
+    await getDataLayerByName(req as any, res as FastifyReply);
 
     expect(getDataLayerByNameService).toHaveBeenCalledWith('test-layer');
-    expect(statusMock).toHaveBeenCalledWith(
-      HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
-    );
+    expect(statusMock).toHaveBeenCalledWith(400);
     expect(sendMock).toHaveBeenCalledWith({
       error: 'Error retrieving data layer by name',
-      details: 'Database error',
     });
   });
 
   it('should handle non-Error exceptions and return 500', async () => {
     vi.mocked(getDataLayerByNameService).mockRejectedValue('fail-string');
 
-    await getDataLayerByName(req as FastifyRequest, res as FastifyReply);
+    await getDataLayerByName(req as any, res as FastifyReply);
 
     expect(getDataLayerByNameService).toHaveBeenCalledWith('test-layer');
-    expect(statusMock).toHaveBeenCalledWith(
-      HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
-    );
+    expect(statusMock).toHaveBeenCalledWith(400);
     expect(sendMock).toHaveBeenCalledWith({
       error: 'Error retrieving data layer by name',
-      details: 'Unknown error',
     });
   });
 });

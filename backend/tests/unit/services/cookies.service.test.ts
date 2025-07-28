@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { Cookie } from '../../../src/models/cookie.model';
-import { CookiesService } from '../../../src/services/cookies.service';
+import { findCookiesService } from '../../../src/services/cookies.service';
 
 vi.mock('../../../src/models/cookie.model', () => ({
   Cookie: {
@@ -13,28 +13,84 @@ describe('CookiesService', () => {
     vi.clearAllMocks();
   });
 
-  describe('getCookies', () => {
+  describe('findCookiesService', () => {
     it('should return a list of cookies when successful', async () => {
-      const mockCookies = [{ id: 1, name: 'Chocolate Chip' }];
-      (Cookie.findAll as unknown as ReturnType<typeof vi.fn>).mockResolvedValue(
-        mockCookies
-      );
+      const mockCookies = [
+        { id: '1', name: 'Chocolate Chip', content: 'Sweet cookie' },
+        { id: '2', name: 'Oatmeal', content: 'Healthy cookie' },
+      ];
+      vi.mocked(Cookie.findAll).mockResolvedValue(mockCookies as any);
 
-      const result = await CookiesService.getCookies();
+      const result = await findCookiesService();
 
-      expect(Cookie.findAll).toHaveBeenCalled();
+      expect(Cookie.findAll).toHaveBeenCalledWith();
       expect(result).toEqual(mockCookies);
     });
 
-    it('should throw an error when findAll fails', async () => {
-      const error = new Error('DB error');
-      (Cookie.findAll as unknown as ReturnType<typeof vi.fn>).mockRejectedValue(
-        error
+    it('should throw an error when findAll fails with a database error', async () => {
+      const dbError = new Error('Database connection failed');
+      vi.mocked(Cookie.findAll).mockRejectedValue(dbError);
+
+      await expect(findCookiesService()).rejects.toThrow(
+        'Error retrieving cookies: Error: Database connection failed'
       );
 
-      await expect(CookiesService.getCookies()).rejects.toThrow(
-        `Error retrieving cookies: ${error}`
+      expect(Cookie.findAll).toHaveBeenCalledWith();
+    });
+
+    it('should throw an error when findAll fails with a timeout error', async () => {
+      const timeoutError = new Error('Query timeout');
+      vi.mocked(Cookie.findAll).mockRejectedValue(timeoutError);
+
+      await expect(findCookiesService()).rejects.toThrow(
+        'Error retrieving cookies: Error: Query timeout'
       );
+
+      expect(Cookie.findAll).toHaveBeenCalledWith();
+    });
+
+    it('should throw an error when findAll fails with a Sequelize error', async () => {
+      const sequelizeError = new Error(
+        'SequelizeConnectionError: Unable to connect'
+      );
+      vi.mocked(Cookie.findAll).mockRejectedValue(sequelizeError);
+
+      await expect(findCookiesService()).rejects.toThrow(
+        'Error retrieving cookies: Error: SequelizeConnectionError: Unable to connect'
+      );
+
+      expect(Cookie.findAll).toHaveBeenCalledWith();
+    });
+
+    it('should throw an error when findAll fails with a non-Error object', async () => {
+      const nonErrorObject = 'String error message';
+      vi.mocked(Cookie.findAll).mockRejectedValue(nonErrorObject);
+
+      await expect(findCookiesService()).rejects.toThrow(
+        'Error retrieving cookies: String error message'
+      );
+
+      expect(Cookie.findAll).toHaveBeenCalledWith();
+    });
+
+    it('should throw an error when findAll fails with null', async () => {
+      vi.mocked(Cookie.findAll).mockRejectedValue(null);
+
+      await expect(findCookiesService()).rejects.toThrow(
+        'Error retrieving cookies: null'
+      );
+
+      expect(Cookie.findAll).toHaveBeenCalledWith();
+    });
+
+    it('should throw an error when findAll fails with undefined', async () => {
+      vi.mocked(Cookie.findAll).mockRejectedValue(undefined);
+
+      await expect(findCookiesService()).rejects.toThrow(
+        'Error retrieving cookies: undefined'
+      );
+
+      expect(Cookie.findAll).toHaveBeenCalledWith();
     });
   });
 });

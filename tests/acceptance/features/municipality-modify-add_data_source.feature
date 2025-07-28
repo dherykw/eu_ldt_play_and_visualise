@@ -4,6 +4,7 @@ Feature: [P&V-MUN04] Add a data source to a municipality (ID: 12636)
   Background:
     Given I am logged in as admin
     And I navigate to "Municipalities"
+    And I filter data with "MUN_data"
     And I open more "MUN_data" municipality
     And I click "Edit" menu item
     Then a form to edit municipality is displayed

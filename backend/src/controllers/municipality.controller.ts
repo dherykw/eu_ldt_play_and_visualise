@@ -15,11 +15,12 @@ import {
   MunicipalityBody,
   MunicipalityParams,
 } from '../types/municipality.types';
+import { Roles } from '../types/roles.enum.js';
 import {
   toMunicipalityResponse,
   toMunicipalityTechnicianResponse,
 } from '../utils/municipalities.mapper.js';
-import { Roles } from '../types/roles.enum.js';
+import { sanitizeResponse } from '../utils/sanitizeResponse.js';
 
 function isMunicipalityBodyValid(body: MunicipalityBody): boolean {
   if (!body?.name || !body?.region || !body?.geographicalBoundary) {
@@ -33,7 +34,9 @@ function isMunicipalityBodyValid(body: MunicipalityBody): boolean {
     minLatitude !== undefined &&
     minLongitude !== undefined &&
     maxLatitude !== undefined &&
-    maxLongitude !== undefined;
+    maxLongitude !== undefined &&
+    maxLatitude > minLatitude &&
+    maxLongitude > minLongitude;
 
   const dataSourcesAreValid =
     body.dataSources === undefined ||
@@ -54,9 +57,11 @@ export const insertMunicipality = async (
   try {
     if (!isMunicipalityBodyValid(request.body)) {
       await t!.rollback();
-      return reply
-        .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
-        .send({ error: 'Mandatory information is missing' });
+      return reply.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+        error: 'Error creating municipality',
+        details:
+          'Invalid request data. Please check required fields and data format.',
+      });
     }
 
     const { userInfo } = await authProvider.getUserInfo(
@@ -74,11 +79,10 @@ export const insertMunicipality = async (
     await t!.commit();
 
     return reply.status(HTTP_CONSTANTS.HTTP_STATUS_CREATED).send(response);
-  } catch (error) {
+  } catch {
     await t!.rollback();
-    return reply.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
+    return reply.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
       error: 'Error creating municipality',
-      details: error instanceof Error ? error.message : 'Unknown error',
     });
   }
 };
@@ -93,10 +97,10 @@ export const getAllMunicipalities = async (
     if (request.query.filters) {
       try {
         filters = JSON.parse(request.query.filters);
-      } catch (error) {
+      } catch {
         return reply.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
-          error: 'Invalid filters format',
-          details: error instanceof Error ? error.message : 'Unknown error',
+          error: 'Error Listing municipalities',
+          details: 'Invalid filters format',
         });
       }
     }
@@ -119,11 +123,12 @@ export const getAllMunicipalities = async (
       );
     }
 
-    return reply.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send(response);
-  } catch (error) {
-    return reply.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
+    return reply
+      .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
+      .send(sanitizeResponse(response));
+  } catch {
+    return reply.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
       error: 'Error fetching municipalities',
-      details: error instanceof Error ? error.message : 'Unknown error',
     });
   }
 };
@@ -145,7 +150,8 @@ export const getMunicipalityById = async (
 
     if (!municipality) {
       return reply.status(HTTP_CONSTANTS.HTTP_STATUS_NOT_FOUND).send({
-        error: 'Municipality not found',
+        error: 'Error fetching municipality',
+        details: 'Municipality not found',
       });
     }
 
@@ -161,11 +167,12 @@ export const getMunicipalityById = async (
       response = toMunicipalityResponse(municipality);
     }
 
-    return reply.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send(response);
-  } catch (error) {
-    return reply.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
+    return reply
+      .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
+      .send(sanitizeResponse(response));
+  } catch {
+    return reply.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
       error: 'Error fetching municipality',
-      details: error instanceof Error ? error.message : 'Unknown error',
     });
   }
 };
@@ -182,7 +189,8 @@ export const deleteMunicipalityById = async (
     if (!id) {
       await t!.rollback();
       return reply.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
-        error: 'ID is required',
+        error: 'Error deleting municipality',
+        details: 'ID is required',
       });
     }
 
@@ -194,19 +202,19 @@ export const deleteMunicipalityById = async (
 
     if (!municipality) {
       await t!.rollback();
-      return reply.status(HTTP_CONSTANTS.HTTP_STATUS_NOT_FOUND).send({
-        error: 'Municipality not found',
+      return reply.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+        error: 'Error deleting municipality',
+        details: 'Municipality not found',
       });
     }
 
     await t!.commit();
 
     return reply.status(HTTP_CONSTANTS.HTTP_STATUS_NO_CONTENT).send();
-  } catch (error) {
+  } catch {
     await t!.rollback();
-    return reply.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
+    return reply.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
       error: 'Error deleting municipality',
-      details: error instanceof Error ? error.message : 'Unknown error',
     });
   }
 };
@@ -226,15 +234,17 @@ export const updateMunicipalityById = async (
     if (!id) {
       await t!.rollback();
       return reply.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
-        error: 'ID is required',
+        error: 'Error updating municipality',
+        details: 'ID is required',
       });
     }
 
     if (!isMunicipalityBodyValid(request.body)) {
       await t!.rollback();
-      return reply
-        .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
-        .send({ error: 'Mandatory information is missing' });
+      return reply.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+        error: 'Error updating municipality',
+        details: 'Invalid request body',
+      });
     }
 
     const { userInfo } = await authProvider.getUserInfo(
@@ -250,8 +260,9 @@ export const updateMunicipalityById = async (
 
     if (!municipality) {
       await t!.rollback();
-      return reply.status(HTTP_CONSTANTS.HTTP_STATUS_NOT_FOUND).send({
-        error: 'Municipality not found',
+      return reply.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+        error: 'Error updating municipality',
+        details: 'Municipality not found',
       });
     }
 
@@ -260,11 +271,10 @@ export const updateMunicipalityById = async (
     await t!.commit();
 
     return reply.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send(response);
-  } catch (error) {
+  } catch {
     await t!.rollback();
-    return reply.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
+    return reply.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
       error: 'Error updating municipality',
-      details: error instanceof Error ? error.message : 'Unknown error',
     });
   }
 };
@@ -278,7 +288,8 @@ export const getMunicipalityByName = async (
 
     if (!name) {
       return reply.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
-        error: 'Name is required',
+        error: 'Error fetching municipality by name',
+        details: 'Name is required',
       });
     }
 
@@ -287,10 +298,9 @@ export const getMunicipalityByName = async (
     return reply
       .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
       .send(municipality ? [municipality] : []);
-  } catch (error) {
-    return reply.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
+  } catch {
+    return reply.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
       error: 'Error fetching municipality by name',
-      details: error instanceof Error ? error.message : 'Unknown error',
     });
   }
 };

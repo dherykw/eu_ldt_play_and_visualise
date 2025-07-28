@@ -1,12 +1,11 @@
 import type { FastifyReply, FastifyRequest } from 'fastify';
+import { constants as HTTP_CONSTANTS } from 'http2';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { CookiesController } from '../../../src/controllers/cookies.controller';
-import { CookiesService } from '../../../src/services/cookies.service';
+import { findAllCookies } from '../../../src/controllers/cookies.controller';
+import { findCookiesService } from '../../../src/services/cookies.service';
 
 vi.mock('../../../src/services/cookies.service', () => ({
-  CookiesService: {
-    getCookies: vi.fn(),
-  },
+  findCookiesService: vi.fn(),
 }));
 
 const mockReply = {
@@ -21,32 +20,97 @@ describe('CookiesController', () => {
     vi.clearAllMocks();
   });
 
-  describe('getCookies', () => {
+  describe('findAllCookies', () => {
     it('should return cookies successfully with status 200', async () => {
-      const mockCookies = [{ id: 1, name: 'Chocolate Chip' }];
-      CookiesService.getCookies.mockResolvedValue(mockCookies);
+      const mockCookies = [
+        { id: '1', name: 'Cookie 1', content: 'Content 1' },
+        { id: '2', name: 'Cookie 2', content: 'Content 2' },
+      ] as any;
+      vi.mocked(findCookiesService).mockResolvedValue(mockCookies);
 
-      await CookiesController.getCookies(mockRequest, mockReply);
+      await findAllCookies(mockRequest, mockReply);
 
-      expect(CookiesService.getCookies).toHaveBeenCalled();
-      expect(mockReply.status).toHaveBeenCalledWith(200);
+      expect(findCookiesService).toHaveBeenCalled();
+      expect(mockReply.status).toHaveBeenCalledWith(
+        HTTP_CONSTANTS.HTTP_STATUS_OK
+      );
+      expect(mockReply.send).toHaveBeenCalledWith(mockCookies);
+    });
+
+    it('should handle database connection errors and return status 400', async () => {
+      const connectionError = new Error('Connection refused to database');
+      vi.mocked(findCookiesService).mockRejectedValue(connectionError);
+
+      await findAllCookies(mockRequest, mockReply);
+
+      expect(findCookiesService).toHaveBeenCalled();
+      expect(mockReply.status).toHaveBeenCalledWith(
+        HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
+      );
       expect(mockReply.send).toHaveBeenCalledWith({
-        message: 'Cookies retrieved successfully',
-        data: mockCookies,
+        error: 'Error finding cookies',
       });
     });
 
-    it('should handle errors and return status 400', async () => {
-      const error = new Error('Failed to fetch cookies');
-      CookiesService.getCookies.mockRejectedValue(error);
+    it('should handle timeout errors and return status 400', async () => {
+      const timeoutError = new Error('Query timeout exceeded');
+      vi.mocked(findCookiesService).mockRejectedValue(timeoutError);
 
-      await CookiesController.getCookies(mockRequest, mockReply);
+      await findAllCookies(mockRequest, mockReply);
 
-      expect(CookiesService.getCookies).toHaveBeenCalled();
-      expect(mockReply.status).toHaveBeenCalledWith(400);
+      expect(findCookiesService).toHaveBeenCalled();
+      expect(mockReply.status).toHaveBeenCalledWith(
+        HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
+      );
       expect(mockReply.send).toHaveBeenCalledWith({
-        message: 'Unexpected Error',
-        err: error,
+        error: 'Error finding cookies',
+      });
+    });
+
+    it('should handle Sequelize validation errors and return status 400', async () => {
+      const validationError = new Error(
+        'SequelizeValidationError: Invalid data'
+      );
+      vi.mocked(findCookiesService).mockRejectedValue(validationError);
+
+      await findAllCookies(mockRequest, mockReply);
+
+      expect(findCookiesService).toHaveBeenCalled();
+      expect(mockReply.status).toHaveBeenCalledWith(
+        HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
+      );
+      expect(mockReply.send).toHaveBeenCalledWith({
+        error: 'Error finding cookies',
+      });
+    });
+
+    it('should handle unknown errors and return status 400', async () => {
+      const unknownError = new Error('Some unexpected error');
+      vi.mocked(findCookiesService).mockRejectedValue(unknownError);
+
+      await findAllCookies(mockRequest, mockReply);
+
+      expect(findCookiesService).toHaveBeenCalled();
+      expect(mockReply.status).toHaveBeenCalledWith(
+        HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
+      );
+      expect(mockReply.send).toHaveBeenCalledWith({
+        error: 'Error finding cookies',
+      });
+    });
+
+    it('should handle non-Error objects and return status 400', async () => {
+      const nonErrorObject = 'String error';
+      vi.mocked(findCookiesService).mockRejectedValue(nonErrorObject);
+
+      await findAllCookies(mockRequest, mockReply);
+
+      expect(findCookiesService).toHaveBeenCalled();
+      expect(mockReply.status).toHaveBeenCalledWith(
+        HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
+      );
+      expect(mockReply.send).toHaveBeenCalledWith({
+        error: 'Error finding cookies',
       });
     });
   });

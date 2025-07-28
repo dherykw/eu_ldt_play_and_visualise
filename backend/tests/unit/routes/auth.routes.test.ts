@@ -1,7 +1,7 @@
 import Fastify from 'fastify';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
-import { authRoutes } from '../../../src/routes/auth.routes';
 import { authProvider } from '../../../src/providers/provider-resolver';
+import { authRoutes } from '../../../src/routes/auth.routes';
 
 describe('authRoutes', () => {
   let server: ReturnType<typeof Fastify>;
@@ -90,7 +90,7 @@ describe('authRoutes', () => {
 
     expect(response.statusCode).toBe(500);
     expect(response.json()).toEqual({
-      error: 'Failed to fetch user info',
+      error: 'Internal Server Error',
       detail: 'Provider error',
     });
   });
@@ -236,15 +236,33 @@ describe('authRoutes', () => {
     expect(authProvider.logout).toHaveBeenCalledWith('valid_id_token');
   });
 
-  test('POST /auth/logout returns 400 if ID token is missing', async () => {
+  test('POST /auth/logout returns 401 if ID token is missing', async () => {
     const response = await server.inject({
       method: 'POST',
       url: '/auth/logout',
     });
 
-    expect(response.statusCode).toBe(400);
+    expect(response.statusCode).toBe(401);
     expect(response.json()).toEqual({
       error: 'ID token is missing, cannot log out',
+    });
+  });
+
+  test('POST /auth/logout returns 401 on authProvider.logout error', async () => {
+    vi.spyOn(authProvider, 'logout').mockRejectedValue(
+      new Error('Failed to logout')
+    );
+
+    const response = await server.inject({
+      method: 'POST',
+      url: '/auth/logout',
+      cookies: { id_token: 'invalid_id_token' },
+    });
+
+    expect(response.statusCode).toBe(401);
+    expect(response.json()).toEqual({
+      error: 'Failed to logout',
+      detail: 'Failed to logout',
     });
   });
 
@@ -261,7 +279,7 @@ describe('authRoutes', () => {
 
     expect(response.statusCode).toBe(500);
     expect(response.json()).toEqual({
-      error: 'Failed to log out',
+      error: 'Internal Server Error',
       detail: 'Logout error',
     });
   });

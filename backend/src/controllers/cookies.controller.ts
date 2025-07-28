@@ -1,17 +1,18 @@
-import Cookie from '@models/cookie.model';
-import { CookiesService } from '@services/cookies.service.js';
+import Cookie from '@models/cookie.model.js';
+import { findCookiesService } from '@services/cookies.service.js';
 import { FastifyReply, FastifyRequest } from 'fastify';
+import { constants as HTTP_CONSTANTS } from 'http2';
 
-export class CookiesController {
-  static async getCookies(request: FastifyRequest, reply: FastifyReply) {
-    try {
-      const cookies: Cookie[] = await CookiesService.getCookies();
-      return reply.status(200).send({
-        message: 'Cookies retrieved successfully',
-        data: cookies,
-      });
-    } catch (err) {
-      return reply.status(400).send({ message: 'Unexpected Error', err });
-    }
+export const findAllCookies = async (
+  request: FastifyRequest,
+  reply: FastifyReply
+): Promise<Cookie[]> => {
+  try {
+    const cookies: Cookie[] = await findCookiesService();
+    return reply.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send(cookies);
+  } catch {
+    return reply.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+      error: 'Error finding cookies',
+    });
   }
-}
+};

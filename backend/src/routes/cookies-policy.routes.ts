@@ -1,24 +1,35 @@
 import { FastifyInstance } from 'fastify';
-import { CookiesPolicyController } from '../controllers/cookies-policy.controller.js';
+import {
+  createUserCookiesPolicy,
+  findCookiePolicyByUserId,
+} from '../controllers/cookies-policy.controller.js';
 import {
   CreateUserCookiesPolicySchema,
   GetUserCookiesPolicySchema,
-} from '../validation/cookies-policy.schema.js';
+} from '../schemas/cookies-policy.schema.js';
+import { CookiePolicyRoute } from '../types/cookie.types.js';
+import { Roles } from '../types/roles.enum.js';
 
 export async function CookiesPolicyRoutes(server: FastifyInstance) {
-  server.post(
-    '/users/cookiePolicy',
+  server.post<CookiePolicyRoute>(
+    '/cookies/cookiePolicy',
     {
+      preHandler: [
+        server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN, Roles.USER]),
+      ],
       schema: CreateUserCookiesPolicySchema,
     },
-    CookiesPolicyController.createUserCookiesPolicy
+    createUserCookiesPolicy
   );
 
-  server.get(
-    '/users/cookiePolicy/:userId',
+  server.get<CookiePolicyRoute>(
+    '/cookies/cookiePolicy/:userId',
     {
+      // preHandler: [
+      //   server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN, Roles.USER]),
+      // ],
       schema: GetUserCookiesPolicySchema,
     },
-    CookiesPolicyController.getUserCookiesPolicy
+    findCookiePolicyByUserId
   );
 }

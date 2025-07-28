@@ -1,8 +1,9 @@
 /* eslint-disable react/jsx-wrap-multilines */
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useContext, useEffect, useState, useRef } from 'react';
 import { SubmitHandler, useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import '../../../assets/styles/components.scss';
+import { MapRef } from 'react-map-gl/maplibre';
 import { FormComponentRenderProps } from '../../../components/Forms/FormManager';
 import { ApiServiceContext } from '../../../context/ApiServiceContext';
 import { useValidateUnique } from '../../../hooks/useValidateUnique';
@@ -18,12 +19,14 @@ interface MapsFormProps {
   onSubmit: SubmitHandler<MapsFormData>;
   onChange?: (formData: MapsFormData) => void;
 }
+interface CapturePromiseRefType {
+  resolve: (imageData: string | null) => void;
+  reject: (error: string) => void;
+}
 
 const URL_API_STYLES = 'https://tiles.openfreemap.org/styles/';
 
 function MapsForm({ initialData, onSubmit, onChange }: MapsFormProps): React.ReactElement {
-  // const mapStyle = 'https://tiles.openfreemap.org/styles/positron';
-
   const { t } = useTranslation();
   const TRANSLATION_PREFIX = 'domains.maps';
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
@@ -33,6 +36,11 @@ function MapsForm({ initialData, onSubmit, onChange }: MapsFormProps): React.Rea
   });
   const apiService: IApiService = useContext(ApiServiceContext)!;
   const isEditContext: boolean = !!initialData && 'name' in initialData;
+
+  const [captureTrigger, setCaptureTrigger] = useState(false);
+  const mapRef = useRef<MapRef | null>(null);
+
+  const capturePromiseRef = useRef<CapturePromiseRefType | null>(null);
 
   const { validator } = useValidateUnique<MapsModel>({
     apiService,
@@ -47,7 +55,7 @@ function MapsForm({ initialData, onSubmit, onChange }: MapsFormProps): React.Rea
     defaultValues: {
       name: initialData?.name || '',
       description: initialData?.description || '',
-      data: initialData?.data || '',
+      map_image: initialData?.map_image || '',
       scope: initialData?.scope || 'PRIVATE',
       style: initialData?.style || 'liberty',
       layers: [],
@@ -78,6 +86,18 @@ function MapsForm({ initialData, onSubmit, onChange }: MapsFormProps): React.Rea
 
   const mapStyle = `${URL_API_STYLES}${currentStyle || 'liberty'}`;
 
+  const handleMapCaptured = (imageData: string | null, error?: string) => {
+    if (capturePromiseRef.current) {
+      if (imageData) {
+        capturePromiseRef.current.resolve(imageData);
+      } else if (error) {
+        capturePromiseRef.current.reject(error);
+      }
+      capturePromiseRef.current = null;
+      setCaptureTrigger(false);
+    }
+  };
+
   useEffect(() => {
     const subscription = watch((value) => {
       if (onChange) {
@@ -91,7 +111,7 @@ function MapsForm({ initialData, onSubmit, onChange }: MapsFormProps): React.Rea
     reset({
       name: initialData?.name || '',
       description: initialData?.description || '',
-      data: initialData?.data || '',
+      map_image: initialData?.map_image || '',
       scope: initialData?.scope || 'PRIVATE',
       style: initialData?.style || 'liberty',
       layers: initialData?.layers || [],
@@ -99,8 +119,17 @@ function MapsForm({ initialData, onSubmit, onChange }: MapsFormProps): React.Rea
     });
   }, [initialData, reset]);
 
-  const handleActualSubmit: SubmitHandler<MapsFormData> = (data) => {
-    onSubmit(data);
+  const handleActualSubmit: SubmitHandler<MapsFormData> = async (formData) => {
+    setCaptureTrigger(true);
+    const imageData = await new Promise<string | null>((resolve, reject) => {
+      capturePromiseRef.current = { resolve, reject };
+    });
+
+    const updatedFormData = { ...formData };
+    if (imageData) {
+      updatedFormData.map_image = imageData;
+    }
+    onSubmit(updatedFormData);
   };
 
   return (
@@ -122,7 +151,15 @@ function MapsForm({ initialData, onSubmit, onChange }: MapsFormProps): React.Rea
           onOpenSidebar={() => setIsSidebarOpen(true)}
         />
       }
-      visualizationContent={<MapsFormVisualization id={initialData?.id} mapStyle={mapStyle} />}
+      visualizationContent={
+        <MapsFormVisualization
+          id={initialData?.id}
+          mapStyle={mapStyle}
+          mapRef={mapRef}
+          shouldCapture={captureTrigger}
+          onMapCaptured={handleMapCaptured}
+        />
+      }
     />
   );
 }
@@ -132,7 +169,7 @@ MapsForm.defaultProps = {
     name: '',
     scope: 'PRIVATE',
     description: '',
-    data: '',
+    map_image: '',
     style: 'liberty',
     layers: [],
     plots: [],

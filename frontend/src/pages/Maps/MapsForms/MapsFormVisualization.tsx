@@ -1,5 +1,6 @@
 import Box from '@mui/material/Box';
 import 'maplibre-gl/dist/maplibre-gl.css';
+import { MapRef } from 'react-map-gl/maplibre';
 import MapController from '../../../components/Maps/MapController';
 import type { MapInitialViewState } from '../../../components/Maps/maps.interfaces';
 import MapView from '../../../components/Maps/MapView';
@@ -8,9 +9,18 @@ import { useApiService } from '../../../context/ApiServiceContext';
 interface MapsFormVisualizationProps {
   id: string | undefined;
   mapStyle: string;
+  mapRef: React.RefObject<MapRef | null>;
+  shouldCapture: boolean;
+  onMapCaptured: (imageData: string | null, error?: string) => void;
 }
 
-function MapsFormVisualization({ id, mapStyle }: MapsFormVisualizationProps) {
+function MapsFormVisualization({
+  id,
+  mapStyle,
+  mapRef,
+  shouldCapture,
+  onMapCaptured,
+}: MapsFormVisualizationProps) {
   const apiService = useApiService();
   const initialViewState: MapInitialViewState = {
     longitude: -3.7,
@@ -47,6 +57,9 @@ function MapsFormVisualization({ id, mapStyle }: MapsFormVisualizationProps) {
         style={style}
         maxPitch={0}
         MapViewComponent={MapView}
+        mapRef={mapRef}
+        shouldCapture={shouldCapture}
+        onMapCaptured={onMapCaptured}
       />
     </Box>
   );

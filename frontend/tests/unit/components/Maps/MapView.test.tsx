@@ -1,41 +1,78 @@
 import { render, screen } from '@testing-library/react';
-import { MapProps, SourceProps, LayerProps } from 'react-map-gl/maplibre';
-import { ReactNode } from 'react';
+import { MapProps, SourceProps, LayerProps, MapRef } from 'react-map-gl/maplibre';
+import { ReactNode, RefObject } from 'react';
+import type { Map as MaplibreMap } from 'maplibre-gl';
 import MapView, {
   mapGenericSourceToSourceProps,
   mapGenericLayerToLayerProps,
 } from '../../../../src/components/Maps/MapView';
 import { LayerConfig, SourceConfig } from '../../../../src/components/Maps/maps.interfaces';
 
+// Mock Maplibre Map instance
+const mockMapInstance = {
+  loaded: jest.fn(() => true),
+  isMoving: jest.fn(() => false),
+  isZooming: jest.fn(() => false),
+  isRotating: jest.fn(() => false),
+  once: jest.fn((_event, callback) => callback()),
+  getCanvas: jest.fn(() => ({
+    toDataURL: jest.fn(() => 'data:image/png;base64,mockImageData'),
+  })),
+};
+
+// Mock MapRef object
+const mockMapRef = {
+  current: {
+    getMap: jest.fn(() => mockMapInstance as unknown as MaplibreMap),
+  },
+} as unknown as RefObject<MapRef>;
+
 // mock prop interfaces
 interface MockMapComponentProps
   extends Pick<MapProps, 'initialViewState' | 'mapStyle' | 'maxPitch' | 'style'> {
   children: ReactNode;
+  ref?: RefObject<MapRef>; // eslint-disable-line react/require-default-props
 }
 
 interface MockSourceComponentProps {
   id: string;
-  children: ReactNode;
+  children?: ReactNode; // eslint-disable-line react/require-default-props
 }
 
 interface MockLayerComponentProps {
   id: string;
-  children: ReactNode;
+  children?: ReactNode; // eslint-disable-line react/require-default-props
 }
 
 // Mock the react-map-gl/maplibre components
 jest.mock('react-map-gl/maplibre', () => ({
   __esModule: true,
-  default: ({ children, style }: MockMapComponentProps) => (
-    <div data-testid="mock-map" style={style}>
-      {children}
-    </div>
-  ),
-  Map: ({ children, style }: MockMapComponentProps) => (
-    <div data-testid="mock-map" style={style}>
-      {children}
-    </div>
-  ),
+  default: ({ children, style, ref }: MockMapComponentProps) => {
+    if (ref) {
+      // eslint-disable-next-line no-param-reassign
+      (ref as RefObject<MapRef>).current = {
+        getMap: () => mockMapInstance as unknown as MaplibreMap,
+      } as MapRef;
+    }
+    return (
+      <div data-testid="mock-map" style={style}>
+        {children}
+      </div>
+    );
+  },
+  Map: ({ children, style, ref }: MockMapComponentProps) => {
+    if (ref) {
+      // eslint-disable-next-line no-param-reassign
+      (ref as RefObject<MapRef>).current = {
+        getMap: () => mockMapInstance as unknown as MaplibreMap,
+      } as MapRef;
+    }
+    return (
+      <div data-testid="mock-map" style={style}>
+        {children}
+      </div>
+    );
+  },
   Source: ({ id, children }: MockSourceComponentProps) => (
     <div data-testid={`mock-source-${id}`}>{children}</div>
   ),
@@ -210,6 +247,17 @@ describe('MapView', () => {
   };
   const mockMapStyle = 'http://test.tld/mock-style';
   const mockStyle = { width: '100%', height: '100%' };
+  const mockOnMapCaptured = jest.fn();
+
+  beforeEach(() => {
+    mockMapInstance.loaded.mockClear();
+    mockMapInstance.isMoving.mockClear();
+    mockMapInstance.isZooming.mockClear();
+    mockMapInstance.isRotating.mockClear();
+    mockMapInstance.once.mockClear();
+    mockMapInstance.getCanvas().toDataURL.mockClear();
+    mockOnMapCaptured.mockClear();
+  });
 
   it('should render the Map component with correct props', () => {
     render(
@@ -219,6 +267,9 @@ describe('MapView', () => {
         initialViewState={mockInitialViewState}
         mapStyle={mockMapStyle}
         style={mockStyle}
+        mapRef={mockMapRef}
+        shouldCapture={false}
+        onMapCaptured={mockOnMapCaptured}
       />,
     );
     expect(screen.getByTestId('mock-map')).toBeInTheDocument();
@@ -238,6 +289,9 @@ describe('MapView', () => {
         initialViewState={mockInitialViewState}
         mapStyle={mockMapStyle}
         style={mockStyle}
+        mapRef={mockMapRef}
+        shouldCapture={false}
+        onMapCaptured={mockOnMapCaptured}
       />,
     );
     expect(screen.getByTestId('mock-source-source1')).toBeInTheDocument();
@@ -256,6 +310,9 @@ describe('MapView', () => {
         initialViewState={mockInitialViewState}
         mapStyle={mockMapStyle}
         style={mockStyle}
+        mapRef={mockMapRef}
+        shouldCapture={false}
+        onMapCaptured={mockOnMapCaptured}
       />,
     );
     expect(screen.getByTestId('mock-layer-layer1')).toBeInTheDocument();
@@ -270,6 +327,9 @@ describe('MapView', () => {
         initialViewState={mockInitialViewState}
         mapStyle={mockMapStyle}
         style={mockStyle}
+        mapRef={mockMapRef}
+        shouldCapture={false}
+        onMapCaptured={mockOnMapCaptured}
       />,
     );
     expect(screen.getByTestId('mock-navigation-control')).toBeInTheDocument();
@@ -283,6 +343,9 @@ describe('MapView', () => {
         initialViewState={mockInitialViewState}
         mapStyle={mockMapStyle}
         style={mockStyle}
+        mapRef={mockMapRef}
+        shouldCapture={false}
+        onMapCaptured={mockOnMapCaptured}
       />,
     );
     expect(screen.queryByTestId(/mock-source-/)).not.toBeInTheDocument();

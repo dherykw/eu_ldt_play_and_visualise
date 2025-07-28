@@ -36,6 +36,8 @@ describe('MapController', () => {
     id: undefined,
   };
 
+  const mockMapRef = { current: null }; // Mock a ref object
+
   beforeEach(() => {
     jest.clearAllMocks();
     jest.useFakeTimers();
@@ -73,6 +75,9 @@ describe('MapController', () => {
           style={defaultProps.style}
           id="test-id"
           MapViewComponent={MockMapView}
+          mapRef={mockMapRef}
+          shouldCapture={false}
+          onMapCaptured={jest.fn()}
         />,
       );
       jest.runOnlyPendingTimers();
@@ -106,6 +111,9 @@ describe('MapController', () => {
           style={defaultProps.style}
           id={undefined}
           MapViewComponent={MockMapView}
+          mapRef={mockMapRef}
+          shouldCapture={false}
+          onMapCaptured={jest.fn()}
         />,
       );
       jest.runOnlyPendingTimers();
@@ -142,6 +150,9 @@ describe('MapController', () => {
           style={defaultProps.style}
           id="test-id"
           MapViewComponent={MockMapView}
+          mapRef={mockMapRef}
+          shouldCapture={false}
+          onMapCaptured={jest.fn()}
         />,
       );
       jest.runOnlyPendingTimers();

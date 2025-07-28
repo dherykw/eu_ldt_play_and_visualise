@@ -1,4 +1,5 @@
-import { useState, useEffect, CSSProperties } from 'react';
+import React, { useState, useEffect, CSSProperties } from 'react';
+import { MapRef } from 'react-map-gl/maplibre';
 import { MapInitialViewState } from './maps.interfaces';
 import type { MapViewProps } from './MapView';
 import { MapDataResponse } from '../../models/map.model';
@@ -13,6 +14,9 @@ interface MapControllerProps {
   maxPitch?: number;
   id: string | undefined;
   MapViewComponent: React.ComponentType<MapViewProps>;
+  mapRef: React.RefObject<MapRef | null>;
+  shouldCapture: boolean;
+  onMapCaptured: (imageData: string | null, error?: string) => void;
 }
 
 const API_MAPS = 'maps';
@@ -25,6 +29,9 @@ function MapController({
   maxPitch,
   id,
   MapViewComponent,
+  mapRef,
+  shouldCapture,
+  onMapCaptured,
 }: MapControllerProps): React.ReactElement {
   const { config } = useAppConfig();
   const [mapSources, setMapSources] = useState<{ id: string; type: string; url: string }[]>([]);
@@ -67,6 +74,9 @@ function MapController({
         mapStyle={mapStyle}
         style={style}
         maxPitch={maxPitch}
+        mapRef={mapRef}
+        shouldCapture={shouldCapture}
+        onMapCaptured={onMapCaptured}
       />
       {mapDataError && <p>{String(mapDataError)}</p>}
     </>

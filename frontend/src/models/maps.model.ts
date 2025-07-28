@@ -33,7 +33,7 @@ export interface MapsFormData {
   scope: MapScope;
   style: MapStyle;
   description: string;
-  data: string;
+  map_image: string;
   layers: MapLayersPlots[];
   plots: MapLayersPlots[];
 }

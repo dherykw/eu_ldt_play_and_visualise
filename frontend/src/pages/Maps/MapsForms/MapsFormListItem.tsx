@@ -13,6 +13,7 @@ interface MapsFormListItemProps {
   onToggle: () => void;
   onAdd?: () => void;
   onMenuClick?: () => void;
+  form?: React.ReactNode;
 }
 
 function MapsFormListItem({
@@ -23,6 +24,7 @@ function MapsFormListItem({
   onToggle,
   onAdd,
   onMenuClick,
+  form,
 }: MapsFormListItemProps): React.ReactElement {
   return (
     <Accordion
@@ -98,6 +100,7 @@ function MapsFormListItem({
         </Box>
       </AccordionSummary>
       <Box sx={{ borderRadius: 2, backgroundColor: '#f9f9f9', padding: 1 }}>
+        {form && <Box sx={{ mb: 2 }}>{form}</Box>}
         <Box>
           {items.map((item) => (
             <MapsFormItem
@@ -119,6 +122,7 @@ function MapsFormListItem({
 MapsFormListItem.defaultProps = {
   onAdd: undefined,
   onMenuClick: undefined,
+  form: undefined,
 };
 
 export default MapsFormListItem;

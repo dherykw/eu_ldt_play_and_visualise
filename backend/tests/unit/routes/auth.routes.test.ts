@@ -88,7 +88,7 @@ describe('authRoutes', () => {
 
     expect(response.statusCode).toBe(500);
     expect(response.json()).toEqual({
-      error: 'Failed to fetch user info',
+      error: 'Internal Server Error',
       detail: 'Provider error',
     });
   });
@@ -293,7 +293,7 @@ describe('authRoutes', () => {
       url: '/auth/logout',
     });
 
-    expect(response.statusCode).toBe(400);
+    expect(response.statusCode).toBe(401);
     expect(response.json()).toEqual({
       error: 'ID token is missing, cannot log out',
     });
@@ -312,7 +312,7 @@ describe('authRoutes', () => {
 
     expect(response.statusCode).toBe(500);
     expect(response.json()).toEqual({
-      error: 'Failed to log out',
+      error: 'Internal Server Error',
       detail: 'Logout error',
     });
   });

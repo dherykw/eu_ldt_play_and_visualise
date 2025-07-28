@@ -16,7 +16,6 @@ import {
   REFRESH_TOKEN_MOCK,
 } from '../../constants';
 
-// Mock authProvider
 vi.mock('../../../src/providers/provider-resolver', () => ({
   authProvider: {
     getUserInfo: vi.fn(),
@@ -103,7 +102,8 @@ describe('Auth Controller', () => {
 
       expect(mockReply.code).toHaveBeenCalledWith(500);
       expect(mockReply.send).toHaveBeenCalledWith({
-        error: 'Failed to fetch user info',
+        error: 'Internal Server Error',
+        message: 'An unexpected error occurred while retrieving user info',
         detail: 'Provider error',
       });
     });
@@ -452,12 +452,12 @@ describe('Auth Controller', () => {
       });
     });
 
-    test('should return 400 when ID token is missing', async () => {
+    test('should return 401 when ID token is missing', async () => {
       mockRequest.cookies = {};
 
       await logout(mockRequest as FastifyRequest, mockReply as FastifyReply);
 
-      expect(mockReply.status).toHaveBeenCalledWith(400);
+      expect(mockReply.status).toHaveBeenCalledWith(401);
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'ID token is missing, cannot log out',
       });
@@ -471,9 +471,10 @@ describe('Auth Controller', () => {
 
       await logout(mockRequest as FastifyRequest, mockReply as FastifyReply);
 
-      expect(mockReply.status).toHaveBeenCalledWith(500);
+      expect(mockReply.code).toHaveBeenCalledWith(500);
       expect(mockReply.send).toHaveBeenCalledWith({
-        error: 'Failed to log out',
+        error: 'Internal Server Error',
+        message: 'An unexpected error occurred while logging out',
         detail: 'Logout error',
       });
     });

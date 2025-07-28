@@ -12,16 +12,26 @@ import MapsFormGeneral from './MapsFormGeneral';
 import MapsFormLayout from './MapsFormLayout';
 import MapsFormToolbar from './MapsFormToolbar';
 import MapsFormVisualization from './MapsFormVisualization';
+import MapsFormLayer from './MapsFormLayer';
+import MapsFormPlot from './MapsFormPlot';
 
 interface MapsFormProps {
   initialData?: Partial<MapsFormData>;
   onSubmit: SubmitHandler<MapsFormData>;
+  onCancel: () => void;
+  isLoading: boolean;
   onChange?: (formData: MapsFormData) => void;
 }
 
 const URL_API_STYLES = 'https://tiles.openfreemap.org/styles/';
 
-function MapsForm({ initialData, onSubmit, onChange }: MapsFormProps): React.ReactElement {
+function MapsForm({
+  initialData,
+  onSubmit,
+  onCancel,
+  isLoading,
+  onChange,
+}: MapsFormProps): React.ReactElement {
   // const mapStyle = 'https://tiles.openfreemap.org/styles/positron';
 
   const { t } = useTranslation();
@@ -34,7 +44,7 @@ function MapsForm({ initialData, onSubmit, onChange }: MapsFormProps): React.Rea
   const apiService: IApiService = useContext(ApiServiceContext)!;
   const isEditContext: boolean = !!initialData && 'name' in initialData;
 
-  const { validator } = useValidateUnique<MapsModel>({
+  const { validator, isValidating } = useValidateUnique<MapsModel>({
     apiService,
     resourceName: 'maps',
     fieldName: 'name',
@@ -42,7 +52,13 @@ function MapsForm({ initialData, onSubmit, onChange }: MapsFormProps): React.Rea
     isEditContext,
   });
 
-  const { control, handleSubmit, reset, watch } = useForm<MapsFormData>({
+  const {
+    control,
+    handleSubmit,
+    reset,
+    watch,
+    formState: { isSubmitting, dirtyFields },
+  } = useForm<MapsFormData>({
     mode: 'onBlur',
     defaultValues: {
       name: initialData?.name || '',
@@ -78,6 +94,10 @@ function MapsForm({ initialData, onSubmit, onChange }: MapsFormProps): React.Rea
 
   const mapStyle = `${URL_API_STYLES}${currentStyle || 'liberty'}`;
 
+  const [showLayerForm, setShowLayerForm] = useState(false);
+
+  const [showPlotForm, setShowPlotForm] = useState(false);
+
   useEffect(() => {
     const subscription = watch((value) => {
       if (onChange) {
@@ -99,31 +119,45 @@ function MapsForm({ initialData, onSubmit, onChange }: MapsFormProps): React.Rea
     });
   }, [initialData, reset]);
 
-  const handleActualSubmit: SubmitHandler<MapsFormData> = (data) => {
-    onSubmit(data);
-  };
+  const layerForm = showLayerForm ? (
+    <MapsFormLayer onCancel={() => setShowLayerForm(false)} />
+  ) : null;
+
+  const plotForm = showPlotForm ? <MapsFormPlot onCancel={() => setShowPlotForm(false)} /> : null;
+
+  const actualIsSubmitting: boolean = isSubmitting || isLoading;
+  const isDisabledByEditState: boolean = isEditContext && !Object.keys(dirtyFields).length;
+  const isSubmitDisabled: boolean = actualIsSubmitting || isDisabledByEditState || isValidating;
 
   return (
-    <MapsFormLayout
-      isSidebarOpen={isSidebarOpen}
-      onCloseSidebar={() => setIsSidebarOpen(false)}
-      sidebarContent={
-        <MapsFormGeneral
-          control={control}
-          onSubmit={handleSubmit(handleActualSubmit)}
-          validateName={validateName}
-          expandedSections={expandedSections}
-          onToggleSection={toggleSection}
-        />
-      }
-      toolbarContent={
-        <MapsFormToolbar
-          isSidebarOpen={isSidebarOpen}
-          onOpenSidebar={() => setIsSidebarOpen(true)}
-        />
-      }
-      visualizationContent={<MapsFormVisualization id={initialData?.id} mapStyle={mapStyle} />}
-    />
+    <form onSubmit={handleSubmit(onSubmit)}>
+      <MapsFormLayout
+        isSidebarOpen={isSidebarOpen}
+        onCloseSidebar={() => setIsSidebarOpen(false)}
+        sidebarContent={
+          <MapsFormGeneral
+            control={control}
+            validateName={validateName}
+            expandedSections={expandedSections}
+            onToggleSection={toggleSection}
+            onAddLayer={() => setShowLayerForm(true)}
+            onAddPlot={() => setShowPlotForm(true)}
+            layerForm={layerForm}
+            plotForm={plotForm}
+          />
+        }
+        toolbarContent={
+          <MapsFormToolbar
+            isSidebarOpen={isSidebarOpen}
+            onOpenSidebar={() => setIsSidebarOpen(true)}
+            onCancel={onCancel}
+            actualIsSubmitting={actualIsSubmitting}
+            isSubmitDisabled={isSubmitDisabled}
+          />
+        }
+        visualizationContent={<MapsFormVisualization id={initialData?.id} mapStyle={mapStyle} />}
+      />
+    </form>
   );
 }
 
@@ -143,9 +177,19 @@ MapsForm.defaultProps = {
 export function MapsFormAdapter({
   initialData,
   onSubmit,
+  onCancel,
+  isLoading,
   onChange,
 }: FormComponentRenderProps<MapsFormData>): React.ReactElement {
-  return <MapsForm initialData={initialData} onSubmit={onSubmit} onChange={onChange} />;
+  return (
+    <MapsForm
+      initialData={initialData}
+      onSubmit={onSubmit}
+      onCancel={onCancel}
+      isLoading={isLoading}
+      onChange={onChange}
+    />
+  );
 }
 
 export default MapsForm;

@@ -185,6 +185,104 @@ export function buildUpdateData(body: MapBody): Partial<Map> {
   return updateData;
 }
 
+async function syncDataLayers(
+  mapId: string,
+  layers: MapBody['layers'],
+  transaction: any,
+  currentLayers: any[]
+) {
+  const layerIds = layers.map((l) => l.id.trim());
+  const existing = await DataLayer.findAll({
+    where: { id: { [Op.in]: layerIds } },
+  });
+  const validIds = new Set(existing.map((e) => e.dataValues.id));
+  const invalid = layerIds.filter((id) => !validIds.has(id));
+  if (invalid.length > 0)
+    throw new Error(`Layers not found: ${invalid.join(',')}`);
+
+  const currentIds = new Set(currentLayers.map((l) => l.id));
+  const newIds = new Set(layerIds);
+
+  const toRemove = [...currentIds].filter((id) => !newIds.has(id));
+  if (layers.length === 0 || toRemove.length > 0) {
+    await MapDatalayer.destroy({
+      where: { map_id: mapId },
+      transaction,
+    });
+  }
+
+  await Promise.all(
+    layers.map(async (layer) => {
+      const updated = await MapDatalayer.update(
+        { configuration: layer.configuration },
+        {
+          where: { map_id: mapId, datalayer_id: layer.id.trim() },
+          transaction,
+        }
+      );
+
+      if (updated[0] === 0) {
+        await MapDatalayer.create(
+          {
+            map_id: mapId,
+            datalayer_id: layer.id.trim(),
+            configuration: layer.configuration,
+          },
+          { transaction }
+        );
+      }
+    })
+  );
+}
+
+async function syncPlots(
+  mapId: string,
+  plots: MapBody['plots'],
+  transaction: any,
+  currentPlots: any[]
+) {
+  const plotIds = plots.map((p) => p.id.trim());
+  const existing = await Plot.findAll({ where: { id: { [Op.in]: plotIds } } });
+  const validIds = new Set(existing.map((e) => e.dataValues.id));
+  const invalid = plotIds.filter((id) => !validIds.has(id));
+  if (invalid.length > 0)
+    throw new Error(`Plots not found: ${invalid.join(',')}`);
+
+  const currentIds = new Set(currentPlots.map((p) => p.id));
+  const newIds = new Set(plotIds);
+
+  const toRemove = [...currentIds].filter((id) => !newIds.has(id));
+  if (plots.length === 0 || toRemove.length > 0) {
+    await MapPlot.destroy({
+      where: { map_id: mapId },
+      transaction,
+    });
+  }
+
+  await Promise.all(
+    plots.map(async (plot) => {
+      const updated = await MapPlot.update(
+        { configuration: plot.configuration },
+        {
+          where: { map_id: mapId, plot_id: plot.id.trim() },
+          transaction,
+        }
+      );
+
+      if (updated[0] === 0) {
+        await MapPlot.create(
+          {
+            map_id: mapId,
+            plot_id: plot.id.trim(),
+            configuration: plot.configuration,
+          },
+          { transaction }
+        );
+      }
+    })
+  );
+}
+
 export async function updateMapService(
   mapId: string,
   body: MapBody,
@@ -198,13 +296,19 @@ export async function updateMapService(
     ],
   });
 
-  if (!map) {
-    throw new Error('Map not found');
-  }
+  if (!map) throw new Error('Map not found');
 
   try {
     const updateData = buildUpdateData(body);
     await map.update(updateData, { transaction });
+
+    if (body.layers) {
+      await syncDataLayers(mapId, body.layers, transaction, map.DataLayers);
+    }
+
+    if (body.plots) {
+      await syncPlots(mapId, body.plots, transaction, map.Plots);
+    }
 
     const MapWithRelations = await getMapByIdService(mapId);
     const relationConfigs: RelationConfig[] = [
@@ -228,6 +332,8 @@ export async function updateMapService(
     );
 
     await transaction.commit();
+
+    console.log('Map updated successfully', await getMapByIdService(mapId));
 
     return await getMapByIdService(mapId);
   } catch (err) {

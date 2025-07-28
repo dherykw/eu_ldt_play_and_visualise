@@ -80,7 +80,7 @@ function MapView({ sources, layers, initialViewState, mapStyle, style, maxPitch 
         // eslint-disable-next-line react/jsx-props-no-spreading
         <Layer key={layer.id} {...mapGenericLayerToLayerProps(layer)} />
       ))}
-      <NavigationControl visualizePitch showCompass showZoom />
+      <NavigationControl visualizePitch={false} showCompass={false} showZoom />
     </Map>
   );
 }

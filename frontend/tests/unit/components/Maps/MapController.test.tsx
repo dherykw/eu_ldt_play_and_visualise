@@ -1,6 +1,16 @@
 import { act, render, screen, waitFor } from '@testing-library/react';
 import MapController from '../../../../src/components/Maps/MapController';
 
+const mockConfig = {
+  apiBaseUrl: 'https://tests.tld',
+};
+
+jest.mock('../../../../src/hooks/useAppConfig', () => ({
+  useAppConfig: () => ({
+    config: mockConfig,
+  }),
+}));
+
 const MockMapView = jest.fn(({ sources, layers, initialViewState, mapStyle, style }) => (
   <div data-testid="mock-map-view">
     <div data-testid="mock-map-view-props">
@@ -28,6 +38,12 @@ describe('MapController', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
+    jest.useFakeTimers();
+  });
+
+  afterEach(() => {
+    jest.runOnlyPendingTimers();
+    jest.useRealTimers();
   });
 
   test('should call apiService.request and render MapViewComponent with fetched data when id is provided', async () => {
@@ -59,6 +75,7 @@ describe('MapController', () => {
           MapViewComponent={MockMapView}
         />,
       );
+      jest.runOnlyPendingTimers();
     });
 
     await waitFor(() => {
@@ -91,6 +108,7 @@ describe('MapController', () => {
           MapViewComponent={MockMapView}
         />,
       );
+      jest.runOnlyPendingTimers();
     });
 
     await waitFor(() => {
@@ -126,6 +144,7 @@ describe('MapController', () => {
           MapViewComponent={MockMapView}
         />,
       );
+      jest.runOnlyPendingTimers();
     });
 
     await waitFor(() => {

@@ -3,6 +3,7 @@ import { MapInitialViewState } from './maps.interfaces';
 import type { MapViewProps } from './MapView';
 import { MapDataResponse } from '../../models/map.model';
 import { IApiService } from '../../services/api/IApiService';
+import { useAppConfig } from '../../hooks/useAppConfig';
 
 interface MapControllerProps {
   apiService: IApiService;
@@ -15,7 +16,6 @@ interface MapControllerProps {
 }
 
 const API_MAPS = 'maps';
-const URL_API = 'http://localhost:3000/api'; // @WIP
 
 function MapController({
   apiService,
@@ -26,6 +26,7 @@ function MapController({
   id,
   MapViewComponent,
 }: MapControllerProps): React.ReactElement {
+  const { config } = useAppConfig();
   const [mapSources, setMapSources] = useState<{ id: string; type: string; url: string }[]>([]);
   const [isLoadingMapData, setIsLoadingMapData] = useState<boolean>(true);
   const [mapDataError, setMapDataError] = useState<Error | null>(null);
@@ -35,12 +36,12 @@ function MapController({
       setIsLoadingMapData(true);
       setMapDataError(null);
       try {
-        if (id) {
+        if (id && config) {
           const response = await apiService.request<MapDataResponse>(`${API_MAPS}/${id}`, 'GET');
           const sources = response.layers.map((layer) => ({
             id: layer.id,
             type: 'geojson',
-            url: `${URL_API}/dataLayers/${layer.id}/data`,
+            url: `${config.apiBaseUrl}/dataLayers/${layer.id}/data`,
           }));
           setMapSources(sources);
         } else {
@@ -54,7 +55,7 @@ function MapController({
     };
 
     fetchMapData();
-  }, [apiService, id]);
+  }, [apiService, id, config]);
 
   return (
     <>

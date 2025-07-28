@@ -20,7 +20,7 @@ function MapsFormVisualization({ id, mapStyle }: MapsFormVisualizationProps) {
     bearing: 0,
   };
 
-  const style = { width: '100%', height: '100%' };
+  const style = { width: '1024px', height: '768px' };
 
   return (
     <Box
@@ -30,6 +30,13 @@ function MapsFormVisualization({ id, mapStyle }: MapsFormVisualizationProps) {
         bottom: 0,
         left: 0,
         right: 0,
+        width: '100%',
+        height: '100%',
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        justifyContent: 'center',
+        overflow: 'auto',
       }}
     >
       <MapController
@@ -38,7 +45,7 @@ function MapsFormVisualization({ id, mapStyle }: MapsFormVisualizationProps) {
         initialViewState={initialViewState}
         mapStyle={mapStyle}
         style={style}
-        maxPitch={85}
+        maxPitch={0}
         MapViewComponent={MapView}
       />
     </Box>

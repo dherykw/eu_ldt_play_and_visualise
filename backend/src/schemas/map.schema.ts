@@ -18,7 +18,6 @@ export const errorResponseSchema = {
   properties: {
     error: { type: 'string' },
     details: { type: 'string' },
-    message: { type: 'string' },
   },
   required: ['error'],
 };
@@ -111,6 +110,10 @@ export const createMapSchema: FastifySchema = {
       style_url: {
         type: 'string',
         description: 'Style URL of the map',
+      },
+      map_image: {
+        type: 'string',
+        description: 'Image of the map',
       },
       layers: {
         type: 'array',

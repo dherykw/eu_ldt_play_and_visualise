@@ -22,6 +22,10 @@ import { insertAsset, updateAssetWithLineage } from './asset.service.js';
 export async function createMapService(body: MapBody, userId: string) {
   const transaction = await Map.sequelize!.transaction();
 
+  if (!body || !userId) {
+    throw new Error('Body and UserId are required');
+  }
+
   try {
     const map = await Map.create(
       {
@@ -30,6 +34,7 @@ export async function createMapService(body: MapBody, userId: string) {
         scope_type: body.scope,
         description: body.description,
         style_url: body.style_url,
+        map_image: body.map_image,
       },
       { transaction }
     );
@@ -44,6 +49,11 @@ export async function createMapService(body: MapBody, userId: string) {
       const validLayerIds = new Set(
         existingDataLayers.map((dl) => dl.dataValues.id)
       );
+
+      const invalidLayerIds = layerIds.filter((id) => !validLayerIds.has(id));
+      if (invalidLayerIds.length > 0) {
+        throw new Error('Layers not found');
+      }
 
       const mapDataLayerEntries = body.layers
         .filter((layer) => validLayerIds.has(layer.id.trim()))
@@ -65,7 +75,14 @@ export async function createMapService(body: MapBody, userId: string) {
         where: { id: { [Op.in]: plotIds } },
       });
 
-      const validPlotIds = new Set(existingPlots.map((plot) => plot.id));
+      const validPlotIds = new Set(
+        existingPlots.map((plot) => plot.dataValues.id)
+      );
+
+      const invalidPlotIds = plotIds.filter((id) => !validPlotIds.has(id));
+      if (invalidPlotIds.length > 0) {
+        throw new Error('Plots not found');
+      }
 
       const mapPlotEntries = body.plots
         .filter((plot) => validPlotIds.has(plot.id.trim()))
@@ -121,7 +138,7 @@ export async function createMapService(body: MapBody, userId: string) {
 
 export async function getMapByIdService(mapId: string) {
   if (!mapId) {
-    throw new Error('mapId is required');
+    throw new Error('MapId is required');
   }
 
   const map = (await Map.findByPk(mapId, {
@@ -163,6 +180,7 @@ export function buildUpdateData(body: MapBody): Partial<Map> {
   if (body.scope) updateData.scope_type = body.scope;
   if (body.description) updateData.description = body.description;
   if (body.style_url) updateData.style_url = body.style_url;
+  if (body.map_image) updateData.map_image = body.map_image;
 
   return updateData;
 }
@@ -181,12 +199,11 @@ export async function updateMapService(
   });
 
   if (!map) {
-    throw new Error('map not found');
+    throw new Error('Map not found');
   }
 
   try {
     const updateData = buildUpdateData(body);
-
     await map.update(updateData, { transaction });
 
     const MapWithRelations = await getMapByIdService(mapId);
@@ -214,9 +231,8 @@ export async function updateMapService(
 
     return await getMapByIdService(mapId);
   } catch (err) {
-    throw new Error(
-      `Failed to update map: ${err instanceof Error ? err.message : String(err)}`
-    );
+    await transaction.rollback();
+    throw err;
   }
 }
 
@@ -227,15 +243,9 @@ export async function deleteMapService(mapId: string, userId: string) {
 
   const t = await Map.sequelize?.transaction();
   try {
-    const map = (await Map.findByPk(mapId, {
-      include: [
-        { model: DataLayer, as: 'DataLayers' },
-        { model: Plot, as: 'Plots' },
-      ],
-    })) as MapWithDataLayerPlot;
+    const map = await Map.findByPk(mapId, {});
 
     if (!map) {
-      await t?.rollback();
       throw new Error('map not found');
     }
 
@@ -253,9 +263,7 @@ export async function deleteMapService(mapId: string, userId: string) {
     return true;
   } catch (error) {
     await t?.rollback();
-    throw new Error(
-      `Failed to delete map: ${error instanceof Error ? error.message : String(error)}`
-    );
+    throw error;
   }
 }
 

@@ -21,6 +21,7 @@ export interface MapBody {
   scope: MapScope;
   description: string;
   style_url: string;
+  map_image: string;
   layers: MapLayersPlots[];
   plots: MapLayersPlots[];
 }

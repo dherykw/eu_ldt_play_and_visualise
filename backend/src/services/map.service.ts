@@ -1,9 +1,9 @@
-import { Map } from '@models/map.model.js';
-import { col, fn, Op, where } from 'sequelize';
 import { DataLayer } from '@models/dataLayer.model.js';
-import { Plot } from '@models/plot.model.js';
+import { Map } from '@models/map.model.js';
 import { MapDatalayer } from '@models/mapDatalayer.model.js';
 import { MapPlot } from '@models/mapPlot.model.js';
+import { Plot } from '@models/plot.model.js';
+import { col, fn, Op, where } from 'sequelize';
 import {
   AssetsType,
   RelationConfig,
@@ -16,8 +16,8 @@ import {
   updateAssetHandler,
 } from '../utils/assetHelper.js';
 import { buildQuery } from '../utils/buildQueryFilter.js';
-import { insertAsset, updateAssetWithLineage } from './asset.service.js';
 import { toMapResponse } from '../utils/maps.mapper.js';
+import { insertAsset, updateAssetWithLineage } from './asset.service.js';
 
 export async function createMapService(body: MapBody, userId: string) {
   const transaction = await Map.sequelize!.transaction();
@@ -29,7 +29,7 @@ export async function createMapService(body: MapBody, userId: string) {
         owner_id: userId,
         scope_type: body.scope,
         description: body.description,
-        data: body.data,
+        style_url: body.style_url,
       },
       { transaction }
     );
@@ -162,7 +162,7 @@ export function buildUpdateData(body: MapBody): Partial<Map> {
   if (body.name) updateData.name = body.name;
   if (body.scope) updateData.scope_type = body.scope;
   if (body.description) updateData.description = body.description;
-  if (body.data) updateData.data = body.data;
+  if (body.style_url) updateData.style_url = body.style_url;
 
   return updateData;
 }

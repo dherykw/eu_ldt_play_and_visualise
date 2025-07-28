@@ -9,7 +9,7 @@ interface MapAttributes {
   owner_id: string;
   scope_type: string;
   description: string;
-  data: string;
+  style_url: string;
   created_at: Date;
   updated_at: Date;
   Plots?: any[];
@@ -38,7 +38,7 @@ export class Map
 
   declare description: string;
 
-  declare data: string;
+  declare style_url: string;
 
   declare created_at: Date;
 
@@ -68,7 +68,7 @@ export class Map
           type: DataTypes.STRING,
           allowNull: false,
         },
-        data: {
+        style_url: {
           type: DataTypes.TEXT,
           allowNull: false,
         },

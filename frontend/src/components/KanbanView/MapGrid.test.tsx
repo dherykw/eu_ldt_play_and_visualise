@@ -3,8 +3,8 @@ import '@testing-library/jest-dom';
 import MapGrid from './MapGrid';
 
 const mockItems = [
-  { id: '1', title: 'Map 1', description: 'Description 1', imageUrl: 'image1.jpg' },
-  { id: '2', title: 'Map 2', description: 'Description 2', imageUrl: 'image2.jpg' },
+  { id: '1', name: 'Map 1', description: 'Description 1', imageUrl: 'image1.jpg' },
+  { id: '2', name: 'Map 2', description: 'Description 2', imageUrl: 'image2.jpg' },
 ];
 
 describe('MapGrid', () => {

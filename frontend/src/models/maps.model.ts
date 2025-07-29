@@ -20,7 +20,7 @@ export interface MapsModel {
   id: string;
   name: string;
   scope: MapScope;
-  style: MapStyle;
+  style_url: MapStyle;
   description: string;
   data: string;
   layers: MapLayersPlotsModel[];

@@ -5,7 +5,7 @@ import PVActionsMenu, { createDefaultPVActions } from '../PVDataGrid/PVActionsMe
 
 interface ListCardItem {
   id: string | number;
-  title: string;
+  name: string;
   description?: string;
   imageUrl?: string;
 }
@@ -50,13 +50,13 @@ export default function ListCard<TModel extends ListCardItem>({
             sx={{ mb: 1, backgroundColor: '#eef2ff', color: '#4355b9', fontWeight: 'medium' }}
           />
           <Typography variant="h6" component="div">
-            {card.title}
+            {card.name}
           </Typography>
         </Box>
         <PVActionsMenu record={card} actions={actions} /> {/* Modified prop */}
       </Box>
 
-      <CardMedia component="img" height="140" image={card.imageUrl} alt={`Map for ${card.title}`} />
+      <CardMedia component="img" height="140" image={card.imageUrl} alt={`Map for ${card.name}`} />
 
       <CardContent sx={{ flexGrow: 1 }}>
         <Typography variant="body2" color="text.secondary">

@@ -35,8 +35,10 @@ import type { PVSnackbarProps } from '../../components/PVSnackbar/PVSnackbar';
 
 interface MapGridItem {
   id: string;
-  title: string;
+  name: string;
   description?: string;
+  scope?: string;
+  style_url?: string;
   imageUrl?: string;
 }
 
@@ -307,8 +309,10 @@ const Maps = function MapsComponent(): ReactElement {
   const mappedItemsForKanban = useMemo((): MapGridItem[] => {
     const items: MapGridItem[] = state.items.map((item) => ({
       id: item.id,
-      title: item.name,
+      name: item.name,
       description: item.description,
+      scope: item.scope,
+      style_url: item.style_url,
     }));
     return items;
   }, [state.items]);

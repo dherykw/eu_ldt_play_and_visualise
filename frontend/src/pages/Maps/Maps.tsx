@@ -73,6 +73,7 @@ const Maps = function MapsComponent(): ReactElement {
 
   const prevMutateHookLoading = useRef<boolean | undefined>(undefined);
   const mutationTriggeredRef = useRef(false);
+  const latestFormDataRef = useRef<MapsFormData | undefined>(undefined);
 
   const {
     data: listHookData,
@@ -114,7 +115,7 @@ const Maps = function MapsComponent(): ReactElement {
     const performMutation = async (): Promise<void> => {
       const cmd = getMutCmd<DSModel, MapsFormData>(
         state.status,
-        state.form,
+        latestFormDataRef.current,
         state.current,
         state.targetId,
       );
@@ -241,6 +242,7 @@ const Maps = function MapsComponent(): ReactElement {
 
   const handleSaveMaps = useCallback(
     (formData: MapsFormData): void => {
+      latestFormDataRef.current = formData;
       const formUpdateAction: DSAction = { type: CAT.FORM_UPDATE, payload: formData };
       dispatch(formUpdateAction);
       if (state.current && state.current.id) {

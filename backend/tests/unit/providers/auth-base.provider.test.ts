@@ -323,7 +323,7 @@ describe('getClientCredentialsToken', () => {
   });
 
   it('should obtain client credentials token successfully', async () => {
-    const fakeAccessToken = 'mock-client-access-token';
+    const fakeAccessToken = `fake-access-token-${Date.now()}`;
     vi.stubGlobal(
       'fetch',
       vi.fn(() =>

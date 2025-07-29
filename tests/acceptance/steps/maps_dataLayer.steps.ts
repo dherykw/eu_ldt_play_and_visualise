@@ -19,7 +19,7 @@ Then('a form to add a new data layer is displayed', async ({page, $tags}) => {
         await page.waitForLoadState('networkidle')
         // await page.waitForTimeout(500)
         const violations = await checkAccessibility(page);
-        expect(violations)
+        expect.soft(violations)
             .toHaveLength(0);
     }
 });

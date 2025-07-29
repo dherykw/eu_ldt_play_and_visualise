@@ -23,7 +23,7 @@ When(/^I (fill|edit) required fields for municipality "([^"]*)"/, async ({
   if ($tags.includes("@axe") && browser.browserType()
     .name() === "chromium") {
     const violations = await checkAccessibility(page);
-    expect(violations)
+    expect.soft(violations)
       .toHaveLength(0);
   }
 });
@@ -99,4 +99,9 @@ Then(/^I create municipality "([^"]*)" connected to "([^"]*)"$/, async ({}, name
   await municipalityPage.clickButton("New Municipality")
   await municipalityPage.fillMunicipalityForm(name, false, dataSourceName);
   await municipalityPage.clickButton("Save");
+});
+
+
+Given('I am logged in as admin bla {string}', async ({}, arg: string) => {
+
 });

@@ -17,28 +17,6 @@ Feature: [P&V-DAT01] Create and configure a new data source
     And I filter data source with "AT_Platform"
     And new "AT_Platform" data source is displayed in list
 
-  @preconditions
-  Scenario: Add Data Source for MUN tests
-    When I fill required fields for data source:
-      | Name     | Source Configuration Type | Source Configuration Url | Security Configuration Type |
-      | MUN_test | EU LDT Data Platform      | http://localhost:1233/   | EU LDT IDENTITY MANAGEMENT  |
-    And I click "Save" button
-    Then "A new Data Source has been added as an asset" message is displayed
-    And I close displayed dialog
-    And I click "New data source" button
-    When I fill required fields for data source:
-      | Name    | Source Configuration Type | Source Configuration Url | Security Configuration Type |
-      | AT_DS_2 | EU LDT Data Platform      | http://localhost:1233/   | EU LDT IDENTITY MANAGEMENT  |
-    And I click "Save" button
-    Then "A new Data Source has been added as an asset" message is displayed
-    And I close displayed dialog
-    And I click "New data source" button
-    When I fill required fields for data source:
-      | Name    | Source Configuration Type | Source Configuration Url | Security Configuration Type |
-      | AT_DS_1 | EU LDT Data Platform      | http://localhost:1233/   | EU LDT IDENTITY MANAGEMENT  |
-    And I click "Save" button
-    Then "A new Data Source has been added as an asset" message is displayed
-
   @TC12566
   Scenario: P&V-DAT01-FTC02 - The system successfully creates a new EU LDT Use Cases & Scenarios data source with valid data
     When I fill required fields for data source:

@@ -34,7 +34,7 @@ export class MunicipalityPage extends CommonPage {
         if (!isEditing) {
             await this.page.getByRole("combobox", {name: "Data Sources"})
                 .fill(dataSourceName);
-            await this.page.getByRole("option", {name: dataSourceName})
+            await this.page.getByRole("option", {name: dataSourceName, exact: true})
                 .click();
         }
         await this.spinButtonLocator("Max Latitude")

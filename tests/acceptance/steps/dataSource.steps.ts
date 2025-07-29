@@ -23,7 +23,7 @@ When("I fill required fields for data source:", async ({ page, $tags }, dataTabl
   await dataSourcePage.fillDataSourceForm(dataTable.hashes()[0] as unknown as DataSourceConfiguration);
   if ($tags.includes("@axe") ) {
     const violations = await checkAccessibility(page);
-    expect(violations)
+    expect.soft(violations)
       .toHaveLength(0);
   }
 });

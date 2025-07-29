@@ -14,7 +14,7 @@ Given("I am redirected to error page", async ({ page, $tags, browser }) => {
   await commonPage.errorPageDisplayed();
   if ($tags.includes("@axe")  && browser.browserType().name() === 'chromium') {
     const violations = await checkAccessibility(page);
-    expect(violations)
+    expect.soft(violations)
       .toHaveLength(0);
   }
 });
@@ -35,7 +35,7 @@ Then("{string} message is( not) displayed", async ({ page, $tags, $step, browser
   }
   if ($tags.includes("@axe") && browser.browserType().name() === 'chromium') {
     const violations = await checkAccessibility(page);
-    expect(violations)
+    expect.soft(violations)
       .toHaveLength(0);
   }
 });
@@ -49,7 +49,7 @@ Then("error message {string} appear for (required )field", async ({ page, $tags,
   await commonPage.errorMessageUnderFieldAppear(message);
   if ($tags.includes("@axe") && browser.browserType().name() === 'chromium') {
     const violations = await checkAccessibility(page);
-    expect(violations)
+    expect.soft(violations)
       .toHaveLength(0);
   }
 });
@@ -67,7 +67,7 @@ Then("I can see delete dialog", async ({ page, $tags, browser }) => {
   await commonPage.dialogDisplayed("Are you sure you want to delete this ");
   if ($tags.includes("@axe") && browser.browserType().name() === 'chromium') {
     const violations = await checkAccessibility(page);
-    expect(violations)
+    expect.soft(violations)
       .toHaveLength(0);
   }
 });

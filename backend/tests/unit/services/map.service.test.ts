@@ -2,9 +2,9 @@ import { Op, col, fn, where } from 'sequelize';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DataLayer } from '../../../src/models/dataLayer.model';
 import { Map } from '../../../src/models/map.model';
-import { Plot } from '../../../src/models/plot.model';
 import { MapDatalayer } from '../../../src/models/mapDatalayer.model';
 import { MapPlot } from '../../../src/models/mapPlot.model';
+import { Plot } from '../../../src/models/plot.model';
 import {
   insertAsset,
   updateAssetWithLineage,
@@ -18,12 +18,12 @@ import {
   updateMapService,
 } from '../../../src/services/map.service';
 import { ActionType, AssetsType } from '../../../src/types/asset.type';
+import { MapScope } from '../../../src/types/map.types';
 import {
   createAssetHandler,
   deleteAssetHandler,
   updateAssetHandler,
 } from '../../../src/utils/assetHelper';
-import { MapScope } from '../../../src/types/map.types';
 
 const mockB64Image = 'data:image/png;base64,iVBORw0KGgoAA...=';
 
@@ -646,7 +646,7 @@ describe('map.service', () => {
       expect(updateAssetWithLineage).not.toHaveBeenCalled();
     });
 
-    it.skip('should update name if provided in body', async () => {
+    it('should update name if provided in body', async () => {
       const mapId = 'test-id';
       const body = {
         name: 'TestMap',
@@ -710,9 +710,9 @@ describe('map.service', () => {
         layers: [],
         map_image: mockB64Image,
         name: 'TestMap',
-        owner: 'user-id-123',
+        owner: mockMap.dataValues.owner_id,
         plots: [],
-        scope: MapScope.PRIVATE,
+        scope: mockMap.dataValues.scope_type,
         style_url: 'http://example.com/style.json',
       };
       const relationAsset = [
@@ -756,9 +756,9 @@ describe('map.service', () => {
         layers: [],
         map_image: mockB64Image,
         name: 'TestMap',
-        owner: 'user-id-123',
+        owner: mockMap.dataValues.owner_id,
         plots: [],
-        scope: MapScope.PRIVATE,
+        scope: mockMap.dataValues.scope_type,
         style_url: 'http://example.com/style.json',
       };
 

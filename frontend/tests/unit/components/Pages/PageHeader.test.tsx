@@ -12,7 +12,7 @@ describe('PageHeader', () => {
 
   it('renders with title and onToggleFilters', () => {
     const handleToggleFilters = jest.fn();
-    render(<PageHeader title="Users" onToggleFilters={handleToggleFilters} />);
+    render(<PageHeader title="Users" onToggleFilters={handleToggleFilters} showFilterIcon />);
     expect(screen.getByText('Users')).toBeInTheDocument();
     expect(screen.getByLabelText('toggle filters')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /action/i })).not.toBeInTheDocument();
@@ -20,7 +20,7 @@ describe('PageHeader', () => {
 
   it('calls onToggleFilters when the filter button is clicked', () => {
     const handleToggleFilters = jest.fn();
-    render(<PageHeader title="Settings" onToggleFilters={handleToggleFilters} />);
+    render(<PageHeader title="Settings" onToggleFilters={handleToggleFilters} showFilterIcon />);
     fireEvent.click(screen.getByLabelText('toggle filters'));
     expect(handleToggleFilters).toHaveBeenCalledTimes(1);
   });
@@ -82,7 +82,14 @@ describe('PageHeader', () => {
     const handleToggleFilters = jest.fn();
     const handleClick = jest.fn();
     const actions = [{ label: 'Create', onClick: handleClick }];
-    render(<PageHeader title="Reports" onToggleFilters={handleToggleFilters} actions={actions} />);
+    render(
+      <PageHeader
+        title="Reports"
+        onToggleFilters={handleToggleFilters}
+        showFilterIcon
+        actions={actions}
+      />,
+    );
     expect(screen.getByText('Reports')).toBeInTheDocument();
     expect(screen.getByLabelText('toggle filters')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Create' })).toBeInTheDocument();
@@ -93,7 +100,6 @@ describe('PageHeader', () => {
     expect(screen.getByText('Custom').closest('div')).toHaveStyle('background-color: red');
   });
 
-  // New tests for view toggle buttons
   it('does not render view toggle buttons if onToggleView is not provided', () => {
     render(<PageHeader title="Test" />);
     expect(screen.queryByLabelText('list view')).not.toBeInTheDocument();
@@ -149,6 +155,7 @@ describe('PageHeader', () => {
       <PageHeader
         title="Combined Test"
         onToggleFilters={handleToggleFilters}
+        showFilterIcon
         onToggleView={handleToggleView}
         currentView="list"
         actions={actions}

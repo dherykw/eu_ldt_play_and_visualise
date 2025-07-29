@@ -91,15 +91,15 @@ function CrudView<TModel, TFormData>({
   activeView,
 }: CrudViewProps<TModel, TFormData>): ReactElement {
   const { Filters, List, Mutations } = components;
+  const showList = uiFlags.showList || uiFlags.showKanbanView;
 
   return (
     <Box data-testid={`${text.domain}-container`}>
       <article className="main-page-article" data-testid="main-page-article">
         <PageHeader
           title={pageTitle}
-          onToggleFilters={
-            components.Filters && handlers.onToggleFilters ? handlers.onToggleFilters : undefined
-          }
+          onToggleFilters={handlers.onToggleFilters}
+          showFilterIcon={components.Filters && components.Filters !== undefined && showList}
           actions={pageActions}
           onToggleView={
             uiFlags.showList || uiFlags.showKanbanView ? handlers.onToggleView : undefined

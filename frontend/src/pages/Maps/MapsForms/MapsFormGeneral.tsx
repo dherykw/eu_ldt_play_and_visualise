@@ -78,7 +78,11 @@ function MapsFormGeneral({
                 required: t('common.required_field'),
               }}
               muiProps={{
-                InputProps: { className: 'input-style' },
+                multiline: true,
+                rows: 2,
+                InputProps: {
+                  className: 'input-style',
+                },
               }}
             />
           </Box>

@@ -173,6 +173,7 @@ export async function getDataFromDB(
     };
   }
 }
+
 /**
  * Constructs the external API URL and combines static headers with dynamically
  * obtained authentication headers based on the SourceConfiguration.
@@ -294,6 +295,52 @@ export function getFeatureName(feature: any): string | null {
 }
 
 /**
+ * Processes GeoJSON features, extracting names and identifying malformed features.
+ * @param featureCollection The GeoJSON FeatureCollection.
+ * @param features The array to push extracted feature names into.
+ * @param errors The array to push error messages into.
+ */
+export interface ProcessGeoJSONFeaturesResult {
+  features: string[];
+  errors: string[];
+}
+
+function processGeoJSONFeatures(featureCollection: {
+  features: any[];
+}): ProcessGeoJSONFeaturesResult {
+  const features: string[] = [];
+  const errors: string[] = [];
+
+  featureCollection.features.forEach((feature, index) => {
+    if (feature && typeof feature === 'object') {
+      if (
+        !('properties' in feature) ||
+        typeof feature.properties !== 'object' ||
+        feature.properties === null
+      ) {
+        errors.push(
+          `Malformed GeoJSON feature (missing or invalid properties) at index ${index}.`
+        );
+      }
+
+      const featureName = getFeatureName(feature);
+      if (featureName) {
+        features.push(featureName);
+      } else {
+        errors.push(
+          `Could not extract name from GeoJSON feature at index ${index}.`
+        );
+      }
+    } else {
+      errors.push(
+        `Malformed GeoJSON feature (not an object) at index ${index}.`
+      );
+    }
+  });
+  return { features, errors };
+}
+
+/**
  * Transforms raw data into a standardized format, handling both GeoJSON and non-GeoJSON inputs.
  * @param inputData The raw data received from the external API.
  * @returns An object containing the transformed data, extracted features, and any errors encountered.
@@ -309,40 +356,17 @@ export function getDataResponse(inputData: unknown): {
 
   if (isGeoJSONFeatureCollection(inputData)) {
     data = inputData as Record<string, unknown>;
-    const featureCollection = inputData as { features: any[] };
-    featureCollection.features.forEach((feature, index) => {
-      if (feature && typeof feature === 'object') {
-        if (
-          !('properties' in feature) ||
-          typeof feature.properties !== 'object' ||
-          feature.properties === null
-        ) {
-          errors.push(
-            `Malformed GeoJSON feature (missing or invalid properties) at index ${index}.`
-          );
-        }
-
-        const featureName = getFeatureName(feature);
-        if (featureName) {
-          features.push(featureName);
-        } else {
-          errors.push(
-            `Could not extract name from GeoJSON feature at index ${index}.`
-          );
-        }
-      } else {
-        errors.push(
-          `Malformed GeoJSON feature (not an object) at index ${index}.`
-        );
-      }
-    });
+    const { features: extractedFeatures, errors: extractedErrors } =
+      processGeoJSONFeatures(inputData as { features: any[] });
+    features.push(...extractedFeatures);
+    errors.push(...extractedErrors);
   } else if (isJsonArrayOfObjects(inputData)) {
-    data = inputData as Record<string, unknown>[]; // Assign the array of objects
+    data = inputData as Record<string, unknown>[];
   } else if (inputData === null || typeof inputData === 'undefined') {
-    data = []; // Return empty array for null/undefined
+    data = [];
   } else {
     errors.push('Unrecognized or invalid input format.');
-    data = []; // Ensure data is an empty array on error
+    data = [];
   }
 
   return { data, features, errors };

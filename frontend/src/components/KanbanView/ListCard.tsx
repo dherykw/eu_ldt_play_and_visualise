@@ -56,7 +56,17 @@ export default function ListCard<TModel extends ListCardItem>({
         <PVActionsMenu record={card} actions={actions} /> {/* Modified prop */}
       </Box>
 
-      <CardMedia component="img" height="140" image={card.imageUrl} alt={`Map for ${card.name}`} />
+      <CardMedia
+        component="img"
+        image={card.imageUrl || '/images/default-map.png'}
+        alt={`Map for ${card.name}`}
+        sx={{
+          width: '100%',
+          height: 'auto',
+          aspectRatio: '4 / 3',
+          objectFit: 'cover',
+        }}
+      />
 
       <CardContent sx={{ flexGrow: 1 }}>
         <Typography variant="body2" color="text.secondary">

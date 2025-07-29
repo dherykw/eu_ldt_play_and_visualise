@@ -102,6 +102,6 @@ Then(/^I create municipality "([^"]*)" connected to "([^"]*)"$/, async ({}, name
 });
 
 
-Given('I am logged in as admin bla {string}', async ({}, arg: string) => {
+Given('I am logged in as admin bla {string}', async ({}) => {
 
 });

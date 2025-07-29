@@ -197,8 +197,7 @@ async function syncDataLayers(
   });
   const validIds = new Set(existing.map((e) => e.dataValues.id));
   const invalid = layerIds.filter((id) => !validIds.has(id));
-  if (invalid.length > 0)
-    throw new Error(`Layers not found: ${invalid.join(',')}`);
+  if (invalid.length > 0) throw new Error('Layers not found');
 
   const currentIds = new Set(currentLayers.map((l) => l.id));
   const newIds = new Set(layerIds);
@@ -245,8 +244,7 @@ async function syncPlots(
   const existing = await Plot.findAll({ where: { id: { [Op.in]: plotIds } } });
   const validIds = new Set(existing.map((e) => e.dataValues.id));
   const invalid = plotIds.filter((id) => !validIds.has(id));
-  if (invalid.length > 0)
-    throw new Error(`Plots not found: ${invalid.join(',')}`);
+  if (invalid.length > 0) throw new Error('Plots not found');
 
   const currentIds = new Set(currentPlots.map((p) => p.id));
   const newIds = new Set(plotIds);
@@ -332,8 +330,6 @@ export async function updateMapService(
     );
 
     await transaction.commit();
-
-    console.log('Map updated successfully', await getMapByIdService(mapId));
 
     return await getMapByIdService(mapId);
   } catch (err) {

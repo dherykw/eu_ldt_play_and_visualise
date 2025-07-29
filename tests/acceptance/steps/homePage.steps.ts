@@ -15,6 +15,9 @@ Before(async ({page}) => {
 Given(/I (try to |)open home page/, async ({page}) => {
     await page.goto(homePageUrl);
     await page.waitForLoadState("networkidle");
+    if (await page.getByRole('button', { name: 'Continue' }).isVisible()) {
+        await page.getByRole("button", {name: "Continue"}).click()
+    }
 });
 
 Given("I fill credentials for {string} User and Login", async ({page, $tags}, username: string) => {
@@ -38,7 +41,7 @@ Then("the home page is opened", async ({page}) => {
     await expect(page)
         .toHaveURL(new RegExp(homePageUrl));
     const violations = await checkAccessibility(page);
-    expect(violations)
+    expect.soft(violations)
         .toHaveLength(0);
     await page.context()
         .storageState({path: ".auth/auth.json"});
@@ -99,7 +102,6 @@ Given("I am logged in( as admin)( as technician)", async ({page, $step}) => {
             path: "/"
         }
     ]);
-
     await page.goto(homePageUrl);
 });
 

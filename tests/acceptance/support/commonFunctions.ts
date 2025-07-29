@@ -81,7 +81,7 @@ export async function mockGetTools(page: Page, withTool: boolean) {
 }
 
 export async function mockPolicy(page:Page) {
-    await page.route(/api\/users\/cookiePolicy/, route => {
+    await page.route(/api\/cookies\/cookiePolicy/, route => {
         route.fulfill({
             status: 200,
             contentType: "application/json",

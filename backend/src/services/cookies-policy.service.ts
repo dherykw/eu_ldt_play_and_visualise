@@ -10,14 +10,23 @@ export async function createUserCookiesPolicyService(
     throw new Error('Invalid data');
   }
 
-  // Validar que todos los cookie_ids existan
+  const existingPolicy = await CookiePolicy.findOne({
+    where: { user_id: userId },
+  });
+
+  if (existingPolicy) {
+    throw new Error('Cookie policy already accepted for this user');
+  }
+
   const cookieIds = body.map((policy) => policy.cookie_id);
   const existingCookies = await Cookie.findAll({
     where: { id: cookieIds },
     attributes: ['id'],
   });
 
-  const existingCookieIds = existingCookies.map((cookie) => cookie.id);
+  const existingCookieIds = existingCookies.map(
+    (cookie) => cookie?.dataValues?.id ?? cookie?.id
+  );
   const invalidCookieIds = cookieIds.filter(
     (cookieId) => !existingCookieIds.includes(cookieId)
   );
@@ -30,14 +39,6 @@ export async function createUserCookiesPolicyService(
     ...policy,
     user_id: userId,
   }));
-
-  const existingPolicy = await CookiePolicy.findOne({
-    where: { user_id: userId },
-  });
-
-  if (existingPolicy) {
-    throw new Error('Cookie policy already accepted for this user');
-  }
 
   try {
     await CookiePolicy.bulkCreate(cookiePolicies);

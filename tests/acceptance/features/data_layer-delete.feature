@@ -63,4 +63,4 @@ Feature: [P&V-LAY03] Delete a data layer (ID: 12671)
     And I open more "DL_Delete" in table
     When I click "Delete" menu item
     And I click "Yes, Delete" button
-    Then "Data layer deleted successfully" message is not displayed
+    Then "Data layer deleted successfully" message is displayed

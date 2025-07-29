@@ -22,7 +22,7 @@ export interface MapsModel {
   scope: MapScope;
   style_url: MapStyle;
   description: string;
-  data: string;
+  map_image: string;
   layers: MapLayersPlotsModel[];
   plots: MapLayersPlotsModel[];
 }

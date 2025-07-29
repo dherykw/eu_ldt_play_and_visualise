@@ -199,7 +199,7 @@ async function syncDataLayers(
   const invalid = layerIds.filter((id) => !validIds.has(id));
   if (invalid.length > 0) throw new Error('Layers not found');
 
-  const currentIds = new Set(currentLayers.map((l) => l.id));
+  const currentIds = new Set((currentLayers ?? []).map((l) => l.id));
   const newIds = new Set(layerIds);
 
   const toRemove = [...currentIds].filter((id) => !newIds.has(id));
@@ -246,7 +246,7 @@ async function syncPlots(
   const invalid = plotIds.filter((id) => !validIds.has(id));
   if (invalid.length > 0) throw new Error('Plots not found');
 
-  const currentIds = new Set(currentPlots.map((p) => p.id));
+  const currentIds = new Set((currentPlots ?? []).map((p) => p.id));
   const newIds = new Set(plotIds);
 
   const toRemove = [...currentIds].filter((id) => !newIds.has(id));

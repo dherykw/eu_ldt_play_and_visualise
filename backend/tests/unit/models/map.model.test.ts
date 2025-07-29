@@ -49,10 +49,6 @@ describe('Map Model', () => {
           type: DataTypes.STRING,
           allowNull: false,
         },
-        data: {
-          type: DataTypes.TEXT,
-          allowNull: false,
-        },
         description: {
           type: DataTypes.STRING,
           allowNull: false,
@@ -63,6 +59,14 @@ describe('Map Model', () => {
         },
         scope_type: {
           type: DataTypes.STRING,
+          allowNull: false,
+        },
+        style_url: {
+          type: DataTypes.TEXT,
+          allowNull: false,
+        },
+        map_image: {
+          type: DataTypes.TEXT,
           allowNull: false,
         },
         created_at: {

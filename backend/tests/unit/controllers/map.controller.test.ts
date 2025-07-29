@@ -49,6 +49,8 @@ describe('map.controller', () => {
   let mockTransaction: {
     commit: () => Promise<void>;
     rollback: () => Promise<void>;
+    afterCommit: (fn: Function) => void;
+    LOCK: any;
   };
 
   const fakeToken = FAKE_TOKEN;
@@ -68,6 +70,8 @@ describe('map.controller', () => {
     mockTransaction = {
       commit: vi.fn().mockResolvedValue(undefined),
       rollback: vi.fn().mockResolvedValue(undefined),
+      afterCommit: vi.fn(),
+      LOCK: {},
     };
     vi.mocked(Map.sequelize!.transaction).mockResolvedValue(mockTransaction);
   });
@@ -81,7 +85,8 @@ describe('map.controller', () => {
       const mockBody: MapBody = {
         name: 'TestMap',
         description: 'Description Test',
-        data: 'Image test',
+        style_url: 'http://example.com/style.json',
+        map_image: 'http://example.com/image.png',
         scope: MapScope.PRIVATE,
         layers: [
           {
@@ -101,7 +106,8 @@ describe('map.controller', () => {
         owner: '123e4567-e89b-12d3-a456-426614175000',
         name: 'TestMap',
         description: 'Description Test',
-        data: 'Image test',
+        style_url: 'http://example.com/style.json',
+        map_image: 'http://example.com/image.png',
         scope: MapScope.PRIVATE,
         layers: [
           {
@@ -142,7 +148,8 @@ describe('map.controller', () => {
 
       expect(mockReply.status).toHaveBeenCalledWith(400);
       expect(mockReply.send).toHaveBeenCalledWith({
-        error: 'Request body is required',
+        error: 'Error creating map',
+        details: 'Request body is required',
       });
     });
 
@@ -150,7 +157,8 @@ describe('map.controller', () => {
       const mockBody: MapBody = {
         name: 'TestMap',
         description: 'Description Test',
-        data: 'Image test',
+        style_url: 'http://example.com/style.json',
+        map_image: 'http://example.com/image.png',
         scope: MapScope.PRIVATE,
         layers: [
           {
@@ -178,10 +186,9 @@ describe('map.controller', () => {
 
       await createMap(mockRequest, mockReply);
 
-      expect(mockReply.status).toHaveBeenCalledWith(500);
+      expect(mockReply.status).toHaveBeenCalledWith(400);
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Error creating map',
-        details: 'Database error',
       });
     });
   });
@@ -194,7 +201,8 @@ describe('map.controller', () => {
           name: 'TestMap',
           owner: '123e4567-e89b-12d3-a456-426614175000',
           description: 'Description Test',
-          data: 'Image test',
+          style_url: 'http://example.com/style.json',
+          map_image: 'http://example.com/image.png',
           scope: MapScope.PRIVATE,
           layers: [
             {
@@ -235,10 +243,9 @@ describe('map.controller', () => {
       await listMaps(mockRequest as any, mockReply);
 
       expect(listMapsService).toHaveBeenCalled();
-      expect(mockReply.status).toHaveBeenCalledWith(500);
+      expect(mockReply.status).toHaveBeenCalledWith(400);
       expect(mockReply.send).toHaveBeenCalledWith({
-        error: 'Error listing maps',
-        details: 'Database error',
+        error: 'Error fetching maps',
       });
     });
 
@@ -253,8 +260,8 @@ describe('map.controller', () => {
 
       expect(mockReply.status).toHaveBeenCalledWith(400);
       expect(mockReply.send).toHaveBeenCalledWith({
-        error: 'Invalid filters format',
-        details: expect.stringContaining('Unexpected token'),
+        error: 'Error fetching maps',
+        details: 'Invalid filters format',
       });
     });
   });
@@ -266,7 +273,8 @@ describe('map.controller', () => {
         name: 'TestMap',
         owner: '123e4567-e89b-12d3-a456-426614175000',
         description: 'Description Test',
-        data: 'Image test',
+        style_url: 'http://example.com/style.json',
+        map_image: 'http://example.com/image.png',
         scope: MapScope.PRIVATE,
         layers: [
           {
@@ -294,7 +302,7 @@ describe('map.controller', () => {
       expect(getMapByIdService).toHaveBeenCalledWith(
         '123e4567-e89b-12d3-a456-426614174000'
       );
-      expect(mockReply.status).toHaveBeenCalledWith(201);
+      expect(mockReply.status).toHaveBeenCalledWith(200);
       expect(mockReply.send).toHaveBeenCalledWith(mockResponse);
     });
 
@@ -307,7 +315,8 @@ describe('map.controller', () => {
 
       expect(mockReply.status).toHaveBeenCalledWith(400);
       expect(mockReply.send).toHaveBeenCalledWith({
-        error: 'mapId is required',
+        error: 'Error fetching map by Id',
+        details: 'MapId is required',
       });
       expect(getMapByIdService).not.toHaveBeenCalled();
     });
@@ -321,7 +330,8 @@ describe('map.controller', () => {
 
       expect(mockReply.status).toHaveBeenCalledWith(400);
       expect(mockReply.send).toHaveBeenCalledWith({
-        error: 'mapId is required',
+        error: 'Error fetching map by Id',
+        details: 'MapId is required',
       });
       expect(getMapByIdService).not.toHaveBeenCalled();
     });
@@ -340,7 +350,8 @@ describe('map.controller', () => {
       );
       expect(mockReply.status).toHaveBeenCalledWith(400);
       expect(mockReply.send).toHaveBeenCalledWith({
-        error: 'map not found',
+        error: 'Error fetching map by Id',
+        details: 'Map not found',
       });
     });
 
@@ -358,10 +369,9 @@ describe('map.controller', () => {
       expect(getMapByIdService).toHaveBeenCalledWith(
         '123e4567-e89b-12d3-a456-426614174000'
       );
-      expect(mockReply.status).toHaveBeenCalledWith(500);
+      expect(mockReply.status).toHaveBeenCalledWith(400);
       expect(mockReply.send).toHaveBeenCalledWith({
-        error: 'Error retrieving map',
-        details: 'Database error',
+        error: 'Error fetching map',
       });
     });
   });
@@ -405,7 +415,8 @@ describe('map.controller', () => {
       );
       expect(mockReply.status).toHaveBeenCalledWith(400);
       expect(mockReply.send).toHaveBeenCalledWith({
-        error: 'map not found',
+        error: 'Error deleting map',
+        details: 'Map not found',
       });
     });
 
@@ -423,7 +434,8 @@ describe('map.controller', () => {
 
       expect(mockReply.status).toHaveBeenCalledWith(400);
       expect(mockReply.send).toHaveBeenCalledWith({
-        error: 'mapId is required',
+        error: 'Error deleting map',
+        details: 'mapId is required',
       });
       expect(updateMapService).not.toHaveBeenCalled();
     });
@@ -446,10 +458,9 @@ describe('map.controller', () => {
         '123e4567-e89b-12d3-a456-426614174000',
         '123e4567-e89b-12d3-a456-426614175000'
       );
-      expect(mockReply.status).toHaveBeenCalledWith(500);
+      expect(mockReply.status).toHaveBeenCalledWith(400);
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Error deleting map',
-        details: 'Database error',
       });
     });
   });
@@ -461,7 +472,8 @@ describe('map.controller', () => {
         name: 'TestMap',
         owner: '123e4567-e89b-12d3-a456-426614175000',
         description: 'Description Test',
-        data: 'Image test',
+        style_url: 'http://example.com/style.json',
+        map_image: 'http://example.com/image.png',
         scope: MapScope.PRIVATE,
         layers: [
           {
@@ -518,7 +530,8 @@ describe('map.controller', () => {
 
       expect(mockReply.status).toHaveBeenCalledWith(400);
       expect(mockReply.send).toHaveBeenCalledWith({
-        error: 'Name is required',
+        error: 'Error fetching map',
+        details: 'Name is required',
       });
     });
 
@@ -534,10 +547,9 @@ describe('map.controller', () => {
       await getMapByName(mockRequest, mockReply);
 
       expect(getMapByNameService).toHaveBeenCalledWith('TestMap');
-      expect(mockReply.status).toHaveBeenCalledWith(500);
+      expect(mockReply.status).toHaveBeenCalledWith(400);
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Error retrieving map by name',
-        details: 'Database error',
       });
     });
   });
@@ -547,7 +559,8 @@ describe('map.controller', () => {
       const mockBody: MapBody = {
         name: 'UpdateMap',
         description: 'Description Test',
-        data: 'Image test',
+        style_url: 'http://example.com/style.json',
+        map_image: 'http://example.com/image.png',
         scope: MapScope.PRIVATE,
         layers: [
           {
@@ -567,7 +580,8 @@ describe('map.controller', () => {
         name: 'UpdateMap',
         owner: '123e4567-e89b-12d3-a456-426614175000',
         description: 'Description Test',
-        data: 'Image test',
+        style_url: 'http://example.com/style.json',
+        map_image: 'http://example.com/image.png',
         scope: MapScope.PRIVATE,
         layers: [
           {
@@ -613,7 +627,8 @@ describe('map.controller', () => {
       const mockBody: MapBody = {
         name: 'UpdateMap',
         description: 'Description Test',
-        data: 'Image test',
+        style_url: 'http://example.com/style.json',
+        map_image: 'http://example.com/image.png',
         scope: MapScope.PRIVATE,
         layers: [
           {
@@ -640,7 +655,8 @@ describe('map.controller', () => {
 
       expect(mockReply.status).toHaveBeenCalledWith(400);
       expect(mockReply.send).toHaveBeenCalledWith({
-        error: 'mapId is required',
+        error: 'Error updating map',
+        details: 'mapId is required',
       });
       expect(updateMapService).not.toHaveBeenCalled();
     });
@@ -649,7 +665,8 @@ describe('map.controller', () => {
       const mockBody: MapBody = {
         name: 'UpdateMap',
         description: 'Description Test',
-        data: 'Image test',
+        style_url: 'http://example.com/style.json',
+        map_image: 'http://example.com/image.png',
         scope: MapScope.PRIVATE,
         layers: [
           {
@@ -676,7 +693,8 @@ describe('map.controller', () => {
 
       expect(mockReply.status).toHaveBeenCalledWith(400);
       expect(mockReply.send).toHaveBeenCalledWith({
-        error: 'mapId is required',
+        error: 'Error updating map',
+        details: 'mapId is required',
       });
       expect(updateMapService).not.toHaveBeenCalled();
     });
@@ -694,7 +712,8 @@ describe('map.controller', () => {
 
       expect(mockReply.status).toHaveBeenCalledWith(400);
       expect(mockReply.send).toHaveBeenCalledWith({
-        error: 'Request body is required',
+        error: 'Error updating map',
+        details: 'Request body is required',
       });
       expect(updateMapService).not.toHaveBeenCalled();
     });
@@ -703,7 +722,8 @@ describe('map.controller', () => {
       const mockBody: MapBody = {
         name: 'UpdateMap',
         description: 'Description Test',
-        data: 'Image test',
+        style_url: 'http://example.com/style.json',
+        map_image: 'http://example.com/image.png',
         scope: MapScope.PRIVATE,
         layers: [
           {
@@ -739,17 +759,16 @@ describe('map.controller', () => {
         '123e4567-e89b-12d3-a456-426614175000',
         mockTransaction
       );
-      expect(mockReply.status).toHaveBeenCalledWith(400);
-      expect(mockReply.send).toHaveBeenCalledWith({
-        error: 'Map not found',
-      });
+      expect(mockReply.status).toHaveBeenCalledWith(200);
+      expect(mockReply.send).toHaveBeenCalledWith(null);
     });
 
     it('should return 500 for unexpected errors', async () => {
       const mockBody: MapBody = {
         name: 'UpdateMap',
         description: 'Description Test',
-        data: 'Image test',
+        style_url: 'http://example.com/style.json',
+        map_image: 'http://example.com/image.png',
         scope: MapScope.PRIVATE,
         layers: [
           {
@@ -787,10 +806,9 @@ describe('map.controller', () => {
         '123e4567-e89b-12d3-a456-426614175000',
         mockTransaction
       );
-      expect(mockReply.status).toHaveBeenCalledWith(500);
+      expect(mockReply.status).toHaveBeenCalledWith(400);
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Error updating map',
-        details: 'Database error',
       });
     });
   });

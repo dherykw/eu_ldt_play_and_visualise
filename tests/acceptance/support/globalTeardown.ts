@@ -30,7 +30,7 @@ export async function globalTeardown() {
           return item.id;
         }
       })
-        .filter(id => id !== undefined);
+          .filter(id => id !== undefined);
       if (listOfDS.length > 0) {
         console.log("Cleaning up: " + path);
       }

@@ -20,6 +20,14 @@ export class DataSourcePage extends CommonPage {
     readonly securityConfigurationServer: Locator;
     readonly securityConfigurationClientId: Locator;
     readonly clearButton: (label: string) => Locator;
+    readonly addHeadersSourceButton: Locator;
+    readonly headerSourceKey: (index: number) => Locator;
+    readonly headerSourceValue: (index: number) => Locator;
+    readonly headerSourceDelete: (index: number) => Locator;
+    readonly addHeadersSecurityButton: Locator;
+    readonly headerSecurityKey: (index: number) => Locator;
+    readonly headerSecurityValue: (index: number) => Locator;
+    readonly headerSecurityDelete: (index: number) => Locator;
 
     constructor(page: Page) {
         super(page);
@@ -31,7 +39,14 @@ export class DataSourcePage extends CommonPage {
         this.securityConfigurationServer = this.securityConfiguration.getByLabel("Server");
         this.securityConfigurationClientId = this.securityConfiguration.getByLabel("Client ID");
         this.clearButton = (label: string) => this.page.getByRole('region').filter({hasText: new RegExp(label)}).getByLabel('Clear')
-
+        this.addHeadersSourceButton = this.page.getByTestId('sourceConfiguration.headers-add-button');
+        this.headerSourceKey = (index: number) => this.page.getByTestId(`sourceConfiguration.headers-key-${index}`);
+        this.headerSourceValue = (index: number) => this.page.getByTestId(`sourceConfiguration.headers-value-${index}`);
+        this.headerSourceDelete = (index: number) => this.page.getByTestId(`sourceConfiguration.headers-delete-${index}`);
+        this.addHeadersSecurityButton = this.page.getByTestId('securityConfiguration.headers-add-button');
+        this.headerSecurityKey = (index: number) => this.page.getByTestId(`securityConfiguration.headers-key-${index}`);
+        this.headerSecurityValue = (index: number) => this.page.getByTestId(`securityConfiguration.headers-value-${index}`);
+        this.headerSecurityDelete = (index: number) => this.page.getByTestId(`securityConfiguration.headers-delete-${index}`);
     }
 
     async dataSourceFormDisplayed() {
@@ -93,4 +108,64 @@ export class DataSourcePage extends CommonPage {
             clientSecret: data["Client Secret"]
         });
     }
+
+    async addHeadersToConfigurations(config: string, data: any) {
+        if (config === "Source") {
+            for (let i = 0; i < data.length; i++) {
+                await this.addHeadersSourceButton.click();
+                await this.headerSourceKey(i)
+                    .fill(data[i].key);
+                await this.headerSourceValue(i)
+                    .fill(data[i].value);
+            }
+        } else if (config === "Security") {
+            for (let i = 0; i < data.length; i++) {
+                await this.addHeadersSecurityButton.click();
+                await this.headerSecurityKey(i)
+                    .fill(data[i].key);
+                await this.headerSecurityValue(i)
+                    .fill(data[i].value);
+            }
+        }
+    }
+
+    async modifyHeadersInConfigurations(config: string, data: any) {
+        if (config === "Source") {
+            for (let i = 0; i < data.length; i++) {
+                expect(data[i].index).not.toBeNull();
+                const dataIndex = Number(data[i].index)
+                await this.headerSourceKey(dataIndex)
+                    .fill(data[i].key);
+                await this.headerSourceValue(dataIndex)
+                    .fill(data[i].value);
+            }
+        } else if (config === "Security") {
+            for (let i = 0; i < data.length; i++) {
+                expect(data[i].index).not.toBeNull();
+                const dataIndex = Number(data[i].index)
+                await this.headerSecurityKey(dataIndex)
+                    .fill(data[i].key);
+                await this.headerSecurityValue(dataIndex)
+                    .fill(data[i].value);
+            }
+        }
+    }
+    async removeHeadersFromConfigurations(config: string, data: any) {
+        if (config === "Source") {
+            for (let i = 0; i < data.length; i++) {
+                expect(data[i].index).not.toBeNull();
+                const dataIndex = Number(data[i].index)
+                await this.headerSourceDelete(dataIndex)
+                    .click();
+            }
+        } else if (config === "Security") {
+            for (let i = 0; i < data.length; i++) {
+                expect(data[i].index).not.toBeNull();
+                const dataIndex = Number(data[i].index)
+                await this.headerSecurityDelete(dataIndex)
+                    .click();
+            }
+        }
+    }
+
 }

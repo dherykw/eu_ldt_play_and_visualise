@@ -1,95 +1,95 @@
-import { Given, When, Then, Before } from "../support/hooks";
-import { DataTable } from "playwright-bdd";
-import { DataSourceConfiguration, DataSourcePage } from "./pageObject/dataSource.page";
-import { blockEditing, blockResponses } from "../support/commonFunctions";
-import { checkAccessibility } from "../support/checkAccessibility";
-import { expect } from "@playwright/test";
+import {Given, When, Then, Before} from "../support/hooks";
+import {DataTable} from "playwright-bdd";
+import {DataSourceConfiguration, DataSourcePage} from "./pageObject/dataSource.page";
+import {blockEditing, blockResponses} from "../support/commonFunctions";
+import {checkAccessibility} from "../support/checkAccessibility";
+import {expect} from "@playwright/test";
 
 let dataSourcePage: DataSourcePage;
 
-Before(async ({ page }) => {
-  dataSourcePage = new DataSourcePage(page);
+Before(async ({page}) => {
+    dataSourcePage = new DataSourcePage(page);
 });
 
 Given("I navigate to {string}", async ({}, name: string) => {
-  await dataSourcePage.sidebarNavigateTo(name);
+    await dataSourcePage.sidebarNavigateTo(name);
 });
 
 Then("a form to add a new data source is displayed", async ({}) => {
-  await dataSourcePage.dataSourceFormDisplayed();
+    await dataSourcePage.dataSourceFormDisplayed();
 });
 
-When("I fill required fields for data source:", async ({ page, $tags }, dataTable: DataTable) => {
-  await dataSourcePage.fillDataSourceForm(dataTable.hashes()[0] as unknown as DataSourceConfiguration);
-  if ($tags.includes("@axe") ) {
-    const violations = await checkAccessibility(page);
-    expect.soft(violations)
-      .toHaveLength(0);
-  }
+When("I fill required fields for data source:", async ({page, $tags}, dataTable: DataTable) => {
+    await dataSourcePage.fillDataSourceForm(dataTable.hashes()[0] as unknown as DataSourceConfiguration);
+    if ($tags.includes("@axe")) {
+        const violations = await checkAccessibility(page);
+        expect.soft(violations)
+            .toHaveLength(0);
+    }
 });
 
-Then("new {string} data source is( not) displayed in list", async ({ $step }, name: string) => {
-  await dataSourcePage.verifyItemIsInList(name, !$step.title.includes(" not"));
+Then("new {string} data source is( not) displayed in list", async ({$step}, name: string) => {
+    await dataSourcePage.verifyItemIsInList(name, !$step.title.includes(" not"));
 });
 
 When("I open more {string} data source", async ({}, name: string) => {
-  await dataSourcePage.openMoreInTable(name);
+    await dataSourcePage.openMoreInTable(name);
 });
 
-Then("{string} data source is( not) removed from list", async ({ $step }, name: string) => {
-  let visible = false;
-  if ($step.title.includes(" not")) {
-    visible = true;
-  }
-  await dataSourcePage.nameInList(name, visible);
+Then("{string} data source is( not) removed from list", async ({$step}, name: string) => {
+    let visible = false;
+    if ($step.title.includes(" not")) {
+        visible = true;
+    }
+    await dataSourcePage.nameInList(name, visible);
 });
 
-When("data source is unavailable", async ({ page }) => {
-  await blockResponses(page, /api\/dataSources\//);
+When("data source is unavailable", async ({page}) => {
+    await blockResponses(page, /api\/dataSources\//);
 });
 
-When("data source is unavailable for saving", async ({ page }) => {
-  await blockEditing(page, /api\/dataSources\//);
+When("data source is unavailable for saving", async ({page}) => {
+    await blockEditing(page, /api\/dataSources\//);
 });
 
-Given(/^I create data source for deletion tests$/, async ({ page }) => {
-  const dataSourceForDeletion: DataSourceConfiguration = {
-    Name: "AT_del" + Date.now(),
-    "Source Configuration Type": "EU LDT Data Platform",
-    "Source Configuration Url": "http://localhost.eu",
-    "Security Configuration Type": "EU LDT IDENTITY MANAGEMENT"
-  };
-  await page.getByRole("button", { name: "New data source" })
-    .first()
-    .click();
-  await dataSourcePage.fillDataSourceForm(dataSourceForDeletion);
-  await page.getByRole("button", { name: "Save" })
-    .first()
-    .click();
-  await dataSourcePage.closeAlertDialog();
+Given(/^I create data source for deletion tests$/, async ({page}) => {
+    const dataSourceForDeletion: DataSourceConfiguration = {
+        Name: "AT_del" + Date.now(),
+        "Source Configuration Type": "EU LDT Data Platform",
+        "Source Configuration Url": "http://localhost.eu",
+        "Security Configuration Type": "EU LDT IDENTITY MANAGEMENT"
+    };
+    await page.getByRole("button", {name: "New data source"})
+        .first()
+        .click();
+    await dataSourcePage.fillDataSourceForm(dataSourceForDeletion);
+    await page.getByRole("button", {name: "Save"})
+        .first()
+        .click();
+    await dataSourcePage.closeAlertDialog();
 });
 
 When('I filter data (source )with {string}', async ({}, name: string) => {
-  await dataSourcePage.setFilterWith(name);
+    await dataSourcePage.setFilterWith(name);
 });
 
-Given('data source {string} exists', async ({ page }, name: string) => {
-  const newDataSource: DataSourceConfiguration = {
-    Name: name,
-    "Source Configuration Type": "EU LDT Data Platform",
-    "Source Configuration Url": "http://localhost.eu",
-    "Security Configuration Type": "EU LDT IDENTITY MANAGEMENT",
-    "Auth Server": "http://localhost.eu",
-    "Client ID": "string",
-    "Client Secret": "string"
-  };
+Given('data source {string} exists', async ({page}, name: string) => {
+    const newDataSource: DataSourceConfiguration = {
+        Name: name,
+        "Source Configuration Type": "EU LDT Data Platform",
+        "Source Configuration Url": "http://localhost.eu",
+        "Security Configuration Type": "EU LDT IDENTITY MANAGEMENT",
+        "Auth Server": "http://localhost.eu",
+        "Client ID": "string",
+        "Client Secret": "string"
+    };
 
-  await dataSourcePage.sidebarNavigateTo("Data Sources");
+    await dataSourcePage.sidebarNavigateTo("Data Sources");
 
-  await page.getByRole("button", { name: "New data source" }).first().click();
-  await dataSourcePage.fillDataSourceForm(newDataSource);
-  await page.getByRole("button", { name: "Save" }).first().click();
-  await page.waitForTimeout(1000);
+    await page.getByRole("button", {name: "New data source"}).first().click();
+    await dataSourcePage.fillDataSourceForm(newDataSource);
+    await page.getByRole("button", {name: "Save"}).first().click();
+    await page.waitForTimeout(1000);
 });
 
 
@@ -103,4 +103,9 @@ Given(/^I create data source "([^"]*)"$/, async ({}, name: string) => {
     await dataSourcePage.clickButton("New data source");
     await dataSourcePage.fillDataSourceForm(dataSourceConfiguration);
     await dataSourcePage.clickButton("Save");
+});
+When(/^I (add|modify|remove) headers for (Source|Security) Configuration:$/, async ({},action:string, configuration: string, dataTable: DataTable) => {
+    if (action ==='add') await dataSourcePage.addHeadersToConfigurations(configuration, dataTable.hashes())
+    if (action=== 'modify') await dataSourcePage.modifyHeadersInConfigurations(configuration, dataTable.hashes())
+    if (action === 'remove') await dataSourcePage.removeHeadersFromConfigurations(configuration, dataTable.hashes())
 });

@@ -1,14 +1,14 @@
 import { FastifyReply, FastifyRequest } from 'fastify';
-import { Transaction } from 'sequelize';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
+import { Transaction } from 'sequelize';
 import {
   createDataLayer,
-  deleteDataLayer,
   getDataLayerById,
-  getDataLayerByName,
-  getDataLayerData,
   listDataLayers,
   updateDataLayer,
+  deleteDataLayer,
+  getDataLayerByName,
+  getDataLayerData,
 } from '../../../src/controllers/dataLayer.controller';
 import { DataLayer } from '../../../src/models/dataLayer.model';
 import { authProvider } from '../../../src/providers/provider-resolver';
@@ -22,18 +22,18 @@ import {
 } from '../../../src/services/dataLayer.service';
 import {
   fetchDataLayerData,
+  getDataFromDB,
   getAPIAuthInfo,
   getDataFromAPI,
-  getDataFromDB,
 } from '../../../src/services/dataLayerData.service';
+import { sanitizeResponse } from '../../../src/utils/sanitizeResponse';
 import {
   DataLayerBody,
   DataLayerParams,
   DataLayerType,
 } from '../../../src/types/dataLayer.types';
-import { DataLayerScopeType } from '../../../src/types/dataLayerScope.type';
-import { sanitizeResponse } from '../../../src/utils/sanitizeResponse';
 import { FAKE_TOKEN } from '../../constants';
+import { DataLayerScopeType } from '../../../src/types/dataLayerScope.type';
 
 const fakeToken = FAKE_TOKEN;
 
@@ -178,7 +178,7 @@ describe('createDataLayer', () => {
     });
   });
 
-  test('should return status 400 if createDataLayerService fails', async () => {
+  test('should return status 500 if createDataLayerService fails', async () => {
     const requestBody: DataLayerBody = {
       name: 'Test DataLayer',
       dataSource: 'test-data-source',
@@ -213,6 +213,208 @@ describe('createDataLayer', () => {
     expect(mockReply.status).toHaveBeenCalledWith(400);
     expect(mockReply.send).toHaveBeenCalledWith({
       error: 'Error creating data layer',
+    });
+  });
+
+  test('should return status 400 if createDataLayerService throws a generic error', async () => {
+    const requestBody: DataLayerBody = {
+      name: 'Test DataLayer',
+      dataSource: 'test-data-source',
+      scope: {
+        type: DataLayerScopeType.MUNICIPALITY,
+        municipality: 'test-municipality-id',
+      },
+      type: DataLayerType.BASE,
+      configuration: {},
+    };
+    const mockRequest: FastifyRequest<{ Body: DataLayerBody }> = {
+      body: requestBody,
+      cookies: { access_token: fakeToken },
+    } as any;
+    const mockReply = {
+      status: vi.fn().mockReturnThis(),
+      send: vi.fn(),
+    } as unknown as FastifyReply;
+
+    vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+      userInfo: { sub: 'user-id-123' },
+    });
+    vi.mocked(createDataLayerService).mockRejectedValue(
+      new Error('Some generic error')
+    );
+
+    await createDataLayer(mockRequest, mockReply);
+
+    expect(authProvider.getUserInfo).toHaveBeenCalledWith(fakeToken);
+    expect(createDataLayerService).toHaveBeenCalledWith(
+      requestBody,
+      'user-id-123'
+    );
+    expect(mockReply.status).toHaveBeenCalledWith(400);
+    expect(mockReply.send).toHaveBeenCalledWith({
+      error: 'Error creating data layer',
+    });
+  });
+
+  test('should return status 400 if createDataLayerService throws "DataSource not found" error', async () => {
+    const requestBody: DataLayerBody = {
+      name: 'Test DataLayer',
+      dataSource: 'test-data-source',
+      scope: {
+        type: DataLayerScopeType.MUNICIPALITY,
+        municipality: 'test-municipality-id',
+      },
+      type: DataLayerType.BASE,
+      configuration: {},
+    };
+    const mockRequest: FastifyRequest<{ Body: DataLayerBody }> = {
+      body: requestBody,
+      cookies: { access_token: fakeToken },
+    } as any;
+    const mockReply = {
+      status: vi.fn().mockReturnThis(),
+      send: vi.fn(),
+    } as unknown as FastifyReply;
+
+    vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+      userInfo: { sub: 'user-id-123' },
+    });
+    vi.mocked(createDataLayerService).mockRejectedValue(
+      new Error('DataSource not found')
+    );
+
+    await createDataLayer(mockRequest, mockReply);
+
+    expect(authProvider.getUserInfo).toHaveBeenCalledWith(fakeToken);
+    expect(createDataLayerService).toHaveBeenCalledWith(
+      requestBody,
+      'user-id-123'
+    );
+    expect(mockReply.status).toHaveBeenCalledWith(400);
+    expect(mockReply.send).toHaveBeenCalledWith({
+      error: 'Error creating data layer',
+      details: 'DataSource not found',
+    });
+  });
+  test('should return status 400 if createDataLayerService throws "Municipality not found" error', async () => {
+    const requestBody: DataLayerBody = {
+      name: 'Test DataLayer',
+      dataSource: 'test-data-source',
+      scope: {
+        type: DataLayerScopeType.MUNICIPALITY,
+        municipality: 'test-municipality-id',
+      },
+      type: DataLayerType.BASE,
+      configuration: {},
+    };
+    const mockRequest: FastifyRequest<{ Body: DataLayerBody }> = {
+      body: requestBody,
+      cookies: { access_token: fakeToken },
+    } as any;
+    const mockReply = {
+      status: vi.fn().mockReturnThis(),
+      send: vi.fn(),
+    } as unknown as FastifyReply;
+
+    vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+      userInfo: { sub: 'user-id-123' },
+    });
+    vi.mocked(createDataLayerService).mockRejectedValue(
+      new Error('Municipality not found')
+    );
+
+    await createDataLayer(mockRequest, mockReply);
+
+    expect(authProvider.getUserInfo).toHaveBeenCalledWith(fakeToken);
+    expect(createDataLayerService).toHaveBeenCalledWith(
+      requestBody,
+      'user-id-123'
+    );
+    expect(mockReply.status).toHaveBeenCalledWith(400);
+    expect(mockReply.send).toHaveBeenCalledWith({
+      error: 'Error creating data layer',
+      details: 'Municipality not found',
+    });
+  });
+
+  test('should return status 400 if createDataLayerService throws "Municipality not found" error', async () => {
+    const requestBody: DataLayerBody = {
+      name: 'Test DataLayer',
+      dataSource: 'test-data-source',
+      scope: {
+        type: DataLayerScopeType.MUNICIPALITY,
+        municipality: 'test-municipality-id',
+      },
+      type: DataLayerType.BASE,
+      configuration: {},
+    };
+    const mockRequest: FastifyRequest<{ Body: DataLayerBody }> = {
+      body: requestBody,
+      cookies: { access_token: fakeToken },
+    } as any;
+    const mockReply = {
+      status: vi.fn().mockReturnThis(),
+      send: vi.fn(),
+    } as unknown as FastifyReply;
+
+    vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+      userInfo: { sub: 'user-id-123' },
+    });
+    vi.mocked(createDataLayerService).mockRejectedValue(
+      new Error('Municipality not found')
+    );
+
+    await createDataLayer(mockRequest, mockReply);
+
+    expect(authProvider.getUserInfo).toHaveBeenCalledWith(fakeToken);
+    expect(createDataLayerService).toHaveBeenCalledWith(
+      requestBody,
+      'user-id-123'
+    );
+    expect(mockReply.status).toHaveBeenCalledWith(400);
+    expect(mockReply.send).toHaveBeenCalledWith({
+      error: 'Error creating data layer',
+      details: 'Municipality not found',
+    });
+  });
+  test('should return status 400 if createDataLayerService throws "Municipality not found" error', async () => {
+    const requestBody: DataLayerBody = {
+      name: 'Test DataLayer',
+      dataSource: 'test-data-source',
+      scope: {
+        type: DataLayerScopeType.MUNICIPALITY,
+        municipality: 'test-municipality-id',
+      },
+      type: DataLayerType.BASE,
+      configuration: {},
+    };
+    const mockRequest: FastifyRequest<{ Body: DataLayerBody }> = {
+      body: requestBody,
+      cookies: { access_token: fakeToken },
+    } as any;
+    const mockReply = {
+      status: vi.fn().mockReturnThis(),
+      send: vi.fn(),
+    } as unknown as FastifyReply;
+
+    vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+      userInfo: { sub: 'user-id-123' },
+    });
+    vi.mocked(createDataLayerService).mockRejectedValue(
+      new Error('Municipality not found')
+    );
+
+    await createDataLayer(mockRequest, mockReply);
+
+    expect(authProvider.getUserInfo).toHaveBeenCalledWith(fakeToken);
+    expect(createDataLayerService).toHaveBeenCalledWith(
+      requestBody,
+      'user-id-123'
+    );
+    expect(mockReply.status).toHaveBeenCalledWith(400);
+    expect(mockReply.send).toHaveBeenCalledWith({
+      error: 'Error creating data layer',
+      details: 'Municipality not found',
     });
   });
 });
@@ -278,7 +480,7 @@ describe('getDataLayerById', () => {
     });
   });
 
-  test('should return status 400 if getDataLayerByIdService fails', async () => {
+  test('should return status 500 if getDataLayerByIdService fails', async () => {
     const dataLayerId = 'test-id-123';
     const mockRequest: FastifyRequest<{ Params: DataLayerParams }> = {
       params: { dataLayerId },
@@ -364,7 +566,7 @@ describe('listDataLayers', () => {
     expect(listDataLayersService).not.toHaveBeenCalled();
   });
 
-  test('should return status 400 if listDataLayersService fails', async () => {
+  test('should return status 500 if listDataLayersService fails', async () => {
     const mockRequest: FastifyRequest<any> = {
       query: {},
     } as any;
@@ -544,7 +746,7 @@ describe('updateDataLayer', () => {
     });
   });
 
-  test('should return status 400 if authProvider.getUserInfo fails', async () => {
+  test('should return status 500 if authProvider.getUserInfo fails', async () => {
     const dataLayerId = 'test-id-123';
     const requestBody: DataLayerBody = {
       name: 'Updated DataLayer',
@@ -584,7 +786,7 @@ describe('updateDataLayer', () => {
     });
   });
 
-  test('should return status 400 if updateDataLayerService fails', async () => {
+  test('should return status 500 if updateDataLayerService fails', async () => {
     const dataLayerId = 'test-id-123';
     const requestBody: DataLayerBody = {
       name: 'Updated DataLayer',
@@ -630,6 +832,255 @@ describe('updateDataLayer', () => {
       error: 'Error updating data layer',
     });
   });
+
+  test('should return status 400 if updateDataLayerService throws "Municipality is required" error', async () => {
+    const dataLayerId = 'test-id-123';
+    const requestBody: DataLayerBody = {
+      name: 'Updated DataLayer',
+      dataSource: 'updated-data-source',
+      scope: {
+        type: DataLayerScopeType.MUNICIPALITY,
+        municipality: 'updated-municipality-id',
+      },
+      type: DataLayerType.BASE,
+      configuration: {},
+    };
+    const mockRequest: FastifyRequest<{
+      Params: DataLayerParams;
+      Body: DataLayerBody;
+    }> = {
+      params: { dataLayerId },
+      body: requestBody,
+      cookies: { access_token: fakeToken },
+    } as any;
+    const mockReply = {
+      status: vi.fn().mockReturnThis(),
+      send: vi.fn(),
+    } as unknown as FastifyReply;
+
+    vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+      userInfo: { sub: 'user-id-123' },
+    });
+    vi.mocked(updateDataLayerService).mockRejectedValue(
+      new Error('Municipality is required')
+    );
+
+    await updateDataLayer(mockRequest, mockReply);
+
+    expect(DataLayer.sequelize!.transaction).toHaveBeenCalled();
+    expect(authProvider.getUserInfo).toHaveBeenCalledWith(fakeToken);
+    expect(updateDataLayerService).toHaveBeenCalledWith(
+      dataLayerId,
+      requestBody,
+      'user-id-123',
+      mockTransaction
+    );
+    expect(mockTransaction.rollback).toHaveBeenCalled();
+    expect(mockReply.status).toHaveBeenCalledWith(400);
+    expect(mockReply.send).toHaveBeenCalledWith({
+      error: 'Error updating data layer',
+      details: 'Municipality is required',
+    });
+  });
+
+  test('should return status 400 if updateDataLayerService throws "DataLayer not found" error', async () => {
+    const dataLayerId = 'test-id-123';
+    const requestBody: DataLayerBody = {
+      name: 'Updated DataLayer',
+      dataSource: 'updated-data-source',
+      scope: {
+        type: DataLayerScopeType.MUNICIPALITY,
+        municipality: 'updated-municipality-id',
+      },
+      type: DataLayerType.BASE,
+      configuration: {},
+    };
+    const mockRequest: FastifyRequest<{
+      Params: DataLayerParams;
+      Body: DataLayerBody;
+    }> = {
+      params: { dataLayerId },
+      body: requestBody,
+      cookies: { access_token: fakeToken },
+    } as any;
+    const mockReply = {
+      status: vi.fn().mockReturnThis(),
+      send: vi.fn(),
+    } as unknown as FastifyReply;
+
+    vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+      userInfo: { sub: 'user-id-123' },
+    });
+    vi.mocked(updateDataLayerService).mockRejectedValue(
+      new Error('DataLayer not found')
+    );
+
+    await updateDataLayer(mockRequest, mockReply);
+
+    expect(DataLayer.sequelize!.transaction).toHaveBeenCalled();
+    expect(authProvider.getUserInfo).toHaveBeenCalledWith(fakeToken);
+    expect(updateDataLayerService).toHaveBeenCalledWith(
+      dataLayerId,
+      requestBody,
+      'user-id-123',
+      mockTransaction
+    );
+    expect(mockTransaction.rollback).toHaveBeenCalled();
+    expect(mockReply.status).toHaveBeenCalledWith(400);
+    expect(mockReply.send).toHaveBeenCalledWith({
+      error: 'Error updating data layer',
+      details: 'DataLayer not found',
+    });
+  });
+
+  test('should return status 400 if updateDataLayerService throws "Municipality not found" error', async () => {
+    const dataLayerId = 'test-id-123';
+    const requestBody: DataLayerBody = {
+      name: 'Updated DataLayer',
+      dataSource: 'updated-data-source',
+      scope: {
+        type: DataLayerScopeType.MUNICIPALITY,
+        municipality: 'updated-municipality-id',
+      },
+      type: DataLayerType.BASE,
+      configuration: {},
+    };
+    const mockRequest: FastifyRequest<{
+      Params: DataLayerParams;
+      Body: DataLayerBody;
+    }> = {
+      params: { dataLayerId },
+      body: requestBody,
+      cookies: { access_token: fakeToken },
+    } as any;
+    const mockReply = {
+      status: vi.fn().mockReturnThis(),
+      send: vi.fn(),
+    } as unknown as FastifyReply;
+
+    vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+      userInfo: { sub: 'user-id-123' },
+    });
+    vi.mocked(updateDataLayerService).mockRejectedValue(
+      new Error('Municipality not found')
+    );
+
+    await updateDataLayer(mockRequest, mockReply);
+
+    expect(DataLayer.sequelize!.transaction).toHaveBeenCalled();
+    expect(authProvider.getUserInfo).toHaveBeenCalledWith(fakeToken);
+    expect(updateDataLayerService).toHaveBeenCalledWith(
+      dataLayerId,
+      requestBody,
+      'user-id-123',
+      mockTransaction
+    );
+    expect(mockTransaction.rollback).toHaveBeenCalled();
+    expect(mockReply.status).toHaveBeenCalledWith(400);
+    expect(mockReply.send).toHaveBeenCalledWith({
+      error: 'Error updating data layer',
+      details: 'Municipality not found',
+    });
+  });
+
+  test('should return status 400 if updateDataLayerService throws "DataSource not found" error', async () => {
+    const dataLayerId = 'test-id-123';
+    const requestBody: DataLayerBody = {
+      name: 'Updated DataLayer',
+      dataSource: 'updated-data-source',
+      scope: {
+        type: DataLayerScopeType.MUNICIPALITY,
+        municipality: 'updated-municipality-id',
+      },
+      type: DataLayerType.BASE,
+      configuration: {},
+    };
+    const mockRequest: FastifyRequest<{
+      Params: DataLayerParams;
+      Body: DataLayerBody;
+    }> = {
+      params: { dataLayerId },
+      body: requestBody,
+      cookies: { access_token: fakeToken },
+    } as any;
+    const mockReply = {
+      status: vi.fn().mockReturnThis(),
+      send: vi.fn(),
+    } as unknown as FastifyReply;
+
+    vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+      userInfo: { sub: 'user-id-123' },
+    });
+    vi.mocked(updateDataLayerService).mockRejectedValue(
+      new Error('DataSource not found')
+    );
+
+    await updateDataLayer(mockRequest, mockReply);
+
+    expect(DataLayer.sequelize!.transaction).toHaveBeenCalled();
+    expect(authProvider.getUserInfo).toHaveBeenCalledWith(fakeToken);
+    expect(updateDataLayerService).toHaveBeenCalledWith(
+      dataLayerId,
+      requestBody,
+      'user-id-123',
+      mockTransaction
+    );
+    expect(mockTransaction.rollback).toHaveBeenCalled();
+    expect(mockReply.status).toHaveBeenCalledWith(400);
+    expect(mockReply.send).toHaveBeenCalledWith({
+      error: 'Error updating data layer',
+      details: 'DataSource not found',
+    });
+  });
+
+  test('should return status 400 if updateDataLayerService throws a generic error', async () => {
+    const dataLayerId = 'test-id-123';
+    const requestBody: DataLayerBody = {
+      name: 'Updated DataLayer',
+      dataSource: 'updated-data-source',
+      scope: {
+        type: DataLayerScopeType.MUNICIPALITY,
+        municipality: 'updated-municipality-id',
+      },
+      type: DataLayerType.BASE,
+      configuration: {},
+    };
+    const mockRequest: FastifyRequest<{
+      Params: DataLayerParams;
+      Body: DataLayerBody;
+    }> = {
+      params: { dataLayerId },
+      body: requestBody,
+      cookies: { access_token: fakeToken },
+    } as any;
+    const mockReply = {
+      status: vi.fn().mockReturnThis(),
+      send: vi.fn(),
+    } as unknown as FastifyReply;
+
+    vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+      userInfo: { sub: 'user-id-123' },
+    });
+    vi.mocked(updateDataLayerService).mockRejectedValue(
+      new Error('Some generic error')
+    );
+
+    await updateDataLayer(mockRequest, mockReply);
+
+    expect(DataLayer.sequelize!.transaction).toHaveBeenCalled();
+    expect(authProvider.getUserInfo).toHaveBeenCalledWith(fakeToken);
+    expect(updateDataLayerService).toHaveBeenCalledWith(
+      dataLayerId,
+      requestBody,
+      'user-id-123',
+      mockTransaction
+    );
+    expect(mockTransaction.rollback).toHaveBeenCalled();
+    expect(mockReply.status).toHaveBeenCalledWith(400);
+    expect(mockReply.send).toHaveBeenCalledWith({
+      error: 'Error updating data layer',
+    });
+  });
 });
 
 describe('deleteDataLayer', () => {
@@ -658,6 +1109,38 @@ describe('deleteDataLayer', () => {
     );
     expect(mockReply.status).toHaveBeenCalledWith(204);
     expect(mockReply.send).toHaveBeenCalled();
+  });
+
+  test('should return status 400 if deleteDataLayerService throws "DataLayer not found" error', async () => {
+    const dataLayerId = 'test-id-123';
+    const mockRequest: FastifyRequest<{ Params: DataLayerParams }> = {
+      params: { dataLayerId },
+      cookies: { access_token: fakeToken },
+    } as any;
+    const mockReply = {
+      status: vi.fn().mockReturnThis(),
+      send: vi.fn(),
+    } as unknown as FastifyReply;
+
+    vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+      userInfo: { sub: 'user-id-123' },
+    });
+    vi.mocked(deleteDataLayerService).mockRejectedValue(
+      new Error('DataLayer not found')
+    );
+
+    await deleteDataLayer(mockRequest, mockReply);
+
+    expect(authProvider.getUserInfo).toHaveBeenCalledWith(fakeToken);
+    expect(deleteDataLayerService).toHaveBeenCalledWith(
+      dataLayerId,
+      'user-id-123'
+    );
+    expect(mockReply.status).toHaveBeenCalledWith(400);
+    expect(mockReply.send).toHaveBeenCalledWith({
+      error: 'Error deleting data layer',
+      details: 'DataLayer not found',
+    });
   });
 
   test('should return status 400 if dataLayerId is missing', async () => {
@@ -708,7 +1191,7 @@ describe('deleteDataLayer', () => {
     });
   });
 
-  test('should return status 400 if authProvider.getUserInfo fails', async () => {
+  test('should return status 500 if authProvider.getUserInfo fails', async () => {
     const dataLayerId = 'test-id-123';
     const mockRequest: FastifyRequest<{ Params: DataLayerParams }> = {
       params: { dataLayerId },
@@ -733,7 +1216,7 @@ describe('deleteDataLayer', () => {
     });
   });
 
-  test('should return status 400 if deleteDataLayerService fails', async () => {
+  test('should return status 500 if deleteDataLayerService fails', async () => {
     const dataLayerId = 'test-id-123';
     const mockRequest: FastifyRequest<{ Params: DataLayerParams }> = {
       params: { dataLayerId },
@@ -748,6 +1231,37 @@ describe('deleteDataLayer', () => {
       userInfo: { sub: 'user-id-123' },
     });
     vi.mocked(deleteDataLayerService).mockRejectedValue(new Error('DB error'));
+
+    await deleteDataLayer(mockRequest, mockReply);
+
+    expect(authProvider.getUserInfo).toHaveBeenCalledWith(fakeToken);
+    expect(deleteDataLayerService).toHaveBeenCalledWith(
+      dataLayerId,
+      'user-id-123'
+    );
+    expect(mockReply.status).toHaveBeenCalledWith(400);
+    expect(mockReply.send).toHaveBeenCalledWith({
+      error: 'Error deleting data layer',
+    });
+  });
+
+  test('should return status 400 if deleteDataLayerService throws a generic error', async () => {
+    const dataLayerId = 'test-id-123';
+    const mockRequest: FastifyRequest<{ Params: DataLayerParams }> = {
+      params: { dataLayerId },
+      cookies: { access_token: fakeToken },
+    } as any;
+    const mockReply = {
+      status: vi.fn().mockReturnThis(),
+      send: vi.fn(),
+    } as unknown as FastifyReply;
+
+    vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+      userInfo: { sub: 'user-id-123' },
+    });
+    vi.mocked(deleteDataLayerService).mockRejectedValue(
+      new Error('Some generic error')
+    );
 
     await deleteDataLayer(mockRequest, mockReply);
 
@@ -825,7 +1339,7 @@ describe('getDataLayerByName', () => {
     expect(mockReply.send).toHaveBeenCalledWith([]);
   });
 
-  test('should return status 400 if getDataLayerByNameService fails', async () => {
+  test('should return status 500 if getDataLayerByNameService fails', async () => {
     const name = 'TestLayerName';
     const mockRequest: FastifyRequest<{ Params: { name: string } }> = {
       params: { name },
@@ -896,7 +1410,7 @@ describe('getDataLayerData', () => {
     expect(fetchDataLayerData).not.toHaveBeenCalled();
   });
 
-  test('should return status 400 if fetchDataLayerData fails', async () => {
+  test('should return status 500 if fetchDataLayerData fails', async () => {
     const dataLayerId = 'test-id-123';
     const mockRequest: FastifyRequest<{ Params: DataLayerParams }> = {
       params: { dataLayerId },

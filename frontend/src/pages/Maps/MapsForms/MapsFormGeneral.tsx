@@ -149,7 +149,7 @@ function MapsFormGeneral({
         expanded={expandedSections.layers}
         onToggle={() => onToggleSection('layers')}
         onAdd={onAddLayer}
-        onMenuClick={() => console.log('Layer menu')}
+        // onMenuClick={() => console.log('Layer menu')}
         form={layerForm}
       />
       <MapsFormListItem
@@ -159,7 +159,7 @@ function MapsFormGeneral({
         expanded={expandedSections.plots}
         onToggle={() => onToggleSection('plots')}
         onAdd={onAddPlot}
-        onMenuClick={() => console.log('Layer menu')}
+        // onMenuClick={() => console.log('Layer menu')}
         form={plotForm}
       />
     </Box>

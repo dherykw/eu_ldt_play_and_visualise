@@ -49,6 +49,10 @@ describe('Map Model', () => {
           type: DataTypes.STRING,
           allowNull: false,
         },
+        description: {
+          type: DataTypes.STRING,
+          allowNull: false,
+        },
         owner_id: {
           type: DataTypes.UUID,
           allowNull: false,
@@ -57,16 +61,20 @@ describe('Map Model', () => {
           type: DataTypes.STRING,
           allowNull: false,
         },
-        configuration: {
-          type: DataTypes.JSONB,
+        style_url: {
+          type: DataTypes.TEXT,
           allowNull: false,
         },
-        createdAt: {
+        map_image: {
+          type: DataTypes.TEXT,
+          allowNull: false,
+        },
+        created_at: {
           type: DataTypes.DATE,
           allowNull: false,
           defaultValue: DataTypes.NOW,
         },
-        updatedAt: {
+        updated_at: {
           type: DataTypes.DATE,
           allowNull: false,
           defaultValue: DataTypes.NOW,
@@ -75,7 +83,7 @@ describe('Map Model', () => {
 
       const expectedOptions = {
         sequelize: mockSequelize,
-        tableName: 'source_type',
+        tableName: 'map',
         timestamps: false,
       };
 
@@ -105,11 +113,13 @@ describe('Map Model', () => {
         through: 'map_datalayer',
         foreignKey: 'map_id',
         otherKey: 'datalayer_id',
+        timestamps: false,
       });
       expect(belongsToManySpy).toHaveBeenCalledWith(mockModels.Plot, {
         through: 'map_plot',
         foreignKey: 'map_id',
         otherKey: 'plot_id',
+        timestamps: false,
       });
 
       expect(hasManySpy).toHaveBeenCalledOnce();

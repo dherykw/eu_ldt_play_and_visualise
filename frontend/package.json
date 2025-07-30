@@ -41,11 +41,13 @@
     "react-dom": "^19.0.0",
     "react-hook-form": "^7.56.4",
     "react-i18next": "^15.4.1",
+    "react-map-gl": "^8.0.4",
     "react-router-dom": "^7.2.0"
   },
   "devDependencies": {
     "@bufbuild/protobuf": "^2.2.2",
     "@bufbuild/protoc-gen-es": "^2.6.0",
+    "@connectrpc/connect-web": "^2.0.0",
     "@eslint/js": "^9.20.0",
     "@testing-library/dom": "^10.4.0",
     "@testing-library/jest-dom": "^6.6.3",
@@ -84,8 +86,7 @@
     "ts-jest": "^29.2.5",
     "typescript": "~5.7.3",
     "typescript-eslint": "^8.24.1",
-    "vite": "^6.1.1",
-    "@connectrpc/connect-web": "^2.0.0"
+    "vite": "^6.1.1"
   },
   "overrides": {
     "vite": {

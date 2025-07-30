@@ -1,0 +1,273 @@
+import { FastifySchema } from 'fastify';
+
+export const configurationSchema = {
+  type: 'object',
+  additionalProperties: { type: 'string' },
+  description: 'Configuration object',
+  maxProperties: 250,
+};
+
+export const scopeSchema = {
+  type: 'string',
+  enum: ['PRIVATE', 'RESTRICTED', 'PUBLIC'],
+  description: 'Type of the scope',
+};
+
+export const errorResponseSchema = {
+  type: 'object',
+  properties: {
+    error: { type: 'string' },
+    details: { type: 'string' },
+  },
+  required: ['error'],
+};
+
+export const dataLayerSchema = {
+  type: 'object',
+  properties: {
+    id: { type: 'string', format: 'uuid', description: 'ID of the data layer' },
+    configuration: configurationSchema,
+  },
+};
+
+export const plotSchema = {
+  type: 'object',
+  properties: {
+    id: { type: 'string', format: 'uuid', description: 'ID of the plot' },
+    configuration: configurationSchema,
+  },
+};
+
+export const mapItemSchema = {
+  type: 'object',
+  properties: {
+    id: { type: 'string', format: 'uuid', description: 'ID of the map' },
+    name: {
+      type: 'string',
+      maxLength: 50,
+      description: 'Name of the map',
+    },
+    owner: { type: 'string', format: 'uuid', description: 'Owner ID' },
+    scope: scopeSchema,
+    description: {
+      type: 'string',
+      description: 'Description of the map',
+    },
+    data: {
+      type: 'string',
+      description: 'Data of the map',
+    },
+    style_url: {
+      type: 'string',
+      description: 'Style URL of the map',
+    },
+    map_image: {
+      type: 'string',
+      description: 'Image of the map',
+    },
+    layers: {
+      type: 'array',
+      items: dataLayerSchema,
+    },
+    plots: {
+      type: 'array',
+      items: plotSchema,
+    },
+  },
+};
+
+export const listMapSchema: FastifySchema = {
+  tags: ['Maps'],
+  summary: 'List all maps',
+  description: 'Retrieves a list of all maps',
+  querystring: {
+    type: 'object',
+    properties: {
+      filters: { type: 'string' },
+    },
+  },
+  response: {
+    200: {
+      type: 'array',
+      items: mapItemSchema,
+    },
+    400: errorResponseSchema,
+    500: errorResponseSchema,
+  },
+};
+
+export const createMapSchema: FastifySchema = {
+  tags: ['Maps'],
+  summary: 'Create a new map',
+  description: 'Creates a new map with the specified details',
+  body: {
+    type: 'object',
+    required: ['name', 'scope', 'layers', 'plots'],
+    properties: {
+      name: {
+        type: 'string',
+        maxLength: 50,
+        minLength: 1,
+        description: 'Name of the map',
+      },
+      scope: scopeSchema,
+      description: {
+        type: 'string',
+        description: 'Description of the map',
+      },
+      style_url: {
+        type: 'string',
+        description: 'Style URL of the map',
+      },
+      map_image: {
+        type: 'string',
+        description: 'Image of the map',
+      },
+      layers: {
+        type: 'array',
+        items: dataLayerSchema,
+      },
+      plots: {
+        type: 'array',
+        items: plotSchema,
+      },
+    },
+  },
+  response: {
+    201: mapItemSchema,
+    400: errorResponseSchema,
+    500: errorResponseSchema,
+  },
+};
+
+export const getMapByIdSchema: FastifySchema = {
+  tags: ['Maps'],
+  summary: 'Get map by ID',
+  description: 'Retrieves a single map by its unique identifier',
+  params: {
+    type: 'object',
+    properties: {
+      mapId: {
+        type: 'string',
+        format: 'uuid',
+        description: 'ID of the map',
+      },
+    },
+    required: ['mapId'],
+  },
+
+  response: {
+    200: mapItemSchema,
+    400: errorResponseSchema,
+    500: errorResponseSchema,
+  },
+};
+
+export const updateMapSchema: FastifySchema = {
+  tags: ['Maps'],
+  summary: 'Update an existing map',
+  description:
+    'Updates a map identified by its unique ID with the provided details',
+  params: {
+    type: 'object',
+    properties: {
+      mapId: {
+        type: 'string',
+        format: 'uuid',
+        description: 'ID of the map to update',
+      },
+    },
+    required: ['mapId'],
+  },
+  body: {
+    type: 'object',
+    properties: {
+      name: {
+        type: 'string',
+        maxLength: 50,
+        minLength: 1,
+        description: 'Name of the map',
+      },
+      scope: scopeSchema,
+      style_url: {
+        type: 'string',
+        description: 'Style URL of the map',
+      },
+      map_image: {
+        type: 'string',
+        description: 'Image of the map',
+      },
+      layers: {
+        type: 'array',
+        items: dataLayerSchema,
+      },
+      plots: {
+        type: 'array',
+        items: plotSchema,
+      },
+    },
+  },
+  response: {
+    200: mapItemSchema,
+    400: errorResponseSchema,
+    500: errorResponseSchema,
+  },
+};
+
+export const deleteMapSchema: FastifySchema = {
+  tags: ['Maps'],
+  summary: 'Delete a map',
+  description: 'Deletes a map identified by its unique ID',
+  params: {
+    type: 'object',
+    properties: {
+      mapId: {
+        type: 'string',
+        format: 'uuid',
+        description: 'ID of the map to delete',
+      },
+    },
+    required: ['mapId'],
+  },
+  response: {
+    204: {
+      type: 'null',
+      description: 'map deleted successfully',
+    },
+    400: errorResponseSchema,
+    404: errorResponseSchema,
+    500: errorResponseSchema,
+  },
+};
+
+export const getMapByNameSchema: FastifySchema = {
+  tags: ['Maps'],
+  summary: 'Get map by name',
+  description:
+    'Returns a specific Map source by searching for its name, ignoring case and accents',
+  params: {
+    type: 'object',
+    required: ['name'],
+    properties: {
+      name: {
+        type: 'string',
+        maxLength: 50,
+        minLength: 1,
+        description: 'Name of the map',
+      },
+    },
+  },
+  response: {
+    200: {
+      type: 'array',
+      items: mapItemSchema,
+    },
+    400: errorResponseSchema,
+    404: {
+      type: 'array',
+      items: mapItemSchema,
+      description: 'Returns empty array when no map is found',
+    },
+    500: errorResponseSchema,
+  },
+};

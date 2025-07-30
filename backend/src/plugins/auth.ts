@@ -13,7 +13,7 @@ export default fp(async (fastify: FastifyInstance) => {
           request.headers.authorization?.split(' ')[1];
 
         if (!token) {
-          reply.code(401).send({ error: 'Missing token' });
+          return reply.code(401).send({ error: 'Missing token' });
         }
 
         try {
@@ -21,13 +21,14 @@ export default fp(async (fastify: FastifyInstance) => {
 
           const hasAccess = allowedRoles.some((role) => roles.includes(role));
           if (!hasAccess) {
-            reply
+            return reply
               .code(403)
               .send({ error: 'Forbidden: insufficient permissions' });
           }
         } catch (err) {
-          reply.code(401).send({ error: `Unauthorized: ${err}` });
+          return reply.code(401).send({ error: `Unauthorized: ${err}` });
         }
+        return undefined;
       }
   );
 });

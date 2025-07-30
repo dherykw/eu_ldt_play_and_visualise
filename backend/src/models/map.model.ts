@@ -8,30 +8,44 @@ interface MapAttributes {
   name: string;
   owner_id: string;
   scope_type: string;
-  configuration: string;
-  createdAt?: Date;
-  updatedAt?: Date;
+  description: string;
+  style_url: string;
+  map_image: string;
+  created_at: Date;
+  updated_at: Date;
+  Plots?: any[];
+  DataLayers?: any[];
 }
 
-interface MapCreationAttributes extends Optional<MapAttributes, 'id'> {}
+interface MapCreationAttributes
+  extends Optional<MapAttributes, 'id' | 'created_at' | 'updated_at'> {
+  Plots?: any[];
+  DataLayers?: any[];
+}
 
 export class Map
   extends BaseModel<MapAttributes, MapCreationAttributes>
   implements MapAttributes
 {
-  public id!: string;
+  [x: string]: any;
 
-  public name!: string;
+  declare id: string;
 
-  public owner_id!: string;
+  declare name: string;
 
-  public scope_type!: string;
+  declare owner_id: string;
 
-  public configuration!: string;
+  declare scope_type: string;
 
-  public createdAt!: Date;
+  declare description: string;
 
-  public updatedAt!: Date;
+  declare style_url: string;
+
+  declare map_image: string;
+
+  declare created_at: Date;
+
+  declare updated_at: Date;
 
   static initialize(sequelize: SequelizePkg.Sequelize) {
     Map.init(
@@ -53,16 +67,24 @@ export class Map
           type: DataTypes.STRING,
           allowNull: false,
         },
-        configuration: {
-          type: DataTypes.JSONB,
+        description: {
+          type: DataTypes.STRING,
           allowNull: false,
         },
-        createdAt: {
+        style_url: {
+          type: DataTypes.TEXT,
+          allowNull: false,
+        },
+        map_image: {
+          type: DataTypes.TEXT,
+          allowNull: false,
+        },
+        created_at: {
           type: DataTypes.DATE,
           allowNull: false,
           defaultValue: DataTypes.NOW,
         },
-        updatedAt: {
+        updated_at: {
           type: DataTypes.DATE,
           allowNull: false,
           defaultValue: DataTypes.NOW,
@@ -70,7 +92,7 @@ export class Map
       },
       {
         sequelize,
-        tableName: 'source_type',
+        tableName: 'map',
         timestamps: false,
       }
     );
@@ -85,6 +107,7 @@ export class Map
       through: 'map_datalayer',
       foreignKey: 'map_id',
       otherKey: 'datalayer_id',
+      timestamps: false,
     });
     Map.hasMany(models.Report, {
       foreignKey: 'map_id',
@@ -94,6 +117,7 @@ export class Map
       through: 'map_plot',
       foreignKey: 'map_id',
       otherKey: 'plot_id',
+      timestamps: false,
     });
   }
 }

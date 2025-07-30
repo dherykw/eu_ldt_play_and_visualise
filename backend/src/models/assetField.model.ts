@@ -33,7 +33,7 @@ export class AssetField extends BaseModel<
           defaultValue: DataTypes.UUIDV4,
         },
         name: {
-          type: DataTypes.STRING,
+          type: DataTypes.TEXT,
           allowNull: false,
         },
         asset_change_id: {

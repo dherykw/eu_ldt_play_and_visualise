@@ -1,25 +1,25 @@
-import { Box, CircularProgress } from '@mui/material';
 import { useMemo } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
+import { CircularProgress, Box } from '@mui/material';
 import AppScaffold from './components/AppScaffold/AppScaffold';
 import CookieBanner from './components/CookieBanner/CookieBanner';
-import ErrorBoundary from './components/ErrorBoundary/ErrorBoundary';
 import SessionExpiredDialog from './components/SessionExpiredDialog';
-import { APP_ROUTES } from './config/routes.const';
 import { useActiveSession } from './context/ActiveSessionContext';
 import { ApiServiceContext } from './context/ApiServiceContext';
 import { AppConfigProvider, useAppConfigContext } from './context/AppConfigContext';
+import FetchApiService from './services/api/FetchApiService';
+import { APP_ROUTES } from './config/routes.const';
 import AuthGuard from './guards/AuthGuard';
 import Assets from './pages/Assets/Assets';
 import { Dashboard } from './pages/Dashboard/Dashboard';
-import DataLayers from './pages/DataLayers/DataLayers';
-import DataSources from './pages/DataSources/DataSources';
 import ErrorPage from './pages/ErrorPage/ErrorPage';
 import LogRevision from './pages/LogRevision/LogRevision';
-import MapsVisualisation from './pages/MapsVisualisation/MapsVisualisation';
+import DataSources from './pages/DataSources/DataSources';
 import Municipalities from './pages/Municipalities/Municipalities';
+import DataLayers from './pages/DataLayers/DataLayers';
+import MapsVisualisation from './pages/Maps/Maps';
 import Plots from './pages/Plots/Plots';
-import FetchApiService from './services/api/FetchApiService';
+import ErrorBoundary from './components/ErrorBoundary/ErrorBoundary';
 
 function AppContent() {
   const { expiredActiveSession } = useActiveSession();
@@ -78,7 +78,6 @@ function AppContent() {
             </Route>
           </Route>
 
-          <Route path="/403" element={<ErrorPage code={403} apiBaseUrl={config.apiBaseUrl} />} />
           <Route path="/404" element={<ErrorPage code={404} apiBaseUrl={config.apiBaseUrl} />} />
           <Route path="/500" element={<ErrorPage code={500} apiBaseUrl={config.apiBaseUrl} />} />
           <Route

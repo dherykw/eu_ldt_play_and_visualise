@@ -5,6 +5,7 @@ import {
   getDataLayerByName,
   listDataLayers,
   updateDataLayer,
+  getDataLayerData,
 } from '@controllers/dataLayer.controller.js';
 import {
   createDataLayerSchema,
@@ -14,6 +15,7 @@ import {
   listDataLayerSchema,
   updateDataLayerSchema,
 } from '@schemas/dataLayer.schema.js';
+import { getDataLayerDataSchema } from '@schemas/dataLayerData.schema.js';
 import { FastifyInstance } from 'fastify';
 import { DataLayerRoute } from '../types/dataLayer.types.js';
 import { FilterRoute } from '../types/filter.type.js';
@@ -72,5 +74,16 @@ export async function dataLayerRoutes(server: FastifyInstance) {
       schema: getDataLayerByNameSchema,
     },
     getDataLayerByName
+  );
+
+  server.get<DataLayerRoute>(
+    '/dataLayers/:dataLayerId/data',
+    {
+      preHandler: [
+        server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN, Roles.USER]),
+      ],
+      schema: getDataLayerDataSchema,
+    },
+    getDataLayerData
   );
 }

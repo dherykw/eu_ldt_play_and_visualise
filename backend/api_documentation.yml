@@ -2925,6 +2925,85 @@ paths:
                 type: string
             required:
               - error
+  /api/dataLayers/{dataLayerId}/data:
+    get:
+      summary: Get data for a specific data layer
+      description: >-
+        Retrieves data (properties and GeoJSON features) for a given data layer
+        ID.
+      tags:
+        - DataLayers
+      parameters:
+        - type: string
+          format: uuid
+          description: ID of the data layer
+          required: true
+          in: path
+          name: dataLayerId
+      responses:
+        '200':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              data:
+                type: array
+                items:
+                  type: object
+                description: Array of data layer properties
+              features:
+                type: array
+                items:
+                  type: object
+                description: Array of GeoJSON features
+              errors:
+                type: array
+                items:
+                  type: object
+                description: Array of errors encountered during data retrieval/processing
+            required:
+              - data
+              - features
+              - errors
+        '400':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+              message:
+                type: string
+            required:
+              - error
+        '404':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+              message:
+                type: string
+            required:
+              - error
+        '500':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+              message:
+                type: string
+            required:
+              - error
   /api/dataLayers/{dataLayerId}/plots:
     post:
       summary: Create a new plot for a data layer
@@ -3541,3 +3620,741 @@ paths:
             examples:
               - error: Failed to fetch tools info
                 detail: Error message from external API or internal processing
+  /api/maps:
+    post:
+      summary: Create a new map
+      description: Creates a new map with the specified details
+      tags:
+        - Maps
+      parameters:
+        - name: body
+          in: body
+          schema:
+            type: object
+            required:
+              - name
+              - scope
+              - layers
+              - plots
+            properties:
+              name:
+                type: string
+                maxLength: 50
+                minLength: 1
+                description: Name of the map
+              scope:
+                type: string
+                enum:
+                  - PRIVATE
+                  - RESTRICTED
+                  - PUBLIC
+                description: Type of the scope
+              description:
+                type: string
+                description: Description of the map
+              style_url:
+                type: string
+                description: Style URL of the map
+              map_image:
+                type: string
+                description: Image of the map
+              layers:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: string
+                      format: uuid
+                      description: ID of the data layer
+                    configuration:
+                      type: object
+                      additionalProperties:
+                        type: string
+                      description: Configuration object
+                      maxProperties: 250
+              plots:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: string
+                      format: uuid
+                      description: ID of the plot
+                    configuration:
+                      type: object
+                      additionalProperties:
+                        type: string
+                      description: Configuration object
+                      maxProperties: 250
+      responses:
+        '201':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              id:
+                type: string
+                format: uuid
+                description: ID of the map
+              name:
+                type: string
+                maxLength: 50
+                description: Name of the map
+              owner:
+                type: string
+                format: uuid
+                description: Owner ID
+              scope:
+                type: string
+                enum:
+                  - PRIVATE
+                  - RESTRICTED
+                  - PUBLIC
+                description: Type of the scope
+              description:
+                type: string
+                description: Description of the map
+              data:
+                type: string
+                description: Data of the map
+              style_url:
+                type: string
+                description: Style URL of the map
+              map_image:
+                type: string
+                description: Image of the map
+              layers:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: string
+                      format: uuid
+                      description: ID of the data layer
+                    configuration:
+                      type: object
+                      additionalProperties:
+                        type: string
+                      description: Configuration object
+                      maxProperties: 250
+              plots:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: string
+                      format: uuid
+                      description: ID of the plot
+                    configuration:
+                      type: object
+                      additionalProperties:
+                        type: string
+                      description: Configuration object
+                      maxProperties: 250
+        '400':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+        '500':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+    get:
+      summary: List all maps
+      description: Retrieves a list of all maps
+      tags:
+        - Maps
+      parameters:
+        - type: string
+          required: false
+          in: query
+          name: filters
+      responses:
+        '200':
+          description: Default Response
+          schema:
+            type: array
+            items:
+              type: object
+              properties:
+                id:
+                  type: string
+                  format: uuid
+                  description: ID of the map
+                name:
+                  type: string
+                  maxLength: 50
+                  description: Name of the map
+                owner:
+                  type: string
+                  format: uuid
+                  description: Owner ID
+                scope:
+                  type: string
+                  enum:
+                    - PRIVATE
+                    - RESTRICTED
+                    - PUBLIC
+                  description: Type of the scope
+                description:
+                  type: string
+                  description: Description of the map
+                data:
+                  type: string
+                  description: Data of the map
+                style_url:
+                  type: string
+                  description: Style URL of the map
+                map_image:
+                  type: string
+                  description: Image of the map
+                layers:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                        format: uuid
+                        description: ID of the data layer
+                      configuration:
+                        type: object
+                        additionalProperties:
+                          type: string
+                        description: Configuration object
+                        maxProperties: 250
+                plots:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                        format: uuid
+                        description: ID of the plot
+                      configuration:
+                        type: object
+                        additionalProperties:
+                          type: string
+                        description: Configuration object
+                        maxProperties: 250
+        '400':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+        '500':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+  /api/maps/{mapId}:
+    get:
+      summary: Get map by ID
+      description: Retrieves a single map by its unique identifier
+      tags:
+        - Maps
+      parameters:
+        - type: string
+          format: uuid
+          description: ID of the map
+          required: true
+          in: path
+          name: mapId
+      responses:
+        '200':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              id:
+                type: string
+                format: uuid
+                description: ID of the map
+              name:
+                type: string
+                maxLength: 50
+                description: Name of the map
+              owner:
+                type: string
+                format: uuid
+                description: Owner ID
+              scope:
+                type: string
+                enum:
+                  - PRIVATE
+                  - RESTRICTED
+                  - PUBLIC
+                description: Type of the scope
+              description:
+                type: string
+                description: Description of the map
+              data:
+                type: string
+                description: Data of the map
+              style_url:
+                type: string
+                description: Style URL of the map
+              map_image:
+                type: string
+                description: Image of the map
+              layers:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: string
+                      format: uuid
+                      description: ID of the data layer
+                    configuration:
+                      type: object
+                      additionalProperties:
+                        type: string
+                      description: Configuration object
+                      maxProperties: 250
+              plots:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: string
+                      format: uuid
+                      description: ID of the plot
+                    configuration:
+                      type: object
+                      additionalProperties:
+                        type: string
+                      description: Configuration object
+                      maxProperties: 250
+        '400':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+        '500':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+    put:
+      summary: Update an existing map
+      description: Updates a map identified by its unique ID with the provided details
+      tags:
+        - Maps
+      parameters:
+        - name: body
+          in: body
+          schema:
+            type: object
+            properties:
+              name:
+                type: string
+                maxLength: 50
+                minLength: 1
+                description: Name of the map
+              scope:
+                type: string
+                enum:
+                  - PRIVATE
+                  - RESTRICTED
+                  - PUBLIC
+                description: Type of the scope
+              style_url:
+                type: string
+                description: Style URL of the map
+              map_image:
+                type: string
+                description: Image of the map
+              layers:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: string
+                      format: uuid
+                      description: ID of the data layer
+                    configuration:
+                      type: object
+                      additionalProperties:
+                        type: string
+                      description: Configuration object
+                      maxProperties: 250
+              plots:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: string
+                      format: uuid
+                      description: ID of the plot
+                    configuration:
+                      type: object
+                      additionalProperties:
+                        type: string
+                      description: Configuration object
+                      maxProperties: 250
+        - type: string
+          format: uuid
+          description: ID of the map to update
+          required: true
+          in: path
+          name: mapId
+      responses:
+        '200':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              id:
+                type: string
+                format: uuid
+                description: ID of the map
+              name:
+                type: string
+                maxLength: 50
+                description: Name of the map
+              owner:
+                type: string
+                format: uuid
+                description: Owner ID
+              scope:
+                type: string
+                enum:
+                  - PRIVATE
+                  - RESTRICTED
+                  - PUBLIC
+                description: Type of the scope
+              description:
+                type: string
+                description: Description of the map
+              data:
+                type: string
+                description: Data of the map
+              style_url:
+                type: string
+                description: Style URL of the map
+              map_image:
+                type: string
+                description: Image of the map
+              layers:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: string
+                      format: uuid
+                      description: ID of the data layer
+                    configuration:
+                      type: object
+                      additionalProperties:
+                        type: string
+                      description: Configuration object
+                      maxProperties: 250
+              plots:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: string
+                      format: uuid
+                      description: ID of the plot
+                    configuration:
+                      type: object
+                      additionalProperties:
+                        type: string
+                      description: Configuration object
+                      maxProperties: 250
+        '400':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+        '500':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+    delete:
+      summary: Delete a map
+      description: Deletes a map identified by its unique ID
+      tags:
+        - Maps
+      parameters:
+        - type: string
+          format: uuid
+          description: ID of the map to delete
+          required: true
+          in: path
+          name: mapId
+      responses:
+        '204':
+          description: map deleted successfully
+        '400':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+        '404':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+        '500':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+  /api/maps/name/{name}:
+    get:
+      summary: Get map by name
+      description: >-
+        Returns a specific Map source by searching for its name, ignoring case
+        and accents
+      tags:
+        - Maps
+      parameters:
+        - type: string
+          maxLength: 50
+          minLength: 1
+          description: Name of the map
+          required: true
+          in: path
+          name: name
+      responses:
+        '200':
+          description: Default Response
+          schema:
+            type: array
+            items:
+              type: object
+              properties:
+                id:
+                  type: string
+                  format: uuid
+                  description: ID of the map
+                name:
+                  type: string
+                  maxLength: 50
+                  description: Name of the map
+                owner:
+                  type: string
+                  format: uuid
+                  description: Owner ID
+                scope:
+                  type: string
+                  enum:
+                    - PRIVATE
+                    - RESTRICTED
+                    - PUBLIC
+                  description: Type of the scope
+                description:
+                  type: string
+                  description: Description of the map
+                data:
+                  type: string
+                  description: Data of the map
+                style_url:
+                  type: string
+                  description: Style URL of the map
+                map_image:
+                  type: string
+                  description: Image of the map
+                layers:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                        format: uuid
+                        description: ID of the data layer
+                      configuration:
+                        type: object
+                        additionalProperties:
+                          type: string
+                        description: Configuration object
+                        maxProperties: 250
+                plots:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                        format: uuid
+                        description: ID of the plot
+                      configuration:
+                        type: object
+                        additionalProperties:
+                          type: string
+                        description: Configuration object
+                        maxProperties: 250
+        '400':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+        '404':
+          description: Returns empty array when no map is found
+          schema:
+            type: array
+            items:
+              type: object
+              properties:
+                id:
+                  type: string
+                  format: uuid
+                  description: ID of the map
+                name:
+                  type: string
+                  maxLength: 50
+                  description: Name of the map
+                owner:
+                  type: string
+                  format: uuid
+                  description: Owner ID
+                scope:
+                  type: string
+                  enum:
+                    - PRIVATE
+                    - RESTRICTED
+                    - PUBLIC
+                  description: Type of the scope
+                description:
+                  type: string
+                  description: Description of the map
+                data:
+                  type: string
+                  description: Data of the map
+                style_url:
+                  type: string
+                  description: Style URL of the map
+                map_image:
+                  type: string
+                  description: Image of the map
+                layers:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                        format: uuid
+                        description: ID of the data layer
+                      configuration:
+                        type: object
+                        additionalProperties:
+                          type: string
+                        description: Configuration object
+                        maxProperties: 250
+                plots:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                        format: uuid
+                        description: ID of the plot
+                      configuration:
+                        type: object
+                        additionalProperties:
+                          type: string
+                        description: Configuration object
+                        maxProperties: 250
+            description: Returns empty array when no map is found
+        '500':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error

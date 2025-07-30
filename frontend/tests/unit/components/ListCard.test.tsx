@@ -6,7 +6,7 @@ import ListCard from '../../../src/components/KanbanView/ListCard';
 
 interface MockListCardItem {
   id: string | number;
-  title: string;
+  name: string;
   description?: string;
   imageUrl?: string;
 }
@@ -62,7 +62,7 @@ jest.mock('../../../src/components/PVDataGrid/PVActionsMenu', () => ({
 describe('ListCard', () => {
   const mockCard: MockListCardItem = {
     id: '1',
-    title: 'Test Card',
+    name: 'Test Card',
     description: 'This is a test description.',
     imageUrl: 'https://example.com/image.jpg',
   };

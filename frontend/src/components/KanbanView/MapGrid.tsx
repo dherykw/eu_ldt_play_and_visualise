@@ -3,7 +3,7 @@ import ListCard from './ListCard';
 
 interface MapGridItem {
   id: string | number;
-  title: string;
+  name: string;
   description: string;
   imageUrl: string;
 }

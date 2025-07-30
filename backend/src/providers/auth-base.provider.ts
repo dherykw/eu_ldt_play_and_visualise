@@ -143,4 +143,36 @@ export abstract class BaseAuthProvider implements AuthProvider {
       idToken: tokens.id_token,
     };
   }
+
+  static async getClientCredentialsToken(
+    authServer: string,
+    clientId: string,
+    clientSecret: string
+  ): Promise<string> {
+    const body = new URLSearchParams({
+      grant_type: 'client_credentials',
+      client_id: clientId,
+      client_secret: clientSecret,
+    });
+
+    const response = await fetch(
+      `${authServer}/protocol/openid-connect/token`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body,
+      }
+    );
+
+    if (!response.ok) {
+      const error = await response.text();
+      throw new Error(`Failed to obtain client credentials token: ${error}`);
+    }
+
+    const tokens = await response.json();
+    if (!tokens.access_token) {
+      throw new Error('Access token not found in response');
+    }
+    return tokens.access_token;
+  }
 }

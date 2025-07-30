@@ -1,0 +1,244 @@
+import { Map } from '@models/map.model.js';
+import {
+  createMapService,
+  deleteMapService,
+  getMapByIdService,
+  getMapByNameService,
+  listMapsService,
+  updateMapService,
+} from '@services/map.service.js';
+import { FastifyReply, FastifyRequest } from 'fastify';
+import { constants as HTTP_CONSTANTS } from 'http2';
+import { authProvider } from '../providers/provider-resolver.js';
+import { FilterRoute } from '../types/filter.type.js';
+import { MapBody, MapParams } from '../types/map.types.js';
+import { sanitizeResponse } from '../utils/sanitizeResponse.js';
+
+export const createMap = async (
+  req: FastifyRequest<{ Body: MapBody }>,
+  res: FastifyReply
+): Promise<void> => {
+  try {
+    if (!req.body) {
+      res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+        error: 'Error creating map',
+        details: 'Request body is required',
+      });
+      return;
+    }
+
+    const { userInfo } = await authProvider.getUserInfo(
+      req.cookies.access_token
+    );
+
+    const createdMap = await createMapService(req.body, userInfo.sub);
+
+    res
+      .status(HTTP_CONSTANTS.HTTP_STATUS_CREATED)
+      .send(sanitizeResponse(createdMap));
+  } catch (error) {
+    const errorMessage =
+      error instanceof Error ? error.message : 'Unknown error';
+
+    if (
+      errorMessage.includes('Body and UserId are required') ||
+      errorMessage.includes('not found')
+    ) {
+      res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+        error: 'Error creating map',
+        details: errorMessage,
+      });
+      return;
+    }
+    res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+      error: 'Error creating map',
+    });
+  }
+};
+
+export const getMapById = async (
+  req: FastifyRequest<{ Params: MapParams }>,
+  res: FastifyReply
+): Promise<void> => {
+  try {
+    const { mapId } = req.params;
+
+    if (!mapId) {
+      return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+        error: 'Error fetching map by Id',
+        details: 'MapId is required',
+      });
+    }
+
+    const map = await getMapByIdService(mapId);
+
+    if (!map) {
+      return res
+        .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
+        .send({ error: 'Error fetching map by Id', details: 'Map not found' });
+    }
+
+    return res
+      .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
+      .send(sanitizeResponse(map));
+  } catch (error) {
+    const errorMessage =
+      error instanceof Error ? error.message : 'Unknown error';
+
+    if (errorMessage.includes('MapId is required')) {
+      return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+        error: 'Error fetching map by Id',
+        details: errorMessage,
+      });
+    }
+    return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+      error: 'Error fetching map',
+    });
+  }
+};
+
+export const listMaps = async (
+  req: FastifyRequest<FilterRoute>,
+  res: FastifyReply
+): Promise<void> => {
+  try {
+    let filters: any[] = [];
+
+    if (req.query.filters) {
+      try {
+        filters = JSON.parse(req.query.filters);
+      } catch {
+        return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+          error: 'Error fetching maps',
+          details: 'Invalid filters format',
+        });
+      }
+    }
+
+    const responses = await listMapsService(filters);
+    return res
+      .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
+      .send(sanitizeResponse(responses));
+  } catch {
+    return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+      error: 'Error fetching maps',
+    });
+  }
+};
+
+export const updateMap = async (
+  req: FastifyRequest<{ Params: MapParams; Body: MapBody }>,
+  res: FastifyReply
+): Promise<void> => {
+  const t = await Map.sequelize?.transaction();
+
+  try {
+    const { mapId } = req.params;
+
+    if (!mapId) {
+      await t!.rollback();
+      return res
+        .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
+        .send({ error: 'Error updating map', details: 'mapId is required' });
+    }
+
+    if (!req.body) {
+      await t!.rollback();
+      return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+        error: 'Error updating map',
+        details: 'Request body is required',
+      });
+    }
+
+    const { userInfo } = await authProvider.getUserInfo(
+      req.cookies.access_token
+    );
+
+    const updatedMap = await updateMapService(mapId, req.body, userInfo.sub, t);
+
+    return res
+      .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
+      .send(sanitizeResponse(updatedMap));
+  } catch (error) {
+    const errorMessage =
+      error instanceof Error ? error.message : 'Unknown error';
+
+    if (errorMessage.includes('not found')) {
+      res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+        error: 'Error updating map',
+        details: errorMessage,
+      });
+    }
+    await t!.rollback();
+    return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+      error: 'Error updating map',
+    });
+  }
+};
+
+export const deleteMap = async (
+  req: FastifyRequest<{ Params: MapParams }>,
+  res: FastifyReply
+): Promise<void> => {
+  const { mapId } = req.params;
+
+  if (!mapId) {
+    return res
+      .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
+      .send({ error: 'Error deleting map', details: 'mapId is required' });
+  }
+
+  try {
+    const { userInfo } = await authProvider.getUserInfo(
+      req.cookies.access_token
+    );
+    const result = await deleteMapService(mapId, userInfo.sub);
+
+    if (!result) {
+      return res
+        .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
+        .send({ error: 'Error deleting map', details: 'Map not found' });
+    }
+
+    return res.status(HTTP_CONSTANTS.HTTP_STATUS_NO_CONTENT).send();
+  } catch (error) {
+    const errorMessage =
+      error instanceof Error ? error.message : 'Unknown error';
+
+    if (errorMessage.includes('not found')) {
+      res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+        error: 'Error deleting map',
+        details: errorMessage,
+      });
+    }
+    return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+      error: 'Error deleting map',
+    });
+  }
+};
+
+export const getMapByName = async (
+  req: FastifyRequest<{ Params: { name: string } }>,
+  res: FastifyReply
+): Promise<void> => {
+  try {
+    const { name } = req.params;
+
+    if (!name) {
+      return res
+        .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
+        .send({ error: 'Error fetching map', details: 'Name is required' });
+    }
+
+    const map = await getMapByNameService(name);
+    const sanitizeMap = sanitizeResponse(map);
+
+    return res
+      .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
+      .send(sanitizeMap ? [sanitizeMap] : []);
+  } catch {
+    return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+      error: 'Error retrieving map by name',
+    });
+  }
+};

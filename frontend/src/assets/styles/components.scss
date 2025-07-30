@@ -1,13 +1,26 @@
-
 .input-style.MuiInputBase-root {
-  height: 44px;
-  padding: 0 14px;
   background-color: white;
 
   .MuiInputBase-input {
-    padding: 0;
-    line-height: 44px;
     background-color: white;
+  }
+
+  &:not(.MuiInputBase-multiline) {
+    height: auto;
+
+    .MuiInputBase-input {
+      padding: 3;
+      line-height: 1.5;
+    }
+  }
+
+  &.MuiInputBase-multiline {
+    align-items: flex-start;
+
+    .MuiInputBase-input {
+      padding: 3px;
+      line-height: 1.5;
+    }
   }
 }
 
@@ -30,4 +43,8 @@
       margin: 0;
     }
   }
+}
+
+.MuiFormLabel-root {
+  color: #333333;
 }

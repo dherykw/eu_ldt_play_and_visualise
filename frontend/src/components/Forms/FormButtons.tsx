@@ -26,6 +26,7 @@ function FormButtons({
         color="primary"
         disabled={isSubmitDisabled}
         sx={{ opacity: isSubmitDisabled ? 0.5 : 1 }}
+        aria-label={isLoading ? t('common.saving') : t('common.save')}
       >
         {isLoading ? t('common.saving') : t('common.save')}
       </Button>

@@ -18,20 +18,18 @@ interface ActionButtonProps {
 
 interface PageHeaderProps {
   title: string;
-  onToggleFilters?: () => void; // The filter button will be displayed if this prop is present
+  onToggleFilters?: () => void;
+  showFilterIcon?: boolean;
   actions?: ActionButtonProps[];
-  onToggleView?: () => void; // The view toggle buttons will be displayed if this prop is present
+  onToggleView?: () => void;
   currentView?: 'list' | 'kanban';
   sx?: SxProps<Theme>;
 }
 
-/**
- * PageHeader component. Displays a title on the left,
- * and an optional filter toggle button followed by action buttons on the right.
- */
 const PageHeader = function pageHeader({
   title,
   onToggleFilters,
+  showFilterIcon,
   actions = [],
   onToggleView,
   currentView,
@@ -42,25 +40,21 @@ const PageHeader = function pageHeader({
       sx={{
         display: 'flex',
         alignItems: 'center',
-        justifyContent: 'space-between', // Keeps the title on the left and the control group on the right
-        py: 2, // Padding vertical
-        mb: 3, // Margen inferior
+        justifyContent: 'space-between',
+        py: 2,
+        mb: 3,
         ...sx,
       }}
     >
-      {/* Left section: Title ONLY */}
       <Typography variant="h5" component="h1" sx={{ fontWeight: 'bold' }}>
         {title}
       </Typography>
 
-      {/* Central section: View Toggle Buttons - Renders if onToggleView is provided */}
       {onToggleView && <ToggleListView onToggleView={onToggleView} currentView={currentView!} />}
 
-      {/* Right section: Filter Button (if any) AND Action Buttons (if any) */}
-      {(onToggleFilters || actions.length > 0) && (
+      {(showFilterIcon || actions.length > 0) && (
         <Stack direction="row" spacing={1.5} alignItems="center">
-          {/* Filter Toggle Button - Renders if onToggleFilters is provided */}
-          {onToggleFilters && (
+          {showFilterIcon && onToggleFilters && (
             <Tooltip title="Toggle Filters">
               <IconButton onClick={onToggleFilters} aria-label="toggle filters" size="medium">
                 <FilterListIcon />
@@ -68,7 +62,6 @@ const PageHeader = function pageHeader({
             </Tooltip>
           )}
 
-          {/* Action Buttons - Renders if actions array has items */}
           {actions.map((action) => (
             <Tooltip key={action.label} title={action.label}>
               {action.disabled ? (
@@ -107,6 +100,7 @@ const PageHeader = function pageHeader({
 };
 PageHeader.defaultProps = {
   onToggleFilters: undefined,
+  showFilterIcon: false,
   actions: [],
   onToggleView: undefined,
   currentView: 'list',

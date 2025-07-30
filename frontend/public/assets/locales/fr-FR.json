@@ -179,6 +179,65 @@
         "SCENARIO": "Scénario",
         "REAL_TIME": "Temps réel"
       }
+    },
+    "maps": {
+      "home": "Gestion des Cartes",
+      "create": "Nouvelle Carte",
+      "create_success": "Une nouvelle carte a été ajoutée",
+      "edit": "Modifier la carte",
+      "edit_success": "Carte mise à jour avec succès",
+      "delete_success": "Carte supprimée avec succès",
+      "no_data": "Aucune carte trouvée.",
+      "click_new": "Cliquez sur 'Nouvelle Carte' pour commencer.",
+      "load_error": "Erreur lors du chargement de la carte",
+      "mutate_error": "Erreur lors de l'enregistrement de la carte",
+      "delete_error": "Erreur lors de la suppression de la carte",
+      "delete_title": "Supprimer la Carte",
+      "delete_body": "Êtes-vous sûr de vouloir supprimer cette carte ?",
+      "close": "fermer",
+      "open": "ouvert",
+      "errors": {
+        "nameExists": "Le nom de la carte existe déjà",
+        "invalidJsonConfiguration": "La configuration doit être un objet JSON valide"
+      },
+      "sections": {
+        "mapInformation": "Informations sur la Carte",
+        "mapStyleInformation": "Informations sur le style de carte",
+        "dataSourceInformation": "Source de Données",
+        "layersInformation": "Couches",
+        "plotsInformation": "Parcelle",
+        "configurationInformation": "Configuration"
+      },
+      "fields": {
+        "name": "Nom",
+        "description": "Description",
+        "data": "Image de la carte",
+        "scope": "Type de Portée",
+        "style": "Style",
+        "layers": "Couches",
+        "plots": "Parcelle"
+      },
+      "placeholders": {
+        "name": "Entrez le nom de la carte",
+        "description": "Entrez la description de la carte",
+        "data": "Image de la carte",
+        "scope": "Sélectionnez le type de portée",
+        "style": "Sélectionner le style",
+        "layers": "Sélectionnez les couches",
+        "plots": "Sélectionnez la parcelle"
+      },
+      "confirmation": {
+        "mapsModified": "La carte a été modifiée. Voulez-vous enregistrer les modifications ?"
+      },
+      "scopeTypes": {
+        "PUBLIC": "Public",
+        "RESTRICTED": "Restreint",
+        "PRIVATE": "Privé"
+      },
+      "buttons": {
+        "layer": "Ajouter Couche",
+        "plot": "Ajouter Parcelle"
+      }
     }
   },
   "toolbar": {

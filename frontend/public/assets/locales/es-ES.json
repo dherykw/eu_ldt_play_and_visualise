@@ -179,6 +179,65 @@
         "SCENARIO": "Escenario",
         "REAL_TIME": "Tiempo real"
       }
+    },
+    "maps": {
+      "home": "Gestión de Mapas",
+      "create": "Nuevo Mapa",
+      "create_success": "Se ha añadido un nuevo mapa",
+      "edit": "Editar mapa",
+      "edit_success": "Mapa actualizado correctamente",
+      "delete_success": "Mapa eliminado correctamente",
+      "no_data": "No se encontraron mapas.",
+      "click_new": "Haga clic en 'Nuevo Mapa' para comenzar.",
+      "load_error": "Error al cargar el mapa",
+      "mutate_error": "Error al guardar el mapa",
+      "delete_error": "Error al eliminar el mapa",
+      "delete_title": "Eliminar Mapa",
+      "delete_body": "¿Estás seguro de que quieres eliminar este mapa?",
+      "close": "cerrar",
+      "open": "abrir",
+      "errors": {
+        "nameExists": "El nombre del mapa ya existe",
+        "invalidJsonConfiguration": "La configuración debe ser un objeto JSON válido"
+      },
+      "sections": {
+        "mapInformation": "Información del Mapa",
+        "mapStyleInformation": "Información del Estilo del Mapa",
+        "dataSourceInformation": "Fuente de Datos",
+        "layersInformation": "Capas",
+        "plotsInformation": "Parcelas",
+        "configurationInformation": "Configuración"
+      },
+      "fields": {
+        "name": "Nombre",
+        "description": "Descripción",
+        "data": "Imagen mapa",
+        "scope": "Tipo de Alcance",
+        "style": "Estilo",
+        "layers": "Capas",
+        "plots": "Parcela"
+      },
+      "placeholders": {
+        "name": "Ingrese el nombre del mapa",
+        "description": "Ingrese la descripción del mapa",
+        "data": "Imagen del mapa",
+        "scope": "Seleccione el tipo de alcance",
+        "style": "Seleccione el estilo",
+        "layers": "Seleccione las capas",
+        "plots": "Seleccione la parcela"
+      },
+      "confirmation": {
+        "mapsModified": "El mapa ha sido modificado. ¿Desea guardar los cambios?"
+      },
+      "scopeTypes": {
+        "PUBLIC": "Público",
+        "RESTRICTED": "Restringido",
+        "PRIVATE": "Privado"
+      },
+      "buttons": {
+        "layer": "Añadir Capa",
+        "plot": "Añadir Parcela"
+      }
     }
   },
   "toolbar": {

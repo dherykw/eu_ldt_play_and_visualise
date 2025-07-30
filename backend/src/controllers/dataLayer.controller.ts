@@ -7,6 +7,12 @@ import {
   listDataLayersService,
   updateDataLayerService,
 } from '@services/dataLayer.service.js';
+import {
+  fetchDataLayerData,
+  getAPIAuthInfo,
+  getDataFromAPI,
+  getDataFromDB,
+} from '@services/dataLayerData.service.js';
 import { FastifyReply, FastifyRequest } from 'fastify';
 import { constants as HTTP_CONSTANTS } from 'http2';
 import { authProvider } from '../providers/provider-resolver.js';
@@ -99,6 +105,7 @@ export const listDataLayers = async (
       } catch {
         return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
           error: 'Error retrieving data layers',
+          details: 'Invalid filters format',
         });
       }
     }
@@ -107,10 +114,9 @@ export const listDataLayers = async (
     return res
       .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
       .send(sanitizeResponse(responses));
-  } catch (error) {
+  } catch {
     return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
       error: 'Error listing data layers',
-      details: error instanceof Error ? error.message : 'Unknown error',
     });
   }
 };
@@ -151,11 +157,12 @@ export const updateDataLayer = async (
 
     if (!updatedDataLayer) {
       await t!.rollback();
-      return res.status(HTTP_CONSTANTS.HTTP_STATUS_NOT_FOUND).send({
+      return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
         error: 'DataLayer not found',
       });
     }
 
+    await t!.commit();
     return res
       .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
       .send(sanitizeResponse(updatedDataLayer));
@@ -246,6 +253,35 @@ export const getDataLayerByName = async (
   } catch {
     return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
       error: 'Error retrieving data layer by name',
+    });
+  }
+};
+
+export const getDataLayerData = async (
+  req: FastifyRequest<{ Params: DataLayerParams }>,
+  res: FastifyReply
+): Promise<void> => {
+  try {
+    const { dataLayerId } = req.params;
+
+    if (!dataLayerId) {
+      return res
+        .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
+        .send({ error: 'dataLayerId is required' });
+    }
+
+    const { data, features, errors } = await fetchDataLayerData(dataLayerId, {
+      getDataFromDB,
+      getAPIAuthInfo,
+      getDataFromAPI,
+    });
+
+    return res
+      .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
+      .send({ data, features, errors });
+  } catch {
+    return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+      error: 'Error retrieving data layer data',
     });
   }
 };

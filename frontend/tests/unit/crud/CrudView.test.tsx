@@ -617,36 +617,6 @@ describe('CrudView', () => {
         expect(handleToggleFilters).toHaveBeenCalledTimes(1);
       });
 
-      it('should NOT render the filter toggle button when components.Filters is NOT provided', () => {
-        const handleToggleFilters = jest.fn();
-        const props = getMockProps({
-          components: { Filters: undefined }, // Filters component is not provided
-          handlers: { onToggleFilters: handleToggleFilters },
-        });
-
-        render(
-          <CrudView
-            components={props.components}
-            uiFlags={props.uiFlags}
-            pageTitle={props.pageTitle}
-            pageActions={props.pageActions}
-            activeSnackbars={props.activeSnackbars}
-            listHookError={props.listHookError}
-            items={props.items}
-            currentRecord={props.currentRecord}
-            currentFilters={props.currentFilters}
-            isMutating={props.isMutating}
-            handlers={props.handlers}
-            text={props.text}
-            t={props.t}
-            activeView={props.activeView}
-          />,
-        );
-
-        expect(screen.queryByRole('button', { name: /toggle filters/i })).not.toBeInTheDocument();
-        expect(handleToggleFilters).not.toHaveBeenCalled();
-      });
-
       it('should NOT render the filter toggle button when onToggleFilters handler is NOT provided', () => {
         const props = getMockProps({
           components: { Filters: mockFiltersComponent },

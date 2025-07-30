@@ -1,4 +1,152 @@
-# Changelog from D03.04.Jun to HEAD
+# Changelog from D03.04.Jul to D03.04.Aug
+ 
+## fix
+- fix a11y errors
+- don't show filter icon on forms
+- (frontend) store latest form data in a ref for mutation handling
+- reduce Cognitive Complexity in getDataResponse at DataLayerData.service
+- fix map service unit test and exclude migrations from sonar
+- remove unnecessary return statements
+- fix cookies acceptance
+- update error messages and status codes in auth controller and routes tests
+- (frontend) refactor mapStyle variable to use constant URL_API_STYLES
+- update error handling for cookie and data layer operations
+- fix plot api responses
+- fix municipality api responses
+- dataSource api responses
+- (backend) fix warning sequelize
+- fix loop when user doesn-�t have enough permissions and fix unit tests
+- (backend) fix use userId
+- remove commented out code
+- update token refresh interval
+- update import to include .js extension
+- improve error handling for data layer operations and enhance tests
+- enhance error handling in createDataLayer service and update tests
+- fix snyk issue
+- change authServer, clientId and clientSecret to null on DataSources when type is not external oauth2
+- change 500 and 404 responses to 400 on DataSources
+- fix POST /auth/logout error response
+- GET /getUser API error response
+- fix synk issue
+- sanitize response in getTools controller
+- fix manual navigation to any page
+- update imports in DataLayersMutations
+- correct heading levels in ErrorBoundaryFallback component
+- update DataLayers
+- update icon src handling in ToolsMenu component
+- add version to api_documentation.yml
+- use dynamic mock access token in ToolsService tests
+- fix snyk errors
+- change 'Remove' to 'Delete'
+- try to fix snyk false positive
+- update qualityChecks pipeline
+- correct import path for DataSource model in tests
+- remove grpc-client package and update related imports
+- add husky to dev dependencies
+- add dummy lint script to grpc-client package
+- try fix pipeline lint error
+- set NODE_OPTIONS for increased memory during linting
+- revert pipeline lint changes
+- update ignore patterns
+- clear npm cache and set memory limit before linting
+- fix eslint-plugin-react-hooks to 4.3.0
+- update Swagger UI route prefix to '/api/docs'
+
+## refactor
+- (backend) change type name to text in asset fields
+- (frontend) add default map on kanban
+- (frontend) change dato for map_image
+- (frontend) change update kanban
+- refactor cookies policy unit tests
+- refactor APIs cookies Policy
+- (backend) add configuration association between maps and datalayers, plots
+- (backend) return id and name datasource and municipality in datalayer
+- remove settings menu from AccountMenu
+- (backend) change roles permissions for gets datasource and municipality
+- update CrudView
+- started kanban view
+- (backend) Add authorize on datalayers and return name datasource
+- (frontend) delete owner field
+- (backend): add enum for roles
+
+## feat
+- update data layer controller tests
+- merge main
+- add keyboard pan behavior tests for MapView component
+- add zoom level indicator to maps
+- (frontend) change input-style
+- (frontend) change input-style
+- (frontend) add multiline for description
+- add unit tests
+- update map tests
+- enhance updateMapService to manage DataLayer and Plot relationships
+- modify style to style_url
+- add map_image attribute to map model and update related schemas, services, and controllers
+- add captureMapImage to MapView component
+- (frontend) update component map and create map
+- update Map components
+- add getDataLayerData LAY04
+- (frontend) add map style selection and update visualization components
+- update maps components
+- (frontend) add forms list layers and plots
+- add kanban view to maps
+- start MapController component
+- started maps components
+- (frontend) maps components
+- update size fields on DataSources
+- update SecurityType and make authServer, clientId, and clientSecret optional
+- add headers to DataSources.securityConfiguration
+- implement delete plot API and unit tests
+- unit tests for update API
+- configure update assets/plot
+- add headers to DataSources.sourceConfiguration
+- implement update plot API
+- find Plot by name unit test implementation
+- implement find plot by name API
+- implement List Plot and Get Plot API with unit tests
+- remove JWT_SECRET, COOKIE_SECRET and  SESSION_SECRET
+- (backend) add map tests
+- implement list plots endpoint
+- (backend) fix test datalayerscope model
+- Update API documentation for getTools endpoint
+- implement create plot endpoint
+-  Tool0 integration
+- (backend) add crud map
+- increase timeout for Municipalities component tests
+- add package-lock.json
+- add KeyValueArrayField component
+- add ErrorBoundary
+- add unit tests to src/utils
+- minor changes
+- add unit tests for Mapsbar component
+- update docker image
+- fix issues
+- fix Snyk issues
+- update qualityChecks pipeline
+- try fto fix pipeline lint errors
+- update DataLayers labels
+- update Sidebar tests
+- remove pipeline lint errors
+- add model tests
+- clean up unit tests comments
+- add unit tests for auth, cookies, and health check routes
+- add cookie checks in updateLayerService
+- update pipeline steps with grpc-client install and build
+- add grpc-client package and update related imports
+- update NODE_OPTIONS memory limit to 8192 for linting
+- started grpcAuthInterceptor
+- start UpdateLayer grpc service
+- update unit tests
+- remove unused dependencies from package.json
+- add unit tests for DataLayers components
+- removed Apps and Layout Sidebar options
+- Started DataLayers in frontend
+
+## PR Merge
+- Add Maps- Add tests for DAT04- Fx cookies acceptance- ErrorPage 403- Fix APIs security & error responses- Add tests for Data Layers- [P&V-DAT04] Configure source configuration & security configuration- Plot backend- Add tests P&V-MUN04 Add a data source to a municipality- Integration with EU LDT Integrated Environment- Add DataLayers- Update testing pipeline to run 1 machine for 1 browser- Update pipeline to fail after test fail- Add pipeline with Acceptance tests- Assets Configuration- Update tests for P&V-MUN03- Update framework and makefile- Change swagger URL
+
+
+# Changelog from D03.04.Jun to D03.04.Jul
  
 ## fix
 - update mountPath for fe-config-volume to correct location
@@ -528,6 +676,7 @@
 - :busts_in_silhouette: Add CONTRIBUTORS #11915
 - :page_facing_up: Add LICENSE #10432
 - Add .gitignore
+
 
 
 

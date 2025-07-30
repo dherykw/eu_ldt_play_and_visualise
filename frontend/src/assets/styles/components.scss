@@ -6,11 +6,11 @@
   }
 
   &:not(.MuiInputBase-multiline) {
-    height: 44px;
+    height: auto;
 
     .MuiInputBase-input {
-      padding: 0;
-      line-height: 44px;
+      padding: 3;
+      line-height: 1.5;
     }
   }
 
@@ -18,7 +18,7 @@
     align-items: flex-start;
 
     .MuiInputBase-input {
-      padding: 8px;
+      padding: 3px;
       line-height: 1.5;
     }
   }

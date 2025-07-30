@@ -29,7 +29,7 @@ const mockMapRef = {
 
 // mock prop interfaces
 interface MockMapComponentProps
-  extends Pick<MapProps, 'initialViewState' | 'mapStyle' | 'maxPitch' | 'style'> {
+  extends Pick<MapProps, 'initialViewState' | 'mapStyle' | 'maxPitch' | 'style' | 'onMove'> {
   children: ReactNode;
   ref?: RefObject<MapRef>; // eslint-disable-line react/require-default-props
 }
@@ -352,5 +352,21 @@ describe('MapView', () => {
     expect(screen.queryByTestId(/mock-layer-/)).not.toBeInTheDocument();
     expect(screen.getByTestId('mock-map')).toBeInTheDocument();
     expect(screen.getByTestId('mock-navigation-control')).toBeInTheDocument();
+  });
+
+  it('should display the current zoom level', () => {
+    render(
+      <MapView
+        sources={[]}
+        layers={[]}
+        initialViewState={mockInitialViewState}
+        mapStyle={mockMapStyle}
+        style={mockStyle}
+        mapRef={mockMapRef}
+        shouldCapture={false}
+        onMapCaptured={mockOnMapCaptured}
+      />,
+    );
+    expect(screen.getByText(`Zoom: ${mockInitialViewState.zoom.toFixed(2)}`)).toBeInTheDocument();
   });
 });

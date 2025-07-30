@@ -1,4 +1,4 @@
-import React, { useRef, useEffect, CSSProperties } from 'react';
+import React, { useRef, useEffect, CSSProperties, useState } from 'react';
 import Map, {
   Source,
   Layer,
@@ -97,6 +97,25 @@ export const mapGenericLayerToLayerProps = (layer: LayerConfig): LayerProps => {
   } as LayerProps;
 };
 
+function ZoomLevelIndicator({ currentZoom }: { currentZoom: number }) {
+  return (
+    <div
+      style={{
+        position: 'absolute',
+        top: 10,
+        right: 50,
+        background: 'rgba(0, 0, 0, 0.5)',
+        color: 'white',
+        padding: '5px 10px',
+        borderRadius: 4,
+        fontSize: 14,
+      }}
+    >
+      Zoom: {currentZoom.toFixed(2)}
+    </div>
+  );
+}
+
 function MapView({
   sources,
   layers,
@@ -109,6 +128,7 @@ function MapView({
   onMapCaptured,
 }: MapViewProps) {
   const internalMapRef = useRef<MapRef | null>(null);
+  const [zoom, setZoom] = useState(initialViewState.zoom);
 
   const currentMapRef = mapRef || internalMapRef;
 
@@ -136,6 +156,7 @@ function MapView({
       style={style}
       mapStyle={mapStyle}
       maxPitch={maxPitch}
+      onMove={(event) => setZoom(event.viewState.zoom)}
     >
       {sources.map((source) => (
         // eslint-disable-next-line react/jsx-props-no-spreading
@@ -145,6 +166,7 @@ function MapView({
         // eslint-disable-next-line react/jsx-props-no-spreading
         <Layer key={layer.id} {...mapGenericLayerToLayerProps(layer)} />
       ))}
+      <ZoomLevelIndicator currentZoom={zoom} />
       <NavigationControl visualizePitch={false} showCompass={false} showZoom />
     </Map>
   );

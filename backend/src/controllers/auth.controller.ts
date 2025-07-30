@@ -1,13 +1,38 @@
 import { FastifyReply, FastifyRequest } from 'fastify';
 import { constants as HTTP_CONSTANTS } from 'http2';
 import { authProvider } from '../providers/provider-resolver.js';
+import { Roles } from '../types/roles.enum.js';
+
+async function getUserPermission(accessToken: string): Promise<boolean> {
+  if (!accessToken) {
+    throw new Error('Access token is required for permission check');
+  }
+
+  try {
+    const { roles } = await authProvider.getUserInfo(accessToken);
+
+    const allowedRoles = Object.values(Roles);
+
+    const hasAllowedRole = roles.some((role: string) =>
+      allowedRoles.includes(role as Roles)
+    );
+
+    if (!hasAllowedRole) {
+      return false;
+    }
+
+    return true;
+  } catch {
+    return false;
+  }
+}
 
 export async function getUser(request: FastifyRequest, reply: FastifyReply) {
   const accessToken = request.cookies.access_token;
 
   if (!accessToken) {
     return reply
-      .code(401)
+      .code(HTTP_CONSTANTS.HTTP_STATUS_UNAUTHORIZED)
       .send({ error: 'Access token is missing or expired' });
   }
 
@@ -19,9 +44,18 @@ export async function getUser(request: FastifyRequest, reply: FastifyReply) {
     return reply.code(200).send(userInfo);
   } catch (err: any) {
     request.log.error({ err }, 'Error fetching user info');
-    return reply
-      .code(500)
-      .send({ error: 'Failed to fetch user info', detail: err.message });
+
+    if (err.message.includes('Failed to fetch user info')) {
+      return reply
+        .code(HTTP_CONSTANTS.HTTP_STATUS_UNAUTHORIZED)
+        .send({ error: 'Failed to fetch user info' });
+    }
+
+    return reply.code(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
+      error: 'Internal Server Error',
+      message: 'An unexpected error occurred while retrieving user info',
+      detail: err.message,
+    });
   }
 }
 
@@ -50,6 +84,13 @@ export async function callback(request: FastifyRequest, reply: FastifyReply) {
 
   try {
     const tokens = await authProvider.exchangeCodeForTokens(code);
+
+    const authorizedUser = await getUserPermission(tokens.accessToken);
+
+    if (!authorizedUser && tokens.idToken) {
+      await authProvider.logout(tokens.idToken);
+      return reply.redirect(`${process.env.FRONTEND_URL}/403`);
+    }
 
     if (tokens.idToken) {
       reply.setCookie('id_token', tokens.idToken, {
@@ -138,7 +179,7 @@ export async function logout(request: FastifyRequest, reply: FastifyReply) {
 
   if (!idToken) {
     return reply
-      .status(400)
+      .status(HTTP_CONSTANTS.HTTP_STATUS_UNAUTHORIZED)
       .send({ error: 'ID token is missing, cannot log out' });
   }
 
@@ -171,8 +212,17 @@ export async function logout(request: FastifyRequest, reply: FastifyReply) {
       .send({ message: 'Logged out successfully' });
   } catch (err: any) {
     request.log.error('Error logging out:', err);
-    return reply
-      .status(500)
-      .send({ error: 'Failed to log out', detail: err.message });
+
+    if (err.message.includes('Failed to logout')) {
+      return reply
+        .code(HTTP_CONSTANTS.HTTP_STATUS_UNAUTHORIZED)
+        .send({ error: 'Failed to logout', detail: err.message });
+    }
+
+    return reply.code(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
+      error: 'Internal Server Error',
+      message: 'An unexpected error occurred while logging out',
+      detail: err.message,
+    });
   }
 }

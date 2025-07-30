@@ -9,7 +9,6 @@ type GeoBoundaryOptions = {
 
 export class MunicipalityPage extends CommonPage {
     private municipalityForm: Locator;
-    private spinButtonLocator: (name: string) => Locator;
     private dataSourceDropDown: Locator;
     private dataSourceList: Locator;
     private dataSourceListOptions: (name: string) => Locator;
@@ -17,7 +16,6 @@ export class MunicipalityPage extends CommonPage {
     constructor(page: Page) {
         super(page);
         this.municipalityForm = page.getByTestId("municipality-form");
-        this.spinButtonLocator = (name: string) => this.page.getByRole("spinbutton", {name: name});
         this.dataSourceDropDown = this.page.getByRole("combobox", {name: "Data Sources"});
         this.dataSourceList = this.page.getByRole("listbox");
         this.dataSourceListOptions = (name: string) => this.page.getByRole("option", {name});
@@ -28,14 +26,15 @@ export class MunicipalityPage extends CommonPage {
             .toBeVisible();
     }
 
-    async fillMunicipalityForm(name: string, isEditing?: boolean) {
+    async fillMunicipalityForm(name: string, isEditing?: boolean, dataSourceName = "MUN_test") {
         await this.page.getByRole("textbox", {name: "Name"})
             .fill(name);
         await this.page.getByRole("textbox", {name: "Region"})
             .fill("AT_test");
         if (!isEditing) {
-            await this.dataSourceDropDown.fill("MUN_test");
-            await this.page.getByRole("option", {name: "MUN_test"})
+            await this.page.getByRole("combobox", {name: "Data Sources"})
+                .fill(dataSourceName);
+            await this.page.getByRole("option", {name: dataSourceName, exact: true})
                 .click();
         }
         await this.spinButtonLocator("Max Latitude")

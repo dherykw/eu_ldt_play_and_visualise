@@ -2,10 +2,10 @@ import '@testing-library/jest-dom';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import CookieBanner from '../../../src/components/CookieBanner/CookieBanner';
 import { useActiveSession } from '../../../src/context/ActiveSessionContext';
-import { Cookie } from '../../../src/models/cookie.model';
-import { logout, redirectToLogin } from '../../../src/services/auth.service';
-import { IApiService } from '../../../src/services/api/IApiService';
 import { AppConfigProvider, useAppConfigContext } from '../../../src/context/AppConfigContext';
+import { Cookie } from '../../../src/models/cookie.model';
+import { IApiService } from '../../../src/services/api/IApiService';
+import { logout, redirectToLogin } from '../../../src/services/auth.service';
 import {
   createCookiesPolicy,
   getCookies,
@@ -160,12 +160,10 @@ describe('CookieBanner', () => {
     await waitFor(() => {
       expect(createCookiesPolicy).toHaveBeenCalledWith(mockApiService, [
         {
-          user_id: mockUser.sub,
           acceptance_datetime: expect.any(Date),
           cookie_id: '1',
         },
         {
-          user_id: mockUser.sub,
           acceptance_datetime: expect.any(Date),
           cookie_id: '2',
         },
@@ -269,12 +267,10 @@ describe('CookieBanner', () => {
     await waitFor(() => {
       expect(createCookiesPolicy).toHaveBeenCalledWith(mockApiService, [
         {
-          user_id: mockUser.sub,
           acceptance_datetime: expect.any(Date),
           cookie_id: '1',
         },
         {
-          user_id: mockUser.sub,
           acceptance_datetime: expect.any(Date),
           cookie_id: '2',
         },

@@ -1,12 +1,22 @@
 .input-style.MuiInputBase-root {
-  height: 44px;
-  padding: 0 14px;
   background-color: white;
 }
 .input-style.MuiInputBase-root .MuiInputBase-input {
-  padding: 0;
-  line-height: 44px;
   background-color: white;
+}
+.input-style.MuiInputBase-root:not(.MuiInputBase-multiline) {
+  height: auto;
+}
+.input-style.MuiInputBase-root:not(.MuiInputBase-multiline) .MuiInputBase-input {
+  padding: 3;
+  line-height: 1.5;
+}
+.input-style.MuiInputBase-root.MuiInputBase-multiline {
+  align-items: flex-start;
+}
+.input-style.MuiInputBase-root.MuiInputBase-multiline .MuiInputBase-input {
+  padding: 3px;
+  line-height: 1.5;
 }
 
 .accordion-style.MuiAccordion-root {
@@ -24,4 +34,8 @@
 .number-input-style.MuiInputBase-root input[type=number]::-webkit-outer-spin-button, .number-input-style.MuiInputBase-root input[type=number]::-webkit-inner-spin-button {
   -webkit-appearance: none;
   margin: 0;
+}
+
+.MuiFormLabel-root {
+  color: #333333;
 }

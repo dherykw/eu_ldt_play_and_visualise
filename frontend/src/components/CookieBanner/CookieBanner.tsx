@@ -12,11 +12,11 @@ import {
 import Button from '@mui/material/Button';
 import { useEffect, useState } from 'react';
 import { useActiveSession } from '../../context/ActiveSessionContext';
+import { useAppConfigContext } from '../../context/AppConfigContext';
 import { Cookie } from '../../models/cookie.model';
 import { CookiePolicy } from '../../models/cookiePolicy.model';
-import { logout, redirectToLogin } from '../../services/auth.service';
 import { IApiService } from '../../services/api/IApiService';
-import { useAppConfigContext } from '../../context/AppConfigContext';
+import { logout, redirectToLogin } from '../../services/auth.service';
 import {
   createCookiesPolicy,
   getCookies,
@@ -83,7 +83,6 @@ export default function CookieBanner({ apiService }: CookieBannerProps) {
 
   const handleAcceptCookies = async () => {
     const cookiesPolicy: CookiePolicy[] = acceptedCookies.map((cookieId) => ({
-      user_id: user!.sub,
       acceptance_datetime: new Date(),
       cookie_id: cookieId,
     }));

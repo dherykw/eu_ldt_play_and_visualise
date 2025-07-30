@@ -144,6 +144,7 @@ export const getAllMunicipalitiesSchema: FastifySchema = {
   },
   response: {
     200: listMunicipalitiesItems,
+    400: errorResponseSchema,
     500: errorResponseSchema,
   },
 };

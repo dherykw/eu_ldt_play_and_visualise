@@ -79,3 +79,22 @@ export async function mockGetTools(page: Page, withTool: boolean) {
         });
     });
 }
+
+export async function mockPolicy(page:Page) {
+    await page.route(/api\/cookies\/cookiePolicy/, route => {
+        route.fulfill({
+            status: 200,
+            contentType: "application/json",
+            body: JSON.stringify({
+                    "message": "Cookie policy retrieved successfully",
+                    "data": {
+                        "user_id": "7400ddd7-a76d-479a-804e-af46cd2a3d54",
+                        "cookie_id": [],
+                        "acceptance_datetime": "2025-05-20T12:33:38.077Z",
+                        "id": "a4c0ce87-c915-4e89-8c77-1e9edcc31418"
+                    }
+                }
+            )
+        });
+    });
+}

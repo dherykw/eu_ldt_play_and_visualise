@@ -11,18 +11,18 @@ import {
   SecurityType,
   SourceType,
 } from '../types/dataSource.types.js';
+import { Roles } from '../types/roles.enum.js';
 import {
   createAssetHandler,
   deleteAssetHandler,
   updateAssetHandler,
 } from '../utils/assetHelper.js';
 import { buildQuery } from '../utils/buildQueryFilter.js';
-import { insertAsset, updateAssetWithLineage } from './asset.service.js';
 import {
   toDataSourceResponse,
   toDataSourceTechnicianResponse,
 } from '../utils/datasources.mapper.js';
-import { Roles } from '../types/roles.enum.js';
+import { insertAsset, updateAssetWithLineage } from './asset.service.js';
 
 export async function createDataSourceService(
   body: any,
@@ -187,7 +187,7 @@ export async function getDataSourceByIdService(
   });
 
   if (!dataSource) {
-    return null;
+    throw new Error('Data source not found');
   }
 
   const sourceConfig = await SourceConfigModel.findOne({
@@ -224,7 +224,7 @@ export async function deleteDataSourceService(
   });
 
   if (!dataSource) {
-    return { notFound: true };
+    throw new Error('dataSource not found');
   }
 
   const hasAssociations =

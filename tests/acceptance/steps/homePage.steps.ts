@@ -1,8 +1,9 @@
 import {expect} from "@playwright/test";
 import {LoginPage} from "./pageObject/login.page";
 import {Given, When, Then, Before} from "../support/hooks";
-import {blockResponses, serverIsUnreachable} from "../support/commonFunctions";
+import {blockResponses, mockPolicy, serverIsUnreachable} from "../support/commonFunctions";
 import {checkAccessibility} from "../support/checkAccessibility";
+import {returnGeneratedToken} from "../support/generateToken";
 
 const homePageUrl = process.env.HOME_URL || "http://localhost:5173/";
 let loginPage: LoginPage;
@@ -14,32 +15,21 @@ Before(async ({page}) => {
 Given(/I (try to |)open home page/, async ({page}) => {
     await page.goto(homePageUrl);
     await page.waitForLoadState("networkidle");
+    if (await page.getByRole('button', { name: 'Continue' }).isVisible()) {
+        await page.getByRole("button", {name: "Continue"}).click()
+    }
 });
 
 Given("I fill credentials for {string} User and Login", async ({page, $tags}, username: string) => {
     await loginPage.fillLoginDetails(username);
-    await page.route(/api\/users\/cookiePolicy/, route => {
-        route.fulfill({
-            status: 200,
-            contentType: "application/json",
-            body: JSON.stringify({
-                    "message": "Cookie policy retrieved successfully",
-                    "data": {
-                        "user_id": "7400ddd7-a76d-479a-804e-af46cd2a3d54",
-                        "cookie_id": [],
-                        "acceptance_datetime": "2025-05-20T12:33:38.077Z",
-                        "id": "a4c0ce87-c915-4e89-8c77-1e9edcc31418"
-                    }
-                }
-            )
-        });
-    });
+    await mockPolicy(page)
     const isContractTest = $tags.some(tag => tag === "@contract");
     if (isContractTest) {
         await loginPage.loginWithSchemaValidation();
     } else {
         await loginPage.clickButton("Sign In");
     }
+    await loginPage.acceptInformationOnLogin()
 });
 
 Then("I see in title {string}", async ({}, titleName) => {
@@ -51,7 +41,7 @@ Then("the home page is opened", async ({page}) => {
     await expect(page)
         .toHaveURL(new RegExp(homePageUrl));
     const violations = await checkAccessibility(page);
-    expect(violations)
+    expect.soft(violations)
         .toHaveLength(0);
     await page.context()
         .storageState({path: ".auth/auth.json"});
@@ -85,33 +75,34 @@ Then("I am logged out", async ({}) => {
     await loginPage.loginPageDisplayed();
 });
 
-Given("I am logged in as admin", async ({page}) => {
-    await page.route(/api\/users\/cookiePolicy/, route => {
-        route.fulfill({
-            status: 200,
-            contentType: "application/json",
-            body: JSON.stringify({
-                    "message": "Cookie policy retrieved successfully",
-                    "data": {
-                        "user_id": "7400ddd7-a76d-479a-804e-af46cd2a3d54",
-                        "cookie_id": [],
-                        "acceptance_datetime": "2025-05-20T12:33:38.077Z",
-                        "id": "a4c0ce87-c915-4e89-8c77-1e9edcc31418"
-                    }
-                }
-            )
-        });
-    });
+Given("I am logged in( as admin)( as technician)", async ({page, $step}) => {
+    await mockPolicy(page)
+    let userName = "tool1_user"
+    if ($step.title.includes('admin')) userName = "tool1_admin"
+    if ($step.title.includes('technician')) userName = "tool1_technician"
+    const userPassword = process.env[userName.toUpperCase()] || "InvalidPassword";
+    const tokens = await returnGeneratedToken(userName, userPassword)
+    await page.context().addCookies([
+        {
+            name: "access_token",
+            value: tokens.access_token,
+            domain: "localhost",
+            path: "/"
+        },
+        {
+            name: "refresh_token",
+            value: tokens.refresh_token,
+            domain: "localhost",
+            path: "/"
+        },
+        {
+            name: "id_token",
+            value: tokens.id_token,
+            domain: "localhost",
+            path: "/"
+        }
+    ]);
     await page.goto(homePageUrl);
-    await page.waitForLoadState("networkidle");
-    if (await page.getByRole("button", {name: "Sign In"})
-        .isVisible()) {
-        await loginPage.fillLoginDetails("tool1_admin");
-        await loginPage.clickButton("Sign In");
-        await page.waitForLoadState("networkidle");
-    } else if (!await page.getByTestId('eu-ldt-toolbox').isVisible()) {
-        await page.reload()
-    }
 });
 
 Then('I should( not) see Tool menu button', async ({$step}) => {
@@ -131,4 +122,9 @@ When(/^I select "([^"]*)" tool$/, async ({page}, toolName: string) => {
 Then(/^New page is opened$/, async ({}) => {
     const newPage = await newPagePromise;
     expect(newPage).toBeTruthy()
+});
+When(/^I fill (username|password) "([^"]*)"$/, async ({page}, fieldName: string, value: string) => {
+    if (fieldName === 'username') await loginPage.usernameLocator.fill(value);
+    if (fieldName === 'password') await loginPage.passwordLocator.fill(value);
+    await mockPolicy(page)
 });

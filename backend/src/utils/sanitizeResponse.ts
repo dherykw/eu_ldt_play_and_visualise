@@ -10,6 +10,9 @@ export function sanitizeResponse(dataToSanitize: any): any {
   if (Array.isArray(dataToSanitize)) {
     return dataToSanitize.map((item) => sanitizeResponse(item));
   }
+  if (dataToSanitize instanceof Date) {
+    return dataToSanitize.toISOString();
+  }
   if (typeof dataToSanitize === 'object' && dataToSanitize !== null) {
     const sanitizedObject: { [key: string]: any } = {};
     Object.keys(dataToSanitize).forEach((key) => {

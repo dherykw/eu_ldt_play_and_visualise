@@ -1,6 +1,6 @@
 /* eslint-disable max-classes-per-file */
-import { afterEach, beforeEach, describe, expect, it, vi, Mock } from 'vitest';
 import { URLSearchParams } from 'url';
+import { afterEach, beforeEach, describe, expect, it, Mock, vi } from 'vitest';
 import { BaseAuthProvider } from '../../../src/providers/auth-base.provider';
 import { ACCESS_TOKEN_BASE_AUTH } from '../../constants';
 
@@ -307,7 +307,7 @@ describe('BaseAuthProvider', () => {
 
       const instance = new TestAuthProvider();
       await expect(instance.getUserInfo('invalidToken')).rejects.toThrow(
-        'Failed to fetch user info: User info fetch failed'
+        'Failed to fetch user info'
       );
     });
   });

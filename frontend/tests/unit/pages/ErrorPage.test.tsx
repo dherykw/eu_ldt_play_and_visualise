@@ -20,17 +20,34 @@ describe('ErrorPage', () => {
     cleanup();
   });
 
-  test('should render error page with provided error code', () => {
+  test('should render error page with 403 error code and unauthorized message', () => {
+    const errorCode = 403;
+    render(<ErrorPage code={errorCode} apiBaseUrl={MOCK_API_BASE_URL} />);
+
+    expect(screen.getByText(`errorPage.errorCode ${errorCode}`)).toBeInTheDocument();
+    expect(screen.getByText('errorPage.unauthorized.title')).toBeInTheDocument();
+    expect(screen.getByText('errorPage.unauthorized.description')).toBeInTheDocument();
+    expect(screen.getByText('errorPage.unauthorized.summary')).toBeInTheDocument();
+  });
+
+  test('should render error page with 500 error code and server error message', () => {
     const errorCode = 500;
     render(<ErrorPage code={errorCode} apiBaseUrl={MOCK_API_BASE_URL} />);
 
-    expect(screen.getByText(`Error Code: ${errorCode}`)).toBeInTheDocument();
-    expect(screen.getByText('Oops! It seems there was a server issue')).toBeInTheDocument();
-    expect(
-      screen.getByText(
-        'Our site is currently down for maintenance or experiencing high traffic. We apologize for the inconvenience and thank you for your patience.',
-      ),
-    ).toBeInTheDocument();
+    expect(screen.getByText(`errorPage.errorCode ${errorCode}`)).toBeInTheDocument();
+    expect(screen.getByText('errorPage.internalServerError.title')).toBeInTheDocument();
+    expect(screen.getByText('errorPage.internalServerError.description')).toBeInTheDocument();
+    expect(screen.getByText('errorPage.internalServerError.summary')).toBeInTheDocument();
+  });
+
+  test('should render error page with default error message for unknown error codes', () => {
+    const errorCode = 404; // This should use the default error message
+    render(<ErrorPage code={errorCode} apiBaseUrl={MOCK_API_BASE_URL} />);
+
+    expect(screen.getByText(`errorPage.errorCode ${errorCode}`)).toBeInTheDocument();
+    expect(screen.getByText('errorPage.defaultError.title')).toBeInTheDocument();
+    expect(screen.getByText('errorPage.defaultError.description')).toBeInTheDocument();
+    expect(screen.getByText('errorPage.defaultError.summary')).toBeInTheDocument();
   });
 
   test('should render logo image', () => {
@@ -44,7 +61,7 @@ describe('ErrorPage', () => {
   test('should call redirectToLogin when Return to Login Page button is clicked', () => {
     render(<ErrorPage code={503} apiBaseUrl={MOCK_API_BASE_URL} />);
 
-    const button = screen.getByRole('button', { name: /Return to Login Page/i });
+    const button = screen.getByRole('button', { name: 'errorPage.button.returnToLogin' });
     expect(button).toBeInTheDocument();
 
     fireEvent.click(button);
@@ -52,17 +69,37 @@ describe('ErrorPage', () => {
     expect(redirectToLogin).toHaveBeenCalledWith(MOCK_API_BASE_URL);
   });
 
-  test('should render correctly with different error codes', () => {
-    const errorCodes = [400, 404, 500, 503];
+  test('should render error summary with specific CSS class', () => {
+    render(<ErrorPage code={403} apiBaseUrl={MOCK_API_BASE_URL} />);
 
-    errorCodes.forEach((code) => {
+    const summaryElement = screen.getByText('errorPage.unauthorized.summary');
+    expect(summaryElement).toBeInTheDocument();
+    expect(summaryElement).toHaveClass('error-summary');
+  });
+
+  test('should render correctly with all supported error codes', () => {
+    const supportedErrorCodes = [403, 500];
+
+    supportedErrorCodes.forEach((code) => {
       render(<ErrorPage code={code} apiBaseUrl={MOCK_API_BASE_URL} />);
 
-      expect(screen.getByText(`Error Code: ${code}`)).toBeInTheDocument();
-      expect(screen.getByText('Oops! It seems there was a server issue')).toBeInTheDocument();
-      expect(screen.getByRole('button', { name: /Return to Login Page/i })).toBeInTheDocument();
+      expect(screen.getByText(`errorPage.errorCode ${code}`)).toBeInTheDocument();
+      expect(
+        screen.getByRole('button', { name: 'errorPage.button.returnToLogin' }),
+      ).toBeInTheDocument();
 
       cleanup();
     });
+  });
+
+  test('should handle button click correctly', () => {
+    render(<ErrorPage code={500} apiBaseUrl={MOCK_API_BASE_URL} />);
+
+    const button = screen.getByRole('button', { name: 'errorPage.button.returnToLogin' });
+
+    fireEvent.click(button);
+
+    expect(redirectToLogin).toHaveBeenCalledTimes(1);
+    expect(redirectToLogin).toHaveBeenCalledWith(MOCK_API_BASE_URL);
   });
 });

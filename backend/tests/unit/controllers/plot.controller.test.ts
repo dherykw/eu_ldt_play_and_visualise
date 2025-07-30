@@ -150,7 +150,7 @@ describe('createPlot controller', () => {
     expect(sendMock).toHaveBeenCalledWith(sanitizedPlot);
   });
 
-  it('should handle errors from authProvider and return 500', async () => {
+  it('should handle errors from authProvider and return 400', async () => {
     vi.mocked(authProvider.getUserInfo).mockRejectedValue(
       new Error('Auth failed')
     );
@@ -158,15 +158,14 @@ describe('createPlot controller', () => {
     await createPlot(req, res);
 
     expect(statusMock).toHaveBeenCalledWith(
-      HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
+      HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
     );
     expect(sendMock).toHaveBeenCalledWith({
       error: 'Error creating plot',
-      details: 'Auth failed',
     });
   });
 
-  it('should handle errors from createPlotService and return 500', async () => {
+  it('should handle errors from createPlotService and return 400', async () => {
     const mockUserInfo = { sub: 'user-123' };
 
     vi.mocked(authProvider.getUserInfo).mockResolvedValue({
@@ -177,15 +176,14 @@ describe('createPlot controller', () => {
     await createPlot(req, res);
 
     expect(statusMock).toHaveBeenCalledWith(
-      HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
+      HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
     );
     expect(sendMock).toHaveBeenCalledWith({
       error: 'Error creating plot',
-      details: 'Service failed',
     });
   });
 
-  it('should handle non-Error exceptions and return 500', async () => {
+  it('should handle non-Error exceptions and return 400', async () => {
     const mockUserInfo = { sub: 'user-123' };
 
     vi.mocked(authProvider.getUserInfo).mockResolvedValue({
@@ -196,11 +194,10 @@ describe('createPlot controller', () => {
     await createPlot(req, res);
 
     expect(statusMock).toHaveBeenCalledWith(
-      HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
+      HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
     );
     expect(sendMock).toHaveBeenCalledWith({
       error: 'Error creating plot',
-      details: 'Unknown error',
     });
   });
 
@@ -210,14 +207,11 @@ describe('createPlot controller', () => {
     await createPlot(req, res);
 
     expect(statusMock).toHaveBeenCalledWith(
-      HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
+      HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
     );
-    expect(sendMock).toHaveBeenCalledWith(
-      expect.objectContaining({
-        error: 'Error creating plot',
-        details: expect.any(String),
-      })
-    );
+    expect(sendMock).toHaveBeenCalledWith({
+      error: 'Error creating plot',
+    });
   });
 
   it('should handle undefined cookies', async () => {
@@ -226,14 +220,11 @@ describe('createPlot controller', () => {
     await createPlot(req, res);
 
     expect(statusMock).toHaveBeenCalledWith(
-      HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
+      HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
     );
-    expect(sendMock).toHaveBeenCalledWith(
-      expect.objectContaining({
-        error: 'Error creating plot',
-        details: expect.any(String),
-      })
-    );
+    expect(sendMock).toHaveBeenCalledWith({
+      error: 'Error creating plot',
+    });
   });
 
   it('should handle null dataLayerId', async () => {
@@ -258,14 +249,11 @@ describe('createPlot controller', () => {
     await createPlot(req, res);
 
     expect(statusMock).toHaveBeenCalledWith(
-      HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
+      HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
     );
-    expect(sendMock).toHaveBeenCalledWith(
-      expect.objectContaining({
-        error: 'Error creating plot',
-        details: expect.any(String),
-      })
-    );
+    expect(sendMock).toHaveBeenCalledWith({
+      error: 'Error creating plot',
+    });
   });
 });
 
@@ -297,7 +285,8 @@ describe('listPlots controller', () => {
       HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
     );
     expect(sendMock).toHaveBeenCalledWith({
-      error: 'dataLayerId is required',
+      error: 'Error fetching plots',
+      details: 'DataLayerId is required',
     });
   });
 
@@ -313,7 +302,8 @@ describe('listPlots controller', () => {
       HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
     );
     expect(sendMock).toHaveBeenCalledWith({
-      error: 'dataLayerId is required',
+      error: 'Error fetching plots',
+      details: 'DataLayerId is required',
     });
   });
 
@@ -326,7 +316,8 @@ describe('listPlots controller', () => {
       HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
     );
     expect(sendMock).toHaveBeenCalledWith({
-      error: 'dataLayerId is required',
+      error: 'Error fetching plots',
+      details: 'DataLayerId is required',
     });
   });
 
@@ -370,12 +361,10 @@ describe('listPlots controller', () => {
     expect(statusMock).toHaveBeenCalledWith(
       HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
     );
-    expect(sendMock).toHaveBeenCalledWith(
-      expect.objectContaining({
-        error: 'Invalid filters format',
-        details: expect.any(String),
-      })
-    );
+    expect(sendMock).toHaveBeenCalledWith({
+      error: 'Error fetching plots',
+      details: 'Invalid filters format',
+    });
   });
 
   it('should handle DataLayer not found error and return 400', async () => {
@@ -389,12 +378,12 @@ describe('listPlots controller', () => {
       HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
     );
     expect(sendMock).toHaveBeenCalledWith({
-      error: 'Bad Request',
+      error: 'Error fetching plots',
       details: 'DataLayer not found',
     });
   });
 
-  it('should handle generic errors and return 500', async () => {
+  it('should handle generic errors and return 400', async () => {
     vi.mocked(listPlotsService).mockRejectedValue(
       new Error('Something went wrong')
     );
@@ -402,25 +391,23 @@ describe('listPlots controller', () => {
     await listPlots(req, res);
 
     expect(statusMock).toHaveBeenCalledWith(
-      HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
+      HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
     );
     expect(sendMock).toHaveBeenCalledWith({
       error: 'Error listing plots',
-      details: 'Something went wrong',
     });
   });
 
-  it('should handle non-Error exceptions and return 500', async () => {
+  it('should handle non-Error exceptions and return 400', async () => {
     vi.mocked(listPlotsService).mockRejectedValue('fail-string');
 
     await listPlots(req, res);
 
     expect(statusMock).toHaveBeenCalledWith(
-      HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
+      HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
     );
     expect(sendMock).toHaveBeenCalledWith({
       error: 'Error listing plots',
-      details: 'Unknown error',
     });
   });
 });
@@ -453,7 +440,8 @@ describe('findDataLayerByName controller', () => {
       HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
     );
     expect(sendMock).toHaveBeenCalledWith({
-      error: 'dataLayerId and plotName are required',
+      error: 'Error fetching plot by name',
+      details: 'dataLayerId and plotName are required',
     });
   });
 
@@ -466,7 +454,8 @@ describe('findDataLayerByName controller', () => {
       HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
     );
     expect(sendMock).toHaveBeenCalledWith({
-      error: 'dataLayerId and plotName are required',
+      error: 'Error fetching plot by name',
+      details: 'dataLayerId and plotName are required',
     });
   });
 
@@ -512,12 +501,12 @@ describe('findDataLayerByName controller', () => {
       HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
     );
     expect(sendMock).toHaveBeenCalledWith({
-      error: 'Bad Request',
+      error: 'Error fetching plot by name',
       details: 'DataLayer not found',
     });
   });
 
-  it('should handle generic errors and return 500', async () => {
+  it('should handle generic errors and return 400', async () => {
     vi.mocked(findPlotByNameService).mockRejectedValue(
       new Error('Something went wrong')
     );
@@ -525,25 +514,23 @@ describe('findDataLayerByName controller', () => {
     await findDataLayerByName(req, res);
 
     expect(statusMock).toHaveBeenCalledWith(
-      HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
+      HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
     );
     expect(sendMock).toHaveBeenCalledWith({
-      error: 'Error finding plot by name',
-      details: 'Something went wrong',
+      error: 'Error fetching plot by name',
     });
   });
 
-  it('should handle non-Error exceptions and return 500', async () => {
+  it('should handle non-Error exceptions and return 400', async () => {
     vi.mocked(findPlotByNameService).mockRejectedValue('fail-string');
 
     await findDataLayerByName(req, res);
 
     expect(statusMock).toHaveBeenCalledWith(
-      HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
+      HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
     );
     expect(sendMock).toHaveBeenCalledWith({
-      error: 'Error finding plot by name',
-      details: 'Unknown error',
+      error: 'Error fetching plot by name',
     });
   });
 });
@@ -576,7 +563,8 @@ describe('listPlotById controller', () => {
       HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
     );
     expect(sendMock).toHaveBeenCalledWith({
-      error: 'dataLayerId and plotId are required',
+      error: 'Error fetching plot by Id',
+      details: 'dataLayerId and plotId are required',
     });
   });
 
@@ -589,7 +577,8 @@ describe('listPlotById controller', () => {
       HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
     );
     expect(sendMock).toHaveBeenCalledWith({
-      error: 'dataLayerId and plotId are required',
+      error: 'Error fetching plot by Id',
+      details: 'dataLayerId and plotId are required',
     });
   });
 
@@ -609,7 +598,7 @@ describe('listPlotById controller', () => {
     expect(sendMock).toHaveBeenCalledWith(mockPlot);
   });
 
-  it('should handle Plot not found error and return 404', async () => {
+  it('should handle Plot not found error and return 400', async () => {
     vi.mocked(listPlotByIdService).mockRejectedValue(
       new Error('Plot not found')
     );
@@ -617,10 +606,10 @@ describe('listPlotById controller', () => {
     await listPlotById(req, res);
 
     expect(statusMock).toHaveBeenCalledWith(
-      HTTP_CONSTANTS.HTTP_STATUS_NOT_FOUND
+      HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
     );
     expect(sendMock).toHaveBeenCalledWith({
-      error: 'Plot not found',
+      error: 'Error fetching plot by Id',
       details: 'Plot not found',
     });
   });
@@ -636,12 +625,12 @@ describe('listPlotById controller', () => {
       HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
     );
     expect(sendMock).toHaveBeenCalledWith({
-      error: 'Bad Request',
+      error: 'Error fetching plot by Id',
       details: 'DataLayer not found',
     });
   });
 
-  it('should handle generic errors and return 500', async () => {
+  it('should handle generic errors and return 400', async () => {
     vi.mocked(listPlotByIdService).mockRejectedValue(
       new Error('Something went wrong')
     );
@@ -649,25 +638,23 @@ describe('listPlotById controller', () => {
     await listPlotById(req, res);
 
     expect(statusMock).toHaveBeenCalledWith(
-      HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
+      HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
     );
     expect(sendMock).toHaveBeenCalledWith({
-      error: 'Error retrieving plot',
-      details: 'Something went wrong',
+      error: 'Error fetching plot by Id',
     });
   });
 
-  it('should handle non-Error exceptions and return 500', async () => {
+  it('should handle non-Error exceptions and return 400', async () => {
     vi.mocked(listPlotByIdService).mockRejectedValue('fail-string');
 
     await listPlotById(req, res);
 
     expect(statusMock).toHaveBeenCalledWith(
-      HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
+      HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
     );
     expect(sendMock).toHaveBeenCalledWith({
-      error: 'Error retrieving plot',
-      details: 'Unknown error',
+      error: 'Error fetching plot by Id',
     });
   });
 });
@@ -718,7 +705,8 @@ describe('updatePlot controller', () => {
       HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
     );
     expect(sendMock).toHaveBeenCalledWith({
-      error: 'dataLayerId and plotId are required',
+      error: 'Error updating plot',
+      details: 'dataLayerId and plotId are required',
     });
     expect(transactionMock.rollback).toHaveBeenCalled();
   });
@@ -732,7 +720,8 @@ describe('updatePlot controller', () => {
       HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
     );
     expect(sendMock).toHaveBeenCalledWith({
-      error: 'dataLayerId and plotId are required',
+      error: 'Error updating plot',
+      details: 'dataLayerId and plotId are required',
     });
     expect(transactionMock.rollback).toHaveBeenCalled();
   });
@@ -774,7 +763,7 @@ describe('updatePlot controller', () => {
     expect(transactionMock.rollback).not.toHaveBeenCalled();
   });
 
-  it('should handle errors from authProvider and return 500', async () => {
+  it('should handle errors from authProvider and return 400', async () => {
     vi.mocked(authProvider.getUserInfo).mockRejectedValue(
       new Error('Auth failed')
     );
@@ -782,11 +771,10 @@ describe('updatePlot controller', () => {
     await updatePlot(req, res);
 
     expect(statusMock).toHaveBeenCalledWith(
-      HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
+      HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
     );
     expect(sendMock).toHaveBeenCalledWith({
       error: 'Error updating plot',
-      details: 'Auth failed',
     });
     expect(transactionMock.rollback).toHaveBeenCalled();
   });
@@ -807,7 +795,7 @@ describe('updatePlot controller', () => {
       HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
     );
     expect(sendMock).toHaveBeenCalledWith({
-      error: 'Bad Request',
+      error: 'Error updating plot',
       details: 'DataLayer not found',
     });
     expect(transactionMock.rollback).toHaveBeenCalled();
@@ -827,13 +815,13 @@ describe('updatePlot controller', () => {
       HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
     );
     expect(sendMock).toHaveBeenCalledWith({
-      error: 'Bad Request',
+      error: 'Error updating plot',
       details: 'Plot not found',
     });
     expect(transactionMock.rollback).toHaveBeenCalled();
   });
 
-  it('should handle generic errors from updatePlotService and return 500', async () => {
+  it('should handle generic errors from updatePlotService and return 400', async () => {
     const mockUserInfo = { sub: 'user-123' };
 
     vi.mocked(authProvider.getUserInfo).mockResolvedValue({
@@ -844,16 +832,15 @@ describe('updatePlot controller', () => {
     await updatePlot(req, res);
 
     expect(statusMock).toHaveBeenCalledWith(
-      HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
+      HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
     );
     expect(sendMock).toHaveBeenCalledWith({
       error: 'Error updating plot',
-      details: 'Service failed',
     });
     expect(transactionMock.rollback).toHaveBeenCalled();
   });
 
-  it('should handle non-Error exceptions and return 500', async () => {
+  it('should handle non-Error exceptions and return 400', async () => {
     const mockUserInfo = { sub: 'user-123' };
 
     vi.mocked(authProvider.getUserInfo).mockResolvedValue({
@@ -864,11 +851,10 @@ describe('updatePlot controller', () => {
     await updatePlot(req, res);
 
     expect(statusMock).toHaveBeenCalledWith(
-      HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
+      HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
     );
     expect(sendMock).toHaveBeenCalledWith({
       error: 'Error updating plot',
-      details: 'Unknown error',
     });
     expect(transactionMock.rollback).toHaveBeenCalled();
   });
@@ -879,14 +865,11 @@ describe('updatePlot controller', () => {
     await updatePlot(req, res);
 
     expect(statusMock).toHaveBeenCalledWith(
-      HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
+      HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
     );
-    expect(sendMock).toHaveBeenCalledWith(
-      expect.objectContaining({
-        error: 'Error updating plot',
-        details: expect.any(String),
-      })
-    );
+    expect(sendMock).toHaveBeenCalledWith({
+      error: 'Error updating plot',
+    });
     expect(transactionMock.rollback).toHaveBeenCalled();
   });
 
@@ -896,14 +879,11 @@ describe('updatePlot controller', () => {
     await updatePlot(req, res);
 
     expect(statusMock).toHaveBeenCalledWith(
-      HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
+      HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
     );
-    expect(sendMock).toHaveBeenCalledWith(
-      expect.objectContaining({
-        error: 'Error updating plot',
-        details: expect.any(String),
-      })
-    );
+    expect(sendMock).toHaveBeenCalledWith({
+      error: 'Error updating plot',
+    });
     expect(transactionMock.rollback).toHaveBeenCalled();
   });
 
@@ -919,7 +899,8 @@ describe('updatePlot controller', () => {
       HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
     );
     expect(sendMock).toHaveBeenCalledWith({
-      error: 'dataLayerId and plotId are required',
+      error: 'Error updating plot',
+      details: 'dataLayerId and plotId are required',
     });
     expect(transactionMock.rollback).toHaveBeenCalled();
   });
@@ -930,14 +911,11 @@ describe('updatePlot controller', () => {
     await updatePlot(req, res);
 
     expect(statusMock).toHaveBeenCalledWith(
-      HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
+      HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
     );
-    expect(sendMock).toHaveBeenCalledWith(
-      expect.objectContaining({
-        error: 'Error updating plot',
-        details: expect.any(String),
-      })
-    );
+    expect(sendMock).toHaveBeenCalledWith({
+      error: 'Error updating plot',
+    });
     expect(transactionMock.rollback).toHaveBeenCalled();
   });
 });
@@ -983,7 +961,8 @@ describe('deletePlot controller', () => {
       HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
     );
     expect(sendMock).toHaveBeenCalledWith({
-      error: 'dataLayerId and plotId are required',
+      error: 'Error deleting plot',
+      details: 'dataLayerId and plotId are required',
     });
     expect(transactionMock.rollback).not.toHaveBeenCalled();
   });
@@ -997,7 +976,8 @@ describe('deletePlot controller', () => {
       HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
     );
     expect(sendMock).toHaveBeenCalledWith({
-      error: 'dataLayerId and plotId are required',
+      error: 'Error deleting plot',
+      details: 'dataLayerId and plotId are required',
     });
     expect(transactionMock.rollback).not.toHaveBeenCalled();
   });
@@ -1027,7 +1007,7 @@ describe('deletePlot controller', () => {
     expect(sendMock).toHaveBeenCalledWith();
   });
 
-  it('should handle errors from authProvider and return 500', async () => {
+  it('should handle errors from authProvider and return 400', async () => {
     vi.mocked(authProvider.getUserInfo).mockRejectedValue(
       new Error('Auth failed')
     );
@@ -1035,11 +1015,10 @@ describe('deletePlot controller', () => {
     await deletePlot(req, res);
 
     expect(statusMock).toHaveBeenCalledWith(
-      HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
+      HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
     );
     expect(sendMock).toHaveBeenCalledWith({
       error: 'Error deleting plot',
-      details: 'Auth failed',
     });
     expect(transactionMock.rollback).toHaveBeenCalled();
   });
@@ -1060,7 +1039,7 @@ describe('deletePlot controller', () => {
       HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
     );
     expect(sendMock).toHaveBeenCalledWith({
-      error: 'Bad Request',
+      error: 'Error deleting plot',
       details: 'DataLayer not found',
     });
     expect(transactionMock.rollback).toHaveBeenCalled();
@@ -1080,13 +1059,13 @@ describe('deletePlot controller', () => {
       HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
     );
     expect(sendMock).toHaveBeenCalledWith({
-      error: 'Bad Request',
+      error: 'Error deleting plot',
       details: 'Plot not found',
     });
     expect(transactionMock.rollback).toHaveBeenCalled();
   });
 
-  it('should handle generic errors from deletePlotService and return 500', async () => {
+  it('should handle generic errors from deletePlotService and return 400', async () => {
     const mockUserInfo = { sub: 'user-123' };
 
     vi.mocked(authProvider.getUserInfo).mockResolvedValue({
@@ -1097,16 +1076,15 @@ describe('deletePlot controller', () => {
     await deletePlot(req, res);
 
     expect(statusMock).toHaveBeenCalledWith(
-      HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
+      HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
     );
     expect(sendMock).toHaveBeenCalledWith({
       error: 'Error deleting plot',
-      details: 'Service failed',
     });
     expect(transactionMock.rollback).toHaveBeenCalled();
   });
 
-  it('should handle non-Error exceptions and return 500', async () => {
+  it('should handle non-Error exceptions and return 400', async () => {
     const mockUserInfo = { sub: 'user-123' };
 
     vi.mocked(authProvider.getUserInfo).mockResolvedValue({
@@ -1117,11 +1095,10 @@ describe('deletePlot controller', () => {
     await deletePlot(req, res);
 
     expect(statusMock).toHaveBeenCalledWith(
-      HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
+      HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
     );
     expect(sendMock).toHaveBeenCalledWith({
       error: 'Error deleting plot',
-      details: 'Unknown error',
     });
     expect(transactionMock.rollback).toHaveBeenCalled();
   });
@@ -1132,14 +1109,11 @@ describe('deletePlot controller', () => {
     await deletePlot(req, res);
 
     expect(statusMock).toHaveBeenCalledWith(
-      HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
+      HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
     );
-    expect(sendMock).toHaveBeenCalledWith(
-      expect.objectContaining({
-        error: 'Error deleting plot',
-        details: expect.any(String),
-      })
-    );
+    expect(sendMock).toHaveBeenCalledWith({
+      error: 'Error deleting plot',
+    });
     expect(transactionMock.rollback).toHaveBeenCalled();
   });
 
@@ -1149,14 +1123,11 @@ describe('deletePlot controller', () => {
     await deletePlot(req, res);
 
     expect(statusMock).toHaveBeenCalledWith(
-      HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
+      HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
     );
-    expect(sendMock).toHaveBeenCalledWith(
-      expect.objectContaining({
-        error: 'Error deleting plot',
-        details: expect.any(String),
-      })
-    );
+    expect(sendMock).toHaveBeenCalledWith({
+      error: 'Error deleting plot',
+    });
     expect(transactionMock.rollback).toHaveBeenCalled();
   });
 
@@ -1172,7 +1143,8 @@ describe('deletePlot controller', () => {
       HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
     );
     expect(sendMock).toHaveBeenCalledWith({
-      error: 'dataLayerId and plotId are required',
+      error: 'Error deleting plot',
+      details: 'dataLayerId and plotId are required',
     });
     expect(transactionMock.rollback).not.toHaveBeenCalled();
   });
@@ -1183,14 +1155,11 @@ describe('deletePlot controller', () => {
     await deletePlot(req, res);
 
     expect(statusMock).toHaveBeenCalledWith(
-      HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
+      HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
     );
-    expect(sendMock).toHaveBeenCalledWith(
-      expect.objectContaining({
-        error: 'Error deleting plot',
-        details: expect.any(String),
-      })
-    );
+    expect(sendMock).toHaveBeenCalledWith({
+      error: 'Error deleting plot',
+    });
     expect(transactionMock.rollback).toHaveBeenCalled();
   });
 });

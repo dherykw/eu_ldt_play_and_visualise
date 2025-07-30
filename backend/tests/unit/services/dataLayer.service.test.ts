@@ -1,9 +1,9 @@
 import { Op } from 'sequelize';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { DataLayer } from '../../../src/models/dataLayer.model';
-import { Municipality } from '../../../src/models/municipality.model';
 import { DatalayerScope } from '../../../src/models/dataLayerScope.model';
 import { DataSource } from '../../../src/models/dataSource.model';
+import { Municipality } from '../../../src/models/municipality.model';
 import {
   insertAsset,
   updateAssetWithLineage,
@@ -13,9 +13,13 @@ import {
   createDataLayerService,
   deleteDataLayerService,
   getDataLayerByIdService,
+  getDataLayerByNameService,
   listDataLayersService,
+  updateDataLayerService,
 } from '../../../src/services/dataLayer.service';
 import { AssetsType, RelationType } from '../../../src/types/asset.type';
+import { DataLayerType } from '../../../src/types/dataLayer.types';
+import { DataLayerScopeType } from '../../../src/types/dataLayerScope.type';
 import {
   createAssetHandler,
   deleteAssetHandler,
@@ -31,6 +35,7 @@ vi.mock('../../../src/models/dataLayer.model', () => ({
     create: vi.fn(),
     findByPk: vi.fn(),
     findAll: vi.fn(),
+    findOne: vi.fn(),
   },
 }));
 
@@ -71,7 +76,6 @@ vi.mock('../../../src/services/asset.service', () => ({
 
 vi.mock('../../../src/utils/datalayer.mapper', () => ({
   toDataLayerResponse: vi.fn(),
-  buildUpdateData: vi.fn(),
   toDataLayerListResponse: vi.fn(),
 }));
 
@@ -128,8 +132,22 @@ describe('createDataLayerService', () => {
       },
     };
     (DataLayer.create as any).mockResolvedValue(mockDataLayer);
-    (DataSource.findByPk as any).mockResolvedValue(null);
-    (Municipality.findByPk as any).mockResolvedValue(null);
+
+    const mockDataSource = {
+      dataValues: {
+        id: 'datasource-id',
+        name: 'Test DataSource',
+      },
+    };
+    (DataSource.findByPk as any).mockResolvedValue(mockDataSource);
+
+    const mockMunicipality = {
+      dataValues: {
+        id: 'municipality-id',
+        name: 'Test Municipality',
+      },
+    };
+    (Municipality.findByPk as any).mockResolvedValue(mockMunicipality);
 
     const mockAssetBody = { asset: 'data' };
     (createAssetHandler as any).mockResolvedValue(mockAssetBody);
@@ -175,78 +193,191 @@ describe('createDataLayerService', () => {
     expect(mockTransaction.commit).toHaveBeenCalledOnce();
     expect(mockTransaction.rollback).not.toHaveBeenCalled();
 
-    expect(toDataLayerResponse).toHaveBeenCalledWith(
-      mockDataLayer,
-      mockScope,
-      null,
-      null
-    );
-
     expect(result).toBe(mockResponse);
   });
 
-  it('should handle complex body data', async () => {
-    const complexBody = {
-      name: 'Complex Layer',
-      dataSource: 'complex-datasource-id',
-      scope: {
-        type: 'UNIVERSAL',
-        municipality: 'complex-municipality-id',
+  it('should rollback transaction and throw error when DataSource is not found', async () => {
+    (DataSource.findByPk as any).mockResolvedValue(null);
+
+    await expect(createDataLayerService(mockBody, mockUserId)).rejects.toThrow(
+      'DataSource not found'
+    );
+
+    expect(DataSource.findByPk).toHaveBeenCalledWith('datasource-id');
+    expect(mockTransaction.rollback).toHaveBeenCalledOnce();
+    expect(mockTransaction.commit).not.toHaveBeenCalled();
+    expect(DatalayerScope.create).not.toHaveBeenCalled();
+    expect(DataLayer.create).not.toHaveBeenCalled();
+  });
+
+  it('should rollback transaction and throw error when Municipality is not found', async () => {
+    const mockDataSource = {
+      dataValues: {
+        id: 'datasource-id',
+        name: 'Test DataSource',
       },
-      type: 'BASE',
-      configuration: {
-        style: { color: 'red', opacity: 0.8 },
-        metadata: { author: 'test', version: '1.0' },
-        nested: { deep: { value: 'test' } },
+    };
+    (DataSource.findByPk as any).mockResolvedValue(mockDataSource);
+    (Municipality.findByPk as any).mockResolvedValue(null);
+
+    await expect(createDataLayerService(mockBody, mockUserId)).rejects.toThrow(
+      'Municipality not found'
+    );
+
+    expect(DataSource.findByPk).toHaveBeenCalledWith('datasource-id');
+    expect(Municipality.findByPk).toHaveBeenCalledWith('municipality-id');
+    expect(mockTransaction.rollback).toHaveBeenCalledOnce();
+    expect(mockTransaction.commit).not.toHaveBeenCalled();
+    expect(DatalayerScope.create).not.toHaveBeenCalled();
+    expect(DataLayer.create).not.toHaveBeenCalled();
+  });
+
+  it('should rollback transaction when DatalayerScope.create fails', async () => {
+    const mockDataSource = {
+      dataValues: {
+        id: 'datasource-id',
+        name: 'Test DataSource',
+      },
+    };
+    const mockMunicipality = {
+      dataValues: {
+        id: 'municipality-id',
+        name: 'Test Municipality',
       },
     };
 
-    const mockScope = { dataValues: { id: 'complex-scope-id' } };
+    (DataSource.findByPk as any).mockResolvedValue(mockDataSource);
+    (Municipality.findByPk as any).mockResolvedValue(mockMunicipality);
+    (DatalayerScope.create as any).mockRejectedValue(
+      new Error('Scope creation failed')
+    );
+
+    await expect(createDataLayerService(mockBody, mockUserId)).rejects.toThrow(
+      'Scope creation failed'
+    );
+
+    expect(mockTransaction.rollback).toHaveBeenCalledOnce();
+    expect(mockTransaction.commit).not.toHaveBeenCalled();
+  });
+
+  it('should rollback transaction when DataLayer.create fails', async () => {
+    const mockDataSource = {
+      dataValues: {
+        id: 'datasource-id',
+        name: 'Test DataSource',
+      },
+    };
+    const mockMunicipality = {
+      dataValues: {
+        id: 'municipality-id',
+        name: 'Test Municipality',
+      },
+    };
+    const mockScope = {
+      dataValues: { id: 'scope-id' },
+    };
+
+    (DataSource.findByPk as any).mockResolvedValue(mockDataSource);
+    (Municipality.findByPk as any).mockResolvedValue(mockMunicipality);
+    (DatalayerScope.create as any).mockResolvedValue(mockScope);
+    (DataLayer.create as any).mockRejectedValue(
+      new Error('DataLayer creation failed')
+    );
+
+    await expect(createDataLayerService(mockBody, mockUserId)).rejects.toThrow(
+      'DataLayer creation failed'
+    );
+
+    expect(mockTransaction.rollback).toHaveBeenCalledOnce();
+    expect(mockTransaction.commit).not.toHaveBeenCalled();
+  });
+
+  it('should rollback transaction when createAssetHandler fails', async () => {
+    const mockDataSource = {
+      dataValues: {
+        id: 'datasource-id',
+        name: 'Test DataSource',
+      },
+    };
+    const mockMunicipality = {
+      dataValues: {
+        id: 'municipality-id',
+        name: 'Test Municipality',
+      },
+    };
+    const mockScope = {
+      dataValues: { id: 'scope-id' },
+    };
     const mockDataLayer = {
       dataValues: {
-        id: 'complex-layer-id',
-        name: 'Complex Layer',
-        datasource_id: 'complex-datasource-id',
+        id: 'layer-id',
+        name: 'Test Layer',
+        datasource_id: 'datasource-id',
         owner_id: 'user-123',
-        scope_id: 'complex-scope-id',
+        scope_id: 'scope-id',
         type: 'BASE',
-        configuration: complexBody.configuration,
+        configuration: { key: 'value' },
       },
     };
-    const mockAssetBody = { asset: 'complex-data' };
-    const mockResponse = { id: 'complex-layer-id', name: 'Complex Layer' };
 
+    (DataSource.findByPk as any).mockResolvedValue(mockDataSource);
+    (Municipality.findByPk as any).mockResolvedValue(mockMunicipality);
+    (DatalayerScope.create as any).mockResolvedValue(mockScope);
+    (DataLayer.create as any).mockResolvedValue(mockDataLayer);
+    (createAssetHandler as any).mockRejectedValue(
+      new Error('Asset creation failed')
+    );
+
+    await expect(createDataLayerService(mockBody, mockUserId)).rejects.toThrow(
+      'Asset creation failed'
+    );
+
+    expect(mockTransaction.rollback).toHaveBeenCalledOnce();
+    expect(mockTransaction.commit).not.toHaveBeenCalled();
+  });
+
+  it('should rollback transaction when insertAsset fails', async () => {
+    const mockDataSource = {
+      dataValues: {
+        id: 'datasource-id',
+        name: 'Test DataSource',
+      },
+    };
+    const mockMunicipality = {
+      dataValues: {
+        id: 'municipality-id',
+        name: 'Test Municipality',
+      },
+    };
+    const mockScope = {
+      dataValues: { id: 'scope-id' },
+    };
+    const mockDataLayer = {
+      dataValues: {
+        id: 'layer-id',
+        name: 'Test Layer',
+        datasource_id: 'datasource-id',
+        owner_id: 'user-123',
+        scope_id: 'scope-id',
+        type: 'BASE',
+        configuration: { key: 'value' },
+      },
+    };
+    const mockAssetBody = { asset: 'data' };
+
+    (DataSource.findByPk as any).mockResolvedValue(mockDataSource);
+    (Municipality.findByPk as any).mockResolvedValue(mockMunicipality);
     (DatalayerScope.create as any).mockResolvedValue(mockScope);
     (DataLayer.create as any).mockResolvedValue(mockDataLayer);
     (createAssetHandler as any).mockResolvedValue(mockAssetBody);
-    (insertAsset as any).mockResolvedValue(undefined);
-    (toDataLayerResponse as any).mockReturnValue(mockResponse);
-    (DataSource.findByPk as any).mockResolvedValue(null);
-    (Municipality.findByPk as any).mockResolvedValue(null);
+    (insertAsset as any).mockRejectedValue(new Error('Insert asset failed'));
 
-    const result = await createDataLayerService(complexBody, mockUserId);
-
-    expect(DatalayerScope.create).toHaveBeenCalledWith(
-      {
-        scope_type: 'UNIVERSAL',
-        municipality_id: 'complex-municipality-id',
-      },
-      { transaction: mockTransaction }
+    await expect(createDataLayerService(mockBody, mockUserId)).rejects.toThrow(
+      'Insert asset failed'
     );
 
-    expect(DataLayer.create).toHaveBeenCalledWith(
-      {
-        name: 'Complex Layer',
-        datasource_id: 'complex-datasource-id',
-        owner_id: 'user-123',
-        scope_id: 'complex-scope-id',
-        type: 'BASE',
-        configuration: complexBody.configuration,
-      },
-      { transaction: mockTransaction }
-    );
-
-    expect(result).toBe(mockResponse);
+    expect(mockTransaction.rollback).toHaveBeenCalledOnce();
+    expect(mockTransaction.commit).not.toHaveBeenCalled();
   });
 });
 
@@ -1188,9 +1319,12 @@ describe('buildUpdateData', () => {
   it('should build update data with all fields', () => {
     const body = {
       name: 'Test Layer',
-      owner: 'owner-123',
       dataSource: 'datasource-456',
-      type: 'BASE',
+      scope: {
+        type: DataLayerScopeType.UNIVERSAL,
+        municipality: 'municipality-123',
+      },
+      type: DataLayerType.BASE,
       configuration: { key: 'value' },
     };
 
@@ -1199,50 +1333,27 @@ describe('buildUpdateData', () => {
     expect(result).toEqual({
       name: 'Test Layer',
       datasource_id: 'datasource-456',
-      type: 'BASE',
+      type: DataLayerType.BASE,
       configuration: { key: 'value' },
-    });
-  });
-
-  it('should build update data with only owner', () => {
-    const body = {
-      owner: 'owner-789',
-    };
-
-    const result = buildUpdateData(body);
-
-    expect(result).toEqual({});
-  });
-
-  it('should ignore null fields', () => {
-    const body = {
-      name: null,
-      owner: 'owner-456',
-      dataSource: null,
-      type: 'BASE',
-      configuration: null,
-    };
-
-    const result = buildUpdateData(body);
-
-    expect(result).toEqual({
-      type: 'BASE',
     });
   });
 
   it('should ignore empty string fields', () => {
     const body = {
       name: '',
-      owner: 'owner-789',
       dataSource: '',
-      type: 'OVERLAY',
+      scope: {
+        type: DataLayerScopeType.UNIVERSAL,
+        municipality: 'municipality-123',
+      },
+      type: DataLayerType.BASE,
       configuration: { key: 'value' },
     };
 
     const result = buildUpdateData(body);
 
     expect(result).toEqual({
-      type: 'OVERLAY',
+      type: DataLayerType.BASE,
       configuration: { key: 'value' },
     });
   });
@@ -1250,13 +1361,16 @@ describe('buildUpdateData', () => {
   it('should handle falsy but valid values', () => {
     const body = {
       name: 'Zero Layer',
-      owner: 'owner-000',
       dataSource: 'datasource-000',
-      type: 'BASE',
+      scope: {
+        type: DataLayerScopeType.UNIVERSAL,
+        municipality: 'municipality-123',
+      },
+      type: DataLayerType.BASE,
       configuration: {
-        opacity: 0,
-        enabled: false,
-        count: 0,
+        opacity: '0',
+        enabled: 'false',
+        count: '0',
       },
     };
 
@@ -1265,12 +1379,265 @@ describe('buildUpdateData', () => {
     expect(result).toEqual({
       name: 'Zero Layer',
       datasource_id: 'datasource-000',
-      type: 'BASE',
+      type: DataLayerType.BASE,
       configuration: {
-        opacity: 0,
-        enabled: false,
-        count: 0,
+        opacity: '0',
+        enabled: 'false',
+        count: '0',
       },
     });
+  });
+});
+
+describe('deleteDataLayerService - Additional Coverage', () => {
+  let mockTransaction: any;
+  let mockUserId: string;
+  let mockDataLayerId: string;
+
+  beforeEach(() => {
+    mockUserId = 'user-123';
+    mockDataLayerId = 'layer-123';
+
+    vi.clearAllMocks();
+
+    mockTransaction = {
+      commit: vi.fn(),
+      rollback: vi.fn(),
+    };
+
+    (DataLayer.sequelize!.transaction as any).mockResolvedValue(
+      mockTransaction
+    );
+  });
+
+  it('should throw error when DataLayer is not found', async () => {
+    (DataLayer.findByPk as any).mockResolvedValue(null);
+
+    await expect(
+      deleteDataLayerService(mockDataLayerId, mockUserId)
+    ).rejects.toThrow('Failed to delete data layer: DataLayer not found');
+
+    expect(DataLayer.findByPk).toHaveBeenCalledWith(mockDataLayerId, {
+      include: [{ model: DatalayerScope, as: 'scope' }],
+    });
+    expect(mockTransaction.rollback).toHaveBeenCalledOnce();
+    expect(mockTransaction.commit).not.toHaveBeenCalled();
+  });
+});
+
+describe('getDataLayerByNameService', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it('should throw error if name is not provided', async () => {
+    await expect(getDataLayerByNameService('')).rejects.toThrow(
+      'Name is required'
+    );
+
+    expect(DataLayer.findOne).not.toHaveBeenCalled();
+  });
+
+  it('should throw error if name is null', async () => {
+    await expect(getDataLayerByNameService(null as any)).rejects.toThrow(
+      'Name is required'
+    );
+
+    expect(DataLayer.findOne).not.toHaveBeenCalled();
+  });
+
+  it('should throw error if name is undefined', async () => {
+    await expect(getDataLayerByNameService(undefined as any)).rejects.toThrow(
+      'Name is required'
+    );
+
+    expect(DataLayer.findOne).not.toHaveBeenCalled();
+  });
+
+  it('should return null if data layer not found by name', async () => {
+    const name = 'Non-existent Layer';
+
+    (DataLayer.findOne as any).mockResolvedValue(null);
+
+    const result = await getDataLayerByNameService(name);
+
+    expect(DataLayer.findOne).toHaveBeenCalledWith({
+      where: expect.any(Object),
+    });
+    expect(result).toBeNull();
+  });
+
+  it('should return data layer when found by name', async () => {
+    const name = 'Test Layer';
+    const mockDataLayer = {
+      id: 'layer-123',
+      name: 'Test Layer',
+      datasource_id: 'datasource-id',
+      owner_id: 'owner-id',
+      type: 'BASE',
+      configuration: { key: 'value' },
+    };
+
+    (DataLayer.findOne as any).mockResolvedValue(mockDataLayer);
+
+    const result = await getDataLayerByNameService(name);
+
+    expect(DataLayer.findOne).toHaveBeenCalledWith({
+      where: expect.any(Object),
+    });
+    expect(result).toBe(mockDataLayer);
+  });
+
+  it('should handle database error gracefully', async () => {
+    const name = 'Test Layer';
+    const dbError = new Error('Database connection failed');
+
+    (DataLayer.findOne as any).mockRejectedValue(dbError);
+
+    await expect(getDataLayerByNameService(name)).rejects.toThrow(
+      'Database connection failed'
+    );
+
+    expect(DataLayer.findOne).toHaveBeenCalled();
+  });
+});
+
+describe('updateDataLayerService', () => {
+  let mockTransaction: any;
+  let mockUserId: string;
+  let mockDataLayerId: string;
+  let mockBody: any;
+
+  beforeEach(() => {
+    mockUserId = 'user-123';
+    mockDataLayerId = 'layer-123';
+    mockTransaction = {
+      commit: vi.fn(),
+      rollback: vi.fn(),
+    };
+
+    mockBody = {
+      name: 'Updated Layer',
+      dataSource: 'updated-datasource-id',
+      scope: {
+        type: 'UNIVERSAL',
+        municipality: 'updated-municipality-id',
+      },
+      type: 'BASE',
+      configuration: { key: 'updated-value' },
+    };
+
+    vi.clearAllMocks();
+  });
+
+  it('should throw error when DataLayer is not found', async () => {
+    (DataLayer.findByPk as any).mockResolvedValue(null);
+
+    await expect(
+      updateDataLayerService(
+        mockDataLayerId,
+        mockBody,
+        mockUserId,
+        mockTransaction
+      )
+    ).rejects.toThrow('DataLayer not found');
+
+    expect(DataLayer.findByPk).toHaveBeenCalledWith(mockDataLayerId, {
+      include: [{ model: DatalayerScope, as: 'scope' }],
+    });
+  });
+
+  it('should throw error when DataSource is not found', async () => {
+    const mockDataLayer = {
+      id: 'layer-123',
+      scope_id: 'scope-123',
+      update: vi.fn(),
+    };
+
+    (DataLayer.findByPk as any).mockResolvedValue(mockDataLayer);
+    (DataSource.findByPk as any).mockResolvedValue(null);
+
+    await expect(
+      updateDataLayerService(
+        mockDataLayerId,
+        mockBody,
+        mockUserId,
+        mockTransaction
+      )
+    ).rejects.toThrow('Failed to update data layer: DataSource not found');
+
+    expect(DataSource.findByPk).toHaveBeenCalledWith('updated-datasource-id');
+  });
+
+  it('should throw error when Municipality is not found', async () => {
+    const mockDataLayer = {
+      id: 'layer-123',
+      scope_id: 'scope-123',
+      update: vi.fn(),
+    };
+    const mockDataSource = {
+      dataValues: {
+        id: 'updated-datasource-id',
+        name: 'Updated DataSource',
+      },
+    };
+
+    (DataLayer.findByPk as any).mockResolvedValue(mockDataLayer);
+    (DataSource.findByPk as any).mockResolvedValue(mockDataSource);
+    (Municipality.findByPk as any).mockResolvedValue(null);
+
+    await expect(
+      updateDataLayerService(
+        mockDataLayerId,
+        mockBody,
+        mockUserId,
+        mockTransaction
+      )
+    ).rejects.toThrow('Failed to update data layer: Municipality not found');
+
+    expect(Municipality.findByPk).toHaveBeenCalledWith(
+      'updated-municipality-id'
+    );
+  });
+
+  it('should throw error when municipality is missing for new scope', async () => {
+    const bodyWithoutMunicipality = {
+      ...mockBody,
+      scope: {
+        type: 'UNIVERSAL',
+        municipality: undefined,
+      },
+    };
+    const mockDataLayer = {
+      id: 'layer-123',
+      scope_id: 'old-scope-123',
+      update: vi.fn().mockResolvedValue(undefined),
+    };
+    const mockDataSource = {
+      dataValues: {
+        id: 'updated-datasource-id',
+        name: 'Updated DataSource',
+      },
+    };
+    const mockMunicipality = {
+      dataValues: {
+        id: 'updated-municipality-id',
+        name: 'Updated Municipality',
+      },
+    };
+
+    (DataLayer.findByPk as any).mockResolvedValue(mockDataLayer);
+    (DataSource.findByPk as any).mockResolvedValue(mockDataSource);
+    (Municipality.findByPk as any).mockResolvedValue(mockMunicipality);
+    (DatalayerScope.findByPk as any).mockResolvedValue(null);
+
+    await expect(
+      updateDataLayerService(
+        mockDataLayerId,
+        bodyWithoutMunicipality,
+        mockUserId,
+        mockTransaction
+      )
+    ).rejects.toThrow('Failed to update data layer: Municipality is required');
   });
 });

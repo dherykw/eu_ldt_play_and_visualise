@@ -39,8 +39,7 @@ export abstract class BaseAuthProvider implements AuthProvider {
     });
 
     if (!response.ok) {
-      const errorText = await response.text();
-      throw new Error(`Failed to fetch user info: ${errorText}`);
+      throw new Error(`Failed to fetch user info`);
     }
 
     const decodedPayload = JSON.parse(

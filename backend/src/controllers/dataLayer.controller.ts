@@ -9,9 +9,9 @@ import {
 } from '@services/dataLayer.service.js';
 import {
   fetchDataLayerData,
-  getDataFromDB,
   getAPIAuthInfo,
   getDataFromAPI,
+  getDataFromDB,
 } from '@services/dataLayerData.service.js';
 import { FastifyReply, FastifyRequest } from 'fastify';
 import { constants as HTTP_CONSTANTS } from 'http2';
@@ -26,7 +26,9 @@ export const createDataLayer = async (
 ): Promise<void> => {
   try {
     if (!req.body) {
-      res.status(400).send({ error: 'Request body is required' });
+      res
+        .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
+        .send({ error: 'Request body is required' });
       return;
     }
 
@@ -39,8 +41,21 @@ export const createDataLayer = async (
     res
       .status(HTTP_CONSTANTS.HTTP_STATUS_CREATED)
       .send(sanitizeResponse(createdLayer));
-  } catch {
-    res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
+  } catch (error) {
+    const errorMessage =
+      error instanceof Error ? error.message : 'Unknown error';
+
+    if (
+      errorMessage.includes('DataSource not found') ||
+      errorMessage.includes('Municipality not found')
+    ) {
+      res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+        error: 'Error creating data layer',
+        details: errorMessage,
+      });
+    }
+
+    res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
       error: 'Error creating data layer',
     });
   }
@@ -63,16 +78,16 @@ export const getDataLayerById = async (
 
     if (!dataLayer) {
       return res
-        .status(HTTP_CONSTANTS.HTTP_STATUS_NOT_FOUND)
+        .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
         .send({ error: 'Data layer not found' });
     }
 
     return res
-      .status(HTTP_CONSTANTS.HTTP_STATUS_CREATED)
+      .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
       .send(sanitizeResponse(dataLayer));
   } catch {
-    return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
-      error: 'Error retrieving data layer',
+    return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+      error: 'Error retrieving data layer by ID',
     });
   }
 };
@@ -89,7 +104,8 @@ export const listDataLayers = async (
         filters = JSON.parse(req.query.filters);
       } catch {
         return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
-          error: 'Invalid filters format',
+          error: 'Error retrieving data layers',
+          details: 'Invalid filters format',
         });
       }
     }
@@ -99,7 +115,7 @@ export const listDataLayers = async (
       .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
       .send(sanitizeResponse(responses));
   } catch {
-    return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
+    return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
       error: 'Error listing data layers',
     });
   }
@@ -141,7 +157,7 @@ export const updateDataLayer = async (
 
     if (!updatedDataLayer) {
       await t!.rollback();
-      return res.status(HTTP_CONSTANTS.HTTP_STATUS_NOT_FOUND).send({
+      return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
         error: 'DataLayer not found',
       });
     }
@@ -150,9 +166,24 @@ export const updateDataLayer = async (
     return res
       .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
       .send(sanitizeResponse(updatedDataLayer));
-  } catch {
+  } catch (error) {
     await t!.rollback();
-    return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
+    const errorMessage =
+      error instanceof Error ? error.message : 'Unknown error';
+
+    if (
+      errorMessage.includes('DataSource not found') ||
+      errorMessage.includes('Municipality not found') ||
+      errorMessage.includes('DataLayer not found') ||
+      errorMessage.includes('Municipality is required')
+    ) {
+      res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+        error: 'Error updating data layer',
+        details: errorMessage,
+      });
+    }
+
+    return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
       error: 'Error updating data layer',
     });
   }
@@ -183,8 +214,18 @@ export const deleteDataLayer = async (
     }
 
     return res.status(HTTP_CONSTANTS.HTTP_STATUS_NO_CONTENT).send();
-  } catch {
-    return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
+  } catch (error) {
+    const errorMessage =
+      error instanceof Error ? error.message : 'Unknown error';
+
+    if (errorMessage.includes('DataLayer not found')) {
+      res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+        error: 'Error deleting data layer',
+        details: errorMessage,
+      });
+    }
+
+    return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
       error: 'Error deleting data layer',
     });
   }
@@ -210,7 +251,7 @@ export const getDataLayerByName = async (
       .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
       .send(sanitizeDataLayer ? [sanitizeDataLayer] : []);
   } catch {
-    return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
+    return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
       error: 'Error retrieving data layer by name',
     });
   }
@@ -239,7 +280,7 @@ export const getDataLayerData = async (
       .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
       .send({ data, features, errors });
   } catch {
-    return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
+    return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
       error: 'Error retrieving data layer data',
     });
   }

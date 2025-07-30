@@ -1,13 +1,21 @@
 import Fastify from 'fastify';
+import { constants as HTTP_CONSTANTS } from 'http2';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
-import { CookiesRoutes } from '../../../src/routes/cookies.routes';
 import { Cookie } from '../../../src/models/cookie.model';
+import { CookiesRoutes } from '../../../src/routes/cookies.routes';
 
 describe('CookiesRoutes', () => {
   let server: ReturnType<typeof Fastify>;
 
   beforeEach(async () => {
+    vi.clearAllMocks();
     server = Fastify();
+
+    server.decorate(
+      'authorizeRoles',
+      () => (request: any, reply: any, done: any) => done()
+    );
+
     await server.register(CookiesRoutes);
     await server.ready();
   });
@@ -18,20 +26,20 @@ describe('CookiesRoutes', () => {
         id: '1',
         name: 'cookie1',
         content: 'content1',
-        createdAt: new Date().toISOString(),
-        deletedAt: null,
       },
       {
         id: '2',
         name: 'cookie2',
         content: 'content2',
-        createdAt: new Date().toISOString(),
-        deletedAt: null,
       },
     ];
 
     const mockSequelizeCookies = mockCookiesData.map((data) => ({
-      dataValues: data,
+      dataValues: {
+        ...data,
+        createdAt: new Date().toISOString(),
+        deletedAt: null,
+      },
       toJSON: () => data,
     })) as any;
 
@@ -42,31 +50,92 @@ describe('CookiesRoutes', () => {
       url: '/cookies',
     });
 
-    expect(response.statusCode).toBe(200);
-    expect(response.json()).toEqual({
-      message: 'Cookies retrieved successfully',
-      data: mockCookiesData,
-    });
+    expect(response.statusCode).toBe(HTTP_CONSTANTS.HTTP_STATUS_OK);
+    expect(response.json()).toEqual(mockCookiesData);
     expect(Cookie.findAll).toHaveBeenCalled();
   });
 
-  test('GET /cookies returns 400 Bad Request on controller error', async () => {
-    const errorMessage = 'Unexpected Error';
-    const errorDetails = { message: 'Service unavailable' };
+  test('GET /cookies returns 400 Bad Request on database connection error', async () => {
+    const connectionError = new Error('Connection refused to database');
 
-    vi.spyOn(Cookie, 'findAll').mockRejectedValue(
-      new Error(errorDetails.message)
-    );
+    vi.spyOn(Cookie, 'findAll').mockRejectedValue(connectionError);
 
     const response = await server.inject({
       method: 'GET',
       url: '/cookies',
     });
 
-    expect(response.statusCode).toBe(400);
+    expect(response.statusCode).toBe(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST);
     expect(response.json()).toEqual({
-      message: errorMessage,
-      err: {},
+      error: 'Error finding cookies',
+    });
+    expect(Cookie.findAll).toHaveBeenCalled();
+  });
+
+  test('GET /cookies returns 400 Bad Request on timeout error', async () => {
+    const timeoutError = new Error('Query timeout exceeded');
+
+    vi.spyOn(Cookie, 'findAll').mockRejectedValue(timeoutError);
+
+    const response = await server.inject({
+      method: 'GET',
+      url: '/cookies',
+    });
+
+    expect(response.statusCode).toBe(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST);
+    expect(response.json()).toEqual({
+      error: 'Error finding cookies',
+    });
+    expect(Cookie.findAll).toHaveBeenCalled();
+  });
+
+  test('GET /cookies returns 400 Bad Request on Sequelize validation error', async () => {
+    const validationError = new Error('SequelizeValidationError: Invalid data');
+
+    vi.spyOn(Cookie, 'findAll').mockRejectedValue(validationError);
+
+    const response = await server.inject({
+      method: 'GET',
+      url: '/cookies',
+    });
+
+    expect(response.statusCode).toBe(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST);
+    expect(response.json()).toEqual({
+      error: 'Error finding cookies',
+    });
+    expect(Cookie.findAll).toHaveBeenCalled();
+  });
+
+  test('GET /cookies returns 400 Bad Request on unknown error', async () => {
+    const unknownError = new Error('Some unexpected error');
+
+    vi.spyOn(Cookie, 'findAll').mockRejectedValue(unknownError);
+
+    const response = await server.inject({
+      method: 'GET',
+      url: '/cookies',
+    });
+
+    expect(response.statusCode).toBe(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST);
+    expect(response.json()).toEqual({
+      error: 'Error finding cookies',
+    });
+    expect(Cookie.findAll).toHaveBeenCalled();
+  });
+
+  test('GET /cookies returns 400 Bad Request on non-Error object', async () => {
+    const nonErrorObject = 'String error';
+
+    vi.spyOn(Cookie, 'findAll').mockRejectedValue(nonErrorObject);
+
+    const response = await server.inject({
+      method: 'GET',
+      url: '/cookies',
+    });
+
+    expect(response.statusCode).toBe(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST);
+    expect(response.json()).toEqual({
+      error: 'Error finding cookies',
     });
     expect(Cookie.findAll).toHaveBeenCalled();
   });

@@ -1,14 +1,14 @@
 import { FastifyReply, FastifyRequest } from 'fastify';
-import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { Transaction } from 'sequelize';
+import { beforeEach, describe, expect, test, vi } from 'vitest';
 import {
   createDataLayer,
-  getDataLayerById,
-  listDataLayers,
-  updateDataLayer,
   deleteDataLayer,
+  getDataLayerById,
   getDataLayerByName,
   getDataLayerData,
+  listDataLayers,
+  updateDataLayer,
 } from '../../../src/controllers/dataLayer.controller';
 import { DataLayer } from '../../../src/models/dataLayer.model';
 import { authProvider } from '../../../src/providers/provider-resolver';
@@ -22,18 +22,18 @@ import {
 } from '../../../src/services/dataLayer.service';
 import {
   fetchDataLayerData,
-  getDataFromDB,
   getAPIAuthInfo,
   getDataFromAPI,
+  getDataFromDB,
 } from '../../../src/services/dataLayerData.service';
-import { sanitizeResponse } from '../../../src/utils/sanitizeResponse';
 import {
   DataLayerBody,
   DataLayerParams,
   DataLayerType,
 } from '../../../src/types/dataLayer.types';
-import { FAKE_TOKEN } from '../../constants';
 import { DataLayerScopeType } from '../../../src/types/dataLayerScope.type';
+import { sanitizeResponse } from '../../../src/utils/sanitizeResponse';
+import { FAKE_TOKEN } from '../../constants';
 
 const fakeToken = FAKE_TOKEN;
 
@@ -144,7 +144,7 @@ describe('createDataLayer', () => {
     expect(createDataLayerService).not.toHaveBeenCalled();
   });
 
-  test('should return status 500 if authProvider.getUserInfo fails', async () => {
+  test('should return status 400 if authProvider.getUserInfo fails', async () => {
     const requestBody: DataLayerBody = {
       name: 'Test DataLayer',
       dataSource: 'test-data-source',
@@ -172,13 +172,13 @@ describe('createDataLayer', () => {
 
     expect(authProvider.getUserInfo).toHaveBeenCalledWith(fakeToken);
     expect(createDataLayerService).not.toHaveBeenCalled();
-    expect(mockReply.status).toHaveBeenCalledWith(500);
+    expect(mockReply.status).toHaveBeenCalledWith(400);
     expect(mockReply.send).toHaveBeenCalledWith({
       error: 'Error creating data layer',
     });
   });
 
-  test('should return status 500 if createDataLayerService fails', async () => {
+  test('should return status 400 if createDataLayerService fails', async () => {
     const requestBody: DataLayerBody = {
       name: 'Test DataLayer',
       dataSource: 'test-data-source',
@@ -210,7 +210,7 @@ describe('createDataLayer', () => {
       requestBody,
       'user-id-123'
     );
-    expect(mockReply.status).toHaveBeenCalledWith(500);
+    expect(mockReply.status).toHaveBeenCalledWith(400);
     expect(mockReply.send).toHaveBeenCalledWith({
       error: 'Error creating data layer',
     });
@@ -235,7 +235,7 @@ describe('getDataLayerById', () => {
 
     expect(getDataLayerByIdService).toHaveBeenCalledWith(dataLayerId);
     expect(sanitizeResponse).toHaveBeenCalledWith(mockDataLayer);
-    expect(mockReply.status).toHaveBeenCalledWith(201);
+    expect(mockReply.status).toHaveBeenCalledWith(200);
     expect(mockReply.send).toHaveBeenCalledWith(mockDataLayer);
   });
 
@@ -272,13 +272,13 @@ describe('getDataLayerById', () => {
     await getDataLayerById(mockRequest, mockReply);
 
     expect(getDataLayerByIdService).toHaveBeenCalledWith(dataLayerId);
-    expect(mockReply.status).toHaveBeenCalledWith(404);
+    expect(mockReply.status).toHaveBeenCalledWith(400);
     expect(mockReply.send).toHaveBeenCalledWith({
       error: 'Data layer not found',
     });
   });
 
-  test('should return status 500 if getDataLayerByIdService fails', async () => {
+  test('should return status 400 if getDataLayerByIdService fails', async () => {
     const dataLayerId = 'test-id-123';
     const mockRequest: FastifyRequest<{ Params: DataLayerParams }> = {
       params: { dataLayerId },
@@ -293,9 +293,9 @@ describe('getDataLayerById', () => {
     await getDataLayerById(mockRequest, mockReply);
 
     expect(getDataLayerByIdService).toHaveBeenCalledWith(dataLayerId);
-    expect(mockReply.status).toHaveBeenCalledWith(500);
+    expect(mockReply.status).toHaveBeenCalledWith(400);
     expect(mockReply.send).toHaveBeenCalledWith({
-      error: 'Error retrieving data layer',
+      error: 'Error retrieving data layer by ID',
     });
   });
 });
@@ -358,12 +358,13 @@ describe('listDataLayers', () => {
 
     expect(mockReply.status).toHaveBeenCalledWith(400);
     expect(mockReply.send).toHaveBeenCalledWith({
-      error: 'Invalid filters format',
+      error: 'Error retrieving data layers',
+      details: 'Invalid filters format',
     });
     expect(listDataLayersService).not.toHaveBeenCalled();
   });
 
-  test('should return status 500 if listDataLayersService fails', async () => {
+  test('should return status 400 if listDataLayersService fails', async () => {
     const mockRequest: FastifyRequest<any> = {
       query: {},
     } as any;
@@ -377,7 +378,7 @@ describe('listDataLayers', () => {
     await listDataLayers(mockRequest, mockReply);
 
     expect(listDataLayersService).toHaveBeenCalledWith([]);
-    expect(mockReply.status).toHaveBeenCalledWith(500);
+    expect(mockReply.status).toHaveBeenCalledWith(400);
     expect(mockReply.send).toHaveBeenCalledWith({
       error: 'Error listing data layers',
     });
@@ -537,13 +538,13 @@ describe('updateDataLayer', () => {
       mockTransaction
     );
     expect(mockTransaction.rollback).toHaveBeenCalled();
-    expect(mockReply.status).toHaveBeenCalledWith(404);
+    expect(mockReply.status).toHaveBeenCalledWith(400);
     expect(mockReply.send).toHaveBeenCalledWith({
       error: 'DataLayer not found',
     });
   });
 
-  test('should return status 500 if authProvider.getUserInfo fails', async () => {
+  test('should return status 400 if authProvider.getUserInfo fails', async () => {
     const dataLayerId = 'test-id-123';
     const requestBody: DataLayerBody = {
       name: 'Updated DataLayer',
@@ -577,13 +578,13 @@ describe('updateDataLayer', () => {
     expect(DataLayer.sequelize!.transaction).toHaveBeenCalled();
     expect(authProvider.getUserInfo).toHaveBeenCalledWith(fakeToken);
     expect(mockTransaction.rollback).toHaveBeenCalled();
-    expect(mockReply.status).toHaveBeenCalledWith(500);
+    expect(mockReply.status).toHaveBeenCalledWith(400);
     expect(mockReply.send).toHaveBeenCalledWith({
       error: 'Error updating data layer',
     });
   });
 
-  test('should return status 500 if updateDataLayerService fails', async () => {
+  test('should return status 400 if updateDataLayerService fails', async () => {
     const dataLayerId = 'test-id-123';
     const requestBody: DataLayerBody = {
       name: 'Updated DataLayer',
@@ -624,7 +625,7 @@ describe('updateDataLayer', () => {
       mockTransaction
     );
     expect(mockTransaction.rollback).toHaveBeenCalled();
-    expect(mockReply.status).toHaveBeenCalledWith(500);
+    expect(mockReply.status).toHaveBeenCalledWith(400);
     expect(mockReply.send).toHaveBeenCalledWith({
       error: 'Error updating data layer',
     });
@@ -707,7 +708,7 @@ describe('deleteDataLayer', () => {
     });
   });
 
-  test('should return status 500 if authProvider.getUserInfo fails', async () => {
+  test('should return status 400 if authProvider.getUserInfo fails', async () => {
     const dataLayerId = 'test-id-123';
     const mockRequest: FastifyRequest<{ Params: DataLayerParams }> = {
       params: { dataLayerId },
@@ -726,13 +727,13 @@ describe('deleteDataLayer', () => {
 
     expect(authProvider.getUserInfo).toHaveBeenCalledWith(fakeToken);
     expect(deleteDataLayerService).not.toHaveBeenCalled();
-    expect(mockReply.status).toHaveBeenCalledWith(500);
+    expect(mockReply.status).toHaveBeenCalledWith(400);
     expect(mockReply.send).toHaveBeenCalledWith({
       error: 'Error deleting data layer',
     });
   });
 
-  test('should return status 500 if deleteDataLayerService fails', async () => {
+  test('should return status 400 if deleteDataLayerService fails', async () => {
     const dataLayerId = 'test-id-123';
     const mockRequest: FastifyRequest<{ Params: DataLayerParams }> = {
       params: { dataLayerId },
@@ -755,7 +756,7 @@ describe('deleteDataLayer', () => {
       dataLayerId,
       'user-id-123'
     );
-    expect(mockReply.status).toHaveBeenCalledWith(500);
+    expect(mockReply.status).toHaveBeenCalledWith(400);
     expect(mockReply.send).toHaveBeenCalledWith({
       error: 'Error deleting data layer',
     });
@@ -824,7 +825,7 @@ describe('getDataLayerByName', () => {
     expect(mockReply.send).toHaveBeenCalledWith([]);
   });
 
-  test('should return status 500 if getDataLayerByNameService fails', async () => {
+  test('should return status 400 if getDataLayerByNameService fails', async () => {
     const name = 'TestLayerName';
     const mockRequest: FastifyRequest<{ Params: { name: string } }> = {
       params: { name },
@@ -841,7 +842,7 @@ describe('getDataLayerByName', () => {
     await getDataLayerByName(mockRequest, mockReply);
 
     expect(getDataLayerByNameService).toHaveBeenCalledWith(name);
-    expect(mockReply.status).toHaveBeenCalledWith(500);
+    expect(mockReply.status).toHaveBeenCalledWith(400);
     expect(mockReply.send).toHaveBeenCalledWith({
       error: 'Error retrieving data layer by name',
     });
@@ -895,7 +896,7 @@ describe('getDataLayerData', () => {
     expect(fetchDataLayerData).not.toHaveBeenCalled();
   });
 
-  test('should return status 500 if fetchDataLayerData fails', async () => {
+  test('should return status 400 if fetchDataLayerData fails', async () => {
     const dataLayerId = 'test-id-123';
     const mockRequest: FastifyRequest<{ Params: DataLayerParams }> = {
       params: { dataLayerId },
@@ -916,7 +917,7 @@ describe('getDataLayerData', () => {
       getAPIAuthInfo,
       getDataFromAPI,
     });
-    expect(mockReply.status).toHaveBeenCalledWith(500);
+    expect(mockReply.status).toHaveBeenCalledWith(400);
     expect(mockReply.send).toHaveBeenCalledWith({
       error: 'Error retrieving data layer data',
     });

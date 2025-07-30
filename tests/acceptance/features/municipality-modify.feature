@@ -4,6 +4,7 @@ Feature: [P&V-MUN02] Modify the configuration of a municipality
   Background:
     Given I am logged in as admin
     And I navigate to "Municipalities"
+    And I filter data with "MUN_modify"
     And I open more "MUN_modify" municipality
     And I click "Edit" menu item
     Then a form to edit municipality is displayed
@@ -51,4 +52,6 @@ Feature: [P&V-MUN02] Modify the configuration of a municipality
   Scenario: P&V-MUN02-FTC01 - The system successfully saves the updated municipality with valid data
     When I edit required fields for municipality "AT_Mun_edited"
     And I click "Save" button
+    Then error message "Municipality updated successfully" appear for field
+    And I filter data with "AT_Mun_edited"
     Then "AT_Mun_edited" municipality is displayed in list

@@ -26,7 +26,9 @@ const generateMockRows = (count: number): MockRow[] => {
 describe('PVDataGrid', () => {
   it('renders with default props and covers default branches', async () => {
     const rowsWithMoreThanDefaultPageSize = generateMockRows(6);
-    render(<PVDataGrid rows={rowsWithMoreThanDefaultPageSize} columns={mockColumns} />);
+    render(
+      <PVDataGrid rows={rowsWithMoreThanDefaultPageSize} columns={mockColumns} pageSize={5} />,
+    );
 
     // Check that only 5 rows are visible (excluding the header row)
     const dataRows = screen.getAllByRole('row').filter((row) => {

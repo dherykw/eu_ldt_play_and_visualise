@@ -35,9 +35,17 @@ const renderComponent = (props?: Partial<React.ComponentProps<typeof MapsFormVis
     shouldCapture: false,
     onMapCaptured: jest.fn(),
   };
+  const mergedProps = { ...defaultProps, ...props };
+
   return render(
     <ApiServiceContext.Provider value={mockApiService}>
-      <MapsFormVisualization {...defaultProps} {...props} />
+      <MapsFormVisualization
+        id={mergedProps.id}
+        mapStyle={mergedProps.mapStyle}
+        mapRef={mergedProps.mapRef}
+        shouldCapture={mergedProps.shouldCapture}
+        onMapCaptured={mergedProps.onMapCaptured}
+      />
     </ApiServiceContext.Provider>,
   );
 };

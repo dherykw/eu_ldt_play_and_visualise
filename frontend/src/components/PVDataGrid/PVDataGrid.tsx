@@ -11,13 +11,15 @@ interface GenericDataGridProps<T extends GridValidRowModel> {
   testId?: string;
 }
 
+const DEFAULT_PAGE_SIZE = 10;
+
 export default function GenericDataGrid<T extends GridValidRowModel>(
   props: GenericDataGridProps<T>,
 ) {
   const { rows, columns, pageSize, checkboxSelection, disableRowSelectionOnClick, testId } = props;
 
   return (
-    <Box sx={{ height: 400, width: '100%' }}>
+    <Box sx={{ height: 500, width: '100%' }}>
       <DataGrid
         className="data-grid-table"
         rows={rows}
@@ -25,11 +27,11 @@ export default function GenericDataGrid<T extends GridValidRowModel>(
         initialState={{
           pagination: {
             paginationModel: {
-              pageSize: pageSize ?? 5,
+              pageSize: pageSize ?? DEFAULT_PAGE_SIZE,
             },
           },
         }}
-        pageSizeOptions={[pageSize ?? 5]}
+        pageSizeOptions={[pageSize ?? DEFAULT_PAGE_SIZE]}
         checkboxSelection={checkboxSelection ?? false}
         disableRowSelectionOnClick={disableRowSelectionOnClick ?? true}
         disableColumnResize
@@ -40,7 +42,7 @@ export default function GenericDataGrid<T extends GridValidRowModel>(
 }
 
 GenericDataGrid.defaultProps = {
-  pageSize: 5,
+  pageSize: DEFAULT_PAGE_SIZE,
   checkboxSelection: false,
   disableRowSelectionOnClick: true,
   testId: 'data-grid',

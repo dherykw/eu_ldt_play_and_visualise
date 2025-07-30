@@ -7,7 +7,7 @@ trigger:
       - main
   tags:
     include:
-      - '*'  # Cualquier tag dispara el pipeline
+      - '*'  # This activates the pipeline with any tag
 
 variables:
 - group: 'TOOL1 - PV - KV'
@@ -16,7 +16,7 @@ jobs:
 - job: MirrorRepoToLot5
   displayName: MirrorRepoToLot5
   steps:
-    - checkout: none  # No se necesita clonar el repositorio actual
+    - checkout: none  # Its not necesary
 
     - task: Bash@3
       displayName: 'Mirror completo del repositorio origen al destino (con limpieza de refs especiales)'

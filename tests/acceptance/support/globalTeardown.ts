@@ -6,27 +6,30 @@ import * as fs from "fs";
 // @ts-ignore
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
-dotenv.config({path: `${__dirname}/../.env`});
+dotenv.config({path: `${__dirname}/.env`});
 
 
 const baseurl = process.env.API_URL;
-const dataPaths = ["api/dataSources", 'api/municipalities'];
+const dataPaths = ["api/dataSources"];
 
 export async function globalTeardown() {
+  console.log("Cleaning up...");
   if(fs.existsSync("accessToken.txt")) {
-    const accessToken = fs.readFileSync("accessToken.txt", "utf8");
+    const tokens = fs.readFileSync("accessToken.txt", "utf8");
     for (const path of dataPaths) {
+      console.log(baseurl + path)
       const getConfig = {
         method: "get",
         maxBodyLength: Infinity,
         url: baseurl + path,
         headers: {
-          "Authorization": "Bearer " + accessToken
+          "Cookie": `i18next=en-GB; access_token=${tokens};`,
         }
       };
       const getResponse = await axios.request(getConfig);
+      console.log(getResponse.data);
       const listOfDS = getResponse.data.map(item => {
-        if (item.name.startsWith("AT_")) {
+        if (item.name.startsWith("modify_vu")) {
           return item.id;
         }
       })
@@ -45,3 +48,4 @@ export async function globalTeardown() {
 
 export default globalTeardown;
 
+globalTeardown().then()

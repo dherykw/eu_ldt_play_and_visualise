@@ -238,14 +238,12 @@ describe('map.service', () => {
         layers: [
           {
             id: 'lay1',
-            name: 'layer1',
             configuration: {},
           },
         ],
         plots: [
           {
             id: 'plot1',
-            name: 'plot',
             configuration: {},
           },
         ],
@@ -323,14 +321,12 @@ describe('map.service', () => {
           layers: [
             {
               id: 'lay1',
-              name: 'layer1',
               configuration: {},
             },
           ],
           plots: [
             {
               id: 'plot1',
-              name: 'plot',
               configuration: {},
             },
           ],
@@ -407,14 +403,12 @@ describe('map.service', () => {
         layers: [
           {
             id: 'lay1',
-            name: 'layer1',
             configuration: {},
           },
         ],
         plots: [
           {
             id: 'plot1',
-            name: 'plot',
             configuration: {},
           },
         ],

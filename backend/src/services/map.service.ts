@@ -116,10 +116,16 @@ export async function createMapService(body: MapBody, userId: string) {
         {
           model: DataLayer,
           as: 'DataLayers',
+          through: {
+            attributes: ['configuration'],
+          },
         },
         {
           model: Plot,
           as: 'Plots',
+          through: {
+            attributes: ['configuration'],
+          },
         },
       ],
       transaction,

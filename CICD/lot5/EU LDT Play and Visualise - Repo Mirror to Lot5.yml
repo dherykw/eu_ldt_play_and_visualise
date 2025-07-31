@@ -1,15 +1,14 @@
+
 name: Lot5RepoSync-Tool1
 
 trigger:
   branches:
     include:
       - main
-
   tags:
     include:
       - '*'  # This activates the pipeline with any tag
 
-# User defined parameters
 variables:
 - group: 'TOOL1 - PV - KV'
 
@@ -17,17 +16,32 @@ jobs:
 - job: MirrorRepoToLot5
   displayName: MirrorRepoToLot5
   steps:
-    - checkout: self
-      persistCredentials: true
-    - task: CmdLine@2
-      displayName: "Set Git Params"
-    - task: swellaby.mirror-git-repository.mirror-git-repository-vsts-task.mirror-git-repository-vsts-task@1
-      displayName: 'Mirror Git Repository'
+    - checkout: none  # Its not necesary
+
+    - task: Bash@3
+      displayName: 'Full mirror from source repository to destination (with special ref cleanup)'
       inputs:
-        sourceGitRepositoryUri: 'https://dev.azure.com/EULDT-Toolbox/EU%20LDT%20Play%20and%20Visualise/_git/EU%20LDT%20Play%20and%20Visualise'
-        sourceGitRepositoryPersonalAccessToken: '$(PAT-LOT5-REPO-SYNC)'
-        sourceGitRepositoryCloneDirectoryName: 'tmpDir'
-        sourceVerifySSLCertificate: false
-        destinationGitRepositoryUri: 'https://dev.azure.com/EULDT-Toolbox/EU%20LDT%20Toolbox/_git/EU%20LDT%20Play%20and%20Visualise'
-        destinationGitRepositoryPersonalAccessToken: '$(PAT-LOT5-REPO-SYNC)'
-        destinationVerifySSLCertificate: false
+        targetType: inline
+        script: |
+          set -e
+          git config --global http.sslVerify false
+
+          echo "Cloning the entire source repository with --mirror..."
+          git clone --mirror https://$(PAT-LOT5-REPO-SYNC)@dev.azure.com/EULDT-Toolbox/EU%20LDT%20Play%20and%20Visualise/_git/EU%20LDT%20Play%20and%20Visualise source-repo
+
+          cd source-repo
+
+          echo "Removing pull request refs (refs/pull/*)..."
+          for ref in $(git for-each-ref --format='%(refname)' refs/pull/ 2>/dev/null); do
+            echo "  Delete $ref"
+            git update-ref -d "$ref"
+          done
+
+          echo "Configuring remote destination..."
+          #git remote set-url origin https://$(PAT-LOT5-REPO-SYNC-CLONACION)@dev.azure.com/EULDT-Toolbox/EU%20LDT%20Toolbox/_git/EU%20LDT%20Data%20Space%20Ready
+          git remote set-url origin https://$(PAT-LOT5-REPO-SYNC)@dev.azure.com/EULDT-Toolbox/EU%20LDT%20Toolbox/_git/EU%20LDT%20Play%20and%20Visualise
+
+          echo "Pushing all refs to the destination with --mirror..."
+          git push --mirror
+
+          echo "Repositories synchronized successfully."

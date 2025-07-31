@@ -305,8 +305,16 @@ describe('map.service', () => {
       expect(Map.findAll).toHaveBeenCalledWith({
         where: {},
         include: [
-          { model: DataLayer, as: 'DataLayers' },
-          { model: Plot, as: 'Plots' },
+          {
+            model: DataLayer,
+            as: 'DataLayers',
+            through: { attributes: ['configuration'] },
+          },
+          {
+            model: Plot,
+            as: 'Plots',
+            through: { attributes: ['configuration'] },
+          },
         ],
       });
       expect(result).toEqual([
@@ -387,8 +395,16 @@ describe('map.service', () => {
         '123e4567-e89b-12d3-a456-426614174000',
         {
           include: [
-            { model: DataLayer, as: 'DataLayers' },
-            { model: Plot, as: 'Plots' },
+            {
+              model: DataLayer,
+              as: 'DataLayers',
+              through: { attributes: ['configuration'] },
+            },
+            {
+              model: Plot,
+              as: 'Plots',
+              through: { attributes: ['configuration'] },
+            },
           ],
         }
       );

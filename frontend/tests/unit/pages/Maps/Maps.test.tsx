@@ -18,8 +18,14 @@ jest.mock('../../../../src/components/KanbanView/MapGrid', () => ({
 
 jest.mock('../../../../src/pages/Maps/MapsMutations', () => ({
   __esModule: true,
-  default: function MockMapsMutations() {
-    return <div data-testid="mock-maps-mutations" />;
+  default: function MockMapsMutations({ onClose }: { onClose: () => void }) {
+    return (
+      <div data-testid="mock-maps-mutations">
+        <button type="button" onClick={onClose} aria-label="close-mutation-panel">
+          Close
+        </button>
+      </div>
+    );
   },
 }));
 
@@ -121,7 +127,6 @@ describe('Maps component', () => {
       hasKanbanView: true,
     }));
   });
-
   afterEach(() => {
     jest.restoreAllMocks();
   });
@@ -458,6 +463,16 @@ describe('Maps component', () => {
     });
     renderWithContext(<Maps />);
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(MAPS_HOME_TITLE);
+  });
+
+  it('should handle new map creation', async () => {
+    renderWithContext(<Maps />);
+
+    const createButton = screen.getByTestId('no-records-action');
+    fireEvent.click(createButton);
+
+    expect(screen.getByTestId('mock-maps-mutations')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(MAPS_CREATE_TITLE);
   });
 
   it('should render DELETE_ERROR state with correct h1', () => {

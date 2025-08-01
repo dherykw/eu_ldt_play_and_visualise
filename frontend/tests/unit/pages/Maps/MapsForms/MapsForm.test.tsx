@@ -1,5 +1,3 @@
-/* eslint-disable max-len */
-/* eslint-disable prettier/prettier */
 import { render, screen, fireEvent, act } from '@testing-library/react';
 import { useForm, useWatch, SubmitHandler } from 'react-hook-form';
 import React from 'react';
@@ -22,15 +20,13 @@ jest.mock('react-hook-form', () => ({
   SubmitHandler: jest.fn(),
 }));
 
-// // Mock react-i18next
-// jest.mock('react-i18next', () => ({
-//   useTranslation: jest.fn(),
-// }));
-
 // Mock ApiServiceContext
 jest.mock('../../../../../src/context/ApiServiceContext', () => ({
   ApiServiceContext: {
-    Consumer: ({ children }: { children: (apiService: unknown) => React.ReactNode }) => children({}),
+    Consumer: ({ children }: { children: (apiService: unknown) => React.ReactNode }) => {
+      const renderedChildren = children({});
+      return renderedChildren;
+    },
     Provider: ({ children }: { children: React.ReactNode }) => children,
   },
 }));
@@ -361,5 +357,90 @@ describe('MapsForm', () => {
       }),
       undefined,
     );
+  });
+
+  it('should call handleMapCaptured and resolve the promise when imageData is provided', async () => {
+    const mockFormData: MapsFormData = {
+      name: 'Test Map',
+      description: 'A test description',
+      map_image: '',
+      scope: 'PRIVATE',
+      style_url: 'liberty',
+      layers: [],
+      plots: [],
+    };
+
+    (useForm as jest.Mock).mockReturnValue({
+      ...defaultUseFormReturn,
+      handleSubmit: (fn: SubmitHandler<MapsFormData>) => async () => {
+        await fn(mockFormData);
+      },
+    });
+
+    render(<MapsForm onSubmit={mockSubmit} onCancel={mockCancel} isLoading={false} />);
+
+    // Simulate form submission to trigger handleActualSubmit and set up the promise
+    await act(async () => {
+      fireEvent.submit(screen.getByTestId('maps-form'));
+    });
+
+    // Get the onMapCaptured prop from the mocked MapsFormVisualization
+    const { onMapCaptured } = (MapsFormVisualization as jest.Mock).mock.calls[0][0];
+
+    const testImageData = 'data:image/png;base64,testimage';
+
+    // Call handleMapCaptured directly
+    await act(async () => {
+      onMapCaptured(testImageData);
+    });
+
+    // Assertions
+    expect(mockSubmit).toHaveBeenCalledWith(
+      expect.objectContaining({
+        ...mockFormData,
+        map_image: testImageData,
+      }),
+    );
+  });
+
+  it('should call handleMapCaptured and reject the promise when an error is provided', async () => {
+    const mockFormData: MapsFormData = {
+      name: 'Test Map',
+      description: 'A test description',
+      map_image: '',
+      scope: 'PRIVATE',
+      style_url: 'liberty',
+      layers: [],
+      plots: [],
+    };
+
+    (useForm as jest.Mock).mockReturnValue({
+      ...defaultUseFormReturn,
+      handleSubmit: (fn: SubmitHandler<MapsFormData>) => async () => {
+        await fn(mockFormData);
+      },
+    });
+
+    render(<MapsForm onSubmit={mockSubmit} onCancel={mockCancel} isLoading={false} />);
+
+    await act(async () => {
+      fireEvent.submit(screen.getByTestId('maps-form'));
+    });
+
+    const { onMapCaptured } = (MapsFormVisualization as jest.Mock).mock.calls[0][0];
+
+    const testError = 'Map capture failed';
+
+    // Mock console.error to prevent it from polluting test output
+    const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+
+    await act(async () => {
+      onMapCaptured(null, testError);
+    });
+
+    // Assertions
+    expect(consoleErrorSpy).toHaveBeenCalledWith('Error capturing map image:', testError);
+    expect(mockSubmit).toHaveBeenCalledWith(mockFormData);
+    consoleErrorSpy.mockRestore();
   });
 });

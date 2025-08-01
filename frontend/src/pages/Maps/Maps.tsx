@@ -315,6 +315,7 @@ const Maps = function MapsComponent(): ReactElement {
       description: item.description,
       scope: item.scope,
       style_url: item.style_url,
+      imageUrl: item.map_image,
     }));
     return items;
   }, [state.items]);

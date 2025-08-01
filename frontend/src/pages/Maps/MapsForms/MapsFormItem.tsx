@@ -32,6 +32,7 @@ function MapsFormItem({
     >
       {/* Color bar */}
       <Box
+        data-testid="color-bar"
         sx={{
           width: '4px',
           height: '40px',

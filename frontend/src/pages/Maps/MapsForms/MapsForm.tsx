@@ -1,4 +1,3 @@
-/* eslint-disable react/jsx-wrap-multilines */
 import React, { useContext, useEffect, useRef, useState } from 'react';
 import { SubmitHandler, useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
@@ -166,41 +165,47 @@ function MapsForm({
     }
   };
 
+  const sidebarContent = (
+    <MapsFormGeneral
+      control={control}
+      validateName={validateName}
+      expandedSections={expandedSections}
+      onToggleSection={toggleSection}
+      onAddLayer={() => setShowLayerForm(true)}
+      onAddPlot={() => setShowPlotForm(true)}
+      layerForm={layerForm}
+      plotForm={plotForm}
+    />
+  );
+
+  const toolbarContent = (
+    <MapsFormToolbar
+      isSidebarOpen={isSidebarOpen}
+      onOpenSidebar={() => setIsSidebarOpen(true)}
+      onCancel={onCancel}
+      actualIsSubmitting={actualIsSubmitting}
+      isSubmitDisabled={isSubmitDisabled}
+    />
+  );
+
+  const visualizationContent = (
+    <MapsFormVisualization
+      id={initialData?.id}
+      mapStyle={mapStyle}
+      mapRef={mapRef}
+      shouldCapture={captureTrigger}
+      onMapCaptured={handleMapCaptured}
+    />
+  );
+
   return (
-    <form onSubmit={handleSubmit(handleActualSubmit)}>
+    <form onSubmit={handleSubmit(handleActualSubmit)} data-testid="maps-form">
       <MapsFormLayout
         isSidebarOpen={isSidebarOpen}
         onCloseSidebar={() => setIsSidebarOpen(false)}
-        sidebarContent={
-          <MapsFormGeneral
-            control={control}
-            validateName={validateName}
-            expandedSections={expandedSections}
-            onToggleSection={toggleSection}
-            onAddLayer={() => setShowLayerForm(true)}
-            onAddPlot={() => setShowPlotForm(true)}
-            layerForm={layerForm}
-            plotForm={plotForm}
-          />
-        }
-        toolbarContent={
-          <MapsFormToolbar
-            isSidebarOpen={isSidebarOpen}
-            onOpenSidebar={() => setIsSidebarOpen(true)}
-            onCancel={onCancel}
-            actualIsSubmitting={actualIsSubmitting}
-            isSubmitDisabled={isSubmitDisabled}
-          />
-        }
-        visualizationContent={
-          <MapsFormVisualization
-            id={initialData?.id}
-            mapStyle={mapStyle}
-            mapRef={mapRef}
-            shouldCapture={captureTrigger}
-            onMapCaptured={handleMapCaptured}
-          />
-        }
+        sidebarContent={sidebarContent}
+        toolbarContent={toolbarContent}
+        visualizationContent={visualizationContent}
       />
     </form>
   );

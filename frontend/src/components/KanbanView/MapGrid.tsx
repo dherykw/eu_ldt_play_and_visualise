@@ -33,6 +33,7 @@ export default function MapGrid<TModel extends MapGridItem>(props: MapGridProps<
         <Box
           key={item.id}
           sx={{ flexBasis: { xs: '100%', sm: 'calc(50% - 12px)', md: 'calc(33.33% - 16px)' } }}
+          data-testid={`map-item-${item.name.trim().toLowerCase().replace(/\s+/g, '-')}`}
         >
           <ListCard card={item} onEdit={onEdit} onRemove={onRemove} />
         </Box>

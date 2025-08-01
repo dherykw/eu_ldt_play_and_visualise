@@ -25,6 +25,7 @@ export async function mapRoutes(server: FastifyInstance) {
     {
       preHandler: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
       schema: createMapSchema,
+      bodyLimit: 52428800,
     },
     createMap
   );
@@ -52,6 +53,7 @@ export async function mapRoutes(server: FastifyInstance) {
     {
       preHandler: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
       schema: updateMapSchema,
+      bodyLimit: 52428800,
     },
     updateMap
   );

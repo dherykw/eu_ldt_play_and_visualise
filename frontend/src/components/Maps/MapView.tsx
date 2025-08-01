@@ -19,6 +19,8 @@ export interface MapViewProps {
 function ZoomLevelIndicator({ currentZoom }: { currentZoom: number }) {
   return (
     <div
+      data-testid="zoom-level-indicator"
+      className="map-zoom-level-indicator"
       style={{
         position: 'absolute',
         top: 10,
@@ -67,7 +69,7 @@ function MapView({
   }, [imageUrl, captureError, onMapCaptured]);
 
   return (
-    <div ref={mapContainerRef} style={style}>
+    <div ref={mapContainerRef} style={style} data-testid="map-view-container">
       <Map
         ref={currentMapRef}
         initialViewState={initialViewState}

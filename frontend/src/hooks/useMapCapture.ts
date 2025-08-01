@@ -21,6 +21,10 @@ const useMapCapture = () => {
     let originalDetailsOpenState: boolean | null = null;
     let originalInnerDisplay: string = '';
     let originalInnerOpacity: string = '';
+    let zoomControlsContainerElement: HTMLElement | null = null;
+    let zoomLevelIndicatorElement: HTMLElement | null = null;
+    let originalZoomControlsContainerDisplay: string = '';
+    let originalZoomLevelIndicatorDisplay: string = '';
 
     try {
       attributionDetailsElement = document.querySelector(
@@ -28,6 +32,13 @@ const useMapCapture = () => {
       ) as HTMLDetailsElement;
       attributionInnerElement = document.querySelector(
         '.maplibregl-ctrl-attrib-inner',
+      ) as HTMLElement;
+
+      zoomControlsContainerElement = document.querySelector(
+        '.maplibregl-ctrl-group',
+      ) as HTMLElement;
+      zoomLevelIndicatorElement = document.querySelector(
+        '.map-zoom-level-indicator',
       ) as HTMLElement;
 
       if (attributionDetailsElement) {
@@ -44,6 +55,16 @@ const useMapCapture = () => {
         attributionInnerElement.style.opacity = '1';
       }
 
+      if (zoomControlsContainerElement) {
+        originalZoomControlsContainerDisplay = zoomControlsContainerElement.style.display;
+        zoomControlsContainerElement.style.display = 'none';
+      }
+
+      if (zoomLevelIndicatorElement) {
+        originalZoomLevelIndicatorDisplay = zoomLevelIndicatorElement.style.display;
+        zoomLevelIndicatorElement.style.display = 'none';
+      }
+
       const canvas = await html2canvas(element, {
         useCORS: true,
       });
@@ -57,6 +78,12 @@ const useMapCapture = () => {
       if (attributionInnerElement) {
         attributionInnerElement.style.display = originalInnerDisplay;
         attributionInnerElement.style.opacity = originalInnerOpacity;
+      }
+      if (zoomControlsContainerElement) {
+        zoomControlsContainerElement.style.display = originalZoomControlsContainerDisplay;
+      }
+      if (zoomLevelIndicatorElement) {
+        zoomLevelIndicatorElement.style.display = originalZoomLevelIndicatorDisplay;
       }
       setIsCapturing(false);
     }

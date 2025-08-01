@@ -93,8 +93,7 @@ describe('MapsList', () => {
     render(
       <MapsList
         data={mockMaps}
-        onEdit={mockOnEdit}
-        onRemove={mockOnRemove}
+        actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }}
         checkboxSelection={false}
       />,
     );
@@ -108,8 +107,7 @@ describe('MapsList', () => {
     render(
       <MapsList
         data={mockMaps}
-        onEdit={mockOnEdit}
-        onRemove={mockOnRemove}
+        actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }}
         checkboxSelection={false}
       />,
     );
@@ -123,8 +121,7 @@ describe('MapsList', () => {
     render(
       <MapsList
         data={mockMaps}
-        onEdit={mockOnEdit}
-        onRemove={mockOnRemove}
+        actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }}
         checkboxSelection={false}
       />,
     );
@@ -140,8 +137,7 @@ describe('MapsList', () => {
     render(
       <MapsList
         data={mockMaps}
-        onEdit={mockOnEdit}
-        onRemove={mockOnRemove}
+        actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }}
         checkboxSelection={false}
       />,
     );
@@ -157,8 +153,7 @@ describe('MapsList', () => {
     render(
       <MapsList
         data={mockMaps}
-        onEdit={mockOnEdit}
-        onRemove={mockOnRemove}
+        actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }}
         checkboxSelection={false}
       />,
     );
@@ -166,7 +161,7 @@ describe('MapsList', () => {
     const actionMenus = screen.getAllByLabelText('More actions');
     fireEvent.click(actionMenus[0]);
 
-    const editButtons = await screen.findAllByTestId('edit-button'); // Use the mocked label
+    const editButtons = await screen.findAllByTestId('edit-button');
     fireEvent.click(editButtons[0]);
 
     expect(mockOnEdit).toHaveBeenCalledTimes(1);
@@ -177,8 +172,7 @@ describe('MapsList', () => {
     render(
       <MapsList
         data={mockMaps}
-        onEdit={mockOnEdit}
-        onRemove={mockOnRemove}
+        actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }}
         checkboxSelection={false}
       />,
     );
@@ -186,7 +180,7 @@ describe('MapsList', () => {
     const actionMenus = screen.getAllByLabelText('More actions');
     fireEvent.click(actionMenus[0]);
 
-    const removeButtons = await screen.findAllByTestId('remove-button'); // Use the mocked label
+    const removeButtons = await screen.findAllByTestId('remove-button');
     fireEvent.click(removeButtons[0]);
 
     expect(mockOnRemove).toHaveBeenCalledTimes(1);
@@ -195,7 +189,11 @@ describe('MapsList', () => {
 
   it('checkboxSelection prop correctly enables/disables row selection checkboxes', () => {
     const { rerender } = render(
-      <MapsList data={mockMaps} onEdit={mockOnEdit} onRemove={mockOnRemove} checkboxSelection />,
+      <MapsList
+        data={mockMaps}
+        actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }}
+        checkboxSelection
+      />,
     );
 
     expect(screen.getAllByRole('checkbox')).toHaveLength(mockMaps.length + 1); // +1 for header checkbox
@@ -203,8 +201,7 @@ describe('MapsList', () => {
     rerender(
       <MapsList
         data={mockMaps}
-        onEdit={mockOnEdit}
-        onRemove={mockOnRemove}
+        actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }}
         checkboxSelection={false}
       />,
     );
@@ -214,7 +211,11 @@ describe('MapsList', () => {
 
   it('handles empty data array gracefully', () => {
     render(
-      <MapsList data={[]} onEdit={mockOnEdit} onRemove={mockOnRemove} checkboxSelection={false} />,
+      <MapsList
+        data={[]}
+        actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }}
+        checkboxSelection={false}
+      />,
     );
 
     expect(screen.getByText('No rows')).toBeInTheDocument();
@@ -225,8 +226,7 @@ describe('MapsList', () => {
     render(
       <MapsList
         data={mockMaps}
-        onEdit={mockOnEdit}
-        onRemove={mockOnRemove}
+        actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }}
         checkboxSelection={false}
       />,
     );

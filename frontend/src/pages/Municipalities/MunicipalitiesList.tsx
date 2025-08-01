@@ -6,29 +6,24 @@ import { useCallback } from 'react';
 import GenericDataGrid from '../../components/PVDataGrid/PVDataGrid';
 import PVActionsMenu, { createDefaultPVActions } from '../../components/PVDataGrid/PVActionsMenu';
 import { MunicipalitiesModel } from '../../models/municipalities.model';
+import { ListActions } from '../../crud/CrudView';
 
 interface MunicipalitiesListProps {
   data: MunicipalitiesModel[];
-  onEdit: (record: MunicipalitiesModel) => void;
-  onRemove: (record: MunicipalitiesModel) => void;
+  actions: ListActions<MunicipalitiesModel>;
   checkboxSelection: boolean;
 }
 
-function MunicipalitiesList({
-  data,
-  onEdit,
-  onRemove,
-  checkboxSelection,
-}: MunicipalitiesListProps) {
+function MunicipalitiesList({ data, actions, checkboxSelection }: MunicipalitiesListProps) {
   const { t } = useTranslation();
 
   const getActions = useCallback(
     (record: MunicipalitiesModel) => {
-      const editAction = () => onEdit(record);
-      const removeAction = () => onRemove(record);
+      const editAction = () => actions?.onEdit?.(record);
+      const removeAction = () => actions?.onRemove?.(record);
       return createDefaultPVActions(t, editAction, removeAction);
     },
-    [t, onEdit, onRemove],
+    [t, actions],
   );
 
   const columns: GridColDef<MunicipalitiesModel>[] = [
@@ -69,7 +64,6 @@ function MunicipalitiesList({
     <GenericDataGrid
       rows={data}
       columns={columns}
-      pageSize={5}
       checkboxSelection={checkboxSelection}
       disableRowSelectionOnClick
       testId="data-list"

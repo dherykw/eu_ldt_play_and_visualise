@@ -6,24 +6,24 @@ import { useCallback } from 'react';
 import GenericDataGrid from '../../components/PVDataGrid/PVDataGrid';
 import PVActionsMenu, { createDefaultPVActions } from '../../components/PVDataGrid/PVActionsMenu';
 import { MapsModel } from '../../models/maps.model';
+import { ListActions } from '../../crud/CrudView';
 
 interface MapsListProps {
   data: MapsModel[];
-  onEdit: (record: MapsModel) => void;
-  onRemove: (record: MapsModel) => void;
+  actions?: ListActions<MapsModel>;
   checkboxSelection: boolean;
 }
 
-function MapsList({ data, onEdit, onRemove, checkboxSelection }: MapsListProps) {
+function MapsList({ data, actions, checkboxSelection }: MapsListProps) {
   const { t } = useTranslation();
 
   const getActions = useCallback(
     (record: MapsModel) => {
-      const editAction = () => onEdit(record);
-      const removeAction = () => onRemove(record);
+      const editAction = () => actions?.onEdit?.(record);
+      const removeAction = () => actions?.onRemove?.(record);
       return createDefaultPVActions(t, editAction, removeAction);
     },
-    [t, onEdit, onRemove],
+    [t, actions],
   );
 
   const columns: GridColDef<MapsModel>[] = [
@@ -55,11 +55,15 @@ function MapsList({ data, onEdit, onRemove, checkboxSelection }: MapsListProps) 
     <GenericDataGrid
       rows={data}
       columns={columns}
-      pageSize={5}
       checkboxSelection={checkboxSelection}
       disableRowSelectionOnClick
       testId="data-list"
     />
   );
 }
+
+MapsList.defaultProps = {
+  actions: undefined,
+};
+
 export default MapsList;

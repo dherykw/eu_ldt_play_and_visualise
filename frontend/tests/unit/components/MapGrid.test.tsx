@@ -1,6 +1,6 @@
 import { render, screen, fireEvent } from '@testing-library/react';
 import '@testing-library/jest-dom';
-import MapGrid from './MapGrid';
+import MapGrid from '../../../src/components/KanbanView/MapGrid';
 
 const mockItems = [
   { id: '1', name: 'Map 1', description: 'Description 1', imageUrl: 'image1.jpg' },
@@ -17,7 +17,7 @@ describe('MapGrid', () => {
   });
 
   it('renders without errors with expected props', () => {
-    render(<MapGrid data={mockItems} onEdit={mockOnEdit} onRemove={mockOnRemove} />);
+    render(<MapGrid data={mockItems} actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }} />);
     expect(screen.getByText('Map 1')).toBeInTheDocument();
     expect(screen.getByText('Description 1')).toBeInTheDocument();
     expect(screen.getByText('Map 2')).toBeInTheDocument();
@@ -26,7 +26,7 @@ describe('MapGrid', () => {
   });
 
   it('displays data in a card-like format', () => {
-    render(<MapGrid data={mockItems} onEdit={mockOnEdit} onRemove={mockOnRemove} />);
+    render(<MapGrid data={mockItems} actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }} />);
     expect(screen.getByAltText('Map for Map 1')).toBeInTheDocument();
     expect(screen.getByText('Description 1')).toBeInTheDocument();
     expect(screen.getByText('Map 1')).toBeInTheDocument();
@@ -36,7 +36,7 @@ describe('MapGrid', () => {
   });
 
   it('calls onEdit when the Edit button is clicked', () => {
-    render(<MapGrid data={mockItems} onEdit={mockOnEdit} onRemove={mockOnRemove} />);
+    render(<MapGrid data={mockItems} actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }} />);
     const moreButton = screen.getAllByLabelText('more')[0];
     fireEvent.click(moreButton);
     const editButton = screen.getByText('common.edit');
@@ -46,7 +46,7 @@ describe('MapGrid', () => {
   });
 
   it('calls onRemove when the Remove button is clicked', () => {
-    render(<MapGrid data={mockItems} onEdit={mockOnEdit} onRemove={mockOnRemove} />);
+    render(<MapGrid data={mockItems} actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }} />);
     const moreButton = screen.getAllByLabelText('more')[0];
     fireEvent.click(moreButton);
     const removeButton = screen.getByText('common.remove');

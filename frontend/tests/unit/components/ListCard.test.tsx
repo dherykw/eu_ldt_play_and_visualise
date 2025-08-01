@@ -75,7 +75,7 @@ describe('ListCard', () => {
   });
 
   it('renders card details correctly', () => {
-    render(<ListCard card={mockCard} onEdit={mockOnEdit} onRemove={mockOnRemove} />);
+    render(<ListCard card={mockCard} actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }} />);
 
     expect(screen.getByText('common.information')).toBeInTheDocument();
     expect(screen.getByText('Test Card')).toBeInTheDocument();
@@ -85,7 +85,7 @@ describe('ListCard', () => {
   });
 
   it('calls onEdit when edit button is clicked', () => {
-    render(<ListCard card={mockCard} onEdit={mockOnEdit} onRemove={mockOnRemove} />);
+    render(<ListCard card={mockCard} actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }} />);
 
     const editButton = screen.getByTestId('edit-button');
     fireEvent.click(editButton);
@@ -95,7 +95,7 @@ describe('ListCard', () => {
   });
 
   it('calls onRemove when remove button is clicked', () => {
-    render(<ListCard card={mockCard} onEdit={mockOnEdit} onRemove={mockOnRemove} />);
+    render(<ListCard card={mockCard} actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }} />);
 
     const removeButton = screen.getByTestId('remove-button');
     fireEvent.click(removeButton);

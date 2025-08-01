@@ -2,6 +2,7 @@ import { Card, CardMedia, CardContent, Typography, Button, Chip, Box } from '@mu
 import { useTranslation } from 'react-i18next';
 import { useMemo } from 'react';
 import PVActionsMenu, { createDefaultPVActions } from '../PVDataGrid/PVActionsMenu';
+import { ListActions } from '../../crud/CrudView';
 
 interface ListCardItem {
   id: string | number;
@@ -12,22 +13,20 @@ interface ListCardItem {
 
 interface ListCardProps<TModel extends ListCardItem> {
   card: TModel;
-  onEdit: (item: TModel) => void;
-  onRemove: (item: TModel) => void;
+  actions: ListActions<TModel>;
 }
 
 export default function ListCard<TModel extends ListCardItem>({
   card,
-  onEdit,
-  onRemove,
+  actions: newActions,
 }: ListCardProps<TModel>) {
   const { t } = useTranslation();
 
   const actions = useMemo(() => {
-    const editAction = () => onEdit(card);
-    const removeAction = () => onRemove(card);
+    const editAction = () => newActions?.onEdit?.(card);
+    const removeAction = () => newActions?.onRemove?.(card);
     return createDefaultPVActions(t, editAction, removeAction);
-  }, [t, onEdit, onRemove, card]);
+  }, [t, newActions, card]);
 
   const handleOpen = () => {
     // TODO: Implement opening the map details
@@ -53,7 +52,7 @@ export default function ListCard<TModel extends ListCardItem>({
             {card.name}
           </Typography>
         </Box>
-        <PVActionsMenu record={card} actions={actions} /> {/* Modified prop */}
+        <PVActionsMenu record={card} actions={actions} />
       </Box>
 
       <CardMedia

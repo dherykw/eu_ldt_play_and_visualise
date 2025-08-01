@@ -2,13 +2,14 @@ import { Accordion, AccordionSummary, Box, Typography } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
-import MapsFormItem, { MapsFormItemProps } from './MapsFormItem';
+import MapsFormItem from './MapsFormItem';
 import '../../../assets/styles/components.scss';
+import { MapLayersPlots } from '../../../models/maps.model';
 
 interface MapsFormListItemProps {
   title: string;
   titleButton: string;
-  items: MapsFormItemProps[];
+  items: MapLayersPlots[];
   expanded: boolean;
   onToggle: () => void;
   onAdd?: () => void;
@@ -103,15 +104,7 @@ function MapsFormListItem({
         {form && <Box sx={{ mb: 2 }}>{form}</Box>}
         <Box>
           {items.map((item) => (
-            <MapsFormItem
-              key={item.name}
-              name={item.name}
-              type={item.type}
-              color={item.color}
-              onZoom={item.onZoom}
-              onToggleVisibility={item.onToggleVisibility}
-              onMenuClick={item.onMenuClick}
-            />
+            <MapsFormItem key={item.id} name={item.configuration.name} />
           ))}
         </Box>
       </Box>

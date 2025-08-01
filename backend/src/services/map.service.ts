@@ -143,7 +143,13 @@ export async function getMapByIdService(mapId: string) {
 
   const map = (await Map.findByPk(mapId, {
     include: [
-      { model: DataLayer, as: 'DataLayers' },
+      {
+        model: DataLayer,
+        as: 'DataLayers',
+        through: {
+          attributes: ['configuration'],
+        },
+      },
       { model: Plot, as: 'Plots' },
     ],
   })) as MapWithDataLayerPlot;
@@ -161,7 +167,13 @@ export async function listMapsService(filters: any) {
   const maps = (await Map.findAll({
     where: filter,
     include: [
-      { model: DataLayer, as: 'DataLayers' },
+      {
+        model: DataLayer,
+        as: 'DataLayers',
+        through: {
+          attributes: ['configuration'],
+        },
+      },
       { model: Plot, as: 'Plots' },
     ],
   })) as MapWithDataLayerPlot[];

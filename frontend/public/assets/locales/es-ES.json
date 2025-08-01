@@ -215,7 +215,8 @@
         "scope": "Tipo de Alcance",
         "style": "Estilo",
         "layers": "Capas",
-        "plots": "Parcela"
+        "plots": "Parcela",
+        "dataLayers": "Capas de datos"
       },
       "placeholders": {
         "name": "Ingrese el nombre del mapa",
@@ -224,7 +225,8 @@
         "scope": "Seleccione el tipo de alcance",
         "style": "Seleccione el estilo",
         "layers": "Seleccione las capas",
-        "plots": "Seleccione la parcela"
+        "plots": "Seleccione la parcela",
+        "dataLayers": "Seleccione la capa de dato"
       },
       "confirmation": {
         "mapsModified": "El mapa ha sido modificado. ¿Desea guardar los cambios?"

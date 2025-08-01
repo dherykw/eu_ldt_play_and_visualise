@@ -164,8 +164,8 @@ describe('MapsFormListItem', () => {
 
   it('should render MapsFormItem components based on the items prop', () => {
     const items = [
-      { name: 'item1', type: 'type1', color: 'red' },
-      { name: 'item2', type: 'type2', color: 'blue' },
+      { id: 'item1', configuration: { name: 'type1' } },
+      { id: 'item2', configuration: { name: 'type2' } },
     ];
     render(
       <MapsFormListItem
@@ -179,8 +179,8 @@ describe('MapsFormListItem', () => {
         form={defaultProps.form}
       />,
     );
-    expect(screen.getByTestId('maps-form-item-item1')).toBeInTheDocument();
-    expect(screen.getByTestId('maps-form-item-item2')).toBeInTheDocument();
+    expect(screen.getByTestId('maps-form-item-type1')).toBeInTheDocument();
+    expect(screen.getByTestId('maps-form-item-type2')).toBeInTheDocument();
   });
 
   it('should render the form content when provided', () => {

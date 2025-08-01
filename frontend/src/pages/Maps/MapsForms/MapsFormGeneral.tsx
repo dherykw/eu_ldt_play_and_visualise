@@ -17,13 +17,9 @@ interface MapsFormGeneralProps {
   onAddPlot: () => void;
   layerForm?: React.ReactNode;
   plotForm?: React.ReactNode;
+  layers: MapsFormData['layers'];
+  plots: MapsFormData['plots'];
 }
-
-const mockLayers = [
-  { name: 'Roads', type: 'Line', color: '#1E88E5' },
-  { name: 'Buildings', type: 'Polygon', color: '#E91E63' },
-  { name: 'Rivers', type: 'Line', color: '#4CAF50' },
-];
 
 function MapsFormGeneral({
   control,
@@ -34,6 +30,8 @@ function MapsFormGeneral({
   onAddPlot,
   layerForm,
   plotForm,
+  layers,
+  plots,
 }: MapsFormGeneralProps): React.ReactElement {
   const { t } = useTranslation();
   const TRANSLATION_PREFIX = 'domains.maps';
@@ -44,7 +42,7 @@ function MapsFormGeneral({
       <MapsFormListItem
         title={t(`${TRANSLATION_PREFIX}.sections.layersInformation`)}
         titleButton={t(`${TRANSLATION_PREFIX}.buttons.layer`)}
-        items={mockLayers}
+        items={layers}
         expanded={expandedSections.layers}
         onToggle={() => onToggleSection('layers')}
         onAdd={onAddLayer}
@@ -54,7 +52,7 @@ function MapsFormGeneral({
       <MapsFormListItem
         title={t(`${TRANSLATION_PREFIX}.sections.plotsInformation`)}
         titleButton={t(`${TRANSLATION_PREFIX}.buttons.plot`)}
-        items={mockLayers}
+        items={plots}
         expanded={expandedSections.plots}
         onToggle={() => onToggleSection('plots')}
         onAdd={onAddPlot}
@@ -74,6 +72,8 @@ export function MapsFormGeneralAdapter({
   onAddPlot,
   layerForm,
   plotForm,
+  layers,
+  plots,
 }: FormMapComponentRenderProps<MapsFormData>): React.ReactElement {
   return (
     <MapsFormGeneral
@@ -85,6 +85,8 @@ export function MapsFormGeneralAdapter({
       onAddPlot={onAddPlot}
       layerForm={layerForm}
       plotForm={plotForm}
+      layers={layers}
+      plots={plots}
     />
   );
 }

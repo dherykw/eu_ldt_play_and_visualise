@@ -37,3 +37,12 @@ export interface MapsFormData {
   layers: MapLayersPlots[];
   plots: MapLayersPlots[];
 }
+
+interface ConfigurationLayers {
+  name: string;
+}
+
+export interface LayerFormData {
+  id: string;
+  configuration: ConfigurationLayers;
+}

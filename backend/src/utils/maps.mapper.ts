@@ -17,7 +17,9 @@ export function toMapResponse(map: any): MapResponse {
     (dl: any) => ({
       id: dl.dataValues.id,
       name: dl.dataValues.name,
-      configuration: dl.dataValues.configuration as { [key: string]: string },
+      configuration: dl.dataValues.map_datalayer.dataValues.configuration as {
+        [key: string]: string;
+      },
     })
   );
 

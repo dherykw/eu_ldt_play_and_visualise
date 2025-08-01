@@ -103,7 +103,7 @@ export default function PVDataSelect<
         const allSelected = options.length > 0 && selectedOptions.length === options.length;
 
         return (
-          <FormControl sx={{ width }}>
+          <FormControl sx={{ width, mb: 2 }}>
             <Autocomplete
               multiple={multiple}
               options={options}

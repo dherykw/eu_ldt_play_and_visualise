@@ -6,7 +6,7 @@ import '../../../assets/styles/components.scss';
 import { FormComponentRenderProps } from '../../../components/Forms/FormManager';
 import { ApiServiceContext } from '../../../context/ApiServiceContext';
 import { useValidateUnique } from '../../../hooks/useValidateUnique';
-import { MapsFormData, MapsModel } from '../../../models/maps.model';
+import { LayerFormData, MapLayersPlots, MapsFormData, MapsModel } from '../../../models/maps.model';
 import { IApiService } from '../../../services/api/IApiService';
 import MapsFormGeneral from './MapsFormGeneral';
 import MapsFormLayer from './MapsFormLayer';
@@ -63,6 +63,8 @@ function MapsForm({
     handleSubmit,
     reset,
     watch,
+    setValue,
+    getValues,
     formState: { isSubmitting, dirtyFields },
   } = useForm<MapsFormData>({
     mode: 'onBlur',
@@ -72,10 +74,26 @@ function MapsForm({
       map_image: initialData?.map_image || '',
       scope: initialData?.scope || 'PRIVATE',
       style_url: initialData?.style_url || 'liberty',
-      layers: [],
-      plots: [],
+      layers: initialData?.layers || [],
+      plots: initialData?.plots || [],
     },
   });
+
+  const {
+    control: layerControl,
+    handleSubmit: handleLayerSubmit,
+    reset: resetLayerForm,
+  } = useForm<LayerFormData>({
+    defaultValues: {
+      id: '',
+      configuration: {
+        name: '',
+      },
+    },
+  });
+
+  const watchedLayers = watch('layers');
+  const watchedPlots = watch('plots');
 
   const validateName = async (value: string): Promise<boolean | string> => {
     try {
@@ -137,8 +155,23 @@ function MapsForm({
     });
   }, [initialData, reset]);
 
+  const handleActualLayerSubmit: SubmitHandler<LayerFormData> = async (layerData) => {
+    const newLayer: MapLayersPlots = {
+      id: layerData.id || '',
+      configuration: { name: layerData.configuration.name },
+    };
+    const current = getValues('layers') ?? [];
+    setValue('layers', [...current, newLayer]);
+    resetLayerForm();
+    setShowLayerForm(false);
+  };
+
   const layerForm = showLayerForm ? (
-    <MapsFormLayer onCancel={() => setShowLayerForm(false)} />
+    <MapsFormLayer
+      onCancel={() => setShowLayerForm(false)}
+      control={layerControl}
+      onSubmit={handleLayerSubmit(handleActualLayerSubmit)}
+    />
   ) : null;
 
   const plotForm = showPlotForm ? <MapsFormPlot onCancel={() => setShowPlotForm(false)} /> : null;
@@ -175,6 +208,8 @@ function MapsForm({
       onAddPlot={() => setShowPlotForm(true)}
       layerForm={layerForm}
       plotForm={plotForm}
+      layers={watchedLayers}
+      plots={watchedPlots}
     />
   );
 

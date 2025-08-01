@@ -215,7 +215,8 @@
         "scope": "Type de Portée",
         "style": "Style",
         "layers": "Couches",
-        "plots": "Parcelle"
+        "plots": "Parcelle",
+        "dataLayers": "Couches de Connées"
       },
       "placeholders": {
         "name": "Entrez le nom de la carte",
@@ -224,7 +225,8 @@
         "scope": "Sélectionnez le type de portée",
         "style": "Sélectionner le style",
         "layers": "Sélectionnez les couches",
-        "plots": "Sélectionnez la parcelle"
+        "plots": "Sélectionnez la parcelle",
+        "dataLayers": "Sélectionnez les couche de connées"
       },
       "confirmation": {
         "mapsModified": "La carte a été modifiée. Voulez-vous enregistrer les modifications ?"

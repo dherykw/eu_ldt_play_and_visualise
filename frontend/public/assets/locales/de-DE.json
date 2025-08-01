@@ -215,7 +215,8 @@
         "scope": "Gültigkeitstyp",
         "style": "Stil",
         "layers": "Ebenen",
-        "plots": "Parzelle"
+        "plots": "Parzelle",
+        "dataLayers": "Datenschichten"
       },
       "placeholders": {
         "name": "Geben Sie den Kartennamen ein",
@@ -224,7 +225,8 @@
         "scope": "Wählen Sie den Gültigkeitstyp",
         "style": "Wählen Sie den Stil",
         "layers": "Wählen Sie die Ebenen",
-        "plots": "Wählen Sie die Parzelle"
+        "plots": "Wählen Sie die Parzelle",
+        "dataLayers": "Wählen Sie die Datenschicht"
       },
       "confirmation": {
         "mapsModified": "Die Karte wurde geändert. Möchten Sie die Änderungen speichern?"

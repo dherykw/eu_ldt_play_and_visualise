@@ -215,7 +215,8 @@
         "scope": "Scope Type",
         "style": "Style",
         "layers": "Layers",
-        "plots": "Plot"
+        "plots": "Plot",
+        "dataLayers": "DataLayers"
       },
       "placeholders": {
         "name": "Enter the map name",
@@ -224,7 +225,8 @@
         "scope": "Select the scope type",
         "style": "Select the style",
         "layers": "Select the layers",
-        "plots": "Select the plot"
+        "plots": "Select the plot",
+        "dataLayers": "Select the datalayer"
       },
       "confirmation": {
         "mapsModified": "The map has been modified. Do you want to save the changes?"

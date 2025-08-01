@@ -134,8 +134,8 @@ describe('MapsForm', () => {
           map_image: '',
           scope: initialData.scope,
           style_url: initialData.style_url,
-          layers: [],
-          plots: [],
+          layers: initialData.layers,
+          plots: initialData.plots,
         },
       }),
     );

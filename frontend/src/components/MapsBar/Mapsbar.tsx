@@ -1,11 +1,10 @@
-import './Mapsbar.scss';
-import { NavLink } from 'react-router-dom';
-import { useTranslation } from 'react-i18next';
 import LayersOutlinedIcon from '@mui/icons-material/LayersOutlined';
 import MapOutlinedIcon from '@mui/icons-material/MapOutlined';
-import ScatterPlotOutlinedIcon from '@mui/icons-material/ScatterPlotOutlined';
+import { useTranslation } from 'react-i18next';
+import { NavLink } from 'react-router-dom';
 import { ACCESS_PERMISSIONS, APP_ROUTES } from '../../config/routes.const';
 import { useActiveSession } from '../../context/ActiveSessionContext';
+import './Mapsbar.scss';
 
 interface MapsbarItem {
   to: string;
@@ -30,13 +29,13 @@ export const mapsbarItems: MapsbarItem[] = [
     testId: 'datalayers_mapsbar_link',
     requiredRoles: [ACCESS_PERMISSIONS.ADMIN, ACCESS_PERMISSIONS.TECHNICIAN],
   },
-  {
-    to: APP_ROUTES.PLOTS,
-    translationKey: 'maps.plots',
-    icon: ScatterPlotOutlinedIcon,
-    testId: 'plots_mapsbar_link',
-    requiredRoles: [ACCESS_PERMISSIONS.ADMIN, ACCESS_PERMISSIONS.TECHNICIAN],
-  },
+  // {
+  //   to: APP_ROUTES.PLOTS,
+  //   translationKey: 'maps.plots',
+  //   icon: ScatterPlotOutlinedIcon,
+  //   testId: 'plots_mapsbar_link',
+  //   requiredRoles: [ACCESS_PERMISSIONS.ADMIN, ACCESS_PERMISSIONS.TECHNICIAN],
+  // },
 ];
 
 const Mapsbar = function mapsbar() {

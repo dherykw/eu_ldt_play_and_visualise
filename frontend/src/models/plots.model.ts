@@ -1,27 +1,40 @@
-export interface GeographicalBoundary {
-  minLatitude: number;
-  minLongitude: number;
-  maxLatitude: number;
-  maxLongitude: number;
+export interface ConfigurationModel {
+  [key: string]: string;
 }
+
+export type AssociationType = 'ELEMENT' | 'LAYER' | 'SCENARIO';
+
+export type PlotType =
+  | 'BAR_DIAGRAM'
+  | 'PIE_CHART'
+  | 'HISTOGRAM'
+  | 'SCATTERPLOT'
+  | 'TIME_SERIES_PLOT';
 
 export interface PlotsModel {
   id: string;
   name: string;
-  region: string;
-  geographicalBoundary: GeographicalBoundary;
-  dataSources: { id: string; name: string }[]; // For display
-  createdAt: string;
-  updatedAt: string;
+  owner?: string;
+  associationType: AssociationType;
+  plotType: PlotType;
+  configuration: ConfigurationModel;
 }
 
 export interface PlotsForm {
   name: string;
-  region: string;
-  geographicalBoundary: GeographicalBoundary;
-  dataSources: string[]; // For submission (array of UUIDs)
+  owner?: string;
+  associationType: AssociationType;
+  plotType: PlotType;
+  configuration: ConfigurationModel;
 }
 
 export interface PlotsFilters {
   name?: string;
+}
+
+export interface PlotsFormData {
+  name: string;
+  associationType: AssociationType;
+  plotType: PlotType;
+  configuration: ConfigurationModel;
 }

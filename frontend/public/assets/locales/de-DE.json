@@ -238,6 +238,53 @@
         "layer": "Ebene Hinzufügen",
         "plot": "Plot Hinzufügen"
       }
+    },
+    "plots": {
+      "home": "Diagramm verwalten",
+      "create": "Neues Diagramm",
+      "create_success": "Ein neues Diagramm wurde hinzugefügt",
+      "edit": "Diagramm bearbeiten",
+      "edit_success": "Diagramm erfolgreich aktualisiert",
+      "delete_success": "Diagramm erfolgreich gelöscht",
+      "no_data": "Keine Diagramme gefunden.",
+      "click_new": "Klicken Sie auf 'Neues Diagramm', um zu beginnen.",
+      "load_error": "Fehler beim Laden der Diagramme",
+      "mutate_error": "Fehler beim Speichern des Diagramms",
+      "delete_error": "Fehler beim Löschen des Diagramms",
+      "delete_title": "Diagramm löschen",
+      "delete_body": "Sind Sie sicher, dass Sie dieses Diagramm löschen möchten?",
+      "errors": {
+        "nameExists": "Der Diagrammname existiert bereits",
+        "invalidJsonConfiguration": "Die Konfiguration muss ein gültiges JSON-Objekt sein"
+      },
+      "sections": {
+        "plotInformation": "Diagramminformationen",
+        "configurationInformation": "Konfiguration"
+      },
+      "fields": {
+        "name": "Name",
+        "associationType": "Assoziationstyp",
+        "plotType": "Diagrammtyp",
+        "configuration": "Konfiguration"
+      },
+      "placeholders": {
+        "name": "Geben Sie den Diagrammnamen ein",
+        "associationType": "Wählen Sie den Assoziationstyp",
+        "plotType": "Wählen Sie den Diagrammtyp",
+        "configuration": "Geben Sie die JSON-Konfiguration ein"
+      },
+      "associationTypes": {
+        "ELEMENT": "Element",
+        "LAYER": "Ebene",
+        "SCENARIO": "Szenario"
+      },
+      "plotTypes":{
+        "BAR_DIAGRAM": "Balkendiagramm",
+        "PIE_CHART": "Kreisdiagramm",
+        "HISTOGRAM": "Histogramm",
+        "SCATTERPLOT": "Punktdiagramm",
+        "TIME_SERIES_PLOT": "Zeitreihendiagramm"
+      }
     }
   },
   "toolbar": {

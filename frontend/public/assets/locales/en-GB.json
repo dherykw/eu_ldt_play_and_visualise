@@ -238,6 +238,53 @@
         "layer": "Add Layer",
         "plot": "Add Plot"
       }
+    },
+    "plots": {
+      "home": "Managing Plot",
+      "create": "New Plot",
+      "create_success": "A new plot has been added",
+      "edit": "Edit Plot",
+      "edit_success": "Plot updated successfully",
+      "delete_success": "Plot deleted successfully",
+      "no_data": "No plots found.",
+      "click_new": "Click 'New Plot' to get started.",
+      "load_error": "Error loading plots",
+      "mutate_error": "Error saving plot",
+      "delete_error": "Error deleting plot",
+      "delete_title": "Delete Plot",
+      "delete_body": "Are you sure you want to delete this plot?",
+      "errors": {
+        "nameExists": "Plot name already exists",
+        "invalidJsonConfiguration": "Configuration must be a valid JSON object"
+      },
+      "sections": {
+        "plotInformation": "Plot Information",
+        "configurationInformation": "Configuration"
+      },
+      "fields": {
+        "name": "Name",
+        "associationType": "Association Type",
+        "plotType": "Plot Type",
+        "configuration": "Configuration"
+      },
+      "placeholders": {
+        "name": "Enter data layer name",
+        "associationType": "Select association type",
+        "plotType": "Select plot type",
+        "configuration": "Enter JSON configuration"
+      },
+      "associationTypes": {
+        "ELEMENT": "Element",
+        "LAYER": "Layer",
+        "SCENARIO": "Scenario"
+      },
+      "plotTypes":{
+        "BAR_DIAGRAM": "Bar Diagram",
+        "PIE_CHART": "Pie Chart",
+        "HISTOGRAM": "Histogram",
+        "SCATTERPLOT": "Scatter Plot",
+        "TIME_SERIES_PLOT": "Time Series Plot"
+      }
     }
   },
   "toolbar": {

@@ -238,6 +238,53 @@
         "layer": "Añadir Capa",
         "plot": "Añadir Parcela"
       }
+    },
+    "plots": {
+      "home": " Gestión de Gráficos",
+      "create": "Nuevo Gráfico",
+      "create_success": "Se ha añadido un nuevo gráfico",
+      "edit": "Editar Gráfico",
+      "edit_success": "Gráfico actualizado correctamente",
+      "delete_success": "Gráfico eliminado correctamente",
+      "no_data": "No se encontraron gráficos.",
+      "click_new": "Haga clic en 'Nuevo Gráfico' para comenzar.",
+      "load_error": "Error al cargar gráficos",
+      "mutate_error": "Error al guardar gráfico",
+      "delete_error": "Error al eliminar gráfico",
+      "delete_title": "Eliminar Gráfico",
+      "delete_body": "¿Estás seguro de que quieres eliminar este gráfico?",
+      "errors": {
+        "nameExists": "El nombre del gráfico ya existe",
+        "invalidJsonConfiguration": "La configuración debe ser un objeto JSON válido"
+      },
+      "sections": {
+        "plotInformation": "Información del Gráfico",
+        "configurationInformation": "Configuración"
+      },
+      "fields": {
+        "name": "Nombre",
+        "associationType": "Tipo de Asociación",
+        "plotType": "Tipo de Gráfico",
+        "configuration": "Configuración"
+      },
+      "placeholders": {
+        "name": "Ingrese el nombre del gráfico",
+        "associationType": "Seleccione el tipo de asociación",
+        "plotType": "Seleccione el tipo de gráfico",
+        "configuration": "Ingrese la configuración JSON"
+      },
+      "associationTypes": {
+        "ELEMENT": "Elemento",
+        "LAYER": "Capa",
+        "SCENARIO": "Escenario"
+      },
+      "plotTypes":{
+        "BAR_DIAGRAM": "Diagrama de Barras",
+        "PIE_CHART": "Diagrama de Pastel",
+        "HISTOGRAM": "Histograma",
+        "SCATTERPLOT": "Diagrama de Dispersión",
+        "TIME_SERIES_PLOT": "Diagrama de Series Temporales"
+      }
     }
   },
   "toolbar": {

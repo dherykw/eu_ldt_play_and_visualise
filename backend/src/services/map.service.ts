@@ -116,10 +116,16 @@ export async function createMapService(body: MapBody, userId: string) {
         {
           model: DataLayer,
           as: 'DataLayers',
+          through: {
+            attributes: ['configuration'],
+          },
         },
         {
           model: Plot,
           as: 'Plots',
+          through: {
+            attributes: ['configuration'],
+          },
         },
       ],
       transaction,
@@ -143,8 +149,12 @@ export async function getMapByIdService(mapId: string) {
 
   const map = (await Map.findByPk(mapId, {
     include: [
-      { model: DataLayer, as: 'DataLayers' },
-      { model: Plot, as: 'Plots' },
+      {
+        model: DataLayer,
+        as: 'DataLayers',
+        through: { attributes: ['configuration'] },
+      },
+      { model: Plot, as: 'Plots', through: { attributes: ['configuration'] } },
     ],
   })) as MapWithDataLayerPlot;
 
@@ -161,8 +171,12 @@ export async function listMapsService(filters: any) {
   const maps = (await Map.findAll({
     where: filter,
     include: [
-      { model: DataLayer, as: 'DataLayers' },
-      { model: Plot, as: 'Plots' },
+      {
+        model: DataLayer,
+        as: 'DataLayers',
+        through: { attributes: ['configuration'] },
+      },
+      { model: Plot, as: 'Plots', through: { attributes: ['configuration'] } },
     ],
   })) as MapWithDataLayerPlot[];
 

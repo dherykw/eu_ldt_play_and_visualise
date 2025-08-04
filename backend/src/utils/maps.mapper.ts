@@ -14,13 +14,15 @@ export interface MapResponse {
 
 export function toMapResponse(map: any): MapResponse {
   const datalayers: DataLayePlotMap[] = (map.dataValues.DataLayers ?? []).map(
-    (dl: any) => ({
-      id: dl.dataValues.id,
-      name: dl.dataValues.name,
-      configuration: dl.dataValues.map_datalayer.dataValues.configuration as {
-        [key: string]: string;
-      },
-    })
+    (dl: any) => {
+      const configuration =
+        dl.dataValues.map_datalayer?.dataValues?.configuration;
+      return {
+        id: dl.dataValues.id,
+        name: dl.dataValues.name,
+        configuration: (configuration as { [key: string]: string }) || {},
+      };
+    }
   );
 
   const plots: DataLayePlotMap[] = (map.dataValues.Plots ?? []).map(

@@ -142,8 +142,9 @@ describe('MapsForm', () => {
   });
 
   it('should call onChange prop when form values change', () => {
-    const mockWatch = jest.fn((callback) => {
-      callback({ name: 'new name' });
+    let capturedWatchCallback: ((value: MapsFormData) => void) | undefined;
+    const mockWatch = jest.fn((callback: (value: MapsFormData) => void) => {
+      capturedWatchCallback = callback;
       return { unsubscribe: jest.fn() };
     });
     (useForm as jest.Mock).mockReturnValue({
@@ -159,6 +160,10 @@ describe('MapsForm', () => {
         onChange={mockOnChange}
       />,
     );
+
+    act(() => {
+      capturedWatchCallback!({ name: 'new name' } as MapsFormData);
+    });
 
     expect(mockOnChange).toHaveBeenCalledWith({ name: 'new name' });
   });
@@ -394,7 +399,6 @@ describe('MapsForm', () => {
       onMapCaptured(testImageData);
     });
 
-    // Assertions
     expect(mockSubmit).toHaveBeenCalledWith(
       expect.objectContaining({
         ...mockFormData,

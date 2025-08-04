@@ -20,7 +20,7 @@ export interface ListActions<TModel> {
 export interface ListProps<TModel> {
   data: TModel[];
   checkboxSelection: boolean;
-  actions?: ListActions<TModel>;
+  actions: ListActions<TModel>;
 }
 export interface MutationsProps<TModel, TFormData> {
   recordToManage: TModel | null;
@@ -59,14 +59,13 @@ export interface CrudViewProps<TModel, TFormData> {
     onToggleFilters: () => void;
     onFiltersChange: (filters: IFilter[]) => void;
     onNew: () => void;
-    onEdit: (record: TModel) => void;
-    onRemove: (record: TModel) => void;
     onSave: (formData: TFormData) => void;
     onFormChange: (formData: TFormData) => void;
     onClosePanel: () => void;
     onConfirmRemove: () => void;
     onCancelRemove: () => void;
     onToggleView?: () => void;
+    listActions: ListActions<TModel>;
   };
   text: {
     domain: string;
@@ -138,18 +137,12 @@ function CrudView<TModel, TFormData>({
           />
         )}
 
-        {uiFlags.showList && (
-          <List
-            data={items}
-            checkboxSelection
-            actions={{ onEdit: handlers.onEdit, onRemove: handlers.onRemove }}
-          />
-        )}
+        {uiFlags.showList && <List data={items} checkboxSelection actions={handlers.listActions} />}
         {!uiFlags.showList && uiFlags.showKanbanView && components.kanbanViewComponent && (
           <components.kanbanViewComponent
             data={items}
             checkboxSelection
-            actions={{ onEdit: handlers.onEdit, onRemove: handlers.onRemove }}
+            actions={handlers.listActions}
           />
         )}
 

@@ -137,6 +137,8 @@ describe('MapsFormGeneral', () => {
     onAddPlot: jest.fn(),
     layerForm: null,
     plotForm: null,
+    layers: [],
+    plots: [],
   };
 
   it('should render without crashing and display the map form container', () => {
@@ -150,6 +152,8 @@ describe('MapsFormGeneral', () => {
         onAddPlot={defaultProps.onAddPlot}
         layerForm={defaultProps.layerForm}
         plotForm={defaultProps.plotForm}
+        layers={defaultProps.layers}
+        plots={defaultProps.plots}
       />,
     );
     expect(screen.getByTestId('map-form')).toBeInTheDocument();
@@ -166,6 +170,8 @@ describe('MapsFormGeneral', () => {
         onAddPlot={defaultProps.onAddPlot}
         layerForm={defaultProps.layerForm}
         plotForm={defaultProps.plotForm}
+        layers={defaultProps.layers}
+        plots={defaultProps.plots}
       />,
     );
     expect(screen.getByTestId('mock-maps-form-map')).toBeInTheDocument();
@@ -182,6 +188,8 @@ describe('MapsFormGeneral', () => {
         onAddPlot={defaultProps.onAddPlot}
         layerForm={defaultProps.layerForm}
         plotForm={defaultProps.plotForm}
+        layers={defaultProps.layers}
+        plots={defaultProps.plots}
       />,
     );
     expect(
@@ -202,6 +210,8 @@ describe('MapsFormGeneral', () => {
         onAddPlot={defaultProps.onAddPlot}
         layerForm={defaultProps.layerForm}
         plotForm={defaultProps.plotForm}
+        layers={defaultProps.layers}
+        plots={defaultProps.plots}
       />,
     );
     expect(
@@ -222,6 +232,8 @@ describe('MapsFormGeneral', () => {
         onAddPlot={defaultProps.onAddPlot}
         layerForm={defaultProps.layerForm}
         plotForm={defaultProps.plotForm}
+        layers={defaultProps.layers}
+        plots={defaultProps.plots}
       />,
     );
     const layersToggle = screen
@@ -242,6 +254,8 @@ describe('MapsFormGeneral', () => {
         onAddPlot={defaultProps.onAddPlot}
         layerForm={defaultProps.layerForm}
         plotForm={defaultProps.plotForm}
+        layers={defaultProps.layers}
+        plots={defaultProps.plots}
       />,
     );
     const plotsToggle = screen
@@ -262,6 +276,8 @@ describe('MapsFormGeneral', () => {
         onAddPlot={defaultProps.onAddPlot}
         layerForm={defaultProps.layerForm}
         plotForm={defaultProps.plotForm}
+        layers={defaultProps.layers}
+        plots={defaultProps.plots}
       />,
     );
     const addLayerButton = screen
@@ -282,6 +298,8 @@ describe('MapsFormGeneral', () => {
         onAddPlot={defaultProps.onAddPlot}
         layerForm={defaultProps.layerForm}
         plotForm={defaultProps.plotForm}
+        layers={defaultProps.layers}
+        plots={defaultProps.plots}
       />,
     );
     const addPlotButton = screen
@@ -303,6 +321,8 @@ describe('MapsFormGeneral', () => {
         onAddPlot={defaultProps.onAddPlot}
         layerForm={mockLayerForm}
         plotForm={defaultProps.plotForm}
+        layers={defaultProps.layers}
+        plots={defaultProps.plots}
       />,
     );
     expect(screen.getByTestId('mock-layer-form')).toBeInTheDocument();
@@ -320,6 +340,8 @@ describe('MapsFormGeneral', () => {
         onAddPlot={defaultProps.onAddPlot}
         layerForm={defaultProps.layerForm}
         plotForm={mockPlotForm}
+        layers={defaultProps.layers}
+        plots={defaultProps.plots}
       />,
     );
     expect(screen.getByTestId('mock-plot-form')).toBeInTheDocument();
@@ -335,6 +357,8 @@ describe('MapsFormGeneral', () => {
       onAddPlot: jest.fn(),
       layerForm: <div data-testid="adapter-layer-form" />,
       plotForm: <div data-testid="adapter-plot-form" />,
+      layers: [],
+      plots: [],
     };
 
     render(
@@ -347,6 +371,8 @@ describe('MapsFormGeneral', () => {
         onAddPlot={adapterProps.onAddPlot}
         layerForm={adapterProps.layerForm}
         plotForm={adapterProps.plotForm}
+        layers={adapterProps.layers}
+        plots={adapterProps.plots}
       />,
     );
 

@@ -353,13 +353,15 @@ const DataSources = function DataSourcesComponent(): ReactElement {
       onToggleFilters: handleToggleFilters,
       onFiltersChange: handleFiltersChange,
       onNew: handleNewDataSource,
-      onEdit: handleEditDataSource,
-      onRemove: handleRemoveDataSource,
       onSave: handleSaveDataSource,
       onFormChange: handleFormChange,
       onClosePanel: handleCloseMutationPanel,
       onConfirmRemove: handleConfirmRemove,
       onCancelRemove: handleCancelRemove,
+      listActions: {
+        onEdit: handleEditDataSource,
+        onRemove: handleRemoveDataSource,
+      },
     },
     text: {
       domain: DOMAIN,

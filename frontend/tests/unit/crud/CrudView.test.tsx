@@ -90,10 +90,13 @@ type DeepPartial<T> = {
 const mockFiltersComponent = jest.fn(() => (
   <div data-testid="mock-filters" />
 )) as React.ComponentType<FiltersProps>;
-const mockListComponent = jest.fn((): React.ReactElement => {
-  const element = <div data-testid="mock-list" />;
-  return element;
-}) as React.ComponentType<ListProps<TestModel>>;
+const mockListComponent = jest.fn(
+  (props: ListProps<TestModel>): React.ReactElement => (
+    <div data-testid="mock-list">
+      {props.data && <span data-testid="mock-list-items-count">{props.data.length}</span>}
+    </div>
+  ),
+) as jest.Mock<React.ReactElement, [ListProps<TestModel>]>;
 const mockMutationsComponent = jest.fn((): React.ReactElement => {
   const element = <div data-testid="mock-mutations" />;
   return element;
@@ -134,14 +137,16 @@ const getMockProps = (
       onToggleFilters: jest.fn(),
       onFiltersChange: jest.fn(),
       onNew: jest.fn(),
-      onEdit: jest.fn(),
-      onRemove: jest.fn(),
       onSave: jest.fn(),
       onFormChange: jest.fn(),
       onClosePanel: jest.fn(),
       onConfirmRemove: jest.fn(),
       onCancelRemove: jest.fn(),
       onToggleView: jest.fn(),
+      listActions: {
+        onEdit: jest.fn(),
+        onRemove: jest.fn(),
+      },
     },
     text: {
       domain: 'test-domain',
@@ -643,6 +648,55 @@ describe('CrudView', () => {
         );
 
         expect(screen.queryByRole('button', { name: /toggle filters/i })).not.toBeInTheDocument();
+      });
+
+      it('should render a custom list action button and call its handler when clicked', () => {
+        const handleCustomAction = jest.fn();
+        const props = getMockProps({
+          uiFlags: { showList: true },
+          handlers: {
+            listActions: {
+              onEdit: jest.fn(),
+              onRemove: jest.fn(),
+              onCustomAction: handleCustomAction,
+            },
+          },
+          items: [{ id: 1, name: 'Item 1' }],
+        });
+
+        // Mock the List component to render a button for the custom action
+        mockListComponent.mockImplementationOnce(({ actions }: ListProps<TestModel>) => (
+          <div data-testid="mock-list">
+            <button type="button" onClick={() => actions?.onCustomAction?.(props.items[0])}>
+              Custom Action
+            </button>
+          </div>
+        ));
+
+        render(
+          <CrudView
+            components={props.components}
+            uiFlags={props.uiFlags}
+            pageTitle={props.pageTitle}
+            pageActions={props.pageActions}
+            activeSnackbars={props.activeSnackbars}
+            listHookError={props.listHookError}
+            items={props.items}
+            currentRecord={props.currentRecord}
+            currentFilters={props.currentFilters}
+            isMutating={props.isMutating}
+            handlers={props.handlers}
+            text={props.text}
+            t={props.t}
+            activeView={props.activeView}
+          />,
+        );
+
+        const customActionButton = screen.getByRole('button', { name: /custom action/i });
+        expect(customActionButton).toBeInTheDocument();
+        fireEvent.click(customActionButton);
+        expect(handleCustomAction).toHaveBeenCalledTimes(1);
+        expect(handleCustomAction).toHaveBeenCalledWith(props.items[0]);
       });
     });
   });

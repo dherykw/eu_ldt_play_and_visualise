@@ -347,13 +347,15 @@ const DataLayers = function DataLayersComponent(): ReactElement {
       onToggleFilters: handleToggleFilters,
       onFiltersChange: handleFiltersChange,
       onNew: handleNewDataLayers,
-      onEdit: handleEditDataLayers,
-      onRemove: handleRemoveDataLayers,
       onSave: handleSaveDataLayers,
       onFormChange: handleFormChange,
       onClosePanel: handleCloseMutationPanel,
       onConfirmRemove: handleConfirmRemove,
       onCancelRemove: handleCancelRemove,
+      listActions: {
+        onEdit: handleEditDataLayers,
+        onRemove: handleRemoveDataLayers,
+      },
     },
     text: {
       domain: DOMAIN,

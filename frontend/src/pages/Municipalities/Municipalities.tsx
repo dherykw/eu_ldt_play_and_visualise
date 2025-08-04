@@ -353,13 +353,15 @@ const Municipalities = function MunicipalitiesComponent(): ReactElement {
       onToggleFilters: handleToggleFilters,
       onFiltersChange: handleFiltersChange,
       onNew: handleNewMunicipalities,
-      onEdit: handleEditMunicipalities,
-      onRemove: handleRemoveMunicipalities,
       onSave: handleSaveMunicipalities,
       onFormChange: handleFormChange,
       onClosePanel: handleCloseMutationPanel,
       onConfirmRemove: handleConfirmRemove,
       onCancelRemove: handleCancelRemove,
+      listActions: {
+        onEdit: handleEditMunicipalities,
+        onRemove: handleRemoveMunicipalities,
+      },
     },
     text: {
       domain: DOMAIN,

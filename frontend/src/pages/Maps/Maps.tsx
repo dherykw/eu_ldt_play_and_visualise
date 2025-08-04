@@ -377,8 +377,6 @@ const Maps = function MapsComponent(): ReactElement {
       onToggleFilters: handleToggleFilters,
       onFiltersChange: handleFiltersChange,
       onNew: handleNewMaps,
-      onEdit: handleEditMaps,
-      onRemove: handleRemoveMaps,
       onSave: handleSaveMaps,
       onFormChange: handleFormChange,
       onClosePanel: handleCloseMutationPanel,
@@ -386,6 +384,10 @@ const Maps = function MapsComponent(): ReactElement {
       onCancelRemove: handleCancelRemove,
       onToggleView: () => {
         dispatch({ type: CAT.TOGGLE_VIEW });
+      },
+      listActions: {
+        onEdit: handleEditMaps,
+        onRemove: handleRemoveMaps,
       },
     },
     text: {

@@ -3,17 +3,19 @@ import { Accordion, AccordionSummary, Box, Typography } from '@mui/material';
 import React, { useContext, useEffect } from 'react';
 import { Control, SubmitHandler, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { DataLayerModel, DataLayersFormData } from '../../models/dataLayers.model';
-import { IApiService } from '../../services/api/IApiService';
-import { ApiServiceContext } from '../../context/ApiServiceContext';
-import { useValidateUnique } from '../../hooks/useValidateUnique';
-import PVDataSelect from '../../components/PVDataSelect/PVDataSelect';
-import PVTextField from '../../components/Forms/PVTextField';
+import '../../assets/styles/components.scss';
 import FormButtons from '../../components/Forms/FormButtons';
 import { FormComponentRenderProps } from '../../components/Forms/FormManager';
 import PVSelect from '../../components/Forms/PVSelect';
+import PVTextField from '../../components/Forms/PVTextField';
 import { getIdFromObjectOrString } from '../../components/Forms/utils/formUtils';
-import '../../assets/styles/components.scss';
+import PVDataSelect from '../../components/PVDataSelect/PVDataSelect';
+import { ApiServiceContext } from '../../context/ApiServiceContext';
+import { DataLayerIdProvider } from '../../context/DataLayerIdContext';
+import { useValidateUnique } from '../../hooks/useValidateUnique';
+import { DataLayerModel, DataLayersFormData } from '../../models/dataLayers.model';
+import { IApiService } from '../../services/api/IApiService';
+import Plots from '../Plots/Plots';
 
 interface DataLayersFormProps {
   initialData?: Partial<DataLayersFormData>;
@@ -250,14 +252,36 @@ export function DataLayersFormAdapter({
   isLoading,
   onChange,
 }: FormComponentRenderProps<DataLayersFormData>): React.ReactElement {
+  const isEditContext: boolean = !!initialData && 'name' in initialData;
+
   return (
-    <DataLayersForm
-      initialData={initialData}
-      onSubmit={onSubmit}
-      onCancel={onCancel}
-      isLoading={isLoading}
-      onChange={onChange}
-    />
+    <>
+      <DataLayersForm
+        initialData={initialData}
+        onSubmit={onSubmit}
+        onCancel={onCancel}
+        isLoading={isLoading}
+        onChange={onChange}
+      />
+      <Accordion className="accordion-style" defaultExpanded>
+        <AccordionSummary expandIcon={<ExpandMoreIcon />}>Managing Plots</AccordionSummary>
+        <Box
+          sx={{
+            display: 'flex',
+            flexDirection: 'row',
+            justifyContent: 'space-between',
+            gap: 2,
+            padding: '16px',
+          }}
+        >
+          <Box sx={{ flex: 1, marginBottom: 2 }}>
+            <DataLayerIdProvider initialDataLayerId={initialData?.id ?? null}>
+              {isEditContext && <Plots />}
+            </DataLayerIdProvider>
+          </Box>
+        </Box>
+      </Accordion>
+    </>
   );
 }
 

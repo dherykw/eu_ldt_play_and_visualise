@@ -6,28 +6,14 @@ import { useTranslation } from 'react-i18next';
 import '../../assets/styles/components.scss';
 import FormButtons from '../../components/Forms/FormButtons';
 import { FormComponentRenderProps } from '../../components/Forms/FormManager';
+import PVSelect from '../../components/Forms/PVSelect';
 import PVTextField from '../../components/Forms/PVTextField';
-import isDecimalPlacesValid from '../../components/Forms/validations/isDecimalPlacesValid';
-import isLessThan from '../../components/Forms/validations/isLessThan';
-import usePairedValidation from '../../components/Forms/validations/usePairedValidation';
-import PVDataSelect from '../../components/PVDataSelect/PVDataSelect';
 import PVDialog from '../../components/PVDialog/PVDialog';
 import { ApiServiceContext } from '../../context/ApiServiceContext';
+import { useDataLayerId } from '../../context/DataLayerIdContext';
 import { useValidateUnique } from '../../hooks/useValidateUnique';
-import { PlotsModel } from '../../models/plots.model';
+import { PlotsFormData, PlotsModel } from '../../models/plots.model';
 import { IApiService } from '../../services/api/IApiService';
-
-export interface PlotsFormData {
-  name: string;
-  region: string;
-  geographicalBoundary: {
-    minLatitude: number;
-    minLongitude: number;
-    maxLatitude: number;
-    maxLongitude: number;
-  };
-  dataSources: string[]; // Array of UUIDs
-}
 
 interface PlotsFormProps {
   initialData?: Partial<PlotsFormData>;
@@ -57,6 +43,7 @@ function PlotsForm({
 }: PlotsFormProps): React.ReactElement {
   const { t } = useTranslation();
   const apiService: IApiService = useContext(ApiServiceContext)!;
+  const { dataLayerId } = useDataLayerId();
 
   const TRANSLATION_PREFIX = 'domains.plots';
 
@@ -64,7 +51,7 @@ function PlotsForm({
 
   const { validator, isValidating } = useValidateUnique<PlotsModel>({
     apiService,
-    resourceName: 'plots',
+    resourceName: `dataLayers/${dataLayerId}/plots`,
     fieldName: 'name',
     initialValue: initialData?.name,
     isEditContext,
@@ -82,14 +69,9 @@ function PlotsForm({
     mode: 'onBlur',
     defaultValues: {
       name: initialData?.name || '',
-      region: initialData?.region || '',
-      geographicalBoundary: {
-        minLatitude: initialData?.geographicalBoundary?.minLatitude ?? 0,
-        minLongitude: initialData?.geographicalBoundary?.minLongitude ?? 0,
-        maxLatitude: initialData?.geographicalBoundary?.maxLatitude ?? 0,
-        maxLongitude: initialData?.geographicalBoundary?.maxLongitude ?? 0,
-      },
-      dataSources: transformDataSources(initialData?.dataSources),
+      associationType: initialData?.associationType || 'ELEMENT',
+      plotType: initialData?.plotType || 'BAR_DIAGRAM',
+      configuration: initialData?.configuration || {},
     },
   });
 
@@ -105,14 +87,9 @@ function PlotsForm({
   useEffect(() => {
     reset({
       name: initialData?.name || '',
-      region: initialData?.region || '',
-      geographicalBoundary: {
-        minLatitude: initialData?.geographicalBoundary?.minLatitude ?? 0,
-        minLongitude: initialData?.geographicalBoundary?.minLongitude ?? 0,
-        maxLatitude: initialData?.geographicalBoundary?.maxLatitude ?? 0,
-        maxLongitude: initialData?.geographicalBoundary?.maxLongitude ?? 0,
-      },
-      dataSources: transformDataSources(initialData?.dataSources),
+      associationType: initialData?.associationType || 'ELEMENT',
+      plotType: initialData?.plotType || 'BAR_DIAGRAM',
+      configuration: initialData?.configuration || {},
     });
   }, [initialData, reset]);
 
@@ -120,46 +97,15 @@ function PlotsForm({
   const isDisabledByEditState: boolean = isEditContext && !Object.keys(dirtyFields).length;
   const isSubmitDisabled: boolean = actualIsSubmitting || isDisabledByEditState || isValidating;
 
-  const latErrorMsg = t('common.max_must_be_greater_than_min');
-  const validationHooks = usePairedValidation({
-    leftFieldName: 'geographicalBoundary.minLatitude',
-    rightFieldName: 'geographicalBoundary.maxLatitude',
-    comparisonFn: isLessThan,
-    errorMessage: latErrorMsg,
-    getValues,
-  });
-  const { validateLeft: validateMinLatitude, validateRight: validateMaxLatitude } = validationHooks;
-
-  const longErrorMsg = t('common.max_must_be_greater_than_min');
-  const longValidationHooks = usePairedValidation({
-    leftFieldName: 'geographicalBoundary.minLongitude',
-    rightFieldName: 'geographicalBoundary.maxLongitude',
-    comparisonFn: isLessThan,
-    errorMessage: longErrorMsg,
-    getValues,
-  });
-  const { validateLeft: validateMinLong, validateRight: validateMaxLong } = longValidationHooks;
-
   const [showConfirmationDialog, setShowConfirmationDialog] = useState<boolean>(false);
   const originalDataSourcesRef = useRef<string[]>([]);
-
-  useEffect(() => {
-    if (initialData?.dataSources) {
-      originalDataSourcesRef.current = transformDataSources(initialData.dataSources);
-    }
-  }, [initialData]);
 
   const handleActualSubmit: SubmitHandler<PlotsFormData> = (data) => {
     const transformedData = {
       name: data.name,
-      region: data.region,
-      geographicalBoundary: {
-        minLatitude: Number(data.geographicalBoundary.minLatitude),
-        minLongitude: Number(data.geographicalBoundary.minLongitude),
-        maxLatitude: Number(data.geographicalBoundary.maxLatitude),
-        maxLongitude: Number(data.geographicalBoundary.maxLongitude),
-      },
-      dataSources: transformDataSources(data.dataSources),
+      associationType: data.associationType,
+      plotType: data.plotType,
+      configuration: data.configuration,
     };
     onSubmit(transformedData);
   };
@@ -184,163 +130,86 @@ function PlotsForm({
   };
 
   return (
-    <Box component="form" onSubmit={handleSubmit(handleFormSubmit)} data-testid="municipality-form">
+    <Box component="form" onSubmit={handleSubmit(handleFormSubmit)} data-testid="plot-form">
       <Accordion className="accordion-style" defaultExpanded>
         <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-          <Typography>{t(`${TRANSLATION_PREFIX}.sections.municipalityInformation`)}</Typography>
+          <Typography>{t(`${TRANSLATION_PREFIX}.sections.plotInformation`)}</Typography>
         </AccordionSummary>
 
-        <Box sx={{ maxWidth: '402px', paddingLeft: '16px' }}>
-          <PVTextField
-            name="name"
-            control={control as Control<PlotsFormData>}
-            label={t(`${TRANSLATION_PREFIX}.fields.name`)}
-            rules={{
-              required: t('common.required_field'),
-              validate: async (value) => {
-                try {
-                  const isUnique = await validator(value);
-                  return isUnique || t(`${TRANSLATION_PREFIX}.errors.nameExists`);
-                } catch (error) {
-                  return t('common.apiError');
-                }
-              },
-            }}
-            muiProps={{
-              InputProps: { className: 'input-style' },
-            }}
-          />
-          <PVTextField
-            name="region"
-            control={control as Control<PlotsFormData>}
-            label={t(`${TRANSLATION_PREFIX}.fields.region`)}
-            rules={{
-              required: t('common.required_field'),
-            }}
-            muiProps={{
-              InputProps: { className: 'input-style' },
-            }}
-            onChange={() => trigger('geographicalBoundary.maxLatitude')}
-          />
+        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2, paddingLeft: '16px' }}>
+          <Box sx={{ flex: '1 1 48%', maxWidth: '402px' }}>
+            <PVTextField
+              name="name"
+              control={control as Control<PlotsFormData>}
+              label={t(`${TRANSLATION_PREFIX}.fields.name`)}
+              rules={{
+                required: t('common.required_field'),
+                validate: async (value) => {
+                  try {
+                    const isUnique = await validator(value);
+                    return isUnique || t(`${TRANSLATION_PREFIX}.errors.nameExists`);
+                  } catch (error) {
+                    return t('common.apiError');
+                  }
+                },
+              }}
+              muiProps={{
+                InputProps: { className: 'input-style' },
+              }}
+            />
+          </Box>
+          <Box sx={{ flex: '1 1 48%', maxWidth: '402px' }}>
+            <PVSelect
+              name="associationType"
+              control={control as Control<PlotsFormData>}
+              label={t(`${TRANSLATION_PREFIX}.fields.associationType`)}
+              options={[
+                { label: t(`${TRANSLATION_PREFIX}.associationTypes.ELEMENT`), value: 'ELEMENT' },
+                { label: t(`${TRANSLATION_PREFIX}.associationTypes.LAYER`), value: 'LAYER' },
+                { label: t(`${TRANSLATION_PREFIX}.associationTypes.SCENARIO`), value: 'SCENARIO' },
+              ]}
+              rules={{ required: t('common.required_field') }}
+              textFieldProps={{
+                fullWidth: true,
+                InputProps: { className: 'input-style' },
+                placeholder: t(`${TRANSLATION_PREFIX}.placeholders.associationType`),
+              }}
+            />
+          </Box>
+          <Box sx={{ flex: '1 1 48%', maxWidth: '402px' }}>
+            <PVSelect
+              name="plotType"
+              control={control as Control<PlotsFormData>}
+              label={t(`${TRANSLATION_PREFIX}.fields.plotType`)}
+              options={[
+                { label: t(`${TRANSLATION_PREFIX}.plotTypes.BAR_DIAGRAM`), value: 'BAR_DIAGRAM' },
+                { label: t(`${TRANSLATION_PREFIX}.plotTypes.PIE_CHART`), value: 'PIE_CHART' },
+                { label: t(`${TRANSLATION_PREFIX}.plotTypes.HISTOGRAM`), value: 'HISTOGRAM' },
+                { label: t(`${TRANSLATION_PREFIX}.plotTypes.SCATTERPLOT`), value: 'SCATTERPLOT' },
+                {
+                  label: t(`${TRANSLATION_PREFIX}.plotTypes.TIME_SERIES_PLOT`),
+                  value: 'TIME_SERIES_PLOT',
+                },
+              ]}
+              rules={{ required: t('common.required_field') }}
+              textFieldProps={{
+                fullWidth: true,
+                InputProps: { className: 'input-style' },
+                placeholder: t(`${TRANSLATION_PREFIX}.placeholders.plotType`),
+              }}
+            />
+          </Box>
         </Box>
       </Accordion>
 
       <Accordion className="accordion-style" defaultExpanded>
         <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-          <Typography>{t(`${TRANSLATION_PREFIX}.sections.associatedDataSources`)}</Typography>
+          <Typography>{t(`${TRANSLATION_PREFIX}.sections.configurationInformation`)}</Typography>
         </AccordionSummary>
-        <Box sx={{ paddingLeft: '16px' }}>
-          <PVDataSelect
-            name="dataSources"
-            control={control as Control<PlotsFormData>}
-            label={t(`${TRANSLATION_PREFIX}.fields.dataSources`)}
-            DOMAIN="dataSources"
-            width="100%"
-            placeholder={t(`${TRANSLATION_PREFIX}.placeholders.dataSources`)}
-            defaultValue={initialData?.dataSources || []}
-          />
-        </Box>
-      </Accordion>
-
-      <Accordion className="accordion-style" defaultExpanded>
-        <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-          <Typography>{t(`${TRANSLATION_PREFIX}.sections.geographicalBoundary`)}</Typography>
-        </AccordionSummary>
-        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2, paddingLeft: '16px' }}>
-          <Box sx={{ flex: '1 1 48%', maxWidth: '402px' }}>
-            <PVTextField
-              name="geographicalBoundary.minLatitude"
-              control={control as Control<PlotsFormData>}
-              label={t(`${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLatitude`)}
-              type="number"
-              rules={{
-                required: t('common.required_field'),
-                min: { value: -90, message: t('common.invalid') },
-                max: { value: 90, message: t('common.invalid') },
-                validate: {
-                  paired: validateMinLatitude,
-                  decimalPlaces: (value) => isDecimalPlacesValid(value, 6) || t('common.invalid'),
-                },
-              }}
-              muiProps={{
-                InputProps: {
-                  className: 'input-style number-input-style',
-                },
-              }}
-              onChange={() => trigger('geographicalBoundary.maxLatitude')}
-            />
-          </Box>
-          <Box sx={{ flex: '1 1 48%', maxWidth: '402px' }}>
-            <PVTextField
-              name="geographicalBoundary.maxLatitude"
-              control={control as Control<PlotsFormData>}
-              label={t(`${TRANSLATION_PREFIX}.fields.geographicalBoundary.maxLatitude`)}
-              type="number"
-              rules={{
-                required: t('common.required_field'),
-                min: { value: -90, message: t('common.invalid') },
-                max: { value: 90, message: t('common.invalid') },
-                validate: {
-                  paired: validateMaxLatitude,
-                  decimalPlaces: (value) => isDecimalPlacesValid(value, 6) || t('common.invalid'),
-                },
-              }}
-              muiProps={{
-                InputProps: {
-                  className: 'input-style number-input-style',
-                },
-              }}
-              onChange={() => trigger('geographicalBoundary.minLatitude')}
-            />
-          </Box>
-        </Box>
-        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2, paddingLeft: '16px' }}>
-          <Box sx={{ flex: '1 1 48%', maxWidth: '402px' }}>
-            <PVTextField
-              name="geographicalBoundary.minLongitude"
-              control={control as Control<PlotsFormData>}
-              label={t(`${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLongitude`)}
-              type="number"
-              rules={{
-                required: t('common.required_field'),
-                min: { value: -180, message: t('common.invalid') },
-                max: { value: 180, message: t('common.invalid') },
-                validate: {
-                  paired: validateMinLong,
-                  decimalPlaces: (value) => isDecimalPlacesValid(value, 6) || t('common.invalid'),
-                },
-              }}
-              muiProps={{
-                InputProps: {
-                  className: 'input-style number-input-style',
-                },
-              }}
-              onChange={() => trigger('geographicalBoundary.maxLongitude')}
-            />
-          </Box>
-          <Box sx={{ flex: '1 1 48%', maxWidth: '402px' }}>
-            <PVTextField
-              name="geographicalBoundary.maxLongitude"
-              control={control as Control<PlotsFormData>}
-              label={t(`${TRANSLATION_PREFIX}.fields.geographicalBoundary.maxLongitude`)}
-              type="number"
-              rules={{
-                required: t('common.required_field'),
-                min: { value: -180, message: t('common.invalid') },
-                max: { value: 180, message: t('common.invalid') },
-                validate: {
-                  paired: validateMaxLong,
-                  decimalPlaces: (value) => isDecimalPlacesValid(value, 6) || t('common.invalid'),
-                },
-              }}
-              muiProps={{
-                InputProps: {
-                  className: 'input-style number-input-style',
-                },
-              }}
-              onChange={() => trigger('geographicalBoundary.minLongitude')}
-            />
-          </Box>
+        <Box sx={{ marginBottom: 2, paddingLeft: '16px' }}>
+          <Typography variant="subtitle1" color="textSecondary" fontStyle="italic">
+            Configuration: Under Construction
+          </Typography>
         </Box>
       </Accordion>
 

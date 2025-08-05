@@ -5,6 +5,7 @@ import { IFilter } from '../../config/interfaces';
 import { BREADCRUMBS } from '../../config/routes.const';
 import { useApiService } from '../../context/ApiServiceContext';
 import { useBreadcrumb } from '../../context/BreadcrumbContext';
+import { useDataLayerId } from '../../context/DataLayerIdContext';
 import {
   getCrumbCfg,
   getErrSnack,
@@ -40,6 +41,10 @@ const DOMAIN = 'plots';
 const domainKey = `domains.${DOMAIN}`;
 
 const Plots = function PlotsComponent(): ReactElement {
+  const { dataLayerId } = useDataLayerId();
+
+  const plotsPath = `dataLayers/${dataLayerId}/plots`;
+
   const { t } = useTranslation();
   const { setBreadcrumbs } = useBreadcrumb();
   const apiService = useApiService();
@@ -70,7 +75,7 @@ const Plots = function PlotsComponent(): ReactElement {
     error: listHookError,
     setTrigger: setListTrigger,
     loading: listHookLoading,
-  } = useList<DSModel>(apiService, DOMAIN, { filters: currentFilters });
+  } = useList<DSModel>(apiService, plotsPath, { filters: currentFilters });
 
   const {
     create,
@@ -78,7 +83,7 @@ const Plots = function PlotsComponent(): ReactElement {
     remove,
     loading: mutateHookLoading,
     error: mutateHookError,
-  } = useMutate<DSFormData, DSModel>(apiService, DOMAIN);
+  } = useMutate<DSFormData, DSModel>(apiService, plotsPath);
 
   useEffect(() => {
     if (state.status === CS.LOADING && state.isLoadingList) {
@@ -201,12 +206,7 @@ const Plots = function PlotsComponent(): ReactElement {
 
   useEffect(() => {
     setBreadcrumbs(
-      getCrumbCfg(
-        state.status,
-        BREADCRUMBS.MUNICIPALITIES,
-        `${domainKey}.create`,
-        `${domainKey}.edit`,
-      ),
+      getCrumbCfg(state.status, BREADCRUMBS.PLOTS, `${domainKey}.create`, `${domainKey}.edit`),
     );
   }, [state.status, setBreadcrumbs, t]);
 
@@ -326,7 +326,7 @@ const Plots = function PlotsComponent(): ReactElement {
     return result;
   }, [t, handleNewPlots, state.status]);
 
-  let pageTitle = t(BREADCRUMBS.MUNICIPALITIES.label);
+  let pageTitle = t(BREADCRUMBS.PLOTS.label);
   if (state.status === CS.FORM_NEW || state.status === CS.NEW_ERROR) {
     pageTitle = t(`${domainKey}.create`);
   } else if (state.status === CS.FORM_EDIT || state.status === CS.EDIT_ERROR) {

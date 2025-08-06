@@ -2928,9 +2928,7 @@ paths:
   /api/dataLayers/{dataLayerId}/data:
     get:
       summary: Get data for a specific data layer
-      description: >-
-        Retrieves data (properties and GeoJSON features) for a given data layer
-        ID.
+      description: Retrieves data and features for a given data layer ID.
       tags:
         - DataLayers
       parameters:
@@ -2947,19 +2945,16 @@ paths:
             type: object
             properties:
               data:
-                type: array
-                items:
-                  type: object
-                description: Array of data layer properties
+                description: Raw data received from the external API
               features:
                 type: array
                 items:
-                  type: object
-                description: Array of GeoJSON features
+                  type: string
+                description: Array of features or columns
               errors:
                 type: array
                 items:
-                  type: object
+                  type: string
                 description: Array of errors encountered during data retrieval/processing
             required:
               - data

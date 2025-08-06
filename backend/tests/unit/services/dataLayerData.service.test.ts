@@ -6,7 +6,6 @@ import {
   getAPIAuthInfo,
   getDataFromAPI,
   GetDataFromAPIResult,
-  getDataResponse,
 } from '../../../src/services/dataLayerData.service';
 import { DataLayer } from '../../../src/models/dataLayer.model';
 import { DataSource } from '../../../src/models/dataSource.model';
@@ -18,14 +17,12 @@ import { BaseAuthProvider } from '../../../src/providers/auth-base.provider';
 const mockFetch = vi.fn();
 vi.stubGlobal('fetch', mockFetch);
 
-// Mock BaseAuthProvider
 vi.mock('../../../src/providers/auth-base.provider', () => ({
   BaseAuthProvider: {
     getClientCredentialsToken: vi.fn(),
   },
 }));
 
-// Mock Sequelize models
 vi.mock('../../../src/models/dataLayer.model', () => ({
   DataLayer: {
     findByPk: vi.fn(),
@@ -76,7 +73,7 @@ describe('getDataFromDB', () => {
       include: [
         {
           model: DataSource,
-          as: 'DataSource',
+          as: 'datasource',
           include: [
             {
               model: SourceConfiguration,
@@ -455,135 +452,5 @@ describe('getDataFromAPI', () => {
     expect(result.errors[0]).toMatch(
       `Request timed out after ${timeout / 1000} seconds`
     );
-  }, 6000); // Increase timeout for this specific test to 6 seconds
-});
-
-describe('getDataResponse', () => {
-  it('should correctly parse a valid GeoJSON FeatureCollection', () => {
-    const geoJsonInput = {
-      type: 'FeatureCollection',
-      features: [
-        {
-          type: 'Feature',
-          properties: { name: 'Feature A', value: 10 },
-          geometry: { type: 'Point', coordinates: [10, 20] },
-          id: 'feature-a-id',
-        },
-        {
-          type: 'Feature',
-          properties: { name: 'Feature B', category: 'test' },
-          geometry: { type: 'Point', coordinates: [30, 40] },
-          id: 'feature-b-id',
-        },
-      ],
-    };
-
-    const result = getDataResponse(geoJsonInput);
-
-    expect(result.data).toEqual(geoJsonInput);
-    expect(result.features).toEqual(['Feature A', 'Feature B']);
-    expect(result.errors).toEqual([]);
-  });
-
-  it('should handle GeoJSON features with missing properties gracefully', () => {
-    const geoJsonInput = {
-      type: 'FeatureCollection',
-      features: [
-        {
-          type: 'Feature',
-          properties: { name: 'Feature C' },
-          geometry: { type: 'Point', coordinates: [10, 20] },
-        },
-        {
-          type: 'Feature',
-          geometry: { type: 'Point', coordinates: [30, 40] },
-          id: 'feature-d-id',
-        }, // Missing properties
-        { type: 'Feature', properties: null, geometry: {} }, // Malformed properties
-      ],
-    };
-
-    const result = getDataResponse(geoJsonInput);
-
-    expect(result.data).toEqual(geoJsonInput);
-    expect(result.features).toEqual(['Feature C', 'feature-d-id']);
-    expect(result.errors).toEqual([
-      'Malformed GeoJSON feature (missing or invalid properties) at index 1.',
-      'Malformed GeoJSON feature (missing or invalid properties) at index 2.',
-      'Could not extract name from GeoJSON feature at index 2.',
-    ]);
-  });
-
-  it('should correctly parse a valid JSON array of objects (non-GeoJSON)', () => {
-    const jsonArrayInput = [
-      { id: 1, name: 'Item 1' },
-      { id: 2, description: 'Description 2' },
-    ];
-
-    const result = getDataResponse(jsonArrayInput);
-
-    expect(result.data).toEqual(jsonArrayInput);
-    expect(result.features).toEqual([]);
-    expect(result.errors).toEqual([]);
-  });
-
-  it('should return empty arrays and an error for unrecognized input format (string)', () => {
-    const stringInput = 'this is a string';
-    const result = getDataResponse(stringInput);
-    expect(result.data).toEqual([]);
-    expect(result.features).toEqual([]);
-    expect(result.errors).toEqual(['Unrecognized or invalid input format.']);
-  });
-
-  it('should return empty arrays and an error for unrecognized input format (number)', () => {
-    const numberInput = 12345;
-    const result = getDataResponse(numberInput);
-    expect(result.data).toEqual([]);
-    expect(result.features).toEqual([]);
-    expect(result.errors).toEqual(['Unrecognized or invalid input format.']);
-  });
-
-  it('should return empty arrays and an error for unrecognized input format (malformed JSON object)', () => {
-    const malformedObjectInput = {
-      key: 'value',
-      anotherKey: 123,
-      // Missing 'type' and 'features' for GeoJSON, not an array of objects
-    };
-    const result = getDataResponse(malformedObjectInput);
-    expect(result.data).toEqual([]);
-    expect(result.features).toEqual([]);
-    expect(result.errors).toEqual(['Unrecognized or invalid input format.']);
-  });
-
-  it('should return empty arrays for null input', () => {
-    const nullInput = null;
-    const result = getDataResponse(nullInput);
-    expect(result.data).toEqual([]);
-    expect(result.features).toEqual([]);
-    expect(result.errors).toEqual([]);
-  });
-
-  it('should return empty arrays for undefined input', () => {
-    const undefinedInput = undefined;
-    const result = getDataResponse(undefinedInput);
-    expect(result.data).toEqual([]);
-    expect(result.features).toEqual([]);
-    expect(result.errors).toEqual([]);
-  });
-
-  it('should return empty arrays for an empty GeoJSON FeatureCollection', () => {
-    const emptyGeoJson = { type: 'FeatureCollection', features: [] };
-    const result = getDataResponse(emptyGeoJson);
-    expect(result.data).toEqual(emptyGeoJson);
-    expect(result.features).toEqual([]);
-    expect(result.errors).toEqual([]);
-  });
-
-  it('should return empty arrays for an empty JSON array', () => {
-    const emptyJsonArray: any[] = [];
-    const result = getDataResponse(emptyJsonArray);
-    expect(result.data).toEqual([]);
-    expect(result.features).toEqual([]);
-    expect(result.errors).toEqual([]);
-  });
+  }, 6000);
 });

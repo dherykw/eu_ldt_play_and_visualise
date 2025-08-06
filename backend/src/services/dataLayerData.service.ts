@@ -6,14 +6,14 @@ import { SecurityType } from '../types/dataSource.types.js';
 import { BaseAuthProvider } from '../providers/auth-base.provider.js';
 
 interface DataLayerWithAssociations extends DataLayer {
-  DataSource: DataSource & {
+  datasource: DataSource & {
     SourceConfiguration: SourceConfiguration;
     SecurityConfiguration: SecurityConfiguration;
   };
 }
 
 export interface GetDataFromAPIResult {
-  data: Record<string, unknown> | unknown[] | null;
+  data: unknown | null;
   errors: string[];
 }
 
@@ -43,11 +43,6 @@ export interface IGetDataFromAPI {
   ): Promise<GetDataFromAPIResult>;
 }
 
-/**
- * Obtains authentication headers based on the SecurityConfiguration.
- * @param securityConfig The SecurityConfiguration object from DataLayer.DataSource.
- * @returns An object containing the necessary HTTP headers for authentication and a list of errors.
- */
 export async function getAPIAuthInfo(
   securityConfig: SecurityConfiguration
 ): Promise<GetAPIAuthInfoResult> {
@@ -126,13 +121,6 @@ export async function getAPIAuthInfo(
   return { headers, errors };
 }
 
-/**
- * Fetches DataLayer details by dataLayerId, and its associated DataSource,
- * SourceConfiguration, and SecurityConfiguration records from the database.
- * @param dataLayerId The UUID of the data layer.
- * @returns A DataLayer object including DataSource details, which will contain
- *          nested SourceConfiguration and SecurityConfiguration objects.
- */
 export async function getDataFromDB(
   dataLayerId: string
 ): Promise<GetDataFromDBResult> {
@@ -141,7 +129,7 @@ export async function getDataFromDB(
       include: [
         {
           model: DataSource,
-          as: 'DataSource',
+          as: 'datasource',
           include: [
             {
               model: SourceConfiguration,
@@ -174,14 +162,6 @@ export async function getDataFromDB(
   }
 }
 
-/**
- * Constructs the external API URL and combines static headers with dynamically
- * obtained authentication headers based on the SourceConfiguration.
- * This function is purely deterministic.
- * @param sourceConfig The SourceConfiguration object from DataLayer.DataSource.
- * @param authHeaders Optional authentication headers.
- * @returns An object containing the constructed URL and combined headers.
- */
 export function getUrlData(
   sourceConfig: SourceConfiguration,
   authHeaders?: Record<string, string>
@@ -192,19 +172,13 @@ export function getUrlData(
   return { url, headers };
 }
 
-/**
- * Makes an HTTP request to the external API using the generated URL and headers.
- * @param url The URL to fetch data from.
- * @param headers The headers to include in the request.
- * @returns The parsed JSON response and a list of errors.
- */
 export async function getDataFromAPI(
   url: string,
   headers: Record<string, string>,
   timeout: number = 10000
 ): Promise<GetDataFromAPIResult> {
   const errors: string[] = [];
-  let data: Record<string, unknown> | unknown[] | null = null;
+  let data: unknown | null = null;
 
   try {
     const response = await fetch(url, {
@@ -246,132 +220,6 @@ export async function getDataFromAPI(
   return { data, errors };
 }
 
-/**
- * Checks if the input data is a valid GeoJSON FeatureCollection.
- * @param inputData The data to check.
- * @returns True if the data is a valid GeoJSON FeatureCollection, false otherwise.
- */
-export function isGeoJSONFeatureCollection(inputData: unknown): boolean {
-  return (
-    typeof inputData === 'object' &&
-    inputData !== null &&
-    'type' in inputData &&
-    (inputData as any).type === 'FeatureCollection' &&
-    'features' in inputData &&
-    Array.isArray((inputData as any).features)
-  );
-}
-
-/**
- * Checks if the input data is a valid JSON array of objects.
- * @param inputData The data to check.
- * @returns True if the data is a valid JSON array of objects, false otherwise.
- */
-export function isJsonArrayOfObjects(inputData: unknown): boolean {
-  return (
-    Array.isArray(inputData) &&
-    inputData.every((item: any) => typeof item === 'object' && item !== null)
-  );
-}
-
-/**
- * Extracts a name from a GeoJSON feature.
- * Prioritizes 'name' property, then 'id', otherwise returns null.
- * @param feature The GeoJSON feature.
- * @returns The extracted name or null if not found.
- */
-export function getFeatureName(feature: any): string | null {
-  if (
-    feature &&
-    feature.properties &&
-    typeof feature.properties.name === 'string'
-  ) {
-    return feature.properties.name;
-  }
-  if (feature && typeof feature.id === 'string') {
-    return feature.id;
-  }
-  return null;
-}
-
-/**
- * Processes GeoJSON features, extracting names and identifying malformed features.
- * @param featureCollection The GeoJSON FeatureCollection.
- * @param features The array to push extracted feature names into.
- * @param errors The array to push error messages into.
- */
-export interface ProcessGeoJSONFeaturesResult {
-  features: string[];
-  errors: string[];
-}
-
-function processGeoJSONFeatures(featureCollection: {
-  features: any[];
-}): ProcessGeoJSONFeaturesResult {
-  const features: string[] = [];
-  const errors: string[] = [];
-
-  featureCollection.features.forEach((feature, index) => {
-    if (feature && typeof feature === 'object') {
-      if (
-        !('properties' in feature) ||
-        typeof feature.properties !== 'object' ||
-        feature.properties === null
-      ) {
-        errors.push(
-          `Malformed GeoJSON feature (missing or invalid properties) at index ${index}.`
-        );
-      }
-
-      const featureName = getFeatureName(feature);
-      if (featureName) {
-        features.push(featureName);
-      } else {
-        errors.push(
-          `Could not extract name from GeoJSON feature at index ${index}.`
-        );
-      }
-    } else {
-      errors.push(
-        `Malformed GeoJSON feature (not an object) at index ${index}.`
-      );
-    }
-  });
-  return { features, errors };
-}
-
-/**
- * Transforms raw data into a standardized format, handling both GeoJSON and non-GeoJSON inputs.
- * @param inputData The raw data received from the external API.
- * @returns An object containing the transformed data, extracted features, and any errors encountered.
- */
-export function getDataResponse(inputData: unknown): {
-  data: Record<string, unknown> | Record<string, unknown>[];
-  features: string[];
-  errors: string[];
-} {
-  let data: Record<string, unknown> | Record<string, unknown>[] = [];
-  const features: string[] = [];
-  const errors: string[] = [];
-
-  if (isGeoJSONFeatureCollection(inputData)) {
-    data = inputData as Record<string, unknown>;
-    const { features: extractedFeatures, errors: extractedErrors } =
-      processGeoJSONFeatures(inputData as { features: any[] });
-    features.push(...extractedFeatures);
-    errors.push(...extractedErrors);
-  } else if (isJsonArrayOfObjects(inputData)) {
-    data = inputData as Record<string, unknown>[];
-  } else if (inputData === null || typeof inputData === 'undefined') {
-    data = [];
-  } else {
-    errors.push('Unrecognized or invalid input format.');
-    data = [];
-  }
-
-  return { data, features, errors };
-}
-
 export const fetchDataLayerData = async (
   dataLayerId: string,
   dependencies: {
@@ -380,77 +228,54 @@ export const fetchDataLayerData = async (
     getDataFromAPI: IGetDataFromAPI;
   }
 ): Promise<{
-  data: Record<string, unknown>[];
+  data: unknown | null;
   features: string[];
   errors: string[];
 }> => {
   const {
-    getDataFromDB: injectedGetDataFromDB,
-    getAPIAuthInfo: injectedGetAPIAuthInfo,
-    getDataFromAPI: injectedGetDataFromAPI,
+    getDataFromDB: getDataFromDBImpl,
+    getAPIAuthInfo: getAPIAuthInfoImpl,
+    getDataFromAPI: getDataFromAPIImpl,
   } = dependencies;
   const allErrors: string[] = [];
-  let data: Record<string, unknown>[] = [];
-  let features: string[] = [];
+  let data: unknown | null = null;
+  const features: string[] = [];
 
   try {
     const { dataLayer: dataLayerWithConfigs, error: dbError } =
-      await injectedGetDataFromDB(dataLayerId);
+      await getDataFromDBImpl(dataLayerId);
 
     if (dbError) {
       allErrors.push(dbError.message);
-      return { data: [], features: [], errors: allErrors };
+      return { data: null, features: [], errors: allErrors };
     }
 
-    if (!dataLayerWithConfigs || !dataLayerWithConfigs.DataSource) {
-      allErrors.push(
-        `DataLayer with ID ${dataLayerId} has no associated DataSource.`
-      );
-      return { data: [], features: [], errors: allErrors };
+    if (!dataLayerWithConfigs || !dataLayerWithConfigs.datasource) {
+      const errorMessage = `DataLayer with ID ${dataLayerId} has no associated DataSource.`;
+      allErrors.push(errorMessage);
+      return { data: null, features: [], errors: allErrors };
     }
 
-    // Proceed with API authentication and data fetching
     const { headers: authHeaders, errors: authErrors } =
-      await injectedGetAPIAuthInfo(
-        dataLayerWithConfigs.DataSource.SecurityConfiguration
+      await getAPIAuthInfoImpl(
+        dataLayerWithConfigs.datasource.SecurityConfiguration
       );
     allErrors.push(...authErrors);
+
     const { url, headers } = getUrlData(
-      dataLayerWithConfigs.DataSource.SourceConfiguration,
+      dataLayerWithConfigs.datasource.SourceConfiguration,
       authHeaders
     );
-
-    const { data: geoJson, errors: apiErrors } = await injectedGetDataFromAPI(
+    const { data: apiData, errors: apiErrors } = await getDataFromAPIImpl(
       url,
       headers
     );
     allErrors.push(...apiErrors);
 
-    // Only attempt to get data response if geoJson is not null and there are no critical API errors
-    if (geoJson && apiErrors.length === 0) {
-      const {
-        data: transformedData,
-        features: transformedFeatures,
-        errors: responseErrors,
-      } = getDataResponse(geoJson);
-
-      if (Array.isArray(transformedData)) {
-        data = transformedData;
-      } else if (transformedData !== null) {
-        data = [transformedData];
-      } else {
-        data = [];
-      }
-      features = transformedFeatures;
-      allErrors.push(...responseErrors);
-    } else {
-      data = [];
-      features = [];
-    }
+    data = apiData;
   } catch (error: any) {
-    allErrors.push(
-      `An unexpected error occurred in fetchDataLayerData: ${error.message}`
-    );
+    const errorMessage = `An unexpected error occurred in fetchDataLayerData: ${error.message}`;
+    allErrors.push(errorMessage);
   }
 
   return { data, features, errors: allErrors };

@@ -13,6 +13,8 @@ vi.mock('../../../src/models/base.model.js', () => {
     static belongsToMany() {}
 
     static hasMany() {}
+
+    static hasOne() {}
   }
   return {
     BaseModel: MockBaseModel,
@@ -27,6 +29,7 @@ describe('DataSource Model', () => {
   const initSpy = vi.spyOn(DataSource, 'init');
   const belongsToManySpy = vi.spyOn(DataSource, 'belongsToMany');
   const hasManySpy = vi.spyOn(DataSource, 'hasMany');
+  const hasOneSpy = vi.spyOn(DataSource, 'hasOne');
 
   afterEach(() => {
     vi.clearAllMocks();
@@ -65,6 +68,8 @@ describe('DataSource Model', () => {
       const mockModels = {
         Municipality: 'MockMunicipalityModel',
         DataLayer: 'MockDataLayerModel',
+        SourceConfiguration: 'MockSourceConfigurationModel',
+        SecurityConfiguration: 'MockSecurityConfigurationModel',
       };
 
       DataSource.associate(mockModels);
@@ -81,6 +86,16 @@ describe('DataSource Model', () => {
       expect(hasManySpy).toHaveBeenCalledWith(mockModels.DataLayer, {
         foreignKey: 'datasource_id',
         sourceKey: 'id',
+      });
+
+      expect(hasOneSpy).toHaveBeenCalledTimes(2);
+      expect(hasOneSpy).toHaveBeenCalledWith(mockModels.SourceConfiguration, {
+        foreignKey: 'datasource_id',
+        as: 'SourceConfiguration',
+      });
+      expect(hasOneSpy).toHaveBeenCalledWith(mockModels.SecurityConfiguration, {
+        foreignKey: 'datasource_id',
+        as: 'SecurityConfiguration',
       });
     });
   });

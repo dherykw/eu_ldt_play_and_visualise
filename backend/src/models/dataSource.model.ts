@@ -54,5 +54,13 @@ export class DataSource extends BaseModel<
       foreignKey: 'datasource_id',
       sourceKey: 'id',
     });
+    DataSource.hasOne(models.SourceConfiguration, {
+      foreignKey: 'datasource_id',
+      as: 'SourceConfiguration',
+    });
+    DataSource.hasOne(models.SecurityConfiguration, {
+      foreignKey: 'datasource_id',
+      as: 'SecurityConfiguration',
+    });
   }
 }

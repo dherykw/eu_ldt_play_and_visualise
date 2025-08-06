@@ -380,7 +380,9 @@ describe('getDataFromAPI', () => {
     const result: GetDataFromAPIResult = await getDataFromAPI(url, headers);
 
     expect(result.data).toBeNull();
-    expect(result.errors).toContain('HTTP error! Status: 404 - Not Found');
+    expect(result.errors[0]).toContain(
+      'HTTP error from test.com. Status: 404 - Not Found'
+    );
   });
 
   it('should return an error for HTTP 500 Internal Server Error', async () => {
@@ -395,8 +397,8 @@ describe('getDataFromAPI', () => {
     const result: GetDataFromAPIResult = await getDataFromAPI(url, headers);
 
     expect(result.data).toBeNull();
-    expect(result.errors).toContain(
-      'HTTP error! Status: 500 - Internal Server Error'
+    expect(result.errors[0]).toContain(
+      'HTTP error from test.com. Status: 500 - Internal Server Error'
     );
   });
 
@@ -413,7 +415,9 @@ describe('getDataFromAPI', () => {
     const result: GetDataFromAPIResult = await getDataFromAPI(url, headers);
 
     expect(result.data).toBeNull();
-    expect(result.errors).toContain('Malformed JSON response: invalid json');
+    expect(result.errors[0]).toContain(
+      'Malformed JSON response from test.com: invalid json'
+    );
   });
 
   it('should handle request timeout', async () => {
@@ -449,8 +453,8 @@ describe('getDataFromAPI', () => {
     );
 
     expect(result.data).toBeNull();
-    expect(result.errors[0]).toMatch(
-      `Request timed out after ${timeout / 1000} seconds`
+    expect(result.errors[0]).toContain(
+      `Request to test.com timed out after ${timeout / 1000} seconds`
     );
   }, 6000);
 });

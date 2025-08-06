@@ -189,7 +189,7 @@ export async function getDataFromAPI(
 
     if (!response.ok) {
       errors.push(
-        `HTTP error! Status: ${response.status} - ${response.statusText}`
+        `HTTP error from ${new URL(url).host}. Status: ${response.status} - ${response.statusText}`
       );
       return { data, errors };
     }
@@ -197,22 +197,26 @@ export async function getDataFromAPI(
     try {
       data = await response.json();
     } catch (jsonError: any) {
-      errors.push(`Malformed JSON response: ${jsonError.message}`);
+      errors.push(
+        `Malformed JSON response from ${new URL(url).host}: ${jsonError.message}`
+      );
       return { data: null, errors };
     }
   } catch (error: any) {
     if (error.name === 'AbortError') {
       errors.push(
-        `Request timed out after ${timeout / 1000} seconds: ${error.message}`
+        `Request to ${new URL(url).host} timed out after ${timeout / 1000} seconds: ${error.message}`
       );
     } else if (
       error.name === 'TypeError' &&
       error.message.includes('network')
     ) {
-      errors.push(`Network error during API call: ${error.message}`);
+      errors.push(
+        `Network error during API call to ${new URL(url).host}: ${error.message}`
+      );
     } else {
       errors.push(
-        `An unexpected error occurred during API call: ${error.message}`
+        `An error occurred during API call to ${new URL(url).host}: ${error.message}`
       );
     }
   }

@@ -1,0 +1,76 @@
+import { ConfigurationModel } from '../../../../src/models/dataLayers.model';
+import getBarDiagramData from '../../../../src/pages/Plots/plots.utils';
+
+describe('getBarDiagramData', () => {
+  it('should work with column category values', () => {
+    const mockConfiguration: ConfigurationModel = {
+      title: 'Plot Test Title',
+      categories: 'Month',
+      values: '[2024, 2025]',
+    };
+
+    const mockData = [
+      { Month: 'January', 2024: 1200, 2025: 1253 },
+      { Month: 'February', 2024: 1213, 2025: 1400 },
+      { Month: 'March', 2024: 1004, 2025: 1700 },
+    ];
+    const response = getBarDiagramData(mockConfiguration, mockData);
+    const expectedResponse = [
+      {
+        type: 'bar',
+        name: '2024',
+        x: ['January', 'February', 'March'],
+        y: [1200, 1213, 1004],
+        marker: {
+          color: expect.any(String),
+        },
+      },
+      {
+        type: 'bar',
+        name: '2025',
+        x: ['January', 'February', 'March'],
+        y: [1253, 1400, 1700],
+        marker: {
+          color: expect.any(String),
+        },
+      },
+    ];
+    expect(response?.title).toBe(mockConfiguration.title);
+    expect(response?.data).toEqual(expectedResponse);
+  });
+  it('should work with column category names', () => {
+    const mockConfiguration: ConfigurationModel = {
+      title: 'Plot Men/Women Average per City',
+      values: '["Men", "Women"]',
+      legend: 'City',
+    };
+
+    const mockData = [
+      { City: 'Tokio', Men: 153, Women: 185, Total: 338 },
+      { City: 'Murcia', Men: 167, Women: 161, Total: 328 },
+    ];
+    const response = getBarDiagramData(mockConfiguration, mockData);
+    const expectedResponse = [
+      {
+        type: 'bar',
+        name: 'Tokio',
+        x: ['Men', 'Women'],
+        y: [153, 185],
+        marker: {
+          color: expect.any(String),
+        },
+      },
+      {
+        type: 'bar',
+        name: 'Murcia',
+        x: ['Men', 'Women'],
+        y: [167, 161],
+        marker: {
+          color: expect.any(String),
+        },
+      },
+    ];
+    expect(response?.title).toBe(mockConfiguration.title);
+    expect(response?.data).toEqual(expectedResponse);
+  });
+});

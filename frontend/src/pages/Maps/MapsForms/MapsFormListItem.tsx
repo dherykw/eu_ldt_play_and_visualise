@@ -2,14 +2,18 @@ import { Accordion, AccordionSummary, Box, Typography } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
+import { FieldArrayWithId } from 'react-hook-form';
 import MapsFormItem from './MapsFormItem';
 import '../../../assets/styles/components.scss';
-import { MapLayersPlots } from '../../../models/maps.model';
+import { MapsFormData } from '../../../models/maps.model';
 
+type ItemsType =
+  | FieldArrayWithId<MapsFormData, 'layers', 'rhfId'>[]
+  | FieldArrayWithId<MapsFormData, 'plots', 'id'>[];
 interface MapsFormListItemProps {
   title: string;
   titleButton: string;
-  items: MapLayersPlots[];
+  items: ItemsType;
   expanded: boolean;
   onToggle: () => void;
   onAdd?: () => void;
@@ -103,9 +107,18 @@ function MapsFormListItem({
       <Box sx={{ borderRadius: 2, backgroundColor: '#f9f9f9', padding: 1 }}>
         {form && <Box sx={{ mb: 2 }}>{form}</Box>}
         <Box>
-          {items.map((item) => (
-            <MapsFormItem key={item.id} name={item.configuration.name} />
-          ))}
+          {items.map((item) => {
+            const key = 'rhfId' in item ? item.rhfId : item.id;
+            return (
+              <MapsFormItem
+                key={key}
+                name={item.configuration.name}
+                type={item.configuration.type}
+                color={item.configuration.color}
+                visibility={item.configuration.visibility}
+              />
+            );
+          })}
         </Box>
       </Box>
     </Accordion>

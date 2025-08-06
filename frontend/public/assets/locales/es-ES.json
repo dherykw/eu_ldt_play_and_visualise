@@ -216,7 +216,11 @@
         "style": "Estilo",
         "layers": "Capas",
         "plots": "Parcela",
-        "dataLayers": "Capas de datos"
+        "dataLayers": "Capas de datos",
+        "type": "Tipo",
+        "color": "Color",
+        "opacity": "Opacidad",
+        "visibility": "Visible"
       },
       "placeholders": {
         "name": "Ingrese el nombre del mapa",
@@ -226,7 +230,9 @@
         "style": "Seleccione el estilo",
         "layers": "Seleccione las capas",
         "plots": "Seleccione la parcela",
-        "dataLayers": "Seleccione la capa de dato"
+        "dataLayers": "Seleccione la capa de dato",
+        "type": "Seleccione el tipo",
+        "color": "Ingrese el color"
       },
       "confirmation": {
         "mapsModified": "El mapa ha sido modificado. ¿Desea guardar los cambios?"
@@ -238,7 +244,13 @@
       },
       "buttons": {
         "layer": "Añadir Capa",
-        "plot": "Añadir Parcela"
+        "plot": "Añadir Gráfico"
+      },
+      "layers": {
+        "types": {
+          "circle": "Círculo",
+          "line": "Línea"
+        }
       }
     }
   },
@@ -324,6 +336,5 @@
       "returnToLogin": "Volver a la página de inicio de sesión"
     },
     "errorCode" : "Código de Error: "
-
   }
 }

@@ -14,7 +14,7 @@ import { useBreadcrumb } from '../../context/BreadcrumbContext';
 import { BREADCRUMBS } from '../../config/routes.const';
 import useList from '../../hooks/useList';
 import useMutate from '../../hooks/useMutate';
-import { MapsFormData, MapsModel as DSModel, MapLayersPlots } from '../../models/maps.model';
+import { MapsFormData, MapsModel as DSModel, MapLayer, MapPlot } from '../../models/maps.model';
 import SearchFilter from '../../crud/SearchFilter';
 import DataList from './MapsList';
 import MunMutations from './MapsMutations';
@@ -40,8 +40,8 @@ interface MapGridItem {
   scope?: string;
   style_url?: string;
   imageUrl?: string;
-  layers?: MapLayersPlots[];
-  plots?: MapLayersPlots[];
+  layers?: MapLayer[];
+  plots?: MapPlot[];
 }
 
 type DSState = CrudState<DSModel, MapsFormData>;

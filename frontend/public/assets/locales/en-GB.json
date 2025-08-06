@@ -216,7 +216,11 @@
         "style": "Style",
         "layers": "Layers",
         "plots": "Plot",
-        "dataLayers": "DataLayers"
+        "dataLayers": "DataLayers",
+        "type": "Type",
+        "color": "Color",
+        "opacity": "Opacity",
+        "visibility": "Visible"
       },
       "placeholders": {
         "name": "Enter the map name",
@@ -226,7 +230,9 @@
         "style": "Select the style",
         "layers": "Select the layers",
         "plots": "Select the plot",
-        "dataLayers": "Select the datalayer"
+        "dataLayers": "Select the datalayer",
+        "type": "Type",
+        "color": "Color"
       },
       "confirmation": {
         "mapsModified": "The map has been modified. Do you want to save the changes?"
@@ -239,6 +245,12 @@
       "buttons": {
         "layer": "Add Layer",
         "plot": "Add Plot"
+      },
+      "layers": {
+        "types": {
+          "circle": "Circle",
+          "line": "Line"
+        }
       }
     }
   },

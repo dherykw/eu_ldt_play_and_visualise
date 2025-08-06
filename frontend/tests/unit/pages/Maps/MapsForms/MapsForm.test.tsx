@@ -6,7 +6,8 @@ import {
   MapsFormData,
   MapScope,
   MapStyle,
-  MapLayersPlots,
+  LayerType,
+  PlotType,
 } from '../../../../../src/models/maps.model';
 import MapsForm from '../../../../../src/pages/Maps/MapsForms/MapsForm';
 import MapsFormGeneral from '../../../../../src/pages/Maps/MapsForms/MapsFormGeneral';
@@ -18,9 +19,13 @@ jest.mock('react-hook-form', () => ({
   useForm: jest.fn(),
   useWatch: jest.fn(),
   SubmitHandler: jest.fn(),
+  useFieldArray: jest.fn(() => ({
+    fields: [],
+    append: jest.fn(),
+    remove: jest.fn(),
+  })),
 }));
 
-// Mock ApiServiceContext
 jest.mock('../../../../../src/context/ApiServiceContext', () => ({
   ApiServiceContext: {
     Consumer: ({ children }: { children: (apiService: unknown) => React.ReactNode }) => {
@@ -31,12 +36,10 @@ jest.mock('../../../../../src/context/ApiServiceContext', () => ({
   },
 }));
 
-// Mock useValidateUnique
 jest.mock('../../../../../src/hooks/useValidateUnique', () => ({
   useValidateUnique: jest.fn(),
 }));
 
-// Mock child components
 jest.mock('../../../../../src/pages/Maps/MapsForms/MapsFormGeneral', () => ({
   __esModule: true,
   default: jest.fn(() => <div data-testid="maps-form-general" />),
@@ -49,7 +52,7 @@ jest.mock('../../../../../src/pages/Maps/MapsForms/MapsFormVisualization', () =>
   __esModule: true,
   default: jest.fn(() => <div data-testid="maps-form-visualization" />),
 }));
-jest.mock('../../../../../src/pages/Maps/MapsForms/MapsFormLayer', () => ({
+jest.mock('../../../../../src/pages/Maps/MapsForms/layers/MapsFormLayer', () => ({
   __esModule: true,
   default: jest.fn(() => <div data-testid="maps-form-layer" />),
 }));
@@ -113,8 +116,29 @@ describe('MapsForm', () => {
       description: 'A test description',
       scope: 'PUBLIC' as MapScope,
       style_url: 'streets' as MapStyle,
-      layers: [{ id: 'layer1', configuration: {} }] as MapLayersPlots[],
-      plots: [{ id: 'plot1', configuration: {} }] as MapLayersPlots[],
+      layers: [
+        {
+          id: 'layer1',
+          configuration: {
+            name: 'Layer 1',
+            color: '#FFF',
+            visibility: true,
+            type: 'circle' as LayerType,
+            opacity: 1,
+          },
+        },
+      ],
+      plots: [
+        {
+          id: 'plot1',
+          configuration: {
+            name: 'Plot 1',
+            color: '#000',
+            visibility: true,
+            type: 'bar' as PlotType,
+          },
+        },
+      ],
     };
 
     render(

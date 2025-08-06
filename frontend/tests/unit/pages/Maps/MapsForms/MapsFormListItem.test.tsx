@@ -1,14 +1,15 @@
 import { render, screen, fireEvent } from '@testing-library/react';
 import MapsFormListItem from '../../../../../src/pages/Maps/MapsForms/MapsFormListItem';
+import { LayerType, PlotType } from '../../../../../src/models/maps.model';
 
 jest.mock('../../../../../src/pages/Maps/MapsForms/MapsFormItem', () => ({
   __esModule: true,
-  default: jest.fn(({ name }) => <div data-testid={`maps-form-item-${name}`}>{name}</div>),
+  default: jest.fn(({ name }) => <div>{name}</div>),
 }));
 
 jest.mock('@mui/icons-material/MoreVert', () => ({
   __esModule: true,
-  default: () => <div data-testid="MoreVertIcon" />,
+  default: () => <div aria-label="Options" />,
 }));
 
 describe('MapsFormListItem', () => {
@@ -57,7 +58,7 @@ describe('MapsFormListItem', () => {
       />,
     );
     expect(screen.getByText('Add New')).toBeInTheDocument();
-    expect(screen.getByTestId('MoreVertIcon')).toBeInTheDocument();
+    expect(screen.getByLabelText('Options')).toBeInTheDocument();
   });
 
   it('should not render the add button and menu icon when expanded is false', () => {
@@ -74,7 +75,7 @@ describe('MapsFormListItem', () => {
       />,
     );
     expect(screen.queryByText('Add New')).not.toBeInTheDocument();
-    expect(screen.queryByTestId('MoreVertIcon')).not.toBeInTheDocument();
+    expect(screen.queryByLabelText('Options')).not.toBeInTheDocument();
   });
 
   it('should call onToggle when the accordion summary is clicked', () => {
@@ -124,7 +125,7 @@ describe('MapsFormListItem', () => {
         form={defaultProps.form}
       />,
     );
-    fireEvent.click(screen.getByTestId('MoreVertIcon'));
+    fireEvent.click(screen.getByLabelText('Options'));
     expect(defaultProps.onMenuClick).toHaveBeenCalledTimes(1);
   });
 
@@ -158,14 +159,34 @@ describe('MapsFormListItem', () => {
         form={defaultProps.form}
       />,
     );
-    fireEvent.click(screen.getByTestId('MoreVertIcon'));
+    fireEvent.click(screen.getByLabelText('Options'));
     expect(defaultProps.onToggle).not.toHaveBeenCalled();
   });
 
   it('should render MapsFormItem components based on the items prop', () => {
     const items = [
-      { id: 'item1', configuration: { name: 'type1' } },
-      { id: 'item2', configuration: { name: 'type2' } },
+      {
+        id: 'item1',
+        rhfId: 'rhfId1',
+        configuration: {
+          name: 'type1',
+          type: 'circle' as LayerType,
+          color: '#FF0000',
+          opacity: 1,
+          visibility: true,
+        },
+      },
+      {
+        id: 'item2',
+        rhfId: 'rhfId2',
+        configuration: {
+          name: 'type2',
+          type: 'line' as LayerType,
+          color: '#0000FF',
+          opacity: 0.5,
+          visibility: false,
+        },
+      },
     ];
     render(
       <MapsFormListItem
@@ -179,8 +200,47 @@ describe('MapsFormListItem', () => {
         form={defaultProps.form}
       />,
     );
-    expect(screen.getByTestId('maps-form-item-type1')).toBeInTheDocument();
-    expect(screen.getByTestId('maps-form-item-type2')).toBeInTheDocument();
+    expect(screen.getByText('type1')).toBeInTheDocument();
+    expect(screen.getByText('type2')).toBeInTheDocument();
+  });
+
+  it('should render MapsFormItem components based on the plots prop', () => {
+    const items = [
+      {
+        id: 'plot1',
+        rhfId: 'rhfIdPlot1',
+        configuration: {
+          name: 'plot1',
+          type: 'bar' as PlotType,
+          color: '#FF0000',
+          visibility: true,
+        },
+      },
+      {
+        id: 'plot2',
+        rhfId: 'rhfIdPlot2',
+        configuration: {
+          name: 'plot2',
+          type: 'bar' as PlotType,
+          color: '#00FF00',
+          visibility: false,
+        },
+      },
+    ];
+    render(
+      <MapsFormListItem
+        title={defaultProps.title}
+        titleButton={defaultProps.titleButton}
+        items={items}
+        expanded={defaultProps.expanded}
+        onToggle={defaultProps.onToggle}
+        onAdd={defaultProps.onAdd}
+        onMenuClick={defaultProps.onMenuClick}
+        form={defaultProps.form}
+      />,
+    );
+    expect(screen.getByText('plot1')).toBeInTheDocument();
+    expect(screen.getByText('plot2')).toBeInTheDocument();
   });
 
   it('should render the form content when provided', () => {
@@ -244,6 +304,6 @@ describe('MapsFormListItem', () => {
         form={defaultProps.form}
       />,
     );
-    expect(() => fireEvent.click(screen.getByTestId('MoreVertIcon'))).not.toThrow();
+    expect(() => fireEvent.click(screen.getByLabelText('Options'))).not.toThrow();
   });
 });

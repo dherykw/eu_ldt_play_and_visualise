@@ -10,7 +10,7 @@
   "maps": {
     "datalayers": "Datenschichten",
     "maps_visualisation": "Visualisierung der Karten",
-    "plots": "Grundstücke"
+    "plots": "Grafiken"
   },
   "domains": {
     "dataSources": {
@@ -216,7 +216,11 @@
         "style": "Stil",
         "layers": "Ebenen",
         "plots": "Parzelle",
-        "dataLayers": "Datenschichten"
+        "dataLayers": "Datenschichten",
+        "type": "Typ",
+        "color": "Farbe",
+        "opacity": "Deckkraft",
+        "visibility": "Sichtbar"
       },
       "placeholders": {
         "name": "Geben Sie den Kartennamen ein",
@@ -226,7 +230,9 @@
         "style": "Wählen Sie den Stil",
         "layers": "Wählen Sie die Ebenen",
         "plots": "Wählen Sie die Parzelle",
-        "dataLayers": "Wählen Sie die Datenschicht"
+        "dataLayers": "Wählen Sie die Datenschicht",
+        "type": "Wählen Sie den Typ",
+        "color": "Geben Sie die Farbe ein"
       },
       "confirmation": {
         "mapsModified": "Die Karte wurde geändert. Möchten Sie die Änderungen speichern?"
@@ -239,6 +245,12 @@
       "buttons": {
         "layer": "Ebene Hinzufügen",
         "plot": "Plot Hinzufügen"
+      },
+      "layers": {
+        "types": {
+          "circle": "Kreis",
+          "line": "Linie"
+        }
       }
     }
   },

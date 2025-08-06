@@ -1,12 +1,12 @@
 import { Box } from '@mui/material';
 import React from 'react';
-import { Control } from 'react-hook-form';
+import { Control, FieldArrayWithId } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import '../../../assets/styles/components.scss';
-import { FormMapComponentRenderProps } from '../../../components/Forms/FormManager';
 import { MapsFormData } from '../../../models/maps.model';
 import MapsFormListItem from './MapsFormListItem';
 import MapsFormMap from './MapsFormMap';
+import { FormMapComponentRenderProps } from './MapsFormManager';
 
 interface MapsFormGeneralProps {
   control: Control<MapsFormData>;
@@ -17,8 +17,8 @@ interface MapsFormGeneralProps {
   onAddPlot: () => void;
   layerForm?: React.ReactNode;
   plotForm?: React.ReactNode;
-  layers: MapsFormData['layers'];
-  plots: MapsFormData['plots'];
+  layers: FieldArrayWithId<MapsFormData, 'layers', 'rhfId'>[];
+  plots: FieldArrayWithId<MapsFormData, 'plots', 'id'>[];
 }
 
 function MapsFormGeneral({

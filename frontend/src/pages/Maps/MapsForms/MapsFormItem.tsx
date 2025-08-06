@@ -1,4 +1,5 @@
 import { Box, IconButton, Typography, Tooltip } from '@mui/material';
+import VisibilityIcon from '@mui/icons-material/Visibility';
 import VisibilityOffIcon from '@mui/icons-material/VisibilityOff';
 import ZoomOutMapIcon from '@mui/icons-material/ZoomOutMap';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
@@ -10,6 +11,7 @@ export interface MapsFormItemProps {
   onZoom?: () => void;
   onToggleVisibility?: () => void;
   onMenuClick?: () => void;
+  visibility?: boolean;
 }
 
 function MapsFormItem({
@@ -19,6 +21,7 @@ function MapsFormItem({
   onZoom,
   onToggleVisibility,
   onMenuClick,
+  visibility = true,
 }: MapsFormItemProps): React.ReactElement {
   return (
     <Box
@@ -61,7 +64,11 @@ function MapsFormItem({
         </Tooltip>
         <Tooltip title="Toggle visibility">
           <IconButton size="small" onClick={onToggleVisibility}>
-            <VisibilityOffIcon fontSize="small" />
+            {visibility ? (
+              <VisibilityIcon fontSize="small" />
+            ) : (
+              <VisibilityOffIcon fontSize="small" />
+            )}
           </IconButton>
         </Tooltip>
         <Tooltip title="Options">
@@ -80,6 +87,7 @@ MapsFormItem.defaultProps = {
   onZoom: () => {},
   onToggleVisibility: () => {},
   onMenuClick: () => {},
+  visibility: true,
 };
 
 export default MapsFormItem;

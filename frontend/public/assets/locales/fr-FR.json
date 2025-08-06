@@ -10,7 +10,7 @@
   "maps": {
     "datalayers": "Couches de données",
     "maps_visualisation": "Visualisation de cartes",
-    "plots": "Parcelles"
+    "plots": "Graphiques"
   },
   "domains": {
     "dataSources": {
@@ -216,7 +216,11 @@
         "style": "Style",
         "layers": "Couches",
         "plots": "Parcelle",
-        "dataLayers": "Couches de Connées"
+        "dataLayers": "Couches de Connées",
+        "type": "Type",
+        "color": "Couleur",
+        "opacity": "Opacité",
+        "visibility": "Visible"
       },
       "placeholders": {
         "name": "Entrez le nom de la carte",
@@ -226,7 +230,9 @@
         "style": "Sélectionner le style",
         "layers": "Sélectionnez les couches",
         "plots": "Sélectionnez la parcelle",
-        "dataLayers": "Sélectionnez les couche de connées"
+        "dataLayers": "Sélectionnez les couche de connées",
+        "type": "Sélectionnez le type",
+        "color": "Entrez la couleur"
       },
       "confirmation": {
         "mapsModified": "La carte a été modifiée. Voulez-vous enregistrer les modifications ?"
@@ -239,6 +245,12 @@
       "buttons": {
         "layer": "Ajouter Couche",
         "plot": "Ajouter Parcelle"
+      },
+      "layers": {
+        "types": {
+          "circle": "Cercle",
+          "line": "Ligne"
+        }
       }
     }
   },
@@ -324,6 +336,5 @@
       "returnToLogin": "Retourner à la page de connexion"
     },
     "errorCode" : "Code d'erreur: "
-
   }
 }

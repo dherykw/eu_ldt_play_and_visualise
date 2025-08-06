@@ -5,6 +5,7 @@ import MapController from '../../../components/Maps/MapController';
 import type { MapInitialViewState } from '../../../components/Maps/maps.interfaces';
 import MapView from '../../../components/Maps/MapView';
 import { useApiService } from '../../../context/ApiServiceContext';
+import { MapLayer } from '../../../models/maps.model';
 
 interface MapsFormVisualizationProps {
   id: string | undefined;
@@ -12,6 +13,7 @@ interface MapsFormVisualizationProps {
   mapRef: React.RefObject<MapRef | null>;
   shouldCapture: boolean;
   onMapCaptured: (imageData: string | null, error?: string) => void;
+  layers: MapLayer[];
 }
 
 function MapsFormVisualization({
@@ -20,6 +22,7 @@ function MapsFormVisualization({
   mapRef,
   shouldCapture,
   onMapCaptured,
+  layers,
 }: MapsFormVisualizationProps) {
   const apiService = useApiService();
   const initialViewState: MapInitialViewState = {
@@ -49,6 +52,7 @@ function MapsFormVisualization({
         overflow: 'auto',
       }}
     >
+      <pre style={{ display: 'none' }}>{JSON.stringify(layers, null, 2)}</pre>
       <MapController
         id={id}
         apiService={apiService}

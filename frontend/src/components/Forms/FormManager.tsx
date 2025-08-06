@@ -1,6 +1,3 @@
-import { Control, FieldValues } from 'react-hook-form';
-import { MapsFormData } from '../../models/maps.model';
-
 export interface FormManagerProps<TData, TInitData = Partial<TData>> {
   FormComponent: React.ComponentType<FormComponentRenderProps<TData>>;
   initialData?: TInitData | null;
@@ -18,19 +15,6 @@ export interface FormComponentRenderProps<TData> {
   isLoading: boolean;
   formTitle: string;
   onChange?: (formData: TData) => void;
-}
-
-export interface FormMapComponentRenderProps<TData extends FieldValues> {
-  control: Control<TData>;
-  validateName: (value: string) => Promise<boolean | string>;
-  expandedSections: Record<string, boolean>;
-  onToggleSection: (section: string) => void;
-  onAddLayer: () => void;
-  onAddPlot: () => void;
-  layerForm?: React.ReactNode;
-  plotForm?: React.ReactNode;
-  layers: MapsFormData['layers'];
-  plots: MapsFormData['plots'];
 }
 
 function FormManager<TData, TInitData = Partial<TData>>({

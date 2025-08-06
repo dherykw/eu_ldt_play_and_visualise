@@ -1,15 +1,15 @@
 import React, { useContext, useEffect, useRef, useState } from 'react';
-import { SubmitHandler, useForm, useWatch } from 'react-hook-form';
+import { SubmitHandler, useForm, useWatch, useFieldArray } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { MapRef } from 'react-map-gl/maplibre';
 import '../../../assets/styles/components.scss';
 import { FormComponentRenderProps } from '../../../components/Forms/FormManager';
 import { ApiServiceContext } from '../../../context/ApiServiceContext';
 import { useValidateUnique } from '../../../hooks/useValidateUnique';
-import { LayerFormData, MapLayersPlots, MapsFormData, MapsModel } from '../../../models/maps.model';
+import { LayerFormData, MapLayer, MapsFormData, MapsModel } from '../../../models/maps.model';
 import { IApiService } from '../../../services/api/IApiService';
 import MapsFormGeneral from './MapsFormGeneral';
-import MapsFormLayer from './MapsFormLayer';
+import MapsFormLayer from './layers/MapsFormLayer';
 import MapsFormLayout from './MapsFormLayout';
 import MapsFormPlot from './MapsFormPlot';
 import MapsFormToolbar from './MapsFormToolbar';
@@ -63,8 +63,6 @@ function MapsForm({
     handleSubmit,
     reset,
     watch,
-    setValue,
-    getValues,
     formState: { isSubmitting, dirtyFields },
   } = useForm<MapsFormData>({
     mode: 'onBlur',
@@ -92,8 +90,11 @@ function MapsForm({
     },
   });
 
-  const watchedLayers = watch('layers');
-  const watchedPlots = watch('plots');
+  const { fields: layerFields, append: appendLayer } = useFieldArray({
+    control,
+    name: 'layers',
+    keyName: 'rhfId',
+  });
 
   const validateName = async (value: string): Promise<boolean | string> => {
     try {
@@ -156,12 +157,11 @@ function MapsForm({
   }, [initialData, reset]);
 
   const handleActualLayerSubmit: SubmitHandler<LayerFormData> = async (layerData) => {
-    const newLayer: MapLayersPlots = {
+    const newLayer: MapLayer = {
       id: layerData.id || '',
-      configuration: { name: layerData.configuration.name },
+      configuration: layerData.configuration,
     };
-    const current = getValues('layers') ?? [];
-    setValue('layers', [...current, newLayer]);
+    appendLayer(newLayer);
     resetLayerForm();
     setShowLayerForm(false);
   };
@@ -186,7 +186,16 @@ function MapsForm({
       const imageData = await new Promise<string | null>((resolve, reject) => {
         capturePromiseRef.current = { resolve, reject };
       });
-      const updatedFormData = { ...formData };
+
+      const updatedFormData = {
+        ...formData,
+        layers: layerFields.map((layer) => {
+          const { rhfId, ...rest } = layer;
+          return rest as MapLayer;
+        }),
+        plots: [],
+      };
+
       if (imageData) {
         updatedFormData.map_image = imageData;
       }
@@ -208,8 +217,8 @@ function MapsForm({
       onAddPlot={() => setShowPlotForm(true)}
       layerForm={layerForm}
       plotForm={plotForm}
-      layers={watchedLayers}
-      plots={watchedPlots}
+      layers={layerFields}
+      plots={[]}
     />
   );
 
@@ -230,6 +239,7 @@ function MapsForm({
       mapRef={mapRef}
       shouldCapture={captureTrigger}
       onMapCaptured={handleMapCaptured}
+      layers={layerFields}
     />
   );
 

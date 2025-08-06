@@ -1,7 +1,7 @@
 import React from 'react';
 import { MapsFormAdapter } from './MapsForms/MapsForm';
-import Mutations from '../../components/Forms/Mutations';
 import { MapsModel, MapsFormData as DSFormData } from '../../models/maps.model';
+import MapsFormManager from './MapsForms/MapsFormManager';
 
 interface MapsMutationsProps {
   recordToManage?: MapsModel;
@@ -12,7 +12,7 @@ interface MapsMutationsProps {
   isFormOpen: boolean;
 }
 
-function MunMutations({
+function MapsMutations({
   recordToManage,
   onFormSubmit,
   onClosePanel,
@@ -25,22 +25,22 @@ function MunMutations({
   const isOpen = isFormOpen;
 
   return (
-    <Mutations<DSFormData, MapsModel>
+    <MapsFormManager<DSFormData, MapsModel>
       FormComponent={MapsFormAdapter}
       initialData={recordToManage}
       onSubmit={handleSubmission}
       isLoading={isParentLoading || false}
       isOpen={isOpen}
       onRequestClose={onClosePanel}
-      onChange={onFormChange || MunMutations.defaultProps.onFormChange}
+      onChange={onFormChange || MapsMutations.defaultProps.onFormChange}
     />
   );
 }
 
-MunMutations.defaultProps = {
+MapsMutations.defaultProps = {
   recordToManage: undefined,
   isParentLoading: false,
   onFormChange: () => {},
 };
 
-export default MunMutations;
+export default MapsMutations;

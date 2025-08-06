@@ -2,30 +2,43 @@
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useForm, SubmitHandler } from 'react-hook-form';
-import MapsFormLayer from '../../../../../src/pages/Maps/MapsForms/MapsFormLayer';
-import { LayerFormData } from '../../../../../src/models/maps.model';
-import useList from '../../../../../src/hooks/useList';
-import { IApiService } from '../../../../../src/services/api';
-import { ApiServiceContext } from '../../../../../src/context/ApiServiceContext';
+import MapsFormLayer from '../../../../../../src/pages/Maps/MapsForms/layers/MapsFormLayer';
+import { LayerFormData } from '../../../../../../src/models/maps.model';
+import useList from '../../../../../../src/hooks/useList';
+import { IApiService } from '../../../../../../src/services/api';
+import { ApiServiceContext } from '../../../../../../src/context/ApiServiceContext';
 
 jest.mock('react-hook-form', () => ({
   ...jest.requireActual('react-hook-form'),
   useForm: jest.fn(),
 }));
-jest.mock('../../../../../src/hooks/useList');
+jest.mock('../../../../../../src/hooks/useList');
 
-// Mock PVTextField and PVDataSelect to prevent internal react-hook-form issues
-jest.mock('../../../../../src/components/Forms/PVTextField', () => ({
+jest.mock('../../../../../../src/components/Forms/PVTextField', () => ({
   __esModule: true,
   default: ({ label, name }: { label: string; name: string }) => (
     <input data-testid={`mock-textfield-${name}`} aria-label={label} />
   ),
 }));
 
-jest.mock('../../../../../src/components/PVDataSelect/PVDataSelect', () => ({
+jest.mock('../../../../../../src/components/PVDataSelect/PVDataSelect', () => ({
   __esModule: true,
   default: ({ label, name }: { label: string; name: string }) => (
     <select data-testid={`mock-dataselect-${name}`} aria-label={label} />
+  ),
+}));
+
+jest.mock('../../../../../../src/components/Forms/PVSelect', () => ({
+  __esModule: true,
+  default: ({ label, name }: { label: string; name: string }) => (
+    <select data-testid={`mock-select-${name}`} aria-label={label} />
+  ),
+}));
+
+jest.mock('../../../../../../src/components/Forms/PVSwitch', () => ({
+  __esModule: true,
+  default: ({ label, name }: { label: string; name: string }) => (
+    <input type="checkbox" data-testid={`mock-switch-${name}`} aria-label={label} />
   ),
 }));
 
@@ -67,11 +80,19 @@ describe('MapsFormLayer Component', () => {
       register: jest.fn(),
       unregister: jest.fn(),
       getFieldState: jest.fn(),
+      _formState: {
+        isDirty: false,
+        isValidating: false,
+        dirtyFields: {},
+        touchedFields: {},
+        errors: {},
+      },
+      _fields: {},
     };
 
     mockHandleSubmit = jest.fn((cb: SubmitHandler<LayerFormData>) => async (e: React.FormEvent) => {
       e?.preventDefault();
-      await cb({} as LayerFormData);
+      await cb(mockGetValues());
     });
 
     mockFormState = {
@@ -123,6 +144,8 @@ describe('MapsFormLayer Component', () => {
     );
 
     expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name`)).toBeInTheDocument();
+    expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.type`)).toBeInTheDocument();
+    expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.color`)).toBeInTheDocument();
     expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.dataLayers`)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'OK' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'common.cancel' })).toBeInTheDocument();
@@ -144,12 +167,16 @@ describe('MapsFormLayer Component', () => {
     const mockData: LayerFormData = {
       configuration: {
         name: 'Test Layer',
+        type: 'circle',
+        color: '#FFFFFF',
+        opacity: 100,
+        visibility: true,
       },
       id: 'layer-id-123',
     };
 
     mockHandleSubmit.mockImplementation((cb: SubmitHandler<LayerFormData>) => async () => {
-      await cb(mockData);
+      await cb(mockGetValues());
     });
     mockFormState.isValid = true;
     mockGetValues.mockReturnValue(mockData);

@@ -9,3 +9,8 @@ export enum SecurityType {
   EXTERNAL_OAUTH2 = 'EXTERNAL_OAUTH2',
   OTHER = 'OTHER',
 }
+
+export const MAX_LENGTH_FIELDS = {
+  NAME: 50,
+  DESCRIPTION: 160,
+};

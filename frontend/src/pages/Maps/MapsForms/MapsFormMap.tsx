@@ -2,6 +2,7 @@ import { Accordion, AccordionSummary, Box, Typography } from '@mui/material';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import { useTranslation } from 'react-i18next';
 import { Control } from 'react-hook-form';
+import { MAX_LENGTH_FIELDS } from '../../../config/config.const';
 import PVSelect from '../../../components/Forms/PVSelect';
 import PVTextField from '../../../components/Forms/PVTextField';
 import { MapsFormData } from '../../../models/maps.model';
@@ -38,9 +39,16 @@ function MapsFormMap({ control, validateName }: MapsFormMapProps): React.ReactEl
               rules={{
                 required: t('common.required_field'),
                 validate: validateName,
+                maxLength: {
+                  value: MAX_LENGTH_FIELDS.NAME,
+                  message: t('common.max_length_field', { value: MAX_LENGTH_FIELDS.NAME }),
+                },
               }}
               muiProps={{
-                InputProps: { className: 'input-style' },
+                InputProps: {
+                  className: 'input-style',
+                  inputProps: { maxLength: MAX_LENGTH_FIELDS.NAME + 1 },
+                },
               }}
             />
           </Box>
@@ -52,8 +60,8 @@ function MapsFormMap({ control, validateName }: MapsFormMapProps): React.ReactEl
               rules={{
                 required: t('common.required_field'),
                 maxLength: {
-                  value: 100,
-                  message: t('common.max_length_field', { value: 100 }),
+                  value: MAX_LENGTH_FIELDS.DESCRIPTION,
+                  message: t('common.max_length_field', { value: MAX_LENGTH_FIELDS.DESCRIPTION }),
                 },
               }}
               muiProps={{
@@ -61,7 +69,7 @@ function MapsFormMap({ control, validateName }: MapsFormMapProps): React.ReactEl
                 rows: 2,
                 InputProps: {
                   className: 'input-style',
-                  inputProps: { maxLength: 101 },
+                  inputProps: { maxLength: MAX_LENGTH_FIELDS.DESCRIPTION + 1 },
                 },
               }}
             />

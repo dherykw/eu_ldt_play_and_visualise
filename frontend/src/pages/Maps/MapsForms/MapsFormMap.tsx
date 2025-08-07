@@ -49,13 +49,19 @@ function MapsFormMap({ control, validateName }: MapsFormMapProps): React.ReactEl
               name="description"
               control={control}
               label={t(`${TRANSLATION_PREFIX}.fields.description`)}
-              rules={{ required: t('common.required_field') }}
+              rules={{
+                required: t('common.required_field'),
+                maxLength: {
+                  value: 100,
+                  message: t('common.max_length_field', { value: 100 }),
+                },
+              }}
               muiProps={{
                 multiline: true,
                 rows: 2,
                 InputProps: {
                   className: 'input-style',
-                  inputProps: { maxLength: 100 },
+                  inputProps: { maxLength: 101 },
                 },
               }}
             />

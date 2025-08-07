@@ -289,6 +289,7 @@
     "save": "Guardar",
     "saving": "Guardando...",
     "required_field": "Este campo es obligatorio",
+    "max_length_field": "La longitud máxima es de {{value}} caracteres",
     "irreversible": "Esta acción es irreversible",
     "invalidUrl": "URL no válida",
     "invalid_uuid": "UUID no valido",

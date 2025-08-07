@@ -289,6 +289,7 @@
     "save": "Speichern",
     "saving": "Speichern...",
     "required_field": "Dieses Feld ist erforderlich",
+    "max_length_field": "Maximale Länge beträgt {{value}} Zeichen",
     "irreversible": "Diese Aktion ist irreversibel",
     "invalidUrl": "Ungültige URL",
     "invalid_uuid": "Ungültige UUID",

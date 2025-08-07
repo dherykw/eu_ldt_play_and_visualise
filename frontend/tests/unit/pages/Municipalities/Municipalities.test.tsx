@@ -531,10 +531,10 @@ describe('Municipalities Component', () => {
       region: 'New Reg',
       dataSources: [],
       geographicalBoundary: {
-        minLatitude: '-10',
-        maxLatitude: '10',
-        minLongitude: '-20',
-        maxLongitude: '20',
+        minLatitude: -10,
+        maxLatitude: 10,
+        minLongitude: -20,
+        maxLongitude: 20,
       },
     };
     (mockApiService.create as jest.Mock).mockResolvedValue({ id: '2', ...createPayload });

@@ -1,10 +1,9 @@
-import React, { useState, useEffect, CSSProperties } from 'react';
+import React, { CSSProperties } from 'react';
 import { MapRef } from 'react-map-gl/maplibre';
 import { MapInitialViewState } from './maps.interfaces';
 import type { MapViewProps } from './MapView';
-import { MapDataResponse } from '../../models/map.model';
 import { IApiService } from '../../services/api/IApiService';
-import { useAppConfig } from '../../hooks/useAppConfig';
+import useSourcesData from '../../hooks/useSourcesData';
 
 interface MapControllerProps {
   apiService: IApiService;
@@ -19,8 +18,6 @@ interface MapControllerProps {
   onMapCaptured: (imageData: string | null, error?: string) => void;
 }
 
-const API_MAPS = 'maps';
-
 function MapController({
   apiService,
   initialViewState,
@@ -33,40 +30,20 @@ function MapController({
   shouldCapture,
   onMapCaptured,
 }: MapControllerProps): React.ReactElement {
-  const { config } = useAppConfig();
-  const [mapSources, setMapSources] = useState<{ id: string; type: string; url: string }[]>([]);
-  const [isLoadingMapData, setIsLoadingMapData] = useState<boolean>(true);
-  const [mapDataError, setMapDataError] = useState<Error | null>(null);
-
-  useEffect(() => {
-    const fetchMapData = async () => {
-      setIsLoadingMapData(true);
-      setMapDataError(null);
-      try {
-        if (id && config) {
-          const response = await apiService.request<MapDataResponse>(`${API_MAPS}/${id}`, 'GET');
-          const sources = response.layers.map((layer) => ({
-            id: layer.id,
-            type: 'geojson',
-            url: `${config.apiBaseUrl}/dataLayers/${layer.id}/data`,
-          }));
-          setMapSources(sources);
-        } else {
-          setMapSources([]);
-        }
-      } catch (error) {
-        setMapDataError(error as Error);
-      } finally {
-        setIsLoadingMapData(false);
-      }
-    };
-
-    fetchMapData();
-  }, [apiService, id, config]);
+  const { mapSources, isLoadingMapData, mapErrors } = useSourcesData(apiService, id || '');
 
   return (
     <>
       {isLoadingMapData && <div>Loading map...</div>}
+      {mapErrors.length > 0 && (
+        <div>
+          {mapErrors.map((error) => (
+            <p key={`${error.type}-${error.id}`}>
+              Error {error.type} {error.id}: {error.error.message}
+            </p>
+          ))}
+        </div>
+      )}
       <MapViewComponent
         sources={mapSources}
         layers={[]}
@@ -78,7 +55,6 @@ function MapController({
         shouldCapture={shouldCapture}
         onMapCaptured={onMapCaptured}
       />
-      {mapDataError && <p>{String(mapDataError)}</p>}
     </>
   );
 }

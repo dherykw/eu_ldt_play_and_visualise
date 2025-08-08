@@ -2,6 +2,8 @@ import {Page} from "@playwright/test";
 import * as fs from "fs";
 import {fileURLToPath} from "url";
 import {dirname} from "path";
+// @ts-ignore
+import RandExp from "randexp";
 
 // @ts-ignore
 const __filename = fileURLToPath(import.meta.url);
@@ -80,7 +82,7 @@ export async function mockGetTools(page: Page, withTool: boolean) {
     });
 }
 
-export async function mockPolicy(page:Page) {
+export async function mockPolicy(page: Page) {
     await page.route(/api\/cookies\/cookiePolicy/, route => {
         route.fulfill({
             status: 200,
@@ -97,4 +99,21 @@ export async function mockPolicy(page:Page) {
             )
         });
     });
+}
+
+function generateStringFromRegex(regex: RegExp): string {
+    const randExp = new RandExp(regex);
+    return randExp.gen();
+}
+
+export function createRegexString(obj: any) {
+    const updatedObj = { ...obj };
+
+    Object.entries(obj).forEach(([key, value]) => {
+        if (typeof value === 'string' && value.startsWith('REGEX-')) {
+            const newValue = value.replace('REGEX-', '');
+            updatedObj[key] = generateStringFromRegex(new RegExp(newValue));
+        }
+    });
+    return updatedObj;
 }

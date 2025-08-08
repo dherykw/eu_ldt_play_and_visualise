@@ -8,7 +8,7 @@ import KeyValueArrayField from '../../components/Forms/KeyValueArrayField';
 import FormButtons from '../../components/Forms/FormButtons';
 import { FormComponentRenderProps } from '../../components/Forms/FormManager';
 import PVSelect from '../../components/Forms/PVSelect';
-import { SecurityType, SourceType } from '../../config/config.const';
+import { MAX_LENGTH_FIELDS, SecurityType, SourceType } from '../../config/config.const';
 import { IApiService } from '../../services/api/IApiService';
 import { ApiServiceContext } from '../../context/ApiServiceContext';
 import { useValidateUnique } from '../../hooks/useValidateUnique';
@@ -181,9 +181,16 @@ function DataSourceForm({
                   return t('common.apiError');
                 }
               },
+              maxLength: {
+                value: MAX_LENGTH_FIELDS.MEDIUM,
+                message: t('common.max_length_field', { value: MAX_LENGTH_FIELDS.MEDIUM }),
+              },
             }}
             muiProps={{
-              InputProps: { className: 'input-style' },
+              InputProps: {
+                className: 'input-style',
+                inputProps: { maxLength: MAX_LENGTH_FIELDS.MEDIUM + 1 },
+              },
             }}
           />
         </Box>

@@ -11,6 +11,6 @@ export enum SecurityType {
 }
 
 export const MAX_LENGTH_FIELDS = {
-  NAME: 50,
-  DESCRIPTION: 160,
+  MEDIUM: 50,
+  LONG: 160,
 };

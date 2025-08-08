@@ -16,6 +16,7 @@ import usePairedValidation from '../../components/Forms/validations/usePairedVal
 import isLessThan from '../../components/Forms/validations/isLessThan';
 import isDecimalPlacesValid from '../../components/Forms/validations/isDecimalPlacesValid';
 import '../../assets/styles/components.scss';
+import { MAX_LENGTH_FIELDS } from '../../config/config.const';
 
 export interface MunicipalitiesFormData {
   name: string;
@@ -205,9 +206,16 @@ function MunicipalitiesForm({
                   return t('common.apiError');
                 }
               },
+              maxLength: {
+                value: MAX_LENGTH_FIELDS.MEDIUM,
+                message: t('common.max_length_field', { value: MAX_LENGTH_FIELDS.MEDIUM }),
+              },
             }}
             muiProps={{
-              InputProps: { className: 'input-style' },
+              InputProps: {
+                className: 'input-style',
+                inputProps: { maxLength: MAX_LENGTH_FIELDS.MEDIUM + 1 },
+              },
             }}
           />
           <PVTextField
@@ -216,9 +224,16 @@ function MunicipalitiesForm({
             label={t(`${TRANSLATION_PREFIX}.fields.region`)}
             rules={{
               required: t('common.required_field'),
+              maxLength: {
+                value: MAX_LENGTH_FIELDS.MEDIUM,
+                message: t('common.max_length_field', { value: MAX_LENGTH_FIELDS.MEDIUM }),
+              },
             }}
             muiProps={{
-              InputProps: { className: 'input-style' },
+              InputProps: {
+                className: 'input-style',
+                inputProps: { maxLength: MAX_LENGTH_FIELDS.MEDIUM + 1 },
+              },
             }}
             onChange={() => trigger('geographicalBoundary.maxLatitude')}
           />

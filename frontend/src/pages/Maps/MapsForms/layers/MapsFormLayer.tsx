@@ -7,6 +7,7 @@ import PVSelect from '../../../../components/Forms/PVSelect';
 import PVTextField from '../../../../components/Forms/PVTextField';
 import PVSwitch from '../../../../components/Forms/PVSwitch';
 import { LayerFormData } from '../../../../models/maps.model';
+import { MAX_LENGTH_FIELDS } from '../../../../config/config.const';
 
 interface MapsFormLayerProps {
   onCancel: () => void;
@@ -28,9 +29,16 @@ function MapsFormLayer({ onCancel, control, onSubmit }: MapsFormLayerProps): Rea
             label={t(`${TRANSLATION_PREFIX}.fields.name`)}
             rules={{
               required: t('common.required_field'),
+              maxLength: {
+                value: MAX_LENGTH_FIELDS.MEDIUM,
+                message: t('common.max_length_field', { value: MAX_LENGTH_FIELDS.MEDIUM }),
+              },
             }}
             muiProps={{
-              InputProps: { className: 'input-style' },
+              InputProps: {
+                className: 'input-style',
+                inputProps: { maxLength: MAX_LENGTH_FIELDS.MEDIUM + 1 },
+              },
             }}
           />
         </Box>

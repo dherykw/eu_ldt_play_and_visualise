@@ -40,14 +40,14 @@ function MapsFormMap({ control, validateName }: MapsFormMapProps): React.ReactEl
                 required: t('common.required_field'),
                 validate: validateName,
                 maxLength: {
-                  value: MAX_LENGTH_FIELDS.NAME,
-                  message: t('common.max_length_field', { value: MAX_LENGTH_FIELDS.NAME }),
+                  value: MAX_LENGTH_FIELDS.MEDIUM,
+                  message: t('common.max_length_field', { value: MAX_LENGTH_FIELDS.MEDIUM }),
                 },
               }}
               muiProps={{
                 InputProps: {
                   className: 'input-style',
-                  inputProps: { maxLength: MAX_LENGTH_FIELDS.NAME + 1 },
+                  inputProps: { maxLength: MAX_LENGTH_FIELDS.MEDIUM + 1 },
                 },
               }}
             />
@@ -60,8 +60,8 @@ function MapsFormMap({ control, validateName }: MapsFormMapProps): React.ReactEl
               rules={{
                 required: t('common.required_field'),
                 maxLength: {
-                  value: MAX_LENGTH_FIELDS.DESCRIPTION,
-                  message: t('common.max_length_field', { value: MAX_LENGTH_FIELDS.DESCRIPTION }),
+                  value: MAX_LENGTH_FIELDS.LONG,
+                  message: t('common.max_length_field', { value: MAX_LENGTH_FIELDS.LONG }),
                 },
               }}
               muiProps={{
@@ -69,7 +69,7 @@ function MapsFormMap({ control, validateName }: MapsFormMapProps): React.ReactEl
                 rows: 2,
                 InputProps: {
                   className: 'input-style',
-                  inputProps: { maxLength: MAX_LENGTH_FIELDS.DESCRIPTION + 1 },
+                  inputProps: { maxLength: MAX_LENGTH_FIELDS.LONG + 1 },
                 },
               }}
             />

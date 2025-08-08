@@ -198,6 +198,7 @@
       "open": "open",
       "errors": {
         "nameExists": "The map name already exists",
+        "layerNameExists": "Layer name already exists",
         "invalidJsonConfiguration": "The configuration must be a valid JSON object"
       },
       "sections": {

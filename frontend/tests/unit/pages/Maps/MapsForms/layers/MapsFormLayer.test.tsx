@@ -139,7 +139,12 @@ describe('MapsFormLayer Component', () => {
   it('should render without crashing', () => {
     render(
       <ApiServiceContext.Provider value={mockApiService}>
-        <MapsFormLayer onCancel={mockOnCancel} control={mockControl} onSubmit={mockOnSubmit} />
+        <MapsFormLayer
+          onCancel={mockOnCancel}
+          control={mockControl}
+          onSubmit={mockOnSubmit}
+          allLayerNames={[]}
+        />
       </ApiServiceContext.Provider>,
     );
 
@@ -154,7 +159,12 @@ describe('MapsFormLayer Component', () => {
   it('should call onCancel when cancel button is clicked', () => {
     render(
       <ApiServiceContext.Provider value={mockApiService}>
-        <MapsFormLayer onCancel={mockOnCancel} control={mockControl} onSubmit={mockOnSubmit} />
+        <MapsFormLayer
+          onCancel={mockOnCancel}
+          control={mockControl}
+          onSubmit={mockOnSubmit}
+          allLayerNames={[]}
+        />
       </ApiServiceContext.Provider>,
     );
 
@@ -183,7 +193,12 @@ describe('MapsFormLayer Component', () => {
 
     render(
       <ApiServiceContext.Provider value={mockApiService}>
-        <MapsFormLayer onCancel={mockOnCancel} control={mockControl} onSubmit={mockOnSubmit} />
+        <MapsFormLayer
+          onCancel={mockOnCancel}
+          control={mockControl}
+          onSubmit={mockOnSubmit}
+          allLayerNames={[]}
+        />
       </ApiServiceContext.Provider>,
     );
 

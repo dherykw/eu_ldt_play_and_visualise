@@ -198,6 +198,7 @@
       "open": "abrir",
       "errors": {
         "nameExists": "El nombre del mapa ya existe",
+        "layerNameExists": "El nombre de la capa ya existe",
         "invalidJsonConfiguration": "La configuración debe ser un objeto JSON válido"
       },
       "sections": {

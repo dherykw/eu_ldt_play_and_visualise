@@ -13,9 +13,15 @@ interface MapsFormLayerProps {
   onCancel: () => void;
   control: Control<LayerFormData>;
   onSubmit: () => void;
+  allLayerNames: string[];
 }
 
-function MapsFormLayer({ onCancel, control, onSubmit }: MapsFormLayerProps): React.ReactElement {
+function MapsFormLayer({
+  onCancel,
+  control,
+  onSubmit,
+  allLayerNames,
+}: MapsFormLayerProps): React.ReactElement {
   const { t } = useTranslation();
   const TRANSLATION_PREFIX = 'domains.maps';
 
@@ -32,6 +38,15 @@ function MapsFormLayer({ onCancel, control, onSubmit }: MapsFormLayerProps): Rea
               maxLength: {
                 value: MAX_LENGTH_FIELDS.MEDIUM,
                 message: t('common.max_length_field', { value: MAX_LENGTH_FIELDS.MEDIUM }),
+              },
+              validate: (value: string) => {
+                const trimmedValue = value.trim().toLowerCase();
+                const trimmedAllLayerNames = allLayerNames.map((name) => name.trim().toLowerCase());
+
+                if (trimmedAllLayerNames.includes(trimmedValue)) {
+                  return t('domains.maps.errors.layerNameExists');
+                }
+                return true;
               },
             }}
             muiProps={{

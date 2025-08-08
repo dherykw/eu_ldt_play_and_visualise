@@ -198,6 +198,7 @@
       "open": "öffnen",
       "errors": {
         "nameExists": "Der Kartenname existiert bereits",
+        "layerNameExists": "Ebenenname existiert bereits",
         "invalidJsonConfiguration": "Die Konfiguration muss ein gültiges JSON-Objekt sein"
       },
       "sections": {

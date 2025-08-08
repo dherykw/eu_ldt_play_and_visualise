@@ -82,6 +82,7 @@ function MapsForm({
     handleSubmit: handleLayerSubmit,
     reset: resetLayerForm,
   } = useForm<LayerFormData>({
+    mode: 'onBlur',
     defaultValues: {
       id: '',
       configuration: {
@@ -166,11 +167,14 @@ function MapsForm({
     setShowLayerForm(false);
   };
 
+  const allLayerNames = layerFields.map((layer) => layer.configuration.name);
+
   const layerForm = showLayerForm ? (
     <MapsFormLayer
       onCancel={() => setShowLayerForm(false)}
       control={layerControl}
       onSubmit={handleLayerSubmit(handleActualLayerSubmit)}
+      allLayerNames={allLayerNames}
     />
   ) : null;
 

@@ -35,27 +35,24 @@ interface PieChartResult {
 const DEFAULT_COLORS = ['#87CEFA', '#FFB6C1', '#90EE90', '#FFD700'];
 
 const convertValuesToArray = (valuesString: string): string[] => {
+  let result: string[] = [];
   try {
     const valuesArray = JSON.parse(valuesString);
-    return Array.isArray(valuesArray) ? valuesArray : [];
+    result = Array.isArray(valuesArray) ? valuesArray : [];
   } catch {
-    const regex = /^\[(.*)\]$/;
-    const match = regex.exec(valuesString);
-    if (match) {
-      return match[1].split(',').map((item) => item.trim());
-    }
-    return [];
+    result = [];
   }
+
+  return result;
 };
 
 const createBarDataByColumnNames = (
-  configuration: ConfigurationModel,
+  configCategories: string,
+  configValues: string,
   data: DataItem[],
 ): BarSeriesData[] => {
-  if (!configuration.categories || !configuration.values) return [];
-
-  const xAxis = data.map((item) => item[configuration.categories]);
-  const valuesArray = convertValuesToArray(configuration.values);
+  const xAxis = data.map((item) => item[configCategories]);
+  const valuesArray = convertValuesToArray(configValues);
   const yAxis = valuesArray.map((valueKey) => data.map((item) => item[valueKey]));
 
   return valuesArray.map((valueKey, idx) => ({
@@ -70,18 +67,17 @@ const createBarDataByColumnNames = (
 };
 
 const createBarDataByColumnValues = (
-  configuration: ConfigurationModel,
+  configLegend: string,
+  configValues: string,
   data: DataItem[],
 ): BarSeriesData[] => {
-  if (!configuration.legend || !configuration.values) return [];
-
-  const valuesArray = convertValuesToArray(configuration.values);
+  const valuesArray = convertValuesToArray(configValues);
 
   return data.map((item, idx) => ({
     type: 'bar' as const,
-    name: `${item[configuration.legend]}`,
+    name: `${item[configLegend]}`,
     x: valuesArray,
-    y: valuesArray.map((val) => item[val] ?? null),
+    y: valuesArray.map((val) => item[val]),
     marker: {
       color: DEFAULT_COLORS[idx % DEFAULT_COLORS.length],
     },
@@ -89,15 +85,14 @@ const createBarDataByColumnValues = (
 };
 
 const createPieDataByColumnNames = (
-  configuration: ConfigurationModel,
+  configCategories: string,
+  configValues: string,
   data: DataItem[],
 ): PieSeriesData[] => {
-  if (!configuration.categories || !configuration.values) return [];
-
-  const valuesArray = convertValuesToArray(configuration.values);
+  const valuesArray = convertValuesToArray(configValues);
   const valueKey = valuesArray[0];
 
-  const labels = data.map((item) => item[configuration.categories]);
+  const labels = data.map((item) => item[configCategories]);
   const values = data.map((item) => item[valueKey]);
 
   return [
@@ -113,15 +108,14 @@ const createPieDataByColumnNames = (
 };
 
 const createPieDataByColumnValues = (
-  configuration: ConfigurationModel,
+  configLegend: string,
+  configValues: string,
   data: DataItem[],
 ): PieSeriesData[] => {
-  if (!configuration.legend || !configuration.values) return [];
-
-  const valuesArray = convertValuesToArray(configuration.values);
+  const valuesArray = convertValuesToArray(configValues);
   const valueKey = valuesArray[0];
 
-  const labels = data.map((item) => item[configuration.legend]);
+  const labels = data.map((item) => item[configLegend]);
   const values = data.map((item) => item[valueKey]);
 
   return [
@@ -141,10 +135,10 @@ export function getBarDiagramData(
   data: DataItem[],
 ): BarDiagramResult {
   let barData: BarSeriesData[] = [];
-  if (configuration.categories) {
-    barData = createBarDataByColumnNames(configuration, data);
-  } else {
-    barData = createBarDataByColumnValues(configuration, data);
+  if (configuration.categories && configuration.values) {
+    barData = createBarDataByColumnNames(configuration.categories, configuration.values, data);
+  } else if (configuration.legend && configuration.values) {
+    barData = createBarDataByColumnValues(configuration.legend, configuration.values, data);
   }
 
   return {
@@ -158,10 +152,10 @@ export function getPieChartData(
   data: DataItem[],
 ): PieChartResult {
   let pieData: PieSeriesData[] = [];
-  if (configuration.categories) {
-    pieData = createPieDataByColumnNames(configuration, data);
-  } else {
-    pieData = createPieDataByColumnValues(configuration, data);
+  if (configuration.categories && configuration.values) {
+    pieData = createPieDataByColumnNames(configuration.categories, configuration.values, data);
+  } else if (configuration.legend && configuration.values) {
+    pieData = createPieDataByColumnValues(configuration.legend, configuration.values, data);
   }
 
   return {

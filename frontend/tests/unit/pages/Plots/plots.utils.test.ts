@@ -73,6 +73,66 @@ describe('getBarDiagramData', () => {
     expect(response?.title).toBe(mockConfiguration.title);
     expect(response?.data).toEqual(expectedResponse);
   });
+  it('should return empty arrays for x and y', () => {
+    const mockConfiguration: ConfigurationModel = {
+      title: 'Plot Men/Women Average per City',
+      values: '[Men, Women]',
+      legend: 'City',
+    };
+
+    const mockData = [
+      { City: 'Tokio', Men: 153, Women: 185, Total: 338 },
+      { City: 'Murcia', Men: 167, Women: 161, Total: 328 },
+    ];
+    const response = getBarDiagramData(mockConfiguration, mockData);
+    const expectedResponse = [
+      {
+        type: 'bar',
+        name: 'Tokio',
+        x: [],
+        y: [],
+        marker: {
+          color: expect.any(String),
+        },
+      },
+      {
+        type: 'bar',
+        name: 'Murcia',
+        x: [],
+        y: [],
+        marker: {
+          color: expect.any(String),
+        },
+      },
+    ];
+    expect(response?.title).toBe(mockConfiguration.title);
+    expect(response?.data).toEqual(expectedResponse);
+  });
+  it('should work without configuration', () => {
+    const mockConfiguration: ConfigurationModel = {};
+
+    const mockData = [
+      { City: 'Tokio', Men: 153, Women: 185, Total: 338 },
+      { City: 'Murcia', Men: 167, Women: 161, Total: 328 },
+    ];
+    const response = getBarDiagramData(mockConfiguration, mockData);
+    expect(response?.title).toBe('');
+    expect(response?.data).toEqual([]);
+  });
+
+  it('should work with invalid values type', () => {
+    const mockConfiguration: ConfigurationModel = {
+      title: 'Test with non-array values',
+      categories: 'Month',
+      values: '"singleString"', // Valid JSON but not an array
+    };
+
+    const mockData = [{ Month: 'January', singleString: 100 }];
+
+    const response = getBarDiagramData(mockConfiguration, mockData);
+    expect(response?.title).toBe(mockConfiguration.title);
+    expect(response?.data).toEqual([]);
+  });
 });
 
 describe('getPieChartData', () => {

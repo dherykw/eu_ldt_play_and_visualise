@@ -11,7 +11,7 @@ Feature: [P&V-LAY02] Modify the configuration of a data layer (ID: 12659)
     And I create municipality "AT_DL_MUN_m" connected to "AT_DL_DS_m"
     Then "A new Municipality has been added" message is displayed
 
-  @TC12660 @TC12661 @TC12662 @TC12663 @TC12664 @technician @only
+  @TC12660 @TC12661 @TC12662 @TC12663 @TC12664 @technician
   Scenario Outline: P&V-LAY02-<Test> - The system successfully modified a base data layer with valid data
     Given I am logged in as technician
     And I navigate to "Maps"

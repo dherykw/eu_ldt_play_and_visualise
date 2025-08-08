@@ -1,11 +1,12 @@
 import React, { useRef, useEffect, CSSProperties, useState } from 'react';
 import Map, { Source, Layer, NavigationControl, MapRef } from 'react-map-gl/maplibre';
-import { LayerConfig, MapInitialViewState, SourceConfig } from './maps.interfaces';
+import * as GeoJSON from 'geojson';
+import { LayerConfig, MapInitialViewState, MapSource } from './maps.interfaces';
 import useMapCapture from '../../hooks/useMapCapture';
-import { mapGenericSourceToSourceProps, mapGenericLayerToLayerProps } from '../../utils/mapUtils';
+import mapGenericLayerToLayerProps from '../../utils/mapUtils';
 
 export interface MapViewProps {
-  sources: SourceConfig[];
+  sources: MapSource[];
   layers: LayerConfig[];
   initialViewState: MapInitialViewState;
   mapStyle: string;
@@ -80,12 +81,19 @@ function MapView({
         canvasContextAttributes={{ preserveDrawingBuffer: true }}
       >
         {sources.map((source) => (
-          // eslint-disable-next-line react/jsx-props-no-spreading
-          <Source key={source.id} {...mapGenericSourceToSourceProps(source)} />
+          <Source
+            key={source.id}
+            id={source.id}
+            type={source.type}
+            data={source.data as GeoJSON.GeoJSON}
+          />
         ))}
         {layers.map((layer) => (
-          // eslint-disable-next-line react/jsx-props-no-spreading
-          <Layer key={layer.id} {...mapGenericLayerToLayerProps(layer)} />
+          <Layer
+            key={layer.id}
+            // eslint-disable-next-line react/jsx-props-no-spreading
+            {...mapGenericLayerToLayerProps(layer)}
+          />
         ))}
         <ZoomLevelIndicator currentZoom={zoom} />
         <NavigationControl visualizePitch={false} showCompass={false} showZoom />

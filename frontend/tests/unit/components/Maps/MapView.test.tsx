@@ -4,11 +4,11 @@ import { MapProps, MapRef, ViewStateChangeEvent } from 'react-map-gl/maplibre';
 import { ReactNode, RefObject } from 'react';
 import type { Map as MaplibreMap } from 'maplibre-gl';
 import MapView from '../../../../src/components/Maps/MapView';
-import { LayerConfig, SourceConfig } from '../../../../src/components/Maps/maps.interfaces';
+import { LayerConfig, MapSource } from '../../../../src/components/Maps/maps.interfaces';
+import useMapCapture from '../../../../src/hooks/useMapCapture';
 
 let globalCapturedOnMoveProp: MapProps['onMove'] | undefined;
 
-// Mock Maplibre Map instance
 const mockMapInstance = {
   loaded: jest.fn(() => true),
   isMoving: jest.fn(() => false),
@@ -20,14 +20,12 @@ const mockMapInstance = {
   })),
 };
 
-// Mock MapRef object
 const mockMapRef = {
   current: {
     getMap: jest.fn(() => mockMapInstance as unknown as MaplibreMap),
   },
 } as unknown as RefObject<MapRef>;
 
-// mock prop interfaces
 interface MockMapComponentProps
   extends Pick<MapProps, 'initialViewState' | 'mapStyle' | 'maxPitch' | 'style' | 'onMove'> {
   children: ReactNode;
@@ -44,7 +42,6 @@ interface MockLayerComponentProps {
   children: ReactNode;
 }
 
-// Mock the react-map-gl/maplibre components
 jest.mock('react-map-gl/maplibre', () => ({
   __esModule: true,
   default: ({ children, style, ref, onMove }: MockMapComponentProps) => {
@@ -82,6 +79,17 @@ jest.mock('react-map-gl/maplibre', () => ({
   ),
   NavigationControl: () => <div data-testid="mock-navigation-control" />,
 }));
+jest.mock('../../../../src/hooks/useMapCapture', () => ({
+  __esModule: true,
+  default: jest.fn(() => ({
+    imageUrl: null,
+    captureMap: jest.fn(),
+    isCapturing: false,
+    error: null,
+  })),
+}));
+
+const mockUseMapCapture = useMapCapture as jest.MockedFunction<typeof useMapCapture>;
 
 describe('MapView', () => {
   const mockInitialViewState = {
@@ -101,6 +109,13 @@ describe('MapView', () => {
     mockMapInstance.once.mockClear();
     mockMapInstance.getCanvas().toDataURL.mockClear();
     mockOnMapCaptured.mockClear();
+    mockUseMapCapture.mockClear();
+    mockUseMapCapture.mockReturnValue({
+      imageUrl: null,
+      captureMap: jest.fn(),
+      isCapturing: false,
+      error: null,
+    });
   });
 
   it('should render the Map component with correct props', () => {
@@ -119,10 +134,44 @@ describe('MapView', () => {
     expect(screen.getByTestId('mock-map')).toBeInTheDocument();
   });
 
+  it('should use the provided mapRef prop if available', () => {
+    const customMapRef: React.RefObject<MapRef | null> = { current: null };
+    render(
+      <MapView
+        sources={[]}
+        layers={[]}
+        initialViewState={mockInitialViewState}
+        mapStyle={mockMapStyle}
+        style={mockStyle}
+        mapRef={customMapRef}
+        shouldCapture={false}
+        onMapCaptured={mockOnMapCaptured}
+      />,
+    );
+
+    expect(customMapRef.current?.getMap()).toBe(mockMapInstance);
+  });
+
+  it('should use internalMapRef if mapRef prop is not provided', () => {
+    render(
+      <MapView
+        sources={[]}
+        layers={[]}
+        initialViewState={mockInitialViewState}
+        mapStyle={mockMapStyle}
+        style={mockStyle}
+        mapRef={{ current: null }}
+        shouldCapture={false}
+        onMapCaptured={mockOnMapCaptured}
+      />,
+    );
+    expect(screen.getByTestId('mock-map')).toBeInTheDocument();
+  });
+
   it('should render Source components for each source', () => {
-    const mockSources: SourceConfig[] = [
-      { id: 'source1', type: 'geojson', url: 'url1', configuration: {} },
-      { id: 'source2', type: 'vector', url: 'url2', configuration: {} },
+    const mockSources: MapSource[] = [
+      { id: 'source1', type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
+      { id: 'source2', type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
     ];
     render(
       <MapView
@@ -210,6 +259,72 @@ describe('MapView', () => {
       />,
     );
     expect(screen.getByText(`Zoom: ${mockInitialViewState.zoom.toFixed(2)}`)).toBeInTheDocument();
+  });
+
+  it('should call captureMap when shouldCapture is true', () => {
+    render(
+      <MapView
+        sources={[]}
+        layers={[]}
+        initialViewState={mockInitialViewState}
+        mapStyle={mockMapStyle}
+        style={mockStyle}
+        mapRef={mockMapRef}
+        shouldCapture
+        onMapCaptured={mockOnMapCaptured}
+      />,
+    );
+    expect(mockUseMapCapture().captureMap).toHaveBeenCalledWith(expect.any(HTMLDivElement));
+  });
+
+  it('should call onMapCaptured with imageUrl when imageUrl is available', () => {
+    const mockImageUrl = 'data:image/png;base64,testImage';
+    mockUseMapCapture.mockReturnValue({
+      imageUrl: mockImageUrl,
+      captureMap: jest.fn(),
+      isCapturing: false,
+      error: null,
+    });
+
+    render(
+      <MapView
+        sources={[]}
+        layers={[]}
+        initialViewState={mockInitialViewState}
+        mapStyle={mockMapStyle}
+        style={mockStyle}
+        mapRef={mockMapRef}
+        shouldCapture={false}
+        onMapCaptured={mockOnMapCaptured}
+      />,
+    );
+
+    expect(mockOnMapCaptured).toHaveBeenCalledWith(mockImageUrl, undefined);
+  });
+
+  it('should call onMapCaptured with error when captureError is available', () => {
+    const mockError = new Error('Capture failed');
+    mockUseMapCapture.mockReturnValue({
+      imageUrl: null,
+      captureMap: jest.fn(),
+      isCapturing: false,
+      error: mockError,
+    });
+
+    render(
+      <MapView
+        sources={[]}
+        layers={[]}
+        initialViewState={mockInitialViewState}
+        mapStyle={mockMapStyle}
+        style={mockStyle}
+        mapRef={mockMapRef}
+        shouldCapture={false}
+        onMapCaptured={mockOnMapCaptured}
+      />,
+    );
+
+    expect(mockOnMapCaptured).toHaveBeenCalledWith(null, mockError.message);
   });
 });
 

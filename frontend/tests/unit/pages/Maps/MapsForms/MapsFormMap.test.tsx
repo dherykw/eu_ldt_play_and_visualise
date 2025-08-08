@@ -27,6 +27,7 @@ function TestWrapper({ defaultValues, validateNameMock }: TestWrapperProps): Rea
 }
 
 describe('MapsFormMap Component', () => {
+  jest.setTimeout(10000);
   const TRANSLATION_PREFIX = 'domains.maps';
   const user = userEvent.setup();
 

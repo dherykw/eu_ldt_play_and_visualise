@@ -32,6 +32,7 @@ export interface DataLayerModel {
 }
 
 export interface DataLayersFormData {
+  id: string;
   name: string;
   owner: string; // UUID
   dataSource: string; // UUID

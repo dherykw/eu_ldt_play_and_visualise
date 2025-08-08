@@ -15,7 +15,6 @@ import { DataLayerIdProvider } from '../../context/DataLayerIdContext';
 import { useValidateUnique } from '../../hooks/useValidateUnique';
 import { DataLayerModel, DataLayersFormData } from '../../models/dataLayers.model';
 import { IApiService } from '../../services/api/IApiService';
-import PlotPreview from '../Plots/PlotPreview';
 import Plots from '../Plots/Plots';
 
 interface DataLayersFormProps {
@@ -254,7 +253,6 @@ export function DataLayersFormAdapter({
   onChange,
 }: FormComponentRenderProps<DataLayersFormData>): React.ReactElement {
   const isEditContext: boolean = !!initialData && 'name' in initialData;
-
   return (
     <>
       <DataLayersForm
@@ -275,14 +273,13 @@ export function DataLayersFormAdapter({
             padding: '16px',
           }}
         >
-          <Box sx={{ flex: 1, marginBottom: 2 }}>
-            <DataLayerIdProvider initialDataLayerId={initialData?.id ?? null}>
-              {isEditContext && <Plots />}
-            </DataLayerIdProvider>
-          </Box>
-          <Box sx={{ flex: 1, marginBottom: 2 }}>
-            <PlotPreview />
-          </Box>
+          {isEditContext && (
+            <Box sx={{ flex: 1, marginBottom: 2 }}>
+              <DataLayerIdProvider initialDataLayerId={initialData?.id ?? null}>
+                <Plots />
+              </DataLayerIdProvider>
+            </Box>
+          )}
         </Box>
       </Accordion>
     </>

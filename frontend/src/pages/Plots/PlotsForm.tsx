@@ -63,7 +63,6 @@ function PlotsForm({
     reset,
     watch,
     getValues,
-    trigger,
     formState: { isSubmitting, dirtyFields },
   } = useForm<PlotsFormData>({
     mode: 'onBlur',

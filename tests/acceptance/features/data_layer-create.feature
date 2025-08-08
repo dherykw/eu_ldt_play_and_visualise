@@ -76,7 +76,6 @@ Feature: [P&V-LAY01] Create and configure a new data layer
     When I fill required fields for data layer:
       | Name  | Data Layer Type | Data Source | Scope Type | Municipality |
       | FTC09 | Base            | AT_DL_DS    | Universal  | AT_DL_MUN    |
-    And data source is unavailable
     And I click "Cancel" button
     Then "A new Data layer has been added" message is not displayed
 

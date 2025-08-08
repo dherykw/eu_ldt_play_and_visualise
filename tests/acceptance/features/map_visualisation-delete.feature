@@ -1,0 +1,46 @@
+@TS12747 @TP12714 @mode:serial @tech
+Feature: [P&V-MAP08] Delete a map (ID: 12747)
+
+  Background:
+    Given I am logged in as technician
+    And I navigate to "Maps"
+    And I navigate to maps "Maps visualisation"
+
+  @precondition
+  Scenario: Create Map for deletion
+    When I click "New map" button
+    And a form to add a new map visualisation is displayed
+    When I fill maps visualisation form with:
+      | Name      | Description | Scope Type | Map Style Information |
+      | FTC01-del | test        | Private    | Liberty               |
+    And I click "Save" button
+    Then "A new map has been added" message is displayed
+
+  @TC12730
+  Scenario: P&V-MAP11-FTC04 - The system throws an error when saves the changes
+    And I open more "FTC01-del" in maps
+    When I click "Delete" menu item
+    And maps visualisation is unavailable
+    And I click "Yes, Delete" button
+    And error message "Error loading the map" appear
+
+  @TC12730
+  Scenario: P&V-MAP11-FTC03 - The system does not delete a map when the deletion is cancelled
+    And I open more "FTC01-del" in maps
+    When I click "Delete" menu item
+    And I click "Cancel" button
+    Then "Map deleted successfully" message is not displayed
+
+  @TC12749 @skip
+  Scenario: P&V-MAP11-FTC02 - The system displays a deletion error when trying to delete a map still being used by a report
+    And I open more "FTC01-del-report" in maps
+    When I click "Delete" menu item
+    And I click "Yes, Delete" button
+    Then "Map deleted successfully" message is not displayed
+
+  @TC12748
+  Scenario: P&V-MAP11-FTC01 - The system successfully deleted the map
+    And I open more "FTC01-del" in maps
+    When I click "Delete" menu item
+    And I click "Yes, Delete" button
+    Then "Map deleted successfully" message is displayed

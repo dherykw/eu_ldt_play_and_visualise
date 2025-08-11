@@ -250,7 +250,11 @@
       "layers": {
         "types": {
           "circle": "Cercle",
-          "line": "Ligne"
+          "line": "Ligne",
+          "fill": "Remplir",
+          "symbol": "Symbole",
+          "raster": "Raster",
+          "background": "Arrière-plan"
         }
       }
     }

@@ -14,6 +14,7 @@ import MapsFormLayout from './MapsFormLayout';
 import MapsFormPlot from './MapsFormPlot';
 import MapsFormToolbar from './MapsFormToolbar';
 import MapsFormVisualization from './MapsFormVisualization';
+import { LayerConfig } from '../../../components/Maps/maps.interfaces';
 
 interface MapsFormProps {
   initialData?: Partial<MapsFormData>;
@@ -243,7 +244,7 @@ function MapsForm({
       mapRef={mapRef}
       shouldCapture={captureTrigger}
       onMapCaptured={handleMapCaptured}
-      layers={layerFields}
+      layers={layerFields as unknown[] as LayerConfig[]}
     />
   );
 

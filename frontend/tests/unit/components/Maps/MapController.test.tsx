@@ -63,6 +63,7 @@ describe('MapController', () => {
           mapRef={mockMapRef}
           shouldCapture={false}
           onMapCaptured={jest.fn()}
+          layers={[]}
         />,
       );
       jest.runOnlyPendingTimers();
@@ -105,6 +106,7 @@ describe('MapController', () => {
           mapRef={mockMapRef}
           shouldCapture={false}
           onMapCaptured={jest.fn()}
+          layers={[]}
         />,
       );
       jest.runOnlyPendingTimers();
@@ -150,6 +152,7 @@ describe('MapController', () => {
           mapRef={mockMapRef}
           shouldCapture={false}
           onMapCaptured={jest.fn()}
+          layers={[]}
         />,
       );
       jest.runOnlyPendingTimers();

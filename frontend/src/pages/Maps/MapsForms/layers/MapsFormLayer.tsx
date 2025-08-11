@@ -8,6 +8,7 @@ import PVTextField from '../../../../components/Forms/PVTextField';
 import PVSwitch from '../../../../components/Forms/PVSwitch';
 import { LayerFormData } from '../../../../models/maps.model';
 import { MAX_LENGTH_FIELDS } from '../../../../config/config.const';
+import { LAYER_TYPES } from '../../../../utils/mapUtils';
 
 interface MapsFormLayerProps {
   onCancel: () => void;
@@ -76,10 +77,10 @@ function MapsFormLayer({
             name="configuration.type"
             control={control}
             label={t(`${TRANSLATION_PREFIX}.fields.type`)}
-            options={[
-              { label: t(`${TRANSLATION_PREFIX}.layers.types.circle`), value: 'circle' },
-              { label: t(`${TRANSLATION_PREFIX}.layers.types.line`), value: 'line' },
-            ]}
+            options={LAYER_TYPES.map((type) => ({
+              label: t(`${TRANSLATION_PREFIX}.layers.types.${type}`),
+              value: type,
+            }))}
             rules={{ required: t('common.required_field') }}
             textFieldProps={{
               fullWidth: true,

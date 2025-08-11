@@ -1,3 +1,4 @@
+import { LayerProps } from 'react-map-gl/maplibre';
 import { CustomError } from '../../services/api';
 
 export interface SourceConfig {
@@ -9,9 +10,11 @@ export interface SourceConfig {
 
 export interface LayerConfig {
   id: string;
-  source: string;
-  type: string;
-  [key: string]: unknown;
+  configuration: {
+    type: LayerProps['type'];
+    [key: string]: string;
+  };
+  rhfId: string;
 }
 
 export type MapInitialViewState = {

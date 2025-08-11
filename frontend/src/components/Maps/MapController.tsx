@@ -1,15 +1,17 @@
-import React, { CSSProperties } from 'react';
-import { MapRef } from 'react-map-gl/maplibre';
-import { MapInitialViewState } from './maps.interfaces';
+import React, { CSSProperties, useEffect, useState } from 'react';
+import { LayerProps, MapRef } from 'react-map-gl/maplibre';
+import { LayerConfig, MapInitialViewState } from './maps.interfaces';
 import type { MapViewProps } from './MapView';
 import { IApiService } from '../../services/api/IApiService';
 import useSourcesData from '../../hooks/useSourcesData';
+import { mapLayerConfigToLayerProps } from '../../utils/mapUtils';
 
 interface MapControllerProps {
   apiService: IApiService;
   initialViewState: MapInitialViewState;
   mapStyle: string;
   style: CSSProperties;
+  layers: LayerConfig[];
   maxPitch?: number;
   id: string | undefined;
   MapViewComponent: React.ComponentType<MapViewProps>;
@@ -23,6 +25,7 @@ function MapController({
   initialViewState,
   mapStyle,
   style,
+  layers,
   maxPitch,
   id,
   MapViewComponent,
@@ -31,6 +34,16 @@ function MapController({
   onMapCaptured,
 }: MapControllerProps): React.ReactElement {
   const { mapSources, isLoadingMapData, mapErrors } = useSourcesData(apiService, id || '');
+  const [currentLayers, setCurrentLayers] = useState<LayerProps[] | undefined>(undefined);
+
+  useEffect(() => {
+    if (layers && layers.length > 0) {
+      const layerProps = layers.map((layer) => mapLayerConfigToLayerProps(layer));
+      setCurrentLayers(layerProps);
+    } else {
+      setCurrentLayers([]);
+    }
+  }, [layers]);
 
   return (
     <>
@@ -46,7 +59,7 @@ function MapController({
       )}
       <MapViewComponent
         sources={mapSources}
-        layers={[]}
+        layers={currentLayers ?? []}
         initialViewState={initialViewState}
         mapStyle={mapStyle}
         style={style}

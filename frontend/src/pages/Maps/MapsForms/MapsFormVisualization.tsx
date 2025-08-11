@@ -2,10 +2,9 @@ import Box from '@mui/material/Box';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { MapRef } from 'react-map-gl/maplibre';
 import MapController from '../../../components/Maps/MapController';
-import type { MapInitialViewState } from '../../../components/Maps/maps.interfaces';
+import type { LayerConfig, MapInitialViewState } from '../../../components/Maps/maps.interfaces';
 import MapView from '../../../components/Maps/MapView';
 import { useApiService } from '../../../context/ApiServiceContext';
-import { MapLayer } from '../../../models/maps.model';
 
 interface MapsFormVisualizationProps {
   id: string | undefined;
@@ -13,7 +12,7 @@ interface MapsFormVisualizationProps {
   mapRef: React.RefObject<MapRef | null>;
   shouldCapture: boolean;
   onMapCaptured: (imageData: string | null, error?: string) => void;
-  layers: MapLayer[];
+  layers: LayerConfig[];
 }
 
 function MapsFormVisualization({
@@ -52,13 +51,14 @@ function MapsFormVisualization({
         overflow: 'auto',
       }}
     >
-      <pre style={{ display: 'none' }}>{JSON.stringify(layers, null, 2)}</pre>
+      {/* <pre style={{ display: 'always' }}>{JSON.stringify(layers, null, 2)}</pre> */}
       <MapController
         id={id}
         apiService={apiService}
         initialViewState={initialViewState}
         mapStyle={mapStyle}
         style={style}
+        layers={layers}
         maxPitch={0}
         MapViewComponent={MapView}
         mapRef={mapRef}

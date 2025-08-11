@@ -1,10 +1,11 @@
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MapProps, MapRef, ViewStateChangeEvent } from 'react-map-gl/maplibre';
 import { ReactNode, RefObject } from 'react';
 import type { Map as MaplibreMap } from 'maplibre-gl';
 import MapView from '../../../../src/components/Maps/MapView';
 import { LayerConfig, MapSource } from '../../../../src/components/Maps/maps.interfaces';
+import { mapLayerConfigToLayerProps } from '../../../../src/utils/mapUtils';
 import useMapCapture from '../../../../src/hooks/useMapCapture';
 
 let globalCapturedOnMoveProp: MapProps['onMove'] | undefined;
@@ -191,13 +192,14 @@ describe('MapView', () => {
 
   it('should render Layer components for each layer', () => {
     const mockLayers: LayerConfig[] = [
-      { id: 'layer1', type: 'fill', source: 'source1', configuration: {} },
-      { id: 'layer2', type: 'line', source: 'source2', configuration: {} },
+      { id: 'layer1', rhfId: 'layer1', configuration: { type: 'fill', source: 'source1' } },
+      { id: 'layer2', rhfId: 'layer2', configuration: { type: 'line', source: 'source2' } },
     ];
+    const convertedLayers = mockLayers.map(mapLayerConfigToLayerProps);
     render(
       <MapView
         sources={[]}
-        layers={mockLayers}
+        layers={convertedLayers}
         initialViewState={mockInitialViewState}
         mapStyle={mockMapStyle}
         style={mockStyle}
@@ -206,8 +208,8 @@ describe('MapView', () => {
         onMapCaptured={mockOnMapCaptured}
       />,
     );
-    expect(screen.getByTestId('mock-layer-layer1')).toBeInTheDocument();
-    expect(screen.getByTestId('mock-layer-layer2')).toBeInTheDocument();
+    expect(screen.getByTestId('mock-layer-layer1-fill')).toBeInTheDocument();
+    expect(screen.getByTestId('mock-layer-layer2-line')).toBeInTheDocument();
   });
 
   it('should render NavigationControl', () => {
@@ -371,12 +373,14 @@ describe('MapView keyboard pan behavior', () => {
     };
 
     if (globalCapturedOnMoveProp) {
-      globalCapturedOnMoveProp({
-        viewState: pannedRightViewState,
-        originalEvent: new KeyboardEvent('keydown', { key: 'ArrowRight' }),
-        type: 'move',
-        target: mockMapInstance as unknown as MaplibreMap,
-      } as unknown as ViewStateChangeEvent);
+      act(() => {
+        globalCapturedOnMoveProp!({
+          viewState: pannedRightViewState,
+          originalEvent: new KeyboardEvent('keydown', { key: 'ArrowRight' }),
+          type: 'move',
+          target: mockMapInstance as unknown as MaplibreMap,
+        } as unknown as ViewStateChangeEvent);
+      });
     } else {
       throw new Error('onMove prop was not captured by the mock Map component.');
     }
@@ -391,12 +395,14 @@ describe('MapView keyboard pan behavior', () => {
     };
 
     if (globalCapturedOnMoveProp) {
-      globalCapturedOnMoveProp({
-        viewState: pannedUpViewState,
-        originalEvent: new KeyboardEvent('keydown', { key: 'ArrowUp' }),
-        type: 'move',
-        target: mockMapInstance as unknown as MaplibreMap,
-      } as unknown as ViewStateChangeEvent);
+      act(() => {
+        globalCapturedOnMoveProp!({
+          viewState: pannedUpViewState,
+          originalEvent: new KeyboardEvent('keydown', { key: 'ArrowUp' }),
+          type: 'move',
+          target: mockMapInstance as unknown as MaplibreMap,
+        } as unknown as ViewStateChangeEvent);
+      });
     } else {
       throw new Error('onMove prop was not captured by the mock Map component.');
     }

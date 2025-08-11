@@ -1,13 +1,12 @@
 import React, { useRef, useEffect, CSSProperties, useState } from 'react';
-import Map, { Source, Layer, NavigationControl, MapRef } from 'react-map-gl/maplibre';
+import Map, { Source, Layer, NavigationControl, MapRef, LayerProps } from 'react-map-gl/maplibre';
 import * as GeoJSON from 'geojson';
-import { LayerConfig, MapInitialViewState, MapSource } from './maps.interfaces';
+import { MapInitialViewState, MapSource } from './maps.interfaces';
 import useMapCapture from '../../hooks/useMapCapture';
-import mapGenericLayerToLayerProps from '../../utils/mapUtils';
 
 export interface MapViewProps {
   sources: MapSource[];
-  layers: LayerConfig[];
+  layers: LayerProps[];
   initialViewState: MapInitialViewState;
   mapStyle: string;
   style: CSSProperties;
@@ -52,10 +51,15 @@ function MapView({
   const internalMapRef = useRef<MapRef | null>(null);
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
   const [zoom, setZoom] = useState(initialViewState.zoom);
+  const [currentLayers, setCurrentLayers] = useState<LayerProps[] | undefined>(undefined);
 
   const { imageUrl, captureMap, error: captureError } = useMapCapture();
 
   const currentMapRef = mapRef || internalMapRef;
+
+  useEffect(() => {
+    setCurrentLayers(layers);
+  }, [layers]);
 
   useEffect(() => {
     if (shouldCapture) {
@@ -79,6 +83,7 @@ function MapView({
         maxPitch={maxPitch}
         onMove={(event) => setZoom(event.viewState.zoom)}
         canvasContextAttributes={{ preserveDrawingBuffer: true }}
+        renderWorldCopies={false}
       >
         {sources.map((source) => (
           <Source
@@ -88,15 +93,17 @@ function MapView({
             data={source.data as GeoJSON.GeoJSON}
           />
         ))}
-        {layers.map((layer) => (
-          <Layer
-            key={layer.id}
-            // eslint-disable-next-line react/jsx-props-no-spreading
-            {...mapGenericLayerToLayerProps(layer)}
-          />
+        {currentLayers?.map((layer) => (
+          // eslint-disable-next-line react/jsx-props-no-spreading
+          <Layer key={`${layer.id}-${layer.type}`} {...layer} id={`${layer.id}-${layer.type}`} />
         ))}
         <ZoomLevelIndicator currentZoom={zoom} />
-        <NavigationControl visualizePitch={false} showCompass={false} showZoom />
+        <NavigationControl
+          visualizePitch={false}
+          showCompass={false}
+          showZoom
+          position="top-right"
+        />
       </Map>
     </div>
   );

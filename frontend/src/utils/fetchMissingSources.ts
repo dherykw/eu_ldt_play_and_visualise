@@ -1,3 +1,5 @@
+/* eslint-disable implicit-arrow-linebreak */
+/* eslint-disable prettier/prettier */
 import { IApiService, CustomError } from '../services/api';
 import { MapSource, MapError } from '../components/Maps/maps.interfaces';
 
@@ -10,8 +12,25 @@ async function fetchMissingSources(
 
   const fetchPromises = sourcesToFetch.map(async (sourceId) => {
     try {
-      const responseData = await apiService.request<unknown>(`dataLayers/${sourceId}/data`, 'get');
-      const { data } = responseData as { data: GeoJSON.GeoJSON };
+      const responseData = await apiService.request<{
+        data: GeoJSON.GeoJSON | null;
+        features: string[];
+        errors?: string[];
+      }>(`dataLayers/${sourceId}/data`, 'get');
+
+      if (responseData.errors && responseData.errors.length > 0) {
+        const apiErrors: MapError[] = responseData.errors.map(
+          (errMsg) =>
+            ({
+              id: sourceId,
+              type: 'layer',
+              error: new CustomError(errMsg, 'API_RESPONSE_ERROR'),
+            } as MapError),
+        );
+        return { status: 'api_error', errors: apiErrors };
+      }
+
+      const { data } = responseData;
       return { id: sourceId, type: 'geojson', data };
     } catch (error: unknown) {
       let customError: CustomError;
@@ -39,10 +58,14 @@ async function fetchMissingSources(
 
   results.forEach((result) => {
     if (result.status === 'fulfilled') {
-      const source: MapSource = result.value as MapSource;
-      fetchedSources.push(source);
+      if (result.value && typeof result.value === 'object' && 'status' in result.value && result.value.status === 'api_error') {
+        errors.push(...(result.value as { status: 'api_error'; errors: MapError[] }).errors);
+      } else {
+        const source: MapSource = result.value as MapSource;
+        fetchedSources.push(source);
+      }
     } else {
-      errors.push(result.reason);
+      errors.push(result.reason as MapError);
     }
   });
 

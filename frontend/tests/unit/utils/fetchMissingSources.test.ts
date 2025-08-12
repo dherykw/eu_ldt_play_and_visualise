@@ -105,11 +105,19 @@ describe('fetchMissingSources', () => {
     expect(fetchedSources).toEqual([
       {
         status: 'rejected',
-        reason: { id: 'id1', type: 'layer', error: error1 },
+        reason: {
+          id: 'id1',
+          type: 'layer',
+          error: error1,
+        },
       },
       {
         status: 'rejected',
-        reason: { id: 'id2', type: 'layer', error: error2 },
+        reason: {
+          id: 'id2',
+          type: 'layer',
+          error: error2,
+        },
       },
     ]);
     expect(errors).toEqual([]);
@@ -176,7 +184,11 @@ describe('fetchMissingSources', () => {
       { id: 'id1', type: 'geojson', data: mockData1 },
       {
         status: 'rejected',
-        reason: { id: 'id2', type: 'layer', error: error2 },
+        reason: {
+          id: 'id2',
+          type: 'layer',
+          error: error2,
+        },
       },
       { id: 'id3', type: 'geojson', data: mockData3 },
     ]);
@@ -214,5 +226,68 @@ describe('fetchMissingSources', () => {
     expect(mockApiService.request).toHaveBeenCalledTimes(1);
     expect(fetchedSources).toEqual([{ id: 'id1', type: 'geojson', data: mockData1 }]);
     expect(errors).toEqual([]);
+  });
+
+  it('should handle API response with embedded errors', async () => {
+    const layerIdsToFetch = ['id1'];
+    const existingSourceIds = new Set<string>();
+    const apiErrorMessage = 'API error message for id1';
+
+    (mockApiService.request as jest.Mock).mockResolvedValueOnce({
+      data: null,
+      features: [],
+      errors: [apiErrorMessage],
+    });
+
+    const { fetchedSources, errors } = await fetchMissingSources(
+      mockApiService,
+      layerIdsToFetch,
+      existingSourceIds,
+    );
+
+    expect(mockApiService.request).toHaveBeenCalledTimes(1);
+    expect(fetchedSources).toEqual([]);
+    expect(errors).toEqual([
+      {
+        id: 'id1',
+        type: 'layer',
+        error: new CustomError(apiErrorMessage, 'API_RESPONSE_ERROR'),
+      },
+    ]);
+  });
+
+  it('should handle a mix of successful fetches, network errors, and API-embedded errors', async () => {
+    const layerIdsToFetch = ['id1', 'id2', 'id3'];
+    const existingSourceIds = new Set<string>();
+    const mockData1 = { type: 'FeatureCollection', features: [] };
+    const networkError2 = new CustomError('Network error for id2', 'NETWORK_ERROR');
+    const apiErrorMessage3 = 'API error message for id3';
+
+    (mockApiService.request as jest.Mock)
+      .mockResolvedValueOnce({ data: mockData1 })
+      .mockRejectedValueOnce(networkError2)
+      .mockResolvedValueOnce({ data: null, features: [], errors: [apiErrorMessage3] });
+
+    const { fetchedSources, errors } = await fetchMissingSources(
+      mockApiService,
+      layerIdsToFetch,
+      existingSourceIds,
+    );
+
+    expect(mockApiService.request).toHaveBeenCalledTimes(3);
+    expect(fetchedSources).toEqual([
+      { id: 'id1', type: 'geojson', data: mockData1 },
+      {
+        status: 'rejected',
+        reason: {
+          id: 'id2',
+          type: 'layer',
+          error: networkError2,
+        },
+      },
+    ]);
+    expect(errors).toEqual([
+      { id: 'id3', type: 'layer', error: new CustomError(apiErrorMessage3, 'API_RESPONSE_ERROR') },
+    ]);
   });
 });

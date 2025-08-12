@@ -1,11 +1,12 @@
 import React, { CSSProperties, useEffect, useState } from 'react';
+import { Alert, Typography, Box } from '@mui/material';
 import { LayerProps, MapRef } from 'react-map-gl/maplibre';
 import { LayerConfig, MapError, MapInitialViewState, MapSource } from './maps.interfaces';
 import type { MapViewProps } from './MapView';
-import { CustomError, IApiService } from '../../services/api/IApiService';
+import { IApiService } from '../../services/api/IApiService';
 import useSourcesData from '../../hooks/useSourcesData';
+import useNewMapSources from '../../hooks/useNewMapSources';
 import { mapLayerConfigToLayerProps } from '../../utils/mapUtils';
-import fetchMissingSources from '../../utils/fetchMissingSources';
 
 interface MapControllerProps {
   apiService: IApiService;
@@ -48,67 +49,15 @@ function MapController({
     }
   }, [layers]);
 
-  useEffect(() => {
-    if (isLoadingMapData) {
-      return;
-    }
-
-    const requiredSourceIds = new Set<string>();
-    layers.forEach((layer) => {
-      if (layer.id) {
-        requiredSourceIds.add(layer.id);
-      }
-    });
-
-    const existingSourceIds = new Set<string>();
-    mapSources.forEach((source) => existingSourceIds.add(source.id));
-    allMapSources.forEach((source) => existingSourceIds.add(source.id));
-
-    const missingSourceIds = Array.from(requiredSourceIds).filter(
-      (sourceId) => !existingSourceIds.has(sourceId),
-    );
-
-    if (missingSourceIds.length > 0) {
-      setNewSourceErrors([]);
-
-      const fetchSources = async () => {
-        try {
-          const { fetchedSources, errors } = await fetchMissingSources(
-            apiService,
-            missingSourceIds,
-            existingSourceIds,
-          );
-
-          if (errors.length > 0) {
-            setNewSourceErrors(errors);
-          }
-
-          if (fetchedSources.length > 0) {
-            setAllMapSources((prevSources) => {
-              const sourcesMap = new Map<string, MapSource>(
-                prevSources.map((source) => [source.id, source]),
-              );
-              fetchedSources.forEach((source) => sourcesMap.set(source.id, source));
-              return Array.from(sourcesMap.values());
-            });
-          }
-        } catch (error: unknown) {
-          setNewSourceErrors([
-            {
-              id: 'fetch-error',
-              type: 'map',
-              error:
-                error instanceof Error
-                  ? new CustomError(error.message, 'FETCH_ERROR')
-                  : new CustomError('Unknown error during fetch', 'UNKNOWN_FETCH_ERROR'),
-            },
-          ]);
-        }
-      };
-
-      fetchSources();
-    }
-  }, [layers, mapSources, isLoadingMapData, allMapSources, apiService]);
+  useNewMapSources({
+    apiService,
+    layers,
+    mapSources,
+    allMapSources,
+    isLoadingMapData,
+    setAllMapSources,
+    setNewSourceErrors,
+  });
 
   const totalErrors = [...mapErrors, ...newSourceErrors];
 
@@ -116,13 +65,18 @@ function MapController({
     <>
       {isLoadingMapData && <div>Loading map...</div>}
       {totalErrors.length > 0 && (
-        <div>
+        <Box sx={{ margin: 2 }}>
           {totalErrors.map((error) => (
-            <p key={`${error.type}-${error.id}`}>
-              Error {error.type} {error.id}: {error.error.message}
-            </p>
+            <Alert key={`${error.type}-${error.id}`} severity="error" sx={{ mb: 1 }}>
+              <Typography variant="body2">
+                <strong>
+                  Error {error.type} ({error.id}):
+                </strong>{' '}
+                {error.error.message}
+              </Typography>
+            </Alert>
           ))}
-        </div>
+        </Box>
       )}
       <MapViewComponent
         sources={[...mapSources, ...allMapSources]}

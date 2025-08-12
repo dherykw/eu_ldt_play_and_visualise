@@ -162,7 +162,9 @@ describe('MapController', () => {
       expect(mockApiService.request).toHaveBeenCalledTimes(0);
       expect(MockMapView).toHaveBeenCalled();
       expect(screen.queryByText('Loading map...')).not.toBeInTheDocument();
-      expect(screen.getByText(/Error map test-id: Failed to fetch map data/i)).toBeInTheDocument();
+      expect(screen.getByRole('alert')).toHaveTextContent(
+        'Error map (test-id): Failed to fetch map data',
+      );
     });
   });
 });

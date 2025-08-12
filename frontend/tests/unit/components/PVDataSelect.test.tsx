@@ -11,7 +11,6 @@ const mockData = [
   { id: 2, name: 'Option 2', category: 'B' },
 ];
 
-// Mock ApiService
 const mockApiService: IApiService = {
   getAll: jest.fn(),
   create: jest.fn(),
@@ -20,7 +19,6 @@ const mockApiService: IApiService = {
   request: jest.fn(),
 };
 
-// Test wrapper to provide form context and ApiServiceContext
 interface TestWrapperProps {
   children: (methods: ReturnType<typeof useForm>) => React.ReactNode;
 }
@@ -348,6 +346,41 @@ describe('PVDataSelect Component', () => {
 
     await waitFor(() => {
       expect(screen.getByText('common.noOptions')).toBeInTheDocument();
+    });
+  });
+
+  it('displays custom noDataMessage when no options are available and message is provided', async () => {
+    jest.spyOn(useListModule, 'default').mockReturnValue({
+      data: [],
+      loading: false,
+      error: null,
+      setTrigger: jest.fn(),
+      getAll(): Promise<void> {
+        throw new Error('Function not implemented.');
+      },
+    });
+
+    const customNoDataMessage = 'No additional data layers available';
+    const user = userEvent.setup();
+    render(
+      <TestWrapper>
+        {({ control }) => (
+          <PVDataSelect
+            name="testField"
+            control={control as Control<FieldValues>}
+            label="Test Label"
+            DOMAIN="TEST_DOMAIN"
+            noDataMessage={customNoDataMessage}
+          />
+        )}
+      </TestWrapper>,
+    );
+
+    const input = screen.getByRole('combobox', { name: 'Test Label' });
+    await user.click(input);
+
+    await waitFor(() => {
+      expect(screen.getByText(customNoDataMessage)).toBeInTheDocument();
     });
   });
 });

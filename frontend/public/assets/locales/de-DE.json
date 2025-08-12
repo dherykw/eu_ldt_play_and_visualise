@@ -201,6 +201,7 @@
         "layerNameExists": "Ebenenname existiert bereits",
         "invalidJsonConfiguration": "Die Konfiguration muss ein gültiges JSON-Objekt sein"
       },
+      "noAdditionalDataLayers": "Keine zusätzlichen Datenschichten verfügbar",
       "sections": {
         "mapInformation": "Karteninformationen",
         "mapStyleInformation": "Informationen zum Kartenstil",

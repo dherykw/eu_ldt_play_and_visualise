@@ -70,6 +70,7 @@ function MapsFormLayer({
               required: t('common.required_field'),
             }}
             multiple={false}
+            noDataMessage={t('domains.maps.noAdditionalDataLayers')}
           />
         </Box>
         <Box sx={{ flex: '1 1 48%', maxWidth: '402px' }}>

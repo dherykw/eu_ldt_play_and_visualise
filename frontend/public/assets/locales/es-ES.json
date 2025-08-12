@@ -201,6 +201,7 @@
         "layerNameExists": "El nombre de la capa ya existe",
         "invalidJsonConfiguration": "La configuración debe ser un objeto JSON válido"
       },
+      "noAdditionalDataLayers": "No hay capas de datos adicionales disponibles",
       "sections": {
         "mapInformation": "Información del Mapa",
         "mapStyleInformation": "Información del Estilo del Mapa",

@@ -201,6 +201,7 @@
         "layerNameExists": "Layer name already exists",
         "invalidJsonConfiguration": "The configuration must be a valid JSON object"
       },
+      "noAdditionalDataLayers": "No additional data layers available",
       "sections": {
         "mapInformation": "Map Information",
         "mapStyleInformation": "Map Style Information",

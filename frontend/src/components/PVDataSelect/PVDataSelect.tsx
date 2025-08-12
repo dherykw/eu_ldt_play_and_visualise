@@ -40,6 +40,7 @@ interface PVDataSelectProps<
   defaultValue?: (string | number)[] | string | number;
   width?: number | string;
   multiple?: boolean;
+  noDataMessage?: string;
 }
 
 export default function PVDataSelect<
@@ -57,7 +58,8 @@ export default function PVDataSelect<
   rules,
   defaultValue,
   width,
-  multiple = true, // Default to true for backward compatibility
+  multiple = true,
+  noDataMessage,
 }: PVDataSelectProps<TF, TN, TOption>) {
   const { t } = useTranslation();
   const apiService = useApiService();
@@ -127,9 +129,15 @@ export default function PVDataSelect<
                 const isEqual = String(option[valueKey]) === String(value[valueKey]);
                 return isEqual;
               }}
-              noOptionsText={
-                multiple && allSelected ? t('common.allSelected') : t('common.noOptions')
-              }
+              noOptionsText={(() => {
+                if (options.length === 0) {
+                  return noDataMessage || t('common.noOptions');
+                }
+                if (multiple && allSelected) {
+                  return t('common.allSelected');
+                }
+                return t('common.noOptions');
+              })()}
               renderInput={(params) => (
                 <TextField
                   // eslint-disable-next-line react/jsx-props-no-spreading
@@ -169,4 +177,5 @@ PVDataSelect.defaultProps = {
   defaultValue: undefined,
   width: '100%',
   multiple: true,
+  noDataMessage: undefined,
 };

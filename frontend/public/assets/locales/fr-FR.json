@@ -201,6 +201,7 @@
         "layerNameExists": "Le nom de la couche existe déjà",
         "invalidJsonConfiguration": "La configuration doit être un objet JSON valide"
       },
+      "noAdditionalDataLayers": "Aucune couche de données supplémentaire disponible",
       "sections": {
         "mapInformation": "Informations sur la Carte",
         "mapStyleInformation": "Informations sur le style de carte",

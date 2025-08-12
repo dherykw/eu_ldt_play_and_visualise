@@ -23,8 +23,18 @@ jest.mock('../../../../../../src/components/Forms/PVTextField', () => ({
 
 jest.mock('../../../../../../src/components/PVDataSelect/PVDataSelect', () => ({
   __esModule: true,
-  default: ({ label, name }: { label: string; name: string }) => (
-    <select data-testid={`mock-dataselect-${name}`} aria-label={label} />
+  default: ({
+    label,
+    name,
+    noDataMessage,
+  }: {
+    label: string;
+    name: string;
+    noDataMessage?: string;
+  }) => (
+    <select data-testid={`mock-dataselect-${name}`} aria-label={label}>
+      {noDataMessage && <option value="">{noDataMessage}</option>}
+    </select>
   ),
 }));
 
@@ -154,6 +164,23 @@ describe('MapsFormLayer Component', () => {
     expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.dataLayers`)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'OK' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'common.cancel' })).toBeInTheDocument();
+  });
+
+  it('should pass the correct noDataMessage to PVDataSelect', () => {
+    render(
+      <ApiServiceContext.Provider value={mockApiService}>
+        <MapsFormLayer
+          onCancel={mockOnCancel}
+          control={mockControl}
+          onSubmit={mockOnSubmit}
+          allLayerNames={[]}
+        />
+      </ApiServiceContext.Provider>,
+    );
+
+    const dataSelect = screen.getByTestId('mock-dataselect-id');
+    expect(dataSelect).toBeInTheDocument();
+    expect(screen.getByText('domains.maps.noAdditionalDataLayers')).toBeInTheDocument();
   });
 
   it('should call onCancel when cancel button is clicked', () => {

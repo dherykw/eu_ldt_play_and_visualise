@@ -7,7 +7,7 @@ import { MapsFormData } from '../../../models/maps.model';
 import MapsFormListItem from './MapsFormListItem';
 import MapsFormMap from './MapsFormMap';
 import { FormMapComponentRenderProps } from './MapsFormManager';
-import { MapError } from '../../../components/Maps/maps.interfaces'; // Importar MapError
+import { MapError } from '../../../components/Maps/maps.interfaces';
 
 interface MapsFormGeneralProps {
   control: Control<MapsFormData>;
@@ -20,7 +20,7 @@ interface MapsFormGeneralProps {
   plotForm?: React.ReactNode;
   layers: FieldArrayWithId<MapsFormData, 'layers', 'rhfId'>[];
   plots: FieldArrayWithId<MapsFormData, 'plots', 'id'>[];
-  mapErrors: MapError[]; // Nueva prop
+  mapErrors: MapError[];
 }
 
 function MapsFormGeneral({
@@ -34,7 +34,7 @@ function MapsFormGeneral({
   plotForm,
   layers,
   plots,
-  mapErrors, // Desestructurar la nueva prop
+  mapErrors,
 }: MapsFormGeneralProps): React.ReactElement {
   const { t } = useTranslation();
   const TRANSLATION_PREFIX = 'domains.maps';
@@ -51,7 +51,7 @@ function MapsFormGeneral({
         onAdd={onAddLayer}
         // onMenuClick={() => console.log('Layer menu')}
         form={layerForm}
-        errors={mapErrors} // Pasar los errores
+        errors={mapErrors}
       />
       <MapsFormListItem
         title={t(`${TRANSLATION_PREFIX}.sections.plotsInformation`)}
@@ -62,7 +62,7 @@ function MapsFormGeneral({
         onAdd={onAddPlot}
         // onMenuClick={() => console.log('Layer menu')}
         form={plotForm}
-        errors={mapErrors} // Pasar los errores
+        errors={mapErrors}
       />
     </Box>
   );
@@ -79,7 +79,7 @@ export function MapsFormGeneralAdapter({
   plotForm,
   layers,
   plots,
-  mapErrors, // Desestructurar la nueva prop
+  mapErrors,
 }: FormMapComponentRenderProps<MapsFormData>): React.ReactElement {
   return (
     <MapsFormGeneral

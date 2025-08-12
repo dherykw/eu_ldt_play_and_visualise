@@ -59,7 +59,6 @@ jest.mock('../../../../src/pages/Maps/MapsList', () => ({
 const MAPS_HOME_TITLE = 'domains.maps.home';
 const MAPS_CREATE_TITLE = 'domains.maps.create';
 
-// Mock the ApiService
 const mockApiService: IApiService = {
   getAll: jest.fn(),
   create: jest.fn(),

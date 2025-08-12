@@ -1,4 +1,4 @@
-import React, { CSSProperties, useEffect, useState } from 'react';
+import React, { CSSProperties, useEffect, useMemo, useState } from 'react';
 import { Alert, Typography, Box } from '@mui/material';
 import { LayerProps, MapRef } from 'react-map-gl/maplibre';
 import { LayerConfig, MapError, MapInitialViewState, MapSource } from './maps.interfaces';
@@ -61,12 +61,14 @@ function MapController({
     setNewSourceErrors,
   });
 
-  const totalErrors = [...mapErrors, ...newSourceErrors];
+  const totalErrors = useMemo(
+    () => [...mapErrors, ...newSourceErrors],
+    [mapErrors, newSourceErrors],
+  );
 
-  // Llamar al callback cuando los errores cambien
   useEffect(() => {
     onErrors(totalErrors);
-  }, [totalErrors, onErrors]); // Asegurarse de que se llama cuando totalErrors cambia
+  }, [totalErrors, onErrors]);
 
   return (
     <>

@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { SubmitHandler, useForm, useWatch, useFieldArray } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { MapRef } from 'react-map-gl/maplibre';
@@ -14,7 +14,7 @@ import MapsFormLayout from './MapsFormLayout';
 import MapsFormPlot from './MapsFormPlot';
 import MapsFormToolbar from './MapsFormToolbar';
 import MapsFormVisualization from './MapsFormVisualization';
-import type { MapsFormVisualizationProps } from './MapsFormVisualization'; // Importar MapsFormVisualizationProps
+import type { MapsFormVisualizationProps } from './MapsFormVisualization';
 import { LayerConfig, MapError } from '../../../components/Maps/maps.interfaces';
 
 interface MapsFormProps {
@@ -139,9 +139,12 @@ function MapsForm({
     }
   };
 
-  const handleMapControllerErrors = (errors: MapError[]) => {
-    setMapErrorsFromController(errors);
-  };
+  const handleMapControllerErrors = useCallback(
+    (errors: MapError[]) => {
+      setMapErrorsFromController(errors);
+    },
+    [setMapErrorsFromController],
+  );
 
   useEffect(() => {
     const subscription = watch((value) => {

@@ -22,6 +22,7 @@ describe('MapsFormListItem', () => {
     onAdd: jest.fn(),
     onMenuClick: jest.fn(),
     form: <div data-testid="test-form-content">Form Content</div>,
+    errors: [],
   };
 
   beforeEach(() => {
@@ -39,6 +40,7 @@ describe('MapsFormListItem', () => {
         onAdd={defaultProps.onAdd}
         onMenuClick={defaultProps.onMenuClick}
         form={defaultProps.form}
+        errors={defaultProps.errors}
       />,
     );
     expect(screen.getByText('Test Title')).toBeInTheDocument();
@@ -55,6 +57,7 @@ describe('MapsFormListItem', () => {
         onAdd={defaultProps.onAdd}
         onMenuClick={defaultProps.onMenuClick}
         form={defaultProps.form}
+        errors={defaultProps.errors}
       />,
     );
     expect(screen.getByText('Add New')).toBeInTheDocument();
@@ -72,6 +75,7 @@ describe('MapsFormListItem', () => {
         onAdd={defaultProps.onAdd}
         onMenuClick={defaultProps.onMenuClick}
         form={defaultProps.form}
+        errors={defaultProps.errors}
       />,
     );
     expect(screen.queryByText('Add New')).not.toBeInTheDocument();
@@ -89,6 +93,7 @@ describe('MapsFormListItem', () => {
         onAdd={defaultProps.onAdd}
         onMenuClick={defaultProps.onMenuClick}
         form={defaultProps.form}
+        errors={defaultProps.errors}
       />,
     );
     fireEvent.click(screen.getByText('Test Title'));
@@ -106,6 +111,7 @@ describe('MapsFormListItem', () => {
         onAdd={defaultProps.onAdd}
         onMenuClick={defaultProps.onMenuClick}
         form={defaultProps.form}
+        errors={defaultProps.errors}
       />,
     );
     fireEvent.click(screen.getByText('Add New'));
@@ -123,6 +129,7 @@ describe('MapsFormListItem', () => {
         onAdd={defaultProps.onAdd}
         onMenuClick={defaultProps.onMenuClick}
         form={defaultProps.form}
+        errors={defaultProps.errors}
       />,
     );
     fireEvent.click(screen.getByLabelText('Options'));
@@ -140,6 +147,7 @@ describe('MapsFormListItem', () => {
         onAdd={defaultProps.onAdd}
         onMenuClick={defaultProps.onMenuClick}
         form={defaultProps.form}
+        errors={defaultProps.errors}
       />,
     );
     fireEvent.click(screen.getByText('Add New'));
@@ -157,6 +165,7 @@ describe('MapsFormListItem', () => {
         onAdd={defaultProps.onAdd}
         onMenuClick={defaultProps.onMenuClick}
         form={defaultProps.form}
+        errors={defaultProps.errors}
       />,
     );
     fireEvent.click(screen.getByLabelText('Options'));
@@ -198,6 +207,7 @@ describe('MapsFormListItem', () => {
         onAdd={defaultProps.onAdd}
         onMenuClick={defaultProps.onMenuClick}
         form={defaultProps.form}
+        errors={defaultProps.errors}
       />,
     );
     expect(screen.getByText('type1')).toBeInTheDocument();
@@ -237,6 +247,7 @@ describe('MapsFormListItem', () => {
         onAdd={defaultProps.onAdd}
         onMenuClick={defaultProps.onMenuClick}
         form={defaultProps.form}
+        errors={defaultProps.errors}
       />,
     );
     expect(screen.getByText('plot1')).toBeInTheDocument();
@@ -254,6 +265,7 @@ describe('MapsFormListItem', () => {
         onAdd={defaultProps.onAdd}
         onMenuClick={defaultProps.onMenuClick}
         form={defaultProps.form}
+        errors={defaultProps.errors}
       />,
     );
     expect(screen.getByTestId('test-form-content')).toBeInTheDocument();
@@ -270,6 +282,7 @@ describe('MapsFormListItem', () => {
         onAdd={defaultProps.onAdd}
         onMenuClick={defaultProps.onMenuClick}
         form={undefined}
+        errors={defaultProps.errors}
       />,
     );
     expect(screen.queryByTestId('test-form-content')).not.toBeInTheDocument();
@@ -286,6 +299,7 @@ describe('MapsFormListItem', () => {
         onAdd={undefined}
         onMenuClick={defaultProps.onMenuClick}
         form={defaultProps.form}
+        errors={defaultProps.errors}
       />,
     );
     expect(() => fireEvent.click(screen.getByText('Add New'))).not.toThrow();
@@ -302,6 +316,7 @@ describe('MapsFormListItem', () => {
         onAdd={defaultProps.onAdd}
         onMenuClick={undefined}
         form={defaultProps.form}
+        errors={defaultProps.errors}
       />,
     );
     expect(() => fireEvent.click(screen.getByLabelText('Options'))).not.toThrow();

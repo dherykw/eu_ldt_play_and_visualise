@@ -59,7 +59,6 @@ describe('MapsFormLayer Component', () => {
 
   const TRANSLATION_PREFIX = 'domains.maps';
 
-  // Mock the IApiService
   const mockApiService: IApiService = {
     getAll: jest.fn(),
     create: jest.fn(),

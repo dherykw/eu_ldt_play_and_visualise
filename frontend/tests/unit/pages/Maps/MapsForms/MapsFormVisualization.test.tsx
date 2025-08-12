@@ -81,9 +81,9 @@ describe('MapsFormVisualization', () => {
         mapStyle: testProps.mapStyle,
         apiService: mockApiService,
         initialViewState: {
-          longitude: -3.7,
-          latitude: 40.0,
-          zoom: 4,
+          longitude: 18.0,
+          latitude: 48.9,
+          zoom: 3,
           pitch: 0,
           bearing: 0,
         },
@@ -105,9 +105,9 @@ describe('MapsFormVisualization', () => {
         id: undefined,
         apiService: mockApiService,
         initialViewState: {
-          longitude: -3.7,
-          latitude: 40.0,
-          zoom: 4,
+          longitude: 18.0,
+          latitude: 48.9,
+          zoom: 3,
           pitch: 0,
           bearing: 0,
         },
@@ -128,9 +128,9 @@ describe('MapsFormVisualization', () => {
     expect(MapController).toHaveBeenCalledWith(
       expect.objectContaining({
         initialViewState: {
-          longitude: -3.7,
-          latitude: 40.0,
-          zoom: 4,
+          longitude: 18.0,
+          latitude: 48.9,
+          zoom: 3,
           pitch: 0,
           bearing: 0,
         },

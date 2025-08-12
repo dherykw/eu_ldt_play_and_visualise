@@ -26,7 +26,7 @@ const getLayerVisibility = (visibility: string | undefined): 'visible' | 'none' 
 
 export const mapFillLayerProps = (layer: LayerConfig): LayerProps => {
   const { configuration } = layer;
-  return {
+  const result: LayerProps = {
     id: layer.rhfId,
     type: 'fill',
     source: layer.id,
@@ -35,14 +35,15 @@ export const mapFillLayerProps = (layer: LayerConfig): LayerProps => {
       'fill-opacity': getOpacity(configuration.opacity),
     },
     layout: {
-      visibility: getLayerVisibility(configuration.visibility),
+      visibility: getLayerVisibility(String(configuration.visibility)),
     },
   };
+  return result;
 };
 
 export const mapLineLayerProps = (layer: LayerConfig): LayerProps => {
   const { configuration } = layer;
-  return {
+  const result: LayerProps = {
     id: layer.rhfId,
     type: 'line',
     source: layer.id,
@@ -54,16 +55,17 @@ export const mapLineLayerProps = (layer: LayerConfig): LayerProps => {
       'line-opacity': getOpacity(configuration.opacity),
     },
     layout: {
-      visibility: getLayerVisibility(configuration.visibility),
+      visibility: getLayerVisibility(String(configuration.visibility)),
       'line-cap': (configuration.lineCap as 'butt' | 'round' | 'square') || 'butt',
       'line-join': (configuration.lineJoin as 'bevel' | 'round' | 'miter') || 'miter',
     },
   };
+  return result;
 };
 
 export const mapSymbolLayerProps = (layer: LayerConfig): LayerProps => {
   const { configuration } = layer;
-  return {
+  const result: LayerProps = {
     id: layer.rhfId,
     type: 'symbol',
     source: layer.id,
@@ -72,16 +74,17 @@ export const mapSymbolLayerProps = (layer: LayerConfig): LayerProps => {
       ...(configuration.textColor && { 'text-color': configuration.textColor as string }),
     },
     layout: {
-      visibility: getLayerVisibility(configuration.visibility),
+      visibility: getLayerVisibility(String(configuration.visibility)),
       ...(configuration.iconImage && { 'icon-image': configuration.iconImage as string }),
       ...(configuration.textField && { 'text-field': configuration.textField as string }),
     },
   };
+  return result;
 };
 
 export const mapCircleLayerProps = (layer: LayerConfig): LayerProps => {
   const { configuration } = layer;
-  return {
+  const result: LayerProps = {
     id: layer.rhfId,
     type: 'circle',
     source: layer.id,
@@ -90,17 +93,19 @@ export const mapCircleLayerProps = (layer: LayerConfig): LayerProps => {
       'circle-radius': Number.isNaN(parseFloat(configuration.radius as string))
         ? DEFAULT_CIRCLE_RADIUS
         : parseFloat(configuration.radius as string),
-      'circle-opacity': getOpacity(configuration.opacity),
+      'circle-opacity': getOpacity(configuration.opacity as string),
     },
     layout: {
-      visibility: getLayerVisibility(configuration.visibility),
+      visibility: getLayerVisibility(String(configuration.visibility)),
     },
   };
+
+  return result;
 };
 
 export const mapRasterLayerProps = (layer: LayerConfig): LayerProps => {
   const { configuration } = layer;
-  return {
+  const result: LayerProps = {
     id: layer.rhfId,
     type: 'raster',
     source: layer.id,
@@ -108,9 +113,10 @@ export const mapRasterLayerProps = (layer: LayerConfig): LayerProps => {
       'raster-opacity': getOpacity(configuration.opacity),
     },
     layout: {
-      visibility: getLayerVisibility(configuration.visibility),
+      visibility: getLayerVisibility(String(configuration.visibility)),
     },
   };
+  return result;
 };
 
 const layerMappers: { [key: string]: (layer: LayerConfig) => LayerProps } = {

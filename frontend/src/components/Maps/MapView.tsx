@@ -51,15 +51,10 @@ function MapView({
   const internalMapRef = useRef<MapRef | null>(null);
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
   const [zoom, setZoom] = useState(initialViewState.zoom);
-  const [currentLayers, setCurrentLayers] = useState<LayerProps[] | undefined>(undefined);
 
   const { imageUrl, captureMap, error: captureError } = useMapCapture();
 
   const currentMapRef = mapRef || internalMapRef;
-
-  useEffect(() => {
-    setCurrentLayers(layers);
-  }, [layers]);
 
   useEffect(() => {
     if (shouldCapture) {
@@ -93,7 +88,7 @@ function MapView({
             data={source.data as GeoJSON.GeoJSON}
           />
         ))}
-        {currentLayers?.map((layer) => (
+        {layers?.map((layer) => (
           // eslint-disable-next-line react/jsx-props-no-spreading
           <Layer key={`${layer.id}-${layer.type}`} {...layer} id={`${layer.id}-${layer.type}`} />
         ))}

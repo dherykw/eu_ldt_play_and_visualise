@@ -1,3 +1,4 @@
+import React, { useMemo } from 'react';
 import Box from '@mui/material/Box';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { MapRef } from 'react-map-gl/maplibre';
@@ -25,14 +26,19 @@ function MapsFormVisualization({
 }: MapsFormVisualizationProps) {
   const apiService = useApiService();
   const initialViewState: MapInitialViewState = {
-    longitude: -3.7,
-    latitude: 40.0,
-    zoom: 4,
+    longitude: 18.0,
+    latitude: 48.9,
+    zoom: 3,
     pitch: 0,
     bearing: 0,
   };
 
   const style = { width: '1024px', height: '768px' };
+
+  const currentLayers = useMemo(() => {
+    const mappedLayers = layers.map((layer) => ({ ...layer }));
+    return mappedLayers;
+  }, [layers]);
 
   return (
     <Box
@@ -51,14 +57,13 @@ function MapsFormVisualization({
         overflow: 'auto',
       }}
     >
-      {/* <pre style={{ display: 'always' }}>{JSON.stringify(layers, null, 2)}</pre> */}
       <MapController
         id={id}
         apiService={apiService}
         initialViewState={initialViewState}
         mapStyle={mapStyle}
         style={style}
-        layers={layers}
+        layers={currentLayers}
         maxPitch={0}
         MapViewComponent={MapView}
         mapRef={mapRef}

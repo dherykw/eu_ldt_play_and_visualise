@@ -3,17 +3,22 @@ import Box from '@mui/material/Box';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { MapRef } from 'react-map-gl/maplibre';
 import MapController from '../../../components/Maps/MapController';
-import type { LayerConfig, MapInitialViewState } from '../../../components/Maps/maps.interfaces';
+import type {
+  LayerConfig,
+  MapError,
+  MapInitialViewState,
+} from '../../../components/Maps/maps.interfaces';
 import MapView from '../../../components/Maps/MapView';
 import { useApiService } from '../../../context/ApiServiceContext';
 
-interface MapsFormVisualizationProps {
+export interface MapsFormVisualizationProps {
   id: string | undefined;
   mapStyle: string;
   mapRef: React.RefObject<MapRef | null>;
   shouldCapture: boolean;
   onMapCaptured: (imageData: string | null, error?: string) => void;
   layers: LayerConfig[];
+  onMapControllerErrors: (errors: MapError[]) => void;
 }
 
 function MapsFormVisualization({
@@ -23,6 +28,7 @@ function MapsFormVisualization({
   shouldCapture,
   onMapCaptured,
   layers,
+  onMapControllerErrors,
 }: MapsFormVisualizationProps) {
   const apiService = useApiService();
   const initialViewState: MapInitialViewState = {
@@ -69,6 +75,7 @@ function MapsFormVisualization({
         mapRef={mapRef}
         shouldCapture={shouldCapture}
         onMapCaptured={onMapCaptured}
+        onErrors={onMapControllerErrors}
       />
     </Box>
   );

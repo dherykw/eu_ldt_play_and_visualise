@@ -14,7 +14,8 @@ import MapsFormLayout from './MapsFormLayout';
 import MapsFormPlot from './MapsFormPlot';
 import MapsFormToolbar from './MapsFormToolbar';
 import MapsFormVisualization from './MapsFormVisualization';
-import { LayerConfig } from '../../../components/Maps/maps.interfaces';
+import type { MapsFormVisualizationProps } from './MapsFormVisualization'; // Importar MapsFormVisualizationProps
+import { LayerConfig, MapError } from '../../../components/Maps/maps.interfaces';
 
 interface MapsFormProps {
   initialData?: Partial<MapsFormData>;
@@ -48,6 +49,7 @@ function MapsForm({
   const isEditContext: boolean = !!initialData && 'name' in initialData;
   const [captureTrigger, setCaptureTrigger] = useState(false);
   const mapRef = useRef<MapRef | null>(null);
+  const [mapErrorsFromController, setMapErrorsFromController] = useState<MapError[]>([]);
 
   const capturePromiseRef = useRef<CapturePromiseRefType | null>(null);
 
@@ -137,6 +139,10 @@ function MapsForm({
     }
   };
 
+  const handleMapControllerErrors = (errors: MapError[]) => {
+    setMapErrorsFromController(errors);
+  };
+
   useEffect(() => {
     const subscription = watch((value) => {
       if (onChange) {
@@ -224,6 +230,7 @@ function MapsForm({
       plotForm={plotForm}
       layers={layerFields}
       plots={[]}
+      mapErrors={mapErrorsFromController}
     />
   );
 
@@ -237,16 +244,15 @@ function MapsForm({
     />
   );
 
-  const visualizationContent = (
-    <MapsFormVisualization
-      id={initialData?.id}
-      mapStyle={mapStyle}
-      mapRef={mapRef}
-      shouldCapture={captureTrigger}
-      onMapCaptured={handleMapCaptured}
-      layers={layerFields as unknown[] as LayerConfig[]}
-    />
-  );
+  const visualizationProps: MapsFormVisualizationProps = {
+    id: initialData?.id,
+    mapStyle,
+    mapRef,
+    shouldCapture: captureTrigger,
+    onMapCaptured: handleMapCaptured,
+    layers: layerFields as unknown[] as LayerConfig[],
+    onMapControllerErrors: handleMapControllerErrors,
+  };
 
   return (
     <form onSubmit={handleSubmit(handleActualSubmit)} data-testid="maps-form">
@@ -255,7 +261,9 @@ function MapsForm({
         onCloseSidebar={() => setIsSidebarOpen(false)}
         sidebarContent={sidebarContent}
         toolbarContent={toolbarContent}
-        visualizationContent={visualizationContent}
+        VisualizationComponent={MapsFormVisualization}
+        visualizationProps={visualizationProps}
+        onVisualizationErrors={handleMapControllerErrors}
       />
     </form>
   );

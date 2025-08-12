@@ -6,6 +6,7 @@ import { FieldArrayWithId } from 'react-hook-form';
 import MapsFormItem from './MapsFormItem';
 import '../../../assets/styles/components.scss';
 import { MapsFormData } from '../../../models/maps.model';
+import { MapError } from '../../../components/Maps/maps.interfaces';
 
 type ItemsType =
   | FieldArrayWithId<MapsFormData, 'layers', 'rhfId'>[]
@@ -19,6 +20,7 @@ interface MapsFormListItemProps {
   onAdd?: () => void;
   onMenuClick?: () => void;
   form?: React.ReactNode;
+  errors: MapError[];
 }
 
 function MapsFormListItem({
@@ -30,6 +32,7 @@ function MapsFormListItem({
   onAdd,
   onMenuClick,
   form,
+  errors,
 }: MapsFormListItemProps): React.ReactElement {
   return (
     <Accordion
@@ -116,6 +119,7 @@ function MapsFormListItem({
                 type={item.configuration.type}
                 color={item.configuration.color}
                 visibility={item.configuration.visibility}
+                errors={errors}
               />
             );
           })}

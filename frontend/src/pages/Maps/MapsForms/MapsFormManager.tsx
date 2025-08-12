@@ -1,6 +1,7 @@
 import { Control, FieldValues, FieldArrayWithId } from 'react-hook-form';
 import { ReactElement } from 'react';
 import { MapsFormData } from '../../../models/maps.model';
+import { MapError } from '../../../components/Maps/maps.interfaces';
 
 export interface FormManagerProps<TData, TInitData = Partial<TData>> {
   FormComponent: React.ComponentType<FormComponentRenderProps<TData>>;
@@ -32,6 +33,7 @@ export interface FormMapComponentRenderProps<TData extends FieldValues> {
   plotForm?: React.ReactNode;
   layers: FieldArrayWithId<MapsFormData, 'layers', 'rhfId'>[];
   plots: FieldArrayWithId<MapsFormData, 'plots', 'id'>[];
+  mapErrors: MapError[];
 }
 
 function MapsFormManager<TData, TInitData = Partial<TData>>({

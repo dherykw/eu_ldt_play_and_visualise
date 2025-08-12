@@ -20,6 +20,7 @@ interface MapControllerProps {
   mapRef: React.RefObject<MapRef | null>;
   shouldCapture: boolean;
   onMapCaptured: (imageData: string | null, error?: string) => void;
+  onErrors: (errors: MapError[]) => void;
 }
 
 function MapController({
@@ -34,6 +35,7 @@ function MapController({
   mapRef,
   shouldCapture,
   onMapCaptured,
+  onErrors,
 }: MapControllerProps): React.ReactElement {
   const { mapSources, isLoadingMapData, mapErrors } = useSourcesData(apiService, id || '');
   const [allMapSources, setAllMapSources] = useState<MapSource[]>([]);
@@ -60,6 +62,11 @@ function MapController({
   });
 
   const totalErrors = [...mapErrors, ...newSourceErrors];
+
+  // Llamar al callback cuando los errores cambien
+  useEffect(() => {
+    onErrors(totalErrors);
+  }, [totalErrors, onErrors]); // Asegurarse de que se llama cuando totalErrors cambia
 
   return (
     <>

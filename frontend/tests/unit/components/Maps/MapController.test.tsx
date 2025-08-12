@@ -64,6 +64,7 @@ describe('MapController', () => {
           shouldCapture={false}
           onMapCaptured={jest.fn()}
           layers={[]}
+          onErrors={jest.fn()}
         />,
       );
       jest.runOnlyPendingTimers();
@@ -107,6 +108,7 @@ describe('MapController', () => {
           shouldCapture={false}
           onMapCaptured={jest.fn()}
           layers={[]}
+          onErrors={jest.fn()}
         />,
       );
       jest.runOnlyPendingTimers();
@@ -153,6 +155,7 @@ describe('MapController', () => {
           shouldCapture={false}
           onMapCaptured={jest.fn()}
           layers={[]}
+          onErrors={jest.fn()}
         />,
       );
       jest.runOnlyPendingTimers();
@@ -164,6 +167,36 @@ describe('MapController', () => {
       expect(screen.queryByText('Loading map...')).not.toBeInTheDocument();
       expect(screen.getByRole('alert')).toHaveTextContent(
         'Error map (test-id): Failed to fetch map data',
+      );
+    });
+  });
+
+  test('should set currentLayers to empty array when layers prop is empty', async () => {
+    await act(async () => {
+      render(
+        <MapController
+          apiService={defaultProps.apiService}
+          initialViewState={defaultProps.initialViewState}
+          mapStyle={defaultProps.mapStyle}
+          style={defaultProps.style}
+          id={undefined}
+          MapViewComponent={MockMapView}
+          mapRef={mockMapRef}
+          shouldCapture={false}
+          onMapCaptured={jest.fn()}
+          layers={[]}
+          onErrors={jest.fn()}
+        />,
+      );
+      jest.runOnlyPendingTimers();
+    });
+
+    await waitFor(() => {
+      expect(MockMapView).toHaveBeenCalledWith(
+        expect.objectContaining({
+          layers: [],
+        }),
+        undefined,
       );
     });
   });

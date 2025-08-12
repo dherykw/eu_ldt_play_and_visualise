@@ -2,13 +2,17 @@ import React from 'react';
 import { Box, Button } from '@mui/material';
 import ArrowBackIosNewIcon from '@mui/icons-material/ArrowBackIosNew';
 import { useTranslation } from 'react-i18next';
+import { MapError } from '../../../components/Maps/maps.interfaces';
+import type { MapsFormVisualizationProps } from './MapsFormVisualization';
 
 interface MapsFormLayoutProps {
   isSidebarOpen: boolean;
   onCloseSidebar: () => void;
   sidebarContent: React.ReactNode;
   toolbarContent: React.ReactNode;
-  visualizationContent: React.ReactNode;
+  VisualizationComponent: React.ComponentType<MapsFormVisualizationProps>;
+  visualizationProps: MapsFormVisualizationProps;
+  onVisualizationErrors: (errors: MapError[]) => void;
 }
 
 function MapsFormLayout({
@@ -16,7 +20,9 @@ function MapsFormLayout({
   onCloseSidebar,
   sidebarContent,
   toolbarContent,
-  visualizationContent,
+  VisualizationComponent,
+  visualizationProps,
+  onVisualizationErrors,
 }: MapsFormLayoutProps): React.ReactElement {
   const { t } = useTranslation();
   const TRANSLATION_PREFIX = 'domains.maps';
@@ -52,7 +58,17 @@ function MapsFormLayout({
       )}
       <Box sx={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0 }}>
         {toolbarContent}
-        <Box sx={{ flex: 1, position: 'relative' }}>{visualizationContent}</Box>
+        <Box sx={{ flex: 1, position: 'relative' }}>
+          <VisualizationComponent
+            id={visualizationProps.id}
+            mapStyle={visualizationProps.mapStyle}
+            mapRef={visualizationProps.mapRef}
+            shouldCapture={visualizationProps.shouldCapture}
+            onMapCaptured={visualizationProps.onMapCaptured}
+            layers={visualizationProps.layers}
+            onMapControllerErrors={onVisualizationErrors}
+          />
+        </Box>
       </Box>
     </Box>
   );

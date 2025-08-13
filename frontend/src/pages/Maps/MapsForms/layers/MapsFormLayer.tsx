@@ -11,10 +11,10 @@ import { MAX_LENGTH_FIELDS } from '../../../../config/config.const';
 import { LAYER_TYPES } from '../../../../utils/mapUtils';
 
 interface MapsFormLayerProps {
-  onCancel: () => void;
-  control: Control<LayerFormData>;
-  onSubmit: () => void;
-  allLayerNames: string[];
+  readonly onCancel: () => void;
+  readonly control: Control<LayerFormData>;
+  readonly onSubmit: () => void;
+  readonly allLayerNames: string[];
 }
 
 function MapsFormLayer({

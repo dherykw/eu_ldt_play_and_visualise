@@ -6,13 +6,13 @@ import { MapError } from '../../../components/Maps/maps.interfaces';
 import type { MapsFormVisualizationProps } from './MapsFormVisualization';
 
 interface MapsFormLayoutProps {
-  isSidebarOpen: boolean;
-  onCloseSidebar: () => void;
-  sidebarContent: React.ReactNode;
-  toolbarContent: React.ReactNode;
-  VisualizationComponent: React.ComponentType<MapsFormVisualizationProps>;
-  visualizationProps: MapsFormVisualizationProps;
-  onVisualizationErrors: (errors: MapError[]) => void;
+  readonly isSidebarOpen: boolean;
+  readonly onCloseSidebar: () => void;
+  readonly sidebarContent: React.ReactNode;
+  readonly toolbarContent: React.ReactNode;
+  readonly VisualizationComponent: React.ComponentType<MapsFormVisualizationProps>;
+  readonly visualizationProps: MapsFormVisualizationProps;
+  readonly onVisualizationErrors: (errors: MapError[]) => void;
 }
 
 function MapsFormLayout({

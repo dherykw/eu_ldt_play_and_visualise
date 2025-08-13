@@ -4,7 +4,7 @@ import { useForm, Control, FieldValues } from 'react-hook-form';
 import PVSelect from '../../../../src/components/Forms/PVSelect';
 
 interface TestWrapperProps {
-  children: (methods: ReturnType<typeof useForm>) => React.ReactNode;
+  readonly children: (methods: ReturnType<typeof useForm>) => React.ReactNode;
 }
 
 function TestWrapper({ children }: TestWrapperProps) {

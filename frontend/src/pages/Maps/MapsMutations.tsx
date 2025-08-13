@@ -4,12 +4,12 @@ import { MapsModel, MapsFormData as DSFormData } from '../../models/maps.model';
 import MapsFormManager from './MapsForms/MapsFormManager';
 
 interface MapsMutationsProps {
-  recordToManage?: MapsModel;
-  onFormSubmit: (formData: DSFormData) => Promise<void> | void;
-  onClosePanel: () => void;
-  isParentLoading?: boolean;
-  onFormChange?: (formData: DSFormData) => void;
-  isFormOpen: boolean;
+  readonly recordToManage?: MapsModel;
+  readonly onFormSubmit: (formData: DSFormData) => Promise<void> | void;
+  readonly onClosePanel: () => void;
+  readonly isParentLoading?: boolean;
+  readonly onFormChange?: (formData: DSFormData) => void;
+  readonly isFormOpen: boolean;
 }
 
 function MapsMutations({
@@ -29,10 +29,10 @@ function MapsMutations({
       FormComponent={MapsFormAdapter}
       initialData={recordToManage}
       onSubmit={handleSubmission}
-      isLoading={isParentLoading || false}
+      isLoading={isParentLoading ?? false}
       isOpen={isOpen}
       onRequestClose={onClosePanel}
-      onChange={onFormChange || MapsMutations.defaultProps.onFormChange}
+      onChange={onFormChange ?? MapsMutations.defaultProps.onFormChange}
     />
   );
 }

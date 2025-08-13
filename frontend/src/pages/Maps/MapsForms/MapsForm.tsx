@@ -18,11 +18,11 @@ import type { MapsFormVisualizationProps } from './MapsFormVisualization';
 import { LayerConfig, MapError } from '../../../components/Maps/maps.interfaces';
 
 interface MapsFormProps {
-  initialData?: Partial<MapsFormData>;
-  onSubmit: SubmitHandler<MapsFormData>;
-  onCancel: () => void;
-  isLoading: boolean;
-  onChange?: (formData: MapsFormData) => void;
+  readonly initialData?: Partial<MapsFormData>;
+  readonly onSubmit: SubmitHandler<MapsFormData>;
+  readonly onCancel: () => void;
+  readonly isLoading: boolean;
+  readonly onChange?: (formData: MapsFormData) => void;
 }
 interface CapturePromiseRefType {
   resolve: (imageData: string | null) => void;
@@ -70,13 +70,13 @@ function MapsForm({
   } = useForm<MapsFormData>({
     mode: 'onBlur',
     defaultValues: {
-      name: initialData?.name || '',
-      description: initialData?.description || '',
-      map_image: initialData?.map_image || '',
-      scope: initialData?.scope || 'PRIVATE',
-      style_url: initialData?.style_url || 'liberty',
-      layers: initialData?.layers || [],
-      plots: initialData?.plots || [],
+      name: initialData?.name ?? '',
+      description: initialData?.description ?? '',
+      map_image: initialData?.map_image ?? '',
+      scope: initialData?.scope ?? 'PRIVATE',
+      style_url: initialData?.style_url ?? 'liberty',
+      layers: initialData?.layers ?? [],
+      plots: initialData?.plots ?? [],
     },
   });
 
@@ -157,13 +157,13 @@ function MapsForm({
 
   useEffect(() => {
     reset({
-      name: initialData?.name || '',
-      description: initialData?.description || '',
-      map_image: initialData?.map_image || '',
-      scope: initialData?.scope || 'PRIVATE',
-      style_url: initialData?.style_url || 'liberty',
-      layers: initialData?.layers || [],
-      plots: initialData?.plots || [],
+      name: initialData?.name ?? '',
+      description: initialData?.description ?? '',
+      map_image: initialData?.map_image ?? '',
+      scope: initialData?.scope ?? 'PRIVATE',
+      style_url: initialData?.style_url ?? 'liberty',
+      layers: initialData?.layers ?? [],
+      plots: initialData?.plots ?? [],
     });
   }, [initialData, reset]);
 

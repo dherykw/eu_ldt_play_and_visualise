@@ -29,18 +29,18 @@ interface PVDataSelectProps<
   TN extends Path<TF> = Path<TF>,
   TOption extends Option = Option,
 > {
-  name: TN;
-  control: Control<TF>;
-  label: string;
-  DOMAIN: string;
-  placeholder?: string;
-  getOptionLabelKey?: Extract<keyof TOption, string>;
-  valueKey?: Extract<keyof TOption, string>;
-  rules?: RegisterOptions<TF, TN>;
-  defaultValue?: (string | number)[] | string | number;
-  width?: number | string;
-  multiple?: boolean;
-  noDataMessage?: string;
+  readonly name: TN;
+  readonly control: Control<TF>;
+  readonly label: string;
+  readonly DOMAIN: string;
+  readonly placeholder?: string;
+  readonly getOptionLabelKey?: Extract<keyof TOption, string>;
+  readonly valueKey?: Extract<keyof TOption, string>;
+  readonly rules?: RegisterOptions<TF, TN>;
+  readonly defaultValue?: (string | number)[] | string | number;
+  readonly width?: number | string;
+  readonly multiple?: boolean;
+  readonly noDataMessage?: string;
 }
 
 export default function PVDataSelect<
@@ -121,7 +121,7 @@ export default function PVDataSelect<
                   field.onChange(newIds);
                 } else {
                   // Single selection
-                  field.onChange((newValue as TOption | null)?.[valueKey] || '');
+                  field.onChange((newValue as TOption | null)?.[valueKey] ?? '');
                 }
               }}
               isOptionEqualToValue={(option, value) => {
@@ -131,7 +131,7 @@ export default function PVDataSelect<
               }}
               noOptionsText={(() => {
                 if (options.length === 0) {
-                  return noDataMessage || t('common.noOptions');
+                  return noDataMessage ?? t('common.noOptions');
                 }
                 if (multiple && allSelected) {
                   return t('common.allSelected');
@@ -159,8 +159,8 @@ export default function PVDataSelect<
               )}
               // loadingText="Loading..."
             />
-            {(fieldState.error || error) && (
-              <FormHelperText error>{fieldState.error?.message || error?.message}</FormHelperText>
+            {(fieldState.error ?? error) && (
+              <FormHelperText error>{fieldState.error?.message ?? error?.message}</FormHelperText>
             )}
           </FormControl>
         );

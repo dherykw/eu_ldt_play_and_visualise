@@ -4,13 +4,13 @@ import { MapsFormData } from '../../../models/maps.model';
 import { MapError } from '../../../components/Maps/maps.interfaces';
 
 export interface FormManagerProps<TData, TInitData = Partial<TData>> {
-  FormComponent: React.ComponentType<FormComponentRenderProps<TData>>;
-  initialData?: TInitData | null;
-  onSubmit: (formData: TData, originalData?: TInitData | null) => Promise<void> | void;
-  isLoading: boolean;
-  isOpen: boolean;
-  onRequestClose: () => void;
-  onChange?: (formData: TData) => void;
+  readonly FormComponent: React.ComponentType<FormComponentRenderProps<TData>>;
+  readonly initialData?: TInitData | null;
+  readonly onSubmit: (formData: TData, originalData?: TInitData | null) => Promise<void> | void;
+  readonly isLoading: boolean;
+  readonly isOpen: boolean;
+  readonly onRequestClose: () => void;
+  readonly onChange?: (formData: TData) => void;
 }
 
 export interface FormComponentRenderProps<TData> {

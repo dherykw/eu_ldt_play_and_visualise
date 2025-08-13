@@ -16,9 +16,9 @@ interface KeyValueArrayFieldProps<
   TFormValues extends FieldValues,
   TName extends ArrayPath<TFormValues>,
 > {
-  control: Control<TFormValues>;
-  name: TName;
-  label: string;
+  readonly control: Control<TFormValues>;
+  readonly name: TName;
+  readonly label: string;
 }
 
 function KeyValueArrayField<TFormValues extends FieldValues, TName extends ArrayPath<TFormValues>>({

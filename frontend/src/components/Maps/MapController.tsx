@@ -9,18 +9,18 @@ import useNewMapSources from '../../hooks/useNewMapSources';
 import { mapLayerConfigToLayerProps } from '../../utils/mapUtils';
 
 interface MapControllerProps {
-  apiService: IApiService;
-  initialViewState: MapInitialViewState;
-  mapStyle: string;
-  style: CSSProperties;
-  layers: LayerConfig[];
-  maxPitch?: number;
-  id: string | undefined;
-  MapViewComponent: React.ComponentType<MapViewProps>;
-  mapRef: React.RefObject<MapRef | null>;
-  shouldCapture: boolean;
-  onMapCaptured: (imageData: string | null, error?: string) => void;
-  onErrors: (errors: MapError[]) => void;
+  readonly apiService: IApiService;
+  readonly initialViewState: MapInitialViewState;
+  readonly mapStyle: string;
+  readonly style: CSSProperties;
+  readonly layers: LayerConfig[];
+  readonly maxPitch?: number;
+  readonly id: string | undefined;
+  readonly MapViewComponent: React.ComponentType<MapViewProps>;
+  readonly mapRef: React.RefObject<MapRef | null>;
+  readonly shouldCapture: boolean;
+  readonly onMapCaptured: (imageData: string | null, error?: string) => void;
+  readonly onErrors: (errors: MapError[]) => void;
 }
 
 function MapController({
@@ -37,7 +37,7 @@ function MapController({
   onMapCaptured,
   onErrors,
 }: MapControllerProps): React.ReactElement {
-  const { mapSources, isLoadingMapData, mapErrors } = useSourcesData(apiService, id || '');
+  const { mapSources, isLoadingMapData, mapErrors } = useSourcesData(apiService, id ?? '');
   const [allMapSources, setAllMapSources] = useState<MapSource[]>([]);
   const [currentLayers, setCurrentLayers] = useState<LayerProps[] | undefined>(undefined);
   const [newSourceErrors, setNewSourceErrors] = useState<MapError[]>([]);

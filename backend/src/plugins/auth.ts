@@ -9,7 +9,7 @@ export default fp(async (fastify: FastifyInstance) => {
     (allowedRoles: string[]) =>
       async (request: FastifyRequest, reply: IAuthReply) => {
         const token =
-          request.cookies?.access_token ||
+          request.cookies?.access_token ??
           request.headers.authorization?.split(' ')[1];
 
         if (!token) {

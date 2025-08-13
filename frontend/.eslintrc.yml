@@ -29,6 +29,8 @@ rules:
   react/jsx-props-no-spreading: warn
   react/no-unescaped-entities: off
   react/jsx-one-expression-per-line: off
+  react/prefer-read-only-props: error
+  '@typescript-eslint/prefer-nullish-coalescing': error
 settings:
   react:
     version: detect

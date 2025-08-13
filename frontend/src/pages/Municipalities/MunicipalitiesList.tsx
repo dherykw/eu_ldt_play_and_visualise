@@ -9,9 +9,9 @@ import { MunicipalitiesModel } from '../../models/municipalities.model';
 import { ListActions } from '../../crud/CrudView';
 
 interface MunicipalitiesListProps {
-  data: MunicipalitiesModel[];
-  actions: ListActions<MunicipalitiesModel>;
-  checkboxSelection: boolean;
+  readonly data: MunicipalitiesModel[];
+  readonly actions: ListActions<MunicipalitiesModel>;
+  readonly checkboxSelection: boolean;
 }
 
 function MunicipalitiesList({ data, actions, checkboxSelection }: MunicipalitiesListProps) {

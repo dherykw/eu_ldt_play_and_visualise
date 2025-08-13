@@ -4,10 +4,10 @@ import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
 import { IFilter } from '../../config/interfaces';
 
 interface FilterContainerProps {
-  children: React.ReactNode;
-  onRemoveAllFilters: () => void;
-  currentFilterValues: IFilter[];
-  onFiltersChange: (filters: IFilter[]) => void;
+  readonly children: React.ReactNode;
+  readonly onRemoveAllFilters: () => void;
+  readonly currentFilterValues: IFilter[];
+  readonly onFiltersChange: (filters: IFilter[]) => void;
 }
 
 function FilterContainer(props: FilterContainerProps) {

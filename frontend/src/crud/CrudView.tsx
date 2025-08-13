@@ -32,13 +32,13 @@ export interface MutationsProps<TModel, TFormData> {
 }
 
 export interface CrudViewProps<TModel, TFormData> {
-  components: {
+  readonly components: {
     Filters: React.ComponentType<FiltersProps>;
     List: React.ComponentType<ListProps<TModel>>;
     Mutations: React.ComponentType<MutationsProps<TModel, TFormData>>;
     kanbanViewComponent?: React.ComponentType<ListProps<TModel>>;
   };
-  uiFlags: {
+  readonly uiFlags: {
     showList: boolean;
     showFilters: boolean;
     showEmpty: boolean;
@@ -47,15 +47,15 @@ export interface CrudViewProps<TModel, TFormData> {
     showLoadError: boolean;
     showKanbanView: boolean;
   };
-  pageTitle: string;
-  pageActions: ActionButtonProps[];
-  activeSnackbars: (PVSnackbarProps & { id: string })[];
-  listHookError: ApiError | null;
-  items: TModel[];
-  currentRecord: TModel | null;
-  currentFilters: IFilter[];
-  isMutating: boolean;
-  handlers: {
+  readonly pageTitle: string;
+  readonly pageActions: ActionButtonProps[];
+  readonly activeSnackbars: (PVSnackbarProps & { id: string })[];
+  readonly listHookError: ApiError | null;
+  readonly items: TModel[];
+  readonly currentRecord: TModel | null;
+  readonly currentFilters: IFilter[];
+  readonly isMutating: boolean;
+  readonly handlers: {
     onToggleFilters: () => void;
     onFiltersChange: (filters: IFilter[]) => void;
     onNew: () => void;
@@ -67,13 +67,13 @@ export interface CrudViewProps<TModel, TFormData> {
     onToggleView?: () => void;
     listActions: ListActions<TModel>;
   };
-  text: {
+  readonly text: {
     domain: string;
     deleteTitle: string;
     deleteBody: string;
   };
-  t: (key: string) => string;
-  activeView: 'list' | 'kanban';
+  readonly t: (key: string) => string;
+  readonly activeView: 'list' | 'kanban';
 }
 
 function CrudView<TModel, TFormData>({

@@ -4,8 +4,8 @@ import { useForm, Control, FieldValues } from 'react-hook-form';
 import PVSwitch from '../../../../src/components/Forms/PVSwitch';
 
 interface TestWrapperProps {
-  children: (methods: ReturnType<typeof useForm>) => React.ReactNode;
-  defaultValues: FieldValues;
+  readonly children: (methods: ReturnType<typeof useForm>) => React.ReactNode;
+  readonly defaultValues: FieldValues;
 }
 
 function TestWrapper({ children, defaultValues }: TestWrapperProps) {

@@ -5,19 +5,19 @@ import { MapInitialViewState, MapSource, MapError } from './maps.interfaces';
 import useMapCapture from '../../hooks/useMapCapture';
 
 export interface MapViewProps {
-  sources: MapSource[];
-  layers: LayerProps[];
-  initialViewState: MapInitialViewState;
-  mapStyle: string;
-  style: CSSProperties;
-  maxPitch?: number;
-  mapRef: React.RefObject<MapRef | null>;
-  shouldCapture: boolean;
-  onMapCaptured: (imageData: string | null, error?: string) => void;
-  onMapError: (error: MapError) => void;
+  readonly sources: MapSource[];
+  readonly layers: LayerProps[];
+  readonly initialViewState: MapInitialViewState;
+  readonly mapStyle: string;
+  readonly style: CSSProperties;
+  readonly maxPitch?: number;
+  readonly mapRef: React.RefObject<MapRef | null>;
+  readonly shouldCapture: boolean;
+  readonly onMapCaptured: (imageData: string | null, error?: string) => void;
+  readonly onMapError: (error: MapError) => void;
 }
 
-function ZoomLevelIndicator({ currentZoom }: { currentZoom: number }) {
+function ZoomLevelIndicator({ currentZoom }: { readonly currentZoom: number }) {
   return (
     <div
       data-testid="zoom-level-indicator"
@@ -65,7 +65,7 @@ function MapView({
   }, [shouldCapture, captureMap]);
 
   useEffect(() => {
-    if (imageUrl || captureError) {
+    if (imageUrl ?? captureError) {
       onMapCaptured(imageUrl, captureError ? captureError.message : undefined);
     }
   }, [imageUrl, captureError, onMapCaptured]);

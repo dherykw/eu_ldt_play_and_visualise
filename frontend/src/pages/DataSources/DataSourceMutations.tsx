@@ -4,12 +4,12 @@ import { DataSourceFormAdapter, DataSourceFormData as DSFormData } from './DataS
 import Mutations from '../../components/Forms/Mutations';
 
 interface DataSourceMutationsProps {
-  recordToManage?: DataSourceModel;
-  onFormSubmit: (formData: DSFormData) => Promise<void> | void;
-  onClosePanel: () => void;
-  isParentLoading?: boolean;
-  onFormChange?: (formData: DSFormData) => void;
-  isFormOpen: boolean;
+  readonly recordToManage?: DataSourceModel;
+  readonly onFormSubmit: (formData: DSFormData) => Promise<void> | void;
+  readonly onClosePanel: () => void;
+  readonly isParentLoading?: boolean;
+  readonly onFormChange?: (formData: DSFormData) => void;
+  readonly isFormOpen: boolean;
 }
 
 function DataSourceMutations({
@@ -29,10 +29,10 @@ function DataSourceMutations({
       FormComponent={DataSourceFormAdapter}
       initialData={recordToManage}
       onSubmit={handleSubmission}
-      isLoading={isParentLoading || false}
+      isLoading={isParentLoading ?? false}
       isOpen={isOpen}
       onRequestClose={onClosePanel}
-      onChange={onFormChange || DataSourceMutations.defaultProps.onFormChange}
+      onChange={onFormChange ?? DataSourceMutations.defaultProps.onFormChange}
     />
   );
 }

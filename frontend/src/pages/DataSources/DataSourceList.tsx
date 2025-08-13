@@ -9,8 +9,8 @@ import { DataSourceModel } from '../../models/datasources.model';
 import { ListActions } from '../../crud/CrudView';
 
 interface DataSourceListProps {
-  data: DataSourceModel[];
-  actions: ListActions<DataSourceModel>;
+  readonly data: DataSourceModel[];
+  readonly actions: ListActions<DataSourceModel>;
 }
 
 function DataSourceList({ data, actions }: DataSourceListProps) {

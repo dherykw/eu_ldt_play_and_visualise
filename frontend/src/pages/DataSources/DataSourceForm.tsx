@@ -31,11 +31,11 @@ export interface DataSourceFormData {
 }
 
 interface DataSourceFormProps {
-  initialData?: Partial<DataSourceFormData>;
-  onSubmit: SubmitHandler<DataSourceFormData>;
-  onCancel: () => void;
-  isLoading: boolean;
-  onChange?: (formData: DataSourceFormData) => void;
+  readonly initialData?: Partial<DataSourceFormData>;
+  readonly onSubmit: SubmitHandler<DataSourceFormData>;
+  readonly onCancel: () => void;
+  readonly isLoading: boolean;
+  readonly onChange?: (formData: DataSourceFormData) => void;
 }
 
 function DataSourceForm({
@@ -79,18 +79,18 @@ function DataSourceForm({
   } = useForm<DataSourceFormData>({
     mode: 'onBlur',
     defaultValues: {
-      name: initialData?.name || '',
+      name: initialData?.name ?? '',
       sourceConfiguration: {
         type: initialData?.sourceConfiguration?.type,
-        url: initialData?.sourceConfiguration?.url || '',
-        headers: initialData?.sourceConfiguration?.headers || [],
+        url: initialData?.sourceConfiguration?.url ?? '',
+        headers: initialData?.sourceConfiguration?.headers ?? [],
       },
       securityConfiguration: {
         type: initialData?.securityConfiguration?.type,
         authServer: initialData?.securityConfiguration?.authServer,
         clientId: initialData?.securityConfiguration?.clientId,
         clientSecret: initialData?.securityConfiguration?.clientSecret,
-        headers: initialData?.securityConfiguration?.headers || [],
+        headers: initialData?.securityConfiguration?.headers ?? [],
       },
     },
   });
@@ -116,18 +116,18 @@ function DataSourceForm({
 
   useEffect(() => {
     reset({
-      name: initialData?.name || '',
+      name: initialData?.name ?? '',
       sourceConfiguration: {
         type: initialData?.sourceConfiguration?.type,
-        url: initialData?.sourceConfiguration?.url || '',
-        headers: initialData?.sourceConfiguration?.headers || [],
+        url: initialData?.sourceConfiguration?.url ?? '',
+        headers: initialData?.sourceConfiguration?.headers ?? [],
       },
       securityConfiguration: {
         type: initialData?.securityConfiguration?.type,
         authServer: initialData?.securityConfiguration?.authServer,
         clientId: initialData?.securityConfiguration?.clientId,
         clientSecret: initialData?.securityConfiguration?.clientSecret,
-        headers: initialData?.securityConfiguration?.headers || [],
+        headers: initialData?.securityConfiguration?.headers ?? [],
       },
     });
   }, [initialData, reset]);

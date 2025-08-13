@@ -27,11 +27,11 @@ export interface ToolGroup {
 }
 
 export interface ToolsMenuProps {
-  toolsData: {
+  readonly toolsData: {
     groups: ToolGroup[];
   };
-  anchorEl: null | HTMLElement;
-  handleClose: () => void;
+  readonly anchorEl: null | HTMLElement;
+  readonly handleClose: () => void;
 }
 
 interface OpenGroupsState {
@@ -45,7 +45,7 @@ const groupTitleSx = { fontWeight: 'medium' };
 
 // --- Sub-components ---
 
-function ApplicationLink({ app }: { app: Tool }) {
+function ApplicationLink({ app }: { readonly app: Tool }) {
   return (
     <ListItemButton
       key={app.name}

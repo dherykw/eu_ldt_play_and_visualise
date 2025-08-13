@@ -12,15 +12,15 @@ type ItemsType =
   | FieldArrayWithId<MapsFormData, 'layers', 'rhfId'>[]
   | FieldArrayWithId<MapsFormData, 'plots', 'id'>[];
 interface MapsFormListItemProps {
-  title: string;
-  titleButton: string;
-  items: ItemsType;
-  expanded: boolean;
-  onToggle: () => void;
-  onAdd?: () => void;
-  onMenuClick?: () => void;
-  form?: React.ReactNode;
-  errors: MapError[];
+  readonly title: string;
+  readonly titleButton: string;
+  readonly items: ItemsType;
+  readonly expanded: boolean;
+  readonly onToggle: () => void;
+  readonly onAdd?: () => void;
+  readonly onMenuClick?: () => void;
+  readonly form?: React.ReactNode;
+  readonly errors: MapError[];
 }
 
 function MapsFormListItem({

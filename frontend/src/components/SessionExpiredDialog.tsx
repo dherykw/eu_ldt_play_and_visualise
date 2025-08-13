@@ -4,7 +4,7 @@ import PVDialog from './PVDialog/PVDialog';
 import { useAppConfigContext } from '../context/AppConfigContext';
 
 interface SessionExpiredDialogProps {
-  open: boolean;
+  readonly open: boolean;
 }
 
 function SessionExpiredDialog({ open }: SessionExpiredDialogProps) {

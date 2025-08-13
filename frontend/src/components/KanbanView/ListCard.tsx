@@ -12,8 +12,8 @@ interface ListCardItem {
 }
 
 interface ListCardProps<TModel extends ListCardItem> {
-  card: TModel;
-  actions: ListActions<TModel>;
+  readonly card: TModel;
+  readonly actions: ListActions<TModel>;
 }
 
 export default function ListCard<TModel extends ListCardItem>({
@@ -57,7 +57,7 @@ export default function ListCard<TModel extends ListCardItem>({
 
       <CardMedia
         component="img"
-        image={card.imageUrl || '/images/default-map.png'}
+        image={card.imageUrl ?? '/images/default-map.png'}
         alt={`Map for ${card.name}`}
         sx={{
           width: '100%',

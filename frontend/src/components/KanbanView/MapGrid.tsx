@@ -11,8 +11,8 @@ export interface MapGridItem {
 }
 
 export interface MapGridProps<TModel extends MapGridItem> {
-  data: TModel[];
-  actions: ListActions<TModel>;
+  readonly data: TModel[];
+  readonly actions: ListActions<TModel>;
 }
 
 export default function MapGrid<TModel extends MapGridItem>(props: MapGridProps<TModel>) {

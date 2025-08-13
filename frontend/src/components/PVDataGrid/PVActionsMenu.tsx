@@ -17,8 +17,8 @@ export interface PVActionsMenuItem<T extends BaseModel> {
 }
 
 interface PVActionsMenuProps<T extends BaseModel> {
-  record: T;
-  actions: PVActionsMenuItem<T>[];
+  readonly record: T;
+  readonly actions: PVActionsMenuItem<T>[];
 }
 
 function PVActionsMenu<T extends BaseModel>({ record, actions }: PVActionsMenuProps<T>) {

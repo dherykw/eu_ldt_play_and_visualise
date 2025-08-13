@@ -38,7 +38,7 @@ export const grpcAuthInterceptor: Interceptor = (next) => async (req) => {
       throw err;
     }
     throw new ConnectError(
-      `Unauthorized: ${err.message || 'Invalid token'}`,
+      `Unauthorized: ${err.message ?? 'Invalid token'}`,
       Code.Unauthenticated
     );
   }

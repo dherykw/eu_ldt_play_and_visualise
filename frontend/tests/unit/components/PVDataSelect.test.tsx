@@ -20,7 +20,7 @@ const mockApiService: IApiService = {
 };
 
 interface TestWrapperProps {
-  children: (methods: ReturnType<typeof useForm>) => React.ReactNode;
+  readonly children: (methods: ReturnType<typeof useForm>) => React.ReactNode;
 }
 
 function TestWrapper({ children }: TestWrapperProps) {

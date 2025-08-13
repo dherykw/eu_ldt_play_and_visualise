@@ -19,7 +19,7 @@ export interface MunicipalityTechnicianResponse {
 export function toMunicipalityResponse(
   municipality: any
 ): MunicipalityResponse {
-  const dataSources = municipality.dataValues.DataSources || [];
+  const dataSources = municipality.dataValues.DataSources ?? [];
 
   return {
     id: municipality.dataValues.id,

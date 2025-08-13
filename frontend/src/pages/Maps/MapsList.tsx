@@ -9,9 +9,9 @@ import { MapsModel } from '../../models/maps.model';
 import { ListActions } from '../../crud/CrudView';
 
 interface MapsListProps {
-  data: MapsModel[];
-  actions?: ListActions<MapsModel>;
-  checkboxSelection: boolean;
+  readonly data: MapsModel[];
+  readonly actions?: ListActions<MapsModel>;
+  readonly checkboxSelection: boolean;
 }
 
 function MapsList({ data, actions, checkboxSelection }: MapsListProps) {

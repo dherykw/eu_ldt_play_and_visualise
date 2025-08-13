@@ -29,18 +29,18 @@ const mockMapRef = {
 
 interface MockMapComponentProps
   extends Pick<MapProps, 'initialViewState' | 'mapStyle' | 'maxPitch' | 'style' | 'onMove'> {
-  children: ReactNode;
-  ref: RefObject<MapRef>;
+  readonly children: ReactNode;
+  readonly ref: RefObject<MapRef>;
 }
 
 interface MockSourceComponentProps {
-  id: string;
-  children: ReactNode;
+  readonly id: string;
+  readonly children: ReactNode;
 }
 
 interface MockLayerComponentProps {
-  id: string;
-  children: ReactNode;
+  readonly id: string;
+  readonly children: ReactNode;
 }
 
 jest.mock('react-map-gl/maplibre', () => ({

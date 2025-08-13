@@ -18,13 +18,13 @@ export interface ButtonConfig {
 }
 
 interface Props {
-  open: boolean;
-  title: string;
-  content: ReactNode;
-  buttons: ButtonConfig[];
-  width?: string | number;
-  height?: string | number;
-  dialogIcon?: ReactNode;
+  readonly open: boolean;
+  readonly title: string;
+  readonly content: ReactNode;
+  readonly buttons: ButtonConfig[];
+  readonly width?: string | number;
+  readonly height?: string | number;
+  readonly dialogIcon?: ReactNode;
 }
 
 const PVDialog = function pvDialog({

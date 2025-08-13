@@ -9,8 +9,8 @@ import LogoutDialog from '../LogoutDialog/LogoutDialog';
 import './AccountMenu.scss';
 
 interface Props {
-  anchorEl: null | HTMLElement;
-  handleClose: () => void;
+  readonly anchorEl: null | HTMLElement;
+  readonly handleClose: () => void;
 }
 
 function AccountMenu({ anchorEl, handleClose }: Props) {

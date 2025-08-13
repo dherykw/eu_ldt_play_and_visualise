@@ -40,7 +40,7 @@ export function getListAct<TModel extends Identifiable, TFormData>(
     const isLoading = status === CS.LOADING;
     const shouldProcessLoadOk = isLoading || isListView || isEmptyView || isLoadError || isIdle;
     if (shouldProcessLoadOk) {
-      return { dispatchAct: { type: 'LOAD_OK', payload: data || [] } };
+      return { dispatchAct: { type: 'LOAD_OK', payload: data ?? [] } };
     }
   }
   return null;

@@ -7,14 +7,14 @@ import { useTranslation } from 'react-i18next';
 import { MapError } from '../../../components/Maps/maps.interfaces';
 
 export interface MapsFormItemProps {
-  name: string;
-  type?: string;
-  color?: string;
-  onZoom?: () => void;
-  onToggleVisibility?: () => void;
-  onMenuClick?: () => void;
-  visibility?: boolean;
-  errors: MapError[];
+  readonly name: string;
+  readonly type?: string;
+  readonly color?: string;
+  readonly onZoom?: () => void;
+  readonly onToggleVisibility?: () => void;
+  readonly onMenuClick?: () => void;
+  readonly visibility?: boolean;
+  readonly errors: MapError[];
 }
 
 function MapsFormItem({

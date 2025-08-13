@@ -45,9 +45,9 @@ describe('ToolsMenu', () => {
     };
     return render(
       <ToolsMenu
-        toolsData={props.toolsData || defaultProps.toolsData}
-        anchorEl={props.anchorEl || defaultProps.anchorEl}
-        handleClose={props.handleClose || defaultProps.handleClose}
+        toolsData={props.toolsData ?? defaultProps.toolsData}
+        anchorEl={props.anchorEl ?? defaultProps.anchorEl}
+        handleClose={props.handleClose ?? defaultProps.handleClose}
       />,
     );
   };

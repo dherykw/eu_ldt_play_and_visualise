@@ -42,7 +42,7 @@ jest.mock('../../../src/components/Pages/PageHeader', () => {
 });
 
 jest.mock('../../../src/components/Pages/NoRecords', () => {
-  function EmptyStateMock({ title }: { title: string }) {
+  function EmptyStateMock({ title }: { readonly title: string }) {
     return <div data-testid="mock-empty-state">{title}</div>;
   }
   EmptyStateMock.displayName = 'EmptyStateMock';
@@ -50,7 +50,13 @@ jest.mock('../../../src/components/Pages/NoRecords', () => {
 });
 
 jest.mock('../../../src/components/Forms/PVConfirmDelete', () => {
-  function PVConfirmDeleteMock({ title, content }: { title: string; content: string }) {
+  function PVConfirmDeleteMock({
+    title,
+    content,
+  }: {
+    readonly title: string;
+    readonly content: string;
+  }) {
     return (
       <div data-testid="mock-pv-confirm-delete">
         <h2>{title}</h2>
@@ -63,7 +69,7 @@ jest.mock('../../../src/components/Forms/PVConfirmDelete', () => {
 });
 
 jest.mock('../../../src/components/PVSnackbar/PVSnackbar', () => {
-  function PVSnackbarMock({ message }: { message: string }) {
+  function PVSnackbarMock({ message }: { readonly message: string }) {
     return <div data-testid="mock-pv-snackbar">{message}</div>;
   }
   PVSnackbarMock.displayName = 'PVSnackbarMock';

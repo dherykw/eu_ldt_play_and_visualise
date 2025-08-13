@@ -31,11 +31,11 @@ export interface MunicipalitiesFormData {
 }
 
 interface MunicipalitiesFormProps {
-  initialData?: Partial<MunicipalitiesFormData>;
-  onSubmit: SubmitHandler<MunicipalitiesFormData>;
-  onCancel: () => void;
-  isLoading: boolean;
-  onChange?: (formData: MunicipalitiesFormData) => void;
+  readonly initialData?: Partial<MunicipalitiesFormData>;
+  readonly onSubmit: SubmitHandler<MunicipalitiesFormData>;
+  readonly onCancel: () => void;
+  readonly isLoading: boolean;
+  readonly onChange?: (formData: MunicipalitiesFormData) => void;
 }
 
 function transformDataSources(sources: (string | { id: string | number })[] | undefined): string[] {
@@ -45,7 +45,7 @@ function transformDataSources(sources: (string | { id: string | number })[] | un
         return String(source.id);
       }
       return String(source);
-    }) || []
+    }) ?? []
   );
 }
 
@@ -82,8 +82,8 @@ function MunicipalitiesForm({
   } = useForm<MunicipalitiesFormData>({
     mode: 'onBlur',
     defaultValues: {
-      name: initialData?.name || '',
-      region: initialData?.region || '',
+      name: initialData?.name ?? '',
+      region: initialData?.region ?? '',
       geographicalBoundary: {
         minLatitude: initialData?.geographicalBoundary?.minLatitude ?? 0,
         minLongitude: initialData?.geographicalBoundary?.minLongitude ?? 0,
@@ -105,8 +105,8 @@ function MunicipalitiesForm({
 
   useEffect(() => {
     reset({
-      name: initialData?.name || '',
-      region: initialData?.region || '',
+      name: initialData?.name ?? '',
+      region: initialData?.region ?? '',
       geographicalBoundary: {
         minLatitude: initialData?.geographicalBoundary?.minLatitude ?? 0,
         minLongitude: initialData?.geographicalBoundary?.minLongitude ?? 0,
@@ -252,7 +252,7 @@ function MunicipalitiesForm({
             DOMAIN="dataSources"
             width="100%"
             placeholder={t(`${TRANSLATION_PREFIX}.placeholders.dataSources`)}
-            defaultValue={initialData?.dataSources || []}
+            defaultValue={initialData?.dataSources ?? []}
           />
         </Box>
       </Accordion>

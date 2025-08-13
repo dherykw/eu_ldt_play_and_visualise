@@ -9,9 +9,9 @@ import { DataLayerModel } from '../../models/dataLayers.model';
 import { ListActions } from '../../crud/CrudView';
 
 interface DataLayersListProps {
-  data: DataLayerModel[];
-  actions: ListActions<DataLayerModel>;
-  checkboxSelection: boolean;
+  readonly data: DataLayerModel[];
+  readonly actions: ListActions<DataLayerModel>;
+  readonly checkboxSelection: boolean;
 }
 
 function DataLayersList({ data, actions, checkboxSelection }: DataLayersListProps) {

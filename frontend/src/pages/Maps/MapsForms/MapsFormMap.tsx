@@ -8,8 +8,8 @@ import PVTextField from '../../../components/Forms/PVTextField';
 import { MapsFormData } from '../../../models/maps.model';
 
 interface MapsFormMapProps {
-  control: Control<MapsFormData>;
-  validateName: (value: string) => Promise<boolean | string>;
+  readonly control: Control<MapsFormData>;
+  readonly validateName: (value: string) => Promise<boolean | string>;
 }
 
 function MapsFormMap({ control, validateName }: MapsFormMapProps): React.ReactElement {

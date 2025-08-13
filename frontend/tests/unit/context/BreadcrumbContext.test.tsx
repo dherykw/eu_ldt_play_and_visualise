@@ -10,7 +10,7 @@ import { Crumb } from '../../../src/config/interfaces';
 
 // Helper to create a wrapper component with the Provider
 const createWrapper = (initialBreadcrumbs?: Crumb[]): React.FC<{ children: ReactNode }> => {
-  function Wrapper({ children }: { children: ReactNode }) {
+  function Wrapper({ children }: { readonly children: ReactNode }) {
     return (
       <BreadcrumbProvider initialBreadcrumbs={initialBreadcrumbs}>{children}</BreadcrumbProvider>
     );
@@ -126,7 +126,7 @@ describe('BreadcrumbProvider Component', () => {
       </BreadcrumbProvider>,
     );
 
-    expect(JSON.parse(getByTestId('breadcrumbs-output').textContent || '[]')).toEqual(
+    expect(JSON.parse(getByTestId('breadcrumbs-output').textContent ?? '[]')).toEqual(
       initialCrumbs,
     );
   });
@@ -137,7 +137,7 @@ describe('BreadcrumbProvider Component', () => {
         <TestConsumer />
       </BreadcrumbProvider>,
     );
-    expect(JSON.parse(getByTestId('breadcrumbs-output').textContent || '[]')).toEqual([]);
+    expect(JSON.parse(getByTestId('breadcrumbs-output').textContent ?? '[]')).toEqual([]);
   });
 
   it('should allow children to update breadcrumbs via setBreadcrumbs from context', () => {
@@ -152,7 +152,7 @@ describe('BreadcrumbProvider Component', () => {
     });
 
     const expectedCrumbs: Crumb[] = [{ label: 'Updated', path: '/updated' }];
-    expect(JSON.parse(getByTestId('breadcrumbs-output').textContent || '[]')).toEqual(
+    expect(JSON.parse(getByTestId('breadcrumbs-output').textContent ?? '[]')).toEqual(
       expectedCrumbs,
     );
   });

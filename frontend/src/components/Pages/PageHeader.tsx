@@ -17,13 +17,13 @@ interface ActionButtonProps {
 }
 
 interface PageHeaderProps {
-  title: string;
-  onToggleFilters?: () => void;
-  showFilterIcon?: boolean;
-  actions?: ActionButtonProps[];
-  onToggleView?: () => void;
-  currentView?: 'list' | 'kanban';
-  sx?: SxProps<Theme>;
+  readonly title: string;
+  readonly onToggleFilters?: () => void;
+  readonly showFilterIcon?: boolean;
+  readonly actions?: ActionButtonProps[];
+  readonly onToggleView?: () => void;
+  readonly currentView?: 'list' | 'kanban';
+  readonly sx?: SxProps<Theme>;
 }
 
 const PageHeader = function pageHeader({
@@ -52,7 +52,7 @@ const PageHeader = function pageHeader({
 
       {onToggleView && <ToggleListView onToggleView={onToggleView} currentView={currentView!} />}
 
-      {(showFilterIcon || actions.length > 0) && (
+      {((showFilterIcon ?? false) || actions.length > 0) && (
         <Stack direction="row" spacing={1.5} alignItems="center">
           {showFilterIcon && onToggleFilters && (
             <Tooltip title="Toggle Filters">
@@ -67,12 +67,12 @@ const PageHeader = function pageHeader({
               {action.disabled ? (
                 <span>
                   <Button
-                    variant={action.variant || 'contained'}
-                    color={action.color || 'primary'}
+                    variant={action.variant ?? 'contained'}
+                    color={action.color ?? 'primary'}
                     onClick={action.onClick}
                     startIcon={action.startIcon}
                     endIcon={action.endIcon}
-                    disabled={action.disabled || false}
+                    disabled={!!action.disabled}
                     sx={action.sx}
                   >
                     {action.label}
@@ -80,12 +80,12 @@ const PageHeader = function pageHeader({
                 </span>
               ) : (
                 <Button
-                  variant={action.variant || 'contained'}
-                  color={action.color || 'primary'}
+                  variant={action.variant ?? 'contained'}
+                  color={action.color ?? 'primary'}
                   onClick={action.onClick}
                   startIcon={action.startIcon}
                   endIcon={action.endIcon}
-                  disabled={action.disabled || false}
+                  disabled={!!action.disabled}
                   sx={action.sx}
                 >
                   {action.label}

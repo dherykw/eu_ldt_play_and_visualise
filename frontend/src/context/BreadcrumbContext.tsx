@@ -15,8 +15,8 @@ const BreadcrumbContext = createContext<BreadcrumbContextType | undefined>(undef
 
 // Props for the provider
 interface BreadcrumbProviderProps {
-  children: ReactNode;
-  initialBreadcrumbs?: Crumb[];
+  readonly children: ReactNode;
+  readonly initialBreadcrumbs?: Crumb[];
 }
 
 export function BreadcrumbProvider({

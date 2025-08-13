@@ -7,12 +7,12 @@ import Mutations from '../../components/Forms/Mutations';
 import { MunicipalitiesModel } from '../../models/municipalities.model';
 
 interface MunicipalitiesMutationsProps {
-  recordToManage?: MunicipalitiesModel;
-  onFormSubmit: (formData: DSFormData) => Promise<void> | void;
-  onClosePanel: () => void;
-  isParentLoading?: boolean;
-  onFormChange?: (formData: DSFormData) => void;
-  isFormOpen: boolean;
+  readonly recordToManage?: MunicipalitiesModel;
+  readonly onFormSubmit: (formData: DSFormData) => Promise<void> | void;
+  readonly onClosePanel: () => void;
+  readonly isParentLoading?: boolean;
+  readonly onFormChange?: (formData: DSFormData) => void;
+  readonly isFormOpen: boolean;
 }
 
 function MunMutations({
@@ -32,10 +32,10 @@ function MunMutations({
       FormComponent={MunicipalitiesFormAdapter}
       initialData={recordToManage}
       onSubmit={handleSubmission}
-      isLoading={isParentLoading || false}
+      isLoading={isParentLoading ?? false}
       isOpen={isOpen}
       onRequestClose={onClosePanel}
-      onChange={onFormChange || MunMutations.defaultProps.onFormChange}
+      onChange={onFormChange ?? MunMutations.defaultProps.onFormChange}
     />
   );
 }

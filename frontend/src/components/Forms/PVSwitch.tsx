@@ -19,13 +19,13 @@ interface ExplicitMuiProps {
 }
 
 interface Props<TF extends FieldValues, TN extends Path<TF> = Path<TF>> {
-  name: TN;
-  control: Control<TF>;
-  label: string;
-  rules?: CtrlR<TF, TN>;
-  defVal?: PathValue<TF, TN>;
-  muiProps?: ExplicitMuiProps;
-  onChange?: (event: React.ChangeEvent<HTMLInputElement>) => void;
+  readonly name: TN;
+  readonly control: Control<TF>;
+  readonly label: string;
+  readonly rules?: CtrlR<TF, TN>;
+  readonly defVal?: PathValue<TF, TN>;
+  readonly muiProps?: ExplicitMuiProps;
+  readonly onChange?: (event: React.ChangeEvent<HTMLInputElement>) => void;
 }
 
 function PVSwitch<TF extends FieldValues, TN extends Path<TF> = Path<TF>>({
@@ -37,7 +37,7 @@ function PVSwitch<TF extends FieldValues, TN extends Path<TF> = Path<TF>>({
   muiProps,
   onChange,
 }: Props<TF, TN>): React.ReactElement {
-  const { disabled, sx } = muiProps || {};
+  const { disabled, sx } = muiProps ?? {};
 
   return (
     <Controller

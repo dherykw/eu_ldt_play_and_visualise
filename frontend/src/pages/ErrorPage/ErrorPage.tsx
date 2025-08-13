@@ -5,8 +5,8 @@ import { redirectToLogin } from '../../services/auth.service';
 import './ErrorPage.scss';
 
 interface Props {
-  code: number;
-  apiBaseUrl: string;
+  readonly code: number;
+  readonly apiBaseUrl: string;
 }
 
 const ErrorPage = function errorPage({ code, apiBaseUrl }: Props) {

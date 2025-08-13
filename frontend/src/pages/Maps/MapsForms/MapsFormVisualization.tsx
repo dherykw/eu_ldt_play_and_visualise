@@ -12,13 +12,13 @@ import MapView from '../../../components/Maps/MapView';
 import { useApiService } from '../../../context/ApiServiceContext';
 
 export interface MapsFormVisualizationProps {
-  id: string | undefined;
-  mapStyle: string;
-  mapRef: React.RefObject<MapRef | null>;
-  shouldCapture: boolean;
-  onMapCaptured: (imageData: string | null, error?: string) => void;
-  layers: LayerConfig[];
-  onMapControllerErrors: (errors: MapError[]) => void;
+  readonly id: string | undefined;
+  readonly mapStyle: string;
+  readonly mapRef: React.RefObject<MapRef | null>;
+  readonly shouldCapture: boolean;
+  readonly onMapCaptured: (imageData: string | null, error?: string) => void;
+  readonly layers: LayerConfig[];
+  readonly onMapControllerErrors: (errors: MapError[]) => void;
 }
 
 function MapsFormVisualization({

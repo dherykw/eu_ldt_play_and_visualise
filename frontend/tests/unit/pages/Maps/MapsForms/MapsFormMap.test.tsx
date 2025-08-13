@@ -6,9 +6,9 @@ import { MapsFormData } from '../../../../../src/models/maps.model';
 
 interface TestWrapperProps {
   // eslint-disable-next-line react/require-default-props
-  defaultValues?: MapsFormData;
+  readonly defaultValues?: MapsFormData;
   // eslint-disable-next-line react/require-default-props
-  validateNameMock?: (value: string) => Promise<boolean | string>;
+  readonly validateNameMock?: (value: string) => Promise<boolean | string>;
 }
 
 function TestWrapper({ defaultValues, validateNameMock }: TestWrapperProps): React.ReactElement {
@@ -19,7 +19,7 @@ function TestWrapper({ defaultValues, validateNameMock }: TestWrapperProps): Rea
     <form onSubmit={handleSubmit(onSubmit)} data-testid="maps-form-map">
       <MapsFormMap
         control={control}
-        validateName={validateNameMock || jest.fn().mockResolvedValue(true)}
+        validateName={validateNameMock ?? jest.fn().mockResolvedValue(true)}
       />
       <button type="submit">Submit</button>
     </form>

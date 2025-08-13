@@ -1,5 +1,3 @@
-/* eslint-disable prettier/prettier */
-/* eslint-disable @typescript-eslint/indent */
 import { renderHook, waitFor } from '@testing-library/react';
 import useNewMapSources from '../../../src/hooks/useNewMapSources';
 import { IApiService, CustomError } from '../../../src/services/api/IApiService';
@@ -26,7 +24,8 @@ describe('useNewMapSources', () => {
   });
 
   it('should not fetch if isLoadingMapData is true', () => {
-    renderHook(() => useNewMapSources({
+    renderHook(() => {
+      const params = {
         apiService: mockApiService,
         layers: [{ id: 'layer1' } as LayerConfig],
         mapSources: [],
@@ -34,7 +33,9 @@ describe('useNewMapSources', () => {
         isLoadingMapData: true,
         setAllMapSources: mockSetAllMapSources,
         setNewSourceErrors: mockSetNewSourceErrors,
-      }));
+      };
+      return useNewMapSources(params);
+    });
 
     expect(mockFetchMissingSources).not.toHaveBeenCalled();
   });
@@ -46,7 +47,8 @@ describe('useNewMapSources', () => {
     });
 
     renderHook(
-      ({ layers, mapSources, allMapSources, isLoadingMapData }) => useNewMapSources({
+      ({ layers, mapSources, allMapSources, isLoadingMapData }) => {
+        const params = {
           apiService: mockApiService,
           layers,
           mapSources,
@@ -54,7 +56,9 @@ describe('useNewMapSources', () => {
           isLoadingMapData,
           setAllMapSources: mockSetAllMapSources,
           setNewSourceErrors: mockSetNewSourceErrors,
-        }),
+        };
+        return useNewMapSources(params);
+      },
       {
         initialProps: {
           layers: [{ id: 'layer1' } as LayerConfig],
@@ -89,7 +93,8 @@ describe('useNewMapSources', () => {
       errors: [mockError],
     });
 
-    renderHook(() => useNewMapSources({
+    renderHook(() => {
+      const params = {
         apiService: mockApiService,
         layers: [{ id: 'layer1' } as LayerConfig],
         mapSources: [],
@@ -97,7 +102,9 @@ describe('useNewMapSources', () => {
         isLoadingMapData: false,
         setAllMapSources: mockSetAllMapSources,
         setNewSourceErrors: mockSetNewSourceErrors,
-      }));
+      };
+      return useNewMapSources(params);
+    });
 
     await waitFor(() => {
       expect(mockSetNewSourceErrors).toHaveBeenCalledWith([mockError]);
@@ -108,7 +115,8 @@ describe('useNewMapSources', () => {
   it('should handle general fetch errors', async () => {
     mockFetchMissingSources.mockRejectedValueOnce(new Error('Network error'));
 
-    renderHook(() => useNewMapSources({
+    renderHook(() => {
+      const params = {
         apiService: mockApiService,
         layers: [{ id: 'layer1' } as LayerConfig],
         mapSources: [],
@@ -116,12 +124,14 @@ describe('useNewMapSources', () => {
         isLoadingMapData: false,
         setAllMapSources: mockSetAllMapSources,
         setNewSourceErrors: mockSetNewSourceErrors,
-      }));
+      };
+      return useNewMapSources(params);
+    });
 
     await waitFor(() => {
       expect(mockSetNewSourceErrors).toHaveBeenLastCalledWith([
         expect.objectContaining({
-          id: 'fetch-error',
+          id: expect.stringContaining('fetch-error'),
           type: 'map',
           error: expect.objectContaining({ message: 'Network error', code: 'FETCH_ERROR' }),
         }),
@@ -131,7 +141,8 @@ describe('useNewMapSources', () => {
   });
 
   it('should not fetch if no missing sources', () => {
-    renderHook(() => useNewMapSources({
+    renderHook(() => {
+      const params = {
         apiService: mockApiService,
         layers: [{ id: 'layer1' } as LayerConfig],
         mapSources: [{ id: 'layer1', type: 'geojson', data: {} }] as MapSource[],
@@ -139,7 +150,9 @@ describe('useNewMapSources', () => {
         isLoadingMapData: false,
         setAllMapSources: mockSetAllMapSources,
         setNewSourceErrors: mockSetNewSourceErrors,
-      }));
+      };
+      return useNewMapSources(params);
+    });
 
     expect(mockFetchMissingSources).not.toHaveBeenCalled();
     expect(mockSetNewSourceErrors).not.toHaveBeenCalled();
@@ -154,7 +167,8 @@ describe('useNewMapSources', () => {
 
     const initialAllMapSources: MapSource[] = [{ id: 'existingSource', type: 'geojson', data: {} }];
 
-    renderHook(() => useNewMapSources({
+    renderHook(() => {
+      const params = {
         apiService: mockApiService,
         layers: [{ id: 'newSource' } as LayerConfig],
         mapSources: [],
@@ -162,7 +176,9 @@ describe('useNewMapSources', () => {
         isLoadingMapData: false,
         setAllMapSources: mockSetAllMapSources,
         setNewSourceErrors: mockSetNewSourceErrors,
-      }));
+      };
+      return useNewMapSources(params);
+    });
 
     await waitFor(() => {
       expect(mockFetchMissingSources).toHaveBeenCalled();
@@ -187,7 +203,8 @@ describe('useNewMapSources', () => {
 
     const initialAllMapSources: MapSource[] = [{ id: 'existingSource', type: 'geojson', data: {} }];
 
-    renderHook(() => useNewMapSources({
+    renderHook(() => {
+      const params = {
         apiService: mockApiService,
         layers: [{ id: 'existingSource' } as LayerConfig],
         mapSources: [],
@@ -195,7 +212,9 @@ describe('useNewMapSources', () => {
         isLoadingMapData: false,
         setAllMapSources: mockSetAllMapSources,
         setNewSourceErrors: mockSetNewSourceErrors,
-      }));
+      };
+      return useNewMapSources(params);
+    });
 
     expect(mockFetchMissingSources).not.toHaveBeenCalled();
 

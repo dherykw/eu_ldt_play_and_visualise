@@ -13,6 +13,52 @@ interface UseNewMapSourcesProps {
   setNewSourceErrors: React.Dispatch<React.SetStateAction<MapError[]>>;
 }
 
+const updateAllMapSources = (
+  fetchedSources: MapSource[],
+  setAllMapSources: React.Dispatch<React.SetStateAction<MapSource[]>>,
+) => {
+  setAllMapSources((prevSources) => {
+    const sourcesMap = new Map<string, MapSource>(prevSources.map((source) => [source.id, source]));
+    fetchedSources.forEach((source) => sourcesMap.set(source.id, source));
+    return Array.from(sourcesMap.values());
+  });
+};
+
+const handleFetchSources = async (
+  apiService: IApiService,
+  missingSourceIds: string[],
+  existingSourceIds: Set<string>,
+  setNewSourceErrors: React.Dispatch<React.SetStateAction<MapError[]>>,
+  setAllMapSources: React.Dispatch<React.SetStateAction<MapSource[]>>,
+) => {
+  try {
+    const { fetchedSources, errors } = await fetchMissingSources(
+      apiService,
+      missingSourceIds,
+      existingSourceIds,
+    );
+
+    if (errors.length > 0) {
+      setNewSourceErrors(errors);
+    }
+
+    if (fetchedSources.length > 0) {
+      updateAllMapSources(fetchedSources, setAllMapSources);
+    }
+  } catch (error: unknown) {
+    setNewSourceErrors([
+      {
+        id: `fetch-error-${Date.now()}`,
+        type: 'map',
+        error:
+          error instanceof Error
+            ? new CustomError(error.message, 'FETCH_ERROR')
+            : new CustomError('Unknown error during fetch', 'UNKNOWN_FETCH_ERROR'),
+      },
+    ]);
+  }
+};
+
 const useNewMapSources = ({
   apiService,
   layers,
@@ -45,42 +91,13 @@ const useNewMapSources = ({
     if (missingSourceIds.length > 0) {
       setNewSourceErrors([]);
 
-      const fetchSources = async () => {
-        try {
-          const { fetchedSources, errors } = await fetchMissingSources(
-            apiService,
-            missingSourceIds,
-            existingSourceIds,
-          );
-
-          if (errors.length > 0) {
-            setNewSourceErrors(errors);
-          }
-
-          if (fetchedSources.length > 0) {
-            setAllMapSources((prevSources) => {
-              const sourcesMap = new Map<string, MapSource>(
-                prevSources.map((source) => [source.id, source]),
-              );
-              fetchedSources.forEach((source) => sourcesMap.set(source.id, source));
-              return Array.from(sourcesMap.values());
-            });
-          }
-        } catch (error: unknown) {
-          setNewSourceErrors([
-            {
-              id: 'fetch-error',
-              type: 'map',
-              error:
-                error instanceof Error
-                  ? new CustomError(error.message, 'FETCH_ERROR')
-                  : new CustomError('Unknown error during fetch', 'UNKNOWN_FETCH_ERROR'),
-            },
-          ]);
-        }
-      };
-
-      fetchSources();
+      handleFetchSources(
+        apiService,
+        missingSourceIds,
+        existingSourceIds,
+        setNewSourceErrors,
+        setAllMapSources,
+      );
     }
   }, [
     layers,

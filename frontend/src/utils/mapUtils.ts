@@ -31,7 +31,7 @@ export const mapFillLayerProps = (layer: LayerConfig): LayerProps => {
     type: 'fill',
     source: layer.id,
     paint: {
-      'fill-color': (configuration.color as string) || DEFAULT_COLOR,
+      'fill-color': configuration.color || DEFAULT_COLOR,
       'fill-opacity': getOpacity(configuration.opacity),
     },
     layout: {
@@ -48,10 +48,10 @@ export const mapLineLayerProps = (layer: LayerConfig): LayerProps => {
     type: 'line',
     source: layer.id,
     paint: {
-      'line-color': (configuration.color as string) || DEFAULT_COLOR,
-      'line-width': Number.isNaN(parseFloat(configuration.width as string))
+      'line-color': configuration.color || DEFAULT_COLOR,
+      'line-width': Number.isNaN(parseFloat(configuration.width))
         ? DEFAULT_LINE_WIDTH
-        : parseFloat(configuration.width as string),
+        : parseFloat(configuration.width),
       'line-opacity': getOpacity(configuration.opacity),
     },
     layout: {
@@ -71,12 +71,12 @@ export const mapSymbolLayerProps = (layer: LayerConfig): LayerProps => {
     source: layer.id,
     paint: {
       'icon-opacity': getOpacity(configuration.opacity),
-      ...(configuration.textColor && { 'text-color': configuration.textColor as string }),
+      ...(configuration.textColor && { 'text-color': configuration.textColor }),
     },
     layout: {
       visibility: getLayerVisibility(String(configuration.visibility)),
-      ...(configuration.iconImage && { 'icon-image': configuration.iconImage as string }),
-      ...(configuration.textField && { 'text-field': configuration.textField as string }),
+      ...(configuration.iconImage && { 'icon-image': configuration.iconImage }),
+      ...(configuration.textField && { 'text-field': configuration.textField }),
     },
   };
   return result;
@@ -89,11 +89,11 @@ export const mapCircleLayerProps = (layer: LayerConfig): LayerProps => {
     type: 'circle',
     source: layer.id,
     paint: {
-      'circle-color': (configuration.color as string) || DEFAULT_COLOR,
-      'circle-radius': Number.isNaN(parseFloat(configuration.radius as string))
+      'circle-color': configuration.color || DEFAULT_COLOR,
+      'circle-radius': Number.isNaN(parseFloat(configuration.radius))
         ? DEFAULT_CIRCLE_RADIUS
-        : parseFloat(configuration.radius as string),
-      'circle-opacity': getOpacity(configuration.opacity as string),
+        : parseFloat(configuration.radius),
+      'circle-opacity': getOpacity(configuration.opacity),
     },
     layout: {
       visibility: getLayerVisibility(String(configuration.visibility)),

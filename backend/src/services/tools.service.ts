@@ -8,7 +8,7 @@ export class ToolsService {
     this.toolsListApiUrl = process.env.TOOLS_LIST_API;
   }
 
-  public async getTools(request: FastifyRequest): Promise<any | false> {
+  public async getTools(request: FastifyRequest): Promise<object | false> {
     if (!this.toolsListApiUrl) {
       return false;
     }

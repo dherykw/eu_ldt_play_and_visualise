@@ -85,9 +85,9 @@ function PVTextField<TF extends FieldValues, TN extends Path<TF> = Path<TF>>({
           multiline={multiline}
           rows={rows}
           placeholder={label}
-          InputProps={InputProps}
           sx={sx}
           slotProps={{
+            input: InputProps,
             inputLabel: {
               shrink: true,
             },

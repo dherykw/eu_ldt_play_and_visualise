@@ -128,15 +128,12 @@ class FetchApiService implements IApiService {
       if (responseBody) {
         message = responseBody.error || responseBody.details || message;
       }
-      switch (status) {
-        case 401: {
-          const error = new CustomError(`${this.errorMessage}: Unauthorized`, String(status));
-          throw error;
-        }
-        default: {
-          const error = new CustomError(message, String(status));
-          throw error;
-        }
+      if (status === 401) {
+        const error = new CustomError(`${this.errorMessage}: Unauthorized`, String(status));
+        throw error;
+      } else {
+        const error = new CustomError(message, String(status));
+        throw error;
       }
     }
     return responseBody;

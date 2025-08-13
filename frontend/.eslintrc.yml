@@ -31,6 +31,7 @@ rules:
   react/jsx-one-expression-per-line: off
   react/prefer-read-only-props: error
   '@typescript-eslint/prefer-nullish-coalescing': error
+  '@typescript-eslint/no-unnecessary-type-assertion': error
 settings:
   react:
     version: detect

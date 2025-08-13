@@ -86,8 +86,11 @@ export default function PVDataSelect<
         if (multiple) {
           const valueSet = new Set<string>(
             (field.value || []).map((val: Option | string | number) => {
-              if (typeof val === 'object' && val !== null && valueKey in val) {
-                return String(val[valueKey]);
+              if (typeof val === 'object' && val !== null) {
+                if (valueKey in val) {
+                  return String(val[valueKey]);
+                }
+                return String(val.id);
               }
               return String(val);
             }),
@@ -146,14 +149,16 @@ export default function PVDataSelect<
                   placeholder={placeholder}
                   variant="outlined"
                   error={!!fieldState.error || !!error}
-                  InputProps={{
-                    ...params.InputProps,
-                    endAdornment: (
-                      <>
-                        {loading ? <CircularProgress color="inherit" size={20} /> : null}
-                        {params.InputProps.endAdornment}
-                      </>
-                    ),
+                  slotProps={{
+                    input: {
+                      ...params.InputProps,
+                      endAdornment: (
+                        <>
+                          {loading ? <CircularProgress color="inherit" size={20} /> : null}
+                          {params.InputProps.endAdornment}
+                        </>
+                      ),
+                    },
                   }}
                 />
               )}

@@ -96,8 +96,10 @@ function ToolsMenu({ toolsData, anchorEl, handleClose }: ToolsMenuProps) {
       anchorEl={anchorEl}
       open={isMenuOpen}
       onClose={handleClose}
-      MenuListProps={{ 'aria-labelledby': 'tools-button' }}
-      PaperProps={{ style: { minWidth: 280 } }}
+      slotProps={{
+        list: { 'aria-labelledby': 'tools-button' },
+        paper: { style: { minWidth: 280 } },
+      }}
     >
       <List component="nav" sx={{ bgcolor: 'background.paper' }}>
         {sortedGroups.map((group) => {
@@ -108,7 +110,7 @@ function ToolsMenu({ toolsData, anchorEl, handleClose }: ToolsMenuProps) {
           return (
             <React.Fragment key={group.name}>
               <ListItemButton onClick={() => handleGroupClick(group.name)}>
-                <ListItemText primary={group.name} primaryTypographyProps={groupTitleProps} />
+                <ListItemText primary={group.name} slotProps={{ primary: groupTitleProps }} />
                 {hasApplications && (isGroupOpen ? <ExpandLess /> : <ExpandMore />)}
               </ListItemButton>
               <Collapse in={isGroupOpen} timeout="auto" unmountOnExit>

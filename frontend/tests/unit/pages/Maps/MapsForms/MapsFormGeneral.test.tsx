@@ -291,7 +291,7 @@ describe('MapsFormGeneral', () => {
     const addLayerButton = screen
       .getByTestId('mock-maps-form-list-item-domains.maps.sections.layersInformation')
       .querySelectorAll('button')[1];
-    fireEvent.click(addLayerButton!);
+    fireEvent.click(addLayerButton);
     expect(defaultProps.onAddLayer).toHaveBeenCalledTimes(1);
   });
 
@@ -314,7 +314,7 @@ describe('MapsFormGeneral', () => {
     const addPlotButton = screen
       .getByTestId('mock-maps-form-list-item-domains.maps.sections.plotsInformation')
       .querySelectorAll('button')[1];
-    fireEvent.click(addPlotButton!);
+    fireEvent.click(addPlotButton);
     expect(defaultProps.onAddPlot).toHaveBeenCalledTimes(1);
   });
 
@@ -415,13 +415,13 @@ describe('MapsFormGeneral', () => {
     const addLayerButton = screen
       .getByTestId('mock-maps-form-list-item-domains.maps.sections.layersInformation')
       .querySelectorAll('button')[1];
-    fireEvent.click(addLayerButton!);
+    fireEvent.click(addLayerButton);
     expect(adapterProps.onAddLayer).toHaveBeenCalledTimes(1);
 
     const addPlotButton = screen
       .getByTestId('mock-maps-form-list-item-domains.maps.sections.plotsInformation')
       .querySelectorAll('button')[1];
-    fireEvent.click(addPlotButton!);
+    fireEvent.click(addPlotButton);
     expect(adapterProps.onAddPlot).toHaveBeenCalledTimes(1);
   });
 });

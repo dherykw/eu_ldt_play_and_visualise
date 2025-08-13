@@ -3,7 +3,7 @@ import { IApiService } from '../../../src/services/api';
 import { useValidateUnique } from '../../../src/hooks/useValidateUnique';
 
 const mockApiService: IApiService = {
-  request: jest.fn() as jest.Mock,
+  request: jest.fn(),
   getAll: jest.fn(),
   create: jest.fn(),
   update: jest.fn(),

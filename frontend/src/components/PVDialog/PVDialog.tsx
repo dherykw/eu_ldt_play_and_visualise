@@ -63,9 +63,7 @@ const PVDialog = function pvDialog({
           <Button
             key={button.text}
             onClick={button.onClick}
-            variant={
-              (button.variant ? button.variant : 'text') as 'text' | 'outlined' | 'contained'
-            }
+            variant={button.variant ? button.variant : 'text'}
             autoFocus={button.autoFocus}
           >
             {button.text}

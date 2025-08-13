@@ -13,7 +13,7 @@ interface DataLayerWithAssociations extends DataLayer {
 }
 
 export interface GetDataFromAPIResult {
-  data: unknown | null;
+  data: unknown;
   errors: string[];
 }
 
@@ -27,21 +27,19 @@ export interface GetAPIAuthInfoResult {
   errors: string[];
 }
 
-export interface IGetDataFromDB {
-  (dataLayerId: string): Promise<GetDataFromDBResult>;
-}
+export type IGetDataFromDB = (
+  dataLayerId: string
+) => Promise<GetDataFromDBResult>;
 
-export interface IGetAPIAuthInfo {
-  (securityConfig: SecurityConfiguration): Promise<GetAPIAuthInfoResult>;
-}
+export type IGetAPIAuthInfo = (
+  securityConfig: SecurityConfiguration
+) => Promise<GetAPIAuthInfoResult>;
 
-export interface IGetDataFromAPI {
-  (
-    url: string,
-    headers: Record<string, string>,
-    timeout?: number
-  ): Promise<GetDataFromAPIResult>;
-}
+export type IGetDataFromAPI = (
+  url: string,
+  headers: Record<string, string>,
+  timeout?: number
+) => Promise<GetDataFromAPIResult>;
 
 export async function getAPIAuthInfo(
   securityConfig: SecurityConfiguration
@@ -178,7 +176,7 @@ export async function getDataFromAPI(
   timeout: number = 10000
 ): Promise<GetDataFromAPIResult> {
   const errors: string[] = [];
-  let data: unknown | null = null;
+  let data: unknown = null;
 
   try {
     const response = await fetch(url, {
@@ -232,7 +230,7 @@ export const fetchDataLayerData = async (
     getDataFromAPI: IGetDataFromAPI;
   }
 ): Promise<{
-  data: unknown | null;
+  data: unknown;
   features: string[];
   errors: string[];
 }> => {
@@ -242,7 +240,7 @@ export const fetchDataLayerData = async (
     getDataFromAPI: getDataFromAPIImpl,
   } = dependencies;
   const allErrors: string[] = [];
-  let data: unknown | null = null;
+  let data: unknown = null;
   const features: string[] = [];
 
   try {

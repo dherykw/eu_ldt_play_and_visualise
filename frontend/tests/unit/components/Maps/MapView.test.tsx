@@ -49,7 +49,7 @@ jest.mock('react-map-gl/maplibre', () => ({
     globalCapturedOnMoveProp = onMove;
     if (ref) {
       // eslint-disable-next-line no-param-reassign
-      (ref as RefObject<MapRef>).current = {
+      ref.current = {
         getMap: () => mockMapInstance as unknown as MaplibreMap,
       } as MapRef;
     }
@@ -62,7 +62,7 @@ jest.mock('react-map-gl/maplibre', () => ({
   Map: ({ children, style, ref }: MockMapComponentProps) => {
     if (ref) {
       // eslint-disable-next-line no-param-reassign
-      (ref as RefObject<MapRef>).current = {
+      ref.current = {
         getMap: () => mockMapInstance as unknown as MaplibreMap,
       } as MapRef;
     }

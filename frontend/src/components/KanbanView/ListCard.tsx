@@ -28,9 +28,7 @@ export default function ListCard<TModel extends ListCardItem>({
     return createDefaultPVActions(t, editAction, removeAction);
   }, [t, newActions, card]);
 
-  const handleOpen = () => {
-    // TODO: Implement opening the map details
-  };
+  const handleOpen = () => {};
 
   return (
     <Card sx={{ display: 'flex', flexDirection: 'column', height: '100%' }}>

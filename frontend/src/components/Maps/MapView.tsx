@@ -1,7 +1,7 @@
 import React, { useRef, useEffect, CSSProperties, useState } from 'react';
 import Map, { Source, Layer, NavigationControl, MapRef, LayerProps } from 'react-map-gl/maplibre';
 import * as GeoJSON from 'geojson';
-import { MapInitialViewState, MapSource } from './maps.interfaces';
+import { MapInitialViewState, MapSource, MapError } from './maps.interfaces';
 import useMapCapture from '../../hooks/useMapCapture';
 
 export interface MapViewProps {
@@ -14,6 +14,7 @@ export interface MapViewProps {
   mapRef: React.RefObject<MapRef | null>;
   shouldCapture: boolean;
   onMapCaptured: (imageData: string | null, error?: string) => void;
+  onMapError: (error: MapError) => void;
 }
 
 function ZoomLevelIndicator({ currentZoom }: { currentZoom: number }) {
@@ -47,6 +48,7 @@ function MapView({
   mapRef,
   shouldCapture,
   onMapCaptured,
+  onMapError,
 }: MapViewProps) {
   const internalMapRef = useRef<MapRef | null>(null);
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
@@ -79,6 +81,18 @@ function MapView({
         onMove={(event) => setZoom(event.viewState.zoom)}
         canvasContextAttributes={{ preserveDrawingBuffer: true }}
         renderWorldCopies={false}
+        onError={(e) => {
+          const mapError = {
+            type: 'map' as MapError['type'],
+            id: 'map-load-error',
+            error: {
+              message: e.error?.message || 'Unknown map error',
+              code: 'map-load-error',
+              name: e.error?.name || 'MapError',
+            },
+          };
+          onMapError(mapError);
+        }}
       >
         {sources.map((source) => (
           <Source

@@ -41,10 +41,8 @@ function MapsFormLayer({
                 message: t('common.max_length_field', { value: MAX_LENGTH_FIELDS.MEDIUM }),
               },
               validate: (value: string) => {
-                const trimmedValue = value.trim().toLowerCase();
                 const trimmedAllLayerNames = allLayerNames.map((name) => name.trim().toLowerCase());
-
-                if (trimmedAllLayerNames.includes(trimmedValue)) {
+                if (trimmedAllLayerNames.includes(value.trim().toLowerCase())) {
                   return t('domains.maps.errors.layerNameExists');
                 }
                 return true;

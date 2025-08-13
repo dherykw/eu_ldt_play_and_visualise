@@ -41,6 +41,11 @@ function MapController({
   const [allMapSources, setAllMapSources] = useState<MapSource[]>([]);
   const [currentLayers, setCurrentLayers] = useState<LayerProps[] | undefined>(undefined);
   const [newSourceErrors, setNewSourceErrors] = useState<MapError[]>([]);
+  const [mapViewErrors, setMapViewErrors] = useState<MapError[]>([]);
+
+  const handleMapViewError = (error: MapError) => {
+    setMapViewErrors((prevErrors) => [...prevErrors, error]);
+  };
 
   useEffect(() => {
     if (layers && layers.length > 0) {
@@ -62,8 +67,8 @@ function MapController({
   });
 
   const totalErrors = useMemo(
-    () => [...mapErrors, ...newSourceErrors],
-    [mapErrors, newSourceErrors],
+    () => [...mapErrors, ...newSourceErrors, ...mapViewErrors],
+    [mapErrors, newSourceErrors, mapViewErrors],
   );
 
   useEffect(() => {
@@ -75,16 +80,18 @@ function MapController({
       {isLoadingMapData && <div>Loading map...</div>}
       {totalErrors.length > 0 && (
         <Box sx={{ margin: 2 }}>
-          {totalErrors.map((error) => (
-            <Alert key={`${error.type}-${error.id}`} severity="error" sx={{ mb: 1 }}>
-              <Typography variant="body2">
-                <strong>
-                  Error {error.type} ({error.id}):
-                </strong>{' '}
-                {error.error.message}
-              </Typography>
-            </Alert>
-          ))}
+          {totalErrors
+            .filter((m) => m.type === 'map')
+            .map((error) => (
+              <Alert key={`${error.type}-${error.id}`} severity="error" sx={{ mb: 1 }}>
+                <Typography variant="body2">
+                  <strong>
+                    Error {error.type} ({error.id}):
+                  </strong>{' '}
+                  {error.error.message}
+                </Typography>
+              </Alert>
+            ))}
         </Box>
       )}
       <MapViewComponent
@@ -97,6 +104,7 @@ function MapController({
         mapRef={mapRef}
         shouldCapture={shouldCapture}
         onMapCaptured={onMapCaptured}
+        onMapError={handleMapViewError}
       />
     </>
   );

@@ -3,6 +3,7 @@ import VisibilityIcon from '@mui/icons-material/Visibility';
 import VisibilityOffIcon from '@mui/icons-material/VisibilityOff';
 import ZoomOutMapIcon from '@mui/icons-material/ZoomOutMap';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
+import { useTranslation } from 'react-i18next';
 import { MapError } from '../../../components/Maps/maps.interfaces';
 
 export interface MapsFormItemProps {
@@ -26,8 +27,9 @@ function MapsFormItem({
   visibility = true,
   errors,
 }: MapsFormItemProps): React.ReactElement {
+  const { t } = useTranslation();
   return (
-    <Box>
+    <Box data-testid="maps-form-item">
       <Box
         sx={{
           display: 'flex',
@@ -55,7 +57,7 @@ function MapsFormItem({
           </Typography>
           {type && (
             <Typography variant="caption" color="text.secondary">
-              [{type}]
+              [{t(`domains.maps.layers.types.${type}`)}]
             </Typography>
           )}
         </Box>
@@ -83,10 +85,13 @@ function MapsFormItem({
         </Box>
       </Box>
       {errors && errors.length > 0 && (
-        <Box sx={{ marginLeft: 2, color: 'error.main', paddingBottom: 1 }}>
+        <Box
+          sx={{ marginLeft: 2, color: 'error.main', paddingBottom: 1 }}
+          data-testid="maps-form-item-errors"
+        >
           {errors.map((error) => (
             <Typography key={`${error.type}-${error.id}`} variant="caption" display="block">
-              {`Error ${error.type} (${error.id}): ${error.error.message}`}
+              {error.error.message}
             </Typography>
           ))}
         </Box>

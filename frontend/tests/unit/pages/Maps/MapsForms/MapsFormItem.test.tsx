@@ -9,9 +9,9 @@ describe('MapsFormItem', () => {
   });
 
   it('should render correctly with a name and type prop', () => {
-    render(<MapsFormItem name="Test Item" type="Layer" errors={[]} />);
+    render(<MapsFormItem name="Test Item" type="circle" errors={[]} />);
     expect(screen.getByText('Test Item')).toBeInTheDocument();
-    expect(screen.getByText('[Layer]')).toBeInTheDocument();
+    expect(screen.getByText('[domains.maps.layers.types.circle]')).toBeInTheDocument();
   });
 
   it('should render with a custom color prop', () => {
@@ -82,17 +82,17 @@ describe('MapsFormItem', () => {
       {
         id: 'error1',
         type: 'layer' as const,
-        error: new CustomError('Layer error message', 'LAYER_ERROR_CODE_1'),
+        error: new CustomError('Layer error 1 message', 'LAYER_ERROR_CODE_1'),
       },
       {
         id: 'error2',
         type: 'layer' as const,
-        error: new CustomError('Layer error message', 'LAYER_ERROR_CODE_2'),
+        error: new CustomError('Layer error 2 message', 'LAYER_ERROR_CODE_2'),
       },
     ];
     render(<MapsFormItem name="Test Item" errors={errors} />);
-    expect(screen.getByText('Error layer (error1): Layer error message')).toBeInTheDocument();
-    expect(screen.getByText('Error layer (error2): Layer error message')).toBeInTheDocument();
+    expect(screen.getByText('Layer error 1 message')).toBeInTheDocument();
+    expect(screen.getByText('Layer error 2 message')).toBeInTheDocument();
   });
 
   it('should not display errors when errors array is empty', () => {

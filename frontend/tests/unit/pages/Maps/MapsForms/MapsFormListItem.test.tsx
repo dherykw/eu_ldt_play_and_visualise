@@ -1,11 +1,7 @@
 import { render, screen, fireEvent } from '@testing-library/react';
 import MapsFormListItem from '../../../../../src/pages/Maps/MapsForms/MapsFormListItem';
 import { LayerType, PlotType } from '../../../../../src/models/maps.model';
-
-jest.mock('../../../../../src/pages/Maps/MapsForms/MapsFormItem', () => ({
-  __esModule: true,
-  default: jest.fn(({ name }) => <div>{name}</div>),
-}));
+import { MapError } from '../../../../../src/components/Maps/maps.interfaces';
 
 jest.mock('@mui/icons-material/MoreVert', () => ({
   __esModule: true,
@@ -320,5 +316,64 @@ describe('MapsFormListItem', () => {
       />,
     );
     expect(() => fireEvent.click(screen.getByLabelText('Options'))).not.toThrow();
+  });
+
+  it('should display errors only for the relevant MapsFormItem', () => {
+    const item1Id = 'item1-id';
+    const item2Id = 'item2-id';
+    const items = [
+      {
+        id: item1Id,
+        rhfId: 'rhfId1',
+        configuration: {
+          name: 'Item 1',
+          type: 'circle' as LayerType,
+          color: '#FF0000',
+          opacity: 1,
+          visibility: true,
+        },
+      },
+      {
+        id: item2Id,
+        rhfId: 'rhfId2',
+        configuration: {
+          name: 'Item 2',
+          type: 'line' as LayerType,
+          color: '#0000FF',
+          opacity: 0.5,
+          visibility: false,
+        },
+      },
+    ];
+
+    const errors: MapError[] = [
+      {
+        id: item1Id,
+        type: 'layer',
+        error: { name: 'Error 1', message: 'Error for Item 1', code: 'CODE_1' },
+      },
+      {
+        id: 'some-other-id',
+        type: 'layer',
+        error: { name: 'Error 2', message: 'Error for another item', code: 'CODE_2' },
+      },
+    ];
+
+    render(
+      <MapsFormListItem
+        title={defaultProps.title}
+        titleButton={defaultProps.titleButton}
+        items={items}
+        expanded={defaultProps.expanded}
+        onToggle={defaultProps.onToggle}
+        onAdd={defaultProps.onAdd}
+        onMenuClick={defaultProps.onMenuClick}
+        form={defaultProps.form}
+        errors={errors}
+      />,
+    );
+
+    expect(screen.getByText('Error for Item 1')).toBeInTheDocument();
+    expect(screen.queryByText('Error for Item 2')).not.toBeInTheDocument();
   });
 });

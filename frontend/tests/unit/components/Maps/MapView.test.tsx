@@ -101,6 +101,7 @@ describe('MapView', () => {
   const mockMapStyle = 'http://test.tld/mock-style';
   const mockStyle = { width: '100%', height: '100%' };
   const mockOnMapCaptured = jest.fn();
+  const mockOnMapError = jest.fn();
 
   beforeEach(() => {
     mockMapInstance.loaded.mockClear();
@@ -110,6 +111,7 @@ describe('MapView', () => {
     mockMapInstance.once.mockClear();
     mockMapInstance.getCanvas().toDataURL.mockClear();
     mockOnMapCaptured.mockClear();
+    mockOnMapError.mockClear();
     mockUseMapCapture.mockClear();
     mockUseMapCapture.mockReturnValue({
       imageUrl: null,
@@ -130,6 +132,7 @@ describe('MapView', () => {
         mapRef={mockMapRef}
         shouldCapture={false}
         onMapCaptured={mockOnMapCaptured}
+        onMapError={mockOnMapError}
       />,
     );
     expect(screen.getByTestId('mock-map')).toBeInTheDocument();
@@ -147,6 +150,7 @@ describe('MapView', () => {
         mapRef={customMapRef}
         shouldCapture={false}
         onMapCaptured={mockOnMapCaptured}
+        onMapError={mockOnMapError}
       />,
     );
 
@@ -164,6 +168,7 @@ describe('MapView', () => {
         mapRef={{ current: null }}
         shouldCapture={false}
         onMapCaptured={mockOnMapCaptured}
+        onMapError={mockOnMapError}
       />,
     );
     expect(screen.getByTestId('mock-map')).toBeInTheDocument();
@@ -184,6 +189,7 @@ describe('MapView', () => {
         mapRef={mockMapRef}
         shouldCapture={false}
         onMapCaptured={mockOnMapCaptured}
+        onMapError={mockOnMapError}
       />,
     );
     expect(screen.getByTestId('mock-source-source1')).toBeInTheDocument();
@@ -206,6 +212,7 @@ describe('MapView', () => {
         mapRef={mockMapRef}
         shouldCapture={false}
         onMapCaptured={mockOnMapCaptured}
+        onMapError={mockOnMapError}
       />,
     );
     expect(screen.getByTestId('mock-layer-layer1-fill')).toBeInTheDocument();
@@ -223,6 +230,7 @@ describe('MapView', () => {
         mapRef={mockMapRef}
         shouldCapture={false}
         onMapCaptured={mockOnMapCaptured}
+        onMapError={mockOnMapError}
       />,
     );
     expect(screen.getByTestId('mock-navigation-control')).toBeInTheDocument();
@@ -239,6 +247,7 @@ describe('MapView', () => {
         mapRef={mockMapRef}
         shouldCapture={false}
         onMapCaptured={mockOnMapCaptured}
+        onMapError={mockOnMapError}
       />,
     );
     expect(screen.queryByTestId(/mock-source-/)).not.toBeInTheDocument();
@@ -258,6 +267,7 @@ describe('MapView', () => {
         mapRef={mockMapRef}
         shouldCapture={false}
         onMapCaptured={mockOnMapCaptured}
+        onMapError={mockOnMapError}
       />,
     );
     expect(screen.getByText(`Zoom: ${mockInitialViewState.zoom.toFixed(2)}`)).toBeInTheDocument();
@@ -274,6 +284,7 @@ describe('MapView', () => {
         mapRef={mockMapRef}
         shouldCapture
         onMapCaptured={mockOnMapCaptured}
+        onMapError={mockOnMapError}
       />,
     );
     expect(mockUseMapCapture().captureMap).toHaveBeenCalledWith(expect.any(HTMLDivElement));
@@ -298,6 +309,7 @@ describe('MapView', () => {
         mapRef={mockMapRef}
         shouldCapture={false}
         onMapCaptured={mockOnMapCaptured}
+        onMapError={mockOnMapError}
       />,
     );
 
@@ -323,6 +335,7 @@ describe('MapView', () => {
         mapRef={mockMapRef}
         shouldCapture={false}
         onMapCaptured={mockOnMapCaptured}
+        onMapError={mockOnMapError}
       />,
     );
 
@@ -339,6 +352,7 @@ describe('MapView keyboard pan behavior', () => {
   const mockMapStyle = 'http://test.tld/mock-style';
   const mockStyle = { width: '100%', height: '100%' };
   const mockOnMapCaptured = jest.fn();
+  const mockOnMapError = jest.fn();
 
   beforeEach(() => {
     jest.clearAllMocks();
@@ -356,6 +370,7 @@ describe('MapView keyboard pan behavior', () => {
         mapRef={mockMapRef}
         shouldCapture={false}
         onMapCaptured={mockOnMapCaptured}
+        onMapError={mockOnMapError}
       />,
     );
 

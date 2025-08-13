@@ -117,7 +117,7 @@ class FetchApiService implements IApiService {
     if (!response.ok) {
       let message = `${this.errorMessage}: HTTP error: ${response.status}`;
       try {
-        if (responseBody && responseBody.message) {
+        if (responseBody?.message) {
           message = responseBody.message;
         }
       } catch (e) {

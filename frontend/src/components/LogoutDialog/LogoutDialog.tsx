@@ -36,7 +36,9 @@ const LogoutDialog = function LogoutDialog({ open, handleClose }: Props) {
         },
         {
           text: 'Yes, Log out',
-          onClick: handleLogout,
+          onClick: () => {
+            handleLogout();
+          },
           variant: 'contained',
         },
       ]}

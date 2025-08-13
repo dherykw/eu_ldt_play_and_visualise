@@ -233,7 +233,7 @@ const DataLayers = function DataLayersComponent(): ReactElement {
     (formData: DataLayersFormData): void => {
       const formUpdateAction: DSAction = { type: CAT.FORM_UPDATE, payload: formData };
       dispatch(formUpdateAction);
-      if (state.current && state.current.id) {
+      if (state.current?.id) {
         const saveEditAction: DSAction = { type: CAT.SAVE_EDIT_REQ };
         dispatch(saveEditAction);
       } else {
@@ -265,7 +265,7 @@ const DataLayers = function DataLayersComponent(): ReactElement {
     [dispatch],
   );
 
-  const handleConfirmRemove = useCallback(async (): Promise<void> => {
+  const handleConfirmRemove = useCallback((): void => {
     const action: DSAction = { type: CAT.DELETE_REQ };
     dispatch(action);
   }, [dispatch]);

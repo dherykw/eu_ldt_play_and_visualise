@@ -13,7 +13,7 @@ interface Props {
   handleClose: () => void;
 }
 
-const AccountMenu = function accountMenu({ anchorEl, handleClose }: Props) {
+function AccountMenu({ anchorEl, handleClose }: Props) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
 
@@ -54,6 +54,6 @@ const AccountMenu = function accountMenu({ anchorEl, handleClose }: Props) {
       <LogoutDialog open={open} handleClose={handleCloseLogoutDialog} />
     </>
   );
-};
+}
 
 export default AccountMenu;

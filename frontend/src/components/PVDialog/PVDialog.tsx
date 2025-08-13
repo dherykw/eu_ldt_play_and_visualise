@@ -51,7 +51,7 @@ const PVDialog = function pvDialog({
     >
       <DialogTitle id="responsive-dialog-title">
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-          {dialogIcon && dialogIcon}
+          {dialogIcon}
           {title}
         </Box>
       </DialogTitle>

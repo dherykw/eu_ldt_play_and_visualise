@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { useBreadcrumb } from '../../context/BreadcrumbContext';
 
-export const Dashboard = function dashboard() {
+export const Dashboard = function Dashboard() {
   const { setBreadcrumbs } = useBreadcrumb();
 
   useEffect(() => {

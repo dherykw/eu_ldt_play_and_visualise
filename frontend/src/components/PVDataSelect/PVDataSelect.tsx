@@ -82,25 +82,25 @@ export default function PVDataSelect<
           : (defaultValue as string | number) || '') as PathValue<TF, TN>
       }
       render={({ field, fieldState }) => {
-        const selectedOptions = useMemo(() => {
-          if (multiple) {
-            const valueSet = new Set<string>(
-              (field.value || []).map((val: Option | string | number) => {
-                if (typeof val === 'object' && val !== null && valueKey in val) {
-                  return String(val[valueKey]);
-                }
-                return String(val);
-              }),
-            );
-            return options.filter((option) => {
-              const id = String(option[valueKey]);
-              return valueSet.has(id);
-            });
-          }
+        let selectedOptions: TOption[] = [];
+        if (multiple) {
+          const valueSet = new Set<string>(
+            (field.value || []).map((val: Option | string | number) => {
+              if (typeof val === 'object' && val !== null && valueKey in val) {
+                return String(val[valueKey]);
+              }
+              return String(val);
+            }),
+          );
+          selectedOptions = options.filter((option) => {
+            const id = String(option[valueKey]);
+            return valueSet.has(id);
+          });
+        } else {
           // Single selection
           const value = String(field.value || '');
-          return options.filter((option) => String(option[valueKey]) === value);
-        }, [options, field.value, valueKey, multiple]);
+          selectedOptions = options.filter((option) => String(option[valueKey]) === value);
+        }
 
         const allSelected = options.length > 0 && selectedOptions.length === options.length;
 

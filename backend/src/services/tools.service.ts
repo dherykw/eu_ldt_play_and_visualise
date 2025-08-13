@@ -2,7 +2,7 @@ import { FastifyRequest } from 'fastify';
 import { authProvider } from '../providers/provider-resolver.js';
 
 export class ToolsService {
-  private toolsListApiUrl: string | undefined;
+  private readonly toolsListApiUrl: string | undefined;
 
   constructor() {
     this.toolsListApiUrl = process.env.TOOLS_LIST_API;

@@ -113,11 +113,14 @@ function ToolsMenu({ toolsData, anchorEl, handleClose }: ToolsMenuProps) {
               </ListItemButton>
               <Collapse in={isGroupOpen} timeout="auto" unmountOnExit>
                 <List component="div" disablePadding>
-                  {group.applications
-                    .sort((a, b) => a.order - b.order)
-                    .map((app) => (
+                  {(() => {
+                    const sortedApplications = [...group.applications].sort(
+                      (a, b) => a.order - b.order,
+                    );
+                    return sortedApplications.map((app) => (
                       <ApplicationLink key={app.name} app={app} />
-                    ))}
+                    ));
+                  })()}
                 </List>
               </Collapse>
             </React.Fragment>

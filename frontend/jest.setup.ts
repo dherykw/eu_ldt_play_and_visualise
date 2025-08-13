@@ -1,4 +1,5 @@
 import '@testing-library/jest-dom';
+import crypto from 'crypto';
 
 const stableT = (key: string) => key;
 jest.mock('react-i18next', () => ({
@@ -20,3 +21,9 @@ jest.mock('@mui/material/ButtonBase/TouchRipple', () => ({
   __esModule: true,
   default: () => null,
 }));
+
+Object.defineProperty(global, 'crypto', {
+  value: {
+    randomUUID: () => crypto.randomUUID(),
+  },
+});

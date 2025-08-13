@@ -183,7 +183,7 @@ const Municipalities = function MunicipalitiesComponent(): ReactElement {
     if (newNotif.length > 0) {
       setActiveSnackbars((prevSnackbars) => [
         ...prevSnackbars,
-        ...newNotif.map((snack) => ({ ...snack, id: Date.now().toString() + Math.random() })),
+        ...newNotif.map((snack) => ({ ...snack, id: crypto.randomUUID() })),
       ]);
     }
 

@@ -33,6 +33,7 @@ describe('Cookie Service', () => {
       update: jest.fn(),
       delete: jest.fn(),
     };
+    jest.spyOn(console, 'error').mockImplementation(() => {});
     jest.clearAllMocks();
   });
 
@@ -134,5 +135,9 @@ describe('Cookie Service', () => {
         body: JSON.stringify([mockCookiePolicy]),
       });
     });
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
   });
 });

@@ -16,7 +16,7 @@ const ActiveSessionContext = createContext<ActiveSessionContextType>({
 });
 
 interface ActiveSessionProviderProps {
-  children: ReactNode;
+  readonly children: ReactNode;
 }
 
 function ActiveSessionProvider({ children }: ActiveSessionProviderProps) {

@@ -13,11 +13,14 @@ export interface FiltersProps {
   onFiltersChange: (filters: IFilter[]) => void;
   currentFilters: IFilter[];
 }
+export interface ListActions<TModel> {
+  [key: string]: ((record: TModel) => void) | undefined;
+}
+
 export interface ListProps<TModel> {
   data: TModel[];
-  onEdit: (record: TModel) => void;
-  onRemove: (record: TModel) => void;
   checkboxSelection: boolean;
+  actions: ListActions<TModel>;
 }
 export interface MutationsProps<TModel, TFormData> {
   recordToManage: TModel | null;
@@ -29,13 +32,13 @@ export interface MutationsProps<TModel, TFormData> {
 }
 
 export interface CrudViewProps<TModel, TFormData> {
-  components: {
+  readonly components: {
     Filters: React.ComponentType<FiltersProps>;
     List: React.ComponentType<ListProps<TModel>>;
     Mutations: React.ComponentType<MutationsProps<TModel, TFormData>>;
     kanbanViewComponent?: React.ComponentType<ListProps<TModel>>;
   };
-  uiFlags: {
+  readonly uiFlags: {
     showList: boolean;
     showFilters: boolean;
     showEmpty: boolean;
@@ -44,34 +47,33 @@ export interface CrudViewProps<TModel, TFormData> {
     showLoadError: boolean;
     showKanbanView: boolean;
   };
-  pageTitle: string;
-  pageActions: ActionButtonProps[];
-  activeSnackbars: (PVSnackbarProps & { id: string })[];
-  listHookError: ApiError | null;
-  items: TModel[];
-  currentRecord: TModel | null;
-  currentFilters: IFilter[];
-  isMutating: boolean;
-  handlers: {
+  readonly pageTitle: string;
+  readonly pageActions: ActionButtonProps[];
+  readonly activeSnackbars: (PVSnackbarProps & { id: string })[];
+  readonly listHookError: ApiError | null;
+  readonly items: TModel[];
+  readonly currentRecord: TModel | null;
+  readonly currentFilters: IFilter[];
+  readonly isMutating: boolean;
+  readonly handlers: {
     onToggleFilters: () => void;
     onFiltersChange: (filters: IFilter[]) => void;
     onNew: () => void;
-    onEdit: (record: TModel) => void;
-    onRemove: (record: TModel) => void;
     onSave: (formData: TFormData) => void;
     onFormChange: (formData: TFormData) => void;
     onClosePanel: () => void;
     onConfirmRemove: () => void;
     onCancelRemove: () => void;
     onToggleView?: () => void;
+    listActions: ListActions<TModel>;
   };
-  text: {
+  readonly text: {
     domain: string;
     deleteTitle: string;
     deleteBody: string;
   };
-  t: (key: string) => string;
-  activeView: 'list' | 'kanban';
+  readonly t: (key: string) => string;
+  readonly activeView: 'list' | 'kanban';
 }
 
 function CrudView<TModel, TFormData>({
@@ -135,20 +137,12 @@ function CrudView<TModel, TFormData>({
           />
         )}
 
-        {uiFlags.showList && (
-          <List
-            data={items}
-            onEdit={handlers.onEdit}
-            onRemove={handlers.onRemove}
-            checkboxSelection
-          />
-        )}
+        {uiFlags.showList && <List data={items} checkboxSelection actions={handlers.listActions} />}
         {!uiFlags.showList && uiFlags.showKanbanView && components.kanbanViewComponent && (
           <components.kanbanViewComponent
             data={items}
-            onEdit={handlers.onEdit}
-            onRemove={handlers.onRemove}
             checkboxSelection
+            actions={handlers.listActions}
           />
         )}
 

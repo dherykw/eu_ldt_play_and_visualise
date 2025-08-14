@@ -1,21 +1,22 @@
 import { Box } from '@mui/material';
 import ListCard from './ListCard';
 
-interface MapGridItem {
+import { ListActions } from '../../crud/CrudView';
+
+export interface MapGridItem {
   id: string | number;
   name: string;
   description: string;
   imageUrl: string;
 }
 
-interface MapGridProps<TModel extends MapGridItem> {
-  data: TModel[];
-  onEdit: (item: TModel) => void;
-  onRemove: (item: TModel) => void;
+export interface MapGridProps<TModel extends MapGridItem> {
+  readonly data: TModel[];
+  readonly actions: ListActions<TModel>;
 }
 
 export default function MapGrid<TModel extends MapGridItem>(props: MapGridProps<TModel>) {
-  const { data: items, onEdit, onRemove } = props;
+  const { data: items, actions } = props;
 
   return (
     <Box
@@ -33,8 +34,9 @@ export default function MapGrid<TModel extends MapGridItem>(props: MapGridProps<
         <Box
           key={item.id}
           sx={{ flexBasis: { xs: '100%', sm: 'calc(50% - 12px)', md: 'calc(33.33% - 16px)' } }}
+          data-testid={`map-item-${item.name.trim().toLowerCase().replace(/\s+/g, '-')}`}
         >
-          <ListCard card={item} onEdit={onEdit} onRemove={onRemove} />
+          <ListCard card={item} actions={actions} />
         </Box>
       ))}
     </Box>

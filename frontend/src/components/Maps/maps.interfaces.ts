@@ -1,3 +1,6 @@
+import { LayerProps } from 'react-map-gl/maplibre';
+import { CustomError } from '../../services/api';
+
 export interface SourceConfig {
   id: string;
   type: string;
@@ -7,9 +10,11 @@ export interface SourceConfig {
 
 export interface LayerConfig {
   id: string;
-  source: string;
-  type: string;
-  [key: string]: unknown;
+  configuration: {
+    type: LayerProps['type'];
+    [key: string]: string;
+  };
+  rhfId: string;
 }
 
 export type MapInitialViewState = {
@@ -19,3 +24,28 @@ export type MapInitialViewState = {
   pitch?: number;
   bearing?: number;
 };
+export interface MapSource {
+  id: string;
+  type: 'geojson';
+  data: unknown;
+}
+
+export interface LayerResponse {
+  id: string;
+}
+
+export interface MapDataResponse {
+  layers: LayerResponse[];
+}
+
+export interface MapError {
+  id: string;
+  type: 'map' | 'layer';
+  error: CustomError;
+}
+
+export interface UseSourcesDataHookResult {
+  mapSources: MapSource[];
+  isLoadingMapData: boolean;
+  mapErrors: MapError[];
+}

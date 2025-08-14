@@ -64,7 +64,7 @@ export const sidebarItems: SidebarItem[] = [
   },
 ];
 
-const Sidebar = function sidebar() {
+const Sidebar = function Sidebar() {
   const { t } = useTranslation();
   const { user } = useActiveSession();
   const location = useLocation();

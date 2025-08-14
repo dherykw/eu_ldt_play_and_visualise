@@ -6,7 +6,6 @@ import { ApiServiceContext } from '../../../../../src/context/ApiServiceContext'
 import MapController from '../../../../../src/components/Maps/MapController';
 import MapView from '../../../../../src/components/Maps/MapView';
 
-// Mock MapController and MapView to avoid actual map rendering issues in tests
 jest.mock('../../../../../src/components/Maps/MapController', () => {
   const MockMapController = jest.fn(({ children }) => (
     <div data-testid="mock-map-controller">{children}</div>
@@ -30,10 +29,12 @@ const mockApiService = {
 const renderComponent = (props?: Partial<React.ComponentProps<typeof MapsFormVisualization>>) => {
   const defaultProps = {
     id: 'test-map-id',
-    mapStyle: 'mapbox://styles/mapbox/streets-v11',
+    mapStyle: 'https://example.com/styles/streets-v11',
     mapRef: React.createRef<MapRef | null>(),
     shouldCapture: false,
     onMapCaptured: jest.fn(),
+    layers: [],
+    onMapControllerErrors: jest.fn(),
   };
   const mergedProps = { ...defaultProps, ...props };
 
@@ -45,6 +46,8 @@ const renderComponent = (props?: Partial<React.ComponentProps<typeof MapsFormVis
         mapRef={mergedProps.mapRef}
         shouldCapture={mergedProps.shouldCapture}
         onMapCaptured={mergedProps.onMapCaptured}
+        layers={mergedProps.layers}
+        onMapControllerErrors={mergedProps.onMapControllerErrors}
       />
     </ApiServiceContext.Provider>,
   );
@@ -52,7 +55,6 @@ const renderComponent = (props?: Partial<React.ComponentProps<typeof MapsFormVis
 
 describe('MapsFormVisualization', () => {
   beforeEach(() => {
-    // Clear all mocks before each test
     jest.clearAllMocks();
   });
 
@@ -61,15 +63,16 @@ describe('MapsFormVisualization', () => {
     expect(screen.getByTestId('mock-map-controller')).toBeInTheDocument();
   });
 
-  it('passes correct id and mapStyle props to MapController', () => {
+  it('passes correct props to MapController', () => {
     const mockMapRef = React.createRef<MapRef | null>();
     const mockOnMapCaptured = jest.fn();
     const testProps = {
       id: 'another-test-id',
-      mapStyle: 'mapbox://styles/mapbox/satellite-v9',
+      mapStyle: 'https://example.com/styles/satellite-v9',
       mapRef: mockMapRef,
       shouldCapture: true,
       onMapCaptured: mockOnMapCaptured,
+      layers: [],
     };
 
     renderComponent(testProps);
@@ -80,9 +83,9 @@ describe('MapsFormVisualization', () => {
         mapStyle: testProps.mapStyle,
         apiService: mockApiService,
         initialViewState: {
-          longitude: -3.7,
-          latitude: 40.0,
-          zoom: 4,
+          longitude: 18.0,
+          latitude: 48.9,
+          zoom: 3,
           pitch: 0,
           bearing: 0,
         },
@@ -92,6 +95,7 @@ describe('MapsFormVisualization', () => {
         mapRef: testProps.mapRef,
         shouldCapture: testProps.shouldCapture,
         onMapCaptured: testProps.onMapCaptured,
+        onErrors: expect.any(Function),
       }),
       undefined,
     );
@@ -104,19 +108,20 @@ describe('MapsFormVisualization', () => {
         id: undefined,
         apiService: mockApiService,
         initialViewState: {
-          longitude: -3.7,
-          latitude: 40.0,
-          zoom: 4,
+          longitude: 18.0,
+          latitude: 48.9,
+          zoom: 3,
           pitch: 0,
           bearing: 0,
         },
-        mapStyle: 'mapbox://styles/mapbox/streets-v11',
+        mapStyle: 'https://example.com/styles/streets-v11',
         style: { width: '1024px', height: '768px' },
         maxPitch: 0,
         MapViewComponent: MapView,
         mapRef: expect.any(Object),
         shouldCapture: false,
         onMapCaptured: expect.any(Function),
+        onErrors: expect.any(Function),
       }),
       undefined,
     );
@@ -127,9 +132,9 @@ describe('MapsFormVisualization', () => {
     expect(MapController).toHaveBeenCalledWith(
       expect.objectContaining({
         initialViewState: {
-          longitude: -3.7,
-          latitude: 40.0,
-          zoom: 4,
+          longitude: 18.0,
+          latitude: 48.9,
+          zoom: 3,
           pitch: 0,
           bearing: 0,
         },

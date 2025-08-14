@@ -180,4 +180,13 @@ describe('PageHeader', () => {
     fireEvent.click(actionButton);
     expect(handleActionClick).toHaveBeenCalledTimes(1);
   });
+
+  it('renders action buttons when showFilterIcon is explicitly false and actions are provided', () => {
+    const handleClick = jest.fn();
+    const actions = [{ label: 'Test Action', onClick: handleClick }];
+    render(<PageHeader title="Test Title" showFilterIcon={false} actions={actions} />);
+    expect(screen.getByText('Test Title')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Test Action' })).toBeInTheDocument();
+    expect(screen.queryByLabelText('toggle filters')).not.toBeInTheDocument();
+  });
 });

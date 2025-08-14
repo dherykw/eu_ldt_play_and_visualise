@@ -5,11 +5,11 @@ import { useTranslation } from 'react-i18next';
 import FormButtons from '../../../components/Forms/FormButtons';
 
 interface MapsFormToolbarProps {
-  isSidebarOpen: boolean;
-  onOpenSidebar: () => void;
-  onCancel: () => void;
-  actualIsSubmitting: boolean;
-  isSubmitDisabled: boolean;
+  readonly isSidebarOpen: boolean;
+  readonly onOpenSidebar: () => void;
+  readonly onCancel: () => void;
+  readonly actualIsSubmitting: boolean;
+  readonly isSubmitDisabled: boolean;
 }
 
 function MapsFormToolbar({

@@ -3,9 +3,9 @@ import { Box, Button } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 
 interface FormButtonsProps {
-  onCancel: () => void;
-  isLoading: boolean;
-  isSubmitDisabled: boolean;
+  readonly onCancel: () => void;
+  readonly isLoading: boolean;
+  readonly isSubmitDisabled: boolean;
 }
 
 function FormButtons({

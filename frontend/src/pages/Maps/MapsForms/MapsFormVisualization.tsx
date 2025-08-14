@@ -1,17 +1,24 @@
+import React, { useMemo } from 'react';
 import Box from '@mui/material/Box';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { MapRef } from 'react-map-gl/maplibre';
 import MapController from '../../../components/Maps/MapController';
-import type { MapInitialViewState } from '../../../components/Maps/maps.interfaces';
+import type {
+  LayerConfig,
+  MapError,
+  MapInitialViewState,
+} from '../../../components/Maps/maps.interfaces';
 import MapView from '../../../components/Maps/MapView';
 import { useApiService } from '../../../context/ApiServiceContext';
 
-interface MapsFormVisualizationProps {
-  id: string | undefined;
-  mapStyle: string;
-  mapRef: React.RefObject<MapRef | null>;
-  shouldCapture: boolean;
-  onMapCaptured: (imageData: string | null, error?: string) => void;
+export interface MapsFormVisualizationProps {
+  readonly id: string | undefined;
+  readonly mapStyle: string;
+  readonly mapRef: React.RefObject<MapRef | null>;
+  readonly shouldCapture: boolean;
+  readonly onMapCaptured: (imageData: string | null, error?: string) => void;
+  readonly layers: LayerConfig[];
+  readonly onMapControllerErrors: (errors: MapError[]) => void;
 }
 
 function MapsFormVisualization({
@@ -20,17 +27,24 @@ function MapsFormVisualization({
   mapRef,
   shouldCapture,
   onMapCaptured,
+  layers,
+  onMapControllerErrors,
 }: MapsFormVisualizationProps) {
   const apiService = useApiService();
   const initialViewState: MapInitialViewState = {
-    longitude: -3.7,
-    latitude: 40.0,
-    zoom: 4,
+    longitude: 18.0,
+    latitude: 48.9,
+    zoom: 3,
     pitch: 0,
     bearing: 0,
   };
 
   const style = { width: '1024px', height: '768px' };
+
+  const currentLayers = useMemo(() => {
+    const mappedLayers = layers.map((layer) => ({ ...layer }));
+    return mappedLayers;
+  }, [layers]);
 
   return (
     <Box
@@ -55,11 +69,13 @@ function MapsFormVisualization({
         initialViewState={initialViewState}
         mapStyle={mapStyle}
         style={style}
+        layers={currentLayers}
         maxPitch={0}
         MapViewComponent={MapView}
         mapRef={mapRef}
         shouldCapture={shouldCapture}
         onMapCaptured={onMapCaptured}
+        onErrors={onMapControllerErrors}
       />
     </Box>
   );

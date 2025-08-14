@@ -6,24 +6,24 @@ import { useCallback } from 'react';
 import GenericDataGrid from '../../components/PVDataGrid/PVDataGrid';
 import PVActionsMenu, { createDefaultPVActions } from '../../components/PVDataGrid/PVActionsMenu';
 import { DataLayerModel } from '../../models/dataLayers.model';
+import { ListActions } from '../../crud/CrudView';
 
 interface DataLayersListProps {
-  data: DataLayerModel[];
-  onEdit: (record: DataLayerModel) => void;
-  onRemove: (record: DataLayerModel) => void;
-  checkboxSelection: boolean;
+  readonly data: DataLayerModel[];
+  readonly actions: ListActions<DataLayerModel>;
+  readonly checkboxSelection: boolean;
 }
 
-function DataLayersList({ data, onEdit, onRemove, checkboxSelection }: DataLayersListProps) {
+function DataLayersList({ data, actions, checkboxSelection }: DataLayersListProps) {
   const { t } = useTranslation();
 
   const getActions = useCallback(
     (record: DataLayerModel) => {
-      const editAction = () => onEdit(record);
-      const removeAction = () => onRemove(record);
+      const editAction = () => actions?.onEdit?.(record);
+      const removeAction = () => actions?.onRemove?.(record);
       return createDefaultPVActions(t, editAction, removeAction);
     },
-    [t, onEdit, onRemove],
+    [t, actions],
   );
 
   const columns: GridColDef<DataLayerModel>[] = [
@@ -71,7 +71,6 @@ function DataLayersList({ data, onEdit, onRemove, checkboxSelection }: DataLayer
     <GenericDataGrid
       rows={data}
       columns={columns}
-      pageSize={5}
       checkboxSelection={checkboxSelection}
       disableRowSelectionOnClick
       testId="data-list"

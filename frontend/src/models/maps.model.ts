@@ -2,9 +2,33 @@ export interface Configuration {
   [key: string]: string;
 }
 
-export interface MapLayersPlots {
+export type LayerType = 'circle' | 'line';
+export type PlotType = 'bar';
+
+export interface LayerPlotsCommon {
+  name: string;
+  color: string;
+  visibility: boolean;
+}
+
+export interface LayerConfiguration extends LayerPlotsCommon {
+  type: LayerType;
+  opacity: number;
+}
+
+export interface PlotConfiguration extends LayerPlotsCommon {
+  type: PlotType;
+}
+
+export interface MapLayer {
   id: string;
-  configuration: Configuration;
+  configuration: LayerConfiguration;
+  rhfId?: string;
+}
+
+export interface MapPlot {
+  id: string;
+  configuration: PlotConfiguration;
 }
 
 export interface MapLayersPlotsModel {
@@ -23,17 +47,20 @@ export interface MapsModel {
   style_url: MapStyle;
   description: string;
   map_image: string;
-  layers: MapLayersPlotsModel[];
-  plots: MapLayersPlotsModel[];
+  layers: MapLayer[];
+  plots: MapPlot[];
 }
 
-export interface MapsFormData {
-  id?: string;
-  name: string;
-  scope: MapScope;
-  style_url: MapStyle;
-  description: string;
-  map_image: string;
-  layers: MapLayersPlots[];
-  plots: MapLayersPlots[];
+export interface MapsFormData extends Omit<MapsModel, 'id'> {
+  readonly id?: string;
+}
+
+export interface LayerFormData {
+  id: string;
+  configuration: LayerConfiguration;
+}
+
+export interface PlotFormData {
+  id: string;
+  configuration: PlotConfiguration;
 }

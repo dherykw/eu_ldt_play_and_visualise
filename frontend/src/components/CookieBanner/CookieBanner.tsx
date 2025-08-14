@@ -26,7 +26,7 @@ import CustomSwitch from '../CustomSwitch';
 import './CookieBanner.scss';
 
 interface CookieBannerProps {
-  apiService: IApiService;
+  readonly apiService: IApiService;
 }
 
 export default function CookieBanner({ apiService }: CookieBannerProps) {

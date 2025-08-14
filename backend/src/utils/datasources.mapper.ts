@@ -53,8 +53,8 @@ export function toDataSourceResponse(
           : null,
       headers: securityConfig?.headers ?? [],
     },
-    municipalities: dataSource.dataValues.Municipalities || [],
-    dataLayers: dataSource.dataValues.DataLayers || [],
+    municipalities: dataSource.dataValues.Municipalities ?? [],
+    dataLayers: dataSource.dataValues.DataLayers ?? [],
   };
 }
 

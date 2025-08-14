@@ -1,27 +1,28 @@
-/* eslint-disable react/jsx-wrap-multilines */
-import React, { useContext, useEffect, useRef, useState } from 'react';
-import { SubmitHandler, useForm, useWatch } from 'react-hook-form';
+import React, { useCallback, useContext, useEffect, useRef, useState } from 'react';
+import { SubmitHandler, useForm, useWatch, useFieldArray } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { MapRef } from 'react-map-gl/maplibre';
 import '../../../assets/styles/components.scss';
 import { FormComponentRenderProps } from '../../../components/Forms/FormManager';
 import { ApiServiceContext } from '../../../context/ApiServiceContext';
 import { useValidateUnique } from '../../../hooks/useValidateUnique';
-import { MapsFormData, MapsModel } from '../../../models/maps.model';
+import { LayerFormData, MapLayer, MapsFormData, MapsModel } from '../../../models/maps.model';
 import { IApiService } from '../../../services/api/IApiService';
 import MapsFormGeneral from './MapsFormGeneral';
-import MapsFormLayer from './MapsFormLayer';
+import MapsFormLayer from './layers/MapsFormLayer';
 import MapsFormLayout from './MapsFormLayout';
 import MapsFormPlot from './MapsFormPlot';
 import MapsFormToolbar from './MapsFormToolbar';
 import MapsFormVisualization from './MapsFormVisualization';
+import type { MapsFormVisualizationProps } from './MapsFormVisualization';
+import { LayerConfig, MapError } from '../../../components/Maps/maps.interfaces';
 
 interface MapsFormProps {
-  initialData?: Partial<MapsFormData>;
-  onSubmit: SubmitHandler<MapsFormData>;
-  onCancel: () => void;
-  isLoading: boolean;
-  onChange?: (formData: MapsFormData) => void;
+  readonly initialData?: Partial<MapsFormData>;
+  readonly onSubmit: SubmitHandler<MapsFormData>;
+  readonly onCancel: () => void;
+  readonly isLoading: boolean;
+  readonly onChange?: (formData: MapsFormData) => void;
 }
 interface CapturePromiseRefType {
   resolve: (imageData: string | null) => void;
@@ -48,6 +49,7 @@ function MapsForm({
   const isEditContext: boolean = !!initialData && 'name' in initialData;
   const [captureTrigger, setCaptureTrigger] = useState(false);
   const mapRef = useRef<MapRef | null>(null);
+  const [mapErrorsFromController, setMapErrorsFromController] = useState<MapError[]>([]);
 
   const capturePromiseRef = useRef<CapturePromiseRefType | null>(null);
 
@@ -68,14 +70,34 @@ function MapsForm({
   } = useForm<MapsFormData>({
     mode: 'onBlur',
     defaultValues: {
-      name: initialData?.name || '',
-      description: initialData?.description || '',
-      map_image: initialData?.map_image || '',
-      scope: initialData?.scope || 'PRIVATE',
-      style_url: initialData?.style_url || 'liberty',
-      layers: [],
-      plots: [],
+      name: initialData?.name ?? '',
+      description: initialData?.description ?? '',
+      map_image: initialData?.map_image ?? '',
+      scope: initialData?.scope ?? 'PRIVATE',
+      style_url: initialData?.style_url ?? 'liberty',
+      layers: initialData?.layers ?? [],
+      plots: initialData?.plots ?? [],
     },
+  });
+
+  const {
+    control: layerControl,
+    handleSubmit: handleLayerSubmit,
+    reset: resetLayerForm,
+  } = useForm<LayerFormData>({
+    mode: 'onBlur',
+    defaultValues: {
+      id: '',
+      configuration: {
+        name: '',
+      },
+    },
+  });
+
+  const { fields: layerFields, append: appendLayer } = useFieldArray({
+    control,
+    name: 'layers',
+    keyName: 'rhfId',
   });
 
   const validateName = async (value: string): Promise<boolean | string> => {
@@ -117,6 +139,13 @@ function MapsForm({
     }
   };
 
+  const handleMapControllerErrors = useCallback(
+    (errors: MapError[]) => {
+      setMapErrorsFromController(errors);
+    },
+    [setMapErrorsFromController],
+  );
+
   useEffect(() => {
     const subscription = watch((value) => {
       if (onChange) {
@@ -128,18 +157,35 @@ function MapsForm({
 
   useEffect(() => {
     reset({
-      name: initialData?.name || '',
-      description: initialData?.description || '',
-      map_image: initialData?.map_image || '',
-      scope: initialData?.scope || 'PRIVATE',
-      style_url: initialData?.style_url || 'liberty',
-      layers: initialData?.layers || [],
-      plots: initialData?.plots || [],
+      name: initialData?.name ?? '',
+      description: initialData?.description ?? '',
+      map_image: initialData?.map_image ?? '',
+      scope: initialData?.scope ?? 'PRIVATE',
+      style_url: initialData?.style_url ?? 'liberty',
+      layers: initialData?.layers ?? [],
+      plots: initialData?.plots ?? [],
     });
   }, [initialData, reset]);
 
+  const handleActualLayerSubmit: SubmitHandler<LayerFormData> = async (layerData) => {
+    const newLayer: MapLayer = {
+      id: layerData.id || '',
+      configuration: layerData.configuration,
+    };
+    appendLayer(newLayer);
+    resetLayerForm();
+    setShowLayerForm(false);
+  };
+
+  const allLayerNames = layerFields.map((layer) => layer.configuration.name);
+
   const layerForm = showLayerForm ? (
-    <MapsFormLayer onCancel={() => setShowLayerForm(false)} />
+    <MapsFormLayer
+      onCancel={() => setShowLayerForm(false)}
+      control={layerControl}
+      onSubmit={handleLayerSubmit(handleActualLayerSubmit)}
+      allLayerNames={allLayerNames}
+    />
   ) : null;
 
   const plotForm = showPlotForm ? <MapsFormPlot onCancel={() => setShowPlotForm(false)} /> : null;
@@ -154,7 +200,16 @@ function MapsForm({
       const imageData = await new Promise<string | null>((resolve, reject) => {
         capturePromiseRef.current = { resolve, reject };
       });
-      const updatedFormData = { ...formData };
+
+      const updatedFormData = {
+        ...formData,
+        layers: layerFields.map((layer) => {
+          const { rhfId, ...rest } = layer;
+          return rest as MapLayer;
+        }),
+        plots: [],
+      };
+
       if (imageData) {
         updatedFormData.map_image = imageData;
       }
@@ -166,41 +221,52 @@ function MapsForm({
     }
   };
 
+  const sidebarContent = (
+    <MapsFormGeneral
+      control={control}
+      validateName={validateName}
+      expandedSections={expandedSections}
+      onToggleSection={toggleSection}
+      onAddLayer={() => setShowLayerForm(true)}
+      onAddPlot={() => setShowPlotForm(true)}
+      layerForm={layerForm}
+      plotForm={plotForm}
+      layers={layerFields}
+      plots={[]}
+      mapErrors={mapErrorsFromController}
+    />
+  );
+
+  const toolbarContent = (
+    <MapsFormToolbar
+      isSidebarOpen={isSidebarOpen}
+      onOpenSidebar={() => setIsSidebarOpen(true)}
+      onCancel={onCancel}
+      actualIsSubmitting={actualIsSubmitting}
+      isSubmitDisabled={isSubmitDisabled}
+    />
+  );
+
+  const visualizationProps: MapsFormVisualizationProps = {
+    id: initialData?.id,
+    mapStyle,
+    mapRef,
+    shouldCapture: captureTrigger,
+    onMapCaptured: handleMapCaptured,
+    layers: layerFields as unknown[] as LayerConfig[],
+    onMapControllerErrors: handleMapControllerErrors,
+  };
+
   return (
-    <form onSubmit={handleSubmit(handleActualSubmit)}>
+    <form onSubmit={handleSubmit(handleActualSubmit)} data-testid="maps-form">
       <MapsFormLayout
         isSidebarOpen={isSidebarOpen}
         onCloseSidebar={() => setIsSidebarOpen(false)}
-        sidebarContent={
-          <MapsFormGeneral
-            control={control}
-            validateName={validateName}
-            expandedSections={expandedSections}
-            onToggleSection={toggleSection}
-            onAddLayer={() => setShowLayerForm(true)}
-            onAddPlot={() => setShowPlotForm(true)}
-            layerForm={layerForm}
-            plotForm={plotForm}
-          />
-        }
-        toolbarContent={
-          <MapsFormToolbar
-            isSidebarOpen={isSidebarOpen}
-            onOpenSidebar={() => setIsSidebarOpen(true)}
-            onCancel={onCancel}
-            actualIsSubmitting={actualIsSubmitting}
-            isSubmitDisabled={isSubmitDisabled}
-          />
-        }
-        visualizationContent={
-          <MapsFormVisualization
-            id={initialData?.id}
-            mapStyle={mapStyle}
-            mapRef={mapRef}
-            shouldCapture={captureTrigger}
-            onMapCaptured={handleMapCaptured}
-          />
-        }
+        sidebarContent={sidebarContent}
+        toolbarContent={toolbarContent}
+        VisualizationComponent={MapsFormVisualization}
+        visualizationProps={visualizationProps}
+        onVisualizationErrors={handleMapControllerErrors}
       />
     </form>
   );

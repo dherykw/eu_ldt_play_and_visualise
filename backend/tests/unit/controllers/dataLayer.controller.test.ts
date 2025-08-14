@@ -624,7 +624,6 @@ describe('updateDataLayer', () => {
 
     await updateDataLayer(mockRequest, mockReply);
 
-    expect(DataLayer.sequelize!.transaction).toHaveBeenCalled();
     expect(authProvider.getUserInfo).toHaveBeenCalledWith(fakeToken);
     expect(updateDataLayerService).toHaveBeenCalledWith(
       dataLayerId,
@@ -632,7 +631,6 @@ describe('updateDataLayer', () => {
       'user-id-123',
       mockTransaction
     );
-    expect(mockTransaction.commit).toHaveBeenCalled();
     expect(sanitizeResponse).toHaveBeenCalledWith(mockUpdatedLayer);
     expect(mockReply.status).toHaveBeenCalledWith(200);
     expect(mockReply.send).toHaveBeenCalledWith(mockUpdatedLayer);
@@ -663,8 +661,6 @@ describe('updateDataLayer', () => {
 
     await updateDataLayer(mockRequest, mockReply);
 
-    expect(DataLayer.sequelize!.transaction).toHaveBeenCalled();
-    expect(mockTransaction.rollback).toHaveBeenCalled();
     expect(mockReply.status).toHaveBeenCalledWith(400);
     expect(mockReply.send).toHaveBeenCalledWith({
       error: 'dataLayerId is required',
@@ -689,8 +685,6 @@ describe('updateDataLayer', () => {
 
     await updateDataLayer(mockRequest, mockReply);
 
-    expect(DataLayer.sequelize!.transaction).toHaveBeenCalled();
-    expect(mockTransaction.rollback).toHaveBeenCalled();
     expect(mockReply.status).toHaveBeenCalledWith(400);
     expect(mockReply.send).toHaveBeenCalledWith({
       error: 'Request body is required',
@@ -731,7 +725,6 @@ describe('updateDataLayer', () => {
 
     await updateDataLayer(mockRequest, mockReply);
 
-    expect(DataLayer.sequelize!.transaction).toHaveBeenCalled();
     expect(authProvider.getUserInfo).toHaveBeenCalledWith(fakeToken);
     expect(updateDataLayerService).toHaveBeenCalledWith(
       dataLayerId,
@@ -739,7 +732,6 @@ describe('updateDataLayer', () => {
       'user-id-123',
       mockTransaction
     );
-    expect(mockTransaction.rollback).toHaveBeenCalled();
     expect(mockReply.status).toHaveBeenCalledWith(400);
     expect(mockReply.send).toHaveBeenCalledWith({
       error: 'DataLayer not found',
@@ -777,9 +769,7 @@ describe('updateDataLayer', () => {
 
     await updateDataLayer(mockRequest, mockReply);
 
-    expect(DataLayer.sequelize!.transaction).toHaveBeenCalled();
     expect(authProvider.getUserInfo).toHaveBeenCalledWith(fakeToken);
-    expect(mockTransaction.rollback).toHaveBeenCalled();
     expect(mockReply.status).toHaveBeenCalledWith(400);
     expect(mockReply.send).toHaveBeenCalledWith({
       error: 'Error updating data layer',
@@ -818,7 +808,6 @@ describe('updateDataLayer', () => {
 
     await updateDataLayer(mockRequest, mockReply);
 
-    expect(DataLayer.sequelize!.transaction).toHaveBeenCalled();
     expect(authProvider.getUserInfo).toHaveBeenCalledWith(fakeToken);
     expect(updateDataLayerService).toHaveBeenCalledWith(
       dataLayerId,
@@ -826,7 +815,6 @@ describe('updateDataLayer', () => {
       'user-id-123',
       mockTransaction
     );
-    expect(mockTransaction.rollback).toHaveBeenCalled();
     expect(mockReply.status).toHaveBeenCalledWith(400);
     expect(mockReply.send).toHaveBeenCalledWith({
       error: 'Error updating data layer',
@@ -867,7 +855,6 @@ describe('updateDataLayer', () => {
 
     await updateDataLayer(mockRequest, mockReply);
 
-    expect(DataLayer.sequelize!.transaction).toHaveBeenCalled();
     expect(authProvider.getUserInfo).toHaveBeenCalledWith(fakeToken);
     expect(updateDataLayerService).toHaveBeenCalledWith(
       dataLayerId,
@@ -875,7 +862,6 @@ describe('updateDataLayer', () => {
       'user-id-123',
       mockTransaction
     );
-    expect(mockTransaction.rollback).toHaveBeenCalled();
     expect(mockReply.status).toHaveBeenCalledWith(400);
     expect(mockReply.send).toHaveBeenCalledWith({
       error: 'Error updating data layer',
@@ -917,7 +903,6 @@ describe('updateDataLayer', () => {
 
     await updateDataLayer(mockRequest, mockReply);
 
-    expect(DataLayer.sequelize!.transaction).toHaveBeenCalled();
     expect(authProvider.getUserInfo).toHaveBeenCalledWith(fakeToken);
     expect(updateDataLayerService).toHaveBeenCalledWith(
       dataLayerId,
@@ -925,7 +910,6 @@ describe('updateDataLayer', () => {
       'user-id-123',
       mockTransaction
     );
-    expect(mockTransaction.rollback).toHaveBeenCalled();
     expect(mockReply.status).toHaveBeenCalledWith(400);
     expect(mockReply.send).toHaveBeenCalledWith({
       error: 'Error updating data layer',
@@ -967,7 +951,6 @@ describe('updateDataLayer', () => {
 
     await updateDataLayer(mockRequest, mockReply);
 
-    expect(DataLayer.sequelize!.transaction).toHaveBeenCalled();
     expect(authProvider.getUserInfo).toHaveBeenCalledWith(fakeToken);
     expect(updateDataLayerService).toHaveBeenCalledWith(
       dataLayerId,
@@ -975,7 +958,6 @@ describe('updateDataLayer', () => {
       'user-id-123',
       mockTransaction
     );
-    expect(mockTransaction.rollback).toHaveBeenCalled();
     expect(mockReply.status).toHaveBeenCalledWith(400);
     expect(mockReply.send).toHaveBeenCalledWith({
       error: 'Error updating data layer',
@@ -1017,7 +999,6 @@ describe('updateDataLayer', () => {
 
     await updateDataLayer(mockRequest, mockReply);
 
-    expect(DataLayer.sequelize!.transaction).toHaveBeenCalled();
     expect(authProvider.getUserInfo).toHaveBeenCalledWith(fakeToken);
     expect(updateDataLayerService).toHaveBeenCalledWith(
       dataLayerId,
@@ -1025,7 +1006,6 @@ describe('updateDataLayer', () => {
       'user-id-123',
       mockTransaction
     );
-    expect(mockTransaction.rollback).toHaveBeenCalled();
     expect(mockReply.status).toHaveBeenCalledWith(400);
     expect(mockReply.send).toHaveBeenCalledWith({
       error: 'Error updating data layer',
@@ -1067,7 +1047,6 @@ describe('updateDataLayer', () => {
 
     await updateDataLayer(mockRequest, mockReply);
 
-    expect(DataLayer.sequelize!.transaction).toHaveBeenCalled();
     expect(authProvider.getUserInfo).toHaveBeenCalledWith(fakeToken);
     expect(updateDataLayerService).toHaveBeenCalledWith(
       dataLayerId,
@@ -1075,7 +1054,6 @@ describe('updateDataLayer', () => {
       'user-id-123',
       mockTransaction
     );
-    expect(mockTransaction.rollback).toHaveBeenCalled();
     expect(mockReply.status).toHaveBeenCalledWith(400);
     expect(mockReply.send).toHaveBeenCalledWith({
       error: 'Error updating data layer',
@@ -1368,6 +1346,7 @@ describe('getDataLayerData', () => {
     const dataLayerId = 'test-id-123';
     const mockRequest: FastifyRequest<{ Params: DataLayerParams }> = {
       params: { dataLayerId },
+      headers: { cookie: 'test_cookie_string' },
     } as any;
     const mockReply = {
       status: vi.fn().mockReturnThis(),
@@ -1383,11 +1362,15 @@ describe('getDataLayerData', () => {
 
     await getDataLayerData(mockRequest, mockReply);
 
-    expect(fetchDataLayerData).toHaveBeenCalledWith(dataLayerId, {
-      getDataFromDB,
-      getAPIAuthInfo,
-      getDataFromAPI,
-    });
+    expect(fetchDataLayerData).toHaveBeenCalledWith(
+      dataLayerId,
+      mockRequest.headers.cookie ?? '',
+      {
+        getDataFromDB,
+        getAPIAuthInfo,
+        getDataFromAPI,
+      }
+    );
     expect(mockReply.status).toHaveBeenCalledWith(200);
     expect(mockReply.send).toHaveBeenCalledWith(mockFetchedData);
   });
@@ -1414,6 +1397,7 @@ describe('getDataLayerData', () => {
     const dataLayerId = 'test-id-123';
     const mockRequest: FastifyRequest<{ Params: DataLayerParams }> = {
       params: { dataLayerId },
+      headers: { cookie: 'test_cookie_string' },
     } as any;
     const mockReply = {
       status: vi.fn().mockReturnThis(),
@@ -1426,11 +1410,15 @@ describe('getDataLayerData', () => {
 
     await getDataLayerData(mockRequest, mockReply);
 
-    expect(fetchDataLayerData).toHaveBeenCalledWith(dataLayerId, {
-      getDataFromDB,
-      getAPIAuthInfo,
-      getDataFromAPI,
-    });
+    expect(fetchDataLayerData).toHaveBeenCalledWith(
+      dataLayerId,
+      mockRequest.headers.cookie ?? '',
+      {
+        getDataFromDB,
+        getAPIAuthInfo,
+        getDataFromAPI,
+      }
+    );
     expect(mockReply.status).toHaveBeenCalledWith(400);
     expect(mockReply.send).toHaveBeenCalledWith({
       error: 'Error retrieving data layer data',

@@ -228,8 +228,9 @@ export async function deleteDataSourceService(
   }
 
   const hasAssociations =
-    (dataSource.Municipalities && dataSource.Municipalities.length > 0) ||
-    (dataSource.DataLayers && dataSource.DataLayers.length > 0);
+    dataSource.Municipalities && dataSource.Municipalities.length > 0
+      ? true
+      : dataSource.DataLayers && dataSource.DataLayers.length > 0;
 
   if (hasAssociations) {
     return { hasAssociations: true };

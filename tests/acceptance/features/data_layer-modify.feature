@@ -91,3 +91,5 @@ Feature: [P&V-LAY02] Modify the configuration of a data layer (ID: 12659)
       | FTC02 | Base            |
     And I click "Save" button
     Then error message "Data Layer name already exists" appear for field
+
+

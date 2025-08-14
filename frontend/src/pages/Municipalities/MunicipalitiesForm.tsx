@@ -16,6 +16,7 @@ import usePairedValidation from '../../components/Forms/validations/usePairedVal
 import isLessThan from '../../components/Forms/validations/isLessThan';
 import isDecimalPlacesValid from '../../components/Forms/validations/isDecimalPlacesValid';
 import '../../assets/styles/components.scss';
+import { MAX_LENGTH_FIELDS } from '../../config/config.const';
 
 export interface MunicipalitiesFormData {
   name: string;
@@ -30,11 +31,11 @@ export interface MunicipalitiesFormData {
 }
 
 interface MunicipalitiesFormProps {
-  initialData?: Partial<MunicipalitiesFormData>;
-  onSubmit: SubmitHandler<MunicipalitiesFormData>;
-  onCancel: () => void;
-  isLoading: boolean;
-  onChange?: (formData: MunicipalitiesFormData) => void;
+  readonly initialData?: Partial<MunicipalitiesFormData>;
+  readonly onSubmit: SubmitHandler<MunicipalitiesFormData>;
+  readonly onCancel: () => void;
+  readonly isLoading: boolean;
+  readonly onChange?: (formData: MunicipalitiesFormData) => void;
 }
 
 function transformDataSources(sources: (string | { id: string | number })[] | undefined): string[] {
@@ -44,7 +45,7 @@ function transformDataSources(sources: (string | { id: string | number })[] | un
         return String(source.id);
       }
       return String(source);
-    }) || []
+    }) ?? []
   );
 }
 
@@ -81,8 +82,8 @@ function MunicipalitiesForm({
   } = useForm<MunicipalitiesFormData>({
     mode: 'onBlur',
     defaultValues: {
-      name: initialData?.name || '',
-      region: initialData?.region || '',
+      name: initialData?.name ?? '',
+      region: initialData?.region ?? '',
       geographicalBoundary: {
         minLatitude: initialData?.geographicalBoundary?.minLatitude ?? 0,
         minLongitude: initialData?.geographicalBoundary?.minLongitude ?? 0,
@@ -104,8 +105,8 @@ function MunicipalitiesForm({
 
   useEffect(() => {
     reset({
-      name: initialData?.name || '',
-      region: initialData?.region || '',
+      name: initialData?.name ?? '',
+      region: initialData?.region ?? '',
       geographicalBoundary: {
         minLatitude: initialData?.geographicalBoundary?.minLatitude ?? 0,
         minLongitude: initialData?.geographicalBoundary?.minLongitude ?? 0,
@@ -205,9 +206,16 @@ function MunicipalitiesForm({
                   return t('common.apiError');
                 }
               },
+              maxLength: {
+                value: MAX_LENGTH_FIELDS.MEDIUM,
+                message: t('common.max_length_field', { value: MAX_LENGTH_FIELDS.MEDIUM }),
+              },
             }}
             muiProps={{
-              InputProps: { className: 'input-style' },
+              InputProps: {
+                className: 'input-style',
+                inputProps: { maxLength: MAX_LENGTH_FIELDS.MEDIUM + 1 },
+              },
             }}
           />
           <PVTextField
@@ -216,9 +224,16 @@ function MunicipalitiesForm({
             label={t(`${TRANSLATION_PREFIX}.fields.region`)}
             rules={{
               required: t('common.required_field'),
+              maxLength: {
+                value: MAX_LENGTH_FIELDS.MEDIUM,
+                message: t('common.max_length_field', { value: MAX_LENGTH_FIELDS.MEDIUM }),
+              },
             }}
             muiProps={{
-              InputProps: { className: 'input-style' },
+              InputProps: {
+                className: 'input-style',
+                inputProps: { maxLength: MAX_LENGTH_FIELDS.MEDIUM + 1 },
+              },
             }}
             onChange={() => trigger('geographicalBoundary.maxLatitude')}
           />
@@ -237,7 +252,7 @@ function MunicipalitiesForm({
             DOMAIN="dataSources"
             width="100%"
             placeholder={t(`${TRANSLATION_PREFIX}.placeholders.dataSources`)}
-            defaultValue={initialData?.dataSources || []}
+            defaultValue={initialData?.dataSources ?? []}
           />
         </Box>
       </Accordion>

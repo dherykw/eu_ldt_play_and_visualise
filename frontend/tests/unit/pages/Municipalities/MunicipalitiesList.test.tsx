@@ -86,8 +86,7 @@ describe('MunicipalitiesList', () => {
     render(
       <MunicipalitiesList
         data={[]}
-        onEdit={mockOnEdit}
-        onRemove={mockOnRemove}
+        actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }}
         checkboxSelection={false}
       />,
     );
@@ -100,8 +99,7 @@ describe('MunicipalitiesList', () => {
     render(
       <MunicipalitiesList
         data={mockMunicipalities}
-        onEdit={mockOnEdit}
-        onRemove={mockOnRemove}
+        actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }}
         checkboxSelection={false}
       />,
     );
@@ -127,8 +125,7 @@ describe('MunicipalitiesList', () => {
     render(
       <MunicipalitiesList
         data={mockMunicipalities}
-        onEdit={mockOnEdit}
-        onRemove={mockOnRemove}
+        actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }}
         checkboxSelection={false}
       />,
     );
@@ -142,8 +139,7 @@ describe('MunicipalitiesList', () => {
     render(
       <MunicipalitiesList
         data={mockMunicipalities}
-        onEdit={mockOnEdit}
-        onRemove={mockOnRemove}
+        actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }}
         checkboxSelection={false}
       />,
     );
@@ -159,8 +155,7 @@ describe('MunicipalitiesList', () => {
     render(
       <MunicipalitiesList
         data={mockMunicipalities}
-        onEdit={mockOnEdit}
-        onRemove={mockOnRemove}
+        actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }}
         checkboxSelection={false}
       />,
     );

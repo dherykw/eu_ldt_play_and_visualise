@@ -5,10 +5,10 @@ import SearchIcon from '@mui/icons-material/Search';
 import { SxProps, Theme } from '@mui/material/styles';
 
 interface SearchFilterFieldProps {
-  value: string | undefined;
-  onChange: (value: string) => void;
-  placeholder?: string;
-  width?: SxProps<Theme>;
+  readonly value: string | undefined;
+  readonly onChange: (value: string) => void;
+  readonly placeholder?: string;
+  readonly width?: SxProps<Theme>;
 }
 
 const defaultWidthValue: SxProps<Theme> = { xs: '100%', sm: 300, md: 350 };
@@ -25,7 +25,7 @@ function SearchFilterField(props: SearchFilterFieldProps) {
     <Box sx={width} data-testid="search-filter-field">
       <TextField
         data-testid="search-filter-input"
-        placeholder={placeholder || t('common.search')}
+        placeholder={placeholder ?? t('common.search')}
         variant="filled"
         fullWidth
         value={value ?? ''}

@@ -123,7 +123,7 @@ describe('assetHelper', () => {
           source2: { dataValues: { id: 'asset-s2' } },
           'municipality-456': { dataValues: { id: 'asset-mun' } },
         };
-        return mockAssets[id] || null;
+        return mockAssets[id] ?? null;
       });
 
       const result = await buildAssetLineage(entity, relationConfigs);
@@ -273,9 +273,7 @@ describe('assetHelper', () => {
       const relationConfigs: RelationConfig[] = [
         { relationName: 'dataSources', relationType: RelationType.PARENT },
       ];
-      vi.mocked(extractPrimitiveValues).mockReturnValue({
-        name: 'Test Municipality',
-      });
+      vi.mocked(extractPrimitiveValues).mockReturnValue(['Test Municipality']);
       vi.mocked(getAssetByDataId).mockResolvedValue({
         dataValues: { id: 'asset1' },
       });
@@ -304,7 +302,7 @@ describe('assetHelper', () => {
         change: {
           user_id: userId,
           action: ActionType.CREATE,
-          fields: { name: 'Test Municipality' },
+          fields: ['Test Municipality'],
         },
       });
       expect(extractPrimitiveValues).toHaveBeenCalledWith(body);
@@ -359,9 +357,7 @@ describe('assetHelper', () => {
       const userId = 'user123';
       const dataId = 'muni123';
       const entity = {};
-      vi.mocked(extractPrimitiveValues).mockReturnValue({
-        name: 'Test Municipality',
-      });
+      vi.mocked(extractPrimitiveValues).mockReturnValue(['Test Municipality']);
 
       const result = await createAssetHandler(
         body,
@@ -381,7 +377,7 @@ describe('assetHelper', () => {
         change: {
           user_id: userId,
           action: ActionType.CREATE,
-          fields: { name: 'Test Municipality' },
+          fields: ['Test Municipality'],
         },
       });
       expect(extractPrimitiveValues).toHaveBeenCalledWith(body);
@@ -407,9 +403,9 @@ describe('assetHelper', () => {
       vi.mocked(getAssetByDataId).mockResolvedValueOnce({
         dataValues: { id: 'asset1' },
       });
-      vi.mocked(extractPrimitiveValues).mockReturnValue({
-        name: 'Updated Municipality',
-      });
+      vi.mocked(extractPrimitiveValues).mockReturnValue([
+        'Updated Municipality',
+      ]);
 
       const result = await updateAssetHandler(
         body,
@@ -424,7 +420,7 @@ describe('assetHelper', () => {
         assetChange: {
           user_id: userId,
           action: ActionType.UPDATE,
-          fields: { name: 'Updated Municipality' },
+          fields: ['Updated Municipality'],
         },
         assetLineage: [
           {

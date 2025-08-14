@@ -35,17 +35,17 @@ const mockFetch = vi.fn();
 vi.stubGlobal('fetch', mockFetch);
 
 describe('fetchDataLayerData', () => {
-  let mockGetDataFromDB: Mock<IGetDataFromDB>;
-  let mockGetAPIAuthInfo: Mock<IGetAPIAuthInfo>;
-  let mockGetDataFromAPI: Mock<IGetDataFromAPI>;
+  const mockGetDataFromDB: Mock<IGetDataFromDB> = vi.fn();
+  const mockGetAPIAuthInfo: Mock<IGetAPIAuthInfo> = vi.fn();
+  const mockGetDataFromAPI: Mock<IGetDataFromAPI> = vi.fn();
   const fixedTimestamp = new Date(2000, 1, 1, 1, 1, 1).getTime();
 
   beforeEach(() => {
     vi.clearAllMocks();
     vi.useFakeTimers();
-    mockGetDataFromDB = vi.fn();
-    mockGetAPIAuthInfo = vi.fn();
-    mockGetDataFromAPI = vi.fn();
+    mockGetDataFromDB.mockClear();
+    mockGetAPIAuthInfo.mockClear();
+    mockGetDataFromAPI.mockClear();
   });
 
   it('should successfully fetch data layer data with all dependencies', async () => {
@@ -53,7 +53,7 @@ describe('fetchDataLayerData', () => {
     const mockDataLayer = {
       id: dataLayerId,
       name: 'Test DataLayer',
-      DataSource: {
+      datasource: {
         id: 'ds-id',
         name: 'Test DS',
         SourceConfiguration: { url: 'http://api.example.com/data' },
@@ -79,7 +79,7 @@ describe('fetchDataLayerData', () => {
       errors: [],
     });
 
-    const result = await fetchDataLayerData(dataLayerId, {
+    const result = await fetchDataLayerData(dataLayerId, 'test_cookie_string', {
       getDataFromDB: mockGetDataFromDB,
       getAPIAuthInfo: mockGetAPIAuthInfo,
       getDataFromAPI: mockGetDataFromAPI,
@@ -87,19 +87,18 @@ describe('fetchDataLayerData', () => {
 
     expect(mockGetDataFromDB).toHaveBeenCalledWith(dataLayerId);
     expect(mockGetAPIAuthInfo).toHaveBeenCalledWith(
-      mockDataLayer.DataSource.SecurityConfiguration
+      mockDataLayer.datasource.SecurityConfiguration,
+      'test_cookie_string'
     );
     expect(mockGetDataFromAPI).toHaveBeenCalledWith(
-      mockDataLayer.DataSource.SourceConfiguration.url,
+      mockDataLayer.datasource.SourceConfiguration.url,
       { Authorization: `Bearer token-${fixedTimestamp}` }
     );
-    expect(result.data).toEqual([
-      {
-        type: 'FeatureCollection',
-        features: [{ properties: { name: 'Feature1' } }],
-      },
-    ]);
-    expect(result.features).toEqual(['Feature1']);
+    expect(result.data).toEqual({
+      type: 'FeatureCollection',
+      features: [{ properties: { name: 'Feature1' } }],
+    });
+    expect(result.features).toEqual([]);
     expect(result.errors).toEqual([]);
   });
 
@@ -108,7 +107,7 @@ describe('fetchDataLayerData', () => {
     const mockDataLayer = {
       id: dataLayerId,
       name: 'Test DataLayer Other',
-      DataSource: {
+      datasource: {
         id: 'ds-id-other',
         name: 'Test DS Other',
         SourceConfiguration: { url: 'http://api.example.com/other-data' },
@@ -135,7 +134,7 @@ describe('fetchDataLayerData', () => {
       errors: [],
     });
 
-    const result = await fetchDataLayerData(dataLayerId, {
+    const result = await fetchDataLayerData(dataLayerId, '', {
       getDataFromDB: mockGetDataFromDB,
       getAPIAuthInfo: mockGetAPIAuthInfo,
       getDataFromAPI: mockGetDataFromAPI,
@@ -143,19 +142,18 @@ describe('fetchDataLayerData', () => {
 
     expect(mockGetDataFromDB).toHaveBeenCalledWith(dataLayerId);
     expect(mockGetAPIAuthInfo).toHaveBeenCalledWith(
-      mockDataLayer.DataSource.SecurityConfiguration
+      mockDataLayer.datasource.SecurityConfiguration,
+      ''
     );
     expect(mockGetDataFromAPI).toHaveBeenCalledWith(
-      mockDataLayer.DataSource.SourceConfiguration.url,
+      mockDataLayer.datasource.SourceConfiguration.url,
       { 'x-static-key': `static-value-${fixedTimestamp}` }
     );
-    expect(result.data).toEqual([
-      {
-        type: 'FeatureCollection',
-        features: [{ properties: { name: 'FeatureOther' } }],
-      },
-    ]);
-    expect(result.features).toEqual(['FeatureOther']);
+    expect(result.data).toEqual({
+      type: 'FeatureCollection',
+      features: [{ properties: { name: 'FeatureOther' } }],
+    });
+    expect(result.features).toEqual([]);
     expect(result.errors).toEqual([]);
   });
 
@@ -164,7 +162,7 @@ describe('fetchDataLayerData', () => {
     const mockDataLayer = {
       id: dataLayerId,
       name: 'Test DataLayer OAuth2',
-      DataSource: {
+      datasource: {
         id: 'ds-id-oauth2',
         name: 'Test DS OAuth2',
         SourceConfiguration: { url: 'http://api.example.com/oauth2-data' },
@@ -193,7 +191,7 @@ describe('fetchDataLayerData', () => {
       errors: [],
     });
 
-    const result = await fetchDataLayerData(dataLayerId, {
+    const result = await fetchDataLayerData(dataLayerId, '', {
       getDataFromDB: mockGetDataFromDB,
       getAPIAuthInfo: mockGetAPIAuthInfo,
       getDataFromAPI: mockGetDataFromAPI,
@@ -201,19 +199,18 @@ describe('fetchDataLayerData', () => {
 
     expect(mockGetDataFromDB).toHaveBeenCalledWith(dataLayerId);
     expect(mockGetAPIAuthInfo).toHaveBeenCalledWith(
-      mockDataLayer.DataSource.SecurityConfiguration
+      mockDataLayer.datasource.SecurityConfiguration,
+      ''
     );
     expect(mockGetDataFromAPI).toHaveBeenCalledWith(
-      mockDataLayer.DataSource.SourceConfiguration.url,
+      mockDataLayer.datasource.SourceConfiguration.url,
       { Authorization: `Bearer oauth2-token-${fixedTimestamp}` }
     );
-    expect(result.data).toEqual([
-      {
-        type: 'FeatureCollection',
-        features: [{ properties: { name: 'FeatureOAuth2' } }],
-      },
-    ]);
-    expect(result.features).toEqual(['FeatureOAuth2']);
+    expect(result.data).toEqual({
+      type: 'FeatureCollection',
+      features: [{ properties: { name: 'FeatureOAuth2' } }],
+    });
+    expect(result.features).toEqual([]);
     expect(result.errors).toEqual([]);
   });
 
@@ -222,7 +219,7 @@ describe('fetchDataLayerData', () => {
     const mockDataLayer = {
       id: dataLayerId,
       name: 'Test DataLayer Source Headers',
-      DataSource: {
+      datasource: {
         id: 'ds-id-source-headers',
         name: 'Test DS Source Headers',
         SourceConfiguration: {
@@ -251,7 +248,7 @@ describe('fetchDataLayerData', () => {
       errors: [],
     });
 
-    const result = await fetchDataLayerData(dataLayerId, {
+    const result = await fetchDataLayerData(dataLayerId, 'test_cookie_string', {
       getDataFromDB: mockGetDataFromDB,
       getAPIAuthInfo: mockGetAPIAuthInfo,
       getDataFromAPI: mockGetDataFromAPI,
@@ -259,22 +256,21 @@ describe('fetchDataLayerData', () => {
 
     expect(mockGetDataFromDB).toHaveBeenCalledWith(dataLayerId);
     expect(mockGetAPIAuthInfo).toHaveBeenCalledWith(
-      mockDataLayer.DataSource.SecurityConfiguration
+      mockDataLayer.datasource.SecurityConfiguration,
+      'test_cookie_string'
     );
     expect(mockGetDataFromAPI).toHaveBeenCalledWith(
-      mockDataLayer.DataSource.SourceConfiguration.url,
+      mockDataLayer.datasource.SourceConfiguration.url,
       {
         'x-source-header': 'source-value',
         Authorization: `Bearer token-${fixedTimestamp}`,
       }
     );
-    expect(result.data).toEqual([
-      {
-        type: 'FeatureCollection',
-        features: [{ properties: { name: 'FeatureSource' } }],
-      },
-    ]);
-    expect(result.features).toEqual(['FeatureSource']);
+    expect(result.data).toEqual({
+      type: 'FeatureCollection',
+      features: [{ properties: { name: 'FeatureSource' } }],
+    });
+    expect(result.features).toEqual([]);
     expect(result.errors).toEqual([]);
   });
 
@@ -283,7 +279,7 @@ describe('fetchDataLayerData', () => {
     const mockDataLayer = {
       id: dataLayerId,
       name: 'Test DataLayer Empty Array',
-      DataSource: {
+      datasource: {
         id: 'ds-id-empty-array',
         name: 'Test DS Empty Array',
         SourceConfiguration: { url: 'http://api.example.com/empty-array' },
@@ -303,7 +299,7 @@ describe('fetchDataLayerData', () => {
     });
     mockGetDataFromAPI.mockResolvedValue({ data: [], errors: [] });
 
-    const result = await fetchDataLayerData(dataLayerId, {
+    const result = await fetchDataLayerData(dataLayerId, 'test_cookie_string', {
       getDataFromDB: mockGetDataFromDB,
       getAPIAuthInfo: mockGetAPIAuthInfo,
       getDataFromAPI: mockGetDataFromAPI,
@@ -311,10 +307,11 @@ describe('fetchDataLayerData', () => {
 
     expect(mockGetDataFromDB).toHaveBeenCalledWith(dataLayerId);
     expect(mockGetAPIAuthInfo).toHaveBeenCalledWith(
-      mockDataLayer.DataSource.SecurityConfiguration
+      mockDataLayer.datasource.SecurityConfiguration,
+      'test_cookie_string'
     );
     expect(mockGetDataFromAPI).toHaveBeenCalledWith(
-      mockDataLayer.DataSource.SourceConfiguration.url,
+      mockDataLayer.datasource.SourceConfiguration.url,
       { Authorization: `Bearer token-${fixedTimestamp}` }
     );
     expect(result.data).toEqual([]);
@@ -327,7 +324,7 @@ describe('fetchDataLayerData', () => {
     const dbError = new Error('DB connection failed');
     mockGetDataFromDB.mockResolvedValue({ dataLayer: null, error: dbError });
 
-    const result = await fetchDataLayerData(dataLayerId, {
+    const result = await fetchDataLayerData(dataLayerId, '', {
       getDataFromDB: mockGetDataFromDB,
       getAPIAuthInfo: mockGetAPIAuthInfo,
       getDataFromAPI: mockGetDataFromAPI,
@@ -336,7 +333,7 @@ describe('fetchDataLayerData', () => {
     expect(mockGetDataFromDB).toHaveBeenCalledWith(dataLayerId);
     expect(mockGetAPIAuthInfo).not.toHaveBeenCalled();
     expect(mockGetDataFromAPI).not.toHaveBeenCalled();
-    expect(result.data).toEqual([]);
+    expect(result.data).toEqual(null);
     expect(result.features).toEqual([]);
     expect(result.errors).toEqual(['DB connection failed']);
   });
@@ -346,14 +343,14 @@ describe('fetchDataLayerData', () => {
     const mockDataLayer = {
       id: dataLayerId,
       name: 'Test DataLayer',
-      DataSource: null, // Missing DataSource
+      datasource: null, // Missing DataSource
     };
     mockGetDataFromDB.mockResolvedValue({
       dataLayer: mockDataLayer as any,
       error: null,
     });
 
-    const result = await fetchDataLayerData(dataLayerId, {
+    const result = await fetchDataLayerData(dataLayerId, '', {
       getDataFromDB: mockGetDataFromDB,
       getAPIAuthInfo: mockGetAPIAuthInfo,
       getDataFromAPI: mockGetDataFromAPI,
@@ -362,7 +359,7 @@ describe('fetchDataLayerData', () => {
     expect(mockGetDataFromDB).toHaveBeenCalledWith(dataLayerId);
     expect(mockGetAPIAuthInfo).not.toHaveBeenCalled();
     expect(mockGetDataFromAPI).not.toHaveBeenCalled();
-    expect(result.data).toEqual([]);
+    expect(result.data).toEqual(null);
     expect(result.features).toEqual([]);
     expect(result.errors).toEqual([
       `DataLayer with ID ${dataLayerId} has no associated DataSource.`,
@@ -374,7 +371,7 @@ describe('fetchDataLayerData', () => {
     const mockDataLayer = {
       id: dataLayerId,
       name: 'Test DataLayer',
-      DataSource: {
+      datasource: {
         id: 'ds-id',
         name: 'Test DS',
         SourceConfiguration: { url: 'http://api.example.com/data' },
@@ -397,7 +394,7 @@ describe('fetchDataLayerData', () => {
       errors: [],
     });
 
-    const result = await fetchDataLayerData(dataLayerId, {
+    const result = await fetchDataLayerData(dataLayerId, 'test_cookie_string', {
       getDataFromDB: mockGetDataFromDB,
       getAPIAuthInfo: mockGetAPIAuthInfo,
       getDataFromAPI: mockGetDataFromAPI,
@@ -405,9 +402,10 @@ describe('fetchDataLayerData', () => {
 
     expect(mockGetDataFromDB).toHaveBeenCalledWith(dataLayerId);
     expect(mockGetAPIAuthInfo).toHaveBeenCalledWith(
-      mockDataLayer.DataSource.SecurityConfiguration
+      mockDataLayer.datasource.SecurityConfiguration,
+      'test_cookie_string'
     );
-    expect(result.data).toEqual([{ features: [], type: 'FeatureCollection' }]);
+    expect(result.data).toEqual({ features: [], type: 'FeatureCollection' });
     expect(result.features).toEqual([]);
     expect(result.errors).toEqual(['Auth failed']);
   });
@@ -417,7 +415,7 @@ describe('fetchDataLayerData', () => {
     const mockDataLayer = {
       id: dataLayerId,
       name: 'Test DataLayer',
-      DataSource: {
+      datasource: {
         id: 'ds-id',
         name: 'Test DS',
         SourceConfiguration: { url: 'http://api.example.com/data' },
@@ -440,7 +438,7 @@ describe('fetchDataLayerData', () => {
       errors: ['API call failed'],
     });
 
-    const result = await fetchDataLayerData(dataLayerId, {
+    const result = await fetchDataLayerData(dataLayerId, 'test_cookie_string', {
       getDataFromDB: mockGetDataFromDB,
       getAPIAuthInfo: mockGetAPIAuthInfo,
       getDataFromAPI: mockGetDataFromAPI,
@@ -448,13 +446,14 @@ describe('fetchDataLayerData', () => {
 
     expect(mockGetDataFromDB).toHaveBeenCalledWith(dataLayerId);
     expect(mockGetAPIAuthInfo).toHaveBeenCalledWith(
-      mockDataLayer.DataSource.SecurityConfiguration
+      mockDataLayer.datasource.SecurityConfiguration,
+      'test_cookie_string'
     );
     expect(mockGetDataFromAPI).toHaveBeenCalledWith(
-      mockDataLayer.DataSource.SourceConfiguration.url,
+      mockDataLayer.datasource.SourceConfiguration.url,
       { Authorization: `Bearer token-${fixedTimestamp}` }
     );
-    expect(result.data).toEqual([]);
+    expect(result.data).toEqual(null);
     expect(result.features).toEqual([]);
     expect(result.errors).toEqual(['API call failed']);
   });
@@ -464,13 +463,13 @@ describe('fetchDataLayerData', () => {
     const unexpectedError = new Error('Something went wrong');
     mockGetDataFromDB.mockRejectedValue(unexpectedError); // Simulate an unexpected error
 
-    const result = await fetchDataLayerData(dataLayerId, {
+    const result = await fetchDataLayerData(dataLayerId, '', {
       getDataFromDB: mockGetDataFromDB,
       getAPIAuthInfo: mockGetAPIAuthInfo,
       getDataFromAPI: mockGetDataFromAPI,
     });
 
-    expect(result.data).toEqual([]);
+    expect(result.data).toEqual(null);
     expect(result.features).toEqual([]);
     expect(result.errors).toEqual([
       `An unexpected error occurred in fetchDataLayerData: ${unexpectedError.message}`,
@@ -482,7 +481,7 @@ describe('fetchDataLayerData', () => {
     const mockDataLayer = {
       id: dataLayerId,
       name: 'Test DataLayer',
-      DataSource: {
+      datasource: {
         id: 'ds-id',
         name: 'Test DS',
         SourceConfiguration: { url: 'http://api.example.com/data' },
@@ -506,59 +505,14 @@ describe('fetchDataLayerData', () => {
     });
     mockGetDataFromAPI.mockResolvedValue({ data: mockJsonArray, errors: [] });
 
-    const result = await fetchDataLayerData(dataLayerId, {
+    const result = await fetchDataLayerData(dataLayerId, 'test_cookie_string', {
       getDataFromDB: mockGetDataFromDB,
       getAPIAuthInfo: mockGetAPIAuthInfo,
       getDataFromAPI: mockGetDataFromAPI,
     });
 
     expect(result.data).toEqual(mockJsonArray);
-    expect(result.features).toEqual([]); // No features extracted for plain JSON array
-    expect(result.errors).toEqual([]);
-  });
-
-  it('should collect errors from getDataResponse', async () => {
-    const dataLayerId = 'test-layer-id';
-    const mockDataLayer = {
-      id: dataLayerId,
-      name: 'Test DataLayer',
-      DataSource: {
-        id: 'ds-id',
-        name: 'Test DS',
-        SourceConfiguration: { url: 'http://api.example.com/data' },
-        SecurityConfiguration: {
-          security_type_id: SecurityType.EU_LDT_IDENTITY_MANAGEMENT,
-        },
-      },
-    };
-    const malformedGeoJson = {
-      type: 'FeatureCollection',
-      features: [{ type: 'Feature' }],
-    }; // Missing properties
-
-    mockGetDataFromDB.mockResolvedValue({
-      dataLayer: mockDataLayer as any,
-      error: null,
-    });
-    mockGetAPIAuthInfo.mockResolvedValue({
-      headers: { Authorization: `Bearer token-${fixedTimestamp}` },
-      errors: [],
-    });
-    mockGetDataFromAPI.mockResolvedValue({
-      data: malformedGeoJson,
-      errors: [],
-    });
-
-    const result = await fetchDataLayerData(dataLayerId, {
-      getDataFromDB: mockGetDataFromDB,
-      getAPIAuthInfo: mockGetAPIAuthInfo,
-      getDataFromAPI: mockGetDataFromAPI,
-    });
-
-    expect(result.data).toEqual([malformedGeoJson]);
     expect(result.features).toEqual([]);
-    expect(result.errors).toContain(
-      'Malformed GeoJSON feature (missing or invalid properties) at index 0.'
-    );
+    expect(result.errors).toEqual([]);
   });
 });

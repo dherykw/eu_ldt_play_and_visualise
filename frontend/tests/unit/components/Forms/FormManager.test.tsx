@@ -2,9 +2,9 @@ import { render, screen } from '@testing-library/react';
 import FormManager from '../../../../src/components/Forms/FormManager';
 
 interface DummyFormComponentProps {
-  onSubmit: (data: void) => void;
-  onCancel: () => void;
-  isLoading: boolean;
+  readonly onSubmit: (data: void) => void;
+  readonly onCancel: () => void;
+  readonly isLoading: boolean;
 }
 
 function DummyFormComponent({ onSubmit, onCancel, isLoading }: DummyFormComponentProps) {

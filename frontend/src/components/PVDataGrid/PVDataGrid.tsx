@@ -3,12 +3,12 @@ import { DataGrid, GridColDef, GridValidRowModel } from '@mui/x-data-grid';
 import './PVDataGrid.scss';
 
 interface GenericDataGridProps<T extends GridValidRowModel> {
-  rows: T[];
-  columns: GridColDef<T>[];
-  pageSize?: number;
-  checkboxSelection?: boolean;
-  disableRowSelectionOnClick?: boolean;
-  testId?: string;
+  readonly rows: T[];
+  readonly columns: GridColDef<T>[];
+  readonly pageSize?: number;
+  readonly checkboxSelection?: boolean;
+  readonly disableRowSelectionOnClick?: boolean;
+  readonly testId?: string;
 }
 
 const DEFAULT_PAGE_SIZE = 10;

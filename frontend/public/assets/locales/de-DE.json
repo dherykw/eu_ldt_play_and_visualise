@@ -10,7 +10,7 @@
   "maps": {
     "datalayers": "Datenschichten",
     "maps_visualisation": "Visualisierung der Karten",
-    "plots": "Grundstücke"
+    "plots": "Grafiken"
   },
   "domains": {
     "dataSources": {
@@ -198,8 +198,10 @@
       "open": "öffnen",
       "errors": {
         "nameExists": "Der Kartenname existiert bereits",
+        "layerNameExists": "Ebenenname existiert bereits",
         "invalidJsonConfiguration": "Die Konfiguration muss ein gültiges JSON-Objekt sein"
       },
+      "noAdditionalDataLayers": "Keine zusätzlichen Datenschichten verfügbar",
       "sections": {
         "mapInformation": "Karteninformationen",
         "mapStyleInformation": "Informationen zum Kartenstil",
@@ -215,7 +217,12 @@
         "scope": "Gültigkeitstyp",
         "style": "Stil",
         "layers": "Ebenen",
-        "plots": "Parzelle"
+        "plots": "Parzelle",
+        "dataLayers": "Datenschichten",
+        "type": "Typ",
+        "color": "Farbe",
+        "opacity": "Deckkraft",
+        "visibility": "Sichtbar"
       },
       "placeholders": {
         "name": "Geben Sie den Kartennamen ein",
@@ -224,7 +231,10 @@
         "scope": "Wählen Sie den Gültigkeitstyp",
         "style": "Wählen Sie den Stil",
         "layers": "Wählen Sie die Ebenen",
-        "plots": "Wählen Sie die Parzelle"
+        "plots": "Wählen Sie die Parzelle",
+        "dataLayers": "Wählen Sie die Datenschicht",
+        "type": "Wählen Sie den Typ",
+        "color": "Geben Sie die Farbe ein"
       },
       "confirmation": {
         "mapsModified": "Die Karte wurde geändert. Möchten Sie die Änderungen speichern?"
@@ -237,6 +247,16 @@
       "buttons": {
         "layer": "Ebene Hinzufügen",
         "plot": "Plot Hinzufügen"
+      },
+      "layers": {
+        "types": {
+          "circle": "Kreis",
+          "line": "Linie",
+          "fill": "Füllung",
+          "symbol": "Symbol",
+          "raster": "Raster",
+          "background": "Hintergrund"
+        }
       }
     }
   },
@@ -275,6 +295,7 @@
     "save": "Speichern",
     "saving": "Speichern...",
     "required_field": "Dieses Feld ist erforderlich",
+    "max_length_field": "Maximale Länge beträgt {{value}} Zeichen",
     "irreversible": "Diese Aktion ist irreversibel",
     "invalidUrl": "Ungültige URL",
     "invalid_uuid": "Ungültige UUID",

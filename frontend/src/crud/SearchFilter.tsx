@@ -5,8 +5,8 @@ import SearchFilterField from '../components/Filters/SearchFilterField';
 import { IFilter, IFilterOperator } from '../config/interfaces';
 
 interface SearchFilterProps {
-  onFiltersChange: (filters: IFilter[]) => void;
-  currentFilters: IFilter[];
+  readonly onFiltersChange: (filters: IFilter[]) => void;
+  readonly currentFilters: IFilter[];
 }
 
 const SEARCH_FIELD_NAME = 'name';

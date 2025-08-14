@@ -6,9 +6,9 @@ interface TestFormValues {
   testArray: { key: string; value: string }[];
 }
 
-function TestComponent({ initialValues }: { initialValues?: TestFormValues }) {
+function TestComponent({ initialValues }: { readonly initialValues?: TestFormValues }) {
   const methods = useForm<TestFormValues>({
-    defaultValues: initialValues || { testArray: [] },
+    defaultValues: initialValues ?? { testArray: [] },
   });
 
   return (

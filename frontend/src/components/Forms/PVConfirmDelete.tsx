@@ -3,11 +3,11 @@ import WarningIcon from '@mui/icons-material/Warning';
 import PVDialog, { ButtonConfig } from '../PVDialog/PVDialog';
 
 interface PVConfirmDeleteProps {
-  open: boolean;
-  title: string;
-  content: string;
-  onCancel: () => void;
-  onConfirm: () => void;
+  readonly open: boolean;
+  readonly title: string;
+  readonly content: string;
+  readonly onCancel: () => void;
+  readonly onConfirm: () => void;
 }
 
 const PVConfirmDelete = function PVConfirmDelete({

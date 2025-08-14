@@ -1,9 +1,11 @@
 name: Tool1-QualityChecks-$(date:yyyyMMdd)$(rev:.r)
 
-#trigger:
-#- main
-#pr:
-#- main
+trigger: none
+ 
+pr:
+  branches:
+    include:
+      - main
 
 pool:
   vmImage: "ubuntu-latest"

@@ -40,7 +40,7 @@ export function getListAct<TModel extends Identifiable, TFormData>(
     const isLoading = status === CS.LOADING;
     const shouldProcessLoadOk = isLoading || isListView || isEmptyView || isLoadError || isIdle;
     if (shouldProcessLoadOk) {
-      return { dispatchAct: { type: 'LOAD_OK', payload: data || [] } };
+      return { dispatchAct: { type: 'LOAD_OK', payload: data ?? [] } };
     }
   }
   return null;
@@ -75,12 +75,18 @@ export function getErrSnack(
 
 type MutCmdType = 'create' | 'edit' | 'delete';
 type MutCmdArgs<TFormData> = [TFormData] | [string, TFormData] | [string];
+type MutCmdReturn<TFormData> = {
+  type: MutCmdType;
+  args: MutCmdArgs<TFormData>;
+  opKey: 'create' | 'edit' | 'delete';
+} | null;
+
 export function getMutCmd<TModel extends Identifiable, TFormData>(
   status: CrudStateType,
   form?: TFormData,
   current?: TModel,
   targetId?: string | number,
-): { type: MutCmdType; args: MutCmdArgs<TFormData>; opKey: 'create' | 'edit' | 'delete' } | null {
+): MutCmdReturn<TFormData> {
   if (status === CS.SAVING_NEW && form) {
     return { type: 'create', args: [form], opKey: 'create' };
   }
@@ -115,7 +121,7 @@ export function getMutOut<TModel extends Identifiable, TFormData>(
   if (crudOp && mutError) {
     const errorToReturn = mutError;
     return {
-      dispatchAct: { type: 'OP_ERROR', operation: crudOp as 'create' | 'edit' | 'delete' },
+      dispatchAct: { type: 'OP_ERROR', operation: crudOp },
       error: errorToReturn,
     };
   }
@@ -129,7 +135,7 @@ export function getMutOut<TModel extends Identifiable, TFormData>(
     else if (crudOp === 'edit') successMessage = editSuccessMessage;
     else if (crudOp === 'delete') successMessage = deleteSuccessMessage;
     return {
-      dispatchAct: { type: 'OP_SUCCESS', operation: crudOp as 'create' | 'edit' | 'delete' },
+      dispatchAct: { type: 'OP_SUCCESS', operation: crudOp },
       snack: { message: successMessage, severity: 'success' },
     };
   }

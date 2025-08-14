@@ -8,7 +8,7 @@ import KeyValueArrayField from '../../components/Forms/KeyValueArrayField';
 import FormButtons from '../../components/Forms/FormButtons';
 import { FormComponentRenderProps } from '../../components/Forms/FormManager';
 import PVSelect from '../../components/Forms/PVSelect';
-import { SecurityType, SourceType } from '../../config/config.const';
+import { MAX_LENGTH_FIELDS, SecurityType, SourceType } from '../../config/config.const';
 import { IApiService } from '../../services/api/IApiService';
 import { ApiServiceContext } from '../../context/ApiServiceContext';
 import { useValidateUnique } from '../../hooks/useValidateUnique';
@@ -31,11 +31,11 @@ export interface DataSourceFormData {
 }
 
 interface DataSourceFormProps {
-  initialData?: Partial<DataSourceFormData>;
-  onSubmit: SubmitHandler<DataSourceFormData>;
-  onCancel: () => void;
-  isLoading: boolean;
-  onChange?: (formData: DataSourceFormData) => void;
+  readonly initialData?: Partial<DataSourceFormData>;
+  readonly onSubmit: SubmitHandler<DataSourceFormData>;
+  readonly onCancel: () => void;
+  readonly isLoading: boolean;
+  readonly onChange?: (formData: DataSourceFormData) => void;
 }
 
 function DataSourceForm({
@@ -79,18 +79,18 @@ function DataSourceForm({
   } = useForm<DataSourceFormData>({
     mode: 'onBlur',
     defaultValues: {
-      name: initialData?.name || '',
+      name: initialData?.name ?? '',
       sourceConfiguration: {
         type: initialData?.sourceConfiguration?.type,
-        url: initialData?.sourceConfiguration?.url || '',
-        headers: initialData?.sourceConfiguration?.headers || [],
+        url: initialData?.sourceConfiguration?.url ?? '',
+        headers: initialData?.sourceConfiguration?.headers ?? [],
       },
       securityConfiguration: {
         type: initialData?.securityConfiguration?.type,
         authServer: initialData?.securityConfiguration?.authServer,
         clientId: initialData?.securityConfiguration?.clientId,
         clientSecret: initialData?.securityConfiguration?.clientSecret,
-        headers: initialData?.securityConfiguration?.headers || [],
+        headers: initialData?.securityConfiguration?.headers ?? [],
       },
     },
   });
@@ -116,18 +116,18 @@ function DataSourceForm({
 
   useEffect(() => {
     reset({
-      name: initialData?.name || '',
+      name: initialData?.name ?? '',
       sourceConfiguration: {
         type: initialData?.sourceConfiguration?.type,
-        url: initialData?.sourceConfiguration?.url || '',
-        headers: initialData?.sourceConfiguration?.headers || [],
+        url: initialData?.sourceConfiguration?.url ?? '',
+        headers: initialData?.sourceConfiguration?.headers ?? [],
       },
       securityConfiguration: {
         type: initialData?.securityConfiguration?.type,
         authServer: initialData?.securityConfiguration?.authServer,
         clientId: initialData?.securityConfiguration?.clientId,
         clientSecret: initialData?.securityConfiguration?.clientSecret,
-        headers: initialData?.securityConfiguration?.headers || [],
+        headers: initialData?.securityConfiguration?.headers ?? [],
       },
     });
   }, [initialData, reset]);
@@ -181,9 +181,16 @@ function DataSourceForm({
                   return t('common.apiError');
                 }
               },
+              maxLength: {
+                value: MAX_LENGTH_FIELDS.MEDIUM,
+                message: t('common.max_length_field', { value: MAX_LENGTH_FIELDS.MEDIUM }),
+              },
             }}
             muiProps={{
-              InputProps: { className: 'input-style' },
+              InputProps: {
+                className: 'input-style',
+                inputProps: { maxLength: MAX_LENGTH_FIELDS.MEDIUM + 1 },
+              },
             }}
           />
         </Box>

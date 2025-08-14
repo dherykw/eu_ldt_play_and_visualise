@@ -198,8 +198,10 @@
       "open": "open",
       "errors": {
         "nameExists": "The map name already exists",
+        "layerNameExists": "Layer name already exists",
         "invalidJsonConfiguration": "The configuration must be a valid JSON object"
       },
+      "noAdditionalDataLayers": "No additional data layers available",
       "sections": {
         "mapInformation": "Map Information",
         "mapStyleInformation": "Map Style Information",
@@ -215,7 +217,12 @@
         "scope": "Scope Type",
         "style": "Style",
         "layers": "Layers",
-        "plots": "Plot"
+        "plots": "Plot",
+        "dataLayers": "DataLayers",
+        "type": "Type",
+        "color": "Color",
+        "opacity": "Opacity",
+        "visibility": "Visible"
       },
       "placeholders": {
         "name": "Enter the map name",
@@ -224,7 +231,10 @@
         "scope": "Select the scope type",
         "style": "Select the style",
         "layers": "Select the layers",
-        "plots": "Select the plot"
+        "plots": "Select the plot",
+        "dataLayers": "Select the datalayer",
+        "type": "Type",
+        "color": "Color"
       },
       "confirmation": {
         "mapsModified": "The map has been modified. Do you want to save the changes?"
@@ -237,6 +247,16 @@
       "buttons": {
         "layer": "Add Layer",
         "plot": "Add Plot"
+      },
+      "layers": {
+        "types": {
+          "circle": "Circle",
+          "line": "Line",
+          "fill": "Fill",
+          "symbol": "Symbol",
+          "raster": "Raster",
+          "background": "Background"
+        }
       }
     }
   },
@@ -275,6 +295,7 @@
     "save": "Save",
     "saving": "Saving...",
     "required_field": "This field is required",
+    "max_length_field": "Maximum length is {{value}} characters",
     "irreversible": "This action is irreversible",
     "invalidUrl": "Invalid URL",
     "invalid_uuid": "Invalid UUID",

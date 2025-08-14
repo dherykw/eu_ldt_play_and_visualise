@@ -10,7 +10,7 @@
   "maps": {
     "datalayers": "Couches de données",
     "maps_visualisation": "Visualisation de cartes",
-    "plots": "Parcelles"
+    "plots": "Graphiques"
   },
   "domains": {
     "dataSources": {
@@ -198,8 +198,10 @@
       "open": "ouvert",
       "errors": {
         "nameExists": "Le nom de la carte existe déjà",
+        "layerNameExists": "Le nom de la couche existe déjà",
         "invalidJsonConfiguration": "La configuration doit être un objet JSON valide"
       },
+      "noAdditionalDataLayers": "Aucune couche de données supplémentaire disponible",
       "sections": {
         "mapInformation": "Informations sur la Carte",
         "mapStyleInformation": "Informations sur le style de carte",
@@ -215,7 +217,12 @@
         "scope": "Type de Portée",
         "style": "Style",
         "layers": "Couches",
-        "plots": "Parcelle"
+        "plots": "Parcelle",
+        "dataLayers": "Couches de Connées",
+        "type": "Type",
+        "color": "Couleur",
+        "opacity": "Opacité",
+        "visibility": "Visible"
       },
       "placeholders": {
         "name": "Entrez le nom de la carte",
@@ -224,7 +231,10 @@
         "scope": "Sélectionnez le type de portée",
         "style": "Sélectionner le style",
         "layers": "Sélectionnez les couches",
-        "plots": "Sélectionnez la parcelle"
+        "plots": "Sélectionnez la parcelle",
+        "dataLayers": "Sélectionnez les couche de connées",
+        "type": "Sélectionnez le type",
+        "color": "Entrez la couleur"
       },
       "confirmation": {
         "mapsModified": "La carte a été modifiée. Voulez-vous enregistrer les modifications ?"
@@ -237,6 +247,16 @@
       "buttons": {
         "layer": "Ajouter Couche",
         "plot": "Ajouter Parcelle"
+      },
+      "layers": {
+        "types": {
+          "circle": "Cercle",
+          "line": "Ligne",
+          "fill": "Remplir",
+          "symbol": "Symbole",
+          "raster": "Raster",
+          "background": "Arrière-plan"
+        }
       }
     }
   },
@@ -275,6 +295,7 @@
     "save": "Sauvegarder",
     "saving": "Sauvegarde...",
     "required_field": "Ce champ est requis",
+    "max_length_field": "La longueur maximale est de {{value}} caractères",
     "irreversible": "Cette action est irréversible",
     "invalidUrl": "URL invalide",
     "invalid_uuid": "UUID invalide",
@@ -322,6 +343,5 @@
       "returnToLogin": "Retourner à la page de connexion"
     },
     "errorCode" : "Code d'erreur: "
-
   }
 }

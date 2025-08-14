@@ -23,7 +23,7 @@ const createMockResponse = (
   arrayBuffer: async () => new ArrayBuffer(0),
   blob: async () => new Blob(),
   formData: async () => new FormData(),
-  text: text || (async () => JSON.stringify(await json())),
+  text: text ?? (async () => JSON.stringify(await json())),
   bytes: async () => new Uint8Array(0),
 });
 

@@ -2,13 +2,13 @@ import React from 'react';
 import FormManager, { FormComponentRenderProps } from './FormManager';
 
 export interface MutationsProps<TData, TInitData = Partial<TData>> {
-  FormComponent: React.ComponentType<FormComponentRenderProps<TData>>;
-  initialData?: TInitData | null;
-  onSubmit: (formData: TData, originalData?: TInitData | null) => Promise<void> | void;
-  isLoading: boolean;
-  isOpen: boolean;
-  onRequestClose: () => void;
-  onChange?: (formData: TData) => void;
+  readonly FormComponent: React.ComponentType<FormComponentRenderProps<TData>>;
+  readonly initialData?: TInitData | null;
+  readonly onSubmit: (formData: TData, originalData?: TInitData | null) => Promise<void> | void;
+  readonly isLoading: boolean;
+  readonly isOpen: boolean;
+  readonly onRequestClose: () => void;
+  readonly onChange?: (formData: TData) => void;
 }
 
 function Mutations<TData, TInitData = Partial<TData>>({

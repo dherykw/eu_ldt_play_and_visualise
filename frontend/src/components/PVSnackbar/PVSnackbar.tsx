@@ -9,8 +9,8 @@ import { useState } from 'react';
 import './PVSnackbar.scss';
 
 export interface PVSnackbarProps {
-  severity: 'success' | 'error' | 'warning' | 'info';
-  message: string;
+  readonly severity: 'success' | 'error' | 'warning' | 'info';
+  readonly message: string;
 }
 
 function SnackbarMessage({ severity, message }: PVSnackbarProps) {

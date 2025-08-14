@@ -87,6 +87,77 @@ export function getInitialState<TModel, TFormData>(
   };
 }
 
+function handleOpError<TModel, TFormData>(
+  state: CrudState<TModel, TFormData>,
+  action: { type: typeof CRUD_ACTION_TYPE.OP_ERROR; operation: CrudOp },
+): CrudState<TModel, TFormData> {
+  let errorStatus: CrudStateType;
+  switch (action.operation) {
+    case 'create':
+      errorStatus = CRUD_STATE.NEW_ERROR;
+      break;
+    case 'edit':
+      errorStatus = CRUD_STATE.EDIT_ERROR;
+      break;
+    case 'delete':
+      errorStatus = CRUD_STATE.DEL_ERROR;
+      break;
+    default:
+      errorStatus = state.status;
+      break;
+  }
+  return {
+    ...state,
+    status: errorStatus,
+    isMutating: false,
+  };
+}
+
+function handleFormClose<TModel, TFormData>(
+  state: CrudState<TModel, TFormData>,
+): CrudState<TModel, TFormData> {
+  const resetState = {
+    current: undefined,
+    targetId: undefined,
+    form: undefined,
+    isMutating: false,
+  };
+  return {
+    ...state,
+    ...resetState,
+    status: CRUD_STATE.LOADING,
+    isLoadingList: true,
+  };
+}
+
+function handleToggleView<TModel, TFormData>(
+  state: CrudState<TModel, TFormData>,
+): CrudState<TModel, TFormData> {
+  let newViewMode: 'list' | 'kanban';
+  if (state.viewMode === 'list' && state.hasKanbanView) {
+    newViewMode = 'kanban';
+  } else {
+    newViewMode = 'list';
+  }
+  return {
+    ...state,
+    viewMode: newViewMode,
+  };
+}
+
+function handleLoadOk<TModel, TFormData>(
+  state: CrudState<TModel, TFormData>,
+  action: { type: typeof CRUD_ACTION_TYPE.LOAD_OK; payload: TModel[] },
+): CrudState<TModel, TFormData> {
+  const newState = {
+    ...state,
+    status: action.payload.length === 0 ? CRUD_STATE.EMPTY_VIEW : CRUD_STATE.LIST_VIEW,
+    items: action.payload,
+    isLoadingList: false,
+  };
+  return newState;
+}
+
 export function crudReducer<TModel extends Identifiable, TFormData>(
   state: CrudState<TModel, TFormData>,
   action: CrudAction<TModel, TFormData>,
@@ -101,33 +172,19 @@ export function crudReducer<TModel extends Identifiable, TFormData>(
         status: CRUD_STATE.LOADING,
         isLoadingList: true,
       };
-    case CRUD_ACTION_TYPE.LOAD_OK: {
-      const newState = {
-        ...state,
-        status: action.payload.length === 0 ? CRUD_STATE.EMPTY_VIEW : CRUD_STATE.LIST_VIEW,
-        items: action.payload,
-        isLoadingList: false,
-      };
-      return newState;
-    }
+    case CRUD_ACTION_TYPE.LOAD_OK:
+      return handleLoadOk(
+        state,
+        action as { type: typeof CRUD_ACTION_TYPE.LOAD_OK; payload: TModel[] },
+      );
     case CRUD_ACTION_TYPE.LOAD_ERR:
       return {
         ...state,
         status: CRUD_STATE.LOAD_ERROR,
         isLoadingList: false,
       };
-    case CRUD_ACTION_TYPE.TOGGLE_VIEW: {
-      let newViewMode: 'list' | 'kanban';
-      if (state.viewMode === 'list' && state.hasKanbanView) {
-        newViewMode = 'kanban';
-      } else {
-        newViewMode = 'list';
-      }
-      return {
-        ...state,
-        viewMode: newViewMode,
-      };
-    }
+    case CRUD_ACTION_TYPE.TOGGLE_VIEW:
+      return handleToggleView(state);
     case CRUD_ACTION_TYPE.NEW_FORM_REQ:
       return {
         ...state,
@@ -186,50 +243,13 @@ export function crudReducer<TModel extends Identifiable, TFormData>(
         targetId: undefined,
         form: undefined,
       };
-    case CRUD_ACTION_TYPE.OP_ERROR: {
-      let errorStatus: CrudStateType;
-      switch (action.operation) {
-        case 'create':
-          errorStatus = CRUD_STATE.NEW_ERROR;
-          break;
-        case 'edit':
-          errorStatus = CRUD_STATE.EDIT_ERROR;
-          break;
-        case 'delete':
-          errorStatus = CRUD_STATE.DEL_ERROR;
-          break;
-        default:
-          errorStatus = state.status;
-          break;
-      }
-      return {
-        ...state,
-        status: errorStatus,
-        isMutating: false,
-      };
-    }
-    case CRUD_ACTION_TYPE.FORM_CLOSE: {
-      const resetState = {
-        current: undefined,
-        targetId: undefined,
-        form: undefined,
-        isMutating: false,
-      };
-      if (action.reload) {
-        return {
-          ...state,
-          ...resetState,
-          status: CRUD_STATE.LOADING,
-          isLoadingList: true,
-        };
-      }
-      return {
-        ...state,
-        ...resetState,
-        status: CRUD_STATE.LOADING,
-        isLoadingList: true,
-      };
-    }
+    case CRUD_ACTION_TYPE.OP_ERROR:
+      return handleOpError(
+        state,
+        action as { type: typeof CRUD_ACTION_TYPE.OP_ERROR; operation: CrudOp },
+      );
+    case CRUD_ACTION_TYPE.FORM_CLOSE:
+      return handleFormClose(state);
     case CRUD_ACTION_TYPE.DELETE_CONFIRM_CANCEL: {
       // Always transition to LOADING to trigger a list refresh after canceling delete
       return {

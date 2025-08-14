@@ -5,12 +5,12 @@ import Button from '@mui/material/Button';
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 
 interface NoRecordsProps {
-  icon?: React.ReactNode | null;
-  title: string;
-  description?: string;
-  actionText?: string;
-  onActionClick?: () => void;
-  minHeight?: string | number;
+  readonly icon?: React.ReactNode | null;
+  readonly title: string;
+  readonly description?: string;
+  readonly actionText?: string;
+  readonly onActionClick?: () => void;
+  readonly minHeight?: string | number;
 }
 
 function NoRecords({

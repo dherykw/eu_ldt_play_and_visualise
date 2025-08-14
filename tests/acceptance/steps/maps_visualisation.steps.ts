@@ -1,0 +1,34 @@
+import {When, Then, Before, Given} from "../support/hooks";
+import {checkAccessibility} from "../support/checkAccessibility";
+import {MapsPage} from "./pageObject/maps.page";
+import {DataTable} from "playwright-bdd";
+import {expect} from "@playwright/test";
+import {createRegexString} from "../support/commonFunctions";
+
+
+let mapsPage: MapsPage
+
+Before(async ({page}) => {
+    mapsPage = new MapsPage(page);
+});
+
+
+Then('a form to add a new map visualisation is displayed', async ({page, $tags}) => {
+    await mapsPage.mapVisualisationFormDisplayed()
+    if ($tags.includes("@axe")) {
+        await page.waitForLoadState('networkidle')
+        // await page.waitForTimeout(500)
+        const violations = await checkAccessibility(page);
+        expect.soft(violations)
+            .toHaveLength(0);
+    }
+});
+
+When(/^I fill maps visualisation form with:$/, async ({}, visualisationTable: DataTable) => {
+    const tableData = visualisationTable.hashes()[0]
+    await mapsPage.fillMapVisualisationForm(createRegexString(tableData))
+});
+
+Given('I open more {string} in maps', async ({}, mapName: string) => {
+    await mapsPage.openMoreInMaps(mapName)
+});

@@ -2,7 +2,7 @@ import React from 'react';
 import { Box, Button, Typography } from '@mui/material';
 
 interface MapsFormPlotProps {
-  onCancel: () => void;
+  readonly onCancel: () => void;
 }
 
 function MapsFormPlot({ onCancel }: MapsFormPlotProps): React.ReactElement {

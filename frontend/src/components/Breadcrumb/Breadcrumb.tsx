@@ -5,7 +5,7 @@ import playAndVisualize from '../../assets/images/play-and-visualize.svg';
 import { useBreadcrumb } from '../../context/BreadcrumbContext';
 import './Breadcrumb.scss';
 
-const Breadcrumb = function breadcrumb() {
+const Breadcrumb = function Breadcrumb() {
   const { t } = useTranslation();
   const { breadcrumbs } = useBreadcrumb();
 

@@ -18,13 +18,13 @@ export interface ButtonConfig {
 }
 
 interface Props {
-  open: boolean;
-  title: string;
-  content: ReactNode;
-  buttons: ButtonConfig[];
-  width?: string | number;
-  height?: string | number;
-  dialogIcon?: ReactNode;
+  readonly open: boolean;
+  readonly title: string;
+  readonly content: ReactNode;
+  readonly buttons: ButtonConfig[];
+  readonly width?: string | number;
+  readonly height?: string | number;
+  readonly dialogIcon?: ReactNode;
 }
 
 const PVDialog = function pvDialog({
@@ -51,7 +51,7 @@ const PVDialog = function pvDialog({
     >
       <DialogTitle id="responsive-dialog-title">
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-          {dialogIcon && dialogIcon}
+          {dialogIcon}
           {title}
         </Box>
       </DialogTitle>
@@ -63,9 +63,7 @@ const PVDialog = function pvDialog({
           <Button
             key={button.text}
             onClick={button.onClick}
-            variant={
-              (button.variant ? button.variant : 'text') as 'text' | 'outlined' | 'contained'
-            }
+            variant={button.variant ? button.variant : 'text'}
             autoFocus={button.autoFocus}
           >
             {button.text}

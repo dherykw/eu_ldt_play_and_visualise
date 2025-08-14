@@ -21,8 +21,8 @@ const commonToggleButtonStyles: SxProps<Theme> = {
 };
 
 interface ToggleListViewProps {
-  onToggleView: () => void;
-  currentView: 'list' | 'kanban';
+  readonly onToggleView: () => void;
+  readonly currentView: 'list' | 'kanban';
 }
 
 const ToggleListView = function ToggleListView({ onToggleView, currentView }: ToggleListViewProps) {

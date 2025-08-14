@@ -162,12 +162,10 @@ export const updateDataLayer = async (
       });
     }
 
-    await t!.commit();
     return res
       .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
       .send(sanitizeResponse(updatedDataLayer));
   } catch (error) {
-    await t!.rollback();
     const errorMessage =
       error instanceof Error ? error.message : 'Unknown error';
 
@@ -177,7 +175,7 @@ export const updateDataLayer = async (
       errorMessage.includes('DataLayer not found') ||
       errorMessage.includes('Municipality is required')
     ) {
-      res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+      return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
         error: 'Error updating data layer',
         details: errorMessage,
       });
@@ -270,11 +268,16 @@ export const getDataLayerData = async (
         .send({ error: 'dataLayerId is required' });
     }
 
-    const { data, features, errors } = await fetchDataLayerData(dataLayerId, {
-      getDataFromDB,
-      getAPIAuthInfo,
-      getDataFromAPI,
-    });
+    const cookieHeader = req.headers.cookie ?? '';
+    const { data, features, errors } = await fetchDataLayerData(
+      dataLayerId,
+      cookieHeader,
+      {
+        getDataFromDB,
+        getAPIAuthInfo,
+        getDataFromAPI,
+      }
+    );
 
     return res
       .status(HTTP_CONSTANTS.HTTP_STATUS_OK)

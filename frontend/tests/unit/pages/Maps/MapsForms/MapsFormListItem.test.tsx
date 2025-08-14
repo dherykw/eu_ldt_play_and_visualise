@@ -1,14 +1,11 @@
 import { render, screen, fireEvent } from '@testing-library/react';
 import MapsFormListItem from '../../../../../src/pages/Maps/MapsForms/MapsFormListItem';
-
-jest.mock('../../../../../src/pages/Maps/MapsForms/MapsFormItem', () => ({
-  __esModule: true,
-  default: jest.fn(({ name }) => <div data-testid={`maps-form-item-${name}`}>{name}</div>),
-}));
+import { LayerType, PlotType } from '../../../../../src/models/maps.model';
+import { MapError } from '../../../../../src/components/Maps/maps.interfaces';
 
 jest.mock('@mui/icons-material/MoreVert', () => ({
   __esModule: true,
-  default: () => <div data-testid="MoreVertIcon" />,
+  default: () => <div aria-label="Options" />,
 }));
 
 describe('MapsFormListItem', () => {
@@ -21,6 +18,7 @@ describe('MapsFormListItem', () => {
     onAdd: jest.fn(),
     onMenuClick: jest.fn(),
     form: <div data-testid="test-form-content">Form Content</div>,
+    errors: [],
   };
 
   beforeEach(() => {
@@ -38,6 +36,7 @@ describe('MapsFormListItem', () => {
         onAdd={defaultProps.onAdd}
         onMenuClick={defaultProps.onMenuClick}
         form={defaultProps.form}
+        errors={defaultProps.errors}
       />,
     );
     expect(screen.getByText('Test Title')).toBeInTheDocument();
@@ -54,10 +53,11 @@ describe('MapsFormListItem', () => {
         onAdd={defaultProps.onAdd}
         onMenuClick={defaultProps.onMenuClick}
         form={defaultProps.form}
+        errors={defaultProps.errors}
       />,
     );
     expect(screen.getByText('Add New')).toBeInTheDocument();
-    expect(screen.getByTestId('MoreVertIcon')).toBeInTheDocument();
+    expect(screen.getByLabelText('Options')).toBeInTheDocument();
   });
 
   it('should not render the add button and menu icon when expanded is false', () => {
@@ -71,10 +71,11 @@ describe('MapsFormListItem', () => {
         onAdd={defaultProps.onAdd}
         onMenuClick={defaultProps.onMenuClick}
         form={defaultProps.form}
+        errors={defaultProps.errors}
       />,
     );
     expect(screen.queryByText('Add New')).not.toBeInTheDocument();
-    expect(screen.queryByTestId('MoreVertIcon')).not.toBeInTheDocument();
+    expect(screen.queryByLabelText('Options')).not.toBeInTheDocument();
   });
 
   it('should call onToggle when the accordion summary is clicked', () => {
@@ -88,6 +89,7 @@ describe('MapsFormListItem', () => {
         onAdd={defaultProps.onAdd}
         onMenuClick={defaultProps.onMenuClick}
         form={defaultProps.form}
+        errors={defaultProps.errors}
       />,
     );
     fireEvent.click(screen.getByText('Test Title'));
@@ -105,6 +107,7 @@ describe('MapsFormListItem', () => {
         onAdd={defaultProps.onAdd}
         onMenuClick={defaultProps.onMenuClick}
         form={defaultProps.form}
+        errors={defaultProps.errors}
       />,
     );
     fireEvent.click(screen.getByText('Add New'));
@@ -122,9 +125,10 @@ describe('MapsFormListItem', () => {
         onAdd={defaultProps.onAdd}
         onMenuClick={defaultProps.onMenuClick}
         form={defaultProps.form}
+        errors={defaultProps.errors}
       />,
     );
-    fireEvent.click(screen.getByTestId('MoreVertIcon'));
+    fireEvent.click(screen.getByLabelText('Options'));
     expect(defaultProps.onMenuClick).toHaveBeenCalledTimes(1);
   });
 
@@ -139,6 +143,7 @@ describe('MapsFormListItem', () => {
         onAdd={defaultProps.onAdd}
         onMenuClick={defaultProps.onMenuClick}
         form={defaultProps.form}
+        errors={defaultProps.errors}
       />,
     );
     fireEvent.click(screen.getByText('Add New'));
@@ -156,16 +161,37 @@ describe('MapsFormListItem', () => {
         onAdd={defaultProps.onAdd}
         onMenuClick={defaultProps.onMenuClick}
         form={defaultProps.form}
+        errors={defaultProps.errors}
       />,
     );
-    fireEvent.click(screen.getByTestId('MoreVertIcon'));
+    fireEvent.click(screen.getByLabelText('Options'));
     expect(defaultProps.onToggle).not.toHaveBeenCalled();
   });
 
   it('should render MapsFormItem components based on the items prop', () => {
     const items = [
-      { name: 'item1', type: 'type1', color: 'red' },
-      { name: 'item2', type: 'type2', color: 'blue' },
+      {
+        id: 'item1',
+        rhfId: 'rhfId1',
+        configuration: {
+          name: 'type1',
+          type: 'circle' as LayerType,
+          color: '#FF0000',
+          opacity: 1,
+          visibility: true,
+        },
+      },
+      {
+        id: 'item2',
+        rhfId: 'rhfId2',
+        configuration: {
+          name: 'type2',
+          type: 'line' as LayerType,
+          color: '#0000FF',
+          opacity: 0.5,
+          visibility: false,
+        },
+      },
     ];
     render(
       <MapsFormListItem
@@ -177,10 +203,51 @@ describe('MapsFormListItem', () => {
         onAdd={defaultProps.onAdd}
         onMenuClick={defaultProps.onMenuClick}
         form={defaultProps.form}
+        errors={defaultProps.errors}
       />,
     );
-    expect(screen.getByTestId('maps-form-item-item1')).toBeInTheDocument();
-    expect(screen.getByTestId('maps-form-item-item2')).toBeInTheDocument();
+    expect(screen.getByText('type1')).toBeInTheDocument();
+    expect(screen.getByText('type2')).toBeInTheDocument();
+  });
+
+  it('should render MapsFormItem components based on the plots prop', () => {
+    const items = [
+      {
+        id: 'plot1',
+        rhfId: 'rhfIdPlot1',
+        configuration: {
+          name: 'plot1',
+          type: 'bar' as PlotType,
+          color: '#FF0000',
+          visibility: true,
+        },
+      },
+      {
+        id: 'plot2',
+        rhfId: 'rhfIdPlot2',
+        configuration: {
+          name: 'plot2',
+          type: 'bar' as PlotType,
+          color: '#00FF00',
+          visibility: false,
+        },
+      },
+    ];
+    render(
+      <MapsFormListItem
+        title={defaultProps.title}
+        titleButton={defaultProps.titleButton}
+        items={items}
+        expanded={defaultProps.expanded}
+        onToggle={defaultProps.onToggle}
+        onAdd={defaultProps.onAdd}
+        onMenuClick={defaultProps.onMenuClick}
+        form={defaultProps.form}
+        errors={defaultProps.errors}
+      />,
+    );
+    expect(screen.getByText('plot1')).toBeInTheDocument();
+    expect(screen.getByText('plot2')).toBeInTheDocument();
   });
 
   it('should render the form content when provided', () => {
@@ -194,6 +261,7 @@ describe('MapsFormListItem', () => {
         onAdd={defaultProps.onAdd}
         onMenuClick={defaultProps.onMenuClick}
         form={defaultProps.form}
+        errors={defaultProps.errors}
       />,
     );
     expect(screen.getByTestId('test-form-content')).toBeInTheDocument();
@@ -210,6 +278,7 @@ describe('MapsFormListItem', () => {
         onAdd={defaultProps.onAdd}
         onMenuClick={defaultProps.onMenuClick}
         form={undefined}
+        errors={defaultProps.errors}
       />,
     );
     expect(screen.queryByTestId('test-form-content')).not.toBeInTheDocument();
@@ -226,6 +295,7 @@ describe('MapsFormListItem', () => {
         onAdd={undefined}
         onMenuClick={defaultProps.onMenuClick}
         form={defaultProps.form}
+        errors={defaultProps.errors}
       />,
     );
     expect(() => fireEvent.click(screen.getByText('Add New'))).not.toThrow();
@@ -242,8 +312,68 @@ describe('MapsFormListItem', () => {
         onAdd={defaultProps.onAdd}
         onMenuClick={undefined}
         form={defaultProps.form}
+        errors={defaultProps.errors}
       />,
     );
-    expect(() => fireEvent.click(screen.getByTestId('MoreVertIcon'))).not.toThrow();
+    expect(() => fireEvent.click(screen.getByLabelText('Options'))).not.toThrow();
+  });
+
+  it('should display errors only for the relevant MapsFormItem', () => {
+    const item1Id = 'item1-id';
+    const item2Id = 'item2-id';
+    const items = [
+      {
+        id: item1Id,
+        rhfId: 'rhfId1',
+        configuration: {
+          name: 'Item 1',
+          type: 'circle' as LayerType,
+          color: '#FF0000',
+          opacity: 1,
+          visibility: true,
+        },
+      },
+      {
+        id: item2Id,
+        rhfId: 'rhfId2',
+        configuration: {
+          name: 'Item 2',
+          type: 'line' as LayerType,
+          color: '#0000FF',
+          opacity: 0.5,
+          visibility: false,
+        },
+      },
+    ];
+
+    const errors: MapError[] = [
+      {
+        id: item1Id,
+        type: 'layer',
+        error: { name: 'Error 1', message: 'Error for Item 1', code: 'CODE_1' },
+      },
+      {
+        id: 'some-other-id',
+        type: 'layer',
+        error: { name: 'Error 2', message: 'Error for another item', code: 'CODE_2' },
+      },
+    ];
+
+    render(
+      <MapsFormListItem
+        title={defaultProps.title}
+        titleButton={defaultProps.titleButton}
+        items={items}
+        expanded={defaultProps.expanded}
+        onToggle={defaultProps.onToggle}
+        onAdd={defaultProps.onAdd}
+        onMenuClick={defaultProps.onMenuClick}
+        form={defaultProps.form}
+        errors={errors}
+      />,
+    );
+
+    expect(screen.getByText('Error for Item 1')).toBeInTheDocument();
+    expect(screen.queryByText('Error for Item 2')).not.toBeInTheDocument();
   });
 });

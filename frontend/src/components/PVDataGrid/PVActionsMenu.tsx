@@ -17,8 +17,8 @@ export interface PVActionsMenuItem<T extends BaseModel> {
 }
 
 interface PVActionsMenuProps<T extends BaseModel> {
-  record: T;
-  actions: PVActionsMenuItem<T>[];
+  readonly record: T;
+  readonly actions: PVActionsMenuItem<T>[];
 }
 
 function PVActionsMenu<T extends BaseModel>({ record, actions }: PVActionsMenuProps<T>) {
@@ -51,18 +51,20 @@ function PVActionsMenu<T extends BaseModel>({ record, actions }: PVActionsMenuPr
       </IconButton>
       <Menu
         id={`long-menu-${record.id}`}
-        MenuListProps={{
-          'aria-labelledby': `long-button-${record.id}`,
+        slotProps={{
+          list: {
+            'aria-labelledby': `long-button-${record.id}`,
+          },
+          paper: {
+            style: {
+              maxHeight: 48 * 4.5,
+              width: '20ch',
+            },
+          },
         }}
         anchorEl={anchorEl}
         open={open}
         onClose={handleClose}
-        PaperProps={{
-          style: {
-            maxHeight: 48 * 4.5,
-            width: '20ch',
-          },
-        }}
       >
         {actions.map((action) => (
           <MenuItem

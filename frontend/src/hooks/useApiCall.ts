@@ -26,7 +26,7 @@ function useApiCall<T>(apiService: FetchApiService): UseApiCallResult<T> {
         if (err instanceof Error) {
           errorMessage = new CustomError(
             err.message,
-            (err as { code?: string }).code || 'API_CALL_ERROR',
+            (err as { code?: string }).code ?? 'API_CALL_ERROR',
           );
         } else {
           errorMessage = new CustomError('An unknown error occurred', 'UNKNOWN_ERROR');

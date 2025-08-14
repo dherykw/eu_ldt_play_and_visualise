@@ -1,5 +1,7 @@
 import { act, render, screen, waitFor } from '@testing-library/react';
 import MapController from '../../../../src/components/Maps/MapController';
+import * as useSourcesData from '../../../../src/hooks/useSourcesData';
+import { CustomError } from '../../../../src/services/api';
 
 const mockConfig = {
   apiBaseUrl: 'https://tests.tld',
@@ -36,7 +38,7 @@ describe('MapController', () => {
     id: undefined,
   };
 
-  const mockMapRef = { current: null }; // Mock a ref object
+  const mockMapRef = { current: null };
 
   beforeEach(() => {
     jest.clearAllMocks();
@@ -49,23 +51,6 @@ describe('MapController', () => {
   });
 
   test('should call apiService.request and render MapViewComponent with fetched data when id is provided', async () => {
-    const mockMapData = {
-      layers: [
-        {
-          id: 'layer1',
-          configuration: {
-            sourceType: 'geojson',
-            type: 'fill',
-            data: {
-              type: 'FeatureCollection',
-              features: [],
-            },
-          },
-        },
-      ],
-    };
-    mockApiService.request.mockResolvedValue(mockMapData);
-
     await act(async () => {
       render(
         <MapController
@@ -78,13 +63,15 @@ describe('MapController', () => {
           mapRef={mockMapRef}
           shouldCapture={false}
           onMapCaptured={jest.fn()}
+          layers={[]}
+          onErrors={jest.fn()}
         />,
       );
       jest.runOnlyPendingTimers();
     });
 
     await waitFor(() => {
-      expect(mockApiService.request).toHaveBeenCalledWith('maps/test-id', 'GET');
+      expect(mockApiService.request).toHaveBeenCalledWith('maps/test-id', 'get');
       expect(MockMapView).toHaveBeenCalledWith(
         expect.objectContaining({
           sources: expect.any(Array),
@@ -102,6 +89,12 @@ describe('MapController', () => {
   });
 
   test('should render MapViewComponent without calling apiService.request when no id is provided', async () => {
+    jest.spyOn(useSourcesData, 'default').mockReturnValue({
+      mapSources: [],
+      isLoadingMapData: false,
+      mapErrors: [],
+    });
+
     await act(async () => {
       render(
         <MapController
@@ -114,13 +107,15 @@ describe('MapController', () => {
           mapRef={mockMapRef}
           shouldCapture={false}
           onMapCaptured={jest.fn()}
+          layers={[]}
+          onErrors={jest.fn()}
         />,
       );
       jest.runOnlyPendingTimers();
     });
 
     await waitFor(() => {
-      expect(mockApiService.request).not.toHaveBeenCalled();
+      expect(mockApiService.request).toHaveBeenCalledTimes(0);
       expect(MockMapView).toHaveBeenCalledWith(
         expect.objectContaining({
           sources: [],
@@ -139,7 +134,13 @@ describe('MapController', () => {
 
   test('should display an error message and not render MapViewComponent if apiService.request fails', async () => {
     const errorMessage = 'Failed to fetch map data';
-    mockApiService.request.mockRejectedValue(new Error(errorMessage));
+    jest.spyOn(useSourcesData, 'default').mockReturnValue({
+      mapSources: [],
+      isLoadingMapData: false,
+      mapErrors: [
+        { id: 'test-id', type: 'map', error: new CustomError(errorMessage, 'MAP_FETCH_ERROR') },
+      ],
+    });
 
     await act(async () => {
       render(
@@ -153,16 +154,50 @@ describe('MapController', () => {
           mapRef={mockMapRef}
           shouldCapture={false}
           onMapCaptured={jest.fn()}
+          layers={[]}
+          onErrors={jest.fn()}
         />,
       );
       jest.runOnlyPendingTimers();
     });
 
     await waitFor(() => {
-      expect(mockApiService.request).toHaveBeenCalledWith('maps/test-id', 'GET');
+      expect(mockApiService.request).toHaveBeenCalledTimes(0);
       expect(MockMapView).toHaveBeenCalled();
       expect(screen.queryByText('Loading map...')).not.toBeInTheDocument();
-      expect(screen.getByText(/Failed to fetch map data/i)).toBeInTheDocument();
+      expect(screen.getByRole('alert')).toHaveTextContent(
+        'Error map (test-id): Failed to fetch map data',
+      );
+    });
+  });
+
+  test('should set currentLayers to empty array when layers prop is empty', async () => {
+    await act(async () => {
+      render(
+        <MapController
+          apiService={defaultProps.apiService}
+          initialViewState={defaultProps.initialViewState}
+          mapStyle={defaultProps.mapStyle}
+          style={defaultProps.style}
+          id={undefined}
+          MapViewComponent={MockMapView}
+          mapRef={mockMapRef}
+          shouldCapture={false}
+          onMapCaptured={jest.fn()}
+          layers={[]}
+          onErrors={jest.fn()}
+        />,
+      );
+      jest.runOnlyPendingTimers();
+    });
+
+    await waitFor(() => {
+      expect(MockMapView).toHaveBeenCalledWith(
+        expect.objectContaining({
+          layers: [],
+        }),
+        undefined,
+      );
     });
   });
 });

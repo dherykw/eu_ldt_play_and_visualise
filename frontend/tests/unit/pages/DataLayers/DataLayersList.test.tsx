@@ -86,8 +86,7 @@ describe('DataLayersList', () => {
     render(
       <DataLayersList
         data={[]}
-        onEdit={mockOnEdit}
-        onRemove={mockOnRemove}
+        actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }}
         checkboxSelection={false}
       />,
     );
@@ -100,8 +99,7 @@ describe('DataLayersList', () => {
     render(
       <DataLayersList
         data={mockDataLayers}
-        onEdit={mockOnEdit}
-        onRemove={mockOnRemove}
+        actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }}
         checkboxSelection={false}
       />,
     );
@@ -127,8 +125,7 @@ describe('DataLayersList', () => {
     render(
       <DataLayersList
         data={mockDataLayers}
-        onEdit={mockOnEdit}
-        onRemove={mockOnRemove}
+        actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }}
         checkboxSelection={false}
       />,
     );
@@ -141,8 +138,7 @@ describe('DataLayersList', () => {
     render(
       <DataLayersList
         data={mockDataLayers}
-        onEdit={mockOnEdit}
-        onRemove={mockOnRemove}
+        actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }}
         checkboxSelection={false}
       />,
     );
@@ -158,8 +154,7 @@ describe('DataLayersList', () => {
     render(
       <DataLayersList
         data={mockDataLayers}
-        onEdit={mockOnEdit}
-        onRemove={mockOnRemove}
+        actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }}
         checkboxSelection={false}
       />,
     );

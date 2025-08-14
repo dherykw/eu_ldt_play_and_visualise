@@ -14,7 +14,7 @@ import { useBreadcrumb } from '../../context/BreadcrumbContext';
 import { BREADCRUMBS } from '../../config/routes.const';
 import useList from '../../hooks/useList';
 import useMutate from '../../hooks/useMutate';
-import { MapsFormData, MapsModel as DSModel } from '../../models/maps.model';
+import { MapsFormData, MapsModel as DSModel, MapLayer, MapPlot } from '../../models/maps.model';
 import SearchFilter from '../../crud/SearchFilter';
 import DataList from './MapsList';
 import MunMutations from './MapsMutations';
@@ -40,6 +40,8 @@ interface MapGridItem {
   scope?: string;
   style_url?: string;
   imageUrl?: string;
+  layers?: MapLayer[];
+  plots?: MapPlot[];
 }
 
 type DSState = CrudState<DSModel, MapsFormData>;
@@ -193,7 +195,7 @@ const Maps = function MapsComponent(): ReactElement {
     if (newNotif.length > 0) {
       setActiveSnackbars((prevSnackbars) => [
         ...prevSnackbars,
-        ...newNotif.map((snack) => ({ ...snack, id: Date.now().toString() + Math.random() })),
+        ...newNotif.map((snack) => ({ ...snack, id: crypto.randomUUID() })),
       ]);
     }
 
@@ -245,7 +247,7 @@ const Maps = function MapsComponent(): ReactElement {
       latestFormDataRef.current = formData;
       const formUpdateAction: DSAction = { type: CAT.FORM_UPDATE, payload: formData };
       dispatch(formUpdateAction);
-      if (state.current && state.current.id) {
+      if (state.current?.id) {
         const saveEditAction: DSAction = { type: CAT.SAVE_EDIT_REQ };
         dispatch(saveEditAction);
       } else {
@@ -277,7 +279,7 @@ const Maps = function MapsComponent(): ReactElement {
     [dispatch],
   );
 
-  const handleConfirmRemove = useCallback(async (): Promise<void> => {
+  const handleConfirmRemove = useCallback((): void => {
     const action: DSAction = { type: CAT.DELETE_REQ };
     dispatch(action);
   }, [dispatch]);
@@ -315,6 +317,9 @@ const Maps = function MapsComponent(): ReactElement {
       description: item.description,
       scope: item.scope,
       style_url: item.style_url,
+      imageUrl: item.map_image,
+      layers: item.layers,
+      plots: item.plots,
     }));
     return items;
   }, [state.items]);
@@ -372,8 +377,6 @@ const Maps = function MapsComponent(): ReactElement {
       onToggleFilters: handleToggleFilters,
       onFiltersChange: handleFiltersChange,
       onNew: handleNewMaps,
-      onEdit: handleEditMaps,
-      onRemove: handleRemoveMaps,
       onSave: handleSaveMaps,
       onFormChange: handleFormChange,
       onClosePanel: handleCloseMutationPanel,
@@ -381,6 +384,10 @@ const Maps = function MapsComponent(): ReactElement {
       onCancelRemove: handleCancelRemove,
       onToggleView: () => {
         dispatch({ type: CAT.TOGGLE_VIEW });
+      },
+      listActions: {
+        onEdit: handleEditMaps,
+        onRemove: handleRemoveMaps,
       },
     },
     text: {

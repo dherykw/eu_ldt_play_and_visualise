@@ -27,11 +27,11 @@ export interface ToolGroup {
 }
 
 export interface ToolsMenuProps {
-  toolsData: {
+  readonly toolsData: {
     groups: ToolGroup[];
   };
-  anchorEl: null | HTMLElement;
-  handleClose: () => void;
+  readonly anchorEl: null | HTMLElement;
+  readonly handleClose: () => void;
 }
 
 interface OpenGroupsState {
@@ -45,7 +45,7 @@ const groupTitleSx = { fontWeight: 'medium' };
 
 // --- Sub-components ---
 
-function ApplicationLink({ app }: { app: Tool }) {
+function ApplicationLink({ app }: { readonly app: Tool }) {
   return (
     <ListItemButton
       key={app.name}
@@ -96,8 +96,10 @@ function ToolsMenu({ toolsData, anchorEl, handleClose }: ToolsMenuProps) {
       anchorEl={anchorEl}
       open={isMenuOpen}
       onClose={handleClose}
-      MenuListProps={{ 'aria-labelledby': 'tools-button' }}
-      PaperProps={{ style: { minWidth: 280 } }}
+      slotProps={{
+        list: { 'aria-labelledby': 'tools-button' },
+        paper: { style: { minWidth: 280 } },
+      }}
     >
       <List component="nav" sx={{ bgcolor: 'background.paper' }}>
         {sortedGroups.map((group) => {
@@ -108,16 +110,19 @@ function ToolsMenu({ toolsData, anchorEl, handleClose }: ToolsMenuProps) {
           return (
             <React.Fragment key={group.name}>
               <ListItemButton onClick={() => handleGroupClick(group.name)}>
-                <ListItemText primary={group.name} primaryTypographyProps={groupTitleProps} />
+                <ListItemText primary={group.name} slotProps={{ primary: groupTitleProps }} />
                 {hasApplications && (isGroupOpen ? <ExpandLess /> : <ExpandMore />)}
               </ListItemButton>
               <Collapse in={isGroupOpen} timeout="auto" unmountOnExit>
                 <List component="div" disablePadding>
-                  {group.applications
-                    .sort((a, b) => a.order - b.order)
-                    .map((app) => (
+                  {(() => {
+                    const sortedApplications = [...group.applications].sort(
+                      (a, b) => a.order - b.order,
+                    );
+                    return sortedApplications.map((app) => (
                       <ApplicationLink key={app.name} app={app} />
-                    ))}
+                    ));
+                  })()}
                 </List>
               </Collapse>
             </React.Fragment>

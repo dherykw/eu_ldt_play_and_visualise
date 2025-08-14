@@ -39,7 +39,7 @@ export const mapsbarItems: MapsbarItem[] = [
   },
 ];
 
-const Mapsbar = function mapsbar() {
+const Mapsbar = function Mapsbar() {
   const { t } = useTranslation();
   const { user } = useActiveSession();
 

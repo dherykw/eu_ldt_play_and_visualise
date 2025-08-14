@@ -29,17 +29,18 @@ interface PVDataSelectProps<
   TN extends Path<TF> = Path<TF>,
   TOption extends Option = Option,
 > {
-  name: TN;
-  control: Control<TF>;
-  label: string;
-  DOMAIN: string;
-  placeholder?: string;
-  getOptionLabelKey?: Extract<keyof TOption, string>;
-  valueKey?: Extract<keyof TOption, string>;
-  rules?: RegisterOptions<TF, TN>;
-  defaultValue?: (string | number)[] | string | number;
-  width?: number | string;
-  multiple?: boolean;
+  readonly name: TN;
+  readonly control: Control<TF>;
+  readonly label: string;
+  readonly DOMAIN: string;
+  readonly placeholder?: string;
+  readonly getOptionLabelKey?: Extract<keyof TOption, string>;
+  readonly valueKey?: Extract<keyof TOption, string>;
+  readonly rules?: RegisterOptions<TF, TN>;
+  readonly defaultValue?: (string | number)[] | string | number;
+  readonly width?: number | string;
+  readonly multiple?: boolean;
+  readonly noDataMessage?: string;
 }
 
 export default function PVDataSelect<
@@ -57,7 +58,8 @@ export default function PVDataSelect<
   rules,
   defaultValue,
   width,
-  multiple = true, // Default to true for backward compatibility
+  multiple = true,
+  noDataMessage,
 }: PVDataSelectProps<TF, TN, TOption>) {
   const { t } = useTranslation();
   const apiService = useApiService();
@@ -80,30 +82,33 @@ export default function PVDataSelect<
           : (defaultValue as string | number) || '') as PathValue<TF, TN>
       }
       render={({ field, fieldState }) => {
-        const selectedOptions = useMemo(() => {
-          if (multiple) {
-            const valueSet = new Set<string>(
-              (field.value || []).map((val: Option | string | number) => {
-                if (typeof val === 'object' && val !== null && valueKey in val) {
+        let selectedOptions: TOption[] = [];
+        if (multiple) {
+          const valueSet = new Set<string>(
+            (field.value || []).map((val: Option | string | number) => {
+              if (typeof val === 'object' && val !== null) {
+                if (valueKey in val) {
                   return String(val[valueKey]);
                 }
-                return String(val);
-              }),
-            );
-            return options.filter((option) => {
-              const id = String(option[valueKey]);
-              return valueSet.has(id);
-            });
-          }
+                return String(val.id);
+              }
+              return String(val);
+            }),
+          );
+          selectedOptions = options.filter((option) => {
+            const id = String(option[valueKey]);
+            return valueSet.has(id);
+          });
+        } else {
           // Single selection
           const value = String(field.value || '');
-          return options.filter((option) => String(option[valueKey]) === value);
-        }, [options, field.value, valueKey, multiple]);
+          selectedOptions = options.filter((option) => String(option[valueKey]) === value);
+        }
 
         const allSelected = options.length > 0 && selectedOptions.length === options.length;
 
         return (
-          <FormControl sx={{ width }}>
+          <FormControl sx={{ width, mb: 2 }}>
             <Autocomplete
               multiple={multiple}
               options={options}
@@ -119,7 +124,7 @@ export default function PVDataSelect<
                   field.onChange(newIds);
                 } else {
                   // Single selection
-                  field.onChange((newValue as TOption | null)?.[valueKey] || '');
+                  field.onChange((newValue as TOption | null)?.[valueKey] ?? '');
                 }
               }}
               isOptionEqualToValue={(option, value) => {
@@ -127,9 +132,15 @@ export default function PVDataSelect<
                 const isEqual = String(option[valueKey]) === String(value[valueKey]);
                 return isEqual;
               }}
-              noOptionsText={
-                multiple && allSelected ? t('common.allSelected') : t('common.noOptions')
-              }
+              noOptionsText={(() => {
+                if (options.length === 0) {
+                  return noDataMessage ?? t('common.noOptions');
+                }
+                if (multiple && allSelected) {
+                  return t('common.allSelected');
+                }
+                return t('common.noOptions');
+              })()}
               renderInput={(params) => (
                 <TextField
                   // eslint-disable-next-line react/jsx-props-no-spreading
@@ -138,21 +149,23 @@ export default function PVDataSelect<
                   placeholder={placeholder}
                   variant="outlined"
                   error={!!fieldState.error || !!error}
-                  InputProps={{
-                    ...params.InputProps,
-                    endAdornment: (
-                      <>
-                        {loading ? <CircularProgress color="inherit" size={20} /> : null}
-                        {params.InputProps.endAdornment}
-                      </>
-                    ),
+                  slotProps={{
+                    input: {
+                      ...params.InputProps,
+                      endAdornment: (
+                        <>
+                          {loading ? <CircularProgress color="inherit" size={20} /> : null}
+                          {params.InputProps.endAdornment}
+                        </>
+                      ),
+                    },
                   }}
                 />
               )}
               // loadingText="Loading..."
             />
-            {(fieldState.error || error) && (
-              <FormHelperText error>{fieldState.error?.message || error?.message}</FormHelperText>
+            {(fieldState.error ?? error) && (
+              <FormHelperText error>{fieldState.error?.message ?? error?.message}</FormHelperText>
             )}
           </FormControl>
         );
@@ -169,4 +182,5 @@ PVDataSelect.defaultProps = {
   defaultValue: undefined,
   width: '100%',
   multiple: true,
+  noDataMessage: undefined,
 };

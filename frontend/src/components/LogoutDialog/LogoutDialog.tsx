@@ -5,8 +5,8 @@ import { ApiServiceContext } from '../../context/ApiServiceContext';
 import { useAppConfigContext } from '../../context/AppConfigContext';
 
 interface Props {
-  open: boolean;
-  handleClose: () => void;
+  readonly open: boolean;
+  readonly handleClose: () => void;
 }
 
 const LogoutDialog = function LogoutDialog({ open, handleClose }: Props) {
@@ -36,7 +36,9 @@ const LogoutDialog = function LogoutDialog({ open, handleClose }: Props) {
         },
         {
           text: 'Yes, Log out',
-          onClick: handleLogout,
+          onClick: () => {
+            handleLogout();
+          },
           variant: 'contained',
         },
       ]}

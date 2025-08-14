@@ -14,13 +14,14 @@ import { FormComponentRenderProps } from '../../components/Forms/FormManager';
 import PVSelect from '../../components/Forms/PVSelect';
 import { getIdFromObjectOrString } from '../../components/Forms/utils/formUtils';
 import '../../assets/styles/components.scss';
+import { MAX_LENGTH_FIELDS } from '../../config/config.const';
 
 interface DataLayersFormProps {
-  initialData?: Partial<DataLayersFormData>;
-  onSubmit: SubmitHandler<DataLayersFormData>;
-  onCancel: () => void;
-  isLoading: boolean;
-  onChange?: (formData: DataLayersFormData) => void;
+  readonly initialData?: Partial<DataLayersFormData>;
+  readonly onSubmit: SubmitHandler<DataLayersFormData>;
+  readonly onCancel: () => void;
+  readonly isLoading: boolean;
+  readonly onChange?: (formData: DataLayersFormData) => void;
 }
 
 function DataLayersForm({
@@ -53,14 +54,14 @@ function DataLayersForm({
   } = useForm<DataLayersFormData>({
     mode: 'onBlur',
     defaultValues: {
-      name: initialData?.name || '',
+      name: initialData?.name ?? '',
       dataSource: getIdFromObjectOrString(initialData?.dataSource),
       scope: {
-        type: initialData?.scope?.type || 'UNIVERSAL',
+        type: initialData?.scope?.type ?? 'UNIVERSAL',
         municipality: getIdFromObjectOrString(initialData?.scope?.municipality),
       },
-      type: initialData?.type || 'BASE',
-      configuration: initialData?.configuration || {},
+      type: initialData?.type ?? 'BASE',
+      configuration: initialData?.configuration ?? {},
     },
   });
 
@@ -75,14 +76,14 @@ function DataLayersForm({
 
   useEffect(() => {
     reset({
-      name: initialData?.name || '',
+      name: initialData?.name ?? '',
       dataSource: getIdFromObjectOrString(initialData?.dataSource),
       scope: {
-        type: initialData?.scope?.type || 'UNIVERSAL',
+        type: initialData?.scope?.type ?? 'UNIVERSAL',
         municipality: getIdFromObjectOrString(initialData?.scope?.municipality),
       },
-      type: initialData?.type || 'BASE',
-      configuration: initialData?.configuration || {},
+      type: initialData?.type ?? 'BASE',
+      configuration: initialData?.configuration ?? {},
     });
   }, [initialData, reset]);
 
@@ -120,9 +121,16 @@ function DataLayersForm({
                     return t('common.apiError');
                   }
                 },
+                maxLength: {
+                  value: MAX_LENGTH_FIELDS.MEDIUM,
+                  message: t('common.max_length_field', { value: MAX_LENGTH_FIELDS.MEDIUM }),
+                },
               }}
               muiProps={{
-                InputProps: { className: 'input-style' },
+                InputProps: {
+                  className: 'input-style',
+                  inputProps: { maxLength: MAX_LENGTH_FIELDS.MEDIUM + 1 },
+                },
               }}
             />
           </Box>

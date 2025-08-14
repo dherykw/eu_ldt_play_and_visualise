@@ -6,23 +6,23 @@ import { useCallback } from 'react';
 import GenericDataGrid from '../../components/PVDataGrid/PVDataGrid';
 import PVActionsMenu, { createDefaultPVActions } from '../../components/PVDataGrid/PVActionsMenu';
 import { DataSourceModel } from '../../models/datasources.model';
+import { ListActions } from '../../crud/CrudView';
 
 interface DataSourceListProps {
-  data: DataSourceModel[];
-  onEdit: (record: DataSourceModel) => void;
-  onRemove: (record: DataSourceModel) => void;
+  readonly data: DataSourceModel[];
+  readonly actions: ListActions<DataSourceModel>;
 }
 
-function DataSourceList({ data, onEdit, onRemove }: DataSourceListProps) {
+function DataSourceList({ data, actions }: DataSourceListProps) {
   const { t } = useTranslation();
 
   const getActions = useCallback(
     (record: DataSourceModel) => {
-      const editAction = () => onEdit(record);
-      const removeAction = () => onRemove(record);
+      const editAction = () => actions?.onEdit?.(record);
+      const removeAction = () => actions?.onRemove?.(record);
       return createDefaultPVActions(t, editAction, removeAction);
     },
-    [t, onEdit, onRemove],
+    [t, actions],
   );
 
   const columns: GridColDef<DataSourceModel>[] = [
@@ -54,7 +54,6 @@ function DataSourceList({ data, onEdit, onRemove }: DataSourceListProps) {
     <GenericDataGrid
       rows={data}
       columns={columns}
-      pageSize={5}
       checkboxSelection
       disableRowSelectionOnClick
       data-testid="data-list"

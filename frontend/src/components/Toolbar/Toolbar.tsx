@@ -53,7 +53,7 @@ function Toolbar() {
   const handleNotifications = () => {};
 
   const hasToolsData = toolsData && typeof toolsData !== 'boolean';
-  const groups = hasToolsData ? (toolsData as ToolsApiResponse).groups : [];
+  const groups = hasToolsData ? toolsData.groups : [];
   const hasTools = groups.some((g) => g.applications.length > 0);
 
   return (
@@ -106,7 +106,7 @@ function Toolbar() {
         <ToolsMenu
           anchorEl={toolsAnchorEl}
           handleClose={handleToolsMenuClose}
-          toolsData={toolsData as ToolsApiResponse}
+          toolsData={toolsData}
         />
       )}
     </div>

@@ -35,3 +35,7 @@ When(/^I fill required fields for data layer:$/, async ({}, dataLayerTable: Data
 When(/^maps data layer is unavailable$/, async ({page}) => {
     await blockResponses(page, /api\/dataLayers/)
 });
+
+When(/^maps visualisation is unavailable$/, async ({page}) => {
+    await blockResponses(page, /api\/maps/)
+});

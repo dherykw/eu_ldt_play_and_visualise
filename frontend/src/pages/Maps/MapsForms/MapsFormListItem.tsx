@@ -2,18 +2,25 @@ import { Accordion, AccordionSummary, Box, Typography } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
-import MapsFormItem, { MapsFormItemProps } from './MapsFormItem';
+import { FieldArrayWithId } from 'react-hook-form';
+import MapsFormItem from './MapsFormItem';
 import '../../../assets/styles/components.scss';
+import { MapsFormData } from '../../../models/maps.model';
+import { MapError } from '../../../components/Maps/maps.interfaces';
 
+type ItemsType =
+  | FieldArrayWithId<MapsFormData, 'layers', 'rhfId'>[]
+  | FieldArrayWithId<MapsFormData, 'plots', 'id'>[];
 interface MapsFormListItemProps {
-  title: string;
-  titleButton: string;
-  items: MapsFormItemProps[];
-  expanded: boolean;
-  onToggle: () => void;
-  onAdd?: () => void;
-  onMenuClick?: () => void;
-  form?: React.ReactNode;
+  readonly title: string;
+  readonly titleButton: string;
+  readonly items: ItemsType;
+  readonly expanded: boolean;
+  readonly onToggle: () => void;
+  readonly onAdd?: () => void;
+  readonly onMenuClick?: () => void;
+  readonly form?: React.ReactNode;
+  readonly errors: MapError[];
 }
 
 function MapsFormListItem({
@@ -25,97 +32,103 @@ function MapsFormListItem({
   onAdd,
   onMenuClick,
   form,
+  errors,
 }: MapsFormListItemProps): React.ReactElement {
   return (
-    <Accordion
-      className="accordion-style"
-      defaultExpanded
-      expanded={expanded}
-      onChange={() => onToggle()}
-    >
-      <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-        <Box
-          sx={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            width: '100%',
-          }}
-        >
-          <Typography sx={{ alignItems: 'center' }}>{title}</Typography>
-          {expanded && (
-            <Box sx={{ display: 'flex', gap: 1, alignItems: 'center', ml: 'auto' }}>
-              <Box
-                component="div"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onAdd?.();
-                }}
-                sx={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  cursor: 'pointer',
-                  backgroundColor: 'primary.main',
-                  color: 'primary.contrastText',
-                  padding: '2px 8px !important',
-                  minHeight: '28px !important',
-                  minWidth: 'fit-content',
-                  fontSize: '0.72rem',
-                  lineHeight: 1.2,
-                  borderRadius: '8px',
-                  textTransform: 'none',
-                  whiteSpace: 'nowrap',
-                  '&:hover': {
-                    backgroundColor: 'primary.dark',
-                  },
-                }}
-              >
-                <AddIcon sx={{ fontSize: 14, mr: 0.5 }} />
-                {titleButton}
+    <Box data-testid="maps-form-list-item">
+      <Accordion
+        className="accordion-style"
+        defaultExpanded
+        expanded={expanded}
+        onChange={() => onToggle()}
+      >
+        <AccordionSummary expandIcon={<ExpandMoreIcon />}>
+          <Box
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              width: '100%',
+            }}
+          >
+            <Typography sx={{ alignItems: 'center' }}>{title}</Typography>
+            {expanded && (
+              <Box sx={{ display: 'flex', gap: 1, alignItems: 'center', ml: 'auto' }}>
+                <Box
+                  component="div"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onAdd?.();
+                  }}
+                  sx={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    cursor: 'pointer',
+                    backgroundColor: 'primary.main',
+                    color: 'primary.contrastText',
+                    padding: '2px 8px !important',
+                    minHeight: '28px !important',
+                    minWidth: 'fit-content',
+                    fontSize: '0.72rem',
+                    lineHeight: 1.2,
+                    borderRadius: '8px',
+                    textTransform: 'none',
+                    whiteSpace: 'nowrap',
+                    '&:hover': {
+                      backgroundColor: 'primary.dark',
+                    },
+                  }}
+                >
+                  <AddIcon sx={{ fontSize: 14, mr: 0.5 }} />
+                  {titleButton}
+                </Box>
+                <Box
+                  component="div"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onMenuClick?.();
+                  }}
+                  sx={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    cursor: 'pointer',
+                    borderRadius: '50%',
+                    width: 32,
+                    height: 32,
+                    '&:hover': {
+                      backgroundColor: 'action.hover',
+                    },
+                  }}
+                >
+                  <MoreVertIcon sx={{ fontSize: 20 }} />
+                </Box>
               </Box>
-              <Box
-                component="div"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onMenuClick?.();
-                }}
-                sx={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  cursor: 'pointer',
-                  borderRadius: '50%',
-                  width: 32,
-                  height: 32,
-                  '&:hover': {
-                    backgroundColor: 'action.hover',
-                  },
-                }}
-              >
-                <MoreVertIcon sx={{ fontSize: 20 }} />
-              </Box>
-            </Box>
-          )}
+            )}
+          </Box>
+        </AccordionSummary>
+        <Box sx={{ borderRadius: 2, backgroundColor: '#f9f9f9', padding: 1 }}>
+          {form && <Box sx={{ mb: 2 }}>{form}</Box>}
+          <Box>
+            {items.map((item) => {
+              const key = 'rhfId' in item ? item.rhfId : item.id;
+              const itemErrors = errors.filter((error) => error.id === item.id);
+              return (
+                <MapsFormItem
+                  key={key}
+                  name={item.configuration.name}
+                  type={item.configuration.type}
+                  color={item.configuration.color}
+                  visibility={item.configuration.visibility}
+                  errors={itemErrors}
+                />
+              );
+            })}
+          </Box>
         </Box>
-      </AccordionSummary>
-      <Box sx={{ borderRadius: 2, backgroundColor: '#f9f9f9', padding: 1 }}>
-        {form && <Box sx={{ mb: 2 }}>{form}</Box>}
-        <Box>
-          {items.map((item) => (
-            <MapsFormItem
-              key={item.name}
-              name={item.name}
-              type={item.type}
-              color={item.color}
-              onZoom={item.onZoom}
-              onToggleVisibility={item.onToggleVisibility}
-              onMenuClick={item.onMenuClick}
-            />
-          ))}
-        </Box>
-      </Box>
-    </Accordion>
+      </Accordion>
+    </Box>
   );
 }
 

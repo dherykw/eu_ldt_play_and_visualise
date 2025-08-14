@@ -268,11 +268,16 @@ export const getDataLayerData = async (
         .send({ error: 'dataLayerId is required' });
     }
 
-    const { data, features, errors } = await fetchDataLayerData(dataLayerId, {
-      getDataFromDB,
-      getAPIAuthInfo,
-      getDataFromAPI,
-    });
+    const cookieHeader = req.headers.cookie ?? '';
+    const { data, features, errors } = await fetchDataLayerData(
+      dataLayerId,
+      cookieHeader,
+      {
+        getDataFromDB,
+        getAPIAuthInfo,
+        getDataFromAPI,
+      }
+    );
 
     return res
       .status(HTTP_CONSTANTS.HTTP_STATUS_OK)

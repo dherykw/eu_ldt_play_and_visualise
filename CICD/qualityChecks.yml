@@ -168,10 +168,48 @@ jobs:
     displayName: "SBOM File(s) generation"
     steps:
       - script: |
-          npm install --legacy-peer-deps --prefix $(System.DefaultWorkingDirectory)
+          set -e 
+          echo "Installing root dependencies"
+          npm ci || echo "No root dependecies "
+
+          echo "Installing backend..."
+          cd backend && npm ci && cd ..
+
+        
+          echo "Installing frontend..."
+          cd frontend && npm ci && cd ..
+
           npm install @cyclonedx/cdxgen
-          npx cdxgen -r -o SBOM_Tool_1_EU_LDT_Play_and_visualise.json --deep --profile license-compliance --no-validate
+
+          echo "Create SBOM backend..."
+          npx @cyclonedx/cdxgen -o backend-bom.json backend --deep --profile license-compliance
+
+          echo "Create SBOM frontend..."
+          npx @cyclonedx/cdxgen -o frontend-bom.json frontend --deep --profile license-compliance
+
+          echo "Add NEW SBOM..."
+          jq -s '
+            reduce .[] as $item ({}; . * $item | 
+              .components = (.components + $item.components | unique) |
+              .dependencies = (.dependencies + $item.dependencies | unique)
+            )
+          ' backend-bom.json frontend-bom.json > $(System.DefaultWorkingDirectory)/SBOM_Tool_1_EU_LDT_Play_and_visualise.json
+
+          if [ -f "$(System.DefaultWorkingDirectory)/SBOM_Tool_1_EU_LDT_Play_and_visualise.json" ]; then
+            echo "✅ SBOM CREATE:"
+            ls -lh $(System.DefaultWorkingDirectory)/SBOM_Tool_1_EU_LDT_Play_and_visualise.json
+          else
+            echo "❌ ERROR: SBOM_Tool_1_EU_LDT_Play_and_visualise.json DONT CREATE"
+            exit 1
+          fi
+
+          
         displayName: "Generate SBOM"
+
+        #npm install --legacy-peer-deps --prefix $(System.DefaultWorkingDirectory)
+        #npm install @cyclonedx/cdxgen
+        #npx cdxgen -r -o SBOM_Tool_1_EU_LDT_Play_and_visualise.json --deep --profile license-compliance --no-validate
+
       - task: PublishPipelineArtifact@1
         displayName: Publish SBOM
         inputs:

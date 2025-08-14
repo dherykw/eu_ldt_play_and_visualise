@@ -52,7 +52,7 @@ export interface MapsModel {
 }
 
 export interface MapsFormData extends Omit<MapsModel, 'id'> {
-  id?: string;
+  readonly id?: string;
 }
 
 export interface LayerFormData {

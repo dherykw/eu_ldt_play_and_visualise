@@ -6,7 +6,7 @@ import { User } from '../models/user.model';
 import { isAuthenticated, redirectToLogin, refreshTokens } from '../services/auth.service';
 
 const useAuth = () => {
-  const [user, setLocalUser] = useState<User | null>(null);
+  const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
   const { setUser, setExpiredActiveSession } = useActiveSession();
   const { config } = useAppConfigContext();
@@ -31,7 +31,7 @@ const useAuth = () => {
       try {
         const loggedUser = await isAuthenticated(apiService);
         setUser(loggedUser);
-        setLocalUser(loggedUser);
+        setCurrentUser(loggedUser);
 
         intervalId = setInterval(
           async () => {
@@ -66,7 +66,7 @@ const useAuth = () => {
     };
   }, [setUser, setExpiredActiveSession, config, apiService]);
 
-  return { loading, user };
+  return { loading, user: currentUser };
 };
 
 export default useAuth;

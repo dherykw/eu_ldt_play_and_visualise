@@ -79,7 +79,7 @@ describe('fetchDataLayerData', () => {
       errors: [],
     });
 
-    const result = await fetchDataLayerData(dataLayerId, {
+    const result = await fetchDataLayerData(dataLayerId, 'test_cookie_string', {
       getDataFromDB: mockGetDataFromDB,
       getAPIAuthInfo: mockGetAPIAuthInfo,
       getDataFromAPI: mockGetDataFromAPI,
@@ -87,7 +87,8 @@ describe('fetchDataLayerData', () => {
 
     expect(mockGetDataFromDB).toHaveBeenCalledWith(dataLayerId);
     expect(mockGetAPIAuthInfo).toHaveBeenCalledWith(
-      mockDataLayer.datasource.SecurityConfiguration
+      mockDataLayer.datasource.SecurityConfiguration,
+      'test_cookie_string'
     );
     expect(mockGetDataFromAPI).toHaveBeenCalledWith(
       mockDataLayer.datasource.SourceConfiguration.url,
@@ -133,7 +134,7 @@ describe('fetchDataLayerData', () => {
       errors: [],
     });
 
-    const result = await fetchDataLayerData(dataLayerId, {
+    const result = await fetchDataLayerData(dataLayerId, '', {
       getDataFromDB: mockGetDataFromDB,
       getAPIAuthInfo: mockGetAPIAuthInfo,
       getDataFromAPI: mockGetDataFromAPI,
@@ -141,7 +142,8 @@ describe('fetchDataLayerData', () => {
 
     expect(mockGetDataFromDB).toHaveBeenCalledWith(dataLayerId);
     expect(mockGetAPIAuthInfo).toHaveBeenCalledWith(
-      mockDataLayer.datasource.SecurityConfiguration
+      mockDataLayer.datasource.SecurityConfiguration,
+      ''
     );
     expect(mockGetDataFromAPI).toHaveBeenCalledWith(
       mockDataLayer.datasource.SourceConfiguration.url,
@@ -189,7 +191,7 @@ describe('fetchDataLayerData', () => {
       errors: [],
     });
 
-    const result = await fetchDataLayerData(dataLayerId, {
+    const result = await fetchDataLayerData(dataLayerId, '', {
       getDataFromDB: mockGetDataFromDB,
       getAPIAuthInfo: mockGetAPIAuthInfo,
       getDataFromAPI: mockGetDataFromAPI,
@@ -197,7 +199,8 @@ describe('fetchDataLayerData', () => {
 
     expect(mockGetDataFromDB).toHaveBeenCalledWith(dataLayerId);
     expect(mockGetAPIAuthInfo).toHaveBeenCalledWith(
-      mockDataLayer.datasource.SecurityConfiguration
+      mockDataLayer.datasource.SecurityConfiguration,
+      ''
     );
     expect(mockGetDataFromAPI).toHaveBeenCalledWith(
       mockDataLayer.datasource.SourceConfiguration.url,
@@ -245,7 +248,7 @@ describe('fetchDataLayerData', () => {
       errors: [],
     });
 
-    const result = await fetchDataLayerData(dataLayerId, {
+    const result = await fetchDataLayerData(dataLayerId, 'test_cookie_string', {
       getDataFromDB: mockGetDataFromDB,
       getAPIAuthInfo: mockGetAPIAuthInfo,
       getDataFromAPI: mockGetDataFromAPI,
@@ -253,7 +256,8 @@ describe('fetchDataLayerData', () => {
 
     expect(mockGetDataFromDB).toHaveBeenCalledWith(dataLayerId);
     expect(mockGetAPIAuthInfo).toHaveBeenCalledWith(
-      mockDataLayer.datasource.SecurityConfiguration
+      mockDataLayer.datasource.SecurityConfiguration,
+      'test_cookie_string'
     );
     expect(mockGetDataFromAPI).toHaveBeenCalledWith(
       mockDataLayer.datasource.SourceConfiguration.url,
@@ -295,7 +299,7 @@ describe('fetchDataLayerData', () => {
     });
     mockGetDataFromAPI.mockResolvedValue({ data: [], errors: [] });
 
-    const result = await fetchDataLayerData(dataLayerId, {
+    const result = await fetchDataLayerData(dataLayerId, 'test_cookie_string', {
       getDataFromDB: mockGetDataFromDB,
       getAPIAuthInfo: mockGetAPIAuthInfo,
       getDataFromAPI: mockGetDataFromAPI,
@@ -303,7 +307,8 @@ describe('fetchDataLayerData', () => {
 
     expect(mockGetDataFromDB).toHaveBeenCalledWith(dataLayerId);
     expect(mockGetAPIAuthInfo).toHaveBeenCalledWith(
-      mockDataLayer.datasource.SecurityConfiguration
+      mockDataLayer.datasource.SecurityConfiguration,
+      'test_cookie_string'
     );
     expect(mockGetDataFromAPI).toHaveBeenCalledWith(
       mockDataLayer.datasource.SourceConfiguration.url,
@@ -319,7 +324,7 @@ describe('fetchDataLayerData', () => {
     const dbError = new Error('DB connection failed');
     mockGetDataFromDB.mockResolvedValue({ dataLayer: null, error: dbError });
 
-    const result = await fetchDataLayerData(dataLayerId, {
+    const result = await fetchDataLayerData(dataLayerId, '', {
       getDataFromDB: mockGetDataFromDB,
       getAPIAuthInfo: mockGetAPIAuthInfo,
       getDataFromAPI: mockGetDataFromAPI,
@@ -345,7 +350,7 @@ describe('fetchDataLayerData', () => {
       error: null,
     });
 
-    const result = await fetchDataLayerData(dataLayerId, {
+    const result = await fetchDataLayerData(dataLayerId, '', {
       getDataFromDB: mockGetDataFromDB,
       getAPIAuthInfo: mockGetAPIAuthInfo,
       getDataFromAPI: mockGetDataFromAPI,
@@ -389,7 +394,7 @@ describe('fetchDataLayerData', () => {
       errors: [],
     });
 
-    const result = await fetchDataLayerData(dataLayerId, {
+    const result = await fetchDataLayerData(dataLayerId, 'test_cookie_string', {
       getDataFromDB: mockGetDataFromDB,
       getAPIAuthInfo: mockGetAPIAuthInfo,
       getDataFromAPI: mockGetDataFromAPI,
@@ -397,7 +402,8 @@ describe('fetchDataLayerData', () => {
 
     expect(mockGetDataFromDB).toHaveBeenCalledWith(dataLayerId);
     expect(mockGetAPIAuthInfo).toHaveBeenCalledWith(
-      mockDataLayer.datasource.SecurityConfiguration
+      mockDataLayer.datasource.SecurityConfiguration,
+      'test_cookie_string'
     );
     expect(result.data).toEqual({ features: [], type: 'FeatureCollection' });
     expect(result.features).toEqual([]);
@@ -432,7 +438,7 @@ describe('fetchDataLayerData', () => {
       errors: ['API call failed'],
     });
 
-    const result = await fetchDataLayerData(dataLayerId, {
+    const result = await fetchDataLayerData(dataLayerId, 'test_cookie_string', {
       getDataFromDB: mockGetDataFromDB,
       getAPIAuthInfo: mockGetAPIAuthInfo,
       getDataFromAPI: mockGetDataFromAPI,
@@ -440,7 +446,8 @@ describe('fetchDataLayerData', () => {
 
     expect(mockGetDataFromDB).toHaveBeenCalledWith(dataLayerId);
     expect(mockGetAPIAuthInfo).toHaveBeenCalledWith(
-      mockDataLayer.datasource.SecurityConfiguration
+      mockDataLayer.datasource.SecurityConfiguration,
+      'test_cookie_string'
     );
     expect(mockGetDataFromAPI).toHaveBeenCalledWith(
       mockDataLayer.datasource.SourceConfiguration.url,
@@ -456,7 +463,7 @@ describe('fetchDataLayerData', () => {
     const unexpectedError = new Error('Something went wrong');
     mockGetDataFromDB.mockRejectedValue(unexpectedError); // Simulate an unexpected error
 
-    const result = await fetchDataLayerData(dataLayerId, {
+    const result = await fetchDataLayerData(dataLayerId, '', {
       getDataFromDB: mockGetDataFromDB,
       getAPIAuthInfo: mockGetAPIAuthInfo,
       getDataFromAPI: mockGetDataFromAPI,
@@ -498,7 +505,7 @@ describe('fetchDataLayerData', () => {
     });
     mockGetDataFromAPI.mockResolvedValue({ data: mockJsonArray, errors: [] });
 
-    const result = await fetchDataLayerData(dataLayerId, {
+    const result = await fetchDataLayerData(dataLayerId, 'test_cookie_string', {
       getDataFromDB: mockGetDataFromDB,
       getAPIAuthInfo: mockGetAPIAuthInfo,
       getDataFromAPI: mockGetDataFromAPI,

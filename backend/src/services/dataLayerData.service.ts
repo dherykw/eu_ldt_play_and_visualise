@@ -32,7 +32,8 @@ export type IGetDataFromDB = (
 ) => Promise<GetDataFromDBResult>;
 
 export type IGetAPIAuthInfo = (
-  securityConfig: SecurityConfiguration
+  securityConfig: SecurityConfiguration,
+  cookieHeader: string
 ) => Promise<GetAPIAuthInfoResult>;
 
 export type IGetDataFromAPI = (
@@ -42,7 +43,8 @@ export type IGetDataFromAPI = (
 ) => Promise<GetDataFromAPIResult>;
 
 export async function getAPIAuthInfo(
-  securityConfig: SecurityConfiguration
+  securityConfig: SecurityConfiguration,
+  cookieHeader: string
 ): Promise<GetAPIAuthInfoResult> {
   const errors: string[] = [];
   let headers: Record<string, string> = {};
@@ -50,28 +52,13 @@ export async function getAPIAuthInfo(
   try {
     switch (securityConfig.security_type_id) {
       case SecurityType.EU_LDT_IDENTITY_MANAGEMENT:
-        if (
-          !process.env.OAUTH2_BASE_URL ||
-          !process.env.OAUTH2_CLIENT_ID ||
-          !process.env.OAUTH2_CLIENT_SECRET
-        ) {
+        if (!cookieHeader) {
           errors.push(
-            'Missing environment variables for EU_LDT_IDENTITY_MANAGEMENT authentication.'
+            'Missing cookieHeader for EU_LDT_IDENTITY_MANAGEMENT authentication.'
           );
           break;
         }
-        try {
-          const token = await BaseAuthProvider.getClientCredentialsToken(
-            process.env.OAUTH2_BASE_URL,
-            process.env.OAUTH2_CLIENT_ID,
-            process.env.OAUTH2_CLIENT_SECRET
-          );
-          headers = { Authorization: `Bearer ${token}` };
-        } catch (error: any) {
-          errors.push(
-            `Failed to obtain token for EU_LDT_IDENTITY_MANAGEMENT: ${error.message}`
-          );
-        }
+        headers = { Cookie: cookieHeader };
         break;
 
       case SecurityType.EXTERNAL_OAUTH2:
@@ -224,6 +211,7 @@ export async function getDataFromAPI(
 
 export const fetchDataLayerData = async (
   dataLayerId: string,
+  cookieHeader: string,
   dependencies: {
     getDataFromDB: IGetDataFromDB;
     getAPIAuthInfo: IGetAPIAuthInfo;
@@ -260,7 +248,8 @@ export const fetchDataLayerData = async (
 
     const { headers: authHeaders, errors: authErrors } =
       await getAPIAuthInfoImpl(
-        dataLayerWithConfigs.datasource.SecurityConfiguration
+        dataLayerWithConfigs.datasource.SecurityConfiguration,
+        cookieHeader
       );
     allErrors.push(...authErrors);
 

@@ -223,54 +223,31 @@ describe('getAPIAuthInfo', () => {
   });
 
   it('should return provided headers for SecurityType.OTHER', async () => {
-    const result = await getAPIAuthInfo(mockSecurityConfigOther);
+    const result = await getAPIAuthInfo(mockSecurityConfigOther, '');
     expect(result.headers).toEqual({ 'x-api-key': 'test-key' });
     expect(result.errors).toEqual([]);
   });
 
   it('should return empty headers and no errors for SecurityType.OTHER if no headers are provided', async () => {
     const configWithoutHeaders = { security_type_id: SecurityType.OTHER };
-    const result = await getAPIAuthInfo(configWithoutHeaders);
+    const result = await getAPIAuthInfo(configWithoutHeaders, '');
     expect(result.headers).toEqual({});
     expect(result.errors).toEqual([]);
   });
 
-  it('should obtain token for SecurityType.EU_LDT_IDENTITY_MANAGEMENT', async () => {
-    (BaseAuthProvider.getClientCredentialsToken as Mock).mockResolvedValue(
-      'eu-ldt-token'
-    );
+  it('should set Cookie header for SecurityType.EU_LDT_IDENTITY_MANAGEMENT', async () => {
+    const mockCookie = 'test_cookie_string';
+    const result = await getAPIAuthInfo(mockSecurityConfigEuLdt, mockCookie);
 
-    const result = await getAPIAuthInfo(mockSecurityConfigEuLdt);
-
-    expect(BaseAuthProvider.getClientCredentialsToken).toHaveBeenCalledWith(
-      'http://eu-ldt-auth.com',
-      'eu-ldt-client',
-      'eu-ldt-secret'
-    );
-    expect(result.headers).toEqual({ Authorization: 'Bearer eu-ldt-token' });
+    expect(result.headers).toEqual({ Cookie: mockCookie });
     expect(result.errors).toEqual([]);
   });
 
-  it('should return error for SecurityType.EU_LDT_IDENTITY_MANAGEMENT if environment variables are missing', async () => {
-    delete process.env.OAUTH2_BASE_URL;
-    const result = await getAPIAuthInfo(mockSecurityConfigEuLdt);
+  it('should return error for SecurityType.EU_LDT_IDENTITY_MANAGEMENT if cookieHeader is missing', async () => {
+    const result = await getAPIAuthInfo(mockSecurityConfigEuLdt, '');
     expect(result.headers).toEqual({});
     expect(result.errors).toContain(
-      'Missing environment variables for EU_LDT_IDENTITY_MANAGEMENT authentication.'
-    );
-  });
-
-  it('should return error for SecurityType.EU_LDT_IDENTITY_MANAGEMENT if token retrieval fails', async () => {
-    const errorMessage = 'Auth server unreachable';
-    (BaseAuthProvider.getClientCredentialsToken as Mock).mockRejectedValue(
-      new Error(errorMessage)
-    );
-
-    const result = await getAPIAuthInfo(mockSecurityConfigEuLdt);
-
-    expect(result.headers).toEqual({});
-    expect(result.errors).toContain(
-      `Failed to obtain token for EU_LDT_IDENTITY_MANAGEMENT: ${errorMessage}`
+      'Missing cookieHeader for EU_LDT_IDENTITY_MANAGEMENT authentication.'
     );
   });
 
@@ -279,7 +256,7 @@ describe('getAPIAuthInfo', () => {
       'external-token'
     );
 
-    const result = await getAPIAuthInfo(mockSecurityConfigExternalOauth2);
+    const result = await getAPIAuthInfo(mockSecurityConfigExternalOauth2, '');
 
     expect(BaseAuthProvider.getClientCredentialsToken).toHaveBeenCalledWith(
       'http://external-oauth.com',
@@ -296,7 +273,7 @@ describe('getAPIAuthInfo', () => {
       client_id: 'external-client',
       client_secret: 'external-secret',
     };
-    const result = await getAPIAuthInfo(configMissingAuthServer);
+    const result = await getAPIAuthInfo(configMissingAuthServer, '');
     expect(result.headers).toEqual({});
     expect(result.errors).toContain(
       'Missing authServer, clientId, or clientSecret for EXTERNAL_OAUTH2 authentication.'
@@ -309,7 +286,7 @@ describe('getAPIAuthInfo', () => {
       new Error(errorMessage)
     );
 
-    const result = await getAPIAuthInfo(mockSecurityConfigExternalOauth2);
+    const result = await getAPIAuthInfo(mockSecurityConfigExternalOauth2, '');
 
     expect(result.headers).toEqual({});
     expect(result.errors).toContain(
@@ -321,7 +298,7 @@ describe('getAPIAuthInfo', () => {
     const unsupportedConfig = {
       security_type_id: 'UNSUPPORTED_TYPE' as SecurityType,
     };
-    const result = await getAPIAuthInfo(unsupportedConfig);
+    const result = await getAPIAuthInfo(unsupportedConfig, '');
     expect(result.headers).toEqual({});
     expect(result.errors).toContain(
       'Unsupported security type: UNSUPPORTED_TYPE'

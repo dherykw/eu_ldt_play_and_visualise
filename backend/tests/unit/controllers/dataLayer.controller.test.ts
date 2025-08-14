@@ -1346,6 +1346,7 @@ describe('getDataLayerData', () => {
     const dataLayerId = 'test-id-123';
     const mockRequest: FastifyRequest<{ Params: DataLayerParams }> = {
       params: { dataLayerId },
+      headers: { cookie: 'test_cookie_string' },
     } as any;
     const mockReply = {
       status: vi.fn().mockReturnThis(),
@@ -1361,11 +1362,15 @@ describe('getDataLayerData', () => {
 
     await getDataLayerData(mockRequest, mockReply);
 
-    expect(fetchDataLayerData).toHaveBeenCalledWith(dataLayerId, {
-      getDataFromDB,
-      getAPIAuthInfo,
-      getDataFromAPI,
-    });
+    expect(fetchDataLayerData).toHaveBeenCalledWith(
+      dataLayerId,
+      mockRequest.headers.cookie ?? '',
+      {
+        getDataFromDB,
+        getAPIAuthInfo,
+        getDataFromAPI,
+      }
+    );
     expect(mockReply.status).toHaveBeenCalledWith(200);
     expect(mockReply.send).toHaveBeenCalledWith(mockFetchedData);
   });
@@ -1392,6 +1397,7 @@ describe('getDataLayerData', () => {
     const dataLayerId = 'test-id-123';
     const mockRequest: FastifyRequest<{ Params: DataLayerParams }> = {
       params: { dataLayerId },
+      headers: { cookie: 'test_cookie_string' },
     } as any;
     const mockReply = {
       status: vi.fn().mockReturnThis(),
@@ -1404,11 +1410,15 @@ describe('getDataLayerData', () => {
 
     await getDataLayerData(mockRequest, mockReply);
 
-    expect(fetchDataLayerData).toHaveBeenCalledWith(dataLayerId, {
-      getDataFromDB,
-      getAPIAuthInfo,
-      getDataFromAPI,
-    });
+    expect(fetchDataLayerData).toHaveBeenCalledWith(
+      dataLayerId,
+      mockRequest.headers.cookie ?? '',
+      {
+        getDataFromDB,
+        getAPIAuthInfo,
+        getDataFromAPI,
+      }
+    );
     expect(mockReply.status).toHaveBeenCalledWith(400);
     expect(mockReply.send).toHaveBeenCalledWith({
       error: 'Error retrieving data layer data',

@@ -116,10 +116,16 @@ export async function createMapService(body: MapBody, userId: string) {
         {
           model: DataLayer,
           as: 'DataLayers',
+          through: {
+            attributes: ['configuration'],
+          },
         },
         {
           model: Plot,
           as: 'Plots',
+          through: {
+            attributes: ['configuration'],
+          },
         },
       ],
       transaction,
@@ -146,11 +152,9 @@ export async function getMapByIdService(mapId: string) {
       {
         model: DataLayer,
         as: 'DataLayers',
-        through: {
-          attributes: ['configuration'],
-        },
+        through: { attributes: ['configuration'] },
       },
-      { model: Plot, as: 'Plots' },
+      { model: Plot, as: 'Plots', through: { attributes: ['configuration'] } },
     ],
   })) as MapWithDataLayerPlot;
 
@@ -170,11 +174,9 @@ export async function listMapsService(filters: any) {
       {
         model: DataLayer,
         as: 'DataLayers',
-        through: {
-          attributes: ['configuration'],
-        },
+        through: { attributes: ['configuration'] },
       },
-      { model: Plot, as: 'Plots' },
+      { model: Plot, as: 'Plots', through: { attributes: ['configuration'] } },
     ],
   })) as MapWithDataLayerPlot[];
 

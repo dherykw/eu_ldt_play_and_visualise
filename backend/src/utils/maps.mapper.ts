@@ -14,22 +14,24 @@ export interface MapResponse {
 
 export function toMapResponse(map: any): MapResponse {
   const datalayers: DataLayePlotMap[] = (map.dataValues.DataLayers ?? []).map(
-    (dl: any) => {
-      const configuration =
-        dl.dataValues.map_datalayer?.dataValues?.configuration;
-      return {
-        id: dl.dataValues.id,
-        name: dl.dataValues.name,
-        configuration: (configuration as { [key: string]: string }) || {},
-      };
-    }
+    (dl: any) => ({
+      id: dl.dataValues.id,
+      configuration:
+        dl.dataValues.map_datalayer?.dataValues?.configuration ??
+        dl.dataValues.map_datalayer?.configuration ??
+        dl.dataValues.configuration ??
+        {},
+    })
   );
 
   const plots: DataLayePlotMap[] = (map.dataValues.Plots ?? []).map(
     (plot: any) => ({
       id: plot.dataValues.id,
-      name: plot.dataValues.name,
-      configuration: plot.dataValues.configuration as { [key: string]: string },
+      configuration:
+        plot.dataValues.map_plot?.dataValues?.configuration ??
+        plot.dataValues.map_plot?.configuration ??
+        plot.dataValues.configuration ??
+        {},
     })
   );
 

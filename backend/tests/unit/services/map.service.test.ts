@@ -238,14 +238,12 @@ describe('map.service', () => {
         layers: [
           {
             id: 'lay1',
-            name: 'layer1',
             configuration: {},
           },
         ],
         plots: [
           {
             id: 'plot1',
-            name: 'plot',
             configuration: {},
           },
         ],
@@ -312,7 +310,11 @@ describe('map.service', () => {
             as: 'DataLayers',
             through: { attributes: ['configuration'] },
           },
-          { model: Plot, as: 'Plots' },
+          {
+            model: Plot,
+            as: 'Plots',
+            through: { attributes: ['configuration'] },
+          },
         ],
       });
       expect(result).toEqual([
@@ -327,14 +329,12 @@ describe('map.service', () => {
           layers: [
             {
               id: 'lay1',
-              name: 'layer1',
               configuration: {},
             },
           ],
           plots: [
             {
               id: 'plot1',
-              name: 'plot',
               configuration: {},
             },
           ],
@@ -400,7 +400,11 @@ describe('map.service', () => {
               as: 'DataLayers',
               through: { attributes: ['configuration'] },
             },
-            { model: Plot, as: 'Plots' },
+            {
+              model: Plot,
+              as: 'Plots',
+              through: { attributes: ['configuration'] },
+            },
           ],
         }
       );
@@ -415,14 +419,12 @@ describe('map.service', () => {
         layers: [
           {
             id: 'lay1',
-            name: 'layer1',
             configuration: {},
           },
         ],
         plots: [
           {
             id: 'plot1',
-            name: 'plot',
             configuration: {},
           },
         ],

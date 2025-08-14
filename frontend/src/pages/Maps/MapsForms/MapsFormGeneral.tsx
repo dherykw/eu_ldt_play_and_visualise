@@ -80,7 +80,7 @@ export function MapsFormGeneralAdapter({
   layers,
   plots,
   mapErrors,
-}: FormMapComponentRenderProps<MapsFormData>): React.ReactElement {
+}: Readonly<FormMapComponentRenderProps<MapsFormData>>): React.ReactElement {
   return (
     <MapsFormGeneral
       control={control}

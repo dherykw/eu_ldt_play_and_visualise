@@ -77,22 +77,22 @@ describe('MapsFormItem', () => {
     expect(() => render(<MapsFormItem name="Test Item" errors={[]} />)).not.toThrow();
   });
 
-  it('should display errors when provided', () => {
+  it('should display first error when provided', () => {
     const errors = [
       {
-        id: 'error1',
+        id: 'id_1',
         type: 'layer' as const,
         error: new CustomError('Layer error 1 message', 'LAYER_ERROR_CODE_1'),
       },
       {
-        id: 'error2',
+        id: 'id_2',
         type: 'layer' as const,
         error: new CustomError('Layer error 2 message', 'LAYER_ERROR_CODE_2'),
       },
     ];
     render(<MapsFormItem name="Test Item" errors={errors} />);
     expect(screen.getByText('Layer error 1 message')).toBeInTheDocument();
-    expect(screen.getByText('Layer error 2 message')).toBeInTheDocument();
+    expect(screen.queryByText('Layer error 2 message')).not.toBeInTheDocument();
   });
 
   it('should not display errors when errors array is empty', () => {

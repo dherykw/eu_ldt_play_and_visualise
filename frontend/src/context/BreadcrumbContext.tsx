@@ -18,11 +18,11 @@ export function BreadcrumbProvider({
   children,
   initialBreadcrumbs = [],
 }: BreadcrumbProviderProps): JSX.Element {
-  const [breadcrumbs, setBreadcrumbsState] = useState<Crumb[]>(initialBreadcrumbs);
+  const [breadcrumbs, setBreadcrumbs] = useState<Crumb[]>(initialBreadcrumbs);
 
   const value: BreadcrumbContextType = useMemo(
-    () => ({ breadcrumbs, setBreadcrumbs: setBreadcrumbsState }),
-    [breadcrumbs, setBreadcrumbsState],
+    () => ({ breadcrumbs, setBreadcrumbs }),
+    [breadcrumbs, setBreadcrumbs],
   );
 
   return <BreadcrumbContext.Provider value={value}>{children}</BreadcrumbContext.Provider>;

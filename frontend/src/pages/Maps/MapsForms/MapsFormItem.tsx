@@ -89,11 +89,9 @@ function MapsFormItem({
           sx={{ marginLeft: 2, color: 'error.main', paddingBottom: 1 }}
           data-testid="maps-form-item-errors"
         >
-          {errors.map((error) => (
-            <Typography key={`${error.type}-${error.id}`} variant="caption" display="block">
-              {error.error.message}
-            </Typography>
-          ))}
+          <Typography key={`${errors[0].type}-${errors[0].id}`} variant="caption" display="block">
+            {errors[0].error.message}
+          </Typography>
         </Box>
       )}
     </Box>

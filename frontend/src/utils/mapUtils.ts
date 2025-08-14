@@ -1,7 +1,7 @@
 import { LayerProps } from 'react-map-gl/maplibre';
 import { LayerConfig } from '../components/Maps/maps.interfaces';
 
-export const LAYER_TYPES = ['fill', 'line', 'symbol', 'circle']; // , 'raster', 'background'];
+export const LAYER_TYPES = ['fill', 'line', 'circle']; // , 'symbol', 'raster', 'background'];
 
 const DEFAULT_OPACITY = 1;
 const DEFAULT_COLOR = '#000000';

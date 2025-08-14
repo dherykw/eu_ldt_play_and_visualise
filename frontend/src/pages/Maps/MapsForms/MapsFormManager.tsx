@@ -23,17 +23,17 @@ export interface FormComponentRenderProps<TData> {
 }
 
 export interface FormMapComponentRenderProps<TData extends FieldValues> {
-  control: Control<TData>;
-  validateName: (value: string) => Promise<boolean | string>;
-  expandedSections: Record<string, boolean>;
-  onToggleSection: (section: string) => void;
-  onAddLayer: () => void;
-  onAddPlot: () => void;
-  layerForm?: React.ReactNode;
-  plotForm?: React.ReactNode;
-  layers: FieldArrayWithId<MapsFormData, 'layers', 'rhfId'>[];
-  plots: FieldArrayWithId<MapsFormData, 'plots', 'id'>[];
-  mapErrors: MapError[];
+  readonly control: Control<TData>;
+  readonly validateName: (value: string) => Promise<boolean | string>;
+  readonly expandedSections: Record<string, boolean>;
+  readonly onToggleSection: (section: string) => void;
+  readonly onAddLayer: () => void;
+  readonly onAddPlot: () => void;
+  readonly layerForm?: React.ReactNode;
+  readonly plotForm?: React.ReactNode;
+  readonly layers: FieldArrayWithId<MapsFormData, 'layers', 'rhfId'>[];
+  readonly plots: FieldArrayWithId<MapsFormData, 'plots', 'id'>[];
+  readonly mapErrors: MapError[];
 }
 
 function MapsFormManager<TData, TInitData = Partial<TData>>({

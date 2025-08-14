@@ -9,7 +9,7 @@ interface Props {
   readonly apiBaseUrl: string;
 }
 
-const ErrorPage = function errorPage({ code, apiBaseUrl }: Props) {
+const ErrorPage = function ErrorPage({ code, apiBaseUrl }: Props) {
   const { t } = useTranslation();
 
   const handleClick = async () => {

@@ -74,6 +74,11 @@ jobs:
     dependsOn: LintAndUnit
     displayName: "Sonarqube Analysis"
     steps:
+    #-----------New Version SonarQube to apply to download Repository
+      - checkout: self
+        fetchDepth: 0
+        displayName: "Checkout Git repository (full history)"
+    #---------------------------------------------------------------------
       - task: UseNode@1
         inputs:
           version: "22.14"

@@ -1,7 +1,8 @@
 @TS12523 @TP12510 @mode:serial
 Feature: [P&V-USE02] User logout
 
-  Scenario Outline: @TC12526 P&V-USE02-FTC01 - The system successful logout
+  @TC12526
+  Scenario Outline: P&V-USE02-FTC01 - The system successful logout
     Given I open home page
     And I fill credentials for "<userType>" User and Login
     When I open user menu

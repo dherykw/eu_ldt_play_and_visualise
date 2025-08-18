@@ -13,27 +13,16 @@ Feature: [P&V-MAP01] Create and configure a new map (ID: 12716)
   @TC12717 @axe
   Scenario: P&V-MAP01-FTC01 - (AA) The system successfully creates a new map
     When I fill maps visualisation form with:
-      | Name  | Description | Scope Type | Map Style Information | Layers | Plots |
-      | FTC01 | test        | Private    | Liberty               | xxx    | xxx   |
+      | Name  | Description | Scope Type | Map Style Information |
+      | FTC01 | test        | Private    | Liberty               |
     And I click "Save" button
     Then "A new map has been added" message is displayed
-
-
-  @TC12717 @skip
-    #TODO add layers information is not implemented
-  Scenario: P&V-MAP01-FTC02 - The system displays an error when attempting to create a new map without selecting a base layer
-    When I fill maps visualisation form with:
-      | Name  | Description | Scope Type | Map Style Information | Layers | Plots |
-      | FTC02 | test        | Private    | Liberty               |        | xxx   |
-    And I click "Save" button
-    Then "A new map has been added" message is displayed
-
 
   @TC12719
   Scenario Outline: P&V-MAP01-FTC03 - The system displays a validation error when attempting to create a map with missing required fields
     When I fill maps visualisation form with:
-      | Name   | Description   | Scope Type   | Map Style Information   | Layers | Plots |
-      | <Name> | <Description> | <Scope Type> | <Map Style Information> | Layers | Plots |
+      | Name   | Description   | Scope Type   | Map Style Information   |
+      | <Name> | <Description> | <Scope Type> | <Map Style Information> |
     And I click "Save" button
     Then error message "This field is required" appear for required field
 

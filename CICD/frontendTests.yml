@@ -51,5 +51,6 @@ jobs:
           testResultsFiles: '**/junit-*.xml'
           mergeTestResults: true
           failTaskOnFailedTests: true
+          testCaseIdRegex: '@TC(\d+)'
           testRunTitle: 'Acceptance Tests - $(BROWSER)'
         displayName: 'Publish Test Results - $(BROWSER)'

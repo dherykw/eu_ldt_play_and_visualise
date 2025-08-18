@@ -2,11 +2,16 @@
 Feature: [P&V-USE01] User login
 
   @TC12524 @contract
-  Scenario: P&V-USE01-FTC01 - The system successful logins with valid credentials
+  Scenario Outline: P&V-USE01-FTC01 - The system successful logins with valid credentials
     Given I open home page
-    When I fill credentials for "tool1_admin" User and Login
+    When I fill credentials for "<userType>" User and Login
     Then I see in title "Play & Visualise"
     Then the home page is opened
+
+    Examples:
+      | userType         |
+      | tool1_admin      |
+      | tool1_technician |
 
   @TC12527
   Scenario: P&V-USE01-FTC02 - The system displays an error when the login fails with invalid credentials

@@ -30,7 +30,7 @@ When("I click {string} button", async ({}, name: string) => {
 Then("{string} message is( not) displayed", async ({page, $tags, $step, browser}, message: string) => {
     if ($step.title.includes("not")) {
         let retry = 0
-        while (!await commonPage.alertDialog.isVisible() || retry > 5) {
+        while (!await commonPage.alertDialog.isVisible() && retry < 5) {
             await page.waitForTimeout(1000)
             retry++
         }

@@ -36,6 +36,7 @@ Feature: [P&V-MAP03] Add an additional data layer to a map (ID: 12731)
     And I click "OK" button
     And I click "Save" button
     Then "A new map has been added" message is displayed
+    And verify if "LAY_01" map contain image
 
   @TC12733 @tech
   Scenario Outline: P&V-MAP01-FTC02 - The system displays an error when attempting to create a new map without selecting a base layer or else required fields

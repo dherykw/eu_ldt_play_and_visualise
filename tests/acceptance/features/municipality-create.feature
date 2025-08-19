@@ -20,10 +20,10 @@ Feature: [P&V-MUN01] Create and configure a new municipality
   Scenario: P&V-MUN01-FTC01 - (AA) The system successfully creates a new municipality with valid data
     When I click "New Municipality" button
     Then a form to add a new municipality is displayed
-    When I fill required fields for municipality "AT_Mun"
+    When I fill required fields for municipality "AT_Mun-FTC01"
     And I click "Save" button
     Then "A new Municipality has been added" message is displayed
-    And new "AT_Mun" municipality is displayed in list
+    And new "AT_Mun-FTC01" municipality is displayed in list
 
   @preconditions
   Scenario: Create municipality for P&V-MUN02 & P&V-MUN03 tests
@@ -100,7 +100,11 @@ Feature: [P&V-MUN01] Create and configure a new municipality
   Scenario: P&V-MUN01-FTC06 - The system does not allow creating a municipality with an already existing name
     When I click "New Municipality" button
     Then a form to add a new municipality is displayed
-    When I fill required fields for municipality "AT_Mun"
+    When I fill required fields for municipality "AT_duplicate"
+    And I click "Save" button
+    When I click "New Municipality" button
+    Then a form to add a new municipality is displayed
+    When I fill required fields for municipality "AT_duplicate"
     Then error message "Municipality name already exists" appear for field
 
 

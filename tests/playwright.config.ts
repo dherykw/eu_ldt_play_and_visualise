@@ -20,8 +20,10 @@ const testDir = defineBddConfig({
 });
 
 export default defineConfig({
+    timeout: 60000,
     testDir,
     /* Run tests in files in parallel */
+    snapshotPathTemplate: 'acceptance/data/__screenshots__/{testName}{ext}',
     fullyParallel: true,
     /* Fail the build on CI if you accidentally left test.only in the source code. */
     forbidOnly: !!process.env.CI,

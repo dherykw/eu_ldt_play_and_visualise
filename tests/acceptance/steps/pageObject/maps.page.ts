@@ -9,7 +9,7 @@ export class MapsPage extends CommonPage {
     private mapItemLocator: (name: string) => Locator;
     private moreButtonInMap: (name: string) => Locator;
     private addLayerToMapButton: Locator;
-    private mapItemsListLocator:Locator;
+    private mapItemsListLocator: Locator;
 
     constructor(page: Page) {
         super(page);
@@ -120,13 +120,13 @@ export class MapsPage extends CommonPage {
                 }
             }
             if (layerData['Type'] !== undefined) {
-                await this.page.getByRole('combobox', {name: 'Type', exact: true }).click();
+                await this.page.getByRole('combobox', {name: 'Type', exact: true}).click();
                 if (layerData['Type'] === '') {
                     if (await this.clearButton('Type').isVisible()) {
                         await this.clearButton('Type').click();
                     }
                 } else {
-                    await this.page.getByRole('combobox', {name: 'Type', exact: true }).fill(layerData['Type']);
+                    await this.page.getByRole('combobox', {name: 'Type', exact: true}).fill(layerData['Type']);
                     await this.page.getByRole('option', {name: layerData['Type'], exact: true}).click();
                 }
 
@@ -136,5 +136,10 @@ export class MapsPage extends CommonPage {
             }
             if (layerData.Opacity !== undefined) await this.mapItemsListLocator.getByRole('spinbutton', {name: 'Opacity'}).fill(layerData.Opacity);
         }
+    }
+
+    async visualCheckMapImage(name: string,) {
+        await this.page.waitForTimeout(1000);
+        await expect(this.page.getByRole('img', {name: "Map for " + name, exact: true})).toHaveScreenshot({ maxDiffPixels: 50 });
     }
 }

@@ -23,7 +23,7 @@ export default defineConfig({
     timeout: 60000,
     testDir,
     /* Run tests in files in parallel */
-    snapshotPathTemplate: 'acceptance/data/__screenshots__/{testName}{ext}',
+    snapshotPathTemplate: 'acceptance/data/__screenshots__{/projectName}/{testName}{ext}',
     fullyParallel: true,
     /* Fail the build on CI if you accidentally left test.only in the source code. */
     forbidOnly: !!process.env.CI,
@@ -42,7 +42,7 @@ export default defineConfig({
     ] : [
         ["html", {
             outputFolder: `${__dirname}/reports/acceptance/${browser}/html/acceptance-report.html`,
-            open: "on-failure"
+            open: "never"
         }],
         cucumberReporter("json", {
             outputFile: `${__dirname}/reports/acceptance/${browser}/json/acceptance-report-${browser}-${device}.json`

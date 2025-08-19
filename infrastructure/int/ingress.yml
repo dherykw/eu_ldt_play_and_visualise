@@ -10,6 +10,12 @@ metadata:
     nginx.ingress.kubernetes.io/rewrite-target: /api/$2
     nginx.ingress.kubernetes.io/proxy-connect-timeout: "300"
     nginx.ingress.kubernetes.io/proxy-read-timeout: "60"
+    nginx.ingress.kubernetes.io/location-snippet: |
+      if ($request_uri ~* "^/api/maps") {
+        if ($request_method ~* "POST|PUT") {
+          client_max_body_size 2m;
+        }
+      }
 spec:
   ingressClassName: nginx
   rules:

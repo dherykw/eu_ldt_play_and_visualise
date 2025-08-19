@@ -19,13 +19,15 @@ import { FilterRoute } from '../types/filter.type.js';
 import { MapRoute } from '../types/map.types.js';
 import { Roles } from '../types/roles.enum.js';
 
+const bodyLimit = 2 * 1024 * 1024;
+
 export async function mapRoutes(server: FastifyInstance) {
   server.post<MapRoute>(
     '/maps',
     {
       preHandler: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
       schema: createMapSchema,
-      bodyLimit: 52428800,
+      bodyLimit,
     },
     createMap
   );
@@ -53,7 +55,7 @@ export async function mapRoutes(server: FastifyInstance) {
     {
       preHandler: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
       schema: updateMapSchema,
-      bodyLimit: 52428800,
+      bodyLimit,
     },
     updateMap
   );

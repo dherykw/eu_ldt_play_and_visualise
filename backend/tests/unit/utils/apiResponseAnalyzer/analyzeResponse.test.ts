@@ -85,8 +85,78 @@ describe('analyzeResponse', () => {
     );
   });
 
-  it('should correctly dispatch and analyze a GeoJSON response', () => {
-    const mockHeaders = { 'content-type': CONTENT_TYPES.APPLICATION_JSON };
+  it('should correctly dispatch and analyze a GeoJSON response with application/vnd.geo+json content type', () => {
+    const mockHeaders = {
+      'content-type': CONTENT_TYPES.APPLICATION_VND_GEO_JSON,
+    };
+    const geoJsonPayload = {
+      type: 'FeatureCollection',
+      features: [],
+    };
+    const rawResponse = createMockResponse(
+      new TextEncoder().encode(JSON.stringify(geoJsonPayload)).buffer,
+      mockHeaders
+    );
+
+    const result = analyzeResponse(rawResponse);
+
+    expect(result.success).toBe(true);
+    expect((result as { value: DataTypeResult }).value.specificType).toBe(
+      SPECIFIC_TYPES.GEO_JSON
+    );
+    expect((result as { value: DataTypeResult }).value.genericType).toBe(
+      SUPER_TYPES.JSON_LIKE
+    );
+  });
+
+  it('should correctly dispatch and analyze a GeoJSON response with application/geo+json content type', () => {
+    const mockHeaders = { 'content-type': CONTENT_TYPES.APPLICATION_GEO_JSON };
+    const geoJsonPayload = {
+      type: 'FeatureCollection',
+      features: [],
+    };
+    const rawResponse = createMockResponse(
+      new TextEncoder().encode(JSON.stringify(geoJsonPayload)).buffer,
+      mockHeaders
+    );
+
+    const result = analyzeResponse(rawResponse);
+
+    expect(result.success).toBe(true);
+    expect((result as { value: DataTypeResult }).value.specificType).toBe(
+      SPECIFIC_TYPES.GEO_JSON
+    );
+    expect((result as { value: DataTypeResult }).value.genericType).toBe(
+      SUPER_TYPES.JSON_LIKE
+    );
+  });
+
+  it('should correctly dispatch and analyze a GeoJSON response with application/vnd.geo+json content type', () => {
+    const mockHeaders = {
+      'content-type': CONTENT_TYPES.APPLICATION_VND_GEO_JSON,
+    };
+    const geoJsonPayload = {
+      type: 'FeatureCollection',
+      features: [],
+    };
+    const rawResponse = createMockResponse(
+      new TextEncoder().encode(JSON.stringify(geoJsonPayload)).buffer,
+      mockHeaders
+    );
+
+    const result = analyzeResponse(rawResponse);
+
+    expect(result.success).toBe(true);
+    expect((result as { value: DataTypeResult }).value.specificType).toBe(
+      SPECIFIC_TYPES.GEO_JSON
+    );
+    expect((result as { value: DataTypeResult }).value.genericType).toBe(
+      SUPER_TYPES.JSON_LIKE
+    );
+  });
+
+  it('should correctly dispatch and analyze a GeoJSON response with application/geo+json content type', () => {
+    const mockHeaders = { 'content-type': CONTENT_TYPES.APPLICATION_GEO_JSON };
     const geoJsonPayload = {
       type: 'FeatureCollection',
       features: [],

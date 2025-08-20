@@ -24,14 +24,21 @@ describe('Generic Analyzers', () => {
       );
     });
 
-    it('should return success:false for a null payload', () => {
-      const payload = null as unknown as Readonly<Record<string, unknown>>;
+    it('should classify as GENERIC_JSON for a valid JSON array payload', () => {
+      const payload = [] as unknown as Readonly<Record<string, unknown>>;
       const result = analyzeGenericJson(payload);
-      expect(result.success).toBe(false);
+
+      expect(result.success).toBe(true);
+      expect((result as { value: DataTypeResult }).value.specificType).toBe(
+        SPECIFIC_TYPES.GENERIC_JSON
+      );
+      expect((result as { value: DataTypeResult }).value.genericType).toBe(
+        SUPER_TYPES.JSON_LIKE
+      );
     });
 
-    it('should return success:false for an array payload', () => {
-      const payload = [] as unknown as Readonly<Record<string, unknown>>;
+    it('should return success:false for a null payload', () => {
+      const payload = null as unknown as Readonly<Record<string, unknown>>;
       const result = analyzeGenericJson(payload);
       expect(result.success).toBe(false);
     });

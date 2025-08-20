@@ -33,6 +33,8 @@ export const CONTENT_TYPES = {
   TEXT_JSON: 'text/json',
   TEXT_PLAIN: 'text/plain',
   IMAGE_PNG: 'image/png',
+  APPLICATION_VND_GEO_JSON: 'application/vnd.geo+json',
+  APPLICATION_GEO_JSON: 'application/geo+json',
 } as const;
 
 export interface DataTypeResult {

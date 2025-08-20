@@ -4,7 +4,7 @@ import {
   DataTypeResult,
   SPECIFIC_TYPES,
   SUPER_TYPES,
-} from '../../types';
+} from '../../types.js';
 
 function isArrayOfObjects(payload: unknown): boolean {
   return (

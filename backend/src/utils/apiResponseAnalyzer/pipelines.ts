@@ -5,7 +5,7 @@ import {
   DispatchMap,
   RawApiResponse,
 } from './types';
-import { triageResponse } from './triage';
+import { triageResponse } from './triage.js';
 
 const createPipelineAnalyzer = <T_Payload>(
   analyzers: AtomicAnalyzer<T_Payload>[]

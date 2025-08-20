@@ -46,6 +46,32 @@ describe('triageResponse', () => {
     expect(result.payload).toEqual({ key: 'value' });
   });
 
+  it('should classify JSON with application/vnd.geo+json header as JSON_LIKE', () => {
+    const jsonString = JSON.stringify({
+      type: 'FeatureCollection',
+      features: [],
+    });
+    const response = createMockResponse(textToArrayBuffer(jsonString), {
+      'content-type': CONTENT_TYPES.APPLICATION_VND_GEO_JSON,
+    });
+    const result = triageResponse(response);
+    expect(result.superType).toBe(SUPER_TYPES.JSON_LIKE);
+    expect(result.payload).toEqual({ type: 'FeatureCollection', features: [] });
+  });
+
+  it('should classify JSON with application/geo+json header as JSON_LIKE', () => {
+    const jsonString = JSON.stringify({
+      type: 'FeatureCollection',
+      features: [],
+    });
+    const response = createMockResponse(textToArrayBuffer(jsonString), {
+      'content-type': CONTENT_TYPES.APPLICATION_GEO_JSON,
+    });
+    const result = triageResponse(response);
+    expect(result.superType).toBe(SUPER_TYPES.JSON_LIKE);
+    expect(result.payload).toEqual({ type: 'FeatureCollection', features: [] });
+  });
+
   it('should classify plain text with text/plain header as TEXT', () => {
     const textString = 'hello world';
     const response = createMockResponse(textToArrayBuffer(textString), {

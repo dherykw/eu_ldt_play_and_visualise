@@ -1,4 +1,4 @@
-import { RawApiResponse, TriageResult, SUPER_TYPES } from './types';
+import { RawApiResponse, TriageResult, SUPER_TYPES } from './types.js';
 
 function tryDecodeText(buffer: ArrayBuffer): string | null {
   try {
@@ -29,10 +29,7 @@ export function triageResponse(
   }
 
   if (contentType) {
-    if (
-      contentType.includes('application/json') ||
-      contentType.includes('text/json')
-    ) {
+    if (contentType.includes('json')) {
       const textPayload = tryDecodeText(body);
       if (textPayload !== null) {
         const jsonPayload = tryParseJson(textPayload);

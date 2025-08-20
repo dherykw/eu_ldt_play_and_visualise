@@ -4,7 +4,7 @@ import {
   DataTypeResult,
   SPECIFIC_TYPES,
   SUPER_TYPES,
-} from '../../types';
+} from '../../types.js';
 
 export const analyzeColumnarJson: AtomicAnalyzer<
   Readonly<Record<string, unknown>>

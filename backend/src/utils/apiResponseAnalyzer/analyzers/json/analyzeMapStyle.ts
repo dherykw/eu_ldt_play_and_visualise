@@ -1,4 +1,4 @@
-import { AnalysisResult, AtomicAnalyzer, DataTypeResult } from '../../types';
+import { AnalysisResult, AtomicAnalyzer, DataTypeResult } from '../../types.js';
 
 export const analyzeMapStyle: AtomicAnalyzer<
   Readonly<Record<string, unknown>>

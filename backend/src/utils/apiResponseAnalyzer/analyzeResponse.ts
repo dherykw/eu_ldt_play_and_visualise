@@ -3,20 +3,20 @@ import {
   DispatchMap,
   AtomicAnalyzer,
   SUPER_TYPES,
-} from './types';
+} from './types.js';
 import {
   createBinaryPipelineAnalyzer,
   createJsonPipelineAnalyzer,
   createTextPipelineAnalyzer,
   createOrchestrator,
-} from './pipelines';
+} from './pipelines.js';
 import {
   analyzeGenericBinary,
   analyzeGenericJson,
   analyzeGenericPlainText,
-} from './analyzers/generic';
+} from './analyzers/generic.js';
 
-import { analyzeImagePng } from './analyzers/analyzeImage';
+import { analyzeImagePng } from './analyzers/analyzeImage.js';
 
 import {
   analyzeMapStyle,
@@ -26,7 +26,7 @@ import {
   analyzeFiwareNgsiV2,
   analyzeColumnarJson,
   analyzeRowOrientedJson,
-} from './analyzers/json';
+} from './analyzers/json/index.js';
 
 const analyzeEmpty: AtomicAnalyzer<ArrayBuffer> = (
   // eslint-disable-next-line no-unused-vars

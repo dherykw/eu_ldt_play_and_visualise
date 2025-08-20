@@ -4,7 +4,7 @@ import {
   SuperType,
   SUPER_TYPES,
   SPECIFIC_TYPES,
-} from '../types';
+} from '../types.js';
 
 const createSuccessResult = (
   specificType: string,
@@ -27,11 +27,7 @@ export const analyzeGenericBinary: AtomicAnalyzer<ArrayBuffer> = (
 export const analyzeGenericJson: AtomicAnalyzer<
   Readonly<Record<string, unknown>>
 > = (payload: Readonly<Record<string, unknown>>): AnalysisResult => {
-  if (
-    typeof payload === 'object' &&
-    payload !== null &&
-    !Array.isArray(payload)
-  ) {
+  if (typeof payload === 'object' && payload !== null) {
     return createSuccessResult(
       SPECIFIC_TYPES.GENERIC_JSON,
       SUPER_TYPES.JSON_LIKE

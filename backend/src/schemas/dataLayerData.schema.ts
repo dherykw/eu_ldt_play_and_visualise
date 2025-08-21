@@ -25,6 +25,16 @@ export const getDataLayerDataSchema: FastifySchema = {
     },
     required: ['dataLayerId'],
   },
+  querystring: {
+    type: 'object',
+    properties: {
+      type: {
+        type: 'string',
+        enum: ['geo', 'base'],
+        description: 'Type of data layer data to retrieve',
+      },
+    },
+  },
   response: {
     200: {
       type: 'object',

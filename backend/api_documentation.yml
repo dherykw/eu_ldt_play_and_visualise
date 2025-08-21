@@ -2933,6 +2933,14 @@ paths:
         - DataLayers
       parameters:
         - type: string
+          enum:
+            - geo
+            - base
+          description: Type of data layer data to retrieve
+          required: false
+          in: query
+          name: type
+        - type: string
           format: uuid
           description: ID of the data layer
           required: true

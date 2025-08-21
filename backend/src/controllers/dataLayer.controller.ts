@@ -16,7 +16,11 @@ import {
 import { FastifyReply, FastifyRequest } from 'fastify';
 import { constants as HTTP_CONSTANTS } from 'http2';
 import { authProvider } from '../providers/provider-resolver.js';
-import { DataLayerBody, DataLayerParams } from '../types/dataLayer.types.js';
+import {
+  DataLayerBody,
+  DataLayerParams,
+  DataLayerDataType,
+} from '../types/dataLayer.types.js';
 import { FilterRoute } from '../types/filter.type.js';
 import { sanitizeResponse } from '../utils/sanitizeResponse.js';
 
@@ -256,7 +260,10 @@ export const getDataLayerByName = async (
 };
 
 export const getDataLayerData = async (
-  req: FastifyRequest<{ Params: DataLayerParams }>,
+  req: FastifyRequest<{
+    Params: DataLayerParams;
+    Querystring: { type?: DataLayerDataType };
+  }>,
   res: FastifyReply
 ): Promise<void> => {
   try {
@@ -269,6 +276,11 @@ export const getDataLayerData = async (
     }
 
     const cookieHeader = req.headers.cookie ?? '';
+    const type = Object.values(DataLayerDataType).includes(
+      req.query.type as DataLayerDataType
+    )
+      ? req.query.type
+      : DataLayerDataType.GEO;
     const { data, features, errors } = await fetchDataLayerData(
       dataLayerId,
       cookieHeader,
@@ -276,7 +288,8 @@ export const getDataLayerData = async (
         getDataFromDB,
         getAPIAuthInfo,
         getDataFromAPI,
-      }
+      },
+      type
     );
 
     return res

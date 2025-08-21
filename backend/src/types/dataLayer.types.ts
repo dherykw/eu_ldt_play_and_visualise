@@ -9,13 +9,17 @@ export enum DataLayerType {
   REAL_TIME = 'REAL_TIME',
 }
 
+export enum DataLayerDataType {
+  GEO = 'geo',
+  BASE = 'base',
+}
+
 export interface DataLayerConfiguration {
   [key: string]: string;
 }
 
 export interface DataLayerBody {
   name: string;
-  // owner: string;
   dataSource: string;
   scope: DataLayerScope;
   type: DataLayerType;
@@ -29,4 +33,5 @@ export interface DataLayerParams {
 export interface DataLayerRoute extends RouteGenericInterface {
   Body: DataLayerBody;
   Params: DataLayerParams;
+  Querystring: { type?: DataLayerDataType };
 }

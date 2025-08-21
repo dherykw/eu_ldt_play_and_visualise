@@ -29,6 +29,7 @@ import {
 import { sanitizeResponse } from '../../../src/utils/sanitizeResponse';
 import {
   DataLayerBody,
+  DataLayerDataType,
   DataLayerParams,
   DataLayerType,
 } from '../../../src/types/dataLayer.types';
@@ -1344,9 +1345,13 @@ describe('getDataLayerByName', () => {
 describe('getDataLayerData', () => {
   test('should return status 200 and data layer data on success', async () => {
     const dataLayerId = 'test-id-123';
-    const mockRequest: FastifyRequest<{ Params: DataLayerParams }> = {
+    const mockRequest: FastifyRequest<{
+      Params: DataLayerParams;
+      Querystring: { type?: DataLayerDataType };
+    }> = {
       params: { dataLayerId },
       headers: { cookie: 'test_cookie_string' },
+      query: { type: DataLayerDataType.GEO },
     } as any;
     const mockReply = {
       status: vi.fn().mockReturnThis(),
@@ -1369,15 +1374,20 @@ describe('getDataLayerData', () => {
         getDataFromDB,
         getAPIAuthInfo,
         getDataFromAPI,
-      }
+      },
+      DataLayerDataType.GEO
     );
     expect(mockReply.status).toHaveBeenCalledWith(200);
     expect(mockReply.send).toHaveBeenCalledWith(mockFetchedData);
   });
 
   test('should return status 400 if dataLayerId is missing', async () => {
-    const mockRequest: FastifyRequest<{ Params: DataLayerParams }> = {
+    const mockRequest: FastifyRequest<{
+      Params: DataLayerParams;
+      Querystring: { type?: DataLayerDataType };
+    }> = {
       params: {},
+      query: {},
     } as any;
     const mockReply = {
       status: vi.fn().mockReturnThis(),
@@ -1393,11 +1403,53 @@ describe('getDataLayerData', () => {
     expect(fetchDataLayerData).not.toHaveBeenCalled();
   });
 
-  test('should return status 500 if fetchDataLayerData fails', async () => {
+  test('should return status 200 and data layer data when type is "base"', async () => {
     const dataLayerId = 'test-id-123';
-    const mockRequest: FastifyRequest<{ Params: DataLayerParams }> = {
+    const mockRequest: FastifyRequest<{
+      Params: DataLayerParams;
+      Querystring: { type?: DataLayerDataType };
+    }> = {
       params: { dataLayerId },
       headers: { cookie: 'test_cookie_string' },
+      query: { type: DataLayerDataType.BASE },
+    } as any;
+    const mockReply = {
+      status: vi.fn().mockReturnThis(),
+      send: vi.fn(),
+    } as unknown as FastifyReply;
+
+    const mockFetchedData = {
+      data: [{ key: 'value_base' }],
+      features: ['feat_base'],
+      errors: [],
+    };
+    vi.mocked(fetchDataLayerData).mockResolvedValue(mockFetchedData);
+
+    await getDataLayerData(mockRequest, mockReply);
+
+    expect(fetchDataLayerData).toHaveBeenCalledWith(
+      dataLayerId,
+      mockRequest.headers.cookie ?? '',
+      {
+        getDataFromDB,
+        getAPIAuthInfo,
+        getDataFromAPI,
+      },
+      DataLayerDataType.BASE
+    );
+    expect(mockReply.status).toHaveBeenCalledWith(200);
+    expect(mockReply.send).toHaveBeenCalledWith(mockFetchedData);
+  });
+
+  test('should return status 500 if fetchDataLayerData fails', async () => {
+    const dataLayerId = 'test-id-123';
+    const mockRequest: FastifyRequest<{
+      Params: DataLayerParams;
+      Querystring: { type?: DataLayerDataType };
+    }> = {
+      params: { dataLayerId },
+      headers: { cookie: 'test_cookie_string' },
+      query: { type: DataLayerDataType.GEO },
     } as any;
     const mockReply = {
       status: vi.fn().mockReturnThis(),
@@ -1417,11 +1469,88 @@ describe('getDataLayerData', () => {
         getDataFromDB,
         getAPIAuthInfo,
         getDataFromAPI,
-      }
+      },
+      DataLayerDataType.GEO
     );
     expect(mockReply.status).toHaveBeenCalledWith(400);
     expect(mockReply.send).toHaveBeenCalledWith({
       error: 'Error retrieving data layer data',
     });
+  });
+
+  test('should default to GEO type when type is not provided', async () => {
+    const dataLayerId = 'test-id-123';
+    const mockRequest: FastifyRequest<{
+      Params: DataLayerParams;
+      Querystring: { type?: DataLayerDataType };
+    }> = {
+      params: { dataLayerId },
+      headers: { cookie: 'test_cookie_string' },
+      query: {}, // No type provided
+    } as any;
+    const mockReply = {
+      status: vi.fn().mockReturnThis(),
+      send: vi.fn(),
+    } as unknown as FastifyReply;
+
+    const mockFetchedData = {
+      data: [{ key: 'value_default_geo' }],
+      features: ['feat_default_geo'],
+      errors: [],
+    };
+    vi.mocked(fetchDataLayerData).mockResolvedValue(mockFetchedData);
+
+    await getDataLayerData(mockRequest, mockReply);
+
+    expect(fetchDataLayerData).toHaveBeenCalledWith(
+      dataLayerId,
+      mockRequest.headers.cookie ?? '',
+      {
+        getDataFromDB,
+        getAPIAuthInfo,
+        getDataFromAPI,
+      },
+      DataLayerDataType.GEO // Should default to GEO
+    );
+    expect(mockReply.status).toHaveBeenCalledWith(200);
+    expect(mockReply.send).toHaveBeenCalledWith(mockFetchedData);
+  });
+
+  test('should default to GEO type when an invalid type is provided', async () => {
+    const dataLayerId = 'test-id-123';
+    const mockRequest: FastifyRequest<{
+      Params: DataLayerParams;
+      Querystring: { type?: DataLayerDataType };
+    }> = {
+      params: { dataLayerId },
+      headers: { cookie: 'test_cookie_string' },
+      query: { type: 'invalid_type' as DataLayerDataType }, // Invalid type provided
+    } as any;
+    const mockReply = {
+      status: vi.fn().mockReturnThis(),
+      send: vi.fn(),
+    } as unknown as FastifyReply;
+
+    const mockFetchedData = {
+      data: [{ key: 'value_invalid_type_geo' }],
+      features: ['feat_invalid_type_geo'],
+      errors: [],
+    };
+    vi.mocked(fetchDataLayerData).mockResolvedValue(mockFetchedData);
+
+    await getDataLayerData(mockRequest, mockReply);
+
+    expect(fetchDataLayerData).toHaveBeenCalledWith(
+      dataLayerId,
+      mockRequest.headers.cookie ?? '',
+      {
+        getDataFromDB,
+        getAPIAuthInfo,
+        getDataFromAPI,
+      },
+      DataLayerDataType.GEO // Should default to GEO
+    );
+    expect(mockReply.status).toHaveBeenCalledWith(200);
+    expect(mockReply.send).toHaveBeenCalledWith(mockFetchedData);
   });
 });

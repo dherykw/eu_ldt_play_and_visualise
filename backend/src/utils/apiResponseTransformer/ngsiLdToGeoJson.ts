@@ -96,6 +96,31 @@ const INVALID_NGSILD_RESPONSE_ERROR =
 const TRANSFORMATION_FAILED_ERROR =
   'GeoJSON transformation failed due to one or more invalid entities.';
 
+function extractNgsiLdPropertyValue(
+  key: string,
+  value: unknown,
+  transformationFailedError: string
+): unknown {
+  if (typeof value === 'object' && value !== null && 'type' in value) {
+    const ngsiLdAttr = value as NgsiLdAttribute;
+    if (ngsiLdAttr.type === 'Property') {
+      if ('value' in ngsiLdAttr) {
+        return ngsiLdAttr.value;
+      }
+      throw new Error(transformationFailedError); // Malformed Property
+    }
+    if (ngsiLdAttr.type === 'Relationship') {
+      if ('object' in ngsiLdAttr) {
+        return ngsiLdAttr.object;
+      }
+      throw new Error(transformationFailedError); // Malformed Relationship
+    }
+    // For other structured types, include the whole object
+    return value;
+  }
+  return value;
+}
+
 export function ngsiLdToGeoJson(
   ngsiLdResponse: NgsiLdEntity | NgsiLdEntity[]
 ): GeoJsonTransformationResult {
@@ -114,85 +139,59 @@ export function ngsiLdToGeoJson(
     return { data: null, errors: [INVALID_NGSILD_RESPONSE_ERROR] };
   }
 
+  const extractGeometry = (entity: NgsiLdEntity): Geometry | null => {
+    const checkAndExtract = (
+      prop: NgsiLdGeoProperty | Geometry | undefined
+    ): Geometry | null => {
+      if (!prop) return null;
+      if (
+        (prop as NgsiLdGeoProperty).type === 'GeoProperty' &&
+        isValidGeoJSONGeometry((prop as NgsiLdGeoProperty).value)
+      ) {
+        return (prop as NgsiLdGeoProperty).value;
+      }
+      if (isValidGeoJSONGeometry(prop)) {
+        return prop;
+      }
+      return null;
+    };
+
+    let geometry = checkAndExtract(entity.location);
+    if (geometry) return geometry;
+
+    geometry = checkAndExtract(entity.hasLocation);
+    if (geometry) return geometry;
+
+    geometry = checkAndExtract(entity['geo:hasGeometry']);
+    return geometry;
+  };
+
   try {
     const features: Feature[] = entities.reduce((acc: Feature[], entity) => {
-      let geometry: Geometry | null = null;
-
-      if (entity.location) {
-        if (
-          (entity.location as NgsiLdGeoProperty).type === 'GeoProperty' &&
-          isValidGeoJSONGeometry((entity.location as NgsiLdGeoProperty).value)
-        ) {
-          geometry = (entity.location as NgsiLdGeoProperty).value;
-        } else if (isValidGeoJSONGeometry(entity.location)) {
-          geometry = entity.location;
-        }
-      } else if (entity.hasLocation) {
-        if (
-          (entity.hasLocation as NgsiLdGeoProperty).type === 'GeoProperty' &&
-          isValidGeoJSONGeometry(
-            (entity.hasLocation as NgsiLdGeoProperty).value
-          )
-        ) {
-          geometry = (entity.hasLocation as NgsiLdGeoProperty).value;
-        } else if (isValidGeoJSONGeometry(entity.hasLocation)) {
-          geometry = entity.hasLocation;
-        }
-      } else if (entity['geo:hasGeometry']) {
-        if (
-          (entity['geo:hasGeometry'] as NgsiLdGeoProperty).type ===
-            'GeoProperty' &&
-          isValidGeoJSONGeometry(
-            (entity['geo:hasGeometry'] as NgsiLdGeoProperty).value
-          )
-        ) {
-          geometry = (entity['geo:hasGeometry'] as NgsiLdGeoProperty).value;
-        } else if (isValidGeoJSONGeometry(entity['geo:hasGeometry'])) {
-          geometry = entity['geo:hasGeometry'];
-        }
-      }
+      const geometry = extractGeometry(entity);
 
       if (!geometry) {
         throw new Error(TRANSFORMATION_FAILED_ERROR);
       }
 
+      const EXCLUDED_KEYS = new Set([
+        'id',
+        'type',
+        '@context',
+        'location',
+        'hasLocation',
+        'geo:hasGeometry',
+      ]);
+
       const properties = Object.entries(entity).reduce(
         (propAcc: Record<string, unknown>, [key, value]) => {
-          if (
-            key !== 'id' &&
-            key !== 'type' &&
-            key !== '@context' &&
-            key !== 'location' &&
-            key !== 'hasLocation' &&
-            key !== 'geo:hasGeometry'
-          ) {
-            try {
-              if (
-                typeof value === 'object' &&
-                value !== null &&
-                'type' in value
-              ) {
-                // Handle NGSI-LD structured properties (e.g., Property, Relationship)
-                const ngsiLdAttr = value as NgsiLdAttribute;
-                if (ngsiLdAttr.type === 'Property') {
-                  if ('value' in ngsiLdAttr) {
-                    return { ...propAcc, [key]: ngsiLdAttr.value };
-                  }
-                  throw new Error(TRANSFORMATION_FAILED_ERROR); // Malformed Property
-                }
-                if (ngsiLdAttr.type === 'Relationship') {
-                  if ('object' in ngsiLdAttr) {
-                    return { ...propAcc, [key]: ngsiLdAttr.object };
-                  }
-                  throw new Error(TRANSFORMATION_FAILED_ERROR); // Malformed Relationship
-                }
-                // For other structured types, include the whole object
-                return { ...propAcc, [key]: value };
-              }
-              return { ...propAcc, [key]: value };
-            } catch {
-              throw new Error(TRANSFORMATION_FAILED_ERROR);
-            }
+          if (!EXCLUDED_KEYS.has(key)) {
+            const extractedValue = extractNgsiLdPropertyValue(
+              key,
+              value,
+              TRANSFORMATION_FAILED_ERROR
+            );
+            return { ...propAcc, [key]: extractedValue };
           }
           return propAcc;
         },

@@ -64,7 +64,9 @@ export function extractGeoJsonFeatures(
     }
   });
 
-  const sortedFeatures = Array.from(extractedFeatures).sort();
+  const sortedFeatures = Array.from(extractedFeatures).sort((a, b) =>
+    a.localeCompare(b)
+  );
 
   return { features: sortedFeatures, errors };
 }

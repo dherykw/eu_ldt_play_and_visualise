@@ -18,6 +18,28 @@ function tryParseJson(text: string): Readonly<Record<string, unknown>> | null {
   }
 }
 
+function handleContentType(
+  contentType: string,
+  body: ArrayBuffer,
+  textPayload: string | null,
+  jsonPayload: Readonly<Record<string, unknown>> | null
+): TriageResult<
+  ArrayBuffer | Readonly<Record<string, unknown>> | string
+> | null {
+  if (contentType.includes('json')) {
+    if (jsonPayload !== null) {
+      return { superType: SUPER_TYPES.JSON_LIKE, payload: jsonPayload };
+    }
+    return { superType: SUPER_TYPES.TEXT, payload: textPayload ?? '' };
+  }
+
+  if (contentType.startsWith('text/')) {
+    return { superType: SUPER_TYPES.TEXT, payload: textPayload ?? '' };
+  }
+
+  return { superType: SUPER_TYPES.BINARY, payload: body };
+}
+
 export function triageResponse(
   response: RawApiResponse
 ): TriageResult<ArrayBuffer | Readonly<Record<string, unknown>> | string> {
@@ -28,33 +50,28 @@ export function triageResponse(
     return { superType: SUPER_TYPES.EMPTY, payload: body };
   }
 
+  const textPayload = tryDecodeText(body);
+  const jsonPayload = textPayload !== null ? tryParseJson(textPayload) : null;
+
   if (contentType) {
-    if (contentType.includes('json')) {
-      const textPayload = tryDecodeText(body);
-      if (textPayload !== null) {
-        const jsonPayload = tryParseJson(textPayload);
-        if (jsonPayload !== null) {
-          return { superType: SUPER_TYPES.JSON_LIKE, payload: jsonPayload };
-        }
-      }
-      return { superType: SUPER_TYPES.TEXT, payload: textPayload ?? '' };
+    const result = handleContentType(
+      contentType,
+      body,
+      textPayload,
+      jsonPayload
+    );
+    if (result) {
+      return result;
     }
-
-    if (contentType.startsWith('text/')) {
-      const textPayload = tryDecodeText(body);
-      return { superType: SUPER_TYPES.TEXT, payload: textPayload ?? '' };
-    }
-
-    return { superType: SUPER_TYPES.BINARY, payload: body };
   }
 
-  const textAttempt = tryDecodeText(body);
-  if (textAttempt !== null) {
-    const jsonAttempt = tryParseJson(textAttempt);
-    if (jsonAttempt !== null) {
-      return { superType: SUPER_TYPES.JSON_LIKE, payload: jsonAttempt };
-    }
-    return { superType: SUPER_TYPES.TEXT, payload: textAttempt };
+  // If no content type, try to infer from payload
+  if (jsonPayload !== null) {
+    return { superType: SUPER_TYPES.JSON_LIKE, payload: jsonPayload };
+  }
+
+  if (textPayload !== null) {
+    return { superType: SUPER_TYPES.TEXT, payload: textPayload };
   }
 
   return { superType: SUPER_TYPES.BINARY, payload: body };

@@ -1,36 +1,31 @@
 import {
   AtomicAnalyzer,
   AnalysisResult,
-  DataTypeResult,
   SPECIFIC_TYPES,
   SUPER_TYPES,
 } from '../../types.js';
 
-export const analyzeNgsiLd: AtomicAnalyzer<
-  Readonly<Record<string, unknown>>
-> = (payload: Readonly<Record<string, unknown>>): AnalysisResult => {
-  if (
-    typeof payload !== 'object' ||
-    payload === null ||
-    Array.isArray(payload)
-  ) {
-    return { success: false };
+function isSingleNgsiLdEntity(
+  entity: Readonly<Record<string, unknown>>
+): boolean {
+  if (typeof entity !== 'object' || entity === null || Array.isArray(entity)) {
+    return false;
   }
 
   if (
-    payload['@context'] === undefined ||
-    payload.id === undefined ||
-    payload.type === undefined
+    entity['@context'] === undefined ||
+    entity.id === undefined ||
+    entity.type === undefined
   ) {
-    return { success: false };
+    return false;
   }
 
-  const hasAtLeastOneValidNgsiLdAttribute = Object.keys(payload).some((key) => {
+  const hasAtLeastOneValidNgsiLdAttribute = Object.keys(entity).some((key) => {
     if (['@context', 'id', 'type'].includes(key)) {
       return false;
     }
 
-    const prop = payload[key];
+    const prop = entity[key];
     return (
       typeof prop === 'object' &&
       prop !== null &&
@@ -40,16 +35,49 @@ export const analyzeNgsiLd: AtomicAnalyzer<
     );
   });
 
-  const hasOnlyCoreFields = Object.keys(payload).every((key) =>
+  const hasOnlyCoreFields = Object.keys(entity).every((key) =>
     ['@context', 'id', 'type'].includes(key)
   );
 
   if (!hasAtLeastOneValidNgsiLdAttribute && !hasOnlyCoreFields) {
+    return false;
+  }
+  return true;
+}
+
+export const analyzeNgsiLd: AtomicAnalyzer<unknown> = (
+  payload: unknown
+): AnalysisResult => {
+  if (Array.isArray(payload)) {
+    if (payload.length === 0) {
+      return { success: false };
+    }
+    const allItemsAreNgsiLd = payload.every((item) =>
+      isSingleNgsiLdEntity(item as Readonly<Record<string, unknown>>)
+    );
+
+    if (allItemsAreNgsiLd) {
+      return {
+        success: true,
+        value: {
+          specificType: SPECIFIC_TYPES.NGSI_LD,
+          genericType: SUPER_TYPES.JSON_LIKE,
+        },
+      };
+    }
     return { success: false };
   }
-  const result: DataTypeResult = {
-    specificType: SPECIFIC_TYPES.NGSI_LD,
-    genericType: SUPER_TYPES.JSON_LIKE,
-  };
-  return { success: true, value: result };
+  if (typeof payload === 'object' && payload !== null) {
+    if (isSingleNgsiLdEntity(payload as Readonly<Record<string, unknown>>)) {
+      return {
+        success: true,
+        value: {
+          specificType: SPECIFIC_TYPES.NGSI_LD,
+          genericType: SUPER_TYPES.JSON_LIKE,
+        },
+      };
+    }
+  }
+
+  return { success: false };
 };

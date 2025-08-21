@@ -58,6 +58,21 @@ describe('analyzeFiwareNgsiV2', () => {
     }
   });
 
+  it('should return success for a valid single NGSI-V2 entity payload with keyValues format', () => {
+    const payload = {
+      id: 'Room1',
+      type: 'Room',
+      temperature: 23,
+      pressure: 720,
+    };
+    const result = analyzeFiwareNgsiV2(payload);
+    expect(result.success).toBe(true);
+    if (result.success) {
+      expect(result.value.specificType).toBe(SPECIFIC_TYPES.FIWARE_NGSI_V2);
+      expect(result.value.genericType).toBe(SUPER_TYPES.JSON_LIKE);
+    }
+  });
+
   it('should return failure if id is missing', () => {
     const payload = {
       type: 'Room',
@@ -95,14 +110,18 @@ describe('analyzeFiwareNgsiV2', () => {
     expect(result.success).toBe(false);
   });
 
-  it('should return failure if an attribute is not an object', () => {
+  it('should return success if an attribute is a primitive value (keyValues format)', () => {
     const payload = {
       id: 'Room1',
       type: 'Room',
       temperature: 23,
     };
     const result = analyzeFiwareNgsiV2(payload);
-    expect(result.success).toBe(false);
+    expect(result.success).toBe(true);
+    if (result.success) {
+      expect(result.value.specificType).toBe(SPECIFIC_TYPES.FIWARE_NGSI_V2);
+      expect(result.value.genericType).toBe(SUPER_TYPES.JSON_LIKE);
+    }
   });
 
   it('should return failure for an empty object', () => {

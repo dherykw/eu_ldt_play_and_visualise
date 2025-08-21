@@ -85,6 +85,51 @@ describe('analyzeNgsiLd', () => {
     }
   });
 
+  it('should return success for a valid NGSI-LD array payload', () => {
+    const payload = [
+      {
+        '@context':
+          'https://uri.etsi.org/ngsi-ld/v1/ngsi-ld-core-context-v1.8.jsonld',
+        id: 'urn:ngsi-ld:air',
+        type: 'AirQualityObserved',
+        co: {
+          type: 'Property',
+          value: 10,
+          observedAt: '2025-04-07T12:00:00Z',
+          unitCode: 'GQ',
+        },
+        name: { type: 'Property', value: 'Test Air Entity' },
+        location: {
+          type: 'GeoProperty',
+          value: { type: 'Point', coordinates: [10.4, -10.4] },
+        },
+      },
+      {
+        '@context':
+          'https://uri.etsi.org/ngsi-ld/v1/ngsi-ld-core-context-v1.8.jsonld',
+        id: 'urn:ngsi-ld:air2',
+        type: 'AirQualityObserved',
+        co: {
+          type: 'Property',
+          value: 12,
+          observedAt: '2025-04-07T13:00:00Z',
+          unitCode: 'GQ',
+        },
+        name: { type: 'Property', value: 'Test Air Entity 2' },
+        location: {
+          type: 'GeoProperty',
+          value: { type: 'Point', coordinates: [11.4, -11.4] },
+        },
+      },
+    ];
+    const result = analyzeNgsiLd(payload);
+    expect(result.success).toBe(true);
+    if (result.success) {
+      expect(result.value.specificType).toBe(SPECIFIC_TYPES.NGSI_LD);
+      expect(result.value.genericType).toBe(SUPER_TYPES.JSON_LIKE);
+    }
+  });
+
   it('should return failure for a generic JSON object without NGSI-LD characteristics', () => {
     const payload = {
       key1: 'value1',

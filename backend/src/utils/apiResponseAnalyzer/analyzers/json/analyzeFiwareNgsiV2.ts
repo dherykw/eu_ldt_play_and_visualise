@@ -26,12 +26,20 @@ export const analyzeFiwareNgsiV2: AtomicAnalyzer<
       Object.keys(entity).some((key) => {
         if (key === 'id' || key === 'type' || key === '@context') return false;
         const attribute = entity[key];
-        return (
+        // Check for normalized format (object with 'value' property)
+        const isNormalizedAttribute =
           typeof attribute === 'object' &&
           attribute !== null &&
           !Array.isArray(attribute) &&
-          typeof (attribute as Record<string, unknown>).value !== 'undefined'
-        );
+          typeof (attribute as Record<string, unknown>).value !== 'undefined';
+
+        // Check for key-values format (primitive value)
+        const isKeyValuesAttribute =
+          typeof attribute === 'string' ||
+          typeof attribute === 'number' ||
+          typeof attribute === 'boolean';
+
+        return isNormalizedAttribute || isKeyValuesAttribute;
       })
     );
   };

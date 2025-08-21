@@ -62,6 +62,43 @@ describe('analyzeResponse', () => {
       SUPER_TYPES.JSON_LIKE
     );
   });
+  it('should correctly dispatch and analyze an NGSI-LD JSON response (array of entities)', () => {
+    const mockHeaders = { 'content-type': CONTENT_TYPES.APPLICATION_JSON };
+    const ngsiLdArrayPayload = [
+      {
+        id: 'urn:ngsi-ld:air',
+        type: 'AirQualityObserved',
+        co: {
+          type: 'Property',
+          value: 10,
+          observedAt: '2025-04-07T12:00:00Z',
+          unitCode: 'GQ',
+        },
+        name: { type: 'Property', value: 'Test Air Entity' },
+        location: {
+          type: 'GeoProperty',
+          value: { type: 'Point', coordinates: [10.4, -10.4] },
+        },
+        '@context': [
+          'https://uri.etsi.org/ngsi-ld/v1/ngsi-ld-core-context-v1.8.jsonld',
+        ],
+      },
+    ];
+    const rawResponse = createMockResponse(
+      new TextEncoder().encode(JSON.stringify(ngsiLdArrayPayload)).buffer,
+      mockHeaders
+    );
+
+    const result = analyzeResponse(rawResponse);
+
+    expect(result.success).toBe(true);
+    expect((result as { value: DataTypeResult }).value.specificType).toBe(
+      SPECIFIC_TYPES.NGSI_LD
+    );
+    expect((result as { value: DataTypeResult }).value.genericType).toBe(
+      SUPER_TYPES.JSON_LIKE
+    );
+  });
 
   it('should correctly dispatch and analyze a TileJSON response', () => {
     const mockHeaders = { 'content-type': CONTENT_TYPES.APPLICATION_JSON };
@@ -189,6 +226,31 @@ describe('analyzeResponse', () => {
     };
     const rawResponse = createMockResponse(
       new TextEncoder().encode(JSON.stringify(fiwareNgsiV2Payload)).buffer,
+      mockHeaders
+    );
+
+    const result = analyzeResponse(rawResponse);
+
+    expect(result.success).toBe(true);
+    expect((result as { value: DataTypeResult }).value.specificType).toBe(
+      SPECIFIC_TYPES.FIWARE_NGSI_V2
+    );
+    expect((result as { value: DataTypeResult }).value.genericType).toBe(
+      SUPER_TYPES.JSON_LIKE
+    );
+  });
+
+  it('should correctly dispatch and analyze a Fiware NGSI V2 response (single entity with keyValues)', () => {
+    const mockHeaders = { 'content-type': CONTENT_TYPES.APPLICATION_JSON };
+    const fiwareNgsiV2KeyValuesPayload = {
+      id: 'Room1',
+      type: 'Room',
+      temperature: 23,
+      pressure: 720,
+    };
+    const rawResponse = createMockResponse(
+      new TextEncoder().encode(JSON.stringify(fiwareNgsiV2KeyValuesPayload))
+        .buffer,
       mockHeaders
     );
 

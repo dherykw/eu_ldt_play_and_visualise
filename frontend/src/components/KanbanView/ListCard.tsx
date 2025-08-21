@@ -1,8 +1,10 @@
-import { Card, CardMedia, CardContent, Typography, Button, Chip, Box } from '@mui/material';
-import { useTranslation } from 'react-i18next';
+import { Box, Button, Card, CardContent, CardMedia, Chip, Typography } from '@mui/material';
 import { useMemo } from 'react';
-import PVActionsMenu, { createDefaultPVActions } from '../PVDataGrid/PVActionsMenu';
+import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router-dom';
+import { APP_ROUTES } from '../../config/routes.const';
 import { ListActions } from '../../crud/CrudView';
+import PVActionsMenu, { createDefaultPVActions } from '../PVDataGrid/PVActionsMenu';
 
 interface ListCardItem {
   id: string | number;
@@ -21,6 +23,7 @@ export default function ListCard<TModel extends ListCardItem>({
   actions: newActions,
 }: ListCardProps<TModel>) {
   const { t } = useTranslation();
+  const navigate = useNavigate();
 
   const actions = useMemo(() => {
     const editAction = () => newActions?.onEdit?.(card);
@@ -28,7 +31,10 @@ export default function ListCard<TModel extends ListCardItem>({
     return createDefaultPVActions(t, editAction, removeAction);
   }, [t, newActions, card]);
 
-  const handleOpen = () => {};
+  const handleOpen = () => {
+    // Navegar a la ruta con el id del card
+    navigate(`${APP_ROUTES.MAPS_VISUALISATION}/${card.id}`);
+  };
 
   return (
     <Card sx={{ display: 'flex', flexDirection: 'column', height: '100%' }}>

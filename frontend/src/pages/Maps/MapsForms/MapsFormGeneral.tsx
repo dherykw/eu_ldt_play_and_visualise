@@ -3,11 +3,11 @@ import React from 'react';
 import { Control, FieldArrayWithId } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import '../../../assets/styles/components.scss';
+import { MapError } from '../../../components/Maps/maps.interfaces';
 import { MapsFormData } from '../../../models/maps.model';
 import MapsFormListItem from './MapsFormListItem';
-import MapsFormMap from './MapsFormMap';
 import { FormMapComponentRenderProps } from './MapsFormManager';
-import { MapError } from '../../../components/Maps/maps.interfaces';
+import MapsFormMap from './MapsFormMap';
 
 interface MapsFormGeneralProps {
   readonly control: Control<MapsFormData>;
@@ -21,6 +21,7 @@ interface MapsFormGeneralProps {
   readonly layers: FieldArrayWithId<MapsFormData, 'layers', 'rhfId'>[];
   readonly plots: FieldArrayWithId<MapsFormData, 'plots', 'id'>[];
   readonly mapErrors: MapError[];
+  readonly isReadOnly: boolean;
 }
 
 function MapsFormGeneral({
@@ -35,13 +36,14 @@ function MapsFormGeneral({
   layers,
   plots,
   mapErrors,
+  isReadOnly,
 }: MapsFormGeneralProps): React.ReactElement {
   const { t } = useTranslation();
   const TRANSLATION_PREFIX = 'domains.maps';
 
   return (
     <Box data-testid="map-form">
-      <MapsFormMap control={control} validateName={validateName} />
+      <MapsFormMap control={control} validateName={validateName} isReadOnly={isReadOnly} />
       <MapsFormListItem
         title={t(`${TRANSLATION_PREFIX}.sections.layersInformation`)}
         titleButton={t(`${TRANSLATION_PREFIX}.buttons.layer`)}
@@ -52,6 +54,7 @@ function MapsFormGeneral({
         // onMenuClick={() => console.log('Layer menu')}
         form={layerForm}
         errors={mapErrors}
+        isReadOnly={isReadOnly}
       />
       <MapsFormListItem
         title={t(`${TRANSLATION_PREFIX}.sections.plotsInformation`)}
@@ -63,6 +66,7 @@ function MapsFormGeneral({
         // onMenuClick={() => console.log('Layer menu')}
         form={plotForm}
         errors={mapErrors}
+        isReadOnly={isReadOnly}
       />
     </Box>
   );
@@ -80,6 +84,7 @@ export function MapsFormGeneralAdapter({
   layers,
   plots,
   mapErrors,
+  isReadOnly,
 }: Readonly<FormMapComponentRenderProps<MapsFormData>>): React.ReactElement {
   return (
     <MapsFormGeneral
@@ -94,6 +99,7 @@ export function MapsFormGeneralAdapter({
       layers={layers}
       plots={plots}
       mapErrors={mapErrors}
+      isReadOnly={isReadOnly}
     />
   );
 }

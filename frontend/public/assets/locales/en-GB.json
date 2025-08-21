@@ -185,6 +185,7 @@
       "create": "New Map",
       "create_success": "A new map has been added",
       "edit": "Edit map",
+      "view": "View map",
       "edit_success": "Map updated successfully",
       "delete_success": "Map deleted successfully",
       "no_data": "No maps found.",

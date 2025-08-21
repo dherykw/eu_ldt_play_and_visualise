@@ -1,21 +1,22 @@
 import React, { useCallback, useContext, useEffect, useRef, useState } from 'react';
-import { SubmitHandler, useForm, useWatch, useFieldArray } from 'react-hook-form';
+import { SubmitHandler, useFieldArray, useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { MapRef } from 'react-map-gl/maplibre';
 import '../../../assets/styles/components.scss';
 import { FormComponentRenderProps } from '../../../components/Forms/FormManager';
+import { LayerConfig, MapError } from '../../../components/Maps/maps.interfaces';
 import { ApiServiceContext } from '../../../context/ApiServiceContext';
+import { useReadOnly } from '../../../context/ReadOnlyContext';
 import { useValidateUnique } from '../../../hooks/useValidateUnique';
 import { LayerFormData, MapLayer, MapsFormData, MapsModel } from '../../../models/maps.model';
 import { IApiService } from '../../../services/api/IApiService';
-import MapsFormGeneral from './MapsFormGeneral';
 import MapsFormLayer from './layers/MapsFormLayer';
+import MapsFormGeneral from './MapsFormGeneral';
 import MapsFormLayout from './MapsFormLayout';
 import MapsFormPlot from './MapsFormPlot';
 import MapsFormToolbar from './MapsFormToolbar';
-import MapsFormVisualization from './MapsFormVisualization';
 import type { MapsFormVisualizationProps } from './MapsFormVisualization';
-import { LayerConfig, MapError } from '../../../components/Maps/maps.interfaces';
+import MapsFormVisualization from './MapsFormVisualization';
 
 interface MapsFormProps {
   readonly initialData?: Partial<MapsFormData>;
@@ -52,6 +53,7 @@ function MapsForm({
   const [mapErrorsFromController, setMapErrorsFromController] = useState<MapError[]>([]);
 
   const capturePromiseRef = useRef<CapturePromiseRefType | null>(null);
+  const { isReadOnly } = useReadOnly();
 
   const { validator, isValidating } = useValidateUnique<MapsModel>({
     apiService,
@@ -234,6 +236,7 @@ function MapsForm({
       layers={layerFields}
       plots={[]}
       mapErrors={mapErrorsFromController}
+      isReadOnly={isReadOnly}
     />
   );
 
@@ -244,6 +247,7 @@ function MapsForm({
       onCancel={onCancel}
       actualIsSubmitting={actualIsSubmitting}
       isSubmitDisabled={isSubmitDisabled}
+      isReadOnly={isReadOnly}
     />
   );
 

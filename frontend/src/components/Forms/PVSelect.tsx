@@ -22,7 +22,7 @@ interface Props<TF extends FieldValues, TN extends Path<TF> = Path<TF>> {
   readonly rules?: RegisterOptions<TF, TN>;
   readonly defaultValue?: PathValue<TF, TN>;
   readonly textFieldProps?: TextFieldProps;
-  readonly autocompleteProps?: AutocompleteProps<PVSelectOption, false, false, false>;
+  readonly autocompleteProps?: Partial<AutocompleteProps<PVSelectOption, false, false, false>>;
 }
 
 function PVSelect<TF extends FieldValues, TN extends Path<TF> = Path<TF>>({

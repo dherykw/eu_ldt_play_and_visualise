@@ -1,12 +1,12 @@
-import { Accordion, AccordionSummary, Box, Typography } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
-import MoreVertIcon from '@mui/icons-material/MoreVert';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
+import MoreVertIcon from '@mui/icons-material/MoreVert';
+import { Accordion, AccordionSummary, Box, Typography } from '@mui/material';
 import { FieldArrayWithId } from 'react-hook-form';
-import MapsFormItem from './MapsFormItem';
 import '../../../assets/styles/components.scss';
-import { MapsFormData } from '../../../models/maps.model';
 import { MapError } from '../../../components/Maps/maps.interfaces';
+import { MapsFormData } from '../../../models/maps.model';
+import MapsFormItem from './MapsFormItem';
 
 type ItemsType =
   | FieldArrayWithId<MapsFormData, 'layers', 'rhfId'>[]
@@ -21,6 +21,7 @@ interface MapsFormListItemProps {
   readonly onMenuClick?: () => void;
   readonly form?: React.ReactNode;
   readonly errors: MapError[];
+  readonly isReadOnly: boolean;
 }
 
 function MapsFormListItem({
@@ -33,6 +34,7 @@ function MapsFormListItem({
   onMenuClick,
   form,
   errors,
+  isReadOnly,
 }: MapsFormListItemProps): React.ReactElement {
   return (
     <Box data-testid="maps-form-list-item">
@@ -54,56 +56,60 @@ function MapsFormListItem({
             <Typography sx={{ alignItems: 'center' }}>{title}</Typography>
             {expanded && (
               <Box sx={{ display: 'flex', gap: 1, alignItems: 'center', ml: 'auto' }}>
-                <Box
-                  component="div"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onAdd?.();
-                  }}
-                  sx={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    cursor: 'pointer',
-                    backgroundColor: 'primary.main',
-                    color: 'primary.contrastText',
-                    padding: '2px 8px !important',
-                    minHeight: '28px !important',
-                    minWidth: 'fit-content',
-                    fontSize: '0.72rem',
-                    lineHeight: 1.2,
-                    borderRadius: '8px',
-                    textTransform: 'none',
-                    whiteSpace: 'nowrap',
-                    '&:hover': {
-                      backgroundColor: 'primary.dark',
-                    },
-                  }}
-                >
-                  <AddIcon sx={{ fontSize: 14, mr: 0.5 }} />
-                  {titleButton}
-                </Box>
-                <Box
-                  component="div"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onMenuClick?.();
-                  }}
-                  sx={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    cursor: 'pointer',
-                    borderRadius: '50%',
-                    width: 32,
-                    height: 32,
-                    '&:hover': {
-                      backgroundColor: 'action.hover',
-                    },
-                  }}
-                >
-                  <MoreVertIcon sx={{ fontSize: 20 }} />
-                </Box>
+                {!isReadOnly && (
+                  <>
+                    <Box
+                      component="div"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onAdd?.();
+                      }}
+                      sx={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        cursor: 'pointer',
+                        backgroundColor: 'primary.main',
+                        color: 'primary.contrastText',
+                        padding: '2px 8px !important',
+                        minHeight: '28px !important',
+                        minWidth: 'fit-content',
+                        fontSize: '0.72rem',
+                        lineHeight: 1.2,
+                        borderRadius: '8px',
+                        textTransform: 'none',
+                        whiteSpace: 'nowrap',
+                        '&:hover': {
+                          backgroundColor: 'primary.dark',
+                        },
+                      }}
+                    >
+                      <AddIcon sx={{ fontSize: 14, mr: 0.5 }} />
+                      {titleButton}
+                    </Box>
+                    <Box
+                      component="div"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onMenuClick?.();
+                      }}
+                      sx={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        cursor: 'pointer',
+                        borderRadius: '50%',
+                        width: 32,
+                        height: 32,
+                        '&:hover': {
+                          backgroundColor: 'action.hover',
+                        },
+                      }}
+                    >
+                      <MoreVertIcon sx={{ fontSize: 20 }} />
+                    </Box>
+                  </>
+                )}
               </Box>
             )}
           </Box>

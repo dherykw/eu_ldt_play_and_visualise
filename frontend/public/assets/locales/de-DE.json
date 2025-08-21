@@ -185,6 +185,7 @@
       "create": "Neue Karte",
       "create_success": "Eine neue Karte wurde hinzugefügt",
       "edit": "Karte bearbeiten",
+      "view": "Karte anzeigen",
       "edit_success": "Karte erfolgreich aktualisiert",
       "delete_success": "Karte erfolgreich gelöscht",
       "no_data": "Keine Karten gefunden.",

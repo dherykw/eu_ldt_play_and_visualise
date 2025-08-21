@@ -185,6 +185,7 @@
       "create": "Nuevo Mapa",
       "create_success": "Se ha añadido un nuevo mapa",
       "edit": "Editar mapa",
+      "view": "Ver mapa",
       "edit_success": "Mapa actualizado correctamente",
       "delete_success": "Mapa eliminado correctamente",
       "no_data": "No se encontraron mapas.",

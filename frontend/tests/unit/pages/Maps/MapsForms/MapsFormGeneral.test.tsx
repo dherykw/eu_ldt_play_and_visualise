@@ -140,6 +140,11 @@ describe('MapsFormGeneral', () => {
     layers: [],
     plots: [],
     mapErrors: [],
+    onEditLayer: jest.fn(),
+    onDeleteLayer: jest.fn(),
+    onToggleLayerVisibility: jest.fn(),
+    showLayerForm: false,
+    showPlotForm: false,
   };
 
   it('should render without crashing and display the map form container', () => {
@@ -156,6 +161,11 @@ describe('MapsFormGeneral', () => {
         layers={defaultProps.layers}
         plots={defaultProps.plots}
         mapErrors={defaultProps.mapErrors}
+        onEditLayer={defaultProps.onEditLayer}
+        onDeleteLayer={defaultProps.onDeleteLayer}
+        onToggleLayerVisibility={defaultProps.onToggleLayerVisibility}
+        showLayerForm={defaultProps.showLayerForm}
+        showPlotForm={defaultProps.showPlotForm}
       />,
     );
     expect(screen.getByTestId('map-form')).toBeInTheDocument();
@@ -175,6 +185,11 @@ describe('MapsFormGeneral', () => {
         layers={defaultProps.layers}
         plots={defaultProps.plots}
         mapErrors={defaultProps.mapErrors}
+        onEditLayer={defaultProps.onEditLayer}
+        onDeleteLayer={defaultProps.onDeleteLayer}
+        onToggleLayerVisibility={defaultProps.onToggleLayerVisibility}
+        showLayerForm={defaultProps.showLayerForm}
+        showPlotForm={defaultProps.showPlotForm}
       />,
     );
     expect(screen.getByTestId('mock-maps-form-map')).toBeInTheDocument();
@@ -194,6 +209,11 @@ describe('MapsFormGeneral', () => {
         layers={defaultProps.layers}
         plots={defaultProps.plots}
         mapErrors={defaultProps.mapErrors}
+        onEditLayer={defaultProps.onEditLayer}
+        onDeleteLayer={defaultProps.onDeleteLayer}
+        onToggleLayerVisibility={defaultProps.onToggleLayerVisibility}
+        showLayerForm={defaultProps.showLayerForm}
+        showPlotForm={defaultProps.showPlotForm}
       />,
     );
     expect(
@@ -217,6 +237,11 @@ describe('MapsFormGeneral', () => {
         layers={defaultProps.layers}
         plots={defaultProps.plots}
         mapErrors={defaultProps.mapErrors}
+        onEditLayer={defaultProps.onEditLayer}
+        onDeleteLayer={defaultProps.onDeleteLayer}
+        onToggleLayerVisibility={defaultProps.onToggleLayerVisibility}
+        showLayerForm={defaultProps.showLayerForm}
+        showPlotForm={defaultProps.showPlotForm}
       />,
     );
     expect(
@@ -240,6 +265,11 @@ describe('MapsFormGeneral', () => {
         layers={defaultProps.layers}
         plots={defaultProps.plots}
         mapErrors={defaultProps.mapErrors}
+        onEditLayer={defaultProps.onEditLayer}
+        onDeleteLayer={defaultProps.onDeleteLayer}
+        onToggleLayerVisibility={defaultProps.onToggleLayerVisibility}
+        showLayerForm={defaultProps.showLayerForm}
+        showPlotForm={defaultProps.showPlotForm}
       />,
     );
     const layersToggle = screen
@@ -263,6 +293,11 @@ describe('MapsFormGeneral', () => {
         layers={defaultProps.layers}
         plots={defaultProps.plots}
         mapErrors={defaultProps.mapErrors}
+        onEditLayer={defaultProps.onEditLayer}
+        onDeleteLayer={defaultProps.onDeleteLayer}
+        onToggleLayerVisibility={defaultProps.onToggleLayerVisibility}
+        showLayerForm={defaultProps.showLayerForm}
+        showPlotForm={defaultProps.showPlotForm}
       />,
     );
     const plotsToggle = screen
@@ -286,6 +321,11 @@ describe('MapsFormGeneral', () => {
         layers={defaultProps.layers}
         plots={defaultProps.plots}
         mapErrors={defaultProps.mapErrors}
+        onEditLayer={defaultProps.onEditLayer}
+        onDeleteLayer={defaultProps.onDeleteLayer}
+        onToggleLayerVisibility={defaultProps.onToggleLayerVisibility}
+        showLayerForm={defaultProps.showLayerForm}
+        showPlotForm={defaultProps.showPlotForm}
       />,
     );
     const addLayerButton = screen
@@ -309,6 +349,11 @@ describe('MapsFormGeneral', () => {
         layers={defaultProps.layers}
         plots={defaultProps.plots}
         mapErrors={defaultProps.mapErrors}
+        onEditLayer={defaultProps.onEditLayer}
+        onDeleteLayer={defaultProps.onDeleteLayer}
+        onToggleLayerVisibility={defaultProps.onToggleLayerVisibility}
+        showLayerForm={defaultProps.showLayerForm}
+        showPlotForm={defaultProps.showPlotForm}
       />,
     );
     const addPlotButton = screen
@@ -333,6 +378,11 @@ describe('MapsFormGeneral', () => {
         layers={defaultProps.layers}
         plots={defaultProps.plots}
         mapErrors={defaultProps.mapErrors}
+        onEditLayer={defaultProps.onEditLayer}
+        onDeleteLayer={defaultProps.onDeleteLayer}
+        onToggleLayerVisibility={defaultProps.onToggleLayerVisibility}
+        showLayerForm={defaultProps.showLayerForm}
+        showPlotForm={defaultProps.showPlotForm}
       />,
     );
     expect(screen.getByTestId('mock-layer-form')).toBeInTheDocument();
@@ -353,6 +403,11 @@ describe('MapsFormGeneral', () => {
         layers={defaultProps.layers}
         plots={defaultProps.plots}
         mapErrors={defaultProps.mapErrors}
+        onEditLayer={defaultProps.onEditLayer}
+        onDeleteLayer={defaultProps.onDeleteLayer}
+        onToggleLayerVisibility={defaultProps.onToggleLayerVisibility}
+        showLayerForm={defaultProps.showLayerForm}
+        showPlotForm={defaultProps.showPlotForm}
       />,
     );
     expect(screen.getByTestId('mock-plot-form')).toBeInTheDocument();
@@ -371,6 +426,11 @@ describe('MapsFormGeneral', () => {
       layers: [],
       plots: [],
       mapErrors: [],
+      onEditLayer: jest.fn(),
+      onDeleteLayer: jest.fn(),
+      onToggleLayerVisibility: jest.fn(),
+      showLayerForm: false,
+      showPlotForm: false,
     };
 
     render(
@@ -386,6 +446,11 @@ describe('MapsFormGeneral', () => {
         layers={adapterProps.layers}
         plots={adapterProps.plots}
         mapErrors={adapterProps.mapErrors}
+        onEditLayer={adapterProps.onEditLayer}
+        onDeleteLayer={adapterProps.onDeleteLayer}
+        onToggleLayerVisibility={adapterProps.onToggleLayerVisibility}
+        showLayerForm={adapterProps.showLayerForm}
+        showPlotForm={adapterProps.showPlotForm}
       />,
     );
 

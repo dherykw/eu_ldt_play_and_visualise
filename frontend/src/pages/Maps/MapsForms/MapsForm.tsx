@@ -3,10 +3,17 @@ import { SubmitHandler, useForm, useWatch, useFieldArray } from 'react-hook-form
 import { useTranslation } from 'react-i18next';
 import { MapRef } from 'react-map-gl/maplibre';
 import '../../../assets/styles/components.scss';
+import { Box } from '@mui/material';
 import { FormComponentRenderProps } from '../../../components/Forms/FormManager';
 import { ApiServiceContext } from '../../../context/ApiServiceContext';
 import { useValidateUnique } from '../../../hooks/useValidateUnique';
-import { LayerFormData, MapLayer, MapsFormData, MapsModel } from '../../../models/maps.model';
+import {
+  LayerFormData,
+  MapLayer,
+  MapPlot,
+  MapsFormData,
+  MapsModel,
+} from '../../../models/maps.model';
 import { IApiService } from '../../../services/api/IApiService';
 import MapsFormGeneral from './MapsFormGeneral';
 import MapsFormLayer from './layers/MapsFormLayer';
@@ -16,6 +23,7 @@ import MapsFormToolbar from './MapsFormToolbar';
 import MapsFormVisualization from './MapsFormVisualization';
 import type { MapsFormVisualizationProps } from './MapsFormVisualization';
 import { LayerConfig, MapError } from '../../../components/Maps/maps.interfaces';
+import PVConfirmDelete from '../../../components/Forms/PVConfirmDelete';
 
 interface MapsFormProps {
   readonly initialData?: Partial<MapsFormData>;
@@ -94,7 +102,12 @@ function MapsForm({
     },
   });
 
-  const { fields: layerFields, append: appendLayer } = useFieldArray({
+  const {
+    fields: layerFields,
+    append: appendLayer,
+    remove: removeLayer,
+    update: updateLayer,
+  } = useFieldArray({
     control,
     name: 'layers',
     keyName: 'rhfId',
@@ -126,6 +139,8 @@ function MapsForm({
   const [showLayerForm, setShowLayerForm] = useState(false);
 
   const [showPlotForm, setShowPlotForm] = useState(false);
+
+  const [editLayerIndex, setEditLayerIndex] = useState<number | null>(null);
 
   const handleMapCaptured = (imageData: string | null, error?: string) => {
     if (capturePromiseRef.current) {
@@ -172,19 +187,52 @@ function MapsForm({
       id: layerData.id || '',
       configuration: layerData.configuration,
     };
-    appendLayer(newLayer);
+
+    if (editLayerIndex !== null) {
+      updateLayer(editLayerIndex, newLayer);
+    } else {
+      appendLayer(newLayer);
+    }
     resetLayerForm();
     setShowLayerForm(false);
+    setEditLayerIndex(null);
   };
 
-  const allLayerNames = layerFields.map((layer) => layer.configuration.name);
+  const validateLayerName = (value: string): true | string => {
+    const trimmedValue = value.trim().toLowerCase();
+
+    const trimmedAllOtherNames = layerFields
+      .filter((_, i) => i !== editLayerIndex)
+      .map((l) => l.configuration.name.trim().toLowerCase());
+
+    if (trimmedAllOtherNames.includes(trimmedValue)) {
+      return t('domains.maps.errors.layerNameExists');
+    }
+
+    return true;
+  };
+
+  const getEmptyLayer = (): LayerFormData => ({
+    id: '',
+    configuration: {
+      name: '',
+      type: '',
+      color: '',
+      opacity: 100,
+      visibility: true,
+    },
+  });
 
   const layerForm = showLayerForm ? (
     <MapsFormLayer
-      onCancel={() => setShowLayerForm(false)}
+      onCancel={() => {
+        resetLayerForm();
+        setShowLayerForm(false);
+        setEditLayerIndex(null);
+      }}
       control={layerControl}
       onSubmit={handleLayerSubmit(handleActualLayerSubmit)}
-      allLayerNames={allLayerNames}
+      validateName={validateLayerName}
     />
   ) : null;
 
@@ -193,6 +241,11 @@ function MapsForm({
   const actualIsSubmitting: boolean = isSubmitting || isLoading;
   const isDisabledByEditState: boolean = isEditContext && !Object.keys(dirtyFields).length;
   const isSubmitDisabled: boolean = actualIsSubmitting || isDisabledByEditState || isValidating;
+
+  const [itemToDelete, setItemToDelete] = useState<{
+    type: 'layer' | 'plot';
+    item: MapLayer | MapPlot;
+  } | null>(null);
 
   const handleActualSubmit: SubmitHandler<MapsFormData> = async (formData) => {
     setCaptureTrigger(true);
@@ -221,19 +274,63 @@ function MapsForm({
     }
   };
 
+  const handleEditLayer = (layer: MapLayer) => {
+    const index = layerFields.findIndex((l) => l.id === layer.id);
+    if (index >= 0) {
+      setEditLayerIndex(index);
+      resetLayerForm(layer);
+      setShowLayerForm(true);
+    }
+  };
+
+  const handleDeleteLayer = (layer: MapLayer) => {
+    const index = layerFields.findIndex((l) => l.id === layer.id);
+    if (index >= 0) {
+      removeLayer(index);
+    }
+  };
+
+  const setDeleteLayer = (layer: MapLayer) => {
+    setItemToDelete({ type: 'layer', item: layer });
+  };
+
+  const handleToggleVisibility = (layer: MapLayer) => {
+    const index = layerFields.findIndex((l) => l.id === layer.id);
+    if (index >= 0) {
+      const current = layerFields[index];
+      const newVisibility = !current.configuration.visibility;
+
+      updateLayer(index, {
+        ...current,
+        configuration: {
+          ...current.configuration,
+          visibility: newVisibility,
+        },
+      });
+    }
+  };
+
   const sidebarContent = (
     <MapsFormGeneral
       control={control}
       validateName={validateName}
       expandedSections={expandedSections}
       onToggleSection={toggleSection}
-      onAddLayer={() => setShowLayerForm(true)}
+      onAddLayer={() => {
+        setShowLayerForm(true);
+        resetLayerForm(getEmptyLayer());
+      }}
       onAddPlot={() => setShowPlotForm(true)}
       layerForm={layerForm}
       plotForm={plotForm}
       layers={layerFields}
       plots={[]}
       mapErrors={mapErrorsFromController}
+      onEditLayer={handleEditLayer}
+      onDeleteLayer={setDeleteLayer}
+      onToggleLayerVisibility={handleToggleVisibility}
+      showLayerForm={showLayerForm}
+      showPlotForm={showPlotForm}
     />
   );
 
@@ -258,17 +355,41 @@ function MapsForm({
   };
 
   return (
-    <form onSubmit={handleSubmit(handleActualSubmit)} data-testid="maps-form">
-      <MapsFormLayout
-        isSidebarOpen={isSidebarOpen}
-        onCloseSidebar={() => setIsSidebarOpen(false)}
-        sidebarContent={sidebarContent}
-        toolbarContent={toolbarContent}
-        VisualizationComponent={MapsFormVisualization}
-        visualizationProps={visualizationProps}
-        onVisualizationErrors={handleMapControllerErrors}
-      />
-    </form>
+    <Box>
+      <form onSubmit={handleSubmit(handleActualSubmit)} data-testid="maps-form">
+        <MapsFormLayout
+          isSidebarOpen={isSidebarOpen}
+          onCloseSidebar={() => setIsSidebarOpen(false)}
+          sidebarContent={sidebarContent}
+          toolbarContent={toolbarContent}
+          VisualizationComponent={MapsFormVisualization}
+          visualizationProps={visualizationProps}
+          onVisualizationErrors={handleMapControllerErrors}
+        />
+      </form>
+      {itemToDelete && (
+        <PVConfirmDelete
+          open={!!itemToDelete}
+          title={t(
+            itemToDelete.type === 'layer'
+              ? 'domains.maps.delete_title_layer'
+              : 'domains.maps.delete_title_plot',
+          )}
+          content={t(
+            itemToDelete.type === 'layer'
+              ? 'domains.maps.delete_body_layer'
+              : 'domains.maps.delete_body_plot',
+          )}
+          onCancel={() => setItemToDelete(null)}
+          onConfirm={() => {
+            if (itemToDelete.type === 'layer') {
+              handleDeleteLayer(itemToDelete.item as MapLayer);
+            }
+            setItemToDelete(null);
+          }}
+        />
+      )}
+    </Box>
   );
 }
 

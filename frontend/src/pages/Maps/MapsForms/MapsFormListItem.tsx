@@ -3,14 +3,19 @@ import AddIcon from '@mui/icons-material/Add';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import { FieldArrayWithId } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
 import MapsFormItem from './MapsFormItem';
 import '../../../assets/styles/components.scss';
 import { MapsFormData } from '../../../models/maps.model';
 import { MapError } from '../../../components/Maps/maps.interfaces';
+import { createDefaultPVActions } from '../../../components/PVDataGrid/PVActionsMenu';
 
 type ItemsType =
   | FieldArrayWithId<MapsFormData, 'layers', 'rhfId'>[]
   | FieldArrayWithId<MapsFormData, 'plots', 'id'>[];
+type ItemType =
+  | FieldArrayWithId<MapsFormData, 'layers', 'rhfId'>
+  | FieldArrayWithId<MapsFormData, 'plots', 'id'>;
 interface MapsFormListItemProps {
   readonly title: string;
   readonly titleButton: string;
@@ -18,9 +23,12 @@ interface MapsFormListItemProps {
   readonly expanded: boolean;
   readonly onToggle: () => void;
   readonly onAdd?: () => void;
-  readonly onMenuClick?: () => void;
   readonly form?: React.ReactNode;
   readonly errors: MapError[];
+  readonly onEditItem?: (item: ItemType) => void;
+  readonly onDeleteItem?: (item: ItemType) => void;
+  readonly onToggleVisibility?: (item: ItemType) => void;
+  readonly showAddButton?: boolean;
 }
 
 function MapsFormListItem({
@@ -30,10 +38,14 @@ function MapsFormListItem({
   expanded,
   onToggle,
   onAdd,
-  onMenuClick,
   form,
   errors,
+  onEditItem,
+  onDeleteItem,
+  onToggleVisibility,
+  showAddButton,
 }: MapsFormListItemProps): React.ReactElement {
+  const { t } = useTranslation();
   return (
     <Box data-testid="maps-form-list-item">
       <Accordion
@@ -54,40 +66,41 @@ function MapsFormListItem({
             <Typography sx={{ alignItems: 'center' }}>{title}</Typography>
             {expanded && (
               <Box sx={{ display: 'flex', gap: 1, alignItems: 'center', ml: 'auto' }}>
+                {showAddButton && (
+                  <Box
+                    component="div"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onAdd?.();
+                    }}
+                    sx={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      cursor: 'pointer',
+                      backgroundColor: 'primary.main',
+                      color: 'primary.contrastText',
+                      padding: '2px 8px !important',
+                      minHeight: '28px !important',
+                      minWidth: 'fit-content',
+                      fontSize: '0.72rem',
+                      lineHeight: 1.2,
+                      borderRadius: '8px',
+                      textTransform: 'none',
+                      whiteSpace: 'nowrap',
+                      '&:hover': {
+                        backgroundColor: 'primary.dark',
+                      },
+                    }}
+                  >
+                    <AddIcon sx={{ fontSize: 14, mr: 0.5 }} />
+                    {titleButton}
+                  </Box>
+                )}
                 <Box
                   component="div"
                   onClick={(e) => {
                     e.stopPropagation();
-                    onAdd?.();
-                  }}
-                  sx={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    cursor: 'pointer',
-                    backgroundColor: 'primary.main',
-                    color: 'primary.contrastText',
-                    padding: '2px 8px !important',
-                    minHeight: '28px !important',
-                    minWidth: 'fit-content',
-                    fontSize: '0.72rem',
-                    lineHeight: 1.2,
-                    borderRadius: '8px',
-                    textTransform: 'none',
-                    whiteSpace: 'nowrap',
-                    '&:hover': {
-                      backgroundColor: 'primary.dark',
-                    },
-                  }}
-                >
-                  <AddIcon sx={{ fontSize: 14, mr: 0.5 }} />
-                  {titleButton}
-                </Box>
-                <Box
-                  component="div"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onMenuClick?.();
                   }}
                   sx={{
                     display: 'flex',
@@ -114,6 +127,11 @@ function MapsFormListItem({
             {items.map((item) => {
               const key = 'rhfId' in item ? item.rhfId : item.id;
               const itemErrors = errors.filter((error) => error.id === item.id);
+              const actions = createDefaultPVActions(
+                t,
+                onEditItem ? () => onEditItem(item) : undefined,
+                onDeleteItem ? () => onDeleteItem(item) : undefined,
+              );
               return (
                 <MapsFormItem
                   key={key}
@@ -121,7 +139,10 @@ function MapsFormListItem({
                   type={item.configuration.type}
                   color={item.configuration.color}
                   visibility={item.configuration.visibility}
+                  onToggleVisibility={() => onToggleVisibility?.(item)}
                   errors={itemErrors}
+                  record={item}
+                  actions={actions}
                 />
               );
             })}
@@ -134,8 +155,11 @@ function MapsFormListItem({
 
 MapsFormListItem.defaultProps = {
   onAdd: undefined,
-  onMenuClick: undefined,
   form: undefined,
+  onEditItem: undefined,
+  onDeleteItem: undefined,
+  onToggleVisibility: undefined,
+  showAddButton: undefined,
 };
 
 export default MapsFormListItem;

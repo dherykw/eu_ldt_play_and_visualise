@@ -2,9 +2,10 @@ import { Box, IconButton, Typography, Tooltip } from '@mui/material';
 import VisibilityIcon from '@mui/icons-material/Visibility';
 import VisibilityOffIcon from '@mui/icons-material/VisibilityOff';
 import ZoomOutMapIcon from '@mui/icons-material/ZoomOutMap';
-import MoreVertIcon from '@mui/icons-material/MoreVert';
 import { useTranslation } from 'react-i18next';
 import { MapError } from '../../../components/Maps/maps.interfaces';
+import PVActionsMenu, { PVActionsMenuItem } from '../../../components/PVDataGrid/PVActionsMenu';
+import { MapLayer, MapPlot } from '../../../models/maps.model';
 
 export interface MapsFormItemProps {
   readonly name: string;
@@ -12,9 +13,10 @@ export interface MapsFormItemProps {
   readonly color?: string;
   readonly onZoom?: () => void;
   readonly onToggleVisibility?: () => void;
-  readonly onMenuClick?: () => void;
   readonly visibility?: boolean;
   readonly errors: MapError[];
+  readonly record: MapLayer | MapPlot;
+  readonly actions: PVActionsMenuItem<{ id: string }>[];
 }
 
 function MapsFormItem({
@@ -23,9 +25,10 @@ function MapsFormItem({
   color = '#1E88E5',
   onZoom,
   onToggleVisibility,
-  onMenuClick,
   visibility = true,
   errors,
+  record,
+  actions,
 }: MapsFormItemProps): React.ReactElement {
   const { t } = useTranslation();
   return (
@@ -78,9 +81,7 @@ function MapsFormItem({
             </IconButton>
           </Tooltip>
           <Tooltip title="Options">
-            <IconButton size="small" onClick={onMenuClick}>
-              <MoreVertIcon fontSize="small" />
-            </IconButton>
+            <PVActionsMenu record={record} actions={actions} />
           </Tooltip>
         </Box>
       </Box>
@@ -103,7 +104,6 @@ MapsFormItem.defaultProps = {
   color: '#1E88E5',
   onZoom: () => {},
   onToggleVisibility: () => {},
-  onMenuClick: () => {},
   visibility: true,
 };
 

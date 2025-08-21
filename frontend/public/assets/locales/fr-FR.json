@@ -193,7 +193,11 @@
       "mutate_error": "Erreur lors de l'enregistrement de la carte",
       "delete_error": "Erreur lors de la suppression de la carte",
       "delete_title": "Supprimer la Carte",
-      "delete_body": "Êtes-vous sûr de vouloir supprimer cette carte ?",
+      "delete_body": "Êtes-vous sûr de vouloir supprimer cette carte?",
+      "delete_title_layer": "Supprimer le calque",
+      "delete_body_layer": "Êtes-vous sûr de vouloir supprimer ce calque?",
+      "delete_title_plot": "Supprimer le tracé",
+      "delete_body_plot": "Êtes-vous sûr de vouloir supprimer ce graphique?",
       "close": "fermer",
       "open": "ouvert",
       "errors": {
@@ -315,7 +319,8 @@
     "key": "Clé",
     "value": "Valeur",
     "add": "Ajouter",
-    "delete": "Supprimer"
+    "delete": "Supprimer",
+    "ok": "Ok"
   },
   "errorBoundary": {
     "title": "Oups ! Quelque chose s'est mal passé.",

@@ -301,7 +301,7 @@ const Maps = function MapsComponent(): ReactElement {
         setIsReadOnly(true);
         handleEditMaps(record);
       } else {
-        navigate('/error', { replace: true, state: { message: 'Map not found' } });
+        navigate('/404');
       }
     } else if (!id) {
       setIsReadOnly(false);

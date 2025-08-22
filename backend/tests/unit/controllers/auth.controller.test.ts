@@ -1,5 +1,5 @@
 import { FastifyReply, FastifyRequest } from 'fastify';
-import { beforeEach, describe, expect, test, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import {
   callback,
   getLoginUrl,
@@ -16,6 +16,23 @@ import {
   REFRESH_TOKEN_MOCK,
 } from '../../constants';
 
+// Define custom interfaces to extend FastifyRequest and FastifyReply with cookie properties
+interface CustomFastifyRequest extends FastifyRequest {
+  cookies: { [key: string]: string };
+}
+
+interface CustomFastifyReply extends FastifyReply {
+  setCookie: (
+    name: string,
+    value: string,
+    options?: Record<string, unknown>
+  ) => CustomFastifyReply;
+  clearCookie: (
+    name: string,
+    options?: Record<string, unknown>
+  ) => CustomFastifyReply;
+}
+
 vi.mock('../../../src/providers/provider-resolver', () => ({
   authProvider: {
     getUserInfo: vi.fn(),
@@ -27,8 +44,8 @@ vi.mock('../../../src/providers/provider-resolver', () => ({
 }));
 
 describe('Auth Controller', () => {
-  let mockRequest: Partial<FastifyRequest>;
-  let mockReply: Partial<FastifyReply>;
+  let mockRequest: Partial<CustomFastifyRequest>;
+  let mockReply: Partial<CustomFastifyReply>;
 
   beforeEach(() => {
     vi.clearAllMocks();
@@ -56,6 +73,9 @@ describe('Auth Controller', () => {
     };
 
     vi.stubEnv('FRONTEND_URL', 'http://localhost:3000');
+  });
+  afterEach(() => {
+    delete process.env.COOKIE_DOMAIN;
   });
 
   describe('getUser', () => {
@@ -93,12 +113,31 @@ describe('Auth Controller', () => {
       });
     });
 
+    test('should return 401 when authProvider throws "Failed to fetch user info" error', async () => {
+      mockRequest.cookies = { access_token: INVALID_TOKEN_MOCK };
+      const error = new Error('Failed to fetch user info');
+      vi.mocked(authProvider.getUserInfo).mockRejectedValue(error);
+
+      await getUser(
+        mockRequest as CustomFastifyRequest,
+        mockReply as CustomFastifyReply
+      );
+
+      expect(mockReply.code).toHaveBeenCalledWith(401);
+      expect(mockReply.send).toHaveBeenCalledWith({
+        error: 'Failed to fetch user info',
+      });
+    });
+
     test('should return 500 when authProvider throws error', async () => {
       mockRequest.cookies = { access_token: INVALID_TOKEN_MOCK };
       const error = new Error('Provider error');
       vi.mocked(authProvider.getUserInfo).mockRejectedValue(error);
 
-      await getUser(mockRequest as FastifyRequest, mockReply as FastifyReply);
+      await getUser(
+        mockRequest as CustomFastifyRequest,
+        mockReply as CustomFastifyReply
+      );
 
       expect(mockReply.code).toHaveBeenCalledWith(500);
       expect(mockReply.send).toHaveBeenCalledWith({
@@ -333,6 +372,110 @@ describe('Auth Controller', () => {
       expect(mockReply.redirect).toHaveBeenCalledWith('http://localhost:3000');
       expect(authProvider.logout).not.toHaveBeenCalled();
     });
+
+    test('should set cookies with domain when COOKIE_DOMAIN is defined', async () => {
+      const mockTokens = {
+        accessToken: 'access_token',
+        refreshToken: 'refresh_token',
+        idToken: 'id_token',
+      };
+      const mockRoles = [Roles.USER];
+      const testCookieDomain = 'test.com';
+
+      vi.stubEnv('COOKIE_DOMAIN', testCookieDomain);
+
+      mockRequest.query = { code: 'auth_code' };
+      vi.mocked(authProvider.exchangeCodeForTokens).mockResolvedValue(
+        mockTokens
+      );
+      vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+        userInfo: { sub: 'user123' },
+        roles: mockRoles,
+      });
+
+      await callback(mockRequest as FastifyRequest, mockReply as FastifyReply);
+
+      expect(mockReply.setCookie).toHaveBeenCalledWith('id_token', 'id_token', {
+        path: '/',
+        httpOnly: true,
+        secure: true,
+        sameSite: 'lax',
+        domain: testCookieDomain,
+      });
+      expect(mockReply.setCookie).toHaveBeenCalledWith(
+        'access_token',
+        'access_token',
+        {
+          path: '/',
+          httpOnly: true,
+          secure: true,
+          sameSite: 'lax',
+          domain: testCookieDomain,
+        }
+      );
+      expect(mockReply.setCookie).toHaveBeenCalledWith(
+        'refresh_token',
+        'refresh_token',
+        {
+          path: '/',
+          httpOnly: true,
+          secure: true,
+          sameSite: 'lax',
+          domain: testCookieDomain,
+        }
+      );
+      expect(mockReply.redirect).toHaveBeenCalledWith('http://localhost:3000');
+    });
+
+    test('should not set cookies with domain when COOKIE_DOMAIN is an empty string', async () => {
+      const mockTokens = {
+        accessToken: 'access_token',
+        refreshToken: 'refresh_token',
+        idToken: 'id_token',
+      };
+      const mockRoles = [Roles.USER];
+
+      vi.stubEnv('COOKIE_DOMAIN', ''); // Set to empty string
+
+      mockRequest.query = { code: 'auth_code' };
+      vi.mocked(authProvider.exchangeCodeForTokens).mockResolvedValue(
+        mockTokens
+      );
+      vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+        userInfo: { sub: 'user123' },
+        roles: mockRoles,
+      });
+
+      await callback(mockRequest as FastifyRequest, mockReply as FastifyReply);
+
+      expect(mockReply.setCookie).toHaveBeenCalledWith('id_token', 'id_token', {
+        path: '/',
+        httpOnly: true,
+        secure: true,
+        sameSite: 'lax',
+      });
+      expect(mockReply.setCookie).toHaveBeenCalledWith(
+        'access_token',
+        'access_token',
+        {
+          path: '/',
+          httpOnly: true,
+          secure: true,
+          sameSite: 'lax',
+        }
+      );
+      expect(mockReply.setCookie).toHaveBeenCalledWith(
+        'refresh_token',
+        'refresh_token',
+        {
+          path: '/',
+          httpOnly: true,
+          secure: true,
+          sameSite: 'lax',
+        }
+      );
+      expect(mockReply.redirect).toHaveBeenCalledWith('http://localhost:3000');
+    });
   });
 
   describe('refreshToken', () => {
@@ -476,6 +619,21 @@ describe('Auth Controller', () => {
         error: 'Internal Server Error',
         message: 'An unexpected error occurred while logging out',
         detail: 'Logout error',
+      });
+    });
+
+    test('should return 401 when authProvider throws "Failed to logout" error', async () => {
+      mockRequest.cookies = { id_token: 'invalid_id_token' };
+      vi.mocked(authProvider.logout).mockRejectedValue(
+        new Error('Failed to logout')
+      );
+
+      await logout(mockRequest as FastifyRequest, mockReply as FastifyReply);
+
+      expect(mockReply.code).toHaveBeenCalledWith(401);
+      expect(mockReply.send).toHaveBeenCalledWith({
+        error: 'Failed to logout',
+        detail: 'Failed to logout',
       });
     });
   });

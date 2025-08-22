@@ -96,6 +96,7 @@ function AppContent() {
             </Route>
           </Route>
 
+          <Route path="/403" element={<ErrorPage code={403} apiBaseUrl={config.apiBaseUrl} />} />
           <Route path="/404" element={<ErrorPage code={404} apiBaseUrl={config.apiBaseUrl} />} />
           <Route path="/500" element={<ErrorPage code={500} apiBaseUrl={config.apiBaseUrl} />} />
           <Route

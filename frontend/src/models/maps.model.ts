@@ -12,7 +12,7 @@ export interface LayerPlotsCommon {
 }
 
 export interface LayerConfiguration extends LayerPlotsCommon {
-  type: LayerType;
+  type: LayerType | '';
   opacity: number;
 }
 

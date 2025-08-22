@@ -14,14 +14,14 @@ interface MapsFormLayerProps {
   readonly onCancel: () => void;
   readonly control: Control<LayerFormData>;
   readonly onSubmit: () => void;
-  readonly allLayerNames: string[];
+  readonly validateName: (value: string) => true | string;
 }
 
 function MapsFormLayer({
   onCancel,
   control,
   onSubmit,
-  allLayerNames,
+  validateName,
 }: MapsFormLayerProps): React.ReactElement {
   const { t } = useTranslation();
   const TRANSLATION_PREFIX = 'domains.maps';
@@ -40,13 +40,7 @@ function MapsFormLayer({
                 value: MAX_LENGTH_FIELDS.MEDIUM,
                 message: t('common.max_length_field', { value: MAX_LENGTH_FIELDS.MEDIUM }),
               },
-              validate: (value: string) => {
-                const trimmedAllLayerNames = allLayerNames.map((name) => name.trim().toLowerCase());
-                if (trimmedAllLayerNames.includes(value.trim().toLowerCase())) {
-                  return t('domains.maps.errors.layerNameExists');
-                }
-                return true;
-              },
+              validate: validateName,
             }}
             muiProps={{
               InputProps: {
@@ -119,7 +113,14 @@ function MapsFormLayer({
             }}
           />
         </Box>
-        <Box sx={{ flex: '1 1 48%', maxWidth: '402px' }}>
+        <Box
+          sx={{
+            display: 'flex',
+            justifyContent: 'flex-end',
+            width: '100%',
+            maxWidth: '402px',
+          }}
+        >
           <PVSwitch
             name="configuration.visibility"
             control={control}
@@ -127,15 +128,15 @@ function MapsFormLayer({
             defVal
           />
         </Box>
-        <Box sx={{ flex: '1 1 48%', maxWidth: '402px' }}>
+        <Box sx={{ flex: '1 1 48%', maxWidth: '402px', gap: '2' }}>
           <Button
             variant="contained"
             color="primary"
             size="small"
             onClick={onSubmit}
-            sx={{ textTransform: 'none', ml: 2 }}
+            sx={{ textTransform: 'none', m: 2 }}
           >
-            OK
+            {t('common.ok')}
           </Button>
           <Button
             variant="outlined"

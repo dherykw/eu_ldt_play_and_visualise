@@ -194,6 +194,10 @@
       "delete_error": "Error deleting the map",
       "delete_title": "Delete Map",
       "delete_body": "Are you sure you want to delete this map?",
+      "delete_title_layer": "Delete Layer",
+      "delete_body_layer": "Are you sure you want to delete this layer?",
+      "delete_title_plot": "Delete Plot",
+      "delete_body_plot": "Are you sure you want to delete this plot?",
       "close": "close",
       "open": "open",
       "errors": {
@@ -315,7 +319,8 @@
     "add": "Add",
     "delete": "Delete",
     "key": "Key",
-    "value": "Value"
+    "value": "Value",
+    "ok": "Ok"
   },
   "errorBoundary": {
     "title": "Oops! Something went wrong.",

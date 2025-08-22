@@ -19,6 +19,10 @@ describe('MapsFormListItem', () => {
     onMenuClick: jest.fn(),
     form: <div data-testid="test-form-content">Form Content</div>,
     errors: [],
+    onEditItem: jest.fn(),
+    onDeleteItem: jest.fn(),
+    onToggleVisibility: jest.fn(),
+    showAddButton: true,
   };
 
   beforeEach(() => {
@@ -34,9 +38,12 @@ describe('MapsFormListItem', () => {
         expanded={defaultProps.expanded}
         onToggle={defaultProps.onToggle}
         onAdd={defaultProps.onAdd}
-        onMenuClick={defaultProps.onMenuClick}
         form={defaultProps.form}
         errors={defaultProps.errors}
+        onEditItem={defaultProps.onEditItem}
+        onDeleteItem={defaultProps.onDeleteItem}
+        onToggleVisibility={defaultProps.onToggleVisibility}
+        showAddButton={defaultProps.showAddButton}
       />,
     );
     expect(screen.getByText('Test Title')).toBeInTheDocument();
@@ -51,9 +58,12 @@ describe('MapsFormListItem', () => {
         expanded
         onToggle={defaultProps.onToggle}
         onAdd={defaultProps.onAdd}
-        onMenuClick={defaultProps.onMenuClick}
         form={defaultProps.form}
         errors={defaultProps.errors}
+        onEditItem={defaultProps.onEditItem}
+        onDeleteItem={defaultProps.onDeleteItem}
+        onToggleVisibility={defaultProps.onToggleVisibility}
+        showAddButton={defaultProps.showAddButton}
       />,
     );
     expect(screen.getByText('Add New')).toBeInTheDocument();
@@ -69,9 +79,12 @@ describe('MapsFormListItem', () => {
         expanded={false}
         onToggle={defaultProps.onToggle}
         onAdd={defaultProps.onAdd}
-        onMenuClick={defaultProps.onMenuClick}
         form={defaultProps.form}
         errors={defaultProps.errors}
+        onEditItem={defaultProps.onEditItem}
+        onDeleteItem={defaultProps.onDeleteItem}
+        onToggleVisibility={defaultProps.onToggleVisibility}
+        showAddButton={defaultProps.showAddButton}
       />,
     );
     expect(screen.queryByText('Add New')).not.toBeInTheDocument();
@@ -87,9 +100,12 @@ describe('MapsFormListItem', () => {
         expanded={defaultProps.expanded}
         onToggle={defaultProps.onToggle}
         onAdd={defaultProps.onAdd}
-        onMenuClick={defaultProps.onMenuClick}
         form={defaultProps.form}
         errors={defaultProps.errors}
+        onEditItem={defaultProps.onEditItem}
+        onDeleteItem={defaultProps.onDeleteItem}
+        onToggleVisibility={defaultProps.onToggleVisibility}
+        showAddButton={defaultProps.showAddButton}
       />,
     );
     fireEvent.click(screen.getByText('Test Title'));
@@ -105,31 +121,16 @@ describe('MapsFormListItem', () => {
         expanded
         onToggle={defaultProps.onToggle}
         onAdd={defaultProps.onAdd}
-        onMenuClick={defaultProps.onMenuClick}
         form={defaultProps.form}
         errors={defaultProps.errors}
+        onEditItem={defaultProps.onEditItem}
+        onDeleteItem={defaultProps.onDeleteItem}
+        onToggleVisibility={defaultProps.onToggleVisibility}
+        showAddButton={defaultProps.showAddButton}
       />,
     );
     fireEvent.click(screen.getByText('Add New'));
     expect(defaultProps.onAdd).toHaveBeenCalledTimes(1);
-  });
-
-  it('should call onMenuClick when the menu icon is clicked and expanded is true', () => {
-    render(
-      <MapsFormListItem
-        title={defaultProps.title}
-        titleButton={defaultProps.titleButton}
-        items={defaultProps.items}
-        expanded
-        onToggle={defaultProps.onToggle}
-        onAdd={defaultProps.onAdd}
-        onMenuClick={defaultProps.onMenuClick}
-        form={defaultProps.form}
-        errors={defaultProps.errors}
-      />,
-    );
-    fireEvent.click(screen.getByLabelText('Options'));
-    expect(defaultProps.onMenuClick).toHaveBeenCalledTimes(1);
   });
 
   it('should not call onToggle when the add button is clicked', () => {
@@ -141,9 +142,12 @@ describe('MapsFormListItem', () => {
         expanded
         onToggle={defaultProps.onToggle}
         onAdd={defaultProps.onAdd}
-        onMenuClick={defaultProps.onMenuClick}
         form={defaultProps.form}
         errors={defaultProps.errors}
+        onEditItem={defaultProps.onEditItem}
+        onDeleteItem={defaultProps.onDeleteItem}
+        onToggleVisibility={defaultProps.onToggleVisibility}
+        showAddButton={defaultProps.showAddButton}
       />,
     );
     fireEvent.click(screen.getByText('Add New'));
@@ -159,9 +163,12 @@ describe('MapsFormListItem', () => {
         expanded
         onToggle={defaultProps.onToggle}
         onAdd={defaultProps.onAdd}
-        onMenuClick={defaultProps.onMenuClick}
         form={defaultProps.form}
         errors={defaultProps.errors}
+        onEditItem={defaultProps.onEditItem}
+        onDeleteItem={defaultProps.onDeleteItem}
+        onToggleVisibility={defaultProps.onToggleVisibility}
+        showAddButton={defaultProps.showAddButton}
       />,
     );
     fireEvent.click(screen.getByLabelText('Options'));
@@ -201,9 +208,12 @@ describe('MapsFormListItem', () => {
         expanded={defaultProps.expanded}
         onToggle={defaultProps.onToggle}
         onAdd={defaultProps.onAdd}
-        onMenuClick={defaultProps.onMenuClick}
         form={defaultProps.form}
         errors={defaultProps.errors}
+        onEditItem={defaultProps.onEditItem}
+        onDeleteItem={defaultProps.onDeleteItem}
+        onToggleVisibility={defaultProps.onToggleVisibility}
+        showAddButton={defaultProps.showAddButton}
       />,
     );
     expect(screen.getByText('type1')).toBeInTheDocument();
@@ -241,9 +251,12 @@ describe('MapsFormListItem', () => {
         expanded={defaultProps.expanded}
         onToggle={defaultProps.onToggle}
         onAdd={defaultProps.onAdd}
-        onMenuClick={defaultProps.onMenuClick}
         form={defaultProps.form}
         errors={defaultProps.errors}
+        onEditItem={defaultProps.onEditItem}
+        onDeleteItem={defaultProps.onDeleteItem}
+        onToggleVisibility={defaultProps.onToggleVisibility}
+        showAddButton={defaultProps.showAddButton}
       />,
     );
     expect(screen.getByText('plot1')).toBeInTheDocument();
@@ -259,9 +272,12 @@ describe('MapsFormListItem', () => {
         expanded={defaultProps.expanded}
         onToggle={defaultProps.onToggle}
         onAdd={defaultProps.onAdd}
-        onMenuClick={defaultProps.onMenuClick}
         form={defaultProps.form}
         errors={defaultProps.errors}
+        onEditItem={defaultProps.onEditItem}
+        onDeleteItem={defaultProps.onDeleteItem}
+        onToggleVisibility={defaultProps.onToggleVisibility}
+        showAddButton={defaultProps.showAddButton}
       />,
     );
     expect(screen.getByTestId('test-form-content')).toBeInTheDocument();
@@ -276,9 +292,12 @@ describe('MapsFormListItem', () => {
         expanded={defaultProps.expanded}
         onToggle={defaultProps.onToggle}
         onAdd={defaultProps.onAdd}
-        onMenuClick={defaultProps.onMenuClick}
         form={undefined}
         errors={defaultProps.errors}
+        onEditItem={defaultProps.onEditItem}
+        onDeleteItem={defaultProps.onDeleteItem}
+        onToggleVisibility={defaultProps.onToggleVisibility}
+        showAddButton={defaultProps.showAddButton}
       />,
     );
     expect(screen.queryByTestId('test-form-content')).not.toBeInTheDocument();
@@ -293,29 +312,15 @@ describe('MapsFormListItem', () => {
         expanded
         onToggle={defaultProps.onToggle}
         onAdd={undefined}
-        onMenuClick={defaultProps.onMenuClick}
         form={defaultProps.form}
         errors={defaultProps.errors}
+        onEditItem={defaultProps.onEditItem}
+        onDeleteItem={defaultProps.onDeleteItem}
+        onToggleVisibility={defaultProps.onToggleVisibility}
+        showAddButton={defaultProps.showAddButton}
       />,
     );
     expect(() => fireEvent.click(screen.getByText('Add New'))).not.toThrow();
-  });
-
-  it('should not throw an error if onMenuClick is not provided and the menu icon is clicked', () => {
-    render(
-      <MapsFormListItem
-        title={defaultProps.title}
-        titleButton={defaultProps.titleButton}
-        items={defaultProps.items}
-        expanded
-        onToggle={defaultProps.onToggle}
-        onAdd={defaultProps.onAdd}
-        onMenuClick={undefined}
-        form={defaultProps.form}
-        errors={defaultProps.errors}
-      />,
-    );
-    expect(() => fireEvent.click(screen.getByLabelText('Options'))).not.toThrow();
   });
 
   it('should display errors only for the relevant MapsFormItem', () => {
@@ -367,7 +372,6 @@ describe('MapsFormListItem', () => {
         expanded={defaultProps.expanded}
         onToggle={defaultProps.onToggle}
         onAdd={defaultProps.onAdd}
-        onMenuClick={defaultProps.onMenuClick}
         form={defaultProps.form}
         errors={errors}
       />,

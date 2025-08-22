@@ -194,6 +194,10 @@
       "delete_error": "Error al eliminar el mapa",
       "delete_title": "Eliminar Mapa",
       "delete_body": "¿Estás seguro de que quieres eliminar este mapa?",
+      "delete_title_layer": "Eliminar Capa",
+      "delete_body_layer": "¿Estás seguro de que quieres eliminar esta capa?",
+      "delete_title_plot": "Eliminar Gráfico",
+      "delete_body_plot": "¿Estás seguro de que quieres eliminar este gráfico?",
       "close": "cerrar",
       "open": "abrir",
       "errors": {
@@ -315,7 +319,8 @@
     "key": "Clave",
     "value": "Valor",
     "add": "Añadir",
-    "delete": "Eliminar"
+    "delete": "Eliminar",
+    "ok": "Ok"
   },
   "errorBoundary": {
     "title": "¡Ups! Algo salió mal.",

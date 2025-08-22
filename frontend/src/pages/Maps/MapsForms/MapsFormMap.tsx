@@ -17,7 +17,7 @@ function MapsFormMap({ control, validateName }: MapsFormMapProps): React.ReactEl
   const TRANSLATION_PREFIX = 'domains.maps';
 
   return (
-    <Box>
+    <Box display="flex" flexDirection="column" gap={2}>
       <Accordion className="accordion-style" defaultExpanded>
         <AccordionSummary expandIcon={<ExpandMoreIcon />}>
           <Typography>{t(`${TRANSLATION_PREFIX}.sections.mapInformation`)}</Typography>

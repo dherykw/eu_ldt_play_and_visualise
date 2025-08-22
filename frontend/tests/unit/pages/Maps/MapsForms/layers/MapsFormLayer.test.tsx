@@ -55,6 +55,7 @@ jest.mock('../../../../../../src/components/Forms/PVSwitch', () => ({
 describe('MapsFormLayer Component', () => {
   const mockOnSubmit = jest.fn();
   const mockOnCancel = jest.fn();
+  const mockValidateName: (value: string) => string | true = jest.fn(() => true);
   const user = userEvent.setup();
 
   const TRANSLATION_PREFIX = 'domains.maps';
@@ -152,7 +153,7 @@ describe('MapsFormLayer Component', () => {
           onCancel={mockOnCancel}
           control={mockControl}
           onSubmit={mockOnSubmit}
-          allLayerNames={[]}
+          validateName={mockValidateName}
         />
       </ApiServiceContext.Provider>,
     );
@@ -161,7 +162,7 @@ describe('MapsFormLayer Component', () => {
     expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.type`)).toBeInTheDocument();
     expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.color`)).toBeInTheDocument();
     expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.dataLayers`)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'OK' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'common.ok' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'common.cancel' })).toBeInTheDocument();
   });
 
@@ -172,7 +173,7 @@ describe('MapsFormLayer Component', () => {
           onCancel={mockOnCancel}
           control={mockControl}
           onSubmit={mockOnSubmit}
-          allLayerNames={[]}
+          validateName={mockValidateName}
         />
       </ApiServiceContext.Provider>,
     );
@@ -189,7 +190,7 @@ describe('MapsFormLayer Component', () => {
           onCancel={mockOnCancel}
           control={mockControl}
           onSubmit={mockOnSubmit}
-          allLayerNames={[]}
+          validateName={mockValidateName}
         />
       </ApiServiceContext.Provider>,
     );
@@ -223,12 +224,12 @@ describe('MapsFormLayer Component', () => {
           onCancel={mockOnCancel}
           control={mockControl}
           onSubmit={mockOnSubmit}
-          allLayerNames={[]}
+          validateName={mockValidateName}
         />
       </ApiServiceContext.Provider>,
     );
 
-    const okButton = screen.getByRole('button', { name: 'OK' });
+    const okButton = screen.getByRole('button', { name: 'common.ok' });
     await user.click(okButton);
 
     await waitFor(() => {

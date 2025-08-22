@@ -194,6 +194,10 @@
       "delete_error": "Fehler beim Löschen der Karte",
       "delete_title": "Karte löschen",
       "delete_body": "Sind Sie sicher, dass Sie diese Karte löschen möchten?",
+      "delete_title_layer": "Ebene löschen",
+      "delete_body_layer": "Sind Sie sicher, dass Sie diese Ebene löschen möchten?",
+      "delete_title_plot": "Handlung löschen",
+      "delete_body_plot": "Sind Sie sicher, dass Sie diesen Plot löschen möchten?",
       "close": "schließen",
       "open": "öffnen",
       "errors": {
@@ -315,7 +319,8 @@
     "key": "Schlüssel",
     "value": "Wert",
     "add": "Hinzufügen",
-    "delete": "Löschen"
+    "delete": "Löschen",
+    "ok": "Ok"
   },
   "errorBoundary": {
     "title": "Hoppla! Etwas ist schief gelaufen.",

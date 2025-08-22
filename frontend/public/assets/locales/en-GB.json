@@ -347,7 +347,7 @@
       "summary": "Please try again later or contact support if the issue persists."
     },
     "button": {
-      "returnToLogin": "Return to Login Page"
+      "continue": "Continue"
     },
     "errorCode" : "Error Code: "
   }

@@ -61,7 +61,7 @@ describe('ErrorPage', () => {
   test('should call redirectToLogin when Return to Login Page button is clicked', () => {
     render(<ErrorPage code={503} apiBaseUrl={MOCK_API_BASE_URL} />);
 
-    const button = screen.getByRole('button', { name: 'errorPage.button.returnToLogin' });
+    const button = screen.getByRole('button', { name: 'errorPage.button.continue' });
     expect(button).toBeInTheDocument();
 
     fireEvent.click(button);
@@ -84,9 +84,7 @@ describe('ErrorPage', () => {
       render(<ErrorPage code={code} apiBaseUrl={MOCK_API_BASE_URL} />);
 
       expect(screen.getByText(`errorPage.errorCode ${code}`)).toBeInTheDocument();
-      expect(
-        screen.getByRole('button', { name: 'errorPage.button.returnToLogin' }),
-      ).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'errorPage.button.continue' })).toBeInTheDocument();
 
       cleanup();
     });
@@ -95,7 +93,7 @@ describe('ErrorPage', () => {
   test('should handle button click correctly', () => {
     render(<ErrorPage code={500} apiBaseUrl={MOCK_API_BASE_URL} />);
 
-    const button = screen.getByRole('button', { name: 'errorPage.button.returnToLogin' });
+    const button = screen.getByRole('button', { name: 'errorPage.button.continue' });
 
     fireEvent.click(button);
 

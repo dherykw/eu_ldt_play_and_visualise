@@ -347,7 +347,7 @@
       "summary": "Bitte versuchen Sie es später erneut oder wenden Sie sich an den Support, wenn das Problem weiterhin besteht."
     },
     "button": {
-      "returnToLogin": "Zur Anmeldeseite zurückkehren"
+      "continue": "Weiter"
     },
     "errorCode" : "Fehlercode: "
   }

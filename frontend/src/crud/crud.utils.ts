@@ -13,14 +13,19 @@ export function getCrumbCfg(
   base: { label: string; path: string },
   createLabel: string,
   editLabel: string,
+  overrideCrumb?: string,
 ): Array<{ label: string; path?: string }> {
-  if (status === CS.FORM_NEW) {
-    return [base, { label: createLabel, path: base.path }];
+  const crumbs: Array<{ label: string; path?: string }> = [base];
+
+  if (overrideCrumb) {
+    crumbs.push({ label: overrideCrumb, path: base.path });
+  } else if (status === CS.FORM_NEW) {
+    crumbs.push({ label: createLabel, path: base.path });
+  } else if (status === CS.FORM_EDIT) {
+    crumbs.push({ label: editLabel, path: base.path });
   }
-  if (status === CS.FORM_EDIT) {
-    return [base, { label: editLabel, path: base.path }];
-  }
-  return [base];
+
+  return crumbs;
 }
 
 export function getListAct<TModel extends Identifiable, TFormData>(

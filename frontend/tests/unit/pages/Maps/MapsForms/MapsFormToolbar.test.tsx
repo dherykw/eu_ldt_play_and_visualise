@@ -1,4 +1,4 @@
-import { render, screen, fireEvent } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import MapsFormToolbar from '../../../../../src/pages/Maps/MapsForms/MapsFormToolbar';
 
 describe('MapsFormToolbar', () => {
@@ -6,8 +6,10 @@ describe('MapsFormToolbar', () => {
     isSidebarOpen: false,
     onOpenSidebar: jest.fn(),
     onCancel: jest.fn(),
+    onShowCancel: jest.fn(),
     actualIsSubmitting: false,
     isSubmitDisabled: false,
+    isReadOnly: false,
   };
 
   beforeEach(() => {
@@ -22,6 +24,8 @@ describe('MapsFormToolbar', () => {
         onCancel={defaultProps.onCancel}
         actualIsSubmitting={defaultProps.actualIsSubmitting}
         isSubmitDisabled={defaultProps.isSubmitDisabled}
+        isReadOnly={defaultProps.isReadOnly}
+        onShowCancel={defaultProps.onShowCancel}
       />,
     );
     expect(screen.getByRole('button', { name: 'domains.maps.open' })).toBeInTheDocument();
@@ -35,6 +39,8 @@ describe('MapsFormToolbar', () => {
         onCancel={defaultProps.onCancel}
         actualIsSubmitting={defaultProps.actualIsSubmitting}
         isSubmitDisabled={defaultProps.isSubmitDisabled}
+        isReadOnly={defaultProps.isReadOnly}
+        onShowCancel={defaultProps.onShowCancel}
       />,
     );
     expect(screen.queryByRole('button', { name: 'domains.maps.open' })).not.toBeInTheDocument();
@@ -46,8 +52,10 @@ describe('MapsFormToolbar', () => {
         isSidebarOpen={false}
         onOpenSidebar={defaultProps.onOpenSidebar}
         onCancel={defaultProps.onCancel}
+        onShowCancel={defaultProps.onShowCancel}
         actualIsSubmitting={defaultProps.actualIsSubmitting}
         isSubmitDisabled={defaultProps.isSubmitDisabled}
+        isReadOnly={defaultProps.isReadOnly}
       />,
     );
     fireEvent.click(screen.getByRole('button', { name: 'domains.maps.open' }));
@@ -60,12 +68,30 @@ describe('MapsFormToolbar', () => {
         isSidebarOpen={defaultProps.isSidebarOpen}
         onOpenSidebar={defaultProps.onOpenSidebar}
         onCancel={defaultProps.onCancel}
+        onShowCancel={defaultProps.onShowCancel}
         actualIsSubmitting={defaultProps.actualIsSubmitting}
         isSubmitDisabled={defaultProps.isSubmitDisabled}
+        isReadOnly={defaultProps.isReadOnly}
       />,
     );
     fireEvent.click(screen.getByRole('button', { name: 'common.cancel' }));
     expect(defaultProps.onCancel).toHaveBeenCalledTimes(1);
+  });
+
+  it('should pass onShowCancel prop correctly to FormButtons', () => {
+    render(
+      <MapsFormToolbar
+        isSidebarOpen={defaultProps.isSidebarOpen}
+        onOpenSidebar={defaultProps.onOpenSidebar}
+        onCancel={defaultProps.onCancel}
+        onShowCancel={defaultProps.onShowCancel}
+        actualIsSubmitting={defaultProps.actualIsSubmitting}
+        isSubmitDisabled={defaultProps.isSubmitDisabled}
+        isReadOnly
+      />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'common.close' }));
+    expect(defaultProps.onShowCancel).toHaveBeenCalledTimes(1);
   });
 
   it('should pass actualIsSubmitting as isLoading to FormButtons', () => {
@@ -74,8 +100,10 @@ describe('MapsFormToolbar', () => {
         isSidebarOpen={defaultProps.isSidebarOpen}
         onOpenSidebar={defaultProps.onOpenSidebar}
         onCancel={defaultProps.onCancel}
+        onShowCancel={defaultProps.onShowCancel}
         actualIsSubmitting={false}
         isSubmitDisabled={defaultProps.isSubmitDisabled}
+        isReadOnly={defaultProps.isReadOnly}
       />,
     );
     expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
@@ -85,8 +113,10 @@ describe('MapsFormToolbar', () => {
         isSidebarOpen={defaultProps.isSidebarOpen}
         onOpenSidebar={defaultProps.onOpenSidebar}
         onCancel={defaultProps.onCancel}
+        onShowCancel={defaultProps.onShowCancel}
         actualIsSubmitting
         isSubmitDisabled={defaultProps.isSubmitDisabled}
+        isReadOnly={defaultProps.isReadOnly}
       />,
     );
     expect(screen.getByRole('button', { name: 'common.saving' })).toBeInTheDocument();
@@ -98,8 +128,10 @@ describe('MapsFormToolbar', () => {
         isSidebarOpen={defaultProps.isSidebarOpen}
         onOpenSidebar={defaultProps.onOpenSidebar}
         onCancel={defaultProps.onCancel}
+        onShowCancel={defaultProps.onShowCancel}
         actualIsSubmitting={defaultProps.actualIsSubmitting}
         isSubmitDisabled={false}
+        isReadOnly={defaultProps.isReadOnly}
       />,
     );
     expect(screen.getByRole('button', { name: 'common.save' })).not.toBeDisabled();
@@ -109,8 +141,10 @@ describe('MapsFormToolbar', () => {
         isSidebarOpen={defaultProps.isSidebarOpen}
         onOpenSidebar={defaultProps.onOpenSidebar}
         onCancel={defaultProps.onCancel}
+        onShowCancel={defaultProps.onShowCancel}
         actualIsSubmitting={defaultProps.actualIsSubmitting}
         isSubmitDisabled
+        isReadOnly={defaultProps.isReadOnly}
       />,
     );
     expect(screen.getByRole('button', { name: 'common.save' })).toBeDisabled();
@@ -122,8 +156,10 @@ describe('MapsFormToolbar', () => {
         isSidebarOpen={false}
         onOpenSidebar={defaultProps.onOpenSidebar}
         onCancel={defaultProps.onCancel}
+        onShowCancel={defaultProps.onShowCancel}
         actualIsSubmitting={defaultProps.actualIsSubmitting}
         isSubmitDisabled={defaultProps.isSubmitDisabled}
+        isReadOnly={defaultProps.isReadOnly}
       />,
     );
     expect(screen.getByRole('button', { name: 'domains.maps.open' })).toHaveTextContent(

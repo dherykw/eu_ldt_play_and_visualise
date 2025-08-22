@@ -1,7 +1,7 @@
-import { render, screen, fireEvent } from '@testing-library/react';
-import MapsFormListItem from '../../../../../src/pages/Maps/MapsForms/MapsFormListItem';
-import { LayerType, PlotType } from '../../../../../src/models/maps.model';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { MapError } from '../../../../../src/components/Maps/maps.interfaces';
+import { LayerType, PlotType } from '../../../../../src/models/maps.model';
+import MapsFormListItem from '../../../../../src/pages/Maps/MapsForms/MapsFormListItem';
 
 jest.mock('@mui/icons-material/MoreVert', () => ({
   __esModule: true,
@@ -23,6 +23,7 @@ describe('MapsFormListItem', () => {
     onDeleteItem: jest.fn(),
     onToggleVisibility: jest.fn(),
     showAddButton: true,
+    isReadOnly: false,
   };
 
   beforeEach(() => {
@@ -44,6 +45,7 @@ describe('MapsFormListItem', () => {
         onDeleteItem={defaultProps.onDeleteItem}
         onToggleVisibility={defaultProps.onToggleVisibility}
         showAddButton={defaultProps.showAddButton}
+        isReadOnly={defaultProps.isReadOnly}
       />,
     );
     expect(screen.getByText('Test Title')).toBeInTheDocument();
@@ -64,6 +66,7 @@ describe('MapsFormListItem', () => {
         onDeleteItem={defaultProps.onDeleteItem}
         onToggleVisibility={defaultProps.onToggleVisibility}
         showAddButton={defaultProps.showAddButton}
+        isReadOnly={defaultProps.isReadOnly}
       />,
     );
     expect(screen.getByText('Add New')).toBeInTheDocument();
@@ -85,6 +88,7 @@ describe('MapsFormListItem', () => {
         onDeleteItem={defaultProps.onDeleteItem}
         onToggleVisibility={defaultProps.onToggleVisibility}
         showAddButton={defaultProps.showAddButton}
+        isReadOnly={defaultProps.isReadOnly}
       />,
     );
     expect(screen.queryByText('Add New')).not.toBeInTheDocument();
@@ -106,6 +110,7 @@ describe('MapsFormListItem', () => {
         onDeleteItem={defaultProps.onDeleteItem}
         onToggleVisibility={defaultProps.onToggleVisibility}
         showAddButton={defaultProps.showAddButton}
+        isReadOnly={defaultProps.isReadOnly}
       />,
     );
     fireEvent.click(screen.getByText('Test Title'));
@@ -127,6 +132,7 @@ describe('MapsFormListItem', () => {
         onDeleteItem={defaultProps.onDeleteItem}
         onToggleVisibility={defaultProps.onToggleVisibility}
         showAddButton={defaultProps.showAddButton}
+        isReadOnly={defaultProps.isReadOnly}
       />,
     );
     fireEvent.click(screen.getByText('Add New'));
@@ -148,6 +154,7 @@ describe('MapsFormListItem', () => {
         onDeleteItem={defaultProps.onDeleteItem}
         onToggleVisibility={defaultProps.onToggleVisibility}
         showAddButton={defaultProps.showAddButton}
+        isReadOnly={defaultProps.isReadOnly}
       />,
     );
     fireEvent.click(screen.getByText('Add New'));
@@ -169,6 +176,7 @@ describe('MapsFormListItem', () => {
         onDeleteItem={defaultProps.onDeleteItem}
         onToggleVisibility={defaultProps.onToggleVisibility}
         showAddButton={defaultProps.showAddButton}
+        isReadOnly={defaultProps.isReadOnly}
       />,
     );
     fireEvent.click(screen.getByLabelText('Options'));
@@ -214,6 +222,7 @@ describe('MapsFormListItem', () => {
         onDeleteItem={defaultProps.onDeleteItem}
         onToggleVisibility={defaultProps.onToggleVisibility}
         showAddButton={defaultProps.showAddButton}
+        isReadOnly={defaultProps.isReadOnly}
       />,
     );
     expect(screen.getByText('type1')).toBeInTheDocument();
@@ -257,6 +266,7 @@ describe('MapsFormListItem', () => {
         onDeleteItem={defaultProps.onDeleteItem}
         onToggleVisibility={defaultProps.onToggleVisibility}
         showAddButton={defaultProps.showAddButton}
+        isReadOnly={defaultProps.isReadOnly}
       />,
     );
     expect(screen.getByText('plot1')).toBeInTheDocument();
@@ -278,6 +288,7 @@ describe('MapsFormListItem', () => {
         onDeleteItem={defaultProps.onDeleteItem}
         onToggleVisibility={defaultProps.onToggleVisibility}
         showAddButton={defaultProps.showAddButton}
+        isReadOnly={defaultProps.isReadOnly}
       />,
     );
     expect(screen.getByTestId('test-form-content')).toBeInTheDocument();
@@ -298,6 +309,7 @@ describe('MapsFormListItem', () => {
         onDeleteItem={defaultProps.onDeleteItem}
         onToggleVisibility={defaultProps.onToggleVisibility}
         showAddButton={defaultProps.showAddButton}
+        isReadOnly={defaultProps.isReadOnly}
       />,
     );
     expect(screen.queryByTestId('test-form-content')).not.toBeInTheDocument();
@@ -318,9 +330,27 @@ describe('MapsFormListItem', () => {
         onDeleteItem={defaultProps.onDeleteItem}
         onToggleVisibility={defaultProps.onToggleVisibility}
         showAddButton={defaultProps.showAddButton}
+        isReadOnly={defaultProps.isReadOnly}
       />,
     );
     expect(() => fireEvent.click(screen.getByText('Add New'))).not.toThrow();
+  });
+
+  it('should not throw an error if onMenuClick is not provided and the menu icon is clicked', () => {
+    render(
+      <MapsFormListItem
+        title={defaultProps.title}
+        titleButton={defaultProps.titleButton}
+        items={defaultProps.items}
+        expanded
+        onToggle={defaultProps.onToggle}
+        onAdd={defaultProps.onAdd}
+        form={defaultProps.form}
+        errors={defaultProps.errors}
+        isReadOnly={defaultProps.isReadOnly}
+      />,
+    );
+    expect(() => fireEvent.click(screen.getByLabelText('Options'))).not.toThrow();
   });
 
   it('should display errors only for the relevant MapsFormItem', () => {
@@ -374,6 +404,7 @@ describe('MapsFormListItem', () => {
         onAdd={defaultProps.onAdd}
         form={defaultProps.form}
         errors={errors}
+        isReadOnly={defaultProps.isReadOnly}
       />,
     );
 

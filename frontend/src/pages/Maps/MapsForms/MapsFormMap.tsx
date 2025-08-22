@@ -1,18 +1,19 @@
-import { Accordion, AccordionSummary, Box, Typography } from '@mui/material';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
-import { useTranslation } from 'react-i18next';
+import { Accordion, AccordionSummary, Box, Typography } from '@mui/material';
 import { Control } from 'react-hook-form';
-import { MAX_LENGTH_FIELDS } from '../../../config/config.const';
+import { useTranslation } from 'react-i18next';
 import PVSelect from '../../../components/Forms/PVSelect';
 import PVTextField from '../../../components/Forms/PVTextField';
+import { MAX_LENGTH_FIELDS } from '../../../config/config.const';
 import { MapsFormData } from '../../../models/maps.model';
 
 interface MapsFormMapProps {
   readonly control: Control<MapsFormData>;
   readonly validateName: (value: string) => Promise<boolean | string>;
+  readonly isReadOnly: boolean;
 }
 
-function MapsFormMap({ control, validateName }: MapsFormMapProps): React.ReactElement {
+function MapsFormMap({ control, validateName, isReadOnly }: MapsFormMapProps): React.ReactElement {
   const { t } = useTranslation();
   const TRANSLATION_PREFIX = 'domains.maps';
 
@@ -49,6 +50,7 @@ function MapsFormMap({ control, validateName }: MapsFormMapProps): React.ReactEl
                   className: 'input-style',
                   inputProps: { maxLength: MAX_LENGTH_FIELDS.MEDIUM + 1 },
                 },
+                disabled: isReadOnly,
               }}
             />
           </Box>
@@ -71,6 +73,7 @@ function MapsFormMap({ control, validateName }: MapsFormMapProps): React.ReactEl
                   className: 'input-style',
                   inputProps: { maxLength: MAX_LENGTH_FIELDS.LONG + 1 },
                 },
+                disabled: isReadOnly,
               }}
             />
           </Box>
@@ -91,10 +94,12 @@ function MapsFormMap({ control, validateName }: MapsFormMapProps): React.ReactEl
                 },
               ]}
               rules={{ required: t('common.required_field') }}
+              autocompleteProps={{ disabled: isReadOnly }}
               textFieldProps={{
                 fullWidth: true,
                 InputProps: { className: 'input-style' },
                 placeholder: t(`${TRANSLATION_PREFIX}.placeholders.scope`),
+                disabled: isReadOnly,
               }}
             />
           </Box>
@@ -122,10 +127,12 @@ function MapsFormMap({ control, validateName }: MapsFormMapProps): React.ReactEl
               },
             ]}
             rules={{ required: t('common.required_field') }}
+            autocompleteProps={{ disabled: isReadOnly }}
             textFieldProps={{
               fullWidth: true,
               InputProps: { className: 'input-style' },
               placeholder: t(`${TRANSLATION_PREFIX}.placeholders.style`),
+              disabled: isReadOnly,
             }}
           />
         </Box>

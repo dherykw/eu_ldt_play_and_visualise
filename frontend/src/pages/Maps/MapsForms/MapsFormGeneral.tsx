@@ -3,11 +3,11 @@ import React from 'react';
 import { Control, FieldArrayWithId } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import '../../../assets/styles/components.scss';
+import { MapError } from '../../../components/Maps/maps.interfaces';
 import { MapLayer, MapsFormData } from '../../../models/maps.model';
 import MapsFormListItem from './MapsFormListItem';
-import MapsFormMap from './MapsFormMap';
 import { FormMapComponentRenderProps } from './MapsFormManager';
-import { MapError } from '../../../components/Maps/maps.interfaces';
+import MapsFormMap from './MapsFormMap';
 
 interface MapsFormGeneralProps {
   readonly control: Control<MapsFormData>;
@@ -26,6 +26,7 @@ interface MapsFormGeneralProps {
   readonly onToggleLayerVisibility: (layer: MapLayer) => void;
   readonly showLayerForm: boolean;
   readonly showPlotForm: boolean;
+  readonly isReadOnly: boolean;
 }
 
 function MapsFormGeneral({
@@ -45,13 +46,14 @@ function MapsFormGeneral({
   onToggleLayerVisibility,
   showLayerForm,
   showPlotForm,
+  isReadOnly,
 }: MapsFormGeneralProps): React.ReactElement {
   const { t } = useTranslation();
   const TRANSLATION_PREFIX = 'domains.maps';
 
   return (
     <Box data-testid="map-form" display="flex" flexDirection="column" gap={2}>
-      <MapsFormMap control={control} validateName={validateName} />
+      <MapsFormMap control={control} validateName={validateName} isReadOnly={isReadOnly} />
       <MapsFormListItem
         title={t(`${TRANSLATION_PREFIX}.sections.layersInformation`)}
         titleButton={t(`${TRANSLATION_PREFIX}.buttons.layer`)}
@@ -65,6 +67,7 @@ function MapsFormGeneral({
         onDeleteItem={(item) => onDeleteLayer(item as MapLayer)}
         onToggleVisibility={(item) => onToggleLayerVisibility(item as MapLayer)}
         showAddButton={!showLayerForm}
+        isReadOnly={isReadOnly}
       />
       <MapsFormListItem
         title={t(`${TRANSLATION_PREFIX}.sections.plotsInformation`)}
@@ -79,6 +82,7 @@ function MapsFormGeneral({
         onDeleteItem={(item) => onDeleteLayer(item as MapLayer)}
         onToggleVisibility={(item) => onToggleLayerVisibility(item as MapLayer)}
         showAddButton={!showPlotForm}
+        isReadOnly={isReadOnly}
       />
     </Box>
   );
@@ -101,6 +105,7 @@ export function MapsFormGeneralAdapter({
   onToggleLayerVisibility,
   showLayerForm,
   showPlotForm,
+  isReadOnly,
 }: Readonly<FormMapComponentRenderProps<MapsFormData>>): React.ReactElement {
   return (
     <MapsFormGeneral
@@ -120,6 +125,7 @@ export function MapsFormGeneralAdapter({
       onToggleLayerVisibility={onToggleLayerVisibility}
       showLayerForm={showLayerForm}
       showPlotForm={showPlotForm}
+      isReadOnly={isReadOnly}
     />
   );
 }

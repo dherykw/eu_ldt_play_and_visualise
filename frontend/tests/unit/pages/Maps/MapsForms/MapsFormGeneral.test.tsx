@@ -1,9 +1,9 @@
-import { render, screen, fireEvent } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { Control, useForm } from 'react-hook-form';
+import { MapsFormData } from '../../../../../src/models/maps.model';
 import MapsFormGeneral, {
   MapsFormGeneralAdapter,
 } from '../../../../../src/pages/Maps/MapsForms/MapsFormGeneral';
-import { MapsFormData } from '../../../../../src/models/maps.model';
 
 // Mock child components
 jest.mock('../../../../../src/pages/Maps/MapsForms/MapsFormMap', () => ({
@@ -145,6 +145,7 @@ describe('MapsFormGeneral', () => {
     onToggleLayerVisibility: jest.fn(),
     showLayerForm: false,
     showPlotForm: false,
+    isReadOnly: false,
   };
 
   it('should render without crashing and display the map form container', () => {
@@ -166,6 +167,7 @@ describe('MapsFormGeneral', () => {
         onToggleLayerVisibility={defaultProps.onToggleLayerVisibility}
         showLayerForm={defaultProps.showLayerForm}
         showPlotForm={defaultProps.showPlotForm}
+        isReadOnly={defaultProps.isReadOnly}
       />,
     );
     expect(screen.getByTestId('map-form')).toBeInTheDocument();
@@ -190,6 +192,7 @@ describe('MapsFormGeneral', () => {
         onToggleLayerVisibility={defaultProps.onToggleLayerVisibility}
         showLayerForm={defaultProps.showLayerForm}
         showPlotForm={defaultProps.showPlotForm}
+        isReadOnly={defaultProps.isReadOnly}
       />,
     );
     expect(screen.getByTestId('mock-maps-form-map')).toBeInTheDocument();
@@ -214,6 +217,7 @@ describe('MapsFormGeneral', () => {
         onToggleLayerVisibility={defaultProps.onToggleLayerVisibility}
         showLayerForm={defaultProps.showLayerForm}
         showPlotForm={defaultProps.showPlotForm}
+        isReadOnly={defaultProps.isReadOnly}
       />,
     );
     expect(
@@ -242,6 +246,7 @@ describe('MapsFormGeneral', () => {
         onToggleLayerVisibility={defaultProps.onToggleLayerVisibility}
         showLayerForm={defaultProps.showLayerForm}
         showPlotForm={defaultProps.showPlotForm}
+        isReadOnly={defaultProps.isReadOnly}
       />,
     );
     expect(
@@ -270,6 +275,7 @@ describe('MapsFormGeneral', () => {
         onToggleLayerVisibility={defaultProps.onToggleLayerVisibility}
         showLayerForm={defaultProps.showLayerForm}
         showPlotForm={defaultProps.showPlotForm}
+        isReadOnly={defaultProps.isReadOnly}
       />,
     );
     const layersToggle = screen
@@ -298,6 +304,7 @@ describe('MapsFormGeneral', () => {
         onToggleLayerVisibility={defaultProps.onToggleLayerVisibility}
         showLayerForm={defaultProps.showLayerForm}
         showPlotForm={defaultProps.showPlotForm}
+        isReadOnly={defaultProps.isReadOnly}
       />,
     );
     const plotsToggle = screen
@@ -326,6 +333,7 @@ describe('MapsFormGeneral', () => {
         onToggleLayerVisibility={defaultProps.onToggleLayerVisibility}
         showLayerForm={defaultProps.showLayerForm}
         showPlotForm={defaultProps.showPlotForm}
+        isReadOnly={defaultProps.isReadOnly}
       />,
     );
     const addLayerButton = screen
@@ -354,6 +362,7 @@ describe('MapsFormGeneral', () => {
         onToggleLayerVisibility={defaultProps.onToggleLayerVisibility}
         showLayerForm={defaultProps.showLayerForm}
         showPlotForm={defaultProps.showPlotForm}
+        isReadOnly={defaultProps.isReadOnly}
       />,
     );
     const addPlotButton = screen
@@ -383,6 +392,7 @@ describe('MapsFormGeneral', () => {
         onToggleLayerVisibility={defaultProps.onToggleLayerVisibility}
         showLayerForm={defaultProps.showLayerForm}
         showPlotForm={defaultProps.showPlotForm}
+        isReadOnly={defaultProps.isReadOnly}
       />,
     );
     expect(screen.getByTestId('mock-layer-form')).toBeInTheDocument();
@@ -408,6 +418,7 @@ describe('MapsFormGeneral', () => {
         onToggleLayerVisibility={defaultProps.onToggleLayerVisibility}
         showLayerForm={defaultProps.showLayerForm}
         showPlotForm={defaultProps.showPlotForm}
+        isReadOnly={defaultProps.isReadOnly}
       />,
     );
     expect(screen.getByTestId('mock-plot-form')).toBeInTheDocument();
@@ -451,6 +462,7 @@ describe('MapsFormGeneral', () => {
         onToggleLayerVisibility={adapterProps.onToggleLayerVisibility}
         showLayerForm={adapterProps.showLayerForm}
         showPlotForm={adapterProps.showPlotForm}
+        isReadOnly={false}
       />,
     );
 

@@ -1,12 +1,14 @@
-import { render, screen, fireEvent, act } from '@testing-library/react';
-import { useForm, useWatch, SubmitHandler } from 'react-hook-form';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import React from 'react';
+import { SubmitHandler, useForm, useWatch } from 'react-hook-form';
+import { MemoryRouter } from 'react-router-dom';
+import { ReadOnlyProvider } from '../../../../../src/context/ReadOnlyContext';
 import { useValidateUnique } from '../../../../../src/hooks/useValidateUnique';
 import {
-  MapsFormData,
-  MapScope,
-  MapStyle,
   LayerType,
+  MapScope,
+  MapsFormData,
+  MapStyle,
   PlotType,
 } from '../../../../../src/models/maps.model';
 import MapsForm from '../../../../../src/pages/Maps/MapsForms/MapsForm';
@@ -80,6 +82,11 @@ describe('MapsForm', () => {
     },
   };
 
+  // Helper function to wrap components with providers
+  const renderWithProviders = (component: React.ReactElement) =>
+    // eslint-disable-next-line prettier/prettier, implicit-arrow-linebreak
+    render(<MemoryRouter><ReadOnlyProvider>{component}</ReadOnlyProvider></MemoryRouter>);
+
   beforeEach(() => {
     jest.clearAllMocks();
     (useForm as jest.Mock).mockReturnValue(defaultUseFormReturn);
@@ -91,7 +98,7 @@ describe('MapsForm', () => {
   });
 
   it('should render with default values when initialData is not provided', () => {
-    render(<MapsForm onSubmit={mockSubmit} onCancel={mockCancel} isLoading={false} />);
+    renderWithProviders(<MapsForm onSubmit={mockSubmit} onCancel={mockCancel} isLoading={false} />);
 
     expect(useForm).toHaveBeenCalledWith({
       mode: 'onBlur',
@@ -141,7 +148,7 @@ describe('MapsForm', () => {
       ],
     };
 
-    render(
+    renderWithProviders(
       <MapsForm
         initialData={initialData}
         onSubmit={mockSubmit}
@@ -176,7 +183,7 @@ describe('MapsForm', () => {
       watch: mockWatch,
     });
 
-    render(
+    renderWithProviders(
       <MapsForm
         onSubmit={mockSubmit}
         onCancel={mockCancel}
@@ -199,7 +206,7 @@ describe('MapsForm', () => {
       reset: mockReset,
     });
 
-    const { rerender } = render(
+    const { rerender } = renderWithProviders(
       <MapsForm
         onSubmit={mockSubmit}
         onCancel={mockCancel}
@@ -212,12 +219,16 @@ describe('MapsForm', () => {
 
     const newInitialData = { name: 'updated' };
     rerender(
-      <MapsForm
-        onSubmit={mockSubmit}
-        onCancel={mockCancel}
-        isLoading={false}
-        initialData={newInitialData}
-      />,
+      <MemoryRouter>
+        <ReadOnlyProvider>
+          <MapsForm
+            onSubmit={mockSubmit}
+            onCancel={mockCancel}
+            isLoading={false}
+            initialData={newInitialData}
+          />
+        </ReadOnlyProvider>
+      </MemoryRouter>,
     );
 
     expect(mockReset).toHaveBeenCalledWith(expect.objectContaining({ name: 'updated' }));
@@ -231,7 +242,7 @@ describe('MapsForm', () => {
       return <div data-testid="maps-form-general" />;
     });
 
-    render(<MapsForm onSubmit={mockSubmit} onCancel={mockCancel} isLoading={false} />);
+    renderWithProviders(<MapsForm onSubmit={mockSubmit} onCancel={mockCancel} isLoading={false} />);
 
     const result = await validateNameFn!('existing name');
     expect(mockValidator).toHaveBeenCalledWith('existing name');
@@ -246,7 +257,7 @@ describe('MapsForm', () => {
       return <div data-testid="maps-form-general" />;
     });
 
-    render(<MapsForm onSubmit={mockSubmit} onCancel={mockCancel} isLoading={false} />);
+    renderWithProviders(<MapsForm onSubmit={mockSubmit} onCancel={mockCancel} isLoading={false} />);
 
     const result = await validateNameFn!('any name');
     expect(mockValidator).toHaveBeenCalledWith('any name');
@@ -256,7 +267,7 @@ describe('MapsForm', () => {
   it('should update mapStyle correctly when style_url changes', () => {
     (useWatch as jest.Mock).mockReturnValue('dark');
 
-    render(<MapsForm onSubmit={mockSubmit} onCancel={mockCancel} isLoading={false} />);
+    renderWithProviders(<MapsForm onSubmit={mockSubmit} onCancel={mockCancel} isLoading={false} />);
 
     expect(MapsFormVisualization).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -273,7 +284,7 @@ describe('MapsForm', () => {
       return <div data-testid="maps-form-general" />;
     });
 
-    render(<MapsForm onSubmit={mockSubmit} onCancel={mockCancel} isLoading={false} />);
+    renderWithProviders(<MapsForm onSubmit={mockSubmit} onCancel={mockCancel} isLoading={false} />);
 
     // Initial state: layers and plots are true
     expect(MapsFormGeneral).toHaveBeenCalledWith(
@@ -312,7 +323,7 @@ describe('MapsForm', () => {
       formState: { isSubmitting: true, dirtyFields: {} },
     });
 
-    render(<MapsForm onSubmit={mockSubmit} onCancel={mockCancel} isLoading={false} />);
+    renderWithProviders(<MapsForm onSubmit={mockSubmit} onCancel={mockCancel} isLoading={false} />);
 
     expect(MapsFormToolbar).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -328,7 +339,7 @@ describe('MapsForm', () => {
       formState: { isSubmitting: false, dirtyFields: {} },
     });
 
-    render(
+    renderWithProviders(
       <MapsForm
         initialData={{ name: 'existing' }}
         onSubmit={mockSubmit}
@@ -351,7 +362,7 @@ describe('MapsForm', () => {
       isValidating: true,
     });
 
-    render(<MapsForm onSubmit={mockSubmit} onCancel={mockCancel} isLoading={false} />);
+    renderWithProviders(<MapsForm onSubmit={mockSubmit} onCancel={mockCancel} isLoading={false} />);
 
     expect(MapsFormToolbar).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -371,7 +382,7 @@ describe('MapsForm', () => {
       isValidating: false,
     });
 
-    render(
+    renderWithProviders(
       <MapsForm
         initialData={{ name: 'existing' }}
         onSubmit={mockSubmit}
@@ -406,7 +417,7 @@ describe('MapsForm', () => {
       },
     });
 
-    render(<MapsForm onSubmit={mockSubmit} onCancel={mockCancel} isLoading={false} />);
+    renderWithProviders(<MapsForm onSubmit={mockSubmit} onCancel={mockCancel} isLoading={false} />);
 
     // Simulate form submission to trigger handleActualSubmit and set up the promise
     await act(async () => {
@@ -449,7 +460,7 @@ describe('MapsForm', () => {
       },
     });
 
-    render(<MapsForm onSubmit={mockSubmit} onCancel={mockCancel} isLoading={false} />);
+    renderWithProviders(<MapsForm onSubmit={mockSubmit} onCancel={mockCancel} isLoading={false} />);
 
     await act(async () => {
       fireEvent.submit(screen.getByTestId('maps-form'));

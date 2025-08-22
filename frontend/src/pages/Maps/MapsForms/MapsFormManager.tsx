@@ -1,7 +1,7 @@
-import { Control, FieldValues, FieldArrayWithId } from 'react-hook-form';
 import { ReactElement } from 'react';
-import { MapLayer, MapsFormData } from '../../../models/maps.model';
+import { Control, FieldArrayWithId, FieldValues } from 'react-hook-form';
 import { MapError } from '../../../components/Maps/maps.interfaces';
+import { MapLayer, MapsFormData } from '../../../models/maps.model';
 
 export interface FormManagerProps<TData, TInitData = Partial<TData>> {
   readonly FormComponent: React.ComponentType<FormComponentRenderProps<TData>>;
@@ -39,6 +39,7 @@ export interface FormMapComponentRenderProps<TData extends FieldValues> {
   readonly onToggleLayerVisibility: (layer: MapLayer) => void;
   readonly showLayerForm: boolean;
   readonly showPlotForm: boolean;
+  readonly isReadOnly: boolean;
 }
 
 function MapsFormManager<TData, TInitData = Partial<TData>>({

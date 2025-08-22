@@ -1,11 +1,16 @@
+import { Box } from '@mui/material';
 import React, { useCallback, useContext, useEffect, useRef, useState } from 'react';
-import { SubmitHandler, useForm, useWatch, useFieldArray } from 'react-hook-form';
+import { SubmitHandler, useFieldArray, useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { MapRef } from 'react-map-gl/maplibre';
+import { useNavigate } from 'react-router-dom';
 import '../../../assets/styles/components.scss';
-import { Box } from '@mui/material';
 import { FormComponentRenderProps } from '../../../components/Forms/FormManager';
+import PVConfirmDelete from '../../../components/Forms/PVConfirmDelete';
+import { LayerConfig, MapError } from '../../../components/Maps/maps.interfaces';
+import { APP_ROUTES } from '../../../config/routes.const';
 import { ApiServiceContext } from '../../../context/ApiServiceContext';
+import { useReadOnly } from '../../../context/ReadOnlyContext';
 import { useValidateUnique } from '../../../hooks/useValidateUnique';
 import {
   LayerFormData,
@@ -15,15 +20,13 @@ import {
   MapsModel,
 } from '../../../models/maps.model';
 import { IApiService } from '../../../services/api/IApiService';
-import MapsFormGeneral from './MapsFormGeneral';
 import MapsFormLayer from './layers/MapsFormLayer';
+import MapsFormGeneral from './MapsFormGeneral';
 import MapsFormLayout from './MapsFormLayout';
 import MapsFormPlot from './MapsFormPlot';
 import MapsFormToolbar from './MapsFormToolbar';
-import MapsFormVisualization from './MapsFormVisualization';
 import type { MapsFormVisualizationProps } from './MapsFormVisualization';
-import { LayerConfig, MapError } from '../../../components/Maps/maps.interfaces';
-import PVConfirmDelete from '../../../components/Forms/PVConfirmDelete';
+import MapsFormVisualization from './MapsFormVisualization';
 
 interface MapsFormProps {
   readonly initialData?: Partial<MapsFormData>;
@@ -60,6 +63,9 @@ function MapsForm({
   const [mapErrorsFromController, setMapErrorsFromController] = useState<MapError[]>([]);
 
   const capturePromiseRef = useRef<CapturePromiseRefType | null>(null);
+  const { isReadOnly } = useReadOnly();
+
+  const navigate = useNavigate();
 
   const { validator, isValidating } = useValidateUnique<MapsModel>({
     apiService,
@@ -152,6 +158,10 @@ function MapsForm({
       capturePromiseRef.current = null;
       setCaptureTrigger(false);
     }
+  };
+
+  const onShowCancel = () => {
+    navigate(APP_ROUTES.MAPS_VISUALISATION);
   };
 
   const handleMapControllerErrors = useCallback(
@@ -331,6 +341,7 @@ function MapsForm({
       onToggleLayerVisibility={handleToggleVisibility}
       showLayerForm={showLayerForm}
       showPlotForm={showPlotForm}
+      isReadOnly={isReadOnly}
     />
   );
 
@@ -341,6 +352,8 @@ function MapsForm({
       onCancel={onCancel}
       actualIsSubmitting={actualIsSubmitting}
       isSubmitDisabled={isSubmitDisabled}
+      isReadOnly={isReadOnly}
+      onShowCancel={onShowCancel}
     />
   );
 

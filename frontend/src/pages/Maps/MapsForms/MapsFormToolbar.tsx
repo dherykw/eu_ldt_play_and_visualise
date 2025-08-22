@@ -1,5 +1,5 @@
-import { Box, Button } from '@mui/material';
 import ArrowForwardIosIcon from '@mui/icons-material/ArrowForwardIos';
+import { Box, Button } from '@mui/material';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import FormButtons from '../../../components/Forms/FormButtons';
@@ -8,16 +8,20 @@ interface MapsFormToolbarProps {
   readonly isSidebarOpen: boolean;
   readonly onOpenSidebar: () => void;
   readonly onCancel: () => void;
+  readonly onShowCancel: () => void;
   readonly actualIsSubmitting: boolean;
   readonly isSubmitDisabled: boolean;
+  readonly isReadOnly: boolean;
 }
 
 function MapsFormToolbar({
   isSidebarOpen,
   onOpenSidebar,
   onCancel,
+  onShowCancel,
   actualIsSubmitting,
   isSubmitDisabled,
+  isReadOnly,
 }: MapsFormToolbarProps): React.ReactElement {
   const { t } = useTranslation();
   const TRANSLATION_PREFIX = 'domains.maps';
@@ -43,6 +47,8 @@ function MapsFormToolbar({
           onCancel={onCancel}
           isLoading={actualIsSubmitting}
           isSubmitDisabled={isSubmitDisabled}
+          isReadOnly={isReadOnly}
+          onShowCancel={onShowCancel}
         />
       </Box>
     </Box>

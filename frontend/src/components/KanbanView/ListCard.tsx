@@ -1,8 +1,8 @@
-import { Card, CardMedia, CardContent, Typography, Button, Chip, Box } from '@mui/material';
-import { useTranslation } from 'react-i18next';
+import { Box, Button, Card, CardContent, CardMedia, Chip, Typography } from '@mui/material';
 import { useMemo } from 'react';
-import PVActionsMenu, { createDefaultPVActions } from '../PVDataGrid/PVActionsMenu';
+import { useTranslation } from 'react-i18next';
 import { ListActions } from '../../crud/CrudView';
+import PVActionsMenu, { createDefaultPVActions } from '../PVDataGrid/PVActionsMenu';
 
 interface ListCardItem {
   id: string | number;
@@ -14,11 +14,13 @@ interface ListCardItem {
 interface ListCardProps<TModel extends ListCardItem> {
   readonly card: TModel;
   readonly actions: ListActions<TModel>;
+  readonly handleOpenShowMap: (card: TModel) => void;
 }
 
 export default function ListCard<TModel extends ListCardItem>({
   card,
   actions: newActions,
+  handleOpenShowMap,
 }: ListCardProps<TModel>) {
   const { t } = useTranslation();
 
@@ -27,8 +29,6 @@ export default function ListCard<TModel extends ListCardItem>({
     const removeAction = () => newActions?.onRemove?.(card);
     return createDefaultPVActions(t, editAction, removeAction);
   }, [t, newActions, card]);
-
-  const handleOpen = () => {};
 
   return (
     <Card sx={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
@@ -72,7 +72,7 @@ export default function ListCard<TModel extends ListCardItem>({
       </CardContent>
 
       <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', pb: 2 }}>
-        <Button size="small" variant="text" onClick={handleOpen}>
+        <Button size="small" variant="text" onClick={() => handleOpenShowMap(card)}>
           {t('common.open')}
         </Button>
       </Box>

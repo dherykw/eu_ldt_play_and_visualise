@@ -17,8 +17,6 @@ function MapsFormMap({ control, validateName, isReadOnly }: MapsFormMapProps): R
   const { t } = useTranslation();
   const TRANSLATION_PREFIX = 'domains.maps';
 
-  console.log('MODE qlq', isReadOnly);
-
   return (
     <Box>
       <Accordion className="accordion-style" defaultExpanded>

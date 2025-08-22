@@ -1,9 +1,9 @@
 import { InitOptions } from 'i18next';
 import {
-  SUPPORTED_LANGUAGES,
   DEFAULT_LANGUAGE,
-  LANGUAGE_FALLBACKS,
   DETECTION_OPTIONS,
+  LANGUAGE_FALLBACKS,
+  SUPPORTED_LANGUAGES,
 } from './constants';
 
 const i18nConfig: InitOptions = {
@@ -16,7 +16,7 @@ const i18nConfig: InitOptions = {
     escapeValue: false,
   },
   backend: {
-    loadPath: './assets/locales/{{lng}}.json',
+    loadPath: `${import.meta.env.BASE_URL}assets/locales/{{lng}}.json`,
   },
   detection: DETECTION_OPTIONS,
 };

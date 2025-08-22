@@ -2,9 +2,11 @@ import React, { useCallback, useContext, useEffect, useRef, useState } from 'rea
 import { SubmitHandler, useFieldArray, useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { MapRef } from 'react-map-gl/maplibre';
+import { useNavigate } from 'react-router-dom';
 import '../../../assets/styles/components.scss';
 import { FormComponentRenderProps } from '../../../components/Forms/FormManager';
 import { LayerConfig, MapError } from '../../../components/Maps/maps.interfaces';
+import { APP_ROUTES } from '../../../config/routes.const';
 import { ApiServiceContext } from '../../../context/ApiServiceContext';
 import { useReadOnly } from '../../../context/ReadOnlyContext';
 import { useValidateUnique } from '../../../hooks/useValidateUnique';
@@ -54,6 +56,8 @@ function MapsForm({
 
   const capturePromiseRef = useRef<CapturePromiseRefType | null>(null);
   const { isReadOnly } = useReadOnly();
+
+  const navigate = useNavigate();
 
   const { validator, isValidating } = useValidateUnique<MapsModel>({
     apiService,
@@ -139,6 +143,10 @@ function MapsForm({
       capturePromiseRef.current = null;
       setCaptureTrigger(false);
     }
+  };
+
+  const onShowCancel = () => {
+    navigate(APP_ROUTES.MAPS_VISUALISATION);
   };
 
   const handleMapControllerErrors = useCallback(
@@ -248,6 +256,7 @@ function MapsForm({
       actualIsSubmitting={actualIsSubmitting}
       isSubmitDisabled={isSubmitDisabled}
       isReadOnly={isReadOnly}
+      onShowCancel={onShowCancel}
     />
   );
 

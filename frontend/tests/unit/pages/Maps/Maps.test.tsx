@@ -1,13 +1,15 @@
-import { render, screen, fireEvent, act, waitFor } from '@testing-library/react';
-import Maps from '../../../../src/pages/Maps/Maps';
-import { BreadcrumbProvider } from '../../../../src/context/BreadcrumbContext';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import { BREADCRUMBS } from '../../../../src/config/routes.const';
 import { ApiServiceContext } from '../../../../src/context/ApiServiceContext';
+import { BreadcrumbProvider } from '../../../../src/context/BreadcrumbContext';
+import { ReadOnlyProvider } from '../../../../src/context/ReadOnlyContext';
+import { CRUD_STATE as CS, getInitialState } from '../../../../src/crud/crudReducer';
 import useList from '../../../../src/hooks/useList';
 import useMutate from '../../../../src/hooks/useMutate';
 import { MapsModel } from '../../../../src/models/maps.model';
+import Maps from '../../../../src/pages/Maps/Maps';
 import { IApiService } from '../../../../src/services/api/IApiService';
-import { BREADCRUMBS } from '../../../../src/config/routes.const';
-import { getInitialState, CRUD_STATE as CS } from '../../../../src/crud/crudReducer';
 
 jest.mock('../../../../src/components/KanbanView/MapGrid', () => ({
   __esModule: true,
@@ -132,9 +134,15 @@ describe('Maps component', () => {
 
   function renderWithContext(component: React.ReactElement) {
     return render(
-      <BreadcrumbProvider>
-        <ApiServiceContext.Provider value={mockApiService}>{component}</ApiServiceContext.Provider>
-      </BreadcrumbProvider>,
+      <MemoryRouter>
+        <BreadcrumbProvider>
+          <ReadOnlyProvider>
+            <ApiServiceContext.Provider value={mockApiService}>
+              {component}
+            </ApiServiceContext.Provider>
+          </ReadOnlyProvider>
+        </BreadcrumbProvider>
+      </MemoryRouter>,
     );
   }
 

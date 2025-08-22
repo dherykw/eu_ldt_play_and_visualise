@@ -1,9 +1,9 @@
-import { render, screen, fireEvent } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { Control, useForm } from 'react-hook-form';
+import { MapsFormData } from '../../../../../src/models/maps.model';
 import MapsFormGeneral, {
   MapsFormGeneralAdapter,
 } from '../../../../../src/pages/Maps/MapsForms/MapsFormGeneral';
-import { MapsFormData } from '../../../../../src/models/maps.model';
 
 // Mock child components
 jest.mock('../../../../../src/pages/Maps/MapsForms/MapsFormMap', () => ({
@@ -140,6 +140,7 @@ describe('MapsFormGeneral', () => {
     layers: [],
     plots: [],
     mapErrors: [],
+    isReadOnly: false,
   };
 
   it('should render without crashing and display the map form container', () => {
@@ -156,6 +157,7 @@ describe('MapsFormGeneral', () => {
         layers={defaultProps.layers}
         plots={defaultProps.plots}
         mapErrors={defaultProps.mapErrors}
+        isReadOnly={defaultProps.isReadOnly}
       />,
     );
     expect(screen.getByTestId('map-form')).toBeInTheDocument();
@@ -175,6 +177,7 @@ describe('MapsFormGeneral', () => {
         layers={defaultProps.layers}
         plots={defaultProps.plots}
         mapErrors={defaultProps.mapErrors}
+        isReadOnly={defaultProps.isReadOnly}
       />,
     );
     expect(screen.getByTestId('mock-maps-form-map')).toBeInTheDocument();
@@ -194,6 +197,7 @@ describe('MapsFormGeneral', () => {
         layers={defaultProps.layers}
         plots={defaultProps.plots}
         mapErrors={defaultProps.mapErrors}
+        isReadOnly={defaultProps.isReadOnly}
       />,
     );
     expect(
@@ -217,6 +221,7 @@ describe('MapsFormGeneral', () => {
         layers={defaultProps.layers}
         plots={defaultProps.plots}
         mapErrors={defaultProps.mapErrors}
+        isReadOnly={defaultProps.isReadOnly}
       />,
     );
     expect(
@@ -240,6 +245,7 @@ describe('MapsFormGeneral', () => {
         layers={defaultProps.layers}
         plots={defaultProps.plots}
         mapErrors={defaultProps.mapErrors}
+        isReadOnly={defaultProps.isReadOnly}
       />,
     );
     const layersToggle = screen
@@ -263,6 +269,7 @@ describe('MapsFormGeneral', () => {
         layers={defaultProps.layers}
         plots={defaultProps.plots}
         mapErrors={defaultProps.mapErrors}
+        isReadOnly={defaultProps.isReadOnly}
       />,
     );
     const plotsToggle = screen
@@ -286,6 +293,7 @@ describe('MapsFormGeneral', () => {
         layers={defaultProps.layers}
         plots={defaultProps.plots}
         mapErrors={defaultProps.mapErrors}
+        isReadOnly={defaultProps.isReadOnly}
       />,
     );
     const addLayerButton = screen
@@ -309,6 +317,7 @@ describe('MapsFormGeneral', () => {
         layers={defaultProps.layers}
         plots={defaultProps.plots}
         mapErrors={defaultProps.mapErrors}
+        isReadOnly={defaultProps.isReadOnly}
       />,
     );
     const addPlotButton = screen
@@ -333,6 +342,7 @@ describe('MapsFormGeneral', () => {
         layers={defaultProps.layers}
         plots={defaultProps.plots}
         mapErrors={defaultProps.mapErrors}
+        isReadOnly={defaultProps.isReadOnly}
       />,
     );
     expect(screen.getByTestId('mock-layer-form')).toBeInTheDocument();
@@ -353,6 +363,7 @@ describe('MapsFormGeneral', () => {
         layers={defaultProps.layers}
         plots={defaultProps.plots}
         mapErrors={defaultProps.mapErrors}
+        isReadOnly={defaultProps.isReadOnly}
       />,
     );
     expect(screen.getByTestId('mock-plot-form')).toBeInTheDocument();
@@ -386,6 +397,7 @@ describe('MapsFormGeneral', () => {
         layers={adapterProps.layers}
         plots={adapterProps.plots}
         mapErrors={adapterProps.mapErrors}
+        isReadOnly={false}
       />,
     );
 

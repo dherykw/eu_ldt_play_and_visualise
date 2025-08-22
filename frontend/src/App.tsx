@@ -69,16 +69,12 @@ function AppContent() {
               <Route path={APP_ROUTES.MUNICIPALITIES} element={<Municipalities />} />
               <Route
                 path={APP_ROUTES.MAPS}
-                element={
-                  // eslint-disable-next-line react/jsx-wrap-multilines
-                  <ReadOnlyProvider>
-                    <Navigate to={APP_ROUTES.MAPS_VISUALISATION} replace />
-                  </ReadOnlyProvider>
-                }
+                element={<Navigate to={APP_ROUTES.MAPS_VISUALISATION} replace />}
               />
               <Route
                 path={APP_ROUTES.MAPS_VISUALISATION}
                 element={
+                  // eslint-disable-next-line react/jsx-wrap-multilines
                   <ReadOnlyProvider>
                     <MapsVisualisation />
                   </ReadOnlyProvider>
@@ -87,20 +83,12 @@ function AppContent() {
               <Route
                 path={`${APP_ROUTES.MAPS_VISUALISATION}/:id`}
                 element={
+                  // eslint-disable-next-line react/jsx-wrap-multilines
                   <ReadOnlyProvider>
                     <MapsVisualisation />
                   </ReadOnlyProvider>
                 }
               />
-              {/* <Route
-                path={APP_ROUTES.MAPS}
-                element={<Navigate to={APP_ROUTES.MAPS_VISUALISATION} replace />}
-              />
-              <Route path={APP_ROUTES.MAPS_VISUALISATION} element={<MapsVisualisation />} />
-              <Route
-                path={`${APP_ROUTES.MAPS_VISUALISATION}/:id`}
-                element={<MapsVisualisation />}
-              /> */}
               <Route path={APP_ROUTES.DATALAYERS} element={<DataLayers />} />
               <Route path={APP_ROUTES.PLOTS} element={<Plots />} />
               <Route path="/assets" element={<Assets />} />

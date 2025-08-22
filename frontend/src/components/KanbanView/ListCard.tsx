@@ -1,8 +1,6 @@
 import { Box, Button, Card, CardContent, CardMedia, Chip, Typography } from '@mui/material';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useNavigate } from 'react-router-dom';
-import { APP_ROUTES } from '../../config/routes.const';
 import { ListActions } from '../../crud/CrudView';
 import PVActionsMenu, { createDefaultPVActions } from '../PVDataGrid/PVActionsMenu';
 
@@ -16,25 +14,21 @@ interface ListCardItem {
 interface ListCardProps<TModel extends ListCardItem> {
   readonly card: TModel;
   readonly actions: ListActions<TModel>;
+  readonly handleOpenShowMap: (card: TModel) => void;
 }
 
 export default function ListCard<TModel extends ListCardItem>({
   card,
   actions: newActions,
+  handleOpenShowMap,
 }: ListCardProps<TModel>) {
   const { t } = useTranslation();
-  const navigate = useNavigate();
 
   const actions = useMemo(() => {
     const editAction = () => newActions?.onEdit?.(card);
     const removeAction = () => newActions?.onRemove?.(card);
     return createDefaultPVActions(t, editAction, removeAction);
   }, [t, newActions, card]);
-
-  const handleOpen = () => {
-    // Navegar a la ruta con el id del card
-    navigate(`${APP_ROUTES.MAPS_VISUALISATION}/${card.id}`);
-  };
 
   return (
     <Card sx={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
@@ -78,7 +72,7 @@ export default function ListCard<TModel extends ListCardItem>({
       </CardContent>
 
       <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', pb: 2 }}>
-        <Button size="small" variant="text" onClick={handleOpen}>
+        <Button size="small" variant="text" onClick={() => handleOpenShowMap(card)}>
           {t('common.open')}
         </Button>
       </Box>

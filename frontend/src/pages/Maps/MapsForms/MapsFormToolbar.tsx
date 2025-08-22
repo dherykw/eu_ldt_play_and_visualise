@@ -8,6 +8,7 @@ interface MapsFormToolbarProps {
   readonly isSidebarOpen: boolean;
   readonly onOpenSidebar: () => void;
   readonly onCancel: () => void;
+  readonly onShowCancel: () => void;
   readonly actualIsSubmitting: boolean;
   readonly isSubmitDisabled: boolean;
   readonly isReadOnly: boolean;
@@ -17,16 +18,13 @@ function MapsFormToolbar({
   isSidebarOpen,
   onOpenSidebar,
   onCancel,
+  onShowCancel,
   actualIsSubmitting,
   isSubmitDisabled,
   isReadOnly,
 }: MapsFormToolbarProps): React.ReactElement {
   const { t } = useTranslation();
   const TRANSLATION_PREFIX = 'domains.maps';
-
-  // const { isReadOnly } = useReadOnly();
-
-  console.log('MODE', isReadOnly);
 
   return (
     <Box
@@ -50,6 +48,7 @@ function MapsFormToolbar({
           isLoading={actualIsSubmitting}
           isSubmitDisabled={isSubmitDisabled}
           isReadOnly={isReadOnly}
+          onShowCancel={onShowCancel}
         />
       </Box>
     </Box>

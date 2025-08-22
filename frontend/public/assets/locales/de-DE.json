@@ -294,6 +294,7 @@
     "search": "Suche",
     "cancel": "Abbrechen",
     "save": "Speichern",
+    "close": "Schlieben",
     "saving": "Speichern...",
     "required_field": "Dieses Feld ist erforderlich",
     "max_length_field": "Maximale Länge beträgt {{value}} Zeichen",

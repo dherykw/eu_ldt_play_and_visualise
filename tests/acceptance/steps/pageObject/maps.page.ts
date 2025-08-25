@@ -8,6 +8,8 @@ export class MapsPage extends CommonPage {
     private mapGridLocator: Locator;
     private mapItemLocator: (name: string) => Locator;
     private moreButtonInMap: (name: string) => Locator;
+    private addLayerToMapButton: Locator;
+    private mapItemsListLocator: Locator;
 
     constructor(page: Page) {
         super(page);
@@ -17,6 +19,8 @@ export class MapsPage extends CommonPage {
         this.mapGridLocator = page.getByTestId('map-grid-container');
         this.mapItemLocator = (name: string) => this.mapGridLocator.getByTestId(/map-item-/).filter({hasText: name});
         this.moreButtonInMap = (name: string) => this.mapItemLocator(name).locator("[id^=\"long-button-\"]");
+        this.addLayerToMapButton = this.mapVisualisationForm.getByRole('button', {name: 'Add Layer'});
+        this.mapItemsListLocator = this.page.getByTestId('maps-form-list-item')
     }
 
     async navigateToMapsSubpage(name: string) {
@@ -98,5 +102,44 @@ export class MapsPage extends CommonPage {
 
     async openMoreInMaps(name: string) {
         await this.moreButtonInMap(name).click();
+    }
+
+    async fillAddingLayerToMapForm(data: any) {
+        for (const layerData of data) {
+            await this.addLayerToMapButton.click();
+            if (layerData.Name !== undefined) await this.mapItemsListLocator.getByRole('textbox', {name: 'Name'}).fill(layerData.Name);
+            if (layerData['DataLayers'] !== undefined) {
+                await this.mapItemsListLocator.getByRole('combobox', {name: 'DataLayers'}).click();
+                if (layerData['DataLayers'] === '') {
+                    if (await this.clearButton('DataLayers').isVisible()) {
+                        await this.clearButton('DataLayers').click();
+                    }
+                } else {
+                    await this.page.getByRole('combobox', {name: 'DataLayers'}).fill(layerData['DataLayers']);
+                    await this.page.getByRole('option', {name: layerData['DataLayers']}).click();
+                }
+            }
+            if (layerData['Type'] !== undefined) {
+                await this.page.getByRole('combobox', {name: 'Type', exact: true}).click();
+                if (layerData['Type'] === '') {
+                    if (await this.clearButton('Type').isVisible()) {
+                        await this.clearButton('Type').click();
+                    }
+                } else {
+                    await this.page.getByRole('combobox', {name: 'Type', exact: true}).fill(layerData['Type']);
+                    await this.page.getByRole('option', {name: layerData['Type'], exact: true}).click();
+                }
+
+            }
+            if (layerData['Color'] !== undefined) {
+                await this.mapItemsListLocator.getByRole('textbox', {name: 'Color'}).fill(layerData.Color);
+            }
+            if (layerData.Opacity !== undefined) await this.mapItemsListLocator.getByRole('spinbutton', {name: 'Opacity'}).fill(layerData.Opacity);
+        }
+    }
+
+    async visualCheckMapImage(name: string,) {
+        await this.page.waitForTimeout(1000);
+        await expect(this.page.getByRole('img', {name: "Map for " + name, exact: true})).toHaveScreenshot({ maxDiffPixels: 50 });
     }
 }

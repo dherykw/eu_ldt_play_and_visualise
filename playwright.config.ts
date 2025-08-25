@@ -41,4 +41,5 @@ defineConfig.projects = [
         },
     }
 ];
+defineConfig.snapshotPathTemplate = 'tests/acceptance/data/__screenshots__{/projectName}/{testName}{ext}';
 export default defineConfig;

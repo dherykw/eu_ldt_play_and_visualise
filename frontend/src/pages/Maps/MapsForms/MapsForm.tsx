@@ -425,7 +425,7 @@ export function MapsFormAdapter({
   onCancel,
   isLoading,
   onChange,
-}: FormComponentRenderProps<MapsFormData>): React.ReactElement {
+}: Readonly<FormComponentRenderProps<MapsFormData>>): React.ReactElement {
   return (
     <MapsForm
       initialData={initialData}

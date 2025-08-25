@@ -257,7 +257,7 @@ export function DataLayersFormAdapter({
   onCancel,
   isLoading,
   onChange,
-}: FormComponentRenderProps<DataLayersFormData>): React.ReactElement {
+}: Readonly<FormComponentRenderProps<DataLayersFormData>>): React.ReactElement {
   return (
     <DataLayersForm
       initialData={initialData}

@@ -405,7 +405,7 @@ export function MunicipalitiesFormAdapter({
   onCancel,
   isLoading,
   onChange,
-}: FormComponentRenderProps<MunicipalitiesFormData>): React.ReactElement {
+}: Readonly<FormComponentRenderProps<MunicipalitiesFormData>>): React.ReactElement {
   return (
     <MunicipalitiesForm
       initialData={initialData}

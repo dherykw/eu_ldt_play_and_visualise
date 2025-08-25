@@ -338,7 +338,7 @@ export function DataSourceFormAdapter({
   onCancel,
   isLoading,
   onChange,
-}: FormComponentRenderProps<DataSourceFormData>): React.ReactElement {
+}: Readonly<FormComponentRenderProps<DataSourceFormData>>): React.ReactElement {
   return (
     <DataSourceForm
       initialData={initialData}

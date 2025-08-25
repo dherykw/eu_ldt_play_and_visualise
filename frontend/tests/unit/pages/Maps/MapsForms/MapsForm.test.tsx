@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import React from 'react';
 import { SubmitHandler, useForm, useWatch } from 'react-hook-form';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, useNavigate } from 'react-router-dom';
 import { ReadOnlyProvider } from '../../../../../src/context/ReadOnlyContext';
 import { useValidateUnique } from '../../../../../src/hooks/useValidateUnique';
 import {
@@ -26,6 +26,11 @@ jest.mock('react-hook-form', () => ({
     append: jest.fn(),
     remove: jest.fn(),
   })),
+}));
+
+jest.mock('react-router-dom', () => ({
+  ...jest.requireActual('react-router-dom'),
+  useNavigate: jest.fn(),
 }));
 
 jest.mock('../../../../../src/context/ApiServiceContext', () => ({
@@ -68,6 +73,7 @@ describe('MapsForm', () => {
   const mockCancel = jest.fn();
   const mockOnChange = jest.fn();
   const mockValidator = jest.fn();
+  const mockNavigate = jest.fn();
 
   const defaultUseFormReturn = {
     control: {},
@@ -95,6 +101,7 @@ describe('MapsForm', () => {
       validator: mockValidator,
       isValidating: false,
     });
+    (useNavigate as jest.Mock).mockReturnValue(mockNavigate);
   });
 
   it('should render with default values when initialData is not provided', () => {
@@ -481,5 +488,24 @@ describe('MapsForm', () => {
     expect(consoleErrorSpy).toHaveBeenCalledWith('Error capturing map image:', testError);
     expect(mockSubmit).toHaveBeenCalledWith(mockFormData);
     consoleErrorSpy.mockRestore();
+  });
+
+  it('should call onShowCancel when the cancel button in the toolbar is clicked', async () => {
+    (MapsFormToolbar as unknown as jest.Mock).mockImplementationOnce(({ onShowCancel }) => (
+      <button
+        type="button"
+        data-testid="maps-form-toolbar-cancel-button"
+        onClick={onShowCancel}
+        aria-label="Cancel"
+      />
+    ));
+
+    renderWithProviders(<MapsForm onSubmit={mockSubmit} onCancel={mockCancel} isLoading={false} />);
+
+    await act(async () => {
+      fireEvent.click(screen.getByTestId('maps-form-toolbar-cancel-button'));
+    });
+
+    expect(mockNavigate).toHaveBeenCalledWith('/maps_visualisation');
   });
 });

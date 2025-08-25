@@ -9,7 +9,7 @@ import MapsFormListItem from './MapsFormListItem';
 import { FormMapComponentRenderProps } from './MapsFormManager';
 import MapsFormMap from './MapsFormMap';
 
-interface MapsFormGeneralProps {
+export interface MapsFormGeneralProps {
   readonly control: Control<MapsFormData>;
   readonly validateName: (value: string) => Promise<boolean | string>;
   readonly expandedSections: Record<string, boolean>;

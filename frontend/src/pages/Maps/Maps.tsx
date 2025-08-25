@@ -218,9 +218,15 @@ const Maps = function MapsComponent(): ReactElement {
 
   useEffect(() => {
     setBreadcrumbs(
-      getCrumbCfg(state.status, BREADCRUMBS.MAPS, `${domainKey}.create`, `${domainKey}.edit`),
+      getCrumbCfg(
+        state.status,
+        BREADCRUMBS.MAPS,
+        `${domainKey}.create`,
+        `${domainKey}.edit`,
+        isReadOnly ? `${domainKey}.view` : undefined,
+      ),
     );
-  }, [state.status, setBreadcrumbs, t]);
+  }, [state.status, setBreadcrumbs, t, isReadOnly]);
 
   useEffect(() => {
     setListTrigger(Date.now());

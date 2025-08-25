@@ -32,6 +32,8 @@ interface MapsFormListItemProps {
   readonly isReadOnly: boolean;
 }
 
+export type { MapsFormListItemProps, ItemType };
+
 function MapsFormListItem({
   title,
   titleButton,

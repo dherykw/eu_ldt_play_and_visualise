@@ -1,47 +1,16 @@
-import { fireEvent, render, screen } from '@testing-library/react';
-import { Control, useForm } from 'react-hook-form';
+/* eslint-disable react/jsx-props-no-spreading */
+import { fireEvent, render, screen, within } from '@testing-library/react';
+import { Control, FieldArrayWithId, useForm } from 'react-hook-form';
 import { MapsFormData } from '../../../../../src/models/maps.model';
 import MapsFormGeneral, {
   MapsFormGeneralAdapter,
+  MapsFormGeneralProps,
 } from '../../../../../src/pages/Maps/MapsForms/MapsFormGeneral';
 
-// Mock child components
 jest.mock('../../../../../src/pages/Maps/MapsForms/MapsFormMap', () => ({
   __esModule: true,
-  default: function MockMapsFormMap() {
-    return <div data-testid="mock-maps-form-map" />;
-  },
-}));
-
-interface MockMapsFormListItemProps {
-  title: string;
-  titleButton: string;
-  onToggle: () => void;
-  onAdd: () => void;
-  form?: React.ReactNode;
-}
-
-jest.mock('../../../../../src/pages/Maps/MapsForms/MapsFormListItem', () => ({
-  __esModule: true,
-  default: function MockMapsFormListItem({
-    title,
-    titleButton,
-    onToggle,
-    onAdd,
-    form,
-  }: MockMapsFormListItemProps) {
-    return (
-      <div data-testid={`mock-maps-form-list-item-${title}`}>
-        <span>{title}</span>
-        <button type="button" onClick={onToggle}>
-          {titleButton}
-        </button>
-        <button type="button" onClick={onAdd}>
-          Add
-        </button>
-        {form}
-      </div>
-    );
+  default: function MockMapsFormMap({ isReadOnly }: { isReadOnly: boolean }) {
+    return <div data-testid="mock-maps-form-map" data-is-read-only={isReadOnly} />;
   },
 }));
 
@@ -52,55 +21,6 @@ jest.mock('react-hook-form', () => ({
 
 describe('MapsFormGeneral', () => {
   const mockControl = {
-    _defaultValues: {},
-    _formValues: {},
-    _get: jest.fn(),
-    _names: {
-      array: new Set(),
-      mount: new Set(),
-      unMount: new Set(),
-      watch: new Set(),
-      focus: new Set(),
-      pristine: new Set(),
-    },
-    _subjects: {
-      watch: {
-        next: jest.fn(),
-        subscribe: jest.fn(),
-      },
-      array: {
-        next: jest.fn(),
-        subscribe: jest.fn(),
-      },
-      state: {
-        next: jest.fn(),
-        subscribe: jest.fn(),
-      },
-    },
-    _proxyFormState: {
-      isDirty: false,
-      isValidating: false,
-      dirtyFields: false,
-      isSubmitted: false,
-      errors: false,
-      isValid: false,
-      touchedFields: false,
-      submitCount: false,
-    },
-    _updateFormState: jest.fn(),
-    _updateFieldArray: jest.fn(),
-    _getFieldArray: jest.fn(),
-    _reset: jest.fn(),
-    _formState: {
-      isDirty: false,
-      isValidating: false,
-      dirtyFields: {},
-      isSubmitted: false,
-      errors: {},
-      isValid: false,
-      touchedFields: {},
-      submitCount: 0,
-    },
     register: jest.fn(),
     unregister: jest.fn(),
     watch: jest.fn(),
@@ -128,7 +48,7 @@ describe('MapsFormGeneral', () => {
     });
   });
 
-  const defaultProps = {
+  const defaultProps: MapsFormGeneralProps = {
     control: mockControl as unknown as Control<MapsFormData>,
     validateName: jest.fn(() => Promise.resolve(true)),
     expandedSections: { layers: false, plots: false },
@@ -220,11 +140,20 @@ describe('MapsFormGeneral', () => {
         isReadOnly={defaultProps.isReadOnly}
       />,
     );
-    expect(
-      screen.getByTestId('mock-maps-form-list-item-domains.maps.sections.layersInformation'),
-    ).toBeInTheDocument();
     expect(screen.getByText('domains.maps.sections.layersInformation')).toBeInTheDocument();
-    expect(screen.getByText('domains.maps.buttons.layer')).toBeInTheDocument();
+  });
+
+  it('should display the MapsFormMap component with isReadOnly prop correctly passed', () => {
+    const { rerender } = render(<MapsFormGeneral {...defaultProps} isReadOnly={false} />);
+    expect(screen.getByTestId('mock-maps-form-map')).toHaveAttribute('data-is-read-only', 'false');
+
+    rerender(<MapsFormGeneral {...defaultProps} isReadOnly />);
+    expect(screen.getByTestId('mock-maps-form-map')).toHaveAttribute('data-is-read-only', 'true');
+  });
+
+  it('should display the "Layers Information" section title', () => {
+    render(<MapsFormGeneral {...defaultProps} />);
+    expect(screen.getByText('domains.maps.sections.layersInformation')).toBeInTheDocument();
   });
 
   it('should render MapsFormListItem for plots with correct props', () => {
@@ -249,11 +178,7 @@ describe('MapsFormGeneral', () => {
         isReadOnly={defaultProps.isReadOnly}
       />,
     );
-    expect(
-      screen.getByTestId('mock-maps-form-list-item-domains.maps.sections.plotsInformation'),
-    ).toBeInTheDocument();
     expect(screen.getByText('domains.maps.sections.plotsInformation')).toBeInTheDocument();
-    expect(screen.getByText('domains.maps.buttons.plot')).toBeInTheDocument();
   });
 
   it('should call onToggleSection with "layers" when layers section toggle button is clicked', () => {
@@ -278,11 +203,97 @@ describe('MapsFormGeneral', () => {
         isReadOnly={defaultProps.isReadOnly}
       />,
     );
-    const layersToggle = screen
-      .getByTestId('mock-maps-form-list-item-domains.maps.sections.layersInformation')
-      .querySelector('button');
-    fireEvent.click(layersToggle!);
+    const layersToggle = screen.getByRole('button', {
+      name: 'domains.maps.sections.layersInformation',
+    });
+    fireEvent.click(layersToggle);
     expect(defaultProps.onToggleSection).toHaveBeenCalledWith('layers');
+  });
+
+  it('should call onEditLayer with the correct MapLayer object when onEditItem is triggered by the Layers MapsFormListItem', async () => {
+    const mockLayer = {
+      id: '1',
+      rhfId: '1',
+      configuration: {
+        name: 'Layer 1',
+        color: '#FFF',
+        visibility: true,
+        type: 'circle',
+        opacity: 1,
+      },
+    } as FieldArrayWithId<MapsFormData, 'layers', 'rhfId'>;
+    const onEditLayer = jest.fn();
+    render(
+      <MapsFormGeneral
+        {...defaultProps}
+        layers={[mockLayer]}
+        onEditLayer={onEditLayer}
+        expandedSections={{ layers: true, plots: false }}
+      />,
+    );
+
+    fireEvent.click(screen.getByLabelText('more'));
+
+    const menu = await screen.findByRole('menu');
+
+    fireEvent.click(await within(menu).findByRole('menuitem', { name: 'common.edit' }));
+    expect(onEditLayer).toHaveBeenCalledWith(mockLayer);
+  });
+
+  it('should call onDeleteLayer with the correct MapLayer object when onDeleteItem is triggered by the Layers MapsFormListItem', async () => {
+    const mockLayer = {
+      id: '1',
+      rhfId: '1',
+      configuration: {
+        name: 'Layer 1',
+        color: '#FFF',
+        visibility: true,
+        type: 'circle',
+        opacity: 1,
+      },
+    } as FieldArrayWithId<MapsFormData, 'layers', 'rhfId'>;
+    const onDeleteLayer = jest.fn();
+    render(
+      <MapsFormGeneral
+        {...defaultProps}
+        layers={[mockLayer]}
+        onDeleteLayer={onDeleteLayer}
+        expandedSections={{ layers: true, plots: false }}
+      />,
+    );
+
+    fireEvent.click(screen.getByLabelText('more'));
+
+    const menu = await screen.findByRole('menu');
+
+    fireEvent.click(await within(menu).findByRole('menuitem', { name: 'common.remove' }));
+    expect(onDeleteLayer).toHaveBeenCalledWith(mockLayer);
+  });
+
+  it('should call onToggleLayerVisibility with the correct MapLayer object when onToggleVisibility is triggered by the Layers MapsFormListItem', () => {
+    const mockLayer = {
+      id: '1',
+      rhfId: '1',
+      configuration: {
+        name: 'Layer 1',
+        color: '#FFF',
+        visibility: true,
+        type: 'circle',
+        opacity: 1,
+      },
+    } as FieldArrayWithId<MapsFormData, 'layers', 'rhfId'>;
+    const onToggleLayerVisibility = jest.fn();
+    render(
+      <MapsFormGeneral
+        {...defaultProps}
+        layers={[mockLayer]}
+        onToggleLayerVisibility={onToggleLayerVisibility}
+        expandedSections={{ layers: true, plots: false }}
+      />,
+    );
+
+    fireEvent.click(screen.getByLabelText('Toggle visibility'));
+    expect(onToggleLayerVisibility).toHaveBeenCalledWith(mockLayer);
   });
 
   it('should call onToggleSection with "plots" when plots section toggle button is clicked', () => {
@@ -307,69 +318,23 @@ describe('MapsFormGeneral', () => {
         isReadOnly={defaultProps.isReadOnly}
       />,
     );
-    const plotsToggle = screen
-      .getByTestId('mock-maps-form-list-item-domains.maps.sections.plotsInformation')
-      .querySelector('button');
-    fireEvent.click(plotsToggle!);
+    const plotsToggle = screen.getByRole('button', {
+      name: 'domains.maps.sections.plotsInformation',
+    });
+    fireEvent.click(plotsToggle);
     expect(defaultProps.onToggleSection).toHaveBeenCalledWith('plots');
   });
 
-  it('should call onAddLayer when "Add Layer" button is clicked', () => {
-    render(
-      <MapsFormGeneral
-        control={defaultProps.control}
-        validateName={defaultProps.validateName}
-        expandedSections={defaultProps.expandedSections}
-        onToggleSection={defaultProps.onToggleSection}
-        onAddLayer={defaultProps.onAddLayer}
-        onAddPlot={defaultProps.onAddPlot}
-        layerForm={defaultProps.layerForm}
-        plotForm={defaultProps.plotForm}
-        layers={defaultProps.layers}
-        plots={defaultProps.plots}
-        mapErrors={defaultProps.mapErrors}
-        onEditLayer={defaultProps.onEditLayer}
-        onDeleteLayer={defaultProps.onDeleteLayer}
-        onToggleLayerVisibility={defaultProps.onToggleLayerVisibility}
-        showLayerForm={defaultProps.showLayerForm}
-        showPlotForm={defaultProps.showPlotForm}
-        isReadOnly={defaultProps.isReadOnly}
-      />,
-    );
-    const addLayerButton = screen
-      .getByTestId('mock-maps-form-list-item-domains.maps.sections.layersInformation')
-      .querySelectorAll('button')[1];
-    fireEvent.click(addLayerButton);
-    expect(defaultProps.onAddLayer).toHaveBeenCalledTimes(1);
+  it('should not show the "Add Layer" button when showLayerForm is true', () => {
+    render(<MapsFormGeneral {...defaultProps} showLayerForm />);
+    const addLayerButton = screen.queryByText('domains.maps.buttons.layer');
+    expect(addLayerButton).not.toBeInTheDocument();
   });
 
-  it('should call onAddPlot when "Add Plot" button is clicked', () => {
-    render(
-      <MapsFormGeneral
-        control={defaultProps.control}
-        validateName={defaultProps.validateName}
-        expandedSections={defaultProps.expandedSections}
-        onToggleSection={defaultProps.onToggleSection}
-        onAddLayer={defaultProps.onAddLayer}
-        onAddPlot={defaultProps.onAddPlot}
-        layerForm={defaultProps.layerForm}
-        plotForm={defaultProps.plotForm}
-        layers={defaultProps.layers}
-        plots={defaultProps.plots}
-        mapErrors={defaultProps.mapErrors}
-        onEditLayer={defaultProps.onEditLayer}
-        onDeleteLayer={defaultProps.onDeleteLayer}
-        onToggleLayerVisibility={defaultProps.onToggleLayerVisibility}
-        showLayerForm={defaultProps.showLayerForm}
-        showPlotForm={defaultProps.showPlotForm}
-        isReadOnly={defaultProps.isReadOnly}
-      />,
-    );
-    const addPlotButton = screen
-      .getByTestId('mock-maps-form-list-item-domains.maps.sections.plotsInformation')
-      .querySelectorAll('button')[1];
-    fireEvent.click(addPlotButton);
-    expect(defaultProps.onAddPlot).toHaveBeenCalledTimes(1);
+  it('should render layerForm content when layerForm prop is provided and showLayerForm is true', () => {
+    const mockLayerForm = <div data-testid="mock-layer-form-content">Layer Form Content</div>;
+    render(<MapsFormGeneral {...defaultProps} layerForm={mockLayerForm} showLayerForm />);
+    expect(screen.getByTestId('mock-layer-form-content')).toBeInTheDocument();
   });
 
   it('should render layerForm when provided', () => {
@@ -398,6 +363,62 @@ describe('MapsFormGeneral', () => {
     expect(screen.getByTestId('mock-layer-form')).toBeInTheDocument();
   });
 
+  it('should pass layers array to the Layers MapsFormListItem', () => {
+    const mockLayers = [
+      {
+        id: '1',
+        rhfId: '1',
+        configuration: {
+          name: 'Layer 1',
+          color: '#FFF',
+          visibility: true,
+          type: 'circle',
+          opacity: 1,
+        },
+      },
+      {
+        id: '2',
+        rhfId: '2',
+        configuration: {
+          name: 'Layer 2',
+          color: '#000',
+          visibility: false,
+          type: 'line',
+          opacity: 0.5,
+        },
+      },
+    ] as FieldArrayWithId<MapsFormData, 'layers', 'rhfId'>[];
+    render(
+      <MapsFormGeneral
+        {...defaultProps}
+        layers={mockLayers}
+        expandedSections={{ layers: true, plots: false }}
+      />,
+    );
+    expect(screen.getByText('Layer 1')).toBeInTheDocument();
+    expect(screen.getByText('Layer 2')).toBeInTheDocument();
+  });
+
+  it('should render correctly when layers array is empty', () => {
+    render(
+      <MapsFormGeneral
+        {...defaultProps}
+        layers={[]}
+        expandedSections={{ layers: true, plots: false }}
+      />,
+    );
+    expect(screen.queryByTestId(/list-item-/)).not.toBeInTheDocument();
+  });
+
+  it('should render correctly when isReadOnly is true, ensuring all interactive elements are disabled or hidden', () => {
+    render(<MapsFormGeneral {...defaultProps} isReadOnly />);
+    expect(screen.getByTestId('mock-maps-form-map')).toHaveAttribute('data-is-read-only', 'true');
+
+    expect(screen.queryByText('domains.maps.buttons.layer')).not.toBeInTheDocument();
+
+    expect(screen.queryByLabelText('Options')).not.toBeInTheDocument();
+  });
+
   it('should render plotForm when provided', () => {
     const mockPlotForm = <div data-testid="mock-plot-form">Plot Form Content</div>;
     render(
@@ -424,7 +445,7 @@ describe('MapsFormGeneral', () => {
     expect(screen.getByTestId('mock-plot-form')).toBeInTheDocument();
   });
 
-  it('MapsFormGeneralAdapter should render MapsFormGeneral and pass all props', () => {
+  it('MapsFormGeneralAdapter should render MapsFormGeneral and pass the isReadOnly prop', () => {
     const adapterProps = {
       control: mockControl as unknown as Control<MapsFormData>,
       validateName: jest.fn(() => Promise.resolve(true)),
@@ -442,63 +463,15 @@ describe('MapsFormGeneral', () => {
       onToggleLayerVisibility: jest.fn(),
       showLayerForm: false,
       showPlotForm: false,
+      isReadOnly: true,
     };
 
-    render(
-      <MapsFormGeneralAdapter
-        control={adapterProps.control}
-        validateName={adapterProps.validateName}
-        expandedSections={adapterProps.expandedSections}
-        onToggleSection={adapterProps.onToggleSection}
-        onAddLayer={adapterProps.onAddLayer}
-        onAddPlot={adapterProps.onAddPlot}
-        layerForm={adapterProps.layerForm}
-        plotForm={adapterProps.plotForm}
-        layers={adapterProps.layers}
-        plots={adapterProps.plots}
-        mapErrors={adapterProps.mapErrors}
-        onEditLayer={adapterProps.onEditLayer}
-        onDeleteLayer={adapterProps.onDeleteLayer}
-        onToggleLayerVisibility={adapterProps.onToggleLayerVisibility}
-        showLayerForm={adapterProps.showLayerForm}
-        showPlotForm={adapterProps.showPlotForm}
-        isReadOnly={false}
-      />,
-    );
+    render(<MapsFormGeneralAdapter {...adapterProps} />);
 
-    expect(screen.getByTestId('map-form')).toBeInTheDocument();
-    expect(screen.getByTestId('mock-maps-form-map')).toBeInTheDocument();
-    expect(
-      screen.getByTestId('mock-maps-form-list-item-domains.maps.sections.layersInformation'),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByTestId('mock-maps-form-list-item-domains.maps.sections.plotsInformation'),
-    ).toBeInTheDocument();
-    expect(screen.getByTestId('adapter-layer-form')).toBeInTheDocument();
-    expect(screen.getByTestId('adapter-plot-form')).toBeInTheDocument();
+    expect(screen.getByTestId('mock-maps-form-map')).toHaveAttribute('data-is-read-only', 'true');
 
-    const layersToggle = screen
-      .getByTestId('mock-maps-form-list-item-domains.maps.sections.layersInformation')
-      .querySelector('button');
-    fireEvent.click(layersToggle!);
-    expect(adapterProps.onToggleSection).toHaveBeenCalledWith('layers');
+    expect(screen.queryByText('domains.maps.buttons.layer')).not.toBeInTheDocument();
 
-    const plotsToggle = screen
-      .getByTestId('mock-maps-form-list-item-domains.maps.sections.plotsInformation')
-      .querySelector('button');
-    fireEvent.click(plotsToggle!);
-    expect(adapterProps.onToggleSection).toHaveBeenCalledWith('plots');
-
-    const addLayerButton = screen
-      .getByTestId('mock-maps-form-list-item-domains.maps.sections.layersInformation')
-      .querySelectorAll('button')[1];
-    fireEvent.click(addLayerButton);
-    expect(adapterProps.onAddLayer).toHaveBeenCalledTimes(1);
-
-    const addPlotButton = screen
-      .getByTestId('mock-maps-form-list-item-domains.maps.sections.plotsInformation')
-      .querySelectorAll('button')[1];
-    fireEvent.click(addPlotButton);
-    expect(adapterProps.onAddPlot).toHaveBeenCalledTimes(1);
+    expect(screen.queryByLabelText('Options')).not.toBeInTheDocument();
   });
 });

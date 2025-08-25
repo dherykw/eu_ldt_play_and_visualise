@@ -1,9 +1,9 @@
 import { Box } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
-import ListCard from './ListCard';
 
 import { APP_ROUTES } from '../../config/routes.const';
 import { ListActions } from '../../crud/CrudView';
+import ListCard from './ListCard';
 
 export interface MapGridItem {
   id: string | number;
@@ -31,17 +31,20 @@ export default function MapGrid<TModel extends MapGridItem>(props: MapGridProps<
       sx={{
         flexGrow: 1,
         p: 3,
-        backgroundColor: '#fafafa',
+        backgroundColor: '#FFFFFF',
         display: 'flex',
         flexWrap: 'wrap',
-        gap: '24px',
+        gap: '20px',
       }}
       data-testid="map-grid-container"
     >
       {items.map((item) => (
         <Box
           key={item.id}
-          sx={{ flexBasis: { xs: '100%', sm: 'calc(50% - 12px)', md: 'calc(33.33% - 16px)' } }}
+          sx={{
+            flexBasis: { xs: '100%', sm: 'calc(50% - 12px)', md: 'calc(25% - 16px)' },
+            minWidth: '225px',
+          }}
           data-testid={`map-item-${item.name.trim().toLowerCase().replace(/\s+/g, '-')}`}
         >
           <ListCard card={item} actions={actions} handleOpenShowMap={handleOpenShowMap} />

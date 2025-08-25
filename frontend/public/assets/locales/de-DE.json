@@ -261,6 +261,9 @@
           "symbol": "Symbol",
           "raster": "Raster",
           "background": "Hintergrund"
+        },
+        "errors": {
+          "layerCannotBeDisplayed": "Ebene kann nicht angezeigt werden"
         }
       }
     }

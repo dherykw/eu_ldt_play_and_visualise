@@ -113,6 +113,19 @@ describe('MapsFormItem', () => {
     expect(mockOnToggleVisibility).toHaveBeenCalledTimes(1);
   });
 
+  it('should display VisibilityOffIcon when visibility is false', () => {
+    render(
+      <MapsFormItem
+        name="Test Item"
+        visibility={false}
+        errors={[]}
+        record={layer as MapLayer}
+        actions={[]}
+      />,
+    );
+    expect(screen.getByTestId('VisibilityOffIcon')).toBeInTheDocument();
+  });
+
   it('should use the default color if not provided', () => {
     render(<MapsFormItem name="Test Item" errors={[]} record={layer as MapLayer} actions={[]} />);
     const colorBar = screen.getByTestId('color-bar');
@@ -135,7 +148,7 @@ describe('MapsFormItem', () => {
     ).not.toThrow();
   });
 
-  it('should display first error when provided', () => {
+  it('should display first error when provided', async () => {
     const errors = [
       {
         id: 'id_1',
@@ -151,7 +164,11 @@ describe('MapsFormItem', () => {
     render(
       <MapsFormItem name="Test Item" errors={errors} record={layer as MapLayer} actions={[]} />,
     );
-    expect(screen.getByText('Layer error 1 message')).toBeInTheDocument();
+    expect(
+      screen.getByText('domains.maps.layers.errors.layerCannotBeDisplayed'),
+    ).toBeInTheDocument();
+    fireEvent.mouseOver(screen.getByLabelText('Layer error 1 message'));
+    expect(await screen.findByText('Layer error 1 message')).toBeInTheDocument();
     expect(screen.queryByText('Layer error 2 message')).not.toBeInTheDocument();
   });
 

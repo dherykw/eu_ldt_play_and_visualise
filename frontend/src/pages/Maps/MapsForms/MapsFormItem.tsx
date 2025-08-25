@@ -2,10 +2,46 @@ import { Box, IconButton, Typography, Tooltip } from '@mui/material';
 import VisibilityIcon from '@mui/icons-material/Visibility';
 import VisibilityOffIcon from '@mui/icons-material/VisibilityOff';
 import ZoomOutMapIcon from '@mui/icons-material/ZoomOutMap';
+import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import { useTranslation } from 'react-i18next';
 import { MapError } from '../../../components/Maps/maps.interfaces';
 import PVActionsMenu, { PVActionsMenuItem } from '../../../components/PVDataGrid/PVActionsMenu';
 import { MapLayer, MapPlot } from '../../../models/maps.model';
+
+interface ShowErrorProps {
+  readonly errors: MapError[];
+}
+
+function ShowError({ errors }: ShowErrorProps): React.ReactElement | null {
+  const { t } = useTranslation();
+  if (!errors || errors.length === 0) {
+    return null;
+  }
+
+  const errorMessage = errors[0].error.message;
+
+  return (
+    <Box
+      sx={{
+        marginLeft: 2,
+        color: 'error.main',
+        paddingBottom: 1,
+        display: 'flex',
+        alignItems: 'center',
+      }}
+      data-testid="maps-form-item-errors"
+    >
+      <Typography variant="caption" display="block" sx={{ marginRight: 0.5 }}>
+        {t('domains.maps.layers.errors.layerCannotBeDisplayed')}
+      </Typography>
+      <Tooltip title={errorMessage}>
+        <IconButton size="small">
+          <InfoOutlinedIcon fontSize="small" />
+        </IconButton>
+      </Tooltip>
+    </Box>
+  );
+}
 
 export interface MapsFormItemProps {
   readonly name: string;
@@ -85,16 +121,7 @@ function MapsFormItem({
           </Tooltip>
         </Box>
       </Box>
-      {errors && errors.length > 0 && (
-        <Box
-          sx={{ marginLeft: 2, color: 'error.main', paddingBottom: 1 }}
-          data-testid="maps-form-item-errors"
-        >
-          <Typography key={`${errors[0].type}-${errors[0].id}`} variant="caption" display="block">
-            {errors[0].error.message}
-          </Typography>
-        </Box>
-      )}
+      <ShowError errors={errors} />
     </Box>
   );
 }

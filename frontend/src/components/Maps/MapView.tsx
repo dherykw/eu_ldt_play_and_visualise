@@ -107,12 +107,7 @@ function MapView({
           <Layer key={`${layer.id}-${layer.type}`} {...layer} id={`${layer.id}-${layer.type}`} />
         ))}
         <ZoomLevelIndicator currentZoom={zoom} />
-        <NavigationControl
-          visualizePitch={false}
-          showCompass={false}
-          showZoom
-          position="top-right"
-        />
+        <NavigationControl visualizePitch showCompass showZoom position="top-right" />
       </Map>
     </div>
   );

@@ -408,7 +408,7 @@ describe('MapsFormListItem', () => {
       />,
     );
 
-    expect(screen.getByText('Error for Item 1')).toBeInTheDocument();
-    expect(screen.queryByText('Error for Item 2')).not.toBeInTheDocument();
+    expect(screen.getByLabelText('Error for Item 1')).toBeInTheDocument();
+    expect(screen.queryByLabelText('Error for Item 2')).not.toBeInTheDocument();
   });
 });

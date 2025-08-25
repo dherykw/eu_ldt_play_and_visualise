@@ -261,6 +261,9 @@
           "symbol": "Symbol",
           "raster": "Raster",
           "background": "Background"
+        },
+        "errors": {
+          "layerCannotBeDisplayed": "Layer cannot be displayed"
         }
       }
     }

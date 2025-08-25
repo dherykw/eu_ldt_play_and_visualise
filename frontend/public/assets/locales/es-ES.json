@@ -261,6 +261,9 @@
           "symbol": "Símbolo",
           "raster": "Raster",
           "background": "Fondo"
+        },
+        "errors": {
+          "layerCannotBeDisplayed": "La capa no se puede mostrar"
         }
       }
     }

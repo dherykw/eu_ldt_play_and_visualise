@@ -261,6 +261,9 @@
           "symbol": "Symbole",
           "raster": "Raster",
           "background": "Arrière-plan"
+        },
+        "errors": {
+          "layerCannotBeDisplayed": "La couche ne peut pas être affichée"
         }
       }
     }

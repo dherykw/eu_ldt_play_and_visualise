@@ -70,7 +70,7 @@ function MapsFormVisualization({
         mapStyle={mapStyle}
         style={style}
         layers={currentLayers}
-        maxPitch={0}
+        maxPitch={85}
         MapViewComponent={MapView}
         mapRef={mapRef}
         shouldCapture={shouldCapture}

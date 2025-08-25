@@ -191,6 +191,66 @@ describe('map.controller', () => {
         error: 'Error creating map',
       });
     });
+
+    it('should return 400 for "Body and UserId are required" error from service', async () => {
+      const mockBody: MapBody = {
+        name: 'TestMap',
+        description: 'Description Test',
+        style_url: 'http://example.com/style.json',
+        map_image: 'http://example.com/image.png',
+        scope: MapScope.PRIVATE,
+        layers: [],
+        plots: [],
+      };
+      const mockRequest: FastifyRequest<{ Body: MapBody }> = {
+        body: mockBody,
+        cookies: {
+          access_token: fakeToken,
+        },
+      } as any;
+
+      vi.mocked(createMapService).mockRejectedValue(
+        new Error('Body and UserId are required')
+      );
+
+      await createMap(mockRequest, mockReply);
+
+      expect(mockReply.status).toHaveBeenCalledWith(400);
+      expect(mockReply.send).toHaveBeenCalledWith({
+        error: 'Error creating map',
+        details: 'Body and UserId are required',
+      });
+    });
+
+    it('should return 400 for "not found" error from service', async () => {
+      const mockBody: MapBody = {
+        name: 'TestMap',
+        description: 'Description Test',
+        style_url: 'http://example.com/style.json',
+        map_image: 'http://example.com/image.png',
+        scope: MapScope.PRIVATE,
+        layers: [],
+        plots: [],
+      };
+      const mockRequest: FastifyRequest<{ Body: MapBody }> = {
+        body: mockBody,
+        cookies: {
+          access_token: fakeToken,
+        },
+      } as any;
+
+      vi.mocked(createMapService).mockRejectedValue(
+        new Error('Layers not found')
+      );
+
+      await createMap(mockRequest, mockReply);
+
+      expect(mockReply.status).toHaveBeenCalledWith(400);
+      expect(mockReply.send).toHaveBeenCalledWith({
+        error: 'Error creating map',
+        details: 'Layers not found',
+      });
+    });
   });
 
   describe('listMaps', () => {
@@ -222,27 +282,102 @@ describe('map.controller', () => {
       ];
       const mockRequest = {
         query: {},
-      } as FastifyRequest;
+        cookies: {
+          access_token: fakeToken,
+        },
+      } as any;
 
       vi.mocked(listMapsService).mockResolvedValue(mockResponse);
 
-      await listMaps(mockRequest as any, mockReply);
+      await listMaps(mockRequest, mockReply);
 
-      expect(listMapsService).toHaveBeenCalled();
+      expect(authProvider.getUserInfo).toHaveBeenCalledWith(fakeToken);
+      expect(listMapsService).toHaveBeenCalledWith(
+        [],
+        '123e4567-e89b-12d3-a456-426614175000'
+      );
       expect(mockReply.status).toHaveBeenCalledWith(200);
       expect(mockReply.send).toHaveBeenCalledWith(mockResponse);
+    });
+
+    it('should list maps with valid filters and return 200', async () => {
+      const mockResponse = [
+        {
+          id: '123e4567-e89b-12d3-a456-426614174001',
+          name: 'FilteredMap',
+          owner: '123e4567-e89b-12d3-a456-426614175000',
+          description: 'Description Filtered',
+          style_url: 'http://example.com/style.json',
+          map_image: 'http://example.com/image.png',
+          scope: MapScope.PUBLIC,
+          layers: [],
+          plots: [],
+        },
+      ];
+      const mockFilters = [
+        { field: 'name', operator: 'eq', value: 'FilteredMap' },
+      ];
+      const mockRequest = {
+        query: {
+          filters: JSON.stringify(mockFilters),
+        },
+        cookies: {
+          access_token: fakeToken,
+        },
+      } as any;
+
+      vi.mocked(listMapsService).mockResolvedValue(mockResponse);
+
+      await listMaps(mockRequest, mockReply);
+
+      expect(authProvider.getUserInfo).toHaveBeenCalledWith(fakeToken);
+      expect(listMapsService).toHaveBeenCalledWith(
+        mockFilters,
+        '123e4567-e89b-12d3-a456-426614175000'
+      );
+      expect(mockReply.status).toHaveBeenCalledWith(200);
+      expect(mockReply.send).toHaveBeenCalledWith(mockResponse);
+    });
+
+    it('should return 400 if authProvider.getUserInfo throws an error', async () => {
+      const mockRequest = {
+        query: {},
+        cookies: {
+          access_token: fakeToken,
+        },
+      } as any;
+
+      vi.mocked(authProvider.getUserInfo).mockRejectedValue(
+        new Error('Auth error')
+      );
+
+      await listMaps(mockRequest, mockReply);
+
+      expect(authProvider.getUserInfo).toHaveBeenCalledWith(fakeToken);
+      expect(listMapsService).not.toHaveBeenCalled();
+      expect(mockReply.status).toHaveBeenCalledWith(400);
+      expect(mockReply.send).toHaveBeenCalledWith({
+        error: 'Error fetching maps',
+      });
     });
 
     it('should return 500 for unexpected errors', async () => {
       const mockRequest = {
         query: {},
-      } as FastifyRequest;
+        cookies: {
+          access_token: fakeToken,
+        },
+      } as any;
 
       vi.mocked(listMapsService).mockRejectedValue(new Error('Database error'));
 
-      await listMaps(mockRequest as any, mockReply);
+      await listMaps(mockRequest, mockReply);
 
-      expect(listMapsService).toHaveBeenCalled();
+      expect(authProvider.getUserInfo).toHaveBeenCalledWith(fakeToken);
+      expect(listMapsService).toHaveBeenCalledWith(
+        [],
+        '123e4567-e89b-12d3-a456-426614175000'
+      );
       expect(mockReply.status).toHaveBeenCalledWith(400);
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Error fetching maps',
@@ -254,14 +389,41 @@ describe('map.controller', () => {
         query: {
           filters: 'not-a-valid-json',
         },
-      } as FastifyRequest;
+        cookies: {
+          access_token: fakeToken,
+        },
+      } as any;
 
-      await listMaps(mockRequest as any, mockReply);
+      await listMaps(mockRequest, mockReply);
 
+      expect(authProvider.getUserInfo).not.toHaveBeenCalled();
       expect(mockReply.status).toHaveBeenCalledWith(400);
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Error fetching maps',
         details: 'Invalid filters format',
+      });
+    });
+
+    it('should return 400 if userId is missing from authProvider', async () => {
+      const mockRequest = {
+        query: {},
+        cookies: {
+          access_token: fakeToken,
+        },
+      } as any;
+
+      vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+        userInfo: { sub: undefined },
+      });
+
+      await listMaps(mockRequest, mockReply);
+
+      expect(authProvider.getUserInfo).toHaveBeenCalledWith(fakeToken);
+      expect(listMapsService).not.toHaveBeenCalled();
+      expect(mockReply.status).toHaveBeenCalledWith(400);
+      expect(mockReply.send).toHaveBeenCalledWith({
+        error: 'Error fetching maps',
+        details: 'UserId is required',
       });
     });
   });
@@ -372,6 +534,24 @@ describe('map.controller', () => {
       expect(mockReply.status).toHaveBeenCalledWith(400);
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Error fetching map',
+      });
+    });
+
+    it('should return 400 for "MapId is required" error from service', async () => {
+      const mockRequest: FastifyRequest<{ Params: MapParams }> = {
+        params: { mapId: 'some-id' },
+      } as FastifyRequest<{ Params: MapParams }>;
+
+      vi.mocked(getMapByIdService).mockRejectedValue(
+        new Error('MapId is required')
+      );
+
+      await getMapById(mockRequest, mockReply);
+
+      expect(mockReply.status).toHaveBeenCalledWith(400);
+      expect(mockReply.send).toHaveBeenCalledWith({
+        error: 'Error fetching map by Id',
+        details: 'MapId is required',
       });
     });
   });
@@ -608,11 +788,8 @@ describe('map.controller', () => {
           access_token: fakeToken,
         },
       } as any;
-
       vi.mocked(updateMapService).mockResolvedValue(mockResponse);
-
       await updateMap(mockRequest, mockReply);
-
       expect(updateMapService).toHaveBeenCalledWith(
         '123e4567-e89b-12d3-a456-426614174000',
         mockBody,
@@ -650,9 +827,7 @@ describe('map.controller', () => {
         params: {} as MapParams,
         body: mockBody,
       } as FastifyRequest<{ Params: MapParams; Body: MapBody }>;
-
       await updateMap(mockRequest, mockReply);
-
       expect(mockReply.status).toHaveBeenCalledWith(400);
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Error updating map',
@@ -688,9 +863,7 @@ describe('map.controller', () => {
         params: { mapId: '' },
         body: mockBody,
       } as FastifyRequest<{ Params: MapParams; Body: MapBody }>;
-
       await updateMap(mockRequest, mockReply);
-
       expect(mockReply.status).toHaveBeenCalledWith(400);
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Error updating map',
@@ -707,9 +880,7 @@ describe('map.controller', () => {
         params: { mapId: '123e4567-e89b-12d3-a456-426614174000' },
         body: undefined as unknown as MapBody,
       } as FastifyRequest<{ Params: MapParams; Body: MapBody }>;
-
       await updateMap(mockRequest, mockReply);
-
       expect(mockReply.status).toHaveBeenCalledWith(400);
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Error updating map',
@@ -748,11 +919,8 @@ describe('map.controller', () => {
           access_token: fakeToken,
         },
       } as any;
-
       vi.mocked(updateMapService).mockResolvedValue(null);
-
       await updateMap(mockRequest, mockReply);
-
       expect(updateMapService).toHaveBeenCalledWith(
         '123e4567-e89b-12d3-a456-426614174000',
         mockBody,
@@ -793,13 +961,10 @@ describe('map.controller', () => {
           access_token: fakeToken,
         },
       } as any;
-
       vi.mocked(updateMapService).mockRejectedValue(
         new Error('Database error')
       );
-
       await updateMap(mockRequest, mockReply);
-
       expect(updateMapService).toHaveBeenCalledWith(
         '123e4567-e89b-12d3-a456-426614174000',
         mockBody,

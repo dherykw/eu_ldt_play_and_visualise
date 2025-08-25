@@ -264,46 +264,73 @@ describe('map.service', () => {
   });
 
   describe('listMapsService', () => {
-    it('should list all maps with associations', async () => {
-      const mockMap = [
-        {
-          dataValues: {
-            id: '123e4567-e89b-12d3-a456-426614174000',
-            name: 'TestMap',
-            owner_id: '123e4567-e89b-12d3-a456-426614175000',
-            description: 'Description Test',
-            style_url: 'http://example.com/style.json',
-            map_image: mockB64Image,
-            scope_type: MapScope.PRIVATE,
-            DataLayers: [
-              {
-                dataValues: {
-                  id: 'lay1',
-                  name: 'layer1',
-                  configuration: {},
-                },
-              },
-            ],
-            Plots: [
-              {
-                dataValues: {
-                  id: 'plot1',
-                  name: 'plot',
-                  configuration: {},
-                },
-              },
-            ],
-          },
-        },
-      ];
-      vi.mocked(Map.findAll).mockResolvedValue(mockMap as any);
+    const mockPublicMap = {
+      dataValues: {
+        id: 'public-map-id',
+        name: 'Public Map',
+        owner_id: 'owner-id-1',
+        description: 'Public description',
+        style_url: 'http://public.com/style.json',
+        map_image: mockB64Image,
+        scope_type: MapScope.PUBLIC,
+        DataLayers: [],
+        Plots: [],
+      },
+    };
 
-      const params = [];
+    const mockRestrictedMap = {
+      dataValues: {
+        id: 'restricted-map-id',
+        name: 'Restricted Map',
+        owner_id: 'owner-id-2',
+        description: 'Restricted description',
+        style_url: 'http://restricted.com/style.json',
+        map_image: mockB64Image,
+        scope_type: MapScope.RESTRICTED,
+        DataLayers: [],
+        Plots: [],
+      },
+    };
 
-      const result = await listMapsService(params);
+    const mockPrivateMap = {
+      dataValues: {
+        id: 'private-map-id',
+        name: 'Private Map',
+        owner_id: 'owner-id-3',
+        description: 'Private description',
+        style_url: 'http://private.com/style.json',
+        map_image: mockB64Image,
+        scope_type: MapScope.PRIVATE,
+        DataLayers: [],
+        Plots: [],
+      },
+    };
+
+    it('should list all maps with associations for a given user, including private maps owned by that user', async () => {
+      const userId = 'owner-id-3';
+      const mockMaps = [mockPublicMap, mockRestrictedMap, mockPrivateMap];
+      vi.mocked(Map.findAll).mockResolvedValue(mockMaps as any);
+
+      const result = await listMapsService([], userId);
 
       expect(Map.findAll).toHaveBeenCalledWith({
-        where: {},
+        where: {
+          [Op.and]: [
+            {},
+            {
+              [Op.or]: [
+                { scope_type: MapScope.PUBLIC },
+                { scope_type: MapScope.RESTRICTED },
+                {
+                  [Op.and]: [
+                    { scope_type: MapScope.PRIVATE },
+                    { owner_id: userId },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
         include: [
           {
             model: DataLayer,
@@ -317,39 +344,178 @@ describe('map.service', () => {
           },
         ],
       });
-      expect(result).toEqual([
-        {
-          id: '123e4567-e89b-12d3-a456-426614174000',
-          name: 'TestMap',
-          owner: '123e4567-e89b-12d3-a456-426614175000',
-          description: 'Description Test',
-          style_url: 'http://example.com/style.json',
-          map_image: mockB64Image,
-          scope: MapScope.PRIVATE,
-          layers: [
+      expect(result).toEqual(
+        mockMaps.map((map) => ({
+          id: map.dataValues.id,
+          name: map.dataValues.name,
+          owner: map.dataValues.owner_id,
+          description: map.dataValues.description,
+          style_url: map.dataValues.style_url,
+          map_image: map.dataValues.map_image,
+          scope: map.dataValues.scope_type,
+          layers: [],
+          plots: [],
+        }))
+      );
+    });
+
+    it('should list only public and restricted maps for a user who is not an owner of any private maps', async () => {
+      const userId = 'non-owner-id';
+      vi.mocked(Map.findAll).mockResolvedValue([
+        mockPublicMap,
+        mockRestrictedMap,
+      ] as any); // Simulate filtering by service
+
+      const result = await listMapsService([], userId);
+
+      expect(Map.findAll).toHaveBeenCalledWith({
+        where: {
+          [Op.and]: [
+            {},
             {
-              id: 'lay1',
-              configuration: {},
-            },
-          ],
-          plots: [
-            {
-              id: 'plot1',
-              configuration: {},
+              [Op.or]: [
+                { scope_type: MapScope.PUBLIC },
+                { scope_type: MapScope.RESTRICTED },
+                {
+                  [Op.and]: [
+                    { scope_type: MapScope.PRIVATE },
+                    { owner_id: userId },
+                  ],
+                },
+              ],
             },
           ],
         },
-      ]);
+        include: [
+          {
+            model: DataLayer,
+            as: 'DataLayers',
+            through: { attributes: ['configuration'] },
+          },
+          {
+            model: Plot,
+            as: 'Plots',
+            through: { attributes: ['configuration'] },
+          },
+        ],
+      });
+      expect(result).toEqual(
+        [mockPublicMap, mockRestrictedMap].map((map) => ({
+          id: map.dataValues.id,
+          name: map.dataValues.name,
+          owner: map.dataValues.owner_id,
+          description: map.dataValues.description,
+          style_url: map.dataValues.style_url,
+          map_image: map.dataValues.map_image,
+          scope: map.dataValues.scope_type,
+          layers: [],
+          plots: [],
+        }))
+      );
     });
 
     it('should handle empty maps', async () => {
       vi.mocked(Map.findAll).mockResolvedValue([]);
 
       const params = [];
+      const userId = 'any-user-id';
 
-      const result = await listMapsService(params);
+      const result = await listMapsService(params, userId);
 
       expect(Map.findAll).toHaveBeenCalled();
+      expect(result).toEqual([]);
+    });
+
+    it('should return a private map if the user is the owner', async () => {
+      const userId = 'owner-id-3';
+      const mockMaps = [mockPrivateMap]; // Only the private map owned by userId
+      vi.mocked(Map.findAll).mockResolvedValue(mockMaps as any);
+
+      const result = await listMapsService([], userId);
+
+      expect(Map.findAll).toHaveBeenCalledWith({
+        where: {
+          [Op.and]: [
+            {},
+            {
+              [Op.or]: [
+                { scope_type: MapScope.PUBLIC },
+                { scope_type: MapScope.RESTRICTED },
+                {
+                  [Op.and]: [
+                    { scope_type: MapScope.PRIVATE },
+                    { owner_id: userId },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+        include: [
+          {
+            model: DataLayer,
+            as: 'DataLayers',
+            through: { attributes: ['configuration'] },
+          },
+          {
+            model: Plot,
+            as: 'Plots',
+            through: { attributes: ['configuration'] },
+          },
+        ],
+      });
+      expect(result).toEqual(
+        mockMaps.map((map) => ({
+          id: map.dataValues.id,
+          name: map.dataValues.name,
+          owner: map.dataValues.owner_id,
+          description: map.dataValues.description,
+          style_url: map.dataValues.style_url,
+          map_image: map.dataValues.map_image,
+          scope: map.dataValues.scope_type,
+          layers: [],
+          plots: [],
+        }))
+      );
+    });
+
+    it('should not return a private map if the user is not the owner', async () => {
+      const userId = 'non-owner-id';
+      vi.mocked(Map.findAll).mockResolvedValue([] as any); // Simulate that no maps are returned for this user
+
+      const result = await listMapsService([], userId);
+
+      expect(Map.findAll).toHaveBeenCalledWith({
+        where: {
+          [Op.and]: [
+            {},
+            {
+              [Op.or]: [
+                { scope_type: MapScope.PUBLIC },
+                { scope_type: MapScope.RESTRICTED },
+                {
+                  [Op.and]: [
+                    { scope_type: MapScope.PRIVATE },
+                    { owner_id: userId },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+        include: [
+          {
+            model: DataLayer,
+            as: 'DataLayers',
+            through: { attributes: ['configuration'] },
+          },
+          {
+            model: Plot,
+            as: 'Plots',
+            through: { attributes: ['configuration'] },
+          },
+        ],
+      });
       expect(result).toEqual([]);
     });
   });

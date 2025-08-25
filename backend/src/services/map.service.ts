@@ -9,7 +9,7 @@ import {
   RelationConfig,
   RelationType,
 } from '../types/asset.type.js';
-import { MapBody, MapWithDataLayerPlot } from '../types/map.types.js';
+import { MapBody, MapScope, MapWithDataLayerPlot } from '../types/map.types.js';
 import {
   createAssetHandler,
   deleteAssetHandler,
@@ -165,11 +165,23 @@ export async function getMapByIdService(mapId: string) {
   return toMapResponse(map);
 }
 
-export async function listMapsService(filters: any) {
+export async function listMapsService(filters: any, userId: string) {
   const filter = buildQuery(filters, Map);
 
+  const permissionFilter = {
+    [Op.or]: [
+      { scope_type: MapScope.PUBLIC },
+      { scope_type: MapScope.RESTRICTED },
+      { [Op.and]: [{ scope_type: MapScope.PRIVATE }, { owner_id: userId }] },
+    ],
+  };
+
+  const combinedFilter = filters
+    ? { [Op.and]: [filter, permissionFilter] }
+    : permissionFilter;
+
   const maps = (await Map.findAll({
-    where: filter,
+    where: combinedFilter,
     include: [
       {
         model: DataLayer,
@@ -180,7 +192,7 @@ export async function listMapsService(filters: any) {
     ],
   })) as MapWithDataLayerPlot[];
 
-  if (!maps || maps.length === 0) {
+  if (maps.length === 0) {
     return [];
   }
 

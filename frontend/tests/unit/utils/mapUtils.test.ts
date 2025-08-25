@@ -245,7 +245,7 @@ describe('mapLayerConfigToLayerProps', () => {
       source: 'circle-source-id-no-props',
       paint: {
         'circle-color': '#000000',
-        'circle-radius': 5,
+        'circle-radius': ['interpolate', ['linear'], ['zoom'], 0, 1, 3, 5],
         'circle-opacity': 1,
       },
       layout: {
@@ -341,7 +341,7 @@ describe('mapLayerConfigToLayerProps', () => {
       source: 'circle-source-id',
       paint: {
         'circle-color': '#00FF00',
-        'circle-radius': 5,
+        'circle-radius': ['interpolate', ['linear'], ['zoom'], 0, 1, 3, 5],
         'circle-opacity': 1,
       },
       layout: {
@@ -426,7 +426,7 @@ describe('mapLayerConfigToLayerProps', () => {
       source: 'circle-source-id',
       paint: {
         'circle-color': '#000000', // Expect default color
-        'circle-radius': 5, // Expect default radius
+        'circle-radius': ['interpolate', ['linear'], ['zoom'], 0, 1, 3, 5], // Expect default radius
         'circle-opacity': 1, // Expect default opacity
       },
       layout: {

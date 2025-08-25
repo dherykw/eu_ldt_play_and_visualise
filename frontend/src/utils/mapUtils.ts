@@ -90,9 +90,17 @@ export const mapCircleLayerProps = (layer: LayerConfig): LayerProps => {
     source: layer.id,
     paint: {
       'circle-color': configuration.color || DEFAULT_COLOR,
-      'circle-radius': Number.isNaN(parseFloat(configuration.radius))
-        ? DEFAULT_CIRCLE_RADIUS
-        : parseFloat(configuration.radius),
+      'circle-radius': [
+        'interpolate',
+        ['linear'],
+        ['zoom'],
+        0,
+        1, // Smaller radius for zoom levels less than 3
+        3,
+        Number.isNaN(parseFloat(configuration.radius))
+          ? DEFAULT_CIRCLE_RADIUS
+          : parseFloat(configuration.radius),
+      ],
       'circle-opacity': getOpacity(configuration.opacity),
     },
     layout: {

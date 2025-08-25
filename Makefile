@@ -185,3 +185,24 @@ accessibility-tests:
 
 create-acceptance-report:
 	cd frontend && npm run generate-report
+
+acceptance-tests-browser:
+	@if [ -z "$(BROWSER)" ]; then \
+		echo "Error: BROWSER environment variable is not set. Please set BROWSER to one of: $(BROWSERS)"; \
+		exit 1; \
+	fi
+	@echo "Running acceptance tests for browser: $(BROWSER)"
+	@make docker-stop \
+	&& docker compose -f docker-compose.yml -p play-and-visualize-test-$(BROWSER) up -d \
+	&& docker run --rm \
+		--name playwright-$(BROWSER) \
+		--network host \
+		-v "$(BASE_DIR)":/app \
+		-v /app/node_modules \
+		-w /app \
+		-e CI=true \
+		-e NODE_ENV=test \
+		-e BROWSER=$(BROWSER) \
+		--env-file tests/acceptance/.env \
+		mcr.microsoft.com/playwright:v1.54.1-jammy \
+		sh -c "echo $(BROWSER) && npm install --legacy-peer-deps && npx bddgen --config playwright.config.ts && npx playwright test --config=playwright.config.ts"

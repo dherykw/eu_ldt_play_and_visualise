@@ -25,13 +25,12 @@ function ShowError({ errors }: ShowErrorProps): React.ReactElement | null {
       sx={{
         marginLeft: 2,
         color: 'error.main',
-        paddingBottom: 1,
         display: 'flex',
         alignItems: 'center',
       }}
       data-testid="maps-form-item-errors"
     >
-      <Typography variant="caption" display="block" sx={{ marginRight: 0.5 }}>
+      <Typography variant="caption" display="block">
         {t('domains.maps.layers.errors.layerCannotBeDisplayed')}
       </Typography>
       <Tooltip title={errorMessage}>
@@ -72,56 +71,58 @@ function MapsFormItem({
       <Box
         sx={{
           display: 'flex',
-          alignItems: 'center',
+          flexDirection: 'column',
           paddingY: 1,
           paddingX: 1.5,
           borderBottom: '1px solid #eee',
         }}
       >
-        {/* Color bar */}
-        <Box
-          data-testid="color-bar"
-          sx={{
-            width: '4px',
-            height: '40px',
-            backgroundColor: color,
-            borderRadius: '4px',
-            marginRight: 1.5,
-          }}
-        />
-        {/* Name + type */}
-        <Box sx={{ flexGrow: 1 }}>
-          <Typography fontWeight={500} variant="body2">
-            {name}
-          </Typography>
-          {type && (
-            <Typography variant="caption" color="text.secondary">
-              [{t(`domains.maps.layers.types.${type}`)}]
+        <Box sx={{ display: 'flex', alignItems: 'center' }}>
+          {/* Color bar */}
+          <Box
+            data-testid="color-bar"
+            sx={{
+              width: '4px',
+              height: '40px',
+              backgroundColor: color,
+              borderRadius: '4px',
+              marginRight: 1.5,
+            }}
+          />
+          {/* Name + type */}
+          <Box sx={{ flexGrow: 1 }}>
+            <Typography fontWeight={500} variant="body2">
+              {name}
             </Typography>
-          )}
+            {type && (
+              <Typography variant="caption" color="text.secondary">
+                [{t(`domains.maps.layers.types.${type}`)}]
+              </Typography>
+            )}
+          </Box>
+          {/* Actions */}
+          <Box sx={{ display: 'flex', gap: 0.5 }}>
+            <Tooltip title="Zoom to item">
+              <IconButton size="small" onClick={onZoom}>
+                <ZoomOutMapIcon fontSize="small" />
+              </IconButton>
+            </Tooltip>
+            <Tooltip title="Toggle visibility">
+              <IconButton size="small" onClick={onToggleVisibility}>
+                {visibility ? (
+                  <VisibilityIcon fontSize="small" />
+                ) : (
+                  <VisibilityOffIcon fontSize="small" />
+                )}
+              </IconButton>
+            </Tooltip>
+            <Tooltip title="Options">
+              <PVActionsMenu record={record} actions={actions} />
+            </Tooltip>
+          </Box>
         </Box>
-        {/* Actions */}
-        <Box sx={{ display: 'flex', gap: 0.5 }}>
-          <Tooltip title="Zoom to item">
-            <IconButton size="small" onClick={onZoom}>
-              <ZoomOutMapIcon fontSize="small" />
-            </IconButton>
-          </Tooltip>
-          <Tooltip title="Toggle visibility">
-            <IconButton size="small" onClick={onToggleVisibility}>
-              {visibility ? (
-                <VisibilityIcon fontSize="small" />
-              ) : (
-                <VisibilityOffIcon fontSize="small" />
-              )}
-            </IconButton>
-          </Tooltip>
-          <Tooltip title="Options">
-            <PVActionsMenu record={record} actions={actions} />
-          </Tooltip>
-        </Box>
+        <ShowError errors={errors} />
       </Box>
-      <ShowError errors={errors} />
     </Box>
   );
 }

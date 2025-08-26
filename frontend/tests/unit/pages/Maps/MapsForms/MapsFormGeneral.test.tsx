@@ -215,6 +215,7 @@ describe('MapsFormGeneral', () => {
       id: '1',
       rhfId: '1',
       configuration: {
+        key: '1-circle',
         name: 'Layer 1',
         color: '#FFF',
         visibility: true,
@@ -245,6 +246,7 @@ describe('MapsFormGeneral', () => {
       id: '1',
       rhfId: '1',
       configuration: {
+        key: '1-circle',
         name: 'Layer 1',
         color: '#FFF',
         visibility: true,
@@ -275,6 +277,7 @@ describe('MapsFormGeneral', () => {
       id: '1',
       rhfId: '1',
       configuration: {
+        key: '1-circle',
         name: 'Layer 1',
         color: '#FFF',
         visibility: true,
@@ -369,6 +372,7 @@ describe('MapsFormGeneral', () => {
         id: '1',
         rhfId: '1',
         configuration: {
+          key: '1-circle',
           name: 'Layer 1',
           color: '#FFF',
           visibility: true,
@@ -380,6 +384,7 @@ describe('MapsFormGeneral', () => {
         id: '2',
         rhfId: '2',
         configuration: {
+          key: '2-line',
           name: 'Layer 2',
           color: '#000',
           visibility: false,

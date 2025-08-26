@@ -20,6 +20,12 @@ import {
   MapsModel,
 } from '../../../models/maps.model';
 import { IApiService } from '../../../services/api/IApiService';
+import {
+  editMapLayer,
+  deleteMapLayer,
+  prepareLayerForDeletion,
+  toggleMapLayerVisibility,
+} from '../../../utils/mapLayerUtils';
 import MapsFormLayer from './layers/MapsFormLayer';
 import MapsFormGeneral from './MapsFormGeneral';
 import MapsFormLayout from './MapsFormLayout';
@@ -312,39 +318,19 @@ function MapsForm({
   };
 
   const handleEditLayer = (layer: MapLayer) => {
-    const index = layerFields.findIndex((l) => l.id === layer.id);
-    if (index >= 0) {
-      setEditLayerIndex(index);
-      resetLayerForm(layer);
-      setShowLayerForm(true);
-    }
+    editMapLayer(layer, { layerFields, setEditLayerIndex, resetLayerForm, setShowLayerForm });
   };
 
   const handleDeleteLayer = (layer: MapLayer) => {
-    const index = layerFields.findIndex((l) => l.id === layer.id);
-    if (index >= 0) {
-      removeLayer(index);
-    }
+    deleteMapLayer(layer, { layerFields, removeLayer });
   };
 
   const setDeleteLayer = (layer: MapLayer) => {
-    setItemToDelete({ type: 'layer', item: layer });
+    prepareLayerForDeletion(layer, { setItemToDelete });
   };
 
   const handleToggleVisibility = (layer: MapLayer) => {
-    const index = layerFields.findIndex((l) => l.id === layer.id);
-    if (index >= 0) {
-      const current = layerFields[index];
-      const newVisibility = !current.configuration.visibility;
-
-      updateLayer(index, {
-        ...current,
-        configuration: {
-          ...current.configuration,
-          visibility: newVisibility,
-        },
-      });
-    }
+    toggleMapLayerVisibility(layer, { layerFields, updateLayer });
   };
 
   const sidebarContent = (

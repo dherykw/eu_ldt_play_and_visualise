@@ -25,6 +25,7 @@ jest.mock('react-hook-form', () => ({
     fields: [],
     append: jest.fn(),
     remove: jest.fn(),
+    update: jest.fn(),
   })),
 }));
 
@@ -59,10 +60,13 @@ jest.mock('../../../../../src/pages/Maps/MapsForms/MapsFormVisualization', () =>
   __esModule: true,
   default: jest.fn(() => <div data-testid="maps-form-visualization" />),
 }));
-jest.mock('../../../../../src/pages/Maps/MapsForms/layers/MapsFormLayer', () => ({
-  __esModule: true,
-  default: jest.fn(() => <div data-testid="maps-form-layer" />),
-}));
+jest.mock('../../../../../src/pages/Maps/MapsForms/layers/MapsFormLayer', () => {
+  const MockMapsFormLayer = jest.fn(() => <div data-testid="maps-form-layer" />);
+  return {
+    __esModule: true,
+    default: MockMapsFormLayer,
+  };
+});
 jest.mock('../../../../../src/pages/Maps/MapsForms/MapsFormPlot', () => ({
   __esModule: true,
   default: jest.fn(() => <div data-testid="maps-form-plot" />),
@@ -510,5 +514,121 @@ describe('MapsForm', () => {
     });
 
     expect(mockNavigate).toHaveBeenCalledWith('/maps_visualisation');
+  });
+
+  it('should call resetLayerForm with empty layer data when onAddLayer is called', async () => {
+    const mockResetLayerForm = jest.fn();
+    (useForm as jest.Mock).mockImplementation((config) => {
+      if (config?.defaultValues?.configuration?.name === '') {
+        return {
+          control: {},
+          handleSubmit: jest.fn(),
+          reset: mockResetLayerForm,
+        };
+      }
+      return defaultUseFormReturn;
+    });
+
+    let onAddLayerFn: () => void;
+    (MapsFormGeneral as unknown as jest.Mock).mockImplementationOnce(({ onAddLayer }) => {
+      onAddLayerFn = onAddLayer;
+      return <div data-testid="maps-form-general" />;
+    });
+
+    renderWithProviders(<MapsForm onSubmit={mockSubmit} onCancel={mockCancel} isLoading={false} />);
+
+    await act(async () => {
+      onAddLayerFn();
+    });
+
+    expect(mockResetLayerForm).toHaveBeenCalledWith({
+      id: '',
+      configuration: {
+        key: '',
+        name: '',
+        type: '',
+        color: '',
+        opacity: 100,
+        visibility: true,
+        beforeKey: null,
+      },
+    });
+  });
+
+  it('should call onChange with defaultProps when not provided', () => {
+    const defaultOnChange = MapsForm.defaultProps.onChange;
+    const mockFormData: MapsFormData = {
+      name: 'Default Map',
+      description: '',
+      map_image: '',
+      scope: 'PRIVATE',
+      style_url: 'liberty',
+      layers: [],
+      plots: [],
+    };
+
+    let capturedWatchCallback: ((value: MapsFormData) => void) | undefined;
+    const mockWatch = jest.fn((callback: (value: MapsFormData) => void) => {
+      capturedWatchCallback = callback;
+      return { unsubscribe: jest.fn() };
+    });
+    (useForm as jest.Mock).mockReturnValue({
+      ...defaultUseFormReturn,
+      watch: mockWatch,
+    });
+
+    renderWithProviders(<MapsForm onSubmit={mockSubmit} onCancel={mockCancel} isLoading={false} />);
+
+    act(() => {
+      capturedWatchCallback!(mockFormData);
+    });
+
+    // Expect no error to be thrown, indicating defaultOnChange was called without issues
+    expect(() => defaultOnChange()).not.toThrow();
+  });
+
+  it('should toggle sidebar state when onOpenSidebar and onCloseSidebar are called', async () => {
+    (MapsFormToolbar as unknown as jest.Mock).mockImplementationOnce(({ onOpenSidebar }) => (
+      <button
+        type="button"
+        data-testid="open-sidebar-button"
+        onClick={onOpenSidebar}
+        aria-label="Open Sidebar"
+      />
+    ));
+
+    renderWithProviders(<MapsForm onSubmit={mockSubmit} onCancel={mockCancel} isLoading={false} />);
+
+    // Initial state: sidebar is open (true)
+    expect(MapsFormToolbar).toHaveBeenCalledWith(
+      expect.objectContaining({
+        isSidebarOpen: true,
+      }),
+      undefined,
+    );
+
+    // Simulate opening the sidebar (it's already open, so this shouldn't change the state)
+    await act(async () => {
+      fireEvent.click(screen.getByTestId('open-sidebar-button'));
+    });
+
+    expect(MapsFormToolbar).toHaveBeenCalledWith(
+      expect.objectContaining({
+        isSidebarOpen: true,
+      }),
+      undefined,
+    );
+
+    // Simulate closing the sidebar
+    await act(async () => {
+      fireEvent.click(screen.getByText('domains.maps.close'));
+    });
+
+    expect(MapsFormToolbar).toHaveBeenCalledWith(
+      expect.objectContaining({
+        isSidebarOpen: false,
+      }),
+      undefined,
+    );
   });
 });

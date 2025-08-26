@@ -18,10 +18,23 @@ function MapsFormMap({ control, validateName, isReadOnly }: MapsFormMapProps): R
   const TRANSLATION_PREFIX = 'domains.maps';
 
   return (
-    <Box display="flex" flexDirection="column" gap={2}>
-      <Accordion className="accordion-style" defaultExpanded>
+    <Box display="flex" flexDirection="column">
+      <Accordion
+        className="accordion-style"
+        defaultExpanded
+        sx={{
+          '&.MuiAccordion-root.Mui-expanded': {
+            marginBottom: '16px',
+          },
+          '&.MuiAccordion-root:not(.Mui-expanded)': {
+            marginBottom: '16px',
+          },
+        }}
+      >
         <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-          <Typography>{t(`${TRANSLATION_PREFIX}.sections.mapInformation`)}</Typography>
+          <Typography fontWeight={600} sx={{ color: '#000000be' }}>
+            {t(`${TRANSLATION_PREFIX}.sections.mapInformation`)}
+          </Typography>
         </AccordionSummary>
         <Box
           sx={{
@@ -30,6 +43,7 @@ function MapsFormMap({ control, validateName, isReadOnly }: MapsFormMapProps): R
             gap: 3,
             paddingLeft: '16px',
             paddingRight: '16px',
+            paddingBottom: '16px',
           }}
         >
           <Box sx={{ flex: '1 1 48%', maxWidth: '402px' }}>
@@ -68,7 +82,7 @@ function MapsFormMap({ control, validateName, isReadOnly }: MapsFormMapProps): R
               }}
               muiProps={{
                 multiline: true,
-                rows: 2,
+                rows: 4,
                 InputProps: {
                   className: 'input-style',
                   inputProps: { maxLength: MAX_LENGTH_FIELDS.LONG + 1 },
@@ -105,11 +119,30 @@ function MapsFormMap({ control, validateName, isReadOnly }: MapsFormMapProps): R
           </Box>
         </Box>
       </Accordion>
-      <Accordion className="accordion-style" defaultExpanded>
+      <Accordion
+        className="accordion-style"
+        defaultExpanded
+        sx={{
+          marginBottom: 0,
+          '&.MuiAccordion-root': {
+            marginBottom: '0 !important',
+          },
+        }}
+      >
         <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-          <Typography>{t(`${TRANSLATION_PREFIX}.sections.mapStyleInformation`)}</Typography>
+          <Typography fontWeight={600} sx={{ color: '#000000be' }}>
+            {t(`${TRANSLATION_PREFIX}.sections.mapStyleInformation`)}
+          </Typography>
         </AccordionSummary>
-        <Box sx={{ flex: '1 1 48%', maxWidth: '402px', paddingLeft: '16px', paddingRight: '16px' }}>
+        <Box
+          sx={{
+            flex: '1 1 48%',
+            maxWidth: '402px',
+            paddingLeft: '16px',
+            paddingRight: '16px',
+            paddingBottom: '16px',
+          }}
+        >
           <PVSelect
             name="style_url"
             control={control}

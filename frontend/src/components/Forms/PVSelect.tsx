@@ -50,10 +50,10 @@ function PVSelect<TF extends FieldValues, TN extends Path<TF> = Path<TF>>({
             <TextField
               {...params}
               label={label}
-              margin="dense"
+              margin="none"
               fullWidth={textFieldProps?.fullWidth}
               error={!!fieldState.error}
-              helperText={fieldState.error?.message ?? ' '}
+              helperText={fieldState.error?.message}
               variant={textFieldProps?.variant}
               size={textFieldProps?.size}
               color={textFieldProps?.color}

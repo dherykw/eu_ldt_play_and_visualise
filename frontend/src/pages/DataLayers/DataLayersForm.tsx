@@ -117,7 +117,7 @@ function DataLayersForm({
                   try {
                     const isUnique = await validator(value);
                     return isUnique || t(`${TRANSLATION_PREFIX}.errors.nameExists`);
-                  } catch (error) {
+                  } catch {
                     return t('common.apiError');
                   }
                 },

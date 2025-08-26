@@ -36,7 +36,10 @@ export default defineConfig({
             outputFolder: `${__dirname}/reports/acceptance/${browser}/junit`,
             outputFile: `junit-acceptance-report-${browser}.xml`
         }],
-        ['list']
+        ['list'],
+        cucumberReporter("json", {
+            outputFile: `acceptance-report-${browser}-${device}.json`
+        })
     ] : [
         ["html", {
             outputFolder: `${__dirname}/reports/acceptance/${browser}/html/acceptance-report.html`,

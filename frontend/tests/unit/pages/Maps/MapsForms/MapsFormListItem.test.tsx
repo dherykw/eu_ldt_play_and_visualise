@@ -189,22 +189,26 @@ describe('MapsFormListItem', () => {
         id: 'item1',
         rhfId: 'rhfId1',
         configuration: {
+          key: 'item1',
           name: 'type1',
           type: 'circle' as LayerType,
           color: '#FF0000',
           opacity: 1,
           visibility: true,
+          beforeKey: null,
         },
       },
       {
         id: 'item2',
         rhfId: 'rhfId2',
         configuration: {
+          key: 'item2',
           name: 'type2',
           type: 'line' as LayerType,
           color: '#0000FF',
           opacity: 0.5,
           visibility: false,
+          beforeKey: null,
         },
       },
     ];
@@ -235,6 +239,7 @@ describe('MapsFormListItem', () => {
         id: 'plot1',
         rhfId: 'rhfIdPlot1',
         configuration: {
+          key: 'plot1',
           name: 'plot1',
           type: 'bar' as PlotType,
           color: '#FF0000',
@@ -245,6 +250,7 @@ describe('MapsFormListItem', () => {
         id: 'plot2',
         rhfId: 'rhfIdPlot2',
         configuration: {
+          key: 'plot2',
           name: 'plot2',
           type: 'bar' as PlotType,
           color: '#00FF00',
@@ -361,22 +367,26 @@ describe('MapsFormListItem', () => {
         id: item1Id,
         rhfId: 'rhfId1',
         configuration: {
+          key: item1Id,
           name: 'Item 1',
           type: 'circle' as LayerType,
           color: '#FF0000',
           opacity: 1,
           visibility: true,
+          beforeKey: null,
         },
       },
       {
         id: item2Id,
         rhfId: 'rhfId2',
         configuration: {
+          key: item2Id,
           name: 'Item 2',
           type: 'line' as LayerType,
           color: '#0000FF',
           opacity: 0.5,
           visibility: false,
+          beforeKey: null,
         },
       },
     ];

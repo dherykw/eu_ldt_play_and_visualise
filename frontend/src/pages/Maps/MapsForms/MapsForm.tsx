@@ -20,6 +20,12 @@ import {
   MapsModel,
 } from '../../../models/maps.model';
 import { IApiService } from '../../../services/api/IApiService';
+import {
+  editMapLayer,
+  deleteMapLayer,
+  prepareLayerForDeletion,
+  toggleMapLayerVisibility,
+} from '../../../utils/mapLayerUtils';
 import MapsFormLayer from './layers/MapsFormLayer';
 import MapsFormGeneral from './MapsFormGeneral';
 import MapsFormLayout from './MapsFormLayout';
@@ -123,7 +129,7 @@ function MapsForm({
     try {
       const isUnique = await validator(value);
       return isUnique || t(`${TRANSLATION_PREFIX}.errors.nameExists`);
-    } catch (error) {
+    } catch {
       return t('common.apiError');
     }
   };
@@ -195,7 +201,11 @@ function MapsForm({
   const handleActualLayerSubmit: SubmitHandler<LayerFormData> = async (layerData) => {
     const newLayer: MapLayer = {
       id: layerData.id || '',
-      configuration: layerData.configuration,
+      configuration: {
+        ...layerData.configuration,
+        key: `${layerData?.id}-${layerData.configuration.type}`,
+        visibility: layerData.configuration.visibility ?? true,
+      },
     };
 
     if (editLayerIndex !== null) {
@@ -222,14 +232,36 @@ function MapsForm({
     return true;
   };
 
+  const validateLayerKey = useCallback(
+    async (id: string, type: string, currentLayerIndex: number | null): Promise<true | string> => {
+      if (!id || !type) {
+        return true;
+      }
+
+      const newKey = `${id}-${type}`;
+      const isDuplicate = layerFields.some(
+        (layer, index) => index !== currentLayerIndex && layer.configuration.key === newKey,
+      );
+
+      if (isDuplicate) {
+        return t('domains.maps.layers.errors.layerKeyExists');
+      }
+
+      return true;
+    },
+    [layerFields, t],
+  );
+
   const getEmptyLayer = (): LayerFormData => ({
     id: '',
     configuration: {
+      key: '',
       name: '',
       type: '',
       color: '',
       opacity: 100,
       visibility: true,
+      beforeKey: null,
     },
   });
 
@@ -243,6 +275,7 @@ function MapsForm({
       control={layerControl}
       onSubmit={handleLayerSubmit(handleActualLayerSubmit)}
       validateName={validateLayerName}
+      validateKey={(id, type) => validateLayerKey(id, type, editLayerIndex)}
     />
   ) : null;
 
@@ -285,39 +318,19 @@ function MapsForm({
   };
 
   const handleEditLayer = (layer: MapLayer) => {
-    const index = layerFields.findIndex((l) => l.id === layer.id);
-    if (index >= 0) {
-      setEditLayerIndex(index);
-      resetLayerForm(layer);
-      setShowLayerForm(true);
-    }
+    editMapLayer(layer, { layerFields, setEditLayerIndex, resetLayerForm, setShowLayerForm });
   };
 
   const handleDeleteLayer = (layer: MapLayer) => {
-    const index = layerFields.findIndex((l) => l.id === layer.id);
-    if (index >= 0) {
-      removeLayer(index);
-    }
+    deleteMapLayer(layer, { layerFields, removeLayer });
   };
 
   const setDeleteLayer = (layer: MapLayer) => {
-    setItemToDelete({ type: 'layer', item: layer });
+    prepareLayerForDeletion(layer, { setItemToDelete });
   };
 
   const handleToggleVisibility = (layer: MapLayer) => {
-    const index = layerFields.findIndex((l) => l.id === layer.id);
-    if (index >= 0) {
-      const current = layerFields[index];
-      const newVisibility = !current.configuration.visibility;
-
-      updateLayer(index, {
-        ...current,
-        configuration: {
-          ...current.configuration,
-          visibility: newVisibility,
-        },
-      });
-    }
+    toggleMapLayerVisibility(layer, { layerFields, updateLayer });
   };
 
   const sidebarContent = (

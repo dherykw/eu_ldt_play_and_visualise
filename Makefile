@@ -133,17 +133,27 @@ save-backend-env:
 			echo "$$var=$$val" >> backend/.env; \
 		fi; \
 	done
+	@printenv | sort > tests/acceptance/.env
 	@echo "Environment variables have been saved to .env file"
 
 acceptance-tests:
 	@for browser in $(BROWSERS); do \
 		make docker-stop \
-  		&& docker compose -f docker-compose.yml -p play-and-visualize-test-$$browser up -d \
-		&& npx bddgen \
-		--config playwright.config.ts \
-		&& BROWSER=$$browser npx playwright test \
-		--config=playwright.config.ts || true ;\
+		&& docker compose -f docker-compose.yml -p play-and-visualize-test-$$browser up -d \
+		&& docker run --rm \
+			--name playwright-$$browser \
+			--network host \
+			-v "$(BASE_DIR)":/app \
+			-v /app/node_modules \
+			-w /app \
+			-e CI=true \
+			-e NODE_ENV=test \
+			-e BROWSER=$$browser \
+			--env-file tests/acceptance/.env \
+			mcr.microsoft.com/playwright:v1.54.1-jammy \
+			sh -c "echo $$browser && npm install --legacy-peer-deps && npx bddgen --config playwright.config.ts && npx playwright test --config=playwright.config.ts" || true ;\
 	done
+
 
 #ACCEPTANCE_FEATURE if specify than it will run only that file
 one-feature-acceptance-tests:
@@ -175,3 +185,24 @@ accessibility-tests:
 
 create-acceptance-report:
 	cd frontend && npm run generate-report
+
+acceptance-tests-browser:
+	@if [ -z "$(BROWSER)" ]; then \
+		echo "Error: BROWSER environment variable is not set. Please set BROWSER to one of: $(BROWSERS)"; \
+		exit 1; \
+	fi
+	@echo "Running acceptance tests for browser: $(BROWSER)"
+	@make docker-stop \
+	&& docker compose -f docker-compose.yml -p play-and-visualize-test-$(BROWSER) up -d \
+	&& docker run --rm \
+		--name playwright-$(BROWSER) \
+		--network host \
+		-v "$(BASE_DIR)":/app \
+		-v /app/node_modules \
+		-w /app \
+		-e CI=true \
+		-e NODE_ENV=test \
+		-e BROWSER=$(BROWSER) \
+		--env-file tests/acceptance/.env \
+		mcr.microsoft.com/playwright:v1.54.1-jammy \
+		sh -c "echo $(BROWSER) && npm install --legacy-peer-deps && npx bddgen --config playwright.config.ts && npx playwright test --config=playwright.config.ts"

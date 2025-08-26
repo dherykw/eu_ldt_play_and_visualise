@@ -263,7 +263,8 @@
           "background": "Arrière-plan"
         },
         "errors": {
-          "layerCannotBeDisplayed": "La couche ne peut pas être affichée"
+          "layerCannotBeDisplayed": "La couche ne peut pas être affichée",
+          "layerKeyExists": "La couche existe déjà"
         }
       }
     }

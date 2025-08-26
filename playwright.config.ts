@@ -17,7 +17,6 @@ function useBrowser(browserName: string) {
         case "msedge":
             projectObject.name = 'msedge';
             projectObject.browser = "Desktop Edge";
-            projectObject.channel = 'msedge'
     }
     return projectObject
 }

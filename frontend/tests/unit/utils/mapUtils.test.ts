@@ -9,6 +9,7 @@ describe('mapLayerConfigToLayerProps', () => {
       rhfId: 'rhf-fill-id',
       configuration: {
         type: 'fill',
+        key: 'fill-source-id-fill',
         color: '#FF0000',
         opacity: '80',
         visibility: 'true',
@@ -16,7 +17,7 @@ describe('mapLayerConfigToLayerProps', () => {
     };
 
     const expectedLayerProps = {
-      id: 'rhf-fill-id',
+      id: 'fill-source-id-fill',
       type: 'fill',
       source: 'fill-source-id',
       paint: {
@@ -37,13 +38,14 @@ describe('mapLayerConfigToLayerProps', () => {
       rhfId: 'rhf-fill-id-no-opacity',
       configuration: {
         type: 'fill',
+        key: 'fill-source-id-no-opacity-fill',
         color: '#FF0000',
         visibility: 'true',
       },
     };
 
     const expectedLayerProps = {
-      id: 'rhf-fill-id-no-opacity',
+      id: 'fill-source-id-no-opacity-fill',
       type: 'fill',
       source: 'fill-source-id-no-opacity',
       paint: {
@@ -64,13 +66,14 @@ describe('mapLayerConfigToLayerProps', () => {
       rhfId: 'rhf-fill-id-no-color',
       configuration: {
         type: 'fill',
+        key: 'fill-source-id-no-color-fill',
         opacity: '80',
         visibility: 'true',
       },
     };
 
     const expectedLayerProps = {
-      id: 'rhf-fill-id-no-color',
+      id: 'fill-source-id-no-color-fill',
       type: 'fill',
       source: 'fill-source-id-no-color',
       paint: {
@@ -91,6 +94,7 @@ describe('mapLayerConfigToLayerProps', () => {
       rhfId: 'rhf-line-id',
       configuration: {
         type: 'line',
+        key: 'line-source-id-line',
         color: '#0000FF',
         width: '2',
         opacity: '100',
@@ -101,7 +105,7 @@ describe('mapLayerConfigToLayerProps', () => {
     };
 
     const expectedLayerProps = {
-      id: 'rhf-line-id',
+      id: 'line-source-id-line',
       type: 'line',
       source: 'line-source-id',
       paint: {
@@ -125,12 +129,13 @@ describe('mapLayerConfigToLayerProps', () => {
       rhfId: 'rhf-line-id-no-props',
       configuration: {
         type: 'line',
+        key: 'line-source-id-no-props-line',
         visibility: 'true',
       },
     };
 
     const expectedLayerProps = {
-      id: 'rhf-line-id-no-props',
+      id: 'line-source-id-no-props-line',
       type: 'line',
       source: 'line-source-id-no-props',
       paint: {
@@ -154,6 +159,7 @@ describe('mapLayerConfigToLayerProps', () => {
       rhfId: 'rhf-fill-id-invalid',
       configuration: {
         type: 'fill',
+        key: 'fill-source-id-invalid-fill',
         color: '#FF0000',
         opacity: 'abc', // Test invalid string opacity
         visibility: 'true',
@@ -161,7 +167,7 @@ describe('mapLayerConfigToLayerProps', () => {
     };
 
     const expectedLayerPropsInvalid = {
-      id: 'rhf-fill-id-invalid',
+      id: 'fill-source-id-invalid-fill',
       type: 'fill',
       source: 'fill-source-id-invalid',
       paint: {
@@ -182,12 +188,13 @@ describe('mapLayerConfigToLayerProps', () => {
       rhfId: 'rhf-symbol-id-no-props',
       configuration: {
         type: 'symbol',
+        key: 'symbol-source-id-no-props-symbol',
         visibility: 'true',
       },
     };
 
     const expectedLayerProps = {
-      id: 'rhf-symbol-id-no-props',
+      id: 'symbol-source-id-no-props-symbol',
       type: 'symbol',
       source: 'symbol-source-id-no-props',
       paint: {
@@ -207,6 +214,7 @@ describe('mapLayerConfigToLayerProps', () => {
       rhfId: 'rhf-fill-id',
       configuration: {
         type: 'fill',
+        key: 'fill-source-id-fill',
         color: '', // Test empty string color
         opacity: '80',
         visibility: 'true',
@@ -214,7 +222,7 @@ describe('mapLayerConfigToLayerProps', () => {
     };
 
     const expectedLayerProps = {
-      id: 'rhf-fill-id',
+      id: 'fill-source-id-fill',
       type: 'fill',
       source: 'fill-source-id',
       paint: {
@@ -235,17 +243,18 @@ describe('mapLayerConfigToLayerProps', () => {
       rhfId: 'rhf-circle-id-no-props',
       configuration: {
         type: 'circle',
+        key: 'circle-source-id-no-props-circle',
         visibility: 'true',
       },
     };
 
     const expectedLayerProps = {
-      id: 'rhf-circle-id-no-props',
+      id: 'circle-source-id-no-props-circle',
       type: 'circle',
       source: 'circle-source-id-no-props',
       paint: {
         'circle-color': '#000000',
-        'circle-radius': 5,
+        'circle-radius': ['interpolate', ['linear'], ['zoom'], 0, 1, 3, 5],
         'circle-opacity': 1,
       },
       layout: {
@@ -262,6 +271,7 @@ describe('mapLayerConfigToLayerProps', () => {
       rhfId: 'rhf-symbol-id',
       configuration: {
         type: 'symbol',
+        key: 'symbol-source-id-symbol',
         opacity: '90',
         textColor: '#FFFFFF',
         visibility: 'true',
@@ -271,7 +281,7 @@ describe('mapLayerConfigToLayerProps', () => {
     };
 
     const expectedLayerProps = {
-      id: 'rhf-symbol-id',
+      id: 'symbol-source-id-symbol',
       type: 'symbol',
       source: 'symbol-source-id',
       paint: {
@@ -294,6 +304,7 @@ describe('mapLayerConfigToLayerProps', () => {
       rhfId: 'rhf-line-id',
       configuration: {
         type: 'line',
+        key: 'line-source-id-line',
         color: '', // Test empty string color
         width: 'invalid', // Test invalid width string
         opacity: 'abc', // Test invalid opacity string
@@ -304,7 +315,7 @@ describe('mapLayerConfigToLayerProps', () => {
     };
 
     const expectedLayerProps = {
-      id: 'rhf-line-id',
+      id: 'line-source-id-line',
       type: 'line',
       source: 'line-source-id',
       paint: {
@@ -328,6 +339,7 @@ describe('mapLayerConfigToLayerProps', () => {
       rhfId: 'rhf-circle-id',
       configuration: {
         type: 'circle',
+        key: 'circle-source-id-circle',
         color: '#00FF00',
         radius: '5',
         opacity: '100',
@@ -336,12 +348,12 @@ describe('mapLayerConfigToLayerProps', () => {
     };
 
     const expectedLayerProps = {
-      id: 'rhf-circle-id',
+      id: 'circle-source-id-circle',
       type: 'circle',
       source: 'circle-source-id',
       paint: {
         'circle-color': '#00FF00',
-        'circle-radius': 5,
+        'circle-radius': ['interpolate', ['linear'], ['zoom'], 0, 1, 3, 5],
         'circle-opacity': 1,
       },
       layout: {
@@ -358,6 +370,7 @@ describe('mapLayerConfigToLayerProps', () => {
       rhfId: 'rhf-symbol-id',
       configuration: {
         type: 'symbol',
+        key: 'symbol-source-id-symbol',
         opacity: 'abc', // Test invalid opacity string
         textColor: '', // Test empty string textColor
         visibility: 'true',
@@ -367,7 +380,7 @@ describe('mapLayerConfigToLayerProps', () => {
     };
 
     const expectedLayerProps = {
-      id: 'rhf-symbol-id',
+      id: 'symbol-source-id-symbol',
       type: 'symbol',
       source: 'symbol-source-id',
       paint: {
@@ -387,13 +400,14 @@ describe('mapLayerConfigToLayerProps', () => {
       rhfId: 'rhf-raster-id',
       configuration: {
         type: 'raster',
+        key: 'raster-source-id-raster',
         opacity: '70',
         visibility: 'true',
       },
     };
 
     const expectedLayerProps = {
-      id: 'rhf-raster-id',
+      id: 'raster-source-id-raster',
       type: 'raster',
       source: 'raster-source-id',
       paint: {
@@ -413,6 +427,7 @@ describe('mapLayerConfigToLayerProps', () => {
       rhfId: 'rhf-circle-id',
       configuration: {
         type: 'circle',
+        key: 'circle-source-id-circle',
         color: '', // Test empty string color
         radius: 'invalid', // Test invalid radius string
         opacity: 'abc', // Test invalid opacity string
@@ -421,12 +436,12 @@ describe('mapLayerConfigToLayerProps', () => {
     };
 
     const expectedLayerProps = {
-      id: 'rhf-circle-id',
+      id: 'circle-source-id-circle',
       type: 'circle',
       source: 'circle-source-id',
       paint: {
         'circle-color': '#000000', // Expect default color
-        'circle-radius': 5, // Expect default radius
+        'circle-radius': ['interpolate', ['linear'], ['zoom'], 0, 1, 3, 5], // Expect default radius
         'circle-opacity': 1, // Expect default opacity
       },
       layout: {
@@ -478,6 +493,523 @@ describe('mapLayerConfigToLayerProps', () => {
       id: 'rhf-unsupported-id',
       type: 'unsupported',
       source: 'unsupported-id',
+    });
+  });
+
+  describe('beforeKey handling', () => {
+    it('should not include beforeId if beforeKey is null for a "fill" layer', () => {
+      const layerConfig: LayerConfig = {
+        id: 'fill-source-id',
+        rhfId: 'rhf-fill-id',
+        configuration: {
+          type: 'fill',
+          key: 'fill-source-id-fill',
+          color: '#FF0000',
+          opacity: '80',
+          visibility: 'true',
+          beforeKey: '',
+        },
+      };
+
+      const expectedLayerProps = {
+        id: 'fill-source-id-fill',
+        type: 'fill',
+        source: 'fill-source-id',
+        paint: {
+          'fill-color': '#FF0000',
+          'fill-opacity': 0.8,
+        },
+        layout: {
+          visibility: 'visible',
+        },
+      };
+
+      expect(mapLayerConfigToLayerProps(layerConfig)).toEqual(expectedLayerProps);
+    });
+
+    it('should not include beforeId if beforeKey is undefined for a "fill" layer', () => {
+      const layerConfig: LayerConfig = {
+        id: 'fill-source-id',
+        rhfId: 'rhf-fill-id',
+        configuration: {
+          type: 'fill',
+          key: 'fill-source-id-fill',
+          color: '#FF0000',
+          opacity: '80',
+          visibility: 'true',
+          // beforeKey is undefined
+        },
+      };
+
+      const expectedLayerProps = {
+        id: 'fill-source-id-fill',
+        type: 'fill',
+        source: 'fill-source-id',
+        paint: {
+          'fill-color': '#FF0000',
+          'fill-opacity': 0.8,
+        },
+        layout: {
+          visibility: 'visible',
+        },
+      };
+
+      expect(mapLayerConfigToLayerProps(layerConfig)).toEqual(expectedLayerProps);
+    });
+
+    it('should not include beforeId if beforeKey is an empty string for a "fill" layer', () => {
+      const layerConfig: LayerConfig = {
+        id: 'fill-source-id',
+        rhfId: 'rhf-fill-id',
+        configuration: {
+          type: 'fill',
+          key: 'fill-source-id-fill',
+          color: '#FF0000',
+          opacity: '80',
+          visibility: 'true',
+          beforeKey: '',
+        },
+      };
+
+      const expectedLayerProps = {
+        id: 'fill-source-id-fill',
+        type: 'fill',
+        source: 'fill-source-id',
+        paint: {
+          'fill-color': '#FF0000',
+          'fill-opacity': 0.8,
+        },
+        layout: {
+          visibility: 'visible',
+        },
+      };
+
+      expect(mapLayerConfigToLayerProps(layerConfig)).toEqual(expectedLayerProps);
+    });
+
+    it('should include beforeId if beforeKey is a valid string for a "fill" layer', () => {
+      const layerConfig: LayerConfig = {
+        id: 'fill-source-id',
+        rhfId: 'rhf-fill-id',
+        configuration: {
+          type: 'fill',
+          key: 'fill-source-id-fill',
+          color: '#FF0000',
+          opacity: '80',
+          visibility: 'true',
+          beforeKey: 'another-layer-id',
+        },
+      };
+
+      const expectedLayerProps = {
+        id: 'fill-source-id-fill',
+        type: 'fill',
+        source: 'fill-source-id',
+        paint: {
+          'fill-color': '#FF0000',
+          'fill-opacity': 0.8,
+        },
+        layout: {
+          visibility: 'visible',
+        },
+        beforeId: 'another-layer-id',
+      };
+
+      expect(mapLayerConfigToLayerProps(layerConfig)).toEqual(expectedLayerProps);
+    });
+
+    it('should not include beforeId if beforeKey is null for a "line" layer', () => {
+      const layerConfig: LayerConfig = {
+        id: 'line-source-id',
+        rhfId: 'rhf-line-id',
+        configuration: {
+          type: 'line',
+          key: 'line-source-id-line',
+          color: '#0000FF',
+          width: '2',
+          opacity: '100',
+          visibility: 'true',
+          lineCap: 'round',
+          lineJoin: 'bevel',
+          beforeKey: '',
+        },
+      };
+
+      const expectedLayerProps = {
+        id: 'line-source-id-line',
+        type: 'line',
+        source: 'line-source-id',
+        paint: {
+          'line-color': '#0000FF',
+          'line-width': 2,
+          'line-opacity': 1,
+        },
+        layout: {
+          visibility: 'visible',
+          'line-cap': 'round',
+          'line-join': 'bevel',
+        },
+      };
+
+      expect(mapLayerConfigToLayerProps(layerConfig)).toEqual(expectedLayerProps);
+    });
+
+    it('should not include beforeId if beforeKey is an empty string for a "line" layer', () => {
+      const layerConfig: LayerConfig = {
+        id: 'line-source-id',
+        rhfId: 'rhf-line-id',
+        configuration: {
+          type: 'line',
+          key: 'line-source-id-line',
+          color: '#0000FF',
+          width: '2',
+          opacity: '100',
+          visibility: 'true',
+          lineCap: 'round',
+          lineJoin: 'bevel',
+          beforeKey: '',
+        },
+      };
+
+      const expectedLayerProps = {
+        id: 'line-source-id-line',
+        type: 'line',
+        source: 'line-source-id',
+        paint: {
+          'line-color': '#0000FF',
+          'line-width': 2,
+          'line-opacity': 1,
+        },
+        layout: {
+          visibility: 'visible',
+          'line-cap': 'round',
+          'line-join': 'bevel',
+        },
+      };
+
+      expect(mapLayerConfigToLayerProps(layerConfig)).toEqual(expectedLayerProps);
+    });
+
+    it('should include beforeId if beforeKey is a valid string for a "line" layer', () => {
+      const layerConfig: LayerConfig = {
+        id: 'line-source-id',
+        rhfId: 'rhf-line-id',
+        configuration: {
+          type: 'line',
+          key: 'line-source-id-line',
+          color: '#0000FF',
+          width: '2',
+          opacity: '100',
+          visibility: 'true',
+          lineCap: 'round',
+          lineJoin: 'bevel',
+          beforeKey: 'another-line-layer-id',
+        },
+      };
+
+      const expectedLayerProps = {
+        id: 'line-source-id-line',
+        type: 'line',
+        source: 'line-source-id',
+        paint: {
+          'line-color': '#0000FF',
+          'line-width': 2,
+          'line-opacity': 1,
+        },
+        layout: {
+          visibility: 'visible',
+          'line-cap': 'round',
+          'line-join': 'bevel',
+        },
+        beforeId: 'another-line-layer-id',
+      };
+
+      expect(mapLayerConfigToLayerProps(layerConfig)).toEqual(expectedLayerProps);
+    });
+
+    it('should not include beforeId if beforeKey is null for a "symbol" layer', () => {
+      const layerConfig: LayerConfig = {
+        id: 'symbol-source-id',
+        rhfId: 'rhf-symbol-id',
+        configuration: {
+          type: 'symbol',
+          key: 'symbol-source-id-symbol',
+          opacity: '90',
+          textColor: '#FFFFFF',
+          visibility: 'true',
+          iconImage: 'marker-15',
+          textField: '{name}',
+          beforeKey: '',
+        },
+      };
+
+      const expectedLayerProps = {
+        id: 'symbol-source-id-symbol',
+        type: 'symbol',
+        source: 'symbol-source-id',
+        paint: {
+          'icon-opacity': 0.9,
+          'text-color': '#FFFFFF',
+        },
+        layout: {
+          visibility: 'visible',
+          'icon-image': 'marker-15',
+          'text-field': '{name}',
+        },
+      };
+
+      expect(mapLayerConfigToLayerProps(layerConfig)).toEqual(expectedLayerProps);
+    });
+
+    it('should not include beforeId if beforeKey is an empty string for a "symbol" layer', () => {
+      const layerConfig: LayerConfig = {
+        id: 'symbol-source-id',
+        rhfId: 'rhf-symbol-id',
+        configuration: {
+          type: 'symbol',
+          key: 'symbol-source-id-symbol',
+          opacity: '90',
+          textColor: '#FFFFFF',
+          visibility: 'true',
+          iconImage: 'marker-15',
+          textField: '{name}',
+          beforeKey: '',
+        },
+      };
+
+      const expectedLayerProps = {
+        id: 'symbol-source-id-symbol',
+        type: 'symbol',
+        source: 'symbol-source-id',
+        paint: {
+          'icon-opacity': 0.9,
+          'text-color': '#FFFFFF',
+        },
+        layout: {
+          visibility: 'visible',
+          'icon-image': 'marker-15',
+          'text-field': '{name}',
+        },
+      };
+
+      expect(mapLayerConfigToLayerProps(layerConfig)).toEqual(expectedLayerProps);
+    });
+
+    it('should include beforeId if beforeKey is a valid string for a "symbol" layer', () => {
+      const layerConfig: LayerConfig = {
+        id: 'symbol-source-id',
+        rhfId: 'rhf-symbol-id',
+        configuration: {
+          type: 'symbol',
+          key: 'symbol-source-id-symbol',
+          opacity: '90',
+          textColor: '#FFFFFF',
+          visibility: 'true',
+          iconImage: 'marker-15',
+          textField: '{name}',
+          beforeKey: 'another-symbol-layer-id',
+        },
+      };
+
+      const expectedLayerProps = {
+        id: 'symbol-source-id-symbol',
+        type: 'symbol',
+        source: 'symbol-source-id',
+        paint: {
+          'icon-opacity': 0.9,
+          'text-color': '#FFFFFF',
+        },
+        layout: {
+          visibility: 'visible',
+          'icon-image': 'marker-15',
+          'text-field': '{name}',
+        },
+        beforeId: 'another-symbol-layer-id',
+      };
+
+      expect(mapLayerConfigToLayerProps(layerConfig)).toEqual(expectedLayerProps);
+    });
+
+    it('should not include beforeId if beforeKey is null for a "circle" layer', () => {
+      const layerConfig: LayerConfig = {
+        id: 'circle-source-id',
+        rhfId: 'rhf-circle-id',
+        configuration: {
+          type: 'circle',
+          key: 'circle-source-id-circle',
+          color: '#00FF00',
+          radius: '5',
+          opacity: '100',
+          visibility: 'true',
+          beforeKey: '',
+        },
+      };
+
+      const expectedLayerProps = {
+        id: 'circle-source-id-circle',
+        type: 'circle',
+        source: 'circle-source-id',
+        paint: {
+          'circle-color': '#00FF00',
+          'circle-radius': ['interpolate', ['linear'], ['zoom'], 0, 1, 3, 5],
+          'circle-opacity': 1,
+        },
+        layout: {
+          visibility: 'visible',
+        },
+      };
+
+      expect(mapLayerConfigToLayerProps(layerConfig)).toEqual(expectedLayerProps);
+    });
+
+    it('should not include beforeId if beforeKey is an empty string for a "circle" layer', () => {
+      const layerConfig: LayerConfig = {
+        id: 'circle-source-id',
+        rhfId: 'rhf-circle-id',
+        configuration: {
+          type: 'circle',
+          key: 'circle-source-id-circle',
+          color: '#00FF00',
+          radius: '5',
+          opacity: '100',
+          visibility: 'true',
+          beforeKey: '',
+        },
+      };
+
+      const expectedLayerProps = {
+        id: 'circle-source-id-circle',
+        type: 'circle',
+        source: 'circle-source-id',
+        paint: {
+          'circle-color': '#00FF00',
+          'circle-radius': ['interpolate', ['linear'], ['zoom'], 0, 1, 3, 5],
+          'circle-opacity': 1,
+        },
+        layout: {
+          visibility: 'visible',
+        },
+      };
+
+      expect(mapLayerConfigToLayerProps(layerConfig)).toEqual(expectedLayerProps);
+    });
+
+    it('should include beforeId if beforeKey is a valid string for a "circle" layer', () => {
+      const layerConfig: LayerConfig = {
+        id: 'circle-source-id',
+        rhfId: 'rhf-circle-id',
+        configuration: {
+          type: 'circle',
+          key: 'circle-source-id-circle',
+          color: '#00FF00',
+          radius: '5',
+          opacity: '100',
+          visibility: 'true',
+          beforeKey: 'another-circle-layer-id',
+        },
+      };
+
+      const expectedLayerProps = {
+        id: 'circle-source-id-circle',
+        type: 'circle',
+        source: 'circle-source-id',
+        paint: {
+          'circle-color': '#00FF00',
+          'circle-radius': ['interpolate', ['linear'], ['zoom'], 0, 1, 3, 5],
+          'circle-opacity': 1,
+        },
+        layout: {
+          visibility: 'visible',
+        },
+        beforeId: 'another-circle-layer-id',
+      };
+
+      expect(mapLayerConfigToLayerProps(layerConfig)).toEqual(expectedLayerProps);
+    });
+
+    it('should not include beforeId if beforeKey is null for a "raster" layer', () => {
+      const layerConfig: LayerConfig = {
+        id: 'raster-source-id',
+        rhfId: 'rhf-raster-id',
+        configuration: {
+          type: 'raster',
+          key: 'raster-source-id-raster',
+          opacity: '70',
+          visibility: 'true',
+          beforeKey: '',
+        },
+      };
+
+      const expectedLayerProps = {
+        id: 'raster-source-id-raster',
+        type: 'raster',
+        source: 'raster-source-id',
+        paint: {
+          'raster-opacity': 0.7,
+        },
+        layout: {
+          visibility: 'visible',
+        },
+      };
+
+      expect(mapLayerConfigToLayerProps(layerConfig)).toEqual(expectedLayerProps);
+    });
+
+    it('should not include beforeId if beforeKey is an empty string for a "raster" layer', () => {
+      const layerConfig: LayerConfig = {
+        id: 'raster-source-id',
+        rhfId: 'rhf-raster-id',
+        configuration: {
+          type: 'raster',
+          key: 'raster-source-id-raster',
+          opacity: '70',
+          visibility: 'true',
+          beforeKey: '',
+        },
+      };
+
+      const expectedLayerProps = {
+        id: 'raster-source-id-raster',
+        type: 'raster',
+        source: 'raster-source-id',
+        paint: {
+          'raster-opacity': 0.7,
+        },
+        layout: {
+          visibility: 'visible',
+        },
+      };
+
+      expect(mapLayerConfigToLayerProps(layerConfig)).toEqual(expectedLayerProps);
+    });
+
+    it('should include beforeId if beforeKey is a valid string for a "raster" layer', () => {
+      const layerConfig: LayerConfig = {
+        id: 'raster-source-id',
+        rhfId: 'rhf-raster-id',
+        configuration: {
+          type: 'raster',
+          key: 'raster-source-id-raster',
+          opacity: '70',
+          visibility: 'true',
+          beforeKey: 'another-raster-layer-id',
+        },
+      };
+
+      const expectedLayerProps = {
+        id: 'raster-source-id-raster',
+        type: 'raster',
+        source: 'raster-source-id',
+        paint: {
+          'raster-opacity': 0.7,
+        },
+        layout: {
+          visibility: 'visible',
+        },
+        beforeId: 'another-raster-layer-id',
+      };
+
+      expect(mapLayerConfigToLayerProps(layerConfig)).toEqual(expectedLayerProps);
     });
   });
 });

@@ -5,7 +5,6 @@ import { Control } from 'react-hook-form';
 import PVDataSelect from '../../../../components/PVDataSelect/PVDataSelect';
 import PVSelect from '../../../../components/Forms/PVSelect';
 import PVTextField from '../../../../components/Forms/PVTextField';
-import PVSwitch from '../../../../components/Forms/PVSwitch';
 import { LayerFormData } from '../../../../models/maps.model';
 import { MAX_LENGTH_FIELDS } from '../../../../config/config.const';
 import { LAYER_TYPES } from '../../../../utils/mapUtils';
@@ -15,6 +14,11 @@ interface MapsFormLayerProps {
   readonly control: Control<LayerFormData>;
   readonly onSubmit: () => void;
   readonly validateName: (value: string) => true | string;
+  readonly validateKey: (
+    id: string,
+    type: string,
+    currentLayerIndex: number | null,
+  ) => Promise<true | string>;
 }
 
 function MapsFormLayer({
@@ -22,6 +26,7 @@ function MapsFormLayer({
   control,
   onSubmit,
   validateName,
+  validateKey,
 }: MapsFormLayerProps): React.ReactElement {
   const { t } = useTranslation();
   const TRANSLATION_PREFIX = 'domains.maps';
@@ -60,6 +65,10 @@ function MapsFormLayer({
             placeholder={t(`${TRANSLATION_PREFIX}.placeholders.dataLayers`)}
             rules={{
               required: t('common.required_field'),
+              validate: async (value, formValues) => {
+                const layerType = formValues.configuration.type;
+                return validateKey(value, layerType, null);
+              },
             }}
             multiple={false}
             noDataMessage={t('domains.maps.noAdditionalDataLayers')}
@@ -74,7 +83,13 @@ function MapsFormLayer({
               label: t(`${TRANSLATION_PREFIX}.layers.types.${type}`),
               value: type,
             }))}
-            rules={{ required: t('common.required_field') }}
+            rules={{
+              required: t('common.required_field'),
+              validate: async (value, formValues) => {
+                const layerId = formValues.id;
+                return validateKey(layerId, value, null);
+              },
+            }}
             textFieldProps={{
               fullWidth: true,
               InputProps: { className: 'input-style' },
@@ -111,21 +126,6 @@ function MapsFormLayer({
             muiProps={{
               InputProps: { className: 'input-style' },
             }}
-          />
-        </Box>
-        <Box
-          sx={{
-            display: 'flex',
-            justifyContent: 'flex-end',
-            width: '100%',
-            maxWidth: '402px',
-          }}
-        >
-          <PVSwitch
-            name="configuration.visibility"
-            control={control}
-            label={t(`${TRANSLATION_PREFIX}.fields.visibility`)}
-            defVal
           />
         </Box>
         <Box sx={{ flex: '1 1 48%', maxWidth: '402px', gap: '2' }}>

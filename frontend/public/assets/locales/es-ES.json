@@ -263,7 +263,8 @@
           "background": "Fondo"
         },
         "errors": {
-          "layerCannotBeDisplayed": "La capa no se puede mostrar"
+          "layerCannotBeDisplayed": "La capa no se puede mostrar",
+          "layerKeyExists": "La capa ya existe"
         }
       }
     }

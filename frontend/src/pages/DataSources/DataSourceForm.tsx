@@ -177,7 +177,7 @@ function DataSourceForm({
                 try {
                   const isUnique = await validator(value);
                   return isUnique || t(`${DATA_SOURCES_PREFIX}.errors.nameExists`);
-                } catch (error) {
+                } catch {
                   return t('common.apiError');
                 }
               },

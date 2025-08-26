@@ -123,7 +123,7 @@ function MapsForm({
     try {
       const isUnique = await validator(value);
       return isUnique || t(`${TRANSLATION_PREFIX}.errors.nameExists`);
-    } catch (error) {
+    } catch {
       return t('common.apiError');
     }
   };
@@ -195,7 +195,11 @@ function MapsForm({
   const handleActualLayerSubmit: SubmitHandler<LayerFormData> = async (layerData) => {
     const newLayer: MapLayer = {
       id: layerData.id || '',
-      configuration: layerData.configuration,
+      configuration: {
+        ...layerData.configuration,
+        key: `${layerData?.id}-${layerData.configuration.type}`,
+        visibility: layerData.configuration.visibility ?? true,
+      },
     };
 
     if (editLayerIndex !== null) {
@@ -222,14 +226,36 @@ function MapsForm({
     return true;
   };
 
+  const validateLayerKey = useCallback(
+    async (id: string, type: string, currentLayerIndex: number | null): Promise<true | string> => {
+      if (!id || !type) {
+        return true;
+      }
+
+      const newKey = `${id}-${type}`;
+      const isDuplicate = layerFields.some(
+        (layer, index) => index !== currentLayerIndex && layer.configuration.key === newKey,
+      );
+
+      if (isDuplicate) {
+        return t('domains.maps.layers.errors.layerKeyExists');
+      }
+
+      return true;
+    },
+    [layerFields, t],
+  );
+
   const getEmptyLayer = (): LayerFormData => ({
     id: '',
     configuration: {
+      key: '',
       name: '',
       type: '',
       color: '',
       opacity: 100,
       visibility: true,
+      beforeKey: null,
     },
   });
 
@@ -243,6 +269,7 @@ function MapsForm({
       control={layerControl}
       onSubmit={handleLayerSubmit(handleActualLayerSubmit)}
       validateName={validateLayerName}
+      validateKey={(id, type) => validateLayerKey(id, type, editLayerIndex)}
     />
   ) : null;
 

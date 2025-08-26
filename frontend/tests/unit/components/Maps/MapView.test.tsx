@@ -198,8 +198,26 @@ describe('MapView', () => {
 
   it('should render Layer components for each layer', () => {
     const mockLayers: LayerConfig[] = [
-      { id: 'layer1', rhfId: 'layer1', configuration: { type: 'fill', source: 'source1' } },
-      { id: 'layer2', rhfId: 'layer2', configuration: { type: 'line', source: 'source2' } },
+      {
+        id: 'layer1',
+        rhfId: 'layer1',
+        configuration: {
+          type: 'fill',
+          source: 'source1',
+          beforeKey: 'some-before-key-1',
+          key: 'some-key-1',
+        },
+      },
+      {
+        id: 'layer2',
+        rhfId: 'layer2',
+        configuration: {
+          type: 'line',
+          source: 'source2',
+          beforeKey: 'some-before-key-2',
+          key: 'some-key-2',
+        },
+      },
     ];
     const convertedLayers = mockLayers.map(mapLayerConfigToLayerProps);
     render(
@@ -215,8 +233,8 @@ describe('MapView', () => {
         onMapError={mockOnMapError}
       />,
     );
-    expect(screen.getByTestId('mock-layer-layer1-fill')).toBeInTheDocument();
-    expect(screen.getByTestId('mock-layer-layer2-line')).toBeInTheDocument();
+    expect(screen.getByTestId('mock-layer-some-key-1-fill')).toBeInTheDocument();
+    expect(screen.getByTestId('mock-layer-some-key-2-line')).toBeInTheDocument();
   });
 
   it('should render NavigationControl', () => {

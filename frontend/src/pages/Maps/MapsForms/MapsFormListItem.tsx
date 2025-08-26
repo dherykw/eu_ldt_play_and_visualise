@@ -133,7 +133,6 @@ function MapsFormListItem({
           {form && <Box sx={{ mb: 2 }}>{form}</Box>}
           <Box>
             {items.map((item) => {
-              const key = 'rhfId' in item ? item.rhfId : item.id;
               const itemErrors = errors.filter((error) => error.id === item.id);
               const actions = createDefaultPVActions(
                 t,
@@ -142,7 +141,7 @@ function MapsFormListItem({
               );
               return (
                 <MapsFormItem
-                  key={key}
+                  key={item.configuration.key}
                   name={item.configuration.name}
                   type={item.configuration.type}
                   color={item.configuration.color}

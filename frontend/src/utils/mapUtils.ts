@@ -24,10 +24,17 @@ const getLayerVisibility = (visibility: string | undefined): 'visible' | 'none' 
   return isVisible ? 'visible' : 'none';
 };
 
+const getBeforeId = (value: string | undefined | null): string | undefined => {
+  if (value === null || value === undefined || value === '') {
+    return undefined;
+  }
+  return value;
+};
+
 export const mapFillLayerProps = (layer: LayerConfig): LayerProps => {
   const { configuration } = layer;
   const result: LayerProps = {
-    id: layer.rhfId,
+    id: layer.configuration.key,
     type: 'fill',
     source: layer.id,
     paint: {
@@ -37,6 +44,7 @@ export const mapFillLayerProps = (layer: LayerConfig): LayerProps => {
     layout: {
       visibility: getLayerVisibility(String(configuration.visibility)),
     },
+    beforeId: getBeforeId(layer.configuration.beforeKey),
   };
   return result;
 };
@@ -44,7 +52,7 @@ export const mapFillLayerProps = (layer: LayerConfig): LayerProps => {
 export const mapLineLayerProps = (layer: LayerConfig): LayerProps => {
   const { configuration } = layer;
   const result: LayerProps = {
-    id: layer.rhfId,
+    id: layer.configuration.key,
     type: 'line',
     source: layer.id,
     paint: {
@@ -59,6 +67,7 @@ export const mapLineLayerProps = (layer: LayerConfig): LayerProps => {
       'line-cap': (configuration.lineCap as 'butt' | 'round' | 'square') || 'butt',
       'line-join': (configuration.lineJoin as 'bevel' | 'round' | 'miter') || 'miter',
     },
+    beforeId: getBeforeId(layer.configuration.beforeKey),
   };
   return result;
 };
@@ -66,7 +75,7 @@ export const mapLineLayerProps = (layer: LayerConfig): LayerProps => {
 export const mapSymbolLayerProps = (layer: LayerConfig): LayerProps => {
   const { configuration } = layer;
   const result: LayerProps = {
-    id: layer.rhfId,
+    id: layer.configuration.key,
     type: 'symbol',
     source: layer.id,
     paint: {
@@ -78,6 +87,7 @@ export const mapSymbolLayerProps = (layer: LayerConfig): LayerProps => {
       ...(configuration.iconImage && { 'icon-image': configuration.iconImage }),
       ...(configuration.textField && { 'text-field': configuration.textField }),
     },
+    beforeId: getBeforeId(layer.configuration.beforeKey),
   };
   return result;
 };
@@ -85,7 +95,7 @@ export const mapSymbolLayerProps = (layer: LayerConfig): LayerProps => {
 export const mapCircleLayerProps = (layer: LayerConfig): LayerProps => {
   const { configuration } = layer;
   const result: LayerProps = {
-    id: layer.rhfId,
+    id: layer.configuration.key,
     type: 'circle',
     source: layer.id,
     paint: {
@@ -106,6 +116,7 @@ export const mapCircleLayerProps = (layer: LayerConfig): LayerProps => {
     layout: {
       visibility: getLayerVisibility(String(configuration.visibility)),
     },
+    beforeId: getBeforeId(layer.configuration.beforeKey),
   };
 
   return result;
@@ -114,7 +125,7 @@ export const mapCircleLayerProps = (layer: LayerConfig): LayerProps => {
 export const mapRasterLayerProps = (layer: LayerConfig): LayerProps => {
   const { configuration } = layer;
   const result: LayerProps = {
-    id: layer.rhfId,
+    id: layer.configuration.key,
     type: 'raster',
     source: layer.id,
     paint: {
@@ -123,6 +134,7 @@ export const mapRasterLayerProps = (layer: LayerConfig): LayerProps => {
     layout: {
       visibility: getLayerVisibility(String(configuration.visibility)),
     },
+    beforeId: getBeforeId(layer.configuration.beforeKey),
   };
   return result;
 };

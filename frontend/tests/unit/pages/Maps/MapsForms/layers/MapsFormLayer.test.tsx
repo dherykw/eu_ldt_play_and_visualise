@@ -56,6 +56,11 @@ describe('MapsFormLayer Component', () => {
   const mockOnSubmit = jest.fn();
   const mockOnCancel = jest.fn();
   const mockValidateName: (value: string) => string | true = jest.fn(() => true);
+  const mockValidateKey: (
+    id: string,
+    type: string,
+    currentLayerIndex: number | null,
+  ) => Promise<true | string> = jest.fn(() => Promise.resolve(true));
   const user = userEvent.setup();
 
   const TRANSLATION_PREFIX = 'domains.maps';
@@ -154,6 +159,7 @@ describe('MapsFormLayer Component', () => {
           control={mockControl}
           onSubmit={mockOnSubmit}
           validateName={mockValidateName}
+          validateKey={mockValidateKey}
         />
       </ApiServiceContext.Provider>,
     );
@@ -174,6 +180,7 @@ describe('MapsFormLayer Component', () => {
           control={mockControl}
           onSubmit={mockOnSubmit}
           validateName={mockValidateName}
+          validateKey={mockValidateKey}
         />
       </ApiServiceContext.Provider>,
     );
@@ -191,6 +198,7 @@ describe('MapsFormLayer Component', () => {
           control={mockControl}
           onSubmit={mockOnSubmit}
           validateName={mockValidateName}
+          validateKey={mockValidateKey}
         />
       </ApiServiceContext.Provider>,
     );
@@ -208,6 +216,8 @@ describe('MapsFormLayer Component', () => {
         color: '#FFFFFF',
         opacity: 100,
         visibility: true,
+        key: 'layer-id-123-circle',
+        beforeKey: null,
       },
       id: 'layer-id-123',
     };
@@ -225,6 +235,7 @@ describe('MapsFormLayer Component', () => {
           control={mockControl}
           onSubmit={mockOnSubmit}
           validateName={mockValidateName}
+          validateKey={mockValidateKey}
         />
       </ApiServiceContext.Provider>,
     );

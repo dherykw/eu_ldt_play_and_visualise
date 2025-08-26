@@ -263,7 +263,8 @@
           "background": "Hintergrund"
         },
         "errors": {
-          "layerCannotBeDisplayed": "Ebene kann nicht angezeigt werden"
+          "layerCannotBeDisplayed": "Ebene kann nicht angezeigt werden",
+          "layerKeyExists": "Die Ebene existiert bereits"
         }
       }
     }

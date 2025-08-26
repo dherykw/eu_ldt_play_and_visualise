@@ -6,6 +6,7 @@ export type LayerType = 'circle' | 'line';
 export type PlotType = 'bar';
 
 export interface LayerPlotsCommon {
+  key: string;
   name: string;
   color: string;
   visibility: boolean;
@@ -14,6 +15,7 @@ export interface LayerPlotsCommon {
 export interface LayerConfiguration extends LayerPlotsCommon {
   type: LayerType | '';
   opacity: number;
+  beforeKey: string | null;
 }
 
 export interface PlotConfiguration extends LayerPlotsCommon {

@@ -32,6 +32,10 @@ When(/^I fill maps visualisation form with:$/, async ({}, visualisationTable: Da
 Given('I open more {string} in maps', async ({}, mapName: string) => {
     await mapsPage.openMoreInMaps(mapName)
 });
-Then('verify if {string} map contain image', async ({}, mapName: string) => {
+Then('verify if {string} map contain image', async ({browser}, mapName: string) => {
+    // if (browser.browserType().name() === 'firefox') {
+    //     console.log('Skipping visual check for Firefox browser');
+    //     return;
+    // }
     await mapsPage.visualCheckMapImage(mapName)
 });

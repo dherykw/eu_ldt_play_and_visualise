@@ -20,7 +20,7 @@ Feature: [P&V-MAP03] Add an additional data layer to a map (ID: 12731)
     And I click "Save" button
     Then "A new data layer has been added" message is displayed
 
-  @TC12717 @tech
+  @TC12732 @tech
   Scenario: P&V-MAP03-FTC01 - The system successfully adds an additional layer
     Given I am logged in as technician
     And I navigate to "Maps"

@@ -16,7 +16,7 @@ Feature: [P&V-MAP08] Delete a map (ID: 12747)
     And I click "Save" button
     Then "A new map has been added" message is displayed
 
-  @TC12730
+  @TC12751
   Scenario: P&V-MAP11-FTC04 - The system throws an error when saves the changes
     And I open more "FTC01-del" in maps
     When I click "Delete" menu item
@@ -24,7 +24,7 @@ Feature: [P&V-MAP08] Delete a map (ID: 12747)
     And I click "Yes, Delete" button
     And error message "Error loading the map" appear
 
-  @TC12730
+  @TC12750
   Scenario: P&V-MAP11-FTC03 - The system does not delete a map when the deletion is cancelled
     And I open more "FTC01-del" in maps
     When I click "Delete" menu item

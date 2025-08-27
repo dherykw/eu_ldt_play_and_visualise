@@ -50,7 +50,7 @@ Feature: [P&V-MAP02] Modify the configuration of a map (ID: 12723)
     Then "Map updated successfully" message is not displayed
 
 
-  @TC12717
+  @TC12724
   Scenario: P&V-MAP02-FTC01 - The system successfully updates a map
     And I open more "FTC01-edit" in maps
     And I click "Edit" menu item

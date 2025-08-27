@@ -1,6 +1,6 @@
-import React, { useMemo } from 'react';
 import Box from '@mui/material/Box';
 import 'maplibre-gl/dist/maplibre-gl.css';
+import React, { useMemo } from 'react';
 import { MapRef } from 'react-map-gl/maplibre';
 import MapController from '../../../components/Maps/MapController';
 import type {
@@ -39,7 +39,7 @@ function MapsFormVisualization({
     bearing: 0,
   };
 
-  const style = { width: '1024px', height: '768px' };
+  const style = { width: '100%', height: '100%' };
 
   const currentLayers = useMemo(() => {
     const mappedLayers = layers.map((layer) => ({ ...layer }));
@@ -49,11 +49,7 @@ function MapsFormVisualization({
   return (
     <Box
       sx={{
-        position: 'absolute',
-        top: 0,
-        bottom: 0,
-        left: 0,
-        right: 0,
+        borderRadius: '10px',
         width: '100%',
         height: '100%',
         display: 'flex',

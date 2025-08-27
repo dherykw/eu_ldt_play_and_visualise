@@ -1,8 +1,8 @@
 // src/components/PageHeader.tsx
-import type { ReactNode } from 'react';
-import { Box, Typography, Button, IconButton, Stack, Tooltip } from '@mui/material';
-import type { SxProps, Theme } from '@mui/material/styles';
 import FilterListIcon from '@mui/icons-material/FilterList';
+import { Box, Button, IconButton, Stack, Tooltip, Typography } from '@mui/material';
+import type { SxProps, Theme } from '@mui/material/styles';
+import type { ReactNode } from 'react';
 import ToggleListView from './ToggleListView';
 
 interface ActionButtonProps {
@@ -41,8 +41,7 @@ const PageHeader = function pageHeader({
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',
-        py: 2,
-        mb: 3,
+        paddingBottom: '16px',
         ...sx,
       }}
     >

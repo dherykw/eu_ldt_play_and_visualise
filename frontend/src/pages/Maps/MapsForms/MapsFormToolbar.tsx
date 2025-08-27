@@ -32,9 +32,9 @@ function MapsFormToolbar({
         display: 'flex',
         justifyContent: 'space-between',
         alignItems: 'center',
-        padding: '12px 16px',
-        borderBottom: '1px solid #ccc',
+        padding: '0px 6px',
         backgroundColor: '#ffffffff',
+        height: '50px',
       }}
     >
       {!isSidebarOpen && (

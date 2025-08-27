@@ -32,7 +32,7 @@ interface MapsFormListItemProps {
   readonly isReadOnly: boolean;
 }
 
-export type { MapsFormListItemProps, ItemType };
+export type { ItemType, MapsFormListItemProps };
 
 function MapsFormListItem({
   title,
@@ -67,7 +67,9 @@ function MapsFormListItem({
               width: '100%',
             }}
           >
-            <Typography sx={{ alignItems: 'center' }}>{title}</Typography>
+            <Typography fontWeight={600} sx={{ alignItems: 'center', color: '#000000be' }}>
+              {title}
+            </Typography>
             {expanded && (
               <Box sx={{ display: 'flex', gap: 1, alignItems: 'center', ml: 'auto' }}>
                 {!isReadOnly && (

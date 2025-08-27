@@ -20,10 +20,10 @@ function FormButtons({
   const { t } = useTranslation();
 
   return (
-    <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 3, gap: 1 }}>
+    <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 1 }}>
       {!isReadOnly ? (
         <>
-          <Button onClick={onCancel} disabled={isLoading} variant="outlined">
+          <Button onClick={onCancel} disabled={isLoading} variant="outlined" size="small">
             {t('common.cancel')}
           </Button>
           <Button

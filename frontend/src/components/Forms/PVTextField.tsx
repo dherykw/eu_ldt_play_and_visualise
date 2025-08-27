@@ -54,6 +54,8 @@ function PVTextField<TF extends FieldValues, TN extends Path<TF> = Path<TF>>({
 }: Props<TF, TN>): React.ReactElement {
   const { variant, size, color, disabled, multiline, rows, InputProps, sx } = muiProps ?? {};
 
+  const defaultSx = { margin: 0, ...sx };
+
   return (
     <Controller
       name={name}
@@ -75,9 +77,9 @@ function PVTextField<TF extends FieldValues, TN extends Path<TF> = Path<TF>>({
           label={label}
           type={type}
           fullWidth
-          margin="dense"
+          margin="none"
           error={!!fieldState.error}
-          helperText={fieldState.error?.message ?? ' '}
+          helperText={fieldState.error?.message}
           variant={variant}
           size={size}
           color={color}
@@ -85,7 +87,7 @@ function PVTextField<TF extends FieldValues, TN extends Path<TF> = Path<TF>>({
           multiline={multiline}
           rows={rows}
           placeholder={label}
-          sx={sx}
+          sx={defaultSx}
           slotProps={{
             input: InputProps,
             inputLabel: {

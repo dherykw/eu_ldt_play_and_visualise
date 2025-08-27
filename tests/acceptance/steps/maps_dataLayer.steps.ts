@@ -39,3 +39,8 @@ When(/^maps data layer is unavailable$/, async ({page}) => {
 When(/^maps visualisation is unavailable$/, async ({page}) => {
     await blockResponses(page, /api\/maps/)
 });
+
+When(/^I add layer to map with:$/, async ({}, layerTable: DataTable) => {
+    await mapsPage.fillAddingLayerToMapForm(layerTable.hashes())
+
+});

@@ -96,9 +96,9 @@ Given('data source {string} exists', async ({page}, name: string) => {
 Given(/^I create data source "([^"]*)"$/, async ({}, name: string) => {
     const dataSourceConfiguration: DataSourceConfiguration = {
         Name: name,
-        "Source Configuration Type": "EU LDT Data Platform",
-        "Source Configuration Url": "http://localhost.eu",
-        "Security Configuration Type": "EU LDT IDENTITY MANAGEMENT"
+        "Source Configuration Type": "External",
+        "Source Configuration Url": "https://d2ad6b4ur7yvpq.cloudfront.net/naturalearth-3.3.0/ne_50m_populated_places.geojson",
+        "Security Configuration Type": "Other"
     };
     await dataSourcePage.clickButton("New data source");
     await dataSourcePage.fillDataSourceForm(dataSourceConfiguration);

@@ -1,8 +1,8 @@
-import { Box, IconButton, Typography, Tooltip } from '@mui/material';
+import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import VisibilityIcon from '@mui/icons-material/Visibility';
 import VisibilityOffIcon from '@mui/icons-material/VisibilityOff';
 import ZoomOutMapIcon from '@mui/icons-material/ZoomOutMap';
-import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
+import { Box, IconButton, Tooltip, Typography } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { MapError } from '../../../components/Maps/maps.interfaces';
 import PVActionsMenu, { PVActionsMenuItem } from '../../../components/PVDataGrid/PVActionsMenu';
@@ -52,6 +52,7 @@ export interface MapsFormItemProps {
   readonly errors: MapError[];
   readonly record: MapLayer | MapPlot;
   readonly actions: PVActionsMenuItem<{ id: string }>[];
+  readonly isReadOnly: boolean;
 }
 
 function MapsFormItem({
@@ -64,6 +65,7 @@ function MapsFormItem({
   errors,
   record,
   actions,
+  isReadOnly,
 }: MapsFormItemProps): React.ReactElement {
   const { t } = useTranslation();
   return (
@@ -116,9 +118,11 @@ function MapsFormItem({
                 )}
               </IconButton>
             </Tooltip>
-            <Tooltip title="Options">
-              <PVActionsMenu record={record} actions={actions} />
-            </Tooltip>
+            {!isReadOnly && (
+              <Tooltip title="Options">
+                <PVActionsMenu record={record} actions={actions} />
+              </Tooltip>
+            )}
           </Box>
         </Box>
         <ShowError errors={errors} />

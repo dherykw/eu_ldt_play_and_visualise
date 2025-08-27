@@ -152,6 +152,7 @@ function MapsFormListItem({
                   errors={itemErrors}
                   record={item}
                   actions={actions}
+                  isReadOnly={isReadOnly}
                 />
               );
             })}

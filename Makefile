@@ -207,7 +207,7 @@ acceptance-tests-browser:
     			&& export CI=true \
     			&& npx playwright install --with-deps firefox  \
     			&& npx bddgen \
-    			&& BROWSER=$$browser npx playwright test || true; \
+    			&& BROWSER=$(BROWSER) npx playwright test || true; \
 	else \
 		docker run --rm \
 			--name playwright-$$browser \

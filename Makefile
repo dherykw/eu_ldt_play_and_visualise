@@ -207,7 +207,7 @@ acceptance-tests-browser:
     			&& export CI=true \
     			&& npx playwright install --with-deps firefox  \
     			&& npx bddgen \
-    			&& BROWSER=$(BROWSER) npx playwright test || true; \
+    			&& BROWSER=$(BROWSER) npx playwright test; \
 	else \
 		docker run --rm \
 			--name playwright-$$browser \
@@ -220,5 +220,5 @@ acceptance-tests-browser:
 			-e BROWSER=$(BROWSER) \
 			--env-file tests/acceptance/.env \
 			mcr.microsoft.com/playwright:v1.54.1-jammy \
-			sh -c "echo $$browser && npm install --legacy-peer-deps && npx bddgen --config playwright.config.ts && npx playwright test --config=playwright.config.ts" || true; \
+			sh -c "echo $$browser && npm install --legacy-peer-deps && npx bddgen --config playwright.config.ts && npx playwright test --config=playwright.config.ts"; \
 	fi;

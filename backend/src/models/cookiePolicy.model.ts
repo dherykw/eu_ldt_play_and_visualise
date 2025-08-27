@@ -15,22 +15,10 @@ interface CookiePolicyAttributes {
 interface CookiePolicyCreationAttributes
   extends Optional<CookiePolicyAttributes, 'id' | 'createdAt' | 'updatedAt'> {}
 
-export class CookiePolicy
-  extends BaseModel<CookiePolicyAttributes, CookiePolicyCreationAttributes>
-  implements CookiePolicyAttributes
-{
-  public id!: string;
-
-  public user_id!: string;
-
-  public acceptance_datetime!: Date;
-
-  public cookie_id!: string;
-
-  public createdAt!: Date;
-
-  public updatedAt!: Date;
-
+export class CookiePolicy extends BaseModel<
+  CookiePolicyAttributes,
+  CookiePolicyCreationAttributes
+> {
   static initialize(sequelize: SequelizePkg.Sequelize) {
     CookiePolicy.init(
       {

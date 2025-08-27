@@ -1,5 +1,5 @@
 import { DataLayer } from '@models/dataLayer.model.js';
-import { Plot } from '@models/plot.model.js';
+import { Plot, PlotAttributes } from '@models/plot.model.js';
 import {
   AssetsType,
   RelationConfig,
@@ -164,7 +164,7 @@ export async function updatePlotService(
       throw new Error('Plot not found');
     }
 
-    const updateData: Partial<Plot> = {
+    const updateData: Partial<PlotAttributes> = {
       name: body.name,
       association_type: body.associationType,
       plot_type: body.plotType,

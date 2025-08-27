@@ -14,20 +14,10 @@ interface CookieAttributes {
 interface CookieCreationAttributes
   extends Optional<CookieAttributes, 'id' | 'createdAt' | 'deletedAt'> {}
 
-export class Cookie
-  extends BaseModel<CookieAttributes, CookieCreationAttributes>
-  implements CookieAttributes
-{
-  public id!: string;
-
-  public name!: string;
-
-  public content!: string;
-
-  public createdAt!: Date;
-
-  public deletedAt!: Date;
-
+export class Cookie extends BaseModel<
+  CookieAttributes,
+  CookieCreationAttributes
+> {
   static initialize(sequelize: SequelizePkg.Sequelize) {
     Cookie.init(
       {

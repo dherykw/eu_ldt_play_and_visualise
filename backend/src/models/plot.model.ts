@@ -4,7 +4,7 @@ import { BaseModel } from './base.model.js';
 
 const { DataTypes } = SequelizePkg;
 
-interface PlotAttributes {
+export interface PlotAttributes {
   id: string;
   name: string;
   data_layer_id: string;
@@ -18,28 +18,7 @@ interface PlotAttributes {
 
 interface PlotCreationAttributes extends Optional<PlotAttributes, 'id'> {}
 
-export class Plot
-  extends BaseModel<PlotAttributes, PlotCreationAttributes>
-  implements PlotAttributes
-{
-  public id!: string;
-
-  public name!: string;
-
-  public data_layer_id!: string;
-
-  public association_type!: string;
-
-  public plot_type!: PlotType;
-
-  public owner_id!: string;
-
-  public configuration!: PlotConfiguration;
-
-  public createdAt!: Date;
-
-  public updatedAt!: Date;
-
+export class Plot extends BaseModel<PlotAttributes, PlotCreationAttributes> {
   static initialize(sequelize: SequelizePkg.Sequelize) {
     Plot.init(
       {

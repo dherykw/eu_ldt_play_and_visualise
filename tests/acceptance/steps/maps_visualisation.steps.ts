@@ -43,3 +43,14 @@ Then('verify if {string} map contain image', async ({browser}, mapName: string) 
 When(/^I open "([^"]*)" combo box$/, async ({}, comboBoxName: string) => {
     await mapsPage.openComboBoxWithName(comboBoxName)
 });
+Given(/^I click more in layer with name "([^"]*)"$/, async ({}, layerName: string) => {
+    await mapsPage.clickMoreOnLayerItem(layerName)
+});
+
+Then('layer with name {string} is( not) visible in map layers list', async ({$step}, layerName: string) => {
+    let visible = true;
+    if ($step.title.includes(" not")) {
+        visible = false;
+    }
+    await mapsPage.isLayerVisibleInMapLayerList(layerName, visible)
+});

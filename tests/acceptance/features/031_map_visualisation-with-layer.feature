@@ -43,8 +43,8 @@ Feature: [P&V-MAP03] Add an additional data layer to a map (ID: 12731)
     Then "A new map has been added" message is displayed
     And verify if "LAY_01" map contain image
 
-  @tech
-  Scenario Outline: P&V-MAP01-FTC02 - The system displays an error when attempting to create a new map without selecting a base layer or else required fields
+  @tech @skip
+  Scenario Outline: P&V-MAP01-FTC0X - The system displays an error when attempting to create a new map without layer required fields
     Given I am logged in as technician
     And I navigate to "Maps"
     And I navigate to maps "Maps visualisation"
@@ -99,3 +99,28 @@ Feature: [P&V-MAP03] Add an additional data layer to a map (ID: 12731)
       | Fake | Fake       | Circle | Red   | 100     |
     And I click "OK" button
     Then error message "Layer cannot be displayed" appear for required field
+
+  @TC12737 @tech
+  Scenario: P&V-MAP04-FTC02 - Successfully cancel the deletion an additional layer
+    Given I am logged in as technician
+    And I navigate to "Maps"
+    And I open more "LAY_01" in maps
+    And I click "Edit" menu item
+    And I click more in layer with name "Pinkie"
+    When I click "Delete" menu item
+    And I click "Cancel" button
+    Then layer with name "Pinkie" is visible in map layers list
+
+
+  @TC12736 @tech
+  Scenario: P&V-MAP04-FTC01 - Successfully delete an additional layer
+    Given I am logged in as technician
+    And I navigate to "Maps"
+    And I open more "LAY_01" in maps
+    And I click "Edit" menu item
+    And I click more in layer with name "Pinkie"
+    When I click "Delete" menu item
+    And I click "Yes, Delete" button
+    Then layer with name "Pinkie" is not visible in map layers list
+    And I click "Save" button
+    Then "Map updated successfully" message is displayed

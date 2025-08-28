@@ -20,11 +20,19 @@
 }
 
 .accordion-style.MuiAccordion-root {
-  background-color: #F6F8FA;
+  background-color: #f6f8fa;
   margin-bottom: 2px;
   border-radius: 8px;
   overflow: hidden;
   box-shadow: none;
+}
+
+.accordion-style.MuiAccordion-root .MuiFormLabel-root.MuiInputLabel-root {
+    color: #1565c0 !important;
+}
+
+.accordion-style.MuiAccordion-root .MuiFormLabel-root.Mui-focused {
+    color: #0d47a1 !important;
 }
 
 .number-input-style.MuiInputBase-root input[type=number] {

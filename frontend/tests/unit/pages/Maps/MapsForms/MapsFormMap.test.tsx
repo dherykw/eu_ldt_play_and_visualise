@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { useForm } from 'react-hook-form';
 import { MapsFormData } from '../../../../../src/models/maps.model';
 import MapsFormMap from '../../../../../src/pages/Maps/MapsForms/MapsFormMap';
+import { MapError } from '../../../../../src/components/Maps/maps.interfaces';
 
 interface TestWrapperProps {
   // eslint-disable-next-line react/require-default-props
@@ -11,12 +12,15 @@ interface TestWrapperProps {
   readonly validateNameMock?: (value: string) => Promise<boolean | string>;
   // eslint-disable-next-line react/require-default-props
   readonly isReadOnly?: boolean;
+  // eslint-disable-next-line react/require-default-props
+  readonly onErrors?: (errors: MapError[]) => void;
 }
 
 function TestWrapper({
   defaultValues,
   validateNameMock,
   isReadOnly = false,
+  onErrors,
 }: TestWrapperProps): React.ReactElement {
   const { control, handleSubmit } = useForm<MapsFormData>({ defaultValues });
   const onSubmit = jest.fn();
@@ -27,6 +31,7 @@ function TestWrapper({
         control={control}
         validateName={validateNameMock ?? jest.fn().mockResolvedValue(true)}
         isReadOnly={isReadOnly}
+        onErrors={onErrors ?? jest.fn()}
       />
       <button type="submit">Submit</button>
     </form>
@@ -68,12 +73,6 @@ describe('MapsFormMap Component', () => {
     expect(mapStyleInformationAccordion).toHaveClass('Mui-expanded');
   });
 
-  it('should display "Liberty" as the default selected value for the Style field', () => {
-    render(<TestWrapper />);
-    const styleSelect = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.style`);
-    expect(styleSelect).toHaveDisplayValue('Liberty');
-  });
-
   it('should allow selecting options for Scope field', async () => {
     render(<TestWrapper />);
     const scopeSelect = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.scope`);
@@ -107,25 +106,5 @@ describe('MapsFormMap Component', () => {
     expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.description`)).toBeDisabled();
     expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.scope`)).toBeDisabled();
     expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.style`)).toBeDisabled();
-  });
-
-  it('should allow selecting options for Style field', async () => {
-    render(<TestWrapper />);
-    const styleSelect = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.style`);
-    await user.click(styleSelect); // Open the select dropdown
-
-    const positronOption = screen.getByRole('option', { name: 'Positron' });
-    await user.click(positronOption);
-    expect(styleSelect).toHaveDisplayValue('Positron');
-
-    await user.click(styleSelect); // Re-open
-    const brightOption = screen.getByRole('option', { name: 'Bright' });
-    await user.click(brightOption);
-    expect(styleSelect).toHaveDisplayValue('Bright');
-
-    await user.click(styleSelect); // Re-open
-    const libertyOption = screen.getByRole('option', { name: 'Liberty' });
-    await user.click(libertyOption);
-    expect(styleSelect).toHaveDisplayValue('Liberty');
   });
 });

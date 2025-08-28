@@ -4,13 +4,7 @@ import { SubmitHandler, useForm, useWatch } from 'react-hook-form';
 import { MemoryRouter, useNavigate } from 'react-router-dom';
 import { ReadOnlyProvider } from '../../../../../src/context/ReadOnlyContext';
 import { useValidateUnique } from '../../../../../src/hooks/useValidateUnique';
-import {
-  LayerType,
-  MapScope,
-  MapsFormData,
-  MapStyle,
-  PlotType,
-} from '../../../../../src/models/maps.model';
+import { LayerType, MapScope, MapsFormData, PlotType } from '../../../../../src/models/maps.model';
 import MapsForm from '../../../../../src/pages/Maps/MapsForms/MapsForm';
 import MapsFormGeneral from '../../../../../src/pages/Maps/MapsForms/MapsFormGeneral';
 import MapsFormToolbar from '../../../../../src/pages/Maps/MapsForms/MapsFormToolbar';
@@ -100,7 +94,7 @@ describe('MapsForm', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     (useForm as jest.Mock).mockReturnValue(defaultUseFormReturn);
-    (useWatch as jest.Mock).mockReturnValue('liberty');
+    (useWatch as jest.Mock).mockReturnValue('https://example.com/styles/fake');
     (useValidateUnique as jest.Mock).mockReturnValue({
       validator: mockValidator,
       isValidating: false,
@@ -118,7 +112,7 @@ describe('MapsForm', () => {
         description: '',
         map_image: '',
         scope: 'PRIVATE',
-        style_url: 'liberty',
+        style_url: undefined,
         layers: [],
         plots: [],
       },
@@ -133,7 +127,7 @@ describe('MapsForm', () => {
       name: 'Test Map',
       description: 'A test description',
       scope: 'PUBLIC' as MapScope,
-      style_url: 'streets' as MapStyle,
+      style_url: 'streets',
       layers: [
         {
           id: 'layer1',
@@ -279,13 +273,13 @@ describe('MapsForm', () => {
   });
 
   it('should update mapStyle correctly when style_url changes', () => {
-    (useWatch as jest.Mock).mockReturnValue('dark');
+    (useWatch as jest.Mock).mockReturnValue('https://example.com/styles/dark');
 
     renderWithProviders(<MapsForm onSubmit={mockSubmit} onCancel={mockCancel} isLoading={false} />);
 
     expect(MapsFormVisualization).toHaveBeenCalledWith(
       expect.objectContaining({
-        mapStyle: 'https://tiles.openfreemap.org/styles/dark',
+        mapStyle: 'https://example.com/styles/dark',
       }),
       undefined,
     );
@@ -419,7 +413,7 @@ describe('MapsForm', () => {
       description: 'A test description',
       map_image: '',
       scope: 'PRIVATE',
-      style_url: 'liberty',
+      style_url: 'https://example.com/styles/fake',
       layers: [],
       plots: [],
     };
@@ -462,7 +456,7 @@ describe('MapsForm', () => {
       description: 'A test description',
       map_image: '',
       scope: 'PRIVATE',
-      style_url: 'liberty',
+      style_url: 'https://example.com/styles/fake',
       layers: [],
       plots: [],
     };
@@ -562,7 +556,7 @@ describe('MapsForm', () => {
       description: '',
       map_image: '',
       scope: 'PRIVATE',
-      style_url: 'liberty',
+      style_url: 'https://example.com/styles/fake',
       layers: [],
       plots: [],
     };

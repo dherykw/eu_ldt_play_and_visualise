@@ -1,9 +1,9 @@
 import React, { CSSProperties, useEffect, useMemo, useState } from 'react';
 import { Alert, Typography, Box } from '@mui/material';
-import { LayerProps, MapRef } from 'react-map-gl/maplibre';
+import { LayerProps, MapRef, StyleSpecification } from 'react-map-gl/maplibre';
 import { LayerConfig, MapError, MapInitialViewState, MapSource } from './maps.interfaces';
 import type { MapViewProps } from './MapView';
-import { IApiService } from '../../services/api/IApiService';
+import { IApiService, CustomError } from '../../services/api';
 import useSourcesData from '../../hooks/useSourcesData';
 import useNewMapSources from '../../hooks/useNewMapSources';
 import { mapLayerConfigToLayerProps } from '../../utils/mapUtils';
@@ -11,7 +11,7 @@ import { mapLayerConfigToLayerProps } from '../../utils/mapUtils';
 interface MapControllerProps {
   readonly apiService: IApiService;
   readonly initialViewState: MapInitialViewState;
-  readonly mapStyle: string;
+  readonly mapStyle: string | undefined;
   readonly style: CSSProperties;
   readonly layers: LayerConfig[];
   readonly maxPitch?: number;
@@ -42,6 +42,11 @@ function MapController({
   const [currentLayers, setCurrentLayers] = useState<LayerProps[] | undefined>(undefined);
   const [newSourceErrors, setNewSourceErrors] = useState<MapError[]>([]);
   const [mapViewErrors, setMapViewErrors] = useState<MapError[]>([]);
+  const [resolvedMapStyleData, setResolvedMapStyleData] = useState<StyleSpecification | undefined>(
+    undefined,
+  );
+  const [isMapStyleLoading, setIsMapStyleLoading] = useState(false);
+  const [mapStyleError, setMapStyleError] = useState<MapError | undefined>(undefined);
 
   const handleMapViewError = (error: MapError) => {
     setMapViewErrors((prevErrors) => [...prevErrors, error]);
@@ -56,6 +61,42 @@ function MapController({
     }
   }, [layers]);
 
+  useEffect(() => {
+    const fetchStyle = async () => {
+      if (typeof mapStyle === 'string' && mapStyle.trim() !== '') {
+        setIsMapStyleLoading(true);
+        setMapStyleError(undefined);
+        try {
+          const apiUrl = `dataLayers/${mapStyle}/data?type=base`;
+          const responseData = await apiService.request<{ data: StyleSpecification }>(
+            apiUrl,
+            'get',
+          );
+          setResolvedMapStyleData(responseData.data);
+        } catch (error: unknown) {
+          let customError: CustomError;
+          if (error instanceof CustomError) {
+            customError = error;
+          } else {
+            customError = new CustomError('Unknown error', 'UNKNOWN_ERROR');
+          }
+          setMapStyleError({
+            type: 'map',
+            id: 'map-style-fetch-error',
+            error: customError,
+          });
+          setResolvedMapStyleData(undefined);
+        } finally {
+          setIsMapStyleLoading(false);
+        }
+      } else {
+        setResolvedMapStyleData(undefined);
+      }
+    };
+
+    fetchStyle();
+  }, [mapStyle, apiService]);
+
   useNewMapSources({
     apiService,
     layers,
@@ -67,8 +108,13 @@ function MapController({
   });
 
   const totalErrors = useMemo(
-    () => [...mapErrors, ...newSourceErrors, ...mapViewErrors],
-    [mapErrors, newSourceErrors, mapViewErrors],
+    () => [
+      ...mapErrors,
+      ...newSourceErrors,
+      ...mapViewErrors,
+      ...(mapStyleError ? [mapStyleError] : []),
+    ],
+    [mapErrors, newSourceErrors, mapViewErrors, mapStyleError],
   );
 
   useEffect(() => {
@@ -77,7 +123,7 @@ function MapController({
 
   return (
     <>
-      {isLoadingMapData && <div>Loading map...</div>}
+      {(isLoadingMapData || isMapStyleLoading) && <div>Loading map...</div>}
       {totalErrors.length > 0 && (
         <Box sx={{ margin: 2 }}>
           {totalErrors
@@ -98,7 +144,7 @@ function MapController({
         sources={[...mapSources, ...allMapSources]}
         layers={currentLayers ?? []}
         initialViewState={initialViewState}
-        mapStyle={mapStyle}
+        mapStyleData={resolvedMapStyleData}
         style={style}
         maxPitch={maxPitch}
         mapRef={mapRef}

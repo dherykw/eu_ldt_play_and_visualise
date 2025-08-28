@@ -46,8 +46,6 @@ interface CapturePromiseRefType {
   reject: (error: string) => void;
 }
 
-const URL_API_STYLES = 'https://tiles.openfreemap.org/styles/';
-
 function MapsForm({
   initialData,
   onSubmit,
@@ -94,7 +92,7 @@ function MapsForm({
       description: initialData?.description ?? '',
       map_image: initialData?.map_image ?? '',
       scope: initialData?.scope ?? 'PRIVATE',
-      style_url: initialData?.style_url ?? 'liberty',
+      style_url: initialData?.style_url ?? undefined,
       layers: initialData?.layers ?? [],
       plots: initialData?.plots ?? [],
     },
@@ -146,7 +144,7 @@ function MapsForm({
     name: 'style_url',
   });
 
-  const mapStyle = `${URL_API_STYLES}${currentStyle || 'liberty'}`;
+  const mapStyle = currentStyle ?? undefined;
 
   const [showLayerForm, setShowLayerForm] = useState(false);
 
@@ -192,7 +190,7 @@ function MapsForm({
       description: initialData?.description ?? '',
       map_image: initialData?.map_image ?? '',
       scope: initialData?.scope ?? 'PRIVATE',
-      style_url: initialData?.style_url ?? 'liberty',
+      style_url: initialData?.style_url ?? '',
       layers: initialData?.layers ?? [],
       plots: initialData?.plots ?? [],
     });
@@ -425,7 +423,7 @@ MapsForm.defaultProps = {
     scope: 'PRIVATE',
     description: '',
     map_image: '',
-    style: 'liberty',
+    style_url: '',
     layers: [],
     plots: [],
   },

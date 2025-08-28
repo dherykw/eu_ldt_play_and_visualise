@@ -6,6 +6,7 @@ import PVSelect from '../../../components/Forms/PVSelect';
 import PVTextField from '../../../components/Forms/PVTextField';
 import { MAX_LENGTH_FIELDS } from '../../../config/config.const';
 import { MapsFormData } from '../../../models/maps.model';
+import MapsFormBaseLayerSelect from './MapsFormBaseLayerSelect';
 
 interface MapsFormMapProps {
   readonly control: Control<MapsFormData>;
@@ -143,31 +144,7 @@ function MapsFormMap({ control, validateName, isReadOnly }: MapsFormMapProps): R
             paddingBottom: '16px',
           }}
         >
-          <PVSelect
-            name="style_url"
-            control={control}
-            label={t(`${TRANSLATION_PREFIX}.fields.style`)}
-            defaultValue="liberty"
-            options={[
-              { label: 'Positron', value: 'positron' },
-              {
-                label: 'Bright',
-                value: 'bright',
-              },
-              {
-                label: 'Liberty',
-                value: 'liberty',
-              },
-            ]}
-            rules={{ required: t('common.required_field') }}
-            autocompleteProps={{ disabled: isReadOnly }}
-            textFieldProps={{
-              fullWidth: true,
-              InputProps: { className: 'input-style' },
-              placeholder: t(`${TRANSLATION_PREFIX}.placeholders.style`),
-              disabled: isReadOnly,
-            }}
-          />
+          <MapsFormBaseLayerSelect control={control} isReadOnly={isReadOnly} />
         </Box>
       </Accordion>
     </Box>

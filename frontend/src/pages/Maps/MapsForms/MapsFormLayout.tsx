@@ -40,7 +40,11 @@ function MapsFormLayout({
         <Box
           sx={{
             minWidth: '100px',
-            maxWidth: '320px',
+            maxWidth: {
+              xs: '150px',
+              sm: '225px',
+              md: '320px',
+            },
             overflowY: 'auto',
             padding: '16px 6px 16px 6px',
             position: 'relative',

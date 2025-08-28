@@ -40,13 +40,11 @@ export interface MapLayersPlotsModel {
 }
 
 export type MapScope = 'PRIVATE' | 'RESTRICTED' | 'PUBLIC';
-export type MapStyle = 'positron' | 'bright' | 'liberty';
-
 export interface MapsModel {
   id: string;
   name: string;
   scope: MapScope;
-  style_url: MapStyle;
+  style_url: string | undefined;
   description: string;
   map_image: string;
   layers: MapLayer[];

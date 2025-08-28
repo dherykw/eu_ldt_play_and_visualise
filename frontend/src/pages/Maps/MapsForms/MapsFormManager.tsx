@@ -40,6 +40,7 @@ export interface FormMapComponentRenderProps<TData extends FieldValues> {
   readonly showLayerForm: boolean;
   readonly showPlotForm: boolean;
   readonly isReadOnly: boolean;
+  readonly onErrors: (errors: MapError[]) => void;
 }
 
 function MapsFormManager<TData, TInitData = Partial<TData>>({

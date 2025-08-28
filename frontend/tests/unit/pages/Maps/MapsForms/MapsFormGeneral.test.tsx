@@ -6,11 +6,22 @@ import MapsFormGeneral, {
   MapsFormGeneralAdapter,
   MapsFormGeneralProps,
 } from '../../../../../src/pages/Maps/MapsForms/MapsFormGeneral';
+import { MapError } from '../../../../../src/components/Maps/maps.interfaces';
 
 jest.mock('../../../../../src/pages/Maps/MapsForms/MapsFormMap', () => ({
   __esModule: true,
-  default: function MockMapsFormMap({ isReadOnly }: { isReadOnly: boolean }) {
-    return <div data-testid="mock-maps-form-map" data-is-read-only={isReadOnly} />;
+  default: function MockMapsFormMap({
+    isReadOnly,
+    onErrors,
+  }: {
+    isReadOnly: boolean;
+    onErrors: (errors: MapError[]) => void;
+  }) {
+    return (
+      <div data-testid="mock-maps-form-map" data-is-read-only={isReadOnly}>
+        {onErrors && <div data-testid="mock-maps-form-map-errors">{JSON.stringify(onErrors)}</div>}
+      </div>
+    );
   },
 }));
 
@@ -66,6 +77,7 @@ describe('MapsFormGeneral', () => {
     showLayerForm: false,
     showPlotForm: false,
     isReadOnly: false,
+    onErrors: jest.fn(),
   };
 
   it('should render without crashing and display the map form container', () => {
@@ -88,6 +100,7 @@ describe('MapsFormGeneral', () => {
         showLayerForm={defaultProps.showLayerForm}
         showPlotForm={defaultProps.showPlotForm}
         isReadOnly={defaultProps.isReadOnly}
+        onErrors={defaultProps.onErrors}
       />,
     );
     expect(screen.getByTestId('map-form')).toBeInTheDocument();
@@ -113,6 +126,7 @@ describe('MapsFormGeneral', () => {
         showLayerForm={defaultProps.showLayerForm}
         showPlotForm={defaultProps.showPlotForm}
         isReadOnly={defaultProps.isReadOnly}
+        onErrors={defaultProps.onErrors}
       />,
     );
     expect(screen.getByTestId('mock-maps-form-map')).toBeInTheDocument();
@@ -138,6 +152,7 @@ describe('MapsFormGeneral', () => {
         showLayerForm={defaultProps.showLayerForm}
         showPlotForm={defaultProps.showPlotForm}
         isReadOnly={defaultProps.isReadOnly}
+        onErrors={defaultProps.onErrors}
       />,
     );
     expect(screen.getByText('domains.maps.sections.layersInformation')).toBeInTheDocument();
@@ -176,6 +191,7 @@ describe('MapsFormGeneral', () => {
         showLayerForm={defaultProps.showLayerForm}
         showPlotForm={defaultProps.showPlotForm}
         isReadOnly={defaultProps.isReadOnly}
+        onErrors={defaultProps.onErrors}
       />,
     );
     expect(screen.getByText('domains.maps.sections.plotsInformation')).toBeInTheDocument();
@@ -201,6 +217,7 @@ describe('MapsFormGeneral', () => {
         showLayerForm={defaultProps.showLayerForm}
         showPlotForm={defaultProps.showPlotForm}
         isReadOnly={defaultProps.isReadOnly}
+        onErrors={defaultProps.onErrors}
       />,
     );
     const layersToggle = screen.getByRole('button', {
@@ -319,6 +336,7 @@ describe('MapsFormGeneral', () => {
         showLayerForm={defaultProps.showLayerForm}
         showPlotForm={defaultProps.showPlotForm}
         isReadOnly={defaultProps.isReadOnly}
+        onErrors={defaultProps.onErrors}
       />,
     );
     const plotsToggle = screen.getByRole('button', {
@@ -361,6 +379,7 @@ describe('MapsFormGeneral', () => {
         showLayerForm={defaultProps.showLayerForm}
         showPlotForm={defaultProps.showPlotForm}
         isReadOnly={defaultProps.isReadOnly}
+        onErrors={defaultProps.onErrors}
       />,
     );
     expect(screen.getByTestId('mock-layer-form')).toBeInTheDocument();
@@ -445,6 +464,7 @@ describe('MapsFormGeneral', () => {
         showLayerForm={defaultProps.showLayerForm}
         showPlotForm={defaultProps.showPlotForm}
         isReadOnly={defaultProps.isReadOnly}
+        onErrors={defaultProps.onErrors}
       />,
     );
     expect(screen.getByTestId('mock-plot-form')).toBeInTheDocument();
@@ -469,9 +489,10 @@ describe('MapsFormGeneral', () => {
       showLayerForm: false,
       showPlotForm: false,
       isReadOnly: true,
+      onErrors: jest.fn(),
     };
 
-    render(<MapsFormGeneralAdapter {...adapterProps} />);
+    render(<MapsFormGeneralAdapter {...adapterProps} onErrors={jest.fn()} />);
 
     expect(screen.getByTestId('mock-maps-form-map')).toHaveAttribute('data-is-read-only', 'true');
 

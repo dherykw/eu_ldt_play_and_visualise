@@ -13,7 +13,7 @@ import { useApiService } from '../../../context/ApiServiceContext';
 
 export interface MapsFormVisualizationProps {
   readonly id: string | undefined;
-  readonly mapStyle: string;
+  readonly mapStyle: string | undefined;
   readonly mapRef: React.RefObject<MapRef | null>;
   readonly shouldCapture: boolean;
   readonly onMapCaptured: (imageData: string | null, error?: string) => void;

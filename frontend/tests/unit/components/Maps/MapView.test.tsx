@@ -4,13 +4,14 @@ import userEvent from '@testing-library/user-event';
 import { ErrorEvent, MapProps, MapRef, ViewStateChangeEvent } from 'react-map-gl/maplibre';
 import { ReactNode, RefObject } from 'react';
 import type { Map as MaplibreMap } from 'maplibre-gl';
-import MapView from '../../../../src/components/Maps/MapView';
+import MapView, { DEFAULT_MAP_STYLE } from '../../../../src/components/Maps/MapView';
 import { LayerConfig, MapSource } from '../../../../src/components/Maps/maps.interfaces';
 import { mapLayerConfigToLayerProps } from '../../../../src/utils/mapUtils';
 import useMapCapture from '../../../../src/hooks/useMapCapture';
 
 let globalCapturedOnMoveProp: MapProps['onMove'] | undefined;
 let globalCapturedOnErrorProp: MapProps['onError'] | undefined;
+let globalCapturedMapStyleProp: MapProps['mapStyle'] | undefined;
 
 const mockMapInstance = {
   loaded: jest.fn(() => true),
@@ -50,9 +51,10 @@ interface MockLayerComponentProps {
 
 jest.mock('react-map-gl/maplibre', () => ({
   __esModule: true,
-  default: ({ children, style, ref, onMove, onError }: MockMapComponentProps) => {
+  default: ({ children, style, ref, onMove, onError, mapStyle }: MockMapComponentProps) => {
     globalCapturedOnMoveProp = onMove;
     globalCapturedOnErrorProp = onError;
+    globalCapturedMapStyleProp = mapStyle;
     if (ref) {
       // eslint-disable-next-line no-param-reassign
       ref.current = {
@@ -65,8 +67,9 @@ jest.mock('react-map-gl/maplibre', () => ({
       </div>
     );
   },
-  Map: ({ children, style, ref, onError }: MockMapComponentProps) => {
+  Map: ({ children, style, ref, onError, mapStyle }: MockMapComponentProps) => {
     globalCapturedOnErrorProp = onError;
+    globalCapturedMapStyleProp = mapStyle;
     if (ref) {
       // eslint-disable-next-line no-param-reassign
       ref.current = {
@@ -589,5 +592,22 @@ describe('MapView keyboard pan behavior', () => {
     };
 
     expect(mockOnMapError).toHaveBeenCalledWith(expectedErrorObject);
+  });
+
+  it('should use the default map style when an invalid mapStyle is provided', () => {
+    render(
+      <MapView
+        sources={[]}
+        layers={[]}
+        initialViewState={mockInitialViewState}
+        mapStyle="" // Invalid mapStyle
+        style={mockStyle}
+        mapRef={mockMapRef}
+        shouldCapture={false}
+        onMapCaptured={mockOnMapCaptured}
+        onMapError={mockOnMapError}
+      />,
+    );
+    expect(globalCapturedMapStyleProp).toBe(DEFAULT_MAP_STYLE);
   });
 });

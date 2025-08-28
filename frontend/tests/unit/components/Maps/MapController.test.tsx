@@ -33,16 +33,29 @@ describe('MapController', () => {
   const defaultProps = {
     apiService: mockApiService,
     initialViewState: { longitude: 0, latitude: 0, zoom: 1 },
-    mapStyle: 'https:/tests.tld/fake-style',
+    mapStyle: 'test-style-id',
     style: { width: '100%', height: '100%' },
     id: undefined,
   };
 
   const mockMapRef = { current: null };
 
+  const mockMapStyleData = {
+    version: 8,
+    name: 'Test Style',
+    sources: {},
+    layers: [],
+  };
+
   beforeEach(() => {
     jest.clearAllMocks();
     jest.useFakeTimers();
+    jest.spyOn(useSourcesData, 'default').mockReturnValue({
+      mapSources: [],
+      isLoadingMapData: false,
+      mapErrors: [],
+    });
+    mockApiService.request.mockResolvedValue({ data: mockMapStyleData });
   });
 
   afterEach(() => {
@@ -51,6 +64,14 @@ describe('MapController', () => {
   });
 
   test('should call apiService.request and render MapViewComponent with fetched data when id is provided', async () => {
+    jest.spyOn(useSourcesData, 'default').mockReturnValue({
+      mapSources: [
+        { id: 'source1', type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
+      ],
+      isLoadingMapData: false,
+      mapErrors: [],
+    });
+
     await act(async () => {
       render(
         <MapController
@@ -71,30 +92,29 @@ describe('MapController', () => {
     });
 
     await waitFor(() => {
-      expect(mockApiService.request).toHaveBeenCalledWith('maps/test-id', 'get');
+      expect(mockApiService.request).toHaveBeenCalledWith(
+        'dataLayers/test-style-id/data?type=base',
+        'get',
+      );
       expect(MockMapView).toHaveBeenCalledWith(
         expect.objectContaining({
-          sources: expect.any(Array),
-          layers: expect.any(Array),
+          sources: [
+            { id: 'source1', type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
+          ],
+          layers: [],
           initialViewState: defaultProps.initialViewState,
-          mapStyle: defaultProps.mapStyle,
+          mapStyleData: mockMapStyleData,
           style: defaultProps.style,
           maxPitch: undefined,
         }),
         undefined,
       );
       expect(screen.queryByText('Loading map...')).not.toBeInTheDocument();
-      expect(screen.queryByText('Error loading map:')).not.toBeInTheDocument();
+      expect(screen.queryByText('Error map (map-style-fetch-error):')).not.toBeInTheDocument();
     });
   });
 
-  test('should render MapViewComponent without calling apiService.request when no id is provided', async () => {
-    jest.spyOn(useSourcesData, 'default').mockReturnValue({
-      mapSources: [],
-      isLoadingMapData: false,
-      mapErrors: [],
-    });
-
+  test('should render MapViewComponent without calling apiService.request for map data when no id is provided', async () => {
     await act(async () => {
       render(
         <MapController
@@ -115,32 +135,32 @@ describe('MapController', () => {
     });
 
     await waitFor(() => {
-      expect(mockApiService.request).toHaveBeenCalledTimes(0);
+      expect(mockApiService.request).toHaveBeenCalledWith(
+        'dataLayers/test-style-id/data?type=base',
+        'get',
+      );
+      expect(mockApiService.request).toHaveBeenCalledTimes(1); // Only for mapStyle
       expect(MockMapView).toHaveBeenCalledWith(
         expect.objectContaining({
           sources: [],
           layers: [],
           initialViewState: defaultProps.initialViewState,
-          mapStyle: defaultProps.mapStyle,
+          mapStyleData: mockMapStyleData,
           style: defaultProps.style,
           maxPitch: undefined,
         }),
         undefined,
       );
       expect(screen.queryByText('Loading map...')).not.toBeInTheDocument();
-      expect(screen.queryByText('Error loading map:')).not.toBeInTheDocument();
+      expect(screen.queryByText('Error map (map-style-fetch-error):')).not.toBeInTheDocument();
     });
   });
 
-  test('should display an error message and not render MapViewComponent if apiService.request fails', async () => {
-    const errorMessage = 'Failed to fetch map data';
-    jest.spyOn(useSourcesData, 'default').mockReturnValue({
-      mapSources: [],
-      isLoadingMapData: false,
-      mapErrors: [
-        { id: 'test-id', type: 'map', error: new CustomError(errorMessage, 'MAP_FETCH_ERROR') },
-      ],
-    });
+  test('should display an error message and not render MapViewComponent if apiService.request for map style fails', async () => {
+    const errorMessage = 'Failed to fetch map style data';
+    mockApiService.request.mockRejectedValue(
+      new CustomError(errorMessage, 'MAP_STYLE_FETCH_ERROR'),
+    );
 
     await act(async () => {
       render(
@@ -162,11 +182,14 @@ describe('MapController', () => {
     });
 
     await waitFor(() => {
-      expect(mockApiService.request).toHaveBeenCalledTimes(0);
+      expect(mockApiService.request).toHaveBeenCalledWith(
+        'dataLayers/test-style-id/data?type=base',
+        'get',
+      );
       expect(MockMapView).toHaveBeenCalled();
       expect(screen.queryByText('Loading map...')).not.toBeInTheDocument();
       expect(screen.getByRole('alert')).toHaveTextContent(
-        'Error map (test-id): Failed to fetch map data',
+        'Error map (map-style-fetch-error): Failed to fetch map style data',
       );
     });
   });

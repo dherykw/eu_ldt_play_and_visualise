@@ -1,14 +1,23 @@
 import React, { useRef, useEffect, CSSProperties, useState } from 'react';
-import Map, { Source, Layer, NavigationControl, MapRef, LayerProps } from 'react-map-gl/maplibre';
+import Map, {
+  Source,
+  Layer,
+  NavigationControl,
+  MapRef,
+  LayerProps,
+  StyleSpecification,
+} from 'react-map-gl/maplibre';
 import * as GeoJSON from 'geojson';
 import { MapInitialViewState, MapSource, MapError } from './maps.interfaces';
 import useMapCapture from '../../hooks/useMapCapture';
+
+export const DEFAULT_MAP_STYLE = 'https://tiles.openfreemap.org/styles/liberty';
 
 export interface MapViewProps {
   readonly sources: MapSource[];
   readonly layers: LayerProps[];
   readonly initialViewState: MapInitialViewState;
-  readonly mapStyle: string;
+  readonly mapStyleData: StyleSpecification | undefined;
   readonly style: CSSProperties;
   readonly maxPitch?: number;
   readonly mapRef: React.RefObject<MapRef | null>;
@@ -42,7 +51,7 @@ function MapView({
   sources,
   layers,
   initialViewState,
-  mapStyle,
+  mapStyleData,
   style,
   maxPitch,
   mapRef,
@@ -76,7 +85,7 @@ function MapView({
         ref={currentMapRef}
         initialViewState={initialViewState}
         style={{ width: '100%', height: '100%' }}
-        mapStyle={mapStyle}
+        mapStyle={mapStyleData ?? DEFAULT_MAP_STYLE}
         maxPitch={maxPitch}
         onMove={(event) => setZoom(event.viewState.zoom)}
         canvasContextAttributes={{ preserveDrawingBuffer: true }}

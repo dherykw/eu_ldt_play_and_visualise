@@ -204,7 +204,8 @@
       "errors": {
         "nameExists": "Der Kartenname existiert bereits",
         "layerNameExists": "Ebenenname existiert bereits",
-        "invalidJsonConfiguration": "Die Konfiguration muss ein gültiges JSON-Objekt sein"
+        "invalidJsonConfiguration": "Die Konfiguration muss ein gültiges JSON-Objekt sein",
+        "noBaseDatalayers": "Keine Basisdatenschichten verfügbar"
       },
       "noAdditionalDataLayers": "Keine zusätzlichen Datenschichten verfügbar",
       "sections": {

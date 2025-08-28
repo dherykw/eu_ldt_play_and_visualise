@@ -204,7 +204,8 @@
       "errors": {
         "nameExists": "El nombre del mapa ya existe",
         "layerNameExists": "El nombre de la capa ya existe",
-        "invalidJsonConfiguration": "La configuración debe ser un objeto JSON válido"
+        "invalidJsonConfiguration": "La configuración debe ser un objeto JSON válido",
+        "noBaseDatalayers": "No hay capas base disponibles"
       },
       "noAdditionalDataLayers": "No hay capas de datos adicionales disponibles",
       "sections": {

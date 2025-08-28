@@ -6,6 +6,7 @@ import PVSelect from '../../../../components/Forms/PVSelect';
 import PVTextField from '../../../../components/Forms/PVTextField';
 import PVDataSelect from '../../../../components/PVDataSelect/PVDataSelect';
 import { MAX_LENGTH_FIELDS } from '../../../../config/config.const';
+import { IFilter, IFilterOperator } from '../../../../config/interfaces';
 import { LayerFormData } from '../../../../models/maps.model';
 import { LAYER_TYPES } from '../../../../utils/mapUtils';
 
@@ -80,6 +81,7 @@ function MapsFormLayer({
             }}
             multiple={false}
             noDataMessage={t('domains.maps.noAdditionalDataLayers')}
+            filters={[{ field: 'type', op: IFilterOperator.NE, value: 'BASE' } as IFilter]}
           />
         </Box>
         <Box sx={{ flex: '1 1 48%', maxWidth: '402px' }}>

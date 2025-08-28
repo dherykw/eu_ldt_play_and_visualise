@@ -7,14 +7,21 @@ import PVTextField from '../../../components/Forms/PVTextField';
 import { MAX_LENGTH_FIELDS } from '../../../config/config.const';
 import { MapsFormData } from '../../../models/maps.model';
 import MapsFormBaseLayerSelect from './MapsFormBaseLayerSelect';
+import { MapError } from '../../../components/Maps/maps.interfaces';
 
 interface MapsFormMapProps {
   readonly control: Control<MapsFormData>;
   readonly validateName: (value: string) => Promise<boolean | string>;
   readonly isReadOnly: boolean;
+  readonly mapStyleError?: MapError;
 }
 
-function MapsFormMap({ control, validateName, isReadOnly }: MapsFormMapProps): React.ReactElement {
+function MapsFormMap({
+  control,
+  validateName,
+  isReadOnly,
+  mapStyleError,
+}: MapsFormMapProps): React.ReactElement {
   const { t } = useTranslation();
   const TRANSLATION_PREFIX = 'domains.maps';
 
@@ -144,7 +151,11 @@ function MapsFormMap({ control, validateName, isReadOnly }: MapsFormMapProps): R
             paddingBottom: '16px',
           }}
         >
-          <MapsFormBaseLayerSelect control={control} isReadOnly={isReadOnly} />
+          <MapsFormBaseLayerSelect
+            control={control}
+            isReadOnly={isReadOnly}
+            mapStyleError={mapStyleError}
+          />
         </Box>
       </Accordion>
     </Box>
@@ -152,3 +163,7 @@ function MapsFormMap({ control, validateName, isReadOnly }: MapsFormMapProps): R
 }
 
 export default MapsFormMap;
+
+MapsFormMap.defaultProps = {
+  mapStyleError: undefined,
+};

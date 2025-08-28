@@ -6,6 +6,7 @@ export interface Crumb {
 export enum IFilterOperator {
   LK = 'lk', // Like (for string partial matches)
   EQ = 'eq', // Equals (for exact matches)
+  NE = 'ne', // Not Equals (for exact non-matches)
 }
 
 export interface IFilter {

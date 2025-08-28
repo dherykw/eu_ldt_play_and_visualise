@@ -3,7 +3,6 @@ import userEvent from '@testing-library/user-event';
 import { useForm } from 'react-hook-form';
 import { MapsFormData } from '../../../../../src/models/maps.model';
 import MapsFormMap from '../../../../../src/pages/Maps/MapsForms/MapsFormMap';
-import { MapError } from '../../../../../src/components/Maps/maps.interfaces';
 
 interface TestWrapperProps {
   // eslint-disable-next-line react/require-default-props
@@ -12,15 +11,12 @@ interface TestWrapperProps {
   readonly validateNameMock?: (value: string) => Promise<boolean | string>;
   // eslint-disable-next-line react/require-default-props
   readonly isReadOnly?: boolean;
-  // eslint-disable-next-line react/require-default-props
-  readonly onErrors?: (errors: MapError[]) => void;
 }
 
 function TestWrapper({
   defaultValues,
   validateNameMock,
   isReadOnly = false,
-  onErrors,
 }: TestWrapperProps): React.ReactElement {
   const { control, handleSubmit } = useForm<MapsFormData>({ defaultValues });
   const onSubmit = jest.fn();
@@ -31,7 +27,6 @@ function TestWrapper({
         control={control}
         validateName={validateNameMock ?? jest.fn().mockResolvedValue(true)}
         isReadOnly={isReadOnly}
-        onErrors={onErrors ?? jest.fn()}
       />
       <button type="submit">Submit</button>
     </form>

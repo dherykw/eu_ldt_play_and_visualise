@@ -21,7 +21,15 @@ const fakeAction = {
 
 describe('MapsFormItem', () => {
   it('should render correctly with a name prop', () => {
-    render(<MapsFormItem name="Test Item" errors={[]} record={layer as MapLayer} actions={[]} />);
+    render(
+      <MapsFormItem
+        name="Test Item"
+        errors={[]}
+        record={layer as MapLayer}
+        actions={[]}
+        isReadOnly={false}
+      />,
+    );
     expect(screen.getByText('Test Item')).toBeInTheDocument();
   });
 
@@ -33,6 +41,7 @@ describe('MapsFormItem', () => {
         errors={[]}
         record={layer as MapLayer}
         actions={[]}
+        isReadOnly={false}
       />,
     );
     expect(screen.getByText('Test Item')).toBeInTheDocument();
@@ -47,6 +56,7 @@ describe('MapsFormItem', () => {
         errors={[]}
         record={layer as MapLayer}
         actions={[]}
+        isReadOnly={false}
       />,
     );
     const colorBar = screen.getByTestId('color-bar');
@@ -60,6 +70,7 @@ describe('MapsFormItem', () => {
         errors={[]}
         record={layer as MapLayer}
         actions={[fakeAction]}
+        isReadOnly={false}
       />,
     );
     expect(screen.getByLabelText('Zoom to item')).toBeInTheDocument();
@@ -74,6 +85,7 @@ describe('MapsFormItem', () => {
         errors={[]}
         record={layer as MapLayer}
         actions={[fakeAction]}
+        isReadOnly={false}
       />,
     );
     fireEvent.mouseOver(screen.getByLabelText('Zoom to item'));
@@ -92,6 +104,7 @@ describe('MapsFormItem', () => {
         errors={[]}
         record={layer as MapLayer}
         actions={[]}
+        isReadOnly={false}
       />,
     );
     fireEvent.click(screen.getByLabelText('Zoom to item'));
@@ -107,6 +120,7 @@ describe('MapsFormItem', () => {
         errors={[]}
         record={layer as MapLayer}
         actions={[]}
+        isReadOnly={false}
       />,
     );
     fireEvent.click(screen.getByLabelText('Toggle visibility'));
@@ -121,19 +135,36 @@ describe('MapsFormItem', () => {
         errors={[]}
         record={layer as MapLayer}
         actions={[]}
+        isReadOnly={false}
       />,
     );
     expect(screen.getByTestId('VisibilityOffIcon')).toBeInTheDocument();
   });
 
   it('should use the default color if not provided', () => {
-    render(<MapsFormItem name="Test Item" errors={[]} record={layer as MapLayer} actions={[]} />);
+    render(
+      <MapsFormItem
+        name="Test Item"
+        errors={[]}
+        record={layer as MapLayer}
+        actions={[]}
+        isReadOnly={false}
+      />,
+    );
     const colorBar = screen.getByTestId('color-bar');
     expect(colorBar).toHaveStyle('background-color: #1E88E5');
   });
 
   it('should not display the type if not provided', () => {
-    render(<MapsFormItem name="Test Item" errors={[]} record={layer as MapLayer} actions={[]} />);
+    render(
+      <MapsFormItem
+        name="Test Item"
+        errors={[]}
+        record={layer as MapLayer}
+        actions={[]}
+        isReadOnly={false}
+      />,
+    );
     expect(screen.queryByText(/\[.*\]/)).not.toBeInTheDocument();
   });
 
@@ -142,7 +173,13 @@ describe('MapsFormItem', () => {
       () =>
         // eslint-disable-next-line implicit-arrow-linebreak
         render(
-          <MapsFormItem name="Test Item" errors={[]} record={layer as MapLayer} actions={[]} />,
+          <MapsFormItem
+            name="Test Item"
+            errors={[]}
+            record={layer as MapLayer}
+            actions={[]}
+            isReadOnly={false}
+          />,
         ),
       // eslint-disable-next-line function-paren-newline
     ).not.toThrow();
@@ -162,7 +199,13 @@ describe('MapsFormItem', () => {
       },
     ];
     render(
-      <MapsFormItem name="Test Item" errors={errors} record={layer as MapLayer} actions={[]} />,
+      <MapsFormItem
+        name="Test Item"
+        errors={errors}
+        record={layer as MapLayer}
+        actions={[]}
+        isReadOnly={false}
+      />,
     );
     expect(
       screen.getByText('domains.maps.layers.errors.layerCannotBeDisplayed'),
@@ -173,12 +216,28 @@ describe('MapsFormItem', () => {
   });
 
   it('should not display errors when errors array is empty', () => {
-    render(<MapsFormItem name="Test Item" errors={[]} record={layer as MapLayer} actions={[]} />);
+    render(
+      <MapsFormItem
+        name="Test Item"
+        errors={[]}
+        record={layer as MapLayer}
+        actions={[]}
+        isReadOnly={false}
+      />,
+    );
     expect(screen.queryByText(/Error/)).not.toBeInTheDocument();
   });
 
   it('should not display errors when errors prop is not provided', () => {
-    render(<MapsFormItem name="Test Item" errors={[]} record={layer as MapLayer} actions={[]} />);
+    render(
+      <MapsFormItem
+        name="Test Item"
+        errors={[]}
+        record={layer as MapLayer}
+        actions={[]}
+        isReadOnly={false}
+      />,
+    );
     expect(screen.queryByText(/Error/)).not.toBeInTheDocument();
   });
 });

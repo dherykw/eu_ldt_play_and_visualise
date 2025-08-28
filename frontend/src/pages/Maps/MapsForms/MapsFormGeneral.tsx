@@ -27,6 +27,7 @@ export interface MapsFormGeneralProps {
   readonly showLayerForm: boolean;
   readonly showPlotForm: boolean;
   readonly isReadOnly: boolean;
+  readonly mapStyleError?: MapError;
 }
 
 function MapsFormGeneral({
@@ -47,13 +48,19 @@ function MapsFormGeneral({
   showLayerForm,
   showPlotForm,
   isReadOnly,
+  mapStyleError,
 }: MapsFormGeneralProps): React.ReactElement {
   const { t } = useTranslation();
   const TRANSLATION_PREFIX = 'domains.maps';
 
   return (
     <Box data-testid="map-form" display="flex" flexDirection="column" gap={2}>
-      <MapsFormMap control={control} validateName={validateName} isReadOnly={isReadOnly} />
+      <MapsFormMap
+        control={control}
+        validateName={validateName}
+        isReadOnly={isReadOnly}
+        mapStyleError={mapStyleError}
+      />
       <MapsFormListItem
         title={t(`${TRANSLATION_PREFIX}.sections.layersInformation`)}
         titleButton={t(`${TRANSLATION_PREFIX}.buttons.layer`)}
@@ -133,6 +140,7 @@ export function MapsFormGeneralAdapter({
 MapsFormGeneral.defaultProps = {
   layerForm: null,
   plotForm: null,
+  mapStyleError: undefined,
 };
 
 export default MapsFormGeneral;

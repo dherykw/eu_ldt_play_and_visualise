@@ -1,12 +1,12 @@
-import React from 'react';
 import { Box, Button } from '@mui/material';
-import { useTranslation } from 'react-i18next';
+import React from 'react';
 import { Control } from 'react-hook-form';
-import PVDataSelect from '../../../../components/PVDataSelect/PVDataSelect';
+import { useTranslation } from 'react-i18next';
 import PVSelect from '../../../../components/Forms/PVSelect';
 import PVTextField from '../../../../components/Forms/PVTextField';
-import { LayerFormData } from '../../../../models/maps.model';
+import PVDataSelect from '../../../../components/PVDataSelect/PVDataSelect';
 import { MAX_LENGTH_FIELDS } from '../../../../config/config.const';
+import { LayerFormData } from '../../../../models/maps.model';
 import { LAYER_TYPES } from '../../../../utils/mapUtils';
 
 interface MapsFormLayerProps {
@@ -33,7 +33,15 @@ function MapsFormLayer({
 
   return (
     <Box sx={{ display: 'flex', height: '100%', width: '100%', minWidth: 0, gap: 3 }}>
-      <Box sx={{ maxWidth: '402px', paddingLeft: '16px' }}>
+      <Box
+        sx={{
+          maxWidth: '402px',
+          paddingLeft: '16px',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: 2,
+        }}
+      >
         <Box sx={{ flex: '1 1 48%', maxWidth: '402px' }}>
           <PVTextField
             name="configuration.name"

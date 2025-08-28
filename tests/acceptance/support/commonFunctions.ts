@@ -117,3 +117,9 @@ export function createRegexString(obj: any) {
     });
     return updatedObj;
 }
+
+export async function updateResponse(page: Page, url: string | RegExp, responseObject: any) {
+    await page.route(url, (route) => {
+        route.fulfill(responseObject);
+    });
+}

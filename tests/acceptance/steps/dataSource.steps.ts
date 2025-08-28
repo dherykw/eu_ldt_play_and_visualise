@@ -97,15 +97,15 @@ Given(/^I create data source "([^"]*)"$/, async ({}, name: string) => {
     const dataSourceConfiguration: DataSourceConfiguration = {
         Name: name,
         "Source Configuration Type": "External",
-        "Source Configuration Url": "https://d2ad6b4ur7yvpq.cloudfront.net/naturalearth-3.3.0/ne_50m_populated_places.geojson",
+        "Source Configuration Url": name.includes('Fake') ? 'http://localhost:8081/' : 'https://d2ad6b4ur7yvpq.cloudfront.net/naturalearth-3.3.0/ne_50m_populated_places.geojson',
         "Security Configuration Type": "Other"
     };
     await dataSourcePage.clickButton("New data source");
     await dataSourcePage.fillDataSourceForm(dataSourceConfiguration);
     await dataSourcePage.clickButton("Save");
 });
-When(/^I (add|modify|remove) headers for (Source|Security) Configuration:$/, async ({},action:string, configuration: string, dataTable: DataTable) => {
-    if (action ==='add') await dataSourcePage.addHeadersToConfigurations(configuration, dataTable.hashes())
-    if (action=== 'modify') await dataSourcePage.modifyHeadersInConfigurations(configuration, dataTable.hashes())
+When(/^I (add|modify|remove) headers for (Source|Security) Configuration:$/, async ({}, action: string, configuration: string, dataTable: DataTable) => {
+    if (action === 'add') await dataSourcePage.addHeadersToConfigurations(configuration, dataTable.hashes())
+    if (action === 'modify') await dataSourcePage.modifyHeadersInConfigurations(configuration, dataTable.hashes())
     if (action === 'remove') await dataSourcePage.removeHeadersFromConfigurations(configuration, dataTable.hashes())
 });

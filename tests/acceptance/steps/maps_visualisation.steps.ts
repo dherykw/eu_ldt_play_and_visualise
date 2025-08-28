@@ -33,9 +33,13 @@ Given('I open more {string} in maps', async ({}, mapName: string) => {
     await mapsPage.openMoreInMaps(mapName)
 });
 Then('verify if {string} map contain image', async ({browser}, mapName: string) => {
-    // if (browser.browserType().name() === 'firefox') {
-    //     console.log('Skipping visual check for Firefox browser');
-    //     return;
-    // }
+    //Visual verification for Firefox is only available in local machine, else there are issues with WebGL and generating maps
+    if (browser.browserType().name() === 'firefox') {
+        console.log('Skipping visual check for Firefox browser');
+        return;
+    }
     await mapsPage.visualCheckMapImage(mapName)
+});
+When(/^I open "([^"]*)" combo box$/, async ({}, comboBoxName: string) => {
+    await mapsPage.openComboBoxWithName(comboBoxName)
 });

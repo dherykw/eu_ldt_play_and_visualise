@@ -202,7 +202,7 @@ acceptance-tests-browser:
 	@echo "Running acceptance tests for browser: $(BROWSER)"
 	@make docker-stop \
 	&& docker compose -f docker-compose.yml -p play-and-visualize-test-$(BROWSER) up -d \
-	docker run --rm \
+	&& docker run --rm \
 		--name playwright-$$browser \
 		--network host \
 		-v "$(BASE_DIR)":/app \

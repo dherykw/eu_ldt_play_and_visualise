@@ -188,9 +188,7 @@ describe('MapController', () => {
       );
       expect(MockMapView).toHaveBeenCalled();
       expect(screen.queryByText('Loading map...')).not.toBeInTheDocument();
-      expect(screen.getByRole('alert')).toHaveTextContent(
-        'Error map (map-style-fetch-error): Failed to fetch map style data',
-      );
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     });
   });
 

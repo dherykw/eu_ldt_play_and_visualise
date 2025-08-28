@@ -68,11 +68,23 @@ function MapController({
         setMapStyleError(undefined);
         try {
           const apiUrl = `dataLayers/${mapStyle}/data?type=base`;
-          const responseData = await apiService.request<{ data: StyleSpecification }>(
-            apiUrl,
-            'get',
-          );
-          setResolvedMapStyleData(responseData.data);
+          const responseData = await apiService.request<{
+            data: StyleSpecification;
+            errors?: string[];
+          }>(apiUrl, 'get');
+
+          if (responseData.errors && responseData.errors.length > 0) {
+            const errorMessage = responseData.errors.join(', ');
+            setMapStyleError({
+              type: 'map',
+              id: 'map-style-fetch-error',
+              error: new CustomError(errorMessage, 'API_RESPONSE_ERROR'),
+            });
+            setResolvedMapStyleData(undefined);
+          } else {
+            setMapStyleError(undefined);
+            setResolvedMapStyleData(responseData.data);
+          }
         } catch (error: unknown) {
           let customError: CustomError;
           if (error instanceof CustomError) {
@@ -107,37 +119,32 @@ function MapController({
     setNewSourceErrors,
   });
 
-  const totalErrors = useMemo(
-    () => [
-      ...mapErrors,
-      ...newSourceErrors,
-      ...mapViewErrors,
-      ...(mapStyleError ? [mapStyleError] : []),
-    ],
-    [mapErrors, newSourceErrors, mapViewErrors, mapStyleError],
+  const errorsDisplayedInternally = useMemo(
+    () => [...mapErrors, ...newSourceErrors, ...mapViewErrors],
+    [mapErrors, newSourceErrors, mapViewErrors],
   );
 
+  const errorsToPropagate = useMemo(() => (mapStyleError ? [mapStyleError] : []), [mapStyleError]);
+
   useEffect(() => {
-    onErrors(totalErrors);
-  }, [totalErrors, onErrors]);
+    onErrors(errorsToPropagate);
+  }, [errorsToPropagate, onErrors]);
 
   return (
     <>
       {(isLoadingMapData || isMapStyleLoading) && <div>Loading map...</div>}
-      {totalErrors.length > 0 && (
+      {errorsDisplayedInternally.length > 0 && (
         <Box sx={{ margin: 2 }}>
-          {totalErrors
-            .filter((m) => m.type === 'map')
-            .map((error) => (
-              <Alert key={`${error.type}-${error.id}`} severity="error" sx={{ mb: 1 }}>
-                <Typography variant="body2">
-                  <strong>
-                    Error {error.type} ({error.id}):
-                  </strong>{' '}
-                  {error.error.message}
-                </Typography>
-              </Alert>
-            ))}
+          {errorsDisplayedInternally.map((error) => (
+            <Alert key={`${error.type}-${error.id}`} severity="error" sx={{ mb: 1 }}>
+              <Typography variant="body2">
+                <strong>
+                  Error {error.type} ({error.id}):
+                </strong>{' '}
+                {error.error.message}
+              </Typography>
+            </Alert>
+          ))}
         </Box>
       )}
       <MapViewComponent

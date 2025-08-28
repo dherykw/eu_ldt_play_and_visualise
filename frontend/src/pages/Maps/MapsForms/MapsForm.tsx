@@ -1,5 +1,5 @@
 import { Box } from '@mui/material';
-import React, { useCallback, useContext, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { SubmitHandler, useFieldArray, useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { MapRef } from 'react-map-gl/maplibre';
@@ -331,6 +331,11 @@ function MapsForm({
     toggleMapLayerVisibility(layer, { layerFields, updateLayer });
   };
 
+  const mapStyleError = useMemo(
+    () => mapErrorsFromController.find((error) => error.id === 'map-style-fetch-error'),
+    [mapErrorsFromController],
+  );
+
   const sidebarContent = (
     <MapsFormGeneral
       control={control}
@@ -347,6 +352,7 @@ function MapsForm({
       layers={layerFields}
       plots={[]}
       mapErrors={mapErrorsFromController}
+      mapStyleError={mapStyleError}
       onEditLayer={handleEditLayer}
       onDeleteLayer={setDeleteLayer}
       onToggleLayerVisibility={handleToggleVisibility}

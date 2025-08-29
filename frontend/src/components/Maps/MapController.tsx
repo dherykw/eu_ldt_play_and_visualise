@@ -119,12 +119,14 @@ function MapController({
     setNewSourceErrors,
   });
 
-  const errorsDisplayedInternally = useMemo(
-    () => [...mapErrors, ...newSourceErrors, ...mapViewErrors],
-    [mapErrors, newSourceErrors, mapViewErrors],
-  );
+  const errorsDisplayedInternally = useMemo(() => [...mapViewErrors], [mapViewErrors]);
 
-  const errorsToPropagate = useMemo(() => (mapStyleError ? [mapStyleError] : []), [mapStyleError]);
+  const errorsToPropagate = useMemo(() => {
+    if (mapStyleError) {
+      return [mapStyleError, ...newSourceErrors, ...mapErrors];
+    }
+    return [...newSourceErrors, ...mapErrors];
+  }, [mapStyleError, newSourceErrors, mapErrors]);
 
   useEffect(() => {
     onErrors(errorsToPropagate);
@@ -132,7 +134,6 @@ function MapController({
 
   return (
     <>
-      {(isLoadingMapData || isMapStyleLoading) && <div>Loading map...</div>}
       {errorsDisplayedInternally.length > 0 && (
         <Box sx={{ margin: 2 }}>
           {errorsDisplayedInternally.map((error) => (
@@ -158,6 +159,7 @@ function MapController({
         shouldCapture={shouldCapture}
         onMapCaptured={onMapCaptured}
         onMapError={handleMapViewError}
+        isLoadingMapData={isLoadingMapData || isMapStyleLoading}
       />
     </>
   );

@@ -39,7 +39,7 @@ function MapsFormBaseLayerSelect({
         if (response.length === 0) {
           setLocalBaseLayerErrors([
             {
-              id: 'no-base-datalayers',
+              id: 'noBaseDatalayers',
               type: 'map',
               error: new CustomError(
                 t('domains.maps.errors.noBaseDatalayers'),
@@ -64,7 +64,7 @@ function MapsFormBaseLayerSelect({
         }
         setLocalBaseLayerErrors([
           {
-            id: 'base-dataLayers-fetch',
+            id: 'baseDatalayersFetch',
             type: 'map',
             error: customError,
           },
@@ -79,6 +79,17 @@ function MapsFormBaseLayerSelect({
 
   let displayComponent: React.ReactElement | null = null;
 
+  const errorDisplayMap: Record<string, React.ReactElement> = {
+    noBaseDatalayers: (
+      <Typography variant="caption" color="error.main" sx={{ marginLeft: 2 }}>
+        {t('domains.maps.errors.noBaseDatalayers')}
+      </Typography>
+    ),
+    baseDatalayersFetch: (
+      <ErrorMessageInline errors={localBaseLayerErrors} displayMessage={t('common.apiError')} />
+    ),
+  };
+
   if (mapStyleError) {
     displayComponent = (
       <ErrorMessageInline
@@ -86,16 +97,11 @@ function MapsFormBaseLayerSelect({
         displayMessage={t('domains.maps.layers.errors.layerCannotBeDisplayed')}
       />
     );
-  } else if (localBaseLayerErrors.some((error) => error.id === 'no-base-datalayers')) {
-    displayComponent = (
-      <Typography variant="caption" color="error.main" sx={{ marginLeft: 2 }}>
-        {t('domains.maps.errors.noBaseDatalayers')}
-      </Typography>
-    );
-  } else if (localBaseLayerErrors.some((error) => error.id === 'base-dataLayers-fetch')) {
-    displayComponent = (
-      <ErrorMessageInline errors={localBaseLayerErrors} displayMessage={t('common.apiError')} />
-    );
+  } else {
+    const error = localBaseLayerErrors.find((err) => errorDisplayMap[err.id]);
+    if (error) {
+      displayComponent = errorDisplayMap[error.id];
+    }
   }
 
   return (

@@ -173,4 +173,9 @@ export class CommonPage {
         await expect(this.page.getByText('Error Code: 403')).toBeVisible();
         await expect(this.page.getByRole("heading", {name: "Oops! It seems you don't have permission to access."})).toBeVisible();
     }
+
+    async openComboBoxWithName(name: string) {
+        await this.page.getByRole("combobox", {name})
+            .click();
+    }
 }

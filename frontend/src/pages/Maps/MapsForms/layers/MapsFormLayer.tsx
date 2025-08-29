@@ -1,34 +1,48 @@
-import React from 'react';
 import { Box, Button } from '@mui/material';
-import { useTranslation } from 'react-i18next';
+import React from 'react';
 import { Control } from 'react-hook-form';
-import PVDataSelect from '../../../../components/PVDataSelect/PVDataSelect';
+import { useTranslation } from 'react-i18next';
 import PVSelect from '../../../../components/Forms/PVSelect';
 import PVTextField from '../../../../components/Forms/PVTextField';
-import PVSwitch from '../../../../components/Forms/PVSwitch';
-import { LayerFormData } from '../../../../models/maps.model';
+import PVDataSelect from '../../../../components/PVDataSelect/PVDataSelect';
 import { MAX_LENGTH_FIELDS } from '../../../../config/config.const';
+import { IFilter, IFilterOperator } from '../../../../config/interfaces';
+import { LayerFormData } from '../../../../models/maps.model';
 import { LAYER_TYPES } from '../../../../utils/mapUtils';
 
 interface MapsFormLayerProps {
   readonly onCancel: () => void;
   readonly control: Control<LayerFormData>;
   readonly onSubmit: () => void;
-  readonly allLayerNames: string[];
+  readonly validateName: (value: string) => true | string;
+  readonly validateKey: (
+    id: string,
+    type: string,
+    currentLayerIndex: number | null,
+  ) => Promise<true | string>;
 }
 
 function MapsFormLayer({
   onCancel,
   control,
   onSubmit,
-  allLayerNames,
+  validateName,
+  validateKey,
 }: MapsFormLayerProps): React.ReactElement {
   const { t } = useTranslation();
   const TRANSLATION_PREFIX = 'domains.maps';
 
   return (
     <Box sx={{ display: 'flex', height: '100%', width: '100%', minWidth: 0, gap: 3 }}>
-      <Box sx={{ maxWidth: '402px', paddingLeft: '16px' }}>
+      <Box
+        sx={{
+          maxWidth: '402px',
+          paddingLeft: '16px',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: 2,
+        }}
+      >
         <Box sx={{ flex: '1 1 48%', maxWidth: '402px' }}>
           <PVTextField
             name="configuration.name"
@@ -40,13 +54,7 @@ function MapsFormLayer({
                 value: MAX_LENGTH_FIELDS.MEDIUM,
                 message: t('common.max_length_field', { value: MAX_LENGTH_FIELDS.MEDIUM }),
               },
-              validate: (value: string) => {
-                const trimmedAllLayerNames = allLayerNames.map((name) => name.trim().toLowerCase());
-                if (trimmedAllLayerNames.includes(value.trim().toLowerCase())) {
-                  return t('domains.maps.errors.layerNameExists');
-                }
-                return true;
-              },
+              validate: validateName,
             }}
             muiProps={{
               InputProps: {
@@ -66,9 +74,14 @@ function MapsFormLayer({
             placeholder={t(`${TRANSLATION_PREFIX}.placeholders.dataLayers`)}
             rules={{
               required: t('common.required_field'),
+              validate: async (value, formValues) => {
+                const layerType = formValues.configuration.type;
+                return validateKey(value, layerType, null);
+              },
             }}
             multiple={false}
             noDataMessage={t('domains.maps.noAdditionalDataLayers')}
+            filters={[{ field: 'type', op: IFilterOperator.NE, value: 'BASE' } as IFilter]}
           />
         </Box>
         <Box sx={{ flex: '1 1 48%', maxWidth: '402px' }}>
@@ -80,7 +93,13 @@ function MapsFormLayer({
               label: t(`${TRANSLATION_PREFIX}.layers.types.${type}`),
               value: type,
             }))}
-            rules={{ required: t('common.required_field') }}
+            rules={{
+              required: t('common.required_field'),
+              validate: async (value, formValues) => {
+                const layerId = formValues.id;
+                return validateKey(layerId, value, null);
+              },
+            }}
             textFieldProps={{
               fullWidth: true,
               InputProps: { className: 'input-style' },
@@ -119,23 +138,15 @@ function MapsFormLayer({
             }}
           />
         </Box>
-        <Box sx={{ flex: '1 1 48%', maxWidth: '402px' }}>
-          <PVSwitch
-            name="configuration.visibility"
-            control={control}
-            label={t(`${TRANSLATION_PREFIX}.fields.visibility`)}
-            defVal
-          />
-        </Box>
-        <Box sx={{ flex: '1 1 48%', maxWidth: '402px' }}>
+        <Box sx={{ flex: '1 1 48%', maxWidth: '402px', gap: '2' }}>
           <Button
             variant="contained"
             color="primary"
             size="small"
             onClick={onSubmit}
-            sx={{ textTransform: 'none', ml: 2 }}
+            sx={{ textTransform: 'none', m: 2 }}
           >
-            OK
+            {t('common.ok')}
           </Button>
           <Button
             variant="outlined"

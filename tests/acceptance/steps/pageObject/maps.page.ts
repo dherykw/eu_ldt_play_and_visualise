@@ -140,6 +140,19 @@ export class MapsPage extends CommonPage {
 
     async visualCheckMapImage(name: string,) {
         await this.page.waitForTimeout(1000);
-        await expect(this.page.getByRole('img', {name: "Map for " + name, exact: true})).toHaveScreenshot({ maxDiffPixels: 50 });
+        await this.page.screenshot()
+        await expect(this.page.getByRole('img', {
+            name: "Map for " + name,
+            exact: true
+        })).toHaveScreenshot({maxDiffPixels: 50});
+    }
+
+    async clickMoreOnLayerItem(name: string,) {
+        await this.mapItemsListLocator.filter({hasText: 'Layers'}).getByTestId('maps-form-item').filter({hasText: name}).locator("[id^=\"long-button-\"]").click();
+    }
+
+    async isLayerVisibleInMapLayerList(name: string, isVisible: boolean) {
+        if (isVisible) await expect(this.mapItemsListLocator.filter({hasText: 'Layers'}).getByTestId('maps-form-item').filter({hasText: name})).toBeVisible()
+        else await expect(this.mapItemsListLocator.filter({hasText: 'Layers'}).getByTestId('maps-form-item').filter({hasText: name})).not.toBeVisible()
     }
 }

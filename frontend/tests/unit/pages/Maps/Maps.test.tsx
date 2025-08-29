@@ -1,13 +1,15 @@
-import { render, screen, fireEvent, act, waitFor } from '@testing-library/react';
-import Maps from '../../../../src/pages/Maps/Maps';
-import { BreadcrumbProvider } from '../../../../src/context/BreadcrumbContext';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import { BREADCRUMBS } from '../../../../src/config/routes.const';
 import { ApiServiceContext } from '../../../../src/context/ApiServiceContext';
+import { BreadcrumbProvider } from '../../../../src/context/BreadcrumbContext';
+import { ReadOnlyProvider, useReadOnly } from '../../../../src/context/ReadOnlyContext';
+import { CRUD_STATE as CS, getInitialState } from '../../../../src/crud/crudReducer';
 import useList from '../../../../src/hooks/useList';
 import useMutate from '../../../../src/hooks/useMutate';
 import { MapsModel } from '../../../../src/models/maps.model';
+import Maps from '../../../../src/pages/Maps/Maps';
 import { IApiService } from '../../../../src/services/api/IApiService';
-import { BREADCRUMBS } from '../../../../src/config/routes.const';
-import { getInitialState, CRUD_STATE as CS } from '../../../../src/crud/crudReducer';
 
 jest.mock('../../../../src/components/KanbanView/MapGrid', () => ({
   __esModule: true,
@@ -58,6 +60,8 @@ jest.mock('../../../../src/pages/Maps/MapsList', () => ({
 
 const MAPS_HOME_TITLE = 'domains.maps.home';
 const MAPS_CREATE_TITLE = 'domains.maps.create';
+const MAPS_EDIT_TITLE = 'domains.maps.edit';
+const MAPS_VIEW_TITLE = 'domains.maps.view';
 
 const mockApiService: IApiService = {
   getAll: jest.fn(),
@@ -96,10 +100,23 @@ jest.mock('../../../../src/context/BreadcrumbContext', () => {
   };
 });
 
+let mockIsReadOnly = false;
+const mockSetIsReadOnly = jest.fn();
+
+jest.mock('../../../../src/context/ReadOnlyContext', () => ({
+  useReadOnly: jest.fn(),
+  ReadOnlyProvider: ({ children }: { readonly children: React.ReactNode }) => <div>{children}</div>,
+}));
+
 describe('Maps component', () => {
   beforeEach(() => {
     mockSetBreadcrumbs.mockClear();
     jest.spyOn(Date, 'now').mockReturnValue(1678886400000);
+    mockIsReadOnly = false;
+    (useReadOnly as jest.Mock).mockImplementation(() => ({
+      isReadOnly: mockIsReadOnly,
+      setIsReadOnly: mockSetIsReadOnly,
+    }));
 
     (useList as jest.Mock).mockReturnValue({
       data: [],
@@ -132,9 +149,15 @@ describe('Maps component', () => {
 
   function renderWithContext(component: React.ReactElement) {
     return render(
-      <BreadcrumbProvider>
-        <ApiServiceContext.Provider value={mockApiService}>{component}</ApiServiceContext.Provider>
-      </BreadcrumbProvider>,
+      <MemoryRouter>
+        <BreadcrumbProvider>
+          <ReadOnlyProvider>
+            <ApiServiceContext.Provider value={mockApiService}>
+              {component}
+            </ApiServiceContext.Provider>
+          </ReadOnlyProvider>
+        </BreadcrumbProvider>
+      </MemoryRouter>,
     );
   }
 
@@ -493,5 +516,117 @@ describe('Maps component', () => {
     });
     renderWithContext(<Maps />);
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(MAPS_HOME_TITLE);
+  });
+
+  describe('pageTitle logic', () => {
+    it('should display default title when status is not form-related', () => {
+      (getInitialState as jest.Mock).mockReturnValue({
+        status: CS.LIST_VIEW,
+        items: [],
+        isLoadingList: false,
+        isMutating: false,
+        viewMode: 'kanban',
+        hasKanbanView: true,
+      });
+      mockIsReadOnly = false;
+      renderWithContext(<Maps />);
+      expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(MAPS_HOME_TITLE);
+    });
+
+    it('should display "Create Map" title when status is CS.FORM_NEW', () => {
+      (getInitialState as jest.Mock).mockReturnValue({
+        status: CS.FORM_NEW,
+        items: [],
+        isLoadingList: false,
+        isMutating: false,
+        viewMode: 'kanban',
+        hasKanbanView: true,
+      });
+      mockIsReadOnly = false;
+      renderWithContext(<Maps />);
+      expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(MAPS_CREATE_TITLE);
+    });
+
+    it('should display "Create Map" title when status is CS.NEW_ERROR', () => {
+      (getInitialState as jest.Mock).mockReturnValue({
+        status: CS.NEW_ERROR,
+        items: [],
+        isLoadingList: false,
+        isMutating: false,
+        viewMode: 'kanban',
+        hasKanbanView: true,
+      });
+      mockIsReadOnly = false;
+      renderWithContext(<Maps />);
+      expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(MAPS_CREATE_TITLE);
+    });
+
+    it('should display "Edit Map" title when status is CS.FORM_EDIT and not read-only', () => {
+      (getInitialState as jest.Mock).mockReturnValue({
+        status: CS.FORM_EDIT,
+        items: [],
+        isLoadingList: false,
+        isMutating: false,
+        viewMode: 'kanban',
+        hasKanbanView: true,
+      });
+      mockIsReadOnly = false;
+      renderWithContext(<Maps />);
+      expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(MAPS_EDIT_TITLE);
+    });
+
+    it('should display "Edit Map" title when status is CS.EDIT_ERROR and not read-only', () => {
+      (getInitialState as jest.Mock).mockReturnValue({
+        status: CS.EDIT_ERROR,
+        items: [],
+        isLoadingList: false,
+        isMutating: false,
+        viewMode: 'kanban',
+        hasKanbanView: true,
+      });
+      mockIsReadOnly = false;
+      (useReadOnly as jest.Mock).mockImplementation(() => ({
+        isReadOnly: mockIsReadOnly,
+        setIsReadOnly: mockSetIsReadOnly,
+      }));
+      renderWithContext(<Maps />);
+      expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(MAPS_EDIT_TITLE);
+    });
+
+    it('should display "View Map" title when status is CS.FORM_EDIT and is read-only', () => {
+      (getInitialState as jest.Mock).mockReturnValue({
+        status: CS.FORM_EDIT,
+        items: [],
+        isLoadingList: false,
+        isMutating: false,
+        viewMode: 'kanban',
+        hasKanbanView: true,
+      });
+      mockIsReadOnly = true;
+      (useReadOnly as jest.Mock).mockImplementation(() => ({
+        isReadOnly: mockIsReadOnly,
+        setIsReadOnly: mockSetIsReadOnly,
+      }));
+      renderWithContext(<Maps />);
+      expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(MAPS_VIEW_TITLE);
+    });
+
+    it('should display "View Map" title when status is CS.EDIT_ERROR and is read-only', () => {
+      (getInitialState as jest.Mock).mockReturnValue({
+        status: CS.EDIT_ERROR,
+        items: [],
+        isLoadingList: false,
+        isMutating: false,
+        viewMode: 'kanban',
+        hasKanbanView: true,
+      });
+      mockIsReadOnly = true;
+      (useReadOnly as jest.Mock).mockImplementation(() => ({
+        isReadOnly: mockIsReadOnly,
+        setIsReadOnly: mockSetIsReadOnly,
+      }));
+      renderWithContext(<Maps />);
+      expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(MAPS_VIEW_TITLE);
+    });
   });
 });

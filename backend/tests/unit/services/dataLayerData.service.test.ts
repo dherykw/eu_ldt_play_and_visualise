@@ -311,13 +311,18 @@ describe('getDataFromAPI', () => {
     vi.clearAllMocks();
   });
 
-  it('should successfully fetch data and return parsed JSON', async () => {
-    const mockData = { message: 'Success', data: [{ id: 1 }] };
+  it('should successfully fetch data and return ArrayBuffer and headers', async () => {
+    const mockArrayBuffer = new ArrayBuffer(8);
+    const mockHeaders = new Headers();
+    mockHeaders.append('Content-Type', 'application/json');
+    mockHeaders.append('X-Custom-Header', 'custom-value');
+
     mockFetch.mockResolvedValueOnce({
       ok: true,
       status: 200,
       statusText: 'OK',
-      json: () => Promise.resolve(mockData),
+      arrayBuffer: () => Promise.resolve(mockArrayBuffer),
+      headers: mockHeaders,
     });
 
     const url = 'http://test.com/api/data';
@@ -329,7 +334,11 @@ describe('getDataFromAPI', () => {
       headers,
       signal: expect.any(AbortSignal),
     });
-    expect(result.data).toEqual(mockData);
+    expect(result.body).toEqual(mockArrayBuffer);
+    expect(result.headers).toEqual({
+      'content-type': 'application/json',
+      'x-custom-header': 'custom-value',
+    });
     expect(result.errors).toEqual([]);
   });
 
@@ -341,8 +350,11 @@ describe('getDataFromAPI', () => {
     const headers = {};
     const result: GetDataFromAPIResult = await getDataFromAPI(url, headers);
 
-    expect(result.data).toBeNull();
-    expect(result.errors[0]).toMatch(/Failed to fetch/);
+    expect(result.body).toBeNull();
+    expect(result.headers).toEqual({});
+    expect(result.errors[0]).toBe(
+      'An error occurred during API call to test.com: Failed to fetch'
+    );
   });
 
   it('should return an error for HTTP 404 Not Found', async () => {
@@ -350,13 +362,16 @@ describe('getDataFromAPI', () => {
       ok: false,
       status: 404,
       statusText: 'Not Found',
+      arrayBuffer: () => Promise.resolve(new ArrayBuffer(0)),
+      headers: new Headers(),
     });
 
     const url = 'http://test.com/api/data';
     const headers = {};
     const result: GetDataFromAPIResult = await getDataFromAPI(url, headers);
 
-    expect(result.data).toBeNull();
+    expect(result.body).toBeNull();
+    expect(result.headers).toEqual({});
     expect(result.errors[0]).toContain(
       'HTTP error from test.com. Status: 404 - Not Found'
     );
@@ -367,33 +382,18 @@ describe('getDataFromAPI', () => {
       ok: false,
       status: 500,
       statusText: 'Internal Server Error',
+      arrayBuffer: () => Promise.resolve(new ArrayBuffer(0)),
+      headers: new Headers(),
     });
 
     const url = 'http://test.com/api/data';
     const headers = {};
     const result: GetDataFromAPIResult = await getDataFromAPI(url, headers);
 
-    expect(result.data).toBeNull();
+    expect(result.body).toBeNull();
+    expect(result.headers).toEqual({});
     expect(result.errors[0]).toContain(
       'HTTP error from test.com. Status: 500 - Internal Server Error'
-    );
-  });
-
-  it('should return an error for malformed JSON response', async () => {
-    mockFetch.mockResolvedValueOnce({
-      ok: true,
-      status: 200,
-      statusText: 'OK',
-      json: () => Promise.reject(new Error('invalid json')),
-    });
-
-    const url = 'http://test.com/api/data';
-    const headers = {};
-    const result: GetDataFromAPIResult = await getDataFromAPI(url, headers);
-
-    expect(result.data).toBeNull();
-    expect(result.errors[0]).toContain(
-      'Malformed JSON response from test.com: invalid json'
     );
   });
 
@@ -429,7 +429,8 @@ describe('getDataFromAPI', () => {
       timeout
     );
 
-    expect(result.data).toBeNull();
+    expect(result.body).toBeNull();
+    expect(result.headers).toEqual({});
     expect(result.errors[0]).toContain(
       `Request to test.com timed out after ${timeout / 1000} seconds`
     );

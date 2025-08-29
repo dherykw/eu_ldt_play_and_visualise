@@ -185,6 +185,7 @@
       "create": "Nouvelle Carte",
       "create_success": "Une nouvelle carte a été ajoutée",
       "edit": "Modifier la carte",
+      "view": "Voir la carte",
       "edit_success": "Carte mise à jour avec succès",
       "delete_success": "Carte supprimée avec succès",
       "no_data": "Aucune carte trouvée.",
@@ -193,13 +194,18 @@
       "mutate_error": "Erreur lors de l'enregistrement de la carte",
       "delete_error": "Erreur lors de la suppression de la carte",
       "delete_title": "Supprimer la Carte",
-      "delete_body": "Êtes-vous sûr de vouloir supprimer cette carte ?",
+      "delete_body": "Êtes-vous sûr de vouloir supprimer cette carte?",
+      "delete_title_layer": "Supprimer le calque",
+      "delete_body_layer": "Êtes-vous sûr de vouloir supprimer ce calque?",
+      "delete_title_plot": "Supprimer le tracé",
+      "delete_body_plot": "Êtes-vous sûr de vouloir supprimer ce graphique?",
       "close": "fermer",
       "open": "ouvert",
       "errors": {
         "nameExists": "Le nom de la carte existe déjà",
         "layerNameExists": "Le nom de la couche existe déjà",
-        "invalidJsonConfiguration": "La configuration doit être un objet JSON valide"
+        "invalidJsonConfiguration": "La configuration doit être un objet JSON valide",
+        "noBaseDatalayers": "Aucune couche de base disponible"
       },
       "noAdditionalDataLayers": "Aucune couche de données supplémentaire disponible",
       "sections": {
@@ -256,6 +262,10 @@
           "symbol": "Symbole",
           "raster": "Raster",
           "background": "Arrière-plan"
+        },
+        "errors": {
+          "layerCannotBeDisplayed": "La couche ne peut pas être affichée",
+          "layerKeyExists": "La couche existe déjà"
         }
       }
     }
@@ -293,6 +303,7 @@
     "search": "Recherche",
     "cancel": "Annuler",
     "save": "Sauvegarder",
+    "close": "Fermer",
     "saving": "Sauvegarde...",
     "required_field": "Ce champ est requis",
     "max_length_field": "La longueur maximale est de {{value}} caractères",
@@ -315,7 +326,8 @@
     "key": "Clé",
     "value": "Valeur",
     "add": "Ajouter",
-    "delete": "Supprimer"
+    "delete": "Supprimer",
+    "ok": "Ok"
   },
   "errorBoundary": {
     "title": "Oups ! Quelque chose s'est mal passé.",
@@ -340,7 +352,7 @@
       "summary": "Veuillez réessayer plus tard ou contacter le support si le problème persiste."
     },
     "button": {
-      "returnToLogin": "Retourner à la page de connexion"
+      "continue": "Continuer"
     },
     "errorCode" : "Code d'erreur: "
   }

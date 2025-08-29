@@ -16,26 +16,10 @@ interface ReportAttributes {
 
 interface ReportCreationAttributes extends Optional<ReportAttributes, 'id'> {}
 
-export class Report
-  extends BaseModel<ReportAttributes, ReportCreationAttributes>
-  implements ReportAttributes
-{
-  public id!: string;
-
-  public name!: string;
-
-  public map_id!: string;
-
-  public content!: string;
-
-  public owner_id!: string;
-
-  public configuration!: string;
-
-  public createdAt!: Date;
-
-  public updatedAt!: Date;
-
+export class Report extends BaseModel<
+  ReportAttributes,
+  ReportCreationAttributes
+> {
   static initialize(sequelize: SequelizePkg.Sequelize) {
     Report.init(
       {

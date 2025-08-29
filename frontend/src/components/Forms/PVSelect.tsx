@@ -22,7 +22,7 @@ interface Props<TF extends FieldValues, TN extends Path<TF> = Path<TF>> {
   readonly rules?: RegisterOptions<TF, TN>;
   readonly defaultValue?: PathValue<TF, TN>;
   readonly textFieldProps?: TextFieldProps;
-  readonly autocompleteProps?: AutocompleteProps<PVSelectOption, false, false, false>;
+  readonly autocompleteProps?: Partial<AutocompleteProps<PVSelectOption, false, false, false>>;
 }
 
 function PVSelect<TF extends FieldValues, TN extends Path<TF> = Path<TF>>({
@@ -50,10 +50,10 @@ function PVSelect<TF extends FieldValues, TN extends Path<TF> = Path<TF>>({
             <TextField
               {...params}
               label={label}
-              margin="dense"
+              margin="none"
               fullWidth={textFieldProps?.fullWidth}
               error={!!fieldState.error}
-              helperText={fieldState.error?.message ?? ' '}
+              helperText={fieldState.error?.message}
               variant={textFieldProps?.variant}
               size={textFieldProps?.size}
               color={textFieldProps?.color}

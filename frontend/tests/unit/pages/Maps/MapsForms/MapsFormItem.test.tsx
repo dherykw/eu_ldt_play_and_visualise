@@ -1,47 +1,112 @@
 import { render, screen, fireEvent } from '@testing-library/react';
+import EditIcon from '@mui/icons-material/Edit';
 import { CustomError } from '../../../../../src/services/api';
 import MapsFormItem from '../../../../../src/pages/Maps/MapsForms/MapsFormItem';
+import { MapLayer } from '../../../../../src/models/maps.model';
+
+const layer = {
+  id: '1234',
+  configuration: {
+    name: 'Test layer',
+    type: '',
+    opacity: 100,
+  },
+};
+
+const fakeAction = {
+  label: 'Edit',
+  icon: EditIcon,
+  onClick: jest.fn(),
+};
 
 describe('MapsFormItem', () => {
   it('should render correctly with a name prop', () => {
-    render(<MapsFormItem name="Test Item" errors={[]} />);
+    render(
+      <MapsFormItem
+        name="Test Item"
+        errors={[]}
+        record={layer as MapLayer}
+        actions={[]}
+        isReadOnly={false}
+      />,
+    );
     expect(screen.getByText('Test Item')).toBeInTheDocument();
   });
 
   it('should render correctly with a name and type prop', () => {
-    render(<MapsFormItem name="Test Item" type="circle" errors={[]} />);
+    render(
+      <MapsFormItem
+        name="Test Item"
+        type="circle"
+        errors={[]}
+        record={layer as MapLayer}
+        actions={[]}
+        isReadOnly={false}
+      />,
+    );
     expect(screen.getByText('Test Item')).toBeInTheDocument();
     expect(screen.getByText('[domains.maps.layers.types.circle]')).toBeInTheDocument();
   });
 
   it('should render with a custom color prop', () => {
-    render(<MapsFormItem name="Test Item" color="#FF0000" errors={[]} />);
+    render(
+      <MapsFormItem
+        name="Test Item"
+        color="#FF0000"
+        errors={[]}
+        record={layer as MapLayer}
+        actions={[]}
+        isReadOnly={false}
+      />,
+    );
     const colorBar = screen.getByTestId('color-bar');
     expect(colorBar).toHaveStyle('background-color: #FF0000');
   });
 
   it('should render all three action buttons (Zoom, Toggle Visibility, Options)', () => {
-    render(<MapsFormItem name="Test Item" errors={[]} />);
+    render(
+      <MapsFormItem
+        name="Test Item"
+        errors={[]}
+        record={layer as MapLayer}
+        actions={[fakeAction]}
+        isReadOnly={false}
+      />,
+    );
     expect(screen.getByLabelText('Zoom to item')).toBeInTheDocument();
     expect(screen.getByLabelText('Toggle visibility')).toBeInTheDocument();
-    expect(screen.getByLabelText('Options')).toBeInTheDocument();
+    expect(screen.getByLabelText('more')).toBeInTheDocument();
   });
 
   it('should display the correct tooltips for each button', async () => {
-    render(<MapsFormItem name="Test Item" errors={[]} />);
+    render(
+      <MapsFormItem
+        name="Test Item"
+        errors={[]}
+        record={layer as MapLayer}
+        actions={[fakeAction]}
+        isReadOnly={false}
+      />,
+    );
     fireEvent.mouseOver(screen.getByLabelText('Zoom to item'));
     expect(await screen.findByText('Zoom to item')).toBeInTheDocument();
 
     fireEvent.mouseOver(screen.getByLabelText('Toggle visibility'));
     expect(await screen.findByText('Toggle visibility')).toBeInTheDocument();
-
-    fireEvent.mouseOver(screen.getByLabelText('Options'));
-    expect(await screen.findByText('Options')).toBeInTheDocument();
   });
 
   it('should call the onZoom callback when the "Zoom to item" button is clicked', () => {
     const mockOnZoom = jest.fn();
-    render(<MapsFormItem name="Test Item" onZoom={mockOnZoom} errors={[]} />);
+    render(
+      <MapsFormItem
+        name="Test Item"
+        onZoom={mockOnZoom}
+        errors={[]}
+        record={layer as MapLayer}
+        actions={[]}
+        isReadOnly={false}
+      />,
+    );
     fireEvent.click(screen.getByLabelText('Zoom to item'));
     expect(mockOnZoom).toHaveBeenCalledTimes(1);
   });
@@ -49,35 +114,78 @@ describe('MapsFormItem', () => {
   it('should call the onToggleVisibility callback when the "Toggle visibility" button is clicked', () => {
     const mockOnToggleVisibility = jest.fn();
     render(
-      <MapsFormItem name="Test Item" onToggleVisibility={mockOnToggleVisibility} errors={[]} />,
+      <MapsFormItem
+        name="Test Item"
+        onToggleVisibility={mockOnToggleVisibility}
+        errors={[]}
+        record={layer as MapLayer}
+        actions={[]}
+        isReadOnly={false}
+      />,
     );
     fireEvent.click(screen.getByLabelText('Toggle visibility'));
     expect(mockOnToggleVisibility).toHaveBeenCalledTimes(1);
   });
 
-  it('should call the onMenuClick callback when the "Options" button is clicked', () => {
-    const mockOnMenuClick = jest.fn();
-    render(<MapsFormItem name="Test Item" onMenuClick={mockOnMenuClick} errors={[]} />);
-    fireEvent.click(screen.getByLabelText('Options'));
-    expect(mockOnMenuClick).toHaveBeenCalledTimes(1);
+  it('should display VisibilityOffIcon when visibility is false', () => {
+    render(
+      <MapsFormItem
+        name="Test Item"
+        visibility={false}
+        errors={[]}
+        record={layer as MapLayer}
+        actions={[]}
+        isReadOnly={false}
+      />,
+    );
+    expect(screen.getByTestId('VisibilityOffIcon')).toBeInTheDocument();
   });
 
   it('should use the default color if not provided', () => {
-    render(<MapsFormItem name="Test Item" errors={[]} />);
+    render(
+      <MapsFormItem
+        name="Test Item"
+        errors={[]}
+        record={layer as MapLayer}
+        actions={[]}
+        isReadOnly={false}
+      />,
+    );
     const colorBar = screen.getByTestId('color-bar');
     expect(colorBar).toHaveStyle('background-color: #1E88E5');
   });
 
   it('should not display the type if not provided', () => {
-    render(<MapsFormItem name="Test Item" errors={[]} />);
+    render(
+      <MapsFormItem
+        name="Test Item"
+        errors={[]}
+        record={layer as MapLayer}
+        actions={[]}
+        isReadOnly={false}
+      />,
+    );
     expect(screen.queryByText(/\[.*\]/)).not.toBeInTheDocument();
   });
 
   it('should not throw errors if optional callback props are not provided', () => {
-    expect(() => render(<MapsFormItem name="Test Item" errors={[]} />)).not.toThrow();
+    expect(
+      () =>
+        // eslint-disable-next-line implicit-arrow-linebreak
+        render(
+          <MapsFormItem
+            name="Test Item"
+            errors={[]}
+            record={layer as MapLayer}
+            actions={[]}
+            isReadOnly={false}
+          />,
+        ),
+      // eslint-disable-next-line function-paren-newline
+    ).not.toThrow();
   });
 
-  it('should display first error when provided', () => {
+  it('should display first error when provided', async () => {
     const errors = [
       {
         id: 'id_1',
@@ -90,18 +198,46 @@ describe('MapsFormItem', () => {
         error: new CustomError('Layer error 2 message', 'LAYER_ERROR_CODE_2'),
       },
     ];
-    render(<MapsFormItem name="Test Item" errors={errors} />);
-    expect(screen.getByText('Layer error 1 message')).toBeInTheDocument();
+    render(
+      <MapsFormItem
+        name="Test Item"
+        errors={errors}
+        record={layer as MapLayer}
+        actions={[]}
+        isReadOnly={false}
+      />,
+    );
+    expect(
+      screen.getByText('domains.maps.layers.errors.layerCannotBeDisplayed'),
+    ).toBeInTheDocument();
+    fireEvent.mouseOver(screen.getByLabelText('Layer error 1 message'));
+    expect(await screen.findByText('Layer error 1 message')).toBeInTheDocument();
     expect(screen.queryByText('Layer error 2 message')).not.toBeInTheDocument();
   });
 
   it('should not display errors when errors array is empty', () => {
-    render(<MapsFormItem name="Test Item" errors={[]} />);
+    render(
+      <MapsFormItem
+        name="Test Item"
+        errors={[]}
+        record={layer as MapLayer}
+        actions={[]}
+        isReadOnly={false}
+      />,
+    );
     expect(screen.queryByText(/Error/)).not.toBeInTheDocument();
   });
 
   it('should not display errors when errors prop is not provided', () => {
-    render(<MapsFormItem name="Test Item" errors={[]} />);
+    render(
+      <MapsFormItem
+        name="Test Item"
+        errors={[]}
+        record={layer as MapLayer}
+        actions={[]}
+        isReadOnly={false}
+      />,
+    );
     expect(screen.queryByText(/Error/)).not.toBeInTheDocument();
   });
 });

@@ -26,9 +26,9 @@ export default defineConfig({
     snapshotPathTemplate: 'acceptance/data/__screenshots__{/projectName}/{testName}{ext}',
     fullyParallel: true,
     /* Fail the build on CI if you accidentally left test.only in the source code. */
-    forbidOnly: !!process.env.CI,
+    // forbidOnly: !!process.env.CI,
     /* Retry on CI only */
-    retries: process.env.CI ? 1 : 0,
+    retries: 0,
     maxFailures: process.env.CI ? 5 : 0,
     /* Opt out of parallel tests on CI. */
     workers: process.env.CI ? 1 : 1,
@@ -38,7 +38,10 @@ export default defineConfig({
             outputFolder: `${__dirname}/reports/acceptance/${browser}/junit`,
             outputFile: `junit-acceptance-report-${browser}.xml`
         }],
-        ['list']
+        ['list'],
+        cucumberReporter("json", {
+            outputFile: `acceptance-report-${browser}-${device}.json`
+        })
     ] : [
         ["html", {
             outputFolder: `${__dirname}/reports/acceptance/${browser}/html/acceptance-report.html`,

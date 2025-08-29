@@ -6,14 +6,16 @@ export type LayerType = 'circle' | 'line';
 export type PlotType = 'bar';
 
 export interface LayerPlotsCommon {
+  key: string;
   name: string;
   color: string;
   visibility: boolean;
 }
 
 export interface LayerConfiguration extends LayerPlotsCommon {
-  type: LayerType;
+  type: LayerType | '';
   opacity: number;
+  beforeKey: string | null;
 }
 
 export interface PlotConfiguration extends LayerPlotsCommon {
@@ -38,13 +40,11 @@ export interface MapLayersPlotsModel {
 }
 
 export type MapScope = 'PRIVATE' | 'RESTRICTED' | 'PUBLIC';
-export type MapStyle = 'positron' | 'bright' | 'liberty';
-
 export interface MapsModel {
   id: string;
   name: string;
   scope: MapScope;
-  style_url: MapStyle;
+  style_url: string | undefined;
   description: string;
   map_image: string;
   layers: MapLayer[];

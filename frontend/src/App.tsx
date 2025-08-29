@@ -9,6 +9,7 @@ import { APP_ROUTES } from './config/routes.const';
 import { useActiveSession } from './context/ActiveSessionContext';
 import { ApiServiceContext } from './context/ApiServiceContext';
 import { AppConfigProvider, useAppConfigContext } from './context/AppConfigContext';
+import { ReadOnlyProvider } from './context/ReadOnlyContext';
 import AuthGuard from './guards/AuthGuard';
 import Assets from './pages/Assets/Assets';
 import { Dashboard } from './pages/Dashboard/Dashboard';
@@ -70,7 +71,24 @@ function AppContent() {
                 path={APP_ROUTES.MAPS}
                 element={<Navigate to={APP_ROUTES.MAPS_VISUALISATION} replace />}
               />
-              <Route path={APP_ROUTES.MAPS_VISUALISATION} element={<MapsVisualisation />} />
+              <Route
+                path={APP_ROUTES.MAPS_VISUALISATION}
+                element={
+                  // eslint-disable-next-line react/jsx-wrap-multilines
+                  <ReadOnlyProvider>
+                    <MapsVisualisation />
+                  </ReadOnlyProvider>
+                }
+              />
+              <Route
+                path={`${APP_ROUTES.MAPS_VISUALISATION}/:id`}
+                element={
+                  // eslint-disable-next-line react/jsx-wrap-multilines
+                  <ReadOnlyProvider>
+                    <MapsVisualisation />
+                  </ReadOnlyProvider>
+                }
+              />
               <Route path={APP_ROUTES.DATALAYERS} element={<DataLayers />} />
               <Route path={APP_ROUTES.PLOTS} element={<Plots />} />
               <Route path="/assets" element={<Assets />} />

@@ -3,7 +3,9 @@ import { DataSource } from '@models/dataSource.model.js';
 import { SourceConfiguration } from '@models/sourceConfiguration.model.js';
 import { SecurityConfiguration } from '@models/securityConfiguration.model.js';
 import { SecurityType } from '../types/dataSource.types.js';
+import { DataLayerDataType } from '../types/dataLayer.types.js';
 import { BaseAuthProvider } from '../providers/auth-base.provider.js';
+import { getExpectedResponse } from '../utils/apiResponseTransformer/getExpectedResponse.js';
 
 interface DataLayerWithAssociations extends DataLayer {
   datasource: DataSource & {
@@ -13,7 +15,8 @@ interface DataLayerWithAssociations extends DataLayer {
 }
 
 export interface GetDataFromAPIResult {
-  data: unknown;
+  body: ArrayBuffer | null;
+  headers: Record<string, string>;
   errors: string[];
 }
 
@@ -163,7 +166,8 @@ export async function getDataFromAPI(
   timeout: number = 10000
 ): Promise<GetDataFromAPIResult> {
   const errors: string[] = [];
-  let data: unknown = null;
+  let body: ArrayBuffer | null = null;
+  const responseHeaders: Record<string, string> = {};
 
   try {
     const response = await fetch(url, {
@@ -176,17 +180,13 @@ export async function getDataFromAPI(
       errors.push(
         `HTTP error from ${new URL(url).host}. Status: ${response.status} - ${response.statusText}`
       );
-      return { data, errors };
+      return { body: null, headers: {}, errors };
     }
 
-    try {
-      data = await response.json();
-    } catch (jsonError: any) {
-      errors.push(
-        `Malformed JSON response from ${new URL(url).host}: ${jsonError.message}`
-      );
-      return { data: null, errors };
-    }
+    body = await response.arrayBuffer();
+    response.headers.forEach((value, key) => {
+      responseHeaders[key] = value;
+    });
   } catch (error: any) {
     if (error.name === 'AbortError') {
       errors.push(
@@ -206,7 +206,7 @@ export async function getDataFromAPI(
     }
   }
 
-  return { data, errors };
+  return { body, headers: responseHeaders, errors };
 }
 
 export const fetchDataLayerData = async (
@@ -216,7 +216,8 @@ export const fetchDataLayerData = async (
     getDataFromDB: IGetDataFromDB;
     getAPIAuthInfo: IGetAPIAuthInfo;
     getDataFromAPI: IGetDataFromAPI;
-  }
+  },
+  type: DataLayerDataType = DataLayerDataType.GEO
 ): Promise<{
   data: unknown;
   features: string[];
@@ -257,13 +258,24 @@ export const fetchDataLayerData = async (
       dataLayerWithConfigs.datasource.SourceConfiguration,
       authHeaders
     );
-    const { data: apiData, errors: apiErrors } = await getDataFromAPIImpl(
-      url,
-      headers
-    );
+    const {
+      body: apiBody,
+      headers: apiHeaders,
+      errors: apiErrors,
+    } = await getDataFromAPIImpl(url, headers);
     allErrors.push(...apiErrors);
 
-    data = apiData;
+    if (allErrors.length === 0) {
+      const {
+        data: resData,
+        errors: resErrors,
+        features: resFeatures,
+      } = await getExpectedResponse(apiBody, apiHeaders, type);
+      allErrors.push(...resErrors);
+      features.push(...resFeatures);
+
+      data = resData;
+    }
   } catch (error: any) {
     const errorMessage = `An unexpected error occurred in fetchDataLayerData: ${error.message}`;
     allErrors.push(errorMessage);

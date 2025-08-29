@@ -117,6 +117,8 @@ export class DataSourcePage extends CommonPage {
                     .fill(data[i].key);
                 await this.headerSourceValue(i)
                     .fill(data[i].value);
+                await this.headerSourceValue(i)
+                    .press('Tab')
             }
         } else if (config === "Security") {
             for (let i = 0; i < data.length; i++) {
@@ -125,6 +127,8 @@ export class DataSourcePage extends CommonPage {
                     .fill(data[i].key);
                 await this.headerSecurityValue(i)
                     .fill(data[i].value);
+                await this.headerSecurityValue(i)
+                    .press('Tab')
             }
         }
     }
@@ -138,6 +142,8 @@ export class DataSourcePage extends CommonPage {
                     .fill(data[i].key);
                 await this.headerSourceValue(dataIndex)
                     .fill(data[i].value);
+                await this.headerSourceValue(dataIndex)
+                    .press('Tab')
             }
         } else if (config === "Security") {
             for (let i = 0; i < data.length; i++) {
@@ -147,6 +153,8 @@ export class DataSourcePage extends CommonPage {
                     .fill(data[i].key);
                 await this.headerSecurityValue(dataIndex)
                     .fill(data[i].value);
+                await this.headerSecurityValue(dataIndex)
+                    .press('Tab')
             }
         }
     }

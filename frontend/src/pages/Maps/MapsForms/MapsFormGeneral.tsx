@@ -3,13 +3,13 @@ import React from 'react';
 import { Control, FieldArrayWithId } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import '../../../assets/styles/components.scss';
-import { MapsFormData } from '../../../models/maps.model';
-import MapsFormListItem from './MapsFormListItem';
-import MapsFormMap from './MapsFormMap';
-import { FormMapComponentRenderProps } from './MapsFormManager';
 import { MapError } from '../../../components/Maps/maps.interfaces';
+import { MapLayer, MapsFormData } from '../../../models/maps.model';
+import MapsFormListItem from './MapsFormListItem';
+import { FormMapComponentRenderProps } from './MapsFormManager';
+import MapsFormMap from './MapsFormMap';
 
-interface MapsFormGeneralProps {
+export interface MapsFormGeneralProps {
   readonly control: Control<MapsFormData>;
   readonly validateName: (value: string) => Promise<boolean | string>;
   readonly expandedSections: Record<string, boolean>;
@@ -21,6 +21,13 @@ interface MapsFormGeneralProps {
   readonly layers: FieldArrayWithId<MapsFormData, 'layers', 'rhfId'>[];
   readonly plots: FieldArrayWithId<MapsFormData, 'plots', 'id'>[];
   readonly mapErrors: MapError[];
+  readonly onEditLayer: (layer: MapLayer) => void;
+  readonly onDeleteLayer: (layer: MapLayer) => void;
+  readonly onToggleLayerVisibility: (layer: MapLayer) => void;
+  readonly showLayerForm: boolean;
+  readonly showPlotForm: boolean;
+  readonly isReadOnly: boolean;
+  readonly mapStyleError?: MapError;
 }
 
 function MapsFormGeneral({
@@ -35,13 +42,25 @@ function MapsFormGeneral({
   layers,
   plots,
   mapErrors,
+  onEditLayer,
+  onDeleteLayer,
+  onToggleLayerVisibility,
+  showLayerForm,
+  showPlotForm,
+  isReadOnly,
+  mapStyleError,
 }: MapsFormGeneralProps): React.ReactElement {
   const { t } = useTranslation();
   const TRANSLATION_PREFIX = 'domains.maps';
 
   return (
-    <Box data-testid="map-form">
-      <MapsFormMap control={control} validateName={validateName} />
+    <Box data-testid="map-form" display="flex" flexDirection="column" gap={2}>
+      <MapsFormMap
+        control={control}
+        validateName={validateName}
+        isReadOnly={isReadOnly}
+        mapStyleError={mapStyleError}
+      />
       <MapsFormListItem
         title={t(`${TRANSLATION_PREFIX}.sections.layersInformation`)}
         titleButton={t(`${TRANSLATION_PREFIX}.buttons.layer`)}
@@ -49,9 +68,13 @@ function MapsFormGeneral({
         expanded={expandedSections.layers}
         onToggle={() => onToggleSection('layers')}
         onAdd={onAddLayer}
-        // onMenuClick={() => console.log('Layer menu')}
         form={layerForm}
         errors={mapErrors}
+        onEditItem={(item) => onEditLayer(item as MapLayer)}
+        onDeleteItem={(item) => onDeleteLayer(item as MapLayer)}
+        onToggleVisibility={(item) => onToggleLayerVisibility(item as MapLayer)}
+        showAddButton={!showLayerForm}
+        isReadOnly={isReadOnly}
       />
       <MapsFormListItem
         title={t(`${TRANSLATION_PREFIX}.sections.plotsInformation`)}
@@ -60,9 +83,13 @@ function MapsFormGeneral({
         expanded={expandedSections.plots}
         onToggle={() => onToggleSection('plots')}
         onAdd={onAddPlot}
-        // onMenuClick={() => console.log('Layer menu')}
         form={plotForm}
         errors={mapErrors}
+        onEditItem={(item) => onEditLayer(item as MapLayer)}
+        onDeleteItem={(item) => onDeleteLayer(item as MapLayer)}
+        onToggleVisibility={(item) => onToggleLayerVisibility(item as MapLayer)}
+        showAddButton={!showPlotForm}
+        isReadOnly={isReadOnly}
       />
     </Box>
   );
@@ -80,6 +107,12 @@ export function MapsFormGeneralAdapter({
   layers,
   plots,
   mapErrors,
+  onEditLayer,
+  onDeleteLayer,
+  onToggleLayerVisibility,
+  showLayerForm,
+  showPlotForm,
+  isReadOnly,
 }: Readonly<FormMapComponentRenderProps<MapsFormData>>): React.ReactElement {
   return (
     <MapsFormGeneral
@@ -94,6 +127,12 @@ export function MapsFormGeneralAdapter({
       layers={layers}
       plots={plots}
       mapErrors={mapErrors}
+      onEditLayer={onEditLayer}
+      onDeleteLayer={onDeleteLayer}
+      onToggleLayerVisibility={onToggleLayerVisibility}
+      showLayerForm={showLayerForm}
+      showPlotForm={showPlotForm}
+      isReadOnly={isReadOnly}
     />
   );
 }
@@ -101,6 +140,7 @@ export function MapsFormGeneralAdapter({
 MapsFormGeneral.defaultProps = {
   layerForm: null,
   plotForm: null,
+  mapStyleError: undefined,
 };
 
 export default MapsFormGeneral;

@@ -1,37 +1,39 @@
-import { useCallback, useEffect, useState, useReducer, ReactElement, useRef, useMemo } from 'react';
+import { ReactElement, useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useNavigate, useParams } from 'react-router-dom';
+import MapGrid from '../../components/KanbanView/MapGrid';
+import type { PVSnackbarProps } from '../../components/PVSnackbar/PVSnackbar';
+import { IFilter } from '../../config/interfaces';
+import { BREADCRUMBS } from '../../config/routes.const';
+import { useApiService } from '../../context/ApiServiceContext';
+import { useBreadcrumb } from '../../context/BreadcrumbContext';
+import { useReadOnly } from '../../context/ReadOnlyContext';
 import {
   getCrumbCfg,
+  getErrSnack,
   getListAct,
   getMutCmd,
   getMutOut,
-  shouldReload,
   getNotifications,
-  getErrSnack,
+  shouldReload,
 } from '../../crud/crud.utils';
-import { getShowUI } from '../../crud/getShowUI';
-import { useBreadcrumb } from '../../context/BreadcrumbContext';
-import { BREADCRUMBS } from '../../config/routes.const';
-import useList from '../../hooks/useList';
-import useMutate from '../../hooks/useMutate';
-import { MapsFormData, MapsModel as DSModel, MapLayer, MapPlot } from '../../models/maps.model';
-import SearchFilter from '../../crud/SearchFilter';
-import DataList from './MapsList';
-import MunMutations from './MapsMutations';
 import {
-  crudReducer,
-  getInitialState,
-  CRUD_STATE as CS,
   CRUD_ACTION_TYPE as CAT,
   CrudAction,
+  crudReducer,
   CrudState,
+  CRUD_STATE as CS,
+  getInitialState,
 } from '../../crud/crudReducer';
-import { IFilter } from '../../config/interfaces';
-import { useApiService } from '../../context/ApiServiceContext';
+import type { CrudViewProps, ListProps, MutationsProps } from '../../crud/CrudView';
 import CrudView from '../../crud/CrudView';
-import MapGrid from '../../components/KanbanView/MapGrid';
-import type { CrudViewProps, MutationsProps, ListProps } from '../../crud/CrudView';
-import type { PVSnackbarProps } from '../../components/PVSnackbar/PVSnackbar';
+import { getShowUI } from '../../crud/getShowUI';
+import SearchFilter from '../../crud/SearchFilter';
+import useList from '../../hooks/useList';
+import useMutate from '../../hooks/useMutate';
+import { MapsModel as DSModel, MapLayer, MapPlot, MapsFormData } from '../../models/maps.model';
+import DataList from './MapsList';
+import MunMutations from './MapsMutations';
 
 interface MapGridItem {
   id: string;
@@ -54,6 +56,9 @@ const Maps = function MapsComponent(): ReactElement {
   const { t } = useTranslation();
   const { setBreadcrumbs } = useBreadcrumb();
   const apiService = useApiService();
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const { isReadOnly, setIsReadOnly } = useReadOnly();
 
   const localReducer: React.Reducer<DSState, DSAction> = crudReducer;
   const initialState: DSState = {
@@ -213,9 +218,15 @@ const Maps = function MapsComponent(): ReactElement {
 
   useEffect(() => {
     setBreadcrumbs(
-      getCrumbCfg(state.status, BREADCRUMBS.MAPS, `${domainKey}.create`, `${domainKey}.edit`),
+      getCrumbCfg(
+        state.status,
+        BREADCRUMBS.MAPS,
+        `${domainKey}.create`,
+        `${domainKey}.edit`,
+        isReadOnly ? `${domainKey}.view` : undefined,
+      ),
     );
-  }, [state.status, setBreadcrumbs, t]);
+  }, [state.status, setBreadcrumbs, t, isReadOnly]);
 
   useEffect(() => {
     setListTrigger(Date.now());
@@ -289,6 +300,20 @@ const Maps = function MapsComponent(): ReactElement {
     dispatch(action);
   }, [dispatch]);
 
+  useEffect(() => {
+    if (id && state.status === CS.LIST_VIEW && state.items.length > 0) {
+      const record = state.items.find((item) => item.id === id);
+      if (record) {
+        setIsReadOnly(true);
+        handleEditMaps(record);
+      } else {
+        navigate('/404');
+      }
+    } else if (!id) {
+      setIsReadOnly(false);
+    }
+  }, [id, state.status, state.items, handleEditMaps, navigate, setIsReadOnly]);
+
   const uiFlags = useMemo(() => {
     const params = {
       opStatus: state.status,
@@ -351,8 +376,10 @@ const Maps = function MapsComponent(): ReactElement {
   let pageTitle = t(BREADCRUMBS.MAPS.label);
   if (state.status === CS.FORM_NEW || state.status === CS.NEW_ERROR) {
     pageTitle = t(`${domainKey}.create`);
-  } else if (state.status === CS.FORM_EDIT || state.status === CS.EDIT_ERROR) {
+  } else if ((state.status === CS.FORM_EDIT || state.status === CS.EDIT_ERROR) && !isReadOnly) {
     pageTitle = t(`${domainKey}.edit`);
+  } else if ((state.status === CS.FORM_EDIT || state.status === CS.EDIT_ERROR) && isReadOnly) {
+    pageTitle = t(`${domainKey}.view`);
   }
 
   const crudViewProps: CrudViewProps<DSModel, MapsFormData> = {

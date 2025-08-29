@@ -77,6 +77,18 @@ describe('crud.utils', () => {
       expect(getCrumbCfg(CS.IDLE, base, createKey, editKey)).toEqual([base]);
       expect(getCrumbCfg(CS.LOADING, base, createKey, editKey)).toEqual([base]);
     });
+
+    it('should return base and override crumb when overrideCrumb is provided', () => {
+      const overrideCrumb = 'maps.view';
+      const expected = [base, { label: overrideCrumb, path: base.path }];
+      expect(getCrumbCfg(CS.FORM_NEW, base, createKey, editKey, overrideCrumb)).toEqual(expected);
+      expect(getCrumbCfg(CS.FORM_EDIT, base, createKey, editKey, overrideCrumb)).toEqual(expected);
+      expect(getCrumbCfg(CS.LIST_VIEW, base, createKey, editKey, overrideCrumb)).toEqual(expected);
+    });
+
+    it('should return only base crumb when no overrideCrumb is provided and status is not FORM_NEW or FORM_EDIT', () => {
+      expect(getCrumbCfg(CS.LIST_VIEW, base, createKey, editKey)).toEqual([base]);
+    });
   });
 
   describe('getListAct', () => {
@@ -189,12 +201,12 @@ describe('crud.utils', () => {
 
     it('should return create command for SAVING_NEW status with form', () => {
       const expected = { type: 'create', args: [mockForm], opKey: 'create' };
-      expect(getMutCmd(CS.SAVING_NEW, mockForm, undefined, undefined)).toEqual(expected);
+      expect(getMutCmd(CS.SAVING_NEW, mockForm)).toEqual(expected);
     });
 
     it('should return edit command for SAVING_EDIT status with form and current', () => {
       const expected = { type: 'edit', args: [mockCurrent.id, mockForm], opKey: 'edit' };
-      expect(getMutCmd(CS.SAVING_EDIT, mockForm, mockCurrent, undefined)).toEqual(expected);
+      expect(getMutCmd(CS.SAVING_EDIT, mockForm, mockCurrent)).toEqual(expected);
     });
 
     it('should return delete command for DELETING status with targetId', () => {
@@ -207,16 +219,16 @@ describe('crud.utils', () => {
     });
 
     it('should return null if SAVING_NEW but no form', () => {
-      expect(getMutCmd(CS.SAVING_NEW, undefined, undefined, undefined)).toBeNull();
+      expect(getMutCmd(CS.SAVING_NEW)).toBeNull();
     });
 
     it('should return null if SAVING_EDIT but no form or current', () => {
-      expect(getMutCmd(CS.SAVING_EDIT, undefined, mockCurrent, undefined)).toBeNull();
-      expect(getMutCmd(CS.SAVING_EDIT, mockForm, undefined, undefined)).toBeNull();
+      expect(getMutCmd(CS.SAVING_EDIT, undefined, mockCurrent)).toBeNull();
+      expect(getMutCmd(CS.SAVING_EDIT, mockForm)).toBeNull();
     });
 
     it('should return null if DELETING but no targetId', () => {
-      expect(getMutCmd(CS.DELETING, undefined, undefined, undefined)).toBeNull();
+      expect(getMutCmd(CS.DELETING)).toBeNull();
     });
   });
 

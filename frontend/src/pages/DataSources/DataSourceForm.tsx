@@ -177,7 +177,7 @@ function DataSourceForm({
                 try {
                   const isUnique = await validator(value);
                   return isUnique || t(`${DATA_SOURCES_PREFIX}.errors.nameExists`);
-                } catch (error) {
+                } catch {
                   return t('common.apiError');
                 }
               },
@@ -338,7 +338,7 @@ export function DataSourceFormAdapter({
   onCancel,
   isLoading,
   onChange,
-}: FormComponentRenderProps<DataSourceFormData>): React.ReactElement {
+}: Readonly<FormComponentRenderProps<DataSourceFormData>>): React.ReactElement {
   return (
     <DataSourceForm
       initialData={initialData}

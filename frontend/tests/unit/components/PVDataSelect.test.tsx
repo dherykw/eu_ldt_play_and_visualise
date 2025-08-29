@@ -5,6 +5,7 @@ import PVDataSelect from '../../../src/components/PVDataSelect/PVDataSelect';
 import * as useListModule from '../../../src/hooks/useList';
 import { ApiServiceContext } from '../../../src/context/ApiServiceContext';
 import { CustomError, IApiService } from '../../../src/services/api/IApiService';
+import { IFilterOperator } from '../../../src/config/interfaces';
 
 const mockData = [
   { id: 1, name: 'Option 1', category: 'A' },
@@ -35,14 +36,13 @@ function TestWrapper({ children }: TestWrapperProps) {
 describe('PVDataSelect Component', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    const mockGetAll = jest.fn().mockResolvedValue(mockData);
     jest.spyOn(useListModule, 'default').mockReturnValue({
       data: mockData,
       loading: false,
       error: null,
       setTrigger: jest.fn(),
-      getAll(): Promise<void> {
-        throw new Error('Function not implemented.');
-      },
+      getAll: mockGetAll,
     });
   });
 
@@ -95,7 +95,7 @@ describe('PVDataSelect Component', () => {
     });
 
     await waitFor(() => {
-      expect(getValuesRef && getValuesRef(name)).toEqual([mockData[0].id]);
+      expect(getValuesRef?.(name)).toEqual([mockData[0].id]);
     });
   });
 
@@ -153,7 +153,7 @@ describe('PVDataSelect Component', () => {
     });
 
     await waitFor(() => {
-      expect(getValuesRef && getValuesRef(name)).toEqual([mockData[1].id]);
+      expect(getValuesRef?.(name)).toEqual([mockData[1].id]);
     });
   });
 
@@ -190,7 +190,7 @@ describe('PVDataSelect Component', () => {
     });
 
     await waitFor(() => {
-      expect(getValuesRef && getValuesRef(name)).toEqual([mockData[0].category]);
+      expect(getValuesRef?.(name)).toEqual([mockData[0].category]);
     });
   });
 
@@ -200,9 +200,7 @@ describe('PVDataSelect Component', () => {
       loading: false,
       error: new CustomError('Failed to fetch data', 'FETCH_ERROR'),
       setTrigger: jest.fn(),
-      getAll(): Promise<void> {
-        throw new Error('Function not implemented.');
-      },
+      getAll: jest.fn().mockResolvedValue([]),
     });
 
     render(
@@ -229,9 +227,7 @@ describe('PVDataSelect Component', () => {
       loading: true,
       error: null,
       setTrigger: jest.fn(),
-      getAll(): Promise<void> {
-        throw new Error('Function not implemented.');
-      },
+      getAll: jest.fn().mockResolvedValue([]),
     });
 
     render(
@@ -322,9 +318,7 @@ describe('PVDataSelect Component', () => {
       loading: false,
       error: null,
       setTrigger: jest.fn(),
-      getAll(): Promise<void> {
-        throw new Error('Function not implemented.');
-      },
+      getAll: jest.fn().mockResolvedValue([]),
     });
 
     const user = userEvent.setup();
@@ -355,9 +349,7 @@ describe('PVDataSelect Component', () => {
       loading: false,
       error: null,
       setTrigger: jest.fn(),
-      getAll(): Promise<void> {
-        throw new Error('Function not implemented.');
-      },
+      getAll: jest.fn().mockResolvedValue([]),
     });
 
     const customNoDataMessage = 'No additional data layers available';
@@ -381,6 +373,127 @@ describe('PVDataSelect Component', () => {
 
     await waitFor(() => {
       expect(screen.getByText(customNoDataMessage)).toBeInTheDocument();
+    });
+  });
+
+  it('displays initial data correctly when multiple is true and defaultValue contains objects', async () => {
+    const initialSelectedObjects = [mockData[0]];
+    const name = 'testField';
+
+    render(
+      <TestWrapper>
+        {({ control }) => (
+          <PVDataSelect
+            name={name}
+            control={control as Control<FieldValues>}
+            label="Test Label"
+            DOMAIN="TEST_DOMAIN"
+            defaultValue={initialSelectedObjects.map((obj) => obj.id)}
+            multiple
+          />
+        )}
+      </TestWrapper>,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText(mockData[0].name)).toBeInTheDocument();
+    });
+  });
+
+  it('handles single selection correctly with defaultValue and updates form value', async () => {
+    const user = userEvent.setup();
+    const name = 'testField';
+    let getValuesRef: ((name: string) => unknown) | undefined;
+
+    render(
+      <TestWrapper>
+        {({ control, getValues }) => {
+          getValuesRef = getValues;
+          return (
+            <PVDataSelect
+              name={name}
+              control={control as Control<FieldValues>}
+              label="Test Label"
+              DOMAIN="TEST_DOMAIN"
+              defaultValue={mockData[0].id}
+              multiple={false}
+            />
+          );
+        }}
+      </TestWrapper>,
+    );
+
+    // Check initial value
+    await waitFor(() => {
+      expect(screen.getByDisplayValue(mockData[0].name)).toBeInTheDocument();
+      expect(getValuesRef?.(name)).toEqual(mockData[0].id);
+    });
+
+    const input = screen.getByRole('combobox', { name: 'Test Label' });
+    await user.click(input);
+
+    const optionToSelect = mockData[1];
+    await waitFor(() => {
+      const optionElement = screen.getByRole('option', { name: optionToSelect.name });
+      user.click(optionElement);
+    });
+
+    await waitFor(() => {
+      expect(screen.getByDisplayValue(mockData[1].name)).toBeInTheDocument();
+      expect(getValuesRef?.(name)).toEqual(mockData[1].id);
+    });
+  });
+
+  it('handles isOptionEqualToValue with null value gracefully', async () => {
+    const name = 'testField';
+    render(
+      <TestWrapper>
+        {({ control }) => (
+          <PVDataSelect
+            name={name}
+            control={control as Control<FieldValues>}
+            label="Test Label"
+            DOMAIN="TEST_DOMAIN"
+            multiple={false}
+          />
+        )}
+      </TestWrapper>,
+    );
+
+    const input = screen.getByRole('combobox', { name: 'Test Label' });
+    expect(input).toBeInTheDocument();
+  });
+
+  it('passes filters prop to useList hook', async () => {
+    const mockGetAll = jest.fn().mockResolvedValue(mockData);
+    jest.spyOn(useListModule, 'default').mockReturnValue({
+      data: mockData,
+      loading: false,
+      error: null,
+      setTrigger: jest.fn(),
+      getAll: mockGetAll,
+    });
+
+    const testFilters = [{ field: 'type', op: IFilterOperator.NE, value: 'BASE' }];
+
+    render(
+      <TestWrapper>
+        {({ control }) => (
+          <PVDataSelect
+            name="testField"
+            control={control as Control<FieldValues>}
+            label="Test Label"
+            DOMAIN="TEST_DOMAIN"
+            filters={testFilters}
+          />
+        )}
+      </TestWrapper>,
+    );
+
+    await waitFor(() => {
+      expect(useListModule.default).toHaveBeenCalledWith(mockApiService, 'TEST_DOMAIN', {
+        filters: testFilters,
+      });
     });
   });
 });

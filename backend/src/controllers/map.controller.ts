@@ -115,7 +115,18 @@ export const listMaps = async (
       }
     }
 
-    const responses = await listMapsService(filters);
+    const { userInfo } = await authProvider.getUserInfo(
+      req.cookies.access_token
+    );
+
+    if (!userInfo.sub) {
+      return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+        error: 'Error fetching maps',
+        details: 'UserId is required',
+      });
+    }
+
+    const responses = await listMapsService(filters, userInfo.sub);
     return res
       .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
       .send(sanitizeResponse(responses));

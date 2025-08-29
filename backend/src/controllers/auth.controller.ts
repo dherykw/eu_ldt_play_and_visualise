@@ -27,6 +27,29 @@ async function getUserPermission(accessToken: string): Promise<boolean> {
   }
 }
 
+const getCookieOptions = () => {
+  const options: Partial<
+    FastifyReply['setCookie'] extends (
+      name: string,
+      value: string,
+      cookieOptions: infer O
+    ) => any
+      ? O
+      : never
+  > = {
+    path: '/',
+    httpOnly: true,
+    secure: true,
+    sameSite: 'lax' as const,
+  };
+
+  if (process.env.COOKIE_DOMAIN) {
+    options.domain = process.env.COOKIE_DOMAIN;
+  }
+
+  return options;
+};
+
 export async function getUser(request: FastifyRequest, reply: FastifyReply) {
   const accessToken = request.cookies.access_token;
 
@@ -93,30 +116,15 @@ export async function callback(request: FastifyRequest, reply: FastifyReply) {
     }
 
     if (tokens.idToken) {
-      reply.setCookie('id_token', tokens.idToken, {
-        path: '/',
-        httpOnly: true,
-        secure: true,
-        sameSite: 'lax',
-      });
+      reply.setCookie('id_token', tokens.idToken, getCookieOptions());
     }
 
     if (tokens.accessToken) {
-      reply.setCookie('access_token', tokens.accessToken, {
-        path: '/',
-        httpOnly: true,
-        secure: true,
-        sameSite: 'lax',
-      });
+      reply.setCookie('access_token', tokens.accessToken, getCookieOptions());
     }
 
     if (tokens.refreshToken) {
-      reply.setCookie('refresh_token', tokens.refreshToken, {
-        path: '/',
-        httpOnly: true,
-        secure: true,
-        sameSite: 'lax',
-      });
+      reply.setCookie('refresh_token', tokens.refreshToken, getCookieOptions());
     }
 
     return reply.redirect(process.env.FRONTEND_URL ?? '/');
@@ -138,29 +146,14 @@ export async function refreshToken(
 
     const tokens = await authProvider.refreshToken(refreshTokenCookie);
 
-    reply.setCookie('access_token', tokens.accessToken, {
-      path: '/',
-      httpOnly: true,
-      secure: true,
-      sameSite: 'lax',
-    });
+    reply.setCookie('access_token', tokens.accessToken, getCookieOptions());
 
     if (tokens.refreshToken) {
-      reply.setCookie('refresh_token', tokens.refreshToken, {
-        path: '/',
-        httpOnly: true,
-        secure: true,
-        sameSite: 'lax',
-      });
+      reply.setCookie('refresh_token', tokens.refreshToken, getCookieOptions());
     }
 
     if (tokens.idToken) {
-      reply.setCookie('id_token', tokens.idToken, {
-        path: '/',
-        httpOnly: true,
-        secure: true,
-        sameSite: 'lax',
-      });
+      reply.setCookie('id_token', tokens.idToken, getCookieOptions());
     }
 
     return reply
@@ -186,26 +179,11 @@ export async function logout(request: FastifyRequest, reply: FastifyReply) {
   try {
     await authProvider.logout(idToken);
 
-    reply.clearCookie('access_token', {
-      path: '/',
-      httpOnly: true,
-      secure: true,
-      sameSite: 'lax',
-    });
+    reply.clearCookie('access_token', getCookieOptions());
 
-    reply.clearCookie('refresh_token', {
-      path: '/',
-      httpOnly: true,
-      secure: true,
-      sameSite: 'lax',
-    });
+    reply.clearCookie('refresh_token', getCookieOptions());
 
-    reply.clearCookie('id_token', {
-      path: '/',
-      httpOnly: true,
-      secure: true,
-      sameSite: 'lax',
-    });
+    reply.clearCookie('id_token', getCookieOptions());
 
     return reply
       .status(HTTP_CONSTANTS.HTTP_STATUS_OK)

@@ -185,6 +185,7 @@
       "create": "Neue Karte",
       "create_success": "Eine neue Karte wurde hinzugefügt",
       "edit": "Karte bearbeiten",
+      "view": "Karte anzeigen",
       "edit_success": "Karte erfolgreich aktualisiert",
       "delete_success": "Karte erfolgreich gelöscht",
       "no_data": "Keine Karten gefunden.",
@@ -194,12 +195,17 @@
       "delete_error": "Fehler beim Löschen der Karte",
       "delete_title": "Karte löschen",
       "delete_body": "Sind Sie sicher, dass Sie diese Karte löschen möchten?",
+      "delete_title_layer": "Ebene löschen",
+      "delete_body_layer": "Sind Sie sicher, dass Sie diese Ebene löschen möchten?",
+      "delete_title_plot": "Handlung löschen",
+      "delete_body_plot": "Sind Sie sicher, dass Sie diesen Plot löschen möchten?",
       "close": "schließen",
       "open": "öffnen",
       "errors": {
         "nameExists": "Der Kartenname existiert bereits",
         "layerNameExists": "Ebenenname existiert bereits",
-        "invalidJsonConfiguration": "Die Konfiguration muss ein gültiges JSON-Objekt sein"
+        "invalidJsonConfiguration": "Die Konfiguration muss ein gültiges JSON-Objekt sein",
+        "noBaseDatalayers": "Keine Basisdatenschichten verfügbar"
       },
       "noAdditionalDataLayers": "Keine zusätzlichen Datenschichten verfügbar",
       "sections": {
@@ -256,6 +262,10 @@
           "symbol": "Symbol",
           "raster": "Raster",
           "background": "Hintergrund"
+        },
+        "errors": {
+          "layerCannotBeDisplayed": "Ebene kann nicht angezeigt werden",
+          "layerKeyExists": "Die Ebene existiert bereits"
         }
       }
     }
@@ -293,6 +303,7 @@
     "search": "Suche",
     "cancel": "Abbrechen",
     "save": "Speichern",
+    "close": "Schlieben",
     "saving": "Speichern...",
     "required_field": "Dieses Feld ist erforderlich",
     "max_length_field": "Maximale Länge beträgt {{value}} Zeichen",
@@ -315,7 +326,8 @@
     "key": "Schlüssel",
     "value": "Wert",
     "add": "Hinzufügen",
-    "delete": "Löschen"
+    "delete": "Löschen",
+    "ok": "Ok"
   },
   "errorBoundary": {
     "title": "Hoppla! Etwas ist schief gelaufen.",
@@ -340,7 +352,7 @@
       "summary": "Bitte versuchen Sie es später erneut oder wenden Sie sich an den Support, wenn das Problem weiterhin besteht."
     },
     "button": {
-      "returnToLogin": "Zur Anmeldeseite zurückkehren"
+      "continue": "Weiter"
     },
     "errorCode" : "Fehlercode: "
   }

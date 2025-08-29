@@ -1,10 +1,10 @@
 import { render, screen } from '@testing-library/react';
-import { MapRef } from 'react-map-gl/maplibre';
 import React from 'react';
-import MapsFormVisualization from '../../../../../src/pages/Maps/MapsForms/MapsFormVisualization';
-import { ApiServiceContext } from '../../../../../src/context/ApiServiceContext';
+import { MapRef } from 'react-map-gl/maplibre';
 import MapController from '../../../../../src/components/Maps/MapController';
 import MapView from '../../../../../src/components/Maps/MapView';
+import { ApiServiceContext } from '../../../../../src/context/ApiServiceContext';
+import MapsFormVisualization from '../../../../../src/pages/Maps/MapsForms/MapsFormVisualization';
 
 jest.mock('../../../../../src/components/Maps/MapController', () => {
   const MockMapController = jest.fn(({ children }) => (
@@ -89,8 +89,9 @@ describe('MapsFormVisualization', () => {
           pitch: 0,
           bearing: 0,
         },
-        style: { width: '1024px', height: '768px' },
-        maxPitch: 0,
+        style: { width: '100%', height: '100%' },
+        layers: testProps.layers,
+        maxPitch: 85,
         MapViewComponent: MapView,
         mapRef: testProps.mapRef,
         shouldCapture: testProps.shouldCapture,
@@ -115,8 +116,9 @@ describe('MapsFormVisualization', () => {
           bearing: 0,
         },
         mapStyle: 'https://example.com/styles/streets-v11',
-        style: { width: '1024px', height: '768px' },
-        maxPitch: 0,
+        style: { width: '100%', height: '100%' },
+        layers: [],
+        maxPitch: 85,
         MapViewComponent: MapView,
         mapRef: expect.any(Object),
         shouldCapture: false,
@@ -138,8 +140,9 @@ describe('MapsFormVisualization', () => {
           pitch: 0,
           bearing: 0,
         },
-        style: { width: '1024px', height: '768px' },
-        maxPitch: 0,
+        style: { width: '100%', height: '100%' },
+        layers: [],
+        maxPitch: 85,
         MapViewComponent: MapView,
         apiService: mockApiService,
         mapRef: expect.any(Object),

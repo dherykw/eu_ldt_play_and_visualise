@@ -49,7 +49,7 @@ const ErrorPage = function ErrorPage({ code, apiBaseUrl }: Props) {
         <p className="error-summary">{currentError.summary}</p>
 
         <Button variant="contained" onClick={handleClick}>
-          {t('errorPage.button.returnToLogin')}
+          {t('errorPage.button.continue')}
         </Button>
       </div>
     </div>

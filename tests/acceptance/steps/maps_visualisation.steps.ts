@@ -32,6 +32,25 @@ When(/^I fill maps visualisation form with:$/, async ({}, visualisationTable: Da
 Given('I open more {string} in maps', async ({}, mapName: string) => {
     await mapsPage.openMoreInMaps(mapName)
 });
-Then('verify if {string} map contain image', async ({}, mapName: string) => {
+Then('verify if {string} map contain image', async ({browser}, mapName: string) => {
+    //Visual verification for Firefox is only available in local machine, else there are issues with WebGL and generating maps
+    if (browser.browserType().name() === 'firefox') {
+        console.log('Skipping visual check for Firefox browser');
+        return;
+    }
     await mapsPage.visualCheckMapImage(mapName)
+});
+When(/^I open "([^"]*)" combo box$/, async ({}, comboBoxName: string) => {
+    await mapsPage.openComboBoxWithName(comboBoxName)
+});
+Given(/^I click more in layer with name "([^"]*)"$/, async ({}, layerName: string) => {
+    await mapsPage.clickMoreOnLayerItem(layerName)
+});
+
+Then('layer with name {string} is( not) visible in map layers list', async ({$step}, layerName: string) => {
+    let visible = true;
+    if ($step.title.includes(" not")) {
+        visible = false;
+    }
+    await mapsPage.isLayerVisibleInMapLayerList(layerName, visible)
 });

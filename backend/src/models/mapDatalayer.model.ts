@@ -13,16 +13,10 @@ interface MapDatalayerAttributes {
 interface MapDatalayerCreationAttributes
   extends Optional<MapDatalayerAttributes, 'map_id'> {}
 
-export class MapDatalayer
-  extends BaseModel<MapDatalayerAttributes, MapDatalayerCreationAttributes>
-  implements MapDatalayerAttributes
-{
-  public map_id!: string;
-
-  public datalayer_id!: string;
-
-  public configuration!: DataLayerConfiguration;
-
+export class MapDatalayer extends BaseModel<
+  MapDatalayerAttributes,
+  MapDatalayerCreationAttributes
+> {
   static initialize(sequelize: SequelizePkg.Sequelize) {
     MapDatalayer.init(
       {

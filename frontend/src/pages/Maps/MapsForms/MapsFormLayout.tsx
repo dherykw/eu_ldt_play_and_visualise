@@ -1,6 +1,6 @@
-import React from 'react';
-import { Box, Button } from '@mui/material';
 import ArrowBackIosNewIcon from '@mui/icons-material/ArrowBackIosNew';
+import { Box, Button } from '@mui/material';
+import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { MapError } from '../../../components/Maps/maps.interfaces';
 import type { MapsFormVisualizationProps } from './MapsFormVisualization';
@@ -28,17 +28,42 @@ function MapsFormLayout({
   const TRANSLATION_PREFIX = 'domains.maps';
 
   return (
-    <Box sx={{ display: 'flex', height: '100vh', width: '100%', minWidth: 0 }}>
+    <Box
+      sx={{
+        display: 'flex',
+        height: 'calc(100vh - 232px)',
+        width: '100%',
+        minWidth: 0,
+      }}
+    >
       {isSidebarOpen && (
         <Box
           sx={{
-            width: '320px',
+            minWidth: '100px',
+            maxWidth: {
+              xs: '150px',
+              sm: '225px',
+              md: '320px',
+            },
             overflowY: 'auto',
-            borderRight: '1px solid #ccc',
-            padding: 2,
+            padding: '16px 6px 16px 6px',
             position: 'relative',
             backgroundColor: '#ffffffff',
-            mt: 1,
+            marginRight: '8px',
+            '&::-webkit-scrollbar': {
+              width: '7px',
+            },
+            '&::-webkit-scrollbar-track': {
+              background: '#f1f1f1',
+              borderRadius: '6px',
+            },
+            '&::-webkit-scrollbar-thumb': {
+              background: '#c1c1c1',
+              borderRadius: '6px',
+              '&:hover': {
+                background: '#a8a8a8',
+              },
+            },
           }}
         >
           <Box
@@ -56,9 +81,16 @@ function MapsFormLayout({
           <Box sx={{ paddingTop: '32px' }}>{sidebarContent}</Box>
         </Box>
       )}
-      <Box sx={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0 }}>
-        {toolbarContent}
-        <Box sx={{ flex: 1, position: 'relative' }}>
+      <Box
+        sx={{
+          flexGrow: 1,
+          display: 'flex',
+          flexDirection: 'column',
+          borderRadius: '20px',
+        }}
+      >
+        <Box>{toolbarContent}</Box>
+        <Box sx={{ height: '100%', padding: '6px' }}>
           <VisualizationComponent
             id={visualizationProps.id}
             mapStyle={visualizationProps.mapStyle}

@@ -6,6 +6,8 @@ import {
   IGetDataFromDB,
 } from '../../../src/services/dataLayerData.service';
 import { SecurityType } from '../../../src/types/dataSource.types';
+import { DataLayerDataType } from '../../../src/types/dataLayer.types';
+import { SPECIFIC_TYPES } from '../../../src/utils/apiResponseAnalyzer/types';
 
 vi.mock('../../../src/models/dataLayer.model', () => ({
   DataLayer: {
@@ -72,18 +74,32 @@ describe('fetchDataLayerData', () => {
       errors: [],
     });
     mockGetDataFromAPI.mockResolvedValue({
-      data: {
-        type: 'FeatureCollection',
-        features: [{ properties: { name: 'Feature1' } }],
-      },
+      body: new TextEncoder().encode(
+        JSON.stringify({
+          type: 'FeatureCollection',
+          features: [
+            {
+              type: 'Feature',
+              properties: { name: 'Feature1' },
+              geometry: { type: 'Point', coordinates: [0, 0] },
+            },
+          ],
+        })
+      ).buffer,
+      headers: { 'content-type': 'application/json' },
       errors: [],
     });
 
-    const result = await fetchDataLayerData(dataLayerId, 'test_cookie_string', {
-      getDataFromDB: mockGetDataFromDB,
-      getAPIAuthInfo: mockGetAPIAuthInfo,
-      getDataFromAPI: mockGetDataFromAPI,
-    });
+    const result = await fetchDataLayerData(
+      dataLayerId,
+      'test_cookie_string',
+      {
+        getDataFromDB: mockGetDataFromDB,
+        getAPIAuthInfo: mockGetAPIAuthInfo,
+        getDataFromAPI: mockGetDataFromAPI,
+      },
+      DataLayerDataType.GEO
+    );
 
     expect(mockGetDataFromDB).toHaveBeenCalledWith(dataLayerId);
     expect(mockGetAPIAuthInfo).toHaveBeenCalledWith(
@@ -96,9 +112,15 @@ describe('fetchDataLayerData', () => {
     );
     expect(result.data).toEqual({
       type: 'FeatureCollection',
-      features: [{ properties: { name: 'Feature1' } }],
+      features: [
+        {
+          type: 'Feature',
+          properties: { name: 'Feature1' },
+          geometry: { type: 'Point', coordinates: [0, 0] },
+        },
+      ],
     });
-    expect(result.features).toEqual([]);
+    expect(result.features).toEqual(['name']);
     expect(result.errors).toEqual([]);
   });
 
@@ -127,18 +149,32 @@ describe('fetchDataLayerData', () => {
       errors: [],
     });
     mockGetDataFromAPI.mockResolvedValue({
-      data: {
-        type: 'FeatureCollection',
-        features: [{ properties: { name: 'FeatureOther' } }],
-      },
+      body: new TextEncoder().encode(
+        JSON.stringify({
+          type: 'FeatureCollection',
+          features: [
+            {
+              type: 'Feature',
+              properties: { name: 'FeatureOther' },
+              geometry: { type: 'Point', coordinates: [0, 0] },
+            },
+          ],
+        })
+      ).buffer,
+      headers: { 'content-type': 'application/json' },
       errors: [],
     });
 
-    const result = await fetchDataLayerData(dataLayerId, '', {
-      getDataFromDB: mockGetDataFromDB,
-      getAPIAuthInfo: mockGetAPIAuthInfo,
-      getDataFromAPI: mockGetDataFromAPI,
-    });
+    const result = await fetchDataLayerData(
+      dataLayerId,
+      '',
+      {
+        getDataFromDB: mockGetDataFromDB,
+        getAPIAuthInfo: mockGetAPIAuthInfo,
+        getDataFromAPI: mockGetDataFromAPI,
+      },
+      DataLayerDataType.GEO
+    );
 
     expect(mockGetDataFromDB).toHaveBeenCalledWith(dataLayerId);
     expect(mockGetAPIAuthInfo).toHaveBeenCalledWith(
@@ -151,9 +187,15 @@ describe('fetchDataLayerData', () => {
     );
     expect(result.data).toEqual({
       type: 'FeatureCollection',
-      features: [{ properties: { name: 'FeatureOther' } }],
+      features: [
+        {
+          type: 'Feature',
+          properties: { name: 'FeatureOther' },
+          geometry: { type: 'Point', coordinates: [0, 0] },
+        },
+      ],
     });
-    expect(result.features).toEqual([]);
+    expect(result.features).toEqual(['name']);
     expect(result.errors).toEqual([]);
   });
 
@@ -184,18 +226,32 @@ describe('fetchDataLayerData', () => {
       errors: [],
     });
     mockGetDataFromAPI.mockResolvedValue({
-      data: {
-        type: 'FeatureCollection',
-        features: [{ properties: { name: 'FeatureOAuth2' } }],
-      },
+      body: new TextEncoder().encode(
+        JSON.stringify({
+          type: 'FeatureCollection',
+          features: [
+            {
+              type: 'Feature',
+              properties: { name: 'FeatureOAuth2' },
+              geometry: { type: 'Point', coordinates: [0, 0] },
+            },
+          ],
+        })
+      ).buffer,
+      headers: { 'content-type': 'application/json' },
       errors: [],
     });
 
-    const result = await fetchDataLayerData(dataLayerId, '', {
-      getDataFromDB: mockGetDataFromDB,
-      getAPIAuthInfo: mockGetAPIAuthInfo,
-      getDataFromAPI: mockGetDataFromAPI,
-    });
+    const result = await fetchDataLayerData(
+      dataLayerId,
+      '',
+      {
+        getDataFromDB: mockGetDataFromDB,
+        getAPIAuthInfo: mockGetAPIAuthInfo,
+        getDataFromAPI: mockGetDataFromAPI,
+      },
+      DataLayerDataType.GEO
+    );
 
     expect(mockGetDataFromDB).toHaveBeenCalledWith(dataLayerId);
     expect(mockGetAPIAuthInfo).toHaveBeenCalledWith(
@@ -208,9 +264,15 @@ describe('fetchDataLayerData', () => {
     );
     expect(result.data).toEqual({
       type: 'FeatureCollection',
-      features: [{ properties: { name: 'FeatureOAuth2' } }],
+      features: [
+        {
+          type: 'Feature',
+          properties: { name: 'FeatureOAuth2' },
+          geometry: { type: 'Point', coordinates: [0, 0] },
+        },
+      ],
     });
-    expect(result.features).toEqual([]);
+    expect(result.features).toEqual(['name']);
     expect(result.errors).toEqual([]);
   });
 
@@ -241,18 +303,32 @@ describe('fetchDataLayerData', () => {
       errors: [],
     });
     mockGetDataFromAPI.mockResolvedValue({
-      data: {
-        type: 'FeatureCollection',
-        features: [{ properties: { name: 'FeatureSource' } }],
-      },
+      body: new TextEncoder().encode(
+        JSON.stringify({
+          type: 'FeatureCollection',
+          features: [
+            {
+              type: 'Feature',
+              properties: { name: 'FeatureSource' },
+              geometry: { type: 'Point', coordinates: [0, 0] },
+            },
+          ],
+        })
+      ).buffer,
+      headers: { 'content-type': 'application/json' },
       errors: [],
     });
 
-    const result = await fetchDataLayerData(dataLayerId, 'test_cookie_string', {
-      getDataFromDB: mockGetDataFromDB,
-      getAPIAuthInfo: mockGetAPIAuthInfo,
-      getDataFromAPI: mockGetDataFromAPI,
-    });
+    const result = await fetchDataLayerData(
+      dataLayerId,
+      'test_cookie_string',
+      {
+        getDataFromDB: mockGetDataFromDB,
+        getAPIAuthInfo: mockGetAPIAuthInfo,
+        getDataFromAPI: mockGetDataFromAPI,
+      },
+      DataLayerDataType.GEO
+    );
 
     expect(mockGetDataFromDB).toHaveBeenCalledWith(dataLayerId);
     expect(mockGetAPIAuthInfo).toHaveBeenCalledWith(
@@ -268,9 +344,15 @@ describe('fetchDataLayerData', () => {
     );
     expect(result.data).toEqual({
       type: 'FeatureCollection',
-      features: [{ properties: { name: 'FeatureSource' } }],
+      features: [
+        {
+          type: 'Feature',
+          properties: { name: 'FeatureSource' },
+          geometry: { type: 'Point', coordinates: [0, 0] },
+        },
+      ],
     });
-    expect(result.features).toEqual([]);
+    expect(result.features).toEqual(['name']);
     expect(result.errors).toEqual([]);
   });
 
@@ -297,13 +379,22 @@ describe('fetchDataLayerData', () => {
       headers: { Authorization: `Bearer token-${fixedTimestamp}` },
       errors: [],
     });
-    mockGetDataFromAPI.mockResolvedValue({ data: [], errors: [] });
-
-    const result = await fetchDataLayerData(dataLayerId, 'test_cookie_string', {
-      getDataFromDB: mockGetDataFromDB,
-      getAPIAuthInfo: mockGetAPIAuthInfo,
-      getDataFromAPI: mockGetDataFromAPI,
+    mockGetDataFromAPI.mockResolvedValue({
+      body: new TextEncoder().encode(JSON.stringify([])).buffer,
+      headers: { 'content-type': 'application/json' },
+      errors: [],
     });
+
+    const result = await fetchDataLayerData(
+      dataLayerId,
+      'test_cookie_string',
+      {
+        getDataFromDB: mockGetDataFromDB,
+        getAPIAuthInfo: mockGetAPIAuthInfo,
+        getDataFromAPI: mockGetDataFromAPI,
+      },
+      DataLayerDataType.GEO
+    );
 
     expect(mockGetDataFromDB).toHaveBeenCalledWith(dataLayerId);
     expect(mockGetAPIAuthInfo).toHaveBeenCalledWith(
@@ -314,9 +405,11 @@ describe('fetchDataLayerData', () => {
       mockDataLayer.datasource.SourceConfiguration.url,
       { Authorization: `Bearer token-${fixedTimestamp}` }
     );
-    expect(result.data).toEqual([]);
+    expect(result.data).toBeNull();
     expect(result.features).toEqual([]);
-    expect(result.errors).toEqual([]);
+    expect(result.errors).toEqual([
+      `Unsupported geospatial format received: ${SPECIFIC_TYPES.GENERIC_JSON}. Expected ${SPECIFIC_TYPES.GEO_JSON}, ${SPECIFIC_TYPES.FIWARE_NGSI_V2}, or ${SPECIFIC_TYPES.NGSI_LD}.`,
+    ]);
   });
 
   it('should return an error if getDataFromDB fails', async () => {
@@ -324,11 +417,16 @@ describe('fetchDataLayerData', () => {
     const dbError = new Error('DB connection failed');
     mockGetDataFromDB.mockResolvedValue({ dataLayer: null, error: dbError });
 
-    const result = await fetchDataLayerData(dataLayerId, '', {
-      getDataFromDB: mockGetDataFromDB,
-      getAPIAuthInfo: mockGetAPIAuthInfo,
-      getDataFromAPI: mockGetDataFromAPI,
-    });
+    const result = await fetchDataLayerData(
+      dataLayerId,
+      '',
+      {
+        getDataFromDB: mockGetDataFromDB,
+        getAPIAuthInfo: mockGetAPIAuthInfo,
+        getDataFromAPI: mockGetDataFromAPI,
+      },
+      DataLayerDataType.GEO
+    );
 
     expect(mockGetDataFromDB).toHaveBeenCalledWith(dataLayerId);
     expect(mockGetAPIAuthInfo).not.toHaveBeenCalled();
@@ -350,11 +448,16 @@ describe('fetchDataLayerData', () => {
       error: null,
     });
 
-    const result = await fetchDataLayerData(dataLayerId, '', {
-      getDataFromDB: mockGetDataFromDB,
-      getAPIAuthInfo: mockGetAPIAuthInfo,
-      getDataFromAPI: mockGetDataFromAPI,
-    });
+    const result = await fetchDataLayerData(
+      dataLayerId,
+      '',
+      {
+        getDataFromDB: mockGetDataFromDB,
+        getAPIAuthInfo: mockGetAPIAuthInfo,
+        getDataFromAPI: mockGetDataFromAPI,
+      },
+      DataLayerDataType.GEO
+    );
 
     expect(mockGetDataFromDB).toHaveBeenCalledWith(dataLayerId);
     expect(mockGetAPIAuthInfo).not.toHaveBeenCalled();
@@ -390,22 +493,30 @@ describe('fetchDataLayerData', () => {
       errors: ['Auth failed'],
     });
     mockGetDataFromAPI.mockResolvedValue({
-      data: { type: 'FeatureCollection', features: [] },
+      body: new TextEncoder().encode(
+        JSON.stringify({ type: 'FeatureCollection', features: [] })
+      ).buffer,
+      headers: { 'content-type': 'application/json' },
       errors: [],
     });
 
-    const result = await fetchDataLayerData(dataLayerId, 'test_cookie_string', {
-      getDataFromDB: mockGetDataFromDB,
-      getAPIAuthInfo: mockGetAPIAuthInfo,
-      getDataFromAPI: mockGetDataFromAPI,
-    });
+    const result = await fetchDataLayerData(
+      dataLayerId,
+      'test_cookie_string',
+      {
+        getDataFromDB: mockGetDataFromDB,
+        getAPIAuthInfo: mockGetAPIAuthInfo,
+        getDataFromAPI: mockGetDataFromAPI,
+      },
+      DataLayerDataType.GEO
+    );
 
     expect(mockGetDataFromDB).toHaveBeenCalledWith(dataLayerId);
     expect(mockGetAPIAuthInfo).toHaveBeenCalledWith(
       mockDataLayer.datasource.SecurityConfiguration,
       'test_cookie_string'
     );
-    expect(result.data).toEqual({ features: [], type: 'FeatureCollection' });
+    expect(result.data).toEqual(null);
     expect(result.features).toEqual([]);
     expect(result.errors).toEqual(['Auth failed']);
   });
@@ -434,15 +545,21 @@ describe('fetchDataLayerData', () => {
       errors: [],
     });
     mockGetDataFromAPI.mockResolvedValue({
-      data: null,
+      body: null,
+      headers: {},
       errors: ['API call failed'],
     });
 
-    const result = await fetchDataLayerData(dataLayerId, 'test_cookie_string', {
-      getDataFromDB: mockGetDataFromDB,
-      getAPIAuthInfo: mockGetAPIAuthInfo,
-      getDataFromAPI: mockGetDataFromAPI,
-    });
+    const result = await fetchDataLayerData(
+      dataLayerId,
+      'test_cookie_string',
+      {
+        getDataFromDB: mockGetDataFromDB,
+        getAPIAuthInfo: mockGetAPIAuthInfo,
+        getDataFromAPI: mockGetDataFromAPI,
+      },
+      DataLayerDataType.GEO
+    );
 
     expect(mockGetDataFromDB).toHaveBeenCalledWith(dataLayerId);
     expect(mockGetAPIAuthInfo).toHaveBeenCalledWith(
@@ -459,27 +576,32 @@ describe('fetchDataLayerData', () => {
   });
 
   it('should catch and report unexpected errors', async () => {
-    const dataLayerId = 'test-layer-id';
+    const dataLayerIdUnexpected = 'test-layer-id-unexpected';
     const unexpectedError = new Error('Something went wrong');
-    mockGetDataFromDB.mockRejectedValue(unexpectedError); // Simulate an unexpected error
+    mockGetDataFromDB.mockRejectedValue(unexpectedError);
 
-    const result = await fetchDataLayerData(dataLayerId, '', {
-      getDataFromDB: mockGetDataFromDB,
-      getAPIAuthInfo: mockGetAPIAuthInfo,
-      getDataFromAPI: mockGetDataFromAPI,
-    });
+    const resultUnexpected = await fetchDataLayerData(
+      dataLayerIdUnexpected,
+      '',
+      {
+        getDataFromDB: mockGetDataFromDB,
+        getAPIAuthInfo: mockGetAPIAuthInfo,
+        getDataFromAPI: mockGetDataFromAPI,
+      },
+      DataLayerDataType.GEO
+    );
 
-    expect(result.data).toEqual(null);
-    expect(result.features).toEqual([]);
-    expect(result.errors).toEqual([
+    expect(resultUnexpected.data).toEqual(null);
+    expect(resultUnexpected.features).toEqual([]);
+    expect(resultUnexpected.errors).toEqual([
       `An unexpected error occurred in fetchDataLayerData: ${unexpectedError.message}`,
     ]);
   });
 
   it('should handle getDataFromAPI returning a JSON array of objects', async () => {
-    const dataLayerId = 'test-layer-id';
+    const dataLayerIdJsonArray = 'test-layer-id-json-array';
     const mockDataLayer = {
-      id: dataLayerId,
+      id: dataLayerIdJsonArray,
       name: 'Test DataLayer',
       datasource: {
         id: 'ds-id',
@@ -503,16 +625,149 @@ describe('fetchDataLayerData', () => {
       headers: { Authorization: `Bearer token-${fixedTimestamp}` },
       errors: [],
     });
-    mockGetDataFromAPI.mockResolvedValue({ data: mockJsonArray, errors: [] });
-
-    const result = await fetchDataLayerData(dataLayerId, 'test_cookie_string', {
-      getDataFromDB: mockGetDataFromDB,
-      getAPIAuthInfo: mockGetAPIAuthInfo,
-      getDataFromAPI: mockGetDataFromAPI,
+    mockGetDataFromAPI.mockResolvedValue({
+      body: new TextEncoder().encode(JSON.stringify(mockJsonArray)).buffer,
+      headers: { 'content-type': 'application/json' },
+      errors: [],
     });
 
-    expect(result.data).toEqual(mockJsonArray);
-    expect(result.features).toEqual([]);
-    expect(result.errors).toEqual([]);
+    const resultJsonArray = await fetchDataLayerData(
+      dataLayerIdJsonArray,
+      'test_cookie_string',
+      {
+        getDataFromDB: mockGetDataFromDB,
+        getAPIAuthInfo: mockGetAPIAuthInfo,
+        getDataFromAPI: mockGetDataFromAPI,
+      },
+      DataLayerDataType.GEO
+    );
+
+    expect(resultJsonArray.data).toBeNull();
+    expect(resultJsonArray.features).toEqual([]);
+    expect(resultJsonArray.errors).toEqual([
+      `Unsupported geospatial format received: ${SPECIFIC_TYPES.ROW_ORIENTED_JSON}. Expected ${SPECIFIC_TYPES.GEO_JSON}, ${SPECIFIC_TYPES.FIWARE_NGSI_V2}, or ${SPECIFIC_TYPES.NGSI_LD}.`,
+    ]);
+  });
+
+  it('should use "geo" as default type when no type is provided', async () => {
+    const defaultDataLayerId = 'test-layer-id-default-type';
+    const mockDataLayer = {
+      id: defaultDataLayerId,
+      name: 'Test DataLayer Default Type',
+      datasource: {
+        id: 'ds-id-default-type',
+        name: 'Test DS Default Type',
+        SourceConfiguration: { url: 'http://api.example.com/default-type' },
+        SecurityConfiguration: {
+          security_type_id: SecurityType.EU_LDT_IDENTITY_MANAGEMENT,
+        },
+      },
+    };
+
+    mockGetDataFromDB.mockResolvedValue({
+      dataLayer: mockDataLayer as any,
+      error: null,
+    });
+    mockGetAPIAuthInfo.mockResolvedValue({
+      headers: { Authorization: `Bearer token-${fixedTimestamp}` },
+      errors: [],
+    });
+    mockGetDataFromAPI.mockResolvedValue({
+      body: new TextEncoder().encode(
+        JSON.stringify({
+          type: 'FeatureCollection',
+          features: [
+            {
+              type: 'Feature',
+              properties: { name: 'FeatureDefault' },
+              geometry: { type: 'Point', coordinates: [0, 0] },
+            },
+          ],
+        })
+      ).buffer,
+      headers: { 'content-type': 'application/json' },
+      errors: [],
+    });
+
+    const defaultResult = await fetchDataLayerData(
+      defaultDataLayerId,
+      'test_cookie_string',
+      {
+        getDataFromDB: mockGetDataFromDB,
+        getAPIAuthInfo: mockGetAPIAuthInfo,
+        getDataFromAPI: mockGetDataFromAPI,
+      }
+      // No type argument provided, should default to 'geo'
+    );
+
+    expect(mockGetDataFromDB).toHaveBeenCalledWith(defaultDataLayerId);
+    expect(defaultResult.data).toEqual({
+      type: 'FeatureCollection',
+      features: [
+        {
+          type: 'Feature',
+          properties: { name: 'FeatureDefault' },
+          geometry: { type: 'Point', coordinates: [0, 0] },
+        },
+      ],
+    });
+    expect(defaultResult.features).toEqual(['name']);
+    expect(defaultResult.errors).toEqual([]);
+  });
+
+  it('should use "base" when type is explicitly provided as "base"', async () => {
+    const baseDataLayerId = 'test-layer-id-base-type';
+    const mockDataLayer = {
+      id: baseDataLayerId,
+      name: 'Test DataLayer Base Type',
+      datasource: {
+        id: 'ds-id-base-type',
+        name: 'Test DS Base Type',
+        SourceConfiguration: { url: 'http://api.example.com/base-type' },
+        SecurityConfiguration: {
+          security_type_id: SecurityType.EU_LDT_IDENTITY_MANAGEMENT,
+        },
+      },
+    };
+
+    mockGetDataFromDB.mockResolvedValue({
+      dataLayer: mockDataLayer as any,
+      error: null,
+    });
+    mockGetAPIAuthInfo.mockResolvedValue({
+      headers: { Authorization: `Bearer token-${fixedTimestamp}` },
+      errors: [],
+    });
+    mockGetDataFromAPI.mockResolvedValue({
+      body: new TextEncoder().encode(
+        JSON.stringify({
+          version: 8,
+          sources: {},
+          layers: [],
+        })
+      ).buffer,
+      headers: { 'content-type': 'application/json' },
+      errors: [],
+    });
+
+    const baseResult = await fetchDataLayerData(
+      baseDataLayerId,
+      'test_cookie_string',
+      {
+        getDataFromDB: mockGetDataFromDB,
+        getAPIAuthInfo: mockGetAPIAuthInfo,
+        getDataFromAPI: mockGetDataFromAPI,
+      },
+      DataLayerDataType.BASE
+    );
+
+    expect(mockGetDataFromDB).toHaveBeenCalledWith(baseDataLayerId);
+    expect(baseResult.data).toEqual({
+      version: 8,
+      sources: {},
+      layers: [],
+    });
+    expect(baseResult.features).toEqual([]);
+    expect(baseResult.errors).toEqual([]);
   });
 });

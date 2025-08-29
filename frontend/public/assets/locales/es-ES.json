@@ -185,6 +185,7 @@
       "create": "Nuevo Mapa",
       "create_success": "Se ha añadido un nuevo mapa",
       "edit": "Editar mapa",
+      "view": "Ver mapa",
       "edit_success": "Mapa actualizado correctamente",
       "delete_success": "Mapa eliminado correctamente",
       "no_data": "No se encontraron mapas.",
@@ -194,12 +195,17 @@
       "delete_error": "Error al eliminar el mapa",
       "delete_title": "Eliminar Mapa",
       "delete_body": "¿Estás seguro de que quieres eliminar este mapa?",
+      "delete_title_layer": "Eliminar Capa",
+      "delete_body_layer": "¿Estás seguro de que quieres eliminar esta capa?",
+      "delete_title_plot": "Eliminar Gráfico",
+      "delete_body_plot": "¿Estás seguro de que quieres eliminar este gráfico?",
       "close": "cerrar",
       "open": "abrir",
       "errors": {
         "nameExists": "El nombre del mapa ya existe",
         "layerNameExists": "El nombre de la capa ya existe",
-        "invalidJsonConfiguration": "La configuración debe ser un objeto JSON válido"
+        "invalidJsonConfiguration": "La configuración debe ser un objeto JSON válido",
+        "noBaseDatalayers": "No hay capas base disponibles"
       },
       "noAdditionalDataLayers": "No hay capas de datos adicionales disponibles",
       "sections": {
@@ -256,6 +262,10 @@
           "symbol": "Símbolo",
           "raster": "Raster",
           "background": "Fondo"
+        },
+        "errors": {
+          "layerCannotBeDisplayed": "La capa no se puede mostrar",
+          "layerKeyExists": "La capa ya existe"
         }
       }
     }
@@ -293,6 +303,7 @@
     "search": "Buscar",
     "cancel": "Cancelar",
     "save": "Guardar",
+    "close": "Cerrar",
     "saving": "Guardando...",
     "required_field": "Este campo es obligatorio",
     "max_length_field": "La longitud máxima es de {{value}} caracteres",
@@ -315,7 +326,8 @@
     "key": "Clave",
     "value": "Valor",
     "add": "Añadir",
-    "delete": "Eliminar"
+    "delete": "Eliminar",
+    "ok": "Ok"
   },
   "errorBoundary": {
     "title": "¡Ups! Algo salió mal.",
@@ -340,7 +352,7 @@
       "summary": "Por favor, inténtelo de nuevo más tarde o contacte con el soporte si el problema persiste."
     },
     "button": {
-      "returnToLogin": "Volver a la página de inicio de sesión"
+      "continue": "Continuar"
     },
     "errorCode" : "Código de Error: "
   }

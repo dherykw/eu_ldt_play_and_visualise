@@ -1,26 +1,48 @@
-import { Accordion, AccordionSummary, Box, Typography } from '@mui/material';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
-import { useTranslation } from 'react-i18next';
+import { Accordion, AccordionSummary, Box, Typography } from '@mui/material';
 import { Control } from 'react-hook-form';
-import { MAX_LENGTH_FIELDS } from '../../../config/config.const';
+import { useTranslation } from 'react-i18next';
 import PVSelect from '../../../components/Forms/PVSelect';
 import PVTextField from '../../../components/Forms/PVTextField';
+import { MAX_LENGTH_FIELDS } from '../../../config/config.const';
 import { MapsFormData } from '../../../models/maps.model';
+import MapsFormBaseLayerSelect from './MapsFormBaseLayerSelect';
+import { MapError } from '../../../components/Maps/maps.interfaces';
 
 interface MapsFormMapProps {
   readonly control: Control<MapsFormData>;
   readonly validateName: (value: string) => Promise<boolean | string>;
+  readonly isReadOnly: boolean;
+  readonly mapStyleError?: MapError;
 }
 
-function MapsFormMap({ control, validateName }: MapsFormMapProps): React.ReactElement {
+function MapsFormMap({
+  control,
+  validateName,
+  isReadOnly,
+  mapStyleError,
+}: MapsFormMapProps): React.ReactElement {
   const { t } = useTranslation();
   const TRANSLATION_PREFIX = 'domains.maps';
 
   return (
-    <Box>
-      <Accordion className="accordion-style" defaultExpanded>
+    <Box display="flex" flexDirection="column">
+      <Accordion
+        className="accordion-style"
+        defaultExpanded
+        sx={{
+          '&.MuiAccordion-root.Mui-expanded': {
+            marginBottom: '16px',
+          },
+          '&.MuiAccordion-root:not(.Mui-expanded)': {
+            marginBottom: '16px',
+          },
+        }}
+      >
         <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-          <Typography>{t(`${TRANSLATION_PREFIX}.sections.mapInformation`)}</Typography>
+          <Typography fontWeight={600} sx={{ color: '#000000be' }}>
+            {t(`${TRANSLATION_PREFIX}.sections.mapInformation`)}
+          </Typography>
         </AccordionSummary>
         <Box
           sx={{
@@ -29,6 +51,7 @@ function MapsFormMap({ control, validateName }: MapsFormMapProps): React.ReactEl
             gap: 3,
             paddingLeft: '16px',
             paddingRight: '16px',
+            paddingBottom: '16px',
           }}
         >
           <Box sx={{ flex: '1 1 48%', maxWidth: '402px' }}>
@@ -49,6 +72,7 @@ function MapsFormMap({ control, validateName }: MapsFormMapProps): React.ReactEl
                   className: 'input-style',
                   inputProps: { maxLength: MAX_LENGTH_FIELDS.MEDIUM + 1 },
                 },
+                disabled: isReadOnly,
               }}
             />
           </Box>
@@ -66,11 +90,12 @@ function MapsFormMap({ control, validateName }: MapsFormMapProps): React.ReactEl
               }}
               muiProps={{
                 multiline: true,
-                rows: 2,
+                rows: 4,
                 InputProps: {
                   className: 'input-style',
                   inputProps: { maxLength: MAX_LENGTH_FIELDS.LONG + 1 },
                 },
+                disabled: isReadOnly,
               }}
             />
           </Box>
@@ -91,42 +116,45 @@ function MapsFormMap({ control, validateName }: MapsFormMapProps): React.ReactEl
                 },
               ]}
               rules={{ required: t('common.required_field') }}
+              autocompleteProps={{ disabled: isReadOnly }}
               textFieldProps={{
                 fullWidth: true,
                 InputProps: { className: 'input-style' },
                 placeholder: t(`${TRANSLATION_PREFIX}.placeholders.scope`),
+                disabled: isReadOnly,
               }}
             />
           </Box>
         </Box>
       </Accordion>
-      <Accordion className="accordion-style" defaultExpanded>
+      <Accordion
+        className="accordion-style"
+        defaultExpanded
+        sx={{
+          marginBottom: 0,
+          '&.MuiAccordion-root': {
+            marginBottom: '0 !important',
+          },
+        }}
+      >
         <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-          <Typography>{t(`${TRANSLATION_PREFIX}.sections.mapStyleInformation`)}</Typography>
+          <Typography fontWeight={600} sx={{ color: '#000000be' }}>
+            {t(`${TRANSLATION_PREFIX}.sections.mapStyleInformation`)}
+          </Typography>
         </AccordionSummary>
-        <Box sx={{ flex: '1 1 48%', maxWidth: '402px', paddingLeft: '16px', paddingRight: '16px' }}>
-          <PVSelect
-            name="style_url"
+        <Box
+          sx={{
+            flex: '1 1 48%',
+            maxWidth: '402px',
+            paddingLeft: '16px',
+            paddingRight: '16px',
+            paddingBottom: '16px',
+          }}
+        >
+          <MapsFormBaseLayerSelect
             control={control}
-            label={t(`${TRANSLATION_PREFIX}.fields.style`)}
-            defaultValue="liberty"
-            options={[
-              { label: 'Positron', value: 'positron' },
-              {
-                label: 'Bright',
-                value: 'bright',
-              },
-              {
-                label: 'Liberty',
-                value: 'liberty',
-              },
-            ]}
-            rules={{ required: t('common.required_field') }}
-            textFieldProps={{
-              fullWidth: true,
-              InputProps: { className: 'input-style' },
-              placeholder: t(`${TRANSLATION_PREFIX}.placeholders.style`),
-            }}
+            isReadOnly={isReadOnly}
+            mapStyleError={mapStyleError}
           />
         </Box>
       </Accordion>
@@ -135,3 +163,7 @@ function MapsFormMap({ control, validateName }: MapsFormMapProps): React.ReactEl
 }
 
 export default MapsFormMap;
+
+MapsFormMap.defaultProps = {
+  mapStyleError: undefined,
+};

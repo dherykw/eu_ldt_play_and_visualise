@@ -1,0 +1,37 @@
+import {
+  AtomicAnalyzer,
+  AnalysisResult,
+  DataTypeResult,
+  SPECIFIC_TYPES,
+  SUPER_TYPES,
+} from '../../types.js';
+
+export const analyzeGeoJson: AtomicAnalyzer<
+  Readonly<Record<string, unknown>>
+> = (payload: Readonly<Record<string, unknown>>): AnalysisResult => {
+  if (
+    payload &&
+    typeof payload === 'object' &&
+    payload !== null &&
+    typeof payload.type === 'string' &&
+    [
+      'FeatureCollection',
+      'Feature',
+      'Point',
+      'LineString',
+      'Polygon',
+      'MultiPoint',
+      'MultiLineString',
+      'MultiPolygon',
+      'GeometryCollection',
+    ].includes(payload.type)
+  ) {
+    const result: DataTypeResult = {
+      specificType: SPECIFIC_TYPES.GEO_JSON,
+      genericType: SUPER_TYPES.JSON_LIKE,
+    };
+    return { success: true, value: result };
+  }
+
+  return { success: false };
+};

@@ -13,16 +13,10 @@ interface MapPlotAttributes {
 interface MapPlotCreationAttributes
   extends Optional<MapPlotAttributes, 'map_id'> {}
 
-export class MapPlot
-  extends BaseModel<MapPlotAttributes, MapPlotCreationAttributes>
-  implements MapPlotAttributes
-{
-  public map_id!: string;
-
-  public plot_id!: string;
-
-  public configuration!: DataLayerConfiguration;
-
+export class MapPlot extends BaseModel<
+  MapPlotAttributes,
+  MapPlotCreationAttributes
+> {
   static initialize(sequelize: SequelizePkg.Sequelize) {
     MapPlot.init(
       {

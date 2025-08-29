@@ -117,7 +117,7 @@ function DataLayersForm({
                   try {
                     const isUnique = await validator(value);
                     return isUnique || t(`${TRANSLATION_PREFIX}.errors.nameExists`);
-                  } catch (error) {
+                  } catch {
                     return t('common.apiError');
                   }
                 },
@@ -257,7 +257,7 @@ export function DataLayersFormAdapter({
   onCancel,
   isLoading,
   onChange,
-}: FormComponentRenderProps<DataLayersFormData>): React.ReactElement {
+}: Readonly<FormComponentRenderProps<DataLayersFormData>>): React.ReactElement {
   return (
     <DataLayersForm
       initialData={initialData}

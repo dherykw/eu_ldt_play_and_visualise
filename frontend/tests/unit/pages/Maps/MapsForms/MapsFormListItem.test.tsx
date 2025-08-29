@@ -1,7 +1,7 @@
-import { render, screen, fireEvent } from '@testing-library/react';
-import MapsFormListItem from '../../../../../src/pages/Maps/MapsForms/MapsFormListItem';
-import { LayerType, PlotType } from '../../../../../src/models/maps.model';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { MapError } from '../../../../../src/components/Maps/maps.interfaces';
+import { LayerType, PlotType } from '../../../../../src/models/maps.model';
+import MapsFormListItem from '../../../../../src/pages/Maps/MapsForms/MapsFormListItem';
 
 jest.mock('@mui/icons-material/MoreVert', () => ({
   __esModule: true,
@@ -19,6 +19,11 @@ describe('MapsFormListItem', () => {
     onMenuClick: jest.fn(),
     form: <div data-testid="test-form-content">Form Content</div>,
     errors: [],
+    onEditItem: jest.fn(),
+    onDeleteItem: jest.fn(),
+    onToggleVisibility: jest.fn(),
+    showAddButton: true,
+    isReadOnly: false,
   };
 
   beforeEach(() => {
@@ -34,9 +39,13 @@ describe('MapsFormListItem', () => {
         expanded={defaultProps.expanded}
         onToggle={defaultProps.onToggle}
         onAdd={defaultProps.onAdd}
-        onMenuClick={defaultProps.onMenuClick}
         form={defaultProps.form}
         errors={defaultProps.errors}
+        onEditItem={defaultProps.onEditItem}
+        onDeleteItem={defaultProps.onDeleteItem}
+        onToggleVisibility={defaultProps.onToggleVisibility}
+        showAddButton={defaultProps.showAddButton}
+        isReadOnly={defaultProps.isReadOnly}
       />,
     );
     expect(screen.getByText('Test Title')).toBeInTheDocument();
@@ -51,9 +60,13 @@ describe('MapsFormListItem', () => {
         expanded
         onToggle={defaultProps.onToggle}
         onAdd={defaultProps.onAdd}
-        onMenuClick={defaultProps.onMenuClick}
         form={defaultProps.form}
         errors={defaultProps.errors}
+        onEditItem={defaultProps.onEditItem}
+        onDeleteItem={defaultProps.onDeleteItem}
+        onToggleVisibility={defaultProps.onToggleVisibility}
+        showAddButton={defaultProps.showAddButton}
+        isReadOnly={defaultProps.isReadOnly}
       />,
     );
     expect(screen.getByText('Add New')).toBeInTheDocument();
@@ -69,9 +82,13 @@ describe('MapsFormListItem', () => {
         expanded={false}
         onToggle={defaultProps.onToggle}
         onAdd={defaultProps.onAdd}
-        onMenuClick={defaultProps.onMenuClick}
         form={defaultProps.form}
         errors={defaultProps.errors}
+        onEditItem={defaultProps.onEditItem}
+        onDeleteItem={defaultProps.onDeleteItem}
+        onToggleVisibility={defaultProps.onToggleVisibility}
+        showAddButton={defaultProps.showAddButton}
+        isReadOnly={defaultProps.isReadOnly}
       />,
     );
     expect(screen.queryByText('Add New')).not.toBeInTheDocument();
@@ -87,9 +104,13 @@ describe('MapsFormListItem', () => {
         expanded={defaultProps.expanded}
         onToggle={defaultProps.onToggle}
         onAdd={defaultProps.onAdd}
-        onMenuClick={defaultProps.onMenuClick}
         form={defaultProps.form}
         errors={defaultProps.errors}
+        onEditItem={defaultProps.onEditItem}
+        onDeleteItem={defaultProps.onDeleteItem}
+        onToggleVisibility={defaultProps.onToggleVisibility}
+        showAddButton={defaultProps.showAddButton}
+        isReadOnly={defaultProps.isReadOnly}
       />,
     );
     fireEvent.click(screen.getByText('Test Title'));
@@ -105,31 +126,17 @@ describe('MapsFormListItem', () => {
         expanded
         onToggle={defaultProps.onToggle}
         onAdd={defaultProps.onAdd}
-        onMenuClick={defaultProps.onMenuClick}
         form={defaultProps.form}
         errors={defaultProps.errors}
+        onEditItem={defaultProps.onEditItem}
+        onDeleteItem={defaultProps.onDeleteItem}
+        onToggleVisibility={defaultProps.onToggleVisibility}
+        showAddButton={defaultProps.showAddButton}
+        isReadOnly={defaultProps.isReadOnly}
       />,
     );
     fireEvent.click(screen.getByText('Add New'));
     expect(defaultProps.onAdd).toHaveBeenCalledTimes(1);
-  });
-
-  it('should call onMenuClick when the menu icon is clicked and expanded is true', () => {
-    render(
-      <MapsFormListItem
-        title={defaultProps.title}
-        titleButton={defaultProps.titleButton}
-        items={defaultProps.items}
-        expanded
-        onToggle={defaultProps.onToggle}
-        onAdd={defaultProps.onAdd}
-        onMenuClick={defaultProps.onMenuClick}
-        form={defaultProps.form}
-        errors={defaultProps.errors}
-      />,
-    );
-    fireEvent.click(screen.getByLabelText('Options'));
-    expect(defaultProps.onMenuClick).toHaveBeenCalledTimes(1);
   });
 
   it('should not call onToggle when the add button is clicked', () => {
@@ -141,9 +148,13 @@ describe('MapsFormListItem', () => {
         expanded
         onToggle={defaultProps.onToggle}
         onAdd={defaultProps.onAdd}
-        onMenuClick={defaultProps.onMenuClick}
         form={defaultProps.form}
         errors={defaultProps.errors}
+        onEditItem={defaultProps.onEditItem}
+        onDeleteItem={defaultProps.onDeleteItem}
+        onToggleVisibility={defaultProps.onToggleVisibility}
+        showAddButton={defaultProps.showAddButton}
+        isReadOnly={defaultProps.isReadOnly}
       />,
     );
     fireEvent.click(screen.getByText('Add New'));
@@ -159,9 +170,13 @@ describe('MapsFormListItem', () => {
         expanded
         onToggle={defaultProps.onToggle}
         onAdd={defaultProps.onAdd}
-        onMenuClick={defaultProps.onMenuClick}
         form={defaultProps.form}
         errors={defaultProps.errors}
+        onEditItem={defaultProps.onEditItem}
+        onDeleteItem={defaultProps.onDeleteItem}
+        onToggleVisibility={defaultProps.onToggleVisibility}
+        showAddButton={defaultProps.showAddButton}
+        isReadOnly={defaultProps.isReadOnly}
       />,
     );
     fireEvent.click(screen.getByLabelText('Options'));
@@ -174,22 +189,26 @@ describe('MapsFormListItem', () => {
         id: 'item1',
         rhfId: 'rhfId1',
         configuration: {
+          key: 'item1',
           name: 'type1',
           type: 'circle' as LayerType,
           color: '#FF0000',
           opacity: 1,
           visibility: true,
+          beforeKey: null,
         },
       },
       {
         id: 'item2',
         rhfId: 'rhfId2',
         configuration: {
+          key: 'item2',
           name: 'type2',
           type: 'line' as LayerType,
           color: '#0000FF',
           opacity: 0.5,
           visibility: false,
+          beforeKey: null,
         },
       },
     ];
@@ -201,9 +220,13 @@ describe('MapsFormListItem', () => {
         expanded={defaultProps.expanded}
         onToggle={defaultProps.onToggle}
         onAdd={defaultProps.onAdd}
-        onMenuClick={defaultProps.onMenuClick}
         form={defaultProps.form}
         errors={defaultProps.errors}
+        onEditItem={defaultProps.onEditItem}
+        onDeleteItem={defaultProps.onDeleteItem}
+        onToggleVisibility={defaultProps.onToggleVisibility}
+        showAddButton={defaultProps.showAddButton}
+        isReadOnly={defaultProps.isReadOnly}
       />,
     );
     expect(screen.getByText('type1')).toBeInTheDocument();
@@ -216,6 +239,7 @@ describe('MapsFormListItem', () => {
         id: 'plot1',
         rhfId: 'rhfIdPlot1',
         configuration: {
+          key: 'plot1',
           name: 'plot1',
           type: 'bar' as PlotType,
           color: '#FF0000',
@@ -226,6 +250,7 @@ describe('MapsFormListItem', () => {
         id: 'plot2',
         rhfId: 'rhfIdPlot2',
         configuration: {
+          key: 'plot2',
           name: 'plot2',
           type: 'bar' as PlotType,
           color: '#00FF00',
@@ -241,9 +266,13 @@ describe('MapsFormListItem', () => {
         expanded={defaultProps.expanded}
         onToggle={defaultProps.onToggle}
         onAdd={defaultProps.onAdd}
-        onMenuClick={defaultProps.onMenuClick}
         form={defaultProps.form}
         errors={defaultProps.errors}
+        onEditItem={defaultProps.onEditItem}
+        onDeleteItem={defaultProps.onDeleteItem}
+        onToggleVisibility={defaultProps.onToggleVisibility}
+        showAddButton={defaultProps.showAddButton}
+        isReadOnly={defaultProps.isReadOnly}
       />,
     );
     expect(screen.getByText('plot1')).toBeInTheDocument();
@@ -259,9 +288,13 @@ describe('MapsFormListItem', () => {
         expanded={defaultProps.expanded}
         onToggle={defaultProps.onToggle}
         onAdd={defaultProps.onAdd}
-        onMenuClick={defaultProps.onMenuClick}
         form={defaultProps.form}
         errors={defaultProps.errors}
+        onEditItem={defaultProps.onEditItem}
+        onDeleteItem={defaultProps.onDeleteItem}
+        onToggleVisibility={defaultProps.onToggleVisibility}
+        showAddButton={defaultProps.showAddButton}
+        isReadOnly={defaultProps.isReadOnly}
       />,
     );
     expect(screen.getByTestId('test-form-content')).toBeInTheDocument();
@@ -276,9 +309,13 @@ describe('MapsFormListItem', () => {
         expanded={defaultProps.expanded}
         onToggle={defaultProps.onToggle}
         onAdd={defaultProps.onAdd}
-        onMenuClick={defaultProps.onMenuClick}
         form={undefined}
         errors={defaultProps.errors}
+        onEditItem={defaultProps.onEditItem}
+        onDeleteItem={defaultProps.onDeleteItem}
+        onToggleVisibility={defaultProps.onToggleVisibility}
+        showAddButton={defaultProps.showAddButton}
+        isReadOnly={defaultProps.isReadOnly}
       />,
     );
     expect(screen.queryByTestId('test-form-content')).not.toBeInTheDocument();
@@ -293,9 +330,13 @@ describe('MapsFormListItem', () => {
         expanded
         onToggle={defaultProps.onToggle}
         onAdd={undefined}
-        onMenuClick={defaultProps.onMenuClick}
         form={defaultProps.form}
         errors={defaultProps.errors}
+        onEditItem={defaultProps.onEditItem}
+        onDeleteItem={defaultProps.onDeleteItem}
+        onToggleVisibility={defaultProps.onToggleVisibility}
+        showAddButton={defaultProps.showAddButton}
+        isReadOnly={defaultProps.isReadOnly}
       />,
     );
     expect(() => fireEvent.click(screen.getByText('Add New'))).not.toThrow();
@@ -310,9 +351,9 @@ describe('MapsFormListItem', () => {
         expanded
         onToggle={defaultProps.onToggle}
         onAdd={defaultProps.onAdd}
-        onMenuClick={undefined}
         form={defaultProps.form}
         errors={defaultProps.errors}
+        isReadOnly={defaultProps.isReadOnly}
       />,
     );
     expect(() => fireEvent.click(screen.getByLabelText('Options'))).not.toThrow();
@@ -326,22 +367,26 @@ describe('MapsFormListItem', () => {
         id: item1Id,
         rhfId: 'rhfId1',
         configuration: {
+          key: item1Id,
           name: 'Item 1',
           type: 'circle' as LayerType,
           color: '#FF0000',
           opacity: 1,
           visibility: true,
+          beforeKey: null,
         },
       },
       {
         id: item2Id,
         rhfId: 'rhfId2',
         configuration: {
+          key: item2Id,
           name: 'Item 2',
           type: 'line' as LayerType,
           color: '#0000FF',
           opacity: 0.5,
           visibility: false,
+          beforeKey: null,
         },
       },
     ];
@@ -367,13 +412,13 @@ describe('MapsFormListItem', () => {
         expanded={defaultProps.expanded}
         onToggle={defaultProps.onToggle}
         onAdd={defaultProps.onAdd}
-        onMenuClick={defaultProps.onMenuClick}
         form={defaultProps.form}
         errors={errors}
+        isReadOnly={defaultProps.isReadOnly}
       />,
     );
 
-    expect(screen.getByText('Error for Item 1')).toBeInTheDocument();
-    expect(screen.queryByText('Error for Item 2')).not.toBeInTheDocument();
+    expect(screen.getByLabelText('Error for Item 1')).toBeInTheDocument();
+    expect(screen.queryByLabelText('Error for Item 2')).not.toBeInTheDocument();
   });
 });

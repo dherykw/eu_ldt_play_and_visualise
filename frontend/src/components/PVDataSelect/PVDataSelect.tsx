@@ -18,6 +18,7 @@ import {
 
 import useList from '../../hooks/useList';
 import { useApiService } from '../../context/ApiServiceContext';
+import { IFilter } from '../../config/interfaces';
 
 interface Option {
   id: string | number;
@@ -41,6 +42,7 @@ interface PVDataSelectProps<
   readonly width?: number | string;
   readonly multiple?: boolean;
   readonly noDataMessage?: string;
+  readonly filters?: IFilter[];
 }
 
 export default function PVDataSelect<
@@ -60,10 +62,11 @@ export default function PVDataSelect<
   width,
   multiple = true,
   noDataMessage,
+  filters,
 }: PVDataSelectProps<TF, TN, TOption>) {
   const { t } = useTranslation();
   const apiService = useApiService();
-  const { data, loading, error, setTrigger } = useList<TOption>(apiService, DOMAIN);
+  const { data, loading, error, setTrigger } = useList<TOption>(apiService, DOMAIN, { filters });
 
   useEffect(() => {
     setTrigger(Date.now());
@@ -183,4 +186,5 @@ PVDataSelect.defaultProps = {
   width: '100%',
   multiple: true,
   noDataMessage: undefined,
+  filters: undefined,
 };

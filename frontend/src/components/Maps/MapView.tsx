@@ -1,20 +1,30 @@
 import React, { useRef, useEffect, CSSProperties, useState } from 'react';
-import Map, { Source, Layer, NavigationControl, MapRef, LayerProps } from 'react-map-gl/maplibre';
+import Map, {
+  Source,
+  Layer,
+  NavigationControl,
+  MapRef,
+  LayerProps,
+  StyleSpecification,
+} from 'react-map-gl/maplibre';
 import * as GeoJSON from 'geojson';
 import { MapInitialViewState, MapSource, MapError } from './maps.interfaces';
 import useMapCapture from '../../hooks/useMapCapture';
+
+export const DEFAULT_MAP_STYLE = 'https://tiles.openfreemap.org/styles/positron';
 
 export interface MapViewProps {
   readonly sources: MapSource[];
   readonly layers: LayerProps[];
   readonly initialViewState: MapInitialViewState;
-  readonly mapStyle: string;
+  readonly mapStyleData: StyleSpecification | undefined;
   readonly style: CSSProperties;
   readonly maxPitch?: number;
   readonly mapRef: React.RefObject<MapRef | null>;
   readonly shouldCapture: boolean;
   readonly onMapCaptured: (imageData: string | null, error?: string) => void;
   readonly onMapError: (error: MapError) => void;
+  readonly isLoadingMapData: boolean;
 }
 
 function ZoomLevelIndicator({ currentZoom }: { readonly currentZoom: number }) {
@@ -42,13 +52,14 @@ function MapView({
   sources,
   layers,
   initialViewState,
-  mapStyle,
+  mapStyleData,
   style,
   maxPitch,
   mapRef,
   shouldCapture,
   onMapCaptured,
   onMapError,
+  isLoadingMapData,
 }: MapViewProps) {
   const internalMapRef = useRef<MapRef | null>(null);
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
@@ -71,12 +82,29 @@ function MapView({
   }, [imageUrl, captureError, onMapCaptured]);
 
   return (
-    <div ref={mapContainerRef} style={style} data-testid="map-view-container">
+    <div
+      ref={mapContainerRef}
+      style={{ ...style, position: 'relative' }}
+      data-testid="map-view-container"
+    >
+      {isLoadingMapData && (
+        <div
+          style={{
+            position: 'absolute',
+            top: 0,
+            width: '100%',
+            textAlign: 'center',
+            zIndex: -1,
+          }}
+        >
+          Loading map...
+        </div>
+      )}
       <Map
         ref={currentMapRef}
         initialViewState={initialViewState}
         style={{ width: '100%', height: '100%' }}
-        mapStyle={mapStyle}
+        mapStyle={mapStyleData ?? DEFAULT_MAP_STYLE}
         maxPitch={maxPitch}
         onMove={(event) => setZoom(event.viewState.zoom)}
         canvasContextAttributes={{ preserveDrawingBuffer: true }}
@@ -107,12 +135,7 @@ function MapView({
           <Layer key={`${layer.id}-${layer.type}`} {...layer} id={`${layer.id}-${layer.type}`} />
         ))}
         <ZoomLevelIndicator currentZoom={zoom} />
-        <NavigationControl
-          visualizePitch={false}
-          showCompass={false}
-          showZoom
-          position="top-right"
-        />
+        <NavigationControl visualizePitch showCompass showZoom position="top-right" />
       </Map>
     </div>
   );

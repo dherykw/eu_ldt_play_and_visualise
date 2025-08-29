@@ -53,8 +53,8 @@ describe('createUserCookiesPolicyService', () => {
     ];
 
     vi.mocked(Cookie.findAll).mockResolvedValue([
-      { id: 'cookie-1' },
-      { id: 'cookie-2' },
+      { dataValues: { id: 'cookie-1' } },
+      { dataValues: { id: 'cookie-2' } },
     ] as any);
 
     vi.mocked(CookiePolicy.findOne).mockResolvedValue(null);
@@ -146,7 +146,9 @@ describe('createUserCookiesPolicyService', () => {
     ];
     const userId = 'user-123';
 
-    vi.mocked(Cookie.findAll).mockResolvedValue([{ id: 'cookie-1' }] as any);
+    vi.mocked(Cookie.findAll).mockResolvedValue([
+      { dataValues: { id: 'cookie-1' } },
+    ] as any);
     vi.mocked(CookiePolicy.findOne).mockResolvedValue(null);
     vi.mocked(CookiePolicy.bulkCreate).mockRejectedValue(
       new Error('Database error')
@@ -177,7 +179,9 @@ describe('createUserCookiesPolicyService', () => {
     ];
     const userId = 'user-123';
 
-    vi.mocked(Cookie.findAll).mockResolvedValue([{ id: 'cookie-1' }] as any);
+    vi.mocked(Cookie.findAll).mockResolvedValue([
+      { dataValues: { id: 'cookie-1' } },
+    ] as any);
     vi.mocked(CookiePolicy.findOne).mockResolvedValue(null);
     vi.mocked(CookiePolicy.bulkCreate).mockRejectedValue('String error');
 

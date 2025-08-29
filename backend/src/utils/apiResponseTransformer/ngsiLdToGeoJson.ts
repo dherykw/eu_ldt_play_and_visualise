@@ -1,15 +1,10 @@
-import { Feature, FeatureCollection, Geometry } from 'geojson';
-
-export interface GeoJSONFeatureCollection extends FeatureCollection {
-  type: 'FeatureCollection';
-  features: Feature[];
-}
-
-interface NgsiLdGeoProperty {
-  type: 'GeoProperty';
-  value: Geometry;
-  metadata?: Record<string, unknown>;
-}
+import { Feature, Geometry } from 'geojson';
+import {
+  GeoProperty,
+  isValidGeoJSONGeometry,
+  TRANSFORMATION_FAILED_ERROR,
+  GeoJsonTransformationResult,
+} from './commonGeoJsonUtils.js';
 
 interface NgsiLdAttribute {
   type: string;
@@ -26,9 +21,9 @@ export type NgsiLdEntity = {
   '@context'?: string | string[];
   id: string;
   type: string;
-  location?: NgsiLdGeoProperty | Geometry;
-  hasLocation?: NgsiLdGeoProperty | Geometry;
-  'geo:hasGeometry'?: NgsiLdGeoProperty | Geometry;
+  location?: GeoProperty | Geometry;
+  hasLocation?: GeoProperty | Geometry;
+  'geo:hasGeometry'?: GeoProperty | Geometry;
 } & {
   [key: string]:
     | NgsiLdAttribute
@@ -41,60 +36,8 @@ export type NgsiLdEntity = {
     | undefined;
 };
 
-export interface GeoJsonTransformationResult {
-  data: GeoJSONFeatureCollection | null;
-  errors: string[];
-}
-
-const GEOMETRY_TYPES_WITH_COORDINATES = [
-  'Point',
-  'LineString',
-  'Polygon',
-  'MultiPoint',
-  'MultiLineString',
-  'MultiPolygon',
-];
-
-function isValidGeoJSONGeometry(obj: unknown): obj is Geometry {
-  if (typeof obj !== 'object' || obj === null || !('type' in obj)) {
-    return false;
-  }
-  const geometry = obj as Geometry;
-
-  if (GEOMETRY_TYPES_WITH_COORDINATES.includes(geometry.type)) {
-    if (!('coordinates' in geometry) || !Array.isArray(geometry.coordinates)) {
-      return false;
-    }
-
-    const areAllNumbers = (arr: unknown[]): boolean => {
-      return arr.every((item) => {
-        if (typeof item === 'number') {
-          return true;
-        }
-        if (Array.isArray(item)) {
-          return areAllNumbers(item);
-        }
-        return false;
-      });
-    };
-
-    return areAllNumbers(geometry.coordinates);
-  }
-
-  if (geometry.type === 'GeometryCollection') {
-    if (!('geometries' in geometry) || !Array.isArray(geometry.geometries)) {
-      return false;
-    }
-    return geometry.geometries.every(isValidGeoJSONGeometry);
-  }
-
-  return false;
-}
-
 const INVALID_NGSILD_RESPONSE_ERROR =
   'Invalid NGSI-LD response format. Expected a single entity or an array of entities.';
-const TRANSFORMATION_FAILED_ERROR =
-  'GeoJSON transformation failed due to one or more invalid entities.';
 
 function extractNgsiLdPropertyValue(
   key: string,
@@ -141,14 +84,14 @@ export function ngsiLdToGeoJson(
 
   const extractGeometry = (entity: NgsiLdEntity): Geometry | null => {
     const checkAndExtract = (
-      prop: NgsiLdGeoProperty | Geometry | undefined
+      prop: GeoProperty | Geometry | undefined
     ): Geometry | null => {
       if (!prop) return null;
       if (
-        (prop as NgsiLdGeoProperty).type === 'GeoProperty' &&
-        isValidGeoJSONGeometry((prop as NgsiLdGeoProperty).value)
+        (prop as GeoProperty).type === 'GeoProperty' &&
+        isValidGeoJSONGeometry((prop as GeoProperty).value)
       ) {
-        return (prop as NgsiLdGeoProperty).value;
+        return (prop as GeoProperty).value;
       }
       if (isValidGeoJSONGeometry(prop)) {
         return prop;

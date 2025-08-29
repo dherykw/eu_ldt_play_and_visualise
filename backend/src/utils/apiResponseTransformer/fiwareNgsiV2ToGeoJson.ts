@@ -1,15 +1,10 @@
-import { Feature, FeatureCollection, Geometry } from 'geojson';
-
-export interface GeoJSONFeatureCollection extends FeatureCollection {
-  type: 'FeatureCollection';
-  features: Feature[];
-}
-
-interface FiwareGeoProperty {
-  type: 'GeoProperty';
-  value: Geometry;
-  metadata?: Record<string, unknown>;
-}
+import { Feature, Geometry } from 'geojson';
+import {
+  GeoProperty,
+  isValidGeoJSONGeometry,
+  TRANSFORMATION_FAILED_ERROR,
+  GeoJsonTransformationResult,
+} from './commonGeoJsonUtils.js';
 
 interface FiwareAttribute {
   type: string;
@@ -20,7 +15,7 @@ interface FiwareAttribute {
 export type FiwareNgsiV2Entity = {
   id: string;
   type: string;
-  location?: FiwareGeoProperty | Geometry;
+  location?: GeoProperty | Geometry;
 } & {
   [key: string]:
     | FiwareAttribute
@@ -33,60 +28,8 @@ export type FiwareNgsiV2Entity = {
     | undefined;
 };
 
-export interface GeoJsonTransformationResult {
-  data: GeoJSONFeatureCollection | null;
-  errors: string[];
-}
-
-const GEOMETRY_TYPES_WITH_COORDINATES = [
-  'Point',
-  'LineString',
-  'Polygon',
-  'MultiPoint',
-  'MultiLineString',
-  'MultiPolygon',
-];
-
-function isValidGeoJSONGeometry(obj: unknown): obj is Geometry {
-  if (typeof obj !== 'object' || obj === null || !('type' in obj)) {
-    return false;
-  }
-  const geometry = obj as Geometry;
-
-  if (GEOMETRY_TYPES_WITH_COORDINATES.includes(geometry.type)) {
-    if (!('coordinates' in geometry) || !Array.isArray(geometry.coordinates)) {
-      return false;
-    }
-
-    const areAllNumbers = (arr: unknown[]): boolean => {
-      return arr.every((item) => {
-        if (typeof item === 'number') {
-          return true;
-        }
-        if (Array.isArray(item)) {
-          return areAllNumbers(item);
-        }
-        return false;
-      });
-    };
-
-    return areAllNumbers(geometry.coordinates);
-  }
-
-  if (geometry.type === 'GeometryCollection') {
-    if (!('geometries' in geometry) || !Array.isArray(geometry.geometries)) {
-      return false;
-    }
-    return geometry.geometries.every(isValidGeoJSONGeometry);
-  }
-
-  return false;
-}
-
 const INVALID_NGSIV2_RESPONSE_ERROR =
   'Invalid NGSI-v2 response format. Expected a single entity or an array of entities.';
-const TRANSFORMATION_FAILED_ERROR =
-  'GeoJSON transformation failed due to one or more invalid entities.';
 
 export function fiwareNgsiV2ToGeoJson(
   ngsiV2Response: FiwareNgsiV2Entity | FiwareNgsiV2Entity[]
@@ -112,10 +55,10 @@ export function fiwareNgsiV2ToGeoJson(
 
       if (entity.location) {
         if (
-          (entity.location as FiwareGeoProperty).type === 'GeoProperty' &&
-          isValidGeoJSONGeometry((entity.location as FiwareGeoProperty).value)
+          (entity.location as GeoProperty).type === 'GeoProperty' &&
+          isValidGeoJSONGeometry((entity.location as GeoProperty).value)
         ) {
-          geometry = (entity.location as FiwareGeoProperty).value;
+          geometry = (entity.location as GeoProperty).value;
         } else if (isValidGeoJSONGeometry(entity.location)) {
           geometry = entity.location;
         }

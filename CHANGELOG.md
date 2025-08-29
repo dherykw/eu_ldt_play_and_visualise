@@ -1,3 +1,113 @@
+# Changelog from D03.04.Aug to D03.04.Sep
+
+## feat
+- remove base layers from datalayers select at map layers
+- add base layers from dataLayers
+- add isReadOnly prop to MapsFormItem and MapsFormListItem components
+- add NAV03 and NAV04 unit tests
+- update layers keys on maps
+- add circles size related to zoom level
+- add private maps
+- add overrideCrumb prop to getCrumbCfg
+- map view implementation
+- show map view implementation
+- add a domain cookie
+- add 'view' option to map actions and implement read-only context for maps
+- add EU LDT Data Platform data
+- fronted: added functionality to edit and delete layers
+- add geojson transformations to api responses at dataLayerData
+- add fiware to geojson transformations
+- update apiResponseAnalyzer utils
+- add apiResponseAnalyzer functions
+- add error handling for map loading in MapView component
+- add error handling callback to MapController and MapsFormItem
+- add hook for fetching new layers sources
+- add message for no additional data layers available on Maps
+- add new  sources fetching in map components
+- check duplicated layers name on a map
+- add layers on maps
+- update maps
+- new component for data of maps
+
+## fix
+- show errors on layer
+- update maxWidth for sidebar to be responsive
+- makefile
+- municipalitiesForm input spaces
+- standardize accordion background to pass accesibility standars
+- issue with visual check
+- update margin and helper text in PVSelect and PVTextField, enhance typography in MapsFormMap
+- adjust styling and layout in Forms and Maps components
+- reduce space at MapsFormItem
+- try to fix Mark the props of the component as read-only
+- update navigation and button text for error handling
+- erroPageButton translations
+- reorganize imports and add missing route for 403 error page
+- (CD): fix saving map 413 error
+- (CD): try with nginx.ingress.kubernetes.io/proxy-body-size
+- (CD): fix saving map 413 error
+- mark the props of the component as read-only at MapsFormGeneral
+- (backend): Add missing cookieHeader for EU_LDT_IDENTITY_MANAGEMENT authentication
+- remove dependency from playwright config
+- try to fix more minor SonarQ issues
+- (CI/CD): run pipeline automatically on PR to main only
+- more minor SonarQ issues
+- (backend, frontend): fix more new minor SonarQ issues
+- (backend, frontend): fix some new minor SonarQ issues
+- sonarq new security issues
+- (frontend, backend): fix sonarq new major issues
+- some new sonar issues
+- (backend): handle transaction in updateDataLayer
+- update max length validation in  MapsFormMap #16548
+- add max length validation messages #16548
+- add maxLength to description input in MapsFormMap #16548
+- (backend): update dataLayerData and model associations
+
+## refactor
+- update map components
+- update map service and tests to include configuration attributes for DataLayers and Plots
+- update map service and mapper to include configuration attributes for layers and plots
+
+## chore
+- move shared interfaces to commonGeoJsonUtils
+- update package-lock.json
+- remove public class fields for attributes on models
+- fix sonarq warning
+- show layerCannotBeDisplayed error message
+- reduce Cognitive Complexity
+- add geojson @types/geojson deps
+- update Maps components
+- update max length name fields across forms
+- update error messages in getDataFromAPI at dataLayerData.service
+- uodate maps components
+- update MapsForms unit tests
+- update toMapResponse
+- update CrudView list actions
+- consolidate onEdit and onRemove into actions across components
+- update map image capture
+
+## test
+- fix frontend build errors
+- add more tests to maps
+- add some tests to maps
+- update unit tests
+- update tests naming
+- update unit tests
+- Add MAP03 tests
+- Update tests for Maps Visualistaion
+- add unit tests for Maps and MapsForm components
+
+## PR Merge
+- 1328: Add tests to MAP06
+- 1282: update tests
+- 1269: Update Maps tests
+- 1270: Add missing route for 403 error page
+- 1257: fix(CD): fix saving map 413 error
+- 1171: Add an additional data layer to a map
+- 1174: Updated qualityChecks.yml
+- 1100: Fix Maps API´s to response correctly configuration attribute
+- 1055: Review Lot5
+
 # Changelog from D03.04.Jul to D03.04.Aug
  
 ## fix

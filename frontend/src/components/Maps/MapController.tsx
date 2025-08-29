@@ -132,7 +132,6 @@ function MapController({
 
   return (
     <>
-      {(isLoadingMapData || isMapStyleLoading) && <div>Loading map...</div>}
       {errorsDisplayedInternally.length > 0 && (
         <Box sx={{ margin: 2 }}>
           {errorsDisplayedInternally.map((error) => (
@@ -158,6 +157,7 @@ function MapController({
         shouldCapture={shouldCapture}
         onMapCaptured={onMapCaptured}
         onMapError={handleMapViewError}
+        isLoadingMapData={isLoadingMapData || isMapStyleLoading}
       />
     </>
   );

@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/indent */
 import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
@@ -146,6 +145,7 @@ describe('MapView', () => {
         shouldCapture={false}
         onMapCaptured={mockOnMapCaptured}
         onMapError={mockOnMapError}
+        isLoadingMapData={false}
       />,
     );
     expect(screen.getByTestId('mock-map')).toBeInTheDocument();
@@ -164,6 +164,7 @@ describe('MapView', () => {
         shouldCapture={false}
         onMapCaptured={mockOnMapCaptured}
         onMapError={mockOnMapError}
+        isLoadingMapData={false}
       />,
     );
 
@@ -182,6 +183,7 @@ describe('MapView', () => {
         shouldCapture={false}
         onMapCaptured={mockOnMapCaptured}
         onMapError={mockOnMapError}
+        isLoadingMapData={false}
       />,
     );
     expect(screen.getByTestId('mock-map')).toBeInTheDocument();
@@ -203,6 +205,7 @@ describe('MapView', () => {
         shouldCapture={false}
         onMapCaptured={mockOnMapCaptured}
         onMapError={mockOnMapError}
+        isLoadingMapData={false}
       />,
     );
     expect(screen.getByTestId('mock-source-source1')).toBeInTheDocument();
@@ -244,6 +247,7 @@ describe('MapView', () => {
         shouldCapture={false}
         onMapCaptured={mockOnMapCaptured}
         onMapError={mockOnMapError}
+        isLoadingMapData={false}
       />,
     );
     expect(screen.getByTestId('mock-layer-some-key-1-fill')).toBeInTheDocument();
@@ -262,6 +266,7 @@ describe('MapView', () => {
         shouldCapture={false}
         onMapCaptured={mockOnMapCaptured}
         onMapError={mockOnMapError}
+        isLoadingMapData={false}
       />,
     );
     expect(screen.getByTestId('mock-navigation-control')).toBeInTheDocument();
@@ -279,6 +284,7 @@ describe('MapView', () => {
         shouldCapture={false}
         onMapCaptured={mockOnMapCaptured}
         onMapError={mockOnMapError}
+        isLoadingMapData={false}
       />,
     );
     expect(screen.queryByTestId(/mock-source-/)).not.toBeInTheDocument();
@@ -299,6 +305,7 @@ describe('MapView', () => {
         shouldCapture={false}
         onMapCaptured={mockOnMapCaptured}
         onMapError={mockOnMapError}
+        isLoadingMapData={false}
       />,
     );
     expect(screen.getByText(`Zoom: ${mockInitialViewState.zoom.toFixed(2)}`)).toBeInTheDocument();
@@ -316,6 +323,7 @@ describe('MapView', () => {
         shouldCapture
         onMapCaptured={mockOnMapCaptured}
         onMapError={mockOnMapError}
+        isLoadingMapData={false}
       />,
     );
     expect(mockUseMapCapture().captureMap).toHaveBeenCalledWith(expect.any(HTMLDivElement));
@@ -341,6 +349,7 @@ describe('MapView', () => {
         shouldCapture={false}
         onMapCaptured={mockOnMapCaptured}
         onMapError={mockOnMapError}
+        isLoadingMapData={false}
       />,
     );
 
@@ -367,10 +376,48 @@ describe('MapView', () => {
         shouldCapture={false}
         onMapCaptured={mockOnMapCaptured}
         onMapError={mockOnMapError}
+        isLoadingMapData={false}
       />,
     );
 
     expect(mockOnMapCaptured).toHaveBeenCalledWith(null, mockError.message);
+  });
+
+  it('should display loading message when isLoadingMapData is true', () => {
+    render(
+      <MapView
+        sources={[]}
+        layers={[]}
+        initialViewState={mockInitialViewState}
+        mapStyleData={mockMapStyle}
+        style={mockStyle}
+        mapRef={mockMapRef}
+        shouldCapture={false}
+        onMapCaptured={mockOnMapCaptured}
+        onMapError={mockOnMapError}
+        isLoadingMapData
+      />,
+    );
+    expect(screen.getByText('Loading map...')).toBeInTheDocument();
+    expect(screen.queryByTestId('mock-map')).toBeInTheDocument();
+  });
+
+  it('should use the default map style when an invalid mapStyle is provided', () => {
+    render(
+      <MapView
+        sources={[]}
+        layers={[]}
+        initialViewState={mockInitialViewState}
+        mapStyleData={undefined} // Invalid mapStyle
+        style={mockStyle}
+        mapRef={mockMapRef}
+        shouldCapture={false}
+        onMapCaptured={mockOnMapCaptured}
+        onMapError={mockOnMapError}
+        isLoadingMapData={false}
+      />,
+    );
+    expect(screen.getByTestId('mock-map')).toBeInTheDocument();
   });
 });
 
@@ -405,6 +452,7 @@ describe('MapView keyboard pan behavior', () => {
         shouldCapture={false}
         onMapCaptured={mockOnMapCaptured}
         onMapError={mockOnMapError}
+        isLoadingMapData={false}
       />,
     );
 
@@ -471,6 +519,7 @@ describe('MapView keyboard pan behavior', () => {
         shouldCapture={false}
         onMapCaptured={mockOnMapCaptured}
         onMapError={mockOnMapError}
+        isLoadingMapData={false}
       />,
     );
 
@@ -518,6 +567,7 @@ describe('MapView keyboard pan behavior', () => {
         shouldCapture={false}
         onMapCaptured={mockOnMapCaptured}
         onMapError={mockOnMapError}
+        isLoadingMapData={false}
       />,
     );
 
@@ -564,6 +614,7 @@ describe('MapView keyboard pan behavior', () => {
         shouldCapture={false}
         onMapCaptured={mockOnMapCaptured}
         onMapError={mockOnMapError}
+        isLoadingMapData={false}
       />,
     );
 
@@ -593,29 +644,5 @@ describe('MapView keyboard pan behavior', () => {
     };
 
     expect(mockOnMapError).toHaveBeenCalledWith(expectedErrorObject);
-  });
-
-  it('should use the default map style when an invalid mapStyle is provided', () => {
-    render(
-      <MapView
-        sources={[]}
-        layers={[]}
-        initialViewState={mockInitialViewState}
-        mapStyleData={undefined} // Invalid mapStyle
-        style={mockStyle}
-        mapRef={mockMapRef}
-        shouldCapture={false}
-        onMapCaptured={mockOnMapCaptured}
-        onMapError={mockOnMapError}
-      />,
-    );
-
-    // The MapView component uses DEFAULT_MAP_STYLE if mapStyleData is undefined.
-    // We can't directly assert the prop passed to the mocked Map component without
-    // a global variable to capture it, which is not ideal.
-    // For now, we'll rely on the fact that the MapView component's logic
-    // (mapStyleData ?? DEFAULT_MAP_STYLE) handles this.
-    // If a more robust test is needed, the mock Map component would need to expose
-    // a way to inspect the mapStyle prop it receives.
   });
 });

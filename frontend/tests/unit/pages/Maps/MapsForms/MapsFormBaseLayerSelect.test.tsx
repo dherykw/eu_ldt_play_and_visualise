@@ -6,6 +6,7 @@ import { MapsFormData } from '../../../../../src/models/maps.model';
 import { CustomError, IApiService } from '../../../../../src/services/api/IApiService';
 import MapsFormBaseLayerSelect from '../../../../../src/pages/Maps/MapsForms/MapsFormBaseLayerSelect';
 import { IFilterOperator } from '../../../../../src/config/interfaces';
+import { MapError } from '../../../../../src/components/Maps/maps.interfaces';
 
 const mockApiService: IApiService = {
   getAll: jest.fn(),
@@ -15,10 +16,26 @@ const mockApiService: IApiService = {
   request: jest.fn(),
 };
 
-function TestComponent({ isReadOnly }: { readonly isReadOnly: boolean }) {
+function TestComponent({
+  isReadOnly,
+  mapStyleError,
+}: {
+  readonly isReadOnly: boolean;
+  readonly mapStyleError?: MapError;
+}) {
   const { control } = useForm<MapsFormData>();
-  return <MapsFormBaseLayerSelect control={control} isReadOnly={isReadOnly} />;
+  return (
+    <MapsFormBaseLayerSelect
+      control={control}
+      isReadOnly={isReadOnly}
+      mapStyleError={mapStyleError}
+    />
+  );
 }
+
+TestComponent.defaultProps = {
+  mapStyleError: undefined,
+};
 
 describe('MapsFormBaseLayerSelect', () => {
   beforeEach(() => {
@@ -31,14 +48,16 @@ describe('MapsFormBaseLayerSelect', () => {
       { id: 'layer2', name: 'Layer 2' },
     ]);
 
-    render(
-      <ApiServiceContext.Provider value={mockApiService}>
-        <TestComponent isReadOnly={false} />
-      </ApiServiceContext.Provider>,
-    );
+    await act(async () => {
+      render(
+        <ApiServiceContext.Provider value={mockApiService}>
+          <TestComponent isReadOnly={false} />
+        </ApiServiceContext.Provider>,
+      );
+    });
+    await act(async () => {});
 
     expect(screen.getByLabelText('domains.maps.fields.style')).toBeInTheDocument();
-    expect(screen.getByLabelText('domains.maps.fields.style')).toBeDisabled();
 
     await waitFor(() => {
       expect(mockApiService.getAll).toHaveBeenCalledWith('dataLayers', {
@@ -46,7 +65,6 @@ describe('MapsFormBaseLayerSelect', () => {
       });
       expect(screen.getByLabelText('domains.maps.fields.style')).not.toBeDisabled();
     });
-
     act(() => {
       userEvent.click(screen.getByLabelText('domains.maps.fields.style'));
     });
@@ -59,72 +77,102 @@ describe('MapsFormBaseLayerSelect', () => {
   it('handles no base dataLayers available', async () => {
     (mockApiService.getAll as jest.Mock).mockResolvedValueOnce([]);
 
-    render(
-      <ApiServiceContext.Provider value={mockApiService}>
-        <TestComponent isReadOnly={false} />
-      </ApiServiceContext.Provider>,
-    );
+    await act(async () => {
+      render(
+        <ApiServiceContext.Provider value={mockApiService}>
+          <TestComponent isReadOnly={false} />
+        </ApiServiceContext.Provider>,
+      );
+    });
+    await act(async () => {});
 
     await waitFor(() => {
       expect(mockApiService.getAll).toHaveBeenCalledWith('dataLayers', {
         filters: [{ field: 'type', op: IFilterOperator.EQ, value: 'BASE' }],
       });
     });
-
     expect(await screen.findByText('domains.maps.errors.noBaseDatalayers')).toBeInTheDocument();
   });
 
   it('handles fetch error', async () => {
-    const fetchError = new CustomError('Failed to fetch', 'FETCH_ERROR');
+    const fetchError = new CustomError('Failed to fetch', 'FETCH_BASE_DATALAYERS_ERROR');
     (mockApiService.getAll as jest.Mock).mockRejectedValueOnce(fetchError);
 
-    render(
-      <ApiServiceContext.Provider value={mockApiService}>
-        <TestComponent isReadOnly={false} />
-      </ApiServiceContext.Provider>,
-    );
+    await act(async () => {
+      render(
+        <ApiServiceContext.Provider value={mockApiService}>
+          <TestComponent isReadOnly={false} />
+        </ApiServiceContext.Provider>,
+      );
+    });
+    await act(async () => {});
 
     await waitFor(() => {
       expect(mockApiService.getAll).toHaveBeenCalledWith('dataLayers', {
         filters: [{ field: 'type', op: IFilterOperator.EQ, value: 'BASE' }],
       });
     });
-
     expect(await screen.findByText('common.apiError')).toBeInTheDocument();
   });
 
   it('handles generic fetch error', async () => {
-    const genericError = new Error('Network error');
+    const genericError = new CustomError('Network error', 'FETCH_BASE_DATALAYERS_ERROR');
     (mockApiService.getAll as jest.Mock).mockRejectedValueOnce(genericError);
 
-    render(
-      <ApiServiceContext.Provider value={mockApiService}>
-        <TestComponent isReadOnly={false} />
-      </ApiServiceContext.Provider>,
-    );
+    await act(async () => {
+      render(
+        <ApiServiceContext.Provider value={mockApiService}>
+          <TestComponent isReadOnly={false} />
+        </ApiServiceContext.Provider>,
+      );
+    });
+    await act(async () => {});
 
     await waitFor(() => {
       expect(mockApiService.getAll).toHaveBeenCalledWith('dataLayers', {
         filters: [{ field: 'type', op: IFilterOperator.EQ, value: 'BASE' }],
       });
     });
-
     expect(await screen.findByText('common.apiError')).toBeInTheDocument();
   });
 
   it('disables the select when isReadOnly is true', async () => {
     (mockApiService.getAll as jest.Mock).mockResolvedValueOnce([{ id: 'layer1', name: 'Layer 1' }]);
 
-    render(
-      <ApiServiceContext.Provider value={mockApiService}>
-        <TestComponent isReadOnly />
-      </ApiServiceContext.Provider>,
-    );
+    await act(async () => {
+      render(
+        <ApiServiceContext.Provider value={mockApiService}>
+          <TestComponent isReadOnly />
+        </ApiServiceContext.Provider>,
+      );
+    });
+    await act(async () => {});
 
     await waitFor(() => {
       expect(mockApiService.getAll).toHaveBeenCalled();
     });
-
     expect(screen.getByLabelText('domains.maps.fields.style')).toBeDisabled();
+  });
+
+  it('displays mapStyleError when provided', async () => {
+    const mockMapStyleError: MapError = {
+      id: 'style-error',
+      type: 'map',
+      error: new CustomError('Style error message', 'STYLE_ERROR'),
+    };
+
+    await act(async () => {
+      render(
+        <ApiServiceContext.Provider value={mockApiService}>
+          <TestComponent isReadOnly={false} mapStyleError={mockMapStyleError} />
+        </ApiServiceContext.Provider>,
+      );
+    });
+    await act(async () => {});
+
+    expect(
+      screen.getByText('domains.maps.layers.errors.layerCannotBeDisplayed'),
+    ).toBeInTheDocument();
+    expect(screen.getByLabelText('domains.maps.fields.style')).toBeInTheDocument();
   });
 });

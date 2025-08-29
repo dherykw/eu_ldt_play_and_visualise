@@ -11,7 +11,7 @@ import * as GeoJSON from 'geojson';
 import { MapInitialViewState, MapSource, MapError } from './maps.interfaces';
 import useMapCapture from '../../hooks/useMapCapture';
 
-export const DEFAULT_MAP_STYLE = 'https://tiles.openfreemap.org/styles/liberty';
+export const DEFAULT_MAP_STYLE = 'https://tiles.openfreemap.org/styles/positron';
 
 export interface MapViewProps {
   readonly sources: MapSource[];
@@ -24,6 +24,7 @@ export interface MapViewProps {
   readonly shouldCapture: boolean;
   readonly onMapCaptured: (imageData: string | null, error?: string) => void;
   readonly onMapError: (error: MapError) => void;
+  readonly isLoadingMapData: boolean;
 }
 
 function ZoomLevelIndicator({ currentZoom }: { readonly currentZoom: number }) {
@@ -58,6 +59,7 @@ function MapView({
   shouldCapture,
   onMapCaptured,
   onMapError,
+  isLoadingMapData,
 }: MapViewProps) {
   const internalMapRef = useRef<MapRef | null>(null);
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
@@ -80,7 +82,24 @@ function MapView({
   }, [imageUrl, captureError, onMapCaptured]);
 
   return (
-    <div ref={mapContainerRef} style={style} data-testid="map-view-container">
+    <div
+      ref={mapContainerRef}
+      style={{ ...style, position: 'relative' }}
+      data-testid="map-view-container"
+    >
+      {isLoadingMapData && (
+        <div
+          style={{
+            position: 'absolute',
+            top: 0,
+            width: '100%',
+            textAlign: 'center',
+            zIndex: -1,
+          }}
+        >
+          Loading map...
+        </div>
+      )}
       <Map
         ref={currentMapRef}
         initialViewState={initialViewState}

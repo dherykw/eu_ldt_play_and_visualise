@@ -94,10 +94,14 @@ Given('data source {string} exists', async ({page}, name: string) => {
 
 
 Given(/^I create data source "([^"]*)"$/, async ({}, name: string) => {
+    let configUrl = 'https://d2ad6b4ur7yvpq.cloudfront.net/naturalearth-3.3.0/ne_50m_populated_places.geojson'
+    if(name.toLowerCase().endsWith('fake')) configUrl = 'http://localhost:8081/'
+    if(name.toLowerCase().endsWith('base')) configUrl = 'https://tiles.openfreemap.org/styles/liberty'
+
     const dataSourceConfiguration: DataSourceConfiguration = {
         Name: name,
         "Source Configuration Type": "External",
-        "Source Configuration Url": name.includes('Fake') ? 'http://localhost:8081/' : 'https://d2ad6b4ur7yvpq.cloudfront.net/naturalearth-3.3.0/ne_50m_populated_places.geojson',
+        "Source Configuration Url": configUrl, //name.includes('Fake') ? 'http://localhost:8081/' : 'https://tiles.openfreemap.org/styles/liberty',
         "Security Configuration Type": "Other"
     };
     await dataSourcePage.clickButton("New data source");

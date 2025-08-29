@@ -16,14 +16,15 @@ Feature: [P&V-MAP03] Add an additional data layer to a map (ID: 12731)
     Then a form to add a new data layer is displayed
     When I fill required fields for data layer:
       | Name    | Data Layer Type | Data Source  | Municipality | Scope type |
-      | <layer> | Base            | <dataSource> | <mun>        | Universal  |
+      | <layer> | <dataLayerType> | <dataSource> | <mun>        | Universal  |
     And I click "Save" button
     Then "A new data layer has been added" message is displayed
 
     Examples:
-      | dataSource | mun         | layer  |
-      | AT_DS_MAP  | AT_MUN_MAP  | Pinkie |
-      | AT_DS_Fake | AT_MUN_Fake | Fake   |
+      | dataSource   | mun         | layer     | dataLayerType |
+      | AT_DS_Static | AT_MUN_MAP  | Pinkie    | Static        |
+      | AT_DS_Base   | AT_MUN_Base  | BaseLayer | Base          |
+      | AT_DS_Fake   | AT_MUN_Fake | Fake      | Static        |
 
   @TC12732 @tech
   Scenario: P&V-MAP03-FTC01 - The system successfully adds an additional layer
@@ -34,7 +35,7 @@ Feature: [P&V-MAP03] Add an additional data layer to a map (ID: 12731)
     And a form to add a new map visualisation is displayed
     When I fill maps visualisation form with:
       | Name   | Description | Scope Type | Map Style Information |
-      | LAY_01 | test        | Private    | Liberty               |
+      | LAY_01 | test        | Private    | BaseLayer             |
     And I add layer to map with:
       | Name   | DataLayers | Type   | Color | Opacity |
       | Pinkie | Pinkie     | Circle | Pink  | 100     |
@@ -52,7 +53,7 @@ Feature: [P&V-MAP03] Add an additional data layer to a map (ID: 12731)
     And a form to add a new map visualisation is displayed
     When I fill maps visualisation form with:
       | Name   | Description | Scope Type | Map Style Information |
-      | LAY_02 | test        | Private    | Liberty               |
+      | LAY_02 | test        | Private    | BaseLayer             |
     And I add layer to map with:
       | Name   | DataLayers   | Type   | Color   | Opacity   |
       | <Name> | <DataLayers> | <Type> | <Color> | <Opacity> |
@@ -78,7 +79,7 @@ Feature: [P&V-MAP03] Add an additional data layer to a map (ID: 12731)
     And a form to add a new map visualisation is displayed
     When I fill maps visualisation form with:
       | Name   | Description | Scope Type | Map Style Information |
-      | LAY_02 | test        | Private    | Liberty               |
+      | LAY_02 | test        | Private    | BaseLayer             |
     And maps data layer is empty
     When I click "Add layer" button
     And I open "DataLayers" combo box
@@ -93,7 +94,7 @@ Feature: [P&V-MAP03] Add an additional data layer to a map (ID: 12731)
     And a form to add a new map visualisation is displayed
     When I fill maps visualisation form with:
       | Name   | Description | Scope Type | Map Style Information |
-      | LAY_02 | test        | Private    | Liberty               |
+      | LAY_02 | test        | Private    | BaseLayer             |
     And I add layer to map with:
       | Name | DataLayers | Type   | Color | Opacity |
       | Fake | Fake       | Circle | Red   | 100     |
@@ -110,7 +111,6 @@ Feature: [P&V-MAP03] Add an additional data layer to a map (ID: 12731)
     When I click "Delete" menu item
     And I click "Cancel" button
     Then layer with name "Pinkie" is visible in map layers list
-
 
   @TC12736 @tech
   Scenario: P&V-MAP04-FTC01 - Successfully delete an additional layer

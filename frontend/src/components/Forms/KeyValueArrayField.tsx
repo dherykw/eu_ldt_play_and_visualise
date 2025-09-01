@@ -1,15 +1,15 @@
-import {
-  useFieldArray,
-  Controller,
-  Control,
-  FieldValues,
-  Path,
-  ArrayPath,
-  FieldArray,
-} from 'react-hook-form';
-import { Box, TextField, Button, IconButton, Typography, Stack } from '@mui/material';
 import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
 import DeleteIcon from '@mui/icons-material/Delete';
+import { Box, Button, IconButton, Stack, TextField, Typography } from '@mui/material';
+import {
+  ArrayPath,
+  Control,
+  Controller,
+  FieldArray,
+  FieldValues,
+  Path,
+  useFieldArray,
+} from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
 interface KeyValueInputFieldProps<TFormValues extends FieldValues> {
@@ -30,6 +30,7 @@ function KeyValueInputField<TFormValues extends FieldValues>({
   sx,
 }: KeyValueInputFieldProps<TFormValues>) {
   const { t } = useTranslation();
+
   return (
     <Controller
       name={name}
@@ -48,11 +49,21 @@ function KeyValueInputField<TFormValues extends FieldValues>({
           onBlur={onBlur}
           value={value}
           inputRef={ref}
-          sx={sx}
           slotProps={{
             input: { className: 'input-style' },
             inputLabel: { shrink: true },
             htmlInput: { 'data-testid': dataTestId },
+          }}
+          sx={{
+            '& .MuiOutlinedInput-root': {
+              height: '56px !important',
+              minHeight: '56px',
+            },
+            '& .MuiOutlinedInput-input': {
+              height: 'auto',
+              padding: '16px 14px',
+            },
+            ...sx,
           }}
         />
       )}
@@ -91,7 +102,7 @@ function KeyValueArrayField<TFormValues extends FieldValues, TName extends Array
       </Typography>
       <Stack spacing={1} sx={{ mt: 1 }}>
         {fields.map((item, index) => (
-          <Stack direction="row" spacing={2} key={item.id} alignItems="flex-start">
+          <Stack direction="row" spacing={1} key={item.id} alignItems="flex-start">
             <KeyValueInputField
               control={control}
               name={`${name}.${index}.key` as Path<TFormValues>}
@@ -114,6 +125,7 @@ function KeyValueArrayField<TFormValues extends FieldValues, TName extends Array
               onClick={() => remove(index)}
               color="error"
               data-testid={`${name}-delete-${index}`}
+              sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}
             >
               <DeleteIcon />
             </IconButton>

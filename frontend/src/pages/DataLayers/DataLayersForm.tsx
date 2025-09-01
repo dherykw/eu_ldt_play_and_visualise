@@ -3,18 +3,18 @@ import { Accordion, AccordionSummary, Box, Typography } from '@mui/material';
 import React, { useContext, useEffect } from 'react';
 import { Control, SubmitHandler, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { DataLayerModel, DataLayersFormData } from '../../models/dataLayers.model';
-import { IApiService } from '../../services/api/IApiService';
-import { ApiServiceContext } from '../../context/ApiServiceContext';
-import { useValidateUnique } from '../../hooks/useValidateUnique';
-import PVDataSelect from '../../components/PVDataSelect/PVDataSelect';
-import PVTextField from '../../components/Forms/PVTextField';
+import '../../assets/styles/components.scss';
 import FormButtons from '../../components/Forms/FormButtons';
 import { FormComponentRenderProps } from '../../components/Forms/FormManager';
 import PVSelect from '../../components/Forms/PVSelect';
+import PVTextField from '../../components/Forms/PVTextField';
 import { getIdFromObjectOrString } from '../../components/Forms/utils/formUtils';
-import '../../assets/styles/components.scss';
+import PVDataSelect from '../../components/PVDataSelect/PVDataSelect';
 import { MAX_LENGTH_FIELDS } from '../../config/config.const';
+import { ApiServiceContext } from '../../context/ApiServiceContext';
+import { useValidateUnique } from '../../hooks/useValidateUnique';
+import { DataLayerModel, DataLayersFormData } from '../../models/dataLayers.model';
+import { IApiService } from '../../services/api/IApiService';
 
 interface DataLayersFormProps {
   readonly initialData?: Partial<DataLayersFormData>;
@@ -105,7 +105,14 @@ function DataLayersForm({
         <AccordionSummary expandIcon={<ExpandMoreIcon />}>
           <Typography>{t(`${TRANSLATION_PREFIX}.sections.dataLayerInformation`)}</Typography>
         </AccordionSummary>
-        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2, paddingLeft: '16px' }}>
+        <Box
+          sx={{
+            display: 'flex',
+            flexWrap: 'wrap',
+            gap: 2,
+            padding: '0px 16px 16px 16px',
+          }}
+        >
           <Box sx={{ flex: '1 1 48%', maxWidth: '402px' }}>
             <PVTextField
               name="name"
@@ -179,7 +186,15 @@ function DataLayersForm({
         <AccordionSummary expandIcon={<ExpandMoreIcon />}>
           <Typography>{t(`${TRANSLATION_PREFIX}.sections.dataScopeInformation`)}</Typography>
         </AccordionSummary>
-        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2, paddingLeft: '16px' }}>
+        <Box
+          sx={{
+            display: 'flex',
+            flexWrap: 'wrap',
+            gap: 2,
+            paddingLeft: '16px',
+            paddingRight: '16px',
+          }}
+        >
           <Box sx={{ flex: '1 1 48%', maxWidth: '402px' }}>
             <PVSelect
               name="scope.type"

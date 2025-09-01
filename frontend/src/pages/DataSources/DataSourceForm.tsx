@@ -1,18 +1,18 @@
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import { Accordion, AccordionSummary, Box, Typography } from '@mui/material';
-import React, { useEffect, useContext } from 'react';
+import React, { useContext, useEffect } from 'react';
 import { Control, SubmitHandler, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import PVTextField from '../../components/Forms/PVTextField';
-import KeyValueArrayField from '../../components/Forms/KeyValueArrayField';
+import '../../assets/styles/components.scss';
 import FormButtons from '../../components/Forms/FormButtons';
 import { FormComponentRenderProps } from '../../components/Forms/FormManager';
+import KeyValueArrayField from '../../components/Forms/KeyValueArrayField';
 import PVSelect from '../../components/Forms/PVSelect';
+import PVTextField from '../../components/Forms/PVTextField';
 import { MAX_LENGTH_FIELDS, SecurityType, SourceType } from '../../config/config.const';
-import { IApiService } from '../../services/api/IApiService';
 import { ApiServiceContext } from '../../context/ApiServiceContext';
 import { useValidateUnique } from '../../hooks/useValidateUnique';
-import '../../assets/styles/components.scss';
+import { IApiService } from '../../services/api/IApiService';
 
 export interface DataSourceFormData {
   name: string;
@@ -166,7 +166,7 @@ function DataSourceForm({
           <Typography>{t(`${DATA_SOURCES_PREFIX}.sections.dataSourceInformation`)}</Typography>
         </AccordionSummary>
 
-        <Box sx={{ maxWidth: '402px', paddingLeft: '16px' }}>
+        <Box sx={{ maxWidth: '402px', paddingLeft: '16px', marginBottom: '16px' }}>
           <PVTextField
             name="name"
             control={control as Control<DataSourceFormData>}
@@ -199,7 +199,16 @@ function DataSourceForm({
         <AccordionSummary expandIcon={<ExpandMoreIcon />}>
           <Typography>{t(`${DATA_SOURCES_PREFIX}.sections.sourceConfiguration`)}</Typography>
         </AccordionSummary>
-        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, paddingLeft: '16px' }}>
+        <Box
+          sx={{
+            display: 'flex',
+            flexWrap: 'wrap',
+            gap: 1,
+            paddingLeft: '16px',
+            paddingRight: '16px',
+            paddingBottom: '16px',
+          }}
+        >
           <Box sx={{ flex: '1 1 48%', maxWidth: '402px' }}>
             <PVSelect
               name="sourceConfiguration.type"
@@ -244,8 +253,15 @@ function DataSourceForm({
         <AccordionSummary expandIcon={<ExpandMoreIcon />}>
           <Typography>{t(`${DATA_SOURCES_PREFIX}.sections.securityConfiguration`)}</Typography>
         </AccordionSummary>
-        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, paddingLeft: '16px' }}>
-          <Box sx={{ flex: '1 1 48%', maxWidth: '402px' }}>
+        <Box
+          sx={{
+            display: 'flex',
+            flexWrap: 'wrap',
+            gap: 1,
+            paddingLeft: '16px',
+          }}
+        >
+          <Box sx={{ flex: '1 1 48%', maxWidth: '402px', marginBottom: '16px' }}>
             <PVSelect
               name="securityConfiguration.type"
               control={control}
@@ -303,7 +319,7 @@ function DataSourceForm({
             </>
           )}
         </Box>
-        <Box sx={{ flex: '1 1 100%', paddingLeft: '16px' }}>
+        <Box sx={{ flex: '1 1 100%', paddingLeft: '16px', paddingRight: '16px' }}>
           <KeyValueArrayField
             name="securityConfiguration.headers"
             control={control as Control<DataSourceFormData>}

@@ -81,7 +81,7 @@
       "composite" : true,
       "composites" : {
         "client" : {
-          "realm-management" : [ "query-clients", "manage-events", "manage-identity-providers", "view-users", "manage-clients", "manage-users", "view-identity-providers", "query-realms" ]
+          "realm-management" : [ "query-clients", "manage-events", "manage-identity-providers", "manage-clients", "view-users", "manage-users", "view-identity-providers", "query-realms" ]
         }
       },
       "clientRole" : false,
@@ -221,7 +221,7 @@
         "composite" : true,
         "composites" : {
           "client" : {
-            "realm-management" : [ "query-clients", "manage-events", "view-realm", "view-users", "manage-clients", "manage-authorization", "manage-users", "query-users", "impersonation", "view-authorization", "query-realms", "query-groups", "create-client", "manage-identity-providers", "manage-realm", "view-identity-providers", "view-clients", "view-events" ]
+            "realm-management" : [ "query-clients", "manage-events", "view-realm", "manage-clients", "view-users", "manage-authorization", "impersonation", "manage-users", "query-users", "query-groups", "query-realms", "view-authorization", "create-client", "manage-identity-providers", "manage-realm", "view-identity-providers", "view-clients", "view-events" ]
           }
         },
         "clientRole" : true,
@@ -489,7 +489,7 @@
     "firstName" : "admin_name",
     "lastName" : "admin_last_name",
     "email" : "tool1_admin@test.com",
-    "emailVerified" : false,
+    "emailVerified" : true,
     "createdTimestamp" : 1756472218157,
     "enabled" : true,
     "totp" : false,
@@ -497,8 +497,8 @@
       "id" : "be500be1-d765-4d40-a733-fb78c7ac5900",
       "type" : "password",
       "userLabel" : "My password",
-      "createdDate" : 1756472257077,
-      "secretData" : "{\"value\":\"kWGRkbvbnejcLzPisAsocWhY1f4kJMc5B8qkdPDZTek=\",\"salt\":\"lXUrN9KrqyMo3aTFvbfgvg==\",\"additionalParameters\":{}}",
+      "createdDate" : 1756727998610,
+      "secretData" : "{\"value\":\"AZ43w7LqBKIX6evgi4ntFWtKlfSBnnKDmeYgLMatU7w=\",\"salt\":\"33J/styr/OrzEDc+9W18pA==\",\"additionalParameters\":{}}",
       "credentialData" : "{\"hashIterations\":5,\"algorithm\":\"argon2\",\"additionalParameters\":{\"hashLength\":[\"32\"],\"memory\":[\"7168\"],\"type\":[\"id\"],\"version\":[\"1.3\"],\"parallelism\":[\"1\"]}}"
     } ],
     "disableableCredentialTypes" : [ ],
@@ -506,6 +506,81 @@
     "realmRoles" : [ "default-roles-ldt" ],
     "clientRoles" : {
       "tool1" : [ "Admin" ]
+    },
+    "notBefore" : 0,
+    "groups" : [ ]
+  }, {
+    "id" : "3a272fba-c0db-4c39-920b-a1ff627a4ddf",
+    "username" : "tool1_noaccess",
+    "firstName" : "tool1_noaccess",
+    "lastName" : "tool1_noaccess_lastname",
+    "email" : "tool1_noaccess@test.com",
+    "emailVerified" : true,
+    "createdTimestamp" : 1756726555273,
+    "enabled" : true,
+    "totp" : false,
+    "credentials" : [ {
+      "id" : "393d3054-d888-4593-aa2d-6a8e93b6692e",
+      "type" : "password",
+      "userLabel" : "My password",
+      "createdDate" : 1756726569622,
+      "secretData" : "{\"value\":\"8Yo8thjttKsq1S2MkzGf4XngsKuwyovwD3dZ+t+INEE=\",\"salt\":\"CsWh8V5gRou9VNJp7W/+qw==\",\"additionalParameters\":{}}",
+      "credentialData" : "{\"hashIterations\":5,\"algorithm\":\"argon2\",\"additionalParameters\":{\"hashLength\":[\"32\"],\"memory\":[\"7168\"],\"type\":[\"id\"],\"version\":[\"1.3\"],\"parallelism\":[\"1\"]}}"
+    } ],
+    "disableableCredentialTypes" : [ ],
+    "requiredActions" : [ ],
+    "realmRoles" : [ "default-roles-ldt" ],
+    "notBefore" : 0,
+    "groups" : [ ]
+  }, {
+    "id" : "db16033c-76b9-4b53-b8e2-1b89e6f66ce4",
+    "username" : "tool1_technician",
+    "firstName" : "tool1_technician",
+    "lastName" : "tool1_technician_lastname",
+    "email" : "tool1_technician@test.com",
+    "emailVerified" : true,
+    "createdTimestamp" : 1756726480209,
+    "enabled" : true,
+    "totp" : false,
+    "credentials" : [ {
+      "id" : "3dcd4f5a-0bf3-47fe-ae4f-72cf9306b0aa",
+      "type" : "password",
+      "userLabel" : "My password",
+      "createdDate" : 1756726494973,
+      "secretData" : "{\"value\":\"vrq2JsTENiADNFDJ+X6LlkGLCZ5CYHKan1S4S1zZ4wg=\",\"salt\":\"Nbals3wIa01M2Lg9TlfRzA==\",\"additionalParameters\":{}}",
+      "credentialData" : "{\"hashIterations\":5,\"algorithm\":\"argon2\",\"additionalParameters\":{\"hashLength\":[\"32\"],\"memory\":[\"7168\"],\"type\":[\"id\"],\"version\":[\"1.3\"],\"parallelism\":[\"1\"]}}"
+    } ],
+    "disableableCredentialTypes" : [ ],
+    "requiredActions" : [ ],
+    "realmRoles" : [ "default-roles-ldt" ],
+    "clientRoles" : {
+      "tool1" : [ "Technician" ]
+    },
+    "notBefore" : 0,
+    "groups" : [ ]
+  }, {
+    "id" : "c0632e5f-59da-477e-b275-b902cbe33a61",
+    "username" : "tool1_user",
+    "firstName" : "tool1_user",
+    "lastName" : "tool1_user_lastname",
+    "email" : "tool1_user@test.com",
+    "emailVerified" : true,
+    "createdTimestamp" : 1756726326707,
+    "enabled" : true,
+    "totp" : false,
+    "credentials" : [ {
+      "id" : "f7c9bf20-c8ba-43ae-a46d-a26cccd89db3",
+      "type" : "password",
+      "userLabel" : "My password",
+      "createdDate" : 1756726343487,
+      "secretData" : "{\"value\":\"pjImmJWyBXGcKB3N64FNVBe7huT4J/wxbIYjn1rstxs=\",\"salt\":\"d98Vmlo2wdB55s/KFSOx/w==\",\"additionalParameters\":{}}",
+      "credentialData" : "{\"hashIterations\":5,\"algorithm\":\"argon2\",\"additionalParameters\":{\"hashLength\":[\"32\"],\"memory\":[\"7168\"],\"type\":[\"id\"],\"version\":[\"1.3\"],\"parallelism\":[\"1\"]}}"
+    } ],
+    "disableableCredentialTypes" : [ ],
+    "requiredActions" : [ ],
+    "realmRoles" : [ "default-roles-ldt" ],
+    "clientRoles" : {
+      "tool1" : [ "User" ]
     },
     "notBefore" : 0,
     "groups" : [ ]
@@ -613,7 +688,8 @@
     "protocol" : "openid-connect",
     "attributes" : {
       "realm_client" : "false",
-      "client.use.lightweight.access.token.enabled" : "true"
+      "client.use.lightweight.access.token.enabled" : "true",
+      "post.logout.redirect.uris" : "+"
     },
     "authenticationFlowBindingOverrides" : { },
     "fullScopeAllowed" : true,
@@ -641,7 +717,8 @@
     "frontchannelLogout" : false,
     "protocol" : "openid-connect",
     "attributes" : {
-      "realm_client" : "true"
+      "realm_client" : "true",
+      "post.logout.redirect.uris" : "+"
     },
     "authenticationFlowBindingOverrides" : { },
     "fullScopeAllowed" : false,
@@ -669,7 +746,8 @@
     "frontchannelLogout" : false,
     "protocol" : "openid-connect",
     "attributes" : {
-      "realm_client" : "true"
+      "realm_client" : "true",
+      "post.logout.redirect.uris" : "+"
     },
     "authenticationFlowBindingOverrides" : { },
     "fullScopeAllowed" : false,
@@ -784,6 +862,7 @@
       "oidc.ciba.grant.enabled" : "false",
       "client.secret.creation.time" : "1756472055",
       "backchannel.logout.session.required" : "true",
+      "post.logout.redirect.uris" : "+",
       "display.on.consent.screen" : "false",
       "oauth2.device.authorization.grant.enabled" : "false",
       "backchannel.logout.revoke.offline.tokens" : "false"
@@ -799,8 +878,9 @@
       "consentRequired" : false,
       "config" : {
         "user.session.note" : "clientHost",
-        "id.token.claim" : "true",
         "introspection.token.claim" : "true",
+        "userinfo.token.claim" : "true",
+        "id.token.claim" : "true",
         "access.token.claim" : "true",
         "claim.name" : "clientHost",
         "jsonType.label" : "String"
@@ -813,8 +893,9 @@
       "consentRequired" : false,
       "config" : {
         "user.session.note" : "client_id",
-        "id.token.claim" : "true",
         "introspection.token.claim" : "true",
+        "userinfo.token.claim" : "true",
+        "id.token.claim" : "true",
         "access.token.claim" : "true",
         "claim.name" : "client_id",
         "jsonType.label" : "String"
@@ -827,8 +908,9 @@
       "consentRequired" : false,
       "config" : {
         "user.session.note" : "clientAddress",
-        "id.token.claim" : "true",
         "introspection.token.claim" : "true",
+        "userinfo.token.claim" : "true",
+        "id.token.claim" : "true",
         "access.token.claim" : "true",
         "claim.name" : "clientAddress",
         "jsonType.label" : "String"
@@ -846,26 +928,7 @@
         "attributes" : { },
         "uris" : [ "/*" ]
       } ],
-      "policies" : [ {
-        "name" : "Default Policy",
-        "description" : "A policy that grants access only for users within this realm",
-        "type" : "js",
-        "logic" : "POSITIVE",
-        "decisionStrategy" : "AFFIRMATIVE",
-        "config" : {
-          "code" : "// by default, grants any permission associated with this policy\n$evaluation.grant();\n"
-        }
-      }, {
-        "name" : "Default Permission",
-        "description" : "A permission that applies to the default resource type",
-        "type" : "resource",
-        "logic" : "POSITIVE",
-        "decisionStrategy" : "UNANIMOUS",
-        "config" : {
-          "defaultResourceType" : "urn:tool1:resources:default",
-          "applyPolicies" : "[\"Default Policy\"]"
-        }
-      } ],
+      "policies" : [ ],
       "scopes" : [ ],
       "decisionStrategy" : "UNANIMOUS"
     }
@@ -887,12 +950,13 @@
       "protocolMapper" : "oidc-organization-membership-mapper",
       "consentRequired" : false,
       "config" : {
-        "id.token.claim" : "true",
         "introspection.token.claim" : "true",
+        "multivalued" : "true",
+        "userinfo.token.claim" : "true",
+        "id.token.claim" : "true",
         "access.token.claim" : "true",
         "claim.name" : "organization",
-        "jsonType.label" : "String",
-        "multivalued" : "true"
+        "jsonType.label" : "String"
       }
     } ]
   }, {
@@ -944,6 +1008,7 @@
       "config" : {
         "introspection.token.claim" : "true",
         "multivalued" : "true",
+        "userinfo.token.claim" : "true",
         "user.attribute" : "foo",
         "id.token.claim" : "true",
         "access.token.claim" : "true",
@@ -1080,7 +1145,8 @@
       "config" : {
         "id.token.claim" : "true",
         "introspection.token.claim" : "true",
-        "access.token.claim" : "true"
+        "access.token.claim" : "true",
+        "userinfo.token.claim" : "true"
       }
     } ]
   }, {
@@ -1110,8 +1176,9 @@
       "consentRequired" : false,
       "config" : {
         "user.session.note" : "AUTH_TIME",
-        "id.token.claim" : "true",
         "introspection.token.claim" : "true",
+        "userinfo.token.claim" : "true",
+        "id.token.claim" : "true",
         "access.token.claim" : "true",
         "claim.name" : "auth_time",
         "jsonType.label" : "long"
@@ -1480,7 +1547,7 @@
       "subType" : "authenticated",
       "subComponents" : { },
       "config" : {
-        "allowed-protocol-mapper-types" : [ "oidc-full-name-mapper", "oidc-usermodel-attribute-mapper", "saml-user-attribute-mapper", "oidc-address-mapper", "oidc-sha256-pairwise-sub-mapper", "saml-user-property-mapper", "saml-role-list-mapper", "oidc-usermodel-property-mapper" ]
+        "allowed-protocol-mapper-types" : [ "saml-user-attribute-mapper", "saml-user-property-mapper", "saml-role-list-mapper", "oidc-usermodel-property-mapper", "oidc-address-mapper", "oidc-full-name-mapper", "oidc-usermodel-attribute-mapper", "oidc-sha256-pairwise-sub-mapper" ]
       }
     }, {
       "id" : "07147470-c2f6-409a-98e0-6f0e26c1ac3e",
@@ -1489,7 +1556,7 @@
       "subType" : "anonymous",
       "subComponents" : { },
       "config" : {
-        "allowed-protocol-mapper-types" : [ "oidc-usermodel-property-mapper", "oidc-full-name-mapper", "saml-user-attribute-mapper", "oidc-address-mapper", "saml-user-property-mapper", "oidc-usermodel-attribute-mapper", "oidc-sha256-pairwise-sub-mapper", "saml-role-list-mapper" ]
+        "allowed-protocol-mapper-types" : [ "oidc-sha256-pairwise-sub-mapper", "saml-user-property-mapper", "oidc-address-mapper", "oidc-usermodel-property-mapper", "oidc-usermodel-attribute-mapper", "saml-user-attribute-mapper", "oidc-full-name-mapper", "saml-role-list-mapper" ]
       }
     }, {
       "id" : "18561e9b-fa9e-4469-9ef0-c9264a281f3c",
@@ -2201,8 +2268,8 @@
   "attributes" : {
     "cibaBackchannelTokenDeliveryMode" : "poll",
     "cibaAuthRequestedUserHint" : "login_hint",
-    "oauth2DevicePollingInterval" : "5",
     "clientOfflineSessionMaxLifespan" : "0",
+    "oauth2DevicePollingInterval" : "5",
     "clientSessionIdleTimeout" : "0",
     "clientOfflineSessionIdleTimeout" : "0",
     "cibaInterval" : "5",

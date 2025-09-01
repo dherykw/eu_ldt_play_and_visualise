@@ -1,7 +1,6 @@
 import { ReactElement } from 'react';
-import { Control, FieldArrayWithId, FieldValues } from 'react-hook-form';
-import { MapError } from '../../../components/Maps/maps.interfaces';
-import { MapLayer, MapsFormData } from '../../../models/maps.model';
+import { Control, FieldValues } from 'react-hook-form';
+import { BaseMapFormProps, MapError } from '../../../components/Maps/maps.interfaces';
 
 export interface FormManagerProps<TData, TInitData = Partial<TData>> {
   readonly FormComponent: React.ComponentType<FormComponentRenderProps<TData>>;
@@ -22,24 +21,8 @@ export interface FormComponentRenderProps<TData> {
   onChange?: (formData: TData) => void;
 }
 
-export interface FormMapComponentRenderProps<TData extends FieldValues> {
+export interface FormMapComponentRenderProps<TData extends FieldValues> extends BaseMapFormProps {
   readonly control: Control<TData>;
-  readonly validateName: (value: string) => Promise<boolean | string>;
-  readonly expandedSections: Record<string, boolean>;
-  readonly onToggleSection: (section: string) => void;
-  readonly onAddLayer: () => void;
-  readonly onAddPlot: () => void;
-  readonly layerForm?: React.ReactNode;
-  readonly plotForm?: React.ReactNode;
-  readonly layers: FieldArrayWithId<MapsFormData, 'layers', 'rhfId'>[];
-  readonly plots: FieldArrayWithId<MapsFormData, 'plots', 'id'>[];
-  readonly mapErrors: MapError[];
-  readonly onEditLayer: (layer: MapLayer) => void;
-  readonly onDeleteLayer: (layer: MapLayer) => void;
-  readonly onToggleLayerVisibility: (layer: MapLayer) => void;
-  readonly showLayerForm: boolean;
-  readonly showPlotForm: boolean;
-  readonly isReadOnly: boolean;
   readonly onErrors: (errors: MapError[]) => void;
 }
 
@@ -51,7 +34,7 @@ function MapsFormManager<TData, TInitData = Partial<TData>>({
   isOpen,
   onRequestClose,
   onChange,
-}: FormManagerProps<TData, TInitData>): ReactElement | null {
+}: Readonly<FormManagerProps<TData, TInitData>>): ReactElement | null {
   const handleFormSubmit = (formDataFromComponent: TData): void => {
     onSubmit(formDataFromComponent, initialData);
   };

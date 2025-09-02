@@ -110,6 +110,7 @@ function MapsFormLayer({
         <Box sx={{ flex: '1 1 48%', maxWidth: '402px' }}>
           <PVTextField
             name="configuration.color"
+            type="color"
             control={control}
             label={t(`${TRANSLATION_PREFIX}.fields.color`)}
             rules={{

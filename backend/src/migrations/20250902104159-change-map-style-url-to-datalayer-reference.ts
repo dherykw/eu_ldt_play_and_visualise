@@ -5,7 +5,7 @@ export async function up({ context }: { context: QueryInterface }) {
 
   await context.addColumn('map', 'style_url', {
     type: DataTypes.UUID,
-    allowNull: false,
+    allowNull: true,
   });
 
   await context.addConstraint('map', {

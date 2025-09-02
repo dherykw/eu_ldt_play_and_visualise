@@ -68,7 +68,7 @@ async function ensureDatabaseExists() {
     console.error(
       `❌ Failed to verify/create database "${process.env.DB_NAME}": ${errorMsg}`
     );
-    throw error;
+    throw new Error(errorMsg);
   } finally {
     await client.end();
   }

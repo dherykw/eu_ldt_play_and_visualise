@@ -6,7 +6,7 @@ import { initializeUmzug } from './umzug.js';
 
 dotenv.config();
 
-function isValidPostgreSQLDatabaseName(name: string): boolean {
+export function isValidPostgreSQLDatabaseName(name: string): boolean {
   if (!name || name.length === 0 || name.length > 63) {
     return false;
   }

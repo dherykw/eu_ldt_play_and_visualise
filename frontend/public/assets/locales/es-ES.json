@@ -228,7 +228,8 @@
         "type": "Tipo",
         "color": "Color",
         "opacity": "Opacidad",
-        "visibility": "Visible"
+        "visibility": "Visible",
+        "textField": "Nombre del campo"
       },
       "placeholders": {
         "name": "Ingrese el nombre del mapa",

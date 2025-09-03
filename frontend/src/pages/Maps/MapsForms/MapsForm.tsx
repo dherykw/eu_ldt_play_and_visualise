@@ -33,6 +33,7 @@ import MapsFormPlot from './MapsFormPlot';
 import MapsFormToolbar from './MapsFormToolbar';
 import type { MapsFormVisualizationProps } from './MapsFormVisualization';
 import MapsFormVisualization from './MapsFormVisualization';
+import { getMapLayerData } from '../../../utils/mapUtils';
 
 interface MapsFormProps {
   readonly initialData?: Partial<MapsFormData>;
@@ -197,14 +198,7 @@ function MapsForm({
   }, [initialData, reset]);
 
   const handleActualLayerSubmit: SubmitHandler<LayerFormData> = async (layerData) => {
-    const newLayer: MapLayer = {
-      id: layerData.id || '',
-      configuration: {
-        ...layerData.configuration,
-        key: `${layerData?.id}-${layerData.configuration.type}`,
-        visibility: layerData.configuration.visibility ?? true,
-      },
-    };
+    const newLayer: MapLayer = getMapLayerData(layerData);
 
     if (editLayerIndex !== null) {
       updateLayer(editLayerIndex, newLayer);

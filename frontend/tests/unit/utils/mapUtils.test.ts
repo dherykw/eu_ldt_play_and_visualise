@@ -1,6 +1,7 @@
 import { LayerProps } from 'react-map-gl/maplibre';
 import { LayerConfig } from '../../../src/components/Maps/maps.interfaces';
-import { mapLayerConfigToLayerProps } from '../../../src/utils/mapUtils';
+import { mapLayerConfigToLayerProps, getMapLayerData } from '../../../src/utils/mapUtils';
+import { LayerFormData, LayerType, MapLayer } from '../../../src/models/maps.model';
 
 describe('mapLayerConfigToLayerProps', () => {
   it('should correctly map LayerConfig to LayerProps for a "fill" layer', () => {
@@ -8,7 +9,7 @@ describe('mapLayerConfigToLayerProps', () => {
       id: 'fill-source-id',
       rhfId: 'rhf-fill-id',
       configuration: {
-        type: 'fill',
+        type: 'fill' as LayerType,
         key: 'fill-source-id-fill',
         color: '#FF0000',
         opacity: '80',
@@ -18,7 +19,7 @@ describe('mapLayerConfigToLayerProps', () => {
 
     const expectedLayerProps = {
       id: 'fill-source-id-fill',
-      type: 'fill',
+      type: 'fill' as LayerType,
       source: 'fill-source-id',
       paint: {
         'fill-color': '#FF0000',
@@ -37,7 +38,7 @@ describe('mapLayerConfigToLayerProps', () => {
       id: 'fill-source-id-no-opacity',
       rhfId: 'rhf-fill-id-no-opacity',
       configuration: {
-        type: 'fill',
+        type: 'fill' as LayerType,
         key: 'fill-source-id-no-opacity-fill',
         color: '#FF0000',
         visibility: 'true',
@@ -46,7 +47,7 @@ describe('mapLayerConfigToLayerProps', () => {
 
     const expectedLayerProps = {
       id: 'fill-source-id-no-opacity-fill',
-      type: 'fill',
+      type: 'fill' as LayerType,
       source: 'fill-source-id-no-opacity',
       paint: {
         'fill-color': '#FF0000',
@@ -65,7 +66,7 @@ describe('mapLayerConfigToLayerProps', () => {
       id: 'fill-source-id-no-color',
       rhfId: 'rhf-fill-id-no-color',
       configuration: {
-        type: 'fill',
+        type: 'fill' as LayerType,
         key: 'fill-source-id-no-color-fill',
         opacity: '80',
         visibility: 'true',
@@ -74,7 +75,7 @@ describe('mapLayerConfigToLayerProps', () => {
 
     const expectedLayerProps = {
       id: 'fill-source-id-no-color-fill',
-      type: 'fill',
+      type: 'fill' as LayerType,
       source: 'fill-source-id-no-color',
       paint: {
         'fill-color': '#000000',
@@ -158,7 +159,7 @@ describe('mapLayerConfigToLayerProps', () => {
       id: 'fill-source-id-invalid',
       rhfId: 'rhf-fill-id-invalid',
       configuration: {
-        type: 'fill',
+        type: 'fill' as LayerType,
         key: 'fill-source-id-invalid-fill',
         color: '#FF0000',
         opacity: 'abc', // Test invalid string opacity
@@ -168,7 +169,7 @@ describe('mapLayerConfigToLayerProps', () => {
 
     const expectedLayerPropsInvalid = {
       id: 'fill-source-id-invalid-fill',
-      type: 'fill',
+      type: 'fill' as LayerType,
       source: 'fill-source-id-invalid',
       paint: {
         'fill-color': '#FF0000',
@@ -213,7 +214,7 @@ describe('mapLayerConfigToLayerProps', () => {
       id: 'fill-source-id',
       rhfId: 'rhf-fill-id',
       configuration: {
-        type: 'fill',
+        type: 'fill' as LayerType,
         key: 'fill-source-id-fill',
         color: '', // Test empty string color
         opacity: '80',
@@ -223,7 +224,7 @@ describe('mapLayerConfigToLayerProps', () => {
 
     const expectedLayerProps = {
       id: 'fill-source-id-fill',
-      type: 'fill',
+      type: 'fill' as LayerType,
       source: 'fill-source-id',
       paint: {
         'fill-color': '#000000', // Expect default color
@@ -394,6 +395,39 @@ describe('mapLayerConfigToLayerProps', () => {
     expect(mapLayerConfigToLayerProps(layerConfig)).toEqual(expectedLayerProps);
   });
 
+  it('should include text-field in layout for "symbol" layer when textField is provided', () => {
+    const layerConfig: LayerConfig = {
+      id: 'symbol-source-id-with-textfield',
+      rhfId: 'rhf-symbol-id-with-textfield',
+      configuration: {
+        type: 'symbol',
+        key: 'symbol-source-id-with-textfield-symbol',
+        opacity: '90',
+        textColor: '#FFFFFF',
+        visibility: 'true',
+        iconImage: 'marker-15',
+        textField: '{another_field}',
+      },
+    };
+
+    const expectedLayerProps = {
+      id: 'symbol-source-id-with-textfield-symbol',
+      type: 'symbol',
+      source: 'symbol-source-id-with-textfield',
+      paint: {
+        'icon-opacity': 0.9,
+        'text-color': '#FFFFFF',
+      },
+      layout: {
+        visibility: 'visible',
+        'icon-image': 'marker-15',
+        'text-field': '{another_field}',
+      },
+    };
+
+    expect(mapLayerConfigToLayerProps(layerConfig)).toEqual(expectedLayerProps);
+  });
+
   it('should correctly map LayerConfig to LayerProps for a "raster" layer', () => {
     const layerConfig: LayerConfig = {
       id: 'raster-source-id',
@@ -502,7 +536,7 @@ describe('mapLayerConfigToLayerProps', () => {
         id: 'fill-source-id',
         rhfId: 'rhf-fill-id',
         configuration: {
-          type: 'fill',
+          type: 'fill' as LayerType,
           key: 'fill-source-id-fill',
           color: '#FF0000',
           opacity: '80',
@@ -513,7 +547,7 @@ describe('mapLayerConfigToLayerProps', () => {
 
       const expectedLayerProps = {
         id: 'fill-source-id-fill',
-        type: 'fill',
+        type: 'fill' as LayerType,
         source: 'fill-source-id',
         paint: {
           'fill-color': '#FF0000',
@@ -532,7 +566,7 @@ describe('mapLayerConfigToLayerProps', () => {
         id: 'fill-source-id',
         rhfId: 'rhf-fill-id',
         configuration: {
-          type: 'fill',
+          type: 'fill' as LayerType,
           key: 'fill-source-id-fill',
           color: '#FF0000',
           opacity: '80',
@@ -543,7 +577,7 @@ describe('mapLayerConfigToLayerProps', () => {
 
       const expectedLayerProps = {
         id: 'fill-source-id-fill',
-        type: 'fill',
+        type: 'fill' as LayerType,
         source: 'fill-source-id',
         paint: {
           'fill-color': '#FF0000',
@@ -562,7 +596,7 @@ describe('mapLayerConfigToLayerProps', () => {
         id: 'fill-source-id',
         rhfId: 'rhf-fill-id',
         configuration: {
-          type: 'fill',
+          type: 'fill' as LayerType,
           key: 'fill-source-id-fill',
           color: '#FF0000',
           opacity: '80',
@@ -573,7 +607,7 @@ describe('mapLayerConfigToLayerProps', () => {
 
       const expectedLayerProps = {
         id: 'fill-source-id-fill',
-        type: 'fill',
+        type: 'fill' as LayerType,
         source: 'fill-source-id',
         paint: {
           'fill-color': '#FF0000',
@@ -592,7 +626,7 @@ describe('mapLayerConfigToLayerProps', () => {
         id: 'fill-source-id',
         rhfId: 'rhf-fill-id',
         configuration: {
-          type: 'fill',
+          type: 'fill' as LayerType,
           key: 'fill-source-id-fill',
           color: '#FF0000',
           opacity: '80',
@@ -603,7 +637,7 @@ describe('mapLayerConfigToLayerProps', () => {
 
       const expectedLayerProps = {
         id: 'fill-source-id-fill',
-        type: 'fill',
+        type: 'fill' as LayerType,
         source: 'fill-source-id',
         paint: {
           'fill-color': '#FF0000',
@@ -1011,5 +1045,220 @@ describe('mapLayerConfigToLayerProps', () => {
 
       expect(mapLayerConfigToLayerProps(layerConfig)).toEqual(expectedLayerProps);
     });
+  });
+});
+
+describe('getMapLayerData', () => {
+  it('should correctly create a MapLayer with all provided data', () => {
+    const layerData: LayerFormData = {
+      id: 'test-id',
+      configuration: {
+        type: 'fill' as LayerType,
+        color: '#FF0000',
+        opacity: 50,
+        visibility: true,
+        key: 'fake-key',
+        name: 'test-id-fill',
+        beforeKey: null,
+      },
+    };
+
+    const expectedMapLayer: MapLayer = {
+      id: 'test-id',
+      configuration: {
+        type: 'fill' as LayerType,
+        color: '#FF0000',
+        opacity: 50,
+        key: 'test-id-fill',
+        visibility: true,
+        name: 'test-id-fill',
+        beforeKey: null,
+      },
+    };
+
+    expect(getMapLayerData(layerData)).toEqual(expectedMapLayer);
+  });
+
+  it('should handle cases where id is empty', () => {
+    const layerData: LayerFormData = {
+      id: '',
+      configuration: {
+        type: 'line',
+        color: '#0000FF',
+        visibility: false,
+        opacity: 1,
+        key: '-line',
+        name: '-line',
+        beforeKey: null,
+      },
+    };
+
+    const expectedMapLayer: MapLayer = {
+      id: '',
+      configuration: {
+        type: 'line',
+        color: '#0000FF',
+        key: '-line',
+        visibility: false,
+        opacity: 1,
+        name: '-line',
+        beforeKey: null,
+      },
+    };
+
+    expect(getMapLayerData(layerData)).toEqual(expectedMapLayer);
+  });
+
+  it('should correctly generate the key based on id and type', () => {
+    const layerData: LayerFormData = {
+      id: 'another-id',
+      configuration: {
+        type: 'circle',
+        visibility: true,
+        opacity: 1,
+        key: 'another-id-circle',
+        name: 'another-id-circle',
+        color: '#000000',
+        beforeKey: null,
+      },
+    };
+
+    const expectedMapLayer: MapLayer = {
+      id: 'another-id',
+      configuration: {
+        type: 'circle',
+        key: 'another-id-circle',
+        visibility: true,
+        opacity: 1,
+        name: 'another-id-circle',
+        color: '#000000',
+        beforeKey: null,
+      },
+    };
+
+    expect(getMapLayerData(layerData)).toEqual(expectedMapLayer);
+  });
+
+  it('should set visibility to true by default if not provided', () => {
+    const layerData: LayerFormData = {
+      id: 'default-visibility-id',
+      configuration: {
+        type: 'circle',
+        color: '#000000',
+        opacity: 1,
+        name: 'default-visibility-id-circle',
+        key: 'default-visibility-id-circle',
+        beforeKey: null,
+        visibility: true,
+      },
+    };
+
+    const expectedMapLayer: MapLayer = {
+      id: 'default-visibility-id',
+      configuration: {
+        type: 'circle',
+        color: '#000000',
+        opacity: 1,
+        name: 'default-visibility-id-circle',
+        key: 'default-visibility-id-circle',
+        visibility: true,
+        beforeKey: null,
+      },
+    };
+
+    expect(getMapLayerData(layerData)).toEqual(expectedMapLayer);
+  });
+
+  it('should correctly apply provided visibility', () => {
+    const layerData: LayerFormData = {
+      id: 'explicit-visibility-id',
+      configuration: {
+        type: 'line',
+        opacity: 100,
+        visibility: false,
+        key: 'explicit-visibility-id-line',
+        name: 'explicit-visibility-id-line',
+        color: '#000000',
+        beforeKey: null,
+      },
+    };
+
+    const expectedMapLayer: MapLayer = {
+      id: 'explicit-visibility-id',
+      configuration: {
+        type: 'line',
+        opacity: 100,
+        key: 'explicit-visibility-id-line',
+        visibility: false,
+        name: 'explicit-visibility-id-line',
+        color: '#000000',
+        beforeKey: null,
+      },
+    };
+
+    expect(getMapLayerData(layerData)).toEqual(expectedMapLayer);
+  });
+
+  it('should correctly create a MapLayer for a "symbol" type with all provided data', () => {
+    const layerData: LayerFormData = {
+      id: 'symbol-layer-id',
+      configuration: {
+        type: 'symbol' as LayerType,
+        opacity: 75,
+        visibility: true,
+        key: 'symbol-layer-id-symbol',
+        name: 'Symbol Layer',
+        color: '#FF00FF',
+        textField: '{property_name}',
+        beforeKey: 'another-layer',
+      },
+    };
+
+    const expectedMapLayer: MapLayer = {
+      id: 'symbol-layer-id',
+      configuration: {
+        type: 'symbol' as LayerType,
+        opacity: 75,
+        visibility: true,
+        key: 'symbol-layer-id-symbol',
+        name: 'Symbol Layer',
+        color: '#FF00FF',
+        textField: '{property_name}',
+        beforeKey: 'another-layer',
+      },
+    };
+
+    expect(getMapLayerData(layerData)).toEqual(expectedMapLayer);
+  });
+
+  it('should not return textField for a "circle" type even if provided', () => {
+    const layerData: LayerFormData = {
+      id: 'circle-layer-id-with-textfield',
+      configuration: {
+        type: 'circle' as LayerType,
+        opacity: 75,
+        visibility: true,
+        key: 'circle-layer-id-with-textfield-circle',
+        name: 'Circle Layer With TextField',
+        color: '#FF00FF',
+        textField: '{property_name}',
+        beforeKey: 'another-layer',
+      },
+    };
+
+    const expectedMapLayer: MapLayer = {
+      id: 'circle-layer-id-with-textfield',
+      configuration: {
+        type: 'circle' as LayerType,
+        opacity: 75,
+        visibility: true,
+        key: 'circle-layer-id-with-textfield-circle',
+        name: 'Circle Layer With TextField',
+        color: '#FF00FF',
+        beforeKey: 'another-layer',
+      },
+    };
+
+    expect(getMapLayerData(layerData)).toEqual(expectedMapLayer);
   });
 });

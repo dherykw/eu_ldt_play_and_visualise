@@ -98,8 +98,9 @@ export async function getToken() {
     try {
         const tokens = await keycloakAuth.authenticate();
         console.log('Authentication successful');
-        fs.writeFileSync("accessToken.txt", tokens.access_token);
-        fs.writeFileSync("accessToken.json", JSON.stringify(tokens));
+        fs.mkdirSync( `${__dirname}/temp/`, {recursive: true})
+        fs.writeFileSync(`${__dirname}/temp/accessToken.txt`, tokens.access_token);
+        fs.writeFileSync(`${__dirname}/temp/accessToken.json`, JSON.stringify(tokens));
         // await waitForFile("accessToken.txt");
 
     } catch (error) {

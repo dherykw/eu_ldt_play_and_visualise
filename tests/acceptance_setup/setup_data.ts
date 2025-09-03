@@ -15,7 +15,7 @@ const apiUrl = process.env.API_URL;
 
 
 async function sendData(dataObject: any, endpoint: string) {
-    const accessToken = fs.readFileSync("accessToken.txt", 'utf8');
+    const accessToken = fs.readFileSync(`${__dirname}/temp/accessToken.txt`, 'utf8');
 
     const headers = {
         "Content-Type": "application/json",
@@ -57,9 +57,3 @@ export default async function globalSetup() {
     await createData('municipalities');
     await createData('dataLayers');
 }
-
-globalSetup().then(() => {
-    console.log('Finished global setup.');
-}).catch((error) => {
-    console.error('Error during global setup:', error);
-});

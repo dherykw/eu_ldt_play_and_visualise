@@ -68,5 +68,45 @@
     },
     "type": "BASE",
     "configuration": {}
+  },
+  {
+    "name": "Airports",
+    "dataSource": "AT_Airports",
+    "scope": {
+      "type": "UNIVERSAL",
+      "municipality": "MUN_Airports"
+    },
+    "type": "STATIC",
+    "configuration": {}
+  },
+  {
+    "name": "Reefs",
+    "dataSource": "AT_Reefs",
+    "scope": {
+      "type": "UNIVERSAL",
+      "municipality": "MUN_Reefs"
+    },
+    "type": "STATIC",
+    "configuration": {}
+  },
+  {
+    "name": "Lakes",
+    "dataSource": "AT_Lakes",
+    "scope": {
+      "type": "UNIVERSAL",
+      "municipality": "MUN_Lakes"
+    },
+    "type": "STATIC",
+    "configuration": {}
+  },
+  {
+    "name": "Rivers",
+    "dataSource": "AT_Rivers",
+    "scope": {
+      "type": "UNIVERSAL",
+      "municipality": "MUN_Rivers"
+    },
+    "type": "STATIC",
+    "configuration": {}
   }
 ]

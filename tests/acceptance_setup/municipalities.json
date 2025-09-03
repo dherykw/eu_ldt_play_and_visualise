@@ -13,6 +13,58 @@
     ]
   },
   {
+    "name": "MUN_Airports",
+    "region": "Testing region",
+    "geographicalBoundary": {
+      "minLatitude": 0,
+      "minLongitude": 0,
+      "maxLatitude": 1,
+      "maxLongitude": 1
+    },
+    "dataSources": [
+      "AT_Airports"
+    ]
+  },
+  {
+    "name": "MUN_Reefs",
+    "region": "Testing region",
+    "geographicalBoundary": {
+      "minLatitude": 0,
+      "minLongitude": 0,
+      "maxLatitude": 1,
+      "maxLongitude": 1
+    },
+    "dataSources": [
+      "AT_Reefs"
+    ]
+  },
+  {
+    "name": "MUN_Lakes",
+    "region": "Testing region",
+    "geographicalBoundary": {
+      "minLatitude": 0,
+      "minLongitude": 0,
+      "maxLatitude": 1,
+      "maxLongitude": 1
+    },
+    "dataSources": [
+      "AT_Lakes"
+    ]
+  },
+  {
+    "name": "MUN_Rivers",
+    "region": "Testing region",
+    "geographicalBoundary": {
+      "minLatitude": 0,
+      "minLongitude": 0,
+      "maxLatitude": 1,
+      "maxLongitude": 1
+    },
+    "dataSources": [
+      "AT_Rivers"
+    ]
+  },
+  {
     "name": "MUN_test",
     "region": "Testing region",
     "geographicalBoundary": {

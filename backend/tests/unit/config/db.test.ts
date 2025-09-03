@@ -148,7 +148,7 @@ describe('setupDB', () => {
     });
 
     mockPgClient = new pg.Client({});
-    mockSequelizeInstance = new Sequelize({});
+    mockSequelizeInstance = new Sequelize({ logging: false });
   });
 
   afterEach(async () => {

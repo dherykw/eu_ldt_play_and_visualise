@@ -22,6 +22,24 @@ import { buildQuery } from '../utils/buildQueryFilter.js';
 import { toDataLayerResponse } from '../utils/datalayer.mapper.js';
 import { insertAsset, updateAssetWithLineage } from './asset.service.js';
 
+export async function getDataLayerByNameService(name: string) {
+  if (!name) {
+    throw new Error('Name is required');
+  }
+
+  const dataLayer = await DataLayer.findOne({
+    where: where(fn('unaccent', col('name')), {
+      [Op.iLike]: fn('unaccent', name),
+    }),
+  });
+
+  if (!dataLayer) {
+    return null;
+  }
+
+  return dataLayer;
+}
+
 export async function createDataLayerService(
   body: DataLayerBody,
   userId: string
@@ -29,6 +47,11 @@ export async function createDataLayerService(
   const transaction = await DataLayer.sequelize!.transaction();
 
   try {
+    const findDataLayerByName = await getDataLayerByNameService(body.name);
+    if (findDataLayerByName) {
+      throw new Error('Data layer name already exists');
+    }
+
     const dataSource = await DataSource.findByPk(body.dataSource);
 
     if (!dataSource) {
@@ -169,6 +192,18 @@ export function buildUpdateData(body: DataLayerBody): Partial<DataLayer> {
   return updateData;
 }
 
+async function validateNameUniqueness(
+  body: DataLayerBody,
+  currentDataLayer: DataLayer
+): Promise<void> {
+  if (body.name && body.name !== currentDataLayer.name) {
+    const findDataLayerByName = await getDataLayerByNameService(body.name);
+    if (findDataLayerByName) {
+      throw new Error('Data layer name already exists');
+    }
+  }
+}
+
 export async function updateDataLayerService(
   dataLayerId: string,
   body: DataLayerBody,
@@ -182,6 +217,8 @@ export async function updateDataLayerService(
   if (!dataLayer) {
     throw new Error('DataLayer not found');
   }
+
+  await validateNameUniqueness(body, dataLayer);
 
   try {
     const dataSource = await DataSource.findByPk(body.dataSource);
@@ -300,22 +337,4 @@ export async function deleteDataLayerService(
       `Failed to delete data layer: ${error instanceof Error ? error.message : String(error)}`
     );
   }
-}
-
-export async function getDataLayerByNameService(name: string) {
-  if (!name) {
-    throw new Error('Name is required');
-  }
-
-  const dataLayer = await DataLayer.findOne({
-    where: where(fn('unaccent', col('name')), {
-      [Op.iLike]: fn('unaccent', name),
-    }),
-  });
-
-  if (!dataLayer) {
-    return null;
-  }
-
-  return dataLayer;
 }

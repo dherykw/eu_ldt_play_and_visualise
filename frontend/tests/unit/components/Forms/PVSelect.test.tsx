@@ -64,6 +64,6 @@ describe('PVSelect Component', () => {
     const optionElement = screen.getByRole('option', { name: optionToSelect.label });
     await user.click(optionElement);
 
-    expect(getValuesRef && getValuesRef(name)).toEqual('option1');
+    expect(getValuesRef?.(name)).toEqual('option1');
   });
 });

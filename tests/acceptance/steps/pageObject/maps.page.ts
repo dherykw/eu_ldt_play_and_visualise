@@ -104,37 +104,42 @@ export class MapsPage extends CommonPage {
         await this.moreButtonInMap(name).click();
     }
 
+    async fillLayerForm(layerData: any) {
+        if (layerData.Name !== undefined) await this.mapItemsListLocator.getByRole('textbox', {name: 'Name'}).fill(layerData.Name);
+        if (layerData['DataLayers'] !== undefined) {
+            await this.mapItemsListLocator.getByRole('combobox', {name: 'DataLayers'}).click();
+            if (layerData['DataLayers'] === '') {
+                if (await this.clearButton('DataLayers').isVisible()) {
+                    await this.clearButton('DataLayers').click();
+                }
+            } else {
+                await this.page.getByRole('combobox', {name: 'DataLayers'}).fill(layerData['DataLayers']);
+                await this.page.getByRole('option', {name: layerData['DataLayers'], exact: true}).click();
+            }
+        }
+        if (layerData['Type'] !== undefined) {
+            await this.page.getByRole('combobox', {name: 'Type', exact: true}).click();
+            if (layerData['Type'] === '') {
+                if (await this.clearButton('Type').isVisible()) {
+                    await this.clearButton('Type').click();
+                }
+            } else {
+                await this.page.getByRole('combobox', {name: 'Type', exact: true}).fill(layerData['Type']);
+                await this.page.getByRole('option', {name: layerData['Type'], exact: true}).click();
+            }
+
+        }
+        if (layerData['Color'] !== undefined) {
+            await this.mapItemsListLocator.getByRole('textbox', {name: 'Color'}).fill(layerData.Color);
+        }
+        if (layerData.Opacity !== undefined) await this.mapItemsListLocator.getByRole('spinbutton', {name: 'Opacity'}).fill(layerData.Opacity);
+    }
+
     async fillAddingLayerToMapForm(data: any) {
         for (const layerData of data) {
             await this.addLayerToMapButton.click();
-            if (layerData.Name !== undefined) await this.mapItemsListLocator.getByRole('textbox', {name: 'Name'}).fill(layerData.Name);
-            if (layerData['DataLayers'] !== undefined) {
-                await this.mapItemsListLocator.getByRole('combobox', {name: 'DataLayers'}).click();
-                if (layerData['DataLayers'] === '') {
-                    if (await this.clearButton('DataLayers').isVisible()) {
-                        await this.clearButton('DataLayers').click();
-                    }
-                } else {
-                    await this.page.getByRole('combobox', {name: 'DataLayers'}).fill(layerData['DataLayers']);
-                    await this.page.getByRole('option', {name: layerData['DataLayers']}).click();
-                }
-            }
-            if (layerData['Type'] !== undefined) {
-                await this.page.getByRole('combobox', {name: 'Type', exact: true}).click();
-                if (layerData['Type'] === '') {
-                    if (await this.clearButton('Type').isVisible()) {
-                        await this.clearButton('Type').click();
-                    }
-                } else {
-                    await this.page.getByRole('combobox', {name: 'Type', exact: true}).fill(layerData['Type']);
-                    await this.page.getByRole('option', {name: layerData['Type'], exact: true}).click();
-                }
-
-            }
-            if (layerData['Color'] !== undefined) {
-                await this.mapItemsListLocator.getByRole('textbox', {name: 'Color'}).fill(layerData.Color);
-            }
-            if (layerData.Opacity !== undefined) await this.mapItemsListLocator.getByRole('spinbutton', {name: 'Opacity'}).fill(layerData.Opacity);
+            await this.fillLayerForm(layerData);
+            await this.page.getByRole('button', {name: 'OK'}).click();
         }
     }
 
@@ -155,4 +160,20 @@ export class MapsPage extends CommonPage {
         if (isVisible) await expect(this.mapItemsListLocator.filter({hasText: 'Layers'}).getByTestId('maps-form-item').filter({hasText: name})).toBeVisible()
         else await expect(this.mapItemsListLocator.filter({hasText: 'Layers'}).getByTestId('maps-form-item').filter({hasText: name})).not.toBeVisible()
     }
+
+    async openKanbanMapDetails(name: string) {
+        await this.mapItemLocator(name).getByRole('button', {name: 'Open'}).click();
+    }
+
+    async isMapVisible(name: string, isVisible: boolean) {
+        if (isVisible) await expect(this.mapItemLocator(name)).toBeVisible()
+        else await expect(this.mapItemLocator(name)).not.toBeVisible()
+    }
+
+    async mapListVisible(mapList: any, isVisible: boolean) {
+        for (const map of mapList) {
+            await this.isMapVisible(map[0], isVisible)
+        }
+    }
+
 }

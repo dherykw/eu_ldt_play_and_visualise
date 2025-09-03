@@ -21,6 +21,7 @@
     "startBackend": "npm run dev --workspace=backend",
     "startFrontend": "npm run dev --workspace=frontend",
     "acceptance": "npm run acceptance --workspace=tests",
+    "acceptance:setup": "npm run acceptance:setup --workspace=tests",
     "acceptance:chrome": "npm run acceptance:chrome --workspace=tests",
     "acceptance:firefox": "npm run acceptance:firefox --workspace=tests",
     "acceptance:msedge": "npm run acceptance:msedge --workspace=tests",

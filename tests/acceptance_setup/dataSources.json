@@ -1,0 +1,230 @@
+[
+  {
+    "name": "AT_Populated_places",
+    "sourceConfiguration": {
+      "type": "EXTERNAL",
+      "url": "https://d2ad6b4ur7yvpq.cloudfront.net/naturalearth-3.3.0/ne_50m_populated_places.geojson",
+      "headers": []
+    },
+    "securityConfiguration": {
+      "type": "OTHER",
+      "headers": []
+    }
+  },
+  {
+    "name": "AT_Airports",
+    "sourceConfiguration": {
+      "type": "EXTERNAL",
+      "url": "https://d2ad6b4ur7yvpq.cloudfront.net/naturalearth-3.3.0/ne_10m_airports.geojson",
+      "headers": []
+    },
+    "securityConfiguration": {
+      "type": "OTHER",
+      "headers": []
+    }
+  },
+  {
+    "name": "AT_Reefs",
+    "sourceConfiguration": {
+      "type": "EXTERNAL",
+      "url": "https://d2ad6b4ur7yvpq.cloudfront.net/naturalearth-3.3.0/ne_10m_reefs.geojson",
+      "headers": []
+    },
+    "securityConfiguration": {
+      "type": "OTHER",
+      "headers": []
+    }
+  },
+  {
+    "name": "AT_Lakes",
+    "sourceConfiguration": {
+      "type": "EXTERNAL",
+      "url": "https://d2ad6b4ur7yvpq.cloudfront.net/naturalearth-3.3.0/ne_10m_lakes.geojson",
+      "headers": []
+    },
+    "securityConfiguration": {
+      "type": "OTHER",
+      "headers": []
+    }
+  },
+  {
+    "name": "AT_Rivers",
+    "sourceConfiguration": {
+      "type": "EXTERNAL",
+      "url": "https://d2ad6b4ur7yvpq.cloudfront.net/naturalearth-3.3.0/ne_10m_rivers_lake_centerlines.geojson",
+      "headers": []
+    },
+    "securityConfiguration": {
+      "type": "OTHER",
+      "headers": []
+    }
+  },
+  {
+    "name": "AT_Geographic_lines",
+    "sourceConfiguration": {
+      "type": "EXTERNAL",
+      "url": "https://d2ad6b4ur7yvpq.cloudfront.net/naturalearth-3.3.0/ne_10m_geographic_lines.geojson",
+      "headers": []
+    },
+    "securityConfiguration": {
+      "type": "OTHER",
+      "headers": []
+    }
+  },
+  {
+    "name": "AT_Edit_Platform",
+    "sourceConfiguration": {
+      "type": "EXTERNAL",
+      "url": "http://localhost:8080/",
+      "headers": []
+    },
+    "securityConfiguration": {
+      "type": "EU_LDT_IDENTITY_MANAGEMENT",
+      "headers": []
+    }
+  },
+  {
+    "name": "AT_Edit_Use",
+    "sourceConfiguration": {
+      "type": "EU_LDT_USE_CASES_&_SCENARIOS",
+      "url": "http://localhost:8080/",
+      "headers": []
+    },
+    "securityConfiguration": {
+      "type": "EU_LDT_IDENTITY_MANAGEMENT",
+      "headers": []
+    }
+  },
+  {
+    "name": "AT_Edit_External",
+    "sourceConfiguration": {
+      "type": "EXTERNAL",
+      "url": "http://localhost:8080/",
+      "headers": []
+    },
+    "securityConfiguration": {
+      "type": "EU_LDT_IDENTITY_MANAGEMENT",
+      "headers": []
+    }
+  },
+  {
+    "name": "AT_Edit_Ex",
+    "sourceConfiguration": {
+      "type": "EXTERNAL",
+      "url": "http://localhost:8080/",
+      "headers": []
+    },
+    "securityConfiguration": {
+      "type": "EU_LDT_IDENTITY_MANAGEMENT",
+      "headers": []
+    }
+  },
+  {
+    "name": "MUN_test",
+    "sourceConfiguration": {
+      "type": "EXTERNAL",
+      "url": "http://localhost:8080/",
+      "headers": []
+    },
+    "securityConfiguration": {
+      "type": "EU_LDT_IDENTITY_MANAGEMENT",
+      "headers": []
+    }
+  },
+  {
+    "name": "AT_DS_Mun_1",
+    "sourceConfiguration": {
+      "type": "EXTERNAL",
+      "url": "http://localhost:8080/",
+      "headers": []
+    },
+    "securityConfiguration": {
+      "type": "EU_LDT_IDENTITY_MANAGEMENT",
+      "headers": []
+    }
+  },
+  {
+    "name": "AT_DS_Mun_2",
+    "sourceConfiguration": {
+      "type": "EXTERNAL",
+      "url": "http://localhost:8080/",
+      "headers": []
+    },
+    "securityConfiguration": {
+      "type": "EU_LDT_IDENTITY_MANAGEMENT",
+      "headers": []
+    }
+  },
+  {
+    "name": "AT_DS_layers",
+    "sourceConfiguration": {
+      "type": "EXTERNAL",
+      "url": "http://localhost:8080/",
+      "headers": []
+    },
+    "securityConfiguration": {
+      "type": "EU_LDT_IDENTITY_MANAGEMENT",
+      "headers": []
+    }
+  },
+  {
+    "name": "AT_DS_layers_m",
+    "sourceConfiguration": {
+      "type": "EXTERNAL",
+      "url": "http://localhost:8080/",
+      "headers": []
+    },
+    "securityConfiguration": {
+      "type": "EU_LDT_IDENTITY_MANAGEMENT",
+      "headers": []
+    }
+  },
+  {
+    "name": "AT_DS_layers_d",
+    "sourceConfiguration": {
+      "type": "EXTERNAL",
+      "url": "http://localhost:8080/",
+      "headers": []
+    },
+    "securityConfiguration": {
+      "type": "EU_LDT_IDENTITY_MANAGEMENT",
+      "headers": []
+    }
+  },
+  {
+    "name": "AT_DS_Liberty",
+    "sourceConfiguration": {
+      "type": "EXTERNAL",
+      "url": "https://tiles.openfreemap.org/styles/liberty",
+      "headers": []
+    },
+    "securityConfiguration": {
+      "type": "OTHER",
+      "headers": []
+    }
+  },
+  {
+    "name": "AT_DS_Bright",
+    "sourceConfiguration": {
+      "type": "EXTERNAL",
+      "url": "https://tiles.openfreemap.org/styles/bright",
+      "headers": []
+    },
+    "securityConfiguration": {
+      "type": "OTHER",
+      "headers": []
+    }
+  },
+  {
+    "name": "AT_DS_Positron",
+    "sourceConfiguration": {
+      "type": "EXTERNAL",
+      "url": "https://tiles.openfreemap.org/styles/positron",
+      "headers": []
+    },
+    "securityConfiguration": {
+      "type": "OTHER",
+      "headers": []
+    }
+  }
+]

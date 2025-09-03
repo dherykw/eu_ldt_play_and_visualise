@@ -1,0 +1,72 @@
+[
+  {
+    "name": "DL_Delete",
+    "dataSource": "AT_DS_layers_d",
+    "scope": {
+      "type": "UNIVERSAL",
+      "municipality": "AT_MUN_layers_d"
+    },
+    "type": "BASE",
+    "configuration": {}
+  },
+  {
+    "name": "Fake",
+    "dataSource": "AT_DS_layers_d",
+    "scope": {
+      "type": "UNIVERSAL",
+      "municipality": "AT_MUN_layers_d"
+    },
+    "type": "STATIC",
+    "configuration": {}
+  },
+  {
+    "name": "Liberty_layer",
+    "dataSource": "AT_DS_Liberty",
+    "scope": {
+      "type": "UNIVERSAL",
+      "municipality": "AT_MUN_Liberty"
+    },
+    "type": "BASE",
+    "configuration": {}
+  },
+  {
+    "name": "Positron_layer",
+    "dataSource": "AT_DS_Positron",
+    "scope": {
+      "type": "UNIVERSAL",
+      "municipality": "AT_MUN_Positron"
+    },
+    "type": "BASE",
+    "configuration": {}
+  },
+  {
+    "name": "Bright_layer",
+    "dataSource": "AT_DS_Bright",
+    "scope": {
+      "type": "UNIVERSAL",
+      "municipality": "AT_MUN_Bright"
+    },
+    "type": "BASE",
+    "configuration": {}
+  },
+  {
+    "name": "Pinkie",
+    "dataSource": "AT_Populated_places",
+    "scope": {
+      "type": "UNIVERSAL",
+      "municipality": "MUN_Populated_places"
+    },
+    "type": "STATIC",
+    "configuration": {}
+  },
+  {
+    "name": "BaseLayer",
+    "dataSource": "AT_DS_Liberty",
+    "scope": {
+      "type": "UNIVERSAL",
+      "municipality": "AT_MUN_Liberty"
+    },
+    "type": "BASE",
+    "configuration": {}
+  }
+]

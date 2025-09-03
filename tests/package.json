@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "lint": "eslint --fix .",
-    "preconditions": "npx bddgen --tags \"@preconditions\" && npx playwright test --project=chromium",
+    "acceptance:setup": "npx tsx acceptance_setup/setup_data.ts",
     "acceptance": "npx bddgen && npx playwright test",
     "acceptance:debug": "npx bddgen && npx playwright test --project=chromium --debug",
     "acceptance:chromium": "npx bddgen && npx playwright test --project=chromium",

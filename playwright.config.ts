@@ -22,6 +22,7 @@ function useBrowser(browserName: string) {
 }
 
 const defineConfig = oldConfig.default;
+defineConfig.globalSetup =  'tests/acceptance_setup/setup_data.ts';
 defineConfig.projects = [
     {
         name: "Authorisation",

@@ -32,6 +32,7 @@ services:
       KC_HOSTNAME_ADMIN_URL: http://localhost:9080
       KC_HOSTNAME_STRICT_BACKCHANNEL: false
       KC_HTTP_RELATIVE_PATH: /
+      KC_HTTP_ENABLED: true
       KC_HEALTH_ENABLED: true
       KC_METRICS_ENABLED: true
       KC_FEATURES: "admin-api,opentelemetry"

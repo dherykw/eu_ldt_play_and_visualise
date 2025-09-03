@@ -16,7 +16,7 @@ Feature: [P&V-MAP03] Add an additional data layer to a map (ID: 12731)
       | Pinkie | Pinkie     | Circle | #ffc0cb | 100     |
     And I click "Save" button
     Then "A new map has been added" message is displayed
-#    And verify if "LAY_01" map contain image
+    And verify if "LAY_01" map contain image
 
   @tech @skip
   Scenario Outline: P&V-MAP01-FTC0X - The system displays an error when attempting to create a new map without layer required fields

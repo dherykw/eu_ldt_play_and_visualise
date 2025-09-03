@@ -1,21 +1,33 @@
 @TS12647 @TP12518 @mode:serial
 Feature: [P&V-LAY02] Modify the configuration of a data layer (ID: 12659)
 
-  @admin @preconditions
-  Scenario: Prepare data for data layer tests
-    Given I am logged in as admin
-    And I navigate to "Data Sources"
-    And I create data source "AT_DL_DS_m"
-    Then "A new Data Source has been added as an asset" message is displayed
-    And I navigate to "Municipalities"
-    And I create municipality "AT_DL_MUN_m" connected to "AT_DL_DS_m"
-    Then "A new Municipality has been added" message is displayed
+  @TC12648 @TC12649 @TC12650 @TC12651 @TC12652 @technician
+  Scenario Outline: P&V-LAY01-<Test> - (AA)  The system successfully creates a new base data layer with valid data
+    Given I am logged in as technician
+    And I navigate to "Maps"
+    And I navigate to maps "Data Layers"
+    When I click "New data layer" button
+    Then a form to add a new data layer is displayed
+    When I fill required fields for data layer:
+      | Name   | Data Layer Type | Data Source  | Municipality  | Scope type |
+      | <Test> | <layerType>     | AT_DS_layers | AT_MUN_layers | Universal  |
+    And I click "Save" button
+    Then "A new data layer has been added" message is displayed
+
+    Examples:
+      | Test  | layerType |
+      | FTC01 | Base      |
+      | FTC02 | Static    |
+      | FTC03 | Scheduled |
+      | FTC04 | Scenario  |
+      | FTC05 | Real time |
 
   @TC12660 @TC12661 @TC12662 @TC12663 @TC12664 @technician
   Scenario Outline: P&V-LAY02-<Test> - The system successfully modified a base data layer with valid data
     Given I am logged in as technician
     And I navigate to "Maps"
     And I navigate to maps "Data Layers"
+    And I filter data with "<Test>"
     And I open more "<Test>" in table
     And I click "Edit" menu item
     When I fill required fields for data layer:
@@ -37,6 +49,7 @@ Feature: [P&V-LAY02] Modify the configuration of a data layer (ID: 12659)
     Given I am logged in as technician
     And I navigate to "Maps"
     And I navigate to maps "Data Layers"
+    And I filter data with "FTC01"
     And I open more "FTC01" in table
     And I click "Edit" menu item
     When I fill required fields for data layer:
@@ -47,16 +60,17 @@ Feature: [P&V-LAY02] Modify the configuration of a data layer (ID: 12659)
 
 
     Examples:
-      | name    | dataSources | municipality |
-      |         | AT_DL_DS_m  | AT_DL_MUN_m  |
-      | FTC06_1 |             | AT_DL_MUN_m  |
-      | FTC06_2 | AT_DL_DS_m  |              |
+      | name    | dataSources    | municipality    |
+      |         | AT_DS_layers_m | AT_MUN_layers_m |
+      | FTC06_1 |                | AT_MUN_layers_m |
+      | FTC06_2 | AT_DS_layers_m |                 |
 
   @TC12667 @technician
   Scenario: P&V-LAY02-FTC08 - The system handles a data source error during the data layer modification process
     Given I am logged in as technician
     And I navigate to "Maps"
     And I navigate to maps "Data Layers"
+    And I filter data with "FTC01"
     And I open more "FTC01" in table
     And I click "Edit" menu item
     When I fill required fields for data layer:
@@ -71,6 +85,7 @@ Feature: [P&V-LAY02] Modify the configuration of a data layer (ID: 12659)
     Given I am logged in as technician
     And I navigate to "Maps"
     And I navigate to maps "Data Layers"
+    And I filter data with "FTC01"
     And I open more "FTC01" in table
     And I click "Edit" menu item
     When I fill required fields for data layer:
@@ -84,6 +99,7 @@ Feature: [P&V-LAY02] Modify the configuration of a data layer (ID: 12659)
     Given I am logged in as technician
     And I navigate to "Maps"
     And I navigate to maps "Data Layers"
+    And I filter data with "FTC01"
     And I open more "FTC01" in table
     And I click "Edit" menu item
     When I fill required fields for data layer:

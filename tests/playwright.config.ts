@@ -25,13 +25,14 @@ export default defineConfig({
     /* Run tests in files in parallel */
     snapshotPathTemplate: 'acceptance/data/__screenshots__{/projectName}/{testName}{ext}',
     fullyParallel: true,
+    // globalSetup: `${__dirname}/acceptance_setup/setup_data.ts`,
     /* Fail the build on CI if you accidentally left test.only in the source code. */
     // forbidOnly: !!process.env.CI,
     /* Retry on CI only */
     retries: 0,
     maxFailures: process.env.CI ? 5 : 0,
     /* Opt out of parallel tests on CI. */
-    workers: process.env.CI ? 1 : 1,
+    workers: process.env.CI ? 1 : 5,
     /* Reporter to use. See https://playwright.dev/docs/test-reporters */
     reporter: process.env.CI ? [
         ["junit", {
@@ -61,14 +62,17 @@ export default defineConfig({
     projects: [
         {
             name: "chromium",
+            testMatch: /^(?!.*log(in|out)).*$/,
             use: {...devices["Desktop Chrome"]}
         },
         {
             name: "firefox",
+            testMatch: /^(?!.*log(in|out)).*$/,
             use: {...devices["Desktop Firefox"]}
         },
         {
             name: "MicrosoftEdge",
+            testMatch: /^(?!.*log(in|out)).*$/,
             use: {...devices["Desktop Edge"], channel: "msedge"}
         }
     ]

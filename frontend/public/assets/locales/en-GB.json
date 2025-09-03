@@ -228,7 +228,8 @@
         "type": "Type",
         "color": "Color",
         "opacity": "Opacity",
-        "visibility": "Visible"
+        "visibility": "Visible",
+        "textField": "Field name"
       },
       "placeholders": {
         "name": "Enter the map name",

@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { useForm, SubmitHandler } from 'react-hook-form';
+import { useForm, SubmitHandler, useWatch } from 'react-hook-form';
 import MapsFormLayer from '../../../../../../src/pages/Maps/MapsForms/layers/MapsFormLayer';
 import { LayerFormData } from '../../../../../../src/models/maps.model';
 import useList from '../../../../../../src/hooks/useList';
@@ -11,6 +11,7 @@ import { ApiServiceContext } from '../../../../../../src/context/ApiServiceConte
 jest.mock('react-hook-form', () => ({
   ...jest.requireActual('react-hook-form'),
   useForm: jest.fn(),
+  useWatch: jest.fn(),
 }));
 jest.mock('../../../../../../src/hooks/useList');
 
@@ -142,6 +143,16 @@ describe('MapsFormLayer Component', () => {
       setFocus: mockSetFocus,
     }));
 
+    // Mock the implementation of useWatch
+    (useWatch as jest.Mock).mockImplementation(({ name, defaultValue }) => {
+      // This mock will return the value from mockWatch based on the name
+      // or the defaultValue if mockWatch doesn't have a specific value for it.
+      if (name === 'configuration.type') {
+        return mockWatch();
+      }
+      return defaultValue;
+    });
+
     (useList as jest.Mock).mockReturnValue({
       data: [],
       loading: false,
@@ -246,5 +257,39 @@ describe('MapsFormLayer Component', () => {
     await waitFor(() => {
       expect(mockOnSubmit).toHaveBeenCalledTimes(1);
     });
+  });
+
+  it('should show configuration.textField when layer type is symbol', () => {
+    mockWatch.mockReturnValue('symbol'); // Simulate layer type being 'symbol'
+    render(
+      <ApiServiceContext.Provider value={mockApiService}>
+        <MapsFormLayer
+          onCancel={mockOnCancel}
+          control={mockControl}
+          onSubmit={mockOnSubmit}
+          validateName={mockValidateName}
+          validateKey={mockValidateKey}
+        />
+      </ApiServiceContext.Provider>,
+    );
+    expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.textField`)).toBeInTheDocument();
+  });
+
+  it('should hide configuration.textField when layer type is not in LAYER_TYPES_WITH_TEXT_FIELD', () => {
+    mockWatch.mockReturnValue('circle'); // Simulate layer type being 'circle'
+    render(
+      <ApiServiceContext.Provider value={mockApiService}>
+        <MapsFormLayer
+          onCancel={mockOnCancel}
+          control={mockControl}
+          onSubmit={mockOnSubmit}
+          validateName={mockValidateName}
+          validateKey={mockValidateKey}
+        />
+      </ApiServiceContext.Provider>,
+    );
+    expect(
+      screen.queryByLabelText(`${TRANSLATION_PREFIX}.fields.textField`),
+    ).not.toBeInTheDocument();
   });
 });

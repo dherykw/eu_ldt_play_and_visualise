@@ -1,7 +1,9 @@
 import { LayerProps } from 'react-map-gl/maplibre';
 import { LayerConfig } from '../components/Maps/maps.interfaces';
+import { LayerFormData, MapLayer } from '../models/maps.model';
 
-export const LAYER_TYPES = ['fill', 'line', 'circle']; // , 'symbol', 'raster', 'background'];
+export const LAYER_TYPES = ['fill', 'line', 'circle', 'symbol']; // 'raster', 'background'];
+export const LAYER_TYPES_WITH_TEXT_FIELD = ['symbol'];
 
 const DEFAULT_OPACITY = 1;
 const DEFAULT_COLOR = '#000000';
@@ -169,6 +171,24 @@ export const mapLayerConfigToLayerProps = (layer: LayerConfig): LayerProps => {
     type: configuration.type,
     source: id,
   } as LayerProps;
+};
+
+export const getMapLayerData = (layerData: LayerFormData): MapLayer => {
+  const newConfiguration = { ...layerData.configuration };
+
+  if (!LAYER_TYPES_WITH_TEXT_FIELD.includes(layerData.configuration.type)) {
+    delete newConfiguration.textField;
+  }
+
+  const newLayer: MapLayer = {
+    id: layerData.id || '',
+    configuration: {
+      ...newConfiguration,
+      key: `${layerData?.id}-${layerData.configuration.type}`,
+      visibility: layerData.configuration.visibility ?? true,
+    },
+  };
+  return newLayer;
 };
 
 export default mapLayerConfigToLayerProps;

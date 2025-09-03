@@ -228,7 +228,8 @@
         "type": "Typ",
         "color": "Farbe",
         "opacity": "Deckkraft",
-        "visibility": "Sichtbar"
+        "visibility": "Sichtbar",
+        "textField": "Feldname"
       },
       "placeholders": {
         "name": "Geben Sie den Kartennamen ein",

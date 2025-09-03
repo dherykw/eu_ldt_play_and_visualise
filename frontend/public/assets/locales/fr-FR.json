@@ -228,7 +228,8 @@
         "type": "Type",
         "color": "Couleur",
         "opacity": "Opacité",
-        "visibility": "Visible"
+        "visibility": "Visible",
+        "textField": "Nom du champ"
       },
       "placeholders": {
         "name": "Entrez le nom de la carte",

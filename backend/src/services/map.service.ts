@@ -19,6 +19,24 @@ import { buildQuery } from '../utils/buildQueryFilter.js';
 import { toMapResponse } from '../utils/maps.mapper.js';
 import { insertAsset, updateAssetWithLineage } from './asset.service.js';
 
+export async function getMapByNameService(name: string) {
+  if (!name) {
+    throw new Error('Name is required');
+  }
+
+  const map = await Map.findOne({
+    where: where(fn('unaccent', col('name')), {
+      [Op.iLike]: fn('unaccent', name),
+    }),
+  });
+
+  if (!map) {
+    return null;
+  }
+
+  return map;
+}
+
 export async function createMapService(body: MapBody, userId: string) {
   const transaction = await Map.sequelize!.transaction();
 
@@ -27,6 +45,11 @@ export async function createMapService(body: MapBody, userId: string) {
   }
 
   try {
+    const existingMapName = await getMapByNameService(body.name);
+    if (existingMapName) {
+      throw new Error('Map name already exists');
+    }
+
     const map = await Map.create(
       {
         name: body.name,
@@ -322,6 +345,13 @@ export async function updateMapService(
 
   if (!map) throw new Error('Map not found');
 
+  if (body.name && body.name !== map.name) {
+    const existingMapName = await getMapByNameService(body.name);
+    if (existingMapName) {
+      throw new Error('Map name already exists');
+    }
+  }
+
   try {
     const updateData = buildUpdateData(body);
     await map.update(updateData, { transaction });
@@ -393,22 +423,4 @@ export async function deleteMapService(mapId: string, userId: string) {
     await t?.rollback();
     throw error;
   }
-}
-
-export async function getMapByNameService(name: string) {
-  if (!name) {
-    throw new Error('Name is required');
-  }
-
-  const map = await Map.findOne({
-    where: where(fn('unaccent', col('name')), {
-      [Op.iLike]: fn('unaccent', name),
-    }),
-  });
-
-  if (!map) {
-    return null;
-  }
-
-  return map;
 }

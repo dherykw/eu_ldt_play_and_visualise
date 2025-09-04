@@ -1,4 +1,5 @@
 import { MapLayer, LayerFormData } from '../models/maps.model';
+import { withBeforeKeysFromOrder } from './layerOrder';
 
 interface EditLayerDependencies {
   layerFields: MapLayer[];
@@ -9,7 +10,7 @@ interface EditLayerDependencies {
 
 interface DeleteLayerDependencies {
   layerFields: MapLayer[];
-  removeLayer: (index: number) => void;
+  setValue: (name: 'layers', value: MapLayer[], options?: { shouldDirty?: boolean }) => void;
 }
 
 interface PrepareLayerForDeletionDependencies {
@@ -35,12 +36,12 @@ export const editMapLayer = (
 
 export const deleteMapLayer = (
   layer: MapLayer,
-  { layerFields, removeLayer }: DeleteLayerDependencies,
+  { layerFields, setValue }: DeleteLayerDependencies,
 ): void => {
-  const index = layerFields.findIndex((l) => l.id === layer.id);
-  if (index >= 0) {
-    removeLayer(index);
-  }
+  const next = layerFields.filter((l) => l.configuration.key !== layer.configuration.key);
+
+  const normalized = withBeforeKeysFromOrder(next);
+  setValue('layers', normalized, { shouldDirty: true });
 };
 
 export const prepareLayerForDeletion = (

@@ -15,8 +15,8 @@ export interface GeoJsonFeatureCollection {
   features: GeoJsonFeature[];
 }
 
-export interface GeoJsonFeatureExtractionResult {
-  features: string[];
+export interface GeoJsonPropertiesExtractionResult {
+  properties: string[];
   errors: string[];
 }
 
@@ -31,11 +31,11 @@ const GEOSPATIAL_PROPERTY_NAMES = new Set([
   'geo:hasGeometry',
 ]);
 
-export function extractGeoJsonFeatures(
+export function extractGeoJsonProperties(
   input: GeoJsonFeatureCollection
-): GeoJsonFeatureExtractionResult {
+): GeoJsonPropertiesExtractionResult {
   const errors: string[] = [];
-  const extractedFeatures = new Set<string>();
+  const extractedProperties = new Set<string>();
 
   if (
     !input ||
@@ -44,7 +44,7 @@ export function extractGeoJsonFeatures(
     !Array.isArray(input.features)
   ) {
     errors.push('Invalid GeoJSON FeatureCollection input.');
-    return { features: [], errors };
+    return { properties: [], errors };
   }
 
   input.features.forEach((feature) => {
@@ -56,7 +56,7 @@ export function extractGeoJsonFeatures(
     ) {
       Object.keys(feature.properties).forEach((key) => {
         if (!GEOSPATIAL_PROPERTY_NAMES.has(key)) {
-          extractedFeatures.add(key);
+          extractedProperties.add(key);
         }
       });
     } else {
@@ -64,9 +64,9 @@ export function extractGeoJsonFeatures(
     }
   });
 
-  const sortedFeatures = Array.from(extractedFeatures).sort((a, b) =>
+  const sortedProperties = Array.from(extractedProperties).sort((a, b) =>
     a.localeCompare(b)
   );
 
-  return { features: sortedFeatures, errors };
+  return { properties: sortedProperties, errors };
 }

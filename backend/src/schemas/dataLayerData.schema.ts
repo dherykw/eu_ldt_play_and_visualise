@@ -13,7 +13,7 @@ export const errorResponseSchema = {
 export const getDataLayerDataSchema: FastifySchema = {
   tags: ['DataLayers'],
   summary: 'Get data for a specific data layer',
-  description: 'Retrieves data and features for a given data layer ID.',
+  description: 'Retrieves data for a given data layer ID.',
   params: {
     type: 'object',
     properties: {
@@ -44,10 +44,10 @@ export const getDataLayerDataSchema: FastifySchema = {
           // type: ['object', 'array', 'string', 'number', 'boolean', 'null'],
           description: 'Raw data received from the external API',
         },
-        features: {
+        properties: {
           type: 'array',
           items: { type: 'string' },
-          description: 'Array of features or columns',
+          description: 'Array of properties or columns',
         },
         errors: {
           type: 'array',
@@ -56,7 +56,7 @@ export const getDataLayerDataSchema: FastifySchema = {
             'Array of errors encountered during data retrieval/processing',
         },
       },
-      required: ['data', 'features', 'errors'],
+      required: ['data', 'properties', 'errors'],
     },
     400: errorResponseSchema,
     404: errorResponseSchema,

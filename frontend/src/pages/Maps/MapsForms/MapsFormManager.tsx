@@ -24,6 +24,7 @@ export interface FormComponentRenderProps<TData> {
 export interface FormMapComponentRenderProps<TData extends FieldValues> extends BaseMapFormProps {
   readonly control: Control<TData>;
   readonly onErrors: (errors: MapError[]) => void;
+  readonly onReorderLayers?: (activeId: string, overId?: string) => void;
 }
 
 function MapsFormManager<TData, TInitData = Partial<TData>>({

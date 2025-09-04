@@ -1,11 +1,11 @@
 import { describe, it, expect } from 'vitest';
 import {
-  extractGeoJsonFeatures,
+  extractGeoJsonProperties,
   GeoJsonFeatureCollection,
-  GeoJsonFeatureExtractionResult,
-} from '../../../../src/utils/apiResponseTransformer/extractGeoJsonFeatures';
+  GeoJsonPropertiesExtractionResult,
+} from '../../../../src/utils/apiResponseTransformer/extractGeoJsonProperties';
 
-describe('extractGeoJsonFeatures', () => {
+describe('extractGeoJsonProperties', () => {
   it('should successfully extract non-geospatial properties from a valid GeoJSON FeatureCollection', () => {
     const input: GeoJsonFeatureCollection = {
       type: 'FeatureCollection',
@@ -58,14 +58,14 @@ describe('extractGeoJsonFeatures', () => {
       ],
     };
 
-    const expected: GeoJsonFeatureExtractionResult = {
-      features: ['category', 'description', 'id', 'name', 'value'],
+    const expected: GeoJsonPropertiesExtractionResult = {
+      properties: ['category', 'description', 'id', 'name', 'value'],
       errors: [],
     };
 
-    const result = extractGeoJsonFeatures(input);
+    const result = extractGeoJsonProperties(input);
     expect(result.errors).toEqual(expected.errors);
-    expect(result.features).toEqual(expected.features);
+    expect(result.properties).toEqual(expected.properties);
   });
 
   it('should handle an empty GeoJSON FeatureCollection', () => {
@@ -74,14 +74,14 @@ describe('extractGeoJsonFeatures', () => {
       features: [],
     };
 
-    const expected: GeoJsonFeatureExtractionResult = {
-      features: [],
+    const expected: GeoJsonPropertiesExtractionResult = {
+      properties: [],
       errors: [],
     };
 
-    const result = extractGeoJsonFeatures(input);
+    const result = extractGeoJsonProperties(input);
     expect(result.errors).toEqual(expected.errors);
-    expect(result.features).toEqual(expected.features);
+    expect(result.properties).toEqual(expected.properties);
   });
 
   it('should handle a GeoJSON FeatureCollection with features that have no properties', () => {
@@ -107,14 +107,14 @@ describe('extractGeoJsonFeatures', () => {
       ],
     };
 
-    const expected: GeoJsonFeatureExtractionResult = {
-      features: [],
+    const expected: GeoJsonPropertiesExtractionResult = {
+      properties: [],
       errors: [],
     };
 
-    const result = extractGeoJsonFeatures(input);
+    const result = extractGeoJsonProperties(input);
     expect(result.errors).toEqual(expected.errors);
-    expect(result.features).toEqual(expected.features);
+    expect(result.properties).toEqual(expected.properties);
   });
 
   it('should handle a GeoJSON FeatureCollection with features that have only geospatial properties', () => {
@@ -146,14 +146,14 @@ describe('extractGeoJsonFeatures', () => {
       ],
     };
 
-    const expected: GeoJsonFeatureExtractionResult = {
-      features: [],
+    const expected: GeoJsonPropertiesExtractionResult = {
+      properties: [],
       errors: [],
     };
 
-    const result = extractGeoJsonFeatures(input);
+    const result = extractGeoJsonProperties(input);
     expect(result.errors).toEqual(expected.errors);
-    expect(result.features).toEqual(expected.features);
+    expect(result.properties).toEqual(expected.properties);
   });
 
   it('should return an error for invalid input (not a FeatureCollection)', () => {
@@ -162,14 +162,14 @@ describe('extractGeoJsonFeatures', () => {
       features: [],
     } as any; // Cast to any to simulate invalid input
 
-    const expected: GeoJsonFeatureExtractionResult = {
-      features: [],
+    const expected: GeoJsonPropertiesExtractionResult = {
+      properties: [],
       errors: ['Invalid GeoJSON FeatureCollection input.'],
     };
 
-    const result = extractGeoJsonFeatures(input);
+    const result = extractGeoJsonProperties(input);
     expect(result.errors).toEqual(expected.errors);
-    expect(result.features).toEqual(expected.features);
+    expect(result.properties).toEqual(expected.properties);
   });
 
   it('should return an error for malformed features', () => {
@@ -194,17 +194,17 @@ describe('extractGeoJsonFeatures', () => {
       ],
     };
 
-    const expected: GeoJsonFeatureExtractionResult = {
-      features: ['name'],
+    const expected: GeoJsonPropertiesExtractionResult = {
+      properties: ['name'],
       errors: [
         'Malformed feature found in GeoJSON FeatureCollection.',
         'Malformed feature found in GeoJSON FeatureCollection.',
       ],
     };
 
-    const result = extractGeoJsonFeatures(input);
+    const result = extractGeoJsonProperties(input);
     expect(result.errors).toEqual(expected.errors);
-    expect(result.features).toEqual(expected.features);
+    expect(result.properties).toEqual(expected.properties);
   });
 
   it('should ensure uniqueness and correct sorting of extracted feature names', () => {
@@ -232,13 +232,13 @@ describe('extractGeoJsonFeatures', () => {
       ],
     };
 
-    const expected: GeoJsonFeatureExtractionResult = {
-      features: ['a', 'b', 'c', 'd'],
+    const expected: GeoJsonPropertiesExtractionResult = {
+      properties: ['a', 'b', 'c', 'd'],
       errors: [],
     };
 
-    const result = extractGeoJsonFeatures(input);
+    const result = extractGeoJsonProperties(input);
     expect(result.errors).toEqual(expected.errors);
-    expect(result.features).toEqual(expected.features);
+    expect(result.properties).toEqual(expected.properties);
   });
 });

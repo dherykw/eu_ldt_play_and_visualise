@@ -37,3 +37,37 @@ jobs:
         containerRegistry: EU-LDT-Toolbox-ACR-Shared-INT
         tags: |
           fe-$(tag)
+
+- job: deploymentINT
+  dependsOn: buildAndPushDockerfileINT
+  displayName: "Kubectl Tool1 deployment - INTEGRATION"
+  variables:
+  - group: 'TOOL1 - PV - INT'
+  - group: 'Tool 1 - Resources Configuration - INT'
+  - group: 'Toolbox Shared Infrastructure - INTEGRATION'
+  steps:
+    - task: replacetokens@5
+      displayName: "Replace tokens Tools"
+      inputs:
+        rootDirectory: infrastructure/int
+        targetFiles: 'statefulSet.yml,configMap.yml,secretsMap.yml,tool1-fe-config-configmap.yaml'
+        tokenPattern: custom
+        tokenPrefix: _%
+        tokenSuffix: '%_'
+        writeBOM: false
+        verbosity: detailed
+        actionOnNoFiles: warn
+    - task: KubectlInstaller@0
+      displayName: "Kubectl Install"
+      inputs:
+        kubectlVersion: 'latest'
+    - task: Kubernetes@1
+      displayName: "Apply Namespaces (Tool1)"
+      inputs:
+        connectionType: 'Azure Resource Manager'
+        azureSubscriptionEndpoint: 'EU-LDT-Toolbox-TF-Shared-INT'
+        azureResourceGroup: 'EU-LDT-Toolbox-Shared-int'
+        kubernetesCluster: 'eu-ldt-tool-01-playvisualise-aks-int'
+        namespace: 'playvisualise'
+        command: 'apply'
+        arguments: '-f infrastructure/int/namespace.yml'

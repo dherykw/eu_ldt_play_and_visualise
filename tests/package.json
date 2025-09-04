@@ -11,6 +11,7 @@
     "acceptance:chromium": "npx bddgen && npx playwright test --project=chromium",
     "acceptance:firefox": "npx bddgen && npx playwright test --project=firefox",
     "acceptance:msedge": "npx bddgen && npx playwright test --project=msedge",
+    "api:tests": "npx playwright test -c playwright.config.api.ts",
     "generate-report": "tsx acceptance/utils/generate-report.ts"
   },
   "devDependencies": {

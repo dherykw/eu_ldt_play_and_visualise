@@ -793,7 +793,7 @@ describe('updatePlotService', () => {
     const mockPlot = {
       dataValues: {
         id: mockPlotId,
-        name: 'Original Plot',
+        name: 'Updated Plot',
         association_type: 'direct',
         plot_type: 'scatter',
         owner_id: mockUserId,
@@ -931,7 +931,10 @@ describe('updatePlotService', () => {
   it('should rollback transaction on plot.update error', async () => {
     const mockDataLayer = { id: mockDataLayerId };
     const mockPlot = {
-      dataValues: { id: mockPlotId },
+      dataValues: {
+        id: mockPlotId,
+        name: 'Updated Plot',
+      },
       update: vi.fn().mockRejectedValue(new Error('Plot update failed')),
     };
 
@@ -954,7 +957,10 @@ describe('updatePlotService', () => {
   it('should rollback transaction on updateAssetHandler error', async () => {
     const mockDataLayer = { id: mockDataLayerId };
     const mockPlot = {
-      dataValues: { id: mockPlotId },
+      dataValues: {
+        id: mockPlotId,
+        name: 'Updated Plot',
+      },
       update: vi.fn().mockResolvedValue({ dataValues: { id: mockPlotId } }),
     };
 
@@ -980,7 +986,10 @@ describe('updatePlotService', () => {
   it('should rollback transaction on updateAssetWithLineage error', async () => {
     const mockDataLayer = { id: mockDataLayerId };
     const mockPlot = {
-      dataValues: { id: mockPlotId },
+      dataValues: {
+        id: mockPlotId,
+        name: 'Updated Plot',
+      },
       update: vi.fn().mockResolvedValue({ dataValues: { id: mockPlotId } }),
     };
 
@@ -1011,7 +1020,10 @@ describe('updatePlotService', () => {
   it('should handle transaction commit failure', async () => {
     const mockDataLayer = { id: mockDataLayerId };
     const mockPlot = {
-      dataValues: { id: mockPlotId },
+      dataValues: {
+        id: mockPlotId,
+        name: 'Updated Plot',
+      },
       update: vi.fn().mockResolvedValue({ dataValues: { id: mockPlotId } }),
     };
 

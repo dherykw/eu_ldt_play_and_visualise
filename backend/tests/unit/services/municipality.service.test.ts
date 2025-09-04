@@ -101,6 +101,7 @@ describe('municipalityService', () => {
       vi.spyOn(Municipality, 'create').mockResolvedValue(
         mockMunicipalityInstance as any
       );
+      vi.spyOn(Municipality, 'findOne').mockResolvedValue(null);
       vi.spyOn(DataSource, 'findAll').mockResolvedValue([
         { id: 'Source1' },
         { id: 'Source2' },
@@ -224,6 +225,7 @@ describe('municipalityService', () => {
       vi.spyOn(Municipality, 'create').mockResolvedValue(
         mockMunicipalityInstance as any
       );
+      vi.spyOn(Municipality, 'findOne').mockResolvedValue(null);
       mockMunicipalityInstance.reload.mockResolvedValue(
         mockReloadedMunicipality
       );
@@ -484,7 +486,7 @@ describe('municipalityService', () => {
         assetChange: {
           user_id: mockUserId,
           action: ActionType.UPDATE,
-          fields: { name: 'Updated Municipality' },
+          fields: ['name'],
         },
         assetLineage: [
           {
@@ -758,7 +760,7 @@ describe('municipalityService', () => {
         assetChange: {
           user_id: mockUserId,
           action: ActionType.UPDATE,
-          fields: { name: 'Updated Municipality' },
+          fields: ['name'],
         },
         assetLineage: [],
       };

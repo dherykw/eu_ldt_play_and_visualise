@@ -107,10 +107,33 @@ function MapsFormLayer({
             }}
           />
         </Box>
+        {LAYER_TYPES_WITH_TEXT_FIELD.includes(watchedLayerType) && (
+          <Box sx={{ flex: '1 1 48%', maxWidth: '402px' }}>
+            <PVTextField
+              name="configuration.textField"
+              control={control}
+              label={t(`${TRANSLATION_PREFIX}.fields.textField`)}
+              rules={{
+                required: t('common.required_field'),
+                maxLength: {
+                  value: MAX_LENGTH_FIELDS.MEDIUM,
+                  message: t('common.max_length_field', { value: MAX_LENGTH_FIELDS.MEDIUM }),
+                },
+              }}
+              muiProps={{
+                InputProps: {
+                  className: 'input-style',
+                  inputProps: { maxLength: MAX_LENGTH_FIELDS.MEDIUM + 1 },
+                },
+              }}
+            />
+          </Box>
+        )}
         <Box sx={{ flex: '1 1 48%', maxWidth: '402px' }}>
           <PVTextField
             name="configuration.color"
             type="color"
+            defVal="#000000"
             control={control}
             label={t(`${TRANSLATION_PREFIX}.fields.color`)}
             rules={{
@@ -139,28 +162,6 @@ function MapsFormLayer({
             }}
           />
         </Box>
-        {LAYER_TYPES_WITH_TEXT_FIELD.includes(watchedLayerType) && (
-          <Box sx={{ flex: '1 1 48%', maxWidth: '402px' }}>
-            <PVTextField
-              name="configuration.textField"
-              control={control}
-              label={t(`${TRANSLATION_PREFIX}.fields.textField`)}
-              rules={{
-                required: t('common.required_field'),
-                maxLength: {
-                  value: MAX_LENGTH_FIELDS.MEDIUM,
-                  message: t('common.max_length_field', { value: MAX_LENGTH_FIELDS.MEDIUM }),
-                },
-              }}
-              muiProps={{
-                InputProps: {
-                  className: 'input-style',
-                  inputProps: { maxLength: MAX_LENGTH_FIELDS.MEDIUM + 1 },
-                },
-              }}
-            />
-          </Box>
-        )}
         <Box sx={{ flex: '1 1 48%', maxWidth: '402px', gap: '2' }}>
           <Button
             variant="contained"

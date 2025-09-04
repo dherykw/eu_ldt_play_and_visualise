@@ -222,3 +222,16 @@ acceptance-tests-browser:
 			mcr.microsoft.com/playwright:v1.55.0-jammy \
 			sh -c "echo $$browser && npm install --legacy-peer-deps && npx bddgen --config playwright.config.ts && npx playwright test --config=playwright.config.ts"; \
 	fi;
+
+api-tests:
+	docker run --rm \
+		--name playwright-api \
+		--network host \
+		-v "$(BASE_DIR)":/app \
+		-v /app/node_modules \
+		-w /app \
+		-e CI=true \
+		-e NODE_ENV=test \
+		--env-file tests/acceptance/.env \
+		mcr.microsoft.com/playwright:v1.55.0-jammy \
+		sh -c "npm install --legacy-peer-deps && npm run api:tests";

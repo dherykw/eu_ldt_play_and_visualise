@@ -14,7 +14,7 @@ export default defineConfig({
 
   fullyParallel: true,
   retries: 0,
-  workers: process.env.CI ? 1 : 4,
+  workers: 3,
   reporter: process.env.CI ? [['junit', { outputFile: `${__dirname}/reports/api/junit-api-report.xml` }], ['list']] : [['html', { outputFolder: `${__dirname}/reports/api/html`, open: 'never' }], ['list']],
   use: {
     // No browser needed for API testing;

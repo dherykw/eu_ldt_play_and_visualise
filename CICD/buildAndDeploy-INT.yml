@@ -1,7 +1,7 @@
 name: Tool1-Build&DeployINT-$(date:yyyyMMdd)$(rev:.r)
 
-#trigger:
-#- main
+trigger:
+- main
 #pr:
 #- main
 

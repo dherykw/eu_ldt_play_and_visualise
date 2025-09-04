@@ -37,7 +37,11 @@ test.describe('DataSources CRUD', () => {
         const updateRes = await api.put(baseURL + `/dataSources/${id}`, {
             data: {
                 ...createPayload,
-                name: `${name}-upd`,
+                sourceConfiguration: {
+                    "type": "EXTERNAL",
+                    "url": "localhost:8080/test.geojson",
+                    "headers": []
+                },
             },
         });
         expect([200]).toContain(updateRes.status());

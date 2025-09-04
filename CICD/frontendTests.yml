@@ -41,7 +41,7 @@ jobs:
             BROWSER=$(BROWSER) make acceptance-tests-browser
         displayName: 'Run Tests - $(BROWSER)'
       - task: Bash@3
-        condition: eq(variables['BROWSER'], 'chromium')
+        condition: and(always(), eq(variables['BROWSER'], 'chromium'))
         inputs:
           targetType: 'inline'
           script: |

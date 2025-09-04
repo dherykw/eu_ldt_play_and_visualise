@@ -157,7 +157,7 @@ acceptance-tests:
 				-e NODE_ENV=test \
 				-e BROWSER=$$browser \
 				--env-file tests/acceptance/.env \
-				mcr.microsoft.com/playwright:v1.54.1-jammy \
+				mcr.microsoft.com/playwright:v1.55.0-jammy \
 				sh -c "echo $$browser && npm install --legacy-peer-deps && npx bddgen --config playwright.config.ts && npx playwright test --config=playwright.config.ts" || true; \
 		fi; \
 	done
@@ -219,6 +219,6 @@ acceptance-tests-browser:
 			-e NODE_ENV=test \
 			-e BROWSER=$(BROWSER) \
 			--env-file tests/acceptance/.env \
-			mcr.microsoft.com/playwright:v1.54.1-jammy \
+			mcr.microsoft.com/playwright:v1.55.0-jammy \
 			sh -c "echo $$browser && npm install --legacy-peer-deps && npx bddgen --config playwright.config.ts && npx playwright test --config=playwright.config.ts"; \
 	fi;

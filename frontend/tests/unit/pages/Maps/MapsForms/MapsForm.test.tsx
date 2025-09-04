@@ -72,6 +72,11 @@ describe('MapsForm', () => {
   const mockOnChange = jest.fn();
   const mockValidator = jest.fn();
   const mockNavigate = jest.fn();
+  const mockSetValue = jest.fn();
+  const mockGetValues = jest.fn((name?: string) => {
+    if (name === 'layers') return [];
+    return undefined;
+  });
 
   const defaultUseFormReturn = {
     control: {},
@@ -84,6 +89,8 @@ describe('MapsForm', () => {
       isSubmitting: false,
       dirtyFields: {},
     },
+    setValue: mockSetValue,
+    getValues: mockGetValues,
   };
 
   // Helper function to wrap components with providers

@@ -11,6 +11,7 @@ import MapsFormMap from './MapsFormMap';
 
 export interface MapsFormGeneralProps extends BaseMapFormProps {
   readonly control: Control<MapsFormData>;
+  readonly onReorderLayers?: (activeId: string, overId?: string) => void;
   readonly mapStyleError?: MapError;
 }
 
@@ -32,11 +33,11 @@ function MapsFormGeneral({
   showLayerForm,
   showPlotForm,
   isReadOnly,
+  onReorderLayers,
   mapStyleError,
 }: Readonly<MapsFormGeneralProps>): React.ReactElement {
   const { t } = useTranslation();
   const TRANSLATION_PREFIX = 'domains.maps';
-
   return (
     <Box data-testid="map-form" display="flex" flexDirection="column" gap={2}>
       <MapsFormMap
@@ -59,6 +60,7 @@ function MapsFormGeneral({
         onToggleVisibility={(item) => onToggleLayerVisibility(item as MapLayer)}
         showAddButton={!showLayerForm}
         isReadOnly={isReadOnly}
+        onReorder={onReorderLayers}
       />
       <MapsFormListItem
         title={t(`${TRANSLATION_PREFIX}.sections.plotsInformation`)}
@@ -74,6 +76,7 @@ function MapsFormGeneral({
         onToggleVisibility={(item) => onToggleLayerVisibility(item as MapLayer)}
         showAddButton={!showPlotForm}
         isReadOnly={isReadOnly}
+        onReorder={onReorderLayers}
       />
     </Box>
   );
@@ -97,6 +100,7 @@ export function MapsFormGeneralAdapter({
   showLayerForm,
   showPlotForm,
   isReadOnly,
+  onReorderLayers,
 }: Readonly<FormMapComponentRenderProps<MapsFormData>>): React.ReactElement {
   return (
     <MapsFormGeneral
@@ -117,12 +121,14 @@ export function MapsFormGeneralAdapter({
       showLayerForm={showLayerForm}
       showPlotForm={showPlotForm}
       isReadOnly={isReadOnly}
+      onReorderLayers={onReorderLayers}
     />
   );
 }
 
 MapsFormGeneral.defaultProps = {
   mapStyleError: undefined,
+  onReorderLayers: undefined,
 };
 
 export default MapsFormGeneral;

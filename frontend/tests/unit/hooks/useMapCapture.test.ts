@@ -83,7 +83,7 @@ describe('useMapCapture', () => {
       expect(result.current.isCapturing).toBe(false);
     });
 
-    expect(html2canvas).toHaveBeenCalledWith(mockElement, { useCORS: true });
+    expect(html2canvas).toHaveBeenCalledWith(mockElement, { useCORS: true, scale: 1 });
     expect(result.current.imageUrl).toBe('data:image/png;base64,mocked-image-data');
     expect(result.current.error).toBeNull();
   });

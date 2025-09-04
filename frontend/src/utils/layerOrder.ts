@@ -21,7 +21,7 @@ export function sortByBeforeKey(layers: MapLayer[]): MapLayer[] {
   const appendChainFromHead = (head: MapLayer) => {
     let curr: MapLayer | undefined = head;
     while (curr) {
-      const key = curr.configuration?.key;
+      const key: string = curr.configuration?.key;
       if (key && visited.has(key)) break;
       result.push(curr);
       if (key) visited.add(key);

@@ -120,7 +120,7 @@ describe('fetchDataLayerData', () => {
         },
       ],
     });
-    expect(result.features).toEqual(['name']);
+    expect(result.properties).toEqual(['name']);
     expect(result.errors).toEqual([]);
   });
 
@@ -195,7 +195,7 @@ describe('fetchDataLayerData', () => {
         },
       ],
     });
-    expect(result.features).toEqual(['name']);
+    expect(result.properties).toEqual(['name']);
     expect(result.errors).toEqual([]);
   });
 
@@ -272,7 +272,7 @@ describe('fetchDataLayerData', () => {
         },
       ],
     });
-    expect(result.features).toEqual(['name']);
+    expect(result.properties).toEqual(['name']);
     expect(result.errors).toEqual([]);
   });
 
@@ -352,7 +352,7 @@ describe('fetchDataLayerData', () => {
         },
       ],
     });
-    expect(result.features).toEqual(['name']);
+    expect(result.properties).toEqual(['name']);
     expect(result.errors).toEqual([]);
   });
 
@@ -406,7 +406,7 @@ describe('fetchDataLayerData', () => {
       { Authorization: `Bearer token-${fixedTimestamp}` }
     );
     expect(result.data).toBeNull();
-    expect(result.features).toEqual([]);
+    expect(result.properties).toEqual([]);
     expect(result.errors).toEqual([
       `Unsupported geospatial format received: ${SPECIFIC_TYPES.GENERIC_JSON}. Expected ${SPECIFIC_TYPES.GEO_JSON}, ${SPECIFIC_TYPES.FIWARE_NGSI_V2}, or ${SPECIFIC_TYPES.NGSI_LD}.`,
     ]);
@@ -432,7 +432,7 @@ describe('fetchDataLayerData', () => {
     expect(mockGetAPIAuthInfo).not.toHaveBeenCalled();
     expect(mockGetDataFromAPI).not.toHaveBeenCalled();
     expect(result.data).toEqual(null);
-    expect(result.features).toEqual([]);
+    expect(result.properties).toEqual([]);
     expect(result.errors).toEqual(['DB connection failed']);
   });
 
@@ -463,7 +463,7 @@ describe('fetchDataLayerData', () => {
     expect(mockGetAPIAuthInfo).not.toHaveBeenCalled();
     expect(mockGetDataFromAPI).not.toHaveBeenCalled();
     expect(result.data).toEqual(null);
-    expect(result.features).toEqual([]);
+    expect(result.properties).toEqual([]);
     expect(result.errors).toEqual([
       `DataLayer with ID ${dataLayerId} has no associated DataSource.`,
     ]);
@@ -517,7 +517,7 @@ describe('fetchDataLayerData', () => {
       'test_cookie_string'
     );
     expect(result.data).toEqual(null);
-    expect(result.features).toEqual([]);
+    expect(result.properties).toEqual([]);
     expect(result.errors).toEqual(['Auth failed']);
   });
 
@@ -571,7 +571,7 @@ describe('fetchDataLayerData', () => {
       { Authorization: `Bearer token-${fixedTimestamp}` }
     );
     expect(result.data).toEqual(null);
-    expect(result.features).toEqual([]);
+    expect(result.properties).toEqual([]);
     expect(result.errors).toEqual(['API call failed']);
   });
 
@@ -592,7 +592,7 @@ describe('fetchDataLayerData', () => {
     );
 
     expect(resultUnexpected.data).toEqual(null);
-    expect(resultUnexpected.features).toEqual([]);
+    expect(resultUnexpected.properties).toEqual([]);
     expect(resultUnexpected.errors).toEqual([
       `An unexpected error occurred in fetchDataLayerData: ${unexpectedError.message}`,
     ]);
@@ -643,7 +643,7 @@ describe('fetchDataLayerData', () => {
     );
 
     expect(resultJsonArray.data).toBeNull();
-    expect(resultJsonArray.features).toEqual([]);
+    expect(resultJsonArray.properties).toEqual([]);
     expect(resultJsonArray.errors).toEqual([
       `Unsupported geospatial format received: ${SPECIFIC_TYPES.ROW_ORIENTED_JSON}. Expected ${SPECIFIC_TYPES.GEO_JSON}, ${SPECIFIC_TYPES.FIWARE_NGSI_V2}, or ${SPECIFIC_TYPES.NGSI_LD}.`,
     ]);
@@ -711,7 +711,7 @@ describe('fetchDataLayerData', () => {
         },
       ],
     });
-    expect(defaultResult.features).toEqual(['name']);
+    expect(defaultResult.properties).toEqual(['name']);
     expect(defaultResult.errors).toEqual([]);
   });
 
@@ -767,7 +767,7 @@ describe('fetchDataLayerData', () => {
       sources: {},
       layers: [],
     });
-    expect(baseResult.features).toEqual([]);
+    expect(baseResult.properties).toEqual([]);
     expect(baseResult.errors).toEqual([]);
   });
 });

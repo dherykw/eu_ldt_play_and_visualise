@@ -6,7 +6,7 @@ import {
 } from '../apiResponseAnalyzer/types.js';
 import { analyzeResponse } from '../apiResponseAnalyzer/analyzeResponse.js';
 import { DataLayerDataType } from '../../types/dataLayer.types.js';
-import { extractGeoJsonFeatures } from './extractGeoJsonFeatures.js';
+import { extractGeoJsonProperties } from './extractGeoJsonProperties.js';
 import { fiwareNgsiV2ToGeoJson } from './fiwareNgsiV2ToGeoJson.js';
 import { ngsiLdToGeoJson } from './ngsiLdToGeoJson.js';
 
@@ -58,21 +58,21 @@ const handleBaseDataType = (
 
 const processGeoJson = (
   decodedBody: string
-): { data: unknown; features: string[]; errors: string[] } => {
+): { data: unknown; properties: string[]; errors: string[] } => {
   const errors: string[] = [];
-  const features: string[] = [];
+  const properties: string[] = [];
   let data: unknown = null;
   try {
     data = JSON.parse(decodedBody);
-    const extractionResult = extractGeoJsonFeatures(data as any);
-    features.push(...extractionResult.features);
+    const extractionResult = extractGeoJsonProperties(data as any);
+    properties.push(...extractionResult.properties);
     errors.push(...extractionResult.errors);
   } catch (e: any) {
     errors.push(
       `Failed to parse GeoJson or extract features: ${e.message}. Specific type: ${SPECIFIC_TYPES.GEO_JSON}.`
     );
   }
-  return { data, features, errors };
+  return { data, properties, errors };
 };
 
 const processFiwareNgsiV2 = (
@@ -85,10 +85,10 @@ const processFiwareNgsiV2 = (
     const transformationResult = fiwareNgsiV2ToGeoJson(JSON.parse(decodedBody));
     if (transformationResult.data) {
       data = transformationResult.data;
-      const extractionResult = extractGeoJsonFeatures(
+      const extractionResult = extractGeoJsonProperties(
         transformationResult.data as any
       );
-      features.push(...extractionResult.features);
+      features.push(...extractionResult.properties);
       errors.push(...extractionResult.errors);
     }
     errors.push(...transformationResult.errors);
@@ -110,10 +110,10 @@ const processNgsiLd = (
     const transformationResult = ngsiLdToGeoJson(JSON.parse(decodedBody));
     if (transformationResult.data) {
       data = transformationResult.data;
-      const extractionResult = extractGeoJsonFeatures(
+      const extractionResult = extractGeoJsonProperties(
         transformationResult.data as any
       );
-      features.push(...extractionResult.features);
+      features.push(...extractionResult.properties);
       errors.push(...extractionResult.errors);
     }
     errors.push(...transformationResult.errors);
@@ -140,7 +140,7 @@ const handleGeoDataType = (
     case SPECIFIC_TYPES.GEO_JSON: {
       const result = processGeoJson(decodedBody);
       data = result.data;
-      features.push(...result.features);
+      features.push(...result.properties);
       errors.push(...result.errors);
       break;
     }

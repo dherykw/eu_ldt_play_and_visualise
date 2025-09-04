@@ -18,6 +18,7 @@ import {
 import { buildQuery } from '../utils/buildQueryFilter.js';
 import { toMapResponse } from '../utils/maps.mapper.js';
 import { insertAsset, updateAssetWithLineage } from './asset.service.js';
+import { FilterParams } from '../types/filter.type.js';
 
 export async function getMapByNameService(name: string) {
   if (!name) {
@@ -165,7 +166,7 @@ export async function createMapService(body: MapBody, userId: string) {
   }
 }
 
-export async function getMapByIdService(mapId: string) {
+export async function getMapByIdService(mapId: string, userId: string) {
   if (!mapId) {
     throw new Error('MapId is required');
   }
@@ -185,10 +186,14 @@ export async function getMapByIdService(mapId: string) {
     return null;
   }
 
+  if (map.scope_type === MapScope.PRIVATE && map.owner_id !== userId) {
+    throw new Error('Forbidden access to private map');
+  }
+
   return toMapResponse(map);
 }
 
-export async function listMapsService(filters: any, userId: string) {
+export async function listMapsService(filters: FilterParams[], userId: string) {
   const filter = buildQuery(filters, Map);
 
   const permissionFilter = {
@@ -364,7 +369,7 @@ export async function updateMapService(
       await syncPlots(mapId, body.plots, transaction, map.Plots);
     }
 
-    const MapWithRelations = await getMapByIdService(mapId);
+    const MapWithRelations = await getMapByIdService(mapId, userId);
     const relationConfigs: RelationConfig[] = [
       { relationName: 'DataLayers', relationType: RelationType.CHILD },
       { relationName: 'Plots', relationType: RelationType.CHILD },
@@ -387,7 +392,7 @@ export async function updateMapService(
 
     await transaction.commit();
 
-    return await getMapByIdService(mapId);
+    return await getMapByIdService(mapId, userId);
   } catch (err) {
     await transaction.rollback();
     throw err;

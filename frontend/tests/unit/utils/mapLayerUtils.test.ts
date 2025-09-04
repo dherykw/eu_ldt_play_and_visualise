@@ -6,6 +6,10 @@ import {
   toggleMapLayerVisibility,
 } from '../../../src/utils/mapLayerUtils';
 
+jest.mock('../../../src/utils/layerOrder', () => ({
+  withBeforeKeysFromOrder: (arr: MapLayer[]) => arr,
+}));
+
 describe('mapLayerUtils', () => {
   const mockLayerFields: MapLayer[] = [
     {
@@ -49,7 +53,7 @@ describe('mapLayerUtils', () => {
   const mockSetEditLayerIndex = jest.fn();
   const mockResetLayerForm = jest.fn();
   const mockSetShowLayerForm = jest.fn();
-  const mockRemoveLayer = jest.fn();
+  const mockSetValue = jest.fn();
   const mockUpdateLayer = jest.fn();
   const mockSetItemToDelete = jest.fn();
 
@@ -58,9 +62,9 @@ describe('mapLayerUtils', () => {
     setEditLayerIndex: mockSetEditLayerIndex,
     resetLayerForm: mockResetLayerForm,
     setShowLayerForm: mockSetShowLayerForm,
-    removeLayer: mockRemoveLayer,
     updateLayer: mockUpdateLayer,
     setItemToDelete: mockSetItemToDelete,
+    setValue: mockSetValue,
   };
 
   beforeEach(() => {
@@ -103,7 +107,8 @@ describe('mapLayerUtils', () => {
       const layerToDelete: MapLayer = mockLayerFields[1];
       deleteMapLayer(layerToDelete, dependencies);
 
-      expect(mockRemoveLayer).toHaveBeenCalledWith(1);
+      const expected = [mockLayerFields[0], mockLayerFields[2]];
+      expect(mockSetValue).toHaveBeenCalledWith('layers', expected, { shouldDirty: true });
     });
 
     it('should not call removeLayer if layer is not found', () => {
@@ -121,7 +126,7 @@ describe('mapLayerUtils', () => {
       };
       deleteMapLayer(layerToDelete, dependencies);
 
-      expect(mockRemoveLayer).not.toHaveBeenCalled();
+      expect(mockSetValue).toHaveBeenCalledWith('layers', mockLayerFields, { shouldDirty: true });
     });
   });
 

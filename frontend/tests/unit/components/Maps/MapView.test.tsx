@@ -250,8 +250,8 @@ describe('MapView', () => {
         isLoadingMapData={false}
       />,
     );
-    expect(screen.getByTestId('mock-layer-some-key-1-fill')).toBeInTheDocument();
-    expect(screen.getByTestId('mock-layer-some-key-2-line')).toBeInTheDocument();
+    expect(screen.getByTestId('mock-layer-some-key-1')).toBeInTheDocument();
+    expect(screen.getByTestId('mock-layer-some-key-2')).toBeInTheDocument();
   });
 
   it('should render NavigationControl', () => {

@@ -1360,7 +1360,7 @@ describe('getDataLayerData', () => {
 
     const mockFetchedData = {
       data: [{ key: 'value' }],
-      features: ['feat1'],
+      properties: ['feat1'],
       errors: [],
     };
     vi.mocked(fetchDataLayerData).mockResolvedValue(mockFetchedData);
@@ -1420,7 +1420,7 @@ describe('getDataLayerData', () => {
 
     const mockFetchedData = {
       data: [{ key: 'value_base' }],
-      features: ['feat_base'],
+      properties: ['feat_base'],
       errors: [],
     };
     vi.mocked(fetchDataLayerData).mockResolvedValue(mockFetchedData);
@@ -1495,7 +1495,7 @@ describe('getDataLayerData', () => {
 
     const mockFetchedData = {
       data: [{ key: 'value_default_geo' }],
-      features: ['feat_default_geo'],
+      properties: ['feat_default_geo'],
       errors: [],
     };
     vi.mocked(fetchDataLayerData).mockResolvedValue(mockFetchedData);
@@ -1533,7 +1533,7 @@ describe('getDataLayerData', () => {
 
     const mockFetchedData = {
       data: [{ key: 'value_invalid_type_geo' }],
-      features: ['feat_invalid_type_geo'],
+      properties: ['feat_invalid_type_geo'],
       errors: [],
     };
     vi.mocked(fetchDataLayerData).mockResolvedValue(mockFetchedData);

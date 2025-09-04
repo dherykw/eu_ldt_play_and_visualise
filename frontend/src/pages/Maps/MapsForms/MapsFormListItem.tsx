@@ -5,14 +5,23 @@ import { Accordion, AccordionSummary, Box, Typography } from '@mui/material';
 import { FieldArrayWithId } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import '../../../assets/styles/components.scss';
+import { restrictToVerticalAxis } from '@dnd-kit/modifiers';
+import {
+  useSensors,
+  useSensor,
+  DragEndEvent,
+  closestCenter,
+  DndContext,
+  MouseSensor,
+  TouchSensor,
+} from '@dnd-kit/core';
+import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import { MapError } from '../../../components/Maps/maps.interfaces';
 import { createDefaultPVActions } from '../../../components/PVDataGrid/PVActionsMenu';
 import { MapsFormData } from '../../../models/maps.model';
-import MapsFormItem from './MapsFormItem';
+import MapsSortableFormItem from './MapsSortableFormItem';
 
-type ItemsType =
-  | FieldArrayWithId<MapsFormData, 'layers', 'rhfId'>[]
-  | FieldArrayWithId<MapsFormData, 'plots', 'id'>[];
+type ItemsType = ItemType[];
 type ItemType =
   | FieldArrayWithId<MapsFormData, 'layers', 'rhfId'>
   | FieldArrayWithId<MapsFormData, 'plots', 'id'>;
@@ -30,6 +39,7 @@ interface MapsFormListItemProps {
   readonly onToggleVisibility?: (item: ItemType) => void;
   readonly showAddButton?: boolean;
   readonly isReadOnly: boolean;
+  readonly onReorder?: (activeId: string, overId?: string) => void;
 }
 
 export type { ItemType, MapsFormListItemProps };
@@ -48,8 +58,24 @@ function MapsFormListItem({
   onToggleVisibility,
   showAddButton,
   isReadOnly,
+  onReorder,
 }: MapsFormListItemProps): React.ReactElement {
   const { t } = useTranslation();
+
+  const sensors = useSensors(
+    useSensor(MouseSensor, { activationConstraint: { distance: 3 } }),
+    useSensor(TouchSensor, { activationConstraint: { delay: 150, tolerance: 5 } }),
+  );
+
+  const handleDragEnd = (event: DragEndEvent) => {
+    const { active, over } = event;
+    if (active?.id && over?.id && active.id !== over.id) {
+      onReorder?.(String(active.id), String(over.id));
+    }
+  };
+
+  const itemIds = items.map((it) => it.configuration.key);
+
   return (
     <Box data-testid="maps-form-list-item">
       <Accordion
@@ -133,30 +159,41 @@ function MapsFormListItem({
         </AccordionSummary>
         <Box sx={{ borderRadius: 2, backgroundColor: '#f9f9f9', padding: 1 }}>
           {form && <Box sx={{ mb: 2 }}>{form}</Box>}
-          <Box>
-            {items.map((item) => {
-              const itemErrors = errors.filter((error) => error.id === item.id);
-              const actions = createDefaultPVActions(
-                t,
-                onEditItem ? () => onEditItem(item) : undefined,
-                onDeleteItem ? () => onDeleteItem(item) : undefined,
-              );
-              return (
-                <MapsFormItem
-                  key={item.configuration.key}
-                  name={item.configuration.name}
-                  type={item.configuration.type}
-                  color={item.configuration.color}
-                  visibility={item.configuration.visibility}
-                  onToggleVisibility={() => onToggleVisibility?.(item)}
-                  errors={itemErrors}
-                  record={item}
-                  actions={actions}
-                  isReadOnly={isReadOnly}
-                />
-              );
-            })}
-          </Box>
+          <DndContext
+            sensors={sensors}
+            collisionDetection={closestCenter}
+            modifiers={[restrictToVerticalAxis]}
+            onDragEnd={handleDragEnd}
+          >
+            <SortableContext items={itemIds} strategy={verticalListSortingStrategy}>
+              <Box>
+                {items.map((item) => {
+                  const itemErrors = errors.filter((error) => error.id === item.id);
+                  const actions = createDefaultPVActions(
+                    t,
+                    onEditItem ? () => onEditItem(item) : undefined,
+                    onDeleteItem ? () => onDeleteItem(item) : undefined,
+                  );
+
+                  return (
+                    <MapsSortableFormItem
+                      key={item.configuration.key}
+                      id={item.configuration.key}
+                      name={item.configuration.name}
+                      type={item.configuration.type}
+                      color={item.configuration.color}
+                      visibility={item.configuration.visibility}
+                      onToggleVisibility={() => onToggleVisibility?.(item)}
+                      errors={itemErrors}
+                      record={item}
+                      actions={actions}
+                      isReadOnly={isReadOnly}
+                    />
+                  );
+                })}
+              </Box>
+            </SortableContext>
+          </DndContext>
         </Box>
       </Accordion>
     </Box>
@@ -170,6 +207,7 @@ MapsFormListItem.defaultProps = {
   onDeleteItem: undefined,
   onToggleVisibility: undefined,
   showAddButton: undefined,
+  onReorder: undefined,
 };
 
 export default MapsFormListItem;

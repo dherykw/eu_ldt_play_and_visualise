@@ -1,4 +1,4 @@
-import React, { useRef, useEffect, CSSProperties, useState } from 'react';
+import React, { useRef, useEffect, CSSProperties, useState, useMemo } from 'react';
 import Map, {
   Source,
   Layer,
@@ -8,8 +8,15 @@ import Map, {
   StyleSpecification,
 } from 'react-map-gl/maplibre';
 import * as GeoJSON from 'geojson';
-import { MapInitialViewState, MapSource, MapError } from './maps.interfaces';
+import {
+  MapInitialViewState,
+  MapSource,
+  MapError,
+  LayerWithOrdering,
+  LayerWithBefore,
+} from './maps.interfaces';
 import useMapCapture from '../../hooks/useMapCapture';
+import { computeTopToBottomOrder } from '../../utils/mapUtils';
 
 export const DEFAULT_MAP_STYLE = 'https://tiles.openfreemap.org/styles/positron';
 
@@ -48,6 +55,10 @@ function ZoomLevelIndicator({ currentZoom }: { readonly currentZoom: number }) {
   );
 }
 
+function hasStringId(l: Partial<LayerWithOrdering>): l is LayerWithOrdering & { id: string } {
+  return typeof l.id === 'string' && l.id.length > 0;
+}
+
 function MapView({
   sources,
   layers,
@@ -80,6 +91,25 @@ function MapView({
       onMapCaptured(imageUrl, captureError ? captureError.message : undefined);
     }
   }, [imageUrl, captureError, onMapCaptured]);
+
+  const orderedLayers = useMemo(() => {
+    const simplified: LayerWithBefore[] = (layers as Partial<LayerWithOrdering>[])
+      .filter(hasStringId)
+      .map((l) => ({ id: l.id, beforeKey: l.beforeKey ?? undefined }));
+
+    if (!simplified.length) return layers;
+
+    const topToBottom = computeTopToBottomOrder(simplified);
+    const bottomToTop = [...topToBottom].reverse();
+
+    const pos = new globalThis.Map(bottomToTop.map((id, i) => [id, i]));
+
+    return [...layers].sort((a, b) => {
+      const ai = pos.get(a.id as string) ?? Number.MAX_SAFE_INTEGER;
+      const bi = pos.get(b.id as string) ?? Number.MAX_SAFE_INTEGER;
+      return ai - bi;
+    });
+  }, [layers]);
 
   return (
     <div
@@ -130,10 +160,11 @@ function MapView({
             data={source.data as GeoJSON.GeoJSON}
           />
         ))}
-        {layers?.map((layer) => (
+        {orderedLayers.map((layer: LayerWithOrdering) => {
+          const { beforeId, beforeKey, ...rest } = layer;
           // eslint-disable-next-line react/jsx-props-no-spreading
-          <Layer key={`${layer.id}-${layer.type}`} {...layer} id={`${layer.id}-${layer.type}`} />
-        ))}
+          return <Layer key={rest.id} {...(rest as LayerProps)} />;
+        })}
         <ZoomLevelIndicator currentZoom={zoom} />
         <NavigationControl visualizePitch showCompass showZoom position="top-right" />
       </Map>

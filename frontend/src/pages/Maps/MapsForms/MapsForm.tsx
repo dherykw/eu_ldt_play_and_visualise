@@ -1,3 +1,4 @@
+import { arrayMove } from '@dnd-kit/sortable';
 import { Box } from '@mui/material';
 import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { SubmitHandler, useFieldArray, useForm, useWatch } from 'react-hook-form';
@@ -20,6 +21,7 @@ import {
   MapsModel,
 } from '../../../models/maps.model';
 import { IApiService } from '../../../services/api/IApiService';
+import { sortByBeforeKey, withBeforeKeysFromOrder } from '../../../utils/layerOrder';
 import {
   deleteMapLayer,
   editMapLayer,
@@ -87,6 +89,8 @@ function MapsForm({
     handleSubmit,
     reset,
     watch,
+    getValues,
+    setValue,
     formState: { isSubmitting, dirtyFields },
   } = useForm<MapsFormData>({
     mode: 'onBlur',
@@ -115,16 +119,32 @@ function MapsForm({
     },
   });
 
-  const {
-    fields: layerFields,
-    append: appendLayer,
-    remove: removeLayer,
-    update: updateLayer,
-  } = useFieldArray({
+  const { fields: layerFields, update: updateLayer } = useFieldArray({
     control,
     name: 'layers',
     keyName: 'rhfId',
   });
+
+  const handleReorderLayers = (activeKey: string, overKey: string | undefined) => {
+    if (!overKey || activeKey === overKey) return;
+
+    const idxByKey = (key: string) =>
+      // eslint-disable-next-line implicit-arrow-linebreak
+      layerFields.findIndex((l) => {
+        const confKey = l.configuration?.key as string | undefined;
+        return confKey === key || l.rhfId === key || l.id === key;
+      });
+
+    const oldIndex = idxByKey(activeKey);
+    const newIndex = idxByKey(overKey);
+    if (oldIndex === -1 || newIndex === -1) return;
+
+    const current = getValues('layers') ?? [];
+    const reordered = arrayMove(current, oldIndex, newIndex);
+
+    const normalized = withBeforeKeysFromOrder(reordered);
+    setValue('layers', normalized, { shouldDirty: true });
+  };
 
   const validateName = async (value: string): Promise<boolean | string> => {
     try {
@@ -188,13 +208,15 @@ function MapsForm({
   }, [onChange, watch]);
 
   useEffect(() => {
+    const ordered = sortByBeforeKey(initialData?.layers ?? []);
+    const normalized = withBeforeKeysFromOrder(ordered);
     reset({
       name: initialData?.name ?? '',
       description: initialData?.description ?? '',
       map_image: initialData?.map_image ?? '',
       scope: initialData?.scope ?? 'PRIVATE',
       style_url: initialData?.style_url ?? '',
-      layers: initialData?.layers ?? [],
+      layers: normalized,
       plots: initialData?.plots ?? [],
     });
   }, [initialData, reset]);
@@ -202,11 +224,17 @@ function MapsForm({
   const handleActualLayerSubmit: SubmitHandler<LayerFormData> = async (layerData) => {
     const newLayer: MapLayer = getMapLayerData(layerData);
 
+    const current = getValues('layers') ?? [];
+
+    let next = [...current];
     if (editLayerIndex !== null) {
-      updateLayer(editLayerIndex, newLayer);
+      next[editLayerIndex] = { ...newLayer };
     } else {
-      appendLayer(newLayer);
+      next = [newLayer, ...current];
     }
+
+    const normalized = withBeforeKeysFromOrder(next);
+    setValue('layers', normalized, { shouldDirty: true });
     resetLayerForm();
     setShowLayerForm(false);
     setEditLayerIndex(null);
@@ -293,10 +321,7 @@ function MapsForm({
 
       const updatedFormData = {
         ...formData,
-        layers: layerFields.map((layer) => {
-          const { rhfId, ...rest } = layer;
-          return rest as MapLayer;
-        }),
+        layers: (getValues('layers') ?? []).map(({ rhfId, ...rest }) => rest as MapLayer),
         plots: [],
       };
 
@@ -316,7 +341,7 @@ function MapsForm({
   };
 
   const handleDeleteLayer = (layer: MapLayer) => {
-    deleteMapLayer(layer, { layerFields, removeLayer });
+    deleteMapLayer(layer, { layerFields, setValue });
   };
 
   const setDeleteLayer = (layer: MapLayer) => {
@@ -355,6 +380,7 @@ function MapsForm({
       showLayerForm={showLayerForm}
       showPlotForm={showPlotForm}
       isReadOnly={isReadOnly}
+      onReorderLayers={handleReorderLayers}
     />
   );
 

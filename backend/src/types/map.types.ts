@@ -8,6 +8,7 @@ export enum MapScope {
 }
 
 export interface Configuration {
+  key: string;
   [key: string]: string;
 }
 

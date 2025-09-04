@@ -281,7 +281,7 @@ export const getDataLayerData = async (
     )
       ? req.query.type
       : DataLayerDataType.GEO;
-    const { data, features, errors } = await fetchDataLayerData(
+    const { data, properties, errors } = await fetchDataLayerData(
       dataLayerId,
       cookieHeader,
       {
@@ -294,7 +294,7 @@ export const getDataLayerData = async (
 
     return res
       .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
-      .send({ data, features, errors });
+      .send({ data, properties, errors });
   } catch {
     return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
       error: 'Error retrieving data layer data',

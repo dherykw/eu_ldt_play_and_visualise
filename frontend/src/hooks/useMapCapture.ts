@@ -67,6 +67,7 @@ const useMapCapture = () => {
 
       const canvas = await html2canvas(element, {
         useCORS: true,
+        scale: 1,
       });
       setImageUrl(canvas.toDataURL('image/png'));
     } catch (err) {

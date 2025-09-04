@@ -24,6 +24,20 @@ import {
 } from '../utils/datasources.mapper.js';
 import { insertAsset, updateAssetWithLineage } from './asset.service.js';
 
+export async function getDataSourceByNameService(name: string) {
+  if (!name) {
+    throw new Error('Name is required');
+  }
+
+  const dataSource = await DataSource.findOne({
+    where: where(fn('unaccent', col('name')), {
+      [Op.iLike]: fn('unaccent', name),
+    }),
+  });
+
+  return dataSource;
+}
+
 export async function createDataSourceService(
   body: any,
   transaction: any,
@@ -47,6 +61,12 @@ export async function createDataSourceService(
   const dataSource = await DataSource.create({ name }, { transaction });
   if (!dataSource?.dataValues?.id) {
     throw new Error('Failed to create data source');
+  }
+
+  const findDataSourceByName = await getDataSourceByNameService(name);
+
+  if (findDataSourceByName) {
+    throw new Error('Data source name already exists');
   }
 
   const sourceConfig = await SourceConfigModel.create(
@@ -262,20 +282,6 @@ export async function deleteDataSourceService(
   return { deleted: true };
 }
 
-export async function getDataSourceByNameService(name: string) {
-  if (!name) {
-    throw new Error('Name is required');
-  }
-
-  const dataSource = await DataSource.findOne({
-    where: where(fn('unaccent', col('name')), {
-      [Op.iLike]: fn('unaccent', name),
-    }),
-  });
-
-  return dataSource;
-}
-
 export async function updateDataSourceService(
   dataSourceId: string,
   body: DataSourceBody,
@@ -289,6 +295,13 @@ export async function updateDataSourceService(
   const dataSource = await DataSource.findByPk(dataSourceId);
   if (!dataSource) {
     return null;
+  }
+
+  if (body.name) {
+    const findDataSourceByName = await getDataSourceByNameService(body.name);
+    if (findDataSourceByName) {
+      throw new Error('Data source name already exists');
+    }
   }
 
   if (body.name) {

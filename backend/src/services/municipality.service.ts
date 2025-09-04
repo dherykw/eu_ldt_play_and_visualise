@@ -15,11 +15,34 @@ import {
 import { buildQuery } from '../utils/buildQueryFilter.js';
 import { insertAsset, updateAssetWithLineage } from './asset.service.js';
 
+export async function findMunicipalityByNameService(
+  name: string
+): Promise<Municipality | null> {
+  if (!name) {
+    throw new Error('Name is required');
+  }
+
+  const municipality = await Municipality.findOne({
+    where: where(fn('unaccent', col('name')), {
+      [Op.iLike]: fn('unaccent', name),
+    }),
+  });
+
+  return municipality;
+}
+
 export async function insertMunicipalityBBDD(
   request: MunicipalityBody,
   transaction: any,
   userId: string
 ): Promise<Municipality> {
+  const findMunicipalityByName = await findMunicipalityByNameService(
+    request.name
+  );
+  if (findMunicipalityByName) {
+    throw new Error('Municipality name already exists');
+  }
+
   const municipality = await Municipality.create(
     {
       name: request.name,
@@ -142,6 +165,15 @@ export async function updateMunicipality(
     ],
   });
 
+  if (body.name && body.name !== municipality?.name) {
+    const findMunicipalityByName = await findMunicipalityByNameService(
+      body.name
+    );
+    if (findMunicipalityByName) {
+      throw new Error('Municipality name already exists');
+    }
+  }
+
   if (!municipality) {
     return null;
   }
@@ -194,20 +226,4 @@ export async function updateMunicipality(
   );
 
   return municipalityWithAssociations;
-}
-
-export async function findMunicipalityByNameService(
-  name: string
-): Promise<Municipality | null> {
-  if (!name) {
-    throw new Error('Name is required');
-  }
-
-  const municipality = await Municipality.findOne({
-    where: where(fn('unaccent', col('name')), {
-      [Op.iLike]: fn('unaccent', name),
-    }),
-  });
-
-  return municipality;
 }

@@ -10,7 +10,7 @@ export function initializeUmzug(sequelize: Sequelize) {
     },
     context: sequelize.getQueryInterface(),
     storage: new SequelizeStorage({ sequelize }),
-    logger: console,
+    logger: undefined,
   });
 
   return {
@@ -21,9 +21,11 @@ export function initializeUmzug(sequelize: Sequelize) {
         // eslint-disable-next-line no-console
         console.log('✅ Migrations executed successfully');
       } catch (error) {
+        const errorMessage =
+          error instanceof Error ? error.message : 'Unknown migration error';
         // eslint-disable-next-line no-console
-        console.error('❌ Error executing migrations:', error);
-        throw error;
+        console.error('❌ Error executing migrations:', errorMessage);
+        throw new Error(`Migration failed: ${errorMessage}`);
       }
     },
     downMigration: async () => {

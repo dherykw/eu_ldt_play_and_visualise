@@ -1,6 +1,6 @@
 import { Box, Button } from '@mui/material';
 import React from 'react';
-import { Control } from 'react-hook-form';
+import { Control, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import PVSelect from '../../../../components/Forms/PVSelect';
 import PVTextField from '../../../../components/Forms/PVTextField';
@@ -8,7 +8,7 @@ import PVDataSelect from '../../../../components/PVDataSelect/PVDataSelect';
 import { MAX_LENGTH_FIELDS } from '../../../../config/config.const';
 import { IFilter, IFilterOperator } from '../../../../config/interfaces';
 import { LayerFormData } from '../../../../models/maps.model';
-import { LAYER_TYPES } from '../../../../utils/mapUtils';
+import { LAYER_TYPES, LAYER_TYPES_WITH_TEXT_FIELD } from '../../../../utils/mapUtils';
 
 interface MapsFormLayerProps {
   readonly onCancel: () => void;
@@ -31,6 +31,12 @@ function MapsFormLayer({
 }: MapsFormLayerProps): React.ReactElement {
   const { t } = useTranslation();
   const TRANSLATION_PREFIX = 'domains.maps';
+
+  const watchedLayerType = useWatch({
+    control,
+    name: 'configuration.type',
+    defaultValue: '',
+  });
 
   return (
     <Box sx={{ display: 'flex', height: '100%', width: '100%', minWidth: 0, gap: 3 }}>
@@ -74,10 +80,7 @@ function MapsFormLayer({
             placeholder={t(`${TRANSLATION_PREFIX}.placeholders.dataLayers`)}
             rules={{
               required: t('common.required_field'),
-              validate: async (value, formValues) => {
-                const layerType = formValues.configuration.type;
-                return validateKey(value, layerType, null);
-              },
+              validate: async (value, fv) => validateKey(value, fv.configuration.type, null),
             }}
             multiple={false}
             noDataMessage={t('domains.maps.noAdditionalDataLayers')}
@@ -95,10 +98,7 @@ function MapsFormLayer({
             }))}
             rules={{
               required: t('common.required_field'),
-              validate: async (value, formValues) => {
-                const layerId = formValues.id;
-                return validateKey(layerId, value, null);
-              },
+              validate: async (value, fv) => validateKey(fv.id, value, null),
             }}
             textFieldProps={{
               fullWidth: true,
@@ -107,9 +107,33 @@ function MapsFormLayer({
             }}
           />
         </Box>
+        {LAYER_TYPES_WITH_TEXT_FIELD.includes(watchedLayerType) && (
+          <Box sx={{ flex: '1 1 48%', maxWidth: '402px' }}>
+            <PVTextField
+              name="configuration.textField"
+              control={control}
+              label={t(`${TRANSLATION_PREFIX}.fields.textField`)}
+              rules={{
+                required: t('common.required_field'),
+                maxLength: {
+                  value: MAX_LENGTH_FIELDS.MEDIUM,
+                  message: t('common.max_length_field', { value: MAX_LENGTH_FIELDS.MEDIUM }),
+                },
+              }}
+              muiProps={{
+                InputProps: {
+                  className: 'input-style',
+                  inputProps: { maxLength: MAX_LENGTH_FIELDS.MEDIUM + 1 },
+                },
+              }}
+            />
+          </Box>
+        )}
         <Box sx={{ flex: '1 1 48%', maxWidth: '402px' }}>
           <PVTextField
             name="configuration.color"
+            type="color"
+            defVal="#000000"
             control={control}
             label={t(`${TRANSLATION_PREFIX}.fields.color`)}
             rules={{

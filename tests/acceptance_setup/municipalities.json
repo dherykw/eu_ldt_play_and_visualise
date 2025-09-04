@@ -1,0 +1,197 @@
+[
+  {
+    "name": "MUN_Populated_places",
+    "region": "Testing region",
+    "geographicalBoundary": {
+      "minLatitude": 0,
+      "minLongitude": 0,
+      "maxLatitude": 1,
+      "maxLongitude": 1
+    },
+    "dataSources": [
+      "AT_Populated_places"
+    ]
+  },
+  {
+    "name": "MUN_Airports",
+    "region": "Testing region",
+    "geographicalBoundary": {
+      "minLatitude": 0,
+      "minLongitude": 0,
+      "maxLatitude": 1,
+      "maxLongitude": 1
+    },
+    "dataSources": [
+      "AT_Airports"
+    ]
+  },
+  {
+    "name": "MUN_Reefs",
+    "region": "Testing region",
+    "geographicalBoundary": {
+      "minLatitude": 0,
+      "minLongitude": 0,
+      "maxLatitude": 1,
+      "maxLongitude": 1
+    },
+    "dataSources": [
+      "AT_Reefs"
+    ]
+  },
+  {
+    "name": "MUN_Lakes",
+    "region": "Testing region",
+    "geographicalBoundary": {
+      "minLatitude": 0,
+      "minLongitude": 0,
+      "maxLatitude": 1,
+      "maxLongitude": 1
+    },
+    "dataSources": [
+      "AT_Lakes"
+    ]
+  },
+  {
+    "name": "MUN_Rivers",
+    "region": "Testing region",
+    "geographicalBoundary": {
+      "minLatitude": 0,
+      "minLongitude": 0,
+      "maxLatitude": 1,
+      "maxLongitude": 1
+    },
+    "dataSources": [
+      "AT_Rivers"
+    ]
+  },
+  {
+    "name": "MUN_test",
+    "region": "Testing region",
+    "geographicalBoundary": {
+      "minLatitude": 0,
+      "minLongitude": 0,
+      "maxLatitude": 1,
+      "maxLongitude": 1
+    },
+    "dataSources": [
+      "MUN_test"
+    ]
+  },
+  {
+    "name": "MUN_modify",
+    "region": "Testing region",
+    "geographicalBoundary": {
+      "minLatitude": 0,
+      "minLongitude": 0,
+      "maxLatitude": 1,
+      "maxLongitude": 1
+    },
+    "dataSources": [
+      "MUN_test"
+    ]
+  },
+  {
+    "name": "MUN_data",
+    "region": "Testing region",
+    "geographicalBoundary": {
+      "minLatitude": 0,
+      "minLongitude": 0,
+      "maxLatitude": 1,
+      "maxLongitude": 1
+    },
+    "dataSources": [
+      "MUN_test"
+    ]
+  },
+  {
+    "name": "AT_duplicate",
+    "region": "Testing region",
+    "geographicalBoundary": {
+      "minLatitude": 0,
+      "minLongitude": 0,
+      "maxLatitude": 1,
+      "maxLongitude": 1
+    },
+    "dataSources": [
+      "MUN_test"
+    ]
+  },
+  {
+    "name": "AT_MUN_layers",
+    "region": "Testing region",
+    "geographicalBoundary": {
+      "minLatitude": 0,
+      "minLongitude": 0,
+      "maxLatitude": 1,
+      "maxLongitude": 1
+    },
+    "dataSources": [
+      "AT_DS_layers"
+    ]
+  },
+  {
+    "name": "AT_MUN_layers_m",
+    "region": "Testing region",
+    "geographicalBoundary": {
+      "minLatitude": 0,
+      "minLongitude": 0,
+      "maxLatitude": 1,
+      "maxLongitude": 1
+    },
+    "dataSources": [
+      "AT_DS_layers_m"
+    ]
+  },
+  {
+    "name": "AT_MUN_layers_d",
+    "region": "Testing region",
+    "geographicalBoundary": {
+      "minLatitude": 0,
+      "minLongitude": 0,
+      "maxLatitude": 1,
+      "maxLongitude": 1
+    },
+    "dataSources": [
+      "AT_DS_layers_d"
+    ]
+  },
+  {
+    "name": "AT_MUN_Liberty",
+    "region": "Testing region",
+    "geographicalBoundary": {
+      "minLatitude": 0,
+      "minLongitude": 0,
+      "maxLatitude": 1,
+      "maxLongitude": 1
+    },
+    "dataSources": [
+      "AT_DS_Liberty"
+    ]
+  },
+  {
+    "name": "AT_MUN_Bright",
+    "region": "Testing region",
+    "geographicalBoundary": {
+      "minLatitude": 0,
+      "minLongitude": 0,
+      "maxLatitude": 1,
+      "maxLongitude": 1
+    },
+    "dataSources": [
+      "AT_DS_Bright"
+    ]
+  },
+  {
+    "name": "AT_MUN_Positron",
+    "region": "Testing region",
+    "geographicalBoundary": {
+      "minLatitude": 0,
+      "minLongitude": 0,
+      "maxLatitude": 1,
+      "maxLongitude": 1
+    },
+    "dataSources": [
+      "AT_DS_Positron"
+    ]
+  }
+]

@@ -21,11 +21,12 @@ import {
 } from '../../../models/maps.model';
 import { IApiService } from '../../../services/api/IApiService';
 import {
-  editMapLayer,
   deleteMapLayer,
+  editMapLayer,
   prepareLayerForDeletion,
   toggleMapLayerVisibility,
 } from '../../../utils/mapLayerUtils';
+import { getMapLayerData } from '../../../utils/mapUtils';
 import MapsFormLayer from './layers/MapsFormLayer';
 import MapsFormGeneral from './MapsFormGeneral';
 import MapsFormLayout from './MapsFormLayout';
@@ -33,7 +34,6 @@ import MapsFormPlot from './MapsFormPlot';
 import MapsFormToolbar from './MapsFormToolbar';
 import type { MapsFormVisualizationProps } from './MapsFormVisualization';
 import MapsFormVisualization from './MapsFormVisualization';
-import { getMapLayerData } from '../../../utils/mapUtils';
 
 interface MapsFormProps {
   readonly initialData?: Partial<MapsFormData>;
@@ -71,6 +71,8 @@ function MapsForm({
   const { isReadOnly } = useReadOnly();
 
   const navigate = useNavigate();
+
+  const [properties, setProperties] = useState<Record<string, unknown> | undefined>(undefined);
 
   const { validator, isValidating } = useValidateUnique<MapsModel>({
     apiService,
@@ -378,6 +380,8 @@ function MapsForm({
     onMapControllerErrors: handleMapControllerErrors,
   };
 
+  const handleCloseDetailsPanel = () => setProperties(undefined);
+
   return (
     <Box>
       <form onSubmit={handleSubmit(handleActualSubmit)} data-testid="maps-form">
@@ -389,6 +393,8 @@ function MapsForm({
           VisualizationComponent={MapsFormVisualization}
           visualizationProps={visualizationProps}
           onVisualizationErrors={handleMapControllerErrors}
+          properties={properties}
+          onCloseDetailsPanel={handleCloseDetailsPanel}
         />
       </form>
       {itemToDelete && (

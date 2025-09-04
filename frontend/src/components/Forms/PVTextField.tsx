@@ -61,13 +61,15 @@ function PVTextField<TF extends FieldValues, TN extends Path<TF> = Path<TF>>({
       name={name}
       control={control}
       rules={rules}
-      defaultValue={defVal}
+      defaultValue={type === 'color' && defVal === '' ? undefined : defVal}
       render={({ field, fieldState }) => (
         <TextField
           name={field.name}
-          value={type === 'color' && field.value === '' ? undefined : field.value}
+          value={field.value ?? ''}
           onChange={(event) => {
-            field.onChange(event);
+            const targetValue = event.target.value;
+            const newValue = type === 'color' && targetValue === '' ? undefined : targetValue;
+            field.onChange(newValue);
             if (onChange) {
               onChange(event);
             }

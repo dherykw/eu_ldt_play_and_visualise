@@ -8,8 +8,15 @@ import Map, {
   StyleSpecification,
 } from 'react-map-gl/maplibre';
 import * as GeoJSON from 'geojson';
-import { MapInitialViewState, MapSource, MapError } from './maps.interfaces';
+import {
+  MapInitialViewState,
+  MapSource,
+  MapError,
+  LayerWithOrdering,
+  LayerWithBefore,
+} from './maps.interfaces';
 import useMapCapture from '../../hooks/useMapCapture';
+import { computeTopToBottomOrder } from '../../utils/mapUtils';
 
 export const DEFAULT_MAP_STYLE = 'https://tiles.openfreemap.org/styles/positron';
 
@@ -48,43 +55,8 @@ function ZoomLevelIndicator({ currentZoom }: { readonly currentZoom: number }) {
   );
 }
 
-type LayerWithOrdering = LayerProps & { beforeKey?: string };
-type LayerWithBefore = { id: string; beforeKey?: string };
-
 function hasStringId(l: Partial<LayerWithOrdering>): l is LayerWithOrdering & { id: string } {
   return typeof l.id === 'string' && l.id.length > 0;
-}
-
-function computeTopToBottomOrder(ls: LayerWithBefore[]): string[] {
-  const tops = ls.filter((l) => !l.beforeKey);
-  const byBefore = new globalThis.Map<string, LayerWithBefore[]>();
-  ls.forEach((l) => {
-    if (l.beforeKey) {
-      const arr = byBefore.get(l.beforeKey) ?? [];
-      arr.push(l);
-      byBefore.set(l.beforeKey, arr);
-    }
-  });
-
-  const chains = tops.map((top) => {
-    const chain: string[] = [top.id];
-    let current = top.id;
-    const seen = new Set<string>([current]);
-    // eslint-disable-next-line no-constant-condition
-    while (true) {
-      const nexts = byBefore.get(current) ?? [];
-      const next = nexts.find((n) => !seen.has(n.id));
-      if (!next) break;
-      chain.push(next.id);
-      seen.add(next.id);
-      current = next.id;
-    }
-    return chain;
-  });
-
-  const inChains = new Set<string>(chains.flat());
-  const orphans = ls.filter((l) => !inChains.has(l.id)).map((l) => l.id);
-  return chains.flat().concat(orphans);
 }
 
 function MapView({

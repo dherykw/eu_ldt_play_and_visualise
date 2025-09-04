@@ -82,11 +82,15 @@ export const getMapById = async (
       });
     }
 
-    const map = await getMapByIdService(mapId);
+    const { userInfo } = await authProvider.getUserInfo(
+      req.cookies.access_token
+    );
+
+    const map = await getMapByIdService(mapId, userInfo.sub);
 
     if (!map) {
       return res
-        .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
+        .status(HTTP_CONSTANTS.HTTP_STATUS_NOT_FOUND)
         .send({ error: 'Error fetching map by Id', details: 'Map not found' });
     }
 
@@ -103,7 +107,13 @@ export const getMapById = async (
         details: errorMessage,
       });
     }
-    return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+    if (errorMessage.includes('Forbidden access to private map')) {
+      return res.status(HTTP_CONSTANTS.HTTP_STATUS_FORBIDDEN).send({
+        error: 'Error fetching map by Id',
+        details: errorMessage,
+      });
+    }
+    return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
       error: 'Error fetching map',
     });
   }

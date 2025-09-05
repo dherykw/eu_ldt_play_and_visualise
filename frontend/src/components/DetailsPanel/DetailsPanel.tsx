@@ -65,8 +65,8 @@ function DetailsPanel({ properties, onClose }: DetailsPanelProps): React.ReactEl
             {t(`${TRANSLATION_PREFIX}.mapDetails.title`)}
           </Typography>
         </Box>
-        <IconButton>
-          <ClearIcon onClick={onClose} />
+        <IconButton onClick={onClose}>
+          <ClearIcon />
         </IconButton>
       </Box>
 

@@ -10,10 +10,9 @@ interface PropertyRow extends GridValidRowModel {
 interface ViewPropertiesProps {
   readonly rows: PropertyRow[];
   readonly columns: GridColDef<PropertyRow>[];
-  readonly title?: string;
 }
 
-function ViewProperties({ rows, columns, title }: ViewPropertiesProps) {
+function ViewProperties({ rows, columns }: ViewPropertiesProps) {
   const customAlignedColumns = columns.map((column) => ({
     ...column,
     align: column.field === 'property' ? ('left' as const) : ('center' as const),
@@ -22,7 +21,6 @@ function ViewProperties({ rows, columns, title }: ViewPropertiesProps) {
 
   return (
     <div>
-      {title && <h3>{title}</h3>}
       <PVDataGrid
         rows={rows}
         columns={customAlignedColumns}
@@ -34,9 +32,5 @@ function ViewProperties({ rows, columns, title }: ViewPropertiesProps) {
     </div>
   );
 }
-
-ViewProperties.defaultProps = {
-  title: undefined,
-};
 
 export default ViewProperties;

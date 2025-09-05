@@ -16,6 +16,7 @@ interface MapsFormLayoutProps {
   readonly onVisualizationErrors: (errors: MapError[]) => void;
   readonly properties: Record<string, unknown> | undefined;
   readonly onCloseDetailsPanel: () => void;
+  readonly onFeatureClick?: (properties: GeoJSON.GeoJsonProperties | null) => void;
 }
 
 function MapsFormLayout({
@@ -28,6 +29,7 @@ function MapsFormLayout({
   onVisualizationErrors,
   properties,
   onCloseDetailsPanel,
+  onFeatureClick,
 }: MapsFormLayoutProps): React.ReactElement {
   const { t } = useTranslation();
   const TRANSLATION_PREFIX = 'domains.maps';
@@ -104,6 +106,7 @@ function MapsFormLayout({
             onMapCaptured={visualizationProps.onMapCaptured}
             layers={visualizationProps.layers}
             onMapControllerErrors={onVisualizationErrors}
+            onFeatureClick={onFeatureClick}
           />
         </Box>
       </Box>
@@ -115,5 +118,9 @@ function MapsFormLayout({
     </Box>
   );
 }
+
+MapsFormLayout.defaultProps = {
+  onFeatureClick: undefined,
+};
 
 export default MapsFormLayout;

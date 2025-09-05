@@ -76,6 +76,10 @@ function MapsForm({
 
   const [properties, setProperties] = useState<Record<string, unknown> | undefined>(undefined);
 
+  const handleFeatureClick = (featureProperties: GeoJSON.GeoJsonProperties | null) => {
+    setProperties(featureProperties ?? undefined);
+  };
+
   const { validator, isValidating } = useValidateUnique<MapsModel>({
     apiService,
     resourceName: 'maps',
@@ -404,6 +408,7 @@ function MapsForm({
     onMapCaptured: handleMapCaptured,
     layers: layerFields as unknown[] as LayerConfig[],
     onMapControllerErrors: handleMapControllerErrors,
+    onFeatureClick: handleFeatureClick,
   };
 
   const handleCloseDetailsPanel = () => setProperties(undefined);
@@ -421,6 +426,7 @@ function MapsForm({
           onVisualizationErrors={handleMapControllerErrors}
           properties={properties}
           onCloseDetailsPanel={handleCloseDetailsPanel}
+          onFeatureClick={handleFeatureClick}
         />
       </form>
       {itemToDelete && (

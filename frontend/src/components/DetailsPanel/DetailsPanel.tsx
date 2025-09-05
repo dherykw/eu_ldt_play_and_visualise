@@ -19,7 +19,7 @@ function DetailsPanel({ properties, onClose }: DetailsPanelProps): React.ReactEl
     } else if (typeof value === 'string' || typeof value === 'number') {
       safeValue = value;
     } else {
-      safeValue = String(value);
+      safeValue = JSON.stringify(value);
     }
     return {
       id: index + 1,

@@ -14,9 +14,9 @@ interface ViewPropertiesProps {
 }
 
 function ViewProperties({ rows, columns, title }: ViewPropertiesProps) {
-  const centeredColumns = columns.map((column) => ({
+  const customAlignedColumns = columns.map((column) => ({
     ...column,
-    align: 'center' as const,
+    align: column.field === 'property' ? ('left' as const) : ('center' as const),
     headerAlign: 'center' as const,
   }));
 
@@ -25,7 +25,7 @@ function ViewProperties({ rows, columns, title }: ViewPropertiesProps) {
       {title && <h3>{title}</h3>}
       <PVDataGrid
         rows={rows}
-        columns={centeredColumns}
+        columns={customAlignedColumns}
         pageSize={8}
         checkboxSelection={false}
         disableRowSelectionOnClick

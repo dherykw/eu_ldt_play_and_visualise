@@ -1,12 +1,12 @@
+import { Alert, Box, Typography } from '@mui/material';
 import React, { CSSProperties, useEffect, useMemo, useState } from 'react';
-import { Alert, Typography, Box } from '@mui/material';
 import { LayerProps, MapRef, StyleSpecification } from 'react-map-gl/maplibre';
+import useNewMapSources from '../../hooks/useNewMapSources';
+import useSourcesData from '../../hooks/useSourcesData';
+import { CustomError, IApiService } from '../../services/api';
+import { mapLayerConfigToLayerProps } from '../../utils/mapUtils';
 import { LayerConfig, MapError, MapInitialViewState, MapSource } from './maps.interfaces';
 import type { MapViewProps } from './MapView';
-import { IApiService, CustomError } from '../../services/api';
-import useSourcesData from '../../hooks/useSourcesData';
-import useNewMapSources from '../../hooks/useNewMapSources';
-import { mapLayerConfigToLayerProps } from '../../utils/mapUtils';
 
 interface MapControllerProps {
   readonly apiService: IApiService;
@@ -21,6 +21,7 @@ interface MapControllerProps {
   readonly shouldCapture: boolean;
   readonly onMapCaptured: (imageData: string | null, error?: string) => void;
   readonly onErrors: (errors: MapError[]) => void;
+  readonly onFeatureClick?: (properties: GeoJSON.GeoJsonProperties | null) => void;
 }
 
 function MapController({
@@ -36,6 +37,7 @@ function MapController({
   shouldCapture,
   onMapCaptured,
   onErrors,
+  onFeatureClick,
 }: MapControllerProps): React.ReactElement {
   const { mapSources, isLoadingMapData, mapErrors } = useSourcesData(apiService, id ?? '');
   const [allMapSources, setAllMapSources] = useState<MapSource[]>([]);
@@ -160,6 +162,7 @@ function MapController({
         onMapCaptured={onMapCaptured}
         onMapError={handleMapViewError}
         isLoadingMapData={isLoadingMapData || isMapStyleLoading}
+        onFeatureClick={onFeatureClick}
       />
     </>
   );
@@ -169,4 +172,5 @@ export default MapController;
 
 MapController.defaultProps = {
   maxPitch: undefined,
+  onFeatureClick: undefined,
 };

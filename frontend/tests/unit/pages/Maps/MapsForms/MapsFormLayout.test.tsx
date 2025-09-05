@@ -10,7 +10,7 @@ const MockMapsFormVisualization = jest.fn(
     ];
     return (
       <div data-testid="visualization-content">
-        Visualization Content
+        Visualization Content{' '}
         <button type="button" onClick={() => onMapControllerErrors(errorsToPass)}>
           Simulate Error
         </button>
@@ -36,6 +36,8 @@ describe('MapsFormLayout', () => {
       onMapControllerErrors: jest.fn(),
     },
     onVisualizationErrors: jest.fn(),
+    properties: {},
+    onCloseDetailsPanel: jest.fn(),
   };
 
   beforeEach(() => {
@@ -52,6 +54,8 @@ describe('MapsFormLayout', () => {
         VisualizationComponent={defaultProps.VisualizationComponent}
         visualizationProps={defaultProps.visualizationProps}
         onVisualizationErrors={defaultProps.onVisualizationErrors}
+        properties={defaultProps.properties}
+        onCloseDetailsPanel={defaultProps.onCloseDetailsPanel}
       />,
     );
     expect(screen.getByTestId('toolbar-content')).toBeInTheDocument();
@@ -68,6 +72,8 @@ describe('MapsFormLayout', () => {
         VisualizationComponent={defaultProps.VisualizationComponent}
         visualizationProps={defaultProps.visualizationProps}
         onVisualizationErrors={defaultProps.onVisualizationErrors}
+        properties={defaultProps.properties}
+        onCloseDetailsPanel={defaultProps.onCloseDetailsPanel}
       />,
     );
     expect(screen.getByTestId('sidebar-content')).toBeInTheDocument();
@@ -84,6 +90,8 @@ describe('MapsFormLayout', () => {
         VisualizationComponent={defaultProps.VisualizationComponent}
         visualizationProps={defaultProps.visualizationProps}
         onVisualizationErrors={defaultProps.onVisualizationErrors}
+        properties={defaultProps.properties}
+        onCloseDetailsPanel={defaultProps.onCloseDetailsPanel}
       />,
     );
     expect(screen.queryByTestId('sidebar-content')).not.toBeInTheDocument();
@@ -100,6 +108,8 @@ describe('MapsFormLayout', () => {
         VisualizationComponent={defaultProps.VisualizationComponent}
         visualizationProps={defaultProps.visualizationProps}
         onVisualizationErrors={defaultProps.onVisualizationErrors}
+        properties={defaultProps.properties}
+        onCloseDetailsPanel={defaultProps.onCloseDetailsPanel}
       />,
     );
     fireEvent.click(screen.getByRole('button', { name: 'domains.maps.close' }));
@@ -116,6 +126,8 @@ describe('MapsFormLayout', () => {
         VisualizationComponent={defaultProps.VisualizationComponent}
         visualizationProps={defaultProps.visualizationProps}
         onVisualizationErrors={defaultProps.onVisualizationErrors}
+        properties={defaultProps.properties}
+        onCloseDetailsPanel={defaultProps.onCloseDetailsPanel}
       />,
     );
     expect(screen.getByRole('button', { name: 'domains.maps.close' })).toHaveTextContent(
@@ -133,6 +145,8 @@ describe('MapsFormLayout', () => {
         VisualizationComponent={defaultProps.VisualizationComponent}
         visualizationProps={defaultProps.visualizationProps}
         onVisualizationErrors={defaultProps.onVisualizationErrors}
+        properties={defaultProps.properties}
+        onCloseDetailsPanel={defaultProps.onCloseDetailsPanel}
       />,
     );
 

@@ -440,7 +440,7 @@ describe('MapsForm', () => {
     });
 
     // Get the onMapCaptured prop from the mocked MapsFormVisualization
-    const { onMapCaptured } = (MapsFormVisualization as jest.Mock).mock.calls[0][0];
+    const { onMapCaptured } = (MapsFormVisualization as unknown as jest.Mock).mock.calls[0][0];
 
     const testImageData = 'data:image/png;base64,testimage';
 
@@ -481,7 +481,7 @@ describe('MapsForm', () => {
       fireEvent.submit(screen.getByTestId('maps-form'));
     });
 
-    const { onMapCaptured } = (MapsFormVisualization as jest.Mock).mock.calls[0][0];
+    const { onMapCaptured } = (MapsFormVisualization as unknown as jest.Mock).mock.calls[0][0];
 
     const testError = 'Map capture failed';
 

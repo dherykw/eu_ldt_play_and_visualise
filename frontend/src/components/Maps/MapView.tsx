@@ -179,6 +179,11 @@ function MapView({
         ))}
         {orderedLayers.map((layer: LayerWithOrdering) => {
           const { beforeId, beforeKey, ...rest } = layer;
+          const map = mapRef.current?.getMap();
+          if (map?.getLayer(layer.id as string)) {
+            map.removeLayer(layer.id as string);
+          }
+
           // eslint-disable-next-line react/jsx-props-no-spreading
           return <Layer key={rest.id} {...(rest as LayerProps)} />;
         })}

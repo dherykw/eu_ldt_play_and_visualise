@@ -268,6 +268,11 @@
           "layerCannotBeDisplayed": "Layer cannot be displayed",
           "layerKeyExists": "The layer already exists"
         }
+      },
+      "mapDetails": {
+        "title": "Element Details",
+        "key": "Property",
+        "value": "Value"
       }
     }
   },

@@ -5,7 +5,6 @@ import { useTranslation } from 'react-i18next';
 import { MapRef } from 'react-map-gl/maplibre';
 import { useNavigate } from 'react-router-dom';
 import '../../../assets/styles/components.scss';
-import { arrayMove } from '@dnd-kit/sortable';
 import { FormComponentRenderProps } from '../../../components/Forms/FormManager';
 import PVConfirmDelete from '../../../components/Forms/PVConfirmDelete';
 import { LayerConfig, MapError } from '../../../components/Maps/maps.interfaces';
@@ -21,12 +20,14 @@ import {
   MapsModel,
 } from '../../../models/maps.model';
 import { IApiService } from '../../../services/api/IApiService';
+import { sortByBeforeKey, withBeforeKeysFromOrder } from '../../../utils/layerOrder';
 import {
-  editMapLayer,
   deleteMapLayer,
+  editMapLayer,
   prepareLayerForDeletion,
   toggleMapLayerVisibility,
 } from '../../../utils/mapLayerUtils';
+import { getMapLayerData, handleReorderLayers } from '../../../utils/mapUtils';
 import MapsFormLayer from './layers/MapsFormLayer';
 import MapsFormGeneral from './MapsFormGeneral';
 import MapsFormLayout from './MapsFormLayout';
@@ -34,8 +35,6 @@ import MapsFormPlot from './MapsFormPlot';
 import MapsFormToolbar from './MapsFormToolbar';
 import type { MapsFormVisualizationProps } from './MapsFormVisualization';
 import MapsFormVisualization from './MapsFormVisualization';
-import { getMapLayerData } from '../../../utils/mapUtils';
-import { sortByBeforeKey, withBeforeKeysFromOrder } from '../../../utils/layerOrder';
 
 interface MapsFormProps {
   readonly initialData?: Partial<MapsFormData>;
@@ -73,6 +72,12 @@ function MapsForm({
   const { isReadOnly } = useReadOnly();
 
   const navigate = useNavigate();
+
+  const [properties, setProperties] = useState<Record<string, unknown> | undefined>(undefined);
+
+  const handleFeatureClick = (featureProperties: GeoJSON.GeoJsonProperties | null) => {
+    setProperties(featureProperties ?? undefined);
+  };
 
   const { validator, isValidating } = useValidateUnique<MapsModel>({
     apiService,
@@ -122,27 +127,6 @@ function MapsForm({
     name: 'layers',
     keyName: 'rhfId',
   });
-
-  const handleReorderLayers = (activeKey: string, overKey: string | undefined) => {
-    if (!overKey || activeKey === overKey) return;
-
-    const idxByKey = (key: string) =>
-      // eslint-disable-next-line implicit-arrow-linebreak
-      layerFields.findIndex((l) => {
-        const confKey = l.configuration?.key as string | undefined;
-        return confKey === key || l.rhfId === key || l.id === key;
-      });
-
-    const oldIndex = idxByKey(activeKey);
-    const newIndex = idxByKey(overKey);
-    if (oldIndex === -1 || newIndex === -1) return;
-
-    const current = getValues('layers') ?? [];
-    const reordered = arrayMove(current, oldIndex, newIndex);
-
-    const normalized = withBeforeKeysFromOrder(reordered);
-    setValue('layers', normalized, { shouldDirty: true });
-  };
 
   const validateName = async (value: string): Promise<boolean | string> => {
     try {
@@ -378,7 +362,9 @@ function MapsForm({
       showLayerForm={showLayerForm}
       showPlotForm={showPlotForm}
       isReadOnly={isReadOnly}
-      onReorderLayers={handleReorderLayers}
+      onReorderLayers={(activeKey, overKey) =>
+        // eslint-disable-next-line implicit-arrow-linebreak, prettier/prettier
+        handleReorderLayers(activeKey, overKey, layerFields, getValues, setValue)}
     />
   );
 
@@ -402,7 +388,10 @@ function MapsForm({
     onMapCaptured: handleMapCaptured,
     layers: layerFields as unknown[] as LayerConfig[],
     onMapControllerErrors: handleMapControllerErrors,
+    onFeatureClick: handleFeatureClick,
   };
+
+  const handleCloseDetailsPanel = () => setProperties(undefined);
 
   return (
     <Box>
@@ -415,6 +404,9 @@ function MapsForm({
           VisualizationComponent={MapsFormVisualization}
           visualizationProps={visualizationProps}
           onVisualizationErrors={handleMapControllerErrors}
+          properties={properties}
+          onCloseDetailsPanel={handleCloseDetailsPanel}
+          onFeatureClick={handleFeatureClick}
         />
       </form>
       {itemToDelete && (

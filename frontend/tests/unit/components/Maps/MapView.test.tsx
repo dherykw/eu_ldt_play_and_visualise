@@ -27,6 +27,8 @@ const mockMapInstance = {
   getCanvas: jest.fn(() => ({
     toDataURL: jest.fn(() => 'data:image/png;base64,mockImageData'),
   })),
+  getLayer: jest.fn(() => true),
+  removeLayer: jest.fn(),
 };
 
 const mockMapRef = {
@@ -122,6 +124,8 @@ describe('MapView', () => {
     mockMapInstance.isRotating.mockClear();
     mockMapInstance.once.mockClear();
     mockMapInstance.getCanvas().toDataURL.mockClear();
+    mockMapInstance.getLayer.mockClear();
+    mockMapInstance.removeLayer.mockClear();
     mockOnMapCaptured.mockClear();
     mockOnMapError.mockClear();
     mockUseMapCapture.mockClear();

@@ -1,22 +1,22 @@
-import React, { useRef, useEffect, CSSProperties, useState, useMemo } from 'react';
+import * as GeoJSON from 'geojson';
+import React, { CSSProperties, useEffect, useMemo, useRef, useState } from 'react';
 import Map, {
-  Source,
   Layer,
-  NavigationControl,
-  MapRef,
   LayerProps,
+  MapRef,
+  NavigationControl,
+  Source,
   StyleSpecification,
 } from 'react-map-gl/maplibre';
-import * as GeoJSON from 'geojson';
-import {
-  MapInitialViewState,
-  MapSource,
-  MapError,
-  LayerWithOrdering,
-  LayerWithBefore,
-} from './maps.interfaces';
 import useMapCapture from '../../hooks/useMapCapture';
 import { computeTopToBottomOrder } from '../../utils/mapUtils';
+import {
+  LayerWithBefore,
+  LayerWithOrdering,
+  MapError,
+  MapInitialViewState,
+  MapSource,
+} from './maps.interfaces';
 
 export const DEFAULT_MAP_STYLE = 'https://tiles.openfreemap.org/styles/positron';
 
@@ -179,6 +179,11 @@ function MapView({
         ))}
         {orderedLayers.map((layer: LayerWithOrdering) => {
           const { beforeId, beforeKey, ...rest } = layer;
+          const map = mapRef.current?.getMap();
+          if (map?.getLayer(layer.id as string)) {
+            map.removeLayer(layer.id as string);
+          }
+
           // eslint-disable-next-line react/jsx-props-no-spreading
           return <Layer key={rest.id} {...(rest as LayerProps)} />;
         })}

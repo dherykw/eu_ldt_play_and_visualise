@@ -2,6 +2,7 @@ import ArrowBackIosNewIcon from '@mui/icons-material/ArrowBackIosNew';
 import { Box, Button } from '@mui/material';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
+import DetailsPanel from '../../../components/DetailsPanel/DetailsPanel';
 import { MapError } from '../../../components/Maps/maps.interfaces';
 import type { MapsFormVisualizationProps } from './MapsFormVisualization';
 
@@ -13,6 +14,9 @@ interface MapsFormLayoutProps {
   readonly VisualizationComponent: React.ComponentType<MapsFormVisualizationProps>;
   readonly visualizationProps: MapsFormVisualizationProps;
   readonly onVisualizationErrors: (errors: MapError[]) => void;
+  readonly properties: Record<string, unknown> | undefined;
+  readonly onCloseDetailsPanel: () => void;
+  readonly onFeatureClick?: (properties: GeoJSON.GeoJsonProperties | null) => void;
 }
 
 function MapsFormLayout({
@@ -23,6 +27,9 @@ function MapsFormLayout({
   VisualizationComponent,
   visualizationProps,
   onVisualizationErrors,
+  properties,
+  onCloseDetailsPanel,
+  onFeatureClick,
 }: MapsFormLayoutProps): React.ReactElement {
   const { t } = useTranslation();
   const TRANSLATION_PREFIX = 'domains.maps';
@@ -99,11 +106,21 @@ function MapsFormLayout({
             onMapCaptured={visualizationProps.onMapCaptured}
             layers={visualizationProps.layers}
             onMapControllerErrors={onVisualizationErrors}
+            onFeatureClick={onFeatureClick}
           />
         </Box>
       </Box>
+      {properties !== undefined && (
+        <Box>
+          <DetailsPanel properties={properties} onClose={onCloseDetailsPanel} />
+        </Box>
+      )}
     </Box>
   );
 }
+
+MapsFormLayout.defaultProps = {
+  onFeatureClick: undefined,
+};
 
 export default MapsFormLayout;

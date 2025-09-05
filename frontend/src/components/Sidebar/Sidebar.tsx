@@ -8,6 +8,8 @@ import ViewInArOutlinedIcon from '@mui/icons-material/ViewInArOutlined';
 import MyLocationIcon from '@mui/icons-material/MyLocation';
 import FormatListBulletedIcon from '@mui/icons-material/FormatListBulleted';
 import MapOutlinedIcon from '@mui/icons-material/MapOutlined';
+import ScatterPlotOutlinedIcon from '@mui/icons-material/ScatterPlotOutlined';
+import LayersOutlinedIcon from '@mui/icons-material/LayersOutlined';
 import { ACCESS_PERMISSIONS, APP_ROUTES } from '../../config/routes.const';
 import { useActiveSession } from '../../context/ActiveSessionContext';
 
@@ -42,7 +44,21 @@ export const sidebarItems: SidebarItem[] = [
     requiredRoles: [ACCESS_PERMISSIONS.ADMIN],
   },
   {
-    to: APP_ROUTES.MAPS,
+    to: APP_ROUTES.DATALAYERS,
+    translationKey: 'maps.datalayers',
+    icon: LayersOutlinedIcon,
+    testId: 'datalayers_mapsbar_link',
+    requiredRoles: [ACCESS_PERMISSIONS.ADMIN, ACCESS_PERMISSIONS.TECHNICIAN],
+  },
+  {
+    to: APP_ROUTES.PLOTS,
+    translationKey: 'maps.plots',
+    icon: ScatterPlotOutlinedIcon,
+    testId: 'plots_mapsbar_link',
+    requiredRoles: [ACCESS_PERMISSIONS.ADMIN, ACCESS_PERMISSIONS.TECHNICIAN],
+  },
+  {
+    to: APP_ROUTES.MAPS_VISUALISATION,
     translationKey: 'sidebar.maps',
     icon: MapOutlinedIcon,
     testId: 'maps_sidebar_link',

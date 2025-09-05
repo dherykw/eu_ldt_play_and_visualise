@@ -1,6 +1,9 @@
 import { LayerProps } from 'react-map-gl/maplibre';
+import { UseFormGetValues, UseFormSetValue, UseFieldArrayReturn } from 'react-hook-form';
+import { arrayMove } from '@dnd-kit/sortable';
 import { LayerConfig, LayerWithBefore } from '../components/Maps/maps.interfaces';
-import { LayerFormData, MapLayer } from '../models/maps.model';
+import { LayerFormData, MapLayer, MapsFormData } from '../models/maps.model';
+import { withBeforeKeysFromOrder } from './layerOrder';
 
 export const LAYER_TYPES = ['fill', 'line', 'circle', 'symbol']; // 'raster', 'background'];
 export const LAYER_TYPES_WITH_TEXT_FIELD = ['symbol'];
@@ -222,3 +225,30 @@ export function computeTopToBottomOrder(ls: LayerWithBefore[]): string[] {
   const orphans = ls.filter((l) => !inChains.has(l.id)).map((l) => l.id);
   return chains.flat().concat(orphans);
 }
+
+export const handleReorderLayers = (
+  activeKey: string,
+  overKey: string | undefined,
+  layerFields: UseFieldArrayReturn<MapsFormData, 'layers', 'rhfId'>['fields'],
+  getValues: UseFormGetValues<MapsFormData>,
+  setValue: UseFormSetValue<MapsFormData>,
+) => {
+  if (!overKey || activeKey === overKey) return;
+
+  const idxByKey = (key: string) =>
+    // eslint-disable-next-line implicit-arrow-linebreak
+    layerFields.findIndex((l) => {
+      const confKey = l.configuration?.key as string | undefined;
+      return confKey === key || l.rhfId === key || l.id === key;
+    });
+
+  const oldIndex = idxByKey(activeKey);
+  const newIndex = idxByKey(overKey);
+  if (oldIndex === -1 || newIndex === -1) return;
+
+  const current = getValues('layers') ?? [];
+  const reordered = arrayMove(current, oldIndex, newIndex);
+
+  const normalized = withBeforeKeysFromOrder(reordered);
+  setValue('layers', normalized, { shouldDirty: true });
+};

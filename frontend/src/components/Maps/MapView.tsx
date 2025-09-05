@@ -32,6 +32,7 @@ export interface MapViewProps {
   readonly onMapCaptured: (imageData: string | null, error?: string) => void;
   readonly onMapError: (error: MapError) => void;
   readonly isLoadingMapData: boolean;
+  readonly onFeatureClick?: (properties: GeoJSON.GeoJsonProperties | null) => void;
 }
 
 function ZoomLevelIndicator({ currentZoom }: { readonly currentZoom: number }) {
@@ -71,6 +72,7 @@ function MapView({
   onMapCaptured,
   onMapError,
   isLoadingMapData,
+  onFeatureClick,
 }: MapViewProps) {
   const internalMapRef = useRef<MapRef | null>(null);
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
@@ -139,6 +141,21 @@ function MapView({
         onMove={(event) => setZoom(event.viewState.zoom)}
         canvasContextAttributes={{ preserveDrawingBuffer: true }}
         renderWorldCopies={false}
+        interactive
+        interactiveLayerIds={layers.map((m) => m.id).filter(Boolean) as string[]}
+        onMouseEnter={(e) => {
+          if (e.features?.length) {
+            e.target.getCanvas().style.cursor = 'pointer';
+          }
+        }}
+        onMouseLeave={(e) => {
+          e.target.getCanvas().style.cursor = '';
+        }}
+        onClick={(e) => {
+          if (e.features?.length) {
+            onFeatureClick?.(e.features[0].properties);
+          }
+        }}
         onError={(e) => {
           const mapError = {
             type: 'map' as MapError['type'],
@@ -174,6 +191,7 @@ function MapView({
 
 MapView.defaultProps = {
   maxPitch: undefined,
+  onFeatureClick: undefined,
 };
 
 export default MapView;

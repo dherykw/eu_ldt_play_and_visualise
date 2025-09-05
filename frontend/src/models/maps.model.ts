@@ -2,7 +2,7 @@ export interface Configuration {
   [key: string]: string;
 }
 
-export type LayerType = 'circle' | 'line';
+export type LayerType = 'circle' | 'line' | 'fill' | 'symbol' | 'raster' | 'background' | 'custom';
 export type PlotType = 'bar';
 
 export interface LayerPlotsCommon {

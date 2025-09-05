@@ -70,3 +70,6 @@ export interface BaseMapFormProps {
   readonly showPlotForm: boolean;
   readonly isReadOnly: boolean;
 }
+
+export type LayerWithBefore = { id: string; beforeKey?: string };
+export type LayerWithOrdering = LayerProps & { beforeKey?: string };

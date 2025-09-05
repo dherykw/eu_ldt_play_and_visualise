@@ -1,5 +1,5 @@
 import { LayerProps } from 'react-map-gl/maplibre';
-import { LayerConfig } from '../components/Maps/maps.interfaces';
+import { LayerConfig, LayerWithBefore } from '../components/Maps/maps.interfaces';
 import { LayerFormData, MapLayer } from '../models/maps.model';
 
 export const LAYER_TYPES = ['fill', 'line', 'circle', 'symbol']; // 'raster', 'background'];
@@ -191,4 +191,34 @@ export const getMapLayerData = (layerData: LayerFormData): MapLayer => {
   return newLayer;
 };
 
-export default mapLayerConfigToLayerProps;
+export function computeTopToBottomOrder(ls: LayerWithBefore[]): string[] {
+  const tops = ls.filter((l) => !l.beforeKey);
+  const byBefore = new globalThis.Map<string, LayerWithBefore[]>();
+  ls.forEach((l) => {
+    if (l.beforeKey) {
+      const arr = byBefore.get(l.beforeKey) ?? [];
+      arr.push(l);
+      byBefore.set(l.beforeKey, arr);
+    }
+  });
+
+  const chains = tops.map((top) => {
+    const chain: string[] = [top.id];
+    let current = top.id;
+    const seen = new Set<string>([current]);
+    // eslint-disable-next-line no-constant-condition
+    while (true) {
+      const nexts = byBefore.get(current) ?? [];
+      const next = nexts.find((n) => !seen.has(n.id));
+      if (!next) break;
+      chain.push(next.id);
+      seen.add(next.id);
+      current = next.id;
+    }
+    return chain;
+  });
+
+  const inChains = new Set<string>(chains.flat());
+  const orphans = ls.filter((l) => !inChains.has(l.id)).map((l) => l.id);
+  return chains.flat().concat(orphans);
+}

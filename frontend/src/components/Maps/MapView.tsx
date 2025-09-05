@@ -8,8 +8,15 @@ import Map, {
   StyleSpecification,
 } from 'react-map-gl/maplibre';
 import * as GeoJSON from 'geojson';
-import { MapInitialViewState, MapSource, MapError } from './maps.interfaces';
+import {
+  MapInitialViewState,
+  MapSource,
+  MapError,
+  LayerWithOrdering,
+  LayerWithBefore,
+} from './maps.interfaces';
 import useMapCapture from '../../hooks/useMapCapture';
+import { computeTopToBottomOrder } from '../../utils/mapUtils';
 
 export const DEFAULT_MAP_STYLE = 'https://tiles.openfreemap.org/styles/positron';
 
@@ -25,6 +32,7 @@ export interface MapViewProps {
   readonly onMapCaptured: (imageData: string | null, error?: string) => void;
   readonly onMapError: (error: MapError) => void;
   readonly isLoadingMapData: boolean;
+  readonly onFeatureClick?: (properties: GeoJSON.GeoJsonProperties | null) => void;
 }
 
 function ZoomLevelIndicator({ currentZoom }: { readonly currentZoom: number }) {
@@ -48,43 +56,8 @@ function ZoomLevelIndicator({ currentZoom }: { readonly currentZoom: number }) {
   );
 }
 
-type LayerWithOrdering = LayerProps & { beforeKey?: string };
-type LayerWithBefore = { id: string; beforeKey?: string };
-
 function hasStringId(l: Partial<LayerWithOrdering>): l is LayerWithOrdering & { id: string } {
   return typeof l.id === 'string' && l.id.length > 0;
-}
-
-function computeTopToBottomOrder(ls: LayerWithBefore[]): string[] {
-  const tops = ls.filter((l) => !l.beforeKey);
-  const byBefore = new globalThis.Map<string, LayerWithBefore[]>();
-  ls.forEach((l) => {
-    if (l.beforeKey) {
-      const arr = byBefore.get(l.beforeKey) ?? [];
-      arr.push(l);
-      byBefore.set(l.beforeKey, arr);
-    }
-  });
-
-  const chains = tops.map((top) => {
-    const chain: string[] = [top.id];
-    let current = top.id;
-    const seen = new Set<string>([current]);
-    // eslint-disable-next-line no-constant-condition
-    while (true) {
-      const nexts = byBefore.get(current) ?? [];
-      const next = nexts.find((n) => !seen.has(n.id));
-      if (!next) break;
-      chain.push(next.id);
-      seen.add(next.id);
-      current = next.id;
-    }
-    return chain;
-  });
-
-  const inChains = new Set<string>(chains.flat());
-  const orphans = ls.filter((l) => !inChains.has(l.id)).map((l) => l.id);
-  return chains.flat().concat(orphans);
 }
 
 function MapView({
@@ -99,6 +72,7 @@ function MapView({
   onMapCaptured,
   onMapError,
   isLoadingMapData,
+  onFeatureClick,
 }: MapViewProps) {
   const internalMapRef = useRef<MapRef | null>(null);
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
@@ -167,6 +141,21 @@ function MapView({
         onMove={(event) => setZoom(event.viewState.zoom)}
         canvasContextAttributes={{ preserveDrawingBuffer: true }}
         renderWorldCopies={false}
+        interactive
+        interactiveLayerIds={layers.map((m) => m.id).filter(Boolean) as string[]}
+        onMouseEnter={(e) => {
+          if (e.features?.length) {
+            e.target.getCanvas().style.cursor = 'pointer';
+          }
+        }}
+        onMouseLeave={(e) => {
+          e.target.getCanvas().style.cursor = '';
+        }}
+        onClick={(e) => {
+          if (e.features?.length) {
+            onFeatureClick?.(e.features[0].properties);
+          }
+        }}
         onError={(e) => {
           const mapError = {
             type: 'map' as MapError['type'],
@@ -202,6 +191,7 @@ function MapView({
 
 MapView.defaultProps = {
   maxPitch: undefined,
+  onFeatureClick: undefined,
 };
 
 export default MapView;

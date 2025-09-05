@@ -1,9 +1,9 @@
+import { Alert, Box, Typography } from '@mui/material';
 import React, { ReactElement } from 'react';
-import { Box, Typography, Alert } from '@mui/material';
-import PageHeader from '../components/Pages/PageHeader';
-import type { ActionButtonProps } from '../components/Pages/PageHeader';
-import EmptyState from '../components/Pages/NoRecords';
 import PVConfirmDelete from '../components/Forms/PVConfirmDelete';
+import EmptyState from '../components/Pages/NoRecords';
+import type { ActionButtonProps } from '../components/Pages/PageHeader';
+import PageHeader from '../components/Pages/PageHeader';
 import PVSnackbar, { PVSnackbarProps } from '../components/PVSnackbar/PVSnackbar';
 import { IFilter } from '../config/interfaces';
 
@@ -74,6 +74,7 @@ export interface CrudViewProps<TModel, TFormData> {
   };
   readonly t: (key: string) => string;
   readonly activeView: 'list' | 'kanban';
+  readonly showPageHeader?: boolean;
 }
 
 function CrudView<TModel, TFormData>({
@@ -91,6 +92,7 @@ function CrudView<TModel, TFormData>({
   text,
   t,
   activeView,
+  showPageHeader,
 }: CrudViewProps<TModel, TFormData>): ReactElement {
   const { Filters, List, Mutations } = components;
   const showList = uiFlags.showList || uiFlags.showKanbanView;
@@ -98,17 +100,19 @@ function CrudView<TModel, TFormData>({
   return (
     <Box data-testid={`${text.domain}-container`}>
       <article className="main-page-article" data-testid="main-page-article">
-        <PageHeader
-          title={pageTitle}
-          onToggleFilters={handlers.onToggleFilters}
-          showFilterIcon={components.Filters && components.Filters !== undefined && showList}
-          actions={pageActions}
-          onToggleView={
-            uiFlags.showList || uiFlags.showKanbanView ? handlers.onToggleView : undefined
-          }
-          currentView={activeView}
-          data-testid={`${text.domain}-page-header`}
-        />
+        {!showPageHeader && (
+          <PageHeader
+            title={pageTitle}
+            onToggleFilters={handlers.onToggleFilters}
+            showFilterIcon={components.Filters && components.Filters !== undefined && showList}
+            actions={pageActions}
+            onToggleView={
+              uiFlags.showList || uiFlags.showKanbanView ? handlers.onToggleView : undefined
+            }
+            currentView={activeView}
+            data-testid={`${text.domain}-page-header`}
+          />
+        )}
         {activeSnackbars.map((snackbar) => (
           <PVSnackbar key={snackbar.id} severity={snackbar.severity} message={snackbar.message} />
         ))}
@@ -171,5 +175,9 @@ function CrudView<TModel, TFormData>({
     </Box>
   );
 }
+
+CrudView.defaultProps = {
+  showPageHeader: true,
+};
 
 export default CrudView;

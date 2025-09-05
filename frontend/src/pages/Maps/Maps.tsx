@@ -441,6 +441,7 @@ const Maps = function MapsComponent(): ReactElement {
       handlers={crudViewProps.handlers}
       text={crudViewProps.text}
       t={crudViewProps.t}
+      showPageHeader={state.status === CS.FORM_EDIT}
     />
   );
 };

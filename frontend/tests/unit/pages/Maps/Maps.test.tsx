@@ -60,8 +60,6 @@ jest.mock('../../../../src/pages/Maps/MapsList', () => ({
 
 const MAPS_HOME_TITLE = 'domains.maps.home';
 const MAPS_CREATE_TITLE = 'domains.maps.create';
-const MAPS_EDIT_TITLE = 'domains.maps.edit';
-const MAPS_VIEW_TITLE = 'domains.maps.view';
 
 const mockApiService: IApiService = {
   getAll: jest.fn(),
@@ -561,7 +559,7 @@ describe('Maps component', () => {
       expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(MAPS_CREATE_TITLE);
     });
 
-    it('should display "Edit Map" title when status is CS.FORM_EDIT and not read-only', () => {
+    it('should show mutation panel when status is CS.FORM_EDIT and not read-only', () => {
       (getInitialState as jest.Mock).mockReturnValue({
         status: CS.FORM_EDIT,
         items: [],
@@ -572,10 +570,11 @@ describe('Maps component', () => {
       });
       mockIsReadOnly = false;
       renderWithContext(<Maps />);
-      expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(MAPS_EDIT_TITLE);
+      expect(screen.getByTestId('mock-maps-mutations')).toBeInTheDocument();
+      expect(screen.queryByRole('heading', { level: 1 })).not.toBeInTheDocument();
     });
 
-    it('should display "Edit Map" title when status is CS.EDIT_ERROR and not read-only', () => {
+    it('should show page header with edit title when status is CS.EDIT_ERROR and not read-only', () => {
       (getInitialState as jest.Mock).mockReturnValue({
         status: CS.EDIT_ERROR,
         items: [],
@@ -590,10 +589,11 @@ describe('Maps component', () => {
         setIsReadOnly: mockSetIsReadOnly,
       }));
       renderWithContext(<Maps />);
-      expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(MAPS_EDIT_TITLE);
+      expect(screen.getByTestId('mock-maps-mutations')).toBeInTheDocument();
+      expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('domains.maps.edit');
     });
 
-    it('should display "View Map" title when status is CS.FORM_EDIT and is read-only', () => {
+    it('should show mutation panel when status is CS.FORM_EDIT and is read-only', () => {
       (getInitialState as jest.Mock).mockReturnValue({
         status: CS.FORM_EDIT,
         items: [],
@@ -608,10 +608,11 @@ describe('Maps component', () => {
         setIsReadOnly: mockSetIsReadOnly,
       }));
       renderWithContext(<Maps />);
-      expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(MAPS_VIEW_TITLE);
+      expect(screen.getByTestId('mock-maps-mutations')).toBeInTheDocument();
+      expect(screen.queryByRole('heading', { level: 1 })).not.toBeInTheDocument();
     });
 
-    it('should display "View Map" title when status is CS.EDIT_ERROR and is read-only', () => {
+    it('should show page header with view title when status is CS.EDIT_ERROR and is read-only', () => {
       (getInitialState as jest.Mock).mockReturnValue({
         status: CS.EDIT_ERROR,
         items: [],
@@ -626,7 +627,8 @@ describe('Maps component', () => {
         setIsReadOnly: mockSetIsReadOnly,
       }));
       renderWithContext(<Maps />);
-      expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(MAPS_VIEW_TITLE);
+      expect(screen.getByTestId('mock-maps-mutations')).toBeInTheDocument();
+      expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('domains.maps.view');
     });
   });
 });

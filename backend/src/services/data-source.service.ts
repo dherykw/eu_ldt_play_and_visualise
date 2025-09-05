@@ -299,7 +299,7 @@ export async function updateDataSourceService(
 
   if (body.name) {
     const findDataSourceByName = await getDataSourceByNameService(body.name);
-    if (findDataSourceByName) {
+    if (findDataSourceByName && findDataSourceByName.id !== dataSourceId) {
       throw new Error('Data source name already exists');
     }
   }

@@ -1,4 +1,3 @@
-import { arrayMove } from '@dnd-kit/sortable';
 import { Box } from '@mui/material';
 import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { SubmitHandler, useFieldArray, useForm, useWatch } from 'react-hook-form';
@@ -28,7 +27,7 @@ import {
   prepareLayerForDeletion,
   toggleMapLayerVisibility,
 } from '../../../utils/mapLayerUtils';
-import { getMapLayerData } from '../../../utils/mapUtils';
+import { getMapLayerData, handleReorderLayers } from '../../../utils/mapUtils';
 import MapsFormLayer from './layers/MapsFormLayer';
 import MapsFormGeneral from './MapsFormGeneral';
 import MapsFormLayout from './MapsFormLayout';
@@ -128,27 +127,6 @@ function MapsForm({
     name: 'layers',
     keyName: 'rhfId',
   });
-
-  const handleReorderLayers = (activeKey: string, overKey: string | undefined) => {
-    if (!overKey || activeKey === overKey) return;
-
-    const idxByKey = (key: string) =>
-      // eslint-disable-next-line implicit-arrow-linebreak
-      layerFields.findIndex((l) => {
-        const confKey = l.configuration?.key as string | undefined;
-        return confKey === key || l.rhfId === key || l.id === key;
-      });
-
-    const oldIndex = idxByKey(activeKey);
-    const newIndex = idxByKey(overKey);
-    if (oldIndex === -1 || newIndex === -1) return;
-
-    const current = getValues('layers') ?? [];
-    const reordered = arrayMove(current, oldIndex, newIndex);
-
-    const normalized = withBeforeKeysFromOrder(reordered);
-    setValue('layers', normalized, { shouldDirty: true });
-  };
 
   const validateName = async (value: string): Promise<boolean | string> => {
     try {
@@ -384,7 +362,9 @@ function MapsForm({
       showLayerForm={showLayerForm}
       showPlotForm={showPlotForm}
       isReadOnly={isReadOnly}
-      onReorderLayers={handleReorderLayers}
+      onReorderLayers={(activeKey, overKey) =>
+        // eslint-disable-next-line implicit-arrow-linebreak, prettier/prettier
+        handleReorderLayers(activeKey, overKey, layerFields, getValues, setValue)}
     />
   );
 

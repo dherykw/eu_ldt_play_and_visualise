@@ -38,56 +38,58 @@ function MapsFormLayout({
     <Box
       sx={{
         display: 'flex',
-        height: 'calc(100vh - 232px)',
+        height: 'calc(100vh - 184px)',
         width: '100%',
         minWidth: 0,
+        position: 'relative',
       }}
     >
       {isSidebarOpen && (
-        <Box
-          sx={{
-            minWidth: '100px',
-            maxWidth: {
-              xs: '150px',
-              sm: '225px',
-              md: '320px',
-            },
-            overflowY: 'auto',
-            padding: '16px 6px 16px 6px',
-            position: 'relative',
-            backgroundColor: '#ffffffff',
-            marginRight: '8px',
-            '&::-webkit-scrollbar': {
-              width: '7px',
-            },
-            '&::-webkit-scrollbar-track': {
-              background: '#f1f1f1',
-              borderRadius: '6px',
-            },
-            '&::-webkit-scrollbar-thumb': {
-              background: '#c1c1c1',
-              borderRadius: '6px',
-              '&:hover': {
-                background: '#a8a8a8',
-              },
-            },
-          }}
-        >
+        <Box sx={{ display: 'flex', flexDirection: 'column', marginRight: '16px' }}>
           <Box
             sx={{
-              position: 'absolute',
-              top: 8,
-              right: 8,
-              zIndex: 10,
+              display: 'flex',
+              justifyContent: 'flex-end',
             }}
           >
             <Button onClick={onCloseSidebar} startIcon={<ArrowBackIosNewIcon fontSize="small" />}>
               {t(`${TRANSLATION_PREFIX}.close`)}
             </Button>
           </Box>
-          <Box sx={{ paddingTop: '32px' }}>{sidebarContent}</Box>
+          <Box
+            sx={{
+              minWidth: '100px',
+              maxWidth: {
+                xs: '150px',
+                sm: '225px',
+                md: '320px',
+              },
+              overflowY: 'auto',
+              padding: '0px 6px 0px 16px',
+              position: 'relative',
+              backgroundColor: '#ffffffff',
+              '&::-webkit-scrollbar': {
+                width: '7px',
+              },
+              '&::-webkit-scrollbar-track': {
+                background: '#f1f1f1',
+                borderRadius: '6px',
+              },
+              '&::-webkit-scrollbar-thumb': {
+                background: '#c1c1c1',
+                borderRadius: '6px',
+                '&:hover': {
+                  background: '#a8a8a8',
+                },
+              },
+            }}
+          >
+            <Box>{sidebarContent}</Box>
+          </Box>
         </Box>
       )}
+
+      {/* Main content area with toolbar on top and visualization below */}
       <Box
         sx={{
           flexGrow: 1,
@@ -96,25 +98,52 @@ function MapsFormLayout({
           borderRadius: '20px',
         }}
       >
-        <Box>{toolbarContent}</Box>
-        <Box sx={{ height: '100%', padding: '6px' }}>
-          <VisualizationComponent
-            id={visualizationProps.id}
-            mapStyle={visualizationProps.mapStyle}
-            mapRef={visualizationProps.mapRef}
-            shouldCapture={visualizationProps.shouldCapture}
-            onMapCaptured={visualizationProps.onMapCaptured}
-            layers={visualizationProps.layers}
-            onMapControllerErrors={onVisualizationErrors}
-            onFeatureClick={onFeatureClick}
-          />
+        {/* Toolbar section */}
+        <Box
+          sx={{
+            width: '100%',
+            zIndex: 10,
+          }}
+        >
+          {toolbarContent}
+        </Box>
+
+        {/* Visualization && Details section */}
+        <Box
+          sx={{
+            flexGrow: 1,
+            display: 'flex',
+            flexDirection: 'row',
+          }}
+        >
+          <Box
+            sx={{
+              flexGrow: 1,
+              minWidth: 0,
+              height: '100%',
+            }}
+          >
+            <Box sx={{ height: '100%' }}>
+              <VisualizationComponent
+                id={visualizationProps.id}
+                mapStyle={visualizationProps.mapStyle}
+                mapRef={visualizationProps.mapRef}
+                shouldCapture={visualizationProps.shouldCapture}
+                onMapCaptured={visualizationProps.onMapCaptured}
+                layers={visualizationProps.layers}
+                onMapControllerErrors={onVisualizationErrors}
+                onFeatureClick={onFeatureClick}
+              />
+            </Box>
+          </Box>
+
+          {properties !== undefined && (
+            <Box>
+              <DetailsPanel properties={properties} onClose={onCloseDetailsPanel} />
+            </Box>
+          )}
         </Box>
       </Box>
-      {properties !== undefined && (
-        <Box>
-          <DetailsPanel properties={properties} onClose={onCloseDetailsPanel} />
-        </Box>
-      )}
     </Box>
   );
 }

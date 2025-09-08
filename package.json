@@ -25,6 +25,7 @@
     "acceptance:chrome": "npm run acceptance:chrome --workspace=tests",
     "acceptance:firefox": "npm run acceptance:firefox --workspace=tests",
     "acceptance:msedge": "npm run acceptance:msedge --workspace=tests",
+    "api:tests": "npm run api:tests --workspace=tests",
     "performance": "",
     "accesibility": "",
     "i18n:check": "node ./sync-i18n-keys.js",

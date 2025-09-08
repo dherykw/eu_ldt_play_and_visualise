@@ -4,8 +4,7 @@ Feature: [P&V-LAY02] Modify the configuration of a data layer (ID: 12659)
   @TC12648 @TC12649 @TC12650 @TC12651 @TC12652 @technician
   Scenario Outline: P&V-LAY01-<Test> - (AA)  The system successfully creates a new base data layer with valid data
     Given I am logged in as technician
-    And I navigate to "Maps"
-    And I navigate to maps "Data Layers"
+    And I navigate to "Data Layers"
     When I click "New data layer" button
     Then a form to add a new data layer is displayed
     When I fill required fields for data layer:
@@ -25,8 +24,7 @@ Feature: [P&V-LAY02] Modify the configuration of a data layer (ID: 12659)
   @TC12660 @TC12661 @TC12662 @TC12663 @TC12664 @technician
   Scenario Outline: P&V-LAY02-<Test> - The system successfully modified a base data layer with valid data
     Given I am logged in as technician
-    And I navigate to "Maps"
-    And I navigate to maps "Data Layers"
+    And I navigate to "Data Layers"
     And I filter data with "<Test>"
     And I open more "<Test>" in table
     And I click "Edit" menu item
@@ -47,8 +45,7 @@ Feature: [P&V-LAY02] Modify the configuration of a data layer (ID: 12659)
   @TC12665 @technician
   Scenario Outline: P&V-LAY02-FTC06 - The system displays a validation error when attempting to modify a data layer with missing required fields
     Given I am logged in as technician
-    And I navigate to "Maps"
-    And I navigate to maps "Data Layers"
+    And I navigate to "Data Layers"
     And I filter data with "FTC01"
     And I open more "FTC01" in table
     And I click "Edit" menu item
@@ -68,8 +65,7 @@ Feature: [P&V-LAY02] Modify the configuration of a data layer (ID: 12659)
   @TC12667 @technician
   Scenario: P&V-LAY02-FTC08 - The system handles a data source error during the data layer modification process
     Given I am logged in as technician
-    And I navigate to "Maps"
-    And I navigate to maps "Data Layers"
+    And I navigate to "Data Layers"
     And I filter data with "FTC01"
     And I open more "FTC01" in table
     And I click "Edit" menu item
@@ -83,8 +79,7 @@ Feature: [P&V-LAY02] Modify the configuration of a data layer (ID: 12659)
   @TC12656 @technician
   Scenario: P&V-LAY02-FTC09 - The system does not modify a new data layer when the modification is cancelled
     Given I am logged in as technician
-    And I navigate to "Maps"
-    And I navigate to maps "Data Layers"
+    And I navigate to "Data Layers"
     And I filter data with "FTC01"
     And I open more "FTC01" in table
     And I click "Edit" menu item
@@ -97,8 +92,7 @@ Feature: [P&V-LAY02] Modify the configuration of a data layer (ID: 12659)
   @TC12657 @technician
   Scenario: P&V-LAY02-FTC10 - The system displays a validation error when trying to modify a data layer into one that already exists
     Given I am logged in as technician
-    And I navigate to "Maps"
-    And I navigate to maps "Data Layers"
+    And I navigate to "Data Layers"
     And I filter data with "FTC01"
     And I open more "FTC01" in table
     And I click "Edit" menu item

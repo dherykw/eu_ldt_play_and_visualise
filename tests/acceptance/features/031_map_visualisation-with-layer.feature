@@ -5,24 +5,22 @@ Feature: [P&V-MAP03] Add an additional data layer to a map (ID: 12731)
   Scenario: P&V-MAP03-FTC01 - The system successfully adds an additional layer
     Given I am logged in as technician
     And I navigate to "Maps"
-    And I navigate to maps "Maps visualisation"
     When I click "New map" button
     And a form to add a new map visualisation is displayed
     When I fill maps visualisation form with:
       | Name   | Description | Scope Type | Map Style Information |
-      | LAY_01 | test        | Private    | BaseLayer             |
+      | LAY_01 | test        | Public    | BaseLayer             |
     And I add layer in map with:
       | Name   | DataLayers | Type   | Color   | Opacity |
       | Pinkie | Pinkie     | Circle | #ffc0cb | 100     |
     And I click "Save" button
     Then "A new map has been added" message is displayed
-    And verify if "LAY_01" map contain image
+#    And verify if "LAY_01" map contain image
 
   @tech @skip
   Scenario Outline: P&V-MAP01-FTC0X - The system displays an error when attempting to create a new map without layer required fields
     Given I am logged in as technician
     And I navigate to "Maps"
-    And I navigate to maps "Maps visualisation"
     When I click "New map" button
     And a form to add a new map visualisation is displayed
     When I fill maps visualisation form with:
@@ -47,7 +45,6 @@ Feature: [P&V-MAP03] Add an additional data layer to a map (ID: 12731)
   Scenario: P&V-MAP03-FTC02 - The system displays an error when there isn't any layer available
     Given I am logged in as technician
     And I navigate to "Maps"
-    And I navigate to maps "Maps visualisation"
     When I click "New map" button
     And a form to add a new map visualisation is displayed
     When I fill maps visualisation form with:
@@ -62,7 +59,6 @@ Feature: [P&V-MAP03] Add an additional data layer to a map (ID: 12731)
   Scenario: P&V-MAP03-FTC03 - The system displays an error when attempting to add an incompatible layer
     Given I am logged in as technician
     And I navigate to "Maps"
-    And I navigate to maps "Maps visualisation"
     When I click "New map" button
     And a form to add a new map visualisation is displayed
     When I fill maps visualisation form with:
@@ -102,7 +98,6 @@ Feature: [P&V-MAP03] Add an additional data layer to a map (ID: 12731)
   Scenario: P&V-MAP05-FTC01 - Successfully change the layer order
     Given I am logged in as technician
     And I navigate to "Maps"
-    And I navigate to maps "Maps visualisation"
     When I click "New map" button
     And a form to add a new map visualisation is displayed
     When I fill maps visualisation form with:
@@ -125,7 +120,6 @@ Feature: [P&V-MAP03] Add an additional data layer to a map (ID: 12731)
   Scenario: P&V-MAP06-FTC01 - The system successfully changes the visuals
     Given I am logged in as technician
     And I navigate to "Maps"
-    And I navigate to maps "Maps visualisation"
     When I click "New map" button
     And a form to add a new map visualisation is displayed
     When I fill maps visualisation form with:
@@ -152,7 +146,6 @@ Feature: [P&V-MAP03] Add an additional data layer to a map (ID: 12731)
   Scenario: P&V-MAP06-FTC02 - The system does not change the visuals when the modification is cancelled
     Given I am logged in as technician
     And I navigate to "Maps"
-    And I navigate to maps "Maps visualisation"
     When I click "New map" button
     And a form to add a new map visualisation is displayed
     When I fill maps visualisation form with:

@@ -43,6 +43,15 @@ interface MapsFormListItemProps {
 }
 
 export type { ItemType, MapsFormListItemProps };
+export const onDragEndHandler = (
+  event: DragEndEvent,
+  onReorder?: (activeId: string, overId?: string) => void,
+) => {
+  const { active, over } = event;
+  if (active?.id && over?.id && active.id !== over.id) {
+    onReorder?.(String(active.id), String(over.id));
+  }
+};
 
 function MapsFormListItem({
   title,
@@ -66,13 +75,6 @@ function MapsFormListItem({
     useSensor(MouseSensor, { activationConstraint: { distance: 3 } }),
     useSensor(TouchSensor, { activationConstraint: { delay: 150, tolerance: 5 } }),
   );
-
-  const handleDragEnd = (event: DragEndEvent) => {
-    const { active, over } = event;
-    if (active?.id && over?.id && active.id !== over.id) {
-      onReorder?.(String(active.id), String(over.id));
-    }
-  };
 
   const itemIds = items.map((it) => it.configuration.key);
 
@@ -163,7 +165,7 @@ function MapsFormListItem({
             sensors={sensors}
             collisionDetection={closestCenter}
             modifiers={[restrictToVerticalAxis]}
-            onDragEnd={handleDragEnd}
+            onDragEnd={(event) => onDragEndHandler(event, onReorder)}
           >
             <SortableContext items={itemIds} strategy={verticalListSortingStrategy}>
               <Box>

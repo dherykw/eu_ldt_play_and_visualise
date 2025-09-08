@@ -16,7 +16,8 @@ export interface LayerConfiguration extends LayerPlotsCommon {
   type: LayerType | '';
   opacity: number;
   beforeKey: string | null;
-  textField?: string;
+  propField?: string;
+  mapFonts?: string[];
 }
 
 export interface PlotConfiguration extends LayerPlotsCommon {

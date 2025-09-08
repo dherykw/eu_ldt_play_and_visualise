@@ -199,11 +199,17 @@ describe('mapLayerConfigToLayerProps', () => {
       type: 'symbol',
       source: 'symbol-source-id-no-props',
       paint: {
-        'icon-opacity': 1,
+        'text-halo-color': '#FFFFFF',
+        'text-halo-width': 1,
       },
       layout: {
         visibility: 'visible',
+        'text-allow-overlap': false,
+        'text-anchor': 'bottom',
+        'text-offset': [0, -0.3],
+        'text-size': 12,
       },
+      beforeId: undefined,
     };
 
     expect(mapLayerConfigToLayerProps(layerConfig)).toEqual(expectedLayerProps);
@@ -277,7 +283,7 @@ describe('mapLayerConfigToLayerProps', () => {
         textColor: '#FFFFFF',
         visibility: 'true',
         iconImage: 'marker-15',
-        textField: '{name}',
+        propField: '{name}',
       },
     };
 
@@ -286,14 +292,18 @@ describe('mapLayerConfigToLayerProps', () => {
       type: 'symbol',
       source: 'symbol-source-id',
       paint: {
-        'icon-opacity': 0.9,
-        'text-color': '#FFFFFF',
+        'text-halo-color': '#FFFFFF',
+        'text-halo-width': 1,
       },
       layout: {
         visibility: 'visible',
-        'icon-image': 'marker-15',
-        'text-field': '{name}',
+        'text-allow-overlap': false,
+        'text-anchor': 'bottom',
+        'text-field': ['get', '{name}'],
+        'text-offset': [0, -0.3],
+        'text-size': 12,
       },
+      beforeId: undefined,
     };
 
     expect(mapLayerConfigToLayerProps(layerConfig)).toEqual(expectedLayerProps);
@@ -376,7 +386,7 @@ describe('mapLayerConfigToLayerProps', () => {
         textColor: '', // Test empty string textColor
         visibility: 'true',
         iconImage: '', // Test empty string iconImage
-        textField: '', // Test empty string textField
+        propField: '', // Test empty string propField
       },
     };
 
@@ -385,17 +395,23 @@ describe('mapLayerConfigToLayerProps', () => {
       type: 'symbol',
       source: 'symbol-source-id',
       paint: {
-        'icon-opacity': 1, // Expect default opacity
+        'text-halo-color': '#FFFFFF',
+        'text-halo-width': 1,
       },
       layout: {
         visibility: 'visible',
+        'text-allow-overlap': false,
+        'text-anchor': 'bottom',
+        'text-offset': [0, -0.3],
+        'text-size': 12,
       },
+      beforeId: undefined,
     };
 
     expect(mapLayerConfigToLayerProps(layerConfig)).toEqual(expectedLayerProps);
   });
 
-  it('should include text-field in layout for "symbol" layer when textField is provided', () => {
+  it('should include text-field in layout for "symbol" layer when propField is provided', () => {
     const layerConfig: LayerConfig = {
       id: 'symbol-source-id-with-textfield',
       rhfId: 'rhf-symbol-id-with-textfield',
@@ -406,7 +422,7 @@ describe('mapLayerConfigToLayerProps', () => {
         textColor: '#FFFFFF',
         visibility: 'true',
         iconImage: 'marker-15',
-        textField: '{another_field}',
+        propField: '{another_field}',
       },
     };
 
@@ -415,14 +431,18 @@ describe('mapLayerConfigToLayerProps', () => {
       type: 'symbol',
       source: 'symbol-source-id-with-textfield',
       paint: {
-        'icon-opacity': 0.9,
-        'text-color': '#FFFFFF',
+        'text-halo-color': '#FFFFFF',
+        'text-halo-width': 1,
       },
       layout: {
         visibility: 'visible',
-        'icon-image': 'marker-15',
-        'text-field': '{another_field}',
+        'text-allow-overlap': false,
+        'text-anchor': 'bottom',
+        'text-field': ['get', '{another_field}'],
+        'text-offset': [0, -0.3],
+        'text-size': 12,
       },
+      beforeId: undefined,
     };
 
     expect(mapLayerConfigToLayerProps(layerConfig)).toEqual(expectedLayerProps);
@@ -772,7 +792,7 @@ describe('mapLayerConfigToLayerProps', () => {
           textColor: '#FFFFFF',
           visibility: 'true',
           iconImage: 'marker-15',
-          textField: '{name}',
+          propField: '{name}',
           beforeKey: '',
         },
       };
@@ -782,14 +802,18 @@ describe('mapLayerConfigToLayerProps', () => {
         type: 'symbol',
         source: 'symbol-source-id',
         paint: {
-          'icon-opacity': 0.9,
-          'text-color': '#FFFFFF',
+          'text-halo-color': '#FFFFFF',
+          'text-halo-width': 1,
         },
         layout: {
           visibility: 'visible',
-          'icon-image': 'marker-15',
-          'text-field': '{name}',
+          'text-allow-overlap': false,
+          'text-anchor': 'bottom',
+          'text-field': ['get', '{name}'],
+          'text-offset': [0, -0.3],
+          'text-size': 12,
         },
+        beforeId: undefined,
       };
 
       expect(mapLayerConfigToLayerProps(layerConfig)).toEqual(expectedLayerProps);
@@ -806,7 +830,7 @@ describe('mapLayerConfigToLayerProps', () => {
           textColor: '#FFFFFF',
           visibility: 'true',
           iconImage: 'marker-15',
-          textField: '{name}',
+          propField: '{name}',
           beforeKey: '',
         },
       };
@@ -816,14 +840,18 @@ describe('mapLayerConfigToLayerProps', () => {
         type: 'symbol',
         source: 'symbol-source-id',
         paint: {
-          'icon-opacity': 0.9,
-          'text-color': '#FFFFFF',
+          'text-halo-color': '#FFFFFF',
+          'text-halo-width': 1,
         },
         layout: {
           visibility: 'visible',
-          'icon-image': 'marker-15',
-          'text-field': '{name}',
+          'text-allow-overlap': false,
+          'text-anchor': 'bottom',
+          'text-field': ['get', '{name}'],
+          'text-offset': [0, -0.3],
+          'text-size': 12,
         },
+        beforeId: undefined,
       };
 
       expect(mapLayerConfigToLayerProps(layerConfig)).toEqual(expectedLayerProps);
@@ -840,7 +868,7 @@ describe('mapLayerConfigToLayerProps', () => {
           textColor: '#FFFFFF',
           visibility: 'true',
           iconImage: 'marker-15',
-          textField: '{name}',
+          propField: '{name}',
           beforeKey: 'another-symbol-layer-id',
         },
       };
@@ -850,13 +878,16 @@ describe('mapLayerConfigToLayerProps', () => {
         type: 'symbol',
         source: 'symbol-source-id',
         paint: {
-          'icon-opacity': 0.9,
-          'text-color': '#FFFFFF',
+          'text-halo-color': '#FFFFFF',
+          'text-halo-width': 1,
         },
         layout: {
           visibility: 'visible',
-          'icon-image': 'marker-15',
-          'text-field': '{name}',
+          'text-allow-overlap': false,
+          'text-anchor': 'bottom',
+          'text-field': ['get', '{name}'],
+          'text-offset': [0, -0.3],
+          'text-size': 12,
         },
         beforeId: 'another-symbol-layer-id',
       };

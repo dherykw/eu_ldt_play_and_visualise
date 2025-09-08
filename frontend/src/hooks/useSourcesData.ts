@@ -41,7 +41,7 @@ const useSourcesData = (apiService: IApiService, map_id: string): UseSourcesData
         const mapDataResponse = await apiService.request<MapDataResponse>(`maps/${map_id}`, 'get');
         const layersToFetch = mapDataResponse.layers || [];
         const uniqueLayerIdsToFetch = Array.from(new Set(layersToFetch.map((layer) => layer.id)));
-        const existingSourceIds = new Set<string>(); // For future incremental fetching
+        const existingSourceIds = new Set<string>();
 
         const { fetchedSources, errors } = await fetchMissingSources(
           apiService,
@@ -60,11 +60,8 @@ const useSourcesData = (apiService: IApiService, map_id: string): UseSourcesData
           }
         });
 
-        mapDataResponse.layers.forEach((layer) => {
-          const source = fetchedSourceMap.get(layer.id);
-          if (source) {
-            fetchedMapData.push(source);
-          }
+        fetchedSourceMap.forEach((source) => {
+          fetchedMapData.push(source);
         });
 
         currentErrors.push(...errors, ...rejectedSourceReasons);

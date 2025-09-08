@@ -229,7 +229,8 @@
         "color": "Color",
         "opacity": "Opacity",
         "visibility": "Visible",
-        "textField": "Field name"
+        "propField": "Field name",
+        "mapFonts": "Font"
       },
       "placeholders": {
         "name": "Enter the map name",
@@ -241,7 +242,8 @@
         "plots": "Select the plot",
         "dataLayers": "Select the datalayer",
         "type": "Type",
-        "color": "Color"
+        "color": "Color",
+        "mapFonts": "Select font"
       },
       "confirmation": {
         "mapsModified": "The map has been modified. Do you want to save the changes?"
@@ -260,7 +262,7 @@
           "circle": "Circle",
           "line": "Line",
           "fill": "Fill",
-          "symbol": "Symbol",
+          "symbol": "Text",
           "raster": "Raster",
           "background": "Background"
         },

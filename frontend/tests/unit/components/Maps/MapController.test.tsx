@@ -96,6 +96,7 @@ describe('MapController', () => {
           onMapCaptured={jest.fn()}
           layers={[]}
           onErrors={jest.fn()}
+          onMapStyleData={jest.fn()}
         />,
       );
       jest.runAllTimers();
@@ -139,6 +140,7 @@ describe('MapController', () => {
           onMapCaptured={jest.fn()}
           layers={[]}
           onErrors={jest.fn()}
+          onMapStyleData={jest.fn()}
         />,
       );
       jest.runAllTimers();
@@ -186,6 +188,7 @@ describe('MapController', () => {
           onMapCaptured={jest.fn()}
           layers={[]}
           onErrors={jest.fn()}
+          onMapStyleData={jest.fn()}
         />,
       );
       jest.runAllTimers();
@@ -217,6 +220,7 @@ describe('MapController', () => {
           onMapCaptured={jest.fn()}
           layers={[]}
           onErrors={jest.fn()}
+          onMapStyleData={jest.fn()}
         />,
       );
       jest.runAllTimers();
@@ -261,6 +265,7 @@ describe('MapController', () => {
           onMapCaptured={jest.fn()}
           layers={[]}
           onErrors={onErrorsMock}
+          onMapStyleData={jest.fn()}
         />,
       );
       jest.runAllTimers();
@@ -310,6 +315,7 @@ describe('MapController', () => {
           onMapCaptured={jest.fn()}
           layers={testLayers}
           onErrors={jest.fn()}
+          onMapStyleData={jest.fn()}
         />,
       );
       jest.runAllTimers();
@@ -346,6 +352,7 @@ describe('MapController', () => {
           onMapCaptured={jest.fn()}
           layers={[]}
           onErrors={onErrorsMock}
+          onMapStyleData={jest.fn()}
         />,
       );
       jest.runAllTimers();
@@ -386,6 +393,7 @@ describe('MapController', () => {
           onMapCaptured={jest.fn()}
           layers={[]}
           onErrors={onErrorsMock}
+          onMapStyleData={jest.fn()}
         />,
       );
       jest.runAllTimers();
@@ -422,6 +430,7 @@ describe('MapController', () => {
           onMapCaptured={jest.fn()}
           layers={[]}
           onErrors={jest.fn()}
+          onMapStyleData={jest.fn()}
         />,
       );
       jest.runAllTimers();
@@ -453,6 +462,7 @@ describe('MapController', () => {
           onMapCaptured={jest.fn()}
           layers={[]}
           onErrors={jest.fn()}
+          onMapStyleData={jest.fn()}
         />,
       );
       jest.runAllTimers();

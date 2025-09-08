@@ -107,6 +107,7 @@ function MapsFormLayout({
             layers={visualizationProps.layers}
             onMapControllerErrors={onVisualizationErrors}
             onFeatureClick={onFeatureClick}
+            onMapStyleData={visualizationProps.onMapStyleData}
           />
         </Box>
       </Box>

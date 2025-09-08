@@ -4,6 +4,7 @@ import { SubmitHandler, useForm, useWatch } from 'react-hook-form';
 import { MemoryRouter, useNavigate } from 'react-router-dom';
 import { ReadOnlyProvider } from '../../../../../src/context/ReadOnlyContext';
 import { useValidateUnique } from '../../../../../src/hooks/useValidateUnique';
+import { MapStyleInfo } from '../../../../../src/components/Maps/maps.interfaces';
 import { LayerType, MapScope, MapsFormData, PlotType } from '../../../../../src/models/maps.model';
 import MapsForm from '../../../../../src/pages/Maps/MapsForms/MapsForm';
 import MapsFormGeneral from '../../../../../src/pages/Maps/MapsForms/MapsFormGeneral';
@@ -93,6 +94,10 @@ describe('MapsForm', () => {
     getValues: mockGetValues,
   };
 
+  const mockMapStyleInfo: MapStyleInfo = {
+    fonts: [],
+  };
+
   // Helper function to wrap components with providers
   const renderWithProviders = (component: React.ReactElement) =>
     // eslint-disable-next-line prettier/prettier, implicit-arrow-linebreak
@@ -110,7 +115,15 @@ describe('MapsForm', () => {
   });
 
   it('should render with default values when initialData is not provided', () => {
-    renderWithProviders(<MapsForm onSubmit={mockSubmit} onCancel={mockCancel} isLoading={false} />);
+    renderWithProviders(
+      <MapsForm
+        onSubmit={mockSubmit}
+        onCancel={mockCancel}
+        isLoading={false}
+        onMapStyleData={jest.fn()}
+        mapStyleInfo={mockMapStyleInfo}
+      />,
+    );
 
     expect(useForm).toHaveBeenCalledWith({
       mode: 'onBlur',
@@ -169,6 +182,8 @@ describe('MapsForm', () => {
         onSubmit={mockSubmit}
         onCancel={mockCancel}
         isLoading={false}
+        onMapStyleData={jest.fn()}
+        mapStyleInfo={mockMapStyleInfo}
       />,
     );
 
@@ -204,6 +219,8 @@ describe('MapsForm', () => {
         onCancel={mockCancel}
         isLoading={false}
         onChange={mockOnChange}
+        onMapStyleData={jest.fn()}
+        mapStyleInfo={mockMapStyleInfo}
       />,
     );
 
@@ -227,6 +244,8 @@ describe('MapsForm', () => {
         onCancel={mockCancel}
         isLoading={false}
         initialData={{ name: 'initial' }}
+        onMapStyleData={jest.fn()}
+        mapStyleInfo={mockMapStyleInfo}
       />,
     );
 
@@ -241,6 +260,8 @@ describe('MapsForm', () => {
             onCancel={mockCancel}
             isLoading={false}
             initialData={newInitialData}
+            onMapStyleData={jest.fn()}
+            mapStyleInfo={mockMapStyleInfo}
           />
         </ReadOnlyProvider>
       </MemoryRouter>,
@@ -257,7 +278,15 @@ describe('MapsForm', () => {
       return <div data-testid="maps-form-general" />;
     });
 
-    renderWithProviders(<MapsForm onSubmit={mockSubmit} onCancel={mockCancel} isLoading={false} />);
+    renderWithProviders(
+      <MapsForm
+        onSubmit={mockSubmit}
+        onCancel={mockCancel}
+        isLoading={false}
+        onMapStyleData={jest.fn()}
+        mapStyleInfo={mockMapStyleInfo}
+      />,
+    );
 
     const result = await validateNameFn!('existing name');
     expect(mockValidator).toHaveBeenCalledWith('existing name');
@@ -272,7 +301,15 @@ describe('MapsForm', () => {
       return <div data-testid="maps-form-general" />;
     });
 
-    renderWithProviders(<MapsForm onSubmit={mockSubmit} onCancel={mockCancel} isLoading={false} />);
+    renderWithProviders(
+      <MapsForm
+        onSubmit={mockSubmit}
+        onCancel={mockCancel}
+        isLoading={false}
+        onMapStyleData={jest.fn()}
+        mapStyleInfo={mockMapStyleInfo}
+      />,
+    );
 
     const result = await validateNameFn!('any name');
     expect(mockValidator).toHaveBeenCalledWith('any name');
@@ -282,7 +319,15 @@ describe('MapsForm', () => {
   it('should update mapStyle correctly when style_url changes', () => {
     (useWatch as jest.Mock).mockReturnValue('https://example.com/styles/dark');
 
-    renderWithProviders(<MapsForm onSubmit={mockSubmit} onCancel={mockCancel} isLoading={false} />);
+    renderWithProviders(
+      <MapsForm
+        onSubmit={mockSubmit}
+        onCancel={mockCancel}
+        isLoading={false}
+        onMapStyleData={jest.fn()}
+        mapStyleInfo={mockMapStyleInfo}
+      />,
+    );
 
     expect(MapsFormVisualization).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -299,7 +344,15 @@ describe('MapsForm', () => {
       return <div data-testid="maps-form-general" />;
     });
 
-    renderWithProviders(<MapsForm onSubmit={mockSubmit} onCancel={mockCancel} isLoading={false} />);
+    renderWithProviders(
+      <MapsForm
+        onSubmit={mockSubmit}
+        onCancel={mockCancel}
+        isLoading={false}
+        onMapStyleData={jest.fn()}
+        mapStyleInfo={mockMapStyleInfo}
+      />,
+    );
 
     // Initial state: layers and plots are true
     expect(MapsFormGeneral).toHaveBeenCalledWith(
@@ -338,7 +391,15 @@ describe('MapsForm', () => {
       formState: { isSubmitting: true, dirtyFields: {} },
     });
 
-    renderWithProviders(<MapsForm onSubmit={mockSubmit} onCancel={mockCancel} isLoading={false} />);
+    renderWithProviders(
+      <MapsForm
+        onSubmit={mockSubmit}
+        onCancel={mockCancel}
+        isLoading={false}
+        onMapStyleData={jest.fn()}
+        mapStyleInfo={mockMapStyleInfo}
+      />,
+    );
 
     expect(MapsFormToolbar).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -360,6 +421,8 @@ describe('MapsForm', () => {
         onSubmit={mockSubmit}
         onCancel={mockCancel}
         isLoading={false}
+        onMapStyleData={jest.fn()}
+        mapStyleInfo={mockMapStyleInfo}
       />,
     );
 
@@ -377,7 +440,15 @@ describe('MapsForm', () => {
       isValidating: true,
     });
 
-    renderWithProviders(<MapsForm onSubmit={mockSubmit} onCancel={mockCancel} isLoading={false} />);
+    renderWithProviders(
+      <MapsForm
+        onSubmit={mockSubmit}
+        onCancel={mockCancel}
+        isLoading={false}
+        onMapStyleData={jest.fn()}
+        mapStyleInfo={mockMapStyleInfo}
+      />,
+    );
 
     expect(MapsFormToolbar).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -403,6 +474,8 @@ describe('MapsForm', () => {
         onSubmit={mockSubmit}
         onCancel={mockCancel}
         isLoading={false}
+        onMapStyleData={jest.fn()}
+        mapStyleInfo={mockMapStyleInfo}
       />,
     );
 
@@ -432,7 +505,15 @@ describe('MapsForm', () => {
       },
     });
 
-    renderWithProviders(<MapsForm onSubmit={mockSubmit} onCancel={mockCancel} isLoading={false} />);
+    renderWithProviders(
+      <MapsForm
+        onSubmit={mockSubmit}
+        onCancel={mockCancel}
+        isLoading={false}
+        onMapStyleData={jest.fn()}
+        mapStyleInfo={mockMapStyleInfo}
+      />,
+    );
 
     // Simulate form submission to trigger handleActualSubmit and set up the promise
     await act(async () => {
@@ -475,7 +556,15 @@ describe('MapsForm', () => {
       },
     });
 
-    renderWithProviders(<MapsForm onSubmit={mockSubmit} onCancel={mockCancel} isLoading={false} />);
+    renderWithProviders(
+      <MapsForm
+        onSubmit={mockSubmit}
+        onCancel={mockCancel}
+        isLoading={false}
+        onMapStyleData={jest.fn()}
+        mapStyleInfo={mockMapStyleInfo}
+      />,
+    );
 
     await act(async () => {
       fireEvent.submit(screen.getByTestId('maps-form'));
@@ -508,7 +597,15 @@ describe('MapsForm', () => {
       />
     ));
 
-    renderWithProviders(<MapsForm onSubmit={mockSubmit} onCancel={mockCancel} isLoading={false} />);
+    renderWithProviders(
+      <MapsForm
+        onSubmit={mockSubmit}
+        onCancel={mockCancel}
+        isLoading={false}
+        onMapStyleData={jest.fn()}
+        mapStyleInfo={mockMapStyleInfo}
+      />,
+    );
 
     await act(async () => {
       fireEvent.click(screen.getByTestId('maps-form-toolbar-cancel-button'));
@@ -536,7 +633,15 @@ describe('MapsForm', () => {
       return <div data-testid="maps-form-general" />;
     });
 
-    renderWithProviders(<MapsForm onSubmit={mockSubmit} onCancel={mockCancel} isLoading={false} />);
+    renderWithProviders(
+      <MapsForm
+        onSubmit={mockSubmit}
+        onCancel={mockCancel}
+        isLoading={false}
+        onMapStyleData={jest.fn()}
+        mapStyleInfo={mockMapStyleInfo}
+      />,
+    );
 
     await act(async () => {
       onAddLayerFn();
@@ -578,7 +683,15 @@ describe('MapsForm', () => {
       watch: mockWatch,
     });
 
-    renderWithProviders(<MapsForm onSubmit={mockSubmit} onCancel={mockCancel} isLoading={false} />);
+    renderWithProviders(
+      <MapsForm
+        onSubmit={mockSubmit}
+        onCancel={mockCancel}
+        isLoading={false}
+        onMapStyleData={jest.fn()}
+        mapStyleInfo={mockMapStyleInfo}
+      />,
+    );
 
     act(() => {
       capturedWatchCallback!(mockFormData);
@@ -598,7 +711,15 @@ describe('MapsForm', () => {
       />
     ));
 
-    renderWithProviders(<MapsForm onSubmit={mockSubmit} onCancel={mockCancel} isLoading={false} />);
+    renderWithProviders(
+      <MapsForm
+        onSubmit={mockSubmit}
+        onCancel={mockCancel}
+        isLoading={false}
+        onMapStyleData={jest.fn()}
+        mapStyleInfo={mockMapStyleInfo}
+      />,
+    );
 
     // Initial state: sidebar is open (true)
     expect(MapsFormToolbar).toHaveBeenCalledWith(

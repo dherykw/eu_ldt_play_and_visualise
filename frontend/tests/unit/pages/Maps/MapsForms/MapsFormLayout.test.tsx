@@ -34,6 +34,7 @@ describe('MapsFormLayout', () => {
       onMapCaptured: jest.fn(),
       layers: [],
       onMapControllerErrors: jest.fn(),
+      onMapStyleData: jest.fn(),
     },
     onVisualizationErrors: jest.fn(),
     properties: {},

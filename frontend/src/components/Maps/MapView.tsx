@@ -77,6 +77,7 @@ function MapView({
   const internalMapRef = useRef<MapRef | null>(null);
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
   const [zoom, setZoom] = useState(initialViewState.zoom);
+  const [mapLoaded, setMapLoaded] = useState(false);
 
   const { imageUrl, captureMap, error: captureError } = useMapCapture();
 
@@ -93,6 +94,10 @@ function MapView({
       onMapCaptured(imageUrl, captureError ? captureError.message : undefined);
     }
   }, [imageUrl, captureError, onMapCaptured]);
+
+  useEffect(() => {
+    setMapLoaded(false);
+  }, [mapStyleData]);
 
   const orderedLayers = useMemo(() => {
     const simplified: LayerWithBefore[] = (layers as Partial<LayerWithOrdering>[])
@@ -119,7 +124,7 @@ function MapView({
       style={{ ...style, position: 'relative' }}
       data-testid="map-view-container"
     >
-      {isLoadingMapData && (
+      {(isLoadingMapData || !mapLoaded) && (
         <div
           style={{
             position: 'absolute',
@@ -136,9 +141,10 @@ function MapView({
         ref={currentMapRef}
         initialViewState={initialViewState}
         style={{ width: '100%', height: '100%' }}
-        mapStyle={mapStyleData ?? DEFAULT_MAP_STYLE}
+        mapStyle={mapLoaded ? (mapStyleData ?? DEFAULT_MAP_STYLE) : DEFAULT_MAP_STYLE}
         maxPitch={maxPitch}
         onMove={(event) => setZoom(event.viewState.zoom)}
+        onLoad={() => setMapLoaded(true)}
         canvasContextAttributes={{ preserveDrawingBuffer: true }}
         renderWorldCopies={false}
         interactive

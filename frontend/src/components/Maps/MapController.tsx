@@ -25,6 +25,7 @@ interface MapControllerProps {
   readonly MapViewComponent: React.ComponentType<MapViewProps>;
   readonly mapRef: React.RefObject<MapRef | null>;
   readonly shouldCapture: boolean;
+  readonly maxBytesForImage?: number;
   readonly onMapCaptured: (imageData: string | null, error?: string) => void;
   readonly onErrors: (errors: MapError[]) => void;
   readonly onFeatureClick?: (properties: GeoJSON.GeoJsonProperties | null) => void;
@@ -42,6 +43,7 @@ function MapController({
   MapViewComponent,
   mapRef,
   shouldCapture,
+  maxBytesForImage,
   onMapCaptured,
   onErrors,
   onFeatureClick,
@@ -174,6 +176,7 @@ function MapController({
         maxPitch={maxPitch}
         mapRef={mapRef}
         shouldCapture={shouldCapture}
+        maxBytesForImage={maxBytesForImage}
         onMapCaptured={onMapCaptured}
         onMapError={handleMapViewError}
         isLoadingMapData={isLoadingMapData || isMapStyleLoading}
@@ -188,4 +191,5 @@ export default MapController;
 MapController.defaultProps = {
   maxPitch: undefined,
   onFeatureClick: undefined,
+  maxBytesForImage: undefined,
 };

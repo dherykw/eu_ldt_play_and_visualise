@@ -5,21 +5,66 @@ import useMapCapture from '../../../src/hooks/useMapCapture';
 // Mock html2canvas
 jest.mock('html2canvas', () => ({
   __esModule: true,
-  default: jest.fn(() => {
-    const result = {
-      toDataURL: jest.fn(() => 'data:image/png;base64,mocked-image-data'),
-    };
-    return Promise.resolve(result);
-  }),
+  default: jest.fn(
+    () =>
+      // eslint-disable-next-line implicit-arrow-linebreak
+      Promise.resolve({
+        toBlob: (cb: (b: Blob | null) => void) => {
+          cb(new Blob(['fake-bytes'], { type: 'image/jpeg' }));
+        },
+      }),
+    // eslint-disable-next-line function-paren-newline
+  ),
 }));
 
 describe('useMapCapture', () => {
   let mockAttributionDetailsElement: HTMLDetailsElement;
   let mockAttributionInnerElement: HTMLElement;
+  let frSpy: jest.SpyInstance;
 
   beforeEach(() => {
     // Reset mocks before each test
     (html2canvas as jest.Mock).mockClear();
+
+    frSpy = jest.spyOn(window, 'FileReader').mockImplementation((): FileReader => {
+      const mock: FileReader = {
+        readyState: 2,
+        error: null,
+        result: null,
+
+        onload: null,
+        onerror: null,
+        onabort: null,
+        onloadstart: null,
+        onloadend: null,
+        onprogress: null,
+        abort(): void {},
+        readAsArrayBuffer(): void {},
+        readAsBinaryString(): void {},
+        readAsText(): void {},
+
+        readAsDataURL(this: FileReader): void {
+          Object.defineProperty(this, 'result', {
+            value: 'data:image/jpeg;base64,TEST_DATA',
+            configurable: true,
+          });
+
+          const ev = new ProgressEvent('load');
+          this.onload?.(ev as unknown as ProgressEvent<FileReader>);
+        },
+
+        // EventTarget mínimos
+        addEventListener(): void {},
+        removeEventListener(): void {},
+        dispatchEvent(): boolean {
+          return true;
+        },
+        EMPTY: 0,
+        LOADING: 1,
+        DONE: 2,
+      };
+      return mock;
+    });
 
     // Mock document.querySelector for attribution elements
     mockAttributionDetailsElement = {
@@ -61,7 +106,7 @@ describe('useMapCapture', () => {
     const { result } = renderHook(() => useMapCapture());
 
     await act(async () => {
-      await result.current.captureMap(null);
+      await result.current.captureMap(null, 2000000);
     });
 
     expect(result.current.error).toBeInstanceOf(Error);
@@ -76,7 +121,7 @@ describe('useMapCapture', () => {
     const mockElement = document.createElement('div');
 
     await act(async () => {
-      await result.current.captureMap(mockElement);
+      await result.current.captureMap(mockElement, 2000000);
     });
 
     await waitFor(() => {
@@ -84,8 +129,9 @@ describe('useMapCapture', () => {
     });
 
     expect(html2canvas).toHaveBeenCalledWith(mockElement, { useCORS: true, scale: 1 });
-    expect(result.current.imageUrl).toBe('data:image/png;base64,mocked-image-data');
+    expect(result.current.imageUrl).toBe('data:image/jpeg;base64,TEST_DATA');
     expect(result.current.error).toBeNull();
+    expect(frSpy).toHaveBeenCalled();
   });
 
   it('should set isCapturing to true during capture and false after completion', async () => {
@@ -101,7 +147,7 @@ describe('useMapCapture', () => {
     });
 
     act(() => {
-      result.current.captureMap(mockElement);
+      result.current.captureMap(mockElement, 2000000);
     });
 
     expect(result.current.isCapturing).toBe(true);
@@ -125,7 +171,7 @@ describe('useMapCapture', () => {
     (html2canvas as jest.Mock).mockRejectedValueOnce(mockError);
 
     await act(async () => {
-      await result.current.captureMap(mockElement);
+      await result.current.captureMap(mockElement, 2000000);
     });
 
     await waitFor(() => {
@@ -143,7 +189,7 @@ describe('useMapCapture', () => {
     mockAttributionDetailsElement.open = false; // Initial state
 
     await act(async () => {
-      await result.current.captureMap(mockElement);
+      await result.current.captureMap(mockElement, 2000000);
     });
 
     await waitFor(() => {
@@ -161,7 +207,7 @@ describe('useMapCapture', () => {
     mockAttributionInnerElement.style.opacity = '0.5';
 
     await act(async () => {
-      await result.current.captureMap(mockElement);
+      await result.current.captureMap(mockElement, 2000000);
     });
 
     await waitFor(() => {
@@ -184,7 +230,7 @@ describe('useMapCapture', () => {
     mockAttributionInnerElement.style.opacity = '0.8';
 
     await act(async () => {
-      await result.current.captureMap(mockElement);
+      await result.current.captureMap(mockElement, 2000000);
     });
 
     await waitFor(() => {

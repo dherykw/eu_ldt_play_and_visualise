@@ -29,6 +29,7 @@ export interface MapViewProps {
   readonly maxPitch?: number;
   readonly mapRef: React.RefObject<MapRef | null>;
   readonly shouldCapture: boolean;
+  readonly maxBytesForImage?: number;
   readonly onMapCaptured: (imageData: string | null, error?: string) => void;
   readonly onMapError: (error: MapError) => void;
   readonly isLoadingMapData: boolean;
@@ -69,6 +70,7 @@ function MapView({
   maxPitch,
   mapRef,
   shouldCapture,
+  maxBytesForImage,
   onMapCaptured,
   onMapError,
   isLoadingMapData,
@@ -84,9 +86,10 @@ function MapView({
 
   useEffect(() => {
     if (shouldCapture) {
-      captureMap(mapContainerRef.current);
+      const fallback = 2 * 1024 * 1024;
+      captureMap(mapContainerRef.current, maxBytesForImage ?? fallback);
     }
-  }, [shouldCapture, captureMap]);
+  }, [shouldCapture, maxBytesForImage, captureMap]);
 
   useEffect(() => {
     if (imageUrl ?? captureError) {
@@ -197,6 +200,7 @@ function MapView({
 MapView.defaultProps = {
   maxPitch: undefined,
   onFeatureClick: undefined,
+  maxBytesForImage: undefined,
 };
 
 export default MapView;

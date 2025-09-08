@@ -29,12 +29,12 @@ export const createMap = async (
 
     if (
       req.body.map_image &&
-      !req.body.map_image.startsWith('data:image/png;base64')
+      !req.body.map_image.startsWith('data:image/jpeg;base64')
     ) {
       res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
         error: 'Error creating map',
         details:
-          'map_image must be a base64 encoded PNG image (data:image/png;base64)',
+          'map_image must be a base64 encoded JPEG image (data:image/jpeg;base64)',
       });
       return;
     }
@@ -185,13 +185,13 @@ export const updateMap = async (
 
     if (
       req.body.map_image &&
-      !req.body.map_image.startsWith('data:image/png;base64')
+      !req.body.map_image.startsWith('data:image/jpeg;base64')
     ) {
       await t!.rollback();
       return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
         error: 'Error updating map',
         details:
-          'map_image must be a base64 encoded PNG image (data:image/png;base64)',
+          'map_image must be a base64 encoded JPEG image (data:image/jpeg;base64)',
       });
     }
 

@@ -325,12 +325,16 @@ describe('MapView', () => {
         style={mockStyle}
         mapRef={mockMapRef}
         shouldCapture
+        maxBytesForImage={2000000}
         onMapCaptured={mockOnMapCaptured}
         onMapError={mockOnMapError}
         isLoadingMapData={false}
       />,
     );
-    expect(mockUseMapCapture().captureMap).toHaveBeenCalledWith(expect.any(HTMLDivElement));
+    expect(mockUseMapCapture().captureMap).toHaveBeenCalledWith(
+      expect.any(HTMLDivElement),
+      2000000,
+    );
   });
 
   it('should call onMapCaptured with imageUrl when imageUrl is available', () => {

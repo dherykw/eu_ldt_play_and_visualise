@@ -22,7 +22,7 @@ import { MapBody, MapParams, MapScope } from '../../../src/types/map.types';
 import { authProvider } from '../../../src/providers/provider-resolver';
 
 const VALID_MAP_IMAGE_BASE64 =
-  'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=';
+  'data:image/jpeg;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=';
 
 vi.mock('../../../src/services/map.service', () => ({
   createMapService: vi.fn(),
@@ -344,7 +344,7 @@ describe('map.controller', () => {
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Error creating map',
         details:
-          'map_image must be a base64 encoded PNG image (data:image/png;base64)',
+          'map_image must be a base64 encoded JPEG image (data:image/jpeg;base64)',
       });
     });
   });
@@ -928,13 +928,13 @@ describe('map.controller', () => {
         layers: [
           {
             id: 'lay1',
-            configuration: {},
+            configuration: { key: 'key1' },
           },
         ],
         plots: [
           {
             id: 'plot1',
-            configuration: {},
+            configuration: { key: 'key2' },
           },
         ],
       };
@@ -950,14 +950,14 @@ describe('map.controller', () => {
           {
             id: 'lay1',
             name: 'layer1',
-            configuration: {},
+            configuration: { key: 'key1' },
           },
         ],
         plots: [
           {
             id: 'plot1',
             name: 'plot',
-            configuration: {},
+            configuration: { key: 'key2' },
           },
         ],
       };
@@ -993,13 +993,13 @@ describe('map.controller', () => {
         layers: [
           {
             id: 'lay1',
-            configuration: {},
+            configuration: { key: 'key1' },
           },
         ],
         plots: [
           {
             id: 'plot1',
-            configuration: {},
+            configuration: { key: 'key2' },
           },
         ],
       };
@@ -1029,13 +1029,13 @@ describe('map.controller', () => {
         layers: [
           {
             id: 'lay1',
-            configuration: {},
+            configuration: { key: 'key1' },
           },
         ],
         plots: [
           {
             id: 'plot1',
-            configuration: {},
+            configuration: { key: 'key2' },
           },
         ],
       };
@@ -1082,13 +1082,13 @@ describe('map.controller', () => {
         layers: [
           {
             id: 'lay1',
-            configuration: {},
+            configuration: { key: 'key1' },
           },
         ],
         plots: [
           {
             id: 'plot1',
-            configuration: {},
+            configuration: { key: 'key2' },
           },
         ],
       };
@@ -1124,13 +1124,13 @@ describe('map.controller', () => {
         layers: [
           {
             id: 'lay1',
-            configuration: {},
+            configuration: { key: 'key1' },
           },
         ],
         plots: [
           {
             id: 'plot1',
-            configuration: {},
+            configuration: { key: 'key2' },
           },
         ],
       };
@@ -1188,7 +1188,7 @@ describe('map.controller', () => {
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Error updating map',
         details:
-          'map_image must be a base64 encoded PNG image (data:image/png;base64)',
+          'map_image must be a base64 encoded JPEG image (data:image/jpeg;base64)',
       });
     });
 

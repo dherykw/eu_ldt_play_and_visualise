@@ -2,7 +2,6 @@ import axios from 'axios';
 import * as dotenv from 'dotenv';
 import {dirname} from 'path';
 import {fileURLToPath} from 'url';
-import * as fs from "fs";
 // @ts-ignore
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -94,17 +93,12 @@ export async function getToken() {
     };
 
     const keycloakAuth = new KeycloakAuth(config);
-
+    let tokens: any
     try {
-        const tokens = await keycloakAuth.authenticate();
-        console.log('Authentication successful');
-        fs.mkdirSync( `${__dirname}/temp/`, {recursive: true})
-        fs.writeFileSync(`${__dirname}/temp/accessToken.txt`, tokens.access_token);
-        fs.writeFileSync(`${__dirname}/temp/accessToken.json`, JSON.stringify(tokens));
-        // await waitForFile("accessToken.txt");
-
+        tokens = await keycloakAuth.authenticate();
     } catch (error) {
         console.error('Main error:', error);
     }
+    return tokens;
 }
 

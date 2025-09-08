@@ -4,7 +4,6 @@ Feature: [P&V-MAP08] Delete a map (ID: 12747)
   Background:
     Given I am logged in as technician
     And I navigate to "Maps"
-    And I navigate to maps "Maps visualisation"
 
   @precondition
   Scenario: Create Map for deletion

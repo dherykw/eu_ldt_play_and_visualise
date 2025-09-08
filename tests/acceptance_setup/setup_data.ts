@@ -14,12 +14,10 @@ console.log(process.env.API_URL);
 const apiUrl = process.env.API_URL;
 
 
-async function sendData(dataObject: any, endpoint: string) {
-    const accessToken = fs.readFileSync(`${__dirname}/temp/accessToken.txt`, 'utf8');
-
+async function sendData(dataObject: any, endpoint: string, tokens:any) {
     const headers = {
         "Content-Type": "application/json",
-        "Cookie": "access_token=" + accessToken
+        "Cookie": "access_token=" + tokens.access_token
     };
     return await axios.post(
         apiUrl + endpoint,
@@ -28,7 +26,7 @@ async function sendData(dataObject: any, endpoint: string) {
     )
 }
 
-export async function createData(dataName: string) {
+export async function createData(dataName: string, tokens:any) {
     const dataArray = JSON.parse(fs.readFileSync(__dirname + `/${dataName}.json`, 'utf8'));
 
     for (const dataObject of dataArray) {
@@ -42,7 +40,7 @@ export async function createData(dataName: string) {
             dataObject.dataSource = dataSourceToSet.id
             dataObject.scope.municipality = municipalityToSet.id
         }
-        const response = await sendData(dataObject, 'api/' + dataName);
+        const response = await sendData(dataObject, 'api/' + dataName, tokens);
         fs.mkdirSync(__dirname + `/temp/${dataName}`, {recursive: true})
         fs.writeFileSync(__dirname + `/temp/${dataName}/` + dataObject.name + '.json', JSON.stringify(response.data));
         console.log(
@@ -53,7 +51,8 @@ export async function createData(dataName: string) {
 
 export default async function globalSetup() {
     await getToken();
-    await createData('dataSources');
-    await createData('municipalities');
-    await createData('dataLayers');
+    const tokens = await getToken()
+    await createData('dataSources', tokens);
+    await createData('municipalities', tokens);
+    await createData('dataLayers', tokens);
 }

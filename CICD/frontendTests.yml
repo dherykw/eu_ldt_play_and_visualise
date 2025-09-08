@@ -40,6 +40,13 @@ jobs:
           script: |
             BROWSER=$(BROWSER) make acceptance-tests-browser
         displayName: 'Run Tests - $(BROWSER)'
+      - task: Bash@3
+        condition: and(always(), eq(variables['BROWSER'], 'chromium'))
+        inputs:
+          targetType: 'inline'
+          script: |
+            make api-tests
+        displayName: 'Run API Tests'
       - task: PublishTestResults@2
         condition: always()
         inputs:

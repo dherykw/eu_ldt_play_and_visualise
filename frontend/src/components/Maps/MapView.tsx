@@ -144,7 +144,8 @@ function MapView({
         ref={currentMapRef}
         initialViewState={initialViewState}
         style={{ width: '100%', height: '100%' }}
-        mapStyle={mapLoaded ? (mapStyleData ?? DEFAULT_MAP_STYLE) : DEFAULT_MAP_STYLE}
+        mapStyle={mapStyleData ?? DEFAULT_MAP_STYLE}
+        styleDiffing={false}
         maxPitch={maxPitch}
         onMove={(event) => setZoom(event.viewState.zoom)}
         onLoad={() => setMapLoaded(true)}

@@ -25,7 +25,7 @@ describe('mapLayerUtils', () => {
       },
     },
     {
-      id: '2',
+      id: '1',
       configuration: {
         key: 'key2',
         name: 'Layer 2',

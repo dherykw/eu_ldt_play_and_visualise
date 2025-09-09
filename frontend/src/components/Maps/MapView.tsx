@@ -23,6 +23,7 @@ export const DEFAULT_MAP_STYLE = 'https://tiles.openfreemap.org/styles/positron'
 export interface MapViewProps {
   readonly sources: MapSource[];
   readonly layers: LayerProps[];
+  readonly interactiveLayers: string[];
   readonly initialViewState: MapInitialViewState;
   readonly mapStyleData: StyleSpecification | undefined;
   readonly style: CSSProperties;
@@ -64,6 +65,7 @@ function hasStringId(l: Partial<LayerWithOrdering>): l is LayerWithOrdering & { 
 function MapView({
   sources,
   layers,
+  interactiveLayers,
   initialViewState,
   mapStyleData,
   style,
@@ -144,14 +146,15 @@ function MapView({
         ref={currentMapRef}
         initialViewState={initialViewState}
         style={{ width: '100%', height: '100%' }}
-        mapStyle={mapLoaded ? (mapStyleData ?? DEFAULT_MAP_STYLE) : DEFAULT_MAP_STYLE}
+        mapStyle={mapStyleData ?? DEFAULT_MAP_STYLE}
+        styleDiffing={false}
         maxPitch={maxPitch}
         onMove={(event) => setZoom(event.viewState.zoom)}
         onLoad={() => setMapLoaded(true)}
         canvasContextAttributes={{ preserveDrawingBuffer: true }}
         renderWorldCopies={false}
         interactive
-        interactiveLayerIds={layers.map((m) => m.id).filter(Boolean) as string[]}
+        interactiveLayerIds={interactiveLayers}
         onMouseEnter={(e) => {
           if (e.features?.length) {
             e.target.getCanvas().style.cursor = 'pointer';

@@ -26,7 +26,7 @@ export const editMapLayer = (
   layer: MapLayer,
   { layerFields, setEditLayerIndex, resetLayerForm, setShowLayerForm }: EditLayerDependencies,
 ): void => {
-  const index = layerFields.findIndex((l) => l.id === layer.id);
+  const index = layerFields.findIndex((l) => l.configuration.key === layer.configuration.key);
   if (index >= 0) {
     setEditLayerIndex(index);
     resetLayerForm(layer);

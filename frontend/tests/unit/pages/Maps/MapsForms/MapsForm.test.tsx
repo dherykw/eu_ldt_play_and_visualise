@@ -656,6 +656,7 @@ describe('MapsForm', () => {
         color: '',
         opacity: 100,
         visibility: true,
+        interactive: false,
         beforeKey: null,
       },
     });

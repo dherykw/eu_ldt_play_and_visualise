@@ -28,7 +28,7 @@ describe('MapsFormToolbar', () => {
         onShowCancel={defaultProps.onShowCancel}
       />,
     );
-    expect(screen.getByRole('button', { name: 'domains.maps.open' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'domains.maps.setup' })).toBeInTheDocument();
   });
 
   it('should not render the "Open Sidebar" button when isSidebarOpen is true', () => {
@@ -43,7 +43,7 @@ describe('MapsFormToolbar', () => {
         onShowCancel={defaultProps.onShowCancel}
       />,
     );
-    expect(screen.queryByRole('button', { name: 'domains.maps.open' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'domains.maps.setup' })).not.toBeInTheDocument();
   });
 
   it('should call onOpenSidebar when the "Open Sidebar" button is clicked', () => {
@@ -58,7 +58,7 @@ describe('MapsFormToolbar', () => {
         isReadOnly={defaultProps.isReadOnly}
       />,
     );
-    fireEvent.click(screen.getByRole('button', { name: 'domains.maps.open' }));
+    fireEvent.click(screen.getByRole('button', { name: 'domains.maps.setup' }));
     expect(defaultProps.onOpenSidebar).toHaveBeenCalledTimes(1);
   });
 
@@ -162,8 +162,8 @@ describe('MapsFormToolbar', () => {
         isReadOnly={defaultProps.isReadOnly}
       />,
     );
-    expect(screen.getByRole('button', { name: 'domains.maps.open' })).toHaveTextContent(
-      'domains.maps.open',
+    expect(screen.getByRole('button', { name: 'domains.maps.setup' })).toHaveTextContent(
+      'domains.maps.setup',
     );
   });
 });

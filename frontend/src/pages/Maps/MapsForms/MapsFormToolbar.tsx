@@ -39,7 +39,7 @@ function MapsFormToolbar({
     >
       {!isSidebarOpen && (
         <Button onClick={onOpenSidebar} startIcon={<ArrowForwardIosIcon fontSize="small" />}>
-          {t(`${TRANSLATION_PREFIX}.open`)}
+          {t(`${TRANSLATION_PREFIX}.setup`)}
         </Button>
       )}
       <Box sx={{ display: 'flex', justifyContent: 'flex-end', flex: 1 }}>

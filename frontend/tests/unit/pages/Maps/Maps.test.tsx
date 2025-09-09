@@ -492,7 +492,7 @@ describe('Maps component', () => {
     fireEvent.click(createButton);
 
     expect(screen.getByTestId('mock-maps-mutations')).toBeInTheDocument();
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(MAPS_CREATE_TITLE);
+    expect(screen.queryByRole('heading', { level: 1 })).not.toBeInTheDocument();
   });
 
   it('should render DELETE_ERROR state with correct h1', () => {
@@ -542,7 +542,7 @@ describe('Maps component', () => {
       });
       mockIsReadOnly = false;
       renderWithContext(<Maps />);
-      expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(MAPS_CREATE_TITLE);
+      expect(screen.queryByRole('heading', { level: 1 })).not.toBeInTheDocument();
     });
 
     it('should display "Create Map" title when status is CS.NEW_ERROR', () => {

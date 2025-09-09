@@ -231,7 +231,8 @@
         "opacity": "Opacidad",
         "visibility": "Visible",
         "propField": "Nombre del campo",
-        "mapFonts": "Tipo de letra"
+        "mapFonts": "Tipo de letra",
+        "interactive": "Interactivo"
       },
       "placeholders": {
         "name": "Ingrese el nombre del mapa",
@@ -270,7 +271,10 @@
         "errors": {
           "layerCannotBeDisplayed": "La capa no se puede mostrar",
           "layerKeyExists": "La capa ya existe"
-        }
+        },
+        "options": "Opciones",
+        "visibility": "Alternar visibilidad",
+        "zoom": "Acercar a la capa"
       },
       "mapDetails": {
         "title": "Detalles del Elemento",

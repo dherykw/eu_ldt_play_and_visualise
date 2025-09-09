@@ -10,6 +10,7 @@ import { IFilter, IFilterOperator } from '../../../../config/interfaces';
 import { LayerFormData } from '../../../../models/maps.model';
 import { LAYER_TYPES, LAYER_TYPES_WITH_TEXT_FIELD } from '../../../../utils/mapUtils';
 import { MapStyleInfo } from '../../../../components/Maps/maps.interfaces';
+import PVSwitch from '../../../../components/Forms/PVSwitch';
 
 export interface MapsFormLayerProps {
   readonly onCancel: () => void;
@@ -178,6 +179,14 @@ function MapsFormLayer({
             muiProps={{
               InputProps: { className: 'input-style' },
             }}
+          />
+        </Box>
+        <Box sx={{ flex: '1 1 48%', maxWidth: '402px' }}>
+          <PVSwitch
+            name="configuration.interactive"
+            control={control}
+            label={t(`${TRANSLATION_PREFIX}.fields.interactive`)}
+            defVal={false}
           />
         </Box>
         <Box sx={{ flex: '1 1 48%', maxWidth: '402px', gap: '2' }}>

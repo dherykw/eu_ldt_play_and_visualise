@@ -52,6 +52,7 @@ function MapController({
   const { mapSources, isLoadingMapData, mapErrors } = useSourcesData(apiService, id ?? '');
   const [allMapSources, setAllMapSources] = useState<MapSource[]>([]);
   const [currentLayers, setCurrentLayers] = useState<LayerProps[] | undefined>(undefined);
+  const [interactiveLayers, setInteractiveLayers] = useState<string[] | undefined>(undefined);
   const [newSourceErrors, setNewSourceErrors] = useState<MapError[]>([]);
   const [mapViewErrors, setMapViewErrors] = useState<MapError[]>([]);
   const [resolvedMapStyleData, setResolvedMapStyleData] = useState<StyleSpecification | undefined>(
@@ -67,7 +68,11 @@ function MapController({
   useEffect(() => {
     if (layers && layers.length > 0) {
       const layerProps = layers.map((layer) => mapLayerConfigToLayerProps(layer));
+      const interactiveLayerIds = layers
+        .filter((layer) => layer.configuration.interactive === 'true')
+        .map((layer) => layer.configuration.key);
       setCurrentLayers(layerProps);
+      setInteractiveLayers(interactiveLayerIds);
     } else {
       setCurrentLayers([]);
     }
@@ -170,6 +175,7 @@ function MapController({
       <MapViewComponent
         sources={[...mapSources, ...allMapSources]}
         layers={currentLayers ?? []}
+        interactiveLayers={interactiveLayers ?? []}
         initialViewState={initialViewState}
         mapStyleData={resolvedMapStyleData}
         style={style}

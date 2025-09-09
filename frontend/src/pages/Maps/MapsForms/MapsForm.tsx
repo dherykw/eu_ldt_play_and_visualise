@@ -1,3 +1,4 @@
+/* eslint-disable function-paren-newline */
 import { Box } from '@mui/material';
 import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { SubmitHandler, useFieldArray, useForm, useWatch } from 'react-hook-form';
@@ -24,10 +25,13 @@ import { sortByBeforeKey, withBeforeKeysFromOrder } from '../../../utils/layerOr
 import {
   deleteMapLayer,
   editMapLayer,
+  handleActualLayerSubmit,
   prepareLayerForDeletion,
   toggleMapLayerVisibility,
+  validateLayerName,
+  validateLayerKey,
 } from '../../../utils/mapLayerUtils';
-import { getMapLayerData, handleReorderLayers } from '../../../utils/mapUtils';
+import { handleReorderLayers } from '../../../utils/mapUtils';
 import MapsFormLayer from './layers/MapsFormLayer';
 import MapsFormGeneral from './MapsFormGeneral';
 import MapsFormLayout from './MapsFormLayout';
@@ -207,59 +211,6 @@ function MapsForm({
     });
   }, [initialData, reset]);
 
-  const handleActualLayerSubmit: SubmitHandler<LayerFormData> = async (layerData) => {
-    const newLayer: MapLayer = getMapLayerData(layerData);
-
-    const current = getValues('layers') ?? [];
-
-    let next = [...current];
-    if (editLayerIndex !== null) {
-      next[editLayerIndex] = { ...newLayer };
-    } else {
-      next = [newLayer, ...current];
-    }
-
-    const normalized = withBeforeKeysFromOrder(next);
-    setValue('layers', normalized, { shouldDirty: true });
-    resetLayerForm();
-    setShowLayerForm(false);
-    setEditLayerIndex(null);
-  };
-
-  const validateLayerName = (value: string): true | string => {
-    const trimmedValue = value.trim().toLowerCase();
-
-    const trimmedAllOtherNames = layerFields
-      .filter((_, i) => i !== editLayerIndex)
-      .map((l) => l.configuration.name.trim().toLowerCase());
-
-    if (trimmedAllOtherNames.includes(trimmedValue)) {
-      return t('domains.maps.errors.layerNameExists');
-    }
-
-    return true;
-  };
-
-  const validateLayerKey = useCallback(
-    async (id: string, type: string, currentLayerIndex: number | null): Promise<true | string> => {
-      if (!id || !type) {
-        return true;
-      }
-
-      const newKey = `${id}-${type}`;
-      const isDuplicate = layerFields.some(
-        (layer, index) => index !== currentLayerIndex && layer.configuration.key === newKey,
-      );
-
-      if (isDuplicate) {
-        return t('domains.maps.layers.errors.layerKeyExists');
-      }
-
-      return true;
-    },
-    [layerFields, t],
-  );
-
   const getEmptyLayer = (): LayerFormData => ({
     id: '',
     configuration: {
@@ -281,9 +232,19 @@ function MapsForm({
         setEditLayerIndex(null);
       }}
       control={layerControl}
-      onSubmit={handleLayerSubmit(handleActualLayerSubmit)}
-      validateName={validateLayerName}
-      validateKey={(id, type) => validateLayerKey(id, type, editLayerIndex)}
+      onSubmit={handleLayerSubmit((layerData) =>
+        // eslint-disable-next-line implicit-arrow-linebreak
+        handleActualLayerSubmit(layerData, {
+          getValues,
+          setValue,
+          editLayerIndex,
+          resetLayerForm,
+          setShowLayerForm,
+          setEditLayerIndex,
+        }),
+      )}
+      validateName={(value: string) => validateLayerName(value, { layerFields, editLayerIndex, t })}
+      validateKey={(id, type) => validateLayerKey(id, type, editLayerIndex, { layerFields, t })}
       mapStyleInfo={mapStyleInfo}
     />
   ) : null;

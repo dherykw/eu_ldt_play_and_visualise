@@ -201,6 +201,7 @@
       "delete_body_plot": "Êtes-vous sûr de vouloir supprimer ce graphique?",
       "close": "fermer",
       "open": "ouvert",
+      "setup": "configuration",
       "errors": {
         "nameExists": "Le nom de la carte existe déjà",
         "layerNameExists": "Le nom de la couche existe déjà",

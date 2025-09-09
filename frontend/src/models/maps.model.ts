@@ -18,6 +18,7 @@ export interface LayerConfiguration extends LayerPlotsCommon {
   beforeKey: string | null;
   propField?: string;
   mapFonts?: string[];
+  interactive: boolean;
 }
 
 export interface PlotConfiguration extends LayerPlotsCommon {

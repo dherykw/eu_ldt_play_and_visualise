@@ -1,8 +1,8 @@
-import { useEffect, useState, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useActiveSession } from '../context/ActiveSessionContext';
 import { useAppConfigContext } from '../context/AppConfigContext';
-import FetchApiService from '../services/api/FetchApiService';
 import { User } from '../models/user.model';
+import FetchApiService from '../services/api/FetchApiService';
 import { isAuthenticated, redirectToLogin, refreshTokens } from '../services/auth.service';
 
 const useAuth = () => {
@@ -29,6 +29,7 @@ const useAuth = () => {
       }
 
       try {
+        await refreshTokens(apiService);
         const loggedUser = await isAuthenticated(apiService);
         setUser(loggedUser);
         setCurrentUser(loggedUser);
@@ -37,7 +38,7 @@ const useAuth = () => {
           async () => {
             try {
               await refreshTokens(apiService);
-            } catch (e) {
+            } catch {
               setExpiredActiveSession(true);
               if (intervalId) {
                 clearInterval(intervalId);
@@ -46,7 +47,7 @@ const useAuth = () => {
           },
           1000 * 60 * 5, // Refresh tokens every 5 minutes
         );
-      } catch (e) {
+      } catch {
         try {
           await refreshTokens(apiService);
           setUser(await isAuthenticated(apiService));

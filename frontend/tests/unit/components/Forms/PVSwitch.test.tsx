@@ -50,11 +50,11 @@ describe('PVSwitch Component', () => {
 
     await user.click(switchElement);
     expect(switchElement).toBeChecked();
-    expect(getValuesRef && getValuesRef(name)).toBe(true);
+    expect(getValuesRef?.(name)).toBe('true');
 
     await user.click(switchElement);
     expect(switchElement).not.toBeChecked();
-    expect(getValuesRef && getValuesRef(name)).toBe(false);
+    expect(getValuesRef?.(name)).toBe('false');
   });
 
   it('calls onChange prop when the switch is toggled', async () => {
@@ -98,7 +98,7 @@ describe('PVSwitch Component', () => {
 
     const switchElement = screen.getByRole('checkbox', { name: labelText });
     expect(switchElement).toBeChecked();
-    expect(getValuesRef && getValuesRef(name)).toBe(true);
+    expect(getValuesRef?.(name)).toBe(true);
   });
 
   it('disables the switch when disabled prop is true', () => {

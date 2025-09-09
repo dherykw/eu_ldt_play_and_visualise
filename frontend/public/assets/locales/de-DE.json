@@ -231,7 +231,8 @@
         "opacity": "Deckkraft",
         "visibility": "Sichtbar",
         "propField": "Feldname",
-        "mapFonts": "Schriftart"
+        "mapFonts": "Schriftart",
+        "interactive": "Interaktiv"
       },
       "placeholders": {
         "name": "Geben Sie den Kartennamen ein",
@@ -270,7 +271,10 @@
         "errors": {
           "layerCannotBeDisplayed": "Ebene kann nicht angezeigt werden",
           "layerKeyExists": "Die Ebene existiert bereits"
-        }
+        },
+        "options": "Optionen",
+        "visibility": "Sichtbarkeit umschalten",
+        "zoom": "Auf Ebene zoomen"
       },
       "mapDetails": {
         "title": "Elementdetails",

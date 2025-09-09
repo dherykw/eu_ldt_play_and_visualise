@@ -38,6 +38,7 @@ function PVSwitch<TF extends FieldValues, TN extends Path<TF> = Path<TF>>({
   onChange,
 }: Props<TF, TN>): React.ReactElement {
   const { disabled, sx } = muiProps ?? {};
+  const toBool = (v: unknown) => v === true || v === 'true' || v === 1 || v === '1';
 
   return (
     <Controller
@@ -46,12 +47,13 @@ function PVSwitch<TF extends FieldValues, TN extends Path<TF> = Path<TF>>({
       rules={rules}
       defaultValue={defVal}
       render={({ field }) => {
+        const value = toBool(field.value);
         const switchControl = (
           <Switch
             name={field.name}
-            checked={field.value}
+            checked={value}
             onChange={(event) => {
-              field.onChange(event.target.checked);
+              field.onChange(event.target.checked ? 'true' : 'false');
               if (onChange) {
                 onChange(event);
               }

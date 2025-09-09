@@ -43,7 +43,7 @@ Feature: [P&V-VIZ01] Select map to display
       | mapName        |
       | MAP_admin_priv |
     When I click Open on "MAP_admin_pub" map
-    Then I can see "View map" header
+    Then Map is displayed in view mode
 
   @TC12827 @tech
   Scenario: P&V-VIZ01-FTC02 - The system displays an error when map cannot be found or fails to load.
@@ -52,4 +52,13 @@ Feature: [P&V-VIZ01] Select map to display
     And maps are unavailable
     When I click Open on "MAP_admin_pub" map
     Then error message "Error loading the map" appear
+
+
+  @TC12858 @tech
+  Scenario: P&V-VIZ07-FTC01 - The system successfully hides a visible layer.
+    Given I am logged in as technician
+    And I navigate to "Maps"
+    And I click Open on "MAP_admin_pub" map
+    When I click hide on "VIS_Pinkie" layer
+    Then the map visualization should have changed
 

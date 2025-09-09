@@ -10,6 +10,9 @@ export class MapsPage extends CommonPage {
     private moreButtonInMap: (name: string) => Locator;
     private addLayerToMapButton: Locator;
     private mapItemsListLocator: Locator;
+    private visibilityButton: (name: string) => Locator;
+    private mapsFormItems: Locator;
+    private initialMapScreenshot: Buffer | null = null;
 
     constructor(page: Page) {
         super(page);
@@ -21,7 +24,11 @@ export class MapsPage extends CommonPage {
         this.moreButtonInMap = (name: string) => this.mapItemLocator(name).locator("[id^=\"long-button-\"]");
         this.addLayerToMapButton = this.mapVisualisationForm.getByRole('button', {name: 'Add Layer'});
         this.mapItemsListLocator = this.page.getByTestId('maps-form-list-item')
+        this.mapsFormItems = this.page.getByTestId('maps-form-item')
+        this.visibilityButton = (name: string) => this.mapsFormItems.filter({hasText: name}).getByTestId('maps-form-list-item-visibility');
     }
+
+    // maps-form-list-item-visibility
 
     async navigateToMapsSubpage(name: string) {
         await this.mapsSubmenu.getByRole('link', {name}).click();
@@ -174,6 +181,29 @@ export class MapsPage extends CommonPage {
         for (const map of mapList) {
             await this.isMapVisible(map[0], isVisible)
         }
+    }
+
+    async clickVisibilityButton(layerName: string) {
+        await this.visibilityButton(layerName).click();
+    }
+
+
+    async mapDetailsAreVisible() {
+        await expect(this.mapVisualisationForm.getByRole('textbox', {name: 'Name'})).toBeDisabled();
+        await expect(this.mapVisualisationForm.getByRole('textbox', {name: 'Description'})).toBeDisabled();
+    }
+
+    async captureMapScreenshot() {
+        this.initialMapScreenshot = await this.page.getByTestId('map-view-container').screenshot();
+    }
+
+    async verifyMapHasChanged() {
+        if (!this.initialMapScreenshot) {
+            throw new Error('No initial screenshot captured. Call captureMapScreenshot() first.');
+        }
+
+        const currentScreenshot = await this.page.getByTestId('map-view-container').screenshot();
+        expect(Buffer.compare(this.initialMapScreenshot, currentScreenshot)).not.toBe(0);
     }
 
 }

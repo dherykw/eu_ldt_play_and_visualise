@@ -65,3 +65,21 @@ Then(/^I (can|can not) see maps:$/, async ({}, visible: string, visualisationTab
         await mapsPage.mapListVisible(visualisationTable.rows(), false)
     }
 });
+
+When(/^I click (hide|show) on "([^"]*)" layer$/, async ({page}, visibility: string, layerName: string) => {
+    await page.waitForLoadState('load')
+    await page.waitForTimeout(1000)
+    await mapsPage.captureMapScreenshot();
+    await mapsPage.clickVisibilityButton(layerName);
+});
+
+When('the map visualization should have changed', async ({page}) => {
+    await page.waitForLoadState('load')
+    await page.waitForTimeout(1000)
+    await mapsPage.verifyMapHasChanged();
+
+});
+
+Then(/^Map is displayed in view mode$/, async ({},) => {
+    await mapsPage.mapDetailsAreVisible()
+});

@@ -65,7 +65,7 @@ function MapsFormLayout({
                 md: '320px',
               },
               overflowY: 'auto',
-              padding: '0px 6px 0px 16px',
+              padding: '0px 6px 0px 0px',
               position: 'relative',
               backgroundColor: '#ffffffff',
               '&::-webkit-scrollbar': {
@@ -88,8 +88,6 @@ function MapsFormLayout({
           </Box>
         </Box>
       )}
-
-      {/* Main content area with toolbar on top and visualization below */}
       <Box
         sx={{
           flexGrow: 1,
@@ -98,7 +96,6 @@ function MapsFormLayout({
           borderRadius: '20px',
         }}
       >
-        {/* Toolbar section */}
         <Box
           sx={{
             width: '100%',
@@ -107,8 +104,6 @@ function MapsFormLayout({
         >
           {toolbarContent}
         </Box>
-
-        {/* Visualization && Details section */}
         <Box
           sx={{
             flexGrow: 1,

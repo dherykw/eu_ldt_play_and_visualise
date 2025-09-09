@@ -29,12 +29,20 @@ export default function MapGrid<TModel extends MapGridItem>(props: MapGridProps<
   return (
     <Box
       sx={{
-        flexGrow: 1,
-        p: 3,
+        display: 'grid',
+        gridTemplateColumns: {
+          xs: '1fr',
+          sm: 'repeat(2, 1fr)',
+          md: 'repeat(3, 1fr)',
+          lg: 'repeat(3, minmax(300px, 394px))',
+          xl: 'repeat(3, minmax(300px, 394px))',
+        },
+        gap: '32px',
         backgroundColor: '#FFFFFF',
-        display: 'flex',
-        flexWrap: 'wrap',
-        gap: '20px',
+        justifyContent: 'center',
+        maxWidth: 'calc(4 * 394px + 3 * 32px)',
+        margin: '0 auto',
+        marginTop: '16px',
       }}
       data-testid="map-grid-container"
     >
@@ -42,8 +50,9 @@ export default function MapGrid<TModel extends MapGridItem>(props: MapGridProps<
         <Box
           key={item.id}
           sx={{
-            flexBasis: { xs: '100%', sm: 'calc(50% - 12px)', md: 'calc(25% - 16px)' },
             minWidth: '225px',
+            maxWidth: '394px',
+            width: '100%',
           }}
           data-testid={`map-item-${item.name.trim().toLowerCase().replace(/\s+/g, '-')}`}
         >

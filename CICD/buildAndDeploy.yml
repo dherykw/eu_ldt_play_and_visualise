@@ -45,7 +45,7 @@ jobs:
         command: buildAndPush
         repository: eu-ldt-pv-dev
         dockerfile: backend/Dockerfile
-        containerRegistry: EU-LDT-Toolbox-ACR-Shared
+        containerRegistry: EU-LDT-Toolbox-ACR-Shared-INT
         tags: |
           latest
 
@@ -55,7 +55,7 @@ jobs:
         command: buildAndPush
         repository: eu-ldt-pv-dev
         dockerfile: frontend/Dockerfile
-        containerRegistry: EU-LDT-Toolbox-ACR-Shared
+        containerRegistry: EU-LDT-Toolbox-ACR-Shared-INT
         tags: |
           latest
 

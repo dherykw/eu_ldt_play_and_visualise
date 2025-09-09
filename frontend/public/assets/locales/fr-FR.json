@@ -229,7 +229,8 @@
         "color": "Couleur",
         "opacity": "Opacité",
         "visibility": "Visible",
-        "textField": "Nom du champ"
+        "propField": "Nom du champ",
+        "mapFonts": "Type de police"
       },
       "placeholders": {
         "name": "Entrez le nom de la carte",
@@ -241,7 +242,8 @@
         "plots": "Sélectionnez la parcelle",
         "dataLayers": "Sélectionnez les couche de connées",
         "type": "Sélectionnez le type",
-        "color": "Entrez la couleur"
+        "color": "Entrez la couleur",
+        "mapFonts": "Sélectionner le type de police"
       },
       "confirmation": {
         "mapsModified": "La carte a été modifiée. Voulez-vous enregistrer les modifications ?"
@@ -260,7 +262,7 @@
           "circle": "Cercle",
           "line": "Ligne",
           "fill": "Remplir",
-          "symbol": "Symbole",
+          "symbol": "Texte",
           "raster": "Raster",
           "background": "Arrière-plan"
         },

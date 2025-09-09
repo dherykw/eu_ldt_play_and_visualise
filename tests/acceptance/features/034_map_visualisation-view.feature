@@ -6,7 +6,6 @@ Feature: [P&V-VIZ01] Select map to display
   Scenario Outline:
     Given I am logged in as <user>
     And I navigate to "Maps"
-    And I navigate to maps "Maps visualisation"
     When I click "New map" button
     And a form to add a new map visualisation is displayed
     When I fill maps visualisation form with:

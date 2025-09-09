@@ -4,8 +4,14 @@ import { LayerProps, MapRef, StyleSpecification } from 'react-map-gl/maplibre';
 import useNewMapSources from '../../hooks/useNewMapSources';
 import useSourcesData from '../../hooks/useSourcesData';
 import { CustomError, IApiService } from '../../services/api';
-import { mapLayerConfigToLayerProps } from '../../utils/mapUtils';
-import { LayerConfig, MapError, MapInitialViewState, MapSource } from './maps.interfaces';
+import { getMapStyleInfo, mapLayerConfigToLayerProps } from '../../utils/mapUtils';
+import {
+  LayerConfig,
+  MapError,
+  MapInitialViewState,
+  MapSource,
+  MapStyleInfo,
+} from './maps.interfaces';
 import type { MapViewProps } from './MapView';
 
 interface MapControllerProps {
@@ -19,9 +25,11 @@ interface MapControllerProps {
   readonly MapViewComponent: React.ComponentType<MapViewProps>;
   readonly mapRef: React.RefObject<MapRef | null>;
   readonly shouldCapture: boolean;
+  readonly maxBytesForImage?: number;
   readonly onMapCaptured: (imageData: string | null, error?: string) => void;
   readonly onErrors: (errors: MapError[]) => void;
   readonly onFeatureClick?: (properties: GeoJSON.GeoJsonProperties | null) => void;
+  readonly onMapStyleData: (mapStyleInfo: MapStyleInfo) => void;
 }
 
 function MapController({
@@ -35,9 +43,11 @@ function MapController({
   MapViewComponent,
   mapRef,
   shouldCapture,
+  maxBytesForImage,
   onMapCaptured,
   onErrors,
   onFeatureClick,
+  onMapStyleData,
 }: MapControllerProps): React.ReactElement {
   const { mapSources, isLoadingMapData, mapErrors } = useSourcesData(apiService, id ?? '');
   const [allMapSources, setAllMapSources] = useState<MapSource[]>([]);
@@ -109,7 +119,14 @@ function MapController({
     };
 
     fetchStyle();
-  }, [mapStyle, apiService]);
+  }, [mapStyle, apiService, onMapStyleData]);
+
+  useEffect(() => {
+    if (resolvedMapStyleData && onMapStyleData) {
+      const mapStyleInfo = getMapStyleInfo(resolvedMapStyleData);
+      onMapStyleData(mapStyleInfo);
+    }
+  }, [resolvedMapStyleData, onMapStyleData]);
 
   useNewMapSources({
     apiService,
@@ -159,6 +176,7 @@ function MapController({
         maxPitch={maxPitch}
         mapRef={mapRef}
         shouldCapture={shouldCapture}
+        maxBytesForImage={maxBytesForImage}
         onMapCaptured={onMapCaptured}
         onMapError={handleMapViewError}
         isLoadingMapData={isLoadingMapData || isMapStyleLoading}
@@ -173,4 +191,5 @@ export default MapController;
 MapController.defaultProps = {
   maxPitch: undefined,
   onFeatureClick: undefined,
+  maxBytesForImage: undefined,
 };

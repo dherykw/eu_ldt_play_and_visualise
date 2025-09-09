@@ -3,6 +3,10 @@ import { FieldArrayWithId } from 'react-hook-form';
 import { CustomError } from '../../services/api';
 import { MapLayer, MapsFormData } from '../../models/maps.model';
 
+export interface MapStyleInfo {
+  fonts: string[];
+}
+
 export interface SourceConfig {
   id: string;
   type: string;

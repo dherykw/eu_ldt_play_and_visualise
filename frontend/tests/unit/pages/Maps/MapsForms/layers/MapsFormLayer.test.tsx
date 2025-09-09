@@ -7,6 +7,7 @@ import { LayerFormData } from '../../../../../../src/models/maps.model';
 import useList from '../../../../../../src/hooks/useList';
 import { IApiService } from '../../../../../../src/services/api';
 import { ApiServiceContext } from '../../../../../../src/context/ApiServiceContext';
+import { MapStyleInfo } from '../../../../../../src/components/Maps/maps.interfaces';
 
 jest.mock('react-hook-form', () => ({
   ...jest.requireActual('react-hook-form'),
@@ -14,6 +15,10 @@ jest.mock('react-hook-form', () => ({
   useWatch: jest.fn(),
 }));
 jest.mock('../../../../../../src/hooks/useList');
+
+const mockMapStyleInfo: MapStyleInfo = {
+  fonts: ['Open Sans', 'Roboto'],
+};
 
 jest.mock('../../../../../../src/components/Forms/PVTextField', () => ({
   __esModule: true,
@@ -171,6 +176,7 @@ describe('MapsFormLayer Component', () => {
           onSubmit={mockOnSubmit}
           validateName={mockValidateName}
           validateKey={mockValidateKey}
+          mapStyleInfo={mockMapStyleInfo}
         />
       </ApiServiceContext.Provider>,
     );
@@ -179,6 +185,9 @@ describe('MapsFormLayer Component', () => {
     expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.type`)).toBeInTheDocument();
     expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.color`)).toBeInTheDocument();
     expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.dataLayers`)).toBeInTheDocument();
+    expect(
+      screen.queryByLabelText(`${TRANSLATION_PREFIX}.fields.mapFonts`),
+    ).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'common.ok' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'common.cancel' })).toBeInTheDocument();
   });
@@ -192,6 +201,7 @@ describe('MapsFormLayer Component', () => {
           onSubmit={mockOnSubmit}
           validateName={mockValidateName}
           validateKey={mockValidateKey}
+          mapStyleInfo={mockMapStyleInfo}
         />
       </ApiServiceContext.Provider>,
     );
@@ -210,6 +220,7 @@ describe('MapsFormLayer Component', () => {
           onSubmit={mockOnSubmit}
           validateName={mockValidateName}
           validateKey={mockValidateKey}
+          mapStyleInfo={mockMapStyleInfo}
         />
       </ApiServiceContext.Provider>,
     );
@@ -247,6 +258,7 @@ describe('MapsFormLayer Component', () => {
           onSubmit={mockOnSubmit}
           validateName={mockValidateName}
           validateKey={mockValidateKey}
+          mapStyleInfo={mockMapStyleInfo}
         />
       </ApiServiceContext.Provider>,
     );
@@ -259,7 +271,7 @@ describe('MapsFormLayer Component', () => {
     });
   });
 
-  it('should show configuration.textField when layer type is symbol', () => {
+  it('should show configuration.propField when layer type is symbol', () => {
     mockWatch.mockReturnValue('symbol'); // Simulate layer type being 'symbol'
     render(
       <ApiServiceContext.Provider value={mockApiService}>
@@ -269,13 +281,15 @@ describe('MapsFormLayer Component', () => {
           onSubmit={mockOnSubmit}
           validateName={mockValidateName}
           validateKey={mockValidateKey}
+          mapStyleInfo={mockMapStyleInfo}
         />
       </ApiServiceContext.Provider>,
     );
-    expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.textField`)).toBeInTheDocument();
+    expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.propField`)).toBeInTheDocument();
+    expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.mapFonts`)).toBeInTheDocument();
   });
 
-  it('should hide configuration.textField when layer type is not in LAYER_TYPES_WITH_TEXT_FIELD', () => {
+  it('should hide configuration.propField and configuration.mapFonts when layer type is not in LAYER_TYPES_WITH_TEXT_FIELD', () => {
     mockWatch.mockReturnValue('circle'); // Simulate layer type being 'circle'
     render(
       <ApiServiceContext.Provider value={mockApiService}>
@@ -285,11 +299,15 @@ describe('MapsFormLayer Component', () => {
           onSubmit={mockOnSubmit}
           validateName={mockValidateName}
           validateKey={mockValidateKey}
+          mapStyleInfo={mockMapStyleInfo}
         />
       </ApiServiceContext.Provider>,
     );
     expect(
-      screen.queryByLabelText(`${TRANSLATION_PREFIX}.fields.textField`),
+      screen.queryByLabelText(`${TRANSLATION_PREFIX}.fields.propField`),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByLabelText(`${TRANSLATION_PREFIX}.fields.mapFonts`),
     ).not.toBeInTheDocument();
   });
 });

@@ -229,7 +229,8 @@
         "color": "Farbe",
         "opacity": "Deckkraft",
         "visibility": "Sichtbar",
-        "textField": "Feldname"
+        "propField": "Feldname",
+        "mapFonts": "Schriftart"
       },
       "placeholders": {
         "name": "Geben Sie den Kartennamen ein",
@@ -241,7 +242,8 @@
         "plots": "Wählen Sie die Parzelle",
         "dataLayers": "Wählen Sie die Datenschicht",
         "type": "Wählen Sie den Typ",
-        "color": "Geben Sie die Farbe ein"
+        "color": "Geben Sie die Farbe ein",
+        "mapFonts": "Schriftart auswählen"
       },
       "confirmation": {
         "mapsModified": "Die Karte wurde geändert. Möchten Sie die Änderungen speichern?"
@@ -260,7 +262,7 @@
           "circle": "Kreis",
           "line": "Linie",
           "fill": "Füllung",
-          "symbol": "Symbol",
+          "symbol": "Text",
           "raster": "Raster",
           "background": "Hintergrund"
         },

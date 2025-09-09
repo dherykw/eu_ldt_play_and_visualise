@@ -9,8 +9,9 @@ import { MAX_LENGTH_FIELDS } from '../../../../config/config.const';
 import { IFilter, IFilterOperator } from '../../../../config/interfaces';
 import { LayerFormData } from '../../../../models/maps.model';
 import { LAYER_TYPES, LAYER_TYPES_WITH_TEXT_FIELD } from '../../../../utils/mapUtils';
+import { MapStyleInfo } from '../../../../components/Maps/maps.interfaces';
 
-interface MapsFormLayerProps {
+export interface MapsFormLayerProps {
   readonly onCancel: () => void;
   readonly control: Control<LayerFormData>;
   readonly onSubmit: () => void;
@@ -20,6 +21,7 @@ interface MapsFormLayerProps {
     type: string,
     currentLayerIndex: number | null,
   ) => Promise<true | string>;
+  readonly mapStyleInfo: MapStyleInfo;
 }
 
 function MapsFormLayer({
@@ -28,6 +30,7 @@ function MapsFormLayer({
   onSubmit,
   validateName,
   validateKey,
+  mapStyleInfo,
 }: MapsFormLayerProps): React.ReactElement {
   const { t } = useTranslation();
   const TRANSLATION_PREFIX = 'domains.maps';
@@ -108,11 +111,11 @@ function MapsFormLayer({
           />
         </Box>
         {LAYER_TYPES_WITH_TEXT_FIELD.includes(watchedLayerType) && (
-          <Box sx={{ flex: '1 1 48%', maxWidth: '402px' }}>
+          <Box sx={{ flex: '1 1 48%', maxWidth: '402px', gap: 2 }}>
             <PVTextField
-              name="configuration.textField"
+              name="configuration.propField"
               control={control}
-              label={t(`${TRANSLATION_PREFIX}.fields.textField`)}
+              label={t(`${TRANSLATION_PREFIX}.fields.propField`)}
               rules={{
                 required: t('common.required_field'),
                 maxLength: {
@@ -124,7 +127,22 @@ function MapsFormLayer({
                 InputProps: {
                   className: 'input-style',
                   inputProps: { maxLength: MAX_LENGTH_FIELDS.MEDIUM + 1 },
+                  sx: { marginBottom: '16px' },
                 },
+              }}
+            />
+            <PVSelect
+              name="configuration.mapFonts"
+              control={control}
+              label={t(`${TRANSLATION_PREFIX}.fields.mapFonts`)}
+              options={mapStyleInfo.fonts.map((font) => ({ label: font, value: font }))}
+              rules={{
+                required: t('common.required_field'),
+              }}
+              textFieldProps={{
+                fullWidth: true,
+                InputProps: { className: 'input-style' },
+                placeholder: t(`${TRANSLATION_PREFIX}.placeholders.mapFonts`),
               }}
             />
           </Box>

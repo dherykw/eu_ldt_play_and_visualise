@@ -162,7 +162,8 @@ describe('getMapLayerData', () => {
         key: 'symbol-layer-id-symbol',
         name: 'Symbol Layer',
         color: '#FF00FF',
-        textField: '{property_name}',
+        propField: '{property_name}',
+        mapFonts: ['Open Sans Regular'],
         beforeKey: 'another-layer',
       },
     };
@@ -176,7 +177,8 @@ describe('getMapLayerData', () => {
         key: 'symbol-layer-id-symbol',
         name: 'Symbol Layer',
         color: '#FF00FF',
-        textField: '{property_name}',
+        propField: '{property_name}',
+        mapFonts: ['Open Sans Regular'],
         beforeKey: 'another-layer',
       },
     };
@@ -184,7 +186,7 @@ describe('getMapLayerData', () => {
     expect(getMapLayerData(layerData)).toEqual(expectedMapLayer);
   });
 
-  it('should not return textField for a "circle" type even if provided', () => {
+  it('should not return propField for a "circle" type even if provided', () => {
     const layerData: LayerFormData = {
       id: 'circle-layer-id-with-textfield',
       configuration: {
@@ -194,7 +196,8 @@ describe('getMapLayerData', () => {
         key: 'circle-layer-id-with-textfield-circle',
         name: 'Circle Layer With TextField',
         color: '#FF00FF',
-        textField: '{property_name}',
+        propField: '{property_name}',
+        mapFonts: ['Open Sans Regular'],
         beforeKey: 'another-layer',
       },
     };

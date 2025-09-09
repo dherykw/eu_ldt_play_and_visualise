@@ -229,7 +229,8 @@
         "color": "Color",
         "opacity": "Opacidad",
         "visibility": "Visible",
-        "textField": "Nombre del campo"
+        "propField": "Nombre del campo",
+        "mapFonts": "Tipo de letra"
       },
       "placeholders": {
         "name": "Ingrese el nombre del mapa",
@@ -241,7 +242,8 @@
         "plots": "Seleccione la parcela",
         "dataLayers": "Seleccione la capa de dato",
         "type": "Seleccione el tipo",
-        "color": "Ingrese el color"
+        "color": "Ingrese el color",
+        "mapFonts": "Seleccione tipo de letra"
       },
       "confirmation": {
         "mapsModified": "El mapa ha sido modificado. ¿Desea guardar los cambios?"
@@ -260,7 +262,7 @@
           "circle": "Círculo",
           "line": "Línea",
           "fill": "Relleno",
-          "symbol": "Símbolo",
+          "symbol": "Texto",
           "raster": "Raster",
           "background": "Fondo"
         },

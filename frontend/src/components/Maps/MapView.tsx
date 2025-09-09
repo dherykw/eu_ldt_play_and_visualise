@@ -29,6 +29,7 @@ export interface MapViewProps {
   readonly maxPitch?: number;
   readonly mapRef: React.RefObject<MapRef | null>;
   readonly shouldCapture: boolean;
+  readonly maxBytesForImage?: number;
   readonly onMapCaptured: (imageData: string | null, error?: string) => void;
   readonly onMapError: (error: MapError) => void;
   readonly isLoadingMapData: boolean;
@@ -69,6 +70,7 @@ function MapView({
   maxPitch,
   mapRef,
   shouldCapture,
+  maxBytesForImage,
   onMapCaptured,
   onMapError,
   isLoadingMapData,
@@ -77,6 +79,7 @@ function MapView({
   const internalMapRef = useRef<MapRef | null>(null);
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
   const [zoom, setZoom] = useState(initialViewState.zoom);
+  const [mapLoaded, setMapLoaded] = useState(false);
 
   const { imageUrl, captureMap, error: captureError } = useMapCapture();
 
@@ -84,15 +87,20 @@ function MapView({
 
   useEffect(() => {
     if (shouldCapture) {
-      captureMap(mapContainerRef.current);
+      const fallback = 2 * 1024 * 1024;
+      captureMap(mapContainerRef.current, maxBytesForImage ?? fallback);
     }
-  }, [shouldCapture, captureMap]);
+  }, [shouldCapture, maxBytesForImage, captureMap]);
 
   useEffect(() => {
     if (imageUrl ?? captureError) {
       onMapCaptured(imageUrl, captureError ? captureError.message : undefined);
     }
   }, [imageUrl, captureError, onMapCaptured]);
+
+  useEffect(() => {
+    setMapLoaded(false);
+  }, [mapStyleData]);
 
   const orderedLayers = useMemo(() => {
     const simplified: LayerWithBefore[] = (layers as Partial<LayerWithOrdering>[])
@@ -119,7 +127,7 @@ function MapView({
       style={{ ...style, position: 'relative' }}
       data-testid="map-view-container"
     >
-      {isLoadingMapData && (
+      {(isLoadingMapData || !mapLoaded) && (
         <div
           style={{
             position: 'absolute',
@@ -136,9 +144,10 @@ function MapView({
         ref={currentMapRef}
         initialViewState={initialViewState}
         style={{ width: '100%', height: '100%' }}
-        mapStyle={mapStyleData ?? DEFAULT_MAP_STYLE}
+        mapStyle={mapLoaded ? (mapStyleData ?? DEFAULT_MAP_STYLE) : DEFAULT_MAP_STYLE}
         maxPitch={maxPitch}
         onMove={(event) => setZoom(event.viewState.zoom)}
+        onLoad={() => setMapLoaded(true)}
         canvasContextAttributes={{ preserveDrawingBuffer: true }}
         renderWorldCopies={false}
         interactive
@@ -197,6 +206,7 @@ function MapView({
 MapView.defaultProps = {
   maxPitch: undefined,
   onFeatureClick: undefined,
+  maxBytesForImage: undefined,
 };
 
 export default MapView;

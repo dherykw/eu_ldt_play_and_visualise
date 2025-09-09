@@ -1,7 +1,7 @@
-import { LayerProps } from 'react-map-gl/maplibre';
+import { LayerProps, StyleSpecification } from 'react-map-gl/maplibre';
 import { UseFormGetValues, UseFormSetValue, UseFieldArrayReturn } from 'react-hook-form';
 import { arrayMove } from '@dnd-kit/sortable';
-import { LayerConfig, LayerWithBefore } from '../components/Maps/maps.interfaces';
+import { LayerConfig, LayerWithBefore, MapStyleInfo } from '../components/Maps/maps.interfaces';
 import { LayerFormData, MapLayer, MapsFormData } from '../models/maps.model';
 import { withBeforeKeysFromOrder } from './layerOrder';
 
@@ -84,13 +84,18 @@ export const mapSymbolLayerProps = (layer: LayerConfig): LayerProps => {
     type: 'symbol',
     source: layer.id,
     paint: {
-      'icon-opacity': getOpacity(configuration.opacity),
-      ...(configuration.textColor && { 'text-color': configuration.textColor }),
+      'text-halo-color': '#FFFFFF',
+      'text-halo-width': 1,
+      ...(configuration.color && { 'text-color': configuration.color }),
     },
     layout: {
       visibility: getLayerVisibility(String(configuration.visibility)),
-      ...(configuration.iconImage && { 'icon-image': configuration.iconImage }),
-      ...(configuration.textField && { 'text-field': configuration.textField }),
+      'text-size': 12,
+      ...(configuration.mapFonts && { 'text-font': [configuration.mapFonts] }),
+      'text-allow-overlap': false,
+      'text-anchor': 'bottom',
+      'text-offset': [0, -0.3],
+      ...(configuration.propField && { 'text-field': ['get', configuration.propField] }),
     },
     beforeId: getBeforeId(layer.configuration.beforeKey),
   };
@@ -180,7 +185,8 @@ export const getMapLayerData = (layerData: LayerFormData): MapLayer => {
   const newConfiguration = { ...layerData.configuration };
 
   if (!LAYER_TYPES_WITH_TEXT_FIELD.includes(layerData.configuration.type)) {
-    delete newConfiguration.textField;
+    delete newConfiguration.propField;
+    delete newConfiguration.mapFonts;
   }
 
   const newLayer: MapLayer = {
@@ -251,4 +257,21 @@ export const handleReorderLayers = (
 
   const normalized = withBeforeKeysFromOrder(reordered);
   setValue('layers', normalized, { shouldDirty: true });
+};
+
+export const getMapStyleInfo = (mapStyle: StyleSpecification): MapStyleInfo => {
+  const fonts = new Set<string>();
+
+  mapStyle.layers.forEach((layer) => {
+    if ('layout' in layer && layer.layout && 'text-font' in layer.layout) {
+      const textFont = layer.layout['text-font'];
+      if (Array.isArray(textFont)) {
+        textFont.forEach((font) => fonts.add(font as string));
+      } else if (typeof textFont === 'string') {
+        fonts.add(textFont);
+      }
+    }
+  });
+
+  return { fonts: Array.from(fonts) };
 };

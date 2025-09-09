@@ -144,7 +144,7 @@ export class MapsPage extends CommonPage {
     }
 
     async visualCheckMapImage(name: string,) {
-        await this.page.waitForTimeout(1000);
+        await this.page.waitForTimeout(2000);
         await this.page.screenshot()
         await expect(this.page.getByRole('img', {
             name: "Map for " + name,

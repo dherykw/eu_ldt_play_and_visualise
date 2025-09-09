@@ -1,12 +1,12 @@
 import Box from '@mui/material/Box';
 import 'maplibre-gl/dist/maplibre-gl.css';
-import React, { useMemo } from 'react';
 import { MapRef } from 'react-map-gl/maplibre';
 import MapController from '../../../components/Maps/MapController';
 import type {
   LayerConfig,
   MapError,
   MapInitialViewState,
+  MapStyleInfo,
 } from '../../../components/Maps/maps.interfaces';
 import MapView from '../../../components/Maps/MapView';
 import { useApiService } from '../../../context/ApiServiceContext';
@@ -16,10 +16,12 @@ export interface MapsFormVisualizationProps {
   readonly mapStyle: string | undefined;
   readonly mapRef: React.RefObject<MapRef | null>;
   readonly shouldCapture: boolean;
+  readonly maxBytesForImage?: number;
   readonly onMapCaptured: (imageData: string | null, error?: string) => void;
   readonly layers: LayerConfig[];
   readonly onMapControllerErrors: (errors: MapError[]) => void;
   readonly onFeatureClick?: (properties: GeoJSON.GeoJsonProperties | null) => void;
+  readonly onMapStyleData: (mapStyleInfo: MapStyleInfo) => void;
 }
 
 function MapsFormVisualization({
@@ -27,10 +29,12 @@ function MapsFormVisualization({
   mapStyle,
   mapRef,
   shouldCapture,
+  maxBytesForImage,
   onMapCaptured,
   layers,
   onMapControllerErrors,
   onFeatureClick,
+  onMapStyleData,
 }: MapsFormVisualizationProps) {
   const apiService = useApiService();
   const initialViewState: MapInitialViewState = {
@@ -42,11 +46,6 @@ function MapsFormVisualization({
   };
 
   const style = { width: '100%', height: '100%' };
-
-  const currentLayers = useMemo(() => {
-    const mappedLayers = layers.map((layer) => ({ ...layer }));
-    return mappedLayers;
-  }, [layers]);
 
   return (
     <Box
@@ -67,14 +66,16 @@ function MapsFormVisualization({
         initialViewState={initialViewState}
         mapStyle={mapStyle}
         style={style}
-        layers={currentLayers}
+        layers={layers}
         maxPitch={85}
         MapViewComponent={MapView}
         mapRef={mapRef}
         shouldCapture={shouldCapture}
+        maxBytesForImage={maxBytesForImage}
         onMapCaptured={onMapCaptured}
         onErrors={onMapControllerErrors}
         onFeatureClick={onFeatureClick}
+        onMapStyleData={onMapStyleData}
       />
     </Box>
   );
@@ -82,6 +83,7 @@ function MapsFormVisualization({
 
 MapsFormVisualization.defaultProps = {
   onFeatureClick: undefined,
+  maxBytesForImage: undefined,
 };
 
 export default MapsFormVisualization;

@@ -165,7 +165,7 @@ describe('MapsFormItem', () => {
         isReadOnly={false}
       />,
     );
-    expect(screen.queryByText(/\[.*\]/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/\[domains\.maps\.layers\.types\..*\]/)).not.toBeInTheDocument();
   });
 
   it('should not throw errors if optional callback props are not provided', () => {

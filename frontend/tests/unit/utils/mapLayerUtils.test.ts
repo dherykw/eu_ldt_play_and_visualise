@@ -28,6 +28,7 @@ describe('mapLayerUtils', () => {
         opacity: 100,
         beforeKey: null,
         color: '#FFFFFF',
+        interactive: true,
       },
     },
     {
@@ -40,6 +41,7 @@ describe('mapLayerUtils', () => {
         opacity: 80,
         beforeKey: 'key1',
         color: '#000000',
+        interactive: true,
       },
     },
     {
@@ -52,6 +54,7 @@ describe('mapLayerUtils', () => {
         opacity: 50,
         beforeKey: null,
         color: '#FF0000',
+        interactive: true,
       },
     },
   ];
@@ -101,6 +104,7 @@ describe('mapLayerUtils', () => {
           opacity: 100,
           beforeKey: null,
           color: '#CCCCCC',
+          interactive: true,
         },
       };
       editMapLayer(layerToEdit, dependencies);
@@ -131,6 +135,7 @@ describe('mapLayerUtils', () => {
           opacity: 100,
           beforeKey: null,
           color: '#CCCCCC',
+          interactive: true,
         },
       };
       deleteMapLayer(layerToDelete, dependencies);
@@ -186,6 +191,7 @@ describe('mapLayerUtils', () => {
           opacity: 100,
           beforeKey: null,
           color: '#CCCCCC',
+          interactive: true,
         },
       };
       toggleMapLayerVisibility(layerToToggle, dependencies);
@@ -295,6 +301,7 @@ describe('mapLayerUtils', () => {
         opacity: 90,
         visibility: true,
         beforeKey: null,
+        interactive: true,
       },
     };
 

@@ -192,6 +192,7 @@ describe('MapView', () => {
       <MapView
         sources={[]}
         layers={[]}
+        interactiveLayers={[]}
         initialViewState={mockInitialViewState}
         mapStyleData={mockMapStyle}
         style={mockStyle}
@@ -211,6 +212,7 @@ describe('MapView', () => {
       <MapView
         sources={[]}
         layers={[]}
+        interactiveLayers={[]}
         initialViewState={mockInitialViewState}
         mapStyleData={mockMapStyle}
         style={mockStyle}
@@ -230,6 +232,7 @@ describe('MapView', () => {
       <MapView
         sources={[]}
         layers={[]}
+        interactiveLayers={[]}
         initialViewState={mockInitialViewState}
         mapStyleData={mockMapStyle}
         style={mockStyle}
@@ -252,6 +255,7 @@ describe('MapView', () => {
       <MapView
         sources={mockSources}
         layers={[]}
+        interactiveLayers={[]}
         initialViewState={mockInitialViewState}
         mapStyleData={mockMapStyle}
         style={mockStyle}
@@ -294,6 +298,7 @@ describe('MapView', () => {
       <MapView
         sources={[]}
         layers={convertedLayers}
+        interactiveLayers={[]}
         initialViewState={mockInitialViewState}
         mapStyleData={mockMapStyle}
         style={mockStyle}
@@ -313,6 +318,7 @@ describe('MapView', () => {
       <MapView
         sources={[]}
         layers={[]}
+        interactiveLayers={[]}
         initialViewState={mockInitialViewState}
         mapStyleData={mockMapStyle}
         style={mockStyle}
@@ -331,6 +337,7 @@ describe('MapView', () => {
       <MapView
         sources={[]}
         layers={[]}
+        interactiveLayers={[]}
         initialViewState={mockInitialViewState}
         mapStyleData={mockMapStyle}
         style={mockStyle}
@@ -352,6 +359,7 @@ describe('MapView', () => {
       <MapView
         sources={[]}
         layers={[]}
+        interactiveLayers={[]}
         initialViewState={mockInitialViewState}
         mapStyleData={mockMapStyle}
         style={mockStyle}
@@ -370,6 +378,7 @@ describe('MapView', () => {
       <MapView
         sources={[]}
         layers={[]}
+        interactiveLayers={[]}
         initialViewState={mockInitialViewState}
         mapStyleData={mockMapStyle}
         style={mockStyle}
@@ -400,6 +409,7 @@ describe('MapView', () => {
       <MapView
         sources={[]}
         layers={[]}
+        interactiveLayers={[]}
         initialViewState={mockInitialViewState}
         mapStyleData={mockMapStyle}
         style={mockStyle}
@@ -427,6 +437,7 @@ describe('MapView', () => {
       <MapView
         sources={[]}
         layers={[]}
+        interactiveLayers={[]}
         initialViewState={mockInitialViewState}
         mapStyleData={mockMapStyle}
         style={mockStyle}
@@ -446,6 +457,7 @@ describe('MapView', () => {
       <MapView
         sources={[]}
         layers={[]}
+        interactiveLayers={[]}
         initialViewState={mockInitialViewState}
         mapStyleData={mockMapStyle}
         style={mockStyle}
@@ -465,6 +477,7 @@ describe('MapView', () => {
       <MapView
         sources={[]}
         layers={[]}
+        interactiveLayers={[]}
         initialViewState={mockInitialViewState}
         mapStyleData={undefined} // Invalid mapStyle
         style={mockStyle}
@@ -483,6 +496,7 @@ describe('MapView', () => {
       <MapView
         sources={[]}
         layers={[]}
+        interactiveLayers={[]}
         initialViewState={mockInitialViewState}
         mapStyleData={mockMapStyle}
         style={mockStyle}
@@ -516,6 +530,7 @@ describe('MapView', () => {
       <MapView
         sources={[]}
         layers={[{ id: 'test-layer', type: 'fill', source: 'test-source' }]}
+        interactiveLayers={['test-layer']}
         initialViewState={mockInitialViewState}
         mapStyleData={mockMapStyle}
         style={mockStyle}
@@ -550,6 +565,7 @@ describe('MapView', () => {
       <MapView
         sources={[]}
         layers={[{ id: 'test-layer', type: 'fill', source: 'test-source' }]}
+        interactiveLayers={['test-layer']}
         initialViewState={mockInitialViewState}
         mapStyleData={mockMapStyle}
         style={mockStyle}
@@ -586,6 +602,7 @@ describe('MapView', () => {
       <MapView
         sources={[]}
         layers={[{ id: 'test-layer', type: 'fill', source: 'test-source' }]}
+        interactiveLayers={['test-layer']}
         initialViewState={mockInitialViewState}
         mapStyleData={mockMapStyle}
         style={mockStyle}
@@ -623,6 +640,7 @@ describe('MapView', () => {
       <MapView
         sources={[]}
         layers={[]}
+        interactiveLayers={[]}
         initialViewState={mockInitialViewState}
         mapStyleData={mockMapStyle}
         style={mockStyle}
@@ -682,6 +700,7 @@ describe('MapView keyboard pan behavior', () => {
       <MapView
         sources={[]}
         layers={[]}
+        interactiveLayers={[]}
         initialViewState={mockInitialViewState}
         mapStyleData={mockMapStyle}
         style={mockStyle}
@@ -749,6 +768,7 @@ describe('MapView keyboard pan behavior', () => {
       <MapView
         sources={[]}
         layers={[]}
+        interactiveLayers={[]}
         initialViewState={mockInitialViewState}
         mapStyleData={mockMapStyle}
         style={mockStyle}
@@ -797,6 +817,7 @@ describe('MapView keyboard pan behavior', () => {
       <MapView
         sources={[]}
         layers={[]}
+        interactiveLayers={[]}
         initialViewState={mockInitialViewState}
         mapStyleData={mockMapStyle}
         style={mockStyle}
@@ -844,6 +865,7 @@ describe('MapView keyboard pan behavior', () => {
       <MapView
         sources={[]}
         layers={[]}
+        interactiveLayers={[]}
         initialViewState={mockInitialViewState}
         mapStyleData={mockMapStyle}
         style={mockStyle}

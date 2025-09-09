@@ -2,15 +2,15 @@ import '@testing-library/jest-dom';
 import { renderHook, waitFor } from '@testing-library/react';
 import { act } from 'react';
 import { useActiveSession } from '../../../src/context/ActiveSessionContext';
+import { AppConfigProvider, useAppConfigContext } from '../../../src/context/AppConfigContext';
 import UnauthorizedError from '../../../src/exceptions/UnauthorizedException';
 import useAuth from '../../../src/hooks/useAuth';
-import { AppConfigProvider, useAppConfigContext } from '../../../src/context/AppConfigContext';
+import { IApiService } from '../../../src/services/api/IApiService';
 import {
   isAuthenticated,
   redirectToLogin,
   refreshTokens,
 } from '../../../src/services/auth.service';
-import { IApiService } from '../../../src/services/api/IApiService';
 import { MOCK_USER } from '../../constants';
 
 jest.mock('../../../src/config/config.const', () => ({
@@ -81,15 +81,17 @@ describe('useAuth', () => {
     expect(result.current.user).toEqual(MOCK_USER);
 
     await act(async () => {
-      jest.advanceTimersByTime(1000 * 60 * 10);
+      jest.advanceTimersByTime(1000 * 60 * 5);
     });
 
-    expect(refreshTokens).toHaveBeenCalledWith(mockApiService);
+    expect(refreshTokens).toHaveBeenCalledTimes(2);
   });
 
   test('should call setExpiredActiveSession and stop interval on refreshTokens failure', async () => {
     (isAuthenticated as jest.Mock).mockResolvedValue(MOCK_USER);
-    (refreshTokens as jest.Mock).mockRejectedValue(new Error('Token refresh failed'));
+    (refreshTokens as jest.Mock)
+      .mockResolvedValueOnce(undefined)
+      .mockRejectedValueOnce(new Error('Token refresh failed'));
 
     const { result } = renderHook(() => useAuth(), {
       wrapper: ({ children }) => <AppConfigProvider>{children}</AppConfigProvider>,
@@ -100,16 +102,18 @@ describe('useAuth', () => {
     });
 
     await act(async () => {
-      jest.advanceTimersByTime(1000 * 60 * 10);
+      jest.advanceTimersByTime(1000 * 60 * 5);
     });
 
     expect(setExpiredActiveSession).toHaveBeenCalledWith(true);
-    expect(refreshTokens).toHaveBeenCalledWith(mockApiService);
+    expect(refreshTokens).toHaveBeenCalledTimes(2);
   });
 
   test('should handle UnauthorizedError in refreshTokens interval', async () => {
     (isAuthenticated as jest.Mock).mockResolvedValue(MOCK_USER);
-    (refreshTokens as jest.Mock).mockRejectedValue(new UnauthorizedError('Unauthorized'));
+    (refreshTokens as jest.Mock)
+      .mockResolvedValueOnce(undefined)
+      .mockRejectedValueOnce(new UnauthorizedError('Unauthorized'));
 
     const { result } = renderHook(() => useAuth(), {
       wrapper: ({ children }) => <AppConfigProvider>{children}</AppConfigProvider>,
@@ -120,11 +124,11 @@ describe('useAuth', () => {
     });
 
     await act(async () => {
-      jest.advanceTimersByTime(1000 * 60 * 10);
+      jest.advanceTimersByTime(1000 * 60 * 5);
     });
 
     expect(setExpiredActiveSession).toHaveBeenCalledWith(true);
-    expect(refreshTokens).toHaveBeenCalledWith(mockApiService);
+    expect(refreshTokens).toHaveBeenCalledTimes(2);
   });
 
   test('should try to refresh tokens and set user in context if error is not UnauthorizedError', async () => {

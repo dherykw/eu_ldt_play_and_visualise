@@ -55,7 +55,11 @@ export default defineConfig({
     /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
     use: {
         trace: "retain-on-failure",
-        screenshot: "only-on-failure"
+        screenshot: "only-on-failure",
+        geolocation: { latitude: 51.5074, longitude: -0.1278 },
+        permissions: ['geolocation']
+
+
     },
     // globalTeardown: `${__dirname}/acceptance/support/globalTeardown.ts`,
     /* Configure projects for major browsers */

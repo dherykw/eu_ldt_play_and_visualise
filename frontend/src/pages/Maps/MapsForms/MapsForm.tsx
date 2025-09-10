@@ -30,7 +30,7 @@ import {
 import { getMapLayerData, handleReorderLayers } from '../../../utils/mapUtils';
 import MapsFormLayer from './layers/MapsFormLayer';
 import MapsFormGeneral from './MapsFormGeneral';
-import MapsFormLayout from './MapsFormLayout';
+import MapsFormLayout from './MapsFormLayout/MapsFormLayout';
 import MapsFormPlot from './MapsFormPlot';
 import MapsFormToolbar from './MapsFormToolbar';
 import type { MapsFormVisualizationProps } from './MapsFormVisualization';

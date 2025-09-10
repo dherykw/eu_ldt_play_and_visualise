@@ -2,10 +2,10 @@ import ArrowBackIosNewIcon from '@mui/icons-material/ArrowBackIosNew';
 import { Box, Button } from '@mui/material';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import DetailsPanel from '../../../components/DetailsPanel/DetailsPanel';
-import { MapError } from '../../../components/Maps/maps.interfaces';
-import './layers/MapsFormLayout.scss';
-import type { MapsFormVisualizationProps } from './MapsFormVisualization';
+import DetailsPanel from '../../../../components/DetailsPanel/DetailsPanel';
+import { MapError } from '../../../../components/Maps/maps.interfaces';
+import type { MapsFormVisualizationProps } from '../MapsFormVisualization';
+import './MapsFormLayout.scss';
 
 interface MapsFormLayoutProps {
   readonly isSidebarOpen: boolean;

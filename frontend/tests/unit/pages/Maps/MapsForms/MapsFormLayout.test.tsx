@@ -1,6 +1,6 @@
-import { render, screen, fireEvent } from '@testing-library/react';
-import MapsFormLayout from '../../../../../src/pages/Maps/MapsForms/MapsFormLayout';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { MapError } from '../../../../../src/components/Maps/maps.interfaces';
+import MapsFormLayout from '../../../../../src/pages/Maps/MapsForms/MapsFormLayout/MapsFormLayout';
 import { CustomError } from '../../../../../src/services/api';
 
 const MockMapsFormVisualization = jest.fn(

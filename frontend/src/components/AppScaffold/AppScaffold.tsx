@@ -4,8 +4,8 @@ import { Outlet, useLocation } from 'react-router-dom';
 import Breadcrumb from '../Breadcrumb/Breadcrumb';
 import Sidebar from '../Sidebar/Sidebar';
 import Toolbar from '../Toolbar/Toolbar';
-import setupFocusTimer from './setupFocusTimer';
 import './AppScaffold.scss';
+import setupFocusTimer from './setupFocusTimer';
 
 function AppScaffold() {
   const mainContentRef = useRef<HTMLElement>(null);
@@ -20,8 +20,10 @@ function AppScaffold() {
       <div className="wrapper">
         <Sidebar />
         <div className="app-container">
-          {/* Outlet key is important for focus */}
-          <Outlet key={location.pathname} />
+          <div className="app-content">
+            {/* Outlet key is important for focus */}
+            <Outlet key={location.pathname} />
+          </div>
         </div>
       </div>
     </main>

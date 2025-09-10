@@ -4,6 +4,7 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import DetailsPanel from '../../../components/DetailsPanel/DetailsPanel';
 import { MapError } from '../../../components/Maps/maps.interfaces';
+import './layers/MapsFormLayout.scss';
 import type { MapsFormVisualizationProps } from './MapsFormVisualization';
 
 interface MapsFormLayoutProps {
@@ -36,6 +37,7 @@ function MapsFormLayout({
 
   return (
     <Box
+      className="maps-form-layout-container"
       sx={{
         display: 'flex',
         height: 'calc(100vh - 184px)',

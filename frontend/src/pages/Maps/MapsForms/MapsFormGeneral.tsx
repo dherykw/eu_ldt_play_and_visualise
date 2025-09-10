@@ -47,6 +47,7 @@ function MapsFormGeneral({
         mapStyleError={mapStyleError}
       />
       <MapsFormListItem
+        data-testId="maps-form-item-layers"
         title={t(`${TRANSLATION_PREFIX}.sections.layersInformation`)}
         titleButton={t(`${TRANSLATION_PREFIX}.buttons.layer`)}
         items={layers}
@@ -63,6 +64,7 @@ function MapsFormGeneral({
         onReorder={onReorderLayers}
       />
       <MapsFormListItem
+        data-testId="maps-form-item-plots"
         title={t(`${TRANSLATION_PREFIX}.sections.plotsInformation`)}
         titleButton={t(`${TRANSLATION_PREFIX}.buttons.plot`)}
         items={plots}

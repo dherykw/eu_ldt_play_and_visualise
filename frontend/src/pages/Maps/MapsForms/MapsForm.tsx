@@ -28,8 +28,8 @@ import {
   handleActualLayerSubmit,
   prepareLayerForDeletion,
   toggleMapLayerVisibility,
-  validateLayerName,
   validateLayerKey,
+  validateLayerName,
 } from '../../../utils/mapLayerUtils';
 import { handleReorderLayers } from '../../../utils/mapUtils';
 import MapsFormLayer from './layers/MapsFormLayer';
@@ -65,7 +65,6 @@ function MapsForm({
 }: MapsFormProps): React.ReactElement {
   const { t } = useTranslation();
   const TRANSLATION_PREFIX = 'domains.maps';
-  const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const [expandedSections, setExpandedSections] = useState<Record<string, boolean>>({
     layers: true,
     plots: true,
@@ -78,6 +77,7 @@ function MapsForm({
 
   const capturePromiseRef = useRef<CapturePromiseRefType | null>(null);
   const { isReadOnly } = useReadOnly();
+  const [isSidebarOpen, setIsSidebarOpen] = useState(!isReadOnly);
 
   const navigate = useNavigate();
 

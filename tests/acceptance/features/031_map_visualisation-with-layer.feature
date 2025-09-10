@@ -9,13 +9,12 @@ Feature: [P&V-MAP03] Add an additional data layer to a map (ID: 12731)
     And a form to add a new map visualisation is displayed
     When I fill maps visualisation form with:
       | Name   | Description | Scope Type | Map Style Information |
-      | LAY_01 | test        | Public    | BaseLayer             |
+      | LAY_01 | test        | Public     | BaseLayer             |
     And I add layer in map with:
       | Name   | DataLayers | Type   | Color   | Opacity |
       | Pinkie | Pinkie     | Circle | #ffc0cb | 100     |
     And I click "Save" button
     Then "A new map has been added" message is displayed
-#    And verify if "LAY_01" map contain image
 
   @tech @skip
   Scenario Outline: P&V-MAP01-FTC0X - The system displays an error when attempting to create a new map without layer required fields
@@ -65,7 +64,7 @@ Feature: [P&V-MAP03] Add an additional data layer to a map (ID: 12731)
       | Name   | Description | Scope Type | Map Style Information |
       | LAY_02 | test        | Private    | BaseLayer             |
     And I add layer in map with:
-      | Name | DataLayers | Type   | Color  | Opacity |
+      | Name | DataLayers | Type   | Color   | Opacity |
       | Fake | Fake       | Circle | #d81313 | 100     |
     Then error message "Layer cannot be displayed" appear for required field
 
@@ -94,27 +93,30 @@ Feature: [P&V-MAP03] Add an additional data layer to a map (ID: 12731)
     Then "Map updated successfully" message is displayed
 
 
-  @TC12739 @tech @skip
+  @TC12739 @tech
   Scenario: P&V-MAP05-FTC01 - Successfully change the layer order
     Given I am logged in as technician
     And I navigate to "Maps"
-    When I click "New map" button
+    And I click "New map" button
     And a form to add a new map visualisation is displayed
-    When I fill maps visualisation form with:
+    And I fill maps visualisation form with:
       | Name         | Description | Scope Type | Map Style Information |
       | MAP05-LAY_01 | test        | Private    | BaseLayer             |
     And I add layer in map with:
-      | Name   | DataLayers | Type   | Color   | Opacity |
-      | Pinkie | Pinkie     | Circle | #ffc0cb | 100     |
-      | Fake   | Fake       | Circle | #d81313 | 10      |
-    And I click "Save" button
-    Then "A new map has been added" message is displayed
-    And I open more "MAP05-LAY_01" in maps
-    And I click "Edit" menu item
-#    When I move "Fake" up in maps layers list
-  #TODO
-    And I click "Save" button
-    Then "Map updated successfully" message is displayed
+      | Name   | DataLayers | Type | Color   | Opacity |
+      | Lakes  | Lakes      | Fill | #ffc0cb | 100     |
+      | Rivers | Rivers     | Line | #d81313 | 100     |
+    And capture map image
+    Then layers in map are sorted as below:
+      | layerName |
+      | Rivers    |
+      | Lakes     |
+    When I move "Lakes" layer on top
+    Then layers in map are sorted as below:
+      | layerName |
+      | Lakes     |
+      | Rivers    |
+    And the map visualization should have changed
 
   @TC12741 @tech
   Scenario: P&V-MAP06-FTC01 - The system successfully changes the visuals

@@ -1,4 +1,4 @@
-import {Page} from "@playwright/test";
+import {Page, Locator} from "@playwright/test";
 import * as fs from "fs";
 import {fileURLToPath} from "url";
 import {dirname} from "path";
@@ -122,4 +122,19 @@ export async function updateResponse(page: Page, url: string | RegExp, responseO
     await page.route(url, (route) => {
         route.fulfill(responseObject);
     });
+}
+
+export async function draggingItems({page, fromLocator, toLocator}: {
+    page: Page,
+    fromLocator: Locator,
+    toLocator: Locator
+}) {
+    const box = await toLocator.boundingBox();
+    await fromLocator.hover();
+    await page.mouse.down();
+    await page.mouse.move(box.x + 20, box.y - 20, {steps: 2})
+    await page.waitForTimeout(100)
+    await page.mouse.up();
+    await page.waitForTimeout(2000)
+    await page.waitForLoadState('networkidle');
 }

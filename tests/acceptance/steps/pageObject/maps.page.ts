@@ -1,5 +1,6 @@
 import {Locator, Page, expect} from "@playwright/test";
 import {CommonPage} from "./common.page";
+import {draggingItems} from "../../support/commonFunctions";
 
 export class MapsPage extends CommonPage {
     private dataLayerForm: Locator;
@@ -10,6 +11,7 @@ export class MapsPage extends CommonPage {
     private moreButtonInMap: (name: string) => Locator;
     private addLayerToMapButton: Locator;
     private mapItemsListLocator: Locator;
+    private mapItemsListLayersLocator: Locator;
     private visibilityButton: (name: string) => Locator;
     private mapsFormItems: Locator;
     private initialMapScreenshot: Buffer | null = null;
@@ -24,6 +26,7 @@ export class MapsPage extends CommonPage {
         this.moreButtonInMap = (name: string) => this.mapItemLocator(name).locator("[id^=\"long-button-\"]");
         this.addLayerToMapButton = this.mapVisualisationForm.getByRole('button', {name: 'Add Layer'});
         this.mapItemsListLocator = this.page.getByTestId('maps-form-list-item')
+        this.mapItemsListLayersLocator = this.page.getByTestId('maps-form-list-Layers')
         this.mapsFormItems = this.page.getByTestId('maps-form-item')
         this.visibilityButton = (name: string) => this.mapsFormItems.filter({hasText: name}).getByTestId('maps-form-list-item-visibility');
     }
@@ -112,9 +115,9 @@ export class MapsPage extends CommonPage {
     }
 
     async fillLayerForm(layerData: any) {
-        if (layerData.Name !== undefined) await this.mapItemsListLocator.getByRole('textbox', {name: 'Name'}).fill(layerData.Name);
+        if (layerData.Name !== undefined) await this.mapItemsListLayersLocator.getByRole('textbox', {name: 'Name'}).fill(layerData.Name);
         if (layerData['DataLayers'] !== undefined) {
-            await this.mapItemsListLocator.getByRole('combobox', {name: 'DataLayers'}).click();
+            await this.mapItemsListLayersLocator.getByRole('combobox', {name: 'DataLayers'}).click();
             if (layerData['DataLayers'] === '') {
                 if (await this.clearButton('DataLayers').isVisible()) {
                     await this.clearButton('DataLayers').click();
@@ -137,9 +140,9 @@ export class MapsPage extends CommonPage {
 
         }
         if (layerData['Color'] !== undefined) {
-            await this.mapItemsListLocator.getByRole('textbox', {name: 'Color'}).fill(layerData.Color);
+            await this.mapItemsListLayersLocator.getByRole('textbox', {name: 'Color'}).fill(layerData.Color);
         }
-        if (layerData.Opacity !== undefined) await this.mapItemsListLocator.getByRole('spinbutton', {name: 'Opacity'}).fill(layerData.Opacity);
+        if (layerData.Opacity !== undefined) await this.mapItemsListLayersLocator.getByRole('spinbutton', {name: 'Opacity'}).fill(layerData.Opacity);
     }
 
     async fillAddingLayerToMapForm(data: any) {
@@ -206,4 +209,16 @@ export class MapsPage extends CommonPage {
         expect(Buffer.compare(this.initialMapScreenshot, currentScreenshot)).not.toBe(0);
     }
 
+    async moveLayerToTop(name: string) {
+        const topLayer = this.mapItemsListLayersLocator.getByTestId('maps-form-item').first()
+        const layerToMove = this.mapItemsListLayersLocator.getByTestId('maps-form-item').filter({hasText: name})
+        await draggingItems({page: this.page, fromLocator: layerToMove, toLocator: topLayer})
+    }
+
+    async checkSortedLayers(data: any) {
+        for (let i = 0; i < data.length; i++) {
+            const layerLocator = this.mapItemsListLayersLocator.getByTestId('maps-form-item').nth(i)
+            await expect(layerLocator).toContainText(data[i].layerName)
+        }
+    }
 }

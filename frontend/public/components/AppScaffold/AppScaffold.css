@@ -11,10 +11,14 @@
   padding-bottom: 24px;
 }
 .app-scaffold-container .wrapper .app-container {
-  background-color: #ffffff;
+  background-color: #FFFFFF;
   border-radius: 16px;
   padding: 24px;
   width: 100%;
   flex-grow: 1;
   overflow: auto;
+}
+.app-scaffold-container .wrapper .app-container .app-content {
+  max-width: 1280px;
+  margin: 0 auto;
 }

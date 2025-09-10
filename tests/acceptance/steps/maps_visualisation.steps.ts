@@ -77,7 +77,12 @@ When('the map visualization should have changed', async ({page}) => {
     await page.waitForLoadState('load')
     await page.waitForTimeout(1000)
     await mapsPage.verifyMapHasChanged();
+});
 
+When('capture map image', async ({page}) => {
+    await page.waitForLoadState('load')
+    await page.waitForTimeout(1000)
+    await mapsPage.captureMapScreenshot();
 });
 
 Then(/^Map is displayed in view mode$/, async ({},) => {

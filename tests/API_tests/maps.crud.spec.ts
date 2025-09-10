@@ -21,7 +21,6 @@ test.describe('Maps CRUD', () => {
             "layers": [],
             "plots": []
         };
-        console.log(createPayload);
         const createRes = await api.post(baseURL + '/maps', {data: createPayload});
         expect([201]).toContain(createRes.status());
         const duplicateRes = await api.post(baseURL + '/maps', {data: createPayload});

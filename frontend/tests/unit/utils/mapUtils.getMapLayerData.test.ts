@@ -13,6 +13,7 @@ describe('getMapLayerData', () => {
         key: 'fake-key',
         name: 'test-id-fill',
         beforeKey: null,
+        interactive: true,
       },
     };
 
@@ -26,6 +27,7 @@ describe('getMapLayerData', () => {
         visibility: true,
         name: 'test-id-fill',
         beforeKey: null,
+        interactive: true,
       },
     };
 
@@ -43,6 +45,7 @@ describe('getMapLayerData', () => {
         key: '-line',
         name: '-line',
         beforeKey: null,
+        interactive: true,
       },
     };
 
@@ -56,6 +59,7 @@ describe('getMapLayerData', () => {
         opacity: 1,
         name: '-line',
         beforeKey: null,
+        interactive: true,
       },
     };
 
@@ -73,6 +77,7 @@ describe('getMapLayerData', () => {
         name: 'another-id-circle',
         color: '#000000',
         beforeKey: null,
+        interactive: true,
       },
     };
 
@@ -86,6 +91,7 @@ describe('getMapLayerData', () => {
         name: 'another-id-circle',
         color: '#000000',
         beforeKey: null,
+        interactive: true,
       },
     };
 
@@ -103,6 +109,7 @@ describe('getMapLayerData', () => {
         key: 'default-visibility-id-circle',
         beforeKey: null,
         visibility: true,
+        interactive: true,
       },
     };
 
@@ -116,6 +123,7 @@ describe('getMapLayerData', () => {
         key: 'default-visibility-id-circle',
         visibility: true,
         beforeKey: null,
+        interactive: true,
       },
     };
 
@@ -133,6 +141,7 @@ describe('getMapLayerData', () => {
         name: 'explicit-visibility-id-line',
         color: '#000000',
         beforeKey: null,
+        interactive: true,
       },
     };
 
@@ -146,6 +155,7 @@ describe('getMapLayerData', () => {
         name: 'explicit-visibility-id-line',
         color: '#000000',
         beforeKey: null,
+        interactive: true,
       },
     };
 
@@ -165,6 +175,7 @@ describe('getMapLayerData', () => {
         propField: '{property_name}',
         mapFonts: ['Open Sans Regular'],
         beforeKey: 'another-layer',
+        interactive: true,
       },
     };
 
@@ -180,6 +191,7 @@ describe('getMapLayerData', () => {
         propField: '{property_name}',
         mapFonts: ['Open Sans Regular'],
         beforeKey: 'another-layer',
+        interactive: true,
       },
     };
 
@@ -199,6 +211,7 @@ describe('getMapLayerData', () => {
         propField: '{property_name}',
         mapFonts: ['Open Sans Regular'],
         beforeKey: 'another-layer',
+        interactive: true,
       },
     };
 
@@ -212,6 +225,7 @@ describe('getMapLayerData', () => {
         name: 'Circle Layer With TextField',
         color: '#FF00FF',
         beforeKey: 'another-layer',
+        interactive: true,
       },
     };
 

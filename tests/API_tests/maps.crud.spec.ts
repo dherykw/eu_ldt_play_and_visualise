@@ -14,14 +14,14 @@ test.describe('Maps CRUD', () => {
 
         const createPayload: any = {
             name,
-            "scope": "PRIVATE",
+            "scope": "PUBLIC",
             "description": "string",
             "style_url": layer.id,
-            "map_image": "data:image/png;base64,iVBORw0KGgoAAA",
+            "map_image": "data:image/jpeg;base64,iVBORw0KGgoAAAANSUhEUgAAAAUAAAAFCAYAAACNbyblAAAAHElEQVQI12P4//8/w38GIAXDIBKE0DHxgljNBAAO9TXL0Y4OHwAAAABJRU5ErkJggg==",
             "layers": [],
             "plots": []
         };
-
+        console.log(createPayload);
         const createRes = await api.post(baseURL + '/maps', {data: createPayload});
         expect([201]).toContain(createRes.status());
         const duplicateRes = await api.post(baseURL + '/maps', {data: createPayload});

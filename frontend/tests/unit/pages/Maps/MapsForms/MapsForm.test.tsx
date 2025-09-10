@@ -159,6 +159,7 @@ describe('MapsForm', () => {
             opacity: 1,
             beforeKey: 'some-before-key',
             key: 'some-key',
+            interactive: true,
           },
         },
       ],

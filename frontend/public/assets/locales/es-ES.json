@@ -281,6 +281,24 @@
         "key": "Propiedad",
         "value": "Valor"
       }
+    },
+    "cookies": {
+      "essential" : {
+        "name": "Cookies Esenciales",
+        "description": "Estas cookies son necesarias para el correcto funcionamiento de la aplicación web y no se pueden desactivar. Permiten la seguridad, la accesibilidad y las funciones esenciales."
+      },
+      "functional": {
+        "name": "Cookies Funcionales",
+        "description": "Estas cookies permiten una funcionalidad y personalización mejoradas, como recordar tus configuraciones y preferencias."
+      },
+      "banner": {
+        "title": "Gestionar Preferencias de Cookies",
+        "content": "Utilizamos cookies para mejorar su experiencia, analizar el tráfico del sitio y ofrecer contenido personalizado. Puede gestionar sus preferencias de cookies a continuación. Para obtener más detalles, consulte nuestro [documento de Política de Privacidad]."
+      },
+      "buttons": {
+        "accept": "Aceptar y continuar",
+        "reject": "Salir de la aplicación"
+      }
     }
   },
   "toolbar": {

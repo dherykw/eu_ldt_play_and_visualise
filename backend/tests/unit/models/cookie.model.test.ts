@@ -1,5 +1,5 @@
-import { describe, it, expect, vi, afterEach } from 'vitest';
 import { DataTypes } from 'sequelize';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Cookie } from '../../../src/models/cookie.model';
 
 vi.mock('../../../src/models/base.model.js', () => {
@@ -43,10 +43,6 @@ describe('Cookie Model', () => {
           defaultValue: DataTypes.UUIDV4,
         },
         name: {
-          type: DataTypes.STRING,
-          allowNull: false,
-        },
-        content: {
           type: DataTypes.STRING,
           allowNull: false,
         },

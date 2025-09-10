@@ -1022,8 +1022,6 @@ paths:
                   format: uuid
                 name:
                   type: string
-                content:
-                  type: string
                 created_at:
                   type: string
                   format: date-time

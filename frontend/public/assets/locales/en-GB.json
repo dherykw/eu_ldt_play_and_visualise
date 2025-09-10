@@ -281,6 +281,24 @@
         "key": "Property",
         "value": "Value"
       }
+    },
+    "cookies": {
+      "essential" : {
+        "name": "Essential Cookies",
+        "description": "These cookies are necessary for the webapp to function and cannot be disabled. They enable security, accessibility, and essential features."
+      },
+      "functional": {
+        "name": "Functional Cookies",
+        "description": "These cookies enable enhanced functionality and personalization, such as remembering your settings and preferences."
+      },
+      "banner": {
+        "title": "Manage Cookie Preferences",
+        "content": "We use cookies to enhance your experience, analyze site traffic, and serve tailored content. You can manage your cookie preferences below. For more details, see our [Privacy Policy document]."
+      },
+      "buttons": {
+        "accept": "Accept and continue",
+        "reject": "Exit Application"
+      }
     }
   },
   "toolbar": {

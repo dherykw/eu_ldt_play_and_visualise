@@ -84,6 +84,7 @@ export const mapSymbolLayerProps = (layer: LayerConfig): LayerProps => {
     type: 'symbol',
     source: layer.id,
     paint: {
+      'text-opacity': getOpacity(configuration.opacity),
       'text-halo-color': '#FFFFFF',
       'text-halo-width': 1,
       ...(configuration.color && { 'text-color': configuration.color }),

@@ -201,6 +201,7 @@ describe('mapLayerConfigToLayerProps', () => {
       paint: {
         'text-halo-color': '#FFFFFF',
         'text-halo-width': 1,
+        'text-opacity': 1,
       },
       layout: {
         visibility: 'visible',
@@ -294,6 +295,7 @@ describe('mapLayerConfigToLayerProps', () => {
       paint: {
         'text-halo-color': '#FFFFFF',
         'text-halo-width': 1,
+        'text-opacity': 0.9,
       },
       layout: {
         visibility: 'visible',
@@ -397,6 +399,7 @@ describe('mapLayerConfigToLayerProps', () => {
       paint: {
         'text-halo-color': '#FFFFFF',
         'text-halo-width': 1,
+        'text-opacity': 1,
       },
       layout: {
         visibility: 'visible',
@@ -433,6 +436,7 @@ describe('mapLayerConfigToLayerProps', () => {
       paint: {
         'text-halo-color': '#FFFFFF',
         'text-halo-width': 1,
+        'text-opacity': 0.9,
       },
       layout: {
         visibility: 'visible',
@@ -804,6 +808,7 @@ describe('mapLayerConfigToLayerProps', () => {
         paint: {
           'text-halo-color': '#FFFFFF',
           'text-halo-width': 1,
+          'text-opacity': 0.9,
         },
         layout: {
           visibility: 'visible',
@@ -842,6 +847,7 @@ describe('mapLayerConfigToLayerProps', () => {
         paint: {
           'text-halo-color': '#FFFFFF',
           'text-halo-width': 1,
+          'text-opacity': 0.9,
         },
         layout: {
           visibility: 'visible',
@@ -880,6 +886,7 @@ describe('mapLayerConfigToLayerProps', () => {
         paint: {
           'text-halo-color': '#FFFFFF',
           'text-halo-width': 1,
+          'text-opacity': 0.9,
         },
         layout: {
           visibility: 'visible',

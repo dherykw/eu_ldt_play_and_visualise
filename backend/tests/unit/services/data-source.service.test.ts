@@ -35,6 +35,9 @@ vi.mock('../../../src/models/dataSource.model', () => ({
     findOne: vi.fn(),
     update: vi.fn(),
     getAttributes: vi.fn(),
+    sequelize: {
+      transaction: vi.fn(),
+    },
   },
 }));
 
@@ -99,6 +102,11 @@ describe('data-source.service', () => {
       commit: vi.fn().mockResolvedValue(undefined),
       rollback: vi.fn().mockResolvedValue(undefined),
     };
+
+    vi.mocked(DataSource.sequelize!.transaction).mockResolvedValue(
+      mockTransaction as any
+    );
+
     vi.spyOn(DataSource, 'getAttributes').mockImplementation(
       () =>
         ({
@@ -182,11 +190,7 @@ describe('data-source.service', () => {
       vi.mocked(createAssetHandler).mockResolvedValue(mockAssetBody);
       vi.mocked(insertAsset).mockResolvedValue(undefined);
 
-      const result = await createDataSourceService(
-        mockBody,
-        mockTransaction,
-        fakeToken
-      );
+      const result = await createDataSourceService(mockBody, fakeToken);
 
       expect(SourceConfiguration.create).toHaveBeenCalledWith(
         {
@@ -272,11 +276,7 @@ describe('data-source.service', () => {
       vi.mocked(createAssetHandler).mockResolvedValue(mockAssetBody);
       vi.mocked(insertAsset).mockResolvedValue(undefined);
 
-      const result = await createDataSourceService(
-        mockBody,
-        mockTransaction,
-        fakeToken
-      );
+      const result = await createDataSourceService(mockBody, fakeToken);
 
       expect(DataSource.create).toHaveBeenCalledWith(
         { name: 'TestSource' },
@@ -303,14 +303,20 @@ describe('data-source.service', () => {
       );
       expect(Municipality.findAll).toHaveBeenCalledWith({
         where: { id: { [Op.in]: ['mun1', 'mun2'] } },
+        transaction: mockTransaction,
       });
       expect(DataLayer.findAll).toHaveBeenCalledWith({
         where: { id: { [Op.in]: ['layer1'] } },
+        transaction: mockTransaction,
       });
       expect(mockDataSource.setMunicipalities).toHaveBeenCalledWith(
-        mockMunicipalities
+        mockMunicipalities,
+        { transaction: mockTransaction }
       );
-      expect(mockDataSource.setDataLayers).toHaveBeenCalledWith(mockDataLayers);
+      expect(mockDataSource.setDataLayers).toHaveBeenCalledWith(
+        mockDataLayers,
+        { transaction: mockTransaction }
+      );
       expect(createAssetHandler).toHaveBeenCalledWith(
         mockBody,
         [],
@@ -383,11 +389,7 @@ describe('data-source.service', () => {
       vi.mocked(createAssetHandler).mockResolvedValue(mockAssetBody);
       vi.mocked(insertAsset).mockResolvedValue(undefined);
 
-      const result = await createDataSourceService(
-        mockBody,
-        mockTransaction,
-        fakeToken
-      );
+      const result = await createDataSourceService(mockBody, fakeToken);
 
       expect(Municipality.findAll).not.toHaveBeenCalled();
       expect(DataLayer.findAll).not.toHaveBeenCalled();
@@ -471,17 +473,15 @@ describe('data-source.service', () => {
       vi.mocked(createAssetHandler).mockResolvedValue(mockAssetBody);
       vi.mocked(insertAsset).mockResolvedValue(undefined);
 
-      const result = await createDataSourceService(
-        mockBody,
-        mockTransaction,
-        fakeToken
-      );
+      const result = await createDataSourceService(mockBody, fakeToken);
 
       expect(Municipality.findAll).toHaveBeenCalledWith({
         where: { id: { [Op.in]: ['mun1', 'mun2'] } },
+        transaction: mockTransaction,
       });
       expect(mockDataSource.setMunicipalities).toHaveBeenCalledWith(
-        mockMunicipalities
+        mockMunicipalities,
+        { transaction: mockTransaction }
       );
       expect(createAssetHandler).toHaveBeenCalledWith(
         mockBody,
@@ -561,17 +561,15 @@ describe('data-source.service', () => {
       vi.mocked(createAssetHandler).mockResolvedValue(mockAssetBody);
       vi.mocked(insertAsset).mockResolvedValue(undefined);
 
-      const result = await createDataSourceService(
-        mockBody,
-        mockTransaction,
-        fakeToken
-      );
+      const result = await createDataSourceService(mockBody, fakeToken);
 
       expect(Municipality.findAll).toHaveBeenCalledWith({
         where: { id: { [Op.in]: ['mun1', 'mun2'] } },
+        transaction: mockTransaction,
       });
       expect(mockDataSource.setMunicipalities).toHaveBeenCalledWith(
-        mockMunicipalities
+        mockMunicipalities,
+        { transaction: mockTransaction }
       );
       expect(createAssetHandler).toHaveBeenCalledWith(
         mockBody,
@@ -648,16 +646,15 @@ describe('data-source.service', () => {
       vi.mocked(createAssetHandler).mockResolvedValue(mockAssetBody);
       vi.mocked(insertAsset).mockResolvedValue(undefined);
 
-      const result = await createDataSourceService(
-        mockBody,
-        mockTransaction,
-        fakeToken
-      );
+      const result = await createDataSourceService(mockBody, fakeToken);
 
       expect(Municipality.findAll).toHaveBeenCalledWith({
         where: { id: { [Op.in]: ['mun1', 'mun2'] } },
+        transaction: mockTransaction,
       });
-      expect(mockDataSource.setMunicipalities).toHaveBeenCalledWith([]);
+      expect(mockDataSource.setMunicipalities).toHaveBeenCalledWith([], {
+        transaction: mockTransaction,
+      });
       expect(createAssetHandler).toHaveBeenCalledWith(
         mockBody,
         [],
@@ -734,16 +731,16 @@ describe('data-source.service', () => {
       vi.mocked(createAssetHandler).mockResolvedValue(mockAssetBody);
       vi.mocked(insertAsset).mockResolvedValue(undefined);
 
-      const result = await createDataSourceService(
-        mockBody,
-        mockTransaction,
-        fakeToken
-      );
+      const result = await createDataSourceService(mockBody, fakeToken);
 
       expect(DataLayer.findAll).toHaveBeenCalledWith({
         where: { id: { [Op.in]: ['layer1', 'layer2'] } },
+        transaction: mockTransaction,
       });
-      expect(mockDataSource.setDataLayers).toHaveBeenCalledWith(mockDataLayers);
+      expect(mockDataSource.setDataLayers).toHaveBeenCalledWith(
+        mockDataLayers,
+        { transaction: mockTransaction }
+      );
       expect(createAssetHandler).toHaveBeenCalledWith(
         mockBody,
         [],
@@ -819,16 +816,15 @@ describe('data-source.service', () => {
       vi.mocked(createAssetHandler).mockResolvedValue(mockAssetBody);
       vi.mocked(insertAsset).mockResolvedValue(undefined);
 
-      const result = await createDataSourceService(
-        mockBody,
-        mockTransaction,
-        fakeToken
-      );
+      const result = await createDataSourceService(mockBody, fakeToken);
 
       expect(DataLayer.findAll).toHaveBeenCalledWith({
         where: { id: { [Op.in]: ['layer1'] } },
+        transaction: mockTransaction,
       });
-      expect(mockDataSource.setDataLayers).toHaveBeenCalledWith([]);
+      expect(mockDataSource.setDataLayers).toHaveBeenCalledWith([], {
+        transaction: mockTransaction,
+      });
       expect(createAssetHandler).toHaveBeenCalledWith(
         mockBody,
         [],
@@ -857,11 +853,14 @@ describe('data-source.service', () => {
     it('should throw error for invalid source type', async () => {
       const mockBody = {
         ...mockBodyBase,
-        sourceConfiguration: { type: 'INVALID', url: 'https://example.com' },
+        sourceConfiguration: {
+          type: 'INVALID' as any,
+          url: 'https://example.com',
+        },
       };
 
       await expect(
-        createDataSourceService(mockBody, mockTransaction, fakeToken)
+        createDataSourceService(mockBody, fakeToken)
       ).rejects.toThrow('Invalid source type');
       expect(DataSource.create).not.toHaveBeenCalled();
       expect(createAssetHandler).not.toHaveBeenCalled();
@@ -871,7 +870,7 @@ describe('data-source.service', () => {
       const mockBody = {
         ...mockBodyBase,
         securityConfiguration: {
-          type: 'INVALID',
+          type: 'INVALID' as any,
           clientId: 'client123',
           clientSecret: 'secret123',
           authServer: 'https://auth.example.com',
@@ -879,7 +878,7 @@ describe('data-source.service', () => {
       };
 
       await expect(
-        createDataSourceService(mockBody, mockTransaction, fakeToken)
+        createDataSourceService(mockBody, fakeToken)
       ).rejects.toThrow('Invalid security type');
       expect(DataSource.create).not.toHaveBeenCalled();
       expect(createAssetHandler).not.toHaveBeenCalled();
@@ -890,7 +889,7 @@ describe('data-source.service', () => {
       vi.mocked(DataSource.create).mockResolvedValue(null);
 
       await expect(
-        createDataSourceService(mockBody, mockTransaction, fakeToken)
+        createDataSourceService(mockBody, fakeToken)
       ).rejects.toThrow('Failed to create data source');
       expect(createAssetHandler).not.toHaveBeenCalled();
     });
@@ -907,7 +906,7 @@ describe('data-source.service', () => {
       );
 
       await expect(
-        createDataSourceService(mockBody, mockTransaction, fakeToken)
+        createDataSourceService(mockBody, fakeToken)
       ).rejects.toThrow('Auth error');
       expect(insertAsset).not.toHaveBeenCalled();
     });
@@ -922,7 +921,7 @@ describe('data-source.service', () => {
       );
 
       await expect(
-        createDataSourceService(mockBody, mockTransaction, fakeToken)
+        createDataSourceService(mockBody, fakeToken)
       ).rejects.toThrow('Source config error');
       expect(SecurityConfiguration.create).not.toHaveBeenCalled();
     });
@@ -938,7 +937,7 @@ describe('data-source.service', () => {
       );
 
       await expect(
-        createDataSourceService(mockBody, mockTransaction, fakeToken)
+        createDataSourceService(mockBody, fakeToken)
       ).rejects.toThrow('Security config error');
       expect(Municipality.findAll).not.toHaveBeenCalled();
     });
@@ -1593,12 +1592,7 @@ describe('data-source.service', () => {
   describe('updateDataSourceService', () => {
     it('should throw if dataSourceId is missing', async () => {
       await expect(
-        updateDataSourceService(
-          undefined as any,
-          {} as any,
-          mockTransaction,
-          fakeToken
-        )
+        updateDataSourceService(undefined as any, {} as any, fakeToken)
       ).rejects.toThrow('dataSourceId is required');
       expect(updateAssetHandler).not.toHaveBeenCalled();
       expect(updateAssetWithLineage).not.toHaveBeenCalled();
@@ -1610,11 +1604,12 @@ describe('data-source.service', () => {
       const result = await updateDataSourceService(
         'non-existent-id',
         {} as any,
-        mockTransaction,
         fakeToken
       );
 
-      expect(DataSource.findByPk).toHaveBeenCalledWith('non-existent-id');
+      expect(DataSource.findByPk).toHaveBeenCalledWith('non-existent-id', {
+        transaction: mockTransaction,
+      });
       expect(updateAssetHandler).not.toHaveBeenCalled();
       expect(updateAssetWithLineage).not.toHaveBeenCalled();
       expect(result).toBeNull();
@@ -1677,7 +1672,6 @@ describe('data-source.service', () => {
       const result = await updateDataSourceService(
         dataSourceId,
         body as any,
-        mockTransaction,
         fakeToken
       );
 
@@ -1758,7 +1752,6 @@ describe('data-source.service', () => {
       const result = await updateDataSourceService(
         dataSourceId,
         body as any,
-        mockTransaction,
         fakeToken
       );
 
@@ -1847,7 +1840,6 @@ describe('data-source.service', () => {
       const result = await updateDataSourceService(
         dataSourceId,
         body as any,
-        mockTransaction,
         fakeToken
       );
 
@@ -1937,7 +1929,6 @@ describe('data-source.service', () => {
       const result = await updateDataSourceService(
         dataSourceId,
         body as any,
-        mockTransaction,
         fakeToken
       );
 
@@ -2055,7 +2046,6 @@ describe('data-source.service', () => {
       const result = await updateDataSourceService(
         dataSourceId,
         body as any,
-        mockTransaction,
         fakeToken
       );
 
@@ -2143,7 +2133,6 @@ describe('data-source.service', () => {
       const result = await updateDataSourceService(
         dataSourceId,
         body as any,
-        mockTransaction,
         fakeToken
       );
 
@@ -2222,7 +2211,6 @@ describe('data-source.service', () => {
       const result = await updateDataSourceService(
         dataSourceId,
         body as any,
-        mockTransaction,
         fakeToken
       );
 
@@ -2252,12 +2240,7 @@ describe('data-source.service', () => {
       );
 
       await expect(
-        updateDataSourceService(
-          dataSourceId,
-          body as any,
-          mockTransaction,
-          fakeToken
-        )
+        updateDataSourceService(dataSourceId, body as any, fakeToken)
       ).rejects.toThrow('Auth error during update');
       expect(updateAssetHandler).not.toHaveBeenCalled();
     });
@@ -2275,12 +2258,7 @@ describe('data-source.service', () => {
       );
 
       await expect(
-        updateDataSourceService(
-          dataSourceId,
-          body as any,
-          mockTransaction,
-          fakeToken
-        )
+        updateDataSourceService(dataSourceId, body as any, fakeToken)
       ).rejects.toThrow('DB update error');
       expect(updateAssetHandler).not.toHaveBeenCalled();
     });
@@ -2303,12 +2281,7 @@ describe('data-source.service', () => {
       );
 
       await expect(
-        updateDataSourceService(
-          dataSourceId,
-          body as any,
-          mockTransaction,
-          fakeToken
-        )
+        updateDataSourceService(dataSourceId, body as any, fakeToken)
       ).rejects.toThrow('Source config update error');
       expect(updateAssetHandler).not.toHaveBeenCalled();
     });
@@ -2331,12 +2304,7 @@ describe('data-source.service', () => {
       );
 
       await expect(
-        updateDataSourceService(
-          dataSourceId,
-          body as any,
-          mockTransaction,
-          fakeToken
-        )
+        updateDataSourceService(dataSourceId, body as any, fakeToken)
       ).rejects.toThrow('Security config update error');
       expect(updateAssetHandler).not.toHaveBeenCalled();
     });

@@ -12,39 +12,36 @@ import {
 import { DataSourceBody, DataSourceParams } from '../types/dataSource.types.js';
 import { FilterParams, FilterRoute } from '../types/filter.type.js';
 
-// Create a new data source
 export const createDataSource = async (
   req: FastifyRequest<{ Body: DataSourceBody }>,
   res: FastifyReply
 ): Promise<void> => {
-  const t = await DataSource.sequelize?.transaction();
-
   try {
     const response = await createDataSourceService(
       req.body,
-      t,
       req.cookies.access_token
     );
-    await t!.commit();
+
     return res.status(HTTP_CONSTANTS.HTTP_STATUS_CREATED).send(response);
   } catch (error: unknown) {
-    await t!.rollback();
-    if (
-      error instanceof Error &&
-      (error.message === 'Invalid source type' ||
-        error.message === 'Invalid security type')
-    ) {
-      return res
-        .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
-        .send({ error: error.message });
+    if (error instanceof Error) {
+      if (
+        error.message === 'Invalid source type' ||
+        error.message === 'Invalid security type' ||
+        error.message === 'Data source name already exists'
+      ) {
+        return res
+          .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
+          .send({ error: error.message });
+      }
     }
-    return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+
+    return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
       error: 'Error creating data source',
     });
   }
 };
 
-// List all data sources
 export const listDataSources = async (
   req: FastifyRequest<FilterRoute>,
   res: FastifyReply
@@ -74,7 +71,6 @@ export const listDataSources = async (
   }
 };
 
-// Get a data source by ID
 export const getDataSourceById = async (
   req: FastifyRequest<{ Params: DataSourceParams }>,
   res: FastifyReply
@@ -113,7 +109,6 @@ export const getDataSourceById = async (
   }
 };
 
-// Delete a data source by ID
 export const deleteDataSource = async (
   req: FastifyRequest<{ Params: DataSourceParams }>,
   res: FastifyReply
@@ -181,12 +176,10 @@ export const updateDataSource = async (
   req: FastifyRequest<{ Params: DataSourceParams; Body: DataSourceBody }>,
   res: FastifyReply
 ): Promise<void> => {
-  const t = await DataSource.sequelize?.transaction();
-
   try {
     const { dataSourceId } = req.params;
+
     if (!dataSourceId) {
-      await t?.rollback();
       return res
         .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
         .send({ error: 'dataSourceId is required' });
@@ -195,23 +188,20 @@ export const updateDataSource = async (
     const updated = await updateDataSourceService(
       dataSourceId,
       req.body,
-      t,
       req.cookies.access_token
     );
 
     if (!updated) {
-      await t?.rollback();
       return res
-        .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
+        .status(HTTP_CONSTANTS.HTTP_STATUS_NOT_FOUND)
         .send({ error: 'Data source not found' });
     }
 
-    await t?.commit();
     return res.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send(updated);
-  } catch {
-    await t?.rollback();
-    return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+  } catch (error) {
+    return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
       error: 'Error updating data source',
+      details: (error as Error).message,
     });
   }
 };

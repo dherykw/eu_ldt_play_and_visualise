@@ -708,7 +708,6 @@ describe('updatePlot controller', () => {
       error: 'Error updating plot',
       details: 'dataLayerId and plotId are required',
     });
-    expect(transactionMock.rollback).toHaveBeenCalled();
   });
 
   it('should return 400 if plotId is missing', async () => {
@@ -723,7 +722,6 @@ describe('updatePlot controller', () => {
       error: 'Error updating plot',
       details: 'dataLayerId and plotId are required',
     });
-    expect(transactionMock.rollback).toHaveBeenCalled();
   });
 
   it('should return 200 with the updated plot', async () => {
@@ -753,14 +751,11 @@ describe('updatePlot controller', () => {
       req.body,
       'data-layer-123',
       'user-123',
-      'plot-id-456',
-      transactionMock
+      'plot-id-456'
     );
     expect(sanitizeResponse).toHaveBeenCalledWith(updatedPlot);
     expect(statusMock).toHaveBeenCalledWith(HTTP_CONSTANTS.HTTP_STATUS_OK);
     expect(sendMock).toHaveBeenCalledWith(sanitizedPlot);
-    expect(transactionMock.commit).toHaveBeenCalled();
-    expect(transactionMock.rollback).not.toHaveBeenCalled();
   });
 
   it('should handle errors from authProvider and return 400', async () => {
@@ -776,7 +771,6 @@ describe('updatePlot controller', () => {
     expect(sendMock).toHaveBeenCalledWith({
       error: 'Error updating plot',
     });
-    expect(transactionMock.rollback).toHaveBeenCalled();
   });
 
   it('should handle DataLayer not found error from updatePlotService and return 400', async () => {
@@ -798,7 +792,6 @@ describe('updatePlot controller', () => {
       error: 'Error updating plot',
       details: 'DataLayer not found',
     });
-    expect(transactionMock.rollback).toHaveBeenCalled();
   });
 
   it('should handle Plot not found error from updatePlotService and return 400', async () => {
@@ -818,7 +811,6 @@ describe('updatePlot controller', () => {
       error: 'Error updating plot',
       details: 'Plot not found',
     });
-    expect(transactionMock.rollback).toHaveBeenCalled();
   });
 
   it('should handle generic errors from updatePlotService and return 400', async () => {
@@ -837,7 +829,6 @@ describe('updatePlot controller', () => {
     expect(sendMock).toHaveBeenCalledWith({
       error: 'Error updating plot',
     });
-    expect(transactionMock.rollback).toHaveBeenCalled();
   });
 
   it('should handle non-Error exceptions and return 400', async () => {
@@ -856,7 +847,6 @@ describe('updatePlot controller', () => {
     expect(sendMock).toHaveBeenCalledWith({
       error: 'Error updating plot',
     });
-    expect(transactionMock.rollback).toHaveBeenCalled();
   });
 
   it('should handle missing access_token in cookies', async () => {
@@ -870,7 +860,6 @@ describe('updatePlot controller', () => {
     expect(sendMock).toHaveBeenCalledWith({
       error: 'Error updating plot',
     });
-    expect(transactionMock.rollback).toHaveBeenCalled();
   });
 
   it('should handle undefined cookies', async () => {
@@ -884,7 +873,6 @@ describe('updatePlot controller', () => {
     expect(sendMock).toHaveBeenCalledWith({
       error: 'Error updating plot',
     });
-    expect(transactionMock.rollback).toHaveBeenCalled();
   });
 
   it('should handle null dataLayerId', async () => {
@@ -902,7 +890,6 @@ describe('updatePlot controller', () => {
       error: 'Error updating plot',
       details: 'dataLayerId and plotId are required',
     });
-    expect(transactionMock.rollback).toHaveBeenCalled();
   });
 
   it('should handle missing params object', async () => {
@@ -916,7 +903,6 @@ describe('updatePlot controller', () => {
     expect(sendMock).toHaveBeenCalledWith({
       error: 'Error updating plot',
     });
-    expect(transactionMock.rollback).toHaveBeenCalled();
   });
 });
 
@@ -925,17 +911,10 @@ describe('deletePlot controller', () => {
   let res: FastifyReply;
   let sendMock: ReturnType<typeof vi.fn>;
   let statusMock: ReturnType<typeof vi.fn>;
-  let transactionMock: Transaction;
 
   beforeEach(() => {
     sendMock = vi.fn();
     statusMock = vi.fn().mockReturnValue({ send: sendMock });
-    transactionMock = {
-      commit: vi.fn(),
-      rollback: vi.fn(),
-      afterCommit: vi.fn(),
-      LOCK: {} as any,
-    } as unknown as Transaction;
     req = {
       params: {
         dataLayerId: 'data-layer-123',
@@ -947,9 +926,6 @@ describe('deletePlot controller', () => {
     } as unknown as MockRequest;
     res = { status: statusMock } as unknown as FastifyReply;
     vi.clearAllMocks();
-    vi.mocked((Plot.sequelize as any).transaction).mockResolvedValue(
-      transactionMock
-    );
   });
 
   it('should return 400 if dataLayerId is missing', async () => {
@@ -964,7 +940,6 @@ describe('deletePlot controller', () => {
       error: 'Error deleting plot',
       details: 'dataLayerId and plotId are required',
     });
-    expect(transactionMock.rollback).not.toHaveBeenCalled();
   });
 
   it('should return 400 if plotId is missing', async () => {
@@ -979,7 +954,6 @@ describe('deletePlot controller', () => {
       error: 'Error deleting plot',
       details: 'dataLayerId and plotId are required',
     });
-    expect(transactionMock.rollback).not.toHaveBeenCalled();
   });
 
   it('should return 204 if plot is deleted successfully', async () => {
@@ -988,7 +962,7 @@ describe('deletePlot controller', () => {
     vi.mocked(authProvider.getUserInfo).mockResolvedValue({
       userInfo: mockUserInfo,
     });
-    vi.mocked(deletePlotService).mockResolvedValue(undefined);
+    vi.mocked(deletePlotService).mockResolvedValue(true);
 
     await deletePlot(req, res);
 
@@ -996,11 +970,8 @@ describe('deletePlot controller', () => {
     expect(deletePlotService).toHaveBeenCalledWith(
       'data-layer-123',
       'plot-id-456',
-      'user-123',
-      transactionMock
+      'user-123'
     );
-    expect(transactionMock.commit).toHaveBeenCalled();
-    expect(transactionMock.rollback).not.toHaveBeenCalled();
     expect(statusMock).toHaveBeenCalledWith(
       HTTP_CONSTANTS.HTTP_STATUS_NO_CONTENT
     );
@@ -1020,7 +991,6 @@ describe('deletePlot controller', () => {
     expect(sendMock).toHaveBeenCalledWith({
       error: 'Error deleting plot',
     });
-    expect(transactionMock.rollback).toHaveBeenCalled();
   });
 
   it('should handle DataLayer not found error from deletePlotService and return 400', async () => {
@@ -1042,7 +1012,6 @@ describe('deletePlot controller', () => {
       error: 'Error deleting plot',
       details: 'DataLayer not found',
     });
-    expect(transactionMock.rollback).toHaveBeenCalled();
   });
 
   it('should handle Plot not found error from deletePlotService and return 400', async () => {
@@ -1062,7 +1031,6 @@ describe('deletePlot controller', () => {
       error: 'Error deleting plot',
       details: 'Plot not found',
     });
-    expect(transactionMock.rollback).toHaveBeenCalled();
   });
 
   it('should handle generic errors from deletePlotService and return 400', async () => {
@@ -1081,7 +1049,6 @@ describe('deletePlot controller', () => {
     expect(sendMock).toHaveBeenCalledWith({
       error: 'Error deleting plot',
     });
-    expect(transactionMock.rollback).toHaveBeenCalled();
   });
 
   it('should handle non-Error exceptions and return 400', async () => {
@@ -1100,7 +1067,6 @@ describe('deletePlot controller', () => {
     expect(sendMock).toHaveBeenCalledWith({
       error: 'Error deleting plot',
     });
-    expect(transactionMock.rollback).toHaveBeenCalled();
   });
 
   it('should handle missing access_token in cookies', async () => {
@@ -1114,7 +1080,6 @@ describe('deletePlot controller', () => {
     expect(sendMock).toHaveBeenCalledWith({
       error: 'Error deleting plot',
     });
-    expect(transactionMock.rollback).toHaveBeenCalled();
   });
 
   it('should handle undefined cookies', async () => {
@@ -1128,7 +1093,6 @@ describe('deletePlot controller', () => {
     expect(sendMock).toHaveBeenCalledWith({
       error: 'Error deleting plot',
     });
-    expect(transactionMock.rollback).toHaveBeenCalled();
   });
 
   it('should handle null dataLayerId', async () => {
@@ -1146,7 +1110,6 @@ describe('deletePlot controller', () => {
       error: 'Error deleting plot',
       details: 'dataLayerId and plotId are required',
     });
-    expect(transactionMock.rollback).not.toHaveBeenCalled();
   });
 
   it('should handle missing params object', async () => {
@@ -1160,6 +1123,5 @@ describe('deletePlot controller', () => {
     expect(sendMock).toHaveBeenCalledWith({
       error: 'Error deleting plot',
     });
-    expect(transactionMock.rollback).toHaveBeenCalled();
   });
 });

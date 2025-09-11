@@ -443,13 +443,10 @@ describe('datasource.controller', () => {
 
       await deleteDataSource(mockRequest, mockReply);
 
-      expect(DataSource.sequelize!.transaction).toHaveBeenCalled();
       expect(deleteDataSourceService).toHaveBeenCalledWith(
         '123e4567-e89b-12d3-a456-426614174000',
-        mockTransaction,
         fakeToken
       );
-      expect(mockTransaction.commit).toHaveBeenCalled();
       expect(mockReply.status).toHaveBeenCalledWith(204);
       expect(mockReply.send).toHaveBeenCalled();
     });
@@ -468,13 +465,10 @@ describe('datasource.controller', () => {
 
       await deleteDataSource(mockRequest, mockReply);
 
-      expect(DataSource.sequelize!.transaction).toHaveBeenCalled();
       expect(deleteDataSourceService).toHaveBeenCalledWith(
         '123e4567-e89b-12d3-a456-426614174000',
-        mockTransaction,
         fakeToken
       );
-      expect(mockTransaction.rollback).toHaveBeenCalled();
       expect(mockReply.status).toHaveBeenCalledWith(400);
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Error deleting data source',
@@ -496,13 +490,10 @@ describe('datasource.controller', () => {
 
       await deleteDataSource(mockRequest, mockReply);
 
-      expect(DataSource.sequelize!.transaction).toHaveBeenCalled();
       expect(deleteDataSourceService).toHaveBeenCalledWith(
         '123e4567-e89b-12d3-a456-426614174000',
-        mockTransaction,
         fakeToken
       );
-      expect(mockTransaction.rollback).toHaveBeenCalled();
       expect(mockReply.status).toHaveBeenCalledWith(400);
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Cannot delete data source',
@@ -525,13 +516,10 @@ describe('datasource.controller', () => {
 
       await deleteDataSource(mockRequest, mockReply);
 
-      expect(DataSource.sequelize!.transaction).toHaveBeenCalled();
       expect(deleteDataSourceService).toHaveBeenCalledWith(
         '123e4567-e89b-12d3-a456-426614174000',
-        mockTransaction,
         fakeToken
       );
-      expect(mockTransaction.rollback).toHaveBeenCalled();
       expect(mockReply.status).toHaveBeenCalledWith(400);
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Error deleting data source',

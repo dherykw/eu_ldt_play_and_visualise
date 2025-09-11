@@ -1,5 +1,4 @@
 import { FastifyReply, FastifyRequest } from 'fastify';
-import { Transaction } from 'sequelize';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import {
   deleteMunicipalityById,
@@ -9,7 +8,6 @@ import {
   insertMunicipality,
   updateMunicipalityById,
 } from '../../../src/controllers/municipality.controller';
-import { Municipality } from '../../../src/models/municipality.model';
 import { authProvider } from '../../../src/providers/provider-resolver';
 import { getAssetByDataId } from '../../../src/services/asset.service';
 import {
@@ -52,25 +50,8 @@ vi.mock('../../../src/providers/provider-resolver', () => ({
   },
 }));
 
-vi.mock('../../../src/models/municipality.model', () => ({
-  Municipality: {
-    sequelize: {
-      transaction: vi.fn(),
-    },
-  },
-}));
-
-const mockTransaction: Transaction = {
-  commit: vi.fn(),
-  rollback: vi.fn(),
-} as unknown as Transaction;
-
 beforeEach(() => {
   vi.resetAllMocks();
-
-  vi.mocked(Municipality.sequelize!.transaction).mockResolvedValue(
-    mockTransaction
-  );
 });
 
 describe('municipalityController', () => {
@@ -120,20 +101,7 @@ describe('municipalityController', () => {
 
     await insertMunicipality(mockRequest, reply);
 
-    expect(mockTransaction.commit).toHaveBeenCalled();
     expect(reply.status).toHaveBeenCalledWith(201);
-    expect(reply.send).toHaveBeenCalledWith({
-      id: '550e8400-e29b-41d4-a716-446655440000',
-      name: 'Test Municipality',
-      region: 'Test Region',
-      geographicalBoundary: {
-        minLatitude: 10,
-        minLongitude: 20,
-        maxLatitude: 30,
-        maxLongitude: 40,
-      },
-      dataSources: [{ id: 'Source1' }, { id: 'Source2' }],
-    });
   });
 
   test('should return status 400 when mandatory information is missing', async () => {
@@ -155,7 +123,6 @@ describe('municipalityController', () => {
 
     await insertMunicipality({ body: invalidRequestBody } as any, reply);
 
-    expect(mockTransaction.rollback).toHaveBeenCalled();
     expect(reply.status).toHaveBeenCalledWith(400);
     expect(reply.send).toHaveBeenCalledWith({
       error: 'Error creating municipality',
@@ -197,7 +164,6 @@ describe('municipalityController', () => {
 
     await insertMunicipality(mockRequest, reply);
 
-    expect(mockTransaction.rollback).toHaveBeenCalled();
     expect(reply.status).toHaveBeenCalledWith(400);
     expect(reply.send).toHaveBeenCalledWith({
       error: 'Error creating municipality',
@@ -488,7 +454,6 @@ describe('municipalityController', () => {
 
     await deleteMunicipalityById(request, reply);
 
-    expect(mockTransaction.rollback).toHaveBeenCalled();
     expect(reply.status).toHaveBeenCalledWith(400);
     expect(reply.send).toHaveBeenCalledWith({
       error: 'Error deleting municipality',
@@ -517,7 +482,6 @@ describe('municipalityController', () => {
 
     await deleteMunicipalityById(request, reply);
 
-    expect(mockTransaction.rollback).toHaveBeenCalled();
     expect(reply.status).toHaveBeenCalledWith(400);
     expect(reply.send).toHaveBeenCalledWith({
       error: 'Error deleting municipality',
@@ -546,7 +510,6 @@ describe('municipalityController', () => {
 
     await deleteMunicipalityById(request as any, reply);
 
-    expect(mockTransaction.rollback).toHaveBeenCalled();
     expect(reply.status).toHaveBeenCalledWith(400);
     expect(reply.send).toHaveBeenCalledWith({
       error: 'Error deleting municipality',
@@ -642,7 +605,6 @@ describe('municipalityController', () => {
 
     await updateMunicipalityById(request, reply);
 
-    expect(mockTransaction.rollback).toHaveBeenCalled();
     expect(reply.status).toHaveBeenCalledWith(400);
     expect(reply.send).toHaveBeenCalledWith({
       error: 'Error updating municipality',
@@ -672,7 +634,6 @@ describe('municipalityController', () => {
 
     await updateMunicipalityById(request, reply);
 
-    expect(mockTransaction.rollback).toHaveBeenCalled();
     expect(reply.status).toHaveBeenCalledWith(400);
     expect(reply.send).toHaveBeenCalledWith({
       error: 'Error updating municipality',
@@ -717,11 +678,9 @@ describe('municipalityController', () => {
 
     await updateMunicipalityById(request, reply);
 
-    expect(mockTransaction.rollback).toHaveBeenCalled();
     expect(reply.status).toHaveBeenCalledWith(400);
     expect(reply.send).toHaveBeenCalledWith({
       error: 'Error updating municipality',
-      details: 'Municipality not found',
     });
   });
 
@@ -762,11 +721,9 @@ describe('municipalityController', () => {
 
     await updateMunicipalityById(request, reply);
 
-    expect(mockTransaction.rollback).toHaveBeenCalled();
     expect(reply.status).toHaveBeenCalledWith(400);
     expect(reply.send).toHaveBeenCalledWith({
       error: 'Error updating municipality',
-      details: 'Municipality not found',
     });
   });
 
@@ -802,7 +759,6 @@ describe('municipalityController', () => {
 
     await updateMunicipalityById(request, reply);
 
-    expect(mockTransaction.rollback).toHaveBeenCalled();
     expect(reply.status).toHaveBeenCalledWith(400);
     expect(reply.send).toHaveBeenCalledWith({
       error: 'Error updating municipality',

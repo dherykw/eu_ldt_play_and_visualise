@@ -255,58 +255,66 @@ export async function getDataSourceByIdService(
 
 export async function deleteDataSourceService(
   dataSourceId: string,
-  transaction: any,
   token: any
 ) {
-  if (!dataSourceId) {
-    throw new Error('dataSourceId is required');
+  const t = await DataSource.sequelize?.transaction();
+
+  try {
+    if (!dataSourceId) {
+      throw new Error('dataSourceId is required');
+    }
+
+    const dataSource = await DataSource.findByPk(dataSourceId, {
+      include: [
+        { model: Municipality, as: 'Municipalities' },
+        { model: DataLayer, as: 'DataLayers' },
+      ],
+      transaction: t,
+    });
+
+    if (!dataSource) {
+      throw new Error('dataSource not found');
+    }
+
+    const hasAssociations =
+      dataSource.Municipalities && dataSource.Municipalities.length > 0
+        ? true
+        : dataSource.DataLayers && dataSource.DataLayers.length > 0;
+
+    if (hasAssociations) {
+      await t?.rollback();
+      return { hasAssociations: true };
+    }
+
+    await SourceConfigModel.destroy({
+      where: { datasource_id: dataSourceId },
+      transaction: t,
+    });
+
+    await SecurityConfigModel.destroy({
+      where: { datasource_id: dataSourceId },
+      transaction: t,
+    });
+
+    await dataSource.destroy({ transaction: t });
+
+    const { userInfo } = await authProvider.getUserInfo(token);
+
+    const assetsData = await deleteAssetHandler(dataSourceId, userInfo.sub);
+
+    await updateAssetWithLineage(
+      assetsData.assetId,
+      assetsData.assetChange,
+      assetsData.assetLineage,
+      t
+    );
+
+    await t?.commit();
+    return { deleted: true };
+  } catch (error) {
+    await t?.rollback();
+    throw error;
   }
-
-  const dataSource = await DataSource.findByPk(dataSourceId, {
-    include: [
-      { model: Municipality, as: 'Municipalities' },
-      { model: DataLayer, as: 'DataLayers' },
-    ],
-    transaction,
-  });
-
-  if (!dataSource) {
-    throw new Error('dataSource not found');
-  }
-
-  const hasAssociations =
-    dataSource.Municipalities && dataSource.Municipalities.length > 0
-      ? true
-      : dataSource.DataLayers && dataSource.DataLayers.length > 0;
-
-  if (hasAssociations) {
-    return { hasAssociations: true };
-  }
-
-  await SourceConfigModel.destroy({
-    where: { datasource_id: dataSourceId },
-    transaction,
-  });
-
-  await SecurityConfigModel.destroy({
-    where: { datasource_id: dataSourceId },
-    transaction,
-  });
-
-  await dataSource.destroy({ transaction });
-
-  const { userInfo } = await authProvider.getUserInfo(token);
-
-  const assetsData = await deleteAssetHandler(dataSourceId, userInfo.sub);
-
-  await updateAssetWithLineage(
-    assetsData.assetId,
-    assetsData.assetChange,
-    assetsData.assetLineage,
-    transaction
-  );
-
-  return { deleted: true };
 }
 
 export async function updateDataSourceService(

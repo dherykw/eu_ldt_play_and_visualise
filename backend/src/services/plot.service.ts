@@ -148,9 +148,10 @@ export async function updatePlotService(
   body: PlotBody,
   dataLayerId: string,
   userId: string,
-  plotId: string,
-  transaction?: any
+  plotId: string
 ) {
+  const transaction = await DataLayer.sequelize!.transaction();
+
   if (!dataLayerId) {
     throw new Error('dataLayerId is required');
   }
@@ -212,21 +213,18 @@ export async function updatePlotService(
 
     return plot.dataValues;
   } catch (err) {
-    if (transaction) {
-      await transaction.rollback();
-    }
-    throw new Error(
-      `Failed to update plot: ${err instanceof Error ? err.message : String(err)}`
-    );
+    await transaction.rollback();
+    throw err;
   }
 }
 
 export async function deletePlotService(
   dataLayerId: string,
   plotId: string,
-  userId: string,
-  transaction?: any
+  userId: string
 ) {
+  const transaction = await DataLayer.sequelize!.transaction();
+
   if (!dataLayerId) {
     throw new Error('dataLayerId is required');
   }
@@ -255,12 +253,11 @@ export async function deletePlotService(
       assetsData.assetLineage,
       transaction
     );
+
+    await transaction.commit();
+    return true;
   } catch (err) {
-    if (transaction) {
-      await transaction.rollback();
-    }
-    throw new Error(
-      `Failed to delete plot: ${err instanceof Error ? err.message : String(err)}`
-    );
+    await transaction.rollback();
+    throw err;
   }
 }

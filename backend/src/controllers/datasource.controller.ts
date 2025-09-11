@@ -1,6 +1,5 @@
 import { FastifyReply, FastifyRequest } from 'fastify';
 import { constants as HTTP_CONSTANTS } from 'http2';
-import { DataSource } from '../models/dataSource.model.js';
 import {
   createDataSourceService,
   deleteDataSourceService,
@@ -113,19 +112,15 @@ export const deleteDataSource = async (
   req: FastifyRequest<{ Params: DataSourceParams }>,
   res: FastifyReply
 ): Promise<void> => {
-  const t = await DataSource.sequelize?.transaction();
-
   try {
     const { dataSourceId } = req.params;
 
     const result = await deleteDataSourceService(
       dataSourceId,
-      t,
       req.cookies.access_token
     );
 
     if (result?.hasAssociations) {
-      await t?.rollback();
       return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
         error: 'Cannot delete data source',
         details:
@@ -133,10 +128,8 @@ export const deleteDataSource = async (
       });
     }
 
-    await t?.commit();
     return res.status(HTTP_CONSTANTS.HTTP_STATUS_NO_CONTENT).send();
   } catch (error: unknown) {
-    await t?.rollback();
     if (error instanceof Error && error.message === 'dataSource not found') {
       return res
         .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)

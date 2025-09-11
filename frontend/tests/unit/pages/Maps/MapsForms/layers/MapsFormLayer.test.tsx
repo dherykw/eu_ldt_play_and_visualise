@@ -27,6 +27,19 @@ jest.mock('../../../../../../src/components/Forms/PVTextField', () => ({
   ),
 }));
 
+jest.mock('@uiw/react-color', () => ({
+  Sketch: () => <div data-testid="mock-sketch" />,
+  __esModule: true,
+  default: { Sketch: () => <div data-testid="mock-sketch" /> },
+}));
+
+jest.mock('../../../../../../src/components/Forms/PVColor', () => ({
+  __esModule: true,
+  default: ({ label, name }: { label: string; name: string }) => (
+    <input data-testid={`mock-color-${name}`} aria-label={label} />
+  ),
+}));
+
 jest.mock('../../../../../../src/components/PVDataSelect/PVDataSelect', () => ({
   __esModule: true,
   default: ({
@@ -109,6 +122,7 @@ describe('MapsFormLayer Component', () => {
         errors: {},
       },
       _fields: {},
+      _names: { mount: new Set(), unMount: new Set(), array: new Set() },
     };
 
     mockHandleSubmit = jest.fn((cb: SubmitHandler<LayerFormData>) => async (e: React.FormEvent) => {

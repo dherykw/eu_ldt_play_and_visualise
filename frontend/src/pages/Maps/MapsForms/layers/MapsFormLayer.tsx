@@ -11,6 +11,7 @@ import { LayerFormData } from '../../../../models/maps.model';
 import { LAYER_TYPES, LAYER_TYPES_WITH_TEXT_FIELD } from '../../../../utils/mapUtils';
 import { MapStyleInfo } from '../../../../components/Maps/maps.interfaces';
 import PVSwitch from '../../../../components/Forms/PVSwitch';
+import PVColor from '../../../../components/Forms/PVColor';
 
 export interface MapsFormLayerProps {
   readonly onCancel: () => void;
@@ -149,17 +150,16 @@ function MapsFormLayer({
           </Box>
         )}
         <Box sx={{ flex: '1 1 48%', maxWidth: '402px' }}>
-          <PVTextField
+          <PVColor
             name="configuration.color"
-            type="color"
-            defVal="#000000"
+            defVal="#000000ff"
             control={control}
             label={t(`${TRANSLATION_PREFIX}.fields.color`)}
             rules={{
               required: t('common.required_field'),
             }}
             muiProps={{
-              InputProps: { className: 'input-style' },
+              InputProps: { className: 'input-style pv-color-root' },
             }}
           />
         </Box>

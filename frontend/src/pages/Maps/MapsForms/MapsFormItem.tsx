@@ -115,7 +115,7 @@ function MapsFormItem({
             >
               <IconButton size="small" onClick={onToggleVisibility}>
                 {visibility ? (
-                  <VisibilityIcon fontSize="small" />
+                  <VisibilityIcon fontSize="small" data-testid="visibility-on" />
                 ) : (
                   <VisibilityOffIcon fontSize="small" />
                 )}

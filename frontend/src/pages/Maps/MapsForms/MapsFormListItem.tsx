@@ -79,7 +79,7 @@ function MapsFormListItem({
   const itemIds = items.map((it) => it.configuration.key);
 
   return (
-    <Box data-testid="maps-form-list-item">
+    <Box data-testid={`maps-form-list-${title}`}>
       <Accordion
         className="accordion-style"
         defaultExpanded

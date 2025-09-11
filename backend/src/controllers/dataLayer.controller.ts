@@ -13,6 +13,10 @@ import {
   getDataFromAPI,
   getDataFromDB,
 } from '@services/dataLayerData.service.js';
+import {
+  streamDataLayerData,
+  Streamer,
+} from '@services/dataLayerDataStream.service.js';
 import { FastifyReply, FastifyRequest } from 'fastify';
 import { constants as HTTP_CONSTANTS } from 'http2';
 import { authProvider } from '../providers/provider-resolver.js';
@@ -266,14 +270,20 @@ export const getDataLayerData = async (
   }>,
   res: FastifyReply
 ): Promise<void> => {
+  let streamer: Streamer | undefined;
   try {
     const { dataLayerId } = req.params;
 
     if (!dataLayerId) {
-      return res
+      res
         .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
         .send({ error: 'dataLayerId is required' });
+      return undefined;
     }
+
+    // Check if the client accepts Server-Sent Events
+    const acceptHeader = req.headers.accept;
+    const isSSE = acceptHeader?.includes('text/event-stream');
 
     const cookieHeader = req.headers.cookie ?? '';
     const type = Object.values(DataLayerDataType).includes(
@@ -281,6 +291,37 @@ export const getDataLayerData = async (
     )
       ? req.query.type
       : DataLayerDataType.GEO;
+
+    if (isSSE) {
+      // SSE logic
+      res.raw.writeHead(HTTP_CONSTANTS.HTTP_STATUS_OK, {
+        'Content-Type': 'text/event-stream',
+        'Cache-Control': 'no-cache',
+        Connection: 'keep-alive',
+      });
+
+      streamer = {
+        write: (formattedData: string) => {
+          res.raw.write(formattedData);
+        },
+        close: () => {
+          res.raw.end();
+        },
+        onClientDisconnect: (callback: () => void) => {
+          req.raw.on('close', callback);
+        },
+        registerCleanup: () => {},
+        executeCleanup: () => {},
+      };
+
+      await streamDataLayerData(dataLayerId, cookieHeader, streamer, {
+        getDataFromDB,
+        getAPIAuthInfo,
+        getDataFromAPI,
+      });
+      return undefined;
+    }
+    // Existing REST logic
     const { data, properties, errors } = await fetchDataLayerData(
       dataLayerId,
       cookieHeader,
@@ -292,12 +333,27 @@ export const getDataLayerData = async (
       type
     );
 
-    return res
+    res
       .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
       .send({ data, properties, errors });
-  } catch {
-    return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+    return undefined;
+  } catch (error: any) {
+    const errorMessage =
+      error instanceof Error ? error.message : 'Unknown error';
+
+    if (streamer) {
+      // If SSE headers were sent, send an SSE error event
+      streamer.write(
+        `event: error\ndata: ${JSON.stringify({ error: 'Error retrieving data layer data', details: errorMessage })}\n\n`
+      );
+      streamer.close();
+      return undefined;
+    }
+    // Otherwise, send a standard HTTP error response
+    res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
       error: 'Error retrieving data layer data',
+      details: errorMessage,
     });
+    return undefined;
   }
 };

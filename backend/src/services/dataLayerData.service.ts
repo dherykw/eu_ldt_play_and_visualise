@@ -7,7 +7,7 @@ import { DataLayerDataType } from '../types/dataLayer.types.js';
 import { BaseAuthProvider } from '../providers/auth-base.provider.js';
 import { getExpectedResponse } from '../utils/apiResponseTransformer/getExpectedResponse.js';
 
-interface DataLayerWithAssociations extends DataLayer {
+export interface DataLayerWithAssociations extends DataLayer {
   datasource: DataSource & {
     SourceConfiguration: SourceConfiguration;
     SecurityConfiguration: SecurityConfiguration;

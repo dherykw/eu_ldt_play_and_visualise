@@ -61,7 +61,7 @@ function MapsFormItem({
   color = '#1E88E5',
   onZoom,
   onToggleVisibility,
-  visibility = true,
+  visibility,
   errors,
   record,
   actions,

@@ -109,9 +109,11 @@ export const toggleMapLayerVisibility = (
   { layerFields, updateLayer }: ToggleVisibilityDependencies,
 ): void => {
   const index = layerFields.findIndex((l) => l.configuration.key === layer.configuration.key);
+  const toBool = (v: unknown): boolean => v === true || v === 'true' || v === 1 || v === '1';
   if (index >= 0) {
     const current = layerFields[index];
-    const newVisibility = !current.configuration.visibility;
+    const currentVisible = toBool(current.configuration.visibility);
+    const newVisibility = !currentVisible;
 
     updateLayer(index, {
       ...current,

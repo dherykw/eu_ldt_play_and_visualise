@@ -106,13 +106,7 @@ describe('datasource.controller', () => {
 
       await createDataSource(mockRequest, mockReply);
 
-      expect(DataSource.sequelize!.transaction).toHaveBeenCalled();
-      expect(createDataSourceService).toHaveBeenCalledWith(
-        mockBody,
-        mockTransaction,
-        fakeToken
-      );
-      expect(mockTransaction.commit).toHaveBeenCalled();
+      expect(createDataSourceService).toHaveBeenCalledWith(mockBody, fakeToken);
       expect(mockReply.status).toHaveBeenCalledWith(201);
       expect(mockReply.send).toHaveBeenCalledWith(mockResponse);
     });
@@ -144,8 +138,6 @@ describe('datasource.controller', () => {
 
       await createDataSource(mockRequest, mockReply);
 
-      expect(DataSource.sequelize!.transaction).toHaveBeenCalled();
-      expect(mockTransaction.rollback).toHaveBeenCalled();
       expect(mockReply.status).toHaveBeenCalledWith(400);
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Invalid source type',
@@ -179,8 +171,6 @@ describe('datasource.controller', () => {
 
       await createDataSource(mockRequest, mockReply);
 
-      expect(DataSource.sequelize!.transaction).toHaveBeenCalled();
-      expect(mockTransaction.rollback).toHaveBeenCalled();
       expect(mockReply.status).toHaveBeenCalledWith(400);
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Invalid security type',
@@ -214,9 +204,7 @@ describe('datasource.controller', () => {
 
       await createDataSource(mockRequest, mockReply);
 
-      expect(DataSource.sequelize!.transaction).toHaveBeenCalled();
-      expect(mockTransaction.rollback).toHaveBeenCalled();
-      expect(mockReply.status).toHaveBeenCalledWith(400);
+      expect(mockReply.status).toHaveBeenCalledWith(500);
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Error creating data source',
       });
@@ -253,13 +241,7 @@ describe('datasource.controller', () => {
 
       await createDataSource(mockRequest, mockReply);
 
-      expect(DataSource.sequelize!.transaction).toHaveBeenCalled();
-      expect(createDataSourceService).toHaveBeenCalledWith(
-        mockBody,
-        mockTransaction,
-        fakeToken
-      );
-      expect(mockTransaction.commit).toHaveBeenCalled();
+      expect(createDataSourceService).toHaveBeenCalledWith(mockBody, fakeToken);
       expect(mockReply.status).toHaveBeenCalledWith(201);
       expect(mockReply.send).toHaveBeenCalledWith(mockResponse);
     });
@@ -682,7 +664,6 @@ describe('datasource.controller', () => {
       expect(updateDataSourceService).toHaveBeenCalledWith(
         '123e4567-e89b-12d3-a456-426614174000',
         mockBody,
-        mockTransaction,
         fakeToken
       );
       expect(mockReply.status).toHaveBeenCalledWith(200);
@@ -783,10 +764,9 @@ describe('datasource.controller', () => {
       expect(updateDataSourceService).toHaveBeenCalledWith(
         '123e4567-e89b-12d3-a456-426614174000',
         mockBody,
-        mockTransaction,
         fakeToken
       );
-      expect(mockReply.status).toHaveBeenCalledWith(400);
+      expect(mockReply.status).toHaveBeenCalledWith(404);
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Data source not found',
       });
@@ -826,12 +806,12 @@ describe('datasource.controller', () => {
       expect(updateDataSourceService).toHaveBeenCalledWith(
         '123e4567-e89b-12d3-a456-426614174000',
         mockBody,
-        mockTransaction,
         fakeToken
       );
-      expect(mockReply.status).toHaveBeenCalledWith(400);
+      expect(mockReply.status).toHaveBeenCalledWith(500);
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Error updating data source',
+        details: 'Database error',
       });
     });
 
@@ -873,7 +853,6 @@ describe('datasource.controller', () => {
       expect(updateDataSourceService).toHaveBeenCalledWith(
         '123e4567-e89b-12d3-a456-426614174000',
         mockBody,
-        mockTransaction,
         fakeToken
       );
       expect(mockReply.status).toHaveBeenCalledWith(200);

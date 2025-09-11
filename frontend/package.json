@@ -32,6 +32,7 @@
     "@mui/material": "^7.3.2",
     "@mui/x-data-grid": "^8.11.1",
     "@types/geojson": "^7946.0.16",
+    "@uiw/react-color": "^2.8.0",
     "babylon-htmlmesh": "^2.0.1",
     "d3": "^7.9.0",
     "deck.gl": "^9.1.2",

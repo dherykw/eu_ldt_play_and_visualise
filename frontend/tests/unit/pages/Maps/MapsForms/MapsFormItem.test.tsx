@@ -1,8 +1,8 @@
-import { render, screen, fireEvent } from '@testing-library/react';
 import EditIcon from '@mui/icons-material/Edit';
-import { CustomError } from '../../../../../src/services/api';
-import MapsFormItem from '../../../../../src/pages/Maps/MapsForms/MapsFormItem';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { MapLayer } from '../../../../../src/models/maps.model';
+import MapsFormItem from '../../../../../src/pages/Maps/MapsForms/MapsFormItem';
+import { CustomError } from '../../../../../src/services/api';
 
 const layer = {
   id: '1234',
@@ -138,7 +138,7 @@ describe('MapsFormItem', () => {
         isReadOnly={false}
       />,
     );
-    expect(screen.getByTestId('VisibilityOffIcon')).toBeInTheDocument();
+    expect(screen.getByTestId('visibility-off')).toBeInTheDocument();
   });
 
   it('should use the default color if not provided', () => {

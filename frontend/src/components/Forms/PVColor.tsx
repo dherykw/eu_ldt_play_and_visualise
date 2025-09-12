@@ -141,7 +141,11 @@ function PVColor<TF extends FieldValues, TN extends Path<TF> = Path<TF>>({
             anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }}
           >
             <Box sx={{ p: 2 }}>
-              <Sketch color={draft} onChange={(c) => setDraft(c.hexa ?? c.hex)} />
+              <Sketch
+                color={draft}
+                onChange={(c) => setDraft(c.hexa ?? c.hex)}
+                data-testid={`${field.name}-color-selector`}
+              />
               <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 1, mt: 1 }}>
                 <Button
                   variant="contained"

@@ -106,6 +106,7 @@ export class MapsPage extends CommonPage {
             } else {
                 await this.page.getByRole('combobox', {name: 'Style'}).click();
                 await this.page.getByRole('option', {name: data['Map Style Information']}).click();
+                await this.page.getByRole('combobox', {name: 'Style'}).press('Tab');
             }
         }
     }
@@ -163,12 +164,12 @@ export class MapsPage extends CommonPage {
     }
 
     async clickMoreOnLayerItem(name: string,) {
-        await this.mapItemsListLocator.filter({hasText: 'Layers'}).getByTestId('maps-form-item').filter({hasText: name}).locator("[id^=\"long-button-\"]").click();
+        await this.mapItemsListLayersLocator.getByTestId('maps-form-item').filter({hasText: name}).locator("[id^=\"long-button-\"]").click();
     }
 
     async isLayerVisibleInMapLayerList(name: string, isVisible: boolean) {
-        if (isVisible) await expect(this.mapItemsListLocator.filter({hasText: 'Layers'}).getByTestId('maps-form-item').filter({hasText: name})).toBeVisible()
-        else await expect(this.mapItemsListLocator.filter({hasText: 'Layers'}).getByTestId('maps-form-item').filter({hasText: name})).not.toBeVisible()
+        if (isVisible) await expect(this.mapItemsListLayersLocator.getByTestId('maps-form-item').filter({hasText: name})).toBeVisible()
+        else await expect(this.mapItemsListLayersLocator.getByTestId('maps-form-item').filter({hasText: name})).not.toBeVisible()
     }
 
     async openKanbanMapDetails(name: string) {
@@ -187,7 +188,12 @@ export class MapsPage extends CommonPage {
     }
 
     async clickVisibilityButton(layerName: string) {
+        const beforeClick = await this.visibilityButton(layerName).screenshot();
         await this.visibilityButton(layerName).click();
+        await this.page.waitForTimeout(500);
+        const afterClick = await this.visibilityButton(layerName).screenshot();
+        expect(Buffer.compare(beforeClick, afterClick)).not.toBe(0);
+
     }
 
 
@@ -219,6 +225,14 @@ export class MapsPage extends CommonPage {
         for (let i = 0; i < data.length; i++) {
             const layerLocator = this.mapItemsListLayersLocator.getByTestId('maps-form-item').nth(i)
             await expect(layerLocator).toContainText(data[i].layerName)
+        }
+    }
+    async checkVisibilityButton({layerName, visibility}:{layerName: string, visibility: string} ) {
+        const visibilityButton = this.visibilityButton(layerName)
+        if (visibility === 'show') {
+            await expect(visibilityButton.getByTestId('visibility-on')).toBeVisible()
+        }else{
+            await expect(visibilityButton.getByTestId('visibility-off')).toBeVisible()
         }
     }
 }

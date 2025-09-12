@@ -66,7 +66,7 @@ Then(/^I (can|can not) see maps:$/, async ({}, visible: string, visualisationTab
     }
 });
 
-When(/^I click (hide|show) on "([^"]*)" layer$/, async ({page}, visibility: string, layerName: string) => {
+When(/^I click visibility on "([^"]*)" layer$/, async ({page}, visibility: string, layerName: string) => {
     await page.waitForLoadState('load')
     await page.waitForTimeout(1000)
     await mapsPage.captureMapScreenshot();
@@ -87,4 +87,9 @@ When('capture map image', async ({page}) => {
 
 Then(/^Map is displayed in view mode$/, async ({},) => {
     await mapsPage.mapDetailsAreVisible()
+});
+
+When(/^visibility icon display (hidden|show) value for "([^"]*)" layer$/, async ({}, visibility: string, layerName: string) => {
+    await mapsPage.checkVisibilityButton({layerName, visibility})
+
 });

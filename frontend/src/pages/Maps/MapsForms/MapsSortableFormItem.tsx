@@ -25,6 +25,8 @@ function MapsSortableFormItem({ id, ...props }: SortableMapsFormItemProps): Reac
     userSelect: 'none' as Css.Property.UserSelect,
   };
 
+  const toBool = (v: unknown) => v === true || v === 'true' || v === 1 || v === '1';
+
   return (
     <Box
       ref={setNodeRef}
@@ -40,7 +42,7 @@ function MapsSortableFormItem({ id, ...props }: SortableMapsFormItemProps): Reac
         color={props.color}
         onZoom={props.onZoom}
         onToggleVisibility={props.onToggleVisibility}
-        visibility={props.visibility}
+        visibility={toBool(props.visibility)}
         errors={props.errors}
         record={props.record}
         actions={props.actions}

@@ -43,6 +43,7 @@ Feature: [P&V-VIZ01] Select map to display
       | mapName        |
       | MAP_admin_priv |
     When I click Open on "MAP_admin_pub" map
+    And I click "Setup" button
     Then Map is displayed in view mode
 
   @TC12827 @tech
@@ -59,6 +60,37 @@ Feature: [P&V-VIZ01] Select map to display
     Given I am logged in as technician
     And I navigate to "Maps"
     And I click Open on "MAP_admin_pub" map
-    When I click hide on "VIS_Pinkie" layer
+    And I click "Setup" button
+    And visibility icon display show value for "VIS_Pinkie" layer
+    When I click visibility on "VIS_Pinkie" layer
     Then the map visualization should have changed
+    And visibility icon display hidden value for "VIS_Pinkie" layer
+
+  @TC12868 @tech
+  Scenario: P&V-VIZ07-FTC03 - The system does not display hidden layers in the 2D mode.
+    Given I am logged in as technician
+    And I navigate to "Maps"
+    And I open more "MAP_admin_pub" in maps
+    And I click "Edit" menu item
+    And visibility icon display show value for "VIS_Pinkie" layer
+    When I click visibility on "VIS_Pinkie" layer
+    Then the map visualization should have changed
+    And visibility icon display hidden value for "VIS_Pinkie" layer
+    And I click "Save" button
+    Then "Map updated successfully" message is displayed
+
+
+  @TC12865 @tech
+  Scenario: P&V-VIZ08-FTC01 - The system successfully shows a hidden layer.
+    Given I am logged in as technician
+    And I navigate to "Maps"
+    And I click Open on "MAP_admin_pub" map
+    And I click "Setup" button
+    And visibility icon display hidden value for "VIS_Pinkie" layer
+    When I click visibility on "VIS_Pinkie" layer
+    Then the map visualization should have changed
+    And visibility icon display show value for "VIS_Pinkie" layer
+
+
+
 

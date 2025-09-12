@@ -13,19 +13,19 @@ function MapButtons() {
 
   return (
     <Box sx={{ display: 'flex', flexDirection: 'row', gap: 1 }} data-testid="map-actions-buttons">
-      <Button variant="text" startIcon={<TuneIcon />} disabled>
+      <Button variant="text" sx={{ opacity: 0.6 }} startIcon={<TuneIcon />} disabled>
         {t(`${TRANSLATION_PREFIX}.summary`)}
       </Button>
-      <Button variant="text" startIcon={<CompareIcon />} disabled>
+      <Button variant="text" sx={{ opacity: 0.6 }} startIcon={<CompareIcon />} disabled>
         {t(`${TRANSLATION_PREFIX}.compare`)}
       </Button>
-      <Button variant="text" startIcon={<LayersOutlinedIcon />} disabled>
+      <Button variant="text" sx={{ opacity: 0.6 }} startIcon={<LayersOutlinedIcon />} disabled>
         {t(`${TRANSLATION_PREFIX}.layers`)}
       </Button>
-      <Button variant="text" startIcon={<LanguageOutlinedIcon />} disabled>
+      <Button variant="text" sx={{ opacity: 0.6 }} startIcon={<LanguageOutlinedIcon />} disabled>
         {t(`${TRANSLATION_PREFIX}.language`)}
       </Button>
-      <Button variant="text" startIcon={<InfoOutlineIcon />} disabled>
+      <Button variant="text" sx={{ opacity: 0.6 }} startIcon={<InfoOutlineIcon />} disabled>
         {t(`${TRANSLATION_PREFIX}.mapSettings`)}
       </Button>
       <Box
@@ -34,10 +34,10 @@ function MapButtons() {
       <Button variant="text" startIcon={<InfoOutlineIcon />} disabled>
         {t(`${TRANSLATION_PREFIX}.2Dview`)}
       </Button>
-      <Button variant="text" startIcon={<ThreeDRotationIcon />} disabled>
+      <Button variant="text" sx={{ opacity: 0.6 }} startIcon={<ThreeDRotationIcon />} disabled>
         {t(`${TRANSLATION_PREFIX}.3Dview`)}
       </Button>
-      <Button variant="text" startIcon={<InfoOutlineIcon />} disabled>
+      <Button variant="text" sx={{ opacity: 0.6 }} startIcon={<InfoOutlineIcon />} disabled>
         {t(`${TRANSLATION_PREFIX}.1stPersonView`)}
       </Button>
     </Box>

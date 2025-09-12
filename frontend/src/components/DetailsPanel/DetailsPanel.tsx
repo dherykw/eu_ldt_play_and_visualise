@@ -47,9 +47,10 @@ function DetailsPanel({ properties, onClose }: DetailsPanelProps): React.ReactEl
       sx={{
         width: '300px',
         backgroundColor: '#f6f8fa',
-        height: 'calc(100%)',
+        height: 'calc(100% - 8px)',
         borderRadius: '10px',
         padding: '16px',
+        marginRight: '8px',
         marginLeft: '8px',
       }}
     >

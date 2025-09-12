@@ -7,7 +7,7 @@
 }
 
 .app-scaffold-container:has(.maps-form-layout-container) .app-container {
-  padding: 24px !important;
+  padding: 0px !important;
 }
 
 .app-scaffold-container:has(.maps-form-layout-container) .app-content {

@@ -50,7 +50,7 @@ function MapsFormVisualization({
   return (
     <Box
       sx={{
-        borderRadius: '10px',
+        borderRadius: ' 0px 0px 10px 10px',
         width: '100%',
         height: '100%',
         display: 'flex',

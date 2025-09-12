@@ -40,7 +40,7 @@ function MapsFormLayout({
       className="maps-form-layout-container"
       sx={{
         display: 'flex',
-        height: 'calc(100vh - 184px)',
+        height: 'calc(100vh - 136px)',
         width: '100%',
         minWidth: 0,
         position: 'relative',
@@ -67,7 +67,7 @@ function MapsFormLayout({
                 md: '320px',
               },
               overflowY: 'auto',
-              padding: '0px 6px 0px 0px',
+              padding: '0px 6px 0px 16px',
               position: 'relative',
               backgroundColor: '#ffffffff',
               '&::-webkit-scrollbar': {

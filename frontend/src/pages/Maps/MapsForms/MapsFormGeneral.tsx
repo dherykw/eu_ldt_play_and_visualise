@@ -1,32 +1,17 @@
 import { Box } from '@mui/material';
 import React from 'react';
-import { Control, FieldArrayWithId } from 'react-hook-form';
+import { Control } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import '../../../assets/styles/components.scss';
-import { MapError } from '../../../components/Maps/maps.interfaces';
+import { BaseMapFormProps, MapError } from '../../../components/Maps/maps.interfaces';
 import { MapLayer, MapsFormData } from '../../../models/maps.model';
 import MapsFormListItem from './MapsFormListItem';
 import { FormMapComponentRenderProps } from './MapsFormManager';
 import MapsFormMap from './MapsFormMap';
 
-export interface MapsFormGeneralProps {
+export interface MapsFormGeneralProps extends BaseMapFormProps {
   readonly control: Control<MapsFormData>;
-  readonly validateName: (value: string) => Promise<boolean | string>;
-  readonly expandedSections: Record<string, boolean>;
-  readonly onToggleSection: (section: string) => void;
-  readonly onAddLayer: () => void;
-  readonly onAddPlot: () => void;
-  readonly layerForm?: React.ReactNode;
-  readonly plotForm?: React.ReactNode;
-  readonly layers: FieldArrayWithId<MapsFormData, 'layers', 'rhfId'>[];
-  readonly plots: FieldArrayWithId<MapsFormData, 'plots', 'id'>[];
-  readonly mapErrors: MapError[];
-  readonly onEditLayer: (layer: MapLayer) => void;
-  readonly onDeleteLayer: (layer: MapLayer) => void;
-  readonly onToggleLayerVisibility: (layer: MapLayer) => void;
-  readonly showLayerForm: boolean;
-  readonly showPlotForm: boolean;
-  readonly isReadOnly: boolean;
+  readonly onReorderLayers?: (activeId: string, overId?: string) => void;
   readonly mapStyleError?: MapError;
 }
 
@@ -48,11 +33,11 @@ function MapsFormGeneral({
   showLayerForm,
   showPlotForm,
   isReadOnly,
+  onReorderLayers,
   mapStyleError,
-}: MapsFormGeneralProps): React.ReactElement {
+}: Readonly<MapsFormGeneralProps>): React.ReactElement {
   const { t } = useTranslation();
   const TRANSLATION_PREFIX = 'domains.maps';
-
   return (
     <Box data-testid="map-form" display="flex" flexDirection="column" gap={2}>
       <MapsFormMap
@@ -62,6 +47,7 @@ function MapsFormGeneral({
         mapStyleError={mapStyleError}
       />
       <MapsFormListItem
+        data-testId="maps-form-item-layers"
         title={t(`${TRANSLATION_PREFIX}.sections.layersInformation`)}
         titleButton={t(`${TRANSLATION_PREFIX}.buttons.layer`)}
         items={layers}
@@ -75,8 +61,10 @@ function MapsFormGeneral({
         onToggleVisibility={(item) => onToggleLayerVisibility(item as MapLayer)}
         showAddButton={!showLayerForm}
         isReadOnly={isReadOnly}
+        onReorder={onReorderLayers}
       />
       <MapsFormListItem
+        data-testId="maps-form-item-plots"
         title={t(`${TRANSLATION_PREFIX}.sections.plotsInformation`)}
         titleButton={t(`${TRANSLATION_PREFIX}.buttons.plot`)}
         items={plots}
@@ -90,6 +78,7 @@ function MapsFormGeneral({
         onToggleVisibility={(item) => onToggleLayerVisibility(item as MapLayer)}
         showAddButton={!showPlotForm}
         isReadOnly={isReadOnly}
+        onReorder={onReorderLayers}
       />
     </Box>
   );
@@ -113,6 +102,7 @@ export function MapsFormGeneralAdapter({
   showLayerForm,
   showPlotForm,
   isReadOnly,
+  onReorderLayers,
 }: Readonly<FormMapComponentRenderProps<MapsFormData>>): React.ReactElement {
   return (
     <MapsFormGeneral
@@ -133,14 +123,14 @@ export function MapsFormGeneralAdapter({
       showLayerForm={showLayerForm}
       showPlotForm={showPlotForm}
       isReadOnly={isReadOnly}
+      onReorderLayers={onReorderLayers}
     />
   );
 }
 
 MapsFormGeneral.defaultProps = {
-  layerForm: null,
-  plotForm: null,
   mapStyleError: undefined,
+  onReorderLayers: undefined,
 };
 
 export default MapsFormGeneral;

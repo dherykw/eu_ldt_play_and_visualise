@@ -69,14 +69,14 @@ function PVSelect<TF extends FieldValues, TN extends Path<TF> = Path<TF>>({
               }}
               sx={{
                 '& .MuiInputBase-root': {
-                  height: '44px',
+                  height: '56px',
                   paddingRight: '14px',
-                  paddingLeft: '14px',
+                  paddingLeft: '10px',
                   boxSizing: 'border-box',
                   backgroundColor: 'white',
                 },
                 '& .MuiInputBase-input': {
-                  padding: 0,
+                  paddingLeft: '40px',
                   lineHeight: '44px',
                   height: '44px',
                   boxSizing: 'border-box',

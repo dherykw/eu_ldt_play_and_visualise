@@ -62,7 +62,7 @@ describe('Map Model', () => {
           allowNull: false,
         },
         style_url: {
-          type: DataTypes.TEXT,
+          type: DataTypes.UUID,
           allowNull: false,
         },
         map_image: {
@@ -102,10 +102,14 @@ describe('Map Model', () => {
 
       Map.associate(mockModels);
 
-      expect(belongsToSpy).toHaveBeenCalledOnce();
+      expect(belongsToSpy).toHaveBeenCalledTimes(2);
       expect(belongsToSpy).toHaveBeenCalledWith(mockModels.UserMunicipality, {
         foreignKey: 'owner_id',
         targetKey: 'user_id',
+      });
+      expect(belongsToSpy).toHaveBeenCalledWith(mockModels.DataLayer, {
+        foreignKey: 'style_url',
+        as: 'styleDataLayer',
       });
 
       expect(belongsToManySpy).toHaveBeenCalledTimes(2);

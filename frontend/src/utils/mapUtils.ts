@@ -1,7 +1,12 @@
-import { LayerProps } from 'react-map-gl/maplibre';
-import { LayerConfig } from '../components/Maps/maps.interfaces';
+import { LayerProps, StyleSpecification } from 'react-map-gl/maplibre';
+import { UseFormGetValues, UseFormSetValue, UseFieldArrayReturn } from 'react-hook-form';
+import { arrayMove } from '@dnd-kit/sortable';
+import { LayerConfig, LayerWithBefore, MapStyleInfo } from '../components/Maps/maps.interfaces';
+import { LayerFormData, MapLayer, MapsFormData } from '../models/maps.model';
+import { withBeforeKeysFromOrder } from './layerOrder';
 
-export const LAYER_TYPES = ['fill', 'line', 'circle']; // , 'symbol', 'raster', 'background'];
+export const LAYER_TYPES = ['fill', 'line', 'circle', 'symbol']; // 'raster', 'background'];
+export const LAYER_TYPES_WITH_TEXT_FIELD = ['symbol'];
 
 const DEFAULT_OPACITY = 1;
 const DEFAULT_COLOR = '#000000';
@@ -79,13 +84,19 @@ export const mapSymbolLayerProps = (layer: LayerConfig): LayerProps => {
     type: 'symbol',
     source: layer.id,
     paint: {
-      'icon-opacity': getOpacity(configuration.opacity),
-      ...(configuration.textColor && { 'text-color': configuration.textColor }),
+      'text-opacity': getOpacity(configuration.opacity),
+      'text-halo-color': '#FFFFFF',
+      'text-halo-width': 1,
+      ...(configuration.color && { 'text-color': configuration.color }),
     },
     layout: {
       visibility: getLayerVisibility(String(configuration.visibility)),
-      ...(configuration.iconImage && { 'icon-image': configuration.iconImage }),
-      ...(configuration.textField && { 'text-field': configuration.textField }),
+      'text-size': 12,
+      ...(configuration.mapFonts && { 'text-font': [configuration.mapFonts] }),
+      'text-allow-overlap': false,
+      'text-anchor': 'bottom',
+      'text-offset': [0, -0.3],
+      ...(configuration.propField && { 'text-field': ['get', configuration.propField] }),
     },
     beforeId: getBeforeId(layer.configuration.beforeKey),
   };
@@ -171,4 +182,97 @@ export const mapLayerConfigToLayerProps = (layer: LayerConfig): LayerProps => {
   } as LayerProps;
 };
 
-export default mapLayerConfigToLayerProps;
+export const getMapLayerData = (layerData: LayerFormData): MapLayer => {
+  const newConfiguration = { ...layerData.configuration };
+
+  if (!LAYER_TYPES_WITH_TEXT_FIELD.includes(layerData.configuration.type)) {
+    delete newConfiguration.propField;
+    delete newConfiguration.mapFonts;
+  }
+
+  const newLayer: MapLayer = {
+    id: layerData.id || '',
+    configuration: {
+      ...newConfiguration,
+      key: `${layerData?.id}-${layerData.configuration.type}`,
+      visibility: layerData.configuration.visibility ?? true,
+    },
+  };
+  return newLayer;
+};
+
+export function computeTopToBottomOrder(ls: LayerWithBefore[]): string[] {
+  const tops = ls.filter((l) => !l.beforeKey);
+  const byBefore = new globalThis.Map<string, LayerWithBefore[]>();
+  ls.forEach((l) => {
+    if (l.beforeKey) {
+      const arr = byBefore.get(l.beforeKey) ?? [];
+      arr.push(l);
+      byBefore.set(l.beforeKey, arr);
+    }
+  });
+
+  const chains = tops.map((top) => {
+    const chain: string[] = [top.id];
+    let current = top.id;
+    const seen = new Set<string>([current]);
+    // eslint-disable-next-line no-constant-condition
+    while (true) {
+      const nexts = byBefore.get(current) ?? [];
+      const next = nexts.find((n) => !seen.has(n.id));
+      if (!next) break;
+      chain.push(next.id);
+      seen.add(next.id);
+      current = next.id;
+    }
+    return chain;
+  });
+
+  const inChains = new Set<string>(chains.flat());
+  const orphans = ls.filter((l) => !inChains.has(l.id)).map((l) => l.id);
+  return chains.flat().concat(orphans);
+}
+
+export const handleReorderLayers = (
+  activeKey: string,
+  overKey: string | undefined,
+  layerFields: UseFieldArrayReturn<MapsFormData, 'layers', 'rhfId'>['fields'],
+  getValues: UseFormGetValues<MapsFormData>,
+  setValue: UseFormSetValue<MapsFormData>,
+) => {
+  if (!overKey || activeKey === overKey) return;
+
+  const idxByKey = (key: string) =>
+    // eslint-disable-next-line implicit-arrow-linebreak
+    layerFields.findIndex((l) => {
+      const confKey = l.configuration?.key as string | undefined;
+      return confKey === key || l.rhfId === key || l.id === key;
+    });
+
+  const oldIndex = idxByKey(activeKey);
+  const newIndex = idxByKey(overKey);
+  if (oldIndex === -1 || newIndex === -1) return;
+
+  const current = getValues('layers') ?? [];
+  const reordered = arrayMove(current, oldIndex, newIndex);
+
+  const normalized = withBeforeKeysFromOrder(reordered);
+  setValue('layers', normalized, { shouldDirty: true });
+};
+
+export const getMapStyleInfo = (mapStyle: StyleSpecification): MapStyleInfo => {
+  const fonts = new Set<string>();
+
+  mapStyle.layers.forEach((layer) => {
+    if ('layout' in layer && layer.layout && 'text-font' in layer.layout) {
+      const textFont = layer.layout['text-font'];
+      if (Array.isArray(textFont)) {
+        textFont.forEach((font) => fonts.add(font as string));
+      } else if (typeof textFont === 'string') {
+        fonts.add(textFont);
+      }
+    }
+  });
+
+  return { fonts: Array.from(fonts) };
+};

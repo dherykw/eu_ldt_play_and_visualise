@@ -7,6 +7,7 @@ import {
   MapRef,
   ViewStateChangeEvent,
   StyleSpecification,
+  MapLayerMouseEvent,
 } from 'react-map-gl/maplibre';
 import { ReactNode, RefObject } from 'react';
 import type { Map as MaplibreMap } from 'maplibre-gl';
@@ -17,6 +18,12 @@ import useMapCapture from '../../../../src/hooks/useMapCapture';
 
 let globalCapturedOnMoveProp: MapProps['onMove'] | undefined;
 let globalCapturedOnErrorProp: MapProps['onError'] | undefined;
+let globalCapturedOnLoadProp: MapProps['onLoad'] | undefined;
+let globalCapturedOnMouseEnterProp: MapProps['onMouseEnter'] | undefined;
+let globalCapturedOnMouseLeaveProp: MapProps['onMouseLeave'] | undefined;
+let globalCapturedOnClickProp: MapProps['onClick'] | undefined;
+
+const mockCanvasStyle = { cursor: '' };
 
 const mockMapInstance = {
   loaded: jest.fn(() => true),
@@ -26,7 +33,10 @@ const mockMapInstance = {
   once: jest.fn((_event, callback) => callback()),
   getCanvas: jest.fn(() => ({
     toDataURL: jest.fn(() => 'data:image/png;base64,mockImageData'),
+    style: mockCanvasStyle,
   })),
+  getLayer: jest.fn(() => true),
+  removeLayer: jest.fn(),
 };
 
 const mockMapRef = {
@@ -35,8 +45,19 @@ const mockMapRef = {
   },
 } as unknown as RefObject<MapRef>;
 
-interface MockMapComponentProps
-  extends Pick<MapProps, 'initialViewState' | 'maxPitch' | 'style' | 'onMove' | 'onError'> {
+interface MapPropsToPick {
+  initialViewState?: MapProps['initialViewState'];
+  maxPitch?: MapProps['maxPitch'];
+  style?: MapProps['style'];
+  onMove?: MapProps['onMove'];
+  onError?: MapProps['onError'];
+  onLoad?: MapProps['onLoad'];
+  onMouseEnter?: MapProps['onMouseEnter'];
+  onMouseLeave?: MapProps['onMouseLeave'];
+  onClick?: MapProps['onClick'];
+}
+
+interface MockMapComponentProps extends Pick<MapProps, keyof MapPropsToPick> {
   readonly children: ReactNode;
   readonly ref: RefObject<MapRef>;
 }
@@ -53,9 +74,23 @@ interface MockLayerComponentProps {
 
 jest.mock('react-map-gl/maplibre', () => ({
   __esModule: true,
-  default: ({ children, style, ref, onMove, onError }: MockMapComponentProps) => {
+  default: ({
+    children,
+    style,
+    ref,
+    onMove,
+    onError,
+    onLoad,
+    onMouseEnter,
+    onMouseLeave,
+    onClick,
+  }: MockMapComponentProps) => {
     globalCapturedOnMoveProp = onMove;
     globalCapturedOnErrorProp = onError;
+    globalCapturedOnLoadProp = onLoad;
+    globalCapturedOnMouseEnterProp = onMouseEnter;
+    globalCapturedOnMouseLeaveProp = onMouseLeave;
+    globalCapturedOnClickProp = onClick;
     if (ref) {
       // eslint-disable-next-line no-param-reassign
       ref.current = {
@@ -68,8 +103,21 @@ jest.mock('react-map-gl/maplibre', () => ({
       </div>
     );
   },
-  Map: ({ children, style, ref, onError }: MockMapComponentProps) => {
+  Map: ({
+    children,
+    style,
+    ref,
+    onError,
+    onLoad,
+    onMouseEnter,
+    onMouseLeave,
+    onClick,
+  }: MockMapComponentProps) => {
     globalCapturedOnErrorProp = onError;
+    globalCapturedOnLoadProp = onLoad;
+    globalCapturedOnMouseEnterProp = onMouseEnter;
+    globalCapturedOnMouseLeaveProp = onMouseLeave;
+    globalCapturedOnClickProp = onClick;
     if (ref) {
       // eslint-disable-next-line no-param-reassign
       ref.current = {
@@ -122,6 +170,8 @@ describe('MapView', () => {
     mockMapInstance.isRotating.mockClear();
     mockMapInstance.once.mockClear();
     mockMapInstance.getCanvas().toDataURL.mockClear();
+    mockMapInstance.getLayer.mockClear();
+    mockMapInstance.removeLayer.mockClear();
     mockOnMapCaptured.mockClear();
     mockOnMapError.mockClear();
     mockUseMapCapture.mockClear();
@@ -131,6 +181,10 @@ describe('MapView', () => {
       isCapturing: false,
       error: null,
     });
+    globalCapturedOnLoadProp = undefined;
+    globalCapturedOnMouseEnterProp = undefined;
+    globalCapturedOnMouseLeaveProp = undefined;
+    globalCapturedOnClickProp = undefined;
   });
 
   it('should render the Map component with correct props', () => {
@@ -138,6 +192,7 @@ describe('MapView', () => {
       <MapView
         sources={[]}
         layers={[]}
+        interactiveLayers={[]}
         initialViewState={mockInitialViewState}
         mapStyleData={mockMapStyle}
         style={mockStyle}
@@ -157,6 +212,7 @@ describe('MapView', () => {
       <MapView
         sources={[]}
         layers={[]}
+        interactiveLayers={[]}
         initialViewState={mockInitialViewState}
         mapStyleData={mockMapStyle}
         style={mockStyle}
@@ -176,6 +232,7 @@ describe('MapView', () => {
       <MapView
         sources={[]}
         layers={[]}
+        interactiveLayers={[]}
         initialViewState={mockInitialViewState}
         mapStyleData={mockMapStyle}
         style={mockStyle}
@@ -198,6 +255,7 @@ describe('MapView', () => {
       <MapView
         sources={mockSources}
         layers={[]}
+        interactiveLayers={[]}
         initialViewState={mockInitialViewState}
         mapStyleData={mockMapStyle}
         style={mockStyle}
@@ -240,6 +298,7 @@ describe('MapView', () => {
       <MapView
         sources={[]}
         layers={convertedLayers}
+        interactiveLayers={[]}
         initialViewState={mockInitialViewState}
         mapStyleData={mockMapStyle}
         style={mockStyle}
@@ -250,8 +309,8 @@ describe('MapView', () => {
         isLoadingMapData={false}
       />,
     );
-    expect(screen.getByTestId('mock-layer-some-key-1-fill')).toBeInTheDocument();
-    expect(screen.getByTestId('mock-layer-some-key-2-line')).toBeInTheDocument();
+    expect(screen.getByTestId('mock-layer-some-key-1')).toBeInTheDocument();
+    expect(screen.getByTestId('mock-layer-some-key-2')).toBeInTheDocument();
   });
 
   it('should render NavigationControl', () => {
@@ -259,6 +318,7 @@ describe('MapView', () => {
       <MapView
         sources={[]}
         layers={[]}
+        interactiveLayers={[]}
         initialViewState={mockInitialViewState}
         mapStyleData={mockMapStyle}
         style={mockStyle}
@@ -277,6 +337,7 @@ describe('MapView', () => {
       <MapView
         sources={[]}
         layers={[]}
+        interactiveLayers={[]}
         initialViewState={mockInitialViewState}
         mapStyleData={mockMapStyle}
         style={mockStyle}
@@ -298,6 +359,7 @@ describe('MapView', () => {
       <MapView
         sources={[]}
         layers={[]}
+        interactiveLayers={[]}
         initialViewState={mockInitialViewState}
         mapStyleData={mockMapStyle}
         style={mockStyle}
@@ -316,17 +378,22 @@ describe('MapView', () => {
       <MapView
         sources={[]}
         layers={[]}
+        interactiveLayers={[]}
         initialViewState={mockInitialViewState}
         mapStyleData={mockMapStyle}
         style={mockStyle}
         mapRef={mockMapRef}
         shouldCapture
+        maxBytesForImage={2000000}
         onMapCaptured={mockOnMapCaptured}
         onMapError={mockOnMapError}
         isLoadingMapData={false}
       />,
     );
-    expect(mockUseMapCapture().captureMap).toHaveBeenCalledWith(expect.any(HTMLDivElement));
+    expect(mockUseMapCapture().captureMap).toHaveBeenCalledWith(
+      expect.any(HTMLDivElement),
+      2000000,
+    );
   });
 
   it('should call onMapCaptured with imageUrl when imageUrl is available', () => {
@@ -342,6 +409,7 @@ describe('MapView', () => {
       <MapView
         sources={[]}
         layers={[]}
+        interactiveLayers={[]}
         initialViewState={mockInitialViewState}
         mapStyleData={mockMapStyle}
         style={mockStyle}
@@ -369,6 +437,7 @@ describe('MapView', () => {
       <MapView
         sources={[]}
         layers={[]}
+        interactiveLayers={[]}
         initialViewState={mockInitialViewState}
         mapStyleData={mockMapStyle}
         style={mockStyle}
@@ -388,6 +457,7 @@ describe('MapView', () => {
       <MapView
         sources={[]}
         layers={[]}
+        interactiveLayers={[]}
         initialViewState={mockInitialViewState}
         mapStyleData={mockMapStyle}
         style={mockStyle}
@@ -407,6 +477,7 @@ describe('MapView', () => {
       <MapView
         sources={[]}
         layers={[]}
+        interactiveLayers={[]}
         initialViewState={mockInitialViewState}
         mapStyleData={undefined} // Invalid mapStyle
         style={mockStyle}
@@ -418,6 +489,186 @@ describe('MapView', () => {
       />,
     );
     expect(screen.getByTestId('mock-map')).toBeInTheDocument();
+  });
+
+  it('should call onLoad when the map loads', () => {
+    render(
+      <MapView
+        sources={[]}
+        layers={[]}
+        interactiveLayers={[]}
+        initialViewState={mockInitialViewState}
+        mapStyleData={mockMapStyle}
+        style={mockStyle}
+        mapRef={mockMapRef}
+        shouldCapture={false}
+        onMapCaptured={mockOnMapCaptured}
+        onMapError={mockOnMapError}
+        isLoadingMapData={false}
+      />,
+    );
+
+    if (globalCapturedOnLoadProp) {
+      act(() => {
+        globalCapturedOnLoadProp!({
+          target: mockMapInstance as unknown as MaplibreMap,
+          type: 'load',
+          originalEvent: undefined, // Add originalEvent to satisfy MapLibreEvent
+        });
+      });
+    } else {
+      throw new Error('onLoad prop was not captured by the mock Map component.');
+    }
+
+    // Since setMapLoaded is an internal state, we can't directly assert it.
+    // However, we can check if the loading message is gone.
+    expect(screen.queryByText('Loading map...')).not.toBeInTheDocument();
+  });
+
+  it('should set cursor to pointer on mouse enter if features exist', () => {
+    render(
+      <MapView
+        sources={[]}
+        layers={[{ id: 'test-layer', type: 'fill', source: 'test-source' }]}
+        interactiveLayers={['test-layer']}
+        initialViewState={mockInitialViewState}
+        mapStyleData={mockMapStyle}
+        style={mockStyle}
+        mapRef={mockMapRef}
+        shouldCapture={false}
+        onMapCaptured={mockOnMapCaptured}
+        onMapError={mockOnMapError}
+        isLoadingMapData={false}
+      />,
+    );
+
+    if (globalCapturedOnMouseEnterProp) {
+      act(() => {
+        globalCapturedOnMouseEnterProp!({
+          type: 'mouseenter',
+          target: mockMapInstance as unknown as MaplibreMap,
+          features: [{ properties: { name: 'feature1' } }],
+          point: { x: 0, y: 0 },
+          lngLat: { lng: 0, lat: 0 },
+          originalEvent: new MouseEvent('mouseenter'),
+        } as unknown as MapLayerMouseEvent);
+      });
+    } else {
+      throw new Error('onMouseEnter prop was not captured by the mock Map component.');
+    }
+
+    expect(mockMapInstance.getCanvas().style.cursor).toBe('pointer');
+  });
+
+  it('should reset cursor on mouse leave', () => {
+    render(
+      <MapView
+        sources={[]}
+        layers={[{ id: 'test-layer', type: 'fill', source: 'test-source' }]}
+        interactiveLayers={['test-layer']}
+        initialViewState={mockInitialViewState}
+        mapStyleData={mockMapStyle}
+        style={mockStyle}
+        mapRef={mockMapRef}
+        shouldCapture={false}
+        onMapCaptured={mockOnMapCaptured}
+        onMapError={mockOnMapError}
+        isLoadingMapData={false}
+      />,
+    );
+
+    if (globalCapturedOnMouseLeaveProp) {
+      act(() => {
+        globalCapturedOnMouseLeaveProp!({
+          type: 'mouseleave',
+          target: mockMapInstance as unknown as MaplibreMap,
+          point: { x: 0, y: 0 },
+          lngLat: { lng: 0, lat: 0 },
+          originalEvent: new MouseEvent('mouseleave'),
+        } as unknown as MapLayerMouseEvent);
+      });
+    } else {
+      throw new Error('onMouseLeave prop was not captured by the mock Map component.');
+    }
+
+    expect(mockMapInstance.getCanvas().style.cursor).toBe('');
+  });
+
+  it('should call onFeatureClick with feature properties on click if features exist', () => {
+    const mockOnFeatureClick = jest.fn();
+    const mockFeatureProperties = { name: 'clicked-feature' };
+
+    render(
+      <MapView
+        sources={[]}
+        layers={[{ id: 'test-layer', type: 'fill', source: 'test-source' }]}
+        interactiveLayers={['test-layer']}
+        initialViewState={mockInitialViewState}
+        mapStyleData={mockMapStyle}
+        style={mockStyle}
+        mapRef={mockMapRef}
+        shouldCapture={false}
+        onMapCaptured={mockOnMapCaptured}
+        onMapError={mockOnMapError}
+        isLoadingMapData={false}
+        onFeatureClick={mockOnFeatureClick}
+      />,
+    );
+
+    if (globalCapturedOnClickProp) {
+      act(() => {
+        globalCapturedOnClickProp!({
+          type: 'click',
+          target: mockMapInstance as unknown as MaplibreMap,
+          features: [{ properties: mockFeatureProperties }],
+          point: { x: 0, y: 0 },
+          lngLat: { lng: 0, lat: 0 },
+          originalEvent: new MouseEvent('click'),
+        } as unknown as MapLayerMouseEvent);
+      });
+    } else {
+      throw new Error('onClick prop was not captured by the mock Map component.');
+    }
+
+    expect(mockOnFeatureClick).toHaveBeenCalledWith(mockFeatureProperties);
+  });
+
+  it('should not call onFeatureClick on click if no features exist', () => {
+    const mockOnFeatureClick = jest.fn();
+
+    render(
+      <MapView
+        sources={[]}
+        layers={[]}
+        interactiveLayers={[]}
+        initialViewState={mockInitialViewState}
+        mapStyleData={mockMapStyle}
+        style={mockStyle}
+        mapRef={mockMapRef}
+        shouldCapture={false}
+        onMapCaptured={mockOnMapCaptured}
+        onMapError={mockOnMapError}
+        isLoadingMapData={false}
+        onFeatureClick={mockOnFeatureClick}
+      />,
+    );
+
+    if (globalCapturedOnClickProp) {
+      act(() => {
+        globalCapturedOnClickProp!({
+          type: 'click',
+          target: mockMapInstance as unknown as MaplibreMap,
+          features: [],
+          point: { x: 0, y: 0 },
+          lngLat: { lng: 0, lat: 0 },
+          originalEvent: new MouseEvent('click'),
+        } as unknown as MapLayerMouseEvent);
+      });
+    } else {
+      throw new Error('onClick prop was not captured by the mock Map component.');
+    }
+
+    expect(mockOnFeatureClick).not.toHaveBeenCalled();
   });
 });
 
@@ -438,6 +689,10 @@ describe('MapView keyboard pan behavior', () => {
     jest.clearAllMocks();
     globalCapturedOnMoveProp = undefined;
     globalCapturedOnErrorProp = undefined;
+    globalCapturedOnLoadProp = undefined;
+    globalCapturedOnMouseEnterProp = undefined;
+    globalCapturedOnMouseLeaveProp = undefined;
+    globalCapturedOnClickProp = undefined;
   });
 
   it('should call onMove when pan with keyboard', async () => {
@@ -445,6 +700,7 @@ describe('MapView keyboard pan behavior', () => {
       <MapView
         sources={[]}
         layers={[]}
+        interactiveLayers={[]}
         initialViewState={mockInitialViewState}
         mapStyleData={mockMapStyle}
         style={mockStyle}
@@ -512,6 +768,7 @@ describe('MapView keyboard pan behavior', () => {
       <MapView
         sources={[]}
         layers={[]}
+        interactiveLayers={[]}
         initialViewState={mockInitialViewState}
         mapStyleData={mockMapStyle}
         style={mockStyle}
@@ -560,6 +817,7 @@ describe('MapView keyboard pan behavior', () => {
       <MapView
         sources={[]}
         layers={[]}
+        interactiveLayers={[]}
         initialViewState={mockInitialViewState}
         mapStyleData={mockMapStyle}
         style={mockStyle}
@@ -607,6 +865,7 @@ describe('MapView keyboard pan behavior', () => {
       <MapView
         sources={[]}
         layers={[]}
+        interactiveLayers={[]}
         initialViewState={mockInitialViewState}
         mapStyleData={mockMapStyle}
         style={mockStyle}

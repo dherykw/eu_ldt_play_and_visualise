@@ -4,7 +4,6 @@ Feature: [P&V-MAP08] Delete a map (ID: 12747)
   Background:
     Given I am logged in as technician
     And I navigate to "Maps"
-    And I navigate to maps "Maps visualisation"
 
   @precondition
   Scenario: Create Map for deletion
@@ -12,7 +11,7 @@ Feature: [P&V-MAP08] Delete a map (ID: 12747)
     And a form to add a new map visualisation is displayed
     When I fill maps visualisation form with:
       | Name      | Description | Scope Type | Map Style Information |
-      | FTC01-del | test        | Private    | Liberty               |
+      | FTC01-del | test        | Private    | Liberty_layer         |
     And I click "Save" button
     Then "A new map has been added" message is displayed
 
@@ -20,7 +19,7 @@ Feature: [P&V-MAP08] Delete a map (ID: 12747)
   Scenario: P&V-MAP11-FTC04 - The system throws an error when saves the changes
     And I open more "FTC01-del" in maps
     When I click "Delete" menu item
-    And maps visualisation is unavailable
+    And maps are unavailable
     And I click "Yes, Delete" button
     And error message "Error loading the map" appear
 

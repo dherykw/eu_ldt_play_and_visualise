@@ -7,7 +7,7 @@ import { DataLayerDataType } from '../types/dataLayer.types.js';
 import { BaseAuthProvider } from '../providers/auth-base.provider.js';
 import { getExpectedResponse } from '../utils/apiResponseTransformer/getExpectedResponse.js';
 
-interface DataLayerWithAssociations extends DataLayer {
+export interface DataLayerWithAssociations extends DataLayer {
   datasource: DataSource & {
     SourceConfiguration: SourceConfiguration;
     SecurityConfiguration: SecurityConfiguration;
@@ -220,7 +220,7 @@ export const fetchDataLayerData = async (
   type: DataLayerDataType = DataLayerDataType.GEO
 ): Promise<{
   data: unknown;
-  features: string[];
+  properties: string[];
   errors: string[];
 }> => {
   const {
@@ -238,13 +238,13 @@ export const fetchDataLayerData = async (
 
     if (dbError) {
       allErrors.push(dbError.message);
-      return { data: null, features: [], errors: allErrors };
+      return { data: null, properties: [], errors: allErrors };
     }
 
-    if (!dataLayerWithConfigs || !dataLayerWithConfigs.datasource) {
+    if (!dataLayerWithConfigs?.datasource) {
       const errorMessage = `DataLayer with ID ${dataLayerId} has no associated DataSource.`;
       allErrors.push(errorMessage);
-      return { data: null, features: [], errors: allErrors };
+      return { data: null, properties: [], errors: allErrors };
     }
 
     const { headers: authHeaders, errors: authErrors } =
@@ -281,5 +281,5 @@ export const fetchDataLayerData = async (
     allErrors.push(errorMessage);
   }
 
-  return { data, features, errors: allErrors };
+  return { data, properties: features, errors: allErrors };
 };

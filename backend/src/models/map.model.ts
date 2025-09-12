@@ -25,8 +25,8 @@ interface MapCreationAttributes
 
 export class Map
   extends BaseModel<MapAttributes, MapCreationAttributes>
-  implements MapAttributes
-{
+  // eslint-disable-next-line prettier/prettier
+  implements MapAttributes {
   [x: string]: any;
 
   declare id: string;
@@ -72,7 +72,7 @@ export class Map
           allowNull: false,
         },
         style_url: {
-          type: DataTypes.TEXT,
+          type: DataTypes.UUID,
           allowNull: false,
         },
         map_image: {
@@ -118,6 +118,10 @@ export class Map
       foreignKey: 'map_id',
       otherKey: 'plot_id',
       timestamps: false,
+    });
+    Map.belongsTo(models.DataLayer, {
+      foreignKey: 'style_url',
+      as: 'styleDataLayer',
     });
   }
 }

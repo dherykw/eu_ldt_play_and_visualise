@@ -1,23 +1,42 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { useForm, SubmitHandler } from 'react-hook-form';
+import { useForm, SubmitHandler, useWatch } from 'react-hook-form';
 import MapsFormLayer from '../../../../../../src/pages/Maps/MapsForms/layers/MapsFormLayer';
 import { LayerFormData } from '../../../../../../src/models/maps.model';
 import useList from '../../../../../../src/hooks/useList';
 import { IApiService } from '../../../../../../src/services/api';
 import { ApiServiceContext } from '../../../../../../src/context/ApiServiceContext';
+import { MapStyleInfo } from '../../../../../../src/components/Maps/maps.interfaces';
 
 jest.mock('react-hook-form', () => ({
   ...jest.requireActual('react-hook-form'),
   useForm: jest.fn(),
+  useWatch: jest.fn(),
 }));
 jest.mock('../../../../../../src/hooks/useList');
+
+const mockMapStyleInfo: MapStyleInfo = {
+  fonts: ['Open Sans', 'Roboto'],
+};
 
 jest.mock('../../../../../../src/components/Forms/PVTextField', () => ({
   __esModule: true,
   default: ({ label, name }: { label: string; name: string }) => (
     <input data-testid={`mock-textfield-${name}`} aria-label={label} />
+  ),
+}));
+
+jest.mock('@uiw/react-color', () => ({
+  Sketch: () => <div data-testid="mock-sketch" />,
+  __esModule: true,
+  default: { Sketch: () => <div data-testid="mock-sketch" /> },
+}));
+
+jest.mock('../../../../../../src/components/Forms/PVColor', () => ({
+  __esModule: true,
+  default: ({ label, name }: { label: string; name: string }) => (
+    <input data-testid={`mock-color-${name}`} aria-label={label} />
   ),
 }));
 
@@ -103,6 +122,7 @@ describe('MapsFormLayer Component', () => {
         errors: {},
       },
       _fields: {},
+      _names: { mount: new Set(), unMount: new Set(), array: new Set() },
     };
 
     mockHandleSubmit = jest.fn((cb: SubmitHandler<LayerFormData>) => async (e: React.FormEvent) => {
@@ -142,6 +162,16 @@ describe('MapsFormLayer Component', () => {
       setFocus: mockSetFocus,
     }));
 
+    // Mock the implementation of useWatch
+    (useWatch as jest.Mock).mockImplementation(({ name, defaultValue }) => {
+      // This mock will return the value from mockWatch based on the name
+      // or the defaultValue if mockWatch doesn't have a specific value for it.
+      if (name === 'configuration.type') {
+        return mockWatch();
+      }
+      return defaultValue;
+    });
+
     (useList as jest.Mock).mockReturnValue({
       data: [],
       loading: false,
@@ -160,6 +190,7 @@ describe('MapsFormLayer Component', () => {
           onSubmit={mockOnSubmit}
           validateName={mockValidateName}
           validateKey={mockValidateKey}
+          mapStyleInfo={mockMapStyleInfo}
         />
       </ApiServiceContext.Provider>,
     );
@@ -168,6 +199,9 @@ describe('MapsFormLayer Component', () => {
     expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.type`)).toBeInTheDocument();
     expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.color`)).toBeInTheDocument();
     expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.dataLayers`)).toBeInTheDocument();
+    expect(
+      screen.queryByLabelText(`${TRANSLATION_PREFIX}.fields.mapFonts`),
+    ).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'common.ok' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'common.cancel' })).toBeInTheDocument();
   });
@@ -181,6 +215,7 @@ describe('MapsFormLayer Component', () => {
           onSubmit={mockOnSubmit}
           validateName={mockValidateName}
           validateKey={mockValidateKey}
+          mapStyleInfo={mockMapStyleInfo}
         />
       </ApiServiceContext.Provider>,
     );
@@ -199,6 +234,7 @@ describe('MapsFormLayer Component', () => {
           onSubmit={mockOnSubmit}
           validateName={mockValidateName}
           validateKey={mockValidateKey}
+          mapStyleInfo={mockMapStyleInfo}
         />
       </ApiServiceContext.Provider>,
     );
@@ -218,6 +254,7 @@ describe('MapsFormLayer Component', () => {
         visibility: true,
         key: 'layer-id-123-circle',
         beforeKey: null,
+        interactive: true,
       },
       id: 'layer-id-123',
     };
@@ -236,6 +273,7 @@ describe('MapsFormLayer Component', () => {
           onSubmit={mockOnSubmit}
           validateName={mockValidateName}
           validateKey={mockValidateKey}
+          mapStyleInfo={mockMapStyleInfo}
         />
       </ApiServiceContext.Provider>,
     );
@@ -246,5 +284,45 @@ describe('MapsFormLayer Component', () => {
     await waitFor(() => {
       expect(mockOnSubmit).toHaveBeenCalledTimes(1);
     });
+  });
+
+  it('should show configuration.propField when layer type is symbol', () => {
+    mockWatch.mockReturnValue('symbol'); // Simulate layer type being 'symbol'
+    render(
+      <ApiServiceContext.Provider value={mockApiService}>
+        <MapsFormLayer
+          onCancel={mockOnCancel}
+          control={mockControl}
+          onSubmit={mockOnSubmit}
+          validateName={mockValidateName}
+          validateKey={mockValidateKey}
+          mapStyleInfo={mockMapStyleInfo}
+        />
+      </ApiServiceContext.Provider>,
+    );
+    expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.propField`)).toBeInTheDocument();
+    expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.mapFonts`)).toBeInTheDocument();
+  });
+
+  it('should hide configuration.propField and configuration.mapFonts when layer type is not in LAYER_TYPES_WITH_TEXT_FIELD', () => {
+    mockWatch.mockReturnValue('circle'); // Simulate layer type being 'circle'
+    render(
+      <ApiServiceContext.Provider value={mockApiService}>
+        <MapsFormLayer
+          onCancel={mockOnCancel}
+          control={mockControl}
+          onSubmit={mockOnSubmit}
+          validateName={mockValidateName}
+          validateKey={mockValidateKey}
+          mapStyleInfo={mockMapStyleInfo}
+        />
+      </ApiServiceContext.Provider>,
+    );
+    expect(
+      screen.queryByLabelText(`${TRANSLATION_PREFIX}.fields.propField`),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByLabelText(`${TRANSLATION_PREFIX}.fields.mapFonts`),
+    ).not.toBeInTheDocument();
   });
 });

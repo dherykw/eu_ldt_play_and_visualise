@@ -63,6 +63,24 @@ describe('getExpectedResponse', () => {
       );
       expect(result.features).toEqual([]);
     });
+
+    it('should return error if MapStyle JSON parsing fails (invalid JSON)', async () => {
+      const invalidMapStyleJson =
+        '{ "version": 8, "sources": {}, "layers": [], "invalid": }';
+      const mockBody = stringToArrayBuffer(invalidMapStyleJson);
+
+      const result = await getExpectedResponse(
+        mockBody,
+        mockHeaders,
+        DataLayerDataType.BASE
+      );
+
+      expect(result.data).toBeNull();
+      expect(result.errors).toEqual([
+        `Unsupported data type for BASE layer: PLAIN_TEXT. Expected ${SPECIFIC_TYPES.MAP_STYLE}.`,
+      ]);
+      expect(result.features).toEqual([]);
+    });
   });
 
   describe('DataLayerDataType.GEO', () => {
@@ -168,6 +186,42 @@ describe('getExpectedResponse', () => {
       expect(result.data).toEqual(expectedGeoJson);
       expect(result.errors).toEqual([]);
       expect(result.features).toEqual(['address', 'id', 'type']);
+    });
+
+    it('should return error if GeoJson JSON parsing fails (invalid JSON)', async () => {
+      const invalidGeoJson =
+        '{ "type": "FeatureCollection", "features": [], "invalid": }';
+      const mockBody = stringToArrayBuffer(invalidGeoJson);
+
+      const result = await getExpectedResponse(
+        mockBody,
+        mockHeaders,
+        DataLayerDataType.GEO
+      );
+
+      expect(result.data).toBeNull();
+      expect(result.errors).toEqual([
+        `Unsupported geospatial format received: PLAIN_TEXT. Expected ${SPECIFIC_TYPES.GEO_JSON}, ${SPECIFIC_TYPES.FIWARE_NGSI_V2}, or ${SPECIFIC_TYPES.NGSI_LD}.`,
+      ]);
+      expect(result.features).toEqual([]);
+    });
+
+    it('should return error if FiwareNgsiV2 JSON parsing fails (invalid JSON)', async () => {
+      const invalidFiwareNgsiV2Json =
+        '{ "id": "room1", "type": "Room", "invalid": }';
+      const mockBody = stringToArrayBuffer(invalidFiwareNgsiV2Json);
+
+      const result = await getExpectedResponse(
+        mockBody,
+        mockHeaders,
+        DataLayerDataType.GEO
+      );
+
+      expect(result.data).toBeNull();
+      expect(result.errors).toEqual([
+        `Unsupported geospatial format received: PLAIN_TEXT. Expected ${SPECIFIC_TYPES.GEO_JSON}, ${SPECIFIC_TYPES.FIWARE_NGSI_V2}, or ${SPECIFIC_TYPES.NGSI_LD}.`,
+      ]);
+      expect(result.features).toEqual([]);
     });
 
     it('should return error for unsupported specificType for GEO layer', async () => {

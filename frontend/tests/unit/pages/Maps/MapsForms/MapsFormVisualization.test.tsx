@@ -35,6 +35,7 @@ const renderComponent = (props?: Partial<React.ComponentProps<typeof MapsFormVis
     onMapCaptured: jest.fn(),
     layers: [],
     onMapControllerErrors: jest.fn(),
+    onMapStyleData: jest.fn(),
   };
   const mergedProps = { ...defaultProps, ...props };
 
@@ -48,6 +49,7 @@ const renderComponent = (props?: Partial<React.ComponentProps<typeof MapsFormVis
         onMapCaptured={mergedProps.onMapCaptured}
         layers={mergedProps.layers}
         onMapControllerErrors={mergedProps.onMapControllerErrors}
+        onMapStyleData={mergedProps.onMapStyleData}
       />
     </ApiServiceContext.Provider>,
   );
@@ -97,6 +99,7 @@ describe('MapsFormVisualization', () => {
         shouldCapture: testProps.shouldCapture,
         onMapCaptured: testProps.onMapCaptured,
         onErrors: expect.any(Function),
+        onMapStyleData: expect.any(Function),
       }),
       undefined,
     );
@@ -123,6 +126,7 @@ describe('MapsFormVisualization', () => {
         mapRef: expect.any(Object),
         shouldCapture: false,
         onMapCaptured: expect.any(Function),
+        onMapStyleData: expect.any(Function),
         onErrors: expect.any(Function),
       }),
       undefined,

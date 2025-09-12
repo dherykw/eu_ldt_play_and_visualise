@@ -1,8 +1,8 @@
-import { render, screen, fireEvent } from '@testing-library/react';
 import EditIcon from '@mui/icons-material/Edit';
-import { CustomError } from '../../../../../src/services/api';
-import MapsFormItem from '../../../../../src/pages/Maps/MapsForms/MapsFormItem';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { MapLayer } from '../../../../../src/models/maps.model';
+import MapsFormItem from '../../../../../src/pages/Maps/MapsForms/MapsFormItem';
+import { CustomError } from '../../../../../src/services/api';
 
 const layer = {
   id: '1234',
@@ -73,8 +73,8 @@ describe('MapsFormItem', () => {
         isReadOnly={false}
       />,
     );
-    expect(screen.getByLabelText('Zoom to item')).toBeInTheDocument();
-    expect(screen.getByLabelText('Toggle visibility')).toBeInTheDocument();
+    expect(screen.getByLabelText('domains.maps.layers.zoom')).toBeInTheDocument();
+    expect(screen.getByLabelText('domains.maps.layers.visibility')).toBeInTheDocument();
     expect(screen.getByLabelText('more')).toBeInTheDocument();
   });
 
@@ -88,11 +88,11 @@ describe('MapsFormItem', () => {
         isReadOnly={false}
       />,
     );
-    fireEvent.mouseOver(screen.getByLabelText('Zoom to item'));
-    expect(await screen.findByText('Zoom to item')).toBeInTheDocument();
+    fireEvent.mouseOver(screen.getByLabelText('domains.maps.layers.zoom'));
+    expect(await screen.findByText('domains.maps.layers.zoom')).toBeInTheDocument();
 
-    fireEvent.mouseOver(screen.getByLabelText('Toggle visibility'));
-    expect(await screen.findByText('Toggle visibility')).toBeInTheDocument();
+    fireEvent.mouseOver(screen.getByLabelText('domains.maps.layers.visibility'));
+    expect(await screen.findByText('domains.maps.layers.visibility')).toBeInTheDocument();
   });
 
   it('should call the onZoom callback when the "Zoom to item" button is clicked', () => {
@@ -107,7 +107,7 @@ describe('MapsFormItem', () => {
         isReadOnly={false}
       />,
     );
-    fireEvent.click(screen.getByLabelText('Zoom to item'));
+    fireEvent.click(screen.getByLabelText('domains.maps.layers.zoom'));
     expect(mockOnZoom).toHaveBeenCalledTimes(1);
   });
 
@@ -123,7 +123,7 @@ describe('MapsFormItem', () => {
         isReadOnly={false}
       />,
     );
-    fireEvent.click(screen.getByLabelText('Toggle visibility'));
+    fireEvent.click(screen.getByLabelText('domains.maps.layers.visibility'));
     expect(mockOnToggleVisibility).toHaveBeenCalledTimes(1);
   });
 
@@ -138,7 +138,7 @@ describe('MapsFormItem', () => {
         isReadOnly={false}
       />,
     );
-    expect(screen.getByTestId('VisibilityOffIcon')).toBeInTheDocument();
+    expect(screen.getByTestId('visibility-off')).toBeInTheDocument();
   });
 
   it('should use the default color if not provided', () => {
@@ -165,7 +165,7 @@ describe('MapsFormItem', () => {
         isReadOnly={false}
       />,
     );
-    expect(screen.queryByText(/\[.*\]/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/\[domains\.maps\.layers\.types\..*\]/)).not.toBeInTheDocument();
   });
 
   it('should not throw errors if optional callback props are not provided', () => {

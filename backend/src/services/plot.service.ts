@@ -14,6 +14,33 @@ import {
 import { buildQuery } from '../utils/buildQueryFilter.js';
 import { insertAsset, updateAssetWithLineage } from './asset.service.js';
 
+export async function findPlotByNameService(
+  datalayerId: string,
+  plotName: string
+) {
+  if (!datalayerId) {
+    throw new Error('DataLayer ID is required');
+  }
+  if (!plotName) {
+    throw new Error('Plot name is required');
+  }
+
+  const dataLayer = await DataLayer.findByPk(datalayerId);
+  if (!dataLayer) {
+    throw new Error('DataLayer not found');
+  }
+
+  const plot = await Plot.findOne({
+    where: { data_layer_id: datalayerId, name: plotName },
+  });
+
+  if (!plot) {
+    return null;
+  }
+
+  return plot.dataValues;
+}
+
 export async function createPlotService(
   body: PlotBody,
   dataLayerId: string,
@@ -26,6 +53,11 @@ export async function createPlotService(
 
     if (!dataLayer) {
       throw new Error('DataLayer not found');
+    }
+
+    const findPlotByName = await findPlotByNameService(dataLayerId, body.name);
+    if (findPlotByName) {
+      throw new Error('Plot name already exists');
     }
 
     const plot = await Plot.create(
@@ -112,40 +144,14 @@ export async function listPlotByIdService(dataLayerId: string, plotId: string) {
   return plot.dataValues;
 }
 
-export async function findPlotByNameService(
-  datalayerId: string,
-  plotName: string
-) {
-  if (!datalayerId) {
-    throw new Error('DataLayer ID is required');
-  }
-  if (!plotName) {
-    throw new Error('Plot name is required');
-  }
-
-  const dataLayer = await DataLayer.findByPk(datalayerId);
-  if (!dataLayer) {
-    throw new Error('DataLayer not found');
-  }
-
-  const plot = await Plot.findOne({
-    where: { data_layer_id: datalayerId, name: plotName },
-  });
-
-  if (!plot) {
-    return null;
-  }
-
-  return plot.dataValues;
-}
-
 export async function updatePlotService(
   body: PlotBody,
   dataLayerId: string,
   userId: string,
-  plotId: string,
-  transaction?: any
+  plotId: string
 ) {
+  const transaction = await DataLayer.sequelize!.transaction();
+
   if (!dataLayerId) {
     throw new Error('dataLayerId is required');
   }
@@ -162,6 +168,16 @@ export async function updatePlotService(
     const plot = await Plot.findByPk(plotId, { transaction });
     if (!plot) {
       throw new Error('Plot not found');
+    }
+
+    if (body.name && body.name !== plot.dataValues.name) {
+      const findPlotByName = await findPlotByNameService(
+        dataLayerId,
+        body.name
+      );
+      if (findPlotByName) {
+        throw new Error('Plot name already exists');
+      }
     }
 
     const updateData: Partial<PlotAttributes> = {
@@ -197,21 +213,18 @@ export async function updatePlotService(
 
     return plot.dataValues;
   } catch (err) {
-    if (transaction) {
-      await transaction.rollback();
-    }
-    throw new Error(
-      `Failed to update plot: ${err instanceof Error ? err.message : String(err)}`
-    );
+    await transaction.rollback();
+    throw err;
   }
 }
 
 export async function deletePlotService(
   dataLayerId: string,
   plotId: string,
-  userId: string,
-  transaction?: any
+  userId: string
 ) {
+  const transaction = await DataLayer.sequelize!.transaction();
+
   if (!dataLayerId) {
     throw new Error('dataLayerId is required');
   }
@@ -240,12 +253,11 @@ export async function deletePlotService(
       assetsData.assetLineage,
       transaction
     );
+
+    await transaction.commit();
+    return true;
   } catch (err) {
-    if (transaction) {
-      await transaction.rollback();
-    }
-    throw new Error(
-      `Failed to delete plot: ${err instanceof Error ? err.message : String(err)}`
-    );
+    await transaction.rollback();
+    throw err;
   }
 }

@@ -1,30 +1,40 @@
-import React, { useRef, useEffect, CSSProperties, useState } from 'react';
+import * as GeoJSON from 'geojson';
+import React, { CSSProperties, useEffect, useMemo, useRef, useState } from 'react';
 import Map, {
-  Source,
   Layer,
-  NavigationControl,
-  MapRef,
   LayerProps,
+  MapRef,
+  NavigationControl,
+  Source,
   StyleSpecification,
 } from 'react-map-gl/maplibre';
-import * as GeoJSON from 'geojson';
-import { MapInitialViewState, MapSource, MapError } from './maps.interfaces';
 import useMapCapture from '../../hooks/useMapCapture';
+import { computeTopToBottomOrder } from '../../utils/mapUtils';
+import {
+  LayerWithBefore,
+  LayerWithOrdering,
+  MapError,
+  MapInitialViewState,
+  MapSource,
+} from './maps.interfaces';
 
 export const DEFAULT_MAP_STYLE = 'https://tiles.openfreemap.org/styles/positron';
 
 export interface MapViewProps {
   readonly sources: MapSource[];
   readonly layers: LayerProps[];
+  readonly interactiveLayers: string[];
   readonly initialViewState: MapInitialViewState;
   readonly mapStyleData: StyleSpecification | undefined;
   readonly style: CSSProperties;
   readonly maxPitch?: number;
   readonly mapRef: React.RefObject<MapRef | null>;
   readonly shouldCapture: boolean;
+  readonly maxBytesForImage?: number;
   readonly onMapCaptured: (imageData: string | null, error?: string) => void;
   readonly onMapError: (error: MapError) => void;
   readonly isLoadingMapData: boolean;
+  readonly onFeatureClick?: (properties: GeoJSON.GeoJsonProperties | null) => void;
 }
 
 function ZoomLevelIndicator({ currentZoom }: { readonly currentZoom: number }) {
@@ -48,22 +58,30 @@ function ZoomLevelIndicator({ currentZoom }: { readonly currentZoom: number }) {
   );
 }
 
+function hasStringId(l: Partial<LayerWithOrdering>): l is LayerWithOrdering & { id: string } {
+  return typeof l.id === 'string' && l.id.length > 0;
+}
+
 function MapView({
   sources,
   layers,
+  interactiveLayers,
   initialViewState,
   mapStyleData,
   style,
   maxPitch,
   mapRef,
   shouldCapture,
+  maxBytesForImage,
   onMapCaptured,
   onMapError,
   isLoadingMapData,
+  onFeatureClick,
 }: MapViewProps) {
   const internalMapRef = useRef<MapRef | null>(null);
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
   const [zoom, setZoom] = useState(initialViewState.zoom);
+  const [mapLoaded, setMapLoaded] = useState(false);
 
   const { imageUrl, captureMap, error: captureError } = useMapCapture();
 
@@ -71,9 +89,10 @@ function MapView({
 
   useEffect(() => {
     if (shouldCapture) {
-      captureMap(mapContainerRef.current);
+      const fallback = 2 * 1024 * 1024;
+      captureMap(mapContainerRef.current, maxBytesForImage ?? fallback);
     }
-  }, [shouldCapture, captureMap]);
+  }, [shouldCapture, maxBytesForImage, captureMap]);
 
   useEffect(() => {
     if (imageUrl ?? captureError) {
@@ -81,13 +100,36 @@ function MapView({
     }
   }, [imageUrl, captureError, onMapCaptured]);
 
+  useEffect(() => {
+    setMapLoaded(false);
+  }, [mapStyleData]);
+
+  const orderedLayers = useMemo(() => {
+    const simplified: LayerWithBefore[] = (layers as Partial<LayerWithOrdering>[])
+      .filter(hasStringId)
+      .map((l) => ({ id: l.id, beforeKey: l.beforeKey ?? undefined }));
+
+    if (!simplified.length) return layers;
+
+    const topToBottom = computeTopToBottomOrder(simplified);
+    const bottomToTop = [...topToBottom].reverse();
+
+    const pos = new globalThis.Map(bottomToTop.map((id, i) => [id, i]));
+
+    return [...layers].sort((a, b) => {
+      const ai = pos.get(a.id as string) ?? Number.MAX_SAFE_INTEGER;
+      const bi = pos.get(b.id as string) ?? Number.MAX_SAFE_INTEGER;
+      return ai - bi;
+    });
+  }, [layers]);
+
   return (
     <div
       ref={mapContainerRef}
       style={{ ...style, position: 'relative' }}
       data-testid="map-view-container"
     >
-      {isLoadingMapData && (
+      {(isLoadingMapData || !mapLoaded) && (
         <div
           style={{
             position: 'absolute',
@@ -105,10 +147,27 @@ function MapView({
         initialViewState={initialViewState}
         style={{ width: '100%', height: '100%' }}
         mapStyle={mapStyleData ?? DEFAULT_MAP_STYLE}
+        styleDiffing={false}
         maxPitch={maxPitch}
         onMove={(event) => setZoom(event.viewState.zoom)}
+        onLoad={() => setMapLoaded(true)}
         canvasContextAttributes={{ preserveDrawingBuffer: true }}
         renderWorldCopies={false}
+        interactive
+        interactiveLayerIds={interactiveLayers}
+        onMouseEnter={(e) => {
+          if (e.features?.length) {
+            e.target.getCanvas().style.cursor = 'pointer';
+          }
+        }}
+        onMouseLeave={(e) => {
+          e.target.getCanvas().style.cursor = '';
+        }}
+        onClick={(e) => {
+          if (e.features?.length) {
+            onFeatureClick?.(e.features[0].properties);
+          }
+        }}
         onError={(e) => {
           const mapError = {
             type: 'map' as MapError['type'],
@@ -130,10 +189,16 @@ function MapView({
             data={source.data as GeoJSON.GeoJSON}
           />
         ))}
-        {layers?.map((layer) => (
+        {orderedLayers.map((layer: LayerWithOrdering) => {
+          const { beforeId, beforeKey, ...rest } = layer;
+          const map = mapRef.current?.getMap();
+          if (map?.getLayer(layer.id as string)) {
+            map.removeLayer(layer.id as string);
+          }
+
           // eslint-disable-next-line react/jsx-props-no-spreading
-          <Layer key={`${layer.id}-${layer.type}`} {...layer} id={`${layer.id}-${layer.type}`} />
-        ))}
+          return <Layer key={rest.id} {...(rest as LayerProps)} />;
+        })}
         <ZoomLevelIndicator currentZoom={zoom} />
         <NavigationControl visualizePitch showCompass showZoom position="top-right" />
       </Map>
@@ -143,6 +208,8 @@ function MapView({
 
 MapView.defaultProps = {
   maxPitch: undefined,
+  onFeatureClick: undefined,
+  maxBytesForImage: undefined,
 };
 
 export default MapView;

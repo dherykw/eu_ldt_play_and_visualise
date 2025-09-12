@@ -1,0 +1,16 @@
+.app-scaffold-container .app-container {
+  transition: padding 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.app-scaffold-container .app-content {
+  transition: max-width 0.6s cubic-bezier(0.4, 0, 0.2, 1), margin 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.app-scaffold-container:has(.maps-form-layout-container) .app-container {
+  padding: 0px !important;
+}
+
+.app-scaffold-container:has(.maps-form-layout-container) .app-content {
+  max-width: none !important;
+  margin: 0 !important;
+}

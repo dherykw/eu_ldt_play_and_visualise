@@ -1,5 +1,11 @@
 import { LayerProps } from 'react-map-gl/maplibre';
+import { FieldArrayWithId } from 'react-hook-form';
 import { CustomError } from '../../services/api';
+import { MapLayer, MapsFormData } from '../../models/maps.model';
+
+export interface MapStyleInfo {
+  fonts: string[];
+}
 
 export interface SourceConfig {
   id: string;
@@ -49,3 +55,25 @@ export interface UseSourcesDataHookResult {
   isLoadingMapData: boolean;
   mapErrors: MapError[];
 }
+
+export interface BaseMapFormProps {
+  readonly validateName: (value: string) => Promise<boolean | string>;
+  readonly expandedSections: Record<string, boolean>;
+  readonly onToggleSection: (section: string) => void;
+  readonly onAddLayer: () => void;
+  readonly onAddPlot: () => void;
+  readonly layerForm?: React.ReactNode;
+  readonly plotForm?: React.ReactNode;
+  readonly layers: FieldArrayWithId<MapsFormData, 'layers', 'rhfId'>[];
+  readonly plots: FieldArrayWithId<MapsFormData, 'plots', 'id'>[];
+  readonly mapErrors: MapError[];
+  readonly onEditLayer: (layer: MapLayer) => void;
+  readonly onDeleteLayer: (layer: MapLayer) => void;
+  readonly onToggleLayerVisibility: (layer: MapLayer) => void;
+  readonly showLayerForm: boolean;
+  readonly showPlotForm: boolean;
+  readonly isReadOnly: boolean;
+}
+
+export type LayerWithBefore = { id: string; beforeKey?: string };
+export type LayerWithOrdering = LayerProps & { beforeKey?: string };

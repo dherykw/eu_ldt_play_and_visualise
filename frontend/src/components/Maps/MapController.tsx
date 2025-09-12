@@ -1,12 +1,18 @@
+import { Alert, Box, Typography } from '@mui/material';
 import React, { CSSProperties, useEffect, useMemo, useState } from 'react';
-import { Alert, Typography, Box } from '@mui/material';
 import { LayerProps, MapRef, StyleSpecification } from 'react-map-gl/maplibre';
-import { LayerConfig, MapError, MapInitialViewState, MapSource } from './maps.interfaces';
-import type { MapViewProps } from './MapView';
-import { IApiService, CustomError } from '../../services/api';
-import useSourcesData from '../../hooks/useSourcesData';
 import useNewMapSources from '../../hooks/useNewMapSources';
-import { mapLayerConfigToLayerProps } from '../../utils/mapUtils';
+import useSourcesData from '../../hooks/useSourcesData';
+import { CustomError, IApiService } from '../../services/api';
+import { getMapStyleInfo, mapLayerConfigToLayerProps } from '../../utils/mapUtils';
+import {
+  LayerConfig,
+  MapError,
+  MapInitialViewState,
+  MapSource,
+  MapStyleInfo,
+} from './maps.interfaces';
+import type { MapViewProps } from './MapView';
 
 interface MapControllerProps {
   readonly apiService: IApiService;
@@ -19,8 +25,11 @@ interface MapControllerProps {
   readonly MapViewComponent: React.ComponentType<MapViewProps>;
   readonly mapRef: React.RefObject<MapRef | null>;
   readonly shouldCapture: boolean;
+  readonly maxBytesForImage?: number;
   readonly onMapCaptured: (imageData: string | null, error?: string) => void;
   readonly onErrors: (errors: MapError[]) => void;
+  readonly onFeatureClick?: (properties: GeoJSON.GeoJsonProperties | null) => void;
+  readonly onMapStyleData: (mapStyleInfo: MapStyleInfo) => void;
 }
 
 function MapController({
@@ -34,12 +43,16 @@ function MapController({
   MapViewComponent,
   mapRef,
   shouldCapture,
+  maxBytesForImage,
   onMapCaptured,
   onErrors,
+  onFeatureClick,
+  onMapStyleData,
 }: MapControllerProps): React.ReactElement {
   const { mapSources, isLoadingMapData, mapErrors } = useSourcesData(apiService, id ?? '');
   const [allMapSources, setAllMapSources] = useState<MapSource[]>([]);
   const [currentLayers, setCurrentLayers] = useState<LayerProps[] | undefined>(undefined);
+  const [interactiveLayers, setInteractiveLayers] = useState<string[] | undefined>(undefined);
   const [newSourceErrors, setNewSourceErrors] = useState<MapError[]>([]);
   const [mapViewErrors, setMapViewErrors] = useState<MapError[]>([]);
   const [resolvedMapStyleData, setResolvedMapStyleData] = useState<StyleSpecification | undefined>(
@@ -55,7 +68,11 @@ function MapController({
   useEffect(() => {
     if (layers && layers.length > 0) {
       const layerProps = layers.map((layer) => mapLayerConfigToLayerProps(layer));
+      const interactiveLayerIds = layers
+        .filter((layer) => layer.configuration.interactive === 'true')
+        .map((layer) => layer.configuration.key);
       setCurrentLayers(layerProps);
+      setInteractiveLayers(interactiveLayerIds);
     } else {
       setCurrentLayers([]);
     }
@@ -107,7 +124,14 @@ function MapController({
     };
 
     fetchStyle();
-  }, [mapStyle, apiService]);
+  }, [mapStyle, apiService, onMapStyleData]);
+
+  useEffect(() => {
+    if (resolvedMapStyleData && onMapStyleData) {
+      const mapStyleInfo = getMapStyleInfo(resolvedMapStyleData);
+      onMapStyleData(mapStyleInfo);
+    }
+  }, [resolvedMapStyleData, onMapStyleData]);
 
   useNewMapSources({
     apiService,
@@ -151,15 +175,18 @@ function MapController({
       <MapViewComponent
         sources={[...mapSources, ...allMapSources]}
         layers={currentLayers ?? []}
+        interactiveLayers={interactiveLayers ?? []}
         initialViewState={initialViewState}
         mapStyleData={resolvedMapStyleData}
         style={style}
         maxPitch={maxPitch}
         mapRef={mapRef}
         shouldCapture={shouldCapture}
+        maxBytesForImage={maxBytesForImage}
         onMapCaptured={onMapCaptured}
         onMapError={handleMapViewError}
         isLoadingMapData={isLoadingMapData || isMapStyleLoading}
+        onFeatureClick={onFeatureClick}
       />
     </>
   );
@@ -169,4 +196,6 @@ export default MapController;
 
 MapController.defaultProps = {
   maxPitch: undefined,
+  onFeatureClick: undefined,
+  maxBytesForImage: undefined,
 };

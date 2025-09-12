@@ -24,6 +24,19 @@
   }
 }
 
+.input-style.pv-color-root {
+  min-height: 56px;
+}
+.input-style.pv-color-root.MuiInputBase-sizeSmall {
+  min-height: 40px;
+}
+
+.input-style.pv-color-root .MuiInputBase-input {
+  position: absolute;
+  width: 0; height: 0; opacity: 0; padding: 0; margin: 0; border: 0;
+  pointer-events: none;
+}
+
 .accordion-style.MuiAccordion-root {
   background-color: #f6f8fa;
   margin-bottom: 2px;

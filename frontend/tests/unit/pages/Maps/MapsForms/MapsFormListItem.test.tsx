@@ -1,7 +1,10 @@
 import { fireEvent, render, screen } from '@testing-library/react';
+import { DragEndEvent } from '@dnd-kit/core';
 import { MapError } from '../../../../../src/components/Maps/maps.interfaces';
 import { LayerType, PlotType } from '../../../../../src/models/maps.model';
-import MapsFormListItem from '../../../../../src/pages/Maps/MapsForms/MapsFormListItem';
+import MapsFormListItem, {
+  onDragEndHandler,
+} from '../../../../../src/pages/Maps/MapsForms/MapsFormListItem';
 
 jest.mock('@mui/icons-material/MoreVert', () => ({
   __esModule: true,
@@ -196,6 +199,7 @@ describe('MapsFormListItem', () => {
           opacity: 1,
           visibility: true,
           beforeKey: null,
+          interactive: false,
         },
       },
       {
@@ -209,6 +213,7 @@ describe('MapsFormListItem', () => {
           opacity: 0.5,
           visibility: false,
           beforeKey: null,
+          interactive: false,
         },
       },
     ];
@@ -374,6 +379,7 @@ describe('MapsFormListItem', () => {
           opacity: 1,
           visibility: true,
           beforeKey: null,
+          interactive: false,
         },
       },
       {
@@ -387,6 +393,7 @@ describe('MapsFormListItem', () => {
           opacity: 0.5,
           visibility: false,
           beforeKey: null,
+          interactive: false,
         },
       },
     ];
@@ -420,5 +427,63 @@ describe('MapsFormListItem', () => {
 
     expect(screen.getByLabelText('Error for Item 1')).toBeInTheDocument();
     expect(screen.queryByLabelText('Error for Item 2')).not.toBeInTheDocument();
+  });
+  describe('onDragEndHandler', () => {
+    it('should call onReorder when active and over IDs are different', () => {
+      const onReorderMock = jest.fn();
+      const event = {
+        active: { id: '1' },
+        over: { id: '2' },
+      } as DragEndEvent;
+
+      onDragEndHandler(event, onReorderMock);
+
+      expect(onReorderMock).toHaveBeenCalledWith('1', '2');
+    });
+
+    it('should not call onReorder when active and over IDs are the same', () => {
+      const onReorderMock = jest.fn();
+      const event = {
+        active: { id: '1' },
+        over: { id: '1' },
+      } as DragEndEvent;
+
+      onDragEndHandler(event, onReorderMock);
+
+      expect(onReorderMock).not.toHaveBeenCalled();
+    });
+
+    it('should not call onReorder when active ID is missing', () => {
+      const onReorderMock = jest.fn();
+      const event = {
+        active: undefined,
+        over: { id: '2' },
+      } as unknown as DragEndEvent;
+
+      onDragEndHandler(event, onReorderMock);
+
+      expect(onReorderMock).not.toHaveBeenCalled();
+    });
+
+    it('should not call onReorder when over ID is missing', () => {
+      const onReorderMock = jest.fn();
+      const event = {
+        active: { id: '1' },
+        over: undefined,
+      } as unknown as DragEndEvent;
+
+      onDragEndHandler(event, onReorderMock);
+
+      expect(onReorderMock).not.toHaveBeenCalled();
+    });
+
+    it('should not call onReorder when onReorder is not provided', () => {
+      const event = {
+        active: { id: '1' },
+        over: { id: '2' },
+      } as DragEndEvent;
+
+      expect(() => onDragEndHandler(event)).not.toThrow();
+    });
   });
 });

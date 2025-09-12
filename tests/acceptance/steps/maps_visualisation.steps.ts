@@ -54,3 +54,42 @@ Then('layer with name {string} is( not) visible in map layers list', async ({$st
     }
     await mapsPage.isLayerVisibleInMapLayerList(layerName, visible)
 });
+When(/^I click Open on "([^"]*)" map$/, async ({}, mapName: string) => {
+    await mapsPage.openKanbanMapDetails(mapName)
+});
+
+Then(/^I (can|can not) see maps:$/, async ({}, visible: string, visualisationTable: DataTable) => {
+    if (visible === 'can') {
+        await mapsPage.mapListVisible(visualisationTable.rows(), true)
+    } else {
+        await mapsPage.mapListVisible(visualisationTable.rows(), false)
+    }
+});
+
+When(/^I click visibility on "([^"]*)" layer$/, async ({page}, visibility: string, layerName: string) => {
+    await page.waitForLoadState('load')
+    await page.waitForTimeout(1000)
+    await mapsPage.captureMapScreenshot();
+    await mapsPage.clickVisibilityButton(layerName);
+});
+
+When('the map visualization should have changed', async ({page}) => {
+    await page.waitForLoadState('load')
+    await page.waitForTimeout(1000)
+    await mapsPage.verifyMapHasChanged();
+});
+
+When('capture map image', async ({page}) => {
+    await page.waitForLoadState('load')
+    await page.waitForTimeout(1000)
+    await mapsPage.captureMapScreenshot();
+});
+
+Then(/^Map is displayed in view mode$/, async ({},) => {
+    await mapsPage.mapDetailsAreVisible()
+});
+
+When(/^visibility icon display (hidden|show) value for "([^"]*)" layer$/, async ({}, visibility: string, layerName: string) => {
+    await mapsPage.checkVisibilityButton({layerName, visibility})
+
+});

@@ -201,6 +201,7 @@
       "delete_body_plot": "Sind Sie sicher, dass Sie diesen Plot löschen möchten?",
       "close": "schließen",
       "open": "öffnen",
+      "setup": "Einrichten",
       "errors": {
         "nameExists": "Der Kartenname existiert bereits",
         "layerNameExists": "Ebenenname existiert bereits",
@@ -228,7 +229,10 @@
         "type": "Typ",
         "color": "Farbe",
         "opacity": "Deckkraft",
-        "visibility": "Sichtbar"
+        "visibility": "Sichtbar",
+        "propField": "Feldname",
+        "mapFonts": "Schriftart",
+        "interactive": "Interaktiv"
       },
       "placeholders": {
         "name": "Geben Sie den Kartennamen ein",
@@ -240,7 +244,8 @@
         "plots": "Wählen Sie die Parzelle",
         "dataLayers": "Wählen Sie die Datenschicht",
         "type": "Wählen Sie den Typ",
-        "color": "Geben Sie die Farbe ein"
+        "color": "Geben Sie die Farbe ein",
+        "mapFonts": "Schriftart auswählen"
       },
       "confirmation": {
         "mapsModified": "Die Karte wurde geändert. Möchten Sie die Änderungen speichern?"
@@ -252,21 +257,55 @@
       },
       "buttons": {
         "layer": "Ebene Hinzufügen",
-        "plot": "Plot Hinzufügen"
+        "plot": "Plot Hinzufügen",
+        "summary": "Kartenübersicht",
+        "compare": "Vergleichen",
+        "layers": "Ebenen",
+        "language": "Sprache",
+        "mapSettings": "Karteneinstellungen",
+        "3Dview": "3D Ansicht",
+        "2Dview": "2D Ansicht",
+        "1stPersonView": "1st Person Ansicht"
       },
       "layers": {
         "types": {
           "circle": "Kreis",
           "line": "Linie",
           "fill": "Füllung",
-          "symbol": "Symbol",
+          "symbol": "Text",
           "raster": "Raster",
           "background": "Hintergrund"
         },
         "errors": {
           "layerCannotBeDisplayed": "Ebene kann nicht angezeigt werden",
           "layerKeyExists": "Die Ebene existiert bereits"
-        }
+        },
+        "options": "Optionen",
+        "visibility": "Sichtbarkeit umschalten",
+        "zoom": "Auf Ebene zoomen"
+      },
+      "mapDetails": {
+        "title": "Elementdetails",
+        "key": "Eigenschaft",
+        "value": "Wert"
+      }
+    },
+    "cookies": {
+      "essential" : {
+        "name": "Notwendige Cookies",
+        "description": "Diese Cookies sind für das Funktionieren der Webanwendung erforderlich und können nicht deaktiviert werden. Sie ermöglichen Sicherheit, Barrierefreiheit und wesentliche Funktionen."
+      },
+      "functional": {
+        "name": "Funktionale Cookies",
+        "description": "Diese Cookies ermöglichen eine verbesserte Funktionalität und Personalisierung, wie das Merken Ihrer Einstellungen und Vorlieben."
+      },
+      "banner": {
+        "title": "Cookie-Einstellungen",
+        "content": "Wir verwenden Cookies, um Ihre Erfahrung zu verbessern, den Datenverkehr auf der Website zu analysieren und maßgeschneiderte Inhalte bereitzustellen. Sie können Ihre Cookie-Präferenzen unten verwalten. Weitere Informationen finden Sie in unserem [Dokument zur Datenschutzrichtlinie]."
+      },
+      "buttons": {
+        "accept": "Akzeptieren und fortfahren",
+        "reject": "Anwendung beenden"
       }
     }
   },

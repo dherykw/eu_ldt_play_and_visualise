@@ -1,0 +1,153 @@
+import ArrowBackIosNewIcon from '@mui/icons-material/ArrowBackIosNew';
+import { Box, Button } from '@mui/material';
+import React from 'react';
+import { useTranslation } from 'react-i18next';
+import DetailsPanel from '../../../../components/DetailsPanel/DetailsPanel';
+import { MapError } from '../../../../components/Maps/maps.interfaces';
+import type { MapsFormVisualizationProps } from '../MapsFormVisualization';
+import './MapsFormLayout.scss';
+
+interface MapsFormLayoutProps {
+  readonly isSidebarOpen: boolean;
+  readonly onCloseSidebar: () => void;
+  readonly sidebarContent: React.ReactNode;
+  readonly toolbarContent: React.ReactNode;
+  readonly VisualizationComponent: React.ComponentType<MapsFormVisualizationProps>;
+  readonly visualizationProps: MapsFormVisualizationProps;
+  readonly onVisualizationErrors: (errors: MapError[]) => void;
+  readonly properties: Record<string, unknown> | undefined;
+  readonly onCloseDetailsPanel: () => void;
+  readonly onFeatureClick?: (properties: GeoJSON.GeoJsonProperties | null) => void;
+}
+
+function MapsFormLayout({
+  isSidebarOpen,
+  onCloseSidebar,
+  sidebarContent,
+  toolbarContent,
+  VisualizationComponent,
+  visualizationProps,
+  onVisualizationErrors,
+  properties,
+  onCloseDetailsPanel,
+  onFeatureClick,
+}: MapsFormLayoutProps): React.ReactElement {
+  const { t } = useTranslation();
+  const TRANSLATION_PREFIX = 'domains.maps';
+
+  return (
+    <Box
+      className="maps-form-layout-container"
+      sx={{
+        display: 'flex',
+        height: 'calc(100vh - 136px)',
+        width: '100%',
+        minWidth: 0,
+        position: 'relative',
+      }}
+    >
+      {isSidebarOpen && (
+        <Box sx={{ display: 'flex', flexDirection: 'column', marginRight: '16px' }}>
+          <Box
+            sx={{
+              display: 'flex',
+              justifyContent: 'flex-end',
+            }}
+          >
+            <Button onClick={onCloseSidebar} startIcon={<ArrowBackIosNewIcon fontSize="small" />}>
+              {t(`${TRANSLATION_PREFIX}.close`)}
+            </Button>
+          </Box>
+          <Box
+            sx={{
+              minWidth: '100px',
+              maxWidth: {
+                xs: '150px',
+                sm: '225px',
+                md: '320px',
+              },
+              overflowY: 'auto',
+              padding: '0px 6px 0px 16px',
+              position: 'relative',
+              backgroundColor: '#ffffffff',
+              '&::-webkit-scrollbar': {
+                width: '7px',
+              },
+              '&::-webkit-scrollbar-track': {
+                background: '#f1f1f1',
+                borderRadius: '6px',
+              },
+              '&::-webkit-scrollbar-thumb': {
+                background: '#c1c1c1',
+                borderRadius: '6px',
+                '&:hover': {
+                  background: '#a8a8a8',
+                },
+              },
+            }}
+          >
+            <Box>{sidebarContent}</Box>
+          </Box>
+        </Box>
+      )}
+      <Box
+        sx={{
+          flexGrow: 1,
+          display: 'flex',
+          flexDirection: 'column',
+          borderRadius: '20px',
+        }}
+      >
+        <Box
+          sx={{
+            width: '100%',
+            zIndex: 10,
+          }}
+        >
+          {toolbarContent}
+        </Box>
+        <Box
+          sx={{
+            flexGrow: 1,
+            display: 'flex',
+            flexDirection: 'row',
+          }}
+        >
+          <Box
+            sx={{
+              flexGrow: 1,
+              minWidth: 0,
+              height: '100%',
+            }}
+          >
+            <Box sx={{ height: '100%' }}>
+              <VisualizationComponent
+                id={visualizationProps.id}
+                mapStyle={visualizationProps.mapStyle}
+                mapRef={visualizationProps.mapRef}
+                shouldCapture={visualizationProps.shouldCapture}
+                onMapCaptured={visualizationProps.onMapCaptured}
+                layers={visualizationProps.layers}
+                onMapControllerErrors={onVisualizationErrors}
+                onFeatureClick={onFeatureClick}
+                onMapStyleData={visualizationProps.onMapStyleData}
+              />
+            </Box>
+          </Box>
+
+          {properties !== undefined && (
+            <Box>
+              <DetailsPanel properties={properties} onClose={onCloseDetailsPanel} />
+            </Box>
+          )}
+        </Box>
+      </Box>
+    </Box>
+  );
+}
+
+MapsFormLayout.defaultProps = {
+  onFeatureClick: undefined,
+};
+
+export default MapsFormLayout;

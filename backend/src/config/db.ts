@@ -6,6 +6,22 @@ import { initializeUmzug } from './umzug.js';
 
 dotenv.config();
 
+export function isValidPostgreSQLDatabaseName(name: string): boolean {
+  if (!name || name.length === 0 || name.length > 63) {
+    return false;
+  }
+
+  if (!/^[a-zA-Z_]/.test(name)) {
+    return false;
+  }
+
+  if (!/^[a-zA-Z_][a-zA-Z0-9_$]*$/.test(name)) {
+    return false;
+  }
+
+  return true;
+}
+
 // eslint-disable-next-line import/no-mutable-exports
 export let sequelize = new Sequelize({
   dialect: process.env.DB_DIALECT as Dialect,
@@ -18,6 +34,8 @@ export let sequelize = new Sequelize({
 });
 
 async function ensureDatabaseExists() {
+  const dbName = process.env.DB_NAME;
+
   const client = new pg.Client({
     user: process.env.DB_USERNAME,
     host: process.env.DB_HOST,
@@ -27,28 +45,27 @@ async function ensureDatabaseExists() {
   });
 
   try {
-    const dbName = process.env.DB_NAME;
-    if (!dbName || !/^\w+$/.test(dbName)) {
-      throw new Error('Invalid database name');
+    if (!dbName || !isValidPostgreSQLDatabaseName(dbName)) {
+      throw new Error(
+        'Invalid database name. Must follow PostgreSQL naming rules: start with letter/underscore, contain only letters, numbers, underscores, and dollar signs, max 63 characters.'
+      );
     }
 
     await client.connect();
     const res = await client.query(
       `SELECT 1 FROM pg_database WHERE datname = $1`,
-      [process.env.DB_NAME]
+      [dbName]
     );
 
     if (res.rowCount === 0) {
       // eslint-disable-next-line no-console
-      console.log(
-        `The database "${process.env.DB_NAME}" does not exist. Creating it...`
-      );
-      await client.query(`CREATE DATABASE ${dbName}`);
+      console.log(`The database "${dbName}" does not exist. Creating it...`);
+      await client.query(`CREATE DATABASE ${pg.escapeIdentifier(dbName)}`);
       // eslint-disable-next-line no-console
-      console.log(`Database "${process.env.DB_NAME}" created successfully.`);
+      console.log(`Database "${dbName}" created successfully.`);
     } else {
       // eslint-disable-next-line no-console
-      console.log(`The database "${process.env.DB_NAME}" already exists.`);
+      console.log(`The database "${dbName}" already exists.`);
     }
 
     const clientNew = new pg.Client({
@@ -66,9 +83,9 @@ async function ensureDatabaseExists() {
     const errorMsg = error instanceof Error ? error.message : String(error);
     // eslint-disable-next-line no-console
     console.error(
-      `❌ Failed to verify/create database "${process.env.DB_NAME}": ${errorMsg}`
+      `❌ Failed to verify/create database "${dbName}": ${errorMsg}`
     );
-    throw error;
+    throw new Error(errorMsg);
   } finally {
     await client.end();
   }

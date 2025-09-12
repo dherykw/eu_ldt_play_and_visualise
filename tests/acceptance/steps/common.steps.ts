@@ -111,6 +111,10 @@ Given('I set filter with {string}', async ({}, name) => {
     await commonPage.setFilterWith(name);
 });
 
-Then(/^I can see "([^"]*)" information$/, async ({page}, information:string) => {
+Then(/^I can see "([^"]*)" information$/, async ({page}, information: string) => {
     await expect(page.getByText(information)).toBeVisible()
+});
+
+Then(/^I can see "([^"]*)" header$/, async ({page}, headerName: string) => {
+    await expect(page.getByRole('heading', {name: headerName})).toBeVisible()
 });

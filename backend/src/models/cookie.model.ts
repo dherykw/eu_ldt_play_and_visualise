@@ -6,7 +6,6 @@ const { DataTypes } = SequelizePkg;
 interface CookieAttributes {
   id: string;
   name: string;
-  content: string;
   createdAt?: Date;
   deletedAt?: Date;
 }
@@ -27,10 +26,6 @@ export class Cookie extends BaseModel<
           defaultValue: DataTypes.UUIDV4,
         },
         name: {
-          type: DataTypes.STRING,
-          allowNull: false,
-        },
-        content: {
           type: DataTypes.STRING,
           allowNull: false,
         },

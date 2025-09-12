@@ -1,4 +1,8 @@
-import { MapLayer, LayerFormData } from '../models/maps.model';
+import React from 'react';
+import { UseFormGetValues, UseFormReset, UseFormSetValue } from 'react-hook-form';
+import { LayerFormData, MapLayer, MapsFormData } from '../models/maps.model';
+import { getMapLayerData } from './mapUtils';
+import { withBeforeKeysFromOrder } from './layerOrder';
 
 interface EditLayerDependencies {
   layerFields: MapLayer[];
@@ -9,7 +13,7 @@ interface EditLayerDependencies {
 
 interface DeleteLayerDependencies {
   layerFields: MapLayer[];
-  removeLayer: (index: number) => void;
+  setValue: (name: 'layers', value: MapLayer[], options?: { shouldDirty?: boolean }) => void;
 }
 
 interface PrepareLayerForDeletionDependencies {
@@ -21,11 +25,61 @@ interface ToggleVisibilityDependencies {
   updateLayer: (index: number, layer: MapLayer) => void;
 }
 
+interface ValidateLayerNameDependencies {
+  layerFields: MapLayer[];
+  editLayerIndex: number | null;
+  t(name: string): string;
+}
+
+interface ValidateLayerKeyDependencies {
+  layerFields: MapLayer[];
+  t(name: string): string;
+}
+
+export const validateLayerName = (
+  value: string,
+  { layerFields, editLayerIndex, t }: ValidateLayerNameDependencies,
+): true | string => {
+  const trimmedValue = value.trim().toLowerCase();
+
+  const trimmedAllOtherNames = layerFields
+    .filter((_, i) => i !== editLayerIndex)
+    .map((l) => l.configuration.name.trim().toLowerCase());
+
+  if (trimmedAllOtherNames.includes(trimmedValue)) {
+    return t('domains.maps.errors.layerNameExists');
+  }
+
+  return true;
+};
+
+export const validateLayerKey = async (
+  id: string,
+  type: string,
+  currentLayerIndex: number | null,
+  { layerFields, t }: ValidateLayerKeyDependencies,
+): Promise<true | string> => {
+  if (!id || !type) {
+    return true;
+  }
+
+  const newKey = `${id}-${type}`;
+  const isDuplicate = layerFields.some(
+    (layer, index) => index !== currentLayerIndex && layer.configuration.key === newKey,
+  );
+
+  if (isDuplicate) {
+    return t('domains.maps.layers.errors.layerKeyExists');
+  }
+
+  return true;
+};
+
 export const editMapLayer = (
   layer: MapLayer,
   { layerFields, setEditLayerIndex, resetLayerForm, setShowLayerForm }: EditLayerDependencies,
 ): void => {
-  const index = layerFields.findIndex((l) => l.id === layer.id);
+  const index = layerFields.findIndex((l) => l.configuration.key === layer.configuration.key);
   if (index >= 0) {
     setEditLayerIndex(index);
     resetLayerForm(layer);
@@ -35,12 +89,12 @@ export const editMapLayer = (
 
 export const deleteMapLayer = (
   layer: MapLayer,
-  { layerFields, removeLayer }: DeleteLayerDependencies,
+  { layerFields, setValue }: DeleteLayerDependencies,
 ): void => {
-  const index = layerFields.findIndex((l) => l.id === layer.id);
-  if (index >= 0) {
-    removeLayer(index);
-  }
+  const next = layerFields.filter((l) => l.configuration.key !== layer.configuration.key);
+
+  const normalized = withBeforeKeysFromOrder(next);
+  setValue('layers', normalized, { shouldDirty: true });
 };
 
 export const prepareLayerForDeletion = (
@@ -55,9 +109,11 @@ export const toggleMapLayerVisibility = (
   { layerFields, updateLayer }: ToggleVisibilityDependencies,
 ): void => {
   const index = layerFields.findIndex((l) => l.configuration.key === layer.configuration.key);
+  const toBool = (v: unknown): boolean => v === true || v === 'true' || v === 1 || v === '1';
   if (index >= 0) {
     const current = layerFields[index];
-    const newVisibility = !current.configuration.visibility;
+    const currentVisible = toBool(current.configuration.visibility);
+    const newVisibility = !currentVisible;
 
     updateLayer(index, {
       ...current,
@@ -67,4 +123,42 @@ export const toggleMapLayerVisibility = (
       },
     });
   }
+};
+
+export interface HandleActualLayerSubmitDependencies {
+  getValues: UseFormGetValues<MapsFormData>;
+  setValue: UseFormSetValue<MapsFormData>;
+  editLayerIndex: number | null;
+  resetLayerForm: UseFormReset<LayerFormData>;
+  setShowLayerForm: React.Dispatch<React.SetStateAction<boolean>>;
+  setEditLayerIndex: React.Dispatch<React.SetStateAction<number | null>>;
+}
+
+export const handleActualLayerSubmit = async (
+  layerData: LayerFormData,
+  {
+    getValues,
+    setValue,
+    editLayerIndex,
+    resetLayerForm,
+    setShowLayerForm,
+    setEditLayerIndex,
+  }: HandleActualLayerSubmitDependencies,
+): Promise<void> => {
+  const newLayer: MapLayer = getMapLayerData(layerData);
+
+  const current = getValues('layers') ?? [];
+
+  let next = [...current];
+  if (editLayerIndex !== null) {
+    next[editLayerIndex] = { ...newLayer };
+  } else {
+    next = [newLayer, ...current];
+  }
+
+  const normalized = withBeforeKeysFromOrder(next);
+  setValue('layers', normalized, { shouldDirty: true });
+  resetLayerForm();
+  setShowLayerForm(false);
+  setEditLayerIndex(null);
 };

@@ -1,6 +1,5 @@
 import { FastifyReply, FastifyRequest } from 'fastify';
 import { constants as HTTP_CONSTANTS } from 'http2';
-import { Municipality } from '../models/municipality.model.js';
 import { authProvider } from '../providers/provider-resolver.js';
 import {
   deleteMunicipality,
@@ -52,11 +51,8 @@ export const insertMunicipality = async (
   request: FastifyRequest<{ Body: MunicipalityBody }>,
   reply: FastifyReply
 ): Promise<void> => {
-  const t = await Municipality.sequelize?.transaction();
-
   try {
     if (!isMunicipalityBodyValid(request.body)) {
-      await t!.rollback();
       return reply.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
         error: 'Error creating municipality',
         details:
@@ -70,17 +66,13 @@ export const insertMunicipality = async (
 
     const municipality = await insertMunicipalityBBDD(
       request.body,
-      t,
       userInfo.sub
     );
 
     const response = toMunicipalityResponse(municipality);
 
-    await t!.commit();
-
     return reply.status(HTTP_CONSTANTS.HTTP_STATUS_CREATED).send(response);
   } catch {
-    await t!.rollback();
     return reply.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
       error: 'Error creating municipality',
     });
@@ -181,13 +173,10 @@ export const deleteMunicipalityById = async (
   request: FastifyRequest<{ Params: MunicipalityParams }>,
   reply: FastifyReply
 ): Promise<void> => {
-  const t = await Municipality.sequelize?.transaction();
-
   try {
     const { id } = request.params;
 
     if (!id) {
-      await t!.rollback();
       return reply.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
         error: 'Error deleting municipality',
         details: 'ID is required',
@@ -198,21 +187,22 @@ export const deleteMunicipalityById = async (
       request.cookies.access_token
     );
 
-    const municipality = await deleteMunicipality(id, userInfo.sub, t);
+    const municipality = await deleteMunicipality(id, userInfo.sub);
 
     if (!municipality) {
-      await t!.rollback();
       return reply.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
         error: 'Error deleting municipality',
         details: 'Municipality not found',
       });
     }
 
-    await t!.commit();
-
     return reply.status(HTTP_CONSTANTS.HTTP_STATUS_NO_CONTENT).send();
-  } catch {
-    await t!.rollback();
+  } catch (error) {
+    if (error instanceof Error && error.message === 'municipality not found') {
+      return reply
+        .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
+        .send({ error: 'Error deleting municipality', details: error.message });
+    }
     return reply.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
       error: 'Error deleting municipality',
     });
@@ -226,13 +216,10 @@ export const updateMunicipalityById = async (
   }>,
   reply: FastifyReply
 ): Promise<void> => {
-  const t = await Municipality.sequelize?.transaction();
-
   try {
     const { id } = request.params;
 
     if (!id) {
-      await t!.rollback();
       return reply.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
         error: 'Error updating municipality',
         details: 'ID is required',
@@ -240,7 +227,6 @@ export const updateMunicipalityById = async (
     }
 
     if (!isMunicipalityBodyValid(request.body)) {
-      await t!.rollback();
       return reply.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
         error: 'Error updating municipality',
         details: 'Invalid request body',
@@ -254,25 +240,18 @@ export const updateMunicipalityById = async (
     const municipality = await updateMunicipality(
       id,
       request.body,
-      userInfo.sub,
-      t
+      userInfo.sub
     );
-
-    if (!municipality) {
-      await t!.rollback();
-      return reply.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
-        error: 'Error updating municipality',
-        details: 'Municipality not found',
-      });
-    }
 
     const response = toMunicipalityResponse(municipality);
 
-    await t!.commit();
-
     return reply.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send(response);
-  } catch {
-    await t!.rollback();
+  } catch (error) {
+    if (error instanceof Error && error.message === 'municipality not found') {
+      return reply
+        .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
+        .send({ error: 'Error updating municipality', details: error.message });
+    }
     return reply.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
       error: 'Error updating municipality',
     });

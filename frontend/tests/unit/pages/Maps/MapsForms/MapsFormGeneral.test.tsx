@@ -295,7 +295,7 @@ describe('MapsFormGeneral', () => {
       />,
     );
 
-    fireEvent.click(screen.getByLabelText('Toggle visibility'));
+    fireEvent.click(screen.getByLabelText('domains.maps.layers.visibility'));
     expect(onToggleLayerVisibility).toHaveBeenCalledWith(mockLayer);
   });
 

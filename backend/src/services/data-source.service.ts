@@ -8,6 +8,7 @@ import { authProvider } from '../providers/provider-resolver.js';
 import { AssetsType } from '../types/asset.type.js';
 import {
   DataSourceBody,
+  SecurityConfiguration,
   SecurityType,
   SourceType,
 } from '../types/dataSource.types.js';
@@ -24,108 +25,154 @@ import {
 } from '../utils/datasources.mapper.js';
 import { insertAsset, updateAssetWithLineage } from './asset.service.js';
 
-export async function createDataSourceService(
-  body: any,
-  transaction: any,
-  token: any
+export function buildSecurityConfigData(
+  securityConfig: SecurityConfiguration,
+  dataSourceId?: string,
+  isUpdate: boolean = false
 ) {
-  const {
-    name,
-    sourceConfiguration,
-    securityConfiguration,
-    municipalities = [],
-    dataLayers = [],
-  } = body;
-
-  if (!Object.values(SourceType).includes(sourceConfiguration.type)) {
-    throw new Error('Invalid source type');
-  }
-  if (!Object.values(SecurityType).includes(securityConfiguration.type)) {
-    throw new Error('Invalid security type');
-  }
-
-  const dataSource = await DataSource.create({ name }, { transaction });
-  if (!dataSource?.dataValues?.id) {
-    throw new Error('Failed to create data source');
-  }
-
-  const sourceConfig = await SourceConfigModel.create(
-    {
-      datasource_id: dataSource.dataValues.id,
-      source_type_id: sourceConfiguration.type,
-      url: sourceConfiguration.url,
-      headers: sourceConfiguration.headers,
-    },
-    { transaction }
-  );
-
-  const securityConfigData: any = {
-    datasource_id: dataSource.dataValues.id,
-    security_type_id: securityConfiguration.type,
-    headers: securityConfiguration.headers,
+  const data: any = {
+    security_type_id: securityConfig.type,
+    headers: securityConfig.headers,
   };
 
-  if (securityConfiguration.authServer !== undefined) {
-    securityConfigData.auth_server = securityConfiguration.authServer;
-  }
-  if (securityConfiguration.clientId !== undefined) {
-    securityConfigData.client_id = securityConfiguration.clientId;
-  }
-  if (securityConfiguration.clientSecret !== undefined) {
-    securityConfigData.client_secret = securityConfiguration.clientSecret;
+  if (dataSourceId && !isUpdate) {
+    data.datasource_id = dataSourceId;
   }
 
-  const securityConfig = await SecurityConfigModel.create(securityConfigData, {
-    transaction,
+  if (securityConfig.type === SecurityType.EXTERNAL_OAUTH2) {
+    data.auth_server = securityConfig.authServer ?? null;
+    data.client_id = securityConfig.clientId ?? null;
+    data.client_secret = securityConfig.clientSecret ?? null;
+  } else if (isUpdate) {
+    data.auth_server = null;
+    data.client_id = null;
+    data.client_secret = null;
+  }
+
+  return data;
+}
+
+export async function getDataSourceByNameService(name: string) {
+  if (!name) {
+    throw new Error('Name is required');
+  }
+
+  const dataSource = await DataSource.findOne({
+    where: where(fn('unaccent', col('name')), {
+      [Op.iLike]: fn('unaccent', name),
+    }),
   });
 
-  if (municipalities.length > 0) {
-    const municipalityIds: string[] = municipalities.map((id: string) =>
-      id.trim()
+  return dataSource;
+}
+
+export async function createDataSourceService(
+  body: DataSourceBody,
+  token: string | undefined
+) {
+  const t = await DataSource.sequelize?.transaction();
+
+  try {
+    const {
+      name,
+      sourceConfiguration,
+      securityConfiguration,
+      municipalities = [],
+      dataLayers = [],
+    } = body;
+
+    if (!Object.values(SourceType).includes(sourceConfiguration.type)) {
+      throw new Error('Invalid source type');
+    }
+    if (!Object.values(SecurityType).includes(securityConfiguration.type)) {
+      throw new Error('Invalid security type');
+    }
+
+    const existingDataSource = await getDataSourceByNameService(name);
+    if (existingDataSource) {
+      throw new Error('Data source name already exists');
+    }
+
+    const dataSource = await DataSource.create({ name }, { transaction: t });
+    if (!dataSource?.dataValues?.id) {
+      throw new Error('Failed to create data source');
+    }
+
+    const sourceConfig = await SourceConfigModel.create(
+      {
+        datasource_id: dataSource.dataValues.id,
+        source_type_id: sourceConfiguration.type,
+        url: sourceConfiguration.url,
+        headers: sourceConfiguration.headers,
+      },
+      { transaction: t }
     );
-    const municipalityInstances = await Municipality.findAll({
-      where: { id: { [Op.in]: municipalityIds } },
-    });
-    await dataSource.setMunicipalities(municipalityInstances);
+
+    const securityConfigData = buildSecurityConfigData(
+      securityConfiguration,
+      dataSource.dataValues.id,
+      false
+    );
+
+    const securityConfig = await SecurityConfigModel.create(
+      securityConfigData,
+      { transaction: t }
+    );
+
+    if (municipalities.length > 0) {
+      const municipalityIds = municipalities.map((id: string) => id.trim());
+      const municipalityInstances = await Municipality.findAll({
+        where: { id: { [Op.in]: municipalityIds } },
+        transaction: t,
+      });
+      await dataSource.setMunicipalities(municipalityInstances, {
+        transaction: t,
+      });
+    }
+
+    if (dataLayers.length > 0) {
+      const dataLayerIds = dataLayers.map((id: string) => id.trim());
+      const dataLayerInstances = await DataLayer.findAll({
+        where: { id: { [Op.in]: dataLayerIds } },
+        transaction: t,
+      });
+      await dataSource.setDataLayers(dataLayerInstances, { transaction: t });
+    }
+
+    const { userInfo } = await authProvider.getUserInfo(token);
+    const assetBody = await createAssetHandler(
+      body,
+      [],
+      userInfo.sub,
+      dataSource.dataValues,
+      dataSource.dataValues.id,
+      AssetsType.DATASOURCE
+    );
+
+    await insertAsset(assetBody, t);
+
+    await t?.commit();
+
+    return {
+      id: dataSource.dataValues.id,
+      name: dataSource.dataValues.name,
+      sourceConfiguration: {
+        type: sourceConfig.source_type_id,
+        url: sourceConfig.url,
+        headers: sourceConfig.headers,
+      },
+      securityConfiguration: {
+        type: securityConfig.security_type_id,
+        authServer: securityConfig.auth_server,
+        clientId: securityConfig.client_id,
+        clientSecret: securityConfig.client_secret,
+        headers: securityConfig.headers,
+      },
+    };
+  } catch (error) {
+    await t?.rollback();
+    throw error;
   }
-
-  if (dataLayers.length > 0) {
-    const dataLayerIds: string[] = dataLayers.map((id: string) => id.trim());
-    const dataLayerInstances = await DataLayer.findAll({
-      where: { id: { [Op.in]: dataLayerIds } },
-    });
-    await dataSource.setDataLayers(dataLayerInstances);
-  }
-
-  const { userInfo } = await authProvider.getUserInfo(token);
-
-  const assetBody = await createAssetHandler(
-    body,
-    [],
-    userInfo.sub,
-    dataSource.dataValues,
-    dataSource.dataValues.id,
-    AssetsType.DATASOURCE
-  );
-
-  await insertAsset(assetBody, transaction);
-
-  return {
-    id: dataSource.dataValues.id,
-    name: dataSource.dataValues.name,
-    sourceConfiguration: {
-      type: sourceConfig.source_type_id,
-      url: sourceConfig.url,
-      headers: sourceConfig.headers,
-    },
-    securityConfiguration: {
-      type: securityConfig.security_type_id,
-      authServer: securityConfig.auth_server,
-      clientId: securityConfig.client_id,
-      clientSecret: securityConfig.client_secret,
-      headers: securityConfig.headers,
-    },
-  };
 }
 
 export async function listDataSourcesService(params: any, token: any) {
@@ -208,150 +255,145 @@ export async function getDataSourceByIdService(
 
 export async function deleteDataSourceService(
   dataSourceId: string,
-  transaction: any,
   token: any
 ) {
-  if (!dataSourceId) {
-    throw new Error('dataSourceId is required');
+  const t = await DataSource.sequelize?.transaction();
+
+  try {
+    if (!dataSourceId) {
+      throw new Error('dataSourceId is required');
+    }
+
+    const dataSource = await DataSource.findByPk(dataSourceId, {
+      include: [
+        { model: Municipality, as: 'Municipalities' },
+        { model: DataLayer, as: 'DataLayers' },
+      ],
+      transaction: t,
+    });
+
+    if (!dataSource) {
+      throw new Error('dataSource not found');
+    }
+
+    const hasAssociations =
+      dataSource.Municipalities && dataSource.Municipalities.length > 0
+        ? true
+        : dataSource.DataLayers && dataSource.DataLayers.length > 0;
+
+    if (hasAssociations) {
+      await t?.rollback();
+      return { hasAssociations: true };
+    }
+
+    await SourceConfigModel.destroy({
+      where: { datasource_id: dataSourceId },
+      transaction: t,
+    });
+
+    await SecurityConfigModel.destroy({
+      where: { datasource_id: dataSourceId },
+      transaction: t,
+    });
+
+    await dataSource.destroy({ transaction: t });
+
+    const { userInfo } = await authProvider.getUserInfo(token);
+
+    const assetsData = await deleteAssetHandler(dataSourceId, userInfo.sub);
+
+    await updateAssetWithLineage(
+      assetsData.assetId,
+      assetsData.assetChange,
+      assetsData.assetLineage,
+      t
+    );
+
+    await t?.commit();
+    return { deleted: true };
+  } catch (error) {
+    await t?.rollback();
+    throw error;
   }
-
-  const dataSource = await DataSource.findByPk(dataSourceId, {
-    include: [
-      { model: Municipality, as: 'Municipalities' },
-      { model: DataLayer, as: 'DataLayers' },
-    ],
-    transaction,
-  });
-
-  if (!dataSource) {
-    throw new Error('dataSource not found');
-  }
-
-  const hasAssociations =
-    dataSource.Municipalities && dataSource.Municipalities.length > 0
-      ? true
-      : dataSource.DataLayers && dataSource.DataLayers.length > 0;
-
-  if (hasAssociations) {
-    return { hasAssociations: true };
-  }
-
-  await SourceConfigModel.destroy({
-    where: { datasource_id: dataSourceId },
-    transaction,
-  });
-
-  await SecurityConfigModel.destroy({
-    where: { datasource_id: dataSourceId },
-    transaction,
-  });
-
-  await dataSource.destroy({ transaction });
-
-  const { userInfo } = await authProvider.getUserInfo(token);
-
-  const assetsData = await deleteAssetHandler(dataSourceId, userInfo.sub);
-
-  await updateAssetWithLineage(
-    assetsData.assetId,
-    assetsData.assetChange,
-    assetsData.assetLineage,
-    transaction
-  );
-
-  return { deleted: true };
-}
-
-export async function getDataSourceByNameService(name: string) {
-  if (!name) {
-    throw new Error('Name is required');
-  }
-
-  const dataSource = await DataSource.findOne({
-    where: where(fn('unaccent', col('name')), {
-      [Op.iLike]: fn('unaccent', name),
-    }),
-  });
-
-  return dataSource;
 }
 
 export async function updateDataSourceService(
   dataSourceId: string,
   body: DataSourceBody,
-  transaction: any,
-  token: any
+  token: string | undefined
 ) {
-  if (!dataSourceId) {
-    throw new Error('dataSourceId is required');
-  }
+  const t = await DataSource.sequelize?.transaction();
 
-  const dataSource = await DataSource.findByPk(dataSourceId);
-  if (!dataSource) {
-    return null;
-  }
-
-  if (body.name) {
-    await DataSource.update(
-      { name: body.name },
-      { where: { id: dataSourceId }, transaction }
-    );
-  }
-
-  if (body.sourceConfiguration) {
-    await SourceConfigModel.update(
-      {
-        source_type_id: body.sourceConfiguration.type,
-        url: body.sourceConfiguration.url,
-        headers: body.sourceConfiguration.headers,
-      },
-      {
-        where: { datasource_id: dataSourceId },
-        transaction,
-      }
-    );
-  }
-
-  if (body.securityConfiguration) {
-    const updateSecurityConfigData: any = {
-      security_type_id: body.securityConfiguration.type,
-      headers: body.securityConfiguration.headers,
-    };
-
-    if (body.securityConfiguration.type === SecurityType.EXTERNAL_OAUTH2) {
-      updateSecurityConfigData.auth_server =
-        body.securityConfiguration.authServer;
-      updateSecurityConfigData.client_id = body.securityConfiguration.clientId;
-      updateSecurityConfigData.client_secret =
-        body.securityConfiguration.clientSecret;
-    } else {
-      updateSecurityConfigData.auth_server = null;
-      updateSecurityConfigData.client_id = null;
-      updateSecurityConfigData.client_secret = null;
+  try {
+    if (!dataSourceId) {
+      throw new Error('dataSourceId is required');
     }
 
-    await SecurityConfigModel.update(updateSecurityConfigData, {
-      where: { datasource_id: dataSourceId },
-      transaction,
+    const dataSource = await DataSource.findByPk(dataSourceId, {
+      transaction: t,
     });
+    if (!dataSource) {
+      await t?.rollback();
+      return null;
+    }
+
+    if (body.name) {
+      const findDataSourceByName = await getDataSourceByNameService(body.name);
+      if (findDataSourceByName && findDataSourceByName.id !== dataSourceId) {
+        throw new Error('Data source name already exists');
+      }
+    }
+
+    if (body.name) {
+      await DataSource.update(
+        { name: body.name },
+        { where: { id: dataSourceId }, transaction: t }
+      );
+    }
+
+    if (body.sourceConfiguration) {
+      await SourceConfigModel.update(
+        {
+          source_type_id: body.sourceConfiguration.type,
+          url: body.sourceConfiguration.url,
+          headers: body.sourceConfiguration.headers,
+        },
+        { where: { datasource_id: dataSourceId }, transaction: t }
+      );
+    }
+
+    if (body.securityConfiguration) {
+      const updateSecurityConfigData = buildSecurityConfigData(
+        body.securityConfiguration,
+        undefined,
+        true
+      );
+      await SecurityConfigModel.update(updateSecurityConfigData, {
+        where: { datasource_id: dataSourceId },
+        transaction: t,
+      });
+    }
+
+    const { userInfo } = await authProvider.getUserInfo(token);
+    const assetsData = await updateAssetHandler(
+      body,
+      dataSourceId,
+      userInfo.sub,
+      DataSource,
+      []
+    );
+
+    await updateAssetWithLineage(
+      assetsData.assetId,
+      assetsData.assetChange,
+      assetsData.assetLineage,
+      t
+    );
+
+    await t?.commit();
+    return getDataSourceByIdService(dataSourceId, token);
+  } catch (error) {
+    await t?.rollback();
+    throw error;
   }
-
-  const { userInfo } = await authProvider.getUserInfo(token);
-
-  const assetsData = await updateAssetHandler(
-    body,
-    dataSourceId,
-    userInfo.sub,
-    DataSource,
-    []
-  );
-
-  await updateAssetWithLineage(
-    assetsData.assetId,
-    assetsData.assetChange,
-    assetsData.assetLineage,
-    transaction
-  );
-
-  return getDataSourceByIdService(dataSourceId, token);
 }

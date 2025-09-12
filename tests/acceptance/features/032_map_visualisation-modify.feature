@@ -4,7 +4,6 @@ Feature: [P&V-MAP02] Modify the configuration of a map (ID: 12723)
   Background:
     Given I am logged in as technician
     And I navigate to "Maps"
-    And I navigate to maps "Maps visualisation"
 
   @precondition
   Scenario: Create Map for edition
@@ -12,7 +11,7 @@ Feature: [P&V-MAP02] Modify the configuration of a map (ID: 12723)
     And a form to add a new map visualisation is displayed
     When I fill maps visualisation form with:
       | Name       | Description | Scope Type | Map Style Information |
-      | FTC01-edit | test        | Private    | Liberty               |
+      | FTC01-edit | test        | Private    | Liberty_layer         |
     And I click "Save" button
     Then "A new map has been added" message is displayed
 
@@ -35,7 +34,7 @@ Feature: [P&V-MAP02] Modify the configuration of a map (ID: 12723)
       | Name    | Description     |
       | FTC03-e | newDescription1 |
     And I click "Save" button
-    And maps visualisation is unavailable
+    And maps are unavailable
     Then error message "An API error occurred. Please try again later." appear for field
 
   @TC12725 @skip
@@ -45,7 +44,7 @@ Feature: [P&V-MAP02] Modify the configuration of a map (ID: 12723)
     When I fill maps visualisation form with:
       | Name    | Description     |
       | FTC02-e | newDescription1 |
-    And maps visualisation is unavailable
+    And maps are unavailable
     And I click "Save" button
     Then "Map updated successfully" message is not displayed
 
@@ -56,7 +55,7 @@ Feature: [P&V-MAP02] Modify the configuration of a map (ID: 12723)
     And I click "Edit" menu item
     When I fill maps visualisation form with:
       | Name    | Description    | Scope Type | Map Style Information |
-      | FTC01-e | newDescription | Private    | Liberty               |
+      | FTC01-e | newDescription | Private    | Liberty_layer         |
     And I click "Save" button
     Then "Map updated successfully" message is displayed
 

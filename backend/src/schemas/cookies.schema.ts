@@ -20,7 +20,6 @@ export const getCookiesSchema = {
         properties: {
           id: { type: 'string', format: 'uuid' },
           name: { type: 'string' },
-          content: { type: 'string' },
           created_at: { type: 'string', format: 'date-time' },
           updated_at: { type: 'string', format: 'date-time' },
         },

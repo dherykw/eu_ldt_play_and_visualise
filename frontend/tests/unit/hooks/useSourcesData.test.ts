@@ -225,7 +225,6 @@ describe('useSourcesData', () => {
 
     expect(result.current.mapSources).toEqual([
       { id: layerId, type: 'geojson', data: mockLayerData },
-      { id: layerId, type: 'geojson', data: mockLayerData },
       { id: anotherLayerId, type: 'geojson', data: mockAnotherLayerData },
     ]);
     expect(result.current.mapErrors).toEqual([]);

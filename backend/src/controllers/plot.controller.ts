@@ -1,4 +1,3 @@
-import { Plot } from '@models/plot.model.js';
 import {
   createPlotService,
   deletePlotService,
@@ -191,11 +190,9 @@ export const updatePlot = async (
   req: FastifyRequest<PlotRoute>,
   res: FastifyReply
 ): Promise<void> => {
-  const transaction = await Plot.sequelize?.transaction();
   try {
     const { dataLayerId, plotId } = req.params;
     if (!dataLayerId || !plotId) {
-      await transaction!.rollback();
       return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
         error: 'Error updating plot',
         details: 'dataLayerId and plotId are required',
@@ -210,17 +207,13 @@ export const updatePlot = async (
       req.body,
       dataLayerId,
       userInfo.sub,
-      plotId,
-      transaction
+      plotId
     );
 
-    await transaction!.commit();
     return res
       .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
       .send(sanitizeResponse(updatedPlot));
   } catch (error) {
-    await transaction!.rollback();
-
     const errorMessage =
       error instanceof Error ? error.message : 'Unknown error';
 
@@ -244,8 +237,6 @@ export const deletePlot = async (
   req: FastifyRequest<{ Params: PlotParams }>,
   res: FastifyReply
 ): Promise<void> => {
-  const transaction = await Plot.sequelize?.transaction();
-
   try {
     const { dataLayerId, plotId } = req.params;
     if (!dataLayerId || !plotId) {
@@ -259,14 +250,10 @@ export const deletePlot = async (
       req.cookies.access_token
     );
 
-    await deletePlotService(dataLayerId, plotId, userInfo.sub, transaction);
-
-    await transaction!.commit();
+    await deletePlotService(dataLayerId, plotId, userInfo.sub);
 
     return res.status(HTTP_CONSTANTS.HTTP_STATUS_NO_CONTENT).send();
   } catch (error) {
-    await transaction!.rollback();
-
     const errorMessage =
       error instanceof Error ? error.message : 'Unknown error';
 

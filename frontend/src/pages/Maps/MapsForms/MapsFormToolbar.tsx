@@ -3,6 +3,7 @@ import { Box, Button } from '@mui/material';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import FormButtons from '../../../components/Forms/FormButtons';
+import MapButtons from '../../../components/MapButtons/MapButtons';
 
 interface MapsFormToolbarProps {
   readonly isSidebarOpen: boolean;
@@ -43,6 +44,10 @@ function MapsFormToolbar({
         </Button>
       )}
       <Box sx={{ display: 'flex', justifyContent: 'flex-end', flex: 1 }}>
+        <MapButtons />
+        <Box
+          sx={{ width: '3px', backgroundColor: '#C4C9CF', marginRight: '16px', marginLeft: '8px' }}
+        />
         <FormButtons
           onCancel={onCancel}
           isLoading={actualIsSubmitting}

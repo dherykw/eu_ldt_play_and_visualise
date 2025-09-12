@@ -257,7 +257,15 @@
       },
       "buttons": {
         "layer": "Añadir Capa",
-        "plot": "Añadir Gráfico"
+        "plot": "Añadir Gráfico",
+        "summary": "Resumen del Mapa",
+        "compare": "Comparar",
+        "layers": "Capas",
+        "language": "Idioma",
+        "mapSettings": "Configuración del Mapa",
+        "3Dview": "Vista 3D",
+        "2Dview": "Vista 2D",
+        "1stPersonView": "Vista en Primera Persona"
       },
       "layers": {
         "types": {

@@ -257,7 +257,15 @@
       },
       "buttons": {
         "layer": "Add Layer",
-        "plot": "Add Plot"
+        "plot": "Add Plot",
+        "summary": "Map Summary",
+        "compare": "Compare",
+        "layers": "Layers",
+        "language": "Language",
+        "mapSettings": "Map Settings",
+        "3Dview": "3D View",
+        "2Dview": "2D View",
+        "1stPersonView": "1st Person View"
       },
       "layers": {
         "types": {

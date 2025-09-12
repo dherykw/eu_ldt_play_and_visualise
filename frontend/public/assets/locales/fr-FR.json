@@ -257,7 +257,15 @@
       },
       "buttons": {
         "layer": "Ajouter Couche",
-        "plot": "Ajouter Parcelle"
+        "plot": "Ajouter Parcelle",
+        "summary": "Résumé de la Carte",
+        "compare": "Comparer",
+        "layers": "Couches",
+        "language": "Langue",
+        "mapSettings": "Paramètres de la Carte",
+        "3Dview": "Vue 3D",
+        "2Dview": "Vue 2D",
+        "1stPersonView": "Vue à la Première Personne"
       },
       "layers": {
         "types": {

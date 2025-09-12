@@ -257,7 +257,15 @@
       },
       "buttons": {
         "layer": "Ebene Hinzufügen",
-        "plot": "Plot Hinzufügen"
+        "plot": "Plot Hinzufügen",
+        "summary": "Kartenübersicht",
+        "compare": "Vergleichen",
+        "layers": "Ebenen",
+        "language": "Sprache",
+        "mapSettings": "Karteneinstellungen",
+        "3Dview": "3D Ansicht",
+        "2Dview": "2D Ansicht",
+        "1stPersonView": "1st Person Ansicht"
       },
       "layers": {
         "types": {

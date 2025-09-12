@@ -12,7 +12,7 @@ function MapButtons() {
   const TRANSLATION_PREFIX = 'domains.maps.buttons';
 
   return (
-    <Box sx={{ display: 'flex', flexDirection: 'row', gap: 1 }}>
+    <Box sx={{ display: 'flex', flexDirection: 'row', gap: 1 }} data-testid="map-actions-buttons">
       <Button variant="text" startIcon={<TuneIcon />} disabled>
         {t(`${TRANSLATION_PREFIX}.summary`)}
       </Button>

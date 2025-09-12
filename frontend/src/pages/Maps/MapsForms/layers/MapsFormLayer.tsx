@@ -44,7 +44,10 @@ function MapsFormLayer({
   });
 
   return (
-    <Box sx={{ display: 'flex', height: '100%', width: '100%', minWidth: 0, gap: 3 }}>
+    <Box
+      sx={{ display: 'flex', height: '100%', width: '100%', minWidth: 0, gap: 3 }}
+      data-testid="maps-form-layer"
+    >
       <Box
         sx={{
           maxWidth: '402px',

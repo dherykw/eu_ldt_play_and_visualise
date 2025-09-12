@@ -11,8 +11,8 @@ Feature: [P&V-MAP03] Add an additional data layer to a map (ID: 12731)
       | Name   | Description | Scope Type | Map Style Information |
       | LAY_01 | test        | Public     | BaseLayer             |
     And I add layer in map with:
-      | Name   | DataLayers | Type   | Color   | Opacity |
-      | Pinkie | Pinkie     | Circle | #ffc0cb | 100     |
+      | Name   | DataLayers | Type   | Color  | Opacity |
+      | Pinkie | Pinkie     | Circle | ffc0cb | 100     |
     And I click "Save" button
     Then "A new map has been added" message is displayed
 
@@ -33,12 +33,12 @@ Feature: [P&V-MAP03] Add an additional data layer to a map (ID: 12731)
     Then "A new map has been added" message is not displayed
 
     Examples:
-      | Name   | DataLayers | Type   | Color   | Opacity |
-      |        | Pinkie     | Circle | #ffc0cb | 100     |
-      | Pinkie |            | Circle | #ffc0cb | 100     |
-      | Pinkie | Pinkie     |        | #ffc0cb | 100     |
-      | Pinkie | Pinkie     | Circle |         | 100     |
-      | Pinkie | Pinkie     | Circle | #ffc0cb |         |
+      | Name   | DataLayers | Type   | Color  | Opacity |
+      |        | Pinkie     | Circle | ffc0cb | 100     |
+      | Pinkie |            | Circle | ffc0cb | 100     |
+      | Pinkie | Pinkie     |        | ffc0cb | 100     |
+      | Pinkie | Pinkie     | Circle |        | 100     |
+      | Pinkie | Pinkie     | Circle | ffc0cb |         |
 
   @TC12733 @tech
   Scenario: P&V-MAP03-FTC02 - The system displays an error when there isn't any layer available
@@ -64,8 +64,8 @@ Feature: [P&V-MAP03] Add an additional data layer to a map (ID: 12731)
       | Name   | Description | Scope Type | Map Style Information |
       | LAY_02 | test        | Private    | BaseLayer             |
     And I add layer in map with:
-      | Name | DataLayers | Type   | Color   | Opacity |
-      | Fake | Fake       | Circle | #d81313 | 100     |
+      | Name | DataLayers | Type   | Color  | Opacity |
+      | Fake | Fake       | Circle | d81313 | 100     |
     Then error message "Layer cannot be displayed" appear for required field
 
   @TC12737 @tech
@@ -103,9 +103,9 @@ Feature: [P&V-MAP03] Add an additional data layer to a map (ID: 12731)
       | Name         | Description | Scope Type | Map Style Information |
       | MAP05-LAY_01 | test        | Private    | BaseLayer             |
     And I add layer in map with:
-      | Name   | DataLayers | Type | Color   | Opacity |
-      | Lakes  | Lakes      | Fill | #ffc0cb | 100     |
-      | Rivers | Rivers     | Line | #d81313 | 100     |
+      | Name   | DataLayers | Type | Color  | Opacity |
+      | Lakes  | Lakes      | Fill | ffc0cb | 100     |
+      | Rivers | Rivers     | Line | d81313 | 100     |
     And capture map image
     Then layers in map are sorted as below:
       | layerName |
@@ -128,8 +128,8 @@ Feature: [P&V-MAP03] Add an additional data layer to a map (ID: 12731)
       | Name         | Description | Scope Type | Map Style Information |
       | MAP06-LAY_01 | test        | Private    | BaseLayer             |
     And I add layer in map with:
-      | Name   | DataLayers | Type   | Color   | Opacity |
-      | Pinkie | Pinkie     | Circle | #ffc0cb | 100     |
+      | Name   | DataLayers | Type   | Color  | Opacity |
+      | Pinkie | Pinkie     | Circle | ffc0cb | 100     |
     And I click "Save" button
     Then "A new map has been added" message is displayed
     And I open more "MAP06-LAY_01" in maps
@@ -137,8 +137,8 @@ Feature: [P&V-MAP03] Add an additional data layer to a map (ID: 12731)
     And I click more in layer with name "Pinkie"
     And I click "Edit" menu item
     And I update layer in map with:
-      | Name    | DataLayers | Type   | Color   | Opacity |
-      | RedNeck | Pinkie     | Circle | #d81313 | 100     |
+      | Name    | DataLayers | Type   | Color  | Opacity |
+      | RedNeck | Pinkie     | Circle | d81313 | 100     |
     And I click "OK" button
     Then layer with name "RedNeck" is visible in map layers list
     And I click "Save" button
@@ -154,8 +154,8 @@ Feature: [P&V-MAP03] Add an additional data layer to a map (ID: 12731)
       | Name         | Description | Scope Type | Map Style Information |
       | MAP06-LAY_02 | test        | Private    | BaseLayer             |
     And I add layer in map with:
-      | Name   | DataLayers | Type   | Color   | Opacity |
-      | Pinkie | Pinkie     | Circle | #ffc0cb | 100     |
+      | Name   | DataLayers | Type   | Color  | Opacity |
+      | Pinkie | Pinkie     | Circle | ffc0cb | 100     |
     And I click "Save" button
     Then "A new map has been added" message is displayed
     And I open more "MAP06-LAY_02" in maps
@@ -163,7 +163,7 @@ Feature: [P&V-MAP03] Add an additional data layer to a map (ID: 12731)
     And I click more in layer with name "Pinkie"
     And I click "Edit" menu item
     And I update layer in map with:
-      | Name    | DataLayers | Type   | Color   | Opacity |
-      | RedNeck | Pinkie     | Circle | #d81313 | 100     |
+      | Name    | DataLayers | Type   | Color  | Opacity |
+      | RedNeck | Pinkie     | Circle | d81313 | 100     |
     And I click "Cancel" button
     Then layer with name "Pinkie" is visible in map layers list

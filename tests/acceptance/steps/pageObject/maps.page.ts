@@ -10,11 +10,11 @@ export class MapsPage extends CommonPage {
     private mapItemLocator: (name: string) => Locator;
     private moreButtonInMap: (name: string) => Locator;
     private addLayerToMapButton: Locator;
-    private mapItemsListLocator: Locator;
     private mapItemsListLayersLocator: Locator;
     private visibilityButton: (name: string) => Locator;
     private mapsFormItems: Locator;
     private initialMapScreenshot: Buffer | null = null;
+    private layoutColorPickerLocator: Locator;
 
     constructor(page: Page) {
         super(page);
@@ -25,10 +25,11 @@ export class MapsPage extends CommonPage {
         this.mapItemLocator = (name: string) => this.mapGridLocator.getByTestId(/map-item-/).filter({hasText: name});
         this.moreButtonInMap = (name: string) => this.mapItemLocator(name).locator("[id^=\"long-button-\"]");
         this.addLayerToMapButton = this.mapVisualisationForm.getByRole('button', {name: 'Add Layer'});
-        this.mapItemsListLocator = this.page.getByTestId('maps-form-list-item')
         this.mapItemsListLayersLocator = this.page.getByTestId('maps-form-list-Layers')
         this.mapsFormItems = this.page.getByTestId('maps-form-item')
+        this.layoutColorPickerLocator = this.page.getByTestId('configuration.color-color-selector')
         this.visibilityButton = (name: string) => this.mapsFormItems.filter({hasText: name}).getByTestId('maps-form-list-item-visibility');
+
     }
 
     // maps-form-list-item-visibility
@@ -141,7 +142,10 @@ export class MapsPage extends CommonPage {
 
         }
         if (layerData['Color'] !== undefined) {
-            await this.mapItemsListLayersLocator.getByRole('textbox', {name: 'Color'}).fill(layerData.Color);
+            await this.mapItemsListLayersLocator.getByRole('textbox', {name: 'Color'}).locator('..').click();
+            await expect(this.layoutColorPickerLocator.locator('div').filter({ hasText: /^Hex$/ }).getByRole('textbox')).toBeVisible();
+            await this.layoutColorPickerLocator.locator('div').filter({ hasText: /^Hex$/ }).getByRole('textbox').fill(layerData.Color);
+            await this.page.getByRole('button', { name: 'Ok' }).click();
         }
         if (layerData.Opacity !== undefined) await this.mapItemsListLayersLocator.getByRole('spinbutton', {name: 'Opacity'}).fill(layerData.Opacity);
     }

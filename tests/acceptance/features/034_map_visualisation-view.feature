@@ -12,8 +12,8 @@ Feature: [P&V-VIZ01] Select map to display
       | Name   | Description   | Scope Type  | Map Style Information |
       | <name> | <description> | <scopeType> | <mapStyleInformation> |
     And I add layer in map with:
-      | Name       | DataLayers | Type   | Color   | Opacity |
-      | VIS_Pinkie | Pinkie     | Circle | #ffc0cb | 100     |
+      | Name       | DataLayers | Type   | Color  | Opacity |
+      | VIS_Pinkie | Pinkie     | Circle | ffc0cb | 100     |
     And I click "Save" button
     Then "A new map has been added" message is displayed
 

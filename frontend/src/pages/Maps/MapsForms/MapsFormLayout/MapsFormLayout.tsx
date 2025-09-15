@@ -6,6 +6,7 @@ import DetailsPanel from '../../../../components/DetailsPanel/DetailsPanel';
 import { MapError } from '../../../../components/Maps/maps.interfaces';
 import type { MapsFormVisualizationProps } from '../MapsFormVisualization';
 import './MapsFormLayout.scss';
+import { MAP_MODES } from '../../../../config/config.const';
 
 interface MapsFormLayoutProps {
   readonly isSidebarOpen: boolean;
@@ -18,6 +19,7 @@ interface MapsFormLayoutProps {
   readonly properties: Record<string, unknown> | undefined;
   readonly onCloseDetailsPanel: () => void;
   readonly onFeatureClick?: (properties: GeoJSON.GeoJsonProperties | null) => void;
+  readonly currentMapMode: string;
 }
 
 function MapsFormLayout({
@@ -31,6 +33,7 @@ function MapsFormLayout({
   properties,
   onCloseDetailsPanel,
   onFeatureClick,
+  currentMapMode,
 }: MapsFormLayoutProps): React.ReactElement {
   const { t } = useTranslation();
   const TRANSLATION_PREFIX = 'domains.maps';
@@ -46,7 +49,7 @@ function MapsFormLayout({
         position: 'relative',
       }}
     >
-      {isSidebarOpen && (
+      {isSidebarOpen && currentMapMode !== MAP_MODES.COMPARE && (
         <Box sx={{ display: 'flex', flexDirection: 'column', marginRight: '16px' }}>
           <Box
             sx={{

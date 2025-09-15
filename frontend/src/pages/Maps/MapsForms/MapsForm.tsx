@@ -392,6 +392,7 @@ function MapsForm({
           properties={properties}
           onCloseDetailsPanel={handleCloseDetailsPanel}
           onFeatureClick={handleFeatureClick}
+          currentMapMode={currentMapMode}
         />
       </form>
       {itemToDelete && (

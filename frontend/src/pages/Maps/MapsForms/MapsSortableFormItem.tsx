@@ -32,7 +32,12 @@ function MapsSortableFormItem({ id, ...props }: SortableMapsFormItemProps): Reac
       ref={setNodeRef}
       style={style}
       // eslint-disable-next-line react/jsx-props-no-spreading
-      {...attributes}
+      {...(() => {
+        // Destructure to remove 'role' from attributes to prevent nested interactive controls,
+        // while retaining other attributes necessary for sortable functionality.
+        const { role, ...restAttributes } = attributes;
+        return restAttributes;
+      })()}
       // eslint-disable-next-line react/jsx-props-no-spreading
       {...listeners}
     >

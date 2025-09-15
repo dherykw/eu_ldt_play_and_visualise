@@ -30,7 +30,7 @@ Feature: [P&V-MAP08] Delete a map (ID: 12747)
     And I click "Cancel" button
     Then "Map deleted successfully" message is not displayed
 
-  @TC12749 @skip
+  @TC12749 @skip #TODO
   Scenario: P&V-MAP11-FTC02 - The system displays a deletion error when trying to delete a map still being used by a report
     And I open more "FTC01-del-report" in maps
     When I click "Delete" menu item

@@ -5,6 +5,7 @@ Feature: P&V-INT-TOOL0
     When I am logged in as admin
     Then I should not see Tool menu button
 
+  @axe
   Scenario: Check integration with tool0 - with tool response
     Given Mock response from getTools with applications
     When I am logged in as admin

@@ -16,7 +16,7 @@ Feature: [P&V-MAP03] Add an additional data layer to a map (ID: 12731)
     And I click "Save" button
     Then "A new map has been added" message is displayed
 
-  @tech @skip
+  @tech
   Scenario Outline: P&V-MAP01-FTC0X - The system displays an error when attempting to create a new map without layer required fields
     Given I am logged in as technician
     And I navigate to "Maps"
@@ -26,19 +26,17 @@ Feature: [P&V-MAP03] Add an additional data layer to a map (ID: 12731)
       | Name   | Description | Scope Type | Map Style Information |
       | LAY_02 | test        | Private    | BaseLayer             |
     And I add layer in map with:
-      | Name   | DataLayers   | Type   | Color   | Opacity   |
-      | <Name> | <DataLayers> | <Type> | <Color> | <Opacity> |
+      | Name   | DataLayers   | Type   | Opacity   |
+      | <Name> | <DataLayers> | <Type> | <Opacity> |
     Then error message "This field is required" appear for required field
-    And I click "Save" button
-    Then "A new map has been added" message is not displayed
+
 
     Examples:
-      | Name   | DataLayers | Type   | Color  | Opacity |
-      |        | Pinkie     | Circle | ffc0cb | 100     |
-      | Pinkie |            | Circle | ffc0cb | 100     |
-      | Pinkie | Pinkie     |        | ffc0cb | 100     |
-      | Pinkie | Pinkie     | Circle |        | 100     |
-      | Pinkie | Pinkie     | Circle | ffc0cb |         |
+      | Name   | DataLayers | Type   | Opacity |
+      |        | Pinkie     | Circle | 100     |
+      | Pinkie |            | Circle | 100     |
+      | Pinkie | Pinkie     |        | 100     |
+      | Pinkie | Pinkie     | Circle |         |
 
   @TC12733 @tech
   Scenario: P&V-MAP03-FTC02 - The system displays an error when there isn't any layer available
@@ -167,3 +165,24 @@ Feature: [P&V-MAP03] Add an additional data layer to a map (ID: 12731)
       | RedNeck | Pinkie     | Circle | d81313 | 100     |
     And I click "Cancel" button
     Then layer with name "Pinkie" is visible in map layers list
+
+  @TC12673 @tech
+  Scenario: P&V-DAT03-FTC02 - TThe system displays a deletion error when trying to delete a data layer still being used by a map
+    Given I am logged in as technician
+    And I navigate to "Data Layers"
+    And I set filter with "Pinkie"
+    And I open more "Pinkie" in table
+    When I click "Delete" menu item
+    And I click "Cancel" button
+    Then "Data layer deleted successfully" message is not displayed
+
+  @TC12645 @admin
+  Scenario: P&V-MUN06-FTC02 - The system displays a deletion error when the process fails to delete a municipality and its associated data
+    Given I am logged in as admin
+    And I navigate to "Municipalities"
+    And I set filter with "MUN_Populated_places"
+    When I open more "MUN_Populated_places" municipality
+    And I click "Delete" menu item
+    Then I can see delete dialog
+    When I click "Yes, Delete" button
+    Then "Municipality deleted successfully" message is not displayed

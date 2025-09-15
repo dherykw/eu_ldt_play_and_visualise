@@ -141,11 +141,15 @@ export class MapsPage extends CommonPage {
             }
 
         }
-        if (layerData['Color'] !== undefined) {
+
+        if (layerData['Color'] !== undefined && layerData['Color'] !== '') {
             await this.mapItemsListLayersLocator.getByRole('textbox', {name: 'Color'}).locator('..').click();
-            await expect(this.layoutColorPickerLocator.locator('div').filter({ hasText: /^Hex$/ }).getByRole('textbox')).toBeVisible();
-            await this.layoutColorPickerLocator.locator('div').filter({ hasText: /^Hex$/ }).getByRole('textbox').fill(layerData.Color);
-            await this.page.getByRole('button', { name: 'Ok' }).click();
+            if (!await this.layoutColorPickerLocator.locator('div').filter({hasText: /^Hex$/}).getByRole('textbox').isVisible()) {
+                await this.mapItemsListLayersLocator.getByRole('textbox', {name: 'Color'}).locator('..').click();
+            }
+            await expect(this.layoutColorPickerLocator.locator('div').filter({hasText: /^Hex$/}).getByRole('textbox')).toBeVisible();
+            await this.layoutColorPickerLocator.locator('div').filter({hasText: /^Hex$/}).getByRole('textbox').fill(layerData.Color);
+            await this.page.getByRole('button', {name: 'Ok'}).click();
         }
         if (layerData.Opacity !== undefined) await this.mapItemsListLayersLocator.getByRole('spinbutton', {name: 'Opacity'}).fill(layerData.Opacity);
     }
@@ -231,11 +235,12 @@ export class MapsPage extends CommonPage {
             await expect(layerLocator).toContainText(data[i].layerName)
         }
     }
-    async checkVisibilityButton({layerName, visibility}:{layerName: string, visibility: string} ) {
+
+    async checkVisibilityButton({layerName, visibility}: { layerName: string, visibility: string }) {
         const visibilityButton = this.visibilityButton(layerName)
         if (visibility === 'show') {
             await expect(visibilityButton.getByTestId('visibility-on')).toBeVisible()
-        }else{
+        } else {
             await expect(visibilityButton.getByTestId('visibility-off')).toBeVisible()
         }
     }

@@ -22,15 +22,6 @@ Feature: [P&V-LAY03] Delete a data layer (ID: 12671)
     And I click "Cancel" button
     Then "Data layer deleted successfully" message is not displayed
 
-  @TC12673 @skip
-  Scenario: P&V-DAT03-FTC02 - TThe system displays a deletion error when trying to delete a data layer still being used by a map
-    Given I am logged in as technician
-    And I navigate to "Data Layers"
-    And I set filter with "DL_with_map"
-    And I open more "DL_with_map" in table
-    When I click "Delete" menu item
-    And I click "Cancel" button
-    Then "Data layer deleted successfully" message is not displayed
 
   @TC12672
   Scenario: P&V-DAT03-FTC01 - The system successfully deleted the data layer

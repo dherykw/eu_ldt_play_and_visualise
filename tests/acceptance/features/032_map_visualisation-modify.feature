@@ -37,16 +37,15 @@ Feature: [P&V-MAP02] Modify the configuration of a map (ID: 12723)
     And maps are unavailable
     Then error message "An API error occurred. Please try again later." appear for field
 
-  @TC12725 @skip
+  @TC12725
   Scenario: P&V-MAP02-FTC02 - The system displays an error when the base layer isn’t compatible
     And I open more "FTC01-edit" in maps
     And I click "Edit" menu item
     When I fill maps visualisation form with:
-      | Name    | Description     |
-      | FTC02-e | newDescription1 |
-    And maps are unavailable
+      | Name    | Description | Scope Type | Map Style Information |
+      | FTC01-e | test        | Private    | FTC05                 |
     And I click "Save" button
-    Then "Map updated successfully" message is not displayed
+    Then error message "Layer cannot be displayed" appear for field
 
 
   @TC12724

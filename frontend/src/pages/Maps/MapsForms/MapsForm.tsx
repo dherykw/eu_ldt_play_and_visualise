@@ -39,6 +39,7 @@ import MapsFormPlot from './MapsFormPlot';
 import MapsFormToolbar from './MapsFormToolbar';
 import type { MapsFormVisualizationProps } from './MapsFormVisualization';
 import MapsFormVisualization from './MapsFormVisualization';
+import { MAP_MODES } from '../../../config/config.const';
 
 interface MapsFormProps {
   readonly initialData?: Partial<MapsFormData>;
@@ -78,6 +79,7 @@ function MapsForm({
   const capturePromiseRef = useRef<CapturePromiseRefType | null>(null);
   const { isReadOnly } = useReadOnly();
   const [isSidebarOpen, setIsSidebarOpen] = useState(!isReadOnly);
+  const [currentMapMode, setCurrentMapMode] = useState(MAP_MODES.TWO_D_VIEW);
 
   const navigate = useNavigate();
 
@@ -345,6 +347,8 @@ function MapsForm({
     />
   );
 
+  const handleSetMapMode = useCallback((mode: string) => setCurrentMapMode(mode), []);
+
   const toolbarContent = (
     <MapsFormToolbar
       isSidebarOpen={isSidebarOpen}
@@ -354,6 +358,8 @@ function MapsForm({
       isSubmitDisabled={isSubmitDisabled}
       isReadOnly={isReadOnly}
       onShowCancel={onShowCancel}
+      handleSetMapMode={handleSetMapMode}
+      currentMapMode={currentMapMode}
     />
   );
 

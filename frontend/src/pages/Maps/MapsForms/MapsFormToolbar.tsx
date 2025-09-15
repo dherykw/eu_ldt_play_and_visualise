@@ -4,6 +4,7 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import FormButtons from '../../../components/Forms/FormButtons';
 import MapButtons from '../../../components/MapButtons/MapButtons';
+import { MAP_MODES } from '../../../config/config.const';
 
 interface MapsFormToolbarProps {
   readonly isSidebarOpen: boolean;
@@ -13,6 +14,8 @@ interface MapsFormToolbarProps {
   readonly actualIsSubmitting: boolean;
   readonly isSubmitDisabled: boolean;
   readonly isReadOnly: boolean;
+  readonly handleSetMapMode: (mode: string) => void;
+  readonly currentMapMode: string;
 }
 
 function MapsFormToolbar({
@@ -23,6 +26,8 @@ function MapsFormToolbar({
   actualIsSubmitting,
   isSubmitDisabled,
   isReadOnly,
+  handleSetMapMode,
+  currentMapMode,
 }: MapsFormToolbarProps): React.ReactElement {
   const { t } = useTranslation();
   const TRANSLATION_PREFIX = 'domains.maps';
@@ -38,13 +43,13 @@ function MapsFormToolbar({
         height: '50px',
       }}
     >
-      {!isSidebarOpen && (
+      {!isSidebarOpen && currentMapMode !== MAP_MODES.COMPARE && (
         <Button onClick={onOpenSidebar} startIcon={<ArrowForwardIosIcon fontSize="small" />}>
           {t(`${TRANSLATION_PREFIX}.setup`)}
         </Button>
       )}
       <Box sx={{ display: 'flex', justifyContent: 'flex-end', flex: 1 }}>
-        <MapButtons />
+        <MapButtons handleSetMapMode={handleSetMapMode} currentMapMode={currentMapMode} />
         <Box
           sx={{ width: '3px', backgroundColor: '#C4C9CF', marginRight: '16px', marginLeft: '8px' }}
         />

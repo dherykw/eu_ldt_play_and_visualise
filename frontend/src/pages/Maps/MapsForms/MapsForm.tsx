@@ -374,6 +374,7 @@ function MapsForm({
     onMapControllerErrors: handleMapControllerErrors,
     onFeatureClick: handleFeatureClick,
     onMapStyleData,
+    currentMapMode,
   };
 
   const handleCloseDetailsPanel = () => setProperties(undefined);

@@ -134,6 +134,7 @@ function MapsFormLayout({
                 onMapControllerErrors={onVisualizationErrors}
                 onFeatureClick={onFeatureClick}
                 onMapStyleData={visualizationProps.onMapStyleData}
+                currentMapMode={currentMapMode}
               />
             </Box>
           </Box>

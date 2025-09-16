@@ -22,6 +22,7 @@ export interface MapsFormVisualizationProps {
   readonly onMapControllerErrors: (errors: MapError[]) => void;
   readonly onFeatureClick?: (properties: GeoJSON.GeoJsonProperties | null) => void;
   readonly onMapStyleData: (mapStyleInfo: MapStyleInfo) => void;
+  readonly currentMapMode: string;
 }
 
 function MapsFormVisualization({
@@ -35,6 +36,7 @@ function MapsFormVisualization({
   onMapControllerErrors,
   onFeatureClick,
   onMapStyleData,
+  currentMapMode,
 }: MapsFormVisualizationProps) {
   const apiService = useApiService();
   const initialViewState: MapInitialViewState = {
@@ -76,6 +78,7 @@ function MapsFormVisualization({
         onErrors={onMapControllerErrors}
         onFeatureClick={onFeatureClick}
         onMapStyleData={onMapStyleData}
+        currentMapMode={currentMapMode}
       />
     </Box>
   );

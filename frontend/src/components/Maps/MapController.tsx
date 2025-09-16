@@ -13,6 +13,7 @@ import {
   MapStyleInfo,
 } from './maps.interfaces';
 import type { MapViewProps } from './MapView';
+import MapModeController from './MapModeController';
 
 interface MapControllerProps {
   readonly apiService: IApiService;
@@ -30,6 +31,7 @@ interface MapControllerProps {
   readonly onErrors: (errors: MapError[]) => void;
   readonly onFeatureClick?: (properties: GeoJSON.GeoJsonProperties | null) => void;
   readonly onMapStyleData: (mapStyleInfo: MapStyleInfo) => void;
+  readonly currentMapMode: string;
 }
 
 function MapController({
@@ -48,6 +50,7 @@ function MapController({
   onErrors,
   onFeatureClick,
   onMapStyleData,
+  currentMapMode,
 }: MapControllerProps): React.ReactElement {
   const { mapSources, isLoadingMapData, mapErrors } = useSourcesData(apiService, id ?? '');
   const [allMapSources, setAllMapSources] = useState<MapSource[]>([]);
@@ -172,9 +175,11 @@ function MapController({
           ))}
         </Box>
       )}
-      <MapViewComponent
+      <MapModeController
+        MapViewComponent={MapViewComponent}
         sources={[...mapSources, ...allMapSources]}
-        layers={currentLayers ?? []}
+        layersTransformed={currentLayers ?? []}
+        layersBBDD={layers}
         interactiveLayers={interactiveLayers ?? []}
         initialViewState={initialViewState}
         mapStyleData={resolvedMapStyleData}
@@ -187,6 +192,7 @@ function MapController({
         onMapError={handleMapViewError}
         isLoadingMapData={isLoadingMapData || isMapStyleLoading}
         onFeatureClick={onFeatureClick}
+        currentMapMode={currentMapMode}
       />
     </>
   );

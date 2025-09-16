@@ -5,6 +5,7 @@ import * as useSourcesData from '../../../../src/hooks/useSourcesData';
 import { CustomError } from '../../../../src/services/api';
 import { LayerType } from '../../../../src/models/maps.model';
 import { mapLayerConfigToLayerProps } from '../../../../src/utils/mapUtils';
+import { MAP_MODES } from '../../../../src/config/config.const';
 
 const mockConfig = {
   apiBaseUrl: 'https://tests.tld',
@@ -97,6 +98,7 @@ describe('MapController', () => {
           layers={[]}
           onErrors={jest.fn()}
           onMapStyleData={jest.fn()}
+          currentMapMode={MAP_MODES.TWO_D_VIEW}
         />,
       );
       jest.runAllTimers();
@@ -141,6 +143,7 @@ describe('MapController', () => {
           layers={[]}
           onErrors={jest.fn()}
           onMapStyleData={jest.fn()}
+          currentMapMode={MAP_MODES.TWO_D_VIEW}
         />,
       );
       jest.runAllTimers();
@@ -189,6 +192,7 @@ describe('MapController', () => {
           layers={[]}
           onErrors={jest.fn()}
           onMapStyleData={jest.fn()}
+          currentMapMode={MAP_MODES.TWO_D_VIEW}
         />,
       );
       jest.runAllTimers();
@@ -221,6 +225,7 @@ describe('MapController', () => {
           layers={[]}
           onErrors={jest.fn()}
           onMapStyleData={jest.fn()}
+          currentMapMode={MAP_MODES.TWO_D_VIEW}
         />,
       );
       jest.runAllTimers();
@@ -266,6 +271,7 @@ describe('MapController', () => {
           layers={[]}
           onErrors={onErrorsMock}
           onMapStyleData={jest.fn()}
+          currentMapMode={MAP_MODES.TWO_D_VIEW}
         />,
       );
       jest.runAllTimers();
@@ -316,6 +322,7 @@ describe('MapController', () => {
           layers={testLayers}
           onErrors={jest.fn()}
           onMapStyleData={jest.fn()}
+          currentMapMode={MAP_MODES.TWO_D_VIEW}
         />,
       );
       jest.runAllTimers();
@@ -353,6 +360,7 @@ describe('MapController', () => {
           layers={[]}
           onErrors={onErrorsMock}
           onMapStyleData={jest.fn()}
+          currentMapMode={MAP_MODES.TWO_D_VIEW}
         />,
       );
       jest.runAllTimers();
@@ -394,6 +402,7 @@ describe('MapController', () => {
           layers={[]}
           onErrors={onErrorsMock}
           onMapStyleData={jest.fn()}
+          currentMapMode={MAP_MODES.TWO_D_VIEW}
         />,
       );
       jest.runAllTimers();
@@ -431,6 +440,7 @@ describe('MapController', () => {
           layers={[]}
           onErrors={jest.fn()}
           onMapStyleData={jest.fn()}
+          currentMapMode={MAP_MODES.TWO_D_VIEW}
         />,
       );
       jest.runAllTimers();
@@ -463,6 +473,7 @@ describe('MapController', () => {
           layers={[]}
           onErrors={jest.fn()}
           onMapStyleData={jest.fn()}
+          currentMapMode={MAP_MODES.TWO_D_VIEW}
         />,
       );
       jest.runAllTimers();

@@ -102,7 +102,8 @@ describe('MapCompare', () => {
         MapViewComponent={defaultProps.MapViewComponent}
         sources={defaultProps.sources}
         layers={defaultProps.layers}
-        interactiveLayers={defaultProps.interactiveLayers}
+        // @ts-expect-error Testing undefined case
+        interactiveLayers={undefined}
         initialViewState={defaultProps.initialViewState}
         style={defaultProps.style}
         onMapError={defaultProps.onMapError}

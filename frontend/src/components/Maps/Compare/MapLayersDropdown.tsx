@@ -55,6 +55,7 @@ function MapLayersDropdown({ layers, setLayers }: MapLayersDropdownProps) {
         onClose={() => setAnchorEl(null)}
         anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }}
         transformOrigin={{ vertical: 'top', horizontal: 'left' }}
+        data-testid="map-layers-popover"
       >
         <Box
           sx={{
@@ -98,8 +99,8 @@ function MapLayersDropdown({ layers, setLayers }: MapLayersDropdownProps) {
               <IconButton
                 size="small"
                 onClick={() => toggle(l.configuration.key)}
-                aria-label={l.configuration.visibility ? 'Hide layer' : 'Show layer'}
-                aria-pressed={!l.configuration.visibility}
+                aria-label={toBool(l.configuration.visibility) ? 'Hide layer' : 'Show layer'}
+                aria-pressed={!toBool(l.configuration.visibility)}
               >
                 {toBool(l.configuration.visibility) ? (
                   <VisibilityIcon fontSize="small" />

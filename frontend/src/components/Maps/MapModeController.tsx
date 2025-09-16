@@ -6,7 +6,7 @@ import { MapViewProps } from './MapView';
 import MapCompare from './Compare/MapCompare';
 import { MAP_MODES } from '../../config/config.const';
 
-interface MapModeControllerProps {
+export interface MapModeControllerProps {
   readonly MapViewComponent: React.ComponentType<MapViewProps>;
   readonly sources: MapSource[];
   readonly layersTransformed: LayerProps[];

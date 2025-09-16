@@ -54,8 +54,8 @@ function MapButtons({ handleSetMapMode, currentMapMode }: MapButtonsProps) {
         }
 
         const isCurrentMode = currentMapMode === button.mode;
-        const isDisabled = !enabledModes.includes(button.mode) && !isCurrentMode;
-        let opacity = 0.6;
+        const isDisabled = isCurrentMode || !enabledModes.includes(button.mode);
+        let opacity = 0.8;
         if (isCurrentMode) {
           opacity = 1;
         } else if (isDisabled) {
@@ -66,7 +66,12 @@ function MapButtons({ handleSetMapMode, currentMapMode }: MapButtonsProps) {
           <Button
             key={button.mode}
             variant="text"
-            sx={{ opacity }}
+            sx={{
+              opacity,
+              textDecoration: isCurrentMode ? 'underline' : 'none',
+              textDecorationThickness: '2px',
+              textUnderlineOffset: '4px',
+            }}
             startIcon={<button.icon />}
             onClick={() => handleSetMapMode(button.mode)}
             disabled={isDisabled}

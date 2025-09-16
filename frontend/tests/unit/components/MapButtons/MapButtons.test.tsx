@@ -10,11 +10,33 @@ describe('MapButtons', () => {
   });
 
   it('2Dview and compare buttons should be enabled, others disabled', () => {
+    render(<MapButtons handleSetMapMode={mockHandleSetMode} currentMapMode={MAP_MODES.SUMMARY} />);
+
+    const twoDViewButton = screen.getByText('domains.maps.buttons.2Dview').closest('button');
+    expect(twoDViewButton).toBeEnabled();
+
+    const compareButton = screen.getByText('domains.maps.buttons.compare').closest('button');
+    expect(compareButton).toBeEnabled();
+
+    const summaryButton = screen.getByText('domains.maps.buttons.summary').closest('button');
+    expect(summaryButton).toBeDisabled();
+
+    const threeDViewButton = screen.getByText('domains.maps.buttons.3Dview').closest('button');
+    expect(threeDViewButton).toBeDisabled();
+
+    const firstPersonViewButton = screen
+      .getByText('domains.maps.buttons.1stPersonView')
+      .closest('button');
+    expect(firstPersonViewButton).toBeDisabled();
+  });
+
+  it('currentMode should be disabled', () => {
     render(
       <MapButtons handleSetMapMode={mockHandleSetMode} currentMapMode={MAP_MODES.TWO_D_VIEW} />,
     );
+
     const twoDViewButton = screen.getByText('domains.maps.buttons.2Dview').closest('button');
-    expect(twoDViewButton).toBeEnabled();
+    expect(twoDViewButton).toBeDisabled(); // Current mode
 
     const compareButton = screen.getByText('domains.maps.buttons.compare').closest('button');
     expect(compareButton).toBeEnabled();
@@ -43,7 +65,7 @@ describe('MapButtons', () => {
     expect(summaryButton).toHaveStyle('opacity: 0.3');
 
     const compareButton = screen.getByText('domains.maps.buttons.compare').closest('button');
-    expect(compareButton).toHaveStyle('opacity: 0.6');
+    expect(compareButton).toHaveStyle('opacity: 0.8');
 
     rerender(
       <MapButtons handleSetMapMode={mockHandleSetMode} currentMapMode={MAP_MODES.COMPARE} />,
@@ -55,7 +77,7 @@ describe('MapButtons', () => {
     const inactiveTwoDViewButton = screen
       .getByText('domains.maps.buttons.2Dview')
       .closest('button');
-    expect(inactiveTwoDViewButton).toHaveStyle('opacity: 0.6');
+    expect(inactiveTwoDViewButton).toHaveStyle('opacity: 0.8');
 
     const inactiveSummaryButton = screen
       .getByText('domains.maps.buttons.summary')

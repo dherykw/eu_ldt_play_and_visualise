@@ -1,7 +1,3 @@
-/* eslint-disable function-paren-newline */
-/* eslint-disable @typescript-eslint/indent */
-/* eslint-disable implicit-arrow-linebreak */
-// MapLayersDropdown.tsx
 import LayersIcon from '@mui/icons-material/Layers';
 import { Button, Popover, Box, Divider, Typography, IconButton } from '@mui/material';
 import { useState } from 'react';
@@ -22,20 +18,21 @@ function MapLayersDropdown({ layers, setLayers }: MapLayersDropdownProps) {
   const toBool = (v: unknown): boolean => v === true || v === 'true' || v === 1 || v === '1';
 
   const toggle = (id: string) => {
-    setLayers((prev: LayerConfig[]) =>
-      // eslint-disable-next-line implicit-arrow-linebreak, no-confusing-arrow
-      prev.map((l: LayerConfig) =>
-        l.configuration.key === id
-          ? {
-              ...l,
-              configuration: {
-                ...l.configuration,
-                visibility: toBool(l.configuration.visibility) ? 'false' : 'true',
-              },
-            }
-          : l,
-      ),
-    );
+    setLayers((prev: LayerConfig[]) => {
+      const updatedLayers = prev.map((l: LayerConfig) => {
+        if (l.configuration.key === id) {
+          return {
+            ...l,
+            configuration: {
+              ...l.configuration,
+              visibility: toBool(l.configuration.visibility) ? 'false' : 'true',
+            },
+          };
+        }
+        return l;
+      });
+      return updatedLayers;
+    });
   };
 
   return (

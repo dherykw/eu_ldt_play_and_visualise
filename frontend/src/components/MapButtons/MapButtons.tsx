@@ -1,9 +1,9 @@
 import CompareIcon from '@mui/icons-material/Compare';
 import InfoOutlineIcon from '@mui/icons-material/InfoOutline';
-import LanguageOutlinedIcon from '@mui/icons-material/LanguageOutlined';
-import LayersOutlinedIcon from '@mui/icons-material/LayersOutlined';
 import ThreeDRotationIcon from '@mui/icons-material/ThreeDRotation';
-import TuneIcon from '@mui/icons-material/Tune';
+import AssessmentOutlinedIcon from '@mui/icons-material/AssessmentOutlined';
+import VideocamOutlined from '@mui/icons-material/VideocamOutlined';
+import ViewQuiltOutlinedIcon from '@mui/icons-material/ViewQuiltOutlined';
 import { Box, Button } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { MAP_MODES } from '../../config/config.const';
@@ -27,15 +27,13 @@ function MapButtons({ handleSetMapMode, currentMapMode }: MapButtonsProps) {
   const enabledModes = [MAP_MODES.TWO_D_VIEW, MAP_MODES.COMPARE];
 
   const buttonsConfig: MapButtonConfig[] = [
-    { mode: MAP_MODES.SUMMARY, icon: TuneIcon, translationKey: 'summary' },
+    { mode: MAP_MODES.REPORT, icon: AssessmentOutlinedIcon, translationKey: 'report' },
+    { mode: MAP_MODES.SUMMARY, icon: InfoOutlineIcon, translationKey: 'summary' },
     { mode: MAP_MODES.COMPARE, icon: CompareIcon, translationKey: 'compare' },
-    { mode: MAP_MODES.LAYERS, icon: LayersOutlinedIcon, translationKey: 'layers' },
-    { mode: MAP_MODES.LANGUAGE, icon: LanguageOutlinedIcon, translationKey: 'language' },
-    { mode: MAP_MODES.MAP_SETTINGS, icon: InfoOutlineIcon, translationKey: 'mapSettings' },
-    { mode: 'separator-1', icon: Box, translationKey: '', isSeparator: true }, // Unique key for separator
-    { mode: MAP_MODES.TWO_D_VIEW, icon: InfoOutlineIcon, translationKey: '2Dview' },
+    { mode: 'separator-1', icon: Box, translationKey: '', isSeparator: true },
+    { mode: MAP_MODES.TWO_D_VIEW, icon: ViewQuiltOutlinedIcon, translationKey: '2Dview' },
     { mode: MAP_MODES.THREE_D_VIEW, icon: ThreeDRotationIcon, translationKey: '3Dview' },
-    { mode: MAP_MODES.FIRST_PERSON_VIEW, icon: InfoOutlineIcon, translationKey: '1stPersonView' },
+    { mode: MAP_MODES.FIRST_PERSON_VIEW, icon: VideocamOutlined, translationKey: '1stPersonView' },
   ];
 
   return (

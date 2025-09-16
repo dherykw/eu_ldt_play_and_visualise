@@ -45,7 +45,7 @@ function MapsFormToolbar({
     >
       {!isSidebarOpen && currentMapMode !== MAP_MODES.COMPARE && (
         <Button onClick={onOpenSidebar} startIcon={<ArrowForwardIosIcon fontSize="small" />}>
-          {t(`${TRANSLATION_PREFIX}.setup`)}
+          {t(`${TRANSLATION_PREFIX}.buttons.mapSettings`)}
         </Button>
       )}
       <Box sx={{ display: 'flex', justifyContent: 'flex-end', flex: 1 }}>

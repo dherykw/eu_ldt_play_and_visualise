@@ -16,11 +16,9 @@ export const MAX_LENGTH_FIELDS = {
 };
 
 export const MAP_MODES = {
+  REPORT: 'report',
   SUMMARY: 'summary',
   COMPARE: 'compare',
-  LAYERS: 'layers',
-  LANGUAGE: 'language',
-  MAP_SETTINGS: 'mapSettings',
   TWO_D_VIEW: '2Dview',
   THREE_D_VIEW: '3Dview',
   FIRST_PERSON_VIEW: '1stPersonView',

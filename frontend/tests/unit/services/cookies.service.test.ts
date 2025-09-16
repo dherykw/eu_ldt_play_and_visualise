@@ -65,6 +65,15 @@ describe('Cookie Service', () => {
       expect(result).toBe(true);
     });
 
+    it('should return false if policy is an empty array', async () => {
+      (mockApiService.request as jest.Mock).mockResolvedValueOnce([]);
+
+      const result = await getCookiesPolicybyUserId(mockApiService, '123');
+
+      expect(mockApiService.request).toHaveBeenCalledWith('cookies/cookiePolicy/123', 'GET');
+      expect(result).toBe(false);
+    });
+
     it('should return false if policy does not exist (status 404)', async () => {
       (mockApiService.request as jest.Mock).mockRejectedValueOnce(
         new CustomError('Not Found', '404'),

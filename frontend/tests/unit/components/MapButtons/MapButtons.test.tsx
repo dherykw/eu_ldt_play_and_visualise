@@ -22,17 +22,6 @@ describe('MapButtons', () => {
     const summaryButton = screen.getByText('domains.maps.buttons.summary').closest('button');
     expect(summaryButton).toBeDisabled();
 
-    const layersButton = screen.getByText('domains.maps.buttons.layers').closest('button');
-    expect(layersButton).toBeDisabled();
-
-    const languageButton = screen.getByText('domains.maps.buttons.language').closest('button');
-    expect(languageButton).toBeDisabled();
-
-    const mapSettingsButton = screen
-      .getByText('domains.maps.buttons.mapSettings')
-      .closest('button');
-    expect(mapSettingsButton).toBeDisabled();
-
     const threeDViewButton = screen.getByText('domains.maps.buttons.3Dview').closest('button');
     expect(threeDViewButton).toBeDisabled();
 

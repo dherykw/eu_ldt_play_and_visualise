@@ -201,7 +201,6 @@
       "delete_body_plot": "Sind Sie sicher, dass Sie diesen Plot löschen möchten?",
       "close": "schließen",
       "open": "öffnen",
-      "setup": "Einrichten",
       "errors": {
         "nameExists": "Der Kartenname existiert bereits",
         "layerNameExists": "Ebenenname existiert bereits",
@@ -260,12 +259,11 @@
         "plot": "Plot Hinzufügen",
         "summary": "Kartenübersicht",
         "compare": "Vergleichen",
-        "layers": "Ebenen",
-        "language": "Sprache",
         "mapSettings": "Karteneinstellungen",
         "3Dview": "3D Ansicht",
         "2Dview": "2D Ansicht",
-        "1stPersonView": "1st Person Ansicht"
+        "1stPersonView": "1st Person Ansicht",
+        "report": "Bericht"
       },
       "layers": {
         "types": {

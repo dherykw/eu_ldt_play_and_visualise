@@ -19,7 +19,7 @@ describe('MapsFormToolbar', () => {
     jest.clearAllMocks();
   });
 
-  it('should render the "Open Sidebar" button when isSidebarOpen is false', () => {
+  it('should render the mapSettings button when isSidebarOpen is false', () => {
     render(
       <MapsFormToolbar
         isSidebarOpen={false}
@@ -33,10 +33,12 @@ describe('MapsFormToolbar', () => {
         currentMapMode={defaultProps.currentMapMode}
       />,
     );
-    expect(screen.getByRole('button', { name: 'domains.maps.setup' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'domains.maps.buttons.mapSettings' }),
+    ).toBeInTheDocument();
   });
 
-  it('should not render the "Open Sidebar" button when Map Mode is compare', () => {
+  it('should not render the mapSettings button when Map Mode is compare', () => {
     render(
       <MapsFormToolbar
         isSidebarOpen={false}
@@ -50,10 +52,12 @@ describe('MapsFormToolbar', () => {
         currentMapMode={MAP_MODES.COMPARE}
       />,
     );
-    expect(screen.queryAllByRole('button', { name: 'domains.maps.setup' })).toHaveLength(0);
+    expect(
+      screen.queryAllByRole('button', { name: 'domains.maps.buttons.mapSettings' }),
+    ).toHaveLength(0);
   });
 
-  it('should not render the "Open Sidebar" button when isSidebarOpen is true', () => {
+  it('should not render the mapSettings button when isSidebarOpen is true', () => {
     render(
       <MapsFormToolbar
         isSidebarOpen
@@ -67,10 +71,12 @@ describe('MapsFormToolbar', () => {
         currentMapMode={defaultProps.currentMapMode}
       />,
     );
-    expect(screen.queryByRole('button', { name: 'domains.maps.setup' })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'domains.maps.buttons.mapSettings' }),
+    ).not.toBeInTheDocument();
   });
 
-  it('should call onOpenSidebar when the "Open Sidebar" button is clicked', () => {
+  it('should call onOpenSidebar when the mapSettings button is clicked', () => {
     render(
       <MapsFormToolbar
         isSidebarOpen={false}
@@ -84,7 +90,7 @@ describe('MapsFormToolbar', () => {
         currentMapMode={defaultProps.currentMapMode}
       />,
     );
-    fireEvent.click(screen.getByRole('button', { name: 'domains.maps.setup' }));
+    fireEvent.click(screen.getByRole('button', { name: 'domains.maps.buttons.mapSettings' }));
     expect(defaultProps.onOpenSidebar).toHaveBeenCalledTimes(1);
   });
 
@@ -188,7 +194,7 @@ describe('MapsFormToolbar', () => {
     expect(screen.getByRole('button', { name: 'common.save' })).toBeDisabled();
   });
 
-  it('should display the translated text for the "Open Sidebar" button', () => {
+  it('should display the translated text for the mapSettings button', () => {
     render(
       <MapsFormToolbar
         isSidebarOpen={false}
@@ -202,8 +208,8 @@ describe('MapsFormToolbar', () => {
         currentMapMode={defaultProps.currentMapMode}
       />,
     );
-    expect(screen.getByRole('button', { name: 'domains.maps.setup' })).toHaveTextContent(
-      'domains.maps.setup',
-    );
+    expect(
+      screen.getByRole('button', { name: 'domains.maps.buttons.mapSettings' }),
+    ).toHaveTextContent('domains.maps.buttons.mapSettings');
   });
 });

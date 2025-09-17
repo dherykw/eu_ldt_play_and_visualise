@@ -1,9 +1,9 @@
 import LayersIcon from '@mui/icons-material/Layers';
-import { Button, Popover, Box, Divider, Typography, IconButton } from '@mui/material';
-import { useState } from 'react';
-import { useTranslation } from 'react-i18next';
 import VisibilityIcon from '@mui/icons-material/Visibility';
 import VisibilityOffIcon from '@mui/icons-material/VisibilityOff';
+import { Box, Button, Divider, IconButton, Popover, Typography } from '@mui/material';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import type { LayerConfig } from '../maps.interfaces';
 
 interface MapLayersDropdownProps {
@@ -39,7 +39,7 @@ function MapLayersDropdown({ layers, setLayers }: MapLayersDropdownProps) {
     <>
       <Button
         size="small"
-        variant="outlined"
+        variant="text"
         startIcon={<LayersIcon />}
         onClick={(e) => setAnchorEl(e.currentTarget)}
       >

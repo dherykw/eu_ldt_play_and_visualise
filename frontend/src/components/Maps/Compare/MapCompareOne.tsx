@@ -1,9 +1,9 @@
-import { LayerProps, MapRef, StyleSpecification } from 'react-map-gl/maplibre';
 import { Box } from '@mui/material';
 import { CSSProperties, useEffect, useMemo, useRef, useState } from 'react';
+import { LayerProps, MapRef, StyleSpecification } from 'react-map-gl/maplibre';
+import { mapLayerConfigToLayerProps } from '../../../utils/mapUtils';
 import { LayerConfig, MapError, MapInitialViewState, MapSource } from '../maps.interfaces';
 import { MapViewProps } from '../MapView';
-import { mapLayerConfigToLayerProps } from '../../../utils/mapUtils';
 import MapToolbarSideBySide from './MapToolbarSideBySide';
 
 interface MapCompareOneProps {
@@ -46,7 +46,7 @@ function MapCompareOne({
   );
 
   return (
-    <Box sx={{ flex: 1, height: '100%' }} data-testid="map-compare-one">
+    <Box sx={{ flex: 1, height: 'calc(100% - 40px)' }} data-testid="map-compare-one">
       <MapToolbarSideBySide layers={currentLayers} setLayers={setCurrentLayers} />
       <MapViewComponent
         sources={sources}

@@ -1,6 +1,6 @@
-import { Box, Button } from '@mui/material';
 import InfoOutlineIcon from '@mui/icons-material/InfoOutline';
 import ThreeDRotationIcon from '@mui/icons-material/ThreeDRotation';
+import { Box, Button } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { LayerConfig } from '../maps.interfaces';
 import MapLayersDropdown from './MapLayersDropdown';
@@ -16,7 +16,7 @@ function MapToolbarSideBySide({ layers, setLayers }: MapToolbarSideBySideProps) 
 
   return (
     <Box
-      sx={{ display: 'flex', flexDirection: 'row', gap: 1 }}
+      sx={{ display: 'flex', flexDirection: 'row', gap: 1, marginLeft: '8px' }}
       data-testid="map-toolbar-side-by-side"
     >
       <MapLayersDropdown layers={layers} setLayers={setLayers} />

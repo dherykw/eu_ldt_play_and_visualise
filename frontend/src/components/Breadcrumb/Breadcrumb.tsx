@@ -1,11 +1,18 @@
-import { useTranslation } from 'react-i18next';
-import { Breadcrumbs, Link, Typography } from '@mui/material';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
+import MenuIcon from '@mui/icons-material/Menu';
+import MenuOpenIcon from '@mui/icons-material/MenuOpen';
+import { Box, Breadcrumbs, Link, Typography } from '@mui/material';
+import { useTranslation } from 'react-i18next';
 import playAndVisualize from '../../assets/images/play-and-visualize.svg';
 import { useBreadcrumb } from '../../context/BreadcrumbContext';
 import './Breadcrumb.scss';
 
-const Breadcrumb = function Breadcrumb() {
+interface BreadcrumbProps {
+  readonly onToggleSidebar: () => void;
+  readonly isSideBarOpen: boolean;
+}
+
+const Breadcrumb = function Breadcrumb({ onToggleSidebar, isSideBarOpen }: BreadcrumbProps) {
   const { t } = useTranslation();
   const { breadcrumbs } = useBreadcrumb();
 
@@ -13,6 +20,39 @@ const Breadcrumb = function Breadcrumb() {
 
   return (
     <div className="breadcrumb">
+      <Box
+        sx={{
+          display: { xs: 'block', lg: 'none' },
+          '@media (min-width: 1025px)': {
+            display: 'none',
+          },
+          marginRight: '8px',
+        }}
+      >
+        {isSideBarOpen ? (
+          <MenuOpenIcon
+            onClick={onToggleSidebar}
+            sx={{
+              color: '#004494',
+              cursor: 'pointer',
+              '&:hover': {
+                color: 'primary.main',
+              },
+            }}
+          />
+        ) : (
+          <MenuIcon
+            onClick={onToggleSidebar}
+            sx={{
+              color: '#004494',
+              cursor: 'pointer',
+              '&:hover': {
+                color: 'primary.main',
+              },
+            }}
+          />
+        )}
+      </Box>
       <Breadcrumbs aria-label="breadcrumb" separator={customSeparator}>
         <Link
           underline="hover"

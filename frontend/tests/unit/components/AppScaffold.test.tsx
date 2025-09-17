@@ -1,8 +1,13 @@
 import '@testing-library/jest-dom';
-import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import { render, screen } from '@testing-library/react';
-import { AppConfigProvider } from '../../../src/context/AppConfigContext';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import AppScaffold from '../../../src/components/AppScaffold/AppScaffold';
+import { AppConfigProvider } from '../../../src/context/AppConfigContext';
+
+jest.mock('@mui/material', () => ({
+  ...jest.requireActual('@mui/material'),
+  useMediaQuery: jest.fn(() => true),
+}));
 
 jest.mock('../../../src/components/Toolbar/Toolbar', () => {
   function ToolbarMock() {

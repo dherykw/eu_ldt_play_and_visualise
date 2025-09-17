@@ -13,6 +13,7 @@ import { MAP_MODES } from '../../config/config.const';
 interface MapButtonsProps {
   readonly handleSetMapMode: (mode: string) => void;
   readonly currentMapMode: string;
+  readonly hasLayers: boolean;
 }
 
 interface MapButtonConfig {
@@ -22,7 +23,7 @@ interface MapButtonConfig {
   isSeparator?: boolean;
 }
 
-function MapButtons({ handleSetMapMode, currentMapMode }: MapButtonsProps) {
+function MapButtons({ handleSetMapMode, currentMapMode, hasLayers }: MapButtonsProps) {
   const { t } = useTranslation();
   const TRANSLATION_PREFIX = 'domains.maps.buttons';
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
@@ -81,7 +82,8 @@ function MapButtons({ handleSetMapMode, currentMapMode }: MapButtonsProps) {
     >
       {mainButtonsConfig.map((button) => {
         const isCurrentMode = currentMapMode === button.mode;
-        const isDisabled = isCurrentMode || !enabledModes.includes(button.mode);
+        const compareDisabled = button.mode === MAP_MODES.COMPARE && !hasLayers;
+        const isDisabled = isCurrentMode || !enabledModes.includes(button.mode) || compareDisabled;
         let opacity = 0.8;
         if (isCurrentMode) {
           opacity = 1;

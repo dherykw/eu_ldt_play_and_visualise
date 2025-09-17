@@ -360,6 +360,7 @@ function MapsForm({
       onShowCancel={onShowCancel}
       handleSetMapMode={handleSetMapMode}
       currentMapMode={currentMapMode}
+      hasLayers={layerFields.length > 0}
     />
   );
 

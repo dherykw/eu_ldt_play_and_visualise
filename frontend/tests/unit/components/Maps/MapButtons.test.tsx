@@ -10,7 +10,13 @@ describe('MapButtons', () => {
   });
 
   it('2Dview and compare buttons should be enabled, others disabled', () => {
-    render(<MapButtons handleSetMapMode={mockHandleSetMode} currentMapMode={MAP_MODES.SUMMARY} />);
+    render(
+      <MapButtons
+        handleSetMapMode={mockHandleSetMode}
+        currentMapMode={MAP_MODES.SUMMARY}
+        hasLayers
+      />,
+    );
 
     const twoDViewButton = screen.getByText('domains.maps.buttons.2Dview').closest('button');
     expect(twoDViewButton).toBeEnabled();
@@ -27,7 +33,11 @@ describe('MapButtons', () => {
 
   it('currentMode should be disabled', () => {
     render(
-      <MapButtons handleSetMapMode={mockHandleSetMode} currentMapMode={MAP_MODES.TWO_D_VIEW} />,
+      <MapButtons
+        handleSetMapMode={mockHandleSetMode}
+        currentMapMode={MAP_MODES.TWO_D_VIEW}
+        hasLayers
+      />,
     );
 
     const twoDViewButton = screen.getByText('domains.maps.buttons.2Dview').closest('button');
@@ -45,7 +55,11 @@ describe('MapButtons', () => {
 
   it('should display buttons with correct opacity based on currentMapMode', () => {
     const { rerender } = render(
-      <MapButtons handleSetMapMode={mockHandleSetMode} currentMapMode={MAP_MODES.TWO_D_VIEW} />,
+      <MapButtons
+        handleSetMapMode={mockHandleSetMode}
+        currentMapMode={MAP_MODES.TWO_D_VIEW}
+        hasLayers
+      />,
     );
 
     const twoDViewButton = screen.getByText('domains.maps.buttons.2Dview').closest('button');
@@ -58,7 +72,11 @@ describe('MapButtons', () => {
     expect(compareButton).toHaveStyle('opacity: 0.8');
 
     rerender(
-      <MapButtons handleSetMapMode={mockHandleSetMode} currentMapMode={MAP_MODES.COMPARE} />,
+      <MapButtons
+        handleSetMapMode={mockHandleSetMode}
+        currentMapMode={MAP_MODES.COMPARE}
+        hasLayers
+      />,
     );
 
     const activeCompareButton = screen.getByText('domains.maps.buttons.compare').closest('button');
@@ -77,7 +95,11 @@ describe('MapButtons', () => {
 
   it('should not call handleSetMapMode when a disabled button is clicked', () => {
     render(
-      <MapButtons handleSetMapMode={mockHandleSetMode} currentMapMode={MAP_MODES.TWO_D_VIEW} />,
+      <MapButtons
+        handleSetMapMode={mockHandleSetMode}
+        currentMapMode={MAP_MODES.TWO_D_VIEW}
+        hasLayers
+      />,
     );
     const summaryButton = screen.getByText('domains.maps.buttons.summary').closest('button');
     expect(summaryButton).toBeDisabled();
@@ -89,7 +111,11 @@ describe('MapButtons', () => {
 
   it('should call handleSetMapMode with COMPARE when compare button is clicked', () => {
     render(
-      <MapButtons handleSetMapMode={mockHandleSetMode} currentMapMode={MAP_MODES.TWO_D_VIEW} />,
+      <MapButtons
+        handleSetMapMode={mockHandleSetMode}
+        currentMapMode={MAP_MODES.TWO_D_VIEW}
+        hasLayers
+      />,
     );
     const compareButton = screen.getByText('domains.maps.buttons.compare').closest('button');
     if (compareButton) {

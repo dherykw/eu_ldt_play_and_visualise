@@ -16,6 +16,7 @@ interface MapsFormToolbarProps {
   readonly isReadOnly: boolean;
   readonly handleSetMapMode: (mode: string) => void;
   readonly currentMapMode: string;
+  readonly hasLayers: boolean;
 }
 
 function MapsFormToolbar({
@@ -28,6 +29,7 @@ function MapsFormToolbar({
   isReadOnly,
   handleSetMapMode,
   currentMapMode,
+  hasLayers,
 }: MapsFormToolbarProps): React.ReactElement {
   const { t } = useTranslation();
   const TRANSLATION_PREFIX = 'domains.maps';
@@ -48,7 +50,11 @@ function MapsFormToolbar({
         </Button>
       )}
       <Box sx={{ display: 'flex', justifyContent: 'flex-end', flex: 1 }}>
-        <MapButtons handleSetMapMode={handleSetMapMode} currentMapMode={currentMapMode} />
+        <MapButtons
+          handleSetMapMode={handleSetMapMode}
+          currentMapMode={currentMapMode}
+          hasLayers={hasLayers}
+        />
         {currentMapMode !== MAP_MODES.COMPARE && (
           <>
             <Box

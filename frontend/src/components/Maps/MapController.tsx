@@ -1,4 +1,5 @@
-import { Alert, Box, Typography } from '@mui/material';
+import { Alert, Box, Button, Typography } from '@mui/material';
+import { useTranslation } from 'react-i18next';
 import React, { CSSProperties, useEffect, useMemo, useState } from 'react';
 import { LayerProps, MapRef, StyleSpecification } from 'react-map-gl/maplibre';
 import useNewMapSources from '../../hooks/useNewMapSources';
@@ -65,9 +66,16 @@ function MapController({
   );
   const [isMapStyleLoading, setIsMapStyleLoading] = useState(false);
   const [mapStyleError, setMapStyleError] = useState<MapError | undefined>(undefined);
+  const [retryKey, setRetryKey] = useState(0);
+  const { t } = useTranslation();
 
   const handleMapViewError = (error: MapLibreErrorMessage) => {
-    setMapViewErrors((prevErrors) => [...prevErrors, error]);
+    setMapViewErrors([error]);
+  };
+
+  const handleClearInternalErrors = () => {
+    setMapViewErrors([]);
+    setRetryKey((prevKey) => prevKey + 1);
   };
 
   useEffect(() => {
@@ -129,7 +137,7 @@ function MapController({
     };
 
     fetchStyle();
-  }, [mapStyle, apiService, onMapStyleData]);
+  }, [mapStyle, apiService, onMapStyleData, retryKey]);
 
   useEffect(() => {
     if (resolvedMapStyleData && onMapStyleData) {
@@ -169,7 +177,20 @@ function MapController({
       {errorsDisplayedInternally.length > 0 && (
         <Box sx={{ margin: 2 }} data-testid="map-errors-list">
           {errorsDisplayedInternally.map((error) => (
-            <Alert key={error.id} severity="error" sx={{ mb: 1 }} data-testid="map-error">
+            <Alert
+              key={error.id}
+              severity="error"
+              sx={{ mb: 1, alignItems: 'center', display: 'flex', justifyContent: 'space-between' }}
+              data-testid="map-error"
+              action={
+                // eslint-disable-next-line react/jsx-wrap-multilines
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                  <Button variant="contained" size="small" onClick={handleClearInternalErrors}>
+                    {t('errorBoundary.retryButton')}
+                  </Button>
+                </Box>
+              }
+            >
               <Typography variant="body2">{error.message}</Typography>
             </Alert>
           ))}

@@ -11,6 +11,7 @@ interface MapAttributes {
   description: string;
   style_url: string;
   map_image: string;
+  map_image_full: string;
   created_at: Date;
   updated_at: Date;
   Plots?: any[];
@@ -42,6 +43,8 @@ export class Map
   declare style_url: string;
 
   declare map_image: string;
+
+  declare map_image_full: string;
 
   declare created_at: Date;
 
@@ -76,6 +79,10 @@ export class Map
           allowNull: false,
         },
         map_image: {
+          type: DataTypes.TEXT,
+          allowNull: false,
+        },
+        map_image_full: {
           type: DataTypes.TEXT,
           allowNull: false,
         },

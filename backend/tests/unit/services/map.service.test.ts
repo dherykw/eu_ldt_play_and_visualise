@@ -24,6 +24,8 @@ import {
   deleteAssetHandler,
   updateAssetHandler,
 } from '../../../src/utils/assetHelper';
+import { FilterParams } from '../../../src/types/filter.type';
+import { compressDataUrl } from '../../../src/utils/mapImageReduce';
 
 const mockB64Image = 'data:image/png;base64,iVBORw0KGgoAA...=';
 
@@ -77,6 +79,10 @@ vi.mock('../../../src/utils/assetHelper', () => ({
   deleteAssetHandler: vi.fn(),
 }));
 
+vi.mock('../../../src/utils/mapImageReduce', () => ({
+  compressDataUrl: vi.fn(),
+}));
+
 vi.mock('../../../src/services/asset.service', () => ({
   insertAsset: vi.fn(),
   updateAssetWithLineage: vi.fn(),
@@ -105,6 +111,7 @@ describe('map.service', () => {
       LOCK: {},
     };
     vi.mocked(Map.sequelize!.transaction).mockResolvedValue(mockTransaction);
+    vi.mocked(compressDataUrl).mockResolvedValue(mockB64Image);
   });
 
   afterEach(() => {
@@ -209,6 +216,7 @@ describe('map.service', () => {
           description: 'Description Test',
           style_url: 'http://example.com/style.json',
           map_image: mockB64Image,
+          map_image_full: mockB64Image,
           scope_type: MapScope.PRIVATE,
         },
         { transaction: mockTransaction }
@@ -342,7 +350,7 @@ describe('map.service', () => {
         name: 'Public Map',
         owner_id: 'owner-id-1',
         description: 'Public description',
-        style_url: 'http://public.com/style.json',
+        style_url: 'https://public.com/style.json',
         map_image: mockB64Image,
         scope_type: MapScope.PUBLIC,
         DataLayers: [],
@@ -356,7 +364,7 @@ describe('map.service', () => {
         name: 'Restricted Map',
         owner_id: 'owner-id-2',
         description: 'Restricted description',
-        style_url: 'http://restricted.com/style.json',
+        style_url: 'https://restricted.com/style.json',
         map_image: mockB64Image,
         scope_type: MapScope.RESTRICTED,
         DataLayers: [],
@@ -370,7 +378,7 @@ describe('map.service', () => {
         name: 'Private Map',
         owner_id: 'owner-id-3',
         description: 'Private description',
-        style_url: 'http://private.com/style.json',
+        style_url: 'https://private.com/style.json',
         map_image: mockB64Image,
         scope_type: MapScope.PRIVATE,
         DataLayers: [],
@@ -469,7 +477,7 @@ describe('map.service', () => {
     it('should handle empty maps', async () => {
       vi.mocked(Map.findAll).mockResolvedValue([]);
 
-      const params = [];
+      const params: FilterParams[] = [];
       const userId = 'any-user-id';
 
       const result = await listMapsService(params, userId);

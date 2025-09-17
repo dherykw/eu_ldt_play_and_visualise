@@ -3,7 +3,7 @@ import { Box, Button } from '@mui/material';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import FormButtons from '../../../components/Forms/FormButtons';
-import MapButtons from '../../../components/MapButtons/MapButtons';
+import MapButtons from '../../../components/Maps/MapButtons';
 import { MAP_MODES } from '../../../config/config.const';
 
 interface MapsFormToolbarProps {

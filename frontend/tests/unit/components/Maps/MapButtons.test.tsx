@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { MAP_MODES } from '../../../../src/config/config.const';
-import MapButtons from '../../../../src/components/MapButtons/MapButtons';
+import MapButtons from '../../../../src/components/Maps/MapButtons';
 
 describe('MapButtons', () => {
   const mockHandleSetMode = jest.fn();

@@ -5,6 +5,7 @@ import MapController from '../../../../../src/components/Maps/MapController';
 import MapView from '../../../../../src/components/Maps/MapView';
 import { ApiServiceContext } from '../../../../../src/context/ApiServiceContext';
 import MapsFormVisualization from '../../../../../src/pages/Maps/MapsForms/MapsFormVisualization';
+import { MAP_MODES } from '../../../../../src/config/config.const';
 
 jest.mock('../../../../../src/components/Maps/MapController', () => {
   const MockMapController = jest.fn(({ children }) => (
@@ -50,6 +51,7 @@ const renderComponent = (props?: Partial<React.ComponentProps<typeof MapsFormVis
         layers={mergedProps.layers}
         onMapControllerErrors={mergedProps.onMapControllerErrors}
         onMapStyleData={mergedProps.onMapStyleData}
+        currentMapMode={MAP_MODES.TWO_D_VIEW}
       />
     </ApiServiceContext.Provider>,
   );

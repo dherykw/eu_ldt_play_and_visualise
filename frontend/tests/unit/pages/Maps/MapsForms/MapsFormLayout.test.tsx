@@ -36,6 +36,7 @@ describe('MapsFormLayout', () => {
       layers: [],
       onMapControllerErrors: jest.fn(),
       onMapStyleData: jest.fn(),
+      currentMapMode: MAP_MODES.TWO_D_VIEW,
     },
     onVisualizationErrors: jest.fn(),
     properties: {},

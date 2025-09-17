@@ -1,6 +1,11 @@
 import { StyleSpecification } from 'react-map-gl/maplibre';
 import { CSSProperties } from 'react';
-import { LayerConfig, MapError, MapInitialViewState, MapSource } from '../maps.interfaces';
+import {
+  LayerConfig,
+  MapInitialViewState,
+  MapLibreErrorMessage,
+  MapSource,
+} from '../maps.interfaces';
 import { MapViewProps } from '../MapView';
 import MapCompareOne from './MapCompareOne';
 
@@ -13,7 +18,8 @@ interface MapCompareProps {
   readonly mapStyleData?: StyleSpecification;
   readonly style: CSSProperties;
   readonly maxPitch?: number;
-  readonly onMapError: (errors: MapError) => void;
+  readonly onMapError: (error: MapLibreErrorMessage) => void;
+
   readonly isLoadingMapData: boolean;
   readonly onFeatureClick?: (properties: GeoJSON.GeoJsonProperties | null) => void;
 }

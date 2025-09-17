@@ -1,4 +1,10 @@
 import {Locator, Page, expect} from "@playwright/test";
+import {fileURLToPath} from "url";
+import {dirname} from "path";
+
+// @ts-ignore
+const __filename = fileURLToPath(import.meta.url);
+export const __dirname = dirname(__filename);
 
 type AlertType = "success" | "error" | "warning" | "info";
 
@@ -177,5 +183,13 @@ export class CommonPage {
     async openComboBoxWithName(name: string) {
         await this.page.getByRole("combobox", {name})
             .click();
+    }
+
+    async buttonIsDisabled(buttonLocator: Locator, isDisabled: boolean) {
+        if(isDisabled){
+            await expect(buttonLocator).toBeDisabled()
+        }else {
+            await expect(buttonLocator).toBeEnabled()
+        }
     }
 }

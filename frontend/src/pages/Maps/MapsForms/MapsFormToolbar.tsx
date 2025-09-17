@@ -50,16 +50,25 @@ function MapsFormToolbar({
       )}
       <Box sx={{ display: 'flex', justifyContent: 'flex-end', flex: 1 }}>
         <MapButtons handleSetMapMode={handleSetMapMode} currentMapMode={currentMapMode} />
-        <Box
-          sx={{ width: '3px', backgroundColor: '#C4C9CF', marginRight: '16px', marginLeft: '8px' }}
-        />
-        <FormButtons
-          onCancel={onCancel}
-          isLoading={actualIsSubmitting}
-          isSubmitDisabled={isSubmitDisabled}
-          isReadOnly={isReadOnly}
-          onShowCancel={onShowCancel}
-        />
+        {currentMapMode !== MAP_MODES.COMPARE && (
+          <>
+            <Box
+              sx={{
+                width: '3px',
+                backgroundColor: '#C4C9CF',
+                marginRight: '16px',
+                marginLeft: '8px',
+              }}
+            />
+            <FormButtons
+              onCancel={onCancel}
+              isLoading={actualIsSubmitting}
+              isSubmitDisabled={isSubmitDisabled}
+              isReadOnly={isReadOnly}
+              onShowCancel={onShowCancel}
+            />
+          </>
+        )}
       </Box>
     </Box>
   );

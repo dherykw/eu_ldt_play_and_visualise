@@ -38,9 +38,8 @@ function MapsFormToolbar({
         display: 'flex',
         justifyContent: 'space-between',
         alignItems: 'center',
-        padding: '0px 6px',
+        padding: '6px 6px',
         backgroundColor: '#ffffffff',
-        height: '50px',
       }}
     >
       {!isSidebarOpen && currentMapMode !== MAP_MODES.COMPARE && (
@@ -51,7 +50,13 @@ function MapsFormToolbar({
       <Box sx={{ display: 'flex', justifyContent: 'flex-end', flex: 1 }}>
         <MapButtons handleSetMapMode={handleSetMapMode} currentMapMode={currentMapMode} />
         <Box
-          sx={{ width: '3px', backgroundColor: '#C4C9CF', marginRight: '16px', marginLeft: '8px' }}
+          sx={{
+            width: '3px',
+            backgroundColor: '#C4C9CF',
+            marginRight: '16px',
+            marginLeft: '8px',
+            flexShrink: 0,
+          }}
         />
         <FormButtons
           onCancel={onCancel}
@@ -59,6 +64,11 @@ function MapsFormToolbar({
           isSubmitDisabled={isSubmitDisabled}
           isReadOnly={isReadOnly}
           onShowCancel={onShowCancel}
+          buttonSx={{
+            minHeight: '40px !important',
+            maxHeight: '40px !important',
+            padding: '0px 18px !important',
+          }}
         />
       </Box>
     </Box>

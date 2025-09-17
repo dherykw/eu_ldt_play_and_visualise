@@ -1,10 +1,12 @@
+import AssessmentOutlinedIcon from '@mui/icons-material/AssessmentOutlined';
 import CompareIcon from '@mui/icons-material/Compare';
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import InfoOutlineIcon from '@mui/icons-material/InfoOutline';
 import ThreeDRotationIcon from '@mui/icons-material/ThreeDRotation';
-import AssessmentOutlinedIcon from '@mui/icons-material/AssessmentOutlined';
 import VideocamOutlined from '@mui/icons-material/VideocamOutlined';
 import ViewQuiltOutlinedIcon from '@mui/icons-material/ViewQuiltOutlined';
-import { Box, Button } from '@mui/material';
+import { Box, Button, ListItemIcon, ListItemText, Menu, MenuItem } from '@mui/material';
+import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { MAP_MODES } from '../../config/config.const';
 
@@ -23,36 +25,61 @@ interface MapButtonConfig {
 function MapButtons({ handleSetMapMode, currentMapMode }: MapButtonsProps) {
   const { t } = useTranslation();
   const TRANSLATION_PREFIX = 'domains.maps.buttons';
+  const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+  const open = Boolean(anchorEl);
 
+  // Define which modes are enabled
   const enabledModes = [MAP_MODES.TWO_D_VIEW, MAP_MODES.COMPARE];
 
-  const buttonsConfig: MapButtonConfig[] = [
+  const mainButtonsConfig: MapButtonConfig[] = [
     { mode: MAP_MODES.REPORT, icon: AssessmentOutlinedIcon, translationKey: 'report' },
     { mode: MAP_MODES.SUMMARY, icon: InfoOutlineIcon, translationKey: 'summary' },
     { mode: MAP_MODES.COMPARE, icon: CompareIcon, translationKey: 'compare' },
-    { mode: 'separator-1', icon: Box, translationKey: '', isSeparator: true },
+  ];
+
+  const viewButtonsConfig: MapButtonConfig[] = [
     { mode: MAP_MODES.TWO_D_VIEW, icon: ViewQuiltOutlinedIcon, translationKey: '2Dview' },
     { mode: MAP_MODES.THREE_D_VIEW, icon: ThreeDRotationIcon, translationKey: '3Dview' },
     { mode: MAP_MODES.FIRST_PERSON_VIEW, icon: VideocamOutlined, translationKey: '1stPersonView' },
   ];
 
-  return (
-    <Box sx={{ display: 'flex', flexDirection: 'row', gap: 1 }} data-testid="map-actions-buttons">
-      {buttonsConfig.map((button) => {
-        if (button.isSeparator) {
-          return (
-            <Box
-              key={button.mode}
-              sx={{
-                width: '3px',
-                backgroundColor: '#C4C9CF',
-                marginRight: '8px',
-                marginLeft: '8px',
-              }}
-            />
-          );
-        }
+  const handleMenuClick = (event: React.MouseEvent<HTMLElement>) => {
+    setAnchorEl(event.currentTarget);
+  };
 
+  const handleMenuClose = () => {
+    setAnchorEl(null);
+  };
+
+  const handleViewModeSelect = (mode: string) => {
+    handleSetMapMode(mode);
+    handleMenuClose();
+  };
+
+  const getCurrentViewIcon = () => {
+    const currentViewButton = viewButtonsConfig.find((button) => button.mode === currentMapMode);
+    return currentViewButton ? currentViewButton.icon : ViewQuiltOutlinedIcon;
+  };
+
+  const getCurrentViewLabel = () => {
+    const currentViewButton = viewButtonsConfig.find((button) => button.mode === currentMapMode);
+    return currentViewButton
+      ? t(`${TRANSLATION_PREFIX}.${currentViewButton.translationKey}`)
+      : t(`${TRANSLATION_PREFIX}.2Dview`);
+  };
+
+  return (
+    <Box
+      sx={{
+        display: 'flex',
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 1,
+        marginLeft: '8px',
+      }}
+      data-testid="map-actions-buttons"
+    >
+      {mainButtonsConfig.map((button) => {
         const isCurrentMode = currentMapMode === button.mode;
         const isDisabled = isCurrentMode || !enabledModes.includes(button.mode);
         let opacity = 0.8;
@@ -71,6 +98,11 @@ function MapButtons({ handleSetMapMode, currentMapMode }: MapButtonsProps) {
               textDecoration: isCurrentMode ? 'underline' : 'none',
               textDecorationThickness: '2px',
               textUnderlineOffset: '4px',
+              height: '24px !important',
+              minHeight: '24px !important',
+              '& .MuiButton-startIcon': {
+                marginRight: '2px',
+              },
             }}
             startIcon={<button.icon />}
             onClick={() => handleSetMapMode(button.mode)}
@@ -80,6 +112,79 @@ function MapButtons({ handleSetMapMode, currentMapMode }: MapButtonsProps) {
           </Button>
         );
       })}
+
+      <Box
+        sx={{
+          width: '3px',
+          height: '24px',
+          backgroundColor: '#C4C9CF',
+          marginRight: '8px',
+          marginLeft: '8px',
+        }}
+      />
+
+      <Button
+        variant="text"
+        sx={{
+          opacity: 0.8,
+          textDecoration: viewButtonsConfig.some((button) => button.mode === currentMapMode)
+            ? 'underline'
+            : 'none',
+          textDecorationThickness: '2px',
+          textUnderlineOffset: '4px',
+          height: '24px !important',
+          minHeight: '24px !important',
+          '& .MuiButton-startIcon': {
+            marginRight: '2px',
+          },
+          '& .MuiButton-endIcon': {
+            marginLeft: '4px',
+          },
+        }}
+        startIcon={React.createElement(getCurrentViewIcon())}
+        endIcon={<ExpandMoreIcon />}
+        onClick={handleMenuClick}
+      >
+        {getCurrentViewLabel()}
+      </Button>
+
+      <Menu
+        anchorEl={anchorEl}
+        open={open}
+        onClose={handleMenuClose}
+        slotProps={{
+          paper: {
+            'aria-labelledby': 'view-mode-button',
+          },
+        }}
+        transformOrigin={{ horizontal: 'left', vertical: 'top' }}
+        anchorOrigin={{ horizontal: 'left', vertical: 'bottom' }}
+      >
+        {viewButtonsConfig.map((button) => {
+          const isCurrentMode = currentMapMode === button.mode;
+          const isDisabled = isCurrentMode || !enabledModes.includes(button.mode);
+
+          return (
+            <MenuItem
+              key={button.mode}
+              onClick={() => handleViewModeSelect(button.mode)}
+              disabled={isDisabled}
+              selected={isCurrentMode}
+              sx={{
+                '&.Mui-selected': {
+                  backgroundColor: '#004494',
+                  color: '#ffffffff',
+                },
+              }}
+            >
+              <ListItemIcon>
+                <button.icon />
+              </ListItemIcon>
+              <ListItemText primary={t(`${TRANSLATION_PREFIX}.${button.translationKey}`)} />
+            </MenuItem>
+          );
+        })}
+      </Menu>
     </Box>
   );
 }

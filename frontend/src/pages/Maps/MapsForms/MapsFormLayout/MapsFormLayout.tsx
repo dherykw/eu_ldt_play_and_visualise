@@ -4,9 +4,9 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import DetailsPanel from '../../../../components/DetailsPanel/DetailsPanel';
 import { MapError } from '../../../../components/Maps/maps.interfaces';
+import { MAP_MODES } from '../../../../config/config.const';
 import type { MapsFormVisualizationProps } from '../MapsFormVisualization';
 import './MapsFormLayout.scss';
-import { MAP_MODES } from '../../../../config/config.const';
 
 interface MapsFormLayoutProps {
   readonly isSidebarOpen: boolean;

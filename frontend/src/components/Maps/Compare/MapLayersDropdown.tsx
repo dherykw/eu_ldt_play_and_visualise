@@ -42,6 +42,11 @@ function MapLayersDropdown({ layers, setLayers }: MapLayersDropdownProps) {
         variant="text"
         startIcon={<LayersIcon />}
         onClick={(e) => setAnchorEl(e.currentTarget)}
+        sx={{
+          '& .MuiButton-startIcon': {
+            marginRight: '2px',
+          },
+        }}
       >
         {t('domains.maps.fields.layers')}
       </Button>

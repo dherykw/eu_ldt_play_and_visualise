@@ -5,6 +5,7 @@ import { MapDatalayer } from '@models/mapDatalayer.model.js';
 import { MapPlot } from '@models/mapPlot.model.js';
 import { Plot } from '@models/plot.model.js';
 import { col, fn, Op, where } from 'sequelize';
+import { compressDataUrl } from '../utils/mapImageReduce.js';
 import {
   AssetsType,
   RelationConfig,
@@ -52,6 +53,8 @@ export async function createMapService(body: MapBody, userId: string) {
       throw new Error('Map name already exists');
     }
 
+    const smallImage = await compressDataUrl(body.map_image);
+
     const map = await Map.create(
       {
         name: body.name,
@@ -59,7 +62,8 @@ export async function createMapService(body: MapBody, userId: string) {
         scope_type: body.scope,
         description: body.description,
         style_url: body.style_url,
-        map_image: body.map_image,
+        map_image: smallImage,
+        map_image_full: body.map_image,
       },
       { transaction }
     );
@@ -291,14 +295,19 @@ export async function listMapsService(filters: FilterParams[], userId: string) {
   );
 }
 
-export function buildUpdateData(body: MapBody): Partial<Map> {
+export async function buildUpdateData(body: MapBody): Promise<Partial<Map>> {
   const updateData: Partial<Map> = {};
+
+  const smallImage = await compressDataUrl(body.map_image);
 
   if (body.name) updateData.name = body.name;
   if (body.scope) updateData.scope_type = body.scope;
   if (body.description) updateData.description = body.description;
   if (body.style_url) updateData.style_url = body.style_url;
-  if (body.map_image) updateData.map_image = body.map_image;
+  if (body.map_image) {
+    updateData.map_image = smallImage;
+    updateData.map_image_full = body.map_image;
+  }
 
   return updateData;
 }
@@ -461,7 +470,7 @@ export async function updateMapService(
   }
 
   try {
-    const updateData = buildUpdateData(body);
+    const updateData = await buildUpdateData(body);
     await map.update(updateData, { transaction });
 
     if (body.layers) {

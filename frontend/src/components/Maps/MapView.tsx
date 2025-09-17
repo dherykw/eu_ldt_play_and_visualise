@@ -13,10 +13,11 @@ import { computeTopToBottomOrder } from '../../utils/mapUtils';
 import {
   LayerWithBefore,
   LayerWithOrdering,
-  MapError,
   MapInitialViewState,
+  MapLibreErrorMessage,
   MapSource,
 } from './maps.interfaces';
+import { getMapLibreErrorDetails } from '../../utils/mapLibreErrorsManager';
 
 export const DEFAULT_MAP_STYLE = 'https://tiles.openfreemap.org/styles/positron';
 
@@ -32,7 +33,7 @@ export interface MapViewProps {
   readonly shouldCapture: boolean;
   readonly maxBytesForImage?: number;
   readonly onMapCaptured: (imageData: string | null, error?: string) => void;
-  readonly onMapError: (error: MapError) => void;
+  readonly onMapError: (error: MapLibreErrorMessage) => void;
   readonly isLoadingMapData: boolean;
   readonly onFeatureClick?: (properties: GeoJSON.GeoJsonProperties | null) => void;
 }
@@ -169,16 +170,7 @@ function MapView({
           }
         }}
         onError={(e) => {
-          const mapError = {
-            type: 'map' as MapError['type'],
-            id: 'map-load-error',
-            error: {
-              message: e.error?.message || 'Unknown map error',
-              code: 'map-load-error',
-              name: e.error?.name || 'MapError',
-            },
-          };
-          onMapError(mapError);
+          onMapError(getMapLibreErrorDetails(e));
         }}
       >
         {sources.map((source) => (

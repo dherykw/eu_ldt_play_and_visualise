@@ -77,3 +77,18 @@ export interface BaseMapFormProps {
 
 export type LayerWithBefore = { id: string; beforeKey?: string };
 export type LayerWithOrdering = LayerProps & { beforeKey?: string };
+
+export interface MapLibreErrorEvent {
+  error?: {
+    message?: string;
+    status?: number;
+    url?: string;
+  };
+  sourceId?: string;
+}
+
+export interface MapLibreErrorMessage {
+  type: string;
+  domain: string | null;
+  message: string;
+}

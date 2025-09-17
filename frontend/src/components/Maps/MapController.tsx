@@ -1,14 +1,17 @@
-import { Alert, Box, Typography } from '@mui/material';
+import { Alert, Box, Button, Typography } from '@mui/material';
+import { useTranslation } from 'react-i18next';
 import React, { CSSProperties, useEffect, useMemo, useState } from 'react';
 import { LayerProps, MapRef, StyleSpecification } from 'react-map-gl/maplibre';
 import useNewMapSources from '../../hooks/useNewMapSources';
 import useSourcesData from '../../hooks/useSourcesData';
 import { CustomError, IApiService } from '../../services/api';
 import { getMapStyleInfo, mapLayerConfigToLayerProps } from '../../utils/mapUtils';
+import { getUniqueErrorMessages } from '../../utils/mapLibreErrorsManager';
 import {
   LayerConfig,
   MapError,
   MapInitialViewState,
+  MapLibreErrorMessage,
   MapSource,
   MapStyleInfo,
 } from './maps.interfaces';
@@ -57,15 +60,22 @@ function MapController({
   const [currentLayers, setCurrentLayers] = useState<LayerProps[] | undefined>(undefined);
   const [interactiveLayers, setInteractiveLayers] = useState<string[] | undefined>(undefined);
   const [newSourceErrors, setNewSourceErrors] = useState<MapError[]>([]);
-  const [mapViewErrors, setMapViewErrors] = useState<MapError[]>([]);
+  const [mapViewErrors, setMapViewErrors] = useState<MapLibreErrorMessage[]>([]);
   const [resolvedMapStyleData, setResolvedMapStyleData] = useState<StyleSpecification | undefined>(
     undefined,
   );
   const [isMapStyleLoading, setIsMapStyleLoading] = useState(false);
   const [mapStyleError, setMapStyleError] = useState<MapError | undefined>(undefined);
+  const [retryKey, setRetryKey] = useState(0);
+  const { t } = useTranslation();
 
-  const handleMapViewError = (error: MapError) => {
-    setMapViewErrors((prevErrors) => [...prevErrors, error]);
+  const handleMapViewError = (error: MapLibreErrorMessage) => {
+    setMapViewErrors([error]);
+  };
+
+  const handleClearInternalErrors = () => {
+    setMapViewErrors([]);
+    setRetryKey((prevKey) => prevKey + 1);
   };
 
   useEffect(() => {
@@ -127,7 +137,7 @@ function MapController({
     };
 
     fetchStyle();
-  }, [mapStyle, apiService, onMapStyleData]);
+  }, [mapStyle, apiService, onMapStyleData, retryKey]);
 
   useEffect(() => {
     if (resolvedMapStyleData && onMapStyleData) {
@@ -146,7 +156,10 @@ function MapController({
     setNewSourceErrors,
   });
 
-  const errorsDisplayedInternally = useMemo(() => [...mapViewErrors], [mapViewErrors]);
+  const errorsDisplayedInternally = useMemo(
+    () => getUniqueErrorMessages(mapViewErrors),
+    [mapViewErrors],
+  );
 
   const errorsToPropagate = useMemo(() => {
     if (mapStyleError) {
@@ -162,15 +175,23 @@ function MapController({
   return (
     <>
       {errorsDisplayedInternally.length > 0 && (
-        <Box sx={{ margin: 2 }}>
+        <Box sx={{ margin: 2 }} data-testid="map-errors-list">
           {errorsDisplayedInternally.map((error) => (
-            <Alert key={`${error.type}-${error.id}`} severity="error" sx={{ mb: 1 }}>
-              <Typography variant="body2">
-                <strong>
-                  Error {error.type} ({error.id}):
-                </strong>{' '}
-                {error.error.message}
-              </Typography>
+            <Alert
+              key={error.id}
+              severity="error"
+              sx={{ mb: 1, alignItems: 'center', display: 'flex', justifyContent: 'space-between' }}
+              data-testid="map-error"
+              action={
+                // eslint-disable-next-line react/jsx-wrap-multilines
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                  <Button variant="contained" size="small" onClick={handleClearInternalErrors}>
+                    {t('errorBoundary.retryButton')}
+                  </Button>
+                </Box>
+              }
+            >
+              <Typography variant="body2">{error.message}</Typography>
             </Alert>
           ))}
         </Box>

@@ -126,7 +126,11 @@ describe('MapButtons', () => {
 
   it('should open menu when view dropdown button is clicked', () => {
     render(
-      <MapButtons handleSetMapMode={mockHandleSetMode} currentMapMode={MAP_MODES.TWO_D_VIEW} />,
+      <MapButtons
+        handleSetMapMode={mockHandleSetMode}
+        currentMapMode={MAP_MODES.TWO_D_VIEW}
+        hasLayers
+      />,
     );
 
     const dropdownButton = screen.getByText('domains.maps.buttons.2Dview').closest('button');
@@ -141,7 +145,13 @@ describe('MapButtons', () => {
   });
 
   it('should have disabled items in dropdown menu for non-enabled modes', () => {
-    render(<MapButtons handleSetMapMode={mockHandleSetMode} currentMapMode={MAP_MODES.SUMMARY} />);
+    render(
+      <MapButtons
+        handleSetMapMode={mockHandleSetMode}
+        currentMapMode={MAP_MODES.SUMMARY}
+        hasLayers
+      />,
+    );
 
     const dropdownButton = screen.getByText('domains.maps.buttons.2Dview').closest('button');
     if (dropdownButton) {

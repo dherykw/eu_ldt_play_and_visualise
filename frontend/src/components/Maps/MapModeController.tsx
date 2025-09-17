@@ -1,7 +1,12 @@
 import { LayerProps, MapRef, StyleSpecification } from 'react-map-gl/maplibre';
 import { CSSProperties } from 'react';
 import { Box } from '@mui/material';
-import { LayerConfig, MapError, MapInitialViewState, MapSource } from './maps.interfaces';
+import {
+  LayerConfig,
+  MapInitialViewState,
+  MapLibreErrorMessage,
+  MapSource,
+} from './maps.interfaces';
 import { MapViewProps } from './MapView';
 import MapCompare from './Compare/MapCompare';
 import { MAP_MODES } from '../../config/config.const';
@@ -20,7 +25,8 @@ export interface MapModeControllerProps {
   readonly shouldCapture: boolean;
   readonly maxBytesForImage?: number;
   readonly onMapCaptured: (imageData: string | null, error?: string) => void;
-  readonly onMapError: (errors: MapError) => void;
+  readonly onMapError: (error: MapLibreErrorMessage) => void;
+
   readonly isLoadingMapData: boolean;
   readonly onFeatureClick?: (properties: GeoJSON.GeoJsonProperties | null) => void;
   readonly currentMapMode: string;

@@ -1,7 +1,12 @@
 import { LayerProps, MapRef, StyleSpecification } from 'react-map-gl/maplibre';
 import { Box } from '@mui/material';
 import { CSSProperties, useEffect, useMemo, useRef, useState } from 'react';
-import { LayerConfig, MapError, MapInitialViewState, MapSource } from '../maps.interfaces';
+import {
+  LayerConfig,
+  MapInitialViewState,
+  MapLibreErrorMessage,
+  MapSource,
+} from '../maps.interfaces';
 import { MapViewProps } from '../MapView';
 import { mapLayerConfigToLayerProps } from '../../../utils/mapUtils';
 import MapToolbarSideBySide from './MapToolbarSideBySide';
@@ -15,7 +20,8 @@ interface MapCompareOneProps {
   readonly mapStyleData?: StyleSpecification;
   readonly style: CSSProperties;
   readonly maxPitch?: number;
-  readonly onMapError: (errors: MapError) => void;
+  readonly onMapError: (error: MapLibreErrorMessage) => void;
+
   readonly isLoadingMapData: boolean;
   readonly onFeatureClick?: (properties: GeoJSON.GeoJsonProperties | null) => void;
 }

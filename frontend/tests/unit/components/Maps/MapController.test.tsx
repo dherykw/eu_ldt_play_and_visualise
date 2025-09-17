@@ -6,6 +6,7 @@ import { CustomError } from '../../../../src/services/api';
 import { LayerType } from '../../../../src/models/maps.model';
 import { mapLayerConfigToLayerProps } from '../../../../src/utils/mapUtils';
 import { MAP_MODES } from '../../../../src/config/config.const';
+import { MapLibreErrorMessage } from '../../../../src/components/Maps/maps.interfaces';
 
 const mockConfig = {
   apiBaseUrl: 'https://tests.tld',
@@ -242,10 +243,10 @@ describe('MapController', () => {
   });
 
   test('should handle map view errors and display an alert', async () => {
-    const mockError = {
-      type: 'mapView',
-      id: 'test-map-view-error',
-      error: new CustomError('Map view failed', 'MAP_VIEW_ERROR'),
+    const mockError: MapLibreErrorMessage = {
+      type: 'AJAXError',
+      domain: 'maps.example.com',
+      message: 'AJAXError: Not Found (maps.example.com)',
     };
     const onErrorsMock = jest.fn();
 
@@ -279,7 +280,7 @@ describe('MapController', () => {
 
     await waitFor(() => {
       expect(screen.getByRole('alert')).toHaveTextContent(
-        'Error mapView (test-map-view-error): Map view failed',
+        'AJAXError: Not Found (maps.example.com)',
       );
       expect(onErrorsMock).toHaveBeenCalledWith([]); // Map view errors are handled internally
     });

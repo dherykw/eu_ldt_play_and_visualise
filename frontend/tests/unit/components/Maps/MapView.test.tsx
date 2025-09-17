@@ -12,7 +12,11 @@ import {
 import { ReactNode, RefObject } from 'react';
 import type { Map as MaplibreMap } from 'maplibre-gl';
 import MapView from '../../../../src/components/Maps/MapView';
-import { LayerConfig, MapSource } from '../../../../src/components/Maps/maps.interfaces';
+import {
+  LayerConfig,
+  MapLibreErrorMessage,
+  MapSource,
+} from '../../../../src/components/Maps/maps.interfaces';
 import { mapLayerConfigToLayerProps } from '../../../../src/utils/mapUtils';
 import useMapCapture from '../../../../src/hooks/useMapCapture';
 
@@ -892,14 +896,10 @@ describe('MapView keyboard pan behavior', () => {
       throw new Error('onError prop was not captured by the mock Map component.');
     }
 
-    const expectedErrorObject = {
-      type: 'map',
-      error: {
-        name: 'Error',
-        message: 'Map loading failed',
-        code: 'map-load-error',
-      },
-      id: 'map-load-error',
+    const expectedErrorObject: MapLibreErrorMessage = {
+      type: 'UnknownError',
+      domain: null,
+      message: 'Map loading failed',
     };
 
     expect(mockOnMapError).toHaveBeenCalledWith(expectedErrorObject);

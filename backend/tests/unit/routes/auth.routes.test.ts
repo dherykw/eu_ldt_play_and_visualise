@@ -45,6 +45,7 @@ describe('authRoutes', () => {
 
     vi.stubEnv('FRONTEND_URL', 'http://localhost:3000');
     vi.stubEnv('COOKIE_DOMAIN', '');
+    vi.stubEnv('ENABLE_INSECURE_COOKIE', undefined);
   });
 
   afterEach(() => {
@@ -345,5 +346,54 @@ describe('authRoutes', () => {
     expect(authProvider.exchangeCodeForTokens).toHaveBeenCalledWith(
       'mock_code'
     );
+  });
+
+  test('GET /auth/callback sets insecure cookies when ENABLE_INSECURE_COOKIE is true', async () => {
+    vi.stubEnv('ENABLE_INSECURE_COOKIE', 'true');
+
+    const response = await server.inject({
+      method: 'GET',
+      url: '/auth/callback?code=mock_code',
+    });
+
+    expect(response.statusCode).toBe(302);
+    expect(response.headers.location).toBe('http://localhost:3000');
+    expect(response.headers['set-cookie']).toBeDefined();
+    expect(response.headers['set-cookie']).toContain(
+      `id_token=${MOCK_ID_TOKEN}; Path=/; HttpOnly; SameSite=Lax`
+    );
+    expect(response.headers['set-cookie']).toContain(
+      `access_token=${MOCK_ACCESS_TOKEN}; Path=/; HttpOnly; SameSite=Lax`
+    );
+    expect(response.headers['set-cookie']).toContain(
+      `refresh_token=${MOCK_REFRESH_TOKEN}; Path=/; HttpOnly; SameSite=Lax`
+    );
+    expect(authProvider.exchangeCodeForTokens).toHaveBeenCalledWith(
+      'mock_code'
+    );
+  });
+
+  test('POST /auth/refresh-token sets insecure cookies when ENABLE_INSECURE_COOKIE is true', async () => {
+    vi.stubEnv('ENABLE_INSECURE_COOKIE', 'true');
+
+    const response = await server.inject({
+      method: 'POST',
+      url: '/auth/refresh-token',
+      cookies: { refresh_token: 'old_refresh_token' },
+    });
+
+    expect(response.statusCode).toBe(200);
+    expect(response.json()).toEqual({ message: 'Token refreshed' });
+    expect(response.headers['set-cookie']).toBeDefined();
+    expect(response.headers['set-cookie']).toContain(
+      `access_token=${NEW_MOCK_ACCESS_TOKEN}; Path=/; HttpOnly; SameSite=Lax`
+    );
+    expect(response.headers['set-cookie']).toContain(
+      `refresh_token=${NEW_MOCK_REFRESH_TOKEN}; Path=/; HttpOnly; SameSite=Lax`
+    );
+    expect(response.headers['set-cookie']).toContain(
+      `id_token=${NEW_MOCK_ID_TOKEN}; Path=/; HttpOnly; SameSite=Lax`
+    );
+    expect(authProvider.refreshToken).toHaveBeenCalledWith('old_refresh_token');
   });
 });

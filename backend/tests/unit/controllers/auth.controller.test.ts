@@ -76,6 +76,7 @@ describe('Auth Controller', () => {
   });
   afterEach(() => {
     delete process.env.COOKIE_DOMAIN;
+    delete process.env.ENABLE_INSECURE_COOKIE;
   });
 
   describe('getUser', () => {
@@ -436,6 +437,106 @@ describe('Auth Controller', () => {
       const mockRoles = [Roles.USER];
 
       vi.stubEnv('COOKIE_DOMAIN', ''); // Set to empty string
+
+      mockRequest.query = { code: 'auth_code' };
+      vi.mocked(authProvider.exchangeCodeForTokens).mockResolvedValue(
+        mockTokens
+      );
+      vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+        userInfo: { sub: 'user123' },
+        roles: mockRoles,
+      });
+
+      await callback(mockRequest as FastifyRequest, mockReply as FastifyReply);
+
+      expect(mockReply.setCookie).toHaveBeenCalledWith('id_token', 'id_token', {
+        path: '/',
+        httpOnly: true,
+        secure: true,
+        sameSite: 'lax',
+      });
+      expect(mockReply.setCookie).toHaveBeenCalledWith(
+        'access_token',
+        'access_token',
+        {
+          path: '/',
+          httpOnly: true,
+          secure: true,
+          sameSite: 'lax',
+        }
+      );
+      expect(mockReply.setCookie).toHaveBeenCalledWith(
+        'refresh_token',
+        'refresh_token',
+        {
+          path: '/',
+          httpOnly: true,
+          secure: true,
+          sameSite: 'lax',
+        }
+      );
+      expect(mockReply.redirect).toHaveBeenCalledWith('http://localhost:3000');
+    });
+
+    test('should set insecure cookies when ENABLE_INSECURE_COOKIE is defined', async () => {
+      const mockTokens = {
+        accessToken: 'access_token',
+        refreshToken: 'refresh_token',
+        idToken: 'id_token',
+      };
+      const mockRoles = [Roles.USER];
+
+      vi.stubEnv('ENABLE_INSECURE_COOKIE', 'true');
+
+      mockRequest.query = { code: 'auth_code' };
+      vi.mocked(authProvider.exchangeCodeForTokens).mockResolvedValue(
+        mockTokens
+      );
+      vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+        userInfo: { sub: 'user123' },
+        roles: mockRoles,
+      });
+
+      await callback(mockRequest as FastifyRequest, mockReply as FastifyReply);
+
+      expect(mockReply.setCookie).toHaveBeenCalledWith('id_token', 'id_token', {
+        path: '/',
+        httpOnly: true,
+        secure: false,
+        sameSite: 'lax',
+      });
+      expect(mockReply.setCookie).toHaveBeenCalledWith(
+        'access_token',
+        'access_token',
+        {
+          path: '/',
+          httpOnly: true,
+          secure: false,
+          sameSite: 'lax',
+        }
+      );
+      expect(mockReply.setCookie).toHaveBeenCalledWith(
+        'refresh_token',
+        'refresh_token',
+        {
+          path: '/',
+          httpOnly: true,
+          secure: false,
+          sameSite: 'lax',
+        }
+      );
+      expect(mockReply.redirect).toHaveBeenCalledWith('http://localhost:3000');
+    });
+
+    test('should set secure cookies when ENABLE_INSECURE_COOKIE is not defined', async () => {
+      const mockTokens = {
+        accessToken: 'access_token',
+        refreshToken: 'refresh_token',
+        idToken: 'id_token',
+      };
+      const mockRoles = [Roles.USER];
+
+      delete process.env.ENABLE_INSECURE_COOKIE;
 
       mockRequest.query = { code: 'auth_code' };
       vi.mocked(authProvider.exchangeCodeForTokens).mockResolvedValue(

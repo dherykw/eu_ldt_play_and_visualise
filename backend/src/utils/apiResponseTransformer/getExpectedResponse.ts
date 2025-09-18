@@ -9,12 +9,18 @@ import { DataLayerDataType } from '../../types/dataLayer.types.js';
 import { extractGeoJsonProperties } from './extractGeoJsonProperties.js';
 import { fiwareNgsiV2ToGeoJson } from './fiwareNgsiV2ToGeoJson.js';
 import { ngsiLdToGeoJson } from './ngsiLdToGeoJson.js';
+import { getFeaturesBounds, BoundingBox } from './getFeaturesBounds.js';
 
 export type IGetExpectedResponse = (
   body: ArrayBuffer | null,
   headers: Record<string, string>,
   type: DataLayerDataType
-) => Promise<{ data: unknown; errors: string[]; features: string[] }>;
+) => Promise<{
+  data: unknown;
+  errors: string[];
+  features: string[];
+  bounds: BoundingBox | null;
+}>;
 
 const decodeResponseBody = (
   body: ArrayBuffer,
@@ -58,29 +64,44 @@ const handleBaseDataType = (
 
 const processGeoJson = (
   decodedBody: string
-): { data: unknown; properties: string[]; errors: string[] } => {
+): {
+  data: unknown;
+  properties: string[];
+  errors: string[];
+  bounds: BoundingBox | null;
+} => {
   const errors: string[] = [];
   const properties: string[] = [];
   let data: unknown = null;
+  let bounds: BoundingBox | null = null;
   try {
     data = JSON.parse(decodedBody);
     const extractionResult = extractGeoJsonProperties(data as any);
     properties.push(...extractionResult.properties);
     errors.push(...extractionResult.errors);
+    if (data && (data as any).features) {
+      bounds = getFeaturesBounds((data as any).features);
+    }
   } catch (e: any) {
     errors.push(
       `Failed to parse GeoJson or extract features: ${e.message}. Specific type: ${SPECIFIC_TYPES.GEO_JSON}.`
     );
   }
-  return { data, properties, errors };
+  return { data, properties, errors, bounds };
 };
 
 const processFiwareNgsiV2 = (
   decodedBody: string
-): { data: unknown; features: string[]; errors: string[] } => {
+): {
+  data: unknown;
+  features: string[];
+  errors: string[];
+  bounds: BoundingBox | null;
+} => {
   const errors: string[] = [];
   const features: string[] = [];
   let data: unknown = null;
+  let bounds: BoundingBox | null = null;
   try {
     const transformationResult = fiwareNgsiV2ToGeoJson(JSON.parse(decodedBody));
     if (transformationResult.data) {
@@ -90,6 +111,12 @@ const processFiwareNgsiV2 = (
       );
       features.push(...extractionResult.properties);
       errors.push(...extractionResult.errors);
+      if (
+        transformationResult.data &&
+        (transformationResult.data as any).features
+      ) {
+        bounds = getFeaturesBounds((transformationResult.data as any).features);
+      }
     }
     errors.push(...transformationResult.errors);
   } catch (e: any) {
@@ -97,15 +124,21 @@ const processFiwareNgsiV2 = (
       `Failed to transform FiwareNgsiV2 to GeoJson or extract features: ${e.message}. Specific type: ${SPECIFIC_TYPES.FIWARE_NGSI_V2}.`
     );
   }
-  return { data, features, errors };
+  return { data, features, errors, bounds };
 };
 
 const processNgsiLd = (
   decodedBody: string
-): { data: unknown; features: string[]; errors: string[] } => {
+): {
+  data: unknown;
+  features: string[];
+  errors: string[];
+  bounds: BoundingBox | null;
+} => {
   const errors: string[] = [];
   const features: string[] = [];
   let data: unknown = null;
+  let bounds: BoundingBox | null = null;
   try {
     const transformationResult = ngsiLdToGeoJson(JSON.parse(decodedBody));
     if (transformationResult.data) {
@@ -115,6 +148,12 @@ const processNgsiLd = (
       );
       features.push(...extractionResult.properties);
       errors.push(...extractionResult.errors);
+      if (
+        transformationResult.data &&
+        (transformationResult.data as any).features
+      ) {
+        bounds = getFeaturesBounds((transformationResult.data as any).features);
+      }
     }
     errors.push(...transformationResult.errors);
   } catch (e: any) {
@@ -122,7 +161,7 @@ const processNgsiLd = (
       `Failed to transform NgsiLd to GeoJson or extract features: ${e.message}. Specific type: ${SPECIFIC_TYPES.NGSI_LD}.`
     );
   }
-  return { data, features, errors };
+  return { data, features, errors, bounds };
 };
 
 const handleGeoDataType = (
@@ -131,10 +170,16 @@ const handleGeoDataType = (
     | typeof SPECIFIC_TYPES.GEO_JSON
     | typeof SPECIFIC_TYPES.FIWARE_NGSI_V2
     | typeof SPECIFIC_TYPES.NGSI_LD
-): { data: unknown; features: string[]; errors: string[] } => {
+): {
+  data: unknown;
+  features: string[];
+  errors: string[];
+  bounds: BoundingBox | null;
+} => {
   let data: unknown = null;
   const errors: string[] = [];
   const features: string[] = [];
+  let bounds: BoundingBox | null = null;
 
   switch (specificType) {
     case SPECIFIC_TYPES.GEO_JSON: {
@@ -142,6 +187,7 @@ const handleGeoDataType = (
       data = result.data;
       features.push(...result.properties);
       errors.push(...result.errors);
+      bounds = result.bounds;
       break;
     }
     case SPECIFIC_TYPES.FIWARE_NGSI_V2: {
@@ -149,6 +195,7 @@ const handleGeoDataType = (
       data = result.data;
       features.push(...result.features);
       errors.push(...result.errors);
+      bounds = result.bounds;
       break;
     }
     case SPECIFIC_TYPES.NGSI_LD: {
@@ -156,6 +203,7 @@ const handleGeoDataType = (
       data = result.data;
       features.push(...result.features);
       errors.push(...result.errors);
+      bounds = result.bounds;
       break;
     }
     default: {
@@ -164,7 +212,7 @@ const handleGeoDataType = (
       );
     }
   }
-  return { data, features, errors };
+  return { data, features, errors, bounds };
 };
 
 export const getExpectedResponse: IGetExpectedResponse = async (
@@ -175,12 +223,13 @@ export const getExpectedResponse: IGetExpectedResponse = async (
   let data: unknown = null;
   const errors: string[] = [];
   const features: string[] = [];
+  let bounds: BoundingBox | null = null;
 
   if (!body) {
     errors.push(
       'Received null body from API response. Cannot proceed with analysis.'
     );
-    return { data: null, errors, features: [] };
+    return { data: null, errors, features: [], bounds: null };
   }
 
   const rawApiResponse: RawApiResponse = { body, headers };
@@ -188,14 +237,14 @@ export const getExpectedResponse: IGetExpectedResponse = async (
 
   if (!analysisResult.success) {
     errors.push(`Failed to analyze API response type.`);
-    return { data: null, errors, features: [] };
+    return { data: null, errors, features: [], bounds: null };
   }
 
   const { specificType, genericType } = analysisResult.value;
 
   if (genericType === 'NONE') {
     errors.push('Failed to determine generic type from API response.');
-    return { data: null, errors, features: [] };
+    return { data: null, errors, features: [], bounds: null };
   }
 
   const { decodedBody, errors: decodeErrors } = decodeResponseBody(
@@ -204,11 +253,11 @@ export const getExpectedResponse: IGetExpectedResponse = async (
   );
   if (decodeErrors.length > 0) {
     errors.push(...decodeErrors);
-    return { data: null, errors, features: [] };
+    return { data: null, errors, features: [], bounds: null };
   }
   if (decodedBody === null) {
     errors.push('Decoded body is null, cannot proceed.');
-    return { data: null, errors, features: [] };
+    return { data: null, errors, features: [], bounds: null };
   }
 
   if (type === DataLayerDataType.BASE) {
@@ -216,7 +265,7 @@ export const getExpectedResponse: IGetExpectedResponse = async (
       errors.push(
         `Unsupported data type for BASE layer: ${specificType}. Expected ${SPECIFIC_TYPES.MAP_STYLE}.`
       );
-      return { data: null, errors, features: [] };
+      return { data: null, errors, features: [], bounds: null };
     }
     const { data: baseData, errors: baseErrors } = handleBaseDataType(
       decodedBody as string,
@@ -233,19 +282,21 @@ export const getExpectedResponse: IGetExpectedResponse = async (
       errors.push(
         `Unsupported geospatial format received: ${specificType}. Expected ${SPECIFIC_TYPES.GEO_JSON}, ${SPECIFIC_TYPES.FIWARE_NGSI_V2}, or ${SPECIFIC_TYPES.NGSI_LD}.`
       );
-      return { data: null, errors, features: [] };
+      return { data: null, errors, features: [], bounds: null };
     }
     const {
       data: geoData,
       features: geoFeatures,
       errors: geoErrors,
+      bounds: geoBounds,
     } = handleGeoDataType(decodedBody as string, specificType);
     data = geoData;
     features.push(...geoFeatures);
     errors.push(...geoErrors);
+    bounds = geoBounds;
   } else {
     errors.push(`Unsupported DataLayerDataType: ${type}.`);
   }
 
-  return { data, errors, features };
+  return { data, errors, features, bounds };
 };

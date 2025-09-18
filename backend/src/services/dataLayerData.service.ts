@@ -6,6 +6,7 @@ import { SecurityType } from '../types/dataSource.types.js';
 import { DataLayerDataType } from '../types/dataLayer.types.js';
 import { BaseAuthProvider } from '../providers/auth-base.provider.js';
 import { getExpectedResponse } from '../utils/apiResponseTransformer/getExpectedResponse.js';
+import { BoundingBox } from '../utils/apiResponseTransformer/getFeaturesBounds.js';
 
 export interface DataLayerWithAssociations extends DataLayer {
   datasource: DataSource & {
@@ -222,6 +223,7 @@ export const fetchDataLayerData = async (
   data: unknown;
   properties: string[];
   errors: string[];
+  bounds: BoundingBox | null;
 }> => {
   const {
     getDataFromDB: getDataFromDBImpl,
@@ -230,7 +232,8 @@ export const fetchDataLayerData = async (
   } = dependencies;
   const allErrors: string[] = [];
   let data: unknown = null;
-  const features: string[] = [];
+  const properties: string[] = [];
+  let bounds: BoundingBox | null = null;
 
   try {
     const { dataLayer: dataLayerWithConfigs, error: dbError } =
@@ -238,13 +241,13 @@ export const fetchDataLayerData = async (
 
     if (dbError) {
       allErrors.push(dbError.message);
-      return { data: null, properties: [], errors: allErrors };
+      return { data: null, properties: [], errors: allErrors, bounds: null };
     }
 
     if (!dataLayerWithConfigs?.datasource) {
       const errorMessage = `DataLayer with ID ${dataLayerId} has no associated DataSource.`;
       allErrors.push(errorMessage);
-      return { data: null, properties: [], errors: allErrors };
+      return { data: null, properties: [], errors: allErrors, bounds: null };
     }
 
     const { headers: authHeaders, errors: authErrors } =
@@ -270,10 +273,11 @@ export const fetchDataLayerData = async (
         data: resData,
         errors: resErrors,
         features: resFeatures,
+        bounds: resBounds,
       } = await getExpectedResponse(apiBody, apiHeaders, type);
       allErrors.push(...resErrors);
-      features.push(...resFeatures);
-
+      properties.push(...resFeatures);
+      bounds = resBounds;
       data = resData;
     }
   } catch (error: any) {
@@ -281,5 +285,5 @@ export const fetchDataLayerData = async (
     allErrors.push(errorMessage);
   }
 
-  return { data, properties: features, errors: allErrors };
+  return { data, properties, errors: allErrors, bounds };
 };

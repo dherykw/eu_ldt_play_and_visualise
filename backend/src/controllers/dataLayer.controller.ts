@@ -322,7 +322,7 @@ export const getDataLayerData = async (
       return undefined;
     }
     // Existing REST logic
-    const { data, properties, errors } = await fetchDataLayerData(
+    const { data, properties, errors, bounds } = await fetchDataLayerData(
       dataLayerId,
       cookieHeader,
       {
@@ -335,7 +335,7 @@ export const getDataLayerData = async (
 
     res
       .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
-      .send({ data, properties, errors });
+      .send({ data, properties, errors, bounds });
     return undefined;
   } catch (error: any) {
     const errorMessage =

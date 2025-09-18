@@ -43,7 +43,7 @@ Feature: [P&V-VIZ01] Select map to display
       | mapName        |
       | MAP_admin_priv |
     When I click Open on "MAP_admin_pub" map
-    And I click "Setup" button
+    And I click "Map Settings" button
     Then Map is displayed in view mode
 
   @TC12827 @tech
@@ -60,7 +60,7 @@ Feature: [P&V-VIZ01] Select map to display
     Given I am logged in as technician
     And I navigate to "Maps"
     And I click Open on "MAP_admin_pub" map
-    And I click "Setup" button
+    And I click "Map Settings" button
     And visibility icon display show value for "VIS_Pinkie" layer
     When I click visibility on "VIS_Pinkie" layer
     Then the map visualization should have changed
@@ -85,12 +85,49 @@ Feature: [P&V-VIZ01] Select map to display
     Given I am logged in as technician
     And I navigate to "Maps"
     And I click Open on "MAP_admin_pub" map
-    And I click "Setup" button
+    And I click "Map Settings" button
     And visibility icon display hidden value for "VIS_Pinkie" layer
     When I click visibility on "VIS_Pinkie" layer
     Then the map visualization should have changed
     And visibility icon display show value for "VIS_Pinkie" layer
 
 
+  @TC12830 @tech
+  Scenario: P&V-VIZ02-FTC01 - The system successfully displays the map in 2D when the option is enabled.
+    Given I am logged in as technician
+    And I navigate to "Maps"
+    When I click Open on "MAP_admin_pub" map
+    Then I see button "2D View" is enabled in maps actions
+    And I see button "Compare" is enabled in maps actions
+    When I click "2D View" button
+    Then I can see "2D View" menu item
+    And I can see "3D View" menu item
+    And I can see "1st Person View" menu item
+
+
+  @TC12899 @tech @axe
+  Scenario: P&V-VIZ02-FTC03 - The system displays an error when the map cannot be displayed in 2D due to the data being incomplete or invalid.
+    Given I am logged in as technician
+    And I navigate to "Maps"
+    And requests for "tiles.openfreemap.org/planet" are blocked
+    When I click Open on "MAP_admin_pub" map
+    Then map error message "AJAXError" appear
+
+  @TC12899 @tech @axe
+  Scenario: P&V-VIZ10-FTC01 - The system successfully enables the side-by-side mode from the maps’ representation menu.
+    Given I am logged in as technician
+    And I navigate to "Maps"
+    And I click Open on "MAP_tech_pub" map
+    When I click "Compare" button
+    Then I see button "2D View" is enabled in maps actions
+    And I see button "Compare" is disabled in maps actions
+    Then I should see maps in compare view
+    And maps should be same
+    When I click on "Layers" in left map
+    And I hide 1 layer
+    Then maps should not be same
+    When I click on "Layers" in right map
+    And I hide 1 layer
+    Then maps should be same
 
 

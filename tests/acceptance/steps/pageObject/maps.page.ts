@@ -1,6 +1,7 @@
 import {Locator, Page, expect} from "@playwright/test";
 import {CommonPage} from "./common.page";
-import {draggingItems} from "../../support/commonFunctions";
+import {compareImages, draggingItems} from "../../support/commonFunctions";
+
 
 export class MapsPage extends CommonPage {
     private dataLayerForm: Locator;
@@ -11,6 +12,7 @@ export class MapsPage extends CommonPage {
     private moreButtonInMap: (name: string) => Locator;
     private addLayerToMapButton: Locator;
     private mapItemsListLayersLocator: Locator;
+    public mapActionButtons: (name: string) => Locator;
     private visibilityButton: (name: string) => Locator;
     private mapsFormItems: Locator;
     private initialMapScreenshot: Buffer | null = null;
@@ -29,7 +31,7 @@ export class MapsPage extends CommonPage {
         this.mapsFormItems = this.page.getByTestId('maps-form-item')
         this.layoutColorPickerLocator = this.page.getByTestId('configuration.color-color-selector')
         this.visibilityButton = (name: string) => this.mapsFormItems.filter({hasText: name}).getByTestId('maps-form-list-item-visibility');
-
+        this.mapActionButtons = (name: string) => this.page.getByTestId('map-actions-buttons').getByRole('button', {name})
     }
 
     // maps-form-list-item-visibility
@@ -243,5 +245,20 @@ export class MapsPage extends CommonPage {
         } else {
             await expect(visibilityButton.getByTestId('visibility-off')).toBeVisible()
         }
+    }
+
+    async compareMapsAreSame(isNotSame: boolean) {
+        await this.page.waitForTimeout(2000);
+        await expect(this.page.getByTestId('map-view-container')).toHaveCount(2)
+
+        const leftMap = await this.page.getByTestId('map-view-container').nth(0).screenshot();
+        const rightMap = await this.page.getByTestId('map-view-container').nth(1).screenshot();
+
+        await compareImages(leftMap, rightMap, !isNotSame)
+    }
+
+    async compareClickButton(buttonName: string, leftOrRight: string) {
+        const buttonsLocator = this.page.getByTestId('map-toolbar-side-by-side').nth(leftOrRight === 'right' ? 1 : 0)
+        await buttonsLocator.getByRole('button', {name: buttonName}).click()
     }
 }

@@ -16,6 +16,7 @@ interface MapsFormToolbarProps {
   readonly isReadOnly: boolean;
   readonly handleSetMapMode: (mode: string) => void;
   readonly currentMapMode: string;
+  readonly hasLayers: boolean;
 }
 
 function MapsFormToolbar({
@@ -28,6 +29,7 @@ function MapsFormToolbar({
   isReadOnly,
   handleSetMapMode,
   currentMapMode,
+  hasLayers,
 }: MapsFormToolbarProps): React.ReactElement {
   const { t } = useTranslation();
   const TRANSLATION_PREFIX = 'domains.maps';
@@ -48,31 +50,31 @@ function MapsFormToolbar({
         </Button>
       )}
       <Box sx={{ display: 'flex', justifyContent: 'flex-end', flex: 1 }}>
-        <MapButtons handleSetMapMode={handleSetMapMode} currentMapMode={currentMapMode} />
-        {currentMapMode !== MAP_MODES.COMPARE && (
-          <>
-            <Box
-              sx={{
-                width: '3px',
-                backgroundColor: '#C4C9CF',
-                marginRight: '16px',
-                marginLeft: '8px',
-              }}
-            />
-            <FormButtons
-              onCancel={onCancel}
-              isLoading={actualIsSubmitting}
-              isSubmitDisabled={isSubmitDisabled}
-              isReadOnly={isReadOnly}
-              onShowCancel={onShowCancel}
-              buttonSx={{
-                minHeight: '40px !important',
-                maxHeight: '40px !important',
-                padding: '0px 18px !important',
-              }}
-            />
-          </>
-        )}
+        <MapButtons
+          handleSetMapMode={handleSetMapMode}
+          currentMapMode={currentMapMode}
+          hasLayers={hasLayers}
+        />
+        <Box
+          sx={{
+            width: '3px',
+            backgroundColor: '#C4C9CF',
+            marginRight: '16px',
+            marginLeft: '8px',
+          }}
+        />
+        <FormButtons
+          onCancel={onCancel}
+          isLoading={actualIsSubmitting}
+          isSubmitDisabled={isSubmitDisabled}
+          isReadOnly={isReadOnly}
+          onShowCancel={onShowCancel}
+          buttonSx={{
+            minHeight: '40px !important',
+            maxHeight: '40px !important',
+            padding: '0px 18px !important',
+          }}
+        />
       </Box>
     </Box>
   );

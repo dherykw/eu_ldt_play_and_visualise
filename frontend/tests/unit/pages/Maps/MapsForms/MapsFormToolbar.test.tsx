@@ -31,6 +31,7 @@ describe('MapsFormToolbar', () => {
         onShowCancel={defaultProps.onShowCancel}
         handleSetMapMode={defaultProps.handleSetMapMode}
         currentMapMode={defaultProps.currentMapMode}
+        hasLayers
       />,
     );
     expect(
@@ -50,6 +51,7 @@ describe('MapsFormToolbar', () => {
         onShowCancel={defaultProps.onShowCancel}
         handleSetMapMode={defaultProps.handleSetMapMode}
         currentMapMode={MAP_MODES.COMPARE}
+        hasLayers
       />,
     );
     expect(
@@ -69,6 +71,7 @@ describe('MapsFormToolbar', () => {
         onShowCancel={defaultProps.onShowCancel}
         handleSetMapMode={defaultProps.handleSetMapMode}
         currentMapMode={defaultProps.currentMapMode}
+        hasLayers
       />,
     );
     expect(
@@ -88,6 +91,7 @@ describe('MapsFormToolbar', () => {
         isReadOnly={defaultProps.isReadOnly}
         handleSetMapMode={defaultProps.handleSetMapMode}
         currentMapMode={defaultProps.currentMapMode}
+        hasLayers
       />,
     );
     fireEvent.click(screen.getByRole('button', { name: 'domains.maps.buttons.mapSettings' }));
@@ -106,6 +110,7 @@ describe('MapsFormToolbar', () => {
         isReadOnly={defaultProps.isReadOnly}
         handleSetMapMode={defaultProps.handleSetMapMode}
         currentMapMode={defaultProps.currentMapMode}
+        hasLayers
       />,
     );
     fireEvent.click(screen.getByRole('button', { name: 'common.cancel' }));
@@ -124,6 +129,7 @@ describe('MapsFormToolbar', () => {
         isReadOnly
         handleSetMapMode={defaultProps.handleSetMapMode}
         currentMapMode={defaultProps.currentMapMode}
+        hasLayers
       />,
     );
     fireEvent.click(screen.getByRole('button', { name: 'common.close' }));
@@ -142,6 +148,7 @@ describe('MapsFormToolbar', () => {
         isReadOnly={defaultProps.isReadOnly}
         handleSetMapMode={defaultProps.handleSetMapMode}
         currentMapMode={defaultProps.currentMapMode}
+        hasLayers
       />,
     );
     expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
@@ -157,6 +164,7 @@ describe('MapsFormToolbar', () => {
         isReadOnly={defaultProps.isReadOnly}
         handleSetMapMode={defaultProps.handleSetMapMode}
         currentMapMode={defaultProps.currentMapMode}
+        hasLayers
       />,
     );
     expect(screen.getByRole('button', { name: 'common.saving' })).toBeInTheDocument();
@@ -174,6 +182,7 @@ describe('MapsFormToolbar', () => {
         isReadOnly={defaultProps.isReadOnly}
         handleSetMapMode={defaultProps.handleSetMapMode}
         currentMapMode={defaultProps.currentMapMode}
+        hasLayers
       />,
     );
     expect(screen.getByRole('button', { name: 'common.save' })).not.toBeDisabled();
@@ -189,6 +198,7 @@ describe('MapsFormToolbar', () => {
         isReadOnly={defaultProps.isReadOnly}
         handleSetMapMode={defaultProps.handleSetMapMode}
         currentMapMode={defaultProps.currentMapMode}
+        hasLayers
       />,
     );
     expect(screen.getByRole('button', { name: 'common.save' })).toBeDisabled();
@@ -206,6 +216,7 @@ describe('MapsFormToolbar', () => {
         isReadOnly={defaultProps.isReadOnly}
         handleSetMapMode={defaultProps.handleSetMapMode}
         currentMapMode={defaultProps.currentMapMode}
+        hasLayers
       />,
     );
     expect(
@@ -213,7 +224,7 @@ describe('MapsFormToolbar', () => {
     ).toHaveTextContent('domains.maps.buttons.mapSettings');
   });
 
-  it('should hide Cancel and Save buttons on compare mode', () => {
+  it('should show Cancel and Save buttons on compare mode', () => {
     render(
       <MapsFormToolbar
         isSidebarOpen={false}
@@ -225,9 +236,10 @@ describe('MapsFormToolbar', () => {
         isReadOnly={defaultProps.isReadOnly}
         handleSetMapMode={defaultProps.handleSetMapMode}
         currentMapMode={MAP_MODES.COMPARE}
+        hasLayers
       />,
     );
-    expect(screen.queryAllByRole('button', { name: 'common.save' })).toHaveLength(0);
-    expect(screen.queryAllByRole('button', { name: 'common.cancel' })).toHaveLength(0);
+    expect(screen.queryAllByRole('button', { name: 'common.save' })).toHaveLength(1);
+    expect(screen.queryAllByRole('button', { name: 'common.cancel' })).toHaveLength(1);
   });
 });

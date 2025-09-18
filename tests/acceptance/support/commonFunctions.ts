@@ -1,9 +1,11 @@
-import {Page, Locator} from "@playwright/test";
+import {Page, Locator, expect} from "@playwright/test";
 import * as fs from "fs";
 import {fileURLToPath} from "url";
 import {dirname} from "path";
 // @ts-ignore
 import RandExp from "randexp";
+import pixelmatch from 'pixelmatch';
+import { PNG } from 'pngjs';
 
 // @ts-ignore
 const __filename = fileURLToPath(import.meta.url);
@@ -107,7 +109,7 @@ function generateStringFromRegex(regex: RegExp): string {
 }
 
 export function createRegexString(obj: any) {
-    const updatedObj = { ...obj };
+    const updatedObj = {...obj};
 
     Object.entries(obj).forEach(([key, value]) => {
         if (typeof value === 'string' && value.startsWith('REGEX-')) {
@@ -137,4 +139,35 @@ export async function draggingItems({page, fromLocator, toLocator}: {
     await page.mouse.up();
     await page.waitForTimeout(2000)
     await page.waitForLoadState('networkidle');
+}
+
+export async function compareImages(image1: any, image2: any, isSame?: boolean) {
+    const img1 = PNG.sync.read(image1);
+    const img2 = PNG.sync.read(image2);
+    const {width, height} = img1;
+    const diff = new PNG({width, height});
+
+    const pixelDiff = pixelmatch(img1.data, img2.data, diff.data, width, height, {
+        threshold: 0.1, // 0-1, lower = more sensitive
+        includeAA: false, // Ignore anti-aliasing differences
+        alpha: 0.1, // Opacity of original image in diff output
+        aaColor: [255, 255, 0], // Color of anti-aliased pixels in diff output
+        diffColor: [255, 0, 255], // Color of different pixels in diff output
+        diffColorAlt: null, // Alternative color to use for different pixels
+    });
+
+    console.log(`Pixel difference count: ${pixelDiff}`);
+    const tolerancePixels = Math.floor((width * height) * 0.001); // 0.1% tolerance
+    if (isSame) {
+        expect(pixelDiff).toBeLessThanOrEqual(tolerancePixels);
+    } else {
+        expect(pixelDiff).toBeGreaterThan(tolerancePixels);
+    }
+
+    // Optional: Save diff image for debugging
+    if (pixelDiff > 0 && process.env.DEBUG) {
+        const diffBuffer = PNG.sync.write(diff);
+        const diffFilename = `diff-${Date.now()}.png`;
+        fs.writeFileSync(diffFilename, diffBuffer);
+    }
 }

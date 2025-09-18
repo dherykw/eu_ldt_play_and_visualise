@@ -224,7 +224,7 @@ describe('MapsFormToolbar', () => {
     ).toHaveTextContent('domains.maps.buttons.mapSettings');
   });
 
-  it('should hide Cancel and Save buttons on compare mode', () => {
+  it('should show Cancel and Save buttons on compare mode', () => {
     render(
       <MapsFormToolbar
         isSidebarOpen={false}
@@ -239,7 +239,7 @@ describe('MapsFormToolbar', () => {
         hasLayers
       />,
     );
-    expect(screen.queryAllByRole('button', { name: 'common.save' })).toHaveLength(0);
-    expect(screen.queryAllByRole('button', { name: 'common.cancel' })).toHaveLength(0);
+    expect(screen.queryAllByRole('button', { name: 'common.save' })).toHaveLength(1);
+    expect(screen.queryAllByRole('button', { name: 'common.cancel' })).toHaveLength(1);
   });
 });

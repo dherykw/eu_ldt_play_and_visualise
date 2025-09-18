@@ -55,30 +55,26 @@ function MapsFormToolbar({
           currentMapMode={currentMapMode}
           hasLayers={hasLayers}
         />
-        {currentMapMode !== MAP_MODES.COMPARE && (
-          <>
-            <Box
-              sx={{
-                width: '3px',
-                backgroundColor: '#C4C9CF',
-                marginRight: '16px',
-                marginLeft: '8px',
-              }}
-            />
-            <FormButtons
-              onCancel={onCancel}
-              isLoading={actualIsSubmitting}
-              isSubmitDisabled={isSubmitDisabled}
-              isReadOnly={isReadOnly}
-              onShowCancel={onShowCancel}
-              buttonSx={{
-                minHeight: '40px !important',
-                maxHeight: '40px !important',
-                padding: '0px 18px !important',
-              }}
-            />
-          </>
-        )}
+        <Box
+          sx={{
+            width: '3px',
+            backgroundColor: '#C4C9CF',
+            marginRight: '16px',
+            marginLeft: '8px',
+          }}
+        />
+        <FormButtons
+          onCancel={onCancel}
+          isLoading={actualIsSubmitting}
+          isSubmitDisabled={isSubmitDisabled}
+          isReadOnly={isReadOnly}
+          onShowCancel={onShowCancel}
+          buttonSx={{
+            minHeight: '40px !important',
+            maxHeight: '40px !important',
+            padding: '0px 18px !important',
+          }}
+        />
       </Box>
     </Box>
   );

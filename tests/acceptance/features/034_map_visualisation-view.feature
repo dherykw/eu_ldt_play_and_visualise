@@ -97,8 +97,13 @@ Feature: [P&V-VIZ01] Select map to display
     Given I am logged in as technician
     And I navigate to "Maps"
     When I click Open on "MAP_admin_pub" map
-    Then I see button "2D View" is disabled in maps actions
+    Then I see button "2D View" is enabled in maps actions
     And I see button "Compare" is enabled in maps actions
+    When I click "2D View" button
+    Then I can see "2D View" menu item
+    And I can see "3D View" menu item
+    And I can see "1st Person View" menu item
+
 
   @TC12899 @tech @axe
   Scenario: P&V-VIZ02-FTC03 - The system displays an error when the map cannot be displayed in 2D due to the data being incomplete or invalid.

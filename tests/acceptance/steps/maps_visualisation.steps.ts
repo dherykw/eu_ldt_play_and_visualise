@@ -93,9 +93,13 @@ When(/^visibility icon display (hidden|show) value for "([^"]*)" layer$/, async 
 Then(/^I should see maps in compare view$/, async ({}) => {
 
 });
-Then('maps should( not) be same', async ({$step}) => {
+Then('maps should( not) be same', async ({$step, browser}) => {
+    //Visual verification for Firefox is only available in local machine, else there are issues with WebGL and generating maps
+    if (browser.browserType().name() === 'firefox') {
+        console.log('Skipping visual check for Firefox browser');
+        return;
+    }
     await mapsPage.compareMapsAreSame($step.title.includes(" not"))
-
 });
 When(/^I click on "([^"]*)" in (left|right) map$/, async ({}, buttonName: string, leftOrRight: string) => {
     await mapsPage.compareClickButton(buttonName, leftOrRight)
@@ -108,4 +112,7 @@ When(/^I hide (\d+) layer$/, async ({page}, layerRow: number) => {
 
 Then(/^I see button "([^"]*)" is (disabled|enabled) in maps actions$/, async ({}, buttonName: string, isDiabled: string) => {
     await mapsPage.buttonIsDisabled(mapsPage.mapActionButtons(buttonName), isDiabled === 'disabled')
+});
+Then(/^I can see "([^"]*)" menu item$/, async ({}, menuItemName: string) => {
+    await mapsPage.checkMenuItemIsVisible(menuItemName);
 });

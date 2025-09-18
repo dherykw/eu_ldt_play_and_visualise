@@ -186,10 +186,18 @@ export class CommonPage {
     }
 
     async buttonIsDisabled(buttonLocator: Locator, isDisabled: boolean) {
-        if(isDisabled){
+        if (isDisabled) {
             await expect(buttonLocator).toBeDisabled()
-        }else {
+        } else {
             await expect(buttonLocator).toBeEnabled()
+        }
+    }
+
+    async checkMenuItemIsVisible(name: string, isVisible: boolean = true) {
+        if (isVisible) {
+            await expect(this.page.getByRole("menuitem", {name})).toBeVisible()
+        } else {
+            await expect(this.page.getByRole("menuitem", {name})).not.toBeVisible()
         }
     }
 }

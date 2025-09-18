@@ -149,6 +149,7 @@ function MapButtons({ handleSetMapMode, currentMapMode }: MapButtonsProps) {
       </Button>
 
       <Menu
+        data-testid="maps-view-mode-menu"
         anchorEl={anchorEl}
         open={open}
         onClose={handleMenuClose}

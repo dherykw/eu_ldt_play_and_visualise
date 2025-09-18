@@ -1,6 +1,8 @@
 import ClearIcon from '@mui/icons-material/Clear';
 import InfoOutlineIcon from '@mui/icons-material/InfoOutline';
-import { Box, IconButton, Typography } from '@mui/material';
+import { Box, IconButton, Tooltip, Typography, useMediaQuery } from '@mui/material';
+import { GridColDef } from '@mui/x-data-grid';
+import React from 'react';
 import { useTranslation } from 'react-i18next';
 import ViewProperties from '../ViewProperties/ViewProperties';
 
@@ -8,37 +10,72 @@ interface DetailsPanelProps {
   readonly properties: Record<string, unknown>;
   readonly onClose: () => void;
 }
+
 function DetailsPanel({ properties, onClose }: DetailsPanelProps): React.ReactElement {
   const { t } = useTranslation();
   const TRANSLATION_PREFIX = 'domains.maps';
+  const isMobile = useMediaQuery('(pointer: coarse)');
 
-  const propertyRows = Object.entries(properties).map(([key, value], index) => {
-    let safeValue: string | number | null | undefined;
-    if (value === null || value === undefined) {
-      safeValue = value;
-    } else if (typeof value === 'string' || typeof value === 'number') {
-      safeValue = value;
+  const renderWithTooltip = (value: unknown) => {
+    if (value === null || value === undefined) return '';
+
+    let stringValue: string;
+    if (typeof value === 'string' || typeof value === 'number') {
+      stringValue = String(value);
     } else {
-      safeValue = JSON.stringify(value);
+      stringValue = JSON.stringify(value);
     }
-    return {
-      id: index + 1,
-      property: key,
-      value: safeValue,
-    };
-  });
-  const propertyColumns = [
+
+    return (
+      <Tooltip
+        title={stringValue}
+        disableHoverListener={isMobile}
+        enterTouchDelay={0}
+        leaveTouchDelay={3000}
+      >
+        <Typography
+          noWrap
+          variant="body2"
+          sx={{
+            maxWidth: '100%',
+            textOverflow: 'ellipsis',
+            overflow: 'hidden',
+          }}
+        >
+          {stringValue}
+        </Typography>
+      </Tooltip>
+    );
+  };
+
+  const convertValueToPropertyType = (value: unknown): string | number | null | undefined => {
+    if (value === null || value === undefined) {
+      return value;
+    }
+    if (typeof value === 'string' || typeof value === 'number') {
+      return value;
+    }
+    return JSON.stringify(value);
+  };
+
+  const propertyRows = Object.entries(properties).map(([key, value], index) => ({
+    id: index + 1,
+    property: key,
+    value: convertValueToPropertyType(value),
+  }));
+
+  const propertyColumns: GridColDef[] = [
     {
       field: 'property',
       headerName: t(`${TRANSLATION_PREFIX}.mapDetails.key`),
-      width: 150,
       flex: 1,
+      renderCell: (params) => renderWithTooltip(params.value),
     },
     {
       field: 'value',
       headerName: t(`${TRANSLATION_PREFIX}.mapDetails.value`),
-      width: 200,
       flex: 2,
+      renderCell: (params) => renderWithTooltip(params.value),
     },
   ];
 
@@ -52,6 +89,8 @@ function DetailsPanel({ properties, onClose }: DetailsPanelProps): React.ReactEl
         padding: '16px',
         marginRight: '8px',
         marginLeft: '8px',
+        display: 'flex',
+        flexDirection: 'column',
       }}
     >
       <Box sx={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
@@ -74,4 +113,5 @@ function DetailsPanel({ properties, onClose }: DetailsPanelProps): React.ReactEl
     </Box>
   );
 }
+
 export default DetailsPanel;

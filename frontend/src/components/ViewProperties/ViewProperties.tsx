@@ -20,16 +20,14 @@ function ViewProperties({ rows, columns }: ViewPropertiesProps) {
   }));
 
   return (
-    <div>
-      <PVDataGrid
-        rows={rows}
-        columns={customAlignedColumns}
-        pageSize={8}
-        checkboxSelection={false}
-        disableRowSelectionOnClick
-        height={570}
-      />
-    </div>
+    <PVDataGrid
+      rows={rows}
+      columns={customAlignedColumns}
+      pageSize={5}
+      checkboxSelection={false}
+      disableRowSelectionOnClick
+      height={371}
+    />
   );
 }
 

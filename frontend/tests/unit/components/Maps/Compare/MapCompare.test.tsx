@@ -61,6 +61,7 @@ describe('MapCompare', () => {
       mapStyleData: undefined,
       maxPitch: undefined,
       onFeatureClick: undefined,
+      onLayersChange: expect.any(Function),
     };
 
     expect(MockedMapCompareOne.mock.calls[0][0]).toEqual(expectedProps);
@@ -72,6 +73,7 @@ describe('MapCompare', () => {
       mapStyleData: { version: 8 as const, sources: {}, layers: [] },
       maxPitch: 60,
       onFeatureClick: jest.fn(),
+      onLayersChange: expect.any(Function),
     };
 
     render(

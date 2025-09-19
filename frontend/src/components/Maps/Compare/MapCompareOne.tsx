@@ -23,9 +23,9 @@ interface MapCompareOneProps {
   readonly style: CSSProperties;
   readonly maxPitch?: number;
   readonly onMapError: (error: MapLibreErrorMessage) => void;
-
   readonly isLoadingMapData: boolean;
   readonly onFeatureClick?: (properties: GeoJSON.GeoJsonProperties | null) => void;
+  readonly onLayersChange?: (layers: LayerConfig[]) => void;
 }
 
 function MapCompareOne({
@@ -40,6 +40,7 @@ function MapCompareOne({
   onMapError,
   isLoadingMapData,
   onFeatureClick,
+  onLayersChange,
 }: MapCompareOneProps): React.ReactElement {
   const mapRef = useRef<MapRef | null>(null);
   const [currentLayers, setCurrentLayers] = useState<LayerConfig[]>([]);
@@ -47,6 +48,10 @@ function MapCompareOne({
   useEffect(() => {
     setCurrentLayers(layers);
   }, [layers]);
+
+  useEffect(() => {
+    onLayersChange?.(currentLayers);
+  }, [currentLayers, onLayersChange]);
 
   const currentLayersProps: LayerProps[] = useMemo(
     () => currentLayers?.map((layer) => mapLayerConfigToLayerProps(layer)),
@@ -81,4 +86,5 @@ MapCompareOne.defaultProps = {
   mapStyleData: undefined,
   maxPitch: undefined,
   onFeatureClick: undefined,
+  onLayersChange: undefined,
 };

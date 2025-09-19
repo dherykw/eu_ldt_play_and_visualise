@@ -1,5 +1,5 @@
 import { StyleSpecification } from 'react-map-gl/maplibre';
-import { CSSProperties } from 'react';
+import { CSSProperties, useEffect, useMemo, useState } from 'react';
 import {
   LayerConfig,
   MapInitialViewState,
@@ -8,6 +8,7 @@ import {
 } from '../maps.interfaces';
 import { MapViewProps } from '../MapView';
 import MapCompareOne from './MapCompareOne';
+import { mergeVisibilityFromCompare } from '../../../utils/mapCompareLayers';
 
 interface MapCompareProps {
   readonly MapViewComponent: React.ComponentType<MapViewProps>;
@@ -19,9 +20,9 @@ interface MapCompareProps {
   readonly style: CSSProperties;
   readonly maxPitch?: number;
   readonly onMapError: (error: MapLibreErrorMessage) => void;
-
   readonly isLoadingMapData: boolean;
   readonly onFeatureClick?: (properties: GeoJSON.GeoJsonProperties | null) => void;
+  readonly onComparedLayersChange?: (layers: LayerConfig[]) => void;
 }
 
 function MapCompare({
@@ -36,7 +37,25 @@ function MapCompare({
   onMapError,
   isLoadingMapData,
   onFeatureClick,
+  onComparedLayersChange,
 }: MapCompareProps): React.ReactElement {
+  const [leftLayers, setLeftLayers] = useState<LayerConfig[]>(layers);
+  const [rightLayers, setRightLayers] = useState<LayerConfig[]>(layers);
+
+  useEffect(() => {
+    setLeftLayers(layers);
+    setRightLayers(layers);
+  }, [layers]);
+
+  const compared = useMemo(
+    () => mergeVisibilityFromCompare(layers, leftLayers, rightLayers),
+    [layers, leftLayers, rightLayers],
+  );
+
+  useEffect(() => {
+    onComparedLayersChange?.(compared);
+  }, [compared, onComparedLayersChange]);
+
   return (
     <>
       <MapCompareOne
@@ -51,6 +70,7 @@ function MapCompare({
         onMapError={onMapError}
         isLoadingMapData={isLoadingMapData}
         onFeatureClick={onFeatureClick}
+        onLayersChange={setLeftLayers}
       />
       <MapCompareOne
         MapViewComponent={MapViewComponent}
@@ -64,6 +84,7 @@ function MapCompare({
         onMapError={onMapError}
         isLoadingMapData={isLoadingMapData}
         onFeatureClick={onFeatureClick}
+        onLayersChange={setRightLayers}
       />
     </>
   );
@@ -75,4 +96,5 @@ MapCompare.defaultProps = {
   mapStyleData: undefined,
   maxPitch: undefined,
   onFeatureClick: undefined,
+  onComparedLayersChange: undefined,
 };

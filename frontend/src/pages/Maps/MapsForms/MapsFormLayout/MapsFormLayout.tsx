@@ -135,6 +135,7 @@ function MapsFormLayout({
                 onFeatureClick={onFeatureClick}
                 onMapStyleData={visualizationProps.onMapStyleData}
                 currentMapMode={currentMapMode}
+                onApplyCompareResult={visualizationProps.onApplyCompareResult}
               />
             </Box>
           </Box>

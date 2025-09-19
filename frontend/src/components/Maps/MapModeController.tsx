@@ -1,5 +1,5 @@
 import { LayerProps, MapRef, StyleSpecification } from 'react-map-gl/maplibre';
-import { CSSProperties } from 'react';
+import { CSSProperties, useEffect, useMemo, useRef, useState } from 'react';
 import { Box } from '@mui/material';
 import {
   LayerConfig,
@@ -10,12 +10,12 @@ import {
 import { MapViewProps } from './MapView';
 import MapCompare from './Compare/MapCompare';
 import { MAP_MODES } from '../../config/config.const';
+import { mapLayerConfigToLayerProps } from '../../utils/mapUtils';
 
 export interface MapModeControllerProps {
   readonly MapViewComponent: React.ComponentType<MapViewProps>;
   readonly sources: MapSource[];
-  readonly layersTransformed: LayerProps[];
-  readonly layersBBDD: LayerConfig[];
+  readonly layers: LayerConfig[];
   readonly interactiveLayers: string[];
   readonly initialViewState: MapInitialViewState;
   readonly mapStyleData?: StyleSpecification;
@@ -30,13 +30,13 @@ export interface MapModeControllerProps {
   readonly isLoadingMapData: boolean;
   readonly onFeatureClick?: (properties: GeoJSON.GeoJsonProperties | null) => void;
   readonly currentMapMode: string;
+  readonly onApplyCompareResult?: (layers: LayerConfig[]) => void;
 }
 
 function MapModeController({
   MapViewComponent,
   sources,
-  layersTransformed,
-  layersBBDD,
+  layers,
   interactiveLayers,
   initialViewState,
   mapStyleData,
@@ -50,14 +50,33 @@ function MapModeController({
   isLoadingMapData,
   onFeatureClick,
   currentMapMode,
+  onApplyCompareResult,
 }: MapModeControllerProps): React.ReactElement {
+  const [comparedLayers, setComparedLayers] = useState<LayerConfig[] | null>(null);
+  const prevModeRef = useRef(currentMapMode);
+
+  const layersFor2D: LayerProps[] = useMemo(
+    () => (comparedLayers ?? layers).map(mapLayerConfigToLayerProps),
+    [layers, comparedLayers],
+  );
+
+  useEffect(() => {
+    const wasCompare = prevModeRef.current === MAP_MODES.COMPARE;
+    const now2D = currentMapMode === MAP_MODES.TWO_D_VIEW;
+    if (wasCompare && now2D && comparedLayers && comparedLayers.length > 0) {
+      onApplyCompareResult?.(comparedLayers);
+      setComparedLayers(null);
+    }
+    prevModeRef.current = currentMapMode;
+  }, [currentMapMode, comparedLayers, onApplyCompareResult]);
+
   return (
     <Box sx={{ display: 'flex', gap: 1, height: '100%', width: '100%' }}>
       {currentMapMode === MAP_MODES.COMPARE ? (
         <MapCompare
           MapViewComponent={MapViewComponent}
           sources={sources}
-          layers={layersBBDD}
+          layers={layers}
           interactiveLayers={interactiveLayers ?? []}
           initialViewState={initialViewState}
           mapStyleData={mapStyleData}
@@ -66,11 +85,12 @@ function MapModeController({
           onMapError={onMapError}
           isLoadingMapData={isLoadingMapData}
           onFeatureClick={onFeatureClick}
+          onComparedLayersChange={setComparedLayers}
         />
       ) : (
         <MapViewComponent
           sources={sources}
-          layers={layersTransformed}
+          layers={layersFor2D ?? []}
           interactiveLayers={interactiveLayers ?? []}
           initialViewState={initialViewState}
           mapStyleData={mapStyleData}
@@ -96,4 +116,5 @@ MapModeController.defaultProps = {
   maxPitch: undefined,
   onFeatureClick: undefined,
   maxBytesForImage: undefined,
+  onApplyCompareResult: undefined,
 };

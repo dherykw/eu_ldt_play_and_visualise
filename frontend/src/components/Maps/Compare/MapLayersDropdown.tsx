@@ -5,6 +5,7 @@ import { Box, Button, Divider, IconButton, Popover, Typography } from '@mui/mate
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { LayerConfig } from '../maps.interfaces';
+import { toBool } from '../../../utils/mapLayerUtils';
 
 interface MapLayersDropdownProps {
   readonly layers: LayerConfig[];
@@ -15,7 +16,6 @@ function MapLayersDropdown({ layers, setLayers }: MapLayersDropdownProps) {
   const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
   const open = Boolean(anchorEl);
   const { t } = useTranslation();
-  const toBool = (v: unknown): boolean => v === true || v === 'true' || v === 1 || v === '1';
 
   const toggle = (id: string) => {
     setLayers((prev: LayerConfig[]) => {

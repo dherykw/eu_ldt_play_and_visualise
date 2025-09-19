@@ -23,6 +23,7 @@ export interface MapsFormVisualizationProps {
   readonly onFeatureClick?: (properties: GeoJSON.GeoJsonProperties | null) => void;
   readonly onMapStyleData: (mapStyleInfo: MapStyleInfo) => void;
   readonly currentMapMode: string;
+  readonly onApplyCompareResult?: (layers: LayerConfig[]) => void;
 }
 
 function MapsFormVisualization({
@@ -37,6 +38,7 @@ function MapsFormVisualization({
   onFeatureClick,
   onMapStyleData,
   currentMapMode,
+  onApplyCompareResult,
 }: MapsFormVisualizationProps) {
   const apiService = useApiService();
   const initialViewState: MapInitialViewState = {
@@ -79,6 +81,7 @@ function MapsFormVisualization({
         onFeatureClick={onFeatureClick}
         onMapStyleData={onMapStyleData}
         currentMapMode={currentMapMode}
+        onApplyCompareResult={onApplyCompareResult}
       />
     </Box>
   );
@@ -87,6 +90,7 @@ function MapsFormVisualization({
 MapsFormVisualization.defaultProps = {
   onFeatureClick: undefined,
   maxBytesForImage: undefined,
+  onApplyCompareResult: undefined,
 };
 
 export default MapsFormVisualization;

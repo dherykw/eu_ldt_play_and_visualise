@@ -8,6 +8,7 @@ import {
   PathValue,
   RegisterOptions as RHFRO,
 } from 'react-hook-form';
+import { toBool } from '../../utils/mapLayerUtils';
 
 type BaseR<TF extends FieldValues, TN extends Path<TF>> = RHFRO<TF, TN>;
 
@@ -38,7 +39,6 @@ function PVSwitch<TF extends FieldValues, TN extends Path<TF> = Path<TF>>({
   onChange,
 }: Props<TF, TN>): React.ReactElement {
   const { disabled, sx } = muiProps ?? {};
-  const toBool = (v: unknown) => v === true || v === 'true' || v === 1 || v === '1';
 
   return (
     <Controller

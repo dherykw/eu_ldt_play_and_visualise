@@ -27,6 +27,7 @@ import {
   editMapLayer,
   handleActualLayerSubmit,
   prepareLayerForDeletion,
+  toBool,
   toggleMapLayerVisibility,
   validateLayerKey,
   validateLayerName,
@@ -313,6 +314,25 @@ function MapsForm({
     toggleMapLayerVisibility(layer, { layerFields, updateLayer });
   };
 
+  const handleApplyCompareResult = (layersFromCompare: LayerConfig[]) => {
+    layersFromCompare.forEach((cmp) => {
+      const index = layerFields.findIndex((l) => l.configuration.key === cmp.configuration.key);
+      if (index >= 0) {
+        const current = layerFields[index];
+        const newVis = toBool(cmp.configuration.visibility);
+        if (current.configuration.visibility !== newVis) {
+          updateLayer(index, {
+            ...current,
+            configuration: {
+              ...current.configuration,
+              visibility: newVis,
+            },
+          });
+        }
+      }
+    });
+  };
+
   const mapStyleError = useMemo(
     () => mapErrorsFromController.find((error) => error.id === 'map-style-fetch-error'),
     [mapErrorsFromController],
@@ -376,6 +396,7 @@ function MapsForm({
     onFeatureClick: handleFeatureClick,
     onMapStyleData,
     currentMapMode,
+    onApplyCompareResult: handleApplyCompareResult,
   };
 
   const handleCloseDetailsPanel = () => setProperties(undefined);

@@ -4,6 +4,7 @@ import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import type * as Css from 'csstype';
 import MapsFormItem, { MapsFormItemProps } from './MapsFormItem';
+import { toBool } from '../../../utils/mapLayerUtils';
 
 interface SortableMapsFormItemProps extends MapsFormItemProps {
   readonly id: string;
@@ -24,8 +25,6 @@ function MapsSortableFormItem({ id, ...props }: SortableMapsFormItemProps): Reac
     touchAction: 'none' as Css.Property.TouchAction,
     userSelect: 'none' as Css.Property.UserSelect,
   };
-
-  const toBool = (v: unknown) => v === true || v === 'true' || v === 1 || v === '1';
 
   return (
     <Box

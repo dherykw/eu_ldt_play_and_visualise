@@ -28,6 +28,10 @@ const mockLayersTransformed: LayerProps[] = [
   { id: 'transformed-layer-1', type: 'custom', render: () => null },
 ];
 
+jest.mock('../../../../src/utils/mapUtils', () => ({
+  mapLayerConfigToLayerProps: jest.fn(() => mockLayersTransformed[0]),
+}));
+
 const mockLayersBBDD: LayerConfig[] = [
   { id: 'bbdd-layer-1', rhfId: 'rhf-1', configuration: { type: 'raster' } },
 ];
@@ -47,8 +51,7 @@ describe('MapModeController', () => {
       <MapModeController
         MapViewComponent={MockMapViewComponent}
         sources={[]}
-        layersTransformed={mockLayersTransformed}
-        layersBBDD={mockLayersBBDD}
+        layers={mockLayersBBDD}
         interactiveLayers={['interactive-layer']}
         initialViewState={{ longitude: 0, latitude: 0, zoom: 1 }}
         style={{ width: '100%', height: '100%' }}
@@ -72,8 +75,7 @@ describe('MapModeController', () => {
       <MapModeController
         MapViewComponent={MockMapViewComponent}
         sources={[]}
-        layersTransformed={mockLayersTransformed}
-        layersBBDD={mockLayersBBDD}
+        layers={mockLayersBBDD}
         // @ts-expect-error Testing undefined case
         interactiveLayers={undefined}
         initialViewState={{ longitude: 0, latitude: 0, zoom: 1 }}
@@ -98,8 +100,7 @@ describe('MapModeController', () => {
       <MapModeController
         MapViewComponent={MockMapViewComponent}
         sources={[]}
-        layersTransformed={mockLayersTransformed}
-        layersBBDD={mockLayersBBDD}
+        layers={mockLayersBBDD}
         interactiveLayers={['interactive-layer']}
         initialViewState={{ longitude: 0, latitude: 0, zoom: 1 }}
         style={{ width: '100%', height: '100%' }}
@@ -122,8 +123,7 @@ describe('MapModeController', () => {
       <MapModeController
         MapViewComponent={MockMapViewComponent}
         sources={[]}
-        layersTransformed={mockLayersTransformed}
-        layersBBDD={mockLayersBBDD}
+        layers={mockLayersBBDD}
         // @ts-expect-error Testing undefined case
         interactiveLayers={undefined}
         initialViewState={{ longitude: 0, latitude: 0, zoom: 1 }}

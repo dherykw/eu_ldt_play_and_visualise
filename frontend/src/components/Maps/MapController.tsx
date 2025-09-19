@@ -1,11 +1,11 @@
 import { Alert, Box, Button, Typography } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import React, { CSSProperties, useEffect, useMemo, useState } from 'react';
-import { LayerProps, MapRef, StyleSpecification } from 'react-map-gl/maplibre';
+import { MapRef, StyleSpecification } from 'react-map-gl/maplibre';
 import useNewMapSources from '../../hooks/useNewMapSources';
 import useSourcesData from '../../hooks/useSourcesData';
 import { CustomError, IApiService } from '../../services/api';
-import { getMapStyleInfo, mapLayerConfigToLayerProps } from '../../utils/mapUtils';
+import { getMapStyleInfo } from '../../utils/mapUtils';
 import { getUniqueErrorMessages } from '../../utils/mapLibreErrorsManager';
 import {
   LayerConfig,
@@ -35,6 +35,7 @@ interface MapControllerProps {
   readonly onFeatureClick?: (properties: GeoJSON.GeoJsonProperties | null) => void;
   readonly onMapStyleData: (mapStyleInfo: MapStyleInfo) => void;
   readonly currentMapMode: string;
+  readonly onApplyCompareResult?: (layers: LayerConfig[]) => void;
 }
 
 function MapController({
@@ -54,10 +55,10 @@ function MapController({
   onFeatureClick,
   onMapStyleData,
   currentMapMode,
+  onApplyCompareResult,
 }: MapControllerProps): React.ReactElement {
   const { mapSources, isLoadingMapData, mapErrors } = useSourcesData(apiService, id ?? '');
   const [allMapSources, setAllMapSources] = useState<MapSource[]>([]);
-  const [currentLayers, setCurrentLayers] = useState<LayerProps[] | undefined>(undefined);
   const [interactiveLayers, setInteractiveLayers] = useState<string[] | undefined>(undefined);
   const [newSourceErrors, setNewSourceErrors] = useState<MapError[]>([]);
   const [mapViewErrors, setMapViewErrors] = useState<MapLibreErrorMessage[]>([]);
@@ -80,14 +81,10 @@ function MapController({
 
   useEffect(() => {
     if (layers && layers.length > 0) {
-      const layerProps = layers.map((layer) => mapLayerConfigToLayerProps(layer));
       const interactiveLayerIds = layers
         .filter((layer) => layer.configuration.interactive === 'true')
         .map((layer) => layer.configuration.key);
-      setCurrentLayers(layerProps);
       setInteractiveLayers(interactiveLayerIds);
-    } else {
-      setCurrentLayers([]);
     }
   }, [layers]);
 
@@ -199,8 +196,7 @@ function MapController({
       <MapModeController
         MapViewComponent={MapViewComponent}
         sources={[...mapSources, ...allMapSources]}
-        layersTransformed={currentLayers ?? []}
-        layersBBDD={layers}
+        layers={layers}
         interactiveLayers={interactiveLayers ?? []}
         initialViewState={initialViewState}
         mapStyleData={resolvedMapStyleData}
@@ -214,6 +210,7 @@ function MapController({
         isLoadingMapData={isLoadingMapData || isMapStyleLoading}
         onFeatureClick={onFeatureClick}
         currentMapMode={currentMapMode}
+        onApplyCompareResult={onApplyCompareResult}
       />
     </>
   );
@@ -225,4 +222,5 @@ MapController.defaultProps = {
   maxPitch: undefined,
   onFeatureClick: undefined,
   maxBytesForImage: undefined,
+  onApplyCompareResult: undefined,
 };

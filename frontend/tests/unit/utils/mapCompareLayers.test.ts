@@ -26,42 +26,60 @@ describe('mergeVisibilityFromCompare', () => {
     jest.clearAllMocks();
   });
 
-  it('should return visibility true only when the layer is visible on the left and right', () => {
-    const base = [makeLayer('a', 'false'), makeLayer('b', 'false'), makeLayer('c', 'false')];
+  it('should return visibility true when layer is visible on the left OR right', () => {
+    const base = [
+      makeLayer('a', 'false'),
+      makeLayer('b', 'false'),
+      makeLayer('c', 'false'),
+      makeLayer('d', 'false'),
+    ];
 
-    const left = [makeLayer('a', 'true'), makeLayer('b', 'true'), makeLayer('c', 'false')];
+    const left = [
+      makeLayer('a', 'true'),
+      makeLayer('b', 'true'),
+      makeLayer('c', 'false'),
+      makeLayer('d', 'false'),
+    ];
 
-    const right = [makeLayer('a', 'true'), makeLayer('b', 'false'), makeLayer('c', 'true')];
+    const right = [
+      makeLayer('a', 'true'),
+      makeLayer('b', 'false'),
+      makeLayer('c', 'true'),
+      makeLayer('d', 'false'),
+    ];
 
     const result = mergeVisibilityFromCompare(base, left, right);
 
-    expect(result).toHaveLength(3);
+    expect(result).toHaveLength(4);
     expect(result[0].configuration.key).toBe('a');
     expect(result[0].configuration.visibility).toBe('true');
 
     expect(result[1].configuration.key).toBe('b');
-    expect(result[1].configuration.visibility).toBe('false');
+    expect(result[1].configuration.visibility).toBe('true');
 
     expect(result[2].configuration.key).toBe('c');
-    expect(result[2].configuration.visibility).toBe('false');
+    expect(result[2].configuration.visibility).toBe('true');
+
+    expect(result[3].configuration.key).toBe('d');
+    expect(result[3].configuration.visibility).toBe('false');
   });
 
-  it('should be set to false if missing in left', () => {
+  it('should be true if missing in left but visible in right', () => {
     const base = [makeLayer('x', 'true')];
     const left: LayerConfig[] = [];
     const right = [makeLayer('x', 'true')];
 
     const result = mergeVisibilityFromCompare(base, left, right);
-    expect(result[0].configuration.visibility).toBe('false');
+    expect(result[0].configuration.visibility).toBe('true');
   });
 
-  it('should be set to false if missing in right', () => {
+  it('should be true if missing in right but visible in left', () => {
     const base = [makeLayer('x', 'true')];
     const left = [makeLayer('x', 'true')];
     const right: LayerConfig[] = [];
 
     const result = mergeVisibilityFromCompare(base, left, right);
-    expect(result[0].configuration.visibility).toBe('false');
+    expect(result[0].configuration.visibility).toBe('true');
   });
 
   it('you must not mutate baseLayers objects', () => {
@@ -100,6 +118,6 @@ describe('mergeVisibilityFromCompare', () => {
     expect(result[0].configuration.beforeKey).toBe('z');
 
     expect(result[0].configuration.visibility).toBe('true');
-    expect(result[1].configuration.visibility).toBe('false');
+    expect(result[1].configuration.visibility).toBe('true');
   });
 });

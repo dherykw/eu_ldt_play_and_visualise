@@ -1,3 +1,5 @@
+import { MunicipalitiesModel } from './municipalities.model';
+
 export interface Configuration {
   [key: string]: string;
 }
@@ -52,6 +54,7 @@ export interface MapsModel {
   map_image: string;
   layers: MapLayer[];
   plots: MapPlot[];
+  municipalities: MunicipalitiesModel[];
 }
 
 export interface MapsFormData extends Omit<MapsModel, 'id'> {

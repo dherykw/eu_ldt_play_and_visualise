@@ -10,7 +10,8 @@
   "maps": {
     "datalayers": "Capas de datos",
     "maps_visualisation": "Visualización de mapas",
-    "plots": "Gráficos"
+    "plots": "Gráficos",
+    "municipalities": "Municipios"
   },
   "domains": {
     "dataSources": {
@@ -201,6 +202,7 @@
       "delete_body_plot": "¿Estás seguro de que quieres eliminar este gráfico?",
       "close": "cerrar",
       "open": "abrir",
+      "selectMunicipalities": "Seleccionar municipios asociados",
       "errors": {
         "nameExists": "El nombre del mapa ya existe",
         "layerNameExists": "El nombre de la capa ya existe",

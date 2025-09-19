@@ -10,7 +10,8 @@
   "maps": {
     "datalayers": "Datenschichten",
     "maps_visualisation": "Visualisierung der Karten",
-    "plots": "Grafiken"
+    "plots": "Grafiken",
+    "municipalities": "Gemeinden"
   },
   "domains": {
     "dataSources": {
@@ -201,6 +202,7 @@
       "delete_body_plot": "Sind Sie sicher, dass Sie diesen Plot löschen möchten?",
       "close": "schließen",
       "open": "öffnen",
+      "selectMunicipalities": "Wählen Sie die zugehörigen Gemeinden aus",
       "errors": {
         "nameExists": "Der Kartenname existiert bereits",
         "layerNameExists": "Ebenenname existiert bereits",

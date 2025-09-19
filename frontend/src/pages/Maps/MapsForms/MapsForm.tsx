@@ -9,6 +9,7 @@ import '../../../assets/styles/components.scss';
 import { FormComponentRenderProps } from '../../../components/Forms/FormManager';
 import PVConfirmDelete from '../../../components/Forms/PVConfirmDelete';
 import { LayerConfig, MapError, MapStyleInfo } from '../../../components/Maps/maps.interfaces';
+import { MAP_MODES } from '../../../config/config.const';
 import { APP_ROUTES } from '../../../config/routes.const';
 import { ApiServiceContext } from '../../../context/ApiServiceContext';
 import { useReadOnly } from '../../../context/ReadOnlyContext';
@@ -40,7 +41,6 @@ import MapsFormPlot from './MapsFormPlot';
 import MapsFormToolbar from './MapsFormToolbar';
 import type { MapsFormVisualizationProps } from './MapsFormVisualization';
 import MapsFormVisualization from './MapsFormVisualization';
-import { MAP_MODES } from '../../../config/config.const';
 
 interface MapsFormProps {
   readonly initialData?: Partial<MapsFormData>;
@@ -278,6 +278,7 @@ function MapsForm({
         ...formData,
         layers: (getValues('layers') ?? []).map(({ rhfId, ...rest }) => rest as MapLayer),
         plots: [],
+        municipalities: getValues('municipalities'),
       };
 
       const baseBytes = jsonSizeBytes(updatedFormData);
@@ -313,6 +314,11 @@ function MapsForm({
   const handleToggleVisibility = (layer: MapLayer) => {
     toggleMapLayerVisibility(layer, { layerFields, updateLayer });
   };
+
+  const [activeSection, setActiveSection] = useState<'map' | 'layersPlots'>('map');
+
+  const handleClickShowMapInformation = () => setActiveSection('map');
+  const handleClickShowLayersPlots = () => setActiveSection('layersPlots');
 
   const handleApplyCompareResult = (layersFromCompare: LayerConfig[]) => {
     layersFromCompare.forEach((cmp) => {
@@ -360,6 +366,9 @@ function MapsForm({
       onToggleLayerVisibility={handleToggleVisibility}
       showLayerForm={showLayerForm}
       showPlotForm={showPlotForm}
+      activeSection={activeSection}
+      onClickShowMapInformation={handleClickShowMapInformation}
+      onClickShowLayersPlots={handleClickShowLayersPlots}
       isReadOnly={isReadOnly}
       onReorderLayers={(activeKey, overKey) =>
         // eslint-disable-next-line implicit-arrow-linebreak, prettier/prettier

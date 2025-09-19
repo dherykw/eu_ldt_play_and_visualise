@@ -4,10 +4,11 @@ import { Control } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import PVSelect from '../../../components/Forms/PVSelect';
 import PVTextField from '../../../components/Forms/PVTextField';
+import { MapError } from '../../../components/Maps/maps.interfaces';
+import PVDataSelect from '../../../components/PVDataSelect/PVDataSelect';
 import { MAX_LENGTH_FIELDS } from '../../../config/config.const';
 import { MapsFormData } from '../../../models/maps.model';
 import MapsFormBaseLayerSelect from './MapsFormBaseLayerSelect';
-import { MapError } from '../../../components/Maps/maps.interfaces';
 
 interface MapsFormMapProps {
   readonly control: Control<MapsFormData>;
@@ -131,9 +132,48 @@ function MapsFormMap({
         className="accordion-style"
         defaultExpanded
         sx={{
-          marginBottom: 0,
+          '&.MuiAccordion-root.Mui-expanded': {
+            marginBottom: '16px',
+          },
+          '&.MuiAccordion-root:not(.Mui-expanded)': {
+            marginBottom: '16px',
+          },
           '&.MuiAccordion-root': {
-            marginBottom: '0 !important',
+            marginTop: '0px !important',
+          },
+        }}
+      >
+        <AccordionSummary expandIcon={<ExpandMoreIcon />}>
+          <Typography fontWeight={600} sx={{ color: '#000000be' }}>
+            {t('maps.municipalities')}
+          </Typography>
+        </AccordionSummary>
+        <Box
+          sx={{
+            flex: '1 1 48%',
+            maxWidth: '402px',
+            paddingLeft: '16px',
+            paddingRight: '16px',
+            paddingBottom: '16px',
+          }}
+        >
+          <PVDataSelect
+            name="municipalities"
+            control={control}
+            label={t('maps.municipalities')}
+            DOMAIN="municipalities"
+            rules={{ required: t('common.required_field') }}
+            width="100%"
+          />
+        </Box>
+      </Accordion>
+      <Accordion
+        className="accordion-style"
+        defaultExpanded
+        sx={{
+          marginBottom: '8px',
+          '&.MuiAccordion-root': {
+            marginTop: '0px !important',
           },
         }}
       >

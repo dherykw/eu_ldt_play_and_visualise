@@ -1,3 +1,14 @@
+import {
+  closestCenter,
+  DndContext,
+  DragEndEvent,
+  MouseSensor,
+  TouchSensor,
+  useSensor,
+  useSensors,
+} from '@dnd-kit/core';
+import { restrictToVerticalAxis } from '@dnd-kit/modifiers';
+import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import AddIcon from '@mui/icons-material/Add';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
@@ -5,17 +16,6 @@ import { Accordion, AccordionSummary, Box, Typography } from '@mui/material';
 import { FieldArrayWithId } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import '../../../assets/styles/components.scss';
-import { restrictToVerticalAxis } from '@dnd-kit/modifiers';
-import {
-  useSensors,
-  useSensor,
-  DragEndEvent,
-  closestCenter,
-  DndContext,
-  MouseSensor,
-  TouchSensor,
-} from '@dnd-kit/core';
-import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import { MapError } from '../../../components/Maps/maps.interfaces';
 import { createDefaultPVActions } from '../../../components/PVDataGrid/PVActionsMenu';
 import { MapsFormData } from '../../../models/maps.model';
@@ -79,7 +79,7 @@ function MapsFormListItem({
   const itemIds = items.map((it) => it.configuration.key);
 
   return (
-    <Box data-testid={`maps-form-list-${title}`}>
+    <Box data-testid={`maps-form-list-${title}`} width="100%">
       <Accordion
         className="accordion-style"
         defaultExpanded

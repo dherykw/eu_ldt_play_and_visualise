@@ -10,7 +10,8 @@
   "maps": {
     "datalayers": "Couches de données",
     "maps_visualisation": "Visualisation de cartes",
-    "plots": "Graphiques"
+    "plots": "Graphiques",
+    "municipalities": "Municipalités"
   },
   "domains": {
     "dataSources": {
@@ -201,6 +202,7 @@
       "delete_body_plot": "Êtes-vous sûr de vouloir supprimer ce graphique?",
       "close": "fermer",
       "open": "ouvert",
+      "selectMunicipalities": "Sélectionner les municipalités associées",
       "errors": {
         "nameExists": "Le nom de la carte existe déjà",
         "layerNameExists": "Le nom de la couche existe déjà",

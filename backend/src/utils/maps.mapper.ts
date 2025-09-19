@@ -1,5 +1,16 @@
 import { MapLayersPlots, MapScope } from '../types/map.types';
 
+export interface Municipality {
+  id: string;
+  name: string;
+  geographicalBoundary: {
+    minLatitude: number;
+    minLongitude: number;
+    maxLatitude: number;
+    maxLongitude: number;
+  };
+}
+
 export interface MapResponse {
   id: string;
   name: string;
@@ -8,6 +19,7 @@ export interface MapResponse {
   description: string;
   style_url: string;
   map_image: string;
+  municipalities: Municipality[];
   layers: MapLayersPlots[];
   plots: MapLayersPlots[];
 }
@@ -52,6 +64,19 @@ export function toMapResponse(
           {},
       }));
 
+  const municipalities: Municipality[] = map?.dataValues?.Municipalities?.map(
+    (mun: any) => ({
+      id: mun.dataValues.id,
+      name: mun.dataValues.name,
+      geographicalBoundary: {
+        minLatitude: mun.dataValues.minLatitude,
+        minLongitude: mun.dataValues.minLongitude,
+        maxLatitude: mun.dataValues.maxLatitude,
+        maxLongitude: mun.dataValues.maxLongitude,
+      },
+    })
+  );
+
   return {
     id: map?.dataValues?.id ?? map?.id,
     name: map?.dataValues?.name ?? map?.name,
@@ -60,6 +85,7 @@ export function toMapResponse(
     description: map?.dataValues?.description ?? map?.description,
     style_url: map?.dataValues?.style_url ?? map?.style_url,
     map_image: map?.dataValues?.map_image ?? map?.map_image,
+    municipalities,
     layers,
     plots,
   };

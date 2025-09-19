@@ -22,6 +22,27 @@ export const errorResponseSchema = {
   required: ['error'],
 };
 
+export const municipalitiesSchema = {
+  type: 'object',
+  properties: {
+    id: {
+      type: 'string',
+      format: 'uuid',
+      description: 'ID of the municipality',
+    },
+    name: { type: 'string' },
+    geographicalBoundary: {
+      type: 'object',
+      properties: {
+        minLatitude: { type: 'number' },
+        minLongitude: { type: 'number' },
+        maxLatitude: { type: 'number' },
+        maxLongitude: { type: 'number' },
+      },
+    },
+  },
+};
+
 export const dataLayerSchema = {
   type: 'object',
   properties: {
@@ -64,6 +85,10 @@ export const mapItemSchema = {
     map_image: {
       type: 'string',
       description: 'Image of the map',
+    },
+    municipalities: {
+      type: 'array',
+      items: municipalitiesSchema,
     },
     layers: {
       type: 'array',

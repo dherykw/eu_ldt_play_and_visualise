@@ -8,8 +8,10 @@ import { analyzeResponse } from '../apiResponseAnalyzer/analyzeResponse.js';
 import { DataLayerDataType } from '../../types/dataLayer.types.js';
 import { extractGeoJsonProperties } from './extractGeoJsonProperties.js';
 import { fiwareNgsiV2ToGeoJson } from './fiwareNgsiV2ToGeoJson.js';
-import { ngsiLdToGeoJson } from './ngsiLdToGeoJson.js';
 import { getFeaturesBounds, BoundingBox } from './getFeaturesBounds.js';
+import { ngsiLdToGeoJson } from './ngsiLdToGeoJson.js';
+
+type MaybeFeatures = { features?: unknown };
 
 export type IGetExpectedResponse = (
   body: ArrayBuffer | null,
@@ -79,8 +81,9 @@ const processGeoJson = (
     const extractionResult = extractGeoJsonProperties(data as any);
     properties.push(...extractionResult.properties);
     errors.push(...extractionResult.errors);
-    if (data && (data as any).features) {
-      bounds = getFeaturesBounds((data as any).features);
+    const featuresArr = (data as MaybeFeatures)?.features;
+    if (Array.isArray(featuresArr)) {
+      bounds = getFeaturesBounds(featuresArr);
     }
   } catch (e: any) {
     errors.push(
@@ -89,6 +92,27 @@ const processGeoJson = (
   }
   return { data, properties, errors, bounds };
 };
+
+function handleTransformationResult(
+  transformationResult: any,
+  features: string[],
+  errors: string[]
+): { data: unknown; bounds: BoundingBox | null } {
+  let data: unknown = null;
+  let bounds: BoundingBox | null = null;
+  if (transformationResult.data) {
+    data = transformationResult.data;
+    const extractionResult = extractGeoJsonProperties(
+      transformationResult.data
+    );
+    features.push(...extractionResult.properties);
+    errors.push(...extractionResult.errors);
+    if (transformationResult?.data.features) {
+      bounds = getFeaturesBounds(transformationResult.data.features);
+    }
+  }
+  return { data, bounds };
+}
 
 const processFiwareNgsiV2 = (
   decodedBody: string
@@ -104,20 +128,13 @@ const processFiwareNgsiV2 = (
   let bounds: BoundingBox | null = null;
   try {
     const transformationResult = fiwareNgsiV2ToGeoJson(JSON.parse(decodedBody));
-    if (transformationResult.data) {
-      data = transformationResult.data;
-      const extractionResult = extractGeoJsonProperties(
-        transformationResult.data as any
-      );
-      features.push(...extractionResult.properties);
-      errors.push(...extractionResult.errors);
-      if (
-        transformationResult.data &&
-        (transformationResult.data as any).features
-      ) {
-        bounds = getFeaturesBounds((transformationResult.data as any).features);
-      }
-    }
+    const result = handleTransformationResult(
+      transformationResult,
+      features,
+      errors
+    );
+    data = result.data;
+    bounds = result.bounds;
     errors.push(...transformationResult.errors);
   } catch (e: any) {
     errors.push(
@@ -141,20 +158,13 @@ const processNgsiLd = (
   let bounds: BoundingBox | null = null;
   try {
     const transformationResult = ngsiLdToGeoJson(JSON.parse(decodedBody));
-    if (transformationResult.data) {
-      data = transformationResult.data;
-      const extractionResult = extractGeoJsonProperties(
-        transformationResult.data as any
-      );
-      features.push(...extractionResult.properties);
-      errors.push(...extractionResult.errors);
-      if (
-        transformationResult.data &&
-        (transformationResult.data as any).features
-      ) {
-        bounds = getFeaturesBounds((transformationResult.data as any).features);
-      }
-    }
+    const result = handleTransformationResult(
+      transformationResult,
+      features,
+      errors
+    );
+    data = result.data;
+    bounds = result.bounds;
     errors.push(...transformationResult.errors);
   } catch (e: any) {
     errors.push(

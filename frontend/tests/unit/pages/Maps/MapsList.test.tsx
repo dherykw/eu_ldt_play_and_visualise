@@ -68,6 +68,7 @@ const mockMaps: MapsModel[] = [
     map_image: 'b64image',
     layers: [],
     plots: [],
+    municipalities: [],
   },
   {
     id: '2',
@@ -78,6 +79,7 @@ const mockMaps: MapsModel[] = [
     map_image: 'b64image',
     layers: [],
     plots: [],
+    municipalities: [],
   },
 ];
 

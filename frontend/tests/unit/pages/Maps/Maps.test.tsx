@@ -333,6 +333,7 @@ describe('Maps component', () => {
         map_image: '',
         layers: [],
         plots: [],
+        municipalities: [],
       },
       {
         id: '519942b2-2acd-44b3-bc3d-8639a1b48e0a',
@@ -343,6 +344,7 @@ describe('Maps component', () => {
         map_image: '',
         layers: [],
         plots: [],
+        municipalities: [],
       },
     ];
 

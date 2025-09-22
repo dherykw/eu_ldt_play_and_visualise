@@ -76,6 +76,7 @@ describe('MapsForm', () => {
   const mockSetValue = jest.fn();
   const mockGetValues = jest.fn((name?: string) => {
     if (name === 'layers') return [];
+    if (name === 'municipalities') return [];
     return undefined;
   });
 
@@ -497,6 +498,7 @@ describe('MapsForm', () => {
       style_url: 'https://example.com/styles/fake',
       layers: [],
       plots: [],
+      municipalities: [],
     };
 
     (useForm as jest.Mock).mockReturnValue({
@@ -548,6 +550,7 @@ describe('MapsForm', () => {
       style_url: 'https://example.com/styles/fake',
       layers: [],
       plots: [],
+      municipalities: [],
     };
 
     (useForm as jest.Mock).mockReturnValue({
@@ -673,6 +676,7 @@ describe('MapsForm', () => {
       style_url: 'https://example.com/styles/fake',
       layers: [],
       plots: [],
+      municipalities: [],
     };
 
     let capturedWatchCallback: ((value: MapsFormData) => void) | undefined;

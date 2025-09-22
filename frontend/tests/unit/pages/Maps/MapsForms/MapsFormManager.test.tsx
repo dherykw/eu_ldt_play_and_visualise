@@ -28,6 +28,7 @@ const MockFormComponent = jest.fn(
             scope: 'PUBLIC',
             style_url: 'positron',
             map_image: 'some_image',
+            municipalities: [],
           });
         }}
       >
@@ -47,6 +48,7 @@ const MockFormComponent = jest.fn(
             scope: 'PUBLIC',
             style_url: 'positron',
             map_image: 'some_image',
+            municipalities: [],
           });
         }}
       >
@@ -158,6 +160,7 @@ describe('MapsFormManager', () => {
         scope: 'PUBLIC',
         style_url: 'positron',
         map_image: 'some_image',
+        municipalities: [],
       },
       initialData,
     );
@@ -198,6 +201,7 @@ describe('MapsFormManager', () => {
       scope: 'PUBLIC',
       style_url: 'positron',
       map_image: 'some_image',
+      municipalities: [],
     });
   });
 

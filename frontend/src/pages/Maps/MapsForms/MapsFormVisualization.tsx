@@ -10,6 +10,7 @@ import type {
 } from '../../../components/Maps/maps.interfaces';
 import MapView from '../../../components/Maps/MapView';
 import { useApiService } from '../../../context/ApiServiceContext';
+import { GeographicalBoundary } from '../../../models/municipalities.model';
 
 export interface MapsFormVisualizationProps {
   readonly id: string | undefined;
@@ -24,6 +25,7 @@ export interface MapsFormVisualizationProps {
   readonly onMapStyleData: (mapStyleInfo: MapStyleInfo) => void;
   readonly currentMapMode: string;
   readonly onApplyCompareResult?: (layers: LayerConfig[]) => void;
+  readonly combineBoundary: GeographicalBoundary;
 }
 
 function MapsFormVisualization({
@@ -39,11 +41,14 @@ function MapsFormVisualization({
   onMapStyleData,
   currentMapMode,
   onApplyCompareResult,
+  combineBoundary,
 }: MapsFormVisualizationProps) {
   const apiService = useApiService();
   const initialViewState: MapInitialViewState = {
-    longitude: 18.0,
-    latitude: 48.9,
+    bounds: [
+      [combineBoundary.minLongitude, combineBoundary.minLatitude],
+      [combineBoundary.maxLongitude, combineBoundary.maxLatitude]
+    ],
     zoom: 3,
     pitch: 0,
     bearing: 0,

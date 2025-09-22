@@ -124,6 +124,31 @@ function MapView({
     });
   }, [layers]);
 
+  const prevBoundsKeyRef = useRef<string>('');
+  const watchedBounds = initialViewState?.bounds;
+
+  const boundsKey = useMemo(
+    () => (watchedBounds ? JSON.stringify(watchedBounds) : ''),
+    [watchedBounds],
+  );
+
+  useEffect(() => {
+    if (!watchedBounds || !mapLoaded) return;
+
+    if (prevBoundsKeyRef.current === boundsKey) return;
+    prevBoundsKeyRef.current = boundsKey;
+
+    const map = currentMapRef.current?.getMap();
+    if (!map) return;
+
+    map.fitBounds(watchedBounds, {
+      padding: 20,
+      duration: 3000,
+      easing: (t) => t,
+    });
+  }, [boundsKey, watchedBounds, mapLoaded]);
+  console.log(initialViewState.bounds);
+
   return (
     <div
       ref={mapContainerRef}
@@ -151,7 +176,12 @@ function MapView({
         styleDiffing={false}
         maxPitch={maxPitch}
         onMove={(event) => setZoom(event.viewState.zoom)}
-        onLoad={() => setMapLoaded(true)}
+        onLoad={() => {
+          setMapLoaded(true);
+          if (currentMapRef.current) {
+            setZoom(currentMapRef.current.getMap().getZoom());
+          }
+        }}
         canvasContextAttributes={{ preserveDrawingBuffer: true }}
         renderWorldCopies={false}
         interactive

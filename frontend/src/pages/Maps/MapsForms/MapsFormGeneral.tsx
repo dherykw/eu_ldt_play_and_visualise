@@ -18,6 +18,7 @@ export interface MapsFormGeneralProps extends BaseMapFormProps {
   readonly activeSection: 'map' | 'layersPlots';
   readonly onClickShowMapInformation?: () => void;
   readonly onClickShowLayersPlots?: () => void;
+  readonly municipalitiesId?: string[];
 }
 
 function MapsFormGeneral({
@@ -43,6 +44,7 @@ function MapsFormGeneral({
   activeSection,
   onClickShowMapInformation,
   onClickShowLayersPlots,
+  municipalitiesId,
 }: Readonly<MapsFormGeneralProps>): React.ReactElement {
   const { t } = useTranslation();
   const TRANSLATION_PREFIX = 'domains.maps';
@@ -82,6 +84,7 @@ function MapsFormGeneral({
           validateName={validateName}
           isReadOnly={isReadOnly}
           mapStyleError={mapStyleError}
+          municipalitiesId={municipalitiesId}
         />
       )}
 
@@ -175,6 +178,7 @@ export function MapsFormGeneralAdapter({
 MapsFormGeneral.defaultProps = {
   mapStyleError: undefined,
   onReorderLayers: undefined,
+  municipalitiesId: undefined,
 };
 
 export default MapsFormGeneral;

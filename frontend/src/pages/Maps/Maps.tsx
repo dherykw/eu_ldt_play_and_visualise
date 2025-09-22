@@ -345,7 +345,7 @@ const Maps = function MapsComponent(): ReactElement {
       imageUrl: item.map_image,
       layers: item.layers,
       plots: item.plots,
-      // municipalities: item.municipalities,
+      municipalities: item.municipalities,
     }));
     return items;
   }, [state.items]);

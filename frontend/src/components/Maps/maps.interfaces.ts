@@ -24,8 +24,7 @@ export interface LayerConfig {
 }
 
 export type MapInitialViewState = {
-  longitude: number;
-  latitude: number;
+  bounds: [[number, number], [number, number]];
   zoom: number;
   pitch?: number;
   bearing?: number;

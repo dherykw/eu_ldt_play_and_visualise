@@ -1,10 +1,10 @@
 import { GeographicalBoundary } from '../models/municipalities.model.js';
 
 export const DEFAULT_BOUNDARIES: GeographicalBoundary = {
-  minLatitude: 34.5,
+  minLatitude: 35,
   minLongitude: -24.5,
-  maxLatitude: 81.8,
-  maxLongitude: 69.05,
+  maxLatitude: 71,
+  maxLongitude: 40,
 };
 
 export const combineBoundaries = (boundaries: GeographicalBoundary[]): GeographicalBoundary => {

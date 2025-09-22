@@ -136,6 +136,7 @@ function MapsFormLayout({
                 onMapStyleData={visualizationProps.onMapStyleData}
                 currentMapMode={currentMapMode}
                 onApplyCompareResult={visualizationProps.onApplyCompareResult}
+                combineBoundary={visualizationProps.combineBoundary}
               />
             </Box>
           </Box>

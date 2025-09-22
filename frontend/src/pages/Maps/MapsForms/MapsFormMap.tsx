@@ -15,6 +15,7 @@ interface MapsFormMapProps {
   readonly validateName: (value: string) => Promise<boolean | string>;
   readonly isReadOnly: boolean;
   readonly mapStyleError?: MapError;
+  readonly municipalitiesId?: string[];
 }
 
 function MapsFormMap({
@@ -22,6 +23,7 @@ function MapsFormMap({
   validateName,
   isReadOnly,
   mapStyleError,
+  municipalitiesId,
 }: MapsFormMapProps): React.ReactElement {
   const { t } = useTranslation();
   const TRANSLATION_PREFIX = 'domains.maps';
@@ -162,8 +164,8 @@ function MapsFormMap({
             control={control}
             label={t('maps.municipalities')}
             DOMAIN="municipalities"
-            rules={{ required: t('common.required_field') }}
             width="100%"
+            defaultValue={municipalitiesId ?? []}
           />
         </Box>
       </Accordion>
@@ -206,4 +208,5 @@ export default MapsFormMap;
 
 MapsFormMap.defaultProps = {
   mapStyleError: undefined,
+  municipalitiesId: undefined,
 };

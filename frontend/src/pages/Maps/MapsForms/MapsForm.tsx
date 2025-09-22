@@ -41,6 +41,8 @@ import MapsFormPlot from './MapsFormPlot';
 import MapsFormToolbar from './MapsFormToolbar';
 import type { MapsFormVisualizationProps } from './MapsFormVisualization';
 import MapsFormVisualization from './MapsFormVisualization';
+import { combineBoundaries } from '../../../utils/mapBoundaries';
+import { GeographicalBoundary, MunicipalitiesModel } from '../../../models/municipalities.model';
 
 interface MapsFormProps {
   readonly initialData?: Partial<MapsFormData>;
@@ -116,6 +118,7 @@ function MapsForm({
       style_url: initialData?.style_url ?? undefined,
       layers: initialData?.layers ?? [],
       plots: initialData?.plots ?? [],
+      municipalities: initialData?.municipalities ?? [],
     },
   });
 
@@ -211,6 +214,7 @@ function MapsForm({
       style_url: initialData?.style_url ?? '',
       layers: normalized,
       plots: initialData?.plots ?? [],
+      municipalities: initialData?.municipalities ?? [],
     });
   }, [initialData, reset]);
 
@@ -344,6 +348,8 @@ function MapsForm({
     [mapErrorsFromController],
   );
 
+  const municipalitiesId = initialData?.municipalities?.map((mun) => mun.id);
+
   const sidebarContent = (
     <MapsFormGeneral
       control={control}
@@ -373,6 +379,7 @@ function MapsForm({
       onReorderLayers={(activeKey, overKey) =>
         // eslint-disable-next-line implicit-arrow-linebreak, prettier/prettier
         handleReorderLayers(activeKey, overKey, layerFields, getValues, setValue)}
+      municipalitiesId={municipalitiesId}
     />
   );
 
@@ -393,6 +400,47 @@ function MapsForm({
     />
   );
 
+  const selectedMunicipalities = useWatch({
+    control,
+    name: 'municipalities',
+  });
+
+  const [boundaries, setBoundaries] = useState<GeographicalBoundary[]>([]);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    const load = async () => {
+      if (!selectedMunicipalities || selectedMunicipalities.length === 0) {
+        if (!cancelled) setBoundaries([]);
+        return;
+      }
+
+      if (typeof selectedMunicipalities[0] === 'object') {
+        const items = selectedMunicipalities.map((m) => m.geographicalBoundary);
+
+        if (!cancelled) setBoundaries(items);
+        return;
+      }
+
+      const ids = selectedMunicipalities;
+      const items = await Promise.all(
+        ids.map((id) => apiService.request<MunicipalitiesModel>(`municipalities/${id}`, 'get')),
+      );
+
+      const geoms = items.map((m) => m.geographicalBoundary);
+
+      if (!cancelled) setBoundaries(geoms);
+    };
+
+    load();
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedMunicipalities, apiService]);
+
+  const combineBoundary = combineBoundaries(boundaries ?? []);
+
   const visualizationProps: MapsFormVisualizationProps = {
     id: initialData?.id,
     mapStyle,
@@ -406,6 +454,7 @@ function MapsForm({
     onMapStyleData,
     currentMapMode,
     onApplyCompareResult: handleApplyCompareResult,
+    combineBoundary,
   };
 
   const handleCloseDetailsPanel = () => setProperties(undefined);

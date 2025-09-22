@@ -49,6 +49,7 @@ const useMapCapture = () => {
 
     let attributionDetailsElement: HTMLDetailsElement | null = null;
     let attributionInnerElement: HTMLElement | null = null;
+    let attributionButtonElement: HTMLElement | null = null;
     let controlGroups: NodeListOf<HTMLElement> | null = null;
     let logoControl: HTMLElement | null = null;
     let zoomLevelIndicatorElement: HTMLElement | null = null;
@@ -56,6 +57,7 @@ const useMapCapture = () => {
     let originalDetailsOpenState: boolean | null = null;
     let originalInnerDisplay = '';
     let originalInnerOpacity = '';
+    let originalAttributionButtonDisplay = '';
     const originalControlGroupDisplays: string[] = [];
     let originalLogoControlDisplay = '';
     let originalZoomLevelIndicatorDisplay = '';
@@ -63,6 +65,7 @@ const useMapCapture = () => {
     try {
       attributionDetailsElement = document.querySelector('.maplibregl-ctrl-attrib');
       attributionInnerElement = document.querySelector('.maplibregl-ctrl-attrib-inner');
+      attributionButtonElement = document.querySelector('.maplibregl-ctrl-attrib-button');
       controlGroups = element.querySelectorAll('.maplibregl-ctrl-group');
       logoControl = element.querySelector('.maplibregl-ctrl-logo');
       zoomLevelIndicatorElement = document.querySelector('.map-zoom-level-indicator');
@@ -78,6 +81,11 @@ const useMapCapture = () => {
         attributionInnerElement.style.display = 'block';
         attributionInnerElement.style.visibility = 'visible';
         attributionInnerElement.style.opacity = '1';
+      }
+
+      if (attributionButtonElement) {
+        originalAttributionButtonDisplay = attributionButtonElement.style.display;
+        attributionButtonElement.style.display = 'none';
       }
 
       if (controlGroups) {
@@ -116,14 +124,15 @@ const useMapCapture = () => {
         attributionInnerElement.style.display = originalInnerDisplay;
         attributionInnerElement.style.opacity = originalInnerOpacity;
       }
-
+      if (attributionButtonElement) {
+        attributionButtonElement.style.display = originalAttributionButtonDisplay;
+      }
       if (controlGroups) {
         controlGroups.forEach((group, index) => {
           const groupElement = group;
           groupElement.style.display = originalControlGroupDisplays[index];
         });
       }
-
       if (logoControl) {
         logoControl.style.display = originalLogoControlDisplay;
       }
@@ -136,4 +145,5 @@ const useMapCapture = () => {
 
   return { imageUrl, captureMap, isCapturing, error };
 };
+
 export default useMapCapture;

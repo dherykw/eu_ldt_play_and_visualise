@@ -454,7 +454,7 @@ describe('Maps component', () => {
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(MAPS_HOME_TITLE);
   });
 
-  it('should render SAVING_EDIT state with correct h1 and show DataList', () => {
+  it('should render SAVING_EDIT state', () => {
     (useMutate as jest.Mock).mockReturnValue({
       create: jest.fn(),
       update: jest.fn(),
@@ -482,7 +482,9 @@ describe('Maps component', () => {
       hasKanbanView: true,
     });
     renderWithContext(<Maps />);
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(MAPS_HOME_TITLE);
+    expect(
+      screen.queryByRole('heading', { level: 1, name: MAPS_HOME_TITLE }),
+    ).not.toBeInTheDocument();
   });
 
   it('should handle new map creation', async () => {

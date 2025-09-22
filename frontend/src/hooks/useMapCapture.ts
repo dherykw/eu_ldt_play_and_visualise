@@ -49,21 +49,21 @@ const useMapCapture = () => {
 
     let attributionDetailsElement: HTMLDetailsElement | null = null;
     let attributionInnerElement: HTMLElement | null = null;
-    let controlContainer: HTMLElement | null = null;
+    let controlGroups: NodeListOf<HTMLElement> | null = null;
     let logoControl: HTMLElement | null = null;
     let zoomLevelIndicatorElement: HTMLElement | null = null;
 
     let originalDetailsOpenState: boolean | null = null;
     let originalInnerDisplay = '';
     let originalInnerOpacity = '';
-    let originalControlContainerDisplay = '';
+    const originalControlGroupDisplays: string[] = [];
     let originalLogoControlDisplay = '';
     let originalZoomLevelIndicatorDisplay = '';
 
     try {
       attributionDetailsElement = document.querySelector('.maplibregl-ctrl-attrib');
       attributionInnerElement = document.querySelector('.maplibregl-ctrl-attrib-inner');
-      controlContainer = element.querySelector('.maplibregl-control-container');
+      controlGroups = element.querySelectorAll('.maplibregl-ctrl-group');
       logoControl = element.querySelector('.maplibregl-ctrl-logo');
       zoomLevelIndicatorElement = document.querySelector('.map-zoom-level-indicator');
 
@@ -80,9 +80,12 @@ const useMapCapture = () => {
         attributionInnerElement.style.opacity = '1';
       }
 
-      if (controlContainer) {
-        originalControlContainerDisplay = controlContainer.style.display;
-        controlContainer.style.display = 'none';
+      if (controlGroups) {
+        controlGroups.forEach((g) => {
+          const groupCopy = g;
+          originalControlGroupDisplays.push(groupCopy.style.display);
+          groupCopy.style.display = 'none';
+        });
       }
 
       if (logoControl) {
@@ -113,9 +116,14 @@ const useMapCapture = () => {
         attributionInnerElement.style.display = originalInnerDisplay;
         attributionInnerElement.style.opacity = originalInnerOpacity;
       }
-      if (controlContainer) {
-        controlContainer.style.display = originalControlContainerDisplay;
+
+      if (controlGroups) {
+        controlGroups.forEach((group, index) => {
+          const groupElement = group;
+          groupElement.style.display = originalControlGroupDisplays[index];
+        });
       }
+
       if (logoControl) {
         logoControl.style.display = originalLogoControlDisplay;
       }

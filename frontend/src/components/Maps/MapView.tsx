@@ -147,7 +147,6 @@ function MapView({
       easing: (t) => t,
     });
   }, [boundsKey, watchedBounds, mapLoaded]);
-  console.log(initialViewState.bounds);
 
   return (
     <div

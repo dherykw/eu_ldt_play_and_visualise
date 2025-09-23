@@ -1,5 +1,3 @@
-import { MunicipalitiesModel } from './municipalities.model';
-
 export interface Configuration {
   [key: string]: string;
 }

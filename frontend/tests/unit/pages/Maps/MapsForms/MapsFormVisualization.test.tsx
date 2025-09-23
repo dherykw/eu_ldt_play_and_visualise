@@ -37,6 +37,8 @@ const renderComponent = (props?: Partial<React.ComponentProps<typeof MapsFormVis
     layers: [],
     onMapControllerErrors: jest.fn(),
     onMapStyleData: jest.fn(),
+    combineBoundary: { minLongitude: 0, minLatitude: 0, maxLongitude: 1, maxLatitude: 1 },
+    currentMapMode: MAP_MODES.TWO_D_VIEW,
   };
   const mergedProps = { ...defaultProps, ...props };
 
@@ -51,7 +53,8 @@ const renderComponent = (props?: Partial<React.ComponentProps<typeof MapsFormVis
         layers={mergedProps.layers}
         onMapControllerErrors={mergedProps.onMapControllerErrors}
         onMapStyleData={mergedProps.onMapStyleData}
-        currentMapMode={MAP_MODES.TWO_D_VIEW}
+        combineBoundary={mergedProps.combineBoundary}
+        currentMapMode={mergedProps.currentMapMode}
       />
     </ApiServiceContext.Provider>,
   );
@@ -77,6 +80,9 @@ describe('MapsFormVisualization', () => {
       shouldCapture: true,
       onMapCaptured: mockOnMapCaptured,
       layers: [],
+      onErrors: jest.fn(),
+      combineBoundary: { minLongitude: 0, minLatitude: 0, maxLongitude: 1, maxLatitude: 1 },
+      currentMapMode: MAP_MODES.TWO_D_VIEW,
     };
 
     renderComponent(testProps);
@@ -87,8 +93,10 @@ describe('MapsFormVisualization', () => {
         mapStyle: testProps.mapStyle,
         apiService: mockApiService,
         initialViewState: {
-          longitude: 18.0,
-          latitude: 48.9,
+          bounds: [
+            [testProps.combineBoundary.minLongitude, testProps.combineBoundary.minLatitude],
+            [testProps.combineBoundary.maxLongitude, testProps.combineBoundary.maxLatitude],
+          ],
           zoom: 3,
           pitch: 0,
           bearing: 0,
@@ -114,8 +122,10 @@ describe('MapsFormVisualization', () => {
         id: undefined,
         apiService: mockApiService,
         initialViewState: {
-          longitude: 18.0,
-          latitude: 48.9,
+          bounds: [
+            [0, 0],
+            [1, 1],
+          ],
           zoom: 3,
           pitch: 0,
           bearing: 0,
@@ -140,8 +150,10 @@ describe('MapsFormVisualization', () => {
     expect(MapController).toHaveBeenCalledWith(
       expect.objectContaining({
         initialViewState: {
-          longitude: 18.0,
-          latitude: 48.9,
+          bounds: [
+            [0, 0],
+            [1, 1],
+          ],
           zoom: 3,
           pitch: 0,
           bearing: 0,

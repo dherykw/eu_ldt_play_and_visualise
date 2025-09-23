@@ -166,6 +166,7 @@ function MapsFormMap({
             DOMAIN="municipalities"
             width="100%"
             defaultValue={municipalitiesId ?? []}
+            disabled={isReadOnly}
           />
         </Box>
       </Accordion>

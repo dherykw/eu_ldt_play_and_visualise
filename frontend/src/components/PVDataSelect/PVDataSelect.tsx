@@ -1,24 +1,24 @@
+import {
+  Autocomplete,
+  CircularProgress,
+  FormControl,
+  FormHelperText,
+  TextField,
+} from '@mui/material';
 import { useEffect, useMemo } from 'react';
-import { useTranslation } from 'react-i18next';
 import {
   Control,
   Controller,
   FieldValues,
   Path,
-  RegisterOptions,
   PathValue,
+  RegisterOptions,
 } from 'react-hook-form';
-import {
-  FormControl,
-  FormHelperText,
-  CircularProgress,
-  TextField,
-  Autocomplete,
-} from '@mui/material';
+import { useTranslation } from 'react-i18next';
 
-import useList from '../../hooks/useList';
-import { useApiService } from '../../context/ApiServiceContext';
 import { IFilter } from '../../config/interfaces';
+import { useApiService } from '../../context/ApiServiceContext';
+import useList from '../../hooks/useList';
 
 interface Option {
   id: string | number;
@@ -43,6 +43,7 @@ interface PVDataSelectProps<
   readonly multiple?: boolean;
   readonly noDataMessage?: string;
   readonly filters?: IFilter[];
+  readonly disabled?: boolean;
 }
 
 export default function PVDataSelect<
@@ -63,6 +64,7 @@ export default function PVDataSelect<
   multiple = true,
   noDataMessage,
   filters,
+  disabled,
 }: PVDataSelectProps<TF, TN, TOption>) {
   const { t } = useTranslation();
   const apiService = useApiService();
@@ -117,7 +119,8 @@ export default function PVDataSelect<
               options={options}
               value={multiple ? selectedOptions : selectedOptions[0] || null}
               loading={loading}
-              disabled={loading || !!error}
+              // eslint-disable-next-line @typescript-eslint/prefer-nullish-coalescing
+              disabled={disabled || loading || !!error}
               disableCloseOnSelect={multiple} // Only disable close on select for multiple
               filterSelectedOptions={multiple} // Only filter selected options for multiple
               getOptionLabel={(option) => String(option[getOptionLabelKey])}
@@ -187,4 +190,5 @@ PVDataSelect.defaultProps = {
   multiple: true,
   noDataMessage: undefined,
   filters: undefined,
+  disabled: false,
 };

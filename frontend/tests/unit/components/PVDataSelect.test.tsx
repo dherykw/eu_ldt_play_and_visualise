@@ -2,10 +2,10 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Control, FieldValues, useForm } from 'react-hook-form';
 import PVDataSelect from '../../../src/components/PVDataSelect/PVDataSelect';
-import * as useListModule from '../../../src/hooks/useList';
-import { ApiServiceContext } from '../../../src/context/ApiServiceContext';
-import { CustomError, IApiService } from '../../../src/services/api/IApiService';
 import { IFilterOperator } from '../../../src/config/interfaces';
+import { ApiServiceContext } from '../../../src/context/ApiServiceContext';
+import * as useListModule from '../../../src/hooks/useList';
+import { CustomError, IApiService } from '../../../src/services/api/IApiService';
 
 const mockData = [
   { id: 1, name: 'Option 1', category: 'A' },
@@ -211,14 +211,17 @@ describe('PVDataSelect Component', () => {
             control={control as Control<FieldValues>}
             label="Test Label"
             DOMAIN="TEST_DOMAIN"
+            disabled={false}
           />
         )}
       </TestWrapper>,
     );
 
     const input = screen.getByRole('combobox', { name: 'Test Label' });
-    expect(input).toBeDisabled();
-    expect(screen.getByText('Failed to fetch data')).toBeInTheDocument();
+    await waitFor(() => {
+      expect(input).toBeDisabled();
+      expect(screen.getByText('Failed to fetch data')).toBeInTheDocument();
+    });
   });
 
   it('shows loading indicator when data is loading', () => {

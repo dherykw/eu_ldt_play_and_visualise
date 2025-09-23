@@ -111,6 +111,14 @@ function CrudView<TModel, TFormData>({
             }
             currentView={activeView}
             data-testid={`${text.domain}-page-header`}
+            sx={{
+              position: 'sticky',
+              top: 0,
+              background: '#fff',
+              zIndex: 10,
+              padding: '24px 24px 16px 24px',
+              margin: '0 -24px',
+            }}
           />
         )}
         {activeSnackbars.map((snackbar) => (

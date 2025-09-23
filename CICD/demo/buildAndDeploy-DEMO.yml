@@ -87,8 +87,6 @@ jobs:
         arguments: secret acr-secret --ignore-not-found=true
 
 
-
-
     - task: Kubernetes@1
       displayName: "Set ACR Pull Secret (Tool1)"
       inputs:
@@ -101,6 +99,19 @@ jobs:
         arguments: secret docker-registry acr-secret --docker-server=euldtshared.azurecr.io --docker-username=$(TF-SP-CLIENT-ID) --docker-password=$(TF-SP-CLIENT-SECRET)
         secretType: 'dockerRegistry'
         containerRegistryType: 'Azure Container Registry'
+
+    - task: Kubernetes@1
+      displayName: "Delete existing Shared Storage Secret (Tool0)"
+      inputs:
+        connectionType: 'Azure Resource Manager'
+        azureSubscriptionEndpoint: 'EU-LDT-Toolbox-TF-Shared-INT'
+        azureResourceGroup: 'EU-LDT-Toolbox-Shared-int'
+        kubernetesCluster: 'eu-ldt-tool-00-integratedenv-aks-int'
+        namespace: 'integratedenvironment'
+        command: 'delete'
+        arguments: 'secret storage-secret --ignore-not-found=true'
+
+
     - task: Kubernetes@1
       displayName: "Set Shared Storage Secret (Tool1)"
       inputs:

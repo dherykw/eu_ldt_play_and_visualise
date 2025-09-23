@@ -79,7 +79,7 @@ function MapsFormListItem({
   const itemIds = items.map((it) => it.configuration.key);
 
   return (
-    <Box data-testid={`maps-form-list-${title}`} width="100%">
+    <Box data-testid={`maps-form-list-${title}`} minWidth="225px" width="100%">
       <Accordion
         className="accordion-style"
         defaultExpanded
@@ -99,7 +99,14 @@ function MapsFormListItem({
               {title}
             </Typography>
             {expanded && (
-              <Box sx={{ display: 'flex', gap: 1, alignItems: 'center', ml: 'auto' }}>
+              <Box
+                sx={{
+                  display: 'flex',
+                  gap: 1,
+                  alignItems: 'center',
+                  ml: { xs: '5px', sm: '15px', md: '20px' },
+                }}
+              >
                 {!isReadOnly && (
                   <>
                     {showAddButton && (

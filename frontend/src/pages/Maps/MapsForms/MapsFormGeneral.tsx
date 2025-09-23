@@ -54,7 +54,17 @@ function MapsFormGeneral({
 
   return (
     <Box data-testid="map-form" display="flex" flexDirection="column" gap={2}>
-      <Box sx={{ display: 'flex', flexDirection: 'row' }}>
+      <Box
+        sx={{
+          display: 'flex',
+          flexDirection: 'row',
+          position: 'sticky',
+          top: 0,
+          zIndex: 100,
+          backgroundColor: '#ffffff',
+          paddingBottom: '8px',
+        }}
+      >
         <Box sx={{ width: '100%', display: 'flex', alignItems: 'center', flexDirection: 'column' }}>
           <IconButton aria-label="Map" onClick={onClickShowMapInformation}>
             <MapOutlinedIcon />

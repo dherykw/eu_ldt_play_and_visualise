@@ -16,7 +16,7 @@ export const mergeVisibilityFromCompare = (
     const visibleLeft = l ? toBool(l.configuration.visibility) : false;
     const visibleRight = r ? toBool(r.configuration.visibility) : false;
 
-    const visible = visibleLeft && visibleRight;
+    const visible = visibleLeft || visibleRight;
 
     return {
       ...base,

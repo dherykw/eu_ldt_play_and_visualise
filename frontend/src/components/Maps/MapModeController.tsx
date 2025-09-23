@@ -72,7 +72,7 @@ function MapModeController({
 
   return (
     <Box sx={{ display: 'flex', gap: 1, height: '100%', width: '100%' }}>
-      {currentMapMode === MAP_MODES.COMPARE ? (
+      {currentMapMode === MAP_MODES.COMPARE && (
         <MapCompare
           MapViewComponent={MapViewComponent}
           sources={sources}
@@ -87,7 +87,14 @@ function MapModeController({
           onFeatureClick={onFeatureClick}
           onComparedLayersChange={setComparedLayers}
         />
-      ) : (
+      )}
+      <Box
+        sx={{
+          display: currentMapMode === MAP_MODES.COMPARE ? 'none' : 'block',
+          height: '100%',
+          width: '100%',
+        }}
+      >
         <MapViewComponent
           sources={sources}
           layers={layersFor2D ?? []}
@@ -104,7 +111,7 @@ function MapModeController({
           isLoadingMapData={isLoadingMapData}
           onFeatureClick={onFeatureClick}
         />
-      )}
+      </Box>
     </Box>
   );
 }

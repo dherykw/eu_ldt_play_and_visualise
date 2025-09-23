@@ -442,7 +442,8 @@ const Maps = function MapsComponent(): ReactElement {
       handlers={crudViewProps.handlers}
       text={crudViewProps.text}
       t={crudViewProps.t}
-      showPageHeader={state.status === CS.FORM_EDIT || state.status === CS.FORM_NEW}
+      // eslint-disable-next-line max-len, prettier/prettier
+      showPageHeader={state.status === CS.FORM_EDIT || state.status === CS.FORM_NEW || state.status === CS.SAVING_NEW || state.status === CS.SAVING_EDIT}
     />
   );
 };

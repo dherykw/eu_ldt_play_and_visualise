@@ -49,28 +49,26 @@ const useMapCapture = () => {
 
     let attributionDetailsElement: HTMLDetailsElement | null = null;
     let attributionInnerElement: HTMLElement | null = null;
-    let originalDetailsOpenState: boolean | null = null;
-    let originalInnerDisplay: string = '';
-    let originalInnerOpacity: string = '';
-    let zoomControlsContainerElement: HTMLElement | null = null;
+    let attributionButtonElement: HTMLElement | null = null;
+    let controlGroups: NodeListOf<HTMLElement> | null = null;
+    let logoControl: HTMLElement | null = null;
     let zoomLevelIndicatorElement: HTMLElement | null = null;
-    let originalZoomControlsContainerDisplay: string = '';
-    let originalZoomLevelIndicatorDisplay: string = '';
+
+    let originalDetailsOpenState: boolean | null = null;
+    let originalInnerDisplay = '';
+    let originalInnerOpacity = '';
+    let originalAttributionButtonDisplay = '';
+    const originalControlGroupDisplays: string[] = [];
+    let originalLogoControlDisplay = '';
+    let originalZoomLevelIndicatorDisplay = '';
 
     try {
-      attributionDetailsElement = document.querySelector(
-        '.maplibregl-ctrl-attrib',
-      ) as HTMLDetailsElement;
-      attributionInnerElement = document.querySelector(
-        '.maplibregl-ctrl-attrib-inner',
-      ) as HTMLElement;
-
-      zoomControlsContainerElement = document.querySelector(
-        '.maplibregl-ctrl-group',
-      ) as HTMLElement;
-      zoomLevelIndicatorElement = document.querySelector(
-        '.map-zoom-level-indicator',
-      ) as HTMLElement;
+      attributionDetailsElement = document.querySelector('.maplibregl-ctrl-attrib');
+      attributionInnerElement = document.querySelector('.maplibregl-ctrl-attrib-inner');
+      attributionButtonElement = document.querySelector('.maplibregl-ctrl-attrib-button');
+      controlGroups = element.querySelectorAll('.maplibregl-ctrl-group');
+      logoControl = element.querySelector('.maplibregl-ctrl-logo');
+      zoomLevelIndicatorElement = document.querySelector('.map-zoom-level-indicator');
 
       if (attributionDetailsElement) {
         originalDetailsOpenState = attributionDetailsElement.open;
@@ -80,15 +78,27 @@ const useMapCapture = () => {
       if (attributionInnerElement) {
         originalInnerDisplay = attributionInnerElement.style.display;
         originalInnerOpacity = attributionInnerElement.style.opacity;
-
         attributionInnerElement.style.display = 'block';
         attributionInnerElement.style.visibility = 'visible';
         attributionInnerElement.style.opacity = '1';
       }
 
-      if (zoomControlsContainerElement) {
-        originalZoomControlsContainerDisplay = zoomControlsContainerElement.style.display;
-        zoomControlsContainerElement.style.display = 'none';
+      if (attributionButtonElement) {
+        originalAttributionButtonDisplay = attributionButtonElement.style.display;
+        attributionButtonElement.style.display = 'none';
+      }
+
+      if (controlGroups) {
+        controlGroups.forEach((g) => {
+          const groupCopy = g;
+          originalControlGroupDisplays.push(groupCopy.style.display);
+          groupCopy.style.display = 'none';
+        });
+      }
+
+      if (logoControl) {
+        originalLogoControlDisplay = logoControl.style.display;
+        logoControl.style.display = 'none';
       }
 
       if (zoomLevelIndicatorElement) {
@@ -102,7 +112,6 @@ const useMapCapture = () => {
       });
 
       const blob = await canvasToSizedJpeg(canvas, maxBytes);
-
       const dataUrl = await blobToDataURL(blob);
       setImageUrl(dataUrl);
     } catch (err) {
@@ -115,8 +124,17 @@ const useMapCapture = () => {
         attributionInnerElement.style.display = originalInnerDisplay;
         attributionInnerElement.style.opacity = originalInnerOpacity;
       }
-      if (zoomControlsContainerElement) {
-        zoomControlsContainerElement.style.display = originalZoomControlsContainerDisplay;
+      if (attributionButtonElement) {
+        attributionButtonElement.style.display = originalAttributionButtonDisplay;
+      }
+      if (controlGroups) {
+        controlGroups.forEach((group, index) => {
+          const groupElement = group;
+          groupElement.style.display = originalControlGroupDisplays[index];
+        });
+      }
+      if (logoControl) {
+        logoControl.style.display = originalLogoControlDisplay;
       }
       if (zoomLevelIndicatorElement) {
         zoomLevelIndicatorElement.style.display = originalZoomLevelIndicatorDisplay;
@@ -124,6 +142,7 @@ const useMapCapture = () => {
       setIsCapturing(false);
     }
   }, []);
+
   return { imageUrl, captureMap, isCapturing, error };
 };
 

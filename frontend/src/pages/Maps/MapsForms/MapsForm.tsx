@@ -276,6 +276,21 @@ function MapsForm({
   const [captureBudget, setCaptureBudget] = useState<number | undefined>(undefined);
 
   const handleActualSubmit: SubmitHandler<MapsFormData> = async (formData) => {
+    // Ensure we are in 2D mode before saving
+    if (currentMapMode !== MAP_MODES.TWO_D_VIEW) {
+      setCurrentMapMode(MAP_MODES.TWO_D_VIEW);
+      await new Promise<void>((resolve) => {
+        if (mapRef.current) {
+          mapRef.current.once('idle', () => {
+            resolve();
+          });
+        } else {
+          // Resolve immediately if mapRef is not available
+          resolve();
+        }
+      });
+    }
+
     setCaptureTrigger(true);
     try {
       const updatedFormData = {

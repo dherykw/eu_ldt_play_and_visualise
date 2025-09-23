@@ -67,7 +67,7 @@ jobs:
       displayName: "Apply Namespaces (Tool1)"
       inputs:
         connectionType: 'Azure Resource Manager'
-        azureSubscriptionEndpodemo: 'EU-LDT-Toolbox-TF-Shared-INT'
+        azureSubscriptionEndpoint: 'EU-LDT-Toolbox-TF-Shared-INT'
         azureResourceGroup: 'EU-LDT-Toolbox-Shared-demo'
         kubernetesCluster: 'eu-ldt-tool-01-playvisualise-demo'
         namespace: 'playvisualise'
@@ -77,7 +77,7 @@ jobs:
 #      displayName: "Set ACR Pull Secret (Tool1)"
 #      inputs:
 #        connectionType: 'Azure Resource Manager'
-#        azureSubscriptionEndpodemo: 'EU-LDT-Toolbox-TF-Shared-INT'
+#        azureSubscriptionEndpoint: 'EU-LDT-Toolbox-TF-Shared-INT'
 #        azureResourceGroup: 'EU-LDT-Toolbox-Shared-demo'
 #        kubernetesCluster: 'eu-ldt-tool-01-playvisualise-demo'
 #        namespace: 'playvisualise'
@@ -89,7 +89,7 @@ jobs:
 #      displayName: "Set Shared Storage Secret (Tool1)"
 #      inputs:
 #        connectionType: 'Azure Resource Manager'
-#        azureSubscriptionEndpodemo: 'EU-LDT-Toolbox-TF-Shared-INT'
+#        azureSubscriptionEndpoint: 'EU-LDT-Toolbox-TF-Shared-INT'
 #        azureResourceGroup: 'EU-LDT-Toolbox-Shared-demo'
 #        kubernetesCluster: 'eu-ldt-tool-01-playvisualise-demo'
 #        namespace: 'playvisualise'
@@ -100,7 +100,7 @@ jobs:
       displayName: "Apply File Storage (Tool1)"
       inputs:
         connectionType: 'Azure Resource Manager'
-        azureSubscriptionEndpodemo: 'EU-LDT-Toolbox-TF-Shared-INT'
+        azureSubscriptionEndpoint: 'EU-LDT-Toolbox-TF-Shared-INT'
         azureResourceGroup: 'EU-LDT-Toolbox-Shared-demo'
         kubernetesCluster: 'eu-ldt-tool-01-playvisualise-demo'
         namespace: 'playvisualise'
@@ -110,7 +110,7 @@ jobs:
       displayName: "Apply ConfigMap (Tool1)"
       inputs:
         connectionType: 'Azure Resource Manager'
-        azureSubscriptionEndpodemo: 'EU-LDT-Toolbox-TF-Shared-INT'
+        azureSubscriptionEndpoint: 'EU-LDT-Toolbox-TF-Shared-INT'
         azureResourceGroup: 'EU-LDT-Toolbox-Shared-demo'
         kubernetesCluster: 'eu-ldt-tool-01-playvisualise-demo'
         namespace: 'playvisualise'
@@ -120,7 +120,7 @@ jobs:
       displayName: "Apply SecretsMap (Tool1)"
       inputs:
         connectionType: 'Azure Resource Manager'
-        azureSubscriptionEndpodemo: 'EU-LDT-Toolbox-TF-Shared-INT'
+        azureSubscriptionEndpoint: 'EU-LDT-Toolbox-TF-Shared-INT'
         azureResourceGroup: 'EU-LDT-Toolbox-Shared-demo'
         kubernetesCluster: 'eu-ldt-tool-01-playvisualise-demo'
         namespace: 'playvisualise'
@@ -130,7 +130,7 @@ jobs:
       displayName: "Apply Frontend ConfigMap (Tool1)"
       inputs:
         connectionType: 'Azure Resource Manager'
-        azureSubscriptionEndpodemo: 'EU-LDT-Toolbox-TF-Shared-INT'
+        azureSubscriptionEndpoint: 'EU-LDT-Toolbox-TF-Shared-INT'
         azureResourceGroup: 'EU-LDT-Toolbox-Shared-demo'
         kubernetesCluster: 'eu-ldt-tool-01-playvisualise-demo'
         namespace: 'playvisualise'
@@ -140,7 +140,7 @@ jobs:
       displayName: "Apply Deployment (Tool1)"
       inputs:
         connectionType: 'Azure Resource Manager'
-        azureSubscriptionEndpodemo: 'EU-LDT-Toolbox-TF-Shared-INT'
+        azureSubscriptionEndpoint: 'EU-LDT-Toolbox-TF-Shared-INT'
         azureResourceGroup: 'EU-LDT-Toolbox-Shared-demo'
         kubernetesCluster: 'eu-ldt-tool-01-playvisualise-demo'
         namespace: 'playvisualise'
@@ -150,7 +150,7 @@ jobs:
       displayName: "Apply Service (Tool1)"
       inputs:
         connectionType: 'Azure Resource Manager'
-        azureSubscriptionEndpodemo: 'EU-LDT-Toolbox-TF-Shared-INT'
+        azureSubscriptionEndpoint: 'EU-LDT-Toolbox-TF-Shared-INT'
         azureResourceGroup: 'EU-LDT-Toolbox-Shared-demo'
         kubernetesCluster: 'eu-ldt-tool-01-playvisualise-demo'
         namespace: 'playvisualise'
@@ -160,7 +160,7 @@ jobs:
       displayName: "Apply Ingress (Tool1)"
       inputs:
         connectionType: 'Azure Resource Manager'
-        azureSubscriptionEndpodemo: 'EU-LDT-Toolbox-TF-Shared-INT'
+        azureSubscriptionEndpoint: 'EU-LDT-Toolbox-TF-Shared-INT'
         azureResourceGroup: 'EU-LDT-Toolbox-Shared-demo'
         kubernetesCluster: 'eu-ldt-tool-01-playvisualise-demo'
         namespace: 'playvisualise'

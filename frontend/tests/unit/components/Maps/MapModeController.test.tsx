@@ -53,7 +53,13 @@ describe('MapModeController', () => {
         sources={[]}
         layers={mockLayersBBDD}
         interactiveLayers={['interactive-layer']}
-        initialViewState={{ longitude: 0, latitude: 0, zoom: 1 }}
+        initialViewState={{
+          bounds: [
+            [0, 1],
+            [1, 2],
+          ],
+          zoom: 1,
+        }}
         style={{ width: '100%', height: '100%' }}
         mapRef={{ current: null }}
         shouldCapture={false}
@@ -77,7 +83,13 @@ describe('MapModeController', () => {
         layers={mockLayersBBDD}
         // @ts-expect-error Testing undefined case
         interactiveLayers={undefined}
-        initialViewState={{ longitude: 0, latitude: 0, zoom: 1 }}
+        initialViewState={{
+          bounds: [
+            [0, 1],
+            [1, 2],
+          ],
+          zoom: 1,
+        }}
         style={{ width: '100%', height: '100%' }}
         mapRef={{ current: null }}
         shouldCapture={false}
@@ -100,7 +112,13 @@ describe('MapModeController', () => {
         sources={[]}
         layers={mockLayersBBDD}
         interactiveLayers={['interactive-layer']}
-        initialViewState={{ longitude: 0, latitude: 0, zoom: 1 }}
+        initialViewState={{
+          bounds: [
+            [0, 1],
+            [1, 2],
+          ],
+          zoom: 1,
+        }}
         style={{ width: '100%', height: '100%' }}
         mapRef={{ current: null }}
         shouldCapture={false}
@@ -124,7 +142,13 @@ describe('MapModeController', () => {
         layers={mockLayersBBDD}
         // @ts-expect-error Testing undefined case
         interactiveLayers={undefined}
-        initialViewState={{ longitude: 0, latitude: 0, zoom: 1 }}
+        initialViewState={{
+          bounds: [
+            [0, 1],
+            [1, 2],
+          ],
+          zoom: 1,
+        }}
         style={{ width: '100%', height: '100%' }}
         mapRef={{ current: null }}
         shouldCapture={false}

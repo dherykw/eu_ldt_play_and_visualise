@@ -37,6 +37,12 @@ describe('MapsFormLayout', () => {
       onMapControllerErrors: jest.fn(),
       onMapStyleData: jest.fn(),
       currentMapMode: MAP_MODES.TWO_D_VIEW,
+      combineBoundary: {
+        minLongitude: 0,
+        minLatitude: 0,
+        maxLongitude: 0,
+        maxLatitude: 0,
+      },
     },
     onVisualizationErrors: jest.fn(),
     properties: {},

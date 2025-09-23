@@ -73,6 +73,22 @@ jobs:
         namespace: 'playvisualise'
         command: 'apply'
         arguments: '-f infrastructure/demo/namespace.yml'
+
+
+    - task: Kubernetes@1
+      displayName: "Delete ACR Pull Secret if exists (Tool0)"
+      inputs:
+        connectionType: 'Azure Resource Manager'
+        azureSubscriptionEndpoint: 'EU-LDT-Toolbox-TF-Shared-INT'
+        azureResourceGroup: 'EU-LDT-Toolbox-Shared-demo'
+        kubernetesCluster: 'eu-ldt-tool-01-playvisualise-demo'
+        namespace: 'playvisualise'
+        command: 'delete'
+        arguments: secret acr-secret --ignore-not-found=true
+
+
+
+
     - task: Kubernetes@1
       displayName: "Set ACR Pull Secret (Tool1)"
       inputs:

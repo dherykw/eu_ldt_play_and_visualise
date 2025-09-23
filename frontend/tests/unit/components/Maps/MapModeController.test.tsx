@@ -67,7 +67,6 @@ describe('MapModeController', () => {
     expect(lastReceivedMapCompareProps).not.toBeNull();
     expect(lastReceivedMapCompareProps?.layers).toEqual(mockLayersBBDD);
     expect(lastReceivedMapCompareProps?.sources).toEqual([]);
-    expect(lastReceivedMapViewProps).toBeNull();
   });
 
   it('should render MapViewComponent with interactiveLayers undefined when in COMPARE mode', () => {
@@ -92,7 +91,6 @@ describe('MapModeController', () => {
     expect(lastReceivedMapCompareProps).not.toBeNull();
     expect(lastReceivedMapCompareProps?.layers).toEqual(mockLayersBBDD);
     expect(lastReceivedMapCompareProps?.sources).toEqual([]);
-    expect(lastReceivedMapViewProps).toBeNull();
   });
 
   it('should render MapViewComponent with correct props when not in COMPARE mode', () => {

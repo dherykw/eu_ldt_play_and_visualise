@@ -31,11 +31,11 @@ export class ToolsService {
       const response = await fetch(this.toolsListApiUrl, {
         method: 'GET',
         headers: {
+          Cookie: `access_token=${accessToken}`,
           Authorization: `Bearer ${accessToken}`,
           'Content-Type': 'application/json',
         },
       });
-
       if (!response.ok) {
         return false;
       }

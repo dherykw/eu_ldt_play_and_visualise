@@ -43,6 +43,7 @@ import type { MapsFormVisualizationProps } from './MapsFormVisualization';
 import MapsFormVisualization from './MapsFormVisualization';
 import { combineBoundaries } from '../../../utils/mapBoundaries';
 import { GeographicalBoundary, MunicipalitiesModel } from '../../../models/municipalities.model';
+import { getIdFromObjectOrString } from '../../../components/Forms/utils/formUtils';
 
 interface MapsFormProps {
   readonly initialData?: Partial<MapsFormData>;
@@ -118,7 +119,7 @@ function MapsForm({
       style_url: initialData?.style_url ?? undefined,
       layers: initialData?.layers ?? [],
       plots: initialData?.plots ?? [],
-      municipalities: initialData?.municipalities ?? [],
+      municipalities: initialData?.municipalities?.map((m) => getIdFromObjectOrString(m)) ?? [],
     },
   });
 
@@ -214,7 +215,7 @@ function MapsForm({
       style_url: initialData?.style_url ?? '',
       layers: normalized,
       plots: initialData?.plots ?? [],
-      municipalities: initialData?.municipalities ?? [],
+      municipalities: initialData?.municipalities?.map((m) => getIdFromObjectOrString(m)) ?? [],
     });
   }, [initialData, reset]);
 
@@ -348,8 +349,6 @@ function MapsForm({
     [mapErrorsFromController],
   );
 
-  const municipalitiesId = initialData?.municipalities?.map((mun) => mun.id);
-
   const sidebarContent = (
     <MapsFormGeneral
       control={control}
@@ -379,7 +378,6 @@ function MapsForm({
       onReorderLayers={(activeKey, overKey) =>
         // eslint-disable-next-line implicit-arrow-linebreak, prettier/prettier
         handleReorderLayers(activeKey, overKey, layerFields, getValues, setValue)}
-      municipalitiesId={municipalitiesId}
     />
   );
 
@@ -411,18 +409,6 @@ function MapsForm({
     let cancelled = false;
 
     const load = async () => {
-      if (!selectedMunicipalities || selectedMunicipalities.length === 0) {
-        if (!cancelled) setBoundaries([]);
-        return;
-      }
-
-      if (typeof selectedMunicipalities[0] === 'object') {
-        const items = selectedMunicipalities.map((m) => m.geographicalBoundary);
-
-        if (!cancelled) setBoundaries(items);
-        return;
-      }
-
       const ids = selectedMunicipalities;
       const items = await Promise.all(
         ids.map((id) => apiService.request<MunicipalitiesModel>(`municipalities/${id}`, 'get')),

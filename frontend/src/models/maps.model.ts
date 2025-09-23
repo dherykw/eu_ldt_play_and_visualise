@@ -54,7 +54,7 @@ export interface MapsModel {
   map_image: string;
   layers: MapLayer[];
   plots: MapPlot[];
-  municipalities: MunicipalitiesModel[];
+  municipalities: string[];
 }
 
 export interface MapsFormData extends Omit<MapsModel, 'id'> {

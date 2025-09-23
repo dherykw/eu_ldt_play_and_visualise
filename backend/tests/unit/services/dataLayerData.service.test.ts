@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi, Mock } from 'vitest';
 import {
   getDataFromDB,
   GetDataFromDBResult,
-  getUrlData,
+  getUrlDataSetup,
   getAPIAuthInfo,
   getDataFromAPI,
   GetDataFromAPIResult,
@@ -117,7 +117,7 @@ describe('getDataFromDB', () => {
   });
 });
 
-describe('getUrlData', () => {
+describe('getUrlDataSetup', () => {
   it('should return the URL and merge headers when authHeaders are provided', () => {
     const sourceConfig = {
       url: 'http://example.com/api/data',
@@ -125,7 +125,7 @@ describe('getUrlData', () => {
     };
     const authHeaders = { Authorization: 'Bearer token123' };
 
-    const result = getUrlData(sourceConfig, authHeaders);
+    const result = getUrlDataSetup(sourceConfig, authHeaders);
 
     expect(result.url).toBe('http://example.com/api/data');
     expect(result.headers).toEqual({
@@ -140,7 +140,7 @@ describe('getUrlData', () => {
       headers: { 'x-static-header-2': 'static-value-2' },
     };
 
-    const result = getUrlData(sourceConfig);
+    const result = getUrlDataSetup(sourceConfig);
 
     expect(result.url).toBe('http://another-example.com/api/data');
     expect(result.headers).toEqual({ 'x-static-header-2': 'static-value-2' });
@@ -151,7 +151,7 @@ describe('getUrlData', () => {
       url: 'http://no-headers.com/api/data',
     };
 
-    const result = getUrlData(sourceConfig);
+    const result = getUrlDataSetup(sourceConfig);
 
     expect(result.url).toBe('http://no-headers.com/api/data');
     expect(result.headers).toEqual({});
@@ -164,7 +164,7 @@ describe('getUrlData', () => {
     };
     const authHeaders = {};
 
-    const result = getUrlData(sourceConfig, authHeaders);
+    const result = getUrlDataSetup(sourceConfig, authHeaders);
 
     expect(result.url).toBe('http://example.com/api/data');
     expect(result.headers).toEqual({ 'x-static-header': 'static-value' });
@@ -184,7 +184,7 @@ describe('getUrlData', () => {
       'x-new': 'dynamic',
     };
 
-    const result = getUrlData(sourceConfig, authHeaders);
+    const result = getUrlDataSetup(sourceConfig, authHeaders);
 
     expect(result.url).toBe('http://example.com/api/data');
     expect(result.headers).toEqual({
@@ -235,11 +235,26 @@ describe('getAPIAuthInfo', () => {
     expect(result.errors).toEqual([]);
   });
 
-  it('should set Cookie header for SecurityType.EU_LDT_IDENTITY_MANAGEMENT', async () => {
-    const mockCookie = 'test_cookie_string';
+  it('should set Cookie header and Bearer for SecurityType.EU_LDT_IDENTITY_MANAGEMENT', async () => {
+    const now = Date.now();
+    const mockAccessToken = `access_token-${now}`;
+    const mockCookieData = `id_token=id_token-${now}; access_token=${mockAccessToken}; refresh_token=refresh_token-${now}`;
+    const mockCookie = mockCookieData;
     const result = await getAPIAuthInfo(mockSecurityConfigEuLdt, mockCookie);
 
-    expect(result.headers).toEqual({ Cookie: mockCookie });
+    expect(result.headers).toEqual({
+      Cookie: mockCookie,
+      Authorization: `Bearer ${mockAccessToken}`,
+    });
+    expect(result.errors).toEqual([]);
+  });
+
+  it('should not set Cookie header and Bearer for SecurityType.EU_LDT_IDENTITY_MANAGEMENT when missing access_token', async () => {
+    const now = Date.now();
+    const mockCookie = `id_token=id_token-${now};`;
+    const result = await getAPIAuthInfo(mockSecurityConfigEuLdt, mockCookie);
+
+    expect(result.headers).toEqual({});
     expect(result.errors).toEqual([]);
   });
 

@@ -26,6 +26,25 @@ export interface GetDataFromDBResult {
   error: Error | null;
 }
 
+function parseCookieData(cookieString: string): Record<string, string> | null {
+  try {
+    const cookieData: Record<string, string> = {};
+    cookieString.split('; ').forEach((cookie) => {
+      const [key, value] = cookie.split('=');
+      if (key && value) {
+        cookieData[key.trim()] = value.trim();
+      }
+    });
+
+    if (Object.keys(cookieData).length > 0) {
+      return cookieData;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
 export interface GetAPIAuthInfoResult {
   headers: Record<string, string>;
   errors: string[];
@@ -62,7 +81,15 @@ export async function getAPIAuthInfo(
           );
           break;
         }
-        headers = { Cookie: cookieHeader };
+        {
+          const parsedCookies = parseCookieData(cookieHeader);
+          if (parsedCookies?.access_token) {
+            headers = {
+              Cookie: cookieHeader,
+              Authorization: `Bearer ${parsedCookies.access_token}`,
+            };
+          }
+        }
         break;
 
       case SecurityType.EXTERNAL_OAUTH2:
@@ -151,7 +178,7 @@ export async function getDataFromDB(
   }
 }
 
-export function getUrlData(
+export function getUrlDataSetup(
   sourceConfig: SourceConfiguration,
   authHeaders?: Record<string, string>
 ): { url: string; headers: Record<string, string> } {
@@ -257,7 +284,7 @@ export const fetchDataLayerData = async (
       );
     allErrors.push(...authErrors);
 
-    const { url, headers } = getUrlData(
+    const { url, headers } = getUrlDataSetup(
       dataLayerWithConfigs.datasource.SourceConfiguration,
       authHeaders
     );

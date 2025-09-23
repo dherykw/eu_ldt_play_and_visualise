@@ -5,7 +5,16 @@ import InfoOutlineIcon from '@mui/icons-material/InfoOutline';
 import ThreeDRotationIcon from '@mui/icons-material/ThreeDRotation';
 import VideocamOutlined from '@mui/icons-material/VideocamOutlined';
 import ViewQuiltOutlinedIcon from '@mui/icons-material/ViewQuiltOutlined';
-import { Box, Button, ListItemIcon, ListItemText, Menu, MenuItem } from '@mui/material';
+import {
+  Box,
+  Button,
+  ListItemIcon,
+  ListItemText,
+  Menu,
+  MenuItem,
+  useMediaQuery,
+  useTheme,
+} from '@mui/material';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { MAP_MODES } from '../../config/config.const';
@@ -28,6 +37,8 @@ function MapButtons({ handleSetMapMode, currentMapMode, hasLayers }: MapButtonsP
   const TRANSLATION_PREFIX = 'domains.maps.buttons';
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const open = Boolean(anchorEl);
+  const theme = useTheme();
+  const isLgScreen = useMediaQuery(theme.breakpoints.up('lg'));
 
   // Define which modes are enabled
   const enabledModes = [MAP_MODES.TWO_D_VIEW, MAP_MODES.COMPARE];
@@ -125,69 +136,107 @@ function MapButtons({ handleSetMapMode, currentMapMode, hasLayers }: MapButtonsP
         }}
       />
 
-      <Button
-        variant="text"
-        sx={{
-          opacity: 0.8,
-          textDecoration: viewButtonsConfig.some((button) => button.mode === currentMapMode)
-            ? 'underline'
-            : 'none',
-          textDecorationThickness: '2px',
-          textUnderlineOffset: '4px',
-          height: '24px !important',
-          minHeight: '24px !important',
-          '& .MuiButton-startIcon': {
-            marginRight: '2px',
-          },
-          '& .MuiButton-endIcon': {
-            marginLeft: '4px',
-          },
-        }}
-        startIcon={React.createElement(getCurrentViewIcon())}
-        endIcon={<ExpandMoreIcon />}
-        onClick={handleMenuClick}
-      >
-        {getCurrentViewLabel()}
-      </Button>
-
-      <Menu
-        data-testid="maps-view-mode-menu"
-        anchorEl={anchorEl}
-        open={open}
-        onClose={handleMenuClose}
-        slotProps={{
-          paper: {
-            'aria-labelledby': 'view-mode-button',
-          },
-        }}
-        transformOrigin={{ horizontal: 'left', vertical: 'top' }}
-        anchorOrigin={{ horizontal: 'left', vertical: 'bottom' }}
-      >
-        {viewButtonsConfig.map((button) => {
+      {isLgScreen ? (
+        viewButtonsConfig.map((button) => {
           const isCurrentMode = currentMapMode === button.mode;
           const isDisabled = isCurrentMode || !enabledModes.includes(button.mode);
+          let opacity = 0.8;
+          if (isCurrentMode) {
+            opacity = 1;
+          } else if (isDisabled) {
+            opacity = 0.3;
+          }
 
           return (
-            <MenuItem
+            <Button
               key={button.mode}
-              onClick={() => handleViewModeSelect(button.mode)}
-              disabled={isDisabled}
-              selected={isCurrentMode}
+              variant="text"
               sx={{
-                '&.Mui-selected': {
-                  backgroundColor: '#004494',
-                  color: '#ffffffff',
+                opacity,
+                textDecoration: isCurrentMode ? 'underline' : 'none',
+                textDecorationThickness: '2px',
+                textUnderlineOffset: '4px',
+                height: '24px !important',
+                minHeight: '24px !important',
+                '& .MuiButton-startIcon': {
+                  marginRight: '2px',
                 },
               }}
+              startIcon={<button.icon />}
+              onClick={() => handleSetMapMode(button.mode)}
+              disabled={isDisabled}
             >
-              <ListItemIcon>
-                <button.icon />
-              </ListItemIcon>
-              <ListItemText primary={t(`${TRANSLATION_PREFIX}.${button.translationKey}`)} />
-            </MenuItem>
+              {t(`${TRANSLATION_PREFIX}.${button.translationKey}`)}
+            </Button>
           );
-        })}
-      </Menu>
+        })
+      ) : (
+        <>
+          <Button
+            variant="text"
+            sx={{
+              opacity: 0.8,
+              textDecoration: viewButtonsConfig.some((button) => button.mode === currentMapMode)
+                ? 'underline'
+                : 'none',
+              textDecorationThickness: '2px',
+              textUnderlineOffset: '4px',
+              height: '24px !important',
+              minHeight: '24px !important',
+              '& .MuiButton-startIcon': {
+                marginRight: '2px',
+              },
+              '& .MuiButton-endIcon': {
+                marginLeft: '4px',
+              },
+            }}
+            startIcon={React.createElement(getCurrentViewIcon())}
+            endIcon={<ExpandMoreIcon />}
+            onClick={handleMenuClick}
+          >
+            {getCurrentViewLabel()}
+          </Button>
+
+          <Menu
+            data-testid="maps-view-mode-menu"
+            anchorEl={anchorEl}
+            open={open}
+            onClose={handleMenuClose}
+            slotProps={{
+              paper: {
+                'aria-labelledby': 'view-mode-button',
+              },
+            }}
+            transformOrigin={{ horizontal: 'left', vertical: 'top' }}
+            anchorOrigin={{ horizontal: 'left', vertical: 'bottom' }}
+          >
+            {viewButtonsConfig.map((button) => {
+              const isCurrentMode = currentMapMode === button.mode;
+              const isDisabled = isCurrentMode || !enabledModes.includes(button.mode);
+
+              return (
+                <MenuItem
+                  key={button.mode}
+                  onClick={() => handleViewModeSelect(button.mode)}
+                  disabled={isDisabled}
+                  selected={isCurrentMode}
+                  sx={{
+                    '&.Mui-selected': {
+                      backgroundColor: '#004494',
+                      color: '#ffffffff',
+                    },
+                  }}
+                >
+                  <ListItemIcon>
+                    <button.icon />
+                  </ListItemIcon>
+                  <ListItemText primary={t(`${TRANSLATION_PREFIX}.${button.translationKey}`)} />
+                </MenuItem>
+              );
+            })}
+          </Menu>
+        </>
+      )}
     </Box>
   );
 }

@@ -1,12 +1,12 @@
 import { act, render, screen, waitFor } from '@testing-library/react';
 import { useEffect } from 'react';
 import MapController from '../../../../src/components/Maps/MapController';
-import * as useSourcesData from '../../../../src/hooks/useSourcesData';
-import { CustomError } from '../../../../src/services/api';
-import { LayerType } from '../../../../src/models/maps.model';
-import { mapLayerConfigToLayerProps } from '../../../../src/utils/mapUtils';
-import { MAP_MODES } from '../../../../src/config/config.const';
 import { MapLibreErrorMessage } from '../../../../src/components/Maps/maps.interfaces';
+import { MAP_MODES } from '../../../../src/config/config.const';
+import * as useSourcesData from '../../../../src/hooks/useSourcesData';
+import { LayerType } from '../../../../src/models/maps.model';
+import { CustomError } from '../../../../src/services/api';
+import { mapLayerConfigToLayerProps } from '../../../../src/utils/mapUtils';
 
 const mockConfig = {
   apiBaseUrl: 'https://tests.tld',
@@ -44,7 +44,15 @@ const mockApiService = {
 describe('MapController', () => {
   const defaultProps = {
     apiService: mockApiService,
-    initialViewState: { longitude: 0, latitude: 0, zoom: 1 },
+    initialViewState: {
+      longitude: 0,
+      latitude: 0,
+      zoom: 1,
+      bounds: [
+        [0, 0],
+        [10, 10],
+      ] as [[number, number], [number, number]],
+    },
     mapStyle: 'test-style-id',
     style: { width: '100%', height: '100%' },
     id: undefined,

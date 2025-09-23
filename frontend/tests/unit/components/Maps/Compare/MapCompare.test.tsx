@@ -15,7 +15,15 @@ const defaultProps = {
   sources: [],
   layers: [],
   interactiveLayers: ['layer1'],
-  initialViewState: { longitude: 0, latitude: 0, zoom: 1 },
+  initialViewState: {
+    longitude: 0,
+    latitude: 0,
+    zoom: 1,
+    bounds: [
+      [0, 0],
+      [10, 10],
+    ] as [[number, number], [number, number]],
+  },
   style: { width: '100%', height: '500px' },
   onMapError: jest.fn(),
   isLoadingMapData: false,

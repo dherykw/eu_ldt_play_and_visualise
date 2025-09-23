@@ -1,8 +1,8 @@
-import { render, screen, act } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import MapCompareOne from '../../../../../src/components/Maps/Compare/MapCompareOne';
 import MapToolbarSideBySide from '../../../../../src/components/Maps/Compare/MapToolbarSideBySide';
-import { mapLayerConfigToLayerProps } from '../../../../../src/utils/mapUtils';
 import { LayerConfig } from '../../../../../src/components/Maps/maps.interfaces';
+import { mapLayerConfigToLayerProps } from '../../../../../src/utils/mapUtils';
 
 jest.mock('../../../../../src/components/Maps/Compare/MapToolbarSideBySide');
 jest.mock('../../../../../src/utils/mapUtils');
@@ -21,7 +21,15 @@ const defaultProps = {
   sources: [{ id: 'source1', type: 'geojson' as const, data: {} }],
   layers: initialLayers,
   interactiveLayers: ['layer1'],
-  initialViewState: { longitude: 0, latitude: 0, zoom: 1 },
+  initialViewState: {
+    longitude: 0,
+    latitude: 0,
+    zoom: 1,
+    bounds: [
+      [0, 0],
+      [10, 10],
+    ] as [[number, number], [number, number]],
+  },
   style: { width: '100%', height: '500px' },
   onMapError: jest.fn(),
   isLoadingMapData: false,

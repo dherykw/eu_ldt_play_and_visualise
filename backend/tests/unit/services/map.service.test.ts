@@ -4,6 +4,7 @@ import { DataLayer } from '../../../src/models/dataLayer.model';
 import { Map } from '../../../src/models/map.model';
 import { MapDatalayer } from '../../../src/models/mapDatalayer.model';
 import { MapPlot } from '../../../src/models/mapPlot.model';
+import { Municipality } from '../../../src/models/municipality.model';
 import { Plot } from '../../../src/models/plot.model';
 import {
   insertAsset,
@@ -39,6 +40,12 @@ vi.mock('../../../src/models/map.model', () => ({
     sequelize: {
       transaction: vi.fn(),
     },
+  },
+}));
+
+vi.mock('../../../src/models/municipality.model', () => ({
+  Municipality: {
+    findAll: vi.fn(),
   },
 }));
 
@@ -137,6 +144,7 @@ describe('map.service', () => {
           configuration: { key: 'plot1-key' },
         },
       ],
+      municipalities: [],
     };
 
     it('should create a map', async () => {
@@ -281,6 +289,7 @@ describe('map.service', () => {
       scope: MapScope.PRIVATE,
       layers: [],
       plots: [],
+      municipalities: [],
     };
 
     it('should throw an error if body is missing', async () => {
@@ -574,6 +583,7 @@ describe('map.service', () => {
           style_url: 'http://example.com/style.json',
           map_image: mockB64Image,
           scope_type: MapScope.PRIVATE,
+          Municipalities: [],
         },
       } as any);
 
@@ -601,7 +611,15 @@ describe('map.service', () => {
 
       const result = await getMapByIdService(mapId, 'user-id-123');
 
-      expect(Map.findByPk).toHaveBeenCalledWith(mapId);
+      expect(Map.findByPk).toHaveBeenCalledWith(mapId, {
+        include: [
+          {
+            model: Municipality,
+            as: 'Municipalities',
+            through: { attributes: [] },
+          },
+        ],
+      });
 
       const firstCallArgs = vi.mocked(Map.findAll).mock.calls[0][0];
       expect(firstCallArgs).toMatchObject({
@@ -657,6 +675,7 @@ describe('map.service', () => {
           { id: 'lay1', configuration: { b: 2 } },
         ],
         plots: [{ id: 'plot1', configuration: { p: 9 } }],
+        municipalities: [],
       });
     });
 
@@ -1066,6 +1085,11 @@ describe('map.service', () => {
         include: [
           { model: DataLayer, as: 'DataLayers' },
           { model: Plot, as: 'Plots' },
+          {
+            model: Municipality,
+            as: 'Municipalities',
+            through: { attributes: [] },
+          },
         ],
       });
       expect(updateAssetHandler).not.toHaveBeenCalled();
@@ -1119,6 +1143,7 @@ describe('map.service', () => {
               configuration: { key: 'plot1-key' },
             },
           ],
+          Municipalities: [],
         },
         update: vi.fn().mockResolvedValue(undefined),
       } as any;
@@ -1140,6 +1165,7 @@ describe('map.service', () => {
         plots: [],
         scope: mockMap.dataValues.scope_type,
         style_url: 'http://example.com/style.json',
+        municipalities: [],
       };
       const relationAsset = [
         {
@@ -1188,6 +1214,7 @@ describe('map.service', () => {
         plots: [],
         scope: mockMap.dataValues.scope_type,
         style_url: 'http://example.com/style.json',
+        municipalities: [],
       };
 
       expect(updateAssetHandler).toHaveBeenCalledWith(
@@ -1290,6 +1317,7 @@ describe('map.service', () => {
             configuration: { key: 'plot1-key' },
           },
         ],
+        municipalities: [],
       };
 
       vi.mocked(Map.findByPk).mockResolvedValue(mockMap);

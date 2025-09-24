@@ -29,7 +29,6 @@ interface MapButtonConfig {
   mode: string;
   icon: React.ElementType;
   translationKey: string;
-  isSeparator?: boolean;
 }
 
 function MapButtons({ handleSetMapMode, currentMapMode, hasLayers }: MapButtonsProps) {
@@ -69,15 +68,48 @@ function MapButtons({ handleSetMapMode, currentMapMode, hasLayers }: MapButtonsP
   };
 
   const getCurrentViewIcon = () => {
-    const currentViewButton = viewButtonsConfig.find((button) => button.mode === currentMapMode);
+    const currentViewButton = viewButtonsConfig.find((b) => b.mode === currentMapMode);
     return currentViewButton ? currentViewButton.icon : ViewQuiltOutlinedIcon;
   };
 
   const getCurrentViewLabel = () => {
-    const currentViewButton = viewButtonsConfig.find((button) => button.mode === currentMapMode);
+    const currentViewButton = viewButtonsConfig.find((b) => b.mode === currentMapMode);
     return currentViewButton
       ? t(`${TRANSLATION_PREFIX}.${currentViewButton.translationKey}`)
       : t(`${TRANSLATION_PREFIX}.2Dview`);
+  };
+
+  const renderModeButton = (button: MapButtonConfig, allowCompareCheck = false) => {
+    const isCurrentMode = currentMapMode === button.mode;
+    const compareDisabled = allowCompareCheck && button.mode === MAP_MODES.COMPARE && !hasLayers;
+    const isDisabled = isCurrentMode || !enabledModes.includes(button.mode) || compareDisabled;
+
+    let opacity = 0.8;
+    if (isCurrentMode) opacity = 1;
+    else if (isDisabled) opacity = 0.3;
+
+    return (
+      <Button
+        key={button.mode}
+        variant="text"
+        sx={{
+          opacity,
+          textDecoration: isCurrentMode ? 'underline' : 'none',
+          textDecorationThickness: '2px',
+          textUnderlineOffset: '4px',
+          height: '24px !important',
+          minHeight: '24px !important',
+          '& .MuiButton-startIcon': {
+            marginRight: '2px',
+          },
+        }}
+        startIcon={<button.icon />}
+        onClick={() => handleSetMapMode(button.mode)}
+        disabled={isDisabled}
+      >
+        {t(`${TRANSLATION_PREFIX}.${button.translationKey}`)}
+      </Button>
+    );
   };
 
   return (
@@ -91,40 +123,7 @@ function MapButtons({ handleSetMapMode, currentMapMode, hasLayers }: MapButtonsP
       }}
       data-testid="map-actions-buttons"
     >
-      {mainButtonsConfig.map((button) => {
-        const isCurrentMode = currentMapMode === button.mode;
-        const compareDisabled = button.mode === MAP_MODES.COMPARE && !hasLayers;
-        const isDisabled = isCurrentMode || !enabledModes.includes(button.mode) || compareDisabled;
-        let opacity = 0.8;
-        if (isCurrentMode) {
-          opacity = 1;
-        } else if (isDisabled) {
-          opacity = 0.3;
-        }
-
-        return (
-          <Button
-            key={button.mode}
-            variant="text"
-            sx={{
-              opacity,
-              textDecoration: isCurrentMode ? 'underline' : 'none',
-              textDecorationThickness: '2px',
-              textUnderlineOffset: '4px',
-              height: '24px !important',
-              minHeight: '24px !important',
-              '& .MuiButton-startIcon': {
-                marginRight: '2px',
-              },
-            }}
-            startIcon={<button.icon />}
-            onClick={() => handleSetMapMode(button.mode)}
-            disabled={isDisabled}
-          >
-            {t(`${TRANSLATION_PREFIX}.${button.translationKey}`)}
-          </Button>
-        );
-      })}
+      {mainButtonsConfig.map((button) => renderModeButton(button, true))}
 
       <Box
         sx={{
@@ -137,46 +136,14 @@ function MapButtons({ handleSetMapMode, currentMapMode, hasLayers }: MapButtonsP
       />
 
       {isLgScreen ? (
-        viewButtonsConfig.map((button) => {
-          const isCurrentMode = currentMapMode === button.mode;
-          const isDisabled = isCurrentMode || !enabledModes.includes(button.mode);
-          let opacity = 0.8;
-          if (isCurrentMode) {
-            opacity = 1;
-          } else if (isDisabled) {
-            opacity = 0.3;
-          }
-
-          return (
-            <Button
-              key={button.mode}
-              variant="text"
-              sx={{
-                opacity,
-                textDecoration: isCurrentMode ? 'underline' : 'none',
-                textDecorationThickness: '2px',
-                textUnderlineOffset: '4px',
-                height: '24px !important',
-                minHeight: '24px !important',
-                '& .MuiButton-startIcon': {
-                  marginRight: '2px',
-                },
-              }}
-              startIcon={<button.icon />}
-              onClick={() => handleSetMapMode(button.mode)}
-              disabled={isDisabled}
-            >
-              {t(`${TRANSLATION_PREFIX}.${button.translationKey}`)}
-            </Button>
-          );
-        })
+        viewButtonsConfig.map((button) => renderModeButton(button))
       ) : (
         <>
           <Button
             variant="text"
             sx={{
               opacity: 0.8,
-              textDecoration: viewButtonsConfig.some((button) => button.mode === currentMapMode)
+              textDecoration: viewButtonsConfig.some((b) => b.mode === currentMapMode)
                 ? 'underline'
                 : 'none',
               textDecorationThickness: '2px',

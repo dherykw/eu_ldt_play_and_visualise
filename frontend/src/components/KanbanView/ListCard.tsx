@@ -42,6 +42,7 @@ export default function ListCard<TModel extends ListCardItem>({
 
   return (
     <Card
+      onClick={() => handleOpenShowMap(card)}
       sx={{
         padding: '16px',
         gap: '10px',
@@ -51,6 +52,7 @@ export default function ListCard<TModel extends ListCardItem>({
         height: '412px',
         borderRadius: '12px',
         boxShadow: '1px 3px 7px rgba(0, 0, 0, 0.3)',
+        cursor: 'pointer',
       }}
     >
       <Box
@@ -60,6 +62,7 @@ export default function ListCard<TModel extends ListCardItem>({
           alignItems: 'center',
           p: '0px',
         }}
+        onClick={(e) => e.stopPropagation()}
       >
         <Chip
           label={t('common.information')}
@@ -134,7 +137,10 @@ export default function ListCard<TModel extends ListCardItem>({
         <Button
           size="small"
           variant="text"
-          onClick={() => handleOpenShowMap(card)}
+          onClick={(e) => {
+            e.stopPropagation();
+            handleOpenShowMap(card);
+          }}
           sx={{ backgroundColor: '#004494' }}
         >
           {t('common.open')}

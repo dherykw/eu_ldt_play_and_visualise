@@ -29,18 +29,10 @@ jest.mock('react-router-dom', () => ({
   ...jest.requireActual('react-router-dom'),
   useNavigate: jest.fn(),
 }));
-
-const mockApiServiceRequest = jest.fn();
 jest.mock('../../../../../src/context/ApiServiceContext', () => ({
-  ApiServiceContext: {
-    Consumer: ({ children }: { children: (apiService: unknown) => React.ReactNode }) => {
-      const apiService = {
-        request: mockApiServiceRequest,
-      };
-      return children(apiService);
-    },
-    Provider: ({ children }: { children: React.ReactNode }) => children,
-  },
+  ApiServiceContext: React.createContext({
+    request: jest.fn(),
+  }),
 }));
 
 jest.mock('../../../../../src/hooks/useValidateUnique', () => ({
@@ -53,13 +45,15 @@ jest.mock('../../../../../src/pages/Maps/MapsForms/MapsFormGeneral', () => ({
 }));
 jest.mock('../../../../../src/pages/Maps/MapsForms/MapsFormToolbar', () => ({
   __esModule: true,
-  default: jest.fn(({ isSidebarOpen, onOpenSidebar }) => (
-    <div data-testid="maps-form-toolbar">
-      {!isSidebarOpen && (
-        <button type="button" data-testid="open-sidebar-button" onClick={onOpenSidebar} />
-      )}
-    </div>
-  )),
+  default: jest.fn(
+    ({ isSidebarOpen, onOpenSidebar }: { isSidebarOpen: boolean; onOpenSidebar: () => void }) => (
+      <div data-testid="maps-form-toolbar">
+        {!isSidebarOpen && (
+          <button type="button" data-testid="open-sidebar-button" onClick={onOpenSidebar} />
+        )}
+      </div>
+    ),
+  ),
 }));
 jest.mock('../../../../../src/pages/Maps/MapsForms/MapsFormVisualization', () => ({
   __esModule: true,
@@ -115,6 +109,7 @@ describe('MapsForm', () => {
     if (name === 'municipalities') return [];
     return undefined;
   });
+  const mockApiServiceRequest = jest.fn();
 
   let watchedMunicipalities: string[] = [];
 
@@ -137,6 +132,20 @@ describe('MapsForm', () => {
     fonts: [],
   };
 
+  const originalToolbarMock = ({
+    isSidebarOpen,
+    onOpenSidebar,
+  }: {
+    isSidebarOpen: boolean;
+    onOpenSidebar: () => void;
+  }) => (
+    <div data-testid="maps-form-toolbar">
+      {!isSidebarOpen && (
+        <button type="button" data-testid="open-sidebar-button" onClick={onOpenSidebar} />
+      )}
+    </div>
+  );
+
   const renderWithProviders = (component: React.ReactElement) =>
     // eslint-disable-next-line implicit-arrow-linebreak
     render(
@@ -147,13 +156,12 @@ describe('MapsForm', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
+    (MapsFormToolbar as jest.Mock).mockImplementation(originalToolbarMock);
     watchedMunicipalities = [];
     (useForm as jest.Mock).mockReturnValue(defaultUseFormReturn);
     (useWatch as jest.Mock).mockImplementation((opts?) => {
-      if (opts && typeof opts === 'object') {
-        if (opts.name === 'style_url') return 'https://example.com/styles/fake';
-        if (opts.name === 'municipalities') return watchedMunicipalities;
-      }
+      if (opts?.name === 'style_url') return 'https://example.com/styles/fake';
+      if (opts?.name === 'municipalities') return watchedMunicipalities;
       return undefined;
     });
     (useValidateUnique as jest.Mock).mockReturnValue({
@@ -202,7 +210,8 @@ describe('MapsForm', () => {
     expect(screen.getByTestId('maps-form-visualization')).toBeInTheDocument();
   });
 
-  it.skip('should render with provided initialData', async () => {
+  it('should render with provided initialData', async () => {
+    jest.spyOn(React, 'useEffect').mockImplementation(() => {});
     const initialData = {
       name: 'Test Map',
       description: 'A test description',
@@ -266,6 +275,7 @@ describe('MapsForm', () => {
         },
       }),
     );
+    jest.spyOn(React, 'useEffect').mockRestore();
   });
 
   it('should call onChange prop when form values change', async () => {
@@ -397,13 +407,12 @@ describe('MapsForm', () => {
     expect(result).toBe('common.apiError');
   });
 
-  it.skip('should update mapStyle correctly when style_url changes', async () => {
+  it('should update mapStyle correctly when style_url changes', async () => {
+    const useEffectMock = jest.spyOn(React, 'useEffect').mockImplementation(() => {});
+
     (useWatch as jest.Mock).mockImplementation((opts?) => {
-      if (opts && typeof opts === 'object') {
-        if (opts.name === 'style_url') return 'https://example.com/styles/dark';
-        if (opts.name === 'municipalities') return [];
-      }
-      return undefined;
+      if (opts?.name === 'style_url') return 'https://example.com/styles/dark';
+      return [];
     });
 
     await act(async () => {
@@ -424,6 +433,7 @@ describe('MapsForm', () => {
       }),
       undefined,
     );
+    useEffectMock.mockRestore();
   });
 
   it('should update expandedSections state correctly when onToggleSection is called', async () => {
@@ -685,8 +695,8 @@ describe('MapsForm', () => {
     consoleErrorSpy.mockRestore();
   });
 
-  it.skip('should call onShowCancel when the cancel button in the toolbar is clicked', async () => {
-    (MapsFormToolbar as unknown as jest.Mock).mockImplementationOnce(({ onShowCancel }) => (
+  it('should call onShowCancel when the cancel button in the toolbar is clicked', async () => {
+    (MapsFormToolbar as unknown as jest.Mock).mockImplementation(({ onShowCancel }) => (
       <button
         type="button"
         data-testid="maps-form-toolbar-cancel-button"
@@ -806,7 +816,7 @@ describe('MapsForm', () => {
     expect(() => defaultOnChange()).not.toThrow();
   });
 
-  it.skip('should toggle sidebar state when onCloseSidebar and onOpenSidebar are called', async () => {
+  it('should toggle sidebar state when onCloseSidebar and onOpenSidebar are called', async () => {
     await act(async () => {
       renderWithProviders(
         <MapsForm
@@ -823,7 +833,7 @@ describe('MapsForm', () => {
     expect(screen.queryByTestId('open-sidebar-button')).not.toBeInTheDocument();
     expect(MapsFormToolbar).toHaveBeenCalledWith(
       expect.objectContaining({ isSidebarOpen: true }),
-      {},
+      undefined,
     );
 
     await act(async () => {
@@ -834,7 +844,7 @@ describe('MapsForm', () => {
     expect(screen.getByTestId('open-sidebar-button')).toBeInTheDocument();
     expect(MapsFormToolbar).toHaveBeenCalledWith(
       expect.objectContaining({ isSidebarOpen: false }),
-      {},
+      undefined,
     );
 
     await act(async () => {
@@ -845,7 +855,7 @@ describe('MapsForm', () => {
     expect(screen.queryByTestId('open-sidebar-button')).not.toBeInTheDocument();
     expect(MapsFormToolbar).toHaveBeenCalledWith(
       expect.objectContaining({ isSidebarOpen: true }),
-      {},
+      undefined,
     );
   });
 });

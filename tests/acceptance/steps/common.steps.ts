@@ -28,6 +28,7 @@ When("I click {string} button", async ({}, name: string) => {
 });
 
 Then("{string} message is( not) displayed", async ({page, $tags, $step, browser}, message: string) => {
+    await page.waitForLoadState('networkidle')
     if ($step.title.includes("not")) {
         let retry = 0
         while (!await commonPage.alertDialog.isVisible() && retry < 5) {

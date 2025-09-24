@@ -91,8 +91,9 @@ When(/^visibility icon display (hidden|show) value for "([^"]*)" layer$/, async 
 });
 
 Then(/^I should see maps in compare view$/, async ({}) => {
-
+    await expect(mapsPage.mapCompareLocator).toHaveCount(2)
 });
+
 Then('maps should( not) be same', async ({$step, browser}) => {
     //Visual verification for Firefox is only available in local machine, else there are issues with WebGL and generating maps
     if (browser.browserType().name() === 'firefox') {
@@ -106,7 +107,7 @@ When(/^I click on "([^"]*)" in (left|right) map$/, async ({}, buttonName: string
 
 });
 When(/^I hide (\d+) layer$/, async ({page}, layerRow: number) => {
-    await page.getByTestId('map-layers-dropdown').locator('..').getByRole('button').nth(layerRow-1).click()
+    await page.getByTestId('map-layers-dropdown').locator('..').getByRole('button').nth(layerRow - 1).click()
     await page.locator('.MuiPopover-root.MuiModal-root.css-17ewevk > .MuiBackdrop-root').click();
 });
 
@@ -115,4 +116,33 @@ Then(/^I see button "([^"]*)" is (disabled|enabled) in maps actions$/, async ({}
 });
 Then(/^I can see "([^"]*)" menu item$/, async ({}, menuItemName: string) => {
     await mapsPage.checkMenuItemIsVisible(menuItemName);
+});
+When(/^I click zoom (in|out) button in map$/, async ({}, zoomOption: string) => {
+    await mapsPage.clickZoomButton(zoomOption);
+});
+When(/^I click zoom (in|out) button in map to maximum$/, async ({page}, zoomOption: string) => {
+    while ((await mapsPage.zoomButton(zoomOption).isEnabled()) === true) {
+        const beforeZoom = await mapsPage.mapZoomValue.textContent()
+        await mapsPage.clickZoomButton(zoomOption);
+        await page.waitForTimeout(1000);
+        const afterZoom = await mapsPage.mapZoomValue.textContent()
+        if (beforeZoom === afterZoom) {
+            break;
+        }
+    }
+});
+Then(/^zoom is displaying "([^"]*)"$/, async ({}, zoomValue: string) => {
+    await mapsPage.checkZoomValue(zoomValue);
+});
+
+When(/^I move map to the (left|right)$/, async ({}, direction: string) => {
+    await mapsPage.moveMap(direction)
+});
+
+When(/^I move the map (up|down)$/, async ({}, direction: string) => {
+    await mapsPage.moveMap(direction)
+});
+
+Given(/^I open Layers information$/, async ({}) => {
+    await mapsPage.layerButtonLocator.click()
 });

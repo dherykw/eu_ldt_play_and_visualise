@@ -1,0 +1,76 @@
+@TS12905 @TS12833 @TP12615 @mode:serial
+Feature:  [P&V-NAV01] Zoom on the view of a map (ID: 12833)
+  [P&V-NAV02] Move on the view of a map (ID: 12905)
+
+
+  @preconditions
+  Scenario Outline: Map navigation preparation
+    Given I am logged in as <user>
+    And I navigate to "Maps"
+    When I click "New map" button
+    And a form to add a new map visualisation is displayed
+    When I fill maps visualisation form with:
+      | Name   | Description   | Scope Type  | Map Style Information | Municipalities       |
+      | <name> | <description> | <scopeType> | <mapStyleInformation> |MUN_Populated_places |
+    And I add layer in map with:
+      | Name       | DataLayers | Type   | Color  | Opacity |
+      | VIS_Pinkie | Pinkie     | Circle | ffc0cb | 100     |
+    And I click "Save" button
+    Then "A new map has been added" message is displayed
+
+    Examples:
+      | user  | name    | description | scopeType | mapStyleInformation |
+      | admin | MAP_nav | test        | Public    | BaseLayer           |
+
+  @TC12900 @tech
+  Scenario: P&V-NAV01-FTC01 - The system successfully zooms in/out on the map
+    Given I am logged in as technician
+    And I navigate to "Maps"
+    And I click Open on "MAP_nav" map
+    Then zoom is displaying "8.04"
+    When I click zoom in button in map
+    Then zoom is displaying "9.04"
+    When I click zoom in button in map
+    Then zoom is displaying "10.04"
+    When I click zoom out button in map
+    Then zoom is displaying "9.04"
+    When I click zoom out button in map
+    Then zoom is displaying "8.04"
+
+
+  @TC12902 @tech
+  Scenario: P&V-NAV01-FTC03 - The system cannot zoom out beyond the maximum level
+    Given I am logged in as technician
+    And I navigate to "Maps"
+    And I click Open on "MAP_nav" map
+    When I click zoom in button in map to maximum
+    Then zoom is displaying "22.00"
+
+  @TC12904 @tech
+  Scenario: P&V-NAV01-FTC04 - The system cannot zoom in beyond the minimum level
+    Given I am logged in as technician
+    And I navigate to "Maps"
+    And I click Open on "MAP_nav" map
+    When I click zoom out button in map to maximum
+    Then zoom is displaying "1.20"
+
+
+  @TC12904 @tech
+  Scenario: P&V-NAV02-FTC01 - The system successfully pans the map to a new area
+    Given I am logged in as technician
+    And I navigate to "Maps"
+    And I click Open on "MAP_nav" map
+    And capture map image
+    When I move map to the left
+    Then the map visualization should have changed
+    And capture map image
+    When I move the map up
+    Then the map visualization should have changed
+    And capture map image
+    When I move map to the right
+    Then the map visualization should have changed
+    And capture map image
+    When I move the map down
+    Then the map visualization should have changed
+
+

@@ -8,10 +8,10 @@ type GeoBoundaryOptions = {
 };
 
 export class MunicipalityPage extends CommonPage {
-    private municipalityForm: Locator;
-    private dataSourceDropDown: Locator;
-    private dataSourceList: Locator;
-    private dataSourceListOptions: (name: string) => Locator;
+    readonly municipalityForm: Locator;
+    readonly dataSourceDropDown: Locator;
+    readonly dataSourceList: Locator;
+    readonly dataSourceListOptions: (name: string) => Locator;
 
     constructor(page: Page) {
         super(page);
@@ -41,6 +41,10 @@ export class MunicipalityPage extends CommonPage {
             .fill("1");
         await this.spinButtonLocator("Max Longitude")
             .fill("1");
+        await this.spinButtonLocator("Min Latitude")
+            .fill("-1");
+        await this.spinButtonLocator("Min Longitude")
+            .fill("-1");
 
     }
 

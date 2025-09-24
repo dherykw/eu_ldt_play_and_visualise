@@ -141,7 +141,7 @@ export async function draggingItems({page, fromLocator, toLocator}: {
     await page.waitForLoadState('networkidle');
 }
 
-export async function compareImages(image1: any, image2: any, isSame?: boolean) {
+export async function compareImages(image1: any, image2: any, isSame?: boolean, tolerancePixels?: number) {
     const img1 = PNG.sync.read(image1);
     const img2 = PNG.sync.read(image2);
     const {width, height} = img1;
@@ -157,11 +157,11 @@ export async function compareImages(image1: any, image2: any, isSame?: boolean) 
     });
 
     console.log(`Pixel difference count: ${pixelDiff}`);
-    const tolerancePixels = Math.floor((width * height) * 0.001); // 0.1% tolerance
+    const tolerancePixelsValue = tolerancePixels || Math.floor((width * height) * 0.001); // 0.1% tolerance
     if (isSame) {
-        expect(pixelDiff).toBeLessThanOrEqual(tolerancePixels);
+        expect(pixelDiff).toBeLessThanOrEqual(tolerancePixelsValue);
     } else {
-        expect(pixelDiff).toBeGreaterThan(tolerancePixels);
+        expect(pixelDiff).toBeGreaterThan(tolerancePixelsValue);
     }
 
     // Optional: Save diff image for debugging

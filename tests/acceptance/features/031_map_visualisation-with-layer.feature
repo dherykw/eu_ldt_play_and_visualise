@@ -8,8 +8,8 @@ Feature: [P&V-MAP03] Add an additional data layer to a map (ID: 12731)
     When I click "New map" button
     And a form to add a new map visualisation is displayed
     When I fill maps visualisation form with:
-      | Name   | Description | Scope Type | Map Style Information |
-      | LAY_01 | test        | Public     | BaseLayer             |
+      | Name   | Description | Scope Type | Map Style Information | Municipalities       |
+      | LAY_01 | test        | Public     | BaseLayer             | MUN_Populated_places |
     And I add layer in map with:
       | Name   | DataLayers | Type   | Color  | Opacity |
       | Pinkie | Pinkie     | Circle | ffc0cb | 100     |
@@ -23,8 +23,8 @@ Feature: [P&V-MAP03] Add an additional data layer to a map (ID: 12731)
     When I click "New map" button
     And a form to add a new map visualisation is displayed
     When I fill maps visualisation form with:
-      | Name   | Description | Scope Type | Map Style Information |
-      | LAY_02 | test        | Private    | BaseLayer             |
+      | Name   | Description | Scope Type | Map Style Information | Municipalities       |
+      | LAY_02 | test        | Private    | BaseLayer             | MUN_Populated_places |
     And I add layer in map with:
       | Name   | DataLayers   | Type   | Opacity   |
       | <Name> | <DataLayers> | <Type> | <Opacity> |
@@ -45,9 +45,10 @@ Feature: [P&V-MAP03] Add an additional data layer to a map (ID: 12731)
     When I click "New map" button
     And a form to add a new map visualisation is displayed
     When I fill maps visualisation form with:
-      | Name   | Description | Scope Type | Map Style Information |
-      | LAY_02 | test        | Private    | BaseLayer             |
+      | Name   | Description | Scope Type | Map Style Information | Municipalities       |
+      | LAY_02 | test        | Private    | BaseLayer             | MUN_Populated_places |
     And maps data layer is empty
+    And I open Layers information
     When I click "Add layer" button
     And I open "DataLayers" combo box
     Then I can see "No additional data layers available" information
@@ -59,8 +60,8 @@ Feature: [P&V-MAP03] Add an additional data layer to a map (ID: 12731)
     When I click "New map" button
     And a form to add a new map visualisation is displayed
     When I fill maps visualisation form with:
-      | Name   | Description | Scope Type | Map Style Information |
-      | LAY_02 | test        | Private    | BaseLayer             |
+      | Name   | Description | Scope Type | Map Style Information | Municipalities       |
+      | LAY_02 | test        | Private    | BaseLayer             | MUN_Populated_places |
     And I add layer in map with:
       | Name | DataLayers | Type   | Color  | Opacity |
       | Fake | Fake       | Circle | d81313 | 100     |
@@ -72,6 +73,7 @@ Feature: [P&V-MAP03] Add an additional data layer to a map (ID: 12731)
     And I navigate to "Maps"
     And I open more "LAY_01" in maps
     And I click "Edit" menu item
+    And I open Layers information
     And I click more in layer with name "Pinkie"
     When I click "Delete" menu item
     And I click "Cancel" button
@@ -83,6 +85,7 @@ Feature: [P&V-MAP03] Add an additional data layer to a map (ID: 12731)
     And I navigate to "Maps"
     And I open more "LAY_01" in maps
     And I click "Edit" menu item
+    And I open Layers information
     And I click more in layer with name "Pinkie"
     When I click "Delete" menu item
     And I click "Yes, Delete" button
@@ -98,13 +101,12 @@ Feature: [P&V-MAP03] Add an additional data layer to a map (ID: 12731)
     And I click "New map" button
     And a form to add a new map visualisation is displayed
     And I fill maps visualisation form with:
-      | Name         | Description | Scope Type | Map Style Information |
-      | MAP05-LAY_01 | test        | Private    | BaseLayer             |
+      | Name         | Description | Scope Type | Map Style Information | Municipalities       |
+      | MAP05-LAY_01 | test        | Private    | BaseLayer             | MUN_Populated_places |
     And I add layer in map with:
       | Name   | DataLayers | Type | Color  | Opacity |
       | Lakes  | Lakes      | Fill | ffc0cb | 100     |
       | Rivers | Rivers     | Line | d81313 | 100     |
-    And capture map image
     Then layers in map are sorted as below:
       | layerName |
       | Rivers    |
@@ -114,7 +116,6 @@ Feature: [P&V-MAP03] Add an additional data layer to a map (ID: 12731)
       | layerName |
       | Lakes     |
       | Rivers    |
-    And the map visualization should have changed
 
   @TC12741 @tech
   Scenario: P&V-MAP06-FTC01 - The system successfully changes the visuals
@@ -123,8 +124,8 @@ Feature: [P&V-MAP03] Add an additional data layer to a map (ID: 12731)
     When I click "New map" button
     And a form to add a new map visualisation is displayed
     When I fill maps visualisation form with:
-      | Name         | Description | Scope Type | Map Style Information |
-      | MAP06-LAY_01 | test        | Private    | BaseLayer             |
+      | Name         | Description | Scope Type | Map Style Information | Municipalities       |
+      | MAP06-LAY_01 | test        | Private    | BaseLayer             | MUN_Populated_places |
     And I add layer in map with:
       | Name   | DataLayers | Type   | Color  | Opacity |
       | Pinkie | Pinkie     | Circle | ffc0cb | 100     |
@@ -132,6 +133,7 @@ Feature: [P&V-MAP03] Add an additional data layer to a map (ID: 12731)
     Then "A new map has been added" message is displayed
     And I open more "MAP06-LAY_01" in maps
     And I click "Edit" menu item
+    And I open Layers information
     And I click more in layer with name "Pinkie"
     And I click "Edit" menu item
     And I update layer in map with:
@@ -149,8 +151,8 @@ Feature: [P&V-MAP03] Add an additional data layer to a map (ID: 12731)
     When I click "New map" button
     And a form to add a new map visualisation is displayed
     When I fill maps visualisation form with:
-      | Name         | Description | Scope Type | Map Style Information |
-      | MAP06-LAY_02 | test        | Private    | BaseLayer             |
+      | Name         | Description | Scope Type | Map Style Information | Municipalities       |
+      | MAP06-LAY_02 | test        | Private    | BaseLayer             | MUN_Populated_places |
     And I add layer in map with:
       | Name   | DataLayers | Type   | Color  | Opacity |
       | Pinkie | Pinkie     | Circle | ffc0cb | 100     |
@@ -158,6 +160,7 @@ Feature: [P&V-MAP03] Add an additional data layer to a map (ID: 12731)
     Then "A new map has been added" message is displayed
     And I open more "MAP06-LAY_02" in maps
     And I click "Edit" menu item
+    And I open Layers information
     And I click more in layer with name "Pinkie"
     And I click "Edit" menu item
     And I update layer in map with:

@@ -8,8 +8,8 @@ Feature: [P&V-MAP01] Create and configure a new map (ID: 12716)
     When I click "New map" button
     And a form to add a new map visualisation is displayed
     When I fill maps visualisation form with:
-      | Name  | Description | Scope Type | Map Style Information |
-      | FTC01 | test        | Private    | Liberty_layer         |
+      | Name  | Description | Scope Type | Map Style Information | Municipalities       |
+      | FTC01 | test        | Private    | Liberty_layer         | MUN_Populated_places |
     And I click "Save" button
     Then "A new map has been added" message is displayed
 
@@ -20,8 +20,8 @@ Feature: [P&V-MAP01] Create and configure a new map (ID: 12716)
     When I click "New map" button
     And a form to add a new map visualisation is displayed
     When I fill maps visualisation form with:
-      | Name   | Description   | Scope Type   | Map Style Information   |
-      | <Name> | <Description> | <Scope Type> | <Map Style Information> |
+      | Name   | Description   | Scope Type   | Map Style Information   | Municipalities   |
+      | <Name> | <Description> | <Scope Type> | <Map Style Information> | MUN_Populated_places |
     And I click "Save" button
     Then error message "This field is required" appear for required field
 

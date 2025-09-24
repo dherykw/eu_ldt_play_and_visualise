@@ -108,6 +108,10 @@ describe('municipalities.mapper', () => {
         dataValues: {
           id: 'tech-muni-001',
           name: 'Technician Municipality',
+          minLatitude: 10,
+          minLongitude: 20,
+          maxLatitude: 30,
+          maxLongitude: 40,
         },
       };
 
@@ -116,6 +120,12 @@ describe('municipalities.mapper', () => {
       expect(result).toEqual({
         id: 'tech-muni-001',
         name: 'Technician Municipality',
+        geographicalBoundary: {
+          minLatitude: 10,
+          minLongitude: 20,
+          maxLatitude: 30,
+          maxLongitude: 40,
+        },
       });
     });
   });

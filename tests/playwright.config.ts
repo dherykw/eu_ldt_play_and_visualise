@@ -60,6 +60,11 @@ export default defineConfig({
             use: {...devices["Desktop Chrome"]}
         },
         {
+            name: "chromium-login",
+            testMatch: /log(in|out)/,
+            use: {...devices["Desktop Chrome"]}
+        },
+        {
             name: "firefox",
             testMatch: /^(?!.*log(in|out)).*$/,
             use: {...devices["Desktop Firefox"]}

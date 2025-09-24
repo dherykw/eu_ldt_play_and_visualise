@@ -238,12 +238,11 @@ describe('getAPIAuthInfo', () => {
   it('should set Cookie header and Bearer for SecurityType.EU_LDT_IDENTITY_MANAGEMENT', async () => {
     const now = Date.now();
     const mockAccessToken = `access_token-${now}`;
-    const mockCookieData = `id_token=id_token-${now}; access_token=${mockAccessToken}; refresh_token=refresh_token-${now}`;
-    const mockCookie = mockCookieData;
+    const mockCookie = `id_token=id_token-${now}; access_token=${mockAccessToken}; refresh_token=refresh_token-${now}`;
     const result = await getAPIAuthInfo(mockSecurityConfigEuLdt, mockCookie);
 
     expect(result.headers).toEqual({
-      Cookie: mockCookie,
+      Cookie: `access_token=${mockAccessToken}`,
       Authorization: `Bearer ${mockAccessToken}`,
     });
     expect(result.errors).toEqual([]);

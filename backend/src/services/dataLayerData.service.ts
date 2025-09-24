@@ -85,7 +85,7 @@ export async function getAPIAuthInfo(
           const parsedCookies = parseCookieData(cookieHeader);
           if (parsedCookies?.access_token) {
             headers = {
-              Cookie: cookieHeader,
+              Cookie: `access_token=${parsedCookies.access_token}`,
               Authorization: `Bearer ${parsedCookies.access_token}`,
             };
           }

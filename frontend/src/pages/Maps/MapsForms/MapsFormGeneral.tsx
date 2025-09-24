@@ -64,7 +64,11 @@ function MapsFormGeneral({
         }}
       >
         <Box sx={{ width: '100%', display: 'flex', alignItems: 'center', flexDirection: 'column' }}>
-          <IconButton aria-label="Map" onClick={onClickShowMapInformation}>
+          <IconButton
+            aria-label="Map"
+            onClick={onClickShowMapInformation}
+            data-testid="map-information-button"
+          >
             <MapOutlinedIcon />
           </IconButton>
           <Box
@@ -75,7 +79,11 @@ function MapsFormGeneral({
           />
         </Box>
         <Box sx={{ width: '100%', display: 'flex', alignItems: 'center', flexDirection: 'column' }}>
-          <IconButton aria-label="Layer" onClick={onClickShowLayersPlots}>
+          <IconButton
+            aria-label="Layer"
+            onClick={onClickShowLayersPlots}
+            data-testid="layers-plots-button"
+          >
             <LayersOutlinedIcon />
           </IconButton>
           <Box

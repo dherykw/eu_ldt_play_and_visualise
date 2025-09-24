@@ -47,7 +47,7 @@ function MapsFormVisualization({
   const initialViewState: MapInitialViewState = {
     bounds: [
       [combineBoundary.minLongitude, combineBoundary.minLatitude],
-      [combineBoundary.maxLongitude, combineBoundary.maxLatitude]
+      [combineBoundary.maxLongitude, combineBoundary.maxLatitude],
     ],
     zoom: 3,
     pitch: 0,

@@ -108,7 +108,7 @@ Feature: [P&V-VIZ01] Select map to display
 #    And I can see "1st Person View" menu item
 
 
-  @TC12899 @tech @axe
+  @TC12899 @tech @axe @webGL
   Scenario: P&V-VIZ02-FTC03 - The system displays an error when the map cannot be displayed in 2D due to the data being incomplete or invalid.
     Given I am logged in as technician
     And I navigate to "Maps"
@@ -116,7 +116,7 @@ Feature: [P&V-VIZ01] Select map to display
     When I click Open on "MAP_admin_pub" map
     Then map error message "AJAXError" appear
 
-  @TC12888 @tech @axe
+  @TC12888 @tech @axe @webGL
   Scenario: P&V-VIZ10-FTC01 - The system successfully enables the side-by-side mode from the maps’ representation menu.
     Given I am logged in as technician
     And I navigate to "Maps"

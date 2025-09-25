@@ -1,4 +1,4 @@
-@TS12905 @TS12833 @TP12615 @mode:serial
+@TS12905 @TS12833 @TP12615 @mode:serial @webGL
 Feature:  [P&V-NAV01] Zoom on the view of a map (ID: 12833)
   [P&V-NAV02] Move on the view of a map (ID: 12905)
 

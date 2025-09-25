@@ -206,7 +206,7 @@ acceptance-tests-browser:
     			npm install --workspace=tests --legacy-peer-deps \
     			&& export CI=true \
     			&& npx playwright install --with-deps  \
-    			&& npx bddgen \
+    			&& npx bddgen --tags "not @webGL"\
     			&& BROWSER=$(BROWSER) npx playwright test; \
 	else \
 		docker run --rm \

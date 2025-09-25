@@ -10,7 +10,8 @@
   "maps": {
     "datalayers": "Couches de données",
     "maps_visualisation": "Visualisation de cartes",
-    "plots": "Graphiques"
+    "plots": "Graphiques",
+    "municipalities": "Municipalités"
   },
   "domains": {
     "dataSources": {
@@ -201,7 +202,7 @@
       "delete_body_plot": "Êtes-vous sûr de vouloir supprimer ce graphique?",
       "close": "fermer",
       "open": "ouvert",
-      "setup": "configuration",
+      "selectMunicipalities": "Sélectionner les municipalités associées",
       "errors": {
         "nameExists": "Le nom de la carte existe déjà",
         "layerNameExists": "Le nom de la couche existe déjà",
@@ -260,12 +261,11 @@
         "plot": "Ajouter Parcelle",
         "summary": "Résumé de la Carte",
         "compare": "Comparer",
-        "layers": "Couches",
-        "language": "Langue",
         "mapSettings": "Paramètres de la Carte",
         "3Dview": "Vue 3D",
         "2Dview": "Vue 2D",
-        "1stPersonView": "Vue à la Première Personne"
+        "1stPersonView": "Vue à la Première Personne",
+        "report": "Rapport"
       },
       "layers": {
         "types": {

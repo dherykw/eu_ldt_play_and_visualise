@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { MapError } from '../../../../../src/components/Maps/maps.interfaces';
 import MapsFormLayout from '../../../../../src/pages/Maps/MapsForms/MapsFormLayout/MapsFormLayout';
 import { CustomError } from '../../../../../src/services/api';
+import { MAP_MODES } from '../../../../../src/config/config.const';
 
 const MockMapsFormVisualization = jest.fn(
   ({ onMapControllerErrors }: { onMapControllerErrors: (errors: MapError[]) => void }) => {
@@ -35,10 +36,18 @@ describe('MapsFormLayout', () => {
       layers: [],
       onMapControllerErrors: jest.fn(),
       onMapStyleData: jest.fn(),
+      currentMapMode: MAP_MODES.TWO_D_VIEW,
+      combineBoundary: {
+        minLongitude: 0,
+        minLatitude: 0,
+        maxLongitude: 0,
+        maxLatitude: 0,
+      },
     },
     onVisualizationErrors: jest.fn(),
     properties: {},
     onCloseDetailsPanel: jest.fn(),
+    currentMapMode: MAP_MODES.TWO_D_VIEW,
   };
 
   beforeEach(() => {
@@ -57,6 +66,7 @@ describe('MapsFormLayout', () => {
         onVisualizationErrors={defaultProps.onVisualizationErrors}
         properties={defaultProps.properties}
         onCloseDetailsPanel={defaultProps.onCloseDetailsPanel}
+        currentMapMode={defaultProps.currentMapMode}
       />,
     );
     expect(screen.getByTestId('toolbar-content')).toBeInTheDocument();
@@ -75,6 +85,7 @@ describe('MapsFormLayout', () => {
         onVisualizationErrors={defaultProps.onVisualizationErrors}
         properties={defaultProps.properties}
         onCloseDetailsPanel={defaultProps.onCloseDetailsPanel}
+        currentMapMode={defaultProps.currentMapMode}
       />,
     );
     expect(screen.getByTestId('sidebar-content')).toBeInTheDocument();
@@ -93,6 +104,26 @@ describe('MapsFormLayout', () => {
         onVisualizationErrors={defaultProps.onVisualizationErrors}
         properties={defaultProps.properties}
         onCloseDetailsPanel={defaultProps.onCloseDetailsPanel}
+        currentMapMode={defaultProps.currentMapMode}
+      />,
+    );
+    expect(screen.queryByTestId('sidebar-content')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'domains.maps.close' })).not.toBeInTheDocument();
+  });
+
+  it('should not render sidebar content when isSidebarOpen is true but currentMapMode is COMPARE', () => {
+    render(
+      <MapsFormLayout
+        isSidebarOpen
+        onCloseSidebar={defaultProps.onCloseSidebar}
+        sidebarContent={defaultProps.sidebarContent}
+        toolbarContent={defaultProps.toolbarContent}
+        VisualizationComponent={defaultProps.VisualizationComponent}
+        visualizationProps={defaultProps.visualizationProps}
+        onVisualizationErrors={defaultProps.onVisualizationErrors}
+        properties={defaultProps.properties}
+        onCloseDetailsPanel={defaultProps.onCloseDetailsPanel}
+        currentMapMode={MAP_MODES.COMPARE}
       />,
     );
     expect(screen.queryByTestId('sidebar-content')).not.toBeInTheDocument();
@@ -111,6 +142,7 @@ describe('MapsFormLayout', () => {
         onVisualizationErrors={defaultProps.onVisualizationErrors}
         properties={defaultProps.properties}
         onCloseDetailsPanel={defaultProps.onCloseDetailsPanel}
+        currentMapMode={defaultProps.currentMapMode}
       />,
     );
     fireEvent.click(screen.getByRole('button', { name: 'domains.maps.close' }));
@@ -129,6 +161,7 @@ describe('MapsFormLayout', () => {
         onVisualizationErrors={defaultProps.onVisualizationErrors}
         properties={defaultProps.properties}
         onCloseDetailsPanel={defaultProps.onCloseDetailsPanel}
+        currentMapMode={defaultProps.currentMapMode}
       />,
     );
     expect(screen.getByRole('button', { name: 'domains.maps.close' })).toHaveTextContent(
@@ -148,6 +181,7 @@ describe('MapsFormLayout', () => {
         onVisualizationErrors={defaultProps.onVisualizationErrors}
         properties={defaultProps.properties}
         onCloseDetailsPanel={defaultProps.onCloseDetailsPanel}
+        currentMapMode={defaultProps.currentMapMode}
       />,
     );
 

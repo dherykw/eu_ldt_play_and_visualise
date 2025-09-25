@@ -53,6 +53,7 @@ When(/^maps visualisation is unavailable$/, async ({page}) => {
 });
 
 When(/^I (add|update) layer in map with:$/, async ({}, action: string, layerTable: DataTable) => {
+    if(!await mapsPage.addLayerToMapButton.isVisible()) await mapsPage.layerButtonLocator.click();
     if (action === 'add') await mapsPage.fillAddingLayerToMapForm(layerTable.hashes())
     if (action === 'update') await mapsPage.fillLayerForm(layerTable.hashes()[0])
 });

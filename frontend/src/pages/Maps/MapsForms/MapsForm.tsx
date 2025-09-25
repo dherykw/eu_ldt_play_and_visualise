@@ -9,6 +9,7 @@ import '../../../assets/styles/components.scss';
 import { FormComponentRenderProps } from '../../../components/Forms/FormManager';
 import PVConfirmDelete from '../../../components/Forms/PVConfirmDelete';
 import { LayerConfig, MapError, MapStyleInfo } from '../../../components/Maps/maps.interfaces';
+import { MAP_MODES } from '../../../config/config.const';
 import { APP_ROUTES } from '../../../config/routes.const';
 import { ApiServiceContext } from '../../../context/ApiServiceContext';
 import { useReadOnly } from '../../../context/ReadOnlyContext';
@@ -27,6 +28,7 @@ import {
   editMapLayer,
   handleActualLayerSubmit,
   prepareLayerForDeletion,
+  toBool,
   toggleMapLayerVisibility,
   validateLayerKey,
   validateLayerName,
@@ -39,6 +41,9 @@ import MapsFormPlot from './MapsFormPlot';
 import MapsFormToolbar from './MapsFormToolbar';
 import type { MapsFormVisualizationProps } from './MapsFormVisualization';
 import MapsFormVisualization from './MapsFormVisualization';
+import { combineBoundaries } from '../../../utils/mapBoundaries';
+import { GeographicalBoundary, MunicipalitiesModel } from '../../../models/municipalities.model';
+import { getIdFromObjectOrString } from '../../../components/Forms/utils/formUtils';
 
 interface MapsFormProps {
   readonly initialData?: Partial<MapsFormData>;
@@ -78,6 +83,7 @@ function MapsForm({
   const capturePromiseRef = useRef<CapturePromiseRefType | null>(null);
   const { isReadOnly } = useReadOnly();
   const [isSidebarOpen, setIsSidebarOpen] = useState(!isReadOnly);
+  const [currentMapMode, setCurrentMapMode] = useState(MAP_MODES.TWO_D_VIEW);
 
   const navigate = useNavigate();
 
@@ -113,6 +119,7 @@ function MapsForm({
       style_url: initialData?.style_url ?? undefined,
       layers: initialData?.layers ?? [],
       plots: initialData?.plots ?? [],
+      municipalities: initialData?.municipalities?.map((m) => getIdFromObjectOrString(m)) ?? [],
     },
   });
 
@@ -208,6 +215,7 @@ function MapsForm({
       style_url: initialData?.style_url ?? '',
       layers: normalized,
       plots: initialData?.plots ?? [],
+      municipalities: initialData?.municipalities?.map((m) => getIdFromObjectOrString(m)) ?? [],
     });
   }, [initialData, reset]);
 
@@ -269,12 +277,28 @@ function MapsForm({
   const [captureBudget, setCaptureBudget] = useState<number | undefined>(undefined);
 
   const handleActualSubmit: SubmitHandler<MapsFormData> = async (formData) => {
+    // Ensure we are in 2D mode before saving
+    if (currentMapMode !== MAP_MODES.TWO_D_VIEW) {
+      setCurrentMapMode(MAP_MODES.TWO_D_VIEW);
+      await new Promise<void>((resolve) => {
+        if (mapRef.current) {
+          mapRef.current.once('idle', () => {
+            resolve();
+          });
+        } else {
+          // Resolve immediately if mapRef is not available
+          resolve();
+        }
+      });
+    }
+
     setCaptureTrigger(true);
     try {
       const updatedFormData = {
         ...formData,
         layers: (getValues('layers') ?? []).map(({ rhfId, ...rest }) => rest as MapLayer),
         plots: [],
+        municipalities: getValues('municipalities'),
       };
 
       const baseBytes = jsonSizeBytes(updatedFormData);
@@ -311,6 +335,30 @@ function MapsForm({
     toggleMapLayerVisibility(layer, { layerFields, updateLayer });
   };
 
+  const [activeSection, setActiveSection] = useState<'map' | 'layersPlots'>('map');
+
+  const handleClickShowMapInformation = () => setActiveSection('map');
+  const handleClickShowLayersPlots = () => setActiveSection('layersPlots');
+
+  const handleApplyCompareResult = (layersFromCompare: LayerConfig[]) => {
+    layersFromCompare.forEach((cmp) => {
+      const index = layerFields.findIndex((l) => l.configuration.key === cmp.configuration.key);
+      if (index >= 0) {
+        const current = layerFields[index];
+        const newVis = toBool(cmp.configuration.visibility);
+        if (current.configuration.visibility !== newVis) {
+          updateLayer(index, {
+            ...current,
+            configuration: {
+              ...current.configuration,
+              visibility: newVis,
+            },
+          });
+        }
+      }
+    });
+  };
+
   const mapStyleError = useMemo(
     () => mapErrorsFromController.find((error) => error.id === 'map-style-fetch-error'),
     [mapErrorsFromController],
@@ -338,12 +386,17 @@ function MapsForm({
       onToggleLayerVisibility={handleToggleVisibility}
       showLayerForm={showLayerForm}
       showPlotForm={showPlotForm}
+      activeSection={activeSection}
+      onClickShowMapInformation={handleClickShowMapInformation}
+      onClickShowLayersPlots={handleClickShowLayersPlots}
       isReadOnly={isReadOnly}
       onReorderLayers={(activeKey, overKey) =>
         // eslint-disable-next-line implicit-arrow-linebreak, prettier/prettier
         handleReorderLayers(activeKey, overKey, layerFields, getValues, setValue)}
     />
   );
+
+  const handleSetMapMode = useCallback((mode: string) => setCurrentMapMode(mode), []);
 
   const toolbarContent = (
     <MapsFormToolbar
@@ -354,8 +407,40 @@ function MapsForm({
       isSubmitDisabled={isSubmitDisabled}
       isReadOnly={isReadOnly}
       onShowCancel={onShowCancel}
+      handleSetMapMode={handleSetMapMode}
+      currentMapMode={currentMapMode}
+      hasLayers={layerFields.length > 0}
     />
   );
+
+  const selectedMunicipalities = useWatch({
+    control,
+    name: 'municipalities',
+  });
+
+  const [boundaries, setBoundaries] = useState<GeographicalBoundary[]>([]);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    const load = async () => {
+      const ids = selectedMunicipalities;
+      const items = await Promise.all(
+        ids.map((id) => apiService.request<MunicipalitiesModel>(`municipalities/${id}`, 'get')),
+      );
+
+      const geoms = items.map((m) => m.geographicalBoundary);
+
+      if (!cancelled) setBoundaries(geoms);
+    };
+
+    load();
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedMunicipalities, apiService]);
+
+  const combineBoundary = combineBoundaries(boundaries ?? []);
 
   const visualizationProps: MapsFormVisualizationProps = {
     id: initialData?.id,
@@ -368,6 +453,9 @@ function MapsForm({
     onMapControllerErrors: handleMapControllerErrors,
     onFeatureClick: handleFeatureClick,
     onMapStyleData,
+    currentMapMode,
+    onApplyCompareResult: handleApplyCompareResult,
+    combineBoundary,
   };
 
   const handleCloseDetailsPanel = () => setProperties(undefined);
@@ -386,6 +474,7 @@ function MapsForm({
           properties={properties}
           onCloseDetailsPanel={handleCloseDetailsPanel}
           onFeatureClick={handleFeatureClick}
+          currentMapMode={currentMapMode}
         />
       </form>
       {itemToDelete && (

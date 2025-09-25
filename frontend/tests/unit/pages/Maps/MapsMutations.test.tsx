@@ -27,7 +27,7 @@ jest.mock('../../../../src/pages/Maps/MapsForms/MapsFormManager', () => ({
         <button
           data-testid="change-button"
           type="button"
-          onClick={() => onChange && onChange({ id: '1', name: 'Changed Map' })}
+          onClick={() => onChange({ id: '1', name: 'Changed Map' })}
         >
           Change
         </button>
@@ -58,6 +58,7 @@ describe('MapsMutations Component', () => {
       map_image: 'b64image',
       layers: [],
       plots: [],
+      municipalities: [],
     };
 
     render(
@@ -105,7 +106,6 @@ describe('MapsMutations Component', () => {
   });
 
   it('calls onFormSubmit when the MapsFormManager component triggers onSubmit', async () => {
-    const user = userEvent.setup();
     const mockOnFormSubmit = jest.fn();
     const mockOnClosePanel = jest.fn();
 
@@ -114,7 +114,7 @@ describe('MapsMutations Component', () => {
     );
 
     const submitButton = screen.getByTestId('submit-button');
-    await user.click(submitButton);
+    await userEvent.click(submitButton);
 
     expect(mockOnFormSubmit).toHaveBeenCalledTimes(1);
     expect(mockOnFormSubmit).toHaveBeenCalledWith({ id: '1', name: 'Test Map' });

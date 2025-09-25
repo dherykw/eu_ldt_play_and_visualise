@@ -2,7 +2,7 @@ import {Given, When, Then, Before} from "../support/hooks";
 import {CommonPage} from "./pageObject/common.page";
 import {checkAccessibility} from "../support/checkAccessibility";
 import {expect} from "@playwright/test";
-import {mockGetTools} from "../support/commonFunctions";
+import {blockResponses, mockGetTools} from "../support/commonFunctions";
 
 let commonPage: CommonPage;
 
@@ -28,6 +28,7 @@ When("I click {string} button", async ({}, name: string) => {
 });
 
 Then("{string} message is( not) displayed", async ({page, $tags, $step, browser}, message: string) => {
+    await page.waitForLoadState('networkidle')
     if ($step.title.includes("not")) {
         let retry = 0
         while (!await commonPage.alertDialog.isVisible() && retry < 5) {
@@ -117,4 +118,20 @@ Then(/^I can see "([^"]*)" information$/, async ({page}, information: string) =>
 
 Then(/^I can see "([^"]*)" header$/, async ({page}, headerName: string) => {
     await expect(page.getByRole('heading', {name: headerName})).toBeVisible()
+});
+
+Then(/^I see button "([^"]*)" is (disabled|enabled)$/, async ({}, buttonName: string, isDiabled: string) => {
+    await commonPage.buttonIsDisabled(commonPage.button(buttonName), isDiabled === 'disabled')
+});
+
+Given(/^requests for "([^"]*)" are blocked$/, async ({page}, urlAddress: string) => {
+    await blockResponses(page, new RegExp(urlAddress, 'i'))
+});
+Then(/^map error message "([^"]*)" appear$/, async ({page, $tags, browser}, errorText: string) => {
+    await expect(page.getByTestId('map-error')).toContainText(errorText)
+    if ($tags.includes("@axe") && browser.browserType().name() === 'chromium') {
+        const violations = await checkAccessibility(page);
+        expect.soft(violations)
+            .toHaveLength(0);
+    }
 });

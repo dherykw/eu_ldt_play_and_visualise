@@ -25,6 +25,7 @@ export interface MapBody {
   map_image: string;
   layers: MapLayersPlots[];
   plots: MapLayersPlots[];
+  municipalities: string[];
 }
 
 export interface MapParams {

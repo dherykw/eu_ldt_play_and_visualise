@@ -4,6 +4,7 @@ import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import type * as Css from 'csstype';
 import MapsFormItem, { MapsFormItemProps } from './MapsFormItem';
+import { toBool } from '../../../utils/mapLayerUtils';
 
 interface SortableMapsFormItemProps extends MapsFormItemProps {
   readonly id: string;
@@ -25,14 +26,17 @@ function MapsSortableFormItem({ id, ...props }: SortableMapsFormItemProps): Reac
     userSelect: 'none' as Css.Property.UserSelect,
   };
 
-  const toBool = (v: unknown) => v === true || v === 'true' || v === 1 || v === '1';
-
   return (
     <Box
       ref={setNodeRef}
       style={style}
       // eslint-disable-next-line react/jsx-props-no-spreading
-      {...attributes}
+      {...(() => {
+        // Destructure to remove 'role' from attributes to prevent nested interactive controls,
+        // while retaining other attributes necessary for sortable functionality.
+        const { role, ...restAttributes } = attributes;
+        return restAttributes;
+      })()}
       // eslint-disable-next-line react/jsx-props-no-spreading
       {...listeners}
     >

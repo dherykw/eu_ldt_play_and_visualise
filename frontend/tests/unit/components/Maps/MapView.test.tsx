@@ -12,7 +12,12 @@ import {
 import { ReactNode, RefObject } from 'react';
 import type { Map as MaplibreMap } from 'maplibre-gl';
 import MapView from '../../../../src/components/Maps/MapView';
-import { LayerConfig, MapSource } from '../../../../src/components/Maps/maps.interfaces';
+import {
+  LayerConfig,
+  MapInitialViewState,
+  MapLibreErrorMessage,
+  MapSource,
+} from '../../../../src/components/Maps/maps.interfaces';
 import { mapLayerConfigToLayerProps } from '../../../../src/utils/mapUtils';
 import useMapCapture from '../../../../src/hooks/useMapCapture';
 
@@ -37,6 +42,8 @@ const mockMapInstance = {
   })),
   getLayer: jest.fn(() => true),
   removeLayer: jest.fn(),
+  getZoom: jest.fn(() => 10),
+  fitBounds: jest.fn(),
 };
 
 const mockMapRef = {
@@ -151,9 +158,11 @@ jest.mock('../../../../src/hooks/useMapCapture', () => ({
 const mockUseMapCapture = useMapCapture as jest.MockedFunction<typeof useMapCapture>;
 
 describe('MapView', () => {
-  const mockInitialViewState = {
-    longitude: 0,
-    latitude: 0,
+  const mockInitialViewState: MapInitialViewState = {
+    bounds: [
+      [0, 0],
+      [1, 1],
+    ],
     zoom: 10,
     bearing: 0,
     pitch: 0,
@@ -673,12 +682,14 @@ describe('MapView', () => {
 });
 
 describe('MapView keyboard pan behavior', () => {
-  const mockInitialViewState = {
-    longitude: 0,
-    latitude: 0,
+  const mockInitialViewState: MapInitialViewState = {
     zoom: 10,
     bearing: 0,
     pitch: 0,
+    bounds: [
+      [0, 0],
+      [1, 1],
+    ],
   };
   const mockMapStyle: StyleSpecification = { version: 8, sources: {}, layers: [] };
   const mockStyle = { width: '100%', height: '100%' };
@@ -718,10 +729,12 @@ describe('MapView keyboard pan behavior', () => {
     mapElement.focus();
     await userEvent.keyboard('{ArrowRight}');
 
+    const longitude = 0;
+    const latitude = 0;
     const panAmount = 0.1;
     const pannedRightViewState = {
-      longitude: mockInitialViewState.longitude + panAmount,
-      latitude: mockInitialViewState.latitude,
+      longitude: longitude + panAmount,
+      latitude,
       zoom: mockInitialViewState.zoom,
     };
 
@@ -786,10 +799,12 @@ describe('MapView keyboard pan behavior', () => {
     mapElement.focus();
     await userEvent.keyboard('{Shift>}{ArrowRight}');
 
+    const longitude = 0;
+    const latitude = 0;
     const rotateAmount = 15; // degrees
     const rotatedViewState = {
-      longitude: mockInitialViewState.longitude,
-      latitude: mockInitialViewState.latitude,
+      longitude,
+      latitude,
       zoom: mockInitialViewState.zoom,
       bearing: mockInitialViewState.bearing
         ? mockInitialViewState.bearing + rotateAmount
@@ -835,10 +850,12 @@ describe('MapView keyboard pan behavior', () => {
     mapElement.focus();
     await userEvent.keyboard('{Shift>}{ArrowDown}');
 
+    const longitude = 0;
+    const latitude = 0;
     const pitchAmount = 10; // degrees
     const pitchedViewState = {
-      longitude: mockInitialViewState.longitude,
-      latitude: mockInitialViewState.latitude,
+      longitude,
+      latitude,
       zoom: mockInitialViewState.zoom,
       bearing: mockInitialViewState.bearing,
       pitch: mockInitialViewState.pitch ? mockInitialViewState.pitch + pitchAmount : pitchAmount,
@@ -892,14 +909,10 @@ describe('MapView keyboard pan behavior', () => {
       throw new Error('onError prop was not captured by the mock Map component.');
     }
 
-    const expectedErrorObject = {
-      type: 'map',
-      error: {
-        name: 'Error',
-        message: 'Map loading failed',
-        code: 'map-load-error',
-      },
-      id: 'map-load-error',
+    const expectedErrorObject: MapLibreErrorMessage = {
+      type: 'UnknownError',
+      domain: null,
+      message: 'Map loading failed',
     };
 
     expect(mockOnMapError).toHaveBeenCalledWith(expectedErrorObject);

@@ -39,7 +39,7 @@ const getCookieOptions = () => {
   > = {
     path: '/',
     httpOnly: true,
-    secure: true,
+    secure: !process.env.ENABLE_INSECURE_COOKIE,
     sameSite: 'lax' as const,
   };
 

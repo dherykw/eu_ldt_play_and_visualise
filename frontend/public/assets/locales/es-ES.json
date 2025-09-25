@@ -10,7 +10,8 @@
   "maps": {
     "datalayers": "Capas de datos",
     "maps_visualisation": "Visualización de mapas",
-    "plots": "Gráficos"
+    "plots": "Gráficos",
+    "municipalities": "Municipios"
   },
   "domains": {
     "dataSources": {
@@ -201,7 +202,7 @@
       "delete_body_plot": "¿Estás seguro de que quieres eliminar este gráfico?",
       "close": "cerrar",
       "open": "abrir",
-      "setup": "configuración",
+      "selectMunicipalities": "Seleccionar municipios asociados",
       "errors": {
         "nameExists": "El nombre del mapa ya existe",
         "layerNameExists": "El nombre de la capa ya existe",
@@ -260,12 +261,11 @@
         "plot": "Añadir Gráfico",
         "summary": "Resumen del Mapa",
         "compare": "Comparar",
-        "layers": "Capas",
-        "language": "Idioma",
         "mapSettings": "Configuración del Mapa",
         "3Dview": "Vista 3D",
         "2Dview": "Vista 2D",
-        "1stPersonView": "Vista en Primera Persona"
+        "1stPersonView": "Vista en Primera Persona",
+        "report": "Informe"
       },
       "layers": {
         "types": {

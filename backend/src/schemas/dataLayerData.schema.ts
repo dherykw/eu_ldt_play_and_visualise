@@ -55,8 +55,17 @@ export const getDataLayerDataSchema: FastifySchema = {
           description:
             'Array of errors encountered during data retrieval/processing',
         },
+        bounds: {
+          type: 'array',
+          items: { type: 'number' },
+          minItems: 4,
+          maxItems: 4,
+          description:
+            'Bounding box of the geographical data [minX, minY, maxX, maxY]',
+          nullable: true,
+        },
       },
-      required: ['data', 'properties', 'errors'],
+      required: ['data', 'properties', 'errors', 'bounds'],
     },
     400: errorResponseSchema,
     404: errorResponseSchema,

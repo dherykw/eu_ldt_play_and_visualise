@@ -13,10 +13,11 @@ import { computeTopToBottomOrder } from '../../utils/mapUtils';
 import {
   LayerWithBefore,
   LayerWithOrdering,
-  MapError,
   MapInitialViewState,
+  MapLibreErrorMessage,
   MapSource,
 } from './maps.interfaces';
+import { getMapLibreErrorDetails } from '../../utils/mapLibreErrorsManager';
 
 export const DEFAULT_MAP_STYLE = 'https://tiles.openfreemap.org/styles/positron';
 
@@ -32,7 +33,7 @@ export interface MapViewProps {
   readonly shouldCapture: boolean;
   readonly maxBytesForImage?: number;
   readonly onMapCaptured: (imageData: string | null, error?: string) => void;
-  readonly onMapError: (error: MapError) => void;
+  readonly onMapError: (error: MapLibreErrorMessage) => void;
   readonly isLoadingMapData: boolean;
   readonly onFeatureClick?: (properties: GeoJSON.GeoJsonProperties | null) => void;
 }
@@ -123,6 +124,30 @@ function MapView({
     });
   }, [layers]);
 
+  const prevBoundsKeyRef = useRef<string>('');
+  const watchedBounds = initialViewState?.bounds;
+
+  const boundsKey = useMemo(
+    () => (watchedBounds ? JSON.stringify(watchedBounds) : ''),
+    [watchedBounds],
+  );
+
+  useEffect(() => {
+    if (!watchedBounds || !mapLoaded) return;
+
+    if (prevBoundsKeyRef.current === boundsKey) return;
+    prevBoundsKeyRef.current = boundsKey;
+
+    const map = currentMapRef.current?.getMap();
+    if (!map) return;
+
+    map.fitBounds(watchedBounds, {
+      padding: 20,
+      duration: 3000,
+      easing: (t) => t,
+    });
+  }, [boundsKey, watchedBounds, mapLoaded]);
+
   return (
     <div
       ref={mapContainerRef}
@@ -150,7 +175,12 @@ function MapView({
         styleDiffing={false}
         maxPitch={maxPitch}
         onMove={(event) => setZoom(event.viewState.zoom)}
-        onLoad={() => setMapLoaded(true)}
+        onLoad={() => {
+          setMapLoaded(true);
+          if (currentMapRef.current) {
+            setZoom(currentMapRef.current.getMap().getZoom());
+          }
+        }}
         canvasContextAttributes={{ preserveDrawingBuffer: true }}
         renderWorldCopies={false}
         interactive
@@ -169,16 +199,7 @@ function MapView({
           }
         }}
         onError={(e) => {
-          const mapError = {
-            type: 'map' as MapError['type'],
-            id: 'map-load-error',
-            error: {
-              message: e.error?.message || 'Unknown map error',
-              code: 'map-load-error',
-              name: e.error?.name || 'MapError',
-            },
-          };
-          onMapError(mapError);
+          onMapError(getMapLibreErrorDetails(e));
         }}
       >
         {sources.map((source) => (

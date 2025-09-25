@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import MapsFormToolbar from '../../../../../src/pages/Maps/MapsForms/MapsFormToolbar';
+import { MAP_MODES } from '../../../../../src/config/config.const';
 
 describe('MapsFormToolbar', () => {
   const defaultProps = {
@@ -10,13 +11,15 @@ describe('MapsFormToolbar', () => {
     actualIsSubmitting: false,
     isSubmitDisabled: false,
     isReadOnly: false,
+    handleSetMapMode: jest.fn(),
+    currentMapMode: MAP_MODES.TWO_D_VIEW,
   };
 
   beforeEach(() => {
     jest.clearAllMocks();
   });
 
-  it('should render the "Open Sidebar" button when isSidebarOpen is false', () => {
+  it('should render the mapSettings button when isSidebarOpen is false', () => {
     render(
       <MapsFormToolbar
         isSidebarOpen={false}
@@ -26,12 +29,37 @@ describe('MapsFormToolbar', () => {
         isSubmitDisabled={defaultProps.isSubmitDisabled}
         isReadOnly={defaultProps.isReadOnly}
         onShowCancel={defaultProps.onShowCancel}
+        handleSetMapMode={defaultProps.handleSetMapMode}
+        currentMapMode={defaultProps.currentMapMode}
+        hasLayers
       />,
     );
-    expect(screen.getByRole('button', { name: 'domains.maps.setup' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'domains.maps.buttons.mapSettings' }),
+    ).toBeInTheDocument();
   });
 
-  it('should not render the "Open Sidebar" button when isSidebarOpen is true', () => {
+  it('should not render the mapSettings button when Map Mode is compare', () => {
+    render(
+      <MapsFormToolbar
+        isSidebarOpen={false}
+        onOpenSidebar={defaultProps.onOpenSidebar}
+        onCancel={defaultProps.onCancel}
+        actualIsSubmitting={defaultProps.actualIsSubmitting}
+        isSubmitDisabled={defaultProps.isSubmitDisabled}
+        isReadOnly={defaultProps.isReadOnly}
+        onShowCancel={defaultProps.onShowCancel}
+        handleSetMapMode={defaultProps.handleSetMapMode}
+        currentMapMode={MAP_MODES.COMPARE}
+        hasLayers
+      />,
+    );
+    expect(
+      screen.queryAllByRole('button', { name: 'domains.maps.buttons.mapSettings' }),
+    ).toHaveLength(0);
+  });
+
+  it('should not render the mapSettings button when isSidebarOpen is true', () => {
     render(
       <MapsFormToolbar
         isSidebarOpen
@@ -41,12 +69,17 @@ describe('MapsFormToolbar', () => {
         isSubmitDisabled={defaultProps.isSubmitDisabled}
         isReadOnly={defaultProps.isReadOnly}
         onShowCancel={defaultProps.onShowCancel}
+        handleSetMapMode={defaultProps.handleSetMapMode}
+        currentMapMode={defaultProps.currentMapMode}
+        hasLayers
       />,
     );
-    expect(screen.queryByRole('button', { name: 'domains.maps.setup' })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'domains.maps.buttons.mapSettings' }),
+    ).not.toBeInTheDocument();
   });
 
-  it('should call onOpenSidebar when the "Open Sidebar" button is clicked', () => {
+  it('should call onOpenSidebar when the mapSettings button is clicked', () => {
     render(
       <MapsFormToolbar
         isSidebarOpen={false}
@@ -56,9 +89,12 @@ describe('MapsFormToolbar', () => {
         actualIsSubmitting={defaultProps.actualIsSubmitting}
         isSubmitDisabled={defaultProps.isSubmitDisabled}
         isReadOnly={defaultProps.isReadOnly}
+        handleSetMapMode={defaultProps.handleSetMapMode}
+        currentMapMode={defaultProps.currentMapMode}
+        hasLayers
       />,
     );
-    fireEvent.click(screen.getByRole('button', { name: 'domains.maps.setup' }));
+    fireEvent.click(screen.getByRole('button', { name: 'domains.maps.buttons.mapSettings' }));
     expect(defaultProps.onOpenSidebar).toHaveBeenCalledTimes(1);
   });
 
@@ -72,6 +108,9 @@ describe('MapsFormToolbar', () => {
         actualIsSubmitting={defaultProps.actualIsSubmitting}
         isSubmitDisabled={defaultProps.isSubmitDisabled}
         isReadOnly={defaultProps.isReadOnly}
+        handleSetMapMode={defaultProps.handleSetMapMode}
+        currentMapMode={defaultProps.currentMapMode}
+        hasLayers
       />,
     );
     fireEvent.click(screen.getByRole('button', { name: 'common.cancel' }));
@@ -88,6 +127,9 @@ describe('MapsFormToolbar', () => {
         actualIsSubmitting={defaultProps.actualIsSubmitting}
         isSubmitDisabled={defaultProps.isSubmitDisabled}
         isReadOnly
+        handleSetMapMode={defaultProps.handleSetMapMode}
+        currentMapMode={defaultProps.currentMapMode}
+        hasLayers
       />,
     );
     fireEvent.click(screen.getByRole('button', { name: 'common.close' }));
@@ -104,6 +146,9 @@ describe('MapsFormToolbar', () => {
         actualIsSubmitting={false}
         isSubmitDisabled={defaultProps.isSubmitDisabled}
         isReadOnly={defaultProps.isReadOnly}
+        handleSetMapMode={defaultProps.handleSetMapMode}
+        currentMapMode={defaultProps.currentMapMode}
+        hasLayers
       />,
     );
     expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
@@ -117,6 +162,9 @@ describe('MapsFormToolbar', () => {
         actualIsSubmitting
         isSubmitDisabled={defaultProps.isSubmitDisabled}
         isReadOnly={defaultProps.isReadOnly}
+        handleSetMapMode={defaultProps.handleSetMapMode}
+        currentMapMode={defaultProps.currentMapMode}
+        hasLayers
       />,
     );
     expect(screen.getByRole('button', { name: 'common.saving' })).toBeInTheDocument();
@@ -132,6 +180,9 @@ describe('MapsFormToolbar', () => {
         actualIsSubmitting={defaultProps.actualIsSubmitting}
         isSubmitDisabled={false}
         isReadOnly={defaultProps.isReadOnly}
+        handleSetMapMode={defaultProps.handleSetMapMode}
+        currentMapMode={defaultProps.currentMapMode}
+        hasLayers
       />,
     );
     expect(screen.getByRole('button', { name: 'common.save' })).not.toBeDisabled();
@@ -145,12 +196,15 @@ describe('MapsFormToolbar', () => {
         actualIsSubmitting={defaultProps.actualIsSubmitting}
         isSubmitDisabled
         isReadOnly={defaultProps.isReadOnly}
+        handleSetMapMode={defaultProps.handleSetMapMode}
+        currentMapMode={defaultProps.currentMapMode}
+        hasLayers
       />,
     );
     expect(screen.getByRole('button', { name: 'common.save' })).toBeDisabled();
   });
 
-  it('should display the translated text for the "Open Sidebar" button', () => {
+  it('should display the translated text for the mapSettings button', () => {
     render(
       <MapsFormToolbar
         isSidebarOpen={false}
@@ -160,10 +214,32 @@ describe('MapsFormToolbar', () => {
         actualIsSubmitting={defaultProps.actualIsSubmitting}
         isSubmitDisabled={defaultProps.isSubmitDisabled}
         isReadOnly={defaultProps.isReadOnly}
+        handleSetMapMode={defaultProps.handleSetMapMode}
+        currentMapMode={defaultProps.currentMapMode}
+        hasLayers
       />,
     );
-    expect(screen.getByRole('button', { name: 'domains.maps.setup' })).toHaveTextContent(
-      'domains.maps.setup',
+    expect(
+      screen.getByRole('button', { name: 'domains.maps.buttons.mapSettings' }),
+    ).toHaveTextContent('domains.maps.buttons.mapSettings');
+  });
+
+  it('should show Cancel and Save buttons on compare mode', () => {
+    render(
+      <MapsFormToolbar
+        isSidebarOpen={false}
+        onOpenSidebar={defaultProps.onOpenSidebar}
+        onCancel={defaultProps.onCancel}
+        onShowCancel={defaultProps.onShowCancel}
+        actualIsSubmitting={defaultProps.actualIsSubmitting}
+        isSubmitDisabled={defaultProps.isSubmitDisabled}
+        isReadOnly={defaultProps.isReadOnly}
+        handleSetMapMode={defaultProps.handleSetMapMode}
+        currentMapMode={MAP_MODES.COMPARE}
+        hasLayers
+      />,
     );
+    expect(screen.queryAllByRole('button', { name: 'common.save' })).toHaveLength(1);
+    expect(screen.queryAllByRole('button', { name: 'common.cancel' })).toHaveLength(1);
   });
 });

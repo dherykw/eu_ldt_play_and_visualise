@@ -119,4 +119,17 @@ describe('ToolsMenu', () => {
     expect(expandIcon).not.toBeInTheDocument();
     expect(collapseIcon).not.toBeInTheDocument();
   });
+
+  test('handles undefined toolsData', () => {
+    render(
+      <ToolsMenu
+        // @ts-expect-error Testing undefined case
+        toolsData={undefined}
+        anchorEl={document.createElement('div')}
+        handleClose={jest.fn()}
+      />,
+    );
+    expect(screen.queryByText('Group A')).not.toBeInTheDocument();
+    expect(screen.queryByText('App A1')).not.toBeInTheDocument();
+  });
 });

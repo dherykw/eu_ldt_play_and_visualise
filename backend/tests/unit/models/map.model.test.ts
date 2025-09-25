@@ -69,6 +69,10 @@ describe('Map Model', () => {
           type: DataTypes.TEXT,
           allowNull: false,
         },
+        map_image_full: {
+          type: DataTypes.TEXT,
+          allowNull: false,
+        },
         created_at: {
           type: DataTypes.DATE,
           allowNull: false,
@@ -98,6 +102,7 @@ describe('Map Model', () => {
         DataLayer: 'MockDataLayerModel',
         Report: 'MockReportModel',
         Plot: 'MockPlotModel',
+        Municipality: 'MockMunicipalityModel',
       };
 
       Map.associate(mockModels);
@@ -112,7 +117,7 @@ describe('Map Model', () => {
         as: 'styleDataLayer',
       });
 
-      expect(belongsToManySpy).toHaveBeenCalledTimes(2);
+      expect(belongsToManySpy).toHaveBeenCalledTimes(3);
       expect(belongsToManySpy).toHaveBeenCalledWith(mockModels.DataLayer, {
         through: 'map_datalayer',
         foreignKey: 'map_id',
@@ -123,6 +128,12 @@ describe('Map Model', () => {
         through: 'map_plot',
         foreignKey: 'map_id',
         otherKey: 'plot_id',
+        timestamps: false,
+      });
+      expect(belongsToManySpy).toHaveBeenCalledWith(mockModels.Municipality, {
+        through: 'municipality_map',
+        foreignKey: 'map_id',
+        otherKey: 'municipality_id',
         timestamps: false,
       });
 

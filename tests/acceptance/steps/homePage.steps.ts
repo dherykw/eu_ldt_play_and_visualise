@@ -15,7 +15,7 @@ Before(async ({page}) => {
 Given(/I (try to |)open home page/, async ({page}) => {
     await page.goto(homePageUrl);
     await page.waitForLoadState("networkidle");
-    if (await page.getByRole('button', { name: 'Continue' }).isVisible()) {
+    if (await page.getByRole('button', {name: 'Continue'}).isVisible()) {
         await page.getByRole("button", {name: "Continue"}).click()
     }
 });
@@ -109,8 +109,13 @@ Then('I should( not) see Tool menu button', async ({$step}) => {
     await loginPage.checkToolsButtonVisibility(!$step.title.includes(' not'))
 });
 
-Then('I open Tool menu', async ({}) => {
+Then('I open Tool menu', async ({$tags, page}) => {
     await loginPage.toolsButtonLocator.click()
+    if ($tags.includes("@axe")) {
+        const violations = await checkAccessibility(page);
+        expect.soft(violations)
+            .toHaveLength(0);
+    }
 });
 
 When(/^I select "([^"]*)" tool$/, async ({page}, toolName: string) => {

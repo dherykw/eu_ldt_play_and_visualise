@@ -26,7 +26,7 @@ Feature:[P&V-MUN03] Select boundaries of a municipality
       | Min Longitude |
       | Max Longitude |
 
-  @TS12631 @skip
+  @TS12631 @skip #TODO
   Scenario: P&V-MUN03-FTC03 - The system warns the admin when the selected boundaries overlap with another municipality and prompts for modification
     When I fill overlapping boundary information for municipality
     And I click "Save" button

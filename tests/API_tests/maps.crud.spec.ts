@@ -19,7 +19,8 @@ test.describe('Maps CRUD', () => {
             "style_url": layer.id,
             "map_image": "data:image/jpeg;base64,iVBORw0KGgoAAAANSUhEUgAAAAUAAAAFCAYAAACNbyblAAAAHElEQVQI12P4//8/w38GIAXDIBKE0DHxgljNBAAO9TXL0Y4OHwAAAABJRU5ErkJggg==",
             "layers": [],
-            "plots": []
+            "plots": [],
+            municipalities:[]
         };
         const createRes = await api.post(baseURL + '/maps', {data: createPayload});
         expect([201]).toContain(createRes.status());

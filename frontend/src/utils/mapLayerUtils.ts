@@ -104,12 +104,13 @@ export const prepareLayerForDeletion = (
   setItemToDelete({ type: 'layer', item: layer });
 };
 
+export const toBool = (v: unknown): boolean => v === true || v === 'true' || v === 1 || v === '1';
+
 export const toggleMapLayerVisibility = (
   layer: MapLayer,
   { layerFields, updateLayer }: ToggleVisibilityDependencies,
 ): void => {
   const index = layerFields.findIndex((l) => l.configuration.key === layer.configuration.key);
-  const toBool = (v: unknown): boolean => v === true || v === 'true' || v === 1 || v === '1';
   if (index >= 0) {
     const current = layerFields[index];
     const currentVisible = toBool(current.configuration.visibility);

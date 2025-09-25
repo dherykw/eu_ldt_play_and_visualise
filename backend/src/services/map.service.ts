@@ -5,6 +5,8 @@ import { MapDatalayer } from '@models/mapDatalayer.model.js';
 import { MapPlot } from '@models/mapPlot.model.js';
 import { Plot } from '@models/plot.model.js';
 import { col, fn, Op, where } from 'sequelize';
+import { Municipality } from '@models/municipality.model.js';
+import { compressDataUrl } from '../utils/mapImageReduce.js';
 import {
   AssetsType,
   RelationConfig,
@@ -52,6 +54,8 @@ export async function createMapService(body: MapBody, userId: string) {
       throw new Error('Map name already exists');
     }
 
+    const smallImage = await compressDataUrl(body.map_image);
+
     const map = await Map.create(
       {
         name: body.name,
@@ -59,10 +63,24 @@ export async function createMapService(body: MapBody, userId: string) {
         scope_type: body.scope,
         description: body.description,
         style_url: body.style_url,
-        map_image: body.map_image,
+        map_image: smallImage,
+        map_image_full: body.map_image,
       },
       { transaction }
     );
+
+    if (body.municipalities.length > 0) {
+      const municipalityIds = body.municipalities.map((id: string) =>
+        id.trim()
+      );
+      const municipalityInstances = await Municipality.findAll({
+        where: { id: { [Op.in]: municipalityIds } },
+        transaction,
+      });
+      await map.setMunicipalities(municipalityInstances, {
+        transaction,
+      });
+    }
 
     if (body.layers.length > 0) {
       const layerIds: string[] = body.layers.map((layer) => layer.id.trim());
@@ -173,7 +191,15 @@ export async function getMapByIdService(mapId: string, userId: string) {
     throw new Error('MapId is required');
   }
 
-  const map = await Map.findByPk(mapId);
+  const map = await Map.findByPk(mapId, {
+    include: [
+      {
+        model: Municipality,
+        as: 'Municipalities',
+        through: { attributes: [] },
+      },
+    ],
+  });
   if (!map) {
     return null;
   }
@@ -232,6 +258,13 @@ export async function listMapsService(filters: FilterParams[], userId: string) {
 
   const maps = (await Map.findAll({
     where: combinedFilter,
+    include: [
+      {
+        model: Municipality,
+        as: 'Municipalities',
+        through: { attributes: [] },
+      },
+    ],
   })) as MapWithDataLayerPlot[];
 
   if (maps.length === 0) {
@@ -291,14 +324,19 @@ export async function listMapsService(filters: FilterParams[], userId: string) {
   );
 }
 
-export function buildUpdateData(body: MapBody): Partial<Map> {
+export async function buildUpdateData(body: MapBody): Promise<Partial<Map>> {
   const updateData: Partial<Map> = {};
+
+  const smallImage = await compressDataUrl(body.map_image);
 
   if (body.name) updateData.name = body.name;
   if (body.scope) updateData.scope_type = body.scope;
   if (body.description) updateData.description = body.description;
   if (body.style_url) updateData.style_url = body.style_url;
-  if (body.map_image) updateData.map_image = body.map_image;
+  if (body.map_image) {
+    updateData.map_image = smallImage;
+    updateData.map_image_full = body.map_image;
+  }
 
   return updateData;
 }
@@ -448,6 +486,11 @@ export async function updateMapService(
     include: [
       { model: DataLayer, as: 'DataLayers' },
       { model: Plot, as: 'Plots' },
+      {
+        model: Municipality,
+        as: 'Municipalities',
+        through: { attributes: [] },
+      },
     ],
   });
 
@@ -461,8 +504,24 @@ export async function updateMapService(
   }
 
   try {
-    const updateData = buildUpdateData(body);
+    const updateData = await buildUpdateData(body);
     await map.update(updateData, { transaction });
+
+    if (body.municipalities !== undefined) {
+      if (body.municipalities.length > 0) {
+        const municipalitiesInstances = await Municipality.findAll({
+          where: {
+            id: {
+              [Op.in]: body.municipalities.map((id) => id.trim()),
+            },
+          },
+        });
+        await map.setMunicipalities(municipalitiesInstances, { transaction });
+      } else {
+        // If dataSources is an empty array, clear all associations
+        await map.setMunicipalities([], { transaction });
+      }
+    }
 
     if (body.layers) {
       await syncDataLayers(mapId, body.layers, transaction);

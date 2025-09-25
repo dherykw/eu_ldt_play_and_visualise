@@ -3,9 +3,9 @@
     "name": "MUN_Populated_places",
     "region": "Testing region",
     "geographicalBoundary": {
-      "minLatitude": 0,
+      "minLatitude": 40,
       "minLongitude": 0,
-      "maxLatitude": 1,
+      "maxLatitude": 41,
       "maxLongitude": 1
     },
     "dataSources": [
@@ -16,9 +16,9 @@
     "name": "MUN_Airports",
     "region": "Testing region",
     "geographicalBoundary": {
-      "minLatitude": 0,
+      "minLatitude": 41,
       "minLongitude": 0,
-      "maxLatitude": 1,
+      "maxLatitude": 42,
       "maxLongitude": 1
     },
     "dataSources": [
@@ -29,9 +29,9 @@
     "name": "MUN_Reefs",
     "region": "Testing region",
     "geographicalBoundary": {
-      "minLatitude": 0,
+      "minLatitude": 42,
       "minLongitude": 0,
-      "maxLatitude": 1,
+      "maxLatitude": 43,
       "maxLongitude": 1
     },
     "dataSources": [
@@ -42,9 +42,9 @@
     "name": "MUN_Lakes",
     "region": "Testing region",
     "geographicalBoundary": {
-      "minLatitude": 0,
+      "minLatitude": 43,
       "minLongitude": 0,
-      "maxLatitude": 1,
+      "maxLatitude": 44,
       "maxLongitude": 1
     },
     "dataSources": [
@@ -55,9 +55,9 @@
     "name": "MUN_Rivers",
     "region": "Testing region",
     "geographicalBoundary": {
-      "minLatitude": 0,
+      "minLatitude": 44,
       "minLongitude": 0,
-      "maxLatitude": 1,
+      "maxLatitude": 45,
       "maxLongitude": 1
     },
     "dataSources": [
@@ -68,9 +68,9 @@
     "name": "MUN_test",
     "region": "Testing region",
     "geographicalBoundary": {
-      "minLatitude": 0,
+      "minLatitude": 45,
       "minLongitude": 0,
-      "maxLatitude": 1,
+      "maxLatitude": 46,
       "maxLongitude": 1
     },
     "dataSources": [
@@ -81,9 +81,9 @@
     "name": "MUN_modify",
     "region": "Testing region",
     "geographicalBoundary": {
-      "minLatitude": 0,
+      "minLatitude": 46,
       "minLongitude": 0,
-      "maxLatitude": 1,
+      "maxLatitude": 47,
       "maxLongitude": 1
     },
     "dataSources": [
@@ -94,9 +94,9 @@
     "name": "MUN_data",
     "region": "Testing region",
     "geographicalBoundary": {
-      "minLatitude": 0,
+      "minLatitude": 47,
       "minLongitude": 0,
-      "maxLatitude": 1,
+      "maxLatitude": 48,
       "maxLongitude": 1
     },
     "dataSources": [
@@ -107,9 +107,9 @@
     "name": "AT_duplicate",
     "region": "Testing region",
     "geographicalBoundary": {
-      "minLatitude": 0,
+      "minLatitude": 48,
       "minLongitude": 0,
-      "maxLatitude": 1,
+      "maxLatitude": 49,
       "maxLongitude": 1
     },
     "dataSources": [
@@ -120,9 +120,9 @@
     "name": "AT_MUN_layers",
     "region": "Testing region",
     "geographicalBoundary": {
-      "minLatitude": 0,
+      "minLatitude": 49,
       "minLongitude": 0,
-      "maxLatitude": 1,
+      "maxLatitude": 50,
       "maxLongitude": 1
     },
     "dataSources": [
@@ -133,9 +133,9 @@
     "name": "AT_MUN_layers_m",
     "region": "Testing region",
     "geographicalBoundary": {
-      "minLatitude": 0,
+      "minLatitude": 50,
       "minLongitude": 0,
-      "maxLatitude": 1,
+      "maxLatitude": 51,
       "maxLongitude": 1
     },
     "dataSources": [
@@ -146,9 +146,9 @@
     "name": "AT_MUN_layers_d",
     "region": "Testing region",
     "geographicalBoundary": {
-      "minLatitude": 0,
+      "minLatitude": 51,
       "minLongitude": 0,
-      "maxLatitude": 1,
+      "maxLatitude": 52,
       "maxLongitude": 1
     },
     "dataSources": [
@@ -159,9 +159,9 @@
     "name": "AT_MUN_Liberty",
     "region": "Testing region",
     "geographicalBoundary": {
-      "minLatitude": 0,
+      "minLatitude": 52,
       "minLongitude": 0,
-      "maxLatitude": 1,
+      "maxLatitude": 53,
       "maxLongitude": 1
     },
     "dataSources": [
@@ -172,9 +172,9 @@
     "name": "AT_MUN_Bright",
     "region": "Testing region",
     "geographicalBoundary": {
-      "minLatitude": 0,
+      "minLatitude": 53,
       "minLongitude": 0,
-      "maxLatitude": 1,
+      "maxLatitude": 54,
       "maxLongitude": 1
     },
     "dataSources": [
@@ -185,9 +185,9 @@
     "name": "AT_MUN_Positron",
     "region": "Testing region",
     "geographicalBoundary": {
-      "minLatitude": 0,
+      "minLatitude": 54,
       "minLongitude": 0,
-      "maxLatitude": 1,
+      "maxLatitude": 55,
       "maxLongitude": 1
     },
     "dataSources": [

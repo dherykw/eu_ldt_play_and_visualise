@@ -4,6 +4,7 @@ import { DataLayer } from '../../../src/models/dataLayer.model';
 import { Map } from '../../../src/models/map.model';
 import { MapDatalayer } from '../../../src/models/mapDatalayer.model';
 import { MapPlot } from '../../../src/models/mapPlot.model';
+import { Municipality } from '../../../src/models/municipality.model';
 import { Plot } from '../../../src/models/plot.model';
 import {
   insertAsset,
@@ -24,6 +25,8 @@ import {
   deleteAssetHandler,
   updateAssetHandler,
 } from '../../../src/utils/assetHelper';
+import { FilterParams } from '../../../src/types/filter.type';
+import { compressDataUrl } from '../../../src/utils/mapImageReduce';
 
 const mockB64Image = 'data:image/png;base64,iVBORw0KGgoAA...=';
 
@@ -37,6 +40,12 @@ vi.mock('../../../src/models/map.model', () => ({
     sequelize: {
       transaction: vi.fn(),
     },
+  },
+}));
+
+vi.mock('../../../src/models/municipality.model', () => ({
+  Municipality: {
+    findAll: vi.fn(),
   },
 }));
 
@@ -77,6 +86,10 @@ vi.mock('../../../src/utils/assetHelper', () => ({
   deleteAssetHandler: vi.fn(),
 }));
 
+vi.mock('../../../src/utils/mapImageReduce', () => ({
+  compressDataUrl: vi.fn(),
+}));
+
 vi.mock('../../../src/services/asset.service', () => ({
   insertAsset: vi.fn(),
   updateAssetWithLineage: vi.fn(),
@@ -105,6 +118,9 @@ describe('map.service', () => {
       LOCK: {},
     };
     vi.mocked(Map.sequelize!.transaction).mockResolvedValue(mockTransaction);
+    vi.mocked(compressDataUrl).mockResolvedValue(mockB64Image);
+    vi.mocked(DataLayer.findAll).mockResolvedValue([]);
+    vi.mocked(Plot.findAll).mockResolvedValue([]);
   });
 
   afterEach(() => {
@@ -118,23 +134,26 @@ describe('map.service', () => {
       style_url: 'http://example.com/style.json',
       map_image: mockB64Image,
       scope: MapScope.PRIVATE,
-      layers: [
-        {
-          id: 'lay1',
-          configuration: { key: 'lay1-key' },
-        },
-      ],
-      plots: [
-        {
-          id: 'plot1',
-          configuration: { key: 'plot1-key' },
-        },
-      ],
+      layers: [],
+      plots: [],
+      municipalities: [],
     };
 
     it('should create a map', async () => {
       const mockBody = {
         ...mockBodyBase,
+        layers: [
+          {
+            id: 'lay1',
+            configuration: { key: 'lay1-key' },
+          },
+        ],
+        plots: [
+          {
+            id: 'plot1',
+            configuration: { key: 'plot1-key' },
+          },
+        ],
       };
       const mockMap = {
         dataValues: {
@@ -165,6 +184,7 @@ describe('map.service', () => {
           ],
         },
         reload: vi.fn(),
+        setMunicipalities: vi.fn(),
       };
       const mockPlots = [{ dataValues: { id: 'plot1' } }];
       const mockDataLayers = [{ dataValues: { id: 'lay1' } }];
@@ -209,6 +229,7 @@ describe('map.service', () => {
           description: 'Description Test',
           style_url: 'http://example.com/style.json',
           map_image: mockB64Image,
+          map_image_full: mockB64Image,
           scope_type: MapScope.PRIVATE,
         },
         { transaction: mockTransaction }
@@ -251,6 +272,63 @@ describe('map.service', () => {
       });
     });
 
+    it('should create a map with municipalities', async () => {
+      const mockBody = {
+        ...mockBodyBase,
+        municipalities: ['mun1', 'mun2'],
+      };
+      const mockMap = {
+        dataValues: {
+          id: '123e4567-e89b-12d3-a456-426614174000',
+          name: 'TestMap',
+          description: 'Description Test',
+          owner_id: 'user-id-123',
+          style_url: 'http://example.com/style.json',
+          map_image: mockB64Image,
+          scope_type: MapScope.PRIVATE,
+          DataLayers: [],
+          Plots: [],
+        },
+        reload: vi.fn(),
+        setMunicipalities: vi.fn(),
+      };
+      const mockMunicipalities = [
+        { dataValues: { id: 'mun1' } },
+        { dataValues: { id: 'mun2' } },
+      ];
+      const mockAssetBody = {
+        name: 'TestMap',
+        type: AssetsType.MAP,
+        owner: 'user-id-123',
+        data_id: '123e4567-e89b-12d3-a456-426614174000',
+        lineage: [],
+        change: {
+          user_id: 'user-id-123',
+          action: ActionType.CREATE,
+          fields: [],
+        },
+      } as any;
+
+      vi.mocked(Map.create).mockResolvedValue(mockMap);
+      vi.mocked(Municipality.findAll).mockResolvedValue(
+        mockMunicipalities as any
+      );
+      mockMap.reload.mockResolvedValue(mockMap);
+      vi.mocked(createAssetHandler).mockResolvedValue(mockAssetBody);
+      vi.mocked(insertAsset).mockResolvedValue(undefined);
+
+      await createMapService(mockBody, 'user-id-123');
+
+      expect(Municipality.findAll).toHaveBeenCalledWith({
+        where: { id: { [Op.in]: ['mun1', 'mun2'] } },
+        transaction: mockTransaction,
+      });
+      expect(mockMap.setMunicipalities).toHaveBeenCalledWith(
+        mockMunicipalities,
+        { transaction: mockTransaction }
+      );
+    });
+
     it('throw a error', async () => {
       const mockBody = {
         ...mockBodyBase,
@@ -273,6 +351,7 @@ describe('map.service', () => {
       scope: MapScope.PRIVATE,
       layers: [],
       plots: [],
+      municipalities: [],
     };
 
     it('should throw an error if body is missing', async () => {
@@ -296,6 +375,8 @@ describe('map.service', () => {
           name: 'TestMap',
         },
       } as any);
+      vi.mocked(DataLayer.findAll).mockResolvedValue([]);
+      vi.mocked(Plot.findAll).mockResolvedValue([]);
 
       await expect(createMapService(mockBody, 'user-id-123')).rejects.toThrow(
         'Map name already exists'
@@ -310,8 +391,10 @@ describe('map.service', () => {
       vi.mocked(Map.create).mockResolvedValue({
         dataValues: { id: 'new-map-id' },
         reload: vi.fn(),
+        setMunicipalities: vi.fn(),
       } as any);
-      vi.mocked(DataLayer.findAll).mockResolvedValue([]); // No data layers found
+      vi.mocked(DataLayer.findAll).mockResolvedValue([]);
+      vi.mocked(Plot.findAll).mockResolvedValue([]);
 
       await expect(
         createMapService(bodyWithInvalidLayer, 'user-id-123')
@@ -326,8 +409,10 @@ describe('map.service', () => {
       vi.mocked(Map.create).mockResolvedValue({
         dataValues: { id: 'new-map-id' },
         reload: vi.fn(),
+        setMunicipalities: vi.fn(),
       } as any);
-      vi.mocked(Plot.findAll).mockResolvedValue([]); // No plots found
+      vi.mocked(Plot.findAll).mockResolvedValue([]);
+      vi.mocked(DataLayer.findAll).mockResolvedValue([]);
 
       await expect(
         createMapService(bodyWithInvalidPlot, 'user-id-123')
@@ -342,7 +427,7 @@ describe('map.service', () => {
         name: 'Public Map',
         owner_id: 'owner-id-1',
         description: 'Public description',
-        style_url: 'http://public.com/style.json',
+        style_url: 'https://public.com/style.json',
         map_image: mockB64Image,
         scope_type: MapScope.PUBLIC,
         DataLayers: [],
@@ -356,7 +441,7 @@ describe('map.service', () => {
         name: 'Restricted Map',
         owner_id: 'owner-id-2',
         description: 'Restricted description',
-        style_url: 'http://restricted.com/style.json',
+        style_url: 'https://restricted.com/style.json',
         map_image: mockB64Image,
         scope_type: MapScope.RESTRICTED,
         DataLayers: [],
@@ -370,7 +455,7 @@ describe('map.service', () => {
         name: 'Private Map',
         owner_id: 'owner-id-3',
         description: 'Private description',
-        style_url: 'http://private.com/style.json',
+        style_url: 'https://private.com/style.json',
         map_image: mockB64Image,
         scope_type: MapScope.PRIVATE,
         DataLayers: [],
@@ -426,7 +511,7 @@ describe('map.service', () => {
       vi.mocked(Map.findAll).mockResolvedValue([
         mockPublicMap,
         mockRestrictedMap,
-      ] as any); // Simulate filtering by service
+      ] as any);
 
       const result = await listMapsService([], userId);
 
@@ -469,7 +554,7 @@ describe('map.service', () => {
     it('should handle empty maps', async () => {
       vi.mocked(Map.findAll).mockResolvedValue([]);
 
-      const params = [];
+      const params: FilterParams[] = [];
       const userId = 'any-user-id';
 
       const result = await listMapsService(params, userId);
@@ -523,7 +608,7 @@ describe('map.service', () => {
 
     it('should not return a private map if the user is not the owner', async () => {
       const userId = 'non-owner-id';
-      vi.mocked(Map.findAll).mockResolvedValue([] as any); // Simulate that no maps are returned for this user
+      vi.mocked(Map.findAll).mockResolvedValue([] as any);
 
       const result = await listMapsService([], userId);
 
@@ -566,6 +651,7 @@ describe('map.service', () => {
           style_url: 'http://example.com/style.json',
           map_image: mockB64Image,
           scope_type: MapScope.PRIVATE,
+          Municipalities: [],
         },
       } as any);
 
@@ -593,7 +679,15 @@ describe('map.service', () => {
 
       const result = await getMapByIdService(mapId, 'user-id-123');
 
-      expect(Map.findByPk).toHaveBeenCalledWith(mapId);
+      expect(Map.findByPk).toHaveBeenCalledWith(mapId, {
+        include: [
+          {
+            model: Municipality,
+            as: 'Municipalities',
+            through: { attributes: [] },
+          },
+        ],
+      });
 
       const firstCallArgs = vi.mocked(Map.findAll).mock.calls[0][0];
       expect(firstCallArgs).toMatchObject({
@@ -649,6 +743,7 @@ describe('map.service', () => {
           { id: 'lay1', configuration: { b: 2 } },
         ],
         plots: [{ id: 'plot1', configuration: { p: 9 } }],
+        municipalities: [],
       });
     });
 
@@ -688,7 +783,7 @@ describe('map.service', () => {
             DataLayers: [],
             Plots: [],
           },
-          reload: vi.fn().mockResolvedValue(this), // Added reload mock
+          reload: vi.fn().mockResolvedValue(this),
         };
         vi.mocked(Map.findByPk).mockResolvedValue(mockMap as any);
 
@@ -930,6 +1025,7 @@ describe('map.service', () => {
           ],
         },
         update: vi.fn().mockResolvedValue(undefined),
+        setMunicipalities: vi.fn(),
       } as any;
 
       beforeEach(() => {
@@ -984,6 +1080,14 @@ describe('map.service', () => {
         });
       });
 
+      it('should remove municipalities if body.municipalities is empty', async () => {
+        const body = { municipalities: [] } as any;
+        await updateMapService(mapId, body, userId, mockTransaction);
+        expect(mockMap.setMunicipalities).toHaveBeenCalledWith([], {
+          transaction: mockTransaction,
+        });
+      });
+
       it('should remove plots if body.plots is empty', async () => {
         const body = { plots: [] } as any;
         await updateMapService(mapId, body, userId, mockTransaction);
@@ -999,11 +1103,24 @@ describe('map.service', () => {
             { id: 'invalid-plot', configuration: { key: 'invalid-key' } },
           ],
         } as any;
-        vi.mocked(Plot.findAll).mockResolvedValue([]); // No plots found
+        vi.mocked(Plot.findAll).mockResolvedValue([]);
 
         await expect(
           updateMapService(mapId, bodyWithInvalidPlot, userId, mockTransaction)
         ).rejects.toThrow('Plots not found');
+      });
+
+      it('should throw an error if a datalayer is missing configuration.key', async () => {
+        const bodyWithMissingKey = {
+          layers: [{ id: 'lay1', configuration: {} }],
+        } as any;
+        vi.mocked(DataLayer.findAll).mockResolvedValue([
+          { dataValues: { id: 'lay1' } },
+        ] as any);
+
+        await expect(
+          updateMapService(mapId, bodyWithMissingKey, userId, mockTransaction)
+        ).rejects.toThrow('Missing configuration.key for datalayer_id=lay1');
       });
 
       it('should update existing plots and create new ones', async () => {
@@ -1038,6 +1155,116 @@ describe('map.service', () => {
           { transaction: mockTransaction }
         );
       });
+
+      it('should throw an error if duplicate (datalayer_id, key) are provided during update', async () => {
+        const bodyWithDuplicateLayer = {
+          layers: [
+            { id: 'lay1', configuration: { key: 'duplicate-key' } },
+            { id: 'lay1', configuration: { key: 'duplicate-key' } },
+          ],
+        } as any;
+        vi.mocked(DataLayer.findAll).mockResolvedValue([
+          { dataValues: { id: 'lay1' } },
+        ] as any);
+
+        await expect(
+          updateMapService(
+            mapId,
+            bodyWithDuplicateLayer,
+            userId,
+            mockTransaction
+          )
+        ).rejects.toThrow(
+          'Duplicate (datalayer_id, key) in payload: (lay1, duplicate-key)'
+        );
+      });
+
+      it('should throw an error if duplicate (datalayer_id, key) are provided during update', async () => {
+        const bodyWithDuplicateLayer = {
+          layers: [
+            { id: 'lay1', configuration: { key: 'duplicate-key' } },
+            { id: 'lay1', configuration: { key: 'duplicate-key' } },
+          ],
+        } as any;
+        vi.mocked(DataLayer.findAll).mockResolvedValue([
+          { dataValues: { id: 'lay1' } },
+        ] as any);
+
+        await expect(
+          updateMapService(
+            mapId,
+            bodyWithDuplicateLayer,
+            userId,
+            mockTransaction
+          )
+        ).rejects.toThrow(
+          'Duplicate (datalayer_id, key) in payload: (lay1, duplicate-key)'
+        );
+      });
+
+      it('should delete datalayers that are no longer in the payload', async () => {
+        const initialLayers = [
+          { id: 'lay1', configuration: { key: 'key1' } },
+          { id: 'lay2', configuration: { key: 'key2' } },
+        ];
+        const bodyWithFewerLayers = {
+          layers: [{ id: 'lay1', configuration: { key: 'key1' } }],
+        } as any;
+
+        vi.mocked(MapDatalayer.findAll).mockResolvedValueOnce(
+          initialLayers.map((l) => ({
+            datalayer_id: l.id,
+            key: l.configuration.key,
+          })) as any
+        );
+        vi.mocked(DataLayer.findAll).mockResolvedValue([
+          { dataValues: { id: 'lay1' } },
+          { dataValues: { id: 'lay2' } },
+        ] as any);
+
+        await updateMapService(
+          mapId,
+          bodyWithFewerLayers,
+          userId,
+          mockTransaction
+        );
+
+        expect(MapDatalayer.destroy).toHaveBeenCalledWith({
+          where: {
+            map_id: mapId,
+            [Op.or]: [{ datalayer_id: 'lay2', key: 'key2' }],
+          },
+          transaction: mockTransaction,
+        });
+      });
+
+      it('should update municipalities if provided in body', async () => {
+        const bodyWithMunicipalities = {
+          municipalities: ['mun1', 'mun2'],
+        } as any;
+        const mockMunicipalities = [
+          { dataValues: { id: 'mun1' } },
+          { dataValues: { id: 'mun2' } },
+        ];
+        vi.mocked(Municipality.findAll).mockResolvedValue(
+          mockMunicipalities as any
+        );
+
+        await updateMapService(
+          mapId,
+          bodyWithMunicipalities,
+          userId,
+          mockTransaction
+        );
+
+        expect(Municipality.findAll).toHaveBeenCalledWith({
+          where: { id: { [Op.in]: ['mun1', 'mun2'] } },
+        });
+        expect(mockMap.setMunicipalities).toHaveBeenCalledWith(
+          mockMunicipalities,
+          { transaction: mockTransaction }
+        );
+      });
     });
   });
 
@@ -1058,6 +1285,11 @@ describe('map.service', () => {
         include: [
           { model: DataLayer, as: 'DataLayers' },
           { model: Plot, as: 'Plots' },
+          {
+            model: Municipality,
+            as: 'Municipalities',
+            through: { attributes: [] },
+          },
         ],
       });
       expect(updateAssetHandler).not.toHaveBeenCalled();
@@ -1111,6 +1343,7 @@ describe('map.service', () => {
               configuration: { key: 'plot1-key' },
             },
           ],
+          Municipalities: [],
         },
         update: vi.fn().mockResolvedValue(undefined),
       } as any;
@@ -1132,6 +1365,7 @@ describe('map.service', () => {
         plots: [],
         scope: mockMap.dataValues.scope_type,
         style_url: 'http://example.com/style.json',
+        municipalities: [],
       };
       const relationAsset = [
         {
@@ -1180,6 +1414,7 @@ describe('map.service', () => {
         plots: [],
         scope: mockMap.dataValues.scope_type,
         style_url: 'http://example.com/style.json',
+        municipalities: [],
       };
 
       expect(updateAssetHandler).toHaveBeenCalledWith(
@@ -1282,6 +1517,7 @@ describe('map.service', () => {
             configuration: { key: 'plot1-key' },
           },
         ],
+        municipalities: [],
       };
 
       vi.mocked(Map.findByPk).mockResolvedValue(mockMap);

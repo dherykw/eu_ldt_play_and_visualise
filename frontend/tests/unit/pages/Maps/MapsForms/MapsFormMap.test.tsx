@@ -1,8 +1,18 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, act } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useForm } from 'react-hook-form';
 import { MapsFormData } from '../../../../../src/models/maps.model';
 import MapsFormMap from '../../../../../src/pages/Maps/MapsForms/MapsFormMap';
+import { ApiServiceContext } from '../../../../../src/context/ApiServiceContext';
+import { IApiService } from '../../../../../src/services/api';
+
+const mockApiService: IApiService = {
+  getAll: jest.fn(),
+  create: jest.fn(),
+  update: jest.fn(),
+  delete: jest.fn(),
+  request: jest.fn(),
+};
 
 interface TestWrapperProps {
   // eslint-disable-next-line react/require-default-props
@@ -22,14 +32,16 @@ function TestWrapper({
   const onSubmit = jest.fn();
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} data-testid="maps-form-map">
-      <MapsFormMap
-        control={control}
-        validateName={validateNameMock ?? jest.fn().mockResolvedValue(true)}
-        isReadOnly={isReadOnly}
-      />
-      <button type="submit">Submit</button>
-    </form>
+    <ApiServiceContext.Provider value={mockApiService}>
+      <form onSubmit={handleSubmit(onSubmit)} data-testid="maps-form-map">
+        <MapsFormMap
+          control={control}
+          validateName={validateNameMock ?? jest.fn().mockResolvedValue(true)}
+          isReadOnly={isReadOnly}
+        />
+        <button type="submit">Submit</button>
+      </form>
+    </ApiServiceContext.Provider>
   );
 }
 
@@ -42,8 +54,10 @@ describe('MapsFormMap Component', () => {
     jest.clearAllMocks();
   });
 
-  it('should render without crashing and display all fields', () => {
-    render(<TestWrapper />);
+  it('should render without crashing and display all fields', async () => {
+    await act(async () => {
+      render(<TestWrapper />);
+    });
 
     // Verify accordion titles
     expect(screen.getByText(`${TRANSLATION_PREFIX}.sections.mapInformation`)).toBeInTheDocument();
@@ -69,7 +83,9 @@ describe('MapsFormMap Component', () => {
   });
 
   it('should allow selecting options for Scope field', async () => {
-    render(<TestWrapper />);
+    await act(async () => {
+      render(<TestWrapper />);
+    });
     const scopeSelect = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.scope`);
     await user.click(scopeSelect); // Open the select dropdown
 
@@ -94,8 +110,10 @@ describe('MapsFormMap Component', () => {
     expect(scopeSelect).toHaveDisplayValue(`${TRANSLATION_PREFIX}.scopeTypes.PRIVATE`);
   });
 
-  it('should disable input fields when isReadOnly is true', () => {
-    render(<TestWrapper isReadOnly />);
+  it('should disable input fields when isReadOnly is true', async () => {
+    await act(async () => {
+      render(<TestWrapper isReadOnly />);
+    });
 
     expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name`)).toBeDisabled();
     expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.description`)).toBeDisabled();

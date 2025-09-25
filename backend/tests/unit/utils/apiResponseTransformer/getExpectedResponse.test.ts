@@ -29,6 +29,7 @@ describe('getExpectedResponse', () => {
       expect(result.data).toEqual(mapStyleData);
       expect(result.errors).toEqual([]);
       expect(result.features).toEqual([]);
+      expect(result.bounds).toBeNull();
     });
 
     it('should return error for unsupported specificType for BASE layer', async () => {
@@ -46,6 +47,7 @@ describe('getExpectedResponse', () => {
         `Unsupported data type for BASE layer: ${SPECIFIC_TYPES.GEO_JSON}. Expected ${SPECIFIC_TYPES.MAP_STYLE}.`,
       ]);
       expect(result.features).toEqual([]);
+      expect(result.bounds).toBeNull();
     });
 
     it('should return error if MapStyle JSON parsing fails', async () => {
@@ -80,6 +82,7 @@ describe('getExpectedResponse', () => {
         `Unsupported data type for BASE layer: PLAIN_TEXT. Expected ${SPECIFIC_TYPES.MAP_STYLE}.`,
       ]);
       expect(result.features).toEqual([]);
+      expect(result.bounds).toBeNull();
     });
   });
 
@@ -111,6 +114,7 @@ describe('getExpectedResponse', () => {
       expect(result.data).toEqual(geoJsonData);
       expect(result.errors).toEqual([]);
       expect(result.features).toEqual(['id', 'name', 'value']);
+      expect(result.bounds).toEqual([0, 0, 1, 1]);
     });
 
     it('should return GeoJson data transformed from FiwareNgsiV2 and extract features', async () => {
@@ -144,6 +148,7 @@ describe('getExpectedResponse', () => {
       expect(result.data).toEqual(expectedGeoJson);
       expect(result.errors).toEqual([]);
       expect(result.features).toEqual(['id', 'temperature', 'type']);
+      expect(result.bounds).toEqual([10, 20, 10, 20]);
     });
 
     it('should return GeoJson data transformed from NgsiLd and extract features', async () => {
@@ -186,6 +191,7 @@ describe('getExpectedResponse', () => {
       expect(result.data).toEqual(expectedGeoJson);
       expect(result.errors).toEqual([]);
       expect(result.features).toEqual(['address', 'id', 'type']);
+      expect(result.bounds).toEqual([30, 40, 30, 40]);
     });
 
     it('should return error if GeoJson JSON parsing fails (invalid JSON)', async () => {
@@ -204,6 +210,7 @@ describe('getExpectedResponse', () => {
         `Unsupported geospatial format received: PLAIN_TEXT. Expected ${SPECIFIC_TYPES.GEO_JSON}, ${SPECIFIC_TYPES.FIWARE_NGSI_V2}, or ${SPECIFIC_TYPES.NGSI_LD}.`,
       ]);
       expect(result.features).toEqual([]);
+      expect(result.bounds).toBeNull();
     });
 
     it('should return error if FiwareNgsiV2 JSON parsing fails (invalid JSON)', async () => {
@@ -222,6 +229,7 @@ describe('getExpectedResponse', () => {
         `Unsupported geospatial format received: PLAIN_TEXT. Expected ${SPECIFIC_TYPES.GEO_JSON}, ${SPECIFIC_TYPES.FIWARE_NGSI_V2}, or ${SPECIFIC_TYPES.NGSI_LD}.`,
       ]);
       expect(result.features).toEqual([]);
+      expect(result.bounds).toBeNull();
     });
 
     it('should return error for unsupported specificType for GEO layer', async () => {
@@ -239,6 +247,7 @@ describe('getExpectedResponse', () => {
         `Unsupported geospatial format received: ${SPECIFIC_TYPES.MAP_STYLE}. Expected ${SPECIFIC_TYPES.GEO_JSON}, ${SPECIFIC_TYPES.FIWARE_NGSI_V2}, or ${SPECIFIC_TYPES.NGSI_LD}.`,
       ]);
       expect(result.features).toEqual([]);
+      expect(result.bounds).toBeNull();
     });
   });
 
@@ -255,6 +264,7 @@ describe('getExpectedResponse', () => {
         'Received null body from API response. Cannot proceed with analysis.'
       );
       expect(result.features).toEqual([]);
+      expect(result.bounds).toBeNull();
     });
 
     it('should return error if analyzeResponse fails', async () => {
@@ -272,6 +282,7 @@ describe('getExpectedResponse', () => {
         `Unsupported geospatial format received: ${SPECIFIC_TYPES.PLAIN_TEXT}. Expected ${SPECIFIC_TYPES.GEO_JSON}, ${SPECIFIC_TYPES.FIWARE_NGSI_V2}, or ${SPECIFIC_TYPES.NGSI_LD}.`,
       ]);
       expect(result.features).toEqual([]);
+      expect(result.bounds).toBeNull();
     });
 
     it('should return error if body decoding fails', async () => {
@@ -288,6 +299,7 @@ describe('getExpectedResponse', () => {
       expect(result.data).toBeNull();
       expect(result.errors).toEqual(['Failed to analyze API response type.']);
       expect(result.features).toEqual([]);
+      expect(result.bounds).toBeNull();
     });
 
     it('should return an error for an unsupported DataLayerDataType', async () => {
@@ -307,6 +319,7 @@ describe('getExpectedResponse', () => {
         `Unsupported DataLayerDataType: UNSUPPORTED_TYPE.`
       );
       expect(result.features).toEqual([]);
+      expect(result.bounds).toBeNull();
     });
   });
 });

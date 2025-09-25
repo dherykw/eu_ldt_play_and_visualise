@@ -10,6 +10,7 @@ import type {
 } from '../../../components/Maps/maps.interfaces';
 import MapView from '../../../components/Maps/MapView';
 import { useApiService } from '../../../context/ApiServiceContext';
+import { GeographicalBoundary } from '../../../models/municipalities.model';
 
 export interface MapsFormVisualizationProps {
   readonly id: string | undefined;
@@ -22,6 +23,9 @@ export interface MapsFormVisualizationProps {
   readonly onMapControllerErrors: (errors: MapError[]) => void;
   readonly onFeatureClick?: (properties: GeoJSON.GeoJsonProperties | null) => void;
   readonly onMapStyleData: (mapStyleInfo: MapStyleInfo) => void;
+  readonly currentMapMode: string;
+  readonly onApplyCompareResult?: (layers: LayerConfig[]) => void;
+  readonly combineBoundary: GeographicalBoundary;
 }
 
 function MapsFormVisualization({
@@ -35,11 +39,16 @@ function MapsFormVisualization({
   onMapControllerErrors,
   onFeatureClick,
   onMapStyleData,
+  currentMapMode,
+  onApplyCompareResult,
+  combineBoundary,
 }: MapsFormVisualizationProps) {
   const apiService = useApiService();
   const initialViewState: MapInitialViewState = {
-    longitude: 18.0,
-    latitude: 48.9,
+    bounds: [
+      [combineBoundary.minLongitude, combineBoundary.minLatitude],
+      [combineBoundary.maxLongitude, combineBoundary.maxLatitude],
+    ],
     zoom: 3,
     pitch: 0,
     bearing: 0,
@@ -76,6 +85,8 @@ function MapsFormVisualization({
         onErrors={onMapControllerErrors}
         onFeatureClick={onFeatureClick}
         onMapStyleData={onMapStyleData}
+        currentMapMode={currentMapMode}
+        onApplyCompareResult={onApplyCompareResult}
       />
     </Box>
   );
@@ -84,6 +95,7 @@ function MapsFormVisualization({
 MapsFormVisualization.defaultProps = {
   onFeatureClick: undefined,
   maxBytesForImage: undefined,
+  onApplyCompareResult: undefined,
 };
 
 export default MapsFormVisualization;

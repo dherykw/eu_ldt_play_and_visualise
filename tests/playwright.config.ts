@@ -68,6 +68,11 @@ export default defineConfig({
             name: "MicrosoftEdge",
             testMatch: /^(?!.*log(in|out)).*$/,
             use: {...devices["Desktop Edge"], channel: "msedge"}
-        }
+        },
+        {
+            name: "webkit",
+            testMatch: /^(?!.*log(in|out)).*$/,
+            use: {...devices["Desktop Safari"], channel: "webkit"}
+        },
     ]
 });

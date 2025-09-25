@@ -10,8 +10,8 @@ Feature: [P&V-MAP08] Delete a map (ID: 12747)
     When I click "New map" button
     And a form to add a new map visualisation is displayed
     When I fill maps visualisation form with:
-      | Name      | Description | Scope Type | Map Style Information |
-      | FTC01-del | test        | Private    | Liberty_layer         |
+      | Name      | Description | Scope Type | Map Style Information |Municipalities       |
+      | FTC01-del | test        | Private    | Liberty_layer         |MUN_Populated_places |
     And I click "Save" button
     Then "A new map has been added" message is displayed
 
@@ -30,7 +30,7 @@ Feature: [P&V-MAP08] Delete a map (ID: 12747)
     And I click "Cancel" button
     Then "Map deleted successfully" message is not displayed
 
-  @TC12749 @skip
+  @TC12749 @skip #TODO
   Scenario: P&V-MAP11-FTC02 - The system displays a deletion error when trying to delete a map still being used by a report
     And I open more "FTC01-del-report" in maps
     When I click "Delete" menu item

@@ -6,6 +6,7 @@ import { SecurityType } from '../types/dataSource.types.js';
 import { DataLayerDataType } from '../types/dataLayer.types.js';
 import { BaseAuthProvider } from '../providers/auth-base.provider.js';
 import { getExpectedResponse } from '../utils/apiResponseTransformer/getExpectedResponse.js';
+import { BoundingBox } from '../utils/apiResponseTransformer/getFeaturesBounds.js';
 
 export interface DataLayerWithAssociations extends DataLayer {
   datasource: DataSource & {
@@ -23,6 +24,25 @@ export interface GetDataFromAPIResult {
 export interface GetDataFromDBResult {
   dataLayer: DataLayerWithAssociations | null;
   error: Error | null;
+}
+
+function parseCookieData(cookieString: string): Record<string, string> | null {
+  try {
+    const cookieData: Record<string, string> = {};
+    cookieString.split('; ').forEach((cookie) => {
+      const [key, value] = cookie.split('=');
+      if (key && value) {
+        cookieData[key.trim()] = value.trim();
+      }
+    });
+
+    if (Object.keys(cookieData).length > 0) {
+      return cookieData;
+    }
+    return null;
+  } catch {
+    return null;
+  }
 }
 
 export interface GetAPIAuthInfoResult {
@@ -61,7 +81,15 @@ export async function getAPIAuthInfo(
           );
           break;
         }
-        headers = { Cookie: cookieHeader };
+        {
+          const parsedCookies = parseCookieData(cookieHeader);
+          if (parsedCookies?.access_token) {
+            headers = {
+              Cookie: `access_token=${parsedCookies.access_token}`,
+              Authorization: `Bearer ${parsedCookies.access_token}`,
+            };
+          }
+        }
         break;
 
       case SecurityType.EXTERNAL_OAUTH2:
@@ -150,7 +178,7 @@ export async function getDataFromDB(
   }
 }
 
-export function getUrlData(
+export function getUrlDataSetup(
   sourceConfig: SourceConfiguration,
   authHeaders?: Record<string, string>
 ): { url: string; headers: Record<string, string> } {
@@ -222,6 +250,7 @@ export const fetchDataLayerData = async (
   data: unknown;
   properties: string[];
   errors: string[];
+  bounds: BoundingBox | null;
 }> => {
   const {
     getDataFromDB: getDataFromDBImpl,
@@ -230,7 +259,8 @@ export const fetchDataLayerData = async (
   } = dependencies;
   const allErrors: string[] = [];
   let data: unknown = null;
-  const features: string[] = [];
+  const properties: string[] = [];
+  let bounds: BoundingBox | null = null;
 
   try {
     const { dataLayer: dataLayerWithConfigs, error: dbError } =
@@ -238,13 +268,13 @@ export const fetchDataLayerData = async (
 
     if (dbError) {
       allErrors.push(dbError.message);
-      return { data: null, properties: [], errors: allErrors };
+      return { data: null, properties: [], errors: allErrors, bounds: null };
     }
 
     if (!dataLayerWithConfigs?.datasource) {
       const errorMessage = `DataLayer with ID ${dataLayerId} has no associated DataSource.`;
       allErrors.push(errorMessage);
-      return { data: null, properties: [], errors: allErrors };
+      return { data: null, properties: [], errors: allErrors, bounds: null };
     }
 
     const { headers: authHeaders, errors: authErrors } =
@@ -254,7 +284,7 @@ export const fetchDataLayerData = async (
       );
     allErrors.push(...authErrors);
 
-    const { url, headers } = getUrlData(
+    const { url, headers } = getUrlDataSetup(
       dataLayerWithConfigs.datasource.SourceConfiguration,
       authHeaders
     );
@@ -270,10 +300,11 @@ export const fetchDataLayerData = async (
         data: resData,
         errors: resErrors,
         features: resFeatures,
+        bounds: resBounds,
       } = await getExpectedResponse(apiBody, apiHeaders, type);
       allErrors.push(...resErrors);
-      features.push(...resFeatures);
-
+      properties.push(...resFeatures);
+      bounds = resBounds;
       data = resData;
     }
   } catch (error: any) {
@@ -281,5 +312,5 @@ export const fetchDataLayerData = async (
     allErrors.push(errorMessage);
   }
 
-  return { data, properties: features, errors: allErrors };
+  return { data, properties, errors: allErrors, bounds };
 };

@@ -3,7 +3,8 @@ import { Box, Button } from '@mui/material';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import FormButtons from '../../../components/Forms/FormButtons';
-import MapButtons from '../../../components/MapButtons/MapButtons';
+import MapButtons from '../../../components/Maps/MapButtons';
+import { MAP_MODES } from '../../../config/config.const';
 
 interface MapsFormToolbarProps {
   readonly isSidebarOpen: boolean;
@@ -13,6 +14,9 @@ interface MapsFormToolbarProps {
   readonly actualIsSubmitting: boolean;
   readonly isSubmitDisabled: boolean;
   readonly isReadOnly: boolean;
+  readonly handleSetMapMode: (mode: string) => void;
+  readonly currentMapMode: string;
+  readonly hasLayers: boolean;
 }
 
 function MapsFormToolbar({
@@ -23,6 +27,9 @@ function MapsFormToolbar({
   actualIsSubmitting,
   isSubmitDisabled,
   isReadOnly,
+  handleSetMapMode,
+  currentMapMode,
+  hasLayers,
 }: MapsFormToolbarProps): React.ReactElement {
   const { t } = useTranslation();
   const TRANSLATION_PREFIX = 'domains.maps';
@@ -33,20 +40,28 @@ function MapsFormToolbar({
         display: 'flex',
         justifyContent: 'space-between',
         alignItems: 'center',
-        padding: '0px 6px',
+        padding: '6px 6px',
         backgroundColor: '#ffffffff',
-        height: '50px',
       }}
     >
-      {!isSidebarOpen && (
+      {!isSidebarOpen && currentMapMode !== MAP_MODES.COMPARE && (
         <Button onClick={onOpenSidebar} startIcon={<ArrowForwardIosIcon fontSize="small" />}>
-          {t(`${TRANSLATION_PREFIX}.setup`)}
+          {t(`${TRANSLATION_PREFIX}.buttons.mapSettings`)}
         </Button>
       )}
       <Box sx={{ display: 'flex', justifyContent: 'flex-end', flex: 1 }}>
-        <MapButtons />
+        <MapButtons
+          handleSetMapMode={handleSetMapMode}
+          currentMapMode={currentMapMode}
+          hasLayers={hasLayers}
+        />
         <Box
-          sx={{ width: '3px', backgroundColor: '#C4C9CF', marginRight: '16px', marginLeft: '8px' }}
+          sx={{
+            width: '3px',
+            backgroundColor: '#C4C9CF',
+            marginRight: '16px',
+            marginLeft: '8px',
+          }}
         />
         <FormButtons
           onCancel={onCancel}
@@ -54,6 +69,11 @@ function MapsFormToolbar({
           isSubmitDisabled={isSubmitDisabled}
           isReadOnly={isReadOnly}
           onShowCancel={onShowCancel}
+          buttonSx={{
+            minHeight: '40px !important',
+            maxHeight: '40px !important',
+            padding: '0px 18px !important',
+          }}
         />
       </Box>
     </Box>

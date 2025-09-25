@@ -97,6 +97,7 @@ describe('ToolsService', () => {
         method: 'GET',
         headers: {
           Authorization: `Bearer ${MOCK_ACCESS_TOKEN}`,
+          Cookie: `access_token=${MOCK_ACCESS_TOKEN}`,
           'Content-Type': 'application/json',
         },
       });

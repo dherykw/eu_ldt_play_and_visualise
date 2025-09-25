@@ -31,7 +31,7 @@ describe('Breadcrumb Component', () => {
 
   test('renders only home link when no breadcrumbs are provided', () => {
     mockUseBreadcrumb.mockReturnValue({ breadcrumbs: [] });
-    render(<Breadcrumb />);
+    render(<Breadcrumb onToggleSidebar={() => {}} isSideBarOpen />);
 
     const homeLink = screen.getByRole('link', { name: HOME_LINK_ACCESSIBLE_NAME });
     expect(homeLink).toBeInTheDocument();
@@ -49,7 +49,7 @@ describe('Breadcrumb Component', () => {
   test('renders home link and a single breadcrumb item (as non-link)', () => {
     const crumbs = [{ label: 'page1.label', path: '/page1' }];
     mockUseBreadcrumb.mockReturnValue({ breadcrumbs: crumbs });
-    render(<Breadcrumb />);
+    render(<Breadcrumb onToggleSidebar={() => {}} isSideBarOpen />);
 
     const homeImage = screen.getByAltText(HOME_IMAGE_ALT_TEXT);
     // Behavior: Image has margin when other breadcrumbs exist
@@ -71,7 +71,7 @@ describe('Breadcrumb Component', () => {
       { label: 'currentPage.label', path: '/page1/page2/current' },
     ];
     mockUseBreadcrumb.mockReturnValue({ breadcrumbs: crumbs });
-    render(<Breadcrumb />);
+    render(<Breadcrumb onToggleSidebar={() => {}} isSideBarOpen />);
 
     const homeImage = screen.getByAltText(HOME_IMAGE_ALT_TEXT);
     expect(homeImage).toHaveStyle('margin-right: 8px');
@@ -98,7 +98,7 @@ describe('Breadcrumb Component', () => {
     mockUseBreadcrumb.mockReturnValue({
       breadcrumbs: [{ label: 'test.page1', path: '/page1' }],
     });
-    render(<Breadcrumb />);
+    render(<Breadcrumb onToggleSidebar={() => {}} isSideBarOpen />);
 
     // The presence of the mocked icon (via its test-id) indicates the custom separator is used.
     expect(screen.getByTestId(ARROW_ICON_TEST_ID)).toBeInTheDocument();

@@ -26,7 +26,7 @@ function ViewProperties({ rows, columns }: ViewPropertiesProps) {
       pageSize={5}
       checkboxSelection={false}
       disableRowSelectionOnClick
-      height={371}
+      height={373}
     />
   );
 }

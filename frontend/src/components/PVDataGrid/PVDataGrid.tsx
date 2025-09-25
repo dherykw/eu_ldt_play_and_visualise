@@ -27,6 +27,13 @@ export default function GenericDataGrid<T extends GridValidRowModel>(
         className="data-grid-table"
         rows={rows}
         columns={columns}
+        sx={{
+          borderRadius: '8px',
+          border: '2px solid #E9EBEF',
+          '& .MuiDataGrid-columnSeparator': {
+            display: 'none',
+          },
+        }}
         initialState={{
           pagination: {
             paginationModel: {

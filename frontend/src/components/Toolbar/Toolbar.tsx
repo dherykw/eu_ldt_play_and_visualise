@@ -1,18 +1,18 @@
-import { useState, MouseEvent, useEffect } from 'react';
-import { useTranslation } from 'react-i18next';
-import { IconButton, Tooltip, Button } from '@mui/material';
 import AccountCircleOutlinedIcon from '@mui/icons-material/AccountCircleOutlined';
 import AppsOutlinedIcon from '@mui/icons-material/AppsOutlined';
 import HelpOutlineOutlinedIcon from '@mui/icons-material/HelpOutlineOutlined';
 import NotificationsActiveOutlinedIcon from '@mui/icons-material/NotificationsActiveOutlined';
 import SettingsOutlinedIcon from '@mui/icons-material/SettingsOutlined';
+import { Button, IconButton, Tooltip } from '@mui/material';
+import { MouseEvent, useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import euLdtToolboxImage from '../../assets/images/eu-ldt-toolbox.svg';
-import { FetchApiService } from '../../services/api';
-import useApiCall from '../../hooks/useApiCall';
-import AccountMenu from '../AccountMenu/AccountMenu';
 import { useApiService } from '../../context/ApiServiceContext';
-import ToolsMenu, { ToolGroup } from './ToolsMenu';
+import useApiCall from '../../hooks/useApiCall';
+import { FetchApiService } from '../../services/api';
+import AccountMenu from '../AccountMenu/AccountMenu';
 import './Toolbar.scss';
+import ToolsMenu, { ToolGroup } from './ToolsMenu';
 
 export interface ToolsApiResponse {
   groups: ToolGroup[];

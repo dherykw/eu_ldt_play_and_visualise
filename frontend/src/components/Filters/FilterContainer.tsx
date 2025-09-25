@@ -1,6 +1,6 @@
-import React, { useEffect } from 'react';
-import { Button, Stack } from '@mui/material';
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
+import { Button, Stack } from '@mui/material';
+import React, { useEffect } from 'react';
 import { IFilter } from '../../config/interfaces';
 
 interface FilterContainerProps {
@@ -29,7 +29,6 @@ function FilterContainer(props: FilterContainerProps) {
         direction={{ xs: 'column', sm: 'row' }}
         spacing={2}
         alignItems={{ sm: 'center' }}
-        sx={{ flexGrow: 1 }}
         data-testid="filter-container-children"
       >
         {children}

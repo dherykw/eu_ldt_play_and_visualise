@@ -104,34 +104,50 @@ export async function callback(request: FastifyRequest, reply: FastifyReply) {
   if (!code) {
     return reply.code(400).send({ error: 'Missing authorization code' });
   }
+  let tokens;
 
   try {
-    const tokens = await authProvider.exchangeCodeForTokens(code);
+    tokens = await authProvider.exchangeCodeForTokens(code);
+  } catch (err: any) {
+    request.log.error('Error exchanging authorization code for tokens: ', err);
+    return getLoginUrl(request, reply);
+  }
 
-    const authorizedUser = await getUserPermission(tokens.accessToken);
-
-    if (!authorizedUser && tokens.idToken) {
-      await authProvider.logout(tokens.idToken);
-      return reply.redirect(`${process.env.FRONTEND_URL}/403`);
+  let authorizedUser;
+  try {
+    if (tokens?.accessToken) {
+      authorizedUser = await getUserPermission(tokens.accessToken);
     }
+  } catch (err: any) {
+    request.log.error('Error validating user permissions: ', err);
+    return getLoginUrl(request, reply);
+  }
 
-    if (tokens.idToken) {
+  if (!authorizedUser && tokens?.idToken) {
+    try {
+      await authProvider.logout(tokens.idToken);
+    } catch (err: any) {
+      request.log.error('Error during logout after unauthorized user:', err);
+    }
+    return reply.redirect(`${process.env.FRONTEND_URL}/403`);
+  }
+
+  try {
+    if (tokens?.idToken) {
       reply.setCookie('id_token', tokens.idToken, getCookieOptions());
     }
-
-    if (tokens.accessToken) {
+    if (tokens?.accessToken) {
       reply.setCookie('access_token', tokens.accessToken, getCookieOptions());
     }
-
-    if (tokens.refreshToken) {
+    if (tokens?.refreshToken) {
       reply.setCookie('refresh_token', tokens.refreshToken, getCookieOptions());
     }
-
-    return reply.redirect(process.env.FRONTEND_URL ?? '/');
   } catch (err: any) {
-    request.log.error('Error exchanging authorization code for tokens:', err);
-    return reply.redirect(`${process.env.FRONTEND_URL}/500`);
+    request.log.error('Error setting cookies: ', err);
+    return getLoginUrl(request, reply);
   }
+
+  return reply.redirect(process.env.FRONTEND_URL ?? '/');
 }
 
 export async function refreshToken(

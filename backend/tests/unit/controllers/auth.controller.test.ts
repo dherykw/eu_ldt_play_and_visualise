@@ -315,16 +315,19 @@ describe('Auth Controller', () => {
       });
     });
 
-    test('should redirect to 500 when exchangeCodeForTokens throws error', async () => {
+    test('should redirect to /auth/login-url when exchangeCodeForTokens throws error', async () => {
       mockRequest.query = { code: 'auth_code' };
       vi.mocked(authProvider.exchangeCodeForTokens).mockRejectedValue(
         new Error('Exchange error')
+      );
+      vi.mocked(authProvider.getLoginUrl).mockResolvedValue(
+        'http://localhost:3000/api/auth/login-url'
       );
 
       await callback(mockRequest as FastifyRequest, mockReply as FastifyReply);
 
       expect(mockReply.redirect).toHaveBeenCalledWith(
-        'http://localhost:3000/500'
+        'http://localhost:3000/api/auth/login-url'
       );
     });
 

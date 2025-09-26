@@ -25,6 +25,7 @@ import {
   getDataFromDB,
   getAPIAuthInfo,
   getDataFromAPI,
+  getCsrfHandshake,
 } from '../../../src/services/dataLayerData.service';
 import * as dataLayerDataStreamService from '../../../src/services/dataLayerDataStream.service'; // Moved to top
 import { sanitizeResponse } from '../../../src/utils/sanitizeResponse';
@@ -53,6 +54,7 @@ vi.mock('../../../src/services/dataLayerData.service', () => ({
   getDataFromDB: vi.fn(),
   getAPIAuthInfo: vi.fn(),
   getDataFromAPI: vi.fn(),
+  getCsrfHandshake: vi.fn(),
 }));
 
 vi.mock('../../../src/services/dataLayerDataStream.service', () => ({
@@ -1380,6 +1382,7 @@ describe('getDataLayerData', () => {
         getDataFromDB,
         getAPIAuthInfo,
         getDataFromAPI,
+        getCsrfHandshake,
       },
       DataLayerDataType.GEO
     );
@@ -1441,6 +1444,7 @@ describe('getDataLayerData', () => {
         getDataFromDB,
         getAPIAuthInfo,
         getDataFromAPI,
+        getCsrfHandshake,
       },
       DataLayerDataType.BASE
     );
@@ -1476,6 +1480,7 @@ describe('getDataLayerData', () => {
         getDataFromDB,
         getAPIAuthInfo,
         getDataFromAPI,
+        getCsrfHandshake,
       },
       DataLayerDataType.GEO
     );
@@ -1518,6 +1523,7 @@ describe('getDataLayerData', () => {
         getDataFromDB,
         getAPIAuthInfo,
         getDataFromAPI,
+        getCsrfHandshake,
       },
       DataLayerDataType.GEO // Should default to GEO
     );
@@ -1557,6 +1563,7 @@ describe('getDataLayerData', () => {
         getDataFromDB,
         getAPIAuthInfo,
         getDataFromAPI,
+        getCsrfHandshake,
       },
       DataLayerDataType.GEO // Should default to GEO
     );
@@ -1611,6 +1618,7 @@ describe('getDataLayerData', () => {
         getDataFromDB,
         getAPIAuthInfo,
         getDataFromAPI,
+        getCsrfHandshake,
       }
     );
     expect(mockReply.raw.write).toHaveBeenCalledWith(
@@ -1705,6 +1713,7 @@ describe('getDataLayerData', () => {
         getDataFromDB,
         getAPIAuthInfo,
         getDataFromAPI,
+        getCsrfHandshake,
       }
     );
     expect(mockReply.raw.write).toHaveBeenCalledWith(

@@ -55,6 +55,7 @@ function MapsFormLayout({
             sx={{
               display: 'flex',
               justifyContent: 'flex-end',
+              height: '52px',
             }}
           >
             <Button onClick={onCloseSidebar} startIcon={<ArrowBackIosNewIcon fontSize="small" />}>
@@ -68,6 +69,12 @@ function MapsFormLayout({
                 xs: '150px',
                 sm: '225px',
                 md: '320px',
+              },
+              width: {
+                xs: '150px',
+                sm: '225px',
+                md: '270px',
+                lg: '320px',
               },
               overflowY: 'auto',
               padding: '0px 6px 0px 16px',

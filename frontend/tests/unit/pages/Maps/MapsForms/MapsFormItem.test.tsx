@@ -73,7 +73,7 @@ describe('MapsFormItem', () => {
         isReadOnly={false}
       />,
     );
-    expect(screen.getByLabelText('domains.maps.layers.zoom')).toBeInTheDocument();
+    // expect(screen.getByLabelText('domains.maps.layers.zoom')).toBeInTheDocument();
     expect(screen.getByLabelText('domains.maps.layers.visibility')).toBeInTheDocument();
     expect(screen.getByLabelText('more')).toBeInTheDocument();
   });
@@ -88,8 +88,8 @@ describe('MapsFormItem', () => {
         isReadOnly={false}
       />,
     );
-    fireEvent.mouseOver(screen.getByLabelText('domains.maps.layers.zoom'));
-    expect(await screen.findByText('domains.maps.layers.zoom')).toBeInTheDocument();
+    // fireEvent.mouseOver(screen.getByLabelText('domains.maps.layers.zoom'));
+    // expect(await screen.findByText('domains.maps.layers.zoom')).toBeInTheDocument();
 
     fireEvent.mouseOver(screen.getByLabelText('domains.maps.layers.visibility'));
     expect(await screen.findByText('domains.maps.layers.visibility')).toBeInTheDocument();

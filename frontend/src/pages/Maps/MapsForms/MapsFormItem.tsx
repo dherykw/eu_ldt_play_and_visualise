@@ -104,11 +104,14 @@ function MapsFormItem({
           </Box>
           {/* Actions */}
           <Box sx={{ display: 'flex', gap: 0.5 }}>
-            <Tooltip title={t('domains.maps.layers.zoom')} data-testid="maps-form-list-item-zoom">
-              <IconButton size="small" onClick={onZoom}>
-                <ZoomOutMapIcon fontSize="small" />
-              </IconButton>
-            </Tooltip>
+            {onZoom && (
+              <Tooltip title={t('domains.maps.layers.zoom')} data-testid="maps-form-list-item-zoom">
+                <IconButton size="small" onClick={onZoom}>
+                  <ZoomOutMapIcon fontSize="small" />
+                </IconButton>
+              </Tooltip>
+            )}
+
             <Tooltip
               title={t('domains.maps.layers.visibility')}
               data-testid="maps-form-list-item-visibility"

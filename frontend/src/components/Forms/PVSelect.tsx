@@ -1,3 +1,4 @@
+import { ExpandMore } from '@mui/icons-material';
 import { Autocomplete, AutocompleteProps, TextField, TextFieldProps } from '@mui/material';
 import React from 'react';
 import {
@@ -46,6 +47,7 @@ function PVSelect<TF extends FieldValues, TN extends Path<TF> = Path<TF>>({
           // disablePortal
           options={options}
           getOptionLabel={(option) => option.label}
+          popupIcon={<ExpandMore />}
           renderInput={(params) => (
             <TextField
               {...params}

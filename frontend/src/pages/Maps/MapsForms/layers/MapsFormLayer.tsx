@@ -2,16 +2,16 @@ import { Box, Button } from '@mui/material';
 import React from 'react';
 import { Control, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
+import PVColor from '../../../../components/Forms/PVColor';
 import PVSelect from '../../../../components/Forms/PVSelect';
+import PVSwitch from '../../../../components/Forms/PVSwitch';
 import PVTextField from '../../../../components/Forms/PVTextField';
+import { MapStyleInfo } from '../../../../components/Maps/maps.interfaces';
 import PVDataSelect from '../../../../components/PVDataSelect/PVDataSelect';
 import { MAX_LENGTH_FIELDS } from '../../../../config/config.const';
 import { IFilter, IFilterOperator } from '../../../../config/interfaces';
 import { LayerFormData } from '../../../../models/maps.model';
 import { LAYER_TYPES, LAYER_TYPES_WITH_TEXT_FIELD } from '../../../../utils/mapUtils';
-import { MapStyleInfo } from '../../../../components/Maps/maps.interfaces';
-import PVSwitch from '../../../../components/Forms/PVSwitch';
-import PVColor from '../../../../components/Forms/PVColor';
 
 export interface MapsFormLayerProps {
   readonly onCancel: () => void;
@@ -184,7 +184,14 @@ function MapsFormLayer({
             }}
           />
         </Box>
-        <Box sx={{ flex: '1 1 48%', maxWidth: '402px' }}>
+        <Box
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            maxWidth: '402px',
+          }}
+        >
           <PVSwitch
             name="configuration.interactive"
             control={control}

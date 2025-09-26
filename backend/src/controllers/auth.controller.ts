@@ -3,7 +3,7 @@ import { constants as HTTP_CONSTANTS } from 'http2';
 import { authProvider } from '../providers/provider-resolver.js';
 import { Roles } from '../types/roles.enum.js';
 
-async function getUserPermission(accessToken: string): Promise<boolean> {
+export async function getUserPermission(accessToken: string): Promise<boolean> {
   if (!accessToken) {
     throw new Error('Access token is required for permission check');
   }

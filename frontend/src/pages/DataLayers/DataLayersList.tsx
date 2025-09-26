@@ -1,12 +1,11 @@
-import VisibilityIcon from '@mui/icons-material/Visibility';
-import IconButton from '@mui/material/IconButton';
+import Box from '@mui/material/Box';
 import { GridColDef } from '@mui/x-data-grid';
-import { useTranslation } from 'react-i18next';
 import { useCallback } from 'react';
-import GenericDataGrid from '../../components/PVDataGrid/PVDataGrid';
+import { useTranslation } from 'react-i18next';
 import PVActionsMenu, { createDefaultPVActions } from '../../components/PVDataGrid/PVActionsMenu';
-import { DataLayerModel } from '../../models/dataLayers.model';
+import GenericDataGrid from '../../components/PVDataGrid/PVDataGrid';
 import { ListActions } from '../../crud/CrudView';
+import { DataLayerModel } from '../../models/dataLayers.model';
 
 interface DataLayersListProps {
   readonly data: DataLayerModel[];
@@ -57,12 +56,9 @@ function DataLayersList({ data, actions, checkboxSelection }: DataLayersListProp
       filterable: false,
       disableColumnMenu: true,
       renderCell: (params) => (
-        <>
-          <IconButton aria-label="view">
-            <VisibilityIcon />
-          </IconButton>
+        <Box sx={{ display: 'flex', justifyContent: 'flex-end', width: '100%' }}>
           <PVActionsMenu<DataLayerModel> record={params.row} actions={getActions(params.row)} />
-        </>
+        </Box>
       ),
     },
   ];

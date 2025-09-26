@@ -1,9 +1,9 @@
-import { render, screen, waitFor, fireEvent, act } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { BREADCRUMBS } from '../../../../src/config/routes.const';
+import { ApiServiceContext } from '../../../../src/context/ApiServiceContext';
 import { useBreadcrumb } from '../../../../src/context/BreadcrumbContext';
 import Municipalities from '../../../../src/pages/Municipalities/Municipalities';
 import { IApiService } from '../../../../src/services/api';
-import { ApiServiceContext } from '../../../../src/context/ApiServiceContext';
-import { BREADCRUMBS } from '../../../../src/config/routes.const';
 
 jest.mock('../../../../src/context/BreadcrumbContext', () => ({
   useBreadcrumb: jest.fn(),
@@ -531,10 +531,10 @@ describe('Municipalities Component', () => {
       region: 'New Reg',
       dataSources: [],
       geographicalBoundary: {
-        minLatitude: -10,
-        maxLatitude: 10,
-        minLongitude: -20,
-        maxLongitude: 20,
+        minLatitude: '-10',
+        maxLatitude: '10',
+        minLongitude: '-20',
+        maxLongitude: '20',
       },
     };
     (mockApiService.create as jest.Mock).mockResolvedValue({ id: '2', ...createPayload });
@@ -639,10 +639,10 @@ describe('Municipalities Component', () => {
       name: 'Test Municipality',
       region: 'Test Region',
       geographicalBoundary: {
-        minLatitude: '-10',
-        maxLatitude: '10',
-        minLongitude: '-20',
-        maxLongitude: '20',
+        minLatitude: -10,
+        maxLatitude: 10,
+        minLongitude: -20,
+        maxLongitude: 20,
       },
     };
     const mockGetAllPromise = Promise.resolve([mockMunicipality]);

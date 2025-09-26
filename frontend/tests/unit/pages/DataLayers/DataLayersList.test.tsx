@@ -1,9 +1,9 @@
-import { render, screen, fireEvent } from '@testing-library/react';
-import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
-import DataLayersList from '../../../../src/pages/DataLayers/DataLayersList';
-import { DataLayerModel } from '../../../../src/models/dataLayers.model';
+import EditIcon from '@mui/icons-material/Edit';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { PVActionsMenuItem } from '../../../../src/components/PVDataGrid/PVActionsMenu';
+import { DataLayerModel } from '../../../../src/models/dataLayers.model';
+import DataLayersList from '../../../../src/pages/DataLayers/DataLayersList';
 
 interface MockBaseModel {
   id: string | number;
@@ -113,9 +113,6 @@ describe('DataLayersList', () => {
     expect(screen.getByText('domains.dataLayers.dataLayerTypes.BASE')).toBeInTheDocument();
     expect(screen.getByText('DataLayer B')).toBeInTheDocument();
     expect(screen.getByText('domains.dataLayers.dataLayerTypes.STATIC')).toBeInTheDocument();
-
-    const visibilityIcons = screen.getAllByLabelText('view');
-    expect(visibilityIcons).toHaveLength(mockDataLayers.length);
 
     const pvActionsMenus = screen.getAllByTestId('pv-actions-menu');
     expect(pvActionsMenus).toHaveLength(mockDataLayers.length);

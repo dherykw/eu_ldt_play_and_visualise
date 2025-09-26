@@ -74,3 +74,29 @@ Feature:  [P&V-NAV01] Zoom on the view of a map (ID: 12833)
     Then the map visualization should have changed
 
 
+
+  @TC12910 @tech
+  Scenario: P&V-NAV03-FTC01 - The system successfully rotates the map to a new area
+    Given I am logged in as technician
+    And I navigate to "Maps"
+    And I click Open on "MAP_nav" map
+    And capture map image
+    When I rotate map to the left
+    Then the map visualization should have changed
+    And capture map image
+    When I rotate map to the right
+    Then the map visualization should have changed
+
+
+  @TC12904 @tech
+  Scenario: P&V-NAV04-FTC01 - The system successfully pitches in on the map
+    Given I am logged in as technician
+    And I navigate to "Maps"
+    And I click Open on "MAP_nav" map
+    And capture map image
+    When I pitch the map up
+    Then the map visualization should have changed
+    And capture map image
+    When I pitch the map down
+    Then the map visualization should have changed
+

@@ -146,3 +146,9 @@ When(/^I move the map (up|down)$/, async ({}, direction: string) => {
 Given(/^I open Layers information$/, async ({}) => {
     await mapsPage.layerButtonLocator.click()
 });
+When(/^I rotate map to the (left|right)$/, async ({}, direction: 'left' | 'right') => {
+    await mapsPage.rotateMap(direction)
+});
+When(/^I pitch the map (up|down)$/, async ({}, direction: 'up' | 'down') => {
+    await mapsPage.pitchMap(direction)
+});

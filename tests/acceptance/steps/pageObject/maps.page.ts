@@ -46,6 +46,21 @@ export class MapsPage extends CommonPage {
         this.mapButtonLocator = this.mapVisualisationForm.getByTestId('map-information-button')
     }
 
+    async waitForZoomToNotChange() {
+        let zoomChanged = true
+        let initialZoomValue = await this.mapZoomValue.first().textContent();
+        let retry = 0;
+        while (zoomChanged || retry > 10) {
+            initialZoomValue = await this.mapZoomValue.first().textContent();
+            await this.page.waitForTimeout(1000);
+            const finalZoomValue = await this.mapZoomValue.first().textContent();
+            if (finalZoomValue === initialZoomValue) {
+                zoomChanged = false;
+            }
+            retry++;
+        }
+    }
+
     async navigateToMapsSubpage(name: string) {
         await this.mapsSubmenu.getByRole('link', {name}).click();
     }
@@ -206,6 +221,8 @@ export class MapsPage extends CommonPage {
 
     async openKanbanMapDetails(name: string) {
         await this.mapItemLocator(name).getByRole('button', {name: 'Open'}).click();
+        await this.page.waitForTimeout(1000);
+        await this.waitForZoomToNotChange()
     }
 
     async isMapVisible(name: string, isVisible: boolean) {
@@ -272,19 +289,7 @@ export class MapsPage extends CommonPage {
     async compareMapsAreSame(isNotSame: boolean) {
         await this.page.waitForTimeout(2000);
         await expect(this.mapCompareLocator).toHaveCount(2)
-        let zoomChanged = true
-        let initialZoomValue = await this.mapZoomValue.first().textContent();
-        let retry = 0;
-        while (zoomChanged || retry > 10) {
-            initialZoomValue = await this.mapZoomValue.first().textContent();
-            await this.page.waitForTimeout(500);
-            const finalZoomValue = await this.mapZoomValue.first().textContent();
-            if (finalZoomValue === initialZoomValue) {
-                zoomChanged = false;
-            }
-            retry++;
-        }
-
+        await this.waitForZoomToNotChange()
         const leftMap = await this.mapCompareLocator.nth(0).screenshot();
         const rightMap = await this.mapCompareLocator.nth(1).screenshot();
 
@@ -311,6 +316,23 @@ export class MapsPage extends CommonPage {
         await this.mapLocator.hover();
         await this.page.mouse.down();
         await this.page.mouse.move(box.x + box.width / 2 + horizontal, box.y + box.height / 2 + vertical, {steps: 10})
+        await this.page.waitForTimeout(100)
+        await this.page.mouse.up();
+    }
+
+    async rotateMap(direction: 'left' | 'right') {
+        const directionButton = direction === 'left' ? 'ArrowLeft' : 'ArrowRight'
+        await this.mapLocator.click()
+        await this.mapLocator.press('Shift+' + directionButton, {delay: 100})
+    }
+
+    async pitchMap(direction: 'up' | 'down') {
+        const vertical = direction === 'up' ? -100 : direction === 'down' ? 100 : 0;
+        await this.mapLocator.click()
+        const box = await this.mapLocator.boundingBox();
+        await this.mapLocator.hover();
+        await this.page.mouse.down({button: 'right'});
+        await this.page.mouse.move(box.x + box.width / 2, box.y + box.height / 2 + vertical, {steps: 10})
         await this.page.waitForTimeout(100)
         await this.page.mouse.up();
     }

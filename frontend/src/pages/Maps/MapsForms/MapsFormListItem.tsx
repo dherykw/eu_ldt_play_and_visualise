@@ -11,8 +11,7 @@ import { restrictToVerticalAxis } from '@dnd-kit/modifiers';
 import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import AddIcon from '@mui/icons-material/Add';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
-import MoreVertIcon from '@mui/icons-material/MoreVert';
-import { Accordion, AccordionSummary, Box, Typography } from '@mui/material';
+import { Accordion, AccordionSummary, Box, Button, Typography } from '@mui/material';
 import { FieldArrayWithId } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import '../../../assets/styles/components.scss';
@@ -86,7 +85,10 @@ function MapsFormListItem({
         expanded={expanded}
         onChange={() => onToggle()}
       >
-        <AccordionSummary expandIcon={<ExpandMoreIcon />}>
+        <AccordionSummary
+          sx={{ height: '40px', minHeight: '50px !important' }}
+          expandIcon={<ExpandMoreIcon />}
+        >
           <Box
             sx={{
               display: 'flex',
@@ -107,60 +109,30 @@ function MapsFormListItem({
                   ml: { xs: '5px', sm: '15px', md: '20px' },
                 }}
               >
-                {!isReadOnly && (
-                  <>
-                    {showAddButton && (
-                      <Box
-                        component="div"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          onAdd?.();
-                        }}
-                        sx={{
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          cursor: 'pointer',
-                          backgroundColor: 'primary.main',
-                          color: 'primary.contrastText',
-                          padding: '2px 8px !important',
-                          minHeight: '28px !important',
-                          minWidth: 'fit-content',
-                          fontSize: '0.72rem',
-                          lineHeight: 1.2,
-                          borderRadius: '8px',
-                          textTransform: 'none',
-                          whiteSpace: 'nowrap',
-                          '&:hover': {
-                            backgroundColor: 'primary.dark',
-                          },
-                        }}
-                      >
-                        <AddIcon sx={{ fontSize: 14, mr: 0.5 }} />
-                        {titleButton}
-                      </Box>
-                    )}
-                    <Box
-                      component="div"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                      }}
-                      sx={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        cursor: 'pointer',
-                        borderRadius: '50%',
-                        width: 32,
-                        height: 32,
-                        '&:hover': {
-                          backgroundColor: 'action.hover',
-                        },
-                      }}
-                    >
-                      <MoreVertIcon sx={{ fontSize: 20 }} />
-                    </Box>
-                  </>
+                {!isReadOnly && showAddButton && (
+                  <Button
+                    sx={{
+                      padding: '5px 14px 5px 14px !important',
+                      backgroundColor: '#004494',
+                      height: '30px !important',
+                      minHeight: '20px !important',
+                      fontSize: '12px !important',
+                      lineHeight: '10px !important',
+                      width: '47px !important',
+                      borderRadius: '6px !important',
+                      marginRight: '8px !important',
+                      fontWeight: '600 !important',
+                    }}
+                    variant="contained"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onAdd?.();
+                    }}
+                    size="small"
+                  >
+                    <AddIcon sx={{ fontSize: 14, mr: 0.5 }} />
+                    {titleButton}
+                  </Button>
                 )}
               </Box>
             )}
@@ -175,7 +147,13 @@ function MapsFormListItem({
             onDragEnd={(event) => onDragEndHandler(event, onReorder)}
           >
             <SortableContext items={itemIds} strategy={verticalListSortingStrategy}>
-              <Box>
+              <Box
+                sx={{
+                  backgroundColor: '#FFFFFF',
+                  border: '1px solid #C4C9CF',
+                  borderRadius: '4px',
+                }}
+              >
                 {items.map((item) => {
                   const itemErrors = errors.filter((error) => error.id === item.id);
                   const actions = createDefaultPVActions(

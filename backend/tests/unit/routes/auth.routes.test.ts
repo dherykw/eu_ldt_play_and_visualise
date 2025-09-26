@@ -160,9 +160,12 @@ describe('authRoutes', () => {
     expect(response.json()).toEqual({ error: 'Bad Request' });
   });
 
-  test('GET /auth/callback redirects to /500 on authProvider.exchangeCodeForTokens error', async () => {
+  test('GET /auth/callback redirects to /auth/login-url on authProvider.exchangeCodeForTokens error', async () => {
     vi.spyOn(authProvider, 'exchangeCodeForTokens').mockRejectedValue(
       new Error('Exchange error')
+    );
+    vi.mocked(authProvider.getLoginUrl).mockResolvedValue(
+      'http://localhost:3000/api/auth/login-url'
     );
 
     const response = await server.inject({
@@ -171,7 +174,9 @@ describe('authRoutes', () => {
     });
 
     expect(response.statusCode).toBe(302);
-    expect(response.headers.location).toBe('http://localhost:3000/500');
+    expect(response.headers.location).toBe(
+      'http://localhost:3000/api/auth/login-url'
+    );
   });
 
   test('GET /auth/callback redirects to /403 when user has insufficient permissions', async () => {

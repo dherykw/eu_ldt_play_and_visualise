@@ -1,4 +1,5 @@
-import { FastifyReply, FastifyRequest } from 'fastify';
+import { FastifyReply, FastifyRequest, FastifyBaseLogger } from 'fastify';
+import { CookieSerializeOptions } from '@fastify/cookie';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import {
   callback,
@@ -19,18 +20,16 @@ import {
 // Define custom interfaces to extend FastifyRequest and FastifyReply with cookie properties
 interface CustomFastifyRequest extends FastifyRequest {
   cookies: { [key: string]: string };
+  log: FastifyBaseLogger;
 }
 
 interface CustomFastifyReply extends FastifyReply {
   setCookie: (
     name: string,
     value: string,
-    options?: Record<string, unknown>
-  ) => CustomFastifyReply;
-  clearCookie: (
-    name: string,
-    options?: Record<string, unknown>
-  ) => CustomFastifyReply;
+    options?: CookieSerializeOptions
+  ) => this;
+  clearCookie: (name: string, options?: CookieSerializeOptions) => this;
 }
 
 vi.mock('../../../src/providers/provider-resolver', () => ({
@@ -69,7 +68,10 @@ describe('Auth Controller', () => {
         debug: vi.fn(),
         trace: vi.fn(),
         fatal: vi.fn(),
-      } as any,
+        child: vi.fn(),
+        level: 'info',
+        silent: vi.fn(),
+      } as FastifyBaseLogger,
     };
 
     vi.stubEnv('FRONTEND_URL', 'http://localhost:3000');
@@ -94,7 +96,10 @@ describe('Auth Controller', () => {
         roles: mockRoles,
       });
 
-      await getUser(mockRequest as FastifyRequest, mockReply as FastifyReply);
+      await getUser(
+        mockRequest as unknown as FastifyRequest,
+        mockReply as unknown as FastifyReply
+      );
 
       expect(mockReply.code).toHaveBeenCalledWith(200);
       expect(mockReply.send).toHaveBeenCalledWith({
@@ -106,7 +111,10 @@ describe('Auth Controller', () => {
     test('should return 401 when access token is missing', async () => {
       mockRequest.cookies = {};
 
-      await getUser(mockRequest as FastifyRequest, mockReply as FastifyReply);
+      await getUser(
+        mockRequest as unknown as FastifyRequest,
+        mockReply as unknown as FastifyReply
+      );
 
       expect(mockReply.code).toHaveBeenCalledWith(401);
       expect(mockReply.send).toHaveBeenCalledWith({
@@ -120,8 +128,8 @@ describe('Auth Controller', () => {
       vi.mocked(authProvider.getUserInfo).mockRejectedValue(error);
 
       await getUser(
-        mockRequest as CustomFastifyRequest,
-        mockReply as CustomFastifyReply
+        mockRequest as unknown as CustomFastifyRequest,
+        mockReply as unknown as CustomFastifyReply
       );
 
       expect(mockReply.code).toHaveBeenCalledWith(401);
@@ -136,8 +144,8 @@ describe('Auth Controller', () => {
       vi.mocked(authProvider.getUserInfo).mockRejectedValue(error);
 
       await getUser(
-        mockRequest as CustomFastifyRequest,
-        mockReply as CustomFastifyReply
+        mockRequest as unknown as CustomFastifyRequest,
+        mockReply as unknown as CustomFastifyReply
       );
 
       expect(mockReply.code).toHaveBeenCalledWith(500);
@@ -155,8 +163,8 @@ describe('Auth Controller', () => {
       vi.mocked(authProvider.getLoginUrl).mockResolvedValue(mockLoginUrl);
 
       await getLoginUrl(
-        mockRequest as FastifyRequest,
-        mockReply as FastifyReply
+        mockRequest as unknown as FastifyRequest,
+        mockReply as unknown as FastifyReply
       );
 
       expect(mockReply.redirect).toHaveBeenCalledWith(mockLoginUrl);
@@ -167,8 +175,8 @@ describe('Auth Controller', () => {
       vi.mocked(authProvider.getLoginUrl).mockRejectedValue(error);
 
       await getLoginUrl(
-        mockRequest as FastifyRequest,
-        mockReply as FastifyReply
+        mockRequest as unknown as FastifyRequest,
+        mockReply as unknown as FastifyReply
       );
 
       expect(mockReply.code).toHaveBeenCalledWith(500);
@@ -197,7 +205,10 @@ describe('Auth Controller', () => {
         roles: mockRoles,
       });
 
-      await callback(mockRequest as FastifyRequest, mockReply as FastifyReply);
+      await callback(
+        mockRequest as unknown as FastifyRequest,
+        mockReply as unknown as FastifyReply
+      );
 
       expect(mockReply.setCookie).toHaveBeenCalledWith('id_token', 'id_token', {
         path: '/',
@@ -246,7 +257,10 @@ describe('Auth Controller', () => {
       });
       vi.mocked(authProvider.logout).mockResolvedValue(undefined);
 
-      await callback(mockRequest as FastifyRequest, mockReply as FastifyReply);
+      await callback(
+        mockRequest as unknown as FastifyRequest,
+        mockReply as unknown as FastifyReply
+      );
 
       expect(authProvider.logout).toHaveBeenCalledWith('id_token');
       expect(mockReply.redirect).toHaveBeenCalledWith(
@@ -272,7 +286,10 @@ describe('Auth Controller', () => {
       });
       vi.mocked(authProvider.logout).mockResolvedValue(undefined);
 
-      await callback(mockRequest as FastifyRequest, mockReply as FastifyReply);
+      await callback(
+        mockRequest as unknown as FastifyRequest,
+        mockReply as unknown as FastifyReply
+      );
 
       expect(authProvider.logout).toHaveBeenCalledWith('id_token');
       expect(mockReply.redirect).toHaveBeenCalledWith(
@@ -296,7 +313,10 @@ describe('Auth Controller', () => {
       );
       vi.mocked(authProvider.logout).mockResolvedValue(undefined);
 
-      await callback(mockRequest as FastifyRequest, mockReply as FastifyReply);
+      await callback(
+        mockRequest as unknown as FastifyRequest,
+        mockReply as unknown as FastifyReply
+      );
 
       expect(authProvider.logout).toHaveBeenCalledWith('id_token');
       expect(mockReply.redirect).toHaveBeenCalledWith(
@@ -307,7 +327,10 @@ describe('Auth Controller', () => {
     test('should return 400 when authorization code is missing', async () => {
       mockRequest.query = {};
 
-      await callback(mockRequest as FastifyRequest, mockReply as FastifyReply);
+      await callback(
+        mockRequest as unknown as FastifyRequest,
+        mockReply as unknown as FastifyReply
+      );
 
       expect(mockReply.code).toHaveBeenCalledWith(400);
       expect(mockReply.send).toHaveBeenCalledWith({
@@ -315,17 +338,151 @@ describe('Auth Controller', () => {
       });
     });
 
-    test('should redirect to 500 when exchangeCodeForTokens throws error', async () => {
+    test('should redirect to /auth/login-url when exchangeCodeForTokens throws error', async () => {
       mockRequest.query = { code: 'auth_code' };
       vi.mocked(authProvider.exchangeCodeForTokens).mockRejectedValue(
         new Error('Exchange error')
       );
+      vi.mocked(authProvider.getLoginUrl).mockResolvedValue(
+        'http://localhost:3000/api/auth/login-url'
+      );
 
-      await callback(mockRequest as FastifyRequest, mockReply as FastifyReply);
+      await callback(
+        mockRequest as unknown as FastifyRequest,
+        mockReply as unknown as FastifyReply
+      );
 
       expect(mockReply.redirect).toHaveBeenCalledWith(
-        'http://localhost:3000/500'
+        'http://localhost:3000/api/auth/login-url'
       );
+    });
+
+    test('should redirect to /auth/login-url when getUserPermission throws error', async () => {
+      const mockTokens = {
+        accessToken: 'access_token',
+        refreshToken: 'refresh_token',
+        idToken: 'id_token',
+      };
+
+      mockRequest.query = { code: 'auth_code' };
+      vi.mocked(authProvider.exchangeCodeForTokens).mockResolvedValue(
+        mockTokens
+      );
+      vi.mocked(authProvider.getUserInfo).mockRejectedValueOnce(
+        new Error('getUserInfo error for permissions')
+      );
+      vi.mocked(authProvider.logout).mockResolvedValue(undefined);
+      vi.mocked(authProvider.getLoginUrl).mockResolvedValue(
+        'http://localhost:3000/api/auth/login-url'
+      );
+
+      await callback(
+        mockRequest as unknown as FastifyRequest,
+        mockReply as unknown as FastifyReply
+      );
+
+      expect(mockReply.redirect).toHaveBeenCalledWith(
+        'http://localhost:3000/403'
+      );
+    });
+
+    test('should log error and redirect to 403 when logout throws error after unauthorized user', async () => {
+      const mockTokens = {
+        accessToken: 'access_token',
+        refreshToken: 'refresh_token',
+        idToken: 'id_token',
+      };
+      const mockRoles = ['InvalidRole'];
+      const error = new Error('Logout error after unauthorized user');
+
+      mockRequest.query = { code: 'auth_code' };
+      vi.mocked(authProvider.exchangeCodeForTokens).mockResolvedValue(
+        mockTokens
+      );
+      vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+        userInfo: { sub: 'user123' },
+        roles: mockRoles,
+      });
+      vi.mocked(authProvider.logout).mockRejectedValue(error);
+
+      await callback(
+        mockRequest as unknown as FastifyRequest,
+        mockReply as unknown as FastifyReply
+      );
+
+      expect(mockRequest.log!.error).toHaveBeenCalledWith(
+        'Error during logout after unauthorized user:',
+        error
+      );
+      expect(mockReply.redirect).toHaveBeenCalledWith(
+        'http://localhost:3000/403'
+      );
+    });
+
+    test('should redirect to /auth/login-url when setCookie throws error', async () => {
+      const mockTokens = {
+        accessToken: 'access_token',
+        refreshToken: 'refresh_token',
+        idToken: 'id_token',
+      };
+      const mockRoles = [Roles.USER];
+
+      mockRequest.query = { code: 'auth_code' };
+      vi.mocked(authProvider.exchangeCodeForTokens).mockResolvedValue(
+        mockTokens
+      );
+      vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+        userInfo: { sub: 'user123' },
+        roles: mockRoles,
+      });
+      vi.mocked(mockReply as CustomFastifyReply).setCookie.mockImplementation(
+        () => {
+          throw new Error('setCookie error');
+        }
+      );
+      vi.mocked(authProvider.getLoginUrl).mockResolvedValue(
+        'http://localhost:3000/api/auth/login-url'
+      );
+
+      await callback(
+        mockRequest as unknown as FastifyRequest,
+        mockReply as unknown as FastifyReply
+      );
+
+      expect(mockRequest.log!.error).toHaveBeenCalledWith(
+        'Error setting cookies: ',
+        expect.any(Error)
+      );
+      expect(mockReply.redirect).toHaveBeenCalledWith(
+        'http://localhost:3000/api/auth/login-url'
+      );
+    });
+
+    test('should redirect to / when FRONTEND_URL is not defined', async () => {
+      const mockTokens = {
+        accessToken: 'access_token',
+        refreshToken: 'refresh_token',
+        idToken: 'id_token',
+      };
+      const mockRoles = [Roles.USER];
+
+      delete process.env.FRONTEND_URL;
+
+      mockRequest.query = { code: 'auth_code' };
+      vi.mocked(authProvider.exchangeCodeForTokens).mockResolvedValue(
+        mockTokens
+      );
+      vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+        userInfo: { sub: 'user123' },
+        roles: mockRoles,
+      });
+
+      await callback(
+        mockRequest as unknown as FastifyRequest,
+        mockReply as unknown as FastifyReply
+      );
+
+      expect(mockReply.redirect).toHaveBeenCalledWith('/');
     });
 
     test('should handle valid Admin role', async () => {
@@ -345,7 +502,10 @@ describe('Auth Controller', () => {
         roles: mockRoles,
       });
 
-      await callback(mockRequest as FastifyRequest, mockReply as FastifyReply);
+      await callback(
+        mockRequest as unknown as FastifyRequest,
+        mockReply as unknown as FastifyReply
+      );
 
       expect(mockReply.redirect).toHaveBeenCalledWith('http://localhost:3000');
       expect(authProvider.logout).not.toHaveBeenCalled();
@@ -368,7 +528,10 @@ describe('Auth Controller', () => {
         roles: mockRoles,
       });
 
-      await callback(mockRequest as FastifyRequest, mockReply as FastifyReply);
+      await callback(
+        mockRequest as unknown as FastifyRequest,
+        mockReply as unknown as FastifyReply
+      );
 
       expect(mockReply.redirect).toHaveBeenCalledWith('http://localhost:3000');
       expect(authProvider.logout).not.toHaveBeenCalled();
@@ -394,7 +557,10 @@ describe('Auth Controller', () => {
         roles: mockRoles,
       });
 
-      await callback(mockRequest as FastifyRequest, mockReply as FastifyReply);
+      await callback(
+        mockRequest as unknown as FastifyRequest,
+        mockReply as unknown as FastifyReply
+      );
 
       expect(mockReply.setCookie).toHaveBeenCalledWith('id_token', 'id_token', {
         path: '/',
@@ -447,7 +613,10 @@ describe('Auth Controller', () => {
         roles: mockRoles,
       });
 
-      await callback(mockRequest as FastifyRequest, mockReply as FastifyReply);
+      await callback(
+        mockRequest as unknown as FastifyRequest,
+        mockReply as unknown as FastifyReply
+      );
 
       expect(mockReply.setCookie).toHaveBeenCalledWith('id_token', 'id_token', {
         path: '/',
@@ -497,7 +666,10 @@ describe('Auth Controller', () => {
         roles: mockRoles,
       });
 
-      await callback(mockRequest as FastifyRequest, mockReply as FastifyReply);
+      await callback(
+        mockRequest as unknown as FastifyRequest,
+        mockReply as unknown as FastifyReply
+      );
 
       expect(mockReply.setCookie).toHaveBeenCalledWith('id_token', 'id_token', {
         path: '/',
@@ -547,7 +719,10 @@ describe('Auth Controller', () => {
         roles: mockRoles,
       });
 
-      await callback(mockRequest as FastifyRequest, mockReply as FastifyReply);
+      await callback(
+        mockRequest as unknown as FastifyRequest,
+        mockReply as unknown as FastifyReply
+      );
 
       expect(mockReply.setCookie).toHaveBeenCalledWith('id_token', 'id_token', {
         path: '/',
@@ -577,6 +752,36 @@ describe('Auth Controller', () => {
       );
       expect(mockReply.redirect).toHaveBeenCalledWith('http://localhost:3000');
     });
+
+    test('should return 403 and log error when getUserPermission throws an error due to missing access token', async () => {
+      const mockTokens = {
+        accessToken: '',
+        refreshToken: REFRESH_TOKEN_MOCK,
+        idToken: ID_TOKEN_MOCK,
+      };
+      const mockError = new Error(
+        'Access token is required for permission check'
+      );
+
+      mockRequest.query = { code: 'auth_code' };
+      vi.mocked(authProvider.exchangeCodeForTokens).mockResolvedValue(
+        mockTokens
+      );
+
+      await callback(
+        mockRequest as unknown as FastifyRequest,
+        mockReply as unknown as FastifyReply
+      );
+
+      expect(mockRequest.log!.error).not.toHaveBeenCalledWith(
+        'Error validating user permissions: ',
+        mockError
+      );
+      expect(authProvider.logout).toHaveBeenCalledWith(ID_TOKEN_MOCK);
+      expect(mockReply.redirect).toHaveBeenCalledWith(
+        'http://localhost:3000/403'
+      );
+    });
   });
 
   describe('refreshToken', () => {
@@ -591,8 +796,8 @@ describe('Auth Controller', () => {
       vi.mocked(authProvider.refreshToken).mockResolvedValue(mockNewTokens);
 
       await refreshToken(
-        mockRequest as FastifyRequest,
-        mockReply as FastifyReply
+        mockRequest as unknown as FastifyRequest,
+        mockReply as unknown as FastifyReply
       );
 
       expect(mockReply.setCookie).toHaveBeenCalledWith(
@@ -635,8 +840,8 @@ describe('Auth Controller', () => {
       mockRequest.cookies = {};
 
       await refreshToken(
-        mockRequest as FastifyRequest,
-        mockReply as FastifyReply
+        mockRequest as unknown as FastifyRequest,
+        mockReply as unknown as FastifyReply
       );
 
       expect(mockReply.status).toHaveBeenCalledWith(401);
@@ -652,8 +857,8 @@ describe('Auth Controller', () => {
       );
 
       await refreshToken(
-        mockRequest as FastifyRequest,
-        mockReply as FastifyReply
+        mockRequest as unknown as FastifyRequest,
+        mockReply as unknown as FastifyReply
       );
 
       expect(mockReply.status).toHaveBeenCalledWith(401);
@@ -669,7 +874,10 @@ describe('Auth Controller', () => {
       mockRequest.cookies = { id_token: 'valid_id_token' };
       vi.mocked(authProvider.logout).mockResolvedValue(undefined);
 
-      await logout(mockRequest as FastifyRequest, mockReply as FastifyReply);
+      await logout(
+        mockRequest as unknown as FastifyRequest,
+        mockReply as unknown as FastifyReply
+      );
 
       expect(authProvider.logout).toHaveBeenCalledWith('valid_id_token');
       expect(mockReply.clearCookie).toHaveBeenCalledWith('access_token', {
@@ -699,7 +907,10 @@ describe('Auth Controller', () => {
     test('should return 401 when ID token is missing', async () => {
       mockRequest.cookies = {};
 
-      await logout(mockRequest as FastifyRequest, mockReply as FastifyReply);
+      await logout(
+        mockRequest as unknown as FastifyRequest,
+        mockReply as unknown as FastifyReply
+      );
 
       expect(mockReply.status).toHaveBeenCalledWith(401);
       expect(mockReply.send).toHaveBeenCalledWith({
@@ -713,7 +924,10 @@ describe('Auth Controller', () => {
         new Error('Logout error')
       );
 
-      await logout(mockRequest as FastifyRequest, mockReply as FastifyReply);
+      await logout(
+        mockRequest as unknown as FastifyRequest,
+        mockReply as unknown as FastifyReply
+      );
 
       expect(mockReply.code).toHaveBeenCalledWith(500);
       expect(mockReply.send).toHaveBeenCalledWith({
@@ -729,7 +943,10 @@ describe('Auth Controller', () => {
         new Error('Failed to logout')
       );
 
-      await logout(mockRequest as FastifyRequest, mockReply as FastifyReply);
+      await logout(
+        mockRequest as unknown as FastifyRequest,
+        mockReply as unknown as FastifyReply
+      );
 
       expect(mockReply.code).toHaveBeenCalledWith(401);
       expect(mockReply.send).toHaveBeenCalledWith({

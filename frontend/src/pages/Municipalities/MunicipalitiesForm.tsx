@@ -253,7 +253,7 @@ function MunicipalitiesForm({
         <AccordionSummary expandIcon={<ExpandMoreIcon />}>
           <Typography>{t(`${TRANSLATION_PREFIX}.sections.associatedDataSources`)}</Typography>
         </AccordionSummary>
-        <Box sx={{ paddingLeft: '16px', paddingRight: '16px' }}>
+        <Box sx={{ paddingLeft: '16px', paddingRight: '16px', paddingBottom: '16px' }}>
           <PVDataSelect
             name="dataSources"
             control={control as Control<MunicipalitiesFormData>}

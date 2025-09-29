@@ -3,6 +3,7 @@ export type ApiHeaders = Readonly<Record<string, string>>;
 export interface RawApiResponse {
   body: ArrayBuffer;
   headers: ApiHeaders;
+  errors: string[];
 }
 
 export type SuperType = 'BINARY' | 'JSON_LIKE' | 'TEXT' | 'EMPTY';

@@ -472,7 +472,7 @@ describe('getCsrfHandshake', () => {
       body: new TextEncoder().encode(
         JSON.stringify({ csrfToken: mockCsrfToken })
       ).buffer,
-      headers: {},
+      headers: { 'set-cookie': 'mockUcsCookie123' },
       errors: [],
     });
 

@@ -1,7 +1,11 @@
 import { describe, it, expect } from 'vitest';
-import { getExpectedResponse } from '../../../../src/utils/apiResponseTransformer/getExpectedResponse';
+import {
+  getExpectedResponse,
+  getRawApiResponse,
+} from '../../../../src/utils/apiResponseTransformer/getExpectedResponse';
 import { DataLayerDataType } from '../../../../src/types/dataLayer.types';
 import { SPECIFIC_TYPES } from '../../../../src/utils/apiResponseAnalyzer/types';
+import { SourceType } from '../../../../src/types/dataSource.types';
 
 const stringToArrayBuffer = (str: string) => {
   const buf = new ArrayBuffer(str.length);
@@ -23,12 +27,13 @@ describe('getExpectedResponse', () => {
       const result = await getExpectedResponse(
         mockBody,
         mockHeaders,
-        DataLayerDataType.BASE
+        DataLayerDataType.BASE,
+        SourceType.EXTERNAL
       );
 
       expect(result.data).toEqual(mapStyleData);
       expect(result.errors).toEqual([]);
-      expect(result.features).toEqual([]);
+      expect(result.properties).toEqual([]);
       expect(result.bounds).toBeNull();
     });
 
@@ -39,14 +44,15 @@ describe('getExpectedResponse', () => {
       const result = await getExpectedResponse(
         mockBody,
         mockHeaders,
-        DataLayerDataType.BASE
+        DataLayerDataType.BASE,
+        SourceType.EXTERNAL
       );
 
       expect(result.data).toBeNull();
       expect(result.errors).toEqual([
         `Unsupported data type for BASE layer: ${SPECIFIC_TYPES.GEO_JSON}. Expected ${SPECIFIC_TYPES.MAP_STYLE}.`,
       ]);
-      expect(result.features).toEqual([]);
+      expect(result.properties).toEqual([]);
       expect(result.bounds).toBeNull();
     });
 
@@ -56,14 +62,15 @@ describe('getExpectedResponse', () => {
       const result = await getExpectedResponse(
         mockBody,
         mockHeaders,
-        DataLayerDataType.BASE
+        DataLayerDataType.BASE,
+        SourceType.EXTERNAL
       );
 
       expect(result.data).toBeNull();
       expect(result.errors[0]).toEqual(
         `Unsupported data type for BASE layer: PLAIN_TEXT. Expected MAP_STYLE.`
       );
-      expect(result.features).toEqual([]);
+      expect(result.properties).toEqual([]);
     });
 
     it('should return error if MapStyle JSON parsing fails (invalid JSON)', async () => {
@@ -74,14 +81,15 @@ describe('getExpectedResponse', () => {
       const result = await getExpectedResponse(
         mockBody,
         mockHeaders,
-        DataLayerDataType.BASE
+        DataLayerDataType.BASE,
+        SourceType.EXTERNAL
       );
 
       expect(result.data).toBeNull();
       expect(result.errors).toEqual([
         `Unsupported data type for BASE layer: PLAIN_TEXT. Expected ${SPECIFIC_TYPES.MAP_STYLE}.`,
       ]);
-      expect(result.features).toEqual([]);
+      expect(result.properties).toEqual([]);
       expect(result.bounds).toBeNull();
     });
   });
@@ -108,12 +116,13 @@ describe('getExpectedResponse', () => {
       const result = await getExpectedResponse(
         mockBody,
         mockHeaders,
-        DataLayerDataType.GEO
+        DataLayerDataType.GEO,
+        SourceType.EXTERNAL
       );
 
       expect(result.data).toEqual(geoJsonData);
       expect(result.errors).toEqual([]);
-      expect(result.features).toEqual(['id', 'name', 'value']);
+      expect(result.properties).toEqual(['id', 'name', 'value']);
       expect(result.bounds).toEqual([0, 0, 1, 1]);
     });
 
@@ -142,12 +151,13 @@ describe('getExpectedResponse', () => {
       const result = await getExpectedResponse(
         mockBody,
         mockHeaders,
-        DataLayerDataType.GEO
+        DataLayerDataType.GEO,
+        SourceType.EXTERNAL
       );
 
       expect(result.data).toEqual(expectedGeoJson);
       expect(result.errors).toEqual([]);
-      expect(result.features).toEqual(['id', 'temperature', 'type']);
+      expect(result.properties).toEqual(['id', 'temperature', 'type']);
       expect(result.bounds).toEqual([10, 20, 10, 20]);
     });
 
@@ -185,12 +195,13 @@ describe('getExpectedResponse', () => {
       const result = await getExpectedResponse(
         mockBody,
         mockHeaders,
-        DataLayerDataType.GEO
+        DataLayerDataType.GEO,
+        SourceType.EXTERNAL
       );
 
       expect(result.data).toEqual(expectedGeoJson);
       expect(result.errors).toEqual([]);
-      expect(result.features).toEqual(['address', 'id', 'type']);
+      expect(result.properties).toEqual(['address', 'id', 'type']);
       expect(result.bounds).toEqual([30, 40, 30, 40]);
     });
 
@@ -202,14 +213,15 @@ describe('getExpectedResponse', () => {
       const result = await getExpectedResponse(
         mockBody,
         mockHeaders,
-        DataLayerDataType.GEO
+        DataLayerDataType.GEO,
+        SourceType.EXTERNAL
       );
 
       expect(result.data).toBeNull();
       expect(result.errors).toEqual([
         `Unsupported geospatial format received: PLAIN_TEXT. Expected ${SPECIFIC_TYPES.GEO_JSON}, ${SPECIFIC_TYPES.FIWARE_NGSI_V2}, or ${SPECIFIC_TYPES.NGSI_LD}.`,
       ]);
-      expect(result.features).toEqual([]);
+      expect(result.properties).toEqual([]);
       expect(result.bounds).toBeNull();
     });
 
@@ -221,14 +233,15 @@ describe('getExpectedResponse', () => {
       const result = await getExpectedResponse(
         mockBody,
         mockHeaders,
-        DataLayerDataType.GEO
+        DataLayerDataType.GEO,
+        SourceType.EXTERNAL
       );
 
       expect(result.data).toBeNull();
       expect(result.errors).toEqual([
         `Unsupported geospatial format received: PLAIN_TEXT. Expected ${SPECIFIC_TYPES.GEO_JSON}, ${SPECIFIC_TYPES.FIWARE_NGSI_V2}, or ${SPECIFIC_TYPES.NGSI_LD}.`,
       ]);
-      expect(result.features).toEqual([]);
+      expect(result.properties).toEqual([]);
       expect(result.bounds).toBeNull();
     });
 
@@ -239,14 +252,15 @@ describe('getExpectedResponse', () => {
       const result = await getExpectedResponse(
         mockBody,
         mockHeaders,
-        DataLayerDataType.GEO
+        DataLayerDataType.GEO,
+        SourceType.EXTERNAL
       );
 
       expect(result.data).toBeNull();
       expect(result.errors).toEqual([
         `Unsupported geospatial format received: ${SPECIFIC_TYPES.MAP_STYLE}. Expected ${SPECIFIC_TYPES.GEO_JSON}, ${SPECIFIC_TYPES.FIWARE_NGSI_V2}, or ${SPECIFIC_TYPES.NGSI_LD}.`,
       ]);
-      expect(result.features).toEqual([]);
+      expect(result.properties).toEqual([]);
       expect(result.bounds).toBeNull();
     });
   });
@@ -256,14 +270,15 @@ describe('getExpectedResponse', () => {
       const result = await getExpectedResponse(
         null,
         mockHeaders,
-        DataLayerDataType.GEO
+        DataLayerDataType.GEO,
+        SourceType.EXTERNAL
       );
 
       expect(result.data).toBeNull();
       expect(result.errors).toContain(
         'Received null body from API response. Cannot proceed with analysis.'
       );
-      expect(result.features).toEqual([]);
+      expect(result.properties).toEqual([]);
       expect(result.bounds).toBeNull();
     });
 
@@ -274,14 +289,15 @@ describe('getExpectedResponse', () => {
       const result = await getExpectedResponse(
         mockBody,
         mockHeadersBinary,
-        DataLayerDataType.GEO
+        DataLayerDataType.GEO,
+        SourceType.EXTERNAL
       );
 
       expect(result.data).toBeNull();
       expect(result.errors).toEqual([
         `Unsupported geospatial format received: ${SPECIFIC_TYPES.PLAIN_TEXT}. Expected ${SPECIFIC_TYPES.GEO_JSON}, ${SPECIFIC_TYPES.FIWARE_NGSI_V2}, or ${SPECIFIC_TYPES.NGSI_LD}.`,
       ]);
-      expect(result.features).toEqual([]);
+      expect(result.properties).toEqual([]);
       expect(result.bounds).toBeNull();
     });
 
@@ -293,12 +309,13 @@ describe('getExpectedResponse', () => {
       const result = await getExpectedResponse(
         mockBody,
         { 'content-type': 'text/plain' },
-        DataLayerDataType.GEO
+        DataLayerDataType.GEO,
+        SourceType.EXTERNAL
       );
 
       expect(result.data).toBeNull();
       expect(result.errors).toEqual(['Failed to analyze API response type.']);
-      expect(result.features).toEqual([]);
+      expect(result.properties).toEqual([]);
       expect(result.bounds).toBeNull();
     });
 
@@ -311,15 +328,129 @@ describe('getExpectedResponse', () => {
       const result = await getExpectedResponse(
         mockBody,
         mockHeadersForUnsupportedType,
-        'UNSUPPORTED_TYPE' as DataLayerDataType
+        'UNSUPPORTED_TYPE' as DataLayerDataType,
+        SourceType.EXTERNAL
       );
 
       expect(result.data).toBeNull();
       expect(result.errors).toContain(
         `Unsupported DataLayerDataType: UNSUPPORTED_TYPE.`
       );
-      expect(result.features).toEqual([]);
+      expect(result.properties).toEqual([]);
       expect(result.bounds).toBeNull();
     });
+  });
+});
+
+describe('getRawApiResponse', () => {
+  it('should return a RawApiResponse object with the given body, headers, and sourceType', () => {
+    const mockBody = stringToArrayBuffer('{}');
+    const mockHeaders = { 'content-type': 'application/json' };
+    const mockSourceType = SourceType.EXTERNAL;
+
+    const result = getRawApiResponse(mockBody, mockHeaders, mockSourceType);
+
+    expect(result).toStrictEqual({
+      body: mockBody,
+      headers: mockHeaders,
+      errors: [],
+    });
+  });
+
+  it('should return a RawApiResponse object with the given body, headers, and sourceType EU_LDT_USE_CASES_SCENARIOS', () => {
+    const testData = { test: 'data' };
+    const testBody = {
+      inferenceResponse: {
+        id: 'req-20250925-223000',
+        model_name: 'my-geo-model',
+        outputs: [
+          {
+            name: 'predictions',
+            datatype: 'BYTES',
+            shape: [1],
+            data: [JSON.stringify(testData)],
+            parameters: {
+              content_type: 'application/geo+json; charset=utf-8',
+            },
+          },
+        ],
+      },
+    };
+    const mockBody = stringToArrayBuffer(JSON.stringify(testBody));
+    const mockHeaders = { 'content-type': 'application/json' };
+    const mockSourceType = SourceType.EU_LDT_USE_CASES_SCENARIOS;
+
+    const result = getRawApiResponse(mockBody, mockHeaders, mockSourceType);
+
+    expect(result).toStrictEqual({
+      body: stringToArrayBuffer(JSON.stringify(testData)),
+      headers: mockHeaders,
+      errors: [],
+    });
+  });
+
+  it('should return an error if EU_LDT_USE_CASES_SCENARIOS body is invalid JSON', () => {
+    const mockBody = stringToArrayBuffer('invalid json');
+    const mockHeaders = { 'content-type': 'application/json' };
+    const mockSourceType = SourceType.EU_LDT_USE_CASES_SCENARIOS;
+
+    const result = getRawApiResponse(mockBody, mockHeaders, mockSourceType);
+
+    expect(result.body).toEqual(mockBody);
+    expect(result.errors).toEqual([
+      'Failed to parse EU_LDT_USE_CASES_SCENARIOS body: Unexpected token \'i\', "invalid json" is not valid JSON',
+    ]);
+    expect(result.headers).toEqual(mockHeaders);
+  });
+
+  it('should return an error if EU_LDT_USE_CASES_SCENARIOS body is missing predictions output', () => {
+    const testBody = {
+      inferenceResponse: {
+        id: 'req-20250925-223000',
+        model_name: 'my-geo-model',
+        outputs: [],
+      },
+    };
+    const mockBody = stringToArrayBuffer(JSON.stringify(testBody));
+    const mockHeaders = { 'content-type': 'application/json' };
+    const mockSourceType = SourceType.EU_LDT_USE_CASES_SCENARIOS;
+
+    const result = getRawApiResponse(mockBody, mockHeaders, mockSourceType);
+
+    expect(result.body).toEqual(mockBody);
+    expect(result.errors).toEqual([
+      'Invalid EU_LDT_USE_CASES_SCENARIOS response format: missing predictions output or data.',
+    ]);
+    expect(result.headers).toEqual(mockHeaders);
+  });
+
+  it('should return an error if EU_LDT_USE_CASES_SCENARIOS predictions output has empty data', () => {
+    const testBody = {
+      inferenceResponse: {
+        id: 'req-20250925-223000',
+        model_name: 'my-geo-model',
+        outputs: [
+          {
+            name: 'predictions',
+            datatype: 'BYTES',
+            data: [],
+            parameters: {
+              content_type: 'application/geo+json; charset=utf-8',
+            },
+          },
+        ],
+      },
+    };
+    const mockBody = stringToArrayBuffer(JSON.stringify(testBody));
+    const mockHeaders = { 'content-type': 'application/json' };
+    const mockSourceType = SourceType.EU_LDT_USE_CASES_SCENARIOS;
+
+    const result = getRawApiResponse(mockBody, mockHeaders, mockSourceType);
+
+    expect(result.body).toEqual(mockBody);
+    expect(result.errors).toEqual([
+      'Invalid EU_LDT_USE_CASES_SCENARIOS response format: missing predictions output or data.',
+    ]);
+    expect(result.headers).toEqual(mockHeaders);
   });
 });

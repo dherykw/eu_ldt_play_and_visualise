@@ -55,6 +55,7 @@ describe('fetchDataLayerData', () => {
     mockGetCsrfHandshake.mockClear();
     mockGetCsrfHandshake.mockResolvedValue({
       csrfToken: mockCsrfToken,
+      ucsCookie: 'mockUcsCookie',
       errors: [],
     });
   });
@@ -839,19 +840,37 @@ describe('fetchDataLayerData', () => {
       errors: [],
     });
 
-    mockGetDataFromAPI.mockResolvedValueOnce({
-      body: new TextEncoder().encode(
-        JSON.stringify({
-          type: 'FeatureCollection',
-          features: [
-            {
-              type: 'Feature',
-              properties: { name: 'FeatureUCS' },
-              geometry: { type: 'Point', coordinates: [0, 0] },
+    const testUCSData = {
+      type: 'FeatureCollection',
+      features: [
+        {
+          type: 'Feature',
+          properties: { name: 'FeatureUCS' },
+          geometry: { type: 'Point', coordinates: [0, 0] },
+        },
+      ],
+    };
+
+    const testUCSBody = {
+      inferenceResponse: {
+        id: 'req-20250925-223000',
+        model_name: 'my-geo-model',
+        outputs: [
+          {
+            name: 'predictions',
+            datatype: 'BYTES',
+            shape: [1],
+            data: [JSON.stringify(testUCSData)],
+            parameters: {
+              content_type: 'application/geo+json; charset=utf-8',
             },
-          ],
-        })
-      ).buffer,
+          },
+        ],
+      },
+    };
+
+    mockGetDataFromAPI.mockResolvedValueOnce({
+      body: new TextEncoder().encode(JSON.stringify(testUCSBody)).buffer,
       headers: { 'content-type': 'application/json' },
       errors: [],
     });
@@ -861,7 +880,11 @@ describe('fetchDataLayerData', () => {
       async (url, getDataFromAPIFn, cookieHeader) => {
         const response = await getDataFromAPIFn(url, {});
         const token = response.headers['x-csrf-token'];
-        return { csrfToken: token || null, errors: [] };
+        return {
+          csrfToken: token || null,
+          ucsCookie: 'mockUcsCookie',
+          errors: [],
+        };
       }
     );
 
@@ -885,20 +908,12 @@ describe('fetchDataLayerData', () => {
       mockDataLayer.datasource.SourceConfiguration.url,
       {
         Authorization: `Bearer token-${mockAccessToken}`,
+        Cookie: 'mockUcsCookie',
         'X-CSRF-Token': mockCsrfToken,
       }
     );
 
-    expect(result.data).toEqual({
-      type: 'FeatureCollection',
-      features: [
-        {
-          type: 'Feature',
-          properties: { name: 'FeatureUCS' },
-          geometry: { type: 'Point', coordinates: [0, 0] },
-        },
-      ],
-    });
+    expect(result.data).toEqual(testUCSData);
     expect(result.properties).toEqual(['name']);
     expect(result.errors).toEqual([]);
   });
@@ -931,6 +946,7 @@ describe('fetchDataLayerData', () => {
     });
     mockGetCsrfHandshake.mockResolvedValue({
       csrfToken: null,
+      ucsCookie: null,
       errors: ['CSRF handshake failed'],
     });
 
@@ -964,7 +980,7 @@ describe('fetchDataLayerData', () => {
     expect(result.properties).toEqual([]);
     expect(result.errors).toEqual([
       'CSRF handshake failed',
-      'CSRF token is null after handshake.',
+      'CSRF token or Cookie are null after handshake',
     ]);
   });
 });

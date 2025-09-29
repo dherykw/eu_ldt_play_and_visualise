@@ -71,6 +71,7 @@ export type ICsrfHandshake = (
   cookieHeader: string
 ) => Promise<{
   csrfToken: string | null;
+  ucsCookie: string | null;
   errors: string[];
 }>;
 
@@ -253,6 +254,7 @@ export const getCsrfHandshake: ICsrfHandshake = async (
 ) => {
   const errors: string[] = [];
   let csrfToken: string | null = null;
+  let ucsCookie: string | null = null;
 
   try {
     const parsedCookies = parseCookieData(cookieHeader);
@@ -260,7 +262,7 @@ export const getCsrfHandshake: ICsrfHandshake = async (
 
     if (!accessToken) {
       errors.push('Missing access_token in cookieHeader for CSRF handshake.');
-      return { csrfToken, errors };
+      return { csrfToken, ucsCookie, errors };
     }
 
     const authHeaders: Record<string, string> = {
@@ -268,18 +270,22 @@ export const getCsrfHandshake: ICsrfHandshake = async (
     };
 
     const csrfTokenUrl = new URL('/api/v1/csrf-token', ucsUrl).toString();
-    const { body, errors: apiErrors } = await getDataFromAPIImpl(
-      csrfTokenUrl,
-      authHeaders
-    );
+    const {
+      body,
+      headers: ucsHeaders,
+      errors: apiErrors,
+    } = await getDataFromAPIImpl(csrfTokenUrl, authHeaders);
     errors.push(...apiErrors);
 
     if (apiErrors.length === 0 && body) {
       const responseBody = JSON.parse(new TextDecoder().decode(body));
       csrfToken = responseBody.csrfToken ?? null;
-
       if (!csrfToken) {
         errors.push('Failed to extract CSRF token from handshake response.');
+      }
+      ucsCookie = ucsHeaders ? (ucsHeaders['set-cookie'] ?? null) : null;
+      if (!ucsCookie) {
+        errors.push('Failed to extract cookie from handshake response.');
       }
     }
   } catch (error: unknown) {
@@ -288,7 +294,7 @@ export const getCsrfHandshake: ICsrfHandshake = async (
     );
   }
 
-  return { csrfToken, errors };
+  return { csrfToken, ucsCookie, errors };
 };
 
 export const fetchDataLayerData = async (
@@ -352,17 +358,20 @@ export const fetchDataLayerData = async (
       dataLayerWithConfigs?.datasource?.SourceConfiguration?.source_type_id ===
       SourceType.EU_LDT_USE_CASES_SCENARIOS
     ) {
-      const { csrfToken, errors: csrfErrors } = await getCsrfHandshakeImpl(
-        url,
-        getDataFromAPIImpl,
-        cookieHeader
-      );
+      const {
+        csrfToken,
+        ucsCookie,
+        errors: csrfErrors,
+      } = await getCsrfHandshakeImpl(url, getDataFromAPIImpl, cookieHeader);
       allErrors.push(...csrfErrors);
 
-      if (csrfToken) {
-        Object.assign(headers, { 'X-CSRF-Token': csrfToken });
+      if (csrfToken && ucsCookie) {
+        Object.assign(headers, {
+          'X-CSRF-Token': csrfToken,
+          Cookie: ucsCookie,
+        });
       } else {
-        allErrors.push('CSRF token is null after handshake.');
+        allErrors.push('CSRF token or Cookie are null after handshake');
         return { data: null, properties: [], errors: allErrors, bounds: null };
       }
     }
@@ -378,11 +387,16 @@ export const fetchDataLayerData = async (
       const {
         data: resData,
         errors: resErrors,
-        features: resFeatures,
+        properties: resProperties,
         bounds: resBounds,
-      } = await getExpectedResponse(apiBody, apiHeaders, type);
+      } = await getExpectedResponse(
+        apiBody,
+        apiHeaders,
+        type,
+        dataLayerWithConfigs?.datasource?.SourceConfiguration?.source_type_id
+      );
       allErrors.push(...resErrors);
-      properties.push(...resFeatures);
+      properties.push(...resProperties);
       bounds = resBounds;
       data = resData;
     }

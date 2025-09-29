@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unnecessary-type-assertion */
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { BREADCRUMBS } from '../../../../src/config/routes.const';
 import { ApiServiceContext } from '../../../../src/context/ApiServiceContext';
@@ -255,7 +254,9 @@ describe('Municipalities Component', () => {
       expect(discardDialog).toBeInTheDocument();
     });
 
-    const discardButton = within(discardDialog!).getByRole('button', { name: 'common.discard' });
+    const discardButton = within(discardDialog as unknown as HTMLElement).getByRole('button', {
+      name: 'common.discard',
+    });
     await act(async () => {
       fireEvent.click(discardButton);
     });
@@ -371,9 +372,12 @@ describe('Municipalities Component', () => {
       expect(confirmationDialog).toBeInTheDocument();
     });
 
-    const confirmSaveButton = within(confirmationDialog!).getByRole('button', {
-      name: 'common.save',
-    });
+    const confirmSaveButton = within(confirmationDialog as unknown as HTMLElement).getByRole(
+      'button',
+      {
+        name: 'common.save',
+      },
+    );
     await act(async () => {
       fireEvent.click(confirmSaveButton);
     });
@@ -480,9 +484,12 @@ describe('Municipalities Component', () => {
       expect(confirmationDialog).toBeInTheDocument();
     });
 
-    const confirmSaveButton = within(confirmationDialog!).getByRole('button', {
-      name: 'common.save',
-    });
+    const confirmSaveButton = within(confirmationDialog as unknown as HTMLElement).getByRole(
+      'button',
+      {
+        name: 'common.save',
+      },
+    );
     await act(async () => {
       fireEvent.click(confirmSaveButton);
     });
@@ -669,9 +676,12 @@ describe('Municipalities Component', () => {
       expect(confirmationDialog).toBeInTheDocument();
     });
 
-    const confirmSaveButton = within(confirmationDialog!).getByRole('button', {
-      name: 'common.save',
-    });
+    const confirmSaveButton = within(confirmationDialog as unknown as HTMLElement).getByRole(
+      'button',
+      {
+        name: 'common.save',
+      },
+    );
     await act(async () => {
       fireEvent.click(confirmSaveButton);
     });
@@ -806,9 +816,12 @@ describe('Municipalities Component', () => {
       expect(confirmationDialog).toBeInTheDocument();
     });
 
-    const confirmSaveButton = within(confirmationDialog!).getByRole('button', {
-      name: 'common.save',
-    });
+    const confirmSaveButton = within(confirmationDialog as unknown as HTMLElement).getByRole(
+      'button',
+      {
+        name: 'common.save',
+      },
+    );
     await act(async () => {
       fireEvent.click(confirmSaveButton);
     });

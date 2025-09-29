@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unnecessary-type-assertion */
 import { render, screen, waitFor, fireEvent, act, within } from '@testing-library/react';
 import { useBreadcrumb } from '../../../../src/context/BreadcrumbContext';
 import DataLayers from '../../../../src/pages/DataLayers/DataLayers';
@@ -254,7 +253,9 @@ describe('DataLayers Component', () => {
       expect(discardDialog).toBeInTheDocument();
     });
 
-    const discardButton = within(discardDialog!).getByRole('button', { name: 'common.discard' });
+    const discardButton = within(discardDialog as unknown as HTMLElement).getByRole('button', {
+      name: 'common.discard',
+    });
     await act(async () => {
       fireEvent.click(discardButton);
     });

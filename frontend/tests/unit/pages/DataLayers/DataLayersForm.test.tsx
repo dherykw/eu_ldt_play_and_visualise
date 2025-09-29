@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unnecessary-type-assertion */
 import { render, screen, fireEvent, waitFor, within, act } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import DataLayersForm, {
@@ -154,9 +153,12 @@ describe('DataLayersForm Component', () => {
       expect(confirmationDialog).toBeInTheDocument();
     });
 
-    const confirmSaveButton = within(confirmationDialog!).getByRole('button', {
-      name: 'common.save',
-    });
+    const confirmSaveButton = within(confirmationDialog as unknown as HTMLElement).getByRole(
+      'button',
+      {
+        name: 'common.save',
+      },
+    );
     await user.click(confirmSaveButton);
 
     await waitFor(() => {
@@ -181,7 +183,9 @@ describe('DataLayersForm Component', () => {
       expect(discardDialog).toBeInTheDocument();
     });
 
-    const discardButton = within(discardDialog!).getByRole('button', { name: 'common.discard' });
+    const discardButton = within(discardDialog as unknown as HTMLElement).getByRole('button', {
+      name: 'common.discard',
+    });
     await act(async () => {
       fireEvent.click(discardButton);
     });

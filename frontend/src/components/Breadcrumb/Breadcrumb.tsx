@@ -72,7 +72,7 @@ const Breadcrumb = function Breadcrumb({ onToggleSidebar, isSideBarOpen }: Bread
           if (crumb.path !== '/' && crumb !== breadcrumbs[breadcrumbs.length - 1]) {
             return (
               <Link underline="hover" color="inherit" href={crumb.path} key={crumb.path}>
-                <Typography key={crumb.path} variant="body2">
+                <Typography key={crumb.path} sx={{ color: '#21272A' }} variant="body2">
                   {t(crumb.label)}
                 </Typography>
               </Link>

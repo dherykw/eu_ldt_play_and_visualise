@@ -27,6 +27,7 @@ function ViewProperties({ rows, columns }: ViewPropertiesProps) {
       checkboxSelection={false}
       disableRowSelectionOnClick
       height={373}
+      hideLargePagination
     />
   );
 }

@@ -72,7 +72,7 @@ function MapsFormToolbar({
           buttonSx={{
             minHeight: '40px !important',
             maxHeight: '40px !important',
-            padding: '0px 18px !important',
+            padding: '10px 24px !important',
           }}
         />
       </Box>

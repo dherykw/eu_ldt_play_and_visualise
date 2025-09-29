@@ -33,9 +33,9 @@ export default function GenericDataGrid<T extends GridValidRowModel>(
     <Box sx={{ height, width: '100%', minHeight: '300px' }}>
       <DataGrid
         className="data-grid-table"
-        autoHeight
         rows={hideLargePagination ? rows : paginatedRows}
         columns={columns}
+        getRowHeight={!hideLargePagination ? () => 'auto' : undefined}
         sx={{
           borderRadius: '8px',
           border: '2px solid #E9EBEF',

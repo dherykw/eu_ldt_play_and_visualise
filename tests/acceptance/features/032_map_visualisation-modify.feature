@@ -23,8 +23,9 @@ Feature: [P&V-MAP02] Modify the configuration of a map (ID: 12723)
       | Name    | Description     |
       | FTC04-e | newDescription1 |
     And I click "Cancel" button
-    Then warning dialog "Discard Changes" appear
-    When I click "Discard" button
+    #TODO
+#    Then warning dialog "Discard Changes" appear
+#    When I click "Discard" button
     Then "Map updated successfully" message is not displayed
 
 

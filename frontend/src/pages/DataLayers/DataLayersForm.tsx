@@ -167,7 +167,7 @@ function DataLayersForm({
         <AccordionSummary expandIcon={<ExpandMoreIcon />}>
           <Typography>{t(`${TRANSLATION_PREFIX}.sections.dataSourceInformation`)}</Typography>
         </AccordionSummary>
-        <Box sx={{ maxWidth: '402px', paddingLeft: '16px' }}>
+        <Box sx={{ maxWidth: '402px', paddingLeft: '16px', paddingBottom: '16px' }}>
           <PVDataSelect
             name="dataSource"
             control={control as Control<DataLayersFormData>}
@@ -216,7 +216,7 @@ function DataLayersForm({
               }}
             />
           </Box>
-          <Box sx={{ flex: '1 1 48%', maxWidth: '402px' }}>
+          <Box sx={{ flex: '1 1 48%', maxWidth: '402px', paddingBottom: '16px' }}>
             <PVDataSelect
               name="scope.municipality"
               control={control as Control<DataLayersFormData>}

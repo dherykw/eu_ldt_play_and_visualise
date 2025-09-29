@@ -3,7 +3,7 @@ import MenuIcon from '@mui/icons-material/Menu';
 import MenuOpenIcon from '@mui/icons-material/MenuOpen';
 import { Box, Breadcrumbs, Link, Typography } from '@mui/material';
 import { useTranslation } from 'react-i18next';
-import playAndVisualize from '../../assets/images/play-and-visualize.svg';
+import playAndVisualize from '../../assets/images/play-and-visualise.svg';
 import { useBreadcrumb } from '../../context/BreadcrumbContext';
 import './Breadcrumb.scss';
 
@@ -52,10 +52,10 @@ const Breadcrumb = function Breadcrumb({ onToggleSidebar, isSideBarOpen }: Bread
         )}
       </Box>
       <Link
-        underline="hover"
+        underline="none"
         color="inherit"
         href="/"
-        sx={{ display: 'flex', alignItems: 'center' }}
+        sx={{ display: 'flex', alignItems: 'center', marginRight: '8px' }}
       >
         <img
           src={playAndVisualize}
@@ -63,6 +63,16 @@ const Breadcrumb = function Breadcrumb({ onToggleSidebar, isSideBarOpen }: Bread
           // Add some space if there are more breadcrumbs
           style={{ marginRight: breadcrumbs.length > 0 ? '8px' : '0' }}
         />
+        <Typography
+          sx={{
+            color: '#2F3538',
+            fontWeight: 600,
+            lineHeight: '24px',
+            letterSpacing: '0.15px',
+          }}
+        >
+          Play & Visualise
+        </Typography>
       </Link>
       <ArrowBackIcon fontSize="inherit" sx={{ fontSize: '14px' }} />
       <Breadcrumbs aria-label="breadcrumb" separator="/">

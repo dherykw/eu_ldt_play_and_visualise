@@ -1,5 +1,5 @@
-import DeleteIcon from '@mui/icons-material/Delete';
-import EditIcon from '@mui/icons-material/Edit';
+import DeleteOutlinedIcon from '@mui/icons-material/DeleteOutlined';
+import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { PVActionsMenuItem } from '../../../../src/components/PVDataGrid/PVActionsMenu';
 import { MunicipalitiesModel } from '../../../../src/models/municipalities.model';
@@ -38,14 +38,14 @@ jest.mock('../../../../src/components/PVDataGrid/PVActionsMenu', () => ({
     if (onEdit) {
       actions.push({
         label: t('common.edit'),
-        icon: EditIcon,
+        icon: EditOutlinedIcon,
         onClick: onEdit,
       });
     }
     if (onRemove) {
       actions.push({
         label: t('common.remove'),
-        icon: DeleteIcon,
+        icon: DeleteOutlinedIcon,
         onClick: onRemove,
       });
     }

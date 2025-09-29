@@ -2,7 +2,7 @@ import { DataLayer } from '@models/dataLayer.model.js';
 import { DataSource } from '@models/dataSource.model.js';
 import { SourceConfiguration } from '@models/sourceConfiguration.model.js';
 import { SecurityConfiguration } from '@models/securityConfiguration.model.js';
-import { SecurityType } from '../types/dataSource.types.js';
+import { SecurityType, SourceType } from '../types/dataSource.types.js';
 import { DataLayerDataType } from '../types/dataLayer.types.js';
 import { BaseAuthProvider } from '../providers/auth-base.provider.js';
 import { getExpectedResponse } from '../utils/apiResponseTransformer/getExpectedResponse.js';
@@ -64,6 +64,15 @@ export type IGetDataFromAPI = (
   headers: Record<string, string>,
   timeout?: number
 ) => Promise<GetDataFromAPIResult>;
+
+export type ICsrfHandshake = (
+  ucsUrl: string,
+  getDataFromAPIImpl: IGetDataFromAPI,
+  cookieHeader: string
+) => Promise<{
+  csrfToken: string | null;
+  errors: string[];
+}>;
 
 export async function getAPIAuthInfo(
   securityConfig: SecurityConfiguration,
@@ -237,6 +246,51 @@ export async function getDataFromAPI(
   return { body, headers: responseHeaders, errors };
 }
 
+export const getCsrfHandshake: ICsrfHandshake = async (
+  ucsUrl: string,
+  getDataFromAPIImpl: IGetDataFromAPI,
+  cookieHeader: string
+) => {
+  const errors: string[] = [];
+  let csrfToken: string | null = null;
+
+  try {
+    const parsedCookies = parseCookieData(cookieHeader);
+    const accessToken = parsedCookies?.access_token;
+
+    if (!accessToken) {
+      errors.push('Missing access_token in cookieHeader for CSRF handshake.');
+      return { csrfToken, errors };
+    }
+
+    const authHeaders: Record<string, string> = {
+      Authorization: `Bearer ${accessToken}`,
+    };
+
+    const csrfTokenUrl = new URL('/api/v1/csrf-token', ucsUrl).toString();
+    const { body, errors: apiErrors } = await getDataFromAPIImpl(
+      csrfTokenUrl,
+      authHeaders
+    );
+    errors.push(...apiErrors);
+
+    if (apiErrors.length === 0 && body) {
+      const responseBody = JSON.parse(new TextDecoder().decode(body));
+      csrfToken = responseBody.csrfToken ?? null;
+
+      if (!csrfToken) {
+        errors.push('Failed to extract CSRF token from handshake response.');
+      }
+    }
+  } catch (error: unknown) {
+    errors.push(
+      `An unexpected error occurred during CSRF handshake: ${String(error)}`
+    );
+  }
+
+  return { csrfToken, errors };
+};
+
 export const fetchDataLayerData = async (
   dataLayerId: string,
   cookieHeader: string,
@@ -244,6 +298,7 @@ export const fetchDataLayerData = async (
     getDataFromDB: IGetDataFromDB;
     getAPIAuthInfo: IGetAPIAuthInfo;
     getDataFromAPI: IGetDataFromAPI;
+    getCsrfHandshake: ICsrfHandshake;
   },
   type: DataLayerDataType = DataLayerDataType.GEO
 ): Promise<{
@@ -256,6 +311,7 @@ export const fetchDataLayerData = async (
     getDataFromDB: getDataFromDBImpl,
     getAPIAuthInfo: getAPIAuthInfoImpl,
     getDataFromAPI: getDataFromAPIImpl,
+    getCsrfHandshake: getCsrfHandshakeImpl,
   } = dependencies;
   const allErrors: string[] = [];
   let data: unknown = null;
@@ -284,10 +340,33 @@ export const fetchDataLayerData = async (
       );
     allErrors.push(...authErrors);
 
-    const { url, headers } = getUrlDataSetup(
+    const headers: Record<string, string> = {};
+
+    const { url, headers: urlHeaders } = getUrlDataSetup(
       dataLayerWithConfigs.datasource.SourceConfiguration,
       authHeaders
     );
+    Object.assign(headers, urlHeaders);
+
+    if (
+      dataLayerWithConfigs?.datasource?.SourceConfiguration?.source_type_id ===
+      SourceType.EU_LDT_USE_CASES_SCENARIOS
+    ) {
+      const { csrfToken, errors: csrfErrors } = await getCsrfHandshakeImpl(
+        url,
+        getDataFromAPIImpl,
+        cookieHeader
+      );
+      allErrors.push(...csrfErrors);
+
+      if (csrfToken) {
+        Object.assign(headers, { 'X-CSRF-Token': csrfToken });
+      } else {
+        allErrors.push('CSRF token is null after handshake.');
+        return { data: null, properties: [], errors: allErrors, bounds: null };
+      }
+    }
+
     const {
       body: apiBody,
       headers: apiHeaders,

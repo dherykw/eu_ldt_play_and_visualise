@@ -163,28 +163,6 @@ describe('MapsFormListItem', () => {
     expect(defaultProps.onToggle).not.toHaveBeenCalled();
   });
 
-  // it('should not call onToggle when the menu icon is clicked', () => {
-  //   render(
-  //     <MapsFormListItem
-  //       title={defaultProps.title}
-  //       titleButton={defaultProps.titleButton}
-  //       items={defaultProps.items}
-  //       expanded
-  //       onToggle={defaultProps.onToggle}
-  //       onAdd={defaultProps.onAdd}
-  //       form={defaultProps.form}
-  //       errors={defaultProps.errors}
-  //       onEditItem={defaultProps.onEditItem}
-  //       onDeleteItem={defaultProps.onDeleteItem}
-  //       onToggleVisibility={defaultProps.onToggleVisibility}
-  //       showAddButton={defaultProps.showAddButton}
-  //       isReadOnly={defaultProps.isReadOnly}
-  //     />,
-  //   );
-  //   fireEvent.click(screen.getByLabelText('Options'));
-  //   expect(defaultProps.onToggle).not.toHaveBeenCalled();
-  // });
-
   it('should render MapsFormItem components based on the items prop', () => {
     const items = [
       {

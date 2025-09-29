@@ -142,8 +142,4 @@ describe('MunicipalitiesList', () => {
     expect(mockOnEdit).toHaveBeenCalledTimes(1);
     expect(mockOnEdit).toHaveBeenCalledWith(mockMunicipalities[0]);
   });
-
-  it('calls onRemove when remove button is clicked', () => {
-    // Test eliminado porque ya no existe el botón de eliminar
-  });
 });

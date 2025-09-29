@@ -3,7 +3,6 @@ import { render, screen } from '@testing-library/react';
 import Breadcrumb from '../../../src/components/Breadcrumb/Breadcrumb';
 import { useBreadcrumb } from '../../../src/context/BreadcrumbContext';
 
-// --- Mocks ---
 jest.mock('../../../src/context/BreadcrumbContext', () => ({
   useBreadcrumb: jest.fn(),
 }));
@@ -24,13 +23,9 @@ describe('Breadcrumb Component', () => {
 
     render(<Breadcrumb onToggleSidebar={mockToggle} isSideBarOpen={false} />);
 
-    // logo home siempre está
     expect(screen.getByAltText(/Play & Visualize/i)).toBeInTheDocument();
-    // flecha siempre está (nuevo diseño)
     expect(screen.getByTestId(ARROW_ICON_TEST_ID)).toBeInTheDocument();
-    // solo el link home
     expect(screen.queryAllByRole('link')).toHaveLength(1);
-    // no hay separadores "/" cuando no hay breadcrumbs
     expect(screen.queryByText('/')).not.toBeInTheDocument();
   });
 
@@ -42,9 +37,7 @@ describe('Breadcrumb Component', () => {
 
     expect(screen.getByAltText(/Play & Visualize/i)).toBeInTheDocument();
     expect(screen.getByText(/Level 1/i)).toBeInTheDocument();
-    // flecha siempre debe estar (solo una)
     expect(screen.getAllByTestId(ARROW_ICON_TEST_ID)).toHaveLength(1);
-    // no debe haber `/` porque solo hay un crumb (no hay separadores internos)
     expect(screen.queryByText('/')).not.toBeInTheDocument();
   });
 
@@ -58,14 +51,11 @@ describe('Breadcrumb Component', () => {
 
     render(<Breadcrumb onToggleSidebar={mockToggle} isSideBarOpen={false} />);
 
-    // todos los labels presentes
     crumbs.forEach((c) => {
       expect(screen.getByText(c.label)).toBeInTheDocument();
     });
 
-    // solo un ArrowBackIcon (fijo fuera de Breadcrumbs)
     expect(screen.getAllByTestId(ARROW_ICON_TEST_ID)).toHaveLength(1);
-    // separadores "/" = crumbs.length - 1 (entre los breadcrumbs internos)
     expect(screen.getAllByText('/')).toHaveLength(crumbs.length - 1);
   });
 
@@ -78,10 +68,8 @@ describe('Breadcrumb Component', () => {
 
     render(<Breadcrumb onToggleSidebar={mockToggle} isSideBarOpen={false} />);
 
-    // la flecha está (una sola, fuera de Breadcrumbs)
     expect(screen.getByTestId(ARROW_ICON_TEST_ID)).toBeInTheDocument();
     expect(screen.getAllByTestId(ARROW_ICON_TEST_ID)).toHaveLength(1);
-    // hay separadores "/" entre los breadcrumbs (crumbs.length - 1)
     expect(screen.getAllByText('/')).toHaveLength(crumbs.length - 1);
   });
 });

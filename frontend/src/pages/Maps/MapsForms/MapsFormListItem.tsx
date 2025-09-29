@@ -11,7 +11,7 @@ import { restrictToVerticalAxis } from '@dnd-kit/modifiers';
 import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import AddIcon from '@mui/icons-material/Add';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
-import { Accordion, AccordionSummary, Box, Button, Typography } from '@mui/material';
+import { Accordion, AccordionSummary, Box, Typography } from '@mui/material';
 import { FieldArrayWithId } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import '../../../assets/styles/components.scss';
@@ -110,7 +110,8 @@ function MapsFormListItem({
                 }}
               >
                 {!isReadOnly && showAddButton && (
-                  <Button
+                  <Box
+                    component="div"
                     sx={{
                       padding: '5px 14px 5px 14px !important',
                       backgroundColor: '#004494',
@@ -118,21 +119,27 @@ function MapsFormListItem({
                       minHeight: '20px !important',
                       fontSize: '12px !important',
                       lineHeight: '10px !important',
-                      width: '47px !important',
+                      width: 'fit-content !important',
                       borderRadius: '6px !important',
                       marginRight: '8px !important',
                       fontWeight: '600 !important',
+                      color: '#fff',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      cursor: 'pointer',
+                      '&:hover': {
+                        backgroundColor: '#003366',
+                      },
                     }}
-                    variant="contained"
                     onClick={(e) => {
                       e.stopPropagation();
                       onAdd?.();
                     }}
-                    size="small"
                   >
                     <AddIcon sx={{ fontSize: 14, mr: 0.5 }} />
                     {titleButton}
-                  </Button>
+                  </Box>
                 )}
               </Box>
             )}

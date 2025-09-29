@@ -96,7 +96,7 @@ function MapsFormLayout({
               },
             }}
           >
-            <Box>{sidebarContent}</Box>
+            <Box sx={{ marginBottom: '8px' }}>{sidebarContent}</Box>
           </Box>
         </Box>
       )}

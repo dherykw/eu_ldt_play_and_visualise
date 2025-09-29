@@ -74,10 +74,12 @@ export default function GenericDataGrid<T extends GridValidRowModel>(
           '& .MuiTablePagination-selectLabel': {
             fontWeight: 600,
             color: '#596065',
+            fontSize: '12px',
           },
           '& .MuiTablePagination-displayedRows, & .MuiTablePagination-select': {
             fontWeight: 600,
             color: '#0B0F10',
+            fontSize: '12px',
           },
           '& .MuiToolbar-root, & .MuiTablePagination-toolbar': {
             paddingLeft: '0px !important',

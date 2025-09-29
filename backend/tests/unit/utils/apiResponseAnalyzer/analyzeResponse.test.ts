@@ -15,6 +15,7 @@ describe('analyzeResponse', () => {
   ): RawApiResponse => ({
     body,
     headers,
+    errors: [],
   });
 
   it('should correctly dispatch and analyze a JSON_LIKE response', () => {

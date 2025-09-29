@@ -60,7 +60,6 @@ const Breadcrumb = function Breadcrumb({ onToggleSidebar, isSideBarOpen }: Bread
         <img
           src={playAndVisualize}
           alt="Play & Visualize"
-          // Add some space if there are more breadcrumbs
           style={{ marginRight: breadcrumbs.length > 0 ? '8px' : '0' }}
         />
         <Typography

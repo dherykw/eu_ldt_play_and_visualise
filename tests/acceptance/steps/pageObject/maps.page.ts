@@ -48,16 +48,18 @@ export class MapsPage extends CommonPage {
 
     async waitForZoomToNotChange() {
         let zoomChanged = true
-        let initialZoomValue = await this.mapZoomValue.first().textContent();
-        let retry = 0;
-        while (zoomChanged || retry > 10) {
-            initialZoomValue = await this.mapZoomValue.first().textContent();
-            await this.page.waitForTimeout(1000);
-            const finalZoomValue = await this.mapZoomValue.first().textContent();
-            if (finalZoomValue === initialZoomValue) {
-                zoomChanged = false;
+        if(await this.mapZoomValue.first().isVisible()) {
+            let initialZoomValue = await this.mapZoomValue.first().textContent();
+            let retry = 0;
+            while (zoomChanged || retry > 10) {
+                initialZoomValue = await this.mapZoomValue.first().textContent();
+                await this.page.waitForTimeout(1000);
+                const finalZoomValue = await this.mapZoomValue.first().textContent();
+                if (finalZoomValue === initialZoomValue) {
+                    zoomChanged = false;
+                }
+                retry++;
             }
-            retry++;
         }
     }
 

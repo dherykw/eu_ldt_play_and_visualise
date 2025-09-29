@@ -410,6 +410,7 @@ function MapsForm({
       isSidebarOpen={isSidebarOpen}
       onOpenSidebar={() => setIsSidebarOpen(true)}
       onCancel={onCancel}
+      onSave={handleSubmit(handleActualSubmit)}
       actualIsSubmitting={actualIsSubmitting}
       isSubmitDisabled={isSubmitDisabled}
       isReadOnly={isReadOnly}
@@ -469,7 +470,7 @@ function MapsForm({
 
   return (
     <Box>
-      <form onSubmit={handleSubmit(handleActualSubmit)} data-testid="maps-form">
+      <form data-testid="maps-form">
         <MapsFormLayout
           isSidebarOpen={isSidebarOpen}
           onCloseSidebar={() => setIsSidebarOpen(false)}

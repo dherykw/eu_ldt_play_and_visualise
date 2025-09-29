@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import MapsFormToolbar from '../../../../../src/pages/Maps/MapsForms/MapsFormToolbar';
 import { MAP_MODES } from '../../../../../src/config/config.const';
 
@@ -13,6 +13,7 @@ describe('MapsFormToolbar', () => {
     isReadOnly: false,
     handleSetMapMode: jest.fn(),
     currentMapMode: MAP_MODES.TWO_D_VIEW,
+    onSave: jest.fn(),
   };
 
   beforeEach(() => {
@@ -32,6 +33,7 @@ describe('MapsFormToolbar', () => {
         handleSetMapMode={defaultProps.handleSetMapMode}
         currentMapMode={defaultProps.currentMapMode}
         hasLayers
+        onSave={defaultProps.onSave}
       />,
     );
     expect(
@@ -52,6 +54,7 @@ describe('MapsFormToolbar', () => {
         handleSetMapMode={defaultProps.handleSetMapMode}
         currentMapMode={MAP_MODES.COMPARE}
         hasLayers
+        onSave={defaultProps.onSave}
       />,
     );
     expect(
@@ -72,6 +75,7 @@ describe('MapsFormToolbar', () => {
         handleSetMapMode={defaultProps.handleSetMapMode}
         currentMapMode={defaultProps.currentMapMode}
         hasLayers
+        onSave={defaultProps.onSave}
       />,
     );
     expect(
@@ -92,14 +96,15 @@ describe('MapsFormToolbar', () => {
         handleSetMapMode={defaultProps.handleSetMapMode}
         currentMapMode={defaultProps.currentMapMode}
         hasLayers
+        onSave={defaultProps.onSave}
       />,
     );
     fireEvent.click(screen.getByRole('button', { name: 'domains.maps.buttons.mapSettings' }));
     expect(defaultProps.onOpenSidebar).toHaveBeenCalledTimes(1);
   });
 
-  it('should pass onCancel prop correctly to FormButtons', () => {
-    render(
+  it('should pass onCancel prop correctly to FormButtons', async () => {
+    const { baseElement } = render(
       <MapsFormToolbar
         isSidebarOpen={defaultProps.isSidebarOpen}
         onOpenSidebar={defaultProps.onOpenSidebar}
@@ -107,13 +112,24 @@ describe('MapsFormToolbar', () => {
         onShowCancel={defaultProps.onShowCancel}
         actualIsSubmitting={defaultProps.actualIsSubmitting}
         isSubmitDisabled={defaultProps.isSubmitDisabled}
-        isReadOnly={defaultProps.isReadOnly}
+        isReadOnly={false}
         handleSetMapMode={defaultProps.handleSetMapMode}
         currentMapMode={defaultProps.currentMapMode}
         hasLayers
+        onSave={defaultProps.onSave}
       />,
     );
+
     fireEvent.click(screen.getByRole('button', { name: 'common.cancel' }));
+
+    expect(defaultProps.onCancel).not.toHaveBeenCalled();
+
+    const discardButtonInDialog = await within(baseElement).findByRole('button', {
+      name: 'common.discard',
+    });
+
+    fireEvent.click(discardButtonInDialog);
+
     expect(defaultProps.onCancel).toHaveBeenCalledTimes(1);
   });
 
@@ -130,6 +146,7 @@ describe('MapsFormToolbar', () => {
         handleSetMapMode={defaultProps.handleSetMapMode}
         currentMapMode={defaultProps.currentMapMode}
         hasLayers
+        onSave={defaultProps.onSave}
       />,
     );
     fireEvent.click(screen.getByRole('button', { name: 'common.close' }));
@@ -149,6 +166,7 @@ describe('MapsFormToolbar', () => {
         handleSetMapMode={defaultProps.handleSetMapMode}
         currentMapMode={defaultProps.currentMapMode}
         hasLayers
+        onSave={defaultProps.onSave}
       />,
     );
     expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
@@ -165,6 +183,7 @@ describe('MapsFormToolbar', () => {
         handleSetMapMode={defaultProps.handleSetMapMode}
         currentMapMode={defaultProps.currentMapMode}
         hasLayers
+        onSave={defaultProps.onSave}
       />,
     );
     expect(screen.getByRole('button', { name: 'common.saving' })).toBeInTheDocument();
@@ -183,6 +202,7 @@ describe('MapsFormToolbar', () => {
         handleSetMapMode={defaultProps.handleSetMapMode}
         currentMapMode={defaultProps.currentMapMode}
         hasLayers
+        onSave={defaultProps.onSave}
       />,
     );
     expect(screen.getByRole('button', { name: 'common.save' })).not.toBeDisabled();
@@ -199,6 +219,7 @@ describe('MapsFormToolbar', () => {
         handleSetMapMode={defaultProps.handleSetMapMode}
         currentMapMode={defaultProps.currentMapMode}
         hasLayers
+        onSave={defaultProps.onSave}
       />,
     );
     expect(screen.getByRole('button', { name: 'common.save' })).toBeDisabled();
@@ -217,6 +238,7 @@ describe('MapsFormToolbar', () => {
         handleSetMapMode={defaultProps.handleSetMapMode}
         currentMapMode={defaultProps.currentMapMode}
         hasLayers
+        onSave={defaultProps.onSave}
       />,
     );
     expect(
@@ -237,6 +259,7 @@ describe('MapsFormToolbar', () => {
         handleSetMapMode={defaultProps.handleSetMapMode}
         currentMapMode={MAP_MODES.COMPARE}
         hasLayers
+        onSave={defaultProps.onSave}
       />,
     );
     expect(screen.queryAllByRole('button', { name: 'common.save' })).toHaveLength(1);

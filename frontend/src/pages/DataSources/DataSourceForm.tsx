@@ -160,7 +160,7 @@ function DataSourceForm({
   };
 
   return (
-    <Box component="form" onSubmit={handleSubmit(handleFormSubmit)} data-testid="data-source-form">
+    <Box component="form" data-testid="data-source-form">
       <Accordion className="accordion-style" defaultExpanded>
         <AccordionSummary expandIcon={<ExpandMoreIcon />}>
           <Typography>{t(`${DATA_SOURCES_PREFIX}.sections.dataSourceInformation`)}</Typography>
@@ -329,6 +329,7 @@ function DataSourceForm({
       </Accordion>
       <FormButtons
         onCancel={onCancel}
+        onSave={handleSubmit(handleFormSubmit)}
         isLoading={actualIsSubmitting}
         isSubmitDisabled={isSubmitDisabled}
       />

@@ -338,6 +338,16 @@
       "confirm": "Oui, supprimer"
     }
   },
+  "save": {
+    "saveTitle": "Enregistrer",
+    "saveBody1": "Voulez-vous enregistrer ?",
+    "saveBody2": "Vos modifications seront appliquées immédiatement."
+  },
+  "cancel":{
+    "cancelTitle": "Annuler",
+    "cancelBody1": "Êtes-vous sûr de vouloir annuler?",
+    "cancelBody2": "Cette action ne peut pas être annulée."
+  },
   "common": {
     "search": "Recherche",
     "cancel": "Annuler",
@@ -366,7 +376,9 @@
     "value": "Valeur",
     "add": "Ajouter",
     "delete": "Supprimer",
-    "ok": "Ok"
+    "ok": "Ok",
+    "discard": "Annuler",
+    "keep_editing": "Continuer à éditer"
   },
   "errorBoundary": {
     "title": "Oups ! Quelque chose s'est mal passé.",

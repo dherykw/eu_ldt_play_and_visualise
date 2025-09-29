@@ -1,4 +1,5 @@
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+/* eslint-disable @typescript-eslint/no-unnecessary-type-assertion */
+import { render, screen, fireEvent, waitFor, within, act } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import DataLayersForm, {
   DataLayersFormAdapter,
@@ -144,8 +145,19 @@ describe('DataLayersForm Component', () => {
       </ApiServiceContext.Provider>,
     );
 
-    // Do not fill any required fields
-    fireEvent.submit(screen.getByTestId('data-layer-form'));
+    const saveButton = screen.getByRole('button', { name: 'common.save' });
+    await user.click(saveButton);
+
+    let confirmationDialog;
+    await waitFor(() => {
+      confirmationDialog = screen.getByRole('dialog', { name: 'save.saveTitle' });
+      expect(confirmationDialog).toBeInTheDocument();
+    });
+
+    const confirmSaveButton = within(confirmationDialog!).getByRole('button', {
+      name: 'common.save',
+    });
+    await user.click(confirmSaveButton);
 
     await waitFor(() => {
       expect(mockOnSubmit).not.toHaveBeenCalled();
@@ -153,7 +165,7 @@ describe('DataLayersForm Component', () => {
     });
   });
 
-  it('should call onCancel when cancel button is clicked', () => {
+  it('should call onCancel when cancel button is clicked', async () => {
     render(
       <ApiServiceContext.Provider value={mockApiService}>
         <DataLayersForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />
@@ -162,6 +174,18 @@ describe('DataLayersForm Component', () => {
 
     const cancelButton = screen.getByRole('button', { name: 'common.cancel' });
     fireEvent.click(cancelButton);
+
+    let discardDialog;
+    await waitFor(() => {
+      discardDialog = screen.getByRole('dialog', { name: 'cancel.cancelTitle' });
+      expect(discardDialog).toBeInTheDocument();
+    });
+
+    const discardButton = within(discardDialog!).getByRole('button', { name: 'common.discard' });
+    await act(async () => {
+      fireEvent.click(discardButton);
+    });
+
     expect(mockOnCancel).toHaveBeenCalledTimes(1);
   });
 

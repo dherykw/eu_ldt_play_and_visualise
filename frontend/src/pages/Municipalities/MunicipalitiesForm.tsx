@@ -185,7 +185,7 @@ function MunicipalitiesForm({
   };
 
   return (
-    <Box component="form" onSubmit={handleSubmit(handleFormSubmit)} data-testid="municipality-form">
+    <Box component="form" data-testid="municipality-form">
       <Accordion className="accordion-style" defaultExpanded>
         <AccordionSummary expandIcon={<ExpandMoreIcon />}>
           <Typography>{t(`${TRANSLATION_PREFIX}.sections.municipalityInformation`)}</Typography>
@@ -373,6 +373,7 @@ function MunicipalitiesForm({
 
       <FormButtons
         onCancel={onCancel}
+        onSave={handleSubmit(handleFormSubmit)}
         isLoading={actualIsSubmitting}
         isSubmitDisabled={isSubmitDisabled}
       />

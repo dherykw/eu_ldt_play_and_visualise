@@ -1,4 +1,4 @@
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import MunicipalitiesForm from '../../../../src/pages/Municipalities/MunicipalitiesForm';
 import { IApiService } from '../../../../src/services/api';
@@ -138,13 +138,18 @@ describe('MunicipalitiesForm Component', () => {
   });
 
   it('should display required field validation messages', async () => {
-    render(
+    const { baseElement } = render(
       <ApiServiceContext.Provider value={mockApiService}>
         <MunicipalitiesForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />
       </ApiServiceContext.Provider>,
     );
 
-    fireEvent.submit(screen.getByTestId('municipality-form'));
+    fireEvent.click(screen.getByRole('button', { name: 'common.save' }));
+
+    const confirmSaveButton = await within(baseElement).findByRole('button', {
+      name: 'common.save',
+    });
+    fireEvent.click(confirmSaveButton);
 
     await waitFor(() => {
       // Initially, only name and region might show errors due to onBlur mode
@@ -267,16 +272,26 @@ describe('MunicipalitiesForm Component', () => {
     });
   });
 
-  it('should call onCancel when cancel button is clicked', () => {
-    render(
+  it('should call onCancel when cancel button is clicked', async () => {
+    const { baseElement } = render(
       <ApiServiceContext.Provider value={mockApiService}>
         <MunicipalitiesForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />
       </ApiServiceContext.Provider>,
     );
 
     const cancelButton = screen.getByRole('button', { name: 'common.cancel' });
-    fireEvent.click(cancelButton);
-    expect(mockOnCancel).toHaveBeenCalledTimes(1);
+    user.click(cancelButton);
+
+    expect(mockOnCancel).not.toHaveBeenCalled();
+
+    const discardButton = await within(baseElement).findByRole('button', {
+      name: 'common.discard',
+    });
+    user.click(discardButton);
+
+    await waitFor(() => {
+      expect(mockOnCancel).toHaveBeenCalledTimes(1);
+    });
   });
 
   it('should disable save button if no changes in edit context', () => {
@@ -510,7 +525,11 @@ describe('MunicipalitiesForm Component', () => {
     await user.type(minLongitudeInput, '3');
     await user.type(maxLongitudeInput, '4');
 
-    fireEvent.submit(screen.getByTestId('municipality-form'));
+    user.click(screen.getByRole('button', { name: 'common.save' }));
+
+    const dialog = await screen.findByRole('dialog', { name: 'save.saveTitle' });
+    const confirmSaveButton = within(dialog).getByRole('button', { name: 'common.save' });
+    user.click(confirmSaveButton);
 
     await waitFor(() => {
       expect(mockOnSubmit).toHaveBeenCalledWith(
@@ -530,7 +549,7 @@ describe('MunicipalitiesForm Component', () => {
   });
 
   it('should call onSubmit with valid form data', async () => {
-    render(
+    const { baseElement } = render(
       <ApiServiceContext.Provider value={mockApiService}>
         <MunicipalitiesForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />
       </ApiServiceContext.Provider>,
@@ -558,7 +577,18 @@ describe('MunicipalitiesForm Component', () => {
     await user.type(minLongitudeInput, '30');
     await user.type(maxLongitudeInput, '40');
 
-    fireEvent.submit(screen.getByTestId('municipality-form'));
+    user.click(screen.getByRole('button', { name: 'common.save' }));
+
+    expect(mockOnSubmit).not.toHaveBeenCalled();
+
+    const dialog = await within(baseElement).findByRole('dialog', {
+      name: 'save.saveTitle',
+    });
+
+    const confirmSaveButton = within(dialog).getByRole('button', {
+      name: 'common.save',
+    });
+    user.click(confirmSaveButton);
 
     await waitFor(() => {
       expect(mockOnSubmit).toHaveBeenCalledTimes(1);
@@ -936,7 +966,7 @@ describe('MunicipalitiesForm Component', () => {
     });
 
     it('should allow form submission with valid decimal places', async () => {
-      render(
+      const { baseElement } = render(
         <ApiServiceContext.Provider value={mockApiService}>
           <MunicipalitiesForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />
         </ApiServiceContext.Provider>,
@@ -977,7 +1007,14 @@ describe('MunicipalitiesForm Component', () => {
         expect(screen.queryByText('common.max_must_be_greater_than_min')).not.toBeInTheDocument();
       });
 
-      fireEvent.submit(screen.getByTestId('municipality-form'));
+      fireEvent.click(screen.getByRole('button', { name: 'common.save' }));
+
+      expect(mockOnSubmit).not.toHaveBeenCalled();
+
+      const confirmSaveButton = await within(baseElement).findByRole('button', {
+        name: 'common.save',
+      });
+      fireEvent.click(confirmSaveButton);
 
       await waitFor(() => {
         expect(mockOnSubmit).toHaveBeenCalledTimes(1);

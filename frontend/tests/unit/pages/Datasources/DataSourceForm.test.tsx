@@ -1,4 +1,5 @@
-import { render, screen, fireEvent } from '@testing-library/react';
+/* eslint-disable @typescript-eslint/no-unnecessary-type-assertion */
+import { render, screen, fireEvent, waitFor, within, act } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useValidateUnique } from '../../../../src/hooks/useValidateUnique';
 import DataSourceForm from '../../../../src/pages/DataSources/DataSourceForm';
@@ -109,11 +110,23 @@ describe('DataSourceForm Component', () => {
     expect(screen.getByRole('button', { name: 'common.cancel' })).toBeDisabled();
   });
 
-  it('should call onCancel when cancel button is clicked', () => {
+  it('should call onCancel when cancel button is clicked', async () => {
     render(<DataSourceForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />);
 
     const cancelButton = screen.getByRole('button', { name: 'common.cancel' });
     fireEvent.click(cancelButton);
+
+    let discardDialog;
+    await waitFor(() => {
+      discardDialog = screen.getByRole('dialog', { name: 'cancel.cancelTitle' });
+      expect(discardDialog).toBeInTheDocument();
+    });
+
+    const discardButton = within(discardDialog!).getByRole('button', { name: 'common.discard' });
+    await act(async () => {
+      fireEvent.click(discardButton);
+    });
+
     expect(mockOnCancel).toHaveBeenCalledTimes(1);
   });
 
@@ -273,6 +286,17 @@ describe('DataSourceForm Component', () => {
 
       await user.click(saveButton);
 
+      let confirmationDialog;
+      await waitFor(() => {
+        confirmationDialog = screen.getByRole('dialog', { name: 'save.saveTitle' });
+        expect(confirmationDialog).toBeInTheDocument();
+      });
+
+      const confirmSaveButton = within(confirmationDialog!).getByRole('button', {
+        name: 'common.save',
+      });
+      await user.click(confirmSaveButton);
+
       expect(
         await screen.findByText(`${COMMON_ERRORS_PREFIX}.required_field`, {
           selector: `#${securityTypeSelect.id}-helper-text`,
@@ -311,6 +335,17 @@ describe('DataSourceForm Component', () => {
 
       await user.click(saveButton);
 
+      let confirmationDialog;
+      await waitFor(() => {
+        confirmationDialog = screen.getByRole('dialog', { name: 'save.saveTitle' });
+        expect(confirmationDialog).toBeInTheDocument();
+      });
+
+      const confirmSaveButton = within(confirmationDialog!).getByRole('button', {
+        name: 'common.save',
+      });
+      await user.click(confirmSaveButton);
+
       const authServerInput = screen.getByLabelText(
         `${DATASOURCE_FIELDS_PREFIX}.securityConfiguration.authServer`,
       );
@@ -343,6 +378,17 @@ describe('DataSourceForm Component', () => {
       await user.type(clientSecretInput, 'valid-client-secret');
 
       await user.click(saveButton);
+
+      let confirmationDialogAgain;
+      await waitFor(() => {
+        confirmationDialogAgain = screen.getByRole('dialog', { name: 'save.saveTitle' });
+        expect(confirmationDialogAgain).toBeInTheDocument();
+      });
+
+      const confirmSaveButtonAgain = within(confirmationDialogAgain!).getByRole('button', {
+        name: 'common.save',
+      });
+      await user.click(confirmSaveButtonAgain);
 
       expect(
         screen.queryByText(`${COMMON_ERRORS_PREFIX}.required_field`, {

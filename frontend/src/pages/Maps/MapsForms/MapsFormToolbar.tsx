@@ -17,12 +17,14 @@ interface MapsFormToolbarProps {
   readonly handleSetMapMode: (mode: string) => void;
   readonly currentMapMode: string;
   readonly hasLayers: boolean;
+  readonly onSave: () => void;
 }
 
 function MapsFormToolbar({
   isSidebarOpen,
   onOpenSidebar,
   onCancel,
+  onSave,
   onShowCancel,
   actualIsSubmitting,
   isSubmitDisabled,
@@ -65,6 +67,7 @@ function MapsFormToolbar({
         />
         <FormButtons
           onCancel={onCancel}
+          onSave={onSave}
           isLoading={actualIsSubmitting}
           isSubmitDisabled={isSubmitDisabled}
           isReadOnly={isReadOnly}

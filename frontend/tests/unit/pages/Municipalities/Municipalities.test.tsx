@@ -1,4 +1,5 @@
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+/* eslint-disable @typescript-eslint/no-unnecessary-type-assertion */
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { BREADCRUMBS } from '../../../../src/config/routes.const';
 import { ApiServiceContext } from '../../../../src/context/ApiServiceContext';
 import { useBreadcrumb } from '../../../../src/context/BreadcrumbContext';
@@ -248,6 +249,17 @@ describe('Municipalities Component', () => {
       fireEvent.click(screen.getByRole('button', { name: 'common.cancel' }));
     });
 
+    let discardDialog;
+    await waitFor(() => {
+      discardDialog = screen.getByRole('dialog', { name: 'cancel.cancelTitle' });
+      expect(discardDialog).toBeInTheDocument();
+    });
+
+    const discardButton = within(discardDialog!).getByRole('button', { name: 'common.discard' });
+    await act(async () => {
+      fireEvent.click(discardButton);
+    });
+
     await waitFor(() => {
       expect(
         screen.queryByText('domains.municipalities.sections.municipalityInformation'),
@@ -353,6 +365,19 @@ describe('Municipalities Component', () => {
       fireEvent.click(screen.getByRole('button', { name: 'common.save' }));
     });
 
+    let confirmationDialog;
+    await waitFor(() => {
+      confirmationDialog = screen.getByRole('dialog', { name: 'save.saveTitle' });
+      expect(confirmationDialog).toBeInTheDocument();
+    });
+
+    const confirmSaveButton = within(confirmationDialog!).getByRole('button', {
+      name: 'common.save',
+    });
+    await act(async () => {
+      fireEvent.click(confirmSaveButton);
+    });
+
     await waitFor(() => {
       expect(screen.getByText('domains.municipalities.create_success')).toBeInTheDocument();
     });
@@ -449,6 +474,19 @@ describe('Municipalities Component', () => {
       fireEvent.click(screen.getByRole('button', { name: 'common.save' }));
     });
 
+    let confirmationDialog;
+    await waitFor(() => {
+      confirmationDialog = screen.getByRole('dialog', { name: 'save.saveTitle' });
+      expect(confirmationDialog).toBeInTheDocument();
+    });
+
+    const confirmSaveButton = within(confirmationDialog!).getByRole('button', {
+      name: 'common.save',
+    });
+    await act(async () => {
+      fireEvent.click(confirmSaveButton);
+    });
+
     await waitFor(() => {
       expect(screen.getByText('domains.municipalities.mutate_error')).toBeInTheDocument();
     });
@@ -531,10 +569,10 @@ describe('Municipalities Component', () => {
       region: 'New Reg',
       dataSources: [],
       geographicalBoundary: {
-        minLatitude: '-10',
-        maxLatitude: '10',
-        minLongitude: '-20',
-        maxLongitude: '20',
+        minLatitude: -10,
+        maxLatitude: 10,
+        minLongitude: -20,
+        maxLongitude: 20,
       },
     };
     (mockApiService.create as jest.Mock).mockResolvedValue({ id: '2', ...createPayload });
@@ -623,6 +661,19 @@ describe('Municipalities Component', () => {
         }),
       );
       fireEvent.click(screen.getByRole('button', { name: 'common.save' }));
+    });
+
+    let confirmationDialog;
+    await waitFor(() => {
+      confirmationDialog = screen.getByRole('dialog', { name: 'save.saveTitle' });
+      expect(confirmationDialog).toBeInTheDocument();
+    });
+
+    const confirmSaveButton = within(confirmationDialog!).getByRole('button', {
+      name: 'common.save',
+    });
+    await act(async () => {
+      fireEvent.click(confirmSaveButton);
     });
 
     await waitFor(() => {
@@ -745,7 +796,21 @@ describe('Municipalities Component', () => {
           name: 'domains.municipalities.fields.geographicalBoundary.maxLongitude',
         }),
       );
-      fireEvent.click(screen.getByRole('button', { name: 'common.save' }));
+      const formSaveButton = screen.getByRole('button', { name: 'common.save' });
+      fireEvent.click(formSaveButton);
+    });
+
+    let confirmationDialog;
+    await waitFor(() => {
+      confirmationDialog = screen.getByRole('dialog', { name: 'save.saveTitle' });
+      expect(confirmationDialog).toBeInTheDocument();
+    });
+
+    const confirmSaveButton = within(confirmationDialog!).getByRole('button', {
+      name: 'common.save',
+    });
+    await act(async () => {
+      fireEvent.click(confirmSaveButton);
     });
 
     await waitFor(() => {

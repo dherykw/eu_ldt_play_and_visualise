@@ -12,6 +12,9 @@ Feature:[P&V-MUN03] Select boundaries of a municipality
   Scenario: P&V-MUN03-FTC01 - The system displays the municipality's current boundary information (if any) when the admin selects a municipality to define or update boundaries
     When I fill boundary information for municipality
     And I click "Save" button
+#    TODO
+#    Then warning dialog "Save Changes" appear
+#    When I click "Save" button
     Then "Municipality updated successfully" message is displayed
 
   @TS12630
@@ -36,5 +39,8 @@ Feature:[P&V-MUN03] Select boundaries of a municipality
   Scenario: P&V-MUN03-FTC04 - The system discards changes and returns to the municipality details page
     When I fill boundary information for municipality
     And I click "Cancel" button
+#    TODO
+#    Then warning dialog "Discard Changes" appear
+#    When I click "Discard" button
     Then "Municipalities updated" message is not displayed
 

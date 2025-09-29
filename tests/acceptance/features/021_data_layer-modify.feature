@@ -32,6 +32,9 @@ Feature: [P&V-LAY02] Modify the configuration of a data layer (ID: 12659)
       | Name   | Data Layer Type |
       | <Test> | <layerType>     |
     And I click "Save" button
+#    TODO
+#    Then warning dialog "Save Changes" appear
+#    When I click "Save" button
     Then "Data layer updated successfully" message is displayed
 
     Examples:
@@ -87,6 +90,9 @@ Feature: [P&V-LAY02] Modify the configuration of a data layer (ID: 12659)
       | Name  | Data Layer Type |
       | FTC08 | Base            |
     And I click "Cancel" button
+#    TODO
+#    Then warning dialog "Discard Changes" appear
+#    When I click "Discard" button
     Then "Data layer updated successfully" message is not displayed
 
   @TC12657 @technician

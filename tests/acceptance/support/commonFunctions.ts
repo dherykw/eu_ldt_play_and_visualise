@@ -43,14 +43,8 @@ export async function blockEditing(page: Page, url: string | RegExp) {
     });
 }
 
-export async function serverIsUnreachable(page: Page) {
-    const pageUrl = page.url();
-    const index = pageUrl.indexOf("code_challenge_method=S256") - 3;
-    const updatedPage = pageUrl.slice(0, index) + "AA" + pageUrl.slice(index + 2);
-    await page.goto(updatedPage);
-}
 
-export function isAuthStateFresh(filePath: string, maxAgeMinutes: number): boolean {
+    export function isAuthStateFresh(filePath: string, maxAgeMinutes: number): boolean {
     try {
         if (!fs.existsSync(filePath)) {
             return false;

@@ -27,6 +27,9 @@ Feature: [P&V-DAT02] Modify a data source
       | Name      | Source Configuration Type    | Source Configuration Url | Security Configuration Type |
       | AT_Edit_U | EU LDT Use Cases & Scenarios | http://localhost:3211/   | EU LDT IDENTITY MANAGEMENT  |
     And I click "Save" button
+#    TODO
+#    Then warning dialog "Save Changes" appear
+#    When I click "Save" button
     Then "Data Source updated successfully" message is displayed
     And I filter data source with "AT_Edit_U"
     And new "AT_Edit_U" data source is displayed in list
@@ -99,6 +102,9 @@ Feature: [P&V-DAT02] Modify a data source
       | Name       | Source Configuration Type | Source Configuration Url | Security Configuration Type |
       | AT_Edit_PL | EU LDT Data Platform      | http://localhost:3211/   | EU LDT IDENTITY MANAGEMENT  |
     And I click "Cancel" button
+#    TODO
+#    Then warning dialog "Discard Changes" appear
+#    When I click "Discard" button
     Then "Data Source has been updated." message is not displayed
     And new "AT_Edit_PL" data source is not displayed in list
 

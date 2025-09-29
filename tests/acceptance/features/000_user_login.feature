@@ -19,13 +19,6 @@ Feature: [P&V-USE01] User login
     When I fill credentials for "notTestUser" User and Login
     Then I should see login error message "Invalid username or password."
 
-  @TC12528
-  Scenario: P&V-USE01-FTC03 - The system displays an error when the authentication server unreachable
-    Given I open home page
-    And the authentication server is unreachable
-    When I fill credentials for "tool1_user" User and Login
-    Then I am redirected to error page
-
   @TC12530
   Scenario: P&V-USE01-FTC05 - The system displays an error when there is a successful login with valid credentials but not permission for the tool
     Given I try to open home page

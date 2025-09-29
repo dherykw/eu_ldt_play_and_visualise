@@ -22,7 +22,7 @@ export class LoginPage extends CommonPage {
         this.usernameLocator = page.locator("#username-label");
         this.passwordLocator = page.getByRole("textbox", {name: "password"});
         this.errorMessageLocator = page.locator("#username-error");
-        this.playAndVisualizeLinkLocator = page.getByRole("link", {name: "Play & Visualize"});
+        this.playAndVisualizeLinkLocator = page.getByRole("link", {name: "Play & "});
         this.toolsButtonLocator = page.getByTestId('tools-button')
         this.toolNameLocator = (name: string) => page.getByTestId(`app-link-${name}`);
         this.informationIconLocator = page.getByTestId('InfoOutlinedIcon');

@@ -34,5 +34,8 @@ Feature: [P&V-MUN04] Add a data source to a municipality (ID: 12636)
     Then a form to edit municipality is displayed
     When add data source "AT_DS_Mun_2" to municipality
     And I click "Cancel" button
+#    TODO
+#    Then warning dialog "Discard Changes" appear
+#    When I click "Discard" button
     Then "Municipality updated successfully" message is not displayed
     And "AT_Mun_edited" municipality is not displayed in list

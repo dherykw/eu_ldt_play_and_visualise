@@ -14,6 +14,7 @@ describe('MapsFormToolbar', () => {
     handleSetMapMode: jest.fn(),
     currentMapMode: MAP_MODES.TWO_D_VIEW,
     onSave: jest.fn(),
+    handleValidateFields: jest.fn(),
   };
 
   beforeEach(() => {
@@ -34,6 +35,7 @@ describe('MapsFormToolbar', () => {
         currentMapMode={defaultProps.currentMapMode}
         hasLayers
         onSave={defaultProps.onSave}
+        handleValidateFields={defaultProps.handleValidateFields}
       />,
     );
     expect(
@@ -55,6 +57,7 @@ describe('MapsFormToolbar', () => {
         currentMapMode={MAP_MODES.COMPARE}
         hasLayers
         onSave={defaultProps.onSave}
+        handleValidateFields={defaultProps.handleValidateFields}
       />,
     );
     expect(
@@ -76,6 +79,7 @@ describe('MapsFormToolbar', () => {
         currentMapMode={defaultProps.currentMapMode}
         hasLayers
         onSave={defaultProps.onSave}
+        handleValidateFields={defaultProps.handleValidateFields}
       />,
     );
     expect(
@@ -97,6 +101,7 @@ describe('MapsFormToolbar', () => {
         currentMapMode={defaultProps.currentMapMode}
         hasLayers
         onSave={defaultProps.onSave}
+        handleValidateFields={defaultProps.handleValidateFields}
       />,
     );
     fireEvent.click(screen.getByRole('button', { name: 'domains.maps.buttons.mapSettings' }));
@@ -117,6 +122,7 @@ describe('MapsFormToolbar', () => {
         currentMapMode={defaultProps.currentMapMode}
         hasLayers
         onSave={defaultProps.onSave}
+        handleValidateFields={defaultProps.handleValidateFields}
       />,
     );
 
@@ -147,6 +153,7 @@ describe('MapsFormToolbar', () => {
         currentMapMode={defaultProps.currentMapMode}
         hasLayers
         onSave={defaultProps.onSave}
+        handleValidateFields={defaultProps.handleValidateFields}
       />,
     );
     fireEvent.click(screen.getByRole('button', { name: 'common.close' }));
@@ -167,6 +174,7 @@ describe('MapsFormToolbar', () => {
         currentMapMode={defaultProps.currentMapMode}
         hasLayers
         onSave={defaultProps.onSave}
+        handleValidateFields={defaultProps.handleValidateFields}
       />,
     );
     expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
@@ -184,6 +192,7 @@ describe('MapsFormToolbar', () => {
         currentMapMode={defaultProps.currentMapMode}
         hasLayers
         onSave={defaultProps.onSave}
+        handleValidateFields={defaultProps.handleValidateFields}
       />,
     );
     expect(screen.getByRole('button', { name: 'common.saving' })).toBeInTheDocument();
@@ -203,6 +212,7 @@ describe('MapsFormToolbar', () => {
         currentMapMode={defaultProps.currentMapMode}
         hasLayers
         onSave={defaultProps.onSave}
+        handleValidateFields={defaultProps.handleValidateFields}
       />,
     );
     expect(screen.getByRole('button', { name: 'common.save' })).not.toBeDisabled();
@@ -220,6 +230,7 @@ describe('MapsFormToolbar', () => {
         currentMapMode={defaultProps.currentMapMode}
         hasLayers
         onSave={defaultProps.onSave}
+        handleValidateFields={defaultProps.handleValidateFields}
       />,
     );
     expect(screen.getByRole('button', { name: 'common.save' })).toBeDisabled();
@@ -239,6 +250,7 @@ describe('MapsFormToolbar', () => {
         currentMapMode={defaultProps.currentMapMode}
         hasLayers
         onSave={defaultProps.onSave}
+        handleValidateFields={defaultProps.handleValidateFields}
       />,
     );
     expect(
@@ -260,6 +272,7 @@ describe('MapsFormToolbar', () => {
         currentMapMode={MAP_MODES.COMPARE}
         hasLayers
         onSave={defaultProps.onSave}
+        handleValidateFields={defaultProps.handleValidateFields}
       />,
     );
     expect(screen.queryAllByRole('button', { name: 'common.save' })).toHaveLength(1);

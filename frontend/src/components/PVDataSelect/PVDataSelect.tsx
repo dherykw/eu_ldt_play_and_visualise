@@ -157,6 +157,12 @@ export default function PVDataSelect<
                   placeholder={placeholder}
                   variant="outlined"
                   error={!!fieldState.error || !!error}
+                  sx={{
+                    backgroundColor: '#fff',
+                    '& .MuiInputBase-root': {
+                      backgroundColor: '#fff',
+                    },
+                  }}
                   slotProps={{
                     input: {
                       ...params.InputProps,

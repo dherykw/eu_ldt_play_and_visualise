@@ -287,20 +287,6 @@ describe('DataSourceForm Component', () => {
 
       await user.click(saveButton);
 
-      let confirmationDialog;
-      await waitFor(() => {
-        confirmationDialog = screen.getByRole('dialog', { name: 'save.saveTitle' });
-        expect(confirmationDialog).toBeInTheDocument();
-      });
-
-      const confirmSaveButton = within(confirmationDialog as unknown as HTMLElement).getByRole(
-        'button',
-        {
-          name: 'common.save',
-        },
-      );
-      await user.click(confirmSaveButton);
-
       expect(
         await screen.findByText(`${COMMON_ERRORS_PREFIX}.required_field`, {
           selector: `#${securityTypeSelect.id}-helper-text`,
@@ -339,20 +325,6 @@ describe('DataSourceForm Component', () => {
 
       await user.click(saveButton);
 
-      let confirmationDialog;
-      await waitFor(() => {
-        confirmationDialog = screen.getByRole('dialog', { name: 'save.saveTitle' });
-        expect(confirmationDialog).toBeInTheDocument();
-      });
-
-      const confirmSaveButton = within(confirmationDialog as unknown as HTMLElement).getByRole(
-        'button',
-        {
-          name: 'common.save',
-        },
-      );
-      await user.click(confirmSaveButton);
-
       const authServerInput = screen.getByLabelText(
         `${DATASOURCE_FIELDS_PREFIX}.securityConfiguration.authServer`,
       );
@@ -385,19 +357,6 @@ describe('DataSourceForm Component', () => {
       await user.type(clientSecretInput, 'valid-client-secret');
 
       await user.click(saveButton);
-
-      let confirmationDialogAgain;
-      await waitFor(() => {
-        confirmationDialogAgain = screen.getByRole('dialog', { name: 'save.saveTitle' });
-        expect(confirmationDialogAgain).toBeInTheDocument();
-      });
-
-      const confirmSaveButtonAgain = within(
-        confirmationDialogAgain as unknown as HTMLElement,
-      ).getByRole('button', {
-        name: 'common.save',
-      });
-      await user.click(confirmSaveButtonAgain);
 
       expect(
         screen.queryByText(`${COMMON_ERRORS_PREFIX}.required_field`, {

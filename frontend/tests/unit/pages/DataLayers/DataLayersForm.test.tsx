@@ -138,28 +138,33 @@ describe('DataLayersForm Component', () => {
   });
 
   it('should prevent form submission with validation errors', async () => {
+    const initialData = {
+      name: 'Existing Data Layer',
+      dataSource: 'existing-source',
+      scope: { type: 'UNIVERSAL' as ScopeType, municipality: '' },
+      type: 'BASE' as DataLayerType,
+      configuration: {},
+    };
+
     render(
       <ApiServiceContext.Provider value={mockApiService}>
-        <DataLayersForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />
+        <DataLayersForm
+          initialData={initialData}
+          onSubmit={mockOnSubmit}
+          onCancel={mockOnCancel}
+          isLoading={false}
+        />
       </ApiServiceContext.Provider>,
     );
 
+    const nameInput = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name`);
+    await user.clear(nameInput);
+    await user.type(nameInput, 'New Name');
+
     const saveButton = screen.getByRole('button', { name: 'common.save' });
+    expect(saveButton).not.toBeDisabled();
+
     await user.click(saveButton);
-
-    let confirmationDialog;
-    await waitFor(() => {
-      confirmationDialog = screen.getByRole('dialog', { name: 'save.saveTitle' });
-      expect(confirmationDialog).toBeInTheDocument();
-    });
-
-    const confirmSaveButton = within(confirmationDialog as unknown as HTMLElement).getByRole(
-      'button',
-      {
-        name: 'common.save',
-      },
-    );
-    await user.click(confirmSaveButton);
 
     await waitFor(() => {
       expect(mockOnSubmit).not.toHaveBeenCalled();

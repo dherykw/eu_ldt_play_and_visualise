@@ -50,6 +50,7 @@ function DataLayersForm({
     handleSubmit,
     reset,
     watch,
+    trigger,
     formState: { isSubmitting, dirtyFields },
   } = useForm<DataLayersFormData>({
     mode: 'onBlur',
@@ -88,7 +89,7 @@ function DataLayersForm({
   }, [initialData, reset]);
 
   const actualIsSubmitting: boolean = isSubmitting || isLoading;
-  const isDisabledByEditState: boolean = isEditContext && !Object.keys(dirtyFields).length;
+  const isDisabledByEditState: boolean = !Object.keys(dirtyFields).length;
   const isSubmitDisabled: boolean = actualIsSubmitting || isDisabledByEditState || isValidating;
 
   const handleActualSubmit: SubmitHandler<DataLayersFormData> = (data) => {
@@ -97,6 +98,11 @@ function DataLayersForm({
 
   const handleFormSubmit: SubmitHandler<DataLayersFormData> = (data) => {
     handleActualSubmit(data);
+  };
+
+  const handleValidateBeforeSave = async (): Promise<boolean> => {
+    const isValid = await trigger();
+    return isValid;
   };
 
   return (
@@ -248,6 +254,7 @@ function DataLayersForm({
         onSave={handleSubmit(handleFormSubmit)}
         isLoading={actualIsSubmitting}
         isSubmitDisabled={isSubmitDisabled}
+        onValidate={handleValidateBeforeSave}
       />
     </Box>
   );

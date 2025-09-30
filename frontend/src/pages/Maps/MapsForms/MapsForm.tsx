@@ -108,6 +108,7 @@ function MapsForm({
     watch,
     getValues,
     setValue,
+    trigger,
     formState: { isSubmitting, dirtyFields },
   } = useForm<MapsFormData>({
     mode: 'onBlur',
@@ -122,6 +123,11 @@ function MapsForm({
       municipalities: initialData?.municipalities?.map((m) => getIdFromObjectOrString(m)) ?? [],
     },
   });
+
+  const handleValidateBeforeSave = async (): Promise<boolean> => {
+    const isValid = await trigger();
+    return isValid;
+  };
 
   const {
     control: layerControl,
@@ -418,6 +424,7 @@ function MapsForm({
       handleSetMapMode={handleSetMapMode}
       currentMapMode={currentMapMode}
       hasLayers={layerFields.length > 0}
+      handleValidateFields={handleValidateBeforeSave}
     />
   );
 

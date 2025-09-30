@@ -1,3 +1,4 @@
+import WarningIcon from '@mui/icons-material/Warning';
 import {
   Box,
   Button,
@@ -9,10 +10,9 @@ import {
   SxProps,
   Theme,
 } from '@mui/material';
-import WarningIcon from '@mui/icons-material/Warning';
+import { yellow } from '@mui/material/colors';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { yellow } from '@mui/material/colors';
 
 interface FormButtonsProps {
   readonly onCancel: () => void;
@@ -22,6 +22,7 @@ interface FormButtonsProps {
   readonly isSubmitDisabled: boolean;
   readonly isReadOnly?: boolean;
   readonly buttonSx?: SxProps<Theme>;
+  readonly onValidate?: () => Promise<boolean>;
 }
 
 function FormButtons({
@@ -32,13 +33,23 @@ function FormButtons({
   isReadOnly,
   onShowCancel,
   buttonSx,
+  onValidate,
 }: FormButtonsProps): React.ReactElement {
   const { t } = useTranslation();
 
   const [isSaveConfirmOpen, setIsSaveConfirmOpen] = useState(false);
   const [isDiscardConfirmOpen, setIsDiscardConfirmOpen] = useState(false);
 
-  const handleOpenSaveConfirm = () => setIsSaveConfirmOpen(true);
+  const handleOpenSaveConfirm = async () => {
+    if (onValidate) {
+      const isValid = await onValidate();
+      if (!isValid) {
+        return;
+      }
+    }
+    setIsSaveConfirmOpen(true);
+  };
+
   const handleCloseSaveConfirm = () => setIsSaveConfirmOpen(false);
   const handleConfirmSave = () => {
     onSave();
@@ -146,6 +157,7 @@ FormButtons.defaultProps = {
   isReadOnly: false,
   onShowCancel: () => {},
   buttonSx: {},
+  onValidate: undefined,
 };
 
 export default FormButtons;

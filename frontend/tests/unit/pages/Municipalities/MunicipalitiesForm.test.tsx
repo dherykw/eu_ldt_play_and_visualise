@@ -1,10 +1,10 @@
-import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import MunicipalitiesForm from '../../../../src/pages/Municipalities/MunicipalitiesForm';
-import { IApiService } from '../../../../src/services/api';
 import { ApiServiceContext } from '../../../../src/context/ApiServiceContext';
 import useList from '../../../../src/hooks/useList';
 import { useValidateUnique } from '../../../../src/hooks/useValidateUnique';
+import MunicipalitiesForm from '../../../../src/pages/Municipalities/MunicipalitiesForm';
+import { IApiService } from '../../../../src/services/api';
 
 jest.mock('../../../../src/hooks/useList');
 jest.mock('../../../../src/hooks/useValidateUnique');
@@ -138,86 +138,75 @@ describe('MunicipalitiesForm Component', () => {
   });
 
   it('should display required field validation messages', async () => {
-    const { baseElement } = render(
+    render(
       <ApiServiceContext.Provider value={mockApiService}>
         <MunicipalitiesForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />
       </ApiServiceContext.Provider>,
     );
 
-    fireEvent.click(screen.getByRole('button', { name: 'common.save' }));
-
-    const confirmSaveButton = await within(baseElement).findByRole('button', {
-      name: 'common.save',
-    });
-    fireEvent.click(confirmSaveButton);
-
-    await waitFor(() => {
-      // Initially, only name and region might show errors due to onBlur mode
-      expect(screen.getAllByText('common.required_field').length).toBeGreaterThanOrEqual(2);
-    });
+    const saveButton = screen.getByRole('button', { name: 'common.save' });
+    expect(saveButton).toBeDisabled();
 
     const nameInput = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name`);
-    const regionInput = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.region`);
-    const minLatitudeInput = screen.getByLabelText(
-      `${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLatitude`,
-    );
-    const minLongitudeInput = screen.getByLabelText(
-      `${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLongitude`,
-    );
-    const maxLatitudeInput = screen.getByLabelText(
-      `${TRANSLATION_PREFIX}.fields.geographicalBoundary.maxLatitude`,
-    );
-    const maxLongitudeInput = screen.getByLabelText(
-      `${TRANSLATION_PREFIX}.fields.geographicalBoundary.maxLongitude`,
-    );
+    await user.type(nameInput, 'Test Municipality');
+    await waitFor(() => {
+      expect(saveButton).not.toBeDisabled();
+    });
 
-    // Interact with each required field to trigger validation
-    await user.type(nameInput, 'a');
     await user.clear(nameInput);
     fireEvent.blur(nameInput);
 
-    await user.type(regionInput, 'a');
+    const regionInput = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.region`);
+    await user.type(regionInput, 'Test Region');
     await user.clear(regionInput);
     fireEvent.blur(regionInput);
 
+    const minLatitudeInput = screen.getByLabelText(
+      `${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLatitude`,
+    );
     await user.type(minLatitudeInput, '1');
     await user.clear(minLatitudeInput);
     fireEvent.blur(minLatitudeInput);
 
+    const minLongitudeInput = screen.getByLabelText(
+      `${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLongitude`,
+    );
     await user.type(minLongitudeInput, '1');
     await user.clear(minLongitudeInput);
     fireEvent.blur(minLongitudeInput);
 
+    const maxLatitudeInput = screen.getByLabelText(
+      `${TRANSLATION_PREFIX}.fields.geographicalBoundary.maxLatitude`,
+    );
     await user.type(maxLatitudeInput, '1');
     await user.clear(maxLatitudeInput);
     fireEvent.blur(maxLatitudeInput);
 
+    const maxLongitudeInput = screen.getByLabelText(
+      `${TRANSLATION_PREFIX}.fields.geographicalBoundary.maxLongitude`,
+    );
     await user.type(maxLongitudeInput, '1');
     await user.clear(maxLongitudeInput);
     fireEvent.blur(maxLongitudeInput);
 
+    await user.type(nameInput, 'Test Municipality');
+    await waitFor(() => {
+      expect(saveButton).not.toBeDisabled();
+    });
+
+    fireEvent.click(saveButton);
+
     await waitFor(() => {
       expect(screen.getAllByText('common.required_field').length).toBe(6);
-      expect(
-        screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name`),
-      ).toHaveAccessibleDescription('common.required_field');
-      expect(
-        screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.region`),
-      ).toHaveAccessibleDescription('common.required_field');
-      expect(
-        screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLatitude`),
-      ).toHaveAccessibleDescription('common.required_field');
-      expect(
-        screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLongitude`),
-      ).toHaveAccessibleDescription('common.required_field');
-      expect(
-        screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.geographicalBoundary.maxLatitude`),
-      ).toHaveAccessibleDescription('common.required_field');
-      expect(
-        screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.geographicalBoundary.maxLongitude`),
-      ).toHaveAccessibleDescription('common.required_field');
+      expect(nameInput).toHaveAccessibleDescription('common.required_field');
+      expect(regionInput).toHaveAccessibleDescription('common.required_field');
+      expect(minLatitudeInput).toHaveAccessibleDescription('common.required_field');
+      expect(minLongitudeInput).toHaveAccessibleDescription('common.required_field');
+      expect(maxLatitudeInput).toHaveAccessibleDescription('common.required_field');
+      expect(maxLongitudeInput).toHaveAccessibleDescription('common.required_field');
     });
   }, 10000);
+
   it('should display unique name validation message when name is not unique', async () => {
     (useValidateUnique as jest.Mock).mockReturnValue({
       validator: jest.fn().mockResolvedValue(false), // Simulate non-unique name

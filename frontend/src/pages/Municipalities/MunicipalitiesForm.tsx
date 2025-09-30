@@ -118,7 +118,7 @@ function MunicipalitiesForm({
   }, [initialData, reset]);
 
   const actualIsSubmitting: boolean = isSubmitting || isLoading;
-  const isDisabledByEditState: boolean = isEditContext && !Object.keys(dirtyFields).length;
+  const isDisabledByEditState: boolean = !Object.keys(dirtyFields).length;
   const isSubmitDisabled: boolean = actualIsSubmitting || isDisabledByEditState || isValidating;
 
   const latErrorMsg = t('common.max_must_be_greater_than_min');
@@ -149,6 +149,11 @@ function MunicipalitiesForm({
       originalDataSourcesRef.current = transformDataSources(initialData.dataSources);
     }
   }, [initialData]);
+
+  const handleValidateBeforeSave = async (): Promise<boolean> => {
+    const isValid = await trigger();
+    return isValid;
+  };
 
   const handleActualSubmit: SubmitHandler<MunicipalitiesFormData> = (data) => {
     const transformedData = {
@@ -376,6 +381,7 @@ function MunicipalitiesForm({
         onSave={handleSubmit(handleFormSubmit)}
         isLoading={actualIsSubmitting}
         isSubmitDisabled={isSubmitDisabled}
+        onValidate={handleValidateBeforeSave}
       />
 
       <PVDialog

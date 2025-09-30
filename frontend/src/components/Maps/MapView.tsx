@@ -101,10 +101,6 @@ function MapView({
     }
   }, [imageUrl, captureError, onMapCaptured]);
 
-  useEffect(() => {
-    setMapLoaded(false);
-  }, [mapStyleData]);
-
   const orderedLayers = useMemo(() => {
     const simplified: LayerWithBefore[] = (layers as Partial<LayerWithOrdering>[])
       .filter(hasStringId)

@@ -1,15 +1,16 @@
-import React, { useState } from 'react';
+import { ExpandLess, ExpandMore } from '@mui/icons-material';
+import AppsIcon from '@mui/icons-material/Apps';
 import {
+  Box,
+  Collapse,
   List,
   ListItemButton,
   ListItemIcon,
   ListItemText,
-  Collapse,
   Popover,
-  Box,
+  Typography,
 } from '@mui/material';
-import { ExpandLess, ExpandMore } from '@mui/icons-material';
-import AppsIcon from '@mui/icons-material/Apps';
+import React, { useState } from 'react';
 
 export interface Tool {
   order: number;
@@ -40,10 +41,13 @@ const appIconSx = { minWidth: 'auto', marginRight: '16px', display: 'flex', alig
 const groupTitleSx = { fontWeight: 'medium' };
 
 function ApplicationLink({ app }: { readonly app: Tool }) {
+  const isPlayVisualise = app.name.replace(/&amp;/g, '&') === 'Play & Visualise';
   return (
     <ListItemButton
       key={app.name}
-      sx={{ pl: 4 }}
+      sx={{
+        pl: 4,
+      }}
       component="a"
       href={app.url}
       target="_blank"
@@ -57,7 +61,28 @@ function ApplicationLink({ app }: { readonly app: Tool }) {
           <AppsIcon />
         )}
       </ListItemIcon>
-      <ListItemText primary={app.name.replace(/&amp;/g, '&')} />
+      <ListItemText
+        primary={
+          isPlayVisualise ? (
+            <Typography sx={{ color: '#004494', fontWeight: 700 }}>
+              {app.name.replace(/&amp;/g, '&')}
+            </Typography>
+          ) : (
+            <Typography
+              sx={{
+                color: '#21272A',
+                fontWeight: 400,
+                '.MuiListItemButton-root:hover &': {
+                  fontWeight: 700,
+                  color: '#2F3538',
+                },
+              }}
+            >
+              {app.name.replace(/&amp;/g, '&')}
+            </Typography>
+          )
+        }
+      />
     </ListItemButton>
   );
 }
@@ -93,7 +118,7 @@ function ToolsMenu({ toolsData, anchorEl, handleClose }: ToolsMenuProps) {
         horizontal: 'left',
       }}
       slotProps={{
-        paper: { style: { minWidth: 280 } },
+        paper: { style: { width: 280 } },
       }}
     >
       <List component="nav" sx={{ bgcolor: 'background.paper' }} aria-labelledby="tools-button">

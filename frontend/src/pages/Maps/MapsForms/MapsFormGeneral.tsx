@@ -108,7 +108,7 @@ function MapsFormGeneral({
           <MapsFormListItem
             data-testId="maps-form-item-layers"
             title={t(`${TRANSLATION_PREFIX}.sections.layersInformation`)}
-            titleButton={t(`${TRANSLATION_PREFIX}.buttons.layer`)}
+            titleButton={t('common.add')}
             items={layers}
             expanded={expandedSections.layers}
             onToggle={() => onToggleSection('layers')}
@@ -122,23 +122,25 @@ function MapsFormGeneral({
             isReadOnly={isReadOnly}
             onReorder={onReorderLayers}
           />
-          <MapsFormListItem
-            data-testId="maps-form-item-plots"
-            title={t(`${TRANSLATION_PREFIX}.sections.plotsInformation`)}
-            titleButton={t(`${TRANSLATION_PREFIX}.buttons.plot`)}
-            items={plots}
-            expanded={expandedSections.plots}
-            onToggle={() => onToggleSection('plots')}
-            onAdd={onAddPlot}
-            form={plotForm}
-            errors={mapErrors}
-            onEditItem={(item) => onEditLayer(item as MapLayer)}
-            onDeleteItem={(item) => onDeleteLayer(item as MapLayer)}
-            onToggleVisibility={(item) => onToggleLayerVisibility(item as MapLayer)}
-            showAddButton={!showPlotForm}
-            isReadOnly={isReadOnly}
-            onReorder={onReorderLayers}
-          />
+          {!plots && (
+            <MapsFormListItem
+              data-testId="maps-form-item-plots"
+              title={t(`${TRANSLATION_PREFIX}.sections.plotsInformation`)}
+              titleButton={t('common.add')}
+              items={plots}
+              expanded={expandedSections.plots}
+              onToggle={() => onToggleSection('plots')}
+              onAdd={onAddPlot}
+              form={plotForm}
+              errors={mapErrors}
+              onEditItem={(item) => onEditLayer(item as MapLayer)}
+              onDeleteItem={(item) => onDeleteLayer(item as MapLayer)}
+              onToggleVisibility={(item) => onToggleLayerVisibility(item as MapLayer)}
+              showAddButton={!showPlotForm}
+              isReadOnly={isReadOnly}
+              onReorder={onReorderLayers}
+            />
+          )}
         </>
       )}
     </Box>

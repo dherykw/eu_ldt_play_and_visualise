@@ -1,10 +1,10 @@
-import React, { useState } from 'react';
-import { IconButton, Menu, MenuItem } from '@mui/material';
-import MoreVertIcon from '@mui/icons-material/MoreVert';
-import EditIcon from '@mui/icons-material/Edit';
-import DeleteIcon from '@mui/icons-material/Delete';
 import { SvgIconComponent } from '@mui/icons-material';
+import DeleteOutlinedIcon from '@mui/icons-material/DeleteOutlined';
+import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
+import MoreVertIcon from '@mui/icons-material/MoreVert';
+import { IconButton, Menu, MenuItem } from '@mui/material';
 import { TFunction } from 'i18next';
+import React, { useState } from 'react';
 
 interface BaseModel {
   id: string | number;
@@ -93,14 +93,14 @@ export function createDefaultPVActions<T extends BaseModel>(
   if (onEdit) {
     actions.push({
       label: t('common.edit', 'Edit'),
-      icon: EditIcon,
+      icon: EditOutlinedIcon,
       onClick: onEdit,
     });
   }
   if (onRemove) {
     actions.push({
       label: t('common.remove', 'Remove'),
-      icon: DeleteIcon,
+      icon: DeleteOutlinedIcon,
       onClick: onRemove,
     });
   }

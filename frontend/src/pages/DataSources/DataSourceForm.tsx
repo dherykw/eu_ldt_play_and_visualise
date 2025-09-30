@@ -75,6 +75,7 @@ function DataSourceForm({
     reset,
     watch,
     setValue,
+    trigger,
     formState: { isSubmitting, dirtyFields },
   } = useForm<DataSourceFormData>({
     mode: 'onBlur',
@@ -133,7 +134,7 @@ function DataSourceForm({
   }, [initialData, reset]);
 
   const actualIsSubmitting: boolean = isSubmitting || isLoading;
-  const isDisabledByEditState: boolean = isEditContext && !Object.keys(dirtyFields).length;
+  const isDisabledByEditState: boolean = !Object.keys(dirtyFields).length;
   const isSubmitDisabled: boolean = actualIsSubmitting || isDisabledByEditState || isValidating;
 
   const handleFormSubmit: SubmitHandler<DataSourceFormData> = (data) => {
@@ -159,8 +160,13 @@ function DataSourceForm({
     onSubmit(transformedData);
   };
 
+  const handleValidateBeforeSave = async (): Promise<boolean> => {
+    const isValid = await trigger();
+    return isValid;
+  };
+
   return (
-    <Box component="form" onSubmit={handleSubmit(handleFormSubmit)} data-testid="data-source-form">
+    <Box component="form" data-testid="data-source-form">
       <Accordion className="accordion-style" defaultExpanded>
         <AccordionSummary expandIcon={<ExpandMoreIcon />}>
           <Typography>{t(`${DATA_SOURCES_PREFIX}.sections.dataSourceInformation`)}</Typography>
@@ -329,8 +335,10 @@ function DataSourceForm({
       </Accordion>
       <FormButtons
         onCancel={onCancel}
+        onSave={handleSubmit(handleFormSubmit)}
         isLoading={actualIsSubmitting}
         isSubmitDisabled={isSubmitDisabled}
+        onValidate={handleValidateBeforeSave}
       />
     </Box>
   );

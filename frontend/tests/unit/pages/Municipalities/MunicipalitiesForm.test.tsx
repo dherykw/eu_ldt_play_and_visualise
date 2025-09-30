@@ -1,10 +1,10 @@
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import MunicipalitiesForm from '../../../../src/pages/Municipalities/MunicipalitiesForm';
-import { IApiService } from '../../../../src/services/api';
 import { ApiServiceContext } from '../../../../src/context/ApiServiceContext';
 import useList from '../../../../src/hooks/useList';
 import { useValidateUnique } from '../../../../src/hooks/useValidateUnique';
+import MunicipalitiesForm from '../../../../src/pages/Municipalities/MunicipalitiesForm';
+import { IApiService } from '../../../../src/services/api';
 
 jest.mock('../../../../src/hooks/useList');
 jest.mock('../../../../src/hooks/useValidateUnique');
@@ -144,75 +144,69 @@ describe('MunicipalitiesForm Component', () => {
       </ApiServiceContext.Provider>,
     );
 
-    fireEvent.submit(screen.getByTestId('municipality-form'));
-
-    await waitFor(() => {
-      // Initially, only name and region might show errors due to onBlur mode
-      expect(screen.getAllByText('common.required_field').length).toBeGreaterThanOrEqual(2);
-    });
+    const saveButton = screen.getByRole('button', { name: 'common.save' });
+    expect(saveButton).toBeDisabled();
 
     const nameInput = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name`);
-    const regionInput = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.region`);
-    const minLatitudeInput = screen.getByLabelText(
-      `${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLatitude`,
-    );
-    const minLongitudeInput = screen.getByLabelText(
-      `${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLongitude`,
-    );
-    const maxLatitudeInput = screen.getByLabelText(
-      `${TRANSLATION_PREFIX}.fields.geographicalBoundary.maxLatitude`,
-    );
-    const maxLongitudeInput = screen.getByLabelText(
-      `${TRANSLATION_PREFIX}.fields.geographicalBoundary.maxLongitude`,
-    );
+    await user.type(nameInput, 'Test Municipality');
+    await waitFor(() => {
+      expect(saveButton).not.toBeDisabled();
+    });
 
-    // Interact with each required field to trigger validation
-    await user.type(nameInput, 'a');
     await user.clear(nameInput);
     fireEvent.blur(nameInput);
 
-    await user.type(regionInput, 'a');
+    const regionInput = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.region`);
+    await user.type(regionInput, 'Test Region');
     await user.clear(regionInput);
     fireEvent.blur(regionInput);
 
+    const minLatitudeInput = screen.getByLabelText(
+      `${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLatitude`,
+    );
     await user.type(minLatitudeInput, '1');
     await user.clear(minLatitudeInput);
     fireEvent.blur(minLatitudeInput);
 
+    const minLongitudeInput = screen.getByLabelText(
+      `${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLongitude`,
+    );
     await user.type(minLongitudeInput, '1');
     await user.clear(minLongitudeInput);
     fireEvent.blur(minLongitudeInput);
 
+    const maxLatitudeInput = screen.getByLabelText(
+      `${TRANSLATION_PREFIX}.fields.geographicalBoundary.maxLatitude`,
+    );
     await user.type(maxLatitudeInput, '1');
     await user.clear(maxLatitudeInput);
     fireEvent.blur(maxLatitudeInput);
 
+    const maxLongitudeInput = screen.getByLabelText(
+      `${TRANSLATION_PREFIX}.fields.geographicalBoundary.maxLongitude`,
+    );
     await user.type(maxLongitudeInput, '1');
     await user.clear(maxLongitudeInput);
     fireEvent.blur(maxLongitudeInput);
 
+    await user.type(nameInput, 'Test Municipality');
+    await waitFor(() => {
+      expect(saveButton).not.toBeDisabled();
+    });
+
+    fireEvent.click(saveButton);
+
     await waitFor(() => {
       expect(screen.getAllByText('common.required_field').length).toBe(6);
-      expect(
-        screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name`),
-      ).toHaveAccessibleDescription('common.required_field');
-      expect(
-        screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.region`),
-      ).toHaveAccessibleDescription('common.required_field');
-      expect(
-        screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLatitude`),
-      ).toHaveAccessibleDescription('common.required_field');
-      expect(
-        screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLongitude`),
-      ).toHaveAccessibleDescription('common.required_field');
-      expect(
-        screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.geographicalBoundary.maxLatitude`),
-      ).toHaveAccessibleDescription('common.required_field');
-      expect(
-        screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.geographicalBoundary.maxLongitude`),
-      ).toHaveAccessibleDescription('common.required_field');
+      expect(nameInput).toHaveAccessibleDescription('common.required_field');
+      expect(regionInput).toHaveAccessibleDescription('common.required_field');
+      expect(minLatitudeInput).toHaveAccessibleDescription('common.required_field');
+      expect(minLongitudeInput).toHaveAccessibleDescription('common.required_field');
+      expect(maxLatitudeInput).toHaveAccessibleDescription('common.required_field');
+      expect(maxLongitudeInput).toHaveAccessibleDescription('common.required_field');
     });
   }, 10000);
+
   it('should display unique name validation message when name is not unique', async () => {
     (useValidateUnique as jest.Mock).mockReturnValue({
       validator: jest.fn().mockResolvedValue(false), // Simulate non-unique name
@@ -267,16 +261,26 @@ describe('MunicipalitiesForm Component', () => {
     });
   });
 
-  it('should call onCancel when cancel button is clicked', () => {
-    render(
+  it('should call onCancel when cancel button is clicked', async () => {
+    const { baseElement } = render(
       <ApiServiceContext.Provider value={mockApiService}>
         <MunicipalitiesForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />
       </ApiServiceContext.Provider>,
     );
 
     const cancelButton = screen.getByRole('button', { name: 'common.cancel' });
-    fireEvent.click(cancelButton);
-    expect(mockOnCancel).toHaveBeenCalledTimes(1);
+    user.click(cancelButton);
+
+    expect(mockOnCancel).not.toHaveBeenCalled();
+
+    const discardButton = await within(baseElement).findByRole('button', {
+      name: 'common.discard',
+    });
+    user.click(discardButton);
+
+    await waitFor(() => {
+      expect(mockOnCancel).toHaveBeenCalledTimes(1);
+    });
   });
 
   it('should disable save button if no changes in edit context', () => {
@@ -510,7 +514,11 @@ describe('MunicipalitiesForm Component', () => {
     await user.type(minLongitudeInput, '3');
     await user.type(maxLongitudeInput, '4');
 
-    fireEvent.submit(screen.getByTestId('municipality-form'));
+    user.click(screen.getByRole('button', { name: 'common.save' }));
+
+    const dialog = await screen.findByRole('dialog', { name: 'save.saveTitle' });
+    const confirmSaveButton = within(dialog).getByRole('button', { name: 'common.save' });
+    user.click(confirmSaveButton);
 
     await waitFor(() => {
       expect(mockOnSubmit).toHaveBeenCalledWith(
@@ -530,7 +538,7 @@ describe('MunicipalitiesForm Component', () => {
   });
 
   it('should call onSubmit with valid form data', async () => {
-    render(
+    const { baseElement } = render(
       <ApiServiceContext.Provider value={mockApiService}>
         <MunicipalitiesForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />
       </ApiServiceContext.Provider>,
@@ -558,7 +566,18 @@ describe('MunicipalitiesForm Component', () => {
     await user.type(minLongitudeInput, '30');
     await user.type(maxLongitudeInput, '40');
 
-    fireEvent.submit(screen.getByTestId('municipality-form'));
+    user.click(screen.getByRole('button', { name: 'common.save' }));
+
+    expect(mockOnSubmit).not.toHaveBeenCalled();
+
+    const dialog = await within(baseElement).findByRole('dialog', {
+      name: 'save.saveTitle',
+    });
+
+    const confirmSaveButton = within(dialog).getByRole('button', {
+      name: 'common.save',
+    });
+    user.click(confirmSaveButton);
 
     await waitFor(() => {
       expect(mockOnSubmit).toHaveBeenCalledTimes(1);
@@ -834,7 +853,7 @@ describe('MunicipalitiesForm Component', () => {
       );
 
       await user.type(minLatitudeInput, invalidMinLat);
-      await user.type(maxLatitudeInput, validMaxLat); // Ensure max > min for paired validation
+      await user.type(maxLatitudeInput, validMaxLat);
       fireEvent.blur(minLatitudeInput);
 
       await waitFor(() => {
@@ -904,7 +923,7 @@ describe('MunicipalitiesForm Component', () => {
       );
 
       await user.type(minLongitudeInput, invalidMinLong);
-      await user.type(maxLongitudeInput, validMaxLong); // Ensure max > min for paired validation
+      await user.type(maxLongitudeInput, validMaxLong);
       fireEvent.blur(minLongitudeInput);
 
       await waitFor(() => {
@@ -936,7 +955,7 @@ describe('MunicipalitiesForm Component', () => {
     });
 
     it('should allow form submission with valid decimal places', async () => {
-      render(
+      const { baseElement } = render(
         <ApiServiceContext.Provider value={mockApiService}>
           <MunicipalitiesForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />
         </ApiServiceContext.Provider>,
@@ -980,6 +999,24 @@ describe('MunicipalitiesForm Component', () => {
       fireEvent.submit(screen.getByTestId('municipality-form'));
 
       await waitFor(() => {
+        expect(screen.queryByText(commonInvalidErrorKey)).not.toBeInTheDocument();
+        expect(screen.queryByText('common.required_field')).not.toBeInTheDocument();
+        expect(screen.queryByText('common.max_must_be_greater_than_min')).not.toBeInTheDocument();
+      });
+
+      const saveButton = screen.getByRole('button', { name: 'common.save' });
+      await user.click(saveButton);
+
+      const dialog = await within(baseElement).findByRole('dialog', {
+        name: 'save.saveTitle',
+      });
+
+      const confirmSaveButton = within(dialog).getByRole('button', {
+        name: 'common.save',
+      });
+      await user.click(confirmSaveButton);
+
+      await waitFor(() => {
         expect(mockOnSubmit).toHaveBeenCalledTimes(1);
         expect(mockOnSubmit).toHaveBeenCalledWith(
           expect.objectContaining({
@@ -1021,7 +1058,7 @@ describe('MunicipalitiesForm Component', () => {
       await user.type(nameInput, 'Test Municipality');
       await user.type(regionInput, 'Test Region');
       await user.type(minLatitudeInput, invalidMinLat); // Invalid
-      await user.type(maxLatitudeInput, validMaxLat); // Ensure max > min for paired validation
+      await user.type(maxLatitudeInput, validMaxLat);
       await user.type(minLongitudeInput, validMinLong);
       await user.type(maxLongitudeInput, validMaxLong);
 

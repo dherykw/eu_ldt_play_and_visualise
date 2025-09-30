@@ -52,7 +52,7 @@ describe('buildQuery', () => {
   test('should handle like operator with wildcard', () => {
     const filters = [{ field: 'name', op: 'lk', value: 'John' }];
     const result = buildQuery(filters, mockModel as any);
-    expect(result).toEqual({ name: { [Op.like]: '%John%' } });
+    expect(result).toEqual({ name: { [Op.iLike]: '%John%' } });
   });
 
   test('should return original value for unknown type', () => {

@@ -24,6 +24,7 @@ import {
   deleteAssetHandler,
   updateAssetHandler,
 } from '../../../src/utils/assetHelper';
+import { FilterParams } from '../../../src/types/filter.type';
 
 vi.mock('../../../src/utils/assetHelper');
 vi.mock('../../../src/services/asset.service');
@@ -301,7 +302,7 @@ describe('municipalityService', () => {
         mockMunicipalities as any
       );
 
-      const params = [];
+      const params: FilterParams[] = [];
       const result = await listMunicipalities(params);
 
       expect(Municipality.findAll).toHaveBeenCalledWith({
@@ -321,7 +322,7 @@ describe('municipalityService', () => {
       } as any);
 
       const filters = [{ field: 'name', op: 'lk', value: 'Test' }];
-      const expectedWhere = { name: { [Op.like]: '%Test%' } };
+      const expectedWhere = { name: { [Op.iLike]: '%Test%' } };
 
       const findAllSpy = vi
         .spyOn(Municipality, 'findAll')

@@ -1,5 +1,3 @@
-/* eslint-disable jsx-a11y/control-has-associated-label */
-/* eslint-disable react/jsx-props-no-spreading */
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import React from 'react';
 import { SubmitHandler, useForm, useWatch } from 'react-hook-form';
@@ -46,11 +44,25 @@ jest.mock('../../../../../src/pages/Maps/MapsForms/MapsFormGeneral', () => ({
 jest.mock('../../../../../src/pages/Maps/MapsForms/MapsFormToolbar', () => ({
   __esModule: true,
   default: jest.fn(
-    ({ isSidebarOpen, onOpenSidebar }: { isSidebarOpen: boolean; onOpenSidebar: () => void }) => (
+    ({
+      isSidebarOpen,
+      onOpenSidebar,
+      onSave,
+    }: {
+      isSidebarOpen: boolean;
+      onOpenSidebar: () => void;
+      onSave: () => void;
+    }) => (
       <div data-testid="maps-form-toolbar">
         {!isSidebarOpen && (
-          <button type="button" data-testid="open-sidebar-button" onClick={onOpenSidebar} />
+          <button
+            type="button"
+            data-testid="open-sidebar-button"
+            onClick={onOpenSidebar}
+            aria-label="Open sidebar"
+          />
         )}
+        <button type="button" data-testid="mock-save-button" onClick={onSave} aria-label="Save" />
       </div>
     ),
   ),
@@ -85,11 +97,17 @@ jest.mock('../../../../../src/pages/Maps/MapsForms/MapsFormLayout/MapsFormLayout
         {isSidebarOpen && (
           <div data-testid="sidebar">
             {sidebarContent}
-            <button type="button" onClick={onCloseSidebar} data-testid="close-sidebar-button" />
+            <button
+              type="button"
+              onClick={onCloseSidebar}
+              data-testid="close-sidebar-button"
+              aria-label="Close sidebar"
+            />
           </div>
         )}
         <div data-testid="toolbar">{toolbarContent}</div>
         <div data-testid="visualization-container">
+          {/* eslint-disable-next-line react/jsx-props-no-spreading */}
           <VisualizationComponent {...visualizationProps} />
         </div>
       </div>
@@ -135,14 +153,22 @@ describe('MapsForm', () => {
   const originalToolbarMock = ({
     isSidebarOpen,
     onOpenSidebar,
+    onSave,
   }: {
     isSidebarOpen: boolean;
     onOpenSidebar: () => void;
+    onSave: () => void;
   }) => (
     <div data-testid="maps-form-toolbar">
       {!isSidebarOpen && (
-        <button type="button" data-testid="open-sidebar-button" onClick={onOpenSidebar} />
+        <button
+          type="button"
+          data-testid="open-sidebar-button"
+          onClick={onOpenSidebar}
+          aria-label="Open sidebar"
+        />
       )}
+      <button type="button" data-testid="mock-save-button" onClick={onSave} aria-label="Save" />
     </div>
   );
 
@@ -606,11 +632,10 @@ describe('MapsForm', () => {
       municipalities: [],
     };
 
+    const mockHandleSubmit = jest.fn((fn) => () => fn(mockFormData));
     (useForm as jest.Mock).mockReturnValue({
       ...defaultUseFormReturn,
-      handleSubmit: (fn: SubmitHandler<MapsFormData>) => async () => {
-        await fn(mockFormData);
-      },
+      handleSubmit: mockHandleSubmit,
     });
 
     await act(async () => {
@@ -626,7 +651,7 @@ describe('MapsForm', () => {
     });
 
     await act(async () => {
-      fireEvent.submit(screen.getByTestId('maps-form'));
+      fireEvent.click(screen.getByTestId('mock-save-button'));
     });
 
     const { onMapCaptured } = (MapsFormVisualization as unknown as jest.Mock).mock.calls[0][0];
@@ -657,11 +682,11 @@ describe('MapsForm', () => {
       municipalities: [],
     };
 
+    const mockHandleSubmit = jest.fn((fn) => () => fn(mockFormData));
+
     (useForm as jest.Mock).mockReturnValue({
       ...defaultUseFormReturn,
-      handleSubmit: (fn: SubmitHandler<MapsFormData>) => async () => {
-        await fn(mockFormData);
-      },
+      handleSubmit: mockHandleSubmit,
     });
 
     await act(async () => {
@@ -677,7 +702,7 @@ describe('MapsForm', () => {
     });
 
     await act(async () => {
-      fireEvent.submit(screen.getByTestId('maps-form'));
+      fireEvent.click(screen.getByTestId('mock-save-button'));
     });
 
     const { onMapCaptured } = (MapsFormVisualization as unknown as jest.Mock).mock.calls[0][0];

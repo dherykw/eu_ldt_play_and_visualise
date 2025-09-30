@@ -4,8 +4,9 @@ import {
   IGetAPIAuthInfo,
   IGetDataFromAPI,
   IGetDataFromDB,
+  ICsrfHandshake,
 } from '../../../src/services/dataLayerData.service';
-import { SecurityType } from '../../../src/types/dataSource.types';
+import { SecurityType, SourceType } from '../../../src/types/dataSource.types';
 import { DataLayerDataType } from '../../../src/types/dataLayer.types';
 import { SPECIFIC_TYPES } from '../../../src/utils/apiResponseAnalyzer/types';
 
@@ -40,7 +41,10 @@ describe('fetchDataLayerData', () => {
   const mockGetDataFromDB: Mock<IGetDataFromDB> = vi.fn();
   const mockGetAPIAuthInfo: Mock<IGetAPIAuthInfo> = vi.fn();
   const mockGetDataFromAPI: Mock<IGetDataFromAPI> = vi.fn();
+  const mockGetCsrfHandshake: Mock<ICsrfHandshake> = vi.fn();
   const fixedTimestamp = new Date(2000, 1, 1, 1, 1, 1).getTime();
+  const mockAccessToken = Date.now();
+  const mockCsrfToken = `mock-csrf-token-${Date.now()}`;
 
   beforeEach(() => {
     vi.clearAllMocks();
@@ -48,6 +52,12 @@ describe('fetchDataLayerData', () => {
     mockGetDataFromDB.mockClear();
     mockGetAPIAuthInfo.mockClear();
     mockGetDataFromAPI.mockClear();
+    mockGetCsrfHandshake.mockClear();
+    mockGetCsrfHandshake.mockResolvedValue({
+      csrfToken: mockCsrfToken,
+      ucsCookie: 'mockUcsCookie',
+      errors: [],
+    });
   });
 
   it('should successfully fetch data layer data with all dependencies', async () => {
@@ -70,7 +80,7 @@ describe('fetchDataLayerData', () => {
       error: null,
     });
     mockGetAPIAuthInfo.mockResolvedValue({
-      headers: { Authorization: `Bearer token-${fixedTimestamp}` },
+      headers: { Authorization: `Bearer token-${mockAccessToken}` },
       errors: [],
     });
     mockGetDataFromAPI.mockResolvedValue({
@@ -97,6 +107,7 @@ describe('fetchDataLayerData', () => {
         getDataFromDB: mockGetDataFromDB,
         getAPIAuthInfo: mockGetAPIAuthInfo,
         getDataFromAPI: mockGetDataFromAPI,
+        getCsrfHandshake: mockGetCsrfHandshake,
       },
       DataLayerDataType.GEO
     );
@@ -108,7 +119,7 @@ describe('fetchDataLayerData', () => {
     );
     expect(mockGetDataFromAPI).toHaveBeenCalledWith(
       mockDataLayer.datasource.SourceConfiguration.url,
-      { Authorization: `Bearer token-${fixedTimestamp}` }
+      { Authorization: `Bearer token-${mockAccessToken}` }
     );
     expect(result.data).toEqual({
       type: 'FeatureCollection',
@@ -172,6 +183,7 @@ describe('fetchDataLayerData', () => {
         getDataFromDB: mockGetDataFromDB,
         getAPIAuthInfo: mockGetAPIAuthInfo,
         getDataFromAPI: mockGetDataFromAPI,
+        getCsrfHandshake: mockGetCsrfHandshake,
       },
       DataLayerDataType.GEO
     );
@@ -222,7 +234,7 @@ describe('fetchDataLayerData', () => {
       error: null,
     });
     mockGetAPIAuthInfo.mockResolvedValue({
-      headers: { Authorization: `Bearer oauth2-token-${fixedTimestamp}` },
+      headers: { Authorization: `Bearer oauth2-token-${mockAccessToken}` },
       errors: [],
     });
     mockGetDataFromAPI.mockResolvedValue({
@@ -249,6 +261,7 @@ describe('fetchDataLayerData', () => {
         getDataFromDB: mockGetDataFromDB,
         getAPIAuthInfo: mockGetAPIAuthInfo,
         getDataFromAPI: mockGetDataFromAPI,
+        getCsrfHandshake: mockGetCsrfHandshake,
       },
       DataLayerDataType.GEO
     );
@@ -260,7 +273,7 @@ describe('fetchDataLayerData', () => {
     );
     expect(mockGetDataFromAPI).toHaveBeenCalledWith(
       mockDataLayer.datasource.SourceConfiguration.url,
-      { Authorization: `Bearer oauth2-token-${fixedTimestamp}` }
+      { Authorization: `Bearer oauth2-token-${mockAccessToken}` }
     );
     expect(result.data).toEqual({
       type: 'FeatureCollection',
@@ -299,7 +312,7 @@ describe('fetchDataLayerData', () => {
       error: null,
     });
     mockGetAPIAuthInfo.mockResolvedValue({
-      headers: { Authorization: `Bearer token-${fixedTimestamp}` },
+      headers: { Authorization: `Bearer token-${mockAccessToken}` },
       errors: [],
     });
     mockGetDataFromAPI.mockResolvedValue({
@@ -326,6 +339,7 @@ describe('fetchDataLayerData', () => {
         getDataFromDB: mockGetDataFromDB,
         getAPIAuthInfo: mockGetAPIAuthInfo,
         getDataFromAPI: mockGetDataFromAPI,
+        getCsrfHandshake: mockGetCsrfHandshake,
       },
       DataLayerDataType.GEO
     );
@@ -339,7 +353,7 @@ describe('fetchDataLayerData', () => {
       mockDataLayer.datasource.SourceConfiguration.url,
       {
         'x-source-header': 'source-value',
-        Authorization: `Bearer token-${fixedTimestamp}`,
+        Authorization: `Bearer token-${mockAccessToken}`,
       }
     );
     expect(result.data).toEqual({
@@ -376,7 +390,7 @@ describe('fetchDataLayerData', () => {
       error: null,
     });
     mockGetAPIAuthInfo.mockResolvedValue({
-      headers: { Authorization: `Bearer token-${fixedTimestamp}` },
+      headers: { Authorization: `Bearer token-${mockAccessToken}` },
       errors: [],
     });
     mockGetDataFromAPI.mockResolvedValue({
@@ -392,6 +406,7 @@ describe('fetchDataLayerData', () => {
         getDataFromDB: mockGetDataFromDB,
         getAPIAuthInfo: mockGetAPIAuthInfo,
         getDataFromAPI: mockGetDataFromAPI,
+        getCsrfHandshake: mockGetCsrfHandshake,
       },
       DataLayerDataType.GEO
     );
@@ -403,7 +418,7 @@ describe('fetchDataLayerData', () => {
     );
     expect(mockGetDataFromAPI).toHaveBeenCalledWith(
       mockDataLayer.datasource.SourceConfiguration.url,
-      { Authorization: `Bearer token-${fixedTimestamp}` }
+      { Authorization: `Bearer token-${mockAccessToken}` }
     );
     expect(result.data).toBeNull();
     expect(result.properties).toEqual([]);
@@ -424,6 +439,7 @@ describe('fetchDataLayerData', () => {
         getDataFromDB: mockGetDataFromDB,
         getAPIAuthInfo: mockGetAPIAuthInfo,
         getDataFromAPI: mockGetDataFromAPI,
+        getCsrfHandshake: mockGetCsrfHandshake,
       },
       DataLayerDataType.GEO
     );
@@ -455,6 +471,7 @@ describe('fetchDataLayerData', () => {
         getDataFromDB: mockGetDataFromDB,
         getAPIAuthInfo: mockGetAPIAuthInfo,
         getDataFromAPI: mockGetDataFromAPI,
+        getCsrfHandshake: mockGetCsrfHandshake,
       },
       DataLayerDataType.GEO
     );
@@ -484,6 +501,17 @@ describe('fetchDataLayerData', () => {
       },
     };
 
+    const mockFeatureCollection = {
+      type: 'FeatureCollection',
+      features: [
+        {
+          type: 'Feature',
+          properties: { name: 'Feature1' },
+          geometry: { type: 'Point', coordinates: [0, 1] },
+        },
+      ],
+    };
+
     mockGetDataFromDB.mockResolvedValue({
       dataLayer: mockDataLayer as any,
       error: null,
@@ -494,7 +522,7 @@ describe('fetchDataLayerData', () => {
     });
     mockGetDataFromAPI.mockResolvedValue({
       body: new TextEncoder().encode(
-        JSON.stringify({ type: 'FeatureCollection', features: [] })
+        JSON.stringify({ ...mockFeatureCollection, features: [] })
       ).buffer,
       headers: { 'content-type': 'application/json' },
       errors: [],
@@ -507,6 +535,7 @@ describe('fetchDataLayerData', () => {
         getDataFromDB: mockGetDataFromDB,
         getAPIAuthInfo: mockGetAPIAuthInfo,
         getDataFromAPI: mockGetDataFromAPI,
+        getCsrfHandshake: mockGetCsrfHandshake,
       },
       DataLayerDataType.GEO
     );
@@ -541,7 +570,7 @@ describe('fetchDataLayerData', () => {
       error: null,
     });
     mockGetAPIAuthInfo.mockResolvedValue({
-      headers: { Authorization: `Bearer token-${fixedTimestamp}` },
+      headers: { Authorization: `Bearer token-${mockAccessToken}` },
       errors: [],
     });
     mockGetDataFromAPI.mockResolvedValue({
@@ -557,6 +586,7 @@ describe('fetchDataLayerData', () => {
         getDataFromDB: mockGetDataFromDB,
         getAPIAuthInfo: mockGetAPIAuthInfo,
         getDataFromAPI: mockGetDataFromAPI,
+        getCsrfHandshake: mockGetCsrfHandshake,
       },
       DataLayerDataType.GEO
     );
@@ -568,7 +598,7 @@ describe('fetchDataLayerData', () => {
     );
     expect(mockGetDataFromAPI).toHaveBeenCalledWith(
       mockDataLayer.datasource.SourceConfiguration.url,
-      { Authorization: `Bearer token-${fixedTimestamp}` }
+      { Authorization: `Bearer token-${mockAccessToken}` }
     );
     expect(result.data).toEqual(null);
     expect(result.properties).toEqual([]);
@@ -587,6 +617,7 @@ describe('fetchDataLayerData', () => {
         getDataFromDB: mockGetDataFromDB,
         getAPIAuthInfo: mockGetAPIAuthInfo,
         getDataFromAPI: mockGetDataFromAPI,
+        getCsrfHandshake: mockGetCsrfHandshake,
       },
       DataLayerDataType.GEO
     );
@@ -622,7 +653,7 @@ describe('fetchDataLayerData', () => {
       error: null,
     });
     mockGetAPIAuthInfo.mockResolvedValue({
-      headers: { Authorization: `Bearer token-${fixedTimestamp}` },
+      headers: { Authorization: `Bearer token-${mockAccessToken}` },
       errors: [],
     });
     mockGetDataFromAPI.mockResolvedValue({
@@ -638,6 +669,7 @@ describe('fetchDataLayerData', () => {
         getDataFromDB: mockGetDataFromDB,
         getAPIAuthInfo: mockGetAPIAuthInfo,
         getDataFromAPI: mockGetDataFromAPI,
+        getCsrfHandshake: mockGetCsrfHandshake,
       },
       DataLayerDataType.GEO
     );
@@ -669,7 +701,7 @@ describe('fetchDataLayerData', () => {
       error: null,
     });
     mockGetAPIAuthInfo.mockResolvedValue({
-      headers: { Authorization: `Bearer token-${fixedTimestamp}` },
+      headers: { Authorization: `Bearer token-${mockAccessToken}` },
       errors: [],
     });
     mockGetDataFromAPI.mockResolvedValue({
@@ -696,6 +728,7 @@ describe('fetchDataLayerData', () => {
         getDataFromDB: mockGetDataFromDB,
         getAPIAuthInfo: mockGetAPIAuthInfo,
         getDataFromAPI: mockGetDataFromAPI,
+        getCsrfHandshake: mockGetCsrfHandshake,
       }
       // No type argument provided, should default to 'geo'
     );
@@ -735,7 +768,7 @@ describe('fetchDataLayerData', () => {
       error: null,
     });
     mockGetAPIAuthInfo.mockResolvedValue({
-      headers: { Authorization: `Bearer token-${fixedTimestamp}` },
+      headers: { Authorization: `Bearer token-${mockAccessToken}` },
       errors: [],
     });
     mockGetDataFromAPI.mockResolvedValue({
@@ -757,6 +790,7 @@ describe('fetchDataLayerData', () => {
         getDataFromDB: mockGetDataFromDB,
         getAPIAuthInfo: mockGetAPIAuthInfo,
         getDataFromAPI: mockGetDataFromAPI,
+        getCsrfHandshake: mockGetCsrfHandshake,
       },
       DataLayerDataType.BASE
     );
@@ -769,5 +803,184 @@ describe('fetchDataLayerData', () => {
     });
     expect(baseResult.properties).toEqual([]);
     expect(baseResult.errors).toEqual([]);
+  });
+
+  it('should successfully fetch data layer data with EU_LDT_USE_CASES_SCENARIOS and successful CSRF handshake', async () => {
+    const dataLayerId = 'test-layer-id-ucs-csrf-success';
+    const mockDataLayer = {
+      id: dataLayerId,
+      name: 'Test DataLayer UCS CSRF Success',
+      datasource: {
+        id: 'ds-id-ucs-csrf-success',
+        name: 'Test DS UCS CSRF Success',
+        SourceConfiguration: {
+          url: 'https://test.com/api/v1/experiment-executions/874e725b-236e-4159-888c-c7b41f68ed53',
+          source_type_id: SourceType.EU_LDT_USE_CASES_SCENARIOS,
+        },
+        SecurityConfiguration: {
+          security_type_id: SecurityType.EU_LDT_IDENTITY_MANAGEMENT,
+        },
+      },
+    };
+
+    mockGetDataFromDB.mockResolvedValue({
+      dataLayer: mockDataLayer as any,
+      error: null,
+    });
+    mockGetAPIAuthInfo.mockResolvedValue({
+      headers: { Authorization: `Bearer token-${mockAccessToken}` },
+      errors: [],
+    });
+
+    mockGetDataFromAPI.mockResolvedValueOnce({
+      body: new TextEncoder().encode(
+        JSON.stringify({ message: 'CSRF token granted' })
+      ).buffer,
+      headers: { 'x-csrf-token': mockCsrfToken },
+      errors: [],
+    });
+
+    const testUCSData = {
+      type: 'FeatureCollection',
+      features: [
+        {
+          type: 'Feature',
+          properties: { name: 'FeatureUCS' },
+          geometry: { type: 'Point', coordinates: [0, 0] },
+        },
+      ],
+    };
+
+    const testUCSBody = {
+      inferenceResponse: {
+        id: 'req-20250925-223000',
+        model_name: 'my-geo-model',
+        outputs: [
+          {
+            name: 'predictions',
+            datatype: 'BYTES',
+            shape: [1],
+            data: [JSON.stringify(testUCSData)],
+            parameters: {
+              content_type: 'application/geo+json; charset=utf-8',
+            },
+          },
+        ],
+      },
+    };
+
+    mockGetDataFromAPI.mockResolvedValueOnce({
+      body: new TextEncoder().encode(JSON.stringify(testUCSBody)).buffer,
+      headers: { 'content-type': 'application/json' },
+      errors: [],
+    });
+
+    mockGetCsrfHandshake.mockImplementation(
+      // eslint-disable-next-line no-unused-vars
+      async (url, getDataFromAPIFn, cookieHeader) => {
+        const response = await getDataFromAPIFn(url, {});
+        const token = response.headers['x-csrf-token'];
+        return {
+          csrfToken: token || null,
+          ucsCookie: 'mockUcsCookie',
+          errors: [],
+        };
+      }
+    );
+
+    const result = await fetchDataLayerData(
+      dataLayerId,
+      'test_cookie_string',
+      {
+        getDataFromDB: mockGetDataFromDB,
+        getAPIAuthInfo: mockGetAPIAuthInfo,
+        getDataFromAPI: mockGetDataFromAPI,
+        getCsrfHandshake: mockGetCsrfHandshake,
+      },
+      DataLayerDataType.GEO
+    );
+
+    expect(mockGetCsrfHandshake).toHaveBeenCalled();
+    expect(mockGetDataFromAPI).toHaveBeenCalledTimes(2);
+
+    expect(mockGetDataFromAPI).toHaveBeenNthCalledWith(
+      2,
+      mockDataLayer.datasource.SourceConfiguration.url,
+      {
+        Authorization: `Bearer token-${mockAccessToken}`,
+        Cookie: 'mockUcsCookie',
+        'X-CSRF-Token': mockCsrfToken,
+      }
+    );
+
+    expect(result.data).toEqual(testUCSData);
+    expect(result.properties).toEqual(['name']);
+    expect(result.errors).toEqual([]);
+  });
+
+  it('should return an error if CSRF handshake fails for EU_LDT_USE_CASES_SCENARIOS', async () => {
+    const dataLayerId = 'test-layer-id-ucs-csrf-fail';
+    const mockDataLayer = {
+      id: dataLayerId,
+      name: 'Test DataLayer UCS CSRF Fail',
+      datasource: {
+        id: 'ds-id-ucs-csrf-fail',
+        name: 'Test DS UCS CSRF Fail',
+        SourceConfiguration: {
+          url: 'http://api.example.com/ucs-data-fail',
+          source_type_id: SourceType.EU_LDT_USE_CASES_SCENARIOS,
+        },
+        SecurityConfiguration: {
+          security_type_id: SecurityType.EU_LDT_IDENTITY_MANAGEMENT,
+        },
+      },
+    };
+
+    mockGetDataFromDB.mockResolvedValue({
+      dataLayer: mockDataLayer as any,
+      error: null,
+    });
+    mockGetAPIAuthInfo.mockResolvedValue({
+      headers: { Authorization: `Bearer token-${mockAccessToken}` },
+      errors: [],
+    });
+    mockGetCsrfHandshake.mockResolvedValue({
+      csrfToken: null,
+      ucsCookie: null,
+      errors: ['CSRF handshake failed'],
+    });
+
+    const result = await fetchDataLayerData(
+      dataLayerId,
+      'test_cookie_string',
+      {
+        getDataFromDB: mockGetDataFromDB,
+        getAPIAuthInfo: mockGetAPIAuthInfo,
+        getDataFromAPI: mockGetDataFromAPI,
+        getCsrfHandshake: mockGetCsrfHandshake,
+      },
+      DataLayerDataType.GEO
+    );
+
+    expect(mockGetDataFromDB).toHaveBeenCalledWith(dataLayerId);
+    expect(mockGetAPIAuthInfo).toHaveBeenCalledWith(
+      mockDataLayer.datasource.SecurityConfiguration,
+      'test_cookie_string'
+    );
+    expect(mockGetCsrfHandshake).toHaveBeenCalledWith(
+      mockDataLayer.datasource.SourceConfiguration.url,
+      mockGetDataFromAPI,
+      'test_cookie_string'
+    );
+    expect(mockGetDataFromAPI).not.toHaveBeenCalledWith(
+      mockDataLayer.datasource.SourceConfiguration.url,
+      expect.any(Object)
+    ); // Should not call getDataFromAPI if CSRF fails
+    expect(result.data).toBeNull();
+    expect(result.properties).toEqual([]);
+    expect(result.errors).toEqual([
+      'CSRF handshake failed',
+      'CSRF token or Cookie are null after handshake',
+    ]);
   });
 });

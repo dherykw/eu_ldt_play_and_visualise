@@ -338,6 +338,16 @@
       "confirm": "Yes, Delete"
     }
   },
+  "save": {
+    "saveTitle": "Save",
+    "saveBody1": "Do you want to save?",
+    "saveBody2": "Your updates will be applied immediately."
+  },
+  "cancel":{
+    "cancelTitle": "Discard",
+    "cancelBody1": "Are you sure you want to discard them?",
+    "cancelBody2": "This action cannot be undone."
+  },
   "common": {
     "search": "Search",
     "cancel": "Cancel",
@@ -366,7 +376,10 @@
     "delete": "Delete",
     "key": "Key",
     "value": "Value",
-    "ok": "Ok"
+    "ok": "Ok",
+    "discard": "Discard",
+    "keep_editing": "Keep editing",
+    "rowsPerPage": "Rows per page"
   },
   "errorBoundary": {
     "title": "Oops! Something went wrong.",

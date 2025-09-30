@@ -50,6 +50,7 @@ function DataLayersForm({
     handleSubmit,
     reset,
     watch,
+    trigger,
     formState: { isSubmitting, dirtyFields },
   } = useForm<DataLayersFormData>({
     mode: 'onBlur',
@@ -88,7 +89,7 @@ function DataLayersForm({
   }, [initialData, reset]);
 
   const actualIsSubmitting: boolean = isSubmitting || isLoading;
-  const isDisabledByEditState: boolean = isEditContext && !Object.keys(dirtyFields).length;
+  const isDisabledByEditState: boolean = !Object.keys(dirtyFields).length;
   const isSubmitDisabled: boolean = actualIsSubmitting || isDisabledByEditState || isValidating;
 
   const handleActualSubmit: SubmitHandler<DataLayersFormData> = (data) => {
@@ -99,8 +100,13 @@ function DataLayersForm({
     handleActualSubmit(data);
   };
 
+  const handleValidateBeforeSave = async (): Promise<boolean> => {
+    const isValid = await trigger();
+    return isValid;
+  };
+
   return (
-    <Box component="form" onSubmit={handleSubmit(handleFormSubmit)} data-testid="data-layer-form">
+    <Box component="form" data-testid="data-layer-form">
       <Accordion className="accordion-style" defaultExpanded>
         <AccordionSummary expandIcon={<ExpandMoreIcon />}>
           <Typography>{t(`${TRANSLATION_PREFIX}.sections.dataLayerInformation`)}</Typography>
@@ -167,7 +173,7 @@ function DataLayersForm({
         <AccordionSummary expandIcon={<ExpandMoreIcon />}>
           <Typography>{t(`${TRANSLATION_PREFIX}.sections.dataSourceInformation`)}</Typography>
         </AccordionSummary>
-        <Box sx={{ maxWidth: '402px', paddingLeft: '16px' }}>
+        <Box sx={{ maxWidth: '402px', paddingLeft: '16px', paddingBottom: '16px' }}>
           <PVDataSelect
             name="dataSource"
             control={control as Control<DataLayersFormData>}
@@ -216,7 +222,7 @@ function DataLayersForm({
               }}
             />
           </Box>
-          <Box sx={{ flex: '1 1 48%', maxWidth: '402px' }}>
+          <Box sx={{ flex: '1 1 48%', maxWidth: '402px', paddingBottom: '16px' }}>
             <PVDataSelect
               name="scope.municipality"
               control={control as Control<DataLayersFormData>}
@@ -245,8 +251,10 @@ function DataLayersForm({
 
       <FormButtons
         onCancel={onCancel}
+        onSave={handleSubmit(handleFormSubmit)}
         isLoading={actualIsSubmitting}
         isSubmitDisabled={isSubmitDisabled}
+        onValidate={handleValidateBeforeSave}
       />
     </Box>
   );

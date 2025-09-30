@@ -2,16 +2,16 @@ import { Box, Button } from '@mui/material';
 import React from 'react';
 import { Control, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
+import PVColor from '../../../../components/Forms/PVColor';
 import PVSelect from '../../../../components/Forms/PVSelect';
+import PVSwitch from '../../../../components/Forms/PVSwitch';
 import PVTextField from '../../../../components/Forms/PVTextField';
+import { MapStyleInfo } from '../../../../components/Maps/maps.interfaces';
 import PVDataSelect from '../../../../components/PVDataSelect/PVDataSelect';
 import { MAX_LENGTH_FIELDS } from '../../../../config/config.const';
 import { IFilter, IFilterOperator } from '../../../../config/interfaces';
 import { LayerFormData } from '../../../../models/maps.model';
 import { LAYER_TYPES, LAYER_TYPES_WITH_TEXT_FIELD } from '../../../../utils/mapUtils';
-import { MapStyleInfo } from '../../../../components/Maps/maps.interfaces';
-import PVSwitch from '../../../../components/Forms/PVSwitch';
-import PVColor from '../../../../components/Forms/PVColor';
 
 export interface MapsFormLayerProps {
   readonly onCancel: () => void;
@@ -45,173 +45,186 @@ function MapsFormLayer({
 
   return (
     <Box
-      sx={{ display: 'flex', height: '100%', width: '100%', minWidth: 0, gap: 3 }}
+      sx={{
+        display: 'flex',
+        flexDirection: 'column',
+        height: '100%',
+        width: '100%',
+        minWidth: 0,
+        padding: '8px',
+        gap: 3,
+      }}
       data-testid="maps-form-layer"
     >
-      <Box
-        sx={{
-          maxWidth: '402px',
-          paddingLeft: '16px',
-          display: 'flex',
-          flexDirection: 'column',
-          gap: 2,
-        }}
-      >
-        <Box sx={{ flex: '1 1 48%', maxWidth: '402px' }}>
+      <Box sx={{ flex: '1 1 48%', maxWidth: '402px' }}>
+        <PVTextField
+          name="configuration.name"
+          control={control}
+          label={t(`${TRANSLATION_PREFIX}.fields.name`)}
+          rules={{
+            required: t('common.required_field'),
+            maxLength: {
+              value: MAX_LENGTH_FIELDS.MEDIUM,
+              message: t('common.max_length_field', { value: MAX_LENGTH_FIELDS.MEDIUM }),
+            },
+            validate: validateName,
+          }}
+          muiProps={{
+            InputProps: {
+              className: 'input-style',
+              inputProps: { maxLength: MAX_LENGTH_FIELDS.MEDIUM + 1 },
+            },
+          }}
+        />
+      </Box>
+      <Box sx={{ flex: '1 1 48%', maxWidth: '402px' }}>
+        <PVDataSelect
+          name="id"
+          control={control}
+          label={t(`${TRANSLATION_PREFIX}.fields.dataLayers`)}
+          DOMAIN="dataLayers"
+          width="100%"
+          placeholder={t(`${TRANSLATION_PREFIX}.placeholders.dataLayers`)}
+          rules={{
+            required: t('common.required_field'),
+            validate: async (value, fv) => validateKey(value, fv.configuration.type, null),
+          }}
+          multiple={false}
+          noDataMessage={t('domains.maps.noAdditionalDataLayers')}
+          filters={[{ field: 'type', op: IFilterOperator.NE, value: 'BASE' } as IFilter]}
+        />
+      </Box>
+      <Box sx={{ flex: '1 1 48%', maxWidth: '402px' }}>
+        <PVSelect
+          name="configuration.type"
+          control={control}
+          label={t(`${TRANSLATION_PREFIX}.fields.type`)}
+          options={LAYER_TYPES.map((type) => ({
+            label: t(`${TRANSLATION_PREFIX}.layers.types.${type}`),
+            value: type,
+          }))}
+          rules={{
+            required: t('common.required_field'),
+            validate: async (value, fv) => validateKey(fv.id, value, null),
+          }}
+          textFieldProps={{
+            fullWidth: true,
+            InputProps: { className: 'input-style' },
+            placeholder: t(`${TRANSLATION_PREFIX}.placeholders.type`),
+          }}
+        />
+      </Box>
+      {LAYER_TYPES_WITH_TEXT_FIELD.includes(watchedLayerType) && (
+        <Box sx={{ flex: '1 1 48%', maxWidth: '402px', gap: 2 }}>
           <PVTextField
-            name="configuration.name"
+            name="configuration.propField"
             control={control}
-            label={t(`${TRANSLATION_PREFIX}.fields.name`)}
+            label={t(`${TRANSLATION_PREFIX}.fields.propField`)}
             rules={{
               required: t('common.required_field'),
               maxLength: {
                 value: MAX_LENGTH_FIELDS.MEDIUM,
                 message: t('common.max_length_field', { value: MAX_LENGTH_FIELDS.MEDIUM }),
               },
-              validate: validateName,
             }}
             muiProps={{
               InputProps: {
                 className: 'input-style',
                 inputProps: { maxLength: MAX_LENGTH_FIELDS.MEDIUM + 1 },
+                sx: { marginBottom: '16px' },
               },
             }}
           />
-        </Box>
-        <Box sx={{ flex: '1 1 48%', maxWidth: '402px' }}>
-          <PVDataSelect
-            name="id"
-            control={control}
-            label={t(`${TRANSLATION_PREFIX}.fields.dataLayers`)}
-            DOMAIN="dataLayers"
-            width="100%"
-            placeholder={t(`${TRANSLATION_PREFIX}.placeholders.dataLayers`)}
-            rules={{
-              required: t('common.required_field'),
-              validate: async (value, fv) => validateKey(value, fv.configuration.type, null),
-            }}
-            multiple={false}
-            noDataMessage={t('domains.maps.noAdditionalDataLayers')}
-            filters={[{ field: 'type', op: IFilterOperator.NE, value: 'BASE' } as IFilter]}
-          />
-        </Box>
-        <Box sx={{ flex: '1 1 48%', maxWidth: '402px' }}>
           <PVSelect
-            name="configuration.type"
+            name="configuration.mapFonts"
             control={control}
-            label={t(`${TRANSLATION_PREFIX}.fields.type`)}
-            options={LAYER_TYPES.map((type) => ({
-              label: t(`${TRANSLATION_PREFIX}.layers.types.${type}`),
-              value: type,
-            }))}
+            label={t(`${TRANSLATION_PREFIX}.fields.mapFonts`)}
+            options={mapStyleInfo.fonts.map((font) => ({ label: font, value: font }))}
             rules={{
               required: t('common.required_field'),
-              validate: async (value, fv) => validateKey(fv.id, value, null),
             }}
             textFieldProps={{
               fullWidth: true,
               InputProps: { className: 'input-style' },
-              placeholder: t(`${TRANSLATION_PREFIX}.placeholders.type`),
+              placeholder: t(`${TRANSLATION_PREFIX}.placeholders.mapFonts`),
             }}
           />
         </Box>
-        {LAYER_TYPES_WITH_TEXT_FIELD.includes(watchedLayerType) && (
-          <Box sx={{ flex: '1 1 48%', maxWidth: '402px', gap: 2 }}>
-            <PVTextField
-              name="configuration.propField"
-              control={control}
-              label={t(`${TRANSLATION_PREFIX}.fields.propField`)}
-              rules={{
-                required: t('common.required_field'),
-                maxLength: {
-                  value: MAX_LENGTH_FIELDS.MEDIUM,
-                  message: t('common.max_length_field', { value: MAX_LENGTH_FIELDS.MEDIUM }),
-                },
-              }}
-              muiProps={{
-                InputProps: {
-                  className: 'input-style',
-                  inputProps: { maxLength: MAX_LENGTH_FIELDS.MEDIUM + 1 },
-                  sx: { marginBottom: '16px' },
-                },
-              }}
-            />
-            <PVSelect
-              name="configuration.mapFonts"
-              control={control}
-              label={t(`${TRANSLATION_PREFIX}.fields.mapFonts`)}
-              options={mapStyleInfo.fonts.map((font) => ({ label: font, value: font }))}
-              rules={{
-                required: t('common.required_field'),
-              }}
-              textFieldProps={{
-                fullWidth: true,
-                InputProps: { className: 'input-style' },
-                placeholder: t(`${TRANSLATION_PREFIX}.placeholders.mapFonts`),
-              }}
-            />
-          </Box>
-        )}
-        <Box sx={{ flex: '1 1 48%', maxWidth: '402px' }}>
-          <PVColor
-            name="configuration.color"
-            defVal="#000000ff"
-            control={control}
-            label={t(`${TRANSLATION_PREFIX}.fields.color`)}
-            rules={{
-              required: t('common.required_field'),
-            }}
-            muiProps={{
-              InputProps: { className: 'input-style pv-color-root' },
-            }}
-          />
-        </Box>
+      )}
+      <Box sx={{ flex: '1 1 48%', maxWidth: '402px' }}>
+        <PVColor
+          name="configuration.color"
+          defVal="#000000ff"
+          control={control}
+          label={t(`${TRANSLATION_PREFIX}.fields.color`)}
+          rules={{
+            required: t('common.required_field'),
+          }}
+          muiProps={{
+            InputProps: { className: 'input-style pv-color-root' },
+          }}
+        />
+      </Box>
 
-        <Box sx={{ flex: '1 1 48%', maxWidth: '402px' }}>
-          <PVTextField
-            name="configuration.opacity"
-            control={control}
-            label={t(`${TRANSLATION_PREFIX}.fields.opacity`)}
-            type="number"
-            defVal={100}
-            rules={{
-              required: t('common.required_field'),
-              min: { value: 0, message: t('common.invalid') },
-              max: { value: 100, message: t('common.invalid') },
-            }}
-            muiProps={{
-              InputProps: { className: 'input-style' },
-            }}
-          />
-        </Box>
-        <Box sx={{ flex: '1 1 48%', maxWidth: '402px' }}>
-          <PVSwitch
-            name="configuration.interactive"
-            control={control}
-            label={t(`${TRANSLATION_PREFIX}.fields.interactive`)}
-            defVal={false}
-          />
-        </Box>
-        <Box sx={{ flex: '1 1 48%', maxWidth: '402px', gap: '2' }}>
-          <Button
-            variant="contained"
-            color="primary"
-            size="small"
-            onClick={onSubmit}
-            sx={{ textTransform: 'none', m: 2 }}
-          >
-            {t('common.ok')}
-          </Button>
-          <Button
-            variant="outlined"
-            color="secondary"
-            onClick={onCancel}
-            size="small"
-            sx={{ textTransform: 'none' }}
-          >
-            {t('common.cancel')}
-          </Button>
-        </Box>
+      <Box sx={{ flex: '1 1 48%', maxWidth: '402px' }}>
+        <PVTextField
+          name="configuration.opacity"
+          control={control}
+          label={t(`${TRANSLATION_PREFIX}.fields.opacity`)}
+          type="number"
+          defVal={100}
+          rules={{
+            required: t('common.required_field'),
+            min: { value: 0, message: t('common.invalid') },
+            max: { value: 100, message: t('common.invalid') },
+          }}
+          muiProps={{
+            InputProps: { className: 'input-style' },
+          }}
+        />
+      </Box>
+      <Box
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          maxWidth: '402px',
+        }}
+      >
+        <PVSwitch
+          name="configuration.interactive"
+          control={control}
+          label={t(`${TRANSLATION_PREFIX}.fields.interactive`)}
+          defVal={false}
+        />
+      </Box>
+      <Box
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          maxWidth: '402px',
+          gap: '2',
+        }}
+      >
+        <Button
+          variant="contained"
+          color="primary"
+          size="small"
+          onClick={onSubmit}
+          sx={{ textTransform: 'none', m: 2 }}
+        >
+          {t('common.ok')}
+        </Button>
+        <Button
+          variant="outlined"
+          color="secondary"
+          onClick={onCancel}
+          size="small"
+          sx={{ textTransform: 'none' }}
+        >
+          {t('common.cancel')}
+        </Button>
       </Box>
     </Box>
   );

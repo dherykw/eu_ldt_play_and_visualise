@@ -7,7 +7,9 @@ import {
   IGetDataFromDB,
   IGetAPIAuthInfo,
   IGetDataFromAPI,
+  ICsrfHandshake,
   DataLayerWithAssociations,
+  getCsrfHandshake,
 } from './dataLayerData.service.js';
 
 export interface Streamer {
@@ -75,7 +77,8 @@ async function handleSingleEventSSE(
     getDataFromDB: IGetDataFromDB;
     getAPIAuthInfo: IGetAPIAuthInfo;
     getDataFromAPI: IGetDataFromAPI;
-  } = { getDataFromDB, getAPIAuthInfo, getDataFromAPI }
+    getCsrfHandshake: ICsrfHandshake;
+  } = { getDataFromDB, getAPIAuthInfo, getDataFromAPI, getCsrfHandshake }
 ): Promise<void> {
   const allErrors: string[] = [];
 
@@ -111,7 +114,8 @@ async function handleScheduledSSE(
   dependencies: {
     getAPIAuthInfo: IGetAPIAuthInfo;
     getDataFromAPI: IGetDataFromAPI;
-  } = { getAPIAuthInfo, getDataFromAPI }
+    getCsrfHandshake: ICsrfHandshake;
+  } = { getAPIAuthInfo, getDataFromAPI, getCsrfHandshake }
 ): Promise<void> {
   streamer.write(
     sseFormat({ errors: ['Scheduled SSE is not yet implemented.'] }, 'error')
@@ -133,7 +137,8 @@ async function handleScenarioSSE(
   dependencies: {
     getAPIAuthInfo: IGetAPIAuthInfo;
     getDataFromAPI: IGetDataFromAPI;
-  } = { getAPIAuthInfo, getDataFromAPI }
+    getCsrfHandshake: ICsrfHandshake;
+  } = { getAPIAuthInfo, getDataFromAPI, getCsrfHandshake }
 ): Promise<void> {
   streamer.write(
     sseFormat({ errors: ['Scenario SSE is not yet implemented.'] }, 'error')
@@ -153,7 +158,8 @@ async function handleRealTimeSSE(
   dependencies: {
     getAPIAuthInfo: IGetAPIAuthInfo;
     getDataFromAPI: IGetDataFromAPI;
-  } = { getAPIAuthInfo, getDataFromAPI }
+    getCsrfHandshake: ICsrfHandshake;
+  } = { getAPIAuthInfo, getDataFromAPI, getCsrfHandshake }
 ): Promise<void> {
   streamer.write(
     sseFormat({ errors: ['Real-Time SSE is not yet implemented.'] }, 'error')
@@ -172,7 +178,8 @@ async function handleLongLivedSSE(
   dependencies: {
     getAPIAuthInfo: IGetAPIAuthInfo;
     getDataFromAPI: IGetDataFromAPI;
-  } = { getAPIAuthInfo, getDataFromAPI }
+    getCsrfHandshake: ICsrfHandshake;
+  } = { getAPIAuthInfo, getDataFromAPI, getCsrfHandshake }
 ): Promise<void> {
   const dataLayerType = dataLayer.type;
 
@@ -203,7 +210,8 @@ export async function streamDataLayerData(
     getDataFromDB: IGetDataFromDB;
     getAPIAuthInfo: IGetAPIAuthInfo;
     getDataFromAPI: IGetDataFromAPI;
-  } = { getDataFromDB, getAPIAuthInfo, getDataFromAPI }
+    getCsrfHandshake: ICsrfHandshake;
+  } = { getDataFromDB, getAPIAuthInfo, getDataFromAPI, getCsrfHandshake }
 ): Promise<void> {
   const wrappedStreamer = new StreamerWrapper(streamer);
 

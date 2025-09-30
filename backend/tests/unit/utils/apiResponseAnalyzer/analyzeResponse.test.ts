@@ -15,6 +15,7 @@ describe('analyzeResponse', () => {
   ): RawApiResponse => ({
     body,
     headers,
+    errors: [],
   });
 
   it('should correctly dispatch and analyze a JSON_LIKE response', () => {
@@ -378,6 +379,24 @@ describe('analyzeResponse', () => {
     );
     expect((result as { value: DataTypeResult }).value.genericType).toBe(
       SUPER_TYPES.TEXT
+    );
+  });
+
+  it('should correctly dispatch and analyze a JSON response even if content-type is text/plain', () => {
+    const mockHeaders = { 'content-type': CONTENT_TYPES.TEXT_PLAIN };
+    const rawResponse = createMockResponse(
+      new TextEncoder().encode(JSON.stringify({ key: 'value' })).buffer,
+      mockHeaders
+    );
+
+    const result = analyzeResponse(rawResponse);
+
+    expect(result.success).toBe(true);
+    expect((result as { value: DataTypeResult }).value.specificType).toBe(
+      SPECIFIC_TYPES.GENERIC_JSON
+    );
+    expect((result as { value: DataTypeResult }).value.genericType).toBe(
+      SUPER_TYPES.JSON_LIKE
     );
   });
 

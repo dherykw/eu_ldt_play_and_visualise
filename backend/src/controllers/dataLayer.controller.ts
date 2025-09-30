@@ -12,6 +12,7 @@ import {
   getAPIAuthInfo,
   getDataFromAPI,
   getDataFromDB,
+  getCsrfHandshake,
 } from '@services/dataLayerData.service.js';
 import {
   streamDataLayerData,
@@ -318,6 +319,7 @@ export const getDataLayerData = async (
         getDataFromDB,
         getAPIAuthInfo,
         getDataFromAPI,
+        getCsrfHandshake,
       });
       return undefined;
     }
@@ -329,6 +331,7 @@ export const getDataLayerData = async (
         getDataFromDB,
         getAPIAuthInfo,
         getDataFromAPI,
+        getCsrfHandshake,
       },
       type
     );

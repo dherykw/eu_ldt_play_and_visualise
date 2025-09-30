@@ -1,4 +1,4 @@
-import { FormControlLabel, Switch, SxProps, Theme } from '@mui/material';
+import { FormControlLabel, SxProps, Theme } from '@mui/material';
 import React from 'react';
 import {
   Control,
@@ -9,6 +9,7 @@ import {
   RegisterOptions as RHFRO,
 } from 'react-hook-form';
 import { toBool } from '../../utils/mapLayerUtils';
+import CustomSwitch from '../CustomSwitch';
 
 type BaseR<TF extends FieldValues, TN extends Path<TF>> = RHFRO<TF, TN>;
 
@@ -49,7 +50,7 @@ function PVSwitch<TF extends FieldValues, TN extends Path<TF> = Path<TF>>({
       render={({ field }) => {
         const value = toBool(field.value);
         const switchControl = (
-          <Switch
+          <CustomSwitch
             name={field.name}
             checked={value}
             onChange={(event) => {
@@ -67,7 +68,18 @@ function PVSwitch<TF extends FieldValues, TN extends Path<TF> = Path<TF>>({
             }}
           />
         );
-        return <FormControlLabel control={switchControl} label={label} sx={sx} />;
+        return (
+          <FormControlLabel
+            control={switchControl}
+            label={label}
+            sx={{
+              ...sx,
+              '.MuiFormControlLabel-label': {
+                marginLeft: 2,
+              },
+            }}
+          />
+        );
       }}
     />
   );

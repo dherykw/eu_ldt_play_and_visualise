@@ -1,4 +1,4 @@
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor, within, act } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useValidateUnique } from '../../../../src/hooks/useValidateUnique';
 import DataSourceForm from '../../../../src/pages/DataSources/DataSourceForm';
@@ -109,11 +109,25 @@ describe('DataSourceForm Component', () => {
     expect(screen.getByRole('button', { name: 'common.cancel' })).toBeDisabled();
   });
 
-  it('should call onCancel when cancel button is clicked', () => {
+  it('should call onCancel when cancel button is clicked', async () => {
     render(<DataSourceForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />);
 
     const cancelButton = screen.getByRole('button', { name: 'common.cancel' });
     fireEvent.click(cancelButton);
+
+    let discardDialog;
+    await waitFor(() => {
+      discardDialog = screen.getByRole('dialog', { name: 'cancel.cancelTitle' });
+      expect(discardDialog).toBeInTheDocument();
+    });
+
+    const discardButton = within(discardDialog as unknown as HTMLElement).getByRole('button', {
+      name: 'common.discard',
+    });
+    await act(async () => {
+      fireEvent.click(discardButton);
+    });
+
     expect(mockOnCancel).toHaveBeenCalledTimes(1);
   });
 

@@ -1,4 +1,4 @@
-import { render, screen, waitFor, fireEvent, act } from '@testing-library/react';
+import { render, screen, waitFor, fireEvent, act, within } from '@testing-library/react';
 import { useBreadcrumb } from '../../../../src/context/BreadcrumbContext';
 import DataLayers from '../../../../src/pages/DataLayers/DataLayers';
 import { IApiService } from '../../../../src/services/api';
@@ -245,6 +245,19 @@ describe('DataLayers Component', () => {
 
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: 'common.cancel' }));
+    });
+
+    let discardDialog;
+    await waitFor(() => {
+      discardDialog = screen.getByRole('dialog', { name: 'cancel.cancelTitle' });
+      expect(discardDialog).toBeInTheDocument();
+    });
+
+    const discardButton = within(discardDialog as unknown as HTMLElement).getByRole('button', {
+      name: 'common.discard',
+    });
+    await act(async () => {
+      fireEvent.click(discardButton);
     });
 
     await waitFor(() => {

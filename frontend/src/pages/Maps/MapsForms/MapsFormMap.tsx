@@ -161,6 +161,7 @@ function MapsFormMap({
             name="municipalities"
             control={control}
             label={t('maps.municipalities')}
+            placeholder={t('maps.municipalities')}
             DOMAIN="municipalities"
             width="100%"
             disabled={isReadOnly}

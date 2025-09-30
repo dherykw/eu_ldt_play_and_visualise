@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unnecessary-type-assertion */
 import { render, screen, fireEvent, waitFor, within, act } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useValidateUnique } from '../../../../src/hooks/useValidateUnique';
@@ -122,7 +121,9 @@ describe('DataSourceForm Component', () => {
       expect(discardDialog).toBeInTheDocument();
     });
 
-    const discardButton = within(discardDialog!).getByRole('button', { name: 'common.discard' });
+    const discardButton = within(discardDialog as unknown as HTMLElement).getByRole('button', {
+      name: 'common.discard',
+    });
     await act(async () => {
       fireEvent.click(discardButton);
     });
@@ -292,9 +293,12 @@ describe('DataSourceForm Component', () => {
         expect(confirmationDialog).toBeInTheDocument();
       });
 
-      const confirmSaveButton = within(confirmationDialog!).getByRole('button', {
-        name: 'common.save',
-      });
+      const confirmSaveButton = within(confirmationDialog as unknown as HTMLElement).getByRole(
+        'button',
+        {
+          name: 'common.save',
+        },
+      );
       await user.click(confirmSaveButton);
 
       expect(
@@ -341,9 +345,12 @@ describe('DataSourceForm Component', () => {
         expect(confirmationDialog).toBeInTheDocument();
       });
 
-      const confirmSaveButton = within(confirmationDialog!).getByRole('button', {
-        name: 'common.save',
-      });
+      const confirmSaveButton = within(confirmationDialog as unknown as HTMLElement).getByRole(
+        'button',
+        {
+          name: 'common.save',
+        },
+      );
       await user.click(confirmSaveButton);
 
       const authServerInput = screen.getByLabelText(
@@ -385,7 +392,9 @@ describe('DataSourceForm Component', () => {
         expect(confirmationDialogAgain).toBeInTheDocument();
       });
 
-      const confirmSaveButtonAgain = within(confirmationDialogAgain!).getByRole('button', {
+      const confirmSaveButtonAgain = within(
+        confirmationDialogAgain as unknown as HTMLElement,
+      ).getByRole('button', {
         name: 'common.save',
       });
       await user.click(confirmSaveButtonAgain);

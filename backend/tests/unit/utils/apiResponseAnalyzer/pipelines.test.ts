@@ -24,7 +24,7 @@ describe('Pipeline Composition Functions', () => {
     it('should create a specialized analyzer for binary payloads', () => {
       const pipeline = [analyzeGenericBinary];
       const analyzer = createBinaryPipelineAnalyzer(pipeline);
-      const result = analyzer(new ArrayBuffer(0), {});
+      const result = analyzer(new ArrayBuffer(0));
       expect(result.success).toBe(true);
     });
   });
@@ -33,7 +33,7 @@ describe('Pipeline Composition Functions', () => {
     it('should create a specialized analyzer for JSON payloads', () => {
       const pipeline = [analyzeGenericJson];
       const analyzer = createJsonPipelineAnalyzer(pipeline);
-      const result = analyzer({}, {});
+      const result = analyzer({});
       expect(result.success).toBe(true);
     });
   });
@@ -42,14 +42,14 @@ describe('Pipeline Composition Functions', () => {
     it('should return success:false for an empty text payload', () => {
       const pipeline = [analyzeGenericPlainText];
       const analyzer = createTextPipelineAnalyzer(pipeline);
-      const result = analyzer('', {});
+      const result = analyzer('');
       expect(result.success).toBe(false);
     });
 
     it('should create a specialized analyzer for non-empty text payloads', () => {
       const pipeline = [analyzeGenericPlainText];
       const analyzer = createTextPipelineAnalyzer(pipeline);
-      const result = analyzer('hello world', {});
+      const result = analyzer('hello world');
       expect(result.success).toBe(true);
     });
   });
@@ -73,6 +73,7 @@ describe('Pipeline Composition Functions', () => {
       const rawResponse: RawApiResponse = {
         body: new TextEncoder().encode(JSON.stringify({ test: 'data' })).buffer,
         headers: { 'content-type': CONTENT_TYPES.APPLICATION_JSON },
+        errors: [],
       };
       const result = analyze(rawResponse);
 
@@ -100,6 +101,7 @@ describe('Pipeline Composition Functions', () => {
       const rawResponse: RawApiResponse = {
         body: new ArrayBuffer(0),
         headers: {},
+        errors: [],
       };
       const result = analyze(rawResponse);
 

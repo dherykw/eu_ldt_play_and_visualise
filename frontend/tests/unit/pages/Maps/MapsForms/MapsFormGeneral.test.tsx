@@ -1,4 +1,3 @@
-/* eslint-disable react/jsx-props-no-spreading */
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { Control, FieldArrayWithId, useForm } from 'react-hook-form';
 import { MapsFormData } from '../../../../../src/models/maps.model';
@@ -149,16 +148,76 @@ describe('MapsFormGeneral', () => {
 
   it('should display the MapsFormMap component with isReadOnly prop correctly passed', () => {
     const { rerender } = render(
-      <MapsFormGeneral {...defaultProps} isReadOnly={false} activeSection="map" />,
+      <MapsFormGeneral
+        activeSection="map"
+        control={defaultProps.control}
+        validateName={defaultProps.validateName}
+        expandedSections={defaultProps.expandedSections}
+        onToggleSection={defaultProps.onToggleSection}
+        onAddLayer={defaultProps.onAddLayer}
+        onAddPlot={defaultProps.onAddPlot}
+        layerForm={defaultProps.layerForm}
+        plotForm={defaultProps.plotForm}
+        layers={defaultProps.layers}
+        plots={defaultProps.plots}
+        mapErrors={defaultProps.mapErrors}
+        onEditLayer={defaultProps.onEditLayer}
+        onDeleteLayer={defaultProps.onDeleteLayer}
+        onToggleLayerVisibility={defaultProps.onToggleLayerVisibility}
+        showLayerForm={defaultProps.showLayerForm}
+        showPlotForm={defaultProps.showPlotForm}
+        isReadOnly={false}
+      />,
     );
     expect(screen.getByTestId('mock-maps-form-map')).toHaveAttribute('data-is-read-only', 'false');
 
-    rerender(<MapsFormGeneral {...defaultProps} isReadOnly activeSection="map" />);
+    rerender(
+      <MapsFormGeneral
+        activeSection="map"
+        control={defaultProps.control}
+        validateName={defaultProps.validateName}
+        expandedSections={defaultProps.expandedSections}
+        onToggleSection={defaultProps.onToggleSection}
+        onAddLayer={defaultProps.onAddLayer}
+        onAddPlot={defaultProps.onAddPlot}
+        layerForm={defaultProps.layerForm}
+        plotForm={defaultProps.plotForm}
+        layers={defaultProps.layers}
+        plots={defaultProps.plots}
+        mapErrors={defaultProps.mapErrors}
+        onEditLayer={defaultProps.onEditLayer}
+        onDeleteLayer={defaultProps.onDeleteLayer}
+        onToggleLayerVisibility={defaultProps.onToggleLayerVisibility}
+        showLayerForm={defaultProps.showLayerForm}
+        showPlotForm={defaultProps.showPlotForm}
+        isReadOnly
+      />,
+    );
     expect(screen.getByTestId('mock-maps-form-map')).toHaveAttribute('data-is-read-only', 'true');
   });
 
   it('should display the "Layers Information" section title', () => {
-    render(<MapsFormGeneral {...defaultProps} activeSection="layersPlots" />);
+    render(
+      <MapsFormGeneral
+        activeSection="layersPlots"
+        control={defaultProps.control}
+        validateName={defaultProps.validateName}
+        expandedSections={defaultProps.expandedSections}
+        onToggleSection={defaultProps.onToggleSection}
+        onAddLayer={defaultProps.onAddLayer}
+        onAddPlot={defaultProps.onAddPlot}
+        layerForm={defaultProps.layerForm}
+        plots={defaultProps.plots}
+        layers={defaultProps.layers}
+        mapErrors={defaultProps.mapErrors}
+        onEditLayer={defaultProps.onEditLayer}
+        onDeleteLayer={defaultProps.onDeleteLayer}
+        onToggleLayerVisibility={defaultProps.onToggleLayerVisibility}
+        showLayerForm={defaultProps.showLayerForm}
+        showPlotForm={defaultProps.showPlotForm}
+        isReadOnly={defaultProps.isReadOnly}
+      />,
+    );
     expect(screen.getByText('domains.maps.sections.layersInformation')).toBeInTheDocument();
   });
 
@@ -234,11 +293,24 @@ describe('MapsFormGeneral', () => {
     const onEditLayer = jest.fn();
     render(
       <MapsFormGeneral
-        {...defaultProps}
-        layers={[mockLayer]}
-        onEditLayer={onEditLayer}
-        expandedSections={{ layers: true, plots: false }}
         activeSection="layersPlots"
+        control={defaultProps.control}
+        validateName={defaultProps.validateName}
+        expandedSections={{ layers: true, plots: false }}
+        onToggleSection={defaultProps.onToggleSection}
+        onAddLayer={defaultProps.onAddLayer}
+        onAddPlot={defaultProps.onAddPlot}
+        layerForm={defaultProps.layerForm}
+        plotForm={defaultProps.plotForm}
+        layers={[mockLayer]}
+        plots={defaultProps.plots}
+        mapErrors={defaultProps.mapErrors}
+        onEditLayer={onEditLayer}
+        onDeleteLayer={defaultProps.onDeleteLayer}
+        onToggleLayerVisibility={defaultProps.onToggleLayerVisibility}
+        showLayerForm={defaultProps.showLayerForm}
+        showPlotForm={defaultProps.showPlotForm}
+        isReadOnly={defaultProps.isReadOnly}
       />,
     );
 
@@ -266,11 +338,24 @@ describe('MapsFormGeneral', () => {
     const onDeleteLayer = jest.fn();
     render(
       <MapsFormGeneral
-        {...defaultProps}
-        layers={[mockLayer]}
-        onDeleteLayer={onDeleteLayer}
-        expandedSections={{ layers: true, plots: false }}
         activeSection="layersPlots"
+        control={defaultProps.control}
+        validateName={defaultProps.validateName}
+        expandedSections={{ layers: true, plots: false }}
+        onToggleSection={defaultProps.onToggleSection}
+        onAddLayer={defaultProps.onAddLayer}
+        onAddPlot={defaultProps.onAddPlot}
+        layerForm={defaultProps.layerForm}
+        plotForm={defaultProps.plotForm}
+        layers={[mockLayer]}
+        plots={defaultProps.plots}
+        mapErrors={defaultProps.mapErrors}
+        onEditLayer={defaultProps.onEditLayer}
+        onDeleteLayer={onDeleteLayer}
+        onToggleLayerVisibility={defaultProps.onToggleLayerVisibility}
+        showLayerForm={defaultProps.showLayerForm}
+        showPlotForm={defaultProps.showPlotForm}
+        isReadOnly={defaultProps.isReadOnly}
       />,
     );
 
@@ -298,11 +383,24 @@ describe('MapsFormGeneral', () => {
     const onToggleLayerVisibility = jest.fn();
     render(
       <MapsFormGeneral
-        {...defaultProps}
-        layers={[mockLayer]}
-        onToggleLayerVisibility={onToggleLayerVisibility}
-        expandedSections={{ layers: true, plots: false }}
         activeSection="layersPlots"
+        control={defaultProps.control}
+        validateName={defaultProps.validateName}
+        expandedSections={{ layers: true, plots: false }}
+        onToggleSection={defaultProps.onToggleSection}
+        onAddLayer={defaultProps.onAddLayer}
+        onAddPlot={defaultProps.onAddPlot}
+        layerForm={defaultProps.layerForm}
+        plotForm={defaultProps.plotForm}
+        layers={[mockLayer]}
+        plots={defaultProps.plots}
+        mapErrors={defaultProps.mapErrors}
+        onEditLayer={defaultProps.onEditLayer}
+        onDeleteLayer={defaultProps.onDeleteLayer}
+        onToggleLayerVisibility={onToggleLayerVisibility}
+        showLayerForm={defaultProps.showLayerForm}
+        showPlotForm={defaultProps.showPlotForm}
+        isReadOnly={defaultProps.isReadOnly}
       />,
     );
 
@@ -341,7 +439,27 @@ describe('MapsFormGeneral', () => {
   });
 
   it('should not show the "Add Layer" button when showLayerForm is true', () => {
-    render(<MapsFormGeneral {...defaultProps} showLayerForm activeSection="layersPlots" />);
+    render(
+      <MapsFormGeneral
+        activeSection="layersPlots"
+        control={defaultProps.control}
+        validateName={defaultProps.validateName}
+        expandedSections={defaultProps.expandedSections}
+        onToggleSection={defaultProps.onToggleSection}
+        onAddLayer={defaultProps.onAddLayer}
+        onAddPlot={defaultProps.onAddPlot}
+        layerForm={defaultProps.layerForm}
+        plots={defaultProps.plots}
+        layers={defaultProps.layers}
+        mapErrors={defaultProps.mapErrors}
+        onEditLayer={defaultProps.onEditLayer}
+        onDeleteLayer={defaultProps.onDeleteLayer}
+        onToggleLayerVisibility={defaultProps.onToggleLayerVisibility}
+        showLayerForm
+        showPlotForm={defaultProps.showPlotForm}
+        isReadOnly={defaultProps.isReadOnly}
+      />,
+    );
     const addLayerButton = screen.queryByText('domains.maps.buttons.layer');
     expect(addLayerButton).not.toBeInTheDocument();
   });
@@ -350,10 +468,24 @@ describe('MapsFormGeneral', () => {
     const mockLayerForm = <div data-testid="mock-layer-form-content">Layer Form Content</div>;
     render(
       <MapsFormGeneral
-        {...defaultProps}
-        layerForm={mockLayerForm}
-        showLayerForm
         activeSection="layersPlots"
+        control={defaultProps.control}
+        validateName={defaultProps.validateName}
+        expandedSections={defaultProps.expandedSections}
+        onToggleSection={defaultProps.onToggleSection}
+        onAddLayer={defaultProps.onAddLayer}
+        onAddPlot={defaultProps.onAddPlot}
+        layerForm={mockLayerForm}
+        plotForm={defaultProps.plotForm}
+        layers={defaultProps.layers}
+        plots={defaultProps.plots}
+        mapErrors={defaultProps.mapErrors}
+        onEditLayer={defaultProps.onEditLayer}
+        onDeleteLayer={defaultProps.onDeleteLayer}
+        onToggleLayerVisibility={defaultProps.onToggleLayerVisibility}
+        showLayerForm
+        showPlotForm={defaultProps.showPlotForm}
+        isReadOnly={defaultProps.isReadOnly}
       />,
     );
     expect(screen.getByTestId('mock-layer-form-content')).toBeInTheDocument();
@@ -415,10 +547,24 @@ describe('MapsFormGeneral', () => {
     ] as FieldArrayWithId<MapsFormData, 'layers', 'rhfId'>[];
     render(
       <MapsFormGeneral
-        {...defaultProps}
-        layers={mockLayers}
-        expandedSections={{ layers: true, plots: false }}
         activeSection="layersPlots"
+        control={defaultProps.control}
+        validateName={defaultProps.validateName}
+        expandedSections={{ layers: true, plots: false }}
+        onToggleSection={defaultProps.onToggleSection}
+        onAddLayer={defaultProps.onAddLayer}
+        onAddPlot={defaultProps.onAddPlot}
+        layerForm={defaultProps.layerForm}
+        plotForm={defaultProps.plotForm}
+        layers={mockLayers}
+        plots={defaultProps.plots}
+        mapErrors={defaultProps.mapErrors}
+        onEditLayer={defaultProps.onEditLayer}
+        onDeleteLayer={defaultProps.onDeleteLayer}
+        onToggleLayerVisibility={defaultProps.onToggleLayerVisibility}
+        showLayerForm={defaultProps.showLayerForm}
+        showPlotForm={defaultProps.showPlotForm}
+        isReadOnly={defaultProps.isReadOnly}
       />,
     );
     expect(screen.getByText('Layer 1')).toBeInTheDocument();
@@ -428,17 +574,52 @@ describe('MapsFormGeneral', () => {
   it('should render correctly when layers array is empty', () => {
     render(
       <MapsFormGeneral
-        {...defaultProps}
-        layers={[]}
-        expandedSections={{ layers: true, plots: false }}
         activeSection="layersPlots"
+        control={defaultProps.control}
+        validateName={defaultProps.validateName}
+        expandedSections={{ layers: true, plots: false }}
+        onToggleSection={defaultProps.onToggleSection}
+        onAddLayer={defaultProps.onAddLayer}
+        onAddPlot={defaultProps.onAddPlot}
+        layerForm={defaultProps.layerForm}
+        plotForm={defaultProps.plotForm}
+        layers={[]}
+        plots={defaultProps.plots}
+        mapErrors={defaultProps.mapErrors}
+        onEditLayer={defaultProps.onEditLayer}
+        onDeleteLayer={defaultProps.onDeleteLayer}
+        onToggleLayerVisibility={defaultProps.onToggleLayerVisibility}
+        showLayerForm={defaultProps.showLayerForm}
+        showPlotForm={defaultProps.showPlotForm}
+        isReadOnly={defaultProps.isReadOnly}
       />,
     );
     expect(screen.queryByTestId(/list-item-/)).not.toBeInTheDocument();
   });
 
   it('should render correctly when isReadOnly is true, ensuring all interactive elements are disabled or hidden', () => {
-    render(<MapsFormGeneral {...defaultProps} isReadOnly activeSection="map" />);
+    render(
+      <MapsFormGeneral
+        activeSection="map"
+        control={defaultProps.control}
+        validateName={defaultProps.validateName}
+        expandedSections={defaultProps.expandedSections}
+        onToggleSection={defaultProps.onToggleSection}
+        onAddLayer={defaultProps.onAddLayer}
+        onAddPlot={defaultProps.onAddPlot}
+        layerForm={defaultProps.layerForm}
+        plotForm={defaultProps.plotForm}
+        layers={defaultProps.layers}
+        plots={defaultProps.plots}
+        mapErrors={defaultProps.mapErrors}
+        onEditLayer={defaultProps.onEditLayer}
+        onDeleteLayer={defaultProps.onDeleteLayer}
+        onToggleLayerVisibility={defaultProps.onToggleLayerVisibility}
+        showLayerForm={defaultProps.showLayerForm}
+        showPlotForm={defaultProps.showPlotForm}
+        isReadOnly
+      />,
+    );
     expect(screen.getByTestId('mock-maps-form-map')).toHaveAttribute('data-is-read-only', 'true');
 
     expect(screen.queryByText('domains.maps.buttons.layer')).not.toBeInTheDocument();
@@ -495,7 +676,28 @@ describe('MapsFormGeneral', () => {
       onErrors: jest.fn(),
     };
 
-    render(<MapsFormGeneralAdapter {...adapterProps} />);
+    render(
+      <MapsFormGeneralAdapter
+        control={adapterProps.control}
+        validateName={adapterProps.validateName}
+        expandedSections={adapterProps.expandedSections}
+        onToggleSection={adapterProps.onToggleSection}
+        onAddLayer={adapterProps.onAddLayer}
+        onAddPlot={adapterProps.onAddPlot}
+        layerForm={adapterProps.layerForm}
+        plotForm={adapterProps.plotForm}
+        layers={adapterProps.layers}
+        plots={adapterProps.plots}
+        mapErrors={adapterProps.mapErrors}
+        onEditLayer={adapterProps.onEditLayer}
+        onDeleteLayer={adapterProps.onDeleteLayer}
+        onToggleLayerVisibility={adapterProps.onToggleLayerVisibility}
+        showLayerForm={adapterProps.showLayerForm}
+        showPlotForm={adapterProps.showPlotForm}
+        isReadOnly={adapterProps.isReadOnly}
+        onErrors={adapterProps.onErrors}
+      />,
+    );
 
     expect(screen.getByTestId('mock-maps-form-map')).toHaveAttribute('data-is-read-only', 'true');
 

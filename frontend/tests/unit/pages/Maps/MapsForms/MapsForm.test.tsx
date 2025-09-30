@@ -1,5 +1,3 @@
-/* eslint-disable jsx-a11y/control-has-associated-label */
-/* eslint-disable react/jsx-props-no-spreading */
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import React from 'react';
 import { SubmitHandler, useForm, useWatch } from 'react-hook-form';
@@ -57,9 +55,14 @@ jest.mock('../../../../../src/pages/Maps/MapsForms/MapsFormToolbar', () => ({
     }) => (
       <div data-testid="maps-form-toolbar">
         {!isSidebarOpen && (
-          <button type="button" data-testid="open-sidebar-button" onClick={onOpenSidebar} />
+          <button
+            type="button"
+            data-testid="open-sidebar-button"
+            onClick={onOpenSidebar}
+            aria-label="Open sidebar"
+          />
         )}
-        <button type="button" data-testid="mock-save-button" onClick={onSave} />
+        <button type="button" data-testid="mock-save-button" onClick={onSave} aria-label="Save" />
       </div>
     ),
   ),
@@ -94,11 +97,17 @@ jest.mock('../../../../../src/pages/Maps/MapsForms/MapsFormLayout/MapsFormLayout
         {isSidebarOpen && (
           <div data-testid="sidebar">
             {sidebarContent}
-            <button type="button" onClick={onCloseSidebar} data-testid="close-sidebar-button" />
+            <button
+              type="button"
+              onClick={onCloseSidebar}
+              data-testid="close-sidebar-button"
+              aria-label="Close sidebar"
+            />
           </div>
         )}
         <div data-testid="toolbar">{toolbarContent}</div>
         <div data-testid="visualization-container">
+          {/* eslint-disable-next-line react/jsx-props-no-spreading */}
           <VisualizationComponent {...visualizationProps} />
         </div>
       </div>
@@ -152,9 +161,14 @@ describe('MapsForm', () => {
   }) => (
     <div data-testid="maps-form-toolbar">
       {!isSidebarOpen && (
-        <button type="button" data-testid="open-sidebar-button" onClick={onOpenSidebar} />
+        <button
+          type="button"
+          data-testid="open-sidebar-button"
+          onClick={onOpenSidebar}
+          aria-label="Open sidebar"
+        />
       )}
-      <button type="button" data-testid="mock-save-button" onClick={onSave} />
+      <button type="button" data-testid="mock-save-button" onClick={onSave} aria-label="Save" />
     </div>
   );
 

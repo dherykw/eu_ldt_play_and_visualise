@@ -1,4 +1,3 @@
-/* eslint-disable operator-linebreak */
 import { useMediaQuery } from '@mui/material';
 import { useEffect, useRef, useState } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';

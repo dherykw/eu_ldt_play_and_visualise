@@ -1,7 +1,7 @@
 @TS12731 @TP12714 @mode:serial
 Feature: [P&V-MAP03] Add an additional data layer to a map (ID: 12731)
 
-  @TC12732 @tech @only
+  @TC12732 @tech
   Scenario: P&V-MAP03-FTC01 - The system successfully adds an additional layer
     Given I am logged in as technician
     And I navigate to "Maps"

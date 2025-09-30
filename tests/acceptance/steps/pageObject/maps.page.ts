@@ -32,7 +32,7 @@ export class MapsPage extends CommonPage {
         this.mapGridLocator = page.getByTestId('map-grid-container');
         this.mapItemLocator = (name: string) => this.mapGridLocator.getByTestId(/map-item-/).filter({hasText: name});
         this.moreButtonInMap = (name: string) => this.mapItemLocator(name).locator("[id^=\"long-button-\"]");
-        this.addLayerToMapButton = this.mapVisualisationForm.getByRole('button', {name: 'Add'});
+        this.addLayerToMapButton = this.mapVisualisationForm.getByText( 'Add', {exact: true});
         this.mapItemsListLayersLocator = this.page.getByTestId('maps-form-list-Layers')
         this.mapsFormItems = this.page.getByTestId('maps-form-item')
         this.layoutColorPickerLocator = this.page.getByTestId('configuration.color-color-selector')
@@ -350,7 +350,10 @@ export class MapsPage extends CommonPage {
             await this.page.getByRole('option', {name: name}).click();
             await this.page.getByRole('combobox', {name: 'Municipalities'}).press('Tab');
         } else {
-            await this.mapsFormItems.getByRole('button', {name}).locator('svg').click();
+            const buttonLocator = this.page.getByRole('button', {name})
+            await buttonLocator.scrollIntoViewIfNeeded();
+            const box = await buttonLocator.boundingBox();
+            await buttonLocator.click({position: {x: box.width -10, y: box.height -10}});
         }
     }
 }

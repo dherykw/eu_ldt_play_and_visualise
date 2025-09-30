@@ -15,7 +15,6 @@ Feature: Create map with municipalities
     And capture map image
     When I remove municipality "Valencia" from map
     Then the map visualization should have changed
-#    Then maps should not be same
 
   Scenario: Multiple municipality - check if map is updating
     Given I am logged in as technician

@@ -160,3 +160,7 @@ When(/^I remove municipality "([^"]*)" from map$/, async ({}, minicipality: stri
     await mapsPage.addRemoveMunicipality('remove', minicipality)
 
 });
+When(/^I clear municipality list$/, async ({page},) => {
+    await page.getByRole('combobox', {name: 'Municipalities'}).click();
+    await mapsPage.clearButton('Municipalities').click()
+});

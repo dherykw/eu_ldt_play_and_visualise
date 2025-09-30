@@ -108,5 +108,15 @@
     },
     "type": "STATIC",
     "configuration": {}
+  },
+  {
+    "name": "fake_layer",
+    "dataSource": "AT_Rivers",
+    "scope": {
+      "type": "UNIVERSAL",
+      "municipality": "MUN_Rivers"
+    },
+    "type": "BASE",
+    "configuration": {}
   }
 ]

@@ -47,7 +47,7 @@ Feature: [P&V-MAP02] Modify the configuration of a map (ID: 12723)
     And I click "Edit" menu item
     When I fill maps visualisation form with:
       | Name    | Description | Scope Type | Map Style Information |
-      | FTC01-e | test        | Private    | FTC05                 |
+      | FTC01-e | test        | Private    | fake_layer            |
     And I click "Save" button
     Then error message "Layer cannot be displayed" appear for field
 

@@ -177,20 +177,16 @@ Feature: [P&V-MAP03] Add an additional data layer to a map (ID: 12731)
       | Name    | DataLayers | Type   | Color  | Opacity |
       | RedNeck | Pinkie     | Circle | d81313 | 100     |
     And I click "Cancel" button
-    Then warning dialog "Discard" appear
-    When I click "Discard" button
     Then layer with name "Pinkie" is visible in map layers list
 
   @TC12673 @tech
-  Scenario: P&V-DAT03-FTC02 - TThe system displays a deletion error when trying to delete a data layer still being used by a map
+  Scenario: P&V-DAT03-FTC02 - The system displays a deletion error when trying to delete a data layer still being used by a map
     Given I am logged in as technician
     And I navigate to "Data Layers"
     And I set filter with "Pinkie"
     And I open more "Pinkie" in table
     When I click "Delete" menu item
     And I click "Cancel" button
-    Then warning dialog "Discard" appear
-    When I click "Discard" button
     Then "Data layer deleted successfully" message is not displayed
 
   @TC12645 @admin

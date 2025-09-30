@@ -140,6 +140,11 @@ export async function compareImages(image1: any, image2: any, isSame?: boolean, 
     const img2 = PNG.sync.read(image2);
     const {width, height} = img1;
     const diff = new PNG({width, height});
+    if(width !== img2.width || height !== img2.height) {
+        throw new Error(
+            `Images have different dimensions: ${width}x${height} vs ${img2.width}x${img2.height}`
+        );
+    }
 
     const pixelDiff = pixelmatch(img1.data, img2.data, diff.data, width, height, {
         threshold: 0.1, // 0-1, lower = more sensitive

@@ -15,7 +15,7 @@ export class MapsPage extends CommonPage {
     readonly mapActionButtons: (name: string) => Locator;
     readonly visibilityButton: (name: string) => Locator;
     readonly mapsFormItems: Locator;
-    public initialMapScreenshot: Buffer | null = null;
+    public initialMapScreenshot: any;
     readonly layoutColorPickerLocator: Locator;
     readonly mapZoomValue: Locator
     readonly zoomButton: (name: string) => Locator
@@ -48,7 +48,7 @@ export class MapsPage extends CommonPage {
 
     async waitForZoomToNotChange() {
         let zoomChanged = true
-        if(await this.mapZoomValue.first().isVisible()) {
+        if (await this.mapZoomValue.first().isVisible()) {
             let initialZoomValue = await this.mapZoomValue.first().textContent();
             let retry = 0;
             while (zoomChanged || retry > 10) {
@@ -146,9 +146,12 @@ export class MapsPage extends CommonPage {
                     await this.clearButton('Municipalities').click();
                 }
             } else {
-                await this.page.getByRole('combobox', {name: 'Municipalities'}).click();
-                await this.page.getByRole('option', {name: data['Municipalities']}).click();
-                await this.page.getByRole('combobox', {name: 'Municipalities'}).press('Tab');
+                const municipalities = data['Municipalities'].split(',')
+                for (const municipality of municipalities) {
+                    await this.page.getByRole('combobox', {name: 'Municipalities'}).click();
+                    await this.page.getByRole('option', {name: municipality}).click();
+                    await this.page.getByRole('combobox', {name: 'Municipalities'}).press('Tab');
+                }
             }
         }
     }
@@ -263,7 +266,9 @@ export class MapsPage extends CommonPage {
         }
 
         const currentScreenshot = await this.mapLocator.screenshot();
-        expect(Buffer.compare(this.initialMapScreenshot, currentScreenshot)).not.toBe(0);
+        await compareImages(this.initialMapScreenshot, currentScreenshot, false, 20)
+        //
+        // expect(Buffer.compare(this.initialMapScreenshot, currentScreenshot)).not.toBe(0);
     }
 
     async moveLayerToTop(name: string) {
@@ -337,5 +342,15 @@ export class MapsPage extends CommonPage {
         await this.page.mouse.move(box.x + box.width / 2, box.y + box.height / 2 + vertical, {steps: 10})
         await this.page.waitForTimeout(100)
         await this.page.mouse.up();
+    }
+
+    async addRemoveMunicipality(action: 'add' | 'remove', name: string) {
+        if (action === 'add') {
+            await this.page.getByRole('combobox', {name: 'Municipalities'}).click();
+            await this.page.getByRole('option', {name: name}).click();
+            await this.page.getByRole('combobox', {name: 'Municipalities'}).press('Tab');
+        } else {
+            await this.mapsFormItems.getByRole('button', {name}).locator('svg').click();
+        }
     }
 }

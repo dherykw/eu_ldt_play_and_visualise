@@ -70,13 +70,13 @@ When(/^I click visibility on "([^"]*)" layer$/, async ({page}, visibility: strin
 });
 
 When('the map visualization should have changed', async ({page}) => {
-    await page.waitForLoadState('load')
+    await mapsPage.waitForZoomToNotChange()
     await page.waitForTimeout(1000)
     await mapsPage.verifyMapHasChanged();
 });
 
 When('capture map image', async ({page}) => {
-    await page.waitForLoadState('load')
+    await mapsPage.waitForZoomToNotChange()
     await page.waitForTimeout(1000)
     await mapsPage.captureMapScreenshot();
 });
@@ -151,4 +151,12 @@ When(/^I rotate map to the (left|right)$/, async ({}, direction: 'left' | 'right
 });
 When(/^I pitch the map (up|down)$/, async ({}, direction: 'up' | 'down') => {
     await mapsPage.pitchMap(direction)
+});
+When(/^I add municipality "([^"]*)" to map$/, async ({}, minicipality: string) => {
+    await mapsPage.addRemoveMunicipality('add', minicipality)
+
+});
+When(/^I remove municipality "([^"]*)" from map$/, async ({}, minicipality: string) => {
+    await mapsPage.addRemoveMunicipality('remove', minicipality)
+
 });

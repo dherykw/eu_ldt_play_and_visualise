@@ -66,6 +66,9 @@ Given(/^I create data source for deletion tests$/, async ({page}) => {
     await page.getByRole("button", {name: "Save"})
         .first()
         .click();
+    await page.getByRole("button", {name: "Save"})
+        .first()
+        .click();
     await dataSourcePage.closeAlertDialog();
 });
 

@@ -11,6 +11,8 @@ Feature: [P&V-LAY02] Modify the configuration of a data layer (ID: 12659)
       | Name   | Data Layer Type | Data Source  | Municipality  | Scope type |
       | <Test> | <layerType>     | AT_DS_layers | AT_MUN_layers | Universal  |
     And I click "Save" button
+    Then warning dialog "Save" appear
+    When I click "Save" button
     Then "A new data layer has been added" message is displayed
 
     Examples:
@@ -32,9 +34,8 @@ Feature: [P&V-LAY02] Modify the configuration of a data layer (ID: 12659)
       | Name   | Data Layer Type |
       | <Test> | <layerType>     |
     And I click "Save" button
-#    TODO
-#    Then warning dialog "Save Changes" appear
-#    When I click "Save" button
+    Then warning dialog "Save" appear
+    When I click "Save" button
     Then "Data layer updated successfully" message is displayed
 
     Examples:
@@ -90,9 +91,8 @@ Feature: [P&V-LAY02] Modify the configuration of a data layer (ID: 12659)
       | Name  | Data Layer Type |
       | FTC08 | Base            |
     And I click "Cancel" button
-#    TODO
-#    Then warning dialog "Discard Changes" appear
-#    When I click "Discard" button
+    Then warning dialog "Discard" appear
+    When I click "Discard" button
     Then "Data layer updated successfully" message is not displayed
 
   @TC12657 @technician

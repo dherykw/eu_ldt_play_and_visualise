@@ -41,9 +41,8 @@ Feature: [P&V-MUN02] Modify the configuration of a municipality
   Scenario: P&V-MUN02-FTC05 - The system does not save the municipality changes when the modification is cancelled
     When I edit required fields for municipality "AT_Mun_edited"
     And I click "Cancel" button
-#    TODO
-#    Then warning dialog "Discard Changes" appear
-#    When I click "Discard" button
+    Then warning dialog "Discard" appear
+    When I click "Discard" button
     Then "AT_Mun_edited" municipality is not displayed in list
 
   @TC12611
@@ -55,9 +54,8 @@ Feature: [P&V-MUN02] Modify the configuration of a municipality
   Scenario: P&V-MUN02-FTC01 - The system successfully saves the updated municipality with valid data
     When I edit required fields for municipality "AT_Mun_edited"
     And I click "Save" button
-#    TODO
-#    Then warning dialog "Save Changes" appear
-#    When I click "Save" button
+    Then warning dialog "Save" appear
+    When I click "Save" button
     Then error message "Municipality updated successfully" appear for field
     And I filter data with "AT_Mun_edited"
     Then "AT_Mun_edited" municipality is displayed in list

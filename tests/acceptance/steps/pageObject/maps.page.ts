@@ -32,7 +32,7 @@ export class MapsPage extends CommonPage {
         this.mapGridLocator = page.getByTestId('map-grid-container');
         this.mapItemLocator = (name: string) => this.mapGridLocator.getByTestId(/map-item-/).filter({hasText: name});
         this.moreButtonInMap = (name: string) => this.mapItemLocator(name).locator("[id^=\"long-button-\"]");
-        this.addLayerToMapButton = this.mapVisualisationForm.getByRole('button', {name: 'Add Layer'});
+        this.addLayerToMapButton = this.mapVisualisationForm.getByRole('button', {name: 'Add'});
         this.mapItemsListLayersLocator = this.page.getByTestId('maps-form-list-Layers')
         this.mapsFormItems = this.page.getByTestId('maps-form-item')
         this.layoutColorPickerLocator = this.page.getByTestId('configuration.color-color-selector')

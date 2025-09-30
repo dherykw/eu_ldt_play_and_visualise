@@ -16,6 +16,8 @@ Feature:  [P&V-NAV01] Zoom on the view of a map (ID: 12833)
       | Name       | DataLayers | Type   | Color  | Opacity |
       | VIS_Pinkie | Pinkie     | Circle | ffc0cb | 100     |
     And I click "Save" button
+    Then warning dialog "Save" appear
+    When I click "Save" button
     Then "A new map has been added" message is displayed
 
     Examples:

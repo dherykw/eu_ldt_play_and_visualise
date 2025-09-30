@@ -24,7 +24,7 @@ Feature: [P&V-MAP02] Modify the configuration of a map (ID: 12723)
       | FTC04-e | newDescription1 |
     And I click "Cancel" button
     #TODO
-#    Then warning dialog "Discard Changes" appear
+#    Then warning dialog "Discard" appear
 #    When I click "Discard" button
     Then "Map updated successfully" message is not displayed
 
@@ -38,6 +38,8 @@ Feature: [P&V-MAP02] Modify the configuration of a map (ID: 12723)
       | FTC03-e | newDescription1 |
     And maps are unavailable
     And I click "Save" button
+    Then warning dialog "Save" appear
+    When I click "Save" button
     Then error message "An API error occurred. Please try again later." appear for field
 
   @TC12725
@@ -59,8 +61,7 @@ Feature: [P&V-MAP02] Modify the configuration of a map (ID: 12723)
       | Name    | Description    | Scope Type | Map Style Information |
       | FTC01-e | newDescription | Private    | Liberty_layer         |
     And I click "Save" button
-#    TODO
-#    Then warning dialog "Save Changes" appear
-#    When I click "Save" button
+    Then warning dialog "Save" appear
+    When I click "Save" button
     Then "Map updated successfully" message is displayed
 

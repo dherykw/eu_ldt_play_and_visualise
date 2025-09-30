@@ -45,6 +45,8 @@ Feature: [P&V-LAY01] Create and configure a new data layer
       | Name  | Data Layer Type | Data Source  | Scope Type | Municipality  |
       | FTC09 | Base            | AT_DS_layers | Universal  | AT_MUN_layers |
     And I click "Cancel" button
+    Then warning dialog "Discard" appear
+    When I click "Discard" button
     Then "A new Data layer has been added" message is not displayed
 
   @TC12657 @technician

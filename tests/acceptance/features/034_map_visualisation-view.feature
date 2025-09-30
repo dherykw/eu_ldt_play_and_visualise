@@ -15,6 +15,8 @@ Feature: [P&V-VIZ01] Select map to display
       | Name       | DataLayers | Type | Color  | Opacity |
       | VIS_Pinkie | Rivers     | Line | ffc0cb | 100     |
     And I click "Save" button
+    Then warning dialog "Save" appear
+    When I click "Save" button
     Then "A new map has been added" message is displayed
 
     Examples:
@@ -79,6 +81,8 @@ Feature: [P&V-VIZ01] Select map to display
     Then the map visualization should have changed
     And visibility icon display hidden value for "VIS_Pinkie" layer
     And I click "Save" button
+    Then warning dialog "Save" appear
+    When I click "Save" button
     Then "Map updated successfully" message is displayed
 
 
@@ -102,10 +106,6 @@ Feature: [P&V-VIZ01] Select map to display
     When I click Open on "MAP_admin_pub" map
     Then I see button "2D View" is disabled in maps actions
     And I see button "Compare" is enabled in maps actions
-#    When I click "2D View" button
-#    Then I can see "2D View" menu item
-#    And I can see "3D View" menu item
-#    And I can see "1st Person View" menu item
 
 
   @TC12899 @tech @axe @webGL

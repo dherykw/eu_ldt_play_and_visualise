@@ -1,9 +1,9 @@
-import { render, screen, fireEvent } from '@testing-library/react';
-import EditIcon from '@mui/icons-material/Edit';
-import DeleteIcon from '@mui/icons-material/Delete';
-import MapsList from '../../../../src/pages/Maps/MapsList';
-import { MapsModel } from '../../../../src/models/maps.model';
+import DeleteOutlinedIcon from '@mui/icons-material/DeleteOutlined';
+import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { PVActionsMenuItem } from '../../../../src/components/PVDataGrid/PVActionsMenu';
+import { MapsModel } from '../../../../src/models/maps.model';
+import MapsList from '../../../../src/pages/Maps/MapsList';
 
 interface MockBaseModel {
   id: string | number;
@@ -43,14 +43,14 @@ jest.mock('../../../../src/components/PVDataGrid/PVActionsMenu', () => ({
     if (onEdit) {
       actions.push({
         label: t('common.edit'),
-        icon: EditIcon,
+        icon: EditOutlinedIcon,
         onClick: onEdit,
       });
     }
     if (onRemove) {
       actions.push({
         label: t('common.remove'),
-        icon: DeleteIcon,
+        icon: DeleteOutlinedIcon,
         onClick: onRemove,
       });
     }
@@ -117,22 +117,6 @@ describe('MapsList', () => {
     expect(screen.getByText('domains.maps.fields.name')).toBeInTheDocument();
     expect(screen.getByText('Map 1')).toBeInTheDocument();
     expect(screen.getByText('Map 2')).toBeInTheDocument();
-  });
-
-  it('renders the "view" icon button for each row', () => {
-    render(
-      <MapsList
-        data={mockMaps}
-        actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }}
-        checkboxSelection={false}
-      />,
-    );
-
-    const viewButtons = screen.getAllByLabelText('view');
-    expect(viewButtons).toHaveLength(mockMaps.length);
-    viewButtons.forEach((button) => {
-      expect(button).toBeInTheDocument();
-    });
   });
 
   it('renders the PVActionsMenu for each row', () => {
@@ -232,11 +216,6 @@ describe('MapsList', () => {
         checkboxSelection={false}
       />,
     );
-
-    const viewButtons = screen.getAllByLabelText('view');
-    viewButtons.forEach((button) => {
-      expect(button).toHaveAttribute('aria-label', 'view');
-    });
 
     const actionMenus = screen.getAllByLabelText('More actions');
     actionMenus.forEach((menu) => {

@@ -338,6 +338,16 @@
       "confirm": "Ja, löschen"
     }
   },
+  "save": {
+    "saveTitle": "Speichern",
+    "saveBody1": "Möchten Sie speichern?",
+    "saveBody2": "Ihre Änderungen werden sofort angewendet."
+  },
+  "cancel":{
+    "cancelTitle": "Verwerfen",
+    "cancelBody1": "Sind Sie sicher, dass Sie sie verwerfen möchten?",
+    "cancelBody2": "Diese Aktion kann nicht rückgängig gemacht werden."
+  },
   "common": {
     "search": "Suche",
     "cancel": "Abbrechen",
@@ -366,7 +376,10 @@
     "value": "Wert",
     "add": "Hinzufügen",
     "delete": "Löschen",
-    "ok": "Ok"
+    "ok": "Ok",
+    "discard": "Verwerfen",
+    "keep_editing": "Weiter bearbeiten",
+    "rowsPerPage": "Zeilen pro Seite"
   },
   "errorBoundary": {
     "title": "Hoppla! Etwas ist schief gelaufen.",

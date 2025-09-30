@@ -16,6 +16,7 @@ import {
 } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
+import { ExpandMore } from '@mui/icons-material';
 import { IFilter } from '../../config/interfaces';
 import { useApiService } from '../../context/ApiServiceContext';
 import useList from '../../hooks/useList';
@@ -113,10 +114,11 @@ export default function PVDataSelect<
         const allSelected = options.length > 0 && selectedOptions.length === options.length;
 
         return (
-          <FormControl sx={{ width, mb: 2 }}>
+          <FormControl sx={{ width }}>
             <Autocomplete
               multiple={multiple}
               options={options}
+              popupIcon={<ExpandMore />}
               value={multiple ? selectedOptions : selectedOptions[0] || null}
               loading={loading}
               // eslint-disable-next-line @typescript-eslint/prefer-nullish-coalescing
@@ -155,6 +157,12 @@ export default function PVDataSelect<
                   placeholder={placeholder}
                   variant="outlined"
                   error={!!fieldState.error || !!error}
+                  sx={{
+                    backgroundColor: '#fff',
+                    '& .MuiInputBase-root': {
+                      backgroundColor: '#fff',
+                    },
+                  }}
                   slotProps={{
                     input: {
                       ...params.InputProps,
@@ -165,6 +173,7 @@ export default function PVDataSelect<
                         </>
                       ),
                     },
+                    inputLabel: { shrink: true },
                   }}
                 />
               )}

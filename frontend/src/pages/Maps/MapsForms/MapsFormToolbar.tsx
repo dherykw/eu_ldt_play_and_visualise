@@ -17,12 +17,15 @@ interface MapsFormToolbarProps {
   readonly handleSetMapMode: (mode: string) => void;
   readonly currentMapMode: string;
   readonly hasLayers: boolean;
+  readonly onSave: () => void;
+  readonly handleValidateFields: () => Promise<boolean>;
 }
 
 function MapsFormToolbar({
   isSidebarOpen,
   onOpenSidebar,
   onCancel,
+  onSave,
   onShowCancel,
   actualIsSubmitting,
   isSubmitDisabled,
@@ -30,6 +33,7 @@ function MapsFormToolbar({
   handleSetMapMode,
   currentMapMode,
   hasLayers,
+  handleValidateFields,
 }: MapsFormToolbarProps): React.ReactElement {
   const { t } = useTranslation();
   const TRANSLATION_PREFIX = 'domains.maps';
@@ -65,14 +69,16 @@ function MapsFormToolbar({
         />
         <FormButtons
           onCancel={onCancel}
+          onSave={onSave}
           isLoading={actualIsSubmitting}
           isSubmitDisabled={isSubmitDisabled}
           isReadOnly={isReadOnly}
           onShowCancel={onShowCancel}
+          onValidate={handleValidateFields}
           buttonSx={{
             minHeight: '40px !important',
             maxHeight: '40px !important',
-            padding: '0px 18px !important',
+            padding: '10px 24px !important',
           }}
         />
       </Box>

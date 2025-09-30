@@ -63,7 +63,7 @@ function AppContent() {
         <Routes>
           <Route element={<AuthGuard />}>
             <Route element={<AppScaffold />}>
-              <Route path="/" element={<Navigate to="/dashboard" replace />} />
+              <Route path="/" element={<Navigate to={APP_ROUTES.MAPS_VISUALISATION} replace />} />
               <Route path="/dashboard" element={<Dashboard />} />
               <Route path={APP_ROUTES.DATASOURCES} element={<DataSources />} />
               <Route path={APP_ROUTES.MUNICIPALITIES} element={<Municipalities />} />

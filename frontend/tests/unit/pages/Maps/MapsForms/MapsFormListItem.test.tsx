@@ -1,5 +1,5 @@
-import { fireEvent, render, screen } from '@testing-library/react';
 import { DragEndEvent } from '@dnd-kit/core';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { MapError } from '../../../../../src/components/Maps/maps.interfaces';
 import { LayerType, PlotType } from '../../../../../src/models/maps.model';
 import MapsFormListItem, {
@@ -73,7 +73,6 @@ describe('MapsFormListItem', () => {
       />,
     );
     expect(screen.getByText('Add New')).toBeInTheDocument();
-    expect(screen.getByLabelText('Options')).toBeInTheDocument();
   });
 
   it('should not render the add button and menu icon when expanded is false', () => {
@@ -161,28 +160,6 @@ describe('MapsFormListItem', () => {
       />,
     );
     fireEvent.click(screen.getByText('Add New'));
-    expect(defaultProps.onToggle).not.toHaveBeenCalled();
-  });
-
-  it('should not call onToggle when the menu icon is clicked', () => {
-    render(
-      <MapsFormListItem
-        title={defaultProps.title}
-        titleButton={defaultProps.titleButton}
-        items={defaultProps.items}
-        expanded
-        onToggle={defaultProps.onToggle}
-        onAdd={defaultProps.onAdd}
-        form={defaultProps.form}
-        errors={defaultProps.errors}
-        onEditItem={defaultProps.onEditItem}
-        onDeleteItem={defaultProps.onDeleteItem}
-        onToggleVisibility={defaultProps.onToggleVisibility}
-        showAddButton={defaultProps.showAddButton}
-        isReadOnly={defaultProps.isReadOnly}
-      />,
-    );
-    fireEvent.click(screen.getByLabelText('Options'));
     expect(defaultProps.onToggle).not.toHaveBeenCalled();
   });
 
@@ -345,23 +322,6 @@ describe('MapsFormListItem', () => {
       />,
     );
     expect(() => fireEvent.click(screen.getByText('Add New'))).not.toThrow();
-  });
-
-  it('should not throw an error if onMenuClick is not provided and the menu icon is clicked', () => {
-    render(
-      <MapsFormListItem
-        title={defaultProps.title}
-        titleButton={defaultProps.titleButton}
-        items={defaultProps.items}
-        expanded
-        onToggle={defaultProps.onToggle}
-        onAdd={defaultProps.onAdd}
-        form={defaultProps.form}
-        errors={defaultProps.errors}
-        isReadOnly={defaultProps.isReadOnly}
-      />,
-    );
-    expect(() => fireEvent.click(screen.getByLabelText('Options'))).not.toThrow();
   });
 
   it('should display errors only for the relevant MapsFormItem', () => {

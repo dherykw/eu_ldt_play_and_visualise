@@ -25,20 +25,6 @@
       display: flex;
       flex-direction: row;
       align-items: center;
-
-      .MuiIconButton-root {
-        .MuiSvgIcon-root {
-          cursor: pointer;
-          fill: #3c4245;
-        }
-
-        &:last-child {
-          .MuiSvgIcon-root {
-            height: 34px;
-            width: 34px;
-          }
-        }
-      }
     }
   }
 }

@@ -1,7 +1,7 @@
 import { render, screen, fireEvent } from '@testing-library/react';
 import '@testing-library/jest-dom';
-import EditIcon from '@mui/icons-material/Edit';
-import DeleteIcon from '@mui/icons-material/Delete';
+import DeleteOutlinedIcon from '@mui/icons-material/DeleteOutlined';
+import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
 import { TFunction } from 'i18next';
 import PVActionsMenu, {
   createDefaultPVActions,
@@ -27,7 +27,7 @@ describe('PVActionsMenu', () => {
   it('renders the IconButton when actions are provided', () => {
     const mockAction: PVActionsMenuItem<MockModel> = {
       label: 'Test Action',
-      icon: EditIcon,
+      icon: EditOutlinedIcon,
       onClick: jest.fn(),
     };
     render(<PVActionsMenu record={mockRecord} actions={[mockAction]} />);
@@ -38,12 +38,12 @@ describe('PVActionsMenu', () => {
   it('opens the menu and renders menu items when IconButton is clicked', () => {
     const mockAction1: PVActionsMenuItem<MockModel> = {
       label: 'Action 1',
-      icon: EditIcon,
+      icon: EditOutlinedIcon,
       onClick: jest.fn(),
     };
     const mockAction2: PVActionsMenuItem<MockModel> = {
       label: 'Action 2',
-      icon: DeleteIcon,
+      icon: DeleteOutlinedIcon,
       onClick: jest.fn(),
     };
     render(<PVActionsMenu record={mockRecord} actions={[mockAction1, mockAction2]} />);
@@ -64,12 +64,12 @@ describe('PVActionsMenu', () => {
     const mockAction2Click = jest.fn();
     const mockAction1: PVActionsMenuItem<MockModel> = {
       label: 'Action 1',
-      icon: EditIcon,
+      icon: EditOutlinedIcon,
       onClick: mockAction1Click,
     };
     const mockAction2: PVActionsMenuItem<MockModel> = {
       label: 'Action 2',
-      icon: DeleteIcon,
+      icon: DeleteOutlinedIcon,
       onClick: mockAction2Click,
     };
     render(<PVActionsMenu record={mockRecord} actions={[mockAction1, mockAction2]} />);
@@ -86,7 +86,7 @@ describe('PVActionsMenu', () => {
   it('closes the menu when clicking outside or pressing escape', () => {
     const mockAction: PVActionsMenuItem<MockModel> = {
       label: 'Test Action',
-      icon: EditIcon,
+      icon: EditOutlinedIcon,
       onClick: jest.fn(),
     };
     render(<PVActionsMenu record={mockRecord} actions={[mockAction]} />);
@@ -124,7 +124,7 @@ describe('createDefaultPVActions', () => {
 
     expect(actions).toHaveLength(1);
     expect(actions[0].label).toBe('common.edit');
-    expect(actions[0].icon).toBe(EditIcon);
+    expect(actions[0].icon).toBe(EditOutlinedIcon);
     expect(actions[0].onClick).toBe(mockOnEdit);
 
     expect(mockTFn).toHaveBeenCalledWith('common.edit', 'Edit');
@@ -136,7 +136,7 @@ describe('createDefaultPVActions', () => {
 
     expect(actions).toHaveLength(1);
     expect(actions[0].label).toBe('common.remove');
-    expect(actions[0].icon).toBe(DeleteIcon);
+    expect(actions[0].icon).toBe(DeleteOutlinedIcon);
     expect(actions[0].onClick).toBe(mockOnRemove);
 
     expect(mockTFn).toHaveBeenCalledWith('common.remove', 'Remove');
@@ -150,13 +150,13 @@ describe('createDefaultPVActions', () => {
 
     expect(actions[0]).toMatchObject({
       label: 'common.edit',
-      icon: EditIcon,
+      icon: EditOutlinedIcon,
       onClick: mockOnEdit,
     });
 
     expect(actions[1]).toMatchObject({
       label: 'common.remove',
-      icon: DeleteIcon,
+      icon: DeleteOutlinedIcon,
       onClick: mockOnRemove,
     });
 

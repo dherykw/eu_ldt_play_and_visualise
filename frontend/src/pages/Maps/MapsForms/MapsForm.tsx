@@ -8,6 +8,7 @@ import { useNavigate } from 'react-router-dom';
 import '../../../assets/styles/components.scss';
 import { FormComponentRenderProps } from '../../../components/Forms/FormManager';
 import PVConfirmDelete from '../../../components/Forms/PVConfirmDelete';
+import { getIdFromObjectOrString } from '../../../components/Forms/utils/formUtils';
 import { LayerConfig, MapError, MapStyleInfo } from '../../../components/Maps/maps.interfaces';
 import { MAP_MODES } from '../../../config/config.const';
 import { APP_ROUTES } from '../../../config/routes.const';
@@ -21,8 +22,10 @@ import {
   MapsFormData,
   MapsModel,
 } from '../../../models/maps.model';
+import { GeographicalBoundary, MunicipalitiesModel } from '../../../models/municipalities.model';
 import { IApiService } from '../../../services/api/IApiService';
 import { sortByBeforeKey, withBeforeKeysFromOrder } from '../../../utils/layerOrder';
+import { combineBoundaries } from '../../../utils/mapBoundaries';
 import {
   deleteMapLayer,
   editMapLayer,
@@ -41,9 +44,6 @@ import MapsFormPlot from './MapsFormPlot';
 import MapsFormToolbar from './MapsFormToolbar';
 import type { MapsFormVisualizationProps } from './MapsFormVisualization';
 import MapsFormVisualization from './MapsFormVisualization';
-import { combineBoundaries } from '../../../utils/mapBoundaries';
-import { GeographicalBoundary, MunicipalitiesModel } from '../../../models/municipalities.model';
-import { getIdFromObjectOrString } from '../../../components/Forms/utils/formUtils';
 
 interface MapsFormProps {
   readonly initialData?: Partial<MapsFormData>;
@@ -108,6 +108,7 @@ function MapsForm({
     watch,
     getValues,
     setValue,
+    trigger,
     formState: { isSubmitting, dirtyFields },
   } = useForm<MapsFormData>({
     mode: 'onBlur',
@@ -122,6 +123,11 @@ function MapsForm({
       municipalities: initialData?.municipalities?.map((m) => getIdFromObjectOrString(m)) ?? [],
     },
   });
+
+  const handleValidateBeforeSave = async (): Promise<boolean> => {
+    const isValid = await trigger();
+    return isValid;
+  };
 
   const {
     control: layerControl,
@@ -261,7 +267,14 @@ function MapsForm({
   const plotForm = showPlotForm ? <MapsFormPlot onCancel={() => setShowPlotForm(false)} /> : null;
 
   const actualIsSubmitting: boolean = isSubmitting || isLoading;
-  const isDisabledByEditState: boolean = isEditContext && !Object.keys(dirtyFields).length;
+  const mainFields: Array<keyof MapsFormData> = ['name', 'description', 'map_image', 'style_url'];
+  const isFormEmpty = mainFields.every((field) => {
+    const value = getValues(field);
+    return value === '' || value === undefined || (Array.isArray(value) && value.length === 0);
+  });
+  const isDisabledByEditState: boolean = isEditContext
+    ? !Object.keys(dirtyFields).length
+    : isFormEmpty;
   const isSubmitDisabled: boolean = actualIsSubmitting || isDisabledByEditState || isValidating;
 
   const [itemToDelete, setItemToDelete] = useState<{
@@ -403,6 +416,7 @@ function MapsForm({
       isSidebarOpen={isSidebarOpen}
       onOpenSidebar={() => setIsSidebarOpen(true)}
       onCancel={onCancel}
+      onSave={handleSubmit(handleActualSubmit)}
       actualIsSubmitting={actualIsSubmitting}
       isSubmitDisabled={isSubmitDisabled}
       isReadOnly={isReadOnly}
@@ -410,6 +424,7 @@ function MapsForm({
       handleSetMapMode={handleSetMapMode}
       currentMapMode={currentMapMode}
       hasLayers={layerFields.length > 0}
+      handleValidateFields={handleValidateBeforeSave}
     />
   );
 
@@ -462,7 +477,7 @@ function MapsForm({
 
   return (
     <Box>
-      <form onSubmit={handleSubmit(handleActualSubmit)} data-testid="maps-form">
+      <form data-testid="maps-form">
         <MapsFormLayout
           isSidebarOpen={isSidebarOpen}
           onCloseSidebar={() => setIsSidebarOpen(false)}

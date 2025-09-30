@@ -853,7 +853,7 @@ describe('MunicipalitiesForm Component', () => {
       );
 
       await user.type(minLatitudeInput, invalidMinLat);
-      await user.type(maxLatitudeInput, validMaxLat); // Ensure max > min for paired validation
+      await user.type(maxLatitudeInput, validMaxLat);
       fireEvent.blur(minLatitudeInput);
 
       await waitFor(() => {
@@ -923,7 +923,7 @@ describe('MunicipalitiesForm Component', () => {
       );
 
       await user.type(minLongitudeInput, invalidMinLong);
-      await user.type(maxLongitudeInput, validMaxLong); // Ensure max > min for paired validation
+      await user.type(maxLongitudeInput, validMaxLong);
       fireEvent.blur(minLongitudeInput);
 
       await waitFor(() => {
@@ -996,14 +996,25 @@ describe('MunicipalitiesForm Component', () => {
         expect(screen.queryByText('common.max_must_be_greater_than_min')).not.toBeInTheDocument();
       });
 
-      fireEvent.click(screen.getByRole('button', { name: 'common.save' }));
+      fireEvent.submit(screen.getByTestId('municipality-form'));
 
-      expect(mockOnSubmit).not.toHaveBeenCalled();
+      await waitFor(() => {
+        expect(screen.queryByText(commonInvalidErrorKey)).not.toBeInTheDocument();
+        expect(screen.queryByText('common.required_field')).not.toBeInTheDocument();
+        expect(screen.queryByText('common.max_must_be_greater_than_min')).not.toBeInTheDocument();
+      });
 
-      const confirmSaveButton = await within(baseElement).findByRole('button', {
+      const saveButton = screen.getByRole('button', { name: 'common.save' });
+      await user.click(saveButton);
+
+      const dialog = await within(baseElement).findByRole('dialog', {
+        name: 'save.saveTitle',
+      });
+
+      const confirmSaveButton = within(dialog).getByRole('button', {
         name: 'common.save',
       });
-      fireEvent.click(confirmSaveButton);
+      await user.click(confirmSaveButton);
 
       await waitFor(() => {
         expect(mockOnSubmit).toHaveBeenCalledTimes(1);
@@ -1047,7 +1058,7 @@ describe('MunicipalitiesForm Component', () => {
       await user.type(nameInput, 'Test Municipality');
       await user.type(regionInput, 'Test Region');
       await user.type(minLatitudeInput, invalidMinLat); // Invalid
-      await user.type(maxLatitudeInput, validMaxLat); // Ensure max > min for paired validation
+      await user.type(maxLatitudeInput, validMaxLat);
       await user.type(minLongitudeInput, validMinLong);
       await user.type(maxLongitudeInput, validMaxLong);
 

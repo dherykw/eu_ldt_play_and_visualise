@@ -378,7 +378,8 @@
     "delete": "Supprimer",
     "ok": "Ok",
     "discard": "Annuler",
-    "keep_editing": "Continuer à éditer"
+    "keep_editing": "Continuer à éditer",
+    "rowsPerPage": "Lignes par page"
   },
   "errorBoundary": {
     "title": "Oups ! Quelque chose s'est mal passé.",

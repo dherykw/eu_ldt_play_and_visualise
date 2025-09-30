@@ -2,6 +2,7 @@ import Box from '@mui/material/Box';
 import TablePagination from '@mui/material/TablePagination';
 import { DataGrid, GridColDef, GridValidRowModel } from '@mui/x-data-grid';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import './PVDataGrid.scss';
 
 interface GenericDataGridProps<T extends GridValidRowModel> {
@@ -28,6 +29,7 @@ export default function GenericDataGrid<T extends GridValidRowModel>(
   const [rowsPerPage, setRowsPerPage] = useState(pageSize ?? DEFAULT_PAGE_SIZE);
   const paginatedRows = rows.slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage);
   const rowsPerPageOptions = [5, 9, 10, 25, 50];
+  const { t } = useTranslation();
 
   return (
     <Box sx={{ height, width: '100%', minHeight: '300px' }}>
@@ -68,7 +70,7 @@ export default function GenericDataGrid<T extends GridValidRowModel>(
           setPage(0);
         }}
         rowsPerPageOptions={rowsPerPageOptions}
-        labelRowsPerPage={hideLargePagination ? '' : 'Rows per page:'}
+        labelRowsPerPage={hideLargePagination ? '' : t('common.rowsPerPage')}
         sx={{
           paddingLeft: '0px !important',
           '& .MuiTablePagination-selectLabel': {

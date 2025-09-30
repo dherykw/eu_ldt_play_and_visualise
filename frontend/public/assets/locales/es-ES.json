@@ -378,7 +378,8 @@
     "delete": "Eliminar",
     "ok": "Ok",
     "discard": "Descartar",
-    "keep_editing": "Seguir editando"
+    "keep_editing": "Seguir editando",
+    "rowsPerPage": "Filas por página"
   },
   "errorBoundary": {
     "title": "¡Ups! Algo salió mal.",

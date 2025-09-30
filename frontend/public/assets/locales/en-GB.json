@@ -378,7 +378,8 @@
     "value": "Value",
     "ok": "Ok",
     "discard": "Discard",
-    "keep_editing": "Keep editing"
+    "keep_editing": "Keep editing",
+    "rowsPerPage": "Rows per page"
   },
   "errorBoundary": {
     "title": "Oops! Something went wrong.",

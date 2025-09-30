@@ -378,7 +378,8 @@
     "delete": "Löschen",
     "ok": "Ok",
     "discard": "Verwerfen",
-    "keep_editing": "Weiter bearbeiten"
+    "keep_editing": "Weiter bearbeiten",
+    "rowsPerPage": "Zeilen pro Seite"
   },
   "errorBoundary": {
     "title": "Hoppla! Etwas ist schief gelaufen.",

@@ -36,8 +36,8 @@ Feature: [P&V-MAP02] Modify the configuration of a map (ID: 12723)
     When I fill maps visualisation form with:
       | Name    | Description     |
       | FTC03-e | newDescription1 |
-    And I click "Save" button
     And maps are unavailable
+    And I click "Save" button
     Then error message "An API error occurred. Please try again later." appear for field
 
   @TC12725

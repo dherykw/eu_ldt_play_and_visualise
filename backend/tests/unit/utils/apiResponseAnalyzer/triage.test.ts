@@ -17,6 +17,7 @@ describe('triageResponse', () => {
   ): RawApiResponse => ({
     body,
     headers,
+    errors: [],
   });
 
   it('should classify an empty response as EMPTY', () => {
@@ -36,10 +37,10 @@ describe('triageResponse', () => {
     expect(result.payload).toEqual({ key: 'value' });
   });
 
-  it('should classify JSON with text/json header as JSON_LIKE', () => {
+  it('should classify JSON with text header as JSON_LIKE', () => {
     const jsonString = JSON.stringify({ key: 'value' });
     const response = createMockResponse(textToArrayBuffer(jsonString), {
-      'content-type': CONTENT_TYPES.TEXT_JSON,
+      'content-type': CONTENT_TYPES.TEXT_PLAIN,
     });
     const result = triageResponse(response);
     expect(result.superType).toBe(SUPER_TYPES.JSON_LIKE);

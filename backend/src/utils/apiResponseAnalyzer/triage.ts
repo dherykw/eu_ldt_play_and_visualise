@@ -26,10 +26,12 @@ function handleContentType(
 ): TriageResult<
   ArrayBuffer | Readonly<Record<string, unknown>> | string
 > | null {
+  // Prioritize JSON_LIKE if the payload is valid JSON, regardless of content-type
+  if (jsonPayload !== null) {
+    return { superType: SUPER_TYPES.JSON_LIKE, payload: jsonPayload };
+  }
+
   if (contentType.includes('json')) {
-    if (jsonPayload !== null) {
-      return { superType: SUPER_TYPES.JSON_LIKE, payload: jsonPayload };
-    }
     return { superType: SUPER_TYPES.TEXT, payload: textPayload ?? '' };
   }
 

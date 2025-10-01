@@ -17,6 +17,7 @@ export class LoginPage extends CommonPage {
     readonly toolsButtonLocator: Locator;
     readonly toolNameLocator: (name: string) => Locator;
     readonly informationIconLocator: Locator;
+
     constructor(page: Page) {
         super(page);
         this.usernameLocator = page.locator("#username-label");
@@ -100,7 +101,7 @@ export class LoginPage extends CommonPage {
     }
 
     async checkToolsButtonVisibility(isVisible: boolean) {
-        if (isVisible){
+        if (isVisible) {
             await expect(this.toolsButtonLocator)
                 .toBeVisible();
         } else {

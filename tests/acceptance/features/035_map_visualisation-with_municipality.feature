@@ -1,4 +1,4 @@
-@mode:serial
+@mode:serial @webGL
 Feature: Create map with municipalities
 
   Scenario: Single municipality - check if map is updating

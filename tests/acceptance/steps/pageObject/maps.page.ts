@@ -167,6 +167,8 @@ export class MapsPage extends CommonPage {
             if (layerData['DataLayers'] === '') {
                 if (await this.clearButton('DataLayers').isVisible()) {
                     await this.clearButton('DataLayers').click();
+                } else {
+                    await this.mapItemsListLayersLocator.getByRole('combobox', {name: 'DataLayers'}).press('Tab');
                 }
             } else {
                 await this.page.getByRole('combobox', {name: 'DataLayers'}).fill(layerData['DataLayers']);

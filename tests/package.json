@@ -9,7 +9,7 @@
     "acceptance": "npx bddgen && npx playwright test",
     "acceptance:debug": "npx bddgen && npx playwright test --project=chromium --debug",
     "acceptance:chromium": "npx bddgen && npx playwright test --project=chromium",
-    "acceptance:login": "npx bddgen && npx playwright test --project=login",
+    "acceptance:login": "npx bddgen && npx playwright test --project=login --workers=1",
     "acceptance:login-debug": "npx bddgen && npx playwright test --project=login --debug",
     "acceptance:firefox": "npx bddgen --tags \"not @webGL\" && npx playwright test --project=firefox",
     "acceptance:msedge": "npx bddgen && npx playwright test --project=msedge",

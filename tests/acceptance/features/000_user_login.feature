@@ -6,7 +6,7 @@ Feature: [P&V-USE01] User login
     Given I open home page
     When I fill credentials for "<userType>" User and Login
     Then I see in title "Play & Visualise"
-    Then the home page is opened
+    And the home page is opened
 
     Examples:
       | userType         |

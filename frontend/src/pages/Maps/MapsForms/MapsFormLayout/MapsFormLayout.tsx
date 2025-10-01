@@ -56,9 +56,15 @@ function MapsFormLayout({
               display: 'flex',
               justifyContent: 'flex-end',
               height: '52px',
+              minHeight: '52px',
+              maxHeight: '52px',
             }}
           >
-            <Button onClick={onCloseSidebar} startIcon={<ArrowBackIosNewIcon fontSize="small" />}>
+            <Button
+              onClick={onCloseSidebar}
+              sx={{ padding: '10px 24px' }}
+              startIcon={<ArrowBackIosNewIcon fontSize="small" />}
+            >
               {t(`${TRANSLATION_PREFIX}.close`)}
             </Button>
           </Box>

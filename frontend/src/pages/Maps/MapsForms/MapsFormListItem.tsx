@@ -111,6 +111,7 @@ function MapsFormListItem({
               >
                 {!isReadOnly && showAddButton && (
                   <Box
+                    data-testid="maps-form-list-actions"
                     component="div"
                     sx={{
                       padding: '5px 14px 5px 14px !important',

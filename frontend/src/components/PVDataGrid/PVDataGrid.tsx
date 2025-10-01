@@ -28,14 +28,14 @@ export default function GenericDataGrid<T extends GridValidRowModel>(
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(pageSize ?? DEFAULT_PAGE_SIZE);
   const paginatedRows = rows.slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage);
-  const rowsPerPageOptions = [5, 9, 10, 25, 50];
+  const rowsPerPageOptions = [5, 10, 20, 50];
   const { t } = useTranslation();
 
   return (
     <Box sx={{ height, width: '100%', minHeight: '300px' }}>
       <DataGrid
         className="data-grid-table"
-        rows={hideLargePagination ? rows : paginatedRows}
+        rows={paginatedRows}
         columns={columns}
         getRowHeight={!hideLargePagination ? () => 'auto' : undefined}
         sx={{
@@ -69,7 +69,7 @@ export default function GenericDataGrid<T extends GridValidRowModel>(
           setRowsPerPage(parseInt(e.target.value, 10));
           setPage(0);
         }}
-        rowsPerPageOptions={rowsPerPageOptions}
+        rowsPerPageOptions={hideLargePagination ? [] : rowsPerPageOptions}
         labelRowsPerPage={hideLargePagination ? '' : t('common.rowsPerPage')}
         sx={{
           paddingLeft: '0px !important',

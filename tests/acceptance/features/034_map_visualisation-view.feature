@@ -116,7 +116,7 @@ Feature: [P&V-VIZ01] Select map to display
     When I click Open on "MAP_admin_pub" map
     Then map error message "AJAXError" appear
 
-  @TC12888 @tech @axe @webGL
+  @TC12888 @TC12889 @tech @axe @webGL
   Scenario: P&V-VIZ10-FTC01 - The system successfully enables the side-by-side mode from the maps’ representation menu.
     Given I am logged in as technician
     And I navigate to "Maps"
@@ -133,4 +133,13 @@ Feature: [P&V-VIZ01] Select map to display
     And I hide 1 layer
     Then maps should be same
 
-
+  @TC12897 @tech @webGL
+  Scenario: P&V-VIZ11-FTC01 - The system successfully switches from side-by-side mode to standard mode.
+    Given I am logged in as technician
+    And I navigate to "Maps"
+    And I click Open on "MAP_tech_pub" map
+    When I click "Compare" button
+    Then I should see maps in compare view
+    And I see button "Compare" is disabled in maps actions
+    When I click "2D View" button
+    Then I should see maps in 2D view

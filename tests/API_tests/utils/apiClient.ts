@@ -14,7 +14,10 @@ export async function newApiContext(): Promise<APIRequestContext> {
     try {
         const tokens = await getToken();
         const token = tokens && tokens.access_token;
-        if (token) headers['cookie'] = `access_token=${token}`;
+        if (token) {
+            headers['cookie'] = `access_token=${token}`
+            headers['Authorization'] = `Bearer ${token}`;
+        }
     } catch {
         console.log("No token found");
     }

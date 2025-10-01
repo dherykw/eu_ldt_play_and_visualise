@@ -17,12 +17,13 @@ export class LoginPage extends CommonPage {
     readonly toolsButtonLocator: Locator;
     readonly toolNameLocator: (name: string) => Locator;
     readonly informationIconLocator: Locator;
+
     constructor(page: Page) {
         super(page);
         this.usernameLocator = page.locator("#username-label");
         this.passwordLocator = page.getByRole("textbox", {name: "password"});
         this.errorMessageLocator = page.locator("#username-error");
-        this.playAndVisualizeLinkLocator = page.getByRole("link", {name: "Play & Visualize"});
+        this.playAndVisualizeLinkLocator = page.getByRole("link", {name: "Play & "});
         this.toolsButtonLocator = page.getByTestId('tools-button')
         this.toolNameLocator = (name: string) => page.getByTestId(`app-link-${name}`);
         this.informationIconLocator = page.getByTestId('InfoOutlinedIcon');
@@ -100,7 +101,7 @@ export class LoginPage extends CommonPage {
     }
 
     async checkToolsButtonVisibility(isVisible: boolean) {
-        if (isVisible){
+        if (isVisible) {
             await expect(this.toolsButtonLocator)
                 .toBeVisible();
         } else {

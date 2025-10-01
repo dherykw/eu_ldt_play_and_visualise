@@ -46,6 +46,5 @@ Feature: [P&V-DAT03] Delete a data source
     When data source is unavailable
     And I click "Yes, Delete" button
     Then error message "Error deleting Data Source" appear
-#    Then error message "Try again later" appear
 
 

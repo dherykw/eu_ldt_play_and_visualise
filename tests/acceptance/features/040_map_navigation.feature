@@ -16,6 +16,8 @@ Feature:  [P&V-NAV01] Zoom on the view of a map (ID: 12833)
       | Name       | DataLayers | Type   | Color  | Opacity |
       | VIS_Pinkie | Pinkie     | Circle | ffc0cb | 100     |
     And I click "Save" button
+    Then warning dialog "Save" appear
+    When I click "Save" button
     Then "A new map has been added" message is displayed
 
     Examples:
@@ -73,4 +75,30 @@ Feature:  [P&V-NAV01] Zoom on the view of a map (ID: 12833)
     When I move the map down
     Then the map visualization should have changed
 
+
+
+  @TC12910 @tech
+  Scenario: P&V-NAV03-FTC01 - The system successfully rotates the map to a new area
+    Given I am logged in as technician
+    And I navigate to "Maps"
+    And I click Open on "MAP_nav" map
+    And capture map image
+    When I rotate map to the left
+    Then the map visualization should have changed
+    And capture map image
+    When I rotate map to the right
+    Then the map visualization should have changed
+
+
+  @TC12904 @tech
+  Scenario: P&V-NAV04-FTC01 - The system successfully pitches in on the map
+    Given I am logged in as technician
+    And I navigate to "Maps"
+    And I click Open on "MAP_nav" map
+    And capture map image
+    When I pitch the map up
+    Then the map visualization should have changed
+    And capture map image
+    When I pitch the map down
+    Then the map visualization should have changed
 

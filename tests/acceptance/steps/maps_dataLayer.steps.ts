@@ -53,15 +53,18 @@ When(/^maps visualisation is unavailable$/, async ({page}) => {
 });
 
 When(/^I (add|update) layer in map with:$/, async ({}, action: string, layerTable: DataTable) => {
-    if(!await mapsPage.addLayerToMapButton.isVisible()) await mapsPage.layerButtonLocator.click();
+    if (!await mapsPage.addLayerToMapButton.isVisible()) await mapsPage.layerButtonLocator.click();
     if (action === 'add') await mapsPage.fillAddingLayerToMapForm(layerTable.hashes())
     if (action === 'update') await mapsPage.fillLayerForm(layerTable.hashes()[0])
 });
 
-When(/^layers in map are sorted as below:$/, async ({},  layerTable: DataTable) => {
-     await mapsPage.checkSortedLayers(layerTable.hashes())
+When(/^layers in map are sorted as below:$/, async ({}, layerTable: DataTable) => {
+    await mapsPage.checkSortedLayers(layerTable.hashes())
 });
 
 When('I move {string} layer on top', async ({}, name: string) => {
     await mapsPage.moveLayerToTop(name)
+});
+When(/^I add new Layer$/, async ({page}) => {
+    await page.getByText('Add', {exact: true}).click()
 });

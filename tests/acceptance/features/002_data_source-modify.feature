@@ -14,6 +14,8 @@ Feature: [P&V-DAT02] Modify a data source
       | Name      | Source Configuration Type | Source Configuration Url | Security Configuration Type |
       | AT_Edit_P | EU LDT Data Platform      | http://localhost:3211/   | EU LDT IDENTITY MANAGEMENT  |
     And I click "Save" button
+    Then warning dialog "Save" appear
+    When I click "Save" button
     Then "Data Source updated successfully" message is displayed
     And I filter data source with "AT_Edit_P"
     And new "AT_Edit_P" data source is displayed in list
@@ -27,6 +29,8 @@ Feature: [P&V-DAT02] Modify a data source
       | Name      | Source Configuration Type    | Source Configuration Url | Security Configuration Type |
       | AT_Edit_U | EU LDT Use Cases & Scenarios | http://localhost:3211/   | EU LDT IDENTITY MANAGEMENT  |
     And I click "Save" button
+    Then warning dialog "Save" appear
+    When I click "Save" button
     Then "Data Source updated successfully" message is displayed
     And I filter data source with "AT_Edit_U"
     And new "AT_Edit_U" data source is displayed in list
@@ -41,6 +45,8 @@ Feature: [P&V-DAT02] Modify a data source
       | Name      | Source Configuration Type | Source Configuration Url | Security Configuration Type |
       | AT_Edit_E | External                  | http://localhost:3211/   | EU LDT IDENTITY MANAGEMENT  |
     And I click "Save" button
+    Then warning dialog "Save" appear
+    When I click "Save" button
     Then "Data Source updated successfully" message is displayed
     And I filter data source with "AT_Edit_E"
     And new "AT_Edit_E" data source is displayed in list
@@ -99,6 +105,8 @@ Feature: [P&V-DAT02] Modify a data source
       | Name       | Source Configuration Type | Source Configuration Url | Security Configuration Type |
       | AT_Edit_PL | EU LDT Data Platform      | http://localhost:3211/   | EU LDT IDENTITY MANAGEMENT  |
     And I click "Cancel" button
+    Then warning dialog "Discard" appear
+    When I click "Discard" button
     Then "Data Source has been updated." message is not displayed
     And new "AT_Edit_PL" data source is not displayed in list
 
@@ -112,6 +120,8 @@ Feature: [P&V-DAT02] Modify a data source
       | AT_Edit_PL | EU LDT Data Platform      | http://localhost:3211/   | EU LDT IDENTITY MANAGEMENT  |
     And data source is unavailable for saving
     And I click "Save" button
+    Then warning dialog "Save" appear
+    When I click "Save" button
     Then "Data Source has been updated." message is not displayed
     And new "AT_Edit_PL" data source is not displayed in list
     And error message "Error saving Data Source" appear

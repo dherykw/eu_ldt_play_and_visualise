@@ -15,7 +15,7 @@ export class MapsPage extends CommonPage {
     readonly mapActionButtons: (name: string) => Locator;
     readonly visibilityButton: (name: string) => Locator;
     readonly mapsFormItems: Locator;
-    public initialMapScreenshot: Buffer | null = null;
+    public initialMapScreenshot: any;
     readonly layoutColorPickerLocator: Locator;
     readonly mapZoomValue: Locator
     readonly zoomButton: (name: string) => Locator
@@ -32,7 +32,7 @@ export class MapsPage extends CommonPage {
         this.mapGridLocator = page.getByTestId('map-grid-container');
         this.mapItemLocator = (name: string) => this.mapGridLocator.getByTestId(/map-item-/).filter({hasText: name});
         this.moreButtonInMap = (name: string) => this.mapItemLocator(name).locator("[id^=\"long-button-\"]");
-        this.addLayerToMapButton = this.mapVisualisationForm.getByRole('button', {name: 'Add Layer'});
+        this.addLayerToMapButton = this.mapVisualisationForm.getByText( 'Add', {exact: true});
         this.mapItemsListLayersLocator = this.page.getByTestId('maps-form-list-Layers')
         this.mapsFormItems = this.page.getByTestId('maps-form-item')
         this.layoutColorPickerLocator = this.page.getByTestId('configuration.color-color-selector')
@@ -44,6 +44,23 @@ export class MapsPage extends CommonPage {
         this.mapCompareLocator = this.page.getByTestId('map-compare-one')
         this.layerButtonLocator = this.mapVisualisationForm.getByTestId('layers-plots-button')
         this.mapButtonLocator = this.mapVisualisationForm.getByTestId('map-information-button')
+    }
+
+    async waitForZoomToNotChange() {
+        let zoomChanged = true
+        if (await this.mapZoomValue.first().isVisible()) {
+            let initialZoomValue = await this.mapZoomValue.first().textContent();
+            let retry = 0;
+            while (zoomChanged || retry > 10) {
+                initialZoomValue = await this.mapZoomValue.first().textContent();
+                await this.page.waitForTimeout(1000);
+                const finalZoomValue = await this.mapZoomValue.first().textContent();
+                if (finalZoomValue === initialZoomValue) {
+                    zoomChanged = false;
+                }
+                retry++;
+            }
+        }
     }
 
     async navigateToMapsSubpage(name: string) {
@@ -129,9 +146,12 @@ export class MapsPage extends CommonPage {
                     await this.clearButton('Municipalities').click();
                 }
             } else {
-                await this.page.getByRole('combobox', {name: 'Municipalities'}).click();
-                await this.page.getByRole('option', {name: data['Municipalities']}).click();
-                await this.page.getByRole('combobox', {name: 'Municipalities'}).press('Tab');
+                const municipalities = data['Municipalities'].split(',')
+                for (const municipality of municipalities) {
+                    await this.page.getByRole('combobox', {name: 'Municipalities'}).click();
+                    await this.page.getByRole('option', {name: municipality}).click();
+                    await this.page.getByRole('combobox', {name: 'Municipalities'}).press('Tab');
+                }
             }
         }
     }
@@ -147,6 +167,8 @@ export class MapsPage extends CommonPage {
             if (layerData['DataLayers'] === '') {
                 if (await this.clearButton('DataLayers').isVisible()) {
                     await this.clearButton('DataLayers').click();
+                } else {
+                    await this.mapItemsListLayersLocator.getByRole('combobox', {name: 'DataLayers'}).press('Tab');
                 }
             } else {
                 await this.page.getByRole('combobox', {name: 'DataLayers'}).fill(layerData['DataLayers']);
@@ -206,6 +228,8 @@ export class MapsPage extends CommonPage {
 
     async openKanbanMapDetails(name: string) {
         await this.mapItemLocator(name).getByRole('button', {name: 'Open'}).click();
+        await this.page.waitForTimeout(1000);
+        await this.waitForZoomToNotChange()
     }
 
     async isMapVisible(name: string, isVisible: boolean) {
@@ -244,7 +268,9 @@ export class MapsPage extends CommonPage {
         }
 
         const currentScreenshot = await this.mapLocator.screenshot();
-        expect(Buffer.compare(this.initialMapScreenshot, currentScreenshot)).not.toBe(0);
+        await compareImages(this.initialMapScreenshot, currentScreenshot, false, 20)
+        //
+        // expect(Buffer.compare(this.initialMapScreenshot, currentScreenshot)).not.toBe(0);
     }
 
     async moveLayerToTop(name: string) {
@@ -272,19 +298,7 @@ export class MapsPage extends CommonPage {
     async compareMapsAreSame(isNotSame: boolean) {
         await this.page.waitForTimeout(2000);
         await expect(this.mapCompareLocator).toHaveCount(2)
-        let zoomChanged = true
-        let initialZoomValue = await this.mapZoomValue.first().textContent();
-        let retry = 0;
-        while (zoomChanged || retry > 10) {
-            initialZoomValue = await this.mapZoomValue.first().textContent();
-            await this.page.waitForTimeout(500);
-            const finalZoomValue = await this.mapZoomValue.first().textContent();
-            if (finalZoomValue === initialZoomValue) {
-                zoomChanged = false;
-            }
-            retry++;
-        }
-
+        await this.waitForZoomToNotChange()
         const leftMap = await this.mapCompareLocator.nth(0).screenshot();
         const rightMap = await this.mapCompareLocator.nth(1).screenshot();
 
@@ -313,5 +327,35 @@ export class MapsPage extends CommonPage {
         await this.page.mouse.move(box.x + box.width / 2 + horizontal, box.y + box.height / 2 + vertical, {steps: 10})
         await this.page.waitForTimeout(100)
         await this.page.mouse.up();
+    }
+
+    async rotateMap(direction: 'left' | 'right') {
+        const directionButton = direction === 'left' ? 'ArrowLeft' : 'ArrowRight'
+        await this.mapLocator.click()
+        await this.mapLocator.press('Shift+' + directionButton, {delay: 100})
+    }
+
+    async pitchMap(direction: 'up' | 'down') {
+        const vertical = direction === 'up' ? -100 : direction === 'down' ? 100 : 0;
+        await this.mapLocator.click()
+        const box = await this.mapLocator.boundingBox();
+        await this.mapLocator.hover();
+        await this.page.mouse.down({button: 'right'});
+        await this.page.mouse.move(box.x + box.width / 2, box.y + box.height / 2 + vertical, {steps: 10})
+        await this.page.waitForTimeout(100)
+        await this.page.mouse.up();
+    }
+
+    async addRemoveMunicipality(action: 'add' | 'remove', name: string) {
+        if (action === 'add') {
+            await this.page.getByRole('combobox', {name: 'Municipalities'}).click();
+            await this.page.getByRole('option', {name: name}).click();
+            await this.page.getByRole('combobox', {name: 'Municipalities'}).press('Tab');
+        } else {
+            const buttonLocator = this.page.getByRole('button', {name})
+            await buttonLocator.scrollIntoViewIfNeeded();
+            const box = await buttonLocator.boundingBox();
+            await buttonLocator.click({position: {x: box.width -10, y: box.height -10}});
+        }
     }
 }

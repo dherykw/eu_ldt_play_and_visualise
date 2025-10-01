@@ -70,13 +70,13 @@ When(/^I click visibility on "([^"]*)" layer$/, async ({page}, visibility: strin
 });
 
 When('the map visualization should have changed', async ({page}) => {
-    await page.waitForLoadState('load')
+    await mapsPage.waitForZoomToNotChange()
     await page.waitForTimeout(1000)
     await mapsPage.verifyMapHasChanged();
 });
 
 When('capture map image', async ({page}) => {
-    await page.waitForLoadState('load')
+    await mapsPage.waitForZoomToNotChange()
     await page.waitForTimeout(1000)
     await mapsPage.captureMapScreenshot();
 });
@@ -90,8 +90,12 @@ When(/^visibility icon display (hidden|show) value for "([^"]*)" layer$/, async 
 
 });
 
-Then(/^I should see maps in compare view$/, async ({}) => {
-    await expect(mapsPage.mapCompareLocator).toHaveCount(2)
+Then(/^I should see maps in (compare view|2D view)$/, async ({}, viewMode: string) => {
+    if (viewMode === 'compare view') await expect(mapsPage.mapCompareLocator).toHaveCount(2)
+    else {
+        await expect(mapsPage.mapLocator).toHaveCount(1)
+        await expect(mapsPage.mapCompareLocator).not.toBeVisible()
+    }
 });
 
 Then('maps should( not) be same', async ({$step, browser}) => {
@@ -145,4 +149,22 @@ When(/^I move the map (up|down)$/, async ({}, direction: string) => {
 
 Given(/^I open Layers information$/, async ({}) => {
     await mapsPage.layerButtonLocator.click()
+});
+When(/^I rotate map to the (left|right)$/, async ({}, direction: 'left' | 'right') => {
+    await mapsPage.rotateMap(direction)
+});
+When(/^I pitch the map (up|down)$/, async ({}, direction: 'up' | 'down') => {
+    await mapsPage.pitchMap(direction)
+});
+When(/^I add municipality "([^"]*)" to map$/, async ({}, minicipality: string) => {
+    await mapsPage.addRemoveMunicipality('add', minicipality)
+
+});
+When(/^I remove municipality "([^"]*)" from map$/, async ({}, minicipality: string) => {
+    await mapsPage.addRemoveMunicipality('remove', minicipality)
+
+});
+When(/^I clear municipality list$/, async ({page},) => {
+    await page.getByRole('combobox', {name: 'Municipalities'}).click();
+    await mapsPage.clearButton('Municipalities').click()
 });

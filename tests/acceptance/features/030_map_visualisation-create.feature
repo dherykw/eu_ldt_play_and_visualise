@@ -11,6 +11,8 @@ Feature: [P&V-MAP01] Create and configure a new map (ID: 12716)
       | Name  | Description | Scope Type | Map Style Information | Municipalities       |
       | FTC01 | test        | Private    | Liberty_layer         | MUN_Populated_places |
     And I click "Save" button
+    Then warning dialog "Save" appear
+    When I click "Save" button
     Then "A new map has been added" message is displayed
 
   @TC12719

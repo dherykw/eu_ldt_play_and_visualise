@@ -1,7 +1,7 @@
 import {expect} from "@playwright/test";
 import {LoginPage} from "./pageObject/login.page";
 import {Given, When, Then, Before} from "../support/hooks";
-import {blockResponses, mockPolicy, serverIsUnreachable} from "../support/commonFunctions";
+import {blockResponses, mockPolicy} from "../support/commonFunctions";
 import {checkAccessibility} from "../support/checkAccessibility";
 import {returnGeneratedToken} from "../support/generateToken";
 
@@ -49,10 +49,6 @@ Then("the home page is opened", async ({page}) => {
 
 Then("I should see login error message {string}", async ({}, message: string) => {
     await loginPage.errorMessageDisplayed(message);
-});
-
-Given("the authentication server is unreachable", async ({page}) => {
-    await serverIsUnreachable(page);
 });
 
 Given("the redirection is unreachable", async ({page}) => {

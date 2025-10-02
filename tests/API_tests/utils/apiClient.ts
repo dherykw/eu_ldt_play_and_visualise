@@ -1,5 +1,5 @@
 import {request, APIRequestContext} from '@playwright/test';
-import {getToken} from "../../acceptance_setup/getToken";
+import {getToken, returnCsrf} from "../../acceptance_setup/getToken";
 import {dirname} from 'path';
 import {fileURLToPath} from 'url';
 // @ts-ignore
@@ -14,9 +14,15 @@ export async function newApiContext(): Promise<APIRequestContext> {
     try {
         const tokens = await getToken();
         const token = tokens && tokens.access_token;
+        const csrf = await returnCsrf(token);
+        const csrfCookie = csrf.headers['set-cookie'];
+        const csrfToken = csrf.data.csrfToken;
         if (token) {
-            headers['cookie'] = `access_token=${token}`
+            headers['Accept'] = '*/*';
+            headers['Connection'] = 'keep-alive';
+            headers['cookie'] = `access_token=${token};${csrfCookie}`
             headers['Authorization'] = `Bearer ${token}`;
+            headers['X-CSRF-Token'] = csrfToken;
         }
     } catch {
         console.log("No token found");

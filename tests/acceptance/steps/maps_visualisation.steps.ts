@@ -111,7 +111,7 @@ When(/^I click on "([^"]*)" in (left|right) map$/, async ({}, buttonName: string
 
 });
 When(/^I hide (\d+) layer$/, async ({page}, layerRow: number) => {
-    await page.getByTestId('map-layers-dropdown').locator('..').getByRole('button').nth(layerRow - 1).click()
+    await page.getByRole('button', {name: 'Hide layer'}).nth(layerRow - 1).click()
     await page.locator('.MuiPopover-root.MuiModal-root.css-17ewevk > .MuiBackdrop-root').click();
 });
 

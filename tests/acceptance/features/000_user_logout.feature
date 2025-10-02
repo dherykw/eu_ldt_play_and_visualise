@@ -3,8 +3,7 @@ Feature: [P&V-USE02] User logout
 
   @TC12526
   Scenario Outline: P&V-USE02-FTC01 - The system successful logout
-    Given I open home page
-    And I fill credentials for "<userType>" User and Login
+    Given I am logged in as <userType>
     When I open user menu
     And I click "Logout" menu item
     Then I can see logout dialog
@@ -14,6 +13,6 @@ Feature: [P&V-USE02] User logout
 
 
     Examples:
-      | userType         |
-      | tool1_admin      |
-      | tool1_technician |
+      | userType   |
+      | admin      |
+      | technician |

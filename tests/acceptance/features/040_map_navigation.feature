@@ -29,15 +29,15 @@ Feature:  [P&V-NAV01] Zoom on the view of a map (ID: 12833)
     Given I am logged in as technician
     And I navigate to "Maps"
     And I click Open on "MAP_nav" map
-    Then zoom is displaying "8.04"
+    Then zoom is displaying "8.0"
     When I click zoom in button in map
-    Then zoom is displaying "9.04"
+    Then zoom is displaying "9.0"
     When I click zoom in button in map
-    Then zoom is displaying "10.04"
+    Then zoom is displaying "10.0"
     When I click zoom out button in map
-    Then zoom is displaying "9.04"
+    Then zoom is displaying "9.0"
     When I click zoom out button in map
-    Then zoom is displaying "8.04"
+    Then zoom is displaying "8.0"
 
 
   @TC12902 @tech

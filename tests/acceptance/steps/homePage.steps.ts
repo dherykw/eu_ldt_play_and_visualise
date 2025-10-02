@@ -68,15 +68,19 @@ When("I confirm logout", async ({}) => {
 });
 
 Then("I am logged out", async ({}) => {
-    await loginPage.loginPageDisplayed();
+    await loginPage.verifyUserIsLoggedIn(false);
 });
 
-Given("I am logged in( as admin)( as technician)", async ({page, $step}) => {
+Given("I am logged in( as admin)( as technician)( as no access user)", async ({page, $step}) => {
     await mockPolicy(page)
     let userName = "tool1_user"
     if ($step.title.includes('admin')) userName = "tool1_admin"
     if ($step.title.includes('technician')) userName = "tool1_technician"
-    const userPassword = process.env[userName.toUpperCase()] || "InvalidPassword";
+    let userPassword = process.env[userName.toUpperCase()] || "InvalidPassword";
+    if ($step.title.includes('as no access user')) {
+        userName = "tool1_noaccess@noaccess.com"
+        userPassword = "4b6Dv{Sw2j<9"
+    }
     const tokens = await returnGeneratedToken(userName, userPassword)
     await page.context().addCookies([
         {

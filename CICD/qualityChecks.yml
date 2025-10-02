@@ -170,50 +170,41 @@ jobs:
     displayName: "SBOM File(s) generation"
     steps:
       - script: |
-          set -e 
-          echo "Installing root dependencies"
-          if [ -f package-lock.json ]; then
-            npm ci
-          else
-            cd backend
-            npm install --legacy-peer-deps
-            cd..
-          fi
+          set -e
 
-          echo "Installing backend..."
-          if [ -f backend/package-lock.json ]; then
-            cd backend
-            npm ci
-            cd ..
-          else
-            cd frontend
-            npm install --legacy-peer-deps
-            cd ..
-          fi
+          echo "=================================="
+          echo "Installing backend dependencies..."
+          cd backend
+          npm install --legacy-peer-deps
+          cd ..
 
-        
-          echo "Installing CycloneDX generator"
-          npm install @cyclonedx/cdxgen
+          echo "Installing frontend dependencies..."
+          cd frontend
+          npm install --legacy-peer-deps
+          cd ..
 
-          echo "Create SBOM backend..."
+          echo "Installing CycloneDX generator globally..."
+          npm install -g @cyclonedx/cdxgen
+
+          echo "Creating SBOM for backend..."
           npx @cyclonedx/cdxgen -o backend-bom.json backend --deep --profile license-compliance
 
-          echo "Create SBOM frontend..."
+          echo "Creating SBOM for frontend..."
           npx @cyclonedx/cdxgen -o frontend-bom.json frontend --deep --profile license-compliance
 
-          echo "Add NEW SBOM..."
+          echo "Merging SBOMs..."
           jq -s '
-            reduce .[] as $item ({}; . * $item | 
+            reduce .[] as $item ({}; . * $item |
               .components = (.components + $item.components | unique) |
               .dependencies = (.dependencies + $item.dependencies | unique)
             )
           ' backend-bom.json frontend-bom.json > $(System.DefaultWorkingDirectory)/SBOM_Tool_1_EU_LDT_Play_and_visualise.json
 
           if [ -f "$(System.DefaultWorkingDirectory)/SBOM_Tool_1_EU_LDT_Play_and_visualise.json" ]; then
-            echo "✅ SBOM CREATE:"
+            echo "✅ SBOM created successfully:"
             ls -lh $(System.DefaultWorkingDirectory)/SBOM_Tool_1_EU_LDT_Play_and_visualise.json
           else
-            echo "❌ ERROR: SBOM_Tool_1_EU_LDT_Play_and_visualise.json DONT CREATE"
+            echo "❌ ERROR: SBOM file was not created."
             exit 1
           fi
 

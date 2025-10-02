@@ -2923,7 +2923,7 @@ paths:
                 type: string
             required:
               - error
-  /api/dataLayers/{dataLayerId}/data:
+  /api/dataLayers/{dataLayerId}/updateLayer:
     get:
       summary: Get data for a specific data layer
       description: Retrieves data for a given data layer ID.

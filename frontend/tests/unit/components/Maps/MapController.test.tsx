@@ -115,7 +115,7 @@ describe('MapController', () => {
 
     await waitFor(() => {
       expect(mockApiService.request).toHaveBeenCalledWith(
-        'dataLayers/test-style-id/data?type=base',
+        'dataLayers/test-style-id/updateLayer?type=base',
         'get',
       );
       expect(MockMapView).toHaveBeenCalledWith(
@@ -160,7 +160,7 @@ describe('MapController', () => {
 
     await waitFor(() => {
       expect(mockApiService.request).toHaveBeenCalledWith(
-        'dataLayers/test-style-id/data?type=base',
+        'dataLayers/test-style-id/updateLayer?type=base',
         'get',
       );
       expect(mockApiService.request).toHaveBeenCalledTimes(1); // Only for mapStyle
@@ -209,7 +209,7 @@ describe('MapController', () => {
 
     await waitFor(() => {
       expect(mockApiService.request).toHaveBeenCalledWith(
-        'dataLayers/test-style-id/data?type=base',
+        'dataLayers/test-style-id/updateLayer?type=base',
         'get',
       );
       expect(MockMapView).toHaveBeenCalled();

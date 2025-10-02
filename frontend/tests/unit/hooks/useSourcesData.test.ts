@@ -69,8 +69,14 @@ describe('useSourcesData', () => {
 
     expect(mockApiService.request).toHaveBeenCalledTimes(3);
     expect(mockApiService.request).toHaveBeenCalledWith(`maps/${mapId}`, 'get');
-    expect(mockApiService.request).toHaveBeenCalledWith(`dataLayers/${layer1Id}/data`, 'get');
-    expect(mockApiService.request).toHaveBeenCalledWith(`dataLayers/${layer2Id}/data`, 'get');
+    expect(mockApiService.request).toHaveBeenCalledWith(
+      `dataLayers/${layer1Id}/updateLayer`,
+      'get',
+    );
+    expect(mockApiService.request).toHaveBeenCalledWith(
+      `dataLayers/${layer2Id}/updateLayer`,
+      'get',
+    );
 
     expect(result.current.mapSources).toEqual([
       { id: layer1Id, type: 'geojson', data: mockLayer1Data },
@@ -133,9 +139,18 @@ describe('useSourcesData', () => {
 
       expect(mockApiService.request).toHaveBeenCalledTimes(4);
       expect(mockApiService.request).toHaveBeenCalledWith(`maps/${mapId}`, 'get');
-      expect(mockApiService.request).toHaveBeenCalledWith(`dataLayers/${layer1Id}/data`, 'get');
-      expect(mockApiService.request).toHaveBeenCalledWith(`dataLayers/${layer2Id}/data`, 'get');
-      expect(mockApiService.request).toHaveBeenCalledWith(`dataLayers/${layer3Id}/data`, 'get');
+      expect(mockApiService.request).toHaveBeenCalledWith(
+        `dataLayers/${layer1Id}/updateLayer`,
+        'get',
+      );
+      expect(mockApiService.request).toHaveBeenCalledWith(
+        `dataLayers/${layer2Id}/updateLayer`,
+        'get',
+      );
+      expect(mockApiService.request).toHaveBeenCalledWith(
+        `dataLayers/${layer3Id}/updateLayer`,
+        'get',
+      );
 
       expect(result.current.mapSources).toEqual([
         { id: layer1Id, type: 'geojson', data: mockLayer1Data },
@@ -186,7 +201,10 @@ describe('useSourcesData', () => {
 
       expect(mockApiService.request).toHaveBeenCalledTimes(2);
       expect(mockApiService.request).toHaveBeenCalledWith(`maps/${mapId}`, 'get');
-      expect(mockApiService.request).toHaveBeenCalledWith(`dataLayers/${layerId}/data`, 'get');
+      expect(mockApiService.request).toHaveBeenCalledWith(
+        `dataLayers/${layerId}/updateLayer`,
+        'get',
+      );
 
       expect(result.current.mapSources).toEqual([]);
       expect(result.current.mapErrors[0].id).toBe(layerId);
@@ -220,8 +238,11 @@ describe('useSourcesData', () => {
 
     expect(mockApiService.request).toHaveBeenCalledTimes(3);
     expect(mockApiService.request).toHaveBeenCalledWith(`maps/${mapId}`, 'get');
-    expect(mockApiService.request).toHaveBeenCalledWith(`dataLayers/${layerId}/data`, 'get');
-    expect(mockApiService.request).toHaveBeenCalledWith(`dataLayers/${anotherLayerId}/data`, 'get');
+    expect(mockApiService.request).toHaveBeenCalledWith(`dataLayers/${layerId}/updateLayer`, 'get');
+    expect(mockApiService.request).toHaveBeenCalledWith(
+      `dataLayers/${anotherLayerId}/updateLayer`,
+      'get',
+    );
 
     expect(result.current.mapSources).toEqual([
       { id: layerId, type: 'geojson', data: mockLayerData },

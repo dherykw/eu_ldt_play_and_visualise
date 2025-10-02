@@ -94,7 +94,7 @@ function MapController({
         setIsMapStyleLoading(true);
         setMapStyleError(undefined);
         try {
-          const apiUrl = `dataLayers/${mapStyle}/data?type=base`;
+          const apiUrl = `dataLayers/${mapStyle}/updateLayer?type=base`;
           const responseData = await apiService.request<{
             data: StyleSpecification;
             errors?: string[];

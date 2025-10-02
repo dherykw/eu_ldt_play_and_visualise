@@ -1,6 +1,7 @@
 import Fastify from 'fastify';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import * as controller from '../../../src/controllers/dataLayer.controller';
+import * as dataLayerDataService from '../../../src/services/dataLayerData.service';
 import authPlugin from '../../../src/plugins/auth';
 import { authProvider } from '../../../src/providers/provider-resolver';
 import { dataLayerRoutes } from '../../../src/routes/dataLayer.routes';
@@ -349,6 +350,65 @@ describe('dataLayerRoutes', () => {
         error: 'Bad Request',
       });
       expect(controller.getDataLayerByName).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('GET /dataLayers/:dataLayerId/updateLayer', () => {
+    beforeEach(() => {
+      vi.spyOn(controller, 'getDataLayerData').mockImplementation(
+        async (req, reply) => {
+          reply.send({
+            id: req.params.dataLayerId,
+            data: { some: 'data' },
+          });
+        }
+      );
+      vi.spyOn(dataLayerDataService, 'fetchDataLayerData').mockResolvedValue({
+        data: { some: 'data' },
+        properties: ['some', 'properties'],
+        errors: [],
+        bounds: [0, 1, 2, 3],
+      });
+    });
+
+    test('calls getDataLayerData controller', async () => {
+      const response = await server.inject({
+        method: 'GET',
+        url: '/dataLayers/123e4567-e89b-12d3-a456-426614174000/updateLayer',
+        headers: {
+          authorization: `Bearer fake-token-${Date.now()}`,
+        },
+      });
+
+      expect(response.statusCode).toBe(200);
+      expect(response.json()).toEqual({
+        bounds: [0, 1, 2, 3],
+        data: {
+          some: 'data',
+        },
+        errors: [],
+        properties: ['some', 'properties'],
+      });
+    });
+
+    test('denies access if user does not have Technician, Admin or User role', async () => {
+      vi.spyOn(authProvider, 'getUserInfo').mockResolvedValue({
+        roles: ['Viewer'],
+      });
+
+      const response = await server.inject({
+        method: 'GET',
+        url: '/dataLayers/123e4567-e89b-12d3-a456-426614174000/updateLayer',
+        headers: {
+          authorization: 'Bearer fake-token',
+        },
+      });
+
+      expect(response.statusCode).toBe(403);
+      expect(response.json()).toEqual({
+        error: 'Forbidden: insufficient permissions',
+      });
+      expect(controller.getDataLayerData).not.toHaveBeenCalled();
     });
   });
 });

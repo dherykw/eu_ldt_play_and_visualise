@@ -56,7 +56,6 @@ export default defineConfig({
     projects: [
         {
             name: "chromium",
-            testMatch: /^(?!.*log(in|out)).*$/,
             use: {...devices["Desktop Chrome"]}
         },
         {
@@ -66,17 +65,14 @@ export default defineConfig({
         },
         {
             name: "firefox",
-            testMatch: /^(?!.*log(in|out)).*$/,
             use: {...devices["Desktop Firefox"]}
         },
         {
             name: "MicrosoftEdge",
-            testMatch: /^(?!.*log(in|out)).*$/,
             use: {...devices["Desktop Edge"], channel: "msedge"}
         },
         {
             name: "webkit",
-            testMatch: /^(?!.*log(in|out)).*$/,
             use: {...devices["Desktop Safari"], channel: "webkit"}
         },
     ]

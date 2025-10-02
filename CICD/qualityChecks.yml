@@ -172,15 +172,27 @@ jobs:
       - script: |
           set -e 
           echo "Installing root dependencies"
-          npm ci || echo "No root dependecies "
+          if [ -f package-lock.json ]; then
+            npm ci
+          else
+            cd backend
+            npm install
+            cd..
+          fi
 
           echo "Installing backend..."
-          cd backend && npm ci && cd ..
+          if [ -f backend/package-lock.json ]; then
+            cd backend
+            npm ci
+            cd ..
+          else
+            cd frontend
+            npm install
+            cd ..
+          fi
 
         
-          echo "Installing frontend..."
-          cd frontend && npm ci && cd ..
-
+          echo "Installing CycloneDX generator"
           npm install @cyclonedx/cdxgen
 
           echo "Create SBOM backend..."

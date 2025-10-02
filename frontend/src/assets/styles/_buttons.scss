@@ -1,7 +1,6 @@
-@use './variables' as *;
 
 .MuiButtonBase-root.MuiButton-root {
-  font-family: $font-family;
+  font-family: 'Open Sans', sans-serif;
   font-weight: 700;
   font-size: 14px;
   line-height: 20px;
@@ -12,29 +11,29 @@
   min-height: 40px;
 
   &.MuiButton-contained {
-    background-color: $primary;
-    color: $onPrimary;
+    background-color: #004494;
+    color: #ffffff;
     border: none;
     border-radius: 8px;
     padding: 0 24px;
   }
 
   &.MuiButton-outlined {
-    color: $primary;
+    color: #004494;
     background-color: transparent;
-    border: 1px solid $outline;
+    border: 1px solid #6f797a;
     border-radius: 8px;
     padding: 0 24px;
   }
 
   &.MuiButton-text {
-    color: $primary;
+    color: #004494;
     background-color: transparent;
     border: none;
     padding: 0 8px;
 
     &:hover {
-      background-color: rgba($primary, 0.04);
+      background-color: rgba(#004494, 0.04);
     }
   }
 }

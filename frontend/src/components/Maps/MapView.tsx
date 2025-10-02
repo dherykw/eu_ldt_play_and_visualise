@@ -9,6 +9,7 @@ import Map, {
   StyleSpecification,
 } from 'react-map-gl/maplibre';
 import useMapCapture from '../../hooks/useMapCapture';
+import { getMapLibreErrorDetails } from '../../utils/mapLibreErrorsManager';
 import { computeTopToBottomOrder } from '../../utils/mapUtils';
 import {
   LayerWithBefore,
@@ -17,7 +18,6 @@ import {
   MapLibreErrorMessage,
   MapSource,
 } from './maps.interfaces';
-import { getMapLibreErrorDetails } from '../../utils/mapLibreErrorsManager';
 
 export const DEFAULT_MAP_STYLE = 'https://tiles.openfreemap.org/styles/positron';
 
@@ -166,7 +166,7 @@ function MapView({
       <Map
         ref={currentMapRef}
         initialViewState={initialViewState}
-        style={{ width: '100%', height: '100%' }}
+        style={{ ...style }}
         mapStyle={mapStyleData ?? DEFAULT_MAP_STYLE}
         styleDiffing={false}
         maxPitch={maxPitch}

@@ -44,8 +44,9 @@ function MapsFormToolbar({
         display: 'flex',
         justifyContent: 'space-between',
         alignItems: 'center',
-        padding: '6px 6px',
+        padding: '6px 16px 6px 6px',
         backgroundColor: '#ffffffff',
+        height: '54px',
       }}
     >
       {!isSidebarOpen && currentMapMode !== MAP_MODES.COMPARE && (

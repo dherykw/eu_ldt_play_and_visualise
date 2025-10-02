@@ -1,4 +1,4 @@
-import { render, screen, fireEvent } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import MapLayersDropdown from '../../../../../src/components/Maps/Compare/MapLayersDropdown';
 import type { LayerConfig } from '../../../../../src/components/Maps/maps.interfaces';
 
@@ -37,14 +37,13 @@ describe('MapLayersDropdown', () => {
   it('renders the layers button and does not show the popover initially', () => {
     render(<MapLayersDropdown layers={defaultLayers} setLayers={mockSetLayers} />);
     expect(screen.getByRole('button', { name: 'domains.maps.fields.layers' })).toBeInTheDocument();
-    expect(screen.queryByTestId('map-layers-dropdown')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('map-layers-popover')).not.toBeInTheDocument();
   });
 
   it('opens the popover when the layers button is clicked', () => {
     render(<MapLayersDropdown layers={defaultLayers} setLayers={mockSetLayers} />);
     fireEvent.click(screen.getByRole('button', { name: 'domains.maps.fields.layers' }));
-    expect(screen.getByTestId('map-layers-dropdown')).toBeInTheDocument();
-    expect(screen.getByText('domains.maps.fields.layers', { selector: 'p' })).toBeInTheDocument();
+    expect(screen.getByTestId('map-layers-popover')).toBeInTheDocument();
     expect(screen.getByText('Layer One')).toBeInTheDocument();
     expect(screen.getByText('[domains.maps.layers.types.fill]')).toBeInTheDocument();
     expect(screen.getByText('Layer Two')).toBeInTheDocument();
@@ -69,13 +68,13 @@ describe('MapLayersDropdown', () => {
     const layerOneToggleButton = screen.getByRole('button', { name: 'Hide layer' });
     expect(layerOneToggleButton).toBeInTheDocument();
     expect(
-      layerOneToggleButton.querySelector('[data-testid="VisibilityIcon"]'),
+      layerOneToggleButton.querySelector('[data-testid="VisibilityOutlinedIcon"]'),
     ).toBeInTheDocument();
 
     const layerTwoToggleButton = screen.getByRole('button', { name: 'Show layer' });
     expect(layerTwoToggleButton).toBeInTheDocument();
     expect(
-      layerTwoToggleButton.querySelector('[data-testid="VisibilityOffIcon"]'),
+      layerTwoToggleButton.querySelector('[data-testid="VisibilityOffOutlinedIcon"]'),
     ).toBeInTheDocument();
   });
 

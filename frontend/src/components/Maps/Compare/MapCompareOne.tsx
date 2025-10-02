@@ -59,7 +59,7 @@ function MapCompareOne({
   );
 
   return (
-    <Box sx={{ flex: 1, height: 'calc(100% - 40px)' }} data-testid="map-compare-one">
+    <Box sx={{ flex: 1, height: '100%' }} data-testid="map-compare-one">
       <MapToolbarSideBySide layers={currentLayers} setLayers={setCurrentLayers} />
       <MapViewComponent
         sources={sources}
@@ -67,7 +67,7 @@ function MapCompareOne({
         interactiveLayers={interactiveLayers ?? []}
         initialViewState={initialViewState}
         mapStyleData={mapStyleData}
-        style={style}
+        style={{ ...style, height: 'calc(100% - 15px)' }}
         maxPitch={maxPitch}
         mapRef={mapRef}
         shouldCapture={false}

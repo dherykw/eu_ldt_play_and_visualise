@@ -64,16 +64,26 @@ describe('MapCompare', () => {
       />,
     );
 
-    const expectedProps = {
+    const expectedPropsFirst = {
       ...defaultProps,
+      style: { ...defaultProps.style, borderBottomLeftRadius: '8px' },
       mapStyleData: undefined,
       maxPitch: undefined,
       onFeatureClick: undefined,
       onLayersChange: expect.any(Function),
     };
 
-    expect(MockedMapCompareOne.mock.calls[0][0]).toEqual(expectedProps);
-    expect(MockedMapCompareOne.mock.calls[1][0]).toEqual(expectedProps);
+    const expectedPropsSecond = {
+      ...defaultProps,
+      style: { ...defaultProps.style, borderBottomRightRadius: '8px' },
+      mapStyleData: undefined,
+      maxPitch: undefined,
+      onFeatureClick: undefined,
+      onLayersChange: expect.any(Function),
+    };
+
+    expect(MockedMapCompareOne.mock.calls[0][0]).toEqual(expectedPropsFirst);
+    expect(MockedMapCompareOne.mock.calls[1][0]).toEqual(expectedPropsSecond);
   });
 
   it('should pass optional props to both children when they are provided', () => {
@@ -100,10 +110,20 @@ describe('MapCompare', () => {
       />,
     );
 
-    const expectedProps = { ...defaultProps, ...optionalProps };
+    const expectedPropsFirst = {
+      ...defaultProps,
+      ...optionalProps,
+      style: { ...defaultProps.style, borderBottomLeftRadius: '8px' },
+    };
 
-    expect(MockedMapCompareOne.mock.calls[0][0]).toEqual(expectedProps);
-    expect(MockedMapCompareOne.mock.calls[1][0]).toEqual(expectedProps);
+    const expectedPropsSecond = {
+      ...defaultProps,
+      ...optionalProps,
+      style: { ...defaultProps.style, borderBottomRightRadius: '8px' },
+    };
+
+    expect(MockedMapCompareOne.mock.calls[0][0]).toEqual(expectedPropsFirst);
+    expect(MockedMapCompareOne.mock.calls[1][0]).toEqual(expectedPropsSecond);
   });
 
   it('should pass optional props as undefined if they are not provided', () => {

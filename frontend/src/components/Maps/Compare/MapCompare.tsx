@@ -1,5 +1,7 @@
-import { StyleSpecification } from 'react-map-gl/maplibre';
+import { Box } from '@mui/material';
 import { CSSProperties, useEffect, useMemo, useState } from 'react';
+import { StyleSpecification } from 'react-map-gl/maplibre';
+import { mergeVisibilityFromCompare } from '../../../utils/mapCompareLayers';
 import {
   LayerConfig,
   MapInitialViewState,
@@ -8,7 +10,6 @@ import {
 } from '../maps.interfaces';
 import { MapViewProps } from '../MapView';
 import MapCompareOne from './MapCompareOne';
-import { mergeVisibilityFromCompare } from '../../../utils/mapCompareLayers';
 
 interface MapCompareProps {
   readonly MapViewComponent: React.ComponentType<MapViewProps>;
@@ -57,36 +58,64 @@ function MapCompare({
   }, [compared, onComparedLayersChange]);
 
   return (
-    <>
-      <MapCompareOne
-        MapViewComponent={MapViewComponent}
-        sources={sources}
-        layers={layers}
-        interactiveLayers={interactiveLayers ?? []}
-        initialViewState={initialViewState}
-        mapStyleData={mapStyleData}
-        style={style}
-        maxPitch={maxPitch}
-        onMapError={onMapError}
-        isLoadingMapData={isLoadingMapData}
-        onFeatureClick={onFeatureClick}
-        onLayersChange={setLeftLayers}
-      />
-      <MapCompareOne
-        MapViewComponent={MapViewComponent}
-        sources={sources}
-        layers={layers}
-        interactiveLayers={interactiveLayers ?? []}
-        initialViewState={initialViewState}
-        mapStyleData={mapStyleData}
-        style={style}
-        maxPitch={maxPitch}
-        onMapError={onMapError}
-        isLoadingMapData={isLoadingMapData}
-        onFeatureClick={onFeatureClick}
-        onLayersChange={setRightLayers}
-      />
-    </>
+    <Box
+      sx={{
+        padding: '0px 16px 16px 16px',
+        display: 'flex',
+        flexDirection: 'row',
+        width: '100%',
+        gap: '8px',
+        overflow: 'hidden',
+      }}
+      data-testid="map-compare"
+    >
+      <Box
+        sx={{
+          width: '100%',
+          border: '1px solid #C4C9CF',
+          borderTopLeftRadius: '8px',
+          borderBottomLeftRadius: '8px',
+        }}
+      >
+        <MapCompareOne
+          MapViewComponent={MapViewComponent}
+          sources={sources}
+          layers={layers}
+          interactiveLayers={interactiveLayers ?? []}
+          initialViewState={initialViewState}
+          mapStyleData={mapStyleData}
+          style={{ ...style, borderBottomLeftRadius: '8px' }}
+          maxPitch={maxPitch}
+          onMapError={onMapError}
+          isLoadingMapData={isLoadingMapData}
+          onFeatureClick={onFeatureClick}
+          onLayersChange={setLeftLayers}
+        />
+      </Box>
+      <Box
+        sx={{
+          width: '100%',
+          border: '1px solid #C4C9CF',
+          borderTopRightRadius: '8px',
+          borderBottomRightRadius: '8px',
+        }}
+      >
+        <MapCompareOne
+          MapViewComponent={MapViewComponent}
+          sources={sources}
+          layers={layers}
+          interactiveLayers={interactiveLayers ?? []}
+          initialViewState={initialViewState}
+          mapStyleData={mapStyleData}
+          style={{ ...style, borderBottomRightRadius: '8px' }}
+          maxPitch={maxPitch}
+          onMapError={onMapError}
+          isLoadingMapData={isLoadingMapData}
+          onFeatureClick={onFeatureClick}
+          onLayersChange={setRightLayers}
+        />
+      </Box>
+    </Box>
   );
 }
 

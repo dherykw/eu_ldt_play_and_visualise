@@ -23,6 +23,7 @@ function MapToolbarSideBySide({ layers, setLayers }: MapToolbarSideBySideProps) 
         justifyContent: 'center',
         gap: '16px',
         marginLeft: '8px',
+        height: '30px',
       }}
       data-testid="map-toolbar-side-by-side"
     >

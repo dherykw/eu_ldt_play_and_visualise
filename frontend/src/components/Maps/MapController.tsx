@@ -17,6 +17,8 @@ import {
 } from './maps.interfaces';
 import type { MapViewProps } from './MapView';
 import MapModeController from './MapModeController';
+import { MAP_MODES } from '../../config/config.const';
+import { GeographicalBoundary } from '../../models/municipalities.model';
 
 interface MapControllerProps {
   readonly apiService: IApiService;
@@ -24,7 +26,6 @@ interface MapControllerProps {
   readonly mapStyle: string | undefined;
   readonly style: CSSProperties;
   readonly layers: LayerConfig[];
-  readonly maxPitch?: number;
   readonly id: string | undefined;
   readonly MapViewComponent: React.ComponentType<MapViewProps>;
   readonly mapRef: React.RefObject<MapRef | null>;
@@ -36,6 +37,8 @@ interface MapControllerProps {
   readonly onMapStyleData: (mapStyleInfo: MapStyleInfo) => void;
   readonly currentMapMode: string;
   readonly onApplyCompareResult?: (layers: LayerConfig[]) => void;
+  readonly on3DStatusChange: (enabled: boolean) => void;
+  readonly combineBoundary: GeographicalBoundary;
 }
 
 function MapController({
@@ -44,7 +47,6 @@ function MapController({
   mapStyle,
   style,
   layers,
-  maxPitch,
   id,
   MapViewComponent,
   mapRef,
@@ -56,6 +58,8 @@ function MapController({
   onMapStyleData,
   currentMapMode,
   onApplyCompareResult,
+  on3DStatusChange,
+  combineBoundary,
 }: MapControllerProps): React.ReactElement {
   const { mapSources, isLoadingMapData, mapErrors } = useSourcesData(apiService, id ?? '');
   const [allMapSources, setAllMapSources] = useState<MapSource[]>([]);
@@ -69,6 +73,7 @@ function MapController({
   const [mapStyleError, setMapStyleError] = useState<MapError | undefined>(undefined);
   const [retryKey, setRetryKey] = useState(0);
   const { t } = useTranslation();
+  const [is3DEnabled, setIs3DEnabled] = useState(false);
 
   const handleMapViewError = (error: MapLibreErrorMessage) => {
     setMapViewErrors([error]);
@@ -111,6 +116,11 @@ function MapController({
           } else {
             setMapStyleError(undefined);
             setResolvedMapStyleData(responseData.data);
+            // eslint-disable-next-line operator-linebreak
+            const enable3D =
+              responseData.data?.layers?.some((l) => l.type === 'fill-extrusion') ?? false;
+            setIs3DEnabled(enable3D);
+            on3DStatusChange(enable3D);
           }
         } catch (error: unknown) {
           let customError: CustomError;
@@ -169,6 +179,8 @@ function MapController({
     onErrors(errorsToPropagate);
   }, [errorsToPropagate, onErrors]);
 
+  const mapKey = useMemo(() => JSON.stringify(initialViewState), [initialViewState]);
+
   return (
     <>
       {errorsDisplayedInternally.length > 0 && (
@@ -201,7 +213,7 @@ function MapController({
         initialViewState={initialViewState}
         mapStyleData={resolvedMapStyleData}
         style={style}
-        maxPitch={maxPitch}
+        maxPitch={currentMapMode === MAP_MODES.THREE_D_VIEW ? 85 : 0}
         mapRef={mapRef}
         shouldCapture={shouldCapture}
         maxBytesForImage={maxBytesForImage}
@@ -211,6 +223,9 @@ function MapController({
         onFeatureClick={onFeatureClick}
         currentMapMode={currentMapMode}
         onApplyCompareResult={onApplyCompareResult}
+        is3DEnabled={is3DEnabled}
+        mapKey={mapKey}
+        combineBoundary={combineBoundary}
       />
     </>
   );
@@ -219,7 +234,6 @@ function MapController({
 export default MapController;
 
 MapController.defaultProps = {
-  maxPitch: undefined,
   onFeatureClick: undefined,
   maxBytesForImage: undefined,
   onApplyCompareResult: undefined,

@@ -91,6 +91,7 @@ describe('MapButtons', () => {
         handleSetMapMode={mockHandleSetMode}
         currentMapMode={MAP_MODES.COMPARE}
         hasLayers
+        enable3D
       />,
     );
 
@@ -114,6 +115,7 @@ describe('MapButtons', () => {
         handleSetMapMode={mockHandleSetMode}
         currentMapMode={MAP_MODES.TWO_D_VIEW}
         hasLayers
+        enable3D
       />,
     );
     const summaryButton = screen.getByText('domains.maps.buttons.summary').closest('button');
@@ -130,6 +132,7 @@ describe('MapButtons', () => {
         handleSetMapMode={mockHandleSetMode}
         currentMapMode={MAP_MODES.TWO_D_VIEW}
         hasLayers
+        enable3D
       />,
     );
     const compareButton = screen.getByText('domains.maps.buttons.compare').closest('button');
@@ -146,6 +149,7 @@ describe('MapButtons', () => {
         handleSetMapMode={mockHandleSetMode}
         currentMapMode={MAP_MODES.TWO_D_VIEW}
         hasLayers
+        enable3D
       />,
     );
 
@@ -167,6 +171,7 @@ describe('MapButtons', () => {
         handleSetMapMode={mockHandleSetMode}
         currentMapMode={MAP_MODES.SUMMARY}
         hasLayers
+        enable3D={false}
       />,
     );
 
@@ -191,6 +196,7 @@ describe('MapButtons', () => {
         handleSetMapMode={mockHandleSetMode}
         currentMapMode={MAP_MODES.TWO_D_VIEW}
         hasLayers
+        enable3D
       />,
     );
 
@@ -214,6 +220,7 @@ describe('MapButtons', () => {
         handleSetMapMode={mockHandleSetMode}
         currentMapMode={MAP_MODES.TWO_D_VIEW}
         hasLayers
+        enable3D={false}
       />,
     );
 
@@ -235,6 +242,7 @@ describe('MapButtons', () => {
         handleSetMapMode={mockHandleSetMode}
         currentMapMode={MAP_MODES.SUMMARY}
         hasLayers
+        enable3D
       />,
     );
 
@@ -252,6 +260,7 @@ describe('MapButtons', () => {
         handleSetMapMode={mockHandleSetMode}
         currentMapMode={MAP_MODES.TWO_D_VIEW}
         hasLayers
+        enable3D={false}
       />,
     );
 
@@ -273,6 +282,7 @@ describe('MapButtons', () => {
         handleSetMapMode={mockHandleSetMode}
         currentMapMode={MAP_MODES.TWO_D_VIEW}
         hasLayers={false}
+        enable3D
       />,
     );
 
@@ -293,6 +303,7 @@ describe('MapButtons', () => {
         handleSetMapMode={mockHandleSetMode}
         currentMapMode={MAP_MODES.SUMMARY}
         hasLayers
+        enable3D
       />,
     );
 

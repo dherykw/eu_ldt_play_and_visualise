@@ -1,3 +1,4 @@
+/* eslint-disable operator-linebreak */
 import AssessmentOutlinedIcon from '@mui/icons-material/AssessmentOutlined';
 import CompareIcon from '@mui/icons-material/Compare';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
@@ -23,6 +24,7 @@ interface MapButtonsProps {
   readonly handleSetMapMode: (mode: string) => void;
   readonly currentMapMode: string;
   readonly hasLayers: boolean;
+  readonly enable3D: boolean;
 }
 
 interface MapButtonConfig {
@@ -31,7 +33,7 @@ interface MapButtonConfig {
   translationKey: string;
 }
 
-function MapButtons({ handleSetMapMode, currentMapMode, hasLayers }: MapButtonsProps) {
+function MapButtons({ handleSetMapMode, currentMapMode, hasLayers, enable3D }: MapButtonsProps) {
   const { t } = useTranslation();
   const TRANSLATION_PREFIX = 'domains.maps.buttons';
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
@@ -40,7 +42,7 @@ function MapButtons({ handleSetMapMode, currentMapMode, hasLayers }: MapButtonsP
   const isLgScreen = useMediaQuery(theme.breakpoints.up('lg'));
 
   // Define which modes are enabled
-  const enabledModes = [MAP_MODES.TWO_D_VIEW, MAP_MODES.COMPARE];
+  const enabledModes = [MAP_MODES.TWO_D_VIEW, MAP_MODES.COMPARE, MAP_MODES.THREE_D_VIEW];
 
   const mainButtonsConfig: MapButtonConfig[] = [
     { mode: MAP_MODES.REPORT, icon: AssessmentOutlinedIcon, translationKey: 'report' },
@@ -82,7 +84,9 @@ function MapButtons({ handleSetMapMode, currentMapMode, hasLayers }: MapButtonsP
   const renderModeButton = (button: MapButtonConfig, allowCompareCheck = false) => {
     const isCurrentMode = currentMapMode === button.mode;
     const compareDisabled = allowCompareCheck && button.mode === MAP_MODES.COMPARE && !hasLayers;
-    const isDisabled = isCurrentMode || !enabledModes.includes(button.mode) || compareDisabled;
+    const threeDDisabled = button.mode === MAP_MODES.THREE_D_VIEW && !enable3D;
+    const isDisabled =
+      isCurrentMode || !enabledModes.includes(button.mode) || compareDisabled || threeDDisabled;
 
     let opacity = 0.8;
     if (isCurrentMode) opacity = 1;
@@ -179,7 +183,9 @@ function MapButtons({ handleSetMapMode, currentMapMode, hasLayers }: MapButtonsP
           >
             {viewButtonsConfig.map((button) => {
               const isCurrentMode = currentMapMode === button.mode;
-              const isDisabled = isCurrentMode || !enabledModes.includes(button.mode);
+              const threeDDisabled = button.mode === MAP_MODES.THREE_D_VIEW && !enable3D;
+              const isDisabled =
+                isCurrentMode || !enabledModes.includes(button.mode) || threeDDisabled;
 
               return (
                 <MenuItem

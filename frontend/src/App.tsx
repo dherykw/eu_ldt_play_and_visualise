@@ -1,4 +1,4 @@
-import { Box, CircularProgress } from '@mui/material';
+import { Box, CircularProgress, CssBaseline, ThemeProvider } from '@mui/material';
 import { useMemo } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import AppScaffold from './components/AppScaffold/AppScaffold';
@@ -21,6 +21,7 @@ import MapsVisualisation from './pages/Maps/Maps';
 import Municipalities from './pages/Municipalities/Municipalities';
 import Plots from './pages/Plots/Plots';
 import FetchApiService from './services/api/FetchApiService';
+import theme from './theme/theme';
 
 function AppContent() {
   const { expiredActiveSession } = useActiveSession();
@@ -120,7 +121,10 @@ function AppContent() {
 function App() {
   return (
     <AppConfigProvider>
-      <AppContent />
+      <ThemeProvider theme={theme}>
+        <CssBaseline />
+        <AppContent />
+      </ThemeProvider>
     </AppConfigProvider>
   );
 }

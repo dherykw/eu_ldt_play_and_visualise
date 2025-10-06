@@ -65,12 +65,12 @@ describe('jwt.utils', () => {
     });
 
     it('should return "en-GB" for an invalid JWT format (less than 3 parts)', () => {
-      const accessToken = 'invalid.jwt';
+      const accessToken = `invalid.jwt-${Date.now()}`;
       expect(getLocaleFromAccessToken(accessToken)).toBe('en-GB');
     });
 
     it('should return "en-GB" for an invalid JWT format (more than 3 parts)', () => {
-      const accessToken = 'invalid.jwt.format.extra';
+      const accessToken = `invalid.jwt.format.${Date.now()}`;
       expect(getLocaleFromAccessToken(accessToken)).toBe('en-GB');
     });
 

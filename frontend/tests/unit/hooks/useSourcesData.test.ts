@@ -13,6 +13,7 @@ describe('useSourcesData', () => {
       create: jest.fn(),
       update: jest.fn(),
       delete: jest.fn(),
+      subscribeToSse: jest.fn(),
     };
   });
 
@@ -68,14 +69,14 @@ describe('useSourcesData', () => {
     await waitFor(() => expect(result.current.isLoadingMapData).toBe(false));
 
     expect(mockApiService.request).toHaveBeenCalledTimes(3);
-    expect(mockApiService.request).toHaveBeenCalledWith(`maps/${mapId}`, 'get');
+    expect(mockApiService.request).toHaveBeenCalledWith(`maps/${mapId}`, 'GET');
     expect(mockApiService.request).toHaveBeenCalledWith(
       `dataLayers/${layer1Id}/updateLayer`,
-      'get',
+      'GET',
     );
     expect(mockApiService.request).toHaveBeenCalledWith(
       `dataLayers/${layer2Id}/updateLayer`,
-      'get',
+      'GET',
     );
 
     expect(result.current.mapSources).toEqual([
@@ -107,7 +108,7 @@ describe('useSourcesData', () => {
       await waitFor(() => expect(result.current.isLoadingMapData).toBe(false));
 
       expect(mockApiService.request).toHaveBeenCalledTimes(1);
-      expect(mockApiService.request).toHaveBeenCalledWith(`maps/${mapId}`, 'get');
+      expect(mockApiService.request).toHaveBeenCalledWith(`maps/${mapId}`, 'GET');
 
       expect(result.current.mapSources).toEqual([]);
       expect(result.current.mapErrors).toEqual([{ id: mapId, type: 'map', error: mockError }]);
@@ -138,18 +139,18 @@ describe('useSourcesData', () => {
       await waitFor(() => expect(result.current.isLoadingMapData).toBe(false));
 
       expect(mockApiService.request).toHaveBeenCalledTimes(4);
-      expect(mockApiService.request).toHaveBeenCalledWith(`maps/${mapId}`, 'get');
+      expect(mockApiService.request).toHaveBeenCalledWith(`maps/${mapId}`, 'GET');
       expect(mockApiService.request).toHaveBeenCalledWith(
         `dataLayers/${layer1Id}/updateLayer`,
-        'get',
+        'GET',
       );
       expect(mockApiService.request).toHaveBeenCalledWith(
         `dataLayers/${layer2Id}/updateLayer`,
-        'get',
+        'GET',
       );
       expect(mockApiService.request).toHaveBeenCalledWith(
         `dataLayers/${layer3Id}/updateLayer`,
-        'get',
+        'GET',
       );
 
       expect(result.current.mapSources).toEqual([
@@ -172,7 +173,7 @@ describe('useSourcesData', () => {
       await waitFor(() => expect(result.current.isLoadingMapData).toBe(false));
 
       expect(mockApiService.request).toHaveBeenCalledTimes(1);
-      expect(mockApiService.request).toHaveBeenCalledWith(`maps/${mapId}`, 'get');
+      expect(mockApiService.request).toHaveBeenCalledWith(`maps/${mapId}`, 'GET');
 
       expect(result.current.mapSources).toEqual([]);
       expect(result.current.mapErrors[0].id).toBe(mapId);
@@ -200,10 +201,10 @@ describe('useSourcesData', () => {
       await waitFor(() => expect(result.current.isLoadingMapData).toBe(false));
 
       expect(mockApiService.request).toHaveBeenCalledTimes(2);
-      expect(mockApiService.request).toHaveBeenCalledWith(`maps/${mapId}`, 'get');
+      expect(mockApiService.request).toHaveBeenCalledWith(`maps/${mapId}`, 'GET');
       expect(mockApiService.request).toHaveBeenCalledWith(
         `dataLayers/${layerId}/updateLayer`,
-        'get',
+        'GET',
       );
 
       expect(result.current.mapSources).toEqual([]);
@@ -237,11 +238,11 @@ describe('useSourcesData', () => {
     await waitFor(() => expect(result.current.isLoadingMapData).toBe(false));
 
     expect(mockApiService.request).toHaveBeenCalledTimes(3);
-    expect(mockApiService.request).toHaveBeenCalledWith(`maps/${mapId}`, 'get');
-    expect(mockApiService.request).toHaveBeenCalledWith(`dataLayers/${layerId}/updateLayer`, 'get');
+    expect(mockApiService.request).toHaveBeenCalledWith(`maps/${mapId}`, 'GET');
+    expect(mockApiService.request).toHaveBeenCalledWith(`dataLayers/${layerId}/updateLayer`, 'GET');
     expect(mockApiService.request).toHaveBeenCalledWith(
       `dataLayers/${anotherLayerId}/updateLayer`,
-      'get',
+      'GET',
     );
 
     expect(result.current.mapSources).toEqual([

@@ -25,7 +25,7 @@ async function fetchMissingSources(
         data: GeoJSON.GeoJSON | null;
         features: string[];
         errors?: string[];
-      }>(`dataLayers/${sourceId}/updateLayer`, 'get');
+      }>(`dataLayers/${sourceId}/updateLayer`, 'GET');
 
       if (responseData.errors && responseData.errors.length > 0) {
         const apiErrors = handleApiResponseErrors(sourceId, responseData.errors);

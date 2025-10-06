@@ -5,7 +5,7 @@ import { MapLibreErrorMessage } from '../../../../src/components/Maps/maps.inter
 import { MAP_MODES } from '../../../../src/config/config.const';
 import * as useSourcesData from '../../../../src/hooks/useSourcesData';
 import { LayerType } from '../../../../src/models/maps.model';
-import { CustomError } from '../../../../src/services/api';
+import { CustomError, IApiService } from '../../../../src/services/api';
 import { mapLayerConfigToLayerProps } from '../../../../src/utils/mapUtils';
 
 const mockConfig = {
@@ -33,12 +33,13 @@ const MockMapView = jest.fn(
   },
 );
 
-const mockApiService = {
+const mockApiService: IApiService = {
   getAll: jest.fn(),
   create: jest.fn(),
   update: jest.fn(),
   delete: jest.fn(),
   request: jest.fn(),
+  subscribeToSse: jest.fn(),
 };
 
 describe('MapController', () => {
@@ -75,7 +76,7 @@ describe('MapController', () => {
       isLoadingMapData: false,
       mapErrors: [],
     });
-    mockApiService.request.mockResolvedValue({ data: mockMapStyleData });
+    (mockApiService.request as jest.Mock).mockResolvedValue({ data: mockMapStyleData });
   });
 
   afterEach(() => {
@@ -116,7 +117,7 @@ describe('MapController', () => {
     await waitFor(() => {
       expect(mockApiService.request).toHaveBeenCalledWith(
         'dataLayers/test-style-id/updateLayer?type=base',
-        'get',
+        'GET',
       );
       expect(MockMapView).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -161,7 +162,7 @@ describe('MapController', () => {
     await waitFor(() => {
       expect(mockApiService.request).toHaveBeenCalledWith(
         'dataLayers/test-style-id/updateLayer?type=base',
-        'get',
+        'GET',
       );
       expect(mockApiService.request).toHaveBeenCalledTimes(1); // Only for mapStyle
       expect(MockMapView).toHaveBeenCalledWith(
@@ -182,7 +183,7 @@ describe('MapController', () => {
 
   test('should display an error message and not render MapViewComponent if apiService.request for map style fails', async () => {
     const errorMessage = 'Failed to fetch map style data';
-    mockApiService.request.mockRejectedValue(
+    (mockApiService.request as jest.Mock).mockRejectedValue(
       new CustomError(errorMessage, 'MAP_STYLE_FETCH_ERROR'),
     );
 
@@ -210,7 +211,7 @@ describe('MapController', () => {
     await waitFor(() => {
       expect(mockApiService.request).toHaveBeenCalledWith(
         'dataLayers/test-style-id/updateLayer?type=base',
-        'get',
+        'GET',
       );
       expect(MockMapView).toHaveBeenCalled();
       expect(screen.queryByText('Loading map...')).not.toBeInTheDocument();
@@ -349,7 +350,7 @@ describe('MapController', () => {
 
   test('should call onErrors with map style error when apiService.request resolves with errors', async () => {
     const onErrorsMock = jest.fn();
-    mockApiService.request.mockResolvedValueOnce({
+    (mockApiService.request as jest.Mock).mockResolvedValueOnce({
       data: mockMapStyleData,
       errors: ['Failed to load style data'],
     });
@@ -394,7 +395,7 @@ describe('MapController', () => {
   test('should call onErrors with a CustomError when apiService.request rejects with a generic error', async () => {
     const onErrorsMock = jest.fn();
     const genericError = new Error('Network error');
-    mockApiService.request.mockRejectedValueOnce(genericError);
+    (mockApiService.request as jest.Mock).mockRejectedValueOnce(genericError);
 
     await act(async () => {
       render(

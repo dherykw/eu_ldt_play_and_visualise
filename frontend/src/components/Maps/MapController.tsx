@@ -98,7 +98,7 @@ function MapController({
           const responseData = await apiService.request<{
             data: StyleSpecification;
             errors?: string[];
-          }>(apiUrl, 'get');
+          }>(apiUrl, 'GET');
 
           if (responseData.errors && responseData.errors.length > 0) {
             const errorMessage = responseData.errors.join(', ');

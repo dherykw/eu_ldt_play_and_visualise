@@ -32,6 +32,7 @@ describe('Cookie Service', () => {
       create: jest.fn(),
       update: jest.fn(),
       delete: jest.fn(),
+      subscribeToSse: jest.fn(),
     };
     jest.spyOn(console, 'error').mockImplementation(() => {});
     jest.clearAllMocks();

@@ -11,6 +11,7 @@ describe('fetchMissingSources', () => {
       create: jest.fn(),
       update: jest.fn(),
       delete: jest.fn(),
+      subscribeToSse: jest.fn(),
     };
   });
 
@@ -50,8 +51,8 @@ describe('fetchMissingSources', () => {
     );
 
     expect(mockApiService.request).toHaveBeenCalledTimes(2);
-    expect(mockApiService.request).toHaveBeenCalledWith('dataLayers/id1/updateLayer', 'get');
-    expect(mockApiService.request).toHaveBeenCalledWith('dataLayers/id2/updateLayer', 'get');
+    expect(mockApiService.request).toHaveBeenCalledWith('dataLayers/id1/updateLayer', 'GET');
+    expect(mockApiService.request).toHaveBeenCalledWith('dataLayers/id2/updateLayer', 'GET');
     expect(fetchedSources).toEqual([
       { id: 'id1', type: 'geojson', data: mockData1 },
       { id: 'id2', type: 'geojson', data: mockData2 },
@@ -76,8 +77,8 @@ describe('fetchMissingSources', () => {
     );
 
     expect(mockApiService.request).toHaveBeenCalledTimes(2);
-    expect(mockApiService.request).toHaveBeenCalledWith('dataLayers/id1/updateLayer', 'get');
-    expect(mockApiService.request).toHaveBeenCalledWith('dataLayers/id3/updateLayer', 'get');
+    expect(mockApiService.request).toHaveBeenCalledWith('dataLayers/id1/updateLayer', 'GET');
+    expect(mockApiService.request).toHaveBeenCalledWith('dataLayers/id3/updateLayer', 'GET');
     expect(fetchedSources).toEqual([
       { id: 'id1', type: 'geojson', data: mockData1 },
       { id: 'id3', type: 'geojson', data: mockData3 },

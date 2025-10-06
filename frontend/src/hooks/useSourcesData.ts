@@ -38,7 +38,7 @@ const useSourcesData = (apiService: IApiService, map_id: string): UseSourcesData
       const currentErrors: MapError[] = [];
 
       try {
-        const mapDataResponse = await apiService.request<MapDataResponse>(`maps/${map_id}`, 'get');
+        const mapDataResponse = await apiService.request<MapDataResponse>(`maps/${map_id}`, 'GET');
         const layersToFetch = mapDataResponse.layers || [];
         const uniqueLayerIdsToFetch = Array.from(new Set(layersToFetch.map((layer) => layer.id)));
         const existingSourceIds = new Set<string>();

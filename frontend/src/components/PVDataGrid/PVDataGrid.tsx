@@ -22,8 +22,16 @@ const DEFAULT_HEIGHT = 500;
 export default function GenericDataGrid<T extends GridValidRowModel>(
   props: GenericDataGridProps<T>,
 ) {
-  // eslint-disable-next-line max-len, prettier/prettier
-  const { rows, columns, pageSize, checkboxSelection, disableRowSelectionOnClick, testId, height, hideLargePagination } = props;
+  const {
+    rows,
+    columns,
+    pageSize,
+    checkboxSelection,
+    disableRowSelectionOnClick,
+    testId,
+    height,
+    hideLargePagination,
+  } = props;
 
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(pageSize ?? DEFAULT_PAGE_SIZE);
@@ -53,6 +61,7 @@ export default function GenericDataGrid<T extends GridValidRowModel>(
           },
         }}
         pageSizeOptions={[pageSize ?? DEFAULT_PAGE_SIZE]}
+        localeText={{ noRowsLabel: t('common.noRows') }}
         checkboxSelection={checkboxSelection ?? false}
         disableRowSelectionOnClick={disableRowSelectionOnClick ?? true}
         disableColumnResize
@@ -71,6 +80,7 @@ export default function GenericDataGrid<T extends GridValidRowModel>(
         }}
         rowsPerPageOptions={hideLargePagination ? [] : rowsPerPageOptions}
         labelRowsPerPage={hideLargePagination ? '' : t('common.rowsPerPage')}
+        labelDisplayedRows={({ from, to, count }) => `${from}–${to} ${t('common.of')} ${count}`}
         sx={{
           paddingLeft: '0px !important',
           '& .MuiTablePagination-selectLabel': {

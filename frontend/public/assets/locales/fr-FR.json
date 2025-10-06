@@ -329,6 +329,7 @@
       "title": "Se déconnecter",
       "body": "Êtes-vous sûr de vouloir vous déconnecter ?",
       "buttons": {
+        "cancel": "Annuler",
         "confirm": "Oui, se déconnecter"
       }
     }
@@ -379,7 +380,9 @@
     "ok": "Ok",
     "discard": "Annuler",
     "keep_editing": "Continuer à éditer",
-    "rowsPerPage": "Lignes par page"
+    "rowsPerPage": "Lignes par page",
+    "of": "de",
+    "noRows": "Aucune ligne"
   },
   "errorBoundary": {
     "title": "Oups ! Quelque chose s'est mal passé.",

@@ -10,6 +10,6 @@ export const LANGUAGE_FALLBACKS = {
 };
 
 export const DETECTION_OPTIONS = {
-  order: ['querystring', 'cookie', 'localStorage', 'navigator'],
-  caches: ['cookie', 'localStorage'],
+  order: ['querystring', 'cookie'],
+  caches: ['cookie'],
 };

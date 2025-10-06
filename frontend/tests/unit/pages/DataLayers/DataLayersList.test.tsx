@@ -91,7 +91,7 @@ describe('DataLayersList', () => {
       />,
     );
     expect(document.querySelector('.data-grid-table')).toBeInTheDocument();
-    expect(screen.getByText('No rows')).toBeInTheDocument();
+    expect(screen.getByText('common.noRows')).toBeInTheDocument();
     expect(screen.queryByText('DataLayer A')).not.toBeInTheDocument();
   });
 

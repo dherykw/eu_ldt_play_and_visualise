@@ -48,8 +48,8 @@ describe('LogoutDialog Component', () => {
       </AppConfigProvider>,
     );
 
-    expect(screen.getByText('Log out')).toBeInTheDocument();
-    expect(screen.getByText('Are you sure you want to log out?')).toBeInTheDocument();
+    expect(screen.getByText('dialog.logout.body')).toBeInTheDocument();
+    expect(screen.getByText('dialog.logout.buttons.confirm')).toBeInTheDocument();
   });
 
   test('calls handleClose when cancel button is clicked', () => {
@@ -61,7 +61,7 @@ describe('LogoutDialog Component', () => {
       </AppConfigProvider>,
     );
 
-    const cancelButton = screen.getByText('Cancel');
+    const cancelButton = screen.getByText('dialog.logout.buttons.cancel');
     fireEvent.click(cancelButton);
 
     expect(mockHandleClose).toHaveBeenCalled();
@@ -75,7 +75,7 @@ describe('LogoutDialog Component', () => {
         </ApiServiceContext.Provider>
       </AppConfigProvider>,
     );
-    const confirmButton = screen.getByText('Yes, Log out');
+    const confirmButton = screen.getByText('dialog.logout.buttons.confirm');
 
     fireEvent.click(confirmButton);
 

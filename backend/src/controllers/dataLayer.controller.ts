@@ -299,6 +299,8 @@ export const getDataLayerData = async (
         'Content-Type': 'text/event-stream',
         'Cache-Control': 'no-cache',
         Connection: 'keep-alive',
+        'Access-Control-Allow-Origin': process.env.FRONTEND_URL!,
+        'Access-Control-Allow-Credentials': 'true',
       });
 
       streamer = {
@@ -323,7 +325,8 @@ export const getDataLayerData = async (
       });
       return undefined;
     }
-    // Existing REST logic
+
+    // REST logic if not SSE
     const { data, properties, errors, bounds } = await fetchDataLayerData(
       dataLayerId,
       cookieHeader,

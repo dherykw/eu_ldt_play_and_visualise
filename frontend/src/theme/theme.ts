@@ -1,7 +1,10 @@
 import { createTheme } from '@mui/material/styles';
+import PVButtonTheme from '../components/PVButton/PVButtonTheme';
 import createComponents from './components';
 import palette from './palette';
 import typography from './typography';
+
+declare module '@mui/material/styles' {}
 
 const theme = createTheme({
   palette,
@@ -10,6 +13,8 @@ const theme = createTheme({
 
 theme.components = createComponents({ palette: theme.palette });
 
-theme.app = {};
+theme.app = {
+  ...PVButtonTheme(theme),
+};
 
 export default theme;

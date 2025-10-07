@@ -1,18 +1,16 @@
 import WarningIcon from '@mui/icons-material/Warning';
 import {
   Box,
-  Button,
   Dialog,
   DialogActions,
   DialogContent,
   DialogContentText,
   DialogTitle,
-  SxProps,
-  Theme,
 } from '@mui/material';
 import { yellow } from '@mui/material/colors';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import PVButton from '../PVButton/PVButton';
 
 interface FormButtonsProps {
   readonly onCancel: () => void;
@@ -21,7 +19,6 @@ interface FormButtonsProps {
   readonly isLoading: boolean;
   readonly isSubmitDisabled: boolean;
   readonly isReadOnly?: boolean;
-  readonly buttonSx?: SxProps<Theme>;
   readonly onValidate?: () => Promise<boolean>;
 }
 
@@ -32,7 +29,6 @@ function FormButtons({
   isSubmitDisabled,
   isReadOnly,
   onShowCancel,
-  buttonSx,
   onValidate,
 }: FormButtonsProps): React.ReactElement {
   const { t } = useTranslation();
@@ -63,53 +59,45 @@ function FormButtons({
     handleCloseDiscardConfirm();
   };
 
-  const submitButtonStyles: SxProps<Theme> = {
-    opacity: isSubmitDisabled ? 0.5 : 1,
-    ...buttonSx,
-  };
-
-  const closeButtonStyles: SxProps<Theme> = {
-    ...buttonSx,
-  };
-
   return (
     <>
       <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 1 }}>
         {!isReadOnly ? (
           <>
-            <Button
+            <PVButton
               onClick={handleOpenDiscardConfirm}
+              variants={{ type: 'secondary', scope: 'crud' }}
+              modifiers={{ disabled: isLoading }}
               disabled={isLoading}
-              variant="outlined"
-              size="small"
-              sx={buttonSx}
             >
               {t('common.cancel')}
-            </Button>
-            <Button
+            </PVButton>
+            <PVButton
               onClick={handleOpenSaveConfirm}
-              variant="contained"
-              color="primary"
+              variants={{ type: 'primary', scope: 'crud' }}
+              modifiers={{ disabled: isSubmitDisabled }}
               disabled={isSubmitDisabled}
-              sx={submitButtonStyles}
-              aria-label={isLoading ? t('common.saving') : t('common.save')}
             >
               {isLoading ? t('common.saving') : t('common.save')}
-            </Button>
+            </PVButton>
           </>
         ) : (
-          <Button
+          <PVButton
             onClick={onShowCancel}
+            variants={{ type: 'secondary', scope: 'crud' }}
+            modifiers={{ disabled: isLoading }}
             disabled={isLoading}
-            variant="outlined"
-            sx={closeButtonStyles}
           >
             {t('common.close')}
-          </Button>
+          </PVButton>
         )}
       </Box>
 
-      <Dialog open={isSaveConfirmOpen} onClose={handleCloseSaveConfirm}>
+      <Dialog
+        open={isSaveConfirmOpen}
+        onClose={handleCloseSaveConfirm}
+        sx={{ '& .MuiDialog-paper': { width: '400px', maxWidth: '400px' } }}
+      >
         <DialogTitle>{t('save.saveTitle')}</DialogTitle>
         <DialogContent>
           <DialogContentText>
@@ -119,16 +107,23 @@ function FormButtons({
           </DialogContentText>
         </DialogContent>
         <DialogActions sx={{ padding: '16px 24px' }}>
-          <Button onClick={handleCloseSaveConfirm} variant="outlined">
+          <PVButton
+            onClick={handleCloseSaveConfirm}
+            variants={{ type: 'secondary', scope: 'crud' }}
+          >
             {t('common.cancel')}
-          </Button>
-          <Button onClick={handleConfirmSave} variant="contained" autoFocus>
+          </PVButton>
+          <PVButton onClick={handleConfirmSave} variants={{ type: 'primary', scope: 'crud' }}>
             {t('common.save')}
-          </Button>
+          </PVButton>
         </DialogActions>
       </Dialog>
 
-      <Dialog open={isDiscardConfirmOpen} onClose={handleCloseDiscardConfirm}>
+      <Dialog
+        open={isDiscardConfirmOpen}
+        onClose={handleCloseDiscardConfirm}
+        sx={{ '& .MuiDialog-paper': { width: '400px', maxWidth: '400px' } }}
+      >
         <DialogTitle sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
           <WarningIcon sx={{ color: yellow[800] }} />
           {t('cancel.cancelTitle')}
@@ -141,12 +136,15 @@ function FormButtons({
           </DialogContentText>
         </DialogContent>
         <DialogActions sx={{ padding: '16px 24px' }}>
-          <Button onClick={handleCloseDiscardConfirm} variant="outlined">
+          <PVButton
+            onClick={handleCloseDiscardConfirm}
+            variants={{ type: 'secondary', scope: 'crud' }}
+          >
             {t('common.keep_editing')}
-          </Button>
-          <Button onClick={handleConfirmDiscard} variant="contained" color="primary">
+          </PVButton>
+          <PVButton onClick={handleConfirmDiscard} variants={{ type: 'primary', scope: 'crud' }}>
             {t('common.discard')}
-          </Button>
+          </PVButton>
         </DialogActions>
       </Dialog>
     </>
@@ -156,7 +154,6 @@ function FormButtons({
 FormButtons.defaultProps = {
   isReadOnly: false,
   onShowCancel: () => {},
-  buttonSx: {},
   onValidate: undefined,
 };
 

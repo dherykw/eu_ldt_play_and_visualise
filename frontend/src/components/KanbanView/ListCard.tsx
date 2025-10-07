@@ -1,6 +1,5 @@
 import {
   Box,
-  Button,
   Card,
   CardActions,
   CardContent,
@@ -12,6 +11,7 @@ import {
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ListActions } from '../../crud/CrudView';
+import PVButton from '../PVButton/PVButton';
 import PVActionsMenu, { createDefaultPVActions } from '../PVDataGrid/PVActionsMenu';
 
 interface ListCardItem {
@@ -134,17 +134,15 @@ export default function ListCard<TModel extends ListCardItem>({
         </Tooltip>
       </CardContent>{' '}
       <CardActions sx={{ padding: '0px', alignContent: 'center', justifyContent: 'center' }}>
-        <Button
-          size="small"
-          variant="text"
+        <PVButton
+          variants={{ type: 'tertiary', scope: 'openMap' }}
           onClick={(e) => {
             e.stopPropagation();
             handleOpenShowMap(card);
           }}
-          sx={{ backgroundColor: '#004494' }}
         >
           {t('common.open')}
-        </Button>
+        </PVButton>
       </CardActions>
     </Card>
   );

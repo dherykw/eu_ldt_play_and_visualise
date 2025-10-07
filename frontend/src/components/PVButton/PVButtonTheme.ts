@@ -24,6 +24,10 @@ export default function PVButtonTheme(theme: Theme) {
           border: '1px solid #6F797A',
           color: theme.palette.primary.main,
         },
+        tertiary: {
+          backgroundColor: 'transparent',
+          color: theme.palette.primary.main,
+        },
         text: {
           backgroundColor: 'transparent',
           border: 'none',
@@ -36,9 +40,21 @@ export default function PVButtonTheme(theme: Theme) {
           color: theme.palette.primary.main,
         },
         crud: {},
+        openMap: {},
+        map: { padding: '7.5px 7.5px' },
+        mapCompare: {
+          padding: '0px 8px',
+        },
       },
       modifiers: {
-        disabled: {},
+        disabled: {
+          opacity: 0.3,
+        },
+        selected: {
+          backgroundColor: '#0044941F',
+          borderRadius: '6px',
+          opacity: 1,
+        },
       },
     },
   };

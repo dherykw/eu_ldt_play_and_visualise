@@ -1,8 +1,9 @@
 // src/components/PageHeader.tsx
 import FilterListIcon from '@mui/icons-material/FilterList';
-import { Box, Button, IconButton, Stack, Tooltip, Typography } from '@mui/material';
+import { Box, IconButton, Stack, Tooltip, Typography } from '@mui/material';
 import type { SxProps, Theme } from '@mui/material/styles';
 import type { ReactNode } from 'react';
+import PVButton from '../PVButton/PVButton';
 import ToggleListView from './ToggleListView';
 
 interface ActionButtonProps {
@@ -62,35 +63,15 @@ const PageHeader = function pageHeader({
           )}
 
           {actions.map((action) => (
-            <Tooltip key={action.label} title={action.label}>
-              {action.disabled ? (
-                <span>
-                  <Button
-                    variant={action.variant ?? 'contained'}
-                    color={action.color ?? 'primary'}
-                    onClick={action.onClick}
-                    startIcon={action.startIcon}
-                    endIcon={action.endIcon}
-                    disabled={!!action.disabled}
-                    sx={action.sx}
-                  >
-                    {action.label}
-                  </Button>
-                </span>
-              ) : (
-                <Button
-                  variant={action.variant ?? 'contained'}
-                  color={action.color ?? 'primary'}
-                  onClick={action.onClick}
-                  startIcon={action.startIcon}
-                  endIcon={action.endIcon}
-                  disabled={!!action.disabled}
-                  sx={action.sx}
-                >
-                  {action.label}
-                </Button>
-              )}
-            </Tooltip>
+            <PVButton
+              key={action.label}
+              onClick={action.onClick}
+              variants={{ type: 'primary', scope: 'crud' }}
+              modifiers={{ disabled: !!action.disabled }}
+              disabled={!!action.disabled}
+            >
+              {action.label}
+            </PVButton>
           ))}
         </Stack>
       )}

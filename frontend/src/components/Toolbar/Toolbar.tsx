@@ -3,7 +3,7 @@ import AppsOutlinedIcon from '@mui/icons-material/AppsOutlined';
 import HelpOutlineOutlinedIcon from '@mui/icons-material/HelpOutlineOutlined';
 import NotificationsActiveOutlinedIcon from '@mui/icons-material/NotificationsActiveOutlined';
 import SettingsOutlinedIcon from '@mui/icons-material/SettingsOutlined';
-import { Button, IconButton, Tooltip } from '@mui/material';
+import { IconButton, Tooltip } from '@mui/material';
 import { MouseEvent, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import euLdtToolboxImage from '../../assets/images/eu-ldt-toolbox.svg';
@@ -11,6 +11,7 @@ import { useApiService } from '../../context/ApiServiceContext';
 import useApiCall from '../../hooks/useApiCall';
 import { FetchApiService } from '../../services/api';
 import AccountMenu from '../AccountMenu/AccountMenu';
+import PVButton from '../PVButton/PVButton';
 import './Toolbar.scss';
 import ToolsMenu, { ToolGroup } from './ToolsMenu';
 
@@ -62,14 +63,14 @@ function Toolbar() {
 
       <div className="actions">
         {hasTools && (
-          <Button
-            variant="outlined"
-            startIcon={<AppsOutlinedIcon />}
+          <PVButton
             onClick={handleToolsMenuOpen}
+            variants={{ type: 'primary', scope: 'tools' }}
             data-testid="tools-button"
           >
+            <AppsOutlinedIcon />
             {t('toolbar.buttons.tools')}
-          </Button>
+          </PVButton>
         )}
 
         <div className="icons-container">

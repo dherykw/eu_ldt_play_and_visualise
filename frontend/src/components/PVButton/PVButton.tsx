@@ -5,13 +5,15 @@ import getComponentStyles from '../../theme/getComponentStyles';
 export interface PVButtonProps {
   variants: {
     type?: 'primary' | 'secondary' | 'tertiary';
-    scope?: 'tools' | 'crud';
+    scope?: 'tools' | 'crud' | 'openMap' | 'map' | 'mapCompare';
   };
   modifiers?: {
     disabled?: boolean;
+    selected?: boolean;
   };
 }
 
+// TO DO: remove disabled prop, and use modifiers.disabled to control disabled state
 interface PVButtonComponentProps {
   readonly children: React.ReactNode;
   readonly variants: PVButtonProps['variants'];

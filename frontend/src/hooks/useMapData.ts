@@ -19,7 +19,7 @@ function isRejectedSourceResult(
   return (source as RejectedSourceResult).status === 'rejected';
 }
 
-const useSourcesData = (apiService: IApiService, map_id: string): UseSourcesDataHookResult => {
+const useMapData = (apiService: IApiService, map_id: string): UseSourcesDataHookResult => {
   const [mapSources, setMapSources] = useState<MapSource[]>([]);
   const [isLoadingMapData, setIsLoadingMapData] = useState<boolean>(true);
   const [mapErrors, setMapErrors] = useState<MapError[]>([]);
@@ -89,4 +89,4 @@ const useSourcesData = (apiService: IApiService, map_id: string): UseSourcesData
   );
 };
 
-export default useSourcesData;
+export default useMapData;

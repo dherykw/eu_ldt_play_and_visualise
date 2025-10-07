@@ -1,9 +1,9 @@
 import { renderHook, waitFor, act } from '@testing-library/react';
-import useSourcesData from '../../../src/hooks/useSourcesData';
+import useMapData from '../../../src/hooks/useMapData';
 import { IApiService, CustomError } from '../../../src/services/api';
 import { MapDataResponse } from '../../../src/components/Maps/maps.interfaces';
 
-describe('useSourcesData', () => {
+describe('useMapData', () => {
   let mockApiService: IApiService;
 
   beforeEach(() => {
@@ -24,7 +24,7 @@ describe('useSourcesData', () => {
   it('should return initial state correctly', async () => {
     (mockApiService.request as jest.Mock).mockResolvedValueOnce({ layers: [] });
 
-    const { result } = renderHook(() => useSourcesData(mockApiService, 'map1'));
+    const { result } = renderHook(() => useMapData(mockApiService, 'map1'));
 
     expect(result.current.mapSources).toEqual([]);
     expect(result.current.isLoadingMapData).toBe(true);
@@ -36,7 +36,7 @@ describe('useSourcesData', () => {
   });
 
   it('should handle no map_id by returning initial state and not fetching data', async () => {
-    const { result } = renderHook(() => useSourcesData(mockApiService, ''));
+    const { result } = renderHook(() => useMapData(mockApiService, ''));
 
     await waitFor(() => {
       expect(result.current.isLoadingMapData).toBe(false);
@@ -64,7 +64,7 @@ describe('useSourcesData', () => {
       .mockResolvedValueOnce({ data: mockLayer1Data })
       .mockResolvedValueOnce({ data: mockLayer2Data });
 
-    const { result } = renderHook(() => useSourcesData(mockApiService, mapId));
+    const { result } = renderHook(() => useMapData(mockApiService, mapId));
 
     await waitFor(() => expect(result.current.isLoadingMapData).toBe(false));
 
@@ -103,7 +103,7 @@ describe('useSourcesData', () => {
 
       (mockApiService.request as jest.Mock).mockRejectedValueOnce(mockError);
 
-      const { result } = renderHook(() => useSourcesData(mockApiService, mapId));
+      const { result } = renderHook(() => useMapData(mockApiService, mapId));
 
       await waitFor(() => expect(result.current.isLoadingMapData).toBe(false));
 
@@ -134,7 +134,7 @@ describe('useSourcesData', () => {
         .mockRejectedValueOnce(mockLayer2Error)
         .mockResolvedValueOnce({ data: mockLayer3Data });
 
-      const { result } = renderHook(() => useSourcesData(mockApiService, mapId));
+      const { result } = renderHook(() => useMapData(mockApiService, mapId));
 
       await waitFor(() => expect(result.current.isLoadingMapData).toBe(false));
 
@@ -168,7 +168,7 @@ describe('useSourcesData', () => {
 
       (mockApiService.request as jest.Mock).mockRejectedValueOnce(unknownError);
 
-      const { result } = renderHook(() => useSourcesData(mockApiService, mapId));
+      const { result } = renderHook(() => useMapData(mockApiService, mapId));
 
       await waitFor(() => expect(result.current.isLoadingMapData).toBe(false));
 
@@ -196,7 +196,7 @@ describe('useSourcesData', () => {
         .mockResolvedValueOnce(mockMapDataResponse)
         .mockRejectedValueOnce(unknownError);
 
-      const { result } = renderHook(() => useSourcesData(mockApiService, mapId));
+      const { result } = renderHook(() => useMapData(mockApiService, mapId));
 
       await waitFor(() => expect(result.current.isLoadingMapData).toBe(false));
 
@@ -233,7 +233,7 @@ describe('useSourcesData', () => {
       .mockResolvedValueOnce({ data: mockLayerData })
       .mockResolvedValueOnce({ data: mockAnotherLayerData });
 
-    const { result } = renderHook(() => useSourcesData(mockApiService, mapId));
+    const { result } = renderHook(() => useMapData(mockApiService, mapId));
 
     await waitFor(() => expect(result.current.isLoadingMapData).toBe(false));
 
@@ -268,12 +268,9 @@ describe('useSourcesData', () => {
       .mockResolvedValueOnce(mockMapDataResponse1)
       .mockResolvedValueOnce({ data: mockLayerData1 });
 
-    const { result, rerender } = renderHook(
-      ({ apiService, id }) => useSourcesData(apiService, id),
-      {
-        initialProps: { apiService: mockApiService, id: mapId1 },
-      },
-    );
+    const { result, rerender } = renderHook(({ apiService, id }) => useMapData(apiService, id), {
+      initialProps: { apiService: mockApiService, id: mapId1 },
+    });
 
     await waitFor(() => expect(result.current.isLoadingMapData).toBe(false));
     expect(result.current.mapSources).toEqual([

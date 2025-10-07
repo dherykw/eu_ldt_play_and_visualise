@@ -1,9 +1,9 @@
 import { Alert, Box, Button, Typography } from '@mui/material';
 import { useTranslation } from 'react-i18next';
-import React, { CSSProperties, useEffect, useMemo, useState } from 'react';
+import React, { CSSProperties, useEffect, useMemo, useState, useCallback } from 'react';
 import { MapRef, StyleSpecification } from 'react-map-gl/maplibre';
 import useNewMapSources from '../../hooks/useNewMapSources';
-import useSourcesData from '../../hooks/useSourcesData';
+import useMapData from '../../hooks/useMapData';
 import { CustomError, IApiService } from '../../services/api';
 import { getMapStyleInfo } from '../../utils/mapUtils';
 import { getUniqueErrorMessages } from '../../utils/mapLibreErrorsManager';
@@ -38,6 +38,37 @@ interface MapControllerProps {
   readonly onApplyCompareResult?: (layers: LayerConfig[]) => void;
 }
 
+const fetchMapStyleSSE = (
+  apiService: IApiService,
+  mapStyleId: string,
+): Promise<StyleSpecification> => {
+  const resourceName = `dataLayers/${mapStyleId}/updateLayer?type=base`;
+
+  return new Promise<StyleSpecification>((resolve, reject) => {
+    let eventSource: EventSource;
+
+    const handleMessage = (event: MessageEvent) => {
+      try {
+        const responseData = JSON.parse(event.data);
+        if (responseData.errors && responseData.errors.length > 0) {
+          reject(new CustomError(responseData.errors.join(', '), 'API_RESPONSE_ERROR'));
+        } else {
+          resolve(responseData.data);
+        }
+      } catch {
+        reject(new CustomError('Failed to parse SSE data', 'PARSE_ERROR'));
+      }
+    };
+
+    const handleError = () => {
+      reject(new CustomError('SSE connection error occurred', 'CONNECTION_ERROR'));
+      eventSource.close();
+    };
+
+    eventSource = apiService.subscribeToSse(resourceName, handleMessage, handleError);
+  });
+};
+
 function MapController({
   apiService,
   initialViewState,
@@ -57,7 +88,7 @@ function MapController({
   currentMapMode,
   onApplyCompareResult,
 }: MapControllerProps): React.ReactElement {
-  const { mapSources, isLoadingMapData, mapErrors } = useSourcesData(apiService, id ?? '');
+  const { mapSources, isLoadingMapData, mapErrors } = useMapData(apiService, id ?? '');
   const [allMapSources, setAllMapSources] = useState<MapSource[]>([]);
   const [interactiveLayers, setInteractiveLayers] = useState<string[] | undefined>(undefined);
   const [newSourceErrors, setNewSourceErrors] = useState<MapError[]>([]);
@@ -88,56 +119,43 @@ function MapController({
     }
   }, [layers]);
 
-  useEffect(() => {
-    const fetchStyle = async () => {
-      if (typeof mapStyle === 'string' && mapStyle.trim() !== '') {
-        setIsMapStyleLoading(true);
-        setMapStyleError(undefined);
-        try {
-          const apiUrl = `dataLayers/${mapStyle}/updateLayer?type=base`;
-          const responseData = await apiService.request<{
-            data: StyleSpecification;
-            errors?: string[];
-          }>(apiUrl, 'GET');
+  const loadMapStyle = useCallback(async () => {
+    if (typeof mapStyle !== 'string' || mapStyle.trim() === '') {
+      setResolvedMapStyleData(undefined);
+      return;
+    }
 
-          if (responseData.errors && responseData.errors.length > 0) {
-            const errorMessage = responseData.errors.join(', ');
-            setMapStyleError({
-              type: 'map',
-              id: 'map-style-fetch-error',
-              error: new CustomError(errorMessage, 'API_RESPONSE_ERROR'),
-            });
-            setResolvedMapStyleData(undefined);
-          } else {
-            setMapStyleError(undefined);
-            setResolvedMapStyleData(responseData.data);
-          }
-        } catch (error: unknown) {
-          let customError: CustomError;
-          if (error instanceof CustomError) {
-            customError = error;
-          } else {
-            customError = new CustomError('Unknown error', 'UNKNOWN_ERROR');
-          }
-          setMapStyleError({
-            type: 'map',
-            id: 'map-style-fetch-error',
-            error: customError,
-          });
-          setResolvedMapStyleData(undefined);
-        } finally {
-          setIsMapStyleLoading(false);
-        }
+    setIsMapStyleLoading(true);
+    setMapStyleError(undefined);
+
+    try {
+      const styleData = await fetchMapStyleSSE(apiService, mapStyle);
+      setResolvedMapStyleData(styleData);
+      setMapStyleError(undefined);
+    } catch (error: unknown) {
+      let customError: CustomError;
+      if (error instanceof CustomError) {
+        customError = error;
       } else {
-        setResolvedMapStyleData(undefined);
+        customError = new CustomError('Unknown error', 'UNKNOWN_ERROR');
       }
-    };
-
-    fetchStyle();
-  }, [mapStyle, apiService, onMapStyleData, retryKey]);
+      setMapStyleError({
+        type: 'map',
+        id: 'map-style-fetch-error',
+        error: customError,
+      });
+      setResolvedMapStyleData(undefined);
+    } finally {
+      setIsMapStyleLoading(false);
+    }
+  }, [mapStyle]);
 
   useEffect(() => {
-    if (resolvedMapStyleData && onMapStyleData) {
+    loadMapStyle();
+  }, [loadMapStyle, retryKey]);
+
+  useEffect(() => {
+    if (resolvedMapStyleData) {
       const mapStyleInfo = getMapStyleInfo(resolvedMapStyleData);
       onMapStyleData(mapStyleInfo);
     }
@@ -159,10 +177,11 @@ function MapController({
   );
 
   const errorsToPropagate = useMemo(() => {
+    const allErrors: MapError[] = [...newSourceErrors, ...mapErrors];
     if (mapStyleError) {
-      return [mapStyleError, ...newSourceErrors, ...mapErrors];
+      allErrors.unshift(mapStyleError);
     }
-    return [...newSourceErrors, ...mapErrors];
+    return allErrors;
   }, [mapStyleError, newSourceErrors, mapErrors]);
 
   useEffect(() => {
@@ -173,24 +192,31 @@ function MapController({
     <>
       {errorsDisplayedInternally.length > 0 && (
         <Box sx={{ margin: 2 }} data-testid="map-errors-list">
-          {errorsDisplayedInternally.map((error) => (
-            <Alert
-              key={error.id}
-              severity="error"
-              sx={{ mb: 1, alignItems: 'center', display: 'flex', justifyContent: 'space-between' }}
-              data-testid="map-error"
-              action={
-                // eslint-disable-next-line react/jsx-wrap-multilines
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                  <Button variant="contained" size="small" onClick={handleClearInternalErrors}>
-                    {t('errorBoundary.retryButton')}
-                  </Button>
-                </Box>
-              }
-            >
-              <Typography variant="body2">{error.message}</Typography>
-            </Alert>
-          ))}
+          {errorsDisplayedInternally.map((error) => {
+            const alertAction = (
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                <Button variant="contained" size="small" onClick={handleClearInternalErrors}>
+                  {t('errorBoundary.retryButton')}
+                </Button>
+              </Box>
+            );
+            return (
+              <Alert
+                key={error.id}
+                severity="error"
+                sx={{
+                  mb: 1,
+                  alignItems: 'center',
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                }}
+                data-testid="map-error"
+                action={alertAction}
+              >
+                <Typography variant="body2">{error.message}</Typography>
+              </Alert>
+            );
+          })}
         </Box>
       )}
       <MapModeController

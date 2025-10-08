@@ -30,3 +30,95 @@ jobs:
         containerRegistry: EU-LDT-Toolbox-ACR-Shared-INT
         tags: |
           be-$(tag)
+
+    - task: Docker@2
+      displayName: Build and push backend
+      inputs:
+        command: buildAndPush
+        repository: eu-ldt-ain-demo
+        dockerfile: backend/Dockerfile
+        containerRegistry: EU-LDT-Toolbox-ACR-Shared-INT
+        tags: |
+          be-$(tag)
+
+    - task: Docker@2
+      displayName: Build and push backend
+      inputs:
+        command: buildAndPush
+        repository: eu-ldt-dpl-backend-demo
+        dockerfile: backend/Dockerfile
+        containerRegistry: EU-LDT-Toolbox-ACR-Shared-INT
+        tags: |
+          be-$(tag)
+
+    - task: Docker@2
+      displayName: Build and push backend
+      inputs:
+        command: buildAndPush
+        repository: eu-ldt-dpl-frontend-demo
+        dockerfile: backend/Dockerfile
+        containerRegistry: EU-LDT-Toolbox-ACR-Shared-INT
+        tags: |
+          be-$(tag)
+
+    - task: Docker@2
+      displayName: Build and push backend
+      inputs:
+        command: buildAndPush
+        repository: eu-ldt-dpl-demo
+        dockerfile: backend/Dockerfile
+        containerRegistry: EU-LDT-Toolbox-ACR-Shared-INT
+        tags: |
+          be-$(tag)
+
+    - task: Docker@2
+      displayName: Build and push backend
+      inputs:
+        command: buildAndPush
+        repository: eu-ldt-fdl-demo
+        dockerfile: backend/Dockerfile
+        containerRegistry: EU-LDT-Toolbox-ACR-Shared-INT
+        tags: |
+          be-$(tag)
+
+    - task: Docker@2
+      displayName: Build and push backend
+      inputs:
+        command: buildAndPush
+        repository: eu-ldt-ie-demo
+        dockerfile: backend/Dockerfile
+        containerRegistry: EU-LDT-Toolbox-ACR-Shared-INT
+        tags: |
+          be-$(tag)
+
+
+    - task: Docker@2
+      displayName: Build and push backend
+      inputs:
+        command: buildAndPush
+        repository: eu-ldt-ie-demo-fe
+        dockerfile: backend/Dockerfile
+        containerRegistry: EU-LDT-Toolbox-ACR-Shared-INT
+        tags: |
+          be-$(tag)
+
+    - task: Docker@2
+      displayName: Build and push backend
+      inputs:
+        command: buildAndPush
+        repository: eu-ldt-im-demo
+        dockerfile: backend/Dockerfile
+        containerRegistry: EU-LDT-Toolbox-ACR-Shared-INT
+        tags: |
+          be-$(tag)
+
+    - task: Docker@2
+      displayName: Build and push backend
+      inputs:
+        command: buildAndPush
+        repository: eu-ldt-ucs-demo
+        dockerfile: backend/Dockerfile
+        containerRegistry: EU-LDT-Toolbox-ACR-Shared-INT
+        tags: |
+          be-$(tag)
+

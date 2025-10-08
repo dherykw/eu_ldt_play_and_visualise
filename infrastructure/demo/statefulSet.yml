@@ -28,7 +28,8 @@ spec:
         - name: acr-secret
       containers:
       - name: tool1-be
-        image: euldtshared.azurecr.io/eu-ldt-pv-int:be-15944
+        #image: euldtshared.azurecr.io/eu-ldt-pv-int:be-15944
+        image: euldtshared.azurecr.io/eu-ldt-pv-int:be-18435
         imagePullPolicy: Always
         resources:
           limits:
@@ -69,7 +70,8 @@ spec:
 #          failureThreshold: 60
 #          periodSeconds: 10
       - name: tool1-fe
-        image: euldtshared.azurecr.io/eu-ldt-pv-int:fe-15944
+        #image: euldtshared.azurecr.io/eu-ldt-pv-int:fe-15944
+        image: euldtshared.azurecr.io/eu-ldt-pv-int:fe-18435
         imagePullPolicy: Always
         resources:
           limits:

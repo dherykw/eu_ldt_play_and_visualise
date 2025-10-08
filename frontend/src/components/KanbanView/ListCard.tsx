@@ -135,7 +135,7 @@ export default function ListCard<TModel extends ListCardItem>({
       </CardContent>{' '}
       <CardActions sx={{ padding: '0px', alignContent: 'center', justifyContent: 'center' }}>
         <PVButton
-          variants={{ type: 'tertiary', scope: 'openMap' }}
+          variants={{ type: 'primary', scope: 'openMap' }}
           onClick={(e) => {
             e.stopPropagation();
             handleOpenShowMap(card);

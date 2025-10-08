@@ -15,17 +15,13 @@ export default function PVButtonTheme(theme: Theme) {
         maxHeight: '40px',
       },
       variants: {
-        primary: {
+        contained: {
           backgroundColor: theme.palette.primary.main,
           color: theme.palette.primary.light,
         },
-        secondary: {
+        outlined: {
           backgroundColor: 'transparent',
           border: '1px solid #6F797A',
-          color: theme.palette.primary.main,
-        },
-        tertiary: {
-          backgroundColor: 'transparent',
           color: theme.palette.primary.main,
         },
         text: {
@@ -45,6 +41,7 @@ export default function PVButtonTheme(theme: Theme) {
         mapCompare: {
           padding: '0px 8px',
         },
+        error: {},
       },
       modifiers: {
         disabled: {

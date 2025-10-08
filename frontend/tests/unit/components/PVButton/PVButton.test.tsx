@@ -106,7 +106,7 @@ describe('PVButton', () => {
     const button = screen.getByRole('button');
     expect(button).toBeEnabled();
     expect(mockGetComponentStyles).toHaveBeenCalledWith(expect.any(Object), 'PVButton', {
-      type: 'primary',
+      type: 'outlined',
       scope: 'tools',
       disabled: true,
     });
@@ -142,7 +142,7 @@ describe('PVButton', () => {
     );
 
     expect(mockGetComponentStyles).toHaveBeenCalledWith(expect.any(Object), 'PVButton', {
-      type: 'primary',
+      type: 'outlined',
       scope: 'tools',
       disabled: true,
     });
@@ -191,5 +191,118 @@ describe('PVButton', () => {
     expect(button).toHaveStyle('background-color: #ff0000');
     expect(button).toHaveStyle('color: #ffffff');
     expect(button).toHaveStyle('padding: 10px 20px');
+  });
+
+  describe('variantsMapper functionality', () => {
+    it('maps primary-tools to outlined variant', () => {
+      renderWithTheme(
+        <PVButton variants={{ type: 'primary', scope: 'tools' }}>Test Button</PVButton>,
+      );
+
+      expect(mockGetComponentStyles).toHaveBeenCalledWith(expect.any(Object), 'PVButton', {
+        type: 'outlined',
+        scope: 'tools',
+      });
+    });
+
+    it('maps primary-crud to contained variant', () => {
+      renderWithTheme(
+        <PVButton variants={{ type: 'primary', scope: 'crud' }}>Test Button</PVButton>,
+      );
+
+      expect(mockGetComponentStyles).toHaveBeenCalledWith(expect.any(Object), 'PVButton', {
+        type: 'contained',
+        scope: 'crud',
+      });
+    });
+
+    it('maps secondary-crud to outlined variant', () => {
+      renderWithTheme(
+        <PVButton variants={{ type: 'secondary', scope: 'crud' }}>Test Button</PVButton>,
+      );
+
+      expect(mockGetComponentStyles).toHaveBeenCalledWith(expect.any(Object), 'PVButton', {
+        type: 'outlined',
+        scope: 'crud',
+      });
+    });
+
+    it('maps primary-openMap to text variant', () => {
+      renderWithTheme(
+        <PVButton variants={{ type: 'primary', scope: 'openMap' }}>Test Button</PVButton>,
+      );
+
+      expect(mockGetComponentStyles).toHaveBeenCalledWith(expect.any(Object), 'PVButton', {
+        type: 'text',
+        scope: 'openMap',
+      });
+    });
+
+    it('maps primary-map to text variant', () => {
+      renderWithTheme(
+        <PVButton variants={{ type: 'primary', scope: 'map' }}>Test Button</PVButton>,
+      );
+
+      expect(mockGetComponentStyles).toHaveBeenCalledWith(expect.any(Object), 'PVButton', {
+        type: 'text',
+        scope: 'map',
+      });
+    });
+
+    it('maps primary-mapCompare to text variant', () => {
+      renderWithTheme(
+        <PVButton variants={{ type: 'primary', scope: 'mapCompare' }}>Test Button</PVButton>,
+      );
+
+      expect(mockGetComponentStyles).toHaveBeenCalledWith(expect.any(Object), 'PVButton', {
+        type: 'text',
+        scope: 'mapCompare',
+      });
+    });
+
+    it('defaults to contained variant for unmapped combinations', () => {
+      renderWithTheme(
+        <PVButton variants={{ type: 'tertiary', scope: 'tools' }}>Test Button</PVButton>,
+      );
+
+      expect(mockGetComponentStyles).toHaveBeenCalledWith(expect.any(Object), 'PVButton', {
+        type: 'contained',
+        scope: 'tools',
+      });
+    });
+  });
+
+  describe('modifiers functionality', () => {
+    it('passes selected modifier to getComponentStyles', () => {
+      renderWithTheme(
+        <PVButton variants={{ type: 'primary', scope: 'tools' }} modifiers={{ selected: true }}>
+          Selected Button
+        </PVButton>,
+      );
+
+      expect(mockGetComponentStyles).toHaveBeenCalledWith(expect.any(Object), 'PVButton', {
+        type: 'outlined',
+        scope: 'tools',
+        selected: true,
+      });
+    });
+
+    it('passes both disabled and selected modifiers to getComponentStyles', () => {
+      renderWithTheme(
+        <PVButton
+          variants={{ type: 'primary', scope: 'crud' }}
+          modifiers={{ disabled: true, selected: true }}
+        >
+          Modified Button
+        </PVButton>,
+      );
+
+      expect(mockGetComponentStyles).toHaveBeenCalledWith(expect.any(Object), 'PVButton', {
+        type: 'contained',
+        scope: 'crud',
+        disabled: true,
+        selected: true,
+      });
+    });
   });
 });

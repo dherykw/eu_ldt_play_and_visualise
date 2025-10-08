@@ -62,7 +62,7 @@ function MapsFormLayout({
               maxHeight: '52px',
             }}
           >
-            <PVButton variants={{ type: 'tertiary', scope: 'map' }} onClick={onCloseSidebar}>
+            <PVButton variants={{ type: 'primary', scope: 'map' }} onClick={onCloseSidebar}>
               <ArrowBackIosNewIcon fontSize="small" />
               {t(`${TRANSLATION_PREFIX}.close`)}
             </PVButton>

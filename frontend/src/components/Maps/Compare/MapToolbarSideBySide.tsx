@@ -30,7 +30,7 @@ function MapToolbarSideBySide({ layers, setLayers }: MapToolbarSideBySideProps) 
     >
       <MapLayersDropdown layers={layers} setLayers={setLayers} />
       <PVButton
-        variants={{ type: 'tertiary', scope: 'mapCompare' }}
+        variants={{ type: 'primary', scope: 'mapCompare' }}
         // modifiers={{ disabled: true }}
         disabled
       >
@@ -38,7 +38,7 @@ function MapToolbarSideBySide({ layers, setLayers }: MapToolbarSideBySideProps) 
         {t(`${TRANSLATION_PREFIX}.2Dview`)}
       </PVButton>
       <PVButton
-        variants={{ type: 'tertiary', scope: 'mapCompare' }}
+        variants={{ type: 'primary', scope: 'mapCompare' }}
         modifiers={{ disabled: true }}
         disabled
       >

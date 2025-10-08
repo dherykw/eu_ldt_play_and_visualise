@@ -51,7 +51,7 @@ function MapsFormToolbar({
       }}
     >
       {!isSidebarOpen && currentMapMode !== MAP_MODES.COMPARE && (
-        <PVButton variants={{ type: 'tertiary', scope: 'map' }} onClick={onOpenSidebar}>
+        <PVButton variants={{ type: 'primary', scope: 'map' }} onClick={onOpenSidebar}>
           <ArrowForwardIosIcon fontSize="small" />
           {t(`${TRANSLATION_PREFIX}.buttons.mapSettings`)}
         </PVButton>

@@ -39,7 +39,7 @@ function MapLayersDropdown({ layers, setLayers }: MapLayersDropdownProps) {
   return (
     <>
       <PVButton
-        variants={{ type: 'tertiary', scope: 'mapCompare' }}
+        variants={{ type: 'primary', scope: 'mapCompare' }}
         onClick={(e) => setAnchorEl(e.currentTarget)}
       >
         <LayersIcon fontSize="small" />

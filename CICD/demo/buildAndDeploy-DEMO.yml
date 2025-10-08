@@ -14,7 +14,7 @@ variables:
   tag: '$(Build.BuildId)'
 
 jobs:
-- job: buildAndPushDockerfileINT
+- job: buildAndPushDockerfileDEMO
   displayName: "Build Tool Images; Push to ACR; Deploy Tool - INTEGRATION"
   variables:
   - group: 'TOOL1 - PV - Demo'
@@ -41,7 +41,7 @@ jobs:
           fe-$(tag)
 
 - job: deploymentDEMO
-#  dependsOn: buildAndPushDockerfileDEMO
+  dependsOn: buildAndPushDockerfileDEMO
   displayName: "Kubectl Tool1 deployment - DEMO"
   variables:
   - group: 'TOOL1 - PV - DEMO'

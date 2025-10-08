@@ -25,7 +25,7 @@ jobs:
       displayName: Build and push backend
       inputs:
         command: buildAndPush
-        repository: eu-ldt-pv-dev
+        repository: eu-ldt-pv-demo
         dockerfile: backend/Dockerfile
         containerRegistry: EU-LDT-Toolbox-ACR-Shared-INT
         tags: |

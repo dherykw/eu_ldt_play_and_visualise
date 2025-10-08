@@ -71,7 +71,7 @@ spec:
 #          periodSeconds: 10
       - name: tool1-fe
         #image: euldtshared.azurecr.io/eu-ldt-pv-int:fe-15944
-        image: euldtshared.azurecr.io/eu-ldt-pv-demo:_%CONTAINER_IMAGE_TOOL_BE_TAG%_
+        image: euldtshared.azurecr.io/eu-ldt-pv-demo:_%CONTAINER_IMAGE_TOOL_FE_TAG%_
         imagePullPolicy: Always
         resources:
           limits:

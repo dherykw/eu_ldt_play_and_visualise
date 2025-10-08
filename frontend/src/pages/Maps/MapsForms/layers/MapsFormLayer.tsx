@@ -115,7 +115,15 @@ function MapsFormLayer({
         />
       </Box>
       {LAYER_TYPES_WITH_TEXT_FIELD.includes(watchedLayerType) && (
-        <Box sx={{ flex: '1 1 48%', maxWidth: '402px', gap: 2 }}>
+        <Box
+          sx={{
+            display: 'flex',
+            flexDirection: 'column',
+            flex: '1 1 48%',
+            maxWidth: '402px',
+            gap: 3,
+          }}
+        >
           <PVTextField
             name="configuration.propField"
             control={control}
@@ -131,24 +139,25 @@ function MapsFormLayer({
               InputProps: {
                 className: 'input-style',
                 inputProps: { maxLength: MAX_LENGTH_FIELDS.MEDIUM + 1 },
-                sx: { marginBottom: '16px' },
               },
             }}
           />
-          <PVSelect
-            name="configuration.mapFonts"
-            control={control}
-            label={t(`${TRANSLATION_PREFIX}.fields.mapFonts`)}
-            options={mapStyleInfo.fonts.map((font) => ({ label: font, value: font }))}
-            rules={{
-              required: t('common.required_field'),
-            }}
-            textFieldProps={{
-              fullWidth: true,
-              InputProps: { className: 'input-style' },
-              placeholder: t(`${TRANSLATION_PREFIX}.placeholders.mapFonts`),
-            }}
-          />
+          {watchedLayerType === 'symbol' && (
+            <PVSelect
+              name="configuration.mapFonts"
+              control={control}
+              label={t(`${TRANSLATION_PREFIX}.fields.mapFonts`)}
+              options={mapStyleInfo.fonts.map((font) => ({ label: font, value: font }))}
+              rules={{
+                required: t('common.required_field'),
+              }}
+              textFieldProps={{
+                fullWidth: true,
+                InputProps: { className: 'input-style' },
+                placeholder: t(`${TRANSLATION_PREFIX}.placeholders.mapFonts`),
+              }}
+            />
+          )}
         </Box>
       )}
       <Box sx={{ flex: '1 1 48%', maxWidth: '402px' }}>

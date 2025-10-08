@@ -67,6 +67,7 @@ describe('mapLayerUtils', () => {
   const mockSetItemToDelete = jest.fn();
 
   const mockGetValues = jest.fn();
+  const mockSetIs3DEnabled = jest.fn();
 
   const dependencies = {
     layerFields: mockLayerFields,
@@ -77,6 +78,7 @@ describe('mapLayerUtils', () => {
     setItemToDelete: mockSetItemToDelete,
     setValue: mockSetValue,
     getValues: mockGetValues,
+    setIs3DEnabled: mockSetIs3DEnabled,
   };
 
   beforeEach(() => {

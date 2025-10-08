@@ -274,7 +274,8 @@
           "fill": "Relleno",
           "symbol": "Texto",
           "raster": "Raster",
-          "background": "Fondo"
+          "background": "Fondo",
+          "fill-extrusion": "Edificio"
         },
         "errors": {
           "layerCannotBeDisplayed": "La capa no se puede mostrar",

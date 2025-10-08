@@ -331,13 +331,17 @@ function MapsForm({
       onSubmit(formData);
     }
   };
+  const [is3DEnabled, setIs3DEnabled] = useState<boolean>(false);
+  const handle3DStatusChange = useCallback((enabled: boolean) => {
+    setIs3DEnabled(enabled);
+  }, []);
 
   const handleEditLayer = (layer: MapLayer) => {
     editMapLayer(layer, { layerFields, setEditLayerIndex, resetLayerForm, setShowLayerForm });
   };
 
   const handleDeleteLayer = (layer: MapLayer) => {
-    deleteMapLayer(layer, { layerFields, setValue });
+    deleteMapLayer(layer, { layerFields, setValue, setIs3DEnabled });
   };
 
   const setDeleteLayer = (layer: MapLayer) => {
@@ -371,11 +375,6 @@ function MapsForm({
       }
     });
   };
-
-  const [is3DEnabled, setIs3DEnabled] = useState<boolean>(false);
-  const handle3DStatusChange = useCallback((enabled: boolean) => {
-    setIs3DEnabled(enabled);
-  }, []);
 
   const mapStyleError = useMemo(
     () => mapErrorsFromController.find((error) => error.id === 'map-style-fetch-error'),

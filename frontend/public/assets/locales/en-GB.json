@@ -274,7 +274,8 @@
           "fill": "Fill",
           "symbol": "Text",
           "raster": "Raster",
-          "background": "Background"
+          "background": "Background",
+          "fill-extrusion": "Building"
         },
         "errors": {
           "layerCannotBeDisplayed": "Layer cannot be displayed",

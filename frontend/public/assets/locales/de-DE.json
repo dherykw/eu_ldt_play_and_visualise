@@ -274,7 +274,8 @@
           "fill": "Füllung",
           "symbol": "Text",
           "raster": "Raster",
-          "background": "Hintergrund"
+          "background": "Hintergrund",
+          "fill-extrusion": "Gebäude"
         },
         "errors": {
           "layerCannotBeDisplayed": "Ebene kann nicht angezeigt werden",

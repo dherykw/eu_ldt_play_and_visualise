@@ -274,7 +274,8 @@
           "fill": "Remplir",
           "symbol": "Texte",
           "raster": "Raster",
-          "background": "Arrière-plan"
+          "background": "Arrière-plan",
+          "fill-extrusion": "Bâtiment"
         },
         "errors": {
           "layerCannotBeDisplayed": "La couche ne peut pas être affichée",

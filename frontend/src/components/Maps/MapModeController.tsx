@@ -85,7 +85,6 @@ function MapModeController({
           sources={sources}
           layers={layers}
           interactiveLayers={interactiveLayers ?? []}
-          initialViewState={initialViewState}
           mapStyleData={mapStyleData}
           style={style}
           onMapError={onMapError}

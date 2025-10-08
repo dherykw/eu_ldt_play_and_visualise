@@ -90,6 +90,9 @@ function MapController({
         .filter((layer) => layer.configuration.interactive === 'true')
         .map((layer) => layer.configuration.key);
       setInteractiveLayers(interactiveLayerIds);
+      const layer3D = layers.some((l) => l.configuration.type === 'fill-extrusion') ?? false;
+      setIs3DEnabled(layer3D);
+      on3DStatusChange(layer3D);
     }
   }, [layers]);
 
@@ -119,8 +122,9 @@ function MapController({
             // eslint-disable-next-line operator-linebreak
             const enable3D =
               responseData.data?.layers?.some((l) => l.type === 'fill-extrusion') ?? false;
-            setIs3DEnabled(enable3D);
-            on3DStatusChange(enable3D);
+            const layer3D = layers.some((l) => l.configuration.type === 'fill-extrusion') ?? false;
+            setIs3DEnabled(enable3D || layer3D);
+            on3DStatusChange(enable3D || layer3D);
           }
         } catch (error: unknown) {
           let customError: CustomError;

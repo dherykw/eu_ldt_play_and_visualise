@@ -5,8 +5,8 @@ import { LayerConfig, LayerWithBefore, MapStyleInfo } from '../components/Maps/m
 import { LayerFormData, MapLayer, MapsFormData } from '../models/maps.model';
 import { withBeforeKeysFromOrder } from './layerOrder';
 
-export const LAYER_TYPES = ['fill', 'line', 'circle', 'symbol']; // 'raster', 'background'];
-export const LAYER_TYPES_WITH_TEXT_FIELD = ['symbol'];
+export const LAYER_TYPES = ['fill', 'line', 'circle', 'symbol', 'fill-extrusion']; // 'raster', 'background'];
+export const LAYER_TYPES_WITH_TEXT_FIELD = ['symbol', 'fill-extrusion'];
 
 const DEFAULT_OPACITY = 1;
 const DEFAULT_COLOR = '#000000';
@@ -103,6 +103,25 @@ export const mapSymbolLayerProps = (layer: LayerConfig): LayerProps => {
   return result;
 };
 
+export const mapFillExtrusionLayerProps = (layer: LayerConfig): LayerProps => {
+  const { configuration } = layer;
+  const result: LayerProps = {
+    id: layer.configuration.key,
+    type: 'fill-extrusion',
+    source: layer.id,
+    paint: {
+      'fill-extrusion-opacity': getOpacity(configuration.opacity),
+      'fill-extrusion-color': configuration.color || DEFAULT_COLOR,
+      'fill-extrusion-height': ['get', configuration.propField || 'height'],
+    },
+    layout: {
+      visibility: getLayerVisibility(String(configuration.visibility)),
+    },
+    beforeId: getBeforeId(layer.configuration.beforeKey),
+  };
+  return result;
+};
+
 export const mapCircleLayerProps = (layer: LayerConfig): LayerProps => {
   const { configuration } = layer;
   const result: LayerProps = {
@@ -156,6 +175,7 @@ const layerMappers: { [key: string]: (layer: LayerConfig) => LayerProps } = {
   symbol: mapSymbolLayerProps,
   circle: mapCircleLayerProps,
   raster: mapRasterLayerProps,
+  'fill-extrusion': mapFillExtrusionLayerProps,
 };
 
 export const mapLayerConfigToLayerProps = (layer: LayerConfig): LayerProps => {

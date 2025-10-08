@@ -14,31 +14,31 @@ variables:
   tag: '$(Build.BuildId)'
 
 jobs:
-#- job: buildAndPushDockerfileINT
-#  displayName: "Build Tool Images; Push to ACR; Deploy Tool - INTEGRATION"
-#  variables:
-#  - group: 'TOOL1 - PV - INT'
-#  - group: 'Tool 1 - Resources Configuration - INT'
-#  steps:
-#    - task: Docker@2
-#      displayName: Build and push backend
-#      inputs:
-#        command: buildAndPush
-#        repository: eu-ldt-pv-demo
-#        dockerfile: backend/Dockerfile
-#        containerRegistry: EU-LDT-Toolbox-ACR-Shared-INT
-#        tags: |
-#          be-$(tag)
-#
-#    - task: Docker@2
-#      displayName: Build and push frontend
-#      inputs:
-#        command: buildAndPush
-#        repository: eu-ldt-pv-demo
-#        dockerfile: frontend/Dockerfile
-#        containerRegistry: EU-LDT-Toolbox-ACR-Shared-INT
-#        tags: |
-#          fe-$(tag)
+- job: buildAndPushDockerfileINT
+  displayName: "Build Tool Images; Push to ACR; Deploy Tool - INTEGRATION"
+  variables:
+  - group: 'TOOL1 - PV - Demo'
+  - group: 'Tool 1 - Resources Configuration - Demo'
+  steps:
+    - task: Docker@2
+      displayName: Build and push backend
+      inputs:
+        command: buildAndPush
+        repository: eu-ldt-pv-demo
+        dockerfile: backend/Dockerfile
+        containerRegistry: EU-LDT-Toolbox-ACR-Shared-INT
+        tags: |
+          be-$(tag)
+
+    - task: Docker@2
+      displayName: Build and push frontend
+      inputs:
+        command: buildAndPush
+        repository: eu-ldt-pv-demo
+        dockerfile: frontend/Dockerfile
+        containerRegistry: EU-LDT-Toolbox-ACR-Shared-INT
+        tags: |
+          fe-$(tag)
 
 - job: deploymentDEMO
 #  dependsOn: buildAndPushDockerfileDEMO

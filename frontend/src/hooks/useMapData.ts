@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from 'react';
 import { IApiService, CustomError } from '../services/api';
-import fetchMissingSources from '../utils/fetchMissingSources';
+import fetchMissingSources from '../utils/fetchMissingSourcesSSE';
 import {
   MapDataResponse,
   MapSource,

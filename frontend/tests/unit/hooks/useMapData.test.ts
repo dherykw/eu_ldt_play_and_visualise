@@ -59,25 +59,49 @@ describe('useMapData', () => {
     const mockLayer1Data = { feature: 'data1' };
     const mockLayer2Data = { feature: 'data2' };
 
-    (mockApiService.request as jest.Mock)
-      .mockResolvedValueOnce(mockMapDataResponse)
-      .mockResolvedValueOnce({ data: mockLayer1Data })
-      .mockResolvedValueOnce({ data: mockLayer2Data });
+    (mockApiService.request as jest.Mock).mockResolvedValueOnce(mockMapDataResponse);
+
+    type SseHandler = {
+      onMessage: (event: MessageEvent) => void;
+      onError: (event: Event) => void;
+    };
+    const sseHandlers: Record<string, SseHandler> = {};
+    (mockApiService.subscribeToSse as jest.Mock).mockImplementation(
+      (resourceName, onMessage, onError) => {
+        sseHandlers[resourceName] = { onMessage, onError };
+        return { close: jest.fn() };
+      },
+    );
 
     const { result } = renderHook(() => useMapData(mockApiService, mapId));
 
+    await waitFor(() => {
+      expect(mockApiService.request).toHaveBeenCalledWith(`maps/${mapId}`, 'GET');
+      expect(mockApiService.subscribeToSse).toHaveBeenCalledWith(
+        `dataLayers/${layer1Id}/updateLayer?type=geo`,
+        expect.any(Function),
+        expect.any(Function),
+      );
+      expect(mockApiService.subscribeToSse).toHaveBeenCalledWith(
+        `dataLayers/${layer2Id}/updateLayer?type=geo`,
+        expect.any(Function),
+        expect.any(Function),
+      );
+    });
+
+    act(() => {
+      sseHandlers[`dataLayers/${layer1Id}/updateLayer?type=geo`].onMessage({
+        data: JSON.stringify({ data: mockLayer1Data }),
+      } as MessageEvent);
+      sseHandlers[`dataLayers/${layer2Id}/updateLayer?type=geo`].onMessage({
+        data: JSON.stringify({ data: mockLayer2Data }),
+      } as MessageEvent);
+    });
+
     await waitFor(() => expect(result.current.isLoadingMapData).toBe(false));
 
-    expect(mockApiService.request).toHaveBeenCalledTimes(3);
-    expect(mockApiService.request).toHaveBeenCalledWith(`maps/${mapId}`, 'GET');
-    expect(mockApiService.request).toHaveBeenCalledWith(
-      `dataLayers/${layer1Id}/updateLayer`,
-      'GET',
-    );
-    expect(mockApiService.request).toHaveBeenCalledWith(
-      `dataLayers/${layer2Id}/updateLayer`,
-      'GET',
-    );
+    expect(mockApiService.request).toHaveBeenCalledTimes(1);
+    expect(mockApiService.subscribeToSse).toHaveBeenCalledTimes(2);
 
     expect(result.current.mapSources).toEqual([
       { id: layer1Id, type: 'geojson', data: mockLayer1Data },
@@ -128,37 +152,68 @@ describe('useMapData', () => {
       const mockLayer2Error = new CustomError('Failed to fetch layer D', 'LAYER_FETCH_ERROR');
       const mockLayer3Data = { feature: 'dataE' };
 
-      (mockApiService.request as jest.Mock)
-        .mockResolvedValueOnce(mockMapDataResponse)
-        .mockResolvedValueOnce({ data: mockLayer1Data })
-        .mockRejectedValueOnce(mockLayer2Error)
-        .mockResolvedValueOnce({ data: mockLayer3Data });
+      (mockApiService.request as jest.Mock).mockResolvedValueOnce(mockMapDataResponse);
+
+      type SseHandler = {
+        onMessage: (event: MessageEvent) => void;
+        onError: (event: Event) => void;
+      };
+      const sseHandlers: Record<string, SseHandler> = {};
+      (mockApiService.subscribeToSse as jest.Mock).mockImplementation(
+        (resourceName, onMessage, onError) => {
+          sseHandlers[resourceName] = { onMessage, onError };
+          return { close: jest.fn() };
+        },
+      );
 
       const { result } = renderHook(() => useMapData(mockApiService, mapId));
 
+      await waitFor(() => {
+        expect(mockApiService.request).toHaveBeenCalledWith(`maps/${mapId}`, 'GET');
+        expect(mockApiService.subscribeToSse).toHaveBeenCalledWith(
+          `dataLayers/${layer1Id}/updateLayer?type=geo`,
+          expect.any(Function),
+          expect.any(Function),
+        );
+        expect(mockApiService.subscribeToSse).toHaveBeenCalledWith(
+          `dataLayers/${layer2Id}/updateLayer?type=geo`,
+          expect.any(Function),
+          expect.any(Function),
+        );
+        expect(mockApiService.subscribeToSse).toHaveBeenCalledWith(
+          `dataLayers/${layer3Id}/updateLayer?type=geo`,
+          expect.any(Function),
+          expect.any(Function),
+        );
+      });
+
+      act(() => {
+        sseHandlers[`dataLayers/${layer1Id}/updateLayer?type=geo`].onMessage({
+          data: JSON.stringify({ data: mockLayer1Data }),
+        } as MessageEvent);
+        sseHandlers[`dataLayers/${layer2Id}/updateLayer?type=geo`].onError({
+          data: JSON.stringify({ errors: [mockLayer2Error.message] }),
+        } as MessageEvent);
+        sseHandlers[`dataLayers/${layer3Id}/updateLayer?type=geo`].onMessage({
+          data: JSON.stringify({ data: mockLayer3Data }),
+        } as MessageEvent);
+      });
+
       await waitFor(() => expect(result.current.isLoadingMapData).toBe(false));
 
-      expect(mockApiService.request).toHaveBeenCalledTimes(4);
-      expect(mockApiService.request).toHaveBeenCalledWith(`maps/${mapId}`, 'GET');
-      expect(mockApiService.request).toHaveBeenCalledWith(
-        `dataLayers/${layer1Id}/updateLayer`,
-        'GET',
-      );
-      expect(mockApiService.request).toHaveBeenCalledWith(
-        `dataLayers/${layer2Id}/updateLayer`,
-        'GET',
-      );
-      expect(mockApiService.request).toHaveBeenCalledWith(
-        `dataLayers/${layer3Id}/updateLayer`,
-        'GET',
-      );
+      expect(mockApiService.request).toHaveBeenCalledTimes(1);
+      expect(mockApiService.subscribeToSse).toHaveBeenCalledTimes(3);
 
       expect(result.current.mapSources).toEqual([
         { id: layer1Id, type: 'geojson', data: mockLayer1Data },
         { id: layer3Id, type: 'geojson', data: mockLayer3Data },
       ]);
       expect(result.current.mapErrors).toEqual([
-        { id: layer2Id, type: 'layer', error: mockLayer2Error },
+        {
+          id: layer2Id,
+          type: 'layer',
+          error: new CustomError(mockLayer2Error.message, 'API_RESPONSE_ERROR'),
+        },
       ]);
     });
 
@@ -192,27 +247,48 @@ describe('useMapData', () => {
         layers: [{ id: layerId }],
       };
 
-      (mockApiService.request as jest.Mock)
-        .mockResolvedValueOnce(mockMapDataResponse)
-        .mockRejectedValueOnce(unknownError);
+      (mockApiService.request as jest.Mock).mockResolvedValueOnce(mockMapDataResponse);
+
+      type SseHandler = {
+        onMessage: (event: MessageEvent) => void;
+        onError: (event: Event) => void;
+      };
+      const sseHandlers: Record<string, SseHandler> = {};
+      (mockApiService.subscribeToSse as jest.Mock).mockImplementation(
+        (resourceName, onMessage, onError) => {
+          sseHandlers[resourceName] = { onMessage, onError };
+          return { close: jest.fn() };
+        },
+      );
 
       const { result } = renderHook(() => useMapData(mockApiService, mapId));
 
+      await waitFor(() => {
+        expect(mockApiService.subscribeToSse).toHaveBeenCalledWith(
+          `dataLayers/${layerId}/updateLayer?type=geo`,
+          expect.any(Function),
+          expect.any(Function),
+        );
+      });
+
+      act(() => {
+        sseHandlers[`dataLayers/${layerId}/updateLayer?type=geo`].onError({
+          data: JSON.stringify({ errors: [unknownError.message] }),
+        } as MessageEvent);
+      });
+
       await waitFor(() => expect(result.current.isLoadingMapData).toBe(false));
 
-      expect(mockApiService.request).toHaveBeenCalledTimes(2);
+      expect(mockApiService.request).toHaveBeenCalledTimes(1);
       expect(mockApiService.request).toHaveBeenCalledWith(`maps/${mapId}`, 'GET');
-      expect(mockApiService.request).toHaveBeenCalledWith(
-        `dataLayers/${layerId}/updateLayer`,
-        'GET',
-      );
+      expect(mockApiService.subscribeToSse).toHaveBeenCalledTimes(1);
 
       expect(result.current.mapSources).toEqual([]);
       expect(result.current.mapErrors[0].id).toBe(layerId);
       expect(result.current.mapErrors[0].type).toBe('layer');
       expect(result.current.mapErrors[0].error).toBeInstanceOf(CustomError);
-      expect(result.current.mapErrors[0].error.message).toBe('Unknown error');
-      expect(result.current.mapErrors[0].error.code).toBe('UNKNOWN_ERROR');
+      expect(result.current.mapErrors[0].error.message).toBe('Layer data corrupted');
+      expect(result.current.mapErrors[0].error.code).toBe('API_RESPONSE_ERROR');
     });
   });
 
@@ -228,22 +304,49 @@ describe('useMapData', () => {
     const mockLayerData = { feature: 'duplicateData' };
     const mockAnotherLayerData = { feature: 'anotherData' };
 
-    (mockApiService.request as jest.Mock)
-      .mockResolvedValueOnce(mockMapDataResponse)
-      .mockResolvedValueOnce({ data: mockLayerData })
-      .mockResolvedValueOnce({ data: mockAnotherLayerData });
+    type SseHandler = {
+      onMessage: (event: MessageEvent) => void;
+      onError: (event: Event) => void;
+    };
+    const sseHandlers: Record<string, SseHandler> = {};
+    (mockApiService.subscribeToSse as jest.Mock).mockImplementation(
+      (resourceName, onMessage, onError) => {
+        sseHandlers[resourceName] = { onMessage, onError };
+        return { close: jest.fn() };
+      },
+    );
+
+    (mockApiService.request as jest.Mock).mockResolvedValueOnce(mockMapDataResponse);
 
     const { result } = renderHook(() => useMapData(mockApiService, mapId));
 
+    await waitFor(() => {
+      expect(mockApiService.request).toHaveBeenCalledWith(`maps/${mapId}`, 'GET');
+      expect(mockApiService.subscribeToSse).toHaveBeenCalledWith(
+        `dataLayers/${layerId}/updateLayer?type=geo`,
+        expect.any(Function),
+        expect.any(Function),
+      );
+      expect(mockApiService.subscribeToSse).toHaveBeenCalledWith(
+        `dataLayers/${anotherLayerId}/updateLayer?type=geo`,
+        expect.any(Function),
+        expect.any(Function),
+      );
+    });
+
+    act(() => {
+      sseHandlers[`dataLayers/${layerId}/updateLayer?type=geo`].onMessage({
+        data: JSON.stringify({ data: mockLayerData }),
+      } as MessageEvent);
+      sseHandlers[`dataLayers/${anotherLayerId}/updateLayer?type=geo`].onMessage({
+        data: JSON.stringify({ data: mockAnotherLayerData }),
+      } as MessageEvent);
+    });
+
     await waitFor(() => expect(result.current.isLoadingMapData).toBe(false));
 
-    expect(mockApiService.request).toHaveBeenCalledTimes(3);
-    expect(mockApiService.request).toHaveBeenCalledWith(`maps/${mapId}`, 'GET');
-    expect(mockApiService.request).toHaveBeenCalledWith(`dataLayers/${layerId}/updateLayer`, 'GET');
-    expect(mockApiService.request).toHaveBeenCalledWith(
-      `dataLayers/${anotherLayerId}/updateLayer`,
-      'GET',
-    );
+    expect(mockApiService.request).toHaveBeenCalledTimes(1);
+    expect(mockApiService.subscribeToSse).toHaveBeenCalledTimes(2);
 
     expect(result.current.mapSources).toEqual([
       { id: layerId, type: 'geojson', data: mockLayerData },
@@ -258,38 +361,78 @@ describe('useMapData', () => {
     const layerId1 = 'layerX';
     const layerId2 = 'layerY';
 
+    type SseHandler = {
+      onMessage: (event: MessageEvent) => void;
+      onError: (event: Event) => void;
+    };
+    const sseHandlers: Record<string, SseHandler> = {};
+    (mockApiService.subscribeToSse as jest.Mock).mockImplementation(
+      (resourceName, onMessage, onError) => {
+        sseHandlers[resourceName] = { onMessage, onError };
+        return { close: jest.fn() };
+      },
+    );
+
     const mockMapDataResponse1: MapDataResponse = { layers: [{ id: layerId1 }] };
     const mockLayerData1 = { feature: 'dataX' };
 
     const mockMapDataResponse2: MapDataResponse = { layers: [{ id: layerId2 }] };
     const mockLayerData2 = { feature: 'dataY' };
 
-    (mockApiService.request as jest.Mock)
-      .mockResolvedValueOnce(mockMapDataResponse1)
-      .mockResolvedValueOnce({ data: mockLayerData1 });
+    (mockApiService.request as jest.Mock).mockResolvedValueOnce(mockMapDataResponse1);
 
     const { result, rerender } = renderHook(({ apiService, id }) => useMapData(apiService, id), {
       initialProps: { apiService: mockApiService, id: mapId1 },
+    });
+
+    await waitFor(() => {
+      expect(mockApiService.request).toHaveBeenCalledWith(`maps/${mapId1}`, 'GET');
+      expect(mockApiService.subscribeToSse).toHaveBeenCalledWith(
+        `dataLayers/${layerId1}/updateLayer?type=geo`,
+        expect.any(Function),
+        expect.any(Function),
+      );
+    });
+
+    act(() => {
+      sseHandlers[`dataLayers/${layerId1}/updateLayer?type=geo`].onMessage({
+        data: JSON.stringify({ data: mockLayerData1 }),
+      } as MessageEvent);
     });
 
     await waitFor(() => expect(result.current.isLoadingMapData).toBe(false));
     expect(result.current.mapSources).toEqual([
       { id: layerId1, type: 'geojson', data: mockLayerData1 },
     ]);
-    expect(mockApiService.request).toHaveBeenCalledTimes(2);
+    expect(mockApiService.request).toHaveBeenCalledTimes(1);
+    expect(mockApiService.subscribeToSse).toHaveBeenCalledTimes(1);
 
-    (mockApiService.request as jest.Mock)
-      .mockResolvedValueOnce(mockMapDataResponse2)
-      .mockResolvedValueOnce({ data: mockLayerData2 });
+    (mockApiService.request as jest.Mock).mockResolvedValueOnce(mockMapDataResponse2);
 
     await act(async () => {
       rerender({ apiService: mockApiService, id: mapId2 });
+    });
+
+    await waitFor(() => {
+      expect(mockApiService.request).toHaveBeenCalledWith(`maps/${mapId2}`, 'GET');
+      expect(mockApiService.subscribeToSse).toHaveBeenCalledWith(
+        `dataLayers/${layerId2}/updateLayer?type=geo`,
+        expect.any(Function),
+        expect.any(Function),
+      );
+    });
+
+    act(() => {
+      sseHandlers[`dataLayers/${layerId2}/updateLayer?type=geo`].onMessage({
+        data: JSON.stringify({ data: mockLayerData2 }),
+      } as MessageEvent);
     });
 
     await waitFor(() => expect(result.current.isLoadingMapData).toBe(false));
     expect(result.current.mapSources).toEqual([
       { id: layerId2, type: 'geojson', data: mockLayerData2 },
     ]);
-    expect(mockApiService.request).toHaveBeenCalledTimes(4);
+    expect(mockApiService.request).toHaveBeenCalledTimes(2);
+    expect(mockApiService.subscribeToSse).toHaveBeenCalledTimes(2);
   });
 });

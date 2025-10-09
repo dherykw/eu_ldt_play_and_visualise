@@ -1,4 +1,5 @@
 import { useContext } from 'react';
+import { useTranslation } from 'react-i18next';
 import { logout, redirectToLogin } from '../../services/auth.service';
 import PVDialog from '../PVDialog/PVDialog';
 import { ApiServiceContext } from '../../context/ApiServiceContext';
@@ -12,6 +13,7 @@ interface Props {
 const LogoutDialog = function LogoutDialog({ open, handleClose }: Props) {
   const apiService = useContext(ApiServiceContext);
   const { config } = useAppConfigContext();
+  const { t } = useTranslation();
 
   const handleLogout = async () => {
     if (apiService && config) {
@@ -23,19 +25,19 @@ const LogoutDialog = function LogoutDialog({ open, handleClose }: Props) {
   return (
     <PVDialog
       open={open}
-      title="Log out"
-      content="Are you sure you want to log out?"
+      title={t('dialog.logout.title')}
+      content={t('dialog.logout.body')}
       width="400px"
       height="184px"
       buttons={[
         {
-          text: 'Cancel',
+          text: t('dialog.logout.buttons.cancel'),
           onClick: handleClose,
           variant: 'outlined',
           autoFocus: true,
         },
         {
-          text: 'Yes, Log out',
+          text: t('dialog.logout.buttons.confirm'),
           onClick: () => {
             handleLogout();
           },

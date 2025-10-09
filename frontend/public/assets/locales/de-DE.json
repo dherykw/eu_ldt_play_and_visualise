@@ -329,6 +329,7 @@
       "title": "Abmelden",
       "body": "Sind Sie sicher, dass Sie sich abmelden möchten?",
       "buttons": {
+        "cancel": "Abbrechen",
         "confirm": "Ja, abmelden"
       }
     }
@@ -379,7 +380,9 @@
     "ok": "Ok",
     "discard": "Verwerfen",
     "keep_editing": "Weiter bearbeiten",
-    "rowsPerPage": "Zeilen pro Seite"
+    "rowsPerPage": "Zeilen pro Seite",
+    "of": "von",
+    "noRows": "Keine Zeilen"
   },
   "errorBoundary": {
     "title": "Hoppla! Etwas ist schief gelaufen.",

@@ -50,30 +50,45 @@ export default defineConfig({
     use: {
         trace: "retain-on-failure",
         screenshot: "only-on-failure",
-        geolocation: { latitude: 51.5074, longitude: -0.1278 },
+        geolocation: {latitude: 51.5074, longitude: -0.1278},
         permissions: ['geolocation']
     },
     projects: [
         {
             name: "chromium",
-            use: {...devices["Desktop Chrome"]}
+            use: {
+                ...devices["Desktop Chrome"],
+                viewport: {width: 1920, height: 1080},
+            }
         },
         {
             name: "login",
             testMatch: /log(in|out)/,
-            use: {...devices["Desktop Chrome"]}
+            use: {
+                ...devices["Desktop Chrome"],
+                viewport: {width: 1920, height: 1080},
+            }
         },
         {
             name: "firefox",
-            use: {...devices["Desktop Firefox"]}
+            use: {
+                ...devices["Desktop Firefox"],
+                viewport: {width: 1920, height: 1080},
+            }
         },
         {
             name: "MicrosoftEdge",
-            use: {...devices["Desktop Edge"], channel: "msedge"}
+            use: {
+                ...devices["Desktop Edge"], channel: "msedge",
+                viewport: {width: 1920, height: 1080},
+            }
         },
         {
             name: "webkit",
-            use: {...devices["Desktop Safari"], channel: "webkit"}
+            use: {
+                ...devices["Desktop Safari"], channel: "webkit",
+                viewport: {width: 1920, height: 1080},
+            }
         },
     ]
 });

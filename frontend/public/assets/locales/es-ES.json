@@ -331,6 +331,10 @@
       "buttons": {
         "confirm": "Sí, cerrar sesión"
       }
+    },
+    "sessionExpired": {
+      "title": "Su sesión ha expirado debido a la inactividad.",
+      "body": "Por favor, inicie sesión nuevamente para continuar utilizando la aplicación."
     }
   },
   "delete": {
@@ -379,7 +383,8 @@
     "ok": "Ok",
     "discard": "Descartar",
     "keep_editing": "Seguir editando",
-    "rowsPerPage": "Filas por página"
+    "rowsPerPage": "Filas por página",
+    "removeFilter": "Eliminar filtro"
   },
   "errorBoundary": {
     "title": "¡Ups! Algo salió mal.",

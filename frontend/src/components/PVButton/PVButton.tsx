@@ -5,7 +5,16 @@ import getComponentStyles from '../../theme/getComponentStyles';
 export interface PVButtonProps {
   variants: {
     type?: 'primary' | 'secondary' | 'tertiary';
-    scope?: 'tools' | 'crud' | 'openMap' | 'map' | 'mapCompare' | 'error' | 'dialog';
+    scope?: // eslint-disable-next-line prettier/prettier
+    | 'tools'
+    | 'crud'
+    | 'openMap'
+    | 'map'
+    | 'mapCompare'
+    | 'error'
+    | 'dialog'
+    | 'filter'
+    | 'add';
   };
   modifiers?: {
     disabled?: boolean;
@@ -20,6 +29,7 @@ interface PVButtonComponentProps {
   readonly modifiers?: PVButtonProps['modifiers'];
   readonly onClick?: ButtonProps['onClick'];
   readonly disabled?: boolean;
+  readonly ['data-testid']?: string;
 }
 
 const variantsMapper = (variants: PVButtonProps['variants']) => {
@@ -30,6 +40,10 @@ const variantsMapper = (variants: PVButtonProps['variants']) => {
     'primary-openMap': 'text',
     'primary-map': 'text',
     'primary-mapCompare': 'text',
+    'primary-filter': 'text',
+    'primary-dialog': 'contained',
+    'secondary-dialog': 'outlined',
+    'primary-add': 'text',
   };
 
   const combinationKey = `${variants.type}-${variants.scope}`;
@@ -40,7 +54,14 @@ const variantsMapper = (variants: PVButtonProps['variants']) => {
     type: finalVariantType,
   };
 };
-function PVButton({ children, variants, modifiers, onClick, disabled }: PVButtonComponentProps) {
+function PVButton({
+  children,
+  variants,
+  modifiers,
+  onClick,
+  disabled,
+  'data-testid': dataTestId,
+}: PVButtonComponentProps) {
   const theme = useTheme();
 
   const finalVariants = variantsMapper(variants);
@@ -51,7 +72,7 @@ function PVButton({ children, variants, modifiers, onClick, disabled }: PVButton
   });
 
   return (
-    <Button style={styles} onClick={onClick} disabled={disabled}>
+    <Button style={styles} onClick={onClick} disabled={disabled} data-testid={dataTestId}>
       {children}
     </Button>
   );
@@ -61,6 +82,7 @@ PVButton.defaultProps = {
   modifiers: {},
   onClick: undefined,
   disabled: false,
+  'data-testid': undefined,
 };
 
 export default PVButton;

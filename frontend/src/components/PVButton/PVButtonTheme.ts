@@ -42,6 +42,9 @@ export default function PVButtonTheme(theme: Theme) {
           padding: '0px 8px',
         },
         error: {},
+        add: {
+          padding: '12px 0px',
+        },
       },
       modifiers: {
         disabled: {

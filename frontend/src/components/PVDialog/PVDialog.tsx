@@ -1,19 +1,19 @@
 import {
+  Box,
   Dialog,
   DialogActions,
   DialogContent,
   DialogContentText,
   DialogTitle,
-  Box,
 } from '@mui/material';
-import Button from '@mui/material/Button';
 import { ReactNode } from 'react';
+import PVButton, { PVButtonProps } from '../PVButton/PVButton';
 import './PVDialog.scss';
 
 export interface ButtonConfig {
   text: string;
   onClick: () => void;
-  variant?: 'text' | 'outlined' | 'contained';
+  variants: PVButtonProps['variants'];
   autoFocus?: boolean;
 }
 
@@ -60,14 +60,14 @@ const PVDialog = function pvDialog({
       </DialogContent>
       <DialogActions>
         {allButtons.map((button) => (
-          <Button
+          <PVButton
             key={button.text}
             onClick={button.onClick}
-            variant={button.variant ? button.variant : 'text'}
-            autoFocus={button.autoFocus}
+            data-testid="no-records-action"
+            variants={button.variants}
           >
             {button.text}
-          </Button>
+          </PVButton>
         ))}
       </DialogActions>
     </Dialog>

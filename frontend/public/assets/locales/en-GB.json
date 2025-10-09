@@ -331,6 +331,10 @@
       "buttons": {
         "confirm": "Yes, Log out"
       }
+    },
+    "sessionExpired": {
+      "title": "Your session has expired due to inactivity.",
+      "body": "Please login again to continue using the app."
     }
   },
   "delete": {
@@ -379,7 +383,8 @@
     "ok": "Ok",
     "discard": "Discard",
     "keep_editing": "Keep editing",
-    "rowsPerPage": "Rows per page"
+    "rowsPerPage": "Rows per page",
+    "removeFilter": "Remove filter"
   },
   "errorBoundary": {
     "title": "Oops! Something went wrong.",

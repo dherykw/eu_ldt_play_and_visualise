@@ -1,10 +1,10 @@
 import '@testing-library/jest-dom';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import LogoutDialog from '../../../src/components/LogoutDialog/LogoutDialog';
-import { logout, redirectToLogin } from '../../../src/services/auth.service';
 import { ApiServiceContext } from '../../../src/context/ApiServiceContext';
 import { AppConfigProvider, useAppConfigContext } from '../../../src/context/AppConfigContext';
 import { IApiService } from '../../../src/services/api/IApiService';
+import { logout, redirectToLogin } from '../../../src/services/auth.service';
 
 jest.mock('../../../src/services/auth.service', () => ({
   logout: jest.fn().mockResolvedValue(undefined),
@@ -15,6 +15,22 @@ jest.mock('../../../src/context/AppConfigContext', () => ({
   __esModule: true,
   AppConfigProvider: ({ children }: { children: React.ReactNode }) => children,
   useAppConfigContext: jest.fn(),
+}));
+
+// Mock react-i18next with actual translations for this test
+jest.mock('react-i18next', () => ({
+  useTranslation: () => ({
+    t: (key: string) => {
+      const translations: Record<string, string> = {
+        'common.cancel': 'Cancel',
+        'dialog.logout.buttons.confirm': 'Yes, Log out',
+      };
+      return translations[key] || key;
+    },
+    i18n: {
+      changeLanguage: () => new Promise(() => {}),
+    },
+  }),
 }));
 
 const MOCK_API_BASE_URL = 'http://localhost:3000/api';

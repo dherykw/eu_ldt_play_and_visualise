@@ -1,4 +1,4 @@
-import { render, screen, fireEvent } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import FilterContainer from '../../../src/components/Filters/FilterContainer';
 import { IFilter, IFilterOperator } from '../../../src/config/interfaces';
 
@@ -31,7 +31,7 @@ describe('FilterContainer Component', () => {
       </FilterContainer>,
     );
 
-    const removeButton = screen.getByText('Remove filter');
+    const removeButton = screen.getByText('common.removeFilter');
     fireEvent.click(removeButton);
     expect(onRemoveAllFilters).toHaveBeenCalledTimes(1);
   });

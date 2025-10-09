@@ -23,6 +23,9 @@ jest.mock('react-i18next', () => ({
     t: (key: string) => {
       const translations: Record<string, string> = {
         'common.cancel': 'Cancel',
+        'dialog.logout.title': 'Log out',
+        'dialog.logout.body': 'Are you sure you want to log out?',
+        'dialog.logout.buttons.cancel': 'Cancel',
         'dialog.logout.buttons.confirm': 'Yes, Log out',
       };
       return translations[key] || key;
@@ -66,6 +69,7 @@ describe('LogoutDialog Component', () => {
 
     expect(screen.getByText('Log out')).toBeInTheDocument();
     expect(screen.getByText('Are you sure you want to log out?')).toBeInTheDocument();
+    expect(screen.getByText('Yes, Log out')).toBeInTheDocument();
   });
 
   test('calls handleClose when cancel button is clicked', () => {

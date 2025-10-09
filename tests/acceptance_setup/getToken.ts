@@ -91,7 +91,6 @@ export async function getToken() {
         clientSecret: process.env.OAUTH2_CLIENT_SECRET, // Add your client secret here
         password: process.env.PASSWORD // In a real application, this should be collected securely
     };
-
     const keycloakAuth = new KeycloakAuth(config);
     let tokens: any
     try {
@@ -102,3 +101,16 @@ export async function getToken() {
     return tokens;
 }
 
+export async function returnCsrf(token: string) {
+    const headers = {
+        'Accept': '*/*',
+        'Accept-Language': 'it,it-IT;q=0.9,en;q=0.8,en-GB;q=0.7,en-US;q=0.6',
+        'Referer': 'https://ucs-int.ldttoolbox.app/',
+        'authorization': `Bearer ${token}`
+    };
+    return await axios.get(
+        'https://ucs-int.ldttoolbox.app/api/v1/csrf-token',
+        {
+            headers
+        });
+}

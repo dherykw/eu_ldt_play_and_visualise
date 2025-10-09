@@ -49,6 +49,7 @@ describe('PVDataGrid', () => {
       // Expect the row NOT to have the 'Mui-selected' class
       expect(firstRow).not.toHaveClass('Mui-selected');
     }
+    expect(screen.getByText('common.rowsPerPage')).toBeInTheDocument();
   });
 
   it('renders with checkboxSelection set to true', () => {
@@ -86,10 +87,12 @@ describe('PVDataGrid', () => {
       return !isColumnHeader;
     });
     expect(dataRows).toHaveLength(10);
+    expect(screen.getByText('common.rowsPerPage')).toBeInTheDocument();
   });
 
   it('renders "No rows" when no data is provided', () => {
     render(<PVDataGrid rows={[]} columns={mockColumns} />);
-    expect(screen.getByText('No rows')).toBeInTheDocument();
+    expect(screen.getByText('common.noRows')).toBeInTheDocument();
+    expect(screen.getByText('common.rowsPerPage')).toBeInTheDocument();
   });
 });

@@ -327,8 +327,9 @@
   "dialog": {
     "logout": {
       "title": "Log out",
-      "body": "Are you sure want to log out?",
+      "body": "Are you sure you want to log out?",
       "buttons": {
+        "cancel": "Cancel",
         "confirm": "Yes, Log out"
       }
     },
@@ -384,7 +385,9 @@
     "discard": "Discard",
     "keep_editing": "Keep editing",
     "rowsPerPage": "Rows per page",
-    "removeFilter": "Remove filter"
+    "removeFilter": "Remove filter",
+    "of": "of",
+    "noRows": "No rows"
   },
   "errorBoundary": {
     "title": "Oops! Something went wrong.",

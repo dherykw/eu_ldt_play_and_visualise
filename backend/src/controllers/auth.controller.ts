@@ -2,6 +2,7 @@ import { FastifyReply, FastifyRequest } from 'fastify';
 import { constants as HTTP_CONSTANTS } from 'http2';
 import { authProvider } from '../providers/provider-resolver.js';
 import { Roles } from '../types/roles.enum.js';
+import { getLocaleFromAccessToken } from '../utils/jwt.utils.js';
 
 export async function getUserPermission(accessToken: string): Promise<boolean> {
   if (!accessToken) {
@@ -27,7 +28,7 @@ export async function getUserPermission(accessToken: string): Promise<boolean> {
   }
 }
 
-const getCookieOptions = () => {
+const getCookieOptions = (httpOnly = true) => {
   const options: Partial<
     FastifyReply['setCookie'] extends (
       name: string,
@@ -38,7 +39,7 @@ const getCookieOptions = () => {
       : never
   > = {
     path: '/',
-    httpOnly: true,
+    httpOnly,
     secure: !process.env.ENABLE_INSECURE_COOKIE,
     sameSite: 'lax' as const,
   };
@@ -142,6 +143,8 @@ export async function callback(request: FastifyRequest, reply: FastifyReply) {
     if (tokens?.refreshToken) {
       reply.setCookie('refresh_token', tokens.refreshToken, getCookieOptions());
     }
+    const userLocale = getLocaleFromAccessToken(tokens.accessToken);
+    reply.setCookie('i18next', userLocale, getCookieOptions(false));
   } catch (err: any) {
     request.log.error('Error setting cookies: ', err);
     return getLoginUrl(request, reply);

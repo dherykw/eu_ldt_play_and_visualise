@@ -53,8 +53,6 @@ export default async function fetchMissingSourcesSSE(
             'PARSE_ERROR',
           );
           resolve(createRejectedResponse(sourceId, customError));
-        } finally {
-          eventSource.close();
         }
       };
 
@@ -66,7 +64,6 @@ export default async function fetchMissingSourcesSSE(
               const apiErrors = handleApiResponseErrors(sourceId, responseData.errors);
               const apiErrorResponse: ApiErrorResponse = { status: 'api_error', errors: apiErrors };
               resolve(apiErrorResponse);
-              eventSource.close();
               return;
             }
           }

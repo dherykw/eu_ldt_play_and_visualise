@@ -106,7 +106,7 @@ async function handleSingleEventSSE(
   }
 }
 
-const SCHEDULED_SSE_INTERVAL_MS = 5 * 60 * 1000; // 5 minutes
+const SCHEDULED_SSE_INTERVAL_MS = 2 * 60 * 1000; // 2 minutes
 
 async function handleScheduledSSE(
   streamer: Streamer,

@@ -63,18 +63,14 @@ describe('fetchMissingSourcesSSE', () => {
     const eventSource2 = mockEventSourceInstances['dataLayers/id2/updateLayer?type=geo'];
 
     // Simulate SSE messages for id1
-    if (eventSource1 && eventSource1.onmessage) {
-      eventSource1.onmessage(
-        new MessageEvent('message', { data: JSON.stringify({ data: mockData1 }) }),
-      );
-    }
+    eventSource1?.onmessage?.(
+      new MessageEvent('message', { data: JSON.stringify({ data: mockData1 }) }),
+    );
 
     // Simulate SSE messages for id2
-    if (eventSource2 && eventSource2.onmessage) {
-      eventSource2.onmessage(
-        new MessageEvent('message', { data: JSON.stringify({ data: mockData2 }) }),
-      );
-    }
+    eventSource2?.onmessage?.(
+      new MessageEvent('message', { data: JSON.stringify({ data: mockData2 }) }),
+    );
 
     const { fetchedSources, errors } = await fetchPromise;
 
@@ -89,12 +85,6 @@ describe('fetchMissingSourcesSSE', () => {
       expect.any(Function),
       expect.any(Function),
     );
-    expect(
-      mockEventSourceInstances['dataLayers/id1/updateLayer?type=geo'].close,
-    ).toHaveBeenCalledTimes(1);
-    expect(
-      mockEventSourceInstances['dataLayers/id2/updateLayer?type=geo'].close,
-    ).toHaveBeenCalledTimes(1);
     expect(fetchedSources).toEqual([
       { id: 'id1', type: 'geojson', data: mockData1 },
       { id: 'id2', type: 'geojson', data: mockData2 },
@@ -114,18 +104,14 @@ describe('fetchMissingSourcesSSE', () => {
     const eventSource3 = mockEventSourceInstances['dataLayers/id3/updateLayer?type=geo'];
 
     // Simulate SSE messages for id1
-    if (eventSource1 && eventSource1.onmessage) {
-      eventSource1.onmessage(
-        new MessageEvent('message', { data: JSON.stringify({ data: mockData1 }) }),
-      );
-    }
+    eventSource1?.onmessage?.(
+      new MessageEvent('message', { data: JSON.stringify({ data: mockData1 }) }),
+    );
 
     // Simulate SSE messages for id3
-    if (eventSource3 && eventSource3.onmessage) {
-      eventSource3.onmessage(
-        new MessageEvent('message', { data: JSON.stringify({ data: mockData3 }) }),
-      );
-    }
+    eventSource3?.onmessage?.(
+      new MessageEvent('message', { data: JSON.stringify({ data: mockData3 }) }),
+    );
 
     const { fetchedSources, errors } = await fetchPromise;
 
@@ -140,12 +126,6 @@ describe('fetchMissingSourcesSSE', () => {
       expect.any(Function),
       expect.any(Function),
     );
-    expect(
-      mockEventSourceInstances['dataLayers/id1/updateLayer?type=geo'].close,
-    ).toHaveBeenCalledTimes(1);
-    expect(
-      mockEventSourceInstances['dataLayers/id3/updateLayer?type=geo'].close,
-    ).toHaveBeenCalledTimes(1);
     expect(fetchedSources).toEqual([
       { id: 'id1', type: 'geojson', data: mockData1 },
       { id: 'id3', type: 'geojson', data: mockData3 },
@@ -162,18 +142,13 @@ describe('fetchMissingSourcesSSE', () => {
 
     const eventSource1 = mockEventSourceInstances['dataLayers/id1/updateLayer?type=geo'];
 
-    if (eventSource1 && eventSource1.onmessage) {
-      eventSource1.onmessage(
-        new MessageEvent('message', { data: JSON.stringify({ errors: [apiErrorMessage] }) }),
-      );
-    }
+    eventSource1?.onmessage?.(
+      new MessageEvent('message', { data: JSON.stringify({ errors: [apiErrorMessage] }) }),
+    );
 
     const { fetchedSources, errors } = await fetchPromise;
 
     expect(mockApiService.subscribeToSse).toHaveBeenCalledTimes(1);
-    expect(
-      mockEventSourceInstances['dataLayers/id1/updateLayer?type=geo'].close,
-    ).toHaveBeenCalledTimes(1);
     expect(fetchedSources).toEqual([]);
     expect(errors).toEqual([
       {
@@ -192,16 +167,11 @@ describe('fetchMissingSourcesSSE', () => {
 
     const eventSource1 = mockEventSourceInstances['dataLayers/id1/updateLayer?type=geo'];
 
-    if (eventSource1 && eventSource1.onmessage) {
-      eventSource1.onmessage(new MessageEvent('message', { data: 'invalid json' }));
-    }
+    eventSource1?.onmessage?.(new MessageEvent('message', { data: 'invalid json' }));
 
     const { fetchedSources, errors } = await fetchPromise;
 
     expect(mockApiService.subscribeToSse).toHaveBeenCalledTimes(1);
-    expect(
-      mockEventSourceInstances['dataLayers/id1/updateLayer?type=geo'].close,
-    ).toHaveBeenCalledTimes(1);
     expect(fetchedSources).toEqual([]);
     expect(errors).toHaveLength(1);
     expect(errors[0].id).toBe('id1');
@@ -220,18 +190,13 @@ describe('fetchMissingSourcesSSE', () => {
 
     const eventSource1 = mockEventSourceInstances['dataLayers/id1/updateLayer?type=geo'];
 
-    if (eventSource1 && eventSource1.onerror) {
-      eventSource1.onerror(
-        new MessageEvent('error', { data: JSON.stringify({ errors: [apiErrorMessage] }) }),
-      );
-    }
+    eventSource1?.onerror?.(
+      new MessageEvent('error', { data: JSON.stringify({ errors: [apiErrorMessage] }) }),
+    );
 
     const { fetchedSources, errors } = await fetchPromise;
 
     expect(mockApiService.subscribeToSse).toHaveBeenCalledTimes(1);
-    expect(
-      mockEventSourceInstances['dataLayers/id1/updateLayer?type=geo'].close,
-    ).toHaveBeenCalledTimes(1);
     expect(fetchedSources).toEqual([]);
     expect(errors).toEqual([
       {
@@ -250,16 +215,11 @@ describe('fetchMissingSourcesSSE', () => {
 
     const eventSource1 = mockEventSourceInstances['dataLayers/id1/updateLayer?type=geo'];
 
-    if (eventSource1 && eventSource1.onerror) {
-      eventSource1.onerror(new MessageEvent('error', { data: 'invalid json for error' }));
-    }
+    eventSource1?.onerror?.(new MessageEvent('error', { data: 'invalid json for error' }));
 
     const { fetchedSources, errors } = await fetchPromise;
 
     expect(mockApiService.subscribeToSse).toHaveBeenCalledTimes(1);
-    expect(
-      mockEventSourceInstances['dataLayers/id1/updateLayer?type=geo'].close,
-    ).toHaveBeenCalledTimes(1);
     expect(fetchedSources).toEqual([]);
     expect(errors).toHaveLength(1);
     expect(errors[0].id).toBe('id1');
@@ -277,16 +237,11 @@ describe('fetchMissingSourcesSSE', () => {
 
     const eventSource1 = mockEventSourceInstances['dataLayers/id1/updateLayer?type=geo'];
 
-    if (eventSource1 && eventSource1.onerror) {
-      eventSource1.onerror(new Event('error')); // Generic error event without data
-    }
+    eventSource1?.onerror?.(new Event('error')); // Generic error event without data
 
     const { fetchedSources, errors } = await fetchPromise;
 
     expect(mockApiService.subscribeToSse).toHaveBeenCalledTimes(1);
-    expect(
-      mockEventSourceInstances['dataLayers/id1/updateLayer?type=geo'].close,
-    ).toHaveBeenCalledTimes(1);
     expect(fetchedSources).toEqual([]);
     expect(errors).toEqual([
       {
@@ -321,11 +276,9 @@ describe('fetchMissingSourcesSSE', () => {
 
     const eventSource1 = mockEventSourceInstances['dataLayers/id1/updateLayer?type=geo'];
 
-    if (eventSource1 && eventSource1.onmessage) {
-      eventSource1.onmessage(
-        new MessageEvent('message', { data: JSON.stringify({ data: mockData1 }) }),
-      );
-    }
+    eventSource1?.onmessage?.(
+      new MessageEvent('message', { data: JSON.stringify({ data: mockData1 }) }),
+    );
 
     const { fetchedSources, errors } = await fetchPromise;
 
@@ -348,25 +301,19 @@ describe('fetchMissingSourcesSSE', () => {
     const eventSource3 = mockEventSourceInstances['dataLayers/id3/updateLayer?type=geo'];
 
     // Simulate SSE messages for id1
-    if (eventSource1 && eventSource1.onmessage) {
-      eventSource1.onmessage(
-        new MessageEvent('message', { data: JSON.stringify({ data: mockData1 }) }),
-      );
-    }
+    eventSource1?.onmessage?.(
+      new MessageEvent('message', { data: JSON.stringify({ data: mockData1 }) }),
+    );
 
     // Simulate SSE error for id2
-    if (eventSource2 && eventSource2.onerror) {
-      eventSource2.onerror(
-        new MessageEvent('error', { data: JSON.stringify({ errors: [apiErrorMessage2] }) }),
-      );
-    }
+    eventSource2?.onerror?.(
+      new MessageEvent('error', { data: JSON.stringify({ errors: [apiErrorMessage2] }) }),
+    );
 
     // Simulate SSE message for id3
-    if (eventSource3 && eventSource3.onmessage) {
-      eventSource3.onmessage(
-        new MessageEvent('message', { data: JSON.stringify({ data: mockData3 }) }),
-      );
-    }
+    eventSource3?.onmessage?.(
+      new MessageEvent('message', { data: JSON.stringify({ data: mockData3 }) }),
+    );
 
     const { fetchedSources, errors } = await fetchPromise;
 

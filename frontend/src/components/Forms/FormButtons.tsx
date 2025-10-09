@@ -68,7 +68,6 @@ function FormButtons({
               onClick={handleOpenDiscardConfirm}
               variants={{ type: 'secondary', scope: 'crud' }}
               modifiers={{ disabled: isLoading }}
-              disabled={isLoading}
             >
               {t('common.cancel')}
             </PVButton>
@@ -76,7 +75,6 @@ function FormButtons({
               onClick={handleOpenSaveConfirm}
               variants={{ type: 'primary', scope: 'crud' }}
               modifiers={{ disabled: isSubmitDisabled }}
-              disabled={isSubmitDisabled}
             >
               {isLoading ? t('common.saving') : t('common.save')}
             </PVButton>
@@ -86,7 +84,6 @@ function FormButtons({
             onClick={onShowCancel}
             variants={{ type: 'secondary', scope: 'crud' }}
             modifiers={{ disabled: isLoading }}
-            disabled={isLoading}
           >
             {t('common.close')}
           </PVButton>

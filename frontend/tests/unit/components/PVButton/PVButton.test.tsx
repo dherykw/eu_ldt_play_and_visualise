@@ -85,9 +85,9 @@ describe('PVButton', () => {
     expect(mockOnClick).toHaveBeenCalledTimes(1);
   });
 
-  it('is disabled when disabled prop is true', () => {
+  it('is disabled when modifiers.disabled is true', () => {
     renderWithTheme(
-      <PVButton variants={{ type: 'primary', scope: 'tools' }} disabled>
+      <PVButton variants={{ type: 'primary', scope: 'tools' }} modifiers={{ disabled: true }}>
         Disabled Button
       </PVButton>,
     );
@@ -96,7 +96,7 @@ describe('PVButton', () => {
     expect(button).toBeDisabled();
   });
 
-  it('passes modifiers to getComponentStyles but disabled state is controlled by disabled prop', () => {
+  it('passes modifiers to getComponentStyles and disabled state is controlled by modifiers.disabled', () => {
     renderWithTheme(
       <PVButton variants={{ type: 'primary', scope: 'tools' }} modifiers={{ disabled: true }}>
         Modifiers Test
@@ -104,7 +104,7 @@ describe('PVButton', () => {
     );
 
     const button = screen.getByRole('button');
-    expect(button).toBeEnabled();
+    expect(button).toBeDisabled();
     expect(mockGetComponentStyles).toHaveBeenCalledWith(expect.any(Object), 'PVButton', {
       type: 'outlined',
       scope: 'tools',
@@ -123,7 +123,11 @@ describe('PVButton', () => {
 
   it('does not call onClick when button is disabled', () => {
     renderWithTheme(
-      <PVButton variants={{ type: 'primary', scope: 'tools' }} onClick={mockOnClick} disabled>
+      <PVButton
+        variants={{ type: 'primary', scope: 'tools' }}
+        onClick={mockOnClick}
+        modifiers={{ disabled: true }}
+      >
         Disabled Clickable Button
       </PVButton>,
     );

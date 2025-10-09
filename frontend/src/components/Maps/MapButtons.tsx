@@ -89,7 +89,6 @@ function MapButtons({ handleSetMapMode, currentMapMode, hasLayers }: MapButtonsP
         key={button.mode}
         variants={{ type: 'primary', scope: 'map' }}
         modifiers={{ selected: isCurrentMode, disabled: isDisabled }}
-        disabled={isDisabled}
         onClick={() => handleSetMapMode(button.mode)}
       >
         <button.icon />

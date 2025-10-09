@@ -29,19 +29,11 @@ function MapToolbarSideBySide({ layers, setLayers }: MapToolbarSideBySideProps) 
       data-testid="map-toolbar-side-by-side"
     >
       <MapLayersDropdown layers={layers} setLayers={setLayers} />
-      <PVButton
-        variants={{ type: 'primary', scope: 'mapCompare' }}
-        // modifiers={{ disabled: true }}
-        disabled
-      >
+      <PVButton variants={{ type: 'primary', scope: 'mapCompare' }} modifiers={{ disabled: true }}>
         <InfoOutlineIcon fontSize="small" />
         {t(`${TRANSLATION_PREFIX}.2Dview`)}
       </PVButton>
-      <PVButton
-        variants={{ type: 'primary', scope: 'mapCompare' }}
-        modifiers={{ disabled: true }}
-        disabled
-      >
+      <PVButton variants={{ type: 'primary', scope: 'mapCompare' }} modifiers={{ disabled: true }}>
         <ThreeDRotationIcon fontSize="small" />
         {t(`${TRANSLATION_PREFIX}.3Dview`)}
       </PVButton>

@@ -22,13 +22,11 @@ export interface PVButtonProps {
   };
 }
 
-// TO DO: remove disabled prop, and use modifiers.disabled to control disabled state
 interface PVButtonComponentProps {
   readonly children: React.ReactNode;
   readonly variants: PVButtonProps['variants'];
   readonly modifiers?: PVButtonProps['modifiers'];
   readonly onClick?: ButtonProps['onClick'];
-  readonly disabled?: boolean;
   readonly ['data-testid']?: string;
 }
 
@@ -59,7 +57,6 @@ function PVButton({
   variants,
   modifiers,
   onClick,
-  disabled,
   'data-testid': dataTestId,
 }: PVButtonComponentProps) {
   const theme = useTheme();
@@ -72,7 +69,12 @@ function PVButton({
   });
 
   return (
-    <Button style={styles} onClick={onClick} disabled={disabled} data-testid={dataTestId}>
+    <Button
+      style={styles}
+      onClick={onClick}
+      disabled={modifiers?.disabled}
+      data-testid={dataTestId}
+    >
       {children}
     </Button>
   );
@@ -81,7 +83,6 @@ function PVButton({
 PVButton.defaultProps = {
   modifiers: {},
   onClick: undefined,
-  disabled: false,
   'data-testid': undefined,
 };
 

@@ -68,7 +68,6 @@ const PageHeader = function pageHeader({
               onClick={action.onClick}
               variants={{ type: 'primary', scope: 'crud' }}
               modifiers={{ disabled: !!action.disabled }}
-              disabled={!!action.disabled}
             >
               {action.label}
             </PVButton>

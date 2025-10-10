@@ -6,7 +6,7 @@ export default function PVButtonTheme(theme: Theme) {
       base: {
         padding: '10px 24px',
         borderRadius: '8px',
-        ...theme.typography.button2,
+        ...theme.typography.buttonBold,
         display: 'flex',
         flexDirection: 'row' as React.CSSProperties['flexDirection'],
         alignItems: 'center',

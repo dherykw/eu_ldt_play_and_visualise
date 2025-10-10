@@ -21,13 +21,13 @@ function ViewProperties({ rows, columns }: ViewPropertiesProps) {
 
   return (
     <PVDataGrid
+      variants={{ scope: 'mapDetails' }}
       rows={rows}
       columns={customAlignedColumns}
       pageSize={5}
       checkboxSelection={false}
       disableRowSelectionOnClick
       height={373}
-      hideLargePagination
     />
   );
 }

@@ -20,6 +20,9 @@ const palette: PaletteOptions = {
     default: '#ffffff',
     body: '#F2F4F5',
   },
+  grey: {
+    50: '#F0F2F5',
+  },
   text: {
     primary: 'rgba(0, 0, 0, 0.87)',
     secondary: 'rgba(0, 0, 0, 0.6)',

@@ -146,6 +146,13 @@ export async function callback(request: FastifyRequest, reply: FastifyReply) {
     }
     const userLocale = getLocaleFromAccessToken(tokens.accessToken);
     reply.setCookie('i18next', userLocale, getCookieOptions(false));
+    // Temporarily clear old pv-int cookie until all users are migrated
+    reply.clearCookie('i18next', {
+      domain: 'pv-int.ldttoolbox.app',
+      path: '/',
+      sameSite: 'strict',
+      expires: new Date(0),
+    });
   } catch (err: any) {
     request.log.error('Error setting cookies: ', err);
     return getLoginUrl(request, reply);
@@ -211,6 +218,8 @@ export async function logout(request: FastifyRequest, reply: FastifyReply) {
     reply.clearCookie('i18next', {
       domain: 'pv-int.ldttoolbox.app',
       path: '/',
+      sameSite: 'strict',
+      expires: new Date(0),
     });
 
     return reply

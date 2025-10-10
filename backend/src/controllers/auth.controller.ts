@@ -42,6 +42,7 @@ const getCookieOptions = (httpOnly = true) => {
     httpOnly,
     secure: !process.env.ENABLE_INSECURE_COOKIE,
     sameSite: 'lax' as const,
+    priority: 'high',
   };
 
   if (process.env.COOKIE_DOMAIN) {

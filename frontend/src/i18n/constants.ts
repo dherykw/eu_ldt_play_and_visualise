@@ -11,5 +11,5 @@ export const LANGUAGE_FALLBACKS = {
 
 export const DETECTION_OPTIONS = {
   order: ['querystring', 'cookie'],
-  caches: ['cookie'],
+  caches: [],
 };

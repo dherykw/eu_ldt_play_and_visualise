@@ -216,6 +216,7 @@ describe('Auth Controller', () => {
         httpOnly: true,
         secure: true,
         sameSite: 'lax',
+        priority: 'high',
       });
       expect(mockReply.setCookie).toHaveBeenCalledWith(
         'access_token',
@@ -225,6 +226,7 @@ describe('Auth Controller', () => {
           httpOnly: true,
           secure: true,
           sameSite: 'lax',
+          priority: 'high',
         }
       );
       expect(mockReply.setCookie).toHaveBeenCalledWith(
@@ -235,6 +237,7 @@ describe('Auth Controller', () => {
           httpOnly: true,
           secure: true,
           sameSite: 'lax',
+          priority: 'high',
         }
       );
       expect(mockReply.redirect).toHaveBeenCalledWith('http://localhost:3000');
@@ -569,6 +572,7 @@ describe('Auth Controller', () => {
         secure: true,
         sameSite: 'lax',
         domain: testCookieDomain,
+        priority: 'high',
       });
       expect(mockReply.setCookie).toHaveBeenCalledWith(
         'access_token',
@@ -579,6 +583,7 @@ describe('Auth Controller', () => {
           secure: true,
           sameSite: 'lax',
           domain: testCookieDomain,
+          priority: 'high',
         }
       );
       expect(mockReply.setCookie).toHaveBeenCalledWith(
@@ -590,6 +595,7 @@ describe('Auth Controller', () => {
           secure: true,
           sameSite: 'lax',
           domain: testCookieDomain,
+          priority: 'high',
         }
       );
       expect(mockReply.redirect).toHaveBeenCalledWith('http://localhost:3000');
@@ -624,6 +630,7 @@ describe('Auth Controller', () => {
         httpOnly: true,
         secure: true,
         sameSite: 'lax',
+        priority: 'high',
       });
       expect(mockReply.setCookie).toHaveBeenCalledWith(
         'access_token',
@@ -633,6 +640,7 @@ describe('Auth Controller', () => {
           httpOnly: true,
           secure: true,
           sameSite: 'lax',
+          priority: 'high',
         }
       );
       expect(mockReply.setCookie).toHaveBeenCalledWith(
@@ -643,6 +651,7 @@ describe('Auth Controller', () => {
           httpOnly: true,
           secure: true,
           sameSite: 'lax',
+          priority: 'high',
         }
       );
       expect(mockReply.redirect).toHaveBeenCalledWith('http://localhost:3000');
@@ -677,6 +686,7 @@ describe('Auth Controller', () => {
         httpOnly: true,
         secure: false,
         sameSite: 'lax',
+        priority: 'high',
       });
       expect(mockReply.setCookie).toHaveBeenCalledWith(
         'access_token',
@@ -686,6 +696,7 @@ describe('Auth Controller', () => {
           httpOnly: true,
           secure: false,
           sameSite: 'lax',
+          priority: 'high',
         }
       );
       expect(mockReply.setCookie).toHaveBeenCalledWith(
@@ -696,6 +707,7 @@ describe('Auth Controller', () => {
           httpOnly: true,
           secure: false,
           sameSite: 'lax',
+          priority: 'high',
         }
       );
       expect(mockReply.redirect).toHaveBeenCalledWith('http://localhost:3000');
@@ -730,6 +742,7 @@ describe('Auth Controller', () => {
         httpOnly: true,
         secure: true,
         sameSite: 'lax',
+        priority: 'high',
       });
       expect(mockReply.setCookie).toHaveBeenCalledWith(
         'access_token',
@@ -739,6 +752,7 @@ describe('Auth Controller', () => {
           httpOnly: true,
           secure: true,
           sameSite: 'lax',
+          priority: 'high',
         }
       );
       expect(mockReply.setCookie).toHaveBeenCalledWith(
@@ -749,6 +763,7 @@ describe('Auth Controller', () => {
           httpOnly: true,
           secure: true,
           sameSite: 'lax',
+          priority: 'high',
         }
       );
       expect(mockReply.redirect).toHaveBeenCalledWith('http://localhost:3000');
@@ -816,6 +831,7 @@ describe('Auth Controller', () => {
         httpOnly: false,
         secure: true,
         sameSite: 'lax',
+        priority: 'high',
       });
     });
 
@@ -851,6 +867,7 @@ describe('Auth Controller', () => {
         httpOnly: false,
         secure: true,
         sameSite: 'lax',
+        priority: 'high',
       });
     });
   });
@@ -879,6 +896,7 @@ describe('Auth Controller', () => {
           httpOnly: true,
           secure: true,
           sameSite: 'lax',
+          priority: 'high',
         }
       );
       expect(mockReply.setCookie).toHaveBeenCalledWith(
@@ -889,6 +907,7 @@ describe('Auth Controller', () => {
           httpOnly: true,
           secure: true,
           sameSite: 'lax',
+          priority: 'high',
         }
       );
       expect(mockReply.setCookie).toHaveBeenCalledWith(
@@ -899,6 +918,7 @@ describe('Auth Controller', () => {
           httpOnly: true,
           secure: true,
           sameSite: 'lax',
+          priority: 'high',
         }
       );
       expect(mockReply.status).toHaveBeenCalledWith(200);
@@ -934,6 +954,7 @@ describe('Auth Controller', () => {
           secure: true,
           sameSite: 'lax',
           domain: testCookieDomain,
+          priority: 'high',
         }
       );
       expect(mockReply.setCookie).toHaveBeenCalledWith(
@@ -945,6 +966,7 @@ describe('Auth Controller', () => {
           secure: true,
           sameSite: 'lax',
           domain: testCookieDomain,
+          priority: 'high',
         }
       );
       expect(mockReply.setCookie).toHaveBeenCalledWith(
@@ -956,6 +978,7 @@ describe('Auth Controller', () => {
           secure: true,
           sameSite: 'lax',
           domain: testCookieDomain,
+          priority: 'high',
         }
       );
       expect(mockReply.status).toHaveBeenCalledWith(200);
@@ -1021,6 +1044,7 @@ describe('Auth Controller', () => {
           httpOnly: true,
           secure: false,
           sameSite: 'lax',
+          priority: 'high',
         }
       );
       expect(mockReply.setCookie).toHaveBeenCalledWith(
@@ -1031,6 +1055,7 @@ describe('Auth Controller', () => {
           httpOnly: true,
           secure: false,
           sameSite: 'lax',
+          priority: 'high',
         }
       );
       expect(mockReply.setCookie).toHaveBeenCalledWith(
@@ -1041,6 +1066,7 @@ describe('Auth Controller', () => {
           httpOnly: true,
           secure: false,
           sameSite: 'lax',
+          priority: 'high',
         }
       );
       expect(mockReply.status).toHaveBeenCalledWith(200);
@@ -1074,6 +1100,7 @@ describe('Auth Controller', () => {
           httpOnly: true,
           secure: true,
           sameSite: 'lax',
+          priority: 'high',
         }
       );
       expect(mockReply.setCookie).toHaveBeenCalledWith(
@@ -1084,6 +1111,7 @@ describe('Auth Controller', () => {
           httpOnly: true,
           secure: true,
           sameSite: 'lax',
+          priority: 'high',
         }
       );
       expect(mockReply.setCookie).toHaveBeenCalledWith(
@@ -1094,6 +1122,7 @@ describe('Auth Controller', () => {
           httpOnly: true,
           secure: true,
           sameSite: 'lax',
+          priority: 'high',
         }
       );
       expect(mockReply.status).toHaveBeenCalledWith(200);
@@ -1119,18 +1148,21 @@ describe('Auth Controller', () => {
         httpOnly: true,
         secure: true,
         sameSite: 'lax',
+        priority: 'high',
       });
       expect(mockReply.clearCookie).toHaveBeenCalledWith('refresh_token', {
         path: '/',
         httpOnly: true,
         secure: true,
         sameSite: 'lax',
+        priority: 'high',
       });
       expect(mockReply.clearCookie).toHaveBeenCalledWith('id_token', {
         path: '/',
         httpOnly: true,
         secure: true,
         sameSite: 'lax',
+        priority: 'high',
       });
       expect(mockReply.status).toHaveBeenCalledWith(200);
       expect(mockReply.send).toHaveBeenCalledWith({
@@ -1157,6 +1189,7 @@ describe('Auth Controller', () => {
         secure: true,
         sameSite: 'lax',
         domain: testCookieDomain,
+        priority: 'high',
       });
       expect(mockReply.clearCookie).toHaveBeenCalledWith('refresh_token', {
         path: '/',
@@ -1164,6 +1197,7 @@ describe('Auth Controller', () => {
         secure: true,
         sameSite: 'lax',
         domain: testCookieDomain,
+        priority: 'high',
       });
       expect(mockReply.clearCookie).toHaveBeenCalledWith('id_token', {
         path: '/',
@@ -1171,6 +1205,7 @@ describe('Auth Controller', () => {
         secure: true,
         sameSite: 'lax',
         domain: testCookieDomain,
+        priority: 'high',
       });
       expect(mockReply.status).toHaveBeenCalledWith(200);
       expect(mockReply.send).toHaveBeenCalledWith({
@@ -1195,18 +1230,21 @@ describe('Auth Controller', () => {
         httpOnly: true,
         secure: true,
         sameSite: 'lax',
+        priority: 'high',
       });
       expect(mockReply.clearCookie).toHaveBeenCalledWith('refresh_token', {
         path: '/',
         httpOnly: true,
         secure: true,
         sameSite: 'lax',
+        priority: 'high',
       });
       expect(mockReply.clearCookie).toHaveBeenCalledWith('id_token', {
         path: '/',
         httpOnly: true,
         secure: true,
         sameSite: 'lax',
+        priority: 'high',
       });
       expect(mockReply.status).toHaveBeenCalledWith(200);
       expect(mockReply.send).toHaveBeenCalledWith({
@@ -1231,18 +1269,21 @@ describe('Auth Controller', () => {
         httpOnly: true,
         secure: false,
         sameSite: 'lax',
+        priority: 'high',
       });
       expect(mockReply.clearCookie).toHaveBeenCalledWith('refresh_token', {
         path: '/',
         httpOnly: true,
         secure: false,
         sameSite: 'lax',
+        priority: 'high',
       });
       expect(mockReply.clearCookie).toHaveBeenCalledWith('id_token', {
         path: '/',
         httpOnly: true,
         secure: false,
         sameSite: 'lax',
+        priority: 'high',
       });
       expect(mockReply.status).toHaveBeenCalledWith(200);
       expect(mockReply.send).toHaveBeenCalledWith({
@@ -1267,18 +1308,21 @@ describe('Auth Controller', () => {
         httpOnly: true,
         secure: true,
         sameSite: 'lax',
+        priority: 'high',
       });
       expect(mockReply.clearCookie).toHaveBeenCalledWith('refresh_token', {
         path: '/',
         httpOnly: true,
         secure: true,
         sameSite: 'lax',
+        priority: 'high',
       });
       expect(mockReply.clearCookie).toHaveBeenCalledWith('id_token', {
         path: '/',
         httpOnly: true,
         secure: true,
         sameSite: 'lax',
+        priority: 'high',
       });
       expect(mockReply.status).toHaveBeenCalledWith(200);
       expect(mockReply.send).toHaveBeenCalledWith({

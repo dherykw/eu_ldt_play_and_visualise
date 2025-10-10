@@ -42,6 +42,7 @@ const getCookieOptions = (httpOnly = true) => {
     httpOnly,
     secure: !process.env.ENABLE_INSECURE_COOKIE,
     sameSite: 'lax' as const,
+    priority: 'high',
   };
 
   if (process.env.COOKIE_DOMAIN) {
@@ -205,12 +206,6 @@ export async function logout(request: FastifyRequest, reply: FastifyReply) {
     reply.clearCookie('id_token', getCookieOptions());
 
     reply.clearCookie('i18next', getCookieOptions(false));
-
-    // Temporarily clear old pv-int cookie for logout until all users are migrated
-    reply.clearCookie('i18next', {
-      domain: 'pv-int.ldttoolbox.app',
-      path: '/',
-    });
 
     return reply
       .status(HTTP_CONSTANTS.HTTP_STATUS_OK)

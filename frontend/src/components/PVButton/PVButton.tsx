@@ -69,12 +69,7 @@ function PVButton({
   });
 
   return (
-    <Button
-      style={styles}
-      onClick={onClick}
-      disabled={modifiers?.disabled}
-      data-testid={dataTestId}
-    >
+    <Button sx={styles} onClick={onClick} disabled={modifiers?.disabled} data-testid={dataTestId}>
       {children}
     </Button>
   );

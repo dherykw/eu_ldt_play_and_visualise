@@ -29,25 +29,14 @@ declare module '@mui/material/styles' {
     title5: React.CSSProperties;
 
     // Bodies
-    body1: React.CSSProperties;
-    body2: React.CSSProperties;
-    body3: React.CSSProperties;
-    body4: React.CSSProperties;
-    body5: React.CSSProperties;
+    bodyMedium: React.CSSProperties;
+    bodyMediumBold: React.CSSProperties;
 
     // Labels
-    label1: React.CSSProperties;
-    label2: React.CSSProperties;
-    label3: React.CSSProperties;
-    label4: React.CSSProperties;
-    label5: React.CSSProperties;
+    labelMedium: React.CSSProperties;
 
     // Buttons
-    button1: React.CSSProperties;
-    button2: React.CSSProperties;
-    button3: React.CSSProperties;
-    button4: React.CSSProperties;
-    button5: React.CSSProperties;
+    buttonBold: React.CSSProperties;
   }
 
   interface TypeBackground {
@@ -56,6 +45,22 @@ declare module '@mui/material/styles' {
 
   interface TypePrimary {
     hola: string;
+  }
+
+  interface PaletteColorOptions {
+    light?: string;
+  }
+
+  interface Palette {
+    grey: {
+      light: string;
+    };
+  }
+
+  interface PaletteOptions {
+    grey?: {
+      light?: string;
+    };
   }
 
   interface Theme extends AppTheme {}

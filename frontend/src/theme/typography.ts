@@ -75,117 +75,36 @@ const titleVariants = {
 };
 
 const bodyVariants = {
-  body1: {
-    // X-Large
-    fontSize: '18px',
-    fontWeight: 400,
-    lineHeight: '26px',
-    letterSpacing: '0.5px',
-  },
-  body2: {
-    // Large
-    fontSize: '16px',
-    fontWeight: 400,
-    lineHeight: '24px',
-    letterSpacing: '0.5px',
-  },
-  body3: {
-    // Medium
+  bodyMedium: {
     fontSize: '14px',
     fontWeight: 400,
     lineHeight: '20px',
     letterSpacing: '0.25px',
   },
-  body4: {
-    // Small
-    fontSize: '12px',
-    fontWeight: 400,
-    lineHeight: '16px',
-    letterSpacing: '0.4px',
-  },
-  body5: {
-    // X-Small
-    fontSize: '10px',
-    fontWeight: 400,
-    lineHeight: '14px',
-    letterSpacing: '0.4px',
+  bodyMediumBold: {
+    fontSize: '14px',
+    fontWeight: 700,
+    lineHeight: '20px',
+    letterSpacing: '0.25px',
   },
 };
 
 const labelVariants = {
-  label1: {
-    // X-Large
-    fontSize: '16px',
-    fontWeight: 500,
-    lineHeight: '24px',
-    letterSpacing: '0.15px',
-  },
-  label2: {
-    // Large
-    fontSize: '14px',
-    fontWeight: 500,
-    lineHeight: '20px',
-    letterSpacing: '0.1px',
-  },
-  label3: {
-    // Medium
+  labelMedium: {
     fontSize: '12px',
-    fontWeight: 500,
+    fontWeight: 600,
     lineHeight: '16px',
     letterSpacing: '0.5px',
-  },
-  label4: {
-    // Small
-    fontSize: '11px',
-    fontWeight: 500,
-    lineHeight: '16px',
-    letterSpacing: '0.5px',
-  },
-  label5: {
-    // X-Small
-    fontSize: '10px',
-    fontWeight: 500,
-    lineHeight: '14px',
-    letterSpacing: '0.4px',
   },
 };
 
 const buttonVariants = {
-  button1: {
-    // X-Large
-    fontSize: '16px',
-    fontWeight: 500,
-    lineHeight: '24px',
-    letterSpacing: '0.15px',
-  },
-  button2: {
-    // Large
+  buttonBold: {
     fontSize: '14px',
     fontWeight: 700,
     lineHeight: '20px',
     letterSpacing: '0.1px',
     textTransform: 'capitalize' as const,
-  },
-  button3: {
-    // Medium
-    fontSize: '12px',
-    fontWeight: 500,
-    lineHeight: '16px',
-    letterSpacing: '0.5px',
-  },
-  button4: {
-    // Small
-    fontSize: '11px',
-    fontWeight: 500,
-    lineHeight: '16px',
-    letterSpacing: '0.5px',
-  },
-  button5: {
-    // X-Small
-    fontSize: '10px',
-    fontWeight: 500,
-    lineHeight: '14px',
-    letterSpacing: '0.4px',
   },
 };
 

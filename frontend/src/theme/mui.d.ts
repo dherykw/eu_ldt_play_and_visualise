@@ -3,13 +3,7 @@ import '@mui/material/styles';
 import '@mui/material/Typography';
 
 interface AppTheme {
-  app?: {
-    // PVButton?: {
-    //   base?: React.CSSProperties;
-    //   variants?: Record<'tools', React.CSSProperties>;
-    //   modifiers?: Record<'highlighted' | 'small', React.CSSProperties>;
-    // };
-  };
+  app?: Record<string, unknown>;
 }
 
 declare module '@mui/material/styles' {

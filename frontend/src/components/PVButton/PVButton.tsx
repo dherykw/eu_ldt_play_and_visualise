@@ -28,6 +28,7 @@ interface PVButtonComponentProps {
   readonly modifiers?: PVButtonProps['modifiers'];
   readonly onClick?: ButtonProps['onClick'];
   readonly ['data-testid']?: string;
+  readonly ['aria-label']?: string;
 }
 
 const variantsMapper = (variants: PVButtonProps['variants']) => {
@@ -58,6 +59,7 @@ function PVButton({
   modifiers,
   onClick,
   'data-testid': dataTestId,
+  'aria-label': ariaLabel,
 }: PVButtonComponentProps) {
   const theme = useTheme();
 
@@ -69,7 +71,13 @@ function PVButton({
   });
 
   return (
-    <Button sx={styles} onClick={onClick} disabled={modifiers?.disabled} data-testid={dataTestId}>
+    <Button
+      style={styles}
+      onClick={onClick}
+      disabled={modifiers?.disabled}
+      data-testid={dataTestId}
+      aria-label={ariaLabel}
+    >
       {children}
     </Button>
   );
@@ -79,6 +87,7 @@ PVButton.defaultProps = {
   modifiers: {},
   onClick: undefined,
   'data-testid': undefined,
+  'aria-label': undefined,
 };
 
 export default PVButton;

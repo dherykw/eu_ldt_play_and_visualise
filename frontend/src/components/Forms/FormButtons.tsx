@@ -75,6 +75,7 @@ function FormButtons({
               onClick={handleOpenSaveConfirm}
               variants={{ type: 'primary', scope: 'crud' }}
               modifiers={{ disabled: isSubmitDisabled }}
+              aria-label={isLoading ? t('common.saving') : t('common.save')}
             >
               {isLoading ? t('common.saving') : t('common.save')}
             </PVButton>

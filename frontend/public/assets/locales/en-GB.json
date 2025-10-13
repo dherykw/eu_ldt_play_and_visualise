@@ -332,6 +332,10 @@
         "cancel": "Cancel",
         "confirm": "Yes, Log out"
       }
+    },
+    "sessionExpired": {
+      "title": "Your session has expired due to inactivity.",
+      "body": "Please login again to continue using the app."
     }
   },
   "delete": {
@@ -381,6 +385,7 @@
     "discard": "Discard",
     "keep_editing": "Keep editing",
     "rowsPerPage": "Rows per page",
+    "removeFilter": "Remove filter",
     "of": "of",
     "noRows": "No rows"
   },

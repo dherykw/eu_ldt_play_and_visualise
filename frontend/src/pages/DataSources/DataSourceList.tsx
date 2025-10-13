@@ -48,6 +48,7 @@ function DataSourceList({ data, actions }: DataSourceListProps) {
 
   return (
     <GenericDataGrid
+      variants={{ scope: 'crud' }}
       rows={data}
       columns={columns}
       checkboxSelection

@@ -332,6 +332,10 @@
         "cancel": "Abbrechen",
         "confirm": "Ja, abmelden"
       }
+    },
+    "sessionExpired": {
+      "title": "Ihre Sitzung ist aufgrund von Inaktivität abgelaufen.",
+      "body": "Bitte melden Sie sich erneut an, um die App weiterhin nutzen zu können."
     }
   },
   "delete": {
@@ -382,7 +386,8 @@
     "keep_editing": "Weiter bearbeiten",
     "rowsPerPage": "Zeilen pro Seite",
     "of": "von",
-    "noRows": "Keine Zeilen"
+    "noRows": "Keine Zeilen",
+    "removeFilter": "Filter entfernen"
   },
   "errorBoundary": {
     "title": "Hoppla! Etwas ist schief gelaufen.",

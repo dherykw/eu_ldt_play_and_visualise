@@ -1,10 +1,11 @@
 import LayersIcon from '@mui/icons-material/Layers';
 import VisibilityOffIcon from '@mui/icons-material/VisibilityOffOutlined';
 import VisibilityIcon from '@mui/icons-material/VisibilityOutlined';
-import { Box, Button, IconButton, Popover, Typography } from '@mui/material';
+import { Box, IconButton, Popover, Typography } from '@mui/material';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toBool } from '../../../utils/mapLayerUtils';
+import PVButton from '../../PVButton/PVButton';
 import type { LayerConfig } from '../maps.interfaces';
 
 interface MapLayersDropdownProps {
@@ -37,19 +38,14 @@ function MapLayersDropdown({ layers, setLayers }: MapLayersDropdownProps) {
 
   return (
     <>
-      <Button
-        size="small"
-        variant="text"
-        startIcon={<LayersIcon />}
+      <PVButton
+        variants={{ type: 'primary', scope: 'mapCompare' }}
+        modifiers={{ selected: open }}
         onClick={(e) => setAnchorEl(e.currentTarget)}
-        sx={{
-          '& .MuiButton-startIcon': {
-            marginRight: '2px',
-          },
-        }}
       >
+        <LayersIcon fontSize="small" />
         {t('domains.maps.fields.layers')}
-      </Button>
+      </PVButton>
 
       <Popover
         open={open}

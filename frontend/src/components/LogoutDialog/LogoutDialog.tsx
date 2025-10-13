@@ -33,15 +33,14 @@ const LogoutDialog = function LogoutDialog({ open, handleClose }: Props) {
         {
           text: t('dialog.logout.buttons.cancel'),
           onClick: handleClose,
-          variant: 'outlined',
-          autoFocus: true,
+          variants: { type: 'secondary', scope: 'dialog' },
         },
         {
           text: t('dialog.logout.buttons.confirm'),
           onClick: () => {
             handleLogout();
           },
-          variant: 'contained',
+          variants: { type: 'primary', scope: 'dialog' },
         },
       ]}
     />

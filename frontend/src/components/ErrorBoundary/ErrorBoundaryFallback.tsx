@@ -1,7 +1,8 @@
-import { Button, Box, Typography } from '@mui/material';
-import { useNavigate } from 'react-router-dom';
+import { Box, Typography } from '@mui/material';
 import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router-dom';
 import logo from '../../assets/images/eu-ldt-toolbox.svg';
+import PVButton from '../PVButton/PVButton';
 
 function ErrorBoundaryFallback() {
   const navigate = useNavigate();
@@ -56,12 +57,12 @@ function ErrorBoundaryFallback() {
           {t('errorBoundary.message')}
         </Typography>
         <Box sx={{ mt: 3 }}>
-          <Button variant="contained" color="primary" onClick={handleReload} sx={{ mr: 2 }}>
+          <PVButton onClick={handleReload} variants={{ type: 'primary', scope: 'error' }}>
             {t('errorBoundary.retryButton')}
-          </Button>
-          <Button variant="outlined" color="secondary" onClick={handleGoHome}>
+          </PVButton>
+          <PVButton onClick={handleGoHome} variants={{ type: 'secondary', scope: 'error' }}>
             {t('errorBoundary.homeButton')}
-          </Button>
+          </PVButton>
         </Box>
       </Box>
     </Box>

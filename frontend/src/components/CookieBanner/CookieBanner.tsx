@@ -9,7 +9,6 @@ import {
   DialogTitle,
   Typography,
 } from '@mui/material';
-import Button from '@mui/material/Button';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useActiveSession } from '../../context/ActiveSessionContext';
@@ -24,6 +23,7 @@ import {
   getCookiesPolicybyUserId,
 } from '../../services/cookies.service';
 import CustomSwitch from '../CustomSwitch';
+import PVButton from '../PVButton/PVButton';
 import './CookieBanner.scss';
 
 interface CookieBannerProps {
@@ -139,12 +139,12 @@ export default function CookieBanner({ apiService }: CookieBannerProps) {
         ))}
       </DialogContent>
       <DialogActions>
-        <Button variant="text" onClick={handleLogout}>
+        <PVButton onClick={handleLogout} variants={{ type: 'secondary', scope: 'crud' }}>
           {t(`${TRANSLATION_PREFIX}.buttons.reject`)}
-        </Button>
-        <Button variant="contained" onClick={handleAcceptCookies}>
+        </PVButton>
+        <PVButton onClick={handleAcceptCookies} variants={{ type: 'primary', scope: 'crud' }}>
           {t(`${TRANSLATION_PREFIX}.buttons.accept`)}
-        </Button>
+        </PVButton>
       </DialogActions>
     </Dialog>
   );

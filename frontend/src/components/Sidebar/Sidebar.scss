@@ -1,4 +1,4 @@
-@use '../../assets/styles/variables' as *;
+
 
 .sidebar {
   min-width: 90px;
@@ -15,7 +15,7 @@
     color: inherit;
 
     .item {
-      font-family: $font-family;
+      font-family: 'Open Sans', sans-serif;
       font-weight: 400;
       font-size: 12px;
       line-height: 16px;
@@ -53,7 +53,7 @@
     &.active-link {
       .item {
         .icon-container {
-          background-color: $secondaryContainer;
+          background-color: #fbe186;
         }
 
         span {

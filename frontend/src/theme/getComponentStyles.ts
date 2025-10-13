@@ -8,6 +8,32 @@ type ComponentTheme = {
   modifiers: Record<string, CSSProperties>;
 };
 
+const deepMergeStyles = (target: CSSProperties, source: CSSProperties): CSSProperties => {
+  const result = { ...target };
+
+  Object.keys(source).forEach((key) => {
+    const sourceValue = source[key as keyof CSSProperties];
+    const targetValue = result[key as keyof CSSProperties];
+
+    const isPseudoSelector = key.startsWith('&');
+    // eslint-disable-next-line prettier/prettier
+    const isSourceObject = typeof sourceValue === 'object' && sourceValue !== null && !Array.isArray(sourceValue);
+    // eslint-disable-next-line prettier/prettier
+    const isTargetObject = typeof targetValue === 'object' && targetValue !== null && !Array.isArray(targetValue);
+
+    if (isPseudoSelector && isSourceObject && isTargetObject) {
+      result[key as keyof CSSProperties] = {
+        ...targetValue,
+        ...sourceValue,
+      } as CSSProperties;
+    } else {
+      result[key as keyof CSSProperties] = sourceValue;
+    }
+  });
+
+  return result;
+};
+
 const getComponentStyles = (
   theme: Theme,
   themeKey: string,
@@ -19,7 +45,7 @@ const getComponentStyles = (
     return {};
   }
 
-  const combinedStyles: CSSProperties = { ...componentTheme.base };
+  let combinedStyles: CSSProperties = { ...componentTheme.base };
 
   const variantKeys = Object.keys(componentTheme.variants);
 
@@ -27,7 +53,7 @@ const getComponentStyles = (
     const propValue = props[key];
     if (typeof propValue === 'string' && variantKeys.includes(propValue)) {
       const variantStyle = componentTheme.variants[propValue];
-      Object.assign(combinedStyles, variantStyle);
+      combinedStyles = deepMergeStyles(combinedStyles, variantStyle);
     }
   });
 
@@ -35,7 +61,7 @@ const getComponentStyles = (
   modifierKeys.forEach((modifierKey) => {
     if (props[modifierKey]) {
       const modifierStyle = componentTheme.modifiers[modifierKey];
-      Object.assign(combinedStyles, modifierStyle);
+      combinedStyles = deepMergeStyles(combinedStyles, modifierStyle);
     }
   });
 

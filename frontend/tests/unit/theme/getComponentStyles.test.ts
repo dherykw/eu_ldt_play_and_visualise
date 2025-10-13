@@ -238,4 +238,128 @@ describe('getComponentStyles', () => {
 
     expect(result).toEqual(expectedStyles);
   });
+
+  describe('Deep merge for pseudo-selectors', () => {
+    const pseudoSelectorTheme = {
+      base: {
+        color: 'blue',
+        '&:hover': {
+          backgroundColor: 'lightblue',
+          opacity: 0.8,
+        },
+        '&.Mui-disabled': {
+          opacity: 0.3,
+        },
+      },
+      variants: {
+        primary: {
+          backgroundColor: 'red',
+          '&:hover': {
+            backgroundColor: 'darkred',
+            transform: 'scale(1.05)',
+          },
+        },
+      },
+      modifiers: {
+        selected: {
+          backgroundColor: 'yellow',
+          '&:hover': {
+            backgroundColor: 'orange',
+            border: '2px solid black',
+          },
+        },
+      },
+    };
+
+    const themeWithPseudoSelectors = createTheme({
+      app: {
+        TestComponent: pseudoSelectorTheme,
+      },
+    });
+
+    it('should merge pseudo-selectors from base and variants', () => {
+      const result = getComponentStyles(themeWithPseudoSelectors, 'TestComponent', {
+        type: 'primary',
+      });
+
+      expect(result).toEqual({
+        color: 'blue',
+        backgroundColor: 'red',
+        '&:hover': {
+          backgroundColor: 'darkred', // from variant
+          opacity: 0.8, // from base (merged)
+          transform: 'scale(1.05)', // from variant
+        },
+        '&.Mui-disabled': {
+          opacity: 0.3, // from base (preserved)
+        },
+      });
+    });
+
+    it('should merge pseudo-selectors from base, variants, and modifiers', () => {
+      const result = getComponentStyles(themeWithPseudoSelectors, 'TestComponent', {
+        type: 'primary',
+        selected: true,
+      });
+
+      expect(result).toEqual({
+        color: 'blue',
+        backgroundColor: 'yellow', // from modifier
+        '&:hover': {
+          backgroundColor: 'orange', // from modifier
+          opacity: 0.8, // from base (merged)
+          transform: 'scale(1.05)', // from variant (merged)
+          border: '2px solid black', // from modifier
+        },
+        '&.Mui-disabled': {
+          opacity: 0.3, // from base (preserved)
+        },
+      });
+    });
+
+    it('should handle pseudo-selectors when only base styles exist', () => {
+      const result = getComponentStyles(themeWithPseudoSelectors, 'TestComponent', {});
+
+      expect(result).toEqual({
+        color: 'blue',
+        '&:hover': {
+          backgroundColor: 'lightblue',
+          opacity: 0.8,
+        },
+        '&.Mui-disabled': {
+          opacity: 0.3,
+        },
+      });
+    });
+
+    it('should not merge non-pseudo-selector objects', () => {
+      const complexTheme = {
+        base: {
+          color: 'blue',
+          someObject: { a: 1, b: 2 },
+        },
+        variants: {
+          primary: {
+            someObject: { c: 3, d: 4 },
+          },
+        },
+        modifiers: {},
+      };
+
+      const themeWithComplexObjects = createTheme({
+        app: {
+          TestComponent: complexTheme,
+        },
+      });
+
+      const result = getComponentStyles(themeWithComplexObjects, 'TestComponent', {
+        type: 'primary',
+      });
+
+      expect(result).toEqual({
+        color: 'blue',
+        someObject: { c: 3, d: 4 }, // Completely replaced, not merged
+      });
+    });
+  });
 });

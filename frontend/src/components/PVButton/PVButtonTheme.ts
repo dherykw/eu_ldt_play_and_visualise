@@ -18,6 +18,9 @@ export default function PVButtonTheme(theme: Theme) {
         contained: {
           backgroundColor: theme.palette.primary.main,
           color: theme.palette.primary.light,
+          '&.Mui-disabled': {
+            color: `${theme.palette.primary.light} !important`,
+          },
         },
         outlined: {
           backgroundColor: 'transparent',
@@ -28,18 +31,43 @@ export default function PVButtonTheme(theme: Theme) {
           backgroundColor: 'transparent',
           border: 'none',
           color: theme.palette.primary.main,
+          '&.Mui-disabled': {
+            color: `${theme.palette.primary.main} !important`,
+          },
         },
         tools: {
           padding: '10px 24px 10px 16px',
           backgroundColor: 'transparent',
           border: '1px solid #6F797A',
           color: theme.palette.primary.main,
+          '&.Mui-disabled': {
+            backgroundColor: 'transparent !important',
+            border: '1px solid #6F797A !important',
+            color: `${theme.palette.primary.main} !important`,
+            opacity: '0.3 !important',
+          },
         },
         crud: {},
-        openMap: {},
-        map: { padding: '7.5px 7.5px' },
+        openMap: {
+          '&:hover': {
+            backgroundColor: '#7383961f',
+          },
+        },
+        map: {
+          padding: '7.5px 7.5px',
+          '&:hover': {
+            backgroundColor: '#7383961f',
+          },
+        },
         mapCompare: {
-          padding: '0px 8px',
+          height: '30px',
+          padding: '7.5px 12px 7.5px 9px',
+          '&.Mui-disabled': {
+            color: `${theme.palette.primary.main} !important`,
+          },
+          '&:hover': {
+            backgroundColor: '#7383961f',
+          },
         },
         error: {},
         add: {
@@ -51,9 +79,14 @@ export default function PVButtonTheme(theme: Theme) {
           opacity: 0.3,
         },
         selected: {
-          backgroundColor: '#0044941F',
-          borderRadius: '6px',
-          opacity: 1,
+          backgroundColor: '#0044941F !important',
+          borderRadius: '6px !important',
+          opacity: '1 !important',
+          '&.Mui-disabled': {
+            backgroundColor: '#0044941F !important',
+            borderRadius: '6px !important',
+            opacity: '1 !important',
+          },
         },
       },
     },

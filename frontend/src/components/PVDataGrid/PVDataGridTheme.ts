@@ -8,6 +8,7 @@ export default function PVDataGridTheme(theme: Theme) {
           backgroundColor: theme.palette.grey[50],
           display: 'flex !important',
           alignItems: 'center !important',
+          height: '48px !important',
         },
         '& .MuiDataGrid-columnSeparator': {
           display: 'none !important',
@@ -19,6 +20,10 @@ export default function PVDataGridTheme(theme: Theme) {
           ...theme.typography.bodyMedium,
           display: 'flex !important',
           alignItems: 'center !important',
+          height: '48px !important',
+        },
+        '& .MuiDataGrid-row': {
+          height: '48px !important',
         },
       },
       variants: {

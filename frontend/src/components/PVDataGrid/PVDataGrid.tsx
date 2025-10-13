@@ -61,7 +61,9 @@ export default function GenericDataGrid<T extends GridValidRowModel>(
         className="data-grid-table"
         rows={paginatedRows}
         columns={columns}
-        getRowHeight={variants.scope !== 'mapDetails' ? () => 'auto' : undefined}
+        rowHeight={48}
+        columnHeaderHeight={48}
+        scrollbarSize={0}
         initialState={{
           pagination: {
             paginationModel: {

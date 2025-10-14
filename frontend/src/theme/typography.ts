@@ -109,7 +109,7 @@ const buttonVariants = {
 };
 
 const typography = {
-  fontFamily: "'Roboto', sans-serif",
+  fontFamily: "'Open Sans', sans-serif",
   ...headlineVariants,
   ...titleVariants,
   ...bodyVariants,

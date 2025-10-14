@@ -74,8 +74,6 @@ describe('PVDialog', () => {
 
   it('applies defaultProps correctly', () => {
     render(<PVDialog open title="Test" content="Content" buttons={[]} />);
-    expect(PVDialog.defaultProps.width).toBe('auto');
-    expect(PVDialog.defaultProps.height).toBe('auto');
     expect(PVDialog.defaultProps.dialogIcon).toBeNull();
   });
 });

@@ -124,7 +124,11 @@ function MapButtons({ handleSetMapMode, currentMapMode, hasLayers }: MapButtonsP
         viewButtonsConfig.map((button) => renderModeButton(button))
       ) : (
         <>
-          <PVButton variants={{ type: 'primary', scope: 'map' }} onClick={handleMenuClick}>
+          <PVButton
+            variants={{ type: 'primary', scope: 'map' }}
+            onClick={handleMenuClick}
+            modifiers={{ selected: viewButtonsConfig.some((b) => b.mode === currentMapMode) }}
+          >
             {React.createElement(getCurrentViewIcon())}
             {getCurrentViewLabel()}
             <ExpandMoreIcon />

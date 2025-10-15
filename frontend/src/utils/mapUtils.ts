@@ -1,6 +1,7 @@
 import { LayerProps, StyleSpecification } from 'react-map-gl/maplibre';
 import { UseFormGetValues, UseFormSetValue, UseFieldArrayReturn } from 'react-hook-form';
 import { arrayMove } from '@dnd-kit/sortable';
+import { ExpressionSpecification } from 'maplibre-gl';
 import { LayerConfig, LayerWithBefore, MapStyleInfo } from '../components/Maps/maps.interfaces';
 import { LayerFormData, MapLayer, MapsFormData } from '../models/maps.model';
 import { withBeforeKeysFromOrder } from './layerOrder';
@@ -34,6 +35,15 @@ const getBeforeId = (value: string | undefined | null): string | undefined => {
     return undefined;
   }
   return value;
+};
+
+export type LengthUnit = 'M' | 'DM' | 'CM' | 'MM';
+
+const conversionFactors: Record<LengthUnit, number> = {
+  M: 1,
+  DM: 10,
+  CM: 100,
+  MM: 1000,
 };
 
 export const mapFillLayerProps = (layer: LayerConfig): LayerProps => {
@@ -105,6 +115,15 @@ export const mapSymbolLayerProps = (layer: LayerConfig): LayerProps => {
 
 export const mapFillExtrusionLayerProps = (layer: LayerConfig): LayerProps => {
   const { configuration } = layer;
+  const unit = configuration.unit.toUpperCase() as LengthUnit;
+  const divisor = conversionFactors[unit] || 1;
+  let heightExpression;
+
+  if (divisor === 1) {
+    heightExpression = ['get', configuration.height];
+  } else {
+    heightExpression = ['/', ['get', configuration.height], divisor];
+  }
   const result: LayerProps = {
     id: layer.configuration.key,
     type: 'fill-extrusion',
@@ -112,7 +131,7 @@ export const mapFillExtrusionLayerProps = (layer: LayerConfig): LayerProps => {
     paint: {
       'fill-extrusion-opacity': getOpacity(configuration.opacity),
       'fill-extrusion-color': configuration.color || DEFAULT_COLOR,
-      'fill-extrusion-height': ['get', configuration.propField || 'height'],
+      'fill-extrusion-height': heightExpression as ExpressionSpecification,
     },
     layout: {
       visibility: getLayerVisibility(String(configuration.visibility)),

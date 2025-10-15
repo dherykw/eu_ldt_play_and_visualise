@@ -236,6 +236,8 @@ function MapsForm({
       visibility: true,
       interactive: false,
       beforeKey: null,
+      height: 0,
+      unit: 'M',
     },
   });
 

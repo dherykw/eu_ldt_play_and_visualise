@@ -233,7 +233,9 @@
         "visibility": "Visible",
         "propField": "Nom du champ",
         "mapFonts": "Type de police",
-        "interactive": "Interactif"
+        "interactive": "Interactif",
+        "height": "Hauteur",
+        "unitMeasurement": "Unité de mesure"
       },
       "placeholders": {
         "name": "Entrez le nom de la carte",
@@ -246,7 +248,8 @@
         "dataLayers": "Sélectionnez les couche de connées",
         "type": "Sélectionnez le type",
         "color": "Entrez la couleur",
-        "mapFonts": "Sélectionner le type de police"
+        "mapFonts": "Sélectionner le type de police",
+        "unitMeasurement": "Unité de mesure"
       },
       "confirmation": {
         "mapsModified": "La carte a été modifiée. Voulez-vous enregistrer les modifications ?"

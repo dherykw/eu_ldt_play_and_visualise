@@ -233,7 +233,9 @@
         "visibility": "Sichtbar",
         "propField": "Feldname",
         "mapFonts": "Schriftart",
-        "interactive": "Interaktiv"
+        "interactive": "Interaktiv",
+        "height": "Höhe",
+        "unitMeasurement": "Maßeinheit"
       },
       "placeholders": {
         "name": "Geben Sie den Kartennamen ein",
@@ -246,7 +248,8 @@
         "dataLayers": "Wählen Sie die Datenschicht",
         "type": "Wählen Sie den Typ",
         "color": "Geben Sie die Farbe ein",
-        "mapFonts": "Schriftart auswählen"
+        "mapFonts": "Schriftart auswählen",
+        "unitMeasurement": "Maßeinheit"
       },
       "confirmation": {
         "mapsModified": "Die Karte wurde geändert. Möchten Sie die Änderungen speichern?"

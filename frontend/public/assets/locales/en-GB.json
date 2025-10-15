@@ -233,7 +233,9 @@
         "visibility": "Visible",
         "propField": "Field name",
         "mapFonts": "Font",
-        "interactive": "Interactive"
+        "interactive": "Interactive",
+        "height": "Height",
+        "unitMeasurement": "Unit of measurement"
       },
       "placeholders": {
         "name": "Enter the map name",
@@ -246,7 +248,8 @@
         "dataLayers": "Select the datalayer",
         "type": "Type",
         "color": "Color",
-        "mapFonts": "Select font"
+        "mapFonts": "Select font",
+        "unitMeasurement": "Unit of measurement"
       },
       "confirmation": {
         "mapsModified": "The map has been modified. Do you want to save the changes?"

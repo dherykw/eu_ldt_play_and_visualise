@@ -27,6 +27,8 @@ export interface LayerConfiguration extends LayerPlotsCommon {
   propField?: string;
   mapFonts?: string[];
   interactive: boolean;
+  height: number;
+  unit: string;
 }
 
 export interface PlotConfiguration extends LayerPlotsCommon {

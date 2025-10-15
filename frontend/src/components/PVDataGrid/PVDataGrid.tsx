@@ -1,10 +1,16 @@
 import Box from '@mui/material/Box';
+import { useTheme } from '@mui/material/styles';
 import TablePagination from '@mui/material/TablePagination';
 import { DataGrid, GridColDef, GridValidRowModel } from '@mui/x-data-grid';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import './PVDataGrid.scss';
+import getComponentStyles from '../../theme/getComponentStyles';
 
+export interface PVDataGridProps {
+  variants: {
+    scope?: 'crud' | 'mapDetails';
+  };
+}
 interface GenericDataGridProps<T extends GridValidRowModel> {
   readonly rows: T[];
   readonly columns: GridColDef<T>[];
@@ -13,7 +19,7 @@ interface GenericDataGridProps<T extends GridValidRowModel> {
   readonly disableRowSelectionOnClick?: boolean;
   readonly testId?: string;
   readonly height?: number;
-  readonly hideLargePagination?: boolean;
+  readonly variants: PVDataGridProps['variants'];
 }
 
 const DEFAULT_PAGE_SIZE = 10;
@@ -22,29 +28,42 @@ const DEFAULT_HEIGHT = 500;
 export default function GenericDataGrid<T extends GridValidRowModel>(
   props: GenericDataGridProps<T>,
 ) {
-  // eslint-disable-next-line max-len, prettier/prettier
-  const { rows, columns, pageSize, checkboxSelection, disableRowSelectionOnClick, testId, height, hideLargePagination } = props;
+  const {
+    rows,
+    columns,
+    pageSize,
+    checkboxSelection,
+    disableRowSelectionOnClick,
+    testId,
+    height,
+    variants,
+  } = props;
 
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(pageSize ?? DEFAULT_PAGE_SIZE);
   const paginatedRows = rows.slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage);
   const rowsPerPageOptions = [5, 10, 20, 50];
   const { t } = useTranslation();
+  const theme = useTheme();
+
+  const dataGridStyles = getComponentStyles(theme, 'DataGrid', {
+    ...variants,
+  });
+
+  const tablePaginationStyles = getComponentStyles(theme, 'TablePagination', {
+    ...variants,
+  });
 
   return (
     <Box sx={{ height, width: '100%', minHeight: '300px' }}>
       <DataGrid
+        sx={dataGridStyles}
         className="data-grid-table"
         rows={paginatedRows}
         columns={columns}
-        getRowHeight={!hideLargePagination ? () => 'auto' : undefined}
-        sx={{
-          borderRadius: '8px',
-          border: '2px solid #E9EBEF',
-          '& .MuiDataGrid-columnSeparator': {
-            display: 'none',
-          },
-        }}
+        rowHeight={48}
+        columnHeaderHeight={48}
+        scrollbarSize={0}
         initialState={{
           pagination: {
             paginationModel: {
@@ -53,6 +72,7 @@ export default function GenericDataGrid<T extends GridValidRowModel>(
           },
         }}
         pageSizeOptions={[pageSize ?? DEFAULT_PAGE_SIZE]}
+        localeText={{ noRowsLabel: t('common.noRows') }}
         checkboxSelection={checkboxSelection ?? false}
         disableRowSelectionOnClick={disableRowSelectionOnClick ?? true}
         disableColumnResize
@@ -60,6 +80,7 @@ export default function GenericDataGrid<T extends GridValidRowModel>(
         hideFooter
       />
       <TablePagination
+        sx={tablePaginationStyles}
         component="div"
         count={rows.length}
         page={page}
@@ -69,25 +90,9 @@ export default function GenericDataGrid<T extends GridValidRowModel>(
           setRowsPerPage(parseInt(e.target.value, 10));
           setPage(0);
         }}
-        rowsPerPageOptions={hideLargePagination ? [] : rowsPerPageOptions}
-        labelRowsPerPage={hideLargePagination ? '' : t('common.rowsPerPage')}
-        sx={{
-          paddingLeft: '0px !important',
-          '& .MuiTablePagination-selectLabel': {
-            fontWeight: 600,
-            color: '#596065',
-            fontSize: '12px',
-          },
-          '& .MuiTablePagination-displayedRows, & .MuiTablePagination-select': {
-            fontWeight: 600,
-            color: '#0B0F10',
-            fontSize: '12px',
-          },
-          '& .MuiToolbar-root, & .MuiTablePagination-toolbar': {
-            paddingLeft: '0px !important',
-            paddingRight: '0px !important',
-          },
-        }}
+        rowsPerPageOptions={variants.scope === 'mapDetails' ? [] : rowsPerPageOptions}
+        labelRowsPerPage={variants.scope === 'mapDetails' ? '' : t('common.rowsPerPage')}
+        labelDisplayedRows={({ from, to, count }) => `${from}–${to} ${t('common.of')} ${count}`}
       />
     </Box>
   );
@@ -99,5 +104,4 @@ GenericDataGrid.defaultProps = {
   disableRowSelectionOnClick: true,
   testId: 'data-grid',
   height: DEFAULT_HEIGHT,
-  hideLargePagination: false,
 };

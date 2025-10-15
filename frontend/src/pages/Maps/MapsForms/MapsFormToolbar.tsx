@@ -1,9 +1,10 @@
 import ArrowForwardIosIcon from '@mui/icons-material/ArrowForwardIos';
-import { Box, Button } from '@mui/material';
+import { Box } from '@mui/material';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import FormButtons from '../../../components/Forms/FormButtons';
 import MapButtons from '../../../components/Maps/MapButtons';
+import PVButton from '../../../components/PVButton/PVButton';
 import { MAP_MODES } from '../../../config/config.const';
 
 interface MapsFormToolbarProps {
@@ -50,9 +51,10 @@ function MapsFormToolbar({
       }}
     >
       {!isSidebarOpen && currentMapMode !== MAP_MODES.COMPARE && (
-        <Button onClick={onOpenSidebar} startIcon={<ArrowForwardIosIcon fontSize="small" />}>
+        <PVButton variants={{ type: 'primary', scope: 'map' }} onClick={onOpenSidebar}>
+          <ArrowForwardIosIcon fontSize="small" />
           {t(`${TRANSLATION_PREFIX}.buttons.mapSettings`)}
-        </Button>
+        </PVButton>
       )}
       <Box sx={{ display: 'flex', justifyContent: 'flex-end', flex: 1 }}>
         <MapButtons
@@ -76,11 +78,6 @@ function MapsFormToolbar({
           isReadOnly={isReadOnly}
           onShowCancel={onShowCancel}
           onValidate={handleValidateFields}
-          buttonSx={{
-            minHeight: '40px !important',
-            maxHeight: '40px !important',
-            padding: '10px 24px !important',
-          }}
         />
       </Box>
     </Box>

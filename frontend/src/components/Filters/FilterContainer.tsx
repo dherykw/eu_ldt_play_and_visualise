@@ -1,7 +1,9 @@
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
-import { Button, Stack } from '@mui/material';
+import { Stack } from '@mui/material';
 import React, { useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { IFilter } from '../../config/interfaces';
+import PVButton from '../PVButton/PVButton';
 
 interface FilterContainerProps {
   readonly children: React.ReactNode;
@@ -12,6 +14,8 @@ interface FilterContainerProps {
 
 function FilterContainer(props: FilterContainerProps) {
   const { children, onRemoveAllFilters, currentFilterValues, onFiltersChange } = props;
+
+  const { t } = useTranslation();
 
   useEffect(() => {
     onFiltersChange(currentFilterValues);
@@ -35,20 +39,14 @@ function FilterContainer(props: FilterContainerProps) {
       </Stack>
 
       {onRemoveAllFilters && (
-        <Button
-          startIcon={<DeleteOutlineIcon />}
-          color="primary"
-          variant="text"
+        <PVButton
           onClick={onRemoveAllFilters}
-          sx={{
-            alignSelf: { xs: 'flex-start', sm: 'center' },
-            textTransform: 'none',
-            fontWeight: 'bold',
-          }}
+          variants={{ type: 'primary', scope: 'filter' }}
           data-testid="filter-container-remove-button"
         >
-          Remove filter
-        </Button>
+          <DeleteOutlineIcon />
+          {t('common.removeFilter')}
+        </PVButton>
       )}
     </Stack>
   );

@@ -329,8 +329,13 @@
       "title": "Se déconnecter",
       "body": "Êtes-vous sûr de vouloir vous déconnecter ?",
       "buttons": {
+        "cancel": "Annuler",
         "confirm": "Oui, se déconnecter"
       }
+    },
+    "sessionExpired": {
+      "title": "Votre session a expiré en raison d'une inactivité.",
+      "body": "Veuillez vous reconnecter pour continuer à utiliser l'application."
     }
   },
   "delete": {
@@ -379,7 +384,10 @@
     "ok": "Ok",
     "discard": "Annuler",
     "keep_editing": "Continuer à éditer",
-    "rowsPerPage": "Lignes par page"
+    "rowsPerPage": "Lignes par page",
+    "removeFilter": "Supprimer le filtre",
+    "of": "de",
+    "noRows": "Aucune ligne"
   },
   "errorBoundary": {
     "title": "Oups ! Quelque chose s'est mal passé.",

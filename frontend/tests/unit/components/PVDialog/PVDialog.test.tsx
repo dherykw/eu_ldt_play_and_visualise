@@ -1,5 +1,5 @@
-import { render, screen } from '@testing-library/react';
 import WarningAmberOutlinedIcon from '@mui/icons-material/WarningAmberOutlined';
+import { render, screen } from '@testing-library/react';
 import PVDialog from '../../../../src/components/PVDialog/PVDialog';
 
 describe('PVDialog', () => {
@@ -8,8 +8,16 @@ describe('PVDialog', () => {
     title: 'Test Title',
     content: 'Test Content',
     buttons: [
-      { text: 'Button 1', onClick: jest.fn() },
-      { text: 'Button 2', onClick: jest.fn() },
+      {
+        text: 'Button 1',
+        onClick: jest.fn(),
+        variants: { type: 'primary' as const, scope: 'dialog' as const },
+      },
+      {
+        text: 'Button 2',
+        onClick: jest.fn(),
+        variants: { type: 'secondary' as const, scope: 'dialog' as const },
+      },
     ],
   };
 

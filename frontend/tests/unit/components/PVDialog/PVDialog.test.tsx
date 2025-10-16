@@ -28,6 +28,7 @@ describe('PVDialog', () => {
         title={defaultProps.title}
         content={defaultProps.content}
         buttons={defaultProps.buttons}
+        variants={{ scope: 'confirm' }}
       />,
     );
     expect(screen.getByText('Test Title')).toBeInTheDocument();
@@ -41,6 +42,7 @@ describe('PVDialog', () => {
         title={defaultProps.title}
         content={defaultProps.content}
         buttons={defaultProps.buttons}
+        variants={{ scope: 'confirm' }}
       />,
     );
     expect(screen.getByRole('button', { name: 'Button 1' })).toBeInTheDocument();
@@ -55,6 +57,7 @@ describe('PVDialog', () => {
         content={defaultProps.content}
         buttons={defaultProps.buttons}
         dialogIcon={<WarningAmberOutlinedIcon data-testid="warning-icon" />}
+        variants={{ scope: 'confirm' }}
       />,
     );
     expect(screen.getByTestId('warning-icon')).toBeInTheDocument();
@@ -67,13 +70,16 @@ describe('PVDialog', () => {
         title={defaultProps.title}
         content={defaultProps.content}
         buttons={defaultProps.buttons}
+        variants={{ scope: 'confirm' }}
       />,
     );
     expect(screen.queryByTestId('warning-icon')).not.toBeInTheDocument();
   });
 
   it('applies defaultProps correctly', () => {
-    render(<PVDialog open title="Test" content="Content" buttons={[]} />);
+    render(
+      <PVDialog open title="Test" variants={{ scope: 'confirm' }} content="Content" buttons={[]} />,
+    );
     expect(PVDialog.defaultProps.dialogIcon).toBeNull();
   });
 });

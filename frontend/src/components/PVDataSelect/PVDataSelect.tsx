@@ -1,23 +1,25 @@
+import {
+  Autocomplete,
+  CircularProgress,
+  FormControl,
+  FormHelperText,
+  TextField,
+} from '@mui/material';
 import { useEffect, useMemo } from 'react';
-import { useTranslation } from 'react-i18next';
 import {
   Control,
   Controller,
   FieldValues,
   Path,
-  RegisterOptions,
   PathValue,
+  RegisterOptions,
 } from 'react-hook-form';
-import {
-  FormControl,
-  FormHelperText,
-  CircularProgress,
-  TextField,
-  Autocomplete,
-} from '@mui/material';
+import { useTranslation } from 'react-i18next';
 
-import useList from '../../hooks/useList';
+import { ExpandMore } from '@mui/icons-material';
+import { IFilter } from '../../config/interfaces';
 import { useApiService } from '../../context/ApiServiceContext';
+import useList from '../../hooks/useList';
 
 interface Option {
   id: string | number;
@@ -29,17 +31,20 @@ interface PVDataSelectProps<
   TN extends Path<TF> = Path<TF>,
   TOption extends Option = Option,
 > {
-  name: TN;
-  control: Control<TF>;
-  label: string;
-  DOMAIN: string;
-  placeholder?: string;
-  getOptionLabelKey?: Extract<keyof TOption, string>;
-  valueKey?: Extract<keyof TOption, string>;
-  rules?: RegisterOptions<TF, TN>;
-  defaultValue?: (string | number)[] | string | number;
-  width?: number | string;
-  multiple?: boolean;
+  readonly name: TN;
+  readonly control: Control<TF>;
+  readonly label: string;
+  readonly DOMAIN: string;
+  readonly placeholder?: string;
+  readonly getOptionLabelKey?: Extract<keyof TOption, string>;
+  readonly valueKey?: Extract<keyof TOption, string>;
+  readonly rules?: RegisterOptions<TF, TN>;
+  readonly defaultValue?: (string | number)[] | string | number;
+  readonly width?: number | string;
+  readonly multiple?: boolean;
+  readonly noDataMessage?: string;
+  readonly filters?: IFilter[];
+  readonly disabled?: boolean;
 }
 
 export default function PVDataSelect<
@@ -57,11 +62,14 @@ export default function PVDataSelect<
   rules,
   defaultValue,
   width,
-  multiple = true, // Default to true for backward compatibility
+  multiple = true,
+  noDataMessage,
+  filters,
+  disabled,
 }: PVDataSelectProps<TF, TN, TOption>) {
   const { t } = useTranslation();
   const apiService = useApiService();
-  const { data, loading, error, setTrigger } = useList<TOption>(apiService, DOMAIN);
+  const { data, loading, error, setTrigger } = useList<TOption>(apiService, DOMAIN, { filters });
 
   useEffect(() => {
     setTrigger(Date.now());
@@ -80,25 +88,28 @@ export default function PVDataSelect<
           : (defaultValue as string | number) || '') as PathValue<TF, TN>
       }
       render={({ field, fieldState }) => {
-        const selectedOptions = useMemo(() => {
-          if (multiple) {
-            const valueSet = new Set<string>(
-              (field.value || []).map((val: Option | string | number) => {
-                if (typeof val === 'object' && val !== null && valueKey in val) {
+        let selectedOptions: TOption[] = [];
+        if (multiple) {
+          const valueSet = new Set<string>(
+            (field.value || []).map((val: Option | string | number) => {
+              if (typeof val === 'object' && val !== null) {
+                if (valueKey in val) {
                   return String(val[valueKey]);
                 }
-                return String(val);
-              }),
-            );
-            return options.filter((option) => {
-              const id = String(option[valueKey]);
-              return valueSet.has(id);
-            });
-          }
+                return String(val.id);
+              }
+              return String(val);
+            }),
+          );
+          selectedOptions = options.filter((option) => {
+            const id = String(option[valueKey]);
+            return valueSet.has(id);
+          });
+        } else {
           // Single selection
           const value = String(field.value || '');
-          return options.filter((option) => String(option[valueKey]) === value);
-        }, [options, field.value, valueKey, multiple]);
+          selectedOptions = options.filter((option) => String(option[valueKey]) === value);
+        }
 
         const allSelected = options.length > 0 && selectedOptions.length === options.length;
 
@@ -107,9 +118,11 @@ export default function PVDataSelect<
             <Autocomplete
               multiple={multiple}
               options={options}
+              popupIcon={<ExpandMore />}
               value={multiple ? selectedOptions : selectedOptions[0] || null}
               loading={loading}
-              disabled={loading || !!error}
+              // eslint-disable-next-line @typescript-eslint/prefer-nullish-coalescing
+              disabled={disabled || loading || !!error}
               disableCloseOnSelect={multiple} // Only disable close on select for multiple
               filterSelectedOptions={multiple} // Only filter selected options for multiple
               getOptionLabel={(option) => String(option[getOptionLabelKey])}
@@ -119,7 +132,7 @@ export default function PVDataSelect<
                   field.onChange(newIds);
                 } else {
                   // Single selection
-                  field.onChange((newValue as TOption | null)?.[valueKey] || '');
+                  field.onChange((newValue as TOption | null)?.[valueKey] ?? '');
                 }
               }}
               isOptionEqualToValue={(option, value) => {
@@ -127,9 +140,15 @@ export default function PVDataSelect<
                 const isEqual = String(option[valueKey]) === String(value[valueKey]);
                 return isEqual;
               }}
-              noOptionsText={
-                multiple && allSelected ? t('common.allSelected') : t('common.noOptions')
-              }
+              noOptionsText={(() => {
+                if (options.length === 0) {
+                  return noDataMessage ?? t('common.noOptions');
+                }
+                if (multiple && allSelected) {
+                  return t('common.allSelected');
+                }
+                return t('common.noOptions');
+              })()}
               renderInput={(params) => (
                 <TextField
                   // eslint-disable-next-line react/jsx-props-no-spreading
@@ -138,21 +157,30 @@ export default function PVDataSelect<
                   placeholder={placeholder}
                   variant="outlined"
                   error={!!fieldState.error || !!error}
-                  InputProps={{
-                    ...params.InputProps,
-                    endAdornment: (
-                      <>
-                        {loading ? <CircularProgress color="inherit" size={20} /> : null}
-                        {params.InputProps.endAdornment}
-                      </>
-                    ),
+                  sx={{
+                    backgroundColor: '#fff',
+                    '& .MuiInputBase-root': {
+                      backgroundColor: '#fff',
+                    },
+                  }}
+                  slotProps={{
+                    input: {
+                      ...params.InputProps,
+                      endAdornment: (
+                        <>
+                          {loading ? <CircularProgress color="inherit" size={20} /> : null}
+                          {params.InputProps.endAdornment}
+                        </>
+                      ),
+                    },
+                    inputLabel: { shrink: true },
                   }}
                 />
               )}
               // loadingText="Loading..."
             />
-            {(fieldState.error || error) && (
-              <FormHelperText error>{fieldState.error?.message || error?.message}</FormHelperText>
+            {(fieldState.error ?? error) && (
+              <FormHelperText error>{fieldState.error?.message ?? error?.message}</FormHelperText>
             )}
           </FormControl>
         );
@@ -169,4 +197,7 @@ PVDataSelect.defaultProps = {
   defaultValue: undefined,
   width: '100%',
   multiple: true,
+  noDataMessage: undefined,
+  filters: undefined,
+  disabled: false,
 };

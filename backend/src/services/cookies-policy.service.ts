@@ -25,7 +25,7 @@ export async function createUserCookiesPolicyService(
   });
 
   const existingCookieIds = existingCookies.map(
-    (cookie) => cookie?.dataValues?.id ?? cookie?.id
+    (cookie) => cookie?.dataValues?.id
   );
   const invalidCookieIds = cookieIds.filter(
     (cookieId) => !existingCookieIds.includes(cookieId)

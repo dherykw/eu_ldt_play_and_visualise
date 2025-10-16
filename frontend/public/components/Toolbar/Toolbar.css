@@ -23,11 +23,3 @@
   flex-direction: row;
   align-items: center;
 }
-.toolbar .actions .icons-container .MuiIconButton-root .MuiSvgIcon-root {
-  cursor: pointer;
-  fill: #3c4245;
-}
-.toolbar .actions .icons-container .MuiIconButton-root:last-child .MuiSvgIcon-root {
-  height: 34px;
-  width: 34px;
-}

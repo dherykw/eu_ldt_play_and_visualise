@@ -1,9 +1,11 @@
 name: Tool1-Build&DeployINT-$(date:yyyyMMdd)$(rev:.r)
 
 #trigger:
-#- main
+#  - main
 #pr:
-#- main
+#  - main
+
+trigger: none
 
 pool:
   vmImage: 'ubuntu-latest'
@@ -24,7 +26,7 @@ jobs:
         command: buildAndPush
         repository: eu-ldt-pv-int
         dockerfile: backend/Dockerfile
-        containerRegistry: EU-LDT-Toolbox-ACR-Shared
+        containerRegistry: EU-LDT-Toolbox-ACR-Shared-INT
         tags: |
           be-$(tag)
 
@@ -34,7 +36,7 @@ jobs:
         command: buildAndPush
         repository: eu-ldt-pv-int
         dockerfile: frontend/Dockerfile
-        containerRegistry: EU-LDT-Toolbox-ACR-Shared
+        containerRegistry: EU-LDT-Toolbox-ACR-Shared-INT
         tags: |
           fe-$(tag)
 

@@ -39,8 +39,8 @@ const mockApiService: IApiService = {
 
 describe('CookieBanner', () => {
   const mockCookies: Cookie[] = [
-    { id: '1', name: 'Essential', content: 'Essential cookies description' },
-    { id: '2', name: 'Analytics', content: 'Analytics cookies description' },
+    { id: '1', name: 'Essential' },
+    { id: '2', name: 'Analytics' },
   ];
   const mockUser = { sub: 'user-123' };
 
@@ -65,7 +65,7 @@ describe('CookieBanner', () => {
     );
 
     await waitFor(() => {
-      expect(screen.queryByText('Manage Cookie Preferences')).not.toBeInTheDocument();
+      expect(screen.queryByText('domains.cookies.banner.title')).not.toBeInTheDocument();
     });
   });
 
@@ -81,9 +81,9 @@ describe('CookieBanner', () => {
     );
 
     await waitFor(() => {
-      expect(screen.getByText('Manage Cookie Preferences')).toBeInTheDocument();
-      expect(screen.getByText('Essential Cookies')).toBeInTheDocument();
-      expect(screen.getByText('Analytics Cookies')).toBeInTheDocument();
+      expect(screen.getByText('domains.cookies.banner.title')).toBeInTheDocument();
+      expect(screen.getByText('domains.cookies.essential.name')).toBeInTheDocument();
+      expect(screen.getByText('domains.cookies.analytics.name')).toBeInTheDocument();
     });
   });
 
@@ -100,10 +100,10 @@ describe('CookieBanner', () => {
 
     await waitFor(() => {
       const essentialAccordion = screen
-        .getByText('Essential Cookies')
+        .getByText('domains.cookies.essential.name')
         .closest('.MuiAccordion-root');
       const analyticsAccordion = screen
-        .getByText('Analytics Cookies')
+        .getByText('domains.cookies.analytics.name')
         .closest('.MuiAccordion-root');
 
       const essentialSwitch = essentialAccordion!.querySelector('input[type="checkbox"]');
@@ -128,10 +128,12 @@ describe('CookieBanner', () => {
     );
 
     await waitFor(() => {
-      expect(screen.getByText('Manage Cookie Preferences')).toBeInTheDocument();
+      expect(screen.getByText('domains.cookies.banner.title')).toBeInTheDocument();
     });
 
-    const analyticsAccordion = screen.getByText('Analytics Cookies').closest('.MuiAccordion-root');
+    const analyticsAccordion = screen
+      .getByText('domains.cookies.analytics.name')
+      .closest('.MuiAccordion-root');
     const analyticsSwitch = analyticsAccordion!.querySelector('input[type="checkbox"]')!;
     fireEvent.click(analyticsSwitch);
 
@@ -151,10 +153,10 @@ describe('CookieBanner', () => {
     );
 
     await waitFor(() => {
-      expect(screen.getByText('Manage Cookie Preferences')).toBeInTheDocument();
+      expect(screen.getByText('domains.cookies.banner.title')).toBeInTheDocument();
     });
 
-    const acceptButton = screen.getByRole('button', { name: /Accept and continue/i });
+    const acceptButton = screen.getByRole('button', { name: /domains.cookies.buttons.accept/i });
     fireEvent.click(acceptButton);
 
     await waitFor(() => {
@@ -168,7 +170,7 @@ describe('CookieBanner', () => {
           cookie_id: '2',
         },
       ]);
-      expect(screen.queryByText('Manage Cookie Preferences')).not.toBeInTheDocument();
+      expect(screen.queryByText('domains.cookies.banner.title')).not.toBeInTheDocument();
     });
   });
 
@@ -186,10 +188,10 @@ describe('CookieBanner', () => {
     );
 
     await waitFor(() => {
-      expect(screen.getByText('Manage Cookie Preferences')).toBeInTheDocument();
+      expect(screen.getByText('domains.cookies.banner.title')).toBeInTheDocument();
     });
 
-    const exitButton = screen.getByRole('button', { name: /Exit Application/i });
+    const exitButton = screen.getByRole('button', { name: /domains.cookies.buttons.reject/i });
     fireEvent.click(exitButton);
 
     await waitFor(() => {
@@ -213,7 +215,7 @@ describe('CookieBanner', () => {
 
     await waitFor(() => {
       expect(consoleErrorSpy).toHaveBeenCalledWith('Error fetching cookies:', expect.any(Error));
-      expect(screen.getByText('Manage Cookie Preferences')).toBeInTheDocument();
+      expect(screen.getByText('domains.cookies.banner.title')).toBeInTheDocument();
     });
 
     consoleErrorSpy.mockRestore();
@@ -237,7 +239,7 @@ describe('CookieBanner', () => {
         'Error checking cookies policy:',
         expect.any(Error),
       );
-      expect(screen.queryByText('Manage Cookie Preferences')).not.toBeInTheDocument();
+      expect(screen.queryByText('domains.cookies.banner.title')).not.toBeInTheDocument();
     });
 
     consoleErrorSpy.mockRestore();
@@ -258,10 +260,10 @@ describe('CookieBanner', () => {
     );
 
     await waitFor(() => {
-      expect(screen.getByText('Manage Cookie Preferences')).toBeInTheDocument();
+      expect(screen.getByText('domains.cookies.banner.title')).toBeInTheDocument();
     });
 
-    const acceptButton = screen.getByRole('button', { name: /Accept and continue/i });
+    const acceptButton = screen.getByRole('button', { name: /domains.cookies.buttons.accept/i });
     fireEvent.click(acceptButton);
 
     await waitFor(() => {
@@ -279,7 +281,7 @@ describe('CookieBanner', () => {
         'Error creating cookies policy:',
         expect.any(Error),
       );
-      expect(screen.getByText('Manage Cookie Preferences')).toBeInTheDocument();
+      expect(screen.getByText('domains.cookies.banner.title')).toBeInTheDocument();
     });
 
     consoleErrorSpy.mockRestore();

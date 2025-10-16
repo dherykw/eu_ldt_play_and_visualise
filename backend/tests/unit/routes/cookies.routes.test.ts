@@ -25,12 +25,10 @@ describe('CookiesRoutes', () => {
       {
         id: '1',
         name: 'cookie1',
-        content: 'content1',
       },
       {
         id: '2',
         name: 'cookie2',
-        content: 'content2',
       },
     ];
 

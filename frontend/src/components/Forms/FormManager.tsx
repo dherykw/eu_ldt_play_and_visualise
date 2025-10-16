@@ -1,33 +1,20 @@
-import { Control, FieldValues } from 'react-hook-form';
-
 export interface FormManagerProps<TData, TInitData = Partial<TData>> {
-  FormComponent: React.ComponentType<FormComponentRenderProps<TData>>;
-  initialData?: TInitData | null;
-  onSubmit: (formData: TData, originalData?: TInitData | null) => Promise<void> | void;
-  isLoading: boolean;
-  isOpen: boolean;
-  onRequestClose: () => void;
-  onChange?: (formData: TData) => void;
+  readonly FormComponent: React.ComponentType<FormComponentRenderProps<TData>>;
+  readonly initialData?: TInitData | null;
+  readonly onSubmit: (formData: TData, originalData?: TInitData | null) => Promise<void> | void;
+  readonly isLoading: boolean;
+  readonly isOpen: boolean;
+  readonly onRequestClose: () => void;
+  readonly onChange?: (formData: TData) => void;
 }
 
 export interface FormComponentRenderProps<TData> {
-  initialData?: Partial<TData>;
-  onSubmit: (data: TData) => void;
-  onCancel: () => void;
-  isLoading: boolean;
-  formTitle: string;
-  onChange?: (formData: TData) => void;
-}
-
-export interface FormMapComponentRenderProps<TData extends FieldValues> {
-  control: Control<TData>;
-  validateName: (value: string) => Promise<boolean | string>;
-  expandedSections: Record<string, boolean>;
-  onToggleSection: (section: string) => void;
-  onAddLayer: () => void;
-  onAddPlot: () => void;
-  layerForm?: React.ReactNode;
-  plotForm?: React.ReactNode;
+  readonly initialData?: Partial<TData>;
+  readonly onSubmit: (data: TData) => void;
+  readonly onCancel: () => void;
+  readonly isLoading: boolean;
+  readonly formTitle: string;
+  readonly onChange?: (formData: TData) => void;
 }
 
 function FormManager<TData, TInitData = Partial<TData>>({

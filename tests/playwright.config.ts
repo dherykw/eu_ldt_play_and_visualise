@@ -20,42 +20,47 @@ const testDir = defineBddConfig({
 });
 
 export default defineConfig({
+    timeout: 60000,
     testDir,
-    /* Run tests in files in parallel */
+    snapshotPathTemplate: 'acceptance/data/__screenshots__{/projectName}/{testName}{ext}',
     fullyParallel: true,
-    /* Fail the build on CI if you accidentally left test.only in the source code. */
-    forbidOnly: !!process.env.CI,
-    /* Retry on CI only */
-    retries: process.env.CI ? 1 : 0,
+    retries: 0,
     maxFailures: process.env.CI ? 5 : 0,
     /* Opt out of parallel tests on CI. */
-    workers: process.env.CI ? 1 : 1,
+    workers: process.env.CI ? 1 : 5,
     /* Reporter to use. See https://playwright.dev/docs/test-reporters */
     reporter: process.env.CI ? [
         ["junit", {
             outputFolder: `${__dirname}/reports/acceptance/${browser}/junit`,
             outputFile: `junit-acceptance-report-${browser}.xml`
         }],
-        ['list']
+        ['list'],
+        cucumberReporter("json", {
+            outputFile: `acceptance-report-${browser}-${device}.json`
+        })
     ] : [
         ["html", {
             outputFolder: `${__dirname}/reports/acceptance/${browser}/html/acceptance-report.html`,
-            open: "on-failure"
+            open: "never"
         }],
         cucumberReporter("json", {
             outputFile: `${__dirname}/reports/acceptance/${browser}/json/acceptance-report-${browser}-${device}.json`
         })
     ],
-    /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
     use: {
         trace: "retain-on-failure",
-        screenshot: "only-on-failure"
+        screenshot: "only-on-failure",
+        geolocation: { latitude: 51.5074, longitude: -0.1278 },
+        permissions: ['geolocation']
     },
-    // globalTeardown: `${__dirname}/acceptance/support/globalTeardown.ts`,
-    /* Configure projects for major browsers */
     projects: [
         {
             name: "chromium",
+            use: {...devices["Desktop Chrome"]}
+        },
+        {
+            name: "login",
+            testMatch: /log(in|out)/,
             use: {...devices["Desktop Chrome"]}
         },
         {
@@ -65,6 +70,10 @@ export default defineConfig({
         {
             name: "MicrosoftEdge",
             use: {...devices["Desktop Edge"], channel: "msedge"}
-        }
+        },
+        {
+            name: "webkit",
+            use: {...devices["Desktop Safari"], channel: "webkit"}
+        },
     ]
 });

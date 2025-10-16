@@ -1,9 +1,9 @@
-import { render, screen, fireEvent } from '@testing-library/react';
-import EditIcon from '@mui/icons-material/Edit';
-import DeleteIcon from '@mui/icons-material/Delete';
-import MapsList from '../../../../src/pages/Maps/MapsList';
-import { MapsModel } from '../../../../src/models/maps.model';
+import DeleteOutlinedIcon from '@mui/icons-material/DeleteOutlined';
+import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { PVActionsMenuItem } from '../../../../src/components/PVDataGrid/PVActionsMenu';
+import { MapsModel } from '../../../../src/models/maps.model';
+import MapsList from '../../../../src/pages/Maps/MapsList';
 
 interface MockBaseModel {
   id: string | number;
@@ -43,14 +43,14 @@ jest.mock('../../../../src/components/PVDataGrid/PVActionsMenu', () => ({
     if (onEdit) {
       actions.push({
         label: t('common.edit'),
-        icon: EditIcon,
+        icon: EditOutlinedIcon,
         onClick: onEdit,
       });
     }
     if (onRemove) {
       actions.push({
         label: t('common.remove'),
-        icon: DeleteIcon,
+        icon: DeleteOutlinedIcon,
         onClick: onRemove,
       });
     }
@@ -68,6 +68,7 @@ const mockMaps: MapsModel[] = [
     map_image: 'b64image',
     layers: [],
     plots: [],
+    municipalities: [],
   },
   {
     id: '2',
@@ -78,6 +79,7 @@ const mockMaps: MapsModel[] = [
     map_image: 'b64image',
     layers: [],
     plots: [],
+    municipalities: [],
   },
 ];
 
@@ -93,8 +95,7 @@ describe('MapsList', () => {
     render(
       <MapsList
         data={mockMaps}
-        onEdit={mockOnEdit}
-        onRemove={mockOnRemove}
+        actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }}
         checkboxSelection={false}
       />,
     );
@@ -108,8 +109,7 @@ describe('MapsList', () => {
     render(
       <MapsList
         data={mockMaps}
-        onEdit={mockOnEdit}
-        onRemove={mockOnRemove}
+        actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }}
         checkboxSelection={false}
       />,
     );
@@ -119,29 +119,11 @@ describe('MapsList', () => {
     expect(screen.getByText('Map 2')).toBeInTheDocument();
   });
 
-  it('renders the "view" icon button for each row', () => {
-    render(
-      <MapsList
-        data={mockMaps}
-        onEdit={mockOnEdit}
-        onRemove={mockOnRemove}
-        checkboxSelection={false}
-      />,
-    );
-
-    const viewButtons = screen.getAllByLabelText('view');
-    expect(viewButtons).toHaveLength(mockMaps.length);
-    viewButtons.forEach((button) => {
-      expect(button).toBeInTheDocument();
-    });
-  });
-
   it('renders the PVActionsMenu for each row', () => {
     render(
       <MapsList
         data={mockMaps}
-        onEdit={mockOnEdit}
-        onRemove={mockOnRemove}
+        actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }}
         checkboxSelection={false}
       />,
     );
@@ -157,8 +139,7 @@ describe('MapsList', () => {
     render(
       <MapsList
         data={mockMaps}
-        onEdit={mockOnEdit}
-        onRemove={mockOnRemove}
+        actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }}
         checkboxSelection={false}
       />,
     );
@@ -166,7 +147,7 @@ describe('MapsList', () => {
     const actionMenus = screen.getAllByLabelText('More actions');
     fireEvent.click(actionMenus[0]);
 
-    const editButtons = await screen.findAllByTestId('edit-button'); // Use the mocked label
+    const editButtons = await screen.findAllByTestId('edit-button');
     fireEvent.click(editButtons[0]);
 
     expect(mockOnEdit).toHaveBeenCalledTimes(1);
@@ -177,8 +158,7 @@ describe('MapsList', () => {
     render(
       <MapsList
         data={mockMaps}
-        onEdit={mockOnEdit}
-        onRemove={mockOnRemove}
+        actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }}
         checkboxSelection={false}
       />,
     );
@@ -186,7 +166,7 @@ describe('MapsList', () => {
     const actionMenus = screen.getAllByLabelText('More actions');
     fireEvent.click(actionMenus[0]);
 
-    const removeButtons = await screen.findAllByTestId('remove-button'); // Use the mocked label
+    const removeButtons = await screen.findAllByTestId('remove-button');
     fireEvent.click(removeButtons[0]);
 
     expect(mockOnRemove).toHaveBeenCalledTimes(1);
@@ -195,7 +175,11 @@ describe('MapsList', () => {
 
   it('checkboxSelection prop correctly enables/disables row selection checkboxes', () => {
     const { rerender } = render(
-      <MapsList data={mockMaps} onEdit={mockOnEdit} onRemove={mockOnRemove} checkboxSelection />,
+      <MapsList
+        data={mockMaps}
+        actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }}
+        checkboxSelection
+      />,
     );
 
     expect(screen.getAllByRole('checkbox')).toHaveLength(mockMaps.length + 1); // +1 for header checkbox
@@ -203,8 +187,7 @@ describe('MapsList', () => {
     rerender(
       <MapsList
         data={mockMaps}
-        onEdit={mockOnEdit}
-        onRemove={mockOnRemove}
+        actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }}
         checkboxSelection={false}
       />,
     );
@@ -214,10 +197,14 @@ describe('MapsList', () => {
 
   it('handles empty data array gracefully', () => {
     render(
-      <MapsList data={[]} onEdit={mockOnEdit} onRemove={mockOnRemove} checkboxSelection={false} />,
+      <MapsList
+        data={[]}
+        actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }}
+        checkboxSelection={false}
+      />,
     );
 
-    expect(screen.getByText('No rows')).toBeInTheDocument();
+    expect(screen.getByText('common.noRows')).toBeInTheDocument();
     expect(screen.queryByText('Map 1')).not.toBeInTheDocument();
   });
 
@@ -225,16 +212,10 @@ describe('MapsList', () => {
     render(
       <MapsList
         data={mockMaps}
-        onEdit={mockOnEdit}
-        onRemove={mockOnRemove}
+        actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }}
         checkboxSelection={false}
       />,
     );
-
-    const viewButtons = screen.getAllByLabelText('view');
-    viewButtons.forEach((button) => {
-      expect(button).toHaveAttribute('aria-label', 'view');
-    });
 
     const actionMenus = screen.getAllByLabelText('More actions');
     actionMenus.forEach((menu) => {

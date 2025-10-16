@@ -1,18 +1,18 @@
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import { Accordion, AccordionSummary, Box, Typography } from '@mui/material';
-import React, { useEffect, useContext } from 'react';
+import React, { useContext, useEffect } from 'react';
 import { Control, SubmitHandler, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import PVTextField from '../../components/Forms/PVTextField';
-import KeyValueArrayField from '../../components/Forms/KeyValueArrayField';
+import '../../assets/styles/components.scss';
 import FormButtons from '../../components/Forms/FormButtons';
 import { FormComponentRenderProps } from '../../components/Forms/FormManager';
+import KeyValueArrayField from '../../components/Forms/KeyValueArrayField';
 import PVSelect from '../../components/Forms/PVSelect';
-import { SecurityType, SourceType } from '../../config/config.const';
-import { IApiService } from '../../services/api/IApiService';
+import PVTextField from '../../components/Forms/PVTextField';
+import { MAX_LENGTH_FIELDS, SecurityType, SourceType } from '../../config/config.const';
 import { ApiServiceContext } from '../../context/ApiServiceContext';
 import { useValidateUnique } from '../../hooks/useValidateUnique';
-import '../../assets/styles/components.scss';
+import { IApiService } from '../../services/api/IApiService';
 
 export interface DataSourceFormData {
   name: string;
@@ -31,11 +31,11 @@ export interface DataSourceFormData {
 }
 
 interface DataSourceFormProps {
-  initialData?: Partial<DataSourceFormData>;
-  onSubmit: SubmitHandler<DataSourceFormData>;
-  onCancel: () => void;
-  isLoading: boolean;
-  onChange?: (formData: DataSourceFormData) => void;
+  readonly initialData?: Partial<DataSourceFormData>;
+  readonly onSubmit: SubmitHandler<DataSourceFormData>;
+  readonly onCancel: () => void;
+  readonly isLoading: boolean;
+  readonly onChange?: (formData: DataSourceFormData) => void;
 }
 
 function DataSourceForm({
@@ -75,22 +75,23 @@ function DataSourceForm({
     reset,
     watch,
     setValue,
+    trigger,
     formState: { isSubmitting, dirtyFields },
   } = useForm<DataSourceFormData>({
     mode: 'onBlur',
     defaultValues: {
-      name: initialData?.name || '',
+      name: initialData?.name ?? '',
       sourceConfiguration: {
         type: initialData?.sourceConfiguration?.type,
-        url: initialData?.sourceConfiguration?.url || '',
-        headers: initialData?.sourceConfiguration?.headers || [],
+        url: initialData?.sourceConfiguration?.url ?? '',
+        headers: initialData?.sourceConfiguration?.headers ?? [],
       },
       securityConfiguration: {
         type: initialData?.securityConfiguration?.type,
         authServer: initialData?.securityConfiguration?.authServer,
         clientId: initialData?.securityConfiguration?.clientId,
         clientSecret: initialData?.securityConfiguration?.clientSecret,
-        headers: initialData?.securityConfiguration?.headers || [],
+        headers: initialData?.securityConfiguration?.headers ?? [],
       },
     },
   });
@@ -116,24 +117,24 @@ function DataSourceForm({
 
   useEffect(() => {
     reset({
-      name: initialData?.name || '',
+      name: initialData?.name ?? '',
       sourceConfiguration: {
         type: initialData?.sourceConfiguration?.type,
-        url: initialData?.sourceConfiguration?.url || '',
-        headers: initialData?.sourceConfiguration?.headers || [],
+        url: initialData?.sourceConfiguration?.url ?? '',
+        headers: initialData?.sourceConfiguration?.headers ?? [],
       },
       securityConfiguration: {
         type: initialData?.securityConfiguration?.type,
         authServer: initialData?.securityConfiguration?.authServer,
         clientId: initialData?.securityConfiguration?.clientId,
         clientSecret: initialData?.securityConfiguration?.clientSecret,
-        headers: initialData?.securityConfiguration?.headers || [],
+        headers: initialData?.securityConfiguration?.headers ?? [],
       },
     });
   }, [initialData, reset]);
 
   const actualIsSubmitting: boolean = isSubmitting || isLoading;
-  const isDisabledByEditState: boolean = isEditContext && !Object.keys(dirtyFields).length;
+  const isDisabledByEditState: boolean = !Object.keys(dirtyFields).length;
   const isSubmitDisabled: boolean = actualIsSubmitting || isDisabledByEditState || isValidating;
 
   const handleFormSubmit: SubmitHandler<DataSourceFormData> = (data) => {
@@ -159,14 +160,19 @@ function DataSourceForm({
     onSubmit(transformedData);
   };
 
+  const handleValidateBeforeSave = async (): Promise<boolean> => {
+    const isValid = await trigger();
+    return isValid;
+  };
+
   return (
-    <Box component="form" onSubmit={handleSubmit(handleFormSubmit)} data-testid="data-source-form">
+    <Box component="form" data-testid="data-source-form">
       <Accordion className="accordion-style" defaultExpanded>
         <AccordionSummary expandIcon={<ExpandMoreIcon />}>
           <Typography>{t(`${DATA_SOURCES_PREFIX}.sections.dataSourceInformation`)}</Typography>
         </AccordionSummary>
 
-        <Box sx={{ maxWidth: '402px', paddingLeft: '16px' }}>
+        <Box sx={{ maxWidth: '402px', paddingLeft: '16px', marginBottom: '16px' }}>
           <PVTextField
             name="name"
             control={control as Control<DataSourceFormData>}
@@ -177,13 +183,20 @@ function DataSourceForm({
                 try {
                   const isUnique = await validator(value);
                   return isUnique || t(`${DATA_SOURCES_PREFIX}.errors.nameExists`);
-                } catch (error) {
+                } catch {
                   return t('common.apiError');
                 }
               },
+              maxLength: {
+                value: MAX_LENGTH_FIELDS.MEDIUM,
+                message: t('common.max_length_field', { value: MAX_LENGTH_FIELDS.MEDIUM }),
+              },
             }}
             muiProps={{
-              InputProps: { className: 'input-style' },
+              InputProps: {
+                className: 'input-style',
+                inputProps: { maxLength: MAX_LENGTH_FIELDS.MEDIUM + 1 },
+              },
             }}
           />
         </Box>
@@ -192,7 +205,16 @@ function DataSourceForm({
         <AccordionSummary expandIcon={<ExpandMoreIcon />}>
           <Typography>{t(`${DATA_SOURCES_PREFIX}.sections.sourceConfiguration`)}</Typography>
         </AccordionSummary>
-        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, paddingLeft: '16px' }}>
+        <Box
+          sx={{
+            display: 'flex',
+            flexWrap: 'wrap',
+            gap: 1,
+            paddingLeft: '16px',
+            paddingRight: '16px',
+            paddingBottom: '16px',
+          }}
+        >
           <Box sx={{ flex: '1 1 48%', maxWidth: '402px' }}>
             <PVSelect
               name="sourceConfiguration.type"
@@ -237,8 +259,15 @@ function DataSourceForm({
         <AccordionSummary expandIcon={<ExpandMoreIcon />}>
           <Typography>{t(`${DATA_SOURCES_PREFIX}.sections.securityConfiguration`)}</Typography>
         </AccordionSummary>
-        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, paddingLeft: '16px' }}>
-          <Box sx={{ flex: '1 1 48%', maxWidth: '402px' }}>
+        <Box
+          sx={{
+            display: 'flex',
+            flexWrap: 'wrap',
+            gap: 1,
+            paddingLeft: '16px',
+          }}
+        >
+          <Box sx={{ flex: '1 1 48%', maxWidth: '402px', marginBottom: '16px' }}>
             <PVSelect
               name="securityConfiguration.type"
               control={control}
@@ -296,7 +325,7 @@ function DataSourceForm({
             </>
           )}
         </Box>
-        <Box sx={{ flex: '1 1 100%', paddingLeft: '16px' }}>
+        <Box sx={{ flex: '1 1 100%', paddingLeft: '16px', paddingRight: '16px' }}>
           <KeyValueArrayField
             name="securityConfiguration.headers"
             control={control as Control<DataSourceFormData>}
@@ -306,8 +335,10 @@ function DataSourceForm({
       </Accordion>
       <FormButtons
         onCancel={onCancel}
+        onSave={handleSubmit(handleFormSubmit)}
         isLoading={actualIsSubmitting}
         isSubmitDisabled={isSubmitDisabled}
+        onValidate={handleValidateBeforeSave}
       />
     </Box>
   );
@@ -331,7 +362,7 @@ export function DataSourceFormAdapter({
   onCancel,
   isLoading,
   onChange,
-}: FormComponentRenderProps<DataSourceFormData>): React.ReactElement {
+}: Readonly<FormComponentRenderProps<DataSourceFormData>>): React.ReactElement {
   return (
     <DataSourceForm
       initialData={initialData}

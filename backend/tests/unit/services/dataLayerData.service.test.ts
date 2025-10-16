@@ -2,11 +2,11 @@ import { beforeEach, describe, expect, it, vi, Mock } from 'vitest';
 import {
   getDataFromDB,
   GetDataFromDBResult,
-  getUrlData,
+  getUrlDataSetup,
   getAPIAuthInfo,
   getDataFromAPI,
   GetDataFromAPIResult,
-  getDataResponse,
+  getCsrfHandshake,
 } from '../../../src/services/dataLayerData.service';
 import { DataLayer } from '../../../src/models/dataLayer.model';
 import { DataSource } from '../../../src/models/dataSource.model';
@@ -18,14 +18,12 @@ import { BaseAuthProvider } from '../../../src/providers/auth-base.provider';
 const mockFetch = vi.fn();
 vi.stubGlobal('fetch', mockFetch);
 
-// Mock BaseAuthProvider
 vi.mock('../../../src/providers/auth-base.provider', () => ({
   BaseAuthProvider: {
     getClientCredentialsToken: vi.fn(),
   },
 }));
 
-// Mock Sequelize models
 vi.mock('../../../src/models/dataLayer.model', () => ({
   DataLayer: {
     findByPk: vi.fn(),
@@ -76,7 +74,7 @@ describe('getDataFromDB', () => {
       include: [
         {
           model: DataSource,
-          as: 'DataSource',
+          as: 'datasource',
           include: [
             {
               model: SourceConfiguration,
@@ -120,7 +118,7 @@ describe('getDataFromDB', () => {
   });
 });
 
-describe('getUrlData', () => {
+describe('getUrlDataSetup', () => {
   it('should return the URL and merge headers when authHeaders are provided', () => {
     const sourceConfig = {
       url: 'http://example.com/api/data',
@@ -128,7 +126,7 @@ describe('getUrlData', () => {
     };
     const authHeaders = { Authorization: 'Bearer token123' };
 
-    const result = getUrlData(sourceConfig, authHeaders);
+    const result = getUrlDataSetup(sourceConfig, authHeaders);
 
     expect(result.url).toBe('http://example.com/api/data');
     expect(result.headers).toEqual({
@@ -143,7 +141,7 @@ describe('getUrlData', () => {
       headers: { 'x-static-header-2': 'static-value-2' },
     };
 
-    const result = getUrlData(sourceConfig);
+    const result = getUrlDataSetup(sourceConfig);
 
     expect(result.url).toBe('http://another-example.com/api/data');
     expect(result.headers).toEqual({ 'x-static-header-2': 'static-value-2' });
@@ -154,7 +152,7 @@ describe('getUrlData', () => {
       url: 'http://no-headers.com/api/data',
     };
 
-    const result = getUrlData(sourceConfig);
+    const result = getUrlDataSetup(sourceConfig);
 
     expect(result.url).toBe('http://no-headers.com/api/data');
     expect(result.headers).toEqual({});
@@ -167,7 +165,7 @@ describe('getUrlData', () => {
     };
     const authHeaders = {};
 
-    const result = getUrlData(sourceConfig, authHeaders);
+    const result = getUrlDataSetup(sourceConfig, authHeaders);
 
     expect(result.url).toBe('http://example.com/api/data');
     expect(result.headers).toEqual({ 'x-static-header': 'static-value' });
@@ -187,7 +185,7 @@ describe('getUrlData', () => {
       'x-new': 'dynamic',
     };
 
-    const result = getUrlData(sourceConfig, authHeaders);
+    const result = getUrlDataSetup(sourceConfig, authHeaders);
 
     expect(result.url).toBe('http://example.com/api/data');
     expect(result.headers).toEqual({
@@ -226,54 +224,45 @@ describe('getAPIAuthInfo', () => {
   });
 
   it('should return provided headers for SecurityType.OTHER', async () => {
-    const result = await getAPIAuthInfo(mockSecurityConfigOther);
+    const result = await getAPIAuthInfo(mockSecurityConfigOther, '');
     expect(result.headers).toEqual({ 'x-api-key': 'test-key' });
     expect(result.errors).toEqual([]);
   });
 
   it('should return empty headers and no errors for SecurityType.OTHER if no headers are provided', async () => {
     const configWithoutHeaders = { security_type_id: SecurityType.OTHER };
-    const result = await getAPIAuthInfo(configWithoutHeaders);
+    const result = await getAPIAuthInfo(configWithoutHeaders, '');
     expect(result.headers).toEqual({});
     expect(result.errors).toEqual([]);
   });
 
-  it('should obtain token for SecurityType.EU_LDT_IDENTITY_MANAGEMENT', async () => {
-    (BaseAuthProvider.getClientCredentialsToken as Mock).mockResolvedValue(
-      'eu-ldt-token'
-    );
+  it('should set Cookie header and Bearer for SecurityType.EU_LDT_IDENTITY_MANAGEMENT', async () => {
+    const now = Date.now();
+    const mockAccessToken = `access_token-${now}`;
+    const mockCookie = `id_token=id_token-${now}; access_token=${mockAccessToken}; refresh_token=refresh_token-${now}`;
+    const result = await getAPIAuthInfo(mockSecurityConfigEuLdt, mockCookie);
 
-    const result = await getAPIAuthInfo(mockSecurityConfigEuLdt);
-
-    expect(BaseAuthProvider.getClientCredentialsToken).toHaveBeenCalledWith(
-      'http://eu-ldt-auth.com',
-      'eu-ldt-client',
-      'eu-ldt-secret'
-    );
-    expect(result.headers).toEqual({ Authorization: 'Bearer eu-ldt-token' });
+    expect(result.headers).toEqual({
+      Cookie: `access_token=${mockAccessToken}`,
+      Authorization: `Bearer ${mockAccessToken}`,
+    });
     expect(result.errors).toEqual([]);
   });
 
-  it('should return error for SecurityType.EU_LDT_IDENTITY_MANAGEMENT if environment variables are missing', async () => {
-    delete process.env.OAUTH2_BASE_URL;
-    const result = await getAPIAuthInfo(mockSecurityConfigEuLdt);
+  it('should not set Cookie header and Bearer for SecurityType.EU_LDT_IDENTITY_MANAGEMENT when missing access_token', async () => {
+    const now = Date.now();
+    const mockCookie = `id_token=id_token-${now};`;
+    const result = await getAPIAuthInfo(mockSecurityConfigEuLdt, mockCookie);
+
     expect(result.headers).toEqual({});
-    expect(result.errors).toContain(
-      'Missing environment variables for EU_LDT_IDENTITY_MANAGEMENT authentication.'
-    );
+    expect(result.errors).toEqual([]);
   });
 
-  it('should return error for SecurityType.EU_LDT_IDENTITY_MANAGEMENT if token retrieval fails', async () => {
-    const errorMessage = 'Auth server unreachable';
-    (BaseAuthProvider.getClientCredentialsToken as Mock).mockRejectedValue(
-      new Error(errorMessage)
-    );
-
-    const result = await getAPIAuthInfo(mockSecurityConfigEuLdt);
-
+  it('should return error for SecurityType.EU_LDT_IDENTITY_MANAGEMENT if cookieHeader is missing', async () => {
+    const result = await getAPIAuthInfo(mockSecurityConfigEuLdt, '');
     expect(result.headers).toEqual({});
     expect(result.errors).toContain(
-      `Failed to obtain token for EU_LDT_IDENTITY_MANAGEMENT: ${errorMessage}`
+      'Missing cookieHeader for EU_LDT_IDENTITY_MANAGEMENT authentication.'
     );
   });
 
@@ -282,7 +271,7 @@ describe('getAPIAuthInfo', () => {
       'external-token'
     );
 
-    const result = await getAPIAuthInfo(mockSecurityConfigExternalOauth2);
+    const result = await getAPIAuthInfo(mockSecurityConfigExternalOauth2, '');
 
     expect(BaseAuthProvider.getClientCredentialsToken).toHaveBeenCalledWith(
       'http://external-oauth.com',
@@ -299,7 +288,7 @@ describe('getAPIAuthInfo', () => {
       client_id: 'external-client',
       client_secret: 'external-secret',
     };
-    const result = await getAPIAuthInfo(configMissingAuthServer);
+    const result = await getAPIAuthInfo(configMissingAuthServer, '');
     expect(result.headers).toEqual({});
     expect(result.errors).toContain(
       'Missing authServer, clientId, or clientSecret for EXTERNAL_OAUTH2 authentication.'
@@ -312,7 +301,7 @@ describe('getAPIAuthInfo', () => {
       new Error(errorMessage)
     );
 
-    const result = await getAPIAuthInfo(mockSecurityConfigExternalOauth2);
+    const result = await getAPIAuthInfo(mockSecurityConfigExternalOauth2, '');
 
     expect(result.headers).toEqual({});
     expect(result.errors).toContain(
@@ -324,7 +313,7 @@ describe('getAPIAuthInfo', () => {
     const unsupportedConfig = {
       security_type_id: 'UNSUPPORTED_TYPE' as SecurityType,
     };
-    const result = await getAPIAuthInfo(unsupportedConfig);
+    const result = await getAPIAuthInfo(unsupportedConfig, '');
     expect(result.headers).toEqual({});
     expect(result.errors).toContain(
       'Unsupported security type: UNSUPPORTED_TYPE'
@@ -337,13 +326,18 @@ describe('getDataFromAPI', () => {
     vi.clearAllMocks();
   });
 
-  it('should successfully fetch data and return parsed JSON', async () => {
-    const mockData = { message: 'Success', data: [{ id: 1 }] };
+  it('should successfully fetch data and return ArrayBuffer and headers', async () => {
+    const mockArrayBuffer = new ArrayBuffer(8);
+    const mockHeaders = new Headers();
+    mockHeaders.append('Content-Type', 'application/json');
+    mockHeaders.append('X-Custom-Header', 'custom-value');
+
     mockFetch.mockResolvedValueOnce({
       ok: true,
       status: 200,
       statusText: 'OK',
-      json: () => Promise.resolve(mockData),
+      arrayBuffer: () => Promise.resolve(mockArrayBuffer),
+      headers: mockHeaders,
     });
 
     const url = 'http://test.com/api/data';
@@ -355,7 +349,11 @@ describe('getDataFromAPI', () => {
       headers,
       signal: expect.any(AbortSignal),
     });
-    expect(result.data).toEqual(mockData);
+    expect(result.body).toEqual(mockArrayBuffer);
+    expect(result.headers).toEqual({
+      'content-type': 'application/json',
+      'x-custom-header': 'custom-value',
+    });
     expect(result.errors).toEqual([]);
   });
 
@@ -367,8 +365,11 @@ describe('getDataFromAPI', () => {
     const headers = {};
     const result: GetDataFromAPIResult = await getDataFromAPI(url, headers);
 
-    expect(result.data).toBeNull();
-    expect(result.errors[0]).toMatch(/Failed to fetch/);
+    expect(result.body).toBeNull();
+    expect(result.headers).toEqual({});
+    expect(result.errors[0]).toBe(
+      'An error occurred during API call to test.com: Failed to fetch'
+    );
   });
 
   it('should return an error for HTTP 404 Not Found', async () => {
@@ -376,14 +377,19 @@ describe('getDataFromAPI', () => {
       ok: false,
       status: 404,
       statusText: 'Not Found',
+      arrayBuffer: () => Promise.resolve(new ArrayBuffer(0)),
+      headers: new Headers(),
     });
 
     const url = 'http://test.com/api/data';
     const headers = {};
     const result: GetDataFromAPIResult = await getDataFromAPI(url, headers);
 
-    expect(result.data).toBeNull();
-    expect(result.errors).toContain('HTTP error! Status: 404 - Not Found');
+    expect(result.body).toBeNull();
+    expect(result.headers).toEqual({});
+    expect(result.errors[0]).toContain(
+      'HTTP error from test.com. Status: 404 - Not Found'
+    );
   });
 
   it('should return an error for HTTP 500 Internal Server Error', async () => {
@@ -391,32 +397,19 @@ describe('getDataFromAPI', () => {
       ok: false,
       status: 500,
       statusText: 'Internal Server Error',
+      arrayBuffer: () => Promise.resolve(new ArrayBuffer(0)),
+      headers: new Headers(),
     });
 
     const url = 'http://test.com/api/data';
     const headers = {};
     const result: GetDataFromAPIResult = await getDataFromAPI(url, headers);
 
-    expect(result.data).toBeNull();
-    expect(result.errors).toContain(
-      'HTTP error! Status: 500 - Internal Server Error'
+    expect(result.body).toBeNull();
+    expect(result.headers).toEqual({});
+    expect(result.errors[0]).toContain(
+      'HTTP error from test.com. Status: 500 - Internal Server Error'
     );
-  });
-
-  it('should return an error for malformed JSON response', async () => {
-    mockFetch.mockResolvedValueOnce({
-      ok: true,
-      status: 200,
-      statusText: 'OK',
-      json: () => Promise.reject(new Error('invalid json')),
-    });
-
-    const url = 'http://test.com/api/data';
-    const headers = {};
-    const result: GetDataFromAPIResult = await getDataFromAPI(url, headers);
-
-    expect(result.data).toBeNull();
-    expect(result.errors).toContain('Malformed JSON response: invalid json');
   });
 
   it('should handle request timeout', async () => {
@@ -451,139 +444,150 @@ describe('getDataFromAPI', () => {
       timeout
     );
 
-    expect(result.data).toBeNull();
-    expect(result.errors[0]).toMatch(
-      `Request timed out after ${timeout / 1000} seconds`
+    expect(result.body).toBeNull();
+    expect(result.headers).toEqual({});
+    expect(result.errors[0]).toContain(
+      `Request to test.com timed out after ${timeout / 1000} seconds`
     );
-  }, 6000); // Increase timeout for this specific test to 6 seconds
+  }, 6000);
 });
 
-describe('getDataResponse', () => {
-  it('should correctly parse a valid GeoJSON FeatureCollection', () => {
-    const geoJsonInput = {
-      type: 'FeatureCollection',
-      features: [
-        {
-          type: 'Feature',
-          properties: { name: 'Feature A', value: 10 },
-          geometry: { type: 'Point', coordinates: [10, 20] },
-          id: 'feature-a-id',
-        },
-        {
-          type: 'Feature',
-          properties: { name: 'Feature B', category: 'test' },
-          geometry: { type: 'Point', coordinates: [30, 40] },
-          id: 'feature-b-id',
-        },
-      ],
-    };
+describe('getCsrfHandshake', () => {
+  const mockUcsUrl =
+    'https://test.com/api/v1/experiment-executions/874e725b-236e-4159-888c-c7b41f68ed53';
+  const expectUcsCsrfUrl = 'https://test.com/api/v1/csrf-token';
+  const mockAccessToken = `mockAccessToken123${Date.now()}`;
+  const mockCookieHeader = `some_cookie=some_value; access_token=${mockAccessToken}; another_cookie=another_value`;
 
-    const result = getDataResponse(geoJsonInput);
+  let mockGetDataFromAPI: Mock;
 
-    expect(result.data).toEqual(geoJsonInput);
-    expect(result.features).toEqual(['Feature A', 'Feature B']);
-    expect(result.errors).toEqual([]);
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mockGetDataFromAPI = vi.fn();
   });
 
-  it('should handle GeoJSON features with missing properties gracefully', () => {
-    const geoJsonInput = {
-      type: 'FeatureCollection',
-      features: [
-        {
-          type: 'Feature',
-          properties: { name: 'Feature C' },
-          geometry: { type: 'Point', coordinates: [10, 20] },
-        },
-        {
-          type: 'Feature',
-          geometry: { type: 'Point', coordinates: [30, 40] },
-          id: 'feature-d-id',
-        }, // Missing properties
-        { type: 'Feature', properties: null, geometry: {} }, // Malformed properties
-      ],
-    };
+  it('should successfully return a CSRF token when access_token is present and API call succeeds', async () => {
+    const mockCsrfToken = 'mockCsrfToken456';
+    mockGetDataFromAPI.mockResolvedValueOnce({
+      body: new TextEncoder().encode(
+        JSON.stringify({ csrfToken: mockCsrfToken })
+      ).buffer,
+      headers: { 'set-cookie': 'mockUcsCookie123' },
+      errors: [],
+    });
 
-    const result = getDataResponse(geoJsonInput);
+    const { csrfToken, errors } = await getCsrfHandshake(
+      mockUcsUrl,
+      mockGetDataFromAPI,
+      mockCookieHeader
+    );
 
-    expect(result.data).toEqual(geoJsonInput);
-    expect(result.features).toEqual(['Feature C', 'feature-d-id']);
-    expect(result.errors).toEqual([
-      'Malformed GeoJSON feature (missing or invalid properties) at index 1.',
-      'Malformed GeoJSON feature (missing or invalid properties) at index 2.',
-      'Could not extract name from GeoJSON feature at index 2.',
-    ]);
+    expect(mockGetDataFromAPI).toHaveBeenCalledWith(expectUcsCsrfUrl, {
+      Authorization: `Bearer ${mockAccessToken}`,
+    });
+    expect(csrfToken).toBe(mockCsrfToken);
+    expect(errors).toEqual([]);
   });
 
-  it('should correctly parse a valid JSON array of objects (non-GeoJSON)', () => {
-    const jsonArrayInput = [
-      { id: 1, name: 'Item 1' },
-      { id: 2, description: 'Description 2' },
-    ];
+  it('should return an error if access_token is missing from cookieHeader', async () => {
+    const cookieWithoutAccessToken = 'other_cookie=value';
+    const { csrfToken, errors } = await getCsrfHandshake(
+      mockUcsUrl,
+      mockGetDataFromAPI,
+      cookieWithoutAccessToken
+    );
 
-    const result = getDataResponse(jsonArrayInput);
-
-    expect(result.data).toEqual(jsonArrayInput);
-    expect(result.features).toEqual([]);
-    expect(result.errors).toEqual([]);
+    expect(mockGetDataFromAPI).not.toHaveBeenCalled();
+    expect(csrfToken).toBeNull();
+    expect(errors).toContain(
+      'Missing access_token in cookieHeader for CSRF handshake.'
+    );
   });
 
-  it('should return empty arrays and an error for unrecognized input format (string)', () => {
-    const stringInput = 'this is a string';
-    const result = getDataResponse(stringInput);
-    expect(result.data).toEqual([]);
-    expect(result.features).toEqual([]);
-    expect(result.errors).toEqual(['Unrecognized or invalid input format.']);
+  it('should return an error if getDataFromAPIImpl returns errors', async () => {
+    const apiErrors = ['API call failed'];
+    mockGetDataFromAPI.mockResolvedValueOnce({
+      body: null,
+      headers: {},
+      errors: apiErrors,
+    });
+
+    const { csrfToken, errors } = await getCsrfHandshake(
+      mockUcsUrl,
+      mockGetDataFromAPI,
+      mockCookieHeader
+    );
+
+    expect(mockGetDataFromAPI).toHaveBeenCalledWith(expectUcsCsrfUrl, {
+      Authorization: `Bearer ${mockAccessToken}`,
+    });
+    expect(csrfToken).toBeNull();
+    expect(errors).toEqual(apiErrors);
   });
 
-  it('should return empty arrays and an error for unrecognized input format (number)', () => {
-    const numberInput = 12345;
-    const result = getDataResponse(numberInput);
-    expect(result.data).toEqual([]);
-    expect(result.features).toEqual([]);
-    expect(result.errors).toEqual(['Unrecognized or invalid input format.']);
+  it('should return an error if CSRF token is not found in the API response body', async () => {
+    mockGetDataFromAPI.mockResolvedValueOnce({
+      body: new TextEncoder().encode(
+        JSON.stringify({ someOtherField: 'value' })
+      ).buffer,
+      headers: {},
+      errors: [],
+    });
+
+    const { csrfToken, errors } = await getCsrfHandshake(
+      mockUcsUrl,
+      mockGetDataFromAPI,
+      mockCookieHeader
+    );
+
+    expect(mockGetDataFromAPI).toHaveBeenCalledWith(expectUcsCsrfUrl, {
+      Authorization: `Bearer ${mockAccessToken}`,
+    });
+    expect(csrfToken).toBeNull();
+    expect(errors).toContain(
+      'Failed to extract CSRF token from handshake response.'
+    );
   });
 
-  it('should return empty arrays and an error for unrecognized input format (malformed JSON object)', () => {
-    const malformedObjectInput = {
-      key: 'value',
-      anotherKey: 123,
-      // Missing 'type' and 'features' for GeoJSON, not an array of objects
-    };
-    const result = getDataResponse(malformedObjectInput);
-    expect(result.data).toEqual([]);
-    expect(result.features).toEqual([]);
-    expect(result.errors).toEqual(['Unrecognized or invalid input format.']);
+  it('should return an error if the API response body is not valid JSON', async () => {
+    mockGetDataFromAPI.mockResolvedValueOnce({
+      body: new TextEncoder().encode('invalid json').buffer,
+      headers: {},
+      errors: [],
+    });
+
+    const { csrfToken, errors } = await getCsrfHandshake(
+      mockUcsUrl,
+      mockGetDataFromAPI,
+      mockCookieHeader
+    );
+
+    expect(mockGetDataFromAPI).toHaveBeenCalledWith(expectUcsCsrfUrl, {
+      Authorization: `Bearer ${mockAccessToken}`,
+    });
+    expect(csrfToken).toBeNull();
+    expect(errors.length).toBe(1);
+    expect(errors[0]).toContain(
+      'An unexpected error occurred during CSRF handshake: SyntaxError: Unexpected token'
+    );
   });
 
-  it('should return empty arrays for null input', () => {
-    const nullInput = null;
-    const result = getDataResponse(nullInput);
-    expect(result.data).toEqual([]);
-    expect(result.features).toEqual([]);
-    expect(result.errors).toEqual([]);
-  });
+  it('should return an error for unexpected exceptions during the handshake process', async () => {
+    const unexpectedError = new Error('Something went wrong');
+    mockGetDataFromAPI.mockRejectedValueOnce(unexpectedError);
 
-  it('should return empty arrays for undefined input', () => {
-    const undefinedInput = undefined;
-    const result = getDataResponse(undefinedInput);
-    expect(result.data).toEqual([]);
-    expect(result.features).toEqual([]);
-    expect(result.errors).toEqual([]);
-  });
+    const { csrfToken, errors } = await getCsrfHandshake(
+      mockUcsUrl,
+      mockGetDataFromAPI,
+      mockCookieHeader
+    );
 
-  it('should return empty arrays for an empty GeoJSON FeatureCollection', () => {
-    const emptyGeoJson = { type: 'FeatureCollection', features: [] };
-    const result = getDataResponse(emptyGeoJson);
-    expect(result.data).toEqual(emptyGeoJson);
-    expect(result.features).toEqual([]);
-    expect(result.errors).toEqual([]);
-  });
-
-  it('should return empty arrays for an empty JSON array', () => {
-    const emptyJsonArray: any[] = [];
-    const result = getDataResponse(emptyJsonArray);
-    expect(result.data).toEqual([]);
-    expect(result.features).toEqual([]);
-    expect(result.errors).toEqual([]);
+    expect(mockGetDataFromAPI).toHaveBeenCalledWith(expectUcsCsrfUrl, {
+      Authorization: `Bearer ${mockAccessToken}`,
+    });
+    expect(csrfToken).toBeNull();
+    expect(errors).toContain(
+      `An unexpected error occurred during CSRF handshake: ${String(unexpectedError)}`
+    );
   });
 });

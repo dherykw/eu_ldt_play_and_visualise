@@ -1,14 +1,8 @@
 import { InitOptions } from 'i18next';
-import {
-  SUPPORTED_LANGUAGES,
-  DEFAULT_LANGUAGE,
-  LANGUAGE_FALLBACKS,
-  DETECTION_OPTIONS,
-} from './constants';
+import { DETECTION_OPTIONS, LANGUAGE_FALLBACKS, SUPPORTED_LANGUAGES } from './constants';
 
 const i18nConfig: InitOptions = {
   supportedLngs: SUPPORTED_LANGUAGES,
-  lng: DEFAULT_LANGUAGE,
   load: 'currentOnly',
   fallbackLng: LANGUAGE_FALLBACKS,
   debug: process.env.NODE_ENV === 'development',
@@ -16,9 +10,13 @@ const i18nConfig: InitOptions = {
     escapeValue: false,
   },
   backend: {
-    loadPath: './assets/locales/{{lng}}.json',
+    loadPath: `${import.meta.env.BASE_URL}assets/locales/{{lng}}.json`,
+    requestOptions: { Cache: 'no-cache' },
   },
-  detection: DETECTION_OPTIONS,
+  detection: {
+    ...DETECTION_OPTIONS,
+    lookupCookie: 'i18next',
+  },
 };
 
 export default i18nConfig;

@@ -1,17 +1,17 @@
+import FilterListIcon from '@mui/icons-material/FilterList';
+import { Box, IconButton, InputAdornment, TextField } from '@mui/material';
+import { SxProps, Theme } from '@mui/material/styles';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { TextField, InputAdornment, IconButton, Box } from '@mui/material';
-import SearchIcon from '@mui/icons-material/Search';
-import { SxProps, Theme } from '@mui/material/styles';
 
 interface SearchFilterFieldProps {
-  value: string | undefined;
-  onChange: (value: string) => void;
-  placeholder?: string;
-  width?: SxProps<Theme>;
+  readonly value: string | undefined;
+  readonly onChange: (value: string) => void;
+  readonly placeholder?: string;
+  readonly width?: SxProps<Theme>;
 }
 
-const defaultWidthValue: SxProps<Theme> = { xs: '100%', sm: 300, md: 350 };
+const defaultWidthValue: SxProps<Theme> = { xs: '100%', sm: '300px', md: '350px' };
 
 function SearchFilterField(props: SearchFilterFieldProps) {
   const { t } = useTranslation();
@@ -25,7 +25,7 @@ function SearchFilterField(props: SearchFilterFieldProps) {
     <Box sx={width} data-testid="search-filter-field">
       <TextField
         data-testid="search-filter-input"
-        placeholder={placeholder || t('common.search')}
+        placeholder={placeholder ?? t('common.search')}
         variant="filled"
         fullWidth
         value={value ?? ''}
@@ -39,14 +39,16 @@ function SearchFilterField(props: SearchFilterFieldProps) {
               '& .MuiInputBase-input': {
                 paddingTop: theme.spacing(2), // Ej: 16px
                 paddingBottom: theme.spacing(2), // Ej: 16px
-                paddingLeft: theme.spacing(1.5), // Ej: 12px
+                paddingLeft: theme.spacing(2.5), // Ej: 12px
                 paddingRight: theme.spacing(1.5),
               },
+              backgroundColor: '#F0F2F5',
+              width: '360px',
             }),
             endAdornment: (
               <InputAdornment position="end">
-                <IconButton edge="end" aria-label="filter icon">
-                  <SearchIcon color="action" />
+                <IconButton aria-label="filter icon">
+                  <FilterListIcon color="action" />
                 </IconButton>
               </InputAdornment>
             ),

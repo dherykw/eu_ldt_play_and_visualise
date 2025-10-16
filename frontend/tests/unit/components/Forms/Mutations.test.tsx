@@ -24,7 +24,7 @@ function MockFormComponent({
       <span>{formTitle}</span>
       <input
         data-testid="name-input"
-        value={initialData?.name || ''}
+        value={initialData?.name ?? ''}
         onChange={(e) => onChange?.({ name: e.target.value })}
       />
       <button

@@ -1,9 +1,9 @@
+import { Alert, Box, Typography } from '@mui/material';
 import React, { ReactElement } from 'react';
-import { Box, Typography, Alert } from '@mui/material';
-import PageHeader from '../components/Pages/PageHeader';
-import type { ActionButtonProps } from '../components/Pages/PageHeader';
-import EmptyState from '../components/Pages/NoRecords';
 import PVConfirmDelete from '../components/Forms/PVConfirmDelete';
+import EmptyState from '../components/Pages/NoRecords';
+import type { ActionButtonProps } from '../components/Pages/PageHeader';
+import PageHeader from '../components/Pages/PageHeader';
 import PVSnackbar, { PVSnackbarProps } from '../components/PVSnackbar/PVSnackbar';
 import { IFilter } from '../config/interfaces';
 
@@ -13,11 +13,14 @@ export interface FiltersProps {
   onFiltersChange: (filters: IFilter[]) => void;
   currentFilters: IFilter[];
 }
+export interface ListActions<TModel> {
+  [key: string]: ((record: TModel) => void) | undefined;
+}
+
 export interface ListProps<TModel> {
   data: TModel[];
-  onEdit: (record: TModel) => void;
-  onRemove: (record: TModel) => void;
   checkboxSelection: boolean;
+  actions: ListActions<TModel>;
 }
 export interface MutationsProps<TModel, TFormData> {
   recordToManage: TModel | null;
@@ -29,13 +32,13 @@ export interface MutationsProps<TModel, TFormData> {
 }
 
 export interface CrudViewProps<TModel, TFormData> {
-  components: {
+  readonly components: {
     Filters: React.ComponentType<FiltersProps>;
     List: React.ComponentType<ListProps<TModel>>;
     Mutations: React.ComponentType<MutationsProps<TModel, TFormData>>;
     kanbanViewComponent?: React.ComponentType<ListProps<TModel>>;
   };
-  uiFlags: {
+  readonly uiFlags: {
     showList: boolean;
     showFilters: boolean;
     showEmpty: boolean;
@@ -44,34 +47,34 @@ export interface CrudViewProps<TModel, TFormData> {
     showLoadError: boolean;
     showKanbanView: boolean;
   };
-  pageTitle: string;
-  pageActions: ActionButtonProps[];
-  activeSnackbars: (PVSnackbarProps & { id: string })[];
-  listHookError: ApiError | null;
-  items: TModel[];
-  currentRecord: TModel | null;
-  currentFilters: IFilter[];
-  isMutating: boolean;
-  handlers: {
+  readonly pageTitle: string;
+  readonly pageActions: ActionButtonProps[];
+  readonly activeSnackbars: (PVSnackbarProps & { id: string })[];
+  readonly listHookError: ApiError | null;
+  readonly items: TModel[];
+  readonly currentRecord: TModel | null;
+  readonly currentFilters: IFilter[];
+  readonly isMutating: boolean;
+  readonly handlers: {
     onToggleFilters: () => void;
     onFiltersChange: (filters: IFilter[]) => void;
     onNew: () => void;
-    onEdit: (record: TModel) => void;
-    onRemove: (record: TModel) => void;
     onSave: (formData: TFormData) => void;
     onFormChange: (formData: TFormData) => void;
     onClosePanel: () => void;
     onConfirmRemove: () => void;
     onCancelRemove: () => void;
     onToggleView?: () => void;
+    listActions: ListActions<TModel>;
   };
-  text: {
+  readonly text: {
     domain: string;
     deleteTitle: string;
     deleteBody: string;
   };
-  t: (key: string) => string;
-  activeView: 'list' | 'kanban';
+  readonly t: (key: string) => string;
+  readonly activeView: 'list' | 'kanban';
+  readonly showPageHeader?: boolean;
 }
 
 function CrudView<TModel, TFormData>({
@@ -89,6 +92,7 @@ function CrudView<TModel, TFormData>({
   text,
   t,
   activeView,
+  showPageHeader,
 }: CrudViewProps<TModel, TFormData>): ReactElement {
   const { Filters, List, Mutations } = components;
   const showList = uiFlags.showList || uiFlags.showKanbanView;
@@ -96,17 +100,27 @@ function CrudView<TModel, TFormData>({
   return (
     <Box data-testid={`${text.domain}-container`}>
       <article className="main-page-article" data-testid="main-page-article">
-        <PageHeader
-          title={pageTitle}
-          onToggleFilters={handlers.onToggleFilters}
-          showFilterIcon={components.Filters && components.Filters !== undefined && showList}
-          actions={pageActions}
-          onToggleView={
-            uiFlags.showList || uiFlags.showKanbanView ? handlers.onToggleView : undefined
-          }
-          currentView={activeView}
-          data-testid={`${text.domain}-page-header`}
-        />
+        {!showPageHeader && (
+          <PageHeader
+            title={pageTitle}
+            onToggleFilters={handlers.onToggleFilters}
+            showFilterIcon={components.Filters && components.Filters !== undefined && showList}
+            actions={pageActions}
+            onToggleView={
+              uiFlags.showList || uiFlags.showKanbanView ? handlers.onToggleView : undefined
+            }
+            currentView={activeView}
+            data-testid={`${text.domain}-page-header`}
+            sx={{
+              position: 'sticky',
+              top: 0,
+              background: '#fff',
+              zIndex: 10,
+              padding: '24px 24px 16px 24px',
+              margin: '0 -24px',
+            }}
+          />
+        )}
         {activeSnackbars.map((snackbar) => (
           <PVSnackbar key={snackbar.id} severity={snackbar.severity} message={snackbar.message} />
         ))}
@@ -135,20 +149,12 @@ function CrudView<TModel, TFormData>({
           />
         )}
 
-        {uiFlags.showList && (
-          <List
-            data={items}
-            onEdit={handlers.onEdit}
-            onRemove={handlers.onRemove}
-            checkboxSelection
-          />
-        )}
+        {uiFlags.showList && <List data={items} checkboxSelection actions={handlers.listActions} />}
         {!uiFlags.showList && uiFlags.showKanbanView && components.kanbanViewComponent && (
           <components.kanbanViewComponent
             data={items}
-            onEdit={handlers.onEdit}
-            onRemove={handlers.onRemove}
             checkboxSelection
+            actions={handlers.listActions}
           />
         )}
 
@@ -177,5 +183,9 @@ function CrudView<TModel, TFormData>({
     </Box>
   );
 }
+
+CrudView.defaultProps = {
+  showPageHeader: true,
+};
 
 export default CrudView;

@@ -1,7 +1,7 @@
 import {expect} from "@playwright/test";
 import {LoginPage} from "./pageObject/login.page";
 import {Given, When, Then, Before} from "../support/hooks";
-import {blockResponses, mockPolicy, serverIsUnreachable} from "../support/commonFunctions";
+import {blockResponses, mockPolicy} from "../support/commonFunctions";
 import {checkAccessibility} from "../support/checkAccessibility";
 import {returnGeneratedToken} from "../support/generateToken";
 
@@ -15,7 +15,7 @@ Before(async ({page}) => {
 Given(/I (try to |)open home page/, async ({page}) => {
     await page.goto(homePageUrl);
     await page.waitForLoadState("networkidle");
-    if (await page.getByRole('button', { name: 'Continue' }).isVisible()) {
+    if (await page.getByRole('button', {name: 'Continue'}).isVisible()) {
         await page.getByRole("button", {name: "Continue"}).click()
     }
 });
@@ -51,10 +51,6 @@ Then("I should see login error message {string}", async ({}, message: string) =>
     await loginPage.errorMessageDisplayed(message);
 });
 
-Given("the authentication server is unreachable", async ({page}) => {
-    await serverIsUnreachable(page);
-});
-
 Given("the redirection is unreachable", async ({page}) => {
     await blockResponses(page, /api\/auth\/login-url/);
 });
@@ -72,15 +68,19 @@ When("I confirm logout", async ({}) => {
 });
 
 Then("I am logged out", async ({}) => {
-    await loginPage.loginPageDisplayed();
+    await loginPage.verifyUserIsLoggedIn(false);
 });
 
-Given("I am logged in( as admin)( as technician)", async ({page, $step}) => {
+Given("I am logged in( as admin)( as technician)( as no access user)", async ({page, $step}) => {
     await mockPolicy(page)
     let userName = "tool1_user"
     if ($step.title.includes('admin')) userName = "tool1_admin"
     if ($step.title.includes('technician')) userName = "tool1_technician"
-    const userPassword = process.env[userName.toUpperCase()] || "InvalidPassword";
+    let userPassword = process.env[userName.toUpperCase()] || "InvalidPassword";
+    if ($step.title.includes('as no access user')) {
+        userName = "tool1_noaccess@noaccess.com"
+        userPassword = process.env.TOOL1_NOACCESS || ''
+    }
     const tokens = await returnGeneratedToken(userName, userPassword)
     await page.context().addCookies([
         {
@@ -109,8 +109,13 @@ Then('I should( not) see Tool menu button', async ({$step}) => {
     await loginPage.checkToolsButtonVisibility(!$step.title.includes(' not'))
 });
 
-Then('I open Tool menu', async ({}) => {
+Then('I open Tool menu', async ({$tags, page}) => {
     await loginPage.toolsButtonLocator.click()
+    if ($tags.includes("@axe")) {
+        const violations = await checkAccessibility(page);
+        expect.soft(violations)
+            .toHaveLength(0);
+    }
 });
 
 When(/^I select "([^"]*)" tool$/, async ({page}, toolName: string) => {

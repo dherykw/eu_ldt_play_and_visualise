@@ -1,15 +1,15 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import MapsMutations from '../../../../src/pages/Maps/MapsMutations';
-import Mutations from '../../../../src/components/Forms/Mutations';
+import MapsFormManager from '../../../../src/pages/Maps/MapsForms/MapsFormManager';
 import { MapsFormAdapter } from '../../../../src/pages/Maps/MapsForms/MapsForm';
 import { MapsModel } from '../../../../src/models/maps.model';
 
-jest.mock('../../../../src/components/Forms/Mutations', () => ({
+jest.mock('../../../../src/pages/Maps/MapsForms/MapsFormManager', () => ({
   __esModule: true,
   default: jest.fn(
     ({ FormComponent, initialData, onSubmit, isLoading, isOpen, onRequestClose, onChange }) => (
-      <div data-testid="mock-mutations">
+      <div data-testid="mock-maps-form-manager">
         {FormComponent && <FormComponent />}
         <div data-testid="initial-data">{JSON.stringify(initialData)}</div>
         <button
@@ -27,7 +27,7 @@ jest.mock('../../../../src/components/Forms/Mutations', () => ({
         <button
           data-testid="change-button"
           type="button"
-          onClick={() => onChange && onChange({ id: '1', name: 'Changed Map' })}
+          onClick={() => onChange({ id: '1', name: 'Changed Map' })}
         >
           Change
         </button>
@@ -45,7 +45,7 @@ describe('MapsMutations Component', () => {
     jest.clearAllMocks();
   });
 
-  it('renders the Mutations component with correct props', () => {
+  it('renders the MapsFormManager component with correct props', () => {
     const mockOnFormSubmit = jest.fn();
     const mockOnClosePanel = jest.fn();
     const mockOnFormChange = jest.fn();
@@ -58,6 +58,7 @@ describe('MapsMutations Component', () => {
       map_image: 'b64image',
       layers: [],
       plots: [],
+      municipalities: [],
     };
 
     render(
@@ -71,8 +72,9 @@ describe('MapsMutations Component', () => {
       />,
     );
 
-    expect(Mutations).toHaveBeenCalledTimes(1);
-    const mutationsProps = (Mutations as jest.MockedFunction<typeof Mutations>).mock.calls[0][0];
+    expect(MapsFormManager).toHaveBeenCalledTimes(1);
+    const mutationsProps = (MapsFormManager as jest.MockedFunction<typeof MapsFormManager>).mock
+      .calls[0][0];
 
     expect(mutationsProps.FormComponent).toBe(MapsFormAdapter);
     expect(mutationsProps.initialData).toEqual(mockRecord);
@@ -83,7 +85,7 @@ describe('MapsMutations Component', () => {
     expect(typeof mutationsProps.onSubmit).toBe('function');
   });
 
-  it('applies default props when optional props are not provided', () => {
+  it('applies default props to MapsFormManager when optional props are not provided', () => {
     const mockOnFormSubmit = jest.fn();
     const mockOnClosePanel = jest.fn();
 
@@ -95,15 +97,15 @@ describe('MapsMutations Component', () => {
       />,
     );
 
-    const mutationsProps = (Mutations as jest.MockedFunction<typeof Mutations>).mock.calls[0][0];
+    const mutationsProps = (MapsFormManager as jest.MockedFunction<typeof MapsFormManager>).mock
+      .calls[0][0];
 
     expect(mutationsProps.initialData).toBeUndefined();
     expect(mutationsProps.isLoading).toBe(false);
     expect(typeof mutationsProps.onChange).toBe('function');
   });
 
-  it('calls onFormSubmit when the Mutations component triggers onSubmit', async () => {
-    const user = userEvent.setup();
+  it('calls onFormSubmit when the MapsFormManager component triggers onSubmit', async () => {
     const mockOnFormSubmit = jest.fn();
     const mockOnClosePanel = jest.fn();
 
@@ -112,13 +114,13 @@ describe('MapsMutations Component', () => {
     );
 
     const submitButton = screen.getByTestId('submit-button');
-    await user.click(submitButton);
+    await userEvent.click(submitButton);
 
     expect(mockOnFormSubmit).toHaveBeenCalledTimes(1);
     expect(mockOnFormSubmit).toHaveBeenCalledWith({ id: '1', name: 'Test Map' });
   });
 
-  it('calls onClosePanel when the Mutations component triggers onRequestClose', async () => {
+  it('calls onClosePanel when the MapsFormManager component triggers onRequestClose', async () => {
     const user = userEvent.setup();
     const mockOnFormSubmit = jest.fn();
     const mockOnClosePanel = jest.fn();
@@ -133,7 +135,7 @@ describe('MapsMutations Component', () => {
     expect(mockOnClosePanel).toHaveBeenCalledTimes(1);
   });
 
-  it('calls onFormChange when the Mutations component triggers onChange', async () => {
+  it('calls onFormChange when the MapsFormManager component triggers onChange', async () => {
     const mockOnFormSubmit = jest.fn();
     const mockOnClosePanel = jest.fn();
     const mockOnFormChange = jest.fn();
@@ -147,7 +149,8 @@ describe('MapsMutations Component', () => {
       />,
     );
 
-    const mutationsProps = (Mutations as jest.MockedFunction<typeof Mutations>).mock.calls[0][0];
+    const mutationsProps = (MapsFormManager as jest.MockedFunction<typeof MapsFormManager>).mock
+      .calls[0][0];
     mutationsProps.onChange?.({ id: '1', name: 'Changed Map' });
 
     expect(mockOnFormChange).toHaveBeenCalledTimes(1);
@@ -168,7 +171,7 @@ describe('MapsMutations Component', () => {
     );
 
     await user.click(screen.getByTestId('change-button'));
-    expect(Mutations).toHaveBeenCalledWith(
+    expect(MapsFormManager).toHaveBeenCalledWith(
       expect.objectContaining({
         onChange: expect.any(Function),
       }),

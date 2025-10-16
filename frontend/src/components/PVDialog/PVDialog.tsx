@@ -1,30 +1,30 @@
 import {
+  Box,
   Dialog,
   DialogActions,
   DialogContent,
   DialogContentText,
   DialogTitle,
-  Box,
 } from '@mui/material';
-import Button from '@mui/material/Button';
 import { ReactNode } from 'react';
+import PVButton, { PVButtonProps } from '../PVButton/PVButton';
 import './PVDialog.scss';
 
 export interface ButtonConfig {
   text: string;
   onClick: () => void;
-  variant?: 'text' | 'outlined' | 'contained';
+  variants: PVButtonProps['variants'];
   autoFocus?: boolean;
 }
 
 interface Props {
-  open: boolean;
-  title: string;
-  content: ReactNode;
-  buttons: ButtonConfig[];
-  width?: string | number;
-  height?: string | number;
-  dialogIcon?: ReactNode;
+  readonly open: boolean;
+  readonly title: string;
+  readonly content: ReactNode;
+  readonly buttons: ButtonConfig[];
+  readonly width?: string | number;
+  readonly height?: string | number;
+  readonly dialogIcon?: ReactNode;
 }
 
 const PVDialog = function pvDialog({
@@ -51,7 +51,7 @@ const PVDialog = function pvDialog({
     >
       <DialogTitle id="responsive-dialog-title">
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-          {dialogIcon && dialogIcon}
+          {dialogIcon}
           {title}
         </Box>
       </DialogTitle>
@@ -60,16 +60,14 @@ const PVDialog = function pvDialog({
       </DialogContent>
       <DialogActions>
         {allButtons.map((button) => (
-          <Button
+          <PVButton
             key={button.text}
             onClick={button.onClick}
-            variant={
-              (button.variant ? button.variant : 'text') as 'text' | 'outlined' | 'contained'
-            }
-            autoFocus={button.autoFocus}
+            data-testid="no-records-action"
+            variants={button.variants}
           >
             {button.text}
-          </Button>
+          </PVButton>
         ))}
       </DialogActions>
     </Dialog>

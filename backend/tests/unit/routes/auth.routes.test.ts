@@ -1,5 +1,5 @@
 import Fastify from 'fastify';
-import { beforeEach, describe, expect, test, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { authProvider } from '../../../src/providers/provider-resolver';
 import { authRoutes } from '../../../src/routes/auth.routes';
 import { Roles } from '../../../src/types/roles.enum';
@@ -44,6 +44,12 @@ describe('authRoutes', () => {
     vi.spyOn(authProvider, 'logout').mockResolvedValue(undefined);
 
     vi.stubEnv('FRONTEND_URL', 'http://localhost:3000');
+    vi.stubEnv('COOKIE_DOMAIN', '');
+    vi.stubEnv('ENABLE_INSECURE_COOKIE', undefined);
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
   });
 
   test('GET /getUser returns 200 OK with user info on success', async () => {
@@ -131,13 +137,13 @@ describe('authRoutes', () => {
     expect(response.headers.location).toBe('http://localhost:3000');
     expect(response.headers['set-cookie']).toBeDefined();
     expect(response.headers['set-cookie']).toContain(
-      `id_token=${MOCK_ID_TOKEN}; Path=/; HttpOnly; Secure; SameSite=Lax`
+      `id_token=${MOCK_ID_TOKEN}; Path=/; HttpOnly; Secure; Priority=High; SameSite=Lax`
     );
     expect(response.headers['set-cookie']).toContain(
-      `access_token=${MOCK_ACCESS_TOKEN}; Path=/; HttpOnly; Secure; SameSite=Lax`
+      `access_token=${MOCK_ACCESS_TOKEN}; Path=/; HttpOnly; Secure; Priority=High; SameSite=Lax`
     );
     expect(response.headers['set-cookie']).toContain(
-      `refresh_token=${MOCK_REFRESH_TOKEN}; Path=/; HttpOnly; Secure; SameSite=Lax`
+      `refresh_token=${MOCK_REFRESH_TOKEN}; Path=/; HttpOnly; Secure; Priority=High; SameSite=Lax`
     );
     expect(authProvider.exchangeCodeForTokens).toHaveBeenCalledWith(
       'mock_code'
@@ -154,9 +160,12 @@ describe('authRoutes', () => {
     expect(response.json()).toEqual({ error: 'Bad Request' });
   });
 
-  test('GET /auth/callback redirects to /500 on authProvider.exchangeCodeForTokens error', async () => {
+  test('GET /auth/callback redirects to /auth/login-url on authProvider.exchangeCodeForTokens error', async () => {
     vi.spyOn(authProvider, 'exchangeCodeForTokens').mockRejectedValue(
       new Error('Exchange error')
+    );
+    vi.mocked(authProvider.getLoginUrl).mockResolvedValue(
+      'http://localhost:3000/api/auth/login-url'
     );
 
     const response = await server.inject({
@@ -165,7 +174,9 @@ describe('authRoutes', () => {
     });
 
     expect(response.statusCode).toBe(302);
-    expect(response.headers.location).toBe('http://localhost:3000/500');
+    expect(response.headers.location).toBe(
+      'http://localhost:3000/api/auth/login-url'
+    );
   });
 
   test('GET /auth/callback redirects to /403 when user has insufficient permissions', async () => {
@@ -232,13 +243,13 @@ describe('authRoutes', () => {
     expect(response.json()).toEqual({ message: 'Token refreshed' });
     expect(response.headers['set-cookie']).toBeDefined();
     expect(response.headers['set-cookie']).toContain(
-      `access_token=${NEW_MOCK_ACCESS_TOKEN}; Path=/; HttpOnly; Secure; SameSite=Lax`
+      `access_token=${NEW_MOCK_ACCESS_TOKEN}; Path=/; HttpOnly; Secure; Priority=High; SameSite=Lax`
     );
     expect(response.headers['set-cookie']).toContain(
-      `refresh_token=${NEW_MOCK_REFRESH_TOKEN}; Path=/; HttpOnly; Secure; SameSite=Lax`
+      `refresh_token=${NEW_MOCK_REFRESH_TOKEN}; Path=/; HttpOnly; Secure; Priority=High; SameSite=Lax`
     );
     expect(response.headers['set-cookie']).toContain(
-      `id_token=${NEW_MOCK_ID_TOKEN}; Path=/; HttpOnly; Secure; SameSite=Lax`
+      `id_token=${NEW_MOCK_ID_TOKEN}; Path=/; HttpOnly; Secure; Priority=High; SameSite=Lax`
     );
     expect(authProvider.refreshToken).toHaveBeenCalledWith('old_refresh_token');
   });
@@ -315,5 +326,79 @@ describe('authRoutes', () => {
       error: 'Internal Server Error',
       detail: 'Logout error',
     });
+  });
+
+  test('GET /auth/callback sets cookies with domain when COOKIE_DOMAIN is set', async () => {
+    vi.stubEnv('COOKIE_DOMAIN', 'test.com');
+
+    const response = await server.inject({
+      method: 'GET',
+      url: '/auth/callback?code=mock_code',
+    });
+
+    expect(response.statusCode).toBe(302);
+    expect(response.headers.location).toBe('http://localhost:3000');
+    expect(response.headers['set-cookie']).toBeDefined();
+    expect(response.headers['set-cookie']).toContain(
+      `id_token=${MOCK_ID_TOKEN}; Domain=test.com; Path=/; HttpOnly; Secure; Priority=High; SameSite=Lax`
+    );
+    expect(response.headers['set-cookie']).toContain(
+      `access_token=${MOCK_ACCESS_TOKEN}; Domain=test.com; Path=/; HttpOnly; Secure; Priority=High; SameSite=Lax`
+    );
+    expect(response.headers['set-cookie']).toContain(
+      `refresh_token=${MOCK_REFRESH_TOKEN}; Domain=test.com; Path=/; HttpOnly; Secure; Priority=High; SameSite=Lax`
+    );
+    expect(authProvider.exchangeCodeForTokens).toHaveBeenCalledWith(
+      'mock_code'
+    );
+  });
+
+  test('GET /auth/callback sets insecure cookies when ENABLE_INSECURE_COOKIE is true', async () => {
+    vi.stubEnv('ENABLE_INSECURE_COOKIE', 'true');
+
+    const response = await server.inject({
+      method: 'GET',
+      url: '/auth/callback?code=mock_code',
+    });
+
+    expect(response.statusCode).toBe(302);
+    expect(response.headers.location).toBe('http://localhost:3000');
+    expect(response.headers['set-cookie']).toBeDefined();
+    expect(response.headers['set-cookie']).toContain(
+      `id_token=${MOCK_ID_TOKEN}; Path=/; HttpOnly; Priority=High; SameSite=Lax`
+    );
+    expect(response.headers['set-cookie']).toContain(
+      `access_token=${MOCK_ACCESS_TOKEN}; Path=/; HttpOnly; Priority=High; SameSite=Lax`
+    );
+    expect(response.headers['set-cookie']).toContain(
+      `refresh_token=${MOCK_REFRESH_TOKEN}; Path=/; HttpOnly; Priority=High; SameSite=Lax`
+    );
+    expect(authProvider.exchangeCodeForTokens).toHaveBeenCalledWith(
+      'mock_code'
+    );
+  });
+
+  test('POST /auth/refresh-token sets insecure cookies when ENABLE_INSECURE_COOKIE is true', async () => {
+    vi.stubEnv('ENABLE_INSECURE_COOKIE', 'true');
+
+    const response = await server.inject({
+      method: 'POST',
+      url: '/auth/refresh-token',
+      cookies: { refresh_token: 'old_refresh_token' },
+    });
+
+    expect(response.statusCode).toBe(200);
+    expect(response.json()).toEqual({ message: 'Token refreshed' });
+    expect(response.headers['set-cookie']).toBeDefined();
+    expect(response.headers['set-cookie']).toContain(
+      `access_token=${NEW_MOCK_ACCESS_TOKEN}; Path=/; HttpOnly; Priority=High; SameSite=Lax`
+    );
+    expect(response.headers['set-cookie']).toContain(
+      `refresh_token=${NEW_MOCK_REFRESH_TOKEN}; Path=/; HttpOnly; Priority=High; SameSite=Lax`
+    );
+    expect(response.headers['set-cookie']).toContain(
+      `id_token=${NEW_MOCK_ID_TOKEN}; Path=/; HttpOnly; Priority=High; SameSite=Lax`
+    );
+    expect(authProvider.refreshToken).toHaveBeenCalledWith('old_refresh_token');
   });
 });

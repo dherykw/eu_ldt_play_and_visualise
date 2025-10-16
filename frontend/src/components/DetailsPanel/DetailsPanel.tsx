@@ -1,0 +1,117 @@
+import ClearIcon from '@mui/icons-material/Clear';
+import InfoOutlineIcon from '@mui/icons-material/InfoOutline';
+import { Box, IconButton, Tooltip, Typography, useMediaQuery } from '@mui/material';
+import { GridColDef } from '@mui/x-data-grid';
+import React from 'react';
+import { useTranslation } from 'react-i18next';
+import ViewProperties from '../ViewProperties/ViewProperties';
+
+interface DetailsPanelProps {
+  readonly properties: Record<string, unknown>;
+  readonly onClose: () => void;
+}
+
+function DetailsPanel({ properties, onClose }: DetailsPanelProps): React.ReactElement {
+  const { t } = useTranslation();
+  const TRANSLATION_PREFIX = 'domains.maps';
+  const isMobile = useMediaQuery('(pointer: coarse)');
+
+  const renderWithTooltip = (value: unknown) => {
+    if (value === null || value === undefined) return '';
+
+    let stringValue: string;
+    if (typeof value === 'string' || typeof value === 'number') {
+      stringValue = String(value);
+    } else {
+      stringValue = JSON.stringify(value);
+    }
+
+    return (
+      <Tooltip
+        title={stringValue}
+        disableHoverListener={isMobile}
+        enterTouchDelay={0}
+        leaveTouchDelay={3000}
+      >
+        <Typography
+          noWrap
+          variant="body2"
+          sx={{
+            maxWidth: '100%',
+            textOverflow: 'ellipsis',
+            overflow: 'hidden',
+          }}
+        >
+          {stringValue}
+        </Typography>
+      </Tooltip>
+    );
+  };
+
+  const convertValueToPropertyType = (value: unknown): string | number | null | undefined => {
+    if (value === null || value === undefined) {
+      return value;
+    }
+    if (typeof value === 'string' || typeof value === 'number') {
+      return value;
+    }
+    return JSON.stringify(value);
+  };
+
+  const propertyRows = Object.entries(properties).map(([key, value], index) => ({
+    id: index + 1,
+    property: key,
+    value: convertValueToPropertyType(value),
+  }));
+
+  const propertyColumns: GridColDef[] = [
+    {
+      field: 'property',
+      headerName: t(`${TRANSLATION_PREFIX}.mapDetails.key`),
+      flex: 1,
+      renderCell: (params) => renderWithTooltip(params.value),
+    },
+    {
+      field: 'value',
+      headerName: t(`${TRANSLATION_PREFIX}.mapDetails.value`),
+      flex: 2,
+      renderCell: (params) => renderWithTooltip(params.value),
+    },
+  ];
+
+  return (
+    <Box
+      sx={{
+        width: '300px',
+        backgroundColor: '#f6f8fa',
+        height: 'calc(100% - 8px)',
+        borderRadius: '10px',
+        padding: '16px',
+        marginRight: '8px',
+        marginLeft: '8px',
+        display: 'flex',
+        flexDirection: 'column',
+      }}
+    >
+      <Box sx={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
+          <InfoOutlineIcon />
+          <Typography
+            variant="body1"
+            component="h6"
+            sx={{ fontWeight: 'bold', display: 'flex', alignItems: 'center' }}
+          >
+            {t(`${TRANSLATION_PREFIX}.mapDetails.title`)}
+          </Typography>
+        </Box>
+        <IconButton onClick={onClose}>
+          <ClearIcon />
+        </IconButton>
+      </Box>
+
+      <ViewProperties rows={propertyRows} columns={propertyColumns} />
+    </Box>
+  );
+}
+
+export default DetailsPanel;

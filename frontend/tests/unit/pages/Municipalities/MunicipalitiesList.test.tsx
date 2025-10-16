@@ -1,9 +1,9 @@
-import { render, screen, fireEvent } from '@testing-library/react';
-import EditIcon from '@mui/icons-material/Edit';
-import DeleteIcon from '@mui/icons-material/Delete';
-import MunicipalitiesList from '../../../../src/pages/Municipalities/MunicipalitiesList';
-import { MunicipalitiesModel } from '../../../../src/models/municipalities.model';
+import DeleteOutlinedIcon from '@mui/icons-material/DeleteOutlined';
+import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { PVActionsMenuItem } from '../../../../src/components/PVDataGrid/PVActionsMenu';
+import { MunicipalitiesModel } from '../../../../src/models/municipalities.model';
+import MunicipalitiesList from '../../../../src/pages/Municipalities/MunicipalitiesList';
 
 interface MockBaseModel {
   id: string | number;
@@ -38,14 +38,14 @@ jest.mock('../../../../src/components/PVDataGrid/PVActionsMenu', () => ({
     if (onEdit) {
       actions.push({
         label: t('common.edit'),
-        icon: EditIcon,
+        icon: EditOutlinedIcon,
         onClick: onEdit,
       });
     }
     if (onRemove) {
       actions.push({
         label: t('common.remove'),
-        icon: DeleteIcon,
+        icon: DeleteOutlinedIcon,
         onClick: onRemove,
       });
     }
@@ -76,7 +76,6 @@ describe('MunicipalitiesList', () => {
   ];
 
   const mockOnEdit = jest.fn();
-  const mockOnRemove = jest.fn();
 
   beforeEach(() => {
     jest.clearAllMocks();
@@ -84,15 +83,10 @@ describe('MunicipalitiesList', () => {
 
   it('renders with no data', () => {
     render(
-      <MunicipalitiesList
-        data={[]}
-        onEdit={mockOnEdit}
-        onRemove={mockOnRemove}
-        checkboxSelection={false}
-      />,
+      <MunicipalitiesList data={[]} actions={{ onEdit: mockOnEdit }} checkboxSelection={false} />,
     );
     expect(document.querySelector('.data-grid-table')).toBeInTheDocument();
-    expect(screen.getByText('No rows')).toBeInTheDocument();
+    expect(screen.getByText('common.noRows')).toBeInTheDocument();
     expect(screen.queryByText('Municipality A')).not.toBeInTheDocument();
   });
 
@@ -100,8 +94,7 @@ describe('MunicipalitiesList', () => {
     render(
       <MunicipalitiesList
         data={mockMunicipalities}
-        onEdit={mockOnEdit}
-        onRemove={mockOnRemove}
+        actions={{ onEdit: mockOnEdit }}
         checkboxSelection={false}
       />,
     );
@@ -116,9 +109,6 @@ describe('MunicipalitiesList', () => {
     expect(screen.getByText('Municipality B')).toBeInTheDocument();
     expect(screen.getByText('Region 2')).toBeInTheDocument();
 
-    const visibilityIcons = screen.getAllByLabelText('view');
-    expect(visibilityIcons).toHaveLength(mockMunicipalities.length);
-
     const pvActionsMenus = screen.getAllByTestId('pv-actions-menu');
     expect(pvActionsMenus).toHaveLength(mockMunicipalities.length);
   });
@@ -127,8 +117,7 @@ describe('MunicipalitiesList', () => {
     render(
       <MunicipalitiesList
         data={mockMunicipalities}
-        onEdit={mockOnEdit}
-        onRemove={mockOnRemove}
+        actions={{ onEdit: mockOnEdit }}
         checkboxSelection={false}
       />,
     );
@@ -142,8 +131,7 @@ describe('MunicipalitiesList', () => {
     render(
       <MunicipalitiesList
         data={mockMunicipalities}
-        onEdit={mockOnEdit}
-        onRemove={mockOnRemove}
+        actions={{ onEdit: mockOnEdit }}
         checkboxSelection={false}
       />,
     );
@@ -153,22 +141,5 @@ describe('MunicipalitiesList', () => {
 
     expect(mockOnEdit).toHaveBeenCalledTimes(1);
     expect(mockOnEdit).toHaveBeenCalledWith(mockMunicipalities[0]);
-  });
-
-  it('calls onRemove when remove button is clicked', () => {
-    render(
-      <MunicipalitiesList
-        data={mockMunicipalities}
-        onEdit={mockOnEdit}
-        onRemove={mockOnRemove}
-        checkboxSelection={false}
-      />,
-    );
-
-    const removeButtons = screen.getAllByTestId('remove-button');
-    fireEvent.click(removeButtons[1]);
-
-    expect(mockOnRemove).toHaveBeenCalledTimes(1);
-    expect(mockOnRemove).toHaveBeenCalledWith(mockMunicipalities[1]);
   });
 });

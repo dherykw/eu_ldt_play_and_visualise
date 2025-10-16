@@ -1022,8 +1022,6 @@ paths:
                   format: uuid
                 name:
                   type: string
-                content:
-                  type: string
                 created_at:
                   type: string
                   format: date-time
@@ -2928,12 +2926,18 @@ paths:
   /api/dataLayers/{dataLayerId}/data:
     get:
       summary: Get data for a specific data layer
-      description: >-
-        Retrieves data (properties and GeoJSON features) for a given data layer
-        ID.
+      description: Retrieves data for a given data layer ID.
       tags:
         - DataLayers
       parameters:
+        - type: string
+          enum:
+            - geo
+            - base
+          description: Type of data layer data to retrieve
+          required: false
+          in: query
+          name: type
         - type: string
           format: uuid
           description: ID of the data layer
@@ -2947,24 +2951,30 @@ paths:
             type: object
             properties:
               data:
+                description: Raw data received from the external API
+              properties:
                 type: array
                 items:
-                  type: object
-                description: Array of data layer properties
-              features:
-                type: array
-                items:
-                  type: object
-                description: Array of GeoJSON features
+                  type: string
+                description: Array of properties or columns
               errors:
                 type: array
                 items:
-                  type: object
+                  type: string
                 description: Array of errors encountered during data retrieval/processing
+              bounds:
+                type: array
+                items:
+                  type: number
+                minItems: 4
+                maxItems: 4
+                description: Bounding box of the geographical data [minX, minY, maxX, maxY]
+                nullable: true
             required:
               - data
-              - features
+              - properties
               - errors
+              - bounds
         '400':
           description: Default Response
           schema:
@@ -3725,6 +3735,28 @@ paths:
               map_image:
                 type: string
                 description: Image of the map
+              municipalities:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: string
+                      format: uuid
+                      description: ID of the municipality
+                    name:
+                      type: string
+                    geographicalBoundary:
+                      type: object
+                      properties:
+                        minLatitude:
+                          type: number
+                        minLongitude:
+                          type: number
+                        maxLatitude:
+                          type: number
+                        maxLongitude:
+                          type: number
               layers:
                 type: array
                 items:
@@ -3826,6 +3858,28 @@ paths:
                 map_image:
                   type: string
                   description: Image of the map
+                municipalities:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                        format: uuid
+                        description: ID of the municipality
+                      name:
+                        type: string
+                      geographicalBoundary:
+                        type: object
+                        properties:
+                          minLatitude:
+                            type: number
+                          minLongitude:
+                            type: number
+                          maxLatitude:
+                            type: number
+                          maxLongitude:
+                            type: number
                 layers:
                   type: array
                   items:
@@ -3928,6 +3982,28 @@ paths:
               map_image:
                 type: string
                 description: Image of the map
+              municipalities:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: string
+                      format: uuid
+                      description: ID of the municipality
+                    name:
+                      type: string
+                    geographicalBoundary:
+                      type: object
+                      properties:
+                        minLatitude:
+                          type: number
+                        minLongitude:
+                          type: number
+                        maxLatitude:
+                          type: number
+                        maxLongitude:
+                          type: number
               layers:
                 type: array
                 items:
@@ -4082,6 +4158,28 @@ paths:
               map_image:
                 type: string
                 description: Image of the map
+              municipalities:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: string
+                      format: uuid
+                      description: ID of the municipality
+                    name:
+                      type: string
+                    geographicalBoundary:
+                      type: object
+                      properties:
+                        minLatitude:
+                          type: number
+                        minLongitude:
+                          type: number
+                        maxLatitude:
+                          type: number
+                        maxLongitude:
+                          type: number
               layers:
                 type: array
                 items:
@@ -4237,6 +4335,28 @@ paths:
                 map_image:
                   type: string
                   description: Image of the map
+                municipalities:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                        format: uuid
+                        description: ID of the municipality
+                      name:
+                        type: string
+                      geographicalBoundary:
+                        type: object
+                        properties:
+                          minLatitude:
+                            type: number
+                          minLongitude:
+                            type: number
+                          maxLatitude:
+                            type: number
+                          maxLongitude:
+                            type: number
                 layers:
                   type: array
                   items:
@@ -4316,6 +4436,28 @@ paths:
                 map_image:
                   type: string
                   description: Image of the map
+                municipalities:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                        format: uuid
+                        description: ID of the municipality
+                      name:
+                        type: string
+                      geographicalBoundary:
+                        type: object
+                        properties:
+                          minLatitude:
+                            type: number
+                          minLongitude:
+                            type: number
+                          maxLatitude:
+                            type: number
+                          maxLongitude:
+                            type: number
                 layers:
                   type: array
                   items:

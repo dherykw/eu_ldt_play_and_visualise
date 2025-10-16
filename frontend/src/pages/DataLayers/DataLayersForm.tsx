@@ -10,6 +10,7 @@ import PVSelect from '../../components/Forms/PVSelect';
 import PVTextField from '../../components/Forms/PVTextField';
 import { getIdFromObjectOrString } from '../../components/Forms/utils/formUtils';
 import PVDataSelect from '../../components/PVDataSelect/PVDataSelect';
+import { MAX_LENGTH_FIELDS } from '../../config/config.const';
 import { ApiServiceContext } from '../../context/ApiServiceContext';
 import { DataLayerIdProvider } from '../../context/DataLayerIdContext';
 import { useValidateUnique } from '../../hooks/useValidateUnique';
@@ -18,11 +19,11 @@ import { IApiService } from '../../services/api/IApiService';
 import Plots from '../Plots/Plots';
 
 interface DataLayersFormProps {
-  initialData?: Partial<DataLayersFormData>;
-  onSubmit: SubmitHandler<DataLayersFormData>;
-  onCancel: () => void;
-  isLoading: boolean;
-  onChange?: (formData: DataLayersFormData) => void;
+  readonly initialData?: Partial<DataLayersFormData>;
+  readonly onSubmit: SubmitHandler<DataLayersFormData>;
+  readonly onCancel: () => void;
+  readonly isLoading: boolean;
+  readonly onChange?: (formData: DataLayersFormData) => void;
 }
 
 function DataLayersForm({
@@ -51,18 +52,19 @@ function DataLayersForm({
     handleSubmit,
     reset,
     watch,
+    trigger,
     formState: { isSubmitting, dirtyFields },
   } = useForm<DataLayersFormData>({
     mode: 'onBlur',
     defaultValues: {
-      name: initialData?.name || '',
+      name: initialData?.name ?? '',
       dataSource: getIdFromObjectOrString(initialData?.dataSource),
       scope: {
-        type: initialData?.scope?.type || 'UNIVERSAL',
+        type: initialData?.scope?.type ?? 'UNIVERSAL',
         municipality: getIdFromObjectOrString(initialData?.scope?.municipality),
       },
-      type: initialData?.type || 'BASE',
-      configuration: initialData?.configuration || {},
+      type: initialData?.type ?? 'BASE',
+      configuration: initialData?.configuration ?? {},
     },
   });
 
@@ -77,19 +79,19 @@ function DataLayersForm({
 
   useEffect(() => {
     reset({
-      name: initialData?.name || '',
+      name: initialData?.name ?? '',
       dataSource: getIdFromObjectOrString(initialData?.dataSource),
       scope: {
-        type: initialData?.scope?.type || 'UNIVERSAL',
+        type: initialData?.scope?.type ?? 'UNIVERSAL',
         municipality: getIdFromObjectOrString(initialData?.scope?.municipality),
       },
-      type: initialData?.type || 'BASE',
-      configuration: initialData?.configuration || {},
+      type: initialData?.type ?? 'BASE',
+      configuration: initialData?.configuration ?? {},
     });
   }, [initialData, reset]);
 
   const actualIsSubmitting: boolean = isSubmitting || isLoading;
-  const isDisabledByEditState: boolean = isEditContext && !Object.keys(dirtyFields).length;
+  const isDisabledByEditState: boolean = !Object.keys(dirtyFields).length;
   const isSubmitDisabled: boolean = actualIsSubmitting || isDisabledByEditState || isValidating;
 
   const handleActualSubmit: SubmitHandler<DataLayersFormData> = (data) => {
@@ -100,13 +102,25 @@ function DataLayersForm({
     handleActualSubmit(data);
   };
 
+  const handleValidateBeforeSave = async (): Promise<boolean> => {
+    const isValid = await trigger();
+    return isValid;
+  };
+
   return (
-    <Box component="form" onSubmit={handleSubmit(handleFormSubmit)} data-testid="data-layer-form">
+    <Box component="form" data-testid="data-layer-form">
       <Accordion className="accordion-style" defaultExpanded>
         <AccordionSummary expandIcon={<ExpandMoreIcon />}>
           <Typography>{t(`${TRANSLATION_PREFIX}.sections.dataLayerInformation`)}</Typography>
         </AccordionSummary>
-        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2, paddingLeft: '16px' }}>
+        <Box
+          sx={{
+            display: 'flex',
+            flexWrap: 'wrap',
+            gap: 2,
+            padding: '0px 16px 16px 16px',
+          }}
+        >
           <Box sx={{ flex: '1 1 48%', maxWidth: '402px' }}>
             <PVTextField
               name="name"
@@ -118,13 +132,20 @@ function DataLayersForm({
                   try {
                     const isUnique = await validator(value);
                     return isUnique || t(`${TRANSLATION_PREFIX}.errors.nameExists`);
-                  } catch (error) {
+                  } catch {
                     return t('common.apiError');
                   }
                 },
+                maxLength: {
+                  value: MAX_LENGTH_FIELDS.MEDIUM,
+                  message: t('common.max_length_field', { value: MAX_LENGTH_FIELDS.MEDIUM }),
+                },
               }}
               muiProps={{
-                InputProps: { className: 'input-style' },
+                InputProps: {
+                  className: 'input-style',
+                  inputProps: { maxLength: MAX_LENGTH_FIELDS.MEDIUM + 1 },
+                },
               }}
             />
           </Box>
@@ -154,7 +175,7 @@ function DataLayersForm({
         <AccordionSummary expandIcon={<ExpandMoreIcon />}>
           <Typography>{t(`${TRANSLATION_PREFIX}.sections.dataSourceInformation`)}</Typography>
         </AccordionSummary>
-        <Box sx={{ maxWidth: '402px', paddingLeft: '16px' }}>
+        <Box sx={{ maxWidth: '402px', paddingLeft: '16px', paddingBottom: '16px' }}>
           <PVDataSelect
             name="dataSource"
             control={control as Control<DataLayersFormData>}
@@ -173,7 +194,15 @@ function DataLayersForm({
         <AccordionSummary expandIcon={<ExpandMoreIcon />}>
           <Typography>{t(`${TRANSLATION_PREFIX}.sections.dataScopeInformation`)}</Typography>
         </AccordionSummary>
-        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2, paddingLeft: '16px' }}>
+        <Box
+          sx={{
+            display: 'flex',
+            flexWrap: 'wrap',
+            gap: 2,
+            paddingLeft: '16px',
+            paddingRight: '16px',
+          }}
+        >
           <Box sx={{ flex: '1 1 48%', maxWidth: '402px' }}>
             <PVSelect
               name="scope.type"
@@ -195,7 +224,7 @@ function DataLayersForm({
               }}
             />
           </Box>
-          <Box sx={{ flex: '1 1 48%', maxWidth: '402px' }}>
+          <Box sx={{ flex: '1 1 48%', maxWidth: '402px', paddingBottom: '16px' }}>
             <PVDataSelect
               name="scope.municipality"
               control={control as Control<DataLayersFormData>}
@@ -224,8 +253,10 @@ function DataLayersForm({
 
       <FormButtons
         onCancel={onCancel}
+        onSave={handleSubmit(handleFormSubmit)}
         isLoading={actualIsSubmitting}
         isSubmitDisabled={isSubmitDisabled}
+        onValidate={handleValidateBeforeSave}
       />
     </Box>
   );
@@ -251,7 +282,7 @@ export function DataLayersFormAdapter({
   onCancel,
   isLoading,
   onChange,
-}: FormComponentRenderProps<DataLayersFormData>): React.ReactElement {
+}: Readonly<FormComponentRenderProps<DataLayersFormData>>): React.ReactElement {
   const isEditContext: boolean = !!initialData && 'name' in initialData;
   return (
     <>

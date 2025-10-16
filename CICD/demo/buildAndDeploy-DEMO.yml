@@ -1,0 +1,197 @@
+name: Tool1-Build&DeployDEMO-$(date:yyyyMMdd)$(rev:.r)
+
+#trigger:
+#  - main
+#pr:
+#  - main
+
+trigger: none
+
+pool:
+  vmImage: 'ubuntu-latest'
+
+variables:
+  tag: '$(Build.BuildId)'
+
+jobs:
+- job: buildAndPushDockerfileDEMO
+  displayName: "Build Tool Images; Push to ACR; Deploy Tool - INTEGRATION"
+  variables:
+  - group: 'TOOL1 - PV - Demo'
+  - group: 'Tool 1 - Resources Configuration - Demo'
+  steps:
+    - task: Docker@2
+      displayName: Build and push backend
+      inputs:
+        command: buildAndPush
+        repository: eu-ldt-pv-demo
+        dockerfile: backend/Dockerfile
+        containerRegistry: EU-LDT-Toolbox-ACR-Shared-INT
+        tags: |
+          be-$(tag)
+
+    - task: Docker@2
+      displayName: Build and push frontend
+      inputs:
+        command: buildAndPush
+        repository: eu-ldt-pv-demo
+        dockerfile: frontend/Dockerfile
+        containerRegistry: EU-LDT-Toolbox-ACR-Shared-INT
+        tags: |
+          fe-$(tag)
+
+- job: deploymentDEMO
+  dependsOn: buildAndPushDockerfileDEMO
+  displayName: "Kubectl Tool1 deployment - DEMO"
+  variables:
+  - group: 'TOOL1 - PV - DEMO'
+  - group: 'Tool 1 - Resources Configuration - DEMO'
+  - group: 'Toolbox Shared Infrastructure - DEMO'
+  steps:
+    - task: replacetokens@5
+      displayName: "Replace tokens Tools"
+      inputs:
+        rootDirectory: infrastructure/demo
+        targetFiles: 'statefulSet.yml,configMap.yml,secretsMap.yml,tool1-fe-config-configmap.yaml'
+        tokenPattern: custom
+        tokenPrefix: _%
+        tokenSuffix: '%_'
+        writeBOM: false
+        verbosity: detailed
+        actionOnNoFiles: warn
+    - task: KubectlInstaller@0
+      displayName: "Kubectl Install"
+      inputs:
+        kubectlVersion: 'latest'
+    - task: Kubernetes@1
+      displayName: "Apply Namespaces (Tool1)"
+      inputs:
+        connectionType: 'Azure Resource Manager'
+        azureSubscriptionEndpoint: 'EU-LDT-Toolbox-TF-Shared-DEMO'
+        azureResourceGroup: 'EU-LDT-Toolbox-Shared-demo'
+        kubernetesCluster: 'eu-ldt-tool-01-playvisualise-demo'
+        namespace: 'playvisualise'
+        command: 'apply'
+        arguments: '-f infrastructure/demo/namespace.yml'
+
+
+    - task: Kubernetes@1
+      displayName: "Delete ACR Pull Secret if exists (Tool0)"
+      inputs:
+        connectionType: 'Azure Resource Manager'
+        azureSubscriptionEndpoint: 'EU-LDT-Toolbox-TF-Shared-DEMO'
+        azureResourceGroup: 'EU-LDT-Toolbox-Shared-demo'
+        kubernetesCluster: 'eu-ldt-tool-01-playvisualise-demo'
+        namespace: 'playvisualise'
+        command: 'delete'
+        arguments: secret acr-secret --ignore-not-found=true
+
+
+    - task: Kubernetes@1
+      displayName: "Set ACR Pull Secret (Tool1)"
+      inputs:
+        connectionType: 'Azure Resource Manager'
+        azureSubscriptionEndpoint: 'EU-LDT-Toolbox-TF-Shared-DEMO'
+        azureResourceGroup: 'EU-LDT-Toolbox-Shared-demo'
+        kubernetesCluster: 'eu-ldt-tool-01-playvisualise-demo'
+        namespace: 'playvisualise'
+        command: 'create'
+        arguments: secret docker-registry acr-secret --docker-server=euldtshared.azurecr.io --docker-username=$(TF-SP-CLIENT-ID) --docker-password=$(TF-SP-CLIENT-SECRET)
+        secretType: 'dockerRegistry'
+        containerRegistryType: 'Azure Container Registry'
+
+ 
+
+    - task: Kubernetes@1
+      displayName: "Delete existing Shared Storage Secret (Tool0)"
+      inputs:
+        connectionType: 'Azure Resource Manager'
+        azureSubscriptionEndpoint: 'EU-LDT-Toolbox-TF-Shared-DEMO'
+        azureResourceGroup: 'EU-LDT-Toolbox-Shared-demo'
+        kubernetesCluster: 'eu-ldt-tool-01-playvisualise-demo'
+        namespace: 'playvisualise'
+        command: 'delete'
+        arguments: 'secret storage-secret --ignore-not-found=true'
+
+
+    - task: Kubernetes@1
+      displayName: "Set Shared Storage Secret (Tool1)"
+      inputs:
+        connectionType: 'Azure Resource Manager'
+        azureSubscriptionEndpoint: 'EU-LDT-Toolbox-TF-Shared-DEMO'
+        azureResourceGroup: 'EU-LDT-Toolbox-Shared-demo'
+        kubernetesCluster: 'eu-ldt-tool-01-playvisualise-demo'
+        namespace: 'playvisualise'
+        command: 'create'
+        arguments: secret generic storage-secret --from-literal=azurestorageaccountname=euldtsharedtfstatedemo --from-literal=azurestorageaccountkey=$(STORAGE-ACCOUNT-KEY)
+        secretType: 'generic'
+    - task: Kubernetes@1
+      displayName: "Apply File Storage (Tool1)"
+      inputs:
+        connectionType: 'Azure Resource Manager'
+        azureSubscriptionEndpoint: 'EU-LDT-Toolbox-TF-Shared-DEMO'
+        azureResourceGroup: 'EU-LDT-Toolbox-Shared-demo'
+        kubernetesCluster: 'eu-ldt-tool-01-playvisualise-demo'
+        namespace: 'playvisualise'
+        command: 'apply'
+        arguments: '-f infrastructure/demo/file-storage.yml'
+    - task: Kubernetes@1
+      displayName: "Apply ConfigMap (Tool1)"
+      inputs:
+        connectionType: 'Azure Resource Manager'
+        azureSubscriptionEndpoint: 'EU-LDT-Toolbox-TF-Shared-DEMO'
+        azureResourceGroup: 'EU-LDT-Toolbox-Shared-demo'
+        kubernetesCluster: 'eu-ldt-tool-01-playvisualise-demo'
+        namespace: 'playvisualise'
+        command: 'apply'
+        arguments: '-f infrastructure/demo/configMap.yml'
+    - task: Kubernetes@1
+      displayName: "Apply SecretsMap (Tool1)"
+      inputs:
+        connectionType: 'Azure Resource Manager'
+        azureSubscriptionEndpoint: 'EU-LDT-Toolbox-TF-Shared-DEMO'
+        azureResourceGroup: 'EU-LDT-Toolbox-Shared-demo'
+        kubernetesCluster: 'eu-ldt-tool-01-playvisualise-demo'
+        namespace: 'playvisualise'
+        command: 'apply'
+        arguments: '-f infrastructure/demo/secretsMap.yml'
+    - task: Kubernetes@1
+      displayName: "Apply Frontend ConfigMap (Tool1)"
+      inputs:
+        connectionType: 'Azure Resource Manager'
+        azureSubscriptionEndpoint: 'EU-LDT-Toolbox-TF-Shared-DEMO'
+        azureResourceGroup: 'EU-LDT-Toolbox-Shared-demo'
+        kubernetesCluster: 'eu-ldt-tool-01-playvisualise-demo'
+        namespace: 'playvisualise'
+        command: 'apply'
+        arguments: '-f infrastructure/demo/tool1-fe-config-configmap.yaml'
+    - task: Kubernetes@1
+      displayName: "Apply Deployment (Tool1)"
+      inputs:
+        connectionType: 'Azure Resource Manager'
+        azureSubscriptionEndpoint: 'EU-LDT-Toolbox-TF-Shared-DEMO'
+        azureResourceGroup: 'EU-LDT-Toolbox-Shared-demo'
+        kubernetesCluster: 'eu-ldt-tool-01-playvisualise-demo'
+        namespace: 'playvisualise'
+        command: 'apply'
+        arguments: '-f infrastructure/demo/statefulSet.yml'
+    - task: Kubernetes@1
+      displayName: "Apply Service (Tool1)"
+      inputs:
+        connectionType: 'Azure Resource Manager'
+        azureSubscriptionEndpoint: 'EU-LDT-Toolbox-TF-Shared-DEMO'
+        azureResourceGroup: 'EU-LDT-Toolbox-Shared-demo'
+        kubernetesCluster: 'eu-ldt-tool-01-playvisualise-demo'
+        namespace: 'playvisualise'
+        command: 'apply'
+        arguments: '-f infrastructure/demo/service.yml'
+    - task: Kubernetes@1
+      displayName: "Apply Ingress (Tool1)"
+      inputs:
+        connectionType: 'Azure Resource Manager'
+        azureSubscriptionEndpoint: 'EU-LDT-Toolbox-TF-Shared-DEMO'
+        azureResourceGroup: 'EU-LDT-Toolbox-Shared-demo'
+        kubernetesCluster: 'eu-ldt-tool-01-playvisualise-demo'
+        namespace: 'playvisualise'
+        command: 'apply'
+        arguments: '-f infrastructure/demo/ingress.yml'

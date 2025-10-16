@@ -1,0 +1,122 @@
+[
+  {
+    "name": "DL_Delete",
+    "dataSource": "AT_DS_layers_d",
+    "scope": {
+      "type": "UNIVERSAL",
+      "municipality": "AT_MUN_layers_d"
+    },
+    "type": "BASE",
+    "configuration": {}
+  },
+  {
+    "name": "Fake",
+    "dataSource": "AT_DS_layers_d",
+    "scope": {
+      "type": "UNIVERSAL",
+      "municipality": "AT_MUN_layers_d"
+    },
+    "type": "STATIC",
+    "configuration": {}
+  },
+  {
+    "name": "Liberty_layer",
+    "dataSource": "AT_DS_Liberty",
+    "scope": {
+      "type": "UNIVERSAL",
+      "municipality": "AT_MUN_Liberty"
+    },
+    "type": "BASE",
+    "configuration": {}
+  },
+  {
+    "name": "Positron_layer",
+    "dataSource": "AT_DS_Positron",
+    "scope": {
+      "type": "UNIVERSAL",
+      "municipality": "AT_MUN_Positron"
+    },
+    "type": "BASE",
+    "configuration": {}
+  },
+  {
+    "name": "Bright_layer",
+    "dataSource": "AT_DS_Bright",
+    "scope": {
+      "type": "UNIVERSAL",
+      "municipality": "AT_MUN_Bright"
+    },
+    "type": "BASE",
+    "configuration": {}
+  },
+  {
+    "name": "Pinkie",
+    "dataSource": "AT_Populated_places",
+    "scope": {
+      "type": "UNIVERSAL",
+      "municipality": "MUN_Populated_places"
+    },
+    "type": "STATIC",
+    "configuration": {}
+  },
+  {
+    "name": "BaseLayer",
+    "dataSource": "AT_DS_Liberty",
+    "scope": {
+      "type": "UNIVERSAL",
+      "municipality": "AT_MUN_Liberty"
+    },
+    "type": "BASE",
+    "configuration": {}
+  },
+  {
+    "name": "Airports",
+    "dataSource": "AT_Airports",
+    "scope": {
+      "type": "UNIVERSAL",
+      "municipality": "MUN_Airports"
+    },
+    "type": "STATIC",
+    "configuration": {}
+  },
+  {
+    "name": "Reefs",
+    "dataSource": "AT_Reefs",
+    "scope": {
+      "type": "UNIVERSAL",
+      "municipality": "MUN_Reefs"
+    },
+    "type": "STATIC",
+    "configuration": {}
+  },
+  {
+    "name": "Lakes",
+    "dataSource": "AT_Lakes",
+    "scope": {
+      "type": "UNIVERSAL",
+      "municipality": "MUN_Lakes"
+    },
+    "type": "STATIC",
+    "configuration": {}
+  },
+  {
+    "name": "Rivers",
+    "dataSource": "AT_Rivers",
+    "scope": {
+      "type": "UNIVERSAL",
+      "municipality": "MUN_Rivers"
+    },
+    "type": "STATIC",
+    "configuration": {}
+  },
+  {
+    "name": "fake_layer",
+    "dataSource": "AT_Rivers",
+    "scope": {
+      "type": "UNIVERSAL",
+      "municipality": "MUN_Rivers"
+    },
+    "type": "BASE",
+    "configuration": {}
+  }
+]

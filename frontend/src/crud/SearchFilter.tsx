@@ -1,12 +1,12 @@
-import { useCallback } from 'react';
 import { Box } from '@mui/material';
+import { useCallback } from 'react';
 import FilterContainer from '../components/Filters/FilterContainer';
 import SearchFilterField from '../components/Filters/SearchFilterField';
 import { IFilter, IFilterOperator } from '../config/interfaces';
 
 interface SearchFilterProps {
-  onFiltersChange: (filters: IFilter[]) => void;
-  currentFilters: IFilter[];
+  readonly onFiltersChange: (filters: IFilter[]) => void;
+  readonly currentFilters: IFilter[];
 }
 
 const SEARCH_FIELD_NAME = 'name';
@@ -30,7 +30,7 @@ function SearchFilter({ onFiltersChange, currentFilters }: SearchFilterProps) {
   const nameFilter = currentFilters.find((filter) => filter.field === SEARCH_FIELD_NAME);
 
   return (
-    <Box p={2} data-testid="filters-container">
+    <Box sx={{ padding: '20px 20px 20px 0px' }} data-testid="filters-container">
       <FilterContainer
         onRemoveAllFilters={handleRemoveAllFilters}
         currentFilterValues={currentFilters}

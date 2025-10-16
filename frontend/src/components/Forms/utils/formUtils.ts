@@ -11,5 +11,5 @@ export const getIdFromObjectOrString = (value: string | IdNameType | undefined |
   if (isIdNameObject(value)) {
     return value.id;
   }
-  return value as string;
+  return value;
 };

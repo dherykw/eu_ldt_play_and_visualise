@@ -2,8 +2,9 @@ import { FastifyReply, FastifyRequest } from 'fastify';
 import { constants as HTTP_CONSTANTS } from 'http2';
 import { authProvider } from '../providers/provider-resolver.js';
 import { Roles } from '../types/roles.enum.js';
+import { getLocaleFromAccessToken } from '../utils/jwt.utils.js';
 
-async function getUserPermission(accessToken: string): Promise<boolean> {
+export async function getUserPermission(accessToken: string): Promise<boolean> {
   if (!accessToken) {
     throw new Error('Access token is required for permission check');
   }
@@ -26,6 +27,30 @@ async function getUserPermission(accessToken: string): Promise<boolean> {
     return false;
   }
 }
+
+const getCookieOptions = (httpOnly = true) => {
+  const options: Partial<
+    FastifyReply['setCookie'] extends (
+      name: string,
+      value: string,
+      cookieOptions: infer O
+    ) => any
+      ? O
+      : never
+  > = {
+    path: '/',
+    httpOnly,
+    secure: !process.env.ENABLE_INSECURE_COOKIE,
+    sameSite: 'lax' as const,
+    priority: 'high',
+  };
+
+  if (process.env.COOKIE_DOMAIN) {
+    options.domain = process.env.COOKIE_DOMAIN;
+  }
+
+  return options;
+};
 
 export async function getUser(request: FastifyRequest, reply: FastifyReply) {
   const accessToken = request.cookies.access_token;
@@ -81,49 +106,52 @@ export async function callback(request: FastifyRequest, reply: FastifyReply) {
   if (!code) {
     return reply.code(400).send({ error: 'Missing authorization code' });
   }
+  let tokens;
 
   try {
-    const tokens = await authProvider.exchangeCodeForTokens(code);
-
-    const authorizedUser = await getUserPermission(tokens.accessToken);
-
-    if (!authorizedUser && tokens.idToken) {
-      await authProvider.logout(tokens.idToken);
-      return reply.redirect(`${process.env.FRONTEND_URL}/403`);
-    }
-
-    if (tokens.idToken) {
-      reply.setCookie('id_token', tokens.idToken, {
-        path: '/',
-        httpOnly: true,
-        secure: true,
-        sameSite: 'lax',
-      });
-    }
-
-    if (tokens.accessToken) {
-      reply.setCookie('access_token', tokens.accessToken, {
-        path: '/',
-        httpOnly: true,
-        secure: true,
-        sameSite: 'lax',
-      });
-    }
-
-    if (tokens.refreshToken) {
-      reply.setCookie('refresh_token', tokens.refreshToken, {
-        path: '/',
-        httpOnly: true,
-        secure: true,
-        sameSite: 'lax',
-      });
-    }
-
-    return reply.redirect(process.env.FRONTEND_URL ?? '/');
+    tokens = await authProvider.exchangeCodeForTokens(code);
   } catch (err: any) {
-    request.log.error('Error exchanging authorization code for tokens:', err);
-    return reply.redirect(`${process.env.FRONTEND_URL}/500`);
+    request.log.error('Error exchanging authorization code for tokens: ', err);
+    return getLoginUrl(request, reply);
   }
+
+  let authorizedUser;
+  try {
+    if (tokens?.accessToken) {
+      authorizedUser = await getUserPermission(tokens.accessToken);
+    }
+  } catch (err: any) {
+    request.log.error('Error validating user permissions: ', err);
+    return getLoginUrl(request, reply);
+  }
+
+  if (!authorizedUser && tokens?.idToken) {
+    try {
+      await authProvider.logout(tokens.idToken);
+    } catch (err: any) {
+      request.log.error('Error during logout after unauthorized user:', err);
+    }
+    return reply.redirect(`${process.env.FRONTEND_URL}/403`);
+  }
+
+  try {
+    if (tokens?.idToken) {
+      reply.setCookie('id_token', tokens.idToken, getCookieOptions());
+    }
+    if (tokens?.accessToken) {
+      reply.setCookie('access_token', tokens.accessToken, getCookieOptions());
+    }
+    if (tokens?.refreshToken) {
+      reply.setCookie('refresh_token', tokens.refreshToken, getCookieOptions());
+    }
+    const userLocale = getLocaleFromAccessToken(tokens.accessToken);
+    reply.setCookie('i18next', userLocale, getCookieOptions(false));
+  } catch (err: any) {
+    request.log.error('Error setting cookies: ', err);
+    return getLoginUrl(request, reply);
+  }
+
+  return reply.redirect(process.env.FRONTEND_URL ?? '/');
 }
 
 export async function refreshToken(
@@ -138,29 +166,14 @@ export async function refreshToken(
 
     const tokens = await authProvider.refreshToken(refreshTokenCookie);
 
-    reply.setCookie('access_token', tokens.accessToken, {
-      path: '/',
-      httpOnly: true,
-      secure: true,
-      sameSite: 'lax',
-    });
+    reply.setCookie('access_token', tokens.accessToken, getCookieOptions());
 
     if (tokens.refreshToken) {
-      reply.setCookie('refresh_token', tokens.refreshToken, {
-        path: '/',
-        httpOnly: true,
-        secure: true,
-        sameSite: 'lax',
-      });
+      reply.setCookie('refresh_token', tokens.refreshToken, getCookieOptions());
     }
 
     if (tokens.idToken) {
-      reply.setCookie('id_token', tokens.idToken, {
-        path: '/',
-        httpOnly: true,
-        secure: true,
-        sameSite: 'lax',
-      });
+      reply.setCookie('id_token', tokens.idToken, getCookieOptions());
     }
 
     return reply
@@ -186,26 +199,13 @@ export async function logout(request: FastifyRequest, reply: FastifyReply) {
   try {
     await authProvider.logout(idToken);
 
-    reply.clearCookie('access_token', {
-      path: '/',
-      httpOnly: true,
-      secure: true,
-      sameSite: 'lax',
-    });
+    reply.clearCookie('access_token', getCookieOptions());
 
-    reply.clearCookie('refresh_token', {
-      path: '/',
-      httpOnly: true,
-      secure: true,
-      sameSite: 'lax',
-    });
+    reply.clearCookie('refresh_token', getCookieOptions());
 
-    reply.clearCookie('id_token', {
-      path: '/',
-      httpOnly: true,
-      secure: true,
-      sameSite: 'lax',
-    });
+    reply.clearCookie('id_token', getCookieOptions());
+
+    reply.clearCookie('i18next', getCookieOptions(false));
 
     return reply
       .status(HTTP_CONSTANTS.HTTP_STATUS_OK)

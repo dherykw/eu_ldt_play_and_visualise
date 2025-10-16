@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ApiServiceContext } from '../../../../src/context/ApiServiceContext';
 import useList from '../../../../src/hooks/useList';
@@ -151,14 +151,33 @@ describe('DataLayersForm Component', () => {
   });
 
   it('should prevent form submission with validation errors', async () => {
+    const initialData = {
+      name: 'Existing Data Layer',
+      dataSource: 'existing-source',
+      scope: { type: 'UNIVERSAL' as ScopeType, municipality: '' },
+      type: 'BASE' as DataLayerType,
+      configuration: {},
+    };
+
     render(
       <ApiServiceContext.Provider value={mockApiService}>
-        <DataLayersForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />
+        <DataLayersForm
+          initialData={initialData}
+          onSubmit={mockOnSubmit}
+          onCancel={mockOnCancel}
+          isLoading={false}
+        />
       </ApiServiceContext.Provider>,
     );
 
-    // Do not fill any required fields
-    fireEvent.submit(screen.getByTestId('data-layer-form'));
+    const nameInput = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name`);
+    await user.clear(nameInput);
+    await user.type(nameInput, 'New Name');
+
+    const saveButton = screen.getByRole('button', { name: 'common.save' });
+    expect(saveButton).not.toBeDisabled();
+
+    await user.click(saveButton);
 
     await waitFor(() => {
       expect(mockOnSubmit).not.toHaveBeenCalled();
@@ -166,7 +185,7 @@ describe('DataLayersForm Component', () => {
     });
   });
 
-  it('should call onCancel when cancel button is clicked', () => {
+  it('should call onCancel when cancel button is clicked', async () => {
     render(
       <ApiServiceContext.Provider value={mockApiService}>
         <DataLayersForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />
@@ -175,6 +194,20 @@ describe('DataLayersForm Component', () => {
 
     const cancelButton = screen.getByRole('button', { name: 'common.cancel' });
     fireEvent.click(cancelButton);
+
+    let discardDialog;
+    await waitFor(() => {
+      discardDialog = screen.getByRole('dialog', { name: 'cancel.cancelTitle' });
+      expect(discardDialog).toBeInTheDocument();
+    });
+
+    const discardButton = within(discardDialog as unknown as HTMLElement).getByRole('button', {
+      name: 'common.discard',
+    });
+    await act(async () => {
+      fireEvent.click(discardButton);
+    });
+
     expect(mockOnCancel).toHaveBeenCalledTimes(1);
   });
 

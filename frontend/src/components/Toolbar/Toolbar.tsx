@@ -1,18 +1,19 @@
-import { useState, MouseEvent, useEffect } from 'react';
-import { useTranslation } from 'react-i18next';
-import { IconButton, Tooltip, Button } from '@mui/material';
 import AccountCircleOutlinedIcon from '@mui/icons-material/AccountCircleOutlined';
 import AppsOutlinedIcon from '@mui/icons-material/AppsOutlined';
 import HelpOutlineOutlinedIcon from '@mui/icons-material/HelpOutlineOutlined';
 import NotificationsActiveOutlinedIcon from '@mui/icons-material/NotificationsActiveOutlined';
 import SettingsOutlinedIcon from '@mui/icons-material/SettingsOutlined';
+import { IconButton, Tooltip } from '@mui/material';
+import { MouseEvent, useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import euLdtToolboxImage from '../../assets/images/eu-ldt-toolbox.svg';
-import { FetchApiService } from '../../services/api';
-import useApiCall from '../../hooks/useApiCall';
-import AccountMenu from '../AccountMenu/AccountMenu';
 import { useApiService } from '../../context/ApiServiceContext';
-import ToolsMenu, { ToolGroup } from './ToolsMenu';
+import useApiCall from '../../hooks/useApiCall';
+import { FetchApiService } from '../../services/api';
+import AccountMenu from '../AccountMenu/AccountMenu';
+import PVButton from '../PVButton/PVButton';
 import './Toolbar.scss';
+import ToolsMenu, { ToolGroup } from './ToolsMenu';
 
 export interface ToolsApiResponse {
   groups: ToolGroup[];
@@ -53,7 +54,7 @@ function Toolbar() {
   const handleNotifications = () => {};
 
   const hasToolsData = toolsData && typeof toolsData !== 'boolean';
-  const groups = hasToolsData ? (toolsData as ToolsApiResponse).groups : [];
+  const groups = hasToolsData ? toolsData.groups : [];
   const hasTools = groups.some((g) => g.applications.length > 0);
 
   return (
@@ -62,14 +63,14 @@ function Toolbar() {
 
       <div className="actions">
         {hasTools && (
-          <Button
-            variant="outlined"
-            startIcon={<AppsOutlinedIcon />}
+          <PVButton
             onClick={handleToolsMenuOpen}
+            variants={{ type: 'primary', scope: 'tools' }}
             data-testid="tools-button"
           >
+            <AppsOutlinedIcon />
             {t('toolbar.buttons.tools')}
-          </Button>
+          </PVButton>
         )}
 
         <div className="icons-container">
@@ -106,7 +107,7 @@ function Toolbar() {
         <ToolsMenu
           anchorEl={toolsAnchorEl}
           handleClose={handleToolsMenuClose}
-          toolsData={toolsData as ToolsApiResponse}
+          toolsData={toolsData}
         />
       )}
     </div>

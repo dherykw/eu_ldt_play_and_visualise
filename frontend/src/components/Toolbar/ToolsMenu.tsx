@@ -1,23 +1,22 @@
-import React, { useState } from 'react';
+import { ExpandLess, ExpandMore } from '@mui/icons-material';
+import AppsIcon from '@mui/icons-material/Apps';
 import {
+  Box,
+  Collapse,
   List,
   ListItemButton,
   ListItemIcon,
   ListItemText,
-  Collapse,
-  Menu,
-  Box,
+  Popover,
+  Typography,
 } from '@mui/material';
-import { ExpandLess, ExpandMore } from '@mui/icons-material';
-import AppsIcon from '@mui/icons-material/Apps';
-
-// --- Type Definitions ---
+import React, { useState } from 'react';
 
 export interface Tool {
   order: number;
   name: string;
   url: string;
-  icon?: string; // Optional icon in base64 format
+  icon?: string;
 }
 
 export interface ToolGroup {
@@ -27,29 +26,28 @@ export interface ToolGroup {
 }
 
 export interface ToolsMenuProps {
-  toolsData: {
+  readonly toolsData: {
     groups: ToolGroup[];
   };
-  anchorEl: null | HTMLElement;
-  handleClose: () => void;
+  readonly anchorEl: null | HTMLElement;
+  readonly handleClose: () => void;
 }
 
 interface OpenGroupsState {
   [key: string]: boolean;
 }
 
-// --- Style Definitions ---
-
 const appIconSx = { minWidth: 'auto', marginRight: '16px', display: 'flex', alignItems: 'center' };
 const groupTitleSx = { fontWeight: 'medium' };
 
-// --- Sub-components ---
-
-function ApplicationLink({ app }: { app: Tool }) {
+function ApplicationLink({ app }: { readonly app: Tool }) {
+  const isPlayVisualise = app.name.replace(/&amp;/g, '&') === 'Play & Visualise';
   return (
     <ListItemButton
       key={app.name}
-      sx={{ pl: 4 }}
+      sx={{
+        pl: 4,
+      }}
       component="a"
       href={app.url}
       target="_blank"
@@ -63,12 +61,31 @@ function ApplicationLink({ app }: { app: Tool }) {
           <AppsIcon />
         )}
       </ListItemIcon>
-      <ListItemText primary={app.name} />
+      <ListItemText
+        primary={
+          isPlayVisualise ? (
+            <Typography sx={{ color: '#004494', fontWeight: 700 }}>
+              {app.name.replace(/&amp;/g, '&')}
+            </Typography>
+          ) : (
+            <Typography
+              sx={{
+                color: '#21272A',
+                fontWeight: 400,
+                '.MuiListItemButton-root:hover &': {
+                  fontWeight: 700,
+                  color: '#2F3538',
+                },
+              }}
+            >
+              {app.name.replace(/&amp;/g, '&')}
+            </Typography>
+          )
+        }
+      />
     </ListItemButton>
   );
 }
-
-// --- Main Component ---
 
 function ToolsMenu({ toolsData, anchorEl, handleClose }: ToolsMenuProps) {
   const isMenuOpen = Boolean(anchorEl);
@@ -91,40 +108,54 @@ function ToolsMenu({ toolsData, anchorEl, handleClose }: ToolsMenuProps) {
   const sortedGroups = [...groups].sort((a, b) => a.order - b.order);
 
   return (
-    <Menu
+    <Popover
       id="tools-menu"
       anchorEl={anchorEl}
       open={isMenuOpen}
       onClose={handleClose}
-      MenuListProps={{ 'aria-labelledby': 'tools-button' }}
-      PaperProps={{ style: { minWidth: 280 } }}
+      anchorOrigin={{
+        vertical: 'bottom',
+        horizontal: 'left',
+      }}
+      slotProps={{
+        paper: { style: { width: 280 } },
+      }}
     >
-      <List component="nav" sx={{ bgcolor: 'background.paper' }}>
+      <List component="nav" sx={{ bgcolor: 'background.paper' }} aria-labelledby="tools-button">
         {sortedGroups.map((group) => {
           const isGroupOpen = openGroups[group.name];
           const hasApplications = group.applications?.length > 0;
           const groupTitleProps = { variant: 'body1' as const, sx: groupTitleSx };
 
+          const collapseId = `group-collapse-${group.name.replace(/\s+/g, '-')}`;
+
           return (
             <React.Fragment key={group.name}>
-              <ListItemButton onClick={() => handleGroupClick(group.name)}>
-                <ListItemText primary={group.name} primaryTypographyProps={groupTitleProps} />
+              <ListItemButton
+                onClick={() => handleGroupClick(group.name)}
+                aria-expanded={isGroupOpen}
+                aria-controls={collapseId}
+              >
+                <ListItemText primary={group.name} slotProps={{ primary: groupTitleProps }} />
                 {hasApplications && (isGroupOpen ? <ExpandLess /> : <ExpandMore />)}
               </ListItemButton>
-              <Collapse in={isGroupOpen} timeout="auto" unmountOnExit>
+              <Collapse id={collapseId} in={isGroupOpen} timeout="auto" unmountOnExit>
                 <List component="div" disablePadding>
-                  {group.applications
-                    .sort((a, b) => a.order - b.order)
-                    .map((app) => (
+                  {(() => {
+                    const sortedApplications = [...group.applications].sort(
+                      (a, b) => a.order - b.order,
+                    );
+                    return sortedApplications.map((app) => (
                       <ApplicationLink key={app.name} app={app} />
-                    ))}
+                    ));
+                  })()}
                 </List>
               </Collapse>
             </React.Fragment>
           );
         })}
       </List>
-    </Menu>
+    </Popover>
   );
 }
 

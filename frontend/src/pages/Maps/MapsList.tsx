@@ -1,29 +1,28 @@
-import VisibilityIcon from '@mui/icons-material/Visibility';
-import IconButton from '@mui/material/IconButton';
+import Box from '@mui/material/Box';
 import { GridColDef } from '@mui/x-data-grid';
-import { useTranslation } from 'react-i18next';
 import { useCallback } from 'react';
-import GenericDataGrid from '../../components/PVDataGrid/PVDataGrid';
+import { useTranslation } from 'react-i18next';
 import PVActionsMenu, { createDefaultPVActions } from '../../components/PVDataGrid/PVActionsMenu';
+import GenericDataGrid from '../../components/PVDataGrid/PVDataGrid';
+import { ListActions } from '../../crud/CrudView';
 import { MapsModel } from '../../models/maps.model';
 
 interface MapsListProps {
-  data: MapsModel[];
-  onEdit: (record: MapsModel) => void;
-  onRemove: (record: MapsModel) => void;
-  checkboxSelection: boolean;
+  readonly data: MapsModel[];
+  readonly actions?: ListActions<MapsModel>;
+  readonly checkboxSelection: boolean;
 }
 
-function MapsList({ data, onEdit, onRemove, checkboxSelection }: MapsListProps) {
+function MapsList({ data, actions, checkboxSelection }: MapsListProps) {
   const { t } = useTranslation();
 
   const getActions = useCallback(
     (record: MapsModel) => {
-      const editAction = () => onEdit(record);
-      const removeAction = () => onRemove(record);
+      const editAction = () => actions?.onEdit?.(record);
+      const removeAction = () => actions?.onRemove?.(record);
       return createDefaultPVActions(t, editAction, removeAction);
     },
-    [t, onEdit, onRemove],
+    [t, actions],
   );
 
   const columns: GridColDef<MapsModel>[] = [
@@ -41,25 +40,27 @@ function MapsList({ data, onEdit, onRemove, checkboxSelection }: MapsListProps) 
       filterable: false,
       disableColumnMenu: true,
       renderCell: (params) => (
-        <>
-          <IconButton aria-label="view">
-            <VisibilityIcon />
-          </IconButton>
+        <Box sx={{ display: 'flex', justifyContent: 'flex-end', width: '100%' }}>
           <PVActionsMenu<MapsModel> record={params.row} actions={getActions(params.row)} />
-        </>
+        </Box>
       ),
     },
   ];
 
   return (
     <GenericDataGrid
+      variants={{ scope: 'crud' }}
       rows={data}
       columns={columns}
-      pageSize={5}
       checkboxSelection={checkboxSelection}
       disableRowSelectionOnClick
       testId="data-list"
     />
   );
 }
+
+MapsList.defaultProps = {
+  actions: undefined,
+};
+
 export default MapsList;

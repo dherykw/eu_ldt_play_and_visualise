@@ -1,15 +1,58 @@
-import { Box, IconButton, Typography, Tooltip } from '@mui/material';
+import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
+import VisibilityIcon from '@mui/icons-material/Visibility';
 import VisibilityOffIcon from '@mui/icons-material/VisibilityOff';
 import ZoomOutMapIcon from '@mui/icons-material/ZoomOutMap';
-import MoreVertIcon from '@mui/icons-material/MoreVert';
+import { Box, IconButton, Tooltip, Typography } from '@mui/material';
+import { useTranslation } from 'react-i18next';
+import { MapError } from '../../../components/Maps/maps.interfaces';
+import PVActionsMenu, { PVActionsMenuItem } from '../../../components/PVDataGrid/PVActionsMenu';
+import { MapLayer, MapPlot } from '../../../models/maps.model';
+
+interface ShowErrorProps {
+  readonly errors: MapError[];
+}
+
+function ShowError({ errors }: ShowErrorProps): React.ReactElement | null {
+  const { t } = useTranslation();
+  if (!errors || errors.length === 0) {
+    return null;
+  }
+
+  const errorMessage = errors[0].error.message;
+
+  return (
+    <Box
+      sx={{
+        marginLeft: 2,
+        color: 'error.main',
+        display: 'flex',
+        alignItems: 'center',
+      }}
+      data-testid="maps-form-item-errors"
+    >
+      <Typography variant="caption" display="block">
+        {t('domains.maps.layers.errors.layerCannotBeDisplayed')}
+      </Typography>
+      <Tooltip title={errorMessage}>
+        <IconButton size="small">
+          <InfoOutlinedIcon fontSize="small" />
+        </IconButton>
+      </Tooltip>
+    </Box>
+  );
+}
 
 export interface MapsFormItemProps {
-  name: string;
-  type?: string;
-  color?: string;
-  onZoom?: () => void;
-  onToggleVisibility?: () => void;
-  onMenuClick?: () => void;
+  readonly name: string;
+  readonly type?: string;
+  readonly color?: string;
+  readonly onZoom?: () => void;
+  readonly onToggleVisibility?: () => void;
+  readonly visibility?: boolean;
+  readonly errors: MapError[];
+  readonly record: MapLayer | MapPlot;
+  readonly actions: PVActionsMenuItem<{ id: string }>[];
+  readonly isReadOnly: boolean;
 }
 
 function MapsFormItem({
@@ -18,56 +61,77 @@ function MapsFormItem({
   color = '#1E88E5',
   onZoom,
   onToggleVisibility,
-  onMenuClick,
+  visibility,
+  errors,
+  record,
+  actions,
+  isReadOnly,
 }: MapsFormItemProps): React.ReactElement {
+  const { t } = useTranslation();
   return (
-    <Box
-      sx={{
-        display: 'flex',
-        alignItems: 'center',
-        paddingY: 1,
-        paddingX: 1.5,
-        borderBottom: '1px solid #eee',
-      }}
-    >
-      {/* Color bar */}
+    <Box data-testid="maps-form-item">
       <Box
         sx={{
-          width: '4px',
-          height: '40px',
-          backgroundColor: color,
-          borderRadius: '4px',
-          marginRight: 1.5,
+          display: 'flex',
+          flexDirection: 'column',
+          paddingY: 1,
+          paddingX: 1.5,
+          borderBottom: '1px solid #eee',
         }}
-      />
-      {/* Name + type */}
-      <Box sx={{ flexGrow: 1 }}>
-        <Typography fontWeight={500} variant="body2">
-          {name}
-        </Typography>
-        {type && (
-          <Typography variant="caption" color="text.secondary">
-            [{type}]
-          </Typography>
-        )}
-      </Box>
-      {/* Actions */}
-      <Box sx={{ display: 'flex', gap: 0.5 }}>
-        <Tooltip title="Zoom to item">
-          <IconButton size="small" onClick={onZoom}>
-            <ZoomOutMapIcon fontSize="small" />
-          </IconButton>
-        </Tooltip>
-        <Tooltip title="Toggle visibility">
-          <IconButton size="small" onClick={onToggleVisibility}>
-            <VisibilityOffIcon fontSize="small" />
-          </IconButton>
-        </Tooltip>
-        <Tooltip title="Options">
-          <IconButton size="small" onClick={onMenuClick}>
-            <MoreVertIcon fontSize="small" />
-          </IconButton>
-        </Tooltip>
+      >
+        <Box sx={{ display: 'flex', alignItems: 'center' }}>
+          {/* Color bar */}
+          <Box
+            data-testid="color-bar"
+            sx={{
+              width: '4px',
+              height: '40px',
+              backgroundColor: color,
+              borderRadius: '4px',
+              marginRight: 1.5,
+            }}
+          />
+          {/* Name + type */}
+          <Box sx={{ flexGrow: 1 }}>
+            <Typography fontWeight={500} variant="body2">
+              {name}
+            </Typography>
+            {type && (
+              <Typography variant="caption" color="text.secondary">
+                [{t(`domains.maps.layers.types.${type}`)}]
+              </Typography>
+            )}
+          </Box>
+          {/* Actions */}
+          <Box sx={{ display: 'flex', gap: 0.5 }}>
+            {onZoom && (
+              <Tooltip title={t('domains.maps.layers.zoom')} data-testid="maps-form-list-item-zoom">
+                <IconButton size="small" onClick={onZoom}>
+                  <ZoomOutMapIcon fontSize="small" />
+                </IconButton>
+              </Tooltip>
+            )}
+
+            <Tooltip
+              title={t('domains.maps.layers.visibility')}
+              data-testid="maps-form-list-item-visibility"
+            >
+              <IconButton size="small" onClick={onToggleVisibility}>
+                {visibility ? (
+                  <VisibilityIcon fontSize="small" data-testid="visibility-on" />
+                ) : (
+                  <VisibilityOffIcon fontSize="small" data-testid="visibility-off" />
+                )}
+              </IconButton>
+            </Tooltip>
+            {!isReadOnly && (
+              <Tooltip title={t('domains.maps.layers.options')}>
+                <PVActionsMenu record={record} actions={actions} />
+              </Tooltip>
+            )}
+          </Box>
+        </Box>
+        <ShowError errors={errors} />
       </Box>
     </Box>
   );
@@ -78,7 +142,7 @@ MapsFormItem.defaultProps = {
   color: '#1E88E5',
   onZoom: () => {},
   onToggleVisibility: () => {},
-  onMenuClick: () => {},
+  visibility: true,
 };
 
 export default MapsFormItem;

@@ -1,8 +1,9 @@
 // src/components/PageHeader.tsx
-import type { ReactNode } from 'react';
-import { Box, Typography, Button, IconButton, Stack, Tooltip } from '@mui/material';
-import type { SxProps, Theme } from '@mui/material/styles';
 import FilterListIcon from '@mui/icons-material/FilterList';
+import { Box, IconButton, Stack, Tooltip, Typography } from '@mui/material';
+import type { SxProps, Theme } from '@mui/material/styles';
+import type { ReactNode } from 'react';
+import PVButton from '../PVButton/PVButton';
 import ToggleListView from './ToggleListView';
 
 interface ActionButtonProps {
@@ -17,13 +18,13 @@ interface ActionButtonProps {
 }
 
 interface PageHeaderProps {
-  title: string;
-  onToggleFilters?: () => void;
-  showFilterIcon?: boolean;
-  actions?: ActionButtonProps[];
-  onToggleView?: () => void;
-  currentView?: 'list' | 'kanban';
-  sx?: SxProps<Theme>;
+  readonly title: string;
+  readonly onToggleFilters?: () => void;
+  readonly showFilterIcon?: boolean;
+  readonly actions?: ActionButtonProps[];
+  readonly onToggleView?: () => void;
+  readonly currentView?: 'list' | 'kanban';
+  readonly sx?: SxProps<Theme>;
 }
 
 const PageHeader = function pageHeader({
@@ -41,8 +42,7 @@ const PageHeader = function pageHeader({
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',
-        py: 2,
-        mb: 3,
+        paddingBottom: '16px',
         ...sx,
       }}
     >
@@ -52,7 +52,7 @@ const PageHeader = function pageHeader({
 
       {onToggleView && <ToggleListView onToggleView={onToggleView} currentView={currentView!} />}
 
-      {(showFilterIcon || actions.length > 0) && (
+      {((showFilterIcon ?? false) || actions.length > 0) && (
         <Stack direction="row" spacing={1.5} alignItems="center">
           {showFilterIcon && onToggleFilters && (
             <Tooltip title="Toggle Filters">
@@ -63,35 +63,14 @@ const PageHeader = function pageHeader({
           )}
 
           {actions.map((action) => (
-            <Tooltip key={action.label} title={action.label}>
-              {action.disabled ? (
-                <span>
-                  <Button
-                    variant={action.variant || 'contained'}
-                    color={action.color || 'primary'}
-                    onClick={action.onClick}
-                    startIcon={action.startIcon}
-                    endIcon={action.endIcon}
-                    disabled={action.disabled || false}
-                    sx={action.sx}
-                  >
-                    {action.label}
-                  </Button>
-                </span>
-              ) : (
-                <Button
-                  variant={action.variant || 'contained'}
-                  color={action.color || 'primary'}
-                  onClick={action.onClick}
-                  startIcon={action.startIcon}
-                  endIcon={action.endIcon}
-                  disabled={action.disabled || false}
-                  sx={action.sx}
-                >
-                  {action.label}
-                </Button>
-              )}
-            </Tooltip>
+            <PVButton
+              key={action.label}
+              onClick={action.onClick}
+              variants={{ type: 'primary', scope: 'crud' }}
+              modifiers={{ disabled: !!action.disabled }}
+            >
+              {action.label}
+            </PVButton>
           ))}
         </Stack>
       )}

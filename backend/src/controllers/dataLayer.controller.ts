@@ -12,11 +12,20 @@ import {
   getAPIAuthInfo,
   getDataFromAPI,
   getDataFromDB,
+  getCsrfHandshake,
 } from '@services/dataLayerData.service.js';
+import {
+  streamDataLayerData,
+  Streamer,
+} from '@services/dataLayerDataStream.service.js';
 import { FastifyReply, FastifyRequest } from 'fastify';
 import { constants as HTTP_CONSTANTS } from 'http2';
 import { authProvider } from '../providers/provider-resolver.js';
-import { DataLayerBody, DataLayerParams } from '../types/dataLayer.types.js';
+import {
+  DataLayerBody,
+  DataLayerParams,
+  DataLayerDataType,
+} from '../types/dataLayer.types.js';
 import { FilterRoute } from '../types/filter.type.js';
 import { sanitizeResponse } from '../utils/sanitizeResponse.js';
 
@@ -162,12 +171,10 @@ export const updateDataLayer = async (
       });
     }
 
-    await t!.commit();
     return res
       .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
       .send(sanitizeResponse(updatedDataLayer));
   } catch (error) {
-    await t!.rollback();
     const errorMessage =
       error instanceof Error ? error.message : 'Unknown error';
 
@@ -177,7 +184,7 @@ export const updateDataLayer = async (
       errorMessage.includes('DataLayer not found') ||
       errorMessage.includes('Municipality is required')
     ) {
-      res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+      return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
         error: 'Error updating data layer',
         details: errorMessage,
       });
@@ -258,30 +265,98 @@ export const getDataLayerByName = async (
 };
 
 export const getDataLayerData = async (
-  req: FastifyRequest<{ Params: DataLayerParams }>,
+  req: FastifyRequest<{
+    Params: DataLayerParams;
+    Querystring: { type?: DataLayerDataType };
+  }>,
   res: FastifyReply
 ): Promise<void> => {
+  let streamer: Streamer | undefined;
   try {
     const { dataLayerId } = req.params;
 
     if (!dataLayerId) {
-      return res
+      res
         .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
         .send({ error: 'dataLayerId is required' });
+      return undefined;
     }
 
-    const { data, features, errors } = await fetchDataLayerData(dataLayerId, {
-      getDataFromDB,
-      getAPIAuthInfo,
-      getDataFromAPI,
-    });
+    // Check if the client accepts Server-Sent Events
+    const acceptHeader = req.headers.accept;
+    const isSSE = acceptHeader?.includes('text/event-stream');
 
-    return res
+    const cookieHeader = req.headers.cookie ?? '';
+    const type = Object.values(DataLayerDataType).includes(
+      req.query.type as DataLayerDataType
+    )
+      ? req.query.type
+      : DataLayerDataType.GEO;
+
+    if (isSSE) {
+      // SSE logic
+      res.raw.writeHead(HTTP_CONSTANTS.HTTP_STATUS_OK, {
+        'Content-Type': 'text/event-stream',
+        'Cache-Control': 'no-cache',
+        Connection: 'keep-alive',
+      });
+
+      streamer = {
+        write: (formattedData: string) => {
+          res.raw.write(formattedData);
+        },
+        close: () => {
+          res.raw.end();
+        },
+        onClientDisconnect: (callback: () => void) => {
+          req.raw.on('close', callback);
+        },
+        registerCleanup: () => {},
+        executeCleanup: () => {},
+      };
+
+      await streamDataLayerData(dataLayerId, cookieHeader, streamer, {
+        getDataFromDB,
+        getAPIAuthInfo,
+        getDataFromAPI,
+        getCsrfHandshake,
+      });
+      return undefined;
+    }
+    // Existing REST logic
+    const { data, properties, errors, bounds } = await fetchDataLayerData(
+      dataLayerId,
+      cookieHeader,
+      {
+        getDataFromDB,
+        getAPIAuthInfo,
+        getDataFromAPI,
+        getCsrfHandshake,
+      },
+      type
+    );
+
+    res
       .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
-      .send({ data, features, errors });
-  } catch {
-    return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+      .send({ data, properties, errors, bounds });
+    return undefined;
+  } catch (error: any) {
+    const errorMessage =
+      error instanceof Error ? error.message : 'Unknown error';
+
+    if (streamer) {
+      // If SSE headers were sent, send an SSE error event
+      streamer.write(
+        `event: error\ndata: ${JSON.stringify({ error: 'Error retrieving data layer data', details: errorMessage })}\n\n`
+      );
+      streamer.close();
+      return undefined;
+    }
+    // Otherwise, send a standard HTTP error response
+    res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
       error: 'Error retrieving data layer data',
+      details: errorMessage,
     });
+    return undefined;
   }
 };

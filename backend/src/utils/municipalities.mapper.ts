@@ -14,12 +14,18 @@ export interface MunicipalityResponse {
 export interface MunicipalityTechnicianResponse {
   id: string;
   name: string;
+  geographicalBoundary: {
+    minLatitude: number;
+    minLongitude: number;
+    maxLatitude: number;
+    maxLongitude: number;
+  };
 }
 
 export function toMunicipalityResponse(
   municipality: any
 ): MunicipalityResponse {
-  const dataSources = municipality.dataValues.DataSources || [];
+  const dataSources = municipality.dataValues.DataSources ?? [];
 
   return {
     id: municipality.dataValues.id,
@@ -49,5 +55,11 @@ export function toMunicipalityTechnicianResponse(
   return {
     id: municipality.dataValues.id,
     name: municipality.dataValues.name,
+    geographicalBoundary: {
+      minLatitude: municipality.dataValues.minLatitude,
+      minLongitude: municipality.dataValues.minLongitude,
+      maxLatitude: municipality.dataValues.maxLatitude,
+      maxLongitude: municipality.dataValues.maxLongitude,
+    },
   };
 }

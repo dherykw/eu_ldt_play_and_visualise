@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next';
+import { ExpandMore } from '@mui/icons-material';
 import { Autocomplete, AutocompleteProps, TextField, TextFieldProps } from '@mui/material';
 import React from 'react';
 import {
@@ -15,14 +17,14 @@ interface PVSelectOption {
 }
 
 interface Props<TF extends FieldValues, TN extends Path<TF> = Path<TF>> {
-  name: TN;
-  control: Control<TF>;
-  label: string;
-  options: PVSelectOption[];
-  rules?: RegisterOptions<TF, TN>;
-  defaultValue?: PathValue<TF, TN>;
-  textFieldProps?: TextFieldProps;
-  autocompleteProps?: AutocompleteProps<PVSelectOption, false, false, false>;
+  readonly name: TN;
+  readonly control: Control<TF>;
+  readonly label: string;
+  readonly options: PVSelectOption[];
+  readonly rules?: RegisterOptions<TF, TN>;
+  readonly defaultValue?: PathValue<TF, TN>;
+  readonly textFieldProps?: TextFieldProps;
+  readonly autocompleteProps?: Partial<AutocompleteProps<PVSelectOption, false, false, false>>;
 }
 
 function PVSelect<TF extends FieldValues, TN extends Path<TF> = Path<TF>>({
@@ -35,6 +37,8 @@ function PVSelect<TF extends FieldValues, TN extends Path<TF> = Path<TF>>({
   textFieldProps,
   autocompleteProps,
 }: Props<TF, TN>): React.ReactElement {
+  const { t } = useTranslation();
+
   return (
     <Controller
       name={name}
@@ -45,15 +49,17 @@ function PVSelect<TF extends FieldValues, TN extends Path<TF> = Path<TF>>({
         <Autocomplete
           // disablePortal
           options={options}
+          noOptionsText={t('common.noOptions')}
           getOptionLabel={(option) => option.label}
+          popupIcon={<ExpandMore />}
           renderInput={(params) => (
             <TextField
               {...params}
               label={label}
-              margin="dense"
+              margin="none"
               fullWidth={textFieldProps?.fullWidth}
               error={!!fieldState.error}
-              helperText={fieldState.error?.message || ' '}
+              helperText={fieldState.error?.message}
               variant={textFieldProps?.variant}
               size={textFieldProps?.size}
               color={textFieldProps?.color}
@@ -69,14 +75,14 @@ function PVSelect<TF extends FieldValues, TN extends Path<TF> = Path<TF>>({
               }}
               sx={{
                 '& .MuiInputBase-root': {
-                  height: '44px',
+                  height: '56px',
                   paddingRight: '14px',
-                  paddingLeft: '14px',
+                  paddingLeft: '10px',
                   boxSizing: 'border-box',
                   backgroundColor: 'white',
                 },
                 '& .MuiInputBase-input': {
-                  padding: 0,
+                  paddingLeft: '40px',
                   lineHeight: '44px',
                   height: '44px',
                   boxSizing: 'border-box',
@@ -85,9 +91,9 @@ function PVSelect<TF extends FieldValues, TN extends Path<TF> = Path<TF>>({
               }}
             />
           )}
-          onChange={(_, value) => field.onChange(value?.value || null)}
+          onChange={(_, value) => field.onChange(value?.value ?? null)}
           onBlur={field.onBlur}
-          value={options.find((option) => option.value === field.value) || null}
+          value={options.find((option) => option.value === field.value) ?? null}
           disabled={autocompleteProps?.disabled}
         />
       )}

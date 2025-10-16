@@ -7,21 +7,20 @@ const { DataTypes } = SequelizePkg;
 interface MapDatalayerAttributes {
   map_id: string;
   datalayer_id: string;
+  key: string;
   configuration: DataLayerConfiguration;
 }
 
 interface MapDatalayerCreationAttributes
   extends Optional<MapDatalayerAttributes, 'map_id'> {}
 
-export class MapDatalayer
-  extends BaseModel<MapDatalayerAttributes, MapDatalayerCreationAttributes>
-  implements MapDatalayerAttributes
-{
-  public map_id!: string;
+export class MapDatalayer extends BaseModel<
+  MapDatalayerAttributes,
+  MapDatalayerCreationAttributes
+> {
+  declare datalayer_id: string;
 
-  public datalayer_id!: string;
-
-  public configuration!: DataLayerConfiguration;
+  declare key: string;
 
   static initialize(sequelize: SequelizePkg.Sequelize) {
     MapDatalayer.init(
@@ -32,6 +31,11 @@ export class MapDatalayer
           allowNull: false,
         },
         datalayer_id: {
+          type: DataTypes.UUID,
+          primaryKey: true,
+          allowNull: false,
+        },
+        key: {
           type: DataTypes.UUID,
           primaryKey: true,
           allowNull: false,

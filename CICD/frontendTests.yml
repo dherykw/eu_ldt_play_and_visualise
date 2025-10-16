@@ -31,8 +31,6 @@ jobs:
           targetType: 'inline'
           script: |
             make save-backend-env
-            npm install --workspace=tests --legacy-peer-deps
-            npx playwright install --with-deps
             docker compose -f docker-compose.yml up -d
         displayName: 'Initialize Environment for $(BROWSER)'
 
@@ -40,10 +38,15 @@ jobs:
         inputs:
           targetType: 'inline'
           script: |
-            npx bddgen
-            BROWSER=$(BROWSER) npx playwright test
+            BROWSER=$(BROWSER) make acceptance-tests-browser
         displayName: 'Run Tests - $(BROWSER)'
-
+      - task: Bash@3
+        condition: and(always(), eq(variables['BROWSER'], 'chromium'))
+        inputs:
+          targetType: 'inline'
+          script: |
+            make api-tests
+        displayName: 'Run API Tests'
       - task: PublishTestResults@2
         condition: always()
         inputs:

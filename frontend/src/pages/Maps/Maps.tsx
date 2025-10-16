@@ -1,37 +1,39 @@
-import { useCallback, useEffect, useState, useReducer, ReactElement, useRef, useMemo } from 'react';
+import { ReactElement, useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useNavigate, useParams } from 'react-router-dom';
+import MapGrid from '../../components/KanbanView/MapGrid';
+import type { PVSnackbarProps } from '../../components/PVSnackbar/PVSnackbar';
+import { IFilter } from '../../config/interfaces';
+import { BREADCRUMBS } from '../../config/routes.const';
+import { useApiService } from '../../context/ApiServiceContext';
+import { useBreadcrumb } from '../../context/BreadcrumbContext';
+import { useReadOnly } from '../../context/ReadOnlyContext';
 import {
   getCrumbCfg,
+  getErrSnack,
   getListAct,
   getMutCmd,
   getMutOut,
-  shouldReload,
   getNotifications,
-  getErrSnack,
+  shouldReload,
 } from '../../crud/crud.utils';
-import { getShowUI } from '../../crud/getShowUI';
-import { useBreadcrumb } from '../../context/BreadcrumbContext';
-import { BREADCRUMBS } from '../../config/routes.const';
-import useList from '../../hooks/useList';
-import useMutate from '../../hooks/useMutate';
-import { MapsFormData, MapsModel as DSModel } from '../../models/maps.model';
-import SearchFilter from '../../crud/SearchFilter';
-import DataList from './MapsList';
-import MunMutations from './MapsMutations';
 import {
-  crudReducer,
-  getInitialState,
-  CRUD_STATE as CS,
   CRUD_ACTION_TYPE as CAT,
   CrudAction,
+  crudReducer,
   CrudState,
+  CRUD_STATE as CS,
+  getInitialState,
 } from '../../crud/crudReducer';
-import { IFilter } from '../../config/interfaces';
-import { useApiService } from '../../context/ApiServiceContext';
+import type { CrudViewProps, ListProps, MutationsProps } from '../../crud/CrudView';
 import CrudView from '../../crud/CrudView';
-import MapGrid from '../../components/KanbanView/MapGrid';
-import type { CrudViewProps, MutationsProps, ListProps } from '../../crud/CrudView';
-import type { PVSnackbarProps } from '../../components/PVSnackbar/PVSnackbar';
+import { getShowUI } from '../../crud/getShowUI';
+import SearchFilter from '../../crud/SearchFilter';
+import useList from '../../hooks/useList';
+import useMutate from '../../hooks/useMutate';
+import { MapsModel as DSModel, MapLayer, MapPlot, MapsFormData } from '../../models/maps.model';
+import DataList from './MapsList';
+import MunMutations from './MapsMutations';
 
 interface MapGridItem {
   id: string;
@@ -40,6 +42,8 @@ interface MapGridItem {
   scope?: string;
   style_url?: string;
   imageUrl?: string;
+  layers?: MapLayer[];
+  plots?: MapPlot[];
 }
 
 type DSState = CrudState<DSModel, MapsFormData>;
@@ -52,6 +56,9 @@ const Maps = function MapsComponent(): ReactElement {
   const { t } = useTranslation();
   const { setBreadcrumbs } = useBreadcrumb();
   const apiService = useApiService();
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const { isReadOnly, setIsReadOnly } = useReadOnly();
 
   const localReducer: React.Reducer<DSState, DSAction> = crudReducer;
   const initialState: DSState = {
@@ -193,7 +200,7 @@ const Maps = function MapsComponent(): ReactElement {
     if (newNotif.length > 0) {
       setActiveSnackbars((prevSnackbars) => [
         ...prevSnackbars,
-        ...newNotif.map((snack) => ({ ...snack, id: Date.now().toString() + Math.random() })),
+        ...newNotif.map((snack) => ({ ...snack, id: crypto.randomUUID() })),
       ]);
     }
 
@@ -211,9 +218,15 @@ const Maps = function MapsComponent(): ReactElement {
 
   useEffect(() => {
     setBreadcrumbs(
-      getCrumbCfg(state.status, BREADCRUMBS.MAPS, `${domainKey}.create`, `${domainKey}.edit`),
+      getCrumbCfg(
+        state.status,
+        BREADCRUMBS.MAPS,
+        `${domainKey}.create`,
+        `${domainKey}.edit`,
+        isReadOnly ? `${domainKey}.view` : undefined,
+      ),
     );
-  }, [state.status, setBreadcrumbs, t]);
+  }, [state.status, setBreadcrumbs, t, isReadOnly]);
 
   useEffect(() => {
     setListTrigger(Date.now());
@@ -245,7 +258,7 @@ const Maps = function MapsComponent(): ReactElement {
       latestFormDataRef.current = formData;
       const formUpdateAction: DSAction = { type: CAT.FORM_UPDATE, payload: formData };
       dispatch(formUpdateAction);
-      if (state.current && state.current.id) {
+      if (state.current?.id) {
         const saveEditAction: DSAction = { type: CAT.SAVE_EDIT_REQ };
         dispatch(saveEditAction);
       } else {
@@ -277,7 +290,7 @@ const Maps = function MapsComponent(): ReactElement {
     [dispatch],
   );
 
-  const handleConfirmRemove = useCallback(async (): Promise<void> => {
+  const handleConfirmRemove = useCallback((): void => {
     const action: DSAction = { type: CAT.DELETE_REQ };
     dispatch(action);
   }, [dispatch]);
@@ -286,6 +299,20 @@ const Maps = function MapsComponent(): ReactElement {
     const action: DSAction = { type: CAT.DELETE_CONFIRM_CANCEL };
     dispatch(action);
   }, [dispatch]);
+
+  useEffect(() => {
+    if (id && state.status === CS.LIST_VIEW && state.items.length > 0) {
+      const record = state.items.find((item) => item.id === id);
+      if (record) {
+        setIsReadOnly(true);
+        handleEditMaps(record);
+      } else {
+        navigate('/404');
+      }
+    } else if (!id) {
+      setIsReadOnly(false);
+    }
+  }, [id, state.status, state.items, handleEditMaps, navigate, setIsReadOnly]);
 
   const uiFlags = useMemo(() => {
     const params = {
@@ -315,6 +342,10 @@ const Maps = function MapsComponent(): ReactElement {
       description: item.description,
       scope: item.scope,
       style_url: item.style_url,
+      imageUrl: item.map_image,
+      layers: item.layers,
+      plots: item.plots,
+      municipalities: item.municipalities,
     }));
     return items;
   }, [state.items]);
@@ -346,8 +377,10 @@ const Maps = function MapsComponent(): ReactElement {
   let pageTitle = t(BREADCRUMBS.MAPS.label);
   if (state.status === CS.FORM_NEW || state.status === CS.NEW_ERROR) {
     pageTitle = t(`${domainKey}.create`);
-  } else if (state.status === CS.FORM_EDIT || state.status === CS.EDIT_ERROR) {
+  } else if ((state.status === CS.FORM_EDIT || state.status === CS.EDIT_ERROR) && !isReadOnly) {
     pageTitle = t(`${domainKey}.edit`);
+  } else if ((state.status === CS.FORM_EDIT || state.status === CS.EDIT_ERROR) && isReadOnly) {
+    pageTitle = t(`${domainKey}.view`);
   }
 
   const crudViewProps: CrudViewProps<DSModel, MapsFormData> = {
@@ -372,8 +405,6 @@ const Maps = function MapsComponent(): ReactElement {
       onToggleFilters: handleToggleFilters,
       onFiltersChange: handleFiltersChange,
       onNew: handleNewMaps,
-      onEdit: handleEditMaps,
-      onRemove: handleRemoveMaps,
       onSave: handleSaveMaps,
       onFormChange: handleFormChange,
       onClosePanel: handleCloseMutationPanel,
@@ -381,6 +412,10 @@ const Maps = function MapsComponent(): ReactElement {
       onCancelRemove: handleCancelRemove,
       onToggleView: () => {
         dispatch({ type: CAT.TOGGLE_VIEW });
+      },
+      listActions: {
+        onEdit: handleEditMaps,
+        onRemove: handleRemoveMaps,
       },
     },
     text: {
@@ -407,6 +442,8 @@ const Maps = function MapsComponent(): ReactElement {
       handlers={crudViewProps.handlers}
       text={crudViewProps.text}
       t={crudViewProps.t}
+      // eslint-disable-next-line max-len, prettier/prettier
+      showPageHeader={state.status === CS.FORM_EDIT || state.status === CS.FORM_NEW || state.status === CS.SAVING_NEW || state.status === CS.SAVING_EDIT}
     />
   );
 };

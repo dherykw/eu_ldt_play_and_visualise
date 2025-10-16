@@ -2,16 +2,30 @@ import Box from '@mui/material/Box';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { MapRef } from 'react-map-gl/maplibre';
 import MapController from '../../../components/Maps/MapController';
-import type { MapInitialViewState } from '../../../components/Maps/maps.interfaces';
+import type {
+  LayerConfig,
+  MapError,
+  MapInitialViewState,
+  MapStyleInfo,
+} from '../../../components/Maps/maps.interfaces';
 import MapView from '../../../components/Maps/MapView';
 import { useApiService } from '../../../context/ApiServiceContext';
+import { GeographicalBoundary } from '../../../models/municipalities.model';
 
-interface MapsFormVisualizationProps {
-  id: string | undefined;
-  mapStyle: string;
-  mapRef: React.RefObject<MapRef | null>;
-  shouldCapture: boolean;
-  onMapCaptured: (imageData: string | null, error?: string) => void;
+export interface MapsFormVisualizationProps {
+  readonly id: string | undefined;
+  readonly mapStyle: string | undefined;
+  readonly mapRef: React.RefObject<MapRef | null>;
+  readonly shouldCapture: boolean;
+  readonly maxBytesForImage?: number;
+  readonly onMapCaptured: (imageData: string | null, error?: string) => void;
+  readonly layers: LayerConfig[];
+  readonly onMapControllerErrors: (errors: MapError[]) => void;
+  readonly onFeatureClick?: (properties: GeoJSON.GeoJsonProperties | null) => void;
+  readonly onMapStyleData: (mapStyleInfo: MapStyleInfo) => void;
+  readonly currentMapMode: string;
+  readonly onApplyCompareResult?: (layers: LayerConfig[]) => void;
+  readonly combineBoundary: GeographicalBoundary;
 }
 
 function MapsFormVisualization({
@@ -19,27 +33,33 @@ function MapsFormVisualization({
   mapStyle,
   mapRef,
   shouldCapture,
+  maxBytesForImage,
   onMapCaptured,
+  layers,
+  onMapControllerErrors,
+  onFeatureClick,
+  onMapStyleData,
+  currentMapMode,
+  onApplyCompareResult,
+  combineBoundary,
 }: MapsFormVisualizationProps) {
   const apiService = useApiService();
   const initialViewState: MapInitialViewState = {
-    longitude: -3.7,
-    latitude: 40.0,
-    zoom: 4,
+    bounds: [
+      [combineBoundary.minLongitude, combineBoundary.minLatitude],
+      [combineBoundary.maxLongitude, combineBoundary.maxLatitude],
+    ],
+    zoom: 3,
     pitch: 0,
     bearing: 0,
   };
 
-  const style = { width: '1024px', height: '768px' };
+  const style = { width: '100%', height: '100%' };
 
   return (
     <Box
       sx={{
-        position: 'absolute',
-        top: 0,
-        bottom: 0,
-        left: 0,
-        right: 0,
+        borderRadius: ' 0px 0px 10px 10px',
         width: '100%',
         height: '100%',
         display: 'flex',
@@ -55,14 +75,27 @@ function MapsFormVisualization({
         initialViewState={initialViewState}
         mapStyle={mapStyle}
         style={style}
-        maxPitch={0}
+        layers={layers}
+        maxPitch={85}
         MapViewComponent={MapView}
         mapRef={mapRef}
         shouldCapture={shouldCapture}
+        maxBytesForImage={maxBytesForImage}
         onMapCaptured={onMapCaptured}
+        onErrors={onMapControllerErrors}
+        onFeatureClick={onFeatureClick}
+        onMapStyleData={onMapStyleData}
+        currentMapMode={currentMapMode}
+        onApplyCompareResult={onApplyCompareResult}
       />
     </Box>
   );
 }
+
+MapsFormVisualization.defaultProps = {
+  onFeatureClick: undefined,
+  maxBytesForImage: undefined,
+  onApplyCompareResult: undefined,
+};
 
 export default MapsFormVisualization;

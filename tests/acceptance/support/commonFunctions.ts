@@ -1,7 +1,11 @@
-import {Page} from "@playwright/test";
+import {Page, Locator, expect} from "@playwright/test";
 import * as fs from "fs";
 import {fileURLToPath} from "url";
 import {dirname} from "path";
+// @ts-ignore
+import RandExp from "randexp";
+import pixelmatch from 'pixelmatch';
+import { PNG } from 'pngjs';
 
 // @ts-ignore
 const __filename = fileURLToPath(import.meta.url);
@@ -39,14 +43,8 @@ export async function blockEditing(page: Page, url: string | RegExp) {
     });
 }
 
-export async function serverIsUnreachable(page: Page) {
-    const pageUrl = page.url();
-    const index = pageUrl.indexOf("code_challenge_method=S256") - 3;
-    const updatedPage = pageUrl.slice(0, index) + "AA" + pageUrl.slice(index + 2);
-    await page.goto(updatedPage);
-}
 
-export function isAuthStateFresh(filePath: string, maxAgeMinutes: number): boolean {
+    export function isAuthStateFresh(filePath: string, maxAgeMinutes: number): boolean {
     try {
         if (!fs.existsSync(filePath)) {
             return false;
@@ -80,7 +78,7 @@ export async function mockGetTools(page: Page, withTool: boolean) {
     });
 }
 
-export async function mockPolicy(page:Page) {
+export async function mockPolicy(page: Page) {
     await page.route(/api\/cookies\/cookiePolicy/, route => {
         route.fulfill({
             status: 200,
@@ -97,4 +95,78 @@ export async function mockPolicy(page:Page) {
             )
         });
     });
+}
+
+function generateStringFromRegex(regex: RegExp): string {
+    const randExp = new RandExp(regex);
+    return randExp.gen();
+}
+
+export function createRegexString(obj: any) {
+    const updatedObj = {...obj};
+
+    Object.entries(obj).forEach(([key, value]) => {
+        if (typeof value === 'string' && value.startsWith('REGEX-')) {
+            const newValue = value.replace('REGEX-', '');
+            updatedObj[key] = generateStringFromRegex(new RegExp(newValue));
+        }
+    });
+    return updatedObj;
+}
+
+export async function updateResponse(page: Page, url: string | RegExp, responseObject: any) {
+    await page.route(url, (route) => {
+        route.fulfill(responseObject);
+    });
+}
+
+export async function draggingItems({page, fromLocator, toLocator}: {
+    page: Page,
+    fromLocator: Locator,
+    toLocator: Locator
+}) {
+    const box = await toLocator.boundingBox();
+    await fromLocator.hover();
+    await page.mouse.down();
+    await page.mouse.move(box.x + 20, box.y - 20, {steps: 2})
+    await page.waitForTimeout(100)
+    await page.mouse.up();
+    await page.waitForTimeout(2000)
+    await page.waitForLoadState('networkidle');
+}
+
+export async function compareImages(image1: any, image2: any, isSame?: boolean, tolerancePixels?: number) {
+    const img1 = PNG.sync.read(image1);
+    const img2 = PNG.sync.read(image2);
+    const {width, height} = img1;
+    const diff = new PNG({width, height});
+    if(width !== img2.width || height !== img2.height) {
+        throw new Error(
+            `Images have different dimensions: ${width}x${height} vs ${img2.width}x${img2.height}`
+        );
+    }
+
+    const pixelDiff = pixelmatch(img1.data, img2.data, diff.data, width, height, {
+        threshold: 0.1, // 0-1, lower = more sensitive
+        includeAA: false, // Ignore anti-aliasing differences
+        alpha: 0.1, // Opacity of original image in diff output
+        aaColor: [255, 255, 0], // Color of anti-aliased pixels in diff output
+        diffColor: [255, 0, 255], // Color of different pixels in diff output
+        diffColorAlt: null, // Alternative color to use for different pixels
+    });
+
+    console.log(`Pixel difference count: ${pixelDiff}`);
+    const tolerancePixelsValue = tolerancePixels || Math.floor((width * height) * 0.001); // 0.1% tolerance
+    if (isSame) {
+        expect(pixelDiff).toBeLessThanOrEqual(tolerancePixelsValue);
+    } else {
+        expect(pixelDiff).toBeGreaterThan(tolerancePixelsValue);
+    }
+
+    // Optional: Save diff image for debugging
+    if (pixelDiff > 0 && process.env.DEBUG) {
+        const diffBuffer = PNG.sync.write(diff);
+        const diffFilename = `diff-${Date.now()}.png`;
+        fs.writeFileSync(diffFilename, diffBuffer);
+    }
 }

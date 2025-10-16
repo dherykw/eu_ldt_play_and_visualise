@@ -29,9 +29,17 @@ rules:
   react/jsx-props-no-spreading: warn
   react/no-unescaped-entities: off
   react/jsx-one-expression-per-line: off
+  react/prefer-read-only-props: error
+  react-hooks/rules-of-hooks: error
+  '@typescript-eslint/prefer-nullish-coalescing': error
+  '@typescript-eslint/no-unnecessary-type-assertion': error
 settings:
   react:
     version: detect
+  import/resolver:
+    node:
+      paths:
+        - ./node_modules
 ignorePatterns:
   - dist/*
   - coverage/*

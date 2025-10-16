@@ -33,6 +33,7 @@ describe('Cookie Service', () => {
       update: jest.fn(),
       delete: jest.fn(),
     };
+    jest.spyOn(console, 'error').mockImplementation(() => {});
     jest.clearAllMocks();
   });
 
@@ -62,6 +63,15 @@ describe('Cookie Service', () => {
 
       expect(mockApiService.request).toHaveBeenCalledWith('cookies/cookiePolicy/123', 'GET');
       expect(result).toBe(true);
+    });
+
+    it('should return false if policy is an empty array', async () => {
+      (mockApiService.request as jest.Mock).mockResolvedValueOnce([]);
+
+      const result = await getCookiesPolicybyUserId(mockApiService, '123');
+
+      expect(mockApiService.request).toHaveBeenCalledWith('cookies/cookiePolicy/123', 'GET');
+      expect(result).toBe(false);
     });
 
     it('should return false if policy does not exist (status 404)', async () => {
@@ -134,5 +144,9 @@ describe('Cookie Service', () => {
         body: JSON.stringify([mockCookiePolicy]),
       });
     });
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
   });
 });

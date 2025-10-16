@@ -45,9 +45,9 @@ describe('ToolsMenu', () => {
     };
     return render(
       <ToolsMenu
-        toolsData={props.toolsData || defaultProps.toolsData}
-        anchorEl={props.anchorEl || defaultProps.anchorEl}
-        handleClose={props.handleClose || defaultProps.handleClose}
+        toolsData={props.toolsData ?? defaultProps.toolsData}
+        anchorEl={props.anchorEl ?? defaultProps.anchorEl}
+        handleClose={props.handleClose ?? defaultProps.handleClose}
       />,
     );
   };
@@ -118,5 +118,18 @@ describe('ToolsMenu', () => {
     const collapseIcon = groupCHeader.querySelector('[data-testid="ExpandLessIcon"]');
     expect(expandIcon).not.toBeInTheDocument();
     expect(collapseIcon).not.toBeInTheDocument();
+  });
+
+  test('handles undefined toolsData', () => {
+    render(
+      <ToolsMenu
+        // @ts-expect-error Testing undefined case
+        toolsData={undefined}
+        anchorEl={document.createElement('div')}
+        handleClose={jest.fn()}
+      />,
+    );
+    expect(screen.queryByText('Group A')).not.toBeInTheDocument();
+    expect(screen.queryByText('App A1')).not.toBeInTheDocument();
   });
 });

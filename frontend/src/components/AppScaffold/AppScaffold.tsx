@@ -1,36 +1,44 @@
-/* eslint-disable operator-linebreak */
-import { useEffect, useRef } from 'react';
+import { useMediaQuery } from '@mui/material';
+import { useEffect, useRef, useState } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import Breadcrumb from '../Breadcrumb/Breadcrumb';
 import Sidebar from '../Sidebar/Sidebar';
 import Toolbar from '../Toolbar/Toolbar';
-import setupFocusTimer from './setupFocusTimer';
 import './AppScaffold.scss';
-import { APP_ROUTES } from '../../config/routes.const';
-import Mapsbar from '../MapsBar/Mapsbar';
+import setupFocusTimer from './setupFocusTimer';
 
 function AppScaffold() {
   const mainContentRef = useRef<HTMLElement>(null);
   const location = useLocation();
+  const isLargeScreen = useMediaQuery('(min-width: 1025px)');
+  const [isSideBarOpen, setIsSideBarOpen] = useState(isLargeScreen);
 
   useEffect(() => setupFocusTimer(mainContentRef), [location.pathname]);
 
-  // eslint-disable-next-line operator-linebreak
-  const isMapsSection =
-    location.pathname === APP_ROUTES.MAPS_VISUALISATION ||
-    location.pathname === APP_ROUTES.DATALAYERS ||
-    location.pathname === APP_ROUTES.PLOTS;
+  useEffect(() => {
+    setIsSideBarOpen(isLargeScreen);
+  }, [isLargeScreen]);
+
+  const toggleSidebar = () => {
+    setIsSideBarOpen(!isSideBarOpen);
+  };
 
   return (
     <main className="app-scaffold-container" ref={mainContentRef} tabIndex={-1}>
       <Toolbar />
-      <Breadcrumb />
-      <div className="wrapper">
-        <Sidebar />
-        {isMapsSection && <Mapsbar />}
+      <Breadcrumb onToggleSidebar={toggleSidebar} isSideBarOpen={isSideBarOpen} />
+      <div
+        className="wrapper"
+        style={{
+          paddingLeft: !isSideBarOpen ? '16px' : '0',
+        }}
+      >
+        {isSideBarOpen && <Sidebar />}
         <div className="app-container">
-          {/* Outlet key is important for focus */}
-          <Outlet key={location.pathname} />
+          <div className="app-content">
+            {/* Outlet key is important for focus */}
+            <Outlet key={location.pathname} />
+          </div>
         </div>
       </div>
     </main>

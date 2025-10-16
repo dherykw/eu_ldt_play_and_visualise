@@ -1,24 +1,84 @@
-import {
-  useFieldArray,
-  Controller,
-  Control,
-  FieldValues,
-  Path,
-  ArrayPath,
-  FieldArray,
-} from 'react-hook-form';
-import { Box, TextField, Button, IconButton, Typography, Stack } from '@mui/material';
 import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
 import DeleteIcon from '@mui/icons-material/Delete';
+import { Box, IconButton, Stack, TextField, Typography } from '@mui/material';
+import {
+  ArrayPath,
+  Control,
+  Controller,
+  FieldArray,
+  FieldValues,
+  Path,
+  useFieldArray,
+} from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
+import PVButton from '../PVButton/PVButton';
+
+interface KeyValueInputFieldProps<TFormValues extends FieldValues> {
+  readonly control: Control<TFormValues>;
+  readonly name: Path<TFormValues>;
+  readonly label: string;
+  readonly placeholder: string;
+  readonly 'data-testid': string;
+  readonly sx?: object;
+}
+
+function KeyValueInputField<TFormValues extends FieldValues>({
+  control,
+  name,
+  label,
+  placeholder,
+  'data-testid': dataTestId,
+  sx,
+}: KeyValueInputFieldProps<TFormValues>) {
+  const { t } = useTranslation();
+
+  return (
+    <Controller
+      name={name}
+      control={control}
+      rules={{ required: t('common.required_field') }}
+      render={({ field: { onChange, onBlur, value, ref }, fieldState: { error } }) => (
+        <TextField
+          label={label}
+          placeholder={placeholder}
+          variant="outlined"
+          size="small"
+          margin="dense"
+          error={!!error}
+          helperText={error?.message}
+          onChange={onChange}
+          onBlur={onBlur}
+          value={value}
+          inputRef={ref}
+          slotProps={{
+            input: { className: 'input-style' },
+            inputLabel: { shrink: true },
+            htmlInput: { 'data-testid': dataTestId },
+          }}
+          sx={{
+            '& .MuiOutlinedInput-root': {
+              height: '56px !important',
+              minHeight: '56px',
+            },
+            '& .MuiOutlinedInput-input': {
+              height: 'auto',
+              padding: '16px 14px',
+            },
+            ...sx,
+          }}
+        />
+      )}
+    />
+  );
+}
 
 interface KeyValueArrayFieldProps<
   TFormValues extends FieldValues,
   TName extends ArrayPath<TFormValues>,
 > {
-  control: Control<TFormValues>;
-  name: TName;
-  label: string;
+  readonly control: Control<TFormValues>;
+  readonly name: TName;
+  readonly label: string;
 }
 
 function KeyValueArrayField<TFormValues extends FieldValues, TName extends ArrayPath<TFormValues>>({
@@ -43,59 +103,22 @@ function KeyValueArrayField<TFormValues extends FieldValues, TName extends Array
       </Typography>
       <Stack spacing={1} sx={{ mt: 1 }}>
         {fields.map((item, index) => (
-          <Stack direction="row" spacing={2} key={item.id} alignItems="flex-start">
-            <Controller
+          <Stack direction="row" spacing={1} key={item.id} alignItems="flex-start">
+            <KeyValueInputField
+              control={control}
               name={`${name}.${index}.key` as Path<TFormValues>}
-              control={control}
-              rules={{ required: t('common.required_field') }}
-              render={({ field: { onChange, onBlur, value, ref }, fieldState: { error } }) => (
-                <TextField
-                  label={t('common.key')}
-                  placeholder={t('common.key')}
-                  variant="outlined"
-                  size="small"
-                  margin="dense"
-                  error={!!error}
-                  helperText={error?.message}
-                  onChange={onChange}
-                  onBlur={onBlur}
-                  value={value}
-                  inputRef={ref}
-                  sx={{ flex: '1 1 30%' }}
-                  slotProps={{
-                    input: { className: 'input-style' },
-                    inputLabel: { shrink: true },
-                    htmlInput: { 'data-testid': `${name}-key-${index}` },
-                  }}
-                />
-              )}
+              label={t('common.key')}
+              placeholder={t('common.key')}
+              data-testid={`${name}-key-${index}`}
+              sx={{ flex: '1 1 30%' }}
             />
-
-            <Controller
-              name={`${name}.${index}.value` as Path<TFormValues>}
+            <KeyValueInputField
               control={control}
-              rules={{ required: t('common.required_field') }}
-              render={({ field: { onChange, onBlur, value, ref }, fieldState: { error } }) => (
-                <TextField
-                  label={t('common.value')}
-                  placeholder={t('common.value')}
-                  variant="outlined"
-                  size="small"
-                  margin="dense"
-                  error={!!error}
-                  helperText={error?.message}
-                  onChange={onChange}
-                  onBlur={onBlur}
-                  value={value}
-                  inputRef={ref}
-                  fullWidth
-                  slotProps={{
-                    input: { className: 'input-style' },
-                    inputLabel: { shrink: true },
-                    htmlInput: { 'data-testid': `${name}-value-${index}` },
-                  }}
-                />
-              )}
+              name={`${name}.${index}.value` as Path<TFormValues>}
+              label={t('common.value')}
+              placeholder={t('common.value')}
+              data-testid={`${name}-value-${index}`}
+              sx={{ flex: '1 1 70%' }}
             />
 
             <IconButton
@@ -103,6 +126,7 @@ function KeyValueArrayField<TFormValues extends FieldValues, TName extends Array
               onClick={() => remove(index)}
               color="error"
               data-testid={`${name}-delete-${index}`}
+              sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}
             >
               <DeleteIcon />
             </IconButton>
@@ -110,17 +134,20 @@ function KeyValueArrayField<TFormValues extends FieldValues, TName extends Array
         ))}
       </Stack>
 
-      <Button
-        type="button"
-        variant="text"
-        startIcon={<AddCircleOutlineIcon />}
+      <PVButton
         onClick={handleAppend}
         data-testid={`${name}-add-button`}
+        variants={{ type: 'primary', scope: 'add' }}
       >
+        <AddCircleOutlineIcon fontSize="small" />
         {t('common.add')}
-      </Button>
+      </PVButton>
     </Box>
   );
 }
 
 export default KeyValueArrayField;
+
+KeyValueInputField.defaultProps = {
+  sx: {},
+};

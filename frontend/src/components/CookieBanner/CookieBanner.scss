@@ -1,4 +1,4 @@
-@use '../../assets/styles/variables' as *;
+
 
 .cookie-banner-dialog {
   .MuiDialog-paper {
@@ -9,7 +9,11 @@
     background-color: #fcfcfc;
 
     .MuiDialogTitle-root {
-      @include headline-x-small-font;
+      font-family: 'Open Sans', sans-serif;
+      font-weight: 700;
+      font-size: 20px;
+      line-height: 28px;
+      letter-spacing: 0.05px;
     }
 
     .MuiDialogContent-root {
@@ -20,7 +24,11 @@
 
       .cookie-banner-text {
         margin-top: 0px;
-        @include body-medium-font;
+        font-family: 'Open Sans', sans-serif;
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: 0.25px;
       }
 
       .cookie-banner-accordion {
@@ -30,7 +38,11 @@
         justify-content: space-between;
 
         .cookie-name {
-          @include label-large-font;
+          font-family: 'Open Sans', sans-serif;
+          font-weight: 600;
+          font-size: 14px;
+          line-height: 20px;
+          letter-spacing: 0.1px;
         }
       }
 
@@ -50,7 +62,11 @@
         }
 
         .MuiAccordionDetails-root {
-          @include body-medium-font;
+          font-family: 'Open Sans', sans-serif;
+          font-weight: 400;
+          font-size: 14px;
+          line-height: 20px;
+          letter-spacing: 0.25px;
         }
       }
     }

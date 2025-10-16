@@ -1,28 +1,27 @@
-import VisibilityIcon from '@mui/icons-material/Visibility';
-import IconButton from '@mui/material/IconButton';
+import Box from '@mui/material/Box';
 import { GridColDef } from '@mui/x-data-grid';
-import { useTranslation } from 'react-i18next';
 import { useCallback } from 'react';
-import GenericDataGrid from '../../components/PVDataGrid/PVDataGrid';
+import { useTranslation } from 'react-i18next';
 import PVActionsMenu, { createDefaultPVActions } from '../../components/PVDataGrid/PVActionsMenu';
+import GenericDataGrid from '../../components/PVDataGrid/PVDataGrid';
+import { ListActions } from '../../crud/CrudView';
 import { DataSourceModel } from '../../models/datasources.model';
 
 interface DataSourceListProps {
-  data: DataSourceModel[];
-  onEdit: (record: DataSourceModel) => void;
-  onRemove: (record: DataSourceModel) => void;
+  readonly data: DataSourceModel[];
+  readonly actions: ListActions<DataSourceModel>;
 }
 
-function DataSourceList({ data, onEdit, onRemove }: DataSourceListProps) {
+function DataSourceList({ data, actions }: DataSourceListProps) {
   const { t } = useTranslation();
 
   const getActions = useCallback(
     (record: DataSourceModel) => {
-      const editAction = () => onEdit(record);
-      const removeAction = () => onRemove(record);
+      const editAction = () => actions?.onEdit?.(record);
+      const removeAction = () => actions?.onRemove?.(record);
       return createDefaultPVActions(t, editAction, removeAction);
     },
-    [t, onEdit, onRemove],
+    [t, actions],
   );
 
   const columns: GridColDef<DataSourceModel>[] = [
@@ -40,21 +39,18 @@ function DataSourceList({ data, onEdit, onRemove }: DataSourceListProps) {
       filterable: false,
       disableColumnMenu: true,
       renderCell: (params) => (
-        <>
-          <IconButton aria-label="view">
-            <VisibilityIcon />
-          </IconButton>
+        <Box sx={{ display: 'flex', justifyContent: 'flex-end', width: '100%' }}>
           <PVActionsMenu<DataSourceModel> record={params.row} actions={getActions(params.row)} />
-        </>
+        </Box>
       ),
     },
   ];
 
   return (
     <GenericDataGrid
+      variants={{ scope: 'crud' }}
       rows={data}
       columns={columns}
-      pageSize={5}
       checkboxSelection
       disableRowSelectionOnClick
       data-testid="data-list"

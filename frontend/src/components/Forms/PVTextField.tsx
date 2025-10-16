@@ -32,14 +32,14 @@ interface ExplicitMuiProps {
 }
 
 interface Props<TF extends FieldValues, TN extends Path<TF> = Path<TF>> {
-  name: TN;
-  control: Control<TF>;
-  label: string;
-  rules?: CtrlR<TF, TN>;
-  type?: React.HTMLInputTypeAttribute;
-  defVal?: PathValue<TF, TN>;
-  muiProps?: ExplicitMuiProps;
-  onChange?: (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => void;
+  readonly name: TN;
+  readonly control: Control<TF>;
+  readonly label: string;
+  readonly rules?: CtrlR<TF, TN>;
+  readonly type?: React.HTMLInputTypeAttribute;
+  readonly defVal?: PathValue<TF, TN>;
+  readonly muiProps?: ExplicitMuiProps;
+  readonly onChange?: (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => void;
 }
 
 function PVTextField<TF extends FieldValues, TN extends Path<TF> = Path<TF>>({
@@ -52,20 +52,24 @@ function PVTextField<TF extends FieldValues, TN extends Path<TF> = Path<TF>>({
   muiProps,
   onChange,
 }: Props<TF, TN>): React.ReactElement {
-  const { variant, size, color, disabled, multiline, rows, InputProps, sx } = muiProps || {};
+  const { variant, size, color, disabled, multiline, rows, InputProps, sx } = muiProps ?? {};
+
+  const defaultSx = { margin: 0, ...sx };
 
   return (
     <Controller
       name={name}
       control={control}
       rules={rules}
-      defaultValue={defVal}
+      defaultValue={type === 'color' && defVal === '' ? undefined : defVal}
       render={({ field, fieldState }) => (
         <TextField
           name={field.name}
           value={field.value ?? ''}
           onChange={(event) => {
-            field.onChange(event);
+            const targetValue = event.target.value;
+            const newValue = type === 'color' && targetValue === '' ? undefined : targetValue;
+            field.onChange(newValue);
             if (onChange) {
               onChange(event);
             }
@@ -75,9 +79,9 @@ function PVTextField<TF extends FieldValues, TN extends Path<TF> = Path<TF>>({
           label={label}
           type={type}
           fullWidth
-          margin="dense"
+          margin="none"
           error={!!fieldState.error}
-          helperText={fieldState.error?.message || ' '}
+          helperText={fieldState.error?.message}
           variant={variant}
           size={size}
           color={color}
@@ -85,9 +89,9 @@ function PVTextField<TF extends FieldValues, TN extends Path<TF> = Path<TF>>({
           multiline={multiline}
           rows={rows}
           placeholder={label}
-          InputProps={InputProps}
-          sx={sx}
+          sx={defaultSx}
           slotProps={{
+            input: InputProps,
             inputLabel: {
               shrink: true,
             },

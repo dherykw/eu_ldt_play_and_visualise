@@ -13,8 +13,7 @@ export const errorResponseSchema = {
 export const getDataLayerDataSchema: FastifySchema = {
   tags: ['DataLayers'],
   summary: 'Get data for a specific data layer',
-  description:
-    'Retrieves data (properties and GeoJSON features) for a given data layer ID.',
+  description: 'Retrieves data for a given data layer ID.',
   params: {
     type: 'object',
     properties: {
@@ -26,28 +25,47 @@ export const getDataLayerDataSchema: FastifySchema = {
     },
     required: ['dataLayerId'],
   },
+  querystring: {
+    type: 'object',
+    properties: {
+      type: {
+        type: 'string',
+        enum: ['geo', 'base'],
+        description: 'Type of data layer data to retrieve',
+      },
+    },
+  },
   response: {
     200: {
       type: 'object',
       properties: {
         data: {
-          type: 'array',
-          items: { type: 'object' },
-          description: 'Array of data layer properties',
+          // If type is included we'll not get a response
+          // type: ['object', 'array', 'string', 'number', 'boolean', 'null'],
+          description: 'Raw data received from the external API',
         },
-        features: {
+        properties: {
           type: 'array',
-          items: { type: 'object' }, // GeoJSON Feature objects
-          description: 'Array of GeoJSON features',
+          items: { type: 'string' },
+          description: 'Array of properties or columns',
         },
         errors: {
           type: 'array',
-          items: { type: 'object' }, // Or a more specific error schema
+          items: { type: 'string' },
           description:
             'Array of errors encountered during data retrieval/processing',
         },
+        bounds: {
+          type: 'array',
+          items: { type: 'number' },
+          minItems: 4,
+          maxItems: 4,
+          description:
+            'Bounding box of the geographical data [minX, minY, maxX, maxY]',
+          nullable: true,
+        },
       },
-      required: ['data', 'features', 'errors'],
+      required: ['data', 'properties', 'errors', 'bounds'],
     },
     400: errorResponseSchema,
     404: errorResponseSchema,

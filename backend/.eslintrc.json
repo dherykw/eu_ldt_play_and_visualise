@@ -41,7 +41,10 @@
       "error",
       { "vars": "all", "args": "none", "ignoreRestSiblings": true }
     ],
-    "@typescript-eslint/no-unnecessary-type-assertion": "error"
+    "@typescript-eslint/no-unnecessary-type-assertion": "error",
+    "@typescript-eslint/prefer-nullish-coalescing": "error",
+    "@typescript-eslint/prefer-function-type": "error",
+    "@typescript-eslint/no-redundant-type-constituents": "error"
   },
   "ignorePatterns": [
     "dist",

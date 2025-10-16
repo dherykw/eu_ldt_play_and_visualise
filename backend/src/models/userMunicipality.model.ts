@@ -11,17 +11,10 @@ interface UserMunicipalityAttributes {
 interface UserMunicipalityCreationAttributes
   extends Optional<UserMunicipalityAttributes, 'user_id'> {}
 
-export class UserMunicipality
-  extends BaseModel<
-    UserMunicipalityAttributes,
-    UserMunicipalityCreationAttributes
-  >
-  implements UserMunicipalityAttributes
-{
-  public user_id!: string;
-
-  public municipality_id!: string;
-
+export class UserMunicipality extends BaseModel<
+  UserMunicipalityAttributes,
+  UserMunicipalityCreationAttributes
+> {
   static initialize(sequelize: SequelizePkg.Sequelize) {
     UserMunicipality.init(
       {

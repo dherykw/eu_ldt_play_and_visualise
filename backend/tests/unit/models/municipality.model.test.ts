@@ -3,6 +3,7 @@ import { DataTypes } from 'sequelize';
 import { Municipality } from '../../../src/models/municipality.model';
 
 vi.mock('../../../src/models/base.model.js', () => {
+  // NOSONAR
   class MockBaseModel {
     static init() {}
 
@@ -102,15 +103,22 @@ describe('Municipality Model', () => {
         DataSource: 'MockDataSourceModel',
         UserMunicipality: 'MockUserMunicipalityModel',
         DatalayerScope: 'MockDatalayerScopeModel',
+        Map: 'MockMapModel',
       };
 
       Municipality.associate(mockModels);
 
-      expect(belongsToManySpy).toHaveBeenCalledOnce();
+      expect(belongsToManySpy).toHaveBeenCalledTimes(2);
       expect(belongsToManySpy).toHaveBeenCalledWith(mockModels.DataSource, {
         through: 'municipality_datasource',
         foreignKey: 'municipality_id',
         otherKey: 'datasource_id',
+        timestamps: false,
+      });
+      expect(belongsToManySpy).toHaveBeenCalledWith(mockModels.Map, {
+        through: 'municipality_map',
+        foreignKey: 'municipality_id',
+        otherKey: 'map_id',
         timestamps: false,
       });
 

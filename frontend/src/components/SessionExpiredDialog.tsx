@@ -1,14 +1,15 @@
+import { useTranslation } from 'react-i18next';
+import { useAppConfigContext } from '../context/AppConfigContext';
 import { redirectToLogin } from '../services/auth.service';
 import PVDialog from './PVDialog/PVDialog';
 
-import { useAppConfigContext } from '../context/AppConfigContext';
-
 interface SessionExpiredDialogProps {
-  open: boolean;
+  readonly open: boolean;
 }
 
 function SessionExpiredDialog({ open }: SessionExpiredDialogProps) {
   const { config } = useAppConfigContext();
+  const { t } = useTranslation();
 
   const handleLoginRedirect = () => {
     if (config) {
@@ -23,9 +24,9 @@ function SessionExpiredDialog({ open }: SessionExpiredDialogProps) {
       // prettier-ignore
       content={(
         <>
-          Your session has expired due to inactivity.
+          {t('dialog.sessionExpired.title')}
           <br />
-          Please login again to continue using the app.
+          {t('dialog.sessionExpired.body')}
         </>
       )}
       width="400px"
@@ -34,7 +35,7 @@ function SessionExpiredDialog({ open }: SessionExpiredDialogProps) {
         {
           text: 'Login again',
           onClick: handleLoginRedirect,
-          variant: 'contained',
+          variants: { type: 'primary', scope: 'dialog' },
           autoFocus: true,
         },
       ]}

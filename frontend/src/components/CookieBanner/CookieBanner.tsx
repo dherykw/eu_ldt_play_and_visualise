@@ -9,8 +9,8 @@ import {
   DialogTitle,
   Typography,
 } from '@mui/material';
-import Button from '@mui/material/Button';
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useActiveSession } from '../../context/ActiveSessionContext';
 import { useAppConfigContext } from '../../context/AppConfigContext';
 import { Cookie } from '../../models/cookie.model';
@@ -23,10 +23,11 @@ import {
   getCookiesPolicybyUserId,
 } from '../../services/cookies.service';
 import CustomSwitch from '../CustomSwitch';
+import PVButton from '../PVButton/PVButton';
 import './CookieBanner.scss';
 
 interface CookieBannerProps {
-  apiService: IApiService;
+  readonly apiService: IApiService;
 }
 
 export default function CookieBanner({ apiService }: CookieBannerProps) {
@@ -35,6 +36,9 @@ export default function CookieBanner({ apiService }: CookieBannerProps) {
   const { user } = useActiveSession();
   const [showBanner, setShowBanner] = useState(false);
   const { config } = useAppConfigContext();
+  const { t } = useTranslation();
+
+  const TRANSLATION_PREFIX = 'domains.cookies';
 
   useEffect(() => {
     const fetchCookies = async () => {
@@ -105,13 +109,9 @@ export default function CookieBanner({ apiService }: CookieBannerProps) {
 
   return (
     <Dialog open={showBanner} scroll="paper" className="cookie-banner-dialog">
-      <DialogTitle>Manage Cookie Preferences</DialogTitle>
+      <DialogTitle>{t(`${TRANSLATION_PREFIX}.banner.title`)}</DialogTitle>
       <DialogContent>
-        <p className="cookie-banner-text">
-          We use cookies to enhance your experience, analyze site traffic, and serve tailored
-          content. You can manage your cookie preferences below. For more details, see our [Privacy
-          Policy document].
-        </p>
+        <p className="cookie-banner-text">{t(`${TRANSLATION_PREFIX}.banner.content`)}</p>
         {cookies.map((cookie, index) => (
           <Accordion key={cookie.id}>
             <AccordionSummary
@@ -121,7 +121,7 @@ export default function CookieBanner({ apiService }: CookieBannerProps) {
             >
               <div className="cookie-banner-accordion">
                 <Typography className="cookie-name" component="span">
-                  {cookie.name} Cookies
+                  {t(`${TRANSLATION_PREFIX}.${cookie.name.toLowerCase()}.name`)}
                 </Typography>
                 <CustomSwitch
                   defaultChecked
@@ -132,17 +132,19 @@ export default function CookieBanner({ apiService }: CookieBannerProps) {
                 />
               </div>
             </AccordionSummary>
-            <AccordionDetails>{cookie.content}</AccordionDetails>
+            <AccordionDetails>
+              {t(`${TRANSLATION_PREFIX}.${cookie.name.toLowerCase()}.description`)}
+            </AccordionDetails>
           </Accordion>
         ))}
       </DialogContent>
       <DialogActions>
-        <Button variant="text" onClick={handleLogout}>
-          Exit Application
-        </Button>
-        <Button variant="contained" onClick={handleAcceptCookies}>
-          Accept and continue
-        </Button>
+        <PVButton onClick={handleLogout} variants={{ type: 'secondary', scope: 'crud' }}>
+          {t(`${TRANSLATION_PREFIX}.buttons.reject`)}
+        </PVButton>
+        <PVButton onClick={handleAcceptCookies} variants={{ type: 'primary', scope: 'crud' }}>
+          {t(`${TRANSLATION_PREFIX}.buttons.accept`)}
+        </PVButton>
       </DialogActions>
     </Dialog>
   );

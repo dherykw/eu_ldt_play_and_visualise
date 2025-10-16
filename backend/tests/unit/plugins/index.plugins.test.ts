@@ -1,0 +1,20 @@
+import { FastifyInstance } from 'fastify';
+import { vi, describe, it, expect } from 'vitest';
+import { registerPlugins } from '../../../src/plugins/index.js';
+import * as logger from '../../../src/plugins/logging/logger.js';
+
+describe('registerPlugins', () => {
+  it('should register all plugins', async () => {
+    const mockServer = {
+      register: vi.fn(),
+    } as unknown as FastifyInstance;
+
+    vi.spyOn(logger, 'setupMorganLogger').mockImplementation(() => {});
+
+    await registerPlugins(mockServer);
+
+    expect(mockServer.register).toHaveBeenCalledTimes(5);
+    expect(logger.setupMorganLogger).toHaveBeenCalledTimes(1);
+    expect(logger.setupMorganLogger).toHaveBeenCalledWith(mockServer);
+  });
+});

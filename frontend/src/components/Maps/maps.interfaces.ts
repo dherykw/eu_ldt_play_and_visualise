@@ -1,3 +1,12 @@
+import { LayerProps } from 'react-map-gl/maplibre';
+import { FieldArrayWithId } from 'react-hook-form';
+import { CustomError } from '../../services/api';
+import { MapLayer, MapsFormData } from '../../models/maps.model';
+
+export interface MapStyleInfo {
+  fonts: string[];
+}
+
 export interface SourceConfig {
   id: string;
   type: string;
@@ -7,15 +16,78 @@ export interface SourceConfig {
 
 export interface LayerConfig {
   id: string;
-  source: string;
-  type: string;
-  [key: string]: unknown;
+  configuration: {
+    type: LayerProps['type'];
+    [key: string]: string;
+  };
+  rhfId: string;
 }
 
 export type MapInitialViewState = {
-  longitude: number;
-  latitude: number;
+  bounds: [[number, number], [number, number]];
   zoom: number;
   pitch?: number;
   bearing?: number;
 };
+export interface MapSource {
+  id: string;
+  type: 'geojson';
+  data: unknown;
+}
+
+export interface LayerResponse {
+  id: string;
+}
+
+export interface MapDataResponse {
+  layers: LayerResponse[];
+}
+
+export interface MapError {
+  id: string;
+  type: 'map' | 'layer';
+  error: CustomError;
+}
+
+export interface UseSourcesDataHookResult {
+  mapSources: MapSource[];
+  isLoadingMapData: boolean;
+  mapErrors: MapError[];
+}
+
+export interface BaseMapFormProps {
+  readonly validateName: (value: string) => Promise<boolean | string>;
+  readonly expandedSections: Record<string, boolean>;
+  readonly onToggleSection: (section: string) => void;
+  readonly onAddLayer: () => void;
+  readonly onAddPlot: () => void;
+  readonly layerForm?: React.ReactNode;
+  readonly plotForm?: React.ReactNode;
+  readonly layers: FieldArrayWithId<MapsFormData, 'layers', 'rhfId'>[];
+  readonly plots: FieldArrayWithId<MapsFormData, 'plots', 'id'>[];
+  readonly mapErrors: MapError[];
+  readonly onEditLayer: (layer: MapLayer) => void;
+  readonly onDeleteLayer: (layer: MapLayer) => void;
+  readonly onToggleLayerVisibility: (layer: MapLayer) => void;
+  readonly showLayerForm: boolean;
+  readonly showPlotForm: boolean;
+  readonly isReadOnly: boolean;
+}
+
+export type LayerWithBefore = { id: string; beforeKey?: string };
+export type LayerWithOrdering = LayerProps & { beforeKey?: string };
+
+export interface MapLibreErrorEvent {
+  error?: {
+    message?: string;
+    status?: number;
+    url?: string;
+  };
+  sourceId?: string;
+}
+
+export interface MapLibreErrorMessage {
+  type: string;
+  domain: string | null;
+  message: string;
+}

@@ -93,6 +93,10 @@ Given(/^I create municipality for deletion tests$/, async ({ page }) => {
   await page.getByRole("button", { name: "Save" })
     .first()
     .click();
+  await municipalityPage.dialogDisplayed('Save', true);
+    await page.getByRole("button", { name: "Save" })
+    .first()
+    .click();
   await municipalityPage.closeAlertDialog();
 });
 Then(/^I create municipality "([^"]*)" connected to "([^"]*)"$/, async ({}, name:string, dataSourceName:string) => {

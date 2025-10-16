@@ -10,7 +10,8 @@
   "maps": {
     "datalayers": "Datenschichten",
     "maps_visualisation": "Visualisierung der Karten",
-    "plots": "Grundstücke"
+    "plots": "Grafiken",
+    "municipalities": "Gemeinden"
   },
   "domains": {
     "dataSources": {
@@ -185,6 +186,7 @@
       "create": "Neue Karte",
       "create_success": "Eine neue Karte wurde hinzugefügt",
       "edit": "Karte bearbeiten",
+      "view": "Karte anzeigen",
       "edit_success": "Karte erfolgreich aktualisiert",
       "delete_success": "Karte erfolgreich gelöscht",
       "no_data": "Keine Karten gefunden.",
@@ -194,12 +196,20 @@
       "delete_error": "Fehler beim Löschen der Karte",
       "delete_title": "Karte löschen",
       "delete_body": "Sind Sie sicher, dass Sie diese Karte löschen möchten?",
+      "delete_title_layer": "Ebene löschen",
+      "delete_body_layer": "Sind Sie sicher, dass Sie diese Ebene löschen möchten?",
+      "delete_title_plot": "Handlung löschen",
+      "delete_body_plot": "Sind Sie sicher, dass Sie diesen Plot löschen möchten?",
       "close": "schließen",
       "open": "öffnen",
+      "selectMunicipalities": "Wählen Sie die zugehörigen Gemeinden aus",
       "errors": {
         "nameExists": "Der Kartenname existiert bereits",
-        "invalidJsonConfiguration": "Die Konfiguration muss ein gültiges JSON-Objekt sein"
+        "layerNameExists": "Ebenenname existiert bereits",
+        "invalidJsonConfiguration": "Die Konfiguration muss ein gültiges JSON-Objekt sein",
+        "noBaseDatalayers": "Keine Basisdatenschichten verfügbar"
       },
+      "noAdditionalDataLayers": "Keine zusätzlichen Datenschichten verfügbar",
       "sections": {
         "mapInformation": "Karteninformationen",
         "mapStyleInformation": "Informationen zum Kartenstil",
@@ -215,7 +225,15 @@
         "scope": "Gültigkeitstyp",
         "style": "Stil",
         "layers": "Ebenen",
-        "plots": "Parzelle"
+        "plots": "Parzelle",
+        "dataLayers": "Datenschichten",
+        "type": "Typ",
+        "color": "Farbe",
+        "opacity": "Deckkraft",
+        "visibility": "Sichtbar",
+        "propField": "Feldname",
+        "mapFonts": "Schriftart",
+        "interactive": "Interaktiv"
       },
       "placeholders": {
         "name": "Geben Sie den Kartennamen ein",
@@ -224,7 +242,11 @@
         "scope": "Wählen Sie den Gültigkeitstyp",
         "style": "Wählen Sie den Stil",
         "layers": "Wählen Sie die Ebenen",
-        "plots": "Wählen Sie die Parzelle"
+        "plots": "Wählen Sie die Parzelle",
+        "dataLayers": "Wählen Sie die Datenschicht",
+        "type": "Wählen Sie den Typ",
+        "color": "Geben Sie die Farbe ein",
+        "mapFonts": "Schriftart auswählen"
       },
       "confirmation": {
         "mapsModified": "Die Karte wurde geändert. Möchten Sie die Änderungen speichern?"
@@ -236,7 +258,54 @@
       },
       "buttons": {
         "layer": "Ebene Hinzufügen",
-        "plot": "Plot Hinzufügen"
+        "plot": "Plot Hinzufügen",
+        "summary": "Kartenübersicht",
+        "compare": "Vergleichen",
+        "mapSettings": "Karteneinstellungen",
+        "3Dview": "3D Ansicht",
+        "2Dview": "2D Ansicht",
+        "1stPersonView": "1st Person Ansicht",
+        "report": "Bericht"
+      },
+      "layers": {
+        "types": {
+          "circle": "Kreis",
+          "line": "Linie",
+          "fill": "Füllung",
+          "symbol": "Text",
+          "raster": "Raster",
+          "background": "Hintergrund"
+        },
+        "errors": {
+          "layerCannotBeDisplayed": "Ebene kann nicht angezeigt werden",
+          "layerKeyExists": "Die Ebene existiert bereits"
+        },
+        "options": "Optionen",
+        "visibility": "Sichtbarkeit umschalten",
+        "zoom": "Auf Ebene zoomen"
+      },
+      "mapDetails": {
+        "title": "Elementdetails",
+        "key": "Eigenschaft",
+        "value": "Wert"
+      }
+    },
+    "cookies": {
+      "essential" : {
+        "name": "Notwendige Cookies",
+        "description": "Diese Cookies sind für das Funktionieren der Webanwendung erforderlich und können nicht deaktiviert werden. Sie ermöglichen Sicherheit, Barrierefreiheit und wesentliche Funktionen."
+      },
+      "functional": {
+        "name": "Funktionale Cookies",
+        "description": "Diese Cookies ermöglichen eine verbesserte Funktionalität und Personalisierung, wie das Merken Ihrer Einstellungen und Vorlieben."
+      },
+      "banner": {
+        "title": "Cookie-Einstellungen",
+        "content": "Wir verwenden Cookies, um Ihre Erfahrung zu verbessern, den Datenverkehr auf der Website zu analysieren und maßgeschneiderte Inhalte bereitzustellen. Sie können Ihre Cookie-Präferenzen unten verwalten. Weitere Informationen finden Sie in unserem [Dokument zur Datenschutzrichtlinie]."
+      },
+      "buttons": {
+        "accept": "Akzeptieren und fortfahren",
+        "reject": "Anwendung beenden"
       }
     },
     "plots": {
@@ -307,8 +376,13 @@
       "title": "Abmelden",
       "body": "Sind Sie sicher, dass Sie sich abmelden möchten?",
       "buttons": {
+        "cancel": "Abbrechen",
         "confirm": "Ja, abmelden"
       }
+    },
+    "sessionExpired": {
+      "title": "Ihre Sitzung ist aufgrund von Inaktivität abgelaufen.",
+      "body": "Bitte melden Sie sich erneut an, um die App weiterhin nutzen zu können."
     }
   },
   "delete": {
@@ -316,12 +390,24 @@
       "confirm": "Ja, löschen"
     }
   },
+  "save": {
+    "saveTitle": "Speichern",
+    "saveBody1": "Möchten Sie speichern?",
+    "saveBody2": "Ihre Änderungen werden sofort angewendet."
+  },
+  "cancel":{
+    "cancelTitle": "Verwerfen",
+    "cancelBody1": "Sind Sie sicher, dass Sie sie verwerfen möchten?",
+    "cancelBody2": "Diese Aktion kann nicht rückgängig gemacht werden."
+  },
   "common": {
     "search": "Suche",
     "cancel": "Abbrechen",
     "save": "Speichern",
+    "close": "Schlieben",
     "saving": "Speichern...",
     "required_field": "Dieses Feld ist erforderlich",
+    "max_length_field": "Maximale Länge beträgt {{value}} Zeichen",
     "irreversible": "Diese Aktion ist irreversibel",
     "invalidUrl": "Ungültige URL",
     "invalid_uuid": "Ungültige UUID",
@@ -341,7 +427,14 @@
     "key": "Schlüssel",
     "value": "Wert",
     "add": "Hinzufügen",
-    "delete": "Löschen"
+    "delete": "Löschen",
+    "ok": "Ok",
+    "discard": "Verwerfen",
+    "keep_editing": "Weiter bearbeiten",
+    "rowsPerPage": "Zeilen pro Seite",
+    "of": "von",
+    "noRows": "Keine Zeilen",
+    "removeFilter": "Filter entfernen"
   },
   "errorBoundary": {
     "title": "Hoppla! Etwas ist schief gelaufen.",
@@ -366,7 +459,7 @@
       "summary": "Bitte versuchen Sie es später erneut oder wenden Sie sich an den Support, wenn das Problem weiterhin besteht."
     },
     "button": {
-      "returnToLogin": "Zur Anmeldeseite zurückkehren"
+      "continue": "Weiter"
     },
     "errorCode" : "Fehlercode: "
   }

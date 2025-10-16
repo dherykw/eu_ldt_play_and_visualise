@@ -10,7 +10,8 @@
   "maps": {
     "datalayers": "Capas de datos",
     "maps_visualisation": "Visualización de mapas",
-    "plots": "Gráficos"
+    "plots": "Gráficos",
+    "municipalities": "Municipios"
   },
   "domains": {
     "dataSources": {
@@ -185,6 +186,7 @@
       "create": "Nuevo Mapa",
       "create_success": "Se ha añadido un nuevo mapa",
       "edit": "Editar mapa",
+      "view": "Ver mapa",
       "edit_success": "Mapa actualizado correctamente",
       "delete_success": "Mapa eliminado correctamente",
       "no_data": "No se encontraron mapas.",
@@ -194,12 +196,20 @@
       "delete_error": "Error al eliminar el mapa",
       "delete_title": "Eliminar Mapa",
       "delete_body": "¿Estás seguro de que quieres eliminar este mapa?",
+      "delete_title_layer": "Eliminar Capa",
+      "delete_body_layer": "¿Estás seguro de que quieres eliminar esta capa?",
+      "delete_title_plot": "Eliminar Gráfico",
+      "delete_body_plot": "¿Estás seguro de que quieres eliminar este gráfico?",
       "close": "cerrar",
       "open": "abrir",
+      "selectMunicipalities": "Seleccionar municipios asociados",
       "errors": {
         "nameExists": "El nombre del mapa ya existe",
-        "invalidJsonConfiguration": "La configuración debe ser un objeto JSON válido"
+        "layerNameExists": "El nombre de la capa ya existe",
+        "invalidJsonConfiguration": "La configuración debe ser un objeto JSON válido",
+        "noBaseDatalayers": "No hay capas base disponibles"
       },
+      "noAdditionalDataLayers": "No hay capas de datos adicionales disponibles",
       "sections": {
         "mapInformation": "Información del Mapa",
         "mapStyleInformation": "Información del Estilo del Mapa",
@@ -215,7 +225,15 @@
         "scope": "Tipo de Alcance",
         "style": "Estilo",
         "layers": "Capas",
-        "plots": "Parcela"
+        "plots": "Parcela",
+        "dataLayers": "Capas de datos",
+        "type": "Tipo",
+        "color": "Color",
+        "opacity": "Opacidad",
+        "visibility": "Visible",
+        "propField": "Nombre del campo",
+        "mapFonts": "Tipo de letra",
+        "interactive": "Interactivo"
       },
       "placeholders": {
         "name": "Ingrese el nombre del mapa",
@@ -224,7 +242,11 @@
         "scope": "Seleccione el tipo de alcance",
         "style": "Seleccione el estilo",
         "layers": "Seleccione las capas",
-        "plots": "Seleccione la parcela"
+        "plots": "Seleccione la parcela",
+        "dataLayers": "Seleccione la capa de dato",
+        "type": "Seleccione el tipo",
+        "color": "Ingrese el color",
+        "mapFonts": "Seleccione tipo de letra"
       },
       "confirmation": {
         "mapsModified": "El mapa ha sido modificado. ¿Desea guardar los cambios?"
@@ -236,7 +258,54 @@
       },
       "buttons": {
         "layer": "Añadir Capa",
-        "plot": "Añadir Parcela"
+        "plot": "Añadir Gráfico",
+        "summary": "Resumen del Mapa",
+        "compare": "Comparar",
+        "mapSettings": "Configuración del Mapa",
+        "3Dview": "Vista 3D",
+        "2Dview": "Vista 2D",
+        "1stPersonView": "Vista en Primera Persona",
+        "report": "Informe"
+      },
+      "layers": {
+        "types": {
+          "circle": "Círculo",
+          "line": "Línea",
+          "fill": "Relleno",
+          "symbol": "Texto",
+          "raster": "Raster",
+          "background": "Fondo"
+        },
+        "errors": {
+          "layerCannotBeDisplayed": "La capa no se puede mostrar",
+          "layerKeyExists": "La capa ya existe"
+        },
+        "options": "Opciones",
+        "visibility": "Alternar visibilidad",
+        "zoom": "Acercar a la capa"
+      },
+      "mapDetails": {
+        "title": "Detalles del Elemento",
+        "key": "Propiedad",
+        "value": "Valor"
+      }
+    },
+    "cookies": {
+      "essential" : {
+        "name": "Cookies Esenciales",
+        "description": "Estas cookies son necesarias para el correcto funcionamiento de la aplicación web y no se pueden desactivar. Permiten la seguridad, la accesibilidad y las funciones esenciales."
+      },
+      "functional": {
+        "name": "Cookies Funcionales",
+        "description": "Estas cookies permiten una funcionalidad y personalización mejoradas, como recordar tus configuraciones y preferencias."
+      },
+      "banner": {
+        "title": "Gestionar Preferencias de Cookies",
+        "content": "Utilizamos cookies para mejorar su experiencia, analizar el tráfico del sitio y ofrecer contenido personalizado. Puede gestionar sus preferencias de cookies a continuación. Para obtener más detalles, consulte nuestro [documento de Política de Privacidad]."
+      },
+      "buttons": {
+        "accept": "Aceptar y continuar",
+        "reject": "Salir de la aplicación"
       }
     },
     "plots": {
@@ -307,8 +376,13 @@
       "title": "Cerrar sesión",
       "body": "¿Estás seguro de que deseas cerrar sesión?",
       "buttons": {
+        "cancel": "Cancelar",
         "confirm": "Sí, cerrar sesión"
       }
+    },
+    "sessionExpired": {
+      "title": "Su sesión ha expirado debido a la inactividad.",
+      "body": "Por favor, inicie sesión nuevamente para continuar utilizando la aplicación."
     }
   },
   "delete": {
@@ -316,12 +390,24 @@
       "confirm": "Sí, eliminar"
     }
   },
+  "save": {
+    "saveTitle": "Guardar",
+    "saveBody1": "¿Quieres guardar?",
+    "saveBody2": "Tus actualizaciones se aplicarán inmediatamente."
+  },
+  "cancel":{
+    "cancelTitle": "Descartar",
+    "cancelBody1": "¿Estás seguro de que quieres descartarlas?",
+    "cancelBody2": "Esta acción no se puede deshacer."
+  },
   "common": {
     "search": "Buscar",
     "cancel": "Cancelar",
     "save": "Guardar",
+    "close": "Cerrar",
     "saving": "Guardando...",
     "required_field": "Este campo es obligatorio",
+    "max_length_field": "La longitud máxima es de {{value}} caracteres",
     "irreversible": "Esta acción es irreversible",
     "invalidUrl": "URL no válida",
     "invalid_uuid": "UUID no valido",
@@ -341,7 +427,14 @@
     "key": "Clave",
     "value": "Valor",
     "add": "Añadir",
-    "delete": "Eliminar"
+    "delete": "Eliminar",
+    "ok": "Ok",
+    "discard": "Descartar",
+    "keep_editing": "Seguir editando",
+    "rowsPerPage": "Filas por página",
+    "removeFilter": "Eliminar filtro",
+    "of": "de",
+    "noRows": "No hay registros"
   },
   "errorBoundary": {
     "title": "¡Ups! Algo salió mal.",
@@ -366,9 +459,8 @@
       "summary": "Por favor, inténtelo de nuevo más tarde o contacte con el soporte si el problema persiste."
     },
     "button": {
-      "returnToLogin": "Volver a la página de inicio de sesión"
+      "continue": "Continuar"
     },
     "errorCode" : "Código de Error: "
-
   }
 }

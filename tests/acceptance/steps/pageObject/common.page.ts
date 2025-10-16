@@ -1,4 +1,10 @@
 import {Locator, Page, expect} from "@playwright/test";
+import {fileURLToPath} from "url";
+import {dirname} from "path";
+
+// @ts-ignore
+const __filename = fileURLToPath(import.meta.url);
+export const __dirname = dirname(__filename);
 
 type AlertType = "success" | "error" | "warning" | "info";
 
@@ -170,7 +176,28 @@ export class CommonPage {
     }
 
     async noPermissionAppear() {
-        await expect(this.page.getByText('Error Code: 403')).toBeVisible();
-        await expect(this.page.getByRole("heading", {name: "Oops! It seems you don't have permission to access."})).toBeVisible();
+        await expect.soft(this.page.getByText('Error Code: 403')).toBeVisible();
+        await expect.soft(this.page.getByRole("heading", {name: "Oops! It seems you don't have permission to access."})).toBeVisible();
+    }
+
+    async openComboBoxWithName(name: string) {
+        await this.page.getByRole("combobox", {name})
+            .click();
+    }
+
+    async buttonIsDisabled(buttonLocator: Locator, isDisabled: boolean) {
+        if (isDisabled) {
+            await expect(buttonLocator).toBeDisabled()
+        } else {
+            await expect(buttonLocator).toBeEnabled()
+        }
+    }
+
+    async checkMenuItemIsVisible(name: string, isVisible: boolean = true) {
+        if (isVisible) {
+            await expect(this.page.getByRole("menuitem", {name})).toBeVisible()
+        } else {
+            await expect(this.page.getByRole("menuitem", {name})).not.toBeVisible()
+        }
     }
 }

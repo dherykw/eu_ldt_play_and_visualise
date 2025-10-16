@@ -1,16 +1,24 @@
-@use '../../assets/styles/variables' as *;
+
 
 .MuiDialog-root {
   .MuiDialog-paper {
     border-radius: 16px;
     .MuiDialogTitle-root {
-      @include headline-x-small-font;
+      font-family: 'Open Sans', sans-serif;
+      font-weight: 700;
+      font-size: 20px;
+      line-height: 28px;
+      letter-spacing: 0.05px;
     }
 
     .MuiDialogContent-root {
       padding-bottom: 0px;
       .MuiDialogContentText-root {
-        @include body-medium-font;
+        font-family: 'Open Sans', sans-serif;
+        font-weight: 400;
+        font-size: 14px;
+        line-height: 20px;
+        letter-spacing: 0.25px;
         color: #3f484a;
       }
     }

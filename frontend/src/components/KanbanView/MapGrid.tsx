@@ -1,40 +1,62 @@
 import { Box } from '@mui/material';
+import { useNavigate } from 'react-router-dom';
+
+import { APP_ROUTES } from '../../config/routes.const';
+import { ListActions } from '../../crud/CrudView';
 import ListCard from './ListCard';
 
-interface MapGridItem {
+export interface MapGridItem {
   id: string | number;
   name: string;
   description: string;
   imageUrl: string;
 }
 
-interface MapGridProps<TModel extends MapGridItem> {
-  data: TModel[];
-  onEdit: (item: TModel) => void;
-  onRemove: (item: TModel) => void;
+export interface MapGridProps<TModel extends MapGridItem> {
+  readonly data: TModel[];
+  readonly actions: ListActions<TModel>;
 }
 
 export default function MapGrid<TModel extends MapGridItem>(props: MapGridProps<TModel>) {
-  const { data: items, onEdit, onRemove } = props;
+  const { data: items, actions } = props;
+
+  const navigate = useNavigate();
+
+  const handleOpenShowMap = (card: TModel) => {
+    navigate(`${APP_ROUTES.MAPS_VISUALISATION}/${card.id}`);
+  };
 
   return (
     <Box
       sx={{
-        flexGrow: 1,
-        p: 3,
-        backgroundColor: '#fafafa',
-        display: 'flex',
-        flexWrap: 'wrap',
-        gap: '24px',
+        display: 'grid',
+        gridTemplateColumns: {
+          xs: '1fr',
+          sm: 'repeat(2, 1fr)',
+          md: 'repeat(3, 1fr)',
+          lg: 'repeat(3, minmax(300px, 394px))',
+          xl: 'repeat(3, minmax(300px, 394px))',
+        },
+        gap: '32px',
+        backgroundColor: '#FFFFFF',
+        justifyContent: 'center',
+        maxWidth: 'calc(4 * 394px + 3 * 32px)',
+        margin: '0 auto',
+        marginTop: '16px',
       }}
       data-testid="map-grid-container"
     >
       {items.map((item) => (
         <Box
           key={item.id}
-          sx={{ flexBasis: { xs: '100%', sm: 'calc(50% - 12px)', md: 'calc(33.33% - 16px)' } }}
+          sx={{
+            minWidth: '225px',
+            maxWidth: '394px',
+            width: '100%',
+          }}
+          data-testid={`map-item-${item.name.trim().toLowerCase().replace(/\s+/g, '-')}`}
         >
-          <ListCard card={item} onEdit={onEdit} onRemove={onRemove} />
+          <ListCard card={item} actions={actions} handleOpenShowMap={handleOpenShowMap} />
         </Box>
       ))}
     </Box>

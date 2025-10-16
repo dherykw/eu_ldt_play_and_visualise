@@ -1,25 +1,27 @@
+import { Box, CircularProgress, CssBaseline, ThemeProvider } from '@mui/material';
 import { useMemo } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
-import { CircularProgress, Box } from '@mui/material';
 import AppScaffold from './components/AppScaffold/AppScaffold';
 import CookieBanner from './components/CookieBanner/CookieBanner';
+import ErrorBoundary from './components/ErrorBoundary/ErrorBoundary';
 import SessionExpiredDialog from './components/SessionExpiredDialog';
+import { APP_ROUTES } from './config/routes.const';
 import { useActiveSession } from './context/ActiveSessionContext';
 import { ApiServiceContext } from './context/ApiServiceContext';
 import { AppConfigProvider, useAppConfigContext } from './context/AppConfigContext';
-import FetchApiService from './services/api/FetchApiService';
-import { APP_ROUTES } from './config/routes.const';
+import { ReadOnlyProvider } from './context/ReadOnlyContext';
 import AuthGuard from './guards/AuthGuard';
 import Assets from './pages/Assets/Assets';
 import { Dashboard } from './pages/Dashboard/Dashboard';
+import DataLayers from './pages/DataLayers/DataLayers';
+import DataSources from './pages/DataSources/DataSources';
 import ErrorPage from './pages/ErrorPage/ErrorPage';
 import LogRevision from './pages/LogRevision/LogRevision';
-import DataSources from './pages/DataSources/DataSources';
-import Municipalities from './pages/Municipalities/Municipalities';
-import DataLayers from './pages/DataLayers/DataLayers';
 import MapsVisualisation from './pages/Maps/Maps';
+import Municipalities from './pages/Municipalities/Municipalities';
 import Plots from './pages/Plots/Plots';
-import ErrorBoundary from './components/ErrorBoundary/ErrorBoundary';
+import FetchApiService from './services/api/FetchApiService';
+import theme from './theme/theme';
 
 function AppContent() {
   const { expiredActiveSession } = useActiveSession();
@@ -62,7 +64,7 @@ function AppContent() {
         <Routes>
           <Route element={<AuthGuard />}>
             <Route element={<AppScaffold />}>
-              <Route path="/" element={<Navigate to="/dashboard" replace />} />
+              <Route path="/" element={<Navigate to={APP_ROUTES.MAPS_VISUALISATION} replace />} />
               <Route path="/dashboard" element={<Dashboard />} />
               <Route path={APP_ROUTES.DATASOURCES} element={<DataSources />} />
               <Route path={APP_ROUTES.MUNICIPALITIES} element={<Municipalities />} />
@@ -70,7 +72,24 @@ function AppContent() {
                 path={APP_ROUTES.MAPS}
                 element={<Navigate to={APP_ROUTES.MAPS_VISUALISATION} replace />}
               />
-              <Route path={APP_ROUTES.MAPS_VISUALISATION} element={<MapsVisualisation />} />
+              <Route
+                path={APP_ROUTES.MAPS_VISUALISATION}
+                element={
+                  // eslint-disable-next-line react/jsx-wrap-multilines
+                  <ReadOnlyProvider>
+                    <MapsVisualisation />
+                  </ReadOnlyProvider>
+                }
+              />
+              <Route
+                path={`${APP_ROUTES.MAPS_VISUALISATION}/:id`}
+                element={
+                  // eslint-disable-next-line react/jsx-wrap-multilines
+                  <ReadOnlyProvider>
+                    <MapsVisualisation />
+                  </ReadOnlyProvider>
+                }
+              />
               <Route path={APP_ROUTES.DATALAYERS} element={<DataLayers />} />
               <Route path={APP_ROUTES.PLOTS} element={<Plots />} />
               <Route path="/assets" element={<Assets />} />
@@ -78,6 +97,7 @@ function AppContent() {
             </Route>
           </Route>
 
+          <Route path="/403" element={<ErrorPage code={403} apiBaseUrl={config.apiBaseUrl} />} />
           <Route path="/404" element={<ErrorPage code={404} apiBaseUrl={config.apiBaseUrl} />} />
           <Route path="/500" element={<ErrorPage code={500} apiBaseUrl={config.apiBaseUrl} />} />
           <Route
@@ -101,7 +121,10 @@ function AppContent() {
 function App() {
   return (
     <AppConfigProvider>
-      <AppContent />
+      <ThemeProvider theme={theme}>
+        <CssBaseline />
+        <AppContent />
+      </ThemeProvider>
     </AppConfigProvider>
   );
 }

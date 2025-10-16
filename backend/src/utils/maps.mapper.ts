@@ -1,4 +1,15 @@
-import { DataLayePlotMap, MapScope } from '../types/map.types';
+import { MapLayersPlots, MapScope } from '../types/map.types';
+
+export interface Municipality {
+  id: string;
+  name: string;
+  geographicalBoundary: {
+    minLatitude: number;
+    minLongitude: number;
+    maxLatitude: number;
+    maxLongitude: number;
+  };
+}
 
 export interface MapResponse {
   id: string;
@@ -8,36 +19,74 @@ export interface MapResponse {
   description: string;
   style_url: string;
   map_image: string;
-  layers: DataLayePlotMap[];
-  plots: DataLayePlotMap[];
+  municipalities: Municipality[];
+  layers: MapLayersPlots[];
+  plots: MapLayersPlots[];
 }
 
-export function toMapResponse(map: any): MapResponse {
-  const datalayers: DataLayePlotMap[] = (map.dataValues.DataLayers ?? []).map(
-    (dl: any) => ({
-      id: dl.dataValues.id,
-      name: dl.dataValues.name,
-      configuration: dl.dataValues.configuration as { [key: string]: string },
-    })
-  );
+export function toMapResponse(
+  map: any,
+  opts?: { dlRows?: any[]; plotRows?: any[] }
+): MapResponse {
+  const layers: MapLayersPlots[] = opts?.dlRows
+    ? opts.dlRows
+        .filter((r) => r?.DataLayers?.id)
+        .map((r) => ({
+          id: r.DataLayers.id,
+          configuration: r.DataLayers.map_datalayer?.configuration ?? {},
+        }))
+    : ((map?.dataValues?.DataLayers ?? []) as any[]).map((dl) => ({
+        id: dl?.dataValues?.id ?? dl?.id,
+        configuration:
+          dl?.dataValues?.map_datalayer?.dataValues?.configuration ??
+          dl?.dataValues?.map_datalayer?.configuration ??
+          dl?.map_datalayer?.configuration ??
+          dl?.dataValues?.configuration ??
+          dl?.configuration ??
+          {},
+      }));
 
-  const plots: DataLayePlotMap[] = (map.dataValues.Plots ?? []).map(
-    (plot: any) => ({
-      id: plot.dataValues.id,
-      name: plot.dataValues.name,
-      configuration: plot.dataValues.configuration as { [key: string]: string },
+  const plots: MapLayersPlots[] = opts?.plotRows
+    ? opts.plotRows
+        .filter((r) => r?.Plots?.id)
+        .map((r) => ({
+          id: r.Plots.id,
+          configuration: r.Plots.map_plot?.configuration ?? {},
+        }))
+    : ((map?.dataValues?.Plots ?? []) as any[]).map((p) => ({
+        id: p?.dataValues?.id ?? p?.id,
+        configuration:
+          p?.dataValues?.map_plot?.dataValues?.configuration ??
+          p?.dataValues?.map_plot?.configuration ??
+          p?.map_plot?.configuration ??
+          p?.dataValues?.configuration ??
+          p?.configuration ??
+          {},
+      }));
+
+  const municipalities: Municipality[] = map?.dataValues?.Municipalities?.map(
+    (mun: any) => ({
+      id: mun.dataValues.id,
+      name: mun.dataValues.name,
+      geographicalBoundary: {
+        minLatitude: mun.dataValues.minLatitude,
+        minLongitude: mun.dataValues.minLongitude,
+        maxLatitude: mun.dataValues.maxLatitude,
+        maxLongitude: mun.dataValues.maxLongitude,
+      },
     })
   );
 
   return {
-    id: map.dataValues.id,
-    name: map.dataValues.name,
-    owner: map.dataValues.owner_id,
-    scope: map.dataValues.scope_type,
-    description: map.dataValues.description,
-    style_url: map.dataValues.style_url,
-    map_image: map.dataValues.map_image,
-    layers: datalayers,
+    id: map?.dataValues?.id ?? map?.id,
+    name: map?.dataValues?.name ?? map?.name,
+    owner: map?.dataValues?.owner_id ?? map?.owner_id,
+    scope: map?.dataValues?.scope_type ?? map?.scope_type,
+    description: map?.dataValues?.description ?? map?.description,
+    style_url: map?.dataValues?.style_url ?? map?.style_url,
+    map_image: map?.dataValues?.map_image ?? map?.map_image,
+    municipalities,
+    layers,
     plots,
   };
 }

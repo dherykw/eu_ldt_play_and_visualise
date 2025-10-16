@@ -10,7 +10,8 @@
   "maps": {
     "datalayers": "Couches de données",
     "maps_visualisation": "Visualisation de cartes",
-    "plots": "Parcelles"
+    "plots": "Graphiques",
+    "municipalities": "Municipalités"
   },
   "domains": {
     "dataSources": {
@@ -185,6 +186,7 @@
       "create": "Nouvelle Carte",
       "create_success": "Une nouvelle carte a été ajoutée",
       "edit": "Modifier la carte",
+      "view": "Voir la carte",
       "edit_success": "Carte mise à jour avec succès",
       "delete_success": "Carte supprimée avec succès",
       "no_data": "Aucune carte trouvée.",
@@ -193,13 +195,21 @@
       "mutate_error": "Erreur lors de l'enregistrement de la carte",
       "delete_error": "Erreur lors de la suppression de la carte",
       "delete_title": "Supprimer la Carte",
-      "delete_body": "Êtes-vous sûr de vouloir supprimer cette carte ?",
+      "delete_body": "Êtes-vous sûr de vouloir supprimer cette carte?",
+      "delete_title_layer": "Supprimer le calque",
+      "delete_body_layer": "Êtes-vous sûr de vouloir supprimer ce calque?",
+      "delete_title_plot": "Supprimer le tracé",
+      "delete_body_plot": "Êtes-vous sûr de vouloir supprimer ce graphique?",
       "close": "fermer",
       "open": "ouvert",
+      "selectMunicipalities": "Sélectionner les municipalités associées",
       "errors": {
         "nameExists": "Le nom de la carte existe déjà",
-        "invalidJsonConfiguration": "La configuration doit être un objet JSON valide"
+        "layerNameExists": "Le nom de la couche existe déjà",
+        "invalidJsonConfiguration": "La configuration doit être un objet JSON valide",
+        "noBaseDatalayers": "Aucune couche de base disponible"
       },
+      "noAdditionalDataLayers": "Aucune couche de données supplémentaire disponible",
       "sections": {
         "mapInformation": "Informations sur la Carte",
         "mapStyleInformation": "Informations sur le style de carte",
@@ -215,7 +225,15 @@
         "scope": "Type de Portée",
         "style": "Style",
         "layers": "Couches",
-        "plots": "Parcelle"
+        "plots": "Parcelle",
+        "dataLayers": "Couches de Connées",
+        "type": "Type",
+        "color": "Couleur",
+        "opacity": "Opacité",
+        "visibility": "Visible",
+        "propField": "Nom du champ",
+        "mapFonts": "Type de police",
+        "interactive": "Interactif"
       },
       "placeholders": {
         "name": "Entrez le nom de la carte",
@@ -224,7 +242,11 @@
         "scope": "Sélectionnez le type de portée",
         "style": "Sélectionner le style",
         "layers": "Sélectionnez les couches",
-        "plots": "Sélectionnez la parcelle"
+        "plots": "Sélectionnez la parcelle",
+        "dataLayers": "Sélectionnez les couche de connées",
+        "type": "Sélectionnez le type",
+        "color": "Entrez la couleur",
+        "mapFonts": "Sélectionner le type de police"
       },
       "confirmation": {
         "mapsModified": "La carte a été modifiée. Voulez-vous enregistrer les modifications ?"
@@ -236,7 +258,54 @@
       },
       "buttons": {
         "layer": "Ajouter Couche",
-        "plot": "Ajouter Parcelle"
+        "plot": "Ajouter Parcelle",
+        "summary": "Résumé de la Carte",
+        "compare": "Comparer",
+        "mapSettings": "Paramètres de la Carte",
+        "3Dview": "Vue 3D",
+        "2Dview": "Vue 2D",
+        "1stPersonView": "Vue à la Première Personne",
+        "report": "Rapport"
+      },
+      "layers": {
+        "types": {
+          "circle": "Cercle",
+          "line": "Ligne",
+          "fill": "Remplir",
+          "symbol": "Texte",
+          "raster": "Raster",
+          "background": "Arrière-plan"
+        },
+        "errors": {
+          "layerCannotBeDisplayed": "La couche ne peut pas être affichée",
+          "layerKeyExists": "La couche existe déjà"
+        },
+        "options": "Options",
+        "visibility": "Activer/désactiver l'affichage",
+        "zoom": "Zoom sur le calque"
+      },
+      "mapDetails": {
+        "title": "Détails de l'Élément",
+        "key": "Propriété",
+        "value": "Valeur"
+      }
+    },
+    "cookies": {
+      "essential" : {
+        "name": "Cookies Essentiels",
+        "description": "Ces cookies sont nécessaires au fonctionnement de l'application web et ne peuvent pas être désactivés. Ils permettent la sécurité, l'accessibilité et les fonctionnalités essentielles."
+      },
+      "functional": {
+        "name": "Cookies Fonctionnels",
+        "description": "Ces cookies permettent une fonctionnalité et une personnalisation améliorées, telles que le rappel de vos paramètres et préférences."
+      },
+      "banner": {
+        "title": "Gérer les Préférences de Cookies",
+        "content": "Nous utilisons des cookies pour améliorer votre expérience, analyser le trafic du site et fournir un contenu personnalisé. Vous pouvez gérer vos préférences en matière de cookies ci-dessous. Pour plus de détails, consultez notre [document sur la Politique de Confidentialité]."
+      },
+      "buttons": {
+        "accept": "Accepter et continuer",
+        "reject": "Quitter l'application"
       }
     },
     "plots": {
@@ -307,8 +376,13 @@
       "title": "Se déconnecter",
       "body": "Êtes-vous sûr de vouloir vous déconnecter ?",
       "buttons": {
+        "cancel": "Annuler",
         "confirm": "Oui, se déconnecter"
       }
+    },
+    "sessionExpired": {
+      "title": "Votre session a expiré en raison d'une inactivité.",
+      "body": "Veuillez vous reconnecter pour continuer à utiliser l'application."
     }
   },
   "delete": {
@@ -316,12 +390,24 @@
       "confirm": "Oui, supprimer"
     }
   },
+  "save": {
+    "saveTitle": "Enregistrer",
+    "saveBody1": "Voulez-vous enregistrer ?",
+    "saveBody2": "Vos modifications seront appliquées immédiatement."
+  },
+  "cancel":{
+    "cancelTitle": "Annuler",
+    "cancelBody1": "Êtes-vous sûr de vouloir annuler?",
+    "cancelBody2": "Cette action ne peut pas être annulée."
+  },
   "common": {
     "search": "Recherche",
     "cancel": "Annuler",
     "save": "Sauvegarder",
+    "close": "Fermer",
     "saving": "Sauvegarde...",
     "required_field": "Ce champ est requis",
+    "max_length_field": "La longueur maximale est de {{value}} caractères",
     "irreversible": "Cette action est irréversible",
     "invalidUrl": "URL invalide",
     "invalid_uuid": "UUID invalide",
@@ -341,7 +427,14 @@
     "key": "Clé",
     "value": "Valeur",
     "add": "Ajouter",
-    "delete": "Supprimer"
+    "delete": "Supprimer",
+    "ok": "Ok",
+    "discard": "Annuler",
+    "keep_editing": "Continuer à éditer",
+    "rowsPerPage": "Lignes par page",
+    "removeFilter": "Supprimer le filtre",
+    "of": "de",
+    "noRows": "Aucune ligne"
   },
   "errorBoundary": {
     "title": "Oups ! Quelque chose s'est mal passé.",
@@ -366,9 +459,8 @@
       "summary": "Veuillez réessayer plus tard ou contacter le support si le problème persiste."
     },
     "button": {
-      "returnToLogin": "Retourner à la page de connexion"
+      "continue": "Continuer"
     },
     "errorCode" : "Code d'erreur: "
-
   }
 }

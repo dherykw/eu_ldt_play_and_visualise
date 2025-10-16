@@ -20,7 +20,8 @@ BACKEND_VARS := PORT \
             OAUTH2_BASE_URL \
             OAUTH2_CLIENT_SECRET \
             OAUTH2_CALLBACK_URL \
-            FRONTEND_URL
+            FRONTEND_URL \
+            COOKIE_DOMAIN
 
 
 # Default task
@@ -132,17 +133,35 @@ save-backend-env:
 			echo "$$var=$$val" >> backend/.env; \
 		fi; \
 	done
+	@printenv | sort > tests/acceptance/.env
 	@echo "Environment variables have been saved to .env file"
 
 acceptance-tests:
 	@for browser in $(BROWSERS); do \
 		make docker-stop \
-  		&& docker compose -f docker-compose.yml -p play-and-visualize-test-$$browser up -d \
-		&& npx bddgen \
-		--config playwright.config.ts \
-		&& BROWSER=$$browser npx playwright test \
-		--config=playwright.config.ts || true ;\
+		&& docker compose -f docker-compose.yml -p play-and-visualize-test-$$browser up -d \
+		&& if [ "$$browser" = "firefox" ]; then \
+			npm install --workspace=tests --legacy-peer-deps \
+			&& export CI=true \
+			&& npx playwright install --with-deps firefox  \
+			&& npx bddgen \
+			&& BROWSER=$$browser npx playwright test || true; \
+		else \
+			docker run --rm \
+				--name playwright-$$browser \
+				--network host \
+				-v "$(BASE_DIR)":/app \
+				-v /app/node_modules \
+				-w /app \
+				-e CI=true \
+				-e NODE_ENV=test \
+				-e BROWSER=$$browser \
+				--env-file tests/acceptance/.env \
+				mcr.microsoft.com/playwright:v1.55.0-jammy \
+				sh -c "echo $$browser && npm install --legacy-peer-deps && npx bddgen --config playwright.config.ts && npx playwright test --config=playwright.config.ts" || true; \
+		fi; \
 	done
+
 
 #ACCEPTANCE_FEATURE if specify than it will run only that file
 one-feature-acceptance-tests:
@@ -174,3 +193,45 @@ accessibility-tests:
 
 create-acceptance-report:
 	cd frontend && npm run generate-report
+
+acceptance-tests-browser:
+	@if [ -z "$(BROWSER)" ]; then \
+		echo "Error: BROWSER environment variable is not set. Please set BROWSER to one of: $(BROWSERS)"; \
+		exit 1; \
+	fi
+	@echo "Running acceptance tests for browser: $(BROWSER)"
+	@make docker-stop \
+	&& docker compose -f docker-compose.yml -p play-and-visualize-test-$(BROWSER) up -d \
+	&& if [ $(BROWSER) = "firefox" ]; then \
+    			npm install --workspace=tests --legacy-peer-deps \
+    			&& export CI=true \
+    			&& npx playwright install --with-deps  \
+    			&& npx bddgen --tags "not @webGL"\
+    			&& BROWSER=$(BROWSER) npx playwright test; \
+	else \
+		docker run --rm \
+			--name playwright-$$browser \
+			--network host \
+			-v "$(BASE_DIR)":/app \
+			-v /app/node_modules \
+			-w /app \
+			-e CI=true \
+			-e NODE_ENV=test \
+			-e BROWSER=$(BROWSER) \
+			--env-file tests/acceptance/.env \
+			mcr.microsoft.com/playwright:v1.55.0-jammy \
+			sh -c "echo $$browser && npm install --legacy-peer-deps && npx bddgen --config playwright.config.ts && npx playwright test --config=playwright.config.ts"; \
+	fi;
+
+api-tests:
+	docker run --rm \
+		--name playwright-api \
+		--network host \
+		-v "$(BASE_DIR)":/app \
+		-v /app/node_modules \
+		-w /app \
+		-e CI=true \
+		-e NODE_ENV=test \
+		--env-file tests/acceptance/.env \
+		mcr.microsoft.com/playwright:v1.55.0-jammy \
+		sh -c "npm install --legacy-peer-deps && npm run api:tests";

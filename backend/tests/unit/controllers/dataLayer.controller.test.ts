@@ -25,10 +25,13 @@ import {
   getDataFromDB,
   getAPIAuthInfo,
   getDataFromAPI,
+  getCsrfHandshake,
 } from '../../../src/services/dataLayerData.service';
+import * as dataLayerDataStreamService from '../../../src/services/dataLayerDataStream.service'; // Moved to top
 import { sanitizeResponse } from '../../../src/utils/sanitizeResponse';
 import {
   DataLayerBody,
+  DataLayerDataType,
   DataLayerParams,
   DataLayerType,
 } from '../../../src/types/dataLayer.types';
@@ -51,6 +54,11 @@ vi.mock('../../../src/services/dataLayerData.service', () => ({
   getDataFromDB: vi.fn(),
   getAPIAuthInfo: vi.fn(),
   getDataFromAPI: vi.fn(),
+  getCsrfHandshake: vi.fn(),
+}));
+
+vi.mock('../../../src/services/dataLayerDataStream.service', () => ({
+  streamDataLayerData: vi.fn(),
 }));
 
 vi.mock('../../../src/providers/provider-resolver', () => ({
@@ -624,7 +632,6 @@ describe('updateDataLayer', () => {
 
     await updateDataLayer(mockRequest, mockReply);
 
-    expect(DataLayer.sequelize!.transaction).toHaveBeenCalled();
     expect(authProvider.getUserInfo).toHaveBeenCalledWith(fakeToken);
     expect(updateDataLayerService).toHaveBeenCalledWith(
       dataLayerId,
@@ -632,7 +639,6 @@ describe('updateDataLayer', () => {
       'user-id-123',
       mockTransaction
     );
-    expect(mockTransaction.commit).toHaveBeenCalled();
     expect(sanitizeResponse).toHaveBeenCalledWith(mockUpdatedLayer);
     expect(mockReply.status).toHaveBeenCalledWith(200);
     expect(mockReply.send).toHaveBeenCalledWith(mockUpdatedLayer);
@@ -663,8 +669,6 @@ describe('updateDataLayer', () => {
 
     await updateDataLayer(mockRequest, mockReply);
 
-    expect(DataLayer.sequelize!.transaction).toHaveBeenCalled();
-    expect(mockTransaction.rollback).toHaveBeenCalled();
     expect(mockReply.status).toHaveBeenCalledWith(400);
     expect(mockReply.send).toHaveBeenCalledWith({
       error: 'dataLayerId is required',
@@ -689,8 +693,6 @@ describe('updateDataLayer', () => {
 
     await updateDataLayer(mockRequest, mockReply);
 
-    expect(DataLayer.sequelize!.transaction).toHaveBeenCalled();
-    expect(mockTransaction.rollback).toHaveBeenCalled();
     expect(mockReply.status).toHaveBeenCalledWith(400);
     expect(mockReply.send).toHaveBeenCalledWith({
       error: 'Request body is required',
@@ -731,7 +733,6 @@ describe('updateDataLayer', () => {
 
     await updateDataLayer(mockRequest, mockReply);
 
-    expect(DataLayer.sequelize!.transaction).toHaveBeenCalled();
     expect(authProvider.getUserInfo).toHaveBeenCalledWith(fakeToken);
     expect(updateDataLayerService).toHaveBeenCalledWith(
       dataLayerId,
@@ -739,7 +740,6 @@ describe('updateDataLayer', () => {
       'user-id-123',
       mockTransaction
     );
-    expect(mockTransaction.rollback).toHaveBeenCalled();
     expect(mockReply.status).toHaveBeenCalledWith(400);
     expect(mockReply.send).toHaveBeenCalledWith({
       error: 'DataLayer not found',
@@ -777,9 +777,7 @@ describe('updateDataLayer', () => {
 
     await updateDataLayer(mockRequest, mockReply);
 
-    expect(DataLayer.sequelize!.transaction).toHaveBeenCalled();
     expect(authProvider.getUserInfo).toHaveBeenCalledWith(fakeToken);
-    expect(mockTransaction.rollback).toHaveBeenCalled();
     expect(mockReply.status).toHaveBeenCalledWith(400);
     expect(mockReply.send).toHaveBeenCalledWith({
       error: 'Error updating data layer',
@@ -818,7 +816,6 @@ describe('updateDataLayer', () => {
 
     await updateDataLayer(mockRequest, mockReply);
 
-    expect(DataLayer.sequelize!.transaction).toHaveBeenCalled();
     expect(authProvider.getUserInfo).toHaveBeenCalledWith(fakeToken);
     expect(updateDataLayerService).toHaveBeenCalledWith(
       dataLayerId,
@@ -826,7 +823,6 @@ describe('updateDataLayer', () => {
       'user-id-123',
       mockTransaction
     );
-    expect(mockTransaction.rollback).toHaveBeenCalled();
     expect(mockReply.status).toHaveBeenCalledWith(400);
     expect(mockReply.send).toHaveBeenCalledWith({
       error: 'Error updating data layer',
@@ -867,7 +863,6 @@ describe('updateDataLayer', () => {
 
     await updateDataLayer(mockRequest, mockReply);
 
-    expect(DataLayer.sequelize!.transaction).toHaveBeenCalled();
     expect(authProvider.getUserInfo).toHaveBeenCalledWith(fakeToken);
     expect(updateDataLayerService).toHaveBeenCalledWith(
       dataLayerId,
@@ -875,7 +870,6 @@ describe('updateDataLayer', () => {
       'user-id-123',
       mockTransaction
     );
-    expect(mockTransaction.rollback).toHaveBeenCalled();
     expect(mockReply.status).toHaveBeenCalledWith(400);
     expect(mockReply.send).toHaveBeenCalledWith({
       error: 'Error updating data layer',
@@ -917,7 +911,6 @@ describe('updateDataLayer', () => {
 
     await updateDataLayer(mockRequest, mockReply);
 
-    expect(DataLayer.sequelize!.transaction).toHaveBeenCalled();
     expect(authProvider.getUserInfo).toHaveBeenCalledWith(fakeToken);
     expect(updateDataLayerService).toHaveBeenCalledWith(
       dataLayerId,
@@ -925,7 +918,6 @@ describe('updateDataLayer', () => {
       'user-id-123',
       mockTransaction
     );
-    expect(mockTransaction.rollback).toHaveBeenCalled();
     expect(mockReply.status).toHaveBeenCalledWith(400);
     expect(mockReply.send).toHaveBeenCalledWith({
       error: 'Error updating data layer',
@@ -967,7 +959,6 @@ describe('updateDataLayer', () => {
 
     await updateDataLayer(mockRequest, mockReply);
 
-    expect(DataLayer.sequelize!.transaction).toHaveBeenCalled();
     expect(authProvider.getUserInfo).toHaveBeenCalledWith(fakeToken);
     expect(updateDataLayerService).toHaveBeenCalledWith(
       dataLayerId,
@@ -975,7 +966,6 @@ describe('updateDataLayer', () => {
       'user-id-123',
       mockTransaction
     );
-    expect(mockTransaction.rollback).toHaveBeenCalled();
     expect(mockReply.status).toHaveBeenCalledWith(400);
     expect(mockReply.send).toHaveBeenCalledWith({
       error: 'Error updating data layer',
@@ -1017,7 +1007,6 @@ describe('updateDataLayer', () => {
 
     await updateDataLayer(mockRequest, mockReply);
 
-    expect(DataLayer.sequelize!.transaction).toHaveBeenCalled();
     expect(authProvider.getUserInfo).toHaveBeenCalledWith(fakeToken);
     expect(updateDataLayerService).toHaveBeenCalledWith(
       dataLayerId,
@@ -1025,7 +1014,6 @@ describe('updateDataLayer', () => {
       'user-id-123',
       mockTransaction
     );
-    expect(mockTransaction.rollback).toHaveBeenCalled();
     expect(mockReply.status).toHaveBeenCalledWith(400);
     expect(mockReply.send).toHaveBeenCalledWith({
       error: 'Error updating data layer',
@@ -1067,7 +1055,6 @@ describe('updateDataLayer', () => {
 
     await updateDataLayer(mockRequest, mockReply);
 
-    expect(DataLayer.sequelize!.transaction).toHaveBeenCalled();
     expect(authProvider.getUserInfo).toHaveBeenCalledWith(fakeToken);
     expect(updateDataLayerService).toHaveBeenCalledWith(
       dataLayerId,
@@ -1075,7 +1062,6 @@ describe('updateDataLayer', () => {
       'user-id-123',
       mockTransaction
     );
-    expect(mockTransaction.rollback).toHaveBeenCalled();
     expect(mockReply.status).toHaveBeenCalledWith(400);
     expect(mockReply.send).toHaveBeenCalledWith({
       error: 'Error updating data layer',
@@ -1366,8 +1352,13 @@ describe('getDataLayerByName', () => {
 describe('getDataLayerData', () => {
   test('should return status 200 and data layer data on success', async () => {
     const dataLayerId = 'test-id-123';
-    const mockRequest: FastifyRequest<{ Params: DataLayerParams }> = {
+    const mockRequest: FastifyRequest<{
+      Params: DataLayerParams;
+      Querystring: { type?: DataLayerDataType };
+    }> = {
       params: { dataLayerId },
+      headers: { cookie: 'test_cookie_string' },
+      query: { type: DataLayerDataType.GEO },
     } as any;
     const mockReply = {
       status: vi.fn().mockReturnThis(),
@@ -1376,25 +1367,36 @@ describe('getDataLayerData', () => {
 
     const mockFetchedData = {
       data: [{ key: 'value' }],
-      features: ['feat1'],
+      properties: ['feat1'],
+      bounds: null,
       errors: [],
     };
     vi.mocked(fetchDataLayerData).mockResolvedValue(mockFetchedData);
 
     await getDataLayerData(mockRequest, mockReply);
 
-    expect(fetchDataLayerData).toHaveBeenCalledWith(dataLayerId, {
-      getDataFromDB,
-      getAPIAuthInfo,
-      getDataFromAPI,
-    });
+    expect(fetchDataLayerData).toHaveBeenCalledWith(
+      dataLayerId,
+      mockRequest.headers.cookie ?? '',
+      {
+        getDataFromDB,
+        getAPIAuthInfo,
+        getDataFromAPI,
+        getCsrfHandshake,
+      },
+      DataLayerDataType.GEO
+    );
     expect(mockReply.status).toHaveBeenCalledWith(200);
     expect(mockReply.send).toHaveBeenCalledWith(mockFetchedData);
   });
 
   test('should return status 400 if dataLayerId is missing', async () => {
-    const mockRequest: FastifyRequest<{ Params: DataLayerParams }> = {
+    const mockRequest: FastifyRequest<{
+      Params: DataLayerParams;
+      Querystring: { type?: DataLayerDataType };
+    }> = {
       params: {},
+      query: {},
     } as any;
     const mockReply = {
       status: vi.fn().mockReturnThis(),
@@ -1410,10 +1412,55 @@ describe('getDataLayerData', () => {
     expect(fetchDataLayerData).not.toHaveBeenCalled();
   });
 
+  test('should return status 200 and data layer data when type is "base"', async () => {
+    const dataLayerId = 'test-id-123';
+    const mockRequest: FastifyRequest<{
+      Params: DataLayerParams;
+      Querystring: { type?: DataLayerDataType };
+    }> = {
+      params: { dataLayerId },
+      headers: { cookie: 'test_cookie_string' },
+      query: { type: DataLayerDataType.BASE },
+    } as any;
+    const mockReply = {
+      status: vi.fn().mockReturnThis(),
+      send: vi.fn(),
+    } as unknown as FastifyReply;
+
+    const mockFetchedData = {
+      data: [{ key: 'value_base' }],
+      properties: ['feat_base'],
+      errors: [],
+      bounds: null,
+    };
+    vi.mocked(fetchDataLayerData).mockResolvedValue(mockFetchedData);
+
+    await getDataLayerData(mockRequest, mockReply);
+
+    expect(fetchDataLayerData).toHaveBeenCalledWith(
+      dataLayerId,
+      mockRequest.headers.cookie ?? '',
+      {
+        getDataFromDB,
+        getAPIAuthInfo,
+        getDataFromAPI,
+        getCsrfHandshake,
+      },
+      DataLayerDataType.BASE
+    );
+    expect(mockReply.status).toHaveBeenCalledWith(200);
+    expect(mockReply.send).toHaveBeenCalledWith(mockFetchedData);
+  });
+
   test('should return status 500 if fetchDataLayerData fails', async () => {
     const dataLayerId = 'test-id-123';
-    const mockRequest: FastifyRequest<{ Params: DataLayerParams }> = {
+    const mockRequest: FastifyRequest<{
+      Params: DataLayerParams;
+      Querystring: { type?: DataLayerDataType };
+    }> = {
       params: { dataLayerId },
+      headers: { cookie: 'test_cookie_string' },
+      query: { type: DataLayerDataType.GEO },
     } as any;
     const mockReply = {
       status: vi.fn().mockReturnThis(),
@@ -1426,14 +1473,294 @@ describe('getDataLayerData', () => {
 
     await getDataLayerData(mockRequest, mockReply);
 
-    expect(fetchDataLayerData).toHaveBeenCalledWith(dataLayerId, {
-      getDataFromDB,
-      getAPIAuthInfo,
-      getDataFromAPI,
-    });
+    expect(fetchDataLayerData).toHaveBeenCalledWith(
+      dataLayerId,
+      mockRequest.headers.cookie ?? '',
+      {
+        getDataFromDB,
+        getAPIAuthInfo,
+        getDataFromAPI,
+        getCsrfHandshake,
+      },
+      DataLayerDataType.GEO
+    );
     expect(mockReply.status).toHaveBeenCalledWith(400);
     expect(mockReply.send).toHaveBeenCalledWith({
       error: 'Error retrieving data layer data',
+      details: 'Data fetch error',
     });
+  });
+
+  test('should default to GEO type when type is not provided', async () => {
+    const dataLayerId = 'test-id-123';
+    const mockRequest: FastifyRequest<{
+      Params: DataLayerParams;
+      Querystring: { type?: DataLayerDataType };
+    }> = {
+      params: { dataLayerId },
+      headers: { cookie: 'test_cookie_string' },
+      query: {}, // No type provided
+    } as any;
+    const mockReply = {
+      status: vi.fn().mockReturnThis(),
+      send: vi.fn(),
+    } as unknown as FastifyReply;
+
+    const mockFetchedData = {
+      data: [{ key: 'value_default_geo' }],
+      properties: ['feat_default_geo'],
+      errors: [],
+      bounds: null,
+    };
+    vi.mocked(fetchDataLayerData).mockResolvedValue(mockFetchedData);
+
+    await getDataLayerData(mockRequest, mockReply);
+
+    expect(fetchDataLayerData).toHaveBeenCalledWith(
+      dataLayerId,
+      mockRequest.headers.cookie ?? '',
+      {
+        getDataFromDB,
+        getAPIAuthInfo,
+        getDataFromAPI,
+        getCsrfHandshake,
+      },
+      DataLayerDataType.GEO // Should default to GEO
+    );
+    expect(mockReply.status).toHaveBeenCalledWith(200);
+    expect(mockReply.send).toHaveBeenCalledWith(mockFetchedData);
+  });
+
+  test('should default to GEO type when an invalid type is provided', async () => {
+    const dataLayerId = 'test-id-123';
+    const mockRequest: FastifyRequest<{
+      Params: DataLayerParams;
+      Querystring: { type?: DataLayerDataType };
+    }> = {
+      params: { dataLayerId },
+      headers: { cookie: 'test_cookie_string' },
+      query: { type: 'invalid_type' as DataLayerDataType }, // Invalid type provided
+    } as any;
+    const mockReply = {
+      status: vi.fn().mockReturnThis(),
+      send: vi.fn(),
+    } as unknown as FastifyReply;
+
+    const mockFetchedData = {
+      data: [{ key: 'value_invalid_type_geo' }],
+      properties: ['feat_invalid_type_geo'],
+      errors: [],
+      bounds: null,
+    };
+    vi.mocked(fetchDataLayerData).mockResolvedValue(mockFetchedData);
+
+    await getDataLayerData(mockRequest, mockReply);
+
+    expect(fetchDataLayerData).toHaveBeenCalledWith(
+      dataLayerId,
+      mockRequest.headers.cookie ?? '',
+      {
+        getDataFromDB,
+        getAPIAuthInfo,
+        getDataFromAPI,
+        getCsrfHandshake,
+      },
+      DataLayerDataType.GEO // Should default to GEO
+    );
+    expect(mockReply.status).toHaveBeenCalledWith(200);
+    expect(mockReply.send).toHaveBeenCalledWith(mockFetchedData);
+  });
+
+  test('should handle successful SSE request', async () => {
+    const dataLayerId = 'test-id-123';
+    const mockRequest: FastifyRequest<{
+      Params: DataLayerParams;
+      Querystring: { type?: DataLayerDataType };
+    }> = {
+      params: { dataLayerId },
+      headers: { accept: 'text/event-stream', cookie: 'test_cookie_string' },
+      query: {},
+      raw: {
+        on: vi.fn(),
+      },
+    } as any;
+    const mockRaw = {
+      writeHead: vi.fn(),
+      write: vi.fn(),
+      end: vi.fn(),
+      on: vi.fn(),
+    };
+    const mockReply = {
+      status: vi.fn().mockReturnThis(),
+      send: vi.fn(),
+      raw: mockRaw,
+    } as unknown as FastifyReply;
+
+    vi.mocked(
+      dataLayerDataStreamService.streamDataLayerData
+    ).mockImplementation(async (id, cookie, streamer) => {
+      streamer.write('event: data\ndata: {"key":"value"}\n\n');
+      streamer.close();
+    });
+
+    await getDataLayerData(mockRequest, mockReply);
+
+    expect(mockReply.raw.writeHead).toHaveBeenCalledWith(200, {
+      'Content-Type': 'text/event-stream',
+      'Cache-Control': 'no-cache',
+      Connection: 'keep-alive',
+    });
+    expect(dataLayerDataStreamService.streamDataLayerData).toHaveBeenCalledWith(
+      dataLayerId,
+      mockRequest.headers.cookie,
+      expect.any(Object),
+      {
+        getDataFromDB,
+        getAPIAuthInfo,
+        getDataFromAPI,
+        getCsrfHandshake,
+      }
+    );
+    expect(mockReply.raw.write).toHaveBeenCalledWith(
+      'event: data\ndata: {"key":"value"}\n\n'
+    );
+    expect(mockReply.raw.end).toHaveBeenCalled();
+    expect(fetchDataLayerData).not.toHaveBeenCalled();
+  });
+
+  test('should return status 400 for SSE request if dataLayerId is missing', async () => {
+    const mockRequest: FastifyRequest<{
+      Params: DataLayerParams;
+      Querystring: { type?: DataLayerDataType };
+    }> = {
+      params: {},
+      headers: { accept: 'text/event-stream', cookie: 'test_cookie_string' },
+      query: {},
+      raw: {
+        on: vi.fn(),
+      },
+    } as any;
+    const mockRaw = {
+      writeHead: vi.fn(),
+      write: vi.fn(),
+      end: vi.fn(),
+      on: vi.fn(),
+    };
+    const mockReply = {
+      status: vi.fn().mockReturnThis(),
+      send: vi.fn(),
+      raw: mockRaw,
+    } as unknown as FastifyReply;
+
+    await getDataLayerData(mockRequest, mockReply);
+
+    expect(mockReply.status).toHaveBeenCalledWith(400);
+    expect(mockReply.send).toHaveBeenCalledWith({
+      error: 'dataLayerId is required',
+    });
+    expect(mockReply.raw.writeHead).not.toHaveBeenCalled();
+    expect(
+      dataLayerDataStreamService.streamDataLayerData
+    ).not.toHaveBeenCalled();
+    expect(fetchDataLayerData).not.toHaveBeenCalled();
+  });
+
+  test('should handle SSE error after headers sent', async () => {
+    const dataLayerId = 'test-id-123';
+    const mockRequest: FastifyRequest<{
+      Params: DataLayerParams;
+      Querystring: { type?: DataLayerDataType };
+    }> = {
+      params: { dataLayerId },
+      headers: { accept: 'text/event-stream', cookie: 'test_cookie_string' },
+      query: {},
+      raw: {
+        on: vi.fn(),
+      },
+    } as any;
+    const mockRaw = {
+      writeHead: vi.fn(),
+      write: vi.fn(),
+      end: vi.fn(),
+      on: vi.fn(),
+    };
+    const mockReply = {
+      status: vi.fn().mockReturnThis(),
+      send: vi.fn(),
+      raw: mockRaw,
+    } as unknown as FastifyReply;
+
+    vi.mocked(
+      dataLayerDataStreamService.streamDataLayerData
+      // eslint-disable-next-line no-unused-vars
+    ).mockImplementation(async (id, cookie, streamer) => {
+      // Simulate an error after headers are sent
+      throw new Error('SSE streaming error');
+    });
+
+    await getDataLayerData(mockRequest, mockReply);
+
+    expect(mockReply.raw.writeHead).toHaveBeenCalledWith(200, {
+      'Content-Type': 'text/event-stream',
+      'Cache-Control': 'no-cache',
+      Connection: 'keep-alive',
+    });
+    expect(dataLayerDataStreamService.streamDataLayerData).toHaveBeenCalledWith(
+      dataLayerId,
+      mockRequest.headers.cookie,
+      expect.any(Object),
+      {
+        getDataFromDB,
+        getAPIAuthInfo,
+        getDataFromAPI,
+        getCsrfHandshake,
+      }
+    );
+    expect(mockReply.raw.write).toHaveBeenCalledWith(
+      'event: error\ndata: {"error":"Error retrieving data layer data","details":"SSE streaming error"}\n\n'
+    );
+    expect(mockReply.raw.end).toHaveBeenCalled();
+    expect(mockReply.status).not.toHaveBeenCalled(); // Should not send HTTP status after SSE headers
+    expect(mockReply.send).not.toHaveBeenCalled();
+  });
+
+  test('should register onClientDisconnect callback for SSE requests', async () => {
+    const dataLayerId = 'test-id-123';
+    const mockOn = vi.fn();
+    const mockRequest: FastifyRequest<{
+      Params: DataLayerParams;
+      Querystring: { type?: DataLayerDataType };
+    }> = {
+      params: { dataLayerId },
+      headers: { accept: 'text/event-stream', cookie: 'test_cookie_string' },
+      query: {},
+      raw: {
+        on: mockOn,
+      },
+    } as any;
+    const mockRaw = {
+      writeHead: vi.fn(),
+      write: vi.fn(),
+      end: vi.fn(),
+      on: vi.fn(),
+    };
+    const mockReply = {
+      status: vi.fn().mockReturnThis(),
+      send: vi.fn(),
+      raw: mockRaw,
+    } as unknown as FastifyReply;
+
+    vi.mocked(
+      dataLayerDataStreamService.streamDataLayerData
+    ).mockImplementation(async (id, cookie, streamer) => {
+      streamer.onClientDisconnect(() => {
+        // Simulate client disconnect
+      });
+      streamer.close();
+    });
+
+    await getDataLayerData(mockRequest, mockReply);
+
+    expect(mockOn).toHaveBeenCalledWith('close', expect.any(Function));
   });
 });

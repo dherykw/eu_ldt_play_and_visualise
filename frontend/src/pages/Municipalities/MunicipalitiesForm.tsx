@@ -1,21 +1,21 @@
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import { Accordion, AccordionSummary, Box, Typography } from '@mui/material';
-import React, { useEffect, useContext, useState, useRef } from 'react';
+import React, { useContext, useEffect, useRef } from 'react';
 import { Control, SubmitHandler, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { IApiService } from '../../services/api/IApiService';
+import '../../assets/styles/components.scss';
+import FormButtons from '../../components/Forms/FormButtons';
+import { FormComponentRenderProps } from '../../components/Forms/FormManager';
+import PVTextField from '../../components/Forms/PVTextField';
+import isDecimalPlacesValid from '../../components/Forms/validations/isDecimalPlacesValid';
+import isLessThan from '../../components/Forms/validations/isLessThan';
+import usePairedValidation from '../../components/Forms/validations/usePairedValidation';
+import PVDataSelect from '../../components/PVDataSelect/PVDataSelect';
+import { MAX_LENGTH_FIELDS } from '../../config/config.const';
 import { ApiServiceContext } from '../../context/ApiServiceContext';
 import { useValidateUnique } from '../../hooks/useValidateUnique';
 import { MunicipalitiesModel } from '../../models/municipalities.model';
-import PVDataSelect from '../../components/PVDataSelect/PVDataSelect';
-import PVDialog from '../../components/PVDialog/PVDialog';
-import PVTextField from '../../components/Forms/PVTextField';
-import FormButtons from '../../components/Forms/FormButtons';
-import { FormComponentRenderProps } from '../../components/Forms/FormManager';
-import usePairedValidation from '../../components/Forms/validations/usePairedValidation';
-import isLessThan from '../../components/Forms/validations/isLessThan';
-import isDecimalPlacesValid from '../../components/Forms/validations/isDecimalPlacesValid';
-import '../../assets/styles/components.scss';
+import { IApiService } from '../../services/api/IApiService';
 
 export interface MunicipalitiesFormData {
   name: string;
@@ -30,11 +30,11 @@ export interface MunicipalitiesFormData {
 }
 
 interface MunicipalitiesFormProps {
-  initialData?: Partial<MunicipalitiesFormData>;
-  onSubmit: SubmitHandler<MunicipalitiesFormData>;
-  onCancel: () => void;
-  isLoading: boolean;
-  onChange?: (formData: MunicipalitiesFormData) => void;
+  readonly initialData?: Partial<MunicipalitiesFormData>;
+  readonly onSubmit: SubmitHandler<MunicipalitiesFormData>;
+  readonly onCancel: () => void;
+  readonly isLoading: boolean;
+  readonly onChange?: (formData: MunicipalitiesFormData) => void;
 }
 
 function transformDataSources(sources: (string | { id: string | number })[] | undefined): string[] {
@@ -44,7 +44,7 @@ function transformDataSources(sources: (string | { id: string | number })[] | un
         return String(source.id);
       }
       return String(source);
-    }) || []
+    }) ?? []
   );
 }
 
@@ -81,8 +81,8 @@ function MunicipalitiesForm({
   } = useForm<MunicipalitiesFormData>({
     mode: 'onBlur',
     defaultValues: {
-      name: initialData?.name || '',
-      region: initialData?.region || '',
+      name: initialData?.name ?? '',
+      region: initialData?.region ?? '',
       geographicalBoundary: {
         minLatitude: initialData?.geographicalBoundary?.minLatitude ?? 0,
         minLongitude: initialData?.geographicalBoundary?.minLongitude ?? 0,
@@ -104,20 +104,20 @@ function MunicipalitiesForm({
 
   useEffect(() => {
     reset({
-      name: initialData?.name || '',
-      region: initialData?.region || '',
+      name: initialData?.name ?? '',
+      region: initialData?.region ?? '',
       geographicalBoundary: {
-        minLatitude: initialData?.geographicalBoundary?.minLatitude ?? 0,
-        minLongitude: initialData?.geographicalBoundary?.minLongitude ?? 0,
-        maxLatitude: initialData?.geographicalBoundary?.maxLatitude ?? 0,
-        maxLongitude: initialData?.geographicalBoundary?.maxLongitude ?? 0,
+        minLatitude: initialData?.geographicalBoundary?.minLatitude ?? undefined,
+        minLongitude: initialData?.geographicalBoundary?.minLongitude ?? undefined,
+        maxLatitude: initialData?.geographicalBoundary?.maxLatitude ?? undefined,
+        maxLongitude: initialData?.geographicalBoundary?.maxLongitude ?? undefined,
       },
       dataSources: transformDataSources(initialData?.dataSources),
     });
   }, [initialData, reset]);
 
   const actualIsSubmitting: boolean = isSubmitting || isLoading;
-  const isDisabledByEditState: boolean = isEditContext && !Object.keys(dirtyFields).length;
+  const isDisabledByEditState: boolean = !Object.keys(dirtyFields).length;
   const isSubmitDisabled: boolean = actualIsSubmitting || isDisabledByEditState || isValidating;
 
   const latErrorMsg = t('common.max_must_be_greater_than_min');
@@ -140,7 +140,6 @@ function MunicipalitiesForm({
   });
   const { validateLeft: validateMinLong, validateRight: validateMaxLong } = longValidationHooks;
 
-  const [showConfirmationDialog, setShowConfirmationDialog] = useState<boolean>(false);
   const originalDataSourcesRef = useRef<string[]>([]);
 
   useEffect(() => {
@@ -148,6 +147,11 @@ function MunicipalitiesForm({
       originalDataSourcesRef.current = transformDataSources(initialData.dataSources);
     }
   }, [initialData]);
+
+  const handleValidateBeforeSave = async (): Promise<boolean> => {
+    const isValid = await trigger();
+    return isValid;
+  };
 
   const handleActualSubmit: SubmitHandler<MunicipalitiesFormData> = (data) => {
     const transformedData = {
@@ -165,32 +169,25 @@ function MunicipalitiesForm({
   };
 
   const handleFormSubmit: SubmitHandler<MunicipalitiesFormData> = (data) => {
-    const currentDataSources = transformDataSources(data.dataSources);
-    const lenghtChange = currentDataSources.length !== originalDataSourcesRef.current.length;
-    const hasNewSources = currentDataSources.some(
-      (source) => !originalDataSourcesRef.current.includes(source),
-    );
-    const hasRemoved = originalDataSourcesRef.current.some(
-      (source) => !currentDataSources.includes(source),
-    );
-
-    const hasDataSourcesChanged = isEditContext && (lenghtChange || hasNewSources || hasRemoved);
-
-    if (hasDataSourcesChanged) {
-      setShowConfirmationDialog(true);
-    } else {
-      handleActualSubmit(data);
-    }
+    handleActualSubmit(data);
   };
 
   return (
-    <Box component="form" onSubmit={handleSubmit(handleFormSubmit)} data-testid="municipality-form">
+    <Box component="form" data-testid="municipality-form">
       <Accordion className="accordion-style" defaultExpanded>
         <AccordionSummary expandIcon={<ExpandMoreIcon />}>
           <Typography>{t(`${TRANSLATION_PREFIX}.sections.municipalityInformation`)}</Typography>
         </AccordionSummary>
 
-        <Box sx={{ maxWidth: '402px', paddingLeft: '16px' }}>
+        <Box
+          sx={{
+            maxWidth: '402px',
+            paddingLeft: '16px',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '16px',
+          }}
+        >
           <PVTextField
             name="name"
             control={control as Control<MunicipalitiesFormData>}
@@ -201,13 +198,20 @@ function MunicipalitiesForm({
                 try {
                   const isUnique = await validator(value);
                   return isUnique || t(`${TRANSLATION_PREFIX}.errors.nameExists`);
-                } catch (error) {
+                } catch {
                   return t('common.apiError');
                 }
               },
+              maxLength: {
+                value: MAX_LENGTH_FIELDS.MEDIUM,
+                message: t('common.max_length_field', { value: MAX_LENGTH_FIELDS.MEDIUM }),
+              },
             }}
             muiProps={{
-              InputProps: { className: 'input-style' },
+              InputProps: {
+                className: 'input-style',
+                inputProps: { maxLength: MAX_LENGTH_FIELDS.MEDIUM + 1 },
+              },
             }}
           />
           <PVTextField
@@ -216,11 +220,18 @@ function MunicipalitiesForm({
             label={t(`${TRANSLATION_PREFIX}.fields.region`)}
             rules={{
               required: t('common.required_field'),
+              maxLength: {
+                value: MAX_LENGTH_FIELDS.MEDIUM,
+                message: t('common.max_length_field', { value: MAX_LENGTH_FIELDS.MEDIUM }),
+              },
             }}
             muiProps={{
-              InputProps: { className: 'input-style' },
+              InputProps: {
+                className: 'input-style',
+                inputProps: { maxLength: MAX_LENGTH_FIELDS.MEDIUM + 1 },
+                sx: { marginBottom: '16px' },
+              },
             }}
-            onChange={() => trigger('geographicalBoundary.maxLatitude')}
           />
         </Box>
       </Accordion>
@@ -229,7 +240,7 @@ function MunicipalitiesForm({
         <AccordionSummary expandIcon={<ExpandMoreIcon />}>
           <Typography>{t(`${TRANSLATION_PREFIX}.sections.associatedDataSources`)}</Typography>
         </AccordionSummary>
-        <Box sx={{ paddingLeft: '16px' }}>
+        <Box sx={{ paddingLeft: '16px', paddingRight: '16px', paddingBottom: '16px' }}>
           <PVDataSelect
             name="dataSources"
             control={control as Control<MunicipalitiesFormData>}
@@ -237,7 +248,7 @@ function MunicipalitiesForm({
             DOMAIN="dataSources"
             width="100%"
             placeholder={t(`${TRANSLATION_PREFIX}.placeholders.dataSources`)}
-            defaultValue={initialData?.dataSources || []}
+            defaultValue={initialData?.dataSources ?? []}
           />
         </Box>
       </Accordion>
@@ -266,6 +277,7 @@ function MunicipalitiesForm({
                 InputProps: {
                   className: 'input-style number-input-style',
                 },
+                sx: { marginBottom: '16px' },
               }}
               onChange={() => trigger('geographicalBoundary.maxLatitude')}
             />
@@ -289,6 +301,7 @@ function MunicipalitiesForm({
                 InputProps: {
                   className: 'input-style number-input-style',
                 },
+                sx: { marginBottom: '16px' },
               }}
               onChange={() => trigger('geographicalBoundary.minLatitude')}
             />
@@ -314,6 +327,7 @@ function MunicipalitiesForm({
                 InputProps: {
                   className: 'input-style number-input-style',
                 },
+                sx: { marginBottom: '16px' },
               }}
               onChange={() => trigger('geographicalBoundary.maxLongitude')}
             />
@@ -346,29 +360,10 @@ function MunicipalitiesForm({
 
       <FormButtons
         onCancel={onCancel}
+        onSave={handleSubmit(handleFormSubmit)}
         isLoading={actualIsSubmitting}
         isSubmitDisabled={isSubmitDisabled}
-      />
-
-      <PVDialog
-        open={showConfirmationDialog}
-        title={t('common.confirmation')}
-        content={t('domains.municipalities.confirmation.dataSourcesModified')}
-        buttons={[
-          {
-            text: t('common.cancel'),
-            onClick: () => setShowConfirmationDialog(false),
-            variant: 'outlined',
-          },
-          {
-            text: t('common.save'),
-            onClick: () => {
-              handleActualSubmit(getValues());
-              setShowConfirmationDialog(false);
-            },
-            variant: 'contained',
-          },
-        ]}
+        onValidate={handleValidateBeforeSave}
       />
     </Box>
   );
@@ -390,7 +385,7 @@ export function MunicipalitiesFormAdapter({
   onCancel,
   isLoading,
   onChange,
-}: FormComponentRenderProps<MunicipalitiesFormData>): React.ReactElement {
+}: Readonly<FormComponentRenderProps<MunicipalitiesFormData>>): React.ReactElement {
   return (
     <MunicipalitiesForm
       initialData={initialData}

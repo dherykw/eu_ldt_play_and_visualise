@@ -1,8 +1,8 @@
-import { render, screen, fireEvent } from '@testing-library/react';
-import EditIcon from '@mui/icons-material/Edit';
-import DeleteIcon from '@mui/icons-material/Delete';
-import { PVActionsMenuItem } from '../../../src/components/PVDataGrid/PVActionsMenu';
+import DeleteOutlinedIcon from '@mui/icons-material/DeleteOutlined';
+import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
+import { fireEvent, render, screen } from '@testing-library/react';
 import ListCard from '../../../src/components/KanbanView/ListCard';
+import { PVActionsMenuItem } from '../../../src/components/PVDataGrid/PVActionsMenu';
 
 interface MockListCardItem {
   id: string | number;
@@ -44,14 +44,14 @@ jest.mock('../../../src/components/PVDataGrid/PVActionsMenu', () => ({
     if (onEdit) {
       actions.push({
         label: t('common.edit'),
-        icon: EditIcon,
+        icon: EditOutlinedIcon,
         onClick: onEdit,
       });
     }
     if (onRemove) {
       actions.push({
         label: t('common.remove'),
-        icon: DeleteIcon,
+        icon: DeleteOutlinedIcon,
         onClick: onRemove,
       });
     }
@@ -69,13 +69,20 @@ describe('ListCard', () => {
 
   const mockOnEdit = jest.fn();
   const mockOnRemove = jest.fn();
+  const mockHandleOpenShowMap = jest.fn();
 
   beforeEach(() => {
     jest.clearAllMocks();
   });
 
   it('renders card details correctly', () => {
-    render(<ListCard card={mockCard} onEdit={mockOnEdit} onRemove={mockOnRemove} />);
+    render(
+      <ListCard
+        card={mockCard}
+        actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }}
+        handleOpenShowMap={mockHandleOpenShowMap}
+      />,
+    );
 
     expect(screen.getByText('common.information')).toBeInTheDocument();
     expect(screen.getByText('Test Card')).toBeInTheDocument();
@@ -85,7 +92,13 @@ describe('ListCard', () => {
   });
 
   it('calls onEdit when edit button is clicked', () => {
-    render(<ListCard card={mockCard} onEdit={mockOnEdit} onRemove={mockOnRemove} />);
+    render(
+      <ListCard
+        card={mockCard}
+        actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }}
+        handleOpenShowMap={mockHandleOpenShowMap}
+      />,
+    );
 
     const editButton = screen.getByTestId('edit-button');
     fireEvent.click(editButton);
@@ -95,12 +108,34 @@ describe('ListCard', () => {
   });
 
   it('calls onRemove when remove button is clicked', () => {
-    render(<ListCard card={mockCard} onEdit={mockOnEdit} onRemove={mockOnRemove} />);
+    render(
+      <ListCard
+        card={mockCard}
+        actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }}
+        handleOpenShowMap={mockHandleOpenShowMap}
+      />,
+    );
 
     const removeButton = screen.getByTestId('remove-button');
     fireEvent.click(removeButton);
 
     expect(mockOnRemove).toHaveBeenCalledTimes(1);
     expect(mockOnRemove).toHaveBeenCalledWith(mockCard);
+  });
+
+  it('calls handleOpenShowMap when open button is clicked', () => {
+    render(
+      <ListCard
+        card={mockCard}
+        actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }}
+        handleOpenShowMap={mockHandleOpenShowMap}
+      />,
+    );
+
+    const openButton = screen.getByText('common.open');
+    fireEvent.click(openButton);
+
+    expect(mockHandleOpenShowMap).toHaveBeenCalledTimes(1);
+    expect(mockHandleOpenShowMap).toHaveBeenCalledWith(mockCard);
   });
 });

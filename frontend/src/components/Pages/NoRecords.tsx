@@ -1,16 +1,16 @@
-import React from 'react';
+import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
-import Button from '@mui/material/Button';
-import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
+import React from 'react';
+import PVButton from '../PVButton/PVButton';
 
 interface NoRecordsProps {
-  icon?: React.ReactNode | null;
-  title: string;
-  description?: string;
-  actionText?: string;
-  onActionClick?: () => void;
-  minHeight?: string | number;
+  readonly icon?: React.ReactNode | null;
+  readonly title: string;
+  readonly description?: string;
+  readonly actionText?: string;
+  readonly onActionClick?: () => void;
+  readonly minHeight?: string | number;
 }
 
 function NoRecords({
@@ -51,14 +51,13 @@ function NoRecords({
       )}
 
       {actionText && actionText.length > 0 && onActionClick && (
-        <Button
-          variant="contained"
-          color="primary"
-          data-testid="no-records-action"
+        <PVButton
           onClick={onActionClick}
+          data-testid="no-records-action"
+          variants={{ type: 'primary', scope: 'crud' }}
         >
           {actionText}
-        </Button>
+        </PVButton>
       )}
     </Box>
   );

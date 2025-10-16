@@ -1,6 +1,6 @@
 import { render, screen, fireEvent } from '@testing-library/react';
-import EditIcon from '@mui/icons-material/Edit';
-import DeleteIcon from '@mui/icons-material/Delete';
+import DeleteOutlinedIcon from '@mui/icons-material/DeleteOutlined';
+import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
 import { DataSourceModel } from '../../../../src/models/datasources.model';
 import DataSourceList from '../../../../src/pages/DataSources/DataSourceList';
 import { PVActionsMenuItem } from '../../../../src/components/PVDataGrid/PVActionsMenu';
@@ -38,14 +38,14 @@ jest.mock('../../../../src/components/PVDataGrid/PVActionsMenu', () => ({
     if (onEdit) {
       actions.push({
         label: t('common.edit'),
-        icon: EditIcon,
+        icon: EditOutlinedIcon,
         onClick: onEdit,
       });
     }
     if (onRemove) {
       actions.push({
         label: t('common.remove'),
-        icon: DeleteIcon,
+        icon: DeleteOutlinedIcon,
         onClick: onRemove,
       });
     }
@@ -67,14 +67,19 @@ describe('DataSourceList', () => {
   });
 
   it('renders with no data', () => {
-    render(<DataSourceList data={[]} onEdit={mockOnEdit} onRemove={mockOnRemove} />);
+    render(<DataSourceList data={[]} actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }} />);
     expect(document.querySelector('.data-grid-table')).toBeInTheDocument();
-    expect(screen.getByText('No rows')).toBeInTheDocument();
+    expect(screen.getByText('common.noRows')).toBeInTheDocument();
     expect(screen.queryByText('Test Data Source 1')).not.toBeInTheDocument();
   });
 
   it('renders with provided data and translated headers', () => {
-    render(<DataSourceList data={mockDataSources} onEdit={mockOnEdit} onRemove={mockOnRemove} />);
+    render(
+      <DataSourceList
+        data={mockDataSources}
+        actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }}
+      />,
+    );
 
     expect(document.querySelector('.data-grid-table')).toBeInTheDocument();
     expect(screen.getByText('domains.dataSources.fields.name')).toBeInTheDocument();
@@ -87,7 +92,12 @@ describe('DataSourceList', () => {
   });
 
   it('calls onEdit when edit button is clicked', () => {
-    render(<DataSourceList data={mockDataSources} onEdit={mockOnEdit} onRemove={mockOnRemove} />);
+    render(
+      <DataSourceList
+        data={mockDataSources}
+        actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }}
+      />,
+    );
 
     const editButtons = screen.getAllByTestId('edit-button');
     fireEvent.click(editButtons[0]);
@@ -97,7 +107,12 @@ describe('DataSourceList', () => {
   });
 
   it('calls onRemove when remove button is clicked', () => {
-    render(<DataSourceList data={mockDataSources} onEdit={mockOnEdit} onRemove={mockOnRemove} />);
+    render(
+      <DataSourceList
+        data={mockDataSources}
+        actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }}
+      />,
+    );
 
     const removeButtons = screen.getAllByTestId('remove-button');
     fireEvent.click(removeButtons[1]);

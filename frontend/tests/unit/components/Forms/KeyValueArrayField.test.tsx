@@ -1,14 +1,14 @@
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
-import { useForm, FormProvider } from 'react-hook-form';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { FormProvider, useForm } from 'react-hook-form';
 import KeyValueArrayField from '../../../../src/components/Forms/KeyValueArrayField';
 
 interface TestFormValues {
   testArray: { key: string; value: string }[];
 }
 
-function TestComponent({ initialValues }: { initialValues?: TestFormValues }) {
+function TestComponent({ initialValues }: { readonly initialValues?: TestFormValues }) {
   const methods = useForm<TestFormValues>({
-    defaultValues: initialValues || { testArray: [] },
+    defaultValues: initialValues ?? { testArray: [] },
   });
 
   return (
@@ -241,7 +241,7 @@ describe('KeyValueArrayField Component', () => {
     await waitFor(() => {
       // Check static data-testids
       expect(screen.getByTestId('testArray-field')).toBeInTheDocument();
-      expect(screen.getByTestId('testArray-add-button')).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'common.add' })).toBeInTheDocument();
 
       // Check data-testids for the first pair (index 0)
       expect(screen.getByTestId('testArray-key-0')).toBeInTheDocument();

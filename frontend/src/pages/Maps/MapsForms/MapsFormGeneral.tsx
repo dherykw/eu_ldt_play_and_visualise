@@ -1,31 +1,24 @@
-import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
-import { Accordion, AccordionSummary, Box, Typography } from '@mui/material';
+import LayersOutlinedIcon from '@mui/icons-material/LayersOutlined';
+import MapOutlinedIcon from '@mui/icons-material/MapOutlined';
+import { Box, IconButton } from '@mui/material';
 import React from 'react';
 import { Control } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import '../../../assets/styles/components.scss';
-import { FormMapComponentRenderProps } from '../../../components/Forms/FormManager';
-import PVSelect from '../../../components/Forms/PVSelect';
-import PVTextField from '../../../components/Forms/PVTextField';
-import { MapsFormData } from '../../../models/maps.model';
+import { BaseMapFormProps, MapError } from '../../../components/Maps/maps.interfaces';
+import { MapLayer, MapsFormData } from '../../../models/maps.model';
 import MapsFormListItem from './MapsFormListItem';
+import { FormMapComponentRenderProps } from './MapsFormManager';
+import MapsFormMap from './MapsFormMap';
 
-interface MapsFormGeneralProps {
-  control: Control<MapsFormData>;
-  validateName: (value: string) => Promise<boolean | string>;
-  expandedSections: Record<string, boolean>;
-  onToggleSection: (section: string) => void;
-  onAddLayer: () => void;
-  onAddPlot: () => void;
-  layerForm?: React.ReactNode;
-  plotForm?: React.ReactNode;
+export interface MapsFormGeneralProps extends BaseMapFormProps {
+  readonly control: Control<MapsFormData>;
+  readonly onReorderLayers?: (activeId: string, overId?: string) => void;
+  readonly mapStyleError?: MapError;
+  readonly activeSection: 'map' | 'layersPlots';
+  readonly onClickShowMapInformation?: () => void;
+  readonly onClickShowLayersPlots?: () => void;
 }
-
-const mockLayers = [
-  { name: 'Roads', type: 'Line', color: '#1E88E5' },
-  { name: 'Buildings', type: 'Polygon', color: '#E91E63' },
-  { name: 'Rivers', type: 'Line', color: '#4CAF50' },
-];
 
 function MapsFormGeneral({
   control,
@@ -36,132 +29,120 @@ function MapsFormGeneral({
   onAddPlot,
   layerForm,
   plotForm,
-}: MapsFormGeneralProps): React.ReactElement {
+  layers,
+  plots,
+  mapErrors,
+  onEditLayer,
+  onDeleteLayer,
+  onToggleLayerVisibility,
+  showLayerForm,
+  showPlotForm,
+  isReadOnly,
+  onReorderLayers,
+  mapStyleError,
+  activeSection,
+  onClickShowMapInformation,
+  onClickShowLayersPlots,
+}: Readonly<MapsFormGeneralProps>): React.ReactElement {
   const { t } = useTranslation();
   const TRANSLATION_PREFIX = 'domains.maps';
 
+  const showMapInformation = activeSection === 'map';
+  const showLayersPlots = activeSection === 'layersPlots';
+
   return (
-    <Box data-testid="map-form">
-      <Accordion className="accordion-style" defaultExpanded>
-        <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-          <Typography>{t(`${TRANSLATION_PREFIX}.sections.mapInformation`)}</Typography>
-        </AccordionSummary>
-        <Box
-          sx={{
-            display: 'flex',
-            flexWrap: 'wrap',
-            gap: 3,
-            paddingLeft: '16px',
-            paddingRight: '16px',
-          }}
-        >
-          <Box sx={{ flex: '1 1 48%', maxWidth: '402px' }}>
-            <PVTextField
-              name="name"
-              control={control}
-              label={t(`${TRANSLATION_PREFIX}.fields.name`)}
-              rules={{
-                required: t('common.required_field'),
-                validate: validateName,
-              }}
-              muiProps={{
-                InputProps: { className: 'input-style' },
-              }}
-            />
-          </Box>
-          <Box sx={{ flex: '1 1 48%', maxWidth: '402px' }}>
-            <PVTextField
-              name="description"
-              control={control}
-              label={t(`${TRANSLATION_PREFIX}.fields.description`)}
-              rules={{
-                required: t('common.required_field'),
-              }}
-              muiProps={{
-                multiline: true,
-                rows: 2,
-                InputProps: {
-                  className: 'input-style',
-                },
-              }}
-            />
-          </Box>
-          <Box sx={{ flex: '1 1 48%', maxWidth: '402px' }}>
-            <PVSelect
-              name="scope"
-              control={control}
-              label={t(`${TRANSLATION_PREFIX}.fields.scope`)}
-              options={[
-                { label: t(`${TRANSLATION_PREFIX}.scopeTypes.PUBLIC`), value: 'PUBLIC' },
-                {
-                  label: t(`${TRANSLATION_PREFIX}.scopeTypes.RESTRICTED`),
-                  value: 'RESTRICTED',
-                },
-                {
-                  label: t(`${TRANSLATION_PREFIX}.scopeTypes.PRIVATE`),
-                  value: 'PRIVATE',
-                },
-              ]}
-              rules={{ required: t('common.required_field') }}
-              textFieldProps={{
-                fullWidth: true,
-                InputProps: { className: 'input-style' },
-                placeholder: t(`${TRANSLATION_PREFIX}.placeholders.scope`),
-              }}
-            />
-          </Box>
-        </Box>
-      </Accordion>
-      <Accordion className="accordion-style" defaultExpanded>
-        <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-          <Typography>{t(`${TRANSLATION_PREFIX}.sections.mapStyleInformation`)}</Typography>
-        </AccordionSummary>
-        <Box sx={{ flex: '1 1 48%', maxWidth: '402px', paddingLeft: '16px', paddingRight: '16px' }}>
-          <PVSelect
-            name="style_url"
-            control={control}
-            label={t(`${TRANSLATION_PREFIX}.fields.style`)}
-            defaultValue="liberty"
-            options={[
-              { label: 'Positron', value: 'positron' },
-              {
-                label: 'Bright',
-                value: 'bright',
-              },
-              {
-                label: 'Liberty',
-                value: 'liberty',
-              },
-            ]}
-            rules={{ required: t('common.required_field') }}
-            textFieldProps={{
-              fullWidth: true,
-              InputProps: { className: 'input-style' },
-              placeholder: t(`${TRANSLATION_PREFIX}.placeholders.style`),
+    <Box data-testid="map-form" display="flex" flexDirection="column" gap={2}>
+      <Box
+        sx={{
+          display: 'flex',
+          flexDirection: 'row',
+          position: 'sticky',
+          top: 0,
+          zIndex: 100,
+          backgroundColor: '#ffffff',
+          paddingBottom: '8px',
+        }}
+      >
+        <Box sx={{ width: '100%', display: 'flex', alignItems: 'center', flexDirection: 'column' }}>
+          <IconButton
+            aria-label="Map"
+            onClick={onClickShowMapInformation}
+            data-testid="map-information-button"
+          >
+            <MapOutlinedIcon />
+          </IconButton>
+          <Box
+            sx={{
+              width: '100%',
+              borderBottom: showMapInformation ? '2px solid #004494' : '1px solid #C4C9CF',
             }}
           />
         </Box>
-      </Accordion>
-      <MapsFormListItem
-        title={t(`${TRANSLATION_PREFIX}.sections.layersInformation`)}
-        titleButton={t(`${TRANSLATION_PREFIX}.buttons.layer`)}
-        items={mockLayers}
-        expanded={expandedSections.layers}
-        onToggle={() => onToggleSection('layers')}
-        onAdd={onAddLayer}
-        // onMenuClick={() => console.log('Layer menu')}
-        form={layerForm}
-      />
-      <MapsFormListItem
-        title={t(`${TRANSLATION_PREFIX}.sections.plotsInformation`)}
-        titleButton={t(`${TRANSLATION_PREFIX}.buttons.plot`)}
-        items={mockLayers}
-        expanded={expandedSections.plots}
-        onToggle={() => onToggleSection('plots')}
-        onAdd={onAddPlot}
-        // onMenuClick={() => console.log('Layer menu')}
-        form={plotForm}
-      />
+        <Box sx={{ width: '100%', display: 'flex', alignItems: 'center', flexDirection: 'column' }}>
+          <IconButton
+            aria-label="Layer"
+            onClick={onClickShowLayersPlots}
+            data-testid="layers-plots-button"
+          >
+            <LayersOutlinedIcon />
+          </IconButton>
+          <Box
+            sx={{
+              width: '100%',
+              borderBottom: showLayersPlots ? '2px solid #004494' : '1px solid #C4C9CF',
+            }}
+          />
+        </Box>
+      </Box>
+      {showMapInformation && (
+        <MapsFormMap
+          control={control}
+          validateName={validateName}
+          isReadOnly={isReadOnly}
+          mapStyleError={mapStyleError}
+        />
+      )}
+
+      {showLayersPlots && (
+        <>
+          <MapsFormListItem
+            data-testId="maps-form-item-layers"
+            title={t(`${TRANSLATION_PREFIX}.sections.layersInformation`)}
+            titleButton={t('common.add')}
+            items={layers}
+            expanded={expandedSections.layers}
+            onToggle={() => onToggleSection('layers')}
+            onAdd={onAddLayer}
+            form={layerForm}
+            errors={mapErrors}
+            onEditItem={(item) => onEditLayer(item as MapLayer)}
+            onDeleteItem={(item) => onDeleteLayer(item as MapLayer)}
+            onToggleVisibility={(item) => onToggleLayerVisibility(item as MapLayer)}
+            showAddButton={!showLayerForm}
+            isReadOnly={isReadOnly}
+            onReorder={onReorderLayers}
+          />
+          {!plots && (
+            <MapsFormListItem
+              data-testId="maps-form-item-plots"
+              title={t(`${TRANSLATION_PREFIX}.sections.plotsInformation`)}
+              titleButton={t('common.add')}
+              items={plots}
+              expanded={expandedSections.plots}
+              onToggle={() => onToggleSection('plots')}
+              onAdd={onAddPlot}
+              form={plotForm}
+              errors={mapErrors}
+              onEditItem={(item) => onEditLayer(item as MapLayer)}
+              onDeleteItem={(item) => onDeleteLayer(item as MapLayer)}
+              onToggleVisibility={(item) => onToggleLayerVisibility(item as MapLayer)}
+              showAddButton={!showPlotForm}
+              isReadOnly={isReadOnly}
+              onReorder={onReorderLayers}
+            />
+          )}
+        </>
+      )}
     </Box>
   );
 }
@@ -175,7 +156,17 @@ export function MapsFormGeneralAdapter({
   onAddPlot,
   layerForm,
   plotForm,
-}: FormMapComponentRenderProps<MapsFormData>): React.ReactElement {
+  layers,
+  plots,
+  mapErrors,
+  onEditLayer,
+  onDeleteLayer,
+  onToggleLayerVisibility,
+  showLayerForm,
+  showPlotForm,
+  isReadOnly,
+  onReorderLayers,
+}: Readonly<FormMapComponentRenderProps<MapsFormData>>): React.ReactElement {
   return (
     <MapsFormGeneral
       control={control}
@@ -186,13 +177,24 @@ export function MapsFormGeneralAdapter({
       onAddPlot={onAddPlot}
       layerForm={layerForm}
       plotForm={plotForm}
+      layers={layers}
+      plots={plots}
+      mapErrors={mapErrors}
+      onEditLayer={onEditLayer}
+      onDeleteLayer={onDeleteLayer}
+      onToggleLayerVisibility={onToggleLayerVisibility}
+      showLayerForm={showLayerForm}
+      showPlotForm={showPlotForm}
+      isReadOnly={isReadOnly}
+      onReorderLayers={onReorderLayers}
+      activeSection="map"
     />
   );
 }
 
 MapsFormGeneral.defaultProps = {
-  layerForm: null,
-  plotForm: null,
+  mapStyleError: undefined,
+  onReorderLayers: undefined,
 };
 
 export default MapsFormGeneral;

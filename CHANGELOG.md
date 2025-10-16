@@ -1,3 +1,291 @@
+# Changelog from D03.04.Sep to D03.04.Oct
+ 
+## feat
+- update for case-insensitive matching in buildQueryFilter
+- add handleValidateFields prop to MapsFormToolbar tests
+- update PVDataSelect to set background color for input field
+- update MunicipalitiesForm unit tests
+- (frontend) update datasourceform test
+- update DataLayersForm unit tests
+- add validation before saving in forms
+- add translations in DataGrid
+- update MapsFormItem unit tests
+- prioritize JSON_LIKE payload when valid JSON is detected at apiResponseAnalyzer
+- remove some eslint-disable
+- delete comments
+- update play and visualise icon
+- update some unit tests
+- (frontend) change styles select municipalities and datalayers
+- add ucs integration to dataLayerData.service
+- (frontend) enhance UI components with improved styles and layout adjustments
+- (frontend) add dialogues confirmation
+- update dataLayerDataService to manage UCS use cases
+- add more test cases to auth.controller
+- add TOOLS_LIST_API to configMap.yml
+- update map mapper unit tests
+- update map service unit tests
+- (frontend) update tests mapsForm
+- add access_token cookie to getTools api call
+- (frontend) update mapsForm test
+- fix some unit tests
+- remove unused
+- fix unit tests on backend
+- update test mapview an visualization
+- tempt MapsForm tests
+- add municipalities.mapper unit tests
+- add Bearer for api request using SecurityType EU_LDT_IDENTITY_MANAGEMENT
+- add municipalities to map
+- (frontend) keep layers visible or not when returning from compare
+- add bounds to getDataLayerData response
+- show same buttons on map compare
+- hide Cancel and Save buttons on compare mode
+- add a Retry button to map view  errors
+- (backend) add image map reduce
+- combine error messages from maplibre
+- implement sidebar toggle functionality
+- remove eslint-disable from MapLayersDropdown component
+- add more compare side by side unit tests
+- add some map compare side by side unit tests
+- (frontend) compare maps side by side
+- update Map modes buttons
+- hide sidebarContent on maps when map mode is compare
+- update MapButtons component
+- fix accesibility issue with ToolsMenu component
+- remove unusued files
+- fix a11y issue with MapsSortableFormItem
+- add localized map buttons and enhance button options in toolbars
+- (frontend) add test id to sketch
+- (frontend) add data test
+- npm audit fix
+- add PVColor unit tests
+- start with SSE instead of gRPC
+- add data-testid attributes for visibility icon and maps form list item
+- add data-testid attributes for visibility icon and maps form list item
+- hidde default sideBar in read mode & add testId
+- remove content field from Cookie table & transalate cookie banner
+- update AppScaffold styles and add MapsFormLayout styles
+- update branch
+- (frontend) refactor MapsFormLayout component and styles
+- (frontend) enhance AppScaffold styles
+- update dependencies
+- add interactive to maps unit tests
+- (frontend) add field interactivo to layers
+- update Map test
+- allow hide page header for new forms & add setup translations
+- enhance MapGrid layout with responsive grid display and update tests for navigation and rendering
+- add data platform test data
+- improve MapView loading map state
+- add text layer type to maps layers
+- conditionally render PageHeader based on showPageHeader prop
+- change order map layers on build
+- add unit tests for DetailsPanel and ViewProperties components
+- refactor mapsUtils.test to a test file by function
+- implement onFeatureClick handler to allow click and show elements details from maps
+- add onFeatureClick at MapView component
+- add DetailsPanel component to see map details
+- consolidate changes
+- check userid when a map is private
+- rename features to properties on dataLayerData response
+- (frontend) order layers
+- add scale to useMapCapture
+- fix CWE-200 ServerLeak/test
+- add unit tests to isValidPostgreSQLDatabaseName
+- update layer color form field and tests
+- add symbol layer type on maps
+- fix map.model unit tests
+- enhance database name validation and improve error messages
+- update foreign key constraints for map_datalayer and style_url
+- change configuration.color on maps layers
+- check image format on map.controller
+- try to fix sonarq duplicated code
+- Implement local keycloak
+
+## PR Merge
+- generate SBOM- Fix Snyc- Fix tests that fail in CI- P&V-INT04 add test to integrate with tool2- Fix design issues- Update tests for DEMO- Add DEMO details- fix: (backend) fix error 500 on login- chore(ci/cd): add TOOLS_LIST_API to configMap.yml- DEMO October- fix(CI(CD): fix azure 502 error- Deleted Hola.txt- Disabled Trigger- P&V Demonstration- Disabled Main- Update tests for Maps- Test- Activate Push to main- Launch Txt2- Create File Test- Resolve V2- Resolved Task- Updated buildAndDeploy-INT.yml- Debug V3- Resolve incident- Debug V2- Debug 1- Renamed azure-pipelines.yml to azure-pipelines.yml.old- Set up CI with Azure Pipelines- Update tests execution and data preparation
+
+## refactor
+- simplify MunicipalitiesForm by removing unused state and confirmation dialog
+- (frontend) change edit-delete icon
+- (frontend) municipalities not required
+- improve layout and styling in MapsFormGeneral and MapsFormListItem components
+- enhance PVDataSelect and MapsFormMap components with disabled prop
+- (frontend) view municipalities already associated with the map
+- (backend) add association between maps and municipalities
+- (frontend) change layer comparison
+- enhance styling and tooltip functionality in DetailsPanel and PVDataGrid components
+- (frontend) disable compare when the map has no layers
+- simplify styles and enhance button functionality in Maps components
+- (frontend) use same color picker in all browsers
+- refactor create and update data source services to remove transaction handling and improve error handling
+- move some login from MapsForm to unit functions
+- adjust layout and styling in DetailsPanel and MapsFormLayout components
+- (frontend) capture map in high resolutions
+- (frontend) delete map sidebar
+- (backend) bodylimit 2mg
+- (backend) change association between maps and datalayers
+- Improve styling and layout in various form components
+
+## fix
+- fix desing implementation in MapComapre
+- fix design issues
+- fix design issues
+- update operator mapping in getOperatorMap and add data-testid to MapsFormListItem
+- update rowsPerPageOptions and pagination logic in GenericDataGrid
+- (frontend) fix zoom error select style and next municipalities
+- adjust row height handling in GenericDataGrid component
+- update styles and pagination handling in various components
+- update button styles and improve layout in Maps forms
+- enhance UI compopnentes with new icons and layouts adjustment
+- fix breadcrumb to apply required styles
+- delete view icon from Lists and modify sideBar elements
+- change design details
+- (backend) fix error 500 on login
+- refactor MapButtons to reduce duplicate code
+- add data-testid attributes to IconButton components in MapsFormGeneral
+- improve click handling in ListCard component
+- Technician can select municipalities on a map
+- send access_token cookie when SecurityType EU_LDT_IDENTITY_MANAGEMENT
+- enhance MapButtons component for responsive behavior
+- fix lint errors
+- fix sticky PageHeader
+- fix 17565 - Saving map in Compare view is failing
+- don't show page header while saving maps
+- remove attributionButton on map capture
+- show map attribution on map capture
+- try to fix Safari map saving error
+- try to fix azure 502 error
+- refactor duplicated code
+- enable insecure cookies based on ENABLE_INSECURE_COOKIE environment variable
+- update new props on unit tests
+- adjust layout and styling in MapCompareOne and MapToolbarSideBySide components
+- fix a11y issue with MapButtons
+- add opacity to disabled buttons in MapButtons component
+- move transaction control from controller to service
+- (fronted) bug toggle visibility
+- add opacity to text layers on maps
+- fix 401 unathorized error due to refresh token
+- fix mapview base layer loading
+- prevent name collision in updateDataSourceService
+- (frontend) fix type key
+- change map_datalayer_map_fk from restrict to cascade to allow delete map
+- allow null for style_url column in map table
+- delete dist on backend before build
+- Update realm-management roles and user configurations
+
+## file_changes
+- Deleted Hola.txt- Renamed azure-pipelines.yml to azure-pipelines.yml.old
+
+
+# Changelog from D03.04.Aug to D03.04.Sep
+
+## feat
+- remove base layers from datalayers select at map layers
+- add base layers from dataLayers
+- add isReadOnly prop to MapsFormItem and MapsFormListItem components
+- add NAV03 and NAV04 unit tests
+- update layers keys on maps
+- add circles size related to zoom level
+- add private maps
+- add overrideCrumb prop to getCrumbCfg
+- map view implementation
+- show map view implementation
+- add a domain cookie
+- add 'view' option to map actions and implement read-only context for maps
+- add EU LDT Data Platform data
+- fronted: added functionality to edit and delete layers
+- add geojson transformations to api responses at dataLayerData
+- add fiware to geojson transformations
+- update apiResponseAnalyzer utils
+- add apiResponseAnalyzer functions
+- add error handling for map loading in MapView component
+- add error handling callback to MapController and MapsFormItem
+- add hook for fetching new layers sources
+- add message for no additional data layers available on Maps
+- add new  sources fetching in map components
+- check duplicated layers name on a map
+- add layers on maps
+- update maps
+- new component for data of maps
+
+## fix
+- show errors on layer
+- update maxWidth for sidebar to be responsive
+- makefile
+- municipalitiesForm input spaces
+- standardize accordion background to pass accesibility standars
+- issue with visual check
+- update margin and helper text in PVSelect and PVTextField, enhance typography in MapsFormMap
+- adjust styling and layout in Forms and Maps components
+- reduce space at MapsFormItem
+- try to fix Mark the props of the component as read-only
+- update navigation and button text for error handling
+- erroPageButton translations
+- reorganize imports and add missing route for 403 error page
+- (CD): fix saving map 413 error
+- (CD): try with nginx.ingress.kubernetes.io/proxy-body-size
+- (CD): fix saving map 413 error
+- mark the props of the component as read-only at MapsFormGeneral
+- (backend): Add missing cookieHeader for EU_LDT_IDENTITY_MANAGEMENT authentication
+- remove dependency from playwright config
+- try to fix more minor SonarQ issues
+- (CI/CD): run pipeline automatically on PR to main only
+- more minor SonarQ issues
+- (backend, frontend): fix more new minor SonarQ issues
+- (backend, frontend): fix some new minor SonarQ issues
+- sonarq new security issues
+- (frontend, backend): fix sonarq new major issues
+- some new sonar issues
+- (backend): handle transaction in updateDataLayer
+- update max length validation in  MapsFormMap #16548
+- add max length validation messages #16548
+- add maxLength to description input in MapsFormMap #16548
+- (backend): update dataLayerData and model associations
+
+## refactor
+- update map components
+- update map service and tests to include configuration attributes for DataLayers and Plots
+- update map service and mapper to include configuration attributes for layers and plots
+
+## chore
+- move shared interfaces to commonGeoJsonUtils
+- update package-lock.json
+- remove public class fields for attributes on models
+- fix sonarq warning
+- show layerCannotBeDisplayed error message
+- reduce Cognitive Complexity
+- add geojson @types/geojson deps
+- update Maps components
+- update max length name fields across forms
+- update error messages in getDataFromAPI at dataLayerData.service
+- uodate maps components
+- update MapsForms unit tests
+- update toMapResponse
+- update CrudView list actions
+- consolidate onEdit and onRemove into actions across components
+- update map image capture
+
+## test
+- fix frontend build errors
+- add more tests to maps
+- add some tests to maps
+- update unit tests
+- update tests naming
+- update unit tests
+- Add MAP03 tests
+- Update tests for Maps Visualistaion
+- add unit tests for Maps and MapsForm components
+
+## PR Merge
+- 1328: Add tests to MAP06
+- 1282: update tests
+- 1269: Update Maps tests
+- 1270: Add missing route for 403 error page
+- 1257: fix(CD): fix saving map 413 error
+- 1171: Add an additional data layer to a map
+- 1174: Updated qualityChecks.yml
+- 1100: Fix Maps API´s to response correctly configuration attribute
+- 1055: Review Lot5
+
 # Changelog from D03.04.Jul to D03.04.Aug
  
 ## fix
@@ -676,6 +964,7 @@
 - :busts_in_silhouette: Add CONTRIBUTORS #11915
 - :page_facing_up: Add LICENSE #10432
 - Add .gitignore
+
 
 
 

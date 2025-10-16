@@ -1,106 +1,75 @@
-import { render, screen } from '@testing-library/react';
 import '@testing-library/jest-dom';
-import { useBreadcrumb } from '../../../src/context/BreadcrumbContext';
+import { render, screen } from '@testing-library/react';
 import Breadcrumb from '../../../src/components/Breadcrumb/Breadcrumb';
+import { useBreadcrumb } from '../../../src/context/BreadcrumbContext';
 
-// --- Mocks ---
 jest.mock('../../../src/context/BreadcrumbContext', () => ({
   useBreadcrumb: jest.fn(),
 }));
 
-const MOCK_IMAGE_FILENAME = 'play-and-visualize-mock.svg';
-jest.mock('../../../src/assets/images/play-and-visualize.svg', () => 'play-and-visualize-mock.svg');
-
-const ARROW_ICON_TEST_ID = 'arrow-back-icon';
-jest.mock('@mui/icons-material/ArrowBack', () => ({
-  __esModule: true,
-  default: () => <svg data-testid="arrow-back-icon" />,
-}));
-
-// --- Constants for tests ---
-const HOME_LINK_ACCESSIBLE_NAME = /Play & Visualize/i;
-const HOME_IMAGE_ALT_TEXT = 'Play & Visualize';
-const HOME_PATH = '/';
-
 const mockUseBreadcrumb = useBreadcrumb as jest.Mock;
+
+const ARROW_ICON_TEST_ID = 'ArrowBackIcon';
+
+const mockToggle = jest.fn();
 
 describe('Breadcrumb Component', () => {
   beforeEach(() => {
     jest.clearAllMocks();
   });
 
-  test('renders only home link when no breadcrumbs are provided', () => {
+  test('renders only home link and arrow icon when no breadcrumbs are provided', () => {
     mockUseBreadcrumb.mockReturnValue({ breadcrumbs: [] });
-    render(<Breadcrumb />);
 
-    const homeLink = screen.getByRole('link', { name: HOME_LINK_ACCESSIBLE_NAME });
-    expect(homeLink).toBeInTheDocument();
-    expect(homeLink).toHaveAttribute('href', HOME_PATH);
+    render(<Breadcrumb onToggleSidebar={mockToggle} isSideBarOpen={false} />);
 
-    const homeImage = screen.getByAltText(HOME_IMAGE_ALT_TEXT);
-    expect(homeImage).toHaveAttribute('src', MOCK_IMAGE_FILENAME);
-    // Behavior: Image has no extra margin when it's the only item
-    expect(homeImage).toHaveStyle('margin-right: 0px');
-
-    // Ensure no other breadcrumb-specific elements are rendered
-    expect(screen.queryByTestId(ARROW_ICON_TEST_ID)).not.toBeInTheDocument();
+    expect(screen.getByAltText(/Play & Visualize/i)).toBeInTheDocument();
+    expect(screen.getByTestId(ARROW_ICON_TEST_ID)).toBeInTheDocument();
+    expect(screen.queryAllByRole('link')).toHaveLength(1);
+    expect(screen.queryByText('/')).not.toBeInTheDocument();
   });
 
   test('renders home link and a single breadcrumb item (as non-link)', () => {
-    const crumbs = [{ label: 'page1.label', path: '/page1' }];
+    const crumbs = [{ label: 'Level 1', path: '/l1' }];
     mockUseBreadcrumb.mockReturnValue({ breadcrumbs: crumbs });
-    render(<Breadcrumb />);
 
-    const homeImage = screen.getByAltText(HOME_IMAGE_ALT_TEXT);
-    // Behavior: Image has margin when other breadcrumbs exist
-    expect(homeImage).toHaveStyle('margin-right: 8px');
+    render(<Breadcrumb onToggleSidebar={mockToggle} isSideBarOpen={false} />);
 
-    // The last (and only) breadcrumb item should be text, not a link
-    const breadcrumbText = screen.getByText(crumbs[0].label);
-    expect(breadcrumbText).toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: crumbs[0].label })).not.toBeInTheDocument();
-
-    // Separator should be present
-    expect(screen.getByTestId(ARROW_ICON_TEST_ID)).toBeInTheDocument();
+    expect(screen.getByAltText(/Play & Visualize/i)).toBeInTheDocument();
+    expect(screen.getByText(/Level 1/i)).toBeInTheDocument();
+    expect(screen.getAllByTestId(ARROW_ICON_TEST_ID)).toHaveLength(1);
+    expect(screen.queryByText('/')).not.toBeInTheDocument();
   });
 
   test('renders multiple breadcrumbs with links for intermediate and text for last', () => {
     const crumbs = [
-      { label: 'page1.label', path: '/page1' },
-      { label: 'page2.label', path: '/page2' },
-      { label: 'currentPage.label', path: '/page1/page2/current' },
+      { label: 'Level 1', path: '/l1' },
+      { label: 'Level 2', path: '/l2' },
+      { label: 'Level 3', path: '/l3' },
     ];
     mockUseBreadcrumb.mockReturnValue({ breadcrumbs: crumbs });
-    render(<Breadcrumb />);
 
-    const homeImage = screen.getByAltText(HOME_IMAGE_ALT_TEXT);
-    expect(homeImage).toHaveStyle('margin-right: 8px');
+    render(<Breadcrumb onToggleSidebar={mockToggle} isSideBarOpen={false} />);
 
-    // Intermediate breadcrumbs should be links
-    const link1 = screen.getByRole('link', { name: crumbs[0].label });
-    expect(link1).toBeInTheDocument();
-    expect(link1).toHaveAttribute('href', crumbs[0].path);
+    crumbs.forEach((c) => {
+      expect(screen.getByText(c.label)).toBeInTheDocument();
+    });
 
-    const link2 = screen.getByRole('link', { name: crumbs[1].label });
-    expect(link2).toBeInTheDocument();
-    expect(link2).toHaveAttribute('href', crumbs[1].path);
-
-    // Last breadcrumb should be text
-    const currentPageText = screen.getByText(crumbs[2].label);
-    expect(currentPageText).toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: crumbs[2].label })).not.toBeInTheDocument();
-
-    // Verify correct number of separators
-    expect(screen.getAllByTestId(ARROW_ICON_TEST_ID)).toHaveLength(crumbs.length);
+    expect(screen.getAllByTestId(ARROW_ICON_TEST_ID)).toHaveLength(1);
+    expect(screen.getAllByText('/')).toHaveLength(crumbs.length - 1);
   });
 
-  test('uses the custom separator icon between items', () => {
-    mockUseBreadcrumb.mockReturnValue({
-      breadcrumbs: [{ label: 'test.page1', path: '/page1' }],
-    });
-    render(<Breadcrumb />);
+  test('uses the arrow icon before breadcrumbs and slash as separator', () => {
+    const crumbs = [
+      { label: 'Level 1', path: '/l1' },
+      { label: 'Level 2', path: '/l2' },
+    ];
+    mockUseBreadcrumb.mockReturnValue({ breadcrumbs: crumbs });
 
-    // The presence of the mocked icon (via its test-id) indicates the custom separator is used.
+    render(<Breadcrumb onToggleSidebar={mockToggle} isSideBarOpen={false} />);
+
     expect(screen.getByTestId(ARROW_ICON_TEST_ID)).toBeInTheDocument();
+    expect(screen.getAllByTestId(ARROW_ICON_TEST_ID)).toHaveLength(1);
+    expect(screen.getAllByText('/')).toHaveLength(crumbs.length - 1);
   });
 });

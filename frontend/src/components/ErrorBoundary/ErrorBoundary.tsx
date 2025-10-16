@@ -2,7 +2,7 @@ import { Component, ErrorInfo, ReactNode } from 'react';
 import ErrorBoundaryFallback from './ErrorBoundaryFallback';
 
 interface Props {
-  children: ReactNode;
+  readonly children: ReactNode;
 }
 
 interface State {

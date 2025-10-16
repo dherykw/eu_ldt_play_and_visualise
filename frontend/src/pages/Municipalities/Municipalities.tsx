@@ -183,7 +183,7 @@ const Municipalities = function MunicipalitiesComponent(): ReactElement {
     if (newNotif.length > 0) {
       setActiveSnackbars((prevSnackbars) => [
         ...prevSnackbars,
-        ...newNotif.map((snack) => ({ ...snack, id: Date.now().toString() + Math.random() })),
+        ...newNotif.map((snack) => ({ ...snack, id: crypto.randomUUID() })),
       ]);
     }
 
@@ -239,7 +239,7 @@ const Municipalities = function MunicipalitiesComponent(): ReactElement {
     (formData: DSFormData): void => {
       const formUpdateAction: DSAction = { type: CAT.FORM_UPDATE, payload: formData };
       dispatch(formUpdateAction);
-      if (state.current && state.current.id) {
+      if (state.current?.id) {
         const saveEditAction: DSAction = { type: CAT.SAVE_EDIT_REQ };
         dispatch(saveEditAction);
       } else {
@@ -271,7 +271,7 @@ const Municipalities = function MunicipalitiesComponent(): ReactElement {
     [dispatch],
   );
 
-  const handleConfirmRemove = useCallback(async (): Promise<void> => {
+  const handleConfirmRemove = useCallback((): void => {
     const action: DSAction = { type: CAT.DELETE_REQ };
     dispatch(action);
   }, [dispatch]);
@@ -353,13 +353,15 @@ const Municipalities = function MunicipalitiesComponent(): ReactElement {
       onToggleFilters: handleToggleFilters,
       onFiltersChange: handleFiltersChange,
       onNew: handleNewMunicipalities,
-      onEdit: handleEditMunicipalities,
-      onRemove: handleRemoveMunicipalities,
       onSave: handleSaveMunicipalities,
       onFormChange: handleFormChange,
       onClosePanel: handleCloseMutationPanel,
       onConfirmRemove: handleConfirmRemove,
       onCancelRemove: handleCancelRemove,
+      listActions: {
+        onEdit: handleEditMunicipalities,
+        onRemove: handleRemoveMunicipalities,
+      },
     },
     text: {
       domain: DOMAIN,

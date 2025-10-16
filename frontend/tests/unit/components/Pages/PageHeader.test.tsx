@@ -1,6 +1,6 @@
-import { render, screen, fireEvent } from '@testing-library/react';
-import PageHeader from '../../../../src/components/Pages/PageHeader';
 import '@testing-library/jest-dom';
+import { fireEvent, render, screen } from '@testing-library/react';
+import PageHeader from '../../../../src/components/Pages/PageHeader';
 
 describe('PageHeader', () => {
   it('renders with only title', () => {
@@ -66,8 +66,6 @@ describe('PageHeader', () => {
     const deleteButton = screen.getByRole('button', { name: 'Delete' });
     expect(deleteButton).toBeInTheDocument();
     expect(deleteButton).toBeDisabled();
-    // Verify that the button is wrapped in a span when disabled
-    expect(deleteButton.closest('span')).toBeInTheDocument();
   });
 
   it('does not call onClick for disabled action buttons', () => {
@@ -179,5 +177,14 @@ describe('PageHeader', () => {
     expect(actionButton).toBeInTheDocument();
     fireEvent.click(actionButton);
     expect(handleActionClick).toHaveBeenCalledTimes(1);
+  });
+
+  it('renders action buttons when showFilterIcon is explicitly false and actions are provided', () => {
+    const handleClick = jest.fn();
+    const actions = [{ label: 'Test Action', onClick: handleClick }];
+    render(<PageHeader title="Test Title" showFilterIcon={false} actions={actions} />);
+    expect(screen.getByText('Test Title')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Test Action' })).toBeInTheDocument();
+    expect(screen.queryByLabelText('toggle filters')).not.toBeInTheDocument();
   });
 });

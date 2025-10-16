@@ -13,14 +13,19 @@ export function getCrumbCfg(
   base: { label: string; path: string },
   createLabel: string,
   editLabel: string,
+  overrideCrumb?: string,
 ): Array<{ label: string; path?: string }> {
-  if (status === CS.FORM_NEW) {
-    return [base, { label: createLabel, path: base.path }];
+  const crumbs: Array<{ label: string; path?: string }> = [base];
+
+  if (overrideCrumb) {
+    crumbs.push({ label: overrideCrumb, path: base.path });
+  } else if (status === CS.FORM_NEW) {
+    crumbs.push({ label: createLabel, path: base.path });
+  } else if (status === CS.FORM_EDIT) {
+    crumbs.push({ label: editLabel, path: base.path });
   }
-  if (status === CS.FORM_EDIT) {
-    return [base, { label: editLabel, path: base.path }];
-  }
-  return [base];
+
+  return crumbs;
 }
 
 export function getListAct<TModel extends Identifiable, TFormData>(
@@ -40,7 +45,7 @@ export function getListAct<TModel extends Identifiable, TFormData>(
     const isLoading = status === CS.LOADING;
     const shouldProcessLoadOk = isLoading || isListView || isEmptyView || isLoadError || isIdle;
     if (shouldProcessLoadOk) {
-      return { dispatchAct: { type: 'LOAD_OK', payload: data || [] } };
+      return { dispatchAct: { type: 'LOAD_OK', payload: data ?? [] } };
     }
   }
   return null;
@@ -75,12 +80,18 @@ export function getErrSnack(
 
 type MutCmdType = 'create' | 'edit' | 'delete';
 type MutCmdArgs<TFormData> = [TFormData] | [string, TFormData] | [string];
+type MutCmdReturn<TFormData> = {
+  type: MutCmdType;
+  args: MutCmdArgs<TFormData>;
+  opKey: 'create' | 'edit' | 'delete';
+} | null;
+
 export function getMutCmd<TModel extends Identifiable, TFormData>(
   status: CrudStateType,
   form?: TFormData,
   current?: TModel,
   targetId?: string | number,
-): { type: MutCmdType; args: MutCmdArgs<TFormData>; opKey: 'create' | 'edit' | 'delete' } | null {
+): MutCmdReturn<TFormData> {
   if (status === CS.SAVING_NEW && form) {
     return { type: 'create', args: [form], opKey: 'create' };
   }
@@ -115,7 +126,7 @@ export function getMutOut<TModel extends Identifiable, TFormData>(
   if (crudOp && mutError) {
     const errorToReturn = mutError;
     return {
-      dispatchAct: { type: 'OP_ERROR', operation: crudOp as 'create' | 'edit' | 'delete' },
+      dispatchAct: { type: 'OP_ERROR', operation: crudOp },
       error: errorToReturn,
     };
   }
@@ -129,7 +140,7 @@ export function getMutOut<TModel extends Identifiable, TFormData>(
     else if (crudOp === 'edit') successMessage = editSuccessMessage;
     else if (crudOp === 'delete') successMessage = deleteSuccessMessage;
     return {
-      dispatchAct: { type: 'OP_SUCCESS', operation: crudOp as 'create' | 'edit' | 'delete' },
+      dispatchAct: { type: 'OP_SUCCESS', operation: crudOp },
       snack: { message: successMessage, severity: 'success' },
     };
   }

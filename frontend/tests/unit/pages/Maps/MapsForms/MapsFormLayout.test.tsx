@@ -1,5 +1,24 @@
-import { render, screen, fireEvent } from '@testing-library/react';
-import MapsFormLayout from '../../../../../src/pages/Maps/MapsForms/MapsFormLayout';
+import { fireEvent, render, screen } from '@testing-library/react';
+import { MapError } from '../../../../../src/components/Maps/maps.interfaces';
+import MapsFormLayout from '../../../../../src/pages/Maps/MapsForms/MapsFormLayout/MapsFormLayout';
+import { CustomError } from '../../../../../src/services/api';
+import { MAP_MODES } from '../../../../../src/config/config.const';
+
+const MockMapsFormVisualization = jest.fn(
+  ({ onMapControllerErrors }: { onMapControllerErrors: (errors: MapError[]) => void }) => {
+    const errorsToPass = [
+      { id: 'test', type: 'map' as const, error: new CustomError('test error', 'TEST_ERROR') },
+    ];
+    return (
+      <div data-testid="visualization-content">
+        Visualization Content{' '}
+        <button type="button" onClick={() => onMapControllerErrors(errorsToPass)}>
+          Simulate Error
+        </button>
+      </div>
+    );
+  },
+);
 
 describe('MapsFormLayout', () => {
   const defaultProps = {
@@ -7,7 +26,28 @@ describe('MapsFormLayout', () => {
     onCloseSidebar: jest.fn(),
     sidebarContent: <div data-testid="sidebar-content">Sidebar Content</div>,
     toolbarContent: <div data-testid="toolbar-content">Toolbar Content</div>,
-    visualizationContent: <div data-testid="visualization-content">Visualization Content</div>,
+    VisualizationComponent: MockMapsFormVisualization,
+    visualizationProps: {
+      id: undefined,
+      mapStyle: 'some-style',
+      mapRef: { current: null },
+      shouldCapture: false,
+      onMapCaptured: jest.fn(),
+      layers: [],
+      onMapControllerErrors: jest.fn(),
+      onMapStyleData: jest.fn(),
+      currentMapMode: MAP_MODES.TWO_D_VIEW,
+      combineBoundary: {
+        minLongitude: 0,
+        minLatitude: 0,
+        maxLongitude: 0,
+        maxLatitude: 0,
+      },
+    },
+    onVisualizationErrors: jest.fn(),
+    properties: {},
+    onCloseDetailsPanel: jest.fn(),
+    currentMapMode: MAP_MODES.TWO_D_VIEW,
   };
 
   beforeEach(() => {
@@ -21,7 +61,12 @@ describe('MapsFormLayout', () => {
         onCloseSidebar={defaultProps.onCloseSidebar}
         sidebarContent={defaultProps.sidebarContent}
         toolbarContent={defaultProps.toolbarContent}
-        visualizationContent={defaultProps.visualizationContent}
+        VisualizationComponent={defaultProps.VisualizationComponent}
+        visualizationProps={defaultProps.visualizationProps}
+        onVisualizationErrors={defaultProps.onVisualizationErrors}
+        properties={defaultProps.properties}
+        onCloseDetailsPanel={defaultProps.onCloseDetailsPanel}
+        currentMapMode={defaultProps.currentMapMode}
       />,
     );
     expect(screen.getByTestId('toolbar-content')).toBeInTheDocument();
@@ -35,7 +80,12 @@ describe('MapsFormLayout', () => {
         onCloseSidebar={defaultProps.onCloseSidebar}
         sidebarContent={defaultProps.sidebarContent}
         toolbarContent={defaultProps.toolbarContent}
-        visualizationContent={defaultProps.visualizationContent}
+        VisualizationComponent={defaultProps.VisualizationComponent}
+        visualizationProps={defaultProps.visualizationProps}
+        onVisualizationErrors={defaultProps.onVisualizationErrors}
+        properties={defaultProps.properties}
+        onCloseDetailsPanel={defaultProps.onCloseDetailsPanel}
+        currentMapMode={defaultProps.currentMapMode}
       />,
     );
     expect(screen.getByTestId('sidebar-content')).toBeInTheDocument();
@@ -49,7 +99,31 @@ describe('MapsFormLayout', () => {
         onCloseSidebar={defaultProps.onCloseSidebar}
         sidebarContent={defaultProps.sidebarContent}
         toolbarContent={defaultProps.toolbarContent}
-        visualizationContent={defaultProps.visualizationContent}
+        VisualizationComponent={defaultProps.VisualizationComponent}
+        visualizationProps={defaultProps.visualizationProps}
+        onVisualizationErrors={defaultProps.onVisualizationErrors}
+        properties={defaultProps.properties}
+        onCloseDetailsPanel={defaultProps.onCloseDetailsPanel}
+        currentMapMode={defaultProps.currentMapMode}
+      />,
+    );
+    expect(screen.queryByTestId('sidebar-content')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'domains.maps.close' })).not.toBeInTheDocument();
+  });
+
+  it('should not render sidebar content when isSidebarOpen is true but currentMapMode is COMPARE', () => {
+    render(
+      <MapsFormLayout
+        isSidebarOpen
+        onCloseSidebar={defaultProps.onCloseSidebar}
+        sidebarContent={defaultProps.sidebarContent}
+        toolbarContent={defaultProps.toolbarContent}
+        VisualizationComponent={defaultProps.VisualizationComponent}
+        visualizationProps={defaultProps.visualizationProps}
+        onVisualizationErrors={defaultProps.onVisualizationErrors}
+        properties={defaultProps.properties}
+        onCloseDetailsPanel={defaultProps.onCloseDetailsPanel}
+        currentMapMode={MAP_MODES.COMPARE}
       />,
     );
     expect(screen.queryByTestId('sidebar-content')).not.toBeInTheDocument();
@@ -63,7 +137,12 @@ describe('MapsFormLayout', () => {
         onCloseSidebar={defaultProps.onCloseSidebar}
         sidebarContent={defaultProps.sidebarContent}
         toolbarContent={defaultProps.toolbarContent}
-        visualizationContent={defaultProps.visualizationContent}
+        VisualizationComponent={defaultProps.VisualizationComponent}
+        visualizationProps={defaultProps.visualizationProps}
+        onVisualizationErrors={defaultProps.onVisualizationErrors}
+        properties={defaultProps.properties}
+        onCloseDetailsPanel={defaultProps.onCloseDetailsPanel}
+        currentMapMode={defaultProps.currentMapMode}
       />,
     );
     fireEvent.click(screen.getByRole('button', { name: 'domains.maps.close' }));
@@ -77,11 +156,38 @@ describe('MapsFormLayout', () => {
         onCloseSidebar={defaultProps.onCloseSidebar}
         sidebarContent={defaultProps.sidebarContent}
         toolbarContent={defaultProps.toolbarContent}
-        visualizationContent={defaultProps.visualizationContent}
+        VisualizationComponent={defaultProps.VisualizationComponent}
+        visualizationProps={defaultProps.visualizationProps}
+        onVisualizationErrors={defaultProps.onVisualizationErrors}
+        properties={defaultProps.properties}
+        onCloseDetailsPanel={defaultProps.onCloseDetailsPanel}
+        currentMapMode={defaultProps.currentMapMode}
       />,
     );
     expect(screen.getByRole('button', { name: 'domains.maps.close' })).toHaveTextContent(
       'domains.maps.close',
     );
+  });
+
+  it('should pass onMapControllerErrors to MapsFormVisualization and call onVisualizationErrors', () => {
+    render(
+      <MapsFormLayout
+        isSidebarOpen={defaultProps.isSidebarOpen}
+        onCloseSidebar={defaultProps.onCloseSidebar}
+        sidebarContent={defaultProps.sidebarContent}
+        toolbarContent={defaultProps.toolbarContent}
+        VisualizationComponent={defaultProps.VisualizationComponent}
+        visualizationProps={defaultProps.visualizationProps}
+        onVisualizationErrors={defaultProps.onVisualizationErrors}
+        properties={defaultProps.properties}
+        onCloseDetailsPanel={defaultProps.onCloseDetailsPanel}
+        currentMapMode={defaultProps.currentMapMode}
+      />,
+    );
+
+    fireEvent.click(screen.getByText('Simulate Error'));
+    expect(defaultProps.onVisualizationErrors).toHaveBeenCalledWith([
+      { id: 'test', type: 'map', error: new CustomError('test error', 'TEST_ERROR') },
+    ]);
   });
 });

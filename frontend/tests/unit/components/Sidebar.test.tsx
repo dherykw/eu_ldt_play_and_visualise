@@ -27,25 +27,21 @@ describe('Sidebar', () => {
     });
   });
 
-  it('Admin User sees all links', () => {
+  it('Admin User sees all sidebar links', () => {
     render(
       <MemoryRouter>
         <Sidebar />
       </MemoryRouter>,
     );
-
-    expect(screen.getByText('sidebar.dashboard')).toBeInTheDocument();
+    expect(screen.getByText('sidebar.maps')).toBeInTheDocument();
     expect(screen.getByText('sidebar.municipalities')).toBeInTheDocument();
     expect(screen.getByText('sidebar.datasources')).toBeInTheDocument();
-    expect(screen.getByText('sidebar.maps')).toBeInTheDocument();
-    expect(screen.getByText('sidebar.assets')).toBeInTheDocument();
-    expect(screen.getByText('sidebar.log_revision')).toBeInTheDocument();
-
+    expect(screen.getByText('maps.datalayers')).toBeInTheDocument();
     const links = screen.getAllByRole('link');
-    expect(links).toHaveLength(6);
+    expect(links).toHaveLength(4);
   });
 
-  it('Regular User sees only "User" required links', () => {
+  it('Regular User sees no sidebar links', () => {
     mockUseActiveSession.mockReturnValue({
       user: {
         sub: 'test-sub',
@@ -63,18 +59,12 @@ describe('Sidebar', () => {
         <Sidebar />
       </MemoryRouter>,
     );
-
-    expect(screen.getByText('sidebar.dashboard')).toBeInTheDocument();
-
+    expect(screen.queryByText('sidebar.maps')).not.toBeInTheDocument();
     expect(screen.queryByText('sidebar.municipalities')).not.toBeInTheDocument();
     expect(screen.queryByText('sidebar.datasources')).not.toBeInTheDocument();
-    expect(screen.queryByText('sidebar.datalayers')).not.toBeInTheDocument();
-    expect(screen.queryByText('sidebar.maps')).not.toBeInTheDocument();
-    expect(screen.queryByText('sidebar.assets')).not.toBeInTheDocument();
-    expect(screen.queryByText('sidebar.log_revision')).not.toBeInTheDocument();
-
-    const links = screen.getAllByRole('link');
-    expect(links).toHaveLength(1);
+    expect(screen.queryByText('maps.datalayers')).not.toBeInTheDocument();
+    const links = screen.queryAllByRole('link');
+    expect(links).toHaveLength(0);
   });
 
   it('applies active-link class to active NavLink', () => {
@@ -84,28 +74,22 @@ describe('Sidebar', () => {
           <Sidebar />
         </MemoryRouter>,
       );
-
       const activeNavLinkElement = screen.getByRole('link', {
         name: activeLink.translationKey,
         current: 'page',
       });
-
       expect(activeNavLinkElement).toHaveClass('active-link');
 
-      sidebarItems.forEach((link) => {
-        if (link.to !== activeLink.to) {
-          const inactiveNavLinkElements = screen.queryAllByRole('link', {
-            name: link.translationKey,
-          });
-
-          const actualInactiveLinks = inactiveNavLinkElements.filter(
-            (element) => element !== activeNavLinkElement,
-          );
-
-          actualInactiveLinks.forEach((element) => {
-            expect(element).not.toHaveClass('active-link');
-          });
-        }
+      const inactiveLinks = sidebarItems.filter((link) => link.to !== activeLink.to);
+      let inactiveNavLinkElements: HTMLElement[] = [];
+      inactiveLinks.forEach((link) => {
+        inactiveNavLinkElements = [
+          ...inactiveNavLinkElements,
+          ...screen.queryAllByRole('link', { name: link.translationKey }),
+        ];
+      });
+      inactiveNavLinkElements.forEach((element) => {
+        expect(element).not.toHaveClass('active-link');
       });
       unmount();
     });
@@ -146,7 +130,7 @@ describe('Sidebar', () => {
     expect(links).toHaveLength(0);
   });
 
-  it('Technician User sees only "User" and "Technician" required links', () => {
+  it('Technician User sees only Technician sidebar links', () => {
     mockUseActiveSession.mockReturnValue({
       user: {
         sub: 'test-sub',
@@ -164,15 +148,10 @@ describe('Sidebar', () => {
         <Sidebar />
       </MemoryRouter>,
     );
-
-    expect(screen.getByText('sidebar.dashboard')).toBeInTheDocument();
-    expect(screen.queryByText('sidebar.maps')).toBeInTheDocument();
-
+    expect(screen.getByText('sidebar.maps')).toBeInTheDocument();
+    expect(screen.getByText('maps.datalayers')).toBeInTheDocument();
     expect(screen.queryByText('sidebar.municipalities')).not.toBeInTheDocument();
     expect(screen.queryByText('sidebar.datasources')).not.toBeInTheDocument();
-    expect(screen.queryByText('sidebar.assets')).not.toBeInTheDocument();
-    expect(screen.queryByText('sidebar.log_revision')).not.toBeInTheDocument();
-
     const links = screen.getAllByRole('link');
     expect(links).toHaveLength(2);
   });

@@ -1,9 +1,11 @@
 name: Tool1-QualityChecks-$(date:yyyyMMdd)$(rev:.r)
 
-#trigger:
-#- main
-#pr:
-#- main
+trigger: none
+ 
+pr:
+  branches:
+    include:
+      - main
 
 pool:
   vmImage: "ubuntu-latest"
@@ -74,6 +76,11 @@ jobs:
     dependsOn: LintAndUnit
     displayName: "Sonarqube Analysis"
     steps:
+    #-----------New Version SonarQube to apply to download Repository
+      - checkout: self
+        fetchDepth: 0
+        displayName: "Checkout Git repository (full history)"
+    #---------------------------------------------------------------------
       - task: UseNode@1
         inputs:
           version: "22.14"
@@ -157,18 +164,3 @@ jobs:
           failOnIssues: false
           projectName: "EU-LDT-Toobox-Play&Visualise"
           organization: "eutoolbox"
-
-  - job: sBomGeneration
-    dependsOn: snykScans
-    displayName: "SBOM File(s) generation"
-    steps:
-      - script: |
-          npm install --legacy-peer-deps --prefix $(System.DefaultWorkingDirectory)
-          npm install @cyclonedx/cdxgen
-          npx cdxgen -r -o SBOM_Tool_1_EU_LDT_Play_and_visualise.json --deep --profile license-compliance --no-validate
-        displayName: "Generate SBOM"
-      - task: PublishPipelineArtifact@1
-        displayName: Publish SBOM
-        inputs:
-          targetPath: $(System.DefaultWorkingDirectory)/SBOM_Tool_1_EU_LDT_Play_and_visualise.json
-          artifactName: sbom

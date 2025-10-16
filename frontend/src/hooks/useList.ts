@@ -22,7 +22,7 @@ function useList<T>(
   const [data, setData] = useState<T[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<CustomError | null>(null);
-  const [trigger, setTrigger] = useState<number>(props?.trigger || 0);
+  const [trigger, setTrigger] = useState<number>(props?.trigger ?? 0);
 
   const getAll = useCallback(
     async (innerEndpoint: string, innerParams?: GetAllParams) => {
@@ -36,7 +36,7 @@ function useList<T>(
         if (err instanceof Error) {
           errorMessage = new CustomError(
             err.message,
-            (err as { code?: string }).code || 'FETCH_ERROR',
+            (err as { code?: string }).code ?? 'FETCH_ERROR',
           );
         } else {
           errorMessage = new CustomError('An unknown error occurred', 'UNKNOWN_ERROR');

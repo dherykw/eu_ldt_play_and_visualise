@@ -1550,6 +1550,7 @@ describe('updateDataLayerService', () => {
   it('should throw error when DataSource is not found', async () => {
     const mockDataLayer = {
       id: 'layer-123',
+      name: 'Updated Layer',
       scope_id: 'scope-123',
       update: vi.fn(),
     };
@@ -1572,6 +1573,7 @@ describe('updateDataLayerService', () => {
   it('should throw error when Municipality is not found', async () => {
     const mockDataLayer = {
       id: 'layer-123',
+      name: 'Updated Layer',
       scope_id: 'scope-123',
       update: vi.fn(),
     };
@@ -1610,6 +1612,7 @@ describe('updateDataLayerService', () => {
     };
     const mockDataLayer = {
       id: 'layer-123',
+      name: 'Updated Layer',
       scope_id: 'old-scope-123',
       update: vi.fn().mockResolvedValue(undefined),
     };

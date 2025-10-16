@@ -27,6 +27,18 @@ export const createMap = async (
       return;
     }
 
+    if (
+      req.body.map_image &&
+      !req.body.map_image.startsWith('data:image/jpeg;base64')
+    ) {
+      res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+        error: 'Error creating map',
+        details:
+          'map_image must be a base64 encoded JPEG image (data:image/jpeg;base64)',
+      });
+      return;
+    }
+
     const { userInfo } = await authProvider.getUserInfo(
       req.cookies.access_token
     );
@@ -70,11 +82,15 @@ export const getMapById = async (
       });
     }
 
-    const map = await getMapByIdService(mapId);
+    const { userInfo } = await authProvider.getUserInfo(
+      req.cookies.access_token
+    );
+
+    const map = await getMapByIdService(mapId, userInfo.sub);
 
     if (!map) {
       return res
-        .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
+        .status(HTTP_CONSTANTS.HTTP_STATUS_NOT_FOUND)
         .send({ error: 'Error fetching map by Id', details: 'Map not found' });
     }
 
@@ -91,7 +107,13 @@ export const getMapById = async (
         details: errorMessage,
       });
     }
-    return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+    if (errorMessage.includes('Forbidden access to private map')) {
+      return res.status(HTTP_CONSTANTS.HTTP_STATUS_FORBIDDEN).send({
+        error: 'Error fetching map by Id',
+        details: errorMessage,
+      });
+    }
+    return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
       error: 'Error fetching map',
     });
   }
@@ -115,7 +137,18 @@ export const listMaps = async (
       }
     }
 
-    const responses = await listMapsService(filters);
+    const { userInfo } = await authProvider.getUserInfo(
+      req.cookies.access_token
+    );
+
+    if (!userInfo.sub) {
+      return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+        error: 'Error fetching maps',
+        details: 'UserId is required',
+      });
+    }
+
+    const responses = await listMapsService(filters, userInfo.sub);
     return res
       .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
       .send(sanitizeResponse(responses));
@@ -147,6 +180,18 @@ export const updateMap = async (
       return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
         error: 'Error updating map',
         details: 'Request body is required',
+      });
+    }
+
+    if (
+      req.body.map_image &&
+      !req.body.map_image.startsWith('data:image/jpeg;base64')
+    ) {
+      await t!.rollback();
+      return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+        error: 'Error updating map',
+        details:
+          'map_image must be a base64 encoded JPEG image (data:image/jpeg;base64)',
       });
     }
 

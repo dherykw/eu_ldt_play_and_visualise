@@ -11,7 +11,7 @@ interface AppConfigContextType {
 const AppConfigContext = createContext<AppConfigContextType | undefined>(undefined);
 
 interface AppConfigProviderProps {
-  children: ReactNode;
+  readonly children: ReactNode;
 }
 
 export function AppConfigProvider({ children }: AppConfigProviderProps) {

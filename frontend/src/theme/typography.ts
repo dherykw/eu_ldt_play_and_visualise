@@ -104,7 +104,7 @@ const buttonVariants = {
     fontWeight: 700,
     lineHeight: '20px',
     letterSpacing: '0.1px',
-    textTransform: 'capitalize' as const,
+    textTransform: 'none' as const,
   },
 };
 

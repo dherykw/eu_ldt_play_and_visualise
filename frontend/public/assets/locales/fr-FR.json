@@ -200,8 +200,8 @@
       "delete_body_layer": "Êtes-vous sûr de vouloir supprimer ce calque?",
       "delete_title_plot": "Supprimer le tracé",
       "delete_body_plot": "Êtes-vous sûr de vouloir supprimer ce graphique?",
-      "close": "fermer",
-      "open": "ouvert",
+      "close": "Fermer",
+      "open": "Ouvrir",
       "selectMunicipalities": "Sélectionner les municipalités associées",
       "errors": {
         "nameExists": "Le nom de la carte existe déjà",

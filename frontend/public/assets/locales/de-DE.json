@@ -200,8 +200,8 @@
       "delete_body_layer": "Sind Sie sicher, dass Sie diese Ebene löschen möchten?",
       "delete_title_plot": "Handlung löschen",
       "delete_body_plot": "Sind Sie sicher, dass Sie diesen Plot löschen möchten?",
-      "close": "schließen",
-      "open": "öffnen",
+      "close": "Schließen",
+      "open": "Öffnen",
       "selectMunicipalities": "Wählen Sie die zugehörigen Gemeinden aus",
       "errors": {
         "nameExists": "Der Kartenname existiert bereits",

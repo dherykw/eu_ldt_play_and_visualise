@@ -1,7 +1,7 @@
-import ArrowBackIosNewIcon from '@mui/icons-material/ArrowBackIosNew';
 import { Box } from '@mui/material';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
+import ArrowBackIcon from '../../../../assets/icons/ArrowLeftIcon';
 import DetailsPanel from '../../../../components/DetailsPanel/DetailsPanel';
 import { MapError } from '../../../../components/Maps/maps.interfaces';
 import PVButton from '../../../../components/PVButton/PVButton';
@@ -63,7 +63,7 @@ function MapsFormLayout({
             }}
           >
             <PVButton variants={{ type: 'primary', scope: 'map' }} onClick={onCloseSidebar}>
-              <ArrowBackIosNewIcon fontSize="small" />
+              <ArrowBackIcon />
               {t(`${TRANSLATION_PREFIX}.close`)}
             </PVButton>
           </Box>

@@ -29,7 +29,7 @@ interface Props {
   readonly content: ReactNode;
   readonly buttons: ButtonConfig[];
   readonly dialogIcon?: ReactNode;
-  readonly variants?: PVDialogProps['variants'];
+  readonly variants: PVDialogProps['variants'];
 }
 
 function PVDialog({ open, title, content, buttons, dialogIcon, variants }: Props) {
@@ -68,7 +68,6 @@ function PVDialog({ open, title, content, buttons, dialogIcon, variants }: Props
 
 PVDialog.defaultProps = {
   dialogIcon: null,
-  variants: {},
 };
 
 export default PVDialog;

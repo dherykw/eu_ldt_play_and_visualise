@@ -9,10 +9,12 @@ import {
 } from '@services/map.service.js';
 import { FastifyReply, FastifyRequest } from 'fastify';
 import { constants as HTTP_CONSTANTS } from 'http2';
+import { exportMapAsImage } from '@services/mapExport.service.js';
 import { authProvider } from '../providers/provider-resolver.js';
 import { FilterRoute } from '../types/filter.type.js';
 import { MapBody, MapParams } from '../types/map.types.js';
 import { sanitizeResponse } from '../utils/sanitizeResponse.js';
+import { ExportParams, ExportRoute } from '../types/export.type.js';
 
 export const createMap = async (
   req: FastifyRequest<{ Body: MapBody }>,
@@ -284,6 +286,78 @@ export const getMapByName = async (
   } catch {
     return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
       error: 'Error retrieving map by name',
+    });
+  }
+};
+
+const mimeTypes: { [key: string]: string } = {
+  png: 'image/png',
+  jpeg: 'image/jpeg',
+  svg: 'image/svg',
+  gif: 'image/gif',
+};
+
+export const exportMapImage = async (
+  req: FastifyRequest<ExportRoute>,
+  res: FastifyReply
+): Promise<void> => {
+  try {
+    const { mapId } = req.params;
+
+    if (!mapId) {
+      return res
+        .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
+        .send({ error: 'Error exporting map', details: 'mapId is required' });
+    }
+
+    const { userInfo } = await authProvider.getUserInfo(
+      req.cookies.access_token
+    );
+    const cookieHeader = req.headers.cookie ?? '';
+    let exportData: ExportParams;
+
+    if (req.query.exportData) {
+      try {
+        exportData = JSON.parse(req.query.exportData);
+        const imageBuffer = await exportMapAsImage(
+          mapId,
+          userInfo.sub,
+          cookieHeader,
+          exportData
+        );
+        const format = exportData.format.toLowerCase();
+        const contentType = mimeTypes[format] || 'application/octet-stream';
+        res.header('Content-Type', contentType);
+
+        res.header(
+          'Content-Disposition',
+          `attachment; filename="map-export.${format}"`
+        );
+        return res.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send(imageBuffer);
+      } catch {
+        return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+          error: 'Error exporting maps',
+          details: 'Invalid exportData query format',
+        });
+      }
+    }
+
+    return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+      error: 'Missing export data',
+      details: 'exportData query parameter is required.',
+    });
+  } catch (error) {
+    const errorMessage =
+      error instanceof Error ? error.message : 'Unknown error';
+
+    if (errorMessage.includes('not found')) {
+      res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+        error: 'Error exporting map',
+        details: errorMessage,
+      });
+    }
+    return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+      error: 'Error exporting map',
     });
   }
 };

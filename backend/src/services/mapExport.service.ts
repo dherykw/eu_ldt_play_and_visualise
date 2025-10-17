@@ -1,0 +1,298 @@
+import sharp from 'sharp';
+import mbgl, {
+  RequestResponse,
+  ResourceKind,
+} from '@maplibre/maplibre-gl-native';
+import https from 'https';
+import { IncomingMessage } from 'http';
+import { Municipality } from '../utils/maps.mapper';
+import { DataLayerDataType } from '../types/dataLayer.types';
+import { getMapByIdService } from './map.service';
+import {
+  fetchDataLayerData,
+  getAPIAuthInfo,
+  getCsrfHandshake,
+  getDataFromAPI,
+  getDataFromDB,
+} from './dataLayerData.service';
+import { MapLayersPlots } from '../types/map.types';
+import { ExportParams } from '../types/export.type';
+
+function getLayers(layers: MapLayersPlots[]) {
+  return layers.map((layer) => ({
+    label: layer.configuration.name,
+    color: layer.configuration.color,
+  }));
+}
+
+function createLegendSvg(
+  items: { label: string; color: string }[],
+  maxWidth: number,
+  maxHeight: number
+): string {
+  if (items.length === 0) {
+    return '';
+  }
+
+  const itemHeight = 25;
+  const padding = 10;
+  const boxSize = 15;
+  const textLeftMargin = 10;
+  const columnGap = 15;
+  const charWidthMultiplier = 7.5;
+
+  const columns: { label: string; color: string }[][] = [];
+  let finalWidth = 0;
+  let finalHeight = 0;
+
+  const singleColumnHeight = items.length * itemHeight + padding * 2;
+
+  if (singleColumnHeight <= maxHeight) {
+    columns.push(items);
+    const longestLabelLength = Math.max(
+      ...items.map((item) => item.label.length)
+    );
+    const estimatedTextWidth = longestLabelLength * charWidthMultiplier;
+    finalWidth =
+      padding + boxSize + textLeftMargin + estimatedTextWidth + padding;
+    finalHeight = singleColumnHeight;
+  } else {
+    const itemsPerColumn = Math.floor((maxHeight - padding * 2) / itemHeight);
+    let currentXOffset = padding;
+    let totalWidth = 0;
+
+    for (let i = 0; i < items.length; i += itemsPerColumn) {
+      const columnItems = items.slice(i, i + itemsPerColumn);
+      columns.push(columnItems);
+
+      const longestLabelInColumn = Math.max(
+        ...columnItems.map((item) => item.label.length)
+      );
+      const textWidth = longestLabelInColumn * charWidthMultiplier;
+      const columnWidth = boxSize + textLeftMargin + textWidth;
+
+      if (currentXOffset + columnWidth + padding > maxWidth) {
+        columns.pop();
+        break;
+      }
+
+      totalWidth = currentXOffset + columnWidth;
+      currentXOffset += columnWidth + columnGap;
+    }
+
+    finalWidth = totalWidth + padding;
+    finalHeight = itemsPerColumn * itemHeight + padding * 2;
+  }
+
+  let svgContent = '';
+  let currentXOffset = padding;
+
+  columns.forEach((column) => {
+    column.forEach((item, index) => {
+      const y = padding + index * itemHeight;
+      const textX = currentXOffset + boxSize + textLeftMargin;
+      svgContent += `
+        <rect x="${currentXOffset}" y="${y}" width="${boxSize}" height="${boxSize}" fill="${item.color}" />
+        <text x="${textX}" y="${y + boxSize * 0.8}" font-family="Arial" font-size="12" fill="black">${item.label}</text>
+      `;
+    });
+
+    const longestLabelInColumn = Math.max(
+      ...column.map((item) => item.label.length)
+    );
+    const textWidth = longestLabelInColumn * charWidthMultiplier;
+    currentXOffset += boxSize + textLeftMargin + textWidth + columnGap;
+  });
+
+  return `<svg width="${finalWidth}" height="${finalHeight}" xmlns="http://www.w3.org/2000/svg">
+      <rect x="0" y="0" width="${finalWidth}" height="${finalHeight}" fill="rgba(255, 255, 255, 0.85)" stroke="black" stroke-width="1" />
+      ${svgContent}
+    </svg>`;
+}
+
+async function getStyle(mapId: string, userId: string, cookieHeader: string) {
+  const map = await getMapByIdService(mapId, userId);
+
+  const { data } = await fetchDataLayerData(
+    map?.style_url ?? '',
+    cookieHeader,
+    {
+      getDataFromDB,
+      getAPIAuthInfo,
+      getDataFromAPI,
+      getCsrfHandshake,
+    },
+    DataLayerDataType.BASE
+  );
+  return data;
+}
+
+export const DEFAULT_BOUNDARIES = {
+  latitude: 53,
+  longitude: 7.75,
+};
+
+function combineBoundaries(municipalities: Municipality[]) {
+  if (!municipalities || municipalities.length === 0) {
+    return DEFAULT_BOUNDARIES;
+  }
+
+  const boundaries = municipalities.map(
+    (municipality) => municipality.geographicalBoundary
+  );
+
+  const boundary = boundaries.reduce(
+    (acc, current) => ({
+      minLatitude: Math.min(acc.minLatitude, current.minLatitude),
+      minLongitude: Math.min(acc.minLongitude, current.minLongitude),
+      maxLatitude: Math.max(acc.maxLatitude, current.maxLatitude),
+      maxLongitude: Math.max(acc.maxLongitude, current.maxLongitude),
+    }),
+    boundaries[0]
+  );
+
+  return {
+    latitude: (boundary.minLatitude + boundary.maxLatitude) / 2,
+    longitude: (boundary.minLongitude + boundary.maxLongitude) / 2,
+  };
+}
+
+type RequestCallback = (error?: Error, response?: RequestResponse) => void;
+
+function handleResponseEnd(chunks: Buffer[], callback: RequestCallback) {
+  const data = Buffer.concat(chunks);
+  callback(undefined, { data });
+}
+
+function handleHttpRequest(
+  response: IncomingMessage,
+  reqUrl: string,
+  callback: RequestCallback
+) {
+  if (
+    response.statusCode &&
+    (response.statusCode < 200 || response.statusCode >= 400)
+  ) {
+    const error = new Error(
+      `Request to ${reqUrl} failed with status code ${response.statusCode}`
+    );
+    callback(error);
+    return;
+  }
+
+  const chunks: Buffer[] = [];
+  response.on('data', (chunk: Buffer) => chunks.push(chunk));
+  response.on('end', () => handleResponseEnd(chunks, callback));
+}
+
+function customMapRequest(
+  requestParams: { url: string; kind: ResourceKind },
+  callback: RequestCallback
+) {
+  const requestOptions = {
+    headers: {
+      Accept: 'application/json, text/plain, */*',
+      'User-Agent': 'MiAplicacionDeMapas/1.0',
+    },
+  };
+
+  const request = https.get(requestParams.url, requestOptions, (response) =>
+    handleHttpRequest(response, requestParams.url, callback)
+  );
+
+  request.on('error', (err) => {
+    callback(err);
+  });
+}
+
+export async function exportMapAsImage(
+  mapId: string,
+  userId: string,
+  cookieHeader: string,
+  exportData: ExportParams
+): Promise<Buffer> {
+  // eslint-disable-next-line no-async-promise-executor
+  return new Promise(async (resolve, reject) => {
+    const options = {
+      request: customMapRequest,
+      ratio: 1.0,
+    };
+    const { format, width, height, legend } = exportData;
+
+    const map = new mbgl.Map(options);
+
+    const data = await getStyle(mapId, userId, cookieHeader);
+
+    const mapData = await getMapByIdService(mapId, userId);
+    const combineBoundary = combineBoundaries(mapData?.municipalities ?? []);
+    const layers = getLayers(mapData?.layers ?? []);
+
+    map.load(data);
+
+    const renderOptions = {
+      width,
+      height,
+      zoom: 12,
+      center: [combineBoundary.longitude, combineBoundary.latitude] as [
+        number,
+        number,
+      ],
+    };
+
+    map.render(renderOptions, async (err, buffer) => {
+      map.release();
+      if (err) {
+        reject(err);
+        return;
+      }
+      try {
+        let imageProcessor = sharp(buffer, {
+          raw: {
+            width: renderOptions.width,
+            height: renderOptions.height,
+            channels: 4,
+          },
+        });
+
+        if (legend) {
+          const imageLegend = createLegendSvg(layers, width, height);
+          const legendBuffer = await sharp(Buffer.from(imageLegend))
+            .png()
+            .toBuffer();
+          imageProcessor = imageProcessor.composite([
+            {
+              input: legendBuffer,
+              gravity: 'southeast',
+            },
+          ]);
+        }
+
+        switch (format.toLowerCase()) {
+          case 'png':
+            imageProcessor = imageProcessor.png();
+            break;
+          case 'jpeg':
+            imageProcessor = imageProcessor.jpeg({ quality: 90 });
+            break;
+          case 'gif':
+            imageProcessor = imageProcessor.gif();
+            break;
+          case 'svg':
+            reject(new Error('SVG export from pixel data is not supported.'));
+            return;
+          default:
+            reject(new Error(`Unsupported export format: ${format}`));
+            return;
+        }
+        const imageBuffer = await imageProcessor.toBuffer();
+        resolve(imageBuffer);
+      } catch (error) {
+        if (error instanceof Error) {
+          reject(error);
+        } else {
+          reject(new Error(String(error)));
+        }
+      }
+    });
+  });
+}

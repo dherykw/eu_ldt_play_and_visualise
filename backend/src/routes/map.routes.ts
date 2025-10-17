@@ -14,10 +14,12 @@ import {
   deleteMap,
   getMapByName,
   listMaps,
+  exportMapImage,
 } from '@controllers/map.controller.js';
 import { FilterRoute } from '../types/filter.type.js';
 import { MapRoute } from '../types/map.types.js';
 import { Roles } from '../types/roles.enum.js';
+import { ExportRoute } from '../types/export.type.js';
 
 const bodyLimit = 2 * 1024 * 1024;
 
@@ -77,4 +79,6 @@ export async function mapRoutes(server: FastifyInstance) {
     },
     getMapByName
   );
+
+  server.get<ExportRoute>('/maps/:mapId/image', exportMapImage);
 }

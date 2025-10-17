@@ -4500,3 +4500,13 @@ paths:
                 type: string
             required:
               - error
+  /api/maps/{mapId}/image:
+    get:
+      parameters:
+        - type: string
+          required: true
+          in: path
+          name: mapId
+      responses:
+        '200':
+          description: Default Response

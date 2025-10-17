@@ -288,6 +288,20 @@
         "title": "Detalles del Elemento",
         "key": "Propiedad",
         "value": "Valor"
+      },
+      "export": {
+        "image": "Como una imagen",
+        "data": "Como un archivo de datos",
+        "titleMap": "Exportar mapa",
+        "name": "Exportar",
+        "format": "Formato",
+        "ratio": "Proporción",
+        "resolution": "Resolución",
+        "height": "Alto",
+        "width": "Ancho",
+        "mapLegend": "Leyenda del mapa",
+        "legend": "Añadir leyenda al mapa",
+        "inputText": "Texto de entrada"
       }
     },
     "cookies": {

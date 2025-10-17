@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/indent */
 /* eslint-disable function-paren-newline */
 import { Box } from '@mui/material';
 import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
@@ -44,6 +45,10 @@ import MapsFormPlot from './MapsFormPlot';
 import MapsFormToolbar from './MapsFormToolbar';
 import type { MapsFormVisualizationProps } from './MapsFormVisualization';
 import MapsFormVisualization from './MapsFormVisualization';
+import { MapsExportFormData } from '../MapsExport/MapsExportMapAsImage';
+import MapsExport from '../MapsExport/MapsExport';
+import PVDialog, { ButtonConfig } from '../../../components/PVDialog/PVDialog';
+import { applyResolutionMultiplier, calculateBaseDimensions } from '../../../utils/mapExportUtils';
 
 interface MapsFormProps {
   readonly initialData?: Partial<MapsFormData>;
@@ -239,6 +244,54 @@ function MapsForm({
     },
   });
 
+  const [isExportModalOpen, setIsExportModalOpen] = useState(false);
+
+  const handleOpenExportModal = () => {
+    setIsExportModalOpen(true);
+  };
+
+  const handleCloseExportModal = () => {
+    setIsExportModalOpen(false);
+  };
+
+  const handleExportSubmit = async (data: MapsExportFormData) => {
+    const mapId = initialData?.id;
+
+    // eslint-disable-next-line operator-linebreak
+    const baseDimensions =
+      data.width && data.height
+        ? { width: data.width, height: data.height }
+        : calculateBaseDimensions(data.ratio, {
+            width: window.innerWidth,
+            height: window.innerHeight,
+          });
+    const finalDimensions = applyResolutionMultiplier(baseDimensions, data.resolution);
+
+    const exportParams = {
+      format: data.format.toLowerCase(),
+      width: finalDimensions.width,
+      height: finalDimensions.height,
+      legend: data.addLegend,
+    };
+
+    const encodedExportData = JSON.stringify(exportParams);
+    const url = `/maps/${mapId}/image?exportData=${encodedExportData}`;
+    const responseData = await apiService.request<Blob>(url, 'get', {
+      responseFormat: 'blob',
+    });
+
+    const downloadUrl = window.URL.createObjectURL(responseData);
+    const link = document.createElement('a');
+    link.href = downloadUrl;
+    link.setAttribute('download', `map-export.${exportParams.format}`);
+    document.body.appendChild(link);
+    link.click();
+
+    link.parentNode?.removeChild(link);
+    window.URL.revokeObjectURL(downloadUrl);
+    handleCloseExportModal();
+  };
+
   const layerForm = showLayerForm ? (
     <MapsFormLayer
       onCancel={() => {
@@ -406,6 +459,7 @@ function MapsForm({
       onReorderLayers={(activeKey, overKey) =>
         // eslint-disable-next-line implicit-arrow-linebreak, prettier/prettier
         handleReorderLayers(activeKey, overKey, layerFields, getValues, setValue)}
+      onExport={handleOpenExportModal}
     />
   );
 
@@ -475,6 +529,20 @@ function MapsForm({
 
   const handleCloseDetailsPanel = () => setProperties(undefined);
 
+  const exportDialogButtons: ButtonConfig[] = [
+    {
+      text: t('common.cancel'),
+      variant: 'text',
+      onClick: handleCloseExportModal,
+    },
+    {
+      text: t('domains.maps.export.name'),
+      variant: 'contained',
+      type: 'submit',
+      form: 'map-export-form',
+    },
+  ];
+
   return (
     <Box>
       <form data-testid="maps-form">
@@ -514,6 +582,13 @@ function MapsForm({
           }}
         />
       )}
+      <PVDialog
+        open={isExportModalOpen}
+        title={t('domains.maps.export.titleMap')}
+        width="500px"
+        content={<MapsExport onSubmit={handleExportSubmit} />}
+        buttons={exportDialogButtons}
+      />
     </Box>
   );
 }

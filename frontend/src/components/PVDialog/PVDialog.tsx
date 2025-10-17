@@ -12,9 +12,11 @@ import './PVDialog.scss';
 
 export interface ButtonConfig {
   text: string;
-  onClick: () => void;
+  onClick?: () => void;
   variant?: 'text' | 'outlined' | 'contained';
   autoFocus?: boolean;
+  type?: 'submit' | 'button' | 'reset';
+  form?: string;
 }
 
 interface Props {
@@ -36,18 +38,15 @@ const PVDialog = function pvDialog({
   height,
   dialogIcon,
 }: Props) {
-  const allButtons = [...buttons];
+  // eslint-disable-next-line operator-linebreak
+  const contentNode =
+    typeof content === 'string' ? <DialogContentText>{content}</DialogContentText> : content;
 
   return (
     <Dialog
       open={open}
       aria-labelledby="responsive-dialog-title"
-      sx={{
-        '& .MuiDialog-paper': {
-          width,
-          height,
-        },
-      }}
+      sx={{ '& .MuiDialog-paper': { width, height } }}
     >
       <DialogTitle id="responsive-dialog-title">
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
@@ -55,16 +54,16 @@ const PVDialog = function pvDialog({
           {title}
         </Box>
       </DialogTitle>
-      <DialogContent>
-        <DialogContentText>{content}</DialogContentText>
-      </DialogContent>
+      <DialogContent>{contentNode}</DialogContent>
       <DialogActions>
-        {allButtons.map((button) => (
+        {buttons.map((button) => (
           <Button
             key={button.text}
             onClick={button.onClick}
-            variant={button.variant ? button.variant : 'text'}
+            variant={button.variant ?? 'text'}
             autoFocus={button.autoFocus}
+            type={button.type ?? 'button'}
+            form={button.form}
           >
             {button.text}
           </Button>

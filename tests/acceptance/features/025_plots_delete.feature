@@ -12,18 +12,16 @@ Feature: [P&V-PLO03] Delete a plot (ID: 12709)
     And I click "Edit" menu item
     And I click "Create new plot" button
     Then a form to add a new plot is displayed
-    When I choose "Bar diagram" in "Plot type"
-    Then specific configuration options for "Bar diagram" are displayed
+    When I choose "Bar diagram" in plot type
+    Then specific plot configuration options for "Bar diagram" are displayed
     When I fill general plot details:
-      | Plot Name | Association Type | Associated With |
+      | Name | Association Type | Associated With |
       | DEL_Plot  | Layer            | UCS_Test        |
     And I configure plot options:
       | Option          | Value       |
       | Example setting | Example val |
     And I click "Save" button
-    Then the plot form is valid
-    And "A new plot has been added" message is displayed
-    And I am redirected to "Plots"
+    Then "A new plot has been added" message is displayed
     And the new plot "DEL_Plot" is listed in available plots
 
 

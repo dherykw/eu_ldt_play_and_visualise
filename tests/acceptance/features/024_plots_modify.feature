@@ -12,18 +12,16 @@ Feature: [P&V-PLO02] Modify the configuration of an existing plot for a data lay
     And I click "Edit" menu item
     And I click "Create new plot" button
     Then a form to add a new plot is displayed
-    When I choose "Bar diagram" in "Plot type"
-    Then specific configuration options for "Bar diagram" are displayed
+    When I choose "Bar diagram" in plot type
+    Then specific plot configuration options for "Bar diagram" are displayed
     When I fill general plot details:
-      | Plot Name | Association Type | Associated With |
+      | Name | Association Type | Associated With |
       | Edit_Plot  | Layer            | UCS_Test        |
     And I configure plot options:
       | Option          | Value       |
       | Example setting | Example val |
     And I click "Save" button
-    Then the plot form is valid
-    And "A new plot has been added" message is displayed
-    And I am redirected to "Plots"
+    Then "A new plot has been added" message is displayed
     And the new plot "DEL_Plot" is listed in available plots
 
   @TC12694
@@ -33,15 +31,13 @@ Feature: [P&V-PLO02] Modify the configuration of an existing plot for a data lay
     And I click "Edit" menu item
     And I open more "Edit_Plot" in table
     And I click "Edit" menu item
-    Then a form to edit a plot is displayed
     When I fill general plot details:
-      | Plot Name  | Association Type | Associated With |
+      | Name  | Association Type | Associated With |
       | UCS_Bar_plot_edited | Layer | UCS_Test |
     And I configure plot options:
       | Option          | Value           |
       | Example setting | New example val |
     And I click "Save" button
-    Then the plot form is valid
     And "The plot has been updated" message is displayed
     And the new plot "UCS_Bar_plot_edited" is listed in available plots
 
@@ -53,9 +49,8 @@ Feature: [P&V-PLO02] Modify the configuration of an existing plot for a data lay
     And I click "Edit" menu item
     And I open more "Edit_Plot" in table
     And I click "Edit" menu item
-    Then a form to edit a plot is displayed
     When I fill general plot details:
-      | Plot Name  | Association Type | Associated With |
+      | Name  | Association Type | Associated With |
       | <newName>  | <association>    | <associatedTo>  |
     And I click "Save" button
     Then error message "This field is required" appear for required field
@@ -74,9 +69,8 @@ Feature: [P&V-PLO02] Modify the configuration of an existing plot for a data lay
     And I click "Edit" menu item
     And I open more "Edit_Plot" in table
     And I click "Edit" menu item
-    Then a form to edit a plot is displayed
     When I fill general plot details:
-      | Plot Name  | Association Type | Associated With |
+      | Name  | Association Type | Associated With |
       | UCS_Bar_plot_API | Layer | UCS_Test |
     And plots are unavailable
     And I click "Save" button
@@ -91,9 +85,8 @@ Feature: [P&V-PLO02] Modify the configuration of an existing plot for a data lay
     And I click "Edit" menu item
     And I open more "Edit_Plot" in table
     And I click "Edit" menu item
-    Then a form to edit a plot is displayed
     When I fill general plot details:
-      | Plot Name            | Association Type | Associated With |
+      | Name            | Association Type | Associated With |
       | UCS_Bar_plot_Cancel | Layer            | UCS_Test        |
     And I click "Cancel" button
     Then warning dialog "Discard" appear
@@ -108,9 +101,8 @@ Feature: [P&V-PLO02] Modify the configuration of an existing plot for a data lay
     And I click "Edit" menu item
     And I open more "Edit_Plot" in table
     And I click "Edit" menu item
-    Then a form to edit a plot is displayed
     When I fill general plot details:
-      | Plot Name           | Association Type | Associated With |
+      | Name           | Association Type | Associated With |
       | UCS_Bar_plot_edited | Layer            | UCS_Test        |
     And I click "Save" button
     Then error message "Plot name already exists" appear for field

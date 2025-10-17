@@ -5,18 +5,18 @@ import mbgl, {
 } from '@maplibre/maplibre-gl-native';
 import https from 'https';
 import { IncomingMessage } from 'http';
-import { Municipality } from '../utils/maps.mapper';
-import { DataLayerDataType } from '../types/dataLayer.types';
-import { getMapByIdService } from './map.service';
+import { Municipality } from '../utils/maps.mapper.js';
+import { DataLayerDataType } from '../types/dataLayer.types.js';
+import { getMapByIdService } from './map.service.js';
 import {
   fetchDataLayerData,
   getAPIAuthInfo,
   getCsrfHandshake,
   getDataFromAPI,
   getDataFromDB,
-} from './dataLayerData.service';
-import { MapLayersPlots } from '../types/map.types';
-import { ExportParams } from '../types/export.type';
+} from './dataLayerData.service.js';
+import { MapLayersPlots } from '../types/map.types.js';
+import { ExportParams } from '../types/export.type.js';
 
 function getLayers(layers: MapLayersPlots[]) {
   return layers.map((layer) => ({

@@ -3,6 +3,7 @@ import AppsIcon from '@mui/icons-material/Apps';
 import {
   Box,
   Collapse,
+  Divider,
   List,
   ListItemButton,
   ListItemIcon,
@@ -10,6 +11,8 @@ import {
   Popover,
   Typography,
 } from '@mui/material';
+import { useTheme } from '@mui/material/styles';
+
 import React, { useState } from 'react';
 
 export interface Tool {
@@ -37,16 +40,17 @@ interface OpenGroupsState {
   [key: string]: boolean;
 }
 
-const appIconSx = { minWidth: 'auto', marginRight: '16px', display: 'flex', alignItems: 'center' };
-const groupTitleSx = { fontWeight: 'medium' };
+const appIconSx = { minWidth: 'auto', marginRight: '8px', display: 'flex', alignItems: 'center' };
 
 function ApplicationLink({ app }: { readonly app: Tool }) {
+  const theme = useTheme();
   const isPlayVisualise = app.name.replace(/&amp;/g, '&') === 'Play & Visualise';
   return (
     <ListItemButton
       key={app.name}
       sx={{
-        pl: 4,
+        padding: '8px 16px',
+        height: 36,
       }}
       component="a"
       href={app.url}
@@ -64,14 +68,14 @@ function ApplicationLink({ app }: { readonly app: Tool }) {
       <ListItemText
         primary={
           isPlayVisualise ? (
-            <Typography sx={{ color: '#004494', fontWeight: 700 }}>
+            <Typography sx={{ ...theme.typography.buttonBold, color: theme.palette.primary.main }}>
               {app.name.replace(/&amp;/g, '&')}
             </Typography>
           ) : (
             <Typography
               sx={{
-                color: '#21272A',
-                fontWeight: 400,
+                ...theme.typography.titleMedium,
+                fontWeight: 500,
                 '.MuiListItemButton-root:hover &': {
                   fontWeight: 700,
                   color: '#2F3538',
@@ -90,6 +94,14 @@ function ApplicationLink({ app }: { readonly app: Tool }) {
 function ToolsMenu({ toolsData, anchorEl, handleClose }: ToolsMenuProps) {
   const isMenuOpen = Boolean(anchorEl);
   const groups = toolsData?.groups || [];
+
+  const theme = useTheme();
+
+  const groupTitleSx = {
+    ...theme.typography.buttonBold,
+    pl: 1,
+    pr: 1,
+  };
 
   const [openGroups, setOpenGroups] = useState<OpenGroupsState>(() => {
     const initialState: OpenGroupsState = {};
@@ -118,14 +130,21 @@ function ToolsMenu({ toolsData, anchorEl, handleClose }: ToolsMenuProps) {
         horizontal: 'left',
       }}
       slotProps={{
-        paper: { style: { width: 280 } },
+        paper: {
+          style: {
+            width: 260,
+            paddingTop: '8px',
+            paddingBottom: '16px',
+          },
+        },
       }}
     >
       <List component="nav" sx={{ bgcolor: 'background.paper' }} aria-labelledby="tools-button">
-        {sortedGroups.map((group) => {
+        {sortedGroups.map((group, index) => {
           const isGroupOpen = openGroups[group.name];
           const hasApplications = group.applications?.length > 0;
           const groupTitleProps = { variant: 'body1' as const, sx: groupTitleSx };
+          const isLastGroup = index === sortedGroups.length - 1;
 
           const collapseId = `group-collapse-${group.name.replace(/\s+/g, '-')}`;
 
@@ -135,6 +154,10 @@ function ToolsMenu({ toolsData, anchorEl, handleClose }: ToolsMenuProps) {
                 onClick={() => handleGroupClick(group.name)}
                 aria-expanded={isGroupOpen}
                 aria-controls={collapseId}
+                sx={{
+                  padding: '4px 8px 4px 8px',
+                  height: 28,
+                }}
               >
                 <ListItemText primary={group.name} slotProps={{ primary: groupTitleProps }} />
                 {hasApplications && (isGroupOpen ? <ExpandLess /> : <ExpandMore />)}
@@ -151,6 +174,13 @@ function ToolsMenu({ toolsData, anchorEl, handleClose }: ToolsMenuProps) {
                   })()}
                 </List>
               </Collapse>
+              {!isLastGroup && (
+                <Divider
+                  sx={{
+                    margin: '8px 8px 0 8px',
+                  }}
+                />
+              )}
             </React.Fragment>
           );
         })}

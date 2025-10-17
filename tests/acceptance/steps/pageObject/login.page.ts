@@ -29,13 +29,6 @@ export class LoginPage extends CommonPage {
         this.informationIconLocator = page.getByTestId('InfoOutlinedIcon');
     }
 
-    async loginPageDisplayed() {
-        await expect(this.usernameLocator)
-            .toBeVisible();
-        await expect(this.passwordLocator)
-            .toBeVisible();
-    }
-
     async fillLoginDetails(username: string) {
         await this.usernameLocator.fill(username);
         const userPassword = process.env[username.toUpperCase()] || "InvalidPassword";

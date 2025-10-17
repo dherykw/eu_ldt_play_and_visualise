@@ -28,15 +28,15 @@ Feature:  [P&V-NAV01] Zoom on the view of a map (ID: 12833)
     Given I am logged in as technician
     And I navigate to "Maps"
     And I click Open on "MAP_nav" map
-    Then zoom is displaying "8.8"
+    Then zoom is displaying "Zoom: 8"
     When I click zoom in button in map
-    Then zoom is displaying "9.8"
+    Then zoom is displaying "Zoom: 9"
     When I click zoom in button in map
-    Then zoom is displaying "10.8"
+    Then zoom is displaying "Zoom: 10"
     When I click zoom out button in map
-    Then zoom is displaying "9.8"
+    Then zoom is displaying "Zoom: 9"
     When I click zoom out button in map
-    Then zoom is displaying "8.8"
+    Then zoom is displaying "Zoom: 8"
 
 
   @TC12902 @tech
@@ -45,7 +45,7 @@ Feature:  [P&V-NAV01] Zoom on the view of a map (ID: 12833)
     And I navigate to "Maps"
     And I click Open on "MAP_nav" map
     When I click zoom in button in map to maximum
-    Then zoom is displaying "22.00"
+    Then zoom is displaying "Zoom: 22.00"
 
   @TC12904 @tech
   Scenario: P&V-NAV01-FTC04 - The system cannot zoom in beyond the minimum level
@@ -53,7 +53,7 @@ Feature:  [P&V-NAV01] Zoom on the view of a map (ID: 12833)
     And I navigate to "Maps"
     And I click Open on "MAP_nav" map
     When I click zoom out button in map to maximum
-    Then zoom is displaying "1.82"
+    Then zoom is displaying "Zoom: 1.82"
 
 
   @TC12904 @tech

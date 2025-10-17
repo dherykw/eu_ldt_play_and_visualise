@@ -22,6 +22,7 @@ const palette: PaletteOptions = {
   },
   grey: {
     50: '#F0F2F5',
+    100: '##FCFCFC',
   },
   text: {
     primary: 'rgba(0, 0, 0, 0.87)',

@@ -1,16 +1,10 @@
 import WarningIcon from '@mui/icons-material/Warning';
-import {
-  Box,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogContentText,
-  DialogTitle,
-} from '@mui/material';
+import { Box } from '@mui/material';
 import { yellow } from '@mui/material/colors';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import PVButton from '../PVButton/PVButton';
+import PVDialog from '../PVDialog/PVDialog';
 
 interface FormButtonsProps {
   readonly onCancel: () => void;
@@ -59,6 +53,22 @@ function FormButtons({
     handleCloseDiscardConfirm();
   };
 
+  const contentSaveDialog = (
+    <>
+      {t('save.saveBody1')}
+      <br />
+      {t('save.saveBody2')}
+    </>
+  );
+
+  const contentCancelDialog = (
+    <>
+      {t('cancel.cancelBody1')}
+      <br />
+      {t('cancel.cancelBody2')}
+    </>
+  );
+
   return (
     <>
       <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 1 }}>
@@ -91,60 +101,44 @@ function FormButtons({
         )}
       </Box>
 
-      <Dialog
+      <PVDialog
         open={isSaveConfirmOpen}
-        onClose={handleCloseSaveConfirm}
-        sx={{ '& .MuiDialog-paper': { width: '400px', maxWidth: '400px' } }}
-      >
-        <DialogTitle>{t('save.saveTitle')}</DialogTitle>
-        <DialogContent>
-          <DialogContentText>
-            {t('save.saveBody1')}
-            <br />
-            {t('save.saveBody2')}
-          </DialogContentText>
-        </DialogContent>
-        <DialogActions sx={{ padding: '16px 24px' }}>
-          <PVButton
-            onClick={handleCloseSaveConfirm}
-            variants={{ type: 'secondary', scope: 'crud' }}
-          >
-            {t('common.cancel')}
-          </PVButton>
-          <PVButton onClick={handleConfirmSave} variants={{ type: 'primary', scope: 'crud' }}>
-            {t('common.save')}
-          </PVButton>
-        </DialogActions>
-      </Dialog>
+        title={t('save.saveTitle')}
+        content={contentSaveDialog}
+        buttons={[
+          {
+            text: t('common.cancel'),
+            onClick: handleCloseSaveConfirm,
+            variants: { type: 'secondary', scope: 'dialog' },
+          },
+          {
+            text: t('common.save'),
+            onClick: handleConfirmSave,
+            variants: { type: 'primary', scope: 'dialog' },
+          },
+        ]}
+        variants={{ scope: 'confirm' }}
+      />
 
-      <Dialog
+      <PVDialog
         open={isDiscardConfirmOpen}
-        onClose={handleCloseDiscardConfirm}
-        sx={{ '& .MuiDialog-paper': { width: '400px', maxWidth: '400px' } }}
-      >
-        <DialogTitle sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-          <WarningIcon sx={{ color: yellow[800] }} />
-          {t('cancel.cancelTitle')}
-        </DialogTitle>
-        <DialogContent>
-          <DialogContentText>
-            {t('cancel.cancelBody1')}
-            <br />
-            {t('cancel.cancelBody2')}
-          </DialogContentText>
-        </DialogContent>
-        <DialogActions sx={{ padding: '16px 24px' }}>
-          <PVButton
-            onClick={handleCloseDiscardConfirm}
-            variants={{ type: 'secondary', scope: 'crud' }}
-          >
-            {t('common.keep_editing')}
-          </PVButton>
-          <PVButton onClick={handleConfirmDiscard} variants={{ type: 'primary', scope: 'crud' }}>
-            {t('common.discard')}
-          </PVButton>
-        </DialogActions>
-      </Dialog>
+        title={t('cancel.cancelTitle')}
+        dialogIcon={<WarningIcon sx={{ color: yellow[800] }} />}
+        content={contentCancelDialog}
+        buttons={[
+          {
+            text: t('common.keep_editing'),
+            onClick: handleCloseDiscardConfirm,
+            variants: { type: 'secondary', scope: 'dialog' },
+          },
+          {
+            text: t('common.discard'),
+            onClick: handleConfirmDiscard,
+            variants: { type: 'primary', scope: 'dialog' },
+          },
+        ]}
+        variants={{ scope: 'confirm' }}
+      />
     </>
   );
 }

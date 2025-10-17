@@ -29,7 +29,7 @@ const CustomSwitch = styled((props: SwitchProps) => (
       border: '6px solid #fff',
     },
     '&.Mui-disabled .MuiSwitch-thumb': {
-      color: theme.palette.grey[100],
+      color: theme.palette.grey[50],
     },
     '&.Mui-disabled + .MuiSwitch-track': {
       opacity: 0.7,

@@ -38,6 +38,7 @@ const PVConfirmDelete = function PVConfirmDelete({
       content={content}
       buttons={buttons}
       dialogIcon={<WarningIcon color="error" />}
+      variants={{ scope: 'confirm' }}
     />
   );
 };

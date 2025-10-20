@@ -11,6 +11,7 @@ export enum DataLayerType {
 export enum DataLayerDataType {
   GEO = 'geo',
   BASE = 'base',
+  PLOT = 'plot',
 }
 
 export interface DataLayerConfiguration {

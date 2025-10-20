@@ -15,7 +15,9 @@
     "acceptance:msedge": "npx bddgen && npx playwright test --project=msedge",
     "acceptance:webkit": "npx bddgen && npx playwright test --project=webkit",
     "api:tests": "npx playwright test -c playwright.config.api.ts",
-    "generate-report": "tsx utils/generate-report.ts"
+    "generate-report": "tsx acceptance/utils/generate-report.ts",
+    "performance:docker": "cd performance && npx tsx \"$(pwd)/getToken.ts\" && docker run --rm -i -e ACCESS_TOKEN=$(cat accessToken.txt) grafana/k6:latest run - < k6-test.ts",
+    "performance": "cd performance && ./test.sh"
   },
   "devDependencies": {
     "@types/eslint": "^9.6.1",

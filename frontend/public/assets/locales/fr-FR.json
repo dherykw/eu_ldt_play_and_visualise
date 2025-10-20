@@ -177,7 +177,6 @@
         "BASE": "Base",
         "STATIC": "Statique",
         "SCHEDULED": "Programmé",
-        "SCENARIO": "Scénario",
         "REAL_TIME": "Temps réel"
       }
     },

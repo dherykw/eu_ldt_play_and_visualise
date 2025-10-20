@@ -2,7 +2,7 @@ export interface ConfigurationModel {
   [key: string]: string;
 }
 
-export type DataLayerType = 'BASE' | 'STATIC' | 'SCHEDULED' | 'SCENARIO' | 'REAL_TIME';
+export type DataLayerType = 'BASE' | 'STATIC' | 'SCHEDULED' | 'REAL_TIME';
 export type ScopeType = 'UNIVERSAL' | 'MUNICIPALITY' | 'PRIVATE';
 
 export interface MunicipalityModel {

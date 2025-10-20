@@ -154,27 +154,6 @@ async function handleScheduledSSE(
   await executeFetchAndStream();
 }
 
-async function handleScenarioSSE(
-  streamer: Streamer,
-  dataLayer: DataLayerWithAssociations,
-  cookieHeader?: string,
-  // eslint-disable-next-line no-unused-vars
-  dependencies: {
-    getAPIAuthInfo: IGetAPIAuthInfo;
-    getDataFromAPI: IGetDataFromAPI;
-    getCsrfHandshake: ICsrfHandshake;
-  } = { getAPIAuthInfo, getDataFromAPI, getCsrfHandshake }
-): Promise<void> {
-  streamer.write(
-    sseFormat({ errors: ['Scenario SSE is not yet implemented.'] }, 'error')
-  );
-  streamer.close();
-
-  streamer.registerCleanup(() => {
-    // Placeholder cleanup for Scenario SSE executed.
-  });
-}
-
 async function handleRealTimeSSE(
   streamer: Streamer,
   dataLayer: DataLayerWithAssociations,
@@ -216,9 +195,6 @@ async function handleLongLivedSSE(
   switch (dataLayerType) {
     case DataLayerType.SCHEDULED:
       await handleScheduledSSE(streamer, dataLayer, cookieHeader, dependencies);
-      break;
-    case DataLayerType.SCENARIO:
-      await handleScenarioSSE(streamer, dataLayer, cookieHeader, dependencies);
       break;
     case DataLayerType.REAL_TIME:
       await handleRealTimeSSE(streamer, dataLayer, cookieHeader, dependencies);
@@ -271,7 +247,6 @@ export async function streamDataLayerData(
       );
       break;
     case DataLayerType.SCHEDULED:
-    case DataLayerType.SCENARIO:
     case DataLayerType.REAL_TIME:
       await handleLongLivedSSE(
         wrappedStreamer,

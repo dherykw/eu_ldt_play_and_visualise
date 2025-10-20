@@ -67,13 +67,6 @@ const mockDataLayerScheduled = {
   type: DataLayerType.SCHEDULED,
 };
 
-const mockDataLayerScenario = {
-  ...mockDataLayerBase,
-  id: '126',
-  name: 'Test Scenario DataLayer',
-  type: DataLayerType.SCENARIO,
-};
-
 const mockDataLayerRealTime = {
   ...mockDataLayerBase,
   id: '127',
@@ -357,32 +350,6 @@ describe('streamDataLayerData', () => {
     await vi.runOnlyPendingTimersAsync();
     expect(mockGetDataFromAPI).toHaveBeenCalledTimes(3); // Called once initially, and once after interval
     expect(mockStreamer.write).toHaveBeenCalledTimes(3); // Called once initially, and once after interval
-  });
-
-  it('should handle DataLayerType.SCENARIO by calling handleLongLivedSSE', async () => {
-    mockGetDataFromDB.mockResolvedValue({
-      dataLayer: mockDataLayerScenario,
-      error: null,
-    });
-
-    await streamDataLayerData(
-      mockDataLayerScenario.id,
-      'cookie',
-      mockStreamer,
-      {
-        getDataFromDB: mockGetDataFromDB,
-        getAPIAuthInfo: mockGetAPIAuthInfo,
-        getDataFromAPI: mockGetDataFromAPI,
-        getCsrfHandshake: mockGetCsrfHandshake,
-      }
-    );
-
-    expect(mockGetDataFromDB).toHaveBeenCalledWith(mockDataLayerScenario.id);
-    expect(mockStreamer.write).toHaveBeenCalledWith(
-      sseFormat({ errors: ['Scenario SSE is not yet implemented.'] }, 'error')
-    );
-    expect(mockStreamer.close).toHaveBeenCalledTimes(1);
-    expect(mockStreamer.onClientDisconnect).toHaveBeenCalledTimes(1);
   });
 
   it('should handle DataLayerType.REAL_TIME by calling handleLongLivedSSE', async () => {

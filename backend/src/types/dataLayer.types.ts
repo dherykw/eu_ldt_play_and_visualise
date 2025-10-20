@@ -5,7 +5,6 @@ export enum DataLayerType {
   BASE = 'BASE',
   STATIC = 'STATIC',
   SCHEDULED = 'SCHEDULED',
-  SCENARIO = 'SCENARIO',
   REAL_TIME = 'REAL_TIME',
 }
 

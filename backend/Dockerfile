@@ -1,5 +1,5 @@
 # Builder Stage
-FROM node:22-alpine AS builder
+FROM node:22-slim AS builder
 WORKDIR /app
 
 # Copy package files and install dependencies
@@ -18,7 +18,7 @@ RUN npm run build
 # CMD ["tail", "-f", "/dev/null"]
 
 # Production Stage
-FROM node:22-alpine AS production
+FROM ubuntu:22.04 AS production
 
 # Add environment variables
 ENV NODE_ENV=production
@@ -33,6 +33,29 @@ ENV MEMORY_THRESHOLD=80
 ENV PORT=3000
 ENV DB_DIALECT='postgres'
 ENV DB_PORT=5432
+
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends ca-certificates curl gnupg && \
+    \
+    curl -fsSL https://deb.nodesource.com/setup_22.x | bash - && \
+    apt-get install -y nodejs && \
+    \
+    apt-get install -y --no-install-recommends \
+        libcurl4 \
+        libegl1 \
+        libgl1 \
+        libglx0 \
+        libicu-dev \
+        libjpeg-turbo8 \
+        libopengl0 \
+        libpng16-16 \
+        libuv1-dev \
+        libwebp-dev \
+        xvfb \
+    && \
+    adduser --system --group node && \
+    \
+    rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
 
@@ -51,4 +74,4 @@ USER node
 EXPOSE 3000
 
 # Start the app
-CMD ["npm", "start"]
+CMD xvfb-run --auto-servernum --server-args="-screen 0 1024x768x24" npm start

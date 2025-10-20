@@ -200,8 +200,8 @@
       "delete_body_layer": "Are you sure you want to delete this layer?",
       "delete_title_plot": "Delete Plot",
       "delete_body_plot": "Are you sure you want to delete this plot?",
-      "close": "close",
-      "open": "open",
+      "close": "Close",
+      "open": "Open",
       "selectMunicipalities": "Select associated Municipalities",
       "errors": {
         "nameExists": "The map name already exists",

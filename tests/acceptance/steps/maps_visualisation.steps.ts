@@ -168,3 +168,11 @@ When(/^I clear municipality list$/, async ({page},) => {
     await page.getByRole('combobox', {name: 'Municipalities'}).click();
     await mapsPage.clearButton('Municipalities').click()
 });
+When(/^I click on map positon x:(\d+) y:(\d+)$/, async ({}, positionX:number, positionY:number) => {
+    await mapsPage.waitForZoomToNotChange()
+    await mapsPage.clickMapPosition(positionX, positionY)
+});
+
+Then('I should (not )see element details', async ({$step})=> {
+    await mapsPage.checkElementDetails(!$step.title.includes("not"))
+});

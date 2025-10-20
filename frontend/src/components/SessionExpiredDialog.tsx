@@ -21,6 +21,7 @@ function SessionExpiredDialog({ open }: SessionExpiredDialogProps) {
     <PVDialog
       open={open}
       title="Your session expired"
+      variants={{ scope: 'sessionExpired' }}
       // prettier-ignore
       content={(
         <>
@@ -29,8 +30,6 @@ function SessionExpiredDialog({ open }: SessionExpiredDialogProps) {
           {t('dialog.sessionExpired.body')}
         </>
       )}
-      width="400px"
-      height="204px"
       buttons={[
         {
           text: 'Login again',

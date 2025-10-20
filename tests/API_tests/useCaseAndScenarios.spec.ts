@@ -307,7 +307,5 @@ test.describe('Check Use Case & Scenario', () => {
         const schemaError = validateSchema(getData, dataSchema);
         expect(schemaError)
             .toBeUndefined();
-
-
     });
 });

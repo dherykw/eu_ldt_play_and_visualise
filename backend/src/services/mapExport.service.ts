@@ -17,6 +17,14 @@ import {
 } from './dataLayerData.service.js';
 import { MapLayersPlots } from '../types/map.types.js';
 import { ExportParams } from '../types/export.type.js';
+import { mapLayerConfigToLayerProps, sortLayers } from '../utils/mapsLayers.js';
+
+export interface Boundary {
+  minLatitude: number;
+  minLongitude: number;
+  maxLatitude: number;
+  maxLongitude: number;
+}
 
 function getLayers(layers: MapLayersPlots[]) {
   return layers.map((layer) => ({
@@ -110,11 +118,13 @@ function createLegendSvg(
     </svg>`;
 }
 
-async function getStyle(mapId: string, userId: string, cookieHeader: string) {
-  const map = await getMapByIdService(mapId, userId);
-
+async function getData(
+  dataId: string,
+  cookieHeader: string,
+  type: DataLayerDataType
+) {
   const { data } = await fetchDataLayerData(
-    map?.style_url ?? '',
+    dataId,
     cookieHeader,
     {
       getDataFromDB,
@@ -122,26 +132,28 @@ async function getStyle(mapId: string, userId: string, cookieHeader: string) {
       getDataFromAPI,
       getCsrfHandshake,
     },
-    DataLayerDataType.BASE
+    type
   );
   return data;
 }
 
-export const DEFAULT_BOUNDARIES = {
-  latitude: 53,
-  longitude: 7.75,
+export const DEFAULT_BOUNDARY = {
+  minLatitude: 35,
+  minLongitude: -24.5,
+  maxLatitude: 71,
+  maxLongitude: 40,
 };
 
-function combineBoundaries(municipalities: Municipality[]) {
+function getCombinedBoundary(municipalities: Municipality[]): Boundary {
   if (!municipalities || municipalities.length === 0) {
-    return DEFAULT_BOUNDARIES;
+    return DEFAULT_BOUNDARY;
   }
 
   const boundaries = municipalities.map(
     (municipality) => municipality.geographicalBoundary
   );
 
-  const boundary = boundaries.reduce(
+  return boundaries.reduce(
     (acc, current) => ({
       minLatitude: Math.min(acc.minLatitude, current.minLatitude),
       minLongitude: Math.min(acc.minLongitude, current.minLongitude),
@@ -150,11 +162,51 @@ function combineBoundaries(municipalities: Municipality[]) {
     }),
     boundaries[0]
   );
+}
+
+function combineBoundaries(municipalities: Municipality[]) {
+  const boundary = getCombinedBoundary(municipalities);
 
   return {
     latitude: (boundary.minLatitude + boundary.maxLatitude) / 2,
     longitude: (boundary.minLongitude + boundary.maxLongitude) / 2,
   };
+}
+
+function calculateZoomFromBounds(
+  municipalities: Municipality[],
+  mapWidth: number,
+  mapHeight: number,
+  padding = 20
+): number {
+  const boundary = getCombinedBoundary(municipalities);
+  const { minLatitude, minLongitude, maxLatitude, maxLongitude } = boundary;
+  const TILE_SIZE = 512;
+
+  function latToY(lat: number): number {
+    const sin = Math.sin((lat * Math.PI) / 180);
+    const y = 0.5 - (0.25 * Math.log((1 + sin) / (1 - sin))) / Math.PI;
+    return y * TILE_SIZE;
+  }
+
+  function lonToX(lon: number): number {
+    const x = lon / 360 + 0.5;
+    return x * TILE_SIZE;
+  }
+
+  if (maxLatitude === minLatitude || maxLongitude === minLongitude) {
+    return 15;
+  }
+  const effectiveWidth = mapWidth - padding * 2;
+  const effectiveHeight = mapHeight - padding * 2;
+
+  const worldWidth = Math.abs(lonToX(maxLongitude) - lonToX(minLongitude));
+  const worldHeight = Math.abs(latToY(maxLatitude) - latToY(minLatitude));
+
+  const zoomX = Math.log2(effectiveWidth / worldWidth);
+  const zoomY = Math.log2(effectiveHeight / worldHeight);
+
+  return Math.min(zoomX, zoomY);
 }
 
 type RequestCallback = (error?: Error, response?: RequestResponse) => void;
@@ -221,18 +273,54 @@ export async function exportMapAsImage(
 
     const map = new mbgl.Map(options);
 
-    const data = await getStyle(mapId, userId, cookieHeader);
-
     const mapData = await getMapByIdService(mapId, userId);
+
+    if (!mapData) {
+      throw new Error('map not found');
+    }
+
+    const dataStyle = await getData(
+      mapData.style_url,
+      cookieHeader,
+      DataLayerDataType.BASE
+    );
+
     const combineBoundary = combineBoundaries(mapData?.municipalities ?? []);
+    const zoomLevel = calculateZoomFromBounds(
+      mapData?.municipalities ?? [],
+      width,
+      height
+    );
     const layers = getLayers(mapData?.layers ?? []);
 
-    map.load(data);
+    const sortedLayers = sortLayers(mapData?.layers);
+
+    map.load(dataStyle);
+    const addLayersSequentially = async () => {
+      // eslint-disable-next-line no-restricted-syntax
+      for (const layer of sortedLayers) {
+        // eslint-disable-next-line no-await-in-loop
+        const dataSource = await getData(
+          layer.id,
+          cookieHeader,
+          DataLayerDataType.GEO
+        );
+
+        const config = mapLayerConfigToLayerProps(layer);
+
+        map.addSource(layer.id, {
+          type: 'geojson',
+          data: dataSource,
+        });
+        map.addLayer(config.layer);
+      }
+    };
+    addLayersSequentially();
 
     const renderOptions = {
       width,
       height,
-      zoom: 12,
+      zoom: zoomLevel,
       center: [combineBoundary.longitude, combineBoundary.latitude] as [
         number,
         number,

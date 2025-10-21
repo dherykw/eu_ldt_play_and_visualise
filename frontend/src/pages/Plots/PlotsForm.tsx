@@ -15,6 +15,9 @@ import { useValidateUnique } from '../../hooks/useValidateUnique';
 import { PlotsFormData, PlotsModel } from '../../models/plots.model';
 import { IApiService } from '../../services/api/IApiService';
 import formatString from '../../utils/formatString';
+import BarDiagramForm from './configurationForms/BarDiagramForm';
+import HistogramForm from './configurationForms/HistogramForm';
+import PieDiagramForm from './configurationForms/PieDiagramForm';
 import PlotPreview from './PlotPreview';
 import { PlotType } from './plots.utils';
 
@@ -873,7 +876,7 @@ function PlotsForm({
     interval: watch('configuration.interval') || 10,
     minValue: watch('configuration.minValue'),
     maxValue: watch('configuration.maxValue'),
-    histogramStyle: 'HORIZONTAL',
+    histogramStyle: '',
   };
 
   const properties = [
@@ -905,7 +908,41 @@ function PlotsForm({
     headerAlign: 'center' as const,
   }));
 
-  // const { title, data } = getBarDiagramData(configuration, plotData);
+  function renderPlotForm(
+    plotTypeSelected: string,
+    formControl: Control<PlotsFormData>,
+    translate: (key: string) => string,
+    availableProperties: string[],
+  ) {
+    switch (plotTypeSelected) {
+      case PlotType.BAR_DIAGRAM:
+        return (
+          <BarDiagramForm
+            {...{ control: formControl, t: translate, properties: availableProperties }}
+          />
+        );
+      case PlotType.HISTOGRAM:
+        return (
+          <HistogramForm
+            {...{ control: formControl, t: translate, properties: availableProperties }}
+          />
+        );
+      case PlotType.PIE_CHART:
+        return (
+          <PieDiagramForm
+            {...{ control: formControl, t: translate, properties: availableProperties }}
+          />
+        );
+      default:
+        return (
+          <Box sx={{ display: 'flex', alignItems: 'center', height: '100%' }}>
+            <Typography variant="body2" color="text.secondary">
+              {translate('common.select_plot_type')}
+            </Typography>
+          </Box>
+        );
+    }
+  }
 
   return (
     <Box
@@ -983,8 +1020,8 @@ function PlotsForm({
                 </Typography>
               </AccordionSummary>
               <Box sx={{ marginBottom: 2, padding: '0px 16px 16px 16px' }}>
-                <Box sx={{ display: 'flex', gap: 2, marginBottom: 2 }}>
-                  <Box width="50%">
+                <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, marginBottom: 2 }}>
+                  <Box width="100%">
                     <PVSelect
                       name="plotType"
                       control={control as Control<PlotsFormData>}
@@ -998,207 +1035,9 @@ function PlotsForm({
                       }}
                     />
                   </Box>
-                  {plotType === PlotType.BAR_DIAGRAM && (
-                    <Box width="50%">
-                      <PVSelect
-                        name="configuration.barStyle"
-                        control={control as Control<PlotsFormData>}
-                        label={t(`${TRANSLATION_PREFIX}.fields.barStyle`)}
-                        options={[
-                          { label: t(`${TRANSLATION_PREFIX}.fields.vertical`), value: 'VERTICAL' },
-                          {
-                            label: t(`${TRANSLATION_PREFIX}.fields.horizontal`),
-                            value: 'HORIZONTAL',
-                          },
-                        ]}
-                        rules={{ required: t('common.required_field') }}
-                        textFieldProps={{
-                          fullWidth: true,
-                          InputProps: { className: 'input-style' },
-                          placeholder: t(`${TRANSLATION_PREFIX}.placeholders.barStyle`),
-                        }}
-                      />
-                    </Box>
-                  )}
-                  {plotType === PlotType.HISTOGRAM && (
-                    <Box width="50%">
-                      <PVSelect
-                        name="configuration.histogramStyle"
-                        control={control as Control<PlotsFormData>}
-                        label={t(`${TRANSLATION_PREFIX}.fields.histogramStyle`)}
-                        options={[
-                          {
-                            label: t(`${TRANSLATION_PREFIX}.fields.vertical`),
-                            value: 'VERTICAL',
-                          },
-                          {
-                            label: t(`${TRANSLATION_PREFIX}.fields.horizontal`),
-                            value: 'HORIZONTAL',
-                          },
-                        ]}
-                        rules={{ required: t('common.required_field') }}
-                        textFieldProps={{
-                          fullWidth: true,
-                          InputProps: { className: 'input-style' },
-                          placeholder: t(`${TRANSLATION_PREFIX}.placeholders.barStyle`),
-                        }}
-                      />
-                    </Box>
-                  )}
+                  {/* --- Specific Form Part for each Plot Type --- */}
+                  <Box>{renderPlotForm(plotType, control, t, properties)}</Box>
                 </Box>
-                <Box sx={{ display: 'flex', gap: 2 }}>
-                  {plotType !== PlotType.HISTOGRAM && (
-                    <Box width="50%">
-                      <PVSelect
-                        name="configuration.categories"
-                        control={control as Control<PlotsFormData>}
-                        // label={t(`${TRANSLATION_PREFIX}.fields.plotType`)}
-                        label="Categories"
-                        options={properties.map((prop) => ({ label: prop, value: prop }))}
-                        rules={{ required: t('common.required_field') }}
-                        textFieldProps={{
-                          fullWidth: true,
-                          InputProps: { className: 'input-style' },
-                          // placeholder: t(`${TRANSLATION_PREFIX}.placeholders.plotType`),
-                        }}
-                      />
-                    </Box>
-                  )}
-
-                  <Box width="50%">
-                    <PVSelect
-                      name="configuration.values"
-                      control={control as Control<PlotsFormData>}
-                      // label={t(`${TRANSLATION_PREFIX}.fields.plotType`)}
-                      label="Values"
-                      options={properties.map((prop) => ({ label: prop, value: prop }))}
-                      rules={{ required: t('common.required_field') }}
-                      textFieldProps={{
-                        fullWidth: true,
-                        InputProps: { className: 'input-style' },
-                        // placeholder: t(`${TRANSLATION_PREFIX}.placeholders.plotType`),
-                      }}
-                    />
-                  </Box>
-                  {plotType === PlotType.HISTOGRAM && (
-                    <Box width="50%">
-                      <PVTextField
-                        name="configuration.interval"
-                        control={control as Control<PlotsFormData>}
-                        label={t(`${TRANSLATION_PREFIX}.fields.interval`)}
-                        type="number"
-                        // rules={{
-                        //   required: t('common.required_field'),
-                        //   validate: async (value) => {
-                        //     try {
-                        //       const isUnique = await validator(value);
-                        //       return isUnique || t(`${TRANSLATION_PREFIX}.errors.nameExists`);
-                        //     } catch (error) {
-                        //       return t('common.apiError');
-                        //     }
-                        //   },
-                        // }}
-                        muiProps={{
-                          InputProps: { className: 'input-style' },
-                        }}
-                      />
-                    </Box>
-                  )}
-                </Box>
-                {plotType === PlotType.HISTOGRAM && (
-                  <Box sx={{ display: 'flex', gap: 2, marginTop: '16px' }}>
-                    <Box width="50%">
-                      <PVTextField
-                        name="configuration.minValue"
-                        control={control as Control<PlotsFormData>}
-                        // label={t(`${TRANSLATION_PREFIX}.fields.minValue`)}
-                        label="Min Value"
-                        type="number"
-                        // rules={{
-                        //   required: t('common.required_field'),
-                        //   validate: async (value) => {
-                        //     try {
-                        //       const isUnique = await validator(value);
-                        //       return isUnique || t(`${TRANSLATION_PREFIX}.errors.nameExists`);
-                        //     } catch (error) {
-                        //       return t('common.apiError');
-                        //     }
-                        //   },
-                        // }}
-                        muiProps={{
-                          InputProps: { className: 'input-style' },
-                        }}
-                      />
-                    </Box>
-                    <Box width="50%">
-                      <PVTextField
-                        name="configuration.maxValue"
-                        control={control as Control<PlotsFormData>}
-                        // label={t(`${TRANSLATION_PREFIX}.fields.minValue`)}
-                        label="Max Value"
-                        type="number"
-                        // rules={{
-                        //   required: t('common.required_field'),
-                        //   validate: async (value) => {
-                        //     try {
-                        //       const isUnique = await validator(value);
-                        //       return isUnique || t(`${TRANSLATION_PREFIX}.errors.nameExists`);
-                        //     } catch (error) {
-                        //       return t('common.apiError');
-                        //     }
-                        //   },
-                        // }}
-                        muiProps={{
-                          InputProps: { className: 'input-style' },
-                        }}
-                      />
-                    </Box>
-                  </Box>
-                  // <Box width="50%">
-                  //   <PVTextField
-                  //     name="configuration.minValue"
-                  //     control={control as Control<PlotsFormData>}
-                  //     // label={t(`${TRANSLATION_PREFIX}.fields.minValue`)}
-                  //     label="Min Value"
-                  //     type="number"
-                  //     // rules={{
-                  //     //   required: t('common.required_field'),
-                  //     //   validate: async (value) => {
-                  //     //     try {
-                  //     //       const isUnique = await validator(value);
-                  //     //       return isUnique || t(`${TRANSLATION_PREFIX}.errors.nameExists`);
-                  //     //     } catch (error) {
-                  //     //       return t('common.apiError');
-                  //     //     }
-                  //     //   },
-                  //     // }}
-                  //     muiProps={{
-                  //       InputProps: { className: 'input-style' },
-                  //     }}
-                  //   />
-                  //   <PVTextField
-                  //     name="configuration.maxValue"
-                  //     control={control as Control<PlotsFormData>}
-                  //     // label={t(`${TRANSLATION_PREFIX}.fields.minValue`)}
-                  //     label="Max Value"
-                  //     type="number"
-                  //     // rules={{
-                  //     //   required: t('common.required_field'),
-                  //     //   validate: async (value) => {
-                  //     //     try {
-                  //     //       const isUnique = await validator(value);
-                  //     //       return isUnique || t(`${TRANSLATION_PREFIX}.errors.nameExists`);
-                  //     //     } catch (error) {
-                  //     //       return t('common.apiError');
-                  //     //     }
-                  //     //   },
-                  //     // }}
-                  //     muiProps={{
-                  //       InputProps: { className: 'input-style' },
-                  //     }}
-                  //   />
-                  // </Box>
-                )}
               </Box>
             </Accordion>
           </Box>

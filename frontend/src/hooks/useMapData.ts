@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from 'react';
 import { IApiService, CustomError } from '../services/api';
-import fetchMissingSources from '../utils/fetchMissingSources';
+import fetchMissingSources from '../utils/fetchMissingSourcesSSE';
 import {
   MapDataResponse,
   MapSource,
@@ -19,7 +19,7 @@ function isRejectedSourceResult(
   return (source as RejectedSourceResult).status === 'rejected';
 }
 
-const useSourcesData = (apiService: IApiService, map_id: string): UseSourcesDataHookResult => {
+const useMapData = (apiService: IApiService, map_id: string): UseSourcesDataHookResult => {
   const [mapSources, setMapSources] = useState<MapSource[]>([]);
   const [isLoadingMapData, setIsLoadingMapData] = useState<boolean>(true);
   const [mapErrors, setMapErrors] = useState<MapError[]>([]);
@@ -38,7 +38,7 @@ const useSourcesData = (apiService: IApiService, map_id: string): UseSourcesData
       const currentErrors: MapError[] = [];
 
       try {
-        const mapDataResponse = await apiService.request<MapDataResponse>(`maps/${map_id}`, 'get');
+        const mapDataResponse = await apiService.request<MapDataResponse>(`maps/${map_id}`, 'GET');
         const layersToFetch = mapDataResponse.layers || [];
         const uniqueLayerIdsToFetch = Array.from(new Set(layersToFetch.map((layer) => layer.id)));
         const existingSourceIds = new Set<string>();
@@ -89,4 +89,4 @@ const useSourcesData = (apiService: IApiService, map_id: string): UseSourcesData
   );
 };
 
-export default useSourcesData;
+export default useMapData;

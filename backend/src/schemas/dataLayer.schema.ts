@@ -9,7 +9,7 @@ export const configurationSchema = {
 
 export const dataTypeSchema = {
   type: 'string',
-  enum: ['BASE', 'STATIC', 'SCHEDULED', 'SCENARIO', 'REAL_TIME'],
+  enum: ['BASE', 'STATIC', 'SCHEDULED', 'REAL_TIME'],
   description: 'Type of the data layer',
 };
 

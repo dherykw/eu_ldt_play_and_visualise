@@ -2273,7 +2273,6 @@ paths:
                   - BASE
                   - STATIC
                   - SCHEDULED
-                  - SCENARIO
                   - REAL_TIME
                 description: Type of the data layer
               configuration:
@@ -2336,7 +2335,6 @@ paths:
                   - BASE
                   - STATIC
                   - SCHEDULED
-                  - SCENARIO
                   - REAL_TIME
                 description: Type of the data layer
               configuration:
@@ -2433,7 +2431,6 @@ paths:
                     - BASE
                     - STATIC
                     - SCHEDULED
-                    - SCENARIO
                     - REAL_TIME
                   description: Type of the data layer
                 configuration:
@@ -2531,7 +2528,6 @@ paths:
                   - BASE
                   - STATIC
                   - SCHEDULED
-                  - SCENARIO
                   - REAL_TIME
                 description: Type of the data layer
               configuration:
@@ -2607,7 +2603,6 @@ paths:
                   - BASE
                   - STATIC
                   - SCHEDULED
-                  - SCENARIO
                   - REAL_TIME
                 description: Type of the data layer
               configuration:
@@ -2676,7 +2671,6 @@ paths:
                   - BASE
                   - STATIC
                   - SCHEDULED
-                  - SCENARIO
                   - REAL_TIME
                 description: Type of the data layer
               configuration:
@@ -2827,7 +2821,6 @@ paths:
                     - BASE
                     - STATIC
                     - SCHEDULED
-                    - SCENARIO
                     - REAL_TIME
                   description: Type of the data layer
                 configuration:
@@ -2902,7 +2895,6 @@ paths:
                     - BASE
                     - STATIC
                     - SCHEDULED
-                    - SCENARIO
                     - REAL_TIME
                   description: Type of the data layer
                 configuration:
@@ -2923,7 +2915,7 @@ paths:
                 type: string
             required:
               - error
-  /api/dataLayers/{dataLayerId}/data:
+  /api/dataLayers/{dataLayerId}/updateLayer:
     get:
       summary: Get data for a specific data layer
       description: Retrieves data for a given data layer ID.
@@ -2934,6 +2926,7 @@ paths:
           enum:
             - geo
             - base
+            - plot
           description: Type of data layer data to retrieve
           required: false
           in: query

@@ -1350,6 +1350,11 @@ describe('getDataLayerByName', () => {
 });
 
 describe('getDataLayerData', () => {
+  const FAKE_FRONTEND_URL = 'http://fake-frontend-url.com:2025';
+  beforeEach(() => {
+    vi.stubEnv('FRONTEND_URL', FAKE_FRONTEND_URL);
+  });
+
   test('should return status 200 and data layer data on success', async () => {
     const dataLayerId = 'test-id-123';
     const mockRequest: FastifyRequest<{
@@ -1609,6 +1614,8 @@ describe('getDataLayerData', () => {
       'Content-Type': 'text/event-stream',
       'Cache-Control': 'no-cache',
       Connection: 'keep-alive',
+      'Access-Control-Allow-Origin': FAKE_FRONTEND_URL,
+      'Access-Control-Allow-Credentials': 'true',
     });
     expect(dataLayerDataStreamService.streamDataLayerData).toHaveBeenCalledWith(
       dataLayerId,
@@ -1704,6 +1711,8 @@ describe('getDataLayerData', () => {
       'Content-Type': 'text/event-stream',
       'Cache-Control': 'no-cache',
       Connection: 'keep-alive',
+      'Access-Control-Allow-Origin': FAKE_FRONTEND_URL,
+      'Access-Control-Allow-Credentials': 'true',
     });
     expect(dataLayerDataStreamService.streamDataLayerData).toHaveBeenCalledWith(
       dataLayerId,

@@ -106,48 +106,52 @@ async function handleSingleEventSSE(
   }
 }
 
+const SCHEDULED_SSE_INTERVAL_MS = 2 * 60 * 1000; // 2 minutes
+
 async function handleScheduledSSE(
   streamer: Streamer,
   dataLayer: DataLayerWithAssociations,
   cookieHeader?: string,
-  // eslint-disable-next-line no-unused-vars
   dependencies: {
+    getDataFromDB: IGetDataFromDB;
     getAPIAuthInfo: IGetAPIAuthInfo;
     getDataFromAPI: IGetDataFromAPI;
     getCsrfHandshake: ICsrfHandshake;
-  } = { getAPIAuthInfo, getDataFromAPI, getCsrfHandshake }
+  } = { getDataFromDB, getAPIAuthInfo, getDataFromAPI, getCsrfHandshake }
 ): Promise<void> {
-  streamer.write(
-    sseFormat({ errors: ['Scheduled SSE is not yet implemented.'] }, 'error')
-  );
-  streamer.close();
+  let timeoutId: any;
+
+  const executeFetchAndStream = async () => {
+    const allErrors: string[] = [];
+    try {
+      const { data, properties, errors } = await fetchDataLayerData(
+        dataLayer.id,
+        cookieHeader ?? '',
+        dependencies,
+        dataLayer.type === DataLayerType.BASE
+          ? DataLayerDataType.BASE
+          : DataLayerDataType.GEO
+      );
+      allErrors.push(...errors);
+
+      if (allErrors.length > 0) {
+        streamer.write(sseFormat({ errors: allErrors }, 'error'));
+      } else {
+        streamer.write(sseFormat({ data, properties }));
+      }
+    } catch (error: any) {
+      allErrors.push(`An unexpected error occurred: ${error.message}`);
+      streamer.write(sseFormat({ errors: allErrors }, 'error'));
+    } finally {
+      timeoutId = setTimeout(executeFetchAndStream, SCHEDULED_SSE_INTERVAL_MS);
+    }
+  };
 
   streamer.registerCleanup(() => {
-    // Placeholder cleanup for Scheduled SSE executed.
-    // clearInterval(intervalId); // Example: clear a timer
-    // closeDatabaseSubscription(); // Example: close a subscription
+    clearTimeout(timeoutId);
   });
-}
 
-async function handleScenarioSSE(
-  streamer: Streamer,
-  dataLayer: DataLayerWithAssociations,
-  cookieHeader?: string,
-  // eslint-disable-next-line no-unused-vars
-  dependencies: {
-    getAPIAuthInfo: IGetAPIAuthInfo;
-    getDataFromAPI: IGetDataFromAPI;
-    getCsrfHandshake: ICsrfHandshake;
-  } = { getAPIAuthInfo, getDataFromAPI, getCsrfHandshake }
-): Promise<void> {
-  streamer.write(
-    sseFormat({ errors: ['Scenario SSE is not yet implemented.'] }, 'error')
-  );
-  streamer.close();
-
-  streamer.registerCleanup(() => {
-    // Placeholder cleanup for Scenario SSE executed.
-  });
+  await executeFetchAndStream();
 }
 
 async function handleRealTimeSSE(
@@ -176,10 +180,11 @@ async function handleLongLivedSSE(
   dataLayer: DataLayerWithAssociations,
   cookieHeader?: string,
   dependencies: {
+    getDataFromDB: IGetDataFromDB;
     getAPIAuthInfo: IGetAPIAuthInfo;
     getDataFromAPI: IGetDataFromAPI;
     getCsrfHandshake: ICsrfHandshake;
-  } = { getAPIAuthInfo, getDataFromAPI, getCsrfHandshake }
+  } = { getDataFromDB, getAPIAuthInfo, getDataFromAPI, getCsrfHandshake }
 ): Promise<void> {
   const dataLayerType = dataLayer.type;
 
@@ -190,9 +195,6 @@ async function handleLongLivedSSE(
   switch (dataLayerType) {
     case DataLayerType.SCHEDULED:
       await handleScheduledSSE(streamer, dataLayer, cookieHeader, dependencies);
-      break;
-    case DataLayerType.SCENARIO:
-      await handleScenarioSSE(streamer, dataLayer, cookieHeader, dependencies);
       break;
     case DataLayerType.REAL_TIME:
       await handleRealTimeSSE(streamer, dataLayer, cookieHeader, dependencies);
@@ -245,7 +247,6 @@ export async function streamDataLayerData(
       );
       break;
     case DataLayerType.SCHEDULED:
-    case DataLayerType.SCENARIO:
     case DataLayerType.REAL_TIME:
       await handleLongLivedSSE(
         wrappedStreamer,

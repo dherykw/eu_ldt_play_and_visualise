@@ -5,13 +5,13 @@ export enum DataLayerType {
   BASE = 'BASE',
   STATIC = 'STATIC',
   SCHEDULED = 'SCHEDULED',
-  SCENARIO = 'SCENARIO',
   REAL_TIME = 'REAL_TIME',
 }
 
 export enum DataLayerDataType {
   GEO = 'geo',
   BASE = 'base',
+  PLOT = 'plot',
 }
 
 export interface DataLayerConfiguration {

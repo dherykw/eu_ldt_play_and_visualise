@@ -8,7 +8,7 @@ Feature:[P&V-MUN03] Select boundaries of a municipality
     And I click "Edit" menu item
     Then a form to edit municipality is displayed
 
-  @TS12629
+  @TC12629
   Scenario: P&V-MUN03-FTC01 - The system displays the municipality's current boundary information (if any) when the admin selects a municipality to define or update boundaries
     When I fill boundary information for municipality
     And I click "Save" button
@@ -16,7 +16,7 @@ Feature:[P&V-MUN03] Select boundaries of a municipality
   When I click "Save" button
     Then "Municipality updated successfully" message is displayed
 
-  @TS12630
+  @TC12630
   Scenario Outline: P&V-MUN03-FTC02 - The system displays an error message when the selected boundaries are invalid and prompts the admin to correct them
     When I fill invalid boundary information for municipality field "<fieldName>"
     Then error message "Invalid value" appear for field
@@ -28,13 +28,13 @@ Feature:[P&V-MUN03] Select boundaries of a municipality
       | Min Longitude |
       | Max Longitude |
 
-  @TS12631 @skip #TODO
+  @TC12631 @skip #TODO
   Scenario: P&V-MUN03-FTC03 - The system warns the admin when the selected boundaries overlap with another municipality and prompts for modification
     When I fill overlapping boundary information for municipality
     And I click "Save" button
     Then error message "ERROR" appear for required field
 
-  @TS12632
+  @TC12632
   Scenario: P&V-MUN03-FTC04 - The system discards changes and returns to the municipality details page
     When I fill boundary information for municipality
     And I click "Cancel" button

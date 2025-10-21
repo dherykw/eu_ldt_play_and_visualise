@@ -1,14 +1,14 @@
 import {
-  Box,
   Dialog,
   DialogActions,
   DialogContent,
   DialogContentText,
   DialogTitle,
 } from '@mui/material';
+import { useTheme } from '@mui/material/styles';
 import { ReactNode } from 'react';
+import getComponentStyles from '../../theme/getComponentStyles';
 import PVButton, { PVButtonProps } from '../PVButton/PVButton';
-import './PVDialog.scss';
 
 export interface ButtonConfig {
   text: string;
@@ -17,43 +17,35 @@ export interface ButtonConfig {
   autoFocus?: boolean;
 }
 
+export interface PVDialogProps {
+  variants: {
+    scope?: 'cookies' | 'logout' | 'sessionExpired' | 'confirm';
+  };
+}
+
 interface Props {
   readonly open: boolean;
   readonly title: string;
   readonly content: ReactNode;
   readonly buttons: ButtonConfig[];
-  readonly width?: string | number;
-  readonly height?: string | number;
   readonly dialogIcon?: ReactNode;
+  readonly variants: PVDialogProps['variants'];
 }
 
-const PVDialog = function pvDialog({
-  open,
-  title,
-  content,
-  buttons,
-  width,
-  height,
-  dialogIcon,
-}: Props) {
+function PVDialog({ open, title, content, buttons, dialogIcon, variants }: Props) {
   const allButtons = [...buttons];
 
+  const theme = useTheme();
+
+  const dialogStyles = getComponentStyles(theme, 'PVDialog', {
+    ...variants,
+  });
+
   return (
-    <Dialog
-      open={open}
-      aria-labelledby="responsive-dialog-title"
-      sx={{
-        '& .MuiDialog-paper': {
-          width,
-          height,
-        },
-      }}
-    >
+    <Dialog open={open} sx={dialogStyles} aria-labelledby="responsive-dialog-title">
       <DialogTitle id="responsive-dialog-title">
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-          {dialogIcon}
-          {title}
-        </Box>
+        {dialogIcon}
+        {title}
       </DialogTitle>
       <DialogContent>
         <DialogContentText>{content}</DialogContentText>
@@ -72,11 +64,9 @@ const PVDialog = function pvDialog({
       </DialogActions>
     </Dialog>
   );
-};
+}
 
 PVDialog.defaultProps = {
-  width: 'auto',
-  height: 'auto',
   dialogIcon: null,
 };
 

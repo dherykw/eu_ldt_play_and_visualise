@@ -158,7 +158,6 @@ function DataLayersForm({
                 { label: t(`${TRANSLATION_PREFIX}.dataLayerTypes.BASE`), value: 'BASE' },
                 { label: t(`${TRANSLATION_PREFIX}.dataLayerTypes.STATIC`), value: 'STATIC' },
                 { label: t(`${TRANSLATION_PREFIX}.dataLayerTypes.SCHEDULED`), value: 'SCHEDULED' },
-                { label: t(`${TRANSLATION_PREFIX}.dataLayerTypes.SCENARIO`), value: 'SCENARIO' },
                 { label: t(`${TRANSLATION_PREFIX}.dataLayerTypes.REAL_TIME`), value: 'REAL_TIME' },
               ]}
               rules={{ required: t('common.required_field') }}

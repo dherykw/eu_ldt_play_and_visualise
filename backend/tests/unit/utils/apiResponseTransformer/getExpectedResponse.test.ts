@@ -265,6 +265,162 @@ describe('getExpectedResponse', () => {
     });
   });
 
+  describe('DataLayerDataType.PLOT', () => {
+    it('should return data and extract features when specificType is GeoJson', async () => {
+      const geoJsonData = {
+        type: 'FeatureCollection',
+        features: [
+          {
+            type: 'Feature',
+            properties: { name: 'test', value: 123 },
+            geometry: { type: 'Point', coordinates: [0, 0] },
+          },
+          {
+            type: 'Feature',
+            properties: { id: 'abc' },
+            geometry: { type: 'Point', coordinates: [1, 1] },
+          },
+        ],
+      };
+      const mockBody = stringToArrayBuffer(JSON.stringify(geoJsonData));
+
+      const result = await getExpectedResponse(
+        mockBody,
+        mockHeaders,
+        DataLayerDataType.PLOT,
+        SourceType.EXTERNAL
+      );
+
+      expect(result.data).toEqual([
+        { name: 'test', value: 123 },
+        { id: 'abc' },
+      ]);
+      expect(result.errors).toEqual([]);
+      expect(result.properties).toEqual(['id', 'name', 'value']);
+      expect(result.bounds).toEqual(null);
+    });
+
+    it('should return data and extract features when specificType is ROW_ORIENTED_JSON', async () => {
+      const testData = [{ name: 'test', value: 123 }];
+      const mockBody = stringToArrayBuffer(JSON.stringify(testData));
+
+      const result = await getExpectedResponse(
+        mockBody,
+        mockHeaders,
+        DataLayerDataType.PLOT,
+        SourceType.EXTERNAL
+      );
+
+      expect(result.errors).toEqual([]);
+      expect(result.data).toEqual(testData);
+      expect(result.properties).toEqual(['name', 'value']);
+      expect(result.bounds).toEqual(null);
+    });
+
+    it('should return data and extract features when specificType is COLUMNAR_JSON', async () => {
+      const testData = {
+        id: ['A1', 'A2', 'A3'],
+        name: ['Item A', 'Item B', 'Item C'],
+        value: [10, 20, 30],
+      };
+      const mockBody = stringToArrayBuffer(JSON.stringify(testData));
+
+      const result = await getExpectedResponse(
+        mockBody,
+        mockHeaders,
+        DataLayerDataType.PLOT,
+        SourceType.EXTERNAL
+      );
+
+      expect(result.errors).toEqual([]);
+      expect(result.data).toEqual([
+        { id: 'A1', name: 'Item A', value: 10 },
+        { id: 'A2', name: 'Item B', value: 20 },
+        { id: 'A3', name: 'Item C', value: 30 },
+      ]);
+      expect(result.properties).toEqual(['id', 'name', 'value']);
+      expect(result.bounds).toEqual(null);
+    });
+
+    it('should return error if ROW_ORIENTED_JSON parsing fails (invalid JSON)', async () => {
+      const invalidRowOrientedJson =
+        '[ { "name": "test", "value": 123, "invalid": } ]';
+      const mockBody = stringToArrayBuffer(invalidRowOrientedJson);
+
+      const result = await getExpectedResponse(
+        mockBody,
+        mockHeaders,
+        DataLayerDataType.PLOT,
+        SourceType.EXTERNAL
+      );
+
+      expect(result.data).toBeNull();
+      expect(result.errors).toEqual([
+        `Unsupported plot format received: PLAIN_TEXT. Expected ${SPECIFIC_TYPES.GEO_JSON}, ${SPECIFIC_TYPES.FIWARE_NGSI_V2}, ${SPECIFIC_TYPES.NGSI_LD}, ${SPECIFIC_TYPES.ROW_ORIENTED_JSON}, or ${SPECIFIC_TYPES.COLUMNAR_JSON}.`,
+      ]);
+      expect(result.properties).toEqual([]);
+      expect(result.bounds).toBeNull();
+    });
+
+    it('should return error if COLUMNAR_JSON parsing fails (invalid JSON)', async () => {
+      const invalidColumnarJson =
+        '{ "id": ["A1"], "name": ["Item A"], "invalid": }';
+      const mockBody = stringToArrayBuffer(invalidColumnarJson);
+
+      const result = await getExpectedResponse(
+        mockBody,
+        mockHeaders,
+        DataLayerDataType.PLOT,
+        SourceType.EXTERNAL
+      );
+
+      expect(result.data).toBeNull();
+      expect(result.errors).toEqual([
+        `Unsupported plot format received: PLAIN_TEXT. Expected ${SPECIFIC_TYPES.GEO_JSON}, ${SPECIFIC_TYPES.FIWARE_NGSI_V2}, ${SPECIFIC_TYPES.NGSI_LD}, ${SPECIFIC_TYPES.ROW_ORIENTED_JSON}, or ${SPECIFIC_TYPES.COLUMNAR_JSON}.`,
+      ]);
+      expect(result.properties).toEqual([]);
+      expect(result.bounds).toBeNull();
+    });
+
+    it('should return error for unsupported specificType for PLOT layer', async () => {
+      const mapStyleData = { version: 8, sources: {}, layers: [] };
+      const mockBody = stringToArrayBuffer(JSON.stringify(mapStyleData));
+
+      const result = await getExpectedResponse(
+        mockBody,
+        mockHeaders,
+        DataLayerDataType.PLOT,
+        SourceType.EXTERNAL
+      );
+
+      expect(result.data).toBeNull();
+      expect(result.errors).toEqual([
+        `Unsupported plot format received: ${SPECIFIC_TYPES.MAP_STYLE}. Expected ${SPECIFIC_TYPES.GEO_JSON}, ${SPECIFIC_TYPES.FIWARE_NGSI_V2}, ${SPECIFIC_TYPES.NGSI_LD}, ${SPECIFIC_TYPES.ROW_ORIENTED_JSON}, or ${SPECIFIC_TYPES.COLUMNAR_JSON}.`,
+      ]);
+      expect(result.properties).toEqual([]);
+      expect(result.bounds).toBeNull();
+    });
+
+    it('should return error if PLAIN_TEXT is received for PLOT layer', async () => {
+      const plainTextData = 'this is plain text';
+      const mockBody = stringToArrayBuffer(plainTextData);
+
+      const result = await getExpectedResponse(
+        mockBody,
+        mockHeaders,
+        DataLayerDataType.PLOT,
+        SourceType.EXTERNAL
+      );
+
+      expect(result.data).toBeNull();
+      expect(result.errors).toEqual([
+        `Unsupported plot format received: ${SPECIFIC_TYPES.PLAIN_TEXT}. Expected ${SPECIFIC_TYPES.GEO_JSON}, ${SPECIFIC_TYPES.FIWARE_NGSI_V2}, ${SPECIFIC_TYPES.NGSI_LD}, ${SPECIFIC_TYPES.ROW_ORIENTED_JSON}, or ${SPECIFIC_TYPES.COLUMNAR_JSON}.`,
+      ]);
+      expect(result.properties).toEqual([]);
+      expect(result.bounds).toBeNull();
+    });
+  });
+
   describe('General Error Handling', () => {
     it('should return error if body is null', async () => {
       const result = await getExpectedResponse(
@@ -338,6 +494,36 @@ describe('getExpectedResponse', () => {
       );
       expect(result.properties).toEqual([]);
       expect(result.bounds).toBeNull();
+    });
+
+    it('should return an unsupported format error for binary data when GEO is expected', async () => {
+      const mockBody = new ArrayBuffer(8);
+      const result = await getExpectedResponse(
+        mockBody,
+        { 'content-type': 'application/octet-stream' },
+        DataLayerDataType.GEO,
+        SourceType.EXTERNAL
+      );
+      expect(result.data).toBeNull();
+      expect(result.errors).toEqual([
+        `Unsupported geospatial format received: application/octet-stream. Expected ${SPECIFIC_TYPES.GEO_JSON}, ${SPECIFIC_TYPES.FIWARE_NGSI_V2}, or ${SPECIFIC_TYPES.NGSI_LD}.`,
+      ]);
+    });
+
+    it('should return error from handleGeoDataProcessing if GeoJSON is invalid', async () => {
+      const invalidGeoJson = {
+        type: 'FeatureCollection',
+        features: 'not-an-array',
+      };
+      const mockBody = stringToArrayBuffer(JSON.stringify(invalidGeoJson));
+      const result = await getExpectedResponse(
+        mockBody,
+        mockHeaders,
+        DataLayerDataType.GEO,
+        SourceType.EXTERNAL
+      );
+      expect(result.data).toBeNull();
+      expect(result.errors).toEqual(['Invalid GeoJSON']);
     });
   });
 });

@@ -177,7 +177,6 @@
         "BASE": "Base",
         "STATIC": "Estático",
         "SCHEDULED": "Programado",
-        "SCENARIO": "Escenario",
         "REAL_TIME": "Tiempo real"
       }
     },
@@ -200,8 +199,8 @@
       "delete_body_layer": "¿Estás seguro de que quieres eliminar esta capa?",
       "delete_title_plot": "Eliminar Gráfico",
       "delete_body_plot": "¿Estás seguro de que quieres eliminar este gráfico?",
-      "close": "cerrar",
-      "open": "abrir",
+      "close": "Cerrar",
+      "open": "Abrir",
       "selectMunicipalities": "Seleccionar municipios asociados",
       "errors": {
         "nameExists": "El nombre del mapa ya existe",

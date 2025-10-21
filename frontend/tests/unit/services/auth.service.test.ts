@@ -15,7 +15,8 @@ const mockApiService: IApiService = {
   create: jest.fn(),
   update: jest.fn(),
   delete: jest.fn(),
-  request: jest.fn(), // Mock the request method
+  request: jest.fn(),
+  subscribeToSse: jest.fn(),
 };
 
 describe('Auth Service', () => {

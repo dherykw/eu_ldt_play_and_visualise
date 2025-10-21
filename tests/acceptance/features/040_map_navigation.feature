@@ -2,7 +2,6 @@
 Feature:  [P&V-NAV01] Zoom on the view of a map (ID: 12833)
   [P&V-NAV02] Move on the view of a map (ID: 12905)
 
-
   @preconditions
   Scenario Outline: Map navigation preparation
     Given I am logged in as <user>
@@ -29,15 +28,15 @@ Feature:  [P&V-NAV01] Zoom on the view of a map (ID: 12833)
     Given I am logged in as technician
     And I navigate to "Maps"
     And I click Open on "MAP_nav" map
-    Then zoom is displaying "8.0"
+    Then zoom is displaying "Zoom: 8"
     When I click zoom in button in map
-    Then zoom is displaying "9.0"
+    Then zoom is displaying "Zoom: 9"
     When I click zoom in button in map
-    Then zoom is displaying "10.0"
+    Then zoom is displaying "Zoom: 10"
     When I click zoom out button in map
-    Then zoom is displaying "9.0"
+    Then zoom is displaying "Zoom: 9"
     When I click zoom out button in map
-    Then zoom is displaying "8.0"
+    Then zoom is displaying "Zoom: 8"
 
 
   @TC12902 @tech
@@ -46,7 +45,7 @@ Feature:  [P&V-NAV01] Zoom on the view of a map (ID: 12833)
     And I navigate to "Maps"
     And I click Open on "MAP_nav" map
     When I click zoom in button in map to maximum
-    Then zoom is displaying "22.00"
+    Then zoom is displaying "Zoom: 22.00"
 
   @TC12904 @tech
   Scenario: P&V-NAV01-FTC04 - The system cannot zoom in beyond the minimum level
@@ -54,7 +53,7 @@ Feature:  [P&V-NAV01] Zoom on the view of a map (ID: 12833)
     And I navigate to "Maps"
     And I click Open on "MAP_nav" map
     When I click zoom out button in map to maximum
-    Then zoom is displaying "1.20"
+    Then zoom is displaying "Zoom: 1.82"
 
 
   @TC12904 @tech
@@ -75,8 +74,6 @@ Feature:  [P&V-NAV01] Zoom on the view of a map (ID: 12833)
     When I move the map down
     Then the map visualization should have changed
 
-
-
   @TC12910 @tech
   Scenario: P&V-NAV03-FTC01 - The system successfully rotates the map to a new area
     Given I am logged in as technician
@@ -88,7 +85,6 @@ Feature:  [P&V-NAV01] Zoom on the view of a map (ID: 12833)
     And capture map image
     When I rotate map to the right
     Then the map visualization should have changed
-
 
   @TC12904 @tech
   Scenario: P&V-NAV04-FTC01 - The system successfully pitches in on the map

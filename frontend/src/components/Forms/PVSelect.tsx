@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { ExpandMore } from '@mui/icons-material';
 import { Autocomplete, AutocompleteProps, TextField, TextFieldProps } from '@mui/material';
 import React from 'react';
@@ -36,6 +37,8 @@ function PVSelect<TF extends FieldValues, TN extends Path<TF> = Path<TF>>({
   textFieldProps,
   autocompleteProps,
 }: Props<TF, TN>): React.ReactElement {
+  const { t } = useTranslation();
+
   return (
     <Controller
       name={name}
@@ -46,6 +49,7 @@ function PVSelect<TF extends FieldValues, TN extends Path<TF> = Path<TF>>({
         <Autocomplete
           // disablePortal
           options={options}
+          noOptionsText={t('common.noOptions')}
           getOptionLabel={(option) => option.label}
           popupIcon={<ExpandMore />}
           renderInput={(params) => (

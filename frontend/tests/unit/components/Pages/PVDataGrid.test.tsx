@@ -1,6 +1,6 @@
+import { GridColDef, GridValidRowModel } from '@mui/x-data-grid';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { GridColDef, GridValidRowModel } from '@mui/x-data-grid';
 import PVDataGrid from '../../../../src/components/PVDataGrid/PVDataGrid';
 
 interface MockRow extends GridValidRowModel {
@@ -27,7 +27,12 @@ describe('PVDataGrid', () => {
   it('renders with default props and covers default branches', async () => {
     const rowsWithMoreThanDefaultPageSize = generateMockRows(6);
     render(
-      <PVDataGrid rows={rowsWithMoreThanDefaultPageSize} columns={mockColumns} pageSize={5} />,
+      <PVDataGrid
+        rows={rowsWithMoreThanDefaultPageSize}
+        columns={mockColumns}
+        pageSize={5}
+        variants={{}}
+      />,
     );
 
     // Check that only 5 rows are visible (excluding the header row)
@@ -49,11 +54,12 @@ describe('PVDataGrid', () => {
       // Expect the row NOT to have the 'Mui-selected' class
       expect(firstRow).not.toHaveClass('Mui-selected');
     }
+    expect(screen.getByText('common.rowsPerPage')).toBeInTheDocument();
   });
 
   it('renders with checkboxSelection set to true', () => {
     const twoRows = generateMockRows(2);
-    render(<PVDataGrid rows={twoRows} columns={mockColumns} checkboxSelection />);
+    render(<PVDataGrid rows={twoRows} columns={mockColumns} checkboxSelection variants={{}} />);
 
     // Check that checkboxes are present (header checkbox + one for each row)
     expect(screen.getAllByRole('checkbox')).toHaveLength(twoRows.length + 1);
@@ -62,7 +68,14 @@ describe('PVDataGrid', () => {
   it('renders with disableRowSelectionOnClick set to false', async () => {
     const user = userEvent.setup();
     const twoRows = generateMockRows(2);
-    render(<PVDataGrid rows={twoRows} columns={mockColumns} disableRowSelectionOnClick={false} />);
+    render(
+      <PVDataGrid
+        rows={twoRows}
+        columns={mockColumns}
+        disableRowSelectionOnClick={false}
+        variants={{}}
+      />,
+    );
 
     // Simulate a click on a row to ensure it's selectable (proxy for prop being active)
     const firstRow = screen.getByText('Column 1 Row 1').closest('.MuiDataGrid-row');
@@ -77,7 +90,12 @@ describe('PVDataGrid', () => {
   it('renders with a custom pageSize', () => {
     const rowsWithMoreThanCustomPageSize = generateMockRows(11);
     render(
-      <PVDataGrid rows={rowsWithMoreThanCustomPageSize} columns={mockColumns} pageSize={10} />,
+      <PVDataGrid
+        rows={rowsWithMoreThanCustomPageSize}
+        columns={mockColumns}
+        pageSize={10}
+        variants={{}}
+      />,
     );
 
     // Check that only 10 rows are visible (excluding the header row)
@@ -86,10 +104,12 @@ describe('PVDataGrid', () => {
       return !isColumnHeader;
     });
     expect(dataRows).toHaveLength(10);
+    expect(screen.getByText('common.rowsPerPage')).toBeInTheDocument();
   });
 
   it('renders "No rows" when no data is provided', () => {
-    render(<PVDataGrid rows={[]} columns={mockColumns} />);
-    expect(screen.getByText('No rows')).toBeInTheDocument();
+    render(<PVDataGrid rows={[]} columns={mockColumns} variants={{}} />);
+    expect(screen.getByText('common.noRows')).toBeInTheDocument();
+    expect(screen.getByText('common.rowsPerPage')).toBeInTheDocument();
   });
 });

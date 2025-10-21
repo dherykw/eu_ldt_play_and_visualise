@@ -1,18 +1,10 @@
 import WarningIcon from '@mui/icons-material/Warning';
-import {
-  Box,
-  Button,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogContentText,
-  DialogTitle,
-  SxProps,
-  Theme,
-} from '@mui/material';
+import { Box } from '@mui/material';
 import { yellow } from '@mui/material/colors';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import PVButton from '../PVButton/PVButton';
+import PVDialog from '../PVDialog/PVDialog';
 
 interface FormButtonsProps {
   readonly onCancel: () => void;
@@ -21,7 +13,6 @@ interface FormButtonsProps {
   readonly isLoading: boolean;
   readonly isSubmitDisabled: boolean;
   readonly isReadOnly?: boolean;
-  readonly buttonSx?: SxProps<Theme>;
   readonly onValidate?: () => Promise<boolean>;
 }
 
@@ -32,7 +23,6 @@ function FormButtons({
   isSubmitDisabled,
   isReadOnly,
   onShowCancel,
-  buttonSx,
   onValidate,
 }: FormButtonsProps): React.ReactElement {
   const { t } = useTranslation();
@@ -63,92 +53,92 @@ function FormButtons({
     handleCloseDiscardConfirm();
   };
 
-  const submitButtonStyles: SxProps<Theme> = {
-    opacity: isSubmitDisabled ? 0.5 : 1,
-    ...buttonSx,
-  };
+  const contentSaveDialog = (
+    <>
+      {t('save.saveBody1')}
+      <br />
+      {t('save.saveBody2')}
+    </>
+  );
 
-  const closeButtonStyles: SxProps<Theme> = {
-    ...buttonSx,
-  };
+  const contentCancelDialog = (
+    <>
+      {t('cancel.cancelBody1')}
+      <br />
+      {t('cancel.cancelBody2')}
+    </>
+  );
 
   return (
     <>
       <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 1 }}>
         {!isReadOnly ? (
           <>
-            <Button
+            <PVButton
               onClick={handleOpenDiscardConfirm}
-              disabled={isLoading}
-              variant="outlined"
-              size="small"
-              sx={buttonSx}
+              variants={{ type: 'secondary', scope: 'crud' }}
+              modifiers={{ disabled: isLoading }}
             >
               {t('common.cancel')}
-            </Button>
-            <Button
+            </PVButton>
+            <PVButton
               onClick={handleOpenSaveConfirm}
-              variant="contained"
-              color="primary"
-              disabled={isSubmitDisabled}
-              sx={submitButtonStyles}
+              variants={{ type: 'primary', scope: 'crud' }}
+              modifiers={{ disabled: isSubmitDisabled }}
               aria-label={isLoading ? t('common.saving') : t('common.save')}
             >
               {isLoading ? t('common.saving') : t('common.save')}
-            </Button>
+            </PVButton>
           </>
         ) : (
-          <Button
+          <PVButton
             onClick={onShowCancel}
-            disabled={isLoading}
-            variant="outlined"
-            sx={closeButtonStyles}
+            variants={{ type: 'secondary', scope: 'crud' }}
+            modifiers={{ disabled: isLoading }}
           >
             {t('common.close')}
-          </Button>
+          </PVButton>
         )}
       </Box>
 
-      <Dialog open={isSaveConfirmOpen} onClose={handleCloseSaveConfirm}>
-        <DialogTitle>{t('save.saveTitle')}</DialogTitle>
-        <DialogContent>
-          <DialogContentText>
-            {t('save.saveBody1')}
-            <br />
-            {t('save.saveBody2')}
-          </DialogContentText>
-        </DialogContent>
-        <DialogActions sx={{ padding: '16px 24px' }}>
-          <Button onClick={handleCloseSaveConfirm} variant="outlined">
-            {t('common.cancel')}
-          </Button>
-          <Button onClick={handleConfirmSave} variant="contained" autoFocus>
-            {t('common.save')}
-          </Button>
-        </DialogActions>
-      </Dialog>
+      <PVDialog
+        open={isSaveConfirmOpen}
+        title={t('save.saveTitle')}
+        content={contentSaveDialog}
+        buttons={[
+          {
+            text: t('common.cancel'),
+            onClick: handleCloseSaveConfirm,
+            variants: { type: 'secondary', scope: 'dialog' },
+          },
+          {
+            text: t('common.save'),
+            onClick: handleConfirmSave,
+            variants: { type: 'primary', scope: 'dialog' },
+          },
+        ]}
+        variants={{ scope: 'confirm' }}
+      />
 
-      <Dialog open={isDiscardConfirmOpen} onClose={handleCloseDiscardConfirm}>
-        <DialogTitle sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-          <WarningIcon sx={{ color: yellow[800] }} />
-          {t('cancel.cancelTitle')}
-        </DialogTitle>
-        <DialogContent>
-          <DialogContentText>
-            {t('cancel.cancelBody1')}
-            <br />
-            {t('cancel.cancelBody2')}
-          </DialogContentText>
-        </DialogContent>
-        <DialogActions sx={{ padding: '16px 24px' }}>
-          <Button onClick={handleCloseDiscardConfirm} variant="outlined">
-            {t('common.keep_editing')}
-          </Button>
-          <Button onClick={handleConfirmDiscard} variant="contained" color="primary">
-            {t('common.discard')}
-          </Button>
-        </DialogActions>
-      </Dialog>
+      <PVDialog
+        open={isDiscardConfirmOpen}
+        title={t('cancel.cancelTitle')}
+        dialogIcon={<WarningIcon sx={{ color: yellow[800] }} />}
+        content={contentCancelDialog}
+        buttons={[
+          {
+            text: t('common.keep_editing'),
+            onClick: handleCloseDiscardConfirm,
+            variants: { type: 'secondary', scope: 'dialog' },
+          },
+          {
+            text: t('common.discard'),
+            onClick: handleConfirmDiscard,
+            variants: { type: 'primary', scope: 'dialog' },
+          },
+        ]}
+        variants={{ scope: 'confirm' }}
+      />
     </>
   );
 }
@@ -156,7 +146,6 @@ function FormButtons({
 FormButtons.defaultProps = {
   isReadOnly: false,
   onShowCancel: () => {},
-  buttonSx: {},
   onValidate: undefined,
 };
 

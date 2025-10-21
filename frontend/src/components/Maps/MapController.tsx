@@ -1,12 +1,14 @@
-import { Alert, Box, Button, Typography } from '@mui/material';
-import { useTranslation } from 'react-i18next';
+import { Alert, Box, Typography } from '@mui/material';
 import React, { CSSProperties, useEffect, useMemo, useState, useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
 import { MapRef, StyleSpecification } from 'react-map-gl/maplibre';
 import useNewMapSources from '../../hooks/useNewMapSources';
 import useMapData from '../../hooks/useMapData';
 import { CustomError, IApiService } from '../../services/api';
-import { getMapStyleInfo } from '../../utils/mapUtils';
 import { getUniqueErrorMessages } from '../../utils/mapLibreErrorsManager';
+import { getMapStyleInfo } from '../../utils/mapUtils';
+import PVButton from '../PVButton/PVButton';
+import MapModeController from './MapModeController';
 import {
   LayerConfig,
   MapError,
@@ -16,7 +18,6 @@ import {
   MapStyleInfo,
 } from './maps.interfaces';
 import type { MapViewProps } from './MapView';
-import MapModeController from './MapModeController';
 
 interface MapControllerProps {
   readonly apiService: IApiService;
@@ -192,31 +193,27 @@ function MapController({
     <>
       {errorsDisplayedInternally.length > 0 && (
         <Box sx={{ margin: 2 }} data-testid="map-errors-list">
-          {errorsDisplayedInternally.map((error) => {
-            const alertAction = (
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                <Button variant="contained" size="small" onClick={handleClearInternalErrors}>
-                  {t('errorBoundary.retryButton')}
-                </Button>
-              </Box>
-            );
-            return (
-              <Alert
-                key={error.id}
-                severity="error"
-                sx={{
-                  mb: 1,
-                  alignItems: 'center',
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                }}
-                data-testid="map-error"
-                action={alertAction}
-              >
-                <Typography variant="body2">{error.message}</Typography>
-              </Alert>
-            );
-          })}
+          {errorsDisplayedInternally.map((error) => (
+            <Alert
+              key={error.id}
+              severity="error"
+              sx={{ mb: 1, alignItems: 'center', display: 'flex', justifyContent: 'space-between' }}
+              data-testid="map-error"
+              action={
+                // eslint-disable-next-line react/jsx-wrap-multilines
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                  <PVButton
+                    onClick={handleClearInternalErrors}
+                    variants={{ type: 'primary', scope: 'error' }}
+                  >
+                    {t('errorBoundary.retryButton')}
+                  </PVButton>
+                </Box>
+              }
+            >
+              <Typography variant="body2">{error.message}</Typography>
+            </Alert>
+          ))}
         </Box>
       )}
       <MapModeController

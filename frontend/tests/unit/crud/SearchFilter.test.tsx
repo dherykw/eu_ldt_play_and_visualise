@@ -1,6 +1,6 @@
-import { render, screen, fireEvent } from '@testing-library/react';
-import SearchFilter from '../../../src/crud/SearchFilter';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { IFilter, IFilterOperator } from '../../../src/config/interfaces';
+import SearchFilter from '../../../src/crud/SearchFilter';
 
 describe('SearchFilter', () => {
   const mockOnFiltersChange = jest.fn();
@@ -59,7 +59,7 @@ describe('SearchFilter', () => {
       <SearchFilter onFiltersChange={mockOnFiltersChange} currentFilters={filtersWithSearch} />,
     );
 
-    const removeAllButton = screen.getByRole('button', { name: 'Remove filter' });
+    const removeAllButton = screen.getByTestId('filter-container-remove-button');
     fireEvent.click(removeAllButton);
 
     expect(mockOnFiltersChange).toHaveBeenCalledWith([]);

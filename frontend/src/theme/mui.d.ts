@@ -18,7 +18,7 @@ declare module '@mui/material/styles' {
     // Titles
     title1: React.CSSProperties;
     title2: React.CSSProperties;
-    title3: React.CSSProperties;
+    titleMedium: React.CSSProperties;
     title4: React.CSSProperties;
     title5: React.CSSProperties;
 

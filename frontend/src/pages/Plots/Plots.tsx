@@ -1,11 +1,12 @@
 import { ReactElement, useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useLocation, useParams } from 'react-router-dom';
 import type { PVSnackbarProps } from '../../components/PVSnackbar/PVSnackbar';
 import { IFilter } from '../../config/interfaces';
 import { BREADCRUMBS } from '../../config/routes.const';
 import { useApiService } from '../../context/ApiServiceContext';
 import { useBreadcrumb } from '../../context/BreadcrumbContext';
-import { useDataLayerId } from '../../context/DataLayerIdContext';
+import { DataLayerIdProvider } from '../../context/DataLayerIdContext';
 import {
   getCrumbCfg,
   getErrSnack,
@@ -41,7 +42,14 @@ const DOMAIN = 'plots';
 const domainKey = `domains.${DOMAIN}`;
 
 const Plots = function PlotsComponent(): ReactElement {
-  const { dataLayerId } = useDataLayerId();
+  // const { dataLayerId } = useDataLayerId();
+
+  const { dataLayerId } = useParams();
+  const location = useLocation();
+
+  const dataLayerName = location.state?.dataLayerName;
+
+  console.log('dataLayernAME in Plots component:', dataLayerName);
 
   const plotsPath = `dataLayers/${dataLayerId}/plots`;
 
@@ -326,7 +334,7 @@ const Plots = function PlotsComponent(): ReactElement {
     return result;
   }, [t, handleNewPlots, state.status]);
 
-  let pageTitle = t(BREADCRUMBS.PLOTS.label);
+  let pageTitle = t('domains.plots.home', { dataLayerName });
   if (state.status === CS.FORM_NEW || state.status === CS.NEW_ERROR) {
     pageTitle = t(`${domainKey}.create`);
   } else if (state.status === CS.FORM_EDIT || state.status === CS.EDIT_ERROR) {
@@ -370,22 +378,24 @@ const Plots = function PlotsComponent(): ReactElement {
   };
 
   return (
-    <CrudView
-      components={crudViewProps.components}
-      uiFlags={crudViewProps.uiFlags}
-      pageTitle={crudViewProps.pageTitle}
-      pageActions={crudViewProps.pageActions}
-      activeSnackbars={crudViewProps.activeSnackbars}
-      listHookError={crudViewProps.listHookError}
-      items={crudViewProps.items}
-      currentRecord={crudViewProps.currentRecord}
-      currentFilters={crudViewProps.currentFilters}
-      isMutating={crudViewProps.isMutating}
-      activeView={crudViewProps.activeView}
-      handlers={crudViewProps.handlers}
-      text={crudViewProps.text}
-      t={crudViewProps.t}
-    />
+    <DataLayerIdProvider initialDataLayerId={dataLayerId ?? null}>
+      <CrudView
+        components={crudViewProps.components}
+        uiFlags={crudViewProps.uiFlags}
+        pageTitle={crudViewProps.pageTitle}
+        pageActions={crudViewProps.pageActions}
+        activeSnackbars={crudViewProps.activeSnackbars}
+        listHookError={crudViewProps.listHookError}
+        items={crudViewProps.items}
+        currentRecord={crudViewProps.currentRecord}
+        currentFilters={crudViewProps.currentFilters}
+        isMutating={crudViewProps.isMutating}
+        activeView={crudViewProps.activeView}
+        handlers={crudViewProps.handlers}
+        text={crudViewProps.text}
+        t={crudViewProps.t}
+      />
+    </DataLayerIdProvider>
   );
 };
 

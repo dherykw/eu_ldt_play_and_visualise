@@ -1,7 +1,7 @@
 import Plot from 'react-plotly.js';
 import { ConfigurationModel } from '../../models/dataLayers.model';
 import { PlotType } from '../../models/plots.model';
-import { getBarDiagramData, getPieChartData } from './plots.utils';
+import { getBarDiagramData, getHistogramChartData, getPieChartData } from './plots.utils';
 
 interface BarSeriesData {
   type: 'bar';
@@ -29,19 +29,19 @@ interface PieSeriesData {
 type PlotSeriesData = BarSeriesData | PieSeriesData;
 
 interface PlotPreviewProps {
-  plotType: PlotType;
-  configuration: ConfigurationModel;
-  data: DataItem[];
-  width?: number;
-  height?: number;
+  readonly plotType: PlotType;
+  readonly configuration: ConfigurationModel;
+  readonly data: DataItem[];
+  readonly width?: number;
+  readonly height?: number;
 }
 
 export default function PlotPreview({
   plotType,
   configuration,
   data,
-  width = 400,
-  height = 400,
+  width = 500,
+  height = 450,
 }: PlotPreviewProps) {
   let title = '';
   let plotData: PlotSeriesData[] = [];
@@ -54,6 +54,7 @@ export default function PlotPreview({
       ({ title, data: plotData } = getPieChartData(configuration, data));
       break;
     case 'HISTOGRAM':
+      ({ title, data: plotData } = getHistogramChartData(configuration, data));
       break;
     case 'SCATTERPLOT':
       break;
@@ -63,6 +64,8 @@ export default function PlotPreview({
       throw new Error(`Unsupported plot type: ${plotType}`);
   }
 
+  console.log('Plot Data:', plotData);
+
   return (
     <Plot
       data={plotData}
@@ -71,6 +74,8 @@ export default function PlotPreview({
         height,
         title: { text: title || '' },
         showlegend: true,
+        paper_bgcolor: '#f8f9fa',
+        plot_bgcolor: '#f8f9fa',
       }}
     />
   );

@@ -51,7 +51,7 @@ const titleVariants = {
     lineHeight: '28px',
     letterSpacing: '0.05px',
   },
-  title3: {
+  titleMedium: {
     // Medium
     fontSize: '16px',
     fontWeight: 600,

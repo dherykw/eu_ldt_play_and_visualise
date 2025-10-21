@@ -1,8 +1,12 @@
+import ScatterPlotOutlinedIcon from '@mui/icons-material/ScatterPlotOutlined';
 import Box from '@mui/material/Box';
 import { GridColDef } from '@mui/x-data-grid';
 import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
-import PVActionsMenu, { createDefaultPVActions } from '../../components/PVDataGrid/PVActionsMenu';
+import PVActionsMenu, {
+  createDefaultPVActions,
+  PVActionsMenuItem,
+} from '../../components/PVDataGrid/PVActionsMenu';
 import GenericDataGrid from '../../components/PVDataGrid/PVDataGrid';
 import { ListActions } from '../../crud/CrudView';
 import { DataLayerModel } from '../../models/dataLayers.model';
@@ -20,7 +24,17 @@ function DataLayersList({ data, actions, checkboxSelection }: DataLayersListProp
     (record: DataLayerModel) => {
       const editAction = () => actions?.onEdit?.(record);
       const removeAction = () => actions?.onRemove?.(record);
-      return createDefaultPVActions(t, editAction, removeAction);
+      const defaultActions = createDefaultPVActions(t, editAction, removeAction);
+
+      const plotsAction: PVActionsMenuItem<DataLayerModel> = {
+        label: t('common.plots', 'Plots'),
+        icon: ScatterPlotOutlinedIcon,
+        onClick: (dataLayerRecord) => {
+          actions?.onPlots?.(dataLayerRecord);
+        },
+      };
+
+      return [...defaultActions, plotsAction];
     },
     [t, actions],
   );

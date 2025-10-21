@@ -309,7 +309,7 @@
       }
     },
     "plots": {
-      "home": "Diagramm verwalten",
+      "home": "Diagramme zu [{{dataLayerName}}]",
       "create": "Neues Diagramm",
       "create_success": "Ein neues Diagramm wurde hinzugefügt",
       "edit": "Diagramm bearbeiten",
@@ -327,14 +327,20 @@
         "invalidJsonConfiguration": "Die Konfiguration muss ein gültiges JSON-Objekt sein"
       },
       "sections": {
-        "plotInformation": "Diagramminformationen",
-        "configurationInformation": "Konfiguration"
+        "plotInformation": "Grundlegende Informationen",
+        "configurationInformation": "Diagrammkonfiguration"
       },
       "fields": {
         "name": "Name",
         "associationType": "Assoziationstyp",
         "plotType": "Diagrammtyp",
-        "configuration": "Konfiguration"
+        "configuration": "Konfiguration",
+        "barStyle": "Balkenstil",
+        "vertical": "Vertikal",
+        "horizontal": "Horizontal",
+        "interval": "Intervall",
+        "histogramStyle": "Histogrammstil"
+        
       },
       "placeholders": {
         "name": "Geben Sie den Diagrammnamen ein",

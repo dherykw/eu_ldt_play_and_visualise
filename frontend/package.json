@@ -50,12 +50,8 @@
     "react-hook-form": "^7.56.4",
     "react-i18next": "^15.7.3",
     "react-map-gl": "^8.0.4",
-<<<<<<< HEAD
     "react-plotly.js": "^2.6.0",
-    "react-router-dom": "^7.2.0"
-=======
     "react-router-dom": "^7.8.2"
->>>>>>> main
   },
   "devDependencies": {
     "@bufbuild/protobuf": "^2.2.2",

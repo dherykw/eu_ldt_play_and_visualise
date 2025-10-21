@@ -309,7 +309,7 @@
       }
     },
     "plots": {
-      "home": " Gestión de Gráficos",
+      "home": "Gráficos Asociados a [{{dataLayerName}}]",
       "create": "Nuevo Gráfico",
       "create_success": "Se ha añadido un nuevo gráfico",
       "edit": "Editar Gráfico",
@@ -327,14 +327,19 @@
         "invalidJsonConfiguration": "La configuración debe ser un objeto JSON válido"
       },
       "sections": {
-        "plotInformation": "Información del Gráfico",
-        "configurationInformation": "Configuración"
+        "plotInformation": "Información Básica",
+        "configurationInformation": "Configuración del Gráfico"
       },
       "fields": {
         "name": "Nombre",
         "associationType": "Tipo de Asociación",
         "plotType": "Tipo de Gráfico",
-        "configuration": "Configuración"
+        "configuration": "Configuración",
+        "barStyle": "Estilo de Barra",
+        "vertical": "Vertical",
+        "horizontal": "Horizontal",
+        "interval": "Intervalo",
+        "histogramStyle": "Estilo de Histograma"
       },
       "placeholders": {
         "name": "Ingrese el nombre del gráfico",

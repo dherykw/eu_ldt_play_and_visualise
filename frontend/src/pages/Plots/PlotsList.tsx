@@ -1,5 +1,4 @@
-import VisibilityIcon from '@mui/icons-material/Visibility';
-import IconButton from '@mui/material/IconButton';
+import Box from '@mui/material/Box';
 import { GridColDef } from '@mui/x-data-grid';
 import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -8,14 +7,16 @@ import GenericDataGrid from '../../components/PVDataGrid/PVDataGrid';
 import { PlotsModel } from '../../models/plots.model';
 
 interface PlotsListProps {
-  data: PlotsModel[];
-  onEdit: (record: PlotsModel) => void;
-  onRemove: (record: PlotsModel) => void;
-  checkboxSelection: boolean;
+  readonly data: PlotsModel[];
+  readonly onEdit: (record: PlotsModel) => void;
+  readonly onRemove: (record: PlotsModel) => void;
+  readonly checkboxSelection: boolean;
 }
 
 function PlotsList({ data, onEdit, onRemove, checkboxSelection }: PlotsListProps) {
   const { t } = useTranslation();
+
+  console.log('PlotsList render with data:', data);
 
   const getActions = useCallback(
     (record: PlotsModel) => {
@@ -47,18 +48,16 @@ function PlotsList({ data, onEdit, onRemove, checkboxSelection }: PlotsListProps
       filterable: false,
       disableColumnMenu: true,
       renderCell: (params) => (
-        <>
-          <IconButton aria-label="view">
-            <VisibilityIcon />
-          </IconButton>
+        <Box sx={{ display: 'flex', justifyContent: 'flex-end', width: '100%' }}>
           <PVActionsMenu<PlotsModel> record={params.row} actions={getActions(params.row)} />
-        </>
+        </Box>
       ),
     },
   ];
 
   return (
     <GenericDataGrid
+      variants={{ scope: 'crud' }}
       rows={data}
       columns={columns}
       checkboxSelection={checkboxSelection}

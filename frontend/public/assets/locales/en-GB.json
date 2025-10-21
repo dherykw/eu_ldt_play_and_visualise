@@ -309,7 +309,7 @@
       }
     },
     "plots": {
-      "home": "Managing Plot",
+      "home": "Plots Associated to [{{dataLayerName}}]",
       "create": "New Plot",
       "create_success": "A new plot has been added",
       "edit": "Edit Plot",
@@ -327,14 +327,19 @@
         "invalidJsonConfiguration": "Configuration must be a valid JSON object"
       },
       "sections": {
-        "plotInformation": "Plot Information",
-        "configurationInformation": "Configuration"
+        "plotInformation": "Basic Information",
+        "configurationInformation": "Plot Configuration"
       },
       "fields": {
         "name": "Name",
         "associationType": "Association Type",
         "plotType": "Plot Type",
-        "configuration": "Configuration"
+        "configuration": "Configuration",
+        "barStyle": "Bar style",
+        "vertical": "Vertical",
+        "horizontal": "Horizontal",
+        "interval": "Interval",
+        "histogramStyle": "Histogram Style"
       },
       "placeholders": {
         "name": "Enter data layer name",

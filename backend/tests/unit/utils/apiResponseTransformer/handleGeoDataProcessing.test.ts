@@ -214,9 +214,9 @@ describe('handleGeoDataProcessing', () => {
       decodedBody,
       []
     );
-    expect(data).toEqual(geoJsonData);
+    expect(data).toBeNull();
     expect(features).toEqual([]);
-    expect(errors).toEqual(['Invalid GeoJSON FeatureCollection input.']);
+    expect(errors).toEqual(['Invalid GeoJSON']);
     expect(bounds).toBeNull();
   });
 });

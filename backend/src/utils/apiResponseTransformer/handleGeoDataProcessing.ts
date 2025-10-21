@@ -20,11 +20,14 @@ const processGeoJson = (
   let bounds: BoundingBox | null = null;
   try {
     data = JSON.parse(decodedBody);
-    const extractionResult = extractGeoJsonProperties(data as any);
-    properties.push(...extractionResult.properties);
-    errors.push(...extractionResult.errors);
     const featuresArr = (data as MaybeFeatures)?.features;
-    if (Array.isArray(featuresArr)) {
+    if (!Array.isArray(featuresArr)) {
+      errors.push('Invalid GeoJSON');
+      data = null;
+    } else {
+      const extractionResult = extractGeoJsonProperties(data as any);
+      properties.push(...extractionResult.properties);
+      errors.push(...extractionResult.errors);
       bounds = getFeaturesBounds(featuresArr);
     }
   } catch (e: any) {

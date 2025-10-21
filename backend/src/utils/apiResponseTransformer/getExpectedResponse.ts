@@ -1,14 +1,18 @@
 import {
   RawApiResponse,
-  SUPER_TYPES,
   SPECIFIC_TYPES,
-  SuperType,
 } from '../apiResponseAnalyzer/types.js';
 import { SourceType } from '../../types/dataSource.types.js';
 import { analyzeResponse } from '../apiResponseAnalyzer/analyzeResponse.js';
 import { DataLayerDataType } from '../../types/dataLayer.types.js';
 import { BoundingBox } from './getFeaturesBounds.js';
-import { handleGeoDataProcessing } from './handleGeoDataProcessing.js';
+import {
+  createErrorResponse,
+  decodeResponseBody,
+  generateUnsupportedFormatError,
+  handleBaseDataType,
+  handleGeoOrPlot,
+} from './getExpectedResponse.utils.js';
 
 export type IGetExpectedResponse = (
   body: ArrayBuffer | null,
@@ -21,46 +25,6 @@ export type IGetExpectedResponse = (
   properties: string[];
   bounds: BoundingBox | null;
 }>;
-
-const decodeResponseBody = (
-  body: ArrayBuffer,
-  genericType: SuperType
-): { decodedBody: string | ArrayBuffer | null; errors: string[] } => {
-  try {
-    if (genericType === SUPER_TYPES.BINARY) {
-      return { decodedBody: body, errors: [] };
-    }
-    return { decodedBody: new TextDecoder().decode(body), errors: [] };
-  } catch (e: any) {
-    return {
-      decodedBody: null,
-      errors: [`Failed to decode API response body: ${e.message}`],
-    };
-  }
-};
-
-const handleBaseDataType = (
-  decodedBody: string,
-  specificType: typeof SPECIFIC_TYPES.MAP_STYLE
-): { data: unknown; errors: string[] } => {
-  const errors: string[] = [];
-  let data: unknown = null;
-
-  if (specificType === SPECIFIC_TYPES.MAP_STYLE) {
-    try {
-      data = JSON.parse(decodedBody);
-    } catch (e: any) {
-      errors.push(
-        `Failed to parse MapStyle JSON: ${e.message}. Specific type: ${specificType}.`
-      );
-    }
-  } else {
-    errors.push(
-      `Unsupported data type for BASE layer: ${specificType}. Expected ${SPECIFIC_TYPES.MAP_STYLE}.`
-    );
-  }
-  return { data, errors };
-};
 
 export const getRawApiResponse = (
   body: ArrayBuffer,
@@ -100,42 +64,51 @@ export const getRawApiResponse = (
   return { body: processedBody, headers, errors };
 };
 
+const handleDataLayerDataType = (
+  specificType: any,
+  decodedBody: string | ArrayBuffer,
+  type: DataLayerDataType
+) => {
+  if (type !== DataLayerDataType.GEO && type !== DataLayerDataType.PLOT) {
+    return createErrorResponse([`Unsupported DataLayerDataType: ${type}.`]);
+  }
+
+  const result = handleGeoOrPlot(specificType, decodedBody, type);
+
+  if (result !== null) {
+    return result;
+  }
+
+  return generateUnsupportedFormatError(specificType, type);
+};
+
 export const getExpectedResponse: IGetExpectedResponse = async (
   body: ArrayBuffer | null,
   headers: Record<string, string>,
   type: DataLayerDataType,
   sourceType: SourceType
 ) => {
-  let data: unknown = null;
-  const errors: string[] = [];
-  const features: string[] = [];
-  let bounds: BoundingBox | null = null;
-
   if (!body) {
-    errors.push(
-      'Received null body from API response. Cannot proceed with analysis.'
-    );
-    return { data: null, errors, properties: [], bounds: null };
+    return createErrorResponse([
+      'Received null body from API response. Cannot proceed with analysis.',
+    ]);
   }
 
   const rawApiResponse = getRawApiResponse(body, headers, sourceType);
   if (rawApiResponse.errors.length > 0) {
-    errors.push(...rawApiResponse.errors);
-    return { data: null, errors, properties: [], bounds: null };
+    return createErrorResponse(rawApiResponse.errors);
   }
 
   const analysisResult = analyzeResponse(rawApiResponse);
-
   if (!analysisResult.success) {
-    errors.push(`Failed to analyze API response type.`);
-    return { data: null, errors, properties: [], bounds: null };
+    return createErrorResponse(['Failed to analyze API response type.']);
   }
 
   const { specificType, genericType } = analysisResult.value;
-
   if (genericType === 'NONE') {
-    errors.push('Failed to determine generic type from API response.');
-    return { data: null, errors, properties: [], bounds: null };
+    return createErrorResponse([
+      'Failed to determine generic type from API response.',
+    ]);
   }
 
   const { decodedBody, errors: decodeErrors } = decodeResponseBody(
@@ -143,53 +116,24 @@ export const getExpectedResponse: IGetExpectedResponse = async (
     genericType
   );
   if (decodeErrors.length > 0) {
-    errors.push(...decodeErrors);
-    return { data: null, errors, properties: [], bounds: null };
+    return createErrorResponse(decodeErrors);
   }
   if (decodedBody === null) {
-    errors.push('Decoded body is null, cannot proceed.');
-    return { data: null, errors, properties: [], bounds: null };
+    return createErrorResponse(['Decoded body is null, cannot proceed.']);
   }
 
   if (type === DataLayerDataType.BASE) {
     if (specificType !== SPECIFIC_TYPES.MAP_STYLE) {
-      errors.push(
-        `Unsupported data type for BASE layer: ${specificType}. Expected ${SPECIFIC_TYPES.MAP_STYLE}.`
-      );
-      return { data: null, errors, properties: [], bounds: null };
+      return createErrorResponse([
+        `Unsupported data type for BASE layer: ${specificType}. Expected ${SPECIFIC_TYPES.MAP_STYLE}.`,
+      ]);
     }
-    const { data: baseData, errors: baseErrors } = handleBaseDataType(
+    const { data, errors: baseErrors } = handleBaseDataType(
       decodedBody as string,
       specificType
     );
-    data = baseData;
-    errors.push(...baseErrors);
-    return { data, errors, properties: [], bounds: null };
+    return { data, errors: baseErrors, properties: [], bounds: null };
   }
 
-  if (type === DataLayerDataType.GEO) {
-    if (
-      specificType === SPECIFIC_TYPES.GEO_JSON ||
-      specificType === SPECIFIC_TYPES.FIWARE_NGSI_V2 ||
-      specificType === SPECIFIC_TYPES.NGSI_LD
-    ) {
-      const geoProcessingResult = handleGeoDataProcessing(
-        specificType,
-        decodedBody as string,
-        errors
-      );
-      data = geoProcessingResult.data;
-      features.push(...geoProcessingResult.features);
-      errors.push(...geoProcessingResult.errors);
-      bounds = geoProcessingResult.bounds;
-    } else {
-      errors.push(
-        `Unsupported geospatial format received: ${specificType}. Expected ${SPECIFIC_TYPES.GEO_JSON}, ${SPECIFIC_TYPES.FIWARE_NGSI_V2}, or ${SPECIFIC_TYPES.NGSI_LD}.`
-      );
-    }
-    return { data, errors, properties: features, bounds };
-  }
-
-  errors.push(`Unsupported DataLayerDataType: ${type}.`);
-  return { data: null, errors, properties: [], bounds: null };
+  return handleDataLayerDataType(specificType, decodedBody, type);
 };

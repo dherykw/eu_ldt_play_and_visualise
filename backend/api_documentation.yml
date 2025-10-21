@@ -2926,6 +2926,7 @@ paths:
           enum:
             - geo
             - base
+            - plot
           description: Type of data layer data to retrieve
           required: false
           in: query

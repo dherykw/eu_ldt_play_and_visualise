@@ -209,6 +209,25 @@ function calculateZoomFromBounds(
   return Math.min(zoomX, zoomY);
 }
 
+function createSvgWrapper(
+  imageBuffer: Buffer,
+  width: number,
+  height: number
+): string {
+  const base64Image = imageBuffer.toString('base64');
+
+  const mimeType = 'image/png';
+
+  const dataUri = `data:${mimeType};base64,${base64Image}`;
+  const svgContent = `
+<svg width="${width}" height="${height}" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}">
+  <image xlink:href="${dataUri}" width="${width}" height="${height}" x="0" y="0" />
+</svg>
+  `.trim();
+
+  return svgContent;
+}
+
 type RequestCallback = (error?: Error, response?: RequestResponse) => void;
 
 function handleResponseEnd(chunks: Buffer[], callback: RequestCallback) {
@@ -244,7 +263,6 @@ function customMapRequest(
   const requestOptions = {
     headers: {
       Accept: 'application/json, text/plain, */*',
-      'User-Agent': 'MiAplicacionDeMapas/1.0',
     },
   };
 
@@ -355,25 +373,33 @@ export async function exportMapAsImage(
           ]);
         }
 
+        let finalBuffer: Buffer;
+
         switch (format.toLowerCase()) {
           case 'png':
-            imageProcessor = imageProcessor.png();
+            finalBuffer = await imageProcessor.png().toBuffer();
             break;
           case 'jpeg':
-            imageProcessor = imageProcessor.jpeg({ quality: 90 });
+            finalBuffer = await imageProcessor.jpeg({ quality: 90 }).toBuffer();
             break;
           case 'gif':
-            imageProcessor = imageProcessor.gif();
+            finalBuffer = await imageProcessor.gif().toBuffer();
             break;
-          case 'svg':
-            reject(new Error('SVG export from pixel data is not supported.'));
-            return;
+          case 'svg': {
+            const pngBuffer = await imageProcessor.png().toBuffer();
+            const svgString = createSvgWrapper(
+              pngBuffer,
+              renderOptions.width,
+              renderOptions.height
+            );
+            finalBuffer = Buffer.from(svgString, 'utf-8');
+            break;
+          }
           default:
             reject(new Error(`Unsupported export format: ${format}`));
             return;
         }
-        const imageBuffer = await imageProcessor.toBuffer();
-        resolve(imageBuffer);
+        resolve(finalBuffer);
       } catch (error) {
         if (error instanceof Error) {
           reject(error);

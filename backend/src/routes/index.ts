@@ -10,6 +10,7 @@ import { municipalitiesRoutes } from './municipality.routes.js';
 import { plotRoutes } from './plot.routes.js';
 import { toolsRoutes } from './tools.routes.js';
 import { mapRoutes } from './map.routes.js';
+import { notificationsRoutes } from './notifications.routes.js';
 
 export async function registerRoutes(server: FastifyInstance) {
   const routes = [
@@ -24,6 +25,7 @@ export async function registerRoutes(server: FastifyInstance) {
     plotRoutes,
     toolsRoutes,
     mapRoutes,
+    notificationsRoutes,
   ];
 
   routes.forEach((route) => {

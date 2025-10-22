@@ -4493,3 +4493,17 @@ paths:
                 type: string
             required:
               - error
+  /api/notifications/{DATALAYER_ID}/{API_KEY}:
+    post:
+      parameters:
+        - type: string
+          required: true
+          in: path
+          name: DATALAYER_ID
+        - type: string
+          required: true
+          in: path
+          name: API_KEY
+      responses:
+        '200':
+          description: Default Response

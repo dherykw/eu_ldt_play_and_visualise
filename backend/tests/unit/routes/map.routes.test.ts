@@ -88,6 +88,39 @@ describe('mapRoutes', () => {
       }
     );
 
+    vi.spyOn(controller, 'exportMapImage').mockImplementation(
+      async (req, reply) => {
+        if (!req.query.exportData) {
+          return reply.code(400).send({
+            error: 'Missing export data',
+            details: 'exportData query parameter is required.',
+          });
+        }
+
+        try {
+          const parsedData = JSON.parse(req.query.exportData);
+          const format = parsedData.format?.toLowerCase();
+
+          if (!format) {
+            return reply.code(400).send({ error: 'Format is required' });
+          }
+
+          reply.header('Content-Type', `image/${format}`);
+          reply.header(
+            'Content-Disposition',
+            `attachment; filename="map-export.${format}"`
+          );
+
+          return reply.code(200).send(Buffer.from(`fake-${format}-data`));
+        } catch {
+          return reply.code(400).send({
+            error: 'Invalid exportData',
+            details: 'exportData must be a valid JSON string.',
+          });
+        }
+      }
+    );
+
     vi.spyOn(authProvider, 'getUserInfo').mockResolvedValue({
       roles: ['Technician'],
     });
@@ -331,6 +364,76 @@ describe('mapRoutes', () => {
       expect(response.statusCode).toBe(400);
       expect(response.json()).toMatchObject({ error: 'Bad Request' });
       expect(controller.getMapByName).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('GET /maps/:mapId/image', () => {
+    const mapId = '123e4567-e89b-12d3-a456-426614174000';
+    const exportData = {
+      format: 'png',
+      width: 800,
+      height: 600,
+      legend: false,
+    };
+    const exportDataString = JSON.stringify(exportData);
+
+    test('calls exportMapImage controller and returns an image', async () => {
+      const response = await server.inject({
+        method: 'GET',
+        url: `/maps/${mapId}/image?exportData=${encodeURIComponent(
+          exportDataString
+        )}`,
+        headers: {
+          authorization: 'Bearer fake-token',
+        },
+      });
+
+      expect(response.statusCode).toBe(200);
+      expect(response.headers['content-type']).toBe('image/png');
+      expect(response.headers['content-disposition']).toBe(
+        'attachment; filename="map-export.png"'
+      );
+      expect(response.rawPayload).toEqual(Buffer.from('fake-png-data'));
+
+      expect(controller.exportMapImage).toHaveBeenCalled();
+    });
+
+    test('denies access if user does not have Technician role', async () => {
+      vi.spyOn(authProvider, 'getUserInfo').mockResolvedValue({
+        roles: ['User'],
+      });
+
+      const response = await server.inject({
+        method: 'GET',
+        url: `/maps/${mapId}/image?exportData=${encodeURIComponent(
+          exportDataString
+        )}`,
+        headers: {
+          authorization: 'Bearer fake-token',
+        },
+      });
+
+      expect(response.statusCode).toBe(403);
+      expect(response.json()).toEqual({
+        error: 'Forbidden: insufficient permissions',
+      });
+      expect(controller.exportMapImage).not.toHaveBeenCalled();
+    });
+
+    test('returns 400 if exportData is missing', async () => {
+      const response = await server.inject({
+        method: 'GET',
+        url: `/maps/${mapId}/image`,
+        headers: {
+          authorization: 'Bearer fake-token',
+        },
+      });
+
+      expect(response.statusCode).toBe(400);
+      expect(response.json()).toEqual({
+        error: 'Bad Request',
+      });
+      expect(controller.exportMapImage).not.toHaveBeenCalled();
     });
   });
 });

@@ -320,12 +320,6 @@ export const exportMapImageSchema: FastifySchema = {
       exportData: {
         type: 'string',
         description: 'A URL-encoded JSON string with export parameters.',
-        example: JSON.stringify({
-          format: 'png',
-          width: 1024,
-          height: 768,
-          legend: true,
-        }),
       },
     },
   },

@@ -293,7 +293,7 @@ export const getMapByName = async (
 const mimeTypes: { [key: string]: string } = {
   png: 'image/png',
   jpeg: 'image/jpeg',
-  svg: 'image/svg',
+  svg: 'image/svg+xml',
   gif: 'image/gif',
 };
 

@@ -4502,11 +4502,88 @@ paths:
               - error
   /api/maps/{mapId}/image:
     get:
+      summary: Export a map as an image
+      description: >-
+        Renders a map based on its ID and returns it as a downloadable image
+        file (PNG, JPEG, etc.).
+      tags:
+        - Maps
       parameters:
         - type: string
+          description: A URL-encoded JSON string with export parameters.
+          example: '{"format":"png","width":1024,"height":768,"legend":true}'
+          required: true
+          in: query
+          name: exportData
+        - type: string
+          format: uuid
+          description: ID of the map to export.
           required: true
           in: path
           name: mapId
       responses:
         '200':
+          description: The rendered map image file.
+          schema:
+            description: The rendered map image file.
+            content:
+              image/png:
+                schema:
+                  type: string
+                  format: binary
+              image/jpeg:
+                schema:
+                  type: string
+                  format: binary
+              image/svg+xml:
+                schema:
+                  type: string
+                  format: binary
+              image/gif:
+                schema:
+                  type: string
+                  format: binary
+        '400':
           description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+        '403':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+        '404':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+        '500':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error

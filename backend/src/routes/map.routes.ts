@@ -2,6 +2,7 @@ import { FastifyInstance } from 'fastify';
 import {
   createMapSchema,
   deleteMapSchema,
+  exportMapImageSchema,
   getMapByIdSchema,
   getMapByNameSchema,
   listMapSchema,
@@ -80,5 +81,12 @@ export async function mapRoutes(server: FastifyInstance) {
     getMapByName
   );
 
-  server.get<ExportRoute>('/maps/:mapId/image', exportMapImage);
+  server.get<ExportRoute>(
+    '/maps/:mapId/image',
+    {
+      preHandler: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
+      schema: exportMapImageSchema,
+    },
+    exportMapImage
+  );
 }

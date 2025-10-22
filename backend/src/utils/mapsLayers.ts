@@ -6,7 +6,7 @@ export type MappedLayerData = {
   beforeId?: string;
 };
 
-export const LAYER_TYPES = ['fill', 'line', 'circle', 'symbol']; // 'raster', 'background'];
+export const LAYER_TYPES = ['fill', 'line', 'circle', 'symbol'];
 export const LAYER_TYPES_WITH_TEXT_FIELD = ['symbol'];
 
 const DEFAULT_OPACITY = 1;
@@ -186,7 +186,7 @@ export const mapCircleLayerProps = (layer: MapLayersPlots): MappedLayerData => {
     ['linear'],
     ['zoom'],
     0,
-    1, // Radio más pequeño para niveles de zoom < 3
+    1,
     3,
     Number.isNaN(parseFloat(configuration.radius))
       ? DEFAULT_CIRCLE_RADIUS
@@ -260,7 +260,6 @@ export const mapLayerConfigToLayerProps = (
     return mapper(layer);
   }
 
-  // Handle unsupported or unknown layer types
   return {
     layer: {
       id: configuration.key,

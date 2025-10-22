@@ -33,7 +33,7 @@ function getLayers(layers: MapLayersPlots[]) {
   }));
 }
 
-function createLegendSvg(
+export function createLegend(
   items: { label: string; color: string }[],
   maxWidth: number,
   maxHeight: number
@@ -256,7 +256,7 @@ function handleHttpRequest(
   response.on('end', () => handleResponseEnd(chunks, callback));
 }
 
-function customMapRequest(
+export function customMapRequest(
   requestParams: { url: string; kind: ResourceKind },
   callback: RequestCallback
 ) {
@@ -281,16 +281,15 @@ export async function exportMapAsImage(
   cookieHeader: string,
   exportData: ExportParams
 ): Promise<Buffer> {
-  // eslint-disable-next-line no-async-promise-executor
-  return new Promise(async (resolve, reject) => {
-    const options = {
-      request: customMapRequest,
-      ratio: 1.0,
-    };
-    const { format, width, height, legend } = exportData;
+  const options = {
+    request: customMapRequest,
+    ratio: 1.0,
+  };
+  const { format, width, height, legend } = exportData;
 
-    const map = new mbgl.Map(options);
+  const map = new mbgl.Map(options);
 
+  try {
     const mapData = await getMapByIdService(mapId, userId);
 
     if (!mapData) {
@@ -314,26 +313,23 @@ export async function exportMapAsImage(
     const sortedLayers = sortLayers(mapData?.layers);
 
     map.load(dataStyle);
-    const addLayersSequentially = async () => {
-      // eslint-disable-next-line no-restricted-syntax
-      for (const layer of sortedLayers) {
-        // eslint-disable-next-line no-await-in-loop
-        const dataSource = await getData(
-          layer.id,
-          cookieHeader,
-          DataLayerDataType.GEO
-        );
+    // eslint-disable-next-line no-restricted-syntax
+    for (const layer of sortedLayers) {
+      // eslint-disable-next-line no-await-in-loop
+      const dataSource = await getData(
+        layer.id,
+        cookieHeader,
+        DataLayerDataType.GEO
+      );
 
-        const config = mapLayerConfigToLayerProps(layer);
+      const config = mapLayerConfigToLayerProps(layer);
 
-        map.addSource(layer.id, {
-          type: 'geojson',
-          data: dataSource,
-        });
-        map.addLayer(config.layer);
-      }
-    };
-    addLayersSequentially();
+      map.addSource(layer.id, {
+        type: 'geojson',
+        data: dataSource,
+      });
+      map.addLayer(config.layer);
+    }
 
     const renderOptions = {
       width,
@@ -345,68 +341,61 @@ export async function exportMapAsImage(
       ],
     };
 
-    map.render(renderOptions, async (err, buffer) => {
-      map.release();
-      if (err) {
-        reject(err);
-        return;
-      }
-      try {
-        let imageProcessor = sharp(buffer, {
-          raw: {
-            width: renderOptions.width,
-            height: renderOptions.height,
-            channels: 4,
-          },
-        });
-
-        if (legend) {
-          const imageLegend = createLegendSvg(layers, width, height);
-          const legendBuffer = await sharp(Buffer.from(imageLegend))
-            .png()
-            .toBuffer();
-          imageProcessor = imageProcessor.composite([
-            {
-              input: legendBuffer,
-              gravity: 'southeast',
-            },
-          ]);
+    const buffer = await new Promise<Buffer>((resolve, reject) => {
+      map.render(renderOptions, (err, buf) => {
+        if (err) {
+          return reject(err);
         }
-
-        let finalBuffer: Buffer;
-
-        switch (format.toLowerCase()) {
-          case 'png':
-            finalBuffer = await imageProcessor.png().toBuffer();
-            break;
-          case 'jpeg':
-            finalBuffer = await imageProcessor.jpeg({ quality: 90 }).toBuffer();
-            break;
-          case 'gif':
-            finalBuffer = await imageProcessor.gif().toBuffer();
-            break;
-          case 'svg': {
-            const pngBuffer = await imageProcessor.png().toBuffer();
-            const svgString = createSvgWrapper(
-              pngBuffer,
-              renderOptions.width,
-              renderOptions.height
-            );
-            finalBuffer = Buffer.from(svgString, 'utf-8');
-            break;
-          }
-          default:
-            reject(new Error(`Unsupported export format: ${format}`));
-            return;
+        if (buf) {
+          const nodeBuffer = Buffer.from(buf.buffer);
+          return resolve(nodeBuffer);
         }
-        resolve(finalBuffer);
-      } catch (error) {
-        if (error instanceof Error) {
-          reject(error);
-        } else {
-          reject(new Error(String(error)));
-        }
-      }
+        return reject(new Error('Render resulted in an empty buffer.'));
+      });
     });
-  });
+
+    let imageProcessor = sharp(buffer, {
+      raw: { width, height, channels: 4 },
+    });
+
+    if (legend) {
+      const imageLegend = createLegend(layers, width, height);
+      const legendBuffer = await sharp(Buffer.from(imageLegend))
+        .png()
+        .toBuffer();
+      imageProcessor = imageProcessor.composite([
+        { input: legendBuffer, gravity: 'southeast' },
+      ]);
+    }
+
+    let finalBuffer: Buffer;
+
+    switch (format.toLowerCase()) {
+      case 'png':
+        finalBuffer = await imageProcessor.png().toBuffer();
+        break;
+      case 'jpeg':
+        finalBuffer = await imageProcessor.jpeg({ quality: 90 }).toBuffer();
+        break;
+      case 'gif':
+        finalBuffer = await imageProcessor.gif().toBuffer();
+        break;
+      case 'svg': {
+        const pngBuffer = await imageProcessor.png().toBuffer();
+        const svgString = createSvgWrapper(
+          pngBuffer,
+          renderOptions.width,
+          renderOptions.height
+        );
+        finalBuffer = Buffer.from(svgString, 'utf-8');
+        break;
+      }
+      default:
+        finalBuffer = await imageProcessor.png().toBuffer();
+        break;
+    }
+    return finalBuffer;
+  } finally {
+    map.release();
+  }
 }

@@ -319,27 +319,27 @@ export const exportMapImage = async (
     if (req.query.exportData) {
       try {
         exportData = JSON.parse(req.query.exportData);
-        const imageBuffer = await exportMapAsImage(
-          mapId,
-          userInfo.sub,
-          cookieHeader,
-          exportData
-        );
-        const format = exportData.format.toLowerCase();
-        const contentType = mimeTypes[format] || 'application/octet-stream';
-        res.header('Content-Type', contentType);
-
-        res.header(
-          'Content-Disposition',
-          `attachment; filename="map-export.${format}"`
-        );
-        return res.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send(imageBuffer);
       } catch {
         return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
           error: 'Error exporting maps',
           details: 'Invalid exportData query format',
         });
       }
+      const imageBuffer = await exportMapAsImage(
+        mapId,
+        userInfo.sub,
+        cookieHeader,
+        exportData
+      );
+      const format = exportData.format.toLowerCase();
+      const contentType = mimeTypes[format] || 'application/octet-stream';
+      res.header('Content-Type', contentType);
+
+      res.header(
+        'Content-Disposition',
+        `attachment; filename="map-export.${format}"`
+      );
+      return res.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send(imageBuffer);
     }
 
     return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
@@ -351,7 +351,7 @@ export const exportMapImage = async (
       error instanceof Error ? error.message : 'Unknown error';
 
     if (errorMessage.includes('not found')) {
-      res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+      return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
         error: 'Error exporting map',
         details: errorMessage,
       });

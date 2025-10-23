@@ -1,0 +1,37 @@
+import {Locator, Page} from "@playwright/test";
+import {CommonPage} from "./common.page";
+import {extractNumbers} from "../../support/commonFunctions";
+
+
+export class ExportPage extends CommonPage {
+    readonly form: Locator;
+
+
+    constructor(page: Page) {
+        super(page);
+        this.form = page.locator('#map-export-form');
+    }
+
+    async setExportDetails(data: any) {
+        if (data.resolution) {
+            await this.page.getByRole('group', {name: 'Resolution'}).getByRole('radio', {name: data.resolution}).check();
+        }
+        if (data.ratio) {
+            if (data.ratio.startsWith('Free')) {
+                await this.page.getByRole('group', {name: 'Ratio'}).getByRole('radio', {name: 'Free'}).check();
+                const numbers = extractNumbers(data.ratio)
+                if (numbers.length > 0) {
+                    await this.page.getByRole('spinbutton', {name: 'Height'}).fill(String(numbers[0]));
+                    if (numbers.length === 2) await this.page.getByRole('spinbutton', {name: 'Width'}).fill(String(numbers[1]));
+                }
+            } else {
+                await this.page.getByRole('group', {name: 'Ratio'}).getByRole('radio', {name: data.ratio}).check();
+            }
+        }
+        if (data.legend !== undefined) {
+            if (data.legend === 'no' || String(data.legend) === 'false') await this.page.getByRole('checkbox', {name: 'Add legend on map'}).uncheck();
+            if (data.legend === 'yes' || String(data.legend) === 'true') await this.page.getByRole('checkbox', {name: 'Add legend on map'}).check();
+        }
+    }
+
+}

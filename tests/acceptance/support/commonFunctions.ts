@@ -170,3 +170,7 @@ export async function compareImages(image1: any, image2: any, isSame?: boolean, 
         fs.writeFileSync(diffFilename, diffBuffer);
     }
 }
+export function extractNumbers(str: string): number[] {
+    const matches = str.match(/\d+\.?\d*/g);
+    return matches ? matches.map(Number) : [];
+}

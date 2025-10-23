@@ -200,4 +200,9 @@ export class CommonPage {
             await expect(this.page.getByRole("menuitem", {name})).not.toBeVisible()
         }
     }
+
+    async selectRadioButton(name: string) {
+        await this.page.getByRole("radio", {name})
+            .click();
+    }
 }

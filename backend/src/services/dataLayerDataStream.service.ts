@@ -11,6 +11,7 @@ import {
   DataLayerWithAssociations,
   getCsrfHandshake,
 } from './dataLayerData.service.js';
+import { sharedEventEmitter } from '../utils/notifications/sharedEventEmitter.js';
 
 export interface Streamer {
   write: (formattedData: string) => void;
@@ -69,19 +70,18 @@ export function sseFormat(data: any, event?: string, id?: string): string {
   return formattedData;
 }
 
-async function handleSingleEventSSE(
+async function fetchAndStreamData(
   streamer: Streamer,
   dataLayer: DataLayerWithAssociations,
-  cookieHeader?: string,
+  cookieHeader: string | undefined,
   dependencies: {
     getDataFromDB: IGetDataFromDB;
     getAPIAuthInfo: IGetAPIAuthInfo;
     getDataFromAPI: IGetDataFromAPI;
     getCsrfHandshake: ICsrfHandshake;
-  } = { getDataFromDB, getAPIAuthInfo, getDataFromAPI, getCsrfHandshake }
+  }
 ): Promise<void> {
   const allErrors: string[] = [];
-
   try {
     const { data, properties, errors } = await fetchDataLayerData(
       dataLayer.id,
@@ -101,12 +101,25 @@ async function handleSingleEventSSE(
   } catch (error: any) {
     allErrors.push(`An unexpected error occurred: ${error.message}`);
     streamer.write(sseFormat({ errors: allErrors }, 'error'));
-  } finally {
-    streamer.close();
   }
 }
 
-const SCHEDULED_SSE_INTERVAL_MS = 2 * 60 * 1000; // 2 minutes
+async function handleSingleEventSSE(
+  streamer: Streamer,
+  dataLayer: DataLayerWithAssociations,
+  cookieHeader?: string,
+  dependencies: {
+    getDataFromDB: IGetDataFromDB;
+    getAPIAuthInfo: IGetAPIAuthInfo;
+    getDataFromAPI: IGetDataFromAPI;
+    getCsrfHandshake: ICsrfHandshake;
+  } = { getDataFromDB, getAPIAuthInfo, getDataFromAPI, getCsrfHandshake }
+): Promise<void> {
+  await fetchAndStreamData(streamer, dataLayer, cookieHeader, dependencies);
+  streamer.close();
+}
+
+const SCHEDULED_SSE_INTERVAL_MS = 2 * 60 * 1000;
 
 async function handleScheduledSSE(
   streamer: Streamer,
@@ -122,29 +135,8 @@ async function handleScheduledSSE(
   let timeoutId: any;
 
   const executeFetchAndStream = async () => {
-    const allErrors: string[] = [];
-    try {
-      const { data, properties, errors } = await fetchDataLayerData(
-        dataLayer.id,
-        cookieHeader ?? '',
-        dependencies,
-        dataLayer.type === DataLayerType.BASE
-          ? DataLayerDataType.BASE
-          : DataLayerDataType.GEO
-      );
-      allErrors.push(...errors);
-
-      if (allErrors.length > 0) {
-        streamer.write(sseFormat({ errors: allErrors }, 'error'));
-      } else {
-        streamer.write(sseFormat({ data, properties }));
-      }
-    } catch (error: any) {
-      allErrors.push(`An unexpected error occurred: ${error.message}`);
-      streamer.write(sseFormat({ errors: allErrors }, 'error'));
-    } finally {
-      timeoutId = setTimeout(executeFetchAndStream, SCHEDULED_SSE_INTERVAL_MS);
-    }
+    await fetchAndStreamData(streamer, dataLayer, cookieHeader, dependencies);
+    timeoutId = setTimeout(executeFetchAndStream, SCHEDULED_SSE_INTERVAL_MS);
   };
 
   streamer.registerCleanup(() => {
@@ -158,21 +150,26 @@ async function handleRealTimeSSE(
   streamer: Streamer,
   dataLayer: DataLayerWithAssociations,
   cookieHeader?: string,
-  // eslint-disable-next-line no-unused-vars
   dependencies: {
+    getDataFromDB: IGetDataFromDB;
     getAPIAuthInfo: IGetAPIAuthInfo;
     getDataFromAPI: IGetDataFromAPI;
     getCsrfHandshake: ICsrfHandshake;
-  } = { getAPIAuthInfo, getDataFromAPI, getCsrfHandshake }
+  } = { getDataFromDB, getAPIAuthInfo, getDataFromAPI, getCsrfHandshake }
 ): Promise<void> {
-  streamer.write(
-    sseFormat({ errors: ['Real-Time SSE is not yet implemented.'] }, 'error')
-  );
-  streamer.close();
+  const eventHandler = async (payload: { dataLayerId?: string }) => {
+    if (payload?.dataLayerId === dataLayer.id) {
+      await fetchAndStreamData(streamer, dataLayer, cookieHeader, dependencies);
+    }
+  };
+
+  sharedEventEmitter.on('newNotification', eventHandler);
 
   streamer.registerCleanup(() => {
-    // Placeholder cleanup for Real-Time SSE executed.
+    sharedEventEmitter.off('newNotification', eventHandler);
   });
+
+  await fetchAndStreamData(streamer, dataLayer, cookieHeader, dependencies);
 }
 
 async function handleLongLivedSSE(

@@ -8,7 +8,6 @@ import {
 } from '../../../../src/utils/notifications/pgLockAndListen.js';
 import { ILogger } from '../../../../src/utils/notifications/createLogger.js';
 
-// Mock the pg Client
 vi.mock('pg', () => {
   const mockClient = {
     connect: vi.fn(),

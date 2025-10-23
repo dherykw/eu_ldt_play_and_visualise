@@ -9,6 +9,7 @@ import { ILogger } from '../../../../src/utils/notifications/createLogger.js';
 import {
   ILockProvider,
   INotificationListener,
+  NotificationCallback,
 } from '../../../../src/utils/notifications/pgLockAndListen.js';
 
 describe('startNotificationService', () => {
@@ -19,10 +20,7 @@ describe('startNotificationService', () => {
     dbConfig: any,
     logger: ILogger
   ) => ILockProvider;
-  let mockHandleNewNotificationEvent: (
-    payload: object,
-    logger: ILogger
-  ) => void;
+  let mockHandleNewNotificationEvent: NotificationCallback;
   let mockLeaderElectorImpl: typeof LeaderElector;
 
   const mockDbConfig = {

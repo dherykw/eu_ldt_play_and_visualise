@@ -6,6 +6,10 @@ import config from './config/index.js';
 import { registerPlugins } from './plugins/index.js';
 import { registerRoutes } from './routes/index.js';
 import { createErrorDetails } from './utils/error-handler.js';
+import {
+  notificationsDeps,
+  startNotificationService,
+} from './utils/notifications/startNotificationService.js';
 
 const server = fastify({
   logger: {
@@ -31,6 +35,8 @@ const server = fastify({
   try {
     await registerPlugins(server);
     await registerRoutes(server);
+
+    startNotificationService(notificationsDeps);
 
     if (!process.argv[3]) {
       config();

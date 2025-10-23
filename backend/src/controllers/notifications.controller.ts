@@ -23,9 +23,12 @@ export async function createNotification(
       .code(HTTP_CONSTANTS.HTTP_STATUS_OK)
       .send({ message: 'Notification received' });
   } catch (error) {
-    request.log.error(error, 'Error saving notification:');
+    request.log.error(
+      { message: (error as Error).message },
+      'Error saving notification:'
+    );
     return reply
-      .code(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR)
+      .code(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
       .send({ message: (error as Error).message });
   }
 }

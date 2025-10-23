@@ -220,9 +220,14 @@ function createSvgWrapper(
 
   const dataUri = `data:${mimeType};base64,${base64Image}`;
   const svgContent = `
-<svg width="${width}" height="${height}" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}">
-  <image xlink:href="${dataUri}" width="${width}" height="${height}" x="0" y="0" />
-</svg>
+    <svg
+      width="${width}"
+      height="${height}"
+      viewBox="0 0 ${width} ${height}"
+      xmlns="http://www.w3.org/2000/svg"
+      xmlns:xlink="http://www.w3.org/1999/xlink">
+      <image xlink:href="${dataUri}" width="${width}" height="${height}" x="0" y="0" />
+    </svg>
   `.trim();
 
   return svgContent;

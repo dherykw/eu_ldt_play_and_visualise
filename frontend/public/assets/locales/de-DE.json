@@ -327,7 +327,9 @@
       },
       "sections": {
         "plotInformation": "Grundlegende Informationen",
-        "configurationInformation": "Diagrammkonfiguration"
+        "configurationInformation": "Diagrammkonfiguration",
+        "details": "Details",
+        "plotChart": "Diagramm Vorschau"
       },
       "fields": {
         "name": "Name",
@@ -338,14 +340,31 @@
         "vertical": "Vertikal",
         "horizontal": "Horizontal",
         "interval": "Intervall",
-        "histogramStyle": "Histogrammstil"
-        
+        "histogramStyle": "Histogrammstil",
+        "histogramType": "Histogrammtyp",
+        "categories": "Kategorien",
+        "values": "Werte",
+        "minValue": "Min Wert",
+        "maxValue": "Max Wert",
+        "xAxis": "X Achse",
+        "yAxis": "Y Achse",
+        "xAxisTitle": "X Achsentitel",
+        "yAxisTitle": "Y Achsentitel"
+      },
+      "selectValues":{
+        "absoluteFrequency": "Absolute Häufigkeit",
+        "relativeFrequency": "Relative Häufigkeit"
       },
       "placeholders": {
         "name": "Geben Sie den Diagrammnamen ein",
         "associationType": "Wählen Sie den Assoziationstyp",
         "plotType": "Wählen Sie den Diagrammtyp",
-        "configuration": "Geben Sie die JSON-Konfiguration ein"
+        "configuration": "Geben Sie die JSON-Konfiguration ein",
+        "categories": "Wählen Sie Kategorien",
+        "values": "Wählen Sie Werte",
+        "minValue": "Geben Sie den Minimalwert ein",
+        "maxValue": "Geben Sie den Maximalwert ein",
+        "style": "Wählen Sie den Stil"
       },
       "associationTypes": {
         "ELEMENT": "Element",

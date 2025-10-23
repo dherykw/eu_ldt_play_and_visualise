@@ -327,7 +327,9 @@
       },
       "sections": {
         "plotInformation": "Información Básica",
-        "configurationInformation": "Configuración del Gráfico"
+        "configurationInformation": "Configuración del Gráfico",
+        "details": "Detalles",
+        "plotChart": "Vista Previa del Gráfico"
       },
       "fields": {
         "name": "Nombre",
@@ -338,13 +340,31 @@
         "vertical": "Vertical",
         "horizontal": "Horizontal",
         "interval": "Intervalo",
-        "histogramStyle": "Estilo de Histograma"
+        "histogramStyle": "Estilo de Histograma",
+        "histogramType": "Tipo de Histograma",
+        "categories": "Categorías",
+        "values": "Valores",
+        "minValue": "Valor Mínimo",
+        "maxValue": "Valor Máximo",
+        "xAxis": "Eje X",
+        "yAxis": "Eje Y",
+        "xAxisTitle": "Título del Eje X",
+        "yAxisTitle": "Título del Eje Y"
+      },
+      "selectValues":{
+        "absoluteFrequency": "Frecuencia Absoluta",
+        "relativeFrequency": "Frecuencia Relativa"
       },
       "placeholders": {
         "name": "Ingrese el nombre del gráfico",
         "associationType": "Seleccione el tipo de asociación",
         "plotType": "Seleccione el tipo de gráfico",
-        "configuration": "Ingrese la configuración JSON"
+        "configuration": "Ingrese la configuración JSON",
+        "categories": "Seleccione categorías",
+        "values": "Seleccione valores",
+        "minValue": "Ingrese el valor mínimo",
+        "maxValue": "Ingrese el valor máximo",
+        "style": "Seleccione el estilo"
       },
       "associationTypes": {
         "ELEMENT": "Elemento",

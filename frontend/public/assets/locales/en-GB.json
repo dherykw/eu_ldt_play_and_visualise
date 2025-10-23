@@ -327,7 +327,9 @@
       },
       "sections": {
         "plotInformation": "Basic Information",
-        "configurationInformation": "Plot Configuration"
+        "configurationInformation": "Plot Configuration",
+        "details": "Details",
+        "plotChart": "Plot Preview"
       },
       "fields": {
         "name": "Name",
@@ -338,13 +340,31 @@
         "vertical": "Vertical",
         "horizontal": "Horizontal",
         "interval": "Interval",
-        "histogramStyle": "Histogram Style"
+        "histogramStyle": "Histogram Style",
+        "histogramType": "Histogram Type",
+        "categories": "Categories",
+        "values": "Values",
+        "minValue": "Min Value",
+        "maxValue": "Max Value",
+        "xAxis": "X Axis",
+        "yAxis": "Y Axis",
+        "xAxisTitle": "X Axis Title",
+        "yAxisTitle": "Y Axis Title"
+      },
+      "selectValues":{
+        "absoluteFrequency": "Absolute Frequency",
+        "relativeFrequency": "Relative Frequency"
       },
       "placeholders": {
         "name": "Enter data layer name",
         "associationType": "Select association type",
         "plotType": "Select plot type",
-        "configuration": "Enter JSON configuration"
+        "configuration": "Enter JSON configuration",
+        "categories": "Select categories",
+        "values": "Select values",
+        "minValue": "Enter minimum value",
+        "maxValue": "Enter maximum value",
+        "style": "Select style"
       },
       "associationTypes": {
         "ELEMENT": "Element",

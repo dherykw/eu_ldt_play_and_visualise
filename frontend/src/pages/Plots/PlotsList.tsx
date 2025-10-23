@@ -16,8 +16,6 @@ interface PlotsListProps {
 function PlotsList({ data, onEdit, onRemove, checkboxSelection }: PlotsListProps) {
   const { t } = useTranslation();
 
-  console.log('PlotsList render with data:', data);
-
   const getActions = useCallback(
     (record: PlotsModel) => {
       const editAction = () => onEdit(record);

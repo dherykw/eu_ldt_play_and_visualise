@@ -1,8 +1,8 @@
 import { Box } from '@mui/material';
 import { Control } from 'react-hook-form';
-import PVSelect from '../../../components/Forms/PVSelect';
-import PVTextField from '../../../components/Forms/PVTextField';
-import { PlotsFormData } from '../../../models/plots.model';
+import PVSelect from '../../../../components/Forms/PVSelect';
+import PVTextField from '../../../../components/Forms/PVTextField';
+import { PlotsFormData } from '../../../../models/plots.model';
 
 interface Props {
   readonly control: Control<PlotsFormData>;
@@ -18,16 +18,65 @@ export default function HistogramForm({ control, t, properties }: Props) {
       <Box sx={{ display: 'flex', gap: 2 }}>
         <Box width="50%">
           <PVSelect
+            name="configuration.frequencyType"
+            control={control}
+            label={t(`${TRANSLATION_PREFIX}.fields.histogramType`)}
+            options={[
+              {
+                label: t(`${TRANSLATION_PREFIX}.selectValues.absoluteFrequency`),
+                value: 'ABSOLUTE',
+              },
+              {
+                label: t(`${TRANSLATION_PREFIX}.selectValues.relativeFrequency`),
+                value: 'RELATIVE',
+              },
+            ]}
+            defaultValue="ABSOLUTE"
+            rules={{ required: t('common.required_field') }}
+            textFieldProps={{
+              fullWidth: true,
+              InputProps: { className: 'input-style' },
+              placeholder: 'Select frequency type',
+            }}
+          />
+        </Box>
+        <Box width="50%">
+          <PVSelect
+            name="configuration.histogramStyle"
+            control={control}
+            label={t(`${TRANSLATION_PREFIX}.fields.histogramStyle`)}
+            options={[
+              {
+                label: t(`${TRANSLATION_PREFIX}.fields.vertical`),
+                value: 'VERTICAL',
+              },
+              {
+                label: t(`${TRANSLATION_PREFIX}.fields.horizontal`),
+                value: 'HORIZONTAL',
+              },
+            ]}
+            defaultValue="VERTICAL"
+            rules={{ required: t('common.required_field') }}
+            textFieldProps={{
+              fullWidth: true,
+              InputProps: { className: 'input-style' },
+              placeholder: t(`${TRANSLATION_PREFIX}.placeholders.style`),
+            }}
+          />
+        </Box>
+      </Box>
+      <Box sx={{ display: 'flex', gap: 2 }}>
+        <Box width="50%">
+          <PVSelect
             name="configuration.values"
             control={control}
-            // label={t(`${TRANSLATION_PREFIX}.fields.plotType`)}
-            label="Values"
+            label={t(`${TRANSLATION_PREFIX}.fields.values`)}
             options={properties.map((prop) => ({ label: prop, value: prop }))}
             rules={{ required: t('common.required_field') }}
             textFieldProps={{
               fullWidth: true,
               InputProps: { className: 'input-style' },
-              // placeholder: t(`${TRANSLATION_PREFIX}.placeholders.plotType`),
+              placeholder: t(`${TRANSLATION_PREFIX}.placeholders.values`),
             }}
           />
         </Box>
@@ -37,17 +86,6 @@ export default function HistogramForm({ control, t, properties }: Props) {
             control={control}
             label={t(`${TRANSLATION_PREFIX}.fields.interval`)}
             type="number"
-            // rules={{
-            //   required: t('common.required_field'),
-            //   validate: async (value) => {
-            //     try {
-            //       const isUnique = await validator(value);
-            //       return isUnique || t(`${TRANSLATION_PREFIX}.errors.nameExists`);
-            //     } catch (error) {
-            //       return t('common.apiError');
-            //     }
-            //   },
-            // }}
             muiProps={{
               InputProps: { className: 'input-style' },
             }}
@@ -59,8 +97,7 @@ export default function HistogramForm({ control, t, properties }: Props) {
           <PVTextField
             name="configuration.minValue"
             control={control}
-            // label={t(`${TRANSLATION_PREFIX}.fields.minValue`)}
-            label="Min Value"
+            label={t(`${TRANSLATION_PREFIX}.fields.minValue`)}
             type="number"
             // rules={{
             //   required: t('common.required_field'),
@@ -82,8 +119,7 @@ export default function HistogramForm({ control, t, properties }: Props) {
           <PVTextField
             name="configuration.maxValue"
             control={control}
-            // label={t(`${TRANSLATION_PREFIX}.fields.minValue`)}
-            label="Max Value"
+            label={t(`${TRANSLATION_PREFIX}.fields.maxValue`)}
             type="number"
             // rules={{
             //   required: t('common.required_field'),
@@ -101,29 +137,6 @@ export default function HistogramForm({ control, t, properties }: Props) {
             }}
           />
         </Box>
-      </Box>
-      <Box width="50%">
-        <PVSelect
-          name="configuration.histogramStyle"
-          control={control}
-          label={t(`${TRANSLATION_PREFIX}.fields.histogramStyle`)}
-          options={[
-            {
-              label: t(`${TRANSLATION_PREFIX}.fields.vertical`),
-              value: 'VERTICAL',
-            },
-            {
-              label: t(`${TRANSLATION_PREFIX}.fields.horizontal`),
-              value: 'HORIZONTAL',
-            },
-          ]}
-          rules={{ required: t('common.required_field') }}
-          textFieldProps={{
-            fullWidth: true,
-            InputProps: { className: 'input-style' },
-            placeholder: t(`${TRANSLATION_PREFIX}.placeholders.barStyle`),
-          }}
-        />
       </Box>
     </Box>
   );

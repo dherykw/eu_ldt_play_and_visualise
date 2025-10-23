@@ -1,5 +1,5 @@
-import { IApiService, CustomError } from '../services/api';
-import { MapSource, MapError } from '../components/Maps/maps.interfaces';
+import { MapError, MapSource } from '../components/Maps/maps.interfaces';
+import { CustomError, IApiService } from '../services/api';
 
 function handleApiResponseErrors(sourceId: string, errors: string[]): MapError[] {
   return errors.map((errMsg) => {
@@ -79,6 +79,32 @@ async function fetchMissingSources(
   });
 
   return { fetchedSources, errors };
+}
+
+export async function fetchLayersData(
+  apiService: IApiService,
+  dataLayerId: string,
+): Promise<{
+    data: GeoJSON.GeoJSON | null;
+    properties: string[];
+    errors: string[];
+  }> {
+  try {
+    const response = await apiService.request<{
+      data: GeoJSON.GeoJSON | null;
+      properties: string[];
+      errors?: string[];
+    }>(`dataLayers/${dataLayerId}/updateLayer?type=plot`, 'GET');
+
+    const { data, properties, errors = [] } = response;
+    return { data, properties, errors };
+  } catch (error: unknown) {
+    return {
+      data: null,
+      properties: [],
+      errors: error instanceof Error ? [error.message] : ['Unknown error'],
+    };
+  }
 }
 
 export default fetchMissingSources;

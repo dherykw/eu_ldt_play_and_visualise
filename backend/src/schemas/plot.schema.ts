@@ -40,7 +40,7 @@ export const plotItemSchema = {
     },
     configuration: {
       type: 'object',
-      additionalProperties: { type: 'string' },
+      additionalProperties: true,
       description: 'Configuration settings for the plot',
     },
   },
@@ -87,9 +87,7 @@ export const createPlotSchema: FastifySchema = {
       },
       configuration: {
         type: 'object',
-        additionalProperties: {
-          type: 'string',
-        },
+        additionalProperties: true,
         description: 'Configuration settings for the plot',
       },
     },
@@ -240,7 +238,7 @@ export const updatePlotSchema: FastifySchema = {
       },
       configuration: {
         type: 'object',
-        additionalProperties: { type: 'string' },
+        additionalProperties: true,
       },
     },
     required: ['name', 'associationType', 'plotType', 'configuration'],

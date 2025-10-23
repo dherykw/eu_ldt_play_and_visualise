@@ -2,6 +2,7 @@ import { Box } from '@mui/material';
 import { Control } from 'react-hook-form';
 import PVSelect from '../../../../components/Forms/PVSelect';
 import { PlotsFormData } from '../../../../models/plots.model';
+import formatString from '../../../../utils/formatString';
 
 interface Props {
   readonly control: Control<PlotsFormData>;
@@ -20,7 +21,7 @@ export default function ScatterDiagramForm({ control, t, properties }: Props) {
             name="configuration.xAxis"
             control={control}
             label={t(`${TRANSLATION_PREFIX}.fields.xAxis`)}
-            options={properties.map((prop) => ({ label: prop, value: prop }))}
+            options={properties.map((prop) => ({ label: formatString(prop), value: prop }))}
             rules={{ required: t('common.required_field') }}
             textFieldProps={{
               fullWidth: true,
@@ -34,7 +35,7 @@ export default function ScatterDiagramForm({ control, t, properties }: Props) {
             name="configuration.yAxis"
             control={control}
             label={t(`${TRANSLATION_PREFIX}.fields.yAxis`)}
-            options={properties.map((prop) => ({ label: prop, value: prop }))}
+            options={properties.map((prop) => ({ label: formatString(prop), value: prop }))}
             rules={{ required: t('common.required_field') }}
             textFieldProps={{
               fullWidth: true,

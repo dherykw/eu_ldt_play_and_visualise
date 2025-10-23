@@ -2,6 +2,7 @@ import { Box } from '@mui/material';
 import { Control } from 'react-hook-form';
 import PVSelect from '../../../../components/Forms/PVSelect';
 import { PlotsFormData } from '../../../../models/plots.model';
+import formatString from '../../../../utils/formatString';
 
 interface Props {
   readonly control: Control<PlotsFormData>;
@@ -20,7 +21,7 @@ export default function PieDiagramForm({ control, t, properties }: Props) {
             name="configuration.categories"
             control={control}
             label={t(`${TRANSLATION_PREFIX}.fields.categories`)}
-            options={properties.map((prop) => ({ label: prop, value: prop }))}
+            options={properties.map((prop) => ({ label: formatString(prop), value: prop }))}
             rules={{ required: t('common.required_field') }}
             textFieldProps={{
               fullWidth: true,
@@ -34,7 +35,7 @@ export default function PieDiagramForm({ control, t, properties }: Props) {
             name="configuration.values"
             control={control}
             label={t(`${TRANSLATION_PREFIX}.fields.values`)}
-            options={properties.map((prop) => ({ label: prop, value: prop }))}
+            options={properties.map((prop) => ({ label: formatString(prop), value: prop }))}
             rules={{ required: t('common.required_field') }}
             textFieldProps={{
               fullWidth: true,

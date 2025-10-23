@@ -3,6 +3,7 @@ import { Control } from 'react-hook-form';
 import PVSelect from '../../../../components/Forms/PVSelect';
 import PVTextField from '../../../../components/Forms/PVTextField';
 import { PlotsFormData } from '../../../../models/plots.model';
+import formatString from '../../../../utils/formatString';
 
 interface Props {
   readonly control: Control<PlotsFormData>;
@@ -71,7 +72,7 @@ export default function HistogramForm({ control, t, properties }: Props) {
             name="configuration.values"
             control={control}
             label={t(`${TRANSLATION_PREFIX}.fields.values`)}
-            options={properties.map((prop) => ({ label: prop, value: prop }))}
+            options={properties.map((prop) => ({ label: formatString(prop), value: prop }))}
             rules={{ required: t('common.required_field') }}
             textFieldProps={{
               fullWidth: true,
@@ -99,17 +100,6 @@ export default function HistogramForm({ control, t, properties }: Props) {
             control={control}
             label={t(`${TRANSLATION_PREFIX}.fields.minValue`)}
             type="number"
-            // rules={{
-            //   required: t('common.required_field'),
-            //   validate: async (value) => {
-            //     try {
-            //       const isUnique = await validator(value);
-            //       return isUnique || t(`${TRANSLATION_PREFIX}.errors.nameExists`);
-            //     } catch (error) {
-            //       return t('common.apiError');
-            //     }
-            //   },
-            // }}
             muiProps={{
               InputProps: { className: 'input-style' },
             }}
@@ -121,17 +111,6 @@ export default function HistogramForm({ control, t, properties }: Props) {
             control={control}
             label={t(`${TRANSLATION_PREFIX}.fields.maxValue`)}
             type="number"
-            // rules={{
-            //   required: t('common.required_field'),
-            //   validate: async (value) => {
-            //     try {
-            //       const isUnique = await validator(value);
-            //       return isUnique || t(`${TRANSLATION_PREFIX}.errors.nameExists`);
-            //     } catch (error) {
-            //       return t('common.apiError');
-            //     }
-            //   },
-            // }}
             muiProps={{
               InputProps: { className: 'input-style' },
             }}

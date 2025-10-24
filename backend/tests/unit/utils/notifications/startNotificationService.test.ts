@@ -28,7 +28,7 @@ describe('startNotificationService', () => {
     user: 'test_user',
     host: 'test_host',
     database: 'test_db',
-    password: 'test_password',
+    password: `test_password_${Date.now()}`,
     port: 5432,
   };
 

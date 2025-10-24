@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import PVRadioGroup, { RadioOption } from '../../../components/Forms/PVRadioGroup';
 import PVTextField from '../../../components/Forms/PVTextField';
 import PVCheckBox from '../../../components/Forms/PVCheckBox';
-import { IMAGE_TYPE, RATIO_TYPE, RESOLUTION_TYPE } from './MapsExportConst';
+import { IMAGE_TYPE, RATIO_TYPE, RESOLUTION_TYPE } from '../../../utils/mapsExportConst';
 
 export type ImageFormat = (typeof IMAGE_TYPE)[keyof typeof IMAGE_TYPE];
 export type Ratio = (typeof RATIO_TYPE)[keyof typeof RATIO_TYPE];

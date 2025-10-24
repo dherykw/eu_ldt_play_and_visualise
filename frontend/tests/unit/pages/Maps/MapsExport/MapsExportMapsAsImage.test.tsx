@@ -4,11 +4,7 @@ import { useForm } from 'react-hook-form';
 import MapsExportMapAsImage, {
   MapsExportFormData,
 } from '../../../../../src/pages/Maps/MapsExport/MapsExportMapAsImage';
-import {
-  IMAGE_TYPE,
-  RATIO_TYPE,
-  RESOLUTION_TYPE,
-} from '../../../../../src/pages/Maps/MapsExport/MapsExportConst';
+import { IMAGE_TYPE, RATIO_TYPE, RESOLUTION_TYPE } from '../../../../../src/utils/mapsExportConst';
 
 jest.mock('react-i18next', () => ({
   useTranslation: () => ({

@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Box, Button, Typography, useTheme } from '@mui/material';
 import { useTranslation } from 'react-i18next';
-import { IMAGE_TYPE, RATIO_TYPE, RESOLUTION_TYPE } from './MapsExportConst';
+import { IMAGE_TYPE, RATIO_TYPE, RESOLUTION_TYPE } from '../../../utils/mapsExportConst';
 import MapsExportMapAsImage, { MapsExportFormData } from './MapsExportMapAsImage';
 
 export interface MapsExportProps {

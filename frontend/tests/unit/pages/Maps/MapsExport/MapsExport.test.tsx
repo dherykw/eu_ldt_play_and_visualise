@@ -1,11 +1,7 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import MapsExport from '../../../../../src/pages/Maps/MapsExport/MapsExport';
-import {
-  IMAGE_TYPE,
-  RATIO_TYPE,
-  RESOLUTION_TYPE,
-} from '../../../../../src/pages/Maps/MapsExport/MapsExportConst';
+import { IMAGE_TYPE, RATIO_TYPE, RESOLUTION_TYPE } from '../../../../../src/utils/mapsExportConst';
 
 jest.mock('react-i18next', () => ({
   useTranslation: () => ({

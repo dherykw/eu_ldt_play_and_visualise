@@ -60,6 +60,7 @@ function PVRadioGroup<TF extends FieldValues, TN extends Path<TF> = Path<TF>>({
 }: Props<TF, TN>): React.ReactElement {
   const { row, size, color, disabled, sx } = muiProps ?? {};
 
+  const labelId = `${name}-label`;
   return (
     <Controller
       name={name}
@@ -68,8 +69,11 @@ function PVRadioGroup<TF extends FieldValues, TN extends Path<TF> = Path<TF>>({
       defaultValue={defVal}
       render={({ field, fieldState }) => (
         <FormControl component="fieldset" sx={sx} error={!!fieldState.error} disabled={disabled}>
-          <FormLabel component="legend">{label}</FormLabel>
+          <FormLabel component="legend" id={labelId}>
+            {label}
+          </FormLabel>
           <RadioGroup
+            aria-labelledby={labelId}
             name={field.name}
             value={field.value ?? ''}
             onBlur={field.onBlur}

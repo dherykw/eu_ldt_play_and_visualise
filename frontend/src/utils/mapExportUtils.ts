@@ -1,4 +1,4 @@
-import { RATIO_TYPE, RESOLUTION_TYPE } from '../pages/Maps/MapsExport/mapsExportConst';
+import { RATIO_TYPE, RESOLUTION_TYPE } from '../pages/Maps/MapsExport/MapsExportConst';
 import { Ratio, Resolution } from '../pages/Maps/MapsExport/MapsExportMapAsImage';
 
 export interface Dimensions {

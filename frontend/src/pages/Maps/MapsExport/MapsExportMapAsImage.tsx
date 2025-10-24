@@ -2,10 +2,10 @@ import React, { useMemo } from 'react';
 import { Box } from '@mui/material';
 import { Control, UseFormGetValues, UseFormSetValue, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { IMAGE_TYPE, RATIO_TYPE, RESOLUTION_TYPE } from './mapsExportConst';
 import PVRadioGroup, { RadioOption } from '../../../components/Forms/PVRadioGroup';
 import PVTextField from '../../../components/Forms/PVTextField';
 import PVCheckBox from '../../../components/Forms/PVCheckBox';
+import { IMAGE_TYPE, RATIO_TYPE, RESOLUTION_TYPE } from './MapsExportConst';
 
 export type ImageFormat = (typeof IMAGE_TYPE)[keyof typeof IMAGE_TYPE];
 export type Ratio = (typeof RATIO_TYPE)[keyof typeof RATIO_TYPE];

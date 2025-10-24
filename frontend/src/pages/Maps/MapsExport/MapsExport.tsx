@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Box, Button, Typography } from '@mui/material';
 import { useTranslation } from 'react-i18next';
-import { IMAGE_TYPE, RATIO_TYPE, RESOLUTION_TYPE } from './mapsExportConst';
+import { IMAGE_TYPE, RATIO_TYPE, RESOLUTION_TYPE } from './MapsExportConst';
 import MapsExportMapAsImage, { MapsExportFormData } from './MapsExportMapAsImage';
 
 export interface MapsExportProps {
@@ -22,7 +22,7 @@ function MapsExport({ onSubmit }: MapsExportProps): React.ReactElement {
   });
 
   return (
-    <form id="map-export-form" onSubmit={handleSubmit(onSubmit)}>
+    <form id="map-export-form" data-testid="map-export-form" onSubmit={handleSubmit(onSubmit)}>
       <Box
         sx={{
           display: 'flex',

@@ -1,14 +1,25 @@
 import '@testing-library/jest-dom';
 import { fireEvent, render, screen } from '@testing-library/react';
 import SessionExpiredDialog from '../../../src/components/SessionExpiredDialog';
-import * as authService from '../../../src/services/auth.service';
 import { AppConfigProvider, useAppConfigContext } from '../../../src/context/AppConfigContext';
+import * as authService from '../../../src/services/auth.service';
 
 jest.mock('../../../src/config/config.const', () => 'http://localhost:3000');
 jest.mock('../../../src/context/AppConfigContext', () => ({
   __esModule: true,
   AppConfigProvider: ({ children }: { children: React.ReactNode }) => children,
   useAppConfigContext: jest.fn(),
+}));
+jest.mock('react-i18next', () => ({
+  useTranslation: () => ({
+    t: (key: string) => {
+      const translations: Record<string, string> = {
+        'dialog.sessionExpired.title': 'Your session has expired due to inactivity.',
+        'dialog.sessionExpired.body': 'Please login again to continue using the app.',
+      };
+      return translations[key] || key;
+    },
+  }),
 }));
 
 const MOCK_API_BASE_URL = 'http://localhost:3000/api';

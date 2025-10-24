@@ -38,7 +38,7 @@ describe('PVSelect Component', () => {
 
   it('returns the entire selected option object to the form', async () => {
     const user = userEvent.setup();
-    const name = 'testObjectReturn'; // Use a different name to avoid conflict
+    const name = 'testObjectReturn';
     let getValuesRef: ((name: string) => unknown) | undefined;
 
     render(
@@ -65,5 +65,27 @@ describe('PVSelect Component', () => {
     await user.click(optionElement);
 
     expect(getValuesRef?.(name)).toEqual('option1');
+  });
+
+  it('displays "common.noOptions" when options array is empty', async () => {
+    const user = userEvent.setup();
+    const labelText = 'Test Label Empty Options';
+    render(
+      <TestWrapper>
+        {({ control }) => (
+          <PVSelect
+            name="emptyOptions"
+            control={control as Control<FieldValues>}
+            label={labelText}
+            options={[]}
+          />
+        )}
+      </TestWrapper>,
+    );
+
+    const input = screen.getByRole('combobox', { name: labelText });
+    await user.click(input);
+
+    expect(screen.getByText('common.noOptions')).toBeInTheDocument();
   });
 });

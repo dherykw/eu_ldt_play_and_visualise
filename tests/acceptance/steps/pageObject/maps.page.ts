@@ -23,6 +23,7 @@ export class MapsPage extends CommonPage {
     readonly mapCompareLocator: Locator
     readonly layerButtonLocator: Locator
     readonly mapButtonLocator: Locator
+    readonly interactiveSwitchLocator:Locator
 
     constructor(page: Page) {
         super(page);
@@ -44,6 +45,7 @@ export class MapsPage extends CommonPage {
         this.mapCompareLocator = this.page.getByTestId('map-compare-one')
         this.layerButtonLocator = this.mapVisualisationForm.getByTestId('layers-plots-button')
         this.mapButtonLocator = this.mapVisualisationForm.getByTestId('map-information-button')
+        this.interactiveSwitchLocator = this.page.getByRole('checkbox', { name: 'Interactive' })
     }
 
     async waitForZoomToNotChange() {
@@ -198,6 +200,10 @@ export class MapsPage extends CommonPage {
             await this.page.getByRole('button', {name: 'Ok'}).click();
         }
         if (layerData.Opacity !== undefined) await this.mapItemsListLayersLocator.getByRole('spinbutton', {name: 'Opacity'}).fill(layerData.Opacity);
+        if (layerData.interactive) {
+            if(layerData.interactive === 'true') await this.interactiveSwitchLocator.check();
+            if(layerData.interactive === 'false') await this.interactiveSwitchLocator.uncheck();
+        }
     }
 
     async fillAddingLayerToMapForm(data: any) {
@@ -358,4 +364,24 @@ export class MapsPage extends CommonPage {
             await buttonLocator.click({position: {x: box.width -10, y: box.height -10}});
         }
     }
+
+    async clickMapPosition(positionX:number, positionY:number) {
+        await this.page.getByRole('region', { name: 'Map' }).click({
+            position: {
+                x: positionX,
+                y: positionY
+            }
+        });
+    }
+
+    async checkElementDetails(isDisplayed: boolean) {
+        if(isDisplayed) {
+            await expect(this.page.getByRole('heading', {name: 'Element details'})).toBeVisible();
+            await expect(this.page.getByRole('columnheader', {name: 'Value'})).toBeVisible();
+            await expect(this.page.getByRole('columnheader', {name: 'Property'})).toBeVisible();
+        } else {
+            await expect(this.page.getByRole('heading', {name: 'Element details'})).not.toBeVisible();
+        }
+    }
+
 }

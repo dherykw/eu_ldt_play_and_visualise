@@ -200,8 +200,8 @@
       "delete_body_layer": "Sind Sie sicher, dass Sie diese Ebene löschen möchten?",
       "delete_title_plot": "Handlung löschen",
       "delete_body_plot": "Sind Sie sicher, dass Sie diesen Plot löschen möchten?",
-      "close": "schließen",
-      "open": "öffnen",
+      "close": "Schließen",
+      "open": "Öffnen",
       "selectMunicipalities": "Wählen Sie die zugehörigen Gemeinden aus",
       "errors": {
         "nameExists": "Der Kartenname existiert bereits",
@@ -343,8 +343,13 @@
       "title": "Abmelden",
       "body": "Sind Sie sicher, dass Sie sich abmelden möchten?",
       "buttons": {
+        "cancel": "Abbrechen",
         "confirm": "Ja, abmelden"
       }
+    },
+    "sessionExpired": {
+      "title": "Ihre Sitzung ist aufgrund von Inaktivität abgelaufen.",
+      "body": "Bitte melden Sie sich erneut an, um die App weiterhin nutzen zu können."
     }
   },
   "delete": {
@@ -393,7 +398,10 @@
     "ok": "Ok",
     "discard": "Verwerfen",
     "keep_editing": "Weiter bearbeiten",
-    "rowsPerPage": "Zeilen pro Seite"
+    "rowsPerPage": "Zeilen pro Seite",
+    "of": "von",
+    "noRows": "Keine Zeilen",
+    "removeFilter": "Filter entfernen"
   },
   "errorBoundary": {
     "title": "Hoppla! Etwas ist schief gelaufen.",

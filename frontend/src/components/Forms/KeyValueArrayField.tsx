@@ -1,6 +1,6 @@
 import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
 import DeleteIcon from '@mui/icons-material/Delete';
-import { Box, Button, IconButton, Stack, TextField, Typography } from '@mui/material';
+import { Box, IconButton, Stack, TextField, Typography } from '@mui/material';
 import {
   ArrayPath,
   Control,
@@ -11,6 +11,7 @@ import {
   useFieldArray,
 } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
+import PVButton from '../PVButton/PVButton';
 
 interface KeyValueInputFieldProps<TFormValues extends FieldValues> {
   readonly control: Control<TFormValues>;
@@ -133,15 +134,14 @@ function KeyValueArrayField<TFormValues extends FieldValues, TName extends Array
         ))}
       </Stack>
 
-      <Button
-        type="button"
-        variant="text"
-        startIcon={<AddCircleOutlineIcon />}
+      <PVButton
         onClick={handleAppend}
         data-testid={`${name}-add-button`}
+        variants={{ type: 'primary', scope: 'add' }}
       >
+        <AddCircleOutlineIcon fontSize="small" />
         {t('common.add')}
-      </Button>
+      </PVButton>
     </Box>
   );
 }

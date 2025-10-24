@@ -1,15 +1,5 @@
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
-import {
-  Accordion,
-  AccordionDetails,
-  AccordionSummary,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
-  Typography,
-} from '@mui/material';
-import Button from '@mui/material/Button';
+import { Accordion, AccordionDetails, AccordionSummary, Box, Typography } from '@mui/material';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useActiveSession } from '../../context/ActiveSessionContext';
@@ -24,7 +14,7 @@ import {
   getCookiesPolicybyUserId,
 } from '../../services/cookies.service';
 import CustomSwitch from '../CustomSwitch';
-import './CookieBanner.scss';
+import PVDialog, { ButtonConfig } from '../PVDialog/PVDialog';
 
 interface CookieBannerProps {
   readonly apiService: IApiService;
@@ -85,44 +75,76 @@ export default function CookieBanner({ apiService }: CookieBannerProps) {
     });
   };
 
-  const handleAcceptCookies = async () => {
+  const handleAcceptCookies = () => {
     const cookiesPolicy: CookiePolicy[] = acceptedCookies.map((cookieId) => ({
       acceptance_datetime: new Date(),
       cookie_id: cookieId,
     }));
 
-    try {
-      await createCookiesPolicy(apiService, cookiesPolicy);
-      setShowBanner(false);
-    } catch (error) {
-      // eslint-disable-next-line no-console
-      console.error('Error creating cookies policy:', error);
-    }
+    createCookiesPolicy(apiService, cookiesPolicy)
+      .then(() => {
+        setShowBanner(false);
+      })
+      .catch((error) => {
+        // eslint-disable-next-line no-console
+        console.error('Error creating cookies policy:', error);
+      });
   };
 
-  const handleLogout = async () => {
+  const handleLogout = () => {
     if (config && apiService) {
-      await logout(apiService);
-      redirectToLogin(config.apiBaseUrl);
+      logout(apiService)
+        .then(() => {
+          redirectToLogin(config.apiBaseUrl);
+        })
+        .catch((error) => {
+          // eslint-disable-next-line no-console
+          console.error('Error during logout:', error);
+        });
     }
   };
 
-  return (
-    <Dialog open={showBanner} scroll="paper" className="cookie-banner-dialog">
-      <DialogTitle>{t(`${TRANSLATION_PREFIX}.banner.title`)}</DialogTitle>
-      <DialogContent>
-        <p className="cookie-banner-text">{t(`${TRANSLATION_PREFIX}.banner.content`)}</p>
-        {cookies.map((cookie, index) => (
-          <Accordion key={cookie.id}>
-            <AccordionSummary
-              expandIcon={<ExpandMoreIcon />}
-              aria-controls={`panel${index}-content`}
-              id={`panel${index}-header`}
+  const cookieContent = (
+    <>
+      <Typography
+        sx={{
+          marginBottom: '16px',
+        }}
+      >
+        {t(`${TRANSLATION_PREFIX}.banner.content`)}
+      </Typography>
+      {cookies.map((cookie, index) => (
+        <Accordion
+          key={cookie.id}
+          sx={{
+            borderRadius: '8px',
+            boxShadow: 'none',
+            backgroundColor: '#f2f4f5',
+            marginBottom: '8px',
+            marginTop: '0px',
+            '&::before': {
+              display: 'none',
+            },
+          }}
+        >
+          <AccordionSummary
+            expandIcon={<ExpandMoreIcon />}
+            aria-controls={`panel${index}-content`}
+            id={`panel${index}-header`}
+          >
+            <Box
+              className="cookie-banner-accordion"
+              sx={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                width: '100%',
+              }}
             >
-              <div className="cookie-banner-accordion">
-                <Typography className="cookie-name" component="span">
-                  {t(`${TRANSLATION_PREFIX}.${cookie.name.toLowerCase()}.name`)}
-                </Typography>
+              <Typography variant="h5" sx={{ fontSize: '16px' }} component="span">
+                {t(`${TRANSLATION_PREFIX}.${cookie.name.toLowerCase()}.name`)}
+              </Typography>
+              <Box sx={{ marginRight: '16px' }}>
                 <CustomSwitch
                   defaultChecked
                   disabled={cookie.name.toLowerCase() === 'essential'}
@@ -130,22 +152,37 @@ export default function CookieBanner({ apiService }: CookieBannerProps) {
                   onClick={(e) => e.stopPropagation()}
                   onChange={(event) => handleSwitchChange(cookie.id, event)}
                 />
-              </div>
-            </AccordionSummary>
-            <AccordionDetails>
-              {t(`${TRANSLATION_PREFIX}.${cookie.name.toLowerCase()}.description`)}
-            </AccordionDetails>
-          </Accordion>
-        ))}
-      </DialogContent>
-      <DialogActions>
-        <Button variant="text" onClick={handleLogout}>
-          {t(`${TRANSLATION_PREFIX}.buttons.reject`)}
-        </Button>
-        <Button variant="contained" onClick={handleAcceptCookies}>
-          {t(`${TRANSLATION_PREFIX}.buttons.accept`)}
-        </Button>
-      </DialogActions>
-    </Dialog>
+              </Box>
+            </Box>
+          </AccordionSummary>
+          <AccordionDetails>
+            {t(`${TRANSLATION_PREFIX}.${cookie.name.toLowerCase()}.description`)}
+          </AccordionDetails>
+        </Accordion>
+      ))}
+    </>
+  );
+
+  const buttons: ButtonConfig[] = [
+    {
+      text: t(`${TRANSLATION_PREFIX}.buttons.reject`),
+      onClick: handleLogout,
+      variants: { type: 'secondary', scope: 'dialog' },
+    },
+    {
+      text: t(`${TRANSLATION_PREFIX}.buttons.accept`),
+      onClick: handleAcceptCookies,
+      variants: { type: 'primary', scope: 'dialog' },
+    },
+  ];
+
+  return (
+    <PVDialog
+      open={showBanner}
+      title={t(`${TRANSLATION_PREFIX}.banner.title`)}
+      content={cookieContent}
+      buttons={buttons}
+      variants={{ scope: 'cookies' }}
+    />
   );
 }

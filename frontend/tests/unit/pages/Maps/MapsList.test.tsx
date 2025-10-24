@@ -204,7 +204,7 @@ describe('MapsList', () => {
       />,
     );
 
-    expect(screen.getByText('No rows')).toBeInTheDocument();
+    expect(screen.getByText('common.noRows')).toBeInTheDocument();
     expect(screen.queryByText('Map 1')).not.toBeInTheDocument();
   });
 

@@ -49,6 +49,7 @@ function MapsList({ data, actions, checkboxSelection }: MapsListProps) {
 
   return (
     <GenericDataGrid
+      variants={{ scope: 'crud' }}
       rows={data}
       columns={columns}
       checkboxSelection={checkboxSelection}

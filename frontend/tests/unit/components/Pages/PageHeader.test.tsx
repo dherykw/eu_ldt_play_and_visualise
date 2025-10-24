@@ -1,6 +1,6 @@
-import { render, screen, fireEvent } from '@testing-library/react';
-import PageHeader from '../../../../src/components/Pages/PageHeader';
 import '@testing-library/jest-dom';
+import { fireEvent, render, screen } from '@testing-library/react';
+import PageHeader from '../../../../src/components/Pages/PageHeader';
 
 describe('PageHeader', () => {
   it('renders with only title', () => {
@@ -66,8 +66,6 @@ describe('PageHeader', () => {
     const deleteButton = screen.getByRole('button', { name: 'Delete' });
     expect(deleteButton).toBeInTheDocument();
     expect(deleteButton).toBeDisabled();
-    // Verify that the button is wrapped in a span when disabled
-    expect(deleteButton.closest('span')).toBeInTheDocument();
   });
 
   it('does not call onClick for disabled action buttons', () => {

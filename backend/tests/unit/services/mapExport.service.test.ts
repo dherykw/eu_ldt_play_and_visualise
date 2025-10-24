@@ -18,8 +18,24 @@ vi.mock('../../../src/services/map.service');
 vi.mock('../../../src/services/dataLayerData.service');
 vi.mock('../../../src/utils/mapsLayers.js');
 vi.mock('sharp');
-vi.mock('@maplibre/maplibre-gl-native');
 vi.mock('https');
+vi.mock('@maplibre/maplibre-gl-native', () => {
+  const mockMapInstance = {
+    load: vi.fn((style, callback) => callback(null)),
+    addSource: vi.fn(),
+    addLayer: vi.fn(),
+    render: vi.fn((options, callback) =>
+      callback(null, Buffer.from('mocked-pixel-data'))
+    ),
+    release: vi.fn(),
+  };
+  return {
+    default: {
+      Map: vi.fn(() => mockMapInstance),
+    },
+    Map: vi.fn(() => mockMapInstance),
+  };
+});
 
 const mockMapId = 'map-id-123';
 const mockUserId = 'user-id-abc';

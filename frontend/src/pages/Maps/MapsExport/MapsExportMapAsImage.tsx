@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { Box } from '@mui/material';
+import { Box, SxProps, Theme, useTheme } from '@mui/material';
 import { Control, UseFormGetValues, UseFormSetValue, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import PVRadioGroup, { RadioOption } from '../../../components/Forms/PVRadioGroup';
@@ -32,9 +32,13 @@ function MapsExportMapAsImage({
   getValues,
 }: MapsExportMapAsImageProps): React.ReactElement {
   const { t } = useTranslation();
-  const mapToOptions = (obj: Record<string, string>): RadioOption[] =>
+  const mapToOptions = (
+    obj: Record<string, string>,
+    optionStyles?: SxProps<Theme>,
+  ): RadioOption[] =>
     // eslint-disable-next-line implicit-arrow-linebreak
-    Object.values(obj).map((value) => ({ label: value, value }));
+    Object.values(obj).map((value) => ({ label: value, value, sx: optionStyles }));
+  const theme = useTheme();
 
   const watchedRatio = useWatch({ control, name: 'ratio' });
 
@@ -78,20 +82,28 @@ function MapsExportMapAsImage({
         name="format"
         control={control}
         label={t('domains.maps.export.format')}
-        options={mapToOptions(IMAGE_TYPE)}
+        options={mapToOptions(IMAGE_TYPE, { ...theme.typography.bodyMedium })}
         rules={{ required: true }}
-        muiProps={{ row: false }}
+        muiProps={{
+          row: false,
+          label: { sx: { ...theme.typography.title5 } },
+          sx: { '& .MuiRadioGroup-root': { ml: 2 } },
+        }}
       />
       <PVRadioGroup
         name="ratio"
         control={control}
         label={t('domains.maps.export.ratio')}
-        options={mapToOptions(RATIO_TYPE)}
+        options={mapToOptions(RATIO_TYPE, { ...theme.typography.bodyMedium })}
         rules={{ required: true }}
-        muiProps={{ row: true }}
+        muiProps={{
+          row: true,
+          label: { sx: { ...theme.typography.title5 } },
+          sx: { '& .MuiRadioGroup-root': { ml: 2 } },
+        }}
       />
       {watchedRatio === RATIO_TYPE.FREE && (
-        <Box sx={{ display: 'flex', gap: 2, mt: 1 }}>
+        <Box sx={{ display: 'flex', gap: 2, mt: 1, ml: 2 }}>
           <PVTextField
             name="height"
             control={control}
@@ -116,9 +128,13 @@ function MapsExportMapAsImage({
         name="resolution"
         control={control}
         label={t('domains.maps.export.resolution')}
-        options={mapToOptions(RESOLUTION_TYPE)}
+        options={mapToOptions(RESOLUTION_TYPE, { ...theme.typography.bodyMedium })}
         rules={{ required: true }}
-        muiProps={{ row: true }}
+        muiProps={{
+          row: true,
+          label: { sx: { ...theme.typography.title5 } },
+          sx: { '& .MuiRadioGroup-root': { ml: 2 } },
+        }}
       />
       <PVCheckBox
         name="addLegend"
@@ -126,6 +142,19 @@ function MapsExportMapAsImage({
         label={t('domains.maps.export.legend')}
         formLabel={t('domains.maps.export.mapLegend')}
         defVal={false}
+        muiProps={{
+          formLabel: {
+            sx: {
+              ...theme.typography.title5,
+            },
+          },
+          label: {
+            sx: {
+              ...theme.typography.bodyMedium,
+            },
+          },
+          sx: { '& .MuiCheckbox-root': { ml: 2 } },
+        }}
       />
     </Box>
   );

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { Box, Button, Typography } from '@mui/material';
+import { Box, Button, Typography, useTheme } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { IMAGE_TYPE, RATIO_TYPE, RESOLUTION_TYPE } from './MapsExportConst';
 import MapsExportMapAsImage, { MapsExportFormData } from './MapsExportMapAsImage';
@@ -11,6 +11,7 @@ export interface MapsExportProps {
 
 function MapsExport({ onSubmit }: MapsExportProps): React.ReactElement {
   const { t } = useTranslation();
+  const theme = useTheme();
   const [activeTab, setActiveTab] = useState(0);
   const { control, handleSubmit, setValue, getValues } = useForm<MapsExportFormData>({
     defaultValues: {
@@ -35,9 +36,9 @@ function MapsExport({ onSubmit }: MapsExportProps): React.ReactElement {
             onClick={() => setActiveTab(0)}
             variant="text"
             sx={{
+              ...theme.typography.title4,
               color: 'text.primary',
               textTransform: 'none',
-              fontWeight: activeTab === 0 ? 'bold' : 'normal',
             }}
           >
             {t('domains.maps.export.image')}
@@ -55,9 +56,9 @@ function MapsExport({ onSubmit }: MapsExportProps): React.ReactElement {
             onClick={() => setActiveTab(1)}
             variant="text"
             sx={{
+              ...theme.typography.title4,
               color: 'text.primary',
               textTransform: 'none',
-              fontWeight: activeTab === 1 ? 'bold' : 'normal',
             }}
           >
             {t('domains.maps.export.data')}

@@ -296,7 +296,7 @@
         "name": "Exportieren",
         "format": "Format",
         "ratio": "Verhältnis",
-        "resolution": "Auflösung",
+        "resolution": "Maßstab",
         "height": "Höhe",
         "width": "Breite",
         "mapLegend": "Legende zur Karte",

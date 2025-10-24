@@ -532,12 +532,12 @@ function MapsForm({
   const exportDialogButtons: ButtonConfig[] = [
     {
       text: t('common.cancel'),
-      variant: 'text',
+      variants: { type: 'tertiary', scope: 'export' },
       onClick: handleCloseExportModal,
     },
     {
       text: t('domains.maps.export.name'),
-      variant: 'contained',
+      variants: { type: 'primary', scope: 'export' },
       type: 'submit',
       form: 'map-export-form',
     },
@@ -585,9 +585,11 @@ function MapsForm({
       <PVDialog
         open={isExportModalOpen}
         title={t('domains.maps.export.titleMap')}
-        width="500px"
         content={<MapsExport onSubmit={handleExportSubmit} />}
         buttons={exportDialogButtons}
+        variants={{
+          scope: 'export',
+        }}
       />
     </Box>
   );

@@ -296,7 +296,7 @@
         "name": "Export",
         "format": "Format",
         "ratio": "Ratio",
-        "resolution": "Resolution",
+        "resolution": "Scale",
         "height": "Height",
         "width": "Width",
         "mapLegend": "Map legend",

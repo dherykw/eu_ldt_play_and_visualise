@@ -55,7 +55,7 @@ describe('MapsExport', () => {
 
     expect(imageTabButton).toBeInTheDocument();
     expect(dataTabButton).toBeInTheDocument();
-    expect(imageTabButton).toHaveStyle('font-weight: 700');
+    expect(imageTabButton).toHaveStyle('font-weight: 500');
     expect(dataTabButton).not.toHaveStyle('font-weight: 700');
     expect(screen.getByTestId('maps-export-map-as-image')).toBeInTheDocument();
     expect(
@@ -70,20 +70,20 @@ describe('MapsExport', () => {
     const imageTabButton = screen.getByRole('button', { name: 'domains.maps.export.image' });
     const dataTabButton = screen.getByRole('button', { name: 'domains.maps.export.data' });
 
-    expect(imageTabButton).toHaveStyle('font-weight: 700');
-    expect(dataTabButton).toHaveStyle('font-weight: normal');
+    expect(imageTabButton).toHaveStyle('font-weight: 500');
+    expect(dataTabButton).toHaveStyle('font-weight: 500');
 
     await user.click(dataTabButton);
 
-    expect(dataTabButton).toHaveStyle('font-weight: 700');
-    expect(imageTabButton).toHaveStyle('font-weight: normal');
+    expect(dataTabButton).toHaveStyle('font-weight: 500');
+    expect(imageTabButton).toHaveStyle('font-weight: 500');
     expect(screen.queryByTestId('maps-export-map-as-image')).not.toBeInTheDocument();
     expect(screen.getByText('Data file export options will be shown here.')).toBeInTheDocument();
 
     await user.click(imageTabButton);
 
-    expect(imageTabButton).toHaveStyle('font-weight: 700');
-    expect(dataTabButton).toHaveStyle('font-weight: normal');
+    expect(imageTabButton).toHaveStyle('font-weight: 500');
+    expect(dataTabButton).toHaveStyle('font-weight: 500');
     expect(screen.getByTestId('maps-export-map-as-image')).toBeInTheDocument();
     expect(
       screen.queryByText('Data file export options will be shown here.'),

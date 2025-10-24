@@ -8,6 +8,7 @@ import {
   RadioGroupProps,
   SxProps,
   Theme,
+  Typography,
 } from '@mui/material';
 import React from 'react';
 import {
@@ -26,6 +27,7 @@ export interface RadioOption {
   label: string;
   value: string | number;
   disabled?: boolean;
+  sx?: SxProps<Theme>;
 }
 
 interface ExplicitMuiProps {
@@ -34,6 +36,9 @@ interface ExplicitMuiProps {
   color?: 'primary' | 'secondary' | 'default';
   disabled?: boolean;
   sx?: SxProps<Theme>;
+  label?: {
+    sx?: SxProps<Theme>;
+  };
 }
 
 // --- Interfaz de Props Principal ---
@@ -69,7 +74,7 @@ function PVRadioGroup<TF extends FieldValues, TN extends Path<TF> = Path<TF>>({
       defaultValue={defVal}
       render={({ field, fieldState }) => (
         <FormControl component="fieldset" sx={sx} error={!!fieldState.error} disabled={disabled}>
-          <FormLabel component="legend" id={labelId}>
+          <FormLabel component="legend" id={labelId} sx={muiProps?.label?.sx}>
             {label}
           </FormLabel>
           <RadioGroup
@@ -89,7 +94,7 @@ function PVRadioGroup<TF extends FieldValues, TN extends Path<TF> = Path<TF>>({
               <FormControlLabel
                 key={option.value}
                 value={option.value}
-                label={option.label}
+                label={<Typography sx={option.sx}>{option.label}</Typography>}
                 disabled={option.disabled}
                 control={<Radio size={size} color={color} />}
               />

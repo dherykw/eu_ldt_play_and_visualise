@@ -8,6 +8,7 @@ import {
   FormLabel,
   SxProps,
   Theme,
+  Typography as MuiTypography,
 } from '@mui/material';
 import React from 'react';
 import {
@@ -27,6 +28,12 @@ interface ExplicitMuiProps {
   color?: CheckboxProps['color'];
   disabled?: CheckboxProps['disabled'];
   sx?: SxProps<Theme>;
+  formLabel?: {
+    sx?: SxProps<Theme>;
+  };
+  label?: {
+    sx?: SxProps<Theme>;
+  };
 }
 
 interface Props<TF extends FieldValues, TN extends Path<TF> = Path<TF>> {
@@ -52,6 +59,8 @@ function PVCheckBox<TF extends FieldValues, TN extends Path<TF> = Path<TF>>({
 }: Props<TF, TN>): React.ReactElement {
   const { size, color, disabled, sx } = muiProps ?? {};
 
+  const styledLabel = <MuiTypography sx={muiProps?.label?.sx}>{label}</MuiTypography>;
+
   return (
     <Controller
       name={name}
@@ -60,9 +69,13 @@ function PVCheckBox<TF extends FieldValues, TN extends Path<TF> = Path<TF>>({
       defaultValue={defVal}
       render={({ field, fieldState }) => (
         <FormControl component="fieldset" error={!!fieldState.error} disabled={disabled} sx={sx}>
-          {formLabel && <FormLabel component="legend">{formLabel}</FormLabel>}
+          {formLabel && (
+            <FormLabel component="legend" sx={muiProps?.formLabel?.sx}>
+              {formLabel}
+            </FormLabel>
+          )}
           <FormControlLabel
-            label={label}
+            label={styledLabel}
             control={
               <Checkbox
                 checked={!!field.value}

@@ -413,7 +413,7 @@ describe('streamDataLayerData', () => {
 
     // Simulate a new notification with a matching dataLayerId
     if (storedEventHandler) {
-      await storedEventHandler({ dataLayerId: mockDataLayerRealTime.id });
+      await storedEventHandler({ datalayer_id: mockDataLayerRealTime.id });
     }
 
     expect(mockGetDataFromAPI).toHaveBeenCalledTimes(2);

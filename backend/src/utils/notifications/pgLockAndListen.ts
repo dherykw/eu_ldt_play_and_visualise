@@ -1,7 +1,7 @@
 import { Client, ClientConfig, Notification } from 'pg';
 import { ILogger } from './createLogger.js';
 
-export type NotificationCallback = (payload: object, logger: ILogger) => void;
+export type NotificationCallback = (record: object) => void;
 
 export interface ILock {
   release(): Promise<void>;
@@ -41,7 +41,8 @@ export const createPostgresLockProvider = (
       await client.connect();
       const numericLockKey = parseInt(lockKey, 10);
       const { rows } = await client.query<{ pg_try_advisory_lock: boolean }>(
-        `SELECT pg_try_advisory_lock(${numericLockKey})`
+        'SELECT pg_try_advisory_lock($1)',
+        [numericLockKey]
       );
       if (rows[0]?.pg_try_advisory_lock === true) {
         return new PostgresLock(client);
@@ -55,6 +56,17 @@ export const createPostgresLockProvider = (
     }
   },
 });
+
+export const secureChannelIdentifier = (channelName: string): string => {
+  const REASONABLE_CHANNEL_REGEX = /^[a-zA-Z0-9_."-]+$/;
+
+  if (!REASONABLE_CHANNEL_REGEX.test(channelName)) {
+    throw new Error(`Invalid channel name format: ${channelName}`);
+  }
+
+  const escaped = channelName.replace(/"/g, '""');
+  return `"${escaped}"`;
+};
 
 export const createPostgresNotificationListener = (
   dbConfig: ClientConfig,
@@ -82,7 +94,7 @@ export const createPostgresNotificationListener = (
       client.on('notification', (msg: Notification) => {
         const payload = parsePayload(msg);
         if (payload) {
-          onNotification(payload, logger);
+          onNotification(payload);
         }
       });
 
@@ -91,7 +103,10 @@ export const createPostgresNotificationListener = (
       });
 
       await Promise.all(
-        channels.map((channel) => client!.query(`LISTEN ${channel}`))
+        channels.map((channel) => {
+          const safeChannel = secureChannelIdentifier(channel);
+          return client!.query(`LISTEN ${safeChannel}`);
+        })
       );
     },
     stop: async (): Promise<void> => {

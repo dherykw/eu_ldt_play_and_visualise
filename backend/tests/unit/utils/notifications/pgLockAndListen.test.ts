@@ -5,6 +5,7 @@ import {
   createPostgresNotificationListener,
   NotificationCallback,
   PostgresLock,
+  secureChannelIdentifier,
 } from '../../../../src/utils/notifications/pgLockAndListen.js';
 import { ILogger } from '../../../../src/utils/notifications/createLogger.js';
 
@@ -66,7 +67,8 @@ describe('createPostgresLockProvider', () => {
 
     expect(mockClient.connect).toHaveBeenCalledOnce();
     expect(mockClient.query).toHaveBeenCalledWith(
-      'SELECT pg_try_advisory_lock(123)'
+      'SELECT pg_try_advisory_lock($1)',
+      [123]
     );
     expect(lock).toBeInstanceOf(PostgresLock);
     expect(mockClient.end).not.toHaveBeenCalled();
@@ -83,7 +85,8 @@ describe('createPostgresLockProvider', () => {
 
     expect(mockClient.connect).toHaveBeenCalledOnce();
     expect(mockClient.query).toHaveBeenCalledWith(
-      'SELECT pg_try_advisory_lock(123)'
+      'SELECT pg_try_advisory_lock($1)',
+      [123]
     );
     expect(lock).toBeNull();
     expect(mockClient.end).toHaveBeenCalledOnce();
@@ -100,6 +103,27 @@ describe('createPostgresLockProvider', () => {
     expect(mockLogger.error).toHaveBeenCalledWith(
       'Failed to acquire lock 123',
       error
+    );
+    expect(lock).toBeNull();
+    expect(mockClient.end).toHaveBeenCalledOnce();
+  });
+
+  it('should log an error and return null if an error occurs during lock acquisition and client.end() also fails', async () => {
+    const connectError = new Error('Connection failed');
+    const endError = new Error('Client end failed');
+
+    (mockClient.connect as Mock).mockRejectedValue(connectError);
+    (mockClient.end as Mock).mockImplementationOnce(() =>
+      Promise.reject(endError)
+    );
+
+    const provider = createPostgresLockProvider(mockDbConfig, mockLogger);
+    const lock = await provider.tryAcquire('123');
+
+    expect(mockClient.connect).toHaveBeenCalledOnce();
+    expect(mockLogger.error).toHaveBeenCalledWith(
+      'Failed to acquire lock 123',
+      connectError
     );
     expect(lock).toBeNull();
     expect(mockClient.end).toHaveBeenCalledOnce();
@@ -132,8 +156,8 @@ describe('createPostgresNotificationListener', () => {
       expect.any(Function)
     );
     expect(mockClient.on).toHaveBeenCalledWith('error', expect.any(Function));
-    expect(mockClient.query).toHaveBeenCalledWith('LISTEN channel1');
-    expect(mockClient.query).toHaveBeenCalledWith('LISTEN channel2');
+    expect(mockClient.query).toHaveBeenCalledWith('LISTEN "channel1"');
+    expect(mockClient.query).toHaveBeenCalledWith('LISTEN "channel2"');
   });
 
   it('should call onNotification with parsed payload on notification event', async () => {
@@ -164,7 +188,7 @@ describe('createPostgresNotificationListener', () => {
       notificationHandler(mockNotification);
     }
 
-    expect(onNotificationMock).toHaveBeenCalledWith(payload, mockLogger);
+    expect(onNotificationMock).toHaveBeenCalledWith(payload);
   });
 
   it('should log an error if notification payload is invalid JSON', async () => {
@@ -249,5 +273,28 @@ describe('createPostgresNotificationListener', () => {
     await listener.stop(); // Call stop before listen
 
     expect(mockClient.end).not.toHaveBeenCalled();
+  });
+});
+
+describe('secureChannelIdentifier', () => {
+  it('should return a double-quoted string for a valid channel name', () => {
+    const channelName = 'my_channel';
+    expect(secureChannelIdentifier(channelName)).toBe('"my_channel"');
+  });
+
+  it('should escape double quotes in the channel name', () => {
+    const channelName = 'my"channel';
+    expect(secureChannelIdentifier(channelName)).toBe('"my""channel"');
+  });
+
+  it('should throw an error for an invalid channel name', () => {
+    const invalidChannelName = 'my channel with spaces';
+    expect(() => secureChannelIdentifier(invalidChannelName)).toThrow(
+      'Invalid channel name format: my channel with spaces'
+    );
+    const invalidChannelName2 = 'my-channel!';
+    expect(() => secureChannelIdentifier(invalidChannelName2)).toThrow(
+      'Invalid channel name format: my-channel!'
+    );
   });
 });

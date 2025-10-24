@@ -3,6 +3,7 @@ import {
   startNotificationService,
   getLeaderElector,
   NotificationServiceDependencies,
+  EVENTS,
 } from '../../../../src/utils/notifications/startNotificationService.js';
 import { LeaderElector } from '../../../../src/utils/notifications/LeaderElector.js';
 import { ILogger } from '../../../../src/utils/notifications/createLogger.js';
@@ -99,7 +100,7 @@ describe('startNotificationService', () => {
       mockLogger
     );
     expect(mockPostgresNotificationListener.listen).toHaveBeenCalledWith(
-      ['new_notification'],
+      [EVENTS.NEW_NOTIFICATION],
       expect.any(Function)
     );
     expect(mockPostgresLockProvider).toHaveBeenCalledWith(

@@ -7,11 +7,18 @@ import {
   createPostgresNotificationListener,
 } from './pgLockAndListen.js';
 
+export const EVENTS = {
+  NEW_NOTIFICATION: 'new_notification',
+};
+
+const ADVISORY_LOCK_KEY = '1234567890';
+const FOLLOWER_RETRY_INTERVAL_MS = 5000;
+
 export interface NotificationServiceDependencies {
   logger: ILogger;
   postgresNotificationListener: typeof createPostgresNotificationListener;
   postgresLockProvider: typeof createPostgresLockProvider;
-  handleNewNotification: (payload: object, logger: ILogger) => void;
+  handleNewNotification: (record: object) => void;
   LeaderElectorImpl: typeof LeaderElector;
 }
 
@@ -43,10 +50,6 @@ export const startNotificationService = (
     port: parseInt(process.env.DB_PORT as string, 10),
   };
 
-  const ADVISORY_LOCK_KEY = '1234567890';
-  const NEW_NOTIFICATION = 'new_notification';
-  const FOLLOWER_RETRY_INTERVAL_MS = 5000;
-
   const {
     logger,
     postgresNotificationListener,
@@ -61,8 +64,8 @@ export const startNotificationService = (
   );
 
   allInstancesNotificationListener.listen(
-    [NEW_NOTIFICATION],
-    (payload: object) => handleNewNotification(payload, logger)
+    [EVENTS.NEW_NOTIFICATION],
+    (record: object) => handleNewNotification(record)
   );
 
   electorInstance = new LeaderElectorImpl(

@@ -157,8 +157,8 @@ async function handleRealTimeSSE(
     getCsrfHandshake: ICsrfHandshake;
   } = { getDataFromDB, getAPIAuthInfo, getDataFromAPI, getCsrfHandshake }
 ): Promise<void> {
-  const eventHandler = async (payload: { dataLayerId?: string }) => {
-    if (payload?.dataLayerId === dataLayer.id) {
+  const eventHandler = async (record: { datalayer_id?: string }) => {
+    if (record?.datalayer_id === dataLayer.id) {
       await fetchAndStreamData(streamer, dataLayer, cookieHeader, dependencies);
     }
   };

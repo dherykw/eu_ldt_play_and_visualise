@@ -13,8 +13,8 @@ export class ExportPage extends CommonPage {
     }
 
     async setExportDetails(data: any) {
-        if (data.resolution) {
-            await this.page.getByRole('group', {name: 'Resolution'}).getByRole('radio', {name: data.resolution}).check();
+        if (data.scale) {
+            await this.page.getByRole('group', {name: 'Scale'}).getByRole('radio', {name: data.scale}).check();
         }
         if (data.ratio) {
             if (data.ratio.startsWith('Free')) {

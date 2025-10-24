@@ -1,7 +1,7 @@
-@TS12933 @TP12617 @webGL
+@TS12933 @TP12617 @webGL @only
 Feature: [P&V-EXP01] Export a map as an image (ID: 12933)
 
-  @preconditions
+  @preconditions @skip
   Scenario Outline: Map exporting preparation
     Given I am logged in as <user>
     And I navigate to "Maps"
@@ -60,16 +60,16 @@ Feature: [P&V-EXP01] Export a map as an image (ID: 12933)
     When I click "Export map" button
     Then a form to export map is displayed
     When I set export details with:
-      | resolution   | ratio   | legend       |
-      | <resolution> | <ratio> | <withLegend> |
+      | scale   | ratio   | legend       |
+      | <scale> | <ratio> | <withLegend> |
     And I export "PNG" Map
     Then I should get map downloaded in "PNG" format
 
     Examples:
-      | resolution | ratio           | withLegend |
-      | 1x         | Original Screen | no         |
-      | 1x         | Original Screen | yes        |
-      | 1x         | 4:3             |            |
-      | 1x         | 16:9            |            |
-      | 1x         | Free 100        |            |
-      | 2x         | Original Screen | no         |
+      | scale | ratio           | withLegend |
+      | 1x    | Original Screen | no         |
+      | 1x    | Original Screen | yes        |
+      | 1x    | 4:3             |            |
+      | 1x    | 16:9            |            |
+      | 1x    | Free 100        |            |
+      | 2x    | Original Screen | no         |

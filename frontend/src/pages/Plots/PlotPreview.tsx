@@ -1,12 +1,15 @@
 import Plot from 'react-plotly.js';
-import { ConfigurationModel } from '../../models/dataLayers.model';
-import { PlotType } from '../../models/plots.model';
-import getBarDiagramData from './utils/barDiagram/BarDiagramDataProcessor';
-import getHistogramChartData from './utils/histogram/HistrogramDataProcessor';
-import getPieChartData from './utils/pieChart/PieChartDataProcessor';
-import getScatterPlotData from './utils/scatterPlot/ScatterPlotDataProcessor';
-import { DataItem, PlotSeriesData } from './utils/shared';
-import getTimeSeriesPlotData from './utils/timeSeries/TimeSeriesDataProcessor';
+import { ConfigurationModel, PlotType } from '../../models/plots.model';
+import getBarDiagramData, { BarSeriesData } from './utils/barDiagram/BarDiagramDataProcessor';
+import getHistogramChartData, {
+  HistogramSeriesData,
+} from './utils/histogram/HistrogramDataProcessor';
+import getPieChartData, { PieSeriesData } from './utils/pieChart/PieChartDataProcessor';
+import getScatterPlotData, {
+  ScatterSeriesData,
+} from './utils/scatterPlot/ScatterPlotDataProcessor';
+import { DataItem } from './utils/shared';
+import getTimeSeriesPlotData, { TimeSeriesData } from './utils/timeSeries/TimeSeriesDataProcessor';
 
 interface PlotPreviewProps {
   readonly plotType: PlotType;
@@ -15,6 +18,13 @@ interface PlotPreviewProps {
   readonly width?: number;
   readonly height?: number;
 }
+
+type PlotSeriesData =
+  | BarSeriesData
+  | PieSeriesData
+  | HistogramSeriesData
+  | ScatterSeriesData
+  | TimeSeriesData;
 
 export default function PlotPreview({
   plotType,
@@ -64,10 +74,33 @@ export default function PlotPreview({
       layout={{
         width,
         height,
-        title: { text: title || '' },
+        title: {
+          text: title || '',
+          y: 0.9,
+          yanchor: 'top',
+          font: {
+            family: 'Open Sans, sans-serif',
+            size: 16,
+            color: '#1d1d1dff',
+            weight: 700,
+          },
+        },
         showlegend: true,
+        legend: {
+          x: 1,
+          xanchor: 'right',
+          y: 1.05,
+          yanchor: 'bottom',
+          orientation: 'h',
+        },
         paper_bgcolor: '#f8f9fa',
         plot_bgcolor: '#f8f9fa',
+        margin: {
+          l: 60,
+          r: 40,
+          t: 120,
+          b: 100,
+        },
         xaxis: {
           title: {
             text: xAxisTitle,
@@ -77,6 +110,9 @@ export default function PlotPreview({
               color: '#7f7f7f',
             },
           },
+          tickangle: 45,
+          tickfont: { size: 10 },
+          automargin: true,
         },
         yaxis: {
           title: {
@@ -87,6 +123,7 @@ export default function PlotPreview({
               color: '#7f7f7f',
             },
           },
+          automargin: true,
         },
       }}
     />

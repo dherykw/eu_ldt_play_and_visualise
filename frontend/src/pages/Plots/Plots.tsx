@@ -42,14 +42,10 @@ const DOMAIN = 'plots';
 const domainKey = `domains.${DOMAIN}`;
 
 const Plots = function PlotsComponent(): ReactElement {
-  // const { dataLayerId } = useDataLayerId();
-
   const { dataLayerId } = useParams();
   const location = useLocation();
 
   const dataLayerName = location.state?.dataLayerName;
-
-  console.log('dataLayernAME in Plots component:', dataLayerName);
 
   const plotsPath = `dataLayers/${dataLayerId}/plots`;
 
@@ -279,7 +275,7 @@ const Plots = function PlotsComponent(): ReactElement {
     [dispatch],
   );
 
-  const handleConfirmRemove = useCallback(async (): Promise<void> => {
+  const handleConfirmRemove = useCallback((): void => {
     const action: DSAction = { type: CAT.DELETE_REQ };
     dispatch(action);
   }, [dispatch]);
@@ -361,13 +357,15 @@ const Plots = function PlotsComponent(): ReactElement {
       onToggleFilters: handleToggleFilters,
       onFiltersChange: handleFiltersChange,
       onNew: handleNewPlots,
-      onEdit: handleEditPlots,
-      onRemove: handleRemovePlots,
       onSave: handleSavePlots,
       onFormChange: handleFormChange,
       onClosePanel: handleCloseMutationPanel,
       onConfirmRemove: handleConfirmRemove,
       onCancelRemove: handleCancelRemove,
+      listActions: {
+        onEdit: handleEditPlots,
+        onRemove: handleRemovePlots,
+      },
     },
     text: {
       domain: DOMAIN,

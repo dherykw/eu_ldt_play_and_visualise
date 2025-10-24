@@ -1,5 +1,5 @@
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
-import { Accordion, AccordionSummary, Box, Typography } from '@mui/material';
+import { Accordion, AccordionSummary, Box, Typography, useTheme } from '@mui/material';
 import React, { useContext, useEffect } from 'react';
 import { Control, SubmitHandler, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
@@ -12,16 +12,12 @@ import PVDataGrid from '../../components/PVDataGrid/PVDataGrid';
 import { ApiServiceContext } from '../../context/ApiServiceContext';
 import { useDataLayerId } from '../../context/DataLayerIdContext';
 import { useValidateUnique } from '../../hooks/useValidateUnique';
-import { PlotsFormData, PlotsModel } from '../../models/plots.model';
+import { ConfigurationModel, PlotsFormData, PlotsModel } from '../../models/plots.model';
 import { IApiService } from '../../services/api/IApiService';
 import formatString from '../../utils/formatString';
 import PlotPreview from './PlotPreview';
-import BarDiagramForm from './utils/barDiagram/BarDiagramForm';
-import HistogramForm from './utils/histogram/HistogramForm';
-import PieDiagramForm from './utils/pieChart/PieDiagramForm';
-import ScatterDiagramForm from './utils/scatterPlot/ScatterDiagramForm';
+import renderPlotForm from './utils/renderPlotForm';
 import { PlotType } from './utils/shared';
-import TimeSeriesDiagramForm from './utils/timeSeries/TimesSeriesDiagramForm';
 
 interface PlotsFormProps {
   readonly initialData?: Partial<PlotsFormData>;
@@ -44,6 +40,8 @@ function PlotsForm({
 
   const TRANSLATION_PREFIX = 'domains.plots';
 
+  const theme = useTheme();
+
   const isEditContext: boolean = !!initialData && 'name' in initialData;
 
   const { validator, isValidating } = useValidateUnique<PlotsModel>({
@@ -59,7 +57,6 @@ function PlotsForm({
     handleSubmit,
     reset,
     watch,
-    getValues,
     formState: { isSubmitting, dirtyFields },
   } = useForm<PlotsFormData>({
     mode: 'onBlur',
@@ -68,7 +65,6 @@ function PlotsForm({
       associationType: initialData?.associationType ?? 'ELEMENT',
       plotType: initialData?.plotType ?? 'BAR_DIAGRAM',
       configuration: {
-        barStyle: 'VERTICAL',
         ...initialData?.configuration,
       },
     },
@@ -136,7 +132,7 @@ function PlotsForm({
   // Mock plotData
   const plotData = [
     {
-      building_id: 746931001,
+      building_id: 100,
       suggested_refurbishment: 1,
       initial_uv: 245.673214,
       initial_ec: 298.543211,
@@ -151,7 +147,7 @@ function PlotsForm({
       date: '2023-05-01',
     },
     {
-      building_id: 746931002,
+      building_id: 101,
       suggested_refurbishment: 0,
       initial_uv: 278.912345,
       initial_ec: 321.456789,
@@ -163,10 +159,10 @@ function PlotsForm({
       updated_co2: 1302.345678,
       cost: 15678912.345678,
       quadkey: '033111131320002345',
-      date: '2023-05-01',
+      date: '2023-05-02',
     },
     {
-      building_id: 746931003,
+      building_id: 102,
       suggested_refurbishment: 1,
       initial_uv: 263.456789,
       initial_ec: 310.234567,
@@ -181,22 +177,7 @@ function PlotsForm({
       date: '2023-05-03',
     },
     {
-      building_id: 746931004,
-      suggested_refurbishment: 0,
-      initial_uv: 290.123456,
-      initial_ec: 335.678912,
-      initial_enh: 1321.456789,
-      initial_co2: 1156.789123,
-      updated_uv: 160.456789,
-      updated_ec: 490.234567,
-      updated_enh: 745.678912,
-      updated_co2: 1356.789123,
-      cost: 16543210.123456,
-      quadkey: '033111131320004567',
-      date: '2023-05-04',
-    },
-    {
-      building_id: 746931005,
+      building_id: 103,
       suggested_refurbishment: 1,
       initial_uv: 255.678912,
       initial_ec: 305.123456,
@@ -211,7 +192,7 @@ function PlotsForm({
       date: '2023-05-05',
     },
     {
-      building_id: 746931006,
+      building_id: 104,
       suggested_refurbishment: 0,
       initial_uv: 272.345678,
       initial_ec: 318.765432,
@@ -226,7 +207,7 @@ function PlotsForm({
       date: '2023-05-06',
     },
     {
-      building_id: 746931007,
+      building_id: 105,
       suggested_refurbishment: 1,
       initial_uv: 268.912345,
       initial_ec: 312.456789,
@@ -241,7 +222,7 @@ function PlotsForm({
       date: '2023-05-07',
     },
     {
-      building_id: 746931008,
+      building_id: 106,
       suggested_refurbishment: 0,
       initial_uv: 285.456789,
       initial_ec: 328.912345,
@@ -255,38 +236,38 @@ function PlotsForm({
       quadkey: '033111131320008901',
       date: '2023-05-08',
     },
+    // {
+    //   building_id: 746931009,
+    //   suggested_refurbishment: 1,
+    //   initial_uv: 260.789123,
+    //   initial_ec: 307.234567,
+    //   initial_enh: 1187.456789,
+    //   initial_co2: 1056.789123,
+    //   updated_uv: 140.123456,
+    //   updated_ec: 440.789123,
+    //   updated_enh: 698.456789,
+    //   updated_co2: 1223.456789,
+    //   cost: 14654321.098765,
+    //   quadkey: '033111131320009012',
+    //   date: '2023-05-09',
+    // },
+    // {
+    //   building_id: 107,
+    //   suggested_refurbishment: 0,
+    //   initial_uv: 280.234567,
+    //   initial_ec: 324.56789,
+    //   initial_enh: 1267.890123,
+    //   initial_co2: 1101.234567,
+    //   updated_uv: 151.789123,
+    //   updated_ec: 475.234567,
+    //   updated_enh: 720.789123,
+    //   updated_co2: 1298.123456,
+    //   cost: 15432109.876543,
+    //   quadkey: '033111131320010123',
+    //   date: '2023-05-10',
+    // },
     {
-      building_id: 746931009,
-      suggested_refurbishment: 1,
-      initial_uv: 260.789123,
-      initial_ec: 307.234567,
-      initial_enh: 1187.456789,
-      initial_co2: 1056.789123,
-      updated_uv: 140.123456,
-      updated_ec: 440.789123,
-      updated_enh: 698.456789,
-      updated_co2: 1223.456789,
-      cost: 14654321.098765,
-      quadkey: '033111131320009012',
-      date: '2023-05-09',
-    },
-    {
-      building_id: 746931010,
-      suggested_refurbishment: 0,
-      initial_uv: 280.234567,
-      initial_ec: 324.56789,
-      initial_enh: 1267.890123,
-      initial_co2: 1101.234567,
-      updated_uv: 151.789123,
-      updated_ec: 475.234567,
-      updated_enh: 720.789123,
-      updated_co2: 1298.123456,
-      cost: 15432109.876543,
-      quadkey: '033111131320010123',
-      date: '2023-05-10',
-    },
-    {
-      building_id: 746931011,
+      building_id: 108,
       suggested_refurbishment: 1,
       initial_uv: 250.123456,
       initial_ec: 300.678912,
@@ -301,7 +282,7 @@ function PlotsForm({
       date: '2023-05-11',
     },
     {
-      building_id: 746931012,
+      building_id: 109,
       suggested_refurbishment: 0,
       initial_uv: 275.678912,
       initial_ec: 320.123456,
@@ -315,23 +296,23 @@ function PlotsForm({
       quadkey: '033111131320012345',
       date: '2023-05-12',
     },
+    // {
+    //   building_id: 746931013,
+    //   suggested_refurbishment: 1,
+    //   initial_uv: 265.234567,
+    //   initial_ec: 310.789123,
+    //   initial_enh: 1201.234567,
+    //   initial_co2: 1065.432109,
+    //   updated_uv: 142.345678,
+    //   updated_ec: 447.890123,
+    //   updated_enh: 702.345678,
+    //   updated_co2: 1234.56789,
+    //   cost: 13987654.321098,
+    //   quadkey: '033111131320013456',
+    //   date: '2023-05-13',
+    // },
     {
-      building_id: 746931013,
-      suggested_refurbishment: 1,
-      initial_uv: 265.234567,
-      initial_ec: 310.789123,
-      initial_enh: 1201.234567,
-      initial_co2: 1065.432109,
-      updated_uv: 142.345678,
-      updated_ec: 447.890123,
-      updated_enh: 702.345678,
-      updated_co2: 1234.56789,
-      cost: 13987654.321098,
-      quadkey: '033111131320013456',
-      date: '2023-05-13',
-    },
-    {
-      building_id: 746931014,
+      building_id: 110,
       suggested_refurbishment: 0,
       initial_uv: 288.912345,
       initial_ec: 330.234567,
@@ -345,84 +326,83 @@ function PlotsForm({
       quadkey: '033111131320014567',
       date: '2023-05-14',
     },
-    {
-      building_id: 746931015,
-      suggested_refurbishment: 1,
-      initial_uv: 258.456789,
-      initial_ec: 305.678912,
-      initial_enh: 1178.912345,
-      initial_co2: 1049.123456,
-      updated_uv: 139.234567,
-      updated_ec: 441.234567,
-      updated_enh: 696.789123,
-      updated_co2: 1219.123456,
-      cost: 14543210.987654,
-      quadkey: '033111131320015678',
-      date: '2023-05-15',
-    },
-    {
-      building_id: 746931016,
-      suggested_refurbishment: 0,
-      initial_uv: 282.345678,
-      initial_ec: 325.123456,
-      initial_enh: 1265.432109,
-      initial_co2: 1103.456789,
-      updated_uv: 153.678912,
-      updated_ec: 476.789123,
-      updated_enh: 721.234567,
-      updated_co2: 1291.234567,
-      cost: 15321098.765432,
-      quadkey: '033111131320016789',
-      date: '2023-05-16',
-    },
-    {
-      building_id: 746931017,
-      suggested_refurbishment: 1,
-      initial_uv: 252.789123,
-      initial_ec: 302.345678,
-      initial_enh: 1169.123456,
-      initial_co2: 1039.56789,
-      updated_uv: 137.123456,
-      updated_ec: 436.456789,
-      updated_enh: 692.345678,
-      updated_co2: 1205.678912,
-      cost: 14209876.54321,
-      quadkey: '033111131320017890',
-      date: '2023-05-17',
-    },
-    {
-      building_id: 746931018,
-      suggested_refurbishment: 0,
-      initial_uv: 277.234567,
-      initial_ec: 321.789123,
-      initial_enh: 1254.56789,
-      initial_co2: 1094.123456,
-      updated_uv: 149.456789,
-      updated_ec: 469.123456,
-      updated_enh: 717.890123,
-      updated_co2: 1271.234567,
-      cost: 15098765.432109,
-      quadkey: '033111131320018901',
-      date: '2023-05-18',
-    },
-    {
-      building_id: 746931019,
-      suggested_refurbishment: 1,
-      initial_uv: 267.890123,
-      initial_ec: 311.234567,
-      initial_enh: 1203.456789,
-      initial_co2: 1069.123456,
-      updated_uv: 143.678912,
-      updated_ec: 449.56789,
-      updated_enh: 704.123456,
-      updated_co2: 1241.234567,
-      cost: 14087654.321098,
-      quadkey: '033111131320019012',
-      date: '2023-05-19',
-    },
-    // ... resto de los objetos con fechas secuenciales hasta "2023-05-50"
-    // (He mostrado solo los primeros 20 para no hacer el código demasiado largo)
+    // {
+    //   building_id: 746931015,
+    //   suggested_refurbishment: 1,
+    //   initial_uv: 258.456789,
+    //   initial_ec: 305.678912,
+    //   initial_enh: 1178.912345,
+    //   initial_co2: 1049.123456,
+    //   updated_uv: 139.234567,
+    //   updated_ec: 441.234567,
+    //   updated_enh: 696.789123,
+    //   updated_co2: 1219.123456,
+    //   cost: 14543210.987654,
+    //   quadkey: '033111131320015678',
+    //   date: '2023-05-15',
+    // },
+    // {
+    //   building_id: 746931016,
+    //   suggested_refurbishment: 0,
+    //   initial_uv: 282.345678,
+    //   initial_ec: 325.123456,
+    //   initial_enh: 1265.432109,
+    //   initial_co2: 1103.456789,
+    //   updated_uv: 153.678912,
+    //   updated_ec: 476.789123,
+    //   updated_enh: 721.234567,
+    //   updated_co2: 1291.234567,
+    //   cost: 15321098.765432,
+    //   quadkey: '033111131320016789',
+    //   date: '2023-05-16',
+    // },
+    // {
+    //   building_id: 746931017,
+    //   suggested_refurbishment: 1,
+    //   initial_uv: 252.789123,
+    //   initial_ec: 302.345678,
+    //   initial_enh: 1169.123456,
+    //   initial_co2: 1039.56789,
+    //   updated_uv: 137.123456,
+    //   updated_ec: 436.456789,
+    //   updated_enh: 692.345678,
+    //   updated_co2: 1205.678912,
+    //   cost: 14209876.54321,
+    //   quadkey: '033111131320017890',
+    //   date: '2023-05-17',
+    // },
+    // {
+    //   building_id: 746931018,
+    //   suggested_refurbishment: 0,
+    //   initial_uv: 277.234567,
+    //   initial_ec: 321.789123,
+    //   initial_enh: 1254.56789,
+    //   initial_co2: 1094.123456,
+    //   updated_uv: 149.456789,
+    //   updated_ec: 469.123456,
+    //   updated_enh: 717.890123,
+    //   updated_co2: 1271.234567,
+    //   cost: 15098765.432109,
+    //   quadkey: '033111131320018901',
+    //   date: '2023-05-18',
+    // },
+    // {
+    //   building_id: 746931019,
+    //   suggested_refurbishment: 1,
+    //   initial_uv: 267.890123,
+    //   initial_ec: 311.234567,
+    //   initial_enh: 1203.456789,
+    //   initial_co2: 1069.123456,
+    //   updated_uv: 143.678912,
+    //   updated_ec: 449.56789,
+    //   updated_enh: 704.123456,
+    //   updated_co2: 1241.234567,
+    //   cost: 14087654.321098,
+    //   quadkey: '033111131320019012',
+    //   date: '2023-05-19',
+    // },
   ];
+
   // Mock properties
   const properties = [
     'building_id',
@@ -440,12 +420,12 @@ function PlotsForm({
     'date',
   ];
 
-  const configuration = {
+  const configuration: ConfigurationModel = {
     title: watch('name') || 'Vista previa del gráfico',
     categories: watch('configuration.categories') || '',
     values: watch('configuration.values') || '',
     barStyle: watch('configuration.barStyle') || 'VERTICAL',
-    interval: watch('configuration.interval') || 10,
+    interval: watch('configuration.interval'),
     minValue: watch('configuration.minValue'),
     maxValue: watch('configuration.maxValue'),
     histogramStyle: watch('configuration.histogramStyle') || 'VERTICAL',
@@ -470,54 +450,6 @@ function PlotsForm({
     headerAlign: 'center' as const,
   }));
 
-  function renderPlotForm(
-    plotTypeSelected: string,
-    formControl: Control<PlotsFormData>,
-    translate: (key: string) => string,
-    availableProperties: string[],
-  ) {
-    switch (plotTypeSelected) {
-      case PlotType.BAR_DIAGRAM:
-        return (
-          <BarDiagramForm
-            {...{ control: formControl, t: translate, properties: availableProperties }}
-          />
-        );
-      case PlotType.HISTOGRAM:
-        return (
-          <HistogramForm
-            {...{ control: formControl, t: translate, properties: availableProperties }}
-          />
-        );
-      case PlotType.PIE_CHART:
-        return (
-          <PieDiagramForm
-            {...{ control: formControl, t: translate, properties: availableProperties }}
-          />
-        );
-      case PlotType.SCATTERPLOT:
-        return (
-          <ScatterDiagramForm
-            {...{ control: formControl, t: translate, properties: availableProperties }}
-          />
-        );
-      case PlotType.TIME_SERIES_PLOT:
-        return (
-          <TimeSeriesDiagramForm
-            {...{ control: formControl, t: translate, properties: availableProperties }}
-          />
-        );
-      default:
-        return (
-          <Box sx={{ display: 'flex', alignItems: 'center', height: '100%' }}>
-            <Typography variant="body2" color="text.secondary">
-              {translate('common.select_plot_type')}
-            </Typography>
-          </Box>
-        );
-    }
-  }
-
   return (
     <Box
       component="form"
@@ -530,7 +462,7 @@ function PlotsForm({
           <Box>
             <Accordion className="accordion-style" defaultExpanded>
               <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-                <Typography sx={{ margin: '0px' }}>
+                <Typography sx={{ margin: '0px', ...theme.typography.labelLarge }}>
                   {t(`${TRANSLATION_PREFIX}.sections.plotInformation`)}
                 </Typography>
               </AccordionSummary>
@@ -589,7 +521,7 @@ function PlotsForm({
           <Box>
             <Accordion className="accordion-style" defaultExpanded>
               <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-                <Typography>
+                <Typography sx={{ ...theme.typography.labelLarge }}>
                   {t(`${TRANSLATION_PREFIX}.sections.configurationInformation`)}
                 </Typography>
               </AccordionSummary>
@@ -679,7 +611,7 @@ function PlotsForm({
         }}
       >
         <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-          <Typography sx={{ margin: '0px' }}>
+          <Typography sx={{ margin: '0px', ...theme.typography.labelLarge }}>
             {t(`${TRANSLATION_PREFIX}.sections.details`)}
           </Typography>
         </AccordionSummary>
@@ -718,7 +650,7 @@ export function PlotsFormAdapter({
   onCancel,
   isLoading,
   onChange,
-}: FormComponentRenderProps<PlotsFormData>): React.ReactElement {
+}: Readonly<FormComponentRenderProps<PlotsFormData>>): React.ReactElement {
   return (
     <PlotsForm
       initialData={initialData}

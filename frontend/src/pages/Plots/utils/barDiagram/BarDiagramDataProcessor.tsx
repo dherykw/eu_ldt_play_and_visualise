@@ -1,4 +1,5 @@
 import { ConfigurationModel } from '../../../../models/dataLayers.model';
+import formatString from '../../../../utils/formatString';
 import { convertValuesToArray, DataItem, DEFAULT_COLORS } from '../shared';
 
 export interface BarSeriesData {
@@ -43,7 +44,7 @@ const createBarDataByColumnNames = (
 
     return {
       type: 'bar' as const,
-      name: `${valueKey}`,
+      name: formatString(valueKey),
       x: xData,
       y: yData,
       orientation: isHorizontal ? 'h' : 'v',
@@ -54,50 +55,17 @@ const createBarDataByColumnNames = (
   });
 };
 
-const createBarDataByColumnValues = (
-  configLegend: string,
-  configValues: string,
-  data: DataItem[],
-  isHorizontal: boolean = false,
-): BarSeriesData[] => {
-  const valuesArray = convertValuesToArray(configValues);
-
-  return data.map((item, idx) => {
-    const itemValues = valuesArray.map((val) => item[val]);
-
-    const xData = isHorizontal ? itemValues : valuesArray;
-    const yData = isHorizontal ? valuesArray : itemValues;
-
-    return {
-      type: 'bar' as const,
-      name: `${item[configLegend]}`,
-      x: xData,
-      y: yData,
-      orientation: isHorizontal ? 'h' : 'v',
-      marker: {
-        color: DEFAULT_COLORS[idx % DEFAULT_COLORS.length],
-      },
-    };
-  });
-};
-
 export default function getBarDiagramData(
   configuration: ConfigurationModel,
   data: DataItem[],
 ): BarDiagramResult {
-  let barData: BarSeriesData[] = [];
   const isHorizontal = configuration.barStyle === 'HORIZONTAL';
-
-  if (configuration.categories && configuration.values) {
-    barData = createBarDataByColumnNames(
-      configuration.categories,
-      configuration.values,
-      data,
-      isHorizontal,
-    );
-  } else if (configuration.legend && configuration.values) {
-    barData = createBarDataByColumnValues(configuration.legend, configuration.values, data);
-  }
+  const barData: BarSeriesData[] = createBarDataByColumnNames(
+    configuration.categories,
+    configuration.values,
+    data,
+    isHorizontal,
+  );
 
   return {
     title: configuration.title || '',

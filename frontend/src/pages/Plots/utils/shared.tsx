@@ -1,9 +1,3 @@
-import { BarSeriesData } from './barDiagram/BarDiagramDataProcessor';
-import { HistogramSeriesData } from './histogram/HistrogramDataProcessor';
-import { PieSeriesData } from './pieChart/PieChartDataProcessor';
-import { ScatterSeriesData } from './scatterPlot/ScatterPlotDataProcessor';
-import { TimeSeriesData } from './timeSeries/TimeSeriesDataProcessor';
-
 export enum PlotType {
   BAR_DIAGRAM = 'BAR_DIAGRAM',
   PIE_CHART = 'PIE_CHART',
@@ -16,16 +10,9 @@ export interface DataItem {
   [key: string]: string | number;
 }
 
-export type PlotSeriesData =
-  | BarSeriesData
-  | PieSeriesData
-  | HistogramSeriesData
-  | ScatterSeriesData
-  | TimeSeriesData;
-
 export const DEFAULT_COLORS = ['#87CEFA', '#FFB6C1', '#90EE90', '#FFD700'];
 
-export function convertValuesToArray(values: string | string[]): string[] {
+export function convertValuesToArray(values: unknown | unknown[]): string[] {
   let result: string[] = [];
 
   // If it's already an array, return it directly

@@ -28,6 +28,7 @@ declare module '@mui/material/styles' {
 
     // Labels
     labelMedium: React.CSSProperties;
+    labelLarge: React.CSSProperties;
 
     // Buttons
     buttonBold: React.CSSProperties;

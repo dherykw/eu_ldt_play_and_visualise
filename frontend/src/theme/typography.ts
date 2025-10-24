@@ -96,6 +96,13 @@ const labelVariants = {
     lineHeight: '16px',
     letterSpacing: '0.5px',
   },
+  labelLarge: {
+    fontSize: '14px',
+    fontWeight: 600,
+    lineHeight: '20px',
+    letterSpacing: '0.1px',
+    color: '#1D1B20',
+  },
 };
 
 const buttonVariants = {

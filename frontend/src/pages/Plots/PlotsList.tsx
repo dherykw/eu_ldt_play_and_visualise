@@ -4,39 +4,43 @@ import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import PVActionsMenu, { createDefaultPVActions } from '../../components/PVDataGrid/PVActionsMenu';
 import GenericDataGrid from '../../components/PVDataGrid/PVDataGrid';
+import { ListActions } from '../../crud/CrudView';
 import { PlotsModel } from '../../models/plots.model';
 
 interface PlotsListProps {
   readonly data: PlotsModel[];
-  readonly onEdit: (record: PlotsModel) => void;
-  readonly onRemove: (record: PlotsModel) => void;
+  // readonly onEdit: (record: PlotsModel) => void;
+  // readonly onRemove: (record: PlotsModel) => void;
+  readonly actions: ListActions<PlotsModel>;
   readonly checkboxSelection: boolean;
 }
 
-function PlotsList({ data, onEdit, onRemove, checkboxSelection }: PlotsListProps) {
+function PlotsList({ data, actions, checkboxSelection }: PlotsListProps) {
   const { t } = useTranslation();
 
   const getActions = useCallback(
     (record: PlotsModel) => {
-      const editAction = () => onEdit(record);
-      const removeAction = () => onRemove(record);
+      const editAction = () => actions?.onEdit?.(record);
+      const removeAction = () => actions?.onRemove?.(record);
       return createDefaultPVActions(t, editAction, removeAction);
     },
-    [t, onEdit, onRemove],
+    [t, actions],
   );
 
   const columns: GridColDef<PlotsModel>[] = [
     {
       field: 'name',
       headerName: t('domains.plots.fields.name'),
-      flex: 1,
+      minWidth: 450,
       sortable: true,
       disableColumnMenu: true,
     },
     {
-      field: 'region',
-      headerName: t('domains.plots.fields.region'),
+      field: 'plot_type',
+      headerName: t('domains.plots.fields.plotType'),
+      width: 200,
       sortable: true,
+      flex: 1,
       disableColumnMenu: true,
     },
     {

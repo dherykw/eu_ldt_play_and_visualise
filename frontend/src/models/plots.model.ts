@@ -1,5 +1,5 @@
 export interface ConfigurationModel {
-  [key: string]: unknown;
+  [key: string]: string;
 }
 
 export type AssociationType = 'ELEMENT' | 'LAYER' | 'SCENARIO';

@@ -391,7 +391,8 @@
     "rowsPerPage": "Zeilen pro Seite",
     "of": "von",
     "noRows": "Keine Zeilen",
-    "removeFilter": "Filter entfernen"
+    "removeFilter": "Filter entfernen",
+    "confirm": "Bestätigen"
   },
   "errorBoundary": {
     "title": "Hoppla! Etwas ist schief gelaufen.",

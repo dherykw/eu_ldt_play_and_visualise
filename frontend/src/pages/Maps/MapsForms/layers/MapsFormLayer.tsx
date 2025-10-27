@@ -244,8 +244,9 @@ function MapsFormLayer({
         sx={{
           display: 'flex',
           alignItems: 'center',
-          justifyContent: 'center',
+          justifyContent: 'left',
           maxWidth: '402px',
+          ml: 2,
         }}
       >
         <PVSwitch
@@ -259,16 +260,16 @@ function MapsFormLayer({
         sx={{
           display: 'flex',
           alignItems: 'center',
-          justifyContent: 'center',
+          justifyContent: 'right',
           maxWidth: '402px',
           gap: '8px',
         }}
       >
-        <PVButton onClick={onSubmit} variants={{ type: 'primary', scope: 'crud' }}>
-          {t('common.ok')}
-        </PVButton>
         <PVButton onClick={onCancel} variants={{ type: 'secondary', scope: 'crud' }}>
           {t('common.cancel')}
+        </PVButton>
+        <PVButton onClick={onSubmit} variants={{ type: 'primary', scope: 'crud' }}>
+          {t('common.confirm')}
         </PVButton>
       </Box>
     </Box>

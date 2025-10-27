@@ -391,7 +391,8 @@
     "rowsPerPage": "Rows per page",
     "removeFilter": "Remove filter",
     "of": "of",
-    "noRows": "No rows"
+    "noRows": "No rows",
+    "confirm": "Confirm"
   },
   "errorBoundary": {
     "title": "Oops! Something went wrong.",

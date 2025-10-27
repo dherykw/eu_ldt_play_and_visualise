@@ -202,7 +202,7 @@ describe('MapsFormLayer Component', () => {
     expect(
       screen.queryByLabelText(`${TRANSLATION_PREFIX}.fields.mapFonts`),
     ).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'common.ok' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'common.confirm' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'common.cancel' })).toBeInTheDocument();
   });
 
@@ -278,7 +278,7 @@ describe('MapsFormLayer Component', () => {
       </ApiServiceContext.Provider>,
     );
 
-    const okButton = screen.getByRole('button', { name: 'common.ok' });
+    const okButton = screen.getByRole('button', { name: 'common.confirm' });
     await user.click(okButton);
 
     await waitFor(() => {

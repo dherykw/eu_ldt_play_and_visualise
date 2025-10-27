@@ -391,7 +391,8 @@
     "rowsPerPage": "Filas por página",
     "removeFilter": "Eliminar filtro",
     "of": "de",
-    "noRows": "No hay registros"
+    "noRows": "No hay registros",
+    "confirm": "Confirmar"
   },
   "errorBoundary": {
     "title": "¡Ups! Algo salió mal.",

@@ -391,7 +391,8 @@
     "rowsPerPage": "Lignes par page",
     "removeFilter": "Supprimer le filtre",
     "of": "de",
-    "noRows": "Aucune ligne"
+    "noRows": "Aucune ligne",
+    "confirm": "Confirmer"
   },
   "errorBoundary": {
     "title": "Oups ! Quelque chose s'est mal passé.",

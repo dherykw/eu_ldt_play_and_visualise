@@ -1,4 +1,5 @@
 import { MapError, MapSource } from '../components/Maps/maps.interfaces';
+import { DataItem } from '../pages/Plots/utils/shared';
 import { CustomError, IApiService } from '../services/api';
 
 function handleApiResponseErrors(sourceId: string, errors: string[]): MapError[] {
@@ -85,13 +86,13 @@ export async function fetchLayersData(
   apiService: IApiService,
   dataLayerId: string,
 ): Promise<{
-    data: GeoJSON.GeoJSON | null;
+    data: DataItem[] | null;
     properties: string[];
     errors: string[];
   }> {
   try {
     const response = await apiService.request<{
-      data: GeoJSON.GeoJSON | null;
+      data: DataItem[] | null;
       properties: string[];
       errors?: string[];
     }>(`dataLayers/${dataLayerId}/updateLayer?type=plot`, 'GET');

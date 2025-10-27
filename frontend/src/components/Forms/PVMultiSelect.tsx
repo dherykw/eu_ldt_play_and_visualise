@@ -1,5 +1,5 @@
 import { ExpandMore } from '@mui/icons-material';
-import { Autocomplete, AutocompleteProps, Chip, TextField, TextFieldProps } from '@mui/material';
+import { Autocomplete, AutocompleteProps, TextField, TextFieldProps } from '@mui/material';
 import React from 'react';
 import {
   Control,
@@ -37,7 +37,7 @@ function PVMultiSelect<TF extends FieldValues, TN extends Path<TF> = Path<TF>>({
   defaultValue,
   textFieldProps,
   autocompleteProps,
-  maxChips = 1,
+  maxChips = 2,
 }: Props<TF, TN>): React.ReactElement {
   const { t } = useTranslation();
 
@@ -56,6 +56,7 @@ function PVMultiSelect<TF extends FieldValues, TN extends Path<TF> = Path<TF>>({
           popupIcon={<ExpandMore />}
           renderInput={(params) => (
             <TextField
+              // eslint-disable-next-line react/jsx-props-no-spreading
               {...params}
               label={label}
               margin="none"
@@ -77,61 +78,42 @@ function PVMultiSelect<TF extends FieldValues, TN extends Path<TF> = Path<TF>>({
               }}
               sx={{
                 '& .MuiInputBase-root': {
-                  height: '56px',
-                  maxHeight: '56px',
+                  minHeight: '56px',
                   paddingRight: '14px',
-                  paddingLeft: '10px',
+                  paddingLeft: '14px',
                   boxSizing: 'border-box',
                   backgroundColor: 'white',
-                  overflow: 'hidden',
                 },
                 '& .MuiInputBase-input': {
-                  paddingLeft: '40px',
-                  lineHeight: '44px',
-                  height: '44px',
+                  height: '1.4375em',
                   boxSizing: 'border-box',
                   backgroundColor: 'white',
-                  overflow: 'hidden',
                 },
                 '& .MuiAutocomplete-inputRoot': {
-                  flexWrap: 'nowrap',
-                  maxWidth: '100%',
+                  flexWrap: 'wrap',
+                  gap: '4px',
                 },
+                ...textFieldProps?.sx,
               }}
             />
           )}
-          renderValue={(value, getTagProps) =>
-            value
-            .slice(0, maxChips)
-            .map((option, index) => (
-                <Chip
-                key={option.value}
-                label={option.label}
-                {...getTagProps({ index })}
-                sx={{
-                    maxWidth: '150px',
-                    textOverflow: 'ellipsis',
-                    overflow: 'hidden',
-                    whiteSpace: 'nowrap',
-                  }}
-              />
-            ))
-            .concat(
-              value.length > maxChips
-                ? [
-                    <Chip
-                        key="more"
-                        label={`+${value.length - maxChips}`}
-                        sx={{ backgroundColor: 'grey.300' }}
-                      />,
-                    ]
-                : [],
-            )
-          }
+          limitTags={maxChips}
+          getLimitTagsText={(more) => `+${more}`}
+          slotProps={{
+            chip: {
+              sx: {
+                maxWidth: '150px',
+                textOverflow: 'ellipsis',
+                overflow: 'hidden',
+                whiteSpace: 'nowrap',
+              },
+            },
+          }}
           onChange={(_, value) => field.onChange(value.map((option) => option.value))}
           onBlur={field.onBlur}
           value={field.value ? options.filter((option) => field.value.includes(option.value)) : []}
           disabled={autocompleteProps?.disabled}
+          // eslint-disable-next-line react/jsx-props-no-spreading
           {...autocompleteProps}
         />
       )}

@@ -10,9 +10,9 @@ import {
 import {
   fetchDataLayerData,
   getAPIAuthInfo,
+  getCsrfHandshake,
   getDataFromAPI,
   getDataFromDB,
-  getCsrfHandshake,
 } from '@services/dataLayerData.service.js';
 import {
   streamDataLayerData,
@@ -23,8 +23,8 @@ import { constants as HTTP_CONSTANTS } from 'http2';
 import { authProvider } from '../providers/provider-resolver.js';
 import {
   DataLayerBody,
-  DataLayerParams,
   DataLayerDataType,
+  DataLayerParams,
 } from '../types/dataLayer.types.js';
 import { FilterRoute } from '../types/filter.type.js';
 import { sanitizeResponse } from '../utils/sanitizeResponse.js';

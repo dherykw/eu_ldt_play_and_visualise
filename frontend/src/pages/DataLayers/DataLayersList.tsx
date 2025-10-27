@@ -64,6 +64,13 @@ function DataLayersList({ data, actions, checkboxSelection }: DataLayersListProp
       renderCell: (params) => params?.row?.dataSource?.name,
     },
     {
+      field: 'plotsCount',
+      headerName: t('maps.plots'),
+      flex: 1,
+      sortable: true,
+      disableColumnMenu: true,
+    },
+    {
       field: 'actions',
       renderHeader: () => null,
       sortable: false,

@@ -2439,6 +2439,9 @@ paths:
                     type: string
                   description: Configuration object for the data layer
                   maxProperties: 250
+                plotsCount:
+                  type: integer
+                  description: Number of plots associated with the data layer
         '400':
           description: Default Response
           schema:

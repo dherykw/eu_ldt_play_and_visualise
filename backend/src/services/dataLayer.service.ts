@@ -21,6 +21,7 @@ import {
 import { buildQuery } from '../utils/buildQueryFilter.js';
 import { toDataLayerResponse } from '../utils/datalayer.mapper.js';
 import { insertAsset, updateAssetWithLineage } from './asset.service.js';
+import { listPlotsService } from './plot.service.js';
 
 export async function getDataLayerByNameService(name: string) {
   if (!name) {
@@ -171,14 +172,24 @@ export async function listDataLayersService(filters: any) {
     return [];
   }
 
-  return dataLayers.map((dataLayer) =>
-    toDataLayerResponse(
-      dataLayer,
-      dataLayer.scope,
-      dataLayer.datasource,
-      dataLayer.scope.municipality
-    )
+  const dataLayersWithPlots = await Promise.all(
+    dataLayers.map(async (dataLayer) => {
+      const plots = await listPlotsService(dataLayer.dataValues.id, []);
+      const plotsCount = plots.length;
+
+      return {
+        ...toDataLayerResponse(
+          dataLayer,
+          dataLayer.scope,
+          dataLayer.datasource,
+          dataLayer.scope.municipality
+        ),
+        plotsCount,
+      };
+    })
   );
+
+  return dataLayersWithPlots;
 }
 
 export function buildUpdateData(body: DataLayerBody): Partial<DataLayer> {

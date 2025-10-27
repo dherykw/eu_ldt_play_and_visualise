@@ -110,7 +110,7 @@ function PlotsForm({
   // Watch the plotType field specifically
   const plotType = watch('plotType') ?? '';
 
-  // const [plotData, setData] = useState<GeoJSON.GeoJSON | null>(null);
+  // const [plotData, setData] = useState<DataItem[] | null>(null);
   // const [properties, setFeatures] = useState<string[]>([]);
 
   // useEffect(() => {
@@ -118,6 +118,7 @@ function PlotsForm({
   //     const fetchData = async () => {
   //       try {
   //         const result = await fetchLayersData(apiService, dataLayerId);
+  //         console.log('Fetched layers data:', result);
   //         setData(result.data);
   //         setFeatures(result.properties);
   //       } catch {
@@ -590,7 +591,9 @@ function PlotsForm({
             alignItems: 'center',
           }}
         >
-          <PlotPreview data={plotData} configuration={configuration} plotType={plotType} />
+          {plotData && (
+            <PlotPreview data={plotData} configuration={configuration} plotType={plotType} />
+          )}{' '}
         </Box>
       </Box>
       <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>

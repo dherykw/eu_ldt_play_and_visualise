@@ -29,6 +29,8 @@ describe('mapLayerUtils', () => {
         beforeKey: null,
         color: '#FFFFFF',
         interactive: true,
+        height: 0,
+        unit: '',
       },
     },
     {
@@ -42,6 +44,8 @@ describe('mapLayerUtils', () => {
         beforeKey: 'key1',
         color: '#000000',
         interactive: true,
+        height: 0,
+        unit: '',
       },
     },
     {
@@ -55,6 +59,8 @@ describe('mapLayerUtils', () => {
         beforeKey: null,
         color: '#FF0000',
         interactive: true,
+        height: 0,
+        unit: '',
       },
     },
   ];
@@ -107,6 +113,8 @@ describe('mapLayerUtils', () => {
           beforeKey: null,
           color: '#CCCCCC',
           interactive: true,
+          height: 0,
+          unit: '',
         },
       };
       editMapLayer(layerToEdit, dependencies);
@@ -138,6 +146,8 @@ describe('mapLayerUtils', () => {
           beforeKey: null,
           color: '#CCCCCC',
           interactive: true,
+          height: 0,
+          unit: '',
         },
       };
       deleteMapLayer(layerToDelete, dependencies);
@@ -194,6 +204,8 @@ describe('mapLayerUtils', () => {
           beforeKey: null,
           color: '#CCCCCC',
           interactive: true,
+          height: 0,
+          unit: '',
         },
       };
       toggleMapLayerVisibility(layerToToggle, dependencies);
@@ -304,6 +316,8 @@ describe('mapLayerUtils', () => {
         visibility: true,
         beforeKey: null,
         interactive: true,
+        height: 0,
+        unit: '',
       },
     };
 

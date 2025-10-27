@@ -255,6 +255,8 @@ describe('MapsFormLayer Component', () => {
         key: 'layer-id-123-circle',
         beforeKey: null,
         interactive: true,
+        height: 0,
+        unit: '',
       },
       id: 'layer-id-123',
     };

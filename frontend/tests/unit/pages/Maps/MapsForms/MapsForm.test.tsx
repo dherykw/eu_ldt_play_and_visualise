@@ -255,6 +255,8 @@ describe('MapsForm', () => {
             beforeKey: 'some-before-key',
             key: 'some-key',
             interactive: true,
+            height: 0,
+            unit: '',
           },
         },
       ],

@@ -25,6 +25,7 @@ describe('MapButtons', () => {
         handleSetMapMode={mockHandleSetMode}
         currentMapMode={MAP_MODES.SUMMARY}
         hasLayers
+        enable3D={false}
       />,
     );
 
@@ -47,6 +48,7 @@ describe('MapButtons', () => {
         handleSetMapMode={mockHandleSetMode}
         currentMapMode={MAP_MODES.TWO_D_VIEW}
         hasLayers
+        enable3D={false}
       />,
     );
 

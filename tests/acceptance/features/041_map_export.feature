@@ -1,7 +1,7 @@
-@TS12933 @TP12617 @webGL
+@TS12933 @TP12617 @webGL @mode:serial
 Feature: [P&V-EXP01] Export a map as an image (ID: 12933)
 
-  @preconditions @skip
+  @preconditions
   Scenario Outline: Map exporting preparation
     Given I am logged in as <user>
     And I navigate to "Maps"

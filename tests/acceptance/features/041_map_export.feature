@@ -1,4 +1,4 @@
-@TS12933 @TP12617 @webGL @only
+@TS12933 @TP12617 @webGL
 Feature: [P&V-EXP01] Export a map as an image (ID: 12933)
 
   @preconditions @skip

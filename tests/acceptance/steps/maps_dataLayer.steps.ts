@@ -1,8 +1,7 @@
 import {When, Then, Before} from "../support/hooks";
-import {checkAccessibility} from "../support/checkAccessibility";
+import {checkAxeIfTagged} from "../support/commonFunctions";
 import {MapsPage} from "./pageObject/maps.page";
 import {DataTable} from "playwright-bdd";
-import {expect} from "@playwright/test";
 import {blockResponses, updateResponse} from "../support/commonFunctions";
 
 
@@ -15,13 +14,7 @@ Before(async ({page}) => {
 
 Then('a form to add a new data layer is displayed', async ({page, $tags}) => {
     await mapsPage.dataLayerFormDisplayed()
-    if ($tags.includes("@axe")) {
-        await page.waitForLoadState('networkidle')
-        // await page.waitForTimeout(500)
-        const violations = await checkAccessibility(page);
-        expect.soft(violations)
-            .toHaveLength(0);
-    }
+    await checkAxeIfTagged(page, { tags: $tags, waitForNetworkIdle: true });
 });
 
 When('I navigate to maps {string}', async ({}, name: string) => {

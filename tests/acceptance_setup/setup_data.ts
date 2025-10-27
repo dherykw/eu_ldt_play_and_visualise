@@ -30,9 +30,9 @@ export async function createData(dataName: string, tokens:any) {
     const dataArray = JSON.parse(fs.readFileSync(__dirname + `/${dataName}.json`, 'utf8'));
 
     for (const dataObject of dataArray) {
-        if (dataName === 'municipalities') {
+        if (dataName === 'municipalities' && dataObject.dataSources[0]) {
             const dataSourceToSet = JSON.parse(fs.readFileSync(__dirname + `/temp/dataSources/${dataObject.dataSources[0]}.json`, 'utf8'))
-            dataObject.dataSources[0] = dataSourceToSet.id
+            dataObject.dataSources[0] = dataSourceToSet?.id
         }
         if (dataName === 'dataLayers') {
             const dataSourceToSet = JSON.parse(fs.readFileSync(__dirname + `/temp/dataSources/${dataObject.dataSource}.json`, 'utf8'))

@@ -11,6 +11,8 @@ Feature: [P&V-MUN01] Create and configure a new municipality
     Then a form to add a new municipality is displayed
     When I fill required fields for municipality "AT_Mun-FTC01"
     And I click "Save" button
+    Then warning dialog "Save" appear
+    When I click "Save" button
     Then "A new Municipality has been added" message is displayed
     And I filter data with "AT_Mun-FTC01"
     And new "AT_Mun-FTC01" municipality is displayed in list
@@ -64,6 +66,8 @@ Feature: [P&V-MUN01] Create and configure a new municipality
     Then a form to add a new municipality is displayed
     When I fill required fields for municipality "AT_Mun1"
     And I click "Cancel" button
+    Then warning dialog "Discard" appear
+    When I click "Discard" button
     Then "A new Municipality has been added" message is not displayed
 
 

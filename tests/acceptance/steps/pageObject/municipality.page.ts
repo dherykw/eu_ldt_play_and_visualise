@@ -95,6 +95,8 @@ export class MunicipalityPage extends CommonPage {
             .fill(boundaries.maxLongitude.toFixed(defaultMaxLength));
         await this.spinButtonLocator("Min Longitude")
             .fill(boundaries.minLongitude.toFixed(defaultMaxLength));
+        await this.spinButtonLocator("Min Longitude")
+            .press("Tab");
         if (options.fieldName) {
             await this.spinButtonLocator(options.fieldName)
                 .fill(boundaries[toCamelCase(options.fieldName)].toFixed(options.lengthAfterDot)
@@ -102,6 +104,7 @@ export class MunicipalityPage extends CommonPage {
             await this.spinButtonLocator(options.fieldName)
                 .press("Tab");
         }
+        await this.page.waitForLoadState("networkidle");
     }
 
     async openDataSourceDropDown() {

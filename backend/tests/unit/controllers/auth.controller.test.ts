@@ -71,6 +71,7 @@ describe('Auth Controller', () => {
         child: vi.fn(),
         level: 'info',
         silent: vi.fn(),
+        msgPrefix: '',
       } as FastifyBaseLogger,
     };
 
@@ -215,6 +216,7 @@ describe('Auth Controller', () => {
         httpOnly: true,
         secure: true,
         sameSite: 'lax',
+        priority: 'high',
       });
       expect(mockReply.setCookie).toHaveBeenCalledWith(
         'access_token',
@@ -224,6 +226,7 @@ describe('Auth Controller', () => {
           httpOnly: true,
           secure: true,
           sameSite: 'lax',
+          priority: 'high',
         }
       );
       expect(mockReply.setCookie).toHaveBeenCalledWith(
@@ -234,6 +237,7 @@ describe('Auth Controller', () => {
           httpOnly: true,
           secure: true,
           sameSite: 'lax',
+          priority: 'high',
         }
       );
       expect(mockReply.redirect).toHaveBeenCalledWith('http://localhost:3000');
@@ -568,6 +572,7 @@ describe('Auth Controller', () => {
         secure: true,
         sameSite: 'lax',
         domain: testCookieDomain,
+        priority: 'high',
       });
       expect(mockReply.setCookie).toHaveBeenCalledWith(
         'access_token',
@@ -578,6 +583,7 @@ describe('Auth Controller', () => {
           secure: true,
           sameSite: 'lax',
           domain: testCookieDomain,
+          priority: 'high',
         }
       );
       expect(mockReply.setCookie).toHaveBeenCalledWith(
@@ -589,6 +595,7 @@ describe('Auth Controller', () => {
           secure: true,
           sameSite: 'lax',
           domain: testCookieDomain,
+          priority: 'high',
         }
       );
       expect(mockReply.redirect).toHaveBeenCalledWith('http://localhost:3000');
@@ -623,6 +630,7 @@ describe('Auth Controller', () => {
         httpOnly: true,
         secure: true,
         sameSite: 'lax',
+        priority: 'high',
       });
       expect(mockReply.setCookie).toHaveBeenCalledWith(
         'access_token',
@@ -632,6 +640,7 @@ describe('Auth Controller', () => {
           httpOnly: true,
           secure: true,
           sameSite: 'lax',
+          priority: 'high',
         }
       );
       expect(mockReply.setCookie).toHaveBeenCalledWith(
@@ -642,6 +651,7 @@ describe('Auth Controller', () => {
           httpOnly: true,
           secure: true,
           sameSite: 'lax',
+          priority: 'high',
         }
       );
       expect(mockReply.redirect).toHaveBeenCalledWith('http://localhost:3000');
@@ -676,6 +686,7 @@ describe('Auth Controller', () => {
         httpOnly: true,
         secure: false,
         sameSite: 'lax',
+        priority: 'high',
       });
       expect(mockReply.setCookie).toHaveBeenCalledWith(
         'access_token',
@@ -685,6 +696,7 @@ describe('Auth Controller', () => {
           httpOnly: true,
           secure: false,
           sameSite: 'lax',
+          priority: 'high',
         }
       );
       expect(mockReply.setCookie).toHaveBeenCalledWith(
@@ -695,6 +707,7 @@ describe('Auth Controller', () => {
           httpOnly: true,
           secure: false,
           sameSite: 'lax',
+          priority: 'high',
         }
       );
       expect(mockReply.redirect).toHaveBeenCalledWith('http://localhost:3000');
@@ -729,6 +742,7 @@ describe('Auth Controller', () => {
         httpOnly: true,
         secure: true,
         sameSite: 'lax',
+        priority: 'high',
       });
       expect(mockReply.setCookie).toHaveBeenCalledWith(
         'access_token',
@@ -738,6 +752,7 @@ describe('Auth Controller', () => {
           httpOnly: true,
           secure: true,
           sameSite: 'lax',
+          priority: 'high',
         }
       );
       expect(mockReply.setCookie).toHaveBeenCalledWith(
@@ -748,6 +763,7 @@ describe('Auth Controller', () => {
           httpOnly: true,
           secure: true,
           sameSite: 'lax',
+          priority: 'high',
         }
       );
       expect(mockReply.redirect).toHaveBeenCalledWith('http://localhost:3000');
@@ -782,6 +798,78 @@ describe('Auth Controller', () => {
         'http://localhost:3000/403'
       );
     });
+
+    test('should set i18next cookie with correct locale and options based on access token', async () => {
+      const testLocale = 'es';
+      const mockAccessTokenWithLocale = `header.${Buffer.from(
+        JSON.stringify({ locale: testLocale })
+      ).toString('base64')}.signature`;
+
+      const mockTokens = {
+        accessToken: mockAccessTokenWithLocale,
+        refreshToken: REFRESH_TOKEN_MOCK,
+        idToken: ID_TOKEN_MOCK,
+      };
+      const mockRoles = [Roles.TECHNICIAN];
+
+      mockRequest.query = { code: 'auth_code' };
+      vi.mocked(authProvider.exchangeCodeForTokens).mockResolvedValue(
+        mockTokens
+      );
+      vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+        userInfo: { sub: 'user123' },
+        roles: mockRoles,
+      });
+
+      await callback(
+        mockRequest as unknown as FastifyRequest,
+        mockReply as unknown as FastifyReply
+      );
+
+      expect(mockReply.setCookie).toHaveBeenCalledWith('i18next', 'es-ES', {
+        path: '/',
+        httpOnly: false,
+        secure: true,
+        sameSite: 'lax',
+        priority: 'high',
+      });
+    });
+
+    test('should set i18next cookie with default locales when locale does not exist', async () => {
+      const testLocale = 'pt';
+      const mockAccessTokenWithLocale = `header.${Buffer.from(
+        JSON.stringify({ locale: testLocale })
+      ).toString('base64')}.signature`;
+
+      const mockTokens = {
+        accessToken: mockAccessTokenWithLocale,
+        refreshToken: REFRESH_TOKEN_MOCK,
+        idToken: ID_TOKEN_MOCK,
+      };
+      const mockRoles = [Roles.TECHNICIAN];
+
+      mockRequest.query = { code: 'auth_code' };
+      vi.mocked(authProvider.exchangeCodeForTokens).mockResolvedValue(
+        mockTokens
+      );
+      vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+        userInfo: { sub: 'user123' },
+        roles: mockRoles,
+      });
+
+      await callback(
+        mockRequest as unknown as FastifyRequest,
+        mockReply as unknown as FastifyReply
+      );
+
+      expect(mockReply.setCookie).toHaveBeenCalledWith('i18next', 'en-GB', {
+        path: '/',
+        httpOnly: false,
+        secure: true,
+        sameSite: 'lax',
+        priority: 'high',
+      });
+    });
   });
 
   describe('refreshToken', () => {
@@ -808,6 +896,7 @@ describe('Auth Controller', () => {
           httpOnly: true,
           secure: true,
           sameSite: 'lax',
+          priority: 'high',
         }
       );
       expect(mockReply.setCookie).toHaveBeenCalledWith(
@@ -818,6 +907,7 @@ describe('Auth Controller', () => {
           httpOnly: true,
           secure: true,
           sameSite: 'lax',
+          priority: 'high',
         }
       );
       expect(mockReply.setCookie).toHaveBeenCalledWith(
@@ -828,6 +918,67 @@ describe('Auth Controller', () => {
           httpOnly: true,
           secure: true,
           sameSite: 'lax',
+          priority: 'high',
+        }
+      );
+      expect(mockReply.status).toHaveBeenCalledWith(200);
+      expect(mockReply.send).toHaveBeenCalledWith({
+        message: 'Token refreshed',
+      });
+    });
+
+    test('should refresh tokens and set new cookies with domain when COOKIE_DOMAIN is defined', async () => {
+      const mockNewTokens = {
+        accessToken: ACCESS_TOKEN_MOCK,
+        refreshToken: REFRESH_TOKEN_MOCK,
+        idToken: ID_TOKEN_MOCK,
+      };
+      const testCookieDomain = 'test.com';
+
+      vi.stubEnv('COOKIE_DOMAIN', testCookieDomain);
+
+      mockRequest.cookies = { refresh_token: 'old_refresh_token' };
+      vi.mocked(authProvider.refreshToken).mockResolvedValue(mockNewTokens);
+
+      await refreshToken(
+        mockRequest as unknown as FastifyRequest,
+        mockReply as unknown as FastifyReply
+      );
+
+      expect(mockReply.setCookie).toHaveBeenCalledWith(
+        'access_token',
+        ACCESS_TOKEN_MOCK,
+        {
+          path: '/',
+          httpOnly: true,
+          secure: true,
+          sameSite: 'lax',
+          domain: testCookieDomain,
+          priority: 'high',
+        }
+      );
+      expect(mockReply.setCookie).toHaveBeenCalledWith(
+        'refresh_token',
+        REFRESH_TOKEN_MOCK,
+        {
+          path: '/',
+          httpOnly: true,
+          secure: true,
+          sameSite: 'lax',
+          domain: testCookieDomain,
+          priority: 'high',
+        }
+      );
+      expect(mockReply.setCookie).toHaveBeenCalledWith(
+        'id_token',
+        ID_TOKEN_MOCK,
+        {
+          path: '/',
+          httpOnly: true,
+          secure: true,
+          sameSite: 'lax',
+          domain: testCookieDomain,
+          priority: 'high',
         }
       );
       expect(mockReply.status).toHaveBeenCalledWith(200);
@@ -867,6 +1018,118 @@ describe('Auth Controller', () => {
         detail: 'Refresh error',
       });
     });
+
+    test('should set insecure cookies when ENABLE_INSECURE_COOKIE is defined', async () => {
+      const mockNewTokens = {
+        accessToken: ACCESS_TOKEN_MOCK,
+        refreshToken: REFRESH_TOKEN_MOCK,
+        idToken: ID_TOKEN_MOCK,
+      };
+
+      vi.stubEnv('ENABLE_INSECURE_COOKIE', 'true');
+
+      mockRequest.cookies = { refresh_token: 'old_refresh_token' };
+      vi.mocked(authProvider.refreshToken).mockResolvedValue(mockNewTokens);
+
+      await refreshToken(
+        mockRequest as unknown as FastifyRequest,
+        mockReply as unknown as FastifyReply
+      );
+
+      expect(mockReply.setCookie).toHaveBeenCalledWith(
+        'access_token',
+        ACCESS_TOKEN_MOCK,
+        {
+          path: '/',
+          httpOnly: true,
+          secure: false,
+          sameSite: 'lax',
+          priority: 'high',
+        }
+      );
+      expect(mockReply.setCookie).toHaveBeenCalledWith(
+        'refresh_token',
+        REFRESH_TOKEN_MOCK,
+        {
+          path: '/',
+          httpOnly: true,
+          secure: false,
+          sameSite: 'lax',
+          priority: 'high',
+        }
+      );
+      expect(mockReply.setCookie).toHaveBeenCalledWith(
+        'id_token',
+        ID_TOKEN_MOCK,
+        {
+          path: '/',
+          httpOnly: true,
+          secure: false,
+          sameSite: 'lax',
+          priority: 'high',
+        }
+      );
+      expect(mockReply.status).toHaveBeenCalledWith(200);
+      expect(mockReply.send).toHaveBeenCalledWith({
+        message: 'Token refreshed',
+      });
+    });
+
+    test('should set secure cookies when ENABLE_INSECURE_COOKIE is not defined', async () => {
+      const mockNewTokens = {
+        accessToken: ACCESS_TOKEN_MOCK,
+        refreshToken: REFRESH_TOKEN_MOCK,
+        idToken: ID_TOKEN_MOCK,
+      };
+
+      delete process.env.ENABLE_INSECURE_COOKIE;
+
+      mockRequest.cookies = { refresh_token: 'old_refresh_token' };
+      vi.mocked(authProvider.refreshToken).mockResolvedValue(mockNewTokens);
+
+      await refreshToken(
+        mockRequest as unknown as FastifyRequest,
+        mockReply as unknown as FastifyReply
+      );
+
+      expect(mockReply.setCookie).toHaveBeenCalledWith(
+        'access_token',
+        ACCESS_TOKEN_MOCK,
+        {
+          path: '/',
+          httpOnly: true,
+          secure: true,
+          sameSite: 'lax',
+          priority: 'high',
+        }
+      );
+      expect(mockReply.setCookie).toHaveBeenCalledWith(
+        'refresh_token',
+        REFRESH_TOKEN_MOCK,
+        {
+          path: '/',
+          httpOnly: true,
+          secure: true,
+          sameSite: 'lax',
+          priority: 'high',
+        }
+      );
+      expect(mockReply.setCookie).toHaveBeenCalledWith(
+        'id_token',
+        ID_TOKEN_MOCK,
+        {
+          path: '/',
+          httpOnly: true,
+          secure: true,
+          sameSite: 'lax',
+          priority: 'high',
+        }
+      );
+      expect(mockReply.status).toHaveBeenCalledWith(200);
+      expect(mockReply.send).toHaveBeenCalledWith({
+        message: 'Token refreshed',
+      });
+    });
   });
 
   describe('logout', () => {
@@ -885,18 +1148,181 @@ describe('Auth Controller', () => {
         httpOnly: true,
         secure: true,
         sameSite: 'lax',
+        priority: 'high',
       });
       expect(mockReply.clearCookie).toHaveBeenCalledWith('refresh_token', {
         path: '/',
         httpOnly: true,
         secure: true,
         sameSite: 'lax',
+        priority: 'high',
       });
       expect(mockReply.clearCookie).toHaveBeenCalledWith('id_token', {
         path: '/',
         httpOnly: true,
         secure: true,
         sameSite: 'lax',
+        priority: 'high',
+      });
+      expect(mockReply.status).toHaveBeenCalledWith(200);
+      expect(mockReply.send).toHaveBeenCalledWith({
+        message: 'Logged out successfully',
+      });
+    });
+
+    test('should clear cookies with domain when COOKIE_DOMAIN is defined', async () => {
+      const testCookieDomain = 'test.com';
+      vi.stubEnv('COOKIE_DOMAIN', testCookieDomain);
+
+      mockRequest.cookies = { id_token: 'valid_id_token' };
+      vi.mocked(authProvider.logout).mockResolvedValue(undefined);
+
+      await logout(
+        mockRequest as unknown as FastifyRequest,
+        mockReply as unknown as FastifyReply
+      );
+
+      expect(authProvider.logout).toHaveBeenCalledWith('valid_id_token');
+      expect(mockReply.clearCookie).toHaveBeenCalledWith('access_token', {
+        path: '/',
+        httpOnly: true,
+        secure: true,
+        sameSite: 'lax',
+        domain: testCookieDomain,
+        priority: 'high',
+      });
+      expect(mockReply.clearCookie).toHaveBeenCalledWith('refresh_token', {
+        path: '/',
+        httpOnly: true,
+        secure: true,
+        sameSite: 'lax',
+        domain: testCookieDomain,
+        priority: 'high',
+      });
+      expect(mockReply.clearCookie).toHaveBeenCalledWith('id_token', {
+        path: '/',
+        httpOnly: true,
+        secure: true,
+        sameSite: 'lax',
+        domain: testCookieDomain,
+        priority: 'high',
+      });
+      expect(mockReply.status).toHaveBeenCalledWith(200);
+      expect(mockReply.send).toHaveBeenCalledWith({
+        message: 'Logged out successfully',
+      });
+    });
+
+    test('should clear cookies without domain when COOKIE_DOMAIN is an empty string', async () => {
+      vi.stubEnv('COOKIE_DOMAIN', '');
+
+      mockRequest.cookies = { id_token: 'valid_id_token' };
+      vi.mocked(authProvider.logout).mockResolvedValue(undefined);
+
+      await logout(
+        mockRequest as unknown as FastifyRequest,
+        mockReply as unknown as FastifyReply
+      );
+
+      expect(authProvider.logout).toHaveBeenCalledWith('valid_id_token');
+      expect(mockReply.clearCookie).toHaveBeenCalledWith('access_token', {
+        path: '/',
+        httpOnly: true,
+        secure: true,
+        sameSite: 'lax',
+        priority: 'high',
+      });
+      expect(mockReply.clearCookie).toHaveBeenCalledWith('refresh_token', {
+        path: '/',
+        httpOnly: true,
+        secure: true,
+        sameSite: 'lax',
+        priority: 'high',
+      });
+      expect(mockReply.clearCookie).toHaveBeenCalledWith('id_token', {
+        path: '/',
+        httpOnly: true,
+        secure: true,
+        sameSite: 'lax',
+        priority: 'high',
+      });
+      expect(mockReply.status).toHaveBeenCalledWith(200);
+      expect(mockReply.send).toHaveBeenCalledWith({
+        message: 'Logged out successfully',
+      });
+    });
+
+    test('should clear insecure cookies when ENABLE_INSECURE_COOKIE is defined', async () => {
+      vi.stubEnv('ENABLE_INSECURE_COOKIE', 'true');
+
+      mockRequest.cookies = { id_token: 'valid_id_token' };
+      vi.mocked(authProvider.logout).mockResolvedValue(undefined);
+
+      await logout(
+        mockRequest as unknown as FastifyRequest,
+        mockReply as unknown as FastifyReply
+      );
+
+      expect(authProvider.logout).toHaveBeenCalledWith('valid_id_token');
+      expect(mockReply.clearCookie).toHaveBeenCalledWith('access_token', {
+        path: '/',
+        httpOnly: true,
+        secure: false,
+        sameSite: 'lax',
+        priority: 'high',
+      });
+      expect(mockReply.clearCookie).toHaveBeenCalledWith('refresh_token', {
+        path: '/',
+        httpOnly: true,
+        secure: false,
+        sameSite: 'lax',
+        priority: 'high',
+      });
+      expect(mockReply.clearCookie).toHaveBeenCalledWith('id_token', {
+        path: '/',
+        httpOnly: true,
+        secure: false,
+        sameSite: 'lax',
+        priority: 'high',
+      });
+      expect(mockReply.status).toHaveBeenCalledWith(200);
+      expect(mockReply.send).toHaveBeenCalledWith({
+        message: 'Logged out successfully',
+      });
+    });
+
+    test('should clear secure cookies when ENABLE_INSECURE_COOKIE is not defined', async () => {
+      delete process.env.ENABLE_INSECURE_COOKIE;
+
+      mockRequest.cookies = { id_token: 'valid_id_token' };
+      vi.mocked(authProvider.logout).mockResolvedValue(undefined);
+
+      await logout(
+        mockRequest as unknown as FastifyRequest,
+        mockReply as unknown as FastifyReply
+      );
+
+      expect(authProvider.logout).toHaveBeenCalledWith('valid_id_token');
+      expect(mockReply.clearCookie).toHaveBeenCalledWith('access_token', {
+        path: '/',
+        httpOnly: true,
+        secure: true,
+        sameSite: 'lax',
+        priority: 'high',
+      });
+      expect(mockReply.clearCookie).toHaveBeenCalledWith('refresh_token', {
+        path: '/',
+        httpOnly: true,
+        secure: true,
+        sameSite: 'lax',
+        priority: 'high',
+      });
+      expect(mockReply.clearCookie).toHaveBeenCalledWith('id_token', {
+        path: '/',
+        httpOnly: true,
+        secure: true,
+        sameSite: 'lax',
+        priority: 'high',
       });
       expect(mockReply.status).toHaveBeenCalledWith(200);
       expect(mockReply.send).toHaveBeenCalledWith({

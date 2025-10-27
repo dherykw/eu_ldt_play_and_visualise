@@ -8,7 +8,6 @@ import VideocamOutlined from '@mui/icons-material/VideocamOutlined';
 import ViewQuiltOutlinedIcon from '@mui/icons-material/ViewQuiltOutlined';
 import {
   Box,
-  Button,
   ListItemIcon,
   ListItemText,
   Menu,
@@ -19,6 +18,7 @@ import {
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { MAP_MODES } from '../../config/config.const';
+import PVButton from '../PVButton/PVButton';
 
 interface MapButtonsProps {
   readonly handleSetMapMode: (mode: string) => void;
@@ -88,31 +88,16 @@ function MapButtons({ handleSetMapMode, currentMapMode, hasLayers, enable3D }: M
     const isDisabled =
       isCurrentMode || !enabledModes.includes(button.mode) || compareDisabled || threeDDisabled;
 
-    let opacity = 0.8;
-    if (isCurrentMode) opacity = 1;
-    else if (isDisabled) opacity = 0.3;
-
     return (
-      <Button
+      <PVButton
         key={button.mode}
-        variant="text"
-        sx={{
-          opacity,
-          textDecoration: isCurrentMode ? 'underline' : 'none',
-          textDecorationThickness: '2px',
-          textUnderlineOffset: '4px',
-          height: '24px !important',
-          minHeight: '24px !important',
-          '& .MuiButton-startIcon': {
-            marginRight: '2px',
-          },
-        }}
-        startIcon={<button.icon />}
+        variants={{ type: 'primary', scope: 'map' }}
+        modifiers={{ selected: isCurrentMode, disabled: isDisabled }}
         onClick={() => handleSetMapMode(button.mode)}
-        disabled={isDisabled}
       >
+        <button.icon />
         {t(`${TRANSLATION_PREFIX}.${button.translationKey}`)}
-      </Button>
+      </PVButton>
     );
   };
 
@@ -143,30 +128,15 @@ function MapButtons({ handleSetMapMode, currentMapMode, hasLayers, enable3D }: M
         viewButtonsConfig.map((button) => renderModeButton(button))
       ) : (
         <>
-          <Button
-            variant="text"
-            sx={{
-              opacity: 0.8,
-              textDecoration: viewButtonsConfig.some((b) => b.mode === currentMapMode)
-                ? 'underline'
-                : 'none',
-              textDecorationThickness: '2px',
-              textUnderlineOffset: '4px',
-              height: '24px !important',
-              minHeight: '24px !important',
-              '& .MuiButton-startIcon': {
-                marginRight: '2px',
-              },
-              '& .MuiButton-endIcon': {
-                marginLeft: '4px',
-              },
-            }}
-            startIcon={React.createElement(getCurrentViewIcon())}
-            endIcon={<ExpandMoreIcon />}
+          <PVButton
+            variants={{ type: 'primary', scope: 'map' }}
             onClick={handleMenuClick}
+            modifiers={{ selected: viewButtonsConfig.some((b) => b.mode === currentMapMode) }}
           >
+            {React.createElement(getCurrentViewIcon())}
             {getCurrentViewLabel()}
-          </Button>
+            <ExpandMoreIcon />
+          </PVButton>
 
           <Menu
             data-testid="maps-view-mode-menu"

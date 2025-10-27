@@ -108,5 +108,25 @@
     },
     "type": "STATIC",
     "configuration": {}
+  },
+  {
+    "name": "fake_layer",
+    "dataSource": "AT_Rivers",
+    "scope": {
+      "type": "UNIVERSAL",
+      "municipality": "MUN_Rivers"
+    },
+    "type": "BASE",
+    "configuration": {}
+  },
+  {
+    "name": "UCS_Test",
+    "dataSource": "UCS_Test",
+    "scope": {
+      "type": "UNIVERSAL",
+      "municipality": "Valencia"
+    },
+    "type": "STATIC",
+    "configuration": {}
   }
 ]

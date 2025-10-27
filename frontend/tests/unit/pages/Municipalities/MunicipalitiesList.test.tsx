@@ -86,7 +86,7 @@ describe('MunicipalitiesList', () => {
       <MunicipalitiesList data={[]} actions={{ onEdit: mockOnEdit }} checkboxSelection={false} />,
     );
     expect(document.querySelector('.data-grid-table')).toBeInTheDocument();
-    expect(screen.getByText('No rows')).toBeInTheDocument();
+    expect(screen.getByText('common.noRows')).toBeInTheDocument();
     expect(screen.queryByText('Municipality A')).not.toBeInTheDocument();
   });
 

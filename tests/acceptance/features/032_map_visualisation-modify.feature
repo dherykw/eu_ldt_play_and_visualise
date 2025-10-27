@@ -13,6 +13,8 @@ Feature: [P&V-MAP02] Modify the configuration of a map (ID: 12723)
       | Name       | Description | Scope Type | Map Style Information | Municipalities       |
       | FTC01-edit | test        | Private    | Liberty_layer         | MUN_Populated_places |
     And I click "Save" button
+    Then warning dialog "Save" appear
+    When I click "Save" button
     Then "A new map has been added" message is displayed
 
   @TC12730
@@ -23,6 +25,8 @@ Feature: [P&V-MAP02] Modify the configuration of a map (ID: 12723)
       | Name    | Description     |
       | FTC04-e | newDescription1 |
     And I click "Cancel" button
+    Then warning dialog "Discard" appear
+    When I click "Discard" button
     Then "Map updated successfully" message is not displayed
 
 
@@ -33,8 +37,8 @@ Feature: [P&V-MAP02] Modify the configuration of a map (ID: 12723)
     When I fill maps visualisation form with:
       | Name    | Description     |
       | FTC03-e | newDescription1 |
-    And I click "Save" button
     And maps are unavailable
+    And I click "Save" button
     Then error message "An API error occurred. Please try again later." appear for field
 
   @TC12725
@@ -43,7 +47,7 @@ Feature: [P&V-MAP02] Modify the configuration of a map (ID: 12723)
     And I click "Edit" menu item
     When I fill maps visualisation form with:
       | Name    | Description | Scope Type | Map Style Information |
-      | FTC01-e | test        | Private    | FTC05                 |
+      | FTC01-e | test        | Private    | fake_layer            |
     And I click "Save" button
     Then error message "Layer cannot be displayed" appear for field
 
@@ -56,5 +60,7 @@ Feature: [P&V-MAP02] Modify the configuration of a map (ID: 12723)
       | Name    | Description    | Scope Type | Map Style Information |
       | FTC01-e | newDescription | Private    | Liberty_layer         |
     And I click "Save" button
+    Then warning dialog "Save" appear
+    When I click "Save" button
     Then "Map updated successfully" message is displayed
 

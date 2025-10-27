@@ -1,12 +1,14 @@
-import { Alert, Box, Button, Typography } from '@mui/material';
-import { useTranslation } from 'react-i18next';
+import { Alert, Box, Typography } from '@mui/material';
 import React, { CSSProperties, useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { MapRef, StyleSpecification } from 'react-map-gl/maplibre';
 import useNewMapSources from '../../hooks/useNewMapSources';
 import useSourcesData from '../../hooks/useSourcesData';
 import { CustomError, IApiService } from '../../services/api';
-import { getMapStyleInfo } from '../../utils/mapUtils';
 import { getUniqueErrorMessages } from '../../utils/mapLibreErrorsManager';
+import { getMapStyleInfo } from '../../utils/mapUtils';
+import PVButton from '../PVButton/PVButton';
+import MapModeController from './MapModeController';
 import {
   LayerConfig,
   MapError,
@@ -16,7 +18,6 @@ import {
   MapStyleInfo,
 } from './maps.interfaces';
 import type { MapViewProps } from './MapView';
-import MapModeController from './MapModeController';
 import { MAP_MODES } from '../../config/config.const';
 import { GeographicalBoundary } from '../../models/municipalities.model';
 
@@ -198,9 +199,12 @@ function MapController({
               action={
                 // eslint-disable-next-line react/jsx-wrap-multilines
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                  <Button variant="contained" size="small" onClick={handleClearInternalErrors}>
+                  <PVButton
+                    onClick={handleClearInternalErrors}
+                    variants={{ type: 'primary', scope: 'error' }}
+                  >
                     {t('errorBoundary.retryButton')}
-                  </Button>
+                  </PVButton>
                 </Box>
               }
             >

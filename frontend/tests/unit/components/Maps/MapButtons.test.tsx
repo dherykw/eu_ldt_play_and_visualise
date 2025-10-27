@@ -68,47 +68,6 @@ describe('MapButtons', () => {
     expect(reportButton).toBeDisabled();
   });
 
-  it('should display buttons with correct opacity based on currentMapMode', () => {
-    const { rerender } = render(
-      <MapButtons
-        handleSetMapMode={mockHandleSetMode}
-        currentMapMode={MAP_MODES.TWO_D_VIEW}
-        hasLayers
-      />,
-    );
-
-    const twoDViewButton = screen.getByText('domains.maps.buttons.2Dview').closest('button');
-    expect(twoDViewButton).toHaveStyle('opacity: 0.8');
-
-    const summaryButton = screen.getByText('domains.maps.buttons.summary').closest('button');
-    expect(summaryButton).toHaveStyle('opacity: 0.3');
-
-    const compareButton = screen.getByText('domains.maps.buttons.compare').closest('button');
-    expect(compareButton).toHaveStyle('opacity: 0.8');
-
-    rerender(
-      <MapButtons
-        handleSetMapMode={mockHandleSetMode}
-        currentMapMode={MAP_MODES.COMPARE}
-        hasLayers
-        enable3D
-      />,
-    );
-
-    const activeCompareButton = screen.getByText('domains.maps.buttons.compare').closest('button');
-    expect(activeCompareButton).toHaveStyle('opacity: 1');
-
-    const inactiveTwoDViewButton = screen
-      .getByText('domains.maps.buttons.2Dview')
-      .closest('button');
-    expect(inactiveTwoDViewButton).toHaveStyle('opacity: 0.8');
-
-    const inactiveSummaryButton = screen
-      .getByText('domains.maps.buttons.summary')
-      .closest('button');
-    expect(inactiveSummaryButton).toHaveStyle('opacity: 0.3');
-  });
-
   it('should not call handleSetMapMode when a disabled button is clicked', () => {
     render(
       <MapButtons
@@ -253,28 +212,6 @@ describe('MapButtons', () => {
     expect(mockHandleSetMode).toHaveBeenCalledWith(MAP_MODES.TWO_D_VIEW);
   });
 
-  it('should have correct opacity for view buttons on lg screens', () => {
-    (mediaQuery.default as jest.Mock).mockReturnValue(true);
-    render(
-      <MapButtons
-        handleSetMapMode={mockHandleSetMode}
-        currentMapMode={MAP_MODES.TWO_D_VIEW}
-        hasLayers
-        enable3D={false}
-      />,
-    );
-
-    const twoDViewButton = screen.getByText('domains.maps.buttons.2Dview').closest('button');
-    const threeDViewButton = screen.getByText('domains.maps.buttons.3Dview').closest('button');
-    const firstPersonViewButton = screen
-      .getByText('domains.maps.buttons.1stPersonView')
-      .closest('button');
-
-    expect(twoDViewButton).toHaveStyle('opacity: 1');
-    expect(threeDViewButton).toHaveStyle('opacity: 0.3');
-    expect(firstPersonViewButton).toHaveStyle('opacity: 0.3');
-  });
-
   it('should disable compare button when hasLayers is false', () => {
     (mediaQuery.default as jest.Mock).mockReturnValue(false);
     render(
@@ -288,7 +225,6 @@ describe('MapButtons', () => {
 
     const compareButton = screen.getByText('domains.maps.buttons.compare').closest('button');
     expect(compareButton).toBeDisabled();
-    expect(compareButton).toHaveStyle('opacity: 0.3');
 
     if (compareButton) {
       fireEvent.click(compareButton);

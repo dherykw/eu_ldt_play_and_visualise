@@ -69,7 +69,7 @@ describe('DataSourceList', () => {
   it('renders with no data', () => {
     render(<DataSourceList data={[]} actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }} />);
     expect(document.querySelector('.data-grid-table')).toBeInTheDocument();
-    expect(screen.getByText('No rows')).toBeInTheDocument();
+    expect(screen.getByText('common.noRows')).toBeInTheDocument();
     expect(screen.queryByText('Test Data Source 1')).not.toBeInTheDocument();
   });
 

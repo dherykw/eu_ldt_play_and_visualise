@@ -1,8 +1,9 @@
 import { useContext } from 'react';
-import { logout, redirectToLogin } from '../../services/auth.service';
-import PVDialog from '../PVDialog/PVDialog';
+import { useTranslation } from 'react-i18next';
 import { ApiServiceContext } from '../../context/ApiServiceContext';
 import { useAppConfigContext } from '../../context/AppConfigContext';
+import { logout, redirectToLogin } from '../../services/auth.service';
+import PVDialog from '../PVDialog/PVDialog';
 
 interface Props {
   readonly open: boolean;
@@ -12,6 +13,7 @@ interface Props {
 const LogoutDialog = function LogoutDialog({ open, handleClose }: Props) {
   const apiService = useContext(ApiServiceContext);
   const { config } = useAppConfigContext();
+  const { t } = useTranslation();
 
   const handleLogout = async () => {
     if (apiService && config) {
@@ -23,23 +25,21 @@ const LogoutDialog = function LogoutDialog({ open, handleClose }: Props) {
   return (
     <PVDialog
       open={open}
-      title="Log out"
-      content="Are you sure you want to log out?"
-      width="400px"
-      height="184px"
+      title={t('dialog.logout.title')}
+      content={t('dialog.logout.body')}
+      variants={{ scope: 'logout' }}
       buttons={[
         {
-          text: 'Cancel',
+          text: t('dialog.logout.buttons.cancel'),
           onClick: handleClose,
-          variant: 'outlined',
-          autoFocus: true,
+          variants: { type: 'secondary', scope: 'dialog' },
         },
         {
-          text: 'Yes, Log out',
+          text: t('dialog.logout.buttons.confirm'),
           onClick: () => {
             handleLogout();
           },
-          variant: 'contained',
+          variants: { type: 'primary', scope: 'dialog' },
         },
       ]}
     />

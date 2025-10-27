@@ -90,7 +90,7 @@ describe('MapCompareOne', () => {
         layers: transformedLayers,
         interactiveLayers: defaultProps.interactiveLayers,
         initialViewState: defaultProps.initialViewState,
-        style: defaultProps.style,
+        style: { ...defaultProps.style, height: 'calc(100% - 15px)' },
         isLoadingMapData: defaultProps.isLoadingMapData,
         maxPitch: 0,
         combineBoundary: defaultProps.combineBoundary,

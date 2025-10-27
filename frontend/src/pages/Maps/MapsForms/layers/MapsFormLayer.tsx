@@ -1,4 +1,4 @@
-import { Box, Button } from '@mui/material';
+import { Box } from '@mui/material';
 import React from 'react';
 import { Control, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
@@ -7,6 +7,7 @@ import PVSelect from '../../../../components/Forms/PVSelect';
 import PVSwitch from '../../../../components/Forms/PVSwitch';
 import PVTextField from '../../../../components/Forms/PVTextField';
 import { MapStyleInfo } from '../../../../components/Maps/maps.interfaces';
+import PVButton from '../../../../components/PVButton/PVButton';
 import PVDataSelect from '../../../../components/PVDataSelect/PVDataSelect';
 import { MAX_LENGTH_FIELDS } from '../../../../config/config.const';
 import { IFilter, IFilterOperator } from '../../../../config/interfaces';
@@ -260,27 +261,15 @@ function MapsFormLayer({
           alignItems: 'center',
           justifyContent: 'center',
           maxWidth: '402px',
-          gap: '2',
+          gap: '8px',
         }}
       >
-        <Button
-          variant="contained"
-          color="primary"
-          size="small"
-          onClick={onSubmit}
-          sx={{ textTransform: 'none', m: 2 }}
-        >
+        <PVButton onClick={onSubmit} variants={{ type: 'primary', scope: 'crud' }}>
           {t('common.ok')}
-        </Button>
-        <Button
-          variant="outlined"
-          color="secondary"
-          onClick={onCancel}
-          size="small"
-          sx={{ textTransform: 'none' }}
-        >
+        </PVButton>
+        <PVButton onClick={onCancel} variants={{ type: 'secondary', scope: 'crud' }}>
           {t('common.cancel')}
-        </Button>
+        </PVButton>
       </Box>
     </Box>
   );

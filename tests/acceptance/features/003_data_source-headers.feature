@@ -20,6 +20,8 @@ Feature: [P&V-DAT04] Modify a data source
       | test3 | value3 |
       | test4 | value4 |
     And I click "Save" button
+    Then warning dialog "Save" appear
+    When I click "Save" button
     Then "A new Data Source has been added as an asset" message is displayed
 
 
@@ -35,6 +37,8 @@ Feature: [P&V-DAT04] Modify a data source
       | key     | value     | index |
       | modify2 | newValue2 | 0     |
     And I click "Save" button
+    Then warning dialog "Save" appear
+    When I click "Save" button
     Then "Data Source updated successfully" message is displayed
 
 
@@ -50,6 +54,8 @@ Feature: [P&V-DAT04] Modify a data source
       | index |
       | 0     |
     And I click "Save" button
+    Then warning dialog "Save" appear
+    When I click "Save" button
     Then "Data Source updated successfully" message is displayed
 
   @admin

@@ -1,6 +1,6 @@
-import { Button } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import logo from '../../assets/images/eu-ldt-toolbox.svg';
+import PVButton from '../../components/PVButton/PVButton';
 import { redirectToLogin } from '../../services/auth.service';
 import './ErrorPage.scss';
 
@@ -48,9 +48,9 @@ const ErrorPage = function ErrorPage({ code, apiBaseUrl }: Props) {
         <p>{currentError.description}</p>
         <p className="error-summary">{currentError.summary}</p>
 
-        <Button variant="contained" onClick={handleClick}>
+        <PVButton onClick={handleClick} variants={{ type: 'primary', scope: 'error' }}>
           {t('errorPage.button.continue')}
-        </Button>
+        </PVButton>
       </div>
     </div>
   );

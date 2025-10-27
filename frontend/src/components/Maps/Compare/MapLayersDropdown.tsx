@@ -1,11 +1,12 @@
 import LayersIcon from '@mui/icons-material/Layers';
-import VisibilityIcon from '@mui/icons-material/Visibility';
-import VisibilityOffIcon from '@mui/icons-material/VisibilityOff';
-import { Box, Button, Divider, IconButton, Popover, Typography } from '@mui/material';
+import VisibilityOffIcon from '@mui/icons-material/VisibilityOffOutlined';
+import VisibilityIcon from '@mui/icons-material/VisibilityOutlined';
+import { Box, IconButton, Popover, Typography } from '@mui/material';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { LayerConfig } from '../maps.interfaces';
 import { toBool } from '../../../utils/mapLayerUtils';
+import PVButton from '../../PVButton/PVButton';
+import type { LayerConfig } from '../maps.interfaces';
 
 interface MapLayersDropdownProps {
   readonly layers: LayerConfig[];
@@ -37,19 +38,14 @@ function MapLayersDropdown({ layers, setLayers }: MapLayersDropdownProps) {
 
   return (
     <>
-      <Button
-        size="small"
-        variant="text"
-        startIcon={<LayersIcon />}
+      <PVButton
+        variants={{ type: 'primary', scope: 'mapCompare' }}
+        modifiers={{ selected: open }}
         onClick={(e) => setAnchorEl(e.currentTarget)}
-        sx={{
-          '& .MuiButton-startIcon': {
-            marginRight: '2px',
-          },
-        }}
       >
+        <LayersIcon fontSize="small" />
         {t('domains.maps.fields.layers')}
-      </Button>
+      </PVButton>
 
       <Popover
         open={open}
@@ -59,24 +55,19 @@ function MapLayersDropdown({ layers, setLayers }: MapLayersDropdownProps) {
         transformOrigin={{ vertical: 'top', horizontal: 'left' }}
         data-testid="map-layers-popover"
       >
-        <Box
-          sx={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            px: 1,
-            py: 0.5,
-          }}
-          data-testid="map-layers-dropdown"
-        >
-          <Typography sx={{ fontWeight: 600 }}>{t('domains.maps.fields.layers')}</Typography>
-        </Box>
-        <Divider />
-        <Box sx={{ py: 0.5 }}>
+        <Box sx={{ padding: '8px' }}>
           {layers.map((l) => (
             <Box
               key={l.configuration.key}
-              sx={{ display: 'flex', alignItems: 'center', px: 1, py: 0.5 }}
+              sx={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '8px',
+                marginBottom: '6px',
+                '&:last-child': {
+                  marginBottom: 0,
+                },
+              }}
             >
               <Box
                 data-testid="color-bar"
@@ -84,8 +75,6 @@ function MapLayersDropdown({ layers, setLayers }: MapLayersDropdownProps) {
                   width: '4px',
                   height: '40px',
                   backgroundColor: l.configuration.color,
-                  borderRadius: '4px',
-                  marginRight: 1.5,
                 }}
               />
               <Box sx={{ flexGrow: 1 }}>

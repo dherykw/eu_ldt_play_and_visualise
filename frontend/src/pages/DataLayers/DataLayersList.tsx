@@ -65,6 +65,7 @@ function DataLayersList({ data, actions, checkboxSelection }: DataLayersListProp
 
   return (
     <GenericDataGrid
+      variants={{ scope: 'crud' }}
       rows={data}
       columns={columns}
       checkboxSelection={checkboxSelection}

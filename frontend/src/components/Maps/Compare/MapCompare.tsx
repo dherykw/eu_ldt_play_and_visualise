@@ -1,9 +1,10 @@
-import { StyleSpecification } from 'react-map-gl/maplibre';
+import { Box } from '@mui/material';
 import { CSSProperties, useEffect, useMemo, useState } from 'react';
+import { StyleSpecification } from 'react-map-gl/maplibre';
+import { mergeVisibilityFromCompare } from '../../../utils/mapCompareLayers';
 import { LayerConfig, MapLibreErrorMessage, MapSource } from '../maps.interfaces';
 import { MapViewProps } from '../MapView';
 import MapCompareOne from './MapCompareOne';
-import { mergeVisibilityFromCompare } from '../../../utils/mapCompareLayers';
 import { GeographicalBoundary } from '../../../models/municipalities.model';
 
 interface MapCompareProps {
@@ -53,36 +54,64 @@ function MapCompare({
   }, [compared, onComparedLayersChange]);
 
   return (
-    <>
-      <MapCompareOne
-        MapViewComponent={MapViewComponent}
-        sources={sources}
-        layers={layers}
-        interactiveLayers={interactiveLayers ?? []}
-        mapStyleData={mapStyleData}
-        style={style}
-        onMapError={onMapError}
-        isLoadingMapData={isLoadingMapData}
-        onFeatureClick={onFeatureClick}
-        onLayersChange={setLeftLayers}
-        is3DEnabled={is3DEnabled}
-        combineBoundary={combineBoundary}
-      />
-      <MapCompareOne
-        MapViewComponent={MapViewComponent}
-        sources={sources}
-        layers={layers}
-        interactiveLayers={interactiveLayers ?? []}
-        mapStyleData={mapStyleData}
-        style={style}
-        onMapError={onMapError}
-        isLoadingMapData={isLoadingMapData}
-        onFeatureClick={onFeatureClick}
-        onLayersChange={setRightLayers}
-        is3DEnabled={is3DEnabled}
-        combineBoundary={combineBoundary}
-      />
-    </>
+    <Box
+      sx={{
+        padding: '0px 16px 16px 16px',
+        display: 'flex',
+        flexDirection: 'row',
+        width: '100%',
+        gap: '8px',
+        overflow: 'hidden',
+      }}
+      data-testid="map-compare"
+    >
+      <Box
+        sx={{
+          width: '100%',
+          border: '1px solid #C4C9CF',
+          borderTopLeftRadius: '8px',
+          borderBottomLeftRadius: '8px',
+        }}
+      >
+        <MapCompareOne
+          MapViewComponent={MapViewComponent}
+          sources={sources}
+          layers={layers}
+          interactiveLayers={interactiveLayers ?? []}
+          mapStyleData={mapStyleData}
+          style={{ ...style, borderBottomLeftRadius: '8px' }}
+          onMapError={onMapError}
+          isLoadingMapData={isLoadingMapData}
+          onFeatureClick={onFeatureClick}
+          onLayersChange={setLeftLayers}
+          is3DEnabled={is3DEnabled}
+          combineBoundary={combineBoundary}
+        />
+      </Box>
+      <Box
+        sx={{
+          width: '100%',
+          border: '1px solid #C4C9CF',
+          borderTopRightRadius: '8px',
+          borderBottomRightRadius: '8px',
+        }}
+      >
+        <MapCompareOne
+          MapViewComponent={MapViewComponent}
+          sources={sources}
+          layers={layers}
+          interactiveLayers={interactiveLayers ?? []}
+          mapStyleData={mapStyleData}
+          style={{ ...style, borderBottomRightRadius: '8px' }}
+          onMapError={onMapError}
+          isLoadingMapData={isLoadingMapData}
+          onFeatureClick={onFeatureClick}
+          onLayersChange={setRightLayers}
+          is3DEnabled={is3DEnabled}
+          combineBoundary={combineBoundary}
+        />
+      </Box>
+    </Box>
   );
 }
 

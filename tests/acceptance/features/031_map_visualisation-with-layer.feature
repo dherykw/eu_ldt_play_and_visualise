@@ -14,6 +14,8 @@ Feature: [P&V-MAP03] Add an additional data layer to a map (ID: 12731)
       | Name   | DataLayers | Type   | Color  | Opacity |
       | Pinkie | Pinkie     | Circle | ffc0cb | 100     |
     And I click "Save" button
+    Then warning dialog "Save" appear
+    When I click "Save" button
     Then "A new map has been added" message is displayed
 
   @tech
@@ -49,7 +51,7 @@ Feature: [P&V-MAP03] Add an additional data layer to a map (ID: 12731)
       | LAY_02 | test        | Private    | BaseLayer             | MUN_Populated_places |
     And maps data layer is empty
     And I open Layers information
-    When I click "Add layer" button
+    When I add new Layer
     And I open "DataLayers" combo box
     Then I can see "No additional data layers available" information
 
@@ -91,6 +93,8 @@ Feature: [P&V-MAP03] Add an additional data layer to a map (ID: 12731)
     And I click "Yes, Delete" button
     Then layer with name "Pinkie" is not visible in map layers list
     And I click "Save" button
+    Then warning dialog "Save" appear
+    When I click "Save" button
     Then "Map updated successfully" message is displayed
 
 
@@ -130,6 +134,8 @@ Feature: [P&V-MAP03] Add an additional data layer to a map (ID: 12731)
       | Name   | DataLayers | Type   | Color  | Opacity |
       | Pinkie | Pinkie     | Circle | ffc0cb | 100     |
     And I click "Save" button
+    Then warning dialog "Save" appear
+    When I click "Save" button
     Then "A new map has been added" message is displayed
     And I open more "MAP06-LAY_01" in maps
     And I click "Edit" menu item
@@ -142,6 +148,8 @@ Feature: [P&V-MAP03] Add an additional data layer to a map (ID: 12731)
     And I click "OK" button
     Then layer with name "RedNeck" is visible in map layers list
     And I click "Save" button
+    Then warning dialog "Save" appear
+    When I click "Save" button
     Then "Map updated successfully" message is displayed
 
   @TC12741 @tech
@@ -157,6 +165,8 @@ Feature: [P&V-MAP03] Add an additional data layer to a map (ID: 12731)
       | Name   | DataLayers | Type   | Color  | Opacity |
       | Pinkie | Pinkie     | Circle | ffc0cb | 100     |
     And I click "Save" button
+    Then warning dialog "Save" appear
+    When I click "Save" button
     Then "A new map has been added" message is displayed
     And I open more "MAP06-LAY_02" in maps
     And I click "Edit" menu item
@@ -170,7 +180,7 @@ Feature: [P&V-MAP03] Add an additional data layer to a map (ID: 12731)
     Then layer with name "Pinkie" is visible in map layers list
 
   @TC12673 @tech
-  Scenario: P&V-DAT03-FTC02 - TThe system displays a deletion error when trying to delete a data layer still being used by a map
+  Scenario: P&V-DAT03-FTC02 - The system displays a deletion error when trying to delete a data layer still being used by a map
     Given I am logged in as technician
     And I navigate to "Data Layers"
     And I set filter with "Pinkie"

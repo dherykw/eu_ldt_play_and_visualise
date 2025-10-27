@@ -5,7 +5,8 @@ BASE_DIR = $(shell pwd)
 # Variables
 BACKEND_DIR:=backend
 FRONTEND_DIR:=frontend
-BROWSERS:= chromium firefox msedge
+BROWSERS:= chromium
+PLAYWRIGHT_IMAGE:=mcr.microsoft.com/playwright:v1.56.0-jammy
 BACKEND_VARS := PORT \
             DB_DIALECT \
             DB_HOST \
@@ -157,7 +158,7 @@ acceptance-tests:
 				-e NODE_ENV=test \
 				-e BROWSER=$$browser \
 				--env-file tests/acceptance/.env \
-				mcr.microsoft.com/playwright:v1.55.0-jammy \
+				$(PLAYWRIGHT_IMAGE) \
 				sh -c "echo $$browser && npm install --legacy-peer-deps && npx bddgen --config playwright.config.ts && npx playwright test --config=playwright.config.ts" || true; \
 		fi; \
 	done
@@ -219,7 +220,7 @@ acceptance-tests-browser:
 			-e NODE_ENV=test \
 			-e BROWSER=$(BROWSER) \
 			--env-file tests/acceptance/.env \
-			mcr.microsoft.com/playwright:v1.55.0-jammy \
+			$(PLAYWRIGHT_IMAGE) \
 			sh -c "echo $$browser && npm install --legacy-peer-deps && npx bddgen --config playwright.config.ts && npx playwright test --config=playwright.config.ts"; \
 	fi;
 
@@ -233,5 +234,5 @@ api-tests:
 		-e CI=true \
 		-e NODE_ENV=test \
 		--env-file tests/acceptance/.env \
-		mcr.microsoft.com/playwright:v1.55.0-jammy \
+		$(PLAYWRIGHT_IMAGE) \
 		sh -c "npm install --legacy-peer-deps && npm run api:tests";

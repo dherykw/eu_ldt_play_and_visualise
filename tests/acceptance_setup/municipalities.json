@@ -193,5 +193,77 @@
     "dataSources": [
       "AT_DS_Positron"
     ]
+  },
+  {
+    "name": "Oliva",
+    "region": "Valencia",
+    "geographicalBoundary": {
+      "minLatitude": 38.908866,
+      "minLongitude": -0.134578,
+      "maxLatitude": 38.929336,
+      "maxLongitude": -0.098607
+    },
+    "dataSources": [
+    ]
+  },
+  {
+    "name": "Valencia",
+    "region": "Valencia",
+    "geographicalBoundary": {
+      "minLatitude": 39.398071,
+      "minLongitude": -0.485719,
+      "maxLatitude": 39.523174,
+      "maxLongitude": -0.296465
+    },
+    "dataSources": [
+    ]
+  },
+  {
+    "name": "Madrid",
+    "region": "Madrid",
+    "geographicalBoundary": {
+      "minLatitude": 40.292162,
+      "minLongitude": -3.842527,
+      "maxLatitude": 40.534559,
+      "maxLongitude": -3.503542
+    },
+    "dataSources": [
+    ]
+  },
+  {
+    "name": "Barcelona",
+    "region": "Catalonia",
+    "geographicalBoundary": {
+      "minLatitude": 41.278034,
+      "minLongitude": 2.050797,
+      "maxLatitude": 41.441027,
+      "maxLongitude": 2.297317
+    },
+    "dataSources": [
+    ]
+  },
+  {
+    "name": "Bilbao",
+    "region": "Biscay",
+    "geographicalBoundary": {
+      "minLatitude": 43.238365,
+      "minLongitude": -2.985377,
+      "maxLatitude": 43.287048,
+      "maxLongitude": -2.897019
+    },
+    "dataSources": [
+    ]
+  },
+  {
+    "name": "Malaga",
+    "region": "Andalusia",
+    "geographicalBoundary": {
+      "minLatitude": 36.678122,
+      "minLongitude": -4.491164,
+      "maxLatitude": 36.756047,
+      "maxLongitude": -4.340513
+    },
+    "dataSources": [
+    ]
   }
 ]

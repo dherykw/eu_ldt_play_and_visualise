@@ -1,6 +1,5 @@
 import {
   Box,
-  Button,
   TextFieldProps as MTP,
   InputProps as MuiInputProps,
   Popover,
@@ -8,6 +7,7 @@ import {
   TextField,
   Theme,
 } from '@mui/material';
+import { Sketch } from '@uiw/react-color';
 import React from 'react';
 import {
   Control,
@@ -17,8 +17,8 @@ import {
   PathValue,
   RegisterOptions as RHFRO,
 } from 'react-hook-form';
-import { Sketch } from '@uiw/react-color';
 import { useTranslation } from 'react-i18next';
+import PVButton from '../PVButton/PVButton';
 
 type BaseR<TF extends FieldValues, TN extends Path<TF>> = RHFRO<TF, TN>;
 
@@ -147,24 +147,18 @@ function PVColor<TF extends FieldValues, TN extends Path<TF> = Path<TF>>({
                 data-testid={`${field.name}-color-selector`}
               />
               <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 1, mt: 1 }}>
-                <Button
-                  variant="contained"
-                  color="primary"
-                  size="small"
+                <PVButton
                   onClick={applyPicker(field.onChange)}
-                  sx={{ textTransform: 'none' }}
+                  variants={{ type: 'primary', scope: 'crud' }}
                 >
                   {t('common.ok')}
-                </Button>
-                <Button
-                  variant="outlined"
-                  color="secondary"
-                  size="small"
+                </PVButton>
+                <PVButton
                   onClick={cancelPicker(field.value)}
-                  sx={{ textTransform: 'none' }}
+                  variants={{ type: 'secondary', scope: 'crud' }}
                 >
                   {t('common.cancel')}
-                </Button>
+                </PVButton>
               </Box>
             </Box>
           </Popover>

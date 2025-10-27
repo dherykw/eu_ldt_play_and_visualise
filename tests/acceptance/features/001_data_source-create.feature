@@ -13,6 +13,8 @@ Feature: [P&V-DAT01] Create and configure a new data source
       | Name        | Source Configuration Type | Source Configuration Url | Security Configuration Type |
       | AT_Platform | EU LDT Data Platform      | http://localhost:1233/   | EU LDT IDENTITY MANAGEMENT  |
     And I click "Save" button
+    Then warning dialog "Save" appear
+    When I click "Save" button
     Then "A new Data Source has been added as an asset" message is displayed
     And I filter data source with "AT_Platform"
     And new "AT_Platform" data source is displayed in list
@@ -23,6 +25,8 @@ Feature: [P&V-DAT01] Create and configure a new data source
       | Name         | Source Configuration Type    | Source Configuration Url | Security Configuration Type |
       | AT_Scenarios | EU LDT Use Cases & Scenarios | http://localhost:1233/   | EU LDT IDENTITY MANAGEMENT  |
     And I click "Save" button
+    Then warning dialog "Save" appear
+    When I click "Save" button
     Then "A new Data Source has been added as an asset" message is displayed
     And I filter data source with "AT_Scenarios"
     And new "AT_Scenarios" data source is displayed in list
@@ -33,6 +37,8 @@ Feature: [P&V-DAT01] Create and configure a new data source
       | Name        | Source Configuration Type | Source Configuration Url | Security Configuration Type | Auth Server            | Client ID | Client Secret |
       | AT_External | External                  | http://localhost:1233/   | EXTERNAL OAUTH2             | http://localhost:1233/ | testId    | testSecret    |
     And I click "Save" button
+    Then warning dialog "Save" appear
+    When I click "Save" button
     Then "A new Data Source has been added as an asset" message is displayed
     And I filter data source with "AT_External"
     And new "AT_External" data source is displayed in list
@@ -81,6 +87,8 @@ Feature: [P&V-DAT01] Create and configure a new data source
       | Name        | Source Configuration Type | Source Configuration Url | Security Configuration Type |
       | AT_Platform | <DataType>                | http://localhost:1233/   | EU LDT IDENTITY MANAGEMENT  |
     And I click "Cancel" button
+    Then warning dialog "Discard" appear
+    When I click "Discard" button
     Then "A new Data Source has been added as an asset" message is not displayed
 
     Examples:

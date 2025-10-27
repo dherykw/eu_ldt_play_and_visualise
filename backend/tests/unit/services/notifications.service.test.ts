@@ -29,7 +29,7 @@ describe('NotificationsService', () => {
 
   describe('createNotification', () => {
     const dataLayerId = 'testDatalayerId';
-    const apiKey = 'testApiKey';
+    const apiKey = `testApiKey-${Math.random()}`;
     const payload = { key: 'value' };
     const receivedAt = new Date();
 
@@ -40,7 +40,9 @@ describe('NotificationsService', () => {
       owner_id: 'someOwnerId',
       scope_id: 'someScopeId',
       type: 'someType',
-      configuration: { apiKey },
+      dataValues: {
+        configuration: { api_key: apiKey },
+      },
     };
 
     it('should create a new notification and return it if datalayer and api key are valid', async () => {
@@ -100,7 +102,10 @@ describe('NotificationsService', () => {
     it('should throw an error if api key is invalid', async () => {
       mockDataLayerFindByPk.mockResolvedValue({
         ...mockDataLayer,
-        configuration: { apiKey: 'wrongApiKey' },
+        dataValues: {
+          ...mockDataLayer.dataValues,
+          configuration: { api_key: `wrongApiKey-${Math.random()}` },
+        },
       } as any);
 
       await expect(

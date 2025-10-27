@@ -9,12 +9,15 @@ export class NotificationsService {
   public static async createNotification(
     dataLayerId: string,
     apiKey: string,
-    payload: object,
+    payload: object | null,
     receivedAt: Date
   ): Promise<Notification> {
     const datalayer = await DataLayer.findByPk(dataLayerId);
 
-    if (!datalayer || datalayer?.configuration?.apiKey !== apiKey) {
+    if (
+      !datalayer ||
+      datalayer?.dataValues?.configuration?.api_key !== apiKey
+    ) {
       const error = new Error(ERROR_MESSAGE);
       (error as any).statusCode = HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST;
       throw error;
@@ -23,7 +26,7 @@ export class NotificationsService {
     const notification = await Notification.create({
       datalayer_id: dataLayerId,
       api_key: apiKey,
-      payload,
+      payload: payload ?? {},
       received_at: receivedAt,
     });
     return notification;

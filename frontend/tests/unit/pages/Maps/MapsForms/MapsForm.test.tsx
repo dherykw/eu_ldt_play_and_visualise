@@ -928,8 +928,8 @@ describe('MapsForm', () => {
       (calculateBaseDimensions as jest.Mock).mockReturnValue({ width: 1920, height: 1080 });
       (applyResolutionMultiplier as jest.Mock).mockImplementation((dims) => dims);
 
-      window.URL.createObjectURL = jest.fn(() => 'blob:mock-url');
-      window.URL.revokeObjectURL = jest.fn();
+      globalThis.URL.createObjectURL = jest.fn(() => 'blob:mock-url');
+      globalThis.URL.revokeObjectURL = jest.fn();
     });
 
     afterEach(() => {

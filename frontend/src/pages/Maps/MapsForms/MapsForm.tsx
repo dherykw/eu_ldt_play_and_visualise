@@ -303,7 +303,8 @@ function MapsForm({
       const link = document.createElement('a');
       link.href = downloadUrl;
       link.setAttribute('download', `map-export.${exportParams.format}`);
-      document.body.appendChild(link);
+      const container = document.createDocumentFragment();
+      container.appendChild(link);
       link.click();
 
       link.remove();
@@ -440,7 +441,8 @@ function MapsForm({
   const handleClickShowLayersPlots = () => setActiveSection('layersPlots');
 
   const handleApplyCompareResult = (layersFromCompare: LayerConfig[]) => {
-    layersFromCompare.forEach((cmp) => {
+    // eslint-disable-next-line no-restricted-syntax
+    for (const cmp of layersFromCompare) {
       const index = layerFields.findIndex((l) => l.configuration.key === cmp.configuration.key);
       if (index >= 0) {
         const current = layerFields[index];
@@ -455,7 +457,7 @@ function MapsForm({
           });
         }
       }
-    });
+    }
   };
 
   const mapStyleError = useMemo(

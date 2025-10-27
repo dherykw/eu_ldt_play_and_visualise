@@ -41,7 +41,6 @@ interface ExplicitMuiProps {
   };
 }
 
-// --- Interfaz de Props Principal ---
 interface Props<TF extends FieldValues, TN extends Path<TF> = Path<TF>> {
   readonly name: TN;
   readonly control: Control<TF>;

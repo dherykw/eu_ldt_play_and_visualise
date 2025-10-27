@@ -4,7 +4,6 @@ import { FieldValues, Path, useForm, RegisterOptions as RHFRO } from 'react-hook
 import { RadioGroupProps, SxProps, Theme } from '@mui/material';
 import PVRadioGroup, { RadioOption } from '../../../../src/components/Forms/PVRadioGroup';
 
-// --- Datos de prueba ---
 const mockOptions: RadioOption[] = [
   { label: 'Option 1', value: 'value1' },
   { label: 'Option 2', value: 'value2' },

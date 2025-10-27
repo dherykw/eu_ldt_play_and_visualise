@@ -995,6 +995,10 @@ describe('MapsForm', () => {
         addLegend: true,
       };
 
+      const mockBlob = new Blob(['fake-image-content'], { type: 'image/png' });
+
+      mockApiServiceRequest.mockResolvedValue(mockBlob);
+
       await act(async () => {
         capturedExportOnSubmit(exportData);
       });
@@ -1006,7 +1010,7 @@ describe('MapsForm', () => {
         'get',
         expect.any(Object),
       );
-      expect(window.URL.createObjectURL).toHaveBeenCalled();
+      expect(globalThis.URL.createObjectURL).toHaveBeenCalled();
 
       await waitFor(() => {
         expect(screen.queryByRole('dialog')).not.toBeInTheDocument();

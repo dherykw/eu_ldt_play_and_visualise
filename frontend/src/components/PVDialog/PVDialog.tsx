@@ -17,6 +17,7 @@ export interface ButtonConfig {
   autoFocus?: boolean;
   type?: 'submit' | 'button' | 'reset';
   form?: string;
+  modifiers?: PVButtonProps['modifiers'];
 }
 
 export interface PVDialogProps {
@@ -50,7 +51,7 @@ function PVDialog({ open, title, content, buttons, dialogIcon, variants }: Props
         {title}
       </DialogTitle>
       <DialogContent>
-        <DialogContentText>{content}</DialogContentText>
+        <DialogContentText component="div">{content}</DialogContentText>
       </DialogContent>
       <DialogActions>
         {allButtons.map((button) => (
@@ -61,6 +62,7 @@ function PVDialog({ open, title, content, buttons, dialogIcon, variants }: Props
             variants={button.variants}
             type={button.type}
             form={button.form}
+            modifiers={button.modifiers}
           >
             {button.text}
           </PVButton>

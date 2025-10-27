@@ -301,7 +301,8 @@
         "width": "Breite",
         "mapLegend": "Legende zur Karte",
         "legend": "Legende zur Karte hinzufügen",
-        "inputText": "Eingabetext"
+        "inputText": "Eingabetext",
+        "exporting": "Exportieren..."
       }
     },
     "cookies": {

@@ -301,7 +301,8 @@
         "width": "Ancho",
         "mapLegend": "Leyenda del mapa",
         "legend": "Añadir leyenda al mapa",
-        "inputText": "Texto de entrada"
+        "inputText": "Texto de entrada",
+        "exporting": "Exportando..."
       }
     },
     "cookies": {

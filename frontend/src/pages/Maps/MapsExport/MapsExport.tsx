@@ -1,15 +1,17 @@
 import React, { useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { Box, Button, Typography, useTheme } from '@mui/material';
+import { Alert, Box, Button, Typography, useTheme } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { IMAGE_TYPE, RATIO_TYPE, RESOLUTION_TYPE } from '../../../utils/mapsExportConst';
 import MapsExportMapAsImage, { MapsExportFormData } from './MapsExportMapAsImage';
+import { CustomError } from '../../../services/api/IApiService';
 
 export interface MapsExportProps {
   readonly onSubmit: (data: MapsExportFormData) => void;
+  readonly error?: CustomError | null;
 }
 
-function MapsExport({ onSubmit }: MapsExportProps): React.ReactElement {
+function MapsExport({ onSubmit, error }: MapsExportProps): React.ReactElement {
   const { t } = useTranslation();
   const theme = useTheme();
   const [activeTab, setActiveTab] = useState(0);
@@ -82,8 +84,19 @@ function MapsExport({ onSubmit }: MapsExportProps): React.ReactElement {
           </Box>
         )}
       </Box>
+      {error && (
+        <Box sx={{ mt: 2 }}>
+          <Alert severity="error" data-testid="export-error-message">
+            {error.message}
+          </Alert>
+        </Box>
+      )}
     </form>
   );
 }
 
 export default MapsExport;
+
+MapsExport.defaultProps = {
+  error: undefined,
+};

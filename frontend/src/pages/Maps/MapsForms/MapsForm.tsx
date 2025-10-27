@@ -24,7 +24,7 @@ import {
   MapsModel,
 } from '../../../models/maps.model';
 import { GeographicalBoundary, MunicipalitiesModel } from '../../../models/municipalities.model';
-import { IApiService } from '../../../services/api/IApiService';
+import { CustomError, IApiService } from '../../../services/api/IApiService';
 import { sortByBeforeKey, withBeforeKeysFromOrder } from '../../../utils/layerOrder';
 import { combineBoundaries } from '../../../utils/mapBoundaries';
 import {
@@ -89,6 +89,8 @@ function MapsForm({
   const { isReadOnly } = useReadOnly();
   const [isSidebarOpen, setIsSidebarOpen] = useState(!isReadOnly);
   const [currentMapMode, setCurrentMapMode] = useState(MAP_MODES.TWO_D_VIEW);
+  const [isExporting, setIsExporting] = useState(false);
+  const [exportError, setExportError] = useState<CustomError | null>(null);
 
   const navigate = useNavigate();
 
@@ -255,41 +257,72 @@ function MapsForm({
   };
 
   const handleExportSubmit = async (data: MapsExportFormData) => {
-    const mapId = initialData?.id;
+    setIsExporting(true);
+    setExportError(null);
 
-    // eslint-disable-next-line operator-linebreak
-    const baseDimensions =
-      data.width && data.height
-        ? { width: data.width, height: data.height }
-        : calculateBaseDimensions(data.ratio, {
-            width: window.innerWidth,
-            height: window.innerHeight,
-          });
-    const finalDimensions = applyResolutionMultiplier(baseDimensions, data.resolution);
+    try {
+      const mapId = initialData?.id;
 
-    const exportParams = {
-      format: data.format.toLowerCase(),
-      width: finalDimensions.width,
-      height: finalDimensions.height,
-      legend: data.addLegend,
-    };
+      // eslint-disable-next-line operator-linebreak
+      const baseDimensions =
+        data.width && data.height
+          ? { width: data.width, height: data.height }
+          : calculateBaseDimensions(data.ratio, {
+              width: window.innerWidth,
+              height: window.innerHeight,
+            });
+      const finalDimensions = applyResolutionMultiplier(baseDimensions, data.resolution);
 
-    const encodedExportData = JSON.stringify(exportParams);
-    const url = `/maps/${mapId}/image?exportData=${encodedExportData}`;
-    const responseData = await apiService.request<Blob>(url, 'get', {
-      responseFormat: 'blob',
-    });
+      const exportParams = {
+        format: data.format.toLowerCase(),
+        width: finalDimensions.width,
+        height: finalDimensions.height,
+        legend: data.addLegend,
+      };
 
-    const downloadUrl = globalThis.URL.createObjectURL(responseData);
-    const link = document.createElement('a');
-    link.href = downloadUrl;
-    link.setAttribute('download', `map-export.${exportParams.format}`);
-    document.body.appendChild(link);
-    link.click();
+      const encodedExportData = JSON.stringify(exportParams);
+      const url = `/maps/${mapId}/image?exportData=${encodedExportData}`;
+      const responseData = await apiService.request<Blob>(url, 'get', {
+        responseFormat: 'blob',
+      });
 
-    link.remove();
-    globalThis.URL.revokeObjectURL(downloadUrl);
-    handleCloseExportModal();
+      if (responseData.type.includes('application/json')) {
+        const errorText = await responseData.text();
+        const errorObj = JSON.parse(errorText);
+        throw new CustomError(errorObj.message || 'Server error', 'SERVER_ERROR');
+      }
+
+      if (!responseData.type.startsWith('image/')) {
+        throw new CustomError(
+          `Invalid file type received from server: ${responseData.type}`,
+          'INVALID_FILE_TYPE',
+        );
+      }
+
+      const downloadUrl = globalThis.URL.createObjectURL(responseData);
+      const link = document.createElement('a');
+      link.href = downloadUrl;
+      link.setAttribute('download', `map-export.${exportParams.format}`);
+      document.body.appendChild(link);
+      link.click();
+
+      link.remove();
+      globalThis.URL.revokeObjectURL(downloadUrl);
+      handleCloseExportModal();
+    } catch (error) {
+      let errorMessage: CustomError;
+      if (error instanceof Error) {
+        errorMessage = new CustomError(
+          error.message,
+          (error as { code?: string }).code ?? 'API_CALL_ERROR',
+        );
+      } else {
+        errorMessage = new CustomError('An unknown error occurred', 'UNKNOWN_ERROR');
+      }
+      setExportError(errorMessage);
+    } finally {
+      setIsExporting(false);
+    }
   };
 
   const layerForm = showLayerForm ? (
@@ -536,10 +569,11 @@ function MapsForm({
       onClick: handleCloseExportModal,
     },
     {
-      text: t('domains.maps.export.name'),
+      text: isExporting ? t('domains.maps.export.exporting') : t('domains.maps.export.name'),
       variants: { type: 'primary', scope: 'export' },
       type: 'submit',
       form: 'map-export-form',
+      modifiers: { disabled: isExporting },
     },
   ];
 
@@ -585,7 +619,7 @@ function MapsForm({
       <PVDialog
         open={isExportModalOpen}
         title={t('domains.maps.export.titleMap')}
-        content={<MapsExport onSubmit={handleExportSubmit} />}
+        content={<MapsExport onSubmit={handleExportSubmit} error={exportError} />}
         buttons={exportDialogButtons}
         variants={{
           scope: 'export',

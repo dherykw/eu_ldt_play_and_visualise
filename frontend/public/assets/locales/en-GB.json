@@ -301,7 +301,8 @@
         "width": "Width",
         "mapLegend": "Map legend",
         "legend": "Add legend on map",
-        "inputText": "Input text"
+        "inputText": "Input text",
+        "exporting": "Exporting..."
       }
     },
     "cookies": {

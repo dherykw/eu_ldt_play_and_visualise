@@ -43,7 +43,7 @@ function MapsExportMapAsImage({
   const watchedRatio = useWatch({ control, name: 'ratio' });
 
   const screenAspectRatio = useMemo(() => {
-    if (typeof globalThis.window !== 'undefined') {
+    if (globalThis.window) {
       return window.innerWidth / window.innerHeight;
     }
     return 16 / 9;

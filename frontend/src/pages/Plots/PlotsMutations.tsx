@@ -1,15 +1,15 @@
 import React from 'react';
 import Mutations from '../../components/Forms/Mutations';
-import { PlotsModel } from '../../models/plots.model';
-import { PlotsFormData as DSFormData, PlotsFormAdapter } from './PlotsForm';
+import { PlotsFormData as DSFormData, PlotsModel } from '../../models/plots.model';
+import { PlotsFormAdapter } from './PlotsForm';
 
 interface PlotsMutationsProps {
-  recordToManage?: PlotsModel;
-  onFormSubmit: (formData: DSFormData) => Promise<void> | void;
-  onClosePanel: () => void;
-  isParentLoading?: boolean;
-  onFormChange?: (formData: DSFormData) => void;
-  isFormOpen: boolean;
+  readonly recordToManage?: PlotsModel;
+  readonly onFormSubmit: (formData: DSFormData) => Promise<void> | void;
+  readonly onClosePanel: () => void;
+  readonly isParentLoading?: boolean;
+  readonly onFormChange?: (formData: DSFormData) => void;
+  readonly isFormOpen: boolean;
 }
 
 function MunMutations({
@@ -29,10 +29,10 @@ function MunMutations({
       FormComponent={PlotsFormAdapter}
       initialData={recordToManage}
       onSubmit={handleSubmission}
-      isLoading={isParentLoading || false}
+      isLoading={isParentLoading ?? false}
       isOpen={isOpen}
       onRequestClose={onClosePanel}
-      onChange={onFormChange || MunMutations.defaultProps.onFormChange}
+      onChange={onFormChange ?? MunMutations.defaultProps.onFormChange}
     />
   );
 }

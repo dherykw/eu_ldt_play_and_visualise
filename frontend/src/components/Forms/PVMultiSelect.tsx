@@ -1,5 +1,5 @@
 import { ExpandMore } from '@mui/icons-material';
-import { Autocomplete, AutocompleteProps, TextField, TextFieldProps } from '@mui/material';
+import { Autocomplete, AutocompleteProps, Chip, TextField, TextFieldProps } from '@mui/material';
 import React from 'react';
 import {
   Control,
@@ -37,7 +37,7 @@ function PVMultiSelect<TF extends FieldValues, TN extends Path<TF> = Path<TF>>({
   defaultValue,
   textFieldProps,
   autocompleteProps,
-  maxChips = 2,
+  maxChips = 1,
 }: Props<TF, TN>): React.ReactElement {
   const { t } = useTranslation();
 
@@ -78,36 +78,62 @@ function PVMultiSelect<TF extends FieldValues, TN extends Path<TF> = Path<TF>>({
               }}
               sx={{
                 '& .MuiInputBase-root': {
-                  minHeight: '56px',
+                  height: '56px',
+                  maxHeight: '56px',
                   paddingRight: '14px',
-                  paddingLeft: '14px',
+                  paddingLeft: '10px',
                   boxSizing: 'border-box',
                   backgroundColor: 'white',
+                  overflow: 'hidden',
                 },
                 '& .MuiInputBase-input': {
-                  height: '1.4375em',
+                  paddingLeft: '40px',
+                  lineHeight: '44px',
+                  height: '44px',
                   boxSizing: 'border-box',
                   backgroundColor: 'white',
+                  overflow: 'hidden',
                 },
                 '& .MuiAutocomplete-inputRoot': {
-                  flexWrap: 'wrap',
-                  gap: '4px',
+                  flexWrap: 'nowrap',
+                  maxWidth: '100%',
                 },
                 ...textFieldProps?.sx,
               }}
             />
           )}
-          limitTags={maxChips}
-          getLimitTagsText={(more) => `+${more}`}
-          slotProps={{
-            chip: {
-              sx: {
-                maxWidth: '150px',
-                textOverflow: 'ellipsis',
-                overflow: 'hidden',
-                whiteSpace: 'nowrap',
-              },
-            },
+          renderValue={(value, getItemProps) => {
+            const visibleChips = value.slice(0, maxChips);
+            const remainingCount = value.length - maxChips;
+
+            return (
+              <>
+                {visibleChips.map((option, index) => {
+                  const { key, ...itemProps } = getItemProps({ index });
+                  return (
+                    <Chip
+                      key={key}
+                      label={option.label}
+                      // eslint-disable-next-line react/jsx-props-no-spreading
+                      {...itemProps}
+                      sx={{
+                        maxWidth: '150px',
+                        textOverflow: 'ellipsis',
+                        overflow: 'hidden',
+                        whiteSpace: 'nowrap',
+                      }}
+                    />
+                  );
+                })}
+                {remainingCount > 0 && (
+                  <Chip
+                    key="more-chips"
+                    label={`+${remainingCount}`}
+                    sx={{ backgroundColor: 'grey.300' }}
+                  />
+                )}
+              </>
+            );
           }}
           onChange={(_, value) => field.onChange(value.map((option) => option.value))}
           onBlur={field.onBlur}
@@ -126,7 +152,7 @@ PVMultiSelect.defaultProps = {
   defaultValue: [],
   textFieldProps: {},
   autocompleteProps: {},
-  maxChips: 2,
+  maxChips: 1,
 };
 
 export default PVMultiSelect;

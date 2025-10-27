@@ -1,322 +1,359 @@
 import { render, screen } from '@testing-library/react';
-import { ConfigurationModel } from '../../../../src/models/dataLayers.model';
-import { PlotType } from '../../../../src/models/plots.model';
+import Plot from 'react-plotly.js';
+import { ConfigurationModel, PlotType } from '../../../../src/models/plots.model';
 import PlotPreview from '../../../../src/pages/Plots/PlotPreview';
-import * as plotsUtils from '../../../../src/pages/Plots/plots.utils';
+import getBarDiagramData from '../../../../src/pages/Plots/utils/barDiagram/BarDiagramDataProcessor';
+import getHistogramChartData from '../../../../src/pages/Plots/utils/histogram/HistrogramDataProcessor';
+import getPieChartData from '../../../../src/pages/Plots/utils/pieChart/PieChartDataProcessor';
+import getScatterPlotData from '../../../../src/pages/Plots/utils/scatterPlot/ScatterPlotDataProcessor';
+import { DataItem } from '../../../../src/pages/Plots/utils/shared';
+import getTimeSeriesPlotData from '../../../../src/pages/Plots/utils/timeSeries/TimeSeriesDataProcessor';
 
-jest.mock('react-plotly.js', () =>
-  jest.fn(({ data, layout }) => (
-  <div data-testid="plot-component">
-      <div data-testid="plot-data">{JSON.stringify(data)}</div>
-      <div data-testid="plot-layout">{JSON.stringify(layout)}</div>
+// Mock react-plotly.js
+jest.mock('react-plotly.js', () => ({
+  __esModule: true,
+  default: jest.fn(({ data, layout }) => (
+    <div data-testid="plotly-mock">
+      <div data-testid="plotly-data">{JSON.stringify(data)}</div>
+      <div data-testid="plotly-layout">{JSON.stringify(layout)}</div>
     </div>
-)));
-jest.mock('../../../../src/pages/Plots/plots.utils');
+  )),
+}));
 
-const mockedPlotsUtils = plotsUtils as jest.Mocked<typeof plotsUtils>;
+// Mock the data processor utilities
+jest.mock('../../../../src/pages/Plots/utils/barDiagram/BarDiagramDataProcessor', () => ({
+  __esModule: true,
+  default: jest.fn(() => ({
+    title: 'Bar Chart Title',
+    data: [{ x: ['A', 'B'], y: [1, 2], type: 'bar' }],
+    xAxisTitle: 'X Axis',
+    yAxisTitle: 'Y Axis',
+  })),
+}));
 
-describe('PlotPreview', () => {
-  const mockConfiguration: ConfigurationModel = {
-    title: 'Test Plot',
-    categories: 'Category',
-    values: '["Value1", "Value2"]',
+jest.mock('../../../../src/pages/Plots/utils/pieChart/PieChartDataProcessor', () => ({
+  __esModule: true,
+  default: jest.fn(() => ({
+    title: 'Pie Chart Title',
+    data: [{ labels: ['A', 'B'], values: [1, 2], type: 'pie' }],
+  })),
+}));
+
+jest.mock('../../../../src/pages/Plots/utils/histogram/HistrogramDataProcessor', () => ({
+  __esModule: true,
+  default: jest.fn(() => ({
+    title: 'Histogram Title',
+    data: [{ x: [1, 2, 3], type: 'histogram' }],
+    xAxisTitle: 'X Axis',
+    yAxisTitle: 'Y Axis',
+  })),
+}));
+
+jest.mock('../../../../src/pages/Plots/utils/scatterPlot/ScatterPlotDataProcessor', () => ({
+  __esModule: true,
+  default: jest.fn(() => ({
+    title: 'Scatter Plot Title',
+    data: [{ x: [1, 2], y: [3, 4], type: 'scatter' }],
+    xAxisTitle: 'X Axis',
+    yAxisTitle: 'Y Axis',
+  })),
+}));
+
+jest.mock('../../../../src/pages/Plots/utils/timeSeries/TimeSeriesDataProcessor', () => ({
+  __esModule: true,
+  default: jest.fn(() => ({
+    title: 'Time Series Title',
+    data: [{ x: ['2023-01-01', '2023-01-02'], y: [10, 20], type: 'scatter' }],
+    xAxisTitle: 'Time',
+    yAxisTitle: 'Value',
+  })),
+}));
+
+const mockedPlot = Plot as jest.Mock;
+const mockedGetBarDiagramData = getBarDiagramData as jest.MockedFunction<typeof getBarDiagramData>;
+const mockedGetPieChartData = getPieChartData as jest.MockedFunction<typeof getPieChartData>;
+const mockedGetHistogramChartData = getHistogramChartData as jest.MockedFunction<
+  typeof getHistogramChartData
+>;
+const mockedGetScatterPlotData = getScatterPlotData as jest.MockedFunction<
+  typeof getScatterPlotData
+>;
+const mockedGetTimeSeriesPlotData = getTimeSeriesPlotData as jest.MockedFunction<
+  typeof getTimeSeriesPlotData
+>;
+
+interface PlotCallArgs {
+  data: unknown[];
+  layout: {
+    width?: number;
+    height?: number;
+    title?: {
+      text?: string;
+      font?: {
+        family?: string;
+        size?: number;
+        color?: string;
+        weight?: number;
+      };
+      y?: number;
+      yanchor?: string;
+    };
+    showlegend?: boolean;
+    legend?: {
+      x?: number;
+      xanchor?: string;
+      y?: number;
+      yanchor?: string;
+      orientation?: string;
+    };
+    paper_bgcolor?: string;
+    plot_bgcolor?: string;
+    margin?: {
+      l?: number;
+      r?: number;
+      t?: number;
+      b?: number;
+    };
+    xaxis?: {
+      title?: {
+        text?: string;
+        font?: {
+          family?: string;
+          size?: number;
+          color?: string;
+        };
+      };
+      tickangle?: number;
+      tickfont?: { size?: number };
+      automargin?: boolean;
+    };
+    yaxis?: {
+      title?: {
+        text?: string;
+        font?: {
+          family?: string;
+          size?: number;
+          color?: string;
+        };
+      };
+      automargin?: boolean;
+    };
   };
+}
 
-  const mockData = [
-    { Category: 'A', Value1: 10, Value2: 20 },
-    { Category: 'B', Value1: 15, Value2: 25 },
-    { Category: 'C', Value1: 30, Value2: 35 },
+describe('PlotPreview Component', () => {
+  const mockConfiguration: ConfigurationModel = {
+    title: 'Test Chart',
+    xAxis: 'category',
+    yAxis: 'value',
+  } as ConfigurationModel;
+
+  const mockData: DataItem[] = [
+    { category: 'A', value: 10 },
+    { category: 'B', value: 20 },
   ];
 
-  const defaultProps = {
-    plotType: 'BAR_DIAGRAM' as PlotType,
-    configuration: mockConfiguration,
-    data: mockData,
-    width: 400,
-    height: 400,
-  };
-
-  beforeEach(() => {
+  afterEach(() => {
     jest.clearAllMocks();
   });
 
-  describe('BAR_DIAGRAM rendering', () => {
-    it('should render bar diagram with correct data', () => {
-      const mockBarData = {
-        title: 'Test Bar Chart',
-        data: [
-          {
-            type: 'bar' as const,
-            name: 'Value1',
-            x: ['A', 'B', 'C'],
-            y: [10, 15, 30],
-            marker: { color: '#87CEFA' },
-          },
-          {
-            type: 'bar' as const,
-            name: 'Value2',
-            x: ['A', 'B', 'C'],
-            y: [20, 25, 35],
-            marker: { color: '#FFB6C1' },
-          },
-        ],
-      };
+  it('renders Plot component for BAR_DIAGRAM', () => {
+    render(
+      <PlotPreview plotType="BAR_DIAGRAM" configuration={mockConfiguration} data={mockData} />,
+    );
 
-      mockedPlotsUtils.getBarDiagramData.mockReturnValue(mockBarData);
+    expect(screen.getByTestId('plotly-mock')).toBeInTheDocument();
+  });
 
-      render(
-        <PlotPreview
-          plotType={defaultProps.plotType}
-          configuration={defaultProps.configuration}
-          data={defaultProps.data}
-          width={defaultProps.width}
-          height={defaultProps.height}
-        />,
-      );
+  it('renders Plot component for PIE_CHART', () => {
+    render(<PlotPreview plotType="PIE_CHART" configuration={mockConfiguration} data={mockData} />);
 
-      expect(mockedPlotsUtils.getBarDiagramData).toHaveBeenCalledWith(mockConfiguration, mockData);
-      expect(screen.getByTestId('plot-component')).toBeInTheDocument();
+    expect(screen.getByTestId('plotly-mock')).toBeInTheDocument();
+  });
 
-      const plotData = JSON.parse(screen.getByTestId('plot-data').textContent || '[]');
-      expect(plotData).toEqual(mockBarData.data);
+  it('renders Plot component for HISTOGRAM', () => {
+    render(<PlotPreview plotType="HISTOGRAM" configuration={mockConfiguration} data={mockData} />);
+
+    expect(screen.getByTestId('plotly-mock')).toBeInTheDocument();
+  });
+
+  it('renders Plot component for SCATTERPLOT', () => {
+    render(
+      <PlotPreview plotType="SCATTERPLOT" configuration={mockConfiguration} data={mockData} />,
+    );
+
+    expect(screen.getByTestId('plotly-mock')).toBeInTheDocument();
+  });
+
+  it('renders Plot component for TIME_SERIES_PLOT', () => {
+    render(
+      <PlotPreview plotType="TIME_SERIES_PLOT" configuration={mockConfiguration} data={mockData} />,
+    );
+
+    expect(screen.getByTestId('plotly-mock')).toBeInTheDocument();
+  });
+
+  it('applies default width and height when not provided', () => {
+    render(
+      <PlotPreview plotType="BAR_DIAGRAM" configuration={mockConfiguration} data={mockData} />,
+    );
+
+    const callArgs = mockedPlot.mock.calls[0][0] as PlotCallArgs;
+    expect(callArgs.layout.width).toBe(500);
+    expect(callArgs.layout.height).toBe(450);
+  });
+
+  it('applies custom width and height when provided', () => {
+    const customWidth = 800;
+    const customHeight = 600;
+
+    render(
+      <PlotPreview
+        plotType="BAR_DIAGRAM"
+        configuration={mockConfiguration}
+        data={mockData}
+        width={customWidth}
+        height={customHeight}
+      />,
+    );
+
+    const callArgs = mockedPlot.mock.calls[0][0] as PlotCallArgs;
+    expect(callArgs.layout.width).toBe(customWidth);
+    expect(callArgs.layout.height).toBe(customHeight);
+  });
+
+  it('calls correct data processor for BAR_DIAGRAM', () => {
+    render(
+      <PlotPreview plotType="BAR_DIAGRAM" configuration={mockConfiguration} data={mockData} />,
+    );
+
+    expect(mockedGetBarDiagramData).toHaveBeenCalledWith(mockConfiguration, mockData);
+  });
+
+  it('calls correct data processor for PIE_CHART', () => {
+    render(<PlotPreview plotType="PIE_CHART" configuration={mockConfiguration} data={mockData} />);
+
+    expect(mockedGetPieChartData).toHaveBeenCalledWith(mockConfiguration, mockData);
+  });
+
+  it('calls correct data processor for HISTOGRAM', () => {
+    render(<PlotPreview plotType="HISTOGRAM" configuration={mockConfiguration} data={mockData} />);
+
+    expect(mockedGetHistogramChartData).toHaveBeenCalledWith(mockConfiguration, mockData);
+  });
+
+  it('calls correct data processor for SCATTERPLOT', () => {
+    render(
+      <PlotPreview plotType="SCATTERPLOT" configuration={mockConfiguration} data={mockData} />,
+    );
+
+    expect(mockedGetScatterPlotData).toHaveBeenCalledWith(mockConfiguration, mockData);
+  });
+
+  it('calls correct data processor for TIME_SERIES_PLOT', () => {
+    render(
+      <PlotPreview plotType="TIME_SERIES_PLOT" configuration={mockConfiguration} data={mockData} />,
+    );
+
+    expect(mockedGetTimeSeriesPlotData).toHaveBeenCalledWith(mockConfiguration, mockData);
+  });
+
+  it('configures plot layout correctly', () => {
+    render(
+      <PlotPreview plotType="BAR_DIAGRAM" configuration={mockConfiguration} data={mockData} />,
+    );
+
+    const callArgs = mockedPlot.mock.calls[0][0] as PlotCallArgs;
+
+    expect(callArgs.layout.showlegend).toBe(true);
+    expect(callArgs.layout.paper_bgcolor).toBe('#f8f9fa');
+    expect(callArgs.layout.plot_bgcolor).toBe('#f8f9fa');
+    expect(callArgs.layout.legend).toEqual({
+      x: 1,
+      xanchor: 'right',
+      y: 1.05,
+      yanchor: 'bottom',
+      orientation: 'h',
     });
-
-    it('should render with custom width and height', () => {
-      const mockBarData = {
-        title: 'Test Bar Chart',
-        data: [],
-      };
-
-      mockedPlotsUtils.getBarDiagramData.mockReturnValue(mockBarData);
-
-      render(
-        <PlotPreview
-          plotType={defaultProps.plotType}
-          configuration={defaultProps.configuration}
-          data={defaultProps.data}
-          width={600}
-          height={500}
-        />,
-      );
-
-      const plotLayout = JSON.parse(screen.getByTestId('plot-layout').textContent || '{}');
-      expect(plotLayout.width).toBe(600);
-      expect(plotLayout.height).toBe(500);
-      expect(plotLayout.title.text).toBe('Test Bar Chart');
-      expect(plotLayout.showlegend).toBe(true);
+    expect(callArgs.layout.margin).toEqual({
+      l: 60,
+      r: 40,
+      t: 120,
+      b: 100,
     });
   });
 
-  describe('PIE_CHART rendering', () => {
-    it('should render pie chart with correct data', () => {
-      const mockPieData = {
-        title: 'Test Pie Chart',
-        data: [
-          {
-            type: 'pie' as const,
-            labels: ['A', 'B', 'C'],
-            values: [10, 15, 30],
-            marker: { colors: ['#87CEFA', '#FFB6C1', '#90EE90'] },
-          },
-        ],
-      };
+  it('throws error for unsupported plot type', () => {
+    const unsupportedPlotType = 'UNSUPPORTED_TYPE' as PlotType;
 
-      mockedPlotsUtils.getPieChartData.mockReturnValue(mockPieData);
-
+    expect(() => {
       render(
         <PlotPreview
-          plotType="PIE_CHART"
-          configuration={defaultProps.configuration}
-          data={defaultProps.data}
-          width={defaultProps.width}
-          height={defaultProps.height}
+          plotType={unsupportedPlotType}
+          configuration={mockConfiguration}
+          data={mockData}
         />,
       );
-
-      expect(mockedPlotsUtils.getPieChartData).toHaveBeenCalledWith(mockConfiguration, mockData);
-      expect(screen.getByTestId('plot-component')).toBeInTheDocument();
-
-      const plotData = JSON.parse(screen.getByTestId('plot-data').textContent || '[]');
-      expect(plotData).toEqual(mockPieData.data);
-    });
+    }).toThrow('Unsupported plot type: UNSUPPORTED_TYPE');
   });
 
-  describe('Unsupported plot types', () => {
-    it('should handle HISTOGRAM plot type (not implemented)', () => {
-      render(
-        <PlotPreview
-          plotType="HISTOGRAM"
-          configuration={defaultProps.configuration}
-          data={defaultProps.data}
-          width={defaultProps.width}
-          height={defaultProps.height}
-        />,
-      );
+  it('configures xAxis and yAxis titles correctly', () => {
+    render(
+      <PlotPreview plotType="BAR_DIAGRAM" configuration={mockConfiguration} data={mockData} />,
+    );
 
-      expect(screen.getByTestId('plot-component')).toBeInTheDocument();
-      const plotData = JSON.parse(screen.getByTestId('plot-data').textContent || '[]');
-      expect(plotData).toEqual([]);
-    });
+    const callArgs = mockedPlot.mock.calls[0][0] as PlotCallArgs;
 
-    it('should handle SCATTERPLOT plot type (not implemented)', () => {
-      render(
-        <PlotPreview
-          plotType="SCATTERPLOT"
-          configuration={defaultProps.configuration}
-          data={defaultProps.data}
-          width={defaultProps.width}
-          height={defaultProps.height}
-        />,
-      );
-
-      expect(screen.getByTestId('plot-component')).toBeInTheDocument();
-      const plotData = JSON.parse(screen.getByTestId('plot-data').textContent || '[]');
-      expect(plotData).toEqual([]);
-    });
-
-    it('should handle TIME_SERIES_PLOT plot type (not implemented)', () => {
-      render(
-        <PlotPreview
-          plotType="TIME_SERIES_PLOT"
-          configuration={defaultProps.configuration}
-          data={defaultProps.data}
-          width={defaultProps.width}
-          height={defaultProps.height}
-        />,
-      );
-
-      expect(screen.getByTestId('plot-component')).toBeInTheDocument();
-      const plotData = JSON.parse(screen.getByTestId('plot-data').textContent || '[]');
-      expect(plotData).toEqual([]);
-    });
-
-    it('should throw error for completely unsupported plot type', () => {
-      const consoleSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
-
-      expect(() =>
-        render(
-        <PlotPreview
-            plotType={'INVALID_TYPE' as PlotType}
-            configuration={defaultProps.configuration}
-            data={defaultProps.data}
-            width={defaultProps.width}
-            height={defaultProps.height}
-          />,
-      ),
-      ).toThrow('Unsupported plot type: INVALID_TYPE');
-
-      consoleSpy.mockRestore();
-    });
+    expect(callArgs.layout.xaxis?.title?.text).toBe('X Axis');
+    expect(callArgs.layout.yaxis?.title?.text).toBe('Y Axis');
   });
 
-  describe('Layout configuration', () => {
-    it('should render with default dimensions when not specified', () => {
-      const mockBarData = {
-        title: 'Test Chart',
-        data: [],
-      };
+  it('passes correct data to Plot component', () => {
+    render(
+      <PlotPreview plotType="BAR_DIAGRAM" configuration={mockConfiguration} data={mockData} />,
+    );
 
-      mockedPlotsUtils.getBarDiagramData.mockReturnValue(mockBarData);
-
-      render(
-        <PlotPreview plotType="BAR_DIAGRAM" configuration={mockConfiguration} data={mockData} />,
-      );
-
-      const plotLayout = JSON.parse(screen.getByTestId('plot-layout').textContent || '{}');
-      expect(plotLayout.width).toBe(400);
-      expect(plotLayout.height).toBe(400);
-    });
-
-    it('should handle empty title in configuration', () => {
-      const configWithoutTitle = { ...mockConfiguration, title: '' };
-      const mockBarData = {
-        title: '',
-        data: [],
-      };
-
-      mockedPlotsUtils.getBarDiagramData.mockReturnValue(mockBarData);
-
-      render(
-        <PlotPreview
-          plotType={defaultProps.plotType}
-          configuration={configWithoutTitle}
-          data={defaultProps.data}
-          width={defaultProps.width}
-          height={defaultProps.height}
-        />,
-      );
-
-      const plotLayout = JSON.parse(screen.getByTestId('plot-layout').textContent || '{}');
-      expect(plotLayout.title.text).toBe('');
-    });
-
-    it('should handle undefined title in configuration', () => {
-      const mockBarData = {
-        title: '',
-        data: [],
-      };
-
-      mockedPlotsUtils.getBarDiagramData.mockReturnValue(mockBarData);
-
-      render(
-        <PlotPreview
-          plotType={defaultProps.plotType}
-          configuration={defaultProps.configuration}
-          data={defaultProps.data}
-          width={defaultProps.width}
-          height={defaultProps.height}
-        />,
-      );
-
-      const plotLayout = JSON.parse(screen.getByTestId('plot-layout').textContent || '{}');
-      expect(plotLayout.title.text).toBe('');
-    });
+    const callArgs = mockedPlot.mock.calls[0][0] as PlotCallArgs;
+    expect(callArgs.data).toEqual([{ x: ['A', 'B'], y: [1, 2], type: 'bar' }]);
   });
 
-  describe('Edge cases', () => {
-    it('should handle empty data array', () => {
-      const mockBarData = {
-        title: 'Test Chart',
-        data: [],
-      };
+  it('sets chart title correctly', () => {
+    render(
+      <PlotPreview plotType="BAR_DIAGRAM" configuration={mockConfiguration} data={mockData} />,
+    );
 
-      mockedPlotsUtils.getBarDiagramData.mockReturnValue(mockBarData);
+    const callArgs = mockedPlot.mock.calls[0][0] as PlotCallArgs;
 
-      render(
-        <PlotPreview
-          plotType={defaultProps.plotType}
-          configuration={defaultProps.configuration}
-          data={[]}
-          width={defaultProps.width}
-          height={defaultProps.height}
-        />,
-      );
+    expect(callArgs.layout.title?.text).toBe('Bar Chart Title');
+  });
 
-      expect(mockedPlotsUtils.getBarDiagramData).toHaveBeenCalledWith(mockConfiguration, []);
-      expect(screen.getByTestId('plot-component')).toBeInTheDocument();
+  it('configures title styling correctly', () => {
+    render(
+      <PlotPreview plotType="BAR_DIAGRAM" configuration={mockConfiguration} data={mockData} />,
+    );
+
+    const callArgs = mockedPlot.mock.calls[0][0] as PlotCallArgs;
+
+    expect(callArgs.layout.title?.font).toEqual({
+      family: 'Open Sans, sans-serif',
+      size: 16,
+      color: '#1d1d1dff',
+      weight: 700,
     });
+    expect(callArgs.layout.title?.y).toBe(0.9);
+    expect(callArgs.layout.title?.yanchor).toBe('top');
+  });
 
-    it('should handle empty configuration', () => {
-      const emptyConfig: ConfigurationModel = {};
-      const mockBarData = {
-        title: '',
-        data: [],
-      };
+  it('configures axis styling correctly', () => {
+    render(
+      <PlotPreview plotType="BAR_DIAGRAM" configuration={mockConfiguration} data={mockData} />,
+    );
 
-      mockedPlotsUtils.getBarDiagramData.mockReturnValue(mockBarData);
+    const callArgs = mockedPlot.mock.calls[0][0] as PlotCallArgs;
 
-      render(
-        <PlotPreview
-          plotType={defaultProps.plotType}
-          configuration={emptyConfig}
-          data={defaultProps.data}
-          width={defaultProps.width}
-          height={defaultProps.height}
-        />,
-      );
-
-      expect(mockedPlotsUtils.getBarDiagramData).toHaveBeenCalledWith(emptyConfig, mockData);
-      expect(screen.getByTestId('plot-component')).toBeInTheDocument();
-    });
+    expect(callArgs.layout.xaxis?.tickangle).toBe(45);
+    expect(callArgs.layout.xaxis?.tickfont).toEqual({ size: 10 });
+    expect(callArgs.layout.xaxis?.automargin).toBe(true);
+    expect(callArgs.layout.yaxis?.automargin).toBe(true);
   });
 });

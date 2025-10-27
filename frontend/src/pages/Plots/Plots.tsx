@@ -30,8 +30,7 @@ import { getShowUI } from '../../crud/getShowUI';
 import SearchFilter from '../../crud/SearchFilter';
 import useList from '../../hooks/useList';
 import useMutate from '../../hooks/useMutate';
-import { PlotsModel as DSModel } from '../../models/plots.model';
-import { PlotsFormData as DSFormData } from './PlotsForm';
+import { PlotsFormData as DSFormData, PlotsModel as DSModel } from '../../models/plots.model';
 import DataList from './PlotsList';
 import MunMutations from './PlotsMutations';
 

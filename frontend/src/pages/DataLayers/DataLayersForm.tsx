@@ -12,11 +12,9 @@ import { getIdFromObjectOrString } from '../../components/Forms/utils/formUtils'
 import PVDataSelect from '../../components/PVDataSelect/PVDataSelect';
 import { MAX_LENGTH_FIELDS } from '../../config/config.const';
 import { ApiServiceContext } from '../../context/ApiServiceContext';
-import { DataLayerIdProvider } from '../../context/DataLayerIdContext';
 import { useValidateUnique } from '../../hooks/useValidateUnique';
 import { DataLayerModel, DataLayersFormData } from '../../models/dataLayers.model';
 import { IApiService } from '../../services/api/IApiService';
-import Plots from '../Plots/Plots';
 
 interface DataLayersFormProps {
   readonly initialData?: Partial<DataLayersFormData>;
@@ -282,37 +280,14 @@ export function DataLayersFormAdapter({
   isLoading,
   onChange,
 }: Readonly<FormComponentRenderProps<DataLayersFormData>>): React.ReactElement {
-  const isEditContext: boolean = !!initialData && 'name' in initialData;
   return (
-    <>
-      <DataLayersForm
-        initialData={initialData}
-        onSubmit={onSubmit}
-        onCancel={onCancel}
-        isLoading={isLoading}
-        onChange={onChange}
-      />
-      <Accordion className="accordion-style" defaultExpanded>
-        <AccordionSummary expandIcon={<ExpandMoreIcon />}>Managing Plots</AccordionSummary>
-        <Box
-          sx={{
-            display: 'flex',
-            flexDirection: 'row',
-            justifyContent: 'space-between',
-            gap: 2,
-            padding: '16px',
-          }}
-        >
-          {isEditContext && (
-            <Box sx={{ flex: 1, marginBottom: 2 }}>
-              <DataLayerIdProvider initialDataLayerId={initialData?.id ?? null}>
-                <Plots />
-              </DataLayerIdProvider>
-            </Box>
-          )}
-        </Box>
-      </Accordion>
-    </>
+    <DataLayersForm
+      initialData={initialData}
+      onSubmit={onSubmit}
+      onCancel={onCancel}
+      isLoading={isLoading}
+      onChange={onChange}
+    />
   );
 }
 

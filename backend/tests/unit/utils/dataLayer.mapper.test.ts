@@ -14,31 +14,14 @@ describe('datalayer.mapper', () => {
           configuration: { key: 'value' },
         },
       };
-      const mockScope = {
-        dataValues: {
-          scope_type: 'Municipality',
-          municipality_id: 'muni-001',
-        },
-      };
       const mockDatasource = {
         dataValues: {
           id: 'ds-789',
           name: 'MyDataSourceName',
         },
       };
-      const mockMunicipality = {
-        dataValues: {
-          id: 'muni-001',
-          name: 'Mun1',
-        },
-      };
 
-      const result = toDataLayerResponse(
-        mockDataLayer,
-        mockScope,
-        mockDatasource,
-        mockMunicipality
-      );
+      const result = toDataLayerResponse(mockDataLayer, mockDatasource);
 
       expect(result).toEqual({
         id: 'dl-123',
@@ -47,13 +30,6 @@ describe('datalayer.mapper', () => {
         dataSource: {
           id: 'ds-789',
           name: 'MyDataSourceName',
-        },
-        scope: {
-          type: 'Municipality',
-          municipality: {
-            id: 'muni-001',
-            name: 'Mun1',
-          },
         },
         type: 'Vector',
         configuration: { key: 'value' },
@@ -73,31 +49,14 @@ describe('datalayer.mapper', () => {
           configuration: { key: 'value' },
         },
       };
-      const mockScope = {
-        dataValues: {
-          scope_type: 'Municipality',
-          municipality_id: 'muni-001',
-        },
-      };
       const mockDatasource = {
         dataValues: {
           id: 'ds-789',
           name: 'MyDataSourceName',
         },
       };
-      const mockMunicipality = {
-        dataValues: {
-          id: 'muni-001',
-          name: 'Mun1',
-        },
-      };
 
-      const result = toDataLayerResponse(
-        mockDataLayer,
-        mockScope,
-        mockDatasource,
-        mockMunicipality
-      );
+      const result = toDataLayerResponse(mockDataLayer, mockDatasource);
 
       expect(result).toEqual({
         id: 'dl-123',
@@ -106,13 +65,6 @@ describe('datalayer.mapper', () => {
         dataSource: {
           id: 'ds-789',
           name: 'MyDataSourceName',
-        },
-        scope: {
-          type: 'Municipality',
-          municipality: {
-            id: 'muni-001',
-            name: 'Mun1',
-          },
         },
         type: 'Vector',
         configuration: { key: 'value' },

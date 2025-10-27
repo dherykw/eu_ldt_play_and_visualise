@@ -2237,7 +2237,6 @@ paths:
             required:
               - name
               - dataSource
-              - scope
               - type
               - configuration
             properties:
@@ -2250,23 +2249,6 @@ paths:
                 type: string
                 format: uuid
                 description: Data source ID
-              scope:
-                type: object
-                required:
-                  - type
-                  - municipality
-                properties:
-                  type:
-                    type: string
-                    enum:
-                      - UNIVERSAL
-                      - MUNICIPALITY
-                      - PRIVATE
-                    description: Type of the scope for the data layer
-                  municipality:
-                    type: string
-                    format: uuid
-                    description: Municipality ID
               type:
                 type: string
                 enum:
@@ -2307,28 +2289,6 @@ paths:
                 name:
                   type: string
                   description: Name of the data source
-              scope:
-                type: object
-                properties:
-                  id:
-                    type: string
-                    format: uuid
-                    description: ID of the scope
-                  type:
-                    type: string
-                    enum:
-                      - UNIVERSAL
-                      - MUNICIPALITY
-                      - PRIVATE
-                    description: Type of the scope
-                  municipality:
-                    id:
-                      type: string
-                      format: uuid
-                      description: Municipality ID
-                    name:
-                      type: string
-                      description: Name of the municipality
               type:
                 type: string
                 enum:
@@ -2403,28 +2363,6 @@ paths:
                   name:
                     type: string
                     description: Name of the data source
-                scope:
-                  type: object
-                  properties:
-                    id:
-                      type: string
-                      format: uuid
-                      description: ID of the scope
-                    type:
-                      type: string
-                      enum:
-                        - UNIVERSAL
-                        - MUNICIPALITY
-                        - PRIVATE
-                      description: Type of the scope
-                    municipality:
-                      id:
-                        type: string
-                        format: uuid
-                        description: Municipality ID
-                      name:
-                        type: string
-                        description: Name of the municipality
                 type:
                   type: string
                   enum:
@@ -2500,28 +2438,6 @@ paths:
                 name:
                   type: string
                   description: Name of the data source
-              scope:
-                type: object
-                properties:
-                  id:
-                    type: string
-                    format: uuid
-                    description: ID of the scope
-                  type:
-                    type: string
-                    enum:
-                      - UNIVERSAL
-                      - MUNICIPALITY
-                      - PRIVATE
-                    description: Type of the scope
-                  municipality:
-                    id:
-                      type: string
-                      format: uuid
-                      description: Municipality ID
-                    name:
-                      type: string
-                      description: Name of the municipality
               type:
                 type: string
                 enum:
@@ -2580,23 +2496,6 @@ paths:
                 type: string
                 format: uuid
                 description: Data source ID
-              scope:
-                type: object
-                required:
-                  - type
-                  - municipality
-                properties:
-                  type:
-                    type: string
-                    enum:
-                      - UNIVERSAL
-                      - MUNICIPALITY
-                      - PRIVATE
-                    description: Type of the scope for the data layer
-                  municipality:
-                    type: string
-                    format: uuid
-                    description: Municipality ID
               type:
                 type: string
                 enum:
@@ -2643,28 +2542,6 @@ paths:
                 name:
                   type: string
                   description: Name of the data source
-              scope:
-                type: object
-                properties:
-                  id:
-                    type: string
-                    format: uuid
-                    description: ID of the scope
-                  type:
-                    type: string
-                    enum:
-                      - UNIVERSAL
-                      - MUNICIPALITY
-                      - PRIVATE
-                    description: Type of the scope
-                  municipality:
-                    id:
-                      type: string
-                      format: uuid
-                      description: Municipality ID
-                    name:
-                      type: string
-                      description: Name of the municipality
               type:
                 type: string
                 enum:
@@ -2793,28 +2670,6 @@ paths:
                   name:
                     type: string
                     description: Name of the data source
-                scope:
-                  type: object
-                  properties:
-                    id:
-                      type: string
-                      format: uuid
-                      description: ID of the scope
-                    type:
-                      type: string
-                      enum:
-                        - UNIVERSAL
-                        - MUNICIPALITY
-                        - PRIVATE
-                      description: Type of the scope
-                    municipality:
-                      id:
-                        type: string
-                        format: uuid
-                        description: Municipality ID
-                      name:
-                        type: string
-                        description: Name of the municipality
                 type:
                   type: string
                   enum:
@@ -2867,28 +2722,6 @@ paths:
                   name:
                     type: string
                     description: Name of the data source
-                scope:
-                  type: object
-                  properties:
-                    id:
-                      type: string
-                      format: uuid
-                      description: ID of the scope
-                    type:
-                      type: string
-                      enum:
-                        - UNIVERSAL
-                        - MUNICIPALITY
-                        - PRIVATE
-                      description: Type of the scope
-                    municipality:
-                      id:
-                        type: string
-                        format: uuid
-                        description: Municipality ID
-                      name:
-                        type: string
-                        description: Name of the municipality
                 type:
                   type: string
                   enum:

@@ -2,7 +2,7 @@ import ajvErrors from 'ajv-errors';
 import fastify from 'fastify';
 import fs from 'fs';
 import yaml from 'js-yaml';
-import config from './config/index.js';
+import { setupDB } from '@config/db.js';
 import { registerPlugins } from './plugins/index.js';
 import { registerRoutes } from './routes/index.js';
 import { createErrorDetails } from './utils/error-handler.js';
@@ -36,11 +36,9 @@ const server = fastify({
     await registerPlugins(server);
     await registerRoutes(server);
 
-    startNotificationService(notificationsDeps);
+    await setupDB();
 
-    if (!process.argv[3]) {
-      config();
-    }
+    startNotificationService(notificationsDeps);
 
     // Fastify API Documentation File Generation
     server.ready((err) => {

@@ -22,23 +22,6 @@ export const errorResponseSchema = {
   required: ['error'],
 };
 
-export const scopeSchema = {
-  type: 'object',
-  required: ['type', 'municipality'],
-  properties: {
-    type: {
-      type: 'string',
-      enum: ['UNIVERSAL', 'MUNICIPALITY', 'PRIVATE'],
-      description: 'Type of the scope for the data layer',
-    },
-    municipality: {
-      type: 'string',
-      format: 'uuid',
-      description: 'Municipality ID',
-    },
-  },
-};
-
 export const dataLayerItemSchema = {
   type: 'object',
   properties: {
@@ -58,28 +41,6 @@ export const dataLayerItemSchema = {
       name: {
         type: 'string',
         description: 'Name of the data source',
-      },
-    },
-    scope: {
-      type: 'object',
-      properties: {
-        id: { type: 'string', format: 'uuid', description: 'ID of the scope' },
-        type: {
-          type: 'string',
-          enum: ['UNIVERSAL', 'MUNICIPALITY', 'PRIVATE'],
-          description: 'Type of the scope',
-        },
-        municipality: {
-          id: {
-            type: 'string',
-            format: 'uuid',
-            description: 'Municipality ID',
-          },
-          name: {
-            type: 'string',
-            description: 'Name of the municipality',
-          },
-        },
       },
     },
     type: dataTypeSchema,
@@ -113,7 +74,7 @@ export const createDataLayerSchema: FastifySchema = {
   description: 'Creates a new data layer with the specified details',
   body: {
     type: 'object',
-    required: ['name', 'dataSource', 'scope', 'type', 'configuration'],
+    required: ['name', 'dataSource', 'type', 'configuration'],
     properties: {
       name: {
         type: 'string',
@@ -126,7 +87,6 @@ export const createDataLayerSchema: FastifySchema = {
         format: 'uuid',
         description: 'Data source ID',
       },
-      scope: scopeSchema,
       type: dataTypeSchema,
       configuration: configurationSchema,
     },
@@ -191,7 +151,6 @@ export const updateDataLayerSchema: FastifySchema = {
         format: 'uuid',
         description: 'Data source ID',
       },
-      scope: scopeSchema,
       type: dataTypeSchema,
       configuration: configurationSchema,
     },

@@ -18,7 +18,6 @@ describe('dataLayerRoutes', () => {
           id: '123e4567-e89b-12d3-a456-426614174000',
           name: req.body.name,
           dataSource: req.body.dataSource,
-          scope: req.body.scope,
           type: req.body.type,
           configuration: req.body.configuration,
         });
@@ -32,7 +31,6 @@ describe('dataLayerRoutes', () => {
           name: 'Mock Data Layer',
           owner: 'owner-id',
           dataSource: 'ds-id',
-          scope: { type: 'MUNICIPALITY', municipality: 'mun-id' },
           type: 'STATIC',
           configuration: {},
         });
@@ -47,7 +45,6 @@ describe('dataLayerRoutes', () => {
             name: 'Mock Data Layer 1',
             owner: 'owner-id',
             dataSource: 'ds-id',
-            scope: { type: 'MUNICIPALITY', municipality: 'mun-id' },
             type: 'STATIC',
             configuration: {},
           },
@@ -64,10 +61,6 @@ describe('dataLayerRoutes', () => {
           id: req.params.dataLayerId,
           name: req.body.name || 'Mock Data Layer',
           dataSource: req.body.dataSource || 'ds-id',
-          scope: req.body.scope || {
-            type: 'MUNICIPALITY',
-            municipality: 'mun-id',
-          },
           type: req.body.type || 'STATIC',
           configuration: req.body.configuration
             ? { ...req.body.configuration }
@@ -86,7 +79,6 @@ describe('dataLayerRoutes', () => {
               name: 'test-layer',
               owner: 'owner-id',
               dataSource: 'ds-id',
-              scope: { type: 'MUNICIPALITY', municipality: 'mun-id' },
               type: 'STATIC',
               configuration: {},
             },
@@ -117,10 +109,6 @@ describe('dataLayerRoutes', () => {
         name: 'Test Data Layer',
         owner: '550e8400-e29b-41d4-a716-446655440000',
         dataSource: '550e8400-e29b-41d4-a716-446655440001',
-        scope: {
-          type: 'MUNICIPALITY',
-          municipality: '550e8400-e29b-41d4-a716-446655440002',
-        },
         type: 'STATIC',
         configuration: {},
       },
@@ -131,10 +119,6 @@ describe('dataLayerRoutes', () => {
       id: '123e4567-e89b-12d3-a456-426614174000',
       name: 'Test Data Layer',
       dataSource: '550e8400-e29b-41d4-a716-446655440001',
-      scope: {
-        type: 'MUNICIPALITY',
-        municipality: '550e8400-e29b-41d4-a716-446655440002',
-      },
       type: 'STATIC',
       configuration: {},
     });
@@ -156,10 +140,6 @@ describe('dataLayerRoutes', () => {
         name: 'Unauthorized Data Layer',
         owner: '550e8400-e29b-41d4-a716-446655440000',
         dataSource: '550e8400-e29b-41d4-a716-446655440001',
-        scope: {
-          type: 'MUNICIPALITY',
-          municipality: '550e8400-e29b-41d4-a716-446655440002',
-        },
         type: 'STATIC',
         configuration: {},
       },
@@ -187,7 +167,6 @@ describe('dataLayerRoutes', () => {
       name: 'Mock Data Layer',
       owner: 'owner-id',
       dataSource: 'ds-id',
-      scope: { type: 'MUNICIPALITY', municipality: 'mun-id' },
       type: 'STATIC',
       configuration: {},
     });
@@ -230,7 +209,6 @@ describe('dataLayerRoutes', () => {
         name: 'Mock Data Layer 1',
         owner: 'owner-id',
         dataSource: 'ds-id',
-        scope: { type: 'MUNICIPALITY', municipality: 'mun-id' },
         type: 'STATIC',
         configuration: {},
       },
@@ -314,7 +292,6 @@ describe('dataLayerRoutes', () => {
           name: 'test-layer',
           owner: 'owner-id',
           dataSource: 'ds-id',
-          scope: { type: 'MUNICIPALITY', municipality: 'mun-id' },
           type: 'STATIC',
           configuration: {},
         },

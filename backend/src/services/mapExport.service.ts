@@ -1,10 +1,12 @@
+/* eslint-disable no-restricted-syntax */
+/* eslint-disable no-loop-func */
 import sharp from 'sharp';
 import mbgl, {
   RequestResponse,
   ResourceKind,
 } from '@maplibre/maplibre-gl-native';
-import https from 'https';
-import { IncomingMessage } from 'http';
+import https from 'node:https';
+import { IncomingMessage } from 'node:http';
 import { Municipality } from '../utils/maps.mapper.js';
 import { DataLayerDataType } from '../types/dataLayer.types.js';
 import { getMapByIdService } from './map.service.js';
@@ -94,23 +96,22 @@ export function createLegend(
 
   let svgContent = '';
   let currentXOffset = padding;
-
-  columns.forEach((column) => {
-    column.forEach((item, index) => {
+  for (const column of columns) {
+    for (const [index, item] of column.entries()) {
       const y = padding + index * itemHeight;
       const textX = currentXOffset + boxSize + textLeftMargin;
       svgContent += `
         <rect x="${currentXOffset}" y="${y}" width="${boxSize}" height="${boxSize}" fill="${item.color}" />
         <text x="${textX}" y="${y + boxSize * 0.8}" font-family="Arial" font-size="12" fill="black">${item.label}</text>
       `;
-    });
+    }
 
     const longestLabelInColumn = Math.max(
       ...column.map((item) => item.label.length)
     );
     const textWidth = longestLabelInColumn * charWidthMultiplier;
     currentXOffset += boxSize + textLeftMargin + textWidth + columnGap;
-  });
+  }
 
   return `<svg width="${finalWidth}" height="${finalHeight}" xmlns="http://www.w3.org/2000/svg">
       <rect x="0" y="0" width="${finalWidth}" height="${finalHeight}" fill="rgba(255, 255, 255, 0.85)" stroke="black" stroke-width="1" />
@@ -288,7 +289,7 @@ export async function exportMapAsImage(
 ): Promise<Buffer> {
   const options = {
     request: customMapRequest,
-    ratio: 1.0,
+    ratio: 1,
   };
   const { format, width, height, legend } = exportData;
 

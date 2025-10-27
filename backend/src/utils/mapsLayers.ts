@@ -1,3 +1,4 @@
+/* eslint-disable no-restricted-syntax */
 import { Expression, Layer } from 'mapbox-gl';
 import { MapLayersPlots } from '../types/map.types';
 
@@ -19,14 +20,14 @@ export const sortLayers = (layers: MapLayersPlots[]): MapLayersPlots[] => {
   const inDegree = new Map<string, number>();
   const dependentsMap = new Map<string, string[]>();
 
-  layers.forEach((layer) => {
+  for (const layer of layers) {
     const { key } = layer.configuration;
     layerMap.set(key, layer);
     inDegree.set(key, 0);
     dependentsMap.set(key, []);
-  });
+  }
 
-  layers.forEach((layer) => {
+  for (const layer of layers) {
     const { key } = layer.configuration;
     const dependencyKey = layer.configuration.beforeKey;
 
@@ -34,7 +35,7 @@ export const sortLayers = (layers: MapLayersPlots[]): MapLayersPlots[] => {
       inDegree.set(key, (inDegree.get(key) ?? 0) + 1);
       dependentsMap.get(dependencyKey)?.push(key);
     }
-  });
+  }
 
   const queue: MapLayersPlots[] = layers.filter(
     (layer) => inDegree.get(layer.configuration.key) === 0
@@ -48,12 +49,12 @@ export const sortLayers = (layers: MapLayersPlots[]): MapLayersPlots[] => {
     const currentKey = currentLayer.configuration.key;
     const dependents = dependentsMap.get(currentKey) ?? [];
 
-    dependents.forEach((dependentKey) => {
+    for (const dependentKey of dependents) {
       inDegree.set(dependentKey, inDegree.get(dependentKey)! - 1);
       if (inDegree.get(dependentKey) === 0) {
         queue.push(layerMap.get(dependentKey)!);
       }
-    });
+    }
   }
 
   return sortedLayers;
@@ -75,7 +76,7 @@ const getOpacity = (value: string | undefined): number => {
   if (value === undefined) {
     return DEFAULT_OPACITY;
   }
-  const parsed = parseFloat(value) / 100;
+  const parsed = Number.parseFloat(value) / 100;
   if (!Number.isNaN(parsed)) {
     return Math.max(0, Math.min(DEFAULT_OPACITY, parsed));
   }
@@ -127,9 +128,9 @@ export const mapLineLayerProps = (layer: MapLayersPlots): MappedLayerData => {
       source: layer.id,
       paint: {
         'line-color': getColor(configuration.color),
-        'line-width': Number.isNaN(parseFloat(configuration.width))
+        'line-width': Number.isNaN(Number.parseFloat(configuration.width))
           ? DEFAULT_LINE_WIDTH
-          : parseFloat(configuration.width),
+          : Number.parseFloat(configuration.width),
         'line-opacity': getOpacity(configuration.opacity),
       },
       layout: {
@@ -188,9 +189,9 @@ export const mapCircleLayerProps = (layer: MapLayersPlots): MappedLayerData => {
     0,
     1,
     3,
-    Number.isNaN(parseFloat(configuration.radius))
+    Number.isNaN(Number.parseFloat(configuration.radius))
       ? DEFAULT_CIRCLE_RADIUS
-      : parseFloat(configuration.radius),
+      : Number.parseFloat(configuration.radius),
   ];
   const result = {
     layer: {

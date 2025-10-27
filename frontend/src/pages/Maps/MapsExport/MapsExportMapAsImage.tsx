@@ -43,14 +43,14 @@ function MapsExportMapAsImage({
   const watchedRatio = useWatch({ control, name: 'ratio' });
 
   const screenAspectRatio = useMemo(() => {
-    if (typeof window !== 'undefined') {
+    if (typeof globalThis.window !== 'undefined') {
       return window.innerWidth / window.innerHeight;
     }
     return 16 / 9;
   }, []);
 
   const handleHeightChange = (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    const newHeight = parseInt(event.target.value, 10);
+    const newHeight = Number.parseInt(event.target.value, 10);
     if (Number.isFinite(newHeight) && newHeight > 0) {
       const newWidth = Math.round(newHeight * screenAspectRatio);
       if (newWidth !== getValues('width')) {
@@ -60,7 +60,7 @@ function MapsExportMapAsImage({
   };
 
   const handleWidthChange = (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    const newWidth = parseInt(event.target.value, 10);
+    const newWidth = Number.parseInt(event.target.value, 10);
     if (Number.isFinite(newWidth) && newWidth > 0) {
       const newHeight = Math.round(newWidth / screenAspectRatio);
       if (newHeight !== getValues('height')) {

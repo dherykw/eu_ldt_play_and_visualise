@@ -280,15 +280,15 @@ function MapsForm({
       responseFormat: 'blob',
     });
 
-    const downloadUrl = window.URL.createObjectURL(responseData);
+    const downloadUrl = globalThis.URL.createObjectURL(responseData);
     const link = document.createElement('a');
     link.href = downloadUrl;
     link.setAttribute('download', `map-export.${exportParams.format}`);
     document.body.appendChild(link);
     link.click();
 
-    link.parentNode?.removeChild(link);
-    window.URL.revokeObjectURL(downloadUrl);
+    link.remove();
+    globalThis.URL.revokeObjectURL(downloadUrl);
     handleCloseExportModal();
   };
 

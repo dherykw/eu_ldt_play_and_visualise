@@ -151,17 +151,14 @@
         "name": "Name",
         "owner": "Owner",
         "dataSource": "Data Source",
-        "scopeType": "Scope Type",
-        "municipality": "Municipality",
         "type": "Data Layer Type",
-        "configuration": "Configuration"
+        "configuration": "Configuration",
+        "scheduledInterval": "Scheduled Interval (minutes)"
       },
       "placeholders": {
         "name": "Enter data layer name",
         "owner": "Enter owner ID",
         "dataSource": "Select data source",
-        "scopeType": "Select scope type",
-        "municipality": "Select municipality",
         "type": "Select data layer type",
         "configuration": "Enter JSON configuration"
       },
@@ -178,7 +175,8 @@
         "STATIC": "Static",
         "SCHEDULED": "Scheduled",
         "REAL_TIME": "Real time"
-      }
+      },
+      "systemUpdateTrigger": "The system update is triggered via a POST request to the following URL"
     },
     "maps": {
       "home": "Map Management",
@@ -365,6 +363,7 @@
     "invalid_uuid": "Invalid UUID",
     "invalid": "Invalid value",
     "max_must_be_greater_than_min": "Maximum must be greater than minimum",
+    "positive_number_required": "Value must be a positive number",
     "allSelected": "All options selected",
     "noOptions": "No more options",
     "apiError": "An API error occurred. Please try again later.",
@@ -386,7 +385,8 @@
     "rowsPerPage": "Rows per page",
     "removeFilter": "Remove filter",
     "of": "of",
-    "noRows": "No rows"
+    "noRows": "No rows",
+    "only_integers": "Only integers are allowed"
   },
   "errorBoundary": {
     "title": "Oops! Something went wrong.",

@@ -31,32 +31,30 @@ const server = fastify({
   },
 });
 
-(async () => {
-  try {
-    await registerPlugins(server);
-    await registerRoutes(server);
+try {
+  await registerPlugins(server);
+  await registerRoutes(server);
 
-    await setupDB();
+  await setupDB();
 
-    startNotificationService(notificationsDeps);
+  startNotificationService(notificationsDeps);
 
-    // Fastify API Documentation File Generation
-    server.ready((err) => {
-      if (err) throw err;
-      const swaggerData = server.swagger();
+  // Fastify API Documentation File Generation
+  server.ready((err) => {
+    if (err) throw err;
+    const swaggerData = server.swagger();
 
-      fs.writeFileSync('./api_documentation.yml', yaml.dump(swaggerData));
-    });
+    fs.writeFileSync('./api_documentation.yml', yaml.dump(swaggerData));
+  });
 
-    await server.listen({
-      port: parseInt(process.env.PORT as string, 10),
-      host: '0.0.0.0',
-    });
-  } catch (err: unknown) {
-    const errorDetails = createErrorDetails(err);
-    server.log.error(errorDetails);
-    process.exit(1);
-  }
-})();
+  await server.listen({
+    port: parseInt(process.env.PORT as string, 10),
+    host: '0.0.0.0',
+  });
+} catch (err: unknown) {
+  const errorDetails = createErrorDetails(err);
+  server.log.error(errorDetails);
+  process.exit(1);
+}
 
 export default server;

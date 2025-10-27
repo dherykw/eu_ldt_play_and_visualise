@@ -1,5 +1,6 @@
 import { FastifyReply, FastifyRequest } from 'fastify';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { randomBytes } from 'node:crypto';
 import {
   createMap,
   getMapById,
@@ -18,11 +19,10 @@ import {
   updateMapService,
 } from '../../../src/services/map.service';
 import { exportMapAsImage } from '../../../src/services/mapExport.service';
-import { Map } from '../../../src/models/map.model';
-import { FAKE_TOKEN } from '../../constants';
 import { MapBody, MapParams, MapScope } from '../../../src/types/map.types';
 import { authProvider } from '../../../src/providers/provider-resolver';
 import { ExportParams } from '../../../src/types/export.type';
+import { Map } from '../../../src/models/map.model';
 
 const VALID_MAP_IMAGE_BASE64 =
   'data:image/jpeg;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=';
@@ -63,7 +63,7 @@ describe('map.controller', () => {
     LOCK: any;
   };
 
-  const fakeToken = FAKE_TOKEN;
+  const fakeToken = randomBytes(16).toString('hex');
 
   beforeEach(() => {
     vi.clearAllMocks();
@@ -85,10 +85,6 @@ describe('map.controller', () => {
       LOCK: {},
     };
     vi.mocked(Map.sequelize!.transaction).mockResolvedValue(mockTransaction);
-  });
-
-  afterEach(() => {
-    vi.resetAllMocks();
   });
 
   describe('createMap', () => {
@@ -1285,7 +1281,7 @@ describe('map.controller', () => {
       const mockRequest = {
         params: { mapId },
         query: { exportData: JSON.stringify(mockExportData) },
-        cookies: { access_token: 'some-token' },
+        cookies: { access_token: fakeToken },
         headers: { cookie: cookieHeader },
       } as any;
 
@@ -1331,7 +1327,7 @@ describe('map.controller', () => {
       const mockRequest = {
         params: { mapId },
         query: {},
-        cookies: { access_token: 'some-token' },
+        cookies: { access_token: fakeToken },
         headers: { cookie: cookieHeader },
       } as any;
 
@@ -1348,7 +1344,7 @@ describe('map.controller', () => {
       const mockRequest = {
         params: { mapId },
         query: { exportData: 'this-is-not-json' },
-        cookies: { access_token: 'some-token' },
+        cookies: { access_token: fakeToken },
         headers: { cookie: cookieHeader },
       } as any;
 
@@ -1365,7 +1361,7 @@ describe('map.controller', () => {
       const mockRequest = {
         params: { mapId },
         query: { exportData: JSON.stringify(mockExportData) },
-        cookies: { access_token: 'some-token' },
+        cookies: { access_token: fakeToken },
         headers: { cookie: cookieHeader },
       } as any;
       const errorMessage = 'map not found';
@@ -1384,7 +1380,7 @@ describe('map.controller', () => {
       const mockRequest = {
         params: { mapId },
         query: { exportData: JSON.stringify(mockExportData) },
-        cookies: { access_token: 'some-token' },
+        cookies: { access_token: fakeToken },
         headers: { cookie: cookieHeader },
       } as any;
       vi.mocked(exportMapAsImage).mockRejectedValue(

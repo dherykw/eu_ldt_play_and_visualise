@@ -25,6 +25,14 @@ interface DataLayersFormProps {
   readonly onChange?: (formData: DataLayersFormData) => void;
 }
 
+function generateSecureApiKey(): string {
+  const randomBytes = new Uint8Array(32);
+  window.crypto.getRandomValues(randomBytes);
+  return Array.from(randomBytes)
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('');
+}
+
 function DataLayersForm({
   initialData,
   onSubmit,
@@ -106,7 +114,7 @@ function DataLayersForm({
   useEffect(() => {
     if (dataLayerType === 'REAL_TIME') {
       if (!initialData?.configuration?.api_key) {
-        const newApiKey = `${Date.now()}-${Math.random().toString(36).substring(2, 15)}${Math.random().toString(36).substring(2, 15)}`;
+        const newApiKey = generateSecureApiKey();
         setValue('configuration.api_key', newApiKey, { shouldDirty: true });
       }
     }

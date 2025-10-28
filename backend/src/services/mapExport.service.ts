@@ -27,10 +27,12 @@ export interface Boundary {
 }
 
 function getLayers(layers: MapLayersPlots[]) {
-  return layers.map((layer) => ({
-    label: layer.configuration.name,
-    color: layer.configuration.color,
-  }));
+  return layers
+    .filter((layer) => layer.configuration.visibility === 'true')
+    .map((layer) => ({
+      label: layer.configuration.name,
+      color: layer.configuration.color,
+    }));
 }
 
 export function createLegend(

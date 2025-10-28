@@ -119,7 +119,6 @@ function PlotsForm({
       const fetchData = async () => {
         try {
           const result = await fetchLayersData(apiService, dataLayerId);
-          console.log('Fetched layers data:', result);
           setData(result.data);
           setFeatures(result.properties);
         } catch {

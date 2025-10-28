@@ -9,8 +9,6 @@ import { PlotsModel } from '../../models/plots.model';
 
 interface PlotsListProps {
   readonly data: PlotsModel[];
-  // readonly onEdit: (record: PlotsModel) => void;
-  // readonly onRemove: (record: PlotsModel) => void;
   readonly actions: ListActions<PlotsModel>;
   readonly checkboxSelection: boolean;
 }

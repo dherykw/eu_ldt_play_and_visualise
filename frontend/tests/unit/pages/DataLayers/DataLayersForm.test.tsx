@@ -20,7 +20,7 @@ jest.mock('../../../../src/pages/Plots/Plots', () => {
 });
 
 jest.mock('../../../../src/context/DataLayerIdContext', () => ({
-  DataLayerIdProvider: ({ children }: { children: React.ReactNode }) => (
+  DataLayerIdProvider: ({ children }: { readonly children: React.ReactNode }) => (
     <div data-testid="data-layer-id-provider">{children}</div>
   ),
 }));

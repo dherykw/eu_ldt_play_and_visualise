@@ -176,7 +176,8 @@
         "SCHEDULED": "Scheduled",
         "REAL_TIME": "Real time"
       },
-      "systemUpdateTrigger": "The system update is triggered via a POST request to the following URL"
+      "systemUpdateTrigger": "The system update is triggered via a POST request to the following URL",
+      "saveToGenerateUrl": "The URL to trigger real-time updates will be generated after saving the record"
     },
     "maps": {
       "home": "Map Management",

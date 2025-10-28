@@ -178,6 +178,34 @@ describe('DataLayersForm Component', () => {
     ).toBeInTheDocument();
   });
 
+  it('should display "saveToGenerateUrl" message when data layer type is REAL_TIME and no dataLayerId', () => {
+    const initialData = {
+      name: 'Test Data Layer',
+      dataSource: 'test-source',
+      type: 'REAL_TIME' as DataLayerType,
+      configuration: {
+        api_key: 'test-api-key',
+      },
+    };
+
+    render(
+      <ApiServiceContext.Provider value={mockApiService}>
+        <DataLayersForm
+          onSubmit={mockOnSubmit}
+          onCancel={mockOnCancel}
+          isLoading={false}
+          initialData={initialData}
+        />
+      </ApiServiceContext.Provider>,
+    );
+
+    expect(
+      screen.getByText(`${TRANSLATION_PREFIX}.sections.configurationInformation`),
+    ).toBeInTheDocument();
+    expect(screen.getByText(`${TRANSLATION_PREFIX}.saveToGenerateUrl`)).toBeInTheDocument();
+    expect(screen.queryByText(`${TRANSLATION_PREFIX}.systemUpdateTrigger`)).not.toBeInTheDocument();
+  });
+
   it('should display unique name validation message when name is not unique', async () => {
     (useValidateUnique as jest.Mock).mockReturnValue({
       validator: jest.fn().mockResolvedValue(false), // Simulate non-unique name

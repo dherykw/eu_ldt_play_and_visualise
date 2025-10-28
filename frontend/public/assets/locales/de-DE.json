@@ -176,7 +176,8 @@
         "SCHEDULED": "Geplant",
         "REAL_TIME": "Echtzeit"
       },
-      "systemUpdateTrigger": "Die Systemaktualisierung wird über eine POST-Anfrage an die folgende URL ausgelöst"
+      "systemUpdateTrigger": "Die Systemaktualisierung wird über eine POST-Anfrage an die folgende URL ausgelöst",
+      "saveToGenerateUrl": "Die URL zur Auslösung von Echtzeit-Updates wird nach dem Speichern des Datensatzes generiert"
     },
     "maps": {
       "home": "Kartenverwaltung",

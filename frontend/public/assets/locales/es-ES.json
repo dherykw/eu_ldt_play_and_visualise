@@ -176,7 +176,8 @@
         "SCHEDULED": "Programado",
         "REAL_TIME": "Tiempo real"
       },
-      "systemUpdateTrigger": "La actualización del sistema se activa mediante una solicitud POST a la siguiente URL"
+      "systemUpdateTrigger": "La actualización del sistema se activa mediante una solicitud POST a la siguiente URL",
+      "saveToGenerateUrl": "La URL para activar las actualizaciones en tiempo real se generará después de guardar el registro"
     },
     "maps": {
       "home": "Gestión de Mapas",

@@ -176,7 +176,8 @@
         "SCHEDULED": "Programmé",
         "REAL_TIME": "Temps réel"
       },
-      "systemUpdateTrigger": "La mise à jour du système est déclenchée via une requête POST à l'URL suivante"
+      "systemUpdateTrigger": "La mise à jour du système est déclenchée via une requête POST à l'URL suivante",
+      "saveToGenerateUrl": "L'URL pour déclencher les mises à jour en temps réel sera générée après l'enregistrement de l'enregistrement"
     },
     "maps": {
       "home": "Gestion des Cartes",

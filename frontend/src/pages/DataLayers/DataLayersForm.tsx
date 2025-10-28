@@ -272,6 +272,11 @@ function DataLayersForm({
             )}
             {dataLayerType === 'REAL_TIME' && (
               <Box sx={{ flex: '1 1 100%' }}>
+                {!dataLayerId && (
+                  <Typography sx={{ fontWeight: 'bold' }}>
+                    {t(`${TRANSLATION_PREFIX}.saveToGenerateUrl`)}
+                  </Typography>
+                )}
                 {dataLayerId && appConfig?.apiBaseUrl && (
                   <Typography>
                     {t(`${TRANSLATION_PREFIX}.systemUpdateTrigger`)}{' '}

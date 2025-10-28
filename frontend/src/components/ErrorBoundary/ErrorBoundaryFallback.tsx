@@ -9,7 +9,7 @@ function ErrorBoundaryFallback() {
   const { t } = useTranslation();
 
   const handleReload = () => {
-    window.location.reload();
+    globalThis.location.reload();
   };
 
   const handleGoHome = () => {

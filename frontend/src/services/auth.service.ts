@@ -7,7 +7,7 @@ export async function isAuthenticated(apiService: IApiService): Promise<User> {
 }
 
 export function redirectToLogin(apiBaseUrl: string): void {
-  window.location.href = `${apiBaseUrl}/auth/login-url`;
+  globalThis.location.href = `${apiBaseUrl}/auth/login-url`;
 }
 
 export const refreshTokens = async (apiService: IApiService): Promise<void> => {

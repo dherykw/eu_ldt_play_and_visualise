@@ -20,6 +20,7 @@ const mockApiService: IApiService = {
   update: jest.fn(),
   delete: jest.fn(),
   request: jest.fn(),
+  subscribeToSse: jest.fn(),
 };
 
 jest.mock('../../../../src/hooks/useList');

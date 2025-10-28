@@ -25,10 +25,10 @@ function useMutate<T, R>(apiService: IApiService, endpoint: string): UseMutateRe
       try {
         const response = await mutationFn(...args);
         // Only set data if the response is not void (e.g., for create/update)
-        if (response !== undefined) {
-          setData(response as R); // Cast to R, as T and R are the generic types for the hook
-        } else {
+        if (response === undefined) {
           setData(null); // For delete operations, set data to null
+        } else {
+          setData(response as R); // Cast to R, as T and R are the generic types for the hook
         }
       } catch (err) {
         let errorMessage: CustomError;

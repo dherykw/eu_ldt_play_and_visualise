@@ -1,5 +1,5 @@
 import { FastifyReply, FastifyRequest } from 'fastify';
-import { constants as HTTP_CONSTANTS } from 'http2';
+import { constants as HTTP_CONSTANTS } from 'node:http2';
 import { ToolsService } from '../services/tools.service.js';
 import { sanitizeResponse } from '../utils/sanitizeResponse.js';
 

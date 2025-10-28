@@ -1,5 +1,5 @@
 import type { FastifyReply, FastifyRequest } from 'fastify';
-import { constants as HTTP_CONSTANTS } from 'http2';
+import { constants as HTTP_CONSTANTS } from 'node:http2';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { findAllCookies } from '../../../src/controllers/cookies.controller';
 import { findCookiesService } from '../../../src/services/cookies.service';

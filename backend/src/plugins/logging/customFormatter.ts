@@ -1,4 +1,4 @@
-import { IncomingMessage, ServerResponse } from 'http';
+import { IncomingMessage, ServerResponse } from 'node:http';
 import { TokenIndexer } from 'morgan';
 import { v4 as uuidv4 } from 'uuid';
 import { LogEntry, LogEventDetails } from '../../types/logger.types.js';

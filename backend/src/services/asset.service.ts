@@ -200,14 +200,14 @@ export async function updateAssetWithLineage(
     }
 
     const oldLineages = asset.dataValues.AssetLineages ?? [];
-    const newLineageIds = lineage.map((data) => data.asset_id);
-    const oldLineageIds = oldLineages.map(
-      (data: any) => data.dataValues.asset_id
+    const newLineageIds = new Set(lineage.map((data) => data.asset_id));
+    const oldLineageIds = new Set(
+      oldLineages.map((data: any) => data.dataValues.asset_id)
     );
 
     await Promise.all(
       lineage.map(async (data) => {
-        if (!oldLineageIds.includes(data.asset_id)) {
+        if (!oldLineageIds.has(data.asset_id)) {
           await addLineage(id, data, transaction);
         }
       })
@@ -215,7 +215,7 @@ export async function updateAssetWithLineage(
 
     await Promise.all(
       oldLineages.map(async (data: any) => {
-        if (!newLineageIds.includes(data.dataValues.asset_id)) {
+        if (!newLineageIds.has(data.dataValues.asset_id)) {
           await deleteLineage(data.dataValues.id, transaction);
         }
       })

@@ -1,6 +1,7 @@
 import Fastify from 'fastify';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import * as controller from '../../../src/controllers/dataLayer.controller';
+import * as dataLayerDataService from '../../../src/services/dataLayerData.service';
 import authPlugin from '../../../src/plugins/auth';
 import { authProvider } from '../../../src/providers/provider-resolver';
 import { dataLayerRoutes } from '../../../src/routes/dataLayer.routes';
@@ -17,7 +18,6 @@ describe('dataLayerRoutes', () => {
           id: '123e4567-e89b-12d3-a456-426614174000',
           name: req.body.name,
           dataSource: req.body.dataSource,
-          scope: req.body.scope,
           type: req.body.type,
           configuration: req.body.configuration,
         });
@@ -31,7 +31,6 @@ describe('dataLayerRoutes', () => {
           name: 'Mock Data Layer',
           owner: 'owner-id',
           dataSource: 'ds-id',
-          scope: { type: 'MUNICIPALITY', municipality: 'mun-id' },
           type: 'STATIC',
           configuration: {},
         });
@@ -46,7 +45,6 @@ describe('dataLayerRoutes', () => {
             name: 'Mock Data Layer 1',
             owner: 'owner-id',
             dataSource: 'ds-id',
-            scope: { type: 'MUNICIPALITY', municipality: 'mun-id' },
             type: 'STATIC',
             configuration: {},
           },
@@ -63,10 +61,6 @@ describe('dataLayerRoutes', () => {
           id: req.params.dataLayerId,
           name: req.body.name || 'Mock Data Layer',
           dataSource: req.body.dataSource || 'ds-id',
-          scope: req.body.scope || {
-            type: 'MUNICIPALITY',
-            municipality: 'mun-id',
-          },
           type: req.body.type || 'STATIC',
           configuration: req.body.configuration
             ? { ...req.body.configuration }
@@ -85,7 +79,6 @@ describe('dataLayerRoutes', () => {
               name: 'test-layer',
               owner: 'owner-id',
               dataSource: 'ds-id',
-              scope: { type: 'MUNICIPALITY', municipality: 'mun-id' },
               type: 'STATIC',
               configuration: {},
             },
@@ -116,10 +109,6 @@ describe('dataLayerRoutes', () => {
         name: 'Test Data Layer',
         owner: '550e8400-e29b-41d4-a716-446655440000',
         dataSource: '550e8400-e29b-41d4-a716-446655440001',
-        scope: {
-          type: 'MUNICIPALITY',
-          municipality: '550e8400-e29b-41d4-a716-446655440002',
-        },
         type: 'STATIC',
         configuration: {},
       },
@@ -130,10 +119,6 @@ describe('dataLayerRoutes', () => {
       id: '123e4567-e89b-12d3-a456-426614174000',
       name: 'Test Data Layer',
       dataSource: '550e8400-e29b-41d4-a716-446655440001',
-      scope: {
-        type: 'MUNICIPALITY',
-        municipality: '550e8400-e29b-41d4-a716-446655440002',
-      },
       type: 'STATIC',
       configuration: {},
     });
@@ -155,10 +140,6 @@ describe('dataLayerRoutes', () => {
         name: 'Unauthorized Data Layer',
         owner: '550e8400-e29b-41d4-a716-446655440000',
         dataSource: '550e8400-e29b-41d4-a716-446655440001',
-        scope: {
-          type: 'MUNICIPALITY',
-          municipality: '550e8400-e29b-41d4-a716-446655440002',
-        },
         type: 'STATIC',
         configuration: {},
       },
@@ -186,7 +167,6 @@ describe('dataLayerRoutes', () => {
       name: 'Mock Data Layer',
       owner: 'owner-id',
       dataSource: 'ds-id',
-      scope: { type: 'MUNICIPALITY', municipality: 'mun-id' },
       type: 'STATIC',
       configuration: {},
     });
@@ -229,7 +209,6 @@ describe('dataLayerRoutes', () => {
         name: 'Mock Data Layer 1',
         owner: 'owner-id',
         dataSource: 'ds-id',
-        scope: { type: 'MUNICIPALITY', municipality: 'mun-id' },
         type: 'STATIC',
         configuration: {},
       },
@@ -313,7 +292,6 @@ describe('dataLayerRoutes', () => {
           name: 'test-layer',
           owner: 'owner-id',
           dataSource: 'ds-id',
-          scope: { type: 'MUNICIPALITY', municipality: 'mun-id' },
           type: 'STATIC',
           configuration: {},
         },
@@ -349,6 +327,65 @@ describe('dataLayerRoutes', () => {
         error: 'Bad Request',
       });
       expect(controller.getDataLayerByName).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('GET /dataLayers/:dataLayerId/updateLayer', () => {
+    beforeEach(() => {
+      vi.spyOn(controller, 'getDataLayerData').mockImplementation(
+        async (req, reply) => {
+          reply.send({
+            id: req.params.dataLayerId,
+            data: { some: 'data' },
+          });
+        }
+      );
+      vi.spyOn(dataLayerDataService, 'fetchDataLayerData').mockResolvedValue({
+        data: { some: 'data' },
+        properties: ['some', 'properties'],
+        errors: [],
+        bounds: [0, 1, 2, 3],
+      });
+    });
+
+    test('calls getDataLayerData controller', async () => {
+      const response = await server.inject({
+        method: 'GET',
+        url: '/dataLayers/123e4567-e89b-12d3-a456-426614174000/updateLayer',
+        headers: {
+          authorization: `Bearer fake-token-${Date.now()}`,
+        },
+      });
+
+      expect(response.statusCode).toBe(200);
+      expect(response.json()).toEqual({
+        bounds: [0, 1, 2, 3],
+        data: {
+          some: 'data',
+        },
+        errors: [],
+        properties: ['some', 'properties'],
+      });
+    });
+
+    test('denies access if user does not have Technician, Admin or User role', async () => {
+      vi.spyOn(authProvider, 'getUserInfo').mockResolvedValue({
+        roles: ['Viewer'],
+      });
+
+      const response = await server.inject({
+        method: 'GET',
+        url: '/dataLayers/123e4567-e89b-12d3-a456-426614174000/updateLayer',
+        headers: {
+          authorization: 'Bearer fake-token',
+        },
+      });
+
+      expect(response.statusCode).toBe(403);
+      expect(response.json()).toEqual({
+        error: 'Forbidden: insufficient permissions',
+      });
+      expect(controller.getDataLayerData).not.toHaveBeenCalled();
     });
   });
 });

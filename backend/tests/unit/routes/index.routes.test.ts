@@ -10,7 +10,7 @@ describe('registerRoutes', () => {
 
     await registerRoutes(mockServer);
 
-    expect(mockServer.register).toHaveBeenCalledTimes(11);
+    expect(mockServer.register).toHaveBeenCalledTimes(12);
     expect(mockServer.register).toHaveBeenCalledWith(expect.any(Function), {
       prefix: '/api',
     });

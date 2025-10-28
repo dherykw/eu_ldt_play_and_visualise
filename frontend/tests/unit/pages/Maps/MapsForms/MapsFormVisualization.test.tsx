@@ -25,6 +25,7 @@ const mockApiService = {
   update: jest.fn(),
   delete: jest.fn(),
   request: jest.fn(),
+  subscribeToSse: jest.fn(),
 };
 
 const renderComponent = (props?: Partial<React.ComponentProps<typeof MapsFormVisualization>>) => {

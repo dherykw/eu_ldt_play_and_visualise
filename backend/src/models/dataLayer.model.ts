@@ -12,7 +12,6 @@ interface DataLayerAttributes {
   name: string;
   datasource_id: string;
   owner_id: string;
-  scope_id: string;
   type: DataLayerType;
   configuration: DataLayerConfiguration;
 }
@@ -31,8 +30,6 @@ export class DataLayer
   declare datasource_id: string;
 
   declare owner_id: string;
-
-  declare scope_id: string;
 
   declare type: DataLayerType;
 
@@ -58,10 +55,6 @@ export class DataLayer
           type: DataTypes.UUID,
           allowNull: false,
         },
-        scope_id: {
-          type: DataTypes.UUID,
-          allowNull: false,
-        },
         type: {
           type: DataTypes.ENUM(...Object.values(DataLayerType)),
           allowNull: false,
@@ -83,10 +76,6 @@ export class DataLayer
     DataLayer.belongsTo(models.DataSource, {
       foreignKey: 'datasource_id',
       as: 'datasource',
-    });
-    DataLayer.belongsTo(models.DatalayerScope, {
-      foreignKey: 'scope_id',
-      as: 'scope',
     });
     DataLayer.belongsTo(models.UserMunicipality, {
       foreignKey: 'owner_id',

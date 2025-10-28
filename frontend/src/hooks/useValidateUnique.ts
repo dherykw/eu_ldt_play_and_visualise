@@ -55,7 +55,7 @@ export const useValidateUnique = <T extends { id: string | number }>({
           try {
             const result = await performValidation(value);
             resolve(result);
-          } catch (error) {
+          } catch {
             reject(new Error('API_CONNECTION_ERROR'));
           } finally {
             setIsValidating(false);

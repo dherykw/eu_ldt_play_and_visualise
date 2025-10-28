@@ -151,17 +151,14 @@
         "name": "Nom",
         "owner": "Propriétaire",
         "dataSource": "Source de données",
-        "scopeType": "Type de portée",
-        "municipality": "Municipalité",
         "type": "Type de couche de données",
-        "configuration": "Configuration"
+        "configuration": "Configuration",
+        "scheduledInterval": "Intervalle programmé (minutes)"
       },
       "placeholders": {
         "name": "Entrez le nom de la couche de données",
         "owner": "Entrez l'ID du propriétaire",
         "dataSource": "Sélectionnez la source de données",
-        "scopeType": "Sélectionnez le type de portée",
-        "municipality": "Sélectionnez la municipalité",
         "type": "Sélectionnez le type de couche de données",
         "configuration": "Entrez la configuration JSON"
       },
@@ -177,9 +174,10 @@
         "BASE": "Base",
         "STATIC": "Statique",
         "SCHEDULED": "Programmé",
-        "SCENARIO": "Scénario",
         "REAL_TIME": "Temps réel"
-      }
+      },
+      "systemUpdateTrigger": "La mise à jour du système est déclenchée via une requête POST à l'URL suivante",
+      "saveToGenerateUrl": "L'URL pour déclencher les mises à jour en temps réel sera générée après l'enregistrement de l'enregistrement"
     },
     "maps": {
       "home": "Gestion des Cartes",
@@ -366,6 +364,7 @@
     "invalid_uuid": "UUID invalide",
     "invalid": "Valeur invalide",
     "max_must_be_greater_than_min": "Le maximum doit être supérieur au minimum",
+    "positive_number_required": "La valeur doit être un nombre positif",
     "allSelected": "Toutes les options sélectionnées",
     "noOptions": "Plus d'options",
     "apiError": "Une erreur d'API s'est produite. Veuillez réessayer plus tard.",
@@ -387,7 +386,8 @@
     "rowsPerPage": "Lignes par page",
     "removeFilter": "Supprimer le filtre",
     "of": "de",
-    "noRows": "Aucune ligne"
+    "noRows": "Aucune ligne",
+    "only_integers": "Seuls les entiers sont autorisés"
   },
   "errorBoundary": {
     "title": "Oups ! Quelque chose s'est mal passé.",

@@ -441,7 +441,7 @@ function MapsForm({
     const load = async () => {
       const ids = selectedMunicipalities;
       const items = await Promise.all(
-        ids.map((id) => apiService.request<MunicipalitiesModel>(`municipalities/${id}`, 'get')),
+        ids.map((id) => apiService.request<MunicipalitiesModel>(`municipalities/${id}`, 'GET')),
       );
 
       const geoms = items.map((m) => m.geographicalBoundary);

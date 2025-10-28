@@ -3,9 +3,9 @@ import { useEffect } from 'react';
 import MapController from '../../../../src/components/Maps/MapController';
 import { MapLibreErrorMessage } from '../../../../src/components/Maps/maps.interfaces';
 import { MAP_MODES } from '../../../../src/config/config.const';
-import * as useSourcesData from '../../../../src/hooks/useSourcesData';
+import * as useMapData from '../../../../src/hooks/useMapData';
 import { LayerType } from '../../../../src/models/maps.model';
-import { CustomError } from '../../../../src/services/api';
+import { CustomError, IApiService } from '../../../../src/services/api';
 import { mapLayerConfigToLayerProps } from '../../../../src/utils/mapUtils';
 
 const mockConfig = {
@@ -33,12 +33,13 @@ const MockMapView = jest.fn(
   },
 );
 
-const mockApiService = {
+const mockApiService: IApiService = {
   getAll: jest.fn(),
   create: jest.fn(),
   update: jest.fn(),
   delete: jest.fn(),
   request: jest.fn(),
+  subscribeToSse: jest.fn(),
 };
 
 describe('MapController', () => {
@@ -70,12 +71,21 @@ describe('MapController', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     jest.useFakeTimers();
-    jest.spyOn(useSourcesData, 'default').mockReturnValue({
+    jest.spyOn(useMapData, 'default').mockReturnValue({
       mapSources: [],
       isLoadingMapData: false,
       mapErrors: [],
     });
-    mockApiService.request.mockResolvedValue({ data: mockMapStyleData });
+    (mockApiService.subscribeToSse as jest.Mock).mockImplementation((_resourceName, onMessage) => {
+      setTimeout(() => {
+        onMessage(
+          new MessageEvent('message', { data: JSON.stringify({ data: mockMapStyleData }) }),
+        );
+      }, 0);
+      return { close: jest.fn() };
+    });
+    const mockGeoJson = { data: { type: 'FeatureCollection', features: [] } };
+    (mockApiService.request as jest.Mock).mockImplementation(() => Promise.resolve(mockGeoJson));
   });
 
   afterEach(() => {
@@ -84,7 +94,7 @@ describe('MapController', () => {
   });
 
   test('should call apiService.request and render MapViewComponent with fetched data when id is provided', async () => {
-    jest.spyOn(useSourcesData, 'default').mockReturnValue({
+    jest.spyOn(useMapData, 'default').mockReturnValue({
       mapSources: [
         { id: 'source1', type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
       ],
@@ -114,9 +124,10 @@ describe('MapController', () => {
     });
 
     await waitFor(() => {
-      expect(mockApiService.request).toHaveBeenCalledWith(
-        'dataLayers/test-style-id/data?type=base',
-        'get',
+      expect(mockApiService.subscribeToSse).toHaveBeenCalledWith(
+        'dataLayers/test-style-id/updateLayer?type=base',
+        expect.any(Function),
+        expect.any(Function),
       );
       expect(MockMapView).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -159,11 +170,12 @@ describe('MapController', () => {
     });
 
     await waitFor(() => {
-      expect(mockApiService.request).toHaveBeenCalledWith(
-        'dataLayers/test-style-id/data?type=base',
-        'get',
+      expect(mockApiService.subscribeToSse).toHaveBeenCalledWith(
+        'dataLayers/test-style-id/updateLayer?type=base',
+        expect.any(Function),
+        expect.any(Function),
       );
-      expect(mockApiService.request).toHaveBeenCalledTimes(1); // Only for mapStyle
+      expect(mockApiService.subscribeToSse).toHaveBeenCalledTimes(1); // Only for mapStyle
       expect(MockMapView).toHaveBeenCalledWith(
         expect.objectContaining({
           sources: [],
@@ -180,11 +192,14 @@ describe('MapController', () => {
     });
   });
 
-  test('should display an error message and not render MapViewComponent if apiService.request for map style fails', async () => {
+  test('should display an error message and not render MapViewComponent if apiService.subscribeToSse for map style fails', async () => {
     const errorMessage = 'Failed to fetch map style data';
-    mockApiService.request.mockRejectedValue(
-      new CustomError(errorMessage, 'MAP_STYLE_FETCH_ERROR'),
-    );
+    (mockApiService.subscribeToSse as jest.Mock).mockImplementation((onError) => {
+      setTimeout(() => {
+        onError(new CustomError(errorMessage, 'MAP_STYLE_FETCH_ERROR'));
+      }, 0);
+      return { close: jest.fn() };
+    });
 
     await act(async () => {
       render(
@@ -208,9 +223,10 @@ describe('MapController', () => {
     });
 
     await waitFor(() => {
-      expect(mockApiService.request).toHaveBeenCalledWith(
-        'dataLayers/test-style-id/data?type=base',
-        'get',
+      expect(mockApiService.subscribeToSse).toHaveBeenCalledWith(
+        'dataLayers/test-style-id/updateLayer?type=base',
+        expect.any(Function),
+        expect.any(Function),
       );
       expect(MockMapView).toHaveBeenCalled();
       expect(screen.queryByText('Loading map...')).not.toBeInTheDocument();
@@ -294,6 +310,60 @@ describe('MapController', () => {
     });
   });
 
+  test('should clear internal errors and retry map style loading when handleClearInternalErrors is called', async () => {
+    const mockError: MapLibreErrorMessage = {
+      type: 'AJAXError',
+      domain: 'maps.example.com',
+      message: 'AJAXError: Not Found (maps.example.com)',
+    };
+    const onErrorsMock = jest.fn();
+
+    MockMapView.mockImplementationOnce(({ onMapError }) => {
+      useEffect(() => {
+        onMapError(mockError);
+      }, [onMapError]);
+      return <div data-testid="mock-map-view" />;
+    });
+
+    await act(async () => {
+      render(
+        <MapController
+          apiService={defaultProps.apiService}
+          initialViewState={defaultProps.initialViewState}
+          mapStyle={defaultProps.mapStyle}
+          style={defaultProps.style}
+          id="test-id"
+          MapViewComponent={MockMapView}
+          mapRef={mockMapRef}
+          shouldCapture={false}
+          onMapCaptured={jest.fn()}
+          layers={[]}
+          onErrors={onErrorsMock}
+          onMapStyleData={jest.fn()}
+          currentMapMode={MAP_MODES.TWO_D_VIEW}
+        />,
+      );
+      jest.runAllTimers();
+    });
+
+    await waitFor(() => {
+      expect(screen.getByRole('alert')).toHaveTextContent(
+        'AJAXError: Not Found (maps.example.com)',
+      );
+    });
+
+    // Clear errors and retry
+    await act(async () => {
+      screen.getByRole('button', { name: 'errorBoundary.retryButton' }).click();
+      jest.runAllTimers();
+    });
+
+    await waitFor(() => {
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+      expect(mockApiService.subscribeToSse).toHaveBeenCalledTimes(2); // Initial call + retry
+    });
+  });
+
   test('should correctly transform and pass layers to MapViewComponent when layers prop is not empty', async () => {
     const testLayers = [
       {
@@ -347,12 +417,23 @@ describe('MapController', () => {
     });
   });
 
-  test('should call onErrors with map style error when apiService.request resolves with errors', async () => {
+  test('should call onErrors with map style error when apiService.subscribeToSse resolves with errors', async () => {
     const onErrorsMock = jest.fn();
-    mockApiService.request.mockResolvedValueOnce({
-      data: mockMapStyleData,
-      errors: ['Failed to load style data'],
-    });
+    (mockApiService.subscribeToSse as jest.Mock).mockImplementationOnce(
+      (_resourceName, onMessage) => {
+        setTimeout(() => {
+          onMessage(
+            new MessageEvent('message', {
+              data: JSON.stringify({
+                data: mockMapStyleData,
+                errors: ['Failed to load style data'],
+              }),
+            }),
+          );
+        }, 0);
+        return { close: jest.fn() };
+      },
+    );
 
     await act(async () => {
       render(
@@ -391,10 +472,17 @@ describe('MapController', () => {
     });
   });
 
-  test('should call onErrors with a CustomError when apiService.request rejects with a generic error', async () => {
+  test('should call onErrors with a CustomError when apiService.subscribeToSse rejects with a generic error', async () => {
     const onErrorsMock = jest.fn();
     const genericError = new Error('Network error');
-    mockApiService.request.mockRejectedValueOnce(genericError);
+    (mockApiService.subscribeToSse as jest.Mock).mockImplementationOnce(
+      (_resourceName, _onMessage, onError) => {
+        setTimeout(() => {
+          onError(genericError);
+        }, 0);
+        return { close: jest.fn() };
+      },
+    );
 
     await act(async () => {
       render(
@@ -429,7 +517,7 @@ describe('MapController', () => {
         }),
       );
       const { error } = lastCallArgs[0];
-      expect(error.message).toContain('Unknown error');
+      expect(error.message).toContain('SSE connection error occurred');
     });
   });
 
@@ -456,7 +544,7 @@ describe('MapController', () => {
     });
 
     await waitFor(() => {
-      expect(mockApiService.request).not.toHaveBeenCalled();
+      expect(mockApiService.subscribeToSse).not.toHaveBeenCalled();
       expect(MockMapView).toHaveBeenCalledWith(
         expect.objectContaining({
           mapStyleData: undefined,
@@ -489,13 +577,60 @@ describe('MapController', () => {
     });
 
     await waitFor(() => {
-      expect(mockApiService.request).not.toHaveBeenCalled();
+      expect(mockApiService.subscribeToSse).not.toHaveBeenCalled();
       expect(MockMapView).toHaveBeenCalledWith(
         expect.objectContaining({
           mapStyleData: undefined,
         }),
         undefined,
       );
+    });
+  });
+
+  test('should call onErrors with a PARSE_ERROR when apiService.subscribeToSse receives malformed JSON', async () => {
+    const onErrorsMock = jest.fn();
+    (mockApiService.subscribeToSse as jest.Mock).mockImplementationOnce(
+      (_resourceName, onMessage) => {
+        setTimeout(() => {
+          onMessage(new MessageEvent('message', { data: 'malformed json' }));
+        }, 0);
+        return { close: jest.fn() };
+      },
+    );
+
+    await act(async () => {
+      render(
+        <MapController
+          apiService={defaultProps.apiService}
+          initialViewState={defaultProps.initialViewState}
+          mapStyle={defaultProps.mapStyle}
+          style={defaultProps.style}
+          id="test-id"
+          MapViewComponent={MockMapView}
+          mapRef={mockMapRef}
+          shouldCapture={false}
+          onMapCaptured={jest.fn()}
+          layers={[]}
+          onErrors={onErrorsMock}
+          onMapStyleData={jest.fn()}
+          currentMapMode={MAP_MODES.TWO_D_VIEW}
+        />,
+      );
+      jest.runAllTimers();
+    });
+
+    await waitFor(() => {
+      expect(onErrorsMock).toHaveBeenCalled();
+      const lastCallArgs = onErrorsMock.mock.calls[onErrorsMock.mock.calls.length - 1];
+      expect(lastCallArgs.length).toBeGreaterThan(0);
+      expect(lastCallArgs[0][0]).toEqual(
+        expect.objectContaining({
+          type: 'map',
+          id: 'map-style-fetch-error',
+        }),
+      );
+      const { error } = lastCallArgs[0][0];
+      expect(error.message).toContain('Failed to parse SSE data');
     });
   });
 });

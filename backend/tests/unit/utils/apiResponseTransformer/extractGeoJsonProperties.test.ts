@@ -164,7 +164,7 @@ describe('extractGeoJsonProperties', () => {
 
     const expected: GeoJsonPropertiesExtractionResult = {
       properties: [],
-      errors: ['Invalid GeoJSON FeatureCollection input.'],
+      errors: ['Invalid GeoJSON'],
     };
 
     const result = extractGeoJsonProperties(input);

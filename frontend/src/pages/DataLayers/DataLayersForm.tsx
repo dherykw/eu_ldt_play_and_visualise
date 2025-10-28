@@ -12,6 +12,7 @@ import { getIdFromObjectOrString } from '../../components/Forms/utils/formUtils'
 import PVDataSelect from '../../components/PVDataSelect/PVDataSelect';
 import { MAX_LENGTH_FIELDS } from '../../config/config.const';
 import { ApiServiceContext } from '../../context/ApiServiceContext';
+import { useAppConfig } from '../../hooks/useAppConfig';
 import { useValidateUnique } from '../../hooks/useValidateUnique';
 import { DataLayerModel, DataLayersFormData } from '../../models/dataLayers.model';
 import { IApiService } from '../../services/api/IApiService';
@@ -24,6 +25,14 @@ interface DataLayersFormProps {
   readonly onChange?: (formData: DataLayersFormData) => void;
 }
 
+function generateSecureApiKey(): string {
+  const randomBytes = new Uint8Array(32);
+  globalThis.crypto.getRandomValues(randomBytes);
+  return Array.from(randomBytes)
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('');
+}
+
 function DataLayersForm({
   initialData,
   onSubmit,
@@ -34,8 +43,10 @@ function DataLayersForm({
   const { t } = useTranslation();
   const TRANSLATION_PREFIX = 'domains.dataLayers';
   const apiService: IApiService = useContext(ApiServiceContext)!;
+  const { config: appConfig } = useAppConfig();
 
   const isEditContext: boolean = !!initialData && 'name' in initialData;
+  const dataLayerId = initialData?.id;
 
   const { validator, isValidating } = useValidateUnique<DataLayerModel>({
     apiService,
@@ -51,20 +62,28 @@ function DataLayersForm({
     reset,
     watch,
     trigger,
+    setValue,
+    getValues,
     formState: { isSubmitting, dirtyFields },
   } = useForm<DataLayersFormData>({
     mode: 'onBlur',
     defaultValues: {
       name: initialData?.name ?? '',
       dataSource: getIdFromObjectOrString(initialData?.dataSource),
-      scope: {
-        type: initialData?.scope?.type ?? 'UNIVERSAL',
-        municipality: getIdFromObjectOrString(initialData?.scope?.municipality),
-      },
       type: initialData?.type ?? 'BASE',
-      configuration: initialData?.configuration ?? {},
+      configuration: {
+        ...initialData?.configuration,
+        ...(initialData?.type === 'SCHEDULED' && {
+          scheduled_interval: initialData?.configuration?.scheduled_interval ?? '',
+        }),
+        ...(initialData?.type === 'REAL_TIME' && {
+          api_key: initialData?.configuration?.api_key ?? '',
+        }),
+      },
     },
   });
+
+  const dataLayerType = watch('type');
 
   useEffect(() => {
     const subscription = watch((value) => {
@@ -79,14 +98,27 @@ function DataLayersForm({
     reset({
       name: initialData?.name ?? '',
       dataSource: getIdFromObjectOrString(initialData?.dataSource),
-      scope: {
-        type: initialData?.scope?.type ?? 'UNIVERSAL',
-        municipality: getIdFromObjectOrString(initialData?.scope?.municipality),
-      },
       type: initialData?.type ?? 'BASE',
-      configuration: initialData?.configuration ?? {},
+      configuration: {
+        ...initialData?.configuration,
+        ...(initialData?.type === 'SCHEDULED' && {
+          scheduled_interval: initialData?.configuration?.scheduled_interval ?? '',
+        }),
+        ...(initialData?.type === 'REAL_TIME' && {
+          api_key: initialData?.configuration?.api_key ?? '',
+        }),
+      },
     });
   }, [initialData, reset]);
+
+  useEffect(() => {
+    if (dataLayerType === 'REAL_TIME') {
+      if (!initialData?.configuration?.api_key) {
+        const newApiKey = generateSecureApiKey();
+        setValue('configuration.api_key', newApiKey, { shouldDirty: true });
+      }
+    }
+  }, [dataLayerType, initialData, setValue]);
 
   const actualIsSubmitting: boolean = isSubmitting || isLoading;
   const isDisabledByEditState: boolean = !Object.keys(dirtyFields).length;
@@ -97,7 +129,19 @@ function DataLayersForm({
   };
 
   const handleFormSubmit: SubmitHandler<DataLayersFormData> = (data) => {
-    handleActualSubmit(data);
+    const dataToSubmit = { ...data };
+    dataToSubmit.configuration = {};
+
+    const currentScheduledInterval = getValues('configuration.scheduled_interval');
+    const currentApiKey = getValues('configuration.api_key');
+
+    if (dataLayerType === 'SCHEDULED' && currentScheduledInterval) {
+      dataToSubmit.configuration.scheduled_interval = currentScheduledInterval;
+    } else if (dataLayerType === 'REAL_TIME' && currentApiKey) {
+      dataToSubmit.configuration.api_key = currentApiKey;
+    }
+
+    handleActualSubmit(dataToSubmit);
   };
 
   const handleValidateBeforeSave = async (): Promise<boolean> => {
@@ -156,7 +200,6 @@ function DataLayersForm({
                 { label: t(`${TRANSLATION_PREFIX}.dataLayerTypes.BASE`), value: 'BASE' },
                 { label: t(`${TRANSLATION_PREFIX}.dataLayerTypes.STATIC`), value: 'STATIC' },
                 { label: t(`${TRANSLATION_PREFIX}.dataLayerTypes.SCHEDULED`), value: 'SCHEDULED' },
-                { label: t(`${TRANSLATION_PREFIX}.dataLayerTypes.SCENARIO`), value: 'SCENARIO' },
                 { label: t(`${TRANSLATION_PREFIX}.dataLayerTypes.REAL_TIME`), value: 'REAL_TIME' },
               ]}
               rules={{ required: t('common.required_field') }}
@@ -188,66 +231,65 @@ function DataLayersForm({
           />
         </Box>
       </Accordion>
-      <Accordion className="accordion-style" defaultExpanded>
-        <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-          <Typography>{t(`${TRANSLATION_PREFIX}.sections.dataScopeInformation`)}</Typography>
-        </AccordionSummary>
-        <Box
-          sx={{
-            display: 'flex',
-            flexWrap: 'wrap',
-            gap: 2,
-            paddingLeft: '16px',
-            paddingRight: '16px',
-          }}
-        >
-          <Box sx={{ flex: '1 1 48%', maxWidth: '402px' }}>
-            <PVSelect
-              name="scope.type"
-              control={control as Control<DataLayersFormData>}
-              label={t(`${TRANSLATION_PREFIX}.fields.scopeType`)}
-              options={[
-                { label: t(`${TRANSLATION_PREFIX}.scopeTypes.UNIVERSAL`), value: 'UNIVERSAL' },
-                {
-                  label: t(`${TRANSLATION_PREFIX}.scopeTypes.MUNICIPALITY`),
-                  value: 'MUNICIPALITY',
-                },
-                { label: t(`${TRANSLATION_PREFIX}.scopeTypes.PRIVATE`), value: 'PRIVATE' },
-              ]}
-              rules={{ required: t('common.required_field') }}
-              textFieldProps={{
-                fullWidth: true,
-                InputProps: { className: 'input-style' },
-                placeholder: t(`${TRANSLATION_PREFIX}.placeholders.scopeType`),
-              }}
-            />
+      {(dataLayerType === 'SCHEDULED' || dataLayerType === 'REAL_TIME') && (
+        <Accordion className="accordion-style" defaultExpanded>
+          <AccordionSummary expandIcon={<ExpandMoreIcon />}>
+            <Typography>{t(`${TRANSLATION_PREFIX}.sections.configurationInformation`)}</Typography>
+          </AccordionSummary>
+          <Box
+            sx={{
+              display: 'flex',
+              flexWrap: 'wrap',
+              gap: 2,
+              padding: '0px 16px 16px 16px',
+            }}
+          >
+            {dataLayerType === 'SCHEDULED' && (
+              <Box sx={{ flex: '1 1 48%', maxWidth: '402px' }}>
+                <PVTextField
+                  name="configuration.scheduled_interval"
+                  control={control as Control<DataLayersFormData>}
+                  label={t(`${TRANSLATION_PREFIX}.fields.scheduledInterval`)}
+                  type="number"
+                  rules={{
+                    required: t('common.required_field'),
+                    min: {
+                      value: 1,
+                      message: t('common.positive_number_required'),
+                    },
+                    pattern: {
+                      value: /^\d*$/,
+                      message: t('common.only_integers'),
+                    },
+                  }}
+                  muiProps={{
+                    InputProps: {
+                      className: 'input-style',
+                    },
+                  }}
+                />
+              </Box>
+            )}
+            {dataLayerType === 'REAL_TIME' && (
+              <Box sx={{ flex: '1 1 100%' }}>
+                {!dataLayerId && (
+                  <Typography sx={{ fontWeight: 'bold' }}>
+                    {t(`${TRANSLATION_PREFIX}.saveToGenerateUrl`)}
+                  </Typography>
+                )}
+                {dataLayerId && appConfig?.apiBaseUrl && (
+                  <Typography>
+                    {t(`${TRANSLATION_PREFIX}.systemUpdateTrigger`)}{' '}
+                    <Typography component="span" sx={{ userSelect: 'all', fontWeight: 'bold' }}>
+                      {`${appConfig.apiBaseUrl}/notifications/${dataLayerId}/${watch('configuration.api_key')}`}
+                    </Typography>
+                  </Typography>
+                )}
+              </Box>
+            )}
           </Box>
-          <Box sx={{ flex: '1 1 48%', maxWidth: '402px', paddingBottom: '16px' }}>
-            <PVDataSelect
-              name="scope.municipality"
-              control={control as Control<DataLayersFormData>}
-              label={t(`${TRANSLATION_PREFIX}.fields.municipality`)}
-              DOMAIN="municipalities"
-              width="100%"
-              placeholder={t(`${TRANSLATION_PREFIX}.placeholders.municipality`)}
-              rules={{
-                required: t('common.required_field'),
-              }}
-              multiple={false}
-            />
-          </Box>
-        </Box>
-      </Accordion>
-      <Accordion className="accordion-style" defaultExpanded>
-        <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-          <Typography>{t(`${TRANSLATION_PREFIX}.sections.configurationInformation`)}</Typography>
-        </AccordionSummary>
-        <Box sx={{ marginBottom: 2, paddingLeft: '16px' }}>
-          <Typography variant="subtitle1" color="textSecondary" fontStyle="italic">
-            Configuration: Under Construction
-          </Typography>
-        </Box>
-      </Accordion>
+        </Accordion>
+      )}
 
       <FormButtons
         onCancel={onCancel}

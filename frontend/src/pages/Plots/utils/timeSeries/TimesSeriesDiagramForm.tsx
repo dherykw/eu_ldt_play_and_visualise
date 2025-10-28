@@ -15,7 +15,10 @@ export default function TimeSeriesDiagramForm({ control, t, properties }: Props)
   const TRANSLATION_PREFIX = 'domains.plots';
 
   return (
-    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+    <Box
+      sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}
+      data-testid="time-series-diagram-form"
+    >
       <Box sx={{ display: 'flex', gap: 2 }}>
         <Box width="50%">
           <PVSelect

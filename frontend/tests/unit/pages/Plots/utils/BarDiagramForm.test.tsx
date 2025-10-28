@@ -119,7 +119,6 @@ describe('BarDiagramForm', () => {
         </TestWrapper>,
       );
 
-      // Filtrar la llamada específica para configuration.categories
       const categoriesCall = mockedPVSelect.mock.calls.find(
         (call) => call[0].name === 'configuration.categories',
       );

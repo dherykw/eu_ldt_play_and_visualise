@@ -232,7 +232,6 @@ describe('getPieChartData', () => {
 
       expect(result.data[0].labels).toHaveLength(10);
       expect(result.data[0].values).toHaveLength(10);
-      // Los colores se limitan al tamaño de DEFAULT_COLORS (que tiene 4 colores)
       expect(result.data[0].marker.colors).toHaveLength(DEFAULT_COLORS.length);
       expect(result.data[0].marker.colors).toEqual(DEFAULT_COLORS);
     });

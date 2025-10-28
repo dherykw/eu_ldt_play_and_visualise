@@ -22,7 +22,8 @@ const mockRequest = (): Partial<FastifyRequest> => {
       warn: vi.fn(),
       debug: vi.fn(),
       trace: vi.fn(),
-      silent: vi.fn().mockReturnValue(false), // mock 'silent' property
+      silent: vi.fn().mockReturnValue(false),
+      msgPrefix: '',
     },
   };
 };
@@ -43,10 +44,10 @@ beforeEach(() => {
   vi.spyOn(healthCheckService, 'diskCheck').mockResolvedValue(
     diskCheckMockData
   );
-  vi.spyOn(healthCheckService, 'cpuLoadCheck').mockResolvedValue(
+  vi.spyOn(healthCheckService, 'cpuLoadCheck').mockReturnValue(
     cpuLoadCheckMockData
   );
-  vi.spyOn(healthCheckService, 'memoryLoadCheck').mockResolvedValue(
+  vi.spyOn(healthCheckService, 'memoryLoadCheck').mockReturnValue(
     memoryLoadCheckMockData
   );
 });
@@ -75,9 +76,7 @@ describe('healthCheckController', () => {
       status: HealthStatus.UNHEALTHY,
     };
 
-    vi.spyOn(healthCheckService, 'memoryLoadCheck').mockResolvedValue(
-      toEvaluate
-    );
+    vi.spyOn(healthCheckService, 'memoryLoadCheck').mockReturnValue(toEvaluate);
 
     const request = mockRequest();
     const reply = mockReply();
@@ -101,9 +100,7 @@ describe('healthCheckController', () => {
       status: HealthStatus.DEGRADED,
     };
 
-    vi.spyOn(healthCheckService, 'memoryLoadCheck').mockResolvedValue(
-      toEvaluate
-    );
+    vi.spyOn(healthCheckService, 'memoryLoadCheck').mockReturnValue(toEvaluate);
 
     const request = mockRequest();
     const reply = mockReply();

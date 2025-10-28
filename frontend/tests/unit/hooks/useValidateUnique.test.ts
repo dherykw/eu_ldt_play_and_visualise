@@ -8,6 +8,7 @@ const mockApiService: IApiService = {
   create: jest.fn(),
   update: jest.fn(),
   delete: jest.fn(),
+  subscribeToSse: jest.fn(),
 };
 
 describe('useValidateUnique', () => {

@@ -282,7 +282,7 @@ function MapsForm({
 
       const encodedExportData = JSON.stringify(exportParams);
       const url = `/maps/${mapId}/image?exportData=${encodedExportData}`;
-      const responseData = await apiService.request<Blob>(url, 'get', {
+      const responseData = await apiService.request<Blob>(url, 'GET', {
         responseFormat: 'blob',
       });
 
@@ -530,7 +530,7 @@ function MapsForm({
     const load = async () => {
       const ids = selectedMunicipalities;
       const items = await Promise.all(
-        ids.map((id) => apiService.request<MunicipalitiesModel>(`municipalities/${id}`, 'get')),
+        ids.map((id) => apiService.request<MunicipalitiesModel>(`municipalities/${id}`, 'GET')),
       );
 
       const geoms = items.map((m) => m.geographicalBoundary);

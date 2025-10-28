@@ -58,10 +58,6 @@ describe('DataLayer Model', () => {
           type: DataTypes.UUID,
           allowNull: false,
         },
-        scope_id: {
-          type: DataTypes.UUID,
-          allowNull: false,
-        },
         type: {
           type: DataTypes.ENUM(...Object.values(DataLayerType)),
           allowNull: false,
@@ -93,14 +89,10 @@ describe('DataLayer Model', () => {
 
       DataLayer.associate(mockModels);
 
-      expect(belongsToSpy).toHaveBeenCalledTimes(3);
+      expect(belongsToSpy).toHaveBeenCalledTimes(2);
       expect(belongsToSpy).toHaveBeenCalledWith(mockModels.DataSource, {
         foreignKey: 'datasource_id',
         as: 'datasource',
-      });
-      expect(belongsToSpy).toHaveBeenCalledWith(mockModels.DatalayerScope, {
-        foreignKey: 'scope_id',
-        as: 'scope',
       });
       expect(belongsToSpy).toHaveBeenCalledWith(mockModels.UserMunicipality, {
         foreignKey: 'owner_id',

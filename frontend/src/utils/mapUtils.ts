@@ -17,7 +17,7 @@ const getOpacity = (value: string | undefined): number => {
   if (value === undefined) {
     return DEFAULT_OPACITY;
   }
-  const parsed = parseFloat(value) / 100;
+  const parsed = Number.parseFloat(value) / 100;
   if (!Number.isNaN(parsed)) {
     return Math.max(0, Math.min(DEFAULT_OPACITY, parsed));
   }
@@ -62,9 +62,9 @@ export const mapLineLayerProps = (layer: LayerConfig): LayerProps => {
     source: layer.id,
     paint: {
       'line-color': configuration.color || DEFAULT_COLOR,
-      'line-width': Number.isNaN(parseFloat(configuration.width))
+      'line-width': Number.isNaN(Number.parseFloat(configuration.width))
         ? DEFAULT_LINE_WIDTH
-        : parseFloat(configuration.width),
+        : Number.parseFloat(configuration.width),
       'line-opacity': getOpacity(configuration.opacity),
     },
     layout: {
@@ -118,9 +118,9 @@ export const mapCircleLayerProps = (layer: LayerConfig): LayerProps => {
         0,
         1, // Smaller radius for zoom levels less than 3
         3,
-        Number.isNaN(parseFloat(configuration.radius))
+        Number.isNaN(Number.parseFloat(configuration.radius))
           ? DEFAULT_CIRCLE_RADIUS
-          : parseFloat(configuration.radius),
+          : Number.parseFloat(configuration.radius),
       ],
       'circle-opacity': getOpacity(configuration.opacity),
     },

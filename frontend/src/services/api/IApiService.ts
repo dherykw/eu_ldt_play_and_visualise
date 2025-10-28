@@ -33,5 +33,12 @@ export interface IApiService {
   create<T, R>(resourceName: string, data: T): Promise<R>;
   update<T, R>(resourceName: string, id: string, data: T): Promise<R>;
   delete(resourceName: string, id: string): Promise<void>;
-  request<T>(resourceName: string, method: string, options?: RequestOptions): Promise<T>;
+  request<T>(resourceName: string, method: HttpMethod, options?: RequestOptions): Promise<T>;
+
+  subscribeToSse(
+    resourceName: string,
+    onMessage: (event: MessageEvent) => void,
+    onError: (event: Event) => void,
+    onOpen?: (event: Event) => void,
+  ): EventSource;
 }

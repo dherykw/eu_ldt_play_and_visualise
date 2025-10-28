@@ -77,7 +77,7 @@ export async function dataLayerRoutes(server: FastifyInstance) {
   );
 
   server.get<DataLayerRoute>(
-    '/dataLayers/:dataLayerId/data',
+    '/dataLayers/:dataLayerId/updateLayer',
     {
       preHandler: [
         server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN, Roles.USER]),

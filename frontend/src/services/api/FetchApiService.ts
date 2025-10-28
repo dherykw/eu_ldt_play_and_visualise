@@ -21,7 +21,11 @@ class FetchApiService implements IApiService {
       // Handle all other parameters
       Object.keys(params).forEach((key) => {
         if (key !== 'filters') {
-          url.searchParams.append(key, String(params[key as keyof typeof params]));
+          const value = params[key as keyof typeof params];
+          url.searchParams.append(
+            key,
+            typeof value === 'object' && value !== null ? JSON.stringify(value) : String(value),
+          );
         }
       });
     }
@@ -126,7 +130,7 @@ class FetchApiService implements IApiService {
         default:
           responseBody = await response.json();
       }
-    } catch (e) {
+    } catch {
       // If response is not JSON, or empty, and not 204, it's an error
       if (response.ok) {
         return undefined; // Successfully handled non-JSON response for OK status
@@ -140,7 +144,7 @@ class FetchApiService implements IApiService {
         if (responseBody?.message) {
           message = responseBody.message;
         }
-      } catch (e) {
+      } catch {
         // Failed to parse error message from response
       }
 
@@ -157,6 +161,28 @@ class FetchApiService implements IApiService {
       }
     }
     return responseBody;
+  }
+
+  subscribeToSse(
+    resourceName: string,
+    onMessage: (event: MessageEvent) => void,
+    onError: (event: Event) => void,
+    onOpen?: (event: Event) => void,
+  ): EventSource {
+    const eventSource = new EventSource(
+      `${this.baseURL}/${resourceName.startsWith('/') ? resourceName.slice(1) : resourceName}`,
+      {
+        withCredentials: true,
+      },
+    );
+
+    eventSource.onmessage = onMessage;
+    eventSource.onerror = onError;
+    if (onOpen) {
+      eventSource.onopen = onOpen;
+    }
+
+    return eventSource;
   }
 }
 

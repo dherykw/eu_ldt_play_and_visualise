@@ -85,7 +85,7 @@ export const getUniqueErrorMessages = (
   const uniqueMessages = new Map<string, { message: string; id: string }>();
 
   errorDetails.forEach((detail) => {
-    const id = detail?.message?.toLowerCase().replace(/[\s().{}-]/g, '');
+    const id = detail?.message?.toLowerCase().replaceAll(/[\s().{}-]/g, '');
     if (!uniqueMessages.has(id)) {
       uniqueMessages.set(id, { message: detail?.message?.trim(), id });
     }

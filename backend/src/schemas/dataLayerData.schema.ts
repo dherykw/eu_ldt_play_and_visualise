@@ -30,7 +30,7 @@ export const getDataLayerDataSchema: FastifySchema = {
     properties: {
       type: {
         type: 'string',
-        enum: ['geo', 'base'],
+        enum: ['geo', 'base', 'plot'],
         description: 'Type of data layer data to retrieve',
       },
     },

@@ -8,7 +8,7 @@ import {
   updateMapService,
 } from '@services/map.service.js';
 import { FastifyReply, FastifyRequest } from 'fastify';
-import { constants as HTTP_CONSTANTS } from 'http2';
+import { constants as HTTP_CONSTANTS } from 'node:http2';
 import { exportMapAsImage } from '@services/mapExport.service.js';
 import { authProvider } from '../providers/provider-resolver.js';
 import { FilterRoute } from '../types/filter.type.js';

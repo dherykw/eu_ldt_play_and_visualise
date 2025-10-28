@@ -1,5 +1,5 @@
 /* eslint-disable max-classes-per-file */
-import { URLSearchParams } from 'url';
+import { URLSearchParams } from 'node:url';
 import { afterEach, beforeEach, describe, expect, it, Mock, vi } from 'vitest';
 import { BaseAuthProvider } from '../../../src/providers/auth-base.provider';
 import { ACCESS_TOKEN_BASE_AUTH } from '../../constants';

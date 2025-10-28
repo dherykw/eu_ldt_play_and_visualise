@@ -90,6 +90,7 @@ describe('MapsFormLayer Component', () => {
     update: jest.fn(),
     delete: jest.fn(),
     request: jest.fn(),
+    subscribeToSse: jest.fn(),
   };
 
   let mockControl: any;

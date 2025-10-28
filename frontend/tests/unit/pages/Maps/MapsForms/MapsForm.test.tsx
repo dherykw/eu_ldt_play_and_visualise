@@ -156,6 +156,7 @@ describe('MapsForm', () => {
     create: jest.fn(),
     update: jest.fn(),
     delete: jest.fn(),
+    subscribeToSse: jest.fn(),
   };
 
   let watchedMunicipalities: string[] = [];
@@ -1007,7 +1008,7 @@ describe('MapsForm', () => {
       const encodedParams = JSON.stringify(expectedParams);
       expect(mockApiServiceRequest).toHaveBeenCalledWith(
         `/maps/map-123/image?exportData=${encodedParams}`,
-        'get',
+        'GET',
         expect.any(Object),
       );
       expect(globalThis.URL.createObjectURL).toHaveBeenCalled();
@@ -1058,7 +1059,7 @@ describe('MapsForm', () => {
       const encodedParams = JSON.stringify(expectedParams);
       expect(mockApiServiceRequest).toHaveBeenCalledWith(
         `/maps/map-123/image?exportData=${encodedParams}`,
-        'get',
+        'GET',
         expect.any(Object),
       );
     });

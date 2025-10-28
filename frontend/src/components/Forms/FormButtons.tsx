@@ -72,7 +72,15 @@ function FormButtons({
   return (
     <>
       <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 1 }}>
-        {!isReadOnly ? (
+        {isReadOnly ? (
+          <PVButton
+            onClick={onShowCancel}
+            variants={{ type: 'secondary', scope: 'crud' }}
+            modifiers={{ disabled: isLoading }}
+          >
+            {t('common.close')}
+          </PVButton>
+        ) : (
           <>
             <PVButton
               onClick={handleOpenDiscardConfirm}
@@ -90,14 +98,6 @@ function FormButtons({
               {isLoading ? t('common.saving') : t('common.save')}
             </PVButton>
           </>
-        ) : (
-          <PVButton
-            onClick={onShowCancel}
-            variants={{ type: 'secondary', scope: 'crud' }}
-            modifiers={{ disabled: isLoading }}
-          >
-            {t('common.close')}
-          </PVButton>
         )}
       </Box>
 

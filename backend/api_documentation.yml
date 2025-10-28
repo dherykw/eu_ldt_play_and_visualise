@@ -1145,16 +1145,17 @@ paths:
                           - value
                       description: Headers for the security configuration
                       nullable: true
-                  if:
-                    properties:
-                      type:
-                        enum:
-                          - EXTERNAL_OAUTH2
-                  then:
-                    required:
-                      - authServer
-                      - clientId
-                      - clientSecret
+                  allOf:
+                    - anyOf:
+                        - properties:
+                            type:
+                              not:
+                                enum:
+                                  - EXTERNAL_OAUTH2
+                        - required:
+                            - authServer
+                            - clientId
+                            - clientSecret
                   example:
                     type: EU_LDT_DATA_PLATFORM
                     authServer: null
@@ -1280,16 +1281,17 @@ paths:
                         - value
                     description: Headers for the security configuration
                     nullable: true
-                if:
-                  properties:
-                    type:
-                      enum:
-                        - EXTERNAL_OAUTH2
-                then:
-                  required:
-                    - authServer
-                    - clientId
-                    - clientSecret
+                allOf:
+                  - anyOf:
+                      - properties:
+                          type:
+                            not:
+                              enum:
+                                - EXTERNAL_OAUTH2
+                      - required:
+                          - authServer
+                          - clientId
+                          - clientSecret
       responses:
         '200':
           description: Default Response
@@ -1373,16 +1375,17 @@ paths:
                           - value
                       description: Headers for the security configuration
                       nullable: true
-                  if:
-                    properties:
-                      type:
-                        enum:
-                          - EXTERNAL_OAUTH2
-                  then:
-                    required:
-                      - authServer
-                      - clientId
-                      - clientSecret
+                  allOf:
+                    - anyOf:
+                        - properties:
+                            type:
+                              not:
+                                enum:
+                                  - EXTERNAL_OAUTH2
+                        - required:
+                            - authServer
+                            - clientId
+                            - clientSecret
                   example:
                     type: EU_LDT_DATA_PLATFORM
                     authServer: null
@@ -1469,16 +1472,17 @@ paths:
                         - value
                     description: Headers for the security configuration
                     nullable: true
-                if:
-                  properties:
-                    type:
-                      enum:
-                        - EXTERNAL_OAUTH2
-                then:
-                  required:
-                    - authServer
-                    - clientId
-                    - clientSecret
+                allOf:
+                  - anyOf:
+                      - properties:
+                          type:
+                            not:
+                              enum:
+                                - EXTERNAL_OAUTH2
+                      - required:
+                          - authServer
+                          - clientId
+                          - clientSecret
                 example:
                   type: EU_LDT_DATA_PLATFORM
                   authServer: null
@@ -1618,16 +1622,17 @@ paths:
                         - value
                     description: Headers for the security configuration
                     nullable: true
-                if:
-                  properties:
-                    type:
-                      enum:
-                        - EXTERNAL_OAUTH2
-                then:
-                  required:
-                    - authServer
-                    - clientId
-                    - clientSecret
+                allOf:
+                  - anyOf:
+                      - properties:
+                          type:
+                            not:
+                              enum:
+                                - EXTERNAL_OAUTH2
+                      - required:
+                          - authServer
+                          - clientId
+                          - clientSecret
                 example:
                   type: EU_LDT_DATA_PLATFORM
                   authServer: null
@@ -1815,16 +1820,17 @@ paths:
                         - value
                     description: Headers for the security configuration
                     nullable: true
-                if:
-                  properties:
-                    type:
-                      enum:
-                        - EXTERNAL_OAUTH2
-                then:
-                  required:
-                    - authServer
-                    - clientId
-                    - clientSecret
+                allOf:
+                  - anyOf:
+                      - properties:
+                          type:
+                            not:
+                              enum:
+                                - EXTERNAL_OAUTH2
+                      - required:
+                          - authServer
+                          - clientId
+                          - clientSecret
         - type: string
           format: uuid
           description: ID of the data source to update
@@ -1912,16 +1918,17 @@ paths:
                         - value
                     description: Headers for the security configuration
                     nullable: true
-                if:
-                  properties:
-                    type:
-                      enum:
-                        - EXTERNAL_OAUTH2
-                then:
-                  required:
-                    - authServer
-                    - clientId
-                    - clientSecret
+                allOf:
+                  - anyOf:
+                      - properties:
+                          type:
+                            not:
+                              enum:
+                                - EXTERNAL_OAUTH2
+                      - required:
+                          - authServer
+                          - clientId
+                          - clientSecret
                 example:
                   type: EU_LDT_DATA_PLATFORM
                   authServer: null

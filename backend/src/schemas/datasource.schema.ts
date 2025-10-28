@@ -73,14 +73,24 @@ export const securityConfigurationSchema = {
       nullable: true,
     },
   },
-  if: {
-    properties: {
-      type: { const: 'EXTERNAL_OAUTH2' },
+  allOf: [
+    {
+      anyOf: [
+        {
+          properties: {
+            type: {
+              not: {
+                const: 'EXTERNAL_OAUTH2',
+              },
+            },
+          },
+        },
+        {
+          required: ['authServer', 'clientId', 'clientSecret'],
+        },
+      ],
     },
-  },
-  then: {
-    required: ['authServer', 'clientId', 'clientSecret'],
-  },
+  ],
 };
 
 export const securityConfigurationExample = {

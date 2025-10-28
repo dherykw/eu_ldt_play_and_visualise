@@ -3,12 +3,11 @@ import userEvent from '@testing-library/user-event';
 import { ApiServiceContext } from '../../../../src/context/ApiServiceContext';
 import useList from '../../../../src/hooks/useList';
 import { useValidateUnique } from '../../../../src/hooks/useValidateUnique';
-import { DataLayerType, ScopeType } from '../../../../src/models/dataLayers.model';
+import { DataLayerType } from '../../../../src/models/dataLayers.model';
 import DataLayersForm, {
   DataLayersFormAdapter,
 } from '../../../../src/pages/DataLayers/DataLayersForm';
 import { IApiService } from '../../../../src/services/api/IApiService';
-import { DataLayerType } from '../../../../src/models/dataLayers.model';
 
 jest.mock('../../../../src/hooks/useList');
 jest.mock('../../../../src/hooks/useValidateUnique');

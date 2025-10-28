@@ -44,6 +44,7 @@ export default function PVDialogTheme(theme: Theme) {
         },
         cookies: {},
         confirm: {},
+        export: {},
       },
       modifiers: {},
     },

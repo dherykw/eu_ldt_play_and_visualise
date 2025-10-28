@@ -1,9 +1,9 @@
 import { Alert, Box, Typography } from '@mui/material';
-import React, { CSSProperties, useEffect, useMemo, useState } from 'react';
+import React, { CSSProperties, useEffect, useMemo, useState, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { MapRef, StyleSpecification } from 'react-map-gl/maplibre';
 import useNewMapSources from '../../hooks/useNewMapSources';
-import useSourcesData from '../../hooks/useSourcesData';
+import useMapData from '../../hooks/useMapData';
 import { CustomError, IApiService } from '../../services/api';
 import { getUniqueErrorMessages } from '../../utils/mapLibreErrorsManager';
 import { getMapStyleInfo } from '../../utils/mapUtils';
@@ -42,6 +42,37 @@ interface MapControllerProps {
   readonly combineBoundary: GeographicalBoundary;
 }
 
+const fetchMapStyleSSE = (
+  apiService: IApiService,
+  mapStyleId: string,
+): Promise<StyleSpecification> => {
+  const resourceName = `dataLayers/${mapStyleId}/updateLayer?type=base`;
+
+  return new Promise<StyleSpecification>((resolve, reject) => {
+    let eventSource: EventSource;
+
+    const handleMessage = (event: MessageEvent) => {
+      try {
+        const responseData = JSON.parse(event.data);
+        if (responseData.errors && responseData.errors.length > 0) {
+          reject(new CustomError(responseData.errors.join(', '), 'API_RESPONSE_ERROR'));
+        } else {
+          resolve(responseData.data);
+        }
+      } catch {
+        reject(new CustomError('Failed to parse SSE data', 'PARSE_ERROR'));
+      }
+    };
+
+    const handleError = () => {
+      reject(new CustomError('SSE connection error occurred', 'CONNECTION_ERROR'));
+      eventSource.close();
+    };
+
+    eventSource = apiService.subscribeToSse(resourceName, handleMessage, handleError);
+  });
+};
+
 function MapController({
   apiService,
   initialViewState,
@@ -62,7 +93,7 @@ function MapController({
   on3DStatusChange,
   combineBoundary,
 }: MapControllerProps): React.ReactElement {
-  const { mapSources, isLoadingMapData, mapErrors } = useSourcesData(apiService, id ?? '');
+  const { mapSources, isLoadingMapData, mapErrors } = useMapData(apiService, id ?? '');
   const [allMapSources, setAllMapSources] = useState<MapSource[]>([]);
   const [interactiveLayers, setInteractiveLayers] = useState<string[] | undefined>(undefined);
   const [newSourceErrors, setNewSourceErrors] = useState<MapError[]>([]);
@@ -97,62 +128,47 @@ function MapController({
     }
   }, [layers]);
 
-  useEffect(() => {
-    const fetchStyle = async () => {
-      if (typeof mapStyle === 'string' && mapStyle.trim() !== '') {
-        setIsMapStyleLoading(true);
-        setMapStyleError(undefined);
-        try {
-          const apiUrl = `dataLayers/${mapStyle}/data?type=base`;
-          const responseData = await apiService.request<{
-            data: StyleSpecification;
-            errors?: string[];
-          }>(apiUrl, 'get');
+  const loadMapStyle = useCallback(async () => {
+    if (typeof mapStyle !== 'string' || mapStyle.trim() === '') {
+      setResolvedMapStyleData(undefined);
+      return;
+    }
 
-          if (responseData.errors && responseData.errors.length > 0) {
-            const errorMessage = responseData.errors.join(', ');
-            setMapStyleError({
-              type: 'map',
-              id: 'map-style-fetch-error',
-              error: new CustomError(errorMessage, 'API_RESPONSE_ERROR'),
-            });
-            setResolvedMapStyleData(undefined);
-          } else {
-            setMapStyleError(undefined);
-            setResolvedMapStyleData(responseData.data);
-            // eslint-disable-next-line operator-linebreak
-            const enable3D =
-              responseData.data?.layers?.some((l) => l.type === 'fill-extrusion') ?? false;
-            const layer3D = layers.some((l) => l.configuration.type === 'fill-extrusion') ?? false;
-            setIs3DEnabled(enable3D || layer3D);
-            on3DStatusChange(enable3D || layer3D);
-          }
-        } catch (error: unknown) {
-          let customError: CustomError;
-          if (error instanceof CustomError) {
-            customError = error;
-          } else {
-            customError = new CustomError('Unknown error', 'UNKNOWN_ERROR');
-          }
-          setMapStyleError({
-            type: 'map',
-            id: 'map-style-fetch-error',
-            error: customError,
-          });
-          setResolvedMapStyleData(undefined);
-        } finally {
-          setIsMapStyleLoading(false);
-        }
+    setIsMapStyleLoading(true);
+    setMapStyleError(undefined);
+
+    try {
+      const styleData = await fetchMapStyleSSE(apiService, mapStyle);
+      const enable3D = styleData.layers?.some((l) => l.type === 'fill-extrusion') ?? false;
+      const layer3D = layers.some((l) => l.configuration.type === 'fill-extrusion') ?? false;
+      setIs3DEnabled(enable3D || layer3D);
+      on3DStatusChange(enable3D || layer3D);
+      setResolvedMapStyleData(styleData);
+      setMapStyleError(undefined);
+    } catch (error: unknown) {
+      let customError: CustomError;
+      if (error instanceof CustomError) {
+        customError = error;
       } else {
-        setResolvedMapStyleData(undefined);
+        customError = new CustomError('Unknown error', 'UNKNOWN_ERROR');
       }
-    };
-
-    fetchStyle();
-  }, [mapStyle, apiService, onMapStyleData, retryKey]);
+      setMapStyleError({
+        type: 'map',
+        id: 'map-style-fetch-error',
+        error: customError,
+      });
+      setResolvedMapStyleData(undefined);
+    } finally {
+      setIsMapStyleLoading(false);
+    }
+  }, [mapStyle]);
 
   useEffect(() => {
-    if (resolvedMapStyleData && onMapStyleData) {
+    loadMapStyle();
+  }, [loadMapStyle, retryKey]);
+
+  useEffect(() => {
+    if (resolvedMapStyleData) {
       const mapStyleInfo = getMapStyleInfo(resolvedMapStyleData);
       onMapStyleData(mapStyleInfo);
     }
@@ -174,10 +190,11 @@ function MapController({
   );
 
   const errorsToPropagate = useMemo(() => {
+    const allErrors: MapError[] = [...newSourceErrors, ...mapErrors];
     if (mapStyleError) {
-      return [mapStyleError, ...newSourceErrors, ...mapErrors];
+      allErrors.unshift(mapStyleError);
     }
-    return [...newSourceErrors, ...mapErrors];
+    return allErrors;
   }, [mapStyleError, newSourceErrors, mapErrors]);
 
   useEffect(() => {

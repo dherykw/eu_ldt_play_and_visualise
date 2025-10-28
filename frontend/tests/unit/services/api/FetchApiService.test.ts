@@ -72,12 +72,13 @@ describe('FetchApiService', () => {
           method,
           credentials: 'include',
           body: options.body,
-          headers: {
-            'Content-Type': 'application/json',
-            'X-Custom-Header': 'test',
-          },
+          headers: expect.any(Headers),
         }),
       );
+      const fetchCall = (global.fetch as jest.Mock).mock.calls[0];
+      const passedHeaders = fetchCall[1].headers as Headers;
+      expect(passedHeaders.get('X-Custom-Header')).toBe('test');
+      expect(passedHeaders.has('Content-Type')).toBe(true);
       expect(result).toEqual(mockData);
     });
 
@@ -97,9 +98,6 @@ describe('FetchApiService', () => {
         expect.objectContaining({
           method,
           credentials: 'include',
-          headers: {
-            'Content-Type': 'application/json',
-          },
         }),
       );
       expect(result).toEqual(mockData);
@@ -114,16 +112,13 @@ describe('FetchApiService', () => {
       const resourceName = 'test-resource';
       const method = 'GET';
 
-      const result = await apiService.request(resourceName, method, undefined);
+      const result = await apiService.request(resourceName, method);
 
       expect(global.fetch).toHaveBeenCalledWith(
         `${baseURL}/${resourceName}`,
         expect.objectContaining({
           method,
           credentials: 'include',
-          headers: {
-            'Content-Type': 'application/json',
-          },
         }),
       );
       expect(result).toEqual(mockData);
@@ -150,11 +145,12 @@ describe('FetchApiService', () => {
           method,
           credentials: 'include',
           body: options.body,
-          headers: {
-            'Content-Type': 'application/json',
-          },
+          headers: expect.any(Headers),
         }),
       );
+      const fetchCall = (global.fetch as jest.Mock).mock.calls[0];
+      const passedHeaders = fetchCall[1].headers as Headers;
+      expect(passedHeaders.has('Content-Type')).toBe(true);
       expect(result).toEqual(mockData);
     });
 
@@ -179,12 +175,13 @@ describe('FetchApiService', () => {
           method,
           credentials: 'include',
           body: undefined,
-          headers: {
-            'Content-Type': 'application/json',
-            'X-Custom-Header': 'test',
-          },
+          headers: expect.any(Headers),
         }),
       );
+      const fetchCall = (global.fetch as jest.Mock).mock.calls[0];
+      const passedHeaders = fetchCall[1].headers as Headers;
+      expect(passedHeaders.get('X-Custom-Header')).toBe('test');
+      expect(passedHeaders.has('Content-Type')).toBe(false);
       expect(result).toEqual(mockData);
     });
 
@@ -204,9 +201,6 @@ describe('FetchApiService', () => {
         expect.objectContaining({
           method,
           credentials: 'include',
-          headers: {
-            'Content-Type': 'application/json',
-          },
         }),
       );
       expect(result).toEqual(mockData);
@@ -232,9 +226,6 @@ describe('FetchApiService', () => {
           method,
           credentials: 'include',
           body: options.body,
-          headers: {
-            'Content-Type': 'application/json',
-          },
         }),
       );
       expect(result).toEqual(mockData);
@@ -256,9 +247,6 @@ describe('FetchApiService', () => {
         expect.objectContaining({
           method,
           credentials: 'include',
-          headers: {
-            'Content-Type': 'application/json',
-          },
         }),
       );
       expect(result).toEqual(mockData);
@@ -631,6 +619,77 @@ describe('FetchApiService', () => {
       await expect(apiService.handleResponse(mockResponse)).rejects.toThrow(
         new CustomError('Error from Server Message', '400'),
       );
+    });
+  });
+
+  describe('subscribeToSse', () => {
+    let mockEventSource: {
+      onmessage: ((event: MessageEvent) => void) | null;
+      onerror: ((event: Event) => void) | null;
+      onopen: ((event: Event) => void) | null;
+      close: jest.Mock;
+    };
+
+    beforeEach(() => {
+      mockEventSource = {
+        onmessage: null,
+        onerror: null,
+        onopen: null,
+        close: jest.fn(),
+      };
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      global.EventSource = jest.fn().mockImplementation(() => mockEventSource) as any;
+    });
+
+    it('should create an EventSource with the correct URL and credentials', () => {
+      const resourceName = 'events';
+      apiService.subscribeToSse(resourceName, jest.fn(), jest.fn());
+
+      expect(global.EventSource).toHaveBeenCalledWith(`${baseURL}/${resourceName}`, {
+        withCredentials: true,
+      });
+    });
+
+    it('should create an EventSource with the correct URL when resourceName has a leading slash', () => {
+      const resourceName = '/events';
+      apiService.subscribeToSse(resourceName, jest.fn(), jest.fn());
+
+      expect(global.EventSource).toHaveBeenCalledWith(`${baseURL}/events`, {
+        withCredentials: true,
+      });
+    });
+
+    it('should assign onMessage, onError, and onOpen callbacks', () => {
+      const onMessageMock = jest.fn();
+      const onErrorMock = jest.fn();
+      const onOpenMock = jest.fn();
+
+      const eventSource = apiService.subscribeToSse(
+        'events',
+        onMessageMock,
+        onErrorMock,
+        onOpenMock,
+      );
+
+      expect(eventSource.onmessage).toBe(onMessageMock);
+      expect(eventSource.onerror).toBe(onErrorMock);
+      expect(eventSource.onopen).toBe(onOpenMock);
+    });
+
+    it('should return the EventSource instance', () => {
+      const eventSource = apiService.subscribeToSse('events', jest.fn(), jest.fn());
+      expect(eventSource).toBe(mockEventSource);
+    });
+
+    it('should not assign onOpen if not provided', () => {
+      const onMessageMock = jest.fn();
+      const onErrorMock = jest.fn();
+
+      const eventSource = apiService.subscribeToSse('events', onMessageMock, onErrorMock);
+
+      expect(eventSource.onmessage).toBe(onMessageMock);
+      expect(eventSource.onerror).toBe(onErrorMock);
+      expect(eventSource.onopen).toBeNull();
     });
   });
 });

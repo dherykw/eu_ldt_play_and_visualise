@@ -24,11 +24,11 @@ export async function createUserCookiesPolicyService(
     attributes: ['id'],
   });
 
-  const existingCookieIds = existingCookies.map(
-    (cookie) => cookie?.dataValues?.id
+  const existingCookieIds = new Set(
+    existingCookies.map((cookie) => cookie?.dataValues?.id)
   );
   const invalidCookieIds = cookieIds.filter(
-    (cookieId) => !existingCookieIds.includes(cookieId)
+    (cookieId) => !existingCookieIds.has(cookieId)
   );
 
   if (invalidCookieIds.length > 0) {

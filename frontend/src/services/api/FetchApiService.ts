@@ -1,4 +1,4 @@
-import { IApiService, GetAllParams, CustomError, HttpMethod } from './IApiService';
+import { IApiService, GetAllParams, CustomError, HttpMethod, RequestOptions } from './IApiService';
 
 class FetchApiService implements IApiService {
   baseURL: string;
@@ -21,7 +21,11 @@ class FetchApiService implements IApiService {
       // Handle all other parameters
       Object.keys(params).forEach((key) => {
         if (key !== 'filters') {
-          url.searchParams.append(key, String(params[key as keyof typeof params]));
+          const value = params[key as keyof typeof params];
+          url.searchParams.append(
+            key,
+            typeof value === 'object' && value !== null ? JSON.stringify(value) : String(value),
+          );
         }
       });
     }
@@ -79,34 +83,54 @@ class FetchApiService implements IApiService {
     await this.handleResponse<void>(response);
   }
 
-  async request<T>(resourceName: string, method: HttpMethod, options?: RequestInit): Promise<T> {
+  async request<T>(resourceName: string, method: HttpMethod, options?: RequestOptions): Promise<T> {
     const cleanedResourceName = resourceName.startsWith('/') ? resourceName.slice(1) : resourceName;
     const url = `${this.baseURL}/${cleanedResourceName}`;
+
+    const { headers: initialHeaders, ...fetchOptions } = options ?? {};
+
+    const headers = new Headers(initialHeaders);
+
+    if (fetchOptions.body && (!options?.responseFormat || options?.responseFormat === 'json')) {
+      if (!headers.has('Content-Type')) {
+        headers.set('Content-Type', 'application/json');
+      }
+    }
     const response = await fetch(url, {
       method,
       credentials: 'include',
-      ...options,
-      headers: {
-        'Content-Type': 'application/json',
-        ...options?.headers,
-      },
+      ...fetchOptions,
+      headers,
     });
-    const responseBody = await this.handleResponse<T>(response);
+    const responseBody = await this.handleResponse<T>(response, options?.responseFormat);
     if (responseBody === undefined) {
       throw new CustomError('Expected response body but received none', 'NO_CONTENT_ERROR');
     }
     return responseBody;
   }
 
-  public async handleResponse<R>(response: Response): Promise<R | undefined> {
+  public async handleResponse<R>(
+    response: Response,
+    responseFormat: 'json' | 'blob' | 'text' = 'json',
+  ): Promise<R | undefined> {
     if (response.status === 204) {
       return undefined; // No content to parse for 204 No Content
     }
 
     let responseBody;
     try {
-      responseBody = await response.json();
-    } catch (e) {
+      switch (responseFormat) {
+        case 'blob':
+          responseBody = await response.blob();
+          break;
+        case 'text':
+          responseBody = await response.text();
+          break;
+        case 'json':
+        default:
+          responseBody = await response.json();
+      }
+    } catch {
       // If response is not JSON, or empty, and not 204, it's an error
       if (response.ok) {
         return undefined; // Successfully handled non-JSON response for OK status
@@ -120,7 +144,7 @@ class FetchApiService implements IApiService {
         if (responseBody?.message) {
           message = responseBody.message;
         }
-      } catch (e) {
+      } catch {
         // Failed to parse error message from response
       }
 
@@ -137,6 +161,28 @@ class FetchApiService implements IApiService {
       }
     }
     return responseBody;
+  }
+
+  subscribeToSse(
+    resourceName: string,
+    onMessage: (event: MessageEvent) => void,
+    onError: (event: Event) => void,
+    onOpen?: (event: Event) => void,
+  ): EventSource {
+    const eventSource = new EventSource(
+      `${this.baseURL}/${resourceName.startsWith('/') ? resourceName.slice(1) : resourceName}`,
+      {
+        withCredentials: true,
+      },
+    );
+
+    eventSource.onmessage = onMessage;
+    eventSource.onerror = onError;
+    if (onOpen) {
+      eventSource.onopen = onOpen;
+    }
+
+    return eventSource;
   }
 }
 

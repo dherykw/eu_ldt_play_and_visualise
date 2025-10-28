@@ -30,7 +30,7 @@ function AppScaffold() {
       <div
         className="wrapper"
         style={{
-          paddingLeft: !isSideBarOpen ? '16px' : '0',
+          paddingLeft: isSideBarOpen ? '0' : '16px',
         }}
       >
         {isSideBarOpen && <Sidebar />}

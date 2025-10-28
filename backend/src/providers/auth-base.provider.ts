@@ -1,5 +1,5 @@
 import dotenv from 'dotenv';
-import { URLSearchParams } from 'url';
+import { URLSearchParams } from 'node:url';
 import {
   AuthProvider,
   AuthTokens,

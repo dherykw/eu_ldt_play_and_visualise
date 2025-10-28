@@ -1,10 +1,10 @@
 import dotenv from 'dotenv';
 import { FastifyInstance } from 'fastify';
-import fs from 'fs';
+import fs from 'node:fs';
 import morgan from 'morgan';
-import path from 'path';
+import path from 'node:path';
 import * as rfs from 'rotating-file-stream';
-import { fileURLToPath } from 'url';
+import { fileURLToPath } from 'node:url';
 import { generateLogEntry } from './customFormatter.js';
 
 dotenv.config();

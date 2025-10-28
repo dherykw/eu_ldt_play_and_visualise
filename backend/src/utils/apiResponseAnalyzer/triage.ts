@@ -53,7 +53,7 @@ export function triageResponse(
   }
 
   const textPayload = tryDecodeText(body);
-  const jsonPayload = textPayload !== null ? tryParseJson(textPayload) : null;
+  const jsonPayload = textPayload ? tryParseJson(textPayload) : null;
 
   if (contentType) {
     const result = handleContentType(

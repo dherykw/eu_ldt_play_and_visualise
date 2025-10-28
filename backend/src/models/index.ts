@@ -2,7 +2,6 @@ import { Sequelize } from 'sequelize/types';
 import Cookie from './cookie.model.js';
 import { CookiePolicy } from './cookiePolicy.model.js';
 import { DataLayer } from './dataLayer.model.js';
-import { DatalayerScope } from './dataLayerScope.model.js';
 import { DataSource } from './dataSource.model.js';
 import { Municipality } from './municipality.model.js';
 import { Plot } from './plot.model.js';
@@ -28,7 +27,6 @@ export const models = {
   Municipality,
   DataSource,
   UserMunicipality,
-  DatalayerScope,
   Map,
   MapDatalayer,
   MapPlot,

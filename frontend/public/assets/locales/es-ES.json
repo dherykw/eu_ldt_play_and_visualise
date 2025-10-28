@@ -151,17 +151,14 @@
         "name": "Nombre",
         "owner": "Propietario",
         "dataSource": "Fuente de Datos",
-        "scopeType": "Tipo de Alcance",
-        "municipality": "Municipio",
         "type": "Tipo de Capa de Datos",
-        "configuration": "Configuración"
+        "configuration": "Configuración",
+        "scheduledInterval": "Intervalo Programado (minutos)"
       },
       "placeholders": {
         "name": "Ingrese el nombre de la capa de datos",
         "owner": "Ingrese el ID del propietario",
         "dataSource": "Seleccione la fuente de datos",
-        "scopeType": "Seleccione el tipo de alcance",
-        "municipality": "Seleccione el municipio",
         "type": "Seleccione el tipo de capa de datos",
         "configuration": "Ingrese la configuración JSON"
       },
@@ -177,9 +174,10 @@
         "BASE": "Base",
         "STATIC": "Estático",
         "SCHEDULED": "Programado",
-        "SCENARIO": "Escenario",
         "REAL_TIME": "Tiempo real"
-      }
+      },
+      "systemUpdateTrigger": "La actualización del sistema se activa mediante una solicitud POST a la siguiente URL",
+      "saveToGenerateUrl": "La URL para activar las actualizaciones en tiempo real se generará después de guardar el registro"
     },
     "maps": {
       "home": "Gestión de Mapas",
@@ -292,6 +290,21 @@
         "title": "Detalles del Elemento",
         "key": "Propiedad",
         "value": "Valor"
+      },
+      "export": {
+        "image": "Como una imagen",
+        "data": "Como un archivo de datos",
+        "titleMap": "Exportar mapa",
+        "name": "Exportar",
+        "format": "Formato",
+        "ratio": "Proporción",
+        "resolution": "Escala",
+        "height": "Alto",
+        "width": "Ancho",
+        "mapLegend": "Leyenda del mapa",
+        "legend": "Añadir leyenda al mapa",
+        "inputText": "Texto de entrada",
+        "exporting": "Exportando..."
       }
     },
     "cookies": {
@@ -370,6 +383,7 @@
     "invalid_uuid": "UUID no valido",
     "invalid": "Valor no válido",
     "max_must_be_greater_than_min": "Máximo debe ser mayor que mínimo",
+    "positive_number_required": "El valor debe ser un número positivo",
     "allSelected": "Todas las opciones seleccionadas",
     "noOptions": "No hay más opciones",
     "apiError": "Ha ocurrido un error de API. Por favor, inténtelo de nuevo más tarde.",
@@ -392,6 +406,7 @@
     "removeFilter": "Eliminar filtro",
     "of": "de",
     "noRows": "No hay registros",
+    "only_integers": "Solo se permiten números enteros",
     "confirm": "Confirmar"
   },
   "errorBoundary": {

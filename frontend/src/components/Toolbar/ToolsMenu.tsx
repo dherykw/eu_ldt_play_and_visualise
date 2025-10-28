@@ -41,7 +41,7 @@ const appIconSx = { minWidth: 'auto', marginRight: '16px', display: 'flex', alig
 const groupTitleSx = { fontWeight: 'medium' };
 
 function ApplicationLink({ app }: { readonly app: Tool }) {
-  const isPlayVisualise = app.name.replace(/&amp;/g, '&') === 'Play & Visualise';
+  const isPlayVisualise = app.name.replaceAll('&amp;', '&') === 'Play & Visualise';
   return (
     <ListItemButton
       key={app.name}
@@ -65,7 +65,7 @@ function ApplicationLink({ app }: { readonly app: Tool }) {
         primary={
           isPlayVisualise ? (
             <Typography sx={{ color: '#004494', fontWeight: 700 }}>
-              {app.name.replace(/&amp;/g, '&')}
+              {app.name.replaceAll('&amp;', '&')}
             </Typography>
           ) : (
             <Typography
@@ -78,7 +78,7 @@ function ApplicationLink({ app }: { readonly app: Tool }) {
                 },
               }}
             >
-              {app.name.replace(/&amp;/g, '&')}
+              {app.name.replaceAll('&amp;', '&')}
             </Typography>
           )
         }
@@ -127,7 +127,7 @@ function ToolsMenu({ toolsData, anchorEl, handleClose }: ToolsMenuProps) {
           const hasApplications = group.applications?.length > 0;
           const groupTitleProps = { variant: 'body1' as const, sx: groupTitleSx };
 
-          const collapseId = `group-collapse-${group.name.replace(/\s+/g, '-')}`;
+          const collapseId = `group-collapse-${group.name.replaceAll(' ', '-')}`;
 
           return (
             <React.Fragment key={group.name}>

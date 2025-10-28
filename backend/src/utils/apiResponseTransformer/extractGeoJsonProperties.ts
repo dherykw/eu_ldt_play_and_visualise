@@ -43,7 +43,7 @@ export function extractGeoJsonProperties(
     input.type !== 'FeatureCollection' ||
     !Array.isArray(input.features)
   ) {
-    errors.push('Invalid GeoJSON FeatureCollection input.');
+    errors.push('Invalid GeoJSON');
     return { properties: [], errors };
   }
 

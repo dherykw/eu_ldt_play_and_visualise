@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { IApiService, CustomError } from '../services/api/IApiService';
 import { MapSource, MapError, LayerConfig } from '../components/Maps/maps.interfaces';
-import fetchMissingSources from '../utils/fetchMissingSources';
+import fetchMissingSources from '../utils/fetchMissingSourcesSSE';
 
 interface UseNewMapSourcesProps {
   apiService: IApiService;

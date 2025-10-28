@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import React from 'react';
 import { SubmitHandler, useForm, useWatch } from 'react-hook-form';
 import { MemoryRouter, useNavigate } from 'react-router-dom';
@@ -11,6 +11,14 @@ import MapsFormGeneral from '../../../../../src/pages/Maps/MapsForms/MapsFormGen
 import MapsFormToolbar from '../../../../../src/pages/Maps/MapsForms/MapsFormToolbar';
 import MapsFormVisualization from '../../../../../src/pages/Maps/MapsForms/MapsFormVisualization';
 import { MAP_MODES } from '../../../../../src/config/config.const';
+import {
+  applyResolutionMultiplier,
+  calculateBaseDimensions,
+} from '../../../../../src/utils/mapExportUtils';
+import { RATIO_TYPE, RESOLUTION_TYPE } from '../../../../../src/utils/mapsExportConst';
+import { MapsExportFormData } from '../../../../../src/pages/Maps/MapsExport/MapsExportMapAsImage';
+import { ApiServiceContext } from '../../../../../src/context/ApiServiceContext';
+import { IApiService } from '../../../../../src/services/api/IApiService';
 
 jest.mock('react-hook-form', () => ({
   useForm: jest.fn(),
@@ -115,6 +123,19 @@ jest.mock('../../../../../src/pages/Maps/MapsForms/MapsFormLayout/MapsFormLayout
     ),
   ),
 }));
+let capturedExportOnSubmit: (data: MapsExportFormData) => void;
+jest.mock('../../../../../src/pages/Maps/MapsExport/MapsExport', () => ({
+  __esModule: true,
+  default: jest.fn(({ onSubmit }) => {
+    capturedExportOnSubmit = onSubmit;
+    return <div data-testid="maps-export-content" />;
+  }),
+}));
+
+jest.mock('../../../../../src/utils/mapExportUtils', () => ({
+  calculateBaseDimensions: jest.fn(),
+  applyResolutionMultiplier: jest.fn(),
+}));
 
 describe('MapsForm', () => {
   const mockSubmit = jest.fn();
@@ -129,6 +150,15 @@ describe('MapsForm', () => {
     return undefined;
   });
   const mockApiServiceRequest = jest.fn();
+
+  const mockApiService: IApiService = {
+    request: mockApiServiceRequest,
+    getAll: jest.fn(),
+    create: jest.fn(),
+    update: jest.fn(),
+    delete: jest.fn(),
+    subscribeToSse: jest.fn(),
+  };
 
   let watchedMunicipalities: string[] = [];
 
@@ -177,7 +207,9 @@ describe('MapsForm', () => {
     // eslint-disable-next-line implicit-arrow-linebreak
     render(
       <MemoryRouter>
-        <ReadOnlyProvider>{component}</ReadOnlyProvider>
+        <ApiServiceContext.Provider value={mockApiService}>
+          <ReadOnlyProvider>{component}</ReadOnlyProvider>
+        </ApiServiceContext.Provider>
       </MemoryRouter>,
     );
 
@@ -922,6 +954,155 @@ describe('MapsForm', () => {
     const lastCallProps = calls.at(-1)![0];
     expect(lastCallProps).toMatchObject({
       currentMapMode: MAP_MODES.TWO_D_VIEW,
+    });
+  });
+
+  describe('Export Functionality', () => {
+    let onExportFn: () => void;
+
+    beforeEach(() => {
+      capturedExportOnSubmit = undefined as unknown as (data: MapsExportFormData) => void;
+      (MapsFormGeneral as unknown as jest.Mock).mockImplementation(({ onExport }) => {
+        onExportFn = onExport;
+        return <div data-testid="maps-form-general" />;
+      });
+      mockApiServiceRequest.mockResolvedValue(new Blob(['fake-image-data']));
+      (calculateBaseDimensions as jest.Mock).mockReturnValue({ width: 1920, height: 1080 });
+      (applyResolutionMultiplier as jest.Mock).mockImplementation((dims) => dims);
+
+      globalThis.URL.createObjectURL = jest.fn(() => 'blob:mock-url');
+      globalThis.URL.revokeObjectURL = jest.fn();
+    });
+
+    afterEach(() => {
+      jest.restoreAllMocks();
+    });
+
+    it('should open and close the export modal', async () => {
+      await act(async () => {
+        renderWithProviders(
+          <MapsForm
+            onSubmit={mockSubmit}
+            onCancel={mockCancel}
+            isLoading={false}
+            onMapStyleData={jest.fn()}
+            mapStyleInfo={mockMapStyleInfo}
+          />,
+        );
+      });
+
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+
+      await act(async () => {
+        onExportFn();
+      });
+
+      const dialog = await screen.findByRole('dialog');
+      expect(dialog).toBeInTheDocument();
+      expect(screen.getByTestId('maps-export-content')).toBeInTheDocument();
+
+      const cancelButton = screen.getByRole('button', { name: 'common.cancel' });
+      await act(async () => {
+        fireEvent.click(cancelButton);
+      });
+
+      await waitFor(() => {
+        expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+      });
+    });
+
+    it('should handle export submission correctly', async () => {
+      await act(async () => {
+        renderWithProviders(
+          <MapsForm
+            initialData={{ id: 'map-123' }}
+            onSubmit={mockSubmit}
+            onCancel={mockCancel}
+            isLoading={false}
+            onMapStyleData={jest.fn()}
+            mapStyleInfo={mockMapStyleInfo}
+          />,
+        );
+      });
+
+      await act(async () => {
+        onExportFn();
+      });
+      await screen.findByTestId('maps-export-content');
+
+      const exportData: MapsExportFormData = {
+        format: 'PNG',
+        ratio: RATIO_TYPE.SIXTEEN,
+        resolution: RESOLUTION_TYPE.ONEX,
+        addLegend: true,
+      };
+
+      const mockBlob = new Blob(['fake-image-content'], { type: 'image/png' });
+
+      mockApiServiceRequest.mockResolvedValue(mockBlob);
+
+      await act(async () => {
+        capturedExportOnSubmit(exportData);
+      });
+
+      const expectedParams = { format: 'png', width: 1920, height: 1080, legend: true };
+      const encodedParams = JSON.stringify(expectedParams);
+      expect(mockApiServiceRequest).toHaveBeenCalledWith(
+        `/maps/map-123/image?exportData=${encodedParams}`,
+        'GET',
+        expect.any(Object),
+      );
+      expect(globalThis.URL.createObjectURL).toHaveBeenCalled();
+
+      await waitFor(() => {
+        expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+      });
+    });
+
+    it('should use provided width and height and not call calculateBaseDimensions', async () => {
+      await act(async () => {
+        renderWithProviders(
+          <MapsForm
+            initialData={{ id: 'map-123' }}
+            onSubmit={mockSubmit}
+            onCancel={mockCancel}
+            isLoading={false}
+            onMapStyleData={jest.fn()}
+            mapStyleInfo={mockMapStyleInfo}
+          />,
+        );
+      });
+
+      await act(async () => {
+        onExportFn();
+      });
+
+      await screen.findByTestId('maps-export-content');
+
+      const exportData: MapsExportFormData = {
+        format: 'JPEG',
+        ratio: RATIO_TYPE.FREE,
+        resolution: RESOLUTION_TYPE.ONEX,
+        addLegend: false,
+        width: 800,
+        height: 600,
+      };
+
+      (applyResolutionMultiplier as jest.Mock).mockImplementation((dims) => dims);
+
+      await act(async () => {
+        capturedExportOnSubmit(exportData);
+      });
+
+      expect(calculateBaseDimensions).not.toHaveBeenCalled();
+
+      const expectedParams = { format: 'jpeg', width: 800, height: 600, legend: false };
+      const encodedParams = JSON.stringify(expectedParams);
+      expect(mockApiServiceRequest).toHaveBeenCalledWith(
+        `/maps/map-123/image?exportData=${encodedParams}`,
+        'GET',
+        expect.any(Object),
+      );
     });
   });
 });

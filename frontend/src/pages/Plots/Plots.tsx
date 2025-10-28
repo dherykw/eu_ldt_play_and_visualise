@@ -256,7 +256,7 @@ const Plots = function PlotsComponent(): ReactElement {
     (formData: DSFormData): void => {
       const formUpdateAction: DSAction = { type: CAT.FORM_UPDATE, payload: formData };
       dispatch(formUpdateAction);
-      if (state.current && state.current.id) {
+      if (state.current?.id) {
         const saveEditAction: DSAction = { type: CAT.SAVE_EDIT_REQ };
         dispatch(saveEditAction);
       } else {

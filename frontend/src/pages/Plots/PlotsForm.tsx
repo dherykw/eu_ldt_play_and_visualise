@@ -111,16 +111,16 @@ function PlotsForm({
   // Watch the plotType field specifically
   const plotType = watch('plotType') ?? '';
 
-  const [plotData, setData] = useState<DataItem[] | null>(null);
-  const [properties, setFeatures] = useState<string[]>([]);
+  const [plotData, setPlotData] = useState<DataItem[] | null>(null);
+  const [properties, setProperties] = useState<string[]>([]);
 
   useEffect(() => {
     if (dataLayerId) {
       const fetchData = async () => {
         try {
           const result = await fetchLayersData(apiService, dataLayerId);
-          setData(result.data);
-          setFeatures(result.properties);
+          setPlotData(result.data);
+          setProperties(result.properties);
         } catch {
           console.error('Error fetching layers data');
         }
@@ -311,7 +311,7 @@ function PlotsForm({
           }}
           data-testid="plot-preview-container"
         >
-          {plotData && (
+          {plotData && plotType && (
             <PlotPreview data={plotData} configuration={configuration} plotType={plotType} />
           )}{' '}
         </Box>

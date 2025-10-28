@@ -12,7 +12,7 @@ export interface DataItem {
 
 export const DEFAULT_COLORS = ['#87CEFA', '#FFB6C1', '#90EE90', '#FFD700'];
 
-export function convertValuesToArray(values: unknown | unknown[]): string[] {
+export function convertValuesToArray(values: unknown): string[] {
   let result: string[] = [];
 
   // If it's already an array, return it directly

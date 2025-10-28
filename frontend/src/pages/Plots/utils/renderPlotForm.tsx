@@ -1,4 +1,4 @@
-import { Box, Typography } from '@mui/material';
+import { Box } from '@mui/material';
 import { Control } from 'react-hook-form';
 import { PlotsFormData } from '../../../models/plots.model';
 import BarDiagramForm from './barDiagram/BarDiagramForm';
@@ -46,12 +46,6 @@ export default function renderPlotForm(
         />
       );
     default:
-      return (
-        <Box sx={{ display: 'flex', alignItems: 'center', height: '100%' }}>
-          <Typography variant="body2" color="text.secondary">
-            {translate('common.select_plot_type')}
-          </Typography>
-        </Box>
-      );
+      return <Box />;
   }
 }

@@ -131,28 +131,6 @@ describe('renderPlotForm', () => {
       expect(screen.getByTestId('time-series-form')).toBeInTheDocument();
       expect(screen.getByText('Time Series Form')).toBeInTheDocument();
     });
-
-    it('renders default message when no plot type is selected', () => {
-      render(
-        <TestWrapper>
-          {({ control }) => <>{renderPlotForm('', control, mockT, mockProperties)}</>}
-        </TestWrapper>,
-      );
-
-      expect(mockT).toHaveBeenCalledWith('common.select_plot_type');
-      expect(screen.getByText('common.select_plot_type')).toBeInTheDocument();
-    });
-
-    it('renders default message when unknown plot type is selected', () => {
-      render(
-        <TestWrapper>
-          {({ control }) => <>{renderPlotForm('UNKNOWN_TYPE', control, mockT, mockProperties)}</>}
-        </TestWrapper>,
-      );
-
-      expect(mockT).toHaveBeenCalledWith('common.select_plot_type');
-      expect(screen.getByText('common.select_plot_type')).toBeInTheDocument();
-    });
   });
 
   describe('Props passing', () => {
@@ -246,7 +224,7 @@ describe('renderPlotForm', () => {
     });
 
     it('handles null plot type gracefully', () => {
-      render(
+      const { container } = render(
         <TestWrapper>
           {({ control }) => (
             <>{renderPlotForm(null as unknown as string, control, mockT, mockProperties)}</>
@@ -254,11 +232,12 @@ describe('renderPlotForm', () => {
         </TestWrapper>,
       );
 
-      expect(screen.getByText('common.select_plot_type')).toBeInTheDocument();
+      const box = container.querySelector('.MuiBox-root');
+      expect(box).toBeInTheDocument();
     });
 
     it('handles undefined plot type gracefully', () => {
-      render(
+      const { container } = render(
         <TestWrapper>
           {({ control }) => (
             <>{renderPlotForm(undefined as unknown as string, control, mockT, mockProperties)}</>
@@ -266,12 +245,13 @@ describe('renderPlotForm', () => {
         </TestWrapper>,
       );
 
-      expect(screen.getByText('common.select_plot_type')).toBeInTheDocument();
+      const box = container.querySelector('.MuiBox-root');
+      expect(box).toBeInTheDocument();
     });
   });
 
   describe('Default case rendering', () => {
-    it('renders Box with correct styling in default case', () => {
+    it('renders empty Box when no plot type is selected', () => {
       const { container } = render(
         <TestWrapper>
           {({ control }) => <>{renderPlotForm('', control, mockT, mockProperties)}</>}
@@ -282,15 +262,25 @@ describe('renderPlotForm', () => {
       expect(box).toBeInTheDocument();
     });
 
-    it('renders Typography with correct variant in default case', () => {
+    it('renders empty Box when unknown plot type is selected', () => {
+      const { container } = render(
+        <TestWrapper>
+          {({ control }) => <>{renderPlotForm('UNKNOWN_TYPE', control, mockT, mockProperties)}</>}
+        </TestWrapper>,
+      );
+
+      const box = container.querySelector('.MuiBox-root');
+      expect(box).toBeInTheDocument();
+    });
+
+    it('does not call translate function in default case', () => {
       render(
         <TestWrapper>
           {({ control }) => <>{renderPlotForm('', control, mockT, mockProperties)}</>}
         </TestWrapper>,
       );
 
-      const typography = screen.getByText('common.select_plot_type');
-      expect(typography.tagName).toBe('P');
+      expect(mockT).not.toHaveBeenCalled();
     });
   });
 });

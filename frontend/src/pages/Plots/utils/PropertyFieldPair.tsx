@@ -1,6 +1,5 @@
 import { Box } from '@mui/material';
 import { Control, FieldValues, Path } from 'react-hook-form';
-import PVMultiSelect from '../../../components/Forms/PVMultiSelect';
 import PVSelect from '../../../components/Forms/PVSelect';
 import formatString from '../../../utils/formatString';
 
@@ -43,11 +42,13 @@ export default function PropertyFieldPair<T extends FieldValues>({
         />
       </Box>
       <Box width="50%">
-        <PVMultiSelect
+        <PVSelect
           name={valuesFieldName}
           control={control}
           label={t(`${translationPrefix}.fields.values`)}
           options={propertyOptions}
+          multiple
+          maxChips={1}
           rules={{ required: t('common.required_field') }}
           textFieldProps={{
             fullWidth: true,

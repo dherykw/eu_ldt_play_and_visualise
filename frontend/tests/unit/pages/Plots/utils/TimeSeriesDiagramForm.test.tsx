@@ -1,7 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import React from 'react';
 import { useForm } from 'react-hook-form';
-import PVMultiSelect from '../../../../../src/components/Forms/PVMultiSelect';
 import PVSelect from '../../../../../src/components/Forms/PVSelect';
 import { PlotsFormData } from '../../../../../src/models/plots.model';
 import TimeSeriesDiagramForm from '../../../../../src/pages/Plots/utils/timeSeries/TimesSeriesDiagramForm';
@@ -9,31 +8,21 @@ import formatString from '../../../../../src/utils/formatString';
 
 // Mock the form components
 jest.mock('../../../../../src/components/Forms/PVSelect');
-jest.mock('../../../../../src/components/Forms/PVMultiSelect');
 jest.mock('../../../../../src/utils/formatString');
 
 const mockedPVSelect = PVSelect as jest.MockedFunction<typeof PVSelect>;
-const mockedPVMultiSelect = PVMultiSelect as jest.MockedFunction<typeof PVMultiSelect>;
 const mockedFormatString = formatString as jest.MockedFunction<typeof formatString>;
 
-// Setup mock implementations with proper label association
-mockedPVSelect.mockImplementation(({ name, label, options }) => (
+// Setup mock implementation to handle both single and multiple modes
+mockedPVSelect.mockImplementation(({ name, label, options, multiple }) => (
   <div data-testid={`pv-select-${name}`}>
     <label htmlFor={`select-${name}`}>{label}</label>
-    <select id={`select-${name}`} data-testid={`select-${name}`}>
-      {options.map((opt: { value: string; label: string }) => (
-        <option key={opt.value} value={opt.value}>
-          {opt.label}
-        </option>
-      ))}
-    </select>
-  </div>
-));
-
-mockedPVMultiSelect.mockImplementation(({ name, label, options }) => (
-  <div data-testid={`pv-multiselect-${name}`}>
-    <label htmlFor={`multiselect-${name}`}>{label}</label>
-    <select id={`multiselect-${name}`} data-testid={`multiselect-${name}`} multiple>
+    <select
+      id={`select-${name}`}
+      data-testid={`select-${name}`}
+      multiple={multiple}
+      data-multiple={multiple ? 'true' : 'false'}
+    >
       {options.map((opt: { value: string; label: string }) => (
         <option key={opt.value} value={opt.value}>
           {opt.label}
@@ -60,7 +49,6 @@ describe('TimeSeriesDiagramForm', () => {
 
   beforeEach(() => {
     mockedPVSelect.mockClear();
-    mockedPVMultiSelect.mockClear();
     mockedFormatString.mockClear();
     mockT.mockClear();
   });
@@ -76,7 +64,7 @@ describe('TimeSeriesDiagramForm', () => {
       );
 
       expect(screen.getByTestId('pv-select-configuration.categories')).toBeInTheDocument();
-      expect(screen.getByTestId('pv-multiselect-configuration.values')).toBeInTheDocument();
+      expect(screen.getByTestId('pv-select-configuration.values')).toBeInTheDocument();
     });
 
     it('renders categories field with correct label', () => {
@@ -101,6 +89,19 @@ describe('TimeSeriesDiagramForm', () => {
       );
 
       expect(mockT).toHaveBeenCalledWith('domains.plots.fields.values');
+    });
+
+    it('renders values field in multiple mode', () => {
+      render(
+        <TestWrapper>
+          {({ control }) => (
+            <TimeSeriesDiagramForm control={control} t={mockT} properties={mockProperties} />
+          )}
+        </TestWrapper>,
+      );
+
+      const valuesSelect = screen.getByTestId('select-configuration.values');
+      expect(valuesSelect).toHaveAttribute('data-multiple', 'true');
     });
   });
 
@@ -159,10 +160,8 @@ describe('TimeSeriesDiagramForm', () => {
         expect(mockedFormatString).toHaveBeenCalledWith(prop);
       });
     });
-  });
 
-  describe('Values field', () => {
-    it('passes correct options to values multiselect', () => {
+    it('renders categories field in single select mode', () => {
       render(
         <TestWrapper>
           {({ control }) => (
@@ -171,7 +170,25 @@ describe('TimeSeriesDiagramForm', () => {
         </TestWrapper>,
       );
 
-      const select = screen.getByTestId('multiselect-configuration.values');
+      const categoriesCall = mockedPVSelect.mock.calls.find(
+        (call) => call[0].name === 'configuration.categories',
+      );
+
+      expect(categoriesCall?.[0].multiple).toBeUndefined();
+    });
+  });
+
+  describe('Values field', () => {
+    it('passes correct options to values select', () => {
+      render(
+        <TestWrapper>
+          {({ control }) => (
+            <TimeSeriesDiagramForm control={control} t={mockT} properties={mockProperties} />
+          )}
+        </TestWrapper>,
+      );
+
+      const select = screen.getByTestId('select-configuration.values');
       const options = select.querySelectorAll('option');
 
       expect(options).toHaveLength(4);
@@ -188,7 +205,7 @@ describe('TimeSeriesDiagramForm', () => {
         </TestWrapper>,
       );
 
-      const valuesCall = mockedPVMultiSelect.mock.calls.find(
+      const valuesCall = mockedPVSelect.mock.calls.find(
         (call) => call[0].name === 'configuration.values',
       );
 
@@ -199,6 +216,38 @@ describe('TimeSeriesDiagramForm', () => {
           required: 'common.required_field',
         },
       });
+    });
+
+    it('renders values field with multiple prop', () => {
+      render(
+        <TestWrapper>
+          {({ control }) => (
+            <TimeSeriesDiagramForm control={control} t={mockT} properties={mockProperties} />
+          )}
+        </TestWrapper>,
+      );
+
+      const valuesCall = mockedPVSelect.mock.calls.find(
+        (call) => call[0].name === 'configuration.values',
+      );
+
+      expect(valuesCall?.[0].multiple).toBe(true);
+    });
+
+    it('passes maxChips prop to values field', () => {
+      render(
+        <TestWrapper>
+          {({ control }) => (
+            <TimeSeriesDiagramForm control={control} t={mockT} properties={mockProperties} />
+          )}
+        </TestWrapper>,
+      );
+
+      const valuesCall = mockedPVSelect.mock.calls.find(
+        (call) => call[0].name === 'configuration.values',
+      );
+
+      expect(valuesCall?.[0]).toHaveProperty('maxChips', 1);
     });
   });
 
@@ -250,7 +299,7 @@ describe('TimeSeriesDiagramForm', () => {
       );
 
       const categoriesSelect = screen.getByTestId('select-configuration.categories');
-      const valuesSelect = screen.getByTestId('multiselect-configuration.values');
+      const valuesSelect = screen.getByTestId('select-configuration.values');
 
       expect(categoriesSelect.querySelectorAll('option')).toHaveLength(0);
       expect(valuesSelect.querySelectorAll('option')).toHaveLength(0);
@@ -298,8 +347,15 @@ describe('TimeSeriesDiagramForm', () => {
         </TestWrapper>,
       );
 
-      expect(mockedPVSelect.mock.calls[0][0].textFieldProps?.fullWidth).toBe(true);
-      expect(mockedPVMultiSelect.mock.calls[0][0].textFieldProps?.fullWidth).toBe(true);
+      const categoriesCall = mockedPVSelect.mock.calls.find(
+        (call) => call[0].name === 'configuration.categories',
+      );
+      const valuesCall = mockedPVSelect.mock.calls.find(
+        (call) => call[0].name === 'configuration.values',
+      );
+
+      expect(categoriesCall?.[0].textFieldProps?.fullWidth).toBe(true);
+      expect(valuesCall?.[0].textFieldProps?.fullWidth).toBe(true);
     });
 
     it('applies input-style className to both fields', () => {
@@ -311,12 +367,15 @@ describe('TimeSeriesDiagramForm', () => {
         </TestWrapper>,
       );
 
-      expect(mockedPVSelect.mock.calls[0][0].textFieldProps?.InputProps?.className).toBe(
-        'input-style',
+      const categoriesCall = mockedPVSelect.mock.calls.find(
+        (call) => call[0].name === 'configuration.categories',
       );
-      expect(mockedPVMultiSelect.mock.calls[0][0].textFieldProps?.InputProps?.className).toBe(
-        'input-style',
+      const valuesCall = mockedPVSelect.mock.calls.find(
+        (call) => call[0].name === 'configuration.values',
       );
+
+      expect(categoriesCall?.[0].textFieldProps?.InputProps?.className).toBe('input-style');
+      expect(valuesCall?.[0].textFieldProps?.InputProps?.className).toBe('input-style');
     });
 
     it('sets correct field names', () => {
@@ -328,8 +387,15 @@ describe('TimeSeriesDiagramForm', () => {
         </TestWrapper>,
       );
 
-      expect(mockedPVSelect.mock.calls[0][0].name).toBe('configuration.categories');
-      expect(mockedPVMultiSelect.mock.calls[0][0].name).toBe('configuration.values');
+      const categoriesCall = mockedPVSelect.mock.calls.find(
+        (call) => call[0].name === 'configuration.categories',
+      );
+      const valuesCall = mockedPVSelect.mock.calls.find(
+        (call) => call[0].name === 'configuration.values',
+      );
+
+      expect(categoriesCall?.[0].name).toBe('configuration.categories');
+      expect(valuesCall?.[0].name).toBe('configuration.values');
     });
   });
 });

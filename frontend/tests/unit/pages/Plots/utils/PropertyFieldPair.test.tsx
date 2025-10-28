@@ -12,33 +12,22 @@ interface MockSelectProps {
   label: string;
   options: MockOption[];
   rules?: { required?: string };
+  multiple?: boolean;
+  maxChips?: number;
 }
 
-// Mock PVSelect
 jest.mock('../../../../../src/components/Forms/PVSelect', () => ({
   __esModule: true,
-  default: jest.fn(({ name, label, options, rules }: MockSelectProps) => (
+  default: jest.fn(({ name, label, options, rules, multiple, maxChips }: MockSelectProps) => (
     <div data-testid={`pv-select-${name}`}>
       <label htmlFor={`select-${name}`}>{label}</label>
-      <select data-testid={`select-${name}`} id={`select-${name}`}>
-        {options.map((option) => (
-          <option key={option.value} value={option.value}>
-            {option.label}
-          </option>
-        ))}
-      </select>
-      {rules?.required && <span data-testid={`required-${name}`}>Required</span>}
-    </div>
-  )),
-}));
-
-// Mock PVMultiSelect
-jest.mock('../../../../../src/components/Forms/PVMultiSelect', () => ({
-  __esModule: true,
-  default: jest.fn(({ name, label, options, rules }: MockSelectProps) => (
-    <div data-testid={`pv-multiselect-${name}`}>
-      <label htmlFor={`multiselect-${name}`}>{label}</label>
-      <select data-testid={`multiselect-${name}`} id={`multiselect-${name}`} multiple>
+      <select
+        data-testid={`select-${name}`}
+        id={`select-${name}`}
+        multiple={multiple}
+        data-multiple={multiple ? 'true' : 'false'}
+        data-maxchips={maxChips}
+      >
         {options.map((option) => (
           <option key={option.value} value={option.value}>
             {option.label}
@@ -53,7 +42,7 @@ jest.mock('../../../../../src/components/Forms/PVMultiSelect', () => ({
 // Mock formatString
 jest.mock('../../../../../src/utils/formatString', () => ({
   __esModule: true,
-  default: jest.fn((str: string) => str.replace(/_/g, ' ').toUpperCase()),
+  default: jest.fn((str: string) => str.replaceAll('_', ' ').toUpperCase()),
 }));
 
 interface TestFormData {
@@ -90,10 +79,10 @@ describe('PropertyFieldPair Component', () => {
     render(<TestWrapper properties={properties} />);
 
     expect(screen.getByTestId('pv-select-categories')).toBeInTheDocument();
-    expect(screen.getByTestId('pv-multiselect-values')).toBeInTheDocument();
+    expect(screen.getByTestId('pv-select-values')).toBeInTheDocument();
   });
 
-  it('should render PVSelect with correct props', () => {
+  it('should render categories field (PVSelect) with correct props', () => {
     const properties = ['building_id', 'cost', 'initial_co2'];
 
     render(<TestWrapper properties={properties} />);
@@ -104,15 +93,42 @@ describe('PropertyFieldPair Component', () => {
     expect(screen.getByTestId('required-categories')).toBeInTheDocument();
   });
 
-  it('should render PVMultiSelect with correct props', () => {
+  it('should render values field (PVSelect multiple) with correct props', () => {
     const properties = ['building_id', 'cost', 'initial_co2'];
 
     render(<TestWrapper properties={properties} />);
 
-    const multiSelectElement = screen.getByTestId('pv-multiselect-values');
+    const multiSelectElement = screen.getByTestId('pv-select-values');
     expect(multiSelectElement).toBeInTheDocument();
     expect(screen.getByText('domains.plots.fields.values')).toBeInTheDocument();
     expect(screen.getByTestId('required-values')).toBeInTheDocument();
+  });
+
+  it('should render categories field in single select mode', () => {
+    const properties = ['property1'];
+
+    render(<TestWrapper properties={properties} />);
+
+    const categoriesSelect = screen.getByTestId('select-categories');
+    expect(categoriesSelect).toHaveAttribute('data-multiple', 'false');
+  });
+
+  it('should render values field in multiple select mode', () => {
+    const properties = ['property1'];
+
+    render(<TestWrapper properties={properties} />);
+
+    const valuesSelect = screen.getByTestId('select-values');
+    expect(valuesSelect).toHaveAttribute('data-multiple', 'true');
+  });
+
+  it('should render values field with maxChips=1', () => {
+    const properties = ['property1'];
+
+    render(<TestWrapper properties={properties} />);
+
+    const valuesSelect = screen.getByTestId('select-values');
+    expect(valuesSelect).toHaveAttribute('data-maxchips', '1');
   });
 
   it('should format properties correctly as options', () => {
@@ -155,7 +171,7 @@ describe('PropertyFieldPair Component', () => {
     render(<TestWrapper properties={properties} />);
 
     expect(screen.getByTestId('pv-select-categories')).toBeInTheDocument();
-    expect(screen.getByTestId('pv-multiselect-values')).toBeInTheDocument();
+    expect(screen.getByTestId('pv-select-values')).toBeInTheDocument();
   });
 
   it('should handle properties with special characters', () => {
@@ -190,5 +206,21 @@ describe('PropertyFieldPair Component', () => {
 
     expect(screen.getByText('domains.plots.fields.categories')).toBeInTheDocument();
     expect(screen.getByText('domains.plots.fields.values')).toBeInTheDocument();
+  });
+
+  it('should pass same options to both fields', () => {
+    const properties = ['property1', 'property2'];
+
+    render(<TestWrapper properties={properties} />);
+
+    const categoriesOptions = Array.from(
+      screen.getByTestId('select-categories').querySelectorAll('option'),
+    );
+    const valuesOptions = Array.from(
+      screen.getByTestId('select-values').querySelectorAll('option'),
+    );
+
+    expect(categoriesOptions).toHaveLength(valuesOptions.length);
+    expect(categoriesOptions[0].textContent).toBe(valuesOptions[0].textContent);
   });
 });

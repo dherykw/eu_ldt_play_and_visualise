@@ -1,4 +1,3 @@
-/* eslint-disable no-restricted-syntax */
 import { Expression, Layer } from 'mapbox-gl';
 import { MapLayersPlots } from '../types/map.types';
 
@@ -20,14 +19,14 @@ export const sortLayers = (layers: MapLayersPlots[]): MapLayersPlots[] => {
   const inDegree = new Map<string, number>();
   const dependentsMap = new Map<string, string[]>();
 
-  for (const layer of layers) {
+  layers.forEach((layer) => {
     const { key } = layer.configuration;
     layerMap.set(key, layer);
     inDegree.set(key, 0);
     dependentsMap.set(key, []);
-  }
+  });
 
-  for (const layer of layers) {
+  layers.forEach((layer) => {
     const { key } = layer.configuration;
     const dependencyKey = layer.configuration.beforeKey;
 
@@ -35,7 +34,7 @@ export const sortLayers = (layers: MapLayersPlots[]): MapLayersPlots[] => {
       inDegree.set(key, (inDegree.get(key) ?? 0) + 1);
       dependentsMap.get(dependencyKey)?.push(key);
     }
-  }
+  });
 
   const queue: MapLayersPlots[] = layers.filter(
     (layer) => inDegree.get(layer.configuration.key) === 0
@@ -49,12 +48,12 @@ export const sortLayers = (layers: MapLayersPlots[]): MapLayersPlots[] => {
     const currentKey = currentLayer.configuration.key;
     const dependents = dependentsMap.get(currentKey) ?? [];
 
-    for (const dependentKey of dependents) {
+    dependents.forEach((dependentKey) => {
       inDegree.set(dependentKey, inDegree.get(dependentKey)! - 1);
       if (inDegree.get(dependentKey) === 0) {
         queue.push(layerMap.get(dependentKey)!);
       }
-    }
+    });
   }
 
   return sortedLayers;

@@ -70,6 +70,7 @@ export default function PlotPreview({
 
   return (
     <Plot
+      data-testid="plot-preview"
       data={plotData}
       layout={{
         width,

@@ -10,6 +10,10 @@ export interface ErrorType {
   message: string;
 }
 
+export interface RequestOptions extends RequestInit {
+  responseFormat?: 'json' | 'blob' | 'text';
+}
+
 export type HttpMethod = 'GET' | 'POST' | 'PUT' | 'DELETE' | 'PATCH' | 'HEAD' | 'OPTIONS';
 
 export class CustomError extends Error implements ErrorType {
@@ -29,7 +33,7 @@ export interface IApiService {
   create<T, R>(resourceName: string, data: T): Promise<R>;
   update<T, R>(resourceName: string, id: string, data: T): Promise<R>;
   delete(resourceName: string, id: string): Promise<void>;
-  request<T>(resourceName: string, method: HttpMethod, options?: RequestInit): Promise<T>;
+  request<T>(resourceName: string, method: HttpMethod, options?: RequestOptions): Promise<T>;
 
   subscribeToSse(
     resourceName: string,

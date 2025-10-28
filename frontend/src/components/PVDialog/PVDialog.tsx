@@ -12,14 +12,17 @@ import PVButton, { PVButtonProps } from '../PVButton/PVButton';
 
 export interface ButtonConfig {
   text: string;
-  onClick: () => void;
+  onClick?: () => void;
   variants: PVButtonProps['variants'];
   autoFocus?: boolean;
+  type?: 'submit' | 'button' | 'reset';
+  form?: string;
+  modifiers?: PVButtonProps['modifiers'];
 }
 
 export interface PVDialogProps {
   variants: {
-    scope?: 'cookies' | 'logout' | 'sessionExpired' | 'confirm';
+    scope?: 'cookies' | 'logout' | 'sessionExpired' | 'confirm' | 'export';
   };
 }
 
@@ -48,7 +51,7 @@ function PVDialog({ open, title, content, buttons, dialogIcon, variants }: Props
         {title}
       </DialogTitle>
       <DialogContent>
-        <DialogContentText>{content}</DialogContentText>
+        <DialogContentText component="div">{content}</DialogContentText>
       </DialogContent>
       <DialogActions>
         {allButtons.map((button) => (
@@ -57,6 +60,9 @@ function PVDialog({ open, title, content, buttons, dialogIcon, variants }: Props
             onClick={button.onClick}
             data-testid="no-records-action"
             variants={button.variants}
+            type={button.type}
+            form={button.form}
+            modifiers={button.modifiers}
           >
             {button.text}
           </PVButton>

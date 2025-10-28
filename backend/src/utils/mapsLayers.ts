@@ -1,0 +1,270 @@
+import { Expression, Layer } from 'mapbox-gl';
+import { MapLayersPlots } from '../types/map.types';
+
+export type MappedLayerData = {
+  layer: Layer;
+  beforeId?: string;
+};
+
+export const LAYER_TYPES = ['fill', 'line', 'circle', 'symbol'];
+export const LAYER_TYPES_WITH_TEXT_FIELD = ['symbol'];
+
+const DEFAULT_OPACITY = 1;
+const DEFAULT_COLOR = '#000000';
+const DEFAULT_LINE_WIDTH = 1;
+const DEFAULT_CIRCLE_RADIUS = 5;
+
+export const sortLayers = (layers: MapLayersPlots[]): MapLayersPlots[] => {
+  const layerMap = new Map<string, MapLayersPlots>();
+  const inDegree = new Map<string, number>();
+  const dependentsMap = new Map<string, string[]>();
+
+  layers.forEach((layer) => {
+    const { key } = layer.configuration;
+    layerMap.set(key, layer);
+    inDegree.set(key, 0);
+    dependentsMap.set(key, []);
+  });
+
+  layers.forEach((layer) => {
+    const { key } = layer.configuration;
+    const dependencyKey = layer.configuration.beforeKey;
+
+    if (dependencyKey) {
+      inDegree.set(key, (inDegree.get(key) ?? 0) + 1);
+      dependentsMap.get(dependencyKey)?.push(key);
+    }
+  });
+
+  const queue: MapLayersPlots[] = layers.filter(
+    (layer) => inDegree.get(layer.configuration.key) === 0
+  );
+
+  const sortedLayers: MapLayersPlots[] = [];
+  while (queue.length > 0) {
+    const currentLayer = queue.shift()!;
+    sortedLayers.push(currentLayer);
+
+    const currentKey = currentLayer.configuration.key;
+    const dependents = dependentsMap.get(currentKey) ?? [];
+
+    dependents.forEach((dependentKey) => {
+      inDegree.set(dependentKey, inDegree.get(dependentKey)! - 1);
+      if (inDegree.get(dependentKey) === 0) {
+        queue.push(layerMap.get(dependentKey)!);
+      }
+    });
+  }
+
+  return sortedLayers;
+};
+
+const getColor = (hexColor: string | undefined | null): string => {
+  const defaultResult = hexColor ?? DEFAULT_COLOR;
+
+  if (!hexColor || !hexColor.startsWith('#') || hexColor.length !== 9) {
+    return defaultResult;
+  }
+
+  const colorPart = hexColor.substring(0, 7);
+
+  return colorPart;
+};
+
+const getOpacity = (value: string | undefined): number => {
+  if (value === undefined) {
+    return DEFAULT_OPACITY;
+  }
+  const parsed = Number.parseFloat(value) / 100;
+  if (!Number.isNaN(parsed)) {
+    return Math.max(0, Math.min(DEFAULT_OPACITY, parsed));
+  }
+  return DEFAULT_OPACITY;
+};
+
+const getLayerVisibility = (
+  visibility: string | undefined
+): 'visible' | 'none' => {
+  const isVisible = visibility === 'true';
+  return isVisible ? 'visible' : 'none';
+};
+
+const getBeforeId = (value: string | undefined | null): string | undefined => {
+  if (value === null || value === undefined || value === '') {
+    return undefined;
+  }
+  return value;
+};
+
+export const mapFillLayerProps = (
+  layer: MapLayersPlots
+): { layer: Layer; beforeId?: string } => {
+  const { configuration } = layer;
+  const result = {
+    layer: {
+      id: layer.configuration.key,
+      type: 'fill',
+      source: layer.id,
+      paint: {
+        'fill-color': getColor(configuration.color),
+        'fill-opacity': getOpacity(configuration.opacity),
+      },
+      layout: {
+        visibility: getLayerVisibility(String(configuration.visibility)),
+      },
+    },
+    beforeId: getBeforeId(layer.configuration.beforeKey),
+  };
+  return result;
+};
+
+export const mapLineLayerProps = (layer: MapLayersPlots): MappedLayerData => {
+  const { configuration } = layer;
+  const result = {
+    layer: {
+      id: layer.configuration.key,
+      type: 'line',
+      source: layer.id,
+      paint: {
+        'line-color': getColor(configuration.color),
+        'line-width': Number.isNaN(Number.parseFloat(configuration.width))
+          ? DEFAULT_LINE_WIDTH
+          : Number.parseFloat(configuration.width),
+        'line-opacity': getOpacity(configuration.opacity),
+      },
+      layout: {
+        visibility: getLayerVisibility(String(configuration.visibility)),
+        'line-cap':
+          (configuration.lineCap as 'butt' | 'round' | 'square') || 'butt',
+        'line-join':
+          (configuration.lineJoin as 'bevel' | 'round' | 'miter') || 'miter',
+      },
+    },
+    beforeId: getBeforeId(layer.configuration.beforeKey),
+  };
+  return result;
+};
+
+export const mapSymbolLayerProps = (layer: MapLayersPlots): MappedLayerData => {
+  const { configuration } = layer;
+  const result = {
+    layer: {
+      id: layer.configuration.key,
+      type: 'symbol',
+      source: layer.id,
+      paint: {
+        'text-opacity': getOpacity(configuration.opacity),
+        'text-halo-color': '#FFFFFF',
+        'text-halo-width': 1,
+        ...(getColor(configuration.color) && {
+          'text-color': getColor(configuration.color),
+        }),
+      },
+      layout: {
+        visibility: getLayerVisibility(String(configuration.visibility)),
+        'text-size': 12,
+        ...(configuration.mapFonts && {
+          'text-font': [configuration.mapFonts],
+        }),
+        'text-allow-overlap': false,
+        'text-anchor': 'bottom',
+        'text-offset': [0, -0.3],
+        ...(configuration.propField && {
+          'text-field': ['get', configuration.propField],
+        }),
+      },
+    },
+    beforeId: getBeforeId(layer.configuration.beforeKey),
+  };
+  return result;
+};
+
+export const mapCircleLayerProps = (layer: MapLayersPlots): MappedLayerData => {
+  const { configuration } = layer;
+  const circleRadiusExpression: Expression = [
+    'interpolate',
+    ['linear'],
+    ['zoom'],
+    0,
+    1,
+    3,
+    Number.isNaN(Number.parseFloat(configuration.radius))
+      ? DEFAULT_CIRCLE_RADIUS
+      : Number.parseFloat(configuration.radius),
+  ];
+  const result = {
+    layer: {
+      id: layer.configuration.key,
+      type: 'circle',
+      source: layer.id,
+      paint: {
+        'circle-color': getColor(configuration.color),
+        'circle-radius': circleRadiusExpression,
+        'circle-opacity': getOpacity(configuration.opacity),
+      },
+      layout: {
+        visibility: getLayerVisibility(String(configuration.visibility)),
+      },
+    },
+    beforeId: getBeforeId(layer.configuration.beforeKey),
+  };
+  return result;
+};
+
+export const mapRasterLayerProps = (layer: MapLayersPlots): MappedLayerData => {
+  const { configuration } = layer;
+  const result = {
+    layer: {
+      id: layer.configuration.key,
+      type: 'raster',
+      source: layer.id,
+      paint: {
+        'raster-opacity': getOpacity(configuration.opacity),
+      },
+      layout: {
+        visibility: getLayerVisibility(String(configuration.visibility)),
+      },
+    },
+    beforeId: getBeforeId(layer.configuration.beforeKey),
+  };
+  return result;
+};
+
+const layerMappers: {
+  [key: string]: (layer: MapLayersPlots) => MappedLayerData;
+} = {
+  fill: mapFillLayerProps,
+  line: mapLineLayerProps,
+  symbol: mapSymbolLayerProps,
+  circle: mapCircleLayerProps,
+  raster: mapRasterLayerProps,
+};
+
+export const mapLayerConfigToLayerProps = (
+  layer: MapLayersPlots
+): MappedLayerData => {
+  const layersWithoutSource = ['background', 'custom'];
+  const { configuration, id } = layer;
+
+  if (layersWithoutSource.includes(configuration.type)) {
+    return {
+      layer: {
+        id: configuration.key,
+        type: configuration.type,
+      } as Layer,
+    };
+  }
+
+  const mapper = layerMappers[configuration.type];
+  if (mapper) {
+    return mapper(layer);
+  }
+
+  return {
+    layer: {
+      id: configuration.key,
+      type: configuration.type,
+      source: id,
+    } as Layer,
+  };
+};

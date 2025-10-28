@@ -1,3 +1,4 @@
+/* eslint-disable prettier/prettier */
 import { Button, ButtonProps } from '@mui/material';
 import { useTheme } from '@mui/material/styles';
 import getComponentStyles from '../../theme/getComponentStyles';
@@ -5,7 +6,7 @@ import getComponentStyles from '../../theme/getComponentStyles';
 export interface PVButtonProps {
   variants: {
     type?: 'primary' | 'secondary' | 'tertiary';
-    scope?: // eslint-disable-next-line prettier/prettier
+    scope?:
     | 'tools'
     | 'crud'
     | 'openMap'
@@ -14,7 +15,8 @@ export interface PVButtonProps {
     | 'error'
     | 'dialog'
     | 'filter'
-    | 'add';
+    | 'add'
+    | 'export';
   };
   modifiers?: {
     disabled?: boolean;
@@ -29,6 +31,8 @@ interface PVButtonComponentProps {
   readonly onClick?: ButtonProps['onClick'];
   readonly ['data-testid']?: string;
   readonly ['aria-label']?: string;
+  readonly type?: ButtonProps['type'];
+  readonly form?: string;
 }
 
 const variantsMapper = (variants: PVButtonProps['variants']) => {
@@ -43,6 +47,9 @@ const variantsMapper = (variants: PVButtonProps['variants']) => {
     'primary-dialog': 'contained',
     'secondary-dialog': 'outlined',
     'primary-add': 'text',
+    'primary-export': 'contained',
+    'secondary-export': 'outlined',
+    'tertiary-export': 'text',
   };
 
   const combinationKey = `${variants.type}-${variants.scope}`;
@@ -60,6 +67,8 @@ function PVButton({
   onClick,
   'data-testid': dataTestId,
   'aria-label': ariaLabel,
+  type,
+  form,
 }: PVButtonComponentProps) {
   const theme = useTheme();
 
@@ -77,6 +86,8 @@ function PVButton({
       disabled={modifiers?.disabled}
       data-testid={dataTestId}
       aria-label={ariaLabel}
+      type={type}
+      form={form}
     >
       {children}
     </Button>
@@ -88,6 +99,8 @@ PVButton.defaultProps = {
   onClick: undefined,
   'data-testid': undefined,
   'aria-label': undefined,
+  type: undefined,
+  form: undefined,
 };
 
 export default PVButton;

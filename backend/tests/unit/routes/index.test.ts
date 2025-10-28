@@ -14,6 +14,24 @@ import { toolsRoutes } from '../../../src/routes/tools.routes.js';
 import { mapRoutes } from '../../../src/routes/map.routes.js';
 import { notificationsRoutes } from '../../../src/routes/notifications.routes.js';
 
+vi.mock('@maplibre/maplibre-gl-native', () => {
+  const mockMapInstance = {
+    load: vi.fn((style, callback) => callback(null)),
+    addSource: vi.fn(),
+    addLayer: vi.fn(),
+    render: vi.fn((options, callback) =>
+      callback(null, Buffer.from('mocked-pixel-data'))
+    ),
+    release: vi.fn(),
+  };
+  return {
+    default: {
+      Map: vi.fn(() => mockMapInstance),
+    },
+    Map: vi.fn(() => mockMapInstance),
+  };
+});
+
 describe('registerRoutes', () => {
   let mockServer: FastifyInstance;
   const mockRegister = vi.fn();

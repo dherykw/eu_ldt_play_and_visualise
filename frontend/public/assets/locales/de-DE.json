@@ -286,6 +286,21 @@
         "title": "Elementdetails",
         "key": "Eigenschaft",
         "value": "Wert"
+      },
+      "export": {
+        "image": "Als Bild",
+        "data": "Als Datendatei",
+        "titleMap": "Karte exportieren",
+        "name": "Exportieren",
+        "format": "Format",
+        "ratio": "Verhältnis",
+        "resolution": "Maßstab",
+        "height": "Höhe",
+        "width": "Breite",
+        "mapLegend": "Legende zur Karte",
+        "legend": "Legende zur Karte hinzufügen",
+        "inputText": "Eingabetext",
+        "exporting": "Exportieren..."
       }
     },
     "cookies": {

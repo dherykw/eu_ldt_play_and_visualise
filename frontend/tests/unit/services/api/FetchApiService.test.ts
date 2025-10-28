@@ -72,12 +72,13 @@ describe('FetchApiService', () => {
           method,
           credentials: 'include',
           body: options.body,
-          headers: {
-            'Content-Type': 'application/json',
-            'X-Custom-Header': 'test',
-          },
+          headers: expect.any(Headers),
         }),
       );
+      const fetchCall = (global.fetch as jest.Mock).mock.calls[0];
+      const passedHeaders = fetchCall[1].headers as Headers;
+      expect(passedHeaders.get('X-Custom-Header')).toBe('test');
+      expect(passedHeaders.has('Content-Type')).toBe(true);
       expect(result).toEqual(mockData);
     });
 
@@ -97,9 +98,6 @@ describe('FetchApiService', () => {
         expect.objectContaining({
           method,
           credentials: 'include',
-          headers: {
-            'Content-Type': 'application/json',
-          },
         }),
       );
       expect(result).toEqual(mockData);
@@ -121,9 +119,6 @@ describe('FetchApiService', () => {
         expect.objectContaining({
           method,
           credentials: 'include',
-          headers: {
-            'Content-Type': 'application/json',
-          },
         }),
       );
       expect(result).toEqual(mockData);
@@ -150,11 +145,12 @@ describe('FetchApiService', () => {
           method,
           credentials: 'include',
           body: options.body,
-          headers: {
-            'Content-Type': 'application/json',
-          },
+          headers: expect.any(Headers),
         }),
       );
+      const fetchCall = (global.fetch as jest.Mock).mock.calls[0];
+      const passedHeaders = fetchCall[1].headers as Headers;
+      expect(passedHeaders.has('Content-Type')).toBe(true);
       expect(result).toEqual(mockData);
     });
 
@@ -179,12 +175,13 @@ describe('FetchApiService', () => {
           method,
           credentials: 'include',
           body: undefined,
-          headers: {
-            'Content-Type': 'application/json',
-            'X-Custom-Header': 'test',
-          },
+          headers: expect.any(Headers),
         }),
       );
+      const fetchCall = (global.fetch as jest.Mock).mock.calls[0];
+      const passedHeaders = fetchCall[1].headers as Headers;
+      expect(passedHeaders.get('X-Custom-Header')).toBe('test');
+      expect(passedHeaders.has('Content-Type')).toBe(false);
       expect(result).toEqual(mockData);
     });
 
@@ -204,9 +201,6 @@ describe('FetchApiService', () => {
         expect.objectContaining({
           method,
           credentials: 'include',
-          headers: {
-            'Content-Type': 'application/json',
-          },
         }),
       );
       expect(result).toEqual(mockData);
@@ -232,9 +226,6 @@ describe('FetchApiService', () => {
           method,
           credentials: 'include',
           body: options.body,
-          headers: {
-            'Content-Type': 'application/json',
-          },
         }),
       );
       expect(result).toEqual(mockData);
@@ -256,9 +247,6 @@ describe('FetchApiService', () => {
         expect.objectContaining({
           method,
           credentials: 'include',
-          headers: {
-            'Content-Type': 'application/json',
-          },
         }),
       );
       expect(result).toEqual(mockData);

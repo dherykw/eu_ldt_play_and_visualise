@@ -40,6 +40,7 @@ interface Props<TF extends FieldValues, TN extends Path<TF> = Path<TF>> {
   readonly defVal?: PathValue<TF, TN>;
   readonly muiProps?: ExplicitMuiProps;
   readonly onChange?: (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => void;
+  readonly placeholder?: string;
 }
 
 function PVTextField<TF extends FieldValues, TN extends Path<TF> = Path<TF>>({
@@ -51,6 +52,7 @@ function PVTextField<TF extends FieldValues, TN extends Path<TF> = Path<TF>>({
   defVal,
   muiProps,
   onChange,
+  placeholder,
 }: Props<TF, TN>): React.ReactElement {
   const { variant, size, color, disabled, multiline, rows, InputProps, sx } = muiProps ?? {};
 
@@ -88,7 +90,7 @@ function PVTextField<TF extends FieldValues, TN extends Path<TF> = Path<TF>>({
           disabled={disabled}
           multiline={multiline}
           rows={rows}
-          placeholder={label}
+          placeholder={placeholder ?? label}
           sx={defaultSx}
           slotProps={{
             input: InputProps,
@@ -108,6 +110,7 @@ PVTextField.defaultProps = {
   defVal: undefined,
   muiProps: {},
   onChange: undefined,
+  placeholder: undefined,
 };
 
 export default PVTextField;

@@ -44,7 +44,7 @@ const appIconSx = { minWidth: 'auto', marginRight: '8px', display: 'flex', align
 
 function ApplicationLink({ app }: { readonly app: Tool }) {
   const theme = useTheme();
-  const isPlayVisualise = app.name.replace(/&amp;/g, '&') === 'Play & Visualise';
+  const isPlayVisualise = app.name.replaceAll('&amp;', '&') === 'Play & Visualise';
   return (
     <ListItemButton
       key={app.name}
@@ -69,7 +69,7 @@ function ApplicationLink({ app }: { readonly app: Tool }) {
         primary={
           isPlayVisualise ? (
             <Typography sx={{ ...theme.typography.buttonBold, color: theme.palette.primary.main }}>
-              {app.name.replace(/&amp;/g, '&')}
+              {app.name.replaceAll('&amp;', '&')}
             </Typography>
           ) : (
             <Typography
@@ -82,7 +82,7 @@ function ApplicationLink({ app }: { readonly app: Tool }) {
                 },
               }}
             >
-              {app.name.replace(/&amp;/g, '&')}
+              {app.name.replaceAll('&amp;', '&')}
             </Typography>
           )
         }
@@ -146,7 +146,7 @@ function ToolsMenu({ toolsData, anchorEl, handleClose }: ToolsMenuProps) {
           const groupTitleProps = { variant: 'body1' as const, sx: groupTitleSx };
           const isLastGroup = index === sortedGroups.length - 1;
 
-          const collapseId = `group-collapse-${group.name.replace(/\s+/g, '-')}`;
+          const collapseId = `group-collapse-${group.name.replaceAll(/\s+/g, '-')}`;
 
           return (
             <React.Fragment key={group.name}>

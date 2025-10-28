@@ -1,4 +1,4 @@
-import { createHash, randomBytes } from 'crypto';
+import { createHash, randomBytes } from 'node:crypto';
 import { AuthTokens } from '../interfaces/auth-provider.interface.js';
 import { BaseAuthProvider } from './auth-base.provider.js';
 

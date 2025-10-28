@@ -102,9 +102,5 @@ export class Municipality extends BaseModel<
       foreignKey: 'municipality_id',
       sourceKey: 'id',
     });
-    Municipality.hasMany(models.DatalayerScope, {
-      foreignKey: 'municipality_id',
-      sourceKey: 'id',
-    });
   }
 }

@@ -78,7 +78,7 @@ const Breadcrumb = function Breadcrumb({ onToggleSidebar, isSideBarOpen }: Bread
         {/* Map through the breadcrumbs from context */}
         {breadcrumbs.map((crumb) => {
           // Render a Link for all but the last crumb
-          if (crumb.path !== '/' && crumb !== breadcrumbs[breadcrumbs.length - 1]) {
+          if (crumb.path !== '/' && crumb !== breadcrumbs.at(-1)) {
             return (
               <Link underline="hover" color="inherit" href={crumb.path} key={crumb.path}>
                 <Typography key={crumb.path} sx={{ color: '#21272A' }} variant="body2">

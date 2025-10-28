@@ -1,4 +1,4 @@
-import os from 'os';
+import os from 'node:os';
 import checkDiskSpace from 'check-disk-space';
 import { HealthCheck } from '../types/health-check.model.js';
 import { HealthStatus } from '../types/health-status.enum.js';
@@ -66,8 +66,8 @@ export function memoryLoadCheck(): HealthCheck {
 }
 
 export function evaluateStatus(checks: HealthCheck[]) {
-  const statuses = checks.map((c) => c.status);
-  if (statuses.includes(HealthStatus.UNHEALTHY)) return HealthStatus.UNHEALTHY;
-  if (statuses.includes(HealthStatus.DEGRADED)) return HealthStatus.DEGRADED;
+  const statuses = new Set(checks.map((c) => c.status));
+  if (statuses.has(HealthStatus.UNHEALTHY)) return HealthStatus.UNHEALTHY;
+  if (statuses.has(HealthStatus.DEGRADED)) return HealthStatus.DEGRADED;
   return HealthStatus.HEALTHY;
 }

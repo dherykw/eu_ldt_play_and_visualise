@@ -1,5 +1,4 @@
 import { RouteGenericInterface } from 'fastify';
-import { DataLayerScope } from './dataLayerScope.type';
 
 export enum DataLayerType {
   BASE = 'BASE',
@@ -21,7 +20,6 @@ export interface DataLayerConfiguration {
 export interface DataLayerBody {
   name: string;
   dataSource: string;
-  scope: DataLayerScope;
   type: DataLayerType;
   configuration: DataLayerConfiguration;
 }

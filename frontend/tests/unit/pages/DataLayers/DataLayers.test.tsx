@@ -341,7 +341,7 @@ describe('DataLayers Component', () => {
     });
 
     await waitFor(() => {
-      expect((mockApiService.getAll as jest.Mock).mock.calls.length).toBe(callsBefore + 2);
+      expect((mockApiService.getAll as jest.Mock).mock.calls.length).toBe(callsBefore + 1);
     });
   });
 

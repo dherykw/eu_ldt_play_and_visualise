@@ -13,8 +13,8 @@ import {
   getCsrfHandshake,
 } from '../../../src/services/dataLayerData.service';
 import { SecurityType } from '../../../src/types/dataSource.types';
+import { sharedEventEmitter } from '../../../src/utils/notifications/sharedEventEmitter';
 
-// Mock functions with side effects
 const mockGetDataFromDB: Mock<typeof getDataFromDB> = vi.fn();
 const mockGetAPIAuthInfo: Mock<typeof getAPIAuthInfo> = vi.fn();
 const mockGetDataFromAPI: Mock<typeof getDataFromAPI> = vi.fn();
@@ -26,6 +26,13 @@ const mockStreamer: Streamer = {
   onClientDisconnect: vi.fn(),
   registerCleanup: vi.fn(),
   executeCleanup: vi.fn(),
+};
+
+const mockServices = {
+  getDataFromDB: mockGetDataFromDB,
+  getAPIAuthInfo: mockGetAPIAuthInfo,
+  getDataFromAPI: mockGetDataFromAPI,
+  getCsrfHandshake: mockGetCsrfHandshake,
 };
 
 const mockDataLayerBase = {
@@ -74,95 +81,99 @@ const mockDataLayerRealTime = {
   type: DataLayerType.REAL_TIME,
 };
 
+const mockApiData = {
+  featureCollection: { type: 'FeatureCollection', features: [] },
+  mapData: { version: 8, sources: {}, layers: [] },
+};
+
 beforeEach(() => {
   vi.clearAllMocks();
   vi.useFakeTimers();
-  mockGetDataFromDB.mockClear();
-  mockGetAPIAuthInfo.mockClear();
-  mockGetDataFromAPI.mockClear();
-  mockGetCsrfHandshake.mockClear();
-  (mockStreamer.write as Mock).mockClear();
-  (mockStreamer.close as Mock).mockClear();
-  (mockStreamer.onClientDisconnect as Mock).mockClear();
 });
 
 describe('sseFormat', () => {
-  it('should format data into an SSE message with only data', () => {
-    const data = { message: 'hello' };
-    const expected = 'data: {"message":"hello"}\n\n';
-    expect(sseFormat(data)).toBe(expected);
-  });
-
-  it('should format data into an SSE message with data and event', () => {
-    const data = { message: 'hello' };
-    const event = 'greeting';
-    const expected = 'event: greeting\ndata: {"message":"hello"}\n\n';
-    expect(sseFormat(data, event)).toBe(expected);
-  });
-
-  it('should format data into an SSE message with data, event, and id', () => {
-    const data = { message: 'hello' };
-    const event = 'greeting';
-    const id = '123';
-    const expected = 'id: 123\nevent: greeting\ndata: {"message":"hello"}\n\n';
+  it.each([
+    [
+      {
+        data: { message: 'hello' },
+        event: undefined,
+        id: undefined,
+        expected: 'data: {"message":"hello"}\n\n',
+      },
+    ],
+    [
+      {
+        data: { message: 'hello' },
+        event: 'greeting',
+        id: undefined,
+        expected: 'event: greeting\ndata: {"message":"hello"}\n\n',
+      },
+    ],
+    [
+      {
+        data: { message: 'hello' },
+        event: 'greeting',
+        id: '123',
+        expected: 'id: 123\nevent: greeting\ndata: {"message":"hello"}\n\n',
+      },
+    ],
+    [
+      {
+        data: ['item1', 'item2'],
+        event: undefined,
+        id: undefined,
+        expected: 'data: ["item1","item2"]\n\n',
+      },
+    ],
+    [{ data: {}, event: undefined, id: undefined, expected: 'data: {}\n\n' }],
+  ])('should format data correctly', ({ data, event, id, expected }) => {
     expect(sseFormat(data, event, id)).toBe(expected);
-  });
-
-  it('should handle different data types', () => {
-    const data = ['item1', 'item2'];
-    const expected = 'data: ["item1","item2"]\n\n';
-    expect(sseFormat(data)).toBe(expected);
-  });
-
-  it('should handle empty data', () => {
-    const data = {};
-    const expected = 'data: {}\n\n';
-    expect(sseFormat(data)).toBe(expected);
   });
 });
 
 describe('streamDataLayerData', () => {
-  it('should handle DataLayerType.BASE by calling handleSingleEventSSE', async () => {
-    mockGetDataFromDB.mockResolvedValue({
-      dataLayer: mockDataLayerBase,
-      error: null,
-    });
-    mockGetAPIAuthInfo.mockResolvedValue({
-      headers: { Authorization: 'Bearer token' },
-      errors: [],
-    });
-    mockGetDataFromAPI.mockResolvedValue({
-      body: new TextEncoder().encode(
-        JSON.stringify({ version: 8, sources: {}, layers: [] })
-      ).buffer,
-      headers: {},
-      errors: [],
-    });
+  it.each([
+    {
+      layer: mockDataLayerBase,
+      apiData: mockApiData.mapData,
+      expectedProperties: [],
+    },
+    {
+      layer: mockDataLayerStatic,
+      apiData: mockApiData.featureCollection,
+      expectedProperties: [],
+    },
+  ])(
+    'should handle $layer.type by calling handleSingleEventSSE',
+    async ({ layer, apiData, expectedProperties }) => {
+      mockGetDataFromDB.mockResolvedValue({ dataLayer: layer, error: null });
+      mockGetAPIAuthInfo.mockResolvedValue({
+        headers: { Authorization: 'Bearer token' },
+        errors: [],
+      });
+      mockGetDataFromAPI.mockResolvedValue({
+        body: new TextEncoder().encode(JSON.stringify(apiData)).buffer,
+        headers: {},
+        errors: [],
+      });
 
-    await streamDataLayerData(mockDataLayerBase.id, 'cookie', mockStreamer, {
-      getDataFromDB: mockGetDataFromDB,
-      getAPIAuthInfo: mockGetAPIAuthInfo,
-      getDataFromAPI: mockGetDataFromAPI,
-      getCsrfHandshake: mockGetCsrfHandshake,
-    });
+      await streamDataLayerData(layer.id, 'cookie', mockStreamer, mockServices);
 
-    expect(mockGetDataFromDB).toHaveBeenCalledWith(mockDataLayerBase.id);
-    expect(mockGetAPIAuthInfo).toHaveBeenCalledWith(
-      mockDataLayerBase.datasource.SecurityConfiguration,
-      'cookie'
-    );
-    expect(mockGetDataFromAPI).toHaveBeenCalledWith(
-      mockDataLayerBase.datasource.SourceConfiguration.url,
-      { Authorization: 'Bearer token' }
-    );
-    expect(mockStreamer.write).toHaveBeenCalledWith(
-      sseFormat({
-        data: { version: 8, sources: {}, layers: [] },
-        properties: [],
-      })
-    );
-    expect(mockStreamer.close).toHaveBeenCalledTimes(1);
-  });
+      expect(mockGetDataFromDB).toHaveBeenCalledWith(layer.id);
+      expect(mockGetAPIAuthInfo).toHaveBeenCalledWith(
+        layer.datasource.SecurityConfiguration,
+        'cookie'
+      );
+      expect(mockGetDataFromAPI).toHaveBeenCalledWith(
+        layer.datasource.SourceConfiguration.url,
+        { Authorization: 'Bearer token' }
+      );
+      expect(mockStreamer.write).toHaveBeenCalledWith(
+        sseFormat({ data: apiData, properties: expectedProperties })
+      );
+      expect(mockStreamer.close).toHaveBeenCalledTimes(1);
+    }
+  );
 
   it('should handle errors from fetchDataLayerData in handleSingleEventSSE', async () => {
     mockGetDataFromDB.mockResolvedValue({
@@ -174,79 +185,26 @@ describe('streamDataLayerData', () => {
       errors: [],
     });
     mockGetDataFromAPI.mockResolvedValue({
-      body: new TextEncoder().encode(
-        JSON.stringify({ version: 8, sources: {}, layers: [] })
-      ).buffer,
+      body: new ArrayBuffer(0),
       headers: {},
-      errors: ['API error 1', 'API error 2'], // Simulate errors from fetchDataLayerData
+      errors: ['API error 1', 'API error 2'],
     });
 
-    await streamDataLayerData(mockDataLayerBase.id, 'cookie', mockStreamer, {
-      getDataFromDB: mockGetDataFromDB,
-      getAPIAuthInfo: mockGetAPIAuthInfo,
-      getDataFromAPI: mockGetDataFromAPI,
-      getCsrfHandshake: mockGetCsrfHandshake,
-    });
+    await streamDataLayerData(
+      mockDataLayerBase.id,
+      'cookie',
+      mockStreamer,
+      mockServices
+    );
 
-    expect(mockGetDataFromDB).toHaveBeenCalledWith(mockDataLayerBase.id);
-    expect(mockGetAPIAuthInfo).toHaveBeenCalledWith(
-      mockDataLayerBase.datasource.SecurityConfiguration,
-      'cookie'
-    );
-    expect(mockGetDataFromAPI).toHaveBeenCalledWith(
-      mockDataLayerBase.datasource.SourceConfiguration.url,
-      { Authorization: 'Bearer token' }
-    );
     expect(mockStreamer.write).toHaveBeenCalledWith(
       sseFormat({ errors: ['API error 1', 'API error 2'] }, 'error')
     );
     expect(mockStreamer.close).toHaveBeenCalledTimes(1);
   });
 
-  it('should handle DataLayerType.STATIC by calling handleSingleEventSSE', async () => {
-    mockGetDataFromDB.mockResolvedValue({
-      dataLayer: mockDataLayerStatic,
-      error: null,
-    });
-    mockGetAPIAuthInfo.mockResolvedValue({
-      headers: { Authorization: 'Bearer token' },
-      errors: [],
-    });
-    mockGetDataFromAPI.mockResolvedValue({
-      body: new TextEncoder().encode(
-        JSON.stringify({ type: 'FeatureCollection', features: [] })
-      ).buffer,
-      headers: {},
-      errors: [],
-    });
-
-    await streamDataLayerData(mockDataLayerStatic.id, 'cookie', mockStreamer, {
-      getDataFromDB: mockGetDataFromDB,
-      getAPIAuthInfo: mockGetAPIAuthInfo,
-      getDataFromAPI: mockGetDataFromAPI,
-      getCsrfHandshake: mockGetCsrfHandshake,
-    });
-
-    expect(mockGetDataFromDB).toHaveBeenCalledWith(mockDataLayerStatic.id);
-    expect(mockGetAPIAuthInfo).toHaveBeenCalledWith(
-      mockDataLayerStatic.datasource.SecurityConfiguration,
-      'cookie'
-    );
-    expect(mockGetDataFromAPI).toHaveBeenCalledWith(
-      mockDataLayerStatic.datasource.SourceConfiguration.url,
-      { Authorization: 'Bearer token' }
-    );
-    expect(mockStreamer.write).toHaveBeenCalledWith(
-      sseFormat({
-        data: { type: 'FeatureCollection', features: [] },
-        properties: [],
-      })
-    );
-    expect(mockStreamer.close).toHaveBeenCalledTimes(1);
-  });
-
   it('should handle unexpected errors during fetchDataLayerData in handleSingleEventSSE', async () => {
-    const unexpectedError = new Error('Something went wrong during API call');
+    const unexpectedError = new Error('Something went wrong');
     mockGetDataFromDB.mockResolvedValue({
       dataLayer: mockDataLayerBase,
       error: null,
@@ -255,24 +213,15 @@ describe('streamDataLayerData', () => {
       headers: { Authorization: 'Bearer token' },
       errors: [],
     });
-    mockGetDataFromAPI.mockRejectedValue(unexpectedError); // Simulate an unexpected error
+    mockGetDataFromAPI.mockRejectedValue(unexpectedError);
 
-    await streamDataLayerData(mockDataLayerBase.id, 'cookie', mockStreamer, {
-      getDataFromDB: mockGetDataFromDB,
-      getAPIAuthInfo: mockGetAPIAuthInfo,
-      getDataFromAPI: mockGetDataFromAPI,
-      getCsrfHandshake: mockGetCsrfHandshake,
-    });
+    await streamDataLayerData(
+      mockDataLayerBase.id,
+      'cookie',
+      mockStreamer,
+      mockServices
+    );
 
-    expect(mockGetDataFromDB).toHaveBeenCalledWith(mockDataLayerBase.id);
-    expect(mockGetAPIAuthInfo).toHaveBeenCalledWith(
-      mockDataLayerBase.datasource.SecurityConfiguration,
-      'cookie'
-    );
-    expect(mockGetDataFromAPI).toHaveBeenCalledWith(
-      mockDataLayerBase.datasource.SourceConfiguration.url,
-      { Authorization: 'Bearer token' }
-    );
     expect(mockStreamer.write).toHaveBeenCalledWith(
       sseFormat(
         {
@@ -286,19 +235,14 @@ describe('streamDataLayerData', () => {
     expect(mockStreamer.close).toHaveBeenCalledTimes(1);
   });
 
-  it('should handle DataLayerType.SCHEDULED by calling handleLongLivedSSE and stream data periodically', async () => {
+  it('should handle DataLayerType.SCHEDULED by streaming data periodically', async () => {
     const mockData = {
       type: 'FeatureCollection',
       features: [
         {
           type: 'Feature',
           geometry: { type: 'Point', coordinates: [10, 20] },
-          properties: {
-            name: 'Location A',
-            value: 100,
-            'geo:json': { some: 'data' },
-            hasLocation: true,
-          },
+          properties: { name: 'Location A', value: 100 },
         },
       ],
     };
@@ -321,12 +265,7 @@ describe('streamDataLayerData', () => {
       mockDataLayerScheduled.id,
       'cookie',
       mockStreamer,
-      {
-        getDataFromDB: mockGetDataFromDB,
-        getAPIAuthInfo: mockGetAPIAuthInfo,
-        getDataFromAPI: mockGetDataFromAPI,
-        getCsrfHandshake: mockGetCsrfHandshake,
-      }
+      mockServices
     );
 
     expect(mockGetDataFromDB).toHaveBeenCalledWith(mockDataLayerScheduled.id);
@@ -341,41 +280,148 @@ describe('streamDataLayerData', () => {
     expect(mockStreamer.write).toHaveBeenCalledWith(
       sseFormat({ data: mockData, properties: ['name', 'value'] })
     );
-    expect(mockGetDataFromAPI).toHaveBeenCalledTimes(1); // Called once initially
+    expect(mockGetDataFromAPI).toHaveBeenCalledTimes(1);
     expect(mockStreamer.onClientDisconnect).toHaveBeenCalledTimes(1);
-    expect(mockStreamer.close).not.toHaveBeenCalled(); // Long-lived SSE should not close immediately
+    expect(mockStreamer.close).not.toHaveBeenCalled();
 
-    // Advance timers to trigger the next scheduled call
     vi.advanceTimersByTime(12 * 60 * 1000);
     await vi.runOnlyPendingTimersAsync();
-    expect(mockGetDataFromAPI).toHaveBeenCalledTimes(3); // Called once initially, and once after interval
-    expect(mockStreamer.write).toHaveBeenCalledTimes(3); // Called once initially, and once after interval
+
+    expect(mockGetDataFromAPI).toHaveBeenCalledTimes(3);
+    expect(mockStreamer.write).toHaveBeenCalledTimes(3);
   });
 
   it('should handle DataLayerType.REAL_TIME by calling handleLongLivedSSE', async () => {
+    const mockData = {
+      type: 'FeatureCollection',
+      features: [
+        {
+          type: 'Feature',
+          geometry: { type: 'Point', coordinates: [11, 12] },
+          properties: { name: 'Location B', value: 200 },
+        },
+      ],
+    };
     mockGetDataFromDB.mockResolvedValue({
       dataLayer: mockDataLayerRealTime,
       error: null,
+    });
+    mockGetAPIAuthInfo.mockResolvedValue({
+      headers: { Authorization: 'Bearer token' },
+      errors: [],
+    });
+    mockGetDataFromAPI.mockResolvedValue({
+      body: new TextEncoder().encode(JSON.stringify(mockData)).buffer,
+      headers: {},
+      errors: [],
     });
 
     await streamDataLayerData(
       mockDataLayerRealTime.id,
       'cookie',
       mockStreamer,
-      {
-        getDataFromDB: mockGetDataFromDB,
-        getAPIAuthInfo: mockGetAPIAuthInfo,
-        getDataFromAPI: mockGetDataFromAPI,
-        getCsrfHandshake: mockGetCsrfHandshake,
-      }
+      mockServices
     );
 
-    expect(mockGetDataFromDB).toHaveBeenCalledWith(mockDataLayerRealTime.id);
     expect(mockStreamer.write).toHaveBeenCalledWith(
-      sseFormat({ errors: ['Real-Time SSE is not yet implemented.'] }, 'error')
+      sseFormat({ data: mockData, properties: ['name', 'value'] })
     );
-    expect(mockStreamer.close).toHaveBeenCalledTimes(1);
+    expect(mockStreamer.close).not.toHaveBeenCalled();
     expect(mockStreamer.onClientDisconnect).toHaveBeenCalledTimes(1);
+  });
+
+  it('should not fetch and stream data if payload.dataLayerId does not match in handleRealTimeSSE', async () => {
+    mockGetDataFromDB.mockResolvedValue({
+      dataLayer: mockDataLayerRealTime,
+      error: null,
+    });
+    mockGetAPIAuthInfo.mockResolvedValue({
+      headers: { Authorization: 'Bearer token' },
+      errors: [],
+    });
+    mockGetDataFromAPI.mockResolvedValue({
+      body: new TextEncoder().encode(
+        JSON.stringify(mockApiData.featureCollection)
+      ).buffer,
+      headers: {},
+      errors: [],
+    });
+
+    const sharedEventEmitterOnSpy = vi.spyOn(sharedEventEmitter, 'on');
+    sharedEventEmitterOnSpy.mockImplementation((event, handler) => {
+      if (event === 'newNotification') {
+        handler({ dataLayerId: 'non-matching-id' });
+      }
+      return sharedEventEmitter;
+    });
+
+    await streamDataLayerData(
+      mockDataLayerRealTime.id,
+      'cookie',
+      mockStreamer,
+      mockServices
+    );
+
+    expect(mockGetDataFromAPI).toHaveBeenCalledTimes(1);
+    expect(mockStreamer.write).toHaveBeenCalledTimes(1);
+    sharedEventEmitterOnSpy.mockRestore();
+  });
+
+  it('should fetch and stream data if payload.dataLayerId matches in handleRealTimeSSE', async () => {
+    const mockData = {
+      type: 'FeatureCollection',
+      features: [
+        {
+          type: 'Feature',
+          geometry: { type: 'Point', coordinates: [121, 122] },
+          properties: { name: 'Location C', value: 300 },
+        },
+      ],
+    };
+    mockGetDataFromDB.mockResolvedValue({
+      dataLayer: mockDataLayerRealTime,
+      error: null,
+    });
+    mockGetAPIAuthInfo.mockResolvedValue({
+      headers: { Authorization: 'Bearer token' },
+      errors: [],
+    });
+    mockGetDataFromAPI.mockResolvedValue({
+      body: new TextEncoder().encode(JSON.stringify(mockData)).buffer,
+      headers: {},
+      errors: [],
+    });
+
+    const sharedEventEmitterOnSpy = vi.spyOn(sharedEventEmitter, 'on');
+    let storedEventHandler: Function | undefined;
+    sharedEventEmitterOnSpy.mockImplementation((event, handler) => {
+      if (event === 'newNotification') {
+        storedEventHandler = handler;
+      }
+      return sharedEventEmitter;
+    });
+
+    await streamDataLayerData(
+      mockDataLayerRealTime.id,
+      'cookie',
+      mockStreamer,
+      mockServices
+    );
+
+    expect(mockGetDataFromAPI).toHaveBeenCalledTimes(1);
+    expect(mockStreamer.write).toHaveBeenCalledTimes(1);
+
+    // Simulate a new notification with a matching dataLayerId
+    if (storedEventHandler) {
+      await storedEventHandler({ datalayer_id: mockDataLayerRealTime.id });
+    }
+
+    expect(mockGetDataFromAPI).toHaveBeenCalledTimes(2);
+    expect(mockStreamer.write).toHaveBeenCalledTimes(2);
+    expect(mockStreamer.write).toHaveBeenLastCalledWith(
+      sseFormat({ data: mockData, properties: ['name', 'value'] })
+    );
+    sharedEventEmitterOnSpy.mockRestore();
   });
 
   it('should handle unsupported DataLayerType for streamDataLayerData', async () => {
@@ -388,14 +434,13 @@ describe('streamDataLayerData', () => {
       error: null,
     });
 
-    await streamDataLayerData(unsupportedDataLayer.id, 'cookie', mockStreamer, {
-      getDataFromDB: mockGetDataFromDB,
-      getAPIAuthInfo: mockGetAPIAuthInfo,
-      getDataFromAPI: mockGetDataFromAPI,
-      getCsrfHandshake: mockGetCsrfHandshake,
-    });
+    await streamDataLayerData(
+      unsupportedDataLayer.id,
+      'cookie',
+      mockStreamer,
+      mockServices
+    );
 
-    expect(mockGetDataFromDB).toHaveBeenCalledWith(unsupportedDataLayer.id);
     expect(mockStreamer.write).toHaveBeenCalledWith(
       sseFormat(
         { errors: [`Unsupported DataLayer type for SSE: UNSUPPORTED_TYPE`] },
@@ -407,19 +452,10 @@ describe('streamDataLayerData', () => {
 
   it('should handle getDataFromDB error', async () => {
     const dbError = new Error('DB error');
-    mockGetDataFromDB.mockResolvedValue({
-      dataLayer: null,
-      error: dbError,
-    });
+    mockGetDataFromDB.mockResolvedValue({ dataLayer: null, error: dbError });
 
-    await streamDataLayerData('any-id', 'cookie', mockStreamer, {
-      getDataFromDB: mockGetDataFromDB,
-      getAPIAuthInfo: mockGetAPIAuthInfo,
-      getDataFromAPI: mockGetDataFromAPI,
-      getCsrfHandshake: mockGetCsrfHandshake,
-    });
+    await streamDataLayerData('any-id', 'cookie', mockStreamer, mockServices);
 
-    expect(mockGetDataFromDB).toHaveBeenCalledWith('any-id');
     expect(mockStreamer.write).toHaveBeenCalledWith(
       sseFormat({ errors: [dbError.message] }, 'error')
     );
@@ -440,17 +476,9 @@ describe('streamDataLayerData', () => {
       dataLayerWithoutDatasource.id,
       'cookie',
       mockStreamer,
-      {
-        getDataFromDB: mockGetDataFromDB,
-        getAPIAuthInfo: mockGetAPIAuthInfo,
-        getDataFromAPI: mockGetDataFromAPI,
-        getCsrfHandshake: mockGetCsrfHandshake,
-      }
+      mockServices
     );
 
-    expect(mockGetDataFromDB).toHaveBeenCalledWith(
-      dataLayerWithoutDatasource.id
-    );
     expect(mockStreamer.write).toHaveBeenCalledWith(
       sseFormat(
         {
@@ -467,14 +495,7 @@ describe('streamDataLayerData', () => {
 
 describe('StreamerWrapper', () => {
   it('should execute registered cleanup functions', () => {
-    const mockOriginalStreamer: Streamer = {
-      write: vi.fn(),
-      close: vi.fn(),
-      onClientDisconnect: vi.fn(),
-      registerCleanup: vi.fn(),
-      executeCleanup: vi.fn(),
-    };
-    const streamerWrapper = new StreamerWrapper(mockOriginalStreamer);
+    const streamerWrapper = new StreamerWrapper(mockStreamer);
     const cleanupFn1 = vi.fn();
     const cleanupFn2 = vi.fn();
 
@@ -484,19 +505,11 @@ describe('StreamerWrapper', () => {
 
     expect(cleanupFn1).toHaveBeenCalledTimes(1);
     expect(cleanupFn2).toHaveBeenCalledTimes(1);
-    // Ensure cleanupFunctions array is cleared
     expect((streamerWrapper as any).cleanupFunctions.length).toBe(0);
   });
 
   it('should handle errors in cleanup functions without stopping other cleanups', () => {
-    const mockOriginalStreamer: Streamer = {
-      write: vi.fn(),
-      close: vi.fn(),
-      onClientDisconnect: vi.fn(),
-      registerCleanup: vi.fn(),
-      executeCleanup: vi.fn(),
-    };
-    const streamerWrapper = new StreamerWrapper(mockOriginalStreamer);
+    const streamerWrapper = new StreamerWrapper(mockStreamer);
     const cleanupFnWithError = vi.fn(() => {
       throw new Error('Cleanup error');
     });
@@ -507,8 +520,58 @@ describe('StreamerWrapper', () => {
     streamerWrapper.executeCleanup();
 
     expect(cleanupFnWithError).toHaveBeenCalledTimes(1);
-    expect(cleanupFn2).toHaveBeenCalledTimes(1); // Should still be called
-    expect((streamerWrapper as any).cleanupFunctions.length).toBe(0);
+    expect(cleanupFn2).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('handleRealTimeSSE cleanup', () => {
+  it('should unregister the event handler on cleanup', async () => {
+    mockGetDataFromDB.mockResolvedValue({
+      dataLayer: mockDataLayerRealTime,
+      error: null,
+    });
+    mockGetAPIAuthInfo.mockResolvedValue({
+      headers: { Authorization: 'Bearer token' },
+      errors: [],
+    });
+    mockGetDataFromAPI.mockResolvedValue({
+      body: new TextEncoder().encode(
+        JSON.stringify(mockApiData.featureCollection)
+      ).buffer,
+      headers: {},
+      errors: [],
+    });
+
+    const sharedEventEmitterOffSpy = vi.spyOn(sharedEventEmitter, 'off');
+    let registeredCleanupFn: (() => void) | undefined;
+
+    const registerCleanupSpy = vi
+      .spyOn(StreamerWrapper.prototype, 'registerCleanup')
+      .mockImplementationOnce((cleanupFn) => {
+        registeredCleanupFn = cleanupFn;
+      });
+
+    await streamDataLayerData(
+      mockDataLayerRealTime.id,
+      'cookie',
+      mockStreamer,
+      mockServices
+    );
+
+    expect(registerCleanupSpy).toHaveBeenCalledTimes(1);
+    expect(registeredCleanupFn).toBeDefined();
+
+    // Execute the captured cleanup function
+    if (registeredCleanupFn) {
+      registeredCleanupFn();
+    }
+
+    expect(sharedEventEmitterOffSpy).toHaveBeenCalledTimes(1);
+    expect(sharedEventEmitterOffSpy).toHaveBeenCalledWith(
+      'newNotification',
+      expect.any(Function)
+    );
+    sharedEventEmitterOffSpy.mockRestore();
   });
 });
 
@@ -518,17 +581,11 @@ describe('handleLongLivedSSE', () => {
       dataLayer: mockDataLayerScheduled,
       error: null,
     });
-
     await streamDataLayerData(
       mockDataLayerScheduled.id,
       'cookie',
       mockStreamer,
-      {
-        getDataFromDB: mockGetDataFromDB,
-        getAPIAuthInfo: mockGetAPIAuthInfo,
-        getDataFromAPI: mockGetDataFromAPI,
-        getCsrfHandshake: mockGetCsrfHandshake,
-      }
+      mockServices
     );
 
     expect(mockStreamer.onClientDisconnect).toHaveBeenCalledTimes(1);

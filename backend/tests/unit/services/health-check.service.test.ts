@@ -1,4 +1,4 @@
-import os from 'os';
+import os from 'node:os';
 import { describe, expect, test, vi } from 'vitest';
 import * as checkDiskSpace from 'check-disk-space';
 import { sequelize } from '../../../src/config/db';

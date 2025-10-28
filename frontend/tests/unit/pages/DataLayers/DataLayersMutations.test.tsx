@@ -21,7 +21,6 @@ jest.mock('../../../../src/components/Forms/Mutations', () => ({
               name: 'Test DataLayer',
               owner: 'owner-id',
               dataSource: 'ds-id',
-              scope: { type: 'UNIVERSAL', municipality: 'mun-id' },
               type: 'BASE',
               configuration: {},
             };
@@ -43,7 +42,6 @@ jest.mock('../../../../src/components/Forms/Mutations', () => ({
               name: 'Changed DataLayer',
               owner: 'owner-id',
               dataSource: 'ds-id',
-              scope: { type: 'UNIVERSAL', municipality: 'mun-id' },
               type: 'BASE',
               configuration: {},
             };
@@ -76,10 +74,6 @@ describe('DataLayersMutations Component', () => {
       name: 'Test DataLayer',
       owner: 'test-owner-id',
       dataSource: { id: 'test-datasource-id', name: 'Test DataSource' },
-      scope: {
-        type: 'UNIVERSAL',
-        municipality: { id: 'test-municipality-id', name: 'Test Municipality' },
-      },
       type: 'BASE',
       configuration: {},
     };
@@ -143,7 +137,6 @@ describe('DataLayersMutations Component', () => {
       name: 'Test DataLayer',
       owner: 'owner-id',
       dataSource: 'ds-id',
-      scope: { type: 'UNIVERSAL', municipality: 'mun-id' },
       type: 'BASE',
       configuration: {},
     });
@@ -187,7 +180,6 @@ describe('DataLayersMutations Component', () => {
       name: 'Changed DataLayer',
       owner: 'owner-id',
       dataSource: 'ds-id',
-      scope: { type: 'UNIVERSAL', municipality: 'mun-id' },
       type: 'BASE',
       configuration: {},
     });

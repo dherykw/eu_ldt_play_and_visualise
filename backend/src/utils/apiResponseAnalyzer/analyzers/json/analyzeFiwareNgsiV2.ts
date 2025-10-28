@@ -31,7 +31,7 @@ export const analyzeFiwareNgsiV2: AtomicAnalyzer<
           typeof attribute === 'object' &&
           attribute !== null &&
           !Array.isArray(attribute) &&
-          typeof (attribute as Record<string, unknown>).value !== 'undefined';
+          (attribute as Record<string, unknown>).value !== undefined;
 
         // Check for key-values format (primitive value)
         const isKeyValuesAttribute =

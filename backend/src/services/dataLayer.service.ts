@@ -1,18 +1,12 @@
 import { DataLayer } from '@models/dataLayer.model.js';
 import { DataSource } from '@models/dataSource.model.js';
-import { Municipality } from '@models/municipality.model.js';
 import { col, fn, Op, where } from 'sequelize';
-import { DatalayerScope } from '../models/dataLayerScope.model.js';
 import {
   AssetsType,
   RelationConfig,
   RelationType,
 } from '../types/asset.type.js';
 import { DataLayerBody } from '../types/dataLayer.types.js';
-import {
-  DataLayerWithScope,
-  DataLayerWithScopeMunicipality,
-} from '../types/dataLayerScope.type.js';
 import {
   createAssetHandler,
   deleteAssetHandler,
@@ -59,26 +53,11 @@ export async function createDataLayerService(
       throw new Error('DataSource not found');
     }
 
-    const municipality = await Municipality.findByPk(body.scope.municipality);
-
-    if (!municipality) {
-      throw new Error('Municipality not found');
-    }
-
-    const scope = await DatalayerScope.create(
-      {
-        scope_type: body.scope.type,
-        municipality_id: body.scope.municipality,
-      },
-      { transaction }
-    );
-
     const dataLayer = await DataLayer.create(
       {
         name: body.name,
         datasource_id: body.dataSource,
         owner_id: userId,
-        scope_id: scope.dataValues.id,
         type: body.type,
         configuration: body.configuration,
       },
@@ -102,7 +81,7 @@ export async function createDataLayerService(
 
     await transaction.commit();
 
-    return toDataLayerResponse(dataLayer, scope, dataSource, municipality);
+    return toDataLayerResponse(dataLayer, dataSource);
   } catch (error) {
     await transaction.rollback();
     throw error;
@@ -114,59 +93,34 @@ export async function getDataLayerByIdService(dataLayerId: string) {
     throw new Error('dataLayerId is required');
   }
 
-  const dataLayer = (await DataLayer.findByPk(dataLayerId, {
+  const dataLayer = await DataLayer.findByPk(dataLayerId, {
     include: [
-      {
-        model: DatalayerScope,
-        as: 'scope',
-        include: [
-          {
-            model: Municipality,
-            as: 'municipality',
-          },
-        ],
-      },
       {
         model: DataSource,
         as: 'datasource',
       },
     ],
-  })) as DataLayerWithScopeMunicipality;
+  });
 
   if (!dataLayer) {
     return null;
   }
 
-  return toDataLayerResponse(
-    dataLayer,
-    dataLayer.scope,
-    dataLayer.datasource,
-    dataLayer.scope.municipality
-  );
+  return toDataLayerResponse(dataLayer, (dataLayer as any).datasource);
 }
 
 export async function listDataLayersService(filters: any) {
   const filter = buildQuery(filters, DataLayer);
 
-  const dataLayers = (await DataLayer.findAll({
+  const dataLayers = await DataLayer.findAll({
     where: filter,
     include: [
-      {
-        model: DatalayerScope,
-        as: 'scope',
-        include: [
-          {
-            model: Municipality,
-            as: 'municipality',
-          },
-        ],
-      },
       {
         model: DataSource,
         as: 'datasource',
       },
     ],
-  })) as DataLayerWithScopeMunicipality[];
+  });
 
   if (!dataLayers || dataLayers.length === 0) {
     return [];
@@ -178,12 +132,7 @@ export async function listDataLayersService(filters: any) {
       const plotsCount = plots.length;
 
       return {
-        ...toDataLayerResponse(
-          dataLayer,
-          dataLayer.scope,
-          dataLayer.datasource,
-          dataLayer.scope.municipality
-        ),
+        ...toDataLayerResponse(dataLayer, (dataLayer as any).datasource),
         plotsCount,
       };
     })
@@ -221,9 +170,7 @@ export async function updateDataLayerService(
   userId: string,
   transaction: any
 ) {
-  const dataLayer = await DataLayer.findByPk(dataLayerId, {
-    include: [{ model: DatalayerScope, as: 'scope' }],
-  });
+  const dataLayer = await DataLayer.findByPk(dataLayerId);
 
   if (!dataLayer) {
     throw new Error('DataLayer not found');
@@ -238,46 +185,9 @@ export async function updateDataLayerService(
       throw new Error('DataSource not found');
     }
 
-    const municipality = await Municipality.findByPk(body.scope.municipality);
-
-    if (!municipality) {
-      throw new Error('Municipality not found');
-    }
-
     const updateData = buildUpdateData(body);
 
     await dataLayer.update(updateData, { transaction });
-
-    if (body.scope) {
-      const scope = await DatalayerScope.findByPk(dataLayer.scope_id, {});
-
-      if (scope) {
-        await scope.update(
-          {
-            scope_type: body.scope.type,
-            municipality_id: body.scope.municipality,
-          },
-          { transaction }
-        );
-      } else {
-        if (!body.scope?.municipality) {
-          throw new Error('Municipality is required');
-        }
-
-        const newScope = await DatalayerScope.create(
-          {
-            scope_type: body.scope.type,
-            municipality_id: body.scope.municipality,
-          },
-          { transaction }
-        );
-
-        await dataLayer.update(
-          { scope_id: newScope.dataValues.id },
-          { transaction }
-        );
-      }
-    }
 
     const dataLayerWithRelations = await getDataLayerByIdService(dataLayerId);
     const relationConfigs: RelationConfig[] = [
@@ -319,18 +229,13 @@ export async function deleteDataLayerService(
 
   const t = await DataLayer.sequelize?.transaction();
   try {
-    const dataLayer = (await DataLayer.findByPk(dataLayerId, {
-      include: [{ model: DatalayerScope, as: 'scope' }],
-    })) as DataLayerWithScope;
+    const dataLayer = await DataLayer.findByPk(dataLayerId);
 
     if (!dataLayer) {
       throw new Error('DataLayer not found');
     }
 
     await dataLayer.destroy({ transaction: t });
-    if (dataLayer.scope) {
-      await dataLayer.scope.destroy({ transaction: t });
-    }
 
     const assetsData = await deleteAssetHandler(dataLayerId, userId);
 

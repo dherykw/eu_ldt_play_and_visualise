@@ -8,9 +8,17 @@ import DataLayersForm, {
   DataLayersFormAdapter,
 } from '../../../../src/pages/DataLayers/DataLayersForm';
 import { IApiService } from '../../../../src/services/api/IApiService';
+import { DataLayerType } from '../../../../src/models/dataLayers.model';
 
 jest.mock('../../../../src/hooks/useList');
 jest.mock('../../../../src/hooks/useValidateUnique');
+jest.mock('../../../../src/hooks/useAppConfig', () => ({
+  useAppConfig: () => ({
+    config: {
+      apiBaseUrl: 'https://localhost:3000/api',
+    },
+  }),
+}));
 
 jest.mock('../../../../src/pages/Plots/Plots', () => {
   function MockPlots() {
@@ -71,8 +79,6 @@ describe('DataLayersForm Component', () => {
     expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name`)).toBeInTheDocument();
     expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.type`)).toBeInTheDocument();
     expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.dataSource`)).toBeInTheDocument();
-    expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.scopeType`)).toBeInTheDocument();
-    expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.municipality`)).toBeInTheDocument();
 
     expect(screen.getByRole('button', { name: 'common.save' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'common.cancel' })).toBeInTheDocument();
@@ -84,11 +90,8 @@ describe('DataLayersForm Component', () => {
       screen.getByText(`${TRANSLATION_PREFIX}.sections.dataSourceInformation`),
     ).toBeInTheDocument();
     expect(
-      screen.getByText(`${TRANSLATION_PREFIX}.sections.dataScopeInformation`),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByText(`${TRANSLATION_PREFIX}.sections.configurationInformation`),
-    ).toBeInTheDocument();
+      screen.queryByText(`${TRANSLATION_PREFIX}.sections.configurationInformation`),
+    ).not.toBeInTheDocument();
   });
 
   it('should display "Saving..." when isLoading is true', () => {
@@ -100,6 +103,121 @@ describe('DataLayersForm Component', () => {
 
     expect(screen.getByRole('button', { name: 'common.saving' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'common.cancel' })).toBeDisabled();
+  });
+
+  it('should render configuration information section when data layer type is SCHEDULED', () => {
+    const initialData = {
+      name: 'Test Data Layer',
+      dataSource: 'test-source',
+      type: 'SCHEDULED' as DataLayerType,
+      configuration: {},
+    };
+
+    render(
+      <ApiServiceContext.Provider value={mockApiService}>
+        <DataLayersForm
+          onSubmit={mockOnSubmit}
+          onCancel={mockOnCancel}
+          isLoading={false}
+          initialData={initialData}
+        />
+      </ApiServiceContext.Provider>,
+    );
+
+    expect(
+      screen.getByText(`${TRANSLATION_PREFIX}.sections.configurationInformation`),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.scheduledInterval`),
+    ).toBeInTheDocument();
+  });
+
+  it('should render configuration information section when data layer type is SCHEDULED', () => {
+    const initialData = {
+      name: 'Test Data Layer',
+      dataSource: 'test-source',
+      type: 'SCHEDULED' as DataLayerType,
+      configuration: {},
+    };
+
+    render(
+      <ApiServiceContext.Provider value={mockApiService}>
+        <DataLayersForm
+          onSubmit={mockOnSubmit}
+          onCancel={mockOnCancel}
+          isLoading={false}
+          initialData={initialData}
+        />
+      </ApiServiceContext.Provider>,
+    );
+
+    expect(
+      screen.getByText(`${TRANSLATION_PREFIX}.sections.configurationInformation`),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.scheduledInterval`),
+    ).toBeInTheDocument();
+  });
+
+  it('should render configuration information section when data layer type is REALTIME', () => {
+    const initialData = {
+      id: 'test-id',
+      name: 'Test Data Layer',
+      dataSource: 'test-source',
+      type: 'REAL_TIME' as DataLayerType,
+      configuration: {
+        api_key: 'test-api-key',
+      },
+    };
+
+    render(
+      <ApiServiceContext.Provider value={mockApiService}>
+        <DataLayersForm
+          onSubmit={mockOnSubmit}
+          onCancel={mockOnCancel}
+          isLoading={false}
+          initialData={initialData}
+        />
+      </ApiServiceContext.Provider>,
+    );
+
+    expect(
+      screen.getByText(`${TRANSLATION_PREFIX}.sections.configurationInformation`),
+    ).toBeInTheDocument();
+    expect(screen.getByText(`${TRANSLATION_PREFIX}.systemUpdateTrigger`)).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        `https://localhost:3000/api/notifications/${initialData.id}/${initialData.configuration.api_key}`,
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it('should display "saveToGenerateUrl" message when data layer type is REAL_TIME and no dataLayerId', () => {
+    const initialData = {
+      name: 'Test Data Layer',
+      dataSource: 'test-source',
+      type: 'REAL_TIME' as DataLayerType,
+      configuration: {
+        api_key: 'test-api-key',
+      },
+    };
+
+    render(
+      <ApiServiceContext.Provider value={mockApiService}>
+        <DataLayersForm
+          onSubmit={mockOnSubmit}
+          onCancel={mockOnCancel}
+          isLoading={false}
+          initialData={initialData}
+        />
+      </ApiServiceContext.Provider>,
+    );
+
+    expect(
+      screen.getByText(`${TRANSLATION_PREFIX}.sections.configurationInformation`),
+    ).toBeInTheDocument();
+    expect(screen.getByText(`${TRANSLATION_PREFIX}.saveToGenerateUrl`)).toBeInTheDocument();
+    expect(screen.queryByText(`${TRANSLATION_PREFIX}.systemUpdateTrigger`)).not.toBeInTheDocument();
   });
 
   it('should display unique name validation message when name is not unique', async () => {
@@ -151,11 +269,58 @@ describe('DataLayersForm Component', () => {
     });
   });
 
+  it('should display error when scheduled interval is not a positive number', async () => {
+    render(
+      <ApiServiceContext.Provider value={mockApiService}>
+        <DataLayersForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />
+      </ApiServiceContext.Provider>,
+    );
+
+    const typeSelect = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.type`);
+    await act(async () => {
+      fireEvent.mouseDown(typeSelect);
+    });
+    const scheduledOption = await screen.findByText(
+      `${TRANSLATION_PREFIX}.dataLayerTypes.SCHEDULED`,
+    );
+    await act(async () => {
+      fireEvent.click(scheduledOption);
+    });
+
+    const scheduledIntervalInput = screen.getByLabelText(
+      `${TRANSLATION_PREFIX}.fields.scheduledInterval`,
+    );
+
+    // Test with 0
+    await user.clear(scheduledIntervalInput);
+    await user.type(scheduledIntervalInput, '0');
+    fireEvent.blur(scheduledIntervalInput);
+
+    await waitFor(() => {
+      expect(scheduledIntervalInput).toHaveAccessibleDescription('common.positive_number_required');
+    });
+
+    // Test with a negative number
+    await user.clear(scheduledIntervalInput);
+    await user.type(scheduledIntervalInput, '-5');
+    fireEvent.blur(scheduledIntervalInput);
+
+    await waitFor(() => {
+      expect(scheduledIntervalInput).toHaveAccessibleDescription('common.positive_number_required');
+    });
+
+    // Attempt to submit the form to ensure it's prevented
+    fireEvent.submit(screen.getByTestId('data-layer-form'));
+
+    await waitFor(() => {
+      expect(mockOnSubmit).not.toHaveBeenCalled();
+    });
+  });
+
   it('should prevent form submission with validation errors', async () => {
     const initialData = {
       name: 'Existing Data Layer',
       dataSource: 'existing-source',
-      scope: { type: 'UNIVERSAL' as ScopeType, municipality: '' },
       type: 'BASE' as DataLayerType,
       configuration: {},
     };
@@ -182,7 +347,7 @@ describe('DataLayersForm Component', () => {
 
     await waitFor(() => {
       expect(mockOnSubmit).not.toHaveBeenCalled();
-      expect(screen.getAllByText('common.required_field').length).toBeGreaterThanOrEqual(1);
+      expect(screen.queryAllByText('common.required_field').length).toBe(0);
     });
   });
 
@@ -216,7 +381,6 @@ describe('DataLayersForm Component', () => {
     const initialData = {
       name: 'Existing Data Layer',
       dataSource: 'existing-source',
-      scope: { type: 'UNIVERSAL' as ScopeType, municipality: '' },
       type: 'BASE' as DataLayerType,
       configuration: {},
     };
@@ -238,7 +402,6 @@ describe('DataLayersForm Component', () => {
     const initialData = {
       name: 'Existing Data Layer',
       dataSource: 'existing-source',
-      scope: { type: 'UNIVERSAL' as ScopeType, municipality: '' },
       type: 'BASE' as DataLayerType,
       configuration: {},
     };
@@ -286,7 +449,6 @@ describe('DataLayersFormAdapter', () => {
     const initialData = {
       name: 'Test Data Layer',
       dataSource: 'test-source',
-      scope: { type: 'UNIVERSAL' as ScopeType, municipality: '' },
       type: 'BASE' as DataLayerType,
       configuration: {},
     };

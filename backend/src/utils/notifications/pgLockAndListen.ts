@@ -64,7 +64,7 @@ export const secureChannelIdentifier = (channelName: string): string => {
     throw new Error(`Invalid channel name format: ${channelName}`);
   }
 
-  const escaped = channelName.replace(/"/g, '""');
+  const escaped = channelName.replaceAll('"', '""');
   return `"${escaped}"`;
 };
 

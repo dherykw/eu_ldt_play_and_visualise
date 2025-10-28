@@ -4,7 +4,7 @@ import {
   listAssetsService,
 } from '@services/asset.service.js';
 import { FastifyReply, FastifyRequest } from 'fastify';
-import { constants as HTTP_CONSTANTS } from 'http2';
+import { constants as HTTP_CONSTANTS } from 'node:http2';
 import {
   ActionType,
   AssetBody,
@@ -84,7 +84,8 @@ function createResponse(asset: any) {
   const lineage: AssetLineageType[] = [];
   const changes: AssetChangeType[] = [];
 
-  assetValue.AssetLineages?.forEach((data: AssetLineageType) => {
+  // eslint-disable-next-line prettier/prettier
+  assetValue.AssetLineages?.forEach((data: AssetLineageType) => { // NOSONAR
     lineage.push({
       timestap: data.timestap,
       asset_id: data.asset_id,
@@ -92,9 +93,11 @@ function createResponse(asset: any) {
     });
   });
 
-  assetValue.AssetChanges?.forEach((data: any) => {
+  // eslint-disable-next-line prettier/prettier
+  assetValue.AssetChanges?.forEach((data: any) => { // NOSONAR
     const listFields: any[] = [];
-    data.AssetFields?.forEach((field: any) => {
+    // eslint-disable-next-line prettier/prettier
+    data.AssetFields?.forEach((field: any) => { // NOSONAR
       listFields.push(field.name);
     });
     changes.push({

@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { Op } from 'sequelize';
-import { constants as HTTP_CONSTANTS } from 'http2';
+import { constants as HTTP_CONSTANTS } from 'node:http2';
 import { NotificationsService } from '../../../src/services/notifications.service.js';
 import { Notification } from '../../../src/models/notification.model.js';
 import { DataLayer } from '../../../src/models/dataLayer.model.js';
@@ -29,7 +29,7 @@ describe('NotificationsService', () => {
 
   describe('createNotification', () => {
     const dataLayerId = 'testDatalayerId';
-    const apiKey = `testApiKey-${Math.random()}`;
+    const apiKey = `testApiKey-${Date.now()}`;
     const payload = { key: 'value' };
     const receivedAt = new Date();
 
@@ -104,7 +104,7 @@ describe('NotificationsService', () => {
         ...mockDataLayer,
         dataValues: {
           ...mockDataLayer.dataValues,
-          configuration: { api_key: `wrongApiKey-${Math.random()}` },
+          configuration: { api_key: `wrongApiKey-${Date.now()}` },
         },
       } as any);
 

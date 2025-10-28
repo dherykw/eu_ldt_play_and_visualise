@@ -22,7 +22,8 @@ const mockRequest = (): Partial<FastifyRequest> => {
       warn: vi.fn(),
       debug: vi.fn(),
       trace: vi.fn(),
-      silent: vi.fn().mockReturnValue(false), // mock 'silent' property
+      silent: vi.fn().mockReturnValue(false),
+      msgPrefix: '',
     },
   };
 };

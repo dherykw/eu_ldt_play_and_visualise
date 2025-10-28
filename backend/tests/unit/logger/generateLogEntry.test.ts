@@ -1,4 +1,4 @@
-import type { IncomingMessage, ServerResponse } from 'http';
+import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { TokenIndexer } from 'morgan';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { generateLogEntry } from '../../../src/plugins/logging/customFormatter';

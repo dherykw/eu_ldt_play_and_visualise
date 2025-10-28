@@ -7,7 +7,7 @@ import {
   updatePlotService,
 } from '@services/plot.service.js';
 import { FastifyReply, FastifyRequest } from 'fastify';
-import { constants as HTTP_CONSTANTS } from 'http2';
+import { constants as HTTP_CONSTANTS } from 'node:http2';
 import { authProvider } from '../providers/provider-resolver.js';
 import {
   PlotBody,

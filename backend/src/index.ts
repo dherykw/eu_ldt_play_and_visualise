@@ -1,6 +1,6 @@
 import ajvErrors from 'ajv-errors';
 import fastify from 'fastify';
-import fs from 'fs';
+import fs from 'node:fs';
 import yaml from 'js-yaml';
 import { setupDB } from '@config/db.js';
 import { registerPlugins } from './plugins/index.js';
@@ -48,7 +48,7 @@ try {
   });
 
   await server.listen({
-    port: parseInt(process.env.PORT as string, 10),
+    port: Number.parseInt(process.env.PORT as string, 10),
     host: '0.0.0.0',
   });
 } catch (err: unknown) {

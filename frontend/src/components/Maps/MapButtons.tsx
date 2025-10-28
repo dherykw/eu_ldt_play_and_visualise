@@ -40,7 +40,7 @@ function MapButtons({ handleSetMapMode, currentMapMode, hasLayers }: MapButtonsP
   const isLgScreen = useMediaQuery(theme.breakpoints.up('lg'));
 
   // Define which modes are enabled
-  const enabledModes = [MAP_MODES.TWO_D_VIEW, MAP_MODES.COMPARE];
+  const enabledModes = new Set([MAP_MODES.TWO_D_VIEW, MAP_MODES.COMPARE]);
 
   const mainButtonsConfig: MapButtonConfig[] = [
     { mode: MAP_MODES.REPORT, icon: AssessmentOutlinedIcon, translationKey: 'report' },
@@ -82,7 +82,7 @@ function MapButtons({ handleSetMapMode, currentMapMode, hasLayers }: MapButtonsP
   const renderModeButton = (button: MapButtonConfig, allowCompareCheck = false) => {
     const isCurrentMode = currentMapMode === button.mode;
     const compareDisabled = allowCompareCheck && button.mode === MAP_MODES.COMPARE && !hasLayers;
-    const isDisabled = isCurrentMode || !enabledModes.includes(button.mode) || compareDisabled;
+    const isDisabled = isCurrentMode || !enabledModes.has(button.mode) || compareDisabled;
 
     return (
       <PVButton
@@ -149,7 +149,7 @@ function MapButtons({ handleSetMapMode, currentMapMode, hasLayers }: MapButtonsP
           >
             {viewButtonsConfig.map((button) => {
               const isCurrentMode = currentMapMode === button.mode;
-              const isDisabled = isCurrentMode || !enabledModes.includes(button.mode);
+              const isDisabled = isCurrentMode || !enabledModes.has(button.mode);
 
               return (
                 <MenuItem

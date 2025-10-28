@@ -54,7 +54,7 @@ export default function MapGrid<TModel extends MapGridItem>(props: MapGridProps<
             maxWidth: '394px',
             width: '100%',
           }}
-          data-testid={`map-item-${item.name.trim().toLowerCase().replace(/\s+/g, '-')}`}
+          data-testid={`map-item-${item.name.trim().toLowerCase().replaceAll(/\s+/g, '-')}`}
         >
           <ListCard card={item} actions={actions} handleOpenShowMap={handleOpenShowMap} />
         </Box>

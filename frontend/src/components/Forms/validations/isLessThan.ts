@@ -6,8 +6,8 @@ const isLessThan = (valAInput: string | number, valBInput: string | number): boo
     return true;
   }
 
-  const numA = parseFloat(sValA);
-  const numB = parseFloat(sValB);
+  const numA = Number.parseFloat(sValA);
+  const numB = Number.parseFloat(sValB);
 
   if (Number.isNaN(numA) || Number.isNaN(numB)) {
     return true;

@@ -16,12 +16,20 @@ export async function healthCheck(
   try {
     request.log.info('Health check');
 
-    const checks = await Promise.all([
+    const [databaseResult, diskResult] = await Promise.all([
       databaseCheck(),
       diskCheck(),
-      cpuLoadCheck(),
-      memoryLoadCheck(),
     ]);
+
+    const cpuLoadResult = cpuLoadCheck();
+    const memoryLoadResult = memoryLoadCheck();
+
+    const checks = [
+      databaseResult,
+      diskResult,
+      cpuLoadResult,
+      memoryLoadResult,
+    ];
 
     return reply.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send({
       status: evaluateStatus(checks),

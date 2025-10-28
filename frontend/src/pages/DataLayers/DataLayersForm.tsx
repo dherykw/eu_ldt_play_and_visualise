@@ -27,7 +27,7 @@ interface DataLayersFormProps {
 
 function generateSecureApiKey(): string {
   const randomBytes = new Uint8Array(32);
-  window.crypto.getRandomValues(randomBytes);
+  globalThis.crypto.getRandomValues(randomBytes);
   return Array.from(randomBytes)
     .map((b) => b.toString(16).padStart(2, '0'))
     .join('');

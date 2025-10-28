@@ -39,7 +39,7 @@ export const createPostgresLockProvider = (
     const client = new Client(dbConfig);
     try {
       await client.connect();
-      const numericLockKey = parseInt(lockKey, 10);
+      const numericLockKey = Number.parseInt(lockKey, 10);
       const { rows } = await client.query<{ pg_try_advisory_lock: boolean }>(
         'SELECT pg_try_advisory_lock($1)',
         [numericLockKey]

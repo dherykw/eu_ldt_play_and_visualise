@@ -47,7 +47,7 @@ export const startNotificationService = (
     host: process.env.DB_HOST,
     database: process.env.DB_NAME,
     password: process.env.DB_PASSWORD,
-    port: parseInt(process.env.DB_PORT as string, 10),
+    port: Number.parseInt(process.env.DB_PORT as string, 10),
   };
 
   const {

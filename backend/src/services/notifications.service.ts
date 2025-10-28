@@ -1,5 +1,5 @@
 import { Op } from 'sequelize';
-import { constants as HTTP_CONSTANTS } from 'http2';
+import { constants as HTTP_CONSTANTS } from 'node:http2';
 import { Notification } from '../models/notification.model.js';
 import { DataLayer } from '../models/dataLayer.model.js';
 

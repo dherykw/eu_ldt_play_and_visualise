@@ -108,35 +108,61 @@ async function handleSingleEventSSE(
   streamer: Streamer,
   dataLayer: DataLayerWithAssociations,
   cookieHeader?: string,
-  dependencies: {
+  dependencies?: {
     getDataFromDB: IGetDataFromDB;
     getAPIAuthInfo: IGetAPIAuthInfo;
     getDataFromAPI: IGetDataFromAPI;
     getCsrfHandshake: ICsrfHandshake;
-  } = { getDataFromDB, getAPIAuthInfo, getDataFromAPI, getCsrfHandshake }
+  }
 ): Promise<void> {
-  await fetchAndStreamData(streamer, dataLayer, cookieHeader, dependencies);
+  const resolvedDependencies = dependencies ?? {
+    getDataFromDB,
+    getAPIAuthInfo,
+    getDataFromAPI,
+    getCsrfHandshake,
+  };
+  await fetchAndStreamData(
+    streamer,
+    dataLayer,
+    cookieHeader,
+    resolvedDependencies
+  );
   streamer.close();
 }
-
-const SCHEDULED_SSE_INTERVAL_MS = 2 * 60 * 1000;
 
 async function handleScheduledSSE(
   streamer: Streamer,
   dataLayer: DataLayerWithAssociations,
   cookieHeader?: string,
-  dependencies: {
+  dependencies?: {
     getDataFromDB: IGetDataFromDB;
     getAPIAuthInfo: IGetAPIAuthInfo;
     getDataFromAPI: IGetDataFromAPI;
     getCsrfHandshake: ICsrfHandshake;
-  } = { getDataFromDB, getAPIAuthInfo, getDataFromAPI, getCsrfHandshake }
+  }
 ): Promise<void> {
+  const resolvedDependencies = dependencies ?? {
+    getDataFromDB,
+    getAPIAuthInfo,
+    getDataFromAPI,
+    getCsrfHandshake,
+  };
   let timeoutId: any;
 
+  const scheduledInterval = Number.parseInt(
+    String(dataLayer?.dataValues?.configuration?.scheduled_interval ?? 10),
+    10
+  );
+  const scheduledIntervalMs = scheduledInterval * 60 * 1000;
+
   const executeFetchAndStream = async () => {
-    await fetchAndStreamData(streamer, dataLayer, cookieHeader, dependencies);
-    timeoutId = setTimeout(executeFetchAndStream, SCHEDULED_SSE_INTERVAL_MS);
+    await fetchAndStreamData(
+      streamer,
+      dataLayer,
+      cookieHeader,
+      resolvedDependencies
+    );
+    timeoutId = setTimeout(executeFetchAndStream, scheduledIntervalMs);
   };
 
   streamer.registerCleanup(() => {
@@ -150,16 +176,27 @@ async function handleRealTimeSSE(
   streamer: Streamer,
   dataLayer: DataLayerWithAssociations,
   cookieHeader?: string,
-  dependencies: {
+  dependencies?: {
     getDataFromDB: IGetDataFromDB;
     getAPIAuthInfo: IGetAPIAuthInfo;
     getDataFromAPI: IGetDataFromAPI;
     getCsrfHandshake: ICsrfHandshake;
-  } = { getDataFromDB, getAPIAuthInfo, getDataFromAPI, getCsrfHandshake }
+  }
 ): Promise<void> {
+  const resolvedDependencies = dependencies ?? {
+    getDataFromDB,
+    getAPIAuthInfo,
+    getDataFromAPI,
+    getCsrfHandshake,
+  };
   const eventHandler = async (record: { datalayer_id?: string }) => {
     if (record?.datalayer_id === dataLayer.id) {
-      await fetchAndStreamData(streamer, dataLayer, cookieHeader, dependencies);
+      await fetchAndStreamData(
+        streamer,
+        dataLayer,
+        cookieHeader,
+        resolvedDependencies
+      );
     }
   };
 
@@ -169,20 +206,31 @@ async function handleRealTimeSSE(
     sharedEventEmitter.off('newNotification', eventHandler);
   });
 
-  await fetchAndStreamData(streamer, dataLayer, cookieHeader, dependencies);
+  await fetchAndStreamData(
+    streamer,
+    dataLayer,
+    cookieHeader,
+    resolvedDependencies
+  );
 }
 
 async function handleLongLivedSSE(
   streamer: Streamer,
   dataLayer: DataLayerWithAssociations,
   cookieHeader?: string,
-  dependencies: {
+  dependencies?: {
     getDataFromDB: IGetDataFromDB;
     getAPIAuthInfo: IGetAPIAuthInfo;
     getDataFromAPI: IGetDataFromAPI;
     getCsrfHandshake: ICsrfHandshake;
-  } = { getDataFromDB, getAPIAuthInfo, getDataFromAPI, getCsrfHandshake }
+  }
 ): Promise<void> {
+  const resolvedDependencies = dependencies ?? {
+    getDataFromDB,
+    getAPIAuthInfo,
+    getDataFromAPI,
+    getCsrfHandshake,
+  };
   const dataLayerType = dataLayer.type;
 
   streamer.onClientDisconnect(() => {
@@ -191,10 +239,20 @@ async function handleLongLivedSSE(
 
   switch (dataLayerType) {
     case DataLayerType.SCHEDULED:
-      await handleScheduledSSE(streamer, dataLayer, cookieHeader, dependencies);
+      await handleScheduledSSE(
+        streamer,
+        dataLayer,
+        cookieHeader,
+        resolvedDependencies
+      );
       break;
     case DataLayerType.REAL_TIME:
-      await handleRealTimeSSE(streamer, dataLayer, cookieHeader, dependencies);
+      await handleRealTimeSSE(
+        streamer,
+        dataLayer,
+        cookieHeader,
+        resolvedDependencies
+      );
       break;
     default:
       break;
@@ -205,16 +263,22 @@ export async function streamDataLayerData(
   dataLayerId: string,
   cookieHeader: string,
   streamer: Streamer,
-  dependencies: {
+  dependencies?: {
     getDataFromDB: IGetDataFromDB;
     getAPIAuthInfo: IGetAPIAuthInfo;
     getDataFromAPI: IGetDataFromAPI;
     getCsrfHandshake: ICsrfHandshake;
-  } = { getDataFromDB, getAPIAuthInfo, getDataFromAPI, getCsrfHandshake }
+  }
 ): Promise<void> {
+  const resolvedDependencies = dependencies ?? {
+    getDataFromDB,
+    getAPIAuthInfo,
+    getDataFromAPI,
+    getCsrfHandshake,
+  };
   const wrappedStreamer = new StreamerWrapper(streamer);
 
-  const { getDataFromDB: getDataFromDBImpl } = dependencies;
+  const { getDataFromDB: getDataFromDBImpl } = resolvedDependencies;
   const { dataLayer: dataLayerWithConfigs, error: dbError } =
     await getDataFromDBImpl(dataLayerId);
 
@@ -240,7 +304,7 @@ export async function streamDataLayerData(
         wrappedStreamer,
         dataLayerWithConfigs,
         cookieHeader,
-        dependencies
+        resolvedDependencies
       );
       break;
     case DataLayerType.SCHEDULED:
@@ -249,7 +313,7 @@ export async function streamDataLayerData(
         wrappedStreamer,
         dataLayerWithConfigs,
         cookieHeader,
-        dependencies
+        resolvedDependencies
       );
       break;
     default:

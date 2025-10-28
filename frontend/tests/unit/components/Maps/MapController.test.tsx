@@ -353,6 +353,8 @@ describe('MapController', () => {
           onErrors={onErrorsMock}
           onMapStyleData={jest.fn()}
           currentMapMode={MAP_MODES.TWO_D_VIEW}
+          on3DStatusChange={jest.fn()}
+          combineBoundary={{ minLongitude: 0, minLatitude: 0, maxLongitude: 1, maxLatitude: 1 }}
         />,
       );
       jest.runAllTimers();
@@ -636,6 +638,8 @@ describe('MapController', () => {
           onErrors={onErrorsMock}
           onMapStyleData={jest.fn()}
           currentMapMode={MAP_MODES.TWO_D_VIEW}
+          on3DStatusChange={jest.fn()}
+          combineBoundary={{ minLongitude: 0, minLatitude: 0, maxLongitude: 1, maxLatitude: 1 }}
         />,
       );
       jest.runAllTimers();

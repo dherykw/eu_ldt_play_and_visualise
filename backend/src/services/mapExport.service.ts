@@ -102,7 +102,7 @@ export function createLegend(
       const textX = currentXOffset + boxSize + textLeftMargin;
       svgContent += `
         <rect x="${currentXOffset}" y="${y}" width="${boxSize}" height="${boxSize}" fill="${item.color}" />
-        <text x="${textX}" y="${y + boxSize * 0.8}" font-family="Arial" font-size="12" fill="black">${item.label}</text>
+        <text x="${textX}" y="${y + boxSize * 0.8}" font-family="Liberation Sans" font-size="12" fill="black">${item.label}</text>
       `;
     });
 

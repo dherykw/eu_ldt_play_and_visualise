@@ -35,7 +35,7 @@ export const BREADCRUMBS = {
     path: APP_ROUTES.MAPS,
   },
   PLOTS: {
-    label: 'domains.plots.home',
+    label: 'maps.plots',
     path: APP_ROUTES.PLOTS,
   },
 } satisfies Record<string, Crumb>;

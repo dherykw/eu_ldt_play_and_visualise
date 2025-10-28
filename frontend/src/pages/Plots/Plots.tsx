@@ -208,10 +208,24 @@ const Plots = function PlotsComponent(): ReactElement {
   }, [state.status, dispatch]);
 
   useEffect(() => {
-    setBreadcrumbs(
-      getCrumbCfg(state.status, BREADCRUMBS.PLOTS, `${domainKey}.create`, `${domainKey}.edit`),
+    const plotsCrumbs = getCrumbCfg(
+      state.status,
+      BREADCRUMBS.PLOTS,
+      `${domainKey}.create`,
+      `${domainKey}.edit`,
     );
-  }, [state.status, setBreadcrumbs, t]);
+
+    const fullCrumbs = [
+      BREADCRUMBS.DATALAYERS,
+      {
+        label: dataLayerName,
+        path: BREADCRUMBS.DATALAYERS.path,
+      },
+      ...plotsCrumbs,
+    ];
+
+    setBreadcrumbs(fullCrumbs);
+  }, [state.status, setBreadcrumbs, dataLayerName, dataLayerId, t]);
 
   useEffect(() => {
     setListTrigger(Date.now());

@@ -1,4 +1,3 @@
-/* eslint-disable operator-linebreak */
 import AssessmentOutlinedIcon from '@mui/icons-material/AssessmentOutlined';
 import CompareIcon from '@mui/icons-material/Compare';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
@@ -85,8 +84,8 @@ function MapButtons({ handleSetMapMode, currentMapMode, hasLayers, enable3D }: M
     const isCurrentMode = currentMapMode === button.mode;
     const compareDisabled = allowCompareCheck && button.mode === MAP_MODES.COMPARE && !hasLayers;
     const threeDDisabled = button.mode === MAP_MODES.THREE_D_VIEW && !enable3D;
-    const isDisabled =
-      isCurrentMode || !enabledModes.has(button.mode) || compareDisabled || threeDDisabled;
+    const isModeDisabled = isCurrentMode || !enabledModes.has(button.mode);
+    const isDisabled = isModeDisabled || compareDisabled || threeDDisabled;
 
     return (
       <PVButton

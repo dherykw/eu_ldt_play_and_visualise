@@ -1,4 +1,3 @@
-/* eslint-disable no-param-reassign */
 import * as GeoJSON from 'geojson';
 import React, { CSSProperties, useEffect, useMemo, useRef, useState } from 'react';
 import Map, {
@@ -151,10 +150,13 @@ function MapView({
     });
   }, [boundsKey, watchedBounds, mapLoaded]);
 
-  initialViewState.bounds = [
-    [combineBoundary.minLongitude, combineBoundary.minLatitude],
-    [combineBoundary.maxLongitude, combineBoundary.maxLatitude],
-  ];
+  const newViewState: MapInitialViewState = {
+    ...initialViewState,
+    bounds: [
+      [combineBoundary.minLongitude, combineBoundary.minLatitude],
+      [combineBoundary.maxLongitude, combineBoundary.maxLatitude],
+    ],
+  };
 
   return (
     <div
@@ -177,7 +179,7 @@ function MapView({
       )}
       <Map
         ref={currentMapRef}
-        initialViewState={initialViewState}
+        initialViewState={newViewState}
         style={{ ...style }}
         mapStyle={mapStyleData ?? DEFAULT_MAP_STYLE}
         styleDiffing={false}

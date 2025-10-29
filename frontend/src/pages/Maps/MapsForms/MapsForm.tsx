@@ -315,10 +315,7 @@ function MapsForm({
     } catch (error) {
       let errorMessage: CustomError;
       if (error instanceof Error) {
-        errorMessage = new CustomError(
-          error.message,
-          (error as { code?: string }).code ?? 'API_CALL_ERROR',
-        );
+        errorMessage = new CustomError(t('domains.maps.export.errorImage'), 'API_CALL_ERROR');
       } else {
         errorMessage = new CustomError('An unknown error occurred', 'UNKNOWN_ERROR');
       }
@@ -501,6 +498,7 @@ function MapsForm({
         // eslint-disable-next-line implicit-arrow-linebreak, prettier/prettier
         handleReorderLayers(activeKey, overKey, layerFields, getValues, setValue)}
       onExport={handleOpenExportModal}
+      isEditContext={isEditContext}
     />
   );
 

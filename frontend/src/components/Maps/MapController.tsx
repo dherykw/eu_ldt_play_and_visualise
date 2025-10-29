@@ -122,9 +122,11 @@ function MapController({
         .filter((layer) => layer.configuration.interactive === 'true')
         .map((layer) => layer.configuration.key);
       setInteractiveLayers(interactiveLayerIds);
+      const styleLayers = resolvedMapStyleData?.layers;
+      const style3D = styleLayers ? styleLayers.some((l) => l.type === 'fill-extrusion') : false;
       const layer3D = layers.some((l) => l.configuration.type === 'fill-extrusion') ?? false;
-      setIs3DEnabled(layer3D);
-      on3DStatusChange(layer3D);
+      setIs3DEnabled(style3D || layer3D);
+      on3DStatusChange(style3D || layer3D);
     }
   }, [layers]);
 

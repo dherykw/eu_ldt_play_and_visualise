@@ -24,7 +24,7 @@ export interface LayerConfig {
 }
 
 export type MapInitialViewState = {
-  bounds: [[number, number], [number, number]];
+  bounds?: [[number, number], [number, number]];
   zoom: number;
   pitch?: number;
   bearing?: number;

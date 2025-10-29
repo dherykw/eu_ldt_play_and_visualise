@@ -11,6 +11,7 @@ import { MapViewProps } from './MapView';
 import MapCompare from './Compare/MapCompare';
 import { MAP_MODES } from '../../config/config.const';
 import { mapLayerConfigToLayerProps } from '../../utils/mapUtils';
+import { GeographicalBoundary } from '../../models/municipalities.model';
 
 export interface MapModeControllerProps {
   readonly MapViewComponent: React.ComponentType<MapViewProps>;
@@ -20,7 +21,7 @@ export interface MapModeControllerProps {
   readonly initialViewState: MapInitialViewState;
   readonly mapStyleData?: StyleSpecification;
   readonly style: CSSProperties;
-  readonly maxPitch?: number;
+  readonly maxPitch: number;
   readonly mapRef: React.RefObject<MapRef | null>;
   readonly shouldCapture: boolean;
   readonly maxBytesForImage?: number;
@@ -31,6 +32,9 @@ export interface MapModeControllerProps {
   readonly onFeatureClick?: (properties: GeoJSON.GeoJsonProperties | null) => void;
   readonly currentMapMode: string;
   readonly onApplyCompareResult?: (layers: LayerConfig[]) => void;
+  readonly is3DEnabled: boolean;
+  readonly mapKey: string;
+  readonly combineBoundary: GeographicalBoundary;
 }
 
 function MapModeController({
@@ -51,6 +55,9 @@ function MapModeController({
   onFeatureClick,
   currentMapMode,
   onApplyCompareResult,
+  is3DEnabled,
+  mapKey,
+  combineBoundary,
 }: MapModeControllerProps): React.ReactElement {
   const [comparedLayers, setComparedLayers] = useState<LayerConfig[] | null>(null);
   const prevModeRef = useRef(currentMapMode);
@@ -78,14 +85,14 @@ function MapModeController({
           sources={sources}
           layers={layers}
           interactiveLayers={interactiveLayers ?? []}
-          initialViewState={initialViewState}
           mapStyleData={mapStyleData}
           style={style}
-          maxPitch={maxPitch}
           onMapError={onMapError}
           isLoadingMapData={isLoadingMapData}
           onFeatureClick={onFeatureClick}
           onComparedLayersChange={setComparedLayers}
+          is3DEnabled={is3DEnabled}
+          combineBoundary={combineBoundary}
         />
       )}
       <Box
@@ -96,6 +103,7 @@ function MapModeController({
         }}
       >
         <MapViewComponent
+          key={mapKey}
           sources={sources}
           layers={layersFor2D ?? []}
           interactiveLayers={interactiveLayers ?? []}
@@ -110,6 +118,7 @@ function MapModeController({
           onMapError={onMapError}
           isLoadingMapData={isLoadingMapData}
           onFeatureClick={onFeatureClick}
+          combineBoundary={combineBoundary}
         />
       </Box>
     </Box>
@@ -120,7 +129,6 @@ export default MapModeController;
 
 MapModeController.defaultProps = {
   mapStyleData: undefined,
-  maxPitch: undefined,
   onFeatureClick: undefined,
   maxBytesForImage: undefined,
   onApplyCompareResult: undefined,

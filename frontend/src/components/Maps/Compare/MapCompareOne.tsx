@@ -12,20 +12,22 @@ import {
 import { mapLayerConfigToLayerProps } from '../../../utils/mapUtils';
 import { MapViewProps } from '../MapView';
 import MapToolbarSideBySide from './MapToolbarSideBySide';
+import { MAP_MODES } from '../../../config/config.const';
+import { GeographicalBoundary } from '../../../models/municipalities.model';
 
 interface MapCompareOneProps {
   readonly MapViewComponent: React.ComponentType<MapViewProps>;
   readonly sources: MapSource[];
   readonly layers: LayerConfig[];
   readonly interactiveLayers: string[];
-  readonly initialViewState: MapInitialViewState;
   readonly mapStyleData?: StyleSpecification;
   readonly style: CSSProperties;
-  readonly maxPitch?: number;
   readonly onMapError: (error: MapLibreErrorMessage) => void;
   readonly isLoadingMapData: boolean;
   readonly onFeatureClick?: (properties: GeoJSON.GeoJsonProperties | null) => void;
   readonly onLayersChange?: (layers: LayerConfig[]) => void;
+  readonly is3DEnabled: boolean;
+  readonly combineBoundary: GeographicalBoundary;
 }
 
 function MapCompareOne({
@@ -33,17 +35,24 @@ function MapCompareOne({
   sources,
   layers,
   interactiveLayers,
-  initialViewState,
   mapStyleData,
   style,
-  maxPitch,
   onMapError,
   isLoadingMapData,
   onFeatureClick,
   onLayersChange,
+  is3DEnabled,
+  combineBoundary,
 }: MapCompareOneProps): React.ReactElement {
   const mapRef = useRef<MapRef | null>(null);
   const [currentLayers, setCurrentLayers] = useState<LayerConfig[]>([]);
+  const [mapViewMode, setMapViewMode] = useState<string>(MAP_MODES.TWO_D_VIEW);
+
+  const initialViewState: MapInitialViewState = {
+    zoom: 3,
+    pitch: mapViewMode === MAP_MODES.THREE_D_VIEW ? 65 : 0,
+    bearing: 0,
+  };
 
   useEffect(() => {
     setCurrentLayers(layers);
@@ -58,23 +67,39 @@ function MapCompareOne({
     [currentLayers],
   );
 
+  useEffect(() => {
+    if (!is3DEnabled) {
+      setMapViewMode(MAP_MODES.TWO_D_VIEW);
+    }
+  }, [is3DEnabled]);
+
+  const mapKey = useMemo(() => JSON.stringify(initialViewState), [initialViewState]);
+
   return (
     <Box sx={{ flex: 1, height: '100%' }} data-testid="map-compare-one">
-      <MapToolbarSideBySide layers={currentLayers} setLayers={setCurrentLayers} />
+      <MapToolbarSideBySide
+        layers={currentLayers}
+        setLayers={setCurrentLayers}
+        currentMode={mapViewMode}
+        onSetMode={setMapViewMode}
+        is3DEnabled={is3DEnabled}
+      />
       <MapViewComponent
+        key={mapKey}
         sources={sources}
         layers={currentLayersProps ?? []}
         interactiveLayers={interactiveLayers ?? []}
         initialViewState={initialViewState}
         mapStyleData={mapStyleData}
         style={{ ...style, height: 'calc(100% - 15px)' }}
-        maxPitch={maxPitch}
+        maxPitch={mapViewMode === MAP_MODES.THREE_D_VIEW ? 85 : 0}
         mapRef={mapRef}
         shouldCapture={false}
         onMapCaptured={() => {}}
         onMapError={onMapError}
         isLoadingMapData={isLoadingMapData}
         onFeatureClick={onFeatureClick}
+        combineBoundary={combineBoundary}
       />
     </Box>
   );
@@ -84,7 +109,6 @@ export default MapCompareOne;
 
 MapCompareOne.defaultProps = {
   mapStyleData: undefined,
-  maxPitch: undefined,
   onFeatureClick: undefined,
   onLayersChange: undefined,
 };

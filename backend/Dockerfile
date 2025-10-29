@@ -52,7 +52,10 @@ RUN apt-get update && \
         libuv1-dev \
         libwebp-dev \
         xvfb \
+        fonts-liberation \
+        fontconfig \
     && \
+    fc-cache -f -v && \
     adduser --system --group node && \
     \
     rm -rf /var/lib/apt/lists/*

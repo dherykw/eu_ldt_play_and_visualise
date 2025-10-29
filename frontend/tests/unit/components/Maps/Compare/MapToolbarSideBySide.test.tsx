@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react';
 import MapToolbarSideBySide from '../../../../../src/components/Maps/Compare/MapToolbarSideBySide';
 import MapLayersDropdown from '../../../../../src/components/Maps/Compare/MapLayersDropdown';
 import { LayerConfig } from '../../../../../src/components/Maps/maps.interfaces';
+import { MAP_MODES } from '../../../../../src/config/config.const';
 
 jest.mock('../../../../../src/components/Maps/Compare/MapLayersDropdown');
 
@@ -15,6 +16,9 @@ const defaultLayers: LayerConfig[] = [
 const defaultProps = {
   layers: defaultLayers,
   setLayers: jest.fn(),
+  currentMode: MAP_MODES.TWO_D_VIEW,
+  onSetMode: jest.fn(),
+  is3DEnabled: true,
 };
 
 describe('MapToolbarSideBySide', () => {
@@ -24,7 +28,13 @@ describe('MapToolbarSideBySide', () => {
 
   it('should render the main container and all child components', () => {
     render(
-      <MapToolbarSideBySide layers={defaultProps.layers} setLayers={defaultProps.setLayers} />,
+      <MapToolbarSideBySide
+        layers={defaultProps.layers}
+        setLayers={defaultProps.setLayers}
+        currentMode={defaultProps.currentMode}
+        onSetMode={defaultProps.onSetMode}
+        is3DEnabled={defaultProps.is3DEnabled}
+      />,
     );
 
     expect(screen.getByTestId('map-toolbar-side-by-side')).toBeInTheDocument();
@@ -35,7 +45,13 @@ describe('MapToolbarSideBySide', () => {
 
   it('should pass the correct props to the MapLayersDropdown component', () => {
     render(
-      <MapToolbarSideBySide layers={defaultProps.layers} setLayers={defaultProps.setLayers} />,
+      <MapToolbarSideBySide
+        layers={defaultProps.layers}
+        setLayers={defaultProps.setLayers}
+        currentMode={defaultProps.currentMode}
+        onSetMode={defaultProps.onSetMode}
+        is3DEnabled={defaultProps.is3DEnabled}
+      />,
     );
 
     // Assert that the mock was called
@@ -52,7 +68,13 @@ describe('MapToolbarSideBySide', () => {
 
   it('should render the 2D view button as disabled', () => {
     render(
-      <MapToolbarSideBySide layers={defaultProps.layers} setLayers={defaultProps.setLayers} />,
+      <MapToolbarSideBySide
+        layers={defaultProps.layers}
+        setLayers={defaultProps.setLayers}
+        currentMode={defaultProps.currentMode}
+        onSetMode={defaultProps.onSetMode}
+        is3DEnabled={defaultProps.is3DEnabled}
+      />,
     );
 
     const button2D = screen.getByRole('button', { name: 'domains.maps.buttons.2Dview' });
@@ -61,7 +83,13 @@ describe('MapToolbarSideBySide', () => {
 
   it('should render the 3D view button as disabled', () => {
     render(
-      <MapToolbarSideBySide layers={defaultProps.layers} setLayers={defaultProps.setLayers} />,
+      <MapToolbarSideBySide
+        layers={defaultProps.layers}
+        setLayers={defaultProps.setLayers}
+        currentMode={MAP_MODES.THREE_D_VIEW}
+        onSetMode={defaultProps.onSetMode}
+        is3DEnabled={defaultProps.is3DEnabled}
+      />,
     );
 
     const button3D = screen.getByRole('button', { name: 'domains.maps.buttons.3Dview' });

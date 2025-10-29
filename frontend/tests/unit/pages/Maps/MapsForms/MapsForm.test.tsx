@@ -10,6 +10,7 @@ import MapsForm from '../../../../../src/pages/Maps/MapsForms/MapsForm';
 import MapsFormGeneral from '../../../../../src/pages/Maps/MapsForms/MapsFormGeneral';
 import MapsFormToolbar from '../../../../../src/pages/Maps/MapsForms/MapsFormToolbar';
 import MapsFormVisualization from '../../../../../src/pages/Maps/MapsForms/MapsFormVisualization';
+import { MAP_MODES } from '../../../../../src/config/config.const';
 import {
   applyResolutionMultiplier,
   calculateBaseDimensions,
@@ -287,6 +288,8 @@ describe('MapsForm', () => {
             beforeKey: 'some-before-key',
             key: 'some-key',
             interactive: true,
+            height: 0,
+            unit: '',
           },
         },
       ],
@@ -827,6 +830,8 @@ describe('MapsForm', () => {
         visibility: true,
         interactive: false,
         beforeKey: null,
+        height: 0,
+        unit: 'M',
       },
     });
   });
@@ -914,6 +919,42 @@ describe('MapsForm', () => {
       expect.objectContaining({ isSidebarOpen: true }),
       undefined,
     );
+  });
+
+  it('should switch back to 2D view if 3D becomes disabled while in 3D view mode', async () => {
+    let capturedHandleSetMapMode: (mode: string) => void;
+    (MapsFormToolbar as unknown as jest.Mock).mockImplementation(({ handleSetMapMode }) => {
+      capturedHandleSetMapMode = handleSetMapMode;
+      return <div data-testid="maps-form-toolbar" />;
+    });
+
+    await act(async () => {
+      renderWithProviders(
+        <MapsForm
+          onSubmit={mockSubmit}
+          onCancel={mockCancel}
+          isLoading={false}
+          onMapStyleData={jest.fn()}
+          mapStyleInfo={mockMapStyleInfo}
+        />,
+      );
+    });
+
+    await act(async () => {
+      capturedHandleSetMapMode!(MAP_MODES.THREE_D_VIEW);
+    });
+
+    const { calls } = (MapsFormToolbar as jest.Mock).mock;
+
+    const penultimateCallProps = calls.at(-2)![0];
+    expect(penultimateCallProps).toMatchObject({
+      currentMapMode: MAP_MODES.THREE_D_VIEW,
+    });
+
+    const lastCallProps = calls.at(-1)![0];
+    expect(lastCallProps).toMatchObject({
+      currentMapMode: MAP_MODES.TWO_D_VIEW,
+    });
   });
 
   describe('Export Functionality', () => {

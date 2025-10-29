@@ -231,7 +231,9 @@
         "visibility": "Visible",
         "propField": "Nombre del campo",
         "mapFonts": "Tipo de letra",
-        "interactive": "Interactivo"
+        "interactive": "Interactivo",
+        "height": "Altura",
+        "unitMeasurement": "Unidad de medida"
       },
       "placeholders": {
         "name": "Ingrese el nombre del mapa",
@@ -244,7 +246,8 @@
         "dataLayers": "Seleccione la capa de dato",
         "type": "Seleccione el tipo",
         "color": "Ingrese el color",
-        "mapFonts": "Seleccione tipo de letra"
+        "mapFonts": "Seleccione tipo de letra",
+        "unitMeasurement": "Unidad de medida"
       },
       "confirmation": {
         "mapsModified": "El mapa ha sido modificado. ¿Desea guardar los cambios?"
@@ -272,7 +275,8 @@
           "fill": "Relleno",
           "symbol": "Texto",
           "raster": "Raster",
-          "background": "Fondo"
+          "background": "Fondo",
+          "fill-extrusion": "Edificio"
         },
         "errors": {
           "layerCannotBeDisplayed": "La capa no se puede mostrar",
@@ -402,7 +406,8 @@
     "removeFilter": "Eliminar filtro",
     "of": "de",
     "noRows": "No hay registros",
-    "only_integers": "Solo se permiten números enteros"
+    "only_integers": "Solo se permiten números enteros",
+    "confirm": "Confirmar"
   },
   "errorBoundary": {
     "title": "¡Ups! Algo salió mal.",

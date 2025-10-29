@@ -205,11 +205,13 @@ describe('MapView', () => {
         initialViewState={mockInitialViewState}
         mapStyleData={mockMapStyle}
         style={mockStyle}
+        maxPitch={0}
         mapRef={mockMapRef}
         shouldCapture={false}
         onMapCaptured={mockOnMapCaptured}
         onMapError={mockOnMapError}
         isLoadingMapData={false}
+        combineBoundary={{ minLongitude: 0, minLatitude: 0, maxLongitude: 1, maxLatitude: 1 }}
       />,
     );
     expect(screen.getByTestId('mock-map')).toBeInTheDocument();
@@ -225,11 +227,13 @@ describe('MapView', () => {
         initialViewState={mockInitialViewState}
         mapStyleData={mockMapStyle}
         style={mockStyle}
+        maxPitch={0}
         mapRef={customMapRef}
         shouldCapture={false}
         onMapCaptured={mockOnMapCaptured}
         onMapError={mockOnMapError}
         isLoadingMapData={false}
+        combineBoundary={{ minLongitude: 0, minLatitude: 0, maxLongitude: 1, maxLatitude: 1 }}
       />,
     );
 
@@ -245,11 +249,13 @@ describe('MapView', () => {
         initialViewState={mockInitialViewState}
         mapStyleData={mockMapStyle}
         style={mockStyle}
+        maxPitch={0}
         mapRef={{ current: null }}
         shouldCapture={false}
         onMapCaptured={mockOnMapCaptured}
         onMapError={mockOnMapError}
         isLoadingMapData={false}
+        combineBoundary={{ minLongitude: 0, minLatitude: 0, maxLongitude: 1, maxLatitude: 1 }}
       />,
     );
     expect(screen.getByTestId('mock-map')).toBeInTheDocument();
@@ -268,11 +274,13 @@ describe('MapView', () => {
         initialViewState={mockInitialViewState}
         mapStyleData={mockMapStyle}
         style={mockStyle}
+        maxPitch={0}
         mapRef={mockMapRef}
         shouldCapture={false}
         onMapCaptured={mockOnMapCaptured}
         onMapError={mockOnMapError}
         isLoadingMapData={false}
+        combineBoundary={{ minLongitude: 0, minLatitude: 0, maxLongitude: 1, maxLatitude: 1 }}
       />,
     );
     expect(screen.getByTestId('mock-source-source1')).toBeInTheDocument();
@@ -311,11 +319,13 @@ describe('MapView', () => {
         initialViewState={mockInitialViewState}
         mapStyleData={mockMapStyle}
         style={mockStyle}
+        maxPitch={0}
         mapRef={mockMapRef}
         shouldCapture={false}
         onMapCaptured={mockOnMapCaptured}
         onMapError={mockOnMapError}
         isLoadingMapData={false}
+        combineBoundary={{ minLongitude: 0, minLatitude: 0, maxLongitude: 1, maxLatitude: 1 }}
       />,
     );
     expect(screen.getByTestId('mock-layer-some-key-1')).toBeInTheDocument();
@@ -331,11 +341,13 @@ describe('MapView', () => {
         initialViewState={mockInitialViewState}
         mapStyleData={mockMapStyle}
         style={mockStyle}
+        maxPitch={0}
         mapRef={mockMapRef}
         shouldCapture={false}
         onMapCaptured={mockOnMapCaptured}
         onMapError={mockOnMapError}
         isLoadingMapData={false}
+        combineBoundary={{ minLongitude: 0, minLatitude: 0, maxLongitude: 1, maxLatitude: 1 }}
       />,
     );
     expect(screen.getByTestId('mock-navigation-control')).toBeInTheDocument();
@@ -350,11 +362,13 @@ describe('MapView', () => {
         initialViewState={mockInitialViewState}
         mapStyleData={mockMapStyle}
         style={mockStyle}
+        maxPitch={0}
         mapRef={mockMapRef}
         shouldCapture={false}
         onMapCaptured={mockOnMapCaptured}
         onMapError={mockOnMapError}
         isLoadingMapData={false}
+        combineBoundary={{ minLongitude: 0, minLatitude: 0, maxLongitude: 1, maxLatitude: 1 }}
       />,
     );
     expect(screen.queryByTestId(/mock-source-/)).not.toBeInTheDocument();
@@ -372,11 +386,13 @@ describe('MapView', () => {
         initialViewState={mockInitialViewState}
         mapStyleData={mockMapStyle}
         style={mockStyle}
+        maxPitch={0}
         mapRef={mockMapRef}
         shouldCapture={false}
         onMapCaptured={mockOnMapCaptured}
         onMapError={mockOnMapError}
         isLoadingMapData={false}
+        combineBoundary={{ minLongitude: 0, minLatitude: 0, maxLongitude: 1, maxLatitude: 1 }}
       />,
     );
     expect(screen.getByText(`Zoom: ${mockInitialViewState.zoom.toFixed(2)}`)).toBeInTheDocument();
@@ -391,12 +407,14 @@ describe('MapView', () => {
         initialViewState={mockInitialViewState}
         mapStyleData={mockMapStyle}
         style={mockStyle}
+        maxPitch={0}
         mapRef={mockMapRef}
         shouldCapture
         maxBytesForImage={2000000}
         onMapCaptured={mockOnMapCaptured}
         onMapError={mockOnMapError}
         isLoadingMapData={false}
+        combineBoundary={{ minLongitude: 0, minLatitude: 0, maxLongitude: 1, maxLatitude: 1 }}
       />,
     );
     expect(mockUseMapCapture().captureMap).toHaveBeenCalledWith(
@@ -422,11 +440,13 @@ describe('MapView', () => {
         initialViewState={mockInitialViewState}
         mapStyleData={mockMapStyle}
         style={mockStyle}
+        maxPitch={0}
         mapRef={mockMapRef}
         shouldCapture={false}
         onMapCaptured={mockOnMapCaptured}
         onMapError={mockOnMapError}
         isLoadingMapData={false}
+        combineBoundary={{ minLongitude: 0, minLatitude: 0, maxLongitude: 1, maxLatitude: 1 }}
       />,
     );
 
@@ -450,11 +470,13 @@ describe('MapView', () => {
         initialViewState={mockInitialViewState}
         mapStyleData={mockMapStyle}
         style={mockStyle}
+        maxPitch={0}
         mapRef={mockMapRef}
         shouldCapture={false}
         onMapCaptured={mockOnMapCaptured}
         onMapError={mockOnMapError}
         isLoadingMapData={false}
+        combineBoundary={{ minLongitude: 0, minLatitude: 0, maxLongitude: 1, maxLatitude: 1 }}
       />,
     );
 
@@ -470,11 +492,13 @@ describe('MapView', () => {
         initialViewState={mockInitialViewState}
         mapStyleData={mockMapStyle}
         style={mockStyle}
+        maxPitch={0}
         mapRef={mockMapRef}
         shouldCapture={false}
         onMapCaptured={mockOnMapCaptured}
         onMapError={mockOnMapError}
         isLoadingMapData
+        combineBoundary={{ minLongitude: 0, minLatitude: 0, maxLongitude: 1, maxLatitude: 1 }}
       />,
     );
     expect(screen.getByText('Loading map...')).toBeInTheDocument();
@@ -490,11 +514,13 @@ describe('MapView', () => {
         initialViewState={mockInitialViewState}
         mapStyleData={undefined} // Invalid mapStyle
         style={mockStyle}
+        maxPitch={0}
         mapRef={mockMapRef}
         shouldCapture={false}
         onMapCaptured={mockOnMapCaptured}
         onMapError={mockOnMapError}
         isLoadingMapData={false}
+        combineBoundary={{ minLongitude: 0, minLatitude: 0, maxLongitude: 1, maxLatitude: 1 }}
       />,
     );
     expect(screen.getByTestId('mock-map')).toBeInTheDocument();
@@ -509,11 +535,13 @@ describe('MapView', () => {
         initialViewState={mockInitialViewState}
         mapStyleData={mockMapStyle}
         style={mockStyle}
+        maxPitch={0}
         mapRef={mockMapRef}
         shouldCapture={false}
         onMapCaptured={mockOnMapCaptured}
         onMapError={mockOnMapError}
         isLoadingMapData={false}
+        combineBoundary={{ minLongitude: 0, minLatitude: 0, maxLongitude: 1, maxLatitude: 1 }}
       />,
     );
 
@@ -543,11 +571,13 @@ describe('MapView', () => {
         initialViewState={mockInitialViewState}
         mapStyleData={mockMapStyle}
         style={mockStyle}
+        maxPitch={0}
         mapRef={mockMapRef}
         shouldCapture={false}
         onMapCaptured={mockOnMapCaptured}
         onMapError={mockOnMapError}
         isLoadingMapData={false}
+        combineBoundary={{ minLongitude: 0, minLatitude: 0, maxLongitude: 1, maxLatitude: 1 }}
       />,
     );
 
@@ -578,11 +608,13 @@ describe('MapView', () => {
         initialViewState={mockInitialViewState}
         mapStyleData={mockMapStyle}
         style={mockStyle}
+        maxPitch={0}
         mapRef={mockMapRef}
         shouldCapture={false}
         onMapCaptured={mockOnMapCaptured}
         onMapError={mockOnMapError}
         isLoadingMapData={false}
+        combineBoundary={{ minLongitude: 0, minLatitude: 0, maxLongitude: 1, maxLatitude: 1 }}
       />,
     );
 
@@ -615,12 +647,14 @@ describe('MapView', () => {
         initialViewState={mockInitialViewState}
         mapStyleData={mockMapStyle}
         style={mockStyle}
+        maxPitch={0}
         mapRef={mockMapRef}
         shouldCapture={false}
         onMapCaptured={mockOnMapCaptured}
         onMapError={mockOnMapError}
         isLoadingMapData={false}
         onFeatureClick={mockOnFeatureClick}
+        combineBoundary={{ minLongitude: 0, minLatitude: 0, maxLongitude: 1, maxLatitude: 1 }}
       />,
     );
 
@@ -653,12 +687,14 @@ describe('MapView', () => {
         initialViewState={mockInitialViewState}
         mapStyleData={mockMapStyle}
         style={mockStyle}
+        maxPitch={0}
         mapRef={mockMapRef}
         shouldCapture={false}
         onMapCaptured={mockOnMapCaptured}
         onMapError={mockOnMapError}
         isLoadingMapData={false}
         onFeatureClick={mockOnFeatureClick}
+        combineBoundary={{ minLongitude: 0, minLatitude: 0, maxLongitude: 1, maxLatitude: 1 }}
       />,
     );
 
@@ -715,11 +751,13 @@ describe('MapView keyboard pan behavior', () => {
         initialViewState={mockInitialViewState}
         mapStyleData={mockMapStyle}
         style={mockStyle}
+        maxPitch={0}
         mapRef={mockMapRef}
         shouldCapture={false}
         onMapCaptured={mockOnMapCaptured}
         onMapError={mockOnMapError}
         isLoadingMapData={false}
+        combineBoundary={{ minLongitude: 0, minLatitude: 0, maxLongitude: 1, maxLatitude: 1 }}
       />,
     );
 
@@ -785,11 +823,13 @@ describe('MapView keyboard pan behavior', () => {
         initialViewState={mockInitialViewState}
         mapStyleData={mockMapStyle}
         style={mockStyle}
+        maxPitch={0}
         mapRef={mockMapRef}
         shouldCapture={false}
         onMapCaptured={mockOnMapCaptured}
         onMapError={mockOnMapError}
         isLoadingMapData={false}
+        combineBoundary={{ minLongitude: 0, minLatitude: 0, maxLongitude: 1, maxLatitude: 1 }}
       />,
     );
 
@@ -836,11 +876,13 @@ describe('MapView keyboard pan behavior', () => {
         initialViewState={mockInitialViewState}
         mapStyleData={mockMapStyle}
         style={mockStyle}
+        maxPitch={60}
         mapRef={mockMapRef}
         shouldCapture={false}
         onMapCaptured={mockOnMapCaptured}
         onMapError={mockOnMapError}
         isLoadingMapData={false}
+        combineBoundary={{ minLongitude: 0, minLatitude: 0, maxLongitude: 1, maxLatitude: 1 }}
       />,
     );
 
@@ -886,11 +928,13 @@ describe('MapView keyboard pan behavior', () => {
         initialViewState={mockInitialViewState}
         mapStyleData={mockMapStyle}
         style={mockStyle}
+        maxPitch={0}
         mapRef={mockMapRef}
         shouldCapture={false}
         onMapCaptured={mockOnMapCaptured}
         onMapError={mockOnMapError}
         isLoadingMapData={false}
+        combineBoundary={{ minLongitude: 0, minLatitude: 0, maxLongitude: 1, maxLatitude: 1 }}
       />,
     );
 

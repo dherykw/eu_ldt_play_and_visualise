@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Alert, Box, Button, Typography, useTheme } from '@mui/material';
+import CancelOutlinedIcon from '@mui/icons-material/CancelOutlined';
 import { useTranslation } from 'react-i18next';
 import { IMAGE_TYPE, RATIO_TYPE, RESOLUTION_TYPE } from '../../../utils/mapsExportConst';
 import MapsExportMapAsImage, { MapsExportFormData } from './MapsExportMapAsImage';
@@ -26,6 +27,21 @@ function MapsExport({ onSubmit, error }: MapsExportProps): React.ReactElement {
 
   return (
     <form id="map-export-form" data-testid="map-export-form" onSubmit={handleSubmit(onSubmit)}>
+      {error && (
+        <Box sx={{ mt: 2 }}>
+          <Alert
+            severity="error"
+            icon={<CancelOutlinedIcon fontSize="inherit" />}
+            data-testid="export-error-message"
+            sx={{
+              borderRadius: '8px',
+              backgroundColor: '#FFD9DD',
+            }}
+          >
+            {error.message}
+          </Alert>
+        </Box>
+      )}
       <Box
         sx={{
           display: 'flex',
@@ -84,13 +100,6 @@ function MapsExport({ onSubmit, error }: MapsExportProps): React.ReactElement {
           </Box>
         )}
       </Box>
-      {error && (
-        <Box sx={{ mt: 2 }}>
-          <Alert severity="error" data-testid="export-error-message">
-            {error.message}
-          </Alert>
-        </Box>
-      )}
     </form>
   );
 }

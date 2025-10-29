@@ -231,7 +231,9 @@
         "visibility": "Sichtbar",
         "propField": "Feldname",
         "mapFonts": "Schriftart",
-        "interactive": "Interaktiv"
+        "interactive": "Interaktiv",
+        "height": "Höhe",
+        "unitMeasurement": "Maßeinheit"
       },
       "placeholders": {
         "name": "Geben Sie den Kartennamen ein",
@@ -244,7 +246,8 @@
         "dataLayers": "Wählen Sie die Datenschicht",
         "type": "Wählen Sie den Typ",
         "color": "Geben Sie die Farbe ein",
-        "mapFonts": "Schriftart auswählen"
+        "mapFonts": "Schriftart auswählen",
+        "unitMeasurement": "Maßeinheit"
       },
       "confirmation": {
         "mapsModified": "Die Karte wurde geändert. Möchten Sie die Änderungen speichern?"
@@ -272,7 +275,8 @@
           "fill": "Füllung",
           "symbol": "Text",
           "raster": "Raster",
-          "background": "Hintergrund"
+          "background": "Hintergrund",
+          "fill-extrusion": "Gebäude"
         },
         "errors": {
           "layerCannotBeDisplayed": "Ebene kann nicht angezeigt werden",
@@ -319,6 +323,78 @@
       "buttons": {
         "accept": "Akzeptieren und fortfahren",
         "reject": "Anwendung beenden"
+      }
+    },
+    "plots": {
+      "home": "Diagramme zu [{{dataLayerName}}]",
+      "create": "Neues Diagramm",
+      "create_success": "Ein neues Diagramm wurde hinzugefügt",
+      "edit": "Diagramm bearbeiten",
+      "edit_success": "Diagramm erfolgreich aktualisiert",
+      "delete_success": "Diagramm erfolgreich gelöscht",
+      "no_data": "Keine Diagramme gefunden.",
+      "click_new": "Klicken Sie auf 'Neues Diagramm', um zu beginnen.",
+      "load_error": "Fehler beim Laden der Diagramme",
+      "mutate_error": "Fehler beim Speichern des Diagramms",
+      "delete_error": "Fehler beim Löschen des Diagramms",
+      "delete_title": "Diagramm löschen",
+      "delete_body": "Sind Sie sicher, dass Sie dieses Diagramm löschen möchten?",
+      "errors": {
+        "nameExists": "Der Diagrammname existiert bereits",
+        "invalidJsonConfiguration": "Die Konfiguration muss ein gültiges JSON-Objekt sein"
+      },
+      "sections": {
+        "plotInformation": "Grundlegende Informationen",
+        "configurationInformation": "Diagrammkonfiguration",
+        "details": "Details",
+        "plotChart": "Diagramm Vorschau"
+      },
+      "fields": {
+        "name": "Name",
+        "associationType": "Assoziationstyp",
+        "plotType": "Diagrammtyp",
+        "configuration": "Konfiguration",
+        "barStyle": "Balkenstil",
+        "vertical": "Vertikal",
+        "horizontal": "Horizontal",
+        "interval": "Intervall",
+        "histogramStyle": "Histogrammstil",
+        "histogramType": "Histogrammtyp",
+        "categories": "Kategorien",
+        "values": "Werte",
+        "minValue": "Min Wert",
+        "maxValue": "Max Wert",
+        "xAxis": "X Achse",
+        "yAxis": "Y Achse",
+        "xAxisTitle": "X Achsentitel",
+        "yAxisTitle": "Y Achsentitel"
+      },
+      "selectValues":{
+        "absoluteFrequency": "Absolute Häufigkeit",
+        "relativeFrequency": "Relative Häufigkeit"
+      },
+      "placeholders": {
+        "name": "Geben Sie den Diagrammnamen ein",
+        "associationType": "Wählen Sie den Assoziationstyp",
+        "plotType": "Wählen Sie den Diagrammtyp",
+        "configuration": "Geben Sie die JSON-Konfiguration ein",
+        "categories": "Wählen Sie Kategorien",
+        "values": "Wählen Sie Werte",
+        "minValue": "Geben Sie den Minimalwert ein",
+        "maxValue": "Geben Sie den Maximalwert ein",
+        "style": "Wählen Sie den Stil"
+      },
+      "associationTypes": {
+        "ELEMENT": "Element",
+        "LAYER": "Ebene",
+        "SCENARIO": "Szenario"
+      },
+      "plotTypes":{
+        "BAR_DIAGRAM": "Balkendiagramm",
+        "PIE_CHART": "Kreisdiagramm",
+        "HISTOGRAM": "Histogramm",
+        "SCATTERPLOT": "Punktdiagramm",
+        "TIME_SERIES_PLOT": "Zeitreihendiagramm"
       }
     }
   },
@@ -402,7 +478,8 @@
     "of": "von",
     "noRows": "Keine Zeilen",
     "removeFilter": "Filter entfernen",
-    "only_integers": "Nur ganze Zahlen sind erlaubt"
+    "only_integers": "Nur ganze Zahlen sind erlaubt",
+    "confirm": "Bestätigen"
   },
   "errorBoundary": {
     "title": "Hoppla! Etwas ist schief gelaufen.",

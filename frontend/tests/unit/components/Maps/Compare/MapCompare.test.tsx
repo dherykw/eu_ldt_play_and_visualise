@@ -15,18 +15,11 @@ const defaultProps = {
   sources: [],
   layers: [],
   interactiveLayers: ['layer1'],
-  initialViewState: {
-    longitude: 0,
-    latitude: 0,
-    zoom: 1,
-    bounds: [
-      [0, 0],
-      [10, 10],
-    ] as [[number, number], [number, number]],
-  },
   style: { width: '100%', height: '500px' },
   onMapError: jest.fn(),
   isLoadingMapData: false,
+  is3DEnabled: true,
+  combineBoundary: { minLongitude: 0, minLatitude: 0, maxLongitude: 1, maxLatitude: 1 },
 };
 
 describe('MapCompare', () => {
@@ -41,10 +34,11 @@ describe('MapCompare', () => {
         sources={defaultProps.sources}
         layers={defaultProps.layers}
         interactiveLayers={defaultProps.interactiveLayers}
-        initialViewState={defaultProps.initialViewState}
         style={defaultProps.style}
         onMapError={defaultProps.onMapError}
         isLoadingMapData={defaultProps.isLoadingMapData}
+        is3DEnabled={defaultProps.is3DEnabled}
+        combineBoundary={defaultProps.combineBoundary}
       />,
     );
     expect(MockedMapCompareOne).toHaveBeenCalledTimes(2);
@@ -57,10 +51,11 @@ describe('MapCompare', () => {
         sources={defaultProps.sources}
         layers={defaultProps.layers}
         interactiveLayers={defaultProps.interactiveLayers}
-        initialViewState={defaultProps.initialViewState}
         style={defaultProps.style}
         onMapError={defaultProps.onMapError}
         isLoadingMapData={defaultProps.isLoadingMapData}
+        is3DEnabled={defaultProps.is3DEnabled}
+        combineBoundary={defaultProps.combineBoundary}
       />,
     );
 
@@ -68,7 +63,6 @@ describe('MapCompare', () => {
       ...defaultProps,
       style: { ...defaultProps.style, borderBottomLeftRadius: '8px' },
       mapStyleData: undefined,
-      maxPitch: undefined,
       onFeatureClick: undefined,
       onLayersChange: expect.any(Function),
     };
@@ -89,7 +83,6 @@ describe('MapCompare', () => {
   it('should pass optional props to both children when they are provided', () => {
     const optionalProps = {
       mapStyleData: { version: 8 as const, sources: {}, layers: [] },
-      maxPitch: 60,
       onFeatureClick: jest.fn(),
       onLayersChange: expect.any(Function),
     };
@@ -100,13 +93,13 @@ describe('MapCompare', () => {
         sources={defaultProps.sources}
         layers={defaultProps.layers}
         interactiveLayers={defaultProps.interactiveLayers}
-        initialViewState={defaultProps.initialViewState}
         style={defaultProps.style}
         onMapError={defaultProps.onMapError}
         isLoadingMapData={defaultProps.isLoadingMapData}
         mapStyleData={optionalProps.mapStyleData}
-        maxPitch={optionalProps.maxPitch}
         onFeatureClick={optionalProps.onFeatureClick}
+        is3DEnabled={defaultProps.is3DEnabled}
+        combineBoundary={defaultProps.combineBoundary}
       />,
     );
 
@@ -134,7 +127,6 @@ describe('MapCompare', () => {
         layers={defaultProps.layers}
         // @ts-expect-error Testing undefined case
         interactiveLayers={undefined}
-        initialViewState={defaultProps.initialViewState}
         style={defaultProps.style}
         onMapError={defaultProps.onMapError}
         isLoadingMapData={defaultProps.isLoadingMapData}

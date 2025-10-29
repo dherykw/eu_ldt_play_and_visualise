@@ -20,6 +20,7 @@ interface MapsFormToolbarProps {
   readonly hasLayers: boolean;
   readonly onSave: () => void;
   readonly handleValidateFields: () => Promise<boolean>;
+  readonly enable3D: boolean;
 }
 
 function MapsFormToolbar({
@@ -35,6 +36,7 @@ function MapsFormToolbar({
   currentMapMode,
   hasLayers,
   handleValidateFields,
+  enable3D,
 }: MapsFormToolbarProps): React.ReactElement {
   const { t } = useTranslation();
   const TRANSLATION_PREFIX = 'domains.maps';
@@ -61,6 +63,7 @@ function MapsFormToolbar({
           handleSetMapMode={handleSetMapMode}
           currentMapMode={currentMapMode}
           hasLayers={hasLayers}
+          enable3D={enable3D}
         />
         <Box
           sx={{

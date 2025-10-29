@@ -177,6 +177,8 @@ describe('MapsFormListItem', () => {
           visibility: true,
           beforeKey: null,
           interactive: false,
+          height: 0,
+          unit: '',
         },
       },
       {
@@ -191,6 +193,8 @@ describe('MapsFormListItem', () => {
           visibility: false,
           beforeKey: null,
           interactive: false,
+          height: 0,
+          unit: '',
         },
       },
     ];
@@ -340,6 +344,8 @@ describe('MapsFormListItem', () => {
           visibility: true,
           beforeKey: null,
           interactive: false,
+          height: 0,
+          unit: '',
         },
       },
       {
@@ -354,6 +360,8 @@ describe('MapsFormListItem', () => {
           visibility: false,
           beforeKey: null,
           interactive: false,
+          height: 0,
+          unit: '',
         },
       },
     ];

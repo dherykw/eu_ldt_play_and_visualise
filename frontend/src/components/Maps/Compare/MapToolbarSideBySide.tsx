@@ -5,15 +5,28 @@ import { useTranslation } from 'react-i18next';
 import PVButton from '../../PVButton/PVButton';
 import { LayerConfig } from '../maps.interfaces';
 import MapLayersDropdown from './MapLayersDropdown';
+import { MAP_MODES } from '../../../config/config.const';
 
 interface MapToolbarSideBySideProps {
   readonly layers: LayerConfig[];
   readonly setLayers: React.Dispatch<React.SetStateAction<LayerConfig[]>>;
+  readonly currentMode: string;
+  readonly onSetMode: (mode: string) => void;
+  readonly is3DEnabled: boolean;
 }
 
-function MapToolbarSideBySide({ layers, setLayers }: MapToolbarSideBySideProps) {
+function MapToolbarSideBySide({
+  layers,
+  setLayers,
+  currentMode,
+  onSetMode,
+  is3DEnabled,
+}: MapToolbarSideBySideProps) {
   const { t } = useTranslation();
   const TRANSLATION_PREFIX = 'domains.maps.buttons';
+
+  const is2DActive = currentMode === MAP_MODES.TWO_D_VIEW;
+  const is3DActive = currentMode === MAP_MODES.THREE_D_VIEW;
 
   return (
     <Box
@@ -29,11 +42,25 @@ function MapToolbarSideBySide({ layers, setLayers }: MapToolbarSideBySideProps) 
       data-testid="map-toolbar-side-by-side"
     >
       <MapLayersDropdown layers={layers} setLayers={setLayers} />
-      <PVButton variants={{ type: 'primary', scope: 'mapCompare' }} modifiers={{ disabled: true }}>
+      <PVButton
+        variants={{ type: 'primary', scope: 'mapCompare' }}
+        modifiers={{
+          selected: is2DActive,
+          disabled: is2DActive,
+        }}
+        onClick={() => onSetMode(MAP_MODES.TWO_D_VIEW)}
+      >
         <InfoOutlineIcon fontSize="small" />
         {t(`${TRANSLATION_PREFIX}.2Dview`)}
       </PVButton>
-      <PVButton variants={{ type: 'primary', scope: 'mapCompare' }} modifiers={{ disabled: true }}>
+      <PVButton
+        variants={{ type: 'primary', scope: 'mapCompare' }}
+        modifiers={{
+          selected: is3DActive,
+          disabled: is3DActive || !is3DEnabled,
+        }}
+        onClick={() => onSetMode(MAP_MODES.THREE_D_VIEW)}
+      >
         <ThreeDRotationIcon fontSize="small" />
         {t(`${TRANSLATION_PREFIX}.3Dview`)}
       </PVButton>

@@ -36,6 +36,7 @@ describe('MapsFormToolbar', () => {
         hasLayers
         onSave={defaultProps.onSave}
         handleValidateFields={defaultProps.handleValidateFields}
+        enable3D={false}
       />,
     );
     expect(
@@ -58,6 +59,7 @@ describe('MapsFormToolbar', () => {
         hasLayers
         onSave={defaultProps.onSave}
         handleValidateFields={defaultProps.handleValidateFields}
+        enable3D={false}
       />,
     );
     expect(
@@ -80,6 +82,7 @@ describe('MapsFormToolbar', () => {
         hasLayers
         onSave={defaultProps.onSave}
         handleValidateFields={defaultProps.handleValidateFields}
+        enable3D={false}
       />,
     );
     expect(
@@ -102,6 +105,7 @@ describe('MapsFormToolbar', () => {
         hasLayers
         onSave={defaultProps.onSave}
         handleValidateFields={defaultProps.handleValidateFields}
+        enable3D={false}
       />,
     );
     fireEvent.click(screen.getByRole('button', { name: 'domains.maps.buttons.mapSettings' }));
@@ -123,6 +127,7 @@ describe('MapsFormToolbar', () => {
         hasLayers
         onSave={defaultProps.onSave}
         handleValidateFields={defaultProps.handleValidateFields}
+        enable3D={false}
       />,
     );
 
@@ -154,6 +159,7 @@ describe('MapsFormToolbar', () => {
         hasLayers
         onSave={defaultProps.onSave}
         handleValidateFields={defaultProps.handleValidateFields}
+        enable3D={false}
       />,
     );
     fireEvent.click(screen.getByRole('button', { name: 'common.close' }));
@@ -175,6 +181,7 @@ describe('MapsFormToolbar', () => {
         hasLayers
         onSave={defaultProps.onSave}
         handleValidateFields={defaultProps.handleValidateFields}
+        enable3D={false}
       />,
     );
     expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
@@ -193,6 +200,7 @@ describe('MapsFormToolbar', () => {
         hasLayers
         onSave={defaultProps.onSave}
         handleValidateFields={defaultProps.handleValidateFields}
+        enable3D={false}
       />,
     );
     expect(screen.getByRole('button', { name: 'common.saving' })).toBeInTheDocument();
@@ -213,6 +221,7 @@ describe('MapsFormToolbar', () => {
         hasLayers
         onSave={defaultProps.onSave}
         handleValidateFields={defaultProps.handleValidateFields}
+        enable3D={false}
       />,
     );
     expect(screen.getByRole('button', { name: 'common.save' })).not.toBeDisabled();
@@ -231,6 +240,7 @@ describe('MapsFormToolbar', () => {
         hasLayers
         onSave={defaultProps.onSave}
         handleValidateFields={defaultProps.handleValidateFields}
+        enable3D={false}
       />,
     );
     expect(screen.getByRole('button', { name: 'common.save' })).toBeDisabled();
@@ -251,6 +261,7 @@ describe('MapsFormToolbar', () => {
         hasLayers
         onSave={defaultProps.onSave}
         handleValidateFields={defaultProps.handleValidateFields}
+        enable3D={false}
       />,
     );
     expect(
@@ -273,6 +284,7 @@ describe('MapsFormToolbar', () => {
         hasLayers
         onSave={defaultProps.onSave}
         handleValidateFields={defaultProps.handleValidateFields}
+        enable3D={false}
       />,
     );
     expect(screen.queryAllByRole('button', { name: 'common.save' })).toHaveLength(1);

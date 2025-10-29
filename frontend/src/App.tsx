@@ -91,7 +91,7 @@ function AppContent() {
                 }
               />
               <Route path={APP_ROUTES.DATALAYERS} element={<DataLayers />} />
-              <Route path={APP_ROUTES.PLOTS} element={<Plots />} />
+              <Route path="/dataLayers/:dataLayerId/plots" element={<Plots />} />
               <Route path="/assets" element={<Assets />} />
               <Route path="/log-revision" element={<LogRevision />} />
             </Route>

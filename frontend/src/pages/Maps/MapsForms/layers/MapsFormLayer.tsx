@@ -12,7 +12,7 @@ import PVDataSelect from '../../../../components/PVDataSelect/PVDataSelect';
 import { MAX_LENGTH_FIELDS } from '../../../../config/config.const';
 import { IFilter, IFilterOperator } from '../../../../config/interfaces';
 import { LayerFormData } from '../../../../models/maps.model';
-import { LAYER_TYPES, LAYER_TYPES_WITH_TEXT_FIELD } from '../../../../utils/mapUtils';
+import { LAYER_TYPES } from '../../../../utils/mapUtils';
 
 export interface MapsFormLayerProps {
   readonly onCancel: () => void;
@@ -115,8 +115,16 @@ function MapsFormLayer({
           }}
         />
       </Box>
-      {LAYER_TYPES_WITH_TEXT_FIELD.includes(watchedLayerType) && (
-        <Box sx={{ flex: '1 1 48%', maxWidth: '402px', gap: 2 }}>
+      {watchedLayerType === 'symbol' && (
+        <Box
+          sx={{
+            display: 'flex',
+            flexDirection: 'column',
+            flex: '1 1 48%',
+            maxWidth: '402px',
+            gap: 3,
+          }}
+        >
           <PVTextField
             name="configuration.propField"
             control={control}
@@ -132,7 +140,6 @@ function MapsFormLayer({
               InputProps: {
                 className: 'input-style',
                 inputProps: { maxLength: MAX_LENGTH_FIELDS.MEDIUM + 1 },
-                sx: { marginBottom: '16px' },
               },
             }}
           />
@@ -148,6 +155,55 @@ function MapsFormLayer({
               fullWidth: true,
               InputProps: { className: 'input-style' },
               placeholder: t(`${TRANSLATION_PREFIX}.placeholders.mapFonts`),
+            }}
+          />
+        </Box>
+      )}
+      {watchedLayerType === 'fill-extrusion' && (
+        <Box
+          sx={{
+            display: 'flex',
+            flexDirection: 'column',
+            flex: '1 1 48%',
+            maxWidth: '402px',
+            gap: 3,
+          }}
+        >
+          <PVTextField
+            name="configuration.height"
+            control={control}
+            label={t(`${TRANSLATION_PREFIX}.fields.height`)}
+            rules={{
+              required: t('common.required_field'),
+              maxLength: {
+                value: MAX_LENGTH_FIELDS.MEDIUM,
+                message: t('common.max_length_field', { value: MAX_LENGTH_FIELDS.MEDIUM }),
+              },
+            }}
+            muiProps={{
+              InputProps: {
+                className: 'input-style',
+                inputProps: { maxLength: MAX_LENGTH_FIELDS.MEDIUM + 1 },
+              },
+            }}
+          />
+          <PVSelect
+            name="configuration.unit"
+            control={control}
+            label={t(`${TRANSLATION_PREFIX}.fields.unitMeasurement`)}
+            options={[
+              { label: 'm', value: 'M' },
+              { label: 'dm', value: 'DM' },
+              { label: 'cm', value: 'CM' },
+              { label: 'mm', value: 'MM' },
+            ]}
+            rules={{
+              required: t('common.required_field'),
+            }}
+            textFieldProps={{
+              fullWidth: true,
+              InputProps: { className: 'input-style' },
+              placeholder: t(`${TRANSLATION_PREFIX}.placeholders.unitMeasurement`),
             }}
           />
         </Box>
@@ -188,8 +244,9 @@ function MapsFormLayer({
         sx={{
           display: 'flex',
           alignItems: 'center',
-          justifyContent: 'center',
+          justifyContent: 'left',
           maxWidth: '402px',
+          ml: 2,
         }}
       >
         <PVSwitch
@@ -203,16 +260,16 @@ function MapsFormLayer({
         sx={{
           display: 'flex',
           alignItems: 'center',
-          justifyContent: 'center',
+          justifyContent: 'right',
           maxWidth: '402px',
           gap: '8px',
         }}
       >
-        <PVButton onClick={onSubmit} variants={{ type: 'primary', scope: 'crud' }}>
-          {t('common.ok')}
-        </PVButton>
         <PVButton onClick={onCancel} variants={{ type: 'secondary', scope: 'crud' }}>
           {t('common.cancel')}
+        </PVButton>
+        <PVButton onClick={onSubmit} variants={{ type: 'primary', scope: 'crud' }}>
+          {t('common.confirm')}
         </PVButton>
       </Box>
     </Box>

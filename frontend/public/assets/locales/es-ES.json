@@ -231,7 +231,9 @@
         "visibility": "Visible",
         "propField": "Nombre del campo",
         "mapFonts": "Tipo de letra",
-        "interactive": "Interactivo"
+        "interactive": "Interactivo",
+        "height": "Altura",
+        "unitMeasurement": "Unidad de medida"
       },
       "placeholders": {
         "name": "Ingrese el nombre del mapa",
@@ -244,7 +246,8 @@
         "dataLayers": "Seleccione la capa de dato",
         "type": "Seleccione el tipo",
         "color": "Ingrese el color",
-        "mapFonts": "Seleccione tipo de letra"
+        "mapFonts": "Seleccione tipo de letra",
+        "unitMeasurement": "Unidad de medida"
       },
       "confirmation": {
         "mapsModified": "El mapa ha sido modificado. ¿Desea guardar los cambios?"
@@ -272,7 +275,8 @@
           "fill": "Relleno",
           "symbol": "Texto",
           "raster": "Raster",
-          "background": "Fondo"
+          "background": "Fondo",
+          "fill-extrusion": "Edificio"
         },
         "errors": {
           "layerCannotBeDisplayed": "La capa no se puede mostrar",
@@ -319,6 +323,78 @@
       "buttons": {
         "accept": "Aceptar y continuar",
         "reject": "Salir de la aplicación"
+      }
+    },
+    "plots": {
+      "home": "Gráficos Asociados a [{{dataLayerName}}]",
+      "create": "Nuevo Gráfico",
+      "create_success": "Se ha añadido un nuevo gráfico",
+      "edit": "Editar Gráfico",
+      "edit_success": "Gráfico actualizado correctamente",
+      "delete_success": "Gráfico eliminado correctamente",
+      "no_data": "No se encontraron gráficos.",
+      "click_new": "Haga clic en 'Nuevo Gráfico' para comenzar.",
+      "load_error": "Error al cargar gráficos",
+      "mutate_error": "Error al guardar gráfico",
+      "delete_error": "Error al eliminar gráfico",
+      "delete_title": "Eliminar Gráfico",
+      "delete_body": "¿Estás seguro de que quieres eliminar este gráfico?",
+      "errors": {
+        "nameExists": "El nombre del gráfico ya existe",
+        "invalidJsonConfiguration": "La configuración debe ser un objeto JSON válido"
+      },
+      "sections": {
+        "plotInformation": "Información Básica",
+        "configurationInformation": "Configuración del Gráfico",
+        "details": "Detalles",
+        "plotChart": "Vista Previa del Gráfico"
+      },
+      "fields": {
+        "name": "Nombre",
+        "associationType": "Tipo de Asociación",
+        "plotType": "Tipo de Gráfico",
+        "configuration": "Configuración",
+        "barStyle": "Estilo de Barra",
+        "vertical": "Vertical",
+        "horizontal": "Horizontal",
+        "interval": "Intervalo",
+        "histogramStyle": "Estilo de Histograma",
+        "histogramType": "Tipo de Histograma",
+        "categories": "Categorías",
+        "values": "Valores",
+        "minValue": "Valor Mínimo",
+        "maxValue": "Valor Máximo",
+        "xAxis": "Eje X",
+        "yAxis": "Eje Y",
+        "xAxisTitle": "Título del Eje X",
+        "yAxisTitle": "Título del Eje Y"
+      },
+      "selectValues":{
+        "absoluteFrequency": "Frecuencia Absoluta",
+        "relativeFrequency": "Frecuencia Relativa"
+      },
+      "placeholders": {
+        "name": "Ingrese el nombre del gráfico",
+        "associationType": "Seleccione el tipo de asociación",
+        "plotType": "Seleccione el tipo de gráfico",
+        "configuration": "Ingrese la configuración JSON",
+        "categories": "Seleccione categorías",
+        "values": "Seleccione valores",
+        "minValue": "Ingrese el valor mínimo",
+        "maxValue": "Ingrese el valor máximo",
+        "style": "Seleccione el estilo"
+      },
+      "associationTypes": {
+        "ELEMENT": "Elemento",
+        "LAYER": "Capa",
+        "SCENARIO": "Escenario"
+      },
+      "plotTypes":{
+        "BAR_DIAGRAM": "Diagrama de Barras",
+        "PIE_CHART": "Diagrama de Pastel",
+        "HISTOGRAM": "Histograma",
+        "SCATTERPLOT": "Diagrama de Dispersión",
+        "TIME_SERIES_PLOT": "Diagrama de Series Temporales"
       }
     }
   },
@@ -402,7 +478,8 @@
     "removeFilter": "Eliminar filtro",
     "of": "de",
     "noRows": "No hay registros",
-    "only_integers": "Solo se permiten números enteros"
+    "only_integers": "Solo se permiten números enteros",
+    "confirm": "Confirmar"
   },
   "errorBoundary": {
     "title": "¡Ups! Algo salió mal.",

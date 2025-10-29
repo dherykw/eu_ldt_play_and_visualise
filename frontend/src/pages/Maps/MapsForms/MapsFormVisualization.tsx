@@ -11,6 +11,7 @@ import type {
 import MapView from '../../../components/Maps/MapView';
 import { useApiService } from '../../../context/ApiServiceContext';
 import { GeographicalBoundary } from '../../../models/municipalities.model';
+import { MAP_MODES } from '../../../config/config.const';
 
 export interface MapsFormVisualizationProps {
   readonly id: string | undefined;
@@ -26,6 +27,7 @@ export interface MapsFormVisualizationProps {
   readonly currentMapMode: string;
   readonly onApplyCompareResult?: (layers: LayerConfig[]) => void;
   readonly combineBoundary: GeographicalBoundary;
+  readonly on3DStatusChange: (enabled: boolean) => void;
 }
 
 function MapsFormVisualization({
@@ -42,15 +44,12 @@ function MapsFormVisualization({
   currentMapMode,
   onApplyCompareResult,
   combineBoundary,
+  on3DStatusChange,
 }: MapsFormVisualizationProps) {
   const apiService = useApiService();
   const initialViewState: MapInitialViewState = {
-    bounds: [
-      [combineBoundary.minLongitude, combineBoundary.minLatitude],
-      [combineBoundary.maxLongitude, combineBoundary.maxLatitude],
-    ],
     zoom: 3,
-    pitch: 0,
+    pitch: currentMapMode === MAP_MODES.THREE_D_VIEW ? 65 : 0,
     bearing: 0,
   };
 
@@ -76,7 +75,6 @@ function MapsFormVisualization({
         mapStyle={mapStyle}
         style={style}
         layers={layers}
-        maxPitch={85}
         MapViewComponent={MapView}
         mapRef={mapRef}
         shouldCapture={shouldCapture}
@@ -87,6 +85,8 @@ function MapsFormVisualization({
         onMapStyleData={onMapStyleData}
         currentMapMode={currentMapMode}
         onApplyCompareResult={onApplyCompareResult}
+        on3DStatusChange={on3DStatusChange}
+        combineBoundary={combineBoundary}
       />
     </Box>
   );

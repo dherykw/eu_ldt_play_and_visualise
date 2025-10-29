@@ -1,13 +1,13 @@
-import { render, screen, fireEvent, waitFor, within, act } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import DataLayersForm, {
-  DataLayersFormAdapter,
-} from '../../../../src/pages/DataLayers/DataLayersForm';
-import { IApiService } from '../../../../src/services/api/IApiService';
 import { ApiServiceContext } from '../../../../src/context/ApiServiceContext';
 import useList from '../../../../src/hooks/useList';
 import { useValidateUnique } from '../../../../src/hooks/useValidateUnique';
 import { DataLayerType } from '../../../../src/models/dataLayers.model';
+import DataLayersForm, {
+  DataLayersFormAdapter,
+} from '../../../../src/pages/DataLayers/DataLayersForm';
+import { IApiService } from '../../../../src/services/api/IApiService';
 
 jest.mock('../../../../src/hooks/useList');
 jest.mock('../../../../src/hooks/useValidateUnique');
@@ -17,6 +17,19 @@ jest.mock('../../../../src/hooks/useAppConfig', () => ({
       apiBaseUrl: 'https://localhost:3000/api',
     },
   }),
+}));
+
+jest.mock('../../../../src/pages/Plots/Plots', () => {
+  function MockPlots() {
+    return <div data-testid="plots-component">Plots Component</div>;
+  }
+  return MockPlots;
+});
+
+jest.mock('../../../../src/context/DataLayerIdContext', () => ({
+  DataLayerIdProvider: ({ children }: { readonly children: React.ReactNode }) => (
+    <div data-testid="data-layer-id-provider">{children}</div>
+  ),
 }));
 
 // Mock the IApiService

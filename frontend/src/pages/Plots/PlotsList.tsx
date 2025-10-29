@@ -1,0 +1,69 @@
+import Box from '@mui/material/Box';
+import { GridColDef } from '@mui/x-data-grid';
+import { useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
+import PVActionsMenu, { createDefaultPVActions } from '../../components/PVDataGrid/PVActionsMenu';
+import GenericDataGrid from '../../components/PVDataGrid/PVDataGrid';
+import { ListActions } from '../../crud/CrudView';
+import { PlotsModel } from '../../models/plots.model';
+
+interface PlotsListProps {
+  readonly data: PlotsModel[];
+  readonly actions: ListActions<PlotsModel>;
+  readonly checkboxSelection: boolean;
+}
+
+function PlotsList({ data, actions, checkboxSelection }: PlotsListProps) {
+  const { t } = useTranslation();
+
+  const getActions = useCallback(
+    (record: PlotsModel) => {
+      const editAction = () => actions?.onEdit?.(record);
+      const removeAction = () => actions?.onRemove?.(record);
+      return createDefaultPVActions(t, editAction, removeAction);
+    },
+    [t, actions],
+  );
+
+  const columns: GridColDef<PlotsModel>[] = [
+    {
+      field: 'name',
+      headerName: t('domains.plots.fields.name'),
+      minWidth: 450,
+      sortable: true,
+      disableColumnMenu: true,
+    },
+    {
+      field: 'plot_type',
+      headerName: t('domains.plots.fields.plotType'),
+      width: 200,
+      sortable: true,
+      flex: 1,
+      disableColumnMenu: true,
+    },
+    {
+      field: 'actions',
+      renderHeader: () => null,
+      sortable: false,
+      filterable: false,
+      disableColumnMenu: true,
+      renderCell: (params) => (
+        <Box sx={{ display: 'flex', justifyContent: 'flex-end', width: '100%' }}>
+          <PVActionsMenu<PlotsModel> record={params.row} actions={getActions(params.row)} />
+        </Box>
+      ),
+    },
+  ];
+
+  return (
+    <GenericDataGrid
+      variants={{ scope: 'crud' }}
+      rows={data}
+      columns={columns}
+      checkboxSelection={checkboxSelection}
+      disableRowSelectionOnClick
+      testId="data-list"
+    />
+  );
+}
+export default PlotsList;

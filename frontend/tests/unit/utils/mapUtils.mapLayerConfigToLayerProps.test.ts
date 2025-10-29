@@ -1084,4 +1084,103 @@ describe('mapLayerConfigToLayerProps', () => {
       expect(mapLayerConfigToLayerProps(layerConfig)).toEqual(expectedLayerProps);
     });
   });
+
+  describe('fill-extrusion layer', () => {
+    it('should correctly map LayerConfig for a "fill-extrusion" layer', () => {
+      const layerConfig: LayerConfig = {
+        id: 'extrusion-source-id',
+        rhfId: 'rhf-extrusion-id',
+        configuration: {
+          type: 'fill-extrusion',
+          key: 'extrusion-layer-key',
+          color: '#FFA500',
+          opacity: '75',
+          visibility: 'true',
+          height: 'building_height',
+          unit: 'METERS',
+        },
+      };
+
+      const expectedLayerProps: LayerProps = {
+        id: 'extrusion-layer-key',
+        type: 'fill-extrusion',
+        source: 'extrusion-source-id',
+        paint: {
+          'fill-extrusion-color': '#FFA500',
+          'fill-extrusion-opacity': 0.75,
+          'fill-extrusion-height': ['get', 'building_height'],
+        },
+        layout: {
+          visibility: 'visible',
+        },
+        beforeId: undefined,
+      };
+
+      expect(mapLayerConfigToLayerProps(layerConfig)).toEqual(expectedLayerProps);
+    });
+
+    it('should correctly handle unit conversion for height (e.g., centimeters to meters)', () => {
+      const layerConfig: LayerConfig = {
+        id: 'extrusion-source-cm',
+        rhfId: 'rhf-extrusion-cm',
+        configuration: {
+          type: 'fill-extrusion',
+          key: 'extrusion-layer-cm-key',
+          color: '#8A2BE2',
+          opacity: '100',
+          visibility: 'true',
+          height: 'building_height_cm',
+          unit: 'CM',
+        },
+      };
+
+      const expectedLayerProps: LayerProps = {
+        id: 'extrusion-layer-cm-key',
+        type: 'fill-extrusion',
+        source: 'extrusion-source-cm',
+        paint: {
+          'fill-extrusion-color': '#8A2BE2',
+          'fill-extrusion-opacity': 1,
+          'fill-extrusion-height': ['/', ['get', 'building_height_cm'], 100],
+        },
+        layout: {
+          visibility: 'visible',
+        },
+        beforeId: undefined,
+      };
+
+      expect(mapLayerConfigToLayerProps(layerConfig)).toEqual(expectedLayerProps);
+    });
+
+    it('should use default values for "fill-extrusion" layer when optional properties are missing', () => {
+      const layerConfig: LayerConfig = {
+        id: 'extrusion-source-defaults',
+        rhfId: 'rhf-extrusion-defaults',
+        configuration: {
+          type: 'fill-extrusion',
+          key: 'extrusion-layer-defaults-key',
+          visibility: 'true',
+          height: 'height_prop',
+          unit: 'METERS',
+        },
+      };
+
+      const expectedLayerProps: LayerProps = {
+        id: 'extrusion-layer-defaults-key',
+        type: 'fill-extrusion',
+        source: 'extrusion-source-defaults',
+        paint: {
+          'fill-extrusion-color': '#000000',
+          'fill-extrusion-opacity': 1,
+          'fill-extrusion-height': ['get', 'height_prop'],
+        },
+        layout: {
+          visibility: 'visible',
+        },
+        beforeId: undefined,
+      };
+
+      expect(mapLayerConfigToLayerProps(layerConfig)).toEqual(expectedLayerProps);
+    });
+  });
 });

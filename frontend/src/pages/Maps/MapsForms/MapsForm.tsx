@@ -243,6 +243,8 @@ function MapsForm({
       visibility: true,
       interactive: false,
       beforeKey: null,
+      height: 0,
+      unit: 'M',
     },
   });
 
@@ -418,13 +420,17 @@ function MapsForm({
       onSubmit(formData);
     }
   };
+  const [is3DEnabled, setIs3DEnabled] = useState<boolean>(false);
+  const handle3DStatusChange = useCallback((enabled: boolean) => {
+    setIs3DEnabled(enabled);
+  }, []);
 
   const handleEditLayer = (layer: MapLayer) => {
     editMapLayer(layer, { layerFields, setEditLayerIndex, resetLayerForm, setShowLayerForm });
   };
 
   const handleDeleteLayer = (layer: MapLayer) => {
-    deleteMapLayer(layer, { layerFields, setValue });
+    deleteMapLayer(layer, { layerFields, setValue, setIs3DEnabled });
   };
 
   const setDeleteLayer = (layer: MapLayer) => {
@@ -514,6 +520,7 @@ function MapsForm({
       currentMapMode={currentMapMode}
       hasLayers={layerFields.length > 0}
       handleValidateFields={handleValidateBeforeSave}
+      enable3D={is3DEnabled}
     />
   );
 
@@ -546,6 +553,12 @@ function MapsForm({
 
   const combineBoundary = combineBoundaries(boundaries ?? []);
 
+  useEffect(() => {
+    if (!is3DEnabled && currentMapMode === MAP_MODES.THREE_D_VIEW) {
+      setCurrentMapMode(MAP_MODES.TWO_D_VIEW);
+    }
+  }, [is3DEnabled, currentMapMode]);
+
   const visualizationProps: MapsFormVisualizationProps = {
     id: initialData?.id,
     mapStyle,
@@ -560,6 +573,7 @@ function MapsForm({
     currentMapMode,
     onApplyCompareResult: handleApplyCompareResult,
     combineBoundary,
+    on3DStatusChange: handle3DStatusChange,
   };
 
   const handleCloseDetailsPanel = () => setProperties(undefined);

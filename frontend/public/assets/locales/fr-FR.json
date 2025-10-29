@@ -305,7 +305,7 @@
         "legend": "Ajouter la légende sur la carte",
         "inputText": "Texte saisi",
         "exporting": "Exportation...",
-        "errorImage": "Nous avons rencontré un problème lors de la génération du fichier image"
+        "errorImage": "Nous avons rencontré un problème lors de l'exportation du fichier"
       }
     },
     "cookies": {

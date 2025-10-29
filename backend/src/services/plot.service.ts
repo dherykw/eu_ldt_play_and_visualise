@@ -113,7 +113,6 @@ export async function listPlotsService(dataLayerId: string, filters: any) {
       where: { data_layer_id: dataLayerId, ...filter },
     });
 
-    // return plots.map((plot) => plot.dataValues);
     return plots.map((plot) => toPlotResponse(plot.dataValues));
   } catch (err) {
     throw new Error(

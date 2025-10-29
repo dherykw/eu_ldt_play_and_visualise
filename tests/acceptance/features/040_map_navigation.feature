@@ -92,6 +92,7 @@ Feature:  [P&V-NAV01] Zoom on the view of a map (ID: 12833)
     And I navigate to "Maps"
     And I click Open on "MAP_nav" map
     And I click "3D View" button
+    And I should see maps in 3D view
     And capture map image
     When I pitch the map up
     Then the map visualization should have changed

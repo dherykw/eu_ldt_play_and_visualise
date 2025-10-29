@@ -40,7 +40,7 @@ Feature: [P&V-EXP01] Export a map as an image (ID: 12933)
       | GIF    |
       | SVG    |
 
-  @TC12938 @tech
+  @TC12938 @tech @errorCase
   Scenario: P&V-EXP01-FTC05 - The system displays an error when the generation of the file fails
     Given I am logged in as technician
     And I navigate to "Maps"

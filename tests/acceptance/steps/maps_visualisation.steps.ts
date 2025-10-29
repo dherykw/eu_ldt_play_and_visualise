@@ -84,7 +84,7 @@ When(/^visibility icon display (hidden|show) value for "([^"]*)" layer$/, async 
 
 });
 
-Then(/^I should see maps in (compare view|2D view)$/, async ({}, viewMode: string) => {
+Then(/^I should see maps in (compare view|2D view|3D view)$/, async ({}, viewMode: string) => {
     if (viewMode === 'compare view') await expect(mapsPage.mapCompareLocator).toHaveCount(2)
     else {
         await expect(mapsPage.mapLocator).toHaveCount(1)

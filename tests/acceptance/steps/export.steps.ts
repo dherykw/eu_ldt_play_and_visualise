@@ -25,14 +25,14 @@ Then(/^a form to export map is displayed$/, async () => {
     await expect(exportPage.form).toBeVisible();
 });
 
-When(/^I export "([^"]*)" Map$/, async ({page}, formatRadioButton) => {
+When(/^I export "([^"]*)" Map$/, async ({page, $tags}, formatRadioButton) => {
     await exportPage.selectRadioButton(formatRadioButton);
     const downloadPromise = page.waitForEvent('download');
     await exportPage.clickButton('Export');
-    const download = await downloadPromise;
-    await download.saveAs(exportPath + `map.${formatRadioButton}`);
-
-
+    if(!$tags.includes('errorCase')) {
+        const download = await downloadPromise;
+        await download.saveAs(exportPath + `map.${formatRadioButton}`);
+    }
 });
 Then(/^I should get map downloaded in "([^"]*)" format$/, async ({}, format: string) => {
     fs.existsSync(exportPath + `map.${format}`)

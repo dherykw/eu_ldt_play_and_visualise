@@ -11,8 +11,7 @@ type ComponentTheme = {
 const deepMergeStyles = (target: CSSProperties, source: CSSProperties): CSSProperties => {
   const result = { ...target };
 
-  // eslint-disable-next-line prettier/prettier
-  Object.keys(source).forEach((key) => { // NOSONARQ
+  Object.keys(source).forEach((key) => {
     const sourceValue = source[key as keyof CSSProperties];
     const targetValue = result[key as keyof CSSProperties];
 
@@ -50,8 +49,7 @@ const getComponentStyles = (
 
   const variantKeys = Object.keys(componentTheme.variants);
 
-  // eslint-disable-next-line prettier/prettier
-  Object.keys(props).forEach((key) => { // NOSONARQ
+  Object.keys(props).forEach((key) => {
     const propValue = props[key];
     if (typeof propValue === 'string' && variantKeys.includes(propValue)) {
       const variantStyle = componentTheme.variants[propValue];
@@ -60,8 +58,7 @@ const getComponentStyles = (
   });
 
   const modifierKeys = Object.keys(componentTheme.modifiers);
-  // eslint-disable-next-line prettier/prettier
-  modifierKeys.forEach((modifierKey) => { // NOSONARQ
+  modifierKeys.forEach((modifierKey) => {
     if (props[modifierKey]) {
       const modifierStyle = componentTheme.modifiers[modifierKey];
       combinedStyles = deepMergeStyles(combinedStyles, modifierStyle);

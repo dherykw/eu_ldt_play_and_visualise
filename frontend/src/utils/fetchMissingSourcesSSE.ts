@@ -91,8 +91,7 @@ export default async function fetchMissingSourcesSSE(
   const fetchedSources: MapSource[] = [];
   const errors: MapError[] = [];
 
-  // eslint-disable-next-line prettier/prettier
-  results.forEach((result) => { // NOSONARQ
+  results.forEach((result) => {
     if (result.status === 'fulfilled') {
       const { value } = result;
       const isObject = value !== null && typeof value === 'object';

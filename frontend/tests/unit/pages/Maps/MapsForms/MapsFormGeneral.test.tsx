@@ -66,6 +66,7 @@ describe('MapsFormGeneral', () => {
     showPlotForm: false,
     isReadOnly: false,
     activeSection: 'map',
+    isEditContext: false,
   };
 
   it('should render without crashing and display the map form container', () => {
@@ -89,6 +90,7 @@ describe('MapsFormGeneral', () => {
         showLayerForm={defaultProps.showLayerForm}
         showPlotForm={defaultProps.showPlotForm}
         isReadOnly={defaultProps.isReadOnly}
+        isEditContext={false}
       />,
     );
     expect(screen.getByTestId('map-form')).toBeInTheDocument();
@@ -115,6 +117,7 @@ describe('MapsFormGeneral', () => {
         showLayerForm={defaultProps.showLayerForm}
         showPlotForm={defaultProps.showPlotForm}
         isReadOnly={defaultProps.isReadOnly}
+        isEditContext={false}
       />,
     );
     expect(screen.getByTestId('mock-maps-form-map')).toBeInTheDocument();
@@ -141,6 +144,7 @@ describe('MapsFormGeneral', () => {
         showLayerForm={defaultProps.showLayerForm}
         showPlotForm={defaultProps.showPlotForm}
         isReadOnly={defaultProps.isReadOnly}
+        isEditContext={false}
       />,
     );
     expect(screen.getByText('domains.maps.sections.layersInformation')).toBeInTheDocument();
@@ -167,6 +171,7 @@ describe('MapsFormGeneral', () => {
         showLayerForm={defaultProps.showLayerForm}
         showPlotForm={defaultProps.showPlotForm}
         isReadOnly={false}
+        isEditContext={false}
       />,
     );
     expect(screen.getByTestId('mock-maps-form-map')).toHaveAttribute('data-is-read-only', 'false');
@@ -191,6 +196,7 @@ describe('MapsFormGeneral', () => {
         showLayerForm={defaultProps.showLayerForm}
         showPlotForm={defaultProps.showPlotForm}
         isReadOnly
+        isEditContext={false}
       />,
     );
     expect(screen.getByTestId('mock-maps-form-map')).toHaveAttribute('data-is-read-only', 'true');
@@ -216,6 +222,7 @@ describe('MapsFormGeneral', () => {
         showLayerForm={defaultProps.showLayerForm}
         showPlotForm={defaultProps.showPlotForm}
         isReadOnly={defaultProps.isReadOnly}
+        isEditContext={false}
       />,
     );
     expect(screen.getByText('domains.maps.sections.layersInformation')).toBeInTheDocument();
@@ -242,6 +249,7 @@ describe('MapsFormGeneral', () => {
         showLayerForm={defaultProps.showLayerForm}
         showPlotForm={defaultProps.showPlotForm}
         isReadOnly={defaultProps.isReadOnly}
+        isEditContext={false}
       />,
     );
     expect(screen.queryByText('domains.maps.sections.plotsInformation')).not.toBeInTheDocument();
@@ -268,6 +276,7 @@ describe('MapsFormGeneral', () => {
         showLayerForm={defaultProps.showLayerForm}
         showPlotForm={defaultProps.showPlotForm}
         isReadOnly={defaultProps.isReadOnly}
+        isEditContext={false}
       />,
     );
     const layersToggle = screen.getByRole('button', {
@@ -311,6 +320,7 @@ describe('MapsFormGeneral', () => {
         showLayerForm={defaultProps.showLayerForm}
         showPlotForm={defaultProps.showPlotForm}
         isReadOnly={defaultProps.isReadOnly}
+        isEditContext={false}
       />,
     );
 
@@ -356,6 +366,7 @@ describe('MapsFormGeneral', () => {
         showLayerForm={defaultProps.showLayerForm}
         showPlotForm={defaultProps.showPlotForm}
         isReadOnly={defaultProps.isReadOnly}
+        isEditContext={false}
       />,
     );
 
@@ -401,6 +412,7 @@ describe('MapsFormGeneral', () => {
         showLayerForm={defaultProps.showLayerForm}
         showPlotForm={defaultProps.showPlotForm}
         isReadOnly={defaultProps.isReadOnly}
+        isEditContext={false}
       />,
     );
 
@@ -429,6 +441,7 @@ describe('MapsFormGeneral', () => {
         showLayerForm={defaultProps.showLayerForm}
         showPlotForm={defaultProps.showPlotForm}
         isReadOnly={defaultProps.isReadOnly}
+        isEditContext={false}
       />,
     );
     const plotsToggle = screen.queryByRole('button', {
@@ -458,6 +471,7 @@ describe('MapsFormGeneral', () => {
         showLayerForm
         showPlotForm={defaultProps.showPlotForm}
         isReadOnly={defaultProps.isReadOnly}
+        isEditContext={false}
       />,
     );
     const addLayerButton = screen.queryByText('domains.maps.buttons.layer');
@@ -486,6 +500,7 @@ describe('MapsFormGeneral', () => {
         showLayerForm
         showPlotForm={defaultProps.showPlotForm}
         isReadOnly={defaultProps.isReadOnly}
+        isEditContext={false}
       />,
     );
     expect(screen.getByTestId('mock-layer-form-content')).toBeInTheDocument();
@@ -513,6 +528,7 @@ describe('MapsFormGeneral', () => {
         showLayerForm={defaultProps.showLayerForm}
         showPlotForm={defaultProps.showPlotForm}
         isReadOnly={defaultProps.isReadOnly}
+        isEditContext={false}
       />,
     );
     expect(screen.getByTestId('mock-layer-form')).toBeInTheDocument();
@@ -565,6 +581,7 @@ describe('MapsFormGeneral', () => {
         showLayerForm={defaultProps.showLayerForm}
         showPlotForm={defaultProps.showPlotForm}
         isReadOnly={defaultProps.isReadOnly}
+        isEditContext={false}
       />,
     );
     expect(screen.getByText('Layer 1')).toBeInTheDocument();
@@ -592,6 +609,7 @@ describe('MapsFormGeneral', () => {
         showLayerForm={defaultProps.showLayerForm}
         showPlotForm={defaultProps.showPlotForm}
         isReadOnly={defaultProps.isReadOnly}
+        isEditContext={false}
       />,
     );
     expect(screen.queryByTestId(/list-item-/)).not.toBeInTheDocument();
@@ -618,6 +636,7 @@ describe('MapsFormGeneral', () => {
         showLayerForm={defaultProps.showLayerForm}
         showPlotForm={defaultProps.showPlotForm}
         isReadOnly
+        isEditContext={false}
       />,
     );
     expect(screen.getByTestId('mock-maps-form-map')).toHaveAttribute('data-is-read-only', 'true');
@@ -649,6 +668,7 @@ describe('MapsFormGeneral', () => {
         showLayerForm={defaultProps.showLayerForm}
         showPlotForm={defaultProps.showPlotForm}
         isReadOnly={defaultProps.isReadOnly}
+        isEditContext={false}
       />,
     );
     expect(screen.queryByTestId('mock-plot-form')).not.toBeInTheDocument();
@@ -696,6 +716,7 @@ describe('MapsFormGeneral', () => {
         showPlotForm={adapterProps.showPlotForm}
         isReadOnly={adapterProps.isReadOnly}
         onErrors={adapterProps.onErrors}
+        isEditContext={false}
       />,
     );
 

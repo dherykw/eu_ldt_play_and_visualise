@@ -6,6 +6,7 @@ import {dirname} from "path";
 import RandExp from "randexp";
 import pixelmatch from 'pixelmatch';
 import { PNG } from 'pngjs';
+import {checkAccessibility} from "./checkAccessibility";
 
 // @ts-ignore
 const __filename = fileURLToPath(import.meta.url);
@@ -169,4 +170,20 @@ export async function compareImages(image1: any, image2: any, isSame?: boolean, 
         const diffFilename = `diff-${Date.now()}.png`;
         fs.writeFileSync(diffFilename, diffBuffer);
     }
+}
+
+export async function checkAxeIfTagged(page: Page, opts: { tags?: string[]; browserName?: string; waitForNetworkIdle?: boolean; force?: boolean } = {}) {
+    const { tags, browserName, waitForNetworkIdle, force } = opts;
+    if (!force) {
+        if (!tags?.includes("@axe")) return;
+        if (browserName && browserName !== 'chromium') return;
+    }
+    if (waitForNetworkIdle) await page.waitForLoadState('networkidle');
+    const violations = await checkAccessibility(page);
+    expect.soft(violations).toHaveLength(0);
+}
+
+export function extractNumbers(str: string): number[] {
+    const matches = str.match(/\d+\.?\d*/g);
+    return matches ? matches.map(Number) : [];
 }

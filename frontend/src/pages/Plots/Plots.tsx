@@ -350,7 +350,7 @@ const Plots = function PlotsComponent(): ReactElement {
     pageTitle = t(`${domainKey}.edit`);
   }
 
-  const crudViewProps: CrudViewProps<DSModel, DSFormData> = {
+  const plotViewProps: CrudViewProps<DSModel, DSFormData> = {
     components: {
       Filters: SearchFilter,
       List: DataList,
@@ -391,20 +391,20 @@ const Plots = function PlotsComponent(): ReactElement {
   return (
     <DataLayerIdProvider initialDataLayerId={dataLayerId ?? null}>
       <CrudView
-        components={crudViewProps.components}
-        uiFlags={crudViewProps.uiFlags}
-        pageTitle={crudViewProps.pageTitle}
-        pageActions={crudViewProps.pageActions}
-        activeSnackbars={crudViewProps.activeSnackbars}
-        listHookError={crudViewProps.listHookError}
-        items={crudViewProps.items}
-        currentRecord={crudViewProps.currentRecord}
-        currentFilters={crudViewProps.currentFilters}
-        isMutating={crudViewProps.isMutating}
-        activeView={crudViewProps.activeView}
-        handlers={crudViewProps.handlers}
-        text={crudViewProps.text}
-        t={crudViewProps.t}
+        components={plotViewProps.components}
+        uiFlags={plotViewProps.uiFlags}
+        pageTitle={plotViewProps.pageTitle}
+        pageActions={plotViewProps.pageActions}
+        activeSnackbars={plotViewProps.activeSnackbars}
+        listHookError={plotViewProps.listHookError}
+        items={plotViewProps.items}
+        currentRecord={plotViewProps.currentRecord}
+        currentFilters={plotViewProps.currentFilters}
+        isMutating={plotViewProps.isMutating}
+        activeView={plotViewProps.activeView}
+        handlers={plotViewProps.handlers}
+        text={plotViewProps.text}
+        t={plotViewProps.t}
       />
     </DataLayerIdProvider>
   );

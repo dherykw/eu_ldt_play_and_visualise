@@ -131,7 +131,7 @@ function PlotsForm({
   }, [dataLayerId, apiService]);
 
   const configuration: ConfigurationModel = {
-    title: watch('name') || 'Vista previa del gráfico',
+    title: watch('name'),
     categories: watch('configuration.categories') || '',
     values: watch('configuration.values') || '',
     barStyle: watch('configuration.barStyle') || 'VERTICAL',

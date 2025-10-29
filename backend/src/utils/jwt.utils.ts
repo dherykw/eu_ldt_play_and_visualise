@@ -16,3 +16,40 @@ export function getLocaleFromAccessToken(accessToken: string): string {
     return 'en-GB';
   }
 }
+
+interface TokenDates {
+  createdAt: number;
+  expiresAt: number;
+}
+
+export function getTokenDates(accessToken: string): TokenDates | null {
+  try {
+    const payload = JSON.parse(atob(accessToken.split('.')[1]));
+    if (
+      !payload ||
+      typeof payload.iat !== 'number' ||
+      typeof payload.exp !== 'number'
+    ) {
+      return null;
+    }
+
+    return {
+      createdAt: payload.iat,
+      expiresAt: payload.exp,
+    };
+  } catch {
+    return null;
+  }
+}
+
+export function getRefreshInterval(accessToken: string): number {
+  const tokenDates = getTokenDates(accessToken);
+  let refreshInterval = 1000 * 60 * 5; // Default to 5 minutes
+  if (tokenDates) {
+    const { createdAt, expiresAt } = tokenDates;
+    const totalValiditySeconds = expiresAt - createdAt;
+    const refreshThresholdSeconds = totalValiditySeconds * 0.8;
+    refreshInterval = Math.max(1000 * 60, refreshThresholdSeconds * 1000);
+  }
+  return refreshInterval;
+}

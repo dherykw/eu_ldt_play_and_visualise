@@ -10,14 +10,15 @@ export function redirectToLogin(apiBaseUrl: string): void {
   globalThis.location.href = `${apiBaseUrl}/auth/login-url`;
 }
 
-export const refreshTokens = async (apiService: IApiService): Promise<void> => {
-  await apiService.request('/auth/refresh-token', 'POST', {
+export const refreshTokens = async (apiService: IApiService): Promise<{ message: string }> => {
+  const response = await apiService.request<{ message: string }>('/auth/refresh-token', 'POST', {
     credentials: 'include',
     headers: {
       'Content-Type': 'application/json',
     },
     body: JSON.stringify({}), // Send an empty JSON object as body
   });
+  return response;
 };
 
 export async function logout(apiService: IApiService): Promise<string> {

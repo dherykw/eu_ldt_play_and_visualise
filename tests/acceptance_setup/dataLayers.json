@@ -74,6 +74,100 @@
   {
     "name": "UCS_Test",
     "dataSource": "UCS_Test",
+    "scope": {
+      "type": "UNIVERSAL",
+      "municipality": "Valencia"
+    },
+    "type": "STATIC",
+    "configuration": {}
+  },
+  {
+    "name": "AT_Test",
+    "dataSource": "UCS_Test",
+    "scope": {
+      "type": "UNIVERSAL",
+      "municipality": "Valencia"
+    },
+    "type": "STATIC",
+    "configuration": {}
+  },
+  {
+    "name": "AT_Test_bar",
+    "dataSource": "UCS_Test",
+    "scope": {
+      "type": "UNIVERSAL",
+      "municipality": "Valencia"
+    },
+    "type": "STATIC",
+    "configuration": {}
+  },
+  {
+    "name": "AT_Test_pie",
+    "dataSource": "UCS_Test",
+    "scope": {
+      "type": "UNIVERSAL",
+      "municipality": "Valencia"
+    },
+    "type": "STATIC",
+    "configuration": {}
+  },
+  {
+    "name": "AT_Test_his",
+    "dataSource": "UCS_Test",
+    "scope": {
+      "type": "UNIVERSAL",
+      "municipality": "Valencia"
+    },
+    "type": "STATIC",
+    "configuration": {}
+  },
+  {
+    "name": "AT_Test_sca",
+    "dataSource": "UCS_Test",
+    "scope": {
+      "type": "UNIVERSAL",
+      "municipality": "Valencia"
+    },
+    "type": "STATIC",
+    "configuration": {}
+  },
+  {
+    "name": "AT_Test_tim",
+    "dataSource": "UCS_Test",
+    "scope": {
+      "type": "UNIVERSAL",
+      "municipality": "Valencia"
+    },
+    "type": "STATIC",
+    "configuration": {}
+  },
+  {
+    "name": "AT_Test_plots",
+    "dataSource": "UCS_Test",
+    "scope": {
+      "type": "UNIVERSAL",
+      "municipality": "Valencia"
+    },
+    "type": "STATIC",
+    "configuration": {}
+  },
+  {
+    "name": "AT_Test_plots_edit",
+    "dataSource": "UCS_Test",
+    "scope": {
+      "type": "UNIVERSAL",
+      "municipality": "Valencia"
+    },
+    "type": "STATIC",
+    "configuration": {}
+  },
+  {
+    "name": "AT_Test_plots_delete",
+    "dataSource": "UCS_Test",
+    "scope": {
+      "type": "UNIVERSAL",
+      "municipality": "Valencia"
+    },
     "type": "STATIC",
     "configuration": {}
   }

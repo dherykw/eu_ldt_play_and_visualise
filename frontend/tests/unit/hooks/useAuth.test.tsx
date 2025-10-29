@@ -65,7 +65,7 @@ describe('useAuth', () => {
 
   test('should set user, navigate to / and start refresh interval if authenticated', async () => {
     (isAuthenticated as jest.Mock).mockResolvedValue(MOCK_USER);
-    (refreshTokens as jest.Mock).mockResolvedValue(undefined);
+    (refreshTokens as jest.Mock).mockResolvedValue({ message: 'mockAccessToken' });
 
     const { result } = renderHook(() => useAuth(), {
       wrapper: ({ children }) => <AppConfigProvider>{children}</AppConfigProvider>,
@@ -91,7 +91,7 @@ describe('useAuth', () => {
   test('should call setExpiredActiveSession and stop interval on refreshTokens failure', async () => {
     (isAuthenticated as jest.Mock).mockResolvedValue(MOCK_USER);
     (refreshTokens as jest.Mock)
-      .mockResolvedValueOnce(undefined)
+      .mockResolvedValueOnce({ message: 'mockAccessToken' })
       .mockRejectedValueOnce(new Error('Token refresh failed'));
 
     const { result } = renderHook(() => useAuth(), {
@@ -113,7 +113,7 @@ describe('useAuth', () => {
   test('should handle UnauthorizedError in refreshTokens interval', async () => {
     (isAuthenticated as jest.Mock).mockResolvedValue(MOCK_USER);
     (refreshTokens as jest.Mock)
-      .mockResolvedValueOnce(undefined)
+      .mockResolvedValueOnce({ message: 'mockAccessToken' })
       .mockRejectedValueOnce(new UnauthorizedError('Unauthorized'));
 
     const { result } = renderHook(() => useAuth(), {
@@ -135,10 +135,10 @@ describe('useAuth', () => {
   test('should try to refresh tokens and set user in context if error is not UnauthorizedError', async () => {
     const mockRefreshUser = { ...MOCK_USER, id: 'refreshed-user' };
 
-    (isAuthenticated as jest.Mock)
+    (refreshTokens as jest.Mock)
       .mockRejectedValueOnce(new Error('Some error'))
-      .mockResolvedValueOnce(mockRefreshUser);
-    (refreshTokens as jest.Mock).mockResolvedValue(undefined);
+      .mockResolvedValueOnce({ message: 'mockAccessToken' });
+    (isAuthenticated as jest.Mock).mockResolvedValue(mockRefreshUser);
 
     const { result } = renderHook(() => useAuth(), {
       wrapper: ({ children }) => <AppConfigProvider>{children}</AppConfigProvider>,
@@ -155,8 +155,8 @@ describe('useAuth', () => {
   });
 
   test('should call redirectToLogin if refreshTokens and isAuthenticated fail after general error', async () => {
-    (isAuthenticated as jest.Mock).mockRejectedValue(new Error('Other Error'));
     (refreshTokens as jest.Mock).mockRejectedValue(new Error('Refresh failed'));
+    (isAuthenticated as jest.Mock).mockRejectedValue(new Error('Other Error'));
     (redirectToLogin as jest.Mock).mockImplementation(() => {});
 
     const { result } = renderHook(() => useAuth(), {
@@ -175,7 +175,7 @@ describe('useAuth', () => {
     (isAuthenticated as jest.Mock).mockRejectedValue(new UnauthorizedError('Unauthorized'));
     (redirectToLogin as jest.Mock).mockImplementation(() => {});
 
-    const setIntervalSpy = jest.spyOn(global, 'setInterval');
+    const setIntervalSpy = jest.spyOn(globalThis, 'setInterval');
 
     const { result } = renderHook(() => useAuth(), {
       wrapper: ({ children }) => <AppConfigProvider>{children}</AppConfigProvider>,

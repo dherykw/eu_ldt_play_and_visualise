@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { getLocaleFromAccessToken } from '../../../src/utils/jwt.utils';
+import {
+  getLocaleFromAccessToken,
+  getTokenDates,
+  getRefreshInterval,
+} from '../../../src/utils/jwt.utils';
 
 const createMockJwt = (payload: object): string => {
   const header = Buffer.from(
@@ -108,6 +112,105 @@ describe('jwt.utils', () => {
     it('should return "en-GB" if locale is undefined', () => {
       const accessToken = createMockJwt({ locale: undefined });
       expect(getLocaleFromAccessToken(accessToken)).toBe('en-GB');
+    });
+  });
+
+  describe('getTokenDates', () => {
+    it('should return createdAt and expiresAt for a valid access token', () => {
+      const iat = Math.floor(Date.now() / 1000);
+      const exp = iat + 3600;
+      const payload = Buffer.from(JSON.stringify({ iat, exp })).toString(
+        'base64'
+      );
+      const accessToken = `header.${payload}.signature`;
+
+      expect(getTokenDates(accessToken)).toEqual({
+        createdAt: iat,
+        expiresAt: exp,
+      });
+    });
+
+    it('should return null for an invalid token format', () => {
+      const accessToken = `invalid-token-${Date.now()}`;
+      expect(getTokenDates(accessToken)).toBeNull();
+    });
+
+    it('should return null for a token with a non-base64 payload', () => {
+      const accessToken = `header.not-base64-payload-${Date.now()}.signature`;
+      expect(getTokenDates(accessToken)).toBeNull();
+    });
+
+    it('should return null for a token with a non-JSON payload', () => {
+      const payload = Buffer.from('just a string').toString('base64');
+      const accessToken = `header.${payload}.signature`;
+      expect(getTokenDates(accessToken)).toBeNull();
+    });
+
+    it('should return null for an empty string', () => {
+      const accessToken = '';
+      expect(getTokenDates(accessToken)).toBeNull();
+    });
+
+    it('should return nul if createdAt and expiresAt are not in the payload', () => {
+      const payload = Buffer.from(JSON.stringify({ other: 'data' })).toString(
+        'base64'
+      );
+      const accessToken = `header.${payload}.signature`;
+
+      expect(getTokenDates(accessToken)).toBeNull();
+    });
+  });
+
+  describe('getRefreshInterval', () => {
+    it('should return default 5 minutes if tokenDates is null', () => {
+      const accessToken = `invalid-token-${Date.now()}`;
+
+      expect(getRefreshInterval(accessToken)).toBe(1000 * 60 * 5);
+    });
+
+    it('should calculate 80% of total validity for a valid token', () => {
+      const iat = Math.floor(Date.now() / 1000);
+      const exp = iat + 3600;
+      const payload = Buffer.from(JSON.stringify({ iat, exp })).toString(
+        'base64'
+      );
+      const accessToken = `header.${payload}.signature`;
+
+      const expectedRefreshInterval = 3600 * 0.8 * 1000;
+      expect(getRefreshInterval(accessToken)).toBe(expectedRefreshInterval);
+    });
+
+    it('should return minimum 1 minute if calculated interval is less than 1 minute', () => {
+      const iat = Math.floor(Date.now() / 1000);
+      const exp = iat + 30;
+      const payload = Buffer.from(JSON.stringify({ iat, exp })).toString(
+        'base64'
+      );
+      const accessToken = `header.${payload}.signature`;
+
+      expect(getRefreshInterval(accessToken)).toBe(1000 * 60);
+    });
+
+    it('should return minimum 1 minute if createdAt and expiresAt are the same', () => {
+      const iat = Math.floor(Date.now() / 1000);
+      const exp = iat;
+      const payload = Buffer.from(JSON.stringify({ iat, exp })).toString(
+        'base64'
+      );
+      const accessToken = `header.${payload}.signature`;
+
+      expect(getRefreshInterval(accessToken)).toBe(1000 * 60);
+    });
+
+    it('should return 80% of validity if it is exactly 1 minute', () => {
+      const iat = Math.floor(Date.now() / 1000);
+      const exp = iat + 60;
+      const payload = Buffer.from(JSON.stringify({ iat, exp })).toString(
+        'base64'
+      );
+      const accessToken = `header.${payload}.signature`;
+
+      expect(getRefreshInterval(accessToken)).toBe(1000 * 60);
     });
   });
 });

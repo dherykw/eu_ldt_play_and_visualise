@@ -68,7 +68,7 @@ function Toolbar() {
             variants={{ type: 'primary', scope: 'tools' }}
             data-testid="tools-button"
           >
-            <AppsOutlinedIcon />
+            <AppsOutlinedIcon fontSize="small" />
             {t('toolbar.buttons.tools')}
           </PVButton>
         )}

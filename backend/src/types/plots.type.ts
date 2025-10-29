@@ -14,7 +14,7 @@ export enum PlotType {
   TIME_SERIES_PLOT = 'TIME_SERIES_PLOT',
 }
 export interface PlotConfiguration {
-  [key: string]: string;
+  [key: string]: unknown;
 }
 
 export interface PlotBody {

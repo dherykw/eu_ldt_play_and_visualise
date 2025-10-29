@@ -1,5 +1,5 @@
-import { IApiService, CustomError } from '../services/api';
-import { MapSource, MapError } from '../components/Maps/maps.interfaces';
+import { MapError, MapSource } from '../components/Maps/maps.interfaces';
+import { CustomError, IApiService } from '../services/api';
 
 function handleApiResponseErrors(sourceId: string, errors: string[]): MapError[] {
   return errors.map((errMsg) => {

@@ -61,7 +61,16 @@ export const listDataLayerSchema: FastifySchema = {
   response: {
     200: {
       type: 'array',
-      items: dataLayerItemSchema,
+      items: {
+        ...dataLayerItemSchema,
+        properties: {
+          ...dataLayerItemSchema.properties,
+          plotsCount: {
+            type: 'integer',
+            description: 'Number of plots associated with the data layer',
+          },
+        },
+      },
     },
     400: errorResponseSchema,
     500: errorResponseSchema,

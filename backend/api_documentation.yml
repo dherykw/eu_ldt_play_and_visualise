@@ -2384,6 +2384,9 @@ paths:
                     type: string
                   description: Configuration object for the data layer
                   maxProperties: 250
+                plotsCount:
+                  type: integer
+                  description: Number of plots associated with the data layer
         '400':
           description: Default Response
           schema:
@@ -2887,8 +2890,7 @@ paths:
                 description: Type of plot to create
               configuration:
                 type: object
-                additionalProperties:
-                  type: string
+                additionalProperties: true
                 description: Configuration settings for the plot
         - type: string
           format: uuid
@@ -2935,8 +2937,7 @@ paths:
                 description: ID of the plot owner
               configuration:
                 type: object
-                additionalProperties:
-                  type: string
+                additionalProperties: true
                 description: Configuration settings for the plot
         '400':
           description: Default Response
@@ -3017,8 +3018,7 @@ paths:
                   description: ID of the plot owner
                 configuration:
                   type: object
-                  additionalProperties:
-                    type: string
+                  additionalProperties: true
                   description: Configuration settings for the plot
         '400':
           description: Default Response
@@ -3100,8 +3100,7 @@ paths:
                 description: ID of the plot owner
               configuration:
                 type: object
-                additionalProperties:
-                  type: string
+                additionalProperties: true
                 description: Configuration settings for the plot
         '400':
           description: Default Response
@@ -3158,8 +3157,7 @@ paths:
                   - TIME_SERIES_PLOT
               configuration:
                 type: object
-                additionalProperties:
-                  type: string
+                additionalProperties: true
             required:
               - name
               - associationType
@@ -3216,8 +3214,7 @@ paths:
                 description: ID of the plot owner
               configuration:
                 type: object
-                additionalProperties:
-                  type: string
+                additionalProperties: true
                 description: Configuration settings for the plot
         '400':
           description: Default Response
@@ -3344,8 +3341,7 @@ paths:
                   description: ID of the plot owner
                 configuration:
                   type: object
-                  additionalProperties:
-                    type: string
+                  additionalProperties: true
                   description: Configuration settings for the plot
         '400':
           description: Default Response

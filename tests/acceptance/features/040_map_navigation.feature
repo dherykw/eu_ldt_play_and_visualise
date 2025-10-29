@@ -87,10 +87,11 @@ Feature:  [P&V-NAV01] Zoom on the view of a map (ID: 12833)
     Then the map visualization should have changed
 
   @TC12904 @tech
-  Scenario: P&V-NAV04-FTC01 - The system successfully pitches in on the map
+  Scenario: P&V-NAV04-FTC01 - The system successfully pitches in on the map (3D View)
     Given I am logged in as technician
     And I navigate to "Maps"
     And I click Open on "MAP_nav" map
+    And I click "3D View" button
     And capture map image
     When I pitch the map up
     Then the map visualization should have changed

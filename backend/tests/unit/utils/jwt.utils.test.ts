@@ -131,12 +131,12 @@ describe('jwt.utils', () => {
     });
 
     it('should return null for an invalid token format', () => {
-      const accessToken = 'invalid-token';
+      const accessToken = `invalid-token-${Date.now()}`;
       expect(getTokenDates(accessToken)).toBeNull();
     });
 
     it('should return null for a token with a non-base64 payload', () => {
-      const accessToken = 'header.not-base64-payload.signature';
+      const accessToken = `header.not-base64-payload-${Date.now()}.signature`;
       expect(getTokenDates(accessToken)).toBeNull();
     });
 
@@ -163,7 +163,8 @@ describe('jwt.utils', () => {
 
   describe('getRefreshInterval', () => {
     it('should return default 5 minutes if tokenDates is null', () => {
-      const accessToken = 'invalid-token';
+      const accessToken = `invalid-token-${Date.now()}`;
+
       expect(getRefreshInterval(accessToken)).toBe(1000 * 60 * 5);
     });
 

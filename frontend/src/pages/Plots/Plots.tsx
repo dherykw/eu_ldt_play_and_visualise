@@ -30,12 +30,12 @@ import { getShowUI } from '../../crud/getShowUI';
 import SearchFilter from '../../crud/SearchFilter';
 import useList from '../../hooks/useList';
 import useMutate from '../../hooks/useMutate';
-import { PlotsFormData as DSFormData, PlotsModel as DSModel } from '../../models/plots.model';
+import { PlotsFormData as PLFormData, PlotsModel as PLModel } from '../../models/plots.model';
 import DataList from './PlotsList';
 import MunMutations from './PlotsMutations';
 
-type DSState = CrudState<DSModel, DSFormData>;
-type DSAction = CrudAction<DSModel, DSFormData>;
+type PLState = CrudState<PLModel, PLFormData>;
+type PLAction = CrudAction<PLModel, PLFormData>;
 
 const DOMAIN = 'plots';
 const domainKey = `domains.${DOMAIN}`;
@@ -52,16 +52,16 @@ const Plots = function PlotsComponent(): ReactElement {
   const { setBreadcrumbs } = useBreadcrumb();
   const apiService = useApiService();
 
-  const localReducer: React.Reducer<DSState, DSAction> = crudReducer;
-  const initialState: DSState = {
-    ...getInitialState<DSModel, DSFormData>(CS.LOADING),
+  const localReducer: React.Reducer<PLState, PLAction> = crudReducer;
+  const initialState: PLState = {
+    ...getInitialState<PLModel, PLFormData>(CS.LOADING),
     viewMode: 'list',
     hasKanbanView: false,
   };
 
-  const [state, dispatch] = useReducer(localReducer, initialState);
-  const [currentFilters, setCurrentFilters] = useState<IFilter[]>([]);
-  const [showFilters, setShowFilters] = useState(false);
+  const [plotState, dispatch] = useReducer(localReducer, initialState);
+  const [plotCurrentFilters, setPlotCurrentFilters] = useState<IFilter[]>([]);
+  const [plotShowFilters, setPlotShowFilters] = useState(false);
   const [successNotification, setSuccessNotification] = useState<{
     message: string;
     severity: 'success';
@@ -78,7 +78,7 @@ const Plots = function PlotsComponent(): ReactElement {
     error: listHookError,
     setTrigger: setListTrigger,
     loading: listHookLoading,
-  } = useList<DSModel>(apiService, plotsPath, { filters: currentFilters });
+  } = useList<PLModel>(apiService, plotsPath, { filters: plotCurrentFilters });
 
   const {
     create,
@@ -86,20 +86,20 @@ const Plots = function PlotsComponent(): ReactElement {
     remove,
     loading: mutateHookLoading,
     error: mutateHookError,
-  } = useMutate<DSFormData, DSModel>(apiService, plotsPath);
+  } = useMutate<PLFormData, PLModel>(apiService, plotsPath);
 
   useEffect(() => {
-    if (state.status === CS.LOADING && state.isLoadingList) {
+    if (plotState.status === CS.LOADING && plotState.isLoadingList) {
       setListTrigger(Date.now());
     }
-  }, [state.status, state.isLoadingList, setListTrigger, currentFilters]);
+  }, [plotState.status, plotState.isLoadingList, setListTrigger, plotCurrentFilters]);
 
   useEffect(() => {
-    const act = getListAct<DSModel, DSFormData>(
+    const act = getListAct<PLModel, PLFormData>(
       listHookLoading,
       listHookError,
       listHookData,
-      state.status,
+      plotState.status,
     );
     if (act) {
       dispatch(act.dispatchAct);
@@ -107,17 +107,17 @@ const Plots = function PlotsComponent(): ReactElement {
         setListFetchError(act.error);
       }
     }
-  }, [listHookData, listHookError, listHookLoading, dispatch, state.status]);
+  }, [listHookData, listHookError, listHookLoading, dispatch, plotState.status]);
 
   useEffect(() => {
     const performMutation = async (): Promise<void> => {
-      const cmd = getMutCmd<DSModel, DSFormData>(
-        state.status,
-        state.form,
-        state.current,
-        state.targetId,
+      const cmd = getMutCmd<PLModel, PLFormData>(
+        plotState.status,
+        plotState.form,
+        plotState.current,
+        plotState.targetId,
       );
-      if (!state.isMutating || !cmd) {
+      if (!plotState.isMutating || !cmd) {
         return;
       }
       if (mutationTriggeredRef.current) {
@@ -127,9 +127,9 @@ const Plots = function PlotsComponent(): ReactElement {
       mutationTriggeredRef.current = true; // Mark mutation as triggered
 
       if (cmd.type === 'create') {
-        await create(cmd.args[0] as DSFormData);
+        await create(cmd.args[0] as PLFormData);
       } else if (cmd.type === 'edit') {
-        await update(cmd.args[0] as string, cmd.args[1] as DSFormData);
+        await update(cmd.args[0] as string, cmd.args[1] as PLFormData);
       } else if (cmd.type === 'delete') {
         await remove(cmd.args[0] as string);
       }
@@ -137,20 +137,20 @@ const Plots = function PlotsComponent(): ReactElement {
 
     performMutation();
   }, [
-    state.status,
-    state.isMutating,
-    state.form,
-    state.current,
-    state.targetId,
+    plotState.status,
+    plotState.isMutating,
+    plotState.form,
+    plotState.current,
+    plotState.targetId,
     create,
     update,
     remove,
   ]);
 
   useEffect(() => {
-    if (state.isMutating && !mutateHookLoading && prevMutateHookLoading.current === true) {
-      const out = getMutOut<DSModel, DSFormData>(
-        state.status,
+    if (plotState.isMutating && !mutateHookLoading && prevMutateHookLoading.current === true) {
+      const out = getMutOut<PLModel, PLFormData>(
+        plotState.status,
         mutateHookLoading,
         mutateHookError,
         t(`${domainKey}.create_success`),
@@ -172,11 +172,11 @@ const Plots = function PlotsComponent(): ReactElement {
       mutationTriggeredRef.current = false; // Reset the flag after mutation completes
     }
     prevMutateHookLoading.current = mutateHookLoading;
-  }, [state.isMutating, state.status, mutateHookLoading, mutateHookError, dispatch, t]);
+  }, [plotState.isMutating, plotState.status, mutateHookLoading, mutateHookError, dispatch, t]);
 
   useEffect(() => {
     const newNotif = getNotifications({
-      status: state.status,
+      status: plotState.status,
       successInfo: successNotification,
       operationError,
       listFetchError,
@@ -198,18 +198,25 @@ const Plots = function PlotsComponent(): ReactElement {
     if (successNotification) setSuccessNotification(null);
     if (operationError) setOperationError(null);
     if (listFetchError) setListFetchError(null);
-  }, [state.status, t, successNotification, operationError, listFetchError, setActiveSnackbars]);
+  }, [
+    plotState.status,
+    t,
+    successNotification,
+    operationError,
+    listFetchError,
+    setActiveSnackbars,
+  ]);
 
   useEffect(() => {
-    if (shouldReload(state.status)) {
-      const action: DSAction = { type: CAT.LOAD_REQ };
+    if (shouldReload(plotState.status)) {
+      const action: PLAction = { type: CAT.LOAD_REQ };
       dispatch(action);
     }
-  }, [state.status, dispatch]);
+  }, [plotState.status, dispatch]);
 
   useEffect(() => {
     const plotsCrumbs = getCrumbCfg(
-      state.status,
+      plotState.status,
       BREADCRUMBS.PLOTS,
       `${domainKey}.create`,
       `${domainKey}.edit`,
@@ -225,110 +232,110 @@ const Plots = function PlotsComponent(): ReactElement {
     ];
 
     setBreadcrumbs(fullCrumbs);
-  }, [state.status, setBreadcrumbs, dataLayerName, dataLayerId, t]);
+  }, [plotState.status, setBreadcrumbs, dataLayerName, dataLayerId, t]);
 
   useEffect(() => {
     setListTrigger(Date.now());
-  }, [currentFilters]);
+  }, [plotCurrentFilters]);
 
   const handleFiltersChange = (filters: IFilter[]): void => {
-    setCurrentFilters(filters);
+    setPlotCurrentFilters(filters);
   };
 
   const handleToggleFilters = (): void => {
-    setShowFilters((prev) => !prev);
+    setPlotShowFilters((prev) => !prev);
   };
 
   const handleNewPlots = useCallback((): void => {
-    const action: DSAction = { type: CAT.NEW_FORM_REQ };
+    const action: PLAction = { type: CAT.NEW_FORM_REQ };
     dispatch(action);
   }, [dispatch]);
 
   const handleEditPlots = useCallback(
-    (record: DSModel): void => {
-      const action: DSAction = { type: CAT.EDIT_FORM_REQ, payload: record };
+    (record: PLModel): void => {
+      const action: PLAction = { type: CAT.EDIT_FORM_REQ, payload: record };
       dispatch(action);
     },
     [dispatch],
   );
 
   const handleSavePlots = useCallback(
-    (formData: DSFormData): void => {
-      const formUpdateAction: DSAction = { type: CAT.FORM_UPDATE, payload: formData };
+    (formData: PLFormData): void => {
+      const formUpdateAction: PLAction = { type: CAT.FORM_UPDATE, payload: formData };
       dispatch(formUpdateAction);
-      if (state.current?.id) {
-        const saveEditAction: DSAction = { type: CAT.SAVE_EDIT_REQ };
+      if (plotState.current?.id) {
+        const saveEditAction: PLAction = { type: CAT.SAVE_EDIT_REQ };
         dispatch(saveEditAction);
       } else {
-        const saveNewAction: DSAction = { type: CAT.SAVE_NEW_REQ };
+        const saveNewAction: PLAction = { type: CAT.SAVE_NEW_REQ };
         dispatch(saveNewAction);
       }
     },
-    [dispatch, state.current],
+    [dispatch, plotState.current],
   );
 
   const handleFormChange = useCallback(
-    (formData: DSFormData): void => {
-      const action: DSAction = { type: CAT.FORM_UPDATE, payload: formData };
+    (formData: PLFormData): void => {
+      const action: PLAction = { type: CAT.FORM_UPDATE, payload: formData };
       dispatch(action);
     },
     [dispatch],
   );
 
   const handleCloseMutationPanel = useCallback((): void => {
-    const action: DSAction = { type: CAT.FORM_CLOSE, reload: false };
+    const action: PLAction = { type: CAT.FORM_CLOSE, reload: false };
     dispatch(action);
   }, [dispatch]);
 
   const handleRemovePlots = useCallback(
-    (record: DSModel): void => {
-      const action: DSAction = { type: CAT.DELETE_CONFIRM_REQ, payload: { id: record.id } };
+    (record: PLModel): void => {
+      const action: PLAction = { type: CAT.DELETE_CONFIRM_REQ, payload: { id: record.id } };
       dispatch(action);
     },
     [dispatch],
   );
 
   const handleConfirmRemove = useCallback((): void => {
-    const action: DSAction = { type: CAT.DELETE_REQ };
+    const action: PLAction = { type: CAT.DELETE_REQ };
     dispatch(action);
   }, [dispatch]);
 
   const handleCancelRemove = useCallback((): void => {
-    const action: DSAction = { type: CAT.DELETE_CONFIRM_CANCEL };
+    const action: PLAction = { type: CAT.DELETE_CONFIRM_CANCEL };
     dispatch(action);
   }, [dispatch]);
 
   const uiFlags = useMemo(() => {
     const params = {
-      opStatus: state.status,
-      userWantsFilters: showFilters,
+      opStatus: plotState.status,
+      userWantsFilters: plotShowFilters,
       hasLoadError: !!listHookError,
-      itemCount: state.items.length,
+      itemCount: plotState.items.length,
       hasFilterComponent: true,
       hasFormComponent: true,
-      viewMode: state.viewMode,
-      hasKanbanView: state.hasKanbanView,
+      viewMode: plotState.viewMode,
+      hasKanbanView: plotState.hasKanbanView,
     };
     return getShowUI(params);
   }, [
-    state.status,
-    showFilters,
+    plotState.status,
+    plotShowFilters,
     listHookError,
-    state.items.length,
-    state.viewMode,
-    state.hasKanbanView,
+    plotState.items.length,
+    plotState.viewMode,
+    plotState.hasKanbanView,
   ]);
 
-  const pageActions = useCallback((): CrudViewProps<DSModel, DSFormData>['pageActions'] => {
-    const result: CrudViewProps<DSModel, DSFormData>['pageActions'] = [];
-    const isStatusEmptyView = state.status === CS.EMPTY_VIEW;
-    const isStatusListView = state.status === CS.LIST_VIEW;
-    const isStatusLoadError = state.status === CS.LOAD_ERROR;
+  const pageActions = useCallback((): CrudViewProps<PLModel, PLFormData>['pageActions'] => {
+    const result: CrudViewProps<PLModel, PLFormData>['pageActions'] = [];
+    const isStatusEmptyView = plotState.status === CS.EMPTY_VIEW;
+    const isStatusListView = plotState.status === CS.LIST_VIEW;
+    const isStatusLoadError = plotState.status === CS.LOAD_ERROR;
     const isVisibleAndActive = isStatusEmptyView || isStatusListView || isStatusLoadError;
-    const isLoading = state.status === CS.LOADING;
-    const isSaving = state.status === CS.SAVING_NEW || state.status === CS.SAVING_EDIT;
-    const isDeleting = state.status === CS.DELETING;
-    const isConfirmDel = state.status === CS.CONFIRM_DEL;
+    const isLoading = plotState.status === CS.LOADING;
+    const isSaving = plotState.status === CS.SAVING_NEW || plotState.status === CS.SAVING_EDIT;
+    const isDeleting = plotState.status === CS.DELETING;
+    const isConfirmDel = plotState.status === CS.CONFIRM_DEL;
     const isVisibleAndDisabled = isLoading || isSaving || isDeleting || isConfirmDel;
     if (isVisibleAndActive || isVisibleAndDisabled) {
       result.push({
@@ -341,31 +348,31 @@ const Plots = function PlotsComponent(): ReactElement {
       });
     }
     return result;
-  }, [t, handleNewPlots, state.status]);
+  }, [t, handleNewPlots, plotState.status]);
 
   let pageTitle = t('domains.plots.home', { dataLayerName });
-  if (state.status === CS.FORM_NEW || state.status === CS.NEW_ERROR) {
+  if (plotState.status === CS.FORM_NEW || plotState.status === CS.NEW_ERROR) {
     pageTitle = t(`${domainKey}.create`);
-  } else if (state.status === CS.FORM_EDIT || state.status === CS.EDIT_ERROR) {
+  } else if (plotState.status === CS.FORM_EDIT || plotState.status === CS.EDIT_ERROR) {
     pageTitle = t(`${domainKey}.edit`);
   }
 
-  const plotViewProps: CrudViewProps<DSModel, DSFormData> = {
+  const plotViewProps: CrudViewProps<PLModel, PLFormData> = {
     components: {
       Filters: SearchFilter,
       List: DataList,
-      Mutations: MunMutations as React.ComponentType<MutationsProps<DSModel, DSFormData>>,
+      Mutations: MunMutations as React.ComponentType<MutationsProps<PLModel, PLFormData>>,
     },
     uiFlags,
     pageTitle,
     pageActions: pageActions(),
     activeSnackbars,
     listHookError: listHookError as { code?: string; message?: string } | null,
-    items: state.items,
-    currentRecord: state.current as DSModel | null,
-    currentFilters,
-    isMutating: state.isMutating,
-    activeView: state.viewMode,
+    items: plotState.items,
+    currentRecord: plotState.current as PLModel | null,
+    currentFilters: plotCurrentFilters,
+    isMutating: plotState.isMutating,
+    activeView: plotState.viewMode,
     handlers: {
       onToggleFilters: handleToggleFilters,
       onFiltersChange: handleFiltersChange,

@@ -9,7 +9,6 @@ pool:
 
 jobs:
   - job: sBomGeneration
-    dependsOn: snykScans
     displayName: "SBOM File(s) generation"
     steps:
       - script: |

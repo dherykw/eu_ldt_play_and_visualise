@@ -9,6 +9,7 @@ pool:
 
 jobs:
   - job: sBomGeneration
+    dependsOn: snykScans
     displayName: "SBOM File(s) generation"
     steps:
       - script: |
@@ -16,7 +17,6 @@ jobs:
           npm install @cyclonedx/cdxgen
           npx cdxgen -r -o SBOM_Tool_1_EU_LDT_Play_and_visualise.json --deep --profile license-compliance --no-validate
         displayName: "Generate SBOM"
-        shell: cmd
       - task: PublishPipelineArtifact@1
         displayName: Publish SBOM
         inputs:

@@ -299,7 +299,7 @@ describe('fetchDataLayerData', () => {
         name: 'Test DS Source Headers',
         SourceConfiguration: {
           url: 'http://api.example.com/source-headers',
-          headers: { 'x-source-header': 'source-value' },
+          headers: [{ key: 'x-source-header', value: 'source-value' }],
         },
         SecurityConfiguration: {
           security_type_id: SecurityType.EU_LDT_IDENTITY_MANAGEMENT,

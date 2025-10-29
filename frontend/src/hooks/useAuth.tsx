@@ -23,33 +23,33 @@ const useAuth = () => {
 
     const fetchUser = async () => {
       if (!config || !apiService) {
-        // If config or apiService is not loaded yet, do nothing or handle appropriately
         setLoading(false);
         return;
       }
 
       try {
-        await refreshTokens(apiService);
+        const refreshResponse = await refreshTokens(apiService);
+        let refreshInterval = 1000 * 60 * 5; // Default to 5 minutes
+        if (refreshResponse?.message) {
+          refreshInterval = Number.parseInt(refreshResponse.message, 10);
+        }
+
         const loggedUser = await isAuthenticated(apiService);
         setUser(loggedUser);
         setCurrentUser(loggedUser);
 
-        intervalId = setInterval(
-          async () => {
-            try {
-              await refreshTokens(apiService);
-            } catch {
-              setExpiredActiveSession(true);
-              if (intervalId) {
-                clearInterval(intervalId);
-              }
+        intervalId = setInterval(async () => {
+          try {
+            await refreshTokens(apiService);
+          } catch {
+            setExpiredActiveSession(true);
+            if (intervalId) {
+              clearInterval(intervalId);
             }
-          },
-          1000 * 60 * 5, // Refresh tokens every 5 minutes
-        );
+          }
+        }, refreshInterval);
       } catch {
         try {
-          await refreshTokens(apiService);
           setUser(await isAuthenticated(apiService));
         } catch {
           redirectToLogin(config.apiBaseUrl);

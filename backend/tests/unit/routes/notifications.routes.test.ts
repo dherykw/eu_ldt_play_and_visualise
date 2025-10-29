@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { FastifyInstance } from 'fastify';
 import { notificationsRoutes } from '../../../src/routes/notifications.routes.js';
 import { createNotification } from '../../../src/controllers/notifications.controller.js';
+import { createNotificationSchema } from '../../../src/schemas/notifications.schema.js';
 
 vi.mock('../../../src/controllers/notifications.controller.js', () => ({
   createNotification: vi.fn(),
@@ -23,6 +24,9 @@ describe('notificationsRoutes', () => {
 
     expect(mockPost).toHaveBeenCalledWith(
       '/notifications/:DATALAYER_ID/:API_KEY',
+      {
+        schema: createNotificationSchema,
+      },
       createNotification
     );
   });

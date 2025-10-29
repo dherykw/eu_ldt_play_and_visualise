@@ -10,8 +10,7 @@ const transformColumnarJsonToRowOriented = (
 
   return Array.from({ length: numRows }).map((_, i) => {
     const row: Record<string, unknown> = {};
-    // eslint-disable-next-line prettier/prettier
-    keys.forEach((key) => { // NOSONARQ
+    keys.forEach((key) => {
       row[key] = columnarData[key][i];
     });
     return row;

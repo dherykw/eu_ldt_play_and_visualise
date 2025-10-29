@@ -84,8 +84,7 @@ function createResponse(asset: any) {
   const lineage: AssetLineageType[] = [];
   const changes: AssetChangeType[] = [];
 
-  // eslint-disable-next-line prettier/prettier
-  assetValue.AssetLineages?.forEach((data: AssetLineageType) => { // NOSONAR
+  assetValue.AssetLineages?.forEach((data: AssetLineageType) => {
     lineage.push({
       timestap: data.timestap,
       asset_id: data.asset_id,
@@ -93,11 +92,9 @@ function createResponse(asset: any) {
     });
   });
 
-  // eslint-disable-next-line prettier/prettier
-  assetValue.AssetChanges?.forEach((data: any) => { // NOSONAR
+  assetValue.AssetChanges?.forEach((data: any) => {
     const listFields: any[] = [];
-    // eslint-disable-next-line prettier/prettier
-    data.AssetFields?.forEach((field: any) => { // NOSONAR
+    data.AssetFields?.forEach((field: any) => {
       listFields.push(field.name);
     });
     changes.push({

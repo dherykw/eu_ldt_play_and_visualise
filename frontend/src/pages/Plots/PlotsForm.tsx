@@ -64,7 +64,7 @@ function PlotsForm({
     defaultValues: {
       name: initialData?.name ?? '',
       associationType: initialData?.associationType ?? 'ELEMENT',
-      plotType: initialData?.plotType || 'BAR_DIAGRAM',
+      plotType: initialData?.plotType ?? 'BAR_DIAGRAM',
       configuration: {
         ...initialData?.configuration,
       },

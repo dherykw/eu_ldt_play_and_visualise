@@ -26,9 +26,12 @@ Then(/^a form to export map is displayed$/, async () => {
 
 When(/^I export "([^"]*)" Map$/, async ({page, $tags}, formatRadioButton) => {
     await exportPage.selectRadioButton(formatRadioButton);
-    const downloadPromise = page.waitForEvent('download');
+    let downloadPromise: any
+    if (!$tags.includes('@errorCase')) {
+        downloadPromise = page.waitForEvent('download');
+    }
     await exportPage.clickButton('Export');
-    if(!$tags.includes('errorCase')) {
+    if (!$tags.includes('@errorCase')) {
         const download = await downloadPromise;
         await download.saveAs(exportPath + `map.${formatRadioButton}`);
     }

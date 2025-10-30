@@ -50,7 +50,7 @@ Feature: [P&V-EXP01] Export a map as an image (ID: 12933)
     Then a form to export map is displayed
     And export is unavailable
     When I export "PNG" Map
-    Then error message "An API error occurred. Please try again later." appear for field
+    Then error message "We encountered an issue attempting to export the file" appear for field
 
   Scenario Outline: P&V-EXP01-X - The system successfully exports a map as a image files with different settings
     Given I am logged in as technician

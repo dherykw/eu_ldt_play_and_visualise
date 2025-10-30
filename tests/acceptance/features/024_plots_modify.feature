@@ -59,14 +59,14 @@ Feature: [P&V-PLO02] Modify the configuration of an existing plot for a data lay
     Then error message "This field is required" appear for required field
 
     Examples:
-      | newName | association | XAxisTitle | YAxisTitle | Categories  | Values | BarType    |
-      |         | Layer       | XAxisTitle | YAxisTitle | Building Id | Cost   | Horizontal |
-      | Edit_1  |             | XAxisTitle | YAxisTitle | Building Id | Cost   | Horizontal |
-      | Edit_1  | Layer       |            | YAxisTitle | Building Id | Cost   | Horizontal |
-      | Edit_1  | Layer       | XAxisTitle |            | Building Id | Cost   | Horizontal |
-      | Edit_1  | Layer       | XAxisTitle | YAxisTitle |             | Cost   | Horizontal |
-      | Edit_1  | Layer       | XAxisTitle | YAxisTitle | Building Id |        | Horizontal |
-      | Edit_1  | Layer       | XAxisTitle | YAxisTitle | Building Id | Cost   |            |
+      | newName | association | XAxisTitle | YAxisTitle | Categories  | Values      | BarType    |
+      |         | Layer       | XAxisTitle | YAxisTitle | Building Id | Initial Co2 | Horizontal |
+      | Edit_1  |             | XAxisTitle | YAxisTitle | Building Id | Initial Co2 | Horizontal |
+      | Edit_1  | Layer       |            | YAxisTitle | Building Id | Initial Co2 | Horizontal |
+      | Edit_1  | Layer       | XAxisTitle |            | Building Id | Initial Co2 | Horizontal |
+      | Edit_1  | Layer       | XAxisTitle | YAxisTitle |             | Initial Co2 | Horizontal |
+      | Edit_1  | Layer       | XAxisTitle | YAxisTitle | Building Id | Cost        | Horizontal |
+      | Edit_1  | Layer       | XAxisTitle | YAxisTitle | Building Id | Initial Co2 |            |
 
 
   @TC12696

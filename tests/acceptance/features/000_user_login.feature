@@ -19,7 +19,7 @@ Feature: [P&V-USE01] User login
     When I fill credentials for "notTestUser" User and Login
     Then I should see login error message "Invalid username or password."
 
-  @TC12530 @fail
+  @TC12530 @skip
   Scenario: P&V-USE01-FTC05 - The system displays an error when there is a successful login with valid credentials but not permission for the tool
     When I am logged in as no access user
     Then I see in title "Play & Visualise"

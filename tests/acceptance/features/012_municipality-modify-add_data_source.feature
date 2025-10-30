@@ -1,3 +1,7 @@
+# SPDX-License-Identifier: EUPL-1.2
+# Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+# Authors:
+#   Piotr Gajownik
 @TS12636 @TP12512 @mode:serial
 Feature: [P&V-MUN04] Add a data source to a municipality (ID: 12636)
 

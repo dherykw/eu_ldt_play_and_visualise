@@ -1,3 +1,9 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+* Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+* Authors:
+*   Piotr Gajownik
+*/
 import Ajv from 'ajv';
 
 export function validateSchema(data: any, schema: any) {

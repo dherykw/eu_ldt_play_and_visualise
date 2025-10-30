@@ -1,3 +1,11 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+* Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+* Authors:
+*   Fernando Navarro Páez
+*   Luis Aviles
+*   Anthony Leon
+*/
 import { beforeEach, expect, test, vi, describe } from 'vitest';
 import { FastifyReply, FastifyRequest } from 'fastify';
 import { healthCheck } from '../../../src/controllers/health-check.controller';

@@ -1,3 +1,11 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+* Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+* Authors:
+*   Victor J. Ruiperez
+*   Anthony Leon
+*   Anthony Leon |NUNSYS
+*/
 import { FastifySchema } from 'fastify';
 import { HealthStatus } from '../types/health-status.enum.js';
 

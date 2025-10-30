@@ -1,6 +1,23 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+* Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+* Authors:
+*   Piotr Gajownik
+*/
 import {Locator, Page, expect} from "@playwright/test";
 import {CommonPage} from "./common.page";
 import {toCamelCase} from "../../support/commonFunctions";
+
+const UI = {
+    FORM_TESTID: "municipality-form", // testId kept for reference
+    DATA_SOURCES_LABEL: "Data Sources",
+    NAME_LABEL: "Name",
+    REGION_LABEL: "Region",
+    MAX_LATITUDE_LABEL: "Max Latitude",
+    MAX_LONGITUDE_LABEL: "Max Longitude",
+    MIN_LATITUDE_LABEL: "Min Latitude",
+    MIN_LONGITUDE_LABEL: "Min Longitude"
+} as const;
 
 type GeoBoundaryOptions = {
     lengthAfterDot?: number;
@@ -15,8 +32,8 @@ export class MunicipalityPage extends CommonPage {
 
     constructor(page: Page) {
         super(page);
-        this.municipalityForm = page.getByTestId("municipality-form");
-        this.dataSourceDropDown = this.page.getByRole("combobox", {name: "Data Sources"});
+        this.municipalityForm = page.getByTestId(UI.FORM_TESTID);
+        this.dataSourceDropDown = this.page.getByRole("combobox", {name: UI.DATA_SOURCES_LABEL});
         this.dataSourceList = this.page.getByRole("listbox");
         this.dataSourceListOptions = (name: string) => this.page.getByRole("option", {name});
     }
@@ -27,23 +44,23 @@ export class MunicipalityPage extends CommonPage {
     }
 
     async fillMunicipalityForm(name: string, isEditing?: boolean, dataSourceName = "MUN_test") {
-        await this.page.getByRole("textbox", {name: "Name"})
+        await this.page.getByRole("textbox", {name: UI.NAME_LABEL})
             .fill(name);
-        await this.page.getByRole("textbox", {name: "Region"})
+        await this.page.getByRole("textbox", {name: UI.REGION_LABEL})
             .fill("AT_test");
         if (!isEditing) {
-            await this.page.getByRole("combobox", {name: "Data Sources"})
+            await this.page.getByRole("combobox", {name: UI.DATA_SOURCES_LABEL})
                 .fill(dataSourceName);
             await this.page.getByRole("option", {name: dataSourceName, exact: true})
                 .click();
         }
-        await this.spinButtonLocator("Max Latitude")
+        await this.spinButtonLocator(UI.MAX_LATITUDE_LABEL)
             .fill("1");
-        await this.spinButtonLocator("Max Longitude")
+        await this.spinButtonLocator(UI.MAX_LONGITUDE_LABEL)
             .fill("1");
-        await this.spinButtonLocator("Min Latitude")
+        await this.spinButtonLocator(UI.MIN_LATITUDE_LABEL)
             .fill("-1");
-        await this.spinButtonLocator("Min Longitude")
+        await this.spinButtonLocator(UI.MIN_LONGITUDE_LABEL)
             .fill("-1");
 
     }
@@ -87,15 +104,15 @@ export class MunicipalityPage extends CommonPage {
     async fillGeoBoundary(options: GeoBoundaryOptions) {
         const defaultMaxLength = 5;
         const boundaries = await this.generateBounds();
-        await this.spinButtonLocator("Max Latitude")
+        await this.spinButtonLocator(UI.MAX_LATITUDE_LABEL)
             .fill(boundaries.maxLatitude.toFixed(defaultMaxLength));
-        await this.spinButtonLocator("Min Latitude")
+        await this.spinButtonLocator(UI.MIN_LATITUDE_LABEL)
             .fill(boundaries.minLatitude.toFixed(defaultMaxLength));
-        await this.spinButtonLocator("Max Longitude")
+        await this.spinButtonLocator(UI.MAX_LONGITUDE_LABEL)
             .fill(boundaries.maxLongitude.toFixed(defaultMaxLength));
-        await this.spinButtonLocator("Min Longitude")
+        await this.spinButtonLocator(UI.MIN_LONGITUDE_LABEL)
             .fill(boundaries.minLongitude.toFixed(defaultMaxLength));
-        await this.spinButtonLocator("Min Longitude")
+        await this.spinButtonLocator(UI.MIN_LONGITUDE_LABEL)
             .press("Tab");
         if (options.fieldName) {
             await this.spinButtonLocator(options.fieldName)

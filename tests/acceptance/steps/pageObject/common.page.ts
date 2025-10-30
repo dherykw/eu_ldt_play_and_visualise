@@ -1,3 +1,10 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+* Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+* Authors:
+*   Piotr Gajownik
+*   Blanca Conceiçao San frutos
+*/
 import {Locator, Page, expect} from "@playwright/test";
 import {fileURLToPath} from "url";
 import {dirname} from "path";
@@ -5,6 +12,16 @@ import {dirname} from "path";
 // @ts-ignore
 const __filename = fileURLToPath(import.meta.url);
 export const __dirname = dirname(__filename);
+
+const UI = {
+    FILTER_TOGGLE_BUTTON: "toggle filters",
+    CLEAR_BUTTON_LABEL: "Clear",
+    ERROR_CODE_PREFIX: "Error Code:",
+    LOGOUT_HEADING: "Log out",
+    FILTER_SEARCH_LABEL: "Search",
+    FORBIDDEN_ERROR_TEXT: "Error Code: 403",
+    FORBIDDEN_HEADING: "Oops! It seems you don't have permission to access."
+} as const;
 
 type AlertType = "success" | "error" | "warning" | "info";
 
@@ -31,7 +48,7 @@ export class CommonPage {
     constructor(page: Page) {
         this.page = page;
         this.button = (name: string) => page.getByRole("button", {name}).first();
-        this.errorCode = page.getByText(/Error Code:/);
+        this.errorCode = page.getByText(new RegExp(UI.ERROR_CODE_PREFIX));
         this.menuLocator = page.getByRole("menu");
         this.toolbar = page.getByTestId("toolbar");
         this.userMenuLocator = this.toolbar.getByTestId("account-button");
@@ -40,7 +57,7 @@ export class CommonPage {
         this.alertLocator = (type: string) => page.getByTestId(`pv-snackbar-${type}`);
         this.dialogLocator = page.getByRole("dialog");
         this.alertDialog = page.getByTestId(/pv-snackbar-/);
-        this.filterButton = page.getByRole("button", {name: "toggle filters"});
+        this.filterButton = page.getByRole("button", {name: UI.FILTER_TOGGLE_BUTTON});
         this.filterContainer = page.getByTestId("filter-container");
         this.rowWithName = (name: string) => this.page.getByRole("row")
             .filter({hasText: name});
@@ -49,7 +66,7 @@ export class CommonPage {
             .locator("[id^=\"long-button-\"]");
         this.logoIconLocator = page.getByTestId('eu-ldt-toolbox');
         this.spinButtonLocator = (name: string) => this.page.getByRole("spinbutton", {name: name});
-        this.clearButton = (label: string) => this.page.getByRole('region').filter({hasText: new RegExp(label)}).getByRole('button', {name: 'Clear'})
+        this.clearButton = (label: string) => this.page.getByRole('region').filter({hasText: new RegExp(label)}).getByRole('button', {name: UI.CLEAR_BUTTON_LABEL})
 
     }
 
@@ -78,7 +95,7 @@ export class CommonPage {
         await expect(this.logoutDialog)
             .toBeVisible();
         await expect(this.logoutDialog.getByRole("heading"))
-            .toContainText("Log out");
+            .toContainText(UI.LOGOUT_HEADING);
     }
 
     async sidebarNavigateTo(name: string) {
@@ -147,9 +164,9 @@ export class CommonPage {
             await this.filterButton.click();
             retries++
         }
-        await this.filterContainer.getByRole("textbox", {name: "Search"})
+        await this.filterContainer.getByRole("textbox", {name: UI.FILTER_SEARCH_LABEL})
             .fill(name);
-
+        await this.page.waitForLoadState("networkidle");
     }
 
     async openMoreInTable(name: string) {
@@ -176,8 +193,8 @@ export class CommonPage {
     }
 
     async noPermissionAppear() {
-        await expect.soft(this.page.getByText('Error Code: 403')).toBeVisible();
-        await expect.soft(this.page.getByRole("heading", {name: "Oops! It seems you don't have permission to access."})).toBeVisible();
+        await expect.soft(this.page.getByText(UI.FORBIDDEN_ERROR_TEXT)).toBeVisible();
+        await expect.soft(this.page.getByRole("heading", {name: UI.FORBIDDEN_HEADING})).toBeVisible();
     }
 
     async openComboBoxWithName(name: string) {
@@ -199,5 +216,10 @@ export class CommonPage {
         } else {
             await expect(this.page.getByRole("menuitem", {name})).not.toBeVisible()
         }
+    }
+
+    async selectRadioButton(name: string) {
+        await this.page.getByRole("radio", {name})
+            .click();
     }
 }

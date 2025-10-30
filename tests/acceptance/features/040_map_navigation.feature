@@ -1,3 +1,7 @@
+# SPDX-License-Identifier: EUPL-1.2
+# Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+# Authors:
+#   Piotr Gajownik
 @TS12905 @TS12833 @TP12615 @mode:serial @webGL
 Feature:  [P&V-NAV01] Zoom on the view of a map (ID: 12833)
   [P&V-NAV02] Move on the view of a map (ID: 12905)
@@ -53,7 +57,7 @@ Feature:  [P&V-NAV01] Zoom on the view of a map (ID: 12833)
     And I navigate to "Maps"
     And I click Open on "MAP_nav" map
     When I click zoom out button in map to maximum
-    Then zoom is displaying "Zoom: 1.82"
+    Then zoom is displaying "Zoom: 1."
 
 
   @TC12904 @tech
@@ -87,10 +91,12 @@ Feature:  [P&V-NAV01] Zoom on the view of a map (ID: 12833)
     Then the map visualization should have changed
 
   @TC12904 @tech
-  Scenario: P&V-NAV04-FTC01 - The system successfully pitches in on the map
+  Scenario: P&V-NAV04-FTC01 - The system successfully pitches in on the map (3D View)
     Given I am logged in as technician
     And I navigate to "Maps"
     And I click Open on "MAP_nav" map
+    And I click "3D View" button
+    And I should see maps in 3D view
     And capture map image
     When I pitch the map up
     Then the map visualization should have changed

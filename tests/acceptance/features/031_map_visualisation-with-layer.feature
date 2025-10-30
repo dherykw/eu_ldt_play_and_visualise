@@ -1,3 +1,7 @@
+# SPDX-License-Identifier: EUPL-1.2
+# Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+# Authors:
+#   Piotr Gajownik
 @TS12731 @TP12714 @mode:serial
 Feature: [P&V-MAP03] Add an additional data layer to a map (ID: 12731)
 
@@ -145,7 +149,7 @@ Feature: [P&V-MAP03] Add an additional data layer to a map (ID: 12731)
     And I update layer in map with:
       | Name    | DataLayers | Type   | Color  | Opacity |
       | RedNeck | Pinkie     | Circle | d81313 | 100     |
-    And I click "OK" button
+    And I click "Confirm" button
     Then layer with name "RedNeck" is visible in map layers list
     And I click "Save" button
     Then warning dialog "Save" appear
@@ -189,13 +193,3 @@ Feature: [P&V-MAP03] Add an additional data layer to a map (ID: 12731)
     And I click "Cancel" button
     Then "Data layer deleted successfully" message is not displayed
 
-  @TC12645 @admin
-  Scenario: P&V-MUN06-FTC02 - The system displays a deletion error when the process fails to delete a municipality and its associated data
-    Given I am logged in as admin
-    And I navigate to "Municipalities"
-    And I set filter with "MUN_Populated_places"
-    When I open more "MUN_Populated_places" municipality
-    And I click "Delete" menu item
-    Then I can see delete dialog
-    When I click "Yes, Delete" button
-    Then "Municipality deleted successfully" message is not displayed

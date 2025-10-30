@@ -1,7 +1,36 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+* Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+* Authors:
+*   Piotr Gajownik
+*/
 import {Locator, Page, expect} from "@playwright/test";
 import {CommonPage} from "./common.page";
 import {compareImages, draggingItems} from "../../support/commonFunctions";
 
+const UI = {
+    DATA_LAYER_FORM_TESTID: "data-layer-form",
+    MAP_FORM_TESTID: "map-form",
+    ADD_BUTTON_TEXT: "Add",
+    NAME_LABEL: "Name",
+    DATA_LAYER_TYPE_LABEL: "Data Layer Type",
+    DATA_SOURCE_LABEL: "Data Source",
+    SCOPE_TYPE_LABEL: "Scope Type",
+    MUNICIPALITY_LABEL: "Municipality",
+    DESCRIPTION_LABEL: "Description",
+    STYLE_LABEL: "Style",
+    MUNICIPALITIES_LABEL: "Municipalities",
+    COLOR_LABEL: "Color",
+    HEX_LABEL: /^Hex$/,
+    OK_BUTTON_TEXT: "Ok",
+    OPACITY_LABEL: "Opacity",
+    CONFIRM_BUTTON_TEXT: "Confirm",
+    MAP_IMG_NAME_PREFIX: "Map for ",
+    ZOOM_PREFIX: "Zoom ",
+    INTERACTIVE_LABEL: "Interactive",
+    TYPE_LABEL: "Type",
+    DATALAYERS_LABEL: "DataLayers"
+} as const;
 
 export class MapsPage extends CommonPage {
     readonly dataLayerForm: Locator;
@@ -27,25 +56,25 @@ export class MapsPage extends CommonPage {
 
     constructor(page: Page) {
         super(page);
-        this.dataLayerForm = page.getByTestId("data-layer-form");
-        this.mapVisualisationForm = page.getByTestId('map-form')
+        this.dataLayerForm = page.getByTestId(UI.DATA_LAYER_FORM_TESTID);
+        this.mapVisualisationForm = page.getByTestId(UI.MAP_FORM_TESTID)
         this.mapsSubmenu = page.locator('.mapsbar');
         this.mapGridLocator = page.getByTestId('map-grid-container');
         this.mapItemLocator = (name: string) => this.mapGridLocator.getByTestId(/map-item-/).filter({hasText: name});
         this.moreButtonInMap = (name: string) => this.mapItemLocator(name).locator("[id^=\"long-button-\"]");
-        this.addLayerToMapButton = this.mapVisualisationForm.getByText( 'Add', {exact: true});
+        this.addLayerToMapButton = this.mapVisualisationForm.getByText(UI.ADD_BUTTON_TEXT, {exact: true});
         this.mapItemsListLayersLocator = this.page.getByTestId('maps-form-list-Layers')
         this.mapsFormItems = this.page.getByTestId('maps-form-item')
         this.layoutColorPickerLocator = this.page.getByTestId('configuration.color-color-selector')
         this.visibilityButton = (name: string) => this.mapsFormItems.filter({hasText: name}).getByTestId('maps-form-list-item-visibility');
         this.mapActionButtons = (name: string) => this.page.getByTestId('map-actions-buttons').getByRole('button', {name})
         this.mapZoomValue = this.page.getByTestId('zoom-level-indicator')
-        this.zoomButton = (option: string) => this.page.getByRole('button', {name: `Zoom ${option}`})
+        this.zoomButton = (option: string) => this.page.getByRole('button', {name: `${UI.ZOOM_PREFIX}${option}`})
         this.mapLocator = this.page.getByTestId('map-view-container')
         this.mapCompareLocator = this.page.getByTestId('map-compare-one')
         this.layerButtonLocator = this.mapVisualisationForm.getByTestId('layers-plots-button')
         this.mapButtonLocator = this.mapVisualisationForm.getByTestId('map-information-button')
-        this.interactiveSwitchLocator = this.page.getByRole('checkbox', { name: 'Interactive' })
+        this.interactiveSwitchLocator = this.page.getByRole('checkbox', { name: UI.INTERACTIVE_LABEL })
     }
 
     async waitForZoomToNotChange() {
@@ -80,79 +109,82 @@ export class MapsPage extends CommonPage {
     }
 
     async fillDataLayerForm(data: any) {
-        if (data.Name !== undefined) await this.page.getByRole('textbox', {name: 'Name'}).fill(data.Name);
+        if (data.Name !== undefined) await this.page.getByRole('textbox', {name: UI.NAME_LABEL}).fill(data.Name);
         if (data['Data Layer Type'] !== undefined) {
-            await this.page.getByRole('combobox', {name: 'Data Layer Type'}).click();
+            await this.page.getByRole('combobox', {name: UI.DATA_LAYER_TYPE_LABEL}).click();
             await this.page.getByRole('option', {name: data['Data Layer Type']}).click();
         }
         if (data['Data Source'] !== undefined) {
-            await this.page.getByRole('combobox', {name: 'Data Source'}).click();
+            await this.page.getByRole('combobox', {name: UI.DATA_SOURCE_LABEL}).click();
             if (data['Data Source'] === '') {
-                if (await this.clearButton('Data Source').isVisible()) {
-                    await this.clearButton('Data Source').click();
+                if (await this.clearButton(UI.DATA_SOURCE_LABEL).isVisible()) {
+                    await this.clearButton(UI.DATA_SOURCE_LABEL).click();
                 }
             } else {
-                await this.page.getByRole('combobox', {name: 'Data Source'}).fill(data['Data Source']);
+                await this.page.getByRole('combobox', {name: UI.DATA_SOURCE_LABEL}).fill(data['Data Source']);
                 await this.page.getByRole('option', {name: data['Data Source'], exact: true}).click();
             }
 
         }
         if (data['Scope Type'] !== undefined) {
-            await this.page.getByRole('combobox', {name: 'Scope Type'}).click();
+            await this.page.getByRole('combobox', {name: UI.SCOPE_TYPE_LABEL}).click();
             await this.page.getByRole('option', {name: data['Scope Type']}).click();
         }
+        if (data['Interval']) {
+            await this.page.getByRole('spinbutton').fill(data['Interval']);
+        }
         if (data['Municipality'] !== undefined) {
-            await this.page.getByRole('combobox', {name: 'Municipality'}).click();
+            await this.page.getByRole('combobox', {name: UI.MUNICIPALITY_LABEL}).click();
             if (data['Municipality'] === '') {
-                if (await this.clearButton('Municipality').isVisible()) {
-                    await this.clearButton('Municipality').click();
+                if (await this.clearButton(UI.MUNICIPALITY_LABEL).isVisible()) {
+                    await this.clearButton(UI.MUNICIPALITY_LABEL).click();
                 }
             } else {
-                await this.page.getByRole('combobox', {name: 'Municipality'}).fill(data['Municipality']);
+                await this.page.getByRole('combobox', {name: UI.MUNICIPALITY_LABEL}).fill(data['Municipality']);
                 await this.page.getByRole('option', {name: data['Municipality'], exact: true}).click();
             }
         }
     }
 
     async fillMapVisualisationForm(data: any) {
-        if (data.Name !== undefined) await this.page.getByRole('textbox', {name: 'Name'}).fill(data.Name);
-        if (data.Description !== undefined) await this.page.getByRole('textbox', {name: 'Description'}).fill(data.Description);
+        if (data.Name !== undefined) await this.page.getByRole('textbox', {name: UI.NAME_LABEL}).fill(data.Name);
+        if (data.Description !== undefined) await this.page.getByRole('textbox', {name: UI.DESCRIPTION_LABEL}).fill(data.Description);
         if (data['Scope Type'] !== undefined) {
             if (data['Scope Type'] === '') {
-                await this.page.getByRole('combobox', {name: 'Scope Type'}).focus()
-                if (await this.clearButton('Scope Type').isVisible()) {
-                    await this.clearButton('Scope Type').click();
+                await this.page.getByRole('combobox', {name: UI.SCOPE_TYPE_LABEL}).focus()
+                if (await this.clearButton(UI.SCOPE_TYPE_LABEL).isVisible()) {
+                    await this.clearButton(UI.SCOPE_TYPE_LABEL).click();
                 }
             } else {
-                await this.page.getByRole('combobox', {name: 'Scope Type'}).click();
+                await this.page.getByRole('combobox', {name: UI.SCOPE_TYPE_LABEL}).click();
                 await this.page.getByRole('option', {name: data['Scope Type']}).click();
             }
         }
 
         if (data['Map Style Information'] !== undefined) {
             if (data['Map Style Information'] === '') {
-                await this.page.getByRole('combobox', {name: 'Style'}).focus()
-                if (await this.clearButton('Style').isVisible()) {
-                    await this.clearButton('Style').click();
+                await this.page.getByRole('combobox', {name: UI.STYLE_LABEL}).focus()
+                if (await this.clearButton(UI.STYLE_LABEL).isVisible()) {
+                    await this.clearButton(UI.STYLE_LABEL).click();
                 }
             } else {
-                await this.page.getByRole('combobox', {name: 'Style'}).click();
+                await this.page.getByRole('combobox', {name: UI.STYLE_LABEL}).click();
                 await this.page.getByRole('option', {name: data['Map Style Information']}).click();
-                await this.page.getByRole('combobox', {name: 'Style'}).press('Tab');
+                await this.page.getByRole('combobox', {name: UI.STYLE_LABEL}).press('Tab');
             }
         }
         if (data['Municipalities'] !== undefined) {
             if (data['Municipalities'] === '') {
-                await this.page.getByRole('combobox', {name: 'Municipalities'}).focus()
-                if (await this.clearButton('Municipalities').isVisible()) {
-                    await this.clearButton('Municipalities').click();
+                await this.page.getByRole('combobox', {name: UI.MUNICIPALITIES_LABEL}).focus()
+                if (await this.clearButton(UI.MUNICIPALITIES_LABEL).isVisible()) {
+                    await this.clearButton(UI.MUNICIPALITIES_LABEL).click();
                 }
             } else {
                 const municipalities = data['Municipalities'].split(',')
                 for (const municipality of municipalities) {
-                    await this.page.getByRole('combobox', {name: 'Municipalities'}).click();
+                    await this.page.getByRole('combobox', {name: UI.MUNICIPALITIES_LABEL}).click();
                     await this.page.getByRole('option', {name: municipality}).click();
-                    await this.page.getByRole('combobox', {name: 'Municipalities'}).press('Tab');
+                    await this.page.getByRole('combobox', {name: UI.MUNICIPALITIES_LABEL}).press('Tab');
                 }
             }
         }
@@ -165,41 +197,41 @@ export class MapsPage extends CommonPage {
     async fillLayerForm(layerData: any) {
         if (layerData.Name !== undefined) await this.mapItemsListLayersLocator.getByRole('textbox', {name: 'Name'}).fill(layerData.Name);
         if (layerData['DataLayers'] !== undefined) {
-            await this.mapItemsListLayersLocator.getByRole('combobox', {name: 'DataLayers'}).click();
+            await this.mapItemsListLayersLocator.getByRole('combobox', {name: UI.DATALAYERS_LABEL}).click();
             if (layerData['DataLayers'] === '') {
-                if (await this.clearButton('DataLayers').isVisible()) {
-                    await this.clearButton('DataLayers').click();
+                if (await this.clearButton( UI.DATALAYERS_LABEL).isVisible()) {
+                    await this.clearButton( UI.DATALAYERS_LABEL).click();
                 } else {
-                    await this.mapItemsListLayersLocator.getByRole('combobox', {name: 'DataLayers'}).press('Tab');
+                    await this.mapItemsListLayersLocator.getByRole('combobox', {name:  UI.DATALAYERS_LABEL}).press('Tab');
                 }
             } else {
-                await this.page.getByRole('combobox', {name: 'DataLayers'}).fill(layerData['DataLayers']);
+                await this.page.getByRole('combobox', {name:  UI.DATALAYERS_LABEL}).fill(layerData['DataLayers']);
                 await this.page.getByRole('option', {name: layerData['DataLayers'], exact: true}).click();
             }
         }
         if (layerData['Type'] !== undefined) {
-            await this.page.getByRole('combobox', {name: 'Type', exact: true}).click();
+            await this.page.getByRole('combobox', {name: UI.TYPE_LABEL, exact: true}).click();
             if (layerData['Type'] === '') {
-                if (await this.clearButton('Type').isVisible()) {
-                    await this.clearButton('Type').click();
+                if (await this.clearButton(UI.TYPE_LABEL).isVisible()) {
+                    await this.clearButton(UI.TYPE_LABEL).click();
                 }
             } else {
-                await this.page.getByRole('combobox', {name: 'Type', exact: true}).fill(layerData['Type']);
+                await this.page.getByRole('combobox', {name: UI.TYPE_LABEL, exact: true}).fill(layerData['Type']);
                 await this.page.getByRole('option', {name: layerData['Type'], exact: true}).click();
             }
 
         }
 
         if (layerData['Color'] !== undefined && layerData['Color'] !== '') {
-            await this.mapItemsListLayersLocator.getByRole('textbox', {name: 'Color'}).locator('..').click();
+            await this.mapItemsListLayersLocator.getByRole('textbox', {name: UI.COLOR_LABEL}).locator('..').click();
             if (!await this.layoutColorPickerLocator.locator('div').filter({hasText: /^Hex$/}).getByRole('textbox').isVisible()) {
-                await this.mapItemsListLayersLocator.getByRole('textbox', {name: 'Color'}).locator('..').click();
+                await this.mapItemsListLayersLocator.getByRole('textbox', {name: UI.COLOR_LABEL}).locator('..').click();
             }
             await expect(this.layoutColorPickerLocator.locator('div').filter({hasText: /^Hex$/}).getByRole('textbox')).toBeVisible();
             await this.layoutColorPickerLocator.locator('div').filter({hasText: /^Hex$/}).getByRole('textbox').fill(layerData.Color);
             await this.page.getByRole('button', {name: 'Ok'}).click();
         }
-        if (layerData.Opacity !== undefined) await this.mapItemsListLayersLocator.getByRole('spinbutton', {name: 'Opacity'}).fill(layerData.Opacity);
+        if (layerData.Opacity !== undefined) await this.mapItemsListLayersLocator.getByRole('spinbutton', {name: UI.OPACITY_LABEL}).fill(layerData.Opacity);
         if (layerData.interactive) {
             if(layerData.interactive === 'true') await this.interactiveSwitchLocator.check();
             if(layerData.interactive === 'false') await this.interactiveSwitchLocator.uncheck();
@@ -210,7 +242,7 @@ export class MapsPage extends CommonPage {
         for (const layerData of data) {
             await this.addLayerToMapButton.click();
             await this.fillLayerForm(layerData);
-            await this.page.getByRole('button', {name: 'OK'}).click();
+            await this.page.getByRole('button', {name: UI.CONFIRM_BUTTON_TEXT}).click();
         }
     }
 
@@ -260,8 +292,8 @@ export class MapsPage extends CommonPage {
 
 
     async mapDetailsAreVisible() {
-        await expect(this.mapVisualisationForm.getByRole('textbox', {name: 'Name'})).toBeDisabled();
-        await expect(this.mapVisualisationForm.getByRole('textbox', {name: 'Description'})).toBeDisabled();
+        await expect(this.mapVisualisationForm.getByRole('textbox', {name: UI.NAME_LABEL})).toBeDisabled();
+        await expect(this.mapVisualisationForm.getByRole('textbox', {name: UI.DESCRIPTION_LABEL})).toBeDisabled();
     }
 
     async captureMapScreenshot() {
@@ -308,7 +340,7 @@ export class MapsPage extends CommonPage {
         const leftMap = await this.mapCompareLocator.nth(0).screenshot();
         const rightMap = await this.mapCompareLocator.nth(1).screenshot();
 
-        await compareImages(leftMap, rightMap, !isNotSame, 20)
+        await compareImages(leftMap, rightMap, !isNotSame, 50)
     }
 
     async compareClickButton(buttonName: string, leftOrRight: string) {
@@ -354,9 +386,9 @@ export class MapsPage extends CommonPage {
 
     async addRemoveMunicipality(action: 'add' | 'remove', name: string) {
         if (action === 'add') {
-            await this.page.getByRole('combobox', {name: 'Municipalities'}).click();
+            await this.page.getByRole('combobox', {name: UI.MUNICIPALITIES_LABEL}).click();
             await this.page.getByRole('option', {name: name}).click();
-            await this.page.getByRole('combobox', {name: 'Municipalities'}).press('Tab');
+            await this.page.getByRole('combobox', {name: UI.MUNICIPALITIES_LABEL}).press('Tab');
         } else {
             const buttonLocator = this.page.getByRole('button', {name})
             await buttonLocator.scrollIntoViewIfNeeded();

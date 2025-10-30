@@ -4500,3 +4500,315 @@ paths:
                 type: string
             required:
               - error
+  /api/maps/{mapId}/reports:
+    post:
+      summary: Create a new report for a map
+      description: >-
+        Creates a new report attached to a specific map, including recurrence
+        and template information.
+      tags:
+        - Reports
+      parameters:
+        - name: body
+          in: body
+          schema:
+            type: object
+            required:
+              - name
+              - description
+              - template
+              - owner
+              - recurrence
+            properties:
+              name:
+                type: string
+              description:
+                type: string
+              owner:
+                type: string
+                format: uuid
+              recurrence:
+                type: string
+                description: iCalendar recurrence rule
+              template:
+                type: string
+              content:
+                type: object
+              configuration:
+                type: object
+        - type: string
+          format: uuid
+          required: true
+          in: path
+          name: mapId
+      responses:
+        '201':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              id:
+                type: string
+                format: uuid
+              name:
+                type: string
+              description:
+                type: string
+              owner:
+                type: string
+                format: uuid
+              map:
+                type: string
+                format: uuid
+              recurrence:
+                type: string
+                description: iCalendar recurrence rule
+              template:
+                type: string
+              instances:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: string
+                      format: uuid
+                    timestamp:
+                      type: string
+                      format: date-time
+                    file:
+                      type: string
+                      format: uri
+        '400':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+        '404':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+        '500':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+    get:
+      summary: Get all reports for a map
+      description: Retrieves a list of reports associated with a specific map
+      tags:
+        - Reports
+      parameters:
+        - type: number
+          minimum: 1
+          default: 1
+          required: false
+          in: query
+          name: page
+        - type: number
+          minimum: 1
+          maximum: 100
+          default: 10
+          required: false
+          in: query
+          name: limit
+        - type: string
+          enum:
+            - name
+            - createdAt
+            - updatedAt
+          required: false
+          in: query
+          name: sortBy
+        - type: string
+          enum:
+            - ASC
+            - DESC
+          required: false
+          in: query
+          name: sortOrder
+        - type: string
+          format: uuid
+          required: true
+          in: path
+          name: mapId
+      responses:
+        '200':
+          description: Default Response
+          schema:
+            type: array
+            items:
+              type: object
+              properties:
+                id:
+                  type: string
+                  format: uuid
+                name:
+                  type: string
+                description:
+                  type: string
+                owner:
+                  type: string
+                  format: uuid
+                map:
+                  type: string
+                  format: uuid
+                recurrence:
+                  type: string
+                  description: iCalendar recurrence rule
+                template:
+                  type: string
+                instances:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                        format: uuid
+                      timestamp:
+                        type: string
+                        format: date-time
+                      file:
+                        type: string
+                        format: uri
+        '400':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+        '404':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+        '500':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+  /api/maps/{mapId}/reports/{reportId}:
+    get:
+      summary: Get a specific report by ID
+      description: Retrieves a specific report by its ID for a given map
+      tags:
+        - Reports
+      parameters:
+        - type: string
+          format: uuid
+          required: true
+          in: path
+          name: mapId
+        - type: string
+          format: uuid
+          required: true
+          in: path
+          name: reportId
+      responses:
+        '200':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              id:
+                type: string
+                format: uuid
+              name:
+                type: string
+              description:
+                type: string
+              owner:
+                type: string
+                format: uuid
+              map:
+                type: string
+                format: uuid
+              recurrence:
+                type: string
+                description: iCalendar recurrence rule
+              template:
+                type: string
+              instances:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: string
+                      format: uuid
+                    timestamp:
+                      type: string
+                      format: date-time
+                    file:
+                      type: string
+                      format: uri
+        '400':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+        '404':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+        '500':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error

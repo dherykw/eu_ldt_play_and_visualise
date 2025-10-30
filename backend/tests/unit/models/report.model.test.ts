@@ -47,21 +47,35 @@ describe('Report Model', () => {
           type: DataTypes.STRING,
           allowNull: false,
         },
-        map_id: {
-          type: DataTypes.UUID,
+        description: {
+          type: DataTypes.STRING,
           allowNull: false,
         },
-        content: {
-          type: DataTypes.JSONB,
+        map_id: {
+          type: DataTypes.UUID,
           allowNull: false,
         },
         owner_id: {
           type: DataTypes.UUID,
           allowNull: false,
         },
+        recurrence: {
+          type: DataTypes.STRING,
+          allowNull: false,
+        },
+        template: {
+          type: DataTypes.TEXT,
+          allowNull: false,
+        },
+        content: {
+          type: DataTypes.JSONB,
+          allowNull: false,
+          defaultValue: {},
+        },
         configuration: {
           type: DataTypes.JSONB,
           allowNull: false,
+          defaultValue: {},
         },
         createdAt: {
           type: DataTypes.DATE,
@@ -79,6 +93,12 @@ describe('Report Model', () => {
         sequelize: mockSequelize,
         tableName: 'report',
         timestamps: false,
+        indexes: [
+          {
+            unique: true,
+            fields: ['name', 'map_id'],
+          },
+        ],
       };
 
       expect(initSpy).toHaveBeenCalledWith(expectedAttributes, expectedOptions);

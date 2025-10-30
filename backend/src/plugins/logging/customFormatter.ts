@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: EUPL-1.2
 /*
-* Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
-* Authors:
-*   Fernando Navarro Páez
-*   Victor J. Ruiperez
-*   Luis Aviles
-*/
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Fernando Navarro Páez
+ *   Victor J. Ruiperez
+ *   Luis Aviles
+ */
 import { IncomingMessage, ServerResponse } from 'node:http';
 import { TokenIndexer } from 'morgan';
 import { v4 as uuidv4 } from 'uuid';

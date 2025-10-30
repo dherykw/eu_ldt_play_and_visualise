@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: EUPL-1.2
 /*
-* Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
-* Authors:
-*   Fernando Navarro Páez
-*/
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Fernando Navarro Páez
+ */
 import { arrayMove } from '@dnd-kit/sortable';
 import { UseFormGetValues, UseFormSetValue } from 'react-hook-form';
 import { handleReorderLayers } from '../../../src/utils/mapUtils';

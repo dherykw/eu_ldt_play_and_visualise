@@ -1,3 +1,9 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Luis Aviles
+ */
 import { GridColDef, GridValidRowModel } from '@mui/x-data-grid';
 import PVDataGrid from '../PVDataGrid/PVDataGrid';
 

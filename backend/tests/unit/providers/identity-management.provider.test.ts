@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: EUPL-1.2
 /*
-* Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
-* Authors:
-*   Luis Aviles
-*   Diego Urseira
-*/
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Luis Aviles
+ *   Diego Urseira
+ */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { BaseAuthProvider } from '../../../src/providers/auth-base.provider';
 import { IdentityManagementAuthProvider } from '../../../src/providers/identity-management.provider';

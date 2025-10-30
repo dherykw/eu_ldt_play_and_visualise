@@ -1,3 +1,9 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Luis Aviles
+ */
 import { GridColDef } from '@mui/x-data-grid';
 import { render, screen } from '@testing-library/react';
 import ViewProperties from '../../../src/components/ViewProperties/ViewProperties';

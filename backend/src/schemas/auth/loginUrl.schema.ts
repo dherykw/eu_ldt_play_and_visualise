@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: EUPL-1.2
 /*
-* Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
-* Authors:
-*   Luis Aviles
-*   Víctor Joaquín Ruipérez Oya
-*   Anthony Leon
-*/
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Luis Aviles
+ *   Víctor Joaquín Ruipérez Oya
+ *   Anthony Leon
+ */
 import { FastifySchema } from 'fastify';
 
 export const AuthLoginUrlSchema: FastifySchema = {

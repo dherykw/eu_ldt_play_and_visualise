@@ -1,3 +1,10 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Fernando Navarro Páez
+ *   Luis Aviles
+ */
 import { render, screen, fireEvent } from '@testing-library/react';
 import AccountMenu from '../../../src/components/AccountMenu/AccountMenu';
 

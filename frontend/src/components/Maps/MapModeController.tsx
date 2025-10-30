@@ -1,3 +1,10 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Diego Urseira
+ *   Fernando Navarro Páez
+ */
 import { LayerProps, MapRef, StyleSpecification } from 'react-map-gl/maplibre';
 import { CSSProperties, useEffect, useMemo, useRef, useState } from 'react';
 import { Box } from '@mui/material';

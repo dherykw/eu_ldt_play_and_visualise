@@ -43,7 +43,15 @@ export class PlotsPage extends CommonPage {
         if (data.Name !== undefined) await this.page.getByRole('textbox', {name: 'Name'}).fill(data.Name);
         if (data['Association Type'] !== undefined) {
             await this.page.getByRole('combobox', {name: 'Association Type'}).click();
-            await this.page.getByRole('option', {name: data['Association Type']}).click();
+            if (data['Association Type'] === '') {
+                if (await this.clearButton('Association Type').isVisible()) {
+                    await this.clearButton('Association Type').click();
+                } else {
+                    await this.page.getByRole('combobox', {name: 'Association Type'}).press('Tab');
+                }
+            } else {
+                await this.page.getByRole('option', {name: data['Association Type'], exact: true}).click();
+            }
         }
     }
 
@@ -59,7 +67,15 @@ export class PlotsPage extends CommonPage {
             } else if (await combobox.count() > 0) {
                 if (value) {
                     await combobox.click();
-                    await this.page.getByRole('option', {name: value}).click();
+                    if (value === '') {
+                        if (await this.clearButton(label).isVisible()) {
+                            await this.clearButton(label).click();
+                        } else {
+                            await combobox.press('Tab');
+                        }
+                    } else {
+                        await this.page.getByRole('option', {name: value}).click();
+                    }
                 }
             } else if (await spinbutton.count() > 0) {
                 if (value) {

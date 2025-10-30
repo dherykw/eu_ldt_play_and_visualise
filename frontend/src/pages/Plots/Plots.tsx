@@ -215,9 +215,14 @@ const Plots = function PlotsComponent(): ReactElement {
   }, [plotState.status, dispatch]);
 
   useEffect(() => {
+    const plotsPathUrl = `/dataLayers/${dataLayerId}/plots`;
+
     const plotsCrumbs = getCrumbCfg(
       plotState.status,
-      BREADCRUMBS.PLOTS,
+      {
+        label: BREADCRUMBS.PLOTS.label,
+        path: plotsPathUrl,
+      },
       `${domainKey}.create`,
       `${domainKey}.edit`,
     );

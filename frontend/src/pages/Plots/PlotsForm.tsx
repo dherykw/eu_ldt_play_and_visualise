@@ -89,7 +89,7 @@ function PlotsForm({
     reset({
       name: initialData?.name ?? '',
       associationType: initialData?.associationType ?? 'ELEMENT',
-      plotType: initialData?.plotType ?? 'BAR_DIAGRAM',
+      plotType: initialData?.plotType,
       configuration: initialData?.configuration ?? {},
     });
   }, [initialData, reset]);
@@ -109,7 +109,7 @@ function PlotsForm({
   };
 
   // Watch the plotType field specifically
-  const plotType = watch('plotType') ?? '';
+  const plotType = watch('plotType') || 'BAR_DIAGRAM';
 
   const [plotData, setPlotData] = useState<DataItem[] | null>(null);
   const [properties, setProperties] = useState<string[]>([]);

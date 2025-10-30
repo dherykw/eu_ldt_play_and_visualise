@@ -34,7 +34,7 @@ function PlotsList({ data, actions, checkboxSelection }: PlotsListProps) {
       disableColumnMenu: true,
     },
     {
-      field: 'plot_type',
+      field: 'plotType',
       headerName: t('domains.plots.fields.plotType'),
       width: 200,
       sortable: true,

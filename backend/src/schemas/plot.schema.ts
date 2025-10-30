@@ -12,17 +12,16 @@ export const plotItemSchema = {
       type: 'string',
       description: 'Name of the plot',
     },
-    data_layer_id: {
+    owner: {
       type: 'string',
-      format: 'uuid',
-      description: 'ID of the associated data layer',
+      description: 'Owner of the plot',
     },
-    association_type: {
+    associationType: {
       type: 'string',
       enum: ['ELEMENT', 'LAYER', 'SCENARIO'],
       description: 'Type of association for the plot',
     },
-    plot_type: {
+    plotType: {
       type: 'string',
       enum: [
         'BAR_DIAGRAM',
@@ -32,11 +31,6 @@ export const plotItemSchema = {
         'TIME_SERIES_PLOT',
       ],
       description: 'Type of plot',
-    },
-    owner_id: {
-      type: 'string',
-      format: 'uuid',
-      description: 'ID of the plot owner',
     },
     configuration: {
       type: 'object',

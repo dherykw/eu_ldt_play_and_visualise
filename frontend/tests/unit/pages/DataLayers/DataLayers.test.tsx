@@ -1,9 +1,18 @@
-import { render, screen, waitFor, fireEvent, act, within } from '@testing-library/react';
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Luis Aviles
+ *   Fernando Navarro Páez
+ *   Diego Urseira
+ */
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import { BREADCRUMBS } from '../../../../src/config/routes.const';
+import { ApiServiceContext } from '../../../../src/context/ApiServiceContext';
 import { useBreadcrumb } from '../../../../src/context/BreadcrumbContext';
 import DataLayers from '../../../../src/pages/DataLayers/DataLayers';
 import { IApiService } from '../../../../src/services/api';
-import { ApiServiceContext } from '../../../../src/context/ApiServiceContext';
-import { BREADCRUMBS } from '../../../../src/config/routes.const';
 
 jest.mock('../../../../src/context/BreadcrumbContext', () => ({
   useBreadcrumb: jest.fn(),
@@ -11,7 +20,7 @@ jest.mock('../../../../src/context/BreadcrumbContext', () => ({
 
 jest.mock('../../../../src/hooks/useValidateUnique', () => ({
   useValidateUnique: jest.fn(() => ({
-    validator: jest.fn().mockResolvedValue(true), // Always valid
+    validator: jest.fn().mockResolvedValue(true),
     isValidating: false,
   })),
 }));
@@ -22,6 +31,7 @@ const mockApiService: IApiService = {
   update: jest.fn(),
   delete: jest.fn(),
   request: jest.fn(),
+  subscribeToSse: jest.fn(),
 };
 
 describe('DataLayers Component', () => {
@@ -44,13 +54,17 @@ describe('DataLayers Component', () => {
     jest.useRealTimers();
   });
 
+  function renderWithRouter(component: React.ReactElement) {
+    return render(
+      <MemoryRouter>
+        <ApiServiceContext.Provider value={mockApiService}>{component}</ApiServiceContext.Provider>
+      </MemoryRouter>,
+    );
+  }
+
   it('should render without crashing and display the initial page title', async () => {
     await act(async () => {
-      render(
-        <ApiServiceContext.Provider value={mockApiService}>
-          <DataLayers />
-        </ApiServiceContext.Provider>,
-      );
+      renderWithRouter(<DataLayers />);
     });
     expect(screen.getByText(BREADCRUMBS.DATALAYERS.label)).toBeInTheDocument();
   });
@@ -60,11 +74,7 @@ describe('DataLayers Component', () => {
     (mockApiService.getAll as jest.Mock).mockReturnValueOnce(mockGetAllPromise);
 
     await act(async () => {
-      render(
-        <ApiServiceContext.Provider value={mockApiService}>
-          <DataLayers />
-        </ApiServiceContext.Provider>,
-      );
+      renderWithRouter(<DataLayers />);
       await mockGetAllPromise;
     });
 
@@ -79,11 +89,7 @@ describe('DataLayers Component', () => {
     (mockApiService.getAll as jest.Mock).mockReturnValueOnce(mockGetAllPromise);
 
     await act(async () => {
-      render(
-        <ApiServiceContext.Provider value={mockApiService}>
-          <DataLayers />
-        </ApiServiceContext.Provider>,
-      );
+      renderWithRouter(<DataLayers />);
       await mockGetAllPromise;
     });
 
@@ -103,11 +109,7 @@ describe('DataLayers Component', () => {
     (mockApiService.getAll as jest.Mock).mockReturnValueOnce(mockGetAllPromise);
 
     await act(async () => {
-      render(
-        <ApiServiceContext.Provider value={mockApiService}>
-          <DataLayers />
-        </ApiServiceContext.Provider>,
-      );
+      renderWithRouter(<DataLayers />);
       await mockGetAllPromise;
     });
 
@@ -133,11 +135,7 @@ describe('DataLayers Component', () => {
     (mockApiService.getAll as jest.Mock).mockReturnValueOnce(mockGetAllPromise);
 
     await act(async () => {
-      render(
-        <ApiServiceContext.Provider value={mockApiService}>
-          <DataLayers />
-        </ApiServiceContext.Provider>,
-      );
+      renderWithRouter(<DataLayers />);
       await mockGetAllPromise;
     });
 
@@ -175,11 +173,7 @@ describe('DataLayers Component', () => {
     (mockApiService.getAll as jest.Mock).mockReturnValueOnce(mockGetAllPromise);
 
     await act(async () => {
-      render(
-        <ApiServiceContext.Provider value={mockApiService}>
-          <DataLayers />
-        </ApiServiceContext.Provider>,
-      );
+      renderWithRouter(<DataLayers />);
       await mockGetAllPromise;
     });
 
@@ -225,11 +219,7 @@ describe('DataLayers Component', () => {
     (mockApiService.getAll as jest.Mock).mockReturnValueOnce(mockGetAllPromise);
 
     await act(async () => {
-      render(
-        <ApiServiceContext.Provider value={mockApiService}>
-          <DataLayers />
-        </ApiServiceContext.Provider>,
-      );
+      renderWithRouter(<DataLayers />);
       await mockGetAllPromise;
     });
 
@@ -276,11 +266,7 @@ describe('DataLayers Component', () => {
     (mockApiService.getAll as jest.Mock).mockReturnValueOnce(mockGetAllPromise);
 
     await act(async () => {
-      render(
-        <ApiServiceContext.Provider value={mockApiService}>
-          <DataLayers />
-        </ApiServiceContext.Provider>,
-      );
+      renderWithRouter(<DataLayers />);
       await mockGetAllPromise;
     });
 
@@ -306,11 +292,7 @@ describe('DataLayers Component', () => {
     (mockApiService.getAll as jest.Mock).mockReturnValueOnce(mockGetAllPromise);
 
     await act(async () => {
-      render(
-        <ApiServiceContext.Provider value={mockApiService}>
-          <DataLayers />
-        </ApiServiceContext.Provider>,
-      );
+      renderWithRouter(<DataLayers />);
       await mockGetAllPromise;
     });
 
@@ -349,11 +331,7 @@ describe('DataLayers Component', () => {
     });
 
     await act(async () => {
-      render(
-        <ApiServiceContext.Provider value={mockApiService}>
-          <DataLayers />
-        </ApiServiceContext.Provider>,
-      );
+      renderWithRouter(<DataLayers />);
       await mockGetAllPromise;
     });
 
@@ -366,13 +344,12 @@ describe('DataLayers Component', () => {
       fireEvent.click(createButtons[0]);
     });
 
-    // Simulate minimal form interaction
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: 'common.save' }));
     });
 
     await waitFor(() => {
-      expect((mockApiService.getAll as jest.Mock).mock.calls.length).toBe(callsBefore + 2);
+      expect((mockApiService.getAll as jest.Mock).mock.calls.length).toBe(callsBefore + 1);
     });
   });
 
@@ -383,11 +360,7 @@ describe('DataLayers Component', () => {
     (mockApiService.delete as jest.Mock).mockResolvedValue({});
 
     await act(async () => {
-      render(
-        <ApiServiceContext.Provider value={mockApiService}>
-          <DataLayers />
-        </ApiServiceContext.Provider>,
-      );
+      renderWithRouter(<DataLayers />);
       await mockGetAllPromise;
     });
 

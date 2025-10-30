@@ -1,3 +1,11 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Diego Urseira
+ *   Luis Aviles
+ *   Fernando Navarro Páez
+ */
 import * as mediaQuery from '@mui/material/useMediaQuery';
 import { fireEvent, render, screen } from '@testing-library/react';
 import MapButtons from '../../../../src/components/Maps/MapButtons';
@@ -25,6 +33,7 @@ describe('MapButtons', () => {
         handleSetMapMode={mockHandleSetMode}
         currentMapMode={MAP_MODES.SUMMARY}
         hasLayers
+        enable3D={false}
       />,
     );
 
@@ -47,6 +56,7 @@ describe('MapButtons', () => {
         handleSetMapMode={mockHandleSetMode}
         currentMapMode={MAP_MODES.TWO_D_VIEW}
         hasLayers
+        enable3D={false}
       />,
     );
 
@@ -74,6 +84,7 @@ describe('MapButtons', () => {
         handleSetMapMode={mockHandleSetMode}
         currentMapMode={MAP_MODES.TWO_D_VIEW}
         hasLayers
+        enable3D
       />,
     );
     const summaryButton = screen.getByText('domains.maps.buttons.summary').closest('button');
@@ -90,6 +101,7 @@ describe('MapButtons', () => {
         handleSetMapMode={mockHandleSetMode}
         currentMapMode={MAP_MODES.TWO_D_VIEW}
         hasLayers
+        enable3D
       />,
     );
     const compareButton = screen.getByText('domains.maps.buttons.compare').closest('button');
@@ -106,6 +118,7 @@ describe('MapButtons', () => {
         handleSetMapMode={mockHandleSetMode}
         currentMapMode={MAP_MODES.TWO_D_VIEW}
         hasLayers
+        enable3D
       />,
     );
 
@@ -127,6 +140,7 @@ describe('MapButtons', () => {
         handleSetMapMode={mockHandleSetMode}
         currentMapMode={MAP_MODES.SUMMARY}
         hasLayers
+        enable3D={false}
       />,
     );
 
@@ -151,6 +165,7 @@ describe('MapButtons', () => {
         handleSetMapMode={mockHandleSetMode}
         currentMapMode={MAP_MODES.TWO_D_VIEW}
         hasLayers
+        enable3D
       />,
     );
 
@@ -174,6 +189,7 @@ describe('MapButtons', () => {
         handleSetMapMode={mockHandleSetMode}
         currentMapMode={MAP_MODES.TWO_D_VIEW}
         hasLayers
+        enable3D={false}
       />,
     );
 
@@ -195,6 +211,7 @@ describe('MapButtons', () => {
         handleSetMapMode={mockHandleSetMode}
         currentMapMode={MAP_MODES.SUMMARY}
         hasLayers
+        enable3D
       />,
     );
 
@@ -212,6 +229,7 @@ describe('MapButtons', () => {
         handleSetMapMode={mockHandleSetMode}
         currentMapMode={MAP_MODES.TWO_D_VIEW}
         hasLayers={false}
+        enable3D
       />,
     );
 
@@ -231,6 +249,7 @@ describe('MapButtons', () => {
         handleSetMapMode={mockHandleSetMode}
         currentMapMode={MAP_MODES.SUMMARY}
         hasLayers
+        enable3D
       />,
     );
 

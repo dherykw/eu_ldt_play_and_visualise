@@ -1,29 +1,33 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Diego Urseira
+ *   Luis Aviles
+ *   Fernando Navarro Páez
+ */
 import { Box } from '@mui/material';
 import { CSSProperties, useEffect, useMemo, useState } from 'react';
 import { StyleSpecification } from 'react-map-gl/maplibre';
 import { mergeVisibilityFromCompare } from '../../../utils/mapCompareLayers';
-import {
-  LayerConfig,
-  MapInitialViewState,
-  MapLibreErrorMessage,
-  MapSource,
-} from '../maps.interfaces';
+import { LayerConfig, MapLibreErrorMessage, MapSource } from '../maps.interfaces';
 import { MapViewProps } from '../MapView';
 import MapCompareOne from './MapCompareOne';
+import { GeographicalBoundary } from '../../../models/municipalities.model';
 
 interface MapCompareProps {
   readonly MapViewComponent: React.ComponentType<MapViewProps>;
   readonly sources: MapSource[];
   readonly layers: LayerConfig[];
   readonly interactiveLayers: string[];
-  readonly initialViewState: MapInitialViewState;
   readonly mapStyleData?: StyleSpecification;
   readonly style: CSSProperties;
-  readonly maxPitch?: number;
   readonly onMapError: (error: MapLibreErrorMessage) => void;
   readonly isLoadingMapData: boolean;
   readonly onFeatureClick?: (properties: GeoJSON.GeoJsonProperties | null) => void;
   readonly onComparedLayersChange?: (layers: LayerConfig[]) => void;
+  readonly is3DEnabled: boolean;
+  readonly combineBoundary: GeographicalBoundary;
 }
 
 function MapCompare({
@@ -31,14 +35,14 @@ function MapCompare({
   sources,
   layers,
   interactiveLayers,
-  initialViewState,
   mapStyleData,
   style,
-  maxPitch,
   onMapError,
   isLoadingMapData,
   onFeatureClick,
   onComparedLayersChange,
+  is3DEnabled,
+  combineBoundary,
 }: MapCompareProps): React.ReactElement {
   const [leftLayers, setLeftLayers] = useState<LayerConfig[]>(layers);
   const [rightLayers, setRightLayers] = useState<LayerConfig[]>(layers);
@@ -82,14 +86,14 @@ function MapCompare({
           sources={sources}
           layers={layers}
           interactiveLayers={interactiveLayers ?? []}
-          initialViewState={initialViewState}
           mapStyleData={mapStyleData}
           style={{ ...style, borderBottomLeftRadius: '8px' }}
-          maxPitch={maxPitch}
           onMapError={onMapError}
           isLoadingMapData={isLoadingMapData}
           onFeatureClick={onFeatureClick}
           onLayersChange={setLeftLayers}
+          is3DEnabled={is3DEnabled}
+          combineBoundary={combineBoundary}
         />
       </Box>
       <Box
@@ -105,14 +109,14 @@ function MapCompare({
           sources={sources}
           layers={layers}
           interactiveLayers={interactiveLayers ?? []}
-          initialViewState={initialViewState}
           mapStyleData={mapStyleData}
           style={{ ...style, borderBottomRightRadius: '8px' }}
-          maxPitch={maxPitch}
           onMapError={onMapError}
           isLoadingMapData={isLoadingMapData}
           onFeatureClick={onFeatureClick}
           onLayersChange={setRightLayers}
+          is3DEnabled={is3DEnabled}
+          combineBoundary={combineBoundary}
         />
       </Box>
     </Box>
@@ -123,7 +127,6 @@ export default MapCompare;
 
 MapCompare.defaultProps = {
   mapStyleData: undefined,
-  maxPitch: undefined,
   onFeatureClick: undefined,
   onComparedLayersChange: undefined,
 };

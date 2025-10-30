@@ -1,3 +1,9 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Fernando Navarro Páez
+ */
 import {
   AtomicAnalyzer,
   AnalysisResult,
@@ -31,7 +37,7 @@ export const analyzeFiwareNgsiV2: AtomicAnalyzer<
           typeof attribute === 'object' &&
           attribute !== null &&
           !Array.isArray(attribute) &&
-          typeof (attribute as Record<string, unknown>).value !== 'undefined';
+          (attribute as Record<string, unknown>).value !== undefined;
 
         // Check for key-values format (primitive value)
         const isKeyValuesAttribute =

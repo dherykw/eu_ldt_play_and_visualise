@@ -151,17 +151,14 @@
         "name": "Name",
         "owner": "Owner",
         "dataSource": "Data Source",
-        "scopeType": "Scope Type",
-        "municipality": "Municipality",
         "type": "Data Layer Type",
-        "configuration": "Configuration"
+        "configuration": "Configuration",
+        "scheduledInterval": "Scheduled Interval (minutes)"
       },
       "placeholders": {
         "name": "Enter data layer name",
         "owner": "Enter owner ID",
         "dataSource": "Select data source",
-        "scopeType": "Select scope type",
-        "municipality": "Select municipality",
         "type": "Select data layer type",
         "configuration": "Enter JSON configuration"
       },
@@ -177,9 +174,10 @@
         "BASE": "Base",
         "STATIC": "Static",
         "SCHEDULED": "Scheduled",
-        "SCENARIO": "Scenario",
         "REAL_TIME": "Real time"
-      }
+      },
+      "systemUpdateTrigger": "The system update is triggered via a POST request to the following URL",
+      "saveToGenerateUrl": "The URL to trigger real-time updates will be generated after saving the record"
     },
     "maps": {
       "home": "Map Management",
@@ -233,7 +231,9 @@
         "visibility": "Visible",
         "propField": "Field name",
         "mapFonts": "Font",
-        "interactive": "Interactive"
+        "interactive": "Interactive",
+        "height": "Height",
+        "unitMeasurement": "Unit of measurement"
       },
       "placeholders": {
         "name": "Enter the map name",
@@ -246,7 +246,8 @@
         "dataLayers": "Select the datalayer",
         "type": "Type",
         "color": "Color",
-        "mapFonts": "Select font"
+        "mapFonts": "Select font",
+        "unitMeasurement": "Unit of measurement"
       },
       "confirmation": {
         "mapsModified": "The map has been modified. Do you want to save the changes?"
@@ -274,7 +275,8 @@
           "fill": "Fill",
           "symbol": "Text",
           "raster": "Raster",
-          "background": "Background"
+          "background": "Background",
+          "fill-extrusion": "Building"
         },
         "errors": {
           "layerCannotBeDisplayed": "Layer cannot be displayed",
@@ -288,6 +290,22 @@
         "title": "Element Details",
         "key": "Property",
         "value": "Value"
+      },
+      "export": {
+        "image": "As an image",
+        "data": "As a data file",
+        "titleMap": "Export map",
+        "name": "Export",
+        "format": "Format",
+        "ratio": "Ratio",
+        "resolution": "Scale",
+        "height": "Height",
+        "width": "Width",
+        "mapLegend": "Map legend",
+        "legend": "Add legend on map",
+        "inputText": "Input text",
+        "exporting": "Exporting...",
+        "errorImage": "We encountered an issue attempting to export the file"
       }
     },
     "cookies": {
@@ -306,6 +324,78 @@
       "buttons": {
         "accept": "Accept and continue",
         "reject": "Exit Application"
+      }
+    },
+    "plots": {
+      "home": "Plots Associated to [{{dataLayerName}}]",
+      "create": "New Plot",
+      "create_success": "A new plot has been added",
+      "edit": "Edit Plot",
+      "edit_success": "Plot updated successfully",
+      "delete_success": "Plot deleted successfully",
+      "no_data": "No plots found.",
+      "click_new": "Click 'New Plot' to get started.",
+      "load_error": "Error loading plots",
+      "mutate_error": "Error saving plot",
+      "delete_error": "Error deleting plot",
+      "delete_title": "Delete Plot",
+      "delete_body": "Are you sure you want to delete this plot?",
+      "errors": {
+        "nameExists": "Plot name already exists",
+        "invalidJsonConfiguration": "Configuration must be a valid JSON object"
+      },
+      "sections": {
+        "plotInformation": "Basic Information",
+        "configurationInformation": "Plot Configuration",
+        "details": "Details",
+        "plotChart": "Plot Preview"
+      },
+      "fields": {
+        "name": "Name",
+        "associationType": "Association Type",
+        "plotType": "Plot Type",
+        "configuration": "Configuration",
+        "barStyle": "Bar style",
+        "vertical": "Vertical",
+        "horizontal": "Horizontal",
+        "interval": "Interval",
+        "histogramStyle": "Histogram Style",
+        "histogramType": "Histogram Type",
+        "categories": "Categories",
+        "values": "Values",
+        "minValue": "Min Value",
+        "maxValue": "Max Value",
+        "xAxis": "X Axis",
+        "yAxis": "Y Axis",
+        "xAxisTitle": "X Axis Title",
+        "yAxisTitle": "Y Axis Title"
+      },
+      "selectValues":{
+        "absoluteFrequency": "Absolute Frequency",
+        "relativeFrequency": "Relative Frequency"
+      },
+      "placeholders": {
+        "name": "Enter data layer name",
+        "associationType": "Select association type",
+        "plotType": "Select plot type",
+        "configuration": "Enter JSON configuration",
+        "categories": "Select categories",
+        "values": "Select values",
+        "minValue": "Enter minimum value",
+        "maxValue": "Enter maximum value",
+        "style": "Select style"
+      },
+      "associationTypes": {
+        "ELEMENT": "Element",
+        "LAYER": "Layer",
+        "SCENARIO": "Scenario"
+      },
+      "plotTypes":{
+        "BAR_DIAGRAM": "Bar Diagram",
+        "PIE_CHART": "Pie Chart",
+        "HISTOGRAM": "Histogram",
+        "SCATTERPLOT": "Scatter Plot",
+        "TIME_SERIES_PLOT": "Time Series Plot"
       }
     }
   },
@@ -366,6 +456,7 @@
     "invalid_uuid": "Invalid UUID",
     "invalid": "Invalid value",
     "max_must_be_greater_than_min": "Maximum must be greater than minimum",
+    "positive_number_required": "Value must be a positive number",
     "allSelected": "All options selected",
     "noOptions": "No more options",
     "apiError": "An API error occurred. Please try again later.",
@@ -387,7 +478,9 @@
     "rowsPerPage": "Rows per page",
     "removeFilter": "Remove filter",
     "of": "of",
-    "noRows": "No rows"
+    "noRows": "No rows",
+    "only_integers": "Only integers are allowed",
+    "confirm": "Confirm"
   },
   "errorBoundary": {
     "title": "Oops! Something went wrong.",

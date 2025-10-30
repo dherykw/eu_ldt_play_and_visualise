@@ -1,3 +1,10 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Fernando Navarro Páez
+ *   Luis Aviles
+ */
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import MenuIcon from '@mui/icons-material/Menu';
 import MenuOpenIcon from '@mui/icons-material/MenuOpen';
@@ -78,7 +85,7 @@ const Breadcrumb = function Breadcrumb({ onToggleSidebar, isSideBarOpen }: Bread
         {/* Map through the breadcrumbs from context */}
         {breadcrumbs.map((crumb) => {
           // Render a Link for all but the last crumb
-          if (crumb.path !== '/' && crumb !== breadcrumbs[breadcrumbs.length - 1]) {
+          if (crumb.path !== '/' && crumb !== breadcrumbs.at(-1)) {
             return (
               <Link underline="hover" color="inherit" href={crumb.path} key={crumb.path}>
                 <Typography key={crumb.path} sx={{ color: '#21272A' }} variant="body2">

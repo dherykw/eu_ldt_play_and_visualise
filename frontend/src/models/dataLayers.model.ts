@@ -1,9 +1,14 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Fernando Navarro Páez
+ */
 export interface ConfigurationModel {
   [key: string]: string;
 }
 
-export type DataLayerType = 'BASE' | 'STATIC' | 'SCHEDULED' | 'SCENARIO' | 'REAL_TIME';
-export type ScopeType = 'UNIVERSAL' | 'MUNICIPALITY' | 'PRIVATE';
+export type DataLayerType = 'BASE' | 'STATIC' | 'SCHEDULED' | 'REAL_TIME';
 
 export interface MunicipalityModel {
   id: string;
@@ -15,30 +20,20 @@ export interface DataSourceModel {
   name: string;
 }
 
-export interface ScopeModel {
-  id?: string; // Optional for DataLayerModel, not present in form data
-  type: ScopeType;
-  municipality: MunicipalityModel;
-}
-
 export interface DataLayerModel {
   id: string;
   name: string;
   owner: string; // UUID
   dataSource: DataSourceModel;
-  scope: ScopeModel;
   type: DataLayerType;
   configuration: ConfigurationModel;
 }
 
 export interface DataLayersFormData {
+  id?: string;
   name: string;
   owner: string; // UUID
   dataSource: string; // UUID
-  scope: {
-    type: ScopeType;
-    municipality: string; // UUID
-  };
   type: DataLayerType;
   configuration: ConfigurationModel;
 }

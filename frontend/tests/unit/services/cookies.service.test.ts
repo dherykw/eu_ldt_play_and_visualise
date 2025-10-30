@@ -1,3 +1,10 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Fernando Navarro Páez
+ *   Luis Aviles
+ */
 import { CookiePolicy } from '../../../src/models/cookiePolicy.model';
 import { CustomError, IApiService } from '../../../src/services/api/IApiService';
 import {
@@ -32,6 +39,7 @@ describe('Cookie Service', () => {
       create: jest.fn(),
       update: jest.fn(),
       delete: jest.fn(),
+      subscribeToSse: jest.fn(),
     };
     jest.spyOn(console, 'error').mockImplementation(() => {});
     jest.clearAllMocks();

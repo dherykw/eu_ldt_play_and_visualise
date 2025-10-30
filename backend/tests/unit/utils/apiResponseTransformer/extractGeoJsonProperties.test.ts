@@ -1,3 +1,9 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Fernando Navarro Páez
+ */
 import { describe, it, expect } from 'vitest';
 import {
   extractGeoJsonProperties,
@@ -164,7 +170,7 @@ describe('extractGeoJsonProperties', () => {
 
     const expected: GeoJsonPropertiesExtractionResult = {
       properties: [],
-      errors: ['Invalid GeoJSON FeatureCollection input.'],
+      errors: ['Invalid GeoJSON'],
     };
 
     const result = extractGeoJsonProperties(input);

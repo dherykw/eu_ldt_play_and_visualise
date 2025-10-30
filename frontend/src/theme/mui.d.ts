@@ -1,3 +1,9 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Luis Aviles
+ */
 import '@mui/material/Button';
 import '@mui/material/styles';
 import '@mui/material/Typography';
@@ -18,7 +24,7 @@ declare module '@mui/material/styles' {
     // Titles
     title1: React.CSSProperties;
     title2: React.CSSProperties;
-    title3: React.CSSProperties;
+    titleMedium: React.CSSProperties;
     title4: React.CSSProperties;
     title5: React.CSSProperties;
 
@@ -28,6 +34,7 @@ declare module '@mui/material/styles' {
 
     // Labels
     labelMedium: React.CSSProperties;
+    labelLarge: React.CSSProperties;
 
     // Buttons
     buttonBold: React.CSSProperties;

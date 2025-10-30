@@ -1,7 +1,15 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Diego Urseira
+ *   Fernando Navarro Páez
+ */
 import { FastifyInstance } from 'fastify';
 import {
   createMapSchema,
   deleteMapSchema,
+  exportMapImageSchema,
   getMapByIdSchema,
   getMapByNameSchema,
   listMapSchema,
@@ -14,10 +22,12 @@ import {
   deleteMap,
   getMapByName,
   listMaps,
+  exportMapImage,
 } from '@controllers/map.controller.js';
 import { FilterRoute } from '../types/filter.type.js';
 import { MapRoute } from '../types/map.types.js';
 import { Roles } from '../types/roles.enum.js';
+import { ExportRoute } from '../types/export.type.js';
 
 const bodyLimit = 2 * 1024 * 1024;
 
@@ -76,5 +86,14 @@ export async function mapRoutes(server: FastifyInstance) {
       schema: getMapByNameSchema,
     },
     getMapByName
+  );
+
+  server.get<ExportRoute>(
+    '/maps/:mapId/image',
+    {
+      preHandler: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
+      schema: exportMapImageSchema,
+    },
+    exportMapImage
   );
 }

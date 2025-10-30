@@ -1145,16 +1145,17 @@ paths:
                           - value
                       description: Headers for the security configuration
                       nullable: true
-                  if:
-                    properties:
-                      type:
-                        enum:
-                          - EXTERNAL_OAUTH2
-                  then:
-                    required:
-                      - authServer
-                      - clientId
-                      - clientSecret
+                  allOf:
+                    - anyOf:
+                        - properties:
+                            type:
+                              not:
+                                enum:
+                                  - EXTERNAL_OAUTH2
+                        - required:
+                            - authServer
+                            - clientId
+                            - clientSecret
                   example:
                     type: EU_LDT_DATA_PLATFORM
                     authServer: null
@@ -1280,16 +1281,17 @@ paths:
                         - value
                     description: Headers for the security configuration
                     nullable: true
-                if:
-                  properties:
-                    type:
-                      enum:
-                        - EXTERNAL_OAUTH2
-                then:
-                  required:
-                    - authServer
-                    - clientId
-                    - clientSecret
+                allOf:
+                  - anyOf:
+                      - properties:
+                          type:
+                            not:
+                              enum:
+                                - EXTERNAL_OAUTH2
+                      - required:
+                          - authServer
+                          - clientId
+                          - clientSecret
       responses:
         '200':
           description: Default Response
@@ -1373,16 +1375,17 @@ paths:
                           - value
                       description: Headers for the security configuration
                       nullable: true
-                  if:
-                    properties:
-                      type:
-                        enum:
-                          - EXTERNAL_OAUTH2
-                  then:
-                    required:
-                      - authServer
-                      - clientId
-                      - clientSecret
+                  allOf:
+                    - anyOf:
+                        - properties:
+                            type:
+                              not:
+                                enum:
+                                  - EXTERNAL_OAUTH2
+                        - required:
+                            - authServer
+                            - clientId
+                            - clientSecret
                   example:
                     type: EU_LDT_DATA_PLATFORM
                     authServer: null
@@ -1469,16 +1472,17 @@ paths:
                         - value
                     description: Headers for the security configuration
                     nullable: true
-                if:
-                  properties:
-                    type:
-                      enum:
-                        - EXTERNAL_OAUTH2
-                then:
-                  required:
-                    - authServer
-                    - clientId
-                    - clientSecret
+                allOf:
+                  - anyOf:
+                      - properties:
+                          type:
+                            not:
+                              enum:
+                                - EXTERNAL_OAUTH2
+                      - required:
+                          - authServer
+                          - clientId
+                          - clientSecret
                 example:
                   type: EU_LDT_DATA_PLATFORM
                   authServer: null
@@ -1618,16 +1622,17 @@ paths:
                         - value
                     description: Headers for the security configuration
                     nullable: true
-                if:
-                  properties:
-                    type:
-                      enum:
-                        - EXTERNAL_OAUTH2
-                then:
-                  required:
-                    - authServer
-                    - clientId
-                    - clientSecret
+                allOf:
+                  - anyOf:
+                      - properties:
+                          type:
+                            not:
+                              enum:
+                                - EXTERNAL_OAUTH2
+                      - required:
+                          - authServer
+                          - clientId
+                          - clientSecret
                 example:
                   type: EU_LDT_DATA_PLATFORM
                   authServer: null
@@ -1815,16 +1820,17 @@ paths:
                         - value
                     description: Headers for the security configuration
                     nullable: true
-                if:
-                  properties:
-                    type:
-                      enum:
-                        - EXTERNAL_OAUTH2
-                then:
-                  required:
-                    - authServer
-                    - clientId
-                    - clientSecret
+                allOf:
+                  - anyOf:
+                      - properties:
+                          type:
+                            not:
+                              enum:
+                                - EXTERNAL_OAUTH2
+                      - required:
+                          - authServer
+                          - clientId
+                          - clientSecret
         - type: string
           format: uuid
           description: ID of the data source to update
@@ -1912,16 +1918,17 @@ paths:
                         - value
                     description: Headers for the security configuration
                     nullable: true
-                if:
-                  properties:
-                    type:
-                      enum:
-                        - EXTERNAL_OAUTH2
-                then:
-                  required:
-                    - authServer
-                    - clientId
-                    - clientSecret
+                allOf:
+                  - anyOf:
+                      - properties:
+                          type:
+                            not:
+                              enum:
+                                - EXTERNAL_OAUTH2
+                      - required:
+                          - authServer
+                          - clientId
+                          - clientSecret
                 example:
                   type: EU_LDT_DATA_PLATFORM
                   authServer: null
@@ -2237,7 +2244,6 @@ paths:
             required:
               - name
               - dataSource
-              - scope
               - type
               - configuration
             properties:
@@ -2250,30 +2256,12 @@ paths:
                 type: string
                 format: uuid
                 description: Data source ID
-              scope:
-                type: object
-                required:
-                  - type
-                  - municipality
-                properties:
-                  type:
-                    type: string
-                    enum:
-                      - UNIVERSAL
-                      - MUNICIPALITY
-                      - PRIVATE
-                    description: Type of the scope for the data layer
-                  municipality:
-                    type: string
-                    format: uuid
-                    description: Municipality ID
               type:
                 type: string
                 enum:
                   - BASE
                   - STATIC
                   - SCHEDULED
-                  - SCENARIO
                   - REAL_TIME
                 description: Type of the data layer
               configuration:
@@ -2308,35 +2296,12 @@ paths:
                 name:
                   type: string
                   description: Name of the data source
-              scope:
-                type: object
-                properties:
-                  id:
-                    type: string
-                    format: uuid
-                    description: ID of the scope
-                  type:
-                    type: string
-                    enum:
-                      - UNIVERSAL
-                      - MUNICIPALITY
-                      - PRIVATE
-                    description: Type of the scope
-                  municipality:
-                    id:
-                      type: string
-                      format: uuid
-                      description: Municipality ID
-                    name:
-                      type: string
-                      description: Name of the municipality
               type:
                 type: string
                 enum:
                   - BASE
                   - STATIC
                   - SCHEDULED
-                  - SCENARIO
                   - REAL_TIME
                 description: Type of the data layer
               configuration:
@@ -2405,35 +2370,12 @@ paths:
                   name:
                     type: string
                     description: Name of the data source
-                scope:
-                  type: object
-                  properties:
-                    id:
-                      type: string
-                      format: uuid
-                      description: ID of the scope
-                    type:
-                      type: string
-                      enum:
-                        - UNIVERSAL
-                        - MUNICIPALITY
-                        - PRIVATE
-                      description: Type of the scope
-                    municipality:
-                      id:
-                        type: string
-                        format: uuid
-                        description: Municipality ID
-                      name:
-                        type: string
-                        description: Name of the municipality
                 type:
                   type: string
                   enum:
                     - BASE
                     - STATIC
                     - SCHEDULED
-                    - SCENARIO
                     - REAL_TIME
                   description: Type of the data layer
                 configuration:
@@ -2442,6 +2384,9 @@ paths:
                     type: string
                   description: Configuration object for the data layer
                   maxProperties: 250
+                plotsCount:
+                  type: integer
+                  description: Number of plots associated with the data layer
         '400':
           description: Default Response
           schema:
@@ -2503,35 +2448,12 @@ paths:
                 name:
                   type: string
                   description: Name of the data source
-              scope:
-                type: object
-                properties:
-                  id:
-                    type: string
-                    format: uuid
-                    description: ID of the scope
-                  type:
-                    type: string
-                    enum:
-                      - UNIVERSAL
-                      - MUNICIPALITY
-                      - PRIVATE
-                    description: Type of the scope
-                  municipality:
-                    id:
-                      type: string
-                      format: uuid
-                      description: Municipality ID
-                    name:
-                      type: string
-                      description: Name of the municipality
               type:
                 type: string
                 enum:
                   - BASE
                   - STATIC
                   - SCHEDULED
-                  - SCENARIO
                   - REAL_TIME
                 description: Type of the data layer
               configuration:
@@ -2584,30 +2506,12 @@ paths:
                 type: string
                 format: uuid
                 description: Data source ID
-              scope:
-                type: object
-                required:
-                  - type
-                  - municipality
-                properties:
-                  type:
-                    type: string
-                    enum:
-                      - UNIVERSAL
-                      - MUNICIPALITY
-                      - PRIVATE
-                    description: Type of the scope for the data layer
-                  municipality:
-                    type: string
-                    format: uuid
-                    description: Municipality ID
               type:
                 type: string
                 enum:
                   - BASE
                   - STATIC
                   - SCHEDULED
-                  - SCENARIO
                   - REAL_TIME
                 description: Type of the data layer
               configuration:
@@ -2648,35 +2552,12 @@ paths:
                 name:
                   type: string
                   description: Name of the data source
-              scope:
-                type: object
-                properties:
-                  id:
-                    type: string
-                    format: uuid
-                    description: ID of the scope
-                  type:
-                    type: string
-                    enum:
-                      - UNIVERSAL
-                      - MUNICIPALITY
-                      - PRIVATE
-                    description: Type of the scope
-                  municipality:
-                    id:
-                      type: string
-                      format: uuid
-                      description: Municipality ID
-                    name:
-                      type: string
-                      description: Name of the municipality
               type:
                 type: string
                 enum:
                   - BASE
                   - STATIC
                   - SCHEDULED
-                  - SCENARIO
                   - REAL_TIME
                 description: Type of the data layer
               configuration:
@@ -2799,35 +2680,12 @@ paths:
                   name:
                     type: string
                     description: Name of the data source
-                scope:
-                  type: object
-                  properties:
-                    id:
-                      type: string
-                      format: uuid
-                      description: ID of the scope
-                    type:
-                      type: string
-                      enum:
-                        - UNIVERSAL
-                        - MUNICIPALITY
-                        - PRIVATE
-                      description: Type of the scope
-                    municipality:
-                      id:
-                        type: string
-                        format: uuid
-                        description: Municipality ID
-                      name:
-                        type: string
-                        description: Name of the municipality
                 type:
                   type: string
                   enum:
                     - BASE
                     - STATIC
                     - SCHEDULED
-                    - SCENARIO
                     - REAL_TIME
                   description: Type of the data layer
                 configuration:
@@ -2874,35 +2732,12 @@ paths:
                   name:
                     type: string
                     description: Name of the data source
-                scope:
-                  type: object
-                  properties:
-                    id:
-                      type: string
-                      format: uuid
-                      description: ID of the scope
-                    type:
-                      type: string
-                      enum:
-                        - UNIVERSAL
-                        - MUNICIPALITY
-                        - PRIVATE
-                      description: Type of the scope
-                    municipality:
-                      id:
-                        type: string
-                        format: uuid
-                        description: Municipality ID
-                      name:
-                        type: string
-                        description: Name of the municipality
                 type:
                   type: string
                   enum:
                     - BASE
                     - STATIC
                     - SCHEDULED
-                    - SCENARIO
                     - REAL_TIME
                   description: Type of the data layer
                 configuration:
@@ -2923,7 +2758,7 @@ paths:
                 type: string
             required:
               - error
-  /api/dataLayers/{dataLayerId}/data:
+  /api/dataLayers/{dataLayerId}/updateLayer:
     get:
       summary: Get data for a specific data layer
       description: Retrieves data for a given data layer ID.
@@ -2934,6 +2769,7 @@ paths:
           enum:
             - geo
             - base
+            - plot
           description: Type of data layer data to retrieve
           required: false
           in: query
@@ -3054,8 +2890,7 @@ paths:
                 description: Type of plot to create
               configuration:
                 type: object
-                additionalProperties:
-                  type: string
+                additionalProperties: true
                 description: Configuration settings for the plot
         - type: string
           format: uuid
@@ -3076,18 +2911,17 @@ paths:
               name:
                 type: string
                 description: Name of the plot
-              data_layer_id:
+              owner:
                 type: string
-                format: uuid
-                description: ID of the associated data layer
-              association_type:
+                description: Owner of the plot
+              associationType:
                 type: string
                 enum:
                   - ELEMENT
                   - LAYER
                   - SCENARIO
                 description: Type of association for the plot
-              plot_type:
+              plotType:
                 type: string
                 enum:
                   - BAR_DIAGRAM
@@ -3096,14 +2930,9 @@ paths:
                   - SCATTERPLOT
                   - TIME_SERIES_PLOT
                 description: Type of plot
-              owner_id:
-                type: string
-                format: uuid
-                description: ID of the plot owner
               configuration:
                 type: object
-                additionalProperties:
-                  type: string
+                additionalProperties: true
                 description: Configuration settings for the plot
         '400':
           description: Default Response
@@ -3158,18 +2987,17 @@ paths:
                 name:
                   type: string
                   description: Name of the plot
-                data_layer_id:
+                owner:
                   type: string
-                  format: uuid
-                  description: ID of the associated data layer
-                association_type:
+                  description: Owner of the plot
+                associationType:
                   type: string
                   enum:
                     - ELEMENT
                     - LAYER
                     - SCENARIO
                   description: Type of association for the plot
-                plot_type:
+                plotType:
                   type: string
                   enum:
                     - BAR_DIAGRAM
@@ -3178,14 +3006,9 @@ paths:
                     - SCATTERPLOT
                     - TIME_SERIES_PLOT
                   description: Type of plot
-                owner_id:
-                  type: string
-                  format: uuid
-                  description: ID of the plot owner
                 configuration:
                   type: object
-                  additionalProperties:
-                    type: string
+                  additionalProperties: true
                   description: Configuration settings for the plot
         '400':
           description: Default Response
@@ -3241,18 +3064,17 @@ paths:
               name:
                 type: string
                 description: Name of the plot
-              data_layer_id:
+              owner:
                 type: string
-                format: uuid
-                description: ID of the associated data layer
-              association_type:
+                description: Owner of the plot
+              associationType:
                 type: string
                 enum:
                   - ELEMENT
                   - LAYER
                   - SCENARIO
                 description: Type of association for the plot
-              plot_type:
+              plotType:
                 type: string
                 enum:
                   - BAR_DIAGRAM
@@ -3261,14 +3083,9 @@ paths:
                   - SCATTERPLOT
                   - TIME_SERIES_PLOT
                 description: Type of plot
-              owner_id:
-                type: string
-                format: uuid
-                description: ID of the plot owner
               configuration:
                 type: object
-                additionalProperties:
-                  type: string
+                additionalProperties: true
                 description: Configuration settings for the plot
         '400':
           description: Default Response
@@ -3325,8 +3142,7 @@ paths:
                   - TIME_SERIES_PLOT
               configuration:
                 type: object
-                additionalProperties:
-                  type: string
+                additionalProperties: true
             required:
               - name
               - associationType
@@ -3357,18 +3173,17 @@ paths:
               name:
                 type: string
                 description: Name of the plot
-              data_layer_id:
+              owner:
                 type: string
-                format: uuid
-                description: ID of the associated data layer
-              association_type:
+                description: Owner of the plot
+              associationType:
                 type: string
                 enum:
                   - ELEMENT
                   - LAYER
                   - SCENARIO
                 description: Type of association for the plot
-              plot_type:
+              plotType:
                 type: string
                 enum:
                   - BAR_DIAGRAM
@@ -3377,14 +3192,9 @@ paths:
                   - SCATTERPLOT
                   - TIME_SERIES_PLOT
                 description: Type of plot
-              owner_id:
-                type: string
-                format: uuid
-                description: ID of the plot owner
               configuration:
                 type: object
-                additionalProperties:
-                  type: string
+                additionalProperties: true
                 description: Configuration settings for the plot
         '400':
           description: Default Response
@@ -3485,18 +3295,17 @@ paths:
                 name:
                   type: string
                   description: Name of the plot
-                data_layer_id:
+                owner:
                   type: string
-                  format: uuid
-                  description: ID of the associated data layer
-                association_type:
+                  description: Owner of the plot
+                associationType:
                   type: string
                   enum:
                     - ELEMENT
                     - LAYER
                     - SCENARIO
                   description: Type of association for the plot
-                plot_type:
+                plotType:
                   type: string
                   enum:
                     - BAR_DIAGRAM
@@ -3505,14 +3314,9 @@ paths:
                     - SCATTERPLOT
                     - TIME_SERIES_PLOT
                   description: Type of plot
-                owner_id:
-                  type: string
-                  format: uuid
-                  description: ID of the plot owner
                 configuration:
                   type: object
-                  additionalProperties:
-                    type: string
+                  additionalProperties: true
                   description: Configuration settings for the plot
         '400':
           description: Default Response
@@ -4500,6 +4304,92 @@ paths:
                 type: string
             required:
               - error
+  /api/maps/{mapId}/image:
+    get:
+      summary: Export a map as an image
+      description: >-
+        Renders a map based on its ID and returns it as a downloadable image
+        file (PNG, JPEG, etc.).
+      tags:
+        - Maps
+      parameters:
+        - type: string
+          description: A URL-encoded JSON string with export parameters.
+          required: true
+          in: query
+          name: exportData
+        - type: string
+          format: uuid
+          description: ID of the map to export.
+          required: true
+          in: path
+          name: mapId
+      responses:
+        '200':
+          description: The rendered map image file.
+          schema:
+            description: The rendered map image file.
+            content:
+              image/png:
+                schema:
+                  type: string
+                  format: binary
+              image/jpeg:
+                schema:
+                  type: string
+                  format: binary
+              image/svg+xml:
+                schema:
+                  type: string
+                  format: binary
+              image/gif:
+                schema:
+                  type: string
+                  format: binary
+        '400':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+        '403':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+        '404':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+        '500':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
   /api/maps/{mapId}/reports:
     post:
       summary: Create a new report for a map
@@ -4812,3 +4702,72 @@ paths:
                 type: string
             required:
               - error
+  /api/notifications/{DATALAYER_ID}/{API_KEY}:
+    post:
+      summary: Create a new notification
+      description: Creates a new notification for a specific data layer using an API key.
+      tags:
+        - Notifications
+      parameters:
+        - type: string
+          description: ID of the data layer
+          required: true
+          in: path
+          name: DATALAYER_ID
+        - type: string
+          description: API key for authentication
+          required: true
+          in: path
+          name: API_KEY
+      responses:
+        '200':
+          description: Notification created successfully
+          schema:
+            description: Notification created successfully
+            type: object
+            properties:
+              message:
+                type: string
+                example: Notification created successfully
+        '400':
+          description: Bad Request - Missing or invalid parameters
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+                example: Bad Request
+              message:
+                type: string
+                example: DATALAYER_ID and API_KEY are required
+            required:
+              - error
+            description: Bad Request - Missing or invalid parameters
+        '401':
+          description: Unauthorized - Invalid API Key
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+                example: Unauthorized
+              message:
+                type: string
+                example: Invalid API Key
+            required:
+              - error
+            description: Unauthorized - Invalid API Key
+        '500':
+          description: Internal Server Error
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+                example: Internal Server Error
+              message:
+                type: string
+                example: Failed to create notification
+            required:
+              - error
+            description: Internal Server Error

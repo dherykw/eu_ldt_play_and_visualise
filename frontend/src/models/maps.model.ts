@@ -1,8 +1,24 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Diego Urseira
+ *   Fernando Navarro Páez
+ *   Luis Aviles
+ */
 export interface Configuration {
   [key: string]: string;
 }
 
-export type LayerType = 'circle' | 'line' | 'fill' | 'symbol' | 'raster' | 'background' | 'custom';
+export type LayerType =
+  | 'circle'
+  | 'line'
+  | 'fill'
+  | 'symbol'
+  | 'raster'
+  | 'background'
+  | 'custom'
+  | 'fill-extrusion';
 export type PlotType = 'bar';
 
 export interface LayerPlotsCommon {
@@ -19,6 +35,8 @@ export interface LayerConfiguration extends LayerPlotsCommon {
   propField?: string;
   mapFonts?: string[];
   interactive: boolean;
+  height: number;
+  unit: string;
 }
 
 export interface PlotConfiguration extends LayerPlotsCommon {

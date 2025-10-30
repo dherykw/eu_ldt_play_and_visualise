@@ -1,3 +1,10 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Diego Urseira
+ *   Luis Aviles
+ */
 import { FastifySchema } from 'fastify';
 
 export const configurationSchema = {
@@ -293,6 +300,69 @@ export const getMapByNameSchema: FastifySchema = {
       items: mapItemSchema,
       description: 'Returns empty array when no map is found',
     },
+    500: errorResponseSchema,
+  },
+};
+
+export const exportMapImageSchema: FastifySchema = {
+  tags: ['Maps'],
+  summary: 'Export a map as an image',
+  description:
+    'Renders a map based on its ID and returns it as a downloadable image file (PNG, JPEG, etc.).',
+  params: {
+    type: 'object',
+    required: ['mapId'],
+    properties: {
+      mapId: {
+        type: 'string',
+        format: 'uuid',
+        description: 'ID of the map to export.',
+      },
+    },
+  },
+  querystring: {
+    type: 'object',
+    required: ['exportData'],
+    properties: {
+      exportData: {
+        type: 'string',
+        description: 'A URL-encoded JSON string with export parameters.',
+      },
+    },
+  },
+  response: {
+    200: {
+      description: 'The rendered map image file.',
+      content: {
+        'image/png': {
+          schema: {
+            type: 'string',
+            format: 'binary',
+          },
+        },
+        'image/jpeg': {
+          schema: {
+            type: 'string',
+            format: 'binary',
+          },
+        },
+        'image/svg+xml': {
+          schema: {
+            type: 'string',
+            format: 'binary',
+          },
+        },
+        'image/gif': {
+          schema: {
+            type: 'string',
+            format: 'binary',
+          },
+        },
+      },
+    },
+    400: errorResponseSchema,
+    403: errorResponseSchema,
+    404: errorResponseSchema,
     500: errorResponseSchema,
   },
 };

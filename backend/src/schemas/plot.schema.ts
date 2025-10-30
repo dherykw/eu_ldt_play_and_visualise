@@ -1,3 +1,9 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Luis Aviles
+ */
 import { FastifySchema } from 'fastify';
 
 export const plotItemSchema = {
@@ -12,17 +18,16 @@ export const plotItemSchema = {
       type: 'string',
       description: 'Name of the plot',
     },
-    data_layer_id: {
+    owner: {
       type: 'string',
-      format: 'uuid',
-      description: 'ID of the associated data layer',
+      description: 'Owner of the plot',
     },
-    association_type: {
+    associationType: {
       type: 'string',
       enum: ['ELEMENT', 'LAYER', 'SCENARIO'],
       description: 'Type of association for the plot',
     },
-    plot_type: {
+    plotType: {
       type: 'string',
       enum: [
         'BAR_DIAGRAM',
@@ -33,14 +38,9 @@ export const plotItemSchema = {
       ],
       description: 'Type of plot',
     },
-    owner_id: {
-      type: 'string',
-      format: 'uuid',
-      description: 'ID of the plot owner',
-    },
     configuration: {
       type: 'object',
-      additionalProperties: { type: 'string' },
+      additionalProperties: true,
       description: 'Configuration settings for the plot',
     },
   },
@@ -87,9 +87,7 @@ export const createPlotSchema: FastifySchema = {
       },
       configuration: {
         type: 'object',
-        additionalProperties: {
-          type: 'string',
-        },
+        additionalProperties: true,
         description: 'Configuration settings for the plot',
       },
     },
@@ -240,7 +238,7 @@ export const updatePlotSchema: FastifySchema = {
       },
       configuration: {
         type: 'object',
-        additionalProperties: { type: 'string' },
+        additionalProperties: true,
       },
     },
     required: ['name', 'associationType', 'plotType', 'configuration'],

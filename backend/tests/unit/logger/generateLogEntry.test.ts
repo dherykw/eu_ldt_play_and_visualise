@@ -1,4 +1,11 @@
-import type { IncomingMessage, ServerResponse } from 'http';
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Fernando Navarro Páez
+ *   Luis Aviles
+ */
+import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { TokenIndexer } from 'morgan';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { generateLogEntry } from '../../../src/plugins/logging/customFormatter';

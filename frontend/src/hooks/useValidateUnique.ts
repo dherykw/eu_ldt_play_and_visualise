@@ -1,3 +1,9 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Fernando Navarro Páez
+ */
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { IApiService } from '../services/api';
 
@@ -55,7 +61,7 @@ export const useValidateUnique = <T extends { id: string | number }>({
           try {
             const result = await performValidation(value);
             resolve(result);
-          } catch (error) {
+          } catch {
             reject(new Error('API_CONNECTION_ERROR'));
           } finally {
             setIsValidating(false);

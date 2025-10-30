@@ -1,3 +1,9 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Fernando Navarro Páez
+ */
 import { DataLayer } from '@models/dataLayer.model.js';
 import { DataSource } from '@models/dataSource.model.js';
 import { SourceConfiguration } from '@models/sourceConfiguration.model.js';
@@ -193,7 +199,19 @@ export function getUrlDataSetup(
   authHeaders?: Record<string, string>
 ): { url: string; headers: Record<string, string> } {
   const { url } = sourceConfig;
-  const headers = { ...sourceConfig.headers, ...authHeaders };
+  let headers: Record<string, string> = {};
+
+  if (Array.isArray(sourceConfig?.headers)) {
+    sourceConfig.headers.forEach(
+      (headerObj: { key: string; value: string }) => {
+        headers[headerObj.key] = headerObj.value;
+      }
+    );
+  }
+
+  if (authHeaders) {
+    headers = { ...headers, ...authHeaders };
+  }
 
   return { url, headers };
 }

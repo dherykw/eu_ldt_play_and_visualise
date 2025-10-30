@@ -1,3 +1,11 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Fernando Navarro Páez
+ *   Diego Urseira
+ *   Luis Aviles
+ */
 import DeleteOutlinedIcon from '@mui/icons-material/DeleteOutlined';
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
 import { fireEvent, render, screen } from '@testing-library/react';
@@ -60,7 +68,6 @@ describe('DataLayersList', () => {
       name: 'DataLayer A',
       owner: 'owner-id-1',
       dataSource: { id: 'datasource-id-1', name: 'Datasource A' },
-      scope: { type: 'UNIVERSAL', municipality: { id: 'mun-id-1', name: 'Municipality A' } },
       type: 'BASE',
       configuration: {},
     },
@@ -69,7 +76,6 @@ describe('DataLayersList', () => {
       name: 'DataLayer B',
       owner: 'owner-id-2',
       dataSource: { id: 'datasource-id-2', name: 'Datasource B' },
-      scope: { type: 'MUNICIPALITY', municipality: { id: 'mun-id-2', name: 'Municipality B' } },
       type: 'STATIC',
       configuration: {},
     },

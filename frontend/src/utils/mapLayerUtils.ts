@@ -1,3 +1,10 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Diego Urseira
+ *   Fernando Navarro Páez
+ */
 import React from 'react';
 import { UseFormGetValues, UseFormReset, UseFormSetValue } from 'react-hook-form';
 import { LayerFormData, MapLayer, MapsFormData } from '../models/maps.model';
@@ -14,6 +21,7 @@ interface EditLayerDependencies {
 interface DeleteLayerDependencies {
   layerFields: MapLayer[];
   setValue: (name: 'layers', value: MapLayer[], options?: { shouldDirty?: boolean }) => void;
+  setIs3DEnabled: (enabled: boolean) => void;
 }
 
 interface PrepareLayerForDeletionDependencies {
@@ -89,12 +97,14 @@ export const editMapLayer = (
 
 export const deleteMapLayer = (
   layer: MapLayer,
-  { layerFields, setValue }: DeleteLayerDependencies,
+  { layerFields, setValue, setIs3DEnabled }: DeleteLayerDependencies,
 ): void => {
   const next = layerFields.filter((l) => l.configuration.key !== layer.configuration.key);
 
   const normalized = withBeforeKeysFromOrder(next);
   setValue('layers', normalized, { shouldDirty: true });
+  const layer3D = next.some((l) => l.configuration.type === 'fill-extrusion') ?? false;
+  setIs3DEnabled(layer3D);
 };
 
 export const prepareLayerForDeletion = (
@@ -151,10 +161,10 @@ export const handleActualLayerSubmit = async (
   const current = getValues('layers') ?? [];
 
   let next = [...current];
-  if (editLayerIndex !== null) {
-    next[editLayerIndex] = { ...newLayer };
-  } else {
+  if (editLayerIndex === null) {
     next = [newLayer, ...current];
+  } else {
+    next[editLayerIndex] = { ...newLayer };
   }
 
   const normalized = withBeforeKeysFromOrder(next);

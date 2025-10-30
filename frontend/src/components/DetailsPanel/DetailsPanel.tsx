@@ -1,3 +1,9 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Luis Aviles
+ */
 import ClearIcon from '@mui/icons-material/Clear';
 import InfoOutlineIcon from '@mui/icons-material/InfoOutline';
 import { Box, IconButton, Tooltip, Typography, useMediaQuery } from '@mui/material';

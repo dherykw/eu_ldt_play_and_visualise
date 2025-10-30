@@ -1,3 +1,10 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Fernando Navarro Páez
+ *   Luis Aviles
+ */
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { BREADCRUMBS } from '../../../../src/config/routes.const';
@@ -67,6 +74,7 @@ const mockApiService: IApiService = {
   update: jest.fn(),
   delete: jest.fn(),
   request: jest.fn(),
+  subscribeToSse: jest.fn(),
 };
 
 jest.mock('../../../../src/hooks/useList');

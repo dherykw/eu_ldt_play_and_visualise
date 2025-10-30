@@ -1,3 +1,14 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Fernando Navarro Páez
+ *   Diego Urseira
+ *   Adriel García Díaz
+ *   Victor J. Ruiperez
+ *   Luis Aviles
+ *   Víctor Joaquín Ruipérez Oya
+ */
 import SequelizePkg, { Optional } from 'sequelize';
 import { BaseModel } from './base.model.js';
 import { DataSource } from './dataSource.model.js';
@@ -99,10 +110,6 @@ export class Municipality extends BaseModel<
       timestamps: false,
     });
     Municipality.hasMany(models.UserMunicipality, {
-      foreignKey: 'municipality_id',
-      sourceKey: 'id',
-    });
-    Municipality.hasMany(models.DatalayerScope, {
       foreignKey: 'municipality_id',
       sourceKey: 'id',
     });

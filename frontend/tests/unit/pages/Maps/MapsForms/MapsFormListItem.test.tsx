@@ -1,3 +1,11 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Diego Urseira
+ *   Luis Aviles
+ *   Fernando Navarro Páez
+ */
 import { DragEndEvent } from '@dnd-kit/core';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { MapError } from '../../../../../src/components/Maps/maps.interfaces';
@@ -177,6 +185,8 @@ describe('MapsFormListItem', () => {
           visibility: true,
           beforeKey: null,
           interactive: false,
+          height: 0,
+          unit: '',
         },
       },
       {
@@ -191,6 +201,8 @@ describe('MapsFormListItem', () => {
           visibility: false,
           beforeKey: null,
           interactive: false,
+          height: 0,
+          unit: '',
         },
       },
     ];
@@ -340,6 +352,8 @@ describe('MapsFormListItem', () => {
           visibility: true,
           beforeKey: null,
           interactive: false,
+          height: 0,
+          unit: '',
         },
       },
       {
@@ -354,6 +368,8 @@ describe('MapsFormListItem', () => {
           visibility: false,
           beforeKey: null,
           interactive: false,
+          height: 0,
+          unit: '',
         },
       },
     ];

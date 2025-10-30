@@ -1,5 +1,13 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Diego Urseira
+ *   Fernando Navarro Páez
+ */
 import { FastifyReply, FastifyRequest } from 'fastify';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { randomBytes } from 'node:crypto';
 import {
   createMap,
   getMapById,
@@ -7,6 +15,7 @@ import {
   deleteMap,
   getMapByName,
   listMaps,
+  exportMapImage,
 } from '../../../src/controllers/map.controller';
 import {
   createMapService,
@@ -16,10 +25,11 @@ import {
   listMapsService,
   updateMapService,
 } from '../../../src/services/map.service';
-import { Map } from '../../../src/models/map.model';
-import { FAKE_TOKEN } from '../../constants';
+import { exportMapAsImage } from '../../../src/services/mapExport.service';
 import { MapBody, MapParams, MapScope } from '../../../src/types/map.types';
 import { authProvider } from '../../../src/providers/provider-resolver';
+import { ExportParams } from '../../../src/types/export.type';
+import { Map } from '../../../src/models/map.model';
 
 const VALID_MAP_IMAGE_BASE64 =
   'data:image/jpeg;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=';
@@ -31,6 +41,10 @@ vi.mock('../../../src/services/map.service', () => ({
   getMapByNameService: vi.fn(),
   listMapsService: vi.fn(),
   updateMapService: vi.fn(),
+}));
+
+vi.mock('../../../src/services/mapExport.service', () => ({
+  exportMapAsImage: vi.fn(),
 }));
 
 vi.mock('../../../src/models/map.model', () => ({
@@ -56,7 +70,7 @@ describe('map.controller', () => {
     LOCK: any;
   };
 
-  const fakeToken = FAKE_TOKEN;
+  const fakeToken = randomBytes(16).toString('hex');
 
   beforeEach(() => {
     vi.clearAllMocks();
@@ -68,6 +82,7 @@ describe('map.controller', () => {
       status: vi.fn().mockReturnThis(),
       send: vi.fn().mockReturnThis(),
       code: vi.fn().mockReturnThis(),
+      header: vi.fn().mockReturnThis(),
     } as unknown as FastifyReply;
 
     mockTransaction = {
@@ -77,10 +92,6 @@ describe('map.controller', () => {
       LOCK: {},
     };
     vi.mocked(Map.sequelize!.transaction).mockResolvedValue(mockTransaction);
-  });
-
-  afterEach(() => {
-    vi.resetAllMocks();
   });
 
   describe('createMap', () => {
@@ -1256,6 +1267,138 @@ describe('map.controller', () => {
       expect(mockReply.status).toHaveBeenCalledWith(400);
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Error updating map',
+      });
+    });
+  });
+
+  describe('exportMapImage', () => {
+    const mapId = 'map-123';
+    const userId = '123e4567-e89b-12d3-a456-426614175000';
+    const cookieHeader = 'access_token=some-token;';
+    const mockImageBuffer = Buffer.from('fake-image-data');
+
+    const mockExportData: ExportParams = {
+      format: 'png',
+      width: 1024,
+      height: 768,
+      legend: true,
+    };
+
+    it('should call exportMapAsImage service and return an image buffer with correct headers', async () => {
+      const mockRequest = {
+        params: { mapId },
+        query: { exportData: JSON.stringify(mockExportData) },
+        cookies: { access_token: fakeToken },
+        headers: { cookie: cookieHeader },
+      } as any;
+
+      vi.mocked(exportMapAsImage).mockResolvedValue(mockImageBuffer);
+
+      await exportMapImage(mockRequest, mockReply);
+
+      expect(exportMapAsImage).toHaveBeenCalledWith(
+        mapId,
+        userId,
+        cookieHeader,
+        mockExportData
+      );
+      expect(mockReply.header).toHaveBeenCalledWith(
+        'Content-Type',
+        'image/png'
+      );
+      expect(mockReply.header).toHaveBeenCalledWith(
+        'Content-Disposition',
+        'attachment; filename="map-export.png"'
+      );
+      expect(mockReply.status).toHaveBeenCalledWith(200);
+      expect(mockReply.send).toHaveBeenCalledWith(mockImageBuffer);
+    });
+
+    it('should return 400 if mapId is missing', async () => {
+      const mockRequest = {
+        params: {},
+        query: { exportData: JSON.stringify(mockExportData) },
+      } as any;
+
+      await exportMapImage(mockRequest, mockReply);
+
+      expect(mockReply.status).toHaveBeenCalledWith(400);
+      expect(mockReply.send).toHaveBeenCalledWith({
+        error: 'Error exporting map',
+        details: 'mapId is required',
+      });
+      expect(exportMapAsImage).not.toHaveBeenCalled();
+    });
+
+    it('should return 400 if exportData query parameter is missing', async () => {
+      const mockRequest = {
+        params: { mapId },
+        query: {},
+        cookies: { access_token: fakeToken },
+        headers: { cookie: cookieHeader },
+      } as any;
+
+      await exportMapImage(mockRequest, mockReply);
+
+      expect(mockReply.status).toHaveBeenCalledWith(400);
+      expect(mockReply.send).toHaveBeenCalledWith({
+        error: 'Missing export data',
+        details: 'exportData query parameter is required.',
+      });
+    });
+
+    it('should return 400 if exportData is not valid JSON', async () => {
+      const mockRequest = {
+        params: { mapId },
+        query: { exportData: 'this-is-not-json' },
+        cookies: { access_token: fakeToken },
+        headers: { cookie: cookieHeader },
+      } as any;
+
+      await exportMapImage(mockRequest, mockReply);
+
+      expect(mockReply.status).toHaveBeenCalledWith(400);
+      expect(mockReply.send).toHaveBeenCalledWith({
+        error: 'Error exporting maps',
+        details: 'Invalid exportData query format',
+      });
+    });
+
+    it('should return 400 if service throws an error containing "not found"', async () => {
+      const mockRequest = {
+        params: { mapId },
+        query: { exportData: JSON.stringify(mockExportData) },
+        cookies: { access_token: fakeToken },
+        headers: { cookie: cookieHeader },
+      } as any;
+      const errorMessage = 'map not found';
+      vi.mocked(exportMapAsImage).mockRejectedValue(new Error(errorMessage));
+
+      await exportMapImage(mockRequest, mockReply);
+
+      expect(mockReply.status).toHaveBeenCalledWith(400);
+      expect(mockReply.send).toHaveBeenCalledWith({
+        error: 'Error exporting map',
+        details: errorMessage,
+      });
+    });
+
+    it('should return 400 for any other unexpected error from the service', async () => {
+      const mockRequest = {
+        params: { mapId },
+        query: { exportData: JSON.stringify(mockExportData) },
+        cookies: { access_token: fakeToken },
+        headers: { cookie: cookieHeader },
+      } as any;
+      vi.mocked(exportMapAsImage).mockRejectedValue(
+        new Error('Some other error')
+      );
+
+      await exportMapImage(mockRequest, mockReply);
+
+      expect(mockReply.status).toHaveBeenCalledWith(400);
+      expect(mockReply.send).toHaveBeenCalledWith({
+        error: 'Error exporting map',
       });
     });
   });

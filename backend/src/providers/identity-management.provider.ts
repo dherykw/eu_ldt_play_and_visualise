@@ -1,4 +1,12 @@
-import { createHash, randomBytes } from 'crypto';
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Fernando Navarro Páez
+ *   Victor J. Ruiperez
+ *   Luis Aviles
+ */
+import { createHash, randomBytes } from 'node:crypto';
 import { AuthTokens } from '../interfaces/auth-provider.interface.js';
 import { BaseAuthProvider } from './auth-base.provider.js';
 

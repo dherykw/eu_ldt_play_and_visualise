@@ -1,3 +1,10 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Luis Aviles
+ *   Fernando Navarro Páez
+ */
 import { DataLayer } from '@models/dataLayer.model.js';
 import {
   createDataLayerService,
@@ -10,21 +17,21 @@ import {
 import {
   fetchDataLayerData,
   getAPIAuthInfo,
+  getCsrfHandshake,
   getDataFromAPI,
   getDataFromDB,
-  getCsrfHandshake,
 } from '@services/dataLayerData.service.js';
 import {
   streamDataLayerData,
   Streamer,
 } from '@services/dataLayerDataStream.service.js';
 import { FastifyReply, FastifyRequest } from 'fastify';
-import { constants as HTTP_CONSTANTS } from 'http2';
+import { constants as HTTP_CONSTANTS } from 'node:http2';
 import { authProvider } from '../providers/provider-resolver.js';
 import {
   DataLayerBody,
-  DataLayerParams,
   DataLayerDataType,
+  DataLayerParams,
 } from '../types/dataLayer.types.js';
 import { FilterRoute } from '../types/filter.type.js';
 import { sanitizeResponse } from '../utils/sanitizeResponse.js';
@@ -299,6 +306,8 @@ export const getDataLayerData = async (
         'Content-Type': 'text/event-stream',
         'Cache-Control': 'no-cache',
         Connection: 'keep-alive',
+        'Access-Control-Allow-Origin': process.env.FRONTEND_URL!,
+        'Access-Control-Allow-Credentials': 'true',
       });
 
       streamer = {
@@ -323,7 +332,8 @@ export const getDataLayerData = async (
       });
       return undefined;
     }
-    // Existing REST logic
+
+    // REST logic if not SSE
     const { data, properties, errors, bounds } = await fetchDataLayerData(
       dataLayerId,
       cookieHeader,

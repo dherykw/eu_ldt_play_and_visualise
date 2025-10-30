@@ -1,3 +1,12 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Diego Urseira
+ *   Fernando Navarro Páez
+ *   Luis Aviles
+ */
+/* eslint-disable @typescript-eslint/indent */
 /* eslint-disable function-paren-newline */
 import { Box } from '@mui/material';
 import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
@@ -23,7 +32,7 @@ import {
   MapsModel,
 } from '../../../models/maps.model';
 import { GeographicalBoundary, MunicipalitiesModel } from '../../../models/municipalities.model';
-import { IApiService } from '../../../services/api/IApiService';
+import { CustomError, IApiService } from '../../../services/api/IApiService';
 import { sortByBeforeKey, withBeforeKeysFromOrder } from '../../../utils/layerOrder';
 import { combineBoundaries } from '../../../utils/mapBoundaries';
 import {
@@ -44,6 +53,10 @@ import MapsFormPlot from './MapsFormPlot';
 import MapsFormToolbar from './MapsFormToolbar';
 import type { MapsFormVisualizationProps } from './MapsFormVisualization';
 import MapsFormVisualization from './MapsFormVisualization';
+import { MapsExportFormData } from '../MapsExport/MapsExportMapAsImage';
+import MapsExport from '../MapsExport/MapsExport';
+import PVDialog, { ButtonConfig } from '../../../components/PVDialog/PVDialog';
+import { applyResolutionMultiplier, calculateBaseDimensions } from '../../../utils/mapExportUtils';
 
 interface MapsFormProps {
   readonly initialData?: Partial<MapsFormData>;
@@ -84,6 +97,8 @@ function MapsForm({
   const { isReadOnly } = useReadOnly();
   const [isSidebarOpen, setIsSidebarOpen] = useState(!isReadOnly);
   const [currentMapMode, setCurrentMapMode] = useState(MAP_MODES.TWO_D_VIEW);
+  const [isExporting, setIsExporting] = useState(false);
+  const [exportError, setExportError] = useState<CustomError | null>(null);
 
   const navigate = useNavigate();
 
@@ -236,8 +251,87 @@ function MapsForm({
       visibility: true,
       interactive: false,
       beforeKey: null,
+      height: 0,
+      unit: 'M',
     },
   });
+
+  const [isExportModalOpen, setIsExportModalOpen] = useState(false);
+
+  const handleOpenExportModal = () => {
+    setIsExportModalOpen(true);
+  };
+
+  const handleCloseExportModal = () => {
+    setIsExportModalOpen(false);
+  };
+
+  const handleExportSubmit = async (data: MapsExportFormData) => {
+    setIsExporting(true);
+    setExportError(null);
+
+    try {
+      const mapId = initialData?.id;
+
+      // eslint-disable-next-line operator-linebreak
+      const baseDimensions =
+        data.width && data.height
+          ? { width: data.width, height: data.height }
+          : calculateBaseDimensions(data.ratio, {
+              width: window.innerWidth,
+              height: window.innerHeight,
+            });
+      const finalDimensions = applyResolutionMultiplier(baseDimensions, data.resolution);
+
+      const exportParams = {
+        format: data.format.toLowerCase(),
+        width: finalDimensions.width,
+        height: finalDimensions.height,
+        legend: data.addLegend,
+      };
+
+      const encodedExportData = JSON.stringify(exportParams);
+      const url = `/maps/${mapId}/image?exportData=${encodedExportData}`;
+      const responseData = await apiService.request<Blob>(url, 'GET', {
+        responseFormat: 'blob',
+      });
+
+      if (responseData.type.includes('application/json')) {
+        const errorText = await responseData.text();
+        const errorObj = JSON.parse(errorText);
+        throw new CustomError(errorObj.message || 'Server error', 'SERVER_ERROR');
+      }
+
+      if (!responseData.type.startsWith('image/')) {
+        throw new CustomError(
+          `Invalid file type received from server: ${responseData.type}`,
+          'INVALID_FILE_TYPE',
+        );
+      }
+
+      const downloadUrl = globalThis.URL.createObjectURL(responseData);
+      const link = document.createElement('a');
+      link.href = downloadUrl;
+      link.setAttribute('download', `map-export.${exportParams.format}`);
+      const container = document.createDocumentFragment();
+      container.appendChild(link);
+      link.click();
+
+      link.remove();
+      globalThis.URL.revokeObjectURL(downloadUrl);
+      handleCloseExportModal();
+    } catch (error) {
+      let errorMessage: CustomError;
+      if (error instanceof Error) {
+        errorMessage = new CustomError(t('domains.maps.export.errorImage'), 'API_CALL_ERROR');
+      } else {
+        errorMessage = new CustomError('An unknown error occurred', 'UNKNOWN_ERROR');
+      }
+      setExportError(errorMessage);
+    } finally {
+      setIsExporting(false);
+    }
+  };
 
   const layerForm = showLayerForm ? (
     <MapsFormLayer
@@ -331,13 +425,17 @@ function MapsForm({
       onSubmit(formData);
     }
   };
+  const [is3DEnabled, setIs3DEnabled] = useState<boolean>(false);
+  const handle3DStatusChange = useCallback((enabled: boolean) => {
+    setIs3DEnabled(enabled);
+  }, []);
 
   const handleEditLayer = (layer: MapLayer) => {
     editMapLayer(layer, { layerFields, setEditLayerIndex, resetLayerForm, setShowLayerForm });
   };
 
   const handleDeleteLayer = (layer: MapLayer) => {
-    deleteMapLayer(layer, { layerFields, setValue });
+    deleteMapLayer(layer, { layerFields, setValue, setIs3DEnabled });
   };
 
   const setDeleteLayer = (layer: MapLayer) => {
@@ -354,7 +452,8 @@ function MapsForm({
   const handleClickShowLayersPlots = () => setActiveSection('layersPlots');
 
   const handleApplyCompareResult = (layersFromCompare: LayerConfig[]) => {
-    layersFromCompare.forEach((cmp) => {
+    // eslint-disable-next-line no-restricted-syntax
+    for (const cmp of layersFromCompare) {
       const index = layerFields.findIndex((l) => l.configuration.key === cmp.configuration.key);
       if (index >= 0) {
         const current = layerFields[index];
@@ -369,7 +468,7 @@ function MapsForm({
           });
         }
       }
-    });
+    }
   };
 
   const mapStyleError = useMemo(
@@ -406,6 +505,8 @@ function MapsForm({
       onReorderLayers={(activeKey, overKey) =>
         // eslint-disable-next-line implicit-arrow-linebreak, prettier/prettier
         handleReorderLayers(activeKey, overKey, layerFields, getValues, setValue)}
+      onExport={handleOpenExportModal}
+      isEditContext={isEditContext}
     />
   );
 
@@ -425,6 +526,7 @@ function MapsForm({
       currentMapMode={currentMapMode}
       hasLayers={layerFields.length > 0}
       handleValidateFields={handleValidateBeforeSave}
+      enable3D={is3DEnabled}
     />
   );
 
@@ -441,7 +543,7 @@ function MapsForm({
     const load = async () => {
       const ids = selectedMunicipalities;
       const items = await Promise.all(
-        ids.map((id) => apiService.request<MunicipalitiesModel>(`municipalities/${id}`, 'get')),
+        ids.map((id) => apiService.request<MunicipalitiesModel>(`municipalities/${id}`, 'GET')),
       );
 
       const geoms = items.map((m) => m.geographicalBoundary);
@@ -457,6 +559,12 @@ function MapsForm({
 
   const combineBoundary = combineBoundaries(boundaries ?? []);
 
+  useEffect(() => {
+    if (!is3DEnabled && currentMapMode === MAP_MODES.THREE_D_VIEW) {
+      setCurrentMapMode(MAP_MODES.TWO_D_VIEW);
+    }
+  }, [is3DEnabled, currentMapMode]);
+
   const visualizationProps: MapsFormVisualizationProps = {
     id: initialData?.id,
     mapStyle,
@@ -471,9 +579,25 @@ function MapsForm({
     currentMapMode,
     onApplyCompareResult: handleApplyCompareResult,
     combineBoundary,
+    on3DStatusChange: handle3DStatusChange,
   };
 
   const handleCloseDetailsPanel = () => setProperties(undefined);
+
+  const exportDialogButtons: ButtonConfig[] = [
+    {
+      text: t('common.cancel'),
+      variants: { type: 'tertiary', scope: 'export' },
+      onClick: handleCloseExportModal,
+    },
+    {
+      text: isExporting ? t('domains.maps.export.exporting') : t('domains.maps.export.name'),
+      variants: { type: 'primary', scope: 'export' },
+      type: 'submit',
+      form: 'map-export-form',
+      modifiers: { disabled: isExporting },
+    },
+  ];
 
   return (
     <Box>
@@ -514,6 +638,15 @@ function MapsForm({
           }}
         />
       )}
+      <PVDialog
+        open={isExportModalOpen}
+        title={t('domains.maps.export.titleMap')}
+        content={<MapsExport onSubmit={handleExportSubmit} error={exportError} />}
+        buttons={exportDialogButtons}
+        variants={{
+          scope: 'export',
+        }}
+      />
     </Box>
   );
 }

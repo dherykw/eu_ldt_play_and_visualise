@@ -1,3 +1,11 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Fernando Navarro Páez
+ *   Victor J. Ruiperez
+ *   Luis Aviles
+ */
 import SequelizePkg, { Optional } from 'sequelize';
 import { BaseModel } from './base.model.js';
 import { SecurityType } from '../types/dataSource.types.js';

@@ -1,3 +1,9 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Luis Aviles
+ */
 import { RouteGenericInterface } from 'fastify';
 
 export enum PlotAssociationType {
@@ -14,7 +20,7 @@ export enum PlotType {
   TIME_SERIES_PLOT = 'TIME_SERIES_PLOT',
 }
 export interface PlotConfiguration {
-  [key: string]: string;
+  [key: string]: unknown;
 }
 
 export interface PlotBody {

@@ -1,3 +1,11 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Fernando Navarro Páez
+ *   Luis Aviles
+ *   Diego Urseira
+ */
 import WarningIcon from '@mui/icons-material/Warning';
 import { Box } from '@mui/material';
 import { yellow } from '@mui/material/colors';
@@ -72,7 +80,15 @@ function FormButtons({
   return (
     <>
       <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 1 }}>
-        {!isReadOnly ? (
+        {isReadOnly ? (
+          <PVButton
+            onClick={onShowCancel}
+            variants={{ type: 'secondary', scope: 'crud' }}
+            modifiers={{ disabled: isLoading }}
+          >
+            {t('common.close')}
+          </PVButton>
+        ) : (
           <>
             <PVButton
               onClick={handleOpenDiscardConfirm}
@@ -90,14 +106,6 @@ function FormButtons({
               {isLoading ? t('common.saving') : t('common.save')}
             </PVButton>
           </>
-        ) : (
-          <PVButton
-            onClick={onShowCancel}
-            variants={{ type: 'secondary', scope: 'crud' }}
-            modifiers={{ disabled: isLoading }}
-          >
-            {t('common.close')}
-          </PVButton>
         )}
       </Box>
 

@@ -1,3 +1,9 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Fernando Navarro Páez
+ */
 export interface GeoJsonGeometry {
   type: string;
   coordinates?: any;
@@ -43,7 +49,7 @@ export function extractGeoJsonProperties(
     input.type !== 'FeatureCollection' ||
     !Array.isArray(input.features)
   ) {
-    errors.push('Invalid GeoJSON FeatureCollection input.');
+    errors.push('Invalid GeoJSON');
     return { properties: [], errors };
   }
 

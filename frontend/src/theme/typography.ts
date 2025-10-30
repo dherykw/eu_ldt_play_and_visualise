@@ -1,3 +1,9 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Luis Aviles
+ */
 const headlineVariants = {
   h1: {
     // X-Large
@@ -51,7 +57,7 @@ const titleVariants = {
     lineHeight: '28px',
     letterSpacing: '0.05px',
   },
-  title3: {
+  titleMedium: {
     // Medium
     fontSize: '16px',
     fontWeight: 600,
@@ -95,6 +101,13 @@ const labelVariants = {
     fontWeight: 600,
     lineHeight: '16px',
     letterSpacing: '0.5px',
+  },
+  labelLarge: {
+    fontSize: '14px',
+    fontWeight: 600,
+    lineHeight: '20px',
+    letterSpacing: '0.1px',
+    color: '#1D1B20',
   },
 };
 

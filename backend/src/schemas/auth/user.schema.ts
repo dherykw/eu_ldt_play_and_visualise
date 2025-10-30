@@ -1,3 +1,15 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Adriel García Díaz
+ *   Victor J. Ruiperez
+ *   Fernando Navarro Páez
+ *   Diego Urseira
+ *   Luis Aviles
+ *   Víctor Joaquín Ruipérez Oya
+ *   Anthony Leon
+ */
 import { FastifySchema } from 'fastify';
 import {
   BaseErrorSchemaPart,

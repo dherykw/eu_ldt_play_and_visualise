@@ -151,17 +151,14 @@
         "name": "Nom",
         "owner": "Propriétaire",
         "dataSource": "Source de données",
-        "scopeType": "Type de portée",
-        "municipality": "Municipalité",
         "type": "Type de couche de données",
-        "configuration": "Configuration"
+        "configuration": "Configuration",
+        "scheduledInterval": "Intervalle programmé (minutes)"
       },
       "placeholders": {
         "name": "Entrez le nom de la couche de données",
         "owner": "Entrez l'ID du propriétaire",
         "dataSource": "Sélectionnez la source de données",
-        "scopeType": "Sélectionnez le type de portée",
-        "municipality": "Sélectionnez la municipalité",
         "type": "Sélectionnez le type de couche de données",
         "configuration": "Entrez la configuration JSON"
       },
@@ -177,9 +174,10 @@
         "BASE": "Base",
         "STATIC": "Statique",
         "SCHEDULED": "Programmé",
-        "SCENARIO": "Scénario",
         "REAL_TIME": "Temps réel"
-      }
+      },
+      "systemUpdateTrigger": "La mise à jour du système est déclenchée via une requête POST à l'URL suivante",
+      "saveToGenerateUrl": "L'URL pour déclencher les mises à jour en temps réel sera générée après l'enregistrement de l'enregistrement"
     },
     "maps": {
       "home": "Gestion des Cartes",
@@ -233,7 +231,9 @@
         "visibility": "Visible",
         "propField": "Nom du champ",
         "mapFonts": "Type de police",
-        "interactive": "Interactif"
+        "interactive": "Interactif",
+        "height": "Hauteur",
+        "unitMeasurement": "Unité de mesure"
       },
       "placeholders": {
         "name": "Entrez le nom de la carte",
@@ -246,7 +246,8 @@
         "dataLayers": "Sélectionnez les couche de connées",
         "type": "Sélectionnez le type",
         "color": "Entrez la couleur",
-        "mapFonts": "Sélectionner le type de police"
+        "mapFonts": "Sélectionner le type de police",
+        "unitMeasurement": "Unité de mesure"
       },
       "confirmation": {
         "mapsModified": "La carte a été modifiée. Voulez-vous enregistrer les modifications ?"
@@ -274,7 +275,8 @@
           "fill": "Remplir",
           "symbol": "Texte",
           "raster": "Raster",
-          "background": "Arrière-plan"
+          "background": "Arrière-plan",
+          "fill-extrusion": "Bâtiment"
         },
         "errors": {
           "layerCannotBeDisplayed": "La couche ne peut pas être affichée",
@@ -288,6 +290,22 @@
         "title": "Détails de l'Élément",
         "key": "Propriété",
         "value": "Valeur"
+      },
+      "export": {
+        "image": "En tant qu'image",
+        "data": "En tant que fichier de données",
+        "titleMap": "Exporter la carte",
+        "name": "Exporter",
+        "format": "Format",
+        "ratio": "Ratio",
+        "resolution": "Échelle",
+        "height": "Hauteur",
+        "width": "Largeur",
+        "mapLegend": "Légende de la carte",
+        "legend": "Ajouter la légende sur la carte",
+        "inputText": "Texte saisi",
+        "exporting": "Exportation...",
+        "errorImage": "Nous avons rencontré un problème lors de l'exportation du fichier"
       }
     },
     "cookies": {
@@ -306,6 +324,78 @@
       "buttons": {
         "accept": "Accepter et continuer",
         "reject": "Quitter l'application"
+      }
+    },
+    "plots": {
+      "home": "Graphiques Associés à [{{dataLayerName}}]",
+      "create": "Nouveau Graphique",
+      "create_success": "Un nouveau graphique a été ajouté",
+      "edit": "Modifier le Graphique",
+      "edit_success": "Graphique mis à jour avec succès",
+      "delete_success": "Graphique supprimé avec succès",
+      "no_data": "Aucun graphique trouvé.",
+      "click_new": "Cliquez sur 'Nouveau Graphique' pour commencer.",
+      "load_error": "Erreur lors du chargement des graphiques",
+      "mutate_error": "Erreur lors de l'enregistrement du graphique",
+      "delete_error": "Erreur lors de la suppression du graphique",
+      "delete_title": "Supprimer le Graphique",
+      "delete_body": "Êtes-vous sûr de vouloir supprimer ce graphique ?",
+      "errors": {
+        "nameExists": "Le nom du graphique existe déjà",
+        "invalidJsonConfiguration": "La configuration doit être un objet JSON valide"
+      },
+      "sections": {
+        "plotInformation": "Informations de Base",
+        "configurationInformation": "Configuration du Graphique",
+        "details": "étails",
+        "plotChart": "Aperçu du Graphique"
+      },
+      "fields": {
+        "name": "Nom",
+        "associationType": "Type d'Association",
+        "plotType": "Type de Graphique",
+        "configuration": "Configuration",
+        "barStyle": "Style de Barres",
+        "vertical": "Vertical",
+        "horizontal": "Horizontal",
+        "interval": "Intervalle",
+        "histogramStyle": "Style d'Histogramme",
+        "histogramType": "Type d'Histogramme",
+        "categories": "Catégories",
+        "values": "Valeurs",
+        "minValue": "Valeur Minimale",
+        "maxValue": "Valeur Maximale",
+        "xAxis": "Axe X",
+        "yAxis": "Axe Y",
+        "xAxisTitle": "Titre de l'Axe X",
+        "yAxisTitle": "Titre de l'Axe Y"
+      },
+      "selectValues":{
+        "absoluteFrequency": "Fréquence Absolue",
+        "relativeFrequency": "Fréquence Relative"
+      },
+      "placeholders": {
+        "name": "Entrez le nom du graphique",
+        "associationType": "Sélectionnez le type d'association",
+        "plotType": "Sélectionnez le type de graphique",
+        "configuration": "Entrez la configuration JSON",
+        "categories": "Sélectionnez les catégories",
+        "values": "Sélectionnez les valeurs",
+        "minValue": "Entrez la valeur minimale",
+        "maxValue": "Entrez la valeur maximale",
+        "style": "Sélectionnez le style"
+      },
+      "associationTypes": {
+        "ELEMENT": "Élément",
+        "LAYER": "Couche",
+        "SCENARIO": "Scénario"
+      },
+      "plotTypes":{
+        "BAR_DIAGRAM": "Diagramme à Barres",
+        "PIE_CHART": "Diagramme Circulaire",
+        "HISTOGRAM": "Histogramme",
+        "SCATTERPLOT": "Nuage de Points",
+        "TIME_SERIES_PLOT": "Graphique de Séries Temporelles"
       }
     }
   },
@@ -366,6 +456,7 @@
     "invalid_uuid": "UUID invalide",
     "invalid": "Valeur invalide",
     "max_must_be_greater_than_min": "Le maximum doit être supérieur au minimum",
+    "positive_number_required": "La valeur doit être un nombre positif",
     "allSelected": "Toutes les options sélectionnées",
     "noOptions": "Plus d'options",
     "apiError": "Une erreur d'API s'est produite. Veuillez réessayer plus tard.",
@@ -387,7 +478,9 @@
     "rowsPerPage": "Lignes par page",
     "removeFilter": "Supprimer le filtre",
     "of": "de",
-    "noRows": "Aucune ligne"
+    "noRows": "Aucune ligne",
+    "only_integers": "Seuls les entiers sont autorisés",
+    "confirm": "Confirmer"
   },
   "errorBoundary": {
     "title": "Oups ! Quelque chose s'est mal passé.",

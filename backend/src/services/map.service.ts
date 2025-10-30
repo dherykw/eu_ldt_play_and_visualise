@@ -1,4 +1,11 @@
-/* eslint-disable camelcase */
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Fernando Navarro Páez
+ *   Diego Urseira
+ *   Luis Aviles
+ */
 import { DataLayer } from '@models/dataLayer.model.js';
 import { Map } from '@models/map.model.js';
 import { MapDatalayer } from '@models/mapDatalayer.model.js';
@@ -384,10 +391,12 @@ async function syncDataLayers(
     seen[k] = true;
   });
 
-  const desiredKeys = desiredList.map((d) => makeKey(d.datalayerid, d.key));
+  const desiredKeys = new Set(
+    desiredList.map((d) => makeKey(d.datalayerid, d.key))
+  );
 
   const toDelete = current
-    .filter((c) => desiredKeys.indexOf(makeKey(c.datalayer_id, c.key)) === -1)
+    .filter((c) => !desiredKeys.has(makeKey(c.datalayer_id, c.key)))
     .map((c) => ({
       datalayer_id: c.datalayer_id,
       key: c.key,
@@ -397,7 +406,9 @@ async function syncDataLayers(
     await MapDatalayer.destroy({
       where: {
         map_id: mapId,
+        // eslint-disable-next-line camelcase
         [Op.or]: toDelete.map(({ datalayer_id, key }) => ({
+          // eslint-disable-next-line camelcase
           datalayer_id,
           key,
         })),

@@ -151,17 +151,14 @@
         "name": "Name",
         "owner": "Eigentümer",
         "dataSource": "Datenquelle",
-        "scopeType": "Umfangstyp",
-        "municipality": "Gemeinde",
         "type": "Datenebenentyp",
-        "configuration": "Konfiguration"
+        "configuration": "Konfiguration",
+        "scheduledInterval": "Geplantes Intervall (Minuten)"
       },
       "placeholders": {
         "name": "Geben Sie den Namen der Datenebene ein",
         "owner": "Geben Sie die Eigentümer-ID ein",
         "dataSource": "Datenquelle auswählen",
-        "scopeType": "Umfangstyp auswählen",
-        "municipality": "Gemeinde auswählen",
         "type": "Datenebenentyp auswählen",
         "configuration": "JSON-Konfiguration eingeben"
       },
@@ -177,9 +174,10 @@
         "BASE": "Basis",
         "STATIC": "Statisch",
         "SCHEDULED": "Geplant",
-        "SCENARIO": "Szenario",
         "REAL_TIME": "Echtzeit"
-      }
+      },
+      "systemUpdateTrigger": "Die Systemaktualisierung wird über eine POST-Anfrage an die folgende URL ausgelöst",
+      "saveToGenerateUrl": "Die URL zur Auslösung von Echtzeit-Updates wird nach dem Speichern des Datensatzes generiert"
     },
     "maps": {
       "home": "Kartenverwaltung",
@@ -233,7 +231,9 @@
         "visibility": "Sichtbar",
         "propField": "Feldname",
         "mapFonts": "Schriftart",
-        "interactive": "Interaktiv"
+        "interactive": "Interaktiv",
+        "height": "Höhe",
+        "unitMeasurement": "Maßeinheit"
       },
       "placeholders": {
         "name": "Geben Sie den Kartennamen ein",
@@ -246,7 +246,8 @@
         "dataLayers": "Wählen Sie die Datenschicht",
         "type": "Wählen Sie den Typ",
         "color": "Geben Sie die Farbe ein",
-        "mapFonts": "Schriftart auswählen"
+        "mapFonts": "Schriftart auswählen",
+        "unitMeasurement": "Maßeinheit"
       },
       "confirmation": {
         "mapsModified": "Die Karte wurde geändert. Möchten Sie die Änderungen speichern?"
@@ -274,7 +275,8 @@
           "fill": "Füllung",
           "symbol": "Text",
           "raster": "Raster",
-          "background": "Hintergrund"
+          "background": "Hintergrund",
+          "fill-extrusion": "Gebäude"
         },
         "errors": {
           "layerCannotBeDisplayed": "Ebene kann nicht angezeigt werden",
@@ -288,6 +290,22 @@
         "title": "Elementdetails",
         "key": "Eigenschaft",
         "value": "Wert"
+      },
+      "export": {
+        "image": "Als Bild",
+        "data": "Als Datendatei",
+        "titleMap": "Karte exportieren",
+        "name": "Exportieren",
+        "format": "Format",
+        "ratio": "Verhältnis",
+        "resolution": "Maßstab",
+        "height": "Höhe",
+        "width": "Breite",
+        "mapLegend": "Legende zur Karte",
+        "legend": "Legende zur Karte hinzufügen",
+        "inputText": "Eingabetext",
+        "exporting": "Exportieren...",
+        "errorImage": "Beim Versuch, die Datei zu exportieren, ist ein Problem aufgetreten"
       }
     },
     "cookies": {
@@ -306,6 +324,78 @@
       "buttons": {
         "accept": "Akzeptieren und fortfahren",
         "reject": "Anwendung beenden"
+      }
+    },
+    "plots": {
+      "home": "Diagramme zu [{{dataLayerName}}]",
+      "create": "Neues Diagramm",
+      "create_success": "Ein neues Diagramm wurde hinzugefügt",
+      "edit": "Diagramm bearbeiten",
+      "edit_success": "Diagramm erfolgreich aktualisiert",
+      "delete_success": "Diagramm erfolgreich gelöscht",
+      "no_data": "Keine Diagramme gefunden.",
+      "click_new": "Klicken Sie auf 'Neues Diagramm', um zu beginnen.",
+      "load_error": "Fehler beim Laden der Diagramme",
+      "mutate_error": "Fehler beim Speichern des Diagramms",
+      "delete_error": "Fehler beim Löschen des Diagramms",
+      "delete_title": "Diagramm löschen",
+      "delete_body": "Sind Sie sicher, dass Sie dieses Diagramm löschen möchten?",
+      "errors": {
+        "nameExists": "Der Diagrammname existiert bereits",
+        "invalidJsonConfiguration": "Die Konfiguration muss ein gültiges JSON-Objekt sein"
+      },
+      "sections": {
+        "plotInformation": "Grundlegende Informationen",
+        "configurationInformation": "Diagrammkonfiguration",
+        "details": "Details",
+        "plotChart": "Diagramm Vorschau"
+      },
+      "fields": {
+        "name": "Name",
+        "associationType": "Assoziationstyp",
+        "plotType": "Diagrammtyp",
+        "configuration": "Konfiguration",
+        "barStyle": "Balkenstil",
+        "vertical": "Vertikal",
+        "horizontal": "Horizontal",
+        "interval": "Intervall",
+        "histogramStyle": "Histogrammstil",
+        "histogramType": "Histogrammtyp",
+        "categories": "Kategorien",
+        "values": "Werte",
+        "minValue": "Min Wert",
+        "maxValue": "Max Wert",
+        "xAxis": "X Achse",
+        "yAxis": "Y Achse",
+        "xAxisTitle": "X Achsentitel",
+        "yAxisTitle": "Y Achsentitel"
+      },
+      "selectValues":{
+        "absoluteFrequency": "Absolute Häufigkeit",
+        "relativeFrequency": "Relative Häufigkeit"
+      },
+      "placeholders": {
+        "name": "Geben Sie den Diagrammnamen ein",
+        "associationType": "Wählen Sie den Assoziationstyp",
+        "plotType": "Wählen Sie den Diagrammtyp",
+        "configuration": "Geben Sie die JSON-Konfiguration ein",
+        "categories": "Wählen Sie Kategorien",
+        "values": "Wählen Sie Werte",
+        "minValue": "Geben Sie den Minimalwert ein",
+        "maxValue": "Geben Sie den Maximalwert ein",
+        "style": "Wählen Sie den Stil"
+      },
+      "associationTypes": {
+        "ELEMENT": "Element",
+        "LAYER": "Ebene",
+        "SCENARIO": "Szenario"
+      },
+      "plotTypes":{
+        "BAR_DIAGRAM": "Balkendiagramm",
+        "PIE_CHART": "Kreisdiagramm",
+        "HISTOGRAM": "Histogramm",
+        "SCATTERPLOT": "Punktdiagramm",
+        "TIME_SERIES_PLOT": "Zeitreihendiagramm"
       }
     }
   },
@@ -366,6 +456,7 @@
     "invalid_uuid": "Ungültige UUID",
     "invalid": "Ungültiger Wert",
     "max_must_be_greater_than_min": "Maximum muss größer sein als Minimum",
+    "positive_number_required": "Wert muss eine positive Zahl sein",
     "allSelected": "Alle Optionen ausgewählt",
     "noOptions": "Keine weiteren Optionen",
     "apiError": "Ein API-Fehler ist aufgetreten. Bitte versuchen Sie es später erneut.",
@@ -387,7 +478,9 @@
     "rowsPerPage": "Zeilen pro Seite",
     "of": "von",
     "noRows": "Keine Zeilen",
-    "removeFilter": "Filter entfernen"
+    "removeFilter": "Filter entfernen",
+    "only_integers": "Nur ganze Zahlen sind erlaubt",
+    "confirm": "Bestätigen"
   },
   "errorBoundary": {
     "title": "Hoppla! Etwas ist schief gelaufen.",

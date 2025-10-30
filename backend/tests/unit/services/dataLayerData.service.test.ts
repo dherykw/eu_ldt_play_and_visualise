@@ -1,3 +1,9 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Fernando Navarro Páez
+ */
 import { beforeEach, describe, expect, it, vi, Mock } from 'vitest';
 import {
   getDataFromDB,
@@ -14,6 +20,8 @@ import { SourceConfiguration } from '../../../src/models/sourceConfiguration.mod
 import { SecurityConfiguration } from '../../../src/models/securityConfiguration.model';
 import { SecurityType } from '../../../src/types/dataSource.types';
 import { BaseAuthProvider } from '../../../src/providers/auth-base.provider';
+
+const MOCK_BEARER_TOKEN = 'Bearer token123';
 
 const mockFetch = vi.fn();
 vi.stubGlobal('fetch', mockFetch);
@@ -56,7 +64,7 @@ describe('getDataFromDB', () => {
       },
       SecurityConfiguration: {
         type: 'OTHER',
-        headers: { 'x-api-key': '123' },
+        headers: [{ 'x-api-key': '123' }],
       },
     },
   };
@@ -119,79 +127,62 @@ describe('getDataFromDB', () => {
 });
 
 describe('getUrlDataSetup', () => {
-  it('should return the URL and merge headers when authHeaders are provided', () => {
+  it('should return the URL and merge headers when source headers are provided', () => {
     const sourceConfig = {
       url: 'http://example.com/api/data',
-      headers: { 'x-static-header': 'static-value' },
+      headers: [{ key: 'x-static-header', value: 'static-value' }],
     };
-    const authHeaders = { Authorization: 'Bearer token123' };
+    const authHeaders = { Authorization: MOCK_BEARER_TOKEN };
 
     const result = getUrlDataSetup(sourceConfig, authHeaders);
 
-    expect(result.url).toBe('http://example.com/api/data');
+    expect(result.url).toBe(sourceConfig.url);
     expect(result.headers).toEqual({
       'x-static-header': 'static-value',
-      Authorization: 'Bearer token123',
+      Authorization: MOCK_BEARER_TOKEN,
     });
   });
 
-  it('should return the URL and only sourceConfig headers when authHeaders are not provided', () => {
-    const sourceConfig = {
-      url: 'http://another-example.com/api/data',
-      headers: { 'x-static-header-2': 'static-value-2' },
-    };
-
-    const result = getUrlDataSetup(sourceConfig);
-
-    expect(result.url).toBe('http://another-example.com/api/data');
-    expect(result.headers).toEqual({ 'x-static-header-2': 'static-value-2' });
-  });
-
-  it('should return the URL and an empty headers object if no headers are provided in sourceConfig or authHeaders', () => {
-    const sourceConfig = {
-      url: 'http://no-headers.com/api/data',
-    };
-
-    const result = getUrlDataSetup(sourceConfig);
-
-    expect(result.url).toBe('http://no-headers.com/api/data');
-    expect(result.headers).toEqual({});
-  });
-
-  it('should handle empty authHeaders gracefully', () => {
+  it('should return the URL and empty headers when no source headers or auth headers are provided', () => {
     const sourceConfig = {
       url: 'http://example.com/api/data',
-      headers: { 'x-static-header': 'static-value' },
+      headers: [],
     };
     const authHeaders = {};
 
     const result = getUrlDataSetup(sourceConfig, authHeaders);
 
-    expect(result.url).toBe('http://example.com/api/data');
-    expect(result.headers).toEqual({ 'x-static-header': 'static-value' });
+    expect(result.url).toBe(sourceConfig.url);
+    expect(result.headers).toEqual({});
   });
 
-  it('should prioritize authHeaders in case of key collision', () => {
-    const now = Date.now();
+  it('should return the URL and only auth headers when no source headers are provided', () => {
     const sourceConfig = {
       url: 'http://example.com/api/data',
-      headers: {
-        Authorization: `Bearer old-token-${now}`,
-        'x-custom': 'static',
-      },
+      headers: [],
     };
-    const authHeaders = {
-      Authorization: `Bearer new-token-${now}`,
-      'x-new': 'dynamic',
-    };
+    const authHeaders = { Authorization: MOCK_BEARER_TOKEN };
 
     const result = getUrlDataSetup(sourceConfig, authHeaders);
 
-    expect(result.url).toBe('http://example.com/api/data');
+    expect(result.url).toBe(sourceConfig.url);
     expect(result.headers).toEqual({
-      Authorization: `Bearer new-token-${now}`,
-      'x-custom': 'static',
-      'x-new': 'dynamic',
+      Authorization: MOCK_BEARER_TOKEN,
+    });
+  });
+
+  it('should return the URL and only source headers when no auth headers are provided', () => {
+    const sourceConfig = {
+      url: 'http://example.com/api/data',
+      headers: [{ key: 'x-static-header', value: 'static-value' }],
+    };
+    const authHeaders = {};
+
+    const result = getUrlDataSetup(sourceConfig, authHeaders);
+
+    expect(result.url).toBe(sourceConfig.url);
+    expect(result.headers).toEqual({
+      'x-static-header': 'static-value',
     });
   });
 });

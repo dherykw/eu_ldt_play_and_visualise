@@ -1,5 +1,14 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Diego Urseira
+ *   Luis Aviles
+ *   Fernando Navarro Páez
+ */
 import LayersOutlinedIcon from '@mui/icons-material/LayersOutlined';
 import MapOutlinedIcon from '@mui/icons-material/MapOutlined';
+import IosShareIcon from '@mui/icons-material/IosShare';
 import { Box, IconButton } from '@mui/material';
 import React from 'react';
 import { Control } from 'react-hook-form';
@@ -18,6 +27,8 @@ export interface MapsFormGeneralProps extends BaseMapFormProps {
   readonly activeSection: 'map' | 'layersPlots';
   readonly onClickShowMapInformation?: () => void;
   readonly onClickShowLayersPlots?: () => void;
+  readonly onExport?: () => void;
+  readonly isEditContext: boolean;
 }
 
 function MapsFormGeneral({
@@ -43,6 +54,8 @@ function MapsFormGeneral({
   activeSection,
   onClickShowMapInformation,
   onClickShowLayersPlots,
+  onExport,
+  isEditContext,
 }: Readonly<MapsFormGeneralProps>): React.ReactElement {
   const { t } = useTranslation();
   const TRANSLATION_PREFIX = 'domains.maps';
@@ -52,6 +65,23 @@ function MapsFormGeneral({
 
   return (
     <Box data-testid="map-form" display="flex" flexDirection="column" gap={2}>
+      <Box
+        sx={{
+          display: 'flex',
+          justifyContent: 'flex-end',
+          alignItems: 'center',
+          padding: '0px 8px',
+        }}
+      >
+        <IconButton
+          aria-label="Export map"
+          onClick={onExport}
+          data-testid="export-map-button"
+          disabled={!isEditContext}
+        >
+          <IosShareIcon />
+        </IconButton>
+      </Box>
       <Box
         sx={{
           display: 'flex',
@@ -166,6 +196,7 @@ export function MapsFormGeneralAdapter({
   showPlotForm,
   isReadOnly,
   onReorderLayers,
+  isEditContext,
 }: Readonly<FormMapComponentRenderProps<MapsFormData>>): React.ReactElement {
   return (
     <MapsFormGeneral
@@ -188,6 +219,7 @@ export function MapsFormGeneralAdapter({
       isReadOnly={isReadOnly}
       onReorderLayers={onReorderLayers}
       activeSection="map"
+      isEditContext={isEditContext}
     />
   );
 }
@@ -195,6 +227,7 @@ export function MapsFormGeneralAdapter({
 MapsFormGeneral.defaultProps = {
   mapStyleError: undefined,
   onReorderLayers: undefined,
+  onExport: undefined,
 };
 
 export default MapsFormGeneral;

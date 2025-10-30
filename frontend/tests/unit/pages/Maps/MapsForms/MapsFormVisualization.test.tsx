@@ -1,3 +1,11 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Diego Urseira
+ *   Fernando Navarro Páez
+ *   Luis Aviles
+ */
 import { render, screen } from '@testing-library/react';
 import React from 'react';
 import { MapRef } from 'react-map-gl/maplibre';
@@ -25,6 +33,7 @@ const mockApiService = {
   update: jest.fn(),
   delete: jest.fn(),
   request: jest.fn(),
+  subscribeToSse: jest.fn(),
 };
 
 const renderComponent = (props?: Partial<React.ComponentProps<typeof MapsFormVisualization>>) => {
@@ -39,6 +48,7 @@ const renderComponent = (props?: Partial<React.ComponentProps<typeof MapsFormVis
     onMapStyleData: jest.fn(),
     combineBoundary: { minLongitude: 0, minLatitude: 0, maxLongitude: 1, maxLatitude: 1 },
     currentMapMode: MAP_MODES.TWO_D_VIEW,
+    on3DStatusChange: jest.fn(),
   };
   const mergedProps = { ...defaultProps, ...props };
 
@@ -55,6 +65,7 @@ const renderComponent = (props?: Partial<React.ComponentProps<typeof MapsFormVis
         onMapStyleData={mergedProps.onMapStyleData}
         combineBoundary={mergedProps.combineBoundary}
         currentMapMode={mergedProps.currentMapMode}
+        on3DStatusChange={mergedProps.on3DStatusChange}
       />
     </ApiServiceContext.Provider>,
   );
@@ -93,23 +104,19 @@ describe('MapsFormVisualization', () => {
         mapStyle: testProps.mapStyle,
         apiService: mockApiService,
         initialViewState: {
-          bounds: [
-            [testProps.combineBoundary.minLongitude, testProps.combineBoundary.minLatitude],
-            [testProps.combineBoundary.maxLongitude, testProps.combineBoundary.maxLatitude],
-          ],
           zoom: 3,
           pitch: 0,
           bearing: 0,
         },
         style: { width: '100%', height: '100%' },
         layers: testProps.layers,
-        maxPitch: 85,
         MapViewComponent: MapView,
         mapRef: testProps.mapRef,
         shouldCapture: testProps.shouldCapture,
         onMapCaptured: testProps.onMapCaptured,
         onErrors: expect.any(Function),
         onMapStyleData: expect.any(Function),
+        on3DStatusChange: expect.any(Function),
       }),
       undefined,
     );
@@ -122,10 +129,6 @@ describe('MapsFormVisualization', () => {
         id: undefined,
         apiService: mockApiService,
         initialViewState: {
-          bounds: [
-            [0, 0],
-            [1, 1],
-          ],
           zoom: 3,
           pitch: 0,
           bearing: 0,
@@ -133,13 +136,13 @@ describe('MapsFormVisualization', () => {
         mapStyle: 'https://example.com/styles/streets-v11',
         style: { width: '100%', height: '100%' },
         layers: [],
-        maxPitch: 85,
         MapViewComponent: MapView,
         mapRef: expect.any(Object),
         shouldCapture: false,
         onMapCaptured: expect.any(Function),
         onMapStyleData: expect.any(Function),
         onErrors: expect.any(Function),
+        on3DStatusChange: expect.any(Function),
       }),
       undefined,
     );
@@ -150,22 +153,20 @@ describe('MapsFormVisualization', () => {
     expect(MapController).toHaveBeenCalledWith(
       expect.objectContaining({
         initialViewState: {
-          bounds: [
-            [0, 0],
-            [1, 1],
-          ],
           zoom: 3,
           pitch: 0,
           bearing: 0,
         },
         style: { width: '100%', height: '100%' },
         layers: [],
-        maxPitch: 85,
         MapViewComponent: MapView,
         apiService: mockApiService,
         mapRef: expect.any(Object),
         shouldCapture: false,
         onMapCaptured: expect.any(Function),
+        on3DStatusChange: expect.any(Function),
+        combineBoundary: { minLongitude: 0, minLatitude: 0, maxLongitude: 1, maxLatitude: 1 },
+        currentMapMode: MAP_MODES.TWO_D_VIEW,
       }),
       undefined,
     );

@@ -1,8 +1,17 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Diego Urseira
+ *   Luis Aviles
+ *   Fernando Navarro Páez
+ */
 import * as GeoJSON from 'geojson';
 import React, { CSSProperties, useEffect, useMemo, useRef, useState } from 'react';
 import Map, {
   Layer,
   LayerProps,
+  LngLatBoundsLike,
   MapRef,
   NavigationControl,
   Source,
@@ -18,6 +27,7 @@ import {
   MapLibreErrorMessage,
   MapSource,
 } from './maps.interfaces';
+import { GeographicalBoundary } from '../../models/municipalities.model';
 
 export const DEFAULT_MAP_STYLE = 'https://tiles.openfreemap.org/styles/positron';
 
@@ -28,7 +38,7 @@ export interface MapViewProps {
   readonly initialViewState: MapInitialViewState;
   readonly mapStyleData: StyleSpecification | undefined;
   readonly style: CSSProperties;
-  readonly maxPitch?: number;
+  readonly maxPitch: number;
   readonly mapRef: React.RefObject<MapRef | null>;
   readonly shouldCapture: boolean;
   readonly maxBytesForImage?: number;
@@ -36,6 +46,7 @@ export interface MapViewProps {
   readonly onMapError: (error: MapLibreErrorMessage) => void;
   readonly isLoadingMapData: boolean;
   readonly onFeatureClick?: (properties: GeoJSON.GeoJsonProperties | null) => void;
+  readonly combineBoundary: GeographicalBoundary;
 }
 
 function ZoomLevelIndicator({ currentZoom }: { readonly currentZoom: number }) {
@@ -78,6 +89,7 @@ function MapView({
   onMapError,
   isLoadingMapData,
   onFeatureClick,
+  combineBoundary,
 }: MapViewProps) {
   const internalMapRef = useRef<MapRef | null>(null);
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
@@ -121,8 +133,10 @@ function MapView({
   }, [layers]);
 
   const prevBoundsKeyRef = useRef<string>('');
-  const watchedBounds = initialViewState?.bounds;
-
+  const watchedBounds: LngLatBoundsLike = [
+    [combineBoundary.minLongitude, combineBoundary.minLatitude],
+    [combineBoundary.maxLongitude, combineBoundary.maxLatitude],
+  ];
   const boundsKey = useMemo(
     () => (watchedBounds ? JSON.stringify(watchedBounds) : ''),
     [watchedBounds],
@@ -143,6 +157,14 @@ function MapView({
       easing: (t) => t,
     });
   }, [boundsKey, watchedBounds, mapLoaded]);
+
+  const newViewState: MapInitialViewState = {
+    ...initialViewState,
+    bounds: [
+      [combineBoundary.minLongitude, combineBoundary.minLatitude],
+      [combineBoundary.maxLongitude, combineBoundary.maxLatitude],
+    ],
+  };
 
   return (
     <div
@@ -165,7 +187,7 @@ function MapView({
       )}
       <Map
         ref={currentMapRef}
-        initialViewState={initialViewState}
+        initialViewState={newViewState}
         style={{ ...style }}
         mapStyle={mapStyleData ?? DEFAULT_MAP_STYLE}
         styleDiffing={false}
@@ -224,7 +246,6 @@ function MapView({
 }
 
 MapView.defaultProps = {
-  maxPitch: undefined,
   onFeatureClick: undefined,
   maxBytesForImage: undefined,
 };

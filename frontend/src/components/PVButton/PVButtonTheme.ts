@@ -1,3 +1,10 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Diego Urseira
+ *   Luis Aviles
+ */
 import { Theme } from '@mui/material/styles';
 
 export default function PVButtonTheme(theme: Theme) {
@@ -73,6 +80,7 @@ export default function PVButtonTheme(theme: Theme) {
         add: {
           padding: '12px 0px',
         },
+        export: {},
       },
       modifiers: {
         disabled: {

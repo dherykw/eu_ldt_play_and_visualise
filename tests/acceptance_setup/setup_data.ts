@@ -1,3 +1,9 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+* Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+* Authors:
+*   Piotr Gajownik
+*/
 import * as dotenv from 'dotenv';
 import * as fs from "fs";
 import axios from "axios";
@@ -36,9 +42,7 @@ export async function createData(dataName: string, tokens:any) {
         }
         if (dataName === 'dataLayers') {
             const dataSourceToSet = JSON.parse(fs.readFileSync(__dirname + `/temp/dataSources/${dataObject.dataSource}.json`, 'utf8'))
-            const municipalityToSet = JSON.parse(fs.readFileSync(__dirname + `/temp/municipalities/${dataObject.scope.municipality}.json`, 'utf8'))
             dataObject.dataSource = dataSourceToSet.id
-            dataObject.scope.municipality = municipalityToSet.id
         }
         const response = await sendData(dataObject, 'api/' + dataName, tokens);
         fs.mkdirSync(__dirname + `/temp/${dataName}`, {recursive: true})

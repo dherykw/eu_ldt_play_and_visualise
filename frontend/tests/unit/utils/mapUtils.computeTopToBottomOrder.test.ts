@@ -1,3 +1,9 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Fernando Navarro Páez
+ */
 import { computeTopToBottomOrder } from '../../../src/utils/mapUtils';
 import { LayerWithBefore } from '../../../src/components/Maps/maps.interfaces';
 

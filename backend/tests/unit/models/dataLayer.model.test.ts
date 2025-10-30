@@ -1,3 +1,9 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Fernando Navarro Páez
+ */
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { DataTypes } from 'sequelize';
 import { DataLayer } from '../../../src/models/dataLayer.model';
@@ -58,10 +64,6 @@ describe('DataLayer Model', () => {
           type: DataTypes.UUID,
           allowNull: false,
         },
-        scope_id: {
-          type: DataTypes.UUID,
-          allowNull: false,
-        },
         type: {
           type: DataTypes.ENUM(...Object.values(DataLayerType)),
           allowNull: false,
@@ -93,14 +95,10 @@ describe('DataLayer Model', () => {
 
       DataLayer.associate(mockModels);
 
-      expect(belongsToSpy).toHaveBeenCalledTimes(3);
+      expect(belongsToSpy).toHaveBeenCalledTimes(2);
       expect(belongsToSpy).toHaveBeenCalledWith(mockModels.DataSource, {
         foreignKey: 'datasource_id',
         as: 'datasource',
-      });
-      expect(belongsToSpy).toHaveBeenCalledWith(mockModels.DatalayerScope, {
-        foreignKey: 'scope_id',
-        as: 'scope',
       });
       expect(belongsToSpy).toHaveBeenCalledWith(mockModels.UserMunicipality, {
         foreignKey: 'owner_id',

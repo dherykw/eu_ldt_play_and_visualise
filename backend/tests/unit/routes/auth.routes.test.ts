@@ -1,3 +1,11 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Fernando Navarro Páez
+ *   Diego Urseira
+ *   Luis Aviles
+ */
 import Fastify from 'fastify';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { authProvider } from '../../../src/providers/provider-resolver';
@@ -240,7 +248,7 @@ describe('authRoutes', () => {
     });
 
     expect(response.statusCode).toBe(200);
-    expect(response.json()).toEqual({ message: 'Token refreshed' });
+    expect(response.json()).toEqual({ message: '300000' });
     expect(response.headers['set-cookie']).toBeDefined();
     expect(response.headers['set-cookie']).toContain(
       `access_token=${NEW_MOCK_ACCESS_TOKEN}; Path=/; HttpOnly; Secure; Priority=High; SameSite=Lax`
@@ -260,8 +268,8 @@ describe('authRoutes', () => {
       url: '/auth/refresh-token',
     });
 
-    expect(response.statusCode).toBe(401);
-    expect(response.json()).toEqual({ error: 'No refresh token found' });
+    expect(response.statusCode).toBe(302);
+    expect(response.headers.location).toBe('http://mock-login-url.com');
   });
 
   test('POST /auth/refresh-token returns 401 on authProvider.refreshToken error', async () => {
@@ -388,7 +396,7 @@ describe('authRoutes', () => {
     });
 
     expect(response.statusCode).toBe(200);
-    expect(response.json()).toEqual({ message: 'Token refreshed' });
+    expect(response.json()).toEqual({ message: '300000' });
     expect(response.headers['set-cookie']).toBeDefined();
     expect(response.headers['set-cookie']).toContain(
       `access_token=${NEW_MOCK_ACCESS_TOKEN}; Path=/; HttpOnly; Priority=High; SameSite=Lax`

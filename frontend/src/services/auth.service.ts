@@ -1,3 +1,11 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Fernando Navarro Páez
+ *   Luis Aviles
+ *   Anthony Leon
+ */
 import { User } from '../models/user.model';
 import { IApiService } from './api/IApiService';
 
@@ -7,17 +15,18 @@ export async function isAuthenticated(apiService: IApiService): Promise<User> {
 }
 
 export function redirectToLogin(apiBaseUrl: string): void {
-  window.location.href = `${apiBaseUrl}/auth/login-url`;
+  globalThis.location.href = `${apiBaseUrl}/auth/login-url`;
 }
 
-export const refreshTokens = async (apiService: IApiService): Promise<void> => {
-  await apiService.request('/auth/refresh-token', 'POST', {
+export const refreshTokens = async (apiService: IApiService): Promise<{ message: string }> => {
+  const response = await apiService.request<{ message: string }>('/auth/refresh-token', 'POST', {
     credentials: 'include',
     headers: {
       'Content-Type': 'application/json',
     },
     body: JSON.stringify({}), // Send an empty JSON object as body
   });
+  return response;
 };
 
 export async function logout(apiService: IApiService): Promise<string> {

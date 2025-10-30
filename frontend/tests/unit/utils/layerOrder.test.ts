@@ -1,3 +1,10 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Diego Urseira
+ *   Fernando Navarro Páez
+ */
 import { MapLayer } from '../../../src/models/maps.model';
 import { sortByBeforeKey, withBeforeKeysFromOrder } from '../../../src/utils/layerOrder';
 
@@ -18,6 +25,8 @@ describe('sortByBeforeKey', () => {
         visibility: true,
         beforeKey: null,
         interactive: true,
+        height: 0,
+        unit: '',
       },
     };
     expect(sortByBeforeKey([layer])).toEqual([layer]);
@@ -35,6 +44,8 @@ describe('sortByBeforeKey', () => {
         visibility: true,
         beforeKey: null,
         interactive: true,
+        height: 0,
+        unit: '',
       },
     };
     const layer2: MapLayer = {
@@ -48,6 +59,8 @@ describe('sortByBeforeKey', () => {
         visibility: true,
         beforeKey: null,
         interactive: true,
+        height: 0,
+        unit: '',
       },
     };
     const layer3: MapLayer = {
@@ -61,6 +74,8 @@ describe('sortByBeforeKey', () => {
         visibility: true,
         beforeKey: null,
         interactive: true,
+        height: 0,
+        unit: '',
       },
     };
     const layers = [layer1, layer2, layer3];
@@ -79,6 +94,8 @@ describe('sortByBeforeKey', () => {
         visibility: true,
         beforeKey: null,
         interactive: true,
+        height: 0,
+        unit: '',
       },
     };
     const layerB: MapLayer = {
@@ -92,6 +109,8 @@ describe('sortByBeforeKey', () => {
         color: '#000000',
         visibility: true,
         interactive: true,
+        height: 0,
+        unit: '',
       },
     };
     const layerC: MapLayer = {
@@ -105,6 +124,8 @@ describe('sortByBeforeKey', () => {
         color: '#000000',
         visibility: true,
         interactive: true,
+        height: 0,
+        unit: '',
       },
     };
     const layers = [layerC, layerA, layerB];
@@ -123,6 +144,8 @@ describe('sortByBeforeKey', () => {
         visibility: true,
         beforeKey: null,
         interactive: true,
+        height: 0,
+        unit: '',
       },
     };
     const layer2: MapLayer = {
@@ -136,6 +159,8 @@ describe('sortByBeforeKey', () => {
         visibility: true,
         beforeKey: null,
         interactive: true,
+        height: 0,
+        unit: '',
       },
     };
     const layer1O1: MapLayer = {
@@ -149,6 +174,8 @@ describe('sortByBeforeKey', () => {
         color: '#000000',
         visibility: true,
         interactive: true,
+        height: 0,
+        unit: '',
       },
     };
     const layer2O1: MapLayer = {
@@ -162,6 +189,8 @@ describe('sortByBeforeKey', () => {
         color: '#000000',
         visibility: true,
         interactive: true,
+        height: 0,
+        unit: '',
       },
     };
     const layers = [layer2O1, layer1, layer2, layer1O1];
@@ -181,6 +210,8 @@ describe('sortByBeforeKey', () => {
         visibility: true,
         beforeKey: null,
         interactive: true,
+        height: 0,
+        unit: '',
       },
     };
     const layerA: MapLayer = {
@@ -194,6 +225,8 @@ describe('sortByBeforeKey', () => {
         visibility: true,
         beforeKey: null,
         interactive: true,
+        height: 0,
+        unit: '',
       },
     };
     const layerB: MapLayer = {
@@ -207,6 +240,8 @@ describe('sortByBeforeKey', () => {
         color: '#000000',
         visibility: true,
         interactive: true,
+        height: 0,
+        unit: '',
       },
     };
     const layers = [layerB, orphan, layerA];
@@ -226,6 +261,8 @@ describe('sortByBeforeKey', () => {
         visibility: true,
         beforeKey: null,
         interactive: true,
+        height: 0,
+        unit: '',
       },
     };
     const layerY: MapLayer = {
@@ -239,6 +276,8 @@ describe('sortByBeforeKey', () => {
         color: '#000000',
         visibility: true,
         interactive: true,
+        height: 0,
+        unit: '',
       },
     };
     const layers = [layerY, layerX];
@@ -257,6 +296,8 @@ describe('sortByBeforeKey', () => {
         color: '#000000',
         visibility: true,
         interactive: true,
+        height: 0,
+        unit: '',
       },
     };
     const layerQ: MapLayer = {
@@ -270,6 +311,8 @@ describe('sortByBeforeKey', () => {
         color: '#000000',
         visibility: true,
         interactive: true,
+        height: 0,
+        unit: '',
       },
     };
     const layers = [layerQ, layerP];
@@ -288,6 +331,8 @@ describe('sortByBeforeKey', () => {
         visibility: true,
         beforeKey: null,
         interactive: true,
+        height: 0,
+        unit: '',
       },
     };
     const layers = [singleLayer];
@@ -306,6 +351,8 @@ describe('sortByBeforeKey', () => {
         color: '#000000',
         visibility: true,
         interactive: true,
+        height: 0,
+        unit: '',
       },
     };
     const layers = [singleLayer];
@@ -324,6 +371,8 @@ describe('sortByBeforeKey', () => {
         color: '#000000',
         visibility: true,
         interactive: true,
+        height: 0,
+        unit: '',
       },
     };
     const layers = [layerA];
@@ -342,6 +391,8 @@ describe('sortByBeforeKey', () => {
         color: '#000000',
         visibility: true,
         interactive: true,
+        height: 0,
+        unit: '',
       },
     };
     const layerB: MapLayer = {
@@ -355,6 +406,8 @@ describe('sortByBeforeKey', () => {
         color: '#000000',
         visibility: true,
         interactive: true,
+        height: 0,
+        unit: '',
       },
     };
     const layers = [layerA, layerB];
@@ -376,6 +429,8 @@ describe('sortByBeforeKey', () => {
         visibility: true,
         beforeKey: null,
         interactive: true,
+        height: 0,
+        unit: '',
       },
     };
     const mid: MapLayer = {
@@ -389,6 +444,8 @@ describe('sortByBeforeKey', () => {
         color: '#000000',
         visibility: true,
         interactive: true,
+        height: 0,
+        unit: '',
       },
     };
     const bottom: MapLayer = {
@@ -402,6 +459,8 @@ describe('sortByBeforeKey', () => {
         color: '#000000',
         visibility: true,
         interactive: true,
+        height: 0,
+        unit: '',
       },
     };
     const loop: MapLayer = {
@@ -415,6 +474,8 @@ describe('sortByBeforeKey', () => {
         color: '#000000',
         visibility: true,
         interactive: true,
+        height: 0,
+        unit: '',
       },
     };
     const midLoop: MapLayer = {
@@ -428,6 +489,8 @@ describe('sortByBeforeKey', () => {
         color: '#000000',
         visibility: true,
         interactive: true,
+        height: 0,
+        unit: '',
       },
     }; // This creates a loop: top -> mid -> bottom -> loop -> mid
     const layers = [bottom, mid, top, loop, midLoop];
@@ -454,6 +517,8 @@ describe('sortByBeforeKey', () => {
         visibility: true,
         beforeKey: null,
         interactive: true,
+        height: 0,
+        unit: '',
       },
     };
     const child1: MapLayer = {
@@ -467,6 +532,8 @@ describe('sortByBeforeKey', () => {
         color: '#000000',
         visibility: true,
         interactive: true,
+        height: 0,
+        unit: '',
       },
     };
     const child2: MapLayer = {
@@ -480,6 +547,8 @@ describe('sortByBeforeKey', () => {
         color: '#000000',
         visibility: true,
         interactive: true,
+        height: 0,
+        unit: '',
       },
     };
     const layers = [child2, topLayer, child1];
@@ -502,6 +571,8 @@ describe('sortByBeforeKey', () => {
         visibility: true,
         beforeKey: null,
         interactive: true,
+        height: 0,
+        unit: '',
       },
     };
     const L2: MapLayer = {
@@ -515,6 +586,8 @@ describe('sortByBeforeKey', () => {
         color: '#000000',
         visibility: true,
         interactive: true,
+        height: 0,
+        unit: '',
       },
     };
     const L3: MapLayer = {
@@ -528,6 +601,8 @@ describe('sortByBeforeKey', () => {
         color: '#000000',
         visibility: true,
         interactive: true,
+        height: 0,
+        unit: '',
       },
     };
     const L4: MapLayer = {
@@ -541,6 +616,8 @@ describe('sortByBeforeKey', () => {
         color: '#000000',
         visibility: true,
         interactive: true,
+        height: 0,
+        unit: '',
       },
     };
     const L5: MapLayer = {
@@ -554,6 +631,8 @@ describe('sortByBeforeKey', () => {
         color: '#000000',
         visibility: true,
         interactive: true,
+        height: 0,
+        unit: '',
       },
     };
     const layers = [L5, L3, L1, L4, L2];
@@ -578,6 +657,8 @@ describe('withBeforeKeysFromOrder', () => {
         visibility: true,
         beforeKey: null,
         interactive: true,
+        height: 0,
+        unit: '',
       },
     };
     const result = withBeforeKeysFromOrder([layer]);
@@ -596,6 +677,8 @@ describe('withBeforeKeysFromOrder', () => {
         visibility: true,
         beforeKey: null,
         interactive: true,
+        height: 0,
+        unit: '',
       },
     };
     const layer2: MapLayer = {
@@ -609,6 +692,8 @@ describe('withBeforeKeysFromOrder', () => {
         visibility: true,
         beforeKey: null,
         interactive: true,
+        height: 0,
+        unit: '',
       },
     };
     const layer3: MapLayer = {
@@ -622,6 +707,8 @@ describe('withBeforeKeysFromOrder', () => {
         visibility: true,
         beforeKey: null,
         interactive: true,
+        height: 0,
+        unit: '',
       },
     };
     const orderedLayers = [layer1, layer2, layer3];
@@ -644,6 +731,8 @@ describe('withBeforeKeysFromOrder', () => {
         visibility: true,
         beforeKey: null,
         interactive: true,
+        height: 0,
+        unit: '',
       },
     };
     const layer2: MapLayer = {
@@ -657,6 +746,8 @@ describe('withBeforeKeysFromOrder', () => {
         visibility: true,
         beforeKey: null,
         interactive: true,
+        height: 0,
+        unit: '',
       },
     };
     const orderedLayers = [layer1, layer2];
@@ -682,6 +773,8 @@ describe('withBeforeKeysFromOrder', () => {
         visibility: true,
         beforeKey: null,
         interactive: true,
+        height: 0,
+        unit: '',
       },
     };
     // @ts-expect-error: Testing missing configuration

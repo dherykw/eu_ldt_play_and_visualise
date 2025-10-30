@@ -1,3 +1,10 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Diego Urseira
+ *   Fernando Navarro Páez
+ */
 import { getMapLayerData } from '../../../src/utils/mapUtils';
 import { LayerFormData, LayerType, MapLayer } from '../../../src/models/maps.model';
 
@@ -14,6 +21,8 @@ describe('getMapLayerData', () => {
         name: 'test-id-fill',
         beforeKey: null,
         interactive: true,
+        height: 0,
+        unit: '',
       },
     };
 
@@ -28,6 +37,8 @@ describe('getMapLayerData', () => {
         name: 'test-id-fill',
         beforeKey: null,
         interactive: true,
+        height: 0,
+        unit: '',
       },
     };
 
@@ -46,6 +57,8 @@ describe('getMapLayerData', () => {
         name: '-line',
         beforeKey: null,
         interactive: true,
+        height: 0,
+        unit: '',
       },
     };
 
@@ -60,6 +73,8 @@ describe('getMapLayerData', () => {
         name: '-line',
         beforeKey: null,
         interactive: true,
+        height: 0,
+        unit: '',
       },
     };
 
@@ -78,6 +93,8 @@ describe('getMapLayerData', () => {
         color: '#000000',
         beforeKey: null,
         interactive: true,
+        height: 0,
+        unit: '',
       },
     };
 
@@ -92,6 +109,8 @@ describe('getMapLayerData', () => {
         color: '#000000',
         beforeKey: null,
         interactive: true,
+        height: 0,
+        unit: '',
       },
     };
 
@@ -110,6 +129,8 @@ describe('getMapLayerData', () => {
         beforeKey: null,
         visibility: true,
         interactive: true,
+        height: 0,
+        unit: '',
       },
     };
 
@@ -124,6 +145,8 @@ describe('getMapLayerData', () => {
         visibility: true,
         beforeKey: null,
         interactive: true,
+        height: 0,
+        unit: '',
       },
     };
 
@@ -142,6 +165,8 @@ describe('getMapLayerData', () => {
         color: '#000000',
         beforeKey: null,
         interactive: true,
+        height: 0,
+        unit: '',
       },
     };
 
@@ -156,6 +181,8 @@ describe('getMapLayerData', () => {
         color: '#000000',
         beforeKey: null,
         interactive: true,
+        height: 0,
+        unit: '',
       },
     };
 
@@ -176,6 +203,8 @@ describe('getMapLayerData', () => {
         mapFonts: ['Open Sans Regular'],
         beforeKey: 'another-layer',
         interactive: true,
+        height: 0,
+        unit: '',
       },
     };
 
@@ -192,6 +221,8 @@ describe('getMapLayerData', () => {
         mapFonts: ['Open Sans Regular'],
         beforeKey: 'another-layer',
         interactive: true,
+        height: 0,
+        unit: '',
       },
     };
 
@@ -212,6 +243,8 @@ describe('getMapLayerData', () => {
         mapFonts: ['Open Sans Regular'],
         beforeKey: 'another-layer',
         interactive: true,
+        height: 0,
+        unit: '',
       },
     };
 
@@ -226,6 +259,8 @@ describe('getMapLayerData', () => {
         color: '#FF00FF',
         beforeKey: 'another-layer',
         interactive: true,
+        height: 0,
+        unit: '',
       },
     };
 

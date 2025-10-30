@@ -1,3 +1,11 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Fernando Navarro Páez
+ *   Luis Aviles
+ *   Diego Urseira
+ */
 import { Box } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
 
@@ -54,7 +62,7 @@ export default function MapGrid<TModel extends MapGridItem>(props: MapGridProps<
             maxWidth: '394px',
             width: '100%',
           }}
-          data-testid={`map-item-${item.name.trim().toLowerCase().replace(/\s+/g, '-')}`}
+          data-testid={`map-item-${item.name.trim().toLowerCase().replaceAll(/\s+/g, '-')}`}
         >
           <ListCard card={item} actions={actions} handleOpenShowMap={handleOpenShowMap} />
         </Box>

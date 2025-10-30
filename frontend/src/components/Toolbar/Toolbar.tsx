@@ -1,3 +1,10 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Luis Aviles
+ *   Fernando Navarro Páez
+ */
 import AccountCircleOutlinedIcon from '@mui/icons-material/AccountCircleOutlined';
 import AppsOutlinedIcon from '@mui/icons-material/AppsOutlined';
 import HelpOutlineOutlinedIcon from '@mui/icons-material/HelpOutlineOutlined';
@@ -68,7 +75,7 @@ function Toolbar() {
             variants={{ type: 'primary', scope: 'tools' }}
             data-testid="tools-button"
           >
-            <AppsOutlinedIcon />
+            <AppsOutlinedIcon fontSize="small" />
             {t('toolbar.buttons.tools')}
           </PVButton>
         )}

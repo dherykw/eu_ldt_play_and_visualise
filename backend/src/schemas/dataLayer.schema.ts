@@ -1,3 +1,11 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Luis Aviles
+ *   Fernando Navarro Páez
+ *   Diego Urseira
+ */
 import { FastifySchema } from 'fastify';
 
 export const configurationSchema = {
@@ -9,7 +17,7 @@ export const configurationSchema = {
 
 export const dataTypeSchema = {
   type: 'string',
-  enum: ['BASE', 'STATIC', 'SCHEDULED', 'SCENARIO', 'REAL_TIME'],
+  enum: ['BASE', 'STATIC', 'SCHEDULED', 'REAL_TIME'],
   description: 'Type of the data layer',
 };
 
@@ -20,23 +28,6 @@ export const errorResponseSchema = {
     details: { type: 'string' },
   },
   required: ['error'],
-};
-
-export const scopeSchema = {
-  type: 'object',
-  required: ['type', 'municipality'],
-  properties: {
-    type: {
-      type: 'string',
-      enum: ['UNIVERSAL', 'MUNICIPALITY', 'PRIVATE'],
-      description: 'Type of the scope for the data layer',
-    },
-    municipality: {
-      type: 'string',
-      format: 'uuid',
-      description: 'Municipality ID',
-    },
-  },
 };
 
 export const dataLayerItemSchema = {
@@ -60,28 +51,6 @@ export const dataLayerItemSchema = {
         description: 'Name of the data source',
       },
     },
-    scope: {
-      type: 'object',
-      properties: {
-        id: { type: 'string', format: 'uuid', description: 'ID of the scope' },
-        type: {
-          type: 'string',
-          enum: ['UNIVERSAL', 'MUNICIPALITY', 'PRIVATE'],
-          description: 'Type of the scope',
-        },
-        municipality: {
-          id: {
-            type: 'string',
-            format: 'uuid',
-            description: 'Municipality ID',
-          },
-          name: {
-            type: 'string',
-            description: 'Name of the municipality',
-          },
-        },
-      },
-    },
     type: dataTypeSchema,
     configuration: configurationSchema,
   },
@@ -100,7 +69,16 @@ export const listDataLayerSchema: FastifySchema = {
   response: {
     200: {
       type: 'array',
-      items: dataLayerItemSchema,
+      items: {
+        ...dataLayerItemSchema,
+        properties: {
+          ...dataLayerItemSchema.properties,
+          plotsCount: {
+            type: 'integer',
+            description: 'Number of plots associated with the data layer',
+          },
+        },
+      },
     },
     400: errorResponseSchema,
     500: errorResponseSchema,
@@ -113,7 +91,7 @@ export const createDataLayerSchema: FastifySchema = {
   description: 'Creates a new data layer with the specified details',
   body: {
     type: 'object',
-    required: ['name', 'dataSource', 'scope', 'type', 'configuration'],
+    required: ['name', 'dataSource', 'type', 'configuration'],
     properties: {
       name: {
         type: 'string',
@@ -126,7 +104,6 @@ export const createDataLayerSchema: FastifySchema = {
         format: 'uuid',
         description: 'Data source ID',
       },
-      scope: scopeSchema,
       type: dataTypeSchema,
       configuration: configurationSchema,
     },
@@ -191,7 +168,6 @@ export const updateDataLayerSchema: FastifySchema = {
         format: 'uuid',
         description: 'Data source ID',
       },
-      scope: scopeSchema,
       type: dataTypeSchema,
       configuration: configurationSchema,
     },

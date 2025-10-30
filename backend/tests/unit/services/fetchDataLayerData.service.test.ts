@@ -1,3 +1,9 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Fernando Navarro Páez
+ */
 import { beforeEach, describe, expect, it, vi, Mock } from 'vitest';
 import {
   fetchDataLayerData,
@@ -299,7 +305,7 @@ describe('fetchDataLayerData', () => {
         name: 'Test DS Source Headers',
         SourceConfiguration: {
           url: 'http://api.example.com/source-headers',
-          headers: { 'x-source-header': 'source-value' },
+          headers: [{ key: 'x-source-header', value: 'source-value' }],
         },
         SecurityConfiguration: {
           security_type_id: SecurityType.EU_LDT_IDENTITY_MANAGEMENT,

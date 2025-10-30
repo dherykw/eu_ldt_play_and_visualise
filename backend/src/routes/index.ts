@@ -1,3 +1,11 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Fernando Navarro Páez
+ *   Luis Aviles
+ *   Diego Urseira
+ */
 import { FastifyInstance } from 'fastify';
 import { assetsRoutes } from './asset.routes.js';
 import { authRoutes } from './auth.routes.js';
@@ -11,6 +19,7 @@ import { plotRoutes } from './plot.routes.js';
 import { toolsRoutes } from './tools.routes.js';
 import { mapRoutes } from './map.routes.js';
 import { reportRoutes } from './report.routes.js';
+import { notificationsRoutes } from './notifications.routes.js';
 
 export async function registerRoutes(server: FastifyInstance) {
   const routes = [
@@ -26,6 +35,7 @@ export async function registerRoutes(server: FastifyInstance) {
     toolsRoutes,
     mapRoutes,
     reportRoutes,
+    notificationsRoutes,
   ];
 
   routes.forEach((route) => {

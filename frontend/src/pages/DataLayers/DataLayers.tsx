@@ -1,36 +1,44 @@
-import { useCallback, useEffect, useState, useReducer, ReactElement, useRef, useMemo } from 'react';
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Luis Aviles
+ *   Fernando Navarro Páez
+ */
+import { ReactElement, useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router-dom';
+import type { PVSnackbarProps } from '../../components/PVSnackbar/PVSnackbar';
+import { IFilter } from '../../config/interfaces';
+import { BREADCRUMBS } from '../../config/routes.const';
+import { useApiService } from '../../context/ApiServiceContext';
+import { useBreadcrumb } from '../../context/BreadcrumbContext';
 import {
   getCrumbCfg,
+  getErrSnack,
   getListAct,
   getMutCmd,
   getMutOut,
-  shouldReload,
   getNotifications,
-  getErrSnack,
+  shouldReload,
 } from '../../crud/crud.utils';
+import {
+  CRUD_ACTION_TYPE as CAT,
+  CrudAction,
+  crudReducer,
+  CrudState,
+  CRUD_STATE as CS,
+  getInitialState,
+} from '../../crud/crudReducer';
+import type { CrudViewProps, MutationsProps } from '../../crud/CrudView';
+import CrudView from '../../crud/CrudView';
 import { getShowUI } from '../../crud/getShowUI';
-import { useBreadcrumb } from '../../context/BreadcrumbContext';
-import { BREADCRUMBS } from '../../config/routes.const';
+import SearchFilter from '../../crud/SearchFilter';
 import useList from '../../hooks/useList';
 import useMutate from '../../hooks/useMutate';
 import { DataLayersFormData, DataLayerModel as DSModel } from '../../models/dataLayers.model';
-import SearchFilter from '../../crud/SearchFilter';
 import DataList from './DataLayersList';
 import MunMutations from './DataLayersMutations';
-import {
-  crudReducer,
-  getInitialState,
-  CRUD_STATE as CS,
-  CRUD_ACTION_TYPE as CAT,
-  CrudAction,
-  CrudState,
-} from '../../crud/crudReducer';
-import { IFilter } from '../../config/interfaces';
-import { useApiService } from '../../context/ApiServiceContext';
-import CrudView from '../../crud/CrudView';
-import type { CrudViewProps, MutationsProps } from '../../crud/CrudView';
-import type { PVSnackbarProps } from '../../components/PVSnackbar/PVSnackbar';
 
 type DSState = CrudState<DSModel, DataLayersFormData>;
 type DSAction = CrudAction<DSModel, DataLayersFormData>;
@@ -42,6 +50,7 @@ const DataLayers = function DataLayersComponent(): ReactElement {
   const { t } = useTranslation();
   const { setBreadcrumbs } = useBreadcrumb();
   const apiService = useApiService();
+  const navigate = useNavigate();
 
   const localReducer: React.Reducer<DSState, DSAction> = crudReducer;
   const initialState: DSState = {
@@ -229,6 +238,13 @@ const DataLayers = function DataLayersComponent(): ReactElement {
     [dispatch],
   );
 
+  const handlePlotsDataLayers = useCallback(
+    (record: DSModel): void => {
+      navigate(`/dataLayers/${record.id}/plots`, { state: { dataLayerName: record.name } });
+    },
+    [navigate],
+  );
+
   const handleSaveDataLayers = useCallback(
     (formData: DataLayersFormData): void => {
       const formUpdateAction: DSAction = { type: CAT.FORM_UPDATE, payload: formData };
@@ -355,6 +371,7 @@ const DataLayers = function DataLayersComponent(): ReactElement {
       listActions: {
         onEdit: handleEditDataLayers,
         onRemove: handleRemoveDataLayers,
+        onPlots: handlePlotsDataLayers,
       },
     },
     text: {

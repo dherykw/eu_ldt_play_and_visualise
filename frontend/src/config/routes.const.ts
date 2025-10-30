@@ -1,3 +1,11 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Luis Aviles
+ *   Diego Urseira
+ *   Fernando Navarro Páez
+ */
 import { Crumb } from './interfaces';
 
 // Application Route Definitions
@@ -33,5 +41,9 @@ export const BREADCRUMBS = {
   MAPS: {
     label: 'domains.maps.home',
     path: APP_ROUTES.MAPS,
+  },
+  PLOTS: {
+    label: 'maps.plots',
+    path: APP_ROUTES.PLOTS,
   },
 } satisfies Record<string, Crumb>;

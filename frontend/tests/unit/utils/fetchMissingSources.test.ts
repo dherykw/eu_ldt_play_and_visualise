@@ -1,3 +1,9 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Fernando Navarro Páez
+ */
 import fetchMissingSources from '../../../src/utils/fetchMissingSources';
 import { IApiService, CustomError } from '../../../src/services/api';
 
@@ -11,6 +17,7 @@ describe('fetchMissingSources', () => {
       create: jest.fn(),
       update: jest.fn(),
       delete: jest.fn(),
+      subscribeToSse: jest.fn(),
     };
   });
 
@@ -50,8 +57,8 @@ describe('fetchMissingSources', () => {
     );
 
     expect(mockApiService.request).toHaveBeenCalledTimes(2);
-    expect(mockApiService.request).toHaveBeenCalledWith('dataLayers/id1/data', 'get');
-    expect(mockApiService.request).toHaveBeenCalledWith('dataLayers/id2/data', 'get');
+    expect(mockApiService.request).toHaveBeenCalledWith('dataLayers/id1/updateLayer', 'GET');
+    expect(mockApiService.request).toHaveBeenCalledWith('dataLayers/id2/updateLayer', 'GET');
     expect(fetchedSources).toEqual([
       { id: 'id1', type: 'geojson', data: mockData1 },
       { id: 'id2', type: 'geojson', data: mockData2 },
@@ -76,8 +83,8 @@ describe('fetchMissingSources', () => {
     );
 
     expect(mockApiService.request).toHaveBeenCalledTimes(2);
-    expect(mockApiService.request).toHaveBeenCalledWith('dataLayers/id1/data', 'get');
-    expect(mockApiService.request).toHaveBeenCalledWith('dataLayers/id3/data', 'get');
+    expect(mockApiService.request).toHaveBeenCalledWith('dataLayers/id1/updateLayer', 'GET');
+    expect(mockApiService.request).toHaveBeenCalledWith('dataLayers/id3/updateLayer', 'GET');
     expect(fetchedSources).toEqual([
       { id: 'id1', type: 'geojson', data: mockData1 },
       { id: 'id3', type: 'geojson', data: mockData3 },

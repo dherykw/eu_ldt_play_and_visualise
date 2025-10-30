@@ -1,3 +1,12 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Fernando Navarro Páez
+ *   Diego Urseira
+ *   Luis Aviles
+ *   Anthony Leon
+ */
 import { FastifyReply, FastifyRequest, FastifyBaseLogger } from 'fastify';
 import { CookieSerializeOptions } from '@fastify/cookie';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
@@ -17,7 +26,6 @@ import {
   REFRESH_TOKEN_MOCK,
 } from '../../constants';
 
-// Define custom interfaces to extend FastifyRequest and FastifyReply with cookie properties
 interface CustomFastifyRequest extends FastifyRequest {
   cookies: { [key: string]: string };
   log: FastifyBaseLogger;
@@ -923,7 +931,7 @@ describe('Auth Controller', () => {
       );
       expect(mockReply.status).toHaveBeenCalledWith(200);
       expect(mockReply.send).toHaveBeenCalledWith({
-        message: 'Token refreshed',
+        message: 300000,
       });
     });
 
@@ -983,22 +991,24 @@ describe('Auth Controller', () => {
       );
       expect(mockReply.status).toHaveBeenCalledWith(200);
       expect(mockReply.send).toHaveBeenCalledWith({
-        message: 'Token refreshed',
+        message: 300000,
       });
     });
 
-    test('should return 401 when refresh token is missing', async () => {
+    test('should redirect to login URL when refresh token is missing', async () => {
       mockRequest.cookies = {};
+      vi.mocked(authProvider.getLoginUrl).mockResolvedValue(
+        'https://localhost:3000/api/auth/login-url'
+      );
 
       await refreshToken(
         mockRequest as unknown as FastifyRequest,
         mockReply as unknown as FastifyReply
       );
 
-      expect(mockReply.status).toHaveBeenCalledWith(401);
-      expect(mockReply.send).toHaveBeenCalledWith({
-        error: 'No refresh token found',
-      });
+      expect(mockReply.redirect).toHaveBeenCalledWith(
+        'https://localhost:3000/api/auth/login-url'
+      );
     });
 
     test('should return 401 when authProvider throws error', async () => {
@@ -1071,7 +1081,7 @@ describe('Auth Controller', () => {
       );
       expect(mockReply.status).toHaveBeenCalledWith(200);
       expect(mockReply.send).toHaveBeenCalledWith({
-        message: 'Token refreshed',
+        message: 300000,
       });
     });
 
@@ -1127,7 +1137,7 @@ describe('Auth Controller', () => {
       );
       expect(mockReply.status).toHaveBeenCalledWith(200);
       expect(mockReply.send).toHaveBeenCalledWith({
-        message: 'Token refreshed',
+        message: 300000,
       });
     });
   });

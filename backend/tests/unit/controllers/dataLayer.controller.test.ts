@@ -1,3 +1,10 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Fernando Navarro Páez
+ *   Luis Aviles
+ */
 import { FastifyReply, FastifyRequest } from 'fastify';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { Transaction } from 'sequelize';
@@ -27,7 +34,7 @@ import {
   getDataFromAPI,
   getCsrfHandshake,
 } from '../../../src/services/dataLayerData.service';
-import * as dataLayerDataStreamService from '../../../src/services/dataLayerDataStream.service'; // Moved to top
+import * as dataLayerDataStreamService from '../../../src/services/dataLayerDataStream.service';
 import { sanitizeResponse } from '../../../src/utils/sanitizeResponse';
 import {
   DataLayerBody,
@@ -36,7 +43,6 @@ import {
   DataLayerType,
 } from '../../../src/types/dataLayer.types';
 import { FAKE_TOKEN } from '../../constants';
-import { DataLayerScopeType } from '../../../src/types/dataLayerScope.type';
 
 const fakeToken = FAKE_TOKEN;
 
@@ -96,10 +102,6 @@ describe('createDataLayer', () => {
     const requestBody: DataLayerBody = {
       name: 'Test DataLayer',
       dataSource: 'test-data-source',
-      scope: {
-        type: DataLayerScopeType.MUNICIPALITY,
-        municipality: 'test-municipality-id',
-      },
       type: DataLayerType.BASE,
       configuration: {},
     };
@@ -156,10 +158,6 @@ describe('createDataLayer', () => {
     const requestBody: DataLayerBody = {
       name: 'Test DataLayer',
       dataSource: 'test-data-source',
-      scope: {
-        type: DataLayerScopeType.MUNICIPALITY,
-        municipality: 'test-municipality-id',
-      },
       type: DataLayerType.BASE,
       configuration: {},
     };
@@ -190,10 +188,6 @@ describe('createDataLayer', () => {
     const requestBody: DataLayerBody = {
       name: 'Test DataLayer',
       dataSource: 'test-data-source',
-      scope: {
-        type: DataLayerScopeType.MUNICIPALITY,
-        municipality: 'test-municipality-id',
-      },
       type: DataLayerType.BASE,
       configuration: {},
     };
@@ -228,10 +222,6 @@ describe('createDataLayer', () => {
     const requestBody: DataLayerBody = {
       name: 'Test DataLayer',
       dataSource: 'test-data-source',
-      scope: {
-        type: DataLayerScopeType.MUNICIPALITY,
-        municipality: 'test-municipality-id',
-      },
       type: DataLayerType.BASE,
       configuration: {},
     };
@@ -268,10 +258,6 @@ describe('createDataLayer', () => {
     const requestBody: DataLayerBody = {
       name: 'Test DataLayer',
       dataSource: 'test-data-source',
-      scope: {
-        type: DataLayerScopeType.MUNICIPALITY,
-        municipality: 'test-municipality-id',
-      },
       type: DataLayerType.BASE,
       configuration: {},
     };
@@ -308,10 +294,6 @@ describe('createDataLayer', () => {
     const requestBody: DataLayerBody = {
       name: 'Test DataLayer',
       dataSource: 'test-data-source',
-      scope: {
-        type: DataLayerScopeType.MUNICIPALITY,
-        municipality: 'test-municipality-id',
-      },
       type: DataLayerType.BASE,
       configuration: {},
     };
@@ -349,10 +331,6 @@ describe('createDataLayer', () => {
     const requestBody: DataLayerBody = {
       name: 'Test DataLayer',
       dataSource: 'test-data-source',
-      scope: {
-        type: DataLayerScopeType.MUNICIPALITY,
-        municipality: 'test-municipality-id',
-      },
       type: DataLayerType.BASE,
       configuration: {},
     };
@@ -389,10 +367,6 @@ describe('createDataLayer', () => {
     const requestBody: DataLayerBody = {
       name: 'Test DataLayer',
       dataSource: 'test-data-source',
-      scope: {
-        type: DataLayerScopeType.MUNICIPALITY,
-        municipality: 'test-municipality-id',
-      },
       type: DataLayerType.BASE,
       configuration: {},
     };
@@ -601,10 +575,6 @@ describe('updateDataLayer', () => {
     const requestBody: DataLayerBody = {
       name: 'Updated DataLayer',
       dataSource: 'updated-data-source',
-      scope: {
-        type: DataLayerScopeType.MUNICIPALITY,
-        municipality: 'updated-municipality-id',
-      },
       type: DataLayerType.BASE,
       configuration: {},
     };
@@ -648,10 +618,6 @@ describe('updateDataLayer', () => {
     const requestBody: DataLayerBody = {
       name: 'Updated DataLayer',
       dataSource: 'updated-data-source',
-      scope: {
-        type: DataLayerScopeType.MUNICIPALITY,
-        municipality: 'updated-municipality-id',
-      },
       type: DataLayerType.BASE,
       configuration: {},
     };
@@ -706,10 +672,6 @@ describe('updateDataLayer', () => {
     const requestBody: DataLayerBody = {
       name: 'Updated DataLayer',
       dataSource: 'updated-data-source',
-      scope: {
-        type: DataLayerScopeType.MUNICIPALITY,
-        municipality: 'updated-municipality-id',
-      },
       type: DataLayerType.BASE,
       configuration: {},
     };
@@ -751,10 +713,6 @@ describe('updateDataLayer', () => {
     const requestBody: DataLayerBody = {
       name: 'Updated DataLayer',
       dataSource: 'updated-data-source',
-      scope: {
-        type: DataLayerScopeType.MUNICIPALITY,
-        municipality: 'updated-municipality-id',
-      },
       type: DataLayerType.BASE,
       configuration: {},
     };
@@ -789,10 +747,6 @@ describe('updateDataLayer', () => {
     const requestBody: DataLayerBody = {
       name: 'Updated DataLayer',
       dataSource: 'updated-data-source',
-      scope: {
-        type: DataLayerScopeType.MUNICIPALITY,
-        municipality: 'updated-municipality-id',
-      },
       type: DataLayerType.BASE,
       configuration: {},
     };
@@ -834,10 +788,6 @@ describe('updateDataLayer', () => {
     const requestBody: DataLayerBody = {
       name: 'Updated DataLayer',
       dataSource: 'updated-data-source',
-      scope: {
-        type: DataLayerScopeType.MUNICIPALITY,
-        municipality: 'updated-municipality-id',
-      },
       type: DataLayerType.BASE,
       configuration: {},
     };
@@ -882,10 +832,6 @@ describe('updateDataLayer', () => {
     const requestBody: DataLayerBody = {
       name: 'Updated DataLayer',
       dataSource: 'updated-data-source',
-      scope: {
-        type: DataLayerScopeType.MUNICIPALITY,
-        municipality: 'updated-municipality-id',
-      },
       type: DataLayerType.BASE,
       configuration: {},
     };
@@ -930,10 +876,6 @@ describe('updateDataLayer', () => {
     const requestBody: DataLayerBody = {
       name: 'Updated DataLayer',
       dataSource: 'updated-data-source',
-      scope: {
-        type: DataLayerScopeType.MUNICIPALITY,
-        municipality: 'updated-municipality-id',
-      },
       type: DataLayerType.BASE,
       configuration: {},
     };
@@ -978,10 +920,6 @@ describe('updateDataLayer', () => {
     const requestBody: DataLayerBody = {
       name: 'Updated DataLayer',
       dataSource: 'updated-data-source',
-      scope: {
-        type: DataLayerScopeType.MUNICIPALITY,
-        municipality: 'updated-municipality-id',
-      },
       type: DataLayerType.BASE,
       configuration: {},
     };
@@ -1026,10 +964,6 @@ describe('updateDataLayer', () => {
     const requestBody: DataLayerBody = {
       name: 'Updated DataLayer',
       dataSource: 'updated-data-source',
-      scope: {
-        type: DataLayerScopeType.MUNICIPALITY,
-        municipality: 'updated-municipality-id',
-      },
       type: DataLayerType.BASE,
       configuration: {},
     };
@@ -1350,6 +1284,11 @@ describe('getDataLayerByName', () => {
 });
 
 describe('getDataLayerData', () => {
+  const FAKE_FRONTEND_URL = 'http://fake-frontend-url.com:2025';
+  beforeEach(() => {
+    vi.stubEnv('FRONTEND_URL', FAKE_FRONTEND_URL);
+  });
+
   test('should return status 200 and data layer data on success', async () => {
     const dataLayerId = 'test-id-123';
     const mockRequest: FastifyRequest<{
@@ -1609,6 +1548,8 @@ describe('getDataLayerData', () => {
       'Content-Type': 'text/event-stream',
       'Cache-Control': 'no-cache',
       Connection: 'keep-alive',
+      'Access-Control-Allow-Origin': FAKE_FRONTEND_URL,
+      'Access-Control-Allow-Credentials': 'true',
     });
     expect(dataLayerDataStreamService.streamDataLayerData).toHaveBeenCalledWith(
       dataLayerId,
@@ -1704,6 +1645,8 @@ describe('getDataLayerData', () => {
       'Content-Type': 'text/event-stream',
       'Cache-Control': 'no-cache',
       Connection: 'keep-alive',
+      'Access-Control-Allow-Origin': FAKE_FRONTEND_URL,
+      'Access-Control-Allow-Credentials': 'true',
     });
     expect(dataLayerDataStreamService.streamDataLayerData).toHaveBeenCalledWith(
       dataLayerId,

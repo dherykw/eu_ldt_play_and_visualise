@@ -1,9 +1,14 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Fernando Navarro Páez
+ */
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { DataTypes } from 'sequelize';
 import { Municipality } from '../../../src/models/municipality.model';
 
 vi.mock('../../../src/models/base.model.js', () => {
-  // NOSONAR
   class MockBaseModel {
     static init() {}
 
@@ -122,12 +127,8 @@ describe('Municipality Model', () => {
         timestamps: false,
       });
 
-      expect(hasManySpy).toHaveBeenCalledTimes(2);
+      expect(hasManySpy).toHaveBeenCalledTimes(1);
       expect(hasManySpy).toHaveBeenCalledWith(mockModels.UserMunicipality, {
-        foreignKey: 'municipality_id',
-        sourceKey: 'id',
-      });
-      expect(hasManySpy).toHaveBeenCalledWith(mockModels.DatalayerScope, {
         foreignKey: 'municipality_id',
         sourceKey: 'id',
       });

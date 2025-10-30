@@ -1,4 +1,12 @@
-import os from 'os';
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Fernando Navarro Páez
+ *   Luis Aviles
+ *   Anthony Leon
+ */
+import os from 'node:os';
 import { describe, expect, test, vi } from 'vitest';
 import * as checkDiskSpace from 'check-disk-space';
 import { sequelize } from '../../../src/config/db';

@@ -1,0 +1,373 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Diego Urseira
+ */
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import sharp from 'sharp';
+import mbgl from '@maplibre/maplibre-gl-native';
+import https from 'https';
+import { EventEmitter } from 'events';
+import { IncomingMessage } from 'http';
+import {
+  createLegend,
+  customMapRequest,
+  exportMapAsImage,
+} from '../../../src/services/mapExport.service';
+import * as mapService from '../../../src/services/map.service';
+import * as dataLayerDataService from '../../../src/services/dataLayerData.service';
+import * as mapsLayersUtils from '../../../src/utils/mapsLayers.js';
+import { ExportParams } from '../../../src/types/export.type.js';
+
+vi.mock('../../../src/services/map.service');
+vi.mock('../../../src/services/dataLayerData.service');
+vi.mock('../../../src/utils/mapsLayers.js');
+vi.mock('sharp');
+vi.mock('https');
+vi.mock('@maplibre/maplibre-gl-native', () => {
+  const mockMapInstance = {
+    load: vi.fn((style, callback) => callback(null)),
+    addSource: vi.fn(),
+    addLayer: vi.fn(),
+    render: vi.fn((options, callback) =>
+      callback(null, Buffer.from('mocked-pixel-data'))
+    ),
+    release: vi.fn(),
+  };
+  return {
+    default: {
+      Map: vi.fn(() => mockMapInstance),
+    },
+    Map: vi.fn(() => mockMapInstance),
+  };
+});
+
+const mockMapId = 'map-id-123';
+const mockUserId = 'user-id-abc';
+const mockCookieHeader = 'token=xyz;';
+const mockRawMapBuffer = Buffer.from('raw-pixel-data');
+const mockFinalImageBuffer = Buffer.from('final-processed-image');
+
+const mockMapData = {
+  id: mockMapId,
+  style_url: 'style-1',
+  layers: [
+    { id: 'layer-1', configuration: { name: 'Layer 1', color: '#ff0000' } },
+    { id: 'layer-2', configuration: { name: 'Layer 2', color: '#00ff00' } },
+  ],
+  municipalities: [
+    {
+      geographicalBoundary: {
+        minLatitude: 40,
+        maxLatitude: 42,
+        minLongitude: -4,
+        maxLongitude: -2,
+      },
+    },
+  ],
+};
+
+describe('mapExport.service', () => {
+  const mockMapInstance = {
+    load: vi.fn(),
+    addSource: vi.fn(),
+    addLayer: vi.fn(),
+    render: vi.fn((options, callback) => {
+      callback(null, mockRawMapBuffer);
+    }),
+    release: vi.fn(),
+  };
+
+  const mockSharpInstance = {
+    png: vi.fn().mockReturnThis(),
+    jpeg: vi.fn().mockReturnThis(),
+    gif: vi.fn().mockReturnThis(),
+    composite: vi.fn().mockReturnThis(),
+    toBuffer: vi.fn().mockResolvedValue(mockFinalImageBuffer),
+  };
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.mocked(mapService.getMapByIdService).mockResolvedValue(
+      mockMapData as any
+    );
+    vi.mocked(dataLayerDataService.fetchDataLayerData).mockResolvedValue({
+      data: { type: 'FeatureCollection', features: [] },
+      properties: [],
+      errors: [],
+      bounds: null,
+    });
+    vi.mocked(mapsLayersUtils.sortLayers).mockImplementation(
+      (layers) => layers
+    );
+    vi.mocked(mapsLayersUtils.mapLayerConfigToLayerProps).mockReturnValue({
+      layer: { id: 'mock-layer', type: 'fill', source: 'mock-source' } as any,
+    });
+    vi.mocked(mbgl.Map).mockReturnValue(mockMapInstance as any);
+    vi.mocked(sharp).mockReturnValue(mockSharpInstance as any);
+  });
+
+  describe('exportMapAsImage', () => {
+    it('should fetch map data, style, and layers, then render and process a PNG image', async () => {
+      const exportData: ExportParams = {
+        format: 'png',
+        width: 800,
+        height: 600,
+        legend: false,
+      };
+
+      const result = await exportMapAsImage(
+        mockMapId,
+        mockUserId,
+        mockCookieHeader,
+        exportData
+      );
+
+      expect(mapService.getMapByIdService).toHaveBeenCalledWith(
+        mockMapId,
+        mockUserId
+      );
+      expect(dataLayerDataService.fetchDataLayerData).toHaveBeenCalledTimes(
+        1 + mockMapData.layers.length
+      );
+
+      expect(mockMapInstance.load).toHaveBeenCalled();
+      expect(mockMapInstance.addSource).toHaveBeenCalledTimes(
+        mockMapData.layers.length
+      );
+      expect(mockMapInstance.addLayer).toHaveBeenCalledTimes(
+        mockMapData.layers.length
+      );
+
+      expect(mockMapInstance.render).toHaveBeenCalled();
+      expect(mockMapInstance.release).toHaveBeenCalled();
+
+      expect(sharp).toHaveBeenCalledWith(expect.any(Buffer), {
+        raw: {
+          width: exportData.width,
+          height: exportData.height,
+          channels: 4,
+        },
+      });
+      expect(mockSharpInstance.png).toHaveBeenCalled();
+      expect(mockSharpInstance.toBuffer).toHaveBeenCalled();
+      expect(mockSharpInstance.composite).not.toHaveBeenCalled();
+
+      expect(result).toEqual(mockFinalImageBuffer);
+    });
+
+    it('should include a legend when exportData.legend is true', async () => {
+      const exportData: ExportParams = {
+        format: 'png',
+        width: 800,
+        height: 600,
+        legend: true,
+      };
+
+      await exportMapAsImage(
+        mockMapId,
+        mockUserId,
+        mockCookieHeader,
+        exportData
+      );
+
+      expect(sharp).toHaveBeenCalledTimes(2);
+      expect(mockSharpInstance.composite).toHaveBeenCalledWith(
+        expect.any(Array)
+      );
+    });
+
+    it('should generate a JPEG image when format is "jpeg"', async () => {
+      const exportData: ExportParams = {
+        format: 'jpeg',
+        width: 800,
+        height: 600,
+        legend: false,
+      };
+
+      await exportMapAsImage(
+        mockMapId,
+        mockUserId,
+        mockCookieHeader,
+        exportData
+      );
+
+      expect(mockSharpInstance.jpeg).toHaveBeenCalled();
+    });
+
+    it('should generate a GIF image when format is "gif"', async () => {
+      const exportData: ExportParams = {
+        format: 'gif',
+        width: 800,
+        height: 600,
+        legend: false,
+      };
+
+      await exportMapAsImage(
+        mockMapId,
+        mockUserId,
+        mockCookieHeader,
+        exportData
+      );
+
+      expect(mockSharpInstance.gif).toHaveBeenCalled();
+    });
+
+    it('should generate an SVG wrapper when format is "svg"', async () => {
+      const exportData: ExportParams = {
+        format: 'svg',
+        width: 800,
+        height: 600,
+        legend: false,
+      };
+
+      const result = await exportMapAsImage(
+        mockMapId,
+        mockUserId,
+        mockCookieHeader,
+        exportData
+      );
+
+      expect(mockSharpInstance.png).toHaveBeenCalled();
+      const resultString = result.toString('utf-8');
+      expect(resultString).toContain('<svg');
+      expect(resultString).toContain(
+        '<image xlink:href="data:image/png;base64,'
+      );
+    });
+
+    it('should throw an error if map data is not found', async () => {
+      vi.mocked(mapService.getMapByIdService).mockResolvedValue(null);
+      const exportData: ExportParams = {
+        format: 'png',
+        width: 800,
+        height: 600,
+        legend: false,
+      };
+
+      await expect(
+        exportMapAsImage(mockMapId, mockUserId, mockCookieHeader, exportData)
+      ).rejects.toThrow('map not found');
+    });
+
+    it('should reject the promise if map.render returns an error', async () => {
+      const renderError = new Error('Render failed');
+      mockMapInstance.render.mockImplementation((options, callback) => {
+        callback(renderError, Buffer.from(''));
+      });
+      const exportData: ExportParams = {
+        format: 'png',
+        width: 800,
+        height: 600,
+        legend: false,
+      };
+
+      await expect(
+        exportMapAsImage(mockMapId, mockUserId, mockCookieHeader, exportData)
+      ).rejects.toThrow('Render failed');
+      expect(mockMapInstance.release).toHaveBeenCalled();
+    });
+  });
+
+  describe('createLegendSvg', () => {
+    it('should create a single-column legend for a few items', () => {
+      const items = [{ label: 'Water', color: '#0000ff' }];
+      const svg = createLegend(items, 500, 500);
+      expect(svg).toContain('Water');
+      expect(svg).toContain('fill="#0000ff"');
+      expect(svg).not.toContain('x="150"');
+    });
+
+    it('should create a multi-column legend for many items', () => {
+      const items = Array.from({ length: 20 }, (_, i) => ({
+        label: `Item ${i + 1}`,
+        color: `#${i.toString().padStart(6, '0')}`,
+      }));
+
+      const svg = createLegend(items, 800, 200);
+
+      expect(svg).toContain('Item 1');
+      expect(svg).toContain('Item 20');
+      expect(svg).toMatch(/x="\d{3,}"/);
+    });
+
+    it('should stop adding columns if maxWidth is exceeded', () => {
+      const items = Array.from({ length: 20 }, (_, i) => ({
+        label: `Very Long Label Name ${i + 1}`,
+        color: `#000`,
+      }));
+
+      const svg = createLegend(items, 300, 200);
+
+      expect(svg).not.toContain('Very Long Label Name 15');
+    });
+
+    it('should return an empty string if no items are provided', () => {
+      expect(createLegend([], 500, 500)).toBe('');
+    });
+  });
+
+  describe('customMapRequest and HTTP handlers', () => {
+    let mockResponse: EventEmitter & { statusCode?: number };
+    let mockRequest: EventEmitter;
+
+    beforeEach(() => {
+      mockResponse = new EventEmitter();
+      mockResponse.statusCode = 200;
+
+      mockRequest = new EventEmitter();
+
+      vi.mocked(https.get).mockImplementation((url, options, callback) => {
+        if (callback) {
+          callback(mockResponse as IncomingMessage);
+        }
+        return mockRequest as any;
+      });
+    });
+
+    it('customMapRequest should call https.get and handle a successful response', () => {
+      const callback = vi.fn();
+      const requestParams = { url: 'https://example.com/tile.pbf', kind: 2 };
+      const responseData = Buffer.from('tile-data');
+
+      customMapRequest(requestParams, callback);
+
+      mockResponse.emit('data', responseData);
+      mockResponse.emit('end');
+
+      expect(https.get).toHaveBeenCalledWith(
+        requestParams.url,
+        expect.any(Object),
+        expect.any(Function)
+      );
+      expect(callback).toHaveBeenCalledWith(undefined, { data: responseData });
+    });
+
+    it('customMapRequest should handle an HTTP error status code', () => {
+      const callback = vi.fn();
+      const requestParams = { url: 'https://example.com/tile.pbf', kind: 2 };
+
+      mockResponse.statusCode = 404;
+
+      customMapRequest(requestParams, callback);
+
+      expect(callback).toHaveBeenCalledWith(expect.any(Error));
+      expect(callback.mock.calls[0][0].message).toContain('status code 404');
+    });
+
+    it('customMapRequest should handle a request error event', () => {
+      const callback = vi.fn();
+      const requestParams = { url: 'https://example.com/tile.pbf', kind: 2 };
+      const requestError = new Error('Network error');
+
+      vi.mocked(https.get).mockReturnValue(mockRequest as any);
+
+      customMapRequest(requestParams, callback);
+
+      mockRequest.emit('error', requestError);
+
+      expect(callback).toHaveBeenCalledWith(requestError);
+    });
+  });
+});

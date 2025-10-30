@@ -1,0 +1,424 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Luis Aviles
+ */
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { ApiServiceContext } from '../../../../src/context/ApiServiceContext';
+import { DataLayerIdProvider } from '../../../../src/context/DataLayerIdContext';
+import { useValidateUnique } from '../../../../src/hooks/useValidateUnique';
+import { AssociationType, PlotType as PlotTypeEnum } from '../../../../src/models/plots.model';
+import PlotsForm, { PlotsFormAdapter } from '../../../../src/pages/Plots/PlotsForm';
+import { IApiService } from '../../../../src/services/api/IApiService';
+import fetchLayersData from '../../../../src/utils/fetchLayersData';
+
+jest.mock('../../../../src/pages/Plots/PlotPreview', () => ({
+  __esModule: true,
+  default: jest.fn(() => <div data-testid="plot-preview">Mocked Plot Preview</div>),
+}));
+
+// Mock renderPlotForm
+jest.mock('../../../../src/pages/Plots/utils/renderPlotForm', () => ({
+  __esModule: true,
+  default: jest.fn(() => <div data-testid="render-plot-form">Mocked Plot Form</div>),
+}));
+
+// Mock fetchLayersData
+jest.mock('../../../../src/utils/fetchLayersData');
+
+jest.mock('../../../../src/hooks/useValidateUnique');
+
+// Mock the IApiService
+const mockApiService: IApiService = {
+  getAll: jest.fn(),
+  create: jest.fn(),
+  update: jest.fn(),
+  delete: jest.fn(),
+  request: jest.fn(),
+  subscribeToSse: jest.fn(),
+};
+
+describe('PlotsForm Component', () => {
+  jest.setTimeout(10000);
+  const mockOnSubmit = jest.fn();
+  const mockOnCancel = jest.fn();
+  const mockOnChange = jest.fn();
+  const user = userEvent.setup();
+  const mockDataLayerId = 'test-layer-123';
+
+  const TRANSLATION_PREFIX = 'domains.plots';
+
+  beforeEach(() => {
+    mockOnSubmit.mockClear();
+    mockOnCancel.mockClear();
+    mockOnChange.mockClear();
+    (useValidateUnique as jest.Mock).mockReturnValue({
+      validator: jest.fn().mockResolvedValue(true),
+      isValidating: false,
+    });
+    (fetchLayersData as jest.Mock).mockResolvedValue({
+      data: [],
+      properties: [],
+      errors: [],
+    });
+  });
+
+  function renderWithProviders(component: React.ReactElement) {
+    return render(
+      <ApiServiceContext.Provider value={mockApiService}>
+        <DataLayerIdProvider initialDataLayerId={mockDataLayerId}>{component}</DataLayerIdProvider>
+      </ApiServiceContext.Provider>,
+    );
+  }
+
+  it('should render without crashing', async () => {
+    renderWithProviders(
+      <PlotsForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />,
+    );
+
+    await waitFor(() => {
+      expect(fetchLayersData).toHaveBeenCalled();
+    });
+
+    expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name`)).toBeInTheDocument();
+    expect(
+      screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.associationType`),
+    ).toBeInTheDocument();
+    expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.plotType`)).toBeInTheDocument();
+
+    expect(screen.getByRole('button', { name: 'common.save' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'common.cancel' })).toBeInTheDocument();
+
+    expect(screen.getByText(`${TRANSLATION_PREFIX}.sections.plotInformation`)).toBeInTheDocument();
+    expect(
+      screen.getByText(`${TRANSLATION_PREFIX}.sections.configurationInformation`),
+    ).toBeInTheDocument();
+    expect(screen.getByText(`${TRANSLATION_PREFIX}.sections.details`)).toBeInTheDocument();
+  });
+
+  it('should display "Saving..." when isLoading is true', async () => {
+    renderWithProviders(<PlotsForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading />);
+
+    await waitFor(() => {
+      expect(fetchLayersData).toHaveBeenCalled();
+    });
+
+    expect(screen.getByRole('button', { name: 'common.saving' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'common.cancel' })).toBeDisabled();
+  });
+
+  it('should display unique name validation message when name is not unique', async () => {
+    (useValidateUnique as jest.Mock).mockReturnValue({
+      validator: jest.fn().mockResolvedValue(false),
+      isValidating: false,
+    });
+
+    renderWithProviders(
+      <PlotsForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />,
+    );
+
+    await waitFor(() => {
+      expect(fetchLayersData).toHaveBeenCalled();
+    });
+
+    const nameInput = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name`);
+    await user.type(nameInput, 'Existing Plot Name');
+    fireEvent.blur(nameInput);
+
+    await waitFor(() => {
+      expect(nameInput).toHaveAccessibleDescription(`${TRANSLATION_PREFIX}.errors.nameExists`);
+    });
+
+    fireEvent.submit(screen.getByTestId('plot-form'));
+
+    await waitFor(() => {
+      expect(mockOnSubmit).not.toHaveBeenCalled();
+    });
+  });
+
+  it('should display API error message during name validation', async () => {
+    (useValidateUnique as jest.Mock).mockReturnValue({
+      validator: jest.fn().mockRejectedValue(new Error('API Error')),
+      isValidating: false,
+    });
+
+    renderWithProviders(
+      <PlotsForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />,
+    );
+
+    await waitFor(() => {
+      expect(fetchLayersData).toHaveBeenCalled();
+    });
+
+    const nameInput = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name`);
+    await user.type(nameInput, 'Test Name');
+    fireEvent.blur(nameInput);
+
+    await waitFor(() => {
+      expect(nameInput).toHaveAccessibleDescription('common.apiError');
+    });
+  });
+
+  it('should prevent form submission with validation errors', async () => {
+    const initialData = {
+      name: 'Existing Plot',
+      associationType: 'ELEMENT' as AssociationType,
+      plotType: 'BAR_DIAGRAM' as PlotTypeEnum,
+      configuration: {},
+    };
+
+    renderWithProviders(
+      <PlotsForm
+        initialData={initialData}
+        onSubmit={mockOnSubmit}
+        onCancel={mockOnCancel}
+        isLoading={false}
+      />,
+    );
+
+    await waitFor(() => {
+      expect(fetchLayersData).toHaveBeenCalled();
+    });
+
+    const nameInput = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name`);
+    await user.clear(nameInput);
+    await user.type(nameInput, 'New Name');
+
+    const saveButton = screen.getByRole('button', { name: 'common.save' });
+    expect(saveButton).not.toBeDisabled();
+
+    await user.click(saveButton);
+
+    await waitFor(() => {
+      expect(mockOnSubmit).not.toHaveBeenCalled();
+    });
+  });
+
+  it('should call onCancel when cancel button is clicked', async () => {
+    renderWithProviders(
+      <PlotsForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />,
+    );
+
+    await waitFor(() => {
+      expect(fetchLayersData).toHaveBeenCalled();
+    });
+
+    const cancelButton = screen.getByRole('button', { name: 'common.cancel' });
+    fireEvent.click(cancelButton);
+
+    let discardDialog;
+    await waitFor(() => {
+      discardDialog = screen.getByRole('dialog', { name: 'cancel.cancelTitle' });
+      expect(discardDialog).toBeInTheDocument();
+    });
+
+    const discardButton = within(discardDialog as unknown as HTMLElement).getByRole('button', {
+      name: 'common.discard',
+    });
+    await act(async () => {
+      fireEvent.click(discardButton);
+    });
+
+    expect(mockOnCancel).toHaveBeenCalledTimes(1);
+  });
+
+  it('should disable save button if no changes in edit context', async () => {
+    const initialData = {
+      name: 'Existing Plot',
+      associationType: 'ELEMENT' as AssociationType,
+      plotType: 'BAR_DIAGRAM' as PlotTypeEnum,
+      configuration: {},
+    };
+
+    renderWithProviders(
+      <PlotsForm
+        initialData={initialData}
+        onSubmit={mockOnSubmit}
+        onCancel={mockOnCancel}
+        isLoading={false}
+      />,
+    );
+
+    await waitFor(() => {
+      expect(fetchLayersData).toHaveBeenCalled();
+    });
+
+    const saveButton = screen.getByRole('button', { name: 'common.save' });
+    expect(saveButton).toBeDisabled();
+  });
+
+  it('should enable save button if changes are made in edit context', async () => {
+    const initialData = {
+      name: 'Existing Plot',
+      associationType: 'ELEMENT' as AssociationType,
+      plotType: 'BAR_DIAGRAM' as PlotTypeEnum,
+      configuration: {},
+    };
+
+    renderWithProviders(
+      <PlotsForm
+        initialData={initialData}
+        onSubmit={mockOnSubmit}
+        onCancel={mockOnCancel}
+        isLoading={false}
+      />,
+    );
+
+    await waitFor(() => {
+      expect(fetchLayersData).toHaveBeenCalled();
+    });
+
+    const nameInput = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name`);
+    await user.type(nameInput, 'Updated Name');
+
+    const saveButton = screen.getByRole('button', { name: 'common.save' });
+    expect(saveButton).not.toBeDisabled();
+  });
+
+  it('should fetch layers data on mount', async () => {
+    renderWithProviders(
+      <PlotsForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />,
+    );
+
+    await waitFor(() => {
+      expect(fetchLayersData).toHaveBeenCalledWith(mockApiService, mockDataLayerId);
+    });
+  });
+
+  it('should render PlotPreview when plotData is available', async () => {
+    (fetchLayersData as jest.Mock).mockResolvedValue({
+      data: [{ id: 1, value: 100 }],
+      properties: ['id', 'value'],
+      errors: [],
+    });
+
+    renderWithProviders(
+      <PlotsForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />,
+    );
+
+    await waitFor(() => {
+      expect(fetchLayersData).toHaveBeenCalled();
+    });
+
+    await waitFor(() => {
+      expect(screen.getByTestId('plot-preview')).toBeInTheDocument();
+    });
+  });
+
+  it('should show xAxis and yAxis fields when plotType is not PIE_CHART', async () => {
+    renderWithProviders(
+      <PlotsForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />,
+    );
+
+    await waitFor(() => {
+      expect(fetchLayersData).toHaveBeenCalled();
+    });
+
+    // Default plotType is BAR_DIAGRAM
+    expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.xAxisTitle`)).toBeInTheDocument();
+    expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.yAxisTitle`)).toBeInTheDocument();
+  });
+
+  it('should hide xAxis and yAxis fields when plotType is PIE_CHART', async () => {
+    const initialData = {
+      name: 'Test Plot',
+      associationType: 'ELEMENT' as AssociationType,
+      plotType: 'PIE_CHART' as PlotTypeEnum,
+      configuration: {},
+    };
+
+    renderWithProviders(
+      <PlotsForm
+        initialData={initialData}
+        onSubmit={mockOnSubmit}
+        onCancel={mockOnCancel}
+        isLoading={false}
+      />,
+    );
+
+    await waitFor(() => {
+      expect(fetchLayersData).toHaveBeenCalled();
+    });
+
+    await waitFor(() => {
+      expect(
+        screen.queryByLabelText(`${TRANSLATION_PREFIX}.fields.xAxisTitle`),
+      ).not.toBeInTheDocument();
+      expect(
+        screen.queryByLabelText(`${TRANSLATION_PREFIX}.fields.yAxisTitle`),
+      ).not.toBeInTheDocument();
+    });
+  });
+
+  it('should render all plot form sections', async () => {
+    renderWithProviders(
+      <PlotsForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />,
+    );
+
+    await waitFor(() => {
+      expect(fetchLayersData).toHaveBeenCalled();
+    });
+
+    expect(screen.getByText(`${TRANSLATION_PREFIX}.sections.plotInformation`)).toBeInTheDocument();
+    expect(
+      screen.getByText(`${TRANSLATION_PREFIX}.sections.configurationInformation`),
+    ).toBeInTheDocument();
+    expect(screen.getByText(`${TRANSLATION_PREFIX}.sections.details`)).toBeInTheDocument();
+  });
+});
+
+describe('PlotsFormAdapter', () => {
+  const mockOnSubmit = jest.fn();
+  const mockOnCancel = jest.fn();
+  const mockOnChange = jest.fn();
+  const mockDataLayerId = 'test-layer-123';
+
+  beforeEach(() => {
+    mockOnSubmit.mockClear();
+    mockOnCancel.mockClear();
+    mockOnChange.mockClear();
+    (useValidateUnique as jest.Mock).mockReturnValue({
+      validator: jest.fn().mockResolvedValue(true),
+      isValidating: false,
+    });
+    (fetchLayersData as jest.Mock).mockResolvedValue({
+      data: [],
+      properties: [],
+      errors: [],
+    });
+  });
+
+  it('should render PlotsForm with correct props', async () => {
+    const initialData = {
+      name: 'Test Plot',
+      associationType: 'ELEMENT' as AssociationType,
+      plotType: 'BAR_DIAGRAM' as PlotTypeEnum,
+      configuration: {},
+    };
+
+    render(
+      <ApiServiceContext.Provider value={mockApiService}>
+        <DataLayerIdProvider initialDataLayerId={mockDataLayerId}>
+          <PlotsFormAdapter
+            initialData={initialData}
+            onSubmit={mockOnSubmit}
+            onCancel={mockOnCancel}
+            isLoading={false}
+            onChange={mockOnChange}
+            formTitle="Test Form Title"
+          />
+        </DataLayerIdProvider>
+      </ApiServiceContext.Provider>,
+    );
+
+    await waitFor(() => {
+      expect(fetchLayersData).toHaveBeenCalled();
+    });
+
+    expect(screen.getByLabelText('domains.plots.fields.name')).toBeInTheDocument();
+    expect(screen.getByLabelText('domains.plots.fields.associationType')).toBeInTheDocument();
+    expect(screen.getByLabelText('domains.plots.fields.plotType')).toBeInTheDocument();
+  });
+});

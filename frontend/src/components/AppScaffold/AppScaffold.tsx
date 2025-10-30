@@ -1,3 +1,12 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Fernando Navarro Páez
+ *   Luis Aviles
+ *   Diego Urseira
+ *   Anthony Leon
+ */
 import { useMediaQuery } from '@mui/material';
 import { useEffect, useRef, useState } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
@@ -30,7 +39,7 @@ function AppScaffold() {
       <div
         className="wrapper"
         style={{
-          paddingLeft: !isSideBarOpen ? '16px' : '0',
+          paddingLeft: isSideBarOpen ? '0' : '16px',
         }}
       >
         {isSideBarOpen && <Sidebar />}

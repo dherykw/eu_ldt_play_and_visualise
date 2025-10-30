@@ -1,3 +1,10 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Diego Urseira
+ *   Fernando Navarro Páez
+ */
 import { LayerProps } from 'react-map-gl/maplibre';
 import { FieldArrayWithId } from 'react-hook-form';
 import { CustomError } from '../../services/api';
@@ -24,7 +31,7 @@ export interface LayerConfig {
 }
 
 export type MapInitialViewState = {
-  bounds: [[number, number], [number, number]];
+  bounds?: [[number, number], [number, number]];
   zoom: number;
   pitch?: number;
   bearing?: number;
@@ -72,6 +79,7 @@ export interface BaseMapFormProps {
   readonly showLayerForm: boolean;
   readonly showPlotForm: boolean;
   readonly isReadOnly: boolean;
+  readonly isEditContext: boolean;
 }
 
 export type LayerWithBefore = { id: string; beforeKey?: string };

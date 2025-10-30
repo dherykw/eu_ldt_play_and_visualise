@@ -1,3 +1,9 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Fernando Navarro Páez
+ */
 import { FastifyInstance } from 'fastify';
 import { vi, describe, it, expect } from 'vitest';
 import { registerPlugins } from '../../../src/plugins/index.js';

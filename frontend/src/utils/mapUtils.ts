@@ -1,12 +1,20 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Diego Urseira
+ *   Fernando Navarro Páez
+ */
 import { LayerProps, StyleSpecification } from 'react-map-gl/maplibre';
 import { UseFormGetValues, UseFormSetValue, UseFieldArrayReturn } from 'react-hook-form';
 import { arrayMove } from '@dnd-kit/sortable';
+import { ExpressionSpecification } from 'maplibre-gl';
 import { LayerConfig, LayerWithBefore, MapStyleInfo } from '../components/Maps/maps.interfaces';
 import { LayerFormData, MapLayer, MapsFormData } from '../models/maps.model';
 import { withBeforeKeysFromOrder } from './layerOrder';
 
-export const LAYER_TYPES = ['fill', 'line', 'circle', 'symbol']; // 'raster', 'background'];
-export const LAYER_TYPES_WITH_TEXT_FIELD = ['symbol'];
+export const LAYER_TYPES = ['fill', 'line', 'circle', 'symbol', 'fill-extrusion']; // 'raster', 'background'];
+export const LAYER_TYPES_WITH_TEXT_FIELD = ['symbol', 'fill-extrusion'];
 
 const DEFAULT_OPACITY = 1;
 const DEFAULT_COLOR = '#000000';
@@ -17,7 +25,7 @@ const getOpacity = (value: string | undefined): number => {
   if (value === undefined) {
     return DEFAULT_OPACITY;
   }
-  const parsed = parseFloat(value) / 100;
+  const parsed = Number.parseFloat(value) / 100;
   if (!Number.isNaN(parsed)) {
     return Math.max(0, Math.min(DEFAULT_OPACITY, parsed));
   }
@@ -34,6 +42,15 @@ const getBeforeId = (value: string | undefined | null): string | undefined => {
     return undefined;
   }
   return value;
+};
+
+export type LengthUnit = 'M' | 'DM' | 'CM' | 'MM';
+
+const conversionFactors: Record<LengthUnit, number> = {
+  M: 1,
+  DM: 10,
+  CM: 100,
+  MM: 1000,
 };
 
 export const mapFillLayerProps = (layer: LayerConfig): LayerProps => {
@@ -62,9 +79,9 @@ export const mapLineLayerProps = (layer: LayerConfig): LayerProps => {
     source: layer.id,
     paint: {
       'line-color': configuration.color || DEFAULT_COLOR,
-      'line-width': Number.isNaN(parseFloat(configuration.width))
+      'line-width': Number.isNaN(Number.parseFloat(configuration.width))
         ? DEFAULT_LINE_WIDTH
-        : parseFloat(configuration.width),
+        : Number.parseFloat(configuration.width),
       'line-opacity': getOpacity(configuration.opacity),
     },
     layout: {
@@ -103,6 +120,34 @@ export const mapSymbolLayerProps = (layer: LayerConfig): LayerProps => {
   return result;
 };
 
+export const mapFillExtrusionLayerProps = (layer: LayerConfig): LayerProps => {
+  const { configuration } = layer;
+  const unit = configuration.unit.toUpperCase() as LengthUnit;
+  const divisor = conversionFactors[unit] || 1;
+  let heightExpression;
+
+  if (divisor === 1) {
+    heightExpression = ['get', configuration.height];
+  } else {
+    heightExpression = ['/', ['get', configuration.height], divisor];
+  }
+  const result: LayerProps = {
+    id: layer.configuration.key,
+    type: 'fill-extrusion',
+    source: layer.id,
+    paint: {
+      'fill-extrusion-opacity': getOpacity(configuration.opacity),
+      'fill-extrusion-color': configuration.color || DEFAULT_COLOR,
+      'fill-extrusion-height': heightExpression as ExpressionSpecification,
+    },
+    layout: {
+      visibility: getLayerVisibility(String(configuration.visibility)),
+    },
+    beforeId: getBeforeId(layer.configuration.beforeKey),
+  };
+  return result;
+};
+
 export const mapCircleLayerProps = (layer: LayerConfig): LayerProps => {
   const { configuration } = layer;
   const result: LayerProps = {
@@ -118,9 +163,9 @@ export const mapCircleLayerProps = (layer: LayerConfig): LayerProps => {
         0,
         1, // Smaller radius for zoom levels less than 3
         3,
-        Number.isNaN(parseFloat(configuration.radius))
+        Number.isNaN(Number.parseFloat(configuration.radius))
           ? DEFAULT_CIRCLE_RADIUS
-          : parseFloat(configuration.radius),
+          : Number.parseFloat(configuration.radius),
       ],
       'circle-opacity': getOpacity(configuration.opacity),
     },
@@ -156,6 +201,7 @@ const layerMappers: { [key: string]: (layer: LayerConfig) => LayerProps } = {
   symbol: mapSymbolLayerProps,
   circle: mapCircleLayerProps,
   raster: mapRasterLayerProps,
+  'fill-extrusion': mapFillExtrusionLayerProps,
 };
 
 export const mapLayerConfigToLayerProps = (layer: LayerConfig): LayerProps => {

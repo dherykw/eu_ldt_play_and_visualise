@@ -1,0 +1,395 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Luis Aviles
+ */
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
+import { Accordion, AccordionSummary, Box, Typography, useTheme } from '@mui/material';
+import React, { useContext, useEffect, useState } from 'react';
+import { Control, SubmitHandler, useForm } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
+import '../../assets/styles/components.scss';
+import FormButtons from '../../components/Forms/FormButtons';
+import { FormComponentRenderProps } from '../../components/Forms/FormManager';
+import PVSelect from '../../components/Forms/PVSelect';
+import PVTextField from '../../components/Forms/PVTextField';
+import PVDataGrid from '../../components/PVDataGrid/PVDataGrid';
+import { ApiServiceContext } from '../../context/ApiServiceContext';
+import { useDataLayerId } from '../../context/DataLayerIdContext';
+import { useValidateUnique } from '../../hooks/useValidateUnique';
+import { ConfigurationModel, PlotsFormData, PlotsModel } from '../../models/plots.model';
+import { IApiService } from '../../services/api/IApiService';
+import fetchLayersData from '../../utils/fetchLayersData';
+import formatString from '../../utils/formatString';
+import PlotPreview from './PlotPreview';
+import renderPlotForm from './utils/renderPlotForm';
+import { DataItem, PlotType } from './utils/shared';
+
+interface PlotsFormProps {
+  readonly initialData?: Partial<PlotsFormData>;
+  readonly onSubmit: SubmitHandler<PlotsFormData>;
+  readonly onCancel: () => void;
+  readonly isLoading: boolean;
+  readonly onChange?: (formData: PlotsFormData) => void;
+}
+
+function PlotsForm({
+  initialData,
+  onSubmit,
+  onCancel,
+  isLoading,
+  onChange,
+}: PlotsFormProps): React.ReactElement {
+  const { t } = useTranslation();
+  const apiService: IApiService = useContext(ApiServiceContext)!;
+  const { dataLayerId } = useDataLayerId();
+
+  const TRANSLATION_PREFIX = 'domains.plots';
+
+  const theme = useTheme();
+
+  const isEditContext: boolean = !!initialData && 'name' in initialData;
+
+  const { validator, isValidating } = useValidateUnique<PlotsModel>({
+    apiService,
+    resourceName: `dataLayers/${dataLayerId}/plots`,
+    fieldName: 'name',
+    initialValue: initialData?.name,
+    isEditContext,
+  });
+
+  const {
+    control,
+    handleSubmit,
+    reset,
+    watch,
+    formState: { isSubmitting, dirtyFields },
+  } = useForm<PlotsFormData>({
+    mode: 'onBlur',
+    defaultValues: {
+      name: initialData?.name ?? '',
+      associationType: initialData?.associationType ?? 'ELEMENT',
+      plotType: initialData?.plotType ?? 'BAR_DIAGRAM',
+      configuration: {
+        ...initialData?.configuration,
+      },
+    },
+  });
+
+  const plotTypeOptions = Object.values(PlotType).map((value) => ({
+    label: t(`${TRANSLATION_PREFIX}.plotTypes.${value}`),
+    value,
+  }));
+
+  useEffect(() => {
+    const subscription = watch((value) => {
+      if (onChange) {
+        onChange(value as PlotsFormData);
+      }
+    });
+    return () => subscription.unsubscribe();
+  }, [onChange, watch]);
+
+  useEffect(() => {
+    reset({
+      name: initialData?.name ?? '',
+      associationType: initialData?.associationType ?? 'ELEMENT',
+      plotType: initialData?.plotType,
+      configuration: initialData?.configuration ?? {},
+    });
+  }, [initialData, reset]);
+
+  const actualIsSubmitting: boolean = isSubmitting || isLoading;
+  const isDisabledByEditState: boolean = !Object.keys(dirtyFields).length;
+  const isSubmitDisabled: boolean = actualIsSubmitting || isDisabledByEditState || isValidating;
+
+  const handleActualSubmit: SubmitHandler<PlotsFormData> = (data) => {
+    const transformedData = {
+      name: data.name,
+      associationType: data.associationType,
+      plotType: data.plotType,
+      configuration: data.configuration,
+    };
+    onSubmit(transformedData);
+  };
+
+  // Watch the plotType field specifically
+  const plotType = watch('plotType') || 'BAR_DIAGRAM';
+
+  const [plotData, setPlotData] = useState<DataItem[] | null>(null);
+  const [properties, setProperties] = useState<string[]>([]);
+
+  useEffect(() => {
+    if (dataLayerId) {
+      const fetchData = async () => {
+        try {
+          const result = await fetchLayersData(apiService, dataLayerId);
+          setPlotData(result.data);
+          setProperties(result.properties);
+        } catch {
+          console.error('Error fetching layers data');
+        }
+      };
+
+      fetchData();
+    }
+  }, [dataLayerId, apiService]);
+
+  const configuration: ConfigurationModel = {
+    title: watch('name'),
+    categories: watch('configuration.categories') || '',
+    values: watch('configuration.values') || '',
+    barStyle: watch('configuration.barStyle') || 'VERTICAL',
+    interval: watch('configuration.interval'),
+    minValue: watch('configuration.minValue'),
+    maxValue: watch('configuration.maxValue'),
+    histogramStyle: watch('configuration.histogramStyle') || 'VERTICAL',
+    frequencyType: watch('configuration.frequencyType') || 'ABSOLUTE',
+    xAxis: watch('configuration.xAxis'),
+    yAxis: watch('configuration.yAxis'),
+    yAxisTitle: watch('configuration.yAxisTitle'),
+    xAxisTitle: watch('configuration.xAxisTitle'),
+  };
+
+  const columns = properties.map((property) => ({
+    field: property,
+    headerName: formatString(property),
+    width: 150,
+    sortable: true,
+    disableColumnMenu: true,
+  }));
+
+  const customAlignedColumns = columns.map((column) => ({
+    ...column,
+    align: column.field === 'property' ? ('left' as const) : ('center' as const),
+    headerAlign: 'center' as const,
+  }));
+
+  return (
+    <Box
+      component="form"
+      sx={{ display: 'flex', flexDirection: 'column', gap: '16px' }}
+      data-testid="plot-form"
+    >
+      <Box sx={{ display: 'flex', width: '100%', gap: 4 }}>
+        {/* Left Side - Form Fields */}
+        <Box sx={{ flex: '1 1 50%', display: 'flex', flexDirection: 'column', gap: '24px' }}>
+          <Box>
+            <Accordion
+              className="accordion-style"
+              defaultExpanded
+              data-testid="plot-information-accordion"
+            >
+              <AccordionSummary expandIcon={<ExpandMoreIcon />}>
+                <Typography sx={{ margin: '0px', ...theme.typography.labelLarge }}>
+                  {t(`${TRANSLATION_PREFIX}.sections.plotInformation`)}
+                </Typography>
+              </AccordionSummary>
+
+              <Box
+                sx={{ display: 'flex', flexWrap: 'wrap', gap: 2, padding: '0px 16px 16px 16px' }}
+              >
+                <Box sx={{ flex: '1 1 48%', maxWidth: '402px' }}>
+                  <PVTextField
+                    name="name"
+                    control={control as Control<PlotsFormData>}
+                    label={t(`${TRANSLATION_PREFIX}.fields.name`)}
+                    rules={{
+                      required: t('common.required_field'),
+                      validate: async (value) => {
+                        try {
+                          const isUnique = await validator(value);
+                          return isUnique || t(`${TRANSLATION_PREFIX}.errors.nameExists`);
+                        } catch {
+                          return t('common.apiError');
+                        }
+                      },
+                    }}
+                    muiProps={{
+                      InputProps: { className: 'input-style' },
+                    }}
+                  />
+                </Box>
+                <Box sx={{ flex: '1 1 48%', maxWidth: '402px' }}>
+                  <PVSelect
+                    name="associationType"
+                    control={control as Control<PlotsFormData>}
+                    label={t(`${TRANSLATION_PREFIX}.fields.associationType`)}
+                    options={[
+                      {
+                        label: t(`${TRANSLATION_PREFIX}.associationTypes.ELEMENT`),
+                        value: 'ELEMENT',
+                      },
+                      { label: t(`${TRANSLATION_PREFIX}.associationTypes.LAYER`), value: 'LAYER' },
+                      {
+                        label: t(`${TRANSLATION_PREFIX}.associationTypes.SCENARIO`),
+                        value: 'SCENARIO',
+                      },
+                    ]}
+                    rules={{ required: t('common.required_field') }}
+                    textFieldProps={{
+                      fullWidth: true,
+                      InputProps: { className: 'input-style' },
+                      placeholder: t(`${TRANSLATION_PREFIX}.placeholders.associationType`),
+                    }}
+                  />
+                </Box>
+              </Box>
+            </Accordion>
+          </Box>
+          <Box>
+            <Accordion
+              className="accordion-style"
+              defaultExpanded
+              data-testid="plot-configuration-accordion"
+            >
+              <AccordionSummary expandIcon={<ExpandMoreIcon />}>
+                <Typography sx={{ ...theme.typography.labelLarge }}>
+                  {t(`${TRANSLATION_PREFIX}.sections.configurationInformation`)}
+                </Typography>
+              </AccordionSummary>
+              <Box sx={{ padding: '0px 16px 16px 16px' }}>
+                <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                  <Box width="100%">
+                    <PVSelect
+                      name="plotType"
+                      control={control as Control<PlotsFormData>}
+                      label={t(`${TRANSLATION_PREFIX}.fields.plotType`)}
+                      options={plotTypeOptions}
+                      rules={{ required: t('common.required_field') }}
+                      textFieldProps={{
+                        fullWidth: true,
+                        InputProps: { className: 'input-style' },
+                        placeholder: t(`${TRANSLATION_PREFIX}.placeholders.plotType`),
+                      }}
+                    />
+                  </Box>
+                  {plotType !== PlotType.PIE_CHART && (
+                    <Box sx={{ display: 'flex', gap: 2 }} data-testid="plot-axis-titles">
+                      <Box width="50%">
+                        <PVTextField
+                          name="configuration.xAxisTitle"
+                          control={control as Control<PlotsFormData>}
+                          label={t(`${TRANSLATION_PREFIX}.fields.xAxisTitle`)}
+                          rules={{
+                            required: t('common.required_field'),
+                          }}
+                          muiProps={{
+                            InputProps: { className: 'input-style' },
+                          }}
+                        />
+                      </Box>
+                      <Box width="50%">
+                        <PVTextField
+                          name="configuration.yAxisTitle"
+                          control={control as Control<PlotsFormData>}
+                          label={t(`${TRANSLATION_PREFIX}.fields.yAxisTitle`)}
+                          rules={{
+                            required: t('common.required_field'),
+                          }}
+                          muiProps={{
+                            InputProps: { className: 'input-style' },
+                          }}
+                        />
+                      </Box>
+                    </Box>
+                  )}
+
+                  {/* --- Specific Configuration Form part for each Plot Type --- */}
+                  <Box data-testid="plot-specific-configuration">
+                    {renderPlotForm(plotType, control, t, properties)}
+                  </Box>
+                </Box>
+              </Box>
+            </Accordion>
+          </Box>
+        </Box>
+        {/* Right Side - Plot Preview */}
+        <Box
+          sx={{
+            flex: '1 1 50%',
+            backgroundColor: '#f6f8fa',
+            borderRadius: '8px',
+            display: 'flex',
+            justifyContent: 'center',
+            alignItems: 'center',
+          }}
+          data-testid="plot-preview-container"
+        >
+          {plotData && plotType && (
+            <PlotPreview data={plotData} configuration={configuration} plotType={plotType} />
+          )}{' '}
+        </Box>
+      </Box>
+      <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
+        <FormButtons
+          onCancel={onCancel}
+          onSave={handleSubmit(handleActualSubmit)}
+          isLoading={actualIsSubmitting}
+          isSubmitDisabled={isSubmitDisabled}
+        />
+      </Box>
+      <Accordion
+        className="accordion-style"
+        defaultExpanded
+        sx={{
+          '&.Mui-expanded': {
+            margin: '0 !important',
+          },
+        }}
+        data-testid="plot-details-accordion"
+      >
+        <AccordionSummary expandIcon={<ExpandMoreIcon />}>
+          <Typography sx={{ margin: '0px', ...theme.typography.labelLarge }}>
+            {t(`${TRANSLATION_PREFIX}.sections.details`)}
+          </Typography>
+        </AccordionSummary>
+        <Box sx={{ paddingRight: '16px', paddingLeft: '16px' }}>
+          <PVDataGrid
+            variants={{ scope: 'crud' }}
+            rows={
+              plotData && Array.isArray(plotData)
+                ? plotData.map((row, index) => ({ id: index, ...row }))
+                : []
+            }
+            columns={customAlignedColumns}
+            checkboxSelection={false}
+            disableRowSelectionOnClick
+            testId="plot-data-grid"
+          />
+        </Box>
+      </Accordion>
+    </Box>
+  );
+}
+
+PlotsForm.defaultProps = {
+  initialData: {
+    name: '',
+    region: '',
+    geographicalBoundary: { minLatitude: 0, minLongitude: 0, maxLatitude: 0, maxLongitude: 0 },
+    dataSources: [],
+  },
+  onChange: () => {},
+};
+
+export function PlotsFormAdapter({
+  initialData,
+  onSubmit,
+  onCancel,
+  isLoading,
+  onChange,
+}: Readonly<FormComponentRenderProps<PlotsFormData>>): React.ReactElement {
+  return (
+    <PlotsForm
+      initialData={initialData}
+      onSubmit={onSubmit}
+      onCancel={onCancel}
+      isLoading={isLoading}
+      onChange={onChange}
+    />
+  );
+}
+
+export default PlotsForm;

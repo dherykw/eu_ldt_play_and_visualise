@@ -1,7 +1,23 @@
-/* eslint-disable implicit-arrow-linebreak */
-/* eslint-disable prettier/prettier */
-import { IApiService, CustomError } from '../services/api';
-import { MapSource, MapError } from '../components/Maps/maps.interfaces';
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Luis Aviles
+ *   Fernando Navarro Páez
+ */
+import { MapError, MapSource } from '../components/Maps/maps.interfaces';
+import { CustomError, IApiService } from '../services/api';
+
+function handleApiResponseErrors(sourceId: string, errors: string[]): MapError[] {
+  return errors.map((errMsg) => {
+    const errorDetails = {
+      id: sourceId,
+      type: 'layer',
+      error: new CustomError(errMsg, 'API_RESPONSE_ERROR'),
+    };
+    return errorDetails as MapError;
+  });
+}
 
 async function fetchMissingSources(
   apiService: IApiService,
@@ -16,18 +32,14 @@ async function fetchMissingSources(
         data: GeoJSON.GeoJSON | null;
         features: string[];
         errors?: string[];
-      }>(`dataLayers/${sourceId}/data`, 'get');
+      }>(`dataLayers/${sourceId}/updateLayer`, 'GET');
 
       if (responseData.errors && responseData.errors.length > 0) {
-        const apiErrors: MapError[] = responseData.errors.map(
-          (errMsg) =>
-            ({
-              id: sourceId,
-              type: 'layer',
-              error: new CustomError(errMsg, 'API_RESPONSE_ERROR'),
-            } as MapError),
-        );
-        return { status: 'api_error', errors: apiErrors };
+        const apiErrors = handleApiResponseErrors(sourceId, responseData.errors);
+        return {
+          status: 'api_error',
+          errors: apiErrors,
+        };
       }
 
       const { data } = responseData;
@@ -58,7 +70,11 @@ async function fetchMissingSources(
 
   results.forEach((result) => {
     if (result.status === 'fulfilled') {
-      if (result.value && typeof result.value === 'object' && 'status' in result.value && result.value.status === 'api_error') {
+      const isFulfilledWithValue = result.value && typeof result.value === 'object';
+      const hasStatusProperty = isFulfilledWithValue && 'status' in result.value;
+      const isApiErrorStatus = hasStatusProperty && result.value.status === 'api_error';
+
+      if (isFulfilledWithValue && hasStatusProperty && isApiErrorStatus) {
         errors.push(...(result.value as { status: 'api_error'; errors: MapError[] }).errors);
       } else {
         const source: MapSource = result.value as MapSource;

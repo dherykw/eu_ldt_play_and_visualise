@@ -1,5 +1,12 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Fernando Navarro Páez
+ *   Luis Aviles
+ */
 import Fastify from 'fastify';
-import { constants as HTTP_CONSTANTS } from 'http2';
+import { constants as HTTP_CONSTANTS } from 'node:http2';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import * as controller from '../../../src/controllers/plot.controller';
 import authPlugin from '../../../src/plugins/auth';

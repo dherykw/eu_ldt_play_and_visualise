@@ -1,3 +1,11 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Diego Urseira
+ *   Luis Aviles
+ *   Fernando Navarro Páez
+ */
 import { act, render, screen } from '@testing-library/react';
 import MapCompareOne from '../../../../../src/components/Maps/Compare/MapCompareOne';
 import MapToolbarSideBySide from '../../../../../src/components/Maps/Compare/MapToolbarSideBySide';
@@ -22,17 +30,15 @@ const defaultProps = {
   layers: initialLayers,
   interactiveLayers: ['layer1'],
   initialViewState: {
-    longitude: 0,
-    latitude: 0,
-    zoom: 1,
-    bounds: [
-      [0, 0],
-      [10, 10],
-    ] as [[number, number], [number, number]],
+    bearing: 0,
+    pitch: 0,
+    zoom: 3,
   },
   style: { width: '100%', height: '500px' },
   onMapError: jest.fn(),
   isLoadingMapData: false,
+  is3DEnabled: true,
+  combineBoundary: { minLongitude: 0, minLatitude: 0, maxLongitude: 1, maxLatitude: 1 },
 };
 
 describe('MapCompareOne', () => {
@@ -51,10 +57,11 @@ describe('MapCompareOne', () => {
         sources={defaultProps.sources}
         layers={defaultProps.layers}
         interactiveLayers={defaultProps.interactiveLayers}
-        initialViewState={defaultProps.initialViewState}
         style={defaultProps.style}
         onMapError={defaultProps.onMapError}
         isLoadingMapData={defaultProps.isLoadingMapData}
+        is3DEnabled={defaultProps.is3DEnabled}
+        combineBoundary={defaultProps.combineBoundary}
       />,
     );
     expect(screen.getByTestId('map-compare-one')).toBeInTheDocument();
@@ -69,10 +76,11 @@ describe('MapCompareOne', () => {
         sources={defaultProps.sources}
         layers={defaultProps.layers}
         interactiveLayers={defaultProps.interactiveLayers}
-        initialViewState={defaultProps.initialViewState}
         style={defaultProps.style}
         onMapError={defaultProps.onMapError}
         isLoadingMapData={defaultProps.isLoadingMapData}
+        is3DEnabled={defaultProps.is3DEnabled}
+        combineBoundary={defaultProps.combineBoundary}
       />,
     );
 
@@ -92,6 +100,8 @@ describe('MapCompareOne', () => {
         initialViewState: defaultProps.initialViewState,
         style: { ...defaultProps.style, height: 'calc(100% - 15px)' },
         isLoadingMapData: defaultProps.isLoadingMapData,
+        maxPitch: 0,
+        combineBoundary: defaultProps.combineBoundary,
       }),
       undefined,
     );
@@ -104,10 +114,11 @@ describe('MapCompareOne', () => {
         sources={defaultProps.sources}
         layers={defaultProps.layers}
         interactiveLayers={defaultProps.interactiveLayers}
-        initialViewState={defaultProps.initialViewState}
         style={defaultProps.style}
         onMapError={defaultProps.onMapError}
         isLoadingMapData={defaultProps.isLoadingMapData}
+        is3DEnabled={defaultProps.is3DEnabled}
+        combineBoundary={defaultProps.combineBoundary}
       />,
     );
 
@@ -132,10 +143,11 @@ describe('MapCompareOne', () => {
         sources={defaultProps.sources}
         layers={initialLayers}
         interactiveLayers={defaultProps.interactiveLayers}
-        initialViewState={defaultProps.initialViewState}
         style={defaultProps.style}
         onMapError={defaultProps.onMapError}
         isLoadingMapData={defaultProps.isLoadingMapData}
+        is3DEnabled={defaultProps.is3DEnabled}
+        combineBoundary={defaultProps.combineBoundary}
       />,
     );
 
@@ -151,10 +163,11 @@ describe('MapCompareOne', () => {
         sources={defaultProps.sources}
         layers={newLayers}
         interactiveLayers={defaultProps.interactiveLayers}
-        initialViewState={defaultProps.initialViewState}
         style={defaultProps.style}
         onMapError={defaultProps.onMapError}
         isLoadingMapData={defaultProps.isLoadingMapData}
+        is3DEnabled={defaultProps.is3DEnabled}
+        combineBoundary={defaultProps.combineBoundary}
       />,
     );
 
@@ -168,7 +181,6 @@ describe('MapCompareOne', () => {
   it('should pass optional props to MapViewComponent when provided', () => {
     const optionalProps = {
       mapStyleData: { version: 8 as const, sources: {}, layers: [] },
-      maxPitch: 85,
       onFeatureClick: jest.fn(),
     };
 
@@ -185,7 +197,6 @@ describe('MapCompareOne', () => {
         onMapError={defaultProps.onMapError}
         isLoadingMapData={defaultProps.isLoadingMapData}
         mapStyleData={optionalProps.mapStyleData}
-        maxPitch={optionalProps.maxPitch}
         onFeatureClick={optionalProps.onFeatureClick}
       />,
     );
@@ -193,7 +204,6 @@ describe('MapCompareOne', () => {
     expect(MockMapViewComponent).toHaveBeenCalledWith(
       expect.objectContaining({
         mapStyleData: optionalProps.mapStyleData,
-        maxPitch: optionalProps.maxPitch,
         onFeatureClick: optionalProps.onFeatureClick,
       }),
       undefined,
@@ -207,17 +217,17 @@ describe('MapCompareOne', () => {
         sources={defaultProps.sources}
         layers={defaultProps.layers}
         interactiveLayers={defaultProps.interactiveLayers}
-        initialViewState={defaultProps.initialViewState}
         style={defaultProps.style}
         onMapError={defaultProps.onMapError}
         isLoadingMapData={defaultProps.isLoadingMapData}
+        is3DEnabled={defaultProps.is3DEnabled}
+        combineBoundary={defaultProps.combineBoundary}
       />,
     );
 
     expect(MockMapViewComponent).toHaveBeenCalledWith(
       expect.objectContaining({
         mapStyleData: undefined,
-        maxPitch: undefined,
         onFeatureClick: undefined,
       }),
       undefined,

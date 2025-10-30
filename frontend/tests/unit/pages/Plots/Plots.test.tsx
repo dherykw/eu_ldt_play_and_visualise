@@ -1,0 +1,436 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Luis Aviles
+ */
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { BREADCRUMBS } from '../../../../src/config/routes.const';
+import { ApiServiceContext } from '../../../../src/context/ApiServiceContext';
+import { useBreadcrumb } from '../../../../src/context/BreadcrumbContext';
+import Plots from '../../../../src/pages/Plots/Plots';
+import { IApiService } from '../../../../src/services/api';
+
+jest.mock('../../../../src/pages/Plots/PlotPreview', () => ({
+  __esModule: true,
+  default: jest.fn(() => <div data-testid="plot-preview">Mocked Plot Preview</div>),
+}));
+
+jest.mock('../../../../src/context/BreadcrumbContext', () => ({
+  useBreadcrumb: jest.fn(),
+}));
+
+jest.mock('../../../../src/hooks/useValidateUnique', () => ({
+  useValidateUnique: jest.fn(() => ({
+    validator: jest.fn().mockResolvedValue(true),
+    isValidating: false,
+  })),
+}));
+
+const mockApiService: IApiService = {
+  getAll: jest.fn(),
+  create: jest.fn(),
+  update: jest.fn(),
+  delete: jest.fn(),
+  request: jest.fn(),
+  subscribeToSse: jest.fn(),
+};
+
+describe('Plots Component', () => {
+  const mockSetBreadcrumbs = jest.fn();
+  const mockDataLayerId = 'test-layer-123';
+  const mockDataLayerName = 'Test Data Layer';
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    jest.useFakeTimers();
+    (mockApiService.create as jest.Mock).mockResolvedValue({});
+    (mockApiService.update as jest.Mock).mockResolvedValue({});
+    (mockApiService.delete as jest.Mock).mockResolvedValue({});
+    (mockApiService.request as jest.Mock).mockResolvedValue({
+      data: [],
+      properties: [],
+      errors: [],
+    });
+
+    (useBreadcrumb as jest.Mock).mockReturnValue({ setBreadcrumbs: mockSetBreadcrumbs });
+  });
+
+  afterEach(() => {
+    act(() => {
+      jest.runOnlyPendingTimers();
+    });
+    jest.useRealTimers();
+  });
+
+  function renderWithRouter(component: React.ReactElement, initialRoute?: string) {
+    const route = initialRoute ?? `/dataLayers/${mockDataLayerId}/plots`;
+    return render(
+      <MemoryRouter
+        initialEntries={[{ pathname: route, state: { dataLayerName: mockDataLayerName } }]}
+      >
+        <ApiServiceContext.Provider value={mockApiService}>
+          <Routes>
+            <Route path="/dataLayers/:dataLayerId/plots" element={component} />
+          </Routes>
+        </ApiServiceContext.Provider>
+      </MemoryRouter>,
+    );
+  }
+
+  it('should render without crashing and display the initial page title', async () => {
+    await act(async () => {
+      renderWithRouter(<Plots />);
+    });
+    expect(screen.getByText('domains.plots.home')).toBeInTheDocument();
+  });
+
+  it('should display empty view if no data is returned', async () => {
+    const mockGetAllPromise = Promise.resolve([]);
+    (mockApiService.getAll as jest.Mock).mockReturnValueOnce(mockGetAllPromise);
+
+    await act(async () => {
+      renderWithRouter(<Plots />);
+      await mockGetAllPromise;
+    });
+
+    await waitFor(() => {
+      expect(mockApiService.getAll).toHaveBeenCalledTimes(1);
+      expect(mockApiService.getAll).toHaveBeenCalledWith(
+        `dataLayers/${mockDataLayerId}/plots`,
+        expect.anything(),
+      );
+      expect(screen.getByText('domains.plots.no_data')).toBeInTheDocument();
+    });
+  });
+
+  it('should update breadcrumbs based on component state', async () => {
+    const mockGetAllPromise = Promise.resolve([]);
+    (mockApiService.getAll as jest.Mock).mockReturnValueOnce(mockGetAllPromise);
+
+    await act(async () => {
+      renderWithRouter(<Plots />);
+      await mockGetAllPromise;
+    });
+
+    await waitFor(() => {
+      expect(mockSetBreadcrumbs).toHaveBeenCalledWith(
+        expect.arrayContaining([
+          expect.objectContaining({
+            label: BREADCRUMBS.PLOTS.label,
+          }),
+        ]),
+      );
+    });
+  });
+
+  it('should toggle filters visibility when handleToggleFilters is called', async () => {
+    const mockGetAllPromise = Promise.resolve([
+      { id: '1', name: 'Test Plot', plotType: 'BAR_DIAGRAM' },
+    ]);
+    (mockApiService.getAll as jest.Mock).mockReturnValueOnce(mockGetAllPromise);
+
+    await act(async () => {
+      renderWithRouter(<Plots />);
+      await mockGetAllPromise;
+    });
+
+    let toggleFiltersButton: HTMLElement;
+
+    await waitFor(() => {
+      expect(mockApiService.getAll).toHaveBeenCalledTimes(1);
+      toggleFiltersButton = screen.getByRole('button', { name: 'toggle filters' });
+      expect(toggleFiltersButton).toBeInTheDocument();
+    });
+
+    act(() => {
+      fireEvent.click(toggleFiltersButton);
+    });
+
+    await waitFor(() => {
+      expect(screen.getByTestId('filters-container')).toBeInTheDocument();
+    });
+  });
+
+  it('should transition to FORM_NEW state when handleNewPlots is called', async () => {
+    const mockGetAllPromise = Promise.resolve([
+      { id: '1', name: 'Test Plot', plotType: 'BAR_DIAGRAM' },
+    ]);
+    (mockApiService.getAll as jest.Mock).mockReturnValueOnce(mockGetAllPromise);
+
+    await act(async () => {
+      renderWithRouter(<Plots />);
+      await mockGetAllPromise;
+    });
+
+    await waitFor(() => {
+      expect(mockApiService.getAll).toHaveBeenCalledTimes(1);
+      const createButton = screen.getByRole('button', { name: 'domains.plots.create' });
+      expect(createButton).toBeInTheDocument();
+    });
+
+    act(() => {
+      fireEvent.click(screen.getByRole('button', { name: 'domains.plots.create' }));
+    });
+
+    await waitFor(() => {
+      expect(screen.getByText('domains.plots.create')).toBeInTheDocument();
+      expect(screen.getByText('domains.plots.sections.plotInformation')).toBeInTheDocument();
+      expect(mockSetBreadcrumbs).toHaveBeenCalledWith(
+        expect.arrayContaining([
+          expect.objectContaining({
+            label: BREADCRUMBS.PLOTS.label,
+          }),
+          expect.objectContaining({
+            label: 'domains.plots.create',
+          }),
+        ]),
+      );
+    });
+  });
+
+  it('should transition to FORM_EDIT state when handleEditPlots is called', async () => {
+    const mockPlot = {
+      id: '123',
+      name: 'Test Plot',
+      plotType: 'BAR_DIAGRAM',
+      associationType: 'ELEMENT',
+    };
+    const mockGetAllPromise = Promise.resolve([mockPlot]);
+    (mockApiService.getAll as jest.Mock).mockReturnValueOnce(mockGetAllPromise);
+
+    await act(async () => {
+      renderWithRouter(<Plots />);
+      await mockGetAllPromise;
+    });
+
+    await waitFor(() => {
+      expect(mockApiService.getAll).toHaveBeenCalledTimes(1);
+      const moreVertButton = screen.getByRole('button', { name: 'more' });
+      expect(moreVertButton).toBeInTheDocument();
+
+      act(() => {
+        fireEvent.click(moreVertButton);
+      });
+    });
+
+    await waitFor(() => {
+      const editMenuItem = screen.getByText('common.edit');
+      expect(editMenuItem).toBeInTheDocument();
+
+      act(() => {
+        fireEvent.click(editMenuItem);
+      });
+    });
+
+    await waitFor(() => {
+      expect(screen.getByText('domains.plots.edit')).toBeInTheDocument();
+      expect(screen.getByText('domains.plots.sections.plotInformation')).toBeInTheDocument();
+      expect(mockSetBreadcrumbs).toHaveBeenCalledWith(
+        expect.arrayContaining([
+          expect.objectContaining({
+            label: BREADCRUMBS.PLOTS.label,
+          }),
+          expect.objectContaining({
+            label: 'domains.plots.edit',
+          }),
+        ]),
+      );
+    });
+  });
+
+  it('should close mutation panel without reloading on cancel', async () => {
+    const mockGetAllPromise = Promise.resolve([{ id: '1', name: 'Test Plot' }]);
+    (mockApiService.getAll as jest.Mock).mockReturnValueOnce(mockGetAllPromise);
+
+    await act(async () => {
+      renderWithRouter(<Plots />);
+      await mockGetAllPromise;
+    });
+
+    await waitFor(() => {
+      fireEvent.click(screen.getByRole('button', { name: 'domains.plots.create' }));
+    });
+
+    await waitFor(() => {
+      expect(screen.getByText('domains.plots.create')).toBeInTheDocument();
+    });
+
+    const callsBefore = (mockApiService.getAll as jest.Mock).mock.calls.length;
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'common.cancel' }));
+    });
+
+    let discardDialog;
+    await waitFor(() => {
+      discardDialog = screen.getByRole('dialog', { name: 'cancel.cancelTitle' });
+      expect(discardDialog).toBeInTheDocument();
+    });
+
+    const discardButton = within(discardDialog as unknown as HTMLElement).getByRole('button', {
+      name: 'common.discard',
+    });
+    await act(async () => {
+      fireEvent.click(discardButton);
+    });
+
+    await waitFor(() => {
+      expect(screen.queryByText('domains.plots.sections.plotInformation')).not.toBeInTheDocument();
+      expect(screen.getByText('domains.plots.home')).toBeInTheDocument();
+    });
+
+    expect((mockApiService.getAll as jest.Mock).mock.calls.length).toBe(callsBefore);
+  });
+
+  it('should open delete confirmation dialog on remove click', async () => {
+    const mockPlot = {
+      id: '123',
+      name: 'Test Plot',
+      plotType: 'BAR_DIAGRAM',
+      associationType: 'ELEMENT',
+    };
+    const mockGetAllPromise = Promise.resolve([mockPlot]);
+    (mockApiService.getAll as jest.Mock).mockReturnValueOnce(mockGetAllPromise);
+
+    await act(async () => {
+      renderWithRouter(<Plots />);
+      await mockGetAllPromise;
+    });
+
+    await act(async () => {
+      const moreVertButton = screen.getByRole('button', { name: 'more' });
+      fireEvent.click(moreVertButton);
+    });
+
+    await act(async () => {
+      const deleteMenuItem = screen.getByText('common.remove');
+      fireEvent.click(deleteMenuItem);
+    });
+
+    await waitFor(() => {
+      expect(screen.getByText('domains.plots.delete_title')).toBeInTheDocument();
+      expect(screen.getByText('domains.plots.delete_body')).toBeInTheDocument();
+    });
+  });
+
+  it('should cancel delete operation when cancel is clicked in confirmation', async () => {
+    const mockPlot = {
+      id: '123',
+      name: 'Test Plot',
+      plotType: 'BAR_DIAGRAM',
+      associationType: 'ELEMENT',
+    };
+    const mockGetAllPromise = Promise.resolve([mockPlot]);
+    (mockApiService.getAll as jest.Mock).mockReturnValueOnce(mockGetAllPromise);
+
+    await act(async () => {
+      renderWithRouter(<Plots />);
+      await mockGetAllPromise;
+    });
+
+    await act(async () => {
+      const moreVertButton = screen.getByRole('button', { name: 'more' });
+      fireEvent.click(moreVertButton);
+    });
+
+    await act(async () => {
+      const deleteMenuItem = screen.getByText('common.remove');
+      fireEvent.click(deleteMenuItem);
+    });
+
+    await waitFor(() => {
+      expect(screen.getByText('domains.plots.delete_title')).toBeInTheDocument();
+    });
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'common.cancel' }));
+    });
+
+    await waitFor(() => {
+      expect(screen.queryByText('domains.plots.delete_title')).not.toBeInTheDocument();
+    });
+
+    expect(mockApiService.delete).not.toHaveBeenCalled();
+  });
+
+  it('should confirm delete operation when confirm is clicked', async () => {
+    const mockPlot = {
+      id: '123',
+      name: 'Test Plot',
+      plotType: 'BAR_DIAGRAM',
+      associationType: 'ELEMENT',
+    };
+    const mockGetAllPromise = Promise.resolve([mockPlot]);
+    (mockApiService.getAll as jest.Mock).mockReturnValueOnce(mockGetAllPromise);
+    (mockApiService.delete as jest.Mock).mockResolvedValue({});
+
+    await act(async () => {
+      renderWithRouter(<Plots />);
+      await mockGetAllPromise;
+    });
+
+    await waitFor(() => {
+      const moreVertButton = screen.getByRole('button', { name: 'more' });
+      fireEvent.click(moreVertButton);
+    });
+
+    await waitFor(() => {
+      const deleteMenuItem = screen.getByText('common.remove');
+      fireEvent.click(deleteMenuItem);
+    });
+
+    await waitFor(() => {
+      expect(screen.getByText('domains.plots.delete_title')).toBeInTheDocument();
+    });
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'delete.buttons.confirm' }));
+    });
+
+    await waitFor(() => {
+      expect(screen.queryByText('domains.plots.delete_title')).not.toBeInTheDocument();
+    });
+
+    expect(mockApiService.delete).toHaveBeenCalledWith(
+      `dataLayers/${mockDataLayerId}/plots`,
+      mockPlot.id,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText('domains.plots.delete_success')).toBeInTheDocument();
+    });
+  });
+
+  it('should use dataLayerId from URL params', async () => {
+    const mockGetAllPromise = Promise.resolve([]);
+    (mockApiService.getAll as jest.Mock).mockReturnValueOnce(mockGetAllPromise);
+
+    await act(async () => {
+      renderWithRouter(<Plots />);
+      await mockGetAllPromise;
+    });
+
+    await waitFor(() => {
+      expect(mockApiService.getAll).toHaveBeenCalledWith(
+        `dataLayers/${mockDataLayerId}/plots`,
+        expect.anything(),
+      );
+    });
+  });
+
+  it('should display dataLayerName in page title from location state', async () => {
+    const mockGetAllPromise = Promise.resolve([]);
+    (mockApiService.getAll as jest.Mock).mockReturnValueOnce(mockGetAllPromise);
+
+    await act(async () => {
+      renderWithRouter(<Plots />);
+      await mockGetAllPromise;
+    });
+
+    await waitFor(() => {
+      expect(screen.getByText('domains.plots.home')).toBeInTheDocument();
+    });
+  });
+});

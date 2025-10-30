@@ -1,3 +1,10 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Diego Urseira
+ *   Fernando Navarro Páez
+ */
 import { render } from '@testing-library/react';
 import { LayerProps } from 'react-map-gl/maplibre';
 import MapModeController from '../../../../src/components/Maps/MapModeController';
@@ -67,6 +74,10 @@ describe('MapModeController', () => {
         onMapError={jest.fn()}
         isLoadingMapData={false}
         currentMapMode={MAP_MODES.COMPARE}
+        is3DEnabled={false}
+        combineBoundary={{ minLatitude: 0, minLongitude: 0, maxLatitude: 1, maxLongitude: 1 }}
+        maxPitch={0}
+        mapKey=""
       />,
     );
 
@@ -126,6 +137,10 @@ describe('MapModeController', () => {
         onMapError={jest.fn()}
         isLoadingMapData={false}
         currentMapMode={MAP_MODES.TWO_D_VIEW}
+        is3DEnabled={false}
+        combineBoundary={{ minLatitude: 0, minLongitude: 0, maxLatitude: 1, maxLongitude: 1 }}
+        maxPitch={0}
+        mapKey=""
       />,
     );
 

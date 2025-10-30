@@ -1,7 +1,13 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Fernando Navarro Páez
+ */
 import { useEffect } from 'react';
 import { IApiService, CustomError } from '../services/api/IApiService';
 import { MapSource, MapError, LayerConfig } from '../components/Maps/maps.interfaces';
-import fetchMissingSources from '../utils/fetchMissingSources';
+import fetchMissingSources from '../utils/fetchMissingSourcesSSE';
 
 interface UseNewMapSourcesProps {
   apiService: IApiService;

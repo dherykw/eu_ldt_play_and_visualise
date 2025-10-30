@@ -1,3 +1,10 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Diego Urseira
+ *   Fernando Navarro Páez
+ */
 import { IFilter } from '../../config/interfaces';
 
 export interface GetAllParams {
@@ -8,6 +15,10 @@ export interface GetAllParams {
 export interface ErrorType {
   code: string;
   message: string;
+}
+
+export interface RequestOptions extends RequestInit {
+  responseFormat?: 'json' | 'blob' | 'text';
 }
 
 export type HttpMethod = 'GET' | 'POST' | 'PUT' | 'DELETE' | 'PATCH' | 'HEAD' | 'OPTIONS';
@@ -29,5 +40,12 @@ export interface IApiService {
   create<T, R>(resourceName: string, data: T): Promise<R>;
   update<T, R>(resourceName: string, id: string, data: T): Promise<R>;
   delete(resourceName: string, id: string): Promise<void>;
-  request<T>(resourceName: string, method: string, options?: RequestInit): Promise<T>;
+  request<T>(resourceName: string, method: HttpMethod, options?: RequestOptions): Promise<T>;
+
+  subscribeToSse(
+    resourceName: string,
+    onMessage: (event: MessageEvent) => void,
+    onError: (event: Event) => void,
+    onOpen?: (event: Event) => void,
+  ): EventSource;
 }

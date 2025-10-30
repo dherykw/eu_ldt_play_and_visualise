@@ -1,8 +1,21 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Fernando Navarro Páez
+ *   Diego Urseira
+ *   Luis Aviles
+ *   Victor J. Ruiperez
+ *   Anthony Leon
+ */
 import { FastifyReply, FastifyRequest } from 'fastify';
-import { constants as HTTP_CONSTANTS } from 'http2';
+import { constants as HTTP_CONSTANTS } from 'node:http2';
 import { authProvider } from '../providers/provider-resolver.js';
 import { Roles } from '../types/roles.enum.js';
-import { getLocaleFromAccessToken } from '../utils/jwt.utils.js';
+import {
+  getLocaleFromAccessToken,
+  getRefreshInterval,
+} from '../utils/jwt.utils.js';
 
 export async function getUserPermission(accessToken: string): Promise<boolean> {
   if (!accessToken) {
@@ -161,7 +174,7 @@ export async function refreshToken(
   try {
     const refreshTokenCookie = request.cookies.refresh_token;
     if (!refreshTokenCookie) {
-      return reply.status(401).send({ error: 'No refresh token found' });
+      return getLoginUrl(request, reply);
     }
 
     const tokens = await authProvider.refreshToken(refreshTokenCookie);
@@ -178,7 +191,7 @@ export async function refreshToken(
 
     return reply
       .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
-      .send({ message: 'Token refreshed' });
+      .send({ message: getRefreshInterval(tokens.accessToken) });
   } catch (error: any) {
     request.log.error(error);
     return reply

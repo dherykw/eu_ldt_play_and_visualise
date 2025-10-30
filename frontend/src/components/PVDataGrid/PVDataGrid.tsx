@@ -1,3 +1,10 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Fernando Navarro Páez
+ *   Luis Aviles
+ */
 import Box from '@mui/material/Box';
 import { useTheme } from '@mui/material/styles';
 import TablePagination from '@mui/material/TablePagination';
@@ -87,7 +94,7 @@ export default function GenericDataGrid<T extends GridValidRowModel>(
         onPageChange={(_, newPage) => setPage(newPage)}
         rowsPerPage={rowsPerPage}
         onRowsPerPageChange={(e) => {
-          setRowsPerPage(parseInt(e.target.value, 10));
+          setRowsPerPage(Number.parseInt(e.target.value, 10));
           setPage(0);
         }}
         rowsPerPageOptions={variants.scope === 'mapDetails' ? [] : rowsPerPageOptions}

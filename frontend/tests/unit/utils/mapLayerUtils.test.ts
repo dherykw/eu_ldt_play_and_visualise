@@ -1,3 +1,10 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Diego Urseira
+ *   Fernando Navarro Páez
+ */
 import { LayerFormData, LayerType, MapLayer } from '../../../src/models/maps.model';
 import {
   editMapLayer,
@@ -29,6 +36,8 @@ describe('mapLayerUtils', () => {
         beforeKey: null,
         color: '#FFFFFF',
         interactive: true,
+        height: 0,
+        unit: '',
       },
     },
     {
@@ -42,6 +51,8 @@ describe('mapLayerUtils', () => {
         beforeKey: 'key1',
         color: '#000000',
         interactive: true,
+        height: 0,
+        unit: '',
       },
     },
     {
@@ -55,6 +66,8 @@ describe('mapLayerUtils', () => {
         beforeKey: null,
         color: '#FF0000',
         interactive: true,
+        height: 0,
+        unit: '',
       },
     },
   ];
@@ -67,6 +80,7 @@ describe('mapLayerUtils', () => {
   const mockSetItemToDelete = jest.fn();
 
   const mockGetValues = jest.fn();
+  const mockSetIs3DEnabled = jest.fn();
 
   const dependencies = {
     layerFields: mockLayerFields,
@@ -77,6 +91,7 @@ describe('mapLayerUtils', () => {
     setItemToDelete: mockSetItemToDelete,
     setValue: mockSetValue,
     getValues: mockGetValues,
+    setIs3DEnabled: mockSetIs3DEnabled,
   };
 
   beforeEach(() => {
@@ -105,6 +120,8 @@ describe('mapLayerUtils', () => {
           beforeKey: null,
           color: '#CCCCCC',
           interactive: true,
+          height: 0,
+          unit: '',
         },
       };
       editMapLayer(layerToEdit, dependencies);
@@ -136,6 +153,8 @@ describe('mapLayerUtils', () => {
           beforeKey: null,
           color: '#CCCCCC',
           interactive: true,
+          height: 0,
+          unit: '',
         },
       };
       deleteMapLayer(layerToDelete, dependencies);
@@ -192,6 +211,8 @@ describe('mapLayerUtils', () => {
           beforeKey: null,
           color: '#CCCCCC',
           interactive: true,
+          height: 0,
+          unit: '',
         },
       };
       toggleMapLayerVisibility(layerToToggle, dependencies);
@@ -302,6 +323,8 @@ describe('mapLayerUtils', () => {
         visibility: true,
         beforeKey: null,
         interactive: true,
+        height: 0,
+        unit: '',
       },
     };
 

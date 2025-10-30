@@ -1,3 +1,9 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Fernando Navarro Páez
+ */
 import { MapLibreErrorMessage, MapLibreErrorEvent } from '../components/Maps/maps.interfaces';
 
 const tryParseDomain = (urlString: string | undefined | null): string | null => {
@@ -85,7 +91,7 @@ export const getUniqueErrorMessages = (
   const uniqueMessages = new Map<string, { message: string; id: string }>();
 
   errorDetails.forEach((detail) => {
-    const id = detail?.message?.toLowerCase().replace(/[\s().{}-]/g, '');
+    const id = detail?.message?.toLowerCase().replaceAll(/[\s().{}-]/g, '');
     if (!uniqueMessages.has(id)) {
       uniqueMessages.set(id, { message: detail?.message?.trim(), id });
     }

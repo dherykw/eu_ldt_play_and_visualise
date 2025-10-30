@@ -1,3 +1,11 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Luis Aviles
+ *   Diego Urseira
+ *   Fernando Navarro Páez
+ */
 import { Box, CircularProgress, CssBaseline, ThemeProvider } from '@mui/material';
 import { useMemo } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
@@ -91,7 +99,7 @@ function AppContent() {
                 }
               />
               <Route path={APP_ROUTES.DATALAYERS} element={<DataLayers />} />
-              <Route path={APP_ROUTES.PLOTS} element={<Plots />} />
+              <Route path="/dataLayers/:dataLayerId/plots" element={<Plots />} />
               <Route path="/assets" element={<Assets />} />
               <Route path="/log-revision" element={<LogRevision />} />
             </Route>

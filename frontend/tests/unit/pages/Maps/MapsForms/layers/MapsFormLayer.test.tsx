@@ -1,3 +1,10 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Diego Urseira
+ *   Fernando Navarro Páez
+ */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -90,6 +97,7 @@ describe('MapsFormLayer Component', () => {
     update: jest.fn(),
     delete: jest.fn(),
     request: jest.fn(),
+    subscribeToSse: jest.fn(),
   };
 
   let mockControl: any;
@@ -202,7 +210,7 @@ describe('MapsFormLayer Component', () => {
     expect(
       screen.queryByLabelText(`${TRANSLATION_PREFIX}.fields.mapFonts`),
     ).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'common.ok' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'common.confirm' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'common.cancel' })).toBeInTheDocument();
   });
 
@@ -255,6 +263,8 @@ describe('MapsFormLayer Component', () => {
         key: 'layer-id-123-circle',
         beforeKey: null,
         interactive: true,
+        height: 0,
+        unit: '',
       },
       id: 'layer-id-123',
     };
@@ -278,7 +288,7 @@ describe('MapsFormLayer Component', () => {
       </ApiServiceContext.Provider>,
     );
 
-    const okButton = screen.getByRole('button', { name: 'common.ok' });
+    const okButton = screen.getByRole('button', { name: 'common.confirm' });
     await user.click(okButton);
 
     await waitFor(() => {

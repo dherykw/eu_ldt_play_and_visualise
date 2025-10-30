@@ -1,8 +1,14 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+* Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+* Authors:
+*   Piotr Gajownik
+*/
 import {expect} from "@playwright/test";
 import {LoginPage} from "./pageObject/login.page";
 import {Given, When, Then, Before} from "../support/hooks";
 import {blockResponses, mockPolicy} from "../support/commonFunctions";
-import {checkAccessibility} from "../support/checkAccessibility";
+import {checkAxeIfTagged} from "../support/commonFunctions";
 import {returnGeneratedToken} from "../support/generateToken";
 
 const homePageUrl = process.env.HOME_URL || "http://localhost:5173/";
@@ -40,9 +46,7 @@ Then("the home page is opened", async ({page}) => {
     await loginPage.verifyUserIsLoggedIn(true);
     await expect(page)
         .toHaveURL(new RegExp(homePageUrl));
-    const violations = await checkAccessibility(page);
-    expect.soft(violations)
-        .toHaveLength(0);
+    await checkAxeIfTagged(page, { force: true });
     await page.context()
         .storageState({path: ".auth/auth.json"});
 });
@@ -109,13 +113,9 @@ Then('I should( not) see Tool menu button', async ({$step}) => {
     await loginPage.checkToolsButtonVisibility(!$step.title.includes(' not'))
 });
 
-Then('I open Tool menu', async ({$tags, page}) => {
+Then('I open Tool menu', async ({$tags, page, browser}) => {
     await loginPage.toolsButtonLocator.click()
-    if ($tags.includes("@axe")) {
-        const violations = await checkAccessibility(page);
-        expect.soft(violations)
-            .toHaveLength(0);
-    }
+    await checkAxeIfTagged(page, { tags: $tags, browserName: browser.browserType().name() });
 });
 
 When(/^I select "([^"]*)" tool$/, async ({page}, toolName: string) => {

@@ -1,3 +1,9 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Fernando Navarro Páez
+ */
 import { renderHook, act, waitFor } from '@testing-library/react';
 import { IApiService } from '../../../src/services/api';
 import { useValidateUnique } from '../../../src/hooks/useValidateUnique';
@@ -8,6 +14,7 @@ const mockApiService: IApiService = {
   create: jest.fn(),
   update: jest.fn(),
   delete: jest.fn(),
+  subscribeToSse: jest.fn(),
 };
 
 describe('useValidateUnique', () => {

@@ -1,29 +1,46 @@
-import { renderHook, waitFor } from '@testing-library/react';
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Fernando Navarro Páez
+ */
+import { renderHook, waitFor, act } from '@testing-library/react';
 import useNewMapSources from '../../../src/hooks/useNewMapSources';
 import { IApiService, CustomError } from '../../../src/services/api/IApiService';
 import { MapSource, MapError, LayerConfig } from '../../../src/components/Maps/maps.interfaces';
-import fetchMissingSources from '../../../src/utils/fetchMissingSources';
-
-jest.mock('../../../src/utils/fetchMissingSources');
-
-const mockFetchMissingSources = fetchMissingSources as jest.MockedFunction<
-  typeof fetchMissingSources
->;
 
 describe('useNewMapSources', () => {
   let mockApiService: IApiService;
   let mockSetAllMapSources: jest.Mock;
   let mockSetNewSourceErrors: jest.Mock;
+  type SseHandler = {
+    onMessage: (event: MessageEvent) => void;
+    onError: (event: Event) => void;
+  };
+  let sseHandlers: Record<string, SseHandler>;
+
   beforeEach(() => {
     mockApiService = {
       request: jest.fn(),
+      subscribeToSse: jest.fn(),
     } as unknown as IApiService;
     mockSetAllMapSources = jest.fn();
     mockSetNewSourceErrors = jest.fn();
-    mockFetchMissingSources.mockClear();
+
+    sseHandlers = {};
+    (mockApiService.subscribeToSse as jest.Mock).mockImplementation(
+      (resourceName, onMessage, onError) => {
+        sseHandlers[resourceName] = { onMessage, onError };
+        return { close: jest.fn() };
+      },
+    );
   });
 
-  it('should not fetch if isLoadingMapData is true', () => {
+  afterEach(() => {
+    jest.clearAllMocks();
+  });
+
+  it('should not subscribe if isLoadingMapData is true', () => {
     renderHook(() => {
       const params = {
         apiService: mockApiService,
@@ -37,66 +54,21 @@ describe('useNewMapSources', () => {
       return useNewMapSources(params);
     });
 
-    expect(mockFetchMissingSources).not.toHaveBeenCalled();
+    expect(mockApiService.subscribeToSse).not.toHaveBeenCalled();
   });
 
-  it('should fetch missing sources when required and not existing', async () => {
-    mockFetchMissingSources.mockResolvedValueOnce({
-      fetchedSources: [{ id: 'source1', type: 'geojson', data: {} }] as MapSource[],
-      errors: [],
-    });
-
-    renderHook(
-      ({ layers, mapSources, allMapSources, isLoadingMapData }) => {
-        const params = {
-          apiService: mockApiService,
-          layers,
-          mapSources,
-          allMapSources,
-          isLoadingMapData,
-          setAllMapSources: mockSetAllMapSources,
-          setNewSourceErrors: mockSetNewSourceErrors,
-        };
-        return useNewMapSources(params);
-      },
-      {
-        initialProps: {
-          layers: [{ id: 'layer1' } as LayerConfig],
-          mapSources: [],
-          allMapSources: [],
-          isLoadingMapData: false,
-        },
-      },
-    );
-
-    await waitFor(() => {
-      expect(mockFetchMissingSources).toHaveBeenCalledWith(mockApiService, ['layer1'], new Set());
-    });
-
-    await waitFor(() => {
-      expect(mockSetAllMapSources).toHaveBeenCalledWith(expect.any(Function));
-    });
-    const updateFunction = mockSetAllMapSources.mock.calls[0][0];
-    const expectedNewSources = [{ id: 'source1', type: 'geojson', data: {} }];
-    expect(updateFunction([])).toEqual(expectedNewSources);
-    expect(mockSetNewSourceErrors).toHaveBeenCalledWith([]);
-  });
-
-  it('should update errors if fetchMissingSources returns errors', async () => {
-    const mockError: MapError = {
-      id: 'error1',
-      type: 'map',
-      error: new CustomError('Failed to fetch', 'FETCH_ERROR'),
+  it('should subscribe and add new sources when they are missing', async () => {
+    const layerId = 'layer1';
+    const newSource: MapSource = {
+      id: layerId,
+      type: 'geojson',
+      data: { type: 'FeatureCollection', features: [] },
     };
-    mockFetchMissingSources.mockResolvedValueOnce({
-      fetchedSources: [],
-      errors: [mockError],
-    });
 
     renderHook(() => {
       const params = {
         apiService: mockApiService,
-        layers: [{ id: 'layer1' } as LayerConfig],
+        layers: [{ id: layerId } as LayerConfig],
         mapSources: [],
         allMapSources: [],
         isLoadingMapData: false,
@@ -104,6 +76,65 @@ describe('useNewMapSources', () => {
         setNewSourceErrors: mockSetNewSourceErrors,
       };
       return useNewMapSources(params);
+    });
+
+    await waitFor(() => {
+      expect(mockApiService.subscribeToSse).toHaveBeenCalledWith(
+        `dataLayers/${layerId}/updateLayer?type=geo`,
+        expect.any(Function),
+        expect.any(Function),
+      );
+    });
+
+    act(() => {
+      sseHandlers[`dataLayers/${layerId}/updateLayer?type=geo`].onMessage({
+        data: JSON.stringify(newSource),
+      } as MessageEvent);
+    });
+
+    await waitFor(() => {
+      expect(mockSetAllMapSources).toHaveBeenCalledWith(expect.any(Function));
+    });
+
+    const updater = mockSetAllMapSources.mock.calls[0][0];
+    expect(updater([])).toEqual([newSource]);
+    expect(mockSetNewSourceErrors).toHaveBeenCalledWith([]);
+  });
+
+  it('should set an error when the SSE event contains an error message', async () => {
+    const layerId = 'layer1';
+    const errorMessage = 'Failed to fetch';
+    const mockError: MapError = {
+      id: layerId,
+      type: 'layer',
+      error: new CustomError(errorMessage, 'API_RESPONSE_ERROR'),
+    };
+
+    renderHook(() => {
+      const params = {
+        apiService: mockApiService,
+        layers: [{ id: layerId } as LayerConfig],
+        mapSources: [],
+        allMapSources: [],
+        isLoadingMapData: false,
+        setAllMapSources: mockSetAllMapSources,
+        setNewSourceErrors: mockSetNewSourceErrors,
+      };
+      return useNewMapSources(params);
+    });
+
+    await waitFor(() => {
+      expect(mockApiService.subscribeToSse).toHaveBeenCalledWith(
+        `dataLayers/${layerId}/updateLayer?type=geo`,
+        expect.any(Function),
+        expect.any(Function),
+      );
+    });
+
+    act(() => {
+      sseHandlers[`dataLayers/${layerId}/updateLayer?type=geo`].onError({
+        data: JSON.stringify({ errors: [errorMessage] }),
+      } as MessageEvent);
     });
 
     await waitFor(() => {
@@ -112,13 +143,14 @@ describe('useNewMapSources', () => {
     expect(mockSetAllMapSources).not.toHaveBeenCalled();
   });
 
-  it('should handle general fetch errors', async () => {
-    mockFetchMissingSources.mockRejectedValueOnce(new Error('Network error'));
+  it('should handle general subscription errors', async () => {
+    const layerId = 'layer1';
+    const unknownError = new Error('Network error');
 
     renderHook(() => {
       const params = {
         apiService: mockApiService,
-        layers: [{ id: 'layer1' } as LayerConfig],
+        layers: [{ id: layerId } as LayerConfig],
         mapSources: [],
         allMapSources: [],
         isLoadingMapData: false,
@@ -129,18 +161,35 @@ describe('useNewMapSources', () => {
     });
 
     await waitFor(() => {
+      expect(mockApiService.subscribeToSse).toHaveBeenCalledWith(
+        `dataLayers/${layerId}/updateLayer?type=geo`,
+        expect.any(Function),
+        expect.any(Function),
+      );
+    });
+
+    act(() => {
+      sseHandlers[`dataLayers/${layerId}/updateLayer?type=geo`].onError({
+        data: JSON.stringify({ errors: [unknownError.message] }),
+      } as MessageEvent);
+    });
+
+    await waitFor(() => {
       expect(mockSetNewSourceErrors).toHaveBeenLastCalledWith([
         expect.objectContaining({
-          id: expect.stringContaining('fetch-error'),
-          type: 'map',
-          error: expect.objectContaining({ message: 'Network error', code: 'FETCH_ERROR' }),
+          id: layerId,
+          type: 'layer',
+          error: expect.objectContaining({
+            message: unknownError.message,
+            code: 'API_RESPONSE_ERROR',
+          }),
         }),
       ]);
     });
     expect(mockSetAllMapSources).not.toHaveBeenCalled();
   });
 
-  it('should not fetch if no missing sources', () => {
+  it('should not subscribe if the source already exists in mapSources', () => {
     renderHook(() => {
       const params = {
         apiService: mockApiService,
@@ -154,23 +203,18 @@ describe('useNewMapSources', () => {
       return useNewMapSources(params);
     });
 
-    expect(mockFetchMissingSources).not.toHaveBeenCalled();
-    expect(mockSetNewSourceErrors).not.toHaveBeenCalled();
-    expect(mockSetAllMapSources).not.toHaveBeenCalled();
+    expect(mockApiService.subscribeToSse).not.toHaveBeenCalled();
   });
 
   it('should merge new sources with existing allMapSources', async () => {
-    mockFetchMissingSources.mockResolvedValueOnce({
-      fetchedSources: [{ id: 'newSource', type: 'geojson', data: {} }] as MapSource[],
-      errors: [],
-    });
-
+    const layerId = 'newSource';
+    const newSource: MapSource = { id: layerId, type: 'geojson', data: {} };
     const initialAllMapSources: MapSource[] = [{ id: 'existingSource', type: 'geojson', data: {} }];
 
     renderHook(() => {
       const params = {
         apiService: mockApiService,
-        layers: [{ id: 'newSource' } as LayerConfig],
+        layers: [{ id: layerId } as LayerConfig],
         mapSources: [],
         allMapSources: initialAllMapSources,
         isLoadingMapData: false,
@@ -181,32 +225,32 @@ describe('useNewMapSources', () => {
     });
 
     await waitFor(() => {
-      expect(mockFetchMissingSources).toHaveBeenCalled();
+      expect(mockApiService.subscribeToSse).toHaveBeenCalled();
+    });
+
+    act(() => {
+      sseHandlers[`dataLayers/${layerId}/updateLayer?type=geo`].onMessage({
+        data: JSON.stringify(newSource),
+      } as MessageEvent);
     });
 
     await waitFor(() => {
       expect(mockSetAllMapSources).toHaveBeenCalledWith(expect.any(Function));
     });
-    const updateFunction = mockSetAllMapSources.mock.calls[0][0];
-    const expectedNewSources = [
-      { id: 'existingSource', type: 'geojson', data: {} },
-      { id: 'newSource', type: 'geojson', data: {} },
-    ];
-    expect(updateFunction(initialAllMapSources)).toEqual(expectedNewSources);
+
+    const updater = mockSetAllMapSources.mock.calls[0][0];
+    const expectedMergedSources = [...initialAllMapSources, newSource];
+    expect(updater(initialAllMapSources)).toEqual(expectedMergedSources);
   });
 
-  it('should not add duplicate sources if already in allMapSources', async () => {
-    mockFetchMissingSources.mockResolvedValueOnce({
-      fetchedSources: [{ id: 'existingSource', type: 'geojson', data: {} }] as MapSource[],
-      errors: [],
-    });
-
-    const initialAllMapSources: MapSource[] = [{ id: 'existingSource', type: 'geojson', data: {} }];
+  it('should not subscribe if the source already exists in allMapSources', () => {
+    const existingSourceId = 'existingSource';
+    const initialAllMapSources: MapSource[] = [{ id: existingSourceId, type: 'geojson', data: {} }];
 
     renderHook(() => {
       const params = {
         apiService: mockApiService,
-        layers: [{ id: 'existingSource' } as LayerConfig],
+        layers: [{ id: existingSourceId } as LayerConfig],
         mapSources: [],
         allMapSources: initialAllMapSources,
         isLoadingMapData: false,
@@ -216,8 +260,6 @@ describe('useNewMapSources', () => {
       return useNewMapSources(params);
     });
 
-    expect(mockFetchMissingSources).not.toHaveBeenCalled();
-
-    expect(mockSetAllMapSources).not.toHaveBeenCalled();
+    expect(mockApiService.subscribeToSse).not.toHaveBeenCalled();
   });
 });

@@ -53,12 +53,17 @@ export class PlotsPage extends CommonPage {
             const value = field.Value;
             const textbox = this.plotConfigurationAccordion.getByRole('textbox', {name: label, exact: true});
             const combobox = this.plotConfigurationAccordion.getByRole('combobox', {name: label, exact: true});
+            const spinbutton = this.plotConfigurationAccordion.getByRole('spinbutton', {name: label, exact: true});
             if (await textbox.count() > 0) {
                 await textbox.fill(value);
             } else if (await combobox.count() > 0) {
                 if (value) {
                     await combobox.click();
                     await this.page.getByRole('option', {name: value}).click();
+                }
+            } else if (await spinbutton.count() > 0) {
+                if (value) {
+                    await spinbutton.fill(value);
                 }
             } else {
                 throw new Error(`No field with label ${label} found`);

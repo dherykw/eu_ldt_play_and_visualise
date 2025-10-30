@@ -2,7 +2,6 @@ import {When, Then, Before} from "../support/hooks";
 import {DataTable} from "playwright-bdd";
 import {ExportPage} from "./pageObject/export.page";
 import {blockResponses} from "../support/commonFunctions";
-// import {checkAccessibility} from "../support/checkAccessibility";
 import {expect} from "@playwright/test";
 import * as fs from 'fs';
 import {fileURLToPath} from "url";

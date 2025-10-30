@@ -143,3 +143,21 @@ Feature: [P&V-VIZ01] Select map to display
     And I see button "Compare" is disabled in maps actions
     When I click "2D View" button
     Then I should see maps in 2D view
+    When I click "3D View" button
+    Then I should see maps in 3D view
+
+    #3d view
+  @TC12865 @tech
+  Scenario: P&V-VIZ07-FTC01 P&V-VIZ08-FTC01 - The system successfully shows a hidden layer - 3d view.
+    Given I am logged in as technician
+    And I navigate to "Maps"
+    And I click Open on "MAP_admin_pub" map
+    And I click "3D View" button
+    And I click "Map Settings" button
+    And I open Layers information
+    And visibility icon display show value for "VIS_Pinkie" layer
+    When I click visibility on "VIS_Pinkie" layer
+    Then the map visualization should have changed
+    And visibility icon display hidden value for "VIS_Pinkie" layer
+    And I see button "2D View" is enabled in maps actions
+    And I see button "3D View" is disabled in maps actions

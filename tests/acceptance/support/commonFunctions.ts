@@ -5,7 +5,7 @@ import {dirname} from "path";
 // @ts-ignore
 import RandExp from "randexp";
 import pixelmatch from 'pixelmatch';
-import { PNG } from 'pngjs';
+import {PNG} from 'pngjs';
 import {checkAccessibility} from "./checkAccessibility";
 
 // @ts-ignore
@@ -26,9 +26,9 @@ export async function blockResponses(page: Page, url: string | RegExp) {
     });
 }
 
-export async function blockEditing(page: Page, url: string | RegExp) {
+export async function blockEditing(page: Page, url: string | RegExp, method: string = "PUT") {
     await page.route(url, (route) => {
-        if (route.request().method() === "PUT") {
+        if (route.request().method() === method) {
             route.fulfill({
                 status: 500,
                 contentType: "application/json",
@@ -45,7 +45,7 @@ export async function blockEditing(page: Page, url: string | RegExp) {
 }
 
 
-    export function isAuthStateFresh(filePath: string, maxAgeMinutes: number): boolean {
+export function isAuthStateFresh(filePath: string, maxAgeMinutes: number): boolean {
     try {
         if (!fs.existsSync(filePath)) {
             return false;
@@ -141,7 +141,7 @@ export async function compareImages(image1: any, image2: any, isSame?: boolean, 
     const img2 = PNG.sync.read(image2);
     const {width, height} = img1;
     const diff = new PNG({width, height});
-    if(width !== img2.width || height !== img2.height) {
+    if (width !== img2.width || height !== img2.height) {
         throw new Error(
             `Images have different dimensions: ${width}x${height} vs ${img2.width}x${img2.height}`
         );
@@ -172,8 +172,13 @@ export async function compareImages(image1: any, image2: any, isSame?: boolean, 
     }
 }
 
-export async function checkAxeIfTagged(page: Page, opts: { tags?: string[]; browserName?: string; waitForNetworkIdle?: boolean; force?: boolean } = {}) {
-    const { tags, browserName, waitForNetworkIdle, force } = opts;
+export async function checkAxeIfTagged(page: Page, opts: {
+    tags?: string[];
+    browserName?: string;
+    waitForNetworkIdle?: boolean;
+    force?: boolean
+} = {}) {
+    const {tags, browserName, waitForNetworkIdle, force} = opts;
     if (!force) {
         if (!tags?.includes("@axe")) return;
         if (browserName && browserName !== 'chromium') return;

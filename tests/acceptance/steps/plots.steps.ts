@@ -2,7 +2,7 @@ import {When, Then, Before} from "../support/hooks";
 import {checkAccessibility} from "../support/checkAccessibility";
 import {DataTable} from "playwright-bdd";
 import {expect} from "@playwright/test";
-import {blockResponses} from "../support/commonFunctions";
+import {blockEditing, blockResponses} from "../support/commonFunctions";
 import {PlotsPage} from "./pageObject/plots.page";
 
 
@@ -24,27 +24,26 @@ Then('a form to add a new plot is displayed', async ({page, $tags}) => {
 });
 When(/^I choose "([^"]*)" in plot type$/, async ({}, type: string) => {
     await plotsPage.selectPlotType(type)
-    throw new Error('Not Implemented')
 });
 Then(/^specific plot configuration options for "([^"]*)" are displayed$/, async ({}, type: string) => {
     await plotsPage.formForPlotType(type)
-    throw new Error('Not Implemented')
 });
 When(/^I fill general plot details:$/, async ({}, data: DataTable) => {
     await plotsPage.fillPlotDetails(data.hashes()[0])
-    throw new Error('Not Implemented')
+    // throw new Error('Not Implemented')
 
 });
 When(/^I configure plot options:$/, async ({}, data: DataTable) => {
     await plotsPage.fillPlotOptions(data.hashes())
-    throw new Error('Not Implemented')
-
 });
 Then('the new plot {string} is( not) listed in available plots', async ({$step}, name) => {
     await plotsPage.verifyItemIsInList(name, !$step.title.includes(" not"));
-
-
 });
+
 When(/^plots are unavailable$/, async ({page}) => {
-    await blockResponses(page, /api\/plots/);
+    await blockResponses(page, /\/plots/);
+});
+
+When(/^plots delete is unavailable$/, async ({page}) => {
+    await blockEditing(page, /\/plots/, 'DELETE');
 });

@@ -1,31 +1,41 @@
 import {expect, Locator, Page} from "@playwright/test";
 import {CommonPage} from "./common.page";
 
+const diagramFields = {
+    "Bar Diagram": ["X Axis Title", "Y Axis Title", "Categories", "Values", "Bar style"],
+    "Pie Chart": ["Categories", "Values"],
+    "Histogram": ["X Axis Title", "Y Axis Title", "Histogram Style", "Histogram Type", "Values", "Interval", "Min Value", "Max Value"],
+    "Scatter Plot": ["X Axis Title", "Y Axis Title", "X Axis", "Y Axis"],
+    "Time Series Plot": ["X Axis Title", "Y Axis Title", "Categories", "Values"]
+};
+
 
 export class PlotsPage extends CommonPage {
     readonly plotsForm: Locator;
     readonly plotTypeLocator: Locator;
+    readonly plotConfigurationAccordion: Locator;
+    readonly plotDetailsAccordion: Locator;
 
     constructor(page: Page) {
         super(page);
-        this.plotsForm = page.getByTestId("plots-form");
-        this.plotTypeLocator = page.getByTestId("plot-type");
+        this.plotsForm = page.getByTestId("plot-form");
+        this.plotTypeLocator = page.getByRole("combobox", {name: "Plot Type"});
+        this.plotConfigurationAccordion = page.getByTestId("plot-configuration-accordion");
+        this.plotDetailsAccordion = page.getByTestId("plot-details-accordion");
     }
 
 
     async selectPlotType(type: string) {
-        await this.plotTypeLocator.select(type)
+        await this.plotTypeLocator.click()
+        await this.page.getByRole('option', {name: type}).click()
     }
 
     async formForPlotType(type: string) {
         await expect(this.plotTypeLocator).toHaveValue(type)
-        switch (type) {
-            case "Point":
-                await expect(this.plotTypeLocator).toHaveValue('TODO')
-                break;
-
-            default:
-                throw Error(`Form for plot type ${type} is not implemented`)
+        await expect(this.plotConfigurationAccordion).toBeVisible();
+        const fields = diagramFields[type]
+        for (const field of fields) {
+            await expect(this.plotConfigurationAccordion.getByLabel(field, {exact: true})).toBeVisible();
         }
     }
 
@@ -38,7 +48,22 @@ export class PlotsPage extends CommonPage {
     }
 
     async fillPlotOptions(data: any) {
-
+        for (const field of data) {
+            const label = field.Option;
+            const value = field.Value;
+            const textbox = this.plotConfigurationAccordion.getByRole('textbox', {name: label, exact: true});
+            const combobox = this.plotConfigurationAccordion.getByRole('combobox', {name: label, exact: true});
+            if (await textbox.count() > 0) {
+                await textbox.fill(value);
+            } else if (await combobox.count() > 0) {
+                if (value) {
+                    await combobox.click();
+                    await this.page.getByRole('option', {name: value}).click();
+                }
+            } else {
+                throw new Error(`No field with label ${label} found`);
+            }
+        }
     }
 
 }

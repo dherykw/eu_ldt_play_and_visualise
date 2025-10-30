@@ -89,7 +89,9 @@ Then(/^I should see maps in (compare view|2D view|3D view)$/, async ({}, viewMod
     else {
         await expect(mapsPage.mapLocator).toHaveCount(1)
         await expect(mapsPage.mapCompareLocator).not.toBeVisible()
+        await expect(mapsPage.mapActionButtons(viewMode)).toBeDisabled()
     }
+
 });
 
 Then('maps should( not) be same', async ({$step, browser}) => {
@@ -109,8 +111,8 @@ When(/^I hide (\d+) layer$/, async ({page}, layerRow: number) => {
     await page.locator('.MuiPopover-root.MuiModal-root.css-17ewevk > .MuiBackdrop-root').click();
 });
 
-Then(/^I see button "([^"]*)" is (disabled|enabled) in maps actions$/, async ({}, buttonName: string, isDiabled: string) => {
-    await mapsPage.buttonIsDisabled(mapsPage.mapActionButtons(buttonName), isDiabled === 'disabled')
+Then(/^I see button "([^"]*)" is (disabled|enabled) in maps actions$/, async ({}, buttonName: string, isDisabled: string) => {
+    await mapsPage.buttonIsDisabled(mapsPage.mapActionButtons(buttonName), isDisabled === 'disabled')
 });
 Then(/^I can see "([^"]*)" menu item$/, async ({}, menuItemName: string) => {
     await mapsPage.checkMenuItemIsVisible(menuItemName);

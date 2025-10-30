@@ -1,3 +1,7 @@
+# SPDX-License-Identifier: EUPL-1.2
+# Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+# Authors:
+#   Piotr Gajownik
 @TS12709 @TP12520 @mode:serial @technician
 Feature: [P&V-PLO03] Delete a plot (ID: 12709)
 

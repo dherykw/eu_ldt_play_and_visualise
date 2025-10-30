@@ -1,3 +1,7 @@
+# SPDX-License-Identifier: EUPL-1.2
+# Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+# Authors:
+#   Piotr Gajownik
 @TS12690 @TP12521 @mode:serial @technician
 Feature: [P&V-PLO02] Modify the configuration of an existing plot for a data layer (ID: 12690)
 

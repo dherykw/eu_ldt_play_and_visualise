@@ -1,3 +1,12 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+* Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+* Authors:
+*   Fernando Navarro Páez
+*   Diego Urseira
+*   Luis Aviles
+*   Anthony Leon
+*/
 import { FastifyReply, FastifyRequest, FastifyBaseLogger } from 'fastify';
 import { CookieSerializeOptions } from '@fastify/cookie';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';

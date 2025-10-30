@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: EUPL-1.2
 /*
-* Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
-* Authors:
-*   Fernando Navarro Páez
-*   Luis Aviles
-*   Diego Urseira
-*/
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Fernando Navarro Páez
+ *   Luis Aviles
+ *   Diego Urseira
+ */
 import { Asset } from '@models/asset.model.js';
 import { AssetChange } from '@models/assetChange.model.js';
 import { AssetField } from '@models/assetField.model.js';

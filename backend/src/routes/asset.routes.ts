@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: EUPL-1.2
 /*
-* Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
-* Authors:
-*   Luis Aviles
-*   Diego Urseira
-*/
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Luis Aviles
+ *   Diego Urseira
+ */
 import { getAssetById, listAssets } from '@controllers/asset.controller.js';
 import { getAllAssetsSchema, getAssetSchema } from '@schemas/asset.schema.js';
 import { FastifyInstance } from 'fastify';

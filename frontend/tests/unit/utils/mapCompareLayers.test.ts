@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: EUPL-1.2
 /*
-* Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
-* Authors:
-*   Diego Urseira
-*/
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Diego Urseira
+ */
 import type { LayerConfig } from '../../../src/components/Maps/maps.interfaces';
 import { mergeVisibilityFromCompare } from '../../../src/utils/mapCompareLayers';
 

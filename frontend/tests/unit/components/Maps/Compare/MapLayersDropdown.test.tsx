@@ -1,3 +1,10 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Luis Aviles
+ *   Fernando Navarro Páez
+ */
 import { fireEvent, render, screen } from '@testing-library/react';
 import MapLayersDropdown from '../../../../../src/components/Maps/Compare/MapLayersDropdown';
 import type { LayerConfig } from '../../../../../src/components/Maps/maps.interfaces';

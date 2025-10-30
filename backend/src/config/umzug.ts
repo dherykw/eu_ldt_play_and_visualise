@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: EUPL-1.2
 /*
-* Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
-* Authors:
-*   Luis Aviles
-*   Fernando Navarro Páez
-*   Victor J. Ruiperez
-*   Víctor Joaquín Ruipérez Oya
-*   Elena Mengual Mesa
-*/
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Luis Aviles
+ *   Fernando Navarro Páez
+ *   Victor J. Ruiperez
+ *   Víctor Joaquín Ruipérez Oya
+ *   Elena Mengual Mesa
+ */
 import { Sequelize } from 'sequelize';
 import { SequelizeStorage, Umzug } from 'umzug';
 

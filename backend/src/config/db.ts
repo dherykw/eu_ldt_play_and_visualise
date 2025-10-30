@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: EUPL-1.2
 /*
-* Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
-* Authors:
-*   Fernando Navarro Páez
-*   Luis Aviles
-*   Adriel García Díaz
-*   Victor J. Ruiperez
-*   Victor Joaquin Ruiperez Oya
-*/
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Fernando Navarro Páez
+ *   Luis Aviles
+ *   Adriel García Díaz
+ *   Victor J. Ruiperez
+ *   Victor Joaquin Ruiperez Oya
+ */
 import { initializeModels } from '@models/index.js';
 import dotenv from 'dotenv';
 import pg from 'pg';

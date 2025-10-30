@@ -1,3 +1,9 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Luis Aviles
+ */
 import { ConfigurationModel } from '../../../../../src/models/dataLayers.model';
 import getPieChartData from '../../../../../src/pages/Plots/utils/pieChart/PieChartDataProcessor';
 import { DataItem, DEFAULT_COLORS } from '../../../../../src/pages/Plots/utils/shared';

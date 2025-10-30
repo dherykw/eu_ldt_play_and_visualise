@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: EUPL-1.2
 /*
-* Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
-* Authors:
-*   Fernando Navarro Páez
-*/
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Fernando Navarro Páez
+ */
 import { DataLayer } from '@models/dataLayer.model.js';
 import { DataSource } from '@models/dataSource.model.js';
 import { SourceConfiguration } from '@models/sourceConfiguration.model.js';

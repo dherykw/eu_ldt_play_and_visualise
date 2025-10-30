@@ -1,3 +1,11 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Diego Urseira
+ *   Fernando Navarro Páez
+ *   Luis Aviles
+ */
 import { act, render, screen, waitFor } from '@testing-library/react';
 import { useEffect } from 'react';
 import MapController from '../../../../src/components/Maps/MapController';

@@ -1,3 +1,10 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Luis Aviles
+ *   Fernando Navarro Páez
+ */
 import { ExpandLess, ExpandMore } from '@mui/icons-material';
 import AppsIcon from '@mui/icons-material/Apps';
 import {

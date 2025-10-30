@@ -9,6 +9,13 @@ import {dirname} from "path";
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
+const UI = {
+    PASSWORD_LABEL: "password",
+    PLAY_AND_VISUALIZE_LINK_TEXT_PARTIAL: "Play & ",
+    ACCEPT_BUTTON: "Accept",
+    SIGN_IN_BUTTON: "Sign In"
+} as const;
+
 export class LoginPage extends CommonPage {
     readonly usernameLocator: Locator;
     readonly passwordLocator: Locator;
@@ -21,9 +28,9 @@ export class LoginPage extends CommonPage {
     constructor(page: Page) {
         super(page);
         this.usernameLocator = page.locator("#username-label");
-        this.passwordLocator = page.getByRole("textbox", {name: "password"});
+        this.passwordLocator = page.getByRole("textbox", {name: UI.PASSWORD_LABEL});
         this.errorMessageLocator = page.locator("#username-error");
-        this.playAndVisualizeLinkLocator = page.getByRole("link", {name: "Play & "});
+        this.playAndVisualizeLinkLocator = page.getByRole("link", {name: UI.PLAY_AND_VISUALIZE_LINK_TEXT_PARTIAL});
         this.toolsButtonLocator = page.getByTestId('tools-button')
         this.toolNameLocator = (name: string) => page.getByTestId(`app-link-${name}`);
         this.informationIconLocator = page.getByTestId('InfoOutlinedIcon');
@@ -41,8 +48,8 @@ export class LoginPage extends CommonPage {
     }
 
     async acceptInformationOnLogin() {
-        if (await this.informationIconLocator.isVisible() && await this.page.getByRole("button", {name: "Accept"}).isVisible()) {
-            await this.page.getByRole("button", {name: "Accept"}).click()
+        if (await this.informationIconLocator.isVisible() && await this.page.getByRole("button", {name: UI.ACCEPT_BUTTON}).isVisible()) {
+            await this.page.getByRole("button", {name: UI.ACCEPT_BUTTON}).click()
         }
     }
 
@@ -58,7 +65,7 @@ export class LoginPage extends CommonPage {
             request.method() === "GET"
         );
         const loginSchema = JSON.parse(fs.readFileSync(__dirname + "/../../../contract/schemas/login.json", "utf8"));
-        await this.button("Sign In")
+        await this.button(UI.SIGN_IN_BUTTON)
             .click();
         await this.acceptInformationOnLogin()
         const request = await requestPromise;

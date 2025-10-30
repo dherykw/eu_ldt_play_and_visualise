@@ -36,9 +36,7 @@ export async function createData(dataName: string, tokens:any) {
         }
         if (dataName === 'dataLayers') {
             const dataSourceToSet = JSON.parse(fs.readFileSync(__dirname + `/temp/dataSources/${dataObject.dataSource}.json`, 'utf8'))
-            const municipalityToSet = JSON.parse(fs.readFileSync(__dirname + `/temp/municipalities/${dataObject.scope.municipality}.json`, 'utf8'))
             dataObject.dataSource = dataSourceToSet.id
-            dataObject.scope.municipality = municipalityToSet.id
         }
         const response = await sendData(dataObject, 'api/' + dataName, tokens);
         fs.mkdirSync(__dirname + `/temp/${dataName}`, {recursive: true})

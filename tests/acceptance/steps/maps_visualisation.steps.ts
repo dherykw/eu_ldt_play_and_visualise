@@ -1,5 +1,5 @@
 import {When, Then, Before, Given} from "../support/hooks";
-import {checkAccessibility} from "../support/checkAccessibility";
+import {checkAxeIfTagged} from "../support/commonFunctions";
 import {MapsPage} from "./pageObject/maps.page";
 import {DataTable} from "playwright-bdd";
 import {expect} from "@playwright/test";
@@ -15,13 +15,7 @@ Before(async ({page}) => {
 
 Then('a form to add a new map visualisation is displayed', async ({page, $tags}) => {
     await mapsPage.mapVisualisationFormDisplayed()
-    if ($tags.includes("@axe")) {
-        await page.waitForLoadState('networkidle')
-        // await page.waitForTimeout(500)
-        const violations = await checkAccessibility(page);
-        expect.soft(violations)
-            .toHaveLength(0);
-    }
+    await checkAxeIfTagged(page, { tags: $tags, waitForNetworkIdle: true });
 });
 
 When(/^I fill maps visualisation form with:$/, async ({}, visualisationTable: DataTable) => {
@@ -90,12 +84,14 @@ When(/^visibility icon display (hidden|show) value for "([^"]*)" layer$/, async 
 
 });
 
-Then(/^I should see maps in (compare view|2D view)$/, async ({}, viewMode: string) => {
+Then(/^I should see maps in (compare view|2D view|3D view)$/, async ({}, viewMode: string) => {
     if (viewMode === 'compare view') await expect(mapsPage.mapCompareLocator).toHaveCount(2)
     else {
         await expect(mapsPage.mapLocator).toHaveCount(1)
         await expect(mapsPage.mapCompareLocator).not.toBeVisible()
+        await expect(mapsPage.mapActionButtons(viewMode)).toBeDisabled()
     }
+
 });
 
 Then('maps should( not) be same', async ({$step, browser}) => {
@@ -115,8 +111,8 @@ When(/^I hide (\d+) layer$/, async ({page}, layerRow: number) => {
     await page.locator('.MuiPopover-root.MuiModal-root.css-17ewevk > .MuiBackdrop-root').click();
 });
 
-Then(/^I see button "([^"]*)" is (disabled|enabled) in maps actions$/, async ({}, buttonName: string, isDiabled: string) => {
-    await mapsPage.buttonIsDisabled(mapsPage.mapActionButtons(buttonName), isDiabled === 'disabled')
+Then(/^I see button "([^"]*)" is (disabled|enabled) in maps actions$/, async ({}, buttonName: string, isDisabled: string) => {
+    await mapsPage.buttonIsDisabled(mapsPage.mapActionButtons(buttonName), isDisabled === 'disabled')
 });
 Then(/^I can see "([^"]*)" menu item$/, async ({}, menuItemName: string) => {
     await mapsPage.checkMenuItemIsVisible(menuItemName);

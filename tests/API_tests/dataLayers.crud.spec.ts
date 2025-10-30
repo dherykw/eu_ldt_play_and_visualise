@@ -61,21 +61,4 @@ test.describe('DataLayers CRUD', () => {
         const createRes = await api.post(baseURL + '/dataLayers', {data: createPayload});
         expect([201]).not.toContain(createRes.status());
     });
-    test('POST without existing municipality', async () => {
-        const api = await newApiContext();
-        const name = `test-dl-${randSuffix()}`;
-        const createPayload: any = {
-            name,
-            "dataSource": dataSource.id,
-            "scope": {
-                "type": "UNIVERSAL",
-                "municipality": "3a0e701c-e527-4c78-8af0-0b9247becac1"
-            },
-            "type": "BASE",
-            "configuration": {}
-        };
-
-        const createRes = await api.post(baseURL + '/dataLayers', {data: createPayload});
-        expect([201]).not.toContain(createRes.status());
-    });
 });

@@ -10,17 +10,16 @@ Feature: [P&V-LAY01] Create and configure a new data layer
     When I click "New data layer" button
     Then a form to add a new data layer is displayed
     When I fill required fields for data layer:
-      | Name   | Data Layer Type | Data Source   | Municipality   | Scope type |
-      | <name> | Base            | <dataSources> | <municipality> | Universal  |
+      | Name   | Data Layer Type | Data Source   |
+      | <name> | Base            | <dataSources> |
     And I click "Save" button
     Then error message "This field is required" appear for required field
 
 
     Examples:
-      | name    | dataSources  | municipality  |
-      |         | AT_DS_layers | AT_MUN_layers |
-      | FTC06_1 |              | AT_MUN_layers |
-      | FTC06_2 | AT_DS_layers |               |
+      | name    | dataSources  |
+      |         | AT_DS_layers |
+      | FTC06_1 |              |
 
   @TC12655 @technician
   Scenario: P&V-LAY01-FTC08 - The system handles a data source error during the data layer creation process
@@ -29,8 +28,8 @@ Feature: [P&V-LAY01] Create and configure a new data layer
     When I click "New data layer" button
     Then a form to add a new data layer is displayed
     When I fill required fields for data layer:
-      | Name  | Data Layer Type | Data Source  | Scope Type | Municipality  |
-      | FTC08 | Base            | AT_DS_layers | Universal  | AT_MUN_layers |
+      | Name  | Data Layer Type | Data Source  |
+      | FTC08 | Base            | AT_DS_layers |
     And maps data layer is unavailable
     And I click "Save" button
     Then error message "An API error occurred. Please try again later." appear for field
@@ -42,8 +41,8 @@ Feature: [P&V-LAY01] Create and configure a new data layer
     When I click "New data layer" button
     Then a form to add a new data layer is displayed
     When I fill required fields for data layer:
-      | Name  | Data Layer Type | Data Source  | Scope Type | Municipality  |
-      | FTC09 | Base            | AT_DS_layers | Universal  | AT_MUN_layers |
+      | Name  | Data Layer Type | Data Source  |
+      | FTC09 | Base            | AT_DS_layers |
     And I click "Cancel" button
     Then warning dialog "Discard" appear
     When I click "Discard" button
@@ -56,7 +55,7 @@ Feature: [P&V-LAY01] Create and configure a new data layer
     When I click "New data layer" button
     Then a form to add a new data layer is displayed
     When I fill required fields for data layer:
-      | Name | Data Layer Type | Data Source  | Scope Type | Municipality  |
-      | Fake | Base            | AT_DS_layers | Universal  | AT_MUN_layers |
+      | Name | Data Layer Type | Data Source  |
+      | Fake | Base            | AT_DS_layers |
     And I click "Save" button
     Then error message "Data Layer name already exists" appear for field

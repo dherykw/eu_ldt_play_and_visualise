@@ -1,6 +1,21 @@
 import {Locator, Page, expect} from "@playwright/test";
 import {CommonPage} from "./common.page";
 
+const UI = {
+    FORM_TESTID: "data-source-form", // testId kept for reference
+    NAME_LABEL: "Name",
+    TYPE_LABEL: "Type",
+    SECURITY_CONFIGURATION_TEXT: "Security Configuration",
+    SECURITY_TYPE_LABEL: "Security Type",
+    SERVER_LABEL: "Server",
+    CLIENT_ID_LABEL: "Client ID",
+    CLIENT_SECRET_LABEL: "Client Secret",
+    SOURCE_TYPE_LABEL: "Source Type",
+    SOURCE_URL_LABEL: "Source URL",
+    AUTH_SERVER_LABEL: "Auth Server",
+    CLEAR_LABEL: "Clear"
+} as const;
+
 export interface DataSourceConfiguration {
     Name: string;
     "Source Configuration Type": string;
@@ -31,14 +46,14 @@ export class DataSourcePage extends CommonPage {
 
     constructor(page: Page) {
         super(page);
-        this.dataSourceForm = page.getByTestId("data-source-form");
-        this.dataSourceName = page.getByLabel("Name");
-        this.dataSourceType = page.getByLabel("Type");
-        this.securityConfiguration = page.getByText("Security Configuration");
-        this.securityConfigurationType = this.page.getByRole("combobox", {name: "Security Type"});
-        this.securityConfigurationServer = this.securityConfiguration.getByLabel("Server");
-        this.securityConfigurationClientId = this.securityConfiguration.getByLabel("Client ID");
-        this.clearButton = (label: string) => this.page.getByRole('region').filter({hasText: new RegExp(label)}).getByLabel('Clear')
+        this.dataSourceForm = page.getByTestId(UI.FORM_TESTID);
+        this.dataSourceName = page.getByLabel(UI.NAME_LABEL);
+        this.dataSourceType = page.getByLabel(UI.TYPE_LABEL);
+        this.securityConfiguration = page.getByText(UI.SECURITY_CONFIGURATION_TEXT);
+        this.securityConfigurationType = this.page.getByRole("combobox", {name: UI.SECURITY_TYPE_LABEL});
+        this.securityConfigurationServer = this.securityConfiguration.getByLabel(UI.SERVER_LABEL);
+        this.securityConfigurationClientId = this.securityConfiguration.getByLabel(UI.CLIENT_ID_LABEL);
+        this.clearButton = (label: string) => this.page.getByRole('region').filter({hasText: new RegExp(label)}).getByLabel(UI.CLEAR_LABEL)
         this.addHeadersSourceButton = this.page.getByTestId('sourceConfiguration.headers-add-button');
         this.headerSourceKey = (index: number) => this.page.getByTestId(`sourceConfiguration.headers-key-${index}`);
         this.headerSourceValue = (index: number) => this.page.getByTestId(`sourceConfiguration.headers-value-${index}`);
@@ -55,21 +70,21 @@ export class DataSourcePage extends CommonPage {
     }
 
     async fillDataSourceDetails(name: string, type: string, sourceUrl: string) {
-        await this.page.getByRole("textbox", {name: "Name"})
+        await this.page.getByRole("textbox", {name: UI.NAME_LABEL})
             .fill(name);
         if (type !== "") {
-            await this.page.getByRole("combobox", {name: "Source Type"})
+            await this.page.getByRole("combobox", {name: UI.SOURCE_TYPE_LABEL})
                 .click();
             await this.page.getByRole("option", {name: type})
                 .click();
         } else {
-            await this.page.getByRole("combobox", {name: "Source Type"})
+            await this.page.getByRole("combobox", {name: UI.SOURCE_TYPE_LABEL})
                 .focus();
-            if (await this.clearButton("Source Type").isVisible()) {
-                await this.clearButton("Source Type").click();
+            if (await this.clearButton(UI.SOURCE_TYPE_LABEL).isVisible()) {
+                await this.clearButton(UI.SOURCE_TYPE_LABEL).click();
             }
         }
-        await this.page.getByRole("textbox", {name: "Source URL"})
+        await this.page.getByRole("textbox", {name: UI.SOURCE_URL_LABEL})
             .fill(sourceUrl);
     }
 
@@ -81,21 +96,21 @@ export class DataSourcePage extends CommonPage {
                 await this.page.getByRole("option", {name: type})
                     .click();
             } else {
-                await this.page.getByRole("combobox", {name: "Security Type"})
+                await this.page.getByRole("combobox", {name: UI.SECURITY_TYPE_LABEL})
                     .focus();
-                if (await this.clearButton("Security Type").isVisible()) {
-                    await this.clearButton("Security Type").click();
+                if (await this.clearButton(UI.SECURITY_TYPE_LABEL).isVisible()) {
+                    await this.clearButton(UI.SECURITY_TYPE_LABEL).click();
                 }
             }
         }
-        if (server !== undefined) await this.page.getByRole("textbox", {name: "Auth Server"})
+        if (server !== undefined) await this.page.getByRole("textbox", {name: UI.AUTH_SERVER_LABEL})
             .fill(server);
-        if (clientId !== undefined) await this.page.getByRole("textbox", {name: "Client ID"})
+        if (clientId !== undefined) await this.page.getByRole("textbox", {name: UI.CLIENT_ID_LABEL})
             .fill(clientId);
         if (clientSecret !== undefined) {
-            await this.page.getByRole("textbox", {name: "Client Secret"})
+            await this.page.getByRole("textbox", {name: UI.CLIENT_SECRET_LABEL})
                 .fill(clientSecret);
-            await this.page.getByRole("textbox", {name: "Client Secret"}).press("Tab");
+            await this.page.getByRole("textbox", {name: UI.CLIENT_SECRET_LABEL}).press("Tab");
         }
     }
 

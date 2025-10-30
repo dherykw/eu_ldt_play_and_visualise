@@ -147,8 +147,8 @@ Feature: [P&V-VIZ01] Select map to display
     Then I should see maps in 3D view
 
     #3d view
-  @TC12865 @tech
-  Scenario: P&V-VIZ07-FTC01 P&V-VIZ08-FTC01 - The system successfully shows a hidden layer - 3d view.
+  @TC13053 @TC12875 @tech
+  Scenario: P&V-VIZ07-FTC04 P&V-VIZ08-FTC04 - The system does and does not display hidden layers in the 3D mode.
     Given I am logged in as technician
     And I navigate to "Maps"
     And I click Open on "MAP_admin_pub" map
@@ -161,3 +161,22 @@ Feature: [P&V-VIZ01] Select map to display
     And visibility icon display hidden value for "VIS_Pinkie" layer
     And I see button "2D View" is enabled in maps actions
     And I see button "3D View" is disabled in maps actions
+
+  Scenario: P&V-VIZ10-FTC01 - The system successfully enables the side-by-side mode from the maps’ representation menu. - 3d view compare
+    Given I am logged in as technician
+    And I navigate to "Maps"
+    And I click Open on "MAP_tech_pub" map
+    When I click "Compare" button
+    Then I see button "2D View" is enabled in maps actions
+    And I see button "3D View" is enabled in maps actions
+    And I see button "Compare" is disabled in maps actions
+    Then I should see maps in compare view
+    When I click on "3D View" in left map
+    When I click on "3D View" in right map
+    And maps should be same
+    When I click on "Layers" in left map
+    And I hide 1 layer
+    Then maps should not be same
+    When I click on "Layers" in right map
+    And I hide 1 layer
+    Then maps should be same

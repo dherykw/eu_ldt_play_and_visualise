@@ -1,4 +1,4 @@
-@TS12690 @TP12521 @mode:serial @technician @skip
+@TS12690 @TP12521 @mode:serial @technician
 Feature: [P&V-PLO02] Modify the configuration of an existing plot for a data layer (ID: 12690)
 
   Background:
@@ -6,7 +6,7 @@ Feature: [P&V-PLO02] Modify the configuration of an existing plot for a data lay
     And I navigate to "Data Layers"
 
   @precondition
-  Scenario: Precondition - Create a plot to be modify
+  Scenario Outline: Precondition - Create a plot to be modify
     And I filter data with "AT_Test_plots_edit"
     And I open more "AT_Test_plots_edit" in table
     And I click "Plots" menu item
@@ -15,8 +15,8 @@ Feature: [P&V-PLO02] Modify the configuration of an existing plot for a data lay
     When I choose "Bar Diagram" in plot type
     Then specific plot configuration options for "Bar Diagram" are displayed
     When I fill general plot details:
-      | Name      | Association Type |
-      | Edit_Plot | Layer            |
+      | Name   | Association Type |
+      | <name> | Layer            |
     And I configure plot options:
       | Option       | Value       |
       | X Axis Title | X Title     |
@@ -30,28 +30,10 @@ Feature: [P&V-PLO02] Modify the configuration of an existing plot for a data lay
     Then "A new plot has been added" message is displayed
     And the new plot "Edit_Plot" is listed in available plots
 
-  @TC12694
-  Scenario: P&V-PLO02-FTC01 - The technician successfully modifies an existing plot for a data layer (happy path)
-    And I filter data with "AT_Test_plots_edit"
-    And I open more "AT_Test_plots_edit" in table
-    And I click "Plots" menu item
-    And I open more "Edit_Plot" in table
-    And I click "Edit" menu item
-    When I fill general plot details:
-      | Name                | Association Type |
-      | UCS_Bar_plot_edited | Layer            |
-    And I configure plot options:
-      | Option       | Value           |
-      | X Axis Title | X Title Edited  |
-      | Y Axis Title | Y Title Edited  |
-      | Categories   | Building Id     |
-      | Values       | Population      |
-      | Bar style    | Vertical        |
-    And I click "Save" button
-    Then warning dialog "Save" appear
-    When I click "Save" button
-    Then "The plot has been updated" message is displayed
-    And the new plot "UCS_Bar_plot_edited" is listed in available plots
+    Examples:
+      | name            |
+      | Edit_Plot       |
+      | Duplicated_Plot |
 
 
   @TC12695
@@ -72,12 +54,19 @@ Feature: [P&V-PLO02] Modify the configuration of an existing plot for a data lay
       | Values       | <Values>     |
       | Bar style    | <BarType>    |
     And I click "Save" button
+    Then warning dialog "Save" appear
+    When I click "Save" button
     Then error message "This field is required" appear for required field
 
     Examples:
       | newName | association | XAxisTitle | YAxisTitle | Categories  | Values | BarType    |
       |         | Layer       | XAxisTitle | YAxisTitle | Building Id | Cost   | Horizontal |
       | Edit_1  |             | XAxisTitle | YAxisTitle | Building Id | Cost   | Horizontal |
+      | Edit_1  | Layer       |            | YAxisTitle | Building Id | Cost   | Horizontal |
+      | Edit_1  | Layer       | XAxisTitle |            | Building Id | Cost   | Horizontal |
+      | Edit_1  | Layer       | XAxisTitle | YAxisTitle |             | Cost   | Horizontal |
+      | Edit_1  | Layer       | XAxisTitle | YAxisTitle | Building Id |        | Horizontal |
+      | Edit_1  | Layer       | XAxisTitle | YAxisTitle | Building Id | Cost   |            |
 
 
   @TC12696
@@ -99,8 +88,9 @@ Feature: [P&V-PLO02] Modify the configuration of an existing plot for a data lay
       | Bar style    | Horizontal  |
     And plots are unavailable
     And I click "Save" button
+    Then warning dialog "Save" appear
+    When I click "Save" button
     Then error message "An API error occurred. Please try again later." appear for field
-
 
 
   @TC12697
@@ -111,8 +101,8 @@ Feature: [P&V-PLO02] Modify the configuration of an existing plot for a data lay
     And I open more "Edit_Plot" in table
     And I click "Edit" menu item
     When I fill general plot details:
-      | Name            | Association Type | Associated With |
-      | UCS_Bar_plot_Cancel | Layer            | UCS_Test        |
+      | Name                | Association Type |
+      | UCS_Bar_plot_Cancel | Layer            |
     And I click "Cancel" button
     Then warning dialog "Discard" appear
     When I click "Discard" button
@@ -127,7 +117,33 @@ Feature: [P&V-PLO02] Modify the configuration of an existing plot for a data lay
     And I open more "Edit_Plot" in table
     And I click "Edit" menu item
     When I fill general plot details:
-      | Name           | Association Type | Associated With |
-      | UCS_Bar_plot_edited | Layer            | UCS_Test        |
+      | Name            |
+      | Duplicated_Plot |
     And I click "Save" button
+    Then warning dialog "Save" appear
+    When I click "Save" button
     Then error message "Plot name already exists" appear for field
+
+
+  @TC12694
+  Scenario: P&V-PLO02-FTC01 - The technician successfully modifies an existing plot for a data layer (happy path)
+    And I filter data with "AT_Test_plots_edit"
+    And I open more "AT_Test_plots_edit" in table
+    And I click "Plots" menu item
+    And I open more "Edit_Plot" in table
+    And I click "Edit" menu item
+    When I fill general plot details:
+      | Name                | Association Type |
+      | UCS_Bar_plot_edited | Layer            |
+    And I configure plot options:
+      | Option       | Value          |
+      | X Axis Title | X Title Edited |
+      | Y Axis Title | Y Title Edited |
+      | Categories   | Quadkey        |
+      | Values       | Building Id    |
+      | Bar style    | Horizontal     |
+    And I click "Save" button
+    Then warning dialog "Save" appear
+    When I click "Save" button
+    Then "Plot updated successfully" message is displayed
+    And the new plot "UCS_Bar_plot_edited" is listed in available plots

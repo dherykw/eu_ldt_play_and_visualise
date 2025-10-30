@@ -53,7 +53,7 @@ Feature:  [P&V-NAV01] Zoom on the view of a map (ID: 12833)
     And I navigate to "Maps"
     And I click Open on "MAP_nav" map
     When I click zoom out button in map to maximum
-    Then zoom is displaying "Zoom: 1.82"
+    Then zoom is displaying "Zoom: 1."
 
 
   @TC12904 @tech

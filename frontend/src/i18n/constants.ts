@@ -1,3 +1,11 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+* Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+* Authors:
+*   Fernando Navarro Páez
+*   Elena Mengual Mesa
+*   Victor J. Ruiperez
+*/
 export const SUPPORTED_LANGUAGES = ['en-GB', 'es-ES', 'fr-FR', 'de-DE'];
 export const DEFAULT_LANGUAGE = 'en-GB';
 

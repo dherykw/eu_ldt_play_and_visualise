@@ -1,3 +1,11 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+* Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+* Authors:
+*   Piotr Gajownik
+*   Fernando Navarro Paez
+*   Blanca Conceiçao San frutos
+*/
 import {Given, When, Then, Before} from "../support/hooks";
 import {DataTable} from "playwright-bdd";
 import {DataSourceConfiguration, DataSourcePage} from "./pageObject/dataSource.page";

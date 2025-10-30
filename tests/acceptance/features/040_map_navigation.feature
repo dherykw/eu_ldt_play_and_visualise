@@ -1,3 +1,7 @@
+# SPDX-License-Identifier: EUPL-1.2
+# Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+# Authors:
+#   Piotr Gajownik
 @TS12905 @TS12833 @TP12615 @mode:serial @webGL
 Feature:  [P&V-NAV01] Zoom on the view of a map (ID: 12833)
   [P&V-NAV02] Move on the view of a map (ID: 12905)

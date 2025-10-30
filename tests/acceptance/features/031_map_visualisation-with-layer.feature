@@ -1,3 +1,7 @@
+# SPDX-License-Identifier: EUPL-1.2
+# Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+# Authors:
+#   Piotr Gajownik
 @TS12731 @TP12714 @mode:serial
 Feature: [P&V-MAP03] Add an additional data layer to a map (ID: 12731)
 

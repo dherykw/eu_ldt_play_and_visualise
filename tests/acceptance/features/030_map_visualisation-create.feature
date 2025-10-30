@@ -1,3 +1,7 @@
+# SPDX-License-Identifier: EUPL-1.2
+# Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+# Authors:
+#   Piotr Gajownik
 @TS12716 @TP12714 @mode:serial @tech
 Feature: [P&V-MAP01] Create and configure a new map (ID: 12716)
 

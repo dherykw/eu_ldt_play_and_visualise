@@ -1,3 +1,9 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+* Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+* Authors:
+*   Fernando Navarro Páez
+*/
 import { Op } from 'sequelize';
 import { constants as HTTP_CONSTANTS } from 'node:http2';
 import { Notification } from '../models/notification.model.js';

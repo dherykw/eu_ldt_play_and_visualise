@@ -1,3 +1,7 @@
+# SPDX-License-Identifier: EUPL-1.2
+# Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+# Authors:
+#   Piotr Gajownik
 @TS12540 @TP12536 @mode:serial @admin
 Feature: [P&V-DAT01] Create and configure a new data source
 

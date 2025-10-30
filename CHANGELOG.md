@@ -1,3 +1,155 @@
+# Changelog from D03.04.Oct to D03.04.Nov
+ 
+## feat
+- Add authors to the code
+- (frontend) update mapsformgeneral tests
+- npm audit fix
+- remove nosonar comments
+- (backend) fix index test
+- add data-testId
+- add data-testId
+- update dataLayer tests
+- delete unused old file Mapsbar.tsx
+- adjust breadcrumb to plots requirements
+- implement unit tests for Plots main components
+- show a message at  create realtime datalayers
+- unit tests implementation
+- update DataLayersForm
+- handle null payload in createNotification method
+- (frontend) add new test
+- (backend) fix snyk error on map.controller test
+- remove datalayer_scope at datalayers
+- (frontend) update test for build
+- (frontend) delete comments pvradiogroup
+- (frontend) change style buttons layers
+- add plotsCount to data layer schema and response
+- (backend) add mock maplibre
+- (backend) update mapexportservice test
+- remove context-broker example
+- add realtime support
+- (frontend) change export style
+- (frontend) add tests map export
+- add EventEmitter for real time data
+- format property labels in plot forms
+- implement PVMultiSelect componente & add some translations
+- add new_notification trigger
+- add notifications endpoint
+- (backend) add unit tests export map as image
+- add a Scorpio NGSI-LD Context Broker
+- plots (bar, pie, histogram chart) implementation
+- add DataLayerDataType.PLOT
+- refactor handleGeoDataProcessing
+- remove nodemailer dependency in backend
+- remove grpc dependencies
+- remove SCENARIO from DataLayerType
+- (frontend) add export component
+- (backend) api call for generate image of map for export
+- implement custom PVDialog using MUI theme
+- enhance PVButton with modifiers and improve getComponentStyles for pseudo-selectors
+- implement PVDataGrid using MUI theme & refactor unit tests
+- implement PVDataGrid using MUI theme & refactor unit tests
+- remove nodemailer dependency on backend
+- use SSE for map layers fetching
+- (frontend) add building layer
+- use SSE for map style fetching
+- replace Button componentes with PVButton in all components
+- add CORS headers to getDataLayerData response
+- add PVButton component with theming and styles
+- add a variable test string at jwt.utils.test
+- implement MUI Theme general part
+- use locale from access token
+- add subscribeToSse to IApiService
+- handleScheduledSSE
+- (frontend) add 3D view
+- implement custom theme with palette, typography, and basic component styles
+- add updateLayer endpoint
+- enhance PlotPreview component to support multiple plot types and add tests for rendering
+- add tests for getBarDiagramData to handle empty arrays and invalid values
+- refactor PlotPreview and utility functions to support pie chart data generation
+- implement PlotPreview component and utility for bar diagram data generation
+- add DataLayerId context and integrate plot management with new dependencies and form updates
+- enhance plots management with new routes and form structure
+- add plot management translations
+- plots structure
+
+## PR Merge
+- Update tests for P&V (Work In Progress)- Fix Plots Bugs in edit mode- merge ISSUE-OCT31 to main- fix(backend): Fix DataSource headers sent to data providers #19016- Updated qualityCheckSBOM.yml- Updated qualityCheckSBOM.yml- SeparateSBOM Pipeline- merge issue-oct30 to main- Add token refresh time based on the expiration date- Plots implementation- Merge VIZ03 to main- merge EXP01 to main- add LAY04 features- TOOLS_LIST_API variable added- Add scripts to execute performance tests- Add test for interactive item in map- PVDialog && fix some style issues- MUI theme general part && custom buttons && datagrid implementation- Solve use language selected on login form- fix(backend): clear old pv-int cookie for logout until all users are migrated- Enable multilingual user interface- TOOL1 - changes related to docker images and keycloak- delete pipeline create automatily- Creates new repositorys- new change- create repository- Add Id value- Separate QA and SBOM- Set up CI with Azure Pipelines- Update CHANGELOG.md with recent feature enhancements, refactoring, and fixes- generate SBOM
+
+## refactor
+- rename variables to reduce sonarqube duplications
+- (backend) filter legend with visibility
+- (frontend) change forof to foreach
+- (frontend) delete comments eslint rules
+- (frontend) fix snyk error
+- (frontend) fix error snyk and add error message
+- code smell correction
+- correction code smell
+- update plot configuration and enhance plot forms with new redering logic
+- (frontend) change mapsExportConst to utils
+- refactor plots creation
+- (backend) update svg image
+- (backend) add schema and permission
+- refactor JSX in PlotsForm
+- (backend) add svg format
+- (backend) add layers on generate map export
+- (backend) update dockerfile for maplibre
+- refactor components to implement PVDialog
+- (frontend) add uni measurement for buildings
+- adjustments in PVDataGrid
+- refactor PVButton component to add aria label
+- remove disabled prop from PVButton and control state via modifiers
+- refactor PVButton, replace Button using PVButton and update unit tests
+- refactor PVButton
+- update styles and remove use of variables scss
+
+## fix
+- plots breadcrumb navigation errors
+- fix plots, load correct data in edit mode
+- fix plots, load correct data in edit mode
+- (frontend) fix error message export
+- (frontend) fix 3D error
+- Fix DataSource headers sent to data providers #19016
+- (frontend) disable export when we are creating map
+- fix CWE-547 HardcodedNonCryptoSecret at tests
+- add notifications schema
+- change refresh token process
+- fix sonarqube duplications
+- (backend) add font dependency to docker
+- fix duplicate code errors unifying PVSelect and PVMultipleSelect in one file
+- fix merge error
+- fix sonarqube issues
+- reduce duplicated code
+- fix sonarq warnings
+- add eslint-disable comment for forEach sonarq rule
+- update TypeScript target and library to ES2022
+- fix sonarq issues
+- fix more sonarq issues
+- fix some new sonarq issues
+- fix sonarq bug Do not add `then` to an object
+- fix sonarq issue Prefer `String#replaceAll()` over `String#replace()`
+- fix some SonarQ issues
+- prefer top-level await over an async IIFE
+- generate a safe  pseudorandom number
+- Fix snyk issue on unit test
+- fix type of plot configuration to accept all types
+- fix Toolbar styles
+- (backend) change extension on imports on mapExport
+- fix PVDialog test
+- Fix selected css in MapButtons
+- delete comment in mui.d.ts
+- remove temporary clearing old pv-int cookie
+- try to clear old pv-int i18next cookie
+- add priority option to cookie settings in auth
+- remove cookie from i18n detection options caches
+- clear old pv-int cookie for logout until all users are migrated
+- manage scheduled data layers
+- disable i18n translations cache
+- show translated no options message at PVSelect
+
+## file_changes
+- Renamed SBOM.yml to qualityCheckSBOM.yml- Added SBOM.yml- Deleted SBOM.yml
+
+
 # Changelog from D03.04.Sep to D03.04.Oct
  
 ## feat
@@ -964,6 +1116,7 @@
 - :busts_in_silhouette: Add CONTRIBUTORS #11915
 - :page_facing_up: Add LICENSE #10432
 - Add .gitignore
+
 
 
 

@@ -1,3 +1,9 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+* Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+* Authors:
+*   Luis Aviles
+*/
 import '@mui/material/Button';
 import '@mui/material/styles';
 import '@mui/material/Typography';

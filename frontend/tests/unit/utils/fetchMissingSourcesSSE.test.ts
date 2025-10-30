@@ -1,3 +1,9 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+* Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+* Authors:
+*   Fernando Navarro Páez
+*/
 import fetchMissingSourcesSSE from '../../../src/utils/fetchMissingSourcesSSE';
 import { IApiService, CustomError } from '../../../src/services/api';
 

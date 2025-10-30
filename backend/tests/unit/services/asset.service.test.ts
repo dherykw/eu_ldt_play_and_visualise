@@ -1,3 +1,10 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+* Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+* Authors:
+*   Luis Aviles
+*   Diego Urseira
+*/
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Asset } from '../../../src/models/asset.model';
 import { AssetChange } from '../../../src/models/assetChange.model';

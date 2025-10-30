@@ -54,7 +54,7 @@ Feature: [P&V-PLO03] Delete a plot (ID: 12709)
     Then "The plot has been deleted" message is not displayed
 
 
-  @TC12710 @only
+  @TC12710
   Scenario: P&V-DAT03-FTC01 - The system successfully deleted the plot
     And I filter data with "AT_Test_plots_delete"
     And I open more "AT_Test_plots_delete" in table

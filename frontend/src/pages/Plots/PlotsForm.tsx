@@ -149,7 +149,8 @@ function PlotsForm({
   const columns = properties.map((property) => ({
     field: property,
     headerName: formatString(property),
-    width: 150,
+    minWidth: 170,
+    flex: 1,
     sortable: true,
     disableColumnMenu: true,
   }));

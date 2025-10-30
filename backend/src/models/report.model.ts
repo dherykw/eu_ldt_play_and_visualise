@@ -6,15 +6,22 @@ const { DataTypes } = SequelizePkg;
 interface ReportAttributes {
   id: string;
   name: string;
+  description: string;
   map_id: string;
-  content: string;
   owner_id: string;
-  configuration: string;
+  recurrence: string;
+  template: string;
+  content: object;
+  configuration: object;
   createdAt?: Date;
   updatedAt?: Date;
 }
 
-interface ReportCreationAttributes extends Optional<ReportAttributes, 'id'> {}
+interface ReportCreationAttributes
+  extends Optional<
+    ReportAttributes,
+    'id' | 'content' | 'configuration' | 'createdAt' | 'updatedAt'
+  > {}
 
 export class Report extends BaseModel<
   ReportAttributes,
@@ -32,21 +39,35 @@ export class Report extends BaseModel<
           type: DataTypes.STRING,
           allowNull: false,
         },
-        map_id: {
-          type: DataTypes.UUID,
+        description: {
+          type: DataTypes.STRING,
           allowNull: false,
         },
-        content: {
-          type: DataTypes.JSONB,
+        map_id: {
+          type: DataTypes.UUID,
           allowNull: false,
         },
         owner_id: {
           type: DataTypes.UUID,
           allowNull: false,
         },
+        recurrence: {
+          type: DataTypes.STRING,
+          allowNull: false,
+        },
+        template: {
+          type: DataTypes.TEXT,
+          allowNull: false,
+        },
+        content: {
+          type: DataTypes.JSONB,
+          allowNull: false,
+          defaultValue: {},
+        },
         configuration: {
           type: DataTypes.JSONB,
           allowNull: false,
+          defaultValue: {},
         },
         createdAt: {
           type: DataTypes.DATE,
@@ -63,15 +84,18 @@ export class Report extends BaseModel<
         sequelize,
         tableName: 'report',
         timestamps: false,
+        indexes: [
+          {
+            unique: true,
+            fields: ['name', 'map_id'],
+          },
+        ],
       }
     );
   }
 
   static associate(models: any) {
-    Report.belongsTo(models.Map, {
-      foreignKey: 'map_id',
-      as: 'map',
-    });
+    Report.belongsTo(models.Map, { foreignKey: 'map_id', as: 'map' });
     Report.belongsTo(models.UserMunicipality, {
       foreignKey: 'owner_id',
       targetKey: 'user_id',

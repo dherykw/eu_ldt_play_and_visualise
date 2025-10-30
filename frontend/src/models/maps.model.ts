@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: EUPL-1.2
 /*
-* Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
-* Authors:
-*   Diego Urseira
-*   Fernando Navarro Páez
-*   Luis Aviles
-*/
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Diego Urseira
+ *   Fernando Navarro Páez
+ *   Luis Aviles
+ */
 export interface Configuration {
   [key: string]: string;
 }
@@ -39,8 +39,10 @@ export interface LayerConfiguration extends LayerPlotsCommon {
   unit: string;
 }
 
-export interface PlotConfiguration extends LayerPlotsCommon {
-  type: PlotType;
+export interface PlotConfiguration {
+  name: string;
+  key: string;
+  visibility: boolean;
 }
 
 export interface MapLayer {
@@ -84,5 +86,8 @@ export interface LayerFormData {
 
 export interface PlotFormData {
   id: string;
+  dataLayerId: string; // Para el primer select (DataLayer)
+  plotId: string; // Para el segundo select (Plot específico)
+  name: string;
   configuration: PlotConfiguration;
 }

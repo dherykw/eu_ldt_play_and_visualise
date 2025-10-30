@@ -11,6 +11,7 @@ import { FormComponentRenderProps } from '../../../components/Forms/FormManager'
 import PVConfirmDelete from '../../../components/Forms/PVConfirmDelete';
 import { getIdFromObjectOrString } from '../../../components/Forms/utils/formUtils';
 import { LayerConfig, MapError, MapStyleInfo } from '../../../components/Maps/maps.interfaces';
+import PVDialog, { ButtonConfig } from '../../../components/PVDialog/PVDialog';
 import { MAP_MODES } from '../../../config/config.const';
 import { APP_ROUTES } from '../../../config/routes.const';
 import { ApiServiceContext } from '../../../context/ApiServiceContext';
@@ -22,11 +23,14 @@ import {
   MapPlot,
   MapsFormData,
   MapsModel,
+  PlotFormData,
 } from '../../../models/maps.model';
 import { GeographicalBoundary, MunicipalitiesModel } from '../../../models/municipalities.model';
+import { PlotsModel } from '../../../models/plots.model';
 import { CustomError, IApiService } from '../../../services/api/IApiService';
 import { sortByBeforeKey, withBeforeKeysFromOrder } from '../../../utils/layerOrder';
 import { combineBoundaries } from '../../../utils/mapBoundaries';
+import { applyResolutionMultiplier, calculateBaseDimensions } from '../../../utils/mapExportUtils';
 import {
   deleteMapLayer,
   editMapLayer,
@@ -37,7 +41,10 @@ import {
   validateLayerKey,
   validateLayerName,
 } from '../../../utils/mapLayerUtils';
+import { handleActualPlotSubmit } from '../../../utils/mapPlotsUtils';
 import { handleReorderLayers } from '../../../utils/mapUtils';
+import MapsExport from '../MapsExport/MapsExport';
+import { MapsExportFormData } from '../MapsExport/MapsExportMapAsImage';
 import MapsFormLayer from './layers/MapsFormLayer';
 import MapsFormGeneral from './MapsFormGeneral';
 import MapsFormLayout from './MapsFormLayout/MapsFormLayout';
@@ -45,10 +52,6 @@ import MapsFormPlot from './MapsFormPlot';
 import MapsFormToolbar from './MapsFormToolbar';
 import type { MapsFormVisualizationProps } from './MapsFormVisualization';
 import MapsFormVisualization from './MapsFormVisualization';
-import { MapsExportFormData } from '../MapsExport/MapsExportMapAsImage';
-import MapsExport from '../MapsExport/MapsExport';
-import PVDialog, { ButtonConfig } from '../../../components/PVDialog/PVDialog';
-import { applyResolutionMultiplier, calculateBaseDimensions } from '../../../utils/mapExportUtils';
 
 interface MapsFormProps {
   readonly initialData?: Partial<MapsFormData>;
@@ -150,9 +153,30 @@ function MapsForm({
     },
   });
 
+  const {
+    control: plotControl,
+    handleSubmit: handlePlotSubmit,
+    reset: resetPlotForm,
+  } = useForm<PlotFormData>({
+    mode: 'onBlur',
+    defaultValues: {
+      id: '',
+      // name: '',
+      // associationType: '',
+      // plotType: '',
+      configuration: {},
+    },
+  });
+
   const { fields: layerFields, update: updateLayer } = useFieldArray({
     control,
     name: 'layers',
+    keyName: 'rhfId',
+  });
+
+  const { fields: plotFields } = useFieldArray({
+    control,
+    name: 'plots',
     keyName: 'rhfId',
   });
 
@@ -350,7 +374,42 @@ function MapsForm({
     />
   ) : null;
 
-  const plotForm = showPlotForm ? <MapsFormPlot onCancel={() => setShowPlotForm(false)} /> : null;
+  const plotForm = showPlotForm ? (
+    <MapsFormPlot
+      onCancel={() => {
+        resetPlotForm();
+        setShowPlotForm(false);
+      }}
+      control={plotControl}
+      onSubmit={handlePlotSubmit(async (plotData) => {
+        console.log('Plot data submitted:', plotData);
+
+        let selectedPlot: PlotsModel | null = null;
+
+        try {
+          selectedPlot = await apiService.request(
+            `dataLayers/${plotData.dataLayerId}/plots/${plotData.plotId}`,
+            'GET',
+          );
+
+          console.log('Full Plot:', selectedPlot);
+
+          await handleActualPlotSubmit(plotData, {
+            getValues,
+            setValue,
+            resetPlotForm,
+            setShowPlotForm,
+            selectedPlot,
+          });
+
+          const currentPlots = getValues('plots');
+          console.log('📊 Actuals Plots after ADD:', currentPlots);
+        } catch (error) {
+          console.error('Error getting plot:', error);
+        }
+      })}
+    />
+  ) : null;
 
   const actualIsSubmitting: boolean = isSubmitting || isLoading;
   const mainFields: Array<keyof MapsFormData> = ['name', 'description', 'map_image', 'style_url'];
@@ -396,7 +455,7 @@ function MapsForm({
       const updatedFormData = {
         ...formData,
         layers: (getValues('layers') ?? []).map(({ rhfId, ...rest }) => rest as MapLayer),
-        plots: [],
+        plots: (getValues('plots') ?? []).map(({ ...rest }) => rest as MapPlot),
         municipalities: getValues('municipalities'),
       };
 
@@ -482,7 +541,7 @@ function MapsForm({
       layerForm={layerForm}
       plotForm={plotForm}
       layers={layerFields}
-      plots={[]}
+      plots={plotFields}
       mapErrors={mapErrorsFromController}
       mapStyleError={mapStyleError}
       onEditLayer={handleEditLayer}

@@ -1543,6 +1543,7 @@ describe('getDataLayerData', () => {
       Connection: 'keep-alive',
       'Access-Control-Allow-Origin': FAKE_FRONTEND_URL,
       'Access-Control-Allow-Credentials': 'true',
+      'X-Accel-Buffering': 'no',
     });
     expect(dataLayerDataStreamService.streamDataLayerData).toHaveBeenCalledWith(
       dataLayerId,
@@ -1640,6 +1641,7 @@ describe('getDataLayerData', () => {
       Connection: 'keep-alive',
       'Access-Control-Allow-Origin': FAKE_FRONTEND_URL,
       'Access-Control-Allow-Credentials': 'true',
+      'X-Accel-Buffering': 'no',
     });
     expect(dataLayerDataStreamService.streamDataLayerData).toHaveBeenCalledWith(
       dataLayerId,

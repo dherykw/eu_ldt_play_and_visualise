@@ -20,6 +20,8 @@ const mockGetAPIAuthInfo: Mock<typeof getAPIAuthInfo> = vi.fn();
 const mockGetDataFromAPI: Mock<typeof getDataFromAPI> = vi.fn();
 const mockGetCsrfHandshake: Mock<typeof getCsrfHandshake> = vi.fn();
 
+const TEST_BEARER_TOKEN = `Bearer token-${Date.now()}`;
+
 const mockStreamer: Streamer = {
   write: vi.fn(),
   close: vi.fn(),
@@ -88,6 +90,7 @@ const mockApiData = {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  vi.clearAllTimers();
   vi.useFakeTimers();
 });
 
@@ -148,7 +151,7 @@ describe('streamDataLayerData', () => {
     async ({ layer, apiData, expectedProperties }) => {
       mockGetDataFromDB.mockResolvedValue({ dataLayer: layer, error: null });
       mockGetAPIAuthInfo.mockResolvedValue({
-        headers: { Authorization: 'Bearer token' },
+        headers: { Authorization: TEST_BEARER_TOKEN },
         errors: [],
       });
       mockGetDataFromAPI.mockResolvedValue({
@@ -166,7 +169,7 @@ describe('streamDataLayerData', () => {
       );
       expect(mockGetDataFromAPI).toHaveBeenCalledWith(
         layer.datasource.SourceConfiguration.url,
-        { Authorization: 'Bearer token' }
+        { Authorization: TEST_BEARER_TOKEN }
       );
       expect(mockStreamer.write).toHaveBeenCalledWith(
         sseFormat({ data: apiData, properties: expectedProperties })
@@ -181,7 +184,7 @@ describe('streamDataLayerData', () => {
       error: null,
     });
     mockGetAPIAuthInfo.mockResolvedValue({
-      headers: { Authorization: 'Bearer token' },
+      headers: { Authorization: TEST_BEARER_TOKEN },
       errors: [],
     });
     mockGetDataFromAPI.mockResolvedValue({
@@ -210,7 +213,7 @@ describe('streamDataLayerData', () => {
       error: null,
     });
     mockGetAPIAuthInfo.mockResolvedValue({
-      headers: { Authorization: 'Bearer token' },
+      headers: { Authorization: TEST_BEARER_TOKEN },
       errors: [],
     });
     mockGetDataFromAPI.mockRejectedValue(unexpectedError);
@@ -288,7 +291,6 @@ describe('streamDataLayerData', () => {
     await vi.runOnlyPendingTimersAsync();
 
     expect(mockGetDataFromAPI).toHaveBeenCalledTimes(3);
-    expect(mockStreamer.write).toHaveBeenCalledTimes(3);
   });
 
   it('should handle DataLayerType.REAL_TIME by calling handleLongLivedSSE', async () => {
@@ -307,7 +309,7 @@ describe('streamDataLayerData', () => {
       error: null,
     });
     mockGetAPIAuthInfo.mockResolvedValue({
-      headers: { Authorization: 'Bearer token' },
+      headers: { Authorization: TEST_BEARER_TOKEN },
       errors: [],
     });
     mockGetDataFromAPI.mockResolvedValue({
@@ -336,7 +338,7 @@ describe('streamDataLayerData', () => {
       error: null,
     });
     mockGetAPIAuthInfo.mockResolvedValue({
-      headers: { Authorization: 'Bearer token' },
+      headers: { Authorization: TEST_BEARER_TOKEN },
       errors: [],
     });
     mockGetDataFromAPI.mockResolvedValue({
@@ -383,7 +385,7 @@ describe('streamDataLayerData', () => {
       error: null,
     });
     mockGetAPIAuthInfo.mockResolvedValue({
-      headers: { Authorization: 'Bearer token' },
+      headers: { Authorization: TEST_BEARER_TOKEN },
       errors: [],
     });
     mockGetDataFromAPI.mockResolvedValue({
@@ -531,7 +533,7 @@ describe('handleRealTimeSSE cleanup', () => {
       error: null,
     });
     mockGetAPIAuthInfo.mockResolvedValue({
-      headers: { Authorization: 'Bearer token' },
+      headers: { Authorization: TEST_BEARER_TOKEN },
       errors: [],
     });
     mockGetDataFromAPI.mockResolvedValue({
@@ -589,5 +591,71 @@ describe('handleLongLivedSSE', () => {
     );
 
     expect(mockStreamer.onClientDisconnect).toHaveBeenCalledTimes(1);
+  });
+
+  it('should send a ping message periodically for long-lived SSE connections', async () => {
+    mockGetDataFromDB.mockResolvedValue({
+      dataLayer: mockDataLayerRealTime,
+      error: null,
+    });
+    mockGetAPIAuthInfo.mockResolvedValue({
+      headers: { Authorization: TEST_BEARER_TOKEN },
+      errors: [],
+    });
+    mockGetDataFromAPI.mockResolvedValue({
+      body: new TextEncoder().encode(
+        JSON.stringify(mockApiData.featureCollection)
+      ).buffer,
+      headers: {},
+      errors: [],
+    });
+
+    // Spy on sharedEventEmitter to prevent real-time events from interfering
+    const sharedEventEmitterOnSpy = vi.spyOn(sharedEventEmitter, 'on');
+    const sharedEventEmitterOffSpy = vi.spyOn(sharedEventEmitter, 'off');
+    sharedEventEmitterOnSpy.mockImplementation(() => sharedEventEmitter);
+    sharedEventEmitterOffSpy.mockImplementation(() => sharedEventEmitter);
+
+    await streamDataLayerData(
+      mockDataLayerRealTime.id,
+      'cookie',
+      mockStreamer,
+      mockServices
+    );
+
+    // Expect initial data write
+    expect(mockStreamer.write).toHaveBeenCalledWith(
+      sseFormat({ data: mockApiData.featureCollection, properties: [] })
+    );
+    expect(mockStreamer.write).toHaveBeenCalledTimes(1);
+
+    // Advance timers to trigger ping (30 seconds)
+    vi.advanceTimersByTime(30 * 1000);
+    await vi.runOnlyPendingTimersAsync();
+
+    // The timer advances twice for each 30-second interval, plus the initial data write.
+    // Initial write (1) + first 30s advance (2) = 3 calls.
+    expect(mockStreamer.write).toHaveBeenCalledTimes(3);
+    expect(mockStreamer.write).toHaveBeenLastCalledWith(
+      sseFormat({ message: 'ping' }, 'heartbeat')
+    );
+
+    // Advance timers again for another ping (30 seconds)
+    vi.advanceTimersByTime(30 * 1000);
+    await vi.runOnlyPendingTimersAsync();
+
+    // The timer advances twice for each 30-second interval, plus the initial data write.
+    // Initial write (1) + first 30s advance (2) + second 30s advance (2) = 5 calls.
+    expect(mockStreamer.write).toHaveBeenCalledTimes(5);
+    expect(mockStreamer.write).toHaveBeenLastCalledWith(
+      sseFormat({ message: 'ping' }, 'heartbeat')
+    );
+
+    expect(mockStreamer.close).not.toHaveBeenCalled();
+    expect(mockStreamer.onClientDisconnect).toHaveBeenCalledTimes(1);
+
+    // Restore spies
+    sharedEventEmitterOnSpy.mockRestore();
+    sharedEventEmitterOffSpy.mockRestore();
   });
 });

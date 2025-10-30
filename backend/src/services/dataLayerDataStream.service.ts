@@ -233,9 +233,17 @@ async function handleLongLivedSSE(
   };
   const dataLayerType = dataLayer.type;
 
+  let pingIntervalId: number;
+
   streamer.onClientDisconnect(() => {
+    clearInterval(pingIntervalId);
     streamer.executeCleanup();
   });
+
+  // Send a ping every 30 seconds to keep the connection alive
+  pingIntervalId = setInterval(() => {
+    streamer.write(sseFormat({ message: 'ping' }, 'heartbeat'));
+  }, 30000) as unknown as number;
 
   switch (dataLayerType) {
     case DataLayerType.SCHEDULED:

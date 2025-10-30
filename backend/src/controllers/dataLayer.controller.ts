@@ -301,6 +301,7 @@ export const getDataLayerData = async (
         Connection: 'keep-alive',
         'Access-Control-Allow-Origin': process.env.FRONTEND_URL!,
         'Access-Control-Allow-Credentials': 'true',
+        'X-Accel-Buffering': 'no',
       });
 
       streamer = {

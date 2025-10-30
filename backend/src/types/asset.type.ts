@@ -17,6 +17,7 @@ export enum AssetsType {
   DATALAYER = 'DataLayer',
   PLOT = 'Plot',
   MAP = 'Map',
+  REPORT = 'Report',
 }
 
 export type RelationConfig = {

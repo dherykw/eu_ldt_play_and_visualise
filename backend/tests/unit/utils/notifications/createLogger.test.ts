@@ -14,11 +14,10 @@ describe('createLogger', () => {
 
     logger.info('Server listening at http://127.0.0.1:3000');
 
-    const expectedTime = date.toLocaleTimeString('nl-BE', {
+    const expectedTime = date.toLocaleTimeString(undefined, {
       hour: '2-digit',
       minute: '2-digit',
       second: '2-digit',
-      hour12: false,
       timeZone: 'UTC',
     });
 

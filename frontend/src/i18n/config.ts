@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: EUPL-1.2
 /*
-* Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
-* Authors:
-*   Fernando Navarro Páez
-*   Luis Aviles
-*   Elena Mengual Mesa
-*/
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Fernando Navarro Páez
+ *   Luis Aviles
+ *   Elena Mengual Mesa
+ */
 import { InitOptions } from 'i18next';
 import { DETECTION_OPTIONS, LANGUAGE_FALLBACKS, SUPPORTED_LANGUAGES } from './constants';
 

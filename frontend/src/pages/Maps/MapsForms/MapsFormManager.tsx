@@ -1,3 +1,11 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Diego Urseira
+ *   Fernando Navarro Páez
+ *   Luis Aviles
+ */
 import { ReactElement } from 'react';
 import { Control, FieldValues } from 'react-hook-form';
 import { BaseMapFormProps, MapError } from '../../../components/Maps/maps.interfaces';

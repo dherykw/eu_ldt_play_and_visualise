@@ -5,10 +5,13 @@ export interface ILogger {
 
 const getFormattedUTCTime = (): string => {
   const now = new Date();
-  const hours = now.getUTCHours().toString().padStart(2, '0');
-  const minutes = now.getUTCMinutes().toString().padStart(2, '0');
-  const seconds = now.getUTCSeconds().toString().padStart(2, '0');
-  return `${hours}:${minutes}:${seconds}`;
+  return now.toLocaleTimeString('nl-BE', {
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hour12: false,
+    timeZone: 'UTC',
+  });
 };
 
 export const createLogger = (consoleInstance: Console = console): ILogger => ({

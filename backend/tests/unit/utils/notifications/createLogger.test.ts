@@ -14,7 +14,13 @@ describe('createLogger', () => {
 
     logger.info('Server listening at http://127.0.0.1:3000');
 
-    const expectedTime = '21:25:32';
+    const expectedTime = date.toLocaleTimeString('nl-BE', {
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hour12: false,
+      timeZone: 'UTC',
+    });
 
     expect(consoleInstance.log).toHaveBeenCalledWith(
       `[${expectedTime}] INFO: Server listening at http://127.0.0.1:3000`

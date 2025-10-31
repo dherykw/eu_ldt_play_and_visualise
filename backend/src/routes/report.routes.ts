@@ -3,52 +3,21 @@ import {
   createReport,
   getReports,
   getReportById,
+  getReportByName,
+  listReports,
 } from '@controllers/report.controller.js';
 import {
   createReportSchema,
   getReportsSchema,
   getReportByIdSchema,
+  getReportByNameSchema,
+  listReportsSchema,
 } from '@schemas/report.schema.js';
+import { ReportBody } from '../types/report.types.js';
 import { Roles } from '../types/roles.enum.js';
+import { FilterRoute } from '../types/filter.type.js';
 
 export async function reportRoutes(server: FastifyInstance) {
-  server.post<{
-    Params: { mapId: string };
-    Body: {
-      name: string;
-      description: string;
-      owner: string;
-      recurrence: string;
-      template: string;
-      content?: object;
-      configuration?: object;
-    };
-  }>(
-    '/maps/:mapId/reports',
-    {
-      preHandler: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
-      schema: createReportSchema,
-    },
-    createReport
-  );
-
-  server.get<{
-    Params: { mapId: string };
-    Querystring: {
-      page?: number;
-      limit?: number;
-      sortBy?: string;
-      sortOrder?: 'ASC' | 'DESC';
-    };
-  }>(
-    '/maps/:mapId/reports',
-    {
-      preHandler: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
-      schema: getReportsSchema,
-    },
-    getReports
-  );
-
   server.get<{
     Params: { mapId: string; reportId: string };
   }>(
@@ -58,5 +27,48 @@ export async function reportRoutes(server: FastifyInstance) {
       schema: getReportByIdSchema,
     },
     getReportById
+  );
+
+  server.get<{
+    Params: { mapId: string; name: string };
+  }>(
+    '/maps/:mapId/reports/name/:name',
+    {
+      preHandler: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
+      schema: getReportByNameSchema,
+    },
+    getReportByName
+  );
+
+  server.get<FilterRoute>(
+    '/reports',
+    {
+      preHandler: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
+      schema: listReportsSchema,
+    },
+    listReports
+  );
+
+  server.get<{
+    Params: { mapId: string };
+  }>(
+    '/maps/:mapId/reports',
+    {
+      preHandler: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
+      schema: getReportsSchema,
+    },
+    getReports
+  );
+
+  server.post<{
+    Params: { mapId: string };
+    Body: ReportBody;
+  }>(
+    '/maps/:mapId/reports',
+    {
+      preHandler: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
+      schema: createReportSchema,
+    },
+    createReport
   );
 }

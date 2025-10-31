@@ -1,7 +1,6 @@
 import { DataLayerDataType, DataLayerType } from '../types/dataLayer.types.js';
 import {
   getDataFromDB,
-  getAPIAuthInfo,
   getDataFromAPI,
   fetchDataLayerData,
   IGetDataFromDB,
@@ -9,9 +8,10 @@ import {
   IGetDataFromAPI,
   ICsrfHandshake,
   DataLayerWithAssociations,
-  getCsrfHandshake,
 } from './dataLayerData.service.js';
 import { sharedEventEmitter } from '../utils/notifications/sharedEventEmitter.js';
+import { getAPIAuthInfo } from '../utils/dataLayerData/getAPIAuthInfo.js';
+import { getCsrfHandshake } from '../utils/dataLayerData/getCsrfHandshake.js';
 
 export interface Streamer {
   write: (formattedData: string) => void;

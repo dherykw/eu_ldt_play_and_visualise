@@ -3,45 +3,23 @@ import {
   getDataFromDB,
   GetDataFromDBResult,
   getUrlDataSetup,
-  getAPIAuthInfo,
   getDataFromAPI,
   GetDataFromAPIResult,
-  getCsrfHandshake,
 } from '../../../src/services/dataLayerData.service';
 import { DataLayer } from '../../../src/models/dataLayer.model';
 import { DataSource } from '../../../src/models/dataSource.model';
 import { SourceConfiguration } from '../../../src/models/sourceConfiguration.model';
 import { SecurityConfiguration } from '../../../src/models/securityConfiguration.model';
-import { SecurityType } from '../../../src/types/dataSource.types';
-import { BaseAuthProvider } from '../../../src/providers/auth-base.provider';
 
 const MOCK_BEARER_TOKEN = 'Bearer token123';
 
 const mockFetch = vi.fn();
 vi.stubGlobal('fetch', mockFetch);
 
-vi.mock('../../../src/providers/auth-base.provider', () => ({
-  BaseAuthProvider: {
-    getClientCredentialsToken: vi.fn(),
-  },
-}));
-
 vi.mock('../../../src/models/dataLayer.model', () => ({
   DataLayer: {
     findByPk: vi.fn(),
   },
-}));
-
-vi.mock('../../../src/models/dataSource.model', () => ({
-  DataSource: {},
-}));
-
-vi.mock('../../../src/models/sourceConfiguration.model', () => ({
-  SourceConfiguration: {},
-}));
-
-vi.mock('../../../src/models/securityConfiguration.model', () => ({
-  SecurityConfiguration: {},
 }));
 
 describe('getDataFromDB', () => {
@@ -58,7 +36,7 @@ describe('getDataFromDB', () => {
       },
       SecurityConfiguration: {
         type: 'OTHER',
-        headers: [{ 'x-api-key': '123' }],
+        headers: [{ key: 'x-api-key', value: '123' }],
       },
     },
   };
@@ -178,131 +156,6 @@ describe('getUrlDataSetup', () => {
     expect(result.headers).toEqual({
       'x-static-header': 'static-value',
     });
-  });
-});
-
-describe('getAPIAuthInfo', () => {
-  const mockSecurityConfigOther = {
-    security_type_id: SecurityType.OTHER,
-    headers: { 'x-api-key': 'test-key' },
-  };
-
-  const mockSecurityConfigEuLdt = {
-    security_type_id: SecurityType.EU_LDT_IDENTITY_MANAGEMENT,
-    auth_server: 'http://eu-ldt-auth.com',
-    client_id: 'eu-ldt-client',
-    client_secret: 'eu-ldt-secret',
-  };
-
-  const mockSecurityConfigExternalOauth2 = {
-    security_type_id: SecurityType.EXTERNAL_OAUTH2,
-    auth_server: 'http://external-oauth.com',
-    client_id: 'external-client',
-    client_secret: 'external-secret',
-  };
-
-  beforeEach(() => {
-    vi.clearAllMocks();
-    process.env.OAUTH2_BASE_URL = 'http://eu-ldt-auth.com';
-    process.env.OAUTH2_CLIENT_ID = 'eu-ldt-client';
-    process.env.OAUTH2_CLIENT_SECRET = 'eu-ldt-secret';
-  });
-
-  it('should return provided headers for SecurityType.OTHER', async () => {
-    const result = await getAPIAuthInfo(mockSecurityConfigOther, '');
-    expect(result.headers).toEqual({ 'x-api-key': 'test-key' });
-    expect(result.errors).toEqual([]);
-  });
-
-  it('should return empty headers and no errors for SecurityType.OTHER if no headers are provided', async () => {
-    const configWithoutHeaders = { security_type_id: SecurityType.OTHER };
-    const result = await getAPIAuthInfo(configWithoutHeaders, '');
-    expect(result.headers).toEqual({});
-    expect(result.errors).toEqual([]);
-  });
-
-  it('should set Cookie header and Bearer for SecurityType.EU_LDT_IDENTITY_MANAGEMENT', async () => {
-    const now = Date.now();
-    const mockAccessToken = `access_token-${now}`;
-    const mockCookie = `id_token=id_token-${now}; access_token=${mockAccessToken}; refresh_token=refresh_token-${now}`;
-    const result = await getAPIAuthInfo(mockSecurityConfigEuLdt, mockCookie);
-
-    expect(result.headers).toEqual({
-      Cookie: `access_token=${mockAccessToken}`,
-      Authorization: `Bearer ${mockAccessToken}`,
-    });
-    expect(result.errors).toEqual([]);
-  });
-
-  it('should not set Cookie header and Bearer for SecurityType.EU_LDT_IDENTITY_MANAGEMENT when missing access_token', async () => {
-    const now = Date.now();
-    const mockCookie = `id_token=id_token-${now};`;
-    const result = await getAPIAuthInfo(mockSecurityConfigEuLdt, mockCookie);
-
-    expect(result.headers).toEqual({});
-    expect(result.errors).toEqual([]);
-  });
-
-  it('should return error for SecurityType.EU_LDT_IDENTITY_MANAGEMENT if cookieHeader is missing', async () => {
-    const result = await getAPIAuthInfo(mockSecurityConfigEuLdt, '');
-    expect(result.headers).toEqual({});
-    expect(result.errors).toContain(
-      'Missing cookieHeader for EU_LDT_IDENTITY_MANAGEMENT authentication.'
-    );
-  });
-
-  it('should obtain token for SecurityType.EXTERNAL_OAUTH2', async () => {
-    (BaseAuthProvider.getClientCredentialsToken as Mock).mockResolvedValue(
-      'external-token'
-    );
-
-    const result = await getAPIAuthInfo(mockSecurityConfigExternalOauth2, '');
-
-    expect(BaseAuthProvider.getClientCredentialsToken).toHaveBeenCalledWith(
-      'http://external-oauth.com',
-      'external-client',
-      'external-secret'
-    );
-    expect(result.headers).toEqual({ Authorization: 'Bearer external-token' });
-    expect(result.errors).toEqual([]);
-  });
-
-  it('should return error for SecurityType.EXTERNAL_OAUTH2 if authServer, clientId, or clientSecret are missing', async () => {
-    const configMissingAuthServer = {
-      security_type_id: SecurityType.EXTERNAL_OAUTH2,
-      client_id: 'external-client',
-      client_secret: 'external-secret',
-    };
-    const result = await getAPIAuthInfo(configMissingAuthServer, '');
-    expect(result.headers).toEqual({});
-    expect(result.errors).toContain(
-      'Missing authServer, clientId, or clientSecret for EXTERNAL_OAUTH2 authentication.'
-    );
-  });
-
-  it('should return error for SecurityType.EXTERNAL_OAUTH2 if token retrieval fails', async () => {
-    const errorMessage = 'External OAuth server error';
-    (BaseAuthProvider.getClientCredentialsToken as Mock).mockRejectedValue(
-      new Error(errorMessage)
-    );
-
-    const result = await getAPIAuthInfo(mockSecurityConfigExternalOauth2, '');
-
-    expect(result.headers).toEqual({});
-    expect(result.errors).toContain(
-      `Failed to obtain token for EXTERNAL_OAUTH2: ${errorMessage}`
-    );
-  });
-
-  it('should return error for unsupported security type', async () => {
-    const unsupportedConfig = {
-      security_type_id: 'UNSUPPORTED_TYPE' as SecurityType,
-    };
-    const result = await getAPIAuthInfo(unsupportedConfig, '');
-    expect(result.headers).toEqual({});
-    expect(result.errors).toContain(
-      'Unsupported security type: UNSUPPORTED_TYPE'
-    );
   });
 });
 
@@ -435,144 +288,4 @@ describe('getDataFromAPI', () => {
       `Request to test.com timed out after ${timeout / 1000} seconds`
     );
   }, 6000);
-});
-
-describe('getCsrfHandshake', () => {
-  const mockUcsUrl =
-    'https://test.com/api/v1/experiment-executions/874e725b-236e-4159-888c-c7b41f68ed53';
-  const expectUcsCsrfUrl = 'https://test.com/api/v1/csrf-token';
-  const mockAccessToken = `mockAccessToken123${Date.now()}`;
-  const mockCookieHeader = `some_cookie=some_value; access_token=${mockAccessToken}; another_cookie=another_value`;
-
-  let mockGetDataFromAPI: Mock;
-
-  beforeEach(() => {
-    vi.clearAllMocks();
-    mockGetDataFromAPI = vi.fn();
-  });
-
-  it('should successfully return a CSRF token when access_token is present and API call succeeds', async () => {
-    const mockCsrfToken = 'mockCsrfToken456';
-    mockGetDataFromAPI.mockResolvedValueOnce({
-      body: new TextEncoder().encode(
-        JSON.stringify({ csrfToken: mockCsrfToken })
-      ).buffer,
-      headers: { 'set-cookie': 'mockUcsCookie123' },
-      errors: [],
-    });
-
-    const { csrfToken, errors } = await getCsrfHandshake(
-      mockUcsUrl,
-      mockGetDataFromAPI,
-      mockCookieHeader
-    );
-
-    expect(mockGetDataFromAPI).toHaveBeenCalledWith(expectUcsCsrfUrl, {
-      Authorization: `Bearer ${mockAccessToken}`,
-    });
-    expect(csrfToken).toBe(mockCsrfToken);
-    expect(errors).toEqual([]);
-  });
-
-  it('should return an error if access_token is missing from cookieHeader', async () => {
-    const cookieWithoutAccessToken = 'other_cookie=value';
-    const { csrfToken, errors } = await getCsrfHandshake(
-      mockUcsUrl,
-      mockGetDataFromAPI,
-      cookieWithoutAccessToken
-    );
-
-    expect(mockGetDataFromAPI).not.toHaveBeenCalled();
-    expect(csrfToken).toBeNull();
-    expect(errors).toContain(
-      'Missing access_token in cookieHeader for CSRF handshake.'
-    );
-  });
-
-  it('should return an error if getDataFromAPIImpl returns errors', async () => {
-    const apiErrors = ['API call failed'];
-    mockGetDataFromAPI.mockResolvedValueOnce({
-      body: null,
-      headers: {},
-      errors: apiErrors,
-    });
-
-    const { csrfToken, errors } = await getCsrfHandshake(
-      mockUcsUrl,
-      mockGetDataFromAPI,
-      mockCookieHeader
-    );
-
-    expect(mockGetDataFromAPI).toHaveBeenCalledWith(expectUcsCsrfUrl, {
-      Authorization: `Bearer ${mockAccessToken}`,
-    });
-    expect(csrfToken).toBeNull();
-    expect(errors).toEqual(apiErrors);
-  });
-
-  it('should return an error if CSRF token is not found in the API response body', async () => {
-    mockGetDataFromAPI.mockResolvedValueOnce({
-      body: new TextEncoder().encode(
-        JSON.stringify({ someOtherField: 'value' })
-      ).buffer,
-      headers: {},
-      errors: [],
-    });
-
-    const { csrfToken, errors } = await getCsrfHandshake(
-      mockUcsUrl,
-      mockGetDataFromAPI,
-      mockCookieHeader
-    );
-
-    expect(mockGetDataFromAPI).toHaveBeenCalledWith(expectUcsCsrfUrl, {
-      Authorization: `Bearer ${mockAccessToken}`,
-    });
-    expect(csrfToken).toBeNull();
-    expect(errors).toContain(
-      'Failed to extract CSRF token from handshake response.'
-    );
-  });
-
-  it('should return an error if the API response body is not valid JSON', async () => {
-    mockGetDataFromAPI.mockResolvedValueOnce({
-      body: new TextEncoder().encode('invalid json').buffer,
-      headers: {},
-      errors: [],
-    });
-
-    const { csrfToken, errors } = await getCsrfHandshake(
-      mockUcsUrl,
-      mockGetDataFromAPI,
-      mockCookieHeader
-    );
-
-    expect(mockGetDataFromAPI).toHaveBeenCalledWith(expectUcsCsrfUrl, {
-      Authorization: `Bearer ${mockAccessToken}`,
-    });
-    expect(csrfToken).toBeNull();
-    expect(errors.length).toBe(1);
-    expect(errors[0]).toContain(
-      'An unexpected error occurred during CSRF handshake: SyntaxError: Unexpected token'
-    );
-  });
-
-  it('should return an error for unexpected exceptions during the handshake process', async () => {
-    const unexpectedError = new Error('Something went wrong');
-    mockGetDataFromAPI.mockRejectedValueOnce(unexpectedError);
-
-    const { csrfToken, errors } = await getCsrfHandshake(
-      mockUcsUrl,
-      mockGetDataFromAPI,
-      mockCookieHeader
-    );
-
-    expect(mockGetDataFromAPI).toHaveBeenCalledWith(expectUcsCsrfUrl, {
-      Authorization: `Bearer ${mockAccessToken}`,
-    });
-    expect(csrfToken).toBeNull();
-    expect(errors).toContain(
-      `An unexpected error occurred during CSRF handshake: ${String(unexpectedError)}`
-    );
-  });
 });

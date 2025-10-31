@@ -10,14 +10,14 @@ import { DataLayerDataType } from '../types/dataLayer.types.js';
 import { getMapByIdService } from './map.service.js';
 import {
   fetchDataLayerData,
-  getAPIAuthInfo,
-  getCsrfHandshake,
   getDataFromAPI,
   getDataFromDB,
 } from './dataLayerData.service.js';
 import { MapLayersPlots } from '../types/map.types.js';
 import { ExportParams } from '../types/export.type.js';
 import { mapLayerConfigToLayerProps, sortLayers } from '../utils/mapsLayers.js';
+import { getAPIAuthInfo } from '../utils/dataLayerData/getAPIAuthInfo.js';
+import { getCsrfHandshake } from '../utils/dataLayerData/getCsrfHandshake.js';
 
 export interface Boundary {
   minLatitude: number;

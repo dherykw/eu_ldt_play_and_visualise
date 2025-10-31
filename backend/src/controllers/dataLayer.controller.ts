@@ -9,8 +9,6 @@ import {
 } from '@services/dataLayer.service.js';
 import {
   fetchDataLayerData,
-  getAPIAuthInfo,
-  getCsrfHandshake,
   getDataFromAPI,
   getDataFromDB,
 } from '@services/dataLayerData.service.js';
@@ -28,6 +26,8 @@ import {
 } from '../types/dataLayer.types.js';
 import { FilterRoute } from '../types/filter.type.js';
 import { sanitizeResponse } from '../utils/sanitizeResponse.js';
+import { getAPIAuthInfo } from '../utils/dataLayerData/getAPIAuthInfo.js';
+import { getCsrfHandshake } from '../utils/dataLayerData/getCsrfHandshake.js';
 
 export const createDataLayer = async (
   req: FastifyRequest<{ Body: DataLayerBody }>,

@@ -147,7 +147,8 @@ export abstract class BaseAuthProvider implements AuthProvider {
   static async getClientCredentialsToken(
     authServer: string,
     clientId: string,
-    clientSecret: string
+    clientSecret: string,
+    headers: object = {}
   ): Promise<string> {
     const body = new URLSearchParams({
       grant_type: 'client_credentials',
@@ -155,11 +156,16 @@ export abstract class BaseAuthProvider implements AuthProvider {
       client_secret: clientSecret,
     });
 
+    const mergedHeaders = {
+      'Content-Type': 'application/x-www-form-urlencoded',
+      ...headers,
+    };
+
     const response = await fetch(
       `${authServer}/protocol/openid-connect/token`,
       {
         method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        headers: mergedHeaders,
         body,
       }
     );

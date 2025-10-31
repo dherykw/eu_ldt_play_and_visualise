@@ -23,9 +23,7 @@ import {
 import {
   fetchDataLayerData,
   getDataFromDB,
-  getAPIAuthInfo,
   getDataFromAPI,
-  getCsrfHandshake,
 } from '../../../src/services/dataLayerData.service';
 import * as dataLayerDataStreamService from '../../../src/services/dataLayerDataStream.service';
 import { sanitizeResponse } from '../../../src/utils/sanitizeResponse';
@@ -36,6 +34,8 @@ import {
   DataLayerType,
 } from '../../../src/types/dataLayer.types';
 import { FAKE_TOKEN } from '../../constants';
+import { getAPIAuthInfo } from '../../../src/utils/dataLayerData/getAPIAuthInfo';
+import { getCsrfHandshake } from '../../../src/utils/dataLayerData/getCsrfHandshake';
 
 const fakeToken = FAKE_TOKEN;
 

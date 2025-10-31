@@ -1,6 +1,12 @@
 import { FastifySchema } from 'fastify';
 import { errorResponseSchema } from './map.schema.js';
 
+export const reportConfigurationSchema = {
+  type: 'object',
+  additionalProperties: true,
+  description: 'Configuration object for the report',
+};
+
 export const reportInstanceSchema = {
   type: 'object',
   properties: {
@@ -13,17 +19,129 @@ export const reportInstanceSchema = {
 export const reportItemSchema = {
   type: 'object',
   properties: {
-    id: { type: 'string', format: 'uuid' },
-    name: { type: 'string' },
-    description: { type: 'string' },
-    owner: { type: 'string', format: 'uuid' },
-    map: { type: 'string', format: 'uuid' },
-    recurrence: { type: 'string', description: 'iCalendar recurrence rule' },
-    template: { type: 'string' },
+    id: { type: 'string', format: 'uuid', description: 'ID of the report' },
+    name: {
+      type: 'string',
+      description: 'Name of the report',
+      maxLength: 100,
+    },
+    description: {
+      type: 'string',
+      description: 'Description of the report',
+    },
+    owner: {
+      type: 'string',
+      format: 'uuid',
+      description: 'Owner ID of the report',
+    },
+    map: {
+      type: 'string',
+      format: 'uuid',
+      description: 'Map ID associated with the report',
+    },
+    recurrence: {
+      type: 'string',
+      description: 'iCalendar recurrence rule',
+    },
+    template: {
+      type: 'string',
+      description: 'Template used for the report',
+    },
     instances: {
       type: 'array',
       items: reportInstanceSchema,
+      description: 'Report instances generated over time',
     },
+  },
+};
+
+export const reportBodySchema = {
+  type: 'object',
+  required: ['name', 'description', 'template', 'owner', 'recurrence'],
+  properties: {
+    name: {
+      type: 'string',
+      maxLength: 100,
+      minLength: 1,
+      description: 'Name of the report',
+    },
+    description: {
+      type: 'string',
+      description: 'Description of the report',
+    },
+    owner: {
+      type: 'string',
+      format: 'uuid',
+      description: 'Owner ID of the report',
+    },
+    recurrence: {
+      type: 'string',
+      description: 'iCalendar recurrence rule',
+    },
+    template: {
+      type: 'string',
+      description: 'Template used for the report',
+    },
+    content: {
+      type: 'object',
+      description: 'Content configuration for the report',
+    },
+    configuration: {
+      ...reportConfigurationSchema,
+      description: 'Additional configuration for the report',
+    },
+  },
+};
+
+export const getReportByNameSchema: FastifySchema = {
+  tags: ['Reports'],
+  summary: 'Get report by name',
+  description:
+    'Returns a specific Report by searching for its name within a map, ignoring case and accents',
+  params: {
+    type: 'object',
+    required: ['mapId', 'name'],
+    properties: {
+      mapId: {
+        type: 'string',
+        format: 'uuid',
+        description: 'ID of the map',
+      },
+      name: {
+        type: 'string',
+        description: 'Name of the report',
+      },
+    },
+  },
+  response: {
+    200: {
+      type: 'array',
+      items: reportItemSchema,
+      description:
+        'Returns array with report if found, empty array if not found',
+    },
+    400: errorResponseSchema,
+    500: errorResponseSchema,
+  },
+};
+
+export const listReportsSchema: FastifySchema = {
+  tags: ['Reports'],
+  summary: 'List all reports',
+  description: 'Retrieves a list of all reports',
+  querystring: {
+    type: 'object',
+    properties: {
+      filters: { type: 'string' },
+    },
+  },
+  response: {
+    200: {
+      type: 'array',
+      items: reportItemSchema,
+    },
+    400: errorResponseSchema,
+    500: errorResponseSchema,
   },
 };
 
@@ -36,25 +154,14 @@ export const createReportSchema: FastifySchema = {
     type: 'object',
     required: ['mapId'],
     properties: {
-      mapId: { type: 'string', format: 'uuid' },
-    },
-  },
-  body: {
-    type: 'object',
-    required: ['name', 'description', 'template', 'owner', 'recurrence'],
-    properties: {
-      name: { type: 'string' },
-      description: { type: 'string' },
-      owner: { type: 'string', format: 'uuid' },
-      recurrence: {
+      mapId: {
         type: 'string',
-        description: 'iCalendar recurrence rule',
+        format: 'uuid',
+        description: 'ID of the map',
       },
-      template: { type: 'string' },
-      content: { type: 'object' },
-      configuration: { type: 'object' },
     },
   },
+  body: reportBodySchema,
   response: {
     201: reportItemSchema,
     400: errorResponseSchema,
@@ -71,16 +178,11 @@ export const getReportsSchema: FastifySchema = {
     type: 'object',
     required: ['mapId'],
     properties: {
-      mapId: { type: 'string', format: 'uuid' },
-    },
-  },
-  querystring: {
-    type: 'object',
-    properties: {
-      page: { type: 'number', minimum: 1, default: 1 },
-      limit: { type: 'number', minimum: 1, maximum: 100, default: 10 },
-      sortBy: { type: 'string', enum: ['name', 'createdAt', 'updatedAt'] },
-      sortOrder: { type: 'string', enum: ['ASC', 'DESC'] },
+      mapId: {
+        type: 'string',
+        format: 'uuid',
+        description: 'ID of the map',
+      },
     },
   },
   response: {
@@ -102,8 +204,16 @@ export const getReportByIdSchema: FastifySchema = {
     type: 'object',
     required: ['mapId', 'reportId'],
     properties: {
-      mapId: { type: 'string', format: 'uuid' },
-      reportId: { type: 'string', format: 'uuid' },
+      mapId: {
+        type: 'string',
+        format: 'uuid',
+        description: 'ID of the map',
+      },
+      reportId: {
+        type: 'string',
+        format: 'uuid',
+        description: 'ID of the report',
+      },
     },
   },
   response: {

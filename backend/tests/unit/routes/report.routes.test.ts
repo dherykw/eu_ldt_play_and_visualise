@@ -5,6 +5,8 @@ import {
   createReport,
   getReports,
   getReportById,
+  getReportByName,
+  listReports,
 } from '../../../src/controllers/report.controller.js';
 import { Roles } from '../../../src/types/roles.enum.js';
 
@@ -17,6 +19,8 @@ vi.mock('../../../src/schemas/report.schema.js', () => ({
   createReportSchema: 'createReportSchema',
   getReportsSchema: 'getReportsSchema',
   getReportByIdSchema: 'getReportByIdSchema',
+  getReportByNameSchema: 'getReportByNameSchema',
+  listReportsSchema: 'listReportsSchema',
 }));
 
 describe('Report Routes', () => {
@@ -43,15 +47,33 @@ describe('Report Routes', () => {
     await reportRoutes(mockServer as FastifyInstanceWithAuth);
 
     expect(mockPost).toHaveBeenCalledTimes(1);
-    expect(mockGet).toHaveBeenCalledTimes(2);
+    expect(mockGet).toHaveBeenCalledTimes(4);
 
-    expect(mockPost).toHaveBeenCalledWith(
-      '/maps/:mapId/reports',
+    expect(mockGet).toHaveBeenCalledWith(
+      '/maps/:mapId/reports/:reportId',
       {
         preHandler: [mockAuthorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
-        schema: 'createReportSchema',
+        schema: 'getReportByIdSchema',
       },
-      createReport
+      getReportById
+    );
+
+    expect(mockGet).toHaveBeenCalledWith(
+      '/maps/:mapId/reports/name/:name',
+      {
+        preHandler: [mockAuthorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
+        schema: 'getReportByNameSchema',
+      },
+      getReportByName
+    );
+
+    expect(mockGet).toHaveBeenCalledWith(
+      '/reports',
+      {
+        preHandler: [mockAuthorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
+        schema: 'listReportsSchema',
+      },
+      listReports
     );
 
     expect(mockGet).toHaveBeenCalledWith(
@@ -63,69 +85,65 @@ describe('Report Routes', () => {
       getReports
     );
 
-    expect(mockGet).toHaveBeenCalledWith(
-      '/maps/:mapId/reports/:reportId',
+    expect(mockPost).toHaveBeenCalledWith(
+      '/maps/:mapId/reports',
       {
         preHandler: [mockAuthorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
-        schema: 'getReportByIdSchema',
+        schema: 'createReportSchema',
       },
-      getReportById
+      createReport
     );
   });
 
-  it('should use correct roles authorization for all routes', async () => {
+  it('should use correct roles authorization for ALL routes', async () => {
     await reportRoutes(mockServer as FastifyInstanceWithAuth);
 
-    expect(mockAuthorizeRoles).toHaveBeenCalledTimes(3);
-    expect(mockAuthorizeRoles).toHaveBeenNthCalledWith(1, [
-      Roles.ADMIN,
-      Roles.TECHNICIAN,
-    ]);
-    expect(mockAuthorizeRoles).toHaveBeenNthCalledWith(2, [
-      Roles.ADMIN,
-      Roles.TECHNICIAN,
-    ]);
-    expect(mockAuthorizeRoles).toHaveBeenNthCalledWith(3, [
-      Roles.ADMIN,
-      Roles.TECHNICIAN,
-    ]);
+    expect(mockAuthorizeRoles).toHaveBeenCalledTimes(5);
+
+    for (let i = 1; i <= 5; i += 1) {
+      expect(mockAuthorizeRoles).toHaveBeenNthCalledWith(i, [
+        Roles.ADMIN,
+        Roles.TECHNICIAN,
+      ]);
+    }
   });
 
   it('should use correct schemas for all routes', async () => {
     await reportRoutes(mockServer as FastifyInstanceWithAuth);
 
-    const firstCall = mockPost.mock.calls[0];
-    const secondCall = mockGet.mock.calls[0];
-    const thirdCall = mockGet.mock.calls[1];
+    const postCall = mockPost.mock.calls[0];
+    const getCalls = mockGet.mock.calls;
 
-    expect(firstCall[1]).toMatchObject({
+    expect(postCall[1]).toMatchObject({
       schema: 'createReportSchema',
     });
-    expect(secondCall[1]).toMatchObject({
-      schema: 'getReportsSchema',
-    });
-    expect(thirdCall[1]).toMatchObject({
+
+    expect(getCalls[0][1]).toMatchObject({
       schema: 'getReportByIdSchema',
+    });
+    expect(getCalls[1][1]).toMatchObject({
+      schema: 'getReportByNameSchema',
+    });
+    expect(getCalls[2][1]).toMatchObject({
+      schema: 'listReportsSchema',
+    });
+    expect(getCalls[3][1]).toMatchObject({
+      schema: 'getReportsSchema',
     });
   });
 
-  it('should register routes with correct paths', async () => {
+  it('should register routes with correct paths and order', async () => {
     await reportRoutes(mockServer as FastifyInstanceWithAuth);
+
+    const getCalls = mockGet.mock.calls;
+
+    expect(getCalls[0][0]).toBe('/maps/:mapId/reports/:reportId');
+    expect(getCalls[1][0]).toBe('/maps/:mapId/reports/name/:name');
+    expect(getCalls[2][0]).toBe('/reports');
+    expect(getCalls[3][0]).toBe('/maps/:mapId/reports');
 
     expect(mockPost).toHaveBeenCalledWith(
       '/maps/:mapId/reports',
-      expect.any(Object),
-      expect.any(Function)
-    );
-
-    expect(mockGet).toHaveBeenCalledWith(
-      '/maps/:mapId/reports',
-      expect.any(Object),
-      expect.any(Function)
-    );
-
-    expect(mockGet).toHaveBeenCalledWith(
-      '/maps/:mapId/reports/:reportId',
       expect.any(Object),
       expect.any(Function)
     );
@@ -134,24 +152,51 @@ describe('Report Routes', () => {
   it('should use correct handlers for all routes', async () => {
     await reportRoutes(mockServer as FastifyInstanceWithAuth);
 
-    const firstCall = mockPost.mock.calls[0];
-    const secondCall = mockGet.mock.calls[0];
-    const thirdCall = mockGet.mock.calls[1];
+    const postCall = mockPost.mock.calls[0];
+    const getCalls = mockGet.mock.calls;
 
-    expect(firstCall[2]).toBe(createReport);
-    expect(secondCall[2]).toBe(getReports);
-    expect(thirdCall[2]).toBe(getReportById);
+    expect(postCall[2]).toBe(createReport);
+    expect(getCalls[0][2]).toBe(getReportById);
+    expect(getCalls[1][2]).toBe(getReportByName);
+    expect(getCalls[2][2]).toBe(listReports);
+    expect(getCalls[3][2]).toBe(getReports);
   });
 
-  it('should include preHandler with authorization for all routes', async () => {
+  it('should include preHandler with authorization for ALL routes', async () => {
     await reportRoutes(mockServer as FastifyInstanceWithAuth);
 
-    const firstCall = mockPost.mock.calls[0];
-    const secondCall = mockGet.mock.calls[0];
-    const thirdCall = mockGet.mock.calls[1];
+    const postCall = mockPost.mock.calls[0];
+    const getCalls = mockGet.mock.calls;
 
-    expect(firstCall[1].preHandler).toHaveLength(1);
-    expect(secondCall[1].preHandler).toHaveLength(1);
-    expect(thirdCall[1].preHandler).toHaveLength(1);
+    expect(postCall[1].preHandler).toHaveLength(1);
+
+    expect(getCalls[0][1].preHandler).toHaveLength(1);
+    expect(getCalls[1][1].preHandler).toHaveLength(1);
+    expect(getCalls[2][1].preHandler).toHaveLength(1);
+    expect(getCalls[3][1].preHandler).toHaveLength(1);
+  });
+
+  it('should have POST route WITH authorization preHandler', async () => {
+    await reportRoutes(mockServer as FastifyInstanceWithAuth);
+
+    const postCall = mockPost.mock.calls[0];
+
+    expect(postCall[1].preHandler).toHaveLength(1);
+    expect(postCall[1].preHandler[0]).toBe(
+      mockAuthorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])
+    );
+    expect(postCall[1].schema).toBe('createReportSchema');
+  });
+
+  it('should register routes in correct order', async () => {
+    await reportRoutes(mockServer as FastifyInstanceWithAuth);
+
+    const calls = [...mockGet.mock.calls, mockPost.mock.calls[0]];
+
+    expect(calls[0][0]).toBe('/maps/:mapId/reports/:reportId');
+    expect(calls[1][0]).toBe('/maps/:mapId/reports/name/:name');
+    expect(calls[2][0]).toBe('/reports');
+    expect(calls[3][0]).toBe('/maps/:mapId/reports');
+    expect(calls[4][0]).toBe('/maps/:mapId/reports');
   });
 });

@@ -4,26 +4,21 @@ import {
   createReportService,
   getReportsService,
   getReportByIdService,
+  getReportByNameService,
+  listReportsService,
 } from '@services/report.service.js';
 import { sanitizeResponse } from '../utils/sanitizeResponse.js';
 import {
   CreateReportSuccessResponse,
-  ReportListQuery,
+  ReportBody,
 } from '../types/report.types.js';
 import { toReportResponse } from '../utils/report.mapper.js';
+import { FilterRoute } from '../types/filter.type.js';
 
 export const createReport = async (
   req: FastifyRequest<{
     Params: { mapId: string };
-    Body: {
-      name: string;
-      description: string;
-      owner: string;
-      recurrence: string;
-      template: string;
-      content?: object;
-      configuration?: object;
-    };
+    Body: ReportBody;
   }>,
   res: FastifyReply
 ): Promise<void> => {
@@ -44,28 +39,11 @@ export const createReport = async (
       });
     }
 
-    const {
-      name,
-      description,
-      owner,
-      recurrence,
-      template,
-      content,
-      configuration,
-    } = req.body;
+    const createdReport = await createReportService(mapId, req.body);
 
-    const createdReport = await createReportService(mapId, {
-      name,
-      description,
-      owner,
-      recurrence,
-      template,
-      content,
-      configuration,
-    });
-
-    const response: CreateReportSuccessResponse =
-      toReportResponse(createdReport);
+    const response: CreateReportSuccessResponse = toReportResponse(
+      createdReport
+    ) as CreateReportSuccessResponse;
 
     return res
       .status(HTTP_CONSTANTS.HTTP_STATUS_CREATED)
@@ -78,7 +56,8 @@ export const createReport = async (
       errorMessage.includes('Map ID is required') ||
       errorMessage.includes('Request body is required') ||
       errorMessage.includes('Missing required fields') ||
-      errorMessage.includes('not found')
+      errorMessage.includes('not found') ||
+      errorMessage.includes('already exists')
     ) {
       return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
         error: 'Error creating report',
@@ -92,16 +71,91 @@ export const createReport = async (
   }
 };
 
+export const getReportByName = async (
+  req: FastifyRequest<{ Params: { mapId: string; name: string } }>,
+  res: FastifyReply
+): Promise<void> => {
+  try {
+    const { mapId, name } = req.params;
+
+    if (!mapId) {
+      return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+        error: 'Error fetching report',
+        details: 'Map ID is required',
+      });
+    }
+
+    if (!name) {
+      return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+        error: 'Error fetching report',
+        details: 'Name is required',
+      });
+    }
+
+    const report = await getReportByNameService(name, mapId);
+
+    if (!report) {
+      return res.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send([]);
+    }
+
+    const reportResponse = toReportResponse(report);
+    const sanitizedResponse = sanitizeResponse(reportResponse);
+
+    return res.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send([sanitizedResponse]);
+  } catch (error) {
+    const errorMessage =
+      error instanceof Error ? error.message : 'Unknown error';
+
+    if (errorMessage.includes('Name and Map ID are required')) {
+      return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+        error: 'Error fetching report by name',
+        details: errorMessage,
+      });
+    }
+
+    return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+      error: 'Error retrieving report by name',
+    });
+  }
+};
+
+export const listReports = async (
+  req: FastifyRequest<FilterRoute>,
+  res: FastifyReply
+): Promise<void> => {
+  try {
+    let filters: any[] = [];
+
+    if (req.query.filters) {
+      try {
+        filters = JSON.parse(req.query.filters);
+      } catch {
+        return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+          error: 'Error fetching reports',
+          details: 'Invalid filters format',
+        });
+      }
+    }
+
+    const responses = await listReportsService(filters);
+    return res
+      .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
+      .send(sanitizeResponse(responses));
+  } catch {
+    return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+      error: 'Error fetching reports',
+    });
+  }
+};
+
 export const getReports = async (
   req: FastifyRequest<{
     Params: { mapId: string };
-    Querystring: ReportListQuery;
   }>,
   res: FastifyReply
 ): Promise<void> => {
   try {
     const { mapId } = req.params;
-    const { query } = req;
 
     if (!mapId) {
       return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
@@ -110,11 +164,7 @@ export const getReports = async (
       });
     }
 
-    const { reports, total } = await getReportsService(mapId, query);
-
-    res.header('X-Total-Count', total.toString());
-    res.header('X-Page', query.page?.toString() ?? '1');
-    res.header('X-Limit', query.limit?.toString() ?? '10');
+    const reports = await getReportsService(mapId);
 
     return res
       .status(HTTP_CONSTANTS.HTTP_STATUS_OK)

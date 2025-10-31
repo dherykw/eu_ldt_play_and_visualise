@@ -6,15 +6,8 @@ export interface ReportInstance {
   file: string;
 }
 
-export interface ReportResponse {
-  id: string;
-  name: string;
-  description: string;
-  owner: string;
-  map: string;
-  recurrence: string;
-  template: string;
-  instances: ReportInstance[];
+export interface ReportConfiguration {
+  [key: string]: any;
 }
 
 export interface ReportBody {
@@ -24,15 +17,14 @@ export interface ReportBody {
   recurrence: string;
   template: string;
   content?: object;
-  configuration?: object;
+  configuration?: ReportConfiguration;
 }
 
 export interface ReportParams {
   mapId: string;
 }
 
-export interface ReportDetailParams {
-  mapId: string;
+export interface ReportDetailParams extends ReportParams {
   reportId: string;
 }
 
@@ -49,10 +41,10 @@ export interface ReportCreationData {
   recurrence: string;
   template: string;
   content?: object;
-  configuration?: object;
+  configuration?: ReportConfiguration;
 }
 
-export interface CreateReportSuccessResponse {
+export interface ReportResponseData {
   id: string;
   name: string;
   description: string;
@@ -63,20 +55,8 @@ export interface CreateReportSuccessResponse {
   instances: ReportInstance[];
 }
 
-export interface ReportListResponse {
-  id: string;
-  name: string;
-  description: string;
-  owner: string;
-  map: string;
-  recurrence: string;
-  template: string;
-  instances: ReportInstance[];
-}
+export interface ReportResponse extends ReportResponseData {}
 
-export interface ReportListQuery {
-  page?: number;
-  limit?: number;
-  sortBy?: string;
-  sortOrder?: 'ASC' | 'DESC';
-}
+export interface CreateReportSuccessResponse extends ReportResponseData {}
+
+export interface ReportListResponse extends ReportResponseData {}

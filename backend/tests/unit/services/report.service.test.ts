@@ -1,22 +1,25 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest';
+import { Op } from 'sequelize';
 import { Report } from '../../../src/models/report.model.js';
 import { Map } from '../../../src/models/map.model.js';
 import {
   createReportService,
   getReportsService,
   getReportByIdService,
+  getReportByNameService,
+  listReportsService,
 } from '../../../src/services/report.service.js';
 import { createAssetHandler } from '../../../src/utils/assetHelper.js';
 import { insertAsset } from '../../../src/services/asset.service.js';
-import { toReportResponse } from '../../../src/utils/report.mapper.js';
-import { ReportListResponse } from '../../../src/types/report.types.js';
 import { AssetsType, RelationType } from '../../../src/types/asset.type.js';
+import { buildQuery } from '../../../src/utils/buildQueryFilter.js';
+import { FilterParams } from '../../../src/types/filter.type.js';
 
 vi.mock('../../../src/models/report.model.js');
 vi.mock('../../../src/models/map.model.js');
 vi.mock('../../../src/utils/assetHelper.js');
 vi.mock('../../../src/services/asset.service.js');
-vi.mock('../../../src/utils/report.mapper.js');
+vi.mock('../../../src/utils/buildQueryFilter.js');
 
 describe('Report Service', () => {
   let mockTransaction: any;
@@ -35,6 +38,65 @@ describe('Report Service', () => {
     Report.sequelize = mockSequelize;
 
     vi.clearAllMocks();
+  });
+
+  describe('getReportByNameService', () => {
+    it('should get report by name successfully', async () => {
+      const name = 'Test Report';
+      const mapId = 'map-123';
+      const mockReport = {
+        id: 'report-123',
+        name,
+        map_id: mapId,
+        description: 'Test Description',
+        owner_id: 'user-123',
+        recurrence: 'weekly',
+        template: 'template-123',
+        content: {},
+        configuration: {},
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      };
+
+      vi.mocked(Report.findOne).mockResolvedValue(mockReport as any);
+
+      const result = await getReportByNameService(name, mapId);
+
+      expect(Report.findOne).toHaveBeenCalledOnce();
+      const callArgs = vi.mocked(Report.findOne).mock.calls[0][0];
+
+      expect(callArgs).toBeDefined();
+      if (callArgs && 'where' in callArgs) {
+        const whereClause = callArgs.where as any;
+        expect(whereClause[Op.and]).toBeDefined();
+        expect(Array.isArray(whereClause[Op.and])).toBe(true);
+        expect(whereClause[Op.and]).toHaveLength(2);
+      } else {
+        throw new Error('callArgs.where is undefined');
+      }
+
+      expect(result).toEqual(mockReport);
+    });
+
+    it('should return null when report is not found', async () => {
+      const name = 'Non-existent Report';
+      const mapId = 'map-123';
+
+      vi.mocked(Report.findOne).mockResolvedValue(null);
+
+      const result = await getReportByNameService(name, mapId);
+
+      expect(result).toBeNull();
+    });
+
+    it('should throw error when name or mapId are missing', async () => {
+      await expect(getReportByNameService('', 'map-123')).rejects.toThrow(
+        'Name and Map ID are required'
+      );
+      await expect(getReportByNameService('Report Name', '')).rejects.toThrow(
+        'Name and Map ID are required'
+      );
+    });
   });
 
   describe('createReportService', () => {
@@ -61,6 +123,8 @@ describe('Report Service', () => {
           ...reportData,
           map_id: mapId,
           owner_id: reportData.owner,
+          content: reportData.content,
+          configuration: reportData.configuration,
         },
       };
 
@@ -78,12 +142,19 @@ describe('Report Service', () => {
       const result = await createReportService(mapId, reportData);
 
       expect(Map.findByPk).toHaveBeenCalledWith(mapId);
-      expect(Report.findOne).toHaveBeenCalledWith({
-        where: {
-          name: reportData.name,
-          map_id: mapId,
-        },
-      });
+
+      expect(Report.findOne).toHaveBeenCalledOnce();
+      const findOneCallArgs = vi.mocked(Report.findOne).mock.calls[0][0];
+
+      expect(findOneCallArgs).toBeDefined();
+      if (findOneCallArgs && 'where' in findOneCallArgs) {
+        const whereClause = findOneCallArgs.where as any;
+        expect(whereClause[Op.and]).toBeDefined();
+        expect(Array.isArray(whereClause[Op.and])).toBe(true);
+      } else {
+        throw new Error('findOneCallArgs.where is undefined');
+      }
+
       expect(Report.create).toHaveBeenCalledWith(
         {
           name: reportData.name,
@@ -250,112 +321,158 @@ describe('Report Service', () => {
     });
   });
 
-  describe('getReportsService', () => {
-    it('should get reports with pagination successfully', async () => {
-      const mapId = 'map-123';
-      const query = {
-        page: 1,
-        limit: 10,
-        sortBy: 'name',
-        sortOrder: 'ASC' as const,
-      };
-
-      const mockMap = { id: mapId };
-      const mockReports = [
-        { id: 'report-1', name: 'Report 1' },
-        { id: 'report-2', name: 'Report 2' },
+  describe('listReportsService', () => {
+    it('should list reports with filters successfully', async () => {
+      const filters: FilterParams[] = [
+        { field: 'name', op: 'equals', value: 'Test Report' },
       ];
 
-      const findAndCountAllResult = {
-        rows: mockReports as any,
-        count: 2,
-      } as any;
-
-      const mockReportResponses: ReportListResponse[] = [
+      const mockReports = [
         {
           id: 'report-1',
-          name: 'Report 1',
+          name: 'Test Report',
           description: 'Description 1',
-          owner: 'user-1',
-          map: 'map-1',
+          owner_id: 'user-1',
+          map_id: 'map-1',
           recurrence: 'weekly',
           template: 'template-1',
-          instances: [],
+          content: {},
+          configuration: {},
+          createdAt: new Date(),
+          updatedAt: new Date(),
         },
         {
           id: 'report-2',
-          name: 'Report 2',
+          name: 'Test Report',
           description: 'Description 2',
-          owner: 'user-2',
-          map: 'map-1',
+          owner_id: 'user-2',
+          map_id: 'map-1',
           recurrence: 'monthly',
           template: 'template-2',
-          instances: [],
+          content: {},
+          configuration: {},
+          createdAt: new Date(),
+          updatedAt: new Date(),
         },
       ];
 
-      vi.mocked(Map.findByPk).mockResolvedValue(mockMap as any);
-      vi.mocked(Report.findAndCountAll).mockResolvedValue(
-        findAndCountAllResult
-      );
-      vi.mocked(toReportResponse)
-        .mockReturnValueOnce(mockReportResponses[0])
-        .mockReturnValueOnce(mockReportResponses[1]);
+      const mockFilterResult = { name: 'Test Report' };
 
-      const result = await getReportsService(mapId, query);
+      vi.mocked(buildQuery).mockReturnValue(mockFilterResult);
+      vi.mocked(Report.findAll).mockResolvedValue(mockReports as any);
 
-      expect(Map.findByPk).toHaveBeenCalledWith(mapId);
-      expect(Report.findAndCountAll).toHaveBeenCalledWith({
-        where: {
-          map_id: mapId,
-        },
-        limit: 10,
-        offset: 0,
-        order: [['name', 'ASC']],
+      const result = await listReportsService(filters);
+
+      expect(buildQuery).toHaveBeenCalledWith(filters, Report);
+      expect(Report.findAll).toHaveBeenCalledWith({
+        where: mockFilterResult,
+        order: [['createdAt', 'DESC']],
       });
-      expect(toReportResponse).toHaveBeenCalledTimes(2);
-      expect(result).toEqual({
-        reports: mockReportResponses,
-        total: 2,
-      });
-    });
 
-    it('should use default pagination values when not provided', async () => {
-      const mapId = 'map-123';
-      const mockMap = { id: mapId };
-      const mockReports = [{ id: 'report-1', name: 'Report 1' }];
-
-      const findAndCountAllResult = {
-        rows: mockReports as any,
-        count: 1,
-      } as any;
-
-      const mockReportResponse: ReportListResponse = {
+      expect(result).toHaveLength(2);
+      expect(result[0]).toMatchObject({
         id: 'report-1',
-        name: 'Report 1',
+        name: 'Test Report',
         description: 'Description 1',
         owner: 'user-1',
         map: 'map-1',
         recurrence: 'weekly',
         template: 'template-1',
         instances: [],
-      };
+      });
+      expect(result[1]).toMatchObject({
+        id: 'report-2',
+        name: 'Test Report',
+        description: 'Description 2',
+        owner: 'user-2',
+        map: 'map-1',
+        recurrence: 'monthly',
+        template: 'template-2',
+        instances: [],
+      });
+    });
+
+    it('should return empty array when no reports found', async () => {
+      const filters: FilterParams[] = [
+        { field: 'name', op: 'equals', value: 'Non-existent' },
+      ];
+
+      vi.mocked(buildQuery).mockReturnValue({ name: 'Non-existent' });
+      vi.mocked(Report.findAll).mockResolvedValue([]);
+
+      const result = await listReportsService(filters);
+
+      expect(result).toEqual([]);
+    });
+  });
+
+  describe('getReportsService', () => {
+    it('should get all reports for a map successfully', async () => {
+      const mapId = 'map-123';
+      const mockMap = { id: mapId };
+
+      const mockReports = [
+        {
+          id: 'report-1',
+          name: 'Report 1',
+          description: 'Description 1',
+          owner_id: 'user-1',
+          map_id: 'map-123',
+          recurrence: 'weekly',
+          template: 'template-1',
+          content: {},
+          configuration: {},
+          createdAt: new Date(),
+          updatedAt: new Date(),
+        },
+        {
+          id: 'report-2',
+          name: 'Report 2',
+          description: 'Description 2',
+          owner_id: 'user-2',
+          map_id: 'map-123',
+          recurrence: 'monthly',
+          template: 'template-2',
+          content: {},
+          configuration: {},
+          createdAt: new Date(),
+          updatedAt: new Date(),
+        },
+      ];
 
       vi.mocked(Map.findByPk).mockResolvedValue(mockMap as any);
-      vi.mocked(Report.findAndCountAll).mockResolvedValue(
-        findAndCountAllResult
-      );
-      vi.mocked(toReportResponse).mockReturnValue(mockReportResponse);
+      vi.mocked(Report.findAll).mockResolvedValue(mockReports as any);
 
-      await getReportsService(mapId);
+      const result = await getReportsService(mapId);
 
-      expect(Report.findAndCountAll).toHaveBeenCalledWith({
+      expect(Map.findByPk).toHaveBeenCalledWith(mapId);
+      expect(Report.findAll).toHaveBeenCalledWith({
         where: {
           map_id: mapId,
         },
-        limit: 10,
-        offset: 0,
         order: [['createdAt', 'DESC']],
+      });
+
+      expect(result).toHaveLength(2);
+      expect(result[0]).toMatchObject({
+        id: 'report-1',
+        name: 'Report 1',
+        description: 'Description 1',
+        owner: 'user-1',
+        map: 'map-123',
+        recurrence: 'weekly',
+        template: 'template-1',
+        instances: [],
+      });
+      expect(result[1]).toMatchObject({
+        id: 'report-2',
+        name: 'Report 2',
+        description: 'Description 2',
+        owner: 'user-2',
+        map: 'map-123',
+        recurrence: 'monthly',
+        template: 'template-2',
+        instances: [],
       });
     });
 
@@ -370,6 +487,18 @@ describe('Report Service', () => {
         "Map with ID 'map-123' not found"
       );
     });
+
+    it('should return empty array when no reports found for map', async () => {
+      const mapId = 'map-123';
+      const mockMap = { id: mapId };
+
+      vi.mocked(Map.findByPk).mockResolvedValue(mockMap as any);
+      vi.mocked(Report.findAll).mockResolvedValue([]);
+
+      const result = await getReportsService(mapId);
+
+      expect(result).toEqual([]);
+    });
   });
 
   describe('getReportByIdService', () => {
@@ -377,21 +506,22 @@ describe('Report Service', () => {
       const mapId = 'map-123';
       const reportId = 'report-123';
       const mockMap = { id: mapId };
-      const mockReport = { id: reportId, name: 'Test Report', map_id: mapId };
-      const mockReportResponse: ReportListResponse = {
+      const mockReport = {
         id: reportId,
         name: 'Test Report',
+        map_id: mapId,
         description: 'Test Description',
-        owner: 'user-123',
-        map: mapId,
+        owner_id: 'user-123',
         recurrence: 'weekly',
         template: 'template-123',
-        instances: [],
+        content: {},
+        configuration: {},
+        createdAt: new Date(),
+        updatedAt: new Date(),
       };
 
       vi.mocked(Map.findByPk).mockResolvedValue(mockMap as any);
       vi.mocked(Report.findOne).mockResolvedValue(mockReport as any);
-      vi.mocked(toReportResponse).mockReturnValue(mockReportResponse);
 
       const result = await getReportByIdService(mapId, reportId);
 
@@ -402,8 +532,17 @@ describe('Report Service', () => {
           map_id: mapId,
         },
       });
-      expect(toReportResponse).toHaveBeenCalledWith(mockReport);
-      expect(result).toEqual(mockReportResponse);
+
+      expect(result).toMatchObject({
+        id: reportId,
+        name: 'Test Report',
+        description: 'Test Description',
+        owner: 'user-123',
+        map: mapId,
+        recurrence: 'weekly',
+        template: 'template-123',
+        instances: [],
+      });
     });
 
     it('should throw error when mapId is missing', async () => {

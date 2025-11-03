@@ -5,10 +5,11 @@
  *   Fernando Navarro Páez
  *   Diego Urseira
  */
-import { Box, Button } from '@mui/material';
+import { Box } from '@mui/material';
 import { t } from 'i18next';
 import React from 'react';
 import { Control, useWatch } from 'react-hook-form';
+import PVButton from '../../../components/PVButton/PVButton';
 import PVDataSelect from '../../../components/PVDataSelect/PVDataSelect';
 import { IFilterOperator } from '../../../config/interfaces';
 import { PlotFormData } from '../../../models/maps.model';
@@ -33,7 +34,7 @@ function MapsFormPlot({ onCancel, control, onSubmit }: MapsFormPlotProps): React
   });
 
   return (
-    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, p: 2 }}>
+    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
       <Box sx={{ width: '100%', maxWidth: '402px' }}>
         <PVDataSelect
           name="dataLayerId"
@@ -59,30 +60,18 @@ function MapsFormPlot({ onCancel, control, onSubmit }: MapsFormPlotProps): React
             placeholder={t(`${TRANSLATION_PREFIX}.placeholders.plots`)}
             multiple={false}
             noDataMessage={t('domains.maps.noPlotsAvailable')}
+            disabled={!selectedDataLayerId}
           />
         </Box>
       )}
 
-      <Box sx={{ display: 'flex', gap: 2, mt: 2 }}>
-        <Button
-          variant="outlined"
-          color="secondary"
-          onClick={onCancel}
-          size="small"
-          sx={{ textTransform: 'none' }}
-        >
+      <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', mt: 2, gap: 2 }}>
+        <PVButton onClick={onCancel} variants={{ type: 'secondary', scope: 'crud' }}>
           {t('common.cancel')}
-        </Button>
-        <Button
-          variant="contained"
-          color="primary"
-          onClick={onSubmit}
-          disabled={!selectedDataLayerId || !selectedPlotId}
-          size="small"
-          sx={{ textTransform: 'none' }}
-        >
-          {t('common.add')}
-        </Button>
+        </PVButton>
+        <PVButton onClick={onSubmit} variants={{ type: 'primary', scope: 'crud' }}>
+          {t('common.confirm')}
+        </PVButton>
       </Box>
     </Box>
   );

@@ -49,7 +49,13 @@ import {
   validateLayerKey,
   validateLayerName,
 } from '../../../utils/mapLayerUtils';
-import { handleActualPlotSubmit } from '../../../utils/mapPlotsUtils';
+import {
+  deleteMapPlot,
+  editMapPlot,
+  handleActualPlotSubmit,
+  prepareMapPlotForDeletion,
+  toggleMapPlotVisibility,
+} from '../../../utils/mapPlotsUtils';
 import { handleReorderLayers } from '../../../utils/mapUtils';
 import MapsExport from '../MapsExport/MapsExport';
 import { MapsExportFormData } from '../MapsExport/MapsExportMapAsImage';
@@ -182,7 +188,13 @@ function MapsForm({
     keyName: 'rhfId',
   });
 
-  const { fields: plotFields } = useFieldArray({
+  // const { fields: plotFields } = useFieldArray({
+  //   control,
+  //   name: 'plots',
+  //   keyName: 'rhfId',
+  // });
+
+  const { fields: plotFields, update: updatePlot } = useFieldArray({
     control,
     name: 'plots',
     keyName: 'rhfId',
@@ -216,6 +228,8 @@ function MapsForm({
   const [showPlotForm, setShowPlotForm] = useState(false);
 
   const [editLayerIndex, setEditLayerIndex] = useState<number | null>(null);
+
+  const [editPlotIndex, setEditPlotIndex] = useState<number | null>(null);
 
   const handleMapCaptured = (imageData: string | null, error?: string) => {
     if (capturePromiseRef.current) {
@@ -390,8 +404,6 @@ function MapsForm({
       }}
       control={plotControl}
       onSubmit={handlePlotSubmit(async (plotData) => {
-        console.log('Plot data submitted:', plotData);
-
         let selectedPlot: PlotsModel | null = null;
 
         try {
@@ -400,18 +412,14 @@ function MapsForm({
             'GET',
           );
 
-          console.log('Full Plot:', selectedPlot);
-
           await handleActualPlotSubmit(plotData, {
             getValues,
             setValue,
+            editPlotIndex,
             resetPlotForm,
             setShowPlotForm,
             selectedPlot,
           });
-
-          const currentPlots = getValues('plots');
-          console.log('📊 Actuals Plots after ADD:', currentPlots);
         } catch (error) {
           console.error('Error getting plot:', error);
         }
@@ -505,6 +513,27 @@ function MapsForm({
     toggleMapLayerVisibility(layer, { layerFields, updateLayer });
   };
 
+  const handleEditPlot = (plot: MapPlot) => {
+    editMapPlot(plot, {
+      plotFields,
+      setEditPlotIndex,
+      resetPlotForm,
+      setShowPlotForm,
+    });
+  };
+
+  const handleDeletePlot = (plot: MapPlot) => {
+    deleteMapPlot(plot, { plotFields, setValue });
+  };
+
+  const setDeletePlot = (plot: MapPlot) => {
+    prepareMapPlotForDeletion(plot, { setItemToDelete });
+  };
+
+  const handleTogglePlotVisibility = (plot: MapPlot) => {
+    toggleMapPlotVisibility(plot, { plotFields, updatePlot });
+  };
+
   const [activeSection, setActiveSection] = useState<'map' | 'layersPlots'>('map');
 
   const handleClickShowMapInformation = () => setActiveSection('map');
@@ -557,6 +586,9 @@ function MapsForm({
       onToggleLayerVisibility={handleToggleVisibility}
       showLayerForm={showLayerForm}
       showPlotForm={showPlotForm}
+      onEditPlot={handleEditPlot}
+      onDeletePlot={setDeletePlot}
+      onTogglePlotVisibility={handleTogglePlotVisibility}
       activeSection={activeSection}
       onClickShowMapInformation={handleClickShowMapInformation}
       onClickShowLayersPlots={handleClickShowLayersPlots}
@@ -658,6 +690,8 @@ function MapsForm({
     },
   ];
 
+  const currentPlots = getValues('plots');
+
   return (
     <Box>
       <form data-testid="maps-form">
@@ -673,6 +707,7 @@ function MapsForm({
           onCloseDetailsPanel={handleCloseDetailsPanel}
           onFeatureClick={handleFeatureClick}
           currentMapMode={currentMapMode}
+          plots={currentPlots}
         />
       </form>
       {itemToDelete && (
@@ -692,6 +727,8 @@ function MapsForm({
           onConfirm={() => {
             if (itemToDelete.type === 'layer') {
               handleDeleteLayer(itemToDelete.item as MapLayer);
+            } else if (itemToDelete.type === 'plot') {
+              handleDeletePlot(itemToDelete.item as MapPlot);
             }
             setItemToDelete(null);
           }}

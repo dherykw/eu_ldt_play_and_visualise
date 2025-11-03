@@ -43,6 +43,7 @@ export interface PlotConfiguration {
   name: string;
   key: string;
   visibility: boolean;
+  dataLayerId: string;
 }
 
 export interface MapLayer {
@@ -86,8 +87,8 @@ export interface LayerFormData {
 
 export interface PlotFormData {
   id: string;
-  dataLayerId: string; // Para el primer select (DataLayer)
-  plotId: string; // Para el segundo select (Plot específico)
+  dataLayerId: string;
+  plotId: string;
   name: string;
   configuration: PlotConfiguration;
 }

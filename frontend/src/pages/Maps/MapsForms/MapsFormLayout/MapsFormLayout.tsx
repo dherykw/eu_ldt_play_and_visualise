@@ -29,6 +29,7 @@ interface MapsFormLayoutProps {
   readonly onCloseDetailsPanel: () => void;
   readonly onFeatureClick?: (properties: GeoJSON.GeoJsonProperties | null) => void;
   readonly currentMapMode: string;
+  readonly plots: unknown[];
 }
 
 function MapsFormLayout({
@@ -43,6 +44,7 @@ function MapsFormLayout({
   onCloseDetailsPanel,
   onFeatureClick,
   currentMapMode,
+  plots,
 }: MapsFormLayoutProps): React.ReactElement {
   const { t } = useTranslation();
   const TRANSLATION_PREFIX = 'domains.maps';

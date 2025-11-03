@@ -1,3 +1,9 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Diego Urseira
+ */
 import React from 'react';
 import { Box, SxProps, Theme, useTheme } from '@mui/material';
 import { Control } from 'react-hook-form';

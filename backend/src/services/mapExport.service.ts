@@ -17,7 +17,7 @@ import { MapLayersPlots } from '../types/map.types.js';
 import { ExportParams } from '../types/export.type.js';
 import { mapLayerConfigToLayerProps, sortLayers } from '../utils/mapsLayers.js';
 import { getAPIAuthInfo } from '../utils/dataLayerData/getAPIAuthInfo.js';
-import { getCsrfHandshake } from '../utils/dataLayerData/getCsrfHandshake.js';
+import { getUCSToken } from '../utils/dataLayerData/getUCSToken.js';
 
 export interface Boundary {
   minLatitude: number;
@@ -131,7 +131,7 @@ async function getData(
       getDataFromDB,
       getAPIAuthInfo,
       getDataFromAPI,
-      getCsrfHandshake,
+      getUCSToken,
     },
     type
   );

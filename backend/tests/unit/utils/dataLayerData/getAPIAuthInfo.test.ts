@@ -1,153 +1,154 @@
 import { beforeEach, describe, expect, it, vi, Mock } from 'vitest';
-import { SecurityType } from '../../../../src/types/dataSource.types';
 import { getAPIAuthInfo } from '../../../../src/utils/dataLayerData/getAPIAuthInfo';
+import { SecurityType } from '../../../../src/types/dataSource.types';
 import { BaseAuthProvider } from '../../../../src/providers/auth-base.provider';
+import { getLDTToken } from '../../../../src/utils/dataLayerData/getLDTToken';
+import { SecurityConfiguration } from '../../../../src/models/securityConfiguration.model';
 
-vi.mock('../../../../src/providers/auth-base.provider', () => ({
-  BaseAuthProvider: {
-    getClientCredentialsToken: vi.fn(),
-  },
-}));
+vi.mock('../../../../src/providers/auth-base.provider');
+vi.mock('../../../../src/utils/dataLayerData/getLDTToken');
 
 describe('getAPIAuthInfo', () => {
-  const mockSecurityConfigOther = {
-    security_type_id: SecurityType.OTHER,
-    headers: [{ key: 'x-api-key-other', value: 'test-key-other' }],
-  };
-
-  const mockSecurityConfigEuLdt = {
-    security_type_id: SecurityType.EU_LDT_IDENTITY_MANAGEMENT,
-    headers: [{ key: 'x-api-key-ldt', value: 'test-key-ldt' }],
-  };
-
-  const mockSecurityConfigExternalOauth2 = {
-    security_type_id: SecurityType.EXTERNAL_OAUTH2,
-    auth_server: 'http://external-oauth.com',
-    client_id: 'external-client',
-    client_secret: 'external-secret',
-    headers: [{ key: 'x-api-key-ext', value: 'test-key-ext' }],
-  };
-
   beforeEach(() => {
     vi.clearAllMocks();
-    process.env.OAUTH2_BASE_URL = 'http://eu-ldt-auth.eu';
-    process.env.OAUTH2_REALM = 'eu-ldt-realm';
-    process.env.OAUTH2_SERVICE_CLIENT_ID = 'eu-ldt-client';
-    process.env.OAUTH2_SERVICE_CLIENT_SECRET = 'eu-ldt-secret';
+    process.env.OAUTH2_BASE_URL = 'http://localhost:8080';
+    process.env.OAUTH2_REALM = 'test-realm';
+    process.env.OAUTH2_SERVICE_CLIENT_ID = 'test-client-id';
+    process.env.OAUTH2_SERVICE_CLIENT_SECRET = 'test-client-secret';
   });
 
-  it('should return provided headers for SecurityType.OTHER', async () => {
-    const result = await getAPIAuthInfo(mockSecurityConfigOther);
-    expect(result.headers).toEqual({ 'x-api-key-other': 'test-key-other' });
-    expect(result.errors).toEqual([]);
-  });
+  it('should call getLDTToken for EU_LDT_IDENTITY_MANAGEMENT security type', async () => {
+    const mockSecurityConfig: SecurityConfiguration = {
+      security_type_id: SecurityType.EU_LDT_IDENTITY_MANAGEMENT,
+      headers: [{ key: 'x-test', value: 'test-value' }],
+    } as SecurityConfiguration;
 
-  it('should return empty headers and no errors for SecurityType.OTHER if no headers are provided', async () => {
-    const configWithoutHeaders = { security_type_id: SecurityType.OTHER };
-    const result = await getAPIAuthInfo(configWithoutHeaders);
-    expect(result.headers).toEqual({});
-    expect(result.errors).toEqual([]);
-  });
-
-  it('should obtain token for SecurityType.EU_LDT_IDENTITY_MANAGEMENT', async () => {
-    const testToken = `eu-ldt-token-${Date.now()}`;
-    (BaseAuthProvider.getClientCredentialsToken as Mock).mockResolvedValue(
-      testToken
-    );
-
-    const result = await getAPIAuthInfo(mockSecurityConfigEuLdt);
-
-    expect(BaseAuthProvider.getClientCredentialsToken).toHaveBeenCalledWith(
-      'http://eu-ldt-auth.eu/realms/eu-ldt-realm',
-      'eu-ldt-client',
-      'eu-ldt-secret',
-      { 'x-api-key-ldt': 'test-key-ldt' }
-    );
-
-    expect(result.headers).toEqual({
-      Authorization: `Bearer ${testToken}`,
-      Cookie: `access_token=${testToken}`,
-    });
-    expect(result.errors).toEqual([]);
-  });
-
-  it('should return error for SecurityType.EU_LDT_IDENTITY_MANAGEMENT if environment variables are missing', async () => {
-    delete process.env.OAUTH2_BASE_URL;
-    const result = await getAPIAuthInfo(mockSecurityConfigEuLdt);
-    expect(result.headers).toEqual({});
-    expect(result.errors).toContain(
-      'Missing authServer, realm, clientId, or clientSecret for EU_LDT_IDENTITY_MANAGEMENT authentication.'
-    );
-  });
-
-  it('should return error for SecurityType.EU_LDT_IDENTITY_MANAGEMENT if token retrieval fails', async () => {
-    const errorMessage = 'EU LDT Identity Management server error';
-    (BaseAuthProvider.getClientCredentialsToken as Mock).mockRejectedValue(
-      new Error(errorMessage)
-    );
-
-    const result = await getAPIAuthInfo(mockSecurityConfigEuLdt);
-
-    expect(result.headers).toEqual({});
-    expect(result.errors).toContain(
-      `Failed to obtain token for EU_LDT_IDENTITY_MANAGEMENT: ${errorMessage}`
-    );
-  });
-
-  it('should obtain token for SecurityType.EXTERNAL_OAUTH2', async () => {
-    const testToken = `external-token-${Date.now()}`;
-    (BaseAuthProvider.getClientCredentialsToken as Mock).mockResolvedValue(
-      testToken
-    );
-
-    const result = await getAPIAuthInfo(mockSecurityConfigExternalOauth2);
-
-    expect(BaseAuthProvider.getClientCredentialsToken).toHaveBeenCalledWith(
-      'http://external-oauth.com',
-      'external-client',
-      'external-secret',
-      { 'x-api-key-ext': 'test-key-ext' }
-    );
-
-    expect(result.headers).toEqual({ Authorization: `Bearer ${testToken}` });
-    expect(result.errors).toEqual([]);
-  });
-
-  it('should return error for SecurityType.EXTERNAL_OAUTH2 if authServer, clientId, or clientSecret are missing', async () => {
-    const configMissingAuthServer = {
-      security_type_id: SecurityType.EXTERNAL_OAUTH2,
-      client_id: 'external-client',
-      client_secret: 'external-secret',
+    const mockLDTTokenResult = {
+      Authorization: 'Bearer ldt-token',
+      Cookie: 'access_token=ldt-token',
     };
-    const result = await getAPIAuthInfo(configMissingAuthServer);
-    expect(result.headers).toEqual({});
-    expect(result.errors).toContain(
+    (getLDTToken as Mock).mockResolvedValue(mockLDTTokenResult);
+
+    const { headers, errors } = await getAPIAuthInfo(mockSecurityConfig);
+
+    expect(getLDTToken).toHaveBeenCalledWith(
+      mockSecurityConfig,
+      { 'x-test': 'test-value' },
+      []
+    );
+    expect(headers).toEqual(mockLDTTokenResult);
+    expect(errors).toEqual([]);
+  });
+
+  it('should return an error for EXTERNAL_OAUTH2 if auth_server, client_id, or client_secret are missing', async () => {
+    const mockSecurityConfig: SecurityConfiguration = {
+      security_type_id: SecurityType.EXTERNAL_OAUTH2,
+      headers: [],
+    } as SecurityConfiguration;
+
+    const { headers, errors } = await getAPIAuthInfo(mockSecurityConfig);
+
+    expect(BaseAuthProvider.getClientCredentialsToken).not.toHaveBeenCalled();
+    expect(headers).toEqual({});
+    expect(errors).toContain(
       'Missing authServer, clientId, or clientSecret for EXTERNAL_OAUTH2 authentication.'
     );
   });
 
-  it('should return error for SecurityType.EXTERNAL_OAUTH2 if token retrieval fails', async () => {
-    const errorMessage = 'External OAuth server error';
+  it('should successfully obtain a token for EXTERNAL_OAUTH2 and return headers', async () => {
+    const mockSecurityConfig: SecurityConfiguration = {
+      security_type_id: SecurityType.EXTERNAL_OAUTH2,
+      auth_server: 'http://external-auth.com',
+      client_id: 'external-client',
+      client_secret: 'external-secret',
+      headers: [{ key: 'x-external', value: 'external-value' }],
+    } as SecurityConfiguration;
+
+    const mockExternalToken = `external-bearer-token-${Date.now()}`;
+    (BaseAuthProvider.getClientCredentialsToken as Mock).mockResolvedValue(
+      mockExternalToken
+    );
+
+    const { headers, errors } = await getAPIAuthInfo(mockSecurityConfig);
+
+    expect(BaseAuthProvider.getClientCredentialsToken).toHaveBeenCalledWith(
+      'http://external-auth.com',
+      'external-client',
+      'external-secret',
+      { 'x-external': 'external-value' }
+    );
+    expect(headers).toEqual({ Authorization: `Bearer ${mockExternalToken}` });
+    expect(errors).toEqual([]);
+  });
+
+  it('should return an error if EXTERNAL_OAUTH2 fails to obtain a token', async () => {
+    const mockSecurityConfig: SecurityConfiguration = {
+      security_type_id: SecurityType.EXTERNAL_OAUTH2,
+      auth_server: 'http://external-auth.com',
+      client_id: 'external-client',
+      client_secret: 'external-secret',
+      headers: [],
+    } as SecurityConfiguration;
+
+    const errorMessage = 'Failed to get external token';
     (BaseAuthProvider.getClientCredentialsToken as Mock).mockRejectedValue(
       new Error(errorMessage)
     );
 
-    const result = await getAPIAuthInfo(mockSecurityConfigExternalOauth2);
+    const { headers, errors } = await getAPIAuthInfo(mockSecurityConfig);
 
-    expect(result.headers).toEqual({});
-    expect(result.errors).toContain(
+    expect(BaseAuthProvider.getClientCredentialsToken).toHaveBeenCalled();
+    expect(headers).toEqual({});
+    expect(errors).toContain(
       `Failed to obtain token for EXTERNAL_OAUTH2: ${errorMessage}`
     );
   });
 
-  it('should return error for unsupported security type', async () => {
-    const unsupportedConfig = {
+  it('should return headers from securityConfig.headers for OTHER security type', async () => {
+    const mockSecurityConfig: SecurityConfiguration = {
+      security_type_id: SecurityType.OTHER,
+      headers: [{ key: 'x-custom', value: 'custom-value' }],
+    } as SecurityConfiguration;
+
+    const { headers, errors } = await getAPIAuthInfo(mockSecurityConfig);
+
+    expect(headers).toEqual({ 'x-custom': 'custom-value' });
+    expect(errors).toEqual([]);
+  });
+
+  it('should return an error for unsupported security type', async () => {
+    const mockSecurityConfig: SecurityConfiguration = {
       security_type_id: 'UNSUPPORTED_TYPE' as SecurityType,
-    };
-    const result = await getAPIAuthInfo(unsupportedConfig);
-    expect(result.headers).toEqual({});
-    expect(result.errors).toContain(
-      'Unsupported security type: UNSUPPORTED_TYPE'
+      headers: [],
+    } as SecurityConfiguration;
+
+    const { headers, errors } = await getAPIAuthInfo(mockSecurityConfig);
+
+    expect(headers).toEqual({});
+    expect(errors).toContain(`Unsupported security type: UNSUPPORTED_TYPE`);
+  });
+
+  it('should catch and return unexpected errors during authentication', async () => {
+    const mockSecurityConfig: SecurityConfiguration = {
+      security_type_id: SecurityType.EXTERNAL_OAUTH2,
+      auth_server: 'http://external-auth.com',
+      client_id: 'external-client',
+      client_secret: 'external-secret',
+      headers: [],
+    } as SecurityConfiguration;
+
+    const unexpectedError = new Error('Something unexpected happened');
+    (BaseAuthProvider.getClientCredentialsToken as Mock).mockImplementation(
+      () => {
+        throw unexpectedError;
+      }
+    );
+
+    const { headers, errors } = await getAPIAuthInfo(mockSecurityConfig);
+
+    expect(headers).toEqual({});
+    expect(errors).toContain(
+      `Failed to obtain token for EXTERNAL_OAUTH2: ${unexpectedError.message}`
     );
   });
 });

@@ -1,6 +1,7 @@
 import { SecurityConfiguration } from '@models/securityConfiguration.model.js';
 import { SecurityType } from '../../types/dataSource.types.js';
 import { BaseAuthProvider } from '../../providers/auth-base.provider.js';
+import { getLDTToken } from './getLDTToken.js';
 
 interface Header {
   key: string;
@@ -37,33 +38,7 @@ export async function getAPIAuthInfo(
   try {
     switch (securityConfig.security_type_id) {
       case SecurityType.EU_LDT_IDENTITY_MANAGEMENT:
-        if (
-          !process.env.OAUTH2_BASE_URL ||
-          !process.env.OAUTH2_REALM ||
-          !process.env.OAUTH2_SERVICE_CLIENT_ID ||
-          !process.env.OAUTH2_SERVICE_CLIENT_SECRET
-        ) {
-          errors.push(
-            'Missing authServer, realm, clientId, or clientSecret for EU_LDT_IDENTITY_MANAGEMENT authentication.'
-          );
-          break;
-        }
-        try {
-          const token = await BaseAuthProvider.getClientCredentialsToken(
-            `${process.env.OAUTH2_BASE_URL}/realms/${process.env.OAUTH2_REALM}`,
-            process.env.OAUTH2_SERVICE_CLIENT_ID,
-            process.env.OAUTH2_SERVICE_CLIENT_SECRET,
-            setupHeaders
-          );
-          resultHeaders = {
-            Authorization: `Bearer ${token}`,
-            Cookie: `access_token=${token}`,
-          };
-        } catch (error: any) {
-          errors.push(
-            `Failed to obtain token for EU_LDT_IDENTITY_MANAGEMENT: ${error.message}`
-          );
-        }
+        resultHeaders = await getLDTToken(securityConfig, setupHeaders, errors);
         break;
 
       case SecurityType.EXTERNAL_OAUTH2:

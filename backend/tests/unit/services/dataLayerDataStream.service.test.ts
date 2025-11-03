@@ -9,16 +9,16 @@ import { DataLayerType } from '../../../src/types/dataLayer.types';
 import {
   getDataFromDB,
   getDataFromAPI,
-  getCsrfHandshake,
 } from '../../../src/services/dataLayerData.service';
 import { SecurityType } from '../../../src/types/dataSource.types';
 import { sharedEventEmitter } from '../../../src/utils/notifications/sharedEventEmitter';
 import { getAPIAuthInfo } from '../../../src/utils/dataLayerData/getAPIAuthInfo';
+import { getUCSToken } from '../../../src/utils/dataLayerData/getUCSToken';
 
 const mockGetDataFromDB: Mock<typeof getDataFromDB> = vi.fn();
 const mockGetAPIAuthInfo: Mock<typeof getAPIAuthInfo> = vi.fn();
 const mockGetDataFromAPI: Mock<typeof getDataFromAPI> = vi.fn();
-const mockGetCsrfHandshake: Mock<typeof getCsrfHandshake> = vi.fn();
+const mockGetUCSToken: Mock<typeof getUCSToken> = vi.fn();
 
 const TEST_BEARER_TOKEN = `Bearer token-${Date.now()}`;
 
@@ -34,7 +34,7 @@ const mockServices = {
   getDataFromDB: mockGetDataFromDB,
   getAPIAuthInfo: mockGetAPIAuthInfo,
   getDataFromAPI: mockGetDataFromAPI,
-  getCsrfHandshake: mockGetCsrfHandshake,
+  getUCSToken: mockGetUCSToken,
 };
 
 const mockDataLayerBase = {
@@ -160,12 +160,11 @@ describe('streamDataLayerData', () => {
         errors: [],
       });
 
-      await streamDataLayerData(layer.id, 'cookie', mockStreamer, mockServices);
+      await streamDataLayerData(layer.id, mockStreamer, mockServices);
 
       expect(mockGetDataFromDB).toHaveBeenCalledWith(layer.id);
       expect(mockGetAPIAuthInfo).toHaveBeenCalledWith(
-        layer.datasource.SecurityConfiguration,
-        'cookie'
+        layer.datasource.SecurityConfiguration
       );
       expect(mockGetDataFromAPI).toHaveBeenCalledWith(
         layer.datasource.SourceConfiguration.url,
@@ -193,12 +192,7 @@ describe('streamDataLayerData', () => {
       errors: ['API error 1', 'API error 2'],
     });
 
-    await streamDataLayerData(
-      mockDataLayerBase.id,
-      'cookie',
-      mockStreamer,
-      mockServices
-    );
+    await streamDataLayerData(mockDataLayerBase.id, mockStreamer, mockServices);
 
     expect(mockStreamer.write).toHaveBeenCalledWith(
       sseFormat({ errors: ['API error 1', 'API error 2'] }, 'error')
@@ -218,12 +212,7 @@ describe('streamDataLayerData', () => {
     });
     mockGetDataFromAPI.mockRejectedValue(unexpectedError);
 
-    await streamDataLayerData(
-      mockDataLayerBase.id,
-      'cookie',
-      mockStreamer,
-      mockServices
-    );
+    await streamDataLayerData(mockDataLayerBase.id, mockStreamer, mockServices);
 
     expect(mockStreamer.write).toHaveBeenCalledWith(
       sseFormat(
@@ -266,15 +255,13 @@ describe('streamDataLayerData', () => {
 
     await streamDataLayerData(
       mockDataLayerScheduled.id,
-      'cookie',
       mockStreamer,
       mockServices
     );
 
     expect(mockGetDataFromDB).toHaveBeenCalledWith(mockDataLayerScheduled.id);
     expect(mockGetAPIAuthInfo).toHaveBeenCalledWith(
-      mockDataLayerScheduled.datasource.SecurityConfiguration,
-      'cookie'
+      mockDataLayerScheduled.datasource.SecurityConfiguration
     );
     expect(mockGetDataFromAPI).toHaveBeenCalledWith(
       mockDataLayerScheduled.datasource.SourceConfiguration.url,
@@ -320,7 +307,6 @@ describe('streamDataLayerData', () => {
 
     await streamDataLayerData(
       mockDataLayerRealTime.id,
-      'cookie',
       mockStreamer,
       mockServices
     );
@@ -359,7 +345,6 @@ describe('streamDataLayerData', () => {
 
     await streamDataLayerData(
       mockDataLayerRealTime.id,
-      'cookie',
       mockStreamer,
       mockServices
     );
@@ -405,7 +390,6 @@ describe('streamDataLayerData', () => {
 
     await streamDataLayerData(
       mockDataLayerRealTime.id,
-      'cookie',
       mockStreamer,
       mockServices
     );
@@ -438,7 +422,6 @@ describe('streamDataLayerData', () => {
 
     await streamDataLayerData(
       unsupportedDataLayer.id,
-      'cookie',
       mockStreamer,
       mockServices
     );
@@ -456,7 +439,7 @@ describe('streamDataLayerData', () => {
     const dbError = new Error('DB error');
     mockGetDataFromDB.mockResolvedValue({ dataLayer: null, error: dbError });
 
-    await streamDataLayerData('any-id', 'cookie', mockStreamer, mockServices);
+    await streamDataLayerData('any-id', mockStreamer, mockServices);
 
     expect(mockStreamer.write).toHaveBeenCalledWith(
       sseFormat({ errors: [dbError.message] }, 'error')
@@ -476,7 +459,6 @@ describe('streamDataLayerData', () => {
 
     await streamDataLayerData(
       dataLayerWithoutDatasource.id,
-      'cookie',
       mockStreamer,
       mockServices
     );
@@ -555,7 +537,6 @@ describe('cleanup', () => {
 
     await streamDataLayerData(
       mockDataLayerRealTime.id,
-      'cookie',
       mockStreamer,
       mockServices
     );
@@ -604,7 +585,6 @@ describe('cleanup', () => {
 
     await streamDataLayerData(
       mockDataLayerScheduled.id,
-      'cookie',
       mockStreamer,
       mockServices
     );
@@ -627,7 +607,6 @@ describe('handleScheduledSSE', () => {
     });
     await streamDataLayerData(
       mockDataLayerScheduled.id,
-      'cookie',
       mockStreamer,
       mockServices
     );
@@ -652,7 +631,6 @@ describe('handleScheduledSSE', () => {
 
     await streamDataLayerData(
       mockDataLayerScheduled.id,
-      'cookie',
       mockStreamer,
       mockServices
     );
@@ -677,7 +655,6 @@ describe('handleScheduledSSE', () => {
 
     await streamDataLayerData(
       mockDataLayerScheduled.id,
-      'cookie',
       mockStreamer,
       mockServices
     );
@@ -722,7 +699,6 @@ describe('handleRealTimeSSE', () => {
 
     await streamDataLayerData(
       mockDataLayerRealTime.id,
-      'cookie',
       mockStreamer,
       mockServices
     );
@@ -790,7 +766,6 @@ describe('handleRealTimeSSE', () => {
 
     await streamDataLayerData(
       mockDataLayerRealTime.id,
-      'cookie',
       mockStreamer,
       mockServices
     );

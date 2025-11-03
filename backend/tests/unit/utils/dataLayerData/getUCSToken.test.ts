@@ -1,12 +1,12 @@
 import { beforeEach, describe, expect, it, vi, Mock } from 'vitest';
-import { getCsrfHandshake } from '../../../../src/utils/dataLayerData/getCsrfHandshake';
+import { getUCSToken } from '../../../../src/utils/dataLayerData/getUCSToken';
 
-describe('getCsrfHandshake', () => {
+describe('getUCSToken', () => {
   const mockUcsUrl =
     'https://test.com/api/v1/experiment-executions/874e725b-236e-4159-888c-c7b41f68ed53';
   const expectUcsCsrfUrl = 'https://test.com/api/v1/csrf-token';
   const mockAccessToken = `mockAccessToken123${Date.now()}`;
-  const mockCookieHeader = `some_cookie=some_value; access_token=${mockAccessToken}; another_cookie=another_value`;
+  const mockAuthHeaders = { Authorization: `Bearer ${mockAccessToken}` };
 
   let mockGetDataFromAPI: Mock;
 
@@ -25,10 +25,10 @@ describe('getCsrfHandshake', () => {
       errors: [],
     });
 
-    const { csrfToken, errors } = await getCsrfHandshake(
+    const { csrfToken, errors } = await getUCSToken(
       mockUcsUrl,
       mockGetDataFromAPI,
-      mockCookieHeader
+      mockAuthHeaders
     );
 
     expect(mockGetDataFromAPI).toHaveBeenCalledWith(expectUcsCsrfUrl, {
@@ -38,18 +38,18 @@ describe('getCsrfHandshake', () => {
     expect(errors).toEqual([]);
   });
 
-  it('should return an error if access_token is missing from cookieHeader', async () => {
-    const cookieWithoutAccessToken = 'other_cookie=value';
-    const { csrfToken, errors } = await getCsrfHandshake(
+  it('should return an error if Authorization header is missing', async () => {
+    const authHeadersWithoutToken = {};
+    const { csrfToken, errors } = await getUCSToken(
       mockUcsUrl,
       mockGetDataFromAPI,
-      cookieWithoutAccessToken
+      authHeadersWithoutToken
     );
 
     expect(mockGetDataFromAPI).not.toHaveBeenCalled();
     expect(csrfToken).toBeNull();
     expect(errors).toContain(
-      'Missing access_token in cookieHeader for CSRF handshake.'
+      'Missing Authorization header for CSRF handshake.'
     );
   });
 
@@ -61,10 +61,10 @@ describe('getCsrfHandshake', () => {
       errors: apiErrors,
     });
 
-    const { csrfToken, errors } = await getCsrfHandshake(
+    const { csrfToken, errors } = await getUCSToken(
       mockUcsUrl,
       mockGetDataFromAPI,
-      mockCookieHeader
+      mockAuthHeaders
     );
 
     expect(mockGetDataFromAPI).toHaveBeenCalledWith(expectUcsCsrfUrl, {
@@ -83,10 +83,10 @@ describe('getCsrfHandshake', () => {
       errors: [],
     });
 
-    const { csrfToken, errors } = await getCsrfHandshake(
+    const { csrfToken, errors } = await getUCSToken(
       mockUcsUrl,
       mockGetDataFromAPI,
-      mockCookieHeader
+      mockAuthHeaders
     );
 
     expect(mockGetDataFromAPI).toHaveBeenCalledWith(expectUcsCsrfUrl, {
@@ -105,10 +105,10 @@ describe('getCsrfHandshake', () => {
       errors: [],
     });
 
-    const { csrfToken, errors } = await getCsrfHandshake(
+    const { csrfToken, errors } = await getUCSToken(
       mockUcsUrl,
       mockGetDataFromAPI,
-      mockCookieHeader
+      mockAuthHeaders
     );
 
     expect(mockGetDataFromAPI).toHaveBeenCalledWith(expectUcsCsrfUrl, {
@@ -125,10 +125,10 @@ describe('getCsrfHandshake', () => {
     const unexpectedError = new Error('Something went wrong');
     mockGetDataFromAPI.mockRejectedValueOnce(unexpectedError);
 
-    const { csrfToken, errors } = await getCsrfHandshake(
+    const { csrfToken, errors } = await getUCSToken(
       mockUcsUrl,
       mockGetDataFromAPI,
-      mockCookieHeader
+      mockAuthHeaders
     );
 
     expect(mockGetDataFromAPI).toHaveBeenCalledWith(expectUcsCsrfUrl, {

@@ -6,6 +6,7 @@ import { SourceType } from '../types/dataSource.types.js';
 import { DataLayerDataType } from '../types/dataLayer.types.js';
 import { getExpectedResponse } from '../utils/apiResponseTransformer/getExpectedResponse.js';
 import { BoundingBox } from '../utils/apiResponseTransformer/getFeaturesBounds.js';
+import { IGetUCSToken } from '../utils/dataLayerData/getUCSToken.js';
 
 export interface DataLayerWithAssociations extends DataLayer {
   datasource: DataSource & {
@@ -35,8 +36,7 @@ export type IGetDataFromDB = (
 ) => Promise<GetDataFromDBResult>;
 
 export type IGetAPIAuthInfo = (
-  securityConfig: SecurityConfiguration,
-  cookieHeader: string
+  securityConfig: SecurityConfiguration
 ) => Promise<GetAPIAuthInfoResult>;
 
 export type IGetDataFromAPI = (
@@ -44,16 +44,6 @@ export type IGetDataFromAPI = (
   headers: Record<string, string>,
   timeout?: number
 ) => Promise<GetDataFromAPIResult>;
-
-export type ICsrfHandshake = (
-  ucsUrl: string,
-  getDataFromAPIImpl: IGetDataFromAPI,
-  cookieHeader: string
-) => Promise<{
-  csrfToken: string | null;
-  ucsCookie: string | null;
-  errors: string[];
-}>;
 
 export async function getDataFromDB(
   dataLayerId: string
@@ -169,12 +159,11 @@ export async function getDataFromAPI(
 
 export const fetchDataLayerData = async (
   dataLayerId: string,
-  cookieHeader: string,
   dependencies: {
     getDataFromDB: IGetDataFromDB;
     getAPIAuthInfo: IGetAPIAuthInfo;
     getDataFromAPI: IGetDataFromAPI;
-    getCsrfHandshake: ICsrfHandshake;
+    getUCSToken: IGetUCSToken;
   },
   type: DataLayerDataType = DataLayerDataType.GEO
 ): Promise<{
@@ -187,7 +176,7 @@ export const fetchDataLayerData = async (
     getDataFromDB: getDataFromDBImpl,
     getAPIAuthInfo: getAPIAuthInfoImpl,
     getDataFromAPI: getDataFromAPIImpl,
-    getCsrfHandshake: getCsrfHandshakeImpl,
+    getUCSToken: getUCSTokenImpl,
   } = dependencies;
   const allErrors: string[] = [];
   let data: unknown = null;
@@ -211,8 +200,7 @@ export const fetchDataLayerData = async (
 
     const { headers: authHeaders, errors: authErrors } =
       await getAPIAuthInfoImpl(
-        dataLayerWithConfigs.datasource.SecurityConfiguration,
-        cookieHeader
+        dataLayerWithConfigs.datasource.SecurityConfiguration
       );
     allErrors.push(...authErrors);
 
@@ -232,7 +220,7 @@ export const fetchDataLayerData = async (
         csrfToken,
         ucsCookie,
         errors: csrfErrors,
-      } = await getCsrfHandshakeImpl(url, getDataFromAPIImpl, cookieHeader);
+      } = await getUCSTokenImpl(url, getDataFromAPIImpl, authHeaders);
       allErrors.push(...csrfErrors);
 
       if (csrfToken && ucsCookie) {

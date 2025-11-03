@@ -9,7 +9,10 @@ import {
 } from '@services/map.service.js';
 import { FastifyReply, FastifyRequest } from 'fastify';
 import { constants as HTTP_CONSTANTS } from 'node:http2';
-import { exportMapAsImage } from '@services/mapExport.service.js';
+import {
+  exportMapAsData,
+  exportMapAsImage,
+} from '@services/mapExport.service.js';
 import { authProvider } from '../providers/provider-resolver.js';
 import { FilterRoute } from '../types/filter.type.js';
 import { MapBody, MapParams } from '../types/map.types.js';
@@ -346,6 +349,47 @@ export const exportMapImage = async (
       error: 'Missing export data',
       details: 'exportData query parameter is required.',
     });
+  } catch (error) {
+    const errorMessage =
+      error instanceof Error ? error.message : 'Unknown error';
+
+    if (errorMessage.includes('not found')) {
+      return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+        error: 'Error exporting map',
+        details: errorMessage,
+      });
+    }
+    return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+      error: 'Error exporting map',
+    });
+  }
+};
+
+export const exportMapData = async (
+  req: FastifyRequest<ExportRoute>,
+  res: FastifyReply
+): Promise<void> => {
+  try {
+    const { mapId } = req.params;
+
+    if (!mapId) {
+      return res
+        .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
+        .send({ error: 'Error exporting map', details: 'mapId is required' });
+    }
+
+    const { userInfo } = await authProvider.getUserInfo(
+      req.cookies.access_token
+    );
+    const cookieHeader = req.headers.cookie ?? '';
+
+    const geoJson = await exportMapAsData(mapId, userInfo.sub, cookieHeader);
+
+    res.header('Content-Type', 'application/json');
+
+    res.header('Content-Disposition', 'attachment; filename="data.geojson"');
+
+    return res.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send(geoJson);
   } catch (error) {
     const errorMessage =
       error instanceof Error ? error.message : 'Unknown error';

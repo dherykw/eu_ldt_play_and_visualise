@@ -2,6 +2,7 @@ import { FastifyInstance } from 'fastify';
 import {
   createMapSchema,
   deleteMapSchema,
+  exportMapDataSchema,
   exportMapImageSchema,
   getMapByIdSchema,
   getMapByNameSchema,
@@ -16,6 +17,7 @@ import {
   getMapByName,
   listMaps,
   exportMapImage,
+  exportMapData,
 } from '@controllers/map.controller.js';
 import { FilterRoute } from '../types/filter.type.js';
 import { MapRoute } from '../types/map.types.js';
@@ -88,5 +90,14 @@ export async function mapRoutes(server: FastifyInstance) {
       schema: exportMapImageSchema,
     },
     exportMapImage
+  );
+
+  server.get<ExportRoute>(
+    '/maps/:mapId/data',
+    {
+      preHandler: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
+      schema: exportMapDataSchema,
+    },
+    exportMapData
   );
 }

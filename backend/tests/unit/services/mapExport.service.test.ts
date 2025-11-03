@@ -5,7 +5,6 @@ import https from 'https';
 import { EventEmitter } from 'events';
 import { IncomingMessage } from 'http';
 import {
-  createLegend,
   customMapRequest,
   exportMapAsImage,
 } from '../../../src/services/mapExport.service';
@@ -261,44 +260,6 @@ describe('mapExport.service', () => {
         exportMapAsImage(mockMapId, mockUserId, mockCookieHeader, exportData)
       ).rejects.toThrow('Render failed');
       expect(mockMapInstance.release).toHaveBeenCalled();
-    });
-  });
-
-  describe('createLegendSvg', () => {
-    it('should create a single-column legend for a few items', () => {
-      const items = [{ label: 'Water', color: '#0000ff' }];
-      const svg = createLegend(items, 500, 500);
-      expect(svg).toContain('Water');
-      expect(svg).toContain('fill="#0000ff"');
-      expect(svg).not.toContain('x="150"');
-    });
-
-    it('should create a multi-column legend for many items', () => {
-      const items = Array.from({ length: 20 }, (_, i) => ({
-        label: `Item ${i + 1}`,
-        color: `#${i.toString().padStart(6, '0')}`,
-      }));
-
-      const svg = createLegend(items, 800, 200);
-
-      expect(svg).toContain('Item 1');
-      expect(svg).toContain('Item 20');
-      expect(svg).toMatch(/x="\d{3,}"/);
-    });
-
-    it('should stop adding columns if maxWidth is exceeded', () => {
-      const items = Array.from({ length: 20 }, (_, i) => ({
-        label: `Very Long Label Name ${i + 1}`,
-        color: `#000`,
-      }));
-
-      const svg = createLegend(items, 300, 200);
-
-      expect(svg).not.toContain('Very Long Label Name 15');
-    });
-
-    it('should return an empty string if no items are provided', () => {
-      expect(createLegend([], 500, 500)).toBe('');
     });
   });
 

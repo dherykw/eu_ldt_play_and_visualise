@@ -4415,6 +4415,91 @@ paths:
                 type: string
             required:
               - error
+  /api/maps/{mapId}/data:
+    get:
+      summary: Export a map as a data
+      description: Returns a downloadable data file (GeoJSON).
+      tags:
+        - Maps
+      parameters:
+        - type: string
+          format: uuid
+          description: ID of the map to export.
+          required: true
+          in: path
+          name: mapId
+      responses:
+        '200':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              type:
+                type: string
+                enum:
+                  - FeatureCollection
+              features:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    type:
+                      type: string
+                      enum:
+                        - Feature
+                    geometry: true
+                    properties: true
+                  required:
+                    - type
+                    - geometry
+                    - properties
+            required:
+              - type
+              - features
+        '400':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+        '403':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+        '404':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+        '500':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
   /api/notifications/{DATALAYER_ID}/{API_KEY}:
     post:
       summary: Create a new notification

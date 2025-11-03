@@ -1,3 +1,10 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Luis Aviles
+ *   Victor J. Ruiperez
+ */
 import { findAllCookies } from '@controllers/cookies.controller.js';
 import { getCookiesSchema } from '@schemas/cookies.schema.js';
 import { FastifyInstance } from 'fastify';

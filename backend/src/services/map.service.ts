@@ -1,3 +1,11 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Fernando Navarro Páez
+ *   Diego Urseira
+ *   Luis Aviles
+ */
 import { DataLayer } from '@models/dataLayer.model.js';
 import { Map } from '@models/map.model.js';
 import { MapDatalayer } from '@models/mapDatalayer.model.js';

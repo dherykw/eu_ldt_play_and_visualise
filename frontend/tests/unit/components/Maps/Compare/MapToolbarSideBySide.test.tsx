@@ -1,3 +1,10 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Diego Urseira
+ *   Fernando Navarro Páez
+ */
 import { render, screen } from '@testing-library/react';
 import MapToolbarSideBySide from '../../../../../src/components/Maps/Compare/MapToolbarSideBySide';
 import MapLayersDropdown from '../../../../../src/components/Maps/Compare/MapLayersDropdown';

@@ -1,3 +1,12 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Fernando Navarro Páez
+ *   Victor J. Ruiperez
+ *   Anthony Leon |NUNSYS
+ *   Anthony Leon
+ */
 import os from 'node:os';
 import checkDiskSpace from 'check-disk-space';
 import { HealthCheck } from '../types/health-check.model.js';

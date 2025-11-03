@@ -1,3 +1,9 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Luis Aviles
+ */
 import { beforeEach, describe, expect, it, Mock, vi } from 'vitest';
 import { DataLayer } from '../../../src/models/dataLayer.model';
 import { Plot } from '../../../src/models/plot.model';
@@ -20,11 +26,13 @@ import {
   deleteAssetHandler,
   updateAssetHandler,
 } from '../../../src/utils/assetHelper';
+import { toPlotResponse } from '../../../src/utils/plots.mapper';
 
 vi.mock('../../../src/models/plot.model');
 vi.mock('../../../src/models/dataLayer.model');
 vi.mock('../../../src/utils/assetHelper');
 vi.mock('../../../src/services/asset.service');
+vi.mock('../../../src/utils/plots.mapper');
 
 describe('createPlotService', () => {
   let mockTransaction: any;
@@ -83,8 +91,23 @@ describe('createPlotService', () => {
       },
     };
 
+    const expectedMappedResult = {
+      id: 'plot-id',
+      name: 'Test Plot',
+      owner: 'user-123',
+      associationType: 'direct',
+      plotType: 'scatter',
+      configuration: {
+        x: 'column1',
+        y: 'column2',
+        color: 'blue',
+        size: 5,
+      },
+    };
+
     (DataLayer.findByPk as Mock).mockResolvedValue(mockDataLayer);
     (Plot.create as Mock).mockResolvedValue(mockPlot);
+    (toPlotResponse as Mock).mockReturnValue(expectedMappedResult);
 
     const mockAssetBody = { asset: 'plot-data' };
     (createAssetHandler as Mock).mockResolvedValue(mockAssetBody);
@@ -124,9 +147,10 @@ describe('createPlotService', () => {
     );
 
     expect(insertAsset).toHaveBeenCalledWith(mockAssetBody, mockTransaction);
+    expect(toPlotResponse).toHaveBeenCalledWith(mockPlot.dataValues);
     expect(mockTransaction.commit).toHaveBeenCalledOnce();
     expect(mockTransaction.rollback).not.toHaveBeenCalled();
-    expect(result).toEqual(mockPlot.dataValues);
+    expect(result).toEqual(expectedMappedResult);
   });
 
   it('should throw error when DataLayer is not found', async () => {
@@ -236,83 +260,220 @@ describe('createPlotService', () => {
     expect(mockTransaction.commit).not.toHaveBeenCalled();
   });
 
-  it('should handle different plot types and association types', async () => {
-    const testCases = [
-      {
-        plotType: PlotType.BAR_DIAGRAM,
-        associationType: PlotAssociationType.ELEMENT,
+  it('should handle BAR_DIAGRAM with ELEMENT association', async () => {
+    const specificBody = {
+      name: 'BAR_DIAGRAM Plot',
+      associationType: PlotAssociationType.ELEMENT,
+      plotType: PlotType.BAR_DIAGRAM,
+      configuration: { data: 'test' },
+    };
+
+    const mockDataLayer = { id: mockDataLayerId, name: 'Test DataLayer' };
+    const mockPlot = {
+      dataValues: {
+        id: 'BAR_DIAGRAM-plot-id',
+        name: 'BAR_DIAGRAM Plot',
+        association_type: PlotAssociationType.ELEMENT,
+        plot_type: PlotType.BAR_DIAGRAM,
+        owner_id: mockUserId,
+        configuration: specificBody.configuration,
+        data_layer_id: mockDataLayerId,
       },
-      {
-        plotType: PlotType.TIME_SERIES_PLOT,
-        associationType: PlotAssociationType.LAYER,
-      },
-      {
-        plotType: PlotType.HISTOGRAM,
-        associationType: PlotAssociationType.SCENARIO,
-      },
-      {
-        plotType: PlotType.SCATTERPLOT,
-        associationType: PlotAssociationType.ELEMENT,
-      },
-    ];
+    };
 
-    await Promise.all(
-      testCases.map(async (testCase) => {
-        const specificBody = {
-          name: `${testCase.plotType} Plot`,
-          associationType: testCase.associationType,
-          plotType: testCase.plotType,
-          configuration: { data: 'test' },
-        };
+    const expectedMappedResult = {
+      id: 'BAR_DIAGRAM-plot-id',
+      name: 'BAR_DIAGRAM Plot',
+      owner: mockUserId,
+      associationType: PlotAssociationType.ELEMENT,
+      plotType: PlotType.BAR_DIAGRAM,
+      configuration: specificBody.configuration,
+    };
 
-        const mockDataLayer = { id: mockDataLayerId, name: 'Test DataLayer' };
-        const mockPlot = {
-          dataValues: {
-            id: `${testCase.plotType}-plot-id`,
-            name: `${testCase.plotType} Plot`,
-            association_type: testCase.associationType,
-            plot_type: testCase.plotType,
-            owner_id: mockUserId,
-            configuration: specificBody.configuration,
-            data_layer_id: mockDataLayerId,
-          },
-        };
+    (DataLayer.findByPk as Mock).mockResolvedValue(mockDataLayer);
+    (Plot.create as Mock).mockResolvedValue(mockPlot);
+    (toPlotResponse as Mock).mockReturnValue(expectedMappedResult);
+    (createAssetHandler as Mock).mockResolvedValue({ asset: 'data' });
+    (insertAsset as Mock).mockResolvedValue(undefined);
 
-        (DataLayer.findByPk as Mock).mockResolvedValue(mockDataLayer);
-        (Plot.create as Mock).mockImplementation((plotData) => {
-          return {
-            dataValues: {
-              id: `${plotData.plot_type}-plot-id`,
-              name: plotData.name,
-              association_type: plotData.association_type,
-              plot_type: plotData.plot_type,
-              owner_id: mockUserId,
-              configuration: plotData.configuration,
-              data_layer_id: mockDataLayerId,
-            },
-          };
-        });
-        (createAssetHandler as Mock).mockResolvedValue({ asset: 'data' });
-        (insertAsset as Mock).mockResolvedValue(undefined);
-
-        const result = await createPlotService(
-          specificBody,
-          mockDataLayerId,
-          mockUserId
-        );
-
-        expect(Plot.create).toHaveBeenCalledWith(
-          expect.objectContaining({
-            plot_type: testCase.plotType,
-            association_type: testCase.associationType,
-            name: `${testCase.plotType} Plot`,
-          }),
-          { transaction: mockTransaction }
-        );
-
-        expect(result).toEqual(mockPlot.dataValues);
-      })
+    const result = await createPlotService(
+      specificBody,
+      mockDataLayerId,
+      mockUserId
     );
+
+    expect(Plot.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        plot_type: PlotType.BAR_DIAGRAM,
+        association_type: PlotAssociationType.ELEMENT,
+        name: 'BAR_DIAGRAM Plot',
+      }),
+      { transaction: mockTransaction }
+    );
+
+    expect(result).toEqual(expectedMappedResult);
+  });
+
+  it('should handle TIME_SERIES_PLOT with LAYER association', async () => {
+    const specificBody = {
+      name: 'TIME_SERIES_PLOT Plot',
+      associationType: PlotAssociationType.LAYER,
+      plotType: PlotType.TIME_SERIES_PLOT,
+      configuration: { data: 'test' },
+    };
+
+    const mockDataLayer = { id: mockDataLayerId, name: 'Test DataLayer' };
+    const mockPlot = {
+      dataValues: {
+        id: 'TIME_SERIES_PLOT-plot-id',
+        name: 'TIME_SERIES_PLOT Plot',
+        association_type: PlotAssociationType.LAYER,
+        plot_type: PlotType.TIME_SERIES_PLOT,
+        owner_id: mockUserId,
+        configuration: specificBody.configuration,
+        data_layer_id: mockDataLayerId,
+      },
+    };
+
+    const expectedMappedResult = {
+      id: 'TIME_SERIES_PLOT-plot-id',
+      name: 'TIME_SERIES_PLOT Plot',
+      owner: mockUserId,
+      associationType: PlotAssociationType.LAYER,
+      plotType: PlotType.TIME_SERIES_PLOT,
+      configuration: specificBody.configuration,
+    };
+
+    (DataLayer.findByPk as Mock).mockResolvedValue(mockDataLayer);
+    (Plot.create as Mock).mockResolvedValue(mockPlot);
+    (toPlotResponse as Mock).mockReturnValue(expectedMappedResult);
+    (createAssetHandler as Mock).mockResolvedValue({ asset: 'data' });
+    (insertAsset as Mock).mockResolvedValue(undefined);
+
+    const result = await createPlotService(
+      specificBody,
+      mockDataLayerId,
+      mockUserId
+    );
+
+    expect(Plot.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        plot_type: PlotType.TIME_SERIES_PLOT,
+        association_type: PlotAssociationType.LAYER,
+        name: 'TIME_SERIES_PLOT Plot',
+      }),
+      { transaction: mockTransaction }
+    );
+
+    expect(result).toEqual(expectedMappedResult);
+  });
+
+  it('should handle HISTOGRAM with SCENARIO association', async () => {
+    const specificBody = {
+      name: 'HISTOGRAM Plot',
+      associationType: PlotAssociationType.SCENARIO,
+      plotType: PlotType.HISTOGRAM,
+      configuration: { data: 'test' },
+    };
+
+    const mockDataLayer = { id: mockDataLayerId, name: 'Test DataLayer' };
+    const mockPlot = {
+      dataValues: {
+        id: 'HISTOGRAM-plot-id',
+        name: 'HISTOGRAM Plot',
+        association_type: PlotAssociationType.SCENARIO,
+        plot_type: PlotType.HISTOGRAM,
+        owner_id: mockUserId,
+        configuration: specificBody.configuration,
+        data_layer_id: mockDataLayerId,
+      },
+    };
+
+    const expectedMappedResult = {
+      id: 'HISTOGRAM-plot-id',
+      name: 'HISTOGRAM Plot',
+      owner: mockUserId,
+      associationType: PlotAssociationType.SCENARIO,
+      plotType: PlotType.HISTOGRAM,
+      configuration: specificBody.configuration,
+    };
+
+    (DataLayer.findByPk as Mock).mockResolvedValue(mockDataLayer);
+    (Plot.create as Mock).mockResolvedValue(mockPlot);
+    (toPlotResponse as Mock).mockReturnValue(expectedMappedResult);
+    (createAssetHandler as Mock).mockResolvedValue({ asset: 'data' });
+    (insertAsset as Mock).mockResolvedValue(undefined);
+
+    const result = await createPlotService(
+      specificBody,
+      mockDataLayerId,
+      mockUserId
+    );
+
+    expect(Plot.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        plot_type: PlotType.HISTOGRAM,
+        association_type: PlotAssociationType.SCENARIO,
+        name: 'HISTOGRAM Plot',
+      }),
+      { transaction: mockTransaction }
+    );
+
+    expect(result).toEqual(expectedMappedResult);
+  });
+
+  it('should handle SCATTERPLOT with ELEMENT association', async () => {
+    const specificBody = {
+      name: 'SCATTERPLOT Plot',
+      associationType: PlotAssociationType.ELEMENT,
+      plotType: PlotType.SCATTERPLOT,
+      configuration: { data: 'test' },
+    };
+
+    const mockDataLayer = { id: mockDataLayerId, name: 'Test DataLayer' };
+    const mockPlot = {
+      dataValues: {
+        id: 'SCATTERPLOT-plot-id',
+        name: 'SCATTERPLOT Plot',
+        association_type: PlotAssociationType.ELEMENT,
+        plot_type: PlotType.SCATTERPLOT,
+        owner_id: mockUserId,
+        configuration: specificBody.configuration,
+        data_layer_id: mockDataLayerId,
+      },
+    };
+
+    const expectedMappedResult = {
+      id: 'SCATTERPLOT-plot-id',
+      name: 'SCATTERPLOT Plot',
+      owner: mockUserId,
+      associationType: PlotAssociationType.ELEMENT,
+      plotType: PlotType.SCATTERPLOT,
+      configuration: specificBody.configuration,
+    };
+
+    (DataLayer.findByPk as Mock).mockResolvedValue(mockDataLayer);
+    (Plot.create as Mock).mockResolvedValue(mockPlot);
+    (toPlotResponse as Mock).mockReturnValue(expectedMappedResult);
+    (createAssetHandler as Mock).mockResolvedValue({ asset: 'data' });
+    (insertAsset as Mock).mockResolvedValue(undefined);
+
+    const result = await createPlotService(
+      specificBody,
+      mockDataLayerId,
+      mockUserId
+    );
+
+    expect(Plot.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        plot_type: PlotType.SCATTERPLOT,
+        association_type: PlotAssociationType.ELEMENT,
+        name: 'SCATTERPLOT Plot',
+      }),
+      { transaction: mockTransaction }
+    );
+
+    expect(result).toEqual(expectedMappedResult);
   });
 
   it('should handle complex configuration objects', async () => {
@@ -339,8 +500,18 @@ describe('createPlotService', () => {
       },
     };
 
+    const expectedMappedResult = {
+      id: 'complex-plot-id',
+      name: 'Complex Configuration Plot',
+      owner: mockUserId,
+      associationType: 'advanced',
+      plotType: 'multi-layer',
+      configuration: complexBody.configuration,
+    };
+
     (DataLayer.findByPk as Mock).mockResolvedValue(mockDataLayer);
     (Plot.create as Mock).mockResolvedValue(mockPlot);
+    (toPlotResponse as Mock).mockReturnValue(expectedMappedResult);
     (createAssetHandler as Mock).mockResolvedValue({ asset: 'complex-data' });
     (insertAsset as Mock).mockResolvedValue(undefined);
 
@@ -381,8 +552,18 @@ describe('createPlotService', () => {
       },
     };
 
+    const expectedMappedResult = {
+      id: 'minimal-plot-id',
+      name: 'Minimal Plot',
+      owner: mockUserId,
+      associationType: 'simple',
+      plotType: 'basic',
+      configuration: {},
+    };
+
     (DataLayer.findByPk as Mock).mockResolvedValue(mockDataLayer);
     (Plot.create as Mock).mockResolvedValue(mockPlot);
+    (toPlotResponse as Mock).mockReturnValue(expectedMappedResult);
     (createAssetHandler as Mock).mockResolvedValue({ asset: 'minimal-data' });
     (insertAsset as Mock).mockResolvedValue(undefined);
 
@@ -399,7 +580,7 @@ describe('createPlotService', () => {
       { transaction: mockTransaction }
     );
 
-    expect(result).toEqual(mockPlot.dataValues);
+    expect(result).toEqual(expectedMappedResult);
   });
 
   it('should handle null configuration', async () => {
@@ -423,8 +604,18 @@ describe('createPlotService', () => {
       },
     };
 
+    const expectedMappedResult = {
+      id: 'null-config-plot-id',
+      name: 'Null Config Plot',
+      owner: mockUserId,
+      associationType: PlotAssociationType.ELEMENT,
+      plotType: PlotType.BAR_DIAGRAM,
+      configuration: {},
+    };
+
     (DataLayer.findByPk as Mock).mockResolvedValue(mockDataLayer);
     (Plot.create as Mock).mockResolvedValue(mockPlot);
+    (toPlotResponse as Mock).mockReturnValue(expectedMappedResult);
     (createAssetHandler as Mock).mockResolvedValue({
       asset: 'null-config-data',
     });
@@ -443,7 +634,7 @@ describe('createPlotService', () => {
       { transaction: mockTransaction }
     );
 
-    expect(result).toEqual(mockPlot.dataValues);
+    expect(result).toEqual(expectedMappedResult);
   });
 
   it('should handle transaction commit failure', async () => {
@@ -489,8 +680,18 @@ describe('createPlotService', () => {
       },
     };
 
+    const expectedMappedResult = {
+      id: 'plot-id',
+      name: 'Test Plot',
+      owner: 'user-123',
+      associationType: 'direct',
+      plotType: 'scatter',
+      configuration: mockBody.configuration,
+    };
+
     (DataLayer.findByPk as Mock).mockResolvedValue(mockDataLayer);
     (Plot.create as Mock).mockResolvedValue(mockPlot);
+    (toPlotResponse as Mock).mockReturnValue(expectedMappedResult);
     (createAssetHandler as Mock).mockResolvedValue({ asset: 'plot-data' });
     (insertAsset as Mock).mockResolvedValue(undefined);
 
@@ -527,8 +728,18 @@ describe('createPlotService', () => {
       },
     };
 
+    const expectedMappedResult = {
+      id: 'special-plot-id',
+      name: 'Test Plot (2024) - Analysis #1 @special chars!',
+      owner: mockUserId,
+      associationType: 'direct',
+      plotType: 'scatter',
+      configuration: specialNameBody.configuration,
+    };
+
     (DataLayer.findByPk as Mock).mockResolvedValue(mockDataLayer);
     (Plot.create as Mock).mockResolvedValue(mockPlot);
+    (toPlotResponse as Mock).mockReturnValue(expectedMappedResult);
     (createAssetHandler as Mock).mockResolvedValue({ asset: 'special-data' });
     (insertAsset as Mock).mockResolvedValue(undefined);
 
@@ -551,18 +762,59 @@ describe('createPlotService', () => {
 
 describe('listPlotsService', () => {
   const mockDataLayerId = 'data-layer-123';
-  const mockPlots = [
-    { dataValues: { id: 'plot-1', name: 'Plot 1' } },
-    { dataValues: { id: 'plot-2', name: 'Plot 2' } },
-  ];
 
   beforeEach(() => {
     vi.clearAllMocks();
   });
 
   it('should return a list of plots for a given dataLayerId', async () => {
+    const mockPlots = [
+      {
+        dataValues: {
+          id: 'plot-1',
+          name: 'Plot 1',
+          owner_id: 'owner-1',
+          association_type: 'ELEMENT',
+          plot_type: 'BAR_DIAGRAM',
+          configuration: {},
+        },
+      },
+      {
+        dataValues: {
+          id: 'plot-2',
+          name: 'Plot 2',
+          owner_id: 'owner-2',
+          association_type: 'LAYER',
+          plot_type: 'PIE_CHART',
+          configuration: {},
+        },
+      },
+    ];
+
+    const expectedMappedResults = [
+      {
+        id: 'plot-1',
+        name: 'Plot 1',
+        owner: 'owner-1',
+        associationType: 'ELEMENT',
+        plotType: 'BAR_DIAGRAM',
+        configuration: {},
+      },
+      {
+        id: 'plot-2',
+        name: 'Plot 2',
+        owner: 'owner-2',
+        associationType: 'LAYER',
+        plotType: 'PIE_CHART',
+        configuration: {},
+      },
+    ];
+
     (DataLayer.findByPk as Mock).mockResolvedValue({ id: mockDataLayerId });
     (Plot.findAll as Mock).mockResolvedValue(mockPlots);
+    (toPlotResponse as Mock)
+      .mockReturnValueOnce(expectedMappedResults[0])
+      .mockReturnValueOnce(expectedMappedResults[1]);
 
     const result = await listPlotsService(mockDataLayerId, []);
 
@@ -570,7 +822,10 @@ describe('listPlotsService', () => {
     expect(Plot.findAll).toHaveBeenCalledWith({
       where: { data_layer_id: mockDataLayerId, ...{} },
     });
-    expect(result).toEqual(mockPlots.map((plot) => plot.dataValues));
+    expect(toPlotResponse).toHaveBeenCalledTimes(2);
+    expect(toPlotResponse).toHaveBeenNthCalledWith(1, mockPlots[0].dataValues);
+    expect(toPlotResponse).toHaveBeenNthCalledWith(2, mockPlots[1].dataValues);
+    expect(result).toEqual(expectedMappedResults);
   });
 
   it('should throw an error if dataLayerId is not provided', async () => {
@@ -609,15 +864,35 @@ describe('listPlotsService', () => {
 describe('listPlotByIdService', () => {
   const mockDataLayerId = 'data-layer-123';
   const mockPlotId = 'plot-id-1';
-  const mockPlot = { dataValues: { id: mockPlotId, name: 'Test Plot' } };
 
   beforeEach(() => {
     vi.clearAllMocks();
   });
 
   it('should return a plot by its ID for a given dataLayerId', async () => {
+    const mockPlot = {
+      dataValues: {
+        id: mockPlotId,
+        name: 'Test Plot',
+        owner_id: 'owner-123',
+        association_type: 'ELEMENT',
+        plot_type: 'BAR_DIAGRAM',
+        configuration: {},
+      },
+    };
+
+    const expectedMappedResult = {
+      id: mockPlotId,
+      name: 'Test Plot',
+      owner: 'owner-123',
+      associationType: 'ELEMENT',
+      plotType: 'BAR_DIAGRAM',
+      configuration: {},
+    };
+
     (DataLayer.findByPk as Mock).mockResolvedValue({ id: mockDataLayerId });
     (Plot.findOne as Mock).mockResolvedValue(mockPlot);
+    (toPlotResponse as Mock).mockReturnValue(expectedMappedResult);
 
     const result = await listPlotByIdService(mockDataLayerId, mockPlotId);
 
@@ -625,7 +900,8 @@ describe('listPlotByIdService', () => {
     expect(Plot.findOne).toHaveBeenCalledWith({
       where: { data_layer_id: mockDataLayerId, id: mockPlotId },
     });
-    expect(result).toEqual(mockPlot.dataValues);
+    expect(toPlotResponse).toHaveBeenCalledWith(mockPlot.dataValues);
+    expect(result).toEqual(expectedMappedResult);
   });
 
   it('should throw an error if dataLayerId is not provided', async () => {
@@ -675,21 +951,36 @@ describe('listPlotByIdService', () => {
 describe('findPlotByNameService', () => {
   const mockDataLayerId = 'data-layer-123';
   const mockPlotName = 'Test Plot Name';
-  const mockPlot = {
-    dataValues: {
-      id: 'plot-id-1',
-      name: mockPlotName,
-      data_layer_id: mockDataLayerId,
-    },
-  };
 
   beforeEach(() => {
     vi.clearAllMocks();
   });
 
   it('should return a plot by its name for a given dataLayerId', async () => {
+    const mockPlot = {
+      dataValues: {
+        id: 'plot-id-1',
+        name: mockPlotName,
+        data_layer_id: mockDataLayerId,
+        owner_id: 'owner-123',
+        association_type: 'ELEMENT',
+        plot_type: 'BAR_DIAGRAM',
+        configuration: {},
+      },
+    };
+
+    const expectedMappedResult = {
+      id: 'plot-id-1',
+      name: mockPlotName,
+      owner: 'owner-123',
+      associationType: 'ELEMENT',
+      plotType: 'BAR_DIAGRAM',
+      configuration: {},
+    };
+
     (DataLayer.findByPk as Mock).mockResolvedValue({ id: mockDataLayerId });
     (Plot.findOne as Mock).mockResolvedValue(mockPlot);
+    (toPlotResponse as Mock).mockReturnValue(expectedMappedResult);
 
     const result = await findPlotByNameService(mockDataLayerId, mockPlotName);
 
@@ -697,7 +988,8 @@ describe('findPlotByNameService', () => {
     expect(Plot.findOne).toHaveBeenCalledWith({
       where: { data_layer_id: mockDataLayerId, name: mockPlotName },
     });
-    expect(result).toEqual(mockPlot.dataValues);
+    expect(toPlotResponse).toHaveBeenCalledWith(mockPlot.dataValues);
+    expect(result).toEqual(expectedMappedResult);
   });
 
   it('should return null if plot is not found for the given dataLayerId and name', async () => {
@@ -793,7 +1085,7 @@ describe('updatePlotService', () => {
     const mockPlot = {
       dataValues: {
         id: mockPlotId,
-        name: 'Updated Plot',
+        name: 'Old Plot Name',
         association_type: 'direct',
         plot_type: 'scatter',
         owner_id: mockUserId,
@@ -813,8 +1105,19 @@ describe('updatePlotService', () => {
       }),
     };
 
+    const expectedMappedResult = {
+      id: mockPlotId,
+      name: 'Old Plot Name',
+      owner: mockUserId,
+      associationType: 'direct',
+      plotType: 'scatter',
+      configuration: {},
+    };
+
     (DataLayer.findByPk as Mock).mockResolvedValue(mockDataLayer);
     (Plot.findByPk as Mock).mockResolvedValue(mockPlot);
+    (Plot.findOne as Mock).mockResolvedValue(null);
+    (toPlotResponse as Mock).mockReturnValue(expectedMappedResult);
     (updateAssetHandler as Mock).mockResolvedValue({
       assetId: 'asset-id-123',
       assetChange: { changed: true },
@@ -857,9 +1160,10 @@ describe('updatePlotService', () => {
       { lineage: 'data' },
       mockTransaction
     );
+    expect(toPlotResponse).toHaveBeenCalledWith(mockPlot.dataValues);
     expect(mockTransaction.commit).toHaveBeenCalled();
     expect(mockTransaction.rollback).not.toHaveBeenCalled();
-    expect(result).toEqual(mockPlot.dataValues);
+    expect(result).toEqual(expectedMappedResult);
   });
 
   it('should throw error when dataLayerId is not provided', async () => {

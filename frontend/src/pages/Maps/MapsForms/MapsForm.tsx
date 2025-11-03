@@ -1,3 +1,11 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Diego Urseira
+ *   Fernando Navarro Páez
+ *   Luis Aviles
+ */
 /* eslint-disable @typescript-eslint/indent */
 /* eslint-disable function-paren-newline */
 import { Box } from '@mui/material';
@@ -333,10 +341,7 @@ function MapsForm({
     } catch (error) {
       let errorMessage: CustomError;
       if (error instanceof Error) {
-        errorMessage = new CustomError(
-          error.message,
-          (error as { code?: string }).code ?? 'API_CALL_ERROR',
-        );
+        errorMessage = new CustomError(t('domains.maps.export.errorImage'), 'API_CALL_ERROR');
       } else {
         errorMessage = new CustomError('An unknown error occurred', 'UNKNOWN_ERROR');
       }
@@ -519,6 +524,7 @@ function MapsForm({
         // eslint-disable-next-line implicit-arrow-linebreak, prettier/prettier
         handleReorderLayers(activeKey, overKey, layerFields, getValues, setValue)}
       onExport={handleOpenExportModal}
+      isEditContext={isEditContext}
     />
   );
 

@@ -1,3 +1,9 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Luis Aviles
+ */
 import Plot from 'react-plotly.js';
 import { ConfigurationModel, PlotType } from '../../models/plots.model';
 import getBarDiagramData, { BarSeriesData } from './utils/barDiagram/BarDiagramDataProcessor';

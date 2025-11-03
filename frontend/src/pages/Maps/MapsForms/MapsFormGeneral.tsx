@@ -1,3 +1,11 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Diego Urseira
+ *   Luis Aviles
+ *   Fernando Navarro Páez
+ */
 import LayersOutlinedIcon from '@mui/icons-material/LayersOutlined';
 import MapOutlinedIcon from '@mui/icons-material/MapOutlined';
 import IosShareIcon from '@mui/icons-material/IosShare';
@@ -20,6 +28,7 @@ export interface MapsFormGeneralProps extends BaseMapFormProps {
   readonly onClickShowMapInformation?: () => void;
   readonly onClickShowLayersPlots?: () => void;
   readonly onExport?: () => void;
+  readonly isEditContext: boolean;
 }
 
 function MapsFormGeneral({
@@ -46,6 +55,7 @@ function MapsFormGeneral({
   onClickShowMapInformation,
   onClickShowLayersPlots,
   onExport,
+  isEditContext,
 }: Readonly<MapsFormGeneralProps>): React.ReactElement {
   const { t } = useTranslation();
   const TRANSLATION_PREFIX = 'domains.maps';
@@ -63,7 +73,12 @@ function MapsFormGeneral({
           padding: '0px 8px',
         }}
       >
-        <IconButton aria-label="Export map" onClick={onExport} data-testid="export-map-button">
+        <IconButton
+          aria-label="Export map"
+          onClick={onExport}
+          data-testid="export-map-button"
+          disabled={!isEditContext}
+        >
           <IosShareIcon />
         </IconButton>
       </Box>
@@ -181,6 +196,7 @@ export function MapsFormGeneralAdapter({
   showPlotForm,
   isReadOnly,
   onReorderLayers,
+  isEditContext,
 }: Readonly<FormMapComponentRenderProps<MapsFormData>>): React.ReactElement {
   return (
     <MapsFormGeneral
@@ -203,6 +219,7 @@ export function MapsFormGeneralAdapter({
       isReadOnly={isReadOnly}
       onReorderLayers={onReorderLayers}
       activeSection="map"
+      isEditContext={isEditContext}
     />
   );
 }

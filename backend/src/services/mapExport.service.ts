@@ -1,3 +1,9 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Diego Urseira
+ */
 import sharp from 'sharp';
 import mbgl, {
   RequestResponse,
@@ -5,6 +11,8 @@ import mbgl, {
 } from '@maplibre/maplibre-gl-native';
 import https from 'node:https';
 import { IncomingMessage } from 'node:http';
+import { getAPIAuthInfo } from '../utils/dataLayerData/getAPIAuthInfo.js';
+import { getUCSToken } from '../utils/dataLayerData/getUCSToken.js';
 import {
   calculateZoomFromBounds,
   combineBoundaries,
@@ -16,8 +24,6 @@ import { DataLayerDataType } from '../types/dataLayer.types.js';
 import { getMapByIdService } from './map.service.js';
 import {
   fetchDataLayerData,
-  getAPIAuthInfo,
-  getCsrfHandshake,
   getDataFromAPI,
   getDataFromDB,
 } from './dataLayerData.service.js';
@@ -34,19 +40,14 @@ function getLayers(layers: MapLayersPlots[]) {
     }));
 }
 
-async function getData(
-  dataId: string,
-  cookieHeader: string,
-  type: DataLayerDataType
-) {
+async function getData(dataId: string, type: DataLayerDataType) {
   const { data } = await fetchDataLayerData(
     dataId,
-    cookieHeader,
     {
       getDataFromDB,
       getAPIAuthInfo,
       getDataFromAPI,
-      getCsrfHandshake,
+      getUCSToken,
     },
     type
   );
@@ -103,7 +104,6 @@ export function customMapRequest(
 export async function exportMapAsImage(
   mapId: string,
   userId: string,
-  cookieHeader: string,
   exportData: ExportParams
 ): Promise<Buffer> {
   const options = {
@@ -121,11 +121,7 @@ export async function exportMapAsImage(
       throw new Error('map not found');
     }
 
-    const dataStyle = await getData(
-      mapData.style_url,
-      cookieHeader,
-      DataLayerDataType.BASE
-    );
+    const dataStyle = await getData(mapData.style_url, DataLayerDataType.BASE);
 
     const combineBoundary = combineBoundaries(mapData?.municipalities ?? []);
     const zoomLevel = calculateZoomFromBounds(
@@ -147,11 +143,7 @@ export async function exportMapAsImage(
     // eslint-disable-next-line no-restricted-syntax
     for (const layer of uniqueLayers) {
       // eslint-disable-next-line no-await-in-loop
-      const dataSource = await getData(
-        layer.id,
-        cookieHeader,
-        DataLayerDataType.GEO
-      );
+      const dataSource = await getData(layer.id, DataLayerDataType.GEO);
 
       map.addSource(layer.id, {
         type: 'geojson',
@@ -235,8 +227,7 @@ export async function exportMapAsImage(
 
 export async function exportMapAsData(
   mapId: string,
-  userId: string,
-  cookieHeader: string
+  userId: string
 ): Promise<GeoJSONFeatureCollection> {
   const mapData = await getMapByIdService(mapId, userId);
 
@@ -257,11 +248,7 @@ export async function exportMapAsData(
   // eslint-disable-next-line no-restricted-syntax
   for (const layer of uniqueLayers) {
     // eslint-disable-next-line no-await-in-loop
-    const dataSource = await getData(
-      layer.id,
-      cookieHeader,
-      DataLayerDataType.GEO
-    );
+    const dataSource = await getData(layer.id, DataLayerDataType.GEO);
 
     allFeatureCollections.push(dataSource as GeoJSONFeatureCollection);
   }

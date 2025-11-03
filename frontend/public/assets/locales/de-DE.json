@@ -304,7 +304,8 @@
         "mapLegend": "Legende zur Karte",
         "legend": "Legende zur Karte hinzufügen",
         "inputText": "Eingabetext",
-        "exporting": "Exportieren..."
+        "exporting": "Exportieren...",
+        "errorImage": "Beim Versuch, die Datei zu exportieren, ist ein Problem aufgetreten"
       }
     },
     "cookies": {

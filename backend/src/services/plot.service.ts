@@ -1,3 +1,10 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Luis Aviles
+ *   Fernando Navarro Páez
+ */
 import { DataLayer } from '@models/dataLayer.model.js';
 import { Plot, PlotAttributes } from '@models/plot.model.js';
 import {
@@ -12,6 +19,7 @@ import {
   updateAssetHandler,
 } from '../utils/assetHelper.js';
 import { buildQuery } from '../utils/buildQueryFilter.js';
+import { toPlotResponse } from '../utils/plots.mapper.js';
 import { insertAsset, updateAssetWithLineage } from './asset.service.js';
 
 export async function findPlotByNameService(
@@ -38,7 +46,7 @@ export async function findPlotByNameService(
     return null;
   }
 
-  return plot.dataValues;
+  return toPlotResponse(plot.dataValues);
 }
 
 export async function createPlotService(
@@ -89,7 +97,7 @@ export async function createPlotService(
 
     await transaction.commit();
 
-    return plot.dataValues;
+    return toPlotResponse(plot.dataValues);
   } catch (error) {
     await transaction.rollback();
     throw error;
@@ -112,7 +120,7 @@ export async function listPlotsService(dataLayerId: string, filters: any) {
       where: { data_layer_id: dataLayerId, ...filter },
     });
 
-    return plots.map((plot) => plot.dataValues);
+    return plots.map((plot) => toPlotResponse(plot.dataValues));
   } catch (err) {
     throw new Error(
       `Failed to list plots: ${err instanceof Error ? err.message : String(err)}`
@@ -141,7 +149,7 @@ export async function listPlotByIdService(dataLayerId: string, plotId: string) {
     throw new Error('Plot not found for dataLayerId');
   }
 
-  return plot.dataValues;
+  return toPlotResponse(plot.dataValues);
 }
 
 export async function updatePlotService(
@@ -211,7 +219,7 @@ export async function updatePlotService(
 
     await transaction.commit();
 
-    return plot.dataValues;
+    return toPlotResponse(plot.dataValues);
   } catch (err) {
     await transaction.rollback();
     throw err;

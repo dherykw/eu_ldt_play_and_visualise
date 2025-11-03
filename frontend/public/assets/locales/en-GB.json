@@ -304,7 +304,8 @@
         "mapLegend": "Map legend",
         "legend": "Add legend on map",
         "inputText": "Input text",
-        "exporting": "Exporting..."
+        "exporting": "Exporting...",
+        "errorImage": "We encountered an issue attempting to export the file"
       }
     },
     "cookies": {

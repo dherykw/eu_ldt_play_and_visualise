@@ -1,3 +1,9 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Fernando Navarro Páez
+ */
 import { render, screen, fireEvent, act, waitFor } from '@testing-library/react';
 import DataSources from '../../../../src/pages/DataSources/DataSources';
 import { BreadcrumbProvider } from '../../../../src/context/BreadcrumbContext';

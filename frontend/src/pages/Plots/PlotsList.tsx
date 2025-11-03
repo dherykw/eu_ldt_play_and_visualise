@@ -1,3 +1,9 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Luis Aviles
+ */
 import Box from '@mui/material/Box';
 import { GridColDef } from '@mui/x-data-grid';
 import { useCallback } from 'react';
@@ -34,7 +40,7 @@ function PlotsList({ data, actions, checkboxSelection }: PlotsListProps) {
       disableColumnMenu: true,
     },
     {
-      field: 'plot_type',
+      field: 'plotType',
       headerName: t('domains.plots.fields.plotType'),
       width: 200,
       sortable: true,

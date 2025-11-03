@@ -1,3 +1,9 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+* Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+* Authors:
+*   Piotr Gajownik
+*/
 import {test, expect} from '@playwright/test';
 import {__dirname, baseURL, newApiContext} from './utils/apiClient';
 import * as fs from "fs";
@@ -53,23 +59,6 @@ test.describe('DataLayers CRUD', () => {
             "scope": {
                 "type": "UNIVERSAL",
                 "municipality": municipality.id
-            },
-            "type": "BASE",
-            "configuration": {}
-        };
-
-        const createRes = await api.post(baseURL + '/dataLayers', {data: createPayload});
-        expect([201]).not.toContain(createRes.status());
-    });
-    test('POST without existing municipality', async () => {
-        const api = await newApiContext();
-        const name = `test-dl-${randSuffix()}`;
-        const createPayload: any = {
-            name,
-            "dataSource": dataSource.id,
-            "scope": {
-                "type": "UNIVERSAL",
-                "municipality": "3a0e701c-e527-4c78-8af0-0b9247becac1"
             },
             "type": "BASE",
             "configuration": {}

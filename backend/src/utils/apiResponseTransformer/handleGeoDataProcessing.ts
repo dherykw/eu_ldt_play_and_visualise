@@ -1,3 +1,9 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Fernando Navarro Páez
+ */
 import { SPECIFIC_TYPES } from '../apiResponseAnalyzer/types.js';
 import { extractGeoJsonProperties } from './extractGeoJsonProperties.js';
 import { fiwareNgsiV2ToGeoJson } from './fiwareNgsiV2ToGeoJson.js';

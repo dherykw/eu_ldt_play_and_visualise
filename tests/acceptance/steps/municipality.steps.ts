@@ -1,8 +1,13 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+* Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+* Authors:
+*   Piotr Gajownik
+*   Blanca Conceiçao San frutos
+*/
 import { Given, When, Then, Before } from "../support/hooks";
 import { MunicipalityPage } from "./pageObject/municipality.page";
-import { blockResponses } from "../support/commonFunctions";
-import { checkAccessibility } from "../support/checkAccessibility";
-import { expect } from "@playwright/test";
+import { blockResponses, checkAxeIfTagged } from "../support/commonFunctions";
 
 let municipalityPage: MunicipalityPage;
 
@@ -20,12 +25,7 @@ When(/^I (fill|edit) required fields for municipality "([^"]*)"/, async ({
                                                                            browser
                                                                          }, operation: string, name: string) => {
   await municipalityPage.fillMunicipalityForm(name, operation.includes("edit"));
-  if ($tags.includes("@axe") && browser.browserType()
-    .name() === "chromium") {
-    const violations = await checkAccessibility(page);
-    expect.soft(violations)
-      .toHaveLength(0);
-  }
+  await checkAxeIfTagged(page, { tags: $tags, browserName: browser.browserType().name() });
 });
 
 When("I fill municipality without {string} value", async ({}, emptyFieldName: string) => {

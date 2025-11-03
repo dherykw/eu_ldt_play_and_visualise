@@ -1,3 +1,9 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Luis Aviles
+ */
 import React from 'react';
 import Mutations from '../../components/Forms/Mutations';
 import { PlotsFormData as DSFormData, PlotsModel } from '../../models/plots.model';

@@ -1,3 +1,10 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Diego Urseira
+ *   Fernando Navarro Páez
+ */
 import { FastifyReply, FastifyRequest } from 'fastify';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { randomBytes } from 'node:crypto';
@@ -1282,7 +1289,6 @@ describe('map.controller', () => {
         params: { mapId },
         query: { exportData: JSON.stringify(mockExportData) },
         cookies: { access_token: fakeToken },
-        headers: { cookie: cookieHeader },
       } as any;
 
       vi.mocked(exportMapAsImage).mockResolvedValue(mockImageBuffer);
@@ -1292,7 +1298,6 @@ describe('map.controller', () => {
       expect(exportMapAsImage).toHaveBeenCalledWith(
         mapId,
         userId,
-        cookieHeader,
         mockExportData
       );
       expect(mockReply.header).toHaveBeenCalledWith(

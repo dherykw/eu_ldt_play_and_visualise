@@ -1,3 +1,10 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Fernando Navarro Páez
+ *   Diego Urseira
+ */
 export interface FormManagerProps<TData, TInitData = Partial<TData>> {
   readonly FormComponent: React.ComponentType<FormComponentRenderProps<TData>>;
   readonly initialData?: TInitData | null;

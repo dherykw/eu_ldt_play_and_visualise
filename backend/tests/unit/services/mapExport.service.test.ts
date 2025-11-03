@@ -1,9 +1,15 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Diego Urseira
+ */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import sharp from 'sharp';
 import mbgl from '@maplibre/maplibre-gl-native';
-import https from 'https';
-import { EventEmitter } from 'events';
-import { IncomingMessage } from 'http';
+import https from 'node:https';
+import { EventEmitter } from 'node:events';
+import { IncomingMessage } from 'node:http';
 import {
   customMapRequest,
   exportMapAsImage,
@@ -38,7 +44,6 @@ vi.mock('@maplibre/maplibre-gl-native', () => {
 
 const mockMapId = 'map-id-123';
 const mockUserId = 'user-id-abc';
-const mockCookieHeader = 'token=xyz;';
 const mockRawMapBuffer = Buffer.from('raw-pixel-data');
 const mockFinalImageBuffer = Buffer.from('final-processed-image');
 
@@ -110,12 +115,7 @@ describe('mapExport.service', () => {
         legend: false,
       };
 
-      const result = await exportMapAsImage(
-        mockMapId,
-        mockUserId,
-        mockCookieHeader,
-        exportData
-      );
+      const result = await exportMapAsImage(mockMapId, mockUserId, exportData);
 
       expect(mapService.getMapByIdService).toHaveBeenCalledWith(
         mockMapId,
@@ -158,12 +158,7 @@ describe('mapExport.service', () => {
         legend: true,
       };
 
-      await exportMapAsImage(
-        mockMapId,
-        mockUserId,
-        mockCookieHeader,
-        exportData
-      );
+      await exportMapAsImage(mockMapId, mockUserId, exportData);
 
       expect(sharp).toHaveBeenCalledTimes(2);
       expect(mockSharpInstance.composite).toHaveBeenCalledWith(
@@ -179,12 +174,7 @@ describe('mapExport.service', () => {
         legend: false,
       };
 
-      await exportMapAsImage(
-        mockMapId,
-        mockUserId,
-        mockCookieHeader,
-        exportData
-      );
+      await exportMapAsImage(mockMapId, mockUserId, exportData);
 
       expect(mockSharpInstance.jpeg).toHaveBeenCalled();
     });
@@ -197,12 +187,7 @@ describe('mapExport.service', () => {
         legend: false,
       };
 
-      await exportMapAsImage(
-        mockMapId,
-        mockUserId,
-        mockCookieHeader,
-        exportData
-      );
+      await exportMapAsImage(mockMapId, mockUserId, exportData);
 
       expect(mockSharpInstance.gif).toHaveBeenCalled();
     });
@@ -215,12 +200,7 @@ describe('mapExport.service', () => {
         legend: false,
       };
 
-      const result = await exportMapAsImage(
-        mockMapId,
-        mockUserId,
-        mockCookieHeader,
-        exportData
-      );
+      const result = await exportMapAsImage(mockMapId, mockUserId, exportData);
 
       expect(mockSharpInstance.png).toHaveBeenCalled();
       const resultString = result.toString('utf-8');
@@ -240,7 +220,7 @@ describe('mapExport.service', () => {
       };
 
       await expect(
-        exportMapAsImage(mockMapId, mockUserId, mockCookieHeader, exportData)
+        exportMapAsImage(mockMapId, mockUserId, exportData)
       ).rejects.toThrow('map not found');
     });
 
@@ -257,7 +237,7 @@ describe('mapExport.service', () => {
       };
 
       await expect(
-        exportMapAsImage(mockMapId, mockUserId, mockCookieHeader, exportData)
+        exportMapAsImage(mockMapId, mockUserId, exportData)
       ).rejects.toThrow('Render failed');
       expect(mockMapInstance.release).toHaveBeenCalled();
     });

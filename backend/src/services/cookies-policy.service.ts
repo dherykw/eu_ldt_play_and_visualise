@@ -1,3 +1,11 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Fernando Navarro Páez
+ *   Luis Aviles
+ *   Victor J. Ruiperez
+ */
 import { Cookie } from '@models/cookie.model.js';
 import { CookiePolicy } from '@models/cookiePolicy.model.js';
 import { CreateUserCookiesPolicyBody } from '../types/cookies-policy.types.js';

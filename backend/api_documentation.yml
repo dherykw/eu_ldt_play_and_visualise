@@ -2911,18 +2911,17 @@ paths:
               name:
                 type: string
                 description: Name of the plot
-              data_layer_id:
+              owner:
                 type: string
-                format: uuid
-                description: ID of the associated data layer
-              association_type:
+                description: Owner of the plot
+              associationType:
                 type: string
                 enum:
                   - ELEMENT
                   - LAYER
                   - SCENARIO
                 description: Type of association for the plot
-              plot_type:
+              plotType:
                 type: string
                 enum:
                   - BAR_DIAGRAM
@@ -2931,10 +2930,6 @@ paths:
                   - SCATTERPLOT
                   - TIME_SERIES_PLOT
                 description: Type of plot
-              owner_id:
-                type: string
-                format: uuid
-                description: ID of the plot owner
               configuration:
                 type: object
                 additionalProperties: true
@@ -2992,18 +2987,17 @@ paths:
                 name:
                   type: string
                   description: Name of the plot
-                data_layer_id:
+                owner:
                   type: string
-                  format: uuid
-                  description: ID of the associated data layer
-                association_type:
+                  description: Owner of the plot
+                associationType:
                   type: string
                   enum:
                     - ELEMENT
                     - LAYER
                     - SCENARIO
                   description: Type of association for the plot
-                plot_type:
+                plotType:
                   type: string
                   enum:
                     - BAR_DIAGRAM
@@ -3012,10 +3006,6 @@ paths:
                     - SCATTERPLOT
                     - TIME_SERIES_PLOT
                   description: Type of plot
-                owner_id:
-                  type: string
-                  format: uuid
-                  description: ID of the plot owner
                 configuration:
                   type: object
                   additionalProperties: true
@@ -3074,18 +3064,17 @@ paths:
               name:
                 type: string
                 description: Name of the plot
-              data_layer_id:
+              owner:
                 type: string
-                format: uuid
-                description: ID of the associated data layer
-              association_type:
+                description: Owner of the plot
+              associationType:
                 type: string
                 enum:
                   - ELEMENT
                   - LAYER
                   - SCENARIO
                 description: Type of association for the plot
-              plot_type:
+              plotType:
                 type: string
                 enum:
                   - BAR_DIAGRAM
@@ -3094,10 +3083,6 @@ paths:
                   - SCATTERPLOT
                   - TIME_SERIES_PLOT
                 description: Type of plot
-              owner_id:
-                type: string
-                format: uuid
-                description: ID of the plot owner
               configuration:
                 type: object
                 additionalProperties: true
@@ -3188,18 +3173,17 @@ paths:
               name:
                 type: string
                 description: Name of the plot
-              data_layer_id:
+              owner:
                 type: string
-                format: uuid
-                description: ID of the associated data layer
-              association_type:
+                description: Owner of the plot
+              associationType:
                 type: string
                 enum:
                   - ELEMENT
                   - LAYER
                   - SCENARIO
                 description: Type of association for the plot
-              plot_type:
+              plotType:
                 type: string
                 enum:
                   - BAR_DIAGRAM
@@ -3208,10 +3192,6 @@ paths:
                   - SCATTERPLOT
                   - TIME_SERIES_PLOT
                 description: Type of plot
-              owner_id:
-                type: string
-                format: uuid
-                description: ID of the plot owner
               configuration:
                 type: object
                 additionalProperties: true
@@ -3315,18 +3295,17 @@ paths:
                 name:
                   type: string
                   description: Name of the plot
-                data_layer_id:
+                owner:
                   type: string
-                  format: uuid
-                  description: ID of the associated data layer
-                association_type:
+                  description: Owner of the plot
+                associationType:
                   type: string
                   enum:
                     - ELEMENT
                     - LAYER
                     - SCENARIO
                   description: Type of association for the plot
-                plot_type:
+                plotType:
                   type: string
                   enum:
                     - BAR_DIAGRAM
@@ -3335,10 +3314,6 @@ paths:
                     - SCATTERPLOT
                     - TIME_SERIES_PLOT
                   description: Type of plot
-                owner_id:
-                  type: string
-                  format: uuid
-                  description: ID of the plot owner
                 configuration:
                   type: object
                   additionalProperties: true

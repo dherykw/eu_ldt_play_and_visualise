@@ -1,3 +1,10 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Fernando Navarro Páez
+ *   Luis Aviles
+ */
 import Box from '@mui/material/Box';
 import { useTheme } from '@mui/material/styles';
 import TablePagination from '@mui/material/TablePagination';
@@ -23,7 +30,6 @@ interface GenericDataGridProps<T extends GridValidRowModel> {
 }
 
 const DEFAULT_PAGE_SIZE = 10;
-const DEFAULT_HEIGHT = 500;
 
 export default function GenericDataGrid<T extends GridValidRowModel>(
   props: GenericDataGridProps<T>,
@@ -64,14 +70,11 @@ export default function GenericDataGrid<T extends GridValidRowModel>(
         rowHeight={48}
         columnHeaderHeight={48}
         scrollbarSize={0}
-        initialState={{
-          pagination: {
-            paginationModel: {
-              pageSize: pageSize ?? DEFAULT_PAGE_SIZE,
-            },
-          },
+        paginationModel={{
+          page: 0,
+          pageSize: rowsPerPage,
         }}
-        pageSizeOptions={[pageSize ?? DEFAULT_PAGE_SIZE]}
+        pageSizeOptions={[rowsPerPage]}
         localeText={{ noRowsLabel: t('common.noRows') }}
         checkboxSelection={checkboxSelection ?? false}
         disableRowSelectionOnClick={disableRowSelectionOnClick ?? true}
@@ -103,5 +106,5 @@ GenericDataGrid.defaultProps = {
   checkboxSelection: false,
   disableRowSelectionOnClick: true,
   testId: 'data-grid',
-  height: DEFAULT_HEIGHT,
+  height: 0,
 };

@@ -1,3 +1,10 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Luis Aviles
+ *   Diego Urseira
+ */
 import { ReactElement, useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useParams } from 'react-router-dom';
@@ -215,9 +222,14 @@ const Plots = function PlotsComponent(): ReactElement {
   }, [plotState.status, dispatch]);
 
   useEffect(() => {
+    const plotsPathUrl = `/dataLayers/${dataLayerId}/plots`;
+
     const plotsCrumbs = getCrumbCfg(
       plotState.status,
-      BREADCRUMBS.PLOTS,
+      {
+        label: BREADCRUMBS.PLOTS.label,
+        path: plotsPathUrl,
+      },
       `${domainKey}.create`,
       `${domainKey}.edit`,
     );

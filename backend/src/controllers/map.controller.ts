@@ -1,3 +1,11 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Diego Urseira
+ *   Fernando Navarro Páez
+ *   Luis Aviles
+ */
 import { Map } from '@models/map.model.js';
 import {
   createMapService,
@@ -316,7 +324,6 @@ export const exportMapImage = async (
     const { userInfo } = await authProvider.getUserInfo(
       req.cookies.access_token
     );
-    const cookieHeader = req.headers.cookie ?? '';
     let exportData: ExportParams;
 
     if (req.query.exportData) {
@@ -331,7 +338,6 @@ export const exportMapImage = async (
       const imageBuffer = await exportMapAsImage(
         mapId,
         userInfo.sub,
-        cookieHeader,
         exportData
       );
       const format = exportData.format.toLowerCase();
@@ -381,9 +387,8 @@ export const exportMapData = async (
     const { userInfo } = await authProvider.getUserInfo(
       req.cookies.access_token
     );
-    const cookieHeader = req.headers.cookie ?? '';
 
-    const geoJson = await exportMapAsData(mapId, userInfo.sub, cookieHeader);
+    const geoJson = await exportMapAsData(mapId, userInfo.sub);
 
     res.header('Content-Type', 'application/json');
 

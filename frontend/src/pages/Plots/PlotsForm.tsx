@@ -1,3 +1,9 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Luis Aviles
+ */
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import { Accordion, AccordionSummary, Box, Typography, useTheme } from '@mui/material';
 import React, { useContext, useEffect, useState } from 'react';
@@ -89,7 +95,7 @@ function PlotsForm({
     reset({
       name: initialData?.name ?? '',
       associationType: initialData?.associationType ?? 'ELEMENT',
-      plotType: initialData?.plotType ?? 'BAR_DIAGRAM',
+      plotType: initialData?.plotType,
       configuration: initialData?.configuration ?? {},
     });
   }, [initialData, reset]);
@@ -109,7 +115,7 @@ function PlotsForm({
   };
 
   // Watch the plotType field specifically
-  const plotType = watch('plotType') ?? '';
+  const plotType = watch('plotType') || 'BAR_DIAGRAM';
 
   const [plotData, setPlotData] = useState<DataItem[] | null>(null);
   const [properties, setProperties] = useState<string[]>([]);

@@ -1,3 +1,9 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Fernando Navarro Páez
+ */
 import { FieldValues, Path } from 'react-hook-form';
 import { renderHook } from '@testing-library/react';
 import usePairedValidation from '../../../../../src/components/Forms/validations/usePairedValidation';

@@ -1,3 +1,9 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Fernando Navarro Páez
+ */
 import { describe, it, expect, vi } from 'vitest';
 import { createLogger } from '../../../../src/utils/notifications/createLogger.js';
 
@@ -9,7 +15,7 @@ describe('createLogger', () => {
     } as unknown as Console;
     const logger = createLogger(consoleInstance);
 
-    const date = new Date('2025-10-23T09:25:32.123Z');
+    const date = new Date('2025-10-23T21:25:32.123Z');
     vi.setSystemTime(date);
 
     logger.info('Server listening at http://127.0.0.1:3000');

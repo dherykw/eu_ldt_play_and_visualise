@@ -1,3 +1,11 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Diego Urseira
+ *   Fernando Navarro Páez
+ *   Luis Aviles
+ */
 import { Alert, Box, Typography } from '@mui/material';
 import React, { CSSProperties, useEffect, useMemo, useState, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -122,9 +130,11 @@ function MapController({
         .filter((layer) => layer.configuration.interactive === 'true')
         .map((layer) => layer.configuration.key);
       setInteractiveLayers(interactiveLayerIds);
+      const styleLayers = resolvedMapStyleData?.layers;
+      const style3D = styleLayers ? styleLayers.some((l) => l.type === 'fill-extrusion') : false;
       const layer3D = layers.some((l) => l.configuration.type === 'fill-extrusion') ?? false;
-      setIs3DEnabled(layer3D);
-      on3DStatusChange(layer3D);
+      setIs3DEnabled(style3D || layer3D);
+      on3DStatusChange(style3D || layer3D);
     }
   }, [layers]);
 

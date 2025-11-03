@@ -16,14 +16,14 @@ import { DataLayerDataType } from '../types/dataLayer.types.js';
 import { getMapByIdService } from './map.service.js';
 import {
   fetchDataLayerData,
-  getAPIAuthInfo,
-  getCsrfHandshake,
   getDataFromAPI,
   getDataFromDB,
 } from './dataLayerData.service.js';
 import { MapLayersPlots } from '../types/map.types.js';
 import { ExportParams } from '../types/export.type.js';
 import { mapLayerConfigToLayerProps, sortLayers } from '../utils/mapsLayers.js';
+import { getAPIAuthInfo } from '../utils/dataLayerData/getAPIAuthInfo.js';
+import { getUCSToken } from '../utils/dataLayerData/getUCSToken.js';
 
 export interface Boundary {
   minLatitude: number;
@@ -125,19 +125,14 @@ export function createLegend(
     </svg>`;
 }
 
-async function getData(
-  dataId: string,
-  cookieHeader: string,
-  type: DataLayerDataType
-) {
+async function getData(dataId: string, type: DataLayerDataType) {
   const { data } = await fetchDataLayerData(
     dataId,
-    cookieHeader,
     {
       getDataFromDB,
       getAPIAuthInfo,
       getDataFromAPI,
-      getCsrfHandshake,
+      getUCSToken,
     },
     type
   );
@@ -308,11 +303,7 @@ export async function exportMapAsImage(
       throw new Error('map not found');
     }
 
-    const dataStyle = await getData(
-      mapData.style_url,
-      cookieHeader,
-      DataLayerDataType.BASE
-    );
+    const dataStyle = await getData(mapData.style_url, DataLayerDataType.BASE);
 
     const combineBoundary = combineBoundaries(mapData?.municipalities ?? []);
     const zoomLevel = calculateZoomFromBounds(
@@ -328,11 +319,7 @@ export async function exportMapAsImage(
     // eslint-disable-next-line no-restricted-syntax
     for (const layer of sortedLayers) {
       // eslint-disable-next-line no-await-in-loop
-      const dataSource = await getData(
-        layer.id,
-        cookieHeader,
-        DataLayerDataType.GEO
-      );
+      const dataSource = await getData(layer.id, DataLayerDataType.GEO);
 
       const config = mapLayerConfigToLayerProps(layer);
 

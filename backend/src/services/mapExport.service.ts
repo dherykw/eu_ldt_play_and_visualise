@@ -119,14 +119,9 @@ export function createLegend(
     </svg>`;
 }
 
-async function getData(
-  dataId: string,
-  cookieHeader: string,
-  type: DataLayerDataType
-) {
+async function getData(dataId: string, type: DataLayerDataType) {
   const { data } = await fetchDataLayerData(
     dataId,
-    cookieHeader,
     {
       getDataFromDB,
       getAPIAuthInfo,
@@ -302,11 +297,7 @@ export async function exportMapAsImage(
       throw new Error('map not found');
     }
 
-    const dataStyle = await getData(
-      mapData.style_url,
-      cookieHeader,
-      DataLayerDataType.BASE
-    );
+    const dataStyle = await getData(mapData.style_url, DataLayerDataType.BASE);
 
     const combineBoundary = combineBoundaries(mapData?.municipalities ?? []);
     const zoomLevel = calculateZoomFromBounds(
@@ -322,11 +313,7 @@ export async function exportMapAsImage(
     // eslint-disable-next-line no-restricted-syntax
     for (const layer of sortedLayers) {
       // eslint-disable-next-line no-await-in-loop
-      const dataSource = await getData(
-        layer.id,
-        cookieHeader,
-        DataLayerDataType.GEO
-      );
+      const dataSource = await getData(layer.id, DataLayerDataType.GEO);
 
       const config = mapLayerConfigToLayerProps(layer);
 

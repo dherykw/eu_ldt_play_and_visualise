@@ -7,43 +7,14 @@ import { DataLayerDataType } from '../types/dataLayer.types.js';
 import { getExpectedResponse } from '../utils/apiResponseTransformer/getExpectedResponse.js';
 import { BoundingBox } from '../utils/apiResponseTransformer/getFeaturesBounds.js';
 import { IGetUCSToken } from '../utils/dataLayerData/getUCSToken.js';
-
-export interface DataLayerWithAssociations extends DataLayer {
-  datasource: DataSource & {
-    SourceConfiguration: SourceConfiguration;
-    SecurityConfiguration: SecurityConfiguration;
-  };
-}
-
-export interface GetDataFromAPIResult {
-  body: ArrayBuffer | null;
-  headers: Record<string, string>;
-  errors: string[];
-}
-
-export interface GetDataFromDBResult {
-  dataLayer: DataLayerWithAssociations | null;
-  error: Error | null;
-}
-
-export interface GetAPIAuthInfoResult {
-  headers: Record<string, string>;
-  errors: string[];
-}
-
-export type IGetDataFromDB = (
-  dataLayerId: string
-) => Promise<GetDataFromDBResult>;
-
-export type IGetAPIAuthInfo = (
-  securityConfig: SecurityConfiguration
-) => Promise<GetAPIAuthInfoResult>;
-
-export type IGetDataFromAPI = (
-  url: string,
-  headers: Record<string, string>,
-  timeout?: number
-) => Promise<GetDataFromAPIResult>;
+import {
+  DataLayerWithAssociations,
+  GetDataFromAPIResult,
+  GetDataFromDBResult,
+  IGetAPIAuthInfo,
+  IGetDataFromAPI,
+  IGetDataFromDB,
+} from '../utils/dataLayerData/interfaces.js';
 
 export async function getDataFromDB(
   dataLayerId: string

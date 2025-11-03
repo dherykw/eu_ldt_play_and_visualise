@@ -1,14 +1,15 @@
 import { beforeEach, describe, expect, it, vi, Mock } from 'vitest';
-import {
-  fetchDataLayerData,
-  IGetAPIAuthInfo,
-  IGetDataFromAPI,
-  IGetDataFromDB,
-} from '../../../src/services/dataLayerData.service';
+import { fetchDataLayerData } from '../../../src/services/dataLayerData.service';
+
 import { SecurityType, SourceType } from '../../../src/types/dataSource.types';
 import { DataLayerDataType } from '../../../src/types/dataLayer.types';
 import { SPECIFIC_TYPES } from '../../../src/utils/apiResponseAnalyzer/types';
 import { IGetUCSToken } from '../../../src/utils/dataLayerData/getUCSToken';
+import {
+  IGetAPIAuthInfo,
+  IGetDataFromAPI,
+  IGetDataFromDB,
+} from '../../../src/utils/dataLayerData/interfaces';
 
 vi.mock('../../../src/models/dataLayer.model', () => ({
   DataLayer: {

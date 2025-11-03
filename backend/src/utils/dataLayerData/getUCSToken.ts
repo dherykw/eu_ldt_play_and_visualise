@@ -1,4 +1,4 @@
-import { IGetDataFromAPI } from '../../services/dataLayerData.service.js';
+import { IGetDataFromAPI } from './interfaces.js';
 
 export type IGetUCSToken = (
   ucsUrl: string,

@@ -3,11 +3,13 @@ import {
   getDataFromDB,
   getDataFromAPI,
   fetchDataLayerData,
+} from './dataLayerData.service.js';
+import {
   IGetDataFromDB,
   IGetAPIAuthInfo,
   IGetDataFromAPI,
   DataLayerWithAssociations,
-} from './dataLayerData.service.js';
+} from '../utils/dataLayerData/interfaces.js';
 import { sharedEventEmitter } from '../utils/notifications/sharedEventEmitter.js';
 import { getAPIAuthInfo } from '../utils/dataLayerData/getAPIAuthInfo.js';
 import {

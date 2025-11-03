@@ -12,6 +12,7 @@ import { EventEmitter } from 'node:events';
 import { IncomingMessage } from 'node:http';
 import {
   customMapRequest,
+  exportMapAsData,
   exportMapAsImage,
 } from '../../../src/services/mapExport.service';
 import * as mapService from '../../../src/services/map.service';
@@ -303,6 +304,138 @@ describe('mapExport.service', () => {
       mockRequest.emit('error', requestError);
 
       expect(callback).toHaveBeenCalledWith(requestError);
+    });
+  });
+
+  describe('exportMapAsData', () => {
+    const mockGeoJsonLayer1 = {
+      type: 'FeatureCollection',
+      features: [
+        {
+          type: 'Feature',
+          geometry: { type: 'Point', coordinates: [10, 20] },
+          properties: { id: 'feature-1' },
+        },
+      ],
+    };
+
+    const mockGeoJsonLayer2 = {
+      type: 'FeatureCollection',
+      features: [
+        {
+          type: 'Feature',
+          geometry: {
+            type: 'Polygon',
+            coordinates: [
+              [
+                [0, 0],
+                [1, 1],
+                [0, 1],
+                [0, 0],
+              ],
+            ],
+          },
+          properties: { id: 'feature-2' },
+        },
+      ],
+    };
+
+    const mockMapDataWithDuplicateLayers = {
+      ...mockMapData,
+      layers: [
+        ...mockMapData.layers,
+        {
+          id: 'layer-1',
+          configuration: { name: 'Layer 1 Duplicate', color: '#ff0000' },
+        },
+      ],
+    };
+
+    beforeEach(() => {
+      vi.mocked(mapService.getMapByIdService).mockResolvedValue(
+        mockMapDataWithDuplicateLayers as any
+      );
+
+      vi.mocked(dataLayerDataService.fetchDataLayerData).mockImplementation(
+        async (layerId) => {
+          if (layerId === 'layer-1') {
+            return {
+              data: mockGeoJsonLayer1,
+              properties: [],
+              errors: [],
+              bounds: null,
+            };
+          }
+          if (layerId === 'layer-2') {
+            return {
+              data: mockGeoJsonLayer2,
+              properties: [],
+              errors: [],
+              bounds: null,
+            };
+          }
+          return {
+            data: { type: 'FeatureCollection', features: [] },
+            properties: [],
+            errors: [],
+            bounds: null,
+          };
+        }
+      );
+    });
+
+    it('should fetch map, process unique layers, and combine their GeoJSON data', async () => {
+      const result = await exportMapAsData(mockMapId, mockUserId);
+
+      expect(mapService.getMapByIdService).toHaveBeenCalledWith(
+        mockMapId,
+        mockUserId
+      );
+      expect(mapsLayersUtils.sortLayers).toHaveBeenCalledWith(
+        mockMapDataWithDuplicateLayers.layers
+      );
+
+      expect(dataLayerDataService.fetchDataLayerData).toHaveBeenCalledTimes(2);
+      expect(dataLayerDataService.fetchDataLayerData).toHaveBeenCalledWith(
+        'layer-1',
+        expect.any(Object),
+        'geo'
+      );
+      expect(dataLayerDataService.fetchDataLayerData).toHaveBeenCalledWith(
+        'layer-2',
+        expect.any(Object),
+        'geo'
+      );
+
+      expect(result.type).toBe('FeatureCollection');
+      expect(result.features).toHaveLength(2);
+      expect(result.features).toEqual([
+        ...mockGeoJsonLayer1.features,
+        ...mockGeoJsonLayer2.features,
+      ]);
+    });
+
+    it('should return an empty FeatureCollection if map layers have no data', async () => {
+      vi.mocked(dataLayerDataService.fetchDataLayerData).mockResolvedValue({
+        data: { type: 'FeatureCollection', features: [] },
+        properties: [],
+        errors: [],
+        bounds: null,
+      });
+
+      const result = await exportMapAsData(mockMapId, mockUserId);
+
+      expect(dataLayerDataService.fetchDataLayerData).toHaveBeenCalledTimes(2);
+      expect(result.type).toBe('FeatureCollection');
+      expect(result.features).toHaveLength(0);
+    });
+
+    it('should throw an error if the map is not found', async () => {
+      vi.mocked(mapService.getMapByIdService).mockResolvedValue(null);
+
+      await expect(exportMapAsData(mockMapId, mockUserId)).rejects.toThrow(
+        'map not found'
+      );
     });
   });
 });

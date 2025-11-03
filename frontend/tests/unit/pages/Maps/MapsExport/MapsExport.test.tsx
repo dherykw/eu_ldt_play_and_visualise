@@ -18,6 +18,15 @@ jest.mock(
     },
 );
 
+jest.mock(
+  '../../../../../src/pages/Maps/MapsExport/MapsExportMapAsData',
+  () =>
+    // eslint-disable-next-line implicit-arrow-linebreak
+    function MockedMapsExportMapAsData() {
+      return <div data-testid="maps-export-map-as-data" />;
+    },
+);
+
 const mockHandleSubmit = jest.fn((callback) => (event: { preventDefault: () => void }) => {
   event.preventDefault();
   callback({
@@ -54,9 +63,7 @@ describe('MapsExport', () => {
     expect(imageTabButton).toHaveStyle('font-weight: 500');
     expect(dataTabButton).not.toHaveStyle('font-weight: 700');
     expect(screen.getByTestId('maps-export-map-as-image')).toBeInTheDocument();
-    expect(
-      screen.queryByText('Data file export options will be shown here.'),
-    ).not.toBeInTheDocument();
+    expect(screen.queryByTestId('maps-export-map-as-data')).not.toBeInTheDocument();
   });
 
   it('switches to the data tab on click and back', async () => {
@@ -74,16 +81,14 @@ describe('MapsExport', () => {
     expect(dataTabButton).toHaveStyle('font-weight: 500');
     expect(imageTabButton).toHaveStyle('font-weight: 500');
     expect(screen.queryByTestId('maps-export-map-as-image')).not.toBeInTheDocument();
-    expect(screen.getByText('Data file export options will be shown here.')).toBeInTheDocument();
+    expect(screen.queryByTestId('maps-export-map-as-data')).toBeInTheDocument();
 
     await user.click(imageTabButton);
 
     expect(imageTabButton).toHaveStyle('font-weight: 500');
     expect(dataTabButton).toHaveStyle('font-weight: 500');
     expect(screen.getByTestId('maps-export-map-as-image')).toBeInTheDocument();
-    expect(
-      screen.queryByText('Data file export options will be shown here.'),
-    ).not.toBeInTheDocument();
+    expect(screen.queryByTestId('maps-export-map-as-data')).not.toBeInTheDocument();
   });
 
   it('calls onSubmit with the form data when the form is submitted', async () => {

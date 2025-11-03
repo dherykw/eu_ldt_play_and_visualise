@@ -1,10 +1,17 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { Alert, Box, Button, Typography, useTheme } from '@mui/material';
+import { Alert, Box, Button, useTheme } from '@mui/material';
 import { useTranslation } from 'react-i18next';
-import { IMAGE_TYPE, RATIO_TYPE, RESOLUTION_TYPE } from '../../../utils/mapsExportConst';
-import MapsExportMapAsImage, { MapsExportFormData } from './MapsExportMapAsImage';
+import {
+  DATA_TYPE,
+  IMAGE_TYPE,
+  MapsExportFormData,
+  RATIO_TYPE,
+  RESOLUTION_TYPE,
+} from '../../../utils/mapsExportConst';
 import { CustomError } from '../../../services/api/IApiService';
+import MapsExportMapAsData from './MapsExportMapAsData';
+import MapsExportMapAsImage from './MapsExportMapAsImage';
 
 export interface MapsExportProps {
   readonly onSubmit: (data: MapsExportFormData) => void;
@@ -23,6 +30,17 @@ function MapsExport({ onSubmit, error }: MapsExportProps): React.ReactElement {
       addLegend: false,
     },
   });
+
+  useEffect(() => {
+    if (activeTab === 1) {
+      setValue('format', DATA_TYPE.GEOJSON);
+    } else {
+      setValue('format', IMAGE_TYPE.PNG);
+      setValue('ratio', RATIO_TYPE.ORIGINAL);
+      setValue('resolution', RESOLUTION_TYPE.ONEX);
+      setValue('addLegend', false);
+    }
+  }, [activeTab, setValue]);
 
   return (
     <form id="map-export-form" data-testid="map-export-form" onSubmit={handleSubmit(onSubmit)}>
@@ -78,11 +96,7 @@ function MapsExport({ onSubmit, error }: MapsExportProps): React.ReactElement {
         {activeTab === 0 && (
           <MapsExportMapAsImage control={control} setValue={setValue} getValues={getValues} />
         )}
-        {activeTab === 1 && (
-          <Box>
-            <Typography>Data file export options will be shown here.</Typography>
-          </Box>
-        )}
+        {activeTab === 1 && <MapsExportMapAsData control={control} />}
       </Box>
       {error && (
         <Box sx={{ mt: 2 }}>

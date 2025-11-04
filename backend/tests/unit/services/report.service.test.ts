@@ -14,6 +14,7 @@ import { insertAsset } from '../../../src/services/asset.service.js';
 import { AssetsType, RelationType } from '../../../src/types/asset.type.js';
 import { buildQuery } from '../../../src/utils/buildQueryFilter.js';
 import { FilterParams } from '../../../src/types/filter.type.js';
+import { MapScope } from '../../../src/types/map.types.js';
 
 vi.mock('../../../src/models/report.model.js');
 vi.mock('../../../src/models/map.model.js');
@@ -50,10 +51,10 @@ describe('Report Service', () => {
         map_id: mapId,
         description: 'Test Description',
         owner_id: 'user-123',
-        recurrence: 'weekly',
-        template: 'template-123',
-        content: {},
-        configuration: {},
+        scope: 'PUBLIC' as MapScope,
+        layers: [],
+        plots: [],
+        frecuency: 'weekly',
         createdAt: new Date(),
         updatedAt: new Date(),
       };
@@ -106,10 +107,10 @@ describe('Report Service', () => {
         name: 'Test Report',
         description: 'Test Description',
         owner: 'user-123',
-        recurrence: 'weekly',
-        template: 'template-123',
-        content: { test: 'content' },
-        configuration: { test: 'config' },
+        scope: 'PUBLIC' as MapScope,
+        layers: [{ id: 'layer-1', configuration: { key: 'value' } }],
+        plots: [{ id: 'plot-1', configuration: { key: 'value' } }],
+        frecuency: 'weekly',
       };
 
       const mockMap = { id: mapId };
@@ -123,8 +124,10 @@ describe('Report Service', () => {
           ...reportData,
           map_id: mapId,
           owner_id: reportData.owner,
-          content: reportData.content,
-          configuration: reportData.configuration,
+          scope: reportData.scope,
+          layers: reportData.layers,
+          plots: reportData.plots,
+          frecuency: reportData.frecuency,
         },
       };
 
@@ -161,10 +164,10 @@ describe('Report Service', () => {
           description: reportData.description,
           map_id: mapId,
           owner_id: reportData.owner,
-          recurrence: reportData.recurrence,
-          template: reportData.template,
-          content: reportData.content,
-          configuration: reportData.configuration,
+          scope: reportData.scope,
+          layers: reportData.layers,
+          plots: reportData.plots,
+          frecuency: reportData.frecuency,
         },
         { transaction: mockTransaction }
       );
@@ -192,8 +195,10 @@ describe('Report Service', () => {
         name: 'Test Report',
         description: 'Test Description',
         owner: 'user-123',
-        recurrence: 'weekly',
-        template: 'template-123',
+        scope: 'PUBLIC' as MapScope,
+        layers: [],
+        plots: [],
+        frecuency: 'weekly',
       };
 
       await expect(createReportService('', reportData)).rejects.toThrow(
@@ -203,7 +208,7 @@ describe('Report Service', () => {
 
     it('should throw error when request body is missing', async () => {
       await expect(createReportService('map-123', null as any)).rejects.toThrow(
-        'Request body is required'
+        'Body and MapId are required'
       );
     });
 
@@ -214,9 +219,7 @@ describe('Report Service', () => {
 
       await expect(
         createReportService('map-123', reportData as any)
-      ).rejects.toThrow(
-        'Missing required fields: name, description, owner, recurrence, and template are required'
-      );
+      ).rejects.toThrow('Missing required fields');
     });
 
     it('should throw error when map is not found', async () => {
@@ -224,14 +227,16 @@ describe('Report Service', () => {
         name: 'Test Report',
         description: 'Test Description',
         owner: 'user-123',
-        recurrence: 'weekly',
-        template: 'template-123',
+        scope: 'PUBLIC' as MapScope,
+        layers: [],
+        plots: [],
+        frecuency: 'weekly',
       };
 
       vi.mocked(Map.findByPk).mockResolvedValue(null);
 
       await expect(createReportService('map-123', reportData)).rejects.toThrow(
-        "Map with ID 'map-123' not found"
+        'Map not found'
       );
     });
 
@@ -241,8 +246,10 @@ describe('Report Service', () => {
         name: 'Test Report',
         description: 'Test Description',
         owner: 'user-123',
-        recurrence: 'weekly',
-        template: 'template-123',
+        scope: 'PUBLIC' as MapScope,
+        layers: [],
+        plots: [],
+        frecuency: 'weekly',
       };
 
       const mockMap = { id: mapId };
@@ -252,7 +259,7 @@ describe('Report Service', () => {
       vi.mocked(Report.findOne).mockResolvedValue(existingReport as any);
 
       await expect(createReportService(mapId, reportData)).rejects.toThrow(
-        "A report with the name 'Test Report' already exists in this map"
+        'Report name already exists'
       );
     });
 
@@ -262,8 +269,10 @@ describe('Report Service', () => {
         name: 'Test Report',
         description: 'Test Description',
         owner: 'user-123',
-        recurrence: 'weekly',
-        template: 'template-123',
+        scope: 'PUBLIC' as MapScope,
+        layers: [],
+        plots: [],
+        frecuency: 'weekly',
       };
 
       const mockMap = { id: mapId };
@@ -277,47 +286,6 @@ describe('Report Service', () => {
         'Database error'
       );
       expect(mockTransaction.rollback).toHaveBeenCalled();
-    });
-
-    it('should use default values for content and configuration when not provided', async () => {
-      const mapId = 'map-123';
-      const reportData = {
-        name: 'Test Report',
-        description: 'Test Description',
-        owner: 'user-123',
-        recurrence: 'weekly',
-        template: 'template-123',
-      };
-
-      const mockMap = { id: mapId };
-      const mockReport = {
-        id: 'report-123',
-        ...reportData,
-        map_id: mapId,
-        owner_id: reportData.owner,
-        dataValues: {
-          id: 'report-123',
-          ...reportData,
-          map_id: mapId,
-          owner_id: reportData.owner,
-        },
-      };
-
-      vi.mocked(Map.findByPk).mockResolvedValue(mockMap as any);
-      vi.mocked(Report.findOne).mockResolvedValue(null);
-      vi.mocked(Report.create).mockResolvedValue(mockReport as any);
-      vi.mocked(createAssetHandler).mockResolvedValue({} as any);
-      vi.mocked(insertAsset).mockResolvedValue(undefined);
-
-      await createReportService(mapId, reportData);
-
-      expect(Report.create).toHaveBeenCalledWith(
-        expect.objectContaining({
-          content: {},
-          configuration: {},
-        }),
-        { transaction: mockTransaction }
-      );
     });
   });
 
@@ -334,10 +302,10 @@ describe('Report Service', () => {
           description: 'Description 1',
           owner_id: 'user-1',
           map_id: 'map-1',
-          recurrence: 'weekly',
-          template: 'template-1',
-          content: {},
-          configuration: {},
+          scope: 'PUBLIC' as MapScope,
+          layers: [],
+          plots: [],
+          frecuency: 'weekly',
           createdAt: new Date(),
           updatedAt: new Date(),
         },
@@ -347,10 +315,10 @@ describe('Report Service', () => {
           description: 'Description 2',
           owner_id: 'user-2',
           map_id: 'map-1',
-          recurrence: 'monthly',
-          template: 'template-2',
-          content: {},
-          configuration: {},
+          scope: 'RESTRICTED' as MapScope,
+          layers: [],
+          plots: [],
+          frecuency: 'monthly',
           createdAt: new Date(),
           updatedAt: new Date(),
         },
@@ -375,20 +343,20 @@ describe('Report Service', () => {
         name: 'Test Report',
         description: 'Description 1',
         owner: 'user-1',
-        map: 'map-1',
-        recurrence: 'weekly',
-        template: 'template-1',
-        instances: [],
+        scope: 'PUBLIC',
+        layers: [],
+        plots: [],
+        frecuency: 'weekly',
       });
       expect(result[1]).toMatchObject({
         id: 'report-2',
         name: 'Test Report',
         description: 'Description 2',
         owner: 'user-2',
-        map: 'map-1',
-        recurrence: 'monthly',
-        template: 'template-2',
-        instances: [],
+        scope: 'RESTRICTED',
+        layers: [],
+        plots: [],
+        frecuency: 'monthly',
       });
     });
 
@@ -418,10 +386,10 @@ describe('Report Service', () => {
           description: 'Description 1',
           owner_id: 'user-1',
           map_id: 'map-123',
-          recurrence: 'weekly',
-          template: 'template-1',
-          content: {},
-          configuration: {},
+          scope: 'PUBLIC' as MapScope,
+          layers: [],
+          plots: [],
+          frecuency: 'weekly',
           createdAt: new Date(),
           updatedAt: new Date(),
         },
@@ -431,10 +399,10 @@ describe('Report Service', () => {
           description: 'Description 2',
           owner_id: 'user-2',
           map_id: 'map-123',
-          recurrence: 'monthly',
-          template: 'template-2',
-          content: {},
-          configuration: {},
+          scope: 'PRIVATE' as MapScope,
+          layers: [],
+          plots: [],
+          frecuency: 'monthly',
           createdAt: new Date(),
           updatedAt: new Date(),
         },
@@ -459,32 +427,32 @@ describe('Report Service', () => {
         name: 'Report 1',
         description: 'Description 1',
         owner: 'user-1',
-        map: 'map-123',
-        recurrence: 'weekly',
-        template: 'template-1',
-        instances: [],
+        scope: 'PUBLIC',
+        layers: [],
+        plots: [],
+        frecuency: 'weekly',
       });
       expect(result[1]).toMatchObject({
         id: 'report-2',
         name: 'Report 2',
         description: 'Description 2',
         owner: 'user-2',
-        map: 'map-123',
-        recurrence: 'monthly',
-        template: 'template-2',
-        instances: [],
+        scope: 'PRIVATE',
+        layers: [],
+        plots: [],
+        frecuency: 'monthly',
       });
     });
 
     it('should throw error when mapId is missing', async () => {
-      await expect(getReportsService('')).rejects.toThrow('Map ID is required');
+      await expect(getReportsService('')).rejects.toThrow('MapId is required');
     });
 
     it('should throw error when map is not found', async () => {
       vi.mocked(Map.findByPk).mockResolvedValue(null);
 
       await expect(getReportsService('map-123')).rejects.toThrow(
-        "Map with ID 'map-123' not found"
+        'Map not found'
       );
     });
 
@@ -512,10 +480,10 @@ describe('Report Service', () => {
         map_id: mapId,
         description: 'Test Description',
         owner_id: 'user-123',
-        recurrence: 'weekly',
-        template: 'template-123',
-        content: {},
-        configuration: {},
+        scope: 'PUBLIC' as MapScope,
+        layers: [{ id: 'layer-1', configuration: { key: 'value' } }],
+        plots: [{ id: 'plot-1', configuration: { key: 'value' } }],
+        frecuency: 'weekly',
         createdAt: new Date(),
         updatedAt: new Date(),
       };
@@ -538,22 +506,22 @@ describe('Report Service', () => {
         name: 'Test Report',
         description: 'Test Description',
         owner: 'user-123',
-        map: mapId,
-        recurrence: 'weekly',
-        template: 'template-123',
-        instances: [],
+        scope: 'PUBLIC',
+        layers: [{ id: 'layer-1', configuration: { key: 'value' } }],
+        plots: [{ id: 'plot-1', configuration: { key: 'value' } }],
+        frecuency: 'weekly',
       });
     });
 
     it('should throw error when mapId is missing', async () => {
       await expect(getReportByIdService('', 'report-123')).rejects.toThrow(
-        'Map ID is required'
+        'MapId is required'
       );
     });
 
     it('should throw error when reportId is missing', async () => {
       await expect(getReportByIdService('map-123', '')).rejects.toThrow(
-        'Report ID is required'
+        'ReportId is required'
       );
     });
 
@@ -562,7 +530,7 @@ describe('Report Service', () => {
 
       await expect(
         getReportByIdService('map-123', 'report-123')
-      ).rejects.toThrow("Map with ID 'map-123' not found");
+      ).rejects.toThrow('Map not found');
     });
 
     it('should throw error when report is not found', async () => {
@@ -574,7 +542,7 @@ describe('Report Service', () => {
       vi.mocked(Report.findOne).mockResolvedValue(null);
 
       await expect(getReportByIdService(mapId, reportId)).rejects.toThrow(
-        "Report with ID 'report-123' not found for map 'map-123'"
+        'Report not found'
       );
     });
   });

@@ -54,7 +54,7 @@ export const createReport = async (
 
     if (
       errorMessage.includes('Map ID is required') ||
-      errorMessage.includes('Request body is required') ||
+      errorMessage.includes('Body and MapId are required') ||
       errorMessage.includes('Missing required fields') ||
       errorMessage.includes('not found') ||
       errorMessage.includes('already exists')
@@ -142,7 +142,7 @@ export const listReports = async (
       .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
       .send(sanitizeResponse(responses));
   } catch {
-    return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+    return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
       error: 'Error fetching reports',
     });
   }
@@ -173,7 +173,7 @@ export const getReports = async (
     const errorMessage =
       error instanceof Error ? error.message : 'Unknown error';
 
-    if (errorMessage.includes('Map ID is required')) {
+    if (errorMessage.includes('MapId is required')) {
       return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
         error: 'Error fetching reports',
         details: errorMessage,
@@ -219,8 +219,8 @@ export const getReportById = async (
       error instanceof Error ? error.message : 'Unknown error';
 
     if (
-      errorMessage.includes('Map ID is required') ||
-      errorMessage.includes('Report ID is required') ||
+      errorMessage.includes('MapId is required') ||
+      errorMessage.includes('ReportId is required') ||
       errorMessage.includes('not found')
     ) {
       return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({

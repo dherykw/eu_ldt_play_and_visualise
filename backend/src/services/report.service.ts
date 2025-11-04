@@ -49,32 +49,30 @@ export async function createReportService(
   }
 
   if (!body) {
-    throw new Error('Request body is required');
+    throw new Error('Body and MapId are required');
   }
 
   if (
     !body.name ||
     !body.description ||
     !body.owner ||
-    !body.recurrence ||
-    !body.template
+    !body.scope ||
+    !body.layers ||
+    !body.plots ||
+    !body.frecuency
   ) {
-    throw new Error(
-      'Missing required fields: name, description, owner, recurrence, and template are required'
-    );
+    throw new Error('Missing required fields');
   }
 
   const transaction = await Report.sequelize!.transaction();
 
   try {
     const map = await Map.findByPk(mapId);
-    if (!map) throw new Error(`Map with ID '${mapId}' not found`);
+    if (!map) throw new Error('Map not found');
 
     const existingReport = await getReportByNameService(body.name, mapId);
     if (existingReport) {
-      throw new Error(
-        `A report with the name '${body.name}' already exists in this map`
-      );
+      throw new Error('Report name already exists');
     }
 
     const reportData: ReportCreationData = {
@@ -82,10 +80,10 @@ export async function createReportService(
       description: body.description,
       map_id: mapId,
       owner_id: body.owner,
-      recurrence: body.recurrence,
-      template: body.template,
-      content: body.content ?? {},
-      configuration: body.configuration ?? {},
+      scope: body.scope,
+      layers: body.layers,
+      plots: body.plots,
+      frecuency: body.frecuency,
     };
 
     const report = await Report.create(reportData, { transaction });
@@ -134,12 +132,12 @@ export async function getReportsService(
   mapId: string
 ): Promise<ReportListResponse[]> {
   if (!mapId) {
-    throw new Error('Map ID is required');
+    throw new Error('MapId is required');
   }
 
   const map = await Map.findByPk(mapId);
   if (!map) {
-    throw new Error(`Map with ID '${mapId}' not found`);
+    throw new Error('Map not found');
   }
 
   const reports = await Report.findAll({
@@ -161,16 +159,16 @@ export async function getReportByIdService(
   reportId: string
 ): Promise<ReportListResponse> {
   if (!mapId) {
-    throw new Error('Map ID is required');
+    throw new Error('MapId is required');
   }
 
   if (!reportId) {
-    throw new Error('Report ID is required');
+    throw new Error('ReportId is required');
   }
 
   const map = await Map.findByPk(mapId);
   if (!map) {
-    throw new Error(`Map with ID '${mapId}' not found`);
+    throw new Error('Map not found');
   }
 
   const report = await Report.findOne({
@@ -181,9 +179,7 @@ export async function getReportByIdService(
   });
 
   if (!report) {
-    throw new Error(
-      `Report with ID '${reportId}' not found for map '${mapId}'`
-    );
+    throw new Error('Report not found');
   }
 
   return toReportResponse(report);

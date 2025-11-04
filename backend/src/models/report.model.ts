@@ -8,8 +8,14 @@
  */
 import SequelizePkg, { Optional } from 'sequelize';
 import { BaseModel } from './base.model.js';
+import { MapScope } from '../types/map.types.js';
 
 const { DataTypes } = SequelizePkg;
+
+interface Configuration {
+  key: string;
+  [key: string]: string;
+}
 
 interface ReportAttributes {
   id: string;
@@ -17,10 +23,10 @@ interface ReportAttributes {
   description: string;
   map_id: string;
   owner_id: string;
-  recurrence: string;
-  template: string;
-  content: object;
-  configuration: object;
+  scope: MapScope;
+  layers: Array<{ id: string; configuration: Configuration }>;
+  plots: Array<{ id: string; configuration: Configuration }>;
+  frecuency: string;
   createdAt?: Date;
   updatedAt?: Date;
 }
@@ -28,7 +34,7 @@ interface ReportAttributes {
 interface ReportCreationAttributes
   extends Optional<
     ReportAttributes,
-    'id' | 'content' | 'configuration' | 'createdAt' | 'updatedAt'
+    'id' | 'layers' | 'plots' | 'createdAt' | 'updatedAt'
   > {}
 
 export class Report extends BaseModel<
@@ -59,23 +65,23 @@ export class Report extends BaseModel<
           type: DataTypes.UUID,
           allowNull: false,
         },
-        recurrence: {
+        scope: {
+          type: DataTypes.ENUM('PRIVATE', 'RESTRICTED', 'PUBLIC'),
+          allowNull: false,
+        },
+        layers: {
+          type: DataTypes.JSONB,
+          allowNull: false,
+          defaultValue: [],
+        },
+        plots: {
+          type: DataTypes.JSONB,
+          allowNull: false,
+          defaultValue: [],
+        },
+        frecuency: {
           type: DataTypes.STRING,
           allowNull: false,
-        },
-        template: {
-          type: DataTypes.TEXT,
-          allowNull: false,
-        },
-        content: {
-          type: DataTypes.JSONB,
-          allowNull: false,
-          defaultValue: {},
-        },
-        configuration: {
-          type: DataTypes.JSONB,
-          allowNull: false,
-          defaultValue: {},
         },
         createdAt: {
           type: DataTypes.DATE,

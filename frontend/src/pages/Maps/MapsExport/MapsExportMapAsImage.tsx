@@ -11,20 +11,12 @@ import { useTranslation } from 'react-i18next';
 import PVRadioGroup, { RadioOption } from '../../../components/Forms/PVRadioGroup';
 import PVTextField from '../../../components/Forms/PVTextField';
 import PVCheckBox from '../../../components/Forms/PVCheckBox';
-import { IMAGE_TYPE, RATIO_TYPE, RESOLUTION_TYPE } from '../../../utils/mapsExportConst';
-
-export type ImageFormat = (typeof IMAGE_TYPE)[keyof typeof IMAGE_TYPE];
-export type Ratio = (typeof RATIO_TYPE)[keyof typeof RATIO_TYPE];
-export type Resolution = (typeof RESOLUTION_TYPE)[keyof typeof RESOLUTION_TYPE];
-
-export interface MapsExportFormData {
-  format: ImageFormat;
-  ratio: Ratio;
-  resolution: Resolution;
-  addLegend: boolean;
-  height?: number;
-  width?: number;
-}
+import {
+  IMAGE_TYPE,
+  MapsExportFormData,
+  RATIO_TYPE,
+  RESOLUTION_TYPE,
+} from '../../../utils/mapsExportConst';
 
 export interface MapsExportMapAsImageProps {
   readonly control: Control<MapsExportFormData>;

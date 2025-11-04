@@ -7,10 +7,13 @@
 import { render, screen, act, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useForm } from 'react-hook-form';
-import MapsExportMapAsImage, {
+import MapsExportMapAsImage from '../../../../../src/pages/Maps/MapsExport/MapsExportMapAsImage';
+import {
+  IMAGE_TYPE,
   MapsExportFormData,
-} from '../../../../../src/pages/Maps/MapsExport/MapsExportMapAsImage';
-import { IMAGE_TYPE, RATIO_TYPE, RESOLUTION_TYPE } from '../../../../../src/utils/mapsExportConst';
+  RATIO_TYPE,
+  RESOLUTION_TYPE,
+} from '../../../../../src/utils/mapsExportConst';
 
 jest.mock('react-i18next', () => ({
   useTranslation: () => ({
@@ -38,12 +41,12 @@ describe('MapsExportMapAsImage', () => {
   const originalInnerHeight = window.innerHeight;
 
   beforeEach(() => {
-    Object.defineProperty(window, 'innerWidth', {
+    Object.defineProperty(globalThis.window, 'innerWidth', {
       writable: true,
       configurable: true,
       value: 1920,
     });
-    Object.defineProperty(window, 'innerHeight', {
+    Object.defineProperty(globalThis.window, 'innerHeight', {
       writable: true,
       configurable: true,
       value: 1080,
@@ -51,8 +54,14 @@ describe('MapsExportMapAsImage', () => {
   });
 
   afterEach(() => {
-    Object.defineProperty(window, 'innerWidth', { writable: true, value: originalInnerWidth });
-    Object.defineProperty(window, 'innerHeight', { writable: true, value: originalInnerHeight });
+    Object.defineProperty(globalThis.window, 'innerWidth', {
+      writable: true,
+      value: originalInnerWidth,
+    });
+    Object.defineProperty(globalThis.window, 'innerHeight', {
+      writable: true,
+      value: originalInnerHeight,
+    });
     jest.clearAllMocks();
   });
 

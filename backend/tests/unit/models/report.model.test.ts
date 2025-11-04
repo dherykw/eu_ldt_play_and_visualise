@@ -65,23 +65,23 @@ describe('Report Model', () => {
           type: DataTypes.UUID,
           allowNull: false,
         },
-        recurrence: {
+        scope: {
+          type: DataTypes.ENUM('PRIVATE', 'RESTRICTED', 'PUBLIC'),
+          allowNull: false,
+        },
+        layers: {
+          type: DataTypes.JSONB,
+          allowNull: false,
+          defaultValue: [],
+        },
+        plots: {
+          type: DataTypes.JSONB,
+          allowNull: false,
+          defaultValue: [],
+        },
+        frecuency: {
           type: DataTypes.STRING,
           allowNull: false,
-        },
-        template: {
-          type: DataTypes.TEXT,
-          allowNull: false,
-        },
-        content: {
-          type: DataTypes.JSONB,
-          allowNull: false,
-          defaultValue: {},
-        },
-        configuration: {
-          type: DataTypes.JSONB,
-          allowNull: false,
-          defaultValue: {},
         },
         createdAt: {
           type: DataTypes.DATE,

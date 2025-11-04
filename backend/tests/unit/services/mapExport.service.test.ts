@@ -7,12 +7,12 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import sharp from 'sharp';
 import mbgl from '@maplibre/maplibre-gl-native';
-import https from 'https';
-import { EventEmitter } from 'events';
-import { IncomingMessage } from 'http';
+import https from 'node:https';
+import { EventEmitter } from 'node:events';
+import { IncomingMessage } from 'node:http';
 import {
-  createLegend,
   customMapRequest,
+  exportMapAsData,
   exportMapAsImage,
 } from '../../../src/services/mapExport.service';
 import * as mapService from '../../../src/services/map.service';
@@ -45,7 +45,6 @@ vi.mock('@maplibre/maplibre-gl-native', () => {
 
 const mockMapId = 'map-id-123';
 const mockUserId = 'user-id-abc';
-const mockCookieHeader = 'token=xyz;';
 const mockRawMapBuffer = Buffer.from('raw-pixel-data');
 const mockFinalImageBuffer = Buffer.from('final-processed-image');
 
@@ -117,12 +116,7 @@ describe('mapExport.service', () => {
         legend: false,
       };
 
-      const result = await exportMapAsImage(
-        mockMapId,
-        mockUserId,
-        mockCookieHeader,
-        exportData
-      );
+      const result = await exportMapAsImage(mockMapId, mockUserId, exportData);
 
       expect(mapService.getMapByIdService).toHaveBeenCalledWith(
         mockMapId,
@@ -165,12 +159,7 @@ describe('mapExport.service', () => {
         legend: true,
       };
 
-      await exportMapAsImage(
-        mockMapId,
-        mockUserId,
-        mockCookieHeader,
-        exportData
-      );
+      await exportMapAsImage(mockMapId, mockUserId, exportData);
 
       expect(sharp).toHaveBeenCalledTimes(2);
       expect(mockSharpInstance.composite).toHaveBeenCalledWith(
@@ -186,12 +175,7 @@ describe('mapExport.service', () => {
         legend: false,
       };
 
-      await exportMapAsImage(
-        mockMapId,
-        mockUserId,
-        mockCookieHeader,
-        exportData
-      );
+      await exportMapAsImage(mockMapId, mockUserId, exportData);
 
       expect(mockSharpInstance.jpeg).toHaveBeenCalled();
     });
@@ -204,12 +188,7 @@ describe('mapExport.service', () => {
         legend: false,
       };
 
-      await exportMapAsImage(
-        mockMapId,
-        mockUserId,
-        mockCookieHeader,
-        exportData
-      );
+      await exportMapAsImage(mockMapId, mockUserId, exportData);
 
       expect(mockSharpInstance.gif).toHaveBeenCalled();
     });
@@ -222,12 +201,7 @@ describe('mapExport.service', () => {
         legend: false,
       };
 
-      const result = await exportMapAsImage(
-        mockMapId,
-        mockUserId,
-        mockCookieHeader,
-        exportData
-      );
+      const result = await exportMapAsImage(mockMapId, mockUserId, exportData);
 
       expect(mockSharpInstance.png).toHaveBeenCalled();
       const resultString = result.toString('utf-8');
@@ -247,7 +221,7 @@ describe('mapExport.service', () => {
       };
 
       await expect(
-        exportMapAsImage(mockMapId, mockUserId, mockCookieHeader, exportData)
+        exportMapAsImage(mockMapId, mockUserId, exportData)
       ).rejects.toThrow('map not found');
     });
 
@@ -264,47 +238,9 @@ describe('mapExport.service', () => {
       };
 
       await expect(
-        exportMapAsImage(mockMapId, mockUserId, mockCookieHeader, exportData)
+        exportMapAsImage(mockMapId, mockUserId, exportData)
       ).rejects.toThrow('Render failed');
       expect(mockMapInstance.release).toHaveBeenCalled();
-    });
-  });
-
-  describe('createLegendSvg', () => {
-    it('should create a single-column legend for a few items', () => {
-      const items = [{ label: 'Water', color: '#0000ff' }];
-      const svg = createLegend(items, 500, 500);
-      expect(svg).toContain('Water');
-      expect(svg).toContain('fill="#0000ff"');
-      expect(svg).not.toContain('x="150"');
-    });
-
-    it('should create a multi-column legend for many items', () => {
-      const items = Array.from({ length: 20 }, (_, i) => ({
-        label: `Item ${i + 1}`,
-        color: `#${i.toString().padStart(6, '0')}`,
-      }));
-
-      const svg = createLegend(items, 800, 200);
-
-      expect(svg).toContain('Item 1');
-      expect(svg).toContain('Item 20');
-      expect(svg).toMatch(/x="\d{3,}"/);
-    });
-
-    it('should stop adding columns if maxWidth is exceeded', () => {
-      const items = Array.from({ length: 20 }, (_, i) => ({
-        label: `Very Long Label Name ${i + 1}`,
-        color: `#000`,
-      }));
-
-      const svg = createLegend(items, 300, 200);
-
-      expect(svg).not.toContain('Very Long Label Name 15');
-    });
-
-    it('should return an empty string if no items are provided', () => {
-      expect(createLegend([], 500, 500)).toBe('');
     });
   });
 
@@ -368,6 +304,138 @@ describe('mapExport.service', () => {
       mockRequest.emit('error', requestError);
 
       expect(callback).toHaveBeenCalledWith(requestError);
+    });
+  });
+
+  describe('exportMapAsData', () => {
+    const mockGeoJsonLayer1 = {
+      type: 'FeatureCollection',
+      features: [
+        {
+          type: 'Feature',
+          geometry: { type: 'Point', coordinates: [10, 20] },
+          properties: { id: 'feature-1' },
+        },
+      ],
+    };
+
+    const mockGeoJsonLayer2 = {
+      type: 'FeatureCollection',
+      features: [
+        {
+          type: 'Feature',
+          geometry: {
+            type: 'Polygon',
+            coordinates: [
+              [
+                [0, 0],
+                [1, 1],
+                [0, 1],
+                [0, 0],
+              ],
+            ],
+          },
+          properties: { id: 'feature-2' },
+        },
+      ],
+    };
+
+    const mockMapDataWithDuplicateLayers = {
+      ...mockMapData,
+      layers: [
+        ...mockMapData.layers,
+        {
+          id: 'layer-1',
+          configuration: { name: 'Layer 1 Duplicate', color: '#ff0000' },
+        },
+      ],
+    };
+
+    beforeEach(() => {
+      vi.mocked(mapService.getMapByIdService).mockResolvedValue(
+        mockMapDataWithDuplicateLayers as any
+      );
+
+      vi.mocked(dataLayerDataService.fetchDataLayerData).mockImplementation(
+        async (layerId) => {
+          if (layerId === 'layer-1') {
+            return {
+              data: mockGeoJsonLayer1,
+              properties: [],
+              errors: [],
+              bounds: null,
+            };
+          }
+          if (layerId === 'layer-2') {
+            return {
+              data: mockGeoJsonLayer2,
+              properties: [],
+              errors: [],
+              bounds: null,
+            };
+          }
+          return {
+            data: { type: 'FeatureCollection', features: [] },
+            properties: [],
+            errors: [],
+            bounds: null,
+          };
+        }
+      );
+    });
+
+    it('should fetch map, process unique layers, and combine their GeoJSON data', async () => {
+      const result = await exportMapAsData(mockMapId, mockUserId);
+
+      expect(mapService.getMapByIdService).toHaveBeenCalledWith(
+        mockMapId,
+        mockUserId
+      );
+      expect(mapsLayersUtils.sortLayers).toHaveBeenCalledWith(
+        mockMapDataWithDuplicateLayers.layers
+      );
+
+      expect(dataLayerDataService.fetchDataLayerData).toHaveBeenCalledTimes(2);
+      expect(dataLayerDataService.fetchDataLayerData).toHaveBeenCalledWith(
+        'layer-1',
+        expect.any(Object),
+        'geo'
+      );
+      expect(dataLayerDataService.fetchDataLayerData).toHaveBeenCalledWith(
+        'layer-2',
+        expect.any(Object),
+        'geo'
+      );
+
+      expect(result.type).toBe('FeatureCollection');
+      expect(result.features).toHaveLength(2);
+      expect(result.features).toEqual([
+        ...mockGeoJsonLayer1.features,
+        ...mockGeoJsonLayer2.features,
+      ]);
+    });
+
+    it('should return an empty FeatureCollection if map layers have no data', async () => {
+      vi.mocked(dataLayerDataService.fetchDataLayerData).mockResolvedValue({
+        data: { type: 'FeatureCollection', features: [] },
+        properties: [],
+        errors: [],
+        bounds: null,
+      });
+
+      const result = await exportMapAsData(mockMapId, mockUserId);
+
+      expect(dataLayerDataService.fetchDataLayerData).toHaveBeenCalledTimes(2);
+      expect(result.type).toBe('FeatureCollection');
+      expect(result.features).toHaveLength(0);
+    });
+
+    it('should throw an error if the map is not found', async () => {
+      vi.mocked(mapService.getMapByIdService).mockResolvedValue(null);
+
+      await expect(exportMapAsData(mockMapId, mockUserId)).rejects.toThrow(
+        'map not found'
+      );
     });
   });
 });

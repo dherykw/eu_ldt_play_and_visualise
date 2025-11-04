@@ -5,16 +5,17 @@
  *   Fernando Navarro Páez
  */
 import { beforeEach, describe, expect, it, vi, Mock } from 'vitest';
-import {
-  fetchDataLayerData,
-  IGetAPIAuthInfo,
-  IGetDataFromAPI,
-  IGetDataFromDB,
-  ICsrfHandshake,
-} from '../../../src/services/dataLayerData.service';
+import { fetchDataLayerData } from '../../../src/services/dataLayerData.service';
+
 import { SecurityType, SourceType } from '../../../src/types/dataSource.types';
 import { DataLayerDataType } from '../../../src/types/dataLayer.types';
 import { SPECIFIC_TYPES } from '../../../src/utils/apiResponseAnalyzer/types';
+import { IGetUCSToken } from '../../../src/utils/dataLayerData/getUCSToken';
+import {
+  IGetAPIAuthInfo,
+  IGetDataFromAPI,
+  IGetDataFromDB,
+} from '../../../src/utils/dataLayerData/interfaces';
 
 vi.mock('../../../src/models/dataLayer.model', () => ({
   DataLayer: {
@@ -47,7 +48,7 @@ describe('fetchDataLayerData', () => {
   const mockGetDataFromDB: Mock<IGetDataFromDB> = vi.fn();
   const mockGetAPIAuthInfo: Mock<IGetAPIAuthInfo> = vi.fn();
   const mockGetDataFromAPI: Mock<IGetDataFromAPI> = vi.fn();
-  const mockGetCsrfHandshake: Mock<ICsrfHandshake> = vi.fn();
+  const mockGetUCSToken: Mock<IGetUCSToken> = vi.fn();
   const fixedTimestamp = new Date(2000, 1, 1, 1, 1, 1).getTime();
   const mockAccessToken = Date.now();
   const mockCsrfToken = `mock-csrf-token-${Date.now()}`;
@@ -58,8 +59,8 @@ describe('fetchDataLayerData', () => {
     mockGetDataFromDB.mockClear();
     mockGetAPIAuthInfo.mockClear();
     mockGetDataFromAPI.mockClear();
-    mockGetCsrfHandshake.mockClear();
-    mockGetCsrfHandshake.mockResolvedValue({
+    mockGetUCSToken.mockClear();
+    mockGetUCSToken.mockResolvedValue({
       csrfToken: mockCsrfToken,
       ucsCookie: 'mockUcsCookie',
       errors: [],
@@ -108,20 +109,18 @@ describe('fetchDataLayerData', () => {
 
     const result = await fetchDataLayerData(
       dataLayerId,
-      'test_cookie_string',
       {
         getDataFromDB: mockGetDataFromDB,
         getAPIAuthInfo: mockGetAPIAuthInfo,
         getDataFromAPI: mockGetDataFromAPI,
-        getCsrfHandshake: mockGetCsrfHandshake,
+        getUCSToken: mockGetUCSToken,
       },
       DataLayerDataType.GEO
     );
 
     expect(mockGetDataFromDB).toHaveBeenCalledWith(dataLayerId);
     expect(mockGetAPIAuthInfo).toHaveBeenCalledWith(
-      mockDataLayer.datasource.SecurityConfiguration,
-      'test_cookie_string'
+      mockDataLayer.datasource.SecurityConfiguration
     );
     expect(mockGetDataFromAPI).toHaveBeenCalledWith(
       mockDataLayer.datasource.SourceConfiguration.url,
@@ -184,20 +183,18 @@ describe('fetchDataLayerData', () => {
 
     const result = await fetchDataLayerData(
       dataLayerId,
-      '',
       {
         getDataFromDB: mockGetDataFromDB,
         getAPIAuthInfo: mockGetAPIAuthInfo,
         getDataFromAPI: mockGetDataFromAPI,
-        getCsrfHandshake: mockGetCsrfHandshake,
+        getUCSToken: mockGetUCSToken,
       },
       DataLayerDataType.GEO
     );
 
     expect(mockGetDataFromDB).toHaveBeenCalledWith(dataLayerId);
     expect(mockGetAPIAuthInfo).toHaveBeenCalledWith(
-      mockDataLayer.datasource.SecurityConfiguration,
-      ''
+      mockDataLayer.datasource.SecurityConfiguration
     );
     expect(mockGetDataFromAPI).toHaveBeenCalledWith(
       mockDataLayer.datasource.SourceConfiguration.url,
@@ -262,20 +259,18 @@ describe('fetchDataLayerData', () => {
 
     const result = await fetchDataLayerData(
       dataLayerId,
-      '',
       {
         getDataFromDB: mockGetDataFromDB,
         getAPIAuthInfo: mockGetAPIAuthInfo,
         getDataFromAPI: mockGetDataFromAPI,
-        getCsrfHandshake: mockGetCsrfHandshake,
+        getUCSToken: mockGetUCSToken,
       },
       DataLayerDataType.GEO
     );
 
     expect(mockGetDataFromDB).toHaveBeenCalledWith(dataLayerId);
     expect(mockGetAPIAuthInfo).toHaveBeenCalledWith(
-      mockDataLayer.datasource.SecurityConfiguration,
-      ''
+      mockDataLayer.datasource.SecurityConfiguration
     );
     expect(mockGetDataFromAPI).toHaveBeenCalledWith(
       mockDataLayer.datasource.SourceConfiguration.url,
@@ -340,20 +335,18 @@ describe('fetchDataLayerData', () => {
 
     const result = await fetchDataLayerData(
       dataLayerId,
-      'test_cookie_string',
       {
         getDataFromDB: mockGetDataFromDB,
         getAPIAuthInfo: mockGetAPIAuthInfo,
         getDataFromAPI: mockGetDataFromAPI,
-        getCsrfHandshake: mockGetCsrfHandshake,
+        getUCSToken: mockGetUCSToken,
       },
       DataLayerDataType.GEO
     );
 
     expect(mockGetDataFromDB).toHaveBeenCalledWith(dataLayerId);
     expect(mockGetAPIAuthInfo).toHaveBeenCalledWith(
-      mockDataLayer.datasource.SecurityConfiguration,
-      'test_cookie_string'
+      mockDataLayer.datasource.SecurityConfiguration
     );
     expect(mockGetDataFromAPI).toHaveBeenCalledWith(
       mockDataLayer.datasource.SourceConfiguration.url,
@@ -407,20 +400,18 @@ describe('fetchDataLayerData', () => {
 
     const result = await fetchDataLayerData(
       dataLayerId,
-      'test_cookie_string',
       {
         getDataFromDB: mockGetDataFromDB,
         getAPIAuthInfo: mockGetAPIAuthInfo,
         getDataFromAPI: mockGetDataFromAPI,
-        getCsrfHandshake: mockGetCsrfHandshake,
+        getUCSToken: mockGetUCSToken,
       },
       DataLayerDataType.GEO
     );
 
     expect(mockGetDataFromDB).toHaveBeenCalledWith(dataLayerId);
     expect(mockGetAPIAuthInfo).toHaveBeenCalledWith(
-      mockDataLayer.datasource.SecurityConfiguration,
-      'test_cookie_string'
+      mockDataLayer.datasource.SecurityConfiguration
     );
     expect(mockGetDataFromAPI).toHaveBeenCalledWith(
       mockDataLayer.datasource.SourceConfiguration.url,
@@ -440,12 +431,11 @@ describe('fetchDataLayerData', () => {
 
     const result = await fetchDataLayerData(
       dataLayerId,
-      '',
       {
         getDataFromDB: mockGetDataFromDB,
         getAPIAuthInfo: mockGetAPIAuthInfo,
         getDataFromAPI: mockGetDataFromAPI,
-        getCsrfHandshake: mockGetCsrfHandshake,
+        getUCSToken: mockGetUCSToken,
       },
       DataLayerDataType.GEO
     );
@@ -472,12 +462,11 @@ describe('fetchDataLayerData', () => {
 
     const result = await fetchDataLayerData(
       dataLayerId,
-      '',
       {
         getDataFromDB: mockGetDataFromDB,
         getAPIAuthInfo: mockGetAPIAuthInfo,
         getDataFromAPI: mockGetDataFromAPI,
-        getCsrfHandshake: mockGetCsrfHandshake,
+        getUCSToken: mockGetUCSToken,
       },
       DataLayerDataType.GEO
     );
@@ -536,20 +525,18 @@ describe('fetchDataLayerData', () => {
 
     const result = await fetchDataLayerData(
       dataLayerId,
-      'test_cookie_string',
       {
         getDataFromDB: mockGetDataFromDB,
         getAPIAuthInfo: mockGetAPIAuthInfo,
         getDataFromAPI: mockGetDataFromAPI,
-        getCsrfHandshake: mockGetCsrfHandshake,
+        getUCSToken: mockGetUCSToken,
       },
       DataLayerDataType.GEO
     );
 
     expect(mockGetDataFromDB).toHaveBeenCalledWith(dataLayerId);
     expect(mockGetAPIAuthInfo).toHaveBeenCalledWith(
-      mockDataLayer.datasource.SecurityConfiguration,
-      'test_cookie_string'
+      mockDataLayer.datasource.SecurityConfiguration
     );
     expect(result.data).toEqual(null);
     expect(result.properties).toEqual([]);
@@ -587,20 +574,18 @@ describe('fetchDataLayerData', () => {
 
     const result = await fetchDataLayerData(
       dataLayerId,
-      'test_cookie_string',
       {
         getDataFromDB: mockGetDataFromDB,
         getAPIAuthInfo: mockGetAPIAuthInfo,
         getDataFromAPI: mockGetDataFromAPI,
-        getCsrfHandshake: mockGetCsrfHandshake,
+        getUCSToken: mockGetUCSToken,
       },
       DataLayerDataType.GEO
     );
 
     expect(mockGetDataFromDB).toHaveBeenCalledWith(dataLayerId);
     expect(mockGetAPIAuthInfo).toHaveBeenCalledWith(
-      mockDataLayer.datasource.SecurityConfiguration,
-      'test_cookie_string'
+      mockDataLayer.datasource.SecurityConfiguration
     );
     expect(mockGetDataFromAPI).toHaveBeenCalledWith(
       mockDataLayer.datasource.SourceConfiguration.url,
@@ -618,12 +603,11 @@ describe('fetchDataLayerData', () => {
 
     const resultUnexpected = await fetchDataLayerData(
       dataLayerIdUnexpected,
-      '',
       {
         getDataFromDB: mockGetDataFromDB,
         getAPIAuthInfo: mockGetAPIAuthInfo,
         getDataFromAPI: mockGetDataFromAPI,
-        getCsrfHandshake: mockGetCsrfHandshake,
+        getUCSToken: mockGetUCSToken,
       },
       DataLayerDataType.GEO
     );
@@ -670,12 +654,11 @@ describe('fetchDataLayerData', () => {
 
     const resultJsonArray = await fetchDataLayerData(
       dataLayerIdJsonArray,
-      'test_cookie_string',
       {
         getDataFromDB: mockGetDataFromDB,
         getAPIAuthInfo: mockGetAPIAuthInfo,
         getDataFromAPI: mockGetDataFromAPI,
-        getCsrfHandshake: mockGetCsrfHandshake,
+        getUCSToken: mockGetUCSToken,
       },
       DataLayerDataType.GEO
     );
@@ -729,12 +712,11 @@ describe('fetchDataLayerData', () => {
 
     const defaultResult = await fetchDataLayerData(
       defaultDataLayerId,
-      'test_cookie_string',
       {
         getDataFromDB: mockGetDataFromDB,
         getAPIAuthInfo: mockGetAPIAuthInfo,
         getDataFromAPI: mockGetDataFromAPI,
-        getCsrfHandshake: mockGetCsrfHandshake,
+        getUCSToken: mockGetUCSToken,
       }
       // No type argument provided, should default to 'geo'
     );
@@ -791,12 +773,11 @@ describe('fetchDataLayerData', () => {
 
     const baseResult = await fetchDataLayerData(
       baseDataLayerId,
-      'test_cookie_string',
       {
         getDataFromDB: mockGetDataFromDB,
         getAPIAuthInfo: mockGetAPIAuthInfo,
         getDataFromAPI: mockGetDataFromAPI,
-        getCsrfHandshake: mockGetCsrfHandshake,
+        getUCSToken: mockGetUCSToken,
       },
       DataLayerDataType.BASE
     );
@@ -881,7 +862,7 @@ describe('fetchDataLayerData', () => {
       errors: [],
     });
 
-    mockGetCsrfHandshake.mockImplementation(
+    mockGetUCSToken.mockImplementation(
       // eslint-disable-next-line no-unused-vars
       async (url, getDataFromAPIFn, cookieHeader) => {
         const response = await getDataFromAPIFn(url, {});
@@ -896,17 +877,16 @@ describe('fetchDataLayerData', () => {
 
     const result = await fetchDataLayerData(
       dataLayerId,
-      'test_cookie_string',
       {
         getDataFromDB: mockGetDataFromDB,
         getAPIAuthInfo: mockGetAPIAuthInfo,
         getDataFromAPI: mockGetDataFromAPI,
-        getCsrfHandshake: mockGetCsrfHandshake,
+        getUCSToken: mockGetUCSToken,
       },
       DataLayerDataType.GEO
     );
 
-    expect(mockGetCsrfHandshake).toHaveBeenCalled();
+    expect(mockGetUCSToken).toHaveBeenCalled();
     expect(mockGetDataFromAPI).toHaveBeenCalledTimes(2);
 
     expect(mockGetDataFromAPI).toHaveBeenNthCalledWith(
@@ -950,7 +930,7 @@ describe('fetchDataLayerData', () => {
       headers: { Authorization: `Bearer token-${mockAccessToken}` },
       errors: [],
     });
-    mockGetCsrfHandshake.mockResolvedValue({
+    mockGetUCSToken.mockResolvedValue({
       csrfToken: null,
       ucsCookie: null,
       errors: ['CSRF handshake failed'],
@@ -958,25 +938,23 @@ describe('fetchDataLayerData', () => {
 
     const result = await fetchDataLayerData(
       dataLayerId,
-      'test_cookie_string',
       {
         getDataFromDB: mockGetDataFromDB,
         getAPIAuthInfo: mockGetAPIAuthInfo,
         getDataFromAPI: mockGetDataFromAPI,
-        getCsrfHandshake: mockGetCsrfHandshake,
+        getUCSToken: mockGetUCSToken,
       },
       DataLayerDataType.GEO
     );
 
     expect(mockGetDataFromDB).toHaveBeenCalledWith(dataLayerId);
     expect(mockGetAPIAuthInfo).toHaveBeenCalledWith(
-      mockDataLayer.datasource.SecurityConfiguration,
-      'test_cookie_string'
+      mockDataLayer.datasource.SecurityConfiguration
     );
-    expect(mockGetCsrfHandshake).toHaveBeenCalledWith(
+    expect(mockGetUCSToken).toHaveBeenCalledWith(
       mockDataLayer.datasource.SourceConfiguration.url,
       mockGetDataFromAPI,
-      'test_cookie_string'
+      { Authorization: `Bearer token-${mockAccessToken}` }
     );
     expect(mockGetDataFromAPI).not.toHaveBeenCalledWith(
       mockDataLayer.datasource.SourceConfiguration.url,

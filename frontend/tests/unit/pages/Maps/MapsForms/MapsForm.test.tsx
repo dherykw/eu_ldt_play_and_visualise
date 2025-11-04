@@ -23,8 +23,11 @@ import {
   applyResolutionMultiplier,
   calculateBaseDimensions,
 } from '../../../../../src/utils/mapExportUtils';
-import { RATIO_TYPE, RESOLUTION_TYPE } from '../../../../../src/utils/mapsExportConst';
-import { MapsExportFormData } from '../../../../../src/pages/Maps/MapsExport/MapsExportMapAsImage';
+import {
+  MapsExportFormData,
+  RATIO_TYPE,
+  RESOLUTION_TYPE,
+} from '../../../../../src/utils/mapsExportConst';
 import { ApiServiceContext } from '../../../../../src/context/ApiServiceContext';
 import { IApiService } from '../../../../../src/services/api/IApiService';
 

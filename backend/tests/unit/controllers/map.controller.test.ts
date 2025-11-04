@@ -1289,7 +1289,6 @@ describe('map.controller', () => {
         params: { mapId },
         query: { exportData: JSON.stringify(mockExportData) },
         cookies: { access_token: fakeToken },
-        headers: { cookie: cookieHeader },
       } as any;
 
       vi.mocked(exportMapAsImage).mockResolvedValue(mockImageBuffer);
@@ -1299,7 +1298,6 @@ describe('map.controller', () => {
       expect(exportMapAsImage).toHaveBeenCalledWith(
         mapId,
         userId,
-        cookieHeader,
         mockExportData
       );
       expect(mockReply.header).toHaveBeenCalledWith(

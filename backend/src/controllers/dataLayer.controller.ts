@@ -16,8 +16,6 @@ import {
 } from '@services/dataLayer.service.js';
 import {
   fetchDataLayerData,
-  getAPIAuthInfo,
-  getCsrfHandshake,
   getDataFromAPI,
   getDataFromDB,
 } from '@services/dataLayerData.service.js';
@@ -35,6 +33,8 @@ import {
 } from '../types/dataLayer.types.js';
 import { FilterRoute } from '../types/filter.type.js';
 import { sanitizeResponse } from '../utils/sanitizeResponse.js';
+import { getAPIAuthInfo } from '../utils/dataLayerData/getAPIAuthInfo.js';
+import { getUCSToken } from '../utils/dataLayerData/getUCSToken.js';
 
 export const createDataLayer = async (
   req: FastifyRequest<{ Body: DataLayerBody }>,
@@ -293,7 +293,6 @@ export const getDataLayerData = async (
     const acceptHeader = req.headers.accept;
     const isSSE = acceptHeader?.includes('text/event-stream');
 
-    const cookieHeader = req.headers.cookie ?? '';
     const type = Object.values(DataLayerDataType).includes(
       req.query.type as DataLayerDataType
     )
@@ -308,6 +307,7 @@ export const getDataLayerData = async (
         Connection: 'keep-alive',
         'Access-Control-Allow-Origin': process.env.FRONTEND_URL!,
         'Access-Control-Allow-Credentials': 'true',
+        'X-Accel-Buffering': 'no',
       });
 
       streamer = {
@@ -324,11 +324,11 @@ export const getDataLayerData = async (
         executeCleanup: () => {},
       };
 
-      await streamDataLayerData(dataLayerId, cookieHeader, streamer, {
+      await streamDataLayerData(dataLayerId, streamer, {
         getDataFromDB,
         getAPIAuthInfo,
         getDataFromAPI,
-        getCsrfHandshake,
+        getUCSToken,
       });
       return undefined;
     }
@@ -336,12 +336,11 @@ export const getDataLayerData = async (
     // REST logic if not SSE
     const { data, properties, errors, bounds } = await fetchDataLayerData(
       dataLayerId,
-      cookieHeader,
       {
         getDataFromDB,
         getAPIAuthInfo,
         getDataFromAPI,
-        getCsrfHandshake,
+        getUCSToken,
       },
       type
     );

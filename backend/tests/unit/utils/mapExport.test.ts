@@ -1,0 +1,194 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Diego Urseira
+ */
+
+import { describe, it, expect } from 'vitest';
+import {
+  Boundary,
+  calculateZoomFromBounds,
+  combineBoundaries,
+  createLegend,
+  createSvgWrapper,
+  DEFAULT_BOUNDARY,
+  getCombinedBoundary,
+} from '../../../src/utils/mapExport';
+import { Municipality } from '../../../src/utils/maps.mapper';
+
+const mun1: Municipality = {
+  id: 'mun1',
+  name: 'Municipality 1',
+  geographicalBoundary: {
+    minLatitude: 40,
+    minLongitude: -10,
+    maxLatitude: 42,
+    maxLongitude: -8,
+  },
+};
+
+const mun2: Municipality = {
+  id: 'mun2',
+  name: 'Municipality 2',
+  geographicalBoundary: {
+    minLatitude: 41,
+    minLongitude: -9,
+    maxLatitude: 43,
+    maxLongitude: -7,
+  },
+};
+
+const munPoint: Municipality = {
+  id: 'munPoint',
+  name: 'Municipality Point',
+  geographicalBoundary: {
+    minLatitude: 50,
+    minLongitude: 5,
+    maxLatitude: 50,
+    maxLongitude: 5,
+  },
+};
+
+describe('createLegendSvg', () => {
+  it('should create a single-column legend for a few items', () => {
+    const items = [{ label: 'Water', color: '#0000ff' }];
+    const svg = createLegend(items, 500, 500);
+    expect(svg).toContain('Water');
+    expect(svg).toContain('fill="#0000ff"');
+    expect(svg).not.toContain('x="150"');
+  });
+
+  it('should create a multi-column legend for many items', () => {
+    const items = Array.from({ length: 20 }, (_, i) => ({
+      label: `Item ${i + 1}`,
+      color: `#${i.toString().padStart(6, '0')}`,
+    }));
+
+    const svg = createLegend(items, 800, 200);
+
+    expect(svg).toContain('Item 1');
+    expect(svg).toContain('Item 20');
+    expect(svg).toMatch(/x="\d{3,}"/);
+  });
+
+  it('should stop adding columns if maxWidth is exceeded', () => {
+    const items = Array.from({ length: 20 }, (_, i) => ({
+      label: `Very Long Label Name ${i + 1}`,
+      color: `#000`,
+    }));
+
+    const svg = createLegend(items, 300, 200);
+
+    expect(svg).not.toContain('Very Long Label Name 15');
+  });
+
+  it('should return an empty string if no items are provided', () => {
+    expect(createLegend([], 500, 500)).toBe('');
+  });
+});
+
+describe('getCombinedBoundary', () => {
+  it('should return the default boundary for an empty array', () => {
+    expect(getCombinedBoundary([])).toEqual(DEFAULT_BOUNDARY);
+  });
+
+  it('should return the boundary of a single municipality', () => {
+    expect(getCombinedBoundary([mun1])).toEqual(mun1.geographicalBoundary);
+  });
+
+  it('should correctly combine the boundaries of multiple municipalities', () => {
+    const combined = getCombinedBoundary([mun1, mun2]);
+    const expected: Boundary = {
+      minLatitude: 40,
+      minLongitude: -10,
+      maxLatitude: 43,
+      maxLongitude: -7,
+    };
+    expect(combined).toEqual(expected);
+  });
+});
+
+describe('combineBoundaries', () => {
+  it('should calculate the center of a combined boundary', () => {
+    const center = combineBoundaries([mun1, mun2]);
+    const expected = {
+      latitude: (40 + 43) / 2,
+      longitude: (-10 + -7) / 2,
+    };
+    expect(center).toEqual(expected);
+  });
+
+  it('should return the center of the default boundary for an empty array', () => {
+    const center = combineBoundaries([]);
+    expect(center).toEqual({ latitude: 53, longitude: 7.75 });
+  });
+});
+
+describe('calculateZoomFromBounds', () => {
+  const mapWidth = 800;
+  const mapHeight = 600;
+
+  it('should return a default zoom level for a single point boundary', () => {
+    const zoom = calculateZoomFromBounds([munPoint], mapWidth, mapHeight);
+    expect(zoom).toBe(15);
+  });
+
+  it('should calculate a zoom level for a given boundary and map size', () => {
+    const zoom = calculateZoomFromBounds([mun1, mun2], mapWidth, mapHeight);
+    expect(typeof zoom).toBe('number');
+    expect(zoom).toBeGreaterThan(0);
+    expect(zoom).toBeCloseTo(6.62, 2);
+  });
+
+  it('should return a higher zoom level for a smaller area', () => {
+    const zoomForSmallArea = calculateZoomFromBounds(
+      [mun1],
+      mapWidth,
+      mapHeight
+    );
+    const zoomForLargeArea = calculateZoomFromBounds(
+      [mun1, mun2],
+      mapWidth,
+      mapHeight
+    );
+    expect(zoomForSmallArea).toBeGreaterThan(zoomForLargeArea);
+  });
+
+  it('should decrease the zoom level when padding is increased', () => {
+    const zoomWithSmallPadding = calculateZoomFromBounds(
+      [mun1, mun2],
+      mapWidth,
+      mapHeight,
+      20
+    );
+    const zoomWithLargePadding = calculateZoomFromBounds(
+      [mun1, mun2],
+      mapWidth,
+      mapHeight,
+      100
+    );
+    expect(zoomWithSmallPadding).toBeGreaterThan(zoomWithLargePadding);
+  });
+});
+
+describe('createSvgWrapper', () => {
+  it('should create a valid SVG string with the correct dimensions and data', () => {
+    const imageBuffer = Buffer.from('fake-image-data');
+    const width = 100;
+    const height = 150;
+
+    const svg = createSvgWrapper(imageBuffer, width, height);
+
+    expect(svg.startsWith('<svg')).toBe(true);
+    expect(svg.endsWith('</svg>')).toBe(true);
+
+    expect(svg).toContain(`width="${width}"`);
+    expect(svg).toContain(`height="${height}"`);
+    expect(svg).toContain(`viewBox="0 0 ${width} ${height}"`);
+
+    const base64Image = imageBuffer.toString('base64');
+    expect(svg).toContain('xlink:href="data:image/png;base64,');
+    expect(svg).toContain(base64Image);
+  });
+});

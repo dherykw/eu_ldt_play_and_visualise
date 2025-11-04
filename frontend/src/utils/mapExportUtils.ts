@@ -4,8 +4,7 @@
  * Authors:
  *   Diego Urseira
  */
-import { RATIO_TYPE, RESOLUTION_TYPE } from './mapsExportConst';
-import { Ratio, Resolution } from '../pages/Maps/MapsExport/MapsExportMapAsImage';
+import { Ratio, RATIO_TYPE, Resolution, RESOLUTION_TYPE } from './mapsExportConst';
 
 export interface Dimensions {
   width: number;

@@ -3,17 +3,36 @@ import { errorResponseSchema } from './map.schema.js';
 
 export const reportConfigurationSchema = {
   type: 'object',
-  additionalProperties: true,
-  description: 'Configuration object for the report',
+  properties: {
+    key: { type: 'string' },
+  },
+  additionalProperties: { type: 'string' },
+  required: ['key'],
+  description: 'Configuration object for layers and plots',
 };
 
-export const reportInstanceSchema = {
+export const reportLayerSchema = {
   type: 'object',
   properties: {
     id: { type: 'string', format: 'uuid' },
-    timestamp: { type: 'string', format: 'date-time' },
-    file: { type: 'string', format: 'uri' },
+    configuration: reportConfigurationSchema,
   },
+  required: ['id', 'configuration'],
+};
+
+export const reportPlotSchema = {
+  type: 'object',
+  properties: {
+    id: { type: 'string', format: 'uuid' },
+    configuration: reportConfigurationSchema,
+  },
+  required: ['id', 'configuration'],
+};
+
+export const scopeSchema = {
+  type: 'string',
+  enum: ['PRIVATE', 'RESTRICTED', 'PUBLIC'],
+  description: 'Scope type of the report',
 };
 
 export const reportItemSchema = {
@@ -34,30 +53,35 @@ export const reportItemSchema = {
       format: 'uuid',
       description: 'Owner ID of the report',
     },
-    map: {
-      type: 'string',
-      format: 'uuid',
-      description: 'Map ID associated with the report',
+    scope: scopeSchema,
+    layers: {
+      type: 'array',
+      items: reportLayerSchema,
+      description: 'Layers configuration for the report',
     },
-    recurrence: {
+    plots: {
+      type: 'array',
+      items: reportPlotSchema,
+      description: 'Plots configuration for the report',
+    },
+    frecuency: {
       type: 'string',
       description: 'iCalendar recurrence rule',
-    },
-    template: {
-      type: 'string',
-      description: 'Template used for the report',
-    },
-    instances: {
-      type: 'array',
-      items: reportInstanceSchema,
-      description: 'Report instances generated over time',
     },
   },
 };
 
 export const reportBodySchema = {
   type: 'object',
-  required: ['name', 'description', 'template', 'owner', 'recurrence'],
+  required: [
+    'name',
+    'description',
+    'owner',
+    'scope',
+    'layers',
+    'plots',
+    'frecuency',
+  ],
   properties: {
     name: {
       type: 'string',
@@ -74,21 +98,20 @@ export const reportBodySchema = {
       format: 'uuid',
       description: 'Owner ID of the report',
     },
-    recurrence: {
+    scope: scopeSchema,
+    layers: {
+      type: 'array',
+      items: reportLayerSchema,
+      description: 'Layers configuration for the report',
+    },
+    plots: {
+      type: 'array',
+      items: reportPlotSchema,
+      description: 'Plots configuration for the report',
+    },
+    frecuency: {
       type: 'string',
       description: 'iCalendar recurrence rule',
-    },
-    template: {
-      type: 'string',
-      description: 'Template used for the report',
-    },
-    content: {
-      type: 'object',
-      description: 'Content configuration for the report',
-    },
-    configuration: {
-      ...reportConfigurationSchema,
-      description: 'Additional configuration for the report',
     },
   },
 };

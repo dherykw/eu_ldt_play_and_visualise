@@ -5,8 +5,17 @@
  *   Luis Aviles
  */
 import ClearIcon from '@mui/icons-material/Clear';
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import InfoOutlineIcon from '@mui/icons-material/InfoOutline';
-import { Box, IconButton, Tooltip, Typography, useMediaQuery } from '@mui/material';
+import {
+  Accordion,
+  AccordionSummary,
+  Box,
+  IconButton,
+  Tooltip,
+  Typography,
+  useMediaQuery,
+} from '@mui/material';
 import { GridColDef } from '@mui/x-data-grid';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
@@ -99,8 +108,8 @@ function DetailsPanel({ properties, onClose }: DetailsPanelProps): React.ReactEl
         flexDirection: 'column',
       }}
     >
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
-        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
+      <Box sx={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '4px' }}>
+        {/* <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
           <InfoOutlineIcon />
           <Typography
             variant="body1"
@@ -109,13 +118,31 @@ function DetailsPanel({ properties, onClose }: DetailsPanelProps): React.ReactEl
           >
             {t(`${TRANSLATION_PREFIX}.mapDetails.title`)}
           </Typography>
-        </Box>
-        <IconButton onClick={onClose}>
+        </Box> */}
+        <IconButton onClick={onClose} size="small">
           <ClearIcon />
         </IconButton>
       </Box>
-
-      <ViewProperties rows={propertyRows} columns={propertyColumns} />
+      {/* Element Details Accordion */}
+      <Accordion
+        className="accordion-style"
+        defaultExpanded
+        sx={{ backgroundColor: 'white !important', padding: '8px' }}
+      >
+        <AccordionSummary expandIcon={<ExpandMoreIcon />}>
+          <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
+            <InfoOutlineIcon />
+            <Typography
+              variant="body1"
+              component="h6"
+              sx={{ fontWeight: 'bold', display: 'flex', alignItems: 'center' }}
+            >
+              {t(`${TRANSLATION_PREFIX}.mapDetails.title`)}
+            </Typography>
+          </Box>
+        </AccordionSummary>
+        <ViewProperties rows={propertyRows} columns={propertyColumns} />
+      </Accordion>
     </Box>
   );
 }

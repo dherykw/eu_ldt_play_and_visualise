@@ -1,23 +1,29 @@
 import { RouteGenericInterface } from 'fastify';
+import { MapScope } from './map.types.js';
 
-export interface ReportInstance {
-  id: string;
-  timestamp: string;
-  file: string;
+export interface Configuration {
+  key: string;
+  [key: string]: string;
 }
 
-export interface ReportConfiguration {
-  [key: string]: any;
+export interface ReportLayer {
+  id: string;
+  configuration: Configuration;
+}
+
+export interface ReportPlot {
+  id: string;
+  configuration: Configuration;
 }
 
 export interface ReportBody {
   name: string;
   description: string;
   owner: string;
-  recurrence: string;
-  template: string;
-  content?: object;
-  configuration?: ReportConfiguration;
+  scope: MapScope;
+  layers: ReportLayer[];
+  plots: ReportPlot[];
+  frecuency: string;
 }
 
 export interface ReportParams {
@@ -38,10 +44,10 @@ export interface ReportCreationData {
   description: string;
   map_id: string;
   owner_id: string;
-  recurrence: string;
-  template: string;
-  content?: object;
-  configuration?: ReportConfiguration;
+  scope: MapScope;
+  layers: ReportLayer[];
+  plots: ReportPlot[];
+  frecuency: string;
 }
 
 export interface ReportResponseData {
@@ -49,10 +55,10 @@ export interface ReportResponseData {
   name: string;
   description: string;
   owner: string;
-  map: string;
-  recurrence: string;
-  template: string;
-  instances: ReportInstance[];
+  scope: MapScope;
+  layers: ReportLayer[];
+  plots: ReportPlot[];
+  frecuency: string;
 }
 
 export interface ReportResponse extends ReportResponseData {}

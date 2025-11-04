@@ -4430,17 +4430,14 @@ paths:
                 type: string
                 format: uuid
                 description: Owner ID of the report
-              map:
+              scope:
                 type: string
-                format: uuid
-                description: Map ID associated with the report
-              recurrence:
-                type: string
-                description: iCalendar recurrence rule
-              template:
-                type: string
-                description: Template used for the report
-              instances:
+                enum:
+                  - PRIVATE
+                  - RESTRICTED
+                  - PUBLIC
+                description: Scope type of the report
+              layers:
                 type: array
                 items:
                   type: object
@@ -4448,13 +4445,45 @@ paths:
                     id:
                       type: string
                       format: uuid
-                    timestamp:
+                    configuration:
+                      type: object
+                      properties:
+                        key:
+                          type: string
+                      additionalProperties:
+                        type: string
+                      required:
+                        - key
+                      description: Configuration object for layers and plots
+                  required:
+                    - id
+                    - configuration
+                description: Layers configuration for the report
+              plots:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
                       type: string
-                      format: date-time
-                    file:
-                      type: string
-                      format: uri
-                description: Report instances generated over time
+                      format: uuid
+                    configuration:
+                      type: object
+                      properties:
+                        key:
+                          type: string
+                      additionalProperties:
+                        type: string
+                      required:
+                        - key
+                      description: Configuration object for layers and plots
+                  required:
+                    - id
+                    - configuration
+                description: Plots configuration for the report
+              frecuency:
+                type: string
+                description: iCalendar recurrence rule
         '400':
           description: Default Response
           schema:
@@ -4531,17 +4560,14 @@ paths:
                   type: string
                   format: uuid
                   description: Owner ID of the report
-                map:
+                scope:
                   type: string
-                  format: uuid
-                  description: Map ID associated with the report
-                recurrence:
-                  type: string
-                  description: iCalendar recurrence rule
-                template:
-                  type: string
-                  description: Template used for the report
-                instances:
+                  enum:
+                    - PRIVATE
+                    - RESTRICTED
+                    - PUBLIC
+                  description: Scope type of the report
+                layers:
                   type: array
                   items:
                     type: object
@@ -4549,13 +4575,45 @@ paths:
                       id:
                         type: string
                         format: uuid
-                      timestamp:
+                      configuration:
+                        type: object
+                        properties:
+                          key:
+                            type: string
+                        additionalProperties:
+                          type: string
+                        required:
+                          - key
+                        description: Configuration object for layers and plots
+                    required:
+                      - id
+                      - configuration
+                  description: Layers configuration for the report
+                plots:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      id:
                         type: string
-                        format: date-time
-                      file:
-                        type: string
-                        format: uri
-                  description: Report instances generated over time
+                        format: uuid
+                      configuration:
+                        type: object
+                        properties:
+                          key:
+                            type: string
+                        additionalProperties:
+                          type: string
+                        required:
+                          - key
+                        description: Configuration object for layers and plots
+                    required:
+                      - id
+                      - configuration
+                  description: Plots configuration for the report
+                frecuency:
+                  type: string
+                  description: iCalendar recurrence rule
             description: Returns array with report if found, empty array if not found
         '400':
           description: Default Response
@@ -4613,17 +4671,14 @@ paths:
                   type: string
                   format: uuid
                   description: Owner ID of the report
-                map:
+                scope:
                   type: string
-                  format: uuid
-                  description: Map ID associated with the report
-                recurrence:
-                  type: string
-                  description: iCalendar recurrence rule
-                template:
-                  type: string
-                  description: Template used for the report
-                instances:
+                  enum:
+                    - PRIVATE
+                    - RESTRICTED
+                    - PUBLIC
+                  description: Scope type of the report
+                layers:
                   type: array
                   items:
                     type: object
@@ -4631,13 +4686,45 @@ paths:
                       id:
                         type: string
                         format: uuid
-                      timestamp:
+                      configuration:
+                        type: object
+                        properties:
+                          key:
+                            type: string
+                        additionalProperties:
+                          type: string
+                        required:
+                          - key
+                        description: Configuration object for layers and plots
+                    required:
+                      - id
+                      - configuration
+                  description: Layers configuration for the report
+                plots:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      id:
                         type: string
-                        format: date-time
-                      file:
-                        type: string
-                        format: uri
-                  description: Report instances generated over time
+                        format: uuid
+                      configuration:
+                        type: object
+                        properties:
+                          key:
+                            type: string
+                        additionalProperties:
+                          type: string
+                        required:
+                          - key
+                        description: Configuration object for layers and plots
+                    required:
+                      - id
+                      - configuration
+                  description: Plots configuration for the report
+                frecuency:
+                  type: string
+                  description: iCalendar recurrence rule
         '400':
           description: Default Response
           schema:
@@ -4696,17 +4783,14 @@ paths:
                   type: string
                   format: uuid
                   description: Owner ID of the report
-                map:
+                scope:
                   type: string
-                  format: uuid
-                  description: Map ID associated with the report
-                recurrence:
-                  type: string
-                  description: iCalendar recurrence rule
-                template:
-                  type: string
-                  description: Template used for the report
-                instances:
+                  enum:
+                    - PRIVATE
+                    - RESTRICTED
+                    - PUBLIC
+                  description: Scope type of the report
+                layers:
                   type: array
                   items:
                     type: object
@@ -4714,13 +4798,45 @@ paths:
                       id:
                         type: string
                         format: uuid
-                      timestamp:
+                      configuration:
+                        type: object
+                        properties:
+                          key:
+                            type: string
+                        additionalProperties:
+                          type: string
+                        required:
+                          - key
+                        description: Configuration object for layers and plots
+                    required:
+                      - id
+                      - configuration
+                  description: Layers configuration for the report
+                plots:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      id:
                         type: string
-                        format: date-time
-                      file:
-                        type: string
-                        format: uri
-                  description: Report instances generated over time
+                        format: uuid
+                      configuration:
+                        type: object
+                        properties:
+                          key:
+                            type: string
+                        additionalProperties:
+                          type: string
+                        required:
+                          - key
+                        description: Configuration object for layers and plots
+                    required:
+                      - id
+                      - configuration
+                  description: Plots configuration for the report
+                frecuency:
+                  type: string
+                  description: iCalendar recurrence rule
         '400':
           description: Default Response
           schema:
@@ -4769,9 +4885,11 @@ paths:
             required:
               - name
               - description
-              - template
               - owner
-              - recurrence
+              - scope
+              - layers
+              - plots
+              - frecuency
             properties:
               name:
                 type: string
@@ -4785,19 +4903,60 @@ paths:
                 type: string
                 format: uuid
                 description: Owner ID of the report
-              recurrence:
+              scope:
+                type: string
+                enum:
+                  - PRIVATE
+                  - RESTRICTED
+                  - PUBLIC
+                description: Scope type of the report
+              layers:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: string
+                      format: uuid
+                    configuration:
+                      type: object
+                      properties:
+                        key:
+                          type: string
+                      additionalProperties:
+                        type: string
+                      required:
+                        - key
+                      description: Configuration object for layers and plots
+                  required:
+                    - id
+                    - configuration
+                description: Layers configuration for the report
+              plots:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: string
+                      format: uuid
+                    configuration:
+                      type: object
+                      properties:
+                        key:
+                          type: string
+                      additionalProperties:
+                        type: string
+                      required:
+                        - key
+                      description: Configuration object for layers and plots
+                  required:
+                    - id
+                    - configuration
+                description: Plots configuration for the report
+              frecuency:
                 type: string
                 description: iCalendar recurrence rule
-              template:
-                type: string
-                description: Template used for the report
-              content:
-                type: object
-                description: Content configuration for the report
-              configuration:
-                type: object
-                additionalProperties: true
-                description: Additional configuration for the report
         - type: string
           format: uuid
           description: ID of the map
@@ -4825,17 +4984,14 @@ paths:
                 type: string
                 format: uuid
                 description: Owner ID of the report
-              map:
+              scope:
                 type: string
-                format: uuid
-                description: Map ID associated with the report
-              recurrence:
-                type: string
-                description: iCalendar recurrence rule
-              template:
-                type: string
-                description: Template used for the report
-              instances:
+                enum:
+                  - PRIVATE
+                  - RESTRICTED
+                  - PUBLIC
+                description: Scope type of the report
+              layers:
                 type: array
                 items:
                   type: object
@@ -4843,13 +4999,45 @@ paths:
                     id:
                       type: string
                       format: uuid
-                    timestamp:
+                    configuration:
+                      type: object
+                      properties:
+                        key:
+                          type: string
+                      additionalProperties:
+                        type: string
+                      required:
+                        - key
+                      description: Configuration object for layers and plots
+                  required:
+                    - id
+                    - configuration
+                description: Layers configuration for the report
+              plots:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
                       type: string
-                      format: date-time
-                    file:
-                      type: string
-                      format: uri
-                description: Report instances generated over time
+                      format: uuid
+                    configuration:
+                      type: object
+                      properties:
+                        key:
+                          type: string
+                      additionalProperties:
+                        type: string
+                      required:
+                        - key
+                      description: Configuration object for layers and plots
+                  required:
+                    - id
+                    - configuration
+                description: Plots configuration for the report
+              frecuency:
+                type: string
+                description: iCalendar recurrence rule
         '400':
           description: Default Response
           schema:

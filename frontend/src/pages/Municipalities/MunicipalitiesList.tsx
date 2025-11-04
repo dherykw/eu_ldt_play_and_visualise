@@ -36,13 +36,14 @@ function MunicipalitiesList({ data, actions, checkboxSelection }: Municipalities
     {
       field: 'name',
       headerName: t('domains.municipalities.fields.name'),
-      flex: 1,
+      flex: 0.6,
       sortable: true,
       disableColumnMenu: true,
     },
     {
       field: 'region',
       headerName: t('domains.municipalities.fields.region'),
+      flex: 1,
       sortable: true,
       disableColumnMenu: true,
     },

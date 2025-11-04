@@ -3502,6 +3502,12 @@ paths:
                         type: string
                       description: Configuration object
                       maxProperties: 250
+              municipalities:
+                type: array
+                items:
+                  type: string
+                  format: uuid
+                description: List of municipalities IDs
       responses:
         '201':
           description: Default Response

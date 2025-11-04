@@ -183,6 +183,14 @@ export const createMapSchema: FastifySchema = {
         type: 'array',
         items: plotSchema,
       },
+      municipalities: {
+        type: 'array',
+        items: {
+          type: 'string',
+          format: 'uuid',
+        },
+        description: 'List of municipalities IDs',
+      },
     },
   },
   response: {

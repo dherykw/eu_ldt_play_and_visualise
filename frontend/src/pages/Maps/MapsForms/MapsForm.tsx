@@ -690,7 +690,7 @@ function MapsForm({
     },
   ];
 
-  const currentPlots = getValues('plots');
+  const currentPlots: MapPlot[] = getValues('plots');
 
   return (
     <Box>

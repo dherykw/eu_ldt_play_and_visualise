@@ -14,6 +14,7 @@ import DetailsPanel from '../../../../components/DetailsPanel/DetailsPanel';
 import { MapError } from '../../../../components/Maps/maps.interfaces';
 import PVButton from '../../../../components/PVButton/PVButton';
 import { MAP_MODES } from '../../../../config/config.const';
+import { MapPlot } from '../../../Plots/utils/shared';
 import type { MapsFormVisualizationProps } from '../MapsFormVisualization';
 import './MapsFormLayout.scss';
 
@@ -29,7 +30,7 @@ interface MapsFormLayoutProps {
   readonly onCloseDetailsPanel: () => void;
   readonly onFeatureClick?: (properties: GeoJSON.GeoJsonProperties | null) => void;
   readonly currentMapMode: string;
-  readonly plots: unknown[];
+  readonly plots: MapPlot[];
 }
 
 function MapsFormLayout({
@@ -166,7 +167,7 @@ function MapsFormLayout({
 
           {properties !== undefined && (
             <Box>
-              <DetailsPanel properties={properties} onClose={onCloseDetailsPanel} />
+              <DetailsPanel properties={properties} plots={plots} onClose={onCloseDetailsPanel} />
             </Box>
           )}
         </Box>

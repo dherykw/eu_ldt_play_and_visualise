@@ -340,9 +340,11 @@
       "delete_error": "Error al eliminar gráfico",
       "delete_title": "Eliminar Gráfico",
       "delete_body": "¿Estás seguro de que quieres eliminar este gráfico?",
+      "loading": "Cargando gráficos...",
       "errors": {
         "nameExists": "El nombre del gráfico ya existe",
-        "invalidJsonConfiguration": "La configuración debe ser un objeto JSON válido"
+        "invalidJsonConfiguration": "La configuración debe ser un objeto JSON válido",
+        "errorLoading": "Error al cargar gráficos: {{message}}"
       },
       "sections": {
         "plotInformation": "Información Básica",

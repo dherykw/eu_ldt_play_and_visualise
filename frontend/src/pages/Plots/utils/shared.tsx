@@ -12,6 +12,18 @@ export enum PlotType {
   TIME_SERIES_PLOT = 'TIME_SERIES_PLOT',
 }
 
+export interface PlotConfig {
+  key: string;
+  name: string;
+  visibility: boolean;
+  dataLayerId: string;
+}
+
+export interface MapPlot {
+  id: string;
+  configuration: PlotConfig;
+}
+
 export interface DataItem {
   [key: string]: string | number;
 }

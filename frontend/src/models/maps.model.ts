@@ -67,7 +67,7 @@ export interface MapsModel {
   scope: MapScope;
   style_url: string | undefined;
   description: string;
-  map_image: string;
+  map_image?: string;
   layers: MapLayer[];
   plots: MapPlot[];
   municipalities: string[];

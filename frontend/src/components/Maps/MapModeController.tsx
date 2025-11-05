@@ -30,9 +30,6 @@ export interface MapModeControllerProps {
   readonly style: CSSProperties;
   readonly maxPitch: number;
   readonly mapRef: React.RefObject<MapRef | null>;
-  readonly shouldCapture: boolean;
-  readonly maxBytesForImage?: number;
-  readonly onMapCaptured: (imageData: string | null, error?: string) => void;
   readonly onMapError: (error: MapLibreErrorMessage) => void;
 
   readonly isLoadingMapData: boolean;
@@ -54,9 +51,6 @@ function MapModeController({
   style,
   maxPitch,
   mapRef,
-  shouldCapture,
-  maxBytesForImage,
-  onMapCaptured,
   onMapError,
   isLoadingMapData,
   onFeatureClick,
@@ -119,9 +113,6 @@ function MapModeController({
           style={style}
           maxPitch={maxPitch}
           mapRef={mapRef}
-          shouldCapture={shouldCapture}
-          maxBytesForImage={maxBytesForImage}
-          onMapCaptured={onMapCaptured}
           onMapError={onMapError}
           isLoadingMapData={isLoadingMapData}
           onFeatureClick={onFeatureClick}
@@ -137,6 +128,5 @@ export default MapModeController;
 MapModeController.defaultProps = {
   mapStyleData: undefined,
   onFeatureClick: undefined,
-  maxBytesForImage: undefined,
   onApplyCompareResult: undefined,
 };

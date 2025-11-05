@@ -148,8 +148,6 @@ function MapsFormLayout({
                 id={visualizationProps.id}
                 mapStyle={visualizationProps.mapStyle}
                 mapRef={visualizationProps.mapRef}
-                shouldCapture={visualizationProps.shouldCapture}
-                onMapCaptured={visualizationProps.onMapCaptured}
                 layers={visualizationProps.layers}
                 onMapControllerErrors={onVisualizationErrors}
                 onFeatureClick={onFeatureClick}

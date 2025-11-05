@@ -214,8 +214,6 @@ describe('MapView', () => {
         style={mockStyle}
         maxPitch={0}
         mapRef={mockMapRef}
-        shouldCapture={false}
-        onMapCaptured={mockOnMapCaptured}
         onMapError={mockOnMapError}
         isLoadingMapData={false}
         combineBoundary={{ minLongitude: 0, minLatitude: 0, maxLongitude: 1, maxLatitude: 1 }}
@@ -236,8 +234,6 @@ describe('MapView', () => {
         style={mockStyle}
         maxPitch={0}
         mapRef={customMapRef}
-        shouldCapture={false}
-        onMapCaptured={mockOnMapCaptured}
         onMapError={mockOnMapError}
         isLoadingMapData={false}
         combineBoundary={{ minLongitude: 0, minLatitude: 0, maxLongitude: 1, maxLatitude: 1 }}
@@ -258,8 +254,6 @@ describe('MapView', () => {
         style={mockStyle}
         maxPitch={0}
         mapRef={{ current: null }}
-        shouldCapture={false}
-        onMapCaptured={mockOnMapCaptured}
         onMapError={mockOnMapError}
         isLoadingMapData={false}
         combineBoundary={{ minLongitude: 0, minLatitude: 0, maxLongitude: 1, maxLatitude: 1 }}
@@ -283,8 +277,6 @@ describe('MapView', () => {
         style={mockStyle}
         maxPitch={0}
         mapRef={mockMapRef}
-        shouldCapture={false}
-        onMapCaptured={mockOnMapCaptured}
         onMapError={mockOnMapError}
         isLoadingMapData={false}
         combineBoundary={{ minLongitude: 0, minLatitude: 0, maxLongitude: 1, maxLatitude: 1 }}
@@ -328,8 +320,6 @@ describe('MapView', () => {
         style={mockStyle}
         maxPitch={0}
         mapRef={mockMapRef}
-        shouldCapture={false}
-        onMapCaptured={mockOnMapCaptured}
         onMapError={mockOnMapError}
         isLoadingMapData={false}
         combineBoundary={{ minLongitude: 0, minLatitude: 0, maxLongitude: 1, maxLatitude: 1 }}
@@ -350,8 +340,6 @@ describe('MapView', () => {
         style={mockStyle}
         maxPitch={0}
         mapRef={mockMapRef}
-        shouldCapture={false}
-        onMapCaptured={mockOnMapCaptured}
         onMapError={mockOnMapError}
         isLoadingMapData={false}
         combineBoundary={{ minLongitude: 0, minLatitude: 0, maxLongitude: 1, maxLatitude: 1 }}
@@ -371,8 +359,6 @@ describe('MapView', () => {
         style={mockStyle}
         maxPitch={0}
         mapRef={mockMapRef}
-        shouldCapture={false}
-        onMapCaptured={mockOnMapCaptured}
         onMapError={mockOnMapError}
         isLoadingMapData={false}
         combineBoundary={{ minLongitude: 0, minLatitude: 0, maxLongitude: 1, maxLatitude: 1 }}
@@ -395,99 +381,12 @@ describe('MapView', () => {
         style={mockStyle}
         maxPitch={0}
         mapRef={mockMapRef}
-        shouldCapture={false}
-        onMapCaptured={mockOnMapCaptured}
         onMapError={mockOnMapError}
         isLoadingMapData={false}
         combineBoundary={{ minLongitude: 0, minLatitude: 0, maxLongitude: 1, maxLatitude: 1 }}
       />,
     );
     expect(screen.getByText(`Zoom: ${mockInitialViewState.zoom.toFixed(2)}`)).toBeInTheDocument();
-  });
-
-  it('should call captureMap when shouldCapture is true', () => {
-    render(
-      <MapView
-        sources={[]}
-        layers={[]}
-        interactiveLayers={[]}
-        initialViewState={mockInitialViewState}
-        mapStyleData={mockMapStyle}
-        style={mockStyle}
-        maxPitch={0}
-        mapRef={mockMapRef}
-        shouldCapture
-        maxBytesForImage={2000000}
-        onMapCaptured={mockOnMapCaptured}
-        onMapError={mockOnMapError}
-        isLoadingMapData={false}
-        combineBoundary={{ minLongitude: 0, minLatitude: 0, maxLongitude: 1, maxLatitude: 1 }}
-      />,
-    );
-    expect(mockUseMapCapture().captureMap).toHaveBeenCalledWith(
-      expect.any(HTMLDivElement),
-      2000000,
-    );
-  });
-
-  it('should call onMapCaptured with imageUrl when imageUrl is available', () => {
-    const mockImageUrl = 'data:image/png;base64,testImage';
-    mockUseMapCapture.mockReturnValue({
-      imageUrl: mockImageUrl,
-      captureMap: jest.fn(),
-      isCapturing: false,
-      error: null,
-    });
-
-    render(
-      <MapView
-        sources={[]}
-        layers={[]}
-        interactiveLayers={[]}
-        initialViewState={mockInitialViewState}
-        mapStyleData={mockMapStyle}
-        style={mockStyle}
-        maxPitch={0}
-        mapRef={mockMapRef}
-        shouldCapture={false}
-        onMapCaptured={mockOnMapCaptured}
-        onMapError={mockOnMapError}
-        isLoadingMapData={false}
-        combineBoundary={{ minLongitude: 0, minLatitude: 0, maxLongitude: 1, maxLatitude: 1 }}
-      />,
-    );
-
-    expect(mockOnMapCaptured).toHaveBeenCalledWith(mockImageUrl, undefined);
-  });
-
-  it('should call onMapCaptured with error when captureError is available', () => {
-    const mockError = new Error('Capture failed');
-    mockUseMapCapture.mockReturnValue({
-      imageUrl: null,
-      captureMap: jest.fn(),
-      isCapturing: false,
-      error: mockError,
-    });
-
-    render(
-      <MapView
-        sources={[]}
-        layers={[]}
-        interactiveLayers={[]}
-        initialViewState={mockInitialViewState}
-        mapStyleData={mockMapStyle}
-        style={mockStyle}
-        maxPitch={0}
-        mapRef={mockMapRef}
-        shouldCapture={false}
-        onMapCaptured={mockOnMapCaptured}
-        onMapError={mockOnMapError}
-        isLoadingMapData={false}
-        combineBoundary={{ minLongitude: 0, minLatitude: 0, maxLongitude: 1, maxLatitude: 1 }}
-      />,
-    );
-
-    expect(mockOnMapCaptured).toHaveBeenCalledWith(null, mockError.message);
   });
 
   it('should display loading message when isLoadingMapData is true', () => {
@@ -501,8 +400,6 @@ describe('MapView', () => {
         style={mockStyle}
         maxPitch={0}
         mapRef={mockMapRef}
-        shouldCapture={false}
-        onMapCaptured={mockOnMapCaptured}
         onMapError={mockOnMapError}
         isLoadingMapData
         combineBoundary={{ minLongitude: 0, minLatitude: 0, maxLongitude: 1, maxLatitude: 1 }}
@@ -523,8 +420,6 @@ describe('MapView', () => {
         style={mockStyle}
         maxPitch={0}
         mapRef={mockMapRef}
-        shouldCapture={false}
-        onMapCaptured={mockOnMapCaptured}
         onMapError={mockOnMapError}
         isLoadingMapData={false}
         combineBoundary={{ minLongitude: 0, minLatitude: 0, maxLongitude: 1, maxLatitude: 1 }}
@@ -544,8 +439,6 @@ describe('MapView', () => {
         style={mockStyle}
         maxPitch={0}
         mapRef={mockMapRef}
-        shouldCapture={false}
-        onMapCaptured={mockOnMapCaptured}
         onMapError={mockOnMapError}
         isLoadingMapData={false}
         combineBoundary={{ minLongitude: 0, minLatitude: 0, maxLongitude: 1, maxLatitude: 1 }}
@@ -580,8 +473,6 @@ describe('MapView', () => {
         style={mockStyle}
         maxPitch={0}
         mapRef={mockMapRef}
-        shouldCapture={false}
-        onMapCaptured={mockOnMapCaptured}
         onMapError={mockOnMapError}
         isLoadingMapData={false}
         combineBoundary={{ minLongitude: 0, minLatitude: 0, maxLongitude: 1, maxLatitude: 1 }}
@@ -617,8 +508,6 @@ describe('MapView', () => {
         style={mockStyle}
         maxPitch={0}
         mapRef={mockMapRef}
-        shouldCapture={false}
-        onMapCaptured={mockOnMapCaptured}
         onMapError={mockOnMapError}
         isLoadingMapData={false}
         combineBoundary={{ minLongitude: 0, minLatitude: 0, maxLongitude: 1, maxLatitude: 1 }}
@@ -656,8 +545,6 @@ describe('MapView', () => {
         style={mockStyle}
         maxPitch={0}
         mapRef={mockMapRef}
-        shouldCapture={false}
-        onMapCaptured={mockOnMapCaptured}
         onMapError={mockOnMapError}
         isLoadingMapData={false}
         onFeatureClick={mockOnFeatureClick}
@@ -696,8 +583,6 @@ describe('MapView', () => {
         style={mockStyle}
         maxPitch={0}
         mapRef={mockMapRef}
-        shouldCapture={false}
-        onMapCaptured={mockOnMapCaptured}
         onMapError={mockOnMapError}
         isLoadingMapData={false}
         onFeatureClick={mockOnFeatureClick}
@@ -736,7 +621,6 @@ describe('MapView keyboard pan behavior', () => {
   };
   const mockMapStyle: StyleSpecification = { version: 8, sources: {}, layers: [] };
   const mockStyle = { width: '100%', height: '100%' };
-  const mockOnMapCaptured = jest.fn();
   const mockOnMapError = jest.fn();
 
   beforeEach(() => {
@@ -760,8 +644,6 @@ describe('MapView keyboard pan behavior', () => {
         style={mockStyle}
         maxPitch={0}
         mapRef={mockMapRef}
-        shouldCapture={false}
-        onMapCaptured={mockOnMapCaptured}
         onMapError={mockOnMapError}
         isLoadingMapData={false}
         combineBoundary={{ minLongitude: 0, minLatitude: 0, maxLongitude: 1, maxLatitude: 1 }}
@@ -832,8 +714,6 @@ describe('MapView keyboard pan behavior', () => {
         style={mockStyle}
         maxPitch={0}
         mapRef={mockMapRef}
-        shouldCapture={false}
-        onMapCaptured={mockOnMapCaptured}
         onMapError={mockOnMapError}
         isLoadingMapData={false}
         combineBoundary={{ minLongitude: 0, minLatitude: 0, maxLongitude: 1, maxLatitude: 1 }}
@@ -885,8 +765,6 @@ describe('MapView keyboard pan behavior', () => {
         style={mockStyle}
         maxPitch={60}
         mapRef={mockMapRef}
-        shouldCapture={false}
-        onMapCaptured={mockOnMapCaptured}
         onMapError={mockOnMapError}
         isLoadingMapData={false}
         combineBoundary={{ minLongitude: 0, minLatitude: 0, maxLongitude: 1, maxLatitude: 1 }}
@@ -937,8 +815,6 @@ describe('MapView keyboard pan behavior', () => {
         style={mockStyle}
         maxPitch={0}
         mapRef={mockMapRef}
-        shouldCapture={false}
-        onMapCaptured={mockOnMapCaptured}
         onMapError={mockOnMapError}
         isLoadingMapData={false}
         combineBoundary={{ minLongitude: 0, minLatitude: 0, maxLongitude: 1, maxLatitude: 1 }}

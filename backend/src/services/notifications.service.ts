@@ -5,7 +5,6 @@
  *   Fernando Navarro Páez
  */
 import { Op } from 'sequelize';
-import { constants as HTTP_CONSTANTS } from 'node:http2';
 import { Notification } from '../models/notification.model.js';
 import { DataLayer } from '../models/dataLayer.model.js';
 
@@ -24,9 +23,7 @@ export class NotificationsService {
       !datalayer ||
       datalayer?.dataValues?.configuration?.api_key !== apiKey
     ) {
-      const error = new Error(ERROR_MESSAGE);
-      (error as any).statusCode = HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST;
-      throw error;
+      throw new Error(ERROR_MESSAGE);
     }
 
     const notification = await Notification.create({

@@ -34,7 +34,10 @@ import {
   updateAssetHandler,
 } from '../../../src/utils/assetHelper';
 import { FilterParams } from '../../../src/types/filter.type';
-import { compressDataUrl } from '../../../src/utils/mapImageReduce';
+import {
+  compressDataUrl,
+  generateMapImage,
+} from '../../../src/utils/mapImageReduce';
 
 const mockB64Image = 'data:image/png;base64,iVBORw0KGgoAA...=';
 
@@ -96,6 +99,7 @@ vi.mock('../../../src/utils/assetHelper', () => ({
 
 vi.mock('../../../src/utils/mapImageReduce', () => ({
   compressDataUrl: vi.fn(),
+  generateMapImage: vi.fn(),
 }));
 
 vi.mock('../../../src/services/asset.service', () => ({
@@ -140,7 +144,6 @@ describe('map.service', () => {
       name: 'TestMap',
       description: 'Description Test',
       style_url: 'http://example.com/style.json',
-      map_image: mockB64Image,
       scope: MapScope.PRIVATE,
       layers: [],
       plots: [],
@@ -193,6 +196,7 @@ describe('map.service', () => {
         },
         reload: vi.fn(),
         setMunicipalities: vi.fn(),
+        update: vi.fn(),
       };
       const mockPlots = [{ dataValues: { id: 'plot1' } }];
       const mockDataLayers = [{ dataValues: { id: 'lay1' } }];
@@ -227,6 +231,7 @@ describe('map.service', () => {
       mockMap.reload.mockResolvedValue(mockMap);
       vi.mocked(createAssetHandler).mockResolvedValue(mockAssetBody);
       vi.mocked(insertAsset).mockResolvedValue(undefined);
+      vi.mocked(generateMapImage).mockResolvedValue(mockB64Image);
 
       const result = await createMapService(mockBody, 'user-id-123');
 
@@ -236,8 +241,7 @@ describe('map.service', () => {
           owner_id: 'user-id-123',
           description: 'Description Test',
           style_url: 'http://example.com/style.json',
-          map_image: mockB64Image,
-          map_image_full: mockB64Image,
+          map_image: '',
           scope_type: MapScope.PRIVATE,
         },
         { transaction: mockTransaction }
@@ -299,6 +303,7 @@ describe('map.service', () => {
         },
         reload: vi.fn(),
         setMunicipalities: vi.fn(),
+        update: vi.fn(),
       };
       const mockMunicipalities = [
         { dataValues: { id: 'mun1' } },
@@ -1034,6 +1039,7 @@ describe('map.service', () => {
         },
         update: vi.fn().mockResolvedValue(undefined),
         setMunicipalities: vi.fn(),
+        reload: vi.fn(),
       } as any;
 
       beforeEach(() => {
@@ -1354,6 +1360,7 @@ describe('map.service', () => {
           Municipalities: [],
         },
         update: vi.fn().mockResolvedValue(undefined),
+        reload: vi.fn(),
       } as any;
       const mockAssetsData = {
         assetId: 'asset-123',
@@ -1494,6 +1501,7 @@ describe('map.service', () => {
           ],
         },
         update: vi.fn().mockRejectedValue(new Error('update failed')),
+        reload: vi.fn(),
       } as any;
       const mockAssetsData = {
         assetId: 'asset-123',
@@ -1544,6 +1552,7 @@ describe('map.service', () => {
       vi.mocked(MapDatalayer.create).mockResolvedValue(undefined);
       vi.mocked(MapPlot.update).mockResolvedValue([0]);
       vi.mocked(MapPlot.create).mockResolvedValue(undefined);
+      vi.mocked(MapDatalayer.findAll).mockResolvedValue([]);
 
       await expect(
         updateMapService(mapId, body as any, 'user-id-123', mockTransaction)

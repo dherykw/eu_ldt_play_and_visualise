@@ -11,7 +11,6 @@ import https from 'node:https';
 import { EventEmitter } from 'node:events';
 import { IncomingMessage } from 'node:http';
 import {
-  customMapRequest,
   exportMapAsData,
   exportMapAsImage,
 } from '../../../src/services/mapExport.service';
@@ -19,6 +18,7 @@ import * as mapService from '../../../src/services/map.service';
 import * as dataLayerDataService from '../../../src/services/dataLayerData.service';
 import * as mapsLayersUtils from '../../../src/utils/mapsLayers.js';
 import { ExportParams } from '../../../src/types/export.type.js';
+import { customMapRequest } from '../../../src/utils/mapRender.js';
 
 vi.mock('../../../src/services/map.service');
 vi.mock('../../../src/services/dataLayerData.service');

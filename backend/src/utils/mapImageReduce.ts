@@ -6,6 +6,8 @@
  */
 /* eslint-disable no-await-in-loop */
 import sharp from 'sharp';
+import { renderMap } from './mapRender';
+import { MapResponse } from './maps.mapper';
 
 interface CompressOptions {
   maxKB?: number;
@@ -46,7 +48,6 @@ export async function compressDataUrl(
   const minBytes = minKB * 1024;
   const mime = 'image/jpeg';
 
-  // Si ya es JPEG y está dentro del rango, devolvemos tal cual
   const isInputJpeg = dataUrl.startsWith('data:image/jpeg');
   if (
     isInputJpeg &&
@@ -141,4 +142,26 @@ export async function compressDataUrl(
     lastGood ??
     (await encode(Math.max(minWidth, Math.floor(startWidth / 2)), minQuality));
   return `data:${mime};base64,${out.toString('base64')}`;
+}
+
+export async function generateMapImage(mapData: MapResponse) {
+  const width = 1920;
+  const height = 1080;
+  const buffer = await renderMap(mapData, width, height);
+
+  const jpegBuffer = await sharp(buffer, {
+    raw: {
+      width,
+      height,
+      channels: 4,
+    },
+  })
+    .jpeg({ quality: 90 })
+    .toBuffer();
+  const base64String = jpegBuffer.toString('base64');
+  const imageFull = `data:image/jpeg;base64,${base64String}`;
+
+  const image = await compressDataUrl(imageFull);
+
+  return image;
 }

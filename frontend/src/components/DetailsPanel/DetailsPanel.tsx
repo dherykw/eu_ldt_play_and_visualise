@@ -132,48 +132,64 @@ function DetailsPanel({ properties, onClose, plots }: DetailsPanelProps): React.
           <ClearIcon />
         </IconButton>
       </Box>
-      {/* Element Details Accordion */}
-      <Accordion
-        className="accordion-style"
-        defaultExpanded
-        sx={{
-          backgroundColor: 'white !important',
-          padding: '8px',
-          flexShrink: 0,
-          marginBottom: '8px',
-        }}
-      >
-        <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-          <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
-            <InfoOutlineIcon />
-            <Typography
-              variant="body1"
-              component="h6"
-              sx={{ fontWeight: 'bold', display: 'flex', alignItems: 'center' }}
-            >
-              {t(`${TRANSLATION_PREFIX}.mapDetails.title`)}
-            </Typography>
-          </Box>
-        </AccordionSummary>
-        <ViewProperties rows={propertyRows} columns={propertyColumns} />
-      </Accordion>
-      {/* Plots Details Accordion */}
-      <Accordion
-        className="accordion-style"
-        defaultExpanded
-        sx={{ backgroundColor: 'white !important', padding: '8px', flexShrink: 0 }}
-      >
-        <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-          <Typography
-            variant="body1"
-            component="h6"
-            sx={{ fontWeight: 'bold', display: 'flex', alignItems: 'center' }}
+      <Box sx={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+        {/* Element Details Accordion */}
+        {properties !== undefined && Object.keys(properties).length > 0 && (
+          <Accordion
+            className="accordion-style"
+            defaultExpanded
+            sx={{
+              backgroundColor: 'white !important',
+              padding: '8px',
+              flexShrink: 0,
+              marginBottom: '8px',
+            }}
           >
-            {t('maps.plots')}
-          </Typography>
-        </AccordionSummary>
-        <ViewPlots plots={plots} />
-      </Accordion>
+            <AccordionSummary expandIcon={<ExpandMoreIcon />} sx={{ paddingLeft: '8px' }}>
+              <Box
+                sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}
+              >
+                <InfoOutlineIcon />
+                <Typography
+                  variant="body1"
+                  component="h6"
+                  sx={{ fontWeight: 'bold', display: 'flex', alignItems: 'center' }}
+                >
+                  {t(`${TRANSLATION_PREFIX}.mapDetails.title`)}
+                </Typography>
+              </Box>
+            </AccordionSummary>
+            <ViewProperties rows={propertyRows} columns={propertyColumns} />
+          </Accordion>
+        )}
+        {/* Plots Details Accordion */}
+        {plots.length > 0 && (
+          <Accordion
+            className="accordion-style"
+            defaultExpanded
+            sx={{ backgroundColor: 'white !important', padding: '8px', flexShrink: 0 }}
+          >
+            <AccordionSummary
+              expandIcon={<ExpandMoreIcon />}
+              sx={{
+                padding: '8px',
+                '& .MuiAccordionSummary-content': {
+                  margin: '0 !important',
+                },
+              }}
+            >
+              <Typography
+                variant="body1"
+                component="h6"
+                sx={{ fontWeight: 'bold', display: 'flex', alignItems: 'center' }}
+              >
+                {t('maps.plots')}
+              </Typography>
+            </AccordionSummary>
+            <ViewPlots plots={plots} />
+          </Accordion>
+        )}
+      </Box>
     </Box>
   );
 }

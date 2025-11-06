@@ -7,35 +7,67 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import DetailsPanel from '../../../src/components/DetailsPanel/DetailsPanel';
+import { MapPlot } from '../../../src/pages/Plots/utils/shared';
+
+// Mock ViewPlots component
+jest.mock('../../../src/components/ViewPlots/ViewPlots', () => {
+  function ViewPlotsMock() {
+    return <div data-testid="view-plots-mock">View Plots Mock</div>;
+  }
+  return ViewPlotsMock;
+});
 
 describe('DetailsPanel Component', () => {
   const mockOnClose = jest.fn();
+  const mockPlots: MapPlot[] = [];
 
   beforeEach(() => {
     mockOnClose.mockClear();
   });
 
   describe('Basic Rendering', () => {
-    it('should render with empty properties', () => {
-      render(<DetailsPanel properties={{}} onClose={mockOnClose} />);
+    it('should not render properties accordion when properties is empty', () => {
+      render(<DetailsPanel properties={{}} onClose={mockOnClose} plots={mockPlots} />);
 
-      expect(screen.getByRole('grid')).toBeInTheDocument();
-      expect(screen.getByText('domains.maps.mapDetails.title')).toBeInTheDocument();
+      expect(screen.queryByText('domains.maps.mapDetails.title')).not.toBeInTheDocument();
+      expect(screen.queryByRole('grid')).not.toBeInTheDocument();
     });
 
-    it('should render with simple properties', () => {
+    it('should render properties accordion with simple properties', () => {
       const properties = {
         name: 'Test Name',
         type: 'Feature',
         id: 123,
       };
 
-      render(<DetailsPanel properties={properties} onClose={mockOnClose} />);
+      render(<DetailsPanel properties={properties} onClose={mockOnClose} plots={mockPlots} />);
 
       expect(screen.getByRole('grid')).toBeInTheDocument();
+      expect(screen.getByText('domains.maps.mapDetails.title')).toBeInTheDocument();
       expect(screen.getByText('Test Name')).toBeInTheDocument();
       expect(screen.getByText('Feature')).toBeInTheDocument();
       expect(screen.getByText('123')).toBeInTheDocument();
+    });
+
+    it('should render plots accordion when plots array has items', () => {
+      const plotsWithData: MapPlot[] = [
+        {
+          id: 'plot-1',
+          configuration: { name: 'Test Plot', visibility: true },
+        } as MapPlot,
+      ];
+
+      render(<DetailsPanel properties={{}} onClose={mockOnClose} plots={plotsWithData} />);
+
+      expect(screen.getByText('maps.plots')).toBeInTheDocument();
+      expect(screen.getByTestId('view-plots-mock')).toBeInTheDocument();
+    });
+
+    it('should not render plots accordion when plots array is empty', () => {
+      render(<DetailsPanel properties={{}} onClose={mockOnClose} plots={[]} />);
+
+      expect(screen.queryByText('maps.plots')).not.toBeInTheDocument();
+      expect(screen.queryByTestId('view-plots-mock')).not.toBeInTheDocument();
     });
   });
 
@@ -45,7 +77,7 @@ describe('DetailsPanel Component', () => {
         stringProperty: 'string value',
       };
 
-      render(<DetailsPanel properties={properties} onClose={mockOnClose} />);
+      render(<DetailsPanel properties={properties} onClose={mockOnClose} plots={mockPlots} />);
 
       expect(screen.getByText('string value')).toBeInTheDocument();
     });
@@ -58,7 +90,7 @@ describe('DetailsPanel Component', () => {
         zeroValue: 0,
       };
 
-      render(<DetailsPanel properties={properties} onClose={mockOnClose} />);
+      render(<DetailsPanel properties={properties} onClose={mockOnClose} plots={mockPlots} />);
 
       expect(screen.getByText('42')).toBeInTheDocument();
       expect(screen.getByText('3.14')).toBeInTheDocument();
@@ -72,7 +104,7 @@ describe('DetailsPanel Component', () => {
         undefinedProperty: undefined,
       };
 
-      render(<DetailsPanel properties={properties} onClose={mockOnClose} />);
+      render(<DetailsPanel properties={properties} onClose={mockOnClose} plots={mockPlots} />);
 
       expect(screen.getByRole('grid')).toBeInTheDocument();
     });
@@ -84,7 +116,7 @@ describe('DetailsPanel Component', () => {
         booleanProperty: true,
       };
 
-      render(<DetailsPanel properties={properties} onClose={mockOnClose} />);
+      render(<DetailsPanel properties={properties} onClose={mockOnClose} plots={mockPlots} />);
 
       expect(screen.getByText('{"nested":"value","count":5}')).toBeInTheDocument();
       expect(screen.getByText('[1,2,3]')).toBeInTheDocument();
@@ -100,7 +132,7 @@ describe('DetailsPanel Component', () => {
         arrayProp: ['a', 'b'],
       };
 
-      render(<DetailsPanel properties={properties} onClose={mockOnClose} />);
+      render(<DetailsPanel properties={properties} onClose={mockOnClose} plots={mockPlots} />);
 
       expect(screen.getByText('text')).toBeInTheDocument();
       expect(screen.getByText('100')).toBeInTheDocument();
@@ -117,7 +149,7 @@ describe('DetailsPanel Component', () => {
         third: 'value3',
       };
 
-      render(<DetailsPanel properties={properties} onClose={mockOnClose} />);
+      render(<DetailsPanel properties={properties} onClose={mockOnClose} plots={mockPlots} />);
 
       expect(screen.getByText('first')).toBeInTheDocument();
       expect(screen.getByText('second')).toBeInTheDocument();
@@ -134,7 +166,7 @@ describe('DetailsPanel Component', () => {
         ' ': 'space key',
       };
 
-      render(<DetailsPanel properties={properties} onClose={mockOnClose} />);
+      render(<DetailsPanel properties={properties} onClose={mockOnClose} plots={mockPlots} />);
 
       expect(screen.getByText('empty key')).toBeInTheDocument();
       expect(screen.getByText('space key')).toBeInTheDocument();
@@ -142,20 +174,28 @@ describe('DetailsPanel Component', () => {
   });
 
   describe('UI Elements', () => {
-    it('should render title with correct translation key', () => {
-      render(<DetailsPanel properties={{}} onClose={mockOnClose} />);
+    it('should render title with correct translation key when properties exist', () => {
+      const properties = { test: 'value' };
+      render(<DetailsPanel properties={properties} onClose={mockOnClose} plots={mockPlots} />);
 
       expect(screen.getByText('domains.maps.mapDetails.title')).toBeInTheDocument();
     });
 
-    it('should render info icon', () => {
-      render(<DetailsPanel properties={{}} onClose={mockOnClose} />);
+    it('should not render title when properties are empty', () => {
+      render(<DetailsPanel properties={{}} onClose={mockOnClose} plots={mockPlots} />);
+
+      expect(screen.queryByText('domains.maps.mapDetails.title')).not.toBeInTheDocument();
+    });
+
+    it('should render info icon when properties exist', () => {
+      const properties = { test: 'value' };
+      render(<DetailsPanel properties={properties} onClose={mockOnClose} plots={mockPlots} />);
 
       expect(screen.getByTestId('InfoOutlineIcon')).toBeInTheDocument();
     });
 
     it('should render close button', () => {
-      render(<DetailsPanel properties={{}} onClose={mockOnClose} />);
+      render(<DetailsPanel properties={{}} onClose={mockOnClose} plots={mockPlots} />);
 
       const clearIcon = screen.getByTestId('ClearIcon');
       expect(clearIcon).toBeInTheDocument();
@@ -164,8 +204,10 @@ describe('DetailsPanel Component', () => {
       expect(closeButton).toBeInTheDocument();
     });
 
-    it('should render column headers with correct translation keys', () => {
-      render(<DetailsPanel properties={{ test: 'value' }} onClose={mockOnClose} />);
+    it('should render column headers with correct translation keys when properties exist', () => {
+      render(
+        <DetailsPanel properties={{ test: 'value' }} onClose={mockOnClose} plots={mockPlots} />,
+      );
 
       expect(screen.getByText('domains.maps.mapDetails.key')).toBeInTheDocument();
       expect(screen.getByText('domains.maps.mapDetails.value')).toBeInTheDocument();
@@ -175,7 +217,7 @@ describe('DetailsPanel Component', () => {
   describe('User Interactions', () => {
     it('should call onClose when close button is clicked', async () => {
       const user = userEvent.setup();
-      render(<DetailsPanel properties={{}} onClose={mockOnClose} />);
+      render(<DetailsPanel properties={{}} onClose={mockOnClose} plots={mockPlots} />);
 
       const clearIcon = screen.getByTestId('ClearIcon');
       const closeButton = clearIcon.closest('button');
@@ -188,7 +230,7 @@ describe('DetailsPanel Component', () => {
     });
 
     it('should not call onClose on initial render', () => {
-      render(<DetailsPanel properties={{}} onClose={mockOnClose} />);
+      render(<DetailsPanel properties={{}} onClose={mockOnClose} plots={mockPlots} />);
 
       expect(mockOnClose).not.toHaveBeenCalled();
     });
@@ -196,14 +238,17 @@ describe('DetailsPanel Component', () => {
 
   describe('Component Structure', () => {
     it('should render main container with correct styling structure', () => {
-      const { container } = render(<DetailsPanel properties={{}} onClose={mockOnClose} />);
+      const { container } = render(
+        <DetailsPanel properties={{}} onClose={mockOnClose} plots={mockPlots} />,
+      );
 
       const mainBox = container.firstChild;
       expect(mainBox).toBeInTheDocument();
     });
 
-    it('should render header section with title and close button', () => {
-      render(<DetailsPanel properties={{}} onClose={mockOnClose} />);
+    it('should render header section with close button when properties exist', () => {
+      const properties = { test: 'value' };
+      render(<DetailsPanel properties={properties} onClose={mockOnClose} plots={mockPlots} />);
 
       expect(screen.getByText('domains.maps.mapDetails.title')).toBeInTheDocument();
 
@@ -218,7 +263,7 @@ describe('DetailsPanel Component', () => {
         testKey: 'testValue',
       };
 
-      render(<DetailsPanel properties={properties} onClose={mockOnClose} />);
+      render(<DetailsPanel properties={properties} onClose={mockOnClose} plots={mockPlots} />);
 
       expect(screen.getByRole('grid')).toBeInTheDocument();
 
@@ -234,7 +279,7 @@ describe('DetailsPanel Component', () => {
         largeObject[`property${i}`] = `value${i}`;
       }
 
-      render(<DetailsPanel properties={largeObject} onClose={mockOnClose} />);
+      render(<DetailsPanel properties={largeObject} onClose={mockOnClose} plots={mockPlots} />);
 
       expect(screen.getByRole('grid')).toBeInTheDocument();
     });
@@ -246,7 +291,7 @@ describe('DetailsPanel Component', () => {
         'quotes"test': 'value with "quotes"',
       };
 
-      render(<DetailsPanel properties={properties} onClose={mockOnClose} />);
+      render(<DetailsPanel properties={properties} onClose={mockOnClose} plots={mockPlots} />);
 
       expect(screen.getByText('special-chars!@#$%')).toBeInTheDocument();
       expect(screen.getByText('value with spaces & symbols!')).toBeInTheDocument();
@@ -265,7 +310,7 @@ describe('DetailsPanel Component', () => {
         },
       };
 
-      render(<DetailsPanel properties={properties} onClose={mockOnClose} />);
+      render(<DetailsPanel properties={properties} onClose={mockOnClose} plots={mockPlots} />);
 
       expect(screen.getByText('{"level1":{"level2":{"level3":"deep value"}}}')).toBeInTheDocument();
     });

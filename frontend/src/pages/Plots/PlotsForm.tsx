@@ -114,7 +114,6 @@ function PlotsForm({
     onSubmit(transformedData);
   };
 
-  // Watch the plotType field specifically
   const plotType = watch('plotType') || 'BAR_DIAGRAM';
 
   const [plotData, setPlotData] = useState<DataItem[] | null>(null);

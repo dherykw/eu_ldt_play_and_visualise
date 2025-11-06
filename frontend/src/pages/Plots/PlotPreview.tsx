@@ -24,6 +24,7 @@ interface PlotPreviewProps {
   readonly width?: number;
   readonly height?: number;
   readonly compactMode?: boolean;
+  readonly color?: string;
 }
 
 type PlotSeriesData =
@@ -40,6 +41,7 @@ export default function PlotPreview({
   width = 550,
   height = 550,
   compactMode = false,
+  color,
 }: PlotPreviewProps) {
   let title = '';
   let plotData: PlotSeriesData[] = [];
@@ -104,8 +106,8 @@ export default function PlotPreview({
           yanchor: 'bottom',
           orientation: 'h',
         },
-        paper_bgcolor: '#f8f9fa',
-        plot_bgcolor: '#f8f9fa',
+        paper_bgcolor: color ?? '#f8f9fa',
+        plot_bgcolor: color ?? '#f8f9fa',
         margin: {
           l: compactMode ? 35 : 40,
           r: compactMode ? 35 : 40,
@@ -137,6 +139,7 @@ export default function PlotPreview({
           automargin: true,
         },
       }}
+      config={{ displayModeBar: !compactMode }}
     />
   );
 }
@@ -145,4 +148,5 @@ PlotPreview.defaultProps = {
   width: 400,
   height: 400,
   compactMode: false,
+  color: '',
 };

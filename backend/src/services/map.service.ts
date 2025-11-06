@@ -19,7 +19,12 @@ import {
   RelationConfig,
   RelationType,
 } from '../types/asset.type.js';
-import { MapBody, MapScope, MapWithDataLayerPlot } from '../types/map.types.js';
+import {
+  MapBody,
+  MapLayersPlots,
+  MapScope,
+  MapWithDataLayerPlot,
+} from '../types/map.types.js';
 import {
   createAssetHandler,
   deleteAssetHandler,
@@ -162,20 +167,6 @@ export async function createMapService(body: MapBody, userId: string) {
     const fullMap = await map.reload({
       include: [
         {
-          model: DataLayer,
-          as: 'DataLayers',
-          through: {
-            attributes: ['configuration'],
-          },
-        },
-        {
-          model: Plot,
-          as: 'Plots',
-          through: {
-            attributes: ['configuration'],
-          },
-        },
-        {
           model: Municipality,
           as: 'Municipalities',
           through: { attributes: [] },
@@ -183,9 +174,12 @@ export async function createMapService(body: MapBody, userId: string) {
       ],
       transaction,
     });
+    const mapData = toMapResponse(fullMap);
+    mapData.layers = body.layers;
+    mapData.plots = body.plots;
 
     const updateData: Partial<Map> = {};
-    updateData.map_image = await generateMapImage(toMapResponse(fullMap));
+    updateData.map_image = await generateMapImage(mapData);
 
     await map.update(updateData, { transaction });
 
@@ -364,10 +358,6 @@ export async function buildUpdateData(
 ): Promise<Partial<Map>> {
   const updateData: Partial<Map> = {};
 
-  if (!mapData) {
-    throw new Error('map not found');
-  }
-
   if (body.name) updateData.name = body.name;
   if (body.scope) updateData.scope_type = body.scope;
   if (body.description) updateData.description = body.description;
@@ -381,14 +371,20 @@ function makeKey(datalayerid: string, key: string): string {
   return `${datalayerid.trim()}::${key}`;
 }
 
+type DesiredLayer = {
+  datalayerid: string;
+  key: string;
+  configuration: any;
+};
+
 async function syncDataLayers(
   mapId: string,
   layers: MapBody['layers'],
   transaction: any
-) {
+): Promise<DesiredLayer[]> {
   if (Array.isArray(layers) && layers.length === 0) {
     await MapDatalayer.destroy({ where: { map_id: mapId }, transaction });
-    return;
+    return [];
   }
 
   const current = await MapDatalayer.findAll({
@@ -467,6 +463,7 @@ async function syncDataLayers(
       );
     }
   });
+  return desiredList;
 }
 
 async function syncPlots(
@@ -560,8 +557,10 @@ export async function updateMapService(
       }
     }
 
+    let dlRows;
+
     if (body.layers) {
-      await syncDataLayers(mapId, body.layers, transaction);
+      dlRows = await syncDataLayers(mapId, body.layers, transaction);
     }
 
     if (body.plots) {
@@ -571,20 +570,6 @@ export async function updateMapService(
     const fullMap = await map.reload({
       include: [
         {
-          model: DataLayer,
-          as: 'DataLayers',
-          through: {
-            attributes: ['configuration'],
-          },
-        },
-        {
-          model: Plot,
-          as: 'Plots',
-          through: {
-            attributes: ['configuration'],
-          },
-        },
-        {
           model: Municipality,
           as: 'Municipalities',
           through: { attributes: [] },
@@ -592,8 +577,18 @@ export async function updateMapService(
       ],
       transaction,
     });
+    const mapData = toMapResponse(fullMap);
+    if (dlRows) {
+      const layers: MapLayersPlots[] = dlRows.map((layer) => ({
+        id: layer.datalayerid,
+        configuration: layer.configuration,
+      }));
 
-    const updateData = await buildUpdateData(toMapResponse(fullMap), body);
+      mapData.layers = layers;
+    }
+
+    mapData.plots = body.plots;
+    const updateData = await buildUpdateData(mapData, body);
     await map.update(updateData, { transaction });
 
     const MapWithRelations = await getMapByIdService(mapId, userId);

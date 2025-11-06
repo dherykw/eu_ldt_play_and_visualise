@@ -100,8 +100,7 @@ function createSsePromise(sourceId: string, apiService: IApiService): Promise<Fu
 
       const handleError = () => {
         eventSource.close();
-        // eslint-disable-next-line no-plusplus
-        retryCount++;
+        retryCount += 1;
         if (retryCount > maxRetries) {
           const customError = new CustomError(
             'SSE connection failed after multiple retries',

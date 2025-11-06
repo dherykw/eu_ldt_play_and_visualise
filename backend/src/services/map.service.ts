@@ -13,7 +13,6 @@ import { MapPlot } from '@models/mapPlot.model.js';
 import { Plot } from '@models/plot.model.js';
 import { col, fn, Op, where } from 'sequelize';
 import { Municipality } from '@models/municipality.model.js';
-import { generateMapImage } from '../utils/mapImageReduce.js';
 import {
   AssetsType,
   RelationConfig,
@@ -34,6 +33,7 @@ import { buildQuery } from '../utils/buildQueryFilter.js';
 import { MapResponse, toMapResponse } from '../utils/maps.mapper.js';
 import { insertAsset, updateAssetWithLineage } from './asset.service.js';
 import { FilterParams } from '../types/filter.type.js';
+import { generateMapImage } from '../utils/generateMapImage.js';
 
 export async function getMapByNameService(name: string) {
   if (!name) {

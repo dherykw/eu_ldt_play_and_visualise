@@ -34,10 +34,8 @@ import {
   updateAssetHandler,
 } from '../../../src/utils/assetHelper';
 import { FilterParams } from '../../../src/types/filter.type';
-import {
-  compressDataUrl,
-  generateMapImage,
-} from '../../../src/utils/mapImageReduce';
+import { compressDataUrl } from '../../../src/utils/mapImageReduce';
+import { generateMapImage } from '../../../src/utils/generateMapImage';
 
 const mockB64Image = 'data:image/png;base64,iVBORw0KGgoAA...=';
 
@@ -98,6 +96,10 @@ vi.mock('../../../src/utils/assetHelper', () => ({
 }));
 
 vi.mock('../../../src/utils/mapImageReduce', () => ({
+  compressDataUrl: vi.fn(),
+}));
+
+vi.mock('../../../src/utils/generateMapImage', () => ({
   compressDataUrl: vi.fn(),
   generateMapImage: vi.fn(),
 }));
@@ -1225,11 +1227,18 @@ describe('map.service', () => {
           layers: [{ id: 'lay1', configuration: { key: 'key1' } }],
         } as any;
 
+        const transformLayerForMock = (layer: {
+          id: string;
+          configuration: { key: string };
+        }) => ({
+          datalayer_id: layer.id,
+          key: layer.configuration.key,
+        });
+
+        const mockLayers = initialLayers.map(transformLayerForMock);
+
         vi.mocked(MapDatalayer.findAll).mockResolvedValueOnce(
-          initialLayers.map((l) => ({
-            datalayer_id: l.id,
-            key: l.configuration.key,
-          })) as any
+          mockLayers as any
         );
         vi.mocked(DataLayer.findAll).mockResolvedValue([
           { dataValues: { id: 'lay1' } },

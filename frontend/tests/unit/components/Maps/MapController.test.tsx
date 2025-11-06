@@ -468,7 +468,7 @@ describe('MapController', () => {
 
     await waitFor(() => {
       expect(onErrorsMock).toHaveBeenCalled(); // Ensure it was called at least once
-      const lastCallArgs = onErrorsMock.mock.calls[onErrorsMock.mock.calls.length - 1][0];
+      const lastCallArgs = onErrorsMock.mock.calls.at(-1)![0];
       expect(lastCallArgs.length).toBeGreaterThan(0);
       expect(lastCallArgs[0]).toEqual(
         expect.objectContaining({
@@ -517,7 +517,7 @@ describe('MapController', () => {
 
     await waitFor(() => {
       expect(onErrorsMock).toHaveBeenCalled(); // Ensure it was called at least once
-      const lastCallArgs = onErrorsMock.mock.calls[onErrorsMock.mock.calls.length - 1][0];
+      const lastCallArgs = onErrorsMock.mock.calls.at(-1)![0];
       expect(lastCallArgs.length).toBeGreaterThan(0);
       expect(lastCallArgs[0]).toEqual(
         expect.objectContaining({
@@ -631,7 +631,7 @@ describe('MapController', () => {
 
     await waitFor(() => {
       expect(onErrorsMock).toHaveBeenCalled();
-      const lastCallArgs = onErrorsMock.mock.calls[onErrorsMock.mock.calls.length - 1];
+      const lastCallArgs = onErrorsMock.mock.calls.at(-1)!;
       expect(lastCallArgs.length).toBeGreaterThan(0);
       expect(lastCallArgs[0][0]).toEqual(
         expect.objectContaining({

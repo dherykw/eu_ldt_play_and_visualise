@@ -344,7 +344,8 @@
       "errors": {
         "nameExists": "Plot name already exists",
         "invalidJsonConfiguration": "Configuration must be a valid JSON object",
-        "errorLoading": "Error loading plots: {{message}}"
+        "errorLoading": "Error loading plots: {{message}}",
+        "noVisiblePlots": "No visible plots available"
       },
       "sections": {
         "plotInformation": "Basic Information",

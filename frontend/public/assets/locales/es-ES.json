@@ -344,7 +344,9 @@
       "errors": {
         "nameExists": "El nombre del gráfico ya existe",
         "invalidJsonConfiguration": "La configuración debe ser un objeto JSON válido",
-        "errorLoading": "Error al cargar gráficos: {{message}}"
+        "errorLoading": "Error al cargar gráficos: {{message}}",
+        "noVisiblePlots": "No hay gráficos visibles disponibles"
+
       },
       "sections": {
         "plotInformation": "Información Básica",

@@ -1,6 +1,7 @@
 import { UseFormGetValues, UseFormSetValue } from 'react-hook-form';
-import { MapPlot, MapsFormData, PlotFormData } from '../models/maps.model';
+import { MapLayer, MapsFormData, PlotFormData } from '../models/maps.model';
 import { PlotsModel } from '../models/plots.model';
+import { MapPlot } from '../pages/Plots/utils/shared';
 
 export interface HandleActualPlotSubmitDependencies {
   getValues: UseFormGetValues<MapsFormData>;
@@ -10,11 +11,17 @@ export interface HandleActualPlotSubmitDependencies {
   selectedPlot: PlotsModel | null;
   editPlotIndex: number | null;
 }
+
 export interface EditPlotDependencies {
-  plotFields: any[];
-  resetPlotForm: (values?: any) => void;
+  plotFields: MapPlot[];
+  resetPlotForm: (values?: Partial<PlotFormData>) => void;
   setShowPlotForm: (show: boolean) => void;
   setEditPlotIndex: (index: number | null) => void;
+}
+
+export interface ItemToDelete {
+  type: 'layer' | 'plot';
+  item: MapLayer | MapPlot;
 }
 
 export const handleActualPlotSubmit = async (
@@ -45,13 +52,9 @@ export const handleActualPlotSubmit = async (
   let updatedPlots: MapPlot[];
 
   if (typeof editPlotIndex === 'number' && editPlotIndex >= 0) {
-    updatedPlots = currentPlots.map((plot, index) =>
-      index === editPlotIndex ? newPlot : plot
-    );
-    console.log(`Edited plot at index ${editPlotIndex}:`, newPlot);
+    updatedPlots = currentPlots.map((plot, index) => (index === editPlotIndex ? newPlot : plot));
   } else {
     updatedPlots = [...currentPlots, newPlot];
-    console.log('Added new plot:', newPlot);
   }
 
   setValue('plots', updatedPlots, { shouldDirty: true });
@@ -66,17 +69,17 @@ export const deleteMapPlot = (
     plotFields,
     setValue,
   }: {
-    plotFields: any[];
+    plotFields: MapPlot[];
     setValue: UseFormSetValue<MapsFormData>;
   },
 ): void => {
   const plots = plotFields.filter((p) => p.id !== plot.id);
-  setValue('plots', plots as MapPlot[], { shouldDirty: true });
+  setValue('plots', plots, { shouldDirty: true });
 };
 
 export const prepareMapPlotForDeletion = (
   plot: MapPlot,
-  { setItemToDelete }: { setItemToDelete: any },
+  { setItemToDelete }: { setItemToDelete: (item: ItemToDelete | null) => void },
 ): void => {
   setItemToDelete({ type: 'plot', item: plot });
 };
@@ -87,8 +90,8 @@ export const toggleMapPlotVisibility = (
     plotFields,
     updatePlot,
   }: {
-    plotFields: any[];
-    updatePlot: (index: number, value: any) => void;
+    plotFields: MapPlot[];
+    updatePlot: (index: number, value: MapPlot) => void;
   },
 ): void => {
   const plotIndex = plotFields.findIndex((p) => p.id === plot.id);
@@ -104,25 +107,6 @@ export const toggleMapPlotVisibility = (
   }
 };
 
-// export const editMapPlot = (
-//   plot: MapPlot,
-//   { plotFields, resetPlotForm, setShowPlotForm, setEditPlotIndex }: EditPlotDependencies,
-// ): void => {
-//   console.log('Editing plot:', plot);
-//   const index = plotFields.findIndex((p) => p.id === plot.id);
-//   setEditPlotIndex(index);
-//   const exists = plotFields.find((p) => p.id === plot.id);
-//   if (exists) {
-//     resetPlotForm({
-//       id: plot.id,
-//       dataLayerId: plot.configuration.dataLayerId,
-//       plotId: plot.id,
-//       configuration: plot.configuration,
-//     });
-
-//     setShowPlotForm(true);
-//   }
-// };
 export const editMapPlot = (
   plot: MapPlot,
   { plotFields, setEditPlotIndex, resetPlotForm, setShowPlotForm }: EditPlotDependencies,
@@ -133,8 +117,9 @@ export const editMapPlot = (
     setEditPlotIndex(index);
     resetPlotForm({
       id: plot.id,
-      dataLayerId: (plot.configuration as any)?.dataLayerId || '',
+      dataLayerId: plot.configuration.dataLayerId || '',
       plotId: plot.id,
+      name: plot.configuration.name,
       configuration: plot.configuration,
     });
     setShowPlotForm(true);

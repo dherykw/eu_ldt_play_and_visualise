@@ -22,6 +22,7 @@ export interface PlotConfig {
 export interface MapPlot {
   id: string;
   configuration: PlotConfig;
+  rhfId?: string;
 }
 
 export interface DataItem {

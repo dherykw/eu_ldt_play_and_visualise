@@ -1,3 +1,9 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Diego Urseira
+ */
 import sharp from 'sharp';
 import { compressDataUrl } from './mapImageReduce';
 import { renderMap } from './mapRender';

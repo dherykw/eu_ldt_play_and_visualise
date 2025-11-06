@@ -1,3 +1,9 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Diego Urseira
+ */
 import { describe, it, expect, vi } from 'vitest';
 import sharp from 'sharp';
 import { MapScope } from '../../../src/types/map.types';

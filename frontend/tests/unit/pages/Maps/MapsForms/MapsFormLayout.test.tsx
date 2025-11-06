@@ -8,9 +8,17 @@
  */
 import { fireEvent, render, screen } from '@testing-library/react';
 import { MapError } from '../../../../../src/components/Maps/maps.interfaces';
+import { MAP_MODES } from '../../../../../src/config/config.const';
 import MapsFormLayout from '../../../../../src/pages/Maps/MapsForms/MapsFormLayout/MapsFormLayout';
 import { CustomError } from '../../../../../src/services/api';
-import { MAP_MODES } from '../../../../../src/config/config.const';
+
+// Mock DetailsPanel to avoid plotly.js canvas issues
+jest.mock('../../../../../src/components/DetailsPanel/DetailsPanel', () => {
+  function DetailsPanelMock() {
+    return <div data-testid="details-panel">Details Panel Mock</div>;
+  }
+  return DetailsPanelMock;
+});
 
 const MockMapsFormVisualization = jest.fn(
   ({ onMapControllerErrors }: { onMapControllerErrors: (errors: MapError[]) => void }) => {
@@ -57,6 +65,7 @@ describe('MapsFormLayout', () => {
     properties: {},
     onCloseDetailsPanel: jest.fn(),
     currentMapMode: MAP_MODES.TWO_D_VIEW,
+    plots: [],
   };
 
   beforeEach(() => {
@@ -76,6 +85,7 @@ describe('MapsFormLayout', () => {
         properties={defaultProps.properties}
         onCloseDetailsPanel={defaultProps.onCloseDetailsPanel}
         currentMapMode={defaultProps.currentMapMode}
+        plots={defaultProps.plots}
       />,
     );
     expect(screen.getByTestId('toolbar-content')).toBeInTheDocument();
@@ -95,6 +105,7 @@ describe('MapsFormLayout', () => {
         properties={defaultProps.properties}
         onCloseDetailsPanel={defaultProps.onCloseDetailsPanel}
         currentMapMode={defaultProps.currentMapMode}
+        plots={defaultProps.plots}
       />,
     );
     expect(screen.getByTestId('sidebar-content')).toBeInTheDocument();
@@ -114,6 +125,7 @@ describe('MapsFormLayout', () => {
         properties={defaultProps.properties}
         onCloseDetailsPanel={defaultProps.onCloseDetailsPanel}
         currentMapMode={defaultProps.currentMapMode}
+        plots={defaultProps.plots}
       />,
     );
     expect(screen.queryByTestId('sidebar-content')).not.toBeInTheDocument();
@@ -133,6 +145,7 @@ describe('MapsFormLayout', () => {
         properties={defaultProps.properties}
         onCloseDetailsPanel={defaultProps.onCloseDetailsPanel}
         currentMapMode={MAP_MODES.COMPARE}
+        plots={defaultProps.plots}
       />,
     );
     expect(screen.queryByTestId('sidebar-content')).not.toBeInTheDocument();
@@ -152,6 +165,7 @@ describe('MapsFormLayout', () => {
         properties={defaultProps.properties}
         onCloseDetailsPanel={defaultProps.onCloseDetailsPanel}
         currentMapMode={defaultProps.currentMapMode}
+        plots={defaultProps.plots}
       />,
     );
     fireEvent.click(screen.getByRole('button', { name: 'domains.maps.close' }));
@@ -171,6 +185,7 @@ describe('MapsFormLayout', () => {
         properties={defaultProps.properties}
         onCloseDetailsPanel={defaultProps.onCloseDetailsPanel}
         currentMapMode={defaultProps.currentMapMode}
+        plots={defaultProps.plots}
       />,
     );
     expect(screen.getByRole('button', { name: 'domains.maps.close' })).toHaveTextContent(
@@ -191,6 +206,7 @@ describe('MapsFormLayout', () => {
         properties={defaultProps.properties}
         onCloseDetailsPanel={defaultProps.onCloseDetailsPanel}
         currentMapMode={defaultProps.currentMapMode}
+        plots={defaultProps.plots}
       />,
     );
 

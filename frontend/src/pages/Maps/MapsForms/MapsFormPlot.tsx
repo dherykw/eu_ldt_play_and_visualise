@@ -28,11 +28,6 @@ function MapsFormPlot({ onCancel, control, onSubmit }: MapsFormPlotProps): React
     name: 'dataLayerId',
   });
 
-  const selectedPlotId = useWatch({
-    control,
-    name: 'plotId',
-  });
-
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
       <Box sx={{ width: '100%', maxWidth: '402px' }}>

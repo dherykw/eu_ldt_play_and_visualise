@@ -175,9 +175,6 @@ function MapsForm({
     mode: 'onBlur',
     defaultValues: {
       id: '',
-      // name: '',
-      // associationType: '',
-      // plotType: '',
       configuration: {},
     },
   });
@@ -187,12 +184,6 @@ function MapsForm({
     name: 'layers',
     keyName: 'rhfId',
   });
-
-  // const { fields: plotFields } = useFieldArray({
-  //   control,
-  //   name: 'plots',
-  //   keyName: 'rhfId',
-  // });
 
   const { fields: plotFields, update: updatePlot } = useFieldArray({
     control,

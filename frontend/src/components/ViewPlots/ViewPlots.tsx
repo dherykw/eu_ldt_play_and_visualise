@@ -31,8 +31,6 @@ function ViewPlots({ plots }: ViewPlotsProps) {
 
   const visiblePlots = plots.filter((plot) => String(plot.configuration.visibility) === 'true');
 
-  console.log('ViewPlots rendering with plots:', visiblePlots);
-
   useEffect(() => {
     const loadPlotsData = async () => {
       if (!apiService || plots.length === 0) {
@@ -157,7 +155,6 @@ function ViewPlots({ plots }: ViewPlotsProps) {
               >
                 {plot.configuration.name}
               </Typography>
-              {/* <Typography sx={{ margin: '0px' }}>{plot.configuration.name}</Typography> */}
             </AccordionSummary>
             <PlotPreview
               plotType={plotData.plotInfo.plotType}

@@ -1,5 +1,7 @@
 import { Report } from '@models/report.model.js';
 import { Map } from '@models/map.model.js';
+import { MapDatalayer } from '@models/mapDatalayer.model.js';
+import { Plot } from '@models/plot.model.js';
 import { col, fn, Op, where } from 'sequelize';
 import {
   AssetsType,
@@ -42,7 +44,8 @@ export async function getReportByNameService(name: string, mapId: string) {
 
 export async function createReportService(
   mapId: string,
-  body: ReportBody
+  body: ReportBody,
+  userId: string
 ): Promise<Report> {
   if (!mapId) {
     throw new Error('Map ID is required');
@@ -52,16 +55,23 @@ export async function createReportService(
     throw new Error('Body and MapId are required');
   }
 
+  if (!userId) {
+    throw new Error('Owner ID is required');
+  }
+
   if (
     !body.name ||
     !body.description ||
-    !body.owner ||
     !body.scope ||
     !body.layers ||
     !body.plots ||
     !body.frecuency
   ) {
     throw new Error('Missing required fields');
+  }
+
+  if (typeof body.frecuency !== 'string' || body.frecuency.length === 0) {
+    throw new Error('Invalid frecuency: must be a non-empty string');
   }
 
   const transaction = await Report.sequelize!.transaction();
@@ -75,11 +85,50 @@ export async function createReportService(
       throw new Error('Report name already exists');
     }
 
+    if (body.layers.length > 0) {
+      const mapDataLayers = await MapDatalayer.findAll({
+        where: { map_id: mapId },
+      });
+
+      const validLayerKeys = new Set(mapDataLayers.map((layer) => layer.key));
+
+      const invalidLayerKeys = body.layers.filter(
+        (layerKey) => !validLayerKeys.has(layerKey)
+      );
+
+      if (invalidLayerKeys.length > 0) {
+        throw new Error(`Invalid layer keys: ${invalidLayerKeys.join(', ')}`);
+      }
+    }
+    if (body.plots.length > 0) {
+      const mapPlots = await Plot.findAll({
+        include: [
+          {
+            model: Map,
+            where: { id: mapId },
+            through: { attributes: [] },
+          },
+        ],
+      });
+
+      const validPlotIds = new Set(
+        mapPlots.map((plot) => plot.dataValues?.id || plot.getDataValue('id'))
+      );
+
+      const invalidPlotIds = body.plots.filter(
+        (plotId) => !validPlotIds.has(plotId)
+      );
+
+      if (invalidPlotIds.length > 0) {
+        throw new Error(`Invalid plot IDs: ${invalidPlotIds.join(', ')}`);
+      }
+    }
+
     const reportData: ReportCreationData = {
       name: body.name,
       description: body.description,
       map_id: mapId,
-      owner_id: body.owner,
+      owner_id: userId,
       scope: body.scope,
       layers: body.layers,
       plots: body.plots,
@@ -95,7 +144,7 @@ export async function createReportService(
     const assetBody = await createAssetHandler(
       body,
       relationConfigs,
-      body.owner,
+      userId,
       report.dataValues,
       report.dataValues.id,
       AssetsType.REPORT

@@ -56,7 +56,14 @@ import {
   prepareMapPlotForDeletion,
   toggleMapPlotVisibility,
 } from '../../../utils/mapPlotsUtils';
+import {
+  DATA_TYPE,
+  MapsExportFormData,
+  RATIO_TYPE,
+  RESOLUTION_TYPE,
+} from '../../../utils/mapsExportConst';
 import { handleReorderLayers } from '../../../utils/mapUtils';
+import MapsExport from '../MapsExport/MapsExport';
 import MapsFormLayer from './layers/MapsFormLayer';
 import MapsFormGeneral from './MapsFormGeneral';
 import MapsFormLayout from './MapsFormLayout/MapsFormLayout';
@@ -64,15 +71,6 @@ import MapsFormPlot from './MapsFormPlot';
 import MapsFormToolbar from './MapsFormToolbar';
 import type { MapsFormVisualizationProps } from './MapsFormVisualization';
 import MapsFormVisualization from './MapsFormVisualization';
-import MapsExport from '../MapsExport/MapsExport';
-import PVDialog, { ButtonConfig } from '../../../components/PVDialog/PVDialog';
-import { applyResolutionMultiplier, calculateBaseDimensions } from '../../../utils/mapExportUtils';
-import {
-  DATA_TYPE,
-  MapsExportFormData,
-  RATIO_TYPE,
-  RESOLUTION_TYPE,
-} from '../../../utils/mapsExportConst';
 
 interface MapsFormProps {
   readonly initialData?: Partial<MapsFormData>;

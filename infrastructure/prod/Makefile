@@ -1,7 +1,7 @@
 # Makefile for PlayAndVisualise - Production Environment
 # Usage: make <target>
 
-.PHONY: help check-env setup start-minikube stop-minikube build-images render deploy verify logs logs-follow shell psql restart clean destroy clean-rendered
+.PHONY: help check-env check-certs setup start-minikube stop-minikube build-images render deploy verify logs logs-follow shell psql restart clean destroy clean-rendered
 
 # Default target - shows help
 .DEFAULT_GOAL := help
@@ -18,12 +18,13 @@ NAMESPACE := playvisualise
 SCRIPTS_DIR := scripts
 MANIFESTS_DIR := manifests
 RENDERED_DIR := rendered
+CERTS_DIR := certs
 
 # Build ID (can be overridden: make build BUILD_ID=v1.2.3)
 BUILD_ID ?= $(shell date +%Y%m%d-%H%M%S)
 
-# mkcert CA path
-MKCERT_CA_PATH := $(HOME)/.local/share/mkcert/rootCA.pem
+# CA certificate path
+CA_CERT_FILE := $(CERTS_DIR)/rootCA.pem
 
 # Check if .env exists
 check-env:
@@ -34,6 +35,22 @@ check-env:
 		echo "  vim .env"; \
 		exit 1; \
 	fi
+
+# Check if CA certificate exists
+check-certs:
+	@if [ ! -f "$(CA_CERT_FILE)" ]; then \
+		echo "$(RED)❌ CA certificate not found: $(CA_CERT_FILE)$(NC)"; \
+		echo ""; \
+		echo "$(YELLOW)Please copy your rootCA.pem to the certs/ directory:$(NC)"; \
+		echo "  mkdir -p $(CERTS_DIR)"; \
+		echo "  cp ~/.local/share/mkcert/rootCA.pem $(CERTS_DIR)/"; \
+		echo ""; \
+		echo "$(YELLOW)Or if using a different CA certificate:$(NC)"; \
+		echo "  cp /path/to/your/rootCA.pem $(CERTS_DIR)/"; \
+		echo ""; \
+		exit 1; \
+	fi
+	@echo "$(GREEN)✓$(NC) CA certificate found: $(CA_CERT_FILE)"
 
 help: ## Shows this help
 	@echo "$(CYAN)═══════════════════════════════════════════════════════$(NC)"
@@ -49,10 +66,11 @@ help: ## Shows this help
 	@echo "  2. make start-minikube     # Start Minikube cluster"
 	@echo "  3. cp .env.sample .env     # Create environment file"
 	@echo "  4. vim .env                # Configure variables"
-	@echo "  5. make build-images       # Build & push images"
-	@echo "  6. make deploy             # Deploy to Kubernetes"
-	@echo "  7. make verify             # Check deployment status"
-	@echo "  8. make logs               # View application logs"
+	@echo "  5. mkdir -p certs && cp ~/.local/share/mkcert/rootCA.pem certs/"
+	@echo "  6. make build-images       # Build & push images"
+	@echo "  7. make deploy             # Deploy to Kubernetes"
+	@echo "  8. make verify             # Check deployment status"
+	@echo "  9. make logs               # View application logs"
 	@echo ""
 
 setup: ## Installs Docker, kubectl, Helm (and optionally Minikube)
@@ -73,7 +91,7 @@ start-minikube: ## Starts Minikube cluster & enables ingress
 	@echo "$(GREEN)✅ Ingress enabled$(NC)"
 	@echo ""
 	@echo "$(YELLOW)Minikube IP:$(NC) $$(minikube ip)"
-	@echo "$(YELLOW)Add to /etc/hosts:$(NC) $$(minikube ip) pv-prod.ldttoolbox.app"
+	@echo "$(YELLOW)Add to /etc/hosts:$(NC) $$(minikube ip) tool1.server.example tool5.server.example"
 
 stop-minikube: ## Stops Minikube cluster
 	@echo "$(CYAN)⏸️  Stopping Minikube...$(NC)"
@@ -84,20 +102,27 @@ build-images: check-env ## Builds Docker images (locally or pushes to ACR)
 	@echo "$(CYAN)🐳 Building Docker images...$(NC)"
 	@./$(SCRIPTS_DIR)/build-images.sh $(BUILD_ID)
 
-render: check-env ## Renders manifests from templates using .env variables
+render: check-env check-certs ## Renders manifests from templates using .env variables
 	@echo "$(CYAN)🔧 Rendering manifests...$(NC)"
 	@./$(SCRIPTS_DIR)/render-manifests.sh
 	@echo "$(GREEN)✅ Manifests rendered to ./$(RENDERED_DIR)/$(NC)"
 
-deploy: check-env render ## Deploys application to Kubernetes
+deploy: check-env check-certs render ## Deploys application to Kubernetes
 	@echo "$(CYAN)🚀 Deploying PlayAndVisualise application...$(NC)"
+	@echo ""
+	@echo "$(CYAN)🔐 Creating CA certificate Secret...$(NC)"
+	@kubectl create namespace $(NAMESPACE) --dry-run=client -o yaml | kubectl apply -f - >/dev/null 2>&1
+	@kubectl create secret generic server-cert-secret \
+		--from-file=rootCA.pem=$(CA_CERT_FILE) \
+		--namespace=$(NAMESPACE) \
+		--dry-run=client -o yaml | kubectl apply -f -
+	@echo "$(GREEN)   ✓$(NC) Secret 'server-cert-secret' created/updated"
+	@echo ""
 	@. ./.env && \
 	kubectl apply -f $(RENDERED_DIR)/namespace.yml && \
 	echo "$(GREEN)   ✓$(NC) Namespace applied" && \
 	kubectl apply -f $(RENDERED_DIR)/file-storage.yml && \
 	echo "$(GREEN)   ✓$(NC) Storage applied" && \
-#	kubectl apply -f $(RENDERED_DIR)/acr-secret.yml && \
-#	echo "$(GREEN)   ✓$(NC) ACR Secret applied" && \
 	kubectl apply -f $(RENDERED_DIR)/secretsMap.yml && \
 	echo "$(GREEN)   ✓$(NC) Application Secrets applied" && \
 	kubectl apply -f $(RENDERED_DIR)/configMap.yml && \
@@ -159,16 +184,16 @@ restart: ## Restarts the tool1 StatefulSet
 	@kubectl rollout status statefulset/tool1 -n $(NAMESPACE) --timeout=300s
 	@echo "$(GREEN)✅ Restart completed$(NC)"
 
-clean: ## Deletes deployment resources (keeps namespace, storage)
+clean: ## Deletes deployment resources (keeps namespace, storage, CA cert)
 	@echo "$(CYAN)🧹 Cleaning PlayAndVisualise deployment resources...$(NC)"
 	@kubectl delete ingress tool1-ingress tool1-ingress-api -n $(NAMESPACE) --ignore-not-found=true
 	@kubectl delete service tool1-api tool1-fe tool1-pg -n $(NAMESPACE) --ignore-not-found=true
 	@kubectl delete statefulset tool1 -n $(NAMESPACE) --ignore-not-found=true
 	@kubectl delete configmap tool1-config tool1-fe-config -n $(NAMESPACE) --ignore-not-found=true
 	@kubectl delete secret tool1-secrets acr-secret -n $(NAMESPACE) --ignore-not-found=true
-	@echo "$(GREEN)✅ tool1 resources deleted$(NC)"
+	@echo "$(GREEN)✅ tool1 resources deleted (CA cert and namespace preserved)$(NC)"
 
-destroy: ## Deletes EVERYTHING (namespace, storage, PVs)
+destroy: ## Deletes EVERYTHING (namespace, storage, PVs, CA cert Secret)
 	@echo "$(RED)⚠️  WARNING: This will delete ALL data (namespace, PVs, everything)!$(NC)"
 	@echo "$(YELLOW)Press Ctrl+C to cancel, Enter to continue...$(NC)"
 	@read confirm
@@ -177,7 +202,9 @@ destroy: ## Deletes EVERYTHING (namespace, storage, PVs)
 	@echo "$(CYAN)🔥 Deleting Persistent Volumes (if any)...$(NC)"
 	@kubectl delete pv postgres-pv --ignore-not-found=true
 	@$(MAKE) clean-rendered
+	@echo ""
 	@echo "$(GREEN)✅ Everything destroyed$(NC)"
+	@echo "$(YELLOW)Note: Local file certs/rootCA.pem was NOT deleted.$(NC)"
 
 clean-rendered: ## Deletes rendered/ directory
 	@echo "$(CYAN)🧹 Cleaning rendered/...$(NC)"

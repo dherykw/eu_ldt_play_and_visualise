@@ -4531,50 +4531,16 @@ paths:
               layers:
                 type: array
                 items:
-                  type: object
-                  properties:
-                    id:
-                      type: string
-                      format: uuid
-                    configuration:
-                      type: object
-                      properties:
-                        key:
-                          type: string
-                      additionalProperties:
-                        type: string
-                      required:
-                        - key
-                      description: Configuration object for layers and plots
-                  required:
-                    - id
-                    - configuration
-                description: Layers configuration for the report
+                  type: string
+                description: Layer keys for the report
               plots:
                 type: array
                 items:
-                  type: object
-                  properties:
-                    id:
-                      type: string
-                      format: uuid
-                    configuration:
-                      type: object
-                      properties:
-                        key:
-                          type: string
-                      additionalProperties:
-                        type: string
-                      required:
-                        - key
-                      description: Configuration object for layers and plots
-                  required:
-                    - id
-                    - configuration
-                description: Plots configuration for the report
+                  type: string
+                description: Plot IDs for the report
               frecuency:
                 type: string
-                description: iCalendar recurrence rule
+                description: iCalendar recurrence rule (RRULE format)
         '400':
           description: Default Response
           schema:
@@ -4661,50 +4627,16 @@ paths:
                 layers:
                   type: array
                   items:
-                    type: object
-                    properties:
-                      id:
-                        type: string
-                        format: uuid
-                      configuration:
-                        type: object
-                        properties:
-                          key:
-                            type: string
-                        additionalProperties:
-                          type: string
-                        required:
-                          - key
-                        description: Configuration object for layers and plots
-                    required:
-                      - id
-                      - configuration
-                  description: Layers configuration for the report
+                    type: string
+                  description: Layer keys for the report
                 plots:
                   type: array
                   items:
-                    type: object
-                    properties:
-                      id:
-                        type: string
-                        format: uuid
-                      configuration:
-                        type: object
-                        properties:
-                          key:
-                            type: string
-                        additionalProperties:
-                          type: string
-                        required:
-                          - key
-                        description: Configuration object for layers and plots
-                    required:
-                      - id
-                      - configuration
-                  description: Plots configuration for the report
+                    type: string
+                  description: Plot IDs for the report
                 frecuency:
                   type: string
-                  description: iCalendar recurrence rule
+                  description: iCalendar recurrence rule (RRULE format)
             description: Returns array with report if found, empty array if not found
         '400':
           description: Default Response
@@ -4772,50 +4704,16 @@ paths:
                 layers:
                   type: array
                   items:
-                    type: object
-                    properties:
-                      id:
-                        type: string
-                        format: uuid
-                      configuration:
-                        type: object
-                        properties:
-                          key:
-                            type: string
-                        additionalProperties:
-                          type: string
-                        required:
-                          - key
-                        description: Configuration object for layers and plots
-                    required:
-                      - id
-                      - configuration
-                  description: Layers configuration for the report
+                    type: string
+                  description: Layer keys for the report
                 plots:
                   type: array
                   items:
-                    type: object
-                    properties:
-                      id:
-                        type: string
-                        format: uuid
-                      configuration:
-                        type: object
-                        properties:
-                          key:
-                            type: string
-                        additionalProperties:
-                          type: string
-                        required:
-                          - key
-                        description: Configuration object for layers and plots
-                    required:
-                      - id
-                      - configuration
-                  description: Plots configuration for the report
+                    type: string
+                  description: Plot IDs for the report
                 frecuency:
                   type: string
-                  description: iCalendar recurrence rule
+                  description: iCalendar recurrence rule (RRULE format)
         '400':
           description: Default Response
           schema:
@@ -4884,50 +4782,16 @@ paths:
                 layers:
                   type: array
                   items:
-                    type: object
-                    properties:
-                      id:
-                        type: string
-                        format: uuid
-                      configuration:
-                        type: object
-                        properties:
-                          key:
-                            type: string
-                        additionalProperties:
-                          type: string
-                        required:
-                          - key
-                        description: Configuration object for layers and plots
-                    required:
-                      - id
-                      - configuration
-                  description: Layers configuration for the report
+                    type: string
+                  description: Layer keys for the report
                 plots:
                   type: array
                   items:
-                    type: object
-                    properties:
-                      id:
-                        type: string
-                        format: uuid
-                      configuration:
-                        type: object
-                        properties:
-                          key:
-                            type: string
-                        additionalProperties:
-                          type: string
-                        required:
-                          - key
-                        description: Configuration object for layers and plots
-                    required:
-                      - id
-                      - configuration
-                  description: Plots configuration for the report
+                    type: string
+                  description: Plot IDs for the report
                 frecuency:
                   type: string
-                  description: iCalendar recurrence rule
+                  description: iCalendar recurrence rule (RRULE format)
         '400':
           description: Default Response
           schema:
@@ -4976,7 +4840,6 @@ paths:
             required:
               - name
               - description
-              - owner
               - scope
               - layers
               - plots
@@ -4990,10 +4853,6 @@ paths:
               description:
                 type: string
                 description: Description of the report
-              owner:
-                type: string
-                format: uuid
-                description: Owner ID of the report
               scope:
                 type: string
                 enum:
@@ -5004,50 +4863,26 @@ paths:
               layers:
                 type: array
                 items:
-                  type: object
-                  properties:
-                    id:
-                      type: string
-                      format: uuid
-                    configuration:
-                      type: object
-                      properties:
-                        key:
-                          type: string
-                      additionalProperties:
-                        type: string
-                      required:
-                        - key
-                      description: Configuration object for layers and plots
-                  required:
-                    - id
-                    - configuration
-                description: Layers configuration for the report
+                  type: string
+                  description: Layer configuration key
+                description: Array of layer keys for the report
               plots:
                 type: array
                 items:
-                  type: object
-                  properties:
-                    id:
-                      type: string
-                      format: uuid
-                    configuration:
-                      type: object
-                      properties:
-                        key:
-                          type: string
-                      additionalProperties:
-                        type: string
-                      required:
-                        - key
-                      description: Configuration object for layers and plots
-                  required:
-                    - id
-                    - configuration
-                description: Plots configuration for the report
+                  type: string
+                  format: uuid
+                  description: Plot ID
+                description: Array of plot IDs for the report
               frecuency:
                 type: string
-                description: iCalendar recurrence rule
+                description: >-
+                  iCalendar recurrence rule (RRULE format). Examples:
+                  "DTSTART=20251106
+
+                  RRULE:FREQ=WEEKLY" or "DTSTART=20251106T090000
+
+                  RRULE:FREQ=DAILY;COUNT=10"
+                minLength: 1
         - type: string
           format: uuid
           description: ID of the map
@@ -5085,50 +4920,16 @@ paths:
               layers:
                 type: array
                 items:
-                  type: object
-                  properties:
-                    id:
-                      type: string
-                      format: uuid
-                    configuration:
-                      type: object
-                      properties:
-                        key:
-                          type: string
-                      additionalProperties:
-                        type: string
-                      required:
-                        - key
-                      description: Configuration object for layers and plots
-                  required:
-                    - id
-                    - configuration
-                description: Layers configuration for the report
+                  type: string
+                description: Layer keys for the report
               plots:
                 type: array
                 items:
-                  type: object
-                  properties:
-                    id:
-                      type: string
-                      format: uuid
-                    configuration:
-                      type: object
-                      properties:
-                        key:
-                          type: string
-                      additionalProperties:
-                        type: string
-                      required:
-                        - key
-                      description: Configuration object for layers and plots
-                  required:
-                    - id
-                    - configuration
-                description: Plots configuration for the report
+                  type: string
+                description: Plot IDs for the report
               frecuency:
                 type: string
-                description: iCalendar recurrence rule
+                description: iCalendar recurrence rule (RRULE format)
         '400':
           description: Default Response
           schema:

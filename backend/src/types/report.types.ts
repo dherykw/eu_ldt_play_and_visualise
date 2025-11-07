@@ -1,6 +1,13 @@
 import { RouteGenericInterface } from 'fastify';
 import { MapScope } from './map.types.js';
 
+export enum FrecuencyType {
+  ONE_TIME = 'ONE_TIME',
+  WEEKLY = 'WEEKLY',
+  MONTHLY = 'MONTHLY',
+  CUSTOM = 'CUSTOM',
+}
+
 export interface Configuration {
   key: string;
   [key: string]: string;
@@ -19,10 +26,9 @@ export interface ReportPlot {
 export interface ReportBody {
   name: string;
   description: string;
-  owner: string;
   scope: MapScope;
-  layers: ReportLayer[];
-  plots: ReportPlot[];
+  layers: string[];
+  plots: string[];
   frecuency: string;
 }
 
@@ -45,8 +51,8 @@ export interface ReportCreationData {
   map_id: string;
   owner_id: string;
   scope: MapScope;
-  layers: ReportLayer[];
-  plots: ReportPlot[];
+  layers: string[];
+  plots: string[];
   frecuency: string;
 }
 

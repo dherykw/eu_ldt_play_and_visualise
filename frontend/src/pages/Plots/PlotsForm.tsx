@@ -152,12 +152,26 @@ function PlotsForm({
     xAxisTitle: watch('configuration.xAxisTitle'),
   };
 
+  const calculateColumnWidth = (property: string, data: DataItem[]) => {
+    const headerLength = formatString(property).length;
+    const maxContentLength = Math.max(
+      ...data.map((row) => {
+        const value = row[property];
+        return value ? String(value).length : 0;
+      }),
+      headerLength,
+    );
+    const calculatedWidth = Math.max(60, Math.min(maxContentLength * 8 + 40, 600));
+    return calculatedWidth;
+  };
+
   const columns = properties.map((property) => ({
     field: property,
     headerName: formatString(property),
-    width: 150,
+    width: plotData ? calculateColumnWidth(property, plotData) : 150,
     sortable: true,
     disableColumnMenu: true,
+    resizable: true,
   }));
 
   const customAlignedColumns = columns.map((column) => ({

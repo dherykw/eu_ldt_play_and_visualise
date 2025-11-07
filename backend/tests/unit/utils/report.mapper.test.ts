@@ -1,0 +1,373 @@
+import { describe, expect, it } from 'vitest';
+import { toReportResponse } from '../../../src/utils/report.mapper.js';
+
+describe('toReportResponse', () => {
+  it('should map report with dataValues correctly', () => {
+    const mockReport = {
+      dataValues: {
+        id: 'report-123',
+        name: 'Test Report',
+        description: 'Test Description',
+        owner_id: 'user-123',
+        map_id: 'map-123',
+        scope: 'PUBLIC',
+        layers: [{ id: 'layer-1', configuration: { key: 'value' } }],
+        plots: [{ id: 'plot-1', configuration: { key: 'value' } }],
+        frecuency: 'weekly',
+      },
+    };
+
+    const result = toReportResponse(mockReport);
+
+    expect(result).toEqual({
+      id: 'report-123',
+      name: 'Test Report',
+      description: 'Test Description',
+      owner: 'user-123',
+      scope: 'PUBLIC',
+      layers: [{ id: 'layer-1', configuration: { key: 'value' } }],
+      plots: [{ id: 'plot-1', configuration: { key: 'value' } }],
+      frecuency: 'weekly',
+    });
+  });
+
+  it('should map report without dataValues correctly', () => {
+    const mockReport = {
+      id: 'report-123',
+      name: 'Test Report',
+      description: 'Test Description',
+      owner_id: 'user-123',
+      map_id: 'map-123',
+      scope: 'RESTRICTED',
+      layers: [{ id: 'layer-1', configuration: { key: 'value' } }],
+      plots: [{ id: 'plot-1', configuration: { key: 'value' } }],
+      frecuency: 'monthly',
+    };
+
+    const result = toReportResponse(mockReport);
+
+    expect(result).toEqual({
+      id: 'report-123',
+      name: 'Test Report',
+      description: 'Test Description',
+      owner: 'user-123',
+      scope: 'RESTRICTED',
+      layers: [{ id: 'layer-1', configuration: { key: 'value' } }],
+      plots: [{ id: 'plot-1', configuration: { key: 'value' } }],
+      frecuency: 'monthly',
+    });
+  });
+
+  it('should handle report with mixed dataValues and direct properties', () => {
+    const mockReport = {
+      dataValues: {
+        id: 'report-123',
+        name: 'Test Report',
+        description: 'Test Description',
+        scope: 'PRIVATE',
+      },
+      owner_id: 'user-123',
+      map_id: 'map-123',
+      layers: [{ id: 'layer-1', configuration: { key: 'value' } }],
+      plots: [{ id: 'plot-1', configuration: { key: 'value' } }],
+      frecuency: 'daily',
+    };
+
+    const result = toReportResponse(mockReport);
+
+    expect(result).toEqual({
+      id: 'report-123',
+      name: 'Test Report',
+      description: 'Test Description',
+      owner: 'user-123',
+      scope: 'PRIVATE',
+      layers: [{ id: 'layer-1', configuration: { key: 'value' } }],
+      plots: [{ id: 'plot-1', configuration: { key: 'value' } }],
+      frecuency: 'daily',
+    });
+  });
+
+  it('should handle null or undefined report gracefully', () => {
+    const result1 = toReportResponse(null);
+    const result2 = toReportResponse(undefined);
+
+    expect(result1).toEqual({
+      id: undefined,
+      name: undefined,
+      description: undefined,
+      owner: undefined,
+      scope: undefined,
+      layers: [],
+      plots: [],
+      frecuency: undefined,
+    });
+
+    expect(result2).toEqual({
+      id: undefined,
+      name: undefined,
+      description: undefined,
+      owner: undefined,
+      scope: undefined,
+      layers: [],
+      plots: [],
+      frecuency: undefined,
+    });
+  });
+
+  it('should handle report with null or undefined values', () => {
+    const mockReport = {
+      dataValues: {
+        id: null,
+        name: null,
+        description: null,
+        owner_id: null,
+        map_id: null,
+        scope: null,
+        layers: null,
+        plots: null,
+        frecuency: null,
+      },
+    };
+
+    const result = toReportResponse(mockReport);
+
+    expect(result).toEqual({
+      id: undefined,
+      name: undefined,
+      description: undefined,
+      owner: undefined,
+      scope: undefined,
+      layers: [],
+      plots: [],
+      frecuency: undefined,
+    });
+  });
+
+  it('should prioritize dataValues over direct properties', () => {
+    const mockReport = {
+      dataValues: {
+        id: 'dataValues-id',
+        name: 'dataValues-name',
+        description: 'dataValues-description',
+        owner_id: 'dataValues-owner',
+        map_id: 'dataValues-map',
+        scope: 'PUBLIC',
+        layers: [
+          { id: 'dataValues-layer', configuration: { key: 'dataValues' } },
+        ],
+        plots: [
+          { id: 'dataValues-plot', configuration: { key: 'dataValues' } },
+        ],
+        frecuency: 'dataValues-frecuency',
+      },
+      id: 'direct-id',
+      name: 'direct-name',
+      description: 'direct-description',
+      owner_id: 'direct-owner',
+      map_id: 'direct-map',
+      scope: 'PRIVATE',
+      layers: [{ id: 'direct-layer', configuration: { key: 'direct' } }],
+      plots: [{ id: 'direct-plot', configuration: { key: 'direct' } }],
+      frecuency: 'direct-frecuency',
+    };
+
+    const result = toReportResponse(mockReport);
+
+    expect(result).toEqual({
+      id: 'dataValues-id',
+      name: 'dataValues-name',
+      description: 'dataValues-description',
+      owner: 'dataValues-owner',
+      scope: 'PUBLIC',
+      layers: [
+        { id: 'dataValues-layer', configuration: { key: 'dataValues' } },
+      ],
+      plots: [{ id: 'dataValues-plot', configuration: { key: 'dataValues' } }],
+      frecuency: 'dataValues-frecuency',
+    });
+  });
+
+  it('should handle report with only some properties defined', () => {
+    const mockReport = {
+      dataValues: {
+        id: 'report-123',
+        name: 'Test Report',
+        owner_id: 'user-123',
+        scope: 'RESTRICTED',
+        frecuency: 'weekly',
+      },
+    };
+
+    const result = toReportResponse(mockReport);
+
+    expect(result).toEqual({
+      id: 'report-123',
+      name: 'Test Report',
+      description: undefined,
+      owner: 'user-123',
+      scope: 'RESTRICTED',
+      layers: [],
+      plots: [],
+      frecuency: 'weekly',
+    });
+  });
+
+  it('should handle report with undefined dataValues properties', () => {
+    const mockReport = {
+      dataValues: {
+        id: 'report-123',
+        name: undefined,
+        description: 'Test Description',
+        owner_id: 'user-123',
+        map_id: undefined,
+        scope: 'PUBLIC',
+        layers: undefined,
+        plots: undefined,
+        frecuency: 'weekly',
+      },
+    };
+
+    const result = toReportResponse(mockReport);
+
+    expect(result).toEqual({
+      id: 'report-123',
+      name: undefined,
+      description: 'Test Description',
+      owner: 'user-123',
+      scope: 'PUBLIC',
+      layers: [],
+      plots: [],
+      frecuency: 'weekly',
+    });
+  });
+
+  it('should handle empty report object', () => {
+    const mockReport = {};
+
+    const result = toReportResponse(mockReport);
+
+    expect(result).toEqual({
+      id: undefined,
+      name: undefined,
+      description: undefined,
+      owner: undefined,
+      scope: undefined,
+      layers: [],
+      plots: [],
+      frecuency: undefined,
+    });
+  });
+
+  it('should use default empty arrays for layers and plots when not provided', () => {
+    const mockReport = {
+      dataValues: {
+        id: 'report-123',
+        name: 'Test Report',
+        description: 'Test Description',
+        owner_id: 'user-123',
+        scope: 'PUBLIC',
+        frecuency: 'weekly',
+      },
+    };
+
+    const result = toReportResponse(mockReport);
+
+    expect(result.layers).toEqual([]);
+    expect(result.plots).toEqual([]);
+    expect(Array.isArray(result.layers)).toBe(true);
+    expect(Array.isArray(result.plots)).toBe(true);
+    expect(result.layers).toHaveLength(0);
+    expect(result.plots).toHaveLength(0);
+  });
+
+  it('should handle PRIVATE scope correctly', () => {
+    const mockReport = {
+      dataValues: {
+        id: 'report-123',
+        name: 'Test Report',
+        description: 'Test Description',
+        owner_id: 'user-123',
+        scope: 'PRIVATE',
+        layers: [],
+        plots: [],
+        frecuency: 'weekly',
+      },
+    };
+
+    const result = toReportResponse(mockReport);
+
+    expect(result.scope).toBe('PRIVATE');
+  });
+
+  it('should handle RESTRICTED scope correctly', () => {
+    const mockReport = {
+      dataValues: {
+        id: 'report-123',
+        name: 'Test Report',
+        description: 'Test Description',
+        owner_id: 'user-123',
+        scope: 'RESTRICTED',
+        layers: [],
+        plots: [],
+        frecuency: 'weekly',
+      },
+    };
+
+    const result = toReportResponse(mockReport);
+
+    expect(result.scope).toBe('RESTRICTED');
+  });
+
+  it('should handle PUBLIC scope correctly', () => {
+    const mockReport = {
+      dataValues: {
+        id: 'report-123',
+        name: 'Test Report',
+        description: 'Test Description',
+        owner_id: 'user-123',
+        scope: 'PUBLIC',
+        layers: [],
+        plots: [],
+        frecuency: 'weekly',
+      },
+    };
+
+    const result = toReportResponse(mockReport);
+
+    expect(result.scope).toBe('PUBLIC');
+  });
+
+  it('should handle complex layers and plots configurations', () => {
+    const mockReport = {
+      dataValues: {
+        id: 'report-123',
+        name: 'Test Report',
+        description: 'Test Description',
+        owner_id: 'user-123',
+        scope: 'PUBLIC',
+        layers: [
+          { id: 'layer-1', configuration: { key1: 'value1', key2: 'value2' } },
+          { id: 'layer-2', configuration: { enabled: true, opacity: 0.8 } },
+        ],
+        plots: [
+          { id: 'plot-1', configuration: { type: 'bar', color: 'blue' } },
+          { id: 'plot-2', configuration: { type: 'line', dashed: true } },
+        ],
+        frecuency: 'monthly',
+      },
+    };
+
+    const result = toReportResponse(mockReport);
+
+    expect(result.layers).toHaveLength(2);
+    expect(result.plots).toHaveLength(2);
+    expect(result.layers[0]).toEqual({
+      id: 'layer-1',
+      configuration: { key1: 'value1', key2: 'value2' },
+    });
+    expect(result.plots[1]).toEqual({
+      id: 'plot-2',
+      configuration: { type: 'line', dashed: true },
+    });
+  });
+});

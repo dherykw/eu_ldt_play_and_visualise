@@ -135,7 +135,7 @@ jobs:
         inputs:
           serviceConnectionEndpoint: "EU-LDT-Toolbox-Snyk"
           testType: "code"
-          failOnIssues: false
+          failOnIssues: true
           projectName: "EU-LDT-Toobox-Play&Visualise"
           organization: "eutoolbox"
       - script: |
@@ -148,7 +148,7 @@ jobs:
           testType: "app"
           targetFile: "backend/package.json"
           monitorWhen: "always"
-          failOnIssues: false
+          failOnIssues: true
           projectName: "EU-LDT-Toobox-Play&Visualise"
           organization: "eutoolbox"
       - script: |
@@ -161,6 +161,6 @@ jobs:
           testType: "app"
           targetFile: "frontend/package.json"
           monitorWhen: "always"
-          failOnIssues: false
+          failOnIssues: true
           projectName: "EU-LDT-Toobox-Play&Visualise"
           organization: "eutoolbox"

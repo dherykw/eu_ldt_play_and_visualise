@@ -11,14 +11,16 @@ import React from 'react';
 import { SubmitHandler, useForm, useWatch } from 'react-hook-form';
 import { MemoryRouter, useNavigate } from 'react-router-dom';
 import { MapStyleInfo } from '../../../../../src/components/Maps/maps.interfaces';
+import { MAP_MODES } from '../../../../../src/config/config.const';
+import { ApiServiceContext } from '../../../../../src/context/ApiServiceContext';
 import { ReadOnlyProvider } from '../../../../../src/context/ReadOnlyContext';
 import { useValidateUnique } from '../../../../../src/hooks/useValidateUnique';
-import { LayerType, MapScope, MapsFormData, PlotType } from '../../../../../src/models/maps.model';
+import { LayerType, MapScope, MapsFormData } from '../../../../../src/models/maps.model';
 import MapsForm from '../../../../../src/pages/Maps/MapsForms/MapsForm';
 import MapsFormGeneral from '../../../../../src/pages/Maps/MapsForms/MapsFormGeneral';
 import MapsFormToolbar from '../../../../../src/pages/Maps/MapsForms/MapsFormToolbar';
 import MapsFormVisualization from '../../../../../src/pages/Maps/MapsForms/MapsFormVisualization';
-import { MAP_MODES } from '../../../../../src/config/config.const';
+import { IApiService } from '../../../../../src/services/api/IApiService';
 import {
   applyResolutionMultiplier,
   calculateBaseDimensions,
@@ -28,8 +30,6 @@ import {
   RATIO_TYPE,
   RESOLUTION_TYPE,
 } from '../../../../../src/utils/mapsExportConst';
-import { ApiServiceContext } from '../../../../../src/context/ApiServiceContext';
-import { IApiService } from '../../../../../src/services/api/IApiService';
 
 jest.mock('react-hook-form', () => ({
   useForm: jest.fn(),
@@ -309,10 +309,9 @@ describe('MapsForm', () => {
           id: 'plot1',
           configuration: {
             name: 'Plot 1',
-            color: '#000',
             visibility: true,
-            type: 'bar' as PlotType,
             key: 'some-plot-key',
+            dataLayerId: 'layer1',
           },
         },
       ],

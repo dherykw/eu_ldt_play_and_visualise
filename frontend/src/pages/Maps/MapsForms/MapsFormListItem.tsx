@@ -32,6 +32,12 @@ type ItemsType = ItemType[];
 type ItemType =
   | FieldArrayWithId<MapsFormData, 'layers', 'rhfId'>
   | FieldArrayWithId<MapsFormData, 'plots', 'id'>;
+
+// guard to check if item is a MapLayer
+function isMapLayer(item: ItemType): item is FieldArrayWithId<MapsFormData, 'layers', 'rhfId'> {
+  return 'type' in item.configuration;
+}
+
 interface MapsFormListItemProps {
   readonly title: string;
   readonly titleButton: string;
@@ -178,13 +184,15 @@ function MapsFormListItem({
                     onDeleteItem ? () => onDeleteItem(item) : undefined,
                   );
 
+                  const isLayer = isMapLayer(item);
+
                   return (
                     <MapsSortableFormItem
                       key={item.configuration.key}
                       id={item.configuration.key}
                       name={item.configuration.name}
-                      type={item.configuration.type}
-                      color={item.configuration.color}
+                      type={isLayer ? item.configuration.type : undefined}
+                      color={isLayer ? item.configuration.color : undefined}
                       visibility={item.configuration.visibility}
                       onToggleVisibility={() => onToggleVisibility?.(item)}
                       errors={itemErrors}

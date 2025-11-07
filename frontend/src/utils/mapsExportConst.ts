@@ -22,3 +22,21 @@ export const RESOLUTION_TYPE = {
   ONEX: '1x',
   TWOX: '2x',
 } as const;
+
+export const DATA_TYPE = {
+  GEOJSON: 'GeoJSON',
+} as const;
+
+export type ImageFormat = (typeof IMAGE_TYPE)[keyof typeof IMAGE_TYPE];
+export type Ratio = (typeof RATIO_TYPE)[keyof typeof RATIO_TYPE];
+export type Resolution = (typeof RESOLUTION_TYPE)[keyof typeof RESOLUTION_TYPE];
+export type DataFormat = (typeof DATA_TYPE)[keyof typeof DATA_TYPE];
+
+export interface MapsExportFormData {
+  format: ImageFormat | DataFormat;
+  ratio?: Ratio;
+  resolution?: Resolution;
+  addLegend?: boolean;
+  height?: number;
+  width?: number;
+}

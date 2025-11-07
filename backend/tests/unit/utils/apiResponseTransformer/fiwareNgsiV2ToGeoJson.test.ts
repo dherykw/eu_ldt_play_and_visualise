@@ -27,6 +27,10 @@ describe('fiwareNgsiV2ToGeoJson', () => {
         value: 50,
         type: 'Property',
       },
+      setConfig: {
+        value: { mode: 'auto' },
+        type: 'Property',
+      },
     };
 
     const expectedGeoJson: GeoJSON.FeatureCollection = {
@@ -42,6 +46,7 @@ describe('fiwareNgsiV2ToGeoJson', () => {
             id: 'urn:ngsi-ld:Vehicle:A100',
             type: 'Vehicle',
             speed: 50,
+            'setConfig.mode': 'auto',
           },
         },
       ],
@@ -318,14 +323,10 @@ describe('fiwareNgsiV2ToGeoJson', () => {
           properties: {
             id: 'urn:ngsi-ld:Device:D1',
             type: 'Device',
-            settings: {
-              mode: 'auto',
-              thresholds: [10, 20, 30],
-              config: {
-                enabled: true,
-                version: '1.0',
-              },
-            },
+            'settings.mode': 'auto',
+            'settings.thresholds': [10, 20, 30],
+            'settings.config.enabled': true,
+            'settings.config.version': '1.0',
             tags: ['sensor', 'outdoor'],
           },
         },

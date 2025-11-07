@@ -28,6 +28,10 @@ describe('ngsiLdToGeoJson', () => {
         value: 50,
         type: 'Property',
       },
+      setConfig: {
+        value: { mode: 'auto' },
+        type: 'Property',
+      },
     };
 
     const expectedGeoJson: GeoJSON.FeatureCollection = {
@@ -43,6 +47,7 @@ describe('ngsiLdToGeoJson', () => {
             id: 'urn:ngsi-ld:Vehicle:A100',
             type: 'Vehicle',
             speed: 50,
+            'setConfig.mode': 'auto',
           },
         },
       ],
@@ -369,14 +374,10 @@ describe('ngsiLdToGeoJson', () => {
           properties: {
             id: 'urn:ngsi-ld:Device:D1',
             type: 'Device',
-            settings: {
-              mode: 'auto',
-              thresholds: [10, 20, 30],
-              config: {
-                enabled: true,
-                version: '1.0',
-              },
-            },
+            'settings.mode': 'auto',
+            'settings.thresholds': [10, 20, 30],
+            'settings.config.enabled': true,
+            'settings.config.version': '1.0',
             tags: ['sensor', 'outdoor'],
           },
         },
@@ -834,10 +835,8 @@ describe('ngsiLdToGeoJson', () => {
           properties: {
             id: 'urn:ngsi-ld:Sensor:S3',
             type: 'Sensor',
-            customData: {
-              field1: 'value1',
-              field2: 123,
-            },
+            'customData.field1': 'value1',
+            'customData.field2': 123,
           },
         },
       ],
@@ -898,11 +897,9 @@ describe('ngsiLdToGeoJson', () => {
           properties: {
             id: 'urn:ngsi-ld:CustomEntity:C1',
             type: 'CustomEntity',
-            customAttribute: {
-              type: 'MyCustomType',
-              value: 'customValue',
-              additionalInfo: 'some data',
-            },
+            'customAttribute.type': 'MyCustomType',
+            'customAttribute.value': 'customValue',
+            'customAttribute.additionalInfo': 'some data',
           },
         },
       ],

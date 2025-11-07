@@ -11,26 +11,25 @@ import mbgl, {
 } from '@maplibre/maplibre-gl-native';
 import https from 'node:https';
 import { IncomingMessage } from 'node:http';
-import { Municipality } from '../utils/maps.mapper.js';
+import { getAPIAuthInfo } from '../utils/dataLayerData/getAPIAuthInfo.js';
+import { getUCSToken } from '../utils/dataLayerData/getUCSToken.js';
+import {
+  calculateZoomFromBounds,
+  combineBoundaries,
+  createLegend,
+  createSvgWrapper,
+} from '../utils/mapExport.js';
+import { GeoJSONFeatureCollection } from '../utils/apiResponseTransformer/commonGeoJsonUtils.js';
 import { DataLayerDataType } from '../types/dataLayer.types.js';
 import { getMapByIdService } from './map.service.js';
 import {
   fetchDataLayerData,
-  getAPIAuthInfo,
-  getCsrfHandshake,
   getDataFromAPI,
   getDataFromDB,
 } from './dataLayerData.service.js';
 import { MapLayersPlots } from '../types/map.types.js';
 import { ExportParams } from '../types/export.type.js';
 import { mapLayerConfigToLayerProps, sortLayers } from '../utils/mapsLayers.js';
-
-export interface Boundary {
-  minLatitude: number;
-  minLongitude: number;
-  maxLatitude: number;
-  maxLongitude: number;
-}
 
 function getLayers(layers: MapLayersPlots[]) {
   return layers
@@ -41,203 +40,18 @@ function getLayers(layers: MapLayersPlots[]) {
     }));
 }
 
-export function createLegend(
-  items: { label: string; color: string }[],
-  maxWidth: number,
-  maxHeight: number
-): string {
-  if (items.length === 0) {
-    return '';
-  }
-
-  const itemHeight = 25;
-  const padding = 10;
-  const boxSize = 15;
-  const textLeftMargin = 10;
-  const columnGap = 15;
-  const charWidthMultiplier = 7.5;
-
-  const columns: { label: string; color: string }[][] = [];
-  let finalWidth = 0;
-  let finalHeight = 0;
-
-  const singleColumnHeight = items.length * itemHeight + padding * 2;
-
-  if (singleColumnHeight <= maxHeight) {
-    columns.push(items);
-    const longestLabelLength = Math.max(
-      ...items.map((item) => item.label.length)
-    );
-    const estimatedTextWidth = longestLabelLength * charWidthMultiplier;
-    finalWidth =
-      padding + boxSize + textLeftMargin + estimatedTextWidth + padding;
-    finalHeight = singleColumnHeight;
-  } else {
-    const itemsPerColumn = Math.floor((maxHeight - padding * 2) / itemHeight);
-    let currentXOffset = padding;
-    let totalWidth = 0;
-
-    for (let i = 0; i < items.length; i += itemsPerColumn) {
-      const columnItems = items.slice(i, i + itemsPerColumn);
-      columns.push(columnItems);
-
-      const longestLabelInColumn = Math.max(
-        ...columnItems.map((item) => item.label.length)
-      );
-      const textWidth = longestLabelInColumn * charWidthMultiplier;
-      const columnWidth = boxSize + textLeftMargin + textWidth;
-
-      if (currentXOffset + columnWidth + padding > maxWidth) {
-        columns.pop();
-        break;
-      }
-
-      totalWidth = currentXOffset + columnWidth;
-      currentXOffset += columnWidth + columnGap;
-    }
-
-    finalWidth = totalWidth + padding;
-    finalHeight = itemsPerColumn * itemHeight + padding * 2;
-  }
-
-  let svgContent = '';
-  let currentXOffset = padding;
-  columns.forEach((column) => {
-    column.forEach((item, index) => {
-      const y = padding + index * itemHeight;
-      const textX = currentXOffset + boxSize + textLeftMargin;
-      svgContent += `
-        <rect x="${currentXOffset}" y="${y}" width="${boxSize}" height="${boxSize}" fill="${item.color}" />
-        <text x="${textX}" y="${y + boxSize * 0.8}" font-family="Liberation Sans" font-size="12" fill="black">${item.label}</text>
-      `;
-    });
-
-    const longestLabelInColumn = Math.max(
-      ...column.map((item) => item.label.length)
-    );
-    const textWidth = longestLabelInColumn * charWidthMultiplier;
-    currentXOffset += boxSize + textLeftMargin + textWidth + columnGap;
-  });
-
-  return `<svg width="${finalWidth}" height="${finalHeight}" xmlns="http://www.w3.org/2000/svg">
-      <rect x="0" y="0" width="${finalWidth}" height="${finalHeight}" fill="rgba(255, 255, 255, 0.85)" stroke="black" stroke-width="1" />
-      ${svgContent}
-    </svg>`;
-}
-
-async function getData(
-  dataId: string,
-  cookieHeader: string,
-  type: DataLayerDataType
-) {
+async function getData(dataId: string, type: DataLayerDataType) {
   const { data } = await fetchDataLayerData(
     dataId,
-    cookieHeader,
     {
       getDataFromDB,
       getAPIAuthInfo,
       getDataFromAPI,
-      getCsrfHandshake,
+      getUCSToken,
     },
     type
   );
   return data;
-}
-
-export const DEFAULT_BOUNDARY = {
-  minLatitude: 35,
-  minLongitude: -24.5,
-  maxLatitude: 71,
-  maxLongitude: 40,
-};
-
-function getCombinedBoundary(municipalities: Municipality[]): Boundary {
-  if (!municipalities || municipalities.length === 0) {
-    return DEFAULT_BOUNDARY;
-  }
-
-  const boundaries = municipalities.map(
-    (municipality) => municipality.geographicalBoundary
-  );
-
-  return boundaries.reduce(
-    (acc, current) => ({
-      minLatitude: Math.min(acc.minLatitude, current.minLatitude),
-      minLongitude: Math.min(acc.minLongitude, current.minLongitude),
-      maxLatitude: Math.max(acc.maxLatitude, current.maxLatitude),
-      maxLongitude: Math.max(acc.maxLongitude, current.maxLongitude),
-    }),
-    boundaries[0]
-  );
-}
-
-function combineBoundaries(municipalities: Municipality[]) {
-  const boundary = getCombinedBoundary(municipalities);
-
-  return {
-    latitude: (boundary.minLatitude + boundary.maxLatitude) / 2,
-    longitude: (boundary.minLongitude + boundary.maxLongitude) / 2,
-  };
-}
-
-function calculateZoomFromBounds(
-  municipalities: Municipality[],
-  mapWidth: number,
-  mapHeight: number,
-  padding = 20
-): number {
-  const boundary = getCombinedBoundary(municipalities);
-  const { minLatitude, minLongitude, maxLatitude, maxLongitude } = boundary;
-  const TILE_SIZE = 512;
-
-  function latToY(lat: number): number {
-    const sin = Math.sin((lat * Math.PI) / 180);
-    const y = 0.5 - (0.25 * Math.log((1 + sin) / (1 - sin))) / Math.PI;
-    return y * TILE_SIZE;
-  }
-
-  function lonToX(lon: number): number {
-    const x = lon / 360 + 0.5;
-    return x * TILE_SIZE;
-  }
-
-  if (maxLatitude === minLatitude || maxLongitude === minLongitude) {
-    return 15;
-  }
-  const effectiveWidth = mapWidth - padding * 2;
-  const effectiveHeight = mapHeight - padding * 2;
-
-  const worldWidth = Math.abs(lonToX(maxLongitude) - lonToX(minLongitude));
-  const worldHeight = Math.abs(latToY(maxLatitude) - latToY(minLatitude));
-
-  const zoomX = Math.log2(effectiveWidth / worldWidth);
-  const zoomY = Math.log2(effectiveHeight / worldHeight);
-
-  return Math.min(zoomX, zoomY);
-}
-
-function createSvgWrapper(
-  imageBuffer: Buffer,
-  width: number,
-  height: number
-): string {
-  const base64Image = imageBuffer.toString('base64');
-
-  const mimeType = 'image/png';
-
-  const dataUri = `data:${mimeType};base64,${base64Image}`;
-  const svgContent = `
-    <svg
-      width="${width}"
-      height="${height}"
-      viewBox="0 0 ${width} ${height}"
-      xmlns="http://www.w3.org/2000/svg"
-      xmlns:xlink="http://www.w3.org/1999/xlink">
-      <image xlink:href="${dataUri}" width="${width}" height="${height}" x="0" y="0" />
-    </svg>
-  `.trim();
-
-  return svgContent;
 }
 
 type RequestCallback = (error?: Error, response?: RequestResponse) => void;
@@ -290,7 +104,6 @@ export function customMapRequest(
 export async function exportMapAsImage(
   mapId: string,
   userId: string,
-  cookieHeader: string,
   exportData: ExportParams
 ): Promise<Buffer> {
   const options = {
@@ -308,11 +121,7 @@ export async function exportMapAsImage(
       throw new Error('map not found');
     }
 
-    const dataStyle = await getData(
-      mapData.style_url,
-      cookieHeader,
-      DataLayerDataType.BASE
-    );
+    const dataStyle = await getData(mapData.style_url, DataLayerDataType.BASE);
 
     const combineBoundary = combineBoundaries(mapData?.municipalities ?? []);
     const zoomLevel = calculateZoomFromBounds(
@@ -324,24 +133,28 @@ export async function exportMapAsImage(
 
     const sortedLayers = sortLayers(mapData?.layers);
 
+    const uniqueLayersMap = new Map(
+      sortedLayers.map((layer) => [layer.id, layer])
+    );
+
+    const uniqueLayers = [...uniqueLayersMap.values()];
+
     map.load(dataStyle);
     // eslint-disable-next-line no-restricted-syntax
-    for (const layer of sortedLayers) {
+    for (const layer of uniqueLayers) {
       // eslint-disable-next-line no-await-in-loop
-      const dataSource = await getData(
-        layer.id,
-        cookieHeader,
-        DataLayerDataType.GEO
-      );
-
-      const config = mapLayerConfigToLayerProps(layer);
+      const dataSource = await getData(layer.id, DataLayerDataType.GEO);
 
       map.addSource(layer.id, {
         type: 'geojson',
         data: dataSource,
       });
-      map.addLayer(config.layer);
     }
+
+    sortedLayers.forEach((layer) => {
+      const config = mapLayerConfigToLayerProps(layer);
+      map.addLayer(config.layer);
+    });
 
     const renderOptions = {
       width,
@@ -410,4 +223,44 @@ export async function exportMapAsImage(
   } finally {
     map.release();
   }
+}
+
+export async function exportMapAsData(
+  mapId: string,
+  userId: string
+): Promise<GeoJSONFeatureCollection> {
+  const mapData = await getMapByIdService(mapId, userId);
+
+  if (!mapData) {
+    throw new Error('map not found');
+  }
+
+  const sortedLayers = sortLayers(mapData?.layers);
+
+  const uniqueLayersMap = new Map(
+    sortedLayers.map((layer) => [layer.id, layer])
+  );
+
+  const uniqueLayers = [...uniqueLayersMap.values()];
+
+  const allFeatureCollections: GeoJSONFeatureCollection[] = [];
+
+  // eslint-disable-next-line no-restricted-syntax
+  for (const layer of uniqueLayers) {
+    // eslint-disable-next-line no-await-in-loop
+    const dataSource = await getData(layer.id, DataLayerDataType.GEO);
+
+    allFeatureCollections.push(dataSource as GeoJSONFeatureCollection);
+  }
+
+  const combinedFeatures = allFeatureCollections.flatMap(
+    (featureCollection) => featureCollection.features
+  );
+
+  const geojsonFeatureCollection: GeoJSONFeatureCollection = {
+    type: 'FeatureCollection',
+    features: combinedFeatures,
+  };
+
+  return geojsonFeatureCollection;
 }

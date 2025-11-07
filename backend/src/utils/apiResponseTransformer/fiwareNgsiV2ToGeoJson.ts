@@ -10,6 +10,7 @@ import {
   isValidGeoJSONGeometry,
   TRANSFORMATION_FAILED_ERROR,
   GeoJsonTransformationResult,
+  processEntityProperties,
 } from './commonGeoJsonUtils.js';
 
 interface FiwareAttribute {
@@ -36,6 +37,18 @@ export type FiwareNgsiV2Entity = {
 
 const INVALID_NGSIV2_RESPONSE_ERROR =
   'Invalid NGSI-v2 response format. Expected a single entity or an array of entities.';
+
+function extractFiwareV2PropertyValue(key: string, value: unknown): unknown {
+  if (
+    typeof value === 'object' &&
+    value !== null &&
+    'type' in value &&
+    'value' in value
+  ) {
+    return (value as FiwareAttribute).value;
+  }
+  return value;
+}
 
 export function fiwareNgsiV2ToGeoJson(
   ngsiV2Response: FiwareNgsiV2Entity | FiwareNgsiV2Entity[]
@@ -74,26 +87,11 @@ export function fiwareNgsiV2ToGeoJson(
         throw new Error(TRANSFORMATION_FAILED_ERROR);
       }
 
-      const properties = Object.entries(entity).reduce(
-        (propAcc: Record<string, unknown>, [key, value]) => {
-          if (key !== 'id' && key !== 'type' && key !== 'location') {
-            try {
-              if (
-                typeof value === 'object' &&
-                value !== null &&
-                'type' in value &&
-                'value' in value
-              ) {
-                return { ...propAcc, [key]: (value as FiwareAttribute).value };
-              }
-              return { ...propAcc, [key]: value };
-            } catch {
-              throw new Error(TRANSFORMATION_FAILED_ERROR);
-            }
-          }
-          return propAcc;
-        },
-        {}
+      const EXCLUDED_KEYS = new Set(['id', 'type', 'location']);
+      const properties = processEntityProperties(
+        entity,
+        EXCLUDED_KEYS,
+        extractFiwareV2PropertyValue
       );
 
       properties.id = entity.id;

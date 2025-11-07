@@ -30,9 +30,7 @@ import {
 import {
   fetchDataLayerData,
   getDataFromDB,
-  getAPIAuthInfo,
   getDataFromAPI,
-  getCsrfHandshake,
 } from '../../../src/services/dataLayerData.service';
 import * as dataLayerDataStreamService from '../../../src/services/dataLayerDataStream.service';
 import { sanitizeResponse } from '../../../src/utils/sanitizeResponse';
@@ -43,6 +41,8 @@ import {
   DataLayerType,
 } from '../../../src/types/dataLayer.types';
 import { FAKE_TOKEN } from '../../constants';
+import { getAPIAuthInfo } from '../../../src/utils/dataLayerData/getAPIAuthInfo';
+import { getUCSToken } from '../../../src/utils/dataLayerData/getUCSToken';
 
 const fakeToken = FAKE_TOKEN;
 
@@ -60,7 +60,7 @@ vi.mock('../../../src/services/dataLayerData.service', () => ({
   getDataFromDB: vi.fn(),
   getAPIAuthInfo: vi.fn(),
   getDataFromAPI: vi.fn(),
-  getCsrfHandshake: vi.fn(),
+  getUCSToken: vi.fn(),
 }));
 
 vi.mock('../../../src/services/dataLayerDataStream.service', () => ({
@@ -1316,12 +1316,11 @@ describe('getDataLayerData', () => {
 
     expect(fetchDataLayerData).toHaveBeenCalledWith(
       dataLayerId,
-      mockRequest.headers.cookie ?? '',
       {
         getDataFromDB,
         getAPIAuthInfo,
         getDataFromAPI,
-        getCsrfHandshake,
+        getUCSToken,
       },
       DataLayerDataType.GEO
     );
@@ -1378,12 +1377,11 @@ describe('getDataLayerData', () => {
 
     expect(fetchDataLayerData).toHaveBeenCalledWith(
       dataLayerId,
-      mockRequest.headers.cookie ?? '',
       {
         getDataFromDB,
         getAPIAuthInfo,
         getDataFromAPI,
-        getCsrfHandshake,
+        getUCSToken,
       },
       DataLayerDataType.BASE
     );
@@ -1414,12 +1412,11 @@ describe('getDataLayerData', () => {
 
     expect(fetchDataLayerData).toHaveBeenCalledWith(
       dataLayerId,
-      mockRequest.headers.cookie ?? '',
       {
         getDataFromDB,
         getAPIAuthInfo,
         getDataFromAPI,
-        getCsrfHandshake,
+        getUCSToken,
       },
       DataLayerDataType.GEO
     );
@@ -1457,12 +1454,11 @@ describe('getDataLayerData', () => {
 
     expect(fetchDataLayerData).toHaveBeenCalledWith(
       dataLayerId,
-      mockRequest.headers.cookie ?? '',
       {
         getDataFromDB,
         getAPIAuthInfo,
         getDataFromAPI,
-        getCsrfHandshake,
+        getUCSToken,
       },
       DataLayerDataType.GEO // Should default to GEO
     );
@@ -1497,12 +1493,11 @@ describe('getDataLayerData', () => {
 
     expect(fetchDataLayerData).toHaveBeenCalledWith(
       dataLayerId,
-      mockRequest.headers.cookie ?? '',
       {
         getDataFromDB,
         getAPIAuthInfo,
         getDataFromAPI,
-        getCsrfHandshake,
+        getUCSToken,
       },
       DataLayerDataType.GEO // Should default to GEO
     );
@@ -1537,7 +1532,7 @@ describe('getDataLayerData', () => {
 
     vi.mocked(
       dataLayerDataStreamService.streamDataLayerData
-    ).mockImplementation(async (id, cookie, streamer) => {
+    ).mockImplementation(async (id, streamer) => {
       streamer.write('event: data\ndata: {"key":"value"}\n\n');
       streamer.close();
     });
@@ -1550,16 +1545,16 @@ describe('getDataLayerData', () => {
       Connection: 'keep-alive',
       'Access-Control-Allow-Origin': FAKE_FRONTEND_URL,
       'Access-Control-Allow-Credentials': 'true',
+      'X-Accel-Buffering': 'no',
     });
     expect(dataLayerDataStreamService.streamDataLayerData).toHaveBeenCalledWith(
       dataLayerId,
-      mockRequest.headers.cookie,
       expect.any(Object),
       {
         getDataFromDB,
         getAPIAuthInfo,
         getDataFromAPI,
-        getCsrfHandshake,
+        getUCSToken,
       }
     );
     expect(mockReply.raw.write).toHaveBeenCalledWith(
@@ -1647,16 +1642,16 @@ describe('getDataLayerData', () => {
       Connection: 'keep-alive',
       'Access-Control-Allow-Origin': FAKE_FRONTEND_URL,
       'Access-Control-Allow-Credentials': 'true',
+      'X-Accel-Buffering': 'no',
     });
     expect(dataLayerDataStreamService.streamDataLayerData).toHaveBeenCalledWith(
       dataLayerId,
-      mockRequest.headers.cookie,
       expect.any(Object),
       {
         getDataFromDB,
         getAPIAuthInfo,
         getDataFromAPI,
-        getCsrfHandshake,
+        getUCSToken,
       }
     );
     expect(mockReply.raw.write).toHaveBeenCalledWith(
@@ -1695,7 +1690,7 @@ describe('getDataLayerData', () => {
 
     vi.mocked(
       dataLayerDataStreamService.streamDataLayerData
-    ).mockImplementation(async (id, cookie, streamer) => {
+    ).mockImplementation(async (id, streamer) => {
       streamer.onClientDisconnect(() => {
         // Simulate client disconnect
       });

@@ -57,8 +57,6 @@ import {
   toggleMapPlotVisibility,
 } from '../../../utils/mapPlotsUtils';
 import { handleReorderLayers } from '../../../utils/mapUtils';
-import MapsExport from '../MapsExport/MapsExport';
-import { MapsExportFormData } from '../MapsExport/MapsExportMapAsImage';
 import MapsFormLayer from './layers/MapsFormLayer';
 import MapsFormGeneral from './MapsFormGeneral';
 import MapsFormLayout from './MapsFormLayout/MapsFormLayout';
@@ -66,6 +64,15 @@ import MapsFormPlot from './MapsFormPlot';
 import MapsFormToolbar from './MapsFormToolbar';
 import type { MapsFormVisualizationProps } from './MapsFormVisualization';
 import MapsFormVisualization from './MapsFormVisualization';
+import MapsExport from '../MapsExport/MapsExport';
+import PVDialog, { ButtonConfig } from '../../../components/PVDialog/PVDialog';
+import { applyResolutionMultiplier, calculateBaseDimensions } from '../../../utils/mapExportUtils';
+import {
+  DATA_TYPE,
+  MapsExportFormData,
+  RATIO_TYPE,
+  RESOLUTION_TYPE,
+} from '../../../utils/mapsExportConst';
 
 interface MapsFormProps {
   readonly initialData?: Partial<MapsFormData>;
@@ -302,38 +309,51 @@ function MapsForm({
     try {
       const mapId = initialData?.id;
 
-      // eslint-disable-next-line operator-linebreak
-      const baseDimensions =
-        data.width && data.height
-          ? { width: data.width, height: data.height }
-          : calculateBaseDimensions(data.ratio, {
-              width: window.innerWidth,
-              height: window.innerHeight,
-            });
-      const finalDimensions = applyResolutionMultiplier(baseDimensions, data.resolution);
+      let url: string;
+      let fileName: string;
 
-      const exportParams = {
-        format: data.format.toLowerCase(),
-        width: finalDimensions.width,
-        height: finalDimensions.height,
-        legend: data.addLegend,
-      };
+      if (data.format === DATA_TYPE.GEOJSON) {
+        url = `/maps/${mapId}/data`;
+        fileName = `data.${data.format.toLowerCase()}`;
+      } else {
+        // eslint-disable-next-line operator-linebreak
+        const baseDimensions =
+          data.width && data.height
+            ? { width: data.width, height: data.height }
+            : calculateBaseDimensions(data.ratio ?? RATIO_TYPE.ORIGINAL, {
+                width: window.innerWidth,
+                height: window.innerHeight,
+              });
+        const finalDimensions = applyResolutionMultiplier(
+          baseDimensions,
+          data.resolution ?? RESOLUTION_TYPE.ONEX,
+        );
 
-      const encodedExportData = JSON.stringify(exportParams);
-      const url = `/maps/${mapId}/image?exportData=${encodedExportData}`;
+        const exportParams = {
+          format: data.format.toLowerCase(),
+          width: finalDimensions.width,
+          height: finalDimensions.height,
+          legend: data.addLegend,
+        };
+
+        const encodedExportData = JSON.stringify(exportParams);
+        url = `/maps/${mapId}/image?exportData=${encodedExportData}`;
+        fileName = `map-export.${exportParams.format}`;
+      }
       const responseData = await apiService.request<Blob>(url, 'GET', {
         responseFormat: 'blob',
       });
 
-      if (responseData.type.includes('application/json')) {
-        const errorText = await responseData.text();
-        const errorObj = JSON.parse(errorText);
-        throw new CustomError(errorObj.message || 'Server error', 'SERVER_ERROR');
-      }
-
-      if (!responseData.type.startsWith('image/')) {
+      if (data.format === DATA_TYPE.GEOJSON) {
+        if (!responseData.type.includes('application/json')) {
+          throw new CustomError(
+            `Expected application/json but received: ${responseData.type}`,
+            'INVALID_FILE_TYPE',
+          );
+        }
+      } else if (!responseData.type.startsWith('image/')) {
         throw new CustomError(
-          `Invalid file type received from server: ${responseData.type}`,
+          `Expected an image but received: ${responseData.type}`,
           'INVALID_FILE_TYPE',
         );
       }
@@ -341,7 +361,7 @@ function MapsForm({
       const downloadUrl = globalThis.URL.createObjectURL(responseData);
       const link = document.createElement('a');
       link.href = downloadUrl;
-      link.setAttribute('download', `map-export.${exportParams.format}`);
+      link.setAttribute('download', fileName);
       const container = document.createDocumentFragment();
       container.appendChild(link);
       link.click();

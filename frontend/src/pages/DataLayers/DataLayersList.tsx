@@ -35,7 +35,7 @@ function DataLayersList({ data, actions, checkboxSelection }: DataLayersListProp
       const defaultActions = createDefaultPVActions(t, editAction, removeAction);
 
       const plotsAction: PVActionsMenuItem<DataLayerModel> = {
-        label: t('common.plots', 'Plots'),
+        label: t('maps.plots', 'Plots'),
         icon: ScatterPlotOutlinedIcon,
         onClick: (dataLayerRecord) => {
           actions?.onPlots?.(dataLayerRecord);
@@ -58,7 +58,8 @@ function DataLayersList({ data, actions, checkboxSelection }: DataLayersListProp
     {
       field: 'type',
       headerName: t('domains.dataLayers.fields.type'),
-      flex: 1,
+      flex: 0.7,
+      minWidth: 150,
       sortable: true,
       disableColumnMenu: true,
       renderCell: (params) => t(`domains.dataLayers.dataLayerTypes.${params?.value}`),
@@ -66,7 +67,7 @@ function DataLayersList({ data, actions, checkboxSelection }: DataLayersListProp
     {
       field: 'dataSource',
       headerName: t('domains.dataLayers.fields.dataSource'),
-      flex: 1,
+      flex: 1.2,
       sortable: true,
       disableColumnMenu: true,
       renderCell: (params) => params?.row?.dataSource?.name,

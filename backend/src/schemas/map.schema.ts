@@ -66,6 +66,26 @@ export const plotSchema = {
   },
 };
 
+const geoJsonFeatureCollectionSchema = {
+  type: 'object',
+  properties: {
+    type: { type: 'string', const: 'FeatureCollection' },
+    features: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: {
+          type: { type: 'string', const: 'Feature' },
+          geometry: true,
+          properties: true,
+        },
+        required: ['type', 'geometry', 'properties'],
+      },
+    },
+  },
+  required: ['type', 'features'],
+};
+
 export const mapItemSchema = {
   type: 'object',
   properties: {
@@ -162,6 +182,14 @@ export const createMapSchema: FastifySchema = {
       plots: {
         type: 'array',
         items: plotSchema,
+      },
+      municipalities: {
+        type: 'array',
+        items: {
+          type: 'string',
+          format: 'uuid',
+        },
+        description: 'List of municipalities IDs',
       },
     },
   },
@@ -360,6 +388,30 @@ export const exportMapImageSchema: FastifySchema = {
         },
       },
     },
+    400: errorResponseSchema,
+    403: errorResponseSchema,
+    404: errorResponseSchema,
+    500: errorResponseSchema,
+  },
+};
+
+export const exportMapDataSchema: FastifySchema = {
+  tags: ['Maps'],
+  summary: 'Export a map as a data',
+  description: 'Returns a downloadable data file (GeoJSON).',
+  params: {
+    type: 'object',
+    required: ['mapId'],
+    properties: {
+      mapId: {
+        type: 'string',
+        format: 'uuid',
+        description: 'ID of the map to export.',
+      },
+    },
+  },
+  response: {
+    200: geoJsonFeatureCollectionSchema,
     400: errorResponseSchema,
     403: errorResponseSchema,
     404: errorResponseSchema,

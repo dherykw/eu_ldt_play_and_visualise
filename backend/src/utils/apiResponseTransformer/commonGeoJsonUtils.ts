@@ -69,3 +69,47 @@ export function isValidGeoJSONGeometry(obj: unknown): obj is Geometry {
 
   return false;
 }
+
+export function flattenObject(obj: any, prefix = ''): { [key: string]: any } {
+  return Object.keys(obj).reduce((acc: { [key: string]: any }, k: string) => {
+    const pre = prefix.length ? `${prefix}.` : '';
+    if (
+      typeof obj[k] === 'object' &&
+      obj[k] !== null &&
+      !Array.isArray(obj[k])
+    ) {
+      Object.assign(acc, flattenObject(obj[k], pre + k));
+    } else {
+      acc[pre + k] = obj[k];
+    }
+    return acc;
+  }, {});
+}
+
+export function processEntityProperties<T extends Record<string, unknown>>(
+  entity: T,
+  excludedKeys: Set<string>,
+  valueExtractor: (key: string, value: unknown) => unknown
+): Record<string, unknown> {
+  return Object.entries(entity).reduce(
+    (propAcc: Record<string, unknown>, [key, value]) => {
+      if (!excludedKeys.has(key)) {
+        const extractedValue = valueExtractor(key, value);
+        if (
+          typeof extractedValue === 'object' &&
+          extractedValue !== null &&
+          !Array.isArray(extractedValue)
+        ) {
+          const flattened = flattenObject(extractedValue, key);
+          return {
+            ...propAcc,
+            ...flattened,
+          };
+        }
+        return { ...propAcc, [key]: extractedValue };
+      }
+      return propAcc;
+    },
+    {}
+  );
+}

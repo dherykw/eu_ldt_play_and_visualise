@@ -10,6 +10,7 @@ import {
   isValidGeoJSONGeometry,
   TRANSFORMATION_FAILED_ERROR,
   GeoJsonTransformationResult,
+  processEntityProperties,
 } from './commonGeoJsonUtils.js';
 
 interface NgsiLdAttribute {
@@ -132,19 +133,11 @@ export function ngsiLdToGeoJson(
         'geo:hasGeometry',
       ]);
 
-      const properties = Object.entries(entity).reduce(
-        (propAcc: Record<string, unknown>, [key, value]) => {
-          if (!EXCLUDED_KEYS.has(key)) {
-            const extractedValue = extractNgsiLdPropertyValue(
-              key,
-              value,
-              TRANSFORMATION_FAILED_ERROR
-            );
-            return { ...propAcc, [key]: extractedValue };
-          }
-          return propAcc;
-        },
-        {}
+      const properties = processEntityProperties(
+        entity,
+        EXCLUDED_KEYS,
+        (key, value) =>
+          extractNgsiLdPropertyValue(key, value, TRANSFORMATION_FAILED_ERROR)
       );
 
       properties.id = entity.id;

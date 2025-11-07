@@ -5,9 +5,9 @@
  *   Diego Urseira
  */
 import sharp from 'sharp';
-import { compressDataUrl } from './mapImageReduce';
-import { renderMap } from './mapRender';
-import { MapResponse } from './maps.mapper';
+import { compressDataUrl } from './mapImageReduce.js';
+import { renderMap } from './mapRender.js';
+import { MapResponse } from './maps.mapper.js';
 
 export async function generateMapImage(mapData: MapResponse) {
   const width = 1920;

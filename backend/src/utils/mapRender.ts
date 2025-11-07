@@ -8,17 +8,17 @@ import mbgl, {
   RequestResponse,
   ResourceKind,
 } from '@maplibre/maplibre-gl-native';
-import { getMapByIdService } from '@services/map.service';
+import { getMapByIdService } from '@services/map.service.js';
 import { IncomingMessage } from 'node:http';
 import https from 'node:https';
-import { DataLayerDataType } from '../types/dataLayer.types';
+import { DataLayerDataType } from '../types/dataLayer.types.js';
 import {
-  getData,
-  combineBoundaries,
   calculateZoomFromBounds,
-} from './mapExport';
-import { sortLayers, mapLayerConfigToLayerProps } from './mapsLayers';
-import { MapResponse } from './maps.mapper';
+  combineBoundaries,
+  getData,
+} from './mapExport.js';
+import { MapResponse } from './maps.mapper.js';
+import { mapLayerConfigToLayerProps, sortLayers } from './mapsLayers.js';
 
 type RequestCallback = (error?: Error, response?: RequestResponse) => void;
 

@@ -5,12 +5,12 @@
  *   Diego Urseira
  */
 // eslint-disable-next-line prettier/prettier
-import { fetchDataLayerData, getDataFromDB, getDataFromAPI } from '@services/dataLayerData.service';
-import { DataLayerDataType } from '../types/dataLayer.types';
-import { MapLayersPlots } from '../types/map.types';
-import { getAPIAuthInfo } from './dataLayerData/getAPIAuthInfo';
-import { getUCSToken } from './dataLayerData/getUCSToken';
-import { Municipality } from './maps.mapper';
+import { fetchDataLayerData, getDataFromAPI, getDataFromDB } from '@services/dataLayerData.service.js';
+import { DataLayerDataType } from '../types/dataLayer.types.js';
+import { MapLayersPlots } from '../types/map.types.js';
+import { getAPIAuthInfo } from './dataLayerData/getAPIAuthInfo.js';
+import { getUCSToken } from './dataLayerData/getUCSToken.js';
+import { Municipality } from './maps.mapper.js';
 
 export interface Boundary {
   minLatitude: number;

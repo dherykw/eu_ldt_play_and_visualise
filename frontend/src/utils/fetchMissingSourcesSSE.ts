@@ -28,29 +28,65 @@ function createRejectedResponse(sourceId: string, error: CustomError): RejectedR
   return rejectedResponse;
 }
 
-export default async function fetchMissingSourcesSSE(
-  apiService: IApiService,
-  layerIdsToFetch: string[],
-  existingSourceIds: Set<string>,
-): Promise<{ fetchedSources: MapSource[]; errors: MapError[] }> {
-  const sourcesToFetch = layerIdsToFetch.filter((layerId) => !existingSourceIds.has(layerId));
+function createSsePromise(sourceId: string, apiService: IApiService): Promise<FulfilledResult> {
+  const resourceName = `dataLayers/${sourceId}/updateLayer?type=geo`;
 
-  const fetchPromises = sourcesToFetch.map((sourceId) => {
-    const resourceName = `dataLayers/${sourceId}/updateLayer?type=geo`;
+  return new Promise<FulfilledResult>((resolve) => {
+    let eventSource: EventSource;
+    let heartbeatTimer: NodeJS.Timeout;
+    let promiseResolved = false;
 
-    return new Promise<FulfilledResult>((resolve) => {
-      let eventSource: EventSource;
+    let retryCount = 0;
+    const maxRetries = 5;
+    const baseRetryDelay = 2000;
+
+    const resolveOnce = (value: FulfilledResult) => {
+      if (!promiseResolved) {
+        promiseResolved = true;
+        clearTimeout(heartbeatTimer);
+        resolve(value);
+      }
+    };
+
+    const cleanupAndResolve = (value: FulfilledResult) => {
+      if (!promiseResolved) {
+        if (eventSource && eventSource.readyState !== EventSource.CLOSED) {
+          eventSource.close();
+        }
+        resolveOnce(value);
+      }
+    };
+
+    const connect = () => {
+      const HEARTBEAT_TIMEOUT = 40000;
+
+      const onTimeout = () => {
+        const customError = new CustomError(
+          'SSE connection timed out (no heartbeat received)',
+          'CONNECTION_ERROR',
+        );
+        cleanupAndResolve(createRejectedResponse(sourceId, customError));
+      };
+
+      const resetHeartbeatTimer = () => {
+        clearTimeout(heartbeatTimer);
+        heartbeatTimer = setTimeout(onTimeout, HEARTBEAT_TIMEOUT);
+      };
 
       const handleMessage = (event: MessageEvent) => {
+        retryCount = 0;
+        resetHeartbeatTimer();
         try {
           const responseData = JSON.parse(event.data);
+          if (responseData.message === 'ping') {
+            return;
+          }
           if (responseData.errors && responseData.errors.length > 0) {
             const apiErrors = handleApiResponseErrors(sourceId, responseData.errors);
-            const apiErrorResponse: ApiErrorResponse = { status: 'api_error', errors: apiErrors };
-            resolve(apiErrorResponse);
+            resolveOnce({ status: 'api_error', errors: apiErrors });
           } else {
             const mapSource: MapSource = { id: sourceId, type: 'geojson', data: responseData.data };
-            resolve(mapSource);
+            resolveOnce(mapSource);
           }
         } catch (error: unknown) {
           const message = error instanceof Error ? error.message : String(error);
@@ -58,42 +94,42 @@ export default async function fetchMissingSourcesSSE(
             `Failed to parse SSE data: ${message}`,
             'PARSE_ERROR',
           );
-          resolve(createRejectedResponse(sourceId, customError));
+          cleanupAndResolve(createRejectedResponse(sourceId, customError));
         }
       };
 
-      const handleError = (event: Event) => {
-        try {
-          if ('data' in event && typeof (event as MessageEvent).data === 'string') {
-            const responseData = JSON.parse((event as MessageEvent).data);
-            if (responseData.errors && responseData.errors.length > 0) {
-              const apiErrors = handleApiResponseErrors(sourceId, responseData.errors);
-              const apiErrorResponse: ApiErrorResponse = { status: 'api_error', errors: apiErrors };
-              resolve(apiErrorResponse);
-              return;
-            }
-          }
-        } catch (error: unknown) {
-          const message = error instanceof Error ? error.message : String(error);
+      const handleError = () => {
+        eventSource.close();
+        retryCount += 1;
+        if (retryCount > maxRetries) {
           const customError = new CustomError(
-            `Failed to parse SSE error event data: ${message}`,
-            'PARSE_ERROR',
+            'SSE connection failed after multiple retries',
+            'CONNECTION_ERROR',
           );
-          resolve(createRejectedResponse(sourceId, customError));
-          eventSource.close();
+          cleanupAndResolve(createRejectedResponse(sourceId, customError));
           return;
         }
-        const customError = new CustomError('SSE connection error occurred', 'CONNECTION_ERROR');
-        resolve(createRejectedResponse(sourceId, customError));
-        eventSource.close();
+        const delay = Math.min(30000, baseRetryDelay * 2 ** retryCount);
+        setTimeout(connect, delay);
       };
 
       eventSource = apiService.subscribeToSse(resourceName, handleMessage, handleError);
-    });
+      resetHeartbeatTimer();
+    };
+
+    connect();
   });
+}
+
+export default async function fetchMissingSourcesSSE(
+  apiService: IApiService,
+  layerIdsToFetch: string[],
+  existingSourceIds: Set<string>,
+): Promise<{ fetchedSources: MapSource[]; errors: MapError[] }> {
+  const sourcesToFetch = layerIdsToFetch.filter((layerId) => !existingSourceIds.has(layerId));
+  const fetchPromises = sourcesToFetch.map((sourceId) => createSsePromise(sourceId, apiService));
 
   const results = await Promise.allSettled(fetchPromises);
-
   const fetchedSources: MapSource[] = [];
   const errors: MapError[] = [];
 
@@ -114,8 +150,7 @@ export default async function fetchMissingSourcesSSE(
         fetchedSources.push(value);
       }
     } else {
-      const { reason } = result;
-      errors.push(reason);
+      errors.push(result.reason);
     }
   });
 

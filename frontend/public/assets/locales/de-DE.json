@@ -340,9 +340,12 @@
       "delete_error": "Fehler beim Löschen des Diagramms",
       "delete_title": "Diagramm löschen",
       "delete_body": "Sind Sie sicher, dass Sie dieses Diagramm löschen möchten?",
+      "loading": "Lade Diagramme...",
       "errors": {
         "nameExists": "Der Diagrammname existiert bereits",
-        "invalidJsonConfiguration": "Die Konfiguration muss ein gültiges JSON-Objekt sein"
+        "invalidJsonConfiguration": "Die Konfiguration muss ein gültiges JSON-Objekt sein",
+        "errorLoading": "Fehler beim Laden der Diagramme: {{message}}",
+        "noVisiblePlots": "Keine sichtbaren Diagramme verfügbar"
       },
       "sections": {
         "plotInformation": "Grundlegende Informationen",

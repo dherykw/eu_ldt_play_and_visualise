@@ -6,14 +6,16 @@
  *   Luis Aviles
  *   Fernando Navarro Páez
  */
-import { Box } from '@mui/material';
-import React from 'react';
+import AnalyticsOutlinedIcon from '@mui/icons-material/AnalyticsOutlined';
+import { Box, IconButton, Tooltip } from '@mui/material';
+import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import ArrowBackIcon from '../../../../assets/icons/ArrowLeftIcon';
 import DetailsPanel from '../../../../components/DetailsPanel/DetailsPanel';
 import { MapError } from '../../../../components/Maps/maps.interfaces';
 import PVButton from '../../../../components/PVButton/PVButton';
 import { MAP_MODES } from '../../../../config/config.const';
+import { MapPlot } from '../../../Plots/utils/shared';
 import type { MapsFormVisualizationProps } from '../MapsFormVisualization';
 import './MapsFormLayout.scss';
 
@@ -29,6 +31,7 @@ interface MapsFormLayoutProps {
   readonly onCloseDetailsPanel: () => void;
   readonly onFeatureClick?: (properties: GeoJSON.GeoJsonProperties | null) => void;
   readonly currentMapMode: string;
+  readonly plots: MapPlot[];
 }
 
 function MapsFormLayout({
@@ -43,9 +46,20 @@ function MapsFormLayout({
   onCloseDetailsPanel,
   onFeatureClick,
   currentMapMode,
+  plots,
 }: MapsFormLayoutProps): React.ReactElement {
   const { t } = useTranslation();
   const TRANSLATION_PREFIX = 'domains.maps';
+  const [isCustomPanelOpen, setIsCustomPanelOpen] = useState(false);
+
+  const handleCustomButtonClick = () => {
+    setIsCustomPanelOpen(!isCustomPanelOpen);
+  };
+
+  const handleClosePanel = () => {
+    setIsCustomPanelOpen(false);
+    onCloseDetailsPanel();
+  };
 
   return (
     <Box
@@ -143,13 +157,11 @@ function MapsFormLayout({
               height: '100%',
             }}
           >
-            <Box sx={{ height: '100%' }}>
+            <Box sx={{ height: '100%', position: 'relative' }}>
               <VisualizationComponent
                 id={visualizationProps.id}
                 mapStyle={visualizationProps.mapStyle}
                 mapRef={visualizationProps.mapRef}
-                shouldCapture={visualizationProps.shouldCapture}
-                onMapCaptured={visualizationProps.onMapCaptured}
                 layers={visualizationProps.layers}
                 onMapControllerErrors={onVisualizationErrors}
                 onFeatureClick={onFeatureClick}
@@ -159,12 +171,42 @@ function MapsFormLayout({
                 combineBoundary={visualizationProps.combineBoundary}
                 on3DStatusChange={visualizationProps.on3DStatusChange}
               />
+              {plots.length > 0 && (
+                <Box
+                  sx={{
+                    position: 'absolute',
+                    top: currentMapMode === MAP_MODES.COMPARE ? '140px' : '110px',
+                    right: currentMapMode === MAP_MODES.COMPARE ? '27px' : '10px',
+                    zIndex: 1000,
+                    pointerEvents: 'auto',
+                  }}
+                >
+                  <Tooltip title={t('maps.plots')} arrow>
+                    <IconButton
+                      aria-label="show plots"
+                      onClick={handleCustomButtonClick}
+                      sx={{
+                        bgcolor: 'white',
+                        borderRadius: '4px',
+                        padding: '4.5px',
+                        '&:hover': { backgroundColor: '#e9e8e8ff' },
+                      }}
+                    >
+                      <AnalyticsOutlinedIcon fontSize="small" sx={{ color: 'black' }} />
+                    </IconButton>
+                  </Tooltip>
+                </Box>
+              )}
             </Box>
           </Box>
 
-          {properties !== undefined && (
+          {(properties !== undefined || isCustomPanelOpen) && (
             <Box>
-              <DetailsPanel properties={properties} onClose={onCloseDetailsPanel} />
+              <DetailsPanel
+                properties={properties ?? {}}
+                plots={plots}
+                onClose={handleClosePanel}
+              />
             </Box>
           )}
         </Box>

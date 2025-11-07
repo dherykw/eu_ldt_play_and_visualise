@@ -9,7 +9,7 @@
 import { DragEndEvent } from '@dnd-kit/core';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { MapError } from '../../../../../src/components/Maps/maps.interfaces';
-import { LayerType, PlotType } from '../../../../../src/models/maps.model';
+import { LayerType } from '../../../../../src/models/maps.model';
 import MapsFormListItem, {
   onDragEndHandler,
 } from '../../../../../src/pages/Maps/MapsForms/MapsFormListItem';
@@ -235,9 +235,8 @@ describe('MapsFormListItem', () => {
         configuration: {
           key: 'plot1',
           name: 'plot1',
-          type: 'bar' as PlotType,
-          color: '#FF0000',
           visibility: true,
+          dataLayerId: 'layer1',
         },
       },
       {
@@ -246,9 +245,8 @@ describe('MapsFormListItem', () => {
         configuration: {
           key: 'plot2',
           name: 'plot2',
-          type: 'bar' as PlotType,
-          color: '#00FF00',
           visibility: false,
+          dataLayerId: 'layer1',
         },
       },
     ];

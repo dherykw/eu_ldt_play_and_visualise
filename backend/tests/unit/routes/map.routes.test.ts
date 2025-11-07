@@ -42,7 +42,6 @@ describe('mapRoutes', () => {
         id: '123e4567-e89b-12d3-a456-426614174000',
         name: req.body.name,
         scope: req.body.scope,
-        map_image: req.body.map_image,
         description: req.body.description,
         layers: req.body.layers,
         plots: req.body.plots,
@@ -84,7 +83,6 @@ describe('mapRoutes', () => {
       return reply.send({
         id: req.params.mapId,
         name: req.body.name || 'Mock Map',
-        map_image: req.body.map_image || 'imagen',
         description: req.body.description || 'Prueba',
         scope: req.body.scope || 'PUBLIC',
         layers: req.body.layers || [],
@@ -176,7 +174,6 @@ describe('mapRoutes', () => {
     expect(response.json()).toEqual({
       id: '123e4567-e89b-12d3-a456-426614174000',
       name: 'Test Map',
-      map_image: 'imagen',
       description: 'Prueba',
       scope: 'PUBLIC',
       layers: [],

@@ -4,6 +4,12 @@
  * Authors:
  *   Diego Urseira
  */
+// eslint-disable-next-line prettier/prettier
+import { fetchDataLayerData, getDataFromDB, getDataFromAPI } from '@services/dataLayerData.service';
+import { DataLayerDataType } from '../types/dataLayer.types';
+import { MapLayersPlots } from '../types/map.types';
+import { getAPIAuthInfo } from './dataLayerData/getAPIAuthInfo';
+import { getUCSToken } from './dataLayerData/getUCSToken';
 import { Municipality } from './maps.mapper';
 
 export interface Boundary {
@@ -83,6 +89,29 @@ export function calculateZoomFromBounds(
   const zoomY = Math.log2(effectiveHeight / worldHeight);
 
   return Math.min(zoomX, zoomY);
+}
+
+export function getLayers(layers: MapLayersPlots[]) {
+  return layers
+    .filter((layer) => layer.configuration.visibility === 'true')
+    .map((layer) => ({
+      label: layer.configuration.name,
+      color: layer.configuration.color,
+    }));
+}
+
+export async function getData(dataId: string, type: DataLayerDataType) {
+  const { data } = await fetchDataLayerData(
+    dataId,
+    {
+      getDataFromDB,
+      getAPIAuthInfo,
+      getDataFromAPI,
+      getUCSToken,
+    },
+    type
+  );
+  return data;
 }
 
 export function createSvgWrapper(

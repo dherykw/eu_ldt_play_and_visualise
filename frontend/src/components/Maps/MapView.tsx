@@ -17,7 +17,6 @@ import Map, {
   Source,
   StyleSpecification,
 } from 'react-map-gl/maplibre';
-import useMapCapture from '../../hooks/useMapCapture';
 import { getMapLibreErrorDetails } from '../../utils/mapLibreErrorsManager';
 import { computeTopToBottomOrder } from '../../utils/mapUtils';
 import {
@@ -40,9 +39,6 @@ export interface MapViewProps {
   readonly style: CSSProperties;
   readonly maxPitch: number;
   readonly mapRef: React.RefObject<MapRef | null>;
-  readonly shouldCapture: boolean;
-  readonly maxBytesForImage?: number;
-  readonly onMapCaptured: (imageData: string | null, error?: string) => void;
   readonly onMapError: (error: MapLibreErrorMessage) => void;
   readonly isLoadingMapData: boolean;
   readonly onFeatureClick?: (properties: GeoJSON.GeoJsonProperties | null) => void;
@@ -83,9 +79,6 @@ function MapView({
   style,
   maxPitch,
   mapRef,
-  shouldCapture,
-  maxBytesForImage,
-  onMapCaptured,
   onMapError,
   isLoadingMapData,
   onFeatureClick,
@@ -96,22 +89,7 @@ function MapView({
   const [zoom, setZoom] = useState(initialViewState.zoom);
   const [mapLoaded, setMapLoaded] = useState(false);
 
-  const { imageUrl, captureMap, error: captureError } = useMapCapture();
-
   const currentMapRef = mapRef || internalMapRef;
-
-  useEffect(() => {
-    if (shouldCapture) {
-      const fallback = 2 * 1024 * 1024;
-      captureMap(mapContainerRef.current, maxBytesForImage ?? fallback);
-    }
-  }, [shouldCapture, maxBytesForImage, captureMap]);
-
-  useEffect(() => {
-    if (imageUrl ?? captureError) {
-      onMapCaptured(imageUrl, captureError ? captureError.message : undefined);
-    }
-  }, [imageUrl, captureError, onMapCaptured]);
 
   const orderedLayers = useMemo(() => {
     const simplified: LayerWithBefore[] = (layers as Partial<LayerWithOrdering>[])
@@ -247,7 +225,6 @@ function MapView({
 
 MapView.defaultProps = {
   onFeatureClick: undefined,
-  maxBytesForImage: undefined,
 };
 
 export default MapView;

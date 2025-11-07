@@ -41,8 +41,6 @@ const renderComponent = (props?: Partial<React.ComponentProps<typeof MapsFormVis
     id: 'test-map-id',
     mapStyle: 'https://example.com/styles/streets-v11',
     mapRef: React.createRef<MapRef | null>(),
-    shouldCapture: false,
-    onMapCaptured: jest.fn(),
     layers: [],
     onMapControllerErrors: jest.fn(),
     onMapStyleData: jest.fn(),
@@ -58,8 +56,6 @@ const renderComponent = (props?: Partial<React.ComponentProps<typeof MapsFormVis
         id={mergedProps.id}
         mapStyle={mergedProps.mapStyle}
         mapRef={mergedProps.mapRef}
-        shouldCapture={mergedProps.shouldCapture}
-        onMapCaptured={mergedProps.onMapCaptured}
         layers={mergedProps.layers}
         onMapControllerErrors={mergedProps.onMapControllerErrors}
         onMapStyleData={mergedProps.onMapStyleData}
@@ -112,8 +108,6 @@ describe('MapsFormVisualization', () => {
         layers: testProps.layers,
         MapViewComponent: MapView,
         mapRef: testProps.mapRef,
-        shouldCapture: testProps.shouldCapture,
-        onMapCaptured: testProps.onMapCaptured,
         onErrors: expect.any(Function),
         onMapStyleData: expect.any(Function),
         on3DStatusChange: expect.any(Function),
@@ -138,8 +132,6 @@ describe('MapsFormVisualization', () => {
         layers: [],
         MapViewComponent: MapView,
         mapRef: expect.any(Object),
-        shouldCapture: false,
-        onMapCaptured: expect.any(Function),
         onMapStyleData: expect.any(Function),
         onErrors: expect.any(Function),
         on3DStatusChange: expect.any(Function),
@@ -162,8 +154,6 @@ describe('MapsFormVisualization', () => {
         MapViewComponent: MapView,
         apiService: mockApiService,
         mapRef: expect.any(Object),
-        shouldCapture: false,
-        onMapCaptured: expect.any(Function),
         on3DStatusChange: expect.any(Function),
         combineBoundary: { minLongitude: 0, minLatitude: 0, maxLongitude: 1, maxLatitude: 1 },
         currentMapMode: MAP_MODES.TWO_D_VIEW,

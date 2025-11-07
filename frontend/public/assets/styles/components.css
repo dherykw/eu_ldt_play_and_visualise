@@ -41,7 +41,7 @@
 .accordion-style.MuiAccordion-root {
   background-color: #f6f8fa;
   margin-bottom: 2px;
-  border-radius: 8px;
+  border-radius: 8px !important;
   overflow: hidden;
   box-shadow: none;
 }

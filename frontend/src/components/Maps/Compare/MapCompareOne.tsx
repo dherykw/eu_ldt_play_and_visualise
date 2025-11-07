@@ -102,8 +102,6 @@ function MapCompareOne({
         style={{ ...style, height: 'calc(100% - 15px)' }}
         maxPitch={mapViewMode === MAP_MODES.THREE_D_VIEW ? 85 : 0}
         mapRef={mapRef}
-        shouldCapture={false}
-        onMapCaptured={() => {}}
         onMapError={onMapError}
         isLoadingMapData={isLoadingMapData}
         onFeatureClick={onFeatureClick}

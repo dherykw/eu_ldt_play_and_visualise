@@ -12,11 +12,6 @@ import { MapScope } from '../types/map.types.js';
 
 const { DataTypes } = SequelizePkg;
 
-interface Configuration {
-  key: string;
-  [key: string]: string;
-}
-
 interface ReportAttributes {
   id: string;
   name: string;
@@ -24,8 +19,8 @@ interface ReportAttributes {
   map_id: string;
   owner_id: string;
   scope: MapScope;
-  layers: Array<{ id: string; configuration: Configuration }>;
-  plots: Array<{ id: string; configuration: Configuration }>;
+  layers: string[];
+  plots: string[];
   frecuency: string;
   createdAt?: Date;
   updatedAt?: Date;

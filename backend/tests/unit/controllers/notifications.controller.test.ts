@@ -73,7 +73,7 @@ describe('Notifications Controller', () => {
       });
     });
 
-    it('should return HTTP 500 and error message on failed notification creation', async () => {
+    it('should return HTTP 400 and error message on failed notification creation', async () => {
       const errorMessage = 'Error saving notification';
       mockNotificationsServiceCreateNotification.mockRejectedValue(
         new Error(errorMessage)
@@ -93,7 +93,10 @@ describe('Notifications Controller', () => {
       expect(mockCode).toHaveBeenCalledWith(
         HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
       );
-      expect(mockSend).toHaveBeenCalledWith({ message: errorMessage });
+      expect(mockSend).toHaveBeenCalledWith({
+        error: 'Bad Request',
+        message: errorMessage,
+      });
     });
   });
 });

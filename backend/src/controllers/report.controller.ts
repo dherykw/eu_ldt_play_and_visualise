@@ -14,6 +14,7 @@ import {
 } from '../types/report.types.js';
 import { toReportResponse } from '../utils/report.mapper.js';
 import { FilterRoute } from '../types/filter.type.js';
+import { authProvider } from '../providers/provider-resolver.js';
 
 export const createReport = async (
   req: FastifyRequest<{
@@ -39,7 +40,15 @@ export const createReport = async (
       });
     }
 
-    const createdReport = await createReportService(mapId, req.body);
+    const { userInfo } = await authProvider.getUserInfo(
+      req.cookies.access_token
+    );
+
+    const createdReport = await createReportService(
+      mapId,
+      req.body,
+      userInfo.sub
+    );
 
     const response: CreateReportSuccessResponse = toReportResponse(
       createdReport
@@ -52,12 +61,22 @@ export const createReport = async (
     const errorMessage =
       error instanceof Error ? error.message : 'Unknown error';
 
+    if (errorMessage.includes('Failed to fetch user info')) {
+      return res.status(HTTP_CONSTANTS.HTTP_STATUS_UNAUTHORIZED).send({
+        error: 'Error creating report',
+        details: 'Authentication failed - please login again',
+      });
+    }
+
     if (
       errorMessage.includes('Map ID is required') ||
       errorMessage.includes('Body and MapId are required') ||
+      errorMessage.includes('Owner ID is required') ||
       errorMessage.includes('Missing required fields') ||
       errorMessage.includes('not found') ||
-      errorMessage.includes('already exists')
+      errorMessage.includes('already exists') ||
+      errorMessage.includes('Invalid layer keys') ||
+      errorMessage.includes('Invalid plot IDs')
     ) {
       return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
         error: 'Error creating report',

@@ -19,6 +19,7 @@ import { FormComponentRenderProps } from '../../../components/Forms/FormManager'
 import PVConfirmDelete from '../../../components/Forms/PVConfirmDelete';
 import { getIdFromObjectOrString } from '../../../components/Forms/utils/formUtils';
 import { LayerConfig, MapError, MapStyleInfo } from '../../../components/Maps/maps.interfaces';
+import PVDialog, { ButtonConfig } from '../../../components/PVDialog/PVDialog';
 import { MAP_MODES } from '../../../config/config.const';
 import { APP_ROUTES } from '../../../config/routes.const';
 import { ApiServiceContext } from '../../../context/ApiServiceContext';
@@ -30,11 +31,14 @@ import {
   MapPlot,
   MapsFormData,
   MapsModel,
+  PlotFormData,
 } from '../../../models/maps.model';
 import { GeographicalBoundary, MunicipalitiesModel } from '../../../models/municipalities.model';
+import { PlotsModel } from '../../../models/plots.model';
 import { CustomError, IApiService } from '../../../services/api/IApiService';
 import { sortByBeforeKey, withBeforeKeysFromOrder } from '../../../utils/layerOrder';
 import { combineBoundaries } from '../../../utils/mapBoundaries';
+import { applyResolutionMultiplier, calculateBaseDimensions } from '../../../utils/mapExportUtils';
 import {
   deleteMapLayer,
   editMapLayer,
@@ -45,7 +49,21 @@ import {
   validateLayerKey,
   validateLayerName,
 } from '../../../utils/mapLayerUtils';
+import {
+  deleteMapPlot,
+  editMapPlot,
+  handleActualPlotSubmit,
+  prepareMapPlotForDeletion,
+  toggleMapPlotVisibility,
+} from '../../../utils/mapPlotsUtils';
+import {
+  DATA_TYPE,
+  MapsExportFormData,
+  RATIO_TYPE,
+  RESOLUTION_TYPE,
+} from '../../../utils/mapsExportConst';
 import { handleReorderLayers } from '../../../utils/mapUtils';
+import MapsExport from '../MapsExport/MapsExport';
 import MapsFormLayer from './layers/MapsFormLayer';
 import MapsFormGeneral from './MapsFormGeneral';
 import MapsFormLayout from './MapsFormLayout/MapsFormLayout';
@@ -53,15 +71,6 @@ import MapsFormPlot from './MapsFormPlot';
 import MapsFormToolbar from './MapsFormToolbar';
 import type { MapsFormVisualizationProps } from './MapsFormVisualization';
 import MapsFormVisualization from './MapsFormVisualization';
-import MapsExport from '../MapsExport/MapsExport';
-import PVDialog, { ButtonConfig } from '../../../components/PVDialog/PVDialog';
-import { applyResolutionMultiplier, calculateBaseDimensions } from '../../../utils/mapExportUtils';
-import {
-  DATA_TYPE,
-  MapsExportFormData,
-  RATIO_TYPE,
-  RESOLUTION_TYPE,
-} from '../../../utils/mapsExportConst';
 
 interface MapsFormProps {
   readonly initialData?: Partial<MapsFormData>;
@@ -163,9 +172,27 @@ function MapsForm({
     },
   });
 
+  const {
+    control: plotControl,
+    handleSubmit: handlePlotSubmit,
+    reset: resetPlotForm,
+  } = useForm<PlotFormData>({
+    mode: 'onBlur',
+    defaultValues: {
+      id: '',
+      configuration: {},
+    },
+  });
+
   const { fields: layerFields, update: updateLayer } = useFieldArray({
     control,
     name: 'layers',
+    keyName: 'rhfId',
+  });
+
+  const { fields: plotFields, update: updatePlot } = useFieldArray({
+    control,
+    name: 'plots',
     keyName: 'rhfId',
   });
 
@@ -197,6 +224,8 @@ function MapsForm({
   const [showPlotForm, setShowPlotForm] = useState(false);
 
   const [editLayerIndex, setEditLayerIndex] = useState<number | null>(null);
+
+  const [editPlotIndex, setEditPlotIndex] = useState<number | null>(null);
 
   const handleMapCaptured = (imageData: string | null, error?: string) => {
     if (capturePromiseRef.current) {
@@ -376,7 +405,36 @@ function MapsForm({
     />
   ) : null;
 
-  const plotForm = showPlotForm ? <MapsFormPlot onCancel={() => setShowPlotForm(false)} /> : null;
+  const plotForm = showPlotForm ? (
+    <MapsFormPlot
+      onCancel={() => {
+        resetPlotForm();
+        setShowPlotForm(false);
+      }}
+      control={plotControl}
+      onSubmit={handlePlotSubmit(async (plotData) => {
+        let selectedPlot: PlotsModel | null = null;
+
+        try {
+          selectedPlot = await apiService.request(
+            `dataLayers/${plotData.dataLayerId}/plots/${plotData.plotId}`,
+            'GET',
+          );
+
+          await handleActualPlotSubmit(plotData, {
+            getValues,
+            setValue,
+            editPlotIndex,
+            resetPlotForm,
+            setShowPlotForm,
+            selectedPlot,
+          });
+        } catch (error) {
+          console.error('Error getting plot:', error);
+        }
+      })}
+    />
+  ) : null;
 
   const actualIsSubmitting: boolean = isSubmitting || isLoading;
   const mainFields: Array<keyof MapsFormData> = ['name', 'description', 'map_image', 'style_url'];
@@ -422,7 +480,7 @@ function MapsForm({
       const updatedFormData = {
         ...formData,
         layers: (getValues('layers') ?? []).map(({ rhfId, ...rest }) => rest as MapLayer),
-        plots: [],
+        plots: (getValues('plots') ?? []).map(({ ...rest }) => rest as MapPlot),
         municipalities: getValues('municipalities'),
       };
 
@@ -462,6 +520,27 @@ function MapsForm({
 
   const handleToggleVisibility = (layer: MapLayer) => {
     toggleMapLayerVisibility(layer, { layerFields, updateLayer });
+  };
+
+  const handleEditPlot = (plot: MapPlot) => {
+    editMapPlot(plot, {
+      plotFields,
+      setEditPlotIndex,
+      resetPlotForm,
+      setShowPlotForm,
+    });
+  };
+
+  const handleDeletePlot = (plot: MapPlot) => {
+    deleteMapPlot(plot, { plotFields, setValue });
+  };
+
+  const setDeletePlot = (plot: MapPlot) => {
+    prepareMapPlotForDeletion(plot, { setItemToDelete });
+  };
+
+  const handleTogglePlotVisibility = (plot: MapPlot) => {
+    toggleMapPlotVisibility(plot, { plotFields, updatePlot });
   };
 
   const [activeSection, setActiveSection] = useState<'map' | 'layersPlots'>('map');
@@ -508,7 +587,7 @@ function MapsForm({
       layerForm={layerForm}
       plotForm={plotForm}
       layers={layerFields}
-      plots={[]}
+      plots={plotFields}
       mapErrors={mapErrorsFromController}
       mapStyleError={mapStyleError}
       onEditLayer={handleEditLayer}
@@ -516,6 +595,9 @@ function MapsForm({
       onToggleLayerVisibility={handleToggleVisibility}
       showLayerForm={showLayerForm}
       showPlotForm={showPlotForm}
+      onEditPlot={handleEditPlot}
+      onDeletePlot={setDeletePlot}
+      onTogglePlotVisibility={handleTogglePlotVisibility}
       activeSection={activeSection}
       onClickShowMapInformation={handleClickShowMapInformation}
       onClickShowLayersPlots={handleClickShowLayersPlots}
@@ -617,6 +699,8 @@ function MapsForm({
     },
   ];
 
+  const currentPlots: MapPlot[] = getValues('plots');
+
   return (
     <Box>
       <form data-testid="maps-form">
@@ -632,6 +716,7 @@ function MapsForm({
           onCloseDetailsPanel={handleCloseDetailsPanel}
           onFeatureClick={handleFeatureClick}
           currentMapMode={currentMapMode}
+          plots={currentPlots}
         />
       </form>
       {itemToDelete && (
@@ -651,6 +736,8 @@ function MapsForm({
           onConfirm={() => {
             if (itemToDelete.type === 'layer') {
               handleDeleteLayer(itemToDelete.item as MapLayer);
+            } else if (itemToDelete.type === 'plot') {
+              handleDeletePlot(itemToDelete.item as MapPlot);
             }
             setItemToDelete(null);
           }}

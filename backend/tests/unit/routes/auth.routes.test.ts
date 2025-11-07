@@ -268,8 +268,8 @@ describe('authRoutes', () => {
       url: '/auth/refresh-token',
     });
 
-    expect(response.statusCode).toBe(302);
-    expect(response.headers.location).toBe('http://mock-login-url.com');
+    expect(response.statusCode).toBe(401);
+    expect(response.json()).toEqual({ error: 'Refresh token is missing' });
   });
 
   test('POST /auth/refresh-token returns 401 on authProvider.refreshToken error', async () => {

@@ -39,8 +39,11 @@ export interface LayerConfiguration extends LayerPlotsCommon {
   unit: string;
 }
 
-export interface PlotConfiguration extends LayerPlotsCommon {
-  type: PlotType;
+export interface PlotConfiguration {
+  name: string;
+  key: string;
+  visibility: boolean;
+  dataLayerId: string;
 }
 
 export interface MapLayer {
@@ -84,5 +87,8 @@ export interface LayerFormData {
 
 export interface PlotFormData {
   id: string;
+  dataLayerId: string;
+  plotId: string;
+  name: string;
   configuration: PlotConfiguration;
 }

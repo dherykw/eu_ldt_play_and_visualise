@@ -7,8 +7,8 @@
  *   Luis Aviles
  *   Anthony Leon
  */
-import { FastifyReply, FastifyRequest, FastifyBaseLogger } from 'fastify';
 import { CookieSerializeOptions } from '@fastify/cookie';
+import { FastifyBaseLogger, FastifyReply, FastifyRequest } from 'fastify';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import {
   callback,
@@ -995,20 +995,18 @@ describe('Auth Controller', () => {
       });
     });
 
-    test('should redirect to login URL when refresh token is missing', async () => {
+    test('should return 401 when refresh token is missing', async () => {
       mockRequest.cookies = {};
-      vi.mocked(authProvider.getLoginUrl).mockResolvedValue(
-        'https://localhost:3000/api/auth/login-url'
-      );
 
       await refreshToken(
         mockRequest as unknown as FastifyRequest,
         mockReply as unknown as FastifyReply
       );
 
-      expect(mockReply.redirect).toHaveBeenCalledWith(
-        'https://localhost:3000/api/auth/login-url'
-      );
+      expect(mockReply.status).toHaveBeenCalledWith(401);
+      expect(mockReply.send).toHaveBeenCalledWith({
+        error: 'Refresh token is missing',
+      });
     });
 
     test('should return 401 when authProvider throws error', async () => {

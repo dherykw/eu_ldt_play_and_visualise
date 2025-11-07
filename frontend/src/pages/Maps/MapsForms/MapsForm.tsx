@@ -81,10 +81,6 @@ interface MapsFormProps {
   readonly onMapStyleData: (mapStyleInfo: MapStyleInfo) => void;
   readonly mapStyleInfo: MapStyleInfo;
 }
-interface CapturePromiseRefType {
-  resolve: (imageData: string | null) => void;
-  reject: (error: string) => void;
-}
 
 function MapsForm({
   initialData,
@@ -103,11 +99,9 @@ function MapsForm({
   });
   const apiService: IApiService = useContext(ApiServiceContext)!;
   const isEditContext: boolean = !!initialData && 'name' in initialData;
-  const [captureTrigger, setCaptureTrigger] = useState(false);
   const mapRef = useRef<MapRef | null>(null);
   const [mapErrorsFromController, setMapErrorsFromController] = useState<MapError[]>([]);
 
-  const capturePromiseRef = useRef<CapturePromiseRefType | null>(null);
   const { isReadOnly } = useReadOnly();
   const [isSidebarOpen, setIsSidebarOpen] = useState(!isReadOnly);
   const [currentMapMode, setCurrentMapMode] = useState(MAP_MODES.TWO_D_VIEW);
@@ -227,18 +221,6 @@ function MapsForm({
 
   const [editPlotIndex, setEditPlotIndex] = useState<number | null>(null);
 
-  const handleMapCaptured = (imageData: string | null, error?: string) => {
-    if (capturePromiseRef.current) {
-      if (imageData) {
-        capturePromiseRef.current.resolve(imageData);
-      } else if (error) {
-        capturePromiseRef.current.reject(error);
-      }
-      capturePromiseRef.current = null;
-      setCaptureTrigger(false);
-    }
-  };
-
   const onShowCancel = () => {
     navigate(APP_ROUTES.MAPS_VISUALISATION);
   };
@@ -312,7 +294,7 @@ function MapsForm({
 
       if (data.format === DATA_TYPE.GEOJSON) {
         url = `/maps/${mapId}/data`;
-        fileName = `data.${data.format.toLowerCase()}`;
+        fileName = 'data.json';
       } else {
         // eslint-disable-next-line operator-linebreak
         const baseDimensions =
@@ -452,54 +434,16 @@ function MapsForm({
     item: MapLayer | MapPlot;
   } | null>(null);
 
-  const BODY_LIMIT = 2 * 1024 * 1024;
-  const MARGIN_BYTES = 2048;
-  const utf8Bytes = (s: string) => new TextEncoder().encode(s).length;
-  const jsonSizeBytes = (o: unknown) => utf8Bytes(JSON.stringify(o));
-
-  const [captureBudget, setCaptureBudget] = useState<number | undefined>(undefined);
-
   const handleActualSubmit: SubmitHandler<MapsFormData> = async (formData) => {
-    // Ensure we are in 2D mode before saving
-    if (currentMapMode !== MAP_MODES.TWO_D_VIEW) {
-      setCurrentMapMode(MAP_MODES.TWO_D_VIEW);
-      await new Promise<void>((resolve) => {
-        if (mapRef.current) {
-          mapRef.current.once('idle', () => {
-            resolve();
-          });
-        } else {
-          // Resolve immediately if mapRef is not available
-          resolve();
-        }
-      });
-    }
+    const updatedFormData = {
+      ...formData,
+      layers: (getValues('layers') ?? []).map(({ rhfId, ...rest }) => rest as MapLayer),
+      plots: (getValues('plots') ?? []).map(({ ...rest }) => rest as MapPlot),
+      municipalities: getValues('municipalities'),
+    };
+    const { map_image: image, ...payload } = updatedFormData;
 
-    setCaptureTrigger(true);
-    try {
-      const updatedFormData = {
-        ...formData,
-        layers: (getValues('layers') ?? []).map(({ rhfId, ...rest }) => rest as MapLayer),
-        plots: (getValues('plots') ?? []).map(({ ...rest }) => rest as MapPlot),
-        municipalities: getValues('municipalities'),
-      };
-
-      const baseBytes = jsonSizeBytes(updatedFormData);
-      const remaining = Math.max(0, BODY_LIMIT - baseBytes - MARGIN_BYTES);
-      setCaptureBudget(remaining);
-
-      const imageData = await new Promise<string | null>((resolve, reject) => {
-        capturePromiseRef.current = { resolve, reject };
-      });
-      if (imageData) {
-        updatedFormData.map_image = imageData;
-      }
-      onSubmit(updatedFormData);
-    } catch (error) {
-      // eslint-disable-next-line no-console
-      console.error('Error capturing map image:', error);
-      onSubmit(formData);
-    }
+    onSubmit(payload);
   };
   const [is3DEnabled, setIs3DEnabled] = useState<boolean>(false);
   const handle3DStatusChange = useCallback((enabled: boolean) => {
@@ -669,9 +613,6 @@ function MapsForm({
     id: initialData?.id,
     mapStyle,
     mapRef,
-    shouldCapture: captureTrigger,
-    maxBytesForImage: captureBudget,
-    onMapCaptured: handleMapCaptured,
     layers: layerFields as unknown[] as LayerConfig[],
     onMapControllerErrors: handleMapControllerErrors,
     onFeatureClick: handleFeatureClick,

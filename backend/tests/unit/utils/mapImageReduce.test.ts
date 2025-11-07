@@ -51,6 +51,24 @@ vi.mock('sharp', () => {
   return { default: mockSharp };
 });
 
+vi.mock('@maplibre/maplibre-gl-native', () => {
+  const mockMapInstance = {
+    load: vi.fn((style, callback) => callback(null)),
+    addSource: vi.fn(),
+    addLayer: vi.fn(),
+    render: vi.fn((options, callback) =>
+      callback(null, Buffer.from('mocked-pixel-data'))
+    ),
+    release: vi.fn(),
+  };
+  return {
+    default: {
+      Map: vi.fn(() => mockMapInstance),
+    },
+    Map: vi.fn(() => mockMapInstance),
+  };
+});
+
 const makeDataUrl = (mime: string, bytes: number) =>
   `data:${mime};base64,${Buffer.alloc(bytes).toString('base64')}`;
 
@@ -100,7 +118,7 @@ describe('compressDataUrl', () => {
     expect(decodedLen(out)).toBeLessThanOrEqual(50 * 1024);
   });
 
-  it('usa el fallback de stepLimit: encode a half-width con minQuality cuando no hay lastGood', async () => {
+  it('use the stepLimit fallback: encode to half-width with minQuality when there is no lastGood', async () => {
     metaWidth = 2000;
     const veryBig = makeDataUrl('image/jpeg', 500 * 1024);
 
@@ -116,7 +134,7 @@ describe('compressDataUrl', () => {
     expect(decodedLen(out)).toBe(1000 * 40);
   });
 
-  it('si el original está fuera de rango, no hace early return aunque sea jpeg', async () => {
+  it('if the original is out of range, it does not make an early return even if it is a JPEG.', async () => {
     const tooSmall = makeDataUrl('image/jpeg', 10 * 1024);
     metaWidth = 1000;
 
@@ -128,7 +146,7 @@ describe('compressDataUrl', () => {
     expect(out.startsWith('data:image/jpeg;base64,')).toBe(true);
   });
 
-  it('incrementa la calidad en +3 hasta el máximo posible (llega a 100 si cabe)', async () => {
+  it('increases quality by +3 to the maximum possible (reaches 100 if possible)', async () => {
     metaWidth = 500;
 
     const bigAny = makeDataUrl('image/png', 150 * 1024);

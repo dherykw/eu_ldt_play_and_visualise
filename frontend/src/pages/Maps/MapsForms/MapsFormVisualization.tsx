@@ -25,9 +25,6 @@ export interface MapsFormVisualizationProps {
   readonly id: string | undefined;
   readonly mapStyle: string | undefined;
   readonly mapRef: React.RefObject<MapRef | null>;
-  readonly shouldCapture: boolean;
-  readonly maxBytesForImage?: number;
-  readonly onMapCaptured: (imageData: string | null, error?: string) => void;
   readonly layers: LayerConfig[];
   readonly onMapControllerErrors: (errors: MapError[]) => void;
   readonly onFeatureClick?: (properties: GeoJSON.GeoJsonProperties | null) => void;
@@ -42,9 +39,6 @@ function MapsFormVisualization({
   id,
   mapStyle,
   mapRef,
-  shouldCapture,
-  maxBytesForImage,
-  onMapCaptured,
   layers,
   onMapControllerErrors,
   onFeatureClick,
@@ -85,9 +79,6 @@ function MapsFormVisualization({
         layers={layers}
         MapViewComponent={MapView}
         mapRef={mapRef}
-        shouldCapture={shouldCapture}
-        maxBytesForImage={maxBytesForImage}
-        onMapCaptured={onMapCaptured}
         onErrors={onMapControllerErrors}
         onFeatureClick={onFeatureClick}
         onMapStyleData={onMapStyleData}
@@ -102,7 +93,6 @@ function MapsFormVisualization({
 
 MapsFormVisualization.defaultProps = {
   onFeatureClick: undefined,
-  maxBytesForImage: undefined,
   onApplyCompareResult: undefined,
 };
 

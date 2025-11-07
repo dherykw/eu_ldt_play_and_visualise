@@ -57,11 +57,7 @@ const useAuth = () => {
           }
         }, refreshInterval);
       } catch {
-        try {
-          setUser(await isAuthenticated(apiService));
-        } catch {
-          redirectToLogin(config.apiBaseUrl);
-        }
+        redirectToLogin(config.apiBaseUrl);
       } finally {
         setLoading(false);
       }

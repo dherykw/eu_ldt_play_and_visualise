@@ -140,31 +140,8 @@ describe('useAuth', () => {
     expect(refreshTokens).toHaveBeenCalledTimes(2);
   });
 
-  test('should try to refresh tokens and set user in context if error is not UnauthorizedError', async () => {
-    const mockRefreshUser = { ...MOCK_USER, id: 'refreshed-user' };
-
-    (refreshTokens as jest.Mock)
-      .mockRejectedValueOnce(new Error('Some error'))
-      .mockResolvedValueOnce({ message: 'mockAccessToken' });
-    (isAuthenticated as jest.Mock).mockResolvedValue(mockRefreshUser);
-
-    const { result } = renderHook(() => useAuth(), {
-      wrapper: ({ children }) => <AppConfigProvider>{children}</AppConfigProvider>,
-    });
-
-    await waitFor(() => {
-      expect(result.current.loading).toBe(false);
-    });
-
-    expect(refreshTokens).toHaveBeenCalledWith(mockApiService);
-    expect(isAuthenticated).toHaveBeenCalledWith(mockApiService);
-    expect(setUser).toHaveBeenCalledWith(mockRefreshUser);
-    expect(result.current.user).toBe(null);
-  });
-
-  test('should call redirectToLogin if refreshTokens and isAuthenticated fail after general error', async () => {
-    (refreshTokens as jest.Mock).mockRejectedValue(new Error('Refresh failed'));
-    (isAuthenticated as jest.Mock).mockRejectedValue(new Error('Other Error'));
+  test('should call redirectToLogin when refreshTokens fails', async () => {
+    (refreshTokens as jest.Mock).mockRejectedValueOnce(new Error('Refresh token is missing'));
     (redirectToLogin as jest.Mock).mockImplementation(() => {});
 
     const { result } = renderHook(() => useAuth(), {
@@ -175,12 +152,14 @@ describe('useAuth', () => {
       expect(result.current.loading).toBe(false);
     });
 
+    expect(refreshTokens).toHaveBeenCalledWith(mockApiService);
+    expect(isAuthenticated).not.toHaveBeenCalled();
     expect(redirectToLogin).toHaveBeenCalledWith(MOCK_API_BASE_URL);
     expect(result.current.user).toBe(null);
   });
 
-  test('should not start interval if initial authentication fails with UnauthorizedError', async () => {
-    (isAuthenticated as jest.Mock).mockRejectedValue(new UnauthorizedError('Unauthorized'));
+  test('should not start interval if initial refreshTokens fails', async () => {
+    (refreshTokens as jest.Mock).mockRejectedValue(new Error('Refresh failed'));
     (redirectToLogin as jest.Mock).mockImplementation(() => {});
 
     const setIntervalSpy = jest.spyOn(globalThis, 'setInterval');

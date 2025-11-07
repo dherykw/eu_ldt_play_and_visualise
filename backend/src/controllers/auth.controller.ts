@@ -174,7 +174,9 @@ export async function refreshToken(
   try {
     const refreshTokenCookie = request.cookies.refresh_token;
     if (!refreshTokenCookie) {
-      return getLoginUrl(request, reply);
+      return reply
+        .status(HTTP_CONSTANTS.HTTP_STATUS_UNAUTHORIZED)
+        .send({ error: 'Refresh token is missing' });
     }
 
     const tokens = await authProvider.refreshToken(refreshTokenCookie);

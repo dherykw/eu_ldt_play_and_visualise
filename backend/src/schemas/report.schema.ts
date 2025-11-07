@@ -56,32 +56,24 @@ export const reportItemSchema = {
     scope: scopeSchema,
     layers: {
       type: 'array',
-      items: reportLayerSchema,
-      description: 'Layers configuration for the report',
+      items: { type: 'string' },
+      description: 'Layer keys for the report',
     },
     plots: {
       type: 'array',
-      items: reportPlotSchema,
-      description: 'Plots configuration for the report',
+      items: { type: 'string' },
+      description: 'Plot IDs for the report',
     },
     frecuency: {
       type: 'string',
-      description: 'iCalendar recurrence rule',
+      description: 'iCalendar recurrence rule (RRULE format)',
     },
   },
 };
 
 export const reportBodySchema = {
   type: 'object',
-  required: [
-    'name',
-    'description',
-    'owner',
-    'scope',
-    'layers',
-    'plots',
-    'frecuency',
-  ],
+  required: ['name', 'description', 'scope', 'layers', 'plots', 'frecuency'],
   properties: {
     name: {
       type: 'string',
@@ -93,25 +85,29 @@ export const reportBodySchema = {
       type: 'string',
       description: 'Description of the report',
     },
-    owner: {
-      type: 'string',
-      format: 'uuid',
-      description: 'Owner ID of the report',
-    },
     scope: scopeSchema,
     layers: {
       type: 'array',
-      items: reportLayerSchema,
-      description: 'Layers configuration for the report',
+      items: {
+        type: 'string',
+        description: 'Layer configuration key',
+      },
+      description: 'Array of layer keys for the report',
     },
     plots: {
       type: 'array',
-      items: reportPlotSchema,
-      description: 'Plots configuration for the report',
+      items: {
+        type: 'string',
+        format: 'uuid',
+        description: 'Plot ID',
+      },
+      description: 'Array of plot IDs for the report',
     },
     frecuency: {
       type: 'string',
-      description: 'iCalendar recurrence rule',
+      description:
+        'iCalendar recurrence rule (RRULE format). Examples: "DTSTART=20251106\nRRULE:FREQ=WEEKLY" or "DTSTART=20251106T090000\nRRULE:FREQ=DAILY;COUNT=10"',
+      minLength: 1,
     },
   },
 };

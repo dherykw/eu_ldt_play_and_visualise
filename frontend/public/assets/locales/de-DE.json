@@ -341,6 +341,7 @@
       "delete_title": "Diagramm löschen",
       "delete_body": "Sind Sie sicher, dass Sie dieses Diagramm löschen möchten?",
       "loading": "Lade Diagramme...",
+      "noPlotsAvailable": "Keine Diagramme verfügbar",
       "errors": {
         "nameExists": "Der Diagrammname existiert bereits",
         "invalidJsonConfiguration": "Die Konfiguration muss ein gültiges JSON-Objekt sein",

@@ -4574,6 +4574,161 @@ paths:
                 type: string
             required:
               - error
+    put:
+      summary: Update an existing report
+      description: >-
+        Updates an existing report for a specific map, including name,
+        description, scope, layers, plots and frequency configuration.
+      tags:
+        - Reports
+      parameters:
+        - name: body
+          in: body
+          schema:
+            type: object
+            required:
+              - name
+              - description
+              - scope
+              - layers
+              - plots
+              - frecuency
+            properties:
+              name:
+                type: string
+                maxLength: 100
+                minLength: 1
+                description: Name of the report
+              description:
+                type: string
+                description: Description of the report
+              scope:
+                type: string
+                enum:
+                  - PRIVATE
+                  - RESTRICTED
+                  - PUBLIC
+                description: Scope type of the report
+              layers:
+                type: array
+                items:
+                  type: string
+                  description: Layer configuration key
+                description: Array of layer keys for the report
+              plots:
+                type: array
+                items:
+                  type: string
+                  format: uuid
+                  description: Plot ID
+                description: Array of plot IDs for the report
+              frecuency:
+                type: string
+                description: >-
+                  iCalendar recurrence rule (RRULE format). Examples:
+                  "DTSTART=20251106
+
+                  RRULE:FREQ=WEEKLY" or "DTSTART=20251106T090000
+
+                  RRULE:FREQ=DAILY;COUNT=10"
+                minLength: 1
+        - type: string
+          format: uuid
+          description: ID of the map
+          required: true
+          in: path
+          name: mapId
+        - type: string
+          format: uuid
+          description: ID of the report to update
+          required: true
+          in: path
+          name: reportId
+      responses:
+        '200':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              id:
+                type: string
+                format: uuid
+                description: ID of the report
+              name:
+                type: string
+                description: Name of the report
+                maxLength: 100
+              description:
+                type: string
+                description: Description of the report
+              owner:
+                type: string
+                format: uuid
+                description: Owner ID of the report
+              scope:
+                type: string
+                enum:
+                  - PRIVATE
+                  - RESTRICTED
+                  - PUBLIC
+                description: Scope type of the report
+              layers:
+                type: array
+                items:
+                  type: string
+                description: Layer keys for the report
+              plots:
+                type: array
+                items:
+                  type: string
+                description: Plot IDs for the report
+              frecuency:
+                type: string
+                description: iCalendar recurrence rule (RRULE format)
+        '400':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+        '401':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+        '404':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+        '500':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
   /api/maps/{mapId}/reports/name/{name}:
     get:
       summary: Get report by name

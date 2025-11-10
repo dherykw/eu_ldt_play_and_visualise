@@ -7,6 +7,7 @@ import {
   getReportById,
   getReportByName,
   listReports,
+  updateReport,
 } from '../../../src/controllers/report.controller.js';
 import { Roles } from '../../../src/types/roles.enum.js';
 
@@ -21,22 +22,26 @@ vi.mock('../../../src/schemas/report.schema.js', () => ({
   getReportByIdSchema: 'getReportByIdSchema',
   getReportByNameSchema: 'getReportByNameSchema',
   listReportsSchema: 'listReportsSchema',
+  updateReportSchema: 'updateReportSchema',
 }));
 
 describe('Report Routes', () => {
   let mockServer: Partial<FastifyInstanceWithAuth>;
   let mockPost: ReturnType<typeof vi.fn>;
   let mockGet: ReturnType<typeof vi.fn>;
+  let mockPut: ReturnType<typeof vi.fn>;
   let mockAuthorizeRoles: ReturnType<typeof vi.fn>;
 
   beforeEach(() => {
     mockPost = vi.fn();
     mockGet = vi.fn();
+    mockPut = vi.fn();
     mockAuthorizeRoles = vi.fn().mockReturnValue(() => {});
 
     mockServer = {
       post: mockPost,
       get: mockGet,
+      put: mockPut,
       authorizeRoles: mockAuthorizeRoles,
     };
 
@@ -48,6 +53,7 @@ describe('Report Routes', () => {
 
     expect(mockPost).toHaveBeenCalledTimes(1);
     expect(mockGet).toHaveBeenCalledTimes(4);
+    expect(mockPut).toHaveBeenCalledTimes(1);
 
     expect(mockGet).toHaveBeenCalledWith(
       '/maps/:mapId/reports/:reportId',
@@ -93,19 +99,26 @@ describe('Report Routes', () => {
       },
       createReport
     );
+
+    expect(mockPut).toHaveBeenCalledWith(
+      '/maps/:mapId/reports/:reportId',
+      {
+        preHandler: [mockAuthorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
+        schema: 'updateReportSchema',
+      },
+      updateReport
+    );
   });
 
   it('should use correct roles authorization for ALL routes', async () => {
     await reportRoutes(mockServer as FastifyInstanceWithAuth);
 
-    expect(mockAuthorizeRoles).toHaveBeenCalledTimes(5);
+    expect(mockAuthorizeRoles).toHaveBeenCalledTimes(6);
 
-    for (let i = 1; i <= 5; i += 1) {
-      expect(mockAuthorizeRoles).toHaveBeenNthCalledWith(i, [
-        Roles.ADMIN,
-        Roles.TECHNICIAN,
-      ]);
-    }
+    expect(mockAuthorizeRoles).toHaveBeenCalledWith([
+      Roles.ADMIN,
+      Roles.TECHNICIAN,
+    ]);
   });
 
   it('should use correct schemas for all routes', async () => {
@@ -113,6 +126,7 @@ describe('Report Routes', () => {
 
     const postCall = mockPost.mock.calls[0];
     const getCalls = mockGet.mock.calls;
+    const putCall = mockPut.mock.calls[0];
 
     expect(postCall[1]).toMatchObject({
       schema: 'createReportSchema',
@@ -129,6 +143,10 @@ describe('Report Routes', () => {
     });
     expect(getCalls[3][1]).toMatchObject({
       schema: 'getReportsSchema',
+    });
+
+    expect(putCall[1]).toMatchObject({
+      schema: 'updateReportSchema',
     });
   });
 
@@ -147,6 +165,12 @@ describe('Report Routes', () => {
       expect.any(Object),
       expect.any(Function)
     );
+
+    expect(mockPut).toHaveBeenCalledWith(
+      '/maps/:mapId/reports/:reportId',
+      expect.any(Object),
+      expect.any(Function)
+    );
   });
 
   it('should use correct handlers for all routes', async () => {
@@ -154,12 +178,14 @@ describe('Report Routes', () => {
 
     const postCall = mockPost.mock.calls[0];
     const getCalls = mockGet.mock.calls;
+    const putCall = mockPut.mock.calls[0];
 
     expect(postCall[2]).toBe(createReport);
     expect(getCalls[0][2]).toBe(getReportById);
     expect(getCalls[1][2]).toBe(getReportByName);
     expect(getCalls[2][2]).toBe(listReports);
     expect(getCalls[3][2]).toBe(getReports);
+    expect(putCall[2]).toBe(updateReport);
   });
 
   it('should include preHandler with authorization for ALL routes', async () => {
@@ -167,6 +193,7 @@ describe('Report Routes', () => {
 
     const postCall = mockPost.mock.calls[0];
     const getCalls = mockGet.mock.calls;
+    const putCall = mockPut.mock.calls[0];
 
     expect(postCall[1].preHandler).toHaveLength(1);
 
@@ -174,29 +201,42 @@ describe('Report Routes', () => {
     expect(getCalls[1][1].preHandler).toHaveLength(1);
     expect(getCalls[2][1].preHandler).toHaveLength(1);
     expect(getCalls[3][1].preHandler).toHaveLength(1);
+    expect(putCall[1].preHandler).toHaveLength(1);
   });
 
-  it('should have POST route WITH authorization preHandler', async () => {
+  it('should have POST and PUT routes WITH authorization preHandler', async () => {
     await reportRoutes(mockServer as FastifyInstanceWithAuth);
 
     const postCall = mockPost.mock.calls[0];
+    const putCall = mockPut.mock.calls[0];
 
     expect(postCall[1].preHandler).toHaveLength(1);
     expect(postCall[1].preHandler[0]).toBe(
       mockAuthorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])
     );
     expect(postCall[1].schema).toBe('createReportSchema');
+
+    expect(putCall[1].preHandler).toHaveLength(1);
+    expect(putCall[1].preHandler[0]).toBe(
+      mockAuthorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])
+    );
+    expect(putCall[1].schema).toBe('updateReportSchema');
   });
 
   it('should register routes in correct order', async () => {
     await reportRoutes(mockServer as FastifyInstanceWithAuth);
 
-    const calls = [...mockGet.mock.calls, mockPost.mock.calls[0]];
+    const calls = [
+      ...mockGet.mock.calls,
+      mockPost.mock.calls[0],
+      mockPut.mock.calls[0],
+    ];
 
     expect(calls[0][0]).toBe('/maps/:mapId/reports/:reportId');
     expect(calls[1][0]).toBe('/maps/:mapId/reports/name/:name');
     expect(calls[2][0]).toBe('/reports');
     expect(calls[3][0]).toBe('/maps/:mapId/reports');
     expect(calls[4][0]).toBe('/maps/:mapId/reports');
+    expect(calls[5][0]).toBe('/maps/:mapId/reports/:reportId');
   });
 });

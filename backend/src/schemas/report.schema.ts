@@ -242,3 +242,34 @@ export const getReportByIdSchema: FastifySchema = {
     500: errorResponseSchema,
   },
 };
+
+export const updateReportSchema: FastifySchema = {
+  tags: ['Reports'],
+  summary: 'Update an existing report',
+  description:
+    'Updates an existing report for a specific map, including name, description, scope, layers, plots and frequency configuration.',
+  params: {
+    type: 'object',
+    required: ['mapId', 'reportId'],
+    properties: {
+      mapId: {
+        type: 'string',
+        format: 'uuid',
+        description: 'ID of the map',
+      },
+      reportId: {
+        type: 'string',
+        format: 'uuid',
+        description: 'ID of the report to update',
+      },
+    },
+  },
+  body: reportBodySchema,
+  response: {
+    200: reportItemSchema,
+    400: errorResponseSchema,
+    401: errorResponseSchema,
+    404: errorResponseSchema,
+    500: errorResponseSchema,
+  },
+};

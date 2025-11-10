@@ -1,3 +1,10 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Pablo Bruixola
+ *   Fernando Navarro Páez
+ */
 import { Report } from '@models/report.model.js';
 import { Map } from '@models/map.model.js';
 import { MapDatalayer } from '@models/mapDatalayer.model.js';
@@ -14,8 +21,12 @@ import {
   ReportListResponse,
   ReportBody,
   ReportCreationData,
+  ReportWithMapResponse,
 } from '../types/report.types.js';
-import { toReportResponse } from '../utils/report.mapper.js';
+import {
+  toReportResponse,
+  toReportWithMapResponse,
+} from '../utils/report.mapper.js';
 import { buildQuery } from '../utils/buildQueryFilter.js';
 import { FilterParams } from '../types/filter.type.js';
 
@@ -232,4 +243,41 @@ export async function getReportByIdService(
   }
 
   return toReportResponse(report);
+}
+
+export async function getReportWithMapByIdService(
+  mapId: string,
+  reportId: string
+): Promise<ReportWithMapResponse> {
+  if (!mapId) {
+    throw new Error('MapId is required');
+  }
+
+  if (!reportId) {
+    throw new Error('ReportId is required');
+  }
+
+  const map = await Map.findByPk(mapId);
+  if (!map) {
+    throw new Error('Map not found');
+  }
+
+  const report = await Report.findOne({
+    where: {
+      id: reportId,
+      map_id: mapId,
+    },
+    include: [
+      {
+        model: Map,
+        as: 'map',
+      },
+    ],
+  });
+
+  if (!report) {
+    throw new Error('Report not found');
+  }
+
+  return toReportWithMapResponse(report);
 }

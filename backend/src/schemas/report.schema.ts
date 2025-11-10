@@ -1,3 +1,10 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Pablo Bruixola
+ *   Fernando Navarro Páez
+ */
 import { FastifySchema } from 'fastify';
 import { errorResponseSchema } from './map.schema.js';
 
@@ -237,6 +244,38 @@ export const getReportByIdSchema: FastifySchema = {
   },
   response: {
     200: reportItemSchema,
+    400: errorResponseSchema,
+    404: errorResponseSchema,
+    500: errorResponseSchema,
+  },
+};
+
+export const getReportFileSchema: FastifySchema = {
+  tags: ['Reports'],
+  summary: 'Get a specific report file by ID',
+  description: 'Retrieves a specific report file by its ID for a given map',
+  params: {
+    type: 'object',
+    required: ['mapId', 'reportId'],
+    properties: {
+      mapId: {
+        type: 'string',
+        format: 'uuid',
+        description: 'ID of the map',
+      },
+      reportId: {
+        type: 'string',
+        format: 'uuid',
+        description: 'ID of the report',
+      },
+    },
+  },
+  response: {
+    200: {
+      type: 'string',
+      format: 'binary',
+      description: 'PDF report file',
+    },
     400: errorResponseSchema,
     404: errorResponseSchema,
     500: errorResponseSchema,

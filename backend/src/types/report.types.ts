@@ -1,4 +1,12 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Pablo Bruixola
+ *   Fernando Navarro Páez
+ */
 import { RouteGenericInterface } from 'fastify';
+import { Map } from '@models/map.model.js';
 import { MapScope } from './map.types.js';
 
 export enum FrecuencyType {
@@ -62,8 +70,8 @@ export interface ReportResponseData {
   description: string;
   owner: string;
   scope: MapScope;
-  layers: ReportLayer[];
-  plots: ReportPlot[];
+  layers: string[];
+  plots: string[];
   frecuency: string;
 }
 
@@ -72,3 +80,7 @@ export interface ReportResponse extends ReportResponseData {}
 export interface CreateReportSuccessResponse extends ReportResponseData {}
 
 export interface ReportListResponse extends ReportResponseData {}
+
+export interface ReportWithMapResponse extends ReportResponseData {
+  map: Map;
+}

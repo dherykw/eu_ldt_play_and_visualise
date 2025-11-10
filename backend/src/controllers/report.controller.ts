@@ -1,3 +1,11 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Pablo Bruixola
+ *   Fernando Navarro Páez
+ */
+
 import { FastifyReply, FastifyRequest } from 'fastify';
 import { constants as HTTP_CONSTANTS } from 'node:http2';
 import {
@@ -7,6 +15,7 @@ import {
   getReportByNameService,
   listReportsService,
 } from '@services/report.service.js';
+import { generateReportFileService } from '@services/report-file.service.js';
 import { sanitizeResponse } from '../utils/sanitizeResponse.js';
 import {
   CreateReportSuccessResponse,
@@ -250,6 +259,64 @@ export const getReportById = async (
 
     return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
       error: 'Error fetching report',
+    });
+  }
+};
+
+export const getReportFile = async (
+  req: FastifyRequest<{
+    Params: { mapId: string; reportId: string };
+  }>,
+  res: FastifyReply
+): Promise<void> => {
+  try {
+    const { mapId, reportId } = req.params;
+
+    if (!mapId) {
+      return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+        error: 'Error generating report file',
+        details: 'Map ID is required',
+      });
+    }
+
+    if (!reportId) {
+      return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+        error: 'Error generating report file',
+        details: 'Report ID is required',
+      });
+    }
+
+    const { userInfo } = await authProvider.getUserInfo(
+      req.cookies.access_token
+    );
+
+    const pdfBuffer = await generateReportFileService(
+      mapId,
+      reportId,
+      userInfo.sub
+    );
+
+    res.header('Content-Type', 'application/pdf');
+    res.header('Content-Disposition', 'attachment; filename="report.pdf"');
+    return res.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send(pdfBuffer);
+  } catch (error) {
+    const errorMessage =
+      error instanceof Error ? error.message : 'Unknown error';
+
+    if (
+      errorMessage.includes('Map ID is required') ||
+      errorMessage.includes('Report ID is required') ||
+      errorMessage.includes('not found')
+    ) {
+      return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+        error: 'Error generating report file',
+        details: errorMessage,
+      });
+    }
+
+    return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+      error: 'Error generating report file',
+      details: 'An unexpected error occurred',
     });
   }
 };

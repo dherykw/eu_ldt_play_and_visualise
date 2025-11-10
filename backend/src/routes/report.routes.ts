@@ -13,6 +13,7 @@ import {
   getReportById,
   getReportByName,
   listReports,
+  updateReport,
   getReportFile,
 } from '@controllers/report.controller.js';
 import {
@@ -21,6 +22,7 @@ import {
   getReportByIdSchema,
   getReportByNameSchema,
   listReportsSchema,
+  updateReportSchema,
   getReportFileSchema,
 } from '@schemas/report.schema.js';
 import { ReportBody } from '../types/report.types.js';
@@ -80,6 +82,18 @@ export async function reportRoutes(server: FastifyInstance) {
       schema: createReportSchema,
     },
     createReport
+  );
+
+  server.put<{
+    Params: { mapId: string; reportId: string };
+    Body: ReportBody;
+  }>(
+    '/maps/:mapId/reports/:reportId',
+    {
+      preHandler: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
+      schema: updateReportSchema,
+    },
+    updateReport
   );
 
   server.get<{

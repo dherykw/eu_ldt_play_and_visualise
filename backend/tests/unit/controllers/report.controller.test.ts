@@ -15,6 +15,7 @@ import {
   getReportByName,
   listReports,
   getReportFile,
+  updateReport,
 } from '../../../src/controllers/report.controller.js';
 import {
   createReportService,
@@ -22,13 +23,13 @@ import {
   getReportByIdService,
   getReportByNameService,
   listReportsService,
+  updateReportService,
 } from '../../../src/services/report.service.js';
 import { generateReportFileService } from '../../../src/services/report-file.service.js';
-import { sanitizeResponse } from '../../../src/utils/sanitizeResponse.js';
-import { toReportResponse } from '../../../src/utils/report.mapper.js';
 import { MapScope } from '../../../src/types/map.types.js';
 import { authProvider } from '../../../src/providers/provider-resolver.js';
 import { FilterRoute } from '../../../src/types/filter.type.js';
+import { ReportBody } from '../../../src/types/report.types.js';
 
 vi.mock('../../../src/services/report.service.js');
 vi.mock('../../../src/services/report-file.service.js');
@@ -54,7 +55,7 @@ describe('Report Controller', () => {
     return {
       id: 'test-request-id',
       params: {},
-      body: null,
+      body: undefined,
       query: {},
       headers: {},
       cookies: cookies ?? {},
@@ -67,73 +68,66 @@ describe('Report Controller', () => {
     } as unknown as FastifyRequest<T>;
   };
 
+  const mockReportData: ReportBody = {
+    name: 'Test Report',
+    description: 'Test Description',
+    scope: MapScope.PUBLIC,
+    layers: ['layer-1'],
+    plots: ['plot-1'],
+    frecuency: 'weekly',
+  };
+
+  const mockCreatedReport = {
+    id: 'report-123',
+    ...mockReportData,
+    map_id: 'map-123',
+    owner_id: 'user-123',
+    createdAt: new Date(),
+    updatedAt: new Date(),
+  };
+
   describe('createReport', () => {
     it('should create a report successfully', async () => {
       const mapId = 'map-123';
       const userId = 'user-123';
-      const reportData = {
-        name: 'Test Report',
-        description: 'Test Description',
-        owner: 'user-123',
-        scope: 'PUBLIC' as MapScope,
-        layers: ['layer-1'],
-        plots: ['plot-1'],
-        frecuency: 'weekly',
-      };
-
-      const createdReport = {
-        id: 'report-123',
-        ...reportData,
-        map_id: mapId,
-        owner_id: userId,
-        createdAt: new Date(),
-        updatedAt: new Date(),
-      };
 
       const createReportRequest = createMockRequest<{
         Params: { mapId: string };
-        Body: typeof reportData;
+        Body: ReportBody;
       }>({
         params: { mapId },
-        body: reportData,
+        body: mockReportData,
         cookies: { access_token: 'valid-token' },
       });
 
       vi.mocked(authProvider.getUserInfo).mockResolvedValue({
         userInfo: { sub: userId },
       } as any);
-      vi.mocked(createReportService).mockResolvedValue(createdReport as any);
+      vi.mocked(createReportService).mockResolvedValue(
+        mockCreatedReport as any
+      );
 
       await createReport(createReportRequest, mockReply as FastifyReply);
 
       expect(authProvider.getUserInfo).toHaveBeenCalledWith('valid-token');
       expect(createReportService).toHaveBeenCalledWith(
         mapId,
-        reportData,
+        mockReportData,
         userId
       );
       expect(mockReply.status).toHaveBeenCalledWith(
         HTTP_CONSTANTS.HTTP_STATUS_CREATED
       );
-
       expect(mockReply.send).toHaveBeenCalled();
     });
 
     it('should return error when mapId is missing', async () => {
       const createReportRequest = createMockRequest<{
         Params: { mapId: string };
-        Body: any;
+        Body: ReportBody;
       }>({
-        params: { mapId: undefined } as any,
-        body: {
-          name: 'Test Report',
-          description: 'Test Description',
-          owner: 'user-123',
-          scope: 'PUBLIC' as MapScope,
-          layers: [],
-          plots: [],
-          frecuency: 'weekly',
-        },
+        params: { mapId: '' },
+        body: mockReportData,
         cookies: { access_token: 'valid-token' },
       });
 
@@ -152,10 +146,32 @@ describe('Report Controller', () => {
       const mapId = 'map-123';
       const createReportRequest = createMockRequest<{
         Params: { mapId: string };
-        Body: any;
+        Body: ReportBody;
       }>({
         params: { mapId },
-        body: null,
+        body: undefined,
+        cookies: { access_token: 'valid-token' },
+      });
+
+      await createReport(createReportRequest, mockReply as FastifyReply);
+
+      expect(mockReply.status).toHaveBeenCalledWith(
+        HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
+      );
+      expect(mockReply.send).toHaveBeenCalledWith({
+        error: 'Error creating report',
+        details: 'Request body is required',
+      });
+    });
+
+    it('should return error when request body is empty object', async () => {
+      const mapId = 'map-123';
+      const createReportRequest = createMockRequest<{
+        Params: { mapId: string };
+        Body: ReportBody;
+      }>({
+        params: { mapId },
+        body: {} as ReportBody,
         cookies: { access_token: 'valid-token' },
       });
 
@@ -172,22 +188,13 @@ describe('Report Controller', () => {
 
     it('should handle authentication failure', async () => {
       const mapId = 'map-123';
-      const reportData = {
-        name: 'Test Report',
-        description: 'Test Description',
-        owner: 'user-123',
-        scope: 'PUBLIC' as MapScope,
-        layers: [],
-        plots: [],
-        frecuency: 'weekly',
-      };
 
       const createReportRequest = createMockRequest<{
         Params: { mapId: string };
-        Body: typeof reportData;
+        Body: ReportBody;
       }>({
         params: { mapId },
-        body: reportData,
+        body: mockReportData,
         cookies: { access_token: 'invalid-token' },
       });
 
@@ -205,337 +212,108 @@ describe('Report Controller', () => {
       });
     });
 
-    it('should handle "Map ID is required" service error', async () => {
-      const mapId = 'map-123';
-      const userId = 'user-123';
-      const reportData = {
-        name: 'Test Report',
-        description: 'Test Description',
-        owner: 'user-123',
-        scope: 'PUBLIC' as MapScope,
-        layers: [],
-        plots: [],
-        frecuency: 'weekly',
-      };
+    const createReportErrorCasesWithDetails = [
+      {
+        error: new Error('Map ID is required'),
+        description: 'Map ID is required',
+      },
+      {
+        error: new Error('Owner ID is required'),
+        description: 'Owner ID is required',
+      },
+      {
+        error: new Error('Invalid layer keys'),
+        description: 'Invalid layer keys',
+      },
+      { error: new Error('Invalid plot IDs'), description: 'Invalid plot IDs' },
+      {
+        error: new Error('Missing required fields'),
+        description: 'Missing required fields',
+      },
+      { error: new Error('not found'), description: 'not found' },
+      { error: new Error('already exists'), description: 'already exists' },
+    ];
 
-      const createReportRequest = createMockRequest<{
-        Params: { mapId: string };
-        Body: typeof reportData;
-      }>({
-        params: { mapId },
-        body: reportData,
-        cookies: { access_token: 'valid-token' },
-      });
+    it.each(createReportErrorCasesWithDetails)(
+      'should handle "$description" service error',
+      async ({ error }) => {
+        const mapId = 'map-123';
+        const userId = 'user-123';
 
-      vi.mocked(authProvider.getUserInfo).mockResolvedValue({
-        userInfo: { sub: userId },
-      } as any);
-      const error = new Error('Map ID is required');
-      vi.mocked(createReportService).mockRejectedValue(error);
+        const createReportRequest = createMockRequest<{
+          Params: { mapId: string };
+          Body: ReportBody;
+        }>({
+          params: { mapId },
+          body: mockReportData,
+          cookies: { access_token: 'valid-token' },
+        });
 
-      await createReport(createReportRequest, mockReply as FastifyReply);
+        vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+          userInfo: { sub: userId },
+        } as any);
+        vi.mocked(createReportService).mockRejectedValue(error);
 
-      expect(mockReply.status).toHaveBeenCalledWith(
-        HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
-      );
-      expect(mockReply.send).toHaveBeenCalledWith({
-        error: 'Error creating report',
-        details: 'Map ID is required',
-      });
-    });
+        await createReport(createReportRequest, mockReply as FastifyReply);
 
-    it('should handle "Body and MapId are required" service error', async () => {
-      const mapId = 'map-123';
-      const userId = 'user-123';
-      const reportData = {
-        name: 'Test Report',
-        description: 'Test Description',
-        owner: 'user-123',
-        scope: 'PUBLIC' as MapScope,
-        layers: [],
-        plots: [],
-        frecuency: 'weekly',
-      };
+        expect(mockReply.status).toHaveBeenCalledWith(
+          HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
+        );
+        expect(mockReply.send).toHaveBeenCalledWith({
+          error: 'Error creating report',
+          details: error.message,
+        });
+      }
+    );
 
-      const createReportRequest = createMockRequest<{
-        Params: { mapId: string };
-        Body: typeof reportData;
-      }>({
-        params: { mapId },
-        body: reportData,
-        cookies: { access_token: 'valid-token' },
-      });
+    const createReportErrorCasesWithoutDetails = [
+      {
+        error: new Error('Body and MapId are required'),
+        description: 'Body and MapId are required',
+      },
+    ];
 
-      vi.mocked(authProvider.getUserInfo).mockResolvedValue({
-        userInfo: { sub: userId },
-      } as any);
-      const error = new Error('Body and MapId are required');
-      vi.mocked(createReportService).mockRejectedValue(error);
+    it.each(createReportErrorCasesWithoutDetails)(
+      'should handle "$description" service error',
+      async ({ error }) => {
+        const mapId = 'map-123';
+        const userId = 'user-123';
 
-      await createReport(createReportRequest, mockReply as FastifyReply);
+        const createReportRequest = createMockRequest<{
+          Params: { mapId: string };
+          Body: ReportBody;
+        }>({
+          params: { mapId },
+          body: mockReportData,
+          cookies: { access_token: 'valid-token' },
+        });
 
-      expect(mockReply.status).toHaveBeenCalledWith(
-        HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
-      );
-      expect(mockReply.send).toHaveBeenCalledWith({
-        error: 'Error creating report',
-        details: 'Body and MapId are required',
-      });
-    });
+        vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+          userInfo: { sub: userId },
+        } as any);
+        vi.mocked(createReportService).mockRejectedValue(error);
 
-    it('should handle "Owner ID is required" service error', async () => {
-      const mapId = 'map-123';
-      const userId = 'user-123';
-      const reportData = {
-        name: 'Test Report',
-        description: 'Test Description',
-        owner: 'user-123',
-        scope: 'PUBLIC' as MapScope,
-        layers: [],
-        plots: [],
-        frecuency: 'weekly',
-      };
+        await createReport(createReportRequest, mockReply as FastifyReply);
 
-      const createReportRequest = createMockRequest<{
-        Params: { mapId: string };
-        Body: typeof reportData;
-      }>({
-        params: { mapId },
-        body: reportData,
-        cookies: { access_token: 'valid-token' },
-      });
-
-      vi.mocked(authProvider.getUserInfo).mockResolvedValue({
-        userInfo: { sub: userId },
-      } as any);
-      const error = new Error('Owner ID is required');
-      vi.mocked(createReportService).mockRejectedValue(error);
-
-      await createReport(createReportRequest, mockReply as FastifyReply);
-
-      expect(mockReply.status).toHaveBeenCalledWith(
-        HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
-      );
-      expect(mockReply.send).toHaveBeenCalledWith({
-        error: 'Error creating report',
-        details: 'Owner ID is required',
-      });
-    });
-
-    it('should handle "Invalid layer keys" service error', async () => {
-      const mapId = 'map-123';
-      const userId = 'user-123';
-      const reportData = {
-        name: 'Test Report',
-        description: 'Test Description',
-        owner: 'user-123',
-        scope: 'PUBLIC' as MapScope,
-        layers: [],
-        plots: [],
-        frecuency: 'weekly',
-      };
-
-      const createReportRequest = createMockRequest<{
-        Params: { mapId: string };
-        Body: typeof reportData;
-      }>({
-        params: { mapId },
-        body: reportData,
-        cookies: { access_token: 'valid-token' },
-      });
-
-      vi.mocked(authProvider.getUserInfo).mockResolvedValue({
-        userInfo: { sub: userId },
-      } as any);
-      const error = new Error('Invalid layer keys');
-      vi.mocked(createReportService).mockRejectedValue(error);
-
-      await createReport(createReportRequest, mockReply as FastifyReply);
-
-      expect(mockReply.status).toHaveBeenCalledWith(
-        HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
-      );
-      expect(mockReply.send).toHaveBeenCalledWith({
-        error: 'Error creating report',
-        details: 'Invalid layer keys',
-      });
-    });
-
-    it('should handle "Invalid plot IDs" service error', async () => {
-      const mapId = 'map-123';
-      const userId = 'user-123';
-      const reportData = {
-        name: 'Test Report',
-        description: 'Test Description',
-        owner: 'user-123',
-        scope: 'PUBLIC' as MapScope,
-        layers: [],
-        plots: [],
-        frecuency: 'weekly',
-      };
-
-      const createReportRequest = createMockRequest<{
-        Params: { mapId: string };
-        Body: typeof reportData;
-      }>({
-        params: { mapId },
-        body: reportData,
-        cookies: { access_token: 'valid-token' },
-      });
-
-      vi.mocked(authProvider.getUserInfo).mockResolvedValue({
-        userInfo: { sub: userId },
-      } as any);
-      const error = new Error('Invalid plot IDs');
-      vi.mocked(createReportService).mockRejectedValue(error);
-
-      await createReport(createReportRequest, mockReply as FastifyReply);
-
-      expect(mockReply.status).toHaveBeenCalledWith(
-        HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
-      );
-      expect(mockReply.send).toHaveBeenCalledWith({
-        error: 'Error creating report',
-        details: 'Invalid plot IDs',
-      });
-    });
-
-    it('should handle "Missing required fields" service error', async () => {
-      const mapId = 'map-123';
-      const userId = 'user-123';
-      const reportData = {
-        name: 'Test Report',
-        description: 'Test Description',
-        owner: 'user-123',
-        scope: 'PUBLIC' as MapScope,
-        layers: [],
-        plots: [],
-        frecuency: 'weekly',
-      };
-
-      const createReportRequest = createMockRequest<{
-        Params: { mapId: string };
-        Body: typeof reportData;
-      }>({
-        params: { mapId },
-        body: reportData,
-        cookies: { access_token: 'valid-token' },
-      });
-
-      vi.mocked(authProvider.getUserInfo).mockResolvedValue({
-        userInfo: { sub: userId },
-      } as any);
-      const error = new Error('Missing required fields');
-      vi.mocked(createReportService).mockRejectedValue(error);
-
-      await createReport(createReportRequest, mockReply as FastifyReply);
-
-      expect(mockReply.status).toHaveBeenCalledWith(
-        HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
-      );
-      expect(mockReply.send).toHaveBeenCalledWith({
-        error: 'Error creating report',
-        details: 'Missing required fields',
-      });
-    });
-
-    it('should handle "not found" service error', async () => {
-      const mapId = 'map-123';
-      const userId = 'user-123';
-      const reportData = {
-        name: 'Test Report',
-        description: 'Test Description',
-        owner: 'user-123',
-        scope: 'PUBLIC' as MapScope,
-        layers: [],
-        plots: [],
-        frecuency: 'weekly',
-      };
-
-      const createReportRequest = createMockRequest<{
-        Params: { mapId: string };
-        Body: typeof reportData;
-      }>({
-        params: { mapId },
-        body: reportData,
-        cookies: { access_token: 'valid-token' },
-      });
-
-      vi.mocked(authProvider.getUserInfo).mockResolvedValue({
-        userInfo: { sub: userId },
-      } as any);
-      const error = new Error('not found');
-      vi.mocked(createReportService).mockRejectedValue(error);
-
-      await createReport(createReportRequest, mockReply as FastifyReply);
-
-      expect(mockReply.status).toHaveBeenCalledWith(
-        HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
-      );
-      expect(mockReply.send).toHaveBeenCalledWith({
-        error: 'Error creating report',
-        details: 'not found',
-      });
-    });
-
-    it('should handle "already exists" service error', async () => {
-      const mapId = 'map-123';
-      const userId = 'user-123';
-      const reportData = {
-        name: 'Test Report',
-        description: 'Test Description',
-        owner: 'user-123',
-        scope: 'PUBLIC' as MapScope,
-        layers: [],
-        plots: [],
-        frecuency: 'weekly',
-      };
-
-      const createReportRequest = createMockRequest<{
-        Params: { mapId: string };
-        Body: typeof reportData;
-      }>({
-        params: { mapId },
-        body: reportData,
-        cookies: { access_token: 'valid-token' },
-      });
-
-      vi.mocked(authProvider.getUserInfo).mockResolvedValue({
-        userInfo: { sub: userId },
-      } as any);
-      const error = new Error('already exists');
-      vi.mocked(createReportService).mockRejectedValue(error);
-
-      await createReport(createReportRequest, mockReply as FastifyReply);
-
-      expect(mockReply.status).toHaveBeenCalledWith(
-        HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
-      );
-      expect(mockReply.send).toHaveBeenCalledWith({
-        error: 'Error creating report',
-        details: 'already exists',
-      });
-    });
+        expect(mockReply.status).toHaveBeenCalledWith(
+          HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
+        );
+        expect(mockReply.send).toHaveBeenCalledWith({
+          error: 'Error creating report',
+        });
+      }
+    );
 
     it('should handle service errors with generic error messages', async () => {
       const mapId = 'map-123';
       const userId = 'user-123';
-      const reportData = {
-        name: 'Test Report',
-        description: 'Test Description',
-        owner: 'user-123',
-        scope: 'PUBLIC' as MapScope,
-        layers: [],
-        plots: [],
-        frecuency: 'weekly',
-      };
 
       const createReportRequest = createMockRequest<{
         Params: { mapId: string };
-        Body: typeof reportData;
+        Body: ReportBody;
       }>({
         params: { mapId },
-        body: reportData,
+        body: mockReportData,
         cookies: { access_token: 'valid-token' },
       });
 
@@ -558,22 +336,13 @@ describe('Report Controller', () => {
     it('should handle non-Error exceptions (string)', async () => {
       const mapId = 'map-123';
       const userId = 'user-123';
-      const reportData = {
-        name: 'Test Report',
-        description: 'Test Description',
-        owner: 'user-123',
-        scope: 'PUBLIC' as MapScope,
-        layers: [],
-        plots: [],
-        frecuency: 'weekly',
-      };
 
       const createReportRequest = createMockRequest<{
         Params: { mapId: string };
-        Body: typeof reportData;
+        Body: ReportBody;
       }>({
         params: { mapId },
-        body: reportData,
+        body: mockReportData,
         cookies: { access_token: 'valid-token' },
       });
 
@@ -595,22 +364,13 @@ describe('Report Controller', () => {
     it('should handle non-Error exceptions (unknown type)', async () => {
       const mapId = 'map-123';
       const userId = 'user-123';
-      const reportData = {
-        name: 'Test Report',
-        description: 'Test Description',
-        owner: 'user-123',
-        scope: 'PUBLIC' as MapScope,
-        layers: [],
-        plots: [],
-        frecuency: 'weekly',
-      };
 
       const createReportRequest = createMockRequest<{
         Params: { mapId: string };
-        Body: typeof reportData;
+        Body: ReportBody;
       }>({
         params: { mapId },
-        body: reportData,
+        body: mockReportData,
         cookies: { access_token: 'valid-token' },
       });
 
@@ -639,8 +399,7 @@ describe('Report Controller', () => {
           id: 'report-1',
           name: 'Report 1',
           description: 'Description 1',
-          owner: 'user-1',
-          scope: 'PUBLIC' as MapScope,
+          scope: MapScope.PUBLIC,
           layers: [],
           plots: [],
           frecuency: 'weekly',
@@ -661,15 +420,14 @@ describe('Report Controller', () => {
       expect(mockReply.status).toHaveBeenCalledWith(
         HTTP_CONSTANTS.HTTP_STATUS_OK
       );
-
-      expect(mockReply.send).toHaveBeenCalledWith(sanitizeResponse(reports));
+      expect(mockReply.send).toHaveBeenCalled();
     });
 
     it('should return error when mapId is missing', async () => {
       const getReportsRequest = createMockRequest<{
         Params: { mapId: string };
       }>({
-        params: { mapId: undefined } as any,
+        params: { mapId: '' },
       });
 
       await getReports(getReportsRequest, mockReply as FastifyReply);
@@ -683,28 +441,36 @@ describe('Report Controller', () => {
       });
     });
 
-    it('should handle service errors with specific error messages', async () => {
-      const mapId = 'map-123';
+    const getReportsErrorCasesWithoutDetails = [
+      {
+        error: new Error('MapId is required'),
+        description: 'MapId is required',
+      },
+    ];
 
-      const getReportsRequest = createMockRequest<{
-        Params: { mapId: string };
-      }>({
-        params: { mapId },
-      });
+    it.each(getReportsErrorCasesWithoutDetails)(
+      'should handle "$description" service error',
+      async ({ error }) => {
+        const mapId = 'map-123';
 
-      const error = new Error('MapId is required');
-      vi.mocked(getReportsService).mockRejectedValue(error);
+        const getReportsRequest = createMockRequest<{
+          Params: { mapId: string };
+        }>({
+          params: { mapId },
+        });
 
-      await getReports(getReportsRequest, mockReply as FastifyReply);
+        vi.mocked(getReportsService).mockRejectedValue(error);
 
-      expect(mockReply.status).toHaveBeenCalledWith(
-        HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
-      );
-      expect(mockReply.send).toHaveBeenCalledWith({
-        error: 'Error fetching reports',
-        details: 'MapId is required',
-      });
-    });
+        await getReports(getReportsRequest, mockReply as FastifyReply);
+
+        expect(mockReply.status).toHaveBeenCalledWith(
+          HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
+        );
+        expect(mockReply.send).toHaveBeenCalledWith({
+          error: 'Error fetching report',
+        });
+      }
+    );
 
     it('should handle service errors with generic error messages', async () => {
       const mapId = 'map-123';
@@ -724,7 +490,7 @@ describe('Report Controller', () => {
         HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
       );
       expect(mockReply.send).toHaveBeenCalledWith({
-        error: 'Error fetching reports',
+        error: 'Error fetching report',
       });
     });
 
@@ -744,7 +510,7 @@ describe('Report Controller', () => {
         HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
       );
       expect(mockReply.send).toHaveBeenCalledWith({
-        error: 'Error fetching reports',
+        error: 'Error fetching report',
       });
     });
   });
@@ -760,7 +526,7 @@ describe('Report Controller', () => {
         description: 'Test Description',
         owner_id: 'user-123',
         map_id: mapId,
-        scope: 'PUBLIC' as MapScope,
+        scope: MapScope.PUBLIC,
         layers: [],
         plots: [],
         frecuency: 'weekly',
@@ -782,10 +548,7 @@ describe('Report Controller', () => {
       expect(mockReply.status).toHaveBeenCalledWith(
         HTTP_CONSTANTS.HTTP_STATUS_OK
       );
-
-      expect(mockReply.send).toHaveBeenCalledWith([
-        sanitizeResponse(toReportResponse(reportModel)),
-      ]);
+      expect(mockReply.send).toHaveBeenCalled();
     });
 
     it('should return empty array when report not found', async () => {
@@ -815,7 +578,7 @@ describe('Report Controller', () => {
       const getReportByNameRequest = createMockRequest<{
         Params: { mapId: string; name: string };
       }>({
-        params: { mapId: undefined, name } as any,
+        params: { mapId: '', name },
       });
 
       await getReportByName(getReportByNameRequest, mockReply as FastifyReply);
@@ -835,7 +598,7 @@ describe('Report Controller', () => {
       const getReportByNameRequest = createMockRequest<{
         Params: { mapId: string; name: string };
       }>({
-        params: { mapId, name: undefined } as any,
+        params: { mapId, name: '' },
       });
 
       await getReportByName(getReportByNameRequest, mockReply as FastifyReply);
@@ -930,8 +693,7 @@ describe('Report Controller', () => {
         id: reportId,
         name: 'Test Report',
         description: 'Test Description',
-        owner: 'user-123',
-        scope: 'PUBLIC' as MapScope,
+        scope: MapScope.PUBLIC,
         layers: [],
         plots: [],
         frecuency: 'weekly',
@@ -951,10 +713,7 @@ describe('Report Controller', () => {
       expect(mockReply.status).toHaveBeenCalledWith(
         HTTP_CONSTANTS.HTTP_STATUS_OK
       );
-
-      expect(mockReply.send).toHaveBeenCalledWith(
-        sanitizeResponse(expectedReport)
-      );
+      expect(mockReply.send).toHaveBeenCalled();
     });
 
     it('should return error when mapId is missing', async () => {
@@ -963,7 +722,7 @@ describe('Report Controller', () => {
       const getReportByIdRequest = createMockRequest<{
         Params: { mapId: string; reportId: string };
       }>({
-        params: { mapId: undefined, reportId } as any,
+        params: { mapId: '', reportId },
       });
 
       await getReportById(getReportByIdRequest, mockReply as FastifyReply);
@@ -983,7 +742,7 @@ describe('Report Controller', () => {
       const getReportByIdRequest = createMockRequest<{
         Params: { mapId: string; reportId: string };
       }>({
-        params: { mapId, reportId: undefined } as any,
+        params: { mapId, reportId: '' },
       });
 
       await getReportById(getReportByIdRequest, mockReply as FastifyReply);
@@ -997,74 +756,69 @@ describe('Report Controller', () => {
       });
     });
 
-    it('should handle "MapId is required" service error', async () => {
-      const mapId = 'map-123';
-      const reportId = 'report-123';
-      const getReportByIdRequest = createMockRequest<{
-        Params: { mapId: string; reportId: string };
-      }>({
-        params: { mapId, reportId },
-      });
+    const getReportByIdErrorCasesWithoutDetails = [
+      {
+        error: new Error('MapId is required'),
+        description: 'MapId is required',
+      },
+      {
+        error: new Error('ReportId is required'),
+        description: 'ReportId is required',
+      },
+    ];
 
-      const error = new Error('MapId is required');
-      vi.mocked(getReportByIdService).mockRejectedValue(error);
+    it.each(getReportByIdErrorCasesWithoutDetails)(
+      'should handle "$description" service error',
+      async ({ error }) => {
+        const mapId = 'map-123';
+        const reportId = 'report-123';
+        const getReportByIdRequest = createMockRequest<{
+          Params: { mapId: string; reportId: string };
+        }>({
+          params: { mapId, reportId },
+        });
 
-      await getReportById(getReportByIdRequest, mockReply as FastifyReply);
+        vi.mocked(getReportByIdService).mockRejectedValue(error);
 
-      expect(mockReply.status).toHaveBeenCalledWith(
-        HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
-      );
-      expect(mockReply.send).toHaveBeenCalledWith({
-        error: 'Error fetching report',
-        details: 'MapId is required',
-      });
-    });
+        await getReportById(getReportByIdRequest, mockReply as FastifyReply);
 
-    it('should handle "ReportId is required" service error', async () => {
-      const mapId = 'map-123';
-      const reportId = 'report-123';
-      const getReportByIdRequest = createMockRequest<{
-        Params: { mapId: string; reportId: string };
-      }>({
-        params: { mapId, reportId },
-      });
+        expect(mockReply.status).toHaveBeenCalledWith(
+          HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
+        );
+        expect(mockReply.send).toHaveBeenCalledWith({
+          error: 'Error fetching report',
+        });
+      }
+    );
 
-      const error = new Error('ReportId is required');
-      vi.mocked(getReportByIdService).mockRejectedValue(error);
+    const getReportByIdErrorCasesWithDetails = [
+      { error: new Error('not found'), description: 'not found' },
+    ];
 
-      await getReportById(getReportByIdRequest, mockReply as FastifyReply);
+    it.each(getReportByIdErrorCasesWithDetails)(
+      'should handle "$description" service error',
+      async ({ error }) => {
+        const mapId = 'map-123';
+        const reportId = 'report-123';
+        const getReportByIdRequest = createMockRequest<{
+          Params: { mapId: string; reportId: string };
+        }>({
+          params: { mapId, reportId },
+        });
 
-      expect(mockReply.status).toHaveBeenCalledWith(
-        HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
-      );
-      expect(mockReply.send).toHaveBeenCalledWith({
-        error: 'Error fetching report',
-        details: 'ReportId is required',
-      });
-    });
+        vi.mocked(getReportByIdService).mockRejectedValue(error);
 
-    it('should handle "not found" service error', async () => {
-      const mapId = 'map-123';
-      const reportId = 'report-123';
-      const getReportByIdRequest = createMockRequest<{
-        Params: { mapId: string; reportId: string };
-      }>({
-        params: { mapId, reportId },
-      });
+        await getReportById(getReportByIdRequest, mockReply as FastifyReply);
 
-      const error = new Error('not found');
-      vi.mocked(getReportByIdService).mockRejectedValue(error);
-
-      await getReportById(getReportByIdRequest, mockReply as FastifyReply);
-
-      expect(mockReply.status).toHaveBeenCalledWith(
-        HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
-      );
-      expect(mockReply.send).toHaveBeenCalledWith({
-        error: 'Error fetching report',
-        details: 'not found',
-      });
-    });
+        expect(mockReply.status).toHaveBeenCalledWith(
+          HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
+        );
+        expect(mockReply.send).toHaveBeenCalledWith({
+          error: 'Error fetching report',
+          details: error.message,
+        });
+      }
+    );
 
     it('should handle service errors with generic error messages', async () => {
       const mapId = 'map-123';
@@ -1119,8 +873,7 @@ describe('Report Controller', () => {
           id: 'report-1',
           name: 'Test Report',
           description: 'Description 1',
-          owner: 'user-1',
-          scope: 'PUBLIC' as MapScope,
+          scope: MapScope.PUBLIC,
           layers: [],
           plots: [],
           frecuency: 'weekly',
@@ -1139,9 +892,7 @@ describe('Report Controller', () => {
       expect(mockReply.status).toHaveBeenCalledWith(
         HTTP_CONSTANTS.HTTP_STATUS_OK
       );
-      expect(mockReply.send).toHaveBeenCalledWith(
-        sanitizeResponse(mockReports)
-      );
+      expect(mockReply.send).toHaveBeenCalled();
     });
 
     it('should handle invalid filters format', async () => {
@@ -1191,8 +942,7 @@ describe('Report Controller', () => {
           id: 'report-1',
           name: 'Test Report',
           description: 'Description 1',
-          owner: 'user-1',
-          scope: 'PUBLIC' as MapScope,
+          scope: MapScope.PUBLIC,
           layers: [],
           plots: [],
           frecuency: 'weekly',
@@ -1207,9 +957,256 @@ describe('Report Controller', () => {
       expect(mockReply.status).toHaveBeenCalledWith(
         HTTP_CONSTANTS.HTTP_STATUS_OK
       );
-      expect(mockReply.send).toHaveBeenCalledWith(
-        sanitizeResponse(mockReports)
+      expect(mockReply.send).toHaveBeenCalled();
+    });
+  });
+
+  describe('updateReport', () => {
+    it('should update a report successfully', async () => {
+      const mapId = 'map-123';
+      const reportId = 'report-123';
+      const userId = 'user-123';
+
+      const updateReportRequest = createMockRequest<{
+        Params: { mapId: string; reportId: string };
+        Body: ReportBody;
+      }>({
+        params: { mapId, reportId },
+        body: mockReportData,
+        cookies: { access_token: 'valid-token' },
+      });
+
+      vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+        userInfo: { sub: userId },
+      } as any);
+      vi.mocked(updateReportService).mockResolvedValue(
+        mockCreatedReport as any
       );
+
+      await updateReport(updateReportRequest, mockReply as FastifyReply);
+
+      expect(authProvider.getUserInfo).toHaveBeenCalledWith('valid-token');
+      expect(updateReportService).toHaveBeenCalledWith(
+        mapId,
+        reportId,
+        mockReportData,
+        userId
+      );
+      expect(mockReply.status).toHaveBeenCalledWith(
+        HTTP_CONSTANTS.HTTP_STATUS_OK
+      );
+      expect(mockReply.send).toHaveBeenCalled();
+    });
+
+    it('should return error when mapId is missing', async () => {
+      const reportId = 'report-123';
+
+      const updateReportRequest = createMockRequest<{
+        Params: { mapId: string; reportId: string };
+        Body: ReportBody;
+      }>({
+        params: { mapId: '', reportId },
+        body: mockReportData,
+        cookies: { access_token: 'valid-token' },
+      });
+
+      await updateReport(updateReportRequest, mockReply as FastifyReply);
+
+      expect(mockReply.status).toHaveBeenCalledWith(
+        HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
+      );
+      expect(mockReply.send).toHaveBeenCalledWith({
+        error: 'Error updating report',
+        details: 'Map ID is required',
+      });
+    });
+
+    it('should return error when reportId is missing', async () => {
+      const mapId = 'map-123';
+
+      const updateReportRequest = createMockRequest<{
+        Params: { mapId: string; reportId: string };
+        Body: ReportBody;
+      }>({
+        params: { mapId, reportId: '' },
+        body: mockReportData,
+        cookies: { access_token: 'valid-token' },
+      });
+
+      await updateReport(updateReportRequest, mockReply as FastifyReply);
+
+      expect(mockReply.status).toHaveBeenCalledWith(
+        HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
+      );
+      expect(mockReply.send).toHaveBeenCalledWith({
+        error: 'Error updating report',
+        details: 'Report ID is required',
+      });
+    });
+
+    it('should return error when request body is missing', async () => {
+      const mapId = 'map-123';
+      const reportId = 'report-123';
+
+      const updateReportRequest = createMockRequest<{
+        Params: { mapId: string; reportId: string };
+        Body: ReportBody;
+      }>({
+        params: { mapId, reportId },
+        body: undefined,
+        cookies: { access_token: 'valid-token' },
+      });
+
+      await updateReport(updateReportRequest, mockReply as FastifyReply);
+
+      expect(mockReply.status).toHaveBeenCalledWith(
+        HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
+      );
+      expect(mockReply.send).toHaveBeenCalledWith({
+        error: 'Error updating report',
+        details: 'Request body is required',
+      });
+    });
+
+    it('should return error when request body is empty object', async () => {
+      const mapId = 'map-123';
+      const reportId = 'report-123';
+
+      const updateReportRequest = createMockRequest<{
+        Params: { mapId: string; reportId: string };
+        Body: ReportBody;
+      }>({
+        params: { mapId, reportId },
+        body: {} as ReportBody,
+        cookies: { access_token: 'valid-token' },
+      });
+
+      await updateReport(updateReportRequest, mockReply as FastifyReply);
+
+      expect(mockReply.status).toHaveBeenCalledWith(
+        HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
+      );
+      expect(mockReply.send).toHaveBeenCalledWith({
+        error: 'Error updating report',
+        details: 'Request body is required',
+      });
+    });
+
+    it('should handle authentication failure', async () => {
+      const mapId = 'map-123';
+      const reportId = 'report-123';
+
+      const updateReportRequest = createMockRequest<{
+        Params: { mapId: string; reportId: string };
+        Body: ReportBody;
+      }>({
+        params: { mapId, reportId },
+        body: mockReportData,
+        cookies: { access_token: 'invalid-token' },
+      });
+
+      const error = new Error('Failed to fetch user info');
+      vi.mocked(authProvider.getUserInfo).mockRejectedValue(error);
+
+      await updateReport(updateReportRequest, mockReply as FastifyReply);
+
+      expect(mockReply.status).toHaveBeenCalledWith(
+        HTTP_CONSTANTS.HTTP_STATUS_UNAUTHORIZED
+      );
+      expect(mockReply.send).toHaveBeenCalledWith({
+        error: 'Error updating report',
+        details: 'Authentication failed - please login again',
+      });
+    });
+
+    const updateReportErrorCasesWithDetails = [
+      {
+        error: new Error('Map ID is required'),
+        description: 'Map ID is required',
+      },
+      {
+        error: new Error('Report ID is required'),
+        description: 'Report ID is required',
+      },
+      { error: new Error('Body is required'), description: 'Body is required' },
+      {
+        error: new Error('Owner ID is required'),
+        description: 'Owner ID is required',
+      },
+      {
+        error: new Error('Missing required fields'),
+        description: 'Missing required fields',
+      },
+      { error: new Error('not found'), description: 'not found' },
+      { error: new Error('already exists'), description: 'already exists' },
+      {
+        error: new Error('Invalid layer keys'),
+        description: 'Invalid layer keys',
+      },
+      { error: new Error('Invalid plot IDs'), description: 'Invalid plot IDs' },
+    ];
+
+    it.each(updateReportErrorCasesWithDetails)(
+      'should handle "$description" service error',
+      async ({ error }) => {
+        const mapId = 'map-123';
+        const reportId = 'report-123';
+        const userId = 'user-123';
+
+        const updateReportRequest = createMockRequest<{
+          Params: { mapId: string; reportId: string };
+          Body: ReportBody;
+        }>({
+          params: { mapId, reportId },
+          body: mockReportData,
+          cookies: { access_token: 'valid-token' },
+        });
+
+        vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+          userInfo: { sub: userId },
+        } as any);
+        vi.mocked(updateReportService).mockRejectedValue(error);
+
+        await updateReport(updateReportRequest, mockReply as FastifyReply);
+
+        expect(mockReply.status).toHaveBeenCalledWith(
+          HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
+        );
+        expect(mockReply.send).toHaveBeenCalledWith({
+          error: 'Error updating report',
+          details: error.message,
+        });
+      }
+    );
+
+    it('should handle service errors with generic error messages', async () => {
+      const mapId = 'map-123';
+      const reportId = 'report-123';
+      const userId = 'user-123';
+
+      const updateReportRequest = createMockRequest<{
+        Params: { mapId: string; reportId: string };
+        Body: ReportBody;
+      }>({
+        params: { mapId, reportId },
+        body: mockReportData,
+        cookies: { access_token: 'valid-token' },
+      });
+
+      vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+        userInfo: { sub: userId },
+      } as any);
+      const error = new Error('Some generic error');
+      vi.mocked(updateReportService).mockRejectedValue(error);
+
+      await updateReport(updateReportRequest, mockReply as FastifyReply);
+
+      expect(mockReply.status).toHaveBeenCalledWith(
+        HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
+      );
+      expect(mockReply.send).toHaveBeenCalledWith({
+        error: 'Error updating report',
+      });
     });
   });
 

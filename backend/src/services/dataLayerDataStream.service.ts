@@ -129,6 +129,7 @@ async function handleSingleEventSSE(
     getUCSToken,
   };
   await fetchAndStreamData(streamer, dataLayer, resolvedDependencies);
+  streamer.write(sseFormat({ message: 'done' }));
   streamer.close();
 }
 

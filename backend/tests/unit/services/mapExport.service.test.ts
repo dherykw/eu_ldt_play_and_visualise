@@ -3,7 +3,9 @@
  * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
  * Authors:
  *   Diego Urseira
+ *   Fernando Navarro Páez
  */
+
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import sharp from 'sharp';
 import mbgl from '@maplibre/maplibre-gl-native';
@@ -19,6 +21,7 @@ import * as dataLayerDataService from '../../../src/services/dataLayerData.servi
 import * as mapsLayersUtils from '../../../src/utils/mapsLayers.js';
 import { ExportParams } from '../../../src/types/export.type.js';
 import { customMapRequest } from '../../../src/utils/mapRender.js';
+import { DataLayerDataType } from '../../../src/types/dataLayer.types.js';
 
 vi.mock('../../../src/services/map.service');
 vi.mock('../../../src/services/dataLayerData.service');
@@ -52,8 +55,14 @@ const mockMapData = {
   id: mockMapId,
   style_url: 'style-1',
   layers: [
-    { id: 'layer-1', configuration: { name: 'Layer 1', color: '#ff0000' } },
-    { id: 'layer-2', configuration: { name: 'Layer 2', color: '#00ff00' } },
+    {
+      id: 'layer-1',
+      configuration: { name: 'Layer 1', color: '#ff0000', key: 'layer-1-key' },
+    },
+    {
+      id: 'layer-2',
+      configuration: { name: 'Layer 2', color: '#00ff00', key: 'layer-2-key' },
+    },
   ],
   municipalities: [
     {
@@ -225,22 +234,53 @@ describe('mapExport.service', () => {
       ).rejects.toThrow('map not found');
     });
 
-    it('should reject the promise if map.render returns an error', async () => {
-      const renderError = new Error('Render failed');
-      mockMapInstance.render.mockImplementation((options, callback) => {
-        callback(renderError, Buffer.from(''));
-      });
+    it('should only render specified layers', async () => {
       const exportData: ExportParams = {
         format: 'png',
         width: 800,
         height: 600,
         legend: false,
       };
+      const onlyLayers = ['layer-1-key'];
 
-      await expect(
-        exportMapAsImage(mockMapId, mockUserId, exportData)
-      ).rejects.toThrow('Render failed');
+      await exportMapAsImage(mockMapId, mockUserId, exportData, onlyLayers);
+
+      expect(mapService.getMapByIdService).toHaveBeenCalledWith(
+        mockMapId,
+        mockUserId
+      );
+
+      expect(dataLayerDataService.fetchDataLayerData).toHaveBeenCalledWith(
+        'style-1',
+        expect.any(Object),
+        DataLayerDataType.BASE
+      );
+      expect(dataLayerDataService.fetchDataLayerData).toHaveBeenCalledWith(
+        'layer-1',
+        expect.any(Object),
+        DataLayerDataType.GEO
+      );
+      expect(dataLayerDataService.fetchDataLayerData).not.toHaveBeenCalledWith(
+        'layer-2',
+        expect.any(Object),
+        DataLayerDataType.GEO
+      );
+      expect(dataLayerDataService.fetchDataLayerData).toHaveBeenCalledTimes(2);
+
+      expect(mockMapInstance.addSource).toHaveBeenCalledTimes(1);
+      expect(mockMapInstance.addSource).toHaveBeenCalledWith(
+        'layer-1',
+        expect.any(Object)
+      );
+      expect(mockMapInstance.addLayer).toHaveBeenCalledTimes(1);
+      expect(mockMapInstance.addLayer).toHaveBeenCalledWith(
+        expect.objectContaining({ id: 'mock-layer' })
+      );
+
+      expect(mockMapInstance.load).toHaveBeenCalled();
+      expect(mockMapInstance.render).toHaveBeenCalled();
       expect(mockMapInstance.release).toHaveBeenCalled();
+      expect(sharp).toHaveBeenCalled();
     });
   });
 

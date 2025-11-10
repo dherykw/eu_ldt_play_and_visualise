@@ -3,7 +3,9 @@
  * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
  * Authors:
  *   Diego Urseira
+ *   Fernando Navarro Páez
  */
+
 import mbgl, {
   RequestResponse,
   ResourceKind,
@@ -70,7 +72,8 @@ export function customMapRequest(
 export async function renderMap(
   mapData: MapResponse,
   width: number,
-  height: number
+  height: number,
+  onlyLayers: string[] = []
 ): Promise<Buffer> {
   const options = {
     request: customMapRequest,
@@ -88,7 +91,14 @@ export async function renderMap(
       height
     );
 
-    const sortedLayers = sortLayers(mapData?.layers);
+    const filteredLayers =
+      onlyLayers.length > 0
+        ? (mapData?.layers.filter((layer) =>
+            onlyLayers.includes(layer?.configuration?.key)
+          ) ?? [])
+        : (mapData?.layers ?? []);
+
+    const sortedLayers = sortLayers(filteredLayers);
 
     const uniqueLayersMap = new Map(
       sortedLayers.map((layer) => [layer.id, layer])
@@ -146,7 +156,8 @@ export async function renderMapID(
   mapId: string,
   userId: string,
   width: number,
-  height: number
+  height: number,
+  onlyLayers: string[] = []
 ): Promise<Buffer> {
   const mapData = await getMapByIdService(mapId, userId);
 
@@ -154,5 +165,5 @@ export async function renderMapID(
     throw new Error('map not found');
   }
 
-  return renderMap(mapData, width, height);
+  return renderMap(mapData, width, height, onlyLayers);
 }

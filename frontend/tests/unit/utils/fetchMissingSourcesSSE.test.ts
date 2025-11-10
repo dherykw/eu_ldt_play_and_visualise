@@ -276,4 +276,30 @@ describe('fetchMissingSourcesSSE', () => {
       ]),
     );
   });
+
+  it('should handle "done" message and close without error', async () => {
+    const layerIdsToFetch = ['id1'];
+    const existingSourceIds = new Set<string>();
+    const mockData1 = { type: 'FeatureCollection', features: [] };
+
+    const fetchPromise = fetchMissingSourcesSSE(mockApiService, layerIdsToFetch, existingSourceIds);
+
+    const eventSource1 = mockEventSourceInstances['dataLayers/id1/updateLayer?type=geo'];
+
+    eventSource1?.onmessage?.(
+      new MessageEvent('message', { data: JSON.stringify({ data: mockData1 }) }),
+    );
+
+    eventSource1?.onmessage?.(
+      new MessageEvent('message', { data: JSON.stringify({ message: 'done' }) }),
+    );
+
+    eventSource1?.onerror?.(new Event('error'));
+
+    const { fetchedSources, errors } = await fetchPromise;
+
+    expect(fetchedSources).toEqual([{ id: 'id1', type: 'geojson', data: mockData1 }]);
+    expect(errors).toEqual([]);
+    expect(mockApiService.subscribeToSse).toHaveBeenCalledTimes(1);
+  });
 });

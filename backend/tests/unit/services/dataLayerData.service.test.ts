@@ -7,15 +7,17 @@
 import { beforeEach, describe, expect, it, vi, Mock } from 'vitest';
 import {
   getDataFromDB,
-  GetDataFromDBResult,
   getUrlDataSetup,
   getDataFromAPI,
-  GetDataFromAPIResult,
 } from '../../../src/services/dataLayerData.service';
 import { DataLayer } from '../../../src/models/dataLayer.model';
 import { DataSource } from '../../../src/models/dataSource.model';
 import { SourceConfiguration } from '../../../src/models/sourceConfiguration.model';
 import { SecurityConfiguration } from '../../../src/models/securityConfiguration.model';
+import {
+  GetDataFromAPIResult,
+  GetDataFromDBResult,
+} from '../../../src/utils/dataLayerData/interfaces';
 
 const MOCK_BEARER_TOKEN = 'Bearer token123';
 

@@ -3,6 +3,7 @@
  * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
  * Authors:
  *   Diego Urseira
+ *   Fernando Navarro Páez
  */
 import sharp from 'sharp';
 import { renderMapID } from '../utils/mapRender.js';
@@ -21,7 +22,8 @@ import { sortLayers } from '../utils/mapsLayers.js';
 export async function exportMapAsImage(
   mapId: string,
   userId: string,
-  exportData: ExportParams
+  exportData: ExportParams,
+  onlyLayers: string[] = []
 ): Promise<Buffer> {
   const { format, width, height, legend } = exportData;
 
@@ -31,9 +33,16 @@ export async function exportMapAsImage(
     throw new Error('map not found');
   }
 
-  const buffer = await renderMapID(mapId, userId, width, height);
+  const buffer = await renderMapID(mapId, userId, width, height, onlyLayers);
 
-  const layers = getLayers(mapData?.layers ?? []);
+  const filteredLayers =
+    onlyLayers.length > 0
+      ? (mapData?.layers.filter((layer) =>
+          onlyLayers.includes(layer?.configuration?.key)
+        ) ?? [])
+      : (mapData?.layers ?? []);
+
+  const layers = getLayers(filteredLayers);
 
   let imageProcessor = sharp(buffer, {
     raw: { width, height, channels: 4 },

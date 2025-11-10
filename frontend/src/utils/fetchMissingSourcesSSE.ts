@@ -35,7 +35,7 @@ function createSsePromise(sourceId: string, apiService: IApiService): Promise<Fu
     let eventSource: EventSource;
     let heartbeatTimer: NodeJS.Timeout;
     let promiseResolved = false;
-
+    let isStreamFinished = false;
     let retryCount = 0;
     const maxRetries = 5;
     const baseRetryDelay = 2000;
@@ -81,6 +81,10 @@ function createSsePromise(sourceId: string, apiService: IApiService): Promise<Fu
           if (responseData.message === 'ping') {
             return;
           }
+          if (responseData.message === 'done') {
+            isStreamFinished = true;
+            return;
+          }
           if (responseData.errors && responseData.errors.length > 0) {
             const apiErrors = handleApiResponseErrors(sourceId, responseData.errors);
             resolveOnce({ status: 'api_error', errors: apiErrors });
@@ -100,6 +104,11 @@ function createSsePromise(sourceId: string, apiService: IApiService): Promise<Fu
 
       const handleError = () => {
         eventSource.close();
+
+        if (isStreamFinished) {
+          return;
+        }
+
         retryCount += 1;
         if (retryCount > maxRetries) {
           const customError = new CustomError(

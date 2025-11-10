@@ -9,16 +9,16 @@ import { Alert, Box, Button, useTheme } from '@mui/material';
 import React, { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { CustomError } from '../../../services/api/IApiService.js';
+import { CustomError } from '../../../services/api/IApiService';
 import {
   DATA_TYPE,
   IMAGE_TYPE,
   MapsExportFormData,
   RATIO_TYPE,
   RESOLUTION_TYPE,
-} from '../../../utils/mapsExportConst.js';
-import MapsExportMapAsData from './MapsExportMapAsData.js';
-import MapsExportMapAsImage from './MapsExportMapAsImage.js';
+} from '../../../utils/mapsExportConst';
+import MapsExportMapAsData from './MapsExportMapAsData';
+import MapsExportMapAsImage from './MapsExportMapAsImage';
 
 export interface MapsExportProps {
   readonly onSubmit: (data: MapsExportFormData) => void;

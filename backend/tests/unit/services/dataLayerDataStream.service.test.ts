@@ -179,7 +179,18 @@ describe('streamDataLayerData', () => {
       expect(mockStreamer.write).toHaveBeenCalledWith(
         sseFormat({ data: apiData, properties: expectedProperties })
       );
+      expect(mockStreamer.write).toHaveBeenCalledWith(
+        sseFormat({ message: 'done' })
+      );
       expect(mockStreamer.close).toHaveBeenCalledTimes(1);
+
+      // Verify the order of calls
+      const writeCalls = (mockStreamer.write as Mock).mock.calls;
+      expect(writeCalls.length).toBe(2);
+      expect(writeCalls[0][0]).toBe(
+        sseFormat({ data: apiData, properties: expectedProperties })
+      );
+      expect(writeCalls[1][0]).toBe(sseFormat({ message: 'done' }));
     }
   );
 

@@ -341,6 +341,7 @@
       "delete_title": "Supprimer le Graphique",
       "delete_body": "Êtes-vous sûr de vouloir supprimer ce graphique ?",
       "loading": "Chargement des graphiques...",
+      "noPlotsAvailable": "Aucun graphique disponible",
       "errors": {
         "nameExists": "Le nom du graphique existe déjà",
         "invalidJsonConfiguration": "La configuration doit être un objet JSON valide",

@@ -53,6 +53,7 @@ interface PVDataSelectProps<
   readonly noDataMessage?: string;
   readonly filters?: IFilter[];
   readonly disabled?: boolean;
+  readonly excludeIds?: string[];
 }
 
 export default function PVDataSelect<
@@ -74,6 +75,7 @@ export default function PVDataSelect<
   noDataMessage,
   filters,
   disabled,
+  excludeIds = [],
 }: PVDataSelectProps<TF, TN, TOption>) {
   const { t } = useTranslation();
   const apiService = useApiService();
@@ -83,7 +85,19 @@ export default function PVDataSelect<
     setTrigger(Date.now());
   }, [setTrigger]);
 
-  const options = useMemo(() => data || [], [data]);
+  // const options = useMemo(() => data || [], [data]);
+  const options = useMemo(() => {
+    if (!data) return [];
+
+    // Si no hay IDs a excluir, devolver todos los datos
+    if (excludeIds.length === 0) {
+      return data;
+    }
+
+    // Filtrar opciones, excluyendo las que están en excludeIds
+    const excludeSet = new Set(excludeIds.map((id) => String(id)));
+    return data.filter((option) => !excludeSet.has(String(option[valueKey])));
+  }, [data, excludeIds, valueKey]);
 
   return (
     <Controller
@@ -208,4 +222,5 @@ PVDataSelect.defaultProps = {
   noDataMessage: undefined,
   filters: undefined,
   disabled: false,
+  excludeIds: [],
 };

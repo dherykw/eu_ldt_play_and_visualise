@@ -47,6 +47,7 @@
     "fastify-plugin": "^5.0.1",
     "geojson": "^0.5.0",
     "js-yaml": "^4.1.0",
+    "jspdf": "^3.0.3",
     "morgan": "^1.10.0",
     "passport": "^0.7.0",
     "passport-oauth2": "^1.8.0",

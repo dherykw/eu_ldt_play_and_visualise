@@ -5199,6 +5199,65 @@ paths:
                 type: string
             required:
               - error
+  /api/maps/{mapId}/reports/{reportId}/file:
+    get:
+      summary: Get a specific report file by ID
+      description: Retrieves a specific report file by its ID for a given map
+      tags:
+        - Reports
+      parameters:
+        - type: string
+          format: uuid
+          description: ID of the map
+          required: true
+          in: path
+          name: mapId
+        - type: string
+          format: uuid
+          description: ID of the report
+          required: true
+          in: path
+          name: reportId
+      responses:
+        '200':
+          description: PDF report file
+          schema:
+            type: string
+            format: binary
+            description: PDF report file
+        '400':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+        '404':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+        '500':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
   /api/notifications/{DATALAYER_ID}/{API_KEY}:
     post:
       summary: Create a new notification

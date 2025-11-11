@@ -1,3 +1,11 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Pablo Bruixola
+ *   Fernando Navarro Páez
+ */
+
 import { FastifyInstance } from 'fastify';
 import {
   createReport,
@@ -6,6 +14,7 @@ import {
   getReportByName,
   listReports,
   updateReport,
+  getReportFile,
 } from '@controllers/report.controller.js';
 import {
   createReportSchema,
@@ -14,6 +23,7 @@ import {
   getReportByNameSchema,
   listReportsSchema,
   updateReportSchema,
+  getReportFileSchema,
 } from '@schemas/report.schema.js';
 import { ReportBody } from '../types/report.types.js';
 import { Roles } from '../types/roles.enum.js';
@@ -84,5 +94,16 @@ export async function reportRoutes(server: FastifyInstance) {
       schema: updateReportSchema,
     },
     updateReport
+  );
+
+  server.get<{
+    Params: { mapId: string; reportId: string };
+  }>(
+    '/maps/:mapId/reports/:reportId/file',
+    {
+      preHandler: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
+      schema: getReportFileSchema,
+    },
+    getReportFile
   );
 }

@@ -6,7 +6,7 @@
  *   Fernando Navarro Páez
  */
 import sharp from 'sharp';
-import { renderMapID } from '../utils/mapRender.js';
+import { renderMap } from '../utils/mapRender.js';
 import {
   createLegend,
   createSvgWrapper,
@@ -33,7 +33,7 @@ export async function exportMapAsImage(
     throw new Error('map not found');
   }
 
-  const buffer = await renderMapID(mapId, userId, width, height, onlyLayers);
+  const buffer = await renderMap(mapData, width, height, onlyLayers);
 
   const filteredLayers =
     onlyLayers.length > 0

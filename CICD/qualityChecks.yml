@@ -8,7 +8,7 @@ pr:
       - main
 
 pool:
-  vmImage: "ubuntu-latest"
+  vmImage: "ubuntu-22.04"
 
 variables:
   - group: "TOOL1 - PV"
@@ -85,8 +85,30 @@ jobs:
         inputs:
           version: "22.14"
         displayName: "Install Node.js"
+
+      - script: |
+          sudo apt-get remove --purge -y 'libpng.*'
+          sudo apt-get autoremove -y
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libcurl4 \
+            libegl1 \
+            libgl1 \
+            libglx0 \
+            libicu-dev \
+            libjpeg-turbo8 \
+            libopengl0 \
+            libpng-dev \
+            libuv1-dev \
+            libwebp-dev \
+            xvfb \
+            fonts-liberation \
+            fontconfig
+        displayName: 'Install system dependencies for maplibre-gl-native'
+
       - script: |
           cd backend
+          npm cache clean --force
           npm install --legacy-peer-deps
           npm install ajv-draft-04
         displayName: "Install tool dependencies"

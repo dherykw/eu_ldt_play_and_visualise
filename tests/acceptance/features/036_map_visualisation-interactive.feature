@@ -18,7 +18,7 @@ Feature: [P&V-VIZ05] Display map element details (ID: 12844)
       | UCS_test_<interactive> | test        | Private    | Liberty_layer         | Valencia       |
     And I add layer in map with:
       | Name     | DataLayers | Type   | Color  | Opacity | interactive   |
-      | UCS_test | UCS_Test   | Circle | ffc0cb | 100     | <interactive> |
+      | Pinkie | Pinkie   | Circle | ffc0cb | 100     | <interactive> |
     And I click "Save" button
     Then warning dialog "Save" appear
     When I click "Save" button
@@ -31,12 +31,12 @@ Feature: [P&V-VIZ05] Display map element details (ID: 12844)
   @TC12845
   Scenario: P&V-VIZ05-FTC01 - The system successfully displays the map element details for a selected element without associated element-type plots.
     And I click Open on "UCS_test_true" map
-    When I click on map positon x:819 y:206
+    When I click on map positon x:848 y:265
     Then I should see element details
 
   Scenario: P&V-VIZ05-FTC0x - The system does not displays the map element details for a selected element.
     And I click Open on "UCS_test_false" map
-    When I click on map positon x:819 y:206
+    When I click on map positon x:848 y:265
     Then I should not see element details
 
 
@@ -44,11 +44,11 @@ Feature: [P&V-VIZ05] Display map element details (ID: 12844)
   Scenario: P&V-VIZ05-FTC01 - The system successfully displays the map element details for a selected element without associated element-type plots. - 3D view
     And I click Open on "UCS_test_true" map
     And I click "3D View" button
-    When I click on map positon x:787 y:348
+    When I click on map positon x:856 y:377
     Then I should see element details
 
   Scenario: P&V-VIZ05-FTC0x - The system does not displays the map element details for a selected element - 3D view
     And I click Open on "UCS_test_false" map
     And I click "3D View" button
-    When I click on map positon x:787 y:348
+    When I click on map positon x:856 y:377
     Then I should not see element details

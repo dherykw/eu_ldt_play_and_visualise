@@ -166,6 +166,8 @@ export class CommonPage {
         }
         await this.filterContainer.getByRole("textbox", {name: UI.FILTER_SEARCH_LABEL})
             .fill(name);
+        await this.filterContainer.getByRole("textbox", {name: UI.FILTER_SEARCH_LABEL})
+            .press('Tab');
         await this.page.waitForLoadState("networkidle");
     }
 

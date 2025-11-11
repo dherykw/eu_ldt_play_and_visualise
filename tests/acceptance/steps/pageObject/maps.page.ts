@@ -40,7 +40,9 @@ export class MapsPage extends CommonPage {
     readonly mapItemLocator: (name: string) => Locator;
     readonly moreButtonInMap: (name: string) => Locator;
     readonly addLayerToMapButton: Locator;
+    readonly addPlotToMapButton: Locator;
     readonly mapItemsListLayersLocator: Locator;
+    readonly mapItemsListPlotsLocator: Locator;
     readonly mapActionButtons: (name: string) => Locator;
     readonly visibilityButton: (name: string) => Locator;
     readonly mapsFormItems: Locator;
@@ -60,10 +62,12 @@ export class MapsPage extends CommonPage {
         this.mapVisualisationForm = page.getByTestId(UI.MAP_FORM_TESTID)
         this.mapsSubmenu = page.locator('.mapsbar');
         this.mapGridLocator = page.getByTestId('map-grid-container');
+        this.mapItemsListLayersLocator = this.page.getByTestId('maps-form-list-Layers')
+        this.mapItemsListPlotsLocator = this.page.getByTestId('maps-form-list-Plots')
         this.mapItemLocator = (name: string) => this.mapGridLocator.getByTestId(/map-item-/).filter({hasText: name});
         this.moreButtonInMap = (name: string) => this.mapItemLocator(name).locator("[id^=\"long-button-\"]");
-        this.addLayerToMapButton = this.mapVisualisationForm.getByText(UI.ADD_BUTTON_TEXT, {exact: true});
-        this.mapItemsListLayersLocator = this.page.getByTestId('maps-form-list-Layers')
+        this.addLayerToMapButton = this.mapItemsListLayersLocator.getByText(UI.ADD_BUTTON_TEXT, {exact: true});
+        this.addPlotToMapButton = this.mapItemsListPlotsLocator.getByText(UI.ADD_BUTTON_TEXT, {exact: true});
         this.mapsFormItems = this.page.getByTestId('maps-form-item')
         this.layoutColorPickerLocator = this.page.getByTestId('configuration.color-color-selector')
         this.visibilityButton = (name: string) => this.mapsFormItems.filter({hasText: name}).getByTestId('maps-form-list-item-visibility');
@@ -408,11 +412,11 @@ export class MapsPage extends CommonPage {
 
     async checkElementDetails(isDisplayed: boolean) {
         if(isDisplayed) {
-            await expect(this.page.getByRole('heading', {name: 'Element details'})).toBeVisible();
+            await expect(this.page.getByRole('heading', {name: 'Element Details'}).first()).toBeVisible();
             await expect(this.page.getByRole('columnheader', {name: 'Value'})).toBeVisible();
             await expect(this.page.getByRole('columnheader', {name: 'Property'})).toBeVisible();
         } else {
-            await expect(this.page.getByRole('heading', {name: 'Element details'})).not.toBeVisible();
+            await expect(this.page.getByRole('heading', {name: 'Element Details'})).not.toBeVisible();
         }
     }
 

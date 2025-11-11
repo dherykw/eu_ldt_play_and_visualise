@@ -64,6 +64,6 @@ When(/^layers in map are sorted as below:$/, async ({}, layerTable: DataTable) =
 When('I move {string} layer on top', async ({}, name: string) => {
     await mapsPage.moveLayerToTop(name)
 });
-When(/^I add new Layer$/, async ({page}) => {
-    await page.getByText('Add', {exact: true}).click()
+When(/^I add new Layer$/, async () => {
+    await mapsPage.addLayerToMapButton.click()
 });

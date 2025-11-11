@@ -22,12 +22,12 @@ Feature: [P&V-PLO01] Create and configure a new plot for a data layer (ID: 12680
       | Name         | Association Type |
       | UCS_Bar_plot | Layer            |
     And I configure plot options:
-      | Option       | Value       |
-      | X Axis Title | 1           |
-      | Y Axis Title | 2           |
-      | Categories   | Building Id |
-      | Values       | Cost        |
-      | Bar style    | Horizontal  |
+      | Option       | Value      |
+      | X Axis Title | 1          |
+      | Y Axis Title | 2          |
+      | Categories   | Capin      |
+      | Values       | Pop Other  |
+      | Bar style    | Horizontal |
     And I click "Save" button
     Then warning dialog "Save" appear
     When I click "Save" button
@@ -47,9 +47,9 @@ Feature: [P&V-PLO01] Create and configure a new plot for a data layer (ID: 12680
       | Name         | Association Type |
       | UCS_Pie_plot | Element          |
     And I configure plot options:
-      | Option     | Value       |
-      | Categories | Building Id |
-      | Values     | Cost        |
+      | Option     | Value     |
+      | Categories | Capin     |
+      | Values     | Pop Other |
     And I click "Save" button
     Then warning dialog "Save" appear
     When I click "Save" button
@@ -74,7 +74,7 @@ Feature: [P&V-PLO01] Create and configure a new plot for a data layer (ID: 12680
       | Y Axis Title    | 2                  |
       | Histogram Style | Vertical           |
       | Histogram Type  | Absolute Frequency |
-      | Values          | Cost               |
+      | Values          | Pop Other          |
       | Interval        | 1                  |
       | Min Value       | 7                  |
       | Max Value       | 8                  |
@@ -97,11 +97,11 @@ Feature: [P&V-PLO01] Create and configure a new plot for a data layer (ID: 12680
       | Name             | Association Type |
       | UCS_Scatter_plot | Layer            |
     And I configure plot options:
-      | Option       | Value       |
-      | X Axis Title | 1           |
-      | Y Axis Title | 2           |
-      | X Axis       | Building Id |
-      | Y Axis       | Cost        |
+      | Option       | Value     |
+      | X Axis Title | 1         |
+      | Y Axis Title | 2         |
+      | X Axis       | Capin     |
+      | Y Axis       | Pop Other |
     And I click "Save" button
     Then warning dialog "Save" appear
     When I click "Save" button
@@ -121,11 +121,11 @@ Feature: [P&V-PLO01] Create and configure a new plot for a data layer (ID: 12680
       | Name          | Association Type |
       | UCS_Time_plot | Element          |
     And I configure plot options:
-      | Option       | Value |
-      | X Axis Title | 1     |
-      | Y Axis Title | 2     |
-      | Categories   | Building Id     |
-      | Values       | Cost     |
+      | Option       | Value     |
+      | X Axis Title | 1         |
+      | Y Axis Title | 2         |
+      | Categories   | Capin     |
+      | Values       | Pop Other |
     And I click "Save" button
     Then warning dialog "Save" appear
     When I click "Save" button
@@ -158,13 +158,13 @@ Feature: [P&V-PLO01] Create and configure a new plot for a data layer (ID: 12680
     Then error message "This field is required" appear for required field
 
     Examples:
-      | plotName        | XAxisTitle | YAxisTitle | Categories  | Values | BarType    |
-      |                 | XAxisTitle | YAxisTitle | Building Id | Cost   | Horizontal |
-      | FTC02_no_assoc  |            | YAxisTitle | Building Id | Cost   | Horizontal |
-      | FTC02_no_target | XAxisTitle |            | Building Id | Cost   | Horizontal |
-      | FTC02_no_target | XAxisTitle | YAxisTitle |             | Cost   | Horizontal |
-      | FTC02_no_target | XAxisTitle | YAxisTitle | Building Id |        | Horizontal |
-      | FTC02_no_target | XAxisTitle | YAxisTitle | Building Id | Cost   |            |
+      | plotName        | XAxisTitle | YAxisTitle | Categories | Values    | BarType    |
+      |                 | XAxisTitle | YAxisTitle | Capin      | Pop Other | Horizontal |
+      | FTC02_no_assoc  |            | YAxisTitle | Capin      | Pop Other | Horizontal |
+      | FTC02_no_target | XAxisTitle |            | Capin      | Pop Other | Horizontal |
+      | FTC02_no_target | XAxisTitle | YAxisTitle |            | Pop Other | Horizontal |
+      | FTC02_no_target | XAxisTitle | YAxisTitle | Capin      |           | Horizontal |
+      | FTC02_no_target | XAxisTitle | YAxisTitle | Capin      | Pop Other |            |
 
 
   @TC12693
@@ -180,9 +180,9 @@ Feature: [P&V-PLO01] Create and configure a new plot for a data layer (ID: 12680
       | Name            | Association Type |
       | FTC03_API_error | Layer            |
     And I configure plot options:
-      | Option     | Value       |
-      | Categories | Building Id |
-      | Values     | Cost        |
+      | Option     | Value     |
+      | Categories | Capin     |
+      | Values     | Pop Other |
     And plots are unavailable
     And I click "Save" button
     Then warning dialog "Save" appear
@@ -221,9 +221,9 @@ Feature: [P&V-PLO01] Create and configure a new plot for a data layer (ID: 12680
       | Name         | Association Type |
       | UCS_Bar_plot | Layer            |
     And I configure plot options:
-      | Option     | Value       |
-      | Categories | Building Id |
-      | Values     | Cost        |
+      | Option     | Value     |
+      | Categories | Capin     |
+      | Values     | Pop Other |
     And I click "Save" button
     Then warning dialog "Save" appear
     When I click "Save" button

@@ -36,6 +36,7 @@ vi.mock('../../../src/services/report-file.service.js');
 vi.mock('../../../src/providers/provider-resolver.js');
 
 const VALID_TOKEN = `valid-token-${Date.now()}`;
+const INVALID_TOKEN = `invalid-token-${Date.now()}`;
 
 describe('Report Controller', () => {
   let mockReply: Partial<FastifyReply>;
@@ -197,7 +198,7 @@ describe('Report Controller', () => {
       }>({
         params: { mapId },
         body: mockReportData,
-        cookies: { access_token: 'invalid-token' },
+        cookies: { access_token: INVALID_TOKEN },
       });
 
       const error = new Error('Failed to fetch user info');
@@ -1104,7 +1105,7 @@ describe('Report Controller', () => {
       }>({
         params: { mapId, reportId },
         body: mockReportData,
-        cookies: { access_token: 'invalid-token' },
+        cookies: { access_token: INVALID_TOKEN },
       });
 
       const error = new Error('Failed to fetch user info');
@@ -1303,7 +1304,7 @@ describe('Report Controller', () => {
         Params: { mapId: string; reportId: string };
       }>({
         params: { mapId, reportId },
-        cookies: { access_token: 'invalid-token' },
+        cookies: { access_token: INVALID_TOKEN },
       });
 
       const error = new Error('Failed to fetch user info');

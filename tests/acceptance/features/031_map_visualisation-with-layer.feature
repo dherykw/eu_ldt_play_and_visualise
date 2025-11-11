@@ -193,3 +193,45 @@ Feature: [P&V-MAP03] Add an additional data layer to a map (ID: 12731)
     And I click "Cancel" button
     Then "Data layer deleted successfully" message is not displayed
 
+
+  @TC12745
+  Scenario: P&V-MAP01-FTC01 - Successfully include one or more plots in a map when the user confirms the selection
+    Given I am logged in as technician
+    And I navigate to "Maps"
+    When I click "New map" button
+    And a form to add a new map visualisation is displayed
+    When I fill maps visualisation form with:
+      | Name    | Description | Scope Type | Map Style Information |
+      | PLOT_01 | test        | Public     | BaseLayer             |
+    And I add plots in map with:
+      | DataLayers  | Plot         |
+      | AT_Test_bar | Map_test_bar |
+      | AT_Test_pie | Map_test_pie |
+    And plot icon is visible on map
+    And I click "Save" button
+    Then warning dialog "Save" appear
+    When I click "Save" button
+    Then "A new map has been added" message is displayed
+
+  @tech
+  Scenario: P&V-MAP01-FTC0X - Successfully display plot details
+    Given I am logged in as technician
+    And I navigate to "Maps"
+    And I click Open on "PLOT_01" map
+    And plot icon is visible on map
+    When I click on plot icon
+    Then I can see plot details:
+      | Plot         |
+      | Map_test_bar |
+      | Map_test_pie |
+
+  @TC12746 @tech @only
+  Scenario: P&V-MAP01-FTC02 - Attempt to include plots when no plots are available for the selected layer and verify the error message is displayed
+    Given I am logged in as technician
+    And I navigate to "Maps"
+    And I click Open on "PLOT_01" map
+    And plot icon is visible on map
+    And plots are unavailable
+    When I click on plot icon
+    Then I can see "Error loading plots" message
+    And I can see "Internal Server Error" message

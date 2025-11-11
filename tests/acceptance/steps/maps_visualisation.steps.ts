@@ -149,8 +149,8 @@ When(/^I move the map (up|down)$/, async ({}, direction: string) => {
     await mapsPage.moveMap(direction)
 });
 
-Given(/^I open Layers information$/, async ({}) => {
-    await mapsPage.layerButtonLocator.click()
+Given(/^I open (Layers|Plots) information$/, async ({}) => {
+    await mapsPage.layerPlotButtonLocator.click()
 });
 When(/^I rotate map to the (left|right)$/, async ({}, direction: 'left' | 'right') => {
     await mapsPage.rotateMap(direction)

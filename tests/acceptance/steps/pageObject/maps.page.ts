@@ -29,7 +29,8 @@ const UI = {
     ZOOM_PREFIX: "Zoom ",
     INTERACTIVE_LABEL: "Interactive",
     TYPE_LABEL: "Type",
-    DATALAYERS_LABEL: "DataLayers"
+    DATALAYERS_LABEL: "DataLayers",
+    PLOT_LABEL: "Plot"
 } as const;
 
 export class MapsPage extends CommonPage {
@@ -52,7 +53,7 @@ export class MapsPage extends CommonPage {
     readonly zoomButton: (name: string) => Locator
     readonly mapLocator: Locator
     readonly mapCompareLocator: Locator
-    readonly layerButtonLocator: Locator
+    readonly layerPlotButtonLocator: Locator
     readonly mapButtonLocator: Locator
     readonly interactiveSwitchLocator:Locator
 
@@ -76,7 +77,7 @@ export class MapsPage extends CommonPage {
         this.zoomButton = (option: string) => this.page.getByRole('button', {name: `${UI.ZOOM_PREFIX}${option}`})
         this.mapLocator = this.page.getByTestId('map-view-container')
         this.mapCompareLocator = this.page.getByTestId('map-compare-one')
-        this.layerButtonLocator = this.mapVisualisationForm.getByTestId('layers-plots-button')
+        this.layerPlotButtonLocator = this.mapVisualisationForm.getByTestId('layers-plots-button')
         this.mapButtonLocator = this.mapVisualisationForm.getByTestId('map-information-button')
         this.interactiveSwitchLocator = this.page.getByRole('checkbox', { name: UI.INTERACTIVE_LABEL })
     }
@@ -246,6 +247,43 @@ export class MapsPage extends CommonPage {
         for (const layerData of data) {
             await this.addLayerToMapButton.click();
             await this.fillLayerForm(layerData);
+            await this.page.getByRole('button', {name: UI.CONFIRM_BUTTON_TEXT}).click();
+        }
+    }
+
+    async fillPlotForm(data: any) {
+        if (data['DataLayers'] !== undefined) {
+            await this.mapItemsListPlotsLocator.getByRole('combobox', {name: UI.DATALAYERS_LABEL}).click();
+            if (data['DataLayers'] === '') {
+                if (await this.clearButton( UI.DATALAYERS_LABEL).isVisible()) {
+                    await this.clearButton( UI.DATALAYERS_LABEL).click();
+                } else {
+                    await this.mapItemsListPlotsLocator.getByRole('combobox', {name:  UI.DATALAYERS_LABEL}).press('Tab');
+                }
+            } else {
+                await this.page.getByRole('combobox', {name:  UI.DATALAYERS_LABEL}).fill(data['DataLayers']);
+                await this.page.getByRole('option', {name: data['DataLayers'], exact: true}).click();
+            }
+        }
+        if (data['Plot'] !== undefined) {
+            await this.mapItemsListPlotsLocator.getByRole('combobox', {name: UI.PLOT_LABEL}).click();
+            if (data['Plot'] === '') {
+                if (await this.clearButton( UI.PLOT_LABEL).isVisible()) {
+                    await this.clearButton( UI.PLOT_LABEL).click();
+                } else {
+                    await this.mapItemsListPlotsLocator.getByRole('combobox', {name:  UI.PLOT_LABEL}).press('Tab');
+                }
+            } else {
+                await this.page.getByRole('combobox', {name:  UI.PLOT_LABEL}).fill(data['Plot']);
+                await this.page.getByRole('option', {name: data['Plot'], exact: true}).click();
+            }
+        }
+    }
+
+    async fillAddingPlotToMapForm(data: any) {
+        for (const layerData of data) {
+            await this.addPlotToMapButton.click();
+            await this.fillPlotForm(layerData);
             await this.page.getByRole('button', {name: UI.CONFIRM_BUTTON_TEXT}).click();
         }
     }

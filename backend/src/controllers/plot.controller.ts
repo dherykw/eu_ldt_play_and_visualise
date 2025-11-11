@@ -13,10 +13,12 @@ import {
   listPlotsService,
   updatePlotService,
 } from '@services/plot.service.js';
+import { exportPlotAsDataFileService } from '@services/plotExport.service.js';
 import { FastifyReply, FastifyRequest } from 'fastify';
 import { constants as HTTP_CONSTANTS } from 'node:http2';
 import { authProvider } from '../providers/provider-resolver.js';
 import {
+  ExportFormat,
   PlotBody,
   PlotListRoute,
   PlotParams,
@@ -276,6 +278,66 @@ export const deletePlot = async (
 
     return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
       error: 'Error deleting plot',
+    });
+  }
+};
+
+function isValidFormat(format: string): format is ExportFormat {
+  return Object.values(ExportFormat).includes(format as ExportFormat);
+}
+
+export const exportPlotAsDataFile = async (
+  req: FastifyRequest<{ Params: PlotParams; Querystring: { format?: string } }>,
+  res: FastifyReply
+): Promise<void> => {
+  try {
+    const { dataLayerId, plotId } = req.params;
+    const { format } = req.query;
+
+    const normalizedFormat = format!.toLowerCase();
+
+    if (!isValidFormat(normalizedFormat)) {
+      return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+        error: 'Invalid format',
+        details: `Format must be one of: ${Object.values(ExportFormat).join(', ')}. Got: ${format}`,
+      });
+    }
+
+    const plotDataFile = await exportPlotAsDataFileService(
+      dataLayerId,
+      plotId,
+      normalizedFormat
+    );
+
+    return res
+      .header('Content-Type', plotDataFile.mimeType)
+      .header(
+        'Content-Disposition',
+        `attachment; filename="${plotDataFile.fileName}"`
+      )
+      .header('Cache-Control', 'no-cache')
+      .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
+      .send(plotDataFile.data);
+  } catch (error) {
+    req.log.error(error);
+
+    const errorMessage =
+      error instanceof Error ? error.message : 'Unknown error';
+
+    if (
+      errorMessage.includes('not found') ||
+      errorMessage.includes('DataLayer not found') ||
+      errorMessage.includes('Plot not found')
+    ) {
+      return res.status(HTTP_CONSTANTS.HTTP_STATUS_NOT_FOUND).send({
+        error: 'Not Found',
+        details: errorMessage,
+      });
+    }
+
+    return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
+      error: 'Error exporting plot data',
+      details: errorMessage,
     });
   }
 };

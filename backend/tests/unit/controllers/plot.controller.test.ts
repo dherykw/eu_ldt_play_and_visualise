@@ -12,6 +12,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   createPlot,
   deletePlot,
+  exportPlotAsDataFile,
   findDataLayerByName,
   listPlotById,
   listPlots,
@@ -27,6 +28,7 @@ import {
   listPlotsService,
   updatePlotService,
 } from '../../../src/services/plot.service';
+import { exportPlotAsDataFileService } from '../../../src/services/plotExport.service';
 import {
   PlotBody,
   PlotListRoute,
@@ -36,6 +38,7 @@ import { sanitizeResponse } from '../../../src/utils/sanitizeResponse';
 import { ACCESS_TOKEN_MOCK } from '../../constants';
 
 vi.mock('../../../src/services/plot.service');
+vi.mock('../../../src/services/plotExport.service');
 vi.mock('../../../src/providers/provider-resolver');
 vi.mock('../../../src/utils/sanitizeResponse');
 vi.mock('../../../src/models/plot.model', () => ({
@@ -1130,5 +1133,232 @@ describe('deletePlot controller', () => {
     expect(sendMock).toHaveBeenCalledWith({
       error: 'Error deleting plot',
     });
+  });
+});
+
+describe('exportPlotAsDataFile', () => {
+  let req: any;
+  let res: FastifyReply;
+  let statusMock: ReturnType<typeof vi.fn>;
+  let sendMock: ReturnType<typeof vi.fn>;
+  let headerMock: ReturnType<typeof vi.fn>;
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    statusMock = vi.fn().mockReturnThis();
+    sendMock = vi.fn();
+    headerMock = vi.fn().mockReturnThis();
+
+    req = {
+      params: {
+        dataLayerId: 'mock-data-layer-id',
+        plotId: 'mock-plot-id',
+      },
+      query: {
+        format: 'json',
+      },
+      log: {
+        error: vi.fn(),
+      },
+    };
+
+    res = {
+      status: statusMock,
+      send: sendMock,
+      header: headerMock,
+    } as unknown as FastifyReply;
+  });
+
+  it('should export plot data successfully in JSON format', async () => {
+    const mockExportData = {
+      data: '{"test": "data"}',
+      mimeType: 'application/json; charset=utf-8',
+      fileName: 'plot-test-data.json',
+    };
+
+    vi.mocked(exportPlotAsDataFileService).mockResolvedValue(mockExportData);
+
+    await exportPlotAsDataFile(req, res);
+
+    expect(exportPlotAsDataFileService).toHaveBeenCalledWith(
+      'mock-data-layer-id',
+      'mock-plot-id',
+      'json'
+    );
+    expect(headerMock).toHaveBeenCalledWith(
+      'Content-Type',
+      'application/json; charset=utf-8'
+    );
+    expect(headerMock).toHaveBeenCalledWith(
+      'Content-Disposition',
+      'attachment; filename="plot-test-data.json"'
+    );
+    expect(headerMock).toHaveBeenCalledWith('Cache-Control', 'no-cache');
+    expect(statusMock).toHaveBeenCalledWith(HTTP_CONSTANTS.HTTP_STATUS_OK);
+    expect(sendMock).toHaveBeenCalledWith('{"test": "data"}');
+  });
+
+  it('should export plot data successfully in CSV format', async () => {
+    req.query.format = 'csv';
+
+    const mockExportData = {
+      data: 'column1,column2\nvalue1,value2',
+      mimeType: 'text/csv; charset=utf-8',
+      fileName: 'plot-test-data.csv',
+    };
+
+    vi.mocked(exportPlotAsDataFileService).mockResolvedValue(mockExportData);
+
+    await exportPlotAsDataFile(req, res);
+
+    expect(exportPlotAsDataFileService).toHaveBeenCalledWith(
+      'mock-data-layer-id',
+      'mock-plot-id',
+      'csv'
+    );
+    expect(headerMock).toHaveBeenCalledWith(
+      'Content-Type',
+      'text/csv; charset=utf-8'
+    );
+    expect(headerMock).toHaveBeenCalledWith(
+      'Content-Disposition',
+      'attachment; filename="plot-test-data.csv"'
+    );
+    expect(statusMock).toHaveBeenCalledWith(HTTP_CONSTANTS.HTTP_STATUS_OK);
+    expect(sendMock).toHaveBeenCalledWith('column1,column2\nvalue1,value2');
+  });
+
+  it('should export plot data successfully in XML format', async () => {
+    req.query.format = 'xml';
+
+    const mockExportData = {
+      data: '<root><item>test</item></root>',
+      mimeType: 'application/xml; charset=utf-8',
+      fileName: 'plot-test-data.xml',
+    };
+
+    vi.mocked(exportPlotAsDataFileService).mockResolvedValue(mockExportData);
+
+    await exportPlotAsDataFile(req, res);
+
+    expect(exportPlotAsDataFileService).toHaveBeenCalledWith(
+      'mock-data-layer-id',
+      'mock-plot-id',
+      'xml'
+    );
+    expect(headerMock).toHaveBeenCalledWith(
+      'Content-Type',
+      'application/xml; charset=utf-8'
+    );
+    expect(statusMock).toHaveBeenCalledWith(HTTP_CONSTANTS.HTTP_STATUS_OK);
+  });
+
+  it('should handle uppercase format by normalizing to lowercase', async () => {
+    req.query.format = 'JSON';
+
+    const mockExportData = {
+      data: '{"test": "data"}',
+      mimeType: 'application/json; charset=utf-8',
+      fileName: 'plot-test-data.json',
+    };
+
+    vi.mocked(exportPlotAsDataFileService).mockResolvedValue(mockExportData);
+
+    await exportPlotAsDataFile(req, res);
+
+    expect(exportPlotAsDataFileService).toHaveBeenCalledWith(
+      'mock-data-layer-id',
+      'mock-plot-id',
+      'json'
+    );
+    expect(statusMock).toHaveBeenCalledWith(HTTP_CONSTANTS.HTTP_STATUS_OK);
+  });
+
+  it('should return 400 for invalid format', async () => {
+    req.query.format = 'invalid-format';
+
+    await exportPlotAsDataFile(req, res);
+
+    expect(exportPlotAsDataFileService).not.toHaveBeenCalled();
+    expect(statusMock).toHaveBeenCalledWith(
+      HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
+    );
+    expect(sendMock).toHaveBeenCalledWith({
+      error: 'Invalid format',
+      details: expect.stringContaining('invalid-format'),
+    });
+  });
+
+  it('should return 404 when plot is not found', async () => {
+    vi.mocked(exportPlotAsDataFileService).mockRejectedValue(
+      new Error('Plot not found')
+    );
+
+    await exportPlotAsDataFile(req, res);
+
+    expect(statusMock).toHaveBeenCalledWith(
+      HTTP_CONSTANTS.HTTP_STATUS_NOT_FOUND
+    );
+    expect(sendMock).toHaveBeenCalledWith({
+      error: 'Not Found',
+      details: 'Plot not found',
+    });
+  });
+
+  it('should return 404 when DataLayer is not found', async () => {
+    vi.mocked(exportPlotAsDataFileService).mockRejectedValue(
+      new Error('DataLayer not found')
+    );
+
+    await exportPlotAsDataFile(req, res);
+
+    expect(statusMock).toHaveBeenCalledWith(
+      HTTP_CONSTANTS.HTTP_STATUS_NOT_FOUND
+    );
+    expect(sendMock).toHaveBeenCalledWith({
+      error: 'Not Found',
+      details: 'DataLayer not found',
+    });
+  });
+
+  it('should return 500 for unknown errors', async () => {
+    vi.mocked(exportPlotAsDataFileService).mockRejectedValue(
+      new Error('Database connection error')
+    );
+
+    await exportPlotAsDataFile(req, res);
+
+    expect(statusMock).toHaveBeenCalledWith(
+      HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
+    );
+    expect(sendMock).toHaveBeenCalledWith({
+      error: 'Error exporting plot data',
+      details: 'Database connection error',
+    });
+  });
+
+  it('should handle non-Error exceptions', async () => {
+    vi.mocked(exportPlotAsDataFileService).mockRejectedValue(
+      'String error message'
+    );
+
+    await exportPlotAsDataFile(req, res);
+
+    expect(statusMock).toHaveBeenCalledWith(
+      HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
+    );
+    expect(sendMock).toHaveBeenCalledWith({
+      error: 'Error exporting plot data',
+      details: 'Unknown error',
+    });
+  });
+
+  it('should log errors', async () => {
+    const error = new Error('Test error');
+    vi.mocked(exportPlotAsDataFileService).mockRejectedValue(error);
+
+    await exportPlotAsDataFile(req, res);
+
+    expect(req.log.error).toHaveBeenCalledWith(error);
   });
 });

@@ -276,3 +276,46 @@ export const deletePlotSchema: FastifySchema = {
     500: errorResponseSchema,
   },
 };
+
+export const exportPlotDataSchema: FastifySchema = {
+  tags: ['Plots'],
+  summary: 'Export plot data',
+  description: 'Exports the data of a specific plot in the desired format.',
+  params: {
+    type: 'object',
+    properties: {
+      dataLayerId: {
+        type: 'string',
+        format: 'uuid',
+        description: 'ID of the data layer associated with the plot',
+      },
+      plotId: {
+        type: 'string',
+        description: 'ID of the plot to export',
+      },
+    },
+    required: ['dataLayerId', 'plotId'],
+  },
+  querystring: {
+    type: 'object',
+    properties: {
+      format: {
+        type: 'string',
+        enum: ['csv', 'json', 'xml'],
+        description: 'Desired export format',
+      },
+    },
+    required: ['format'],
+  },
+  response: {
+    200: {
+      description: 'Plot data exported successfully',
+      type: 'string',
+      produces: ['text/csv', 'application/json', 'application/xml'],
+    },
+    400: errorResponseSchema,
+    403: errorResponseSchema,
+    404: errorResponseSchema,
+    500: errorResponseSchema,
+  },
+};

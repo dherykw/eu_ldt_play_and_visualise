@@ -10,7 +10,6 @@ import mbgl, {
   RequestResponse,
   ResourceKind,
 } from '@maplibre/maplibre-gl-native';
-import { getMapByIdService } from '@services/map.service.js';
 import { IncomingMessage } from 'node:http';
 import https from 'node:https';
 import { DataLayerDataType } from '../types/dataLayer.types.js';
@@ -150,20 +149,4 @@ export async function renderMap(
   } finally {
     map.release();
   }
-}
-
-export async function renderMapID(
-  mapId: string,
-  userId: string,
-  width: number,
-  height: number,
-  onlyLayers: string[] = []
-): Promise<Buffer> {
-  const mapData = await getMapByIdService(mapId, userId);
-
-  if (!mapData) {
-    throw new Error('map not found');
-  }
-
-  return renderMap(mapData, width, height, onlyLayers);
 }

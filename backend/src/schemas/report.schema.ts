@@ -1,34 +1,6 @@
 import { FastifySchema } from 'fastify';
 import { errorResponseSchema } from './map.schema.js';
 
-export const reportConfigurationSchema = {
-  type: 'object',
-  properties: {
-    key: { type: 'string' },
-  },
-  additionalProperties: { type: 'string' },
-  required: ['key'],
-  description: 'Configuration object for layers and plots',
-};
-
-export const reportLayerSchema = {
-  type: 'object',
-  properties: {
-    id: { type: 'string', format: 'uuid' },
-    configuration: reportConfigurationSchema,
-  },
-  required: ['id', 'configuration'],
-};
-
-export const reportPlotSchema = {
-  type: 'object',
-  properties: {
-    id: { type: 'string', format: 'uuid' },
-    configuration: reportConfigurationSchema,
-  },
-  required: ['id', 'configuration'],
-};
-
 export const scopeSchema = {
   type: 'string',
   enum: ['PRIVATE', 'RESTRICTED', 'PUBLIC'],

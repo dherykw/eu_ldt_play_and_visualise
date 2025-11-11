@@ -9,10 +9,7 @@ import {
   updateReportService,
 } from '@services/report.service.js';
 import { sanitizeResponse } from '../utils/sanitizeResponse.js';
-import {
-  CreateReportSuccessResponse,
-  ReportBody,
-} from '../types/report.types.js';
+import { ReportResponseData, ReportBody } from '../types/report.types.js';
 import { toReportResponse } from '../utils/report.mapper.js';
 import { FilterRoute } from '../types/filter.type.js';
 import { authProvider } from '../providers/provider-resolver.js';
@@ -109,9 +106,7 @@ export const createReport = async (
       req.body,
       userInfo.sub
     );
-    const response: CreateReportSuccessResponse = toReportResponse(
-      createdReport
-    ) as CreateReportSuccessResponse;
+    const response: ReportResponseData = toReportResponse(createdReport);
 
     res
       .status(HTTP_CONSTANTS.HTTP_STATUS_CREATED)
@@ -174,6 +169,10 @@ export const listReports = async (
   res: FastifyReply
 ): Promise<void> => {
   try {
+    const { userInfo } = await authProvider.getUserInfo(
+      req.cookies.access_token
+    );
+
     let filters: any[] = [];
 
     if (req.query.filters) {
@@ -187,14 +186,12 @@ export const listReports = async (
       }
     }
 
-    const responses = await listReportsService(filters);
+    const responses = await listReportsService(filters, userInfo.sub);
     return res
       .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
       .send(sanitizeResponse(responses));
-  } catch {
-    return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
-      error: 'Error fetching reports',
-    });
+  } catch (error) {
+    return handleServiceError(error, res, 'fetching');
   }
 };
 
@@ -216,7 +213,10 @@ export const getReports = async (
       return;
     }
 
-    const reports = await getReportsService(mapId);
+    const { userInfo } = await authProvider.getUserInfo(
+      req.cookies.access_token
+    );
+    const reports = await getReportsService(mapId, userInfo.sub);
     res.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send(sanitizeResponse(reports));
   } catch (error) {
     handleServiceError(error, res, 'fetching');
@@ -250,7 +250,10 @@ export const getReportById = async (
       return;
     }
 
-    const report = await getReportByIdService(mapId, reportId);
+    const { userInfo } = await authProvider.getUserInfo(
+      req.cookies.access_token
+    );
+    const report = await getReportByIdService(mapId, reportId, userInfo.sub);
     res.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send(sanitizeResponse(report));
   } catch (error) {
     handleServiceError(error, res, 'fetching');

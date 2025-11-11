@@ -383,6 +383,7 @@ describe('Report Controller', () => {
   describe('getReports', () => {
     it('should get reports successfully', async () => {
       const mapId = 'map-123';
+      const userId = 'user-123';
 
       const reports = [
         {
@@ -400,13 +401,18 @@ describe('Report Controller', () => {
         Params: { mapId: string };
       }>({
         params: { mapId },
+        cookies: { access_token: 'valid-token' },
       });
 
+      vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+        userInfo: { sub: userId },
+      } as any);
       vi.mocked(getReportsService).mockResolvedValue(reports as any);
 
       await getReports(getReportsRequest, mockReply as FastifyReply);
 
-      expect(getReportsService).toHaveBeenCalledWith(mapId);
+      expect(authProvider.getUserInfo).toHaveBeenCalledWith('valid-token');
+      expect(getReportsService).toHaveBeenCalledWith(mapId, userId);
       expect(mockReply.status).toHaveBeenCalledWith(
         HTTP_CONSTANTS.HTTP_STATUS_OK
       );
@@ -418,6 +424,7 @@ describe('Report Controller', () => {
         Params: { mapId: string };
       }>({
         params: { mapId: '' },
+        cookies: { access_token: 'valid-token' },
       });
 
       await getReports(getReportsRequest, mockReply as FastifyReply);
@@ -442,13 +449,18 @@ describe('Report Controller', () => {
       'should handle "$description" service error',
       async ({ error }) => {
         const mapId = 'map-123';
+        const userId = 'user-123';
 
         const getReportsRequest = createMockRequest<{
           Params: { mapId: string };
         }>({
           params: { mapId },
+          cookies: { access_token: 'valid-token' },
         });
 
+        vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+          userInfo: { sub: userId },
+        } as any);
         vi.mocked(getReportsService).mockRejectedValue(error);
 
         await getReports(getReportsRequest, mockReply as FastifyReply);
@@ -464,13 +476,18 @@ describe('Report Controller', () => {
 
     it('should handle service errors with generic error messages', async () => {
       const mapId = 'map-123';
+      const userId = 'user-123';
 
       const getReportsRequest = createMockRequest<{
         Params: { mapId: string };
       }>({
         params: { mapId },
+        cookies: { access_token: 'valid-token' },
       });
 
+      vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+        userInfo: { sub: userId },
+      } as any);
       const error = new Error('Some generic error');
       vi.mocked(getReportsService).mockRejectedValue(error);
 
@@ -486,12 +503,18 @@ describe('Report Controller', () => {
 
     it('should handle non-Error exceptions (unknown type)', async () => {
       const mapId = 'map-123';
+      const userId = 'user-123';
+
       const getReportsRequest = createMockRequest<{
         Params: { mapId: string };
       }>({
         params: { mapId },
+        cookies: { access_token: 'valid-token' },
       });
 
+      vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+        userInfo: { sub: userId },
+      } as any);
       vi.mocked(getReportsService).mockRejectedValue(42);
 
       await getReports(getReportsRequest, mockReply as FastifyReply);
@@ -678,6 +701,7 @@ describe('Report Controller', () => {
     it('should get report by id successfully', async () => {
       const mapId = 'map-123';
       const reportId = 'report-123';
+      const userId = 'user-123';
 
       const expectedReport = {
         id: reportId,
@@ -693,13 +717,22 @@ describe('Report Controller', () => {
         Params: { mapId: string; reportId: string };
       }>({
         params: { mapId, reportId },
+        cookies: { access_token: 'valid-token' },
       });
 
+      vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+        userInfo: { sub: userId },
+      } as any);
       vi.mocked(getReportByIdService).mockResolvedValue(expectedReport as any);
 
       await getReportById(getReportByIdRequest, mockReply as FastifyReply);
 
-      expect(getReportByIdService).toHaveBeenCalledWith(mapId, reportId);
+      expect(authProvider.getUserInfo).toHaveBeenCalledWith('valid-token');
+      expect(getReportByIdService).toHaveBeenCalledWith(
+        mapId,
+        reportId,
+        userId
+      );
       expect(mockReply.status).toHaveBeenCalledWith(
         HTTP_CONSTANTS.HTTP_STATUS_OK
       );
@@ -713,6 +746,7 @@ describe('Report Controller', () => {
         Params: { mapId: string; reportId: string };
       }>({
         params: { mapId: '', reportId },
+        cookies: { access_token: 'valid-token' },
       });
 
       await getReportById(getReportByIdRequest, mockReply as FastifyReply);
@@ -733,6 +767,7 @@ describe('Report Controller', () => {
         Params: { mapId: string; reportId: string };
       }>({
         params: { mapId, reportId: '' },
+        cookies: { access_token: 'valid-token' },
       });
 
       await getReportById(getReportByIdRequest, mockReply as FastifyReply);
@@ -762,12 +797,18 @@ describe('Report Controller', () => {
       async ({ error }) => {
         const mapId = 'map-123';
         const reportId = 'report-123';
+        const userId = 'user-123';
+
         const getReportByIdRequest = createMockRequest<{
           Params: { mapId: string; reportId: string };
         }>({
           params: { mapId, reportId },
+          cookies: { access_token: 'valid-token' },
         });
 
+        vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+          userInfo: { sub: userId },
+        } as any);
         vi.mocked(getReportByIdService).mockRejectedValue(error);
 
         await getReportById(getReportByIdRequest, mockReply as FastifyReply);
@@ -790,12 +831,18 @@ describe('Report Controller', () => {
       async ({ error }) => {
         const mapId = 'map-123';
         const reportId = 'report-123';
+        const userId = 'user-123';
+
         const getReportByIdRequest = createMockRequest<{
           Params: { mapId: string; reportId: string };
         }>({
           params: { mapId, reportId },
+          cookies: { access_token: 'valid-token' },
         });
 
+        vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+          userInfo: { sub: userId },
+        } as any);
         vi.mocked(getReportByIdService).mockRejectedValue(error);
 
         await getReportById(getReportByIdRequest, mockReply as FastifyReply);
@@ -813,12 +860,18 @@ describe('Report Controller', () => {
     it('should handle service errors with generic error messages', async () => {
       const mapId = 'map-123';
       const reportId = 'report-123';
+      const userId = 'user-123';
+
       const getReportByIdRequest = createMockRequest<{
         Params: { mapId: string; reportId: string };
       }>({
         params: { mapId, reportId },
+        cookies: { access_token: 'valid-token' },
       });
 
+      vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+        userInfo: { sub: userId },
+      } as any);
       const error = new Error('Some generic error');
       vi.mocked(getReportByIdService).mockRejectedValue(error);
 
@@ -835,12 +888,18 @@ describe('Report Controller', () => {
     it('should handle non-Error exceptions (unknown type)', async () => {
       const mapId = 'map-123';
       const reportId = 'report-123';
+      const userId = 'user-123';
+
       const getReportByIdRequest = createMockRequest<{
         Params: { mapId: string; reportId: string };
       }>({
         params: { mapId, reportId },
+        cookies: { access_token: 'valid-token' },
       });
 
+      vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+        userInfo: { sub: userId },
+      } as any);
       vi.mocked(getReportByIdService).mockRejectedValue({ unexpected: true });
 
       await getReportById(getReportByIdRequest, mockReply as FastifyReply);
@@ -856,6 +915,7 @@ describe('Report Controller', () => {
 
   describe('listReports', () => {
     it('should list reports with filters successfully', async () => {
+      const userId = 'user-123';
       const filters = [{ field: 'name', op: 'equals', value: 'Test Report' }];
 
       const mockReports = [
@@ -872,13 +932,18 @@ describe('Report Controller', () => {
 
       const listReportsRequest = createMockRequest<FilterRoute>({
         query: { filters: JSON.stringify(filters) },
+        cookies: { access_token: 'valid-token' },
       });
 
+      vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+        userInfo: { sub: userId },
+      } as any);
       vi.mocked(listReportsService).mockResolvedValue(mockReports as any);
 
       await listReports(listReportsRequest, mockReply as FastifyReply);
 
-      expect(listReportsService).toHaveBeenCalledWith(filters);
+      expect(authProvider.getUserInfo).toHaveBeenCalledWith('valid-token');
+      expect(listReportsService).toHaveBeenCalledWith(filters, userId);
       expect(mockReply.status).toHaveBeenCalledWith(
         HTTP_CONSTANTS.HTTP_STATUS_OK
       );
@@ -888,6 +953,7 @@ describe('Report Controller', () => {
     it('should handle invalid filters format', async () => {
       const listReportsRequest = createMockRequest<FilterRoute>({
         query: { filters: 'invalid-json' },
+        cookies: { access_token: 'valid-token' },
       });
 
       await listReports(listReportsRequest, mockReply as FastifyReply);
@@ -902,12 +968,17 @@ describe('Report Controller', () => {
     });
 
     it('should handle service errors', async () => {
+      const userId = 'user-123';
       const filters = [{ field: 'name', op: 'equals', value: 'Test Report' }];
 
       const listReportsRequest = createMockRequest<FilterRoute>({
         query: { filters: JSON.stringify(filters) },
+        cookies: { access_token: 'valid-token' },
       });
 
+      vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+        userInfo: { sub: userId },
+      } as any);
       vi.mocked(listReportsService).mockRejectedValue(
         new Error('Service error')
       );
@@ -915,16 +986,19 @@ describe('Report Controller', () => {
       await listReports(listReportsRequest, mockReply as FastifyReply);
 
       expect(mockReply.status).toHaveBeenCalledWith(
-        HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
+        HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
       );
       expect(mockReply.send).toHaveBeenCalledWith({
-        error: 'Error fetching reports',
+        error: 'Error fetching report',
       });
     });
 
     it('should work without filters', async () => {
+      const userId = 'user-123';
+
       const listReportsRequest = createMockRequest<FilterRoute>({
         query: {},
+        cookies: { access_token: 'valid-token' },
       });
 
       const mockReports = [
@@ -939,11 +1013,15 @@ describe('Report Controller', () => {
         },
       ];
 
+      vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+        userInfo: { sub: userId },
+      } as any);
       vi.mocked(listReportsService).mockResolvedValue(mockReports as any);
 
       await listReports(listReportsRequest, mockReply as FastifyReply);
 
-      expect(listReportsService).toHaveBeenCalledWith([]);
+      expect(authProvider.getUserInfo).toHaveBeenCalledWith('valid-token');
+      expect(listReportsService).toHaveBeenCalledWith([], userId);
       expect(mockReply.status).toHaveBeenCalledWith(
         HTTP_CONSTANTS.HTTP_STATUS_OK
       );

@@ -14,7 +14,7 @@ import {
 } from '../utils/assetHelper.js';
 import { insertAsset, updateAssetWithLineage } from './asset.service.js';
 import {
-  ReportListResponse,
+  ReportResponseData,
   ReportBody,
   ReportCreationData,
 } from '../types/report.types.js';
@@ -213,16 +213,33 @@ export async function createReportService(
 }
 
 export async function listReportsService(
-  filters: FilterParams[]
-): Promise<ReportListResponse[]> {
+  filters: FilterParams[],
+  userId: string
+): Promise<ReportResponseData[]> {
+  if (!userId) {
+    throw new Error('UserId is required');
+  }
+
   const filter = buildQuery(filters, Report);
 
+  const permissionFilter = {
+    [Op.or]: [
+      { scope: 'PUBLIC' },
+      { scope: 'RESTRICTED' },
+      { [Op.and]: [{ scope: 'PRIVATE' }, { owner_id: userId }] },
+    ],
+  };
+
+  const combinedFilter = filters
+    ? { [Op.and]: [filter, permissionFilter] }
+    : permissionFilter;
+
   const reports = await Report.findAll({
-    where: filter,
+    where: combinedFilter,
     order: [['createdAt', 'DESC']],
   });
 
-  const reportsResponse: ReportListResponse[] = reports.map((report) =>
+  const reportsResponse: ReportResponseData[] = reports.map((report) =>
     toReportResponse(report)
   );
 
@@ -230,15 +247,24 @@ export async function listReportsService(
 }
 
 export async function getReportsService(
-  mapId: string
-): Promise<ReportListResponse[]> {
+  mapId: string,
+  userId: string
+): Promise<ReportResponseData[]> {
   if (!mapId) {
     throw new Error('MapId is required');
+  }
+
+  if (!userId) {
+    throw new Error('UserId is required');
   }
 
   const map = await Map.findByPk(mapId);
   if (!map) {
     throw new Error('Map not found');
+  }
+
+  if (map.scope_type === 'PRIVATE' && map.owner_id !== userId) {
+    throw new Error('Forbidden access to private map reports');
   }
 
   const reports = await Report.findAll({
@@ -248,7 +274,7 @@ export async function getReportsService(
     order: [['createdAt', 'DESC']],
   });
 
-  const reportsResponse: ReportListResponse[] = reports.map((report) =>
+  const reportsResponse: ReportResponseData[] = reports.map((report) =>
     toReportResponse(report)
   );
 
@@ -257,14 +283,19 @@ export async function getReportsService(
 
 export async function getReportByIdService(
   mapId: string,
-  reportId: string
-): Promise<ReportListResponse> {
+  reportId: string,
+  userId: string
+): Promise<ReportResponseData> {
   if (!mapId) {
     throw new Error('MapId is required');
   }
 
   if (!reportId) {
     throw new Error('ReportId is required');
+  }
+
+  if (!userId) {
+    throw new Error('UserId is required');
   }
 
   const map = await Map.findByPk(mapId);
@@ -281,6 +312,10 @@ export async function getReportByIdService(
 
   if (!report) {
     throw new Error('Report not found');
+  }
+
+  if (map.scope_type === 'PRIVATE' && map.owner_id !== userId) {
+    throw new Error('Forbidden access to private map report');
   }
 
   return toReportResponse(report);

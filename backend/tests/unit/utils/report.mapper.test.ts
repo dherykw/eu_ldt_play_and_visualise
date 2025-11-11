@@ -11,8 +11,8 @@ describe('toReportResponse', () => {
         owner_id: 'user-123',
         map_id: 'map-123',
         scope: 'PUBLIC',
-        layers: [{ id: 'layer-1', configuration: { key: 'value' } }],
-        plots: [{ id: 'plot-1', configuration: { key: 'value' } }],
+        layers: ['layer-key-1', 'layer-key-2'],
+        plots: ['plot-uuid-1', 'plot-uuid-2'],
         frecuency: 'weekly',
       },
     };
@@ -25,8 +25,8 @@ describe('toReportResponse', () => {
       description: 'Test Description',
       owner: 'user-123',
       scope: 'PUBLIC',
-      layers: [{ id: 'layer-1', configuration: { key: 'value' } }],
-      plots: [{ id: 'plot-1', configuration: { key: 'value' } }],
+      layers: ['layer-key-1', 'layer-key-2'],
+      plots: ['plot-uuid-1', 'plot-uuid-2'],
       frecuency: 'weekly',
     });
   });
@@ -39,8 +39,8 @@ describe('toReportResponse', () => {
       owner_id: 'user-123',
       map_id: 'map-123',
       scope: 'RESTRICTED',
-      layers: [{ id: 'layer-1', configuration: { key: 'value' } }],
-      plots: [{ id: 'plot-1', configuration: { key: 'value' } }],
+      layers: ['layer-key-3'],
+      plots: ['plot-uuid-3', 'plot-uuid-4'],
       frecuency: 'monthly',
     };
 
@@ -52,8 +52,8 @@ describe('toReportResponse', () => {
       description: 'Test Description',
       owner: 'user-123',
       scope: 'RESTRICTED',
-      layers: [{ id: 'layer-1', configuration: { key: 'value' } }],
-      plots: [{ id: 'plot-1', configuration: { key: 'value' } }],
+      layers: ['layer-key-3'],
+      plots: ['plot-uuid-3', 'plot-uuid-4'],
       frecuency: 'monthly',
     });
   });

@@ -225,7 +225,7 @@ Feature: [P&V-MAP03] Add an additional data layer to a map (ID: 12731)
       | Map_test_bar |
       | Map_test_pie |
 
-  @TC12746 @tech @only
+  @TC12746 @tech
   Scenario: P&V-MAP01-FTC02 - Attempt to include plots when no plots are available for the selected layer and verify the error message is displayed
     Given I am logged in as technician
     And I navigate to "Maps"

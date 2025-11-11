@@ -97,13 +97,14 @@ jobs:
             libjpeg-turbo8 \
             libopengl0 \
             libpng16-16 \
+            libpng-dev \
             libuv1-dev \
             libwebp-dev \
             xvfb \
             fonts-liberation \
             fontconfig
         displayName: 'Install system dependencies for maplibre-gl-native'
-        
+
       - script: |
           cd backend
           npm install --legacy-peer-deps

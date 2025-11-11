@@ -106,9 +106,11 @@ jobs:
         displayName: 'Install system dependencies for maplibre-gl-native'
 
       - script: |
+          npm cache clean --force
           cd backend
           npm install --legacy-peer-deps
           npm install ajv-draft-04
+          npm rebuild
         displayName: "Install tool dependencies"
       - script: |
           cd backend

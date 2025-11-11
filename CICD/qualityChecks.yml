@@ -85,8 +85,8 @@ jobs:
         inputs:
           version: "22.14"
         displayName: "Install Node.js"
-      - name: Install system dependencies
-        run: |
+
+      - script: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
             libcurl4 \
@@ -103,6 +103,7 @@ jobs:
             fonts-liberation \
             fontconfig
         displayName: 'Install system dependencies for maplibre-gl-native'
+        
       - script: |
           cd backend
           npm install --legacy-peer-deps

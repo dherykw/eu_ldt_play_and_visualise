@@ -11,10 +11,12 @@ import {
   getReportByNameService,
   listReportsService,
   updateReportService,
+  deleteReportService,
 } from '../../../src/services/report.service.js';
 import {
   createAssetHandler,
   updateAssetHandler,
+  deleteAssetHandler,
 } from '../../../src/utils/assetHelper.js';
 import {
   insertAsset,
@@ -1394,6 +1396,131 @@ describe('Report Service', () => {
       await expect(
         updateReportService(mapId, reportId, updateData, userId)
       ).rejects.toThrow('Database error');
+      expect(mockTransaction.rollback).toHaveBeenCalled();
+    });
+  });
+
+  describe('deleteReportService', () => {
+    it('should delete a report successfully', async () => {
+      const mapId = 'map-123';
+      const reportId = 'report-123';
+      const userId = 'user-123';
+
+      const mockMap = { id: mapId };
+      const mockReport = {
+        id: reportId,
+        destroy: vi.fn().mockResolvedValue(undefined),
+      };
+
+      const mockAssetsData = {
+        assetId: 'asset-123',
+        assetChange: { deleted: true },
+        assetLineage: {},
+      };
+
+      vi.mocked(Map.findByPk).mockResolvedValue(mockMap as any);
+      vi.mocked(Report.findOne).mockResolvedValue(mockReport as any);
+      vi.mocked(deleteAssetHandler).mockResolvedValue(mockAssetsData as any);
+      vi.mocked(updateAssetWithLineage).mockResolvedValue(undefined);
+
+      const result = await deleteReportService(mapId, reportId, userId);
+
+      expect(Map.findByPk).toHaveBeenCalledWith(mapId);
+      expect(Report.findOne).toHaveBeenCalledWith({
+        where: { id: reportId, map_id: mapId },
+      });
+      expect(mockReport.destroy).toHaveBeenCalledWith({
+        transaction: mockTransaction,
+      });
+      expect(deleteAssetHandler).toHaveBeenCalledWith(reportId, userId);
+      expect(updateAssetWithLineage).toHaveBeenCalledWith(
+        'asset-123',
+        { deleted: true },
+        {},
+        mockTransaction
+      );
+      expect(mockTransaction.commit).toHaveBeenCalled();
+      expect(result).toBe(true);
+    });
+
+    it('should throw error when mapId is missing', async () => {
+      await expect(
+        deleteReportService('', 'report-123', 'user-123')
+      ).rejects.toThrow('Map ID is required');
+    });
+
+    it('should throw error when reportId is missing', async () => {
+      await expect(
+        deleteReportService('map-123', '', 'user-123')
+      ).rejects.toThrow('Report ID is required');
+    });
+
+    it('should throw error when userId is missing', async () => {
+      await expect(
+        deleteReportService('map-123', 'report-123', '')
+      ).rejects.toThrow('Owner ID is required');
+    });
+
+    it('should throw error when map is not found', async () => {
+      vi.mocked(Map.findByPk).mockResolvedValue(null);
+
+      await expect(
+        deleteReportService('map-123', 'report-123', 'user-123')
+      ).rejects.toThrow('Map not found');
+    });
+
+    it('should throw error when report is not found', async () => {
+      const mapId = 'map-123';
+      const reportId = 'report-123';
+      const userId = 'user-123';
+      const mockMap = { id: mapId };
+
+      vi.mocked(Map.findByPk).mockResolvedValue(mockMap as any);
+      vi.mocked(Report.findOne).mockResolvedValue(null);
+
+      await expect(
+        deleteReportService(mapId, reportId, userId)
+      ).rejects.toThrow('Report not found');
+    });
+
+    it('should rollback transaction on error', async () => {
+      const mapId = 'map-123';
+      const reportId = 'report-123';
+      const userId = 'user-123';
+      const mockMap = { id: mapId };
+      const mockReport = {
+        id: reportId,
+        destroy: vi.fn().mockRejectedValue(new Error('Database error')),
+      };
+
+      vi.mocked(Map.findByPk).mockResolvedValue(mockMap as any);
+      vi.mocked(Report.findOne).mockResolvedValue(mockReport as any);
+
+      await expect(
+        deleteReportService(mapId, reportId, userId)
+      ).rejects.toThrow('Database error');
+      expect(mockTransaction.rollback).toHaveBeenCalled();
+    });
+
+    it('should handle asset deletion errors', async () => {
+      const mapId = 'map-123';
+      const reportId = 'report-123';
+      const userId = 'user-123';
+      const mockMap = { id: mapId };
+      const mockReport = {
+        id: reportId,
+        destroy: vi.fn().mockResolvedValue(undefined),
+      };
+
+      vi.mocked(Map.findByPk).mockResolvedValue(mockMap as any);
+      vi.mocked(Report.findOne).mockResolvedValue(mockReport as any);
+      vi.mocked(deleteAssetHandler).mockRejectedValue(
+        new Error('Asset deletion failed')
+      );
+
+      await expect(
+        deleteReportService(mapId, reportId, userId)
+      ).rejects.toThrow('Asset deletion failed');
       expect(mockTransaction.rollback).toHaveBeenCalled();
     });
   });

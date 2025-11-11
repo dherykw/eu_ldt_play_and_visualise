@@ -8,6 +8,7 @@ import {
   getReportByName,
   listReports,
   updateReport,
+  deleteReport,
 } from '../../../src/controllers/report.controller.js';
 import {
   createReportService,
@@ -16,6 +17,7 @@ import {
   getReportByNameService,
   listReportsService,
   updateReportService,
+  deleteReportService,
 } from '../../../src/services/report.service.js';
 import { authProvider } from '../../../src/providers/provider-resolver.js';
 import { FilterRoute } from '../../../src/types/filter.type.js';
@@ -1274,6 +1276,205 @@ describe('Report Controller', () => {
       );
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Error updating report',
+      });
+    });
+  });
+
+  describe('deleteReport', () => {
+    it('should delete a report successfully', async () => {
+      const mapId = 'map-123';
+      const reportId = 'report-123';
+      const userId = 'user-123';
+
+      const deleteReportRequest = createMockRequest<{
+        Params: { mapId: string; reportId: string };
+      }>({
+        params: { mapId, reportId },
+        cookies: { access_token: 'valid-token' },
+      });
+
+      vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+        userInfo: { sub: userId },
+      } as any);
+      vi.mocked(deleteReportService).mockResolvedValue(true);
+
+      await deleteReport(deleteReportRequest, mockReply as FastifyReply);
+
+      expect(authProvider.getUserInfo).toHaveBeenCalledWith('valid-token');
+      expect(deleteReportService).toHaveBeenCalledWith(mapId, reportId, userId);
+      expect(mockReply.status).toHaveBeenCalledWith(
+        HTTP_CONSTANTS.HTTP_STATUS_NO_CONTENT
+      );
+      expect(mockReply.send).toHaveBeenCalled();
+    });
+
+    it('should return error when mapId is missing', async () => {
+      const reportId = 'report-123';
+
+      const deleteReportRequest = createMockRequest<{
+        Params: { mapId: string; reportId: string };
+      }>({
+        params: { mapId: '', reportId },
+        cookies: { access_token: 'valid-token' },
+      });
+
+      await deleteReport(deleteReportRequest, mockReply as FastifyReply);
+
+      expect(mockReply.status).toHaveBeenCalledWith(
+        HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
+      );
+      expect(mockReply.send).toHaveBeenCalledWith({
+        error: 'Error deleting report',
+        details: 'Map ID is required',
+      });
+    });
+
+    it('should return error when reportId is missing', async () => {
+      const mapId = 'map-123';
+
+      const deleteReportRequest = createMockRequest<{
+        Params: { mapId: string; reportId: string };
+      }>({
+        params: { mapId, reportId: '' },
+        cookies: { access_token: 'valid-token' },
+      });
+
+      await deleteReport(deleteReportRequest, mockReply as FastifyReply);
+
+      expect(mockReply.status).toHaveBeenCalledWith(
+        HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
+      );
+      expect(mockReply.send).toHaveBeenCalledWith({
+        error: 'Error deleting report',
+        details: 'Report ID is required',
+      });
+    });
+
+    it('should return error when report not found', async () => {
+      const mapId = 'map-123';
+      const reportId = 'report-123';
+      const userId = 'user-123';
+
+      const deleteReportRequest = createMockRequest<{
+        Params: { mapId: string; reportId: string };
+      }>({
+        params: { mapId, reportId },
+        cookies: { access_token: 'valid-token' },
+      });
+
+      vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+        userInfo: { sub: userId },
+      } as any);
+      vi.mocked(deleteReportService).mockResolvedValue(false);
+
+      await deleteReport(deleteReportRequest, mockReply as FastifyReply);
+
+      expect(mockReply.status).toHaveBeenCalledWith(
+        HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
+      );
+      expect(mockReply.send).toHaveBeenCalledWith({
+        error: 'Error deleting report',
+        details: 'Report not found',
+      });
+    });
+
+    it('should handle authentication failure', async () => {
+      const mapId = 'map-123';
+      const reportId = 'report-123';
+
+      const deleteReportRequest = createMockRequest<{
+        Params: { mapId: string; reportId: string };
+      }>({
+        params: { mapId, reportId },
+        cookies: { access_token: 'invalid-token' },
+      });
+
+      const error = new Error('Failed to fetch user info');
+      vi.mocked(authProvider.getUserInfo).mockRejectedValue(error);
+
+      await deleteReport(deleteReportRequest, mockReply as FastifyReply);
+
+      expect(mockReply.status).toHaveBeenCalledWith(
+        HTTP_CONSTANTS.HTTP_STATUS_UNAUTHORIZED
+      );
+      expect(mockReply.send).toHaveBeenCalledWith({
+        error: 'Error deleting report',
+        details: 'Authentication failed - please login again',
+      });
+    });
+
+    const deleteReportErrorCasesWithDetails = [
+      {
+        error: new Error('Map ID is required'),
+        description: 'Map ID is required',
+      },
+      {
+        error: new Error('Report ID is required'),
+        description: 'Report ID is required',
+      },
+      {
+        error: new Error('Owner ID is required'),
+        description: 'Owner ID is required',
+      },
+      { error: new Error('not found'), description: 'not found' },
+    ];
+
+    it.each(deleteReportErrorCasesWithDetails)(
+      'should handle "$description" service error',
+      async ({ error }) => {
+        const mapId = 'map-123';
+        const reportId = 'report-123';
+        const userId = 'user-123';
+
+        const deleteReportRequest = createMockRequest<{
+          Params: { mapId: string; reportId: string };
+        }>({
+          params: { mapId, reportId },
+          cookies: { access_token: 'valid-token' },
+        });
+
+        vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+          userInfo: { sub: userId },
+        } as any);
+        vi.mocked(deleteReportService).mockRejectedValue(error);
+
+        await deleteReport(deleteReportRequest, mockReply as FastifyReply);
+
+        expect(mockReply.status).toHaveBeenCalledWith(
+          HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
+        );
+        expect(mockReply.send).toHaveBeenCalledWith({
+          error: 'Error deleting report',
+          details: error.message,
+        });
+      }
+    );
+
+    it('should handle service errors with generic error messages', async () => {
+      const mapId = 'map-123';
+      const reportId = 'report-123';
+      const userId = 'user-123';
+
+      const deleteReportRequest = createMockRequest<{
+        Params: { mapId: string; reportId: string };
+      }>({
+        params: { mapId, reportId },
+        cookies: { access_token: 'valid-token' },
+      });
+
+      vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+        userInfo: { sub: userId },
+      } as any);
+      const error = new Error('Some generic error');
+      vi.mocked(deleteReportService).mockRejectedValue(error);
+
+      await deleteReport(deleteReportRequest, mockReply as FastifyReply);
+
+      expect(mockReply.status).toHaveBeenCalledWith(
+        HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
+      );
+      expect(mockReply.send).toHaveBeenCalledWith({
+        error: 'Error deleting report',
       });
     });
   });

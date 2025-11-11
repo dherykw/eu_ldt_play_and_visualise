@@ -7,6 +7,7 @@ import {
   getReportByNameService,
   listReportsService,
   updateReportService,
+  deleteReportService,
 } from '@services/report.service.js';
 import { sanitizeResponse } from '../utils/sanitizeResponse.js';
 import { ReportResponseData, ReportBody } from '../types/report.types.js';
@@ -311,5 +312,51 @@ export const updateReport = async (
     res.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send(sanitizeResponse(response));
   } catch (error) {
     handleServiceError(error, res, 'updating');
+  }
+};
+
+export const deleteReport = async (
+  req: FastifyRequest<{
+    Params: { mapId: string; reportId: string };
+  }>,
+  res: FastifyReply
+): Promise<void> => {
+  try {
+    const { mapId, reportId } = req.params;
+
+    const mapIdError = validateMapId(mapId);
+    if (mapIdError) {
+      res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+        error: 'Error deleting report',
+        details: mapIdError,
+      });
+      return;
+    }
+
+    const reportIdError = validateReportId(reportId);
+    if (reportIdError) {
+      res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+        error: 'Error deleting report',
+        details: reportIdError,
+      });
+      return;
+    }
+
+    const { userInfo } = await authProvider.getUserInfo(
+      req.cookies.access_token
+    );
+    const result = await deleteReportService(mapId, reportId, userInfo.sub);
+
+    if (!result) {
+      res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+        error: 'Error deleting report',
+        details: 'Report not found',
+      });
+      return;
+    }
+
+    res.status(HTTP_CONSTANTS.HTTP_STATUS_NO_CONTENT).send();
+  } catch (error) {
+    handleServiceError(error, res, 'deleting');
   }
 };

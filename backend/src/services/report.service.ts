@@ -11,6 +11,7 @@ import {
 import {
   createAssetHandler,
   updateAssetHandler,
+  deleteAssetHandler,
 } from '../utils/assetHelper.js';
 import { insertAsset, updateAssetWithLineage } from './asset.service.js';
 import {
@@ -368,6 +369,54 @@ export async function updateReportService(
     await transaction.commit();
 
     return existingReport;
+  } catch (error) {
+    await transaction.rollback();
+    throw error;
+  }
+}
+
+export async function deleteReportService(
+  mapId: string,
+  reportId: string,
+  userId: string
+): Promise<boolean> {
+  if (!mapId) {
+    throw new Error('Map ID is required');
+  }
+
+  if (!reportId) {
+    throw new Error('Report ID is required');
+  }
+
+  if (!userId) {
+    throw new Error('Owner ID is required');
+  }
+
+  const transaction = await Report.sequelize!.transaction();
+
+  try {
+    const map = await Map.findByPk(mapId);
+    if (!map) throw new Error('Map not found');
+
+    const report = await Report.findOne({
+      where: { id: reportId, map_id: mapId },
+    });
+
+    if (!report) throw new Error('Report not found');
+
+    await report.destroy({ transaction });
+
+    const assetsData = await deleteAssetHandler(reportId, userId);
+
+    await updateAssetWithLineage(
+      assetsData.assetId,
+      assetsData.assetChange,
+      assetsData.assetLineage,
+      transaction
+    );
+
+    await transaction.commit();
+    return true;
   } catch (error) {
     await transaction.rollback();
     throw error;

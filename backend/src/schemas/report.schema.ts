@@ -245,3 +245,36 @@ export const updateReportSchema: FastifySchema = {
     500: errorResponseSchema,
   },
 };
+
+export const deleteReportSchema: FastifySchema = {
+  tags: ['Reports'],
+  summary: 'Delete a report',
+  description:
+    'Deletes a report identified by its unique ID within a specific map',
+  params: {
+    type: 'object',
+    required: ['mapId', 'reportId'],
+    properties: {
+      mapId: {
+        type: 'string',
+        format: 'uuid',
+        description: 'ID of the map',
+      },
+      reportId: {
+        type: 'string',
+        format: 'uuid',
+        description: 'ID of the report to delete',
+      },
+    },
+  },
+  response: {
+    204: {
+      type: 'null',
+      description: 'Report deleted successfully',
+    },
+    400: errorResponseSchema,
+    401: errorResponseSchema,
+    404: errorResponseSchema,
+    500: errorResponseSchema,
+  },
+};

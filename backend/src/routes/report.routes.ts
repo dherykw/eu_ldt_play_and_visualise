@@ -6,6 +6,7 @@ import {
   getReportByName,
   listReports,
   updateReport,
+  deleteReport,
 } from '@controllers/report.controller.js';
 import {
   createReportSchema,
@@ -14,6 +15,7 @@ import {
   getReportByNameSchema,
   listReportsSchema,
   updateReportSchema,
+  deleteReportSchema,
 } from '@schemas/report.schema.js';
 import { ReportBody } from '../types/report.types.js';
 import { Roles } from '../types/roles.enum.js';
@@ -84,5 +86,16 @@ export async function reportRoutes(server: FastifyInstance) {
       schema: updateReportSchema,
     },
     updateReport
+  );
+
+  server.delete<{
+    Params: { mapId: string; reportId: string };
+  }>(
+    '/maps/:mapId/reports/:reportId',
+    {
+      preHandler: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
+      schema: deleteReportSchema,
+    },
+    deleteReport
   );
 }

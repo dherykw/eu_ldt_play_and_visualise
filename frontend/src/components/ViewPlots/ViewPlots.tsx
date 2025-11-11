@@ -93,7 +93,7 @@ function ViewPlots({ plots }: ViewPlotsProps) {
   if (loading && isInitialLoad.current) {
     return (
       <Box sx={{ display: 'flex', alignItems: 'center', gap: '8px', marginLeft: '8px' }}>
-        <CircularProgress enableTrackSlot size="20px" />
+        <CircularProgress size="20px" />
         <Typography sx={{ margin: '0px' }}>{t(`${TRANSLATION_PREFIX}.loading`)}</Typography>
       </Box>
     );

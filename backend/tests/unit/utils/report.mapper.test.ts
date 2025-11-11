@@ -1,5 +1,15 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Pablo Bruixola
+ *   Fernando Navarro Páez
+ */
 import { describe, expect, it } from 'vitest';
-import { toReportResponse } from '../../../src/utils/report.mapper.js';
+import {
+  toReportResponse,
+  toReportWithMapResponse,
+} from '../../../src/utils/report.mapper.js';
 
 describe('toReportResponse', () => {
   it('should map report with dataValues correctly', () => {
@@ -368,6 +378,105 @@ describe('toReportResponse', () => {
     expect(result.plots[1]).toEqual({
       id: 'plot-2',
       configuration: { type: 'line', dashed: true },
+    });
+  });
+});
+
+describe('toReportWithMapResponse', () => {
+  it('should map report with map data correctly', () => {
+    const mockMap = {
+      dataValues: {
+        id: 'map-123',
+        name: 'Test Map',
+        description: 'Map Description',
+      },
+    };
+    const mockReport = {
+      dataValues: {
+        id: 'report-123',
+        name: 'Test Report',
+        description: 'Test Description',
+        owner_id: 'user-123',
+        map_id: 'map-123',
+        scope: 'PUBLIC',
+        layers: [{ id: 'layer-1', configuration: { key: 'value' } }],
+        plots: [{ id: 'plot-1', configuration: { key: 'value' } }],
+        frecuency: 'weekly',
+        map: mockMap,
+      },
+    };
+
+    const result = toReportWithMapResponse(mockReport);
+
+    expect(result).toEqual({
+      id: 'report-123',
+      name: 'Test Report',
+      description: 'Test Description',
+      owner: 'user-123',
+      scope: 'PUBLIC',
+      layers: [{ id: 'layer-1', configuration: { key: 'value' } }],
+      plots: [{ id: 'plot-1', configuration: { key: 'value' } }],
+      frecuency: 'weekly',
+      map: mockMap,
+    });
+  });
+
+  it('should map report without map data correctly', () => {
+    const mockReport = {
+      dataValues: {
+        id: 'report-123',
+        name: 'Test Report',
+        description: 'Test Description',
+        owner_id: 'user-123',
+        map_id: 'map-123',
+        scope: 'PUBLIC',
+        layers: [{ id: 'layer-1', configuration: { key: 'value' } }],
+        plots: [{ id: 'plot-1', configuration: { key: 'value' } }],
+        frecuency: 'weekly',
+      },
+    };
+
+    const result = toReportWithMapResponse(mockReport);
+
+    expect(result).toEqual({
+      id: 'report-123',
+      name: 'Test Report',
+      description: 'Test Description',
+      owner: 'user-123',
+      scope: 'PUBLIC',
+      layers: [{ id: 'layer-1', configuration: { key: 'value' } }],
+      plots: [{ id: 'plot-1', configuration: { key: 'value' } }],
+      frecuency: 'weekly',
+      map: undefined,
+    });
+  });
+
+  it('should handle null or undefined report gracefully', () => {
+    const result1 = toReportWithMapResponse(null);
+    const result2 = toReportWithMapResponse(undefined);
+
+    expect(result1).toEqual({
+      id: undefined,
+      name: undefined,
+      description: undefined,
+      owner: undefined,
+      scope: undefined,
+      layers: [],
+      plots: [],
+      frecuency: undefined,
+      map: undefined,
+    });
+
+    expect(result2).toEqual({
+      id: undefined,
+      name: undefined,
+      description: undefined,
+      owner: undefined,
+      scope: undefined,
+      layers: [],
+      plots: [],
+      frecuency: undefined,
+      map: undefined,
     });
   });
 });

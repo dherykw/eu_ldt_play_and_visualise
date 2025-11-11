@@ -19,6 +19,7 @@ import { FormComponentRenderProps } from '../../../components/Forms/FormManager'
 import PVConfirmDelete from '../../../components/Forms/PVConfirmDelete';
 import { getIdFromObjectOrString } from '../../../components/Forms/utils/formUtils';
 import { LayerConfig, MapError, MapStyleInfo } from '../../../components/Maps/maps.interfaces';
+import PVDialog, { ButtonConfig } from '../../../components/PVDialog/PVDialog';
 import { MAP_MODES } from '../../../config/config.const';
 import { APP_ROUTES } from '../../../config/routes.const';
 import { ApiServiceContext } from '../../../context/ApiServiceContext';
@@ -30,11 +31,14 @@ import {
   MapPlot,
   MapsFormData,
   MapsModel,
+  PlotFormData,
 } from '../../../models/maps.model';
 import { GeographicalBoundary, MunicipalitiesModel } from '../../../models/municipalities.model';
+import { PlotsModel } from '../../../models/plots.model';
 import { CustomError, IApiService } from '../../../services/api/IApiService';
 import { sortByBeforeKey, withBeforeKeysFromOrder } from '../../../utils/layerOrder';
 import { combineBoundaries } from '../../../utils/mapBoundaries';
+import { applyResolutionMultiplier, calculateBaseDimensions } from '../../../utils/mapExportUtils';
 import {
   deleteMapLayer,
   editMapLayer,
@@ -45,7 +49,21 @@ import {
   validateLayerKey,
   validateLayerName,
 } from '../../../utils/mapLayerUtils';
+import {
+  deleteMapPlot,
+  editMapPlot,
+  handleActualPlotSubmit,
+  prepareMapPlotForDeletion,
+  toggleMapPlotVisibility,
+} from '../../../utils/mapPlotsUtils';
+import {
+  DATA_TYPE,
+  MapsExportFormData,
+  RATIO_TYPE,
+  RESOLUTION_TYPE,
+} from '../../../utils/mapsExportConst';
 import { handleReorderLayers } from '../../../utils/mapUtils';
+import MapsExport from '../MapsExport/MapsExport';
 import MapsFormLayer from './layers/MapsFormLayer';
 import MapsFormGeneral from './MapsFormGeneral';
 import MapsFormLayout from './MapsFormLayout/MapsFormLayout';
@@ -53,15 +71,6 @@ import MapsFormPlot from './MapsFormPlot';
 import MapsFormToolbar from './MapsFormToolbar';
 import type { MapsFormVisualizationProps } from './MapsFormVisualization';
 import MapsFormVisualization from './MapsFormVisualization';
-import MapsExport from '../MapsExport/MapsExport';
-import PVDialog, { ButtonConfig } from '../../../components/PVDialog/PVDialog';
-import { applyResolutionMultiplier, calculateBaseDimensions } from '../../../utils/mapExportUtils';
-import {
-  DATA_TYPE,
-  MapsExportFormData,
-  RATIO_TYPE,
-  RESOLUTION_TYPE,
-} from '../../../utils/mapsExportConst';
 
 interface MapsFormProps {
   readonly initialData?: Partial<MapsFormData>;
@@ -71,10 +80,6 @@ interface MapsFormProps {
   readonly onChange?: (formData: MapsFormData) => void;
   readonly onMapStyleData: (mapStyleInfo: MapStyleInfo) => void;
   readonly mapStyleInfo: MapStyleInfo;
-}
-interface CapturePromiseRefType {
-  resolve: (imageData: string | null) => void;
-  reject: (error: string) => void;
 }
 
 function MapsForm({
@@ -94,11 +99,9 @@ function MapsForm({
   });
   const apiService: IApiService = useContext(ApiServiceContext)!;
   const isEditContext: boolean = !!initialData && 'name' in initialData;
-  const [captureTrigger, setCaptureTrigger] = useState(false);
   const mapRef = useRef<MapRef | null>(null);
   const [mapErrorsFromController, setMapErrorsFromController] = useState<MapError[]>([]);
 
-  const capturePromiseRef = useRef<CapturePromiseRefType | null>(null);
   const { isReadOnly } = useReadOnly();
   const [isSidebarOpen, setIsSidebarOpen] = useState(!isReadOnly);
   const [currentMapMode, setCurrentMapMode] = useState(MAP_MODES.TWO_D_VIEW);
@@ -163,9 +166,27 @@ function MapsForm({
     },
   });
 
+  const {
+    control: plotControl,
+    handleSubmit: handlePlotSubmit,
+    reset: resetPlotForm,
+  } = useForm<PlotFormData>({
+    mode: 'onBlur',
+    defaultValues: {
+      id: '',
+      configuration: {},
+    },
+  });
+
   const { fields: layerFields, update: updateLayer } = useFieldArray({
     control,
     name: 'layers',
+    keyName: 'rhfId',
+  });
+
+  const { fields: plotFields, update: updatePlot } = useFieldArray({
+    control,
+    name: 'plots',
     keyName: 'rhfId',
   });
 
@@ -198,17 +219,7 @@ function MapsForm({
 
   const [editLayerIndex, setEditLayerIndex] = useState<number | null>(null);
 
-  const handleMapCaptured = (imageData: string | null, error?: string) => {
-    if (capturePromiseRef.current) {
-      if (imageData) {
-        capturePromiseRef.current.resolve(imageData);
-      } else if (error) {
-        capturePromiseRef.current.reject(error);
-      }
-      capturePromiseRef.current = null;
-      setCaptureTrigger(false);
-    }
-  };
+  const [editPlotIndex, setEditPlotIndex] = useState<number | null>(null);
 
   const onShowCancel = () => {
     navigate(APP_ROUTES.MAPS_VISUALISATION);
@@ -283,7 +294,7 @@ function MapsForm({
 
       if (data.format === DATA_TYPE.GEOJSON) {
         url = `/maps/${mapId}/data`;
-        fileName = `data.${data.format.toLowerCase()}`;
+        fileName = 'data.json';
       } else {
         // eslint-disable-next-line operator-linebreak
         const baseDimensions =
@@ -376,7 +387,36 @@ function MapsForm({
     />
   ) : null;
 
-  const plotForm = showPlotForm ? <MapsFormPlot onCancel={() => setShowPlotForm(false)} /> : null;
+  const plotForm = showPlotForm ? (
+    <MapsFormPlot
+      onCancel={() => {
+        resetPlotForm();
+        setShowPlotForm(false);
+      }}
+      control={plotControl}
+      onSubmit={handlePlotSubmit(async (plotData) => {
+        let selectedPlot: PlotsModel | null = null;
+
+        try {
+          selectedPlot = await apiService.request(
+            `dataLayers/${plotData.dataLayerId}/plots/${plotData.plotId}`,
+            'GET',
+          );
+
+          await handleActualPlotSubmit(plotData, {
+            getValues,
+            setValue,
+            editPlotIndex,
+            resetPlotForm,
+            setShowPlotForm,
+            selectedPlot,
+          });
+        } catch (error) {
+          console.error('Error getting plot:', error);
+        }
+      })}
+    />
+  ) : null;
 
   const actualIsSubmitting: boolean = isSubmitting || isLoading;
   const mainFields: Array<keyof MapsFormData> = ['name', 'description', 'map_image', 'style_url'];
@@ -394,54 +434,16 @@ function MapsForm({
     item: MapLayer | MapPlot;
   } | null>(null);
 
-  const BODY_LIMIT = 2 * 1024 * 1024;
-  const MARGIN_BYTES = 2048;
-  const utf8Bytes = (s: string) => new TextEncoder().encode(s).length;
-  const jsonSizeBytes = (o: unknown) => utf8Bytes(JSON.stringify(o));
-
-  const [captureBudget, setCaptureBudget] = useState<number | undefined>(undefined);
-
   const handleActualSubmit: SubmitHandler<MapsFormData> = async (formData) => {
-    // Ensure we are in 2D mode before saving
-    if (currentMapMode !== MAP_MODES.TWO_D_VIEW) {
-      setCurrentMapMode(MAP_MODES.TWO_D_VIEW);
-      await new Promise<void>((resolve) => {
-        if (mapRef.current) {
-          mapRef.current.once('idle', () => {
-            resolve();
-          });
-        } else {
-          // Resolve immediately if mapRef is not available
-          resolve();
-        }
-      });
-    }
+    const updatedFormData = {
+      ...formData,
+      layers: (getValues('layers') ?? []).map(({ rhfId, ...rest }) => rest as MapLayer),
+      plots: (getValues('plots') ?? []).map(({ ...rest }) => rest as MapPlot),
+      municipalities: getValues('municipalities'),
+    };
+    const { map_image: image, ...payload } = updatedFormData;
 
-    setCaptureTrigger(true);
-    try {
-      const updatedFormData = {
-        ...formData,
-        layers: (getValues('layers') ?? []).map(({ rhfId, ...rest }) => rest as MapLayer),
-        plots: [],
-        municipalities: getValues('municipalities'),
-      };
-
-      const baseBytes = jsonSizeBytes(updatedFormData);
-      const remaining = Math.max(0, BODY_LIMIT - baseBytes - MARGIN_BYTES);
-      setCaptureBudget(remaining);
-
-      const imageData = await new Promise<string | null>((resolve, reject) => {
-        capturePromiseRef.current = { resolve, reject };
-      });
-      if (imageData) {
-        updatedFormData.map_image = imageData;
-      }
-      onSubmit(updatedFormData);
-    } catch (error) {
-      // eslint-disable-next-line no-console
-      console.error('Error capturing map image:', error);
-      onSubmit(formData);
-    }
+    onSubmit(payload);
   };
   const [is3DEnabled, setIs3DEnabled] = useState<boolean>(false);
   const handle3DStatusChange = useCallback((enabled: boolean) => {
@@ -462,6 +464,27 @@ function MapsForm({
 
   const handleToggleVisibility = (layer: MapLayer) => {
     toggleMapLayerVisibility(layer, { layerFields, updateLayer });
+  };
+
+  const handleEditPlot = (plot: MapPlot) => {
+    editMapPlot(plot, {
+      plotFields,
+      setEditPlotIndex,
+      resetPlotForm,
+      setShowPlotForm,
+    });
+  };
+
+  const handleDeletePlot = (plot: MapPlot) => {
+    deleteMapPlot(plot, { plotFields, setValue });
+  };
+
+  const setDeletePlot = (plot: MapPlot) => {
+    prepareMapPlotForDeletion(plot, { setItemToDelete });
+  };
+
+  const handleTogglePlotVisibility = (plot: MapPlot) => {
+    toggleMapPlotVisibility(plot, { plotFields, updatePlot });
   };
 
   const [activeSection, setActiveSection] = useState<'map' | 'layersPlots'>('map');
@@ -508,7 +531,7 @@ function MapsForm({
       layerForm={layerForm}
       plotForm={plotForm}
       layers={layerFields}
-      plots={[]}
+      plots={plotFields}
       mapErrors={mapErrorsFromController}
       mapStyleError={mapStyleError}
       onEditLayer={handleEditLayer}
@@ -516,6 +539,9 @@ function MapsForm({
       onToggleLayerVisibility={handleToggleVisibility}
       showLayerForm={showLayerForm}
       showPlotForm={showPlotForm}
+      onEditPlot={handleEditPlot}
+      onDeletePlot={setDeletePlot}
+      onTogglePlotVisibility={handleTogglePlotVisibility}
       activeSection={activeSection}
       onClickShowMapInformation={handleClickShowMapInformation}
       onClickShowLayersPlots={handleClickShowLayersPlots}
@@ -587,9 +613,6 @@ function MapsForm({
     id: initialData?.id,
     mapStyle,
     mapRef,
-    shouldCapture: captureTrigger,
-    maxBytesForImage: captureBudget,
-    onMapCaptured: handleMapCaptured,
     layers: layerFields as unknown[] as LayerConfig[],
     onMapControllerErrors: handleMapControllerErrors,
     onFeatureClick: handleFeatureClick,
@@ -617,6 +640,8 @@ function MapsForm({
     },
   ];
 
+  const currentPlots: MapPlot[] = getValues('plots');
+
   return (
     <Box>
       <form data-testid="maps-form">
@@ -632,6 +657,7 @@ function MapsForm({
           onCloseDetailsPanel={handleCloseDetailsPanel}
           onFeatureClick={handleFeatureClick}
           currentMapMode={currentMapMode}
+          plots={currentPlots}
         />
       </form>
       {itemToDelete && (
@@ -651,6 +677,8 @@ function MapsForm({
           onConfirm={() => {
             if (itemToDelete.type === 'layer') {
               handleDeleteLayer(itemToDelete.item as MapLayer);
+            } else if (itemToDelete.type === 'plot') {
+              handleDeletePlot(itemToDelete.item as MapPlot);
             }
             setItemToDelete(null);
           }}

@@ -11,14 +11,16 @@ import React from 'react';
 import { SubmitHandler, useForm, useWatch } from 'react-hook-form';
 import { MemoryRouter, useNavigate } from 'react-router-dom';
 import { MapStyleInfo } from '../../../../../src/components/Maps/maps.interfaces';
+import { MAP_MODES } from '../../../../../src/config/config.const';
+import { ApiServiceContext } from '../../../../../src/context/ApiServiceContext';
 import { ReadOnlyProvider } from '../../../../../src/context/ReadOnlyContext';
 import { useValidateUnique } from '../../../../../src/hooks/useValidateUnique';
-import { LayerType, MapScope, MapsFormData, PlotType } from '../../../../../src/models/maps.model';
+import { LayerType, MapScope, MapsFormData } from '../../../../../src/models/maps.model';
 import MapsForm from '../../../../../src/pages/Maps/MapsForms/MapsForm';
 import MapsFormGeneral from '../../../../../src/pages/Maps/MapsForms/MapsFormGeneral';
 import MapsFormToolbar from '../../../../../src/pages/Maps/MapsForms/MapsFormToolbar';
 import MapsFormVisualization from '../../../../../src/pages/Maps/MapsForms/MapsFormVisualization';
-import { MAP_MODES } from '../../../../../src/config/config.const';
+import { IApiService } from '../../../../../src/services/api/IApiService';
 import {
   applyResolutionMultiplier,
   calculateBaseDimensions,
@@ -28,8 +30,6 @@ import {
   RATIO_TYPE,
   RESOLUTION_TYPE,
 } from '../../../../../src/utils/mapsExportConst';
-import { ApiServiceContext } from '../../../../../src/context/ApiServiceContext';
-import { IApiService } from '../../../../../src/services/api/IApiService';
 
 jest.mock('react-hook-form', () => ({
   useForm: jest.fn(),
@@ -309,10 +309,9 @@ describe('MapsForm', () => {
           id: 'plot1',
           configuration: {
             name: 'Plot 1',
-            color: '#000',
             visibility: true,
-            type: 'bar' as PlotType,
             key: 'some-plot-key',
+            dataLayerId: 'layer1',
           },
         },
       ],
@@ -664,106 +663,6 @@ describe('MapsForm', () => {
       }),
       undefined,
     );
-  });
-
-  it('should call handleMapCaptured and resolve the promise when imageData is provided', async () => {
-    const mockFormData: MapsFormData = {
-      name: 'Test Map',
-      description: 'A test description',
-      map_image: '',
-      scope: 'PRIVATE',
-      style_url: 'https://example.com/styles/fake',
-      layers: [],
-      plots: [],
-      municipalities: [],
-    };
-
-    const mockHandleSubmit = jest.fn((fn) => () => fn(mockFormData));
-    (useForm as jest.Mock).mockReturnValue({
-      ...defaultUseFormReturn,
-      handleSubmit: mockHandleSubmit,
-    });
-
-    await act(async () => {
-      renderWithProviders(
-        <MapsForm
-          onSubmit={mockSubmit}
-          onCancel={mockCancel}
-          isLoading={false}
-          onMapStyleData={jest.fn()}
-          mapStyleInfo={mockMapStyleInfo}
-        />,
-      );
-    });
-
-    await act(async () => {
-      fireEvent.click(screen.getByTestId('mock-save-button'));
-    });
-
-    const { onMapCaptured } = (MapsFormVisualization as unknown as jest.Mock).mock.calls[0][0];
-
-    const testImageData = 'data:image/png;base64,testimage';
-
-    await act(async () => {
-      onMapCaptured(testImageData);
-    });
-
-    expect(mockSubmit).toHaveBeenCalledWith(
-      expect.objectContaining({
-        ...mockFormData,
-        map_image: testImageData,
-      }),
-    );
-  });
-
-  it('should call handleMapCaptured and reject the promise when an error is provided', async () => {
-    const mockFormData: MapsFormData = {
-      name: 'Test Map',
-      description: 'A test description',
-      map_image: '',
-      scope: 'PRIVATE',
-      style_url: 'https://example.com/styles/fake',
-      layers: [],
-      plots: [],
-      municipalities: [],
-    };
-
-    const mockHandleSubmit = jest.fn((fn) => () => fn(mockFormData));
-
-    (useForm as jest.Mock).mockReturnValue({
-      ...defaultUseFormReturn,
-      handleSubmit: mockHandleSubmit,
-    });
-
-    await act(async () => {
-      renderWithProviders(
-        <MapsForm
-          onSubmit={mockSubmit}
-          onCancel={mockCancel}
-          isLoading={false}
-          onMapStyleData={jest.fn()}
-          mapStyleInfo={mockMapStyleInfo}
-        />,
-      );
-    });
-
-    await act(async () => {
-      fireEvent.click(screen.getByTestId('mock-save-button'));
-    });
-
-    const { onMapCaptured } = (MapsFormVisualization as unknown as jest.Mock).mock.calls[0][0];
-
-    const testError = 'Map capture failed';
-
-    const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
-
-    await act(async () => {
-      onMapCaptured(null, testError);
-    });
-
-    expect(consoleErrorSpy).toHaveBeenCalledWith('Error capturing map image:', testError);
-    expect(mockSubmit).toHaveBeenCalledWith(mockFormData);
-    consoleErrorSpy.mockRestore();
   });
 
   it('should call onShowCancel when the cancel button in the toolbar is clicked', async () => {

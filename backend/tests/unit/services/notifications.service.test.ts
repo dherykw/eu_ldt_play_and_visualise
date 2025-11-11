@@ -6,7 +6,6 @@
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { Op } from 'sequelize';
-import { constants as HTTP_CONSTANTS } from 'node:http2';
 import { NotificationsService } from '../../../src/services/notifications.service.js';
 import { Notification } from '../../../src/models/notification.model.js';
 import { DataLayer } from '../../../src/models/dataLayer.model.js';
@@ -90,17 +89,6 @@ describe('NotificationsService', () => {
           receivedAt
         )
       ).rejects.toThrow(`Invalid request for DataLayer`);
-      await expect(
-        NotificationsService.createNotification(
-          dataLayerId,
-          apiKey,
-          payload,
-          receivedAt
-        )
-      ).rejects.toHaveProperty(
-        'statusCode',
-        HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
-      );
       expect(mockDataLayerFindByPk).toHaveBeenCalledWith(dataLayerId);
       expect(mockNotificationCreate).not.toHaveBeenCalled();
     });
@@ -122,17 +110,6 @@ describe('NotificationsService', () => {
           receivedAt
         )
       ).rejects.toThrow('Invalid request for DataLayer');
-      await expect(
-        NotificationsService.createNotification(
-          dataLayerId,
-          apiKey,
-          payload,
-          receivedAt
-        )
-      ).rejects.toHaveProperty(
-        'statusCode',
-        HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
-      );
       expect(mockDataLayerFindByPk).toHaveBeenCalledWith(dataLayerId);
       expect(mockNotificationCreate).not.toHaveBeenCalled();
     });

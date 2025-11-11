@@ -132,7 +132,7 @@ describe('useNewMapSources', () => {
     });
 
     act(() => {
-      sseHandlers[`dataLayers/${layerId}/updateLayer?type=geo`].onError({
+      sseHandlers[`dataLayers/${layerId}/updateLayer?type=geo`].onMessage({
         data: JSON.stringify({ errors: [errorMessage] }),
       } as MessageEvent);
     });
@@ -169,7 +169,7 @@ describe('useNewMapSources', () => {
     });
 
     act(() => {
-      sseHandlers[`dataLayers/${layerId}/updateLayer?type=geo`].onError({
+      sseHandlers[`dataLayers/${layerId}/updateLayer?type=geo`].onMessage({
         data: JSON.stringify({ errors: [unknownError.message] }),
       } as MessageEvent);
     });

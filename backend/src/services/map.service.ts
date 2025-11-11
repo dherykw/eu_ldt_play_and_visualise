@@ -13,22 +13,27 @@ import { MapPlot } from '@models/mapPlot.model.js';
 import { Plot } from '@models/plot.model.js';
 import { col, fn, Op, where } from 'sequelize';
 import { Municipality } from '@models/municipality.model.js';
-import { compressDataUrl } from '../utils/mapImageReduce.js';
 import {
   AssetsType,
   RelationConfig,
   RelationType,
 } from '../types/asset.type.js';
-import { MapBody, MapScope, MapWithDataLayerPlot } from '../types/map.types.js';
+import {
+  MapBody,
+  MapLayersPlots,
+  MapScope,
+  MapWithDataLayerPlot,
+} from '../types/map.types.js';
 import {
   createAssetHandler,
   deleteAssetHandler,
   updateAssetHandler,
 } from '../utils/assetHelper.js';
 import { buildQuery } from '../utils/buildQueryFilter.js';
-import { toMapResponse } from '../utils/maps.mapper.js';
+import { MapResponse, toMapResponse } from '../utils/maps.mapper.js';
 import { insertAsset, updateAssetWithLineage } from './asset.service.js';
 import { FilterParams } from '../types/filter.type.js';
+import { generateMapImage } from '../utils/generateMapImage.js';
 
 export async function getMapByNameService(name: string) {
   if (!name) {
@@ -61,8 +66,6 @@ export async function createMapService(body: MapBody, userId: string) {
       throw new Error('Map name already exists');
     }
 
-    const smallImage = await compressDataUrl(body.map_image);
-
     const map = await Map.create(
       {
         name: body.name,
@@ -70,8 +73,7 @@ export async function createMapService(body: MapBody, userId: string) {
         scope_type: body.scope,
         description: body.description,
         style_url: body.style_url,
-        map_image: smallImage,
-        map_image_full: body.map_image,
+        map_image: '',
       },
       { transaction }
     );
@@ -165,6 +167,25 @@ export async function createMapService(body: MapBody, userId: string) {
     const fullMap = await map.reload({
       include: [
         {
+          model: Municipality,
+          as: 'Municipalities',
+          through: { attributes: [] },
+        },
+      ],
+      transaction,
+    });
+    const mapData = toMapResponse(fullMap);
+    mapData.layers = body.layers;
+    mapData.plots = body.plots;
+
+    const updateData: Partial<Map> = {};
+    updateData.map_image = await generateMapImage(mapData);
+
+    await map.update(updateData, { transaction });
+
+    const fullMapWithImage = await map.reload({
+      include: [
+        {
           model: DataLayer,
           as: 'DataLayers',
           through: {
@@ -186,7 +207,7 @@ export async function createMapService(body: MapBody, userId: string) {
 
     await transaction.commit();
 
-    return toMapResponse(fullMap);
+    return toMapResponse(fullMapWithImage);
   } catch (error) {
     await transaction.rollback();
     throw error;
@@ -331,19 +352,17 @@ export async function listMapsService(filters: FilterParams[], userId: string) {
   );
 }
 
-export async function buildUpdateData(body: MapBody): Promise<Partial<Map>> {
+export async function buildUpdateData(
+  mapData: MapResponse,
+  body: MapBody
+): Promise<Partial<Map>> {
   const updateData: Partial<Map> = {};
-
-  const smallImage = await compressDataUrl(body.map_image);
 
   if (body.name) updateData.name = body.name;
   if (body.scope) updateData.scope_type = body.scope;
   if (body.description) updateData.description = body.description;
   if (body.style_url) updateData.style_url = body.style_url;
-  if (body.map_image) {
-    updateData.map_image = smallImage;
-    updateData.map_image_full = body.map_image;
-  }
+  updateData.map_image = await generateMapImage(mapData);
 
   return updateData;
 }
@@ -352,14 +371,20 @@ function makeKey(datalayerid: string, key: string): string {
   return `${datalayerid.trim()}::${key}`;
 }
 
+type DesiredLayer = {
+  datalayerid: string;
+  key: string;
+  configuration: any;
+};
+
 async function syncDataLayers(
   mapId: string,
   layers: MapBody['layers'],
   transaction: any
-) {
+): Promise<DesiredLayer[]> {
   if (Array.isArray(layers) && layers.length === 0) {
     await MapDatalayer.destroy({ where: { map_id: mapId }, transaction });
-    return;
+    return [];
   }
 
   const current = await MapDatalayer.findAll({
@@ -438,6 +463,7 @@ async function syncDataLayers(
       );
     }
   });
+  return desiredList;
 }
 
 async function syncPlots(
@@ -515,9 +541,6 @@ export async function updateMapService(
   }
 
   try {
-    const updateData = await buildUpdateData(body);
-    await map.update(updateData, { transaction });
-
     if (body.municipalities !== undefined) {
       if (body.municipalities.length > 0) {
         const municipalitiesInstances = await Municipality.findAll({
@@ -534,13 +557,39 @@ export async function updateMapService(
       }
     }
 
+    let dlRows;
+
     if (body.layers) {
-      await syncDataLayers(mapId, body.layers, transaction);
+      dlRows = await syncDataLayers(mapId, body.layers, transaction);
     }
 
     if (body.plots) {
       await syncPlots(mapId, body.plots, transaction, map.Plots);
     }
+
+    const fullMap = await map.reload({
+      include: [
+        {
+          model: Municipality,
+          as: 'Municipalities',
+          through: { attributes: [] },
+        },
+      ],
+      transaction,
+    });
+    const mapData = toMapResponse(fullMap);
+    if (dlRows) {
+      const layers: MapLayersPlots[] = dlRows.map((layer) => ({
+        id: layer.datalayerid,
+        configuration: layer.configuration,
+      }));
+
+      mapData.layers = layers;
+    }
+
+    mapData.plots = body.plots;
+    const updateData = await buildUpdateData(mapData, body);
+    await map.update(updateData, { transaction });
 
     const MapWithRelations = await getMapByIdService(mapId, userId);
     const relationConfigs: RelationConfig[] = [

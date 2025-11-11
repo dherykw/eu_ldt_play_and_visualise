@@ -205,8 +205,8 @@ describe('PlotPreview Component', () => {
     );
 
     const callArgs = mockedPlot.mock.calls[0][0] as PlotCallArgs;
-    expect(callArgs.layout.width).toBe(500);
-    expect(callArgs.layout.height).toBe(450);
+    expect(callArgs.layout.width).toBe(550);
+    expect(callArgs.layout.height).toBe(550);
   });
 
   it('applies custom width and height when provided', () => {
@@ -282,7 +282,7 @@ describe('PlotPreview Component', () => {
       orientation: 'h',
     });
     expect(callArgs.layout.margin).toEqual({
-      l: 60,
+      l: 40,
       r: 40,
       t: 120,
       b: 100,
@@ -361,5 +361,129 @@ describe('PlotPreview Component', () => {
     expect(callArgs.layout.xaxis?.tickfont).toEqual({ size: 10 });
     expect(callArgs.layout.xaxis?.automargin).toBe(true);
     expect(callArgs.layout.yaxis?.automargin).toBe(true);
+  });
+
+  describe('compactMode prop', () => {
+    it('applies default margins when compactMode is false', () => {
+      render(
+        <PlotPreview
+          plotType="BAR_DIAGRAM"
+          configuration={mockConfiguration}
+          data={mockData}
+          compactMode={false}
+        />,
+      );
+
+      const callArgs = mockedPlot.mock.calls[0][0] as PlotCallArgs;
+      expect(callArgs.layout.margin).toEqual({
+        l: 40,
+        r: 40,
+        t: 120,
+        b: 100,
+      });
+    });
+
+    it('applies compact margins when compactMode is true', () => {
+      render(
+        <PlotPreview
+          plotType="BAR_DIAGRAM"
+          configuration={mockConfiguration}
+          data={mockData}
+          compactMode
+        />,
+      );
+
+      const callArgs = mockedPlot.mock.calls[0][0] as PlotCallArgs;
+      expect(callArgs.layout.margin).toEqual({
+        l: 35,
+        r: 35,
+        t: 40,
+        b: 40,
+      });
+    });
+
+    it('shows title when compactMode is false', () => {
+      render(
+        <PlotPreview
+          plotType="BAR_DIAGRAM"
+          configuration={mockConfiguration}
+          data={mockData}
+          compactMode={false}
+        />,
+      );
+
+      const callArgs = mockedPlot.mock.calls[0][0] as PlotCallArgs;
+      expect(callArgs.layout.title).toBeDefined();
+      expect(callArgs.layout.title?.text).toBe('Bar Chart Title');
+    });
+
+    it('hides title when compactMode is true', () => {
+      render(
+        <PlotPreview
+          plotType="BAR_DIAGRAM"
+          configuration={mockConfiguration}
+          data={mockData}
+          compactMode
+        />,
+      );
+
+      const callArgs = mockedPlot.mock.calls[0][0] as PlotCallArgs;
+      expect(callArgs.layout.title).toBeUndefined();
+    });
+
+    it('applies compactMode correctly with PIE_CHART', () => {
+      render(
+        <PlotPreview
+          plotType="PIE_CHART"
+          configuration={mockConfiguration}
+          data={mockData}
+          compactMode
+        />,
+      );
+
+      const callArgs = mockedPlot.mock.calls[0][0] as PlotCallArgs;
+      expect(callArgs.layout.margin).toEqual({
+        l: 35,
+        r: 35,
+        t: 40,
+        b: 40,
+      });
+      expect(callArgs.layout.title).toBeUndefined();
+    });
+
+    it('applies compactMode correctly with HISTOGRAM', () => {
+      render(
+        <PlotPreview
+          plotType="HISTOGRAM"
+          configuration={mockConfiguration}
+          data={mockData}
+          compactMode
+        />,
+      );
+
+      const callArgs = mockedPlot.mock.calls[0][0] as PlotCallArgs;
+      expect(callArgs.layout.margin).toEqual({
+        l: 35,
+        r: 35,
+        t: 40,
+        b: 40,
+      });
+      expect(callArgs.layout.title).toBeUndefined();
+    });
+
+    it('uses default compactMode value (false) when not provided', () => {
+      render(
+        <PlotPreview plotType="SCATTERPLOT" configuration={mockConfiguration} data={mockData} />,
+      );
+
+      const callArgs = mockedPlot.mock.calls[0][0] as PlotCallArgs;
+      expect(callArgs.layout.margin).toEqual({
+        l: 40,
+        r: 40,
+        t: 120,
+        b: 100,
+      });
+      expect(callArgs.layout.title).toBeDefined();
+    });
   });
 });

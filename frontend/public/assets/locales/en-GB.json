@@ -340,9 +340,12 @@
       "delete_error": "Error deleting plot",
       "delete_title": "Delete Plot",
       "delete_body": "Are you sure you want to delete this plot?",
+      "loading": "Loading plots...",
       "errors": {
         "nameExists": "Plot name already exists",
-        "invalidJsonConfiguration": "Configuration must be a valid JSON object"
+        "invalidJsonConfiguration": "Configuration must be a valid JSON object",
+        "errorLoading": "Error loading plots: {{message}}",
+        "noVisiblePlots": "No visible plots available"
       },
       "sections": {
         "plotInformation": "Basic Information",

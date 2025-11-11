@@ -257,10 +257,10 @@ describe('MapsFormGeneral', () => {
         showLayerForm={defaultProps.showLayerForm}
         showPlotForm={defaultProps.showPlotForm}
         isReadOnly={defaultProps.isReadOnly}
-        isEditContext={false}
+        isEditContext
       />,
     );
-    expect(screen.queryByText('domains.maps.sections.plotsInformation')).not.toBeInTheDocument();
+    expect(screen.getByText('domains.maps.sections.plotsInformation')).toBeInTheDocument();
   });
 
   it('should call onToggleSection with "layers" when layers section toggle button is clicked', () => {
@@ -449,14 +449,14 @@ describe('MapsFormGeneral', () => {
         showLayerForm={defaultProps.showLayerForm}
         showPlotForm={defaultProps.showPlotForm}
         isReadOnly={defaultProps.isReadOnly}
-        isEditContext={false}
+        isEditContext
       />,
     );
-    const plotsToggle = screen.queryByRole('button', {
+    const plotsToggle = screen.getByRole('button', {
       name: 'domains.maps.sections.plotsInformation',
     });
-    expect(plotsToggle).not.toBeInTheDocument();
-    expect(defaultProps.onToggleSection).toHaveBeenCalledTimes(1);
+    fireEvent.click(plotsToggle);
+    expect(defaultProps.onToggleSection).toHaveBeenCalledWith('plots');
   });
 
   it('should not show the "Add Layer" button when showLayerForm is true', () => {
@@ -676,10 +676,10 @@ describe('MapsFormGeneral', () => {
         showLayerForm={defaultProps.showLayerForm}
         showPlotForm={defaultProps.showPlotForm}
         isReadOnly={defaultProps.isReadOnly}
-        isEditContext={false}
+        isEditContext
       />,
     );
-    expect(screen.queryByTestId('mock-plot-form')).not.toBeInTheDocument();
+    expect(screen.getByTestId('mock-plot-form')).toBeInTheDocument();
   });
 
   it('MapsFormGeneralAdapter should render MapsFormGeneral and pass the isReadOnly prop', () => {

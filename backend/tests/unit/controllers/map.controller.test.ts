@@ -16,6 +16,7 @@ import {
   getMapByName,
   listMaps,
   exportMapImage,
+  exportMapData,
 } from '../../../src/controllers/map.controller';
 import {
   createMapService,
@@ -25,11 +26,15 @@ import {
   listMapsService,
   updateMapService,
 } from '../../../src/services/map.service';
-import { exportMapAsImage } from '../../../src/services/mapExport.service';
+import {
+  exportMapAsData,
+  exportMapAsImage,
+} from '../../../src/services/mapExport.service';
 import { MapBody, MapParams, MapScope } from '../../../src/types/map.types';
 import { authProvider } from '../../../src/providers/provider-resolver';
 import { ExportParams } from '../../../src/types/export.type';
 import { Map } from '../../../src/models/map.model';
+import { GeoJSONFeatureCollection } from '../../../src/utils/apiResponseTransformer/commonGeoJsonUtils';
 
 const VALID_MAP_IMAGE_BASE64 =
   'data:image/jpeg;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=';
@@ -45,6 +50,7 @@ vi.mock('../../../src/services/map.service', () => ({
 
 vi.mock('../../../src/services/mapExport.service', () => ({
   exportMapAsImage: vi.fn(),
+  exportMapAsData: vi.fn(),
 }));
 
 vi.mock('../../../src/models/map.model', () => ({
@@ -100,20 +106,24 @@ describe('map.controller', () => {
         name: 'TestMap',
         description: 'Description Test',
         style_url: 'http://example.com/style.json',
-        map_image: VALID_MAP_IMAGE_BASE64,
         scope: MapScope.PRIVATE,
         layers: [
           {
             id: 'lay1',
-            configuration: {},
+            configuration: {
+              key: '1',
+            },
           },
         ],
         plots: [
           {
             id: 'plot1',
-            configuration: {},
+            configuration: {
+              key: '2',
+            },
           },
         ],
+        municipalities: [],
       };
       const mockResponse = {
         id: '123e4567-e89b-12d3-a456-426614174000',
@@ -127,16 +137,17 @@ describe('map.controller', () => {
           {
             id: 'lay1',
             name: 'layer1',
-            configuration: {},
+            configuration: { key: 'key1' },
           },
         ],
         plots: [
           {
             id: 'plot1',
             name: 'plot',
-            configuration: {},
+            configuration: { key: 'key2' },
           },
         ],
+        municipalities: [],
       };
       const mockRequest: FastifyRequest<{ Body: MapBody }> = {
         body: mockBody,
@@ -172,20 +183,24 @@ describe('map.controller', () => {
         name: 'TestMap',
         description: 'Description Test',
         style_url: 'http://example.com/style.json',
-        map_image: VALID_MAP_IMAGE_BASE64,
         scope: MapScope.PRIVATE,
         layers: [
           {
             id: 'lay1',
-            configuration: {},
+            configuration: {
+              key: '1',
+            },
           },
         ],
         plots: [
           {
             id: 'plot1',
-            configuration: {},
+            configuration: {
+              key: '2',
+            },
           },
         ],
+        municipalities: [],
       };
       const mockRequest: FastifyRequest<{ Body: MapBody }> = {
         body: mockBody,
@@ -211,20 +226,24 @@ describe('map.controller', () => {
         name: 'TestMap',
         description: 'Description Test',
         style_url: 'http://example.com/style.json',
-        map_image: VALID_MAP_IMAGE_BASE64,
         scope: MapScope.PRIVATE,
         layers: [
           {
             id: 'lay1',
-            configuration: {},
+            configuration: {
+              key: 'key1',
+            },
           },
         ],
         plots: [
           {
             id: 'plot1',
-            configuration: {},
+            configuration: {
+              key: 'key2',
+            },
           },
         ],
+        municipalities: [],
       };
       const mockRequest: FastifyRequest<{ Body: MapBody }> = {
         body: mockBody,
@@ -250,10 +269,10 @@ describe('map.controller', () => {
         name: 'TestMap',
         description: 'Description Test',
         style_url: 'http://example.com/style.json',
-        map_image: VALID_MAP_IMAGE_BASE64,
         scope: MapScope.PRIVATE,
         layers: [],
         plots: [],
+        municipalities: [],
       };
       const mockRequest: FastifyRequest<{ Body: MapBody }> = {
         body: mockBody,
@@ -280,10 +299,10 @@ describe('map.controller', () => {
         name: 'TestMap',
         description: 'Description Test',
         style_url: 'http://example.com/style.json',
-        map_image: VALID_MAP_IMAGE_BASE64,
         scope: MapScope.PRIVATE,
         layers: [],
         plots: [],
+        municipalities: [],
       };
       const mockRequest: FastifyRequest<{ Body: MapBody }> = {
         body: mockBody,
@@ -307,10 +326,10 @@ describe('map.controller', () => {
         name: 'TestMap',
         description: 'Description Test',
         style_url: 'http://example.com/style.json',
-        map_image: VALID_MAP_IMAGE_BASE64,
         scope: MapScope.PRIVATE,
         layers: [],
         plots: [],
+        municipalities: [],
       };
       const mockRequest: FastifyRequest<{ Body: MapBody }> = {
         body: mockBody,
@@ -331,33 +350,6 @@ describe('map.controller', () => {
         details: 'Layers not found',
       });
     });
-
-    it('should return 400 for invalid map_image format', async () => {
-      const mockBody: MapBody = {
-        name: 'TestMap',
-        description: 'Description Test',
-        style_url: 'http://example.com/style.json',
-        map_image: 'invalid-base64-image', // Invalid format
-        scope: MapScope.PRIVATE,
-        layers: [],
-        plots: [],
-      };
-      const mockRequest: FastifyRequest<{ Body: MapBody }> = {
-        body: mockBody,
-        cookies: {
-          access_token: fakeToken,
-        },
-      } as any;
-
-      await createMap(mockRequest, mockReply);
-
-      expect(mockReply.status).toHaveBeenCalledWith(400);
-      expect(mockReply.send).toHaveBeenCalledWith({
-        error: 'Error creating map',
-        details:
-          'map_image must be a base64 encoded JPEG image (data:image/jpeg;base64)',
-      });
-    });
   });
 
   describe('listMaps', () => {
@@ -375,16 +367,17 @@ describe('map.controller', () => {
             {
               id: 'lay1',
               name: 'layer1',
-              configuration: {},
+              configuration: { key: 'key1' },
             },
           ],
           plots: [
             {
               id: 'plot1',
               name: 'plot',
-              configuration: {},
+              configuration: { key: 'key2' },
             },
           ],
+          municipalities: [],
         },
       ];
       const mockRequest = {
@@ -419,6 +412,7 @@ describe('map.controller', () => {
           scope: MapScope.PUBLIC,
           layers: [],
           plots: [],
+          municipalities: [],
         },
       ];
       const mockFilters = [
@@ -549,16 +543,17 @@ describe('map.controller', () => {
           {
             id: 'lay1',
             name: 'layer1',
-            configuration: {},
+            configuration: { key: 'key1' },
           },
         ],
         plots: [
           {
             id: 'plot1',
             name: 'plot',
-            configuration: {},
+            configuration: { key: 'key2' },
           },
         ],
+        municipalities: [],
       };
       const mockRequest: FastifyRequest<{ Params: MapParams }> = {
         params: { mapId: '123e4567-e89b-12d3-a456-426614174000' },
@@ -934,7 +929,6 @@ describe('map.controller', () => {
         name: 'UpdateMap',
         description: 'Description Test',
         style_url: 'http://example.com/style.json',
-        map_image: VALID_MAP_IMAGE_BASE64,
         scope: MapScope.PRIVATE,
         layers: [
           {
@@ -948,6 +942,7 @@ describe('map.controller', () => {
             configuration: { key: 'key2' },
           },
         ],
+        municipalities: [],
       };
       const mockResponse = {
         id: '123e4567-e89b-12d3-a456-426614174000',
@@ -971,6 +966,7 @@ describe('map.controller', () => {
             configuration: { key: 'key2' },
           },
         ],
+        municipalities: [],
       };
       const mockRequest: FastifyRequest<{
         Params: MapParams;
@@ -999,7 +995,6 @@ describe('map.controller', () => {
         name: 'UpdateMap',
         description: 'Description Test',
         style_url: 'http://example.com/style.json',
-        map_image: VALID_MAP_IMAGE_BASE64,
         scope: MapScope.PRIVATE,
         layers: [
           {
@@ -1013,6 +1008,7 @@ describe('map.controller', () => {
             configuration: { key: 'key2' },
           },
         ],
+        municipalities: [],
       };
       const mockRequest: FastifyRequest<{
         Params: MapParams;
@@ -1035,7 +1031,6 @@ describe('map.controller', () => {
         name: 'UpdateMap',
         description: 'Description Test',
         style_url: 'http://example.com/style.json',
-        map_image: VALID_MAP_IMAGE_BASE64,
         scope: MapScope.PRIVATE,
         layers: [
           {
@@ -1049,6 +1044,7 @@ describe('map.controller', () => {
             configuration: { key: 'key2' },
           },
         ],
+        municipalities: [],
       };
       const mockRequest: FastifyRequest<{
         Params: MapParams;
@@ -1088,7 +1084,6 @@ describe('map.controller', () => {
         name: 'UpdateMap',
         description: 'Description Test',
         style_url: 'http://example.com/style.json',
-        map_image: VALID_MAP_IMAGE_BASE64,
         scope: MapScope.PRIVATE,
         layers: [
           {
@@ -1102,6 +1097,7 @@ describe('map.controller', () => {
             configuration: { key: 'key2' },
           },
         ],
+        municipalities: [],
       };
       const mockRequest: FastifyRequest<{
         Params: MapParams;
@@ -1130,7 +1126,6 @@ describe('map.controller', () => {
         name: 'UpdateMap',
         description: 'Description Test',
         style_url: 'http://example.com/style.json',
-        map_image: VALID_MAP_IMAGE_BASE64,
         scope: MapScope.PRIVATE,
         layers: [
           {
@@ -1144,6 +1139,7 @@ describe('map.controller', () => {
             configuration: { key: 'key2' },
           },
         ],
+        municipalities: [],
       };
       const mockRequest: FastifyRequest<{
         Params: MapParams;
@@ -1171,47 +1167,15 @@ describe('map.controller', () => {
       });
     });
 
-    it('should return 400 for invalid map_image format and rollback transaction', async () => {
-      const mockBody: MapBody = {
-        name: 'UpdateMap',
-        description: 'Description Test',
-        style_url: 'http://example.com/style.json',
-        map_image: 'invalid-base64-image', // Invalid format
-        scope: MapScope.PRIVATE,
-        layers: [],
-        plots: [],
-      };
-      const mockRequest: FastifyRequest<{
-        Params: MapParams;
-        Body: MapBody;
-      }> = {
-        params: { mapId: '123e4567-e89b-12d3-a456-426614174000' },
-        body: mockBody,
-        cookies: {
-          access_token: fakeToken,
-        },
-      } as any;
-
-      await updateMap(mockRequest, mockReply);
-
-      expect(mockTransaction.rollback).toHaveBeenCalled();
-      expect(mockReply.status).toHaveBeenCalledWith(400);
-      expect(mockReply.send).toHaveBeenCalledWith({
-        error: 'Error updating map',
-        details:
-          'map_image must be a base64 encoded JPEG image (data:image/jpeg;base64)',
-      });
-    });
-
     it('should return 400 for "not found" error from service and rollback transaction', async () => {
       const mockBodyNotFound: MapBody = {
         name: 'UpdateMap',
         description: 'Description Test',
         style_url: 'http://example.com/style.json',
-        map_image: VALID_MAP_IMAGE_BASE64,
         scope: MapScope.PRIVATE,
         layers: [],
         plots: [],
+        municipalities: [],
       };
       const mockRequestNotFound: FastifyRequest<{
         Params: MapParams;
@@ -1243,10 +1207,10 @@ describe('map.controller', () => {
         name: 'UpdateMap',
         description: 'Description Test',
         style_url: 'http://example.com/style.json',
-        map_image: VALID_MAP_IMAGE_BASE64,
         scope: MapScope.PRIVATE,
         layers: [],
         plots: [],
+        municipalities: [],
       };
       const mockRequestUnknown: FastifyRequest<{
         Params: MapParams;
@@ -1393,6 +1357,90 @@ describe('map.controller', () => {
       );
 
       await exportMapImage(mockRequest, mockReply);
+
+      expect(mockReply.status).toHaveBeenCalledWith(400);
+      expect(mockReply.send).toHaveBeenCalledWith({
+        error: 'Error exporting map',
+      });
+    });
+  });
+
+  describe('exportMapData', () => {
+    const mapId = 'map-123';
+    const userId = '123e4567-e89b-12d3-a456-426614175000';
+    const mockGeoJson: GeoJSONFeatureCollection = {
+      type: 'FeatureCollection',
+      features: [],
+    };
+
+    it('should call exportMapAsData service and return a GeoJSON object with correct headers', async () => {
+      // Arrange
+      const mockRequest = {
+        params: { mapId },
+        cookies: { access_token: fakeToken },
+      } as any;
+
+      vi.mocked(exportMapAsData).mockResolvedValue(mockGeoJson);
+
+      // Act
+      await exportMapData(mockRequest, mockReply);
+
+      // Assert
+      expect(exportMapAsData).toHaveBeenCalledWith(mapId, userId);
+      expect(mockReply.header).toHaveBeenCalledWith(
+        'Content-Type',
+        'application/json'
+      );
+      expect(mockReply.header).toHaveBeenCalledWith(
+        'Content-Disposition',
+        'attachment; filename="data.json"'
+      );
+      expect(mockReply.status).toHaveBeenCalledWith(200);
+      expect(mockReply.send).toHaveBeenCalledWith(mockGeoJson);
+    });
+
+    it('should return 400 if mapId is missing', async () => {
+      const mockRequest = {
+        params: {},
+      } as any;
+
+      await exportMapData(mockRequest, mockReply);
+
+      expect(mockReply.status).toHaveBeenCalledWith(400);
+      expect(mockReply.send).toHaveBeenCalledWith({
+        error: 'Error exporting map',
+        details: 'mapId is required',
+      });
+      expect(exportMapAsData).not.toHaveBeenCalled();
+    });
+
+    it('should return 400 if service throws an error containing "not found"', async () => {
+      const mockRequest = {
+        params: { mapId },
+        cookies: { access_token: fakeToken },
+      } as any;
+      const errorMessage = 'map not found for data export';
+      vi.mocked(exportMapAsData).mockRejectedValue(new Error(errorMessage));
+
+      await exportMapData(mockRequest, mockReply);
+
+      expect(mockReply.status).toHaveBeenCalledWith(400);
+      expect(mockReply.send).toHaveBeenCalledWith({
+        error: 'Error exporting map',
+        details: errorMessage,
+      });
+    });
+
+    it('should return 400 for any other unexpected error from the service', async () => {
+      const mockRequest = {
+        params: { mapId },
+        cookies: { access_token: fakeToken },
+      } as any;
+      vi.mocked(exportMapAsData).mockRejectedValue(
+        new Error('Unexpected database error')
+      );
+
+      await exportMapData(mockRequest, mockReply);
 
       expect(mockReply.status).toHaveBeenCalledWith(400);
       expect(mockReply.send).toHaveBeenCalledWith({

@@ -69,8 +69,6 @@ describe('MapModeController', () => {
         }}
         style={{ width: '100%', height: '100%' }}
         mapRef={{ current: null }}
-        shouldCapture={false}
-        onMapCaptured={jest.fn()}
         onMapError={jest.fn()}
         isLoadingMapData={false}
         currentMapMode={MAP_MODES.COMPARE}
@@ -103,8 +101,6 @@ describe('MapModeController', () => {
         }}
         style={{ width: '100%', height: '100%' }}
         mapRef={{ current: null }}
-        shouldCapture={false}
-        onMapCaptured={jest.fn()}
         onMapError={jest.fn()}
         isLoadingMapData={false}
         currentMapMode={MAP_MODES.COMPARE}
@@ -132,8 +128,6 @@ describe('MapModeController', () => {
         }}
         style={{ width: '100%', height: '100%' }}
         mapRef={{ current: null }}
-        shouldCapture={false}
-        onMapCaptured={jest.fn()}
         onMapError={jest.fn()}
         isLoadingMapData={false}
         currentMapMode={MAP_MODES.TWO_D_VIEW}
@@ -166,8 +160,6 @@ describe('MapModeController', () => {
         }}
         style={{ width: '100%', height: '100%' }}
         mapRef={{ current: null }}
-        shouldCapture={false}
-        onMapCaptured={jest.fn()}
         onMapError={jest.fn()}
         isLoadingMapData={false}
         currentMapMode={MAP_MODES.TWO_D_VIEW}

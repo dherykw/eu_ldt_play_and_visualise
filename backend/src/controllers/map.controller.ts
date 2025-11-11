@@ -40,18 +40,6 @@ export const createMap = async (
       return;
     }
 
-    if (
-      req.body.map_image &&
-      !req.body.map_image.startsWith('data:image/jpeg;base64')
-    ) {
-      res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
-        error: 'Error creating map',
-        details:
-          'map_image must be a base64 encoded JPEG image (data:image/jpeg;base64)',
-      });
-      return;
-    }
-
     const { userInfo } = await authProvider.getUserInfo(
       req.cookies.access_token
     );
@@ -193,18 +181,6 @@ export const updateMap = async (
       return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
         error: 'Error updating map',
         details: 'Request body is required',
-      });
-    }
-
-    if (
-      req.body.map_image &&
-      !req.body.map_image.startsWith('data:image/jpeg;base64')
-    ) {
-      await t!.rollback();
-      return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
-        error: 'Error updating map',
-        details:
-          'map_image must be a base64 encoded JPEG image (data:image/jpeg;base64)',
       });
     }
 
@@ -392,7 +368,7 @@ export const exportMapData = async (
 
     res.header('Content-Type', 'application/json');
 
-    res.header('Content-Disposition', 'attachment; filename="data.geojson"');
+    res.header('Content-Disposition', 'attachment; filename="data.json"');
 
     return res.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send(geoJson);
   } catch (error) {

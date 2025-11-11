@@ -1,3 +1,10 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Pablo Bruixola
+ *   Fernando Navarro Páez
+ */
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { FastifyInstance } from 'fastify';
 import { reportRoutes } from '../../../src/routes/report.routes.js';
@@ -9,6 +16,7 @@ import {
   listReports,
   updateReport,
   deleteReport,
+  getReportFile,
 } from '../../../src/controllers/report.controller.js';
 import { Roles } from '../../../src/types/roles.enum.js';
 
@@ -25,6 +33,7 @@ vi.mock('../../../src/schemas/report.schema.js', () => ({
   listReportsSchema: 'listReportsSchema',
   updateReportSchema: 'updateReportSchema',
   deleteReportSchema: 'deleteReportSchema',
+  getReportFileSchema: 'getReportFileSchema',
 }));
 
 describe('Report Routes', () => {
@@ -57,7 +66,7 @@ describe('Report Routes', () => {
     await reportRoutes(mockServer as FastifyInstanceWithAuth);
 
     expect(mockPost).toHaveBeenCalledTimes(1);
-    expect(mockGet).toHaveBeenCalledTimes(4);
+    expect(mockGet).toHaveBeenCalledTimes(5);
     expect(mockPut).toHaveBeenCalledTimes(1);
     expect(mockDelete).toHaveBeenCalledTimes(1);
 
@@ -123,12 +132,21 @@ describe('Report Routes', () => {
       },
       deleteReport
     );
+
+    expect(mockGet).toHaveBeenCalledWith(
+      '/maps/:mapId/reports/:reportId/file',
+      {
+        preHandler: [mockAuthorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
+        schema: 'getReportFileSchema',
+      },
+      getReportFile
+    );
   });
 
   it('should use correct roles authorization for ALL routes', async () => {
     await reportRoutes(mockServer as FastifyInstanceWithAuth);
 
-    expect(mockAuthorizeRoles).toHaveBeenCalledTimes(7);
+    expect(mockAuthorizeRoles).toHaveBeenCalledTimes(8);
 
     expect(mockAuthorizeRoles).toHaveBeenCalledWith([
       Roles.ADMIN,
@@ -164,9 +182,12 @@ describe('Report Routes', () => {
     expect(putCall[1]).toMatchObject({
       schema: 'updateReportSchema',
     });
-
     expect(deleteCall[1]).toMatchObject({
       schema: 'deleteReportSchema',
+    });
+
+    expect(getCalls[4][1]).toMatchObject({
+      schema: 'getReportFileSchema',
     });
   });
 
@@ -179,6 +200,7 @@ describe('Report Routes', () => {
     expect(getCalls[1][0]).toBe('/maps/:mapId/reports/name/:name');
     expect(getCalls[2][0]).toBe('/reports');
     expect(getCalls[3][0]).toBe('/maps/:mapId/reports');
+    expect(getCalls[4][0]).toBe('/maps/:mapId/reports/:reportId/file');
 
     expect(mockPost).toHaveBeenCalledWith(
       '/maps/:mapId/reports',
@@ -214,6 +236,7 @@ describe('Report Routes', () => {
     expect(getCalls[3][2]).toBe(getReports);
     expect(putCall[2]).toBe(updateReport);
     expect(deleteCall[2]).toBe(deleteReport);
+    expect(getCalls[4][2]).toBe(getReportFile);
   });
 
   it('should include preHandler with authorization for ALL routes', async () => {
@@ -232,6 +255,7 @@ describe('Report Routes', () => {
     expect(getCalls[3][1].preHandler).toHaveLength(1);
     expect(putCall[1].preHandler).toHaveLength(1);
     expect(deleteCall[1].preHandler).toHaveLength(1);
+    expect(getCalls[4][1].preHandler).toHaveLength(1);
   });
 
   it('should have POST, PUT and DELETE routes WITH authorization preHandler', async () => {
@@ -274,9 +298,10 @@ describe('Report Routes', () => {
     expect(calls[1][0]).toBe('/maps/:mapId/reports/name/:name');
     expect(calls[2][0]).toBe('/reports');
     expect(calls[3][0]).toBe('/maps/:mapId/reports');
-    expect(calls[4][0]).toBe('/maps/:mapId/reports');
-    expect(calls[5][0]).toBe('/maps/:mapId/reports/:reportId');
+    expect(calls[4][0]).toBe('/maps/:mapId/reports/:reportId/file');
+    expect(calls[5][0]).toBe('/maps/:mapId/reports');
     expect(calls[6][0]).toBe('/maps/:mapId/reports/:reportId');
+    expect(calls[7][0]).toBe('/maps/:mapId/reports/:reportId');
   });
 
   it('should register DELETE route with correct configuration', async () => {

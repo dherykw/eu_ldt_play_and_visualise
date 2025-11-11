@@ -15,7 +15,6 @@ const UI = {
     SECURITY_TYPE_LABEL: "Security Type",
     SERVER_LABEL: "Server",
     CLIENT_ID_LABEL: "Client ID",
-    CLIENT_SECRET_LABEL: "Client Secret",
     SOURCE_TYPE_LABEL: "Source Type",
     SOURCE_URL_LABEL: "Source URL",
     AUTH_SERVER_LABEL: "Auth Server",
@@ -114,9 +113,9 @@ export class DataSourcePage extends CommonPage {
         if (clientId !== undefined) await this.page.getByRole("textbox", {name: UI.CLIENT_ID_LABEL})
             .fill(clientId);
         if (clientSecret !== undefined) {
-            await this.page.getByRole("textbox", {name: UI.CLIENT_SECRET_LABEL})
+            await this.page.getByRole("textbox", {name: 'Client Secret', exact: true})
                 .fill(clientSecret);
-            await this.page.getByRole("textbox", {name: UI.CLIENT_SECRET_LABEL}).press("Tab");
+            await this.page.getByRole("textbox", {name: 'Client Secret', exact: true}).press("Tab");
         }
     }
 

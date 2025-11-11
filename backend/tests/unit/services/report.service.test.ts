@@ -1,3 +1,10 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Pablo Bruixola
+ *   Fernando Navarro Páez
+ */
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { Op } from 'sequelize';
 import { Report } from '../../../src/models/report.model.js';
@@ -12,6 +19,7 @@ import {
   listReportsService,
   updateReportService,
   deleteReportService,
+  getReportWithMapByIdService,
 } from '../../../src/services/report.service.js';
 import {
   createAssetHandler,
@@ -1522,6 +1530,92 @@ describe('Report Service', () => {
         deleteReportService(mapId, reportId, userId)
       ).rejects.toThrow('Asset deletion failed');
       expect(mockTransaction.rollback).toHaveBeenCalled();
+    });
+  });
+
+  describe('getReportWithMapByIdService', () => {
+    it('should get report by id with map data successfully', async () => {
+      const mapId = 'map-123';
+      const reportId = 'report-123';
+      const mockMap = { id: mapId, name: 'Test Map' };
+      const mockReport = {
+        id: reportId,
+        name: 'Test Report',
+        map_id: mapId,
+        description: 'Test Description',
+        owner_id: 'user-123',
+        scope: 'PUBLIC' as MapScope,
+        layers: ['layer-1'],
+        plots: ['plot-1'],
+        frecuency: 'weekly',
+        createdAt: new Date(),
+        updatedAt: new Date(),
+        map: mockMap,
+      };
+
+      vi.mocked(Map.findByPk).mockResolvedValue(mockMap as any);
+      vi.mocked(Report.findOne).mockResolvedValue(mockReport as any);
+
+      const result = await getReportWithMapByIdService(mapId, reportId);
+
+      expect(Map.findByPk).toHaveBeenCalledWith(mapId);
+      expect(Report.findOne).toHaveBeenCalledWith({
+        where: {
+          id: reportId,
+          map_id: mapId,
+        },
+        include: [
+          {
+            model: Map,
+            as: 'map',
+          },
+        ],
+      });
+
+      expect(result).toMatchObject({
+        id: reportId,
+        name: 'Test Report',
+        description: 'Test Description',
+        owner: 'user-123',
+        scope: 'PUBLIC',
+        layers: ['layer-1'],
+        plots: ['plot-1'],
+        frecuency: 'weekly',
+        map: mockMap,
+      });
+    });
+
+    it('should throw error when mapId is missing', async () => {
+      await expect(
+        getReportWithMapByIdService('', 'report-123')
+      ).rejects.toThrow('MapId is required');
+    });
+
+    it('should throw error when reportId is missing', async () => {
+      await expect(getReportWithMapByIdService('map-123', '')).rejects.toThrow(
+        'ReportId is required'
+      );
+    });
+
+    it('should throw error when map is not found', async () => {
+      vi.mocked(Map.findByPk).mockResolvedValue(null);
+
+      await expect(
+        getReportWithMapByIdService('map-123', 'report-123')
+      ).rejects.toThrow('Map not found');
+    });
+
+    it('should throw error when report is not found', async () => {
+      const mapId = 'map-123';
+      const reportId = 'report-123';
+      const mockMap = { id: mapId };
+
+      vi.mocked(Map.findByPk).mockResolvedValue(mockMap as any);
+      vi.mocked(Report.findOne).mockResolvedValue(null);
+
+      await expect(
+        getReportWithMapByIdService(mapId, reportId)
+      ).rejects.toThrow('Report not found');
     });
   });
 });

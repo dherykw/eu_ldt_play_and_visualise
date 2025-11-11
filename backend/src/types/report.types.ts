@@ -1,3 +1,11 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Pablo Bruixola
+ *   Fernando Navarro Páez
+ */
+import { Map } from '@models/map.model.js';
 import { MapScope } from './map.types.js';
 
 export interface ReportBody {
@@ -29,4 +37,8 @@ export interface ReportResponseData {
   layers: string[];
   plots: string[];
   frecuency: string;
+}
+
+export interface ReportWithMapResponse extends ReportResponseData {
+  map: Map;
 }

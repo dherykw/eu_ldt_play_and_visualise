@@ -179,7 +179,7 @@ export const listReports = async (
   res: FastifyReply
 ): Promise<void> => {
   try {
-    const { userInfo } = await authProvider.getUserInfo(
+    const { userInfo, roles } = await authProvider.getUserInfo(
       req.cookies.access_token
     );
 
@@ -196,7 +196,7 @@ export const listReports = async (
       }
     }
 
-    const responses = await listReportsService(filters, userInfo.sub);
+    const responses = await listReportsService(filters, userInfo.sub, roles);
     return res
       .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
       .send(sanitizeResponse(responses));
@@ -223,10 +223,10 @@ export const getReports = async (
       return;
     }
 
-    const { userInfo } = await authProvider.getUserInfo(
+    const { userInfo, roles } = await authProvider.getUserInfo(
       req.cookies.access_token
     );
-    const reports = await getReportsService(mapId, userInfo.sub);
+    const reports = await getReportsService(mapId, userInfo.sub, roles);
     res.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send(sanitizeResponse(reports));
   } catch (error) {
     handleServiceError(error, res, 'fetching');
@@ -260,10 +260,15 @@ export const getReportById = async (
       return;
     }
 
-    const { userInfo } = await authProvider.getUserInfo(
+    const { userInfo, roles } = await authProvider.getUserInfo(
       req.cookies.access_token
     );
-    const report = await getReportByIdService(mapId, reportId, userInfo.sub);
+    const report = await getReportByIdService(
+      mapId,
+      reportId,
+      userInfo.sub,
+      roles
+    );
     res.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send(sanitizeResponse(report));
   } catch (error) {
     handleServiceError(error, res, 'fetching');

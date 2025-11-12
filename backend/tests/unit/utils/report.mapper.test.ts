@@ -380,6 +380,72 @@ describe('toReportResponse', () => {
       configuration: { type: 'line', dashed: true },
     });
   });
+
+  it('should fall back to report.layers when dataValues.layers is null', () => {
+    const mockReport = {
+      dataValues: {
+        id: 'report-123',
+        name: 'Test Report',
+        description: 'Test Description',
+        owner_id: 'user-123',
+        scope: 'PUBLIC',
+        layers: null,
+        plots: null,
+        frecuency: 'weekly',
+      },
+      layers: [{ id: 'fallback-layer', configuration: { type: 'fallback' } }],
+      plots: [{ id: 'fallback-plot', configuration: { type: 'fallback' } }],
+    };
+
+    const result = toReportResponse(mockReport);
+
+    expect(result.layers).toEqual([
+      { id: 'fallback-layer', configuration: { type: 'fallback' } },
+    ]);
+    expect(result.plots).toEqual([
+      { id: 'fallback-plot', configuration: { type: 'fallback' } },
+    ]);
+  });
+
+  it('should fall back to empty arrays when both dataValues and direct layers/plots are null', () => {
+    const mockReport = {
+      dataValues: {
+        id: 'report-123',
+        name: 'Test Report',
+        description: 'Test Description',
+        owner_id: 'user-123',
+        scope: 'PUBLIC',
+        layers: null,
+        plots: null,
+        frecuency: 'weekly',
+      },
+      layers: null,
+      plots: null,
+    };
+
+    const result = toReportResponse(mockReport);
+
+    expect(result.layers).toEqual([]);
+    expect(result.plots).toEqual([]);
+  });
+
+  it('should handle report without dataValues and with null layers/plots', () => {
+    const mockReport = {
+      id: 'report-123',
+      name: 'Test Report',
+      description: 'Test Description',
+      owner_id: 'user-123',
+      scope: 'PUBLIC',
+      layers: null,
+      plots: null,
+      frecuency: 'weekly',
+    };
+
+    const result = toReportResponse(mockReport);
+
+    expect(result.layers).toEqual([]);
+    expect(result.plots).toEqual([]);
+  });
 });
 
 describe('toReportWithMapResponse', () => {

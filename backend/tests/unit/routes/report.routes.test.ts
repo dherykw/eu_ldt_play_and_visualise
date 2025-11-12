@@ -73,7 +73,9 @@ describe('Report Routes', () => {
     expect(mockGet).toHaveBeenCalledWith(
       '/maps/:mapId/reports/:reportId',
       {
-        preHandler: [mockAuthorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
+        preHandler: [
+          mockAuthorizeRoles([Roles.ADMIN, Roles.TECHNICIAN, Roles.USER]),
+        ],
         schema: 'getReportByIdSchema',
       },
       getReportById
@@ -82,7 +84,9 @@ describe('Report Routes', () => {
     expect(mockGet).toHaveBeenCalledWith(
       '/maps/:mapId/reports/name/:name',
       {
-        preHandler: [mockAuthorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
+        preHandler: [
+          mockAuthorizeRoles([Roles.ADMIN, Roles.TECHNICIAN, Roles.USER]),
+        ],
         schema: 'getReportByNameSchema',
       },
       getReportByName
@@ -91,7 +95,9 @@ describe('Report Routes', () => {
     expect(mockGet).toHaveBeenCalledWith(
       '/reports',
       {
-        preHandler: [mockAuthorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
+        preHandler: [
+          mockAuthorizeRoles([Roles.ADMIN, Roles.TECHNICIAN, Roles.USER]),
+        ],
         schema: 'listReportsSchema',
       },
       listReports
@@ -100,7 +106,9 @@ describe('Report Routes', () => {
     expect(mockGet).toHaveBeenCalledWith(
       '/maps/:mapId/reports',
       {
-        preHandler: [mockAuthorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
+        preHandler: [
+          mockAuthorizeRoles([Roles.ADMIN, Roles.TECHNICIAN, Roles.USER]),
+        ],
         schema: 'getReportsSchema',
       },
       getReports
@@ -147,6 +155,12 @@ describe('Report Routes', () => {
     await reportRoutes(mockServer as FastifyInstanceWithAuth);
 
     expect(mockAuthorizeRoles).toHaveBeenCalledTimes(8);
+
+    expect(mockAuthorizeRoles).toHaveBeenCalledWith([
+      Roles.ADMIN,
+      Roles.TECHNICIAN,
+      Roles.USER,
+    ]);
 
     expect(mockAuthorizeRoles).toHaveBeenCalledWith([
       Roles.ADMIN,

@@ -37,7 +37,9 @@ export async function reportRoutes(server: FastifyInstance) {
   }>(
     '/maps/:mapId/reports/:reportId',
     {
-      preHandler: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
+      preHandler: [
+        server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN, Roles.USER]),
+      ],
       schema: getReportByIdSchema,
     },
     getReportById
@@ -48,7 +50,9 @@ export async function reportRoutes(server: FastifyInstance) {
   }>(
     '/maps/:mapId/reports/name/:name',
     {
-      preHandler: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
+      preHandler: [
+        server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN, Roles.USER]),
+      ],
       schema: getReportByNameSchema,
     },
     getReportByName
@@ -57,7 +61,9 @@ export async function reportRoutes(server: FastifyInstance) {
   server.get<FilterRoute>(
     '/reports',
     {
-      preHandler: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
+      preHandler: [
+        server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN, Roles.USER]),
+      ],
       schema: listReportsSchema,
     },
     listReports
@@ -68,7 +74,9 @@ export async function reportRoutes(server: FastifyInstance) {
   }>(
     '/maps/:mapId/reports',
     {
-      preHandler: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
+      preHandler: [
+        server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN, Roles.USER]),
+      ],
       schema: getReportsSchema,
     },
     getReports

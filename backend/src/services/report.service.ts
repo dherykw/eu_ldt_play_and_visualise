@@ -33,6 +33,7 @@ import {
 } from '../utils/report.mapper.js';
 import { buildQuery } from '../utils/buildQueryFilter.js';
 import { FilterParams } from '../types/filter.type.js';
+import { Roles } from '../types/roles.enum.js';
 
 async function validateReportInput(
   mapId: string,
@@ -224,23 +225,46 @@ export async function createReportService(
   }
 }
 
+function buildReportPermissionFilter(userId: string, userRoles: string[]) {
+  const isAdmin = userRoles.includes(Roles.ADMIN);
+  const isTechnician = userRoles.includes(Roles.TECHNICIAN);
+  const isUser = userRoles.includes(Roles.USER);
+
+  if (isAdmin || isTechnician) {
+    return {
+      [Op.or]: [
+        { scope: 'PUBLIC' },
+        { scope: 'RESTRICTED' },
+        { [Op.and]: [{ scope: 'PRIVATE' }, { owner_id: userId }] },
+      ],
+    };
+  }
+
+  if (isUser) {
+    return {
+      [Op.or]: [
+        { scope: 'PUBLIC' },
+        { [Op.and]: [{ scope: 'PRIVATE' }, { owner_id: userId }] },
+      ],
+    };
+  }
+
+  return { id: { [Op.eq]: null } };
+}
+
 export async function listReportsService(
   filters: FilterParams[],
-  userId: string
+  userId: string,
+  userRoles?: string[]
 ): Promise<ReportResponseData[]> {
   if (!userId) {
     throw new Error('UserId is required');
   }
 
-  const filter = buildQuery(filters, Report);
+  const roles = userRoles ?? [Roles.ADMIN];
 
-  const permissionFilter = {
-    [Op.or]: [
-      { scope: 'PUBLIC' },
-      { scope: 'RESTRICTED' },
-      { [Op.and]: [{ scope: 'PRIVATE' }, { owner_id: userId }] },
-    ],
-  };
+  const filter = buildQuery(filters, Report);
+  const permissionFilter = buildReportPermissionFilter(userId, roles);
 
   const combinedFilter = filters
     ? { [Op.and]: [filter, permissionFilter] }
@@ -260,7 +284,8 @@ export async function listReportsService(
 
 export async function getReportsService(
   mapId: string,
-  userId: string
+  userId: string,
+  userRoles?: string[]
 ): Promise<ReportResponseData[]> {
   if (!mapId) {
     throw new Error('MapId is required');
@@ -279,9 +304,12 @@ export async function getReportsService(
     throw new Error('Forbidden access to private map reports');
   }
 
+  const roles = userRoles ?? [Roles.ADMIN];
+  const permissionFilter = buildReportPermissionFilter(userId, roles);
+
   const reports = await Report.findAll({
     where: {
-      map_id: mapId,
+      [Op.and]: [{ map_id: mapId }, permissionFilter],
     },
     order: [['createdAt', 'DESC']],
   });
@@ -293,10 +321,39 @@ export async function getReportsService(
   return reportsResponse;
 }
 
+function validateReportAccess(
+  report: any,
+  userId: string,
+  userRoles: string[]
+): boolean {
+  const scope = report.dataValues?.scope ?? report.scope;
+  const ownerId = report.dataValues?.owner_id ?? report.owner_id;
+  const isAdmin = userRoles.includes(Roles.ADMIN);
+  const isTechnician = userRoles.includes(Roles.TECHNICIAN);
+  const isUser = userRoles.includes(Roles.USER);
+  const isOwner = ownerId === userId;
+  const hasAnyRole = isAdmin || isTechnician || isUser;
+
+  if (scope === 'PUBLIC') {
+    return hasAnyRole;
+  }
+
+  if (scope === 'RESTRICTED') {
+    return isAdmin || isTechnician;
+  }
+
+  if (scope === 'PRIVATE') {
+    return isOwner;
+  }
+
+  return false;
+}
+
 export async function getReportByIdService(
   mapId: string,
   reportId: string,
-  userId: string
+  userId: string,
+  userRoles?: string[]
 ): Promise<ReportResponseData> {
   if (!mapId) {
     throw new Error('MapId is required');
@@ -330,12 +387,19 @@ export async function getReportByIdService(
     throw new Error('Forbidden access to private map report');
   }
 
+  const roles = userRoles ?? [Roles.ADMIN];
+  if (!validateReportAccess(report, userId, roles)) {
+    throw new Error('Forbidden access to report');
+  }
+
   return toReportResponse(report);
 }
 
 export async function getReportWithMapByIdService(
   mapId: string,
-  reportId: string
+  reportId: string,
+  userId?: string,
+  userRoles?: string[]
 ): Promise<ReportWithMapResponse> {
   if (!mapId) {
     throw new Error('MapId is required');
@@ -365,6 +429,16 @@ export async function getReportWithMapByIdService(
 
   if (!report) {
     throw new Error('Report not found');
+  }
+
+  if (userId && userRoles) {
+    if (map.scope_type === 'PRIVATE' && map.owner_id !== userId) {
+      throw new Error('Forbidden access to private map report');
+    }
+
+    if (!validateReportAccess(report, userId, userRoles)) {
+      throw new Error('Forbidden access to report');
+    }
   }
 
   return toReportWithMapResponse(report);

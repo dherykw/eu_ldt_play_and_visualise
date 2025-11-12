@@ -32,6 +32,7 @@ import { MapScope } from '../../../src/types/map.types.js';
 import { authProvider } from '../../../src/providers/provider-resolver.js';
 import { FilterRoute } from '../../../src/types/filter.type.js';
 import { ReportBody } from '../../../src/types/report.types.js';
+import { Roles } from '../../../src/types/roles.enum.js';
 
 vi.mock('../../../src/services/report.service.js');
 vi.mock('../../../src/services/report-file.service.js');
@@ -418,13 +419,16 @@ describe('Report Controller', () => {
 
       vi.mocked(authProvider.getUserInfo).mockResolvedValue({
         userInfo: { sub: userId },
+        roles: [Roles.ADMIN],
       } as any);
       vi.mocked(getReportsService).mockResolvedValue(reports as any);
 
       await getReports(getReportsRequest, mockReply as FastifyReply);
 
       expect(authProvider.getUserInfo).toHaveBeenCalledWith('valid-token');
-      expect(getReportsService).toHaveBeenCalledWith(mapId, userId);
+      expect(getReportsService).toHaveBeenCalledWith(mapId, userId, [
+        Roles.ADMIN,
+      ]);
       expect(mockReply.status).toHaveBeenCalledWith(
         HTTP_CONSTANTS.HTTP_STATUS_OK
       );
@@ -734,6 +738,7 @@ describe('Report Controller', () => {
 
       vi.mocked(authProvider.getUserInfo).mockResolvedValue({
         userInfo: { sub: userId },
+        roles: [Roles.ADMIN],
       } as any);
       vi.mocked(getReportByIdService).mockResolvedValue(expectedReport as any);
 
@@ -743,7 +748,8 @@ describe('Report Controller', () => {
       expect(getReportByIdService).toHaveBeenCalledWith(
         mapId,
         reportId,
-        userId
+        userId,
+        [Roles.ADMIN]
       );
       expect(mockReply.status).toHaveBeenCalledWith(
         HTTP_CONSTANTS.HTTP_STATUS_OK
@@ -949,13 +955,16 @@ describe('Report Controller', () => {
 
       vi.mocked(authProvider.getUserInfo).mockResolvedValue({
         userInfo: { sub: userId },
+        roles: [Roles.ADMIN],
       } as any);
       vi.mocked(listReportsService).mockResolvedValue(mockReports as any);
 
       await listReports(listReportsRequest, mockReply as FastifyReply);
 
       expect(authProvider.getUserInfo).toHaveBeenCalledWith('valid-token');
-      expect(listReportsService).toHaveBeenCalledWith(filters, userId);
+      expect(listReportsService).toHaveBeenCalledWith(filters, userId, [
+        Roles.ADMIN,
+      ]);
       expect(mockReply.status).toHaveBeenCalledWith(
         HTTP_CONSTANTS.HTTP_STATUS_OK
       );
@@ -1027,13 +1036,16 @@ describe('Report Controller', () => {
 
       vi.mocked(authProvider.getUserInfo).mockResolvedValue({
         userInfo: { sub: userId },
+        roles: [Roles.ADMIN],
       } as any);
       vi.mocked(listReportsService).mockResolvedValue(mockReports as any);
 
       await listReports(listReportsRequest, mockReply as FastifyReply);
 
       expect(authProvider.getUserInfo).toHaveBeenCalledWith('valid-token');
-      expect(listReportsService).toHaveBeenCalledWith([], userId);
+      expect(listReportsService).toHaveBeenCalledWith([], userId, [
+        Roles.ADMIN,
+      ]);
       expect(mockReply.status).toHaveBeenCalledWith(
         HTTP_CONSTANTS.HTTP_STATUS_OK
       );

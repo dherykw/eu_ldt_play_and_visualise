@@ -40,6 +40,33 @@ function validateRequestBody(body: any): string | null {
   return null;
 }
 
+function validateMapAndReportIds(
+  mapId: string,
+  reportId: string,
+  res: FastifyReply,
+  operation: string
+): boolean {
+  const mapIdError = validateMapId(mapId);
+  if (mapIdError) {
+    res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+      error: `Error ${operation} report`,
+      details: mapIdError,
+    });
+    return false;
+  }
+
+  const reportIdError = validateReportId(reportId);
+  if (reportIdError) {
+    res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+      error: `Error ${operation} report`,
+      details: reportIdError,
+    });
+    return false;
+  }
+
+  return true;
+}
+
 function handleServiceError(
   error: unknown,
   res: FastifyReply,
@@ -242,21 +269,7 @@ export const getReportById = async (
   try {
     const { mapId, reportId } = req.params;
 
-    const mapIdError = validateMapId(mapId);
-    if (mapIdError) {
-      res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
-        error: 'Error fetching report',
-        details: mapIdError,
-      });
-      return;
-    }
-
-    const reportIdError = validateReportId(reportId);
-    if (reportIdError) {
-      res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
-        error: 'Error fetching report',
-        details: reportIdError,
-      });
+    if (!validateMapAndReportIds(mapId, reportId, res, 'fetching')) {
       return;
     }
 
@@ -285,21 +298,7 @@ export const updateReport = async (
   try {
     const { mapId, reportId } = req.params;
 
-    const mapIdError = validateMapId(mapId);
-    if (mapIdError) {
-      res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
-        error: 'Error updating report',
-        details: mapIdError,
-      });
-      return;
-    }
-
-    const reportIdError = validateReportId(reportId);
-    if (reportIdError) {
-      res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
-        error: 'Error updating report',
-        details: reportIdError,
-      });
+    if (!validateMapAndReportIds(mapId, reportId, res, 'updating')) {
       return;
     }
 
@@ -396,21 +395,7 @@ export const deleteReport = async (
   try {
     const { mapId, reportId } = req.params;
 
-    const mapIdError = validateMapId(mapId);
-    if (mapIdError) {
-      res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
-        error: 'Error deleting report',
-        details: mapIdError,
-      });
-      return;
-    }
-
-    const reportIdError = validateReportId(reportId);
-    if (reportIdError) {
-      res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
-        error: 'Error deleting report',
-        details: reportIdError,
-      });
+    if (!validateMapAndReportIds(mapId, reportId, res, 'deleting')) {
       return;
     }
 

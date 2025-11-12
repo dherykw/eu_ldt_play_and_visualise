@@ -14,16 +14,6 @@ metadata:
     nginx.ingress.kubernetes.io/proxy-buffer-size: "16k"
     nginx.ingress.kubernetes.io/proxy-buffers-number: "4"
     nginx.ingress.kubernetes.io/proxy-busy-buffers-size: "16k"
-    nginx.ingress.kubernetes.io/configuration-snippet: |
-      proxy_http_version 1.1;
-      proxy_set_header Connection "";
-      proxy_buffering off;
-      proxy_cache off;
-      proxy_request_buffering off;
-      chunked_transfer_encoding on;
-      proxy_buffering off;
-      proxy_set_header Connection '';
-      proxy_http_version 1.1;
 spec:
   ingressClassName: nginx
   rules:

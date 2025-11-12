@@ -23,7 +23,7 @@ import {
 } from '@services/mapExport.service.js';
 import { authProvider } from '../providers/provider-resolver.js';
 import { FilterRoute } from '../types/filter.type.js';
-import { MapBody, MapParams } from '../types/map.types.js';
+import { MapBody, MapParams, MapScope } from '../types/map.types.js';
 import { sanitizeResponse } from '../utils/sanitizeResponse.js';
 import { ExportParams, ExportRoute } from '../types/export.type.js';
 
@@ -87,17 +87,24 @@ export const getMapById = async (
       req.cookies.access_token
     );
 
-    const map = await getMapByIdService(mapId, userInfo.sub);
+    const mapData = await getMapByIdService(mapId);
 
-    if (!map) {
+    if (!mapData) {
       return res
         .status(HTTP_CONSTANTS.HTTP_STATUS_NOT_FOUND)
         .send({ error: 'Error fetching map by Id', details: 'Map not found' });
     }
 
+    if (mapData.scope === MapScope.PRIVATE && mapData.owner !== userInfo.sub) {
+      return res.status(HTTP_CONSTANTS.HTTP_STATUS_FORBIDDEN).send({
+        error: 'Error fetching map by Id',
+        details: 'Forbidden access to private map',
+      });
+    }
+
     return res
       .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
-      .send(sanitizeResponse(map));
+      .send(sanitizeResponse(mapData));
   } catch (error) {
     const errorMessage =
       error instanceof Error ? error.message : 'Unknown error';
@@ -311,11 +318,20 @@ export const exportMapImage = async (
           details: 'Invalid exportData query format',
         });
       }
-      const imageBuffer = await exportMapAsImage(
-        mapId,
-        userInfo.sub,
-        exportData
-      );
+
+      const mapData = await getMapByIdService(mapId);
+
+      if (
+        mapData?.scope === MapScope.PRIVATE &&
+        mapData?.owner !== userInfo.sub
+      ) {
+        return res.status(HTTP_CONSTANTS.HTTP_STATUS_FORBIDDEN).send({
+          error: 'Error fetching map',
+          details: 'Forbidden access to private map',
+        });
+      }
+
+      const imageBuffer = await exportMapAsImage(mapData, exportData);
       const format = exportData.format.toLowerCase();
       const contentType = mimeTypes[format] || 'application/octet-stream';
       res.header('Content-Type', contentType);
@@ -364,7 +380,18 @@ export const exportMapData = async (
       req.cookies.access_token
     );
 
-    const geoJson = await exportMapAsData(mapId, userInfo.sub);
+    const mapData = await getMapByIdService(mapId);
+    if (
+      mapData?.scope === MapScope.PRIVATE &&
+      mapData?.owner !== userInfo.sub
+    ) {
+      return res.status(HTTP_CONSTANTS.HTTP_STATUS_FORBIDDEN).send({
+        error: 'Error fetching map',
+        details: 'Forbidden access to private map',
+      });
+    }
+
+    const geoJson = await exportMapAsData(mapData);
 
     res.header('Content-Type', 'application/json');
 

@@ -71,12 +71,11 @@ describe('Report File Service', () => {
   });
 
   it('should generate a report file successfully', async () => {
-    const result = await generateReportFileService(mapId, reportId, userId);
+    const result = await generateReportFileService(mockReport.map, reportId);
 
     expect(getReportWithMapByIdService).toHaveBeenCalledWith(mapId, reportId);
     expect(exportMapAsImage).toHaveBeenCalledWith(
-      mapId,
-      userId,
+      mockReport.map,
       {
         format: 'png',
         width: 800,
@@ -113,7 +112,7 @@ describe('Report File Service', () => {
     vi.mocked(getReportWithMapByIdService).mockResolvedValue(null);
 
     await expect(
-      generateReportFileService(mapId, reportId, userId)
+      generateReportFileService(mockReport.map, reportId)
     ).rejects.toThrow('Report not found');
   });
 
@@ -122,7 +121,7 @@ describe('Report File Service', () => {
     vi.mocked(exportMapAsImage).mockRejectedValue(error);
 
     await expect(
-      generateReportFileService(mapId, reportId, userId)
+      generateReportFileService(mockReport.map, reportId)
     ).rejects.toThrow('Failed to export map');
   });
 });

@@ -740,6 +740,34 @@ describe('map.controller', () => {
       expect(mockReply.send).toHaveBeenCalled();
     });
 
+    it('should return 403 if user is not the owner of a private map', async () => {
+      const mockRequest: FastifyRequest<{ Params: MapParams }> = {
+        params: { mapId: '123e4567-e89b-12d3-a456-426614174000' },
+        cookies: {
+          access_token: fakeToken,
+        },
+      } as any;
+
+      vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+        userInfo: { sub: 'not-the-owner-id' },
+      });
+      vi.mocked(deleteMapService).mockRejectedValue(
+        new Error('Forbidden access to private map')
+      );
+
+      await deleteMap(mockRequest, mockReply);
+
+      expect(deleteMapService).toHaveBeenCalledWith(
+        '123e4567-e89b-12d3-a456-426614174000',
+        'not-the-owner-id'
+      );
+      expect(mockReply.status).toHaveBeenCalledWith(403);
+      expect(mockReply.send).toHaveBeenCalledWith({
+        error: 'Error deleting map',
+        details: 'Forbidden access to private map',
+      });
+    });
+
     it('should return 404 if map is not found', async () => {
       const mockRequest: FastifyRequest<{ Params: MapParams }> = {
         params: { mapId: '123e4567-e89b-12d3-a456-426614174000' },
@@ -985,6 +1013,50 @@ describe('map.controller', () => {
       );
       expect(mockReply.status).toHaveBeenCalledWith(200);
       expect(mockReply.send).toHaveBeenCalledWith(mockResponse);
+    });
+
+    it('should return 403 if user is not the owner of a private map', async () => {
+      const mockBody: MapBody = {
+        name: 'UpdateMap',
+        description: 'Description Test',
+        style_url: 'http://example.com/style.json',
+        scope: MapScope.PRIVATE,
+        layers: [
+          {
+            id: 'lay1',
+            configuration: { key: 'key1' },
+          },
+        ],
+        plots: [
+          {
+            id: 'plot1',
+            configuration: { key: 'key2' },
+          },
+        ],
+        municipalities: [],
+      };
+      const mockRequest: FastifyRequest<{
+        Params: MapParams;
+        Body: MapBody;
+      }> = {
+        params: { mapId: '123e4567-e89b-12d3-a456-426614174000' },
+        body: mockBody,
+        cookies: {
+          access_token: fakeToken,
+        },
+      } as any;
+      vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+        userInfo: { sub: 'not-the-owner-id' },
+      });
+      vi.mocked(updateMapService).mockRejectedValue(
+        new Error('Forbidden access to private map')
+      );
+      await updateMap(mockRequest, mockReply);
+      expect(mockReply.status).toHaveBeenCalledWith(403);
+      expect(mockReply.send).toHaveBeenCalledWith({
+        error: 'Error updating map',
+        details: 'Forbidden access to private map',
+      });
     });
 
     it('should return 400 if mapId is missing', async () => {

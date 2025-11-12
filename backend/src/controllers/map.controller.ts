@@ -204,8 +204,16 @@ export const updateMap = async (
     const errorMessage =
       error instanceof Error ? error.message : 'Unknown error';
 
+    if (errorMessage.includes('Forbidden access to private map')) {
+      await t!.rollback();
+      return res.status(HTTP_CONSTANTS.HTTP_STATUS_FORBIDDEN).send({
+        error: 'Error updating map',
+        details: errorMessage,
+      });
+    }
     if (errorMessage.includes('not found')) {
-      res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+      await t!.rollback();
+      return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
         error: 'Error updating map',
         details: errorMessage,
       });
@@ -246,8 +254,14 @@ export const deleteMap = async (
     const errorMessage =
       error instanceof Error ? error.message : 'Unknown error';
 
+    if (errorMessage.includes('Forbidden access to private map')) {
+      return res.status(HTTP_CONSTANTS.HTTP_STATUS_FORBIDDEN).send({
+        error: 'Error deleting map',
+        details: errorMessage,
+      });
+    }
     if (errorMessage.includes('not found')) {
-      res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+      return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
         error: 'Error deleting map',
         details: errorMessage,
       });

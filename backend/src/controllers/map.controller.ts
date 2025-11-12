@@ -177,14 +177,12 @@ export const updateMap = async (
     const { mapId } = req.params;
 
     if (!mapId) {
-      await t!.rollback();
       return res
         .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
         .send({ error: 'Error updating map', details: 'mapId is required' });
     }
 
     if (!req.body) {
-      await t!.rollback();
       return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
         error: 'Error updating map',
         details: 'Request body is required',
@@ -205,20 +203,17 @@ export const updateMap = async (
       error instanceof Error ? error.message : 'Unknown error';
 
     if (errorMessage.includes('Forbidden access to private map')) {
-      await t!.rollback();
       return res.status(HTTP_CONSTANTS.HTTP_STATUS_FORBIDDEN).send({
         error: 'Error updating map',
         details: errorMessage,
       });
     }
     if (errorMessage.includes('not found')) {
-      await t!.rollback();
       return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
         error: 'Error updating map',
         details: errorMessage,
       });
     }
-    await t!.rollback();
     return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
       error: 'Error updating map',
     });

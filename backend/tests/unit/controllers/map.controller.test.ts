@@ -1263,7 +1263,6 @@ describe('map.controller', () => {
 
       await updateMap(mockRequestNotFound, mockReply);
 
-      expect(mockTransaction.rollback).toHaveBeenCalled();
       expect(mockReply.status).toHaveBeenCalledWith(400);
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Error updating map',
@@ -1296,7 +1295,6 @@ describe('map.controller', () => {
 
       await updateMap(mockRequestUnknown, mockReply);
 
-      expect(mockTransaction.rollback).toHaveBeenCalled();
       expect(mockReply.status).toHaveBeenCalledWith(400);
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Error updating map',

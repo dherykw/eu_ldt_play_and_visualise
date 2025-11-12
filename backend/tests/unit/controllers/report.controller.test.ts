@@ -33,13 +33,14 @@ import { authProvider } from '../../../src/providers/provider-resolver.js';
 import { FilterRoute } from '../../../src/types/filter.type.js';
 import { ReportBody } from '../../../src/types/report.types.js';
 import { Roles } from '../../../src/types/roles.enum.js';
+import { VALID_TOKEN_MOCK, INVALID_ACCESS_TOKEN } from '../../constants.js';
 
 vi.mock('../../../src/services/report.service.js');
 vi.mock('../../../src/services/report-file.service.js');
 vi.mock('../../../src/providers/provider-resolver.js');
 
-const VALID_TOKEN = `valid-token-${Date.now()}`;
-const INVALID_TOKEN = `invalid-token-${Date.now()}`;
+const VALID_TOKEN = VALID_TOKEN_MOCK;
+const INVALID_TOKEN = INVALID_ACCESS_TOKEN;
 
 describe('Report Controller', () => {
   let mockReply: Partial<FastifyReply>;
@@ -417,7 +418,7 @@ describe('Report Controller', () => {
         Params: { mapId: string };
       }>({
         params: { mapId },
-        cookies: { access_token: 'valid-token' },
+        cookies: { access_token: VALID_TOKEN_MOCK },
       });
 
       vi.mocked(authProvider.getUserInfo).mockResolvedValue({
@@ -428,7 +429,7 @@ describe('Report Controller', () => {
 
       await getReports(getReportsRequest, mockReply as FastifyReply);
 
-      expect(authProvider.getUserInfo).toHaveBeenCalledWith('valid-token');
+      expect(authProvider.getUserInfo).toHaveBeenCalledWith(VALID_TOKEN_MOCK);
       expect(getReportsService).toHaveBeenCalledWith(mapId, userId, [
         Roles.ADMIN,
       ]);
@@ -443,7 +444,7 @@ describe('Report Controller', () => {
         Params: { mapId: string };
       }>({
         params: { mapId: '' },
-        cookies: { access_token: 'valid-token' },
+        cookies: { access_token: VALID_TOKEN_MOCK },
       });
 
       await getReports(getReportsRequest, mockReply as FastifyReply);
@@ -474,7 +475,7 @@ describe('Report Controller', () => {
           Params: { mapId: string };
         }>({
           params: { mapId },
-          cookies: { access_token: 'valid-token' },
+          cookies: { access_token: VALID_TOKEN_MOCK },
         });
 
         vi.mocked(authProvider.getUserInfo).mockResolvedValue({
@@ -501,7 +502,7 @@ describe('Report Controller', () => {
         Params: { mapId: string };
       }>({
         params: { mapId },
-        cookies: { access_token: 'valid-token' },
+        cookies: { access_token: VALID_TOKEN_MOCK },
       });
 
       vi.mocked(authProvider.getUserInfo).mockResolvedValue({
@@ -528,7 +529,7 @@ describe('Report Controller', () => {
         Params: { mapId: string };
       }>({
         params: { mapId },
-        cookies: { access_token: 'valid-token' },
+        cookies: { access_token: VALID_TOKEN_MOCK },
       });
 
       vi.mocked(authProvider.getUserInfo).mockResolvedValue({
@@ -736,7 +737,7 @@ describe('Report Controller', () => {
         Params: { mapId: string; reportId: string };
       }>({
         params: { mapId, reportId },
-        cookies: { access_token: 'valid-token' },
+        cookies: { access_token: VALID_TOKEN_MOCK },
       });
 
       vi.mocked(authProvider.getUserInfo).mockResolvedValue({
@@ -747,7 +748,7 @@ describe('Report Controller', () => {
 
       await getReportById(getReportByIdRequest, mockReply as FastifyReply);
 
-      expect(authProvider.getUserInfo).toHaveBeenCalledWith('valid-token');
+      expect(authProvider.getUserInfo).toHaveBeenCalledWith(VALID_TOKEN_MOCK);
       expect(getReportByIdService).toHaveBeenCalledWith(
         mapId,
         reportId,
@@ -767,7 +768,7 @@ describe('Report Controller', () => {
         Params: { mapId: string; reportId: string };
       }>({
         params: { mapId: '', reportId },
-        cookies: { access_token: 'valid-token' },
+        cookies: { access_token: VALID_TOKEN_MOCK },
       });
 
       await getReportById(getReportByIdRequest, mockReply as FastifyReply);
@@ -788,7 +789,7 @@ describe('Report Controller', () => {
         Params: { mapId: string; reportId: string };
       }>({
         params: { mapId, reportId: '' },
-        cookies: { access_token: 'valid-token' },
+        cookies: { access_token: VALID_TOKEN_MOCK },
       });
 
       await getReportById(getReportByIdRequest, mockReply as FastifyReply);
@@ -824,7 +825,7 @@ describe('Report Controller', () => {
           Params: { mapId: string; reportId: string };
         }>({
           params: { mapId, reportId },
-          cookies: { access_token: 'valid-token' },
+          cookies: { access_token: VALID_TOKEN_MOCK },
         });
 
         vi.mocked(authProvider.getUserInfo).mockResolvedValue({
@@ -858,7 +859,7 @@ describe('Report Controller', () => {
           Params: { mapId: string; reportId: string };
         }>({
           params: { mapId, reportId },
-          cookies: { access_token: 'valid-token' },
+          cookies: { access_token: VALID_TOKEN_MOCK },
         });
 
         vi.mocked(authProvider.getUserInfo).mockResolvedValue({
@@ -887,7 +888,7 @@ describe('Report Controller', () => {
         Params: { mapId: string; reportId: string };
       }>({
         params: { mapId, reportId },
-        cookies: { access_token: 'valid-token' },
+        cookies: { access_token: VALID_TOKEN_MOCK },
       });
 
       vi.mocked(authProvider.getUserInfo).mockResolvedValue({
@@ -915,7 +916,7 @@ describe('Report Controller', () => {
         Params: { mapId: string; reportId: string };
       }>({
         params: { mapId, reportId },
-        cookies: { access_token: 'valid-token' },
+        cookies: { access_token: VALID_TOKEN_MOCK },
       });
 
       vi.mocked(authProvider.getUserInfo).mockResolvedValue({
@@ -953,7 +954,7 @@ describe('Report Controller', () => {
 
       const listReportsRequest = createMockRequest<FilterRoute>({
         query: { filters: JSON.stringify(filters) },
-        cookies: { access_token: 'valid-token' },
+        cookies: { access_token: VALID_TOKEN_MOCK },
       });
 
       vi.mocked(authProvider.getUserInfo).mockResolvedValue({
@@ -964,7 +965,7 @@ describe('Report Controller', () => {
 
       await listReports(listReportsRequest, mockReply as FastifyReply);
 
-      expect(authProvider.getUserInfo).toHaveBeenCalledWith('valid-token');
+      expect(authProvider.getUserInfo).toHaveBeenCalledWith(VALID_TOKEN_MOCK);
       expect(listReportsService).toHaveBeenCalledWith(filters, userId, [
         Roles.ADMIN,
       ]);
@@ -977,7 +978,7 @@ describe('Report Controller', () => {
     it('should handle invalid filters format', async () => {
       const listReportsRequest = createMockRequest<FilterRoute>({
         query: { filters: 'invalid-json' },
-        cookies: { access_token: 'valid-token' },
+        cookies: { access_token: VALID_TOKEN_MOCK },
       });
 
       await listReports(listReportsRequest, mockReply as FastifyReply);
@@ -997,7 +998,7 @@ describe('Report Controller', () => {
 
       const listReportsRequest = createMockRequest<FilterRoute>({
         query: { filters: JSON.stringify(filters) },
-        cookies: { access_token: 'valid-token' },
+        cookies: { access_token: VALID_TOKEN_MOCK },
       });
 
       vi.mocked(authProvider.getUserInfo).mockResolvedValue({
@@ -1022,7 +1023,7 @@ describe('Report Controller', () => {
 
       const listReportsRequest = createMockRequest<FilterRoute>({
         query: {},
-        cookies: { access_token: 'valid-token' },
+        cookies: { access_token: VALID_TOKEN_MOCK },
       });
 
       const mockReports = [
@@ -1045,7 +1046,7 @@ describe('Report Controller', () => {
 
       await listReports(listReportsRequest, mockReply as FastifyReply);
 
-      expect(authProvider.getUserInfo).toHaveBeenCalledWith('valid-token');
+      expect(authProvider.getUserInfo).toHaveBeenCalledWith(VALID_TOKEN_MOCK);
       expect(listReportsService).toHaveBeenCalledWith([], userId, [
         Roles.ADMIN,
       ]);
@@ -1315,7 +1316,7 @@ describe('Report Controller', () => {
         Params: { mapId: string; reportId: string };
       }>({
         params: { mapId, reportId },
-        cookies: { access_token: 'valid-token' },
+        cookies: { access_token: VALID_TOKEN_MOCK },
       });
 
       vi.mocked(authProvider.getUserInfo).mockResolvedValue({
@@ -1325,7 +1326,7 @@ describe('Report Controller', () => {
 
       await deleteReport(deleteReportRequest, mockReply as FastifyReply);
 
-      expect(authProvider.getUserInfo).toHaveBeenCalledWith('valid-token');
+      expect(authProvider.getUserInfo).toHaveBeenCalledWith(VALID_TOKEN_MOCK);
       expect(deleteReportService).toHaveBeenCalledWith(mapId, reportId, userId);
       expect(mockReply.status).toHaveBeenCalledWith(
         HTTP_CONSTANTS.HTTP_STATUS_NO_CONTENT
@@ -1597,7 +1598,7 @@ describe('Report Controller', () => {
         Params: { mapId: string; reportId: string };
       }>({
         params: { mapId, reportId },
-        cookies: { access_token: 'valid-token' },
+        cookies: { access_token: VALID_TOKEN_MOCK },
       });
 
       vi.mocked(authProvider.getUserInfo).mockResolvedValue({
@@ -1607,7 +1608,7 @@ describe('Report Controller', () => {
 
       await deleteReport(deleteReportRequest, mockReply as FastifyReply);
 
-      expect(authProvider.getUserInfo).toHaveBeenCalledWith('valid-token');
+      expect(authProvider.getUserInfo).toHaveBeenCalledWith(VALID_TOKEN_MOCK);
       expect(deleteReportService).toHaveBeenCalledWith(mapId, reportId, userId);
       expect(mockReply.status).toHaveBeenCalledWith(
         HTTP_CONSTANTS.HTTP_STATUS_NO_CONTENT
@@ -1622,7 +1623,7 @@ describe('Report Controller', () => {
         Params: { mapId: string; reportId: string };
       }>({
         params: { mapId: '', reportId },
-        cookies: { access_token: 'valid-token' },
+        cookies: { access_token: VALID_TOKEN_MOCK },
       });
 
       await deleteReport(deleteReportRequest, mockReply as FastifyReply);
@@ -1643,7 +1644,7 @@ describe('Report Controller', () => {
         Params: { mapId: string; reportId: string };
       }>({
         params: { mapId, reportId: '' },
-        cookies: { access_token: 'valid-token' },
+        cookies: { access_token: VALID_TOKEN_MOCK },
       });
 
       await deleteReport(deleteReportRequest, mockReply as FastifyReply);
@@ -1666,7 +1667,7 @@ describe('Report Controller', () => {
         Params: { mapId: string; reportId: string };
       }>({
         params: { mapId, reportId },
-        cookies: { access_token: 'valid-token' },
+        cookies: { access_token: VALID_TOKEN_MOCK },
       });
 
       vi.mocked(authProvider.getUserInfo).mockResolvedValue({
@@ -1693,7 +1694,7 @@ describe('Report Controller', () => {
         Params: { mapId: string; reportId: string };
       }>({
         params: { mapId, reportId },
-        cookies: { access_token: 'invalid-token' },
+        cookies: { access_token: INVALID_ACCESS_TOKEN },
       });
 
       const error = new Error('Failed to fetch user info');
@@ -1737,7 +1738,7 @@ describe('Report Controller', () => {
           Params: { mapId: string; reportId: string };
         }>({
           params: { mapId, reportId },
-          cookies: { access_token: 'valid-token' },
+          cookies: { access_token: VALID_TOKEN_MOCK },
         });
 
         vi.mocked(authProvider.getUserInfo).mockResolvedValue({
@@ -1766,7 +1767,7 @@ describe('Report Controller', () => {
         Params: { mapId: string; reportId: string };
       }>({
         params: { mapId, reportId },
-        cookies: { access_token: 'valid-token' },
+        cookies: { access_token: VALID_TOKEN_MOCK },
       });
 
       vi.mocked(authProvider.getUserInfo).mockResolvedValue({

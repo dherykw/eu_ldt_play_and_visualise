@@ -46,7 +46,6 @@ export async function compressDataUrl(
   const minBytes = minKB * 1024;
   const mime = 'image/jpeg';
 
-  // Si ya es JPEG y está dentro del rango, devolvemos tal cual
   const isInputJpeg = dataUrl.startsWith('data:image/jpeg');
   if (
     isInputJpeg &&

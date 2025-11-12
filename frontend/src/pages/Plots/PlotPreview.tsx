@@ -23,6 +23,8 @@ interface PlotPreviewProps {
   readonly data: DataItem[];
   readonly width?: number;
   readonly height?: number;
+  readonly compactMode?: boolean;
+  readonly color?: string;
 }
 
 type PlotSeriesData =
@@ -36,8 +38,10 @@ export default function PlotPreview({
   plotType,
   configuration,
   data,
-  width = 500,
-  height = 450,
+  width = 550,
+  height = 550,
+  compactMode = false,
+  color,
 }: PlotPreviewProps) {
   let title = '';
   let plotData: PlotSeriesData[] = [];
@@ -81,17 +85,19 @@ export default function PlotPreview({
       layout={{
         width,
         height,
-        title: {
-          text: title || '',
-          y: 0.9,
-          yanchor: 'top',
-          font: {
-            family: 'Open Sans, sans-serif',
-            size: 16,
-            color: '#1d1d1dff',
-            weight: 700,
+        ...(!compactMode && {
+          title: {
+            text: title || '',
+            y: 0.9,
+            yanchor: 'top',
+            font: {
+              family: 'Open Sans, sans-serif',
+              size: 16,
+              color: '#1d1d1dff',
+              weight: 700,
+            },
           },
-        },
+        }),
         showlegend: true,
         legend: {
           x: 1,
@@ -100,13 +106,13 @@ export default function PlotPreview({
           yanchor: 'bottom',
           orientation: 'h',
         },
-        paper_bgcolor: '#f8f9fa',
-        plot_bgcolor: '#f8f9fa',
+        paper_bgcolor: color ?? '#f8f9fa',
+        plot_bgcolor: color ?? '#f8f9fa',
         margin: {
-          l: 60,
-          r: 40,
-          t: 120,
-          b: 100,
+          l: compactMode ? 35 : 40,
+          r: compactMode ? 35 : 40,
+          t: compactMode ? 40 : 120,
+          b: compactMode ? 40 : 100,
         },
         xaxis: {
           title: {
@@ -133,6 +139,7 @@ export default function PlotPreview({
           automargin: true,
         },
       }}
+      config={{ displayModeBar: !compactMode }}
     />
   );
 }
@@ -140,4 +147,6 @@ export default function PlotPreview({
 PlotPreview.defaultProps = {
   width: 400,
   height: 400,
+  compactMode: false,
+  color: '',
 };

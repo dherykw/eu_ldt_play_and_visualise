@@ -6,16 +6,16 @@
  *   Luis Aviles
  *   Fernando Navarro Páez
  */
+import IosShareIcon from '@mui/icons-material/IosShare';
 import LayersOutlinedIcon from '@mui/icons-material/LayersOutlined';
 import MapOutlinedIcon from '@mui/icons-material/MapOutlined';
-import IosShareIcon from '@mui/icons-material/IosShare';
 import { Box, IconButton } from '@mui/material';
 import React from 'react';
 import { Control } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import '../../../assets/styles/components.scss';
 import { BaseMapFormProps, MapError } from '../../../components/Maps/maps.interfaces';
-import { MapLayer, MapsFormData } from '../../../models/maps.model';
+import { MapLayer, MapPlot, MapsFormData } from '../../../models/maps.model';
 import MapsFormListItem from './MapsFormListItem';
 import { FormMapComponentRenderProps } from './MapsFormManager';
 import MapsFormMap from './MapsFormMap';
@@ -56,6 +56,9 @@ function MapsFormGeneral({
   onClickShowLayersPlots,
   onExport,
   isEditContext,
+  onEditPlot,
+  onDeletePlot,
+  onTogglePlotVisibility,
 }: Readonly<MapsFormGeneralProps>): React.ReactElement {
   const { t } = useTranslation();
   const TRANSLATION_PREFIX = 'domains.maps';
@@ -152,25 +155,25 @@ function MapsFormGeneral({
             isReadOnly={isReadOnly}
             onReorder={onReorderLayers}
           />
-          {!plots && (
-            <MapsFormListItem
-              data-testId="maps-form-item-plots"
-              title={t(`${TRANSLATION_PREFIX}.sections.plotsInformation`)}
-              titleButton={t('common.add')}
-              items={plots}
-              expanded={expandedSections.plots}
-              onToggle={() => onToggleSection('plots')}
-              onAdd={onAddPlot}
-              form={plotForm}
-              errors={mapErrors}
-              onEditItem={(item) => onEditLayer(item as MapLayer)}
-              onDeleteItem={(item) => onDeleteLayer(item as MapLayer)}
-              onToggleVisibility={(item) => onToggleLayerVisibility(item as MapLayer)}
-              showAddButton={!showPlotForm}
-              isReadOnly={isReadOnly}
-              onReorder={onReorderLayers}
-            />
-          )}
+          <MapsFormListItem
+            data-testId="maps-form-item-plots"
+            title={t(`${TRANSLATION_PREFIX}.sections.plotsInformation`)}
+            titleButton={t('common.add')}
+            items={plots}
+            expanded={expandedSections.plots}
+            onToggle={() => onToggleSection('plots')}
+            onAdd={onAddPlot}
+            form={plotForm}
+            errors={mapErrors}
+            onEditItem={onEditPlot ? (item) => onEditPlot(item as MapPlot) : undefined}
+            onDeleteItem={onDeletePlot ? (item) => onDeletePlot(item as MapPlot) : undefined}
+            onToggleVisibility={
+              onTogglePlotVisibility ? (item) => onTogglePlotVisibility(item as MapPlot) : undefined
+            }
+            showAddButton={!showPlotForm}
+            isReadOnly={isReadOnly}
+            onReorder={onReorderLayers}
+          />
         </>
       )}
     </Box>

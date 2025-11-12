@@ -76,10 +76,6 @@ describe('Map Model', () => {
           type: DataTypes.TEXT,
           allowNull: false,
         },
-        map_image_full: {
-          type: DataTypes.TEXT,
-          allowNull: false,
-        },
         created_at: {
           type: DataTypes.DATE,
           allowNull: false,

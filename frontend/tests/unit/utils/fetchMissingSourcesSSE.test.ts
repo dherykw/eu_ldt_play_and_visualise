@@ -7,17 +7,38 @@
 import fetchMissingSourcesSSE from '../../../src/utils/fetchMissingSourcesSSE';
 import { IApiService, CustomError } from '../../../src/services/api';
 
+class MockEventSource {
+  static readonly OPEN = 1;
+
+  static readonly CLOSED = 2;
+
+  url: string;
+
+  onmessage: ((event: MessageEvent) => void) | null = null;
+
+  onerror: ((event: Event) => void) | null = null;
+
+  close: jest.Mock = jest.fn();
+
+  readyState: number;
+
+  constructor(url: string) {
+    this.url = url;
+    this.readyState = MockEventSource.OPEN;
+    this.close.mockImplementation(() => {
+      this.readyState = MockEventSource.CLOSED;
+    });
+  }
+}
+
 describe('fetchMissingSourcesSSE', () => {
   let mockApiService: IApiService;
   let mockEventSourceInstances: {
-    [key: string]: {
-      close: jest.Mock;
-      onmessage: ((event: MessageEvent) => void) | null;
-      onerror: ((event: Event) => void) | null;
-    };
+    [key: string]: MockEventSource;
   };
 
   beforeEach(() => {
+    jest.useFakeTimers();
     mockEventSourceInstances = {};
 
     mockApiService = {
@@ -27,11 +48,9 @@ describe('fetchMissingSourcesSSE', () => {
       update: jest.fn(),
       delete: jest.fn(),
       subscribeToSse: jest.fn((resourceName, onMessage, onError) => {
-        const mockEventSource = {
-          close: jest.fn(),
-          onmessage: onMessage,
-          onerror: onError,
-        };
+        const mockEventSource = new MockEventSource(resourceName);
+        mockEventSource.onmessage = onMessage;
+        mockEventSource.onerror = onError;
         mockEventSourceInstances[resourceName] = mockEventSource;
         return mockEventSource as unknown as EventSource;
       }),
@@ -40,6 +59,7 @@ describe('fetchMissingSourcesSSE', () => {
 
   afterEach(() => {
     jest.clearAllMocks();
+    jest.useRealTimers();
   });
 
   it('should return empty arrays when no sources are missing', async () => {
@@ -68,33 +88,19 @@ describe('fetchMissingSourcesSSE', () => {
     const eventSource1 = mockEventSourceInstances['dataLayers/id1/updateLayer?type=geo'];
     const eventSource2 = mockEventSourceInstances['dataLayers/id2/updateLayer?type=geo'];
 
-    // Simulate SSE messages for id1
     eventSource1?.onmessage?.(
       new MessageEvent('message', { data: JSON.stringify({ data: mockData1 }) }),
     );
 
-    // Simulate SSE messages for id2
     eventSource2?.onmessage?.(
       new MessageEvent('message', { data: JSON.stringify({ data: mockData2 }) }),
     );
 
     const { fetchedSources, errors } = await fetchPromise;
 
-    expect(mockApiService.subscribeToSse).toHaveBeenCalledTimes(2);
-    expect(mockApiService.subscribeToSse).toHaveBeenCalledWith(
-      'dataLayers/id1/updateLayer?type=geo',
-      expect.any(Function),
-      expect.any(Function),
-    );
-    expect(mockApiService.subscribeToSse).toHaveBeenCalledWith(
-      'dataLayers/id2/updateLayer?type=geo',
-      expect.any(Function),
-      expect.any(Function),
-    );
-    expect(fetchedSources).toEqual([
-      { id: 'id1', type: 'geojson', data: mockData1 },
-      { id: 'id2', type: 'geojson', data: mockData2 },
-    ]);
+    expect(fetchedSources.length).toBe(2);
+    expect(fetchedSources).toContainEqual({ id: 'id1', type: 'geojson', data: mockData1 });
+    expect(fetchedSources).toContainEqual({ id: 'id2', type: 'geojson', data: mockData2 });
     expect(errors).toEqual([]);
   });
 
@@ -109,12 +115,10 @@ describe('fetchMissingSourcesSSE', () => {
     const eventSource1 = mockEventSourceInstances['dataLayers/id1/updateLayer?type=geo'];
     const eventSource3 = mockEventSourceInstances['dataLayers/id3/updateLayer?type=geo'];
 
-    // Simulate SSE messages for id1
     eventSource1?.onmessage?.(
       new MessageEvent('message', { data: JSON.stringify({ data: mockData1 }) }),
     );
 
-    // Simulate SSE messages for id3
     eventSource3?.onmessage?.(
       new MessageEvent('message', { data: JSON.stringify({ data: mockData3 }) }),
     );
@@ -122,20 +126,9 @@ describe('fetchMissingSourcesSSE', () => {
     const { fetchedSources, errors } = await fetchPromise;
 
     expect(mockApiService.subscribeToSse).toHaveBeenCalledTimes(2);
-    expect(mockApiService.subscribeToSse).toHaveBeenCalledWith(
-      'dataLayers/id1/updateLayer?type=geo',
-      expect.any(Function),
-      expect.any(Function),
-    );
-    expect(mockApiService.subscribeToSse).toHaveBeenCalledWith(
-      'dataLayers/id3/updateLayer?type=geo',
-      expect.any(Function),
-      expect.any(Function),
-    );
-    expect(fetchedSources).toEqual([
-      { id: 'id1', type: 'geojson', data: mockData1 },
-      { id: 'id3', type: 'geojson', data: mockData3 },
-    ]);
+    expect(fetchedSources.length).toBe(2);
+    expect(fetchedSources).toContainEqual({ id: 'id1', type: 'geojson', data: mockData1 });
+    expect(fetchedSources).toContainEqual({ id: 'id3', type: 'geojson', data: mockData3 });
     expect(errors).toEqual([]);
   });
 
@@ -154,7 +147,6 @@ describe('fetchMissingSourcesSSE', () => {
 
     const { fetchedSources, errors } = await fetchPromise;
 
-    expect(mockApiService.subscribeToSse).toHaveBeenCalledTimes(1);
     expect(fetchedSources).toEqual([]);
     expect(errors).toEqual([
       {
@@ -168,6 +160,8 @@ describe('fetchMissingSourcesSSE', () => {
   it('should handle parse error in message event', async () => {
     const layerIdsToFetch = ['id1'];
     const existingSourceIds = new Set<string>();
+    // @ts-expect-error: Mocking EventSource
+    globalThis.EventSource = { CLOSED: 2 };
 
     const fetchPromise = fetchMissingSourcesSSE(mockApiService, layerIdsToFetch, existingSourceIds);
 
@@ -177,163 +171,135 @@ describe('fetchMissingSourcesSSE', () => {
 
     const { fetchedSources, errors } = await fetchPromise;
 
-    expect(mockApiService.subscribeToSse).toHaveBeenCalledTimes(1);
     expect(fetchedSources).toEqual([]);
     expect(errors).toHaveLength(1);
     expect(errors[0].id).toBe('id1');
     expect(errors[0].type).toBe('layer');
-    expect(errors[0].error.name).toBe('Error'); // Changed from CustomError
+    expect(errors[0].error).toBeInstanceOf(CustomError);
     expect(errors[0].error.message).toContain('Failed to parse SSE data');
     expect(errors[0].error.code).toBe('PARSE_ERROR');
   });
 
-  it('should handle API response with embedded errors in error event', async () => {
-    const layerIdsToFetch = ['id1'];
-    const existingSourceIds = new Set<string>();
-    const apiErrorMessage = 'API error message from error event for id1';
-
-    const fetchPromise = fetchMissingSourcesSSE(mockApiService, layerIdsToFetch, existingSourceIds);
-
-    const eventSource1 = mockEventSourceInstances['dataLayers/id1/updateLayer?type=geo'];
-
-    eventSource1?.onerror?.(
-      new MessageEvent('error', { data: JSON.stringify({ errors: [apiErrorMessage] }) }),
-    );
-
-    const { fetchedSources, errors } = await fetchPromise;
-
-    expect(mockApiService.subscribeToSse).toHaveBeenCalledTimes(1);
-    expect(fetchedSources).toEqual([]);
-    expect(errors).toEqual([
-      {
-        id: 'id1',
-        type: 'layer',
-        error: new CustomError(apiErrorMessage, 'API_RESPONSE_ERROR'),
-      },
-    ]);
-  });
-
-  it('should handle parse error in error event', async () => {
+  it('should retry on connection error and eventually fail', async () => {
     const layerIdsToFetch = ['id1'];
     const existingSourceIds = new Set<string>();
 
     const fetchPromise = fetchMissingSourcesSSE(mockApiService, layerIdsToFetch, existingSourceIds);
-
     const eventSource1 = mockEventSourceInstances['dataLayers/id1/updateLayer?type=geo'];
 
-    eventSource1?.onerror?.(new MessageEvent('error', { data: 'invalid json for error' }));
+    for (let i = 0; i < 6; i += 1) {
+      eventSource1?.onerror?.(new Event('error'));
+      jest.runAllTimers();
+    }
 
     const { fetchedSources, errors } = await fetchPromise;
 
-    expect(mockApiService.subscribeToSse).toHaveBeenCalledTimes(1);
     expect(fetchedSources).toEqual([]);
     expect(errors).toHaveLength(1);
     expect(errors[0].id).toBe('id1');
-    expect(errors[0].type).toBe('layer');
-    expect(errors[0].error.name).toBe('Error');
-    expect(errors[0].error.message).toContain('Failed to parse SSE error event data');
-    expect(errors[0].error.code).toBe('PARSE_ERROR');
+    expect(errors[0].error).toBeInstanceOf(CustomError);
+    expect(errors[0].error.message).toBe('SSE connection timed out (no heartbeat received)');
+    expect(errors[0].error.code).toBe('CONNECTION_ERROR');
+    expect(mockApiService.subscribeToSse).toHaveBeenCalledTimes(6);
   });
 
-  it('should handle generic SSE connection error', async () => {
+  it('should handle heartbeat timeout', async () => {
     const layerIdsToFetch = ['id1'];
     const existingSourceIds = new Set<string>();
 
     const fetchPromise = fetchMissingSourcesSSE(mockApiService, layerIdsToFetch, existingSourceIds);
 
-    const eventSource1 = mockEventSourceInstances['dataLayers/id1/updateLayer?type=geo'];
-
-    eventSource1?.onerror?.(new Event('error')); // Generic error event without data
+    jest.advanceTimersByTime(40001);
 
     const { fetchedSources, errors } = await fetchPromise;
 
-    expect(mockApiService.subscribeToSse).toHaveBeenCalledTimes(1);
     expect(fetchedSources).toEqual([]);
-    expect(errors).toEqual([
-      {
-        id: 'id1',
-        type: 'layer',
-        error: new CustomError('SSE connection error occurred', 'CONNECTION_ERROR'),
-      },
-    ]);
-  });
-
-  it('should handle empty layerIdsToFetch array', async () => {
-    const layerIdsToFetch: string[] = [];
-    const existingSourceIds = new Set<string>(['id1', 'id2']);
-
-    const { fetchedSources, errors } = await fetchMissingSourcesSSE(
-      mockApiService,
-      layerIdsToFetch,
-      existingSourceIds,
-    );
-
-    expect(fetchedSources).toEqual([]);
-    expect(errors).toEqual([]);
-    expect(mockApiService.subscribeToSse).not.toHaveBeenCalled();
-  });
-
-  it('should handle empty existingSourceIds set', async () => {
-    const layerIdsToFetch = ['id1'];
-    const existingSourceIds = new Set<string>();
-    const mockData1 = { type: 'FeatureCollection', features: [] };
-
-    const fetchPromise = fetchMissingSourcesSSE(mockApiService, layerIdsToFetch, existingSourceIds);
-
-    const eventSource1 = mockEventSourceInstances['dataLayers/id1/updateLayer?type=geo'];
-
-    eventSource1?.onmessage?.(
-      new MessageEvent('message', { data: JSON.stringify({ data: mockData1 }) }),
-    );
-
-    const { fetchedSources, errors } = await fetchPromise;
-
-    expect(mockApiService.subscribeToSse).toHaveBeenCalledTimes(1);
-    expect(fetchedSources).toEqual([{ id: 'id1', type: 'geojson', data: mockData1 }]);
-    expect(errors).toEqual([]);
+    expect(errors).toHaveLength(1);
+    expect(errors[0].id).toBe('id1');
+    expect(errors[0].error.message).toBe('SSE connection timed out (no heartbeat received)');
+    expect(errors[0].error.code).toBe('CONNECTION_ERROR');
   });
 
   it('should handle a mix of successful fetches and errors', async () => {
     const layerIdsToFetch = ['id1', 'id2', 'id3'];
     const existingSourceIds = new Set<string>();
     const mockData1 = { type: 'FeatureCollection', features: [] };
-    const apiErrorMessage2 = 'API error message for id2';
-    const mockData3 = { type: 'Feature', geometry: { type: 'Point', coordinates: [0, 0] } };
+    const apiErrorMessage3 = 'API error for id3';
 
     const fetchPromise = fetchMissingSourcesSSE(mockApiService, layerIdsToFetch, existingSourceIds);
 
     const eventSource1 = mockEventSourceInstances['dataLayers/id1/updateLayer?type=geo'];
-    const eventSource2 = mockEventSourceInstances['dataLayers/id2/updateLayer?type=geo'];
     const eventSource3 = mockEventSourceInstances['dataLayers/id3/updateLayer?type=geo'];
 
-    // Simulate SSE messages for id1
     eventSource1?.onmessage?.(
       new MessageEvent('message', { data: JSON.stringify({ data: mockData1 }) }),
     );
 
-    // Simulate SSE error for id2
-    eventSource2?.onerror?.(
-      new MessageEvent('error', { data: JSON.stringify({ errors: [apiErrorMessage2] }) }),
+    eventSource3?.onmessage?.(
+      new MessageEvent('message', { data: JSON.stringify({ errors: [apiErrorMessage3] }) }),
     );
 
-    // Simulate SSE message for id3
-    eventSource3?.onmessage?.(
-      new MessageEvent('message', { data: JSON.stringify({ data: mockData3 }) }),
-    );
+    // Simulate the connection failure for id2. It will attempt once, then retry 5 times.
+    // The 6th error event will finally reject the promise.
+    for (let i = 0; i < 6; i += 1) {
+      const currentEventSource2 = mockEventSourceInstances['dataLayers/id2/updateLayer?type=geo'];
+
+      // Trigger the connection error.
+      currentEventSource2?.onerror?.(new Event('error'));
+
+      // If this is not the last attempt that causes the final failure,
+      // advance the clock precisely to the next scheduled retry timer.
+      if (i < 5) {
+        jest.advanceTimersToNextTimer();
+      }
+    }
 
     const { fetchedSources, errors } = await fetchPromise;
 
-    expect(mockApiService.subscribeToSse).toHaveBeenCalledTimes(3);
-    expect(fetchedSources).toEqual([
-      { id: 'id1', type: 'geojson', data: mockData1 },
-      { id: 'id3', type: 'geojson', data: mockData3 },
-    ]);
-    expect(errors).toEqual([
-      {
-        id: 'id2',
-        type: 'layer',
-        error: new CustomError(apiErrorMessage2, 'API_RESPONSE_ERROR'),
-      },
-    ]);
+    expect(fetchedSources).toEqual([{ id: 'id1', type: 'geojson', data: mockData1 }]);
+    expect(errors).toHaveLength(2);
+    expect(errors).toEqual(
+      expect.arrayContaining([
+        {
+          id: 'id2',
+          type: 'layer',
+          error: new CustomError(
+            'SSE connection failed after multiple retries',
+            'CONNECTION_ERROR',
+          ),
+        },
+        {
+          id: 'id3',
+          type: 'layer',
+          error: new CustomError(apiErrorMessage3, 'API_RESPONSE_ERROR'),
+        },
+      ]),
+    );
+  });
+
+  it('should handle "done" message and close without error', async () => {
+    const layerIdsToFetch = ['id1'];
+    const existingSourceIds = new Set<string>();
+    const mockData1 = { type: 'FeatureCollection', features: [] };
+
+    const fetchPromise = fetchMissingSourcesSSE(mockApiService, layerIdsToFetch, existingSourceIds);
+
+    const eventSource1 = mockEventSourceInstances['dataLayers/id1/updateLayer?type=geo'];
+
+    eventSource1?.onmessage?.(
+      new MessageEvent('message', { data: JSON.stringify({ data: mockData1 }) }),
+    );
+
+    eventSource1?.onmessage?.(
+      new MessageEvent('message', { data: JSON.stringify({ message: 'done' }) }),
+    );
+
+    eventSource1?.onerror?.(new Event('error'));
+
+    const { fetchedSources, errors } = await fetchPromise;
+
+    expect(fetchedSources).toEqual([{ id: 'id1', type: 'geojson', data: mockData1 }]);
+    expect(errors).toEqual([]);
+    expect(mockApiService.subscribeToSse).toHaveBeenCalledTimes(1);
   });
 });

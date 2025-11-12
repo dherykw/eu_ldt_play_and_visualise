@@ -4,7 +4,13 @@
  * Authors:
  *   Diego Urseira
  */
-import { Municipality } from './maps.mapper';
+// eslint-disable-next-line prettier/prettier
+import { fetchDataLayerData, getDataFromAPI, getDataFromDB } from '@services/dataLayerData.service.js';
+import { DataLayerDataType } from '../types/dataLayer.types.js';
+import { MapLayersPlots } from '../types/map.types.js';
+import { getAPIAuthInfo } from './dataLayerData/getAPIAuthInfo.js';
+import { getUCSToken } from './dataLayerData/getUCSToken.js';
+import { Municipality } from './maps.mapper.js';
 
 export interface Boundary {
   minLatitude: number;
@@ -83,6 +89,29 @@ export function calculateZoomFromBounds(
   const zoomY = Math.log2(effectiveHeight / worldHeight);
 
   return Math.min(zoomX, zoomY);
+}
+
+export function getLayers(layers: MapLayersPlots[]) {
+  return layers
+    .filter((layer) => layer.configuration.visibility === 'true')
+    .map((layer) => ({
+      label: layer.configuration.name,
+      color: layer.configuration.color,
+    }));
+}
+
+export async function getData(dataId: string, type: DataLayerDataType) {
+  const { data } = await fetchDataLayerData(
+    dataId,
+    {
+      getDataFromDB,
+      getAPIAuthInfo,
+      getDataFromAPI,
+      getUCSToken,
+    },
+    type
+  );
+  return data;
 }
 
 export function createSvgWrapper(

@@ -25,6 +25,7 @@ import {
 import { toReportResponse } from '../utils/report.mapper.js';
 import { FilterRoute } from '../types/filter.type.js';
 import { authProvider } from '../providers/provider-resolver.js';
+import { getFileReportName } from '../utils/report.utils.js';
 
 function validateMapId(mapId: string): string | null {
   if (!mapId) return 'Map ID is required';
@@ -354,7 +355,10 @@ export const getReportFile = async (
     );
 
     res.header('Content-Type', 'application/pdf');
-    res.header('Content-Disposition', 'attachment; filename="report.pdf"');
+    res.header(
+      'Content-Disposition',
+      `attachment; filename="${getFileReportName(Date.now())}"`
+    );
     return res.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send(pdfBuffer);
   } catch (error) {
     const errorMessage =

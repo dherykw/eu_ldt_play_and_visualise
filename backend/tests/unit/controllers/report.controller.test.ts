@@ -5,6 +5,7 @@
  *   Pablo Bruixola
  *   Fernando Navarro Páez
  */
+
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { FastifyReply, FastifyRequest, RouteGenericInterface } from 'fastify';
 import { constants as HTTP_CONSTANTS } from 'node:http2';
@@ -31,6 +32,11 @@ import { authProvider } from '../../../src/providers/provider-resolver.js';
 import { FilterRoute } from '../../../src/types/filter.type.js';
 import { ReportBody } from '../../../src/types/report.types.js';
 
+const FAKE_NOW = 1762870601001;
+
+vi.mock('../../../src/utils/report.utils.js', () => ({
+  getFileReportName: vi.fn(() => `report_${FAKE_NOW}.pdf`),
+}));
 vi.mock('../../../src/services/report.service.js');
 vi.mock('../../../src/services/report-file.service.js');
 vi.mock('../../../src/providers/provider-resolver.js');
@@ -1246,7 +1252,7 @@ describe('Report Controller', () => {
       );
       expect(mockReply.header).toHaveBeenCalledWith(
         'Content-Disposition',
-        'attachment; filename="report.pdf"'
+        `attachment; filename="report_${FAKE_NOW}.pdf"`
       );
       expect(mockReply.status).toHaveBeenCalledWith(
         HTTP_CONSTANTS.HTTP_STATUS_OK

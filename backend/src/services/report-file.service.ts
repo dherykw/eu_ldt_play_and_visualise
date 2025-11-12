@@ -4,26 +4,32 @@
  * Authors:
  *   Fernando Navarro Páez
  */
-import { jsPDF as JsPDF } from 'jspdf';
 import { getReportWithMapByIdService } from './report.service.js';
 import { exportMapAsImage } from './mapExport.service.js';
 import { ReportWithMapResponse } from '../types/report.types.js';
+import {
+  PDF_CONFIG_DEFAULT,
+  PdfBuilder,
+  ReportImageInput,
+} from '../utils/PdfBuilder.js';
 
-function generatePdf(report: ReportWithMapResponse, mapImage: Buffer): Buffer {
-  const doc = new JsPDF();
+async function generatePdf(report: ReportWithMapResponse, mapImage: Buffer) {
+  const mainImage: ReportImageInput = {
+    buffer: mapImage,
+    dimensions: { width: 800, height: 600 },
+    format: 'PNG',
+  };
+  const secondaryImages: ReportImageInput[] = [];
+  const title = report.name;
+  const builder = new PdfBuilder(PDF_CONFIG_DEFAULT);
 
-  doc.text(`Report: ${report.name}`, 10, 10);
-  doc.text(`Description: ${report.description}`, 10, 20);
-  doc.text(`Map: ${report.map.name}`, 10, 30);
-  doc.text(`Frecuency: ${report.frecuency}`, 10, 40);
+  const pdfBuffer: Buffer = await builder
+    .addTitle(title)
+    .addMainImage(mainImage)
+    .addSecondaryImages(secondaryImages)
+    .build();
 
-  if (mapImage) {
-    const image = Buffer.from(mapImage).toString('base64');
-    doc.addImage(image, 'PNG', 10, 50, 180, 100);
-  }
-
-  const pdfBuffer = doc.output('arraybuffer');
-  return Buffer.from(pdfBuffer);
+  return pdfBuffer;
 }
 
 export async function generateReportFileService(
@@ -51,7 +57,7 @@ export async function generateReportFileService(
     report.layers
   );
 
-  const pdfBuffer = generatePdf(report, mapImage);
+  const pdfBuffer = await generatePdf(report, mapImage);
 
   return pdfBuffer;
 }

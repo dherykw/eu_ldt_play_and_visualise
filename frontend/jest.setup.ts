@@ -8,7 +8,6 @@
 *   Víctor Joaquín Ruipérez Oya
 */
 import '@testing-library/jest-dom';
-import crypto from 'crypto';
 
 const stableT = (key: string) => key;
 jest.mock('react-i18next', () => ({
@@ -21,18 +20,18 @@ jest.mock('react-i18next', () => ({
   }),
 }));
 
-if (typeof global.TextEncoder === 'undefined') {
-  const util = require('util');
-  global.TextEncoder = util.TextEncoder;
-  global.TextDecoder = util.TextDecoder;
+if (globalThis.TextEncoder === undefined) {
+  const util = require('node:util');
+  globalThis.TextEncoder = util.TextEncoder;
+  globalThis.TextDecoder = util.TextDecoder;
 }
 jest.mock('@mui/material/ButtonBase/TouchRipple', () => ({
   __esModule: true,
   default: () => null,
 }));
 
-Object.defineProperty(global, 'crypto', {
+Object.defineProperty(globalThis, 'crypto', {
   value: {
-    randomUUID: () => crypto.randomUUID(),
+    randomUUID: () => String(Date.now()),
   },
 });

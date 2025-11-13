@@ -85,29 +85,9 @@ function handleServiceError(
     return;
   }
 
-  const badRequestErrors = [
-    'Map ID is required',
-    'Report ID is required',
-    'Body is required',
-    'Owner ID is required',
-    'Missing required fields',
-    'not found',
-    'already exists',
-    'Invalid layer keys',
-    'Invalid plot IDs',
-    'UserId is required',
-  ];
-
-  if (badRequestErrors.some((err) => errorMessage.includes(err))) {
-    res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
-      error: `Error ${operation} report`,
-      details: errorMessage,
-    });
-    return;
-  }
-
   res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
     error: `Error ${operation} report`,
+    details: errorMessage,
   });
 }
 
@@ -260,10 +240,10 @@ export const getReports = async (
 
     const { map } = await getAllReportsData(mapId);
 
-    if (!validateMapAccess(map, userInfo.sub)) {
+    if (!validateMapAccess(map, userInfo.sub, roles)) {
       res.status(HTTP_CONSTANTS.HTTP_STATUS_FORBIDDEN).send({
         error: 'Error fetching reports',
-        details: 'Forbidden access to private map reports',
+        details: 'Forbidden access to map reports',
       });
       return;
     }
@@ -294,10 +274,10 @@ export const getReportById = async (
 
     const { report, map } = await getReportDataById(mapId, reportId);
 
-    if (!validateMapAccess(map, userInfo.sub)) {
+    if (!validateMapAccess(map, userInfo.sub, roles)) {
       res.status(HTTP_CONSTANTS.HTTP_STATUS_FORBIDDEN).send({
         error: 'Error fetching report',
-        details: 'Forbidden access to private map report',
+        details: 'Forbidden access to map report',
       });
       return;
     }
@@ -342,9 +322,28 @@ export const updateReport = async (
       return;
     }
 
-    const { userInfo } = await authProvider.getUserInfo(
+    const { userInfo, roles } = await authProvider.getUserInfo(
       req.cookies.access_token
     );
+
+    const { report, map } = await getReportDataById(mapId, reportId);
+
+    if (!validateMapAccess(map, userInfo.sub, roles)) {
+      res.status(HTTP_CONSTANTS.HTTP_STATUS_FORBIDDEN).send({
+        error: 'Error updating report',
+        details: 'Forbidden access to map report',
+      });
+      return;
+    }
+
+    if (!validateReportAccess(report, userInfo.sub, roles)) {
+      res.status(HTTP_CONSTANTS.HTTP_STATUS_FORBIDDEN).send({
+        error: 'Error updating report',
+        details: 'Forbidden access to report',
+      });
+      return;
+    }
+
     const updatedReport = await updateReportService(
       mapId,
       reportId,
@@ -388,10 +387,10 @@ export const getReportFile = async (
 
     const { report, map } = await getReportDataById(mapId, reportId);
 
-    if (!validateMapAccess(map, userInfo.sub)) {
+    if (!validateMapAccess(map, userInfo.sub, roles)) {
       return res.status(HTTP_CONSTANTS.HTTP_STATUS_FORBIDDEN).send({
         error: 'Error generating report file',
-        details: 'Forbidden access to private map report',
+        details: 'Forbidden access to map report',
       });
     }
 
@@ -415,20 +414,9 @@ export const getReportFile = async (
     const errorMessage =
       error instanceof Error ? error.message : 'Unknown error';
 
-    if (
-      errorMessage.includes('Map ID is required') ||
-      errorMessage.includes('Report ID is required') ||
-      errorMessage.includes('not found')
-    ) {
-      return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
-        error: 'Error generating report file',
-        details: errorMessage,
-      });
-    }
-
     return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
       error: 'Error generating report file',
-      details: 'An unexpected error occurred',
+      details: errorMessage,
     });
   }
 };
@@ -446,9 +434,28 @@ export const deleteReport = async (
       return;
     }
 
-    const { userInfo } = await authProvider.getUserInfo(
+    const { userInfo, roles } = await authProvider.getUserInfo(
       req.cookies.access_token
     );
+
+    const { report, map } = await getReportDataById(mapId, reportId);
+
+    if (!validateMapAccess(map, userInfo.sub, roles)) {
+      res.status(HTTP_CONSTANTS.HTTP_STATUS_FORBIDDEN).send({
+        error: 'Error deleting report',
+        details: 'Forbidden access to map report',
+      });
+      return;
+    }
+
+    if (!validateReportAccess(report, userInfo.sub, roles)) {
+      res.status(HTTP_CONSTANTS.HTTP_STATUS_FORBIDDEN).send({
+        error: 'Error deleting report',
+        details: 'Forbidden access to report',
+      });
+      return;
+    }
+
     const result = await deleteReportService(mapId, reportId, userInfo.sub);
 
     if (!result) {

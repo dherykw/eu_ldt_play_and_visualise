@@ -1,10 +1,3 @@
-// SPDX-License-Identifier: EUPL-1.2
-/*
- * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
- * Authors:
- *   Pablo Bruixola
- *   Fernando Navarro Páez
- */
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { FastifyInstance } from 'fastify';
 import { reportRoutes } from '../../../src/routes/report.routes.js';
@@ -73,9 +66,7 @@ describe('Report Routes', () => {
     expect(mockGet).toHaveBeenCalledWith(
       '/maps/:mapId/reports/:reportId',
       {
-        preHandler: [
-          mockAuthorizeRoles([Roles.ADMIN, Roles.TECHNICIAN, Roles.USER]),
-        ],
+        preHandler: [mockAuthorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
         schema: 'getReportByIdSchema',
       },
       getReportById
@@ -84,9 +75,7 @@ describe('Report Routes', () => {
     expect(mockGet).toHaveBeenCalledWith(
       '/maps/:mapId/reports/name/:name',
       {
-        preHandler: [
-          mockAuthorizeRoles([Roles.ADMIN, Roles.TECHNICIAN, Roles.USER]),
-        ],
+        preHandler: [mockAuthorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
         schema: 'getReportByNameSchema',
       },
       getReportByName
@@ -95,9 +84,7 @@ describe('Report Routes', () => {
     expect(mockGet).toHaveBeenCalledWith(
       '/reports',
       {
-        preHandler: [
-          mockAuthorizeRoles([Roles.ADMIN, Roles.TECHNICIAN, Roles.USER]),
-        ],
+        preHandler: [mockAuthorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
         schema: 'listReportsSchema',
       },
       listReports
@@ -106,9 +93,7 @@ describe('Report Routes', () => {
     expect(mockGet).toHaveBeenCalledWith(
       '/maps/:mapId/reports',
       {
-        preHandler: [
-          mockAuthorizeRoles([Roles.ADMIN, Roles.TECHNICIAN, Roles.USER]),
-        ],
+        preHandler: [mockAuthorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
         schema: 'getReportsSchema',
       },
       getReports
@@ -155,13 +140,6 @@ describe('Report Routes', () => {
     await reportRoutes(mockServer as FastifyInstanceWithAuth);
 
     expect(mockAuthorizeRoles).toHaveBeenCalledTimes(8);
-
-    expect(mockAuthorizeRoles).toHaveBeenCalledWith([
-      Roles.ADMIN,
-      Roles.TECHNICIAN,
-      Roles.USER,
-    ]);
-
     expect(mockAuthorizeRoles).toHaveBeenCalledWith([
       Roles.ADMIN,
       Roles.TECHNICIAN,
@@ -329,5 +307,56 @@ describe('Report Routes', () => {
       schema: 'deleteReportSchema',
     });
     expect(deleteCall[2]).toBe(deleteReport);
+  });
+
+  it('should have consistent authorization across all GET routes', async () => {
+    await reportRoutes(mockServer as FastifyInstanceWithAuth);
+
+    const getCalls = mockGet.mock.calls;
+
+    const allGetPreHandlers = getCalls.map((call) => call[1].preHandler[0]);
+    const expectedAuthorization = mockAuthorizeRoles([
+      Roles.ADMIN,
+      Roles.TECHNICIAN,
+    ]);
+
+    expect(allGetPreHandlers).toEqual(
+      new Array(getCalls.length).fill(expectedAuthorization)
+    );
+  });
+
+  it('should have consistent authorization across all mutation routes', async () => {
+    await reportRoutes(mockServer as FastifyInstanceWithAuth);
+
+    const postCall = mockPost.mock.calls[0];
+    const putCall = mockPut.mock.calls[0];
+    const deleteCall = mockDelete.mock.calls[0];
+
+    const expectedAuthorization = mockAuthorizeRoles([
+      Roles.ADMIN,
+      Roles.TECHNICIAN,
+    ]);
+
+    expect(postCall[1].preHandler[0]).toBe(expectedAuthorization);
+    expect(putCall[1].preHandler[0]).toBe(expectedAuthorization);
+    expect(deleteCall[1].preHandler[0]).toBe(expectedAuthorization);
+  });
+
+  it('should NEVER use Roles.USER in any route authorization', async () => {
+    await reportRoutes(mockServer as FastifyInstanceWithAuth);
+
+    const allCalls = mockAuthorizeRoles.mock.calls;
+
+    const allRoles = allCalls.map((call) => call[0]);
+    const hasUserRole = allRoles.some((roles) => roles.includes(Roles.USER));
+    const allCorrectRoles = allRoles.every(
+      (roles) =>
+        roles.length === 2 &&
+        roles.includes(Roles.ADMIN) &&
+        roles.includes(Roles.TECHNICIAN)
+    );
+
+    expect(hasUserRole).toBe(false);
+    expect(allCorrectRoles).toBe(true);
   });
 });

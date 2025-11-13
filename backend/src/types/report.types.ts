@@ -8,7 +8,7 @@
 import { Map } from '@models/map.model.js';
 import { MapScope } from './map.types.js';
 
-export interface ReportBody {
+export interface BaseReportData {
   name: string;
   description: string;
   scope: MapScope;
@@ -17,26 +17,16 @@ export interface ReportBody {
   frecuency: string;
 }
 
-export interface ReportCreationData {
-  name: string;
-  description: string;
+export interface ReportBody extends BaseReportData {}
+
+export interface ReportCreationData extends BaseReportData {
   map_id: string;
   owner_id: string;
-  scope: MapScope;
-  layers: string[];
-  plots: string[];
-  frecuency: string;
 }
 
-export interface ReportResponseData {
+export interface ReportResponseData extends BaseReportData {
   id: string;
-  name: string;
-  description: string;
   owner: string;
-  scope: MapScope;
-  layers: string[];
-  plots: string[];
-  frecuency: string;
 }
 
 export interface ReportWithMapResponse extends ReportResponseData {

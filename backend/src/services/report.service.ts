@@ -63,8 +63,22 @@ export function validateReportAccess(
   return false;
 }
 
-export function validateMapAccess(map: any, userId: string): boolean {
-  return !(map.scope_type === 'PRIVATE' && map.owner_id !== userId);
+export function validateMapAccess(
+  map: Map,
+  userId: string,
+  userRoles: string[] = []
+): boolean {
+  if (map.scope_type === 'PRIVATE') {
+    return map.owner_id === userId;
+  }
+
+  if (map.scope_type === 'PUBLIC' || map.scope_type === 'RESTRICTED') {
+    return (
+      userRoles.includes(Roles.ADMIN) || userRoles.includes(Roles.TECHNICIAN)
+    );
+  }
+
+  return false;
 }
 
 export async function getReportDataById(
@@ -168,34 +182,6 @@ export async function getAllReportsDataWithFilter(
   });
 
   return reports;
-}
-
-async function validateReportInput(
-  mapId: string,
-  body: ReportBody,
-  userId: string,
-  reportId?: string
-): Promise<void> {
-  if (!mapId) throw new Error('Map ID is required');
-  if (!body) throw new Error('Body is required');
-  if (!userId) throw new Error('Owner ID is required');
-  if (reportId !== undefined && !reportId)
-    throw new Error('Report ID is required');
-
-  if (
-    !body.name ||
-    !body.description ||
-    !body.scope ||
-    !body.layers ||
-    !body.plots ||
-    !body.frecuency
-  ) {
-    throw new Error('Missing required fields');
-  }
-
-  if (typeof body.frecuency !== 'string' || body.frecuency.length === 0) {
-    throw new Error('Invalid frecuency: must be a non-empty string');
-  }
 }
 
 async function validateLayersAndPlots(
@@ -319,8 +305,6 @@ export async function createReportService(
   body: ReportBody,
   userId: string
 ): Promise<Report> {
-  await validateReportInput(mapId, body, userId);
-
   const transaction = await Report.sequelize!.transaction();
 
   try {
@@ -476,8 +460,6 @@ export async function updateReportService(
   body: ReportBody,
   userId: string
 ): Promise<Report> {
-  await validateReportInput(mapId, body, userId, reportId);
-
   const transaction = await Report.sequelize!.transaction();
 
   try {

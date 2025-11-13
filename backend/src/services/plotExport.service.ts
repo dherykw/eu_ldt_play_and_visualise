@@ -11,8 +11,8 @@ import {
   fetchDataLayerData,
   getDataFromAPI,
   getDataFromDB,
-} from './dataLayerData.service';
-import { listPlotByIdService } from './plot.service';
+} from './dataLayerData.service.js';
+import { listPlotByIdService } from './plot.service.js';
 
 function getFormatInfo(format: ExportFormat) {
   switch (format) {

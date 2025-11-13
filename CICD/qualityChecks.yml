@@ -13,6 +13,7 @@ pool:
 variables:
   - group: "TOOL1 - PV"
   - group: "TOOL1 - PV - KV"
+  - group: "TOOL1 - PAV QA"
 
 jobs:
   - job: replaceVariablesB
@@ -81,6 +82,18 @@ jobs:
         fetchDepth: 0
         displayName: "Checkout Git repository (full history)"
     #---------------------------------------------------------------------
+      - task: replacetokens@5
+        displayName: 'Replace project key SonarQube'
+        inputs:
+          rootDirectory: .
+          targetFiles: 'sonar-project.properties'
+          tokenPattern: custom
+          tokenPrefix: __
+          tokenSuffix: '__'
+          writeBOM: false
+          verbosity: detailed
+          actionOnNoFiles: warn
+          
       - task: UseNode@1
         inputs:
           version: "22.14"

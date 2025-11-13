@@ -10,6 +10,7 @@ RUN npm install --legacy-peer-deps
 COPY . .
 
 # Build the application
+RUN npm cache clean --force
 RUN npm run build
 
 # Development command (keep the container running for development)

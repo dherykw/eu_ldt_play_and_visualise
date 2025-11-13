@@ -342,6 +342,14 @@
       "delete_body": "Sind Sie sicher, dass Sie dieses Diagramm löschen möchten?",
       "loading": "Lade Diagramme...",
       "noPlotsAvailable": "Keine Diagramme verfügbar",
+      "export": {
+        "title": "Diagramm exportieren: {{plotName}}",
+        "format": "Format",
+        "image": "Als Bild",
+        "data": "Als Datendatei",
+        "exporting": "Exportiere...",
+        "error": "Beim Versuch, die Datei zu exportieren, ist ein Problem aufgetreten"
+      },
       "errors": {
         "nameExists": "Der Diagrammname existiert bereits",
         "invalidJsonConfiguration": "Die Konfiguration muss ein gültiges JSON-Objekt sein",
@@ -484,7 +492,8 @@
     "noRows": "Keine Zeilen",
     "removeFilter": "Filter entfernen",
     "only_integers": "Nur ganze Zahlen sind erlaubt",
-    "confirm": "Bestätigen"
+    "confirm": "Bestätigen",
+    "export": "Exportieren"
   },
   "errorBoundary": {
     "title": "Hoppla! Etwas ist schief gelaufen.",

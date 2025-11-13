@@ -5,7 +5,8 @@
  *   Luis Aviles
  */
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
-import { Accordion, AccordionSummary, Box, CircularProgress } from '@mui/material';
+import FileDownloadIcon from '@mui/icons-material/FileDownload';
+import { Accordion, AccordionSummary, Box, CircularProgress, IconButton } from '@mui/material';
 import Typography from '@mui/material/Typography';
 import { useContext, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -13,6 +14,7 @@ import { ApiServiceContext } from '../../context/ApiServiceContext';
 import PlotPreview from '../../pages/Plots/PlotPreview';
 import { MapPlot } from '../../pages/Plots/utils/shared';
 import { fetchAllPlotsData, PlotData } from '../../utils/fetchPlotsData';
+import ExportPlots from '../ExportPlots/ExportPlots';
 
 interface ViewPlotsProps {
   readonly plots: MapPlot[];
@@ -23,6 +25,8 @@ function ViewPlots({ plots }: ViewPlotsProps) {
   const [plotsData, setPlotsData] = useState<Map<string, PlotData>>(new Map());
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [openExportDialog, setOpenExportDialog] = useState(false);
+  const [selectedPlot, setSelectedPlot] = useState<MapPlot | null>(null);
   const { t } = useTranslation();
   const TRANSLATION_PREFIX = 'domains.plots';
 
@@ -30,6 +34,17 @@ function ViewPlots({ plots }: ViewPlotsProps) {
   const isInitialLoad = useRef(true);
 
   const visiblePlots = plots.filter((plot) => String(plot.configuration.visibility) === 'true');
+
+  const handleOpenExport = (plot: MapPlot, event: React.MouseEvent) => {
+    event.stopPropagation();
+    setSelectedPlot(plot);
+    setOpenExportDialog(true);
+  };
+
+  const handleCloseExport = () => {
+    setOpenExportDialog(false);
+    setSelectedPlot(null);
+  };
 
   useEffect(() => {
     const loadPlotsData = async () => {
@@ -148,13 +163,36 @@ function ViewPlots({ plots }: ViewPlotsProps) {
             sx={{ backgroundColor: '#F0F2F5 !important' }}
           >
             <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-              <Typography
-                variant="body1"
-                component="h6"
-                sx={{ fontWeight: 'bold', display: 'flex', alignItems: 'center', fontSize: '14px' }}
+              <Box
+                sx={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  width: '100%',
+                  marginRight: 1,
+                }}
               >
-                {plot.configuration.name}
-              </Typography>
+                <Typography
+                  variant="body1"
+                  component="h6"
+                  sx={{
+                    fontWeight: 'bold',
+                    display: 'flex',
+                    alignItems: 'center',
+                    fontSize: '14px',
+                  }}
+                >
+                  {plot.configuration.name}
+                </Typography>
+                <IconButton
+                  component="div"
+                  size="small"
+                  onClick={(e) => handleOpenExport(plot, e)}
+                  sx={{ padding: '4px' }}
+                >
+                  <FileDownloadIcon fontSize="small" />
+                </IconButton>
+              </Box>
             </AccordionSummary>
             <PlotPreview
               plotType={plotData.plotInfo.plotType}
@@ -168,6 +206,8 @@ function ViewPlots({ plots }: ViewPlotsProps) {
           </Accordion>
         );
       })}
+
+      <ExportPlots open={openExportDialog} onClose={handleCloseExport} plot={selectedPlot} />
     </div>
   );
 }

@@ -342,6 +342,14 @@
       "delete_body": "¿Estás seguro de que quieres eliminar este gráfico?",
       "loading": "Cargando gráficos...",
       "noPlotsAvailable": "No hay gráficos disponibles",
+      "export": {
+        "title": "Exportar Gráfico: {{plotName}}",
+        "format": "Formato",
+        "image": "Como una Imagen",
+        "data": "Como un Archivo de Datos",
+        "exporting": "Exportando...",
+        "error": "Hemos tenido un problema al intentar exportar el archivo"
+      },
       "errors": {
         "nameExists": "El nombre del gráfico ya existe",
         "invalidJsonConfiguration": "La configuración debe ser un objeto JSON válido",
@@ -485,7 +493,8 @@
     "of": "de",
     "noRows": "No hay registros",
     "only_integers": "Solo se permiten números enteros",
-    "confirm": "Confirmar"
+    "confirm": "Confirmar",
+    "export": "Exportar"
   },
   "errorBoundary": {
     "title": "¡Ups! Algo salió mal.",

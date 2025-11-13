@@ -51,7 +51,11 @@ export default function PVDialogTheme(theme: Theme) {
         },
         cookies: {},
         confirm: {},
-        export: {},
+        export: {
+          '& .MuiDialog-paper': {
+            width: '500px',
+          },
+        },
       },
       modifiers: {},
     },

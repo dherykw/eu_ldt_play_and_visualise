@@ -342,6 +342,14 @@
       "delete_body": "Are you sure you want to delete this plot?",
       "loading": "Loading plots...",
       "noPlotsAvailable": "No plots available",
+      "export": {
+        "title": "Export Plot: [{{plotName}}]",
+        "format": "Format",
+        "image": "As an Image",
+        "data": "As Data File",
+        "exporting": "Exporting...",
+        "error": "We encountered an issue attempting to export the file"
+      },
       "errors": {
         "nameExists": "Plot name already exists",
         "invalidJsonConfiguration": "Configuration must be a valid JSON object",
@@ -484,7 +492,8 @@
     "of": "of",
     "noRows": "No rows",
     "only_integers": "Only integers are allowed",
-    "confirm": "Confirm"
+    "confirm": "Confirm",
+    "export": "Export"
   },
   "errorBoundary": {
     "title": "Oops! Something went wrong.",

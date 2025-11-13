@@ -11,11 +11,14 @@ import { constants as HTTP_CONSTANTS } from 'node:http2';
 import {
   createReportService,
   getReportsService,
-  getReportByIdService,
   getReportByNameService,
   listReportsService,
   updateReportService,
   deleteReportService,
+  getReportDataById,
+  getAllReportsData,
+  validateReportAccess,
+  validateMapAccess,
 } from '@services/report.service.js';
 import { generateReportFileService } from '@services/report-file.service.js';
 import { sanitizeResponse } from '../utils/sanitizeResponse.js';
@@ -92,6 +95,7 @@ function handleServiceError(
     'already exists',
     'Invalid layer keys',
     'Invalid plot IDs',
+    'UserId is required',
   ];
 
   if (badRequestErrors.some((err) => errorMessage.includes(err))) {
@@ -253,6 +257,17 @@ export const getReports = async (
     const { userInfo, roles } = await authProvider.getUserInfo(
       req.cookies.access_token
     );
+
+    const { map } = await getAllReportsData(mapId);
+
+    if (!validateMapAccess(map, userInfo.sub)) {
+      res.status(HTTP_CONSTANTS.HTTP_STATUS_FORBIDDEN).send({
+        error: 'Error fetching reports',
+        details: 'Forbidden access to private map reports',
+      });
+      return;
+    }
+
     const reports = await getReportsService(mapId, userInfo.sub, roles);
     res.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send(sanitizeResponse(reports));
   } catch (error) {
@@ -276,13 +291,29 @@ export const getReportById = async (
     const { userInfo, roles } = await authProvider.getUserInfo(
       req.cookies.access_token
     );
-    const report = await getReportByIdService(
-      mapId,
-      reportId,
-      userInfo.sub,
-      roles
-    );
-    res.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send(sanitizeResponse(report));
+
+    const { report, map } = await getReportDataById(mapId, reportId);
+
+    if (!validateMapAccess(map, userInfo.sub)) {
+      res.status(HTTP_CONSTANTS.HTTP_STATUS_FORBIDDEN).send({
+        error: 'Error fetching report',
+        details: 'Forbidden access to private map report',
+      });
+      return;
+    }
+
+    if (!validateReportAccess(report, userInfo.sub, roles)) {
+      res.status(HTTP_CONSTANTS.HTTP_STATUS_FORBIDDEN).send({
+        error: 'Error fetching report',
+        details: 'Forbidden access to report',
+      });
+      return;
+    }
+
+    const reportResponse = toReportResponse(report);
+    res
+      .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
+      .send(sanitizeResponse(reportResponse));
   } catch (error) {
     handleServiceError(error, res, 'fetching');
   }
@@ -351,9 +382,25 @@ export const getReportFile = async (
       });
     }
 
-    const { userInfo } = await authProvider.getUserInfo(
+    const { userInfo, roles } = await authProvider.getUserInfo(
       req.cookies.access_token
     );
+
+    const { report, map } = await getReportDataById(mapId, reportId);
+
+    if (!validateMapAccess(map, userInfo.sub)) {
+      return res.status(HTTP_CONSTANTS.HTTP_STATUS_FORBIDDEN).send({
+        error: 'Error generating report file',
+        details: 'Forbidden access to private map report',
+      });
+    }
+
+    if (!validateReportAccess(report, userInfo.sub, roles)) {
+      return res.status(HTTP_CONSTANTS.HTTP_STATUS_FORBIDDEN).send({
+        error: 'Error generating report file',
+        details: 'Forbidden access to report',
+      });
+    }
 
     const pdfBuffer = await generateReportFileService(
       mapId,

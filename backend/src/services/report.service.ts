@@ -35,6 +35,141 @@ import { buildQuery } from '../utils/buildQueryFilter.js';
 import { FilterParams } from '../types/filter.type.js';
 import { Roles } from '../types/roles.enum.js';
 
+export function validateReportAccess(
+  report: any,
+  userId: string,
+  userRoles: string[]
+): boolean {
+  const scope = report.dataValues?.scope ?? report.scope;
+  const ownerId = report.dataValues?.owner_id ?? report.owner_id;
+  const isAdmin = userRoles.includes(Roles.ADMIN);
+  const isTechnician = userRoles.includes(Roles.TECHNICIAN);
+  const isUser = userRoles.includes(Roles.USER);
+  const isOwner = ownerId === userId;
+  const hasAnyRole = isAdmin || isTechnician || isUser;
+
+  if (scope === 'PUBLIC') {
+    return hasAnyRole;
+  }
+
+  if (scope === 'RESTRICTED') {
+    return isAdmin || isTechnician;
+  }
+
+  if (scope === 'PRIVATE') {
+    return isOwner;
+  }
+
+  return false;
+}
+
+export function validateMapAccess(map: any, userId: string): boolean {
+  return !(map.scope_type === 'PRIVATE' && map.owner_id !== userId);
+}
+
+export async function getReportDataById(
+  mapId: string,
+  reportId: string
+): Promise<{ report: any; map: any }> {
+  if (!mapId) {
+    throw new Error('MapId is required');
+  }
+
+  if (!reportId) {
+    throw new Error('ReportId is required');
+  }
+
+  const map = await Map.findByPk(mapId);
+  if (!map) {
+    throw new Error('Map not found');
+  }
+
+  const report = await Report.findOne({
+    where: {
+      id: reportId,
+      map_id: mapId,
+    },
+  });
+
+  if (!report) {
+    throw new Error('Report not found');
+  }
+
+  return { report, map };
+}
+
+export async function getReportDataWithMapById(
+  mapId: string,
+  reportId: string
+): Promise<{ report: any; map: any }> {
+  if (!mapId) {
+    throw new Error('MapId is required');
+  }
+
+  if (!reportId) {
+    throw new Error('ReportId is required');
+  }
+
+  const map = await Map.findByPk(mapId);
+  if (!map) {
+    throw new Error('Map not found');
+  }
+
+  const report = await Report.findOne({
+    where: {
+      id: reportId,
+      map_id: mapId,
+    },
+    include: [
+      {
+        model: Map,
+        as: 'map',
+      },
+    ],
+  });
+
+  if (!report) {
+    throw new Error('Report not found');
+  }
+
+  return { report, map };
+}
+
+export async function getAllReportsData(
+  mapId: string
+): Promise<{ reports: any[]; map: any }> {
+  if (!mapId) {
+    throw new Error('MapId is required');
+  }
+
+  const map = await Map.findByPk(mapId);
+  if (!map) {
+    throw new Error('Map not found');
+  }
+
+  const reports = await Report.findAll({
+    where: {
+      map_id: mapId,
+    },
+    order: [['createdAt', 'DESC']],
+  });
+
+  return { reports, map };
+}
+
+export async function getAllReportsDataWithFilter(
+  filters: FilterParams[]
+): Promise<any[]> {
+  const filter = buildQuery(filters, Report);
+
+  const reports = await Report.findAll({
+    where: filter,
+    order: [['createdAt', 'DESC']],
+  });
+
+  return reports;
+}
+
 async function validateReportInput(
   mapId: string,
   body: ReportBody,
@@ -287,159 +422,50 @@ export async function getReportsService(
   userId: string,
   userRoles?: string[]
 ): Promise<ReportResponseData[]> {
-  if (!mapId) {
-    throw new Error('MapId is required');
-  }
-
   if (!userId) {
     throw new Error('UserId is required');
   }
 
-  const map = await Map.findByPk(mapId);
-  if (!map) {
-    throw new Error('Map not found');
-  }
-
-  if (map.scope_type === 'PRIVATE' && map.owner_id !== userId) {
-    throw new Error('Forbidden access to private map reports');
+  if (!mapId) {
+    throw new Error('MapId is required');
   }
 
   const roles = userRoles ?? [Roles.ADMIN];
   const permissionFilter = buildReportPermissionFilter(userId, roles);
 
-  const reports = await Report.findAll({
+  const filteredReports = await Report.findAll({
     where: {
       [Op.and]: [{ map_id: mapId }, permissionFilter],
     },
     order: [['createdAt', 'DESC']],
   });
 
-  const reportsResponse: ReportResponseData[] = reports.map((report) =>
+  const reportsResponse: ReportResponseData[] = filteredReports.map((report) =>
     toReportResponse(report)
   );
 
   return reportsResponse;
 }
 
-function validateReportAccess(
-  report: any,
-  userId: string,
-  userRoles: string[]
-): boolean {
-  const scope = report.dataValues?.scope ?? report.scope;
-  const ownerId = report.dataValues?.owner_id ?? report.owner_id;
-  const isAdmin = userRoles.includes(Roles.ADMIN);
-  const isTechnician = userRoles.includes(Roles.TECHNICIAN);
-  const isUser = userRoles.includes(Roles.USER);
-  const isOwner = ownerId === userId;
-  const hasAnyRole = isAdmin || isTechnician || isUser;
-
-  if (scope === 'PUBLIC') {
-    return hasAnyRole;
-  }
-
-  if (scope === 'RESTRICTED') {
-    return isAdmin || isTechnician;
-  }
-
-  if (scope === 'PRIVATE') {
-    return isOwner;
-  }
-
-  return false;
-}
-
 export async function getReportByIdService(
   mapId: string,
   reportId: string,
-  userId: string,
-  userRoles?: string[]
+  userId: string
 ): Promise<ReportResponseData> {
-  if (!mapId) {
-    throw new Error('MapId is required');
-  }
-
-  if (!reportId) {
-    throw new Error('ReportId is required');
-  }
-
   if (!userId) {
     throw new Error('UserId is required');
   }
 
-  const map = await Map.findByPk(mapId);
-  if (!map) {
-    throw new Error('Map not found');
-  }
-
-  const report = await Report.findOne({
-    where: {
-      id: reportId,
-      map_id: mapId,
-    },
-  });
-
-  if (!report) {
-    throw new Error('Report not found');
-  }
-
-  if (map.scope_type === 'PRIVATE' && map.owner_id !== userId) {
-    throw new Error('Forbidden access to private map report');
-  }
-
-  const roles = userRoles ?? [Roles.ADMIN];
-  if (!validateReportAccess(report, userId, roles)) {
-    throw new Error('Forbidden access to report');
-  }
+  const { report } = await getReportDataById(mapId, reportId);
 
   return toReportResponse(report);
 }
 
 export async function getReportWithMapByIdService(
   mapId: string,
-  reportId: string,
-  userId?: string,
-  userRoles?: string[]
+  reportId: string
 ): Promise<ReportWithMapResponse> {
-  if (!mapId) {
-    throw new Error('MapId is required');
-  }
-
-  if (!reportId) {
-    throw new Error('ReportId is required');
-  }
-
-  const map = await Map.findByPk(mapId);
-  if (!map) {
-    throw new Error('Map not found');
-  }
-
-  const report = await Report.findOne({
-    where: {
-      id: reportId,
-      map_id: mapId,
-    },
-    include: [
-      {
-        model: Map,
-        as: 'map',
-      },
-    ],
-  });
-
-  if (!report) {
-    throw new Error('Report not found');
-  }
-
-  if (userId && userRoles) {
-    if (map.scope_type === 'PRIVATE' && map.owner_id !== userId) {
-      throw new Error('Forbidden access to private map report');
-    }
-
-    if (!validateReportAccess(report, userId, userRoles)) {
-      throw new Error('Forbidden access to report');
-    }
-  }
+  const { report } = await getReportDataWithMapById(mapId, reportId);
 
   return toReportWithMapResponse(report);
 }

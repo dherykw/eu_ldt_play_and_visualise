@@ -135,8 +135,8 @@ Feature: [P&V-PLO01] Create and configure a new plot for a data layer (ID: 12680
 
   @TC12689
   Scenario Outline: P&V-PLO01-FTC09 - The system displays a validation error when attempting to create a plot with missing required fields
-    And I filter data with "AT_Test"
-    And I open more "AT_Test" in table
+    And I filter data with "AT_Test_Create"
+    And I open more "AT_Test_Create" in table
     And I click "Plots" menu item
     And I click "New plot" button
     Then a form to add a new plot is displayed
@@ -158,19 +158,19 @@ Feature: [P&V-PLO01] Create and configure a new plot for a data layer (ID: 12680
     Then error message "This field is required" appear for required field
 
     Examples:
-      | plotName        | XAxisTitle | YAxisTitle | Categories | Values    | BarType    |
-      |                 | XAxisTitle | YAxisTitle | Capin      | Pop Other | Horizontal |
-      | FTC02_no_assoc  |            | YAxisTitle | Capin      | Pop Other | Horizontal |
-      | FTC02_no_target | XAxisTitle |            | Capin      | Pop Other | Horizontal |
-      | FTC02_no_target | XAxisTitle | YAxisTitle |            | Pop Other | Horizontal |
-      | FTC02_no_target | XAxisTitle | YAxisTitle | Capin      |           | Horizontal |
-      | FTC02_no_target | XAxisTitle | YAxisTitle | Capin      | Pop Other |            |
+      | plotName   | XAxisTitle | YAxisTitle | Categories | Values    | BarType    |
+      |            | XAxisTitle | YAxisTitle | Capin      | Pop Other | Horizontal |
+      | FTC02_no_2 |            | YAxisTitle | Capin      | Pop Other | Horizontal |
+      | FTC02_no_3 | XAxisTitle |            | Capin      | Pop Other | Horizontal |
+      | FTC02_no_4 | XAxisTitle | YAxisTitle |            | Pop Other | Horizontal |
+      | FTC02_no_5 | XAxisTitle | YAxisTitle | Capin      |           | Horizontal |
+      | FTC02_no_6 | XAxisTitle | YAxisTitle | Capin      | Pop Other |            |
 
 
   @TC12693
   Scenario: P&V-PLO01-FTC13 - The system throws an error when it saves the changes.
-    And I filter data with "AT_Test"
-    And I open more "AT_Test" in table
+    And I filter data with "AT_Test_Create"
+    And I open more "AT_Test_Create" in table
     And I click "Plots" menu item
     And I click "New plot" button
     Then a form to add a new plot is displayed
@@ -192,8 +192,8 @@ Feature: [P&V-PLO01] Create and configure a new plot for a data layer (ID: 12680
 
   @TC12691
   Scenario: P&V-PLO01-FTC11 - The system does not create a new plot when the creation is cancelled
-    And I filter data with "AT_Test"
-    And I open more "AT_Test" in table
+    And I filter data with "AT_Test_Create"
+    And I open more "AT_Test_Create" in table
     And I click "Plots" menu item
     And I click "New plot" button
     Then a form to add a new plot is displayed

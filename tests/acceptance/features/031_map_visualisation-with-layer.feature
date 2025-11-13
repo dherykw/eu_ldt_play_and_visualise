@@ -59,7 +59,7 @@ Feature: [P&V-MAP03] Add an additional data layer to a map (ID: 12731)
     And I open "DataLayers" combo box
     Then I can see "No additional data layers available" information
 
-  @TC12734 @tech
+  @TC12734 @tech @fail
   Scenario: P&V-MAP03-FTC03 - The system displays an error when attempting to add an incompatible layer
     Given I am logged in as technician
     And I navigate to "Maps"

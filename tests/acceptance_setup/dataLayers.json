@@ -78,8 +78,8 @@
     "configuration": {}
   },
   {
-    "name": "AT_Test",
-    "dataSource": "UCS_Test",
+    "name": "AT_Test_Create",
+    "dataSource": "AT_Populated_places",
     "type": "STATIC",
     "configuration": {}
   },

@@ -99,8 +99,17 @@ describe('useMapData', () => {
       sseHandlers[`dataLayers/${layer1Id}/updateLayer?type=geo`].onMessage({
         data: JSON.stringify({ data: mockLayer1Data }),
       } as MessageEvent);
+
+      sseHandlers[`dataLayers/${layer1Id}/updateLayer?type=geo`].onMessage({
+        data: JSON.stringify({ message: 'done' }),
+      } as MessageEvent);
+
       sseHandlers[`dataLayers/${layer2Id}/updateLayer?type=geo`].onMessage({
         data: JSON.stringify({ data: mockLayer2Data }),
+      } as MessageEvent);
+
+      sseHandlers[`dataLayers/${layer2Id}/updateLayer?type=geo`].onMessage({
+        data: JSON.stringify({ message: 'done' }),
       } as MessageEvent);
     });
 
@@ -161,7 +170,7 @@ describe('useMapData', () => {
       expect(result.current.mapErrors[0].id).toBe(mapId);
       expect(result.current.mapErrors[0].type).toBe('map');
       expect(result.current.mapErrors[0].error).toBeInstanceOf(CustomError);
-      expect(result.current.mapErrors[0].error.message).toBe('Unknown error');
+      expect(result.current.mapErrors[0].error.message).toBe('Failed to fetch map metadata');
       expect(result.current.mapErrors[0].error.code).toBe('UNKNOWN_ERROR');
     });
   });
@@ -212,8 +221,17 @@ describe('useMapData', () => {
       sseHandlers[`dataLayers/${layerId}/updateLayer?type=geo`].onMessage({
         data: JSON.stringify({ data: mockLayerData }),
       } as MessageEvent);
+
+      sseHandlers[`dataLayers/${layerId}/updateLayer?type=geo`].onMessage({
+        data: JSON.stringify({ message: 'done' }),
+      } as MessageEvent);
+
       sseHandlers[`dataLayers/${anotherLayerId}/updateLayer?type=geo`].onMessage({
         data: JSON.stringify({ data: mockAnotherLayerData }),
+      } as MessageEvent);
+
+      sseHandlers[`dataLayers/${anotherLayerId}/updateLayer?type=geo`].onMessage({
+        data: JSON.stringify({ message: 'done' }),
       } as MessageEvent);
     });
 
@@ -272,6 +290,10 @@ describe('useMapData', () => {
       sseHandlers[`dataLayers/${layerId1}/updateLayer?type=geo`].onMessage({
         data: JSON.stringify({ data: mockLayerData1 }),
       } as MessageEvent);
+
+      sseHandlers[`dataLayers/${layerId1}/updateLayer?type=geo`].onMessage({
+        data: JSON.stringify({ message: 'done' }),
+      } as MessageEvent);
     });
 
     await waitFor(() => expect(result.current.isLoadingMapData).toBe(false));
@@ -299,6 +321,10 @@ describe('useMapData', () => {
     act(() => {
       sseHandlers[`dataLayers/${layerId2}/updateLayer?type=geo`].onMessage({
         data: JSON.stringify({ data: mockLayerData2 }),
+      } as MessageEvent);
+
+      sseHandlers[`dataLayers/${layerId2}/updateLayer?type=geo`].onMessage({
+        data: JSON.stringify({ message: 'done' }),
       } as MessageEvent);
     });
 

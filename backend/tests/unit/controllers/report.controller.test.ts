@@ -39,19 +39,12 @@ import { Roles } from '../../../src/types/roles.enum.js';
 import { VALID_TOKEN_MOCK, INVALID_ACCESS_TOKEN } from '../../constants.js';
 import { toReportResponse } from '../../../src/utils/report.mapper.js';
 
-vi.mock('../../../src/services/report.service.js', () => ({
-  createReportService: vi.fn(),
-  getReportsService: vi.fn(),
-  getReportByIdService: vi.fn(),
-  getReportByNameService: vi.fn(),
-  listReportsService: vi.fn(),
-  updateReportService: vi.fn(),
-  deleteReportService: vi.fn(),
-  getReportDataById: vi.fn(),
-  getAllReportsData: vi.fn(),
-  validateReportAccess: vi.fn(),
-  validateMapAccess: vi.fn(),
+const FAKE_NOW = 1762870601001;
+
+vi.mock('../../../src/utils/report.utils.js', () => ({
+  getFileReportName: vi.fn(() => `report_${FAKE_NOW}.pdf`),
 }));
+vi.mock('../../../src/services/report.service.js');
 vi.mock('../../../src/services/report-file.service.js');
 vi.mock('../../../src/providers/provider-resolver.js');
 vi.mock('../../../src/utils/report.mapper.js');
@@ -575,6 +568,7 @@ describe('Report Controller', () => {
         error: 'Error retrieving report by name',
       });
     });
+
     it('should handle non-Error exceptions with unknown error type', async () => {
       const mapId = 'map-123';
       const name = 'Test Report';
@@ -1426,7 +1420,12 @@ describe('Report Controller', () => {
           owner_id: 'other-user',
         },
       };
-      const mockMap = { scope_type: 'PUBLIC', owner_id: 'other-user' };
+      const mockMap = {
+        id: mapId,
+        name: 'Test Map',
+        owner_id: userId,
+        scope_type: 'PUBLIC',
+      };
 
       vi.mocked(authProvider.getUserInfo).mockResolvedValue({
         userInfo: { sub: userId },
@@ -1450,18 +1449,14 @@ describe('Report Controller', () => {
         userId,
         roles
       );
-      expect(generateReportFileService).toHaveBeenCalledWith(
-        mapId,
-        reportId,
-        userId
-      );
+      expect(generateReportFileService).toHaveBeenCalledWith(mockMap, reportId);
       expect(mockReply.header).toHaveBeenCalledWith(
         'Content-Type',
         'application/pdf'
       );
       expect(mockReply.header).toHaveBeenCalledWith(
         'Content-Disposition',
-        'attachment; filename="report.pdf"'
+        `attachment; filename="report_${FAKE_NOW}.pdf"`
       );
       expect(mockReply.status).toHaveBeenCalledWith(
         HTTP_CONSTANTS.HTTP_STATUS_OK
@@ -1508,7 +1503,7 @@ describe('Report Controller', () => {
         HTTP_CONSTANTS.HTTP_STATUS_FORBIDDEN
       );
       expect(mockReply.send).toHaveBeenCalledWith({
-        error: 'Error generating report file',
+        error: 'Error generating report file report',
         details: 'Forbidden access to map report',
       });
     });
@@ -1557,7 +1552,7 @@ describe('Report Controller', () => {
         HTTP_CONSTANTS.HTTP_STATUS_FORBIDDEN
       );
       expect(mockReply.send).toHaveBeenCalledWith({
-        error: 'Error generating report file',
+        error: 'Error generating report file report',
         details: 'Forbidden access to report',
       });
     });
@@ -1578,7 +1573,7 @@ describe('Report Controller', () => {
         HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
       );
       expect(mockReply.send).toHaveBeenCalledWith({
-        error: 'Error generating report file',
+        error: 'Error generating report file report',
         details: 'Map ID is required',
       });
     });
@@ -1599,7 +1594,7 @@ describe('Report Controller', () => {
         HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
       );
       expect(mockReply.send).toHaveBeenCalledWith({
-        error: 'Error generating report file',
+        error: 'Error generating report file report',
         details: 'Report ID is required',
       });
     });
@@ -1646,7 +1641,7 @@ describe('Report Controller', () => {
         HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
       );
       expect(mockReply.send).toHaveBeenCalledWith({
-        error: 'Error generating report file',
+        error: 'Error generating report file report',
         details: 'File generation error',
       });
     });
@@ -1694,7 +1689,7 @@ describe('Report Controller', () => {
         HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
       );
       expect(mockReply.send).toHaveBeenCalledWith({
-        error: 'Error generating report file',
+        error: 'Error generating report file report',
         details: 'Unknown error',
       });
     });
@@ -1716,11 +1711,11 @@ describe('Report Controller', () => {
       await getReportFile(getReportFileRequest, mockReply as FastifyReply);
 
       expect(mockReply.status).toHaveBeenCalledWith(
-        HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
+        HTTP_CONSTANTS.HTTP_STATUS_UNAUTHORIZED
       );
       expect(mockReply.send).toHaveBeenCalledWith({
-        error: 'Error generating report file',
-        details: 'Failed to fetch user info',
+        error: 'Error generating report file report',
+        details: 'Authentication failed - please login again',
       });
     });
   });

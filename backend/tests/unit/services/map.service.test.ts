@@ -692,7 +692,7 @@ describe('map.service', () => {
         .mockResolvedValueOnce(dlRows as any)
         .mockResolvedValueOnce(plotRows as any);
 
-      const result = await getMapByIdService(mapId, 'user-id-123');
+      const result = await getMapByIdService(mapId);
 
       expect(Map.findByPk).toHaveBeenCalledWith(mapId, {
         include: [
@@ -763,9 +763,7 @@ describe('map.service', () => {
     });
 
     it('should throw error if mapId is missing', async () => {
-      await expect(getMapByIdService('', 'user-id-123')).rejects.toThrow(
-        'MapId is required'
-      );
+      await expect(getMapByIdService('')).rejects.toThrow('MapId is required');
       expect(Map.findByPk).not.toHaveBeenCalled();
     });
 
@@ -773,39 +771,11 @@ describe('map.service', () => {
       vi.mocked(Map.findByPk).mockResolvedValue(null);
 
       const result = await getMapByIdService(
-        '123e4567-e89b-12d3-a456-426614174000',
-        'user-id-123'
+        '123e4567-e89b-12d3-a456-426614174000'
       );
 
       expect(Map.findByPk).toHaveBeenCalled();
       expect(result).toBeNull();
-    });
-
-    describe('getMapByIdService error handling', () => {
-      it('should throw an error if a user tries to access a private map they do not own', async () => {
-        const mockMap = {
-          id: 'private-map-id',
-          name: 'Private Map',
-          owner_id: 'owner-id-3',
-          scope_type: MapScope.PRIVATE,
-          DataLayers: [],
-          Plots: [],
-          dataValues: {
-            id: 'private-map-id',
-            name: 'Private Map',
-            owner_id: 'owner-id-3',
-            scope_type: MapScope.PRIVATE,
-            DataLayers: [],
-            Plots: [],
-          },
-          reload: vi.fn().mockResolvedValue(this),
-        };
-        vi.mocked(Map.findByPk).mockResolvedValue(mockMap as any);
-
-        await expect(
-          getMapByIdService('private-map-id', 'non-owner-id')
-        ).rejects.toThrow('Forbidden access to private map');
-      });
     });
   });
 

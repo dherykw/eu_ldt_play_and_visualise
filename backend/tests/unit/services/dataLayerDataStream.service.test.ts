@@ -105,7 +105,6 @@ describe('sseFormat', () => {
     [
       {
         data: { message: 'hello' },
-        event: undefined,
         id: undefined,
         expected: 'data: {"message":"hello"}\n\n',
       },
@@ -113,30 +112,27 @@ describe('sseFormat', () => {
     [
       {
         data: { message: 'hello' },
-        event: 'greeting',
         id: undefined,
-        expected: 'event: greeting\ndata: {"message":"hello"}\n\n',
+        expected: 'data: {"message":"hello"}\n\n',
       },
     ],
     [
       {
         data: { message: 'hello' },
-        event: 'greeting',
         id: '123',
-        expected: 'id: 123\nevent: greeting\ndata: {"message":"hello"}\n\n',
+        expected: 'id: 123\ndata: {"message":"hello"}\n\n',
       },
     ],
     [
       {
         data: ['item1', 'item2'],
-        event: undefined,
         id: undefined,
         expected: 'data: ["item1","item2"]\n\n',
       },
     ],
     [{ data: {}, event: undefined, id: undefined, expected: 'data: {}\n\n' }],
-  ])('should format data correctly', ({ data, event, id, expected }) => {
-    expect(sseFormat(data, event, id)).toBe(expected);
+  ])('should format data correctly', ({ data, id, expected }) => {
+    expect(sseFormat(data, id)).toBe(expected);
   });
 });
 
@@ -446,7 +442,7 @@ describe('streamDataLayerData', () => {
     expect(mockStreamer.write).toHaveBeenCalledWith(
       sseFormat(
         { errors: [`Unsupported DataLayer type for SSE: UNSUPPORTED_TYPE`] },
-        'error'
+        'data'
       )
     );
     expect(mockStreamer.close).toHaveBeenCalledTimes(1);
@@ -459,7 +455,7 @@ describe('streamDataLayerData', () => {
     await streamDataLayerData('any-id', mockStreamer, mockServices);
 
     expect(mockStreamer.write).toHaveBeenCalledWith(
-      sseFormat({ errors: [dbError.message] }, 'error')
+      sseFormat({ errors: [dbError.message] }, 'data')
     );
     expect(mockStreamer.close).toHaveBeenCalledTimes(1);
   });
@@ -487,7 +483,7 @@ describe('streamDataLayerData', () => {
             `DataLayer with ID ${dataLayerWithoutDatasource.id} has no associated DataSource.`,
           ],
         },
-        'error'
+        'data'
       )
     );
     expect(mockStreamer.close).toHaveBeenCalledTimes(1);
@@ -655,7 +651,7 @@ describe('handleScheduledSSE', () => {
     expect(mockStreamer.write).toHaveBeenCalledWith(
       sseFormat({ errors: ['API error 1', 'API error 2'] }, 'error')
     );
-    expect(mockStreamer.close).not.toHaveBeenCalled(); // Scheduled SSE should not close on error
+    expect(mockStreamer.close).not.toHaveBeenCalled();
   });
 
   it('should handle unexpected errors during fetchDataLayerData in handleScheduledSSE', async () => {
@@ -686,7 +682,7 @@ describe('handleScheduledSSE', () => {
         'error'
       )
     );
-    expect(mockStreamer.close).not.toHaveBeenCalled(); // Scheduled SSE should not close on error
+    expect(mockStreamer.close).not.toHaveBeenCalled();
   });
 });
 

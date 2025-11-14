@@ -214,7 +214,7 @@ export async function createMapService(body: MapBody, userId: string) {
   }
 }
 
-export async function getMapByIdService(mapId: string, userId: string) {
+export async function getMapByIdService(mapId: string) {
   if (!mapId) {
     throw new Error('MapId is required');
   }
@@ -261,10 +261,6 @@ export async function getMapByIdService(mapId: string, userId: string) {
     nest: true,
     subQuery: false,
   });
-
-  if (map.scope_type === MapScope.PRIVATE && map.owner_id !== userId) {
-    throw new Error('Forbidden access to private map');
-  }
 
   return toMapResponse(map, { dlRows, plotRows });
 }
@@ -591,7 +587,7 @@ export async function updateMapService(
     const updateData = await buildUpdateData(mapData, body);
     await map.update(updateData, { transaction });
 
-    const MapWithRelations = await getMapByIdService(mapId, userId);
+    const mapWithRelations = await getMapByIdService(mapId);
     const relationConfigs: RelationConfig[] = [
       { relationName: 'DataLayers', relationType: RelationType.CHILD },
       { relationName: 'Plots', relationType: RelationType.CHILD },
@@ -601,7 +597,7 @@ export async function updateMapService(
       body,
       mapId,
       userId,
-      MapWithRelations,
+      mapWithRelations,
       relationConfigs
     );
 
@@ -614,7 +610,7 @@ export async function updateMapService(
 
     await transaction.commit();
 
-    return await getMapByIdService(mapId, userId);
+    return await getMapByIdService(mapId);
   } catch (err) {
     await transaction.rollback();
     throw err;

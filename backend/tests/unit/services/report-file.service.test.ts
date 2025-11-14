@@ -10,6 +10,7 @@ import { generateReportFileService } from '../../../src/services/report-file.ser
 import { getReportWithMapByIdService } from '../../../src/services/report.service';
 import { exportMapAsImage } from '../../../src/services/mapExport.service';
 import { ReportWithMapResponse } from '../../../src/types/report.types';
+import { PDF_CONFIG_DEFAULT } from '../../../src/utils/PdfBuilder';
 import { MapScope } from '../../../src/types/map.types';
 
 vi.mock('../../../src/services/report.service');
@@ -54,6 +55,14 @@ describe('Report File Service', () => {
       text: vi.fn(),
       addImage: vi.fn(),
       output: vi.fn().mockReturnValue('pdf-array-buffer'),
+      internal: {
+        pageSize: {
+          getWidth: vi.fn().mockReturnValue(595.28),
+          getHeight: vi.fn().mockReturnValue(841.89),
+        },
+      },
+      setFontSize: vi.fn(),
+      addPage: vi.fn(),
     };
 
     vi.mocked(jsPDF).mockImplementation(() => mockJsPdfInstance);
@@ -62,48 +71,36 @@ describe('Report File Service', () => {
   });
 
   it('should generate a report file successfully', async () => {
-    const result = await generateReportFileService(mapId, reportId, userId);
+    const result = await generateReportFileService(mockReport.map, reportId);
 
     expect(getReportWithMapByIdService).toHaveBeenCalledWith(mapId, reportId);
     expect(exportMapAsImage).toHaveBeenCalledWith(
-      mapId,
-      userId,
+      mockReport.map,
       {
         format: 'png',
         width: 800,
         height: 600,
         legend: true,
       },
-      ['layer-1']
+      mockReport.layers
     );
     expect(jsPDF).toHaveBeenCalled();
-    expect(mockJsPdfInstance.text).toHaveBeenCalledWith(
-      `Report: ${mockReport.name}`,
-      10,
-      10
+    expect(mockJsPdfInstance.setFontSize).toHaveBeenCalledWith(
+      PDF_CONFIG_DEFAULT.title.fontSize
     );
     expect(mockJsPdfInstance.text).toHaveBeenCalledWith(
-      `Description: ${mockReport.description}`,
-      10,
-      20
-    );
-    expect(mockJsPdfInstance.text).toHaveBeenCalledWith(
-      `Map: ${mockReport.map.name}`,
-      10,
-      30
-    );
-    expect(mockJsPdfInstance.text).toHaveBeenCalledWith(
-      `Frecuency: ${mockReport.frecuency}`,
-      10,
-      40
+      mockReport.name,
+      expect.any(Number),
+      expect.any(Number),
+      { align: 'center' }
     );
     expect(mockJsPdfInstance.addImage).toHaveBeenCalledWith(
-      mockMapImage.toString('base64'),
+      mockMapImage,
       'PNG',
-      10,
-      50,
-      180,
-      100
+      expect.any(Number),
+      expect.any(Number),
+      expect.any(Number),
+      expect.any(Number)
     );
     expect(mockJsPdfInstance.output).toHaveBeenCalledWith('arraybuffer');
     expect(result).toBeInstanceOf(Buffer);
@@ -115,7 +112,7 @@ describe('Report File Service', () => {
     vi.mocked(getReportWithMapByIdService).mockResolvedValue(null);
 
     await expect(
-      generateReportFileService(mapId, reportId, userId)
+      generateReportFileService(mockReport.map, reportId)
     ).rejects.toThrow('Report not found');
   });
 
@@ -124,7 +121,7 @@ describe('Report File Service', () => {
     vi.mocked(exportMapAsImage).mockRejectedValue(error);
 
     await expect(
-      generateReportFileService(mapId, reportId, userId)
+      generateReportFileService(mockReport.map, reportId)
     ).rejects.toThrow('Failed to export map');
   });
 });

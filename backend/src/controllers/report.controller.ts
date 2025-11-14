@@ -26,6 +26,7 @@ import { ReportResponseData, ReportBody } from '../types/report.types.js';
 import { toReportResponse } from '../utils/report.mapper.js';
 import { FilterRoute } from '../types/filter.type.js';
 import { authProvider } from '../providers/provider-resolver.js';
+import { getFileReportName } from '../utils/report.utils.js';
 
 function handleServiceError(
   error: unknown,
@@ -95,7 +96,7 @@ async function validateReportAccessWithAuth(
   req: FastifyRequest<{ Params: { mapId: string; reportId: string } }>,
   res: FastifyReply,
   operation: string
-): Promise<{ success: boolean; userInfo?: any; report?: any }> {
+): Promise<{ success: boolean; userInfo?: any; report?: any; map?: any }> {
   try {
     const { mapId, reportId } = req.params;
 
@@ -125,7 +126,7 @@ async function validateReportAccessWithAuth(
       return { success: false };
     }
 
-    return { success: true, userInfo, report };
+    return { success: true, userInfo, report, map };
   } catch (error) {
     handleServiceError(error, res, operation);
     return { success: false };
@@ -363,63 +364,26 @@ export const getReportFile = async (
   res: FastifyReply
 ): Promise<void> => {
   try {
-    const { mapId, reportId } = req.params;
-
-    if (!mapId) {
-      res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
-        error: 'Error generating report file',
-        details: 'Map ID is required',
-      });
-      return;
-    }
-
-    if (!reportId) {
-      res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
-        error: 'Error generating report file',
-        details: 'Report ID is required',
-      });
-      return;
-    }
-
-    const { userInfo, roles } = await authProvider.getUserInfo(
-      req.cookies.access_token
+    const validation = await validateReportAccessWithAuth(
+      req,
+      res,
+      'generating report file'
     );
+    if (!validation.success) return;
 
-    const { report, map } = await getReportDataById(mapId, reportId);
+    const { map } = validation;
+    const { reportId } = req.params;
 
-    if (!validateMapAccess(map, userInfo.sub, roles)) {
-      res.status(HTTP_CONSTANTS.HTTP_STATUS_FORBIDDEN).send({
-        error: 'Error generating report file',
-        details: 'Forbidden access to map report',
-      });
-      return;
-    }
-
-    if (!validateReportAccess(report, userInfo.sub, roles)) {
-      res.status(HTTP_CONSTANTS.HTTP_STATUS_FORBIDDEN).send({
-        error: 'Error generating report file',
-        details: 'Forbidden access to report',
-      });
-      return;
-    }
-
-    const pdfBuffer = await generateReportFileService(
-      mapId,
-      reportId,
-      userInfo.sub
-    );
+    const pdfBuffer = await generateReportFileService(map, reportId);
 
     res.header('Content-Type', 'application/pdf');
-    res.header('Content-Disposition', 'attachment; filename="report.pdf"');
+    res.header(
+      'Content-Disposition',
+      `attachment; filename="${getFileReportName(Date.now())}"`
+    );
     res.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send(pdfBuffer);
   } catch (error) {
-    const errorMessage =
-      error instanceof Error ? error.message : 'Unknown error';
-
-    res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
-      error: 'Error generating report file',
-      details: errorMessage,
-    });
+    handleServiceError(error, res, 'generating report file');
   }
 };
 

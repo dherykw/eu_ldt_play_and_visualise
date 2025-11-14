@@ -1,0 +1,160 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Fernando Navarro Páez
+ */
+import { CustomError, IApiService } from '../../../../src/services/api';
+import { SseCallbacks, SseResourceManager } from '../../../../src/services/api/sseResourceManager';
+
+describe('SseResourceManager', () => {
+  let mockApiService: jest.Mocked<IApiService>;
+  let manager: SseResourceManager;
+  let mockEventSource: { close: jest.Mock };
+
+  beforeEach(() => {
+    mockEventSource = { close: jest.fn() };
+    mockApiService = {
+      request: jest.fn(),
+      getAll: jest.fn(),
+      create: jest.fn(),
+      update: jest.fn(),
+      delete: jest.fn(),
+      subscribeToSse: jest.fn(),
+    };
+    (mockApiService.subscribeToSse as jest.Mock).mockReturnValue(mockEventSource);
+    manager = new SseResourceManager(mockApiService);
+    jest.useFakeTimers();
+  });
+
+  afterEach(() => {
+    jest.clearAllTimers();
+    jest.useRealTimers();
+    jest.clearAllMocks();
+  });
+
+  it('should start fetching and create connections for each resource', () => {
+    const callbacks: SseCallbacks = {
+      onData: jest.fn(),
+      onError: jest.fn(),
+      onComplete: jest.fn(),
+    };
+    manager.startFetching(['layer1', 'layer2'], callbacks);
+    expect(mockApiService.subscribeToSse).toHaveBeenCalledTimes(2);
+    expect(mockApiService.subscribeToSse).toHaveBeenCalledWith(
+      'dataLayers/layer1/updateLayer?type=geo',
+      expect.any(Function),
+      expect.any(Function),
+    );
+    expect(mockApiService.subscribeToSse).toHaveBeenCalledWith(
+      'dataLayers/layer2/updateLayer?type=geo',
+      expect.any(Function),
+      expect.any(Function),
+    );
+  });
+
+  it('should close a specific resource connection', () => {
+    const callbacks: SseCallbacks = {
+      onData: jest.fn(),
+      onError: jest.fn(),
+      onComplete: jest.fn(),
+    };
+    manager.startFetching(['layer1'], callbacks);
+    manager.close('layer1');
+    expect(mockEventSource.close).toHaveBeenCalled();
+  });
+
+  it('should abort all connections', () => {
+    const callbacks: SseCallbacks = {
+      onData: jest.fn(),
+      onError: jest.fn(),
+      onComplete: jest.fn(),
+    };
+    manager.startFetching(['layer1', 'layer2'], callbacks);
+    manager.abort();
+    expect(mockEventSource.close).toHaveBeenCalledTimes(2);
+  });
+
+  it('should call onData when receiving data', () => {
+    const onData = jest.fn();
+    const onError = jest.fn();
+    const onComplete = jest.fn();
+    manager.startFetching(['layer1'], { onData, onError, onComplete });
+    const [[, handleMessage]] = (mockApiService.subscribeToSse as jest.Mock).mock.calls;
+    handleMessage({ data: JSON.stringify({ data: { foo: 'bar' } }) });
+    expect(onData).toHaveBeenCalledWith({ id: 'layer1', data: { foo: 'bar' } });
+  });
+
+  it('should call onError and onComplete on parse error', () => {
+    const onData = jest.fn();
+    const onError = jest.fn();
+    const onComplete = jest.fn();
+    manager.startFetching(['layer1'], { onData, onError, onComplete });
+    const [[, handleMessage]] = (mockApiService.subscribeToSse as jest.Mock).mock.calls;
+    handleMessage({ data: 'not-json' });
+    expect(onError).toHaveBeenCalledWith({
+      id: 'layer1',
+      type: 'layer',
+      error: expect.any(CustomError),
+    });
+    expect(onComplete).toHaveBeenCalledWith('layer1');
+  });
+
+  it('should call onError for API response errors', () => {
+    const onData = jest.fn();
+    const onError = jest.fn();
+    const onComplete = jest.fn();
+    manager.startFetching(['layer1'], { onData, onError, onComplete });
+    const [[, handleMessage]] = (mockApiService.subscribeToSse as jest.Mock).mock.calls;
+    handleMessage({ data: JSON.stringify({ errors: ['fail1', 'fail2'] }) });
+    expect(onError).toHaveBeenCalledTimes(2);
+    expect(onError).toHaveBeenCalledWith({
+      id: 'layer1',
+      type: 'layer',
+      error: expect.any(CustomError),
+    });
+    expect(onComplete).not.toHaveBeenCalled(); // close is called, but not complete until done
+  });
+
+  it('should call onComplete when message is done', () => {
+    const onData = jest.fn();
+    const onError = jest.fn();
+    const onComplete = jest.fn();
+    manager.startFetching(['layer1'], { onData, onError, onComplete });
+    const [[, handleMessage]] = (mockApiService.subscribeToSse as jest.Mock).mock.calls;
+    handleMessage({ data: JSON.stringify({ message: 'done' }) });
+    expect(onComplete).toHaveBeenCalledWith('layer1');
+  });
+
+  it('should retry on error and eventually call onError after max retries', () => {
+    const onData = jest.fn();
+    const onError = jest.fn();
+    const onComplete = jest.fn();
+    manager.startFetching(['layer1'], { onData, onError, onComplete });
+    const [[, , handleError]] = (mockApiService.subscribeToSse as jest.Mock).mock.calls;
+    for (let i = 0; i < 6; i += 1) {
+      handleError();
+      jest.advanceTimersByTime(30000);
+    }
+    expect(onError).toHaveBeenCalledWith({
+      id: 'layer1',
+      type: 'layer',
+      error: expect.any(CustomError),
+    });
+    expect(onComplete).toHaveBeenCalledWith('layer1');
+  });
+
+  it('should call onError and onComplete on heartbeat timeout', () => {
+    const onData = jest.fn();
+    const onError = jest.fn();
+    const onComplete = jest.fn();
+    manager.startFetching(['layer1'], { onData, onError, onComplete });
+    jest.advanceTimersByTime(40000);
+    expect(onError).toHaveBeenCalledWith({
+      id: 'layer1',
+      type: 'layer',
+      error: expect.any(CustomError),
+    });
+    expect(onComplete).toHaveBeenCalledWith('layer1');
+  });
+});

@@ -134,7 +134,6 @@ describe('mapExport.service', () => {
 
       const result = await exportMapAsImage(mockMapData, exportData);
 
-      // Ya no se espera llamada a getMapByIdService
       expect(dataLayerDataService.fetchDataLayerData).toHaveBeenCalledTimes(
         1 + mockMapData.layers.length
       );
@@ -248,8 +247,6 @@ describe('mapExport.service', () => {
       const onlyLayers = ['layer-1-key'];
 
       await exportMapAsImage(mockMapData, exportData, onlyLayers);
-
-      // Ya no se espera llamada a getMapByIdService
 
       expect(dataLayerDataService.fetchDataLayerData).toHaveBeenCalledWith(
         'style-1',

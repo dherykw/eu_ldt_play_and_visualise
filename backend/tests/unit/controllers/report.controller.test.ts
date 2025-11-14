@@ -37,6 +37,7 @@ import { FilterRoute } from '../../../src/types/filter.type.js';
 import { ReportBody } from '../../../src/types/report.types.js';
 import { Roles } from '../../../src/types/roles.enum.js';
 import { VALID_TOKEN_MOCK, INVALID_ACCESS_TOKEN } from '../../constants.js';
+import { toReportResponse } from '../../../src/utils/report.mapper.js';
 
 vi.mock('../../../src/services/report.service.js', () => ({
   createReportService: vi.fn(),
@@ -53,6 +54,7 @@ vi.mock('../../../src/services/report.service.js', () => ({
 }));
 vi.mock('../../../src/services/report-file.service.js');
 vi.mock('../../../src/providers/provider-resolver.js');
+vi.mock('../../../src/utils/report.mapper.js');
 
 const VALID_TOKEN = VALID_TOKEN_MOCK;
 const INVALID_TOKEN = INVALID_ACCESS_TOKEN;
@@ -635,6 +637,7 @@ describe('Report Controller', () => {
       });
       vi.mocked(validateMapAccess).mockReturnValue(true);
       vi.mocked(validateReportAccess).mockReturnValue(true);
+      vi.mocked(toReportResponse).mockReturnValue(expectedReport as any);
 
       await getReportById(getReportByIdRequest, mockReply as FastifyReply);
 
@@ -817,6 +820,115 @@ describe('Report Controller', () => {
         details: 'Service error',
       });
     });
+
+    it('should handle authentication failure in helper function', async () => {
+      const mapId = 'map-123';
+      const reportId = 'report-123';
+
+      const getReportByIdRequest = createMockRequest<{
+        Params: { mapId: string; reportId: string };
+      }>({
+        params: { mapId, reportId },
+        cookies: { access_token: INVALID_TOKEN },
+      });
+
+      const error = new Error('Failed to fetch user info');
+      vi.mocked(authProvider.getUserInfo).mockRejectedValue(error);
+
+      await getReportById(getReportByIdRequest, mockReply as FastifyReply);
+
+      expect(mockReply.status).toHaveBeenCalledWith(
+        HTTP_CONSTANTS.HTTP_STATUS_UNAUTHORIZED
+      );
+      expect(mockReply.send).toHaveBeenCalledWith({
+        error: 'Error fetching report',
+        details: 'Authentication failed - please login again',
+      });
+    });
+
+    it('should handle service errors in helper function', async () => {
+      const mapId = 'map-123';
+      const reportId = 'report-123';
+      const userId = 'user-123';
+      const roles = [Roles.USER];
+
+      const getReportByIdRequest = createMockRequest<{
+        Params: { mapId: string; reportId: string };
+      }>({
+        params: { mapId, reportId },
+        cookies: { access_token: VALID_TOKEN_MOCK },
+      });
+
+      vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+        userInfo: { sub: userId },
+        roles,
+      } as any);
+      const error = new Error('Database connection error');
+      vi.mocked(getReportDataById).mockRejectedValue(error);
+
+      await getReportById(getReportByIdRequest, mockReply as FastifyReply);
+
+      expect(mockReply.status).toHaveBeenCalledWith(
+        HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
+      );
+      expect(mockReply.send).toHaveBeenCalledWith({
+        error: 'Error fetching report',
+        details: 'Database connection error',
+      });
+    });
+
+    it('should handle errors after successful validation in getReportById', async () => {
+      const mapId = 'map-123';
+      const reportId = 'report-123';
+      const userId = 'user-123';
+      const roles = [Roles.ADMIN];
+
+      const getReportByIdRequest = createMockRequest<{
+        Params: { mapId: string; reportId: string };
+      }>({
+        params: { mapId, reportId },
+        cookies: { access_token: VALID_TOKEN_MOCK },
+      });
+
+      const mockReport = {
+        dataValues: {
+          id: reportId,
+          name: 'Test Report',
+          description: 'Test Description',
+          scope: MapScope.PUBLIC,
+          layers: [],
+          plots: [],
+          frecuency: 'weekly',
+        },
+      };
+      const mockMap = { scope_type: 'PUBLIC', owner_id: 'other-user' };
+
+      vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+        userInfo: { sub: userId },
+        roles,
+      } as any);
+      vi.mocked(getReportDataById).mockResolvedValue({
+        report: mockReport,
+        map: mockMap,
+      });
+      vi.mocked(validateMapAccess).mockReturnValue(true);
+      vi.mocked(validateReportAccess).mockReturnValue(true);
+
+      const toReportResponseError = new Error('Mapping error');
+      vi.mocked(toReportResponse).mockImplementation(() => {
+        throw toReportResponseError;
+      });
+
+      await getReportById(getReportByIdRequest, mockReply as FastifyReply);
+
+      expect(mockReply.status).toHaveBeenCalledWith(
+        HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
+      );
+      expect(mockReply.send).toHaveBeenCalledWith({
+        error: 'Error fetching report',
+        details: 'Mapping error',
+      });
+    });
   });
 
   describe('listReports', () => {
@@ -980,6 +1092,7 @@ describe('Report Controller', () => {
       vi.mocked(updateReportService).mockResolvedValue(
         mockCreatedReport as any
       );
+      vi.mocked(toReportResponse).mockReturnValue(mockCreatedReport as any);
 
       await updateReport(updateReportRequest, mockReply as FastifyReply);
 
@@ -1159,6 +1272,17 @@ describe('Report Controller', () => {
         cookies: { access_token: VALID_TOKEN },
       });
 
+      vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+        userInfo: { sub: 'user-123' },
+        roles: [Roles.ADMIN],
+      } as any);
+      vi.mocked(getReportDataById).mockResolvedValue({
+        report: { dataValues: { id: reportId } },
+        map: { scope_type: 'PUBLIC' },
+      });
+      vi.mocked(validateMapAccess).mockReturnValue(true);
+      vi.mocked(validateReportAccess).mockReturnValue(true);
+
       await updateReport(updateReportRequest, mockReply as FastifyReply);
 
       expect(mockReply.status).toHaveBeenCalledWith(
@@ -1243,6 +1367,39 @@ describe('Report Controller', () => {
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Error updating report',
         details: 'Update service error',
+      });
+    });
+
+    it('should handle service errors in helper function for update', async () => {
+      const mapId = 'map-123';
+      const reportId = 'report-123';
+      const userId = 'user-123';
+      const roles = [Roles.ADMIN];
+
+      const updateReportRequest = createMockRequest<{
+        Params: { mapId: string; reportId: string };
+        Body: ReportBody;
+      }>({
+        params: { mapId, reportId },
+        body: mockReportData,
+        cookies: { access_token: VALID_TOKEN },
+      });
+
+      vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+        userInfo: { sub: userId },
+        roles,
+      } as any);
+      const error = new Error('Database error in helper');
+      vi.mocked(getReportDataById).mockRejectedValue(error);
+
+      await updateReport(updateReportRequest, mockReply as FastifyReply);
+
+      expect(mockReply.status).toHaveBeenCalledWith(
+        HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
+      );
+      expect(mockReply.send).toHaveBeenCalledWith({
+        error: 'Error updating report',
+        details: 'Database error in helper',
       });
     });
   });
@@ -1493,6 +1650,7 @@ describe('Report Controller', () => {
         details: 'File generation error',
       });
     });
+
     it('should handle non-Error exceptions for file generation', async () => {
       const mapId = 'map-123';
       const reportId = 'report-123';
@@ -1538,6 +1696,31 @@ describe('Report Controller', () => {
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Error generating report file',
         details: 'Unknown error',
+      });
+    });
+
+    it('should handle authentication failure for report file', async () => {
+      const mapId = 'map-123';
+      const reportId = 'report-123';
+
+      const getReportFileRequest = createMockRequest<{
+        Params: { mapId: string; reportId: string };
+      }>({
+        params: { mapId, reportId },
+        cookies: { access_token: INVALID_TOKEN },
+      });
+
+      const error = new Error('Failed to fetch user info');
+      vi.mocked(authProvider.getUserInfo).mockRejectedValue(error);
+
+      await getReportFile(getReportFileRequest, mockReply as FastifyReply);
+
+      expect(mockReply.status).toHaveBeenCalledWith(
+        HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
+      );
+      expect(mockReply.send).toHaveBeenCalledWith({
+        error: 'Error generating report file',
+        details: 'Failed to fetch user info',
       });
     });
   });
@@ -1843,6 +2026,37 @@ describe('Report Controller', () => {
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Error deleting report',
         details: 'Delete service error',
+      });
+    });
+
+    it('should handle service errors in helper function for delete', async () => {
+      const mapId = 'map-123';
+      const reportId = 'report-123';
+      const userId = 'user-123';
+      const roles = [Roles.ADMIN];
+
+      const deleteReportRequest = createMockRequest<{
+        Params: { mapId: string; reportId: string };
+      }>({
+        params: { mapId, reportId },
+        cookies: { access_token: VALID_TOKEN_MOCK },
+      });
+
+      vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+        userInfo: { sub: userId },
+        roles,
+      } as any);
+      const error = new Error('Database error in helper');
+      vi.mocked(getReportDataById).mockRejectedValue(error);
+
+      await deleteReport(deleteReportRequest, mockReply as FastifyReply);
+
+      expect(mockReply.status).toHaveBeenCalledWith(
+        HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
+      );
+      expect(mockReply.send).toHaveBeenCalledWith({
+        error: 'Error deleting report',
+        details: 'Database error in helper',
       });
     });
   });

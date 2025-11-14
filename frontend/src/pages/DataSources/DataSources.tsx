@@ -189,7 +189,7 @@ const DataSources = function DataSourcesComponent(): ReactElement {
     if (newNotif.length > 0) {
       setActiveSnackbars((prevSnackbars) => [
         ...prevSnackbars,
-        ...newNotif.map((snack) => ({ ...snack, id: crypto.randomUUID() })),
+        ...newNotif.map((snack) => ({ ...snack, id: String(Date.now()) })),
       ]);
     }
 

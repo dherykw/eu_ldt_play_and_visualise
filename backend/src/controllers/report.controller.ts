@@ -17,6 +17,7 @@ import {
   updateReportService,
 } from '@services/report.service.js';
 import { generateReportFileService } from '@services/report-file.service.js';
+import { getMapByIdService } from '@services/map.service.js';
 import { sanitizeResponse } from '../utils/sanitizeResponse.js';
 import {
   CreateReportSuccessResponse,
@@ -25,6 +26,7 @@ import {
 import { toReportResponse } from '../utils/report.mapper.js';
 import { FilterRoute } from '../types/filter.type.js';
 import { authProvider } from '../providers/provider-resolver.js';
+import { getFileReportName } from '../utils/report.utils.js';
 
 function validateMapId(mapId: string): string | null {
   if (!mapId) return 'Map ID is required';
@@ -347,14 +349,22 @@ export const getReportFile = async (
       req.cookies.access_token
     );
 
-    const pdfBuffer = await generateReportFileService(
-      mapId,
-      reportId,
-      userInfo.sub
-    );
+    const mapData = await getMapByIdService(mapId);
+
+    if (!mapData || mapData.owner !== userInfo.sub) {
+      return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+        error: 'Error fetching map',
+        details: 'Forbidden access to private map',
+      });
+    }
+
+    const pdfBuffer = await generateReportFileService(mapData, reportId);
 
     res.header('Content-Type', 'application/pdf');
-    res.header('Content-Disposition', 'attachment; filename="report.pdf"');
+    res.header(
+      'Content-Disposition',
+      `attachment; filename="${getFileReportName(Date.now())}"`
+    );
     return res.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send(pdfBuffer);
   } catch (error) {
     const errorMessage =

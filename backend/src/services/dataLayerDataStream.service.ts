@@ -68,13 +68,10 @@ export class StreamerWrapper implements Streamer {
   }
 }
 
-export function sseFormat(data: any, event?: string, id?: string): string {
+export function sseFormat(data: unknown, id?: string): string {
   let formattedData = '';
   if (id) {
     formattedData += `id: ${id}\n`;
-  }
-  if (event) {
-    formattedData += `event: ${event}\n`;
   }
   formattedData += `data: ${JSON.stringify(data)}\n\n`;
   return formattedData;
@@ -265,14 +262,14 @@ export async function streamDataLayerData(
     await getDataFromDBImpl(dataLayerId);
 
   if (dbError) {
-    wrappedStreamer.write(sseFormat({ errors: [dbError.message] }, 'error'));
+    wrappedStreamer.write(sseFormat({ errors: [dbError.message] }, 'data'));
     wrappedStreamer.close();
     return;
   }
 
   if (!dataLayerWithConfigs?.datasource) {
     const errorMessage = `DataLayer with ID ${dataLayerId} has no associated DataSource.`;
-    wrappedStreamer.write(sseFormat({ errors: [errorMessage] }, 'error'));
+    wrappedStreamer.write(sseFormat({ errors: [errorMessage] }, 'data'));
     wrappedStreamer.close();
     return;
   }
@@ -300,7 +297,7 @@ export async function streamDataLayerData(
       wrappedStreamer.write(
         sseFormat(
           { errors: [`Unsupported DataLayer type for SSE: ${dataLayerType}`] },
-          'error'
+          'data'
         )
       );
       wrappedStreamer.close();

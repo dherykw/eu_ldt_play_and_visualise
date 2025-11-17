@@ -10,6 +10,8 @@ const mockAddImage = vi.fn();
 const mockSetFontSize = vi.fn();
 const mockText = vi.fn();
 const mockOutput = vi.fn().mockReturnValue(new ArrayBuffer(8));
+const mockSetPage = vi.fn();
+const mockSetTextColor = vi.fn();
 
 vi.mock('jspdf', () => {
   return {
@@ -25,7 +27,10 @@ vi.mock('jspdf', () => {
             getWidth: () => 595,
             getHeight: () => 842,
           },
+          getNumberOfPages: () => 1,
         },
+        setPage: mockSetPage,
+        setTextColor: mockSetTextColor,
       };
     }),
   };
@@ -34,10 +39,12 @@ vi.mock('jspdf', () => {
 describe('PdfBuilder', () => {
   let builder: PdfBuilder;
   const config = PDF_CONFIG_DEFAULT;
+  const headerText = 'Header';
+  const reportDate = new Date('2025-01-01T12:00:00Z');
 
   beforeEach(() => {
     vi.clearAllMocks();
-    builder = new PdfBuilder(config);
+    builder = new PdfBuilder(config, headerText, reportDate);
   });
 
   it('should be instantiated correctly', async () => {

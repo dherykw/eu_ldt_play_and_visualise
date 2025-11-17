@@ -14,7 +14,11 @@ import {
   ReportImageInput,
 } from '../utils/PdfBuilder.js';
 
-async function generatePdf(report: ReportWithMapResponse, mapImage: Buffer) {
+async function generatePdf(
+  report: ReportWithMapResponse,
+  mapImage: Buffer,
+  reportDate: Date
+) {
   const mainImage: ReportImageInput = {
     buffer: mapImage,
     dimensions: { width: 800, height: 600 },
@@ -22,7 +26,7 @@ async function generatePdf(report: ReportWithMapResponse, mapImage: Buffer) {
   };
   const secondaryImages: ReportImageInput[] = [];
   const title = report.name;
-  const builder = new PdfBuilder(PDF_CONFIG_DEFAULT);
+  const builder = new PdfBuilder(PDF_CONFIG_DEFAULT, title, reportDate);
 
   const pdfBuffer: Buffer = await builder
     .addTitle(title)
@@ -35,7 +39,8 @@ async function generatePdf(report: ReportWithMapResponse, mapImage: Buffer) {
 
 export async function generateReportFileService(
   mapData: MapResponse | null,
-  reportId: string
+  reportId: string,
+  reportDate: Date
 ): Promise<Buffer> {
   if (!mapData) {
     throw new Error('Map not found');
@@ -56,7 +61,7 @@ export async function generateReportFileService(
 
   const mapImage = await exportMapAsImage(mapData, exportData, report.layers);
 
-  const pdfBuffer = await generatePdf(report, mapImage);
+  const pdfBuffer = await generatePdf(report, mapImage, reportDate);
 
   return pdfBuffer;
 }

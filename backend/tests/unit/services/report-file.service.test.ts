@@ -60,9 +60,12 @@ describe('Report File Service', () => {
           getWidth: vi.fn().mockReturnValue(595.28),
           getHeight: vi.fn().mockReturnValue(841.89),
         },
+        getNumberOfPages: vi.fn().mockReturnValue(1),
       },
       setFontSize: vi.fn(),
       addPage: vi.fn(),
+      setPage: vi.fn(),
+      setTextColor: vi.fn(),
     };
 
     vi.mocked(jsPDF).mockImplementation(() => mockJsPdfInstance);
@@ -71,7 +74,11 @@ describe('Report File Service', () => {
   });
 
   it('should generate a report file successfully', async () => {
-    const result = await generateReportFileService(mockReport.map, reportId);
+    const result = await generateReportFileService(
+      mockReport.map,
+      reportId,
+      new Date()
+    );
 
     expect(getReportWithMapByIdService).toHaveBeenCalledWith(mapId, reportId);
     expect(exportMapAsImage).toHaveBeenCalledWith(
@@ -112,7 +119,7 @@ describe('Report File Service', () => {
     vi.mocked(getReportWithMapByIdService).mockResolvedValue(null);
 
     await expect(
-      generateReportFileService(mockReport.map, reportId)
+      generateReportFileService(mockReport.map, reportId, new Date())
     ).rejects.toThrow('Report not found');
   });
 
@@ -121,7 +128,7 @@ describe('Report File Service', () => {
     vi.mocked(exportMapAsImage).mockRejectedValue(error);
 
     await expect(
-      generateReportFileService(mockReport.map, reportId)
+      generateReportFileService(mockReport.map, reportId, new Date())
     ).rejects.toThrow('Failed to export map');
   });
 });

@@ -358,7 +358,11 @@ export const getReportFile = async (
       });
     }
 
-    const pdfBuffer = await generateReportFileService(mapData, reportId);
+    const pdfBuffer = await generateReportFileService(
+      mapData,
+      reportId,
+      new Date()
+    );
 
     res.header('Content-Type', 'application/pdf');
     res.header(

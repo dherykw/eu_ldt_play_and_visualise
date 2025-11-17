@@ -1259,7 +1259,8 @@ describe('Report Controller', () => {
       expect(getMapByIdService).toHaveBeenCalledWith(mapId);
       expect(generateReportFileService).toHaveBeenCalledWith(
         mockMapData,
-        reportId
+        reportId,
+        expect.any(Date)
       );
       expect(mockReply.header).toHaveBeenCalledWith(
         'Content-Type',

@@ -193,9 +193,10 @@ To access the application from another device on the same local network, follow 
       FRONTEND_URL=http://192.168.1.11:5173
       DB_HOST=192.168.1.11
       ENABLE_INSECURE_COOKIE=true
+      # COOKIE_DOMAIN=COMMENTED OUT OR REMOVED
       ```
 
-      **Important**: For network login, the 'Valid redirect URIs' in your Identity Manager client must be configured with an entry matching the host IP, such as http://192.168.1.11* or a wildcard pattern like http://192.168.*. Without this setting, the login will fail, and an error message such as "Invalid redirect URI" may be displayed.
+      **Important**: Make sure the COOKIE_DOMAIN variable is commented out or removed
 
 4.  **Run the application in developer mode**
     With all configurations in place on your host machine, start the application.
@@ -208,7 +209,11 @@ To access the application from another device on the same local network, follow 
     Before trying another device, confirm the configuration works locally using the IP address.
 
     -   On the **host machine**, open a browser and navigate to `http://192.168.1.11:5173` (using your actual IP address, not `localhost`).
-    -   The application should load and be fully functional. If it doesn't, review the previous configuration steps.
+    - The application should load and be fully functional.
+    -   **Troubleshooting:**
+      - If the login fails with something like an "Invalid redirect URI" error, an admin must configure the 'Valid redirect URIs' in your Identity Manager client adding an entry matching the host IP, such as http://192.168.1.11* or a wildcard pattern like http://192.168.*. Without this setting, the authentication process will fail.
+      - If you experience other login issues, first try using your browser's incognito/private mode.
+      - If doesn't work, review the previous configuration steps.
 
 6.  **Access from other devices**
     -   On any device connected to the same local network, open a browser and navigate to `http://192.168.1.11:5173`.

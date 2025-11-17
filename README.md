@@ -211,9 +211,9 @@ To access the application from another device on the same local network, follow 
     -   On the **host machine**, open a browser and navigate to `http://192.168.1.11:5173` (using your actual IP address, not `localhost`).
     - The application should load and be fully functional.
     -   **Troubleshooting:**
-      - If the login fails with something like an "Invalid redirect URI" error, an admin must configure the 'Valid redirect URIs' in your Identity Manager client adding an entry matching the host IP, such as http://192.168.1.11* or a wildcard pattern like http://192.168.*. Without this setting, the authentication process will fail.
-      - If you experience other login issues, first try using your browser's incognito/private mode.
-      - If doesn't work, review the previous configuration steps.
+        - If the login fails with something like an "Invalid redirect URI" error, an admin must configure the 'Valid redirect URIs' in your Identity Manager client adding an entry matching the host IP, such as http://192.168.1.11* or a wildcard pattern like http://192.168.*. Without this setting, the authentication process will fail.
+        - If you experience other login issues, first try using your browser's incognito/private mode.
+        - If doesn't work, review the previous configuration steps.
 
 6.  **Access from other devices**
     -   On any device connected to the same local network, open a browser and navigate to `http://192.168.1.11:5173`.

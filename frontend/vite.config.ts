@@ -12,13 +12,12 @@ import browserslistToEsbuild from 'browserslist-to-esbuild';
 import fs from 'fs';
 import path from 'path';
 import type { IncomingMessage, ServerResponse } from 'http';
-import type { NextFunction } from 'connect';
 
 function localConfig404() {
   return {
     name: 'return-404-for-missing-local-config',
     configureServer(server: ViteDevServer) {
-      server.middlewares.use((req: IncomingMessage, res: ServerResponse, next: NextFunction) => {
+      server.middlewares.use((req: IncomingMessage, res: ServerResponse, next: () => void) => {
         if (req.url === '/setup.local.json') {
           const filePath = path.resolve(process.cwd(), 'public/setup.local.json');
           if (!fs.existsSync(filePath)) {

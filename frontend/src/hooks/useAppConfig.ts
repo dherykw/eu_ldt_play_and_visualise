@@ -78,9 +78,7 @@ export function useAppConfig() {
         }
       }
 
-      if (!response) {
-        response = await fetch(CFG_PATH);
-      }
+      response ??= await fetch(CFG_PATH);
 
       if (!response.ok) {
         throw new CustomError(

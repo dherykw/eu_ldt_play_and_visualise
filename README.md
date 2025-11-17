@@ -125,6 +125,98 @@ make build-all
 
 7. Open a browser and go to [http://localhost:8080](http://localhost:8080).
 
+## 🚀 Developer mode <a name = "devmode"></a>
+
+To work in developer mode, follow these steps:
+
+1. Change the environment variables in `backend/.env`:
+  ```env
+  FRONTEND_URL=http://localhost:5173
+  DB_HOST=localhost
+  DB_PORT=5433
+  ```
+
+2. Stop any running Docker deployment:
+  ```sh
+  docker compose down
+  ```
+
+3. Start only the PostgreSQL database:
+  ```sh
+  docker compose up -d postgres
+  ```
+
+4. In different terminals, run:
+  - In the `backend` folder:
+    ```sh
+    npm run dev
+    ```
+  - In the `frontend` folder:
+    ```sh
+    npm run dev
+    ```
+
+5. Open your browser and go to: [http://localhost:5173](http://localhost:5173)
+
+## 🌐 Setup for accessing from another device on Local Network <a name="network-access"></a>
+
+To access the application from another device on the same local network, follow these steps. All actions described below must be performed **on the host machine where the project is installed**.
+
+1.  **Obtain your local IP address**
+    This is the address all devices will use to connect.
+
+    -   **Windows:**
+        -   Open a terminal and run: `ipconfig`
+        -   Look for the `IPv4 Address` (e.g., `192.168.1.11`).
+    -   **Linux/macOS:**
+        -   Open a terminal and run: `hostname -I` or `ifconfig`.
+        -   Identify your local IP address (e.g., `192.168.1.11`).
+
+    > For the following steps, replace `192.168.1.11` with the actual IP address of your host machine.
+
+2.  **Configure the frontend for network communication**
+    This step tells the frontend where to find the API on the local network.
+
+    -   Create a file at `frontend/public/setup.local.json` with the following content:
+      ```json
+      {
+        "apiBaseUrl": "http://192.168.1.11:3000/api"
+      }
+      ```
+
+3.  **Adjust the backend environment variables**
+    This ensures the backend listens for requests from the correct network URLs.
+
+    -   Edit the `backend/.env` file and set the following variables:
+      ```env
+      OAUTH2_CALLBACK_URL=http://192.168.1.11:3000/api/auth/callback
+      FRONTEND_URL=http://192.168.1.11:5173
+      DB_HOST=192.168.1.11
+      ENABLE_INSECURE_COOKIE=true
+      ```
+
+      **Important**: For network login, the 'Valid redirect URIs' in your Identity Manager client must be configured with an entry matching the host IP, such as http://192.168.1.11* or a wildcard pattern like http://192.168.*. Without this setting, the login will fail, and an error message such as "Invalid redirect URI" may be displayed.
+
+4.  **Run the application in developer mode**
+    With all configurations in place on your host machine, start the application.
+
+    -   Stop any previous Docker deployment: `docker compose down`.
+    -   Start only the database: `docker compose up -d postgres`.
+    -   In separate terminals, run the backend (`npm run dev` in the `backend` folder) and the frontend (`npm run dev` in the `frontend` folder) as described in the [Developer mode](#devmode) section.
+
+5.  **Verify the setup on the host machine**
+    Before trying another device, confirm the configuration works locally using the IP address.
+
+    -   On the **host machine**, open a browser and navigate to `http://192.168.1.11:5173` (using your actual IP address, not `localhost`).
+    -   The application should load and be fully functional. If it doesn't, review the previous configuration steps.
+
+6.  **Access from other devices**
+    -   On any device connected to the same local network, open a browser and navigate to `http://192.168.1.11:5173`.
+    -   **Troubleshooting:**
+        -   If you experience login issues, try using your browser's incognito/private mode.
+        -   If you cannot connect, ensure the firewall on the host machine allows incoming connections to ports `5173` and `3000`.
+        -   Confirm that both the host machine and the client device are on the same network segment.
+
 ## 🔧 Running the tests <a name = "tests"></a>
 
 ### Coding style check

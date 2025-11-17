@@ -8,6 +8,7 @@ import { useEffect, useCallback, useReducer } from 'react';
 import { CustomError } from '../services/api';
 
 export const CFG_PATH = '/setup.json';
+const LOCAL_CFG_PATH = '/setup.local.json';
 const DEFAULT_API_BASE_URL = 'http://localhost:3000/api';
 
 export interface AppConfig {
@@ -69,7 +70,17 @@ export function useAppConfig() {
     dispatch({ type: 'FETCH_START' });
 
     try {
-      const response = await fetch(CFG_PATH);
+      let response;
+      if (process.env.NODE_ENV === 'development') {
+        const localResponse = await fetch(LOCAL_CFG_PATH);
+        if (localResponse.ok) {
+          response = localResponse;
+        }
+      }
+
+      if (!response) {
+        response = await fetch(CFG_PATH);
+      }
 
       if (!response.ok) {
         throw new CustomError(

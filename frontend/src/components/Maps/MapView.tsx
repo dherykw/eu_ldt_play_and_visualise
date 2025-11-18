@@ -110,6 +110,15 @@ function MapView({
     });
   }, [layers]);
 
+  const uniqueSources = useMemo(() => {
+    const seen = new Set();
+    return sources.filter((source) => {
+      if (seen.has(source.id)) return false;
+      seen.add(source.id);
+      return true;
+    });
+  }, [sources]);
+
   const prevBoundsKeyRef = useRef<string>('');
   const watchedBounds: LngLatBoundsLike = [
     [combineBoundary.minLongitude, combineBoundary.minLatitude],
@@ -198,7 +207,7 @@ function MapView({
           onMapError(getMapLibreErrorDetails(e));
         }}
       >
-        {sources.map((source) => (
+        {uniqueSources.map((source) => (
           <Source
             key={source.id}
             id={source.id}

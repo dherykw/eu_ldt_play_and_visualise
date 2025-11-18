@@ -113,7 +113,7 @@ export async function renderMap(
 
       map.addSource(layer.id, {
         type: 'geojson',
-        data: dataSource,
+        data: dataSource ?? { type: 'FeatureCollection', features: [] },
       });
     }
 

@@ -1,3 +1,6 @@
+# Local frontend network config
+frontend/public/setup.local.json
+
 #### Operative systems ####
 ### OS X ###
 # General

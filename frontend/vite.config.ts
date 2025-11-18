@@ -7,12 +7,34 @@
 *   Fernando Navarro Páez
 */
 import react from '@vitejs/plugin-react';
-import { defineConfig } from 'vite';
+import { defineConfig, type ViteDevServer } from 'vite';
 import browserslistToEsbuild from 'browserslist-to-esbuild';
+import fs from 'fs';
+import path from 'path';
+import type { IncomingMessage, ServerResponse } from 'http';
+
+function localConfig404() {
+  return {
+    name: 'return-404-for-missing-local-config',
+    configureServer(server: ViteDevServer) {
+      server.middlewares.use((req: IncomingMessage, res: ServerResponse, next: () => void) => {
+        if (req.url === '/setup.local.json') {
+          const filePath = path.resolve(process.cwd(), 'public/setup.local.json');
+          if (!fs.existsSync(filePath)) {
+            res.writeHead(404, { 'Content-Type': 'text/plain' });
+            res.end('File not found: setup.local.json');
+            return;
+          }
+        }
+        next();
+      });
+    },
+  };
+}
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), localConfig404()],
   build: {
     target: browserslistToEsbuild(),
   }

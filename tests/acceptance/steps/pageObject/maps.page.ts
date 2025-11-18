@@ -99,6 +99,23 @@ export class MapsPage extends CommonPage {
         }
     }
 
+    async waitForZoomToStartChanging() {
+        let zoomChanged = true
+        if (await this.mapZoomValue.first().isVisible()) {
+            let initialZoomValue = await this.mapZoomValue.first().textContent();
+            let retry = 0;
+            while (!zoomChanged || retry > 10) {
+                initialZoomValue = await this.mapZoomValue.first().textContent();
+                await this.page.waitForTimeout(1000);
+                const finalZoomValue = await this.mapZoomValue.first().textContent();
+                if (finalZoomValue === initialZoomValue) {
+                    zoomChanged = false;
+                }
+                retry++;
+            }
+        }
+    }
+
     async navigateToMapsSubpage(name: string) {
         await this.mapsSubmenu.getByRole('link', {name}).click();
     }
@@ -308,7 +325,7 @@ export class MapsPage extends CommonPage {
 
     async openKanbanMapDetails(name: string) {
         await this.mapItemLocator(name).getByRole('button', {name: 'Open'}).click();
-        await this.page.waitForTimeout(1000);
+        await this.waitForZoomToStartChanging();
         await this.waitForZoomToNotChange()
     }
 

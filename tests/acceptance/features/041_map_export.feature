@@ -78,7 +78,7 @@ Feature: [P&V-EXP01] Export a map as an image (ID: 12933)
       | 1x    | Free 100        |            |
       | 2x    | Original Screen | no         |
 
-  @TC12940 @only
+  @TC12940
   Scenario: P&V-EXP02-FTC01 - The system successfully exports a map as a GeoJSON file
     Given I am logged in as technician
     And I navigate to "Maps"
@@ -90,3 +90,15 @@ Feature: [P&V-EXP01] Export a map as an image (ID: 12933)
     And I export "GeoJSON" Map
     Then I should get map downloaded in "GeoJSON" format
 
+  @TC12941 @tech @errorCase
+  Scenario: P&V-EXP02-FTC02 - The system displays an error when the generation of the data file fails
+    Given I am logged in as technician
+    And I navigate to "Maps"
+    And I click Open on "MAP_export" map
+    And I click "Map Settings" button
+    When I click "Export map" button
+    And I click "As a data file" button
+    Then a form to export map as data file is displayed
+    And export data file is unavailable
+    When I export "GeoJSON" Map
+    Then error message "We encountered an issue attempting to export the file" appear for field

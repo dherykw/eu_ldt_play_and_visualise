@@ -15,14 +15,11 @@ COPY src/ ./src
 # Build the application and validate output
 RUN npm run build
 
-# CMD ["tail", "-f", "/dev/null"]
-
 # Production Stage
 FROM ubuntu:22.04 AS production
 
 # Add environment variables
 ENV NODE_ENV=production
-
 ENV APP_NAME='EU LDT Play and Visualise'
 ENV APP_VERSION='0.0.1'
 ENV SERVICE_NAME='Play and Visualise Backend'
@@ -62,15 +59,15 @@ RUN apt-get update && \
 
 WORKDIR /app
 
-# Copy only necessary files
-COPY --from=builder /app/dist ./dist
-COPY --from=builder /app/node_modules ./node_modules
-COPY --from=builder /app/package*.json ./
+# Copy files and change ownership to node BEFORE switching user
+COPY --from=builder --chown=node:node /app/dist ./dist
+COPY --from=builder --chown=node:node /app/node_modules ./node_modules
+COPY --from=builder --chown=node:node /app/package*.json ./
 
-RUN mkdir -p /app/dist/plugins/logging/logs
-RUN chown -R node:node /app/dist/plugins/logging/logs
-RUN touch /app/api_documentation.yml
-RUN chown -R node:node /app/api_documentation.yml
+RUN mkdir -p /app/dist/plugins/logging/logs && \
+    chown -R node:node /app && \
+    touch /app/api_documentation.yml && \
+    chown node:node /app/api_documentation.yml
 
 USER node
 

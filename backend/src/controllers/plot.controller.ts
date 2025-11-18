@@ -13,12 +13,16 @@ import {
   listPlotsService,
   updatePlotService,
 } from '@services/plot.service.js';
-import { exportPlotAsDataFileService } from '@services/plotExport.service.js';
+import {
+  exportPlotAsDataFileService,
+  exportPlotAsImageService,
+} from '@services/plotExport.service.js';
 import { FastifyReply, FastifyRequest } from 'fastify';
 import { constants as HTTP_CONSTANTS } from 'node:http2';
 import { authProvider } from '../providers/provider-resolver.js';
 import {
   ExportFormat,
+  ExportImageFormat,
   PlotBody,
   PlotListRoute,
   PlotParams,
@@ -282,7 +286,7 @@ export const deletePlot = async (
   }
 };
 
-function isValidFormat(format: string): format is ExportFormat {
+function validateFileFormat(format: string): format is ExportFormat {
   return Object.values(ExportFormat).includes(format as ExportFormat);
 }
 
@@ -296,7 +300,7 @@ export const exportPlotAsDataFile = async (
 
     const normalizedFormat = format!.toLowerCase();
 
-    if (!isValidFormat(normalizedFormat)) {
+    if (!validateFileFormat(normalizedFormat)) {
       return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
         error: 'Invalid format',
         details: `Format must be one of: ${Object.values(ExportFormat).join(', ')}. Got: ${format}`,
@@ -338,6 +342,131 @@ export const exportPlotAsDataFile = async (
     return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
       error: 'Error exporting plot data',
       details: errorMessage,
+    });
+  }
+};
+
+function validateImageFormat(format: string): format is ExportImageFormat {
+  return Object.values(ExportImageFormat).includes(format as ExportImageFormat);
+}
+
+// export const exportPlotAsImage = async (
+//   req: FastifyRequest<{ Params: PlotParams; Querystring: { format?: string } }>,
+//   res: FastifyReply
+// ): Promise<void> => {
+//   try {
+//     const { dataLayerId, plotId } = req.params;
+
+//     if (!dataLayerId || !plotId) {
+//       return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+//         error: 'Error fetching plot by Id',
+//         details: 'dataLayerId and plotId are required',
+//       });
+//     }
+
+//     const plotImageBuffer = await exportPlotAsImageService(dataLayerId, plotId);
+
+//     return res
+//       .header('Content-Type', 'image/png')
+//       .header(
+//         'Content-Disposition',
+//         `attachment; filename="plot_${plotId}.png"`
+//       )
+//       .header('Cache-Control', 'no-cache')
+//       .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
+//       .send(plotImageBuffer);
+//   } catch (error) {
+//     req.log.error(error);
+//     return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
+//       error: 'Error exporting plot as image',
+//     });
+//   }
+// };
+
+// export const exportPlotAsImage = async (
+//   req: FastifyRequest<{ Params: PlotParams; Querystring: { format?: string } }>,
+//   res: FastifyReply
+// ): Promise<void> => {
+//   try {
+//     const { dataLayerId, plotId } = req.params;
+
+//     if (!dataLayerId || !plotId) {
+//       return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+//         error: 'Error exporting plot as image',
+//         details: 'dataLayerId and plotId are required',
+//       });
+//     }
+
+//     const plotImageBuffer = await exportPlotAsImageService(dataLayerId, plotId);
+
+//     return res
+//       .header('Content-Type', 'image/jpeg')
+//       .header(
+//         'Content-Disposition',
+//         `attachment; filename="plot_${plotId}.jpg"`
+//       )
+//       .header('Cache-Control', 'no-cache')
+//       .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
+//       .send(plotImageBuffer);
+//   } catch (error) {
+//     req.log.error(error);
+//     return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
+//       error: 'Error exporting plot as image',
+//     });
+//   }
+// };
+
+export const exportPlotAsImage = async (
+  req: FastifyRequest<{ Params: PlotParams; Querystring: { format?: string } }>,
+  res: FastifyReply
+): Promise<void> => {
+  try {
+    const { dataLayerId, plotId } = req.params;
+    const { format } = req.query;
+
+    if (!dataLayerId || !plotId) {
+      return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+        error: 'Error exporting plot as image',
+        details: 'dataLayerId and plotId are required',
+      });
+    }
+
+    const normalizedFormat = format!.toLowerCase();
+
+    if (!validateImageFormat(normalizedFormat)) {
+      return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+        error: 'Invalid format',
+        details: `Format must be one of: ${Object.values(ExportImageFormat).join(', ')}. Got: ${format}`,
+      });
+    }
+
+    const plotImageBuffer = await exportPlotAsImageService(dataLayerId, plotId, normalizedFormat);
+
+    const mimeTypes: Record<string, string> = {
+      png: 'image/png',
+      jpeg: 'image/jpeg',
+      svg: 'image/svg+xml',
+    };
+
+    const extensions: Record<string, string> = {
+      png: 'png',
+      jpeg: 'jpg',
+      svg: 'svg',
+    };
+
+    return res
+      .header('Content-Type', mimeTypes[normalizedFormat])
+      .header(
+        'Content-Disposition',
+        `attachment; filename="plot_${plotId}.${extensions[normalizedFormat]}"`
+      )
+      .header('Cache-Control', 'no-cache')
+      .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
+      .send(plotImageBuffer);
+  } catch (error) {
+    req.log.error(error);
+    return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
+      error: 'Error exporting plot as image',
     });
   }
 };

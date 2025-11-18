@@ -3421,6 +3421,74 @@ paths:
                 type: string
             required:
               - error
+  /api/dataLayers/{dataLayerId}/plots/{plotId}/export/image:
+    get:
+      summary: Export plot as image
+      description: Exports a plot as an image in PNG format.
+      tags:
+        - Plots
+      parameters:
+        - type: string
+          enum:
+            - jpeg
+            - png
+            - svg
+          description: Desired export format
+          required: true
+          in: query
+          name: format
+        - type: string
+          format: uuid
+          description: ID of the data layer associated with the plot
+          required: true
+          in: path
+          name: dataLayerId
+        - type: string
+          format: uuid
+          description: ID of the plot to export
+          required: true
+          in: path
+          name: plotId
+      responses:
+        '200':
+          description: Plot image exported successfully
+          schema:
+            description: Plot image exported successfully
+            type: string
+            format: binary
+        '400':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+        '404':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+        '500':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
   /api/getTools:
     get:
       summary: Get list of available tools

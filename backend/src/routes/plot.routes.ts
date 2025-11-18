@@ -8,6 +8,7 @@ import {
   createPlot,
   deletePlot,
   exportPlotAsDataFile,
+  exportPlotAsImage,
   findDataLayerByName,
   listPlotById,
   listPlots,
@@ -17,6 +18,7 @@ import {
   createPlotSchema,
   deletePlotSchema,
   exportPlotDataSchema,
+  exportPlotImageSchema,
   findPlotByNameSchema,
   listPlotByIdSchema,
   listPlotsSchema,
@@ -25,6 +27,7 @@ import {
 import { FastifyInstance } from 'fastify';
 import {
   PlotExportRoute,
+  PlotImageExportRoute,
   PlotListRoute,
   PlotRoute,
 } from '../types/plots.type.js';
@@ -92,5 +95,14 @@ export async function plotRoutes(server: FastifyInstance) {
       schema: exportPlotDataSchema,
     },
     exportPlotAsDataFile
+  );
+
+  server.get<PlotImageExportRoute>(
+    '/dataLayers/:dataLayerId/plots/:plotId/export/image',
+    {
+      preHandler: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
+      schema: exportPlotImageSchema,
+    },
+    exportPlotAsImage
   );
 }

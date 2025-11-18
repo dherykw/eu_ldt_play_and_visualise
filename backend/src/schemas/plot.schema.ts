@@ -319,3 +319,46 @@ export const exportPlotDataSchema: FastifySchema = {
     500: errorResponseSchema,
   },
 };
+
+export const exportPlotImageSchema: FastifySchema = {
+  tags: ['Plots'],
+  summary: 'Export plot as image',
+  description: 'Exports a plot as an image in PNG format.',
+  params: {
+    type: 'object',
+    properties: {
+      dataLayerId: {
+        type: 'string',
+        format: 'uuid',
+        description: 'ID of the data layer associated with the plot',
+      },
+      plotId: {
+        type: 'string',
+        format: 'uuid',
+        description: 'ID of the plot to export',
+      },
+    },
+    required: ['dataLayerId', 'plotId'],
+  },
+  querystring: {
+    type: 'object',
+    properties: {
+      format: {
+        type: 'string',
+        enum: ['jpeg', 'png', 'svg'],
+        description: 'Desired export format',
+      },
+    },
+    required: ['format'],
+  },
+  response: {
+    200: {
+      description: 'Plot image exported successfully',
+      type: 'string',
+      format: 'binary',
+    },
+    400: errorResponseSchema,
+    404: errorResponseSchema,
+    500: errorResponseSchema,
+  },
+};

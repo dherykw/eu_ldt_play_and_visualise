@@ -24,6 +24,12 @@ export enum ExportFormat {
   XML = 'xml',
 }
 
+export enum ExportImageFormat {
+  PNG = 'png',
+  JPEG = 'jpeg',
+  SVG = 'svg',
+}
+
 export enum PlotType {
   BAR_DIAGRAM = 'BAR_DIAGRAM',
   PIE_CHART = 'PIE_CHART',
@@ -67,5 +73,15 @@ export interface PlotExportRoute extends RouteGenericInterface {
   };
   Querystring: {
     format?: 'csv' | 'json' | 'xml';
+  };
+}
+
+export interface PlotImageExportRoute extends RouteGenericInterface {
+  Params: {
+    plotId: string;
+    dataLayerId: string;
+  };
+  Querystring: {
+    format?: 'png' | 'jpeg' | 'svg';
   };
 }

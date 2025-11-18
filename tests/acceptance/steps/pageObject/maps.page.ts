@@ -55,7 +55,7 @@ export class MapsPage extends CommonPage {
     readonly mapCompareLocator: Locator
     readonly layerPlotButtonLocator: Locator
     readonly mapButtonLocator: Locator
-    readonly interactiveSwitchLocator:Locator
+    readonly interactiveSwitchLocator: Locator
 
     constructor(page: Page) {
         super(page);
@@ -79,7 +79,7 @@ export class MapsPage extends CommonPage {
         this.mapCompareLocator = this.page.getByTestId('map-compare-one')
         this.layerPlotButtonLocator = this.mapVisualisationForm.getByTestId('layers-plots-button')
         this.mapButtonLocator = this.mapVisualisationForm.getByTestId('map-information-button')
-        this.interactiveSwitchLocator = this.page.getByRole('checkbox', { name: UI.INTERACTIVE_LABEL })
+        this.interactiveSwitchLocator = this.page.getByRole('checkbox', {name: UI.INTERACTIVE_LABEL})
     }
 
     async waitForZoomToNotChange() {
@@ -101,19 +101,19 @@ export class MapsPage extends CommonPage {
 
     async waitForZoomToStartChanging() {
         let zoomChanged = true
-        if (await this.mapZoomValue.first().isVisible()) {
-            let initialZoomValue = await this.mapZoomValue.first().textContent();
-            let retry = 0;
-            while (!zoomChanged || retry > 10) {
-                initialZoomValue = await this.mapZoomValue.first().textContent();
-                await this.page.waitForTimeout(1000);
-                const finalZoomValue = await this.mapZoomValue.first().textContent();
-                if (finalZoomValue === initialZoomValue) {
-                    zoomChanged = false;
-                }
-                retry++;
+        await expect(this.mapZoomValue.first()).toBeVisible({timeout: 10000});
+        let initialZoomValue = await this.mapZoomValue.first().textContent();
+        let retry = 0;
+        while (!zoomChanged || retry > 10) {
+            initialZoomValue = await this.mapZoomValue.first().textContent();
+            await this.page.waitForTimeout(1000);
+            const finalZoomValue = await this.mapZoomValue.first().textContent();
+            if (finalZoomValue === initialZoomValue) {
+                zoomChanged = false;
             }
+            retry++;
         }
+
     }
 
     async navigateToMapsSubpage(name: string) {
@@ -221,13 +221,13 @@ export class MapsPage extends CommonPage {
         if (layerData['DataLayers'] !== undefined) {
             await this.mapItemsListLayersLocator.getByRole('combobox', {name: UI.DATALAYERS_LABEL}).click();
             if (layerData['DataLayers'] === '') {
-                if (await this.clearButton( UI.DATALAYERS_LABEL).isVisible()) {
-                    await this.clearButton( UI.DATALAYERS_LABEL).click();
+                if (await this.clearButton(UI.DATALAYERS_LABEL).isVisible()) {
+                    await this.clearButton(UI.DATALAYERS_LABEL).click();
                 } else {
-                    await this.mapItemsListLayersLocator.getByRole('combobox', {name:  UI.DATALAYERS_LABEL}).press('Tab');
+                    await this.mapItemsListLayersLocator.getByRole('combobox', {name: UI.DATALAYERS_LABEL}).press('Tab');
                 }
             } else {
-                await this.page.getByRole('combobox', {name:  UI.DATALAYERS_LABEL}).fill(layerData['DataLayers']);
+                await this.page.getByRole('combobox', {name: UI.DATALAYERS_LABEL}).fill(layerData['DataLayers']);
                 await this.page.getByRole('option', {name: layerData['DataLayers'], exact: true}).click();
             }
         }
@@ -255,8 +255,8 @@ export class MapsPage extends CommonPage {
         }
         if (layerData.Opacity !== undefined) await this.mapItemsListLayersLocator.getByRole('spinbutton', {name: UI.OPACITY_LABEL}).fill(layerData.Opacity);
         if (layerData.interactive) {
-            if(layerData.interactive === 'true') await this.interactiveSwitchLocator.check();
-            if(layerData.interactive === 'false') await this.interactiveSwitchLocator.uncheck();
+            if (layerData.interactive === 'true') await this.interactiveSwitchLocator.check();
+            if (layerData.interactive === 'false') await this.interactiveSwitchLocator.uncheck();
         }
     }
 
@@ -272,26 +272,26 @@ export class MapsPage extends CommonPage {
         if (data['DataLayers'] !== undefined) {
             await this.mapItemsListPlotsLocator.getByRole('combobox', {name: UI.DATALAYERS_LABEL}).click();
             if (data['DataLayers'] === '') {
-                if (await this.clearButton( UI.DATALAYERS_LABEL).isVisible()) {
-                    await this.clearButton( UI.DATALAYERS_LABEL).click();
+                if (await this.clearButton(UI.DATALAYERS_LABEL).isVisible()) {
+                    await this.clearButton(UI.DATALAYERS_LABEL).click();
                 } else {
-                    await this.mapItemsListPlotsLocator.getByRole('combobox', {name:  UI.DATALAYERS_LABEL}).press('Tab');
+                    await this.mapItemsListPlotsLocator.getByRole('combobox', {name: UI.DATALAYERS_LABEL}).press('Tab');
                 }
             } else {
-                await this.page.getByRole('combobox', {name:  UI.DATALAYERS_LABEL}).fill(data['DataLayers']);
+                await this.page.getByRole('combobox', {name: UI.DATALAYERS_LABEL}).fill(data['DataLayers']);
                 await this.page.getByRole('option', {name: data['DataLayers'], exact: true}).click();
             }
         }
         if (data['Plot'] !== undefined) {
             await this.mapItemsListPlotsLocator.getByRole('combobox', {name: UI.PLOT_LABEL}).click();
             if (data['Plot'] === '') {
-                if (await this.clearButton( UI.PLOT_LABEL).isVisible()) {
-                    await this.clearButton( UI.PLOT_LABEL).click();
+                if (await this.clearButton(UI.PLOT_LABEL).isVisible()) {
+                    await this.clearButton(UI.PLOT_LABEL).click();
                 } else {
-                    await this.mapItemsListPlotsLocator.getByRole('combobox', {name:  UI.PLOT_LABEL}).press('Tab');
+                    await this.mapItemsListPlotsLocator.getByRole('combobox', {name: UI.PLOT_LABEL}).press('Tab');
                 }
             } else {
-                await this.page.getByRole('combobox', {name:  UI.PLOT_LABEL}).fill(data['Plot']);
+                await this.page.getByRole('combobox', {name: UI.PLOT_LABEL}).fill(data['Plot']);
                 await this.page.getByRole('option', {name: data['Plot'], exact: true}).click();
             }
         }
@@ -452,12 +452,12 @@ export class MapsPage extends CommonPage {
             const buttonLocator = this.page.getByRole('button', {name})
             await buttonLocator.scrollIntoViewIfNeeded();
             const box = await buttonLocator.boundingBox();
-            await buttonLocator.click({position: {x: box.width -10, y: box.height -10}});
+            await buttonLocator.click({position: {x: box.width - 10, y: box.height - 10}});
         }
     }
 
-    async clickMapPosition(positionX:number, positionY:number) {
-        await this.page.getByRole('region', { name: 'Map' }).click({
+    async clickMapPosition(positionX: number, positionY: number) {
+        await this.page.getByRole('region', {name: 'Map'}).click({
             position: {
                 x: positionX,
                 y: positionY
@@ -466,7 +466,7 @@ export class MapsPage extends CommonPage {
     }
 
     async checkElementDetails(isDisplayed: boolean) {
-        if(isDisplayed) {
+        if (isDisplayed) {
             await expect(this.page.getByRole('heading', {name: 'Element Details'}).first()).toBeVisible();
             await expect(this.page.getByRole('columnheader', {name: 'Value'})).toBeVisible();
             await expect(this.page.getByRole('columnheader', {name: 'Property'})).toBeVisible();

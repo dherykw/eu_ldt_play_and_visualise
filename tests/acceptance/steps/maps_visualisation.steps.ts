@@ -178,3 +178,7 @@ When(/^I click on map positon x:(\d+) y:(\d+)$/, async ({}, positionX:number, po
 Then('I should (not )see element details', async ({$step})=> {
     await mapsPage.checkElementDetails(!$step.title.includes("not"))
 });
+
+Then('I wait for zoom to not change', async ()=> {
+    await mapsPage.waitForZoomToNotChange()
+});

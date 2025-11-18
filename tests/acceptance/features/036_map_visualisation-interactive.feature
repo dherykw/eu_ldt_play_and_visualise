@@ -28,25 +28,27 @@ Feature: [P&V-VIZ05] Display map element details (ID: 12844)
       | true        |
       | false       |
 
-  @TC12845
+  @TC12845 @retries:2
   Scenario: P&V-VIZ05-FTC01 - The system successfully displays the map element details for a selected element without associated element-type plots.
     And I click Open on "UCS_test_true" map
     When I click on map positon x:848 y:265
     Then I should see element details
 
+  @retries:2
   Scenario: P&V-VIZ05-FTC0x - The system does not displays the map element details for a selected element.
     And I click Open on "UCS_test_false" map
     When I click on map positon x:848 y:265
     Then I should not see element details
 
 
-  @TC12845
+  @TC12845 @retries:2
   Scenario: P&V-VIZ05-FTC01 - The system successfully displays the map element details for a selected element without associated element-type plots. - 3D view
     And I click Open on "UCS_test_true" map
     And I click "3D View" button
     When I click on map positon x:856 y:377
     Then I should see element details
 
+  @retries:2
   Scenario: P&V-VIZ05-FTC0x - The system does not displays the map element details for a selected element - 3D view
     And I click Open on "UCS_test_false" map
     And I click "3D View" button

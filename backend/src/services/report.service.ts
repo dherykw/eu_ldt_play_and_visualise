@@ -18,10 +18,11 @@ import {
 import {
   createAssetHandler,
   updateAssetHandler,
+  deleteAssetHandler,
 } from '../utils/assetHelper.js';
 import { insertAsset, updateAssetWithLineage } from './asset.service.js';
 import {
-  ReportListResponse,
+  ReportResponseData,
   ReportBody,
   ReportCreationData,
   ReportWithMapResponse,
@@ -32,33 +33,155 @@ import {
 } from '../utils/report.mapper.js';
 import { buildQuery } from '../utils/buildQueryFilter.js';
 import { FilterParams } from '../types/filter.type.js';
+import { Roles } from '../types/roles.enum.js';
 
-async function validateReportInput(
-  mapId: string,
-  body: ReportBody,
+export function validateReportAccess(
+  report: any,
   userId: string,
-  reportId?: string
-): Promise<void> {
-  if (!mapId) throw new Error('Map ID is required');
-  if (!body) throw new Error('Body is required');
-  if (!userId) throw new Error('Owner ID is required');
-  if (reportId !== undefined && !reportId)
-    throw new Error('Report ID is required');
+  userRoles: string[]
+): boolean {
+  const scope = report.dataValues?.scope ?? report.scope;
+  const ownerId = report.dataValues?.owner_id ?? report.owner_id;
+  const isAdmin = userRoles.includes(Roles.ADMIN);
+  const isTechnician = userRoles.includes(Roles.TECHNICIAN);
+  const isUser = userRoles.includes(Roles.USER);
+  const isOwner = ownerId === userId;
+  const hasAnyRole = isAdmin || isTechnician || isUser;
 
-  if (
-    !body.name ||
-    !body.description ||
-    !body.scope ||
-    !body.layers ||
-    !body.plots ||
-    !body.frecuency
-  ) {
-    throw new Error('Missing required fields');
+  if (scope === 'PUBLIC') {
+    return hasAnyRole;
   }
 
-  if (typeof body.frecuency !== 'string' || body.frecuency.length === 0) {
-    throw new Error('Invalid frecuency: must be a non-empty string');
+  if (scope === 'RESTRICTED') {
+    return isAdmin || isTechnician;
   }
+
+  if (scope === 'PRIVATE') {
+    return isOwner;
+  }
+
+  return false;
+}
+
+export function validateMapAccess(
+  map: Map,
+  userId: string,
+  userRoles: string[] = []
+): boolean {
+  if (map.scope_type === 'PRIVATE') {
+    return map.owner_id === userId;
+  }
+
+  if (map.scope_type === 'PUBLIC' || map.scope_type === 'RESTRICTED') {
+    return (
+      userRoles.includes(Roles.ADMIN) || userRoles.includes(Roles.TECHNICIAN)
+    );
+  }
+
+  return false;
+}
+
+export async function getReportDataById(
+  mapId: string,
+  reportId: string
+): Promise<{ report: any; map: any }> {
+  if (!mapId) {
+    throw new Error('MapId is required');
+  }
+
+  if (!reportId) {
+    throw new Error('ReportId is required');
+  }
+
+  const map = await Map.findByPk(mapId);
+  if (!map) {
+    throw new Error('Map not found');
+  }
+
+  const report = await Report.findOne({
+    where: {
+      id: reportId,
+      map_id: mapId,
+    },
+  });
+
+  if (!report) {
+    throw new Error('Report not found');
+  }
+
+  return { report, map };
+}
+
+export async function getReportDataWithMapById(
+  mapId: string,
+  reportId: string
+): Promise<{ report: any; map: any }> {
+  if (!mapId) {
+    throw new Error('MapId is required');
+  }
+
+  if (!reportId) {
+    throw new Error('ReportId is required');
+  }
+
+  const map = await Map.findByPk(mapId);
+  if (!map) {
+    throw new Error('Map not found');
+  }
+
+  const report = await Report.findOne({
+    where: {
+      id: reportId,
+      map_id: mapId,
+    },
+    include: [
+      {
+        model: Map,
+        as: 'map',
+      },
+    ],
+  });
+
+  if (!report) {
+    throw new Error('Report not found');
+  }
+
+  return { report, map };
+}
+
+export async function getAllReportsData(
+  mapId: string
+): Promise<{ reports: any[]; map: any }> {
+  if (!mapId) {
+    throw new Error('MapId is required');
+  }
+
+  const map = await Map.findByPk(mapId);
+  if (!map) {
+    throw new Error('Map not found');
+  }
+
+  const reports = await Report.findAll({
+    where: {
+      map_id: mapId,
+    },
+    order: [['createdAt', 'DESC']],
+  });
+
+  return { reports, map };
+}
+
+export async function getAllReportsDataWithFilter(
+  filters: FilterParams[]
+): Promise<any[]> {
+  const filter = buildQuery(filters, Report);
+
+  const reports = await Report.findAll({
+    where: filter,
+    order: [['createdAt', 'DESC']],
+  });
+
+  return reports;
 }
 
 async function validateLayersAndPlots(
@@ -182,8 +305,6 @@ export async function createReportService(
   body: ReportBody,
   userId: string
 ): Promise<Report> {
-  await validateReportInput(mapId, body, userId);
-
   const transaction = await Report.sequelize!.transaction();
 
   try {
@@ -223,17 +344,57 @@ export async function createReportService(
   }
 }
 
+function buildReportPermissionFilter(userId: string, userRoles: string[]) {
+  const isAdmin = userRoles.includes(Roles.ADMIN);
+  const isTechnician = userRoles.includes(Roles.TECHNICIAN);
+  const isUser = userRoles.includes(Roles.USER);
+
+  if (isAdmin || isTechnician) {
+    return {
+      [Op.or]: [
+        { scope: 'PUBLIC' },
+        { scope: 'RESTRICTED' },
+        { [Op.and]: [{ scope: 'PRIVATE' }, { owner_id: userId }] },
+      ],
+    };
+  }
+
+  if (isUser) {
+    return {
+      [Op.or]: [
+        { scope: 'PUBLIC' },
+        { [Op.and]: [{ scope: 'PRIVATE' }, { owner_id: userId }] },
+      ],
+    };
+  }
+
+  return { id: { [Op.eq]: null } };
+}
+
 export async function listReportsService(
-  filters: FilterParams[]
-): Promise<ReportListResponse[]> {
+  filters: FilterParams[],
+  userId: string,
+  userRoles?: string[]
+): Promise<ReportResponseData[]> {
+  if (!userId) {
+    throw new Error('UserId is required');
+  }
+
+  const roles = userRoles ?? [Roles.ADMIN];
+
   const filter = buildQuery(filters, Report);
+  const permissionFilter = buildReportPermissionFilter(userId, roles);
+
+  const combinedFilter = filters
+    ? { [Op.and]: [filter, permissionFilter] }
+    : permissionFilter;
 
   const reports = await Report.findAll({
-    where: filter,
+    where: combinedFilter,
     order: [['createdAt', 'DESC']],
   });
 
-  const reportsResponse: ReportListResponse[] = reports.map((report) =>
+  const reportsResponse: ReportResponseData[] = reports.map((report) =>
     toReportResponse(report)
   );
 
@@ -241,25 +402,29 @@ export async function listReportsService(
 }
 
 export async function getReportsService(
-  mapId: string
-): Promise<ReportListResponse[]> {
+  mapId: string,
+  userId: string,
+  userRoles?: string[]
+): Promise<ReportResponseData[]> {
+  if (!userId) {
+    throw new Error('UserId is required');
+  }
+
   if (!mapId) {
     throw new Error('MapId is required');
   }
 
-  const map = await Map.findByPk(mapId);
-  if (!map) {
-    throw new Error('Map not found');
-  }
+  const roles = userRoles ?? [Roles.ADMIN];
+  const permissionFilter = buildReportPermissionFilter(userId, roles);
 
-  const reports = await Report.findAll({
+  const filteredReports = await Report.findAll({
     where: {
-      map_id: mapId,
+      [Op.and]: [{ map_id: mapId }, permissionFilter],
     },
     order: [['createdAt', 'DESC']],
   });
 
-  const reportsResponse: ReportListResponse[] = reports.map((report) =>
+  const reportsResponse: ReportResponseData[] = filteredReports.map((report) =>
     toReportResponse(report)
   );
 
@@ -268,31 +433,14 @@ export async function getReportsService(
 
 export async function getReportByIdService(
   mapId: string,
-  reportId: string
-): Promise<ReportListResponse> {
-  if (!mapId) {
-    throw new Error('MapId is required');
+  reportId: string,
+  userId: string
+): Promise<ReportResponseData> {
+  if (!userId) {
+    throw new Error('UserId is required');
   }
 
-  if (!reportId) {
-    throw new Error('ReportId is required');
-  }
-
-  const map = await Map.findByPk(mapId);
-  if (!map) {
-    throw new Error('Map not found');
-  }
-
-  const report = await Report.findOne({
-    where: {
-      id: reportId,
-      map_id: mapId,
-    },
-  });
-
-  if (!report) {
-    throw new Error('Report not found');
-  }
+  const { report } = await getReportDataById(mapId, reportId);
 
   return toReportResponse(report);
 }
@@ -301,35 +449,7 @@ export async function getReportWithMapByIdService(
   mapId: string,
   reportId: string
 ): Promise<ReportWithMapResponse> {
-  if (!mapId) {
-    throw new Error('MapId is required');
-  }
-
-  if (!reportId) {
-    throw new Error('ReportId is required');
-  }
-
-  const map = await Map.findByPk(mapId);
-  if (!map) {
-    throw new Error('Map not found');
-  }
-
-  const report = await Report.findOne({
-    where: {
-      id: reportId,
-      map_id: mapId,
-    },
-    include: [
-      {
-        model: Map,
-        as: 'map',
-      },
-    ],
-  });
-
-  if (!report) {
-    throw new Error('Report not found');
-  }
+  const { report } = await getReportDataWithMapById(mapId, reportId);
 
   return toReportWithMapResponse(report);
 }
@@ -340,8 +460,6 @@ export async function updateReportService(
   body: ReportBody,
   userId: string
 ): Promise<Report> {
-  await validateReportInput(mapId, body, userId, reportId);
-
   const transaction = await Report.sequelize!.transaction();
 
   try {
@@ -381,6 +499,54 @@ export async function updateReportService(
     await transaction.commit();
 
     return existingReport;
+  } catch (error) {
+    await transaction.rollback();
+    throw error;
+  }
+}
+
+export async function deleteReportService(
+  mapId: string,
+  reportId: string,
+  userId: string
+): Promise<boolean> {
+  if (!mapId) {
+    throw new Error('Map ID is required');
+  }
+
+  if (!reportId) {
+    throw new Error('Report ID is required');
+  }
+
+  if (!userId) {
+    throw new Error('Owner ID is required');
+  }
+
+  const transaction = await Report.sequelize!.transaction();
+
+  try {
+    const map = await Map.findByPk(mapId);
+    if (!map) throw new Error('Map not found');
+
+    const report = await Report.findOne({
+      where: { id: reportId, map_id: mapId },
+    });
+
+    if (!report) throw new Error('Report not found');
+
+    await report.destroy({ transaction });
+
+    const assetsData = await deleteAssetHandler(reportId, userId);
+
+    await updateAssetWithLineage(
+      assetsData.assetId,
+      assetsData.assetChange,
+      assetsData.assetLineage,
+      transaction
+    );
+
+    await transaction.commit();
+    return true;
   } catch (error) {
     await transaction.rollback();
     throw error;

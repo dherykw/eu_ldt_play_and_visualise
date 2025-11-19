@@ -5,33 +5,10 @@
  *   Pablo Bruixola
  *   Fernando Navarro Páez
  */
-import { RouteGenericInterface } from 'fastify';
 import { Map } from '@models/map.model.js';
 import { MapScope } from './map.types.js';
 
-export enum FrecuencyType {
-  ONE_TIME = 'ONE_TIME',
-  WEEKLY = 'WEEKLY',
-  MONTHLY = 'MONTHLY',
-  CUSTOM = 'CUSTOM',
-}
-
-export interface Configuration {
-  key: string;
-  [key: string]: string;
-}
-
-export interface ReportLayer {
-  id: string;
-  configuration: Configuration;
-}
-
-export interface ReportPlot {
-  id: string;
-  configuration: Configuration;
-}
-
-export interface ReportBody {
+export interface BaseReportData {
   name: string;
   description: string;
   scope: MapScope;
@@ -40,46 +17,17 @@ export interface ReportBody {
   frecuency: string;
 }
 
-export interface ReportParams {
-  mapId: string;
-}
+export interface ReportBody extends BaseReportData {}
 
-export interface ReportDetailParams extends ReportParams {
-  reportId: string;
-}
-
-export interface ReportRoute extends RouteGenericInterface {
-  Body: ReportBody;
-  Params: ReportParams;
-}
-
-export interface ReportCreationData {
-  name: string;
-  description: string;
+export interface ReportCreationData extends BaseReportData {
   map_id: string;
   owner_id: string;
-  scope: MapScope;
-  layers: string[];
-  plots: string[];
-  frecuency: string;
 }
 
-export interface ReportResponseData {
+export interface ReportResponseData extends BaseReportData {
   id: string;
-  name: string;
-  description: string;
   owner: string;
-  scope: MapScope;
-  layers: string[];
-  plots: string[];
-  frecuency: string;
 }
-
-export interface ReportResponse extends ReportResponseData {}
-
-export interface CreateReportSuccessResponse extends ReportResponseData {}
-
-export interface ReportListResponse extends ReportResponseData {}
 
 export interface ReportWithMapResponse extends ReportResponseData {
   map: Map;

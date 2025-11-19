@@ -609,7 +609,8 @@ describe('MapView', () => {
 
     expect(mockOnFeatureClick).not.toHaveBeenCalled();
   });
-  it('handleMissingImage añade imagen transparente al mapa cuando falta una imagen', () => {
+
+  it('handleMissingImage add a transparent image to the map when an image is missing', () => {
     render(
       <MapView
         sources={[]}

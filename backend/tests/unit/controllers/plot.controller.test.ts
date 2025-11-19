@@ -1409,7 +1409,9 @@ describe('exportPlotAsImage', () => {
     expect(exportPlotAsImageService).toHaveBeenCalledWith(
       'mock-data-layer-id',
       'mock-plot-id',
-      'png'
+      'png',
+      undefined,
+      undefined
     );
     expect(headerMock).toHaveBeenCalledWith('Content-Type', 'image/png');
     expect(headerMock).toHaveBeenCalledWith(
@@ -1431,7 +1433,9 @@ describe('exportPlotAsImage', () => {
     expect(exportPlotAsImageService).toHaveBeenCalledWith(
       'mock-data-layer-id',
       'mock-plot-id',
-      'jpeg'
+      'jpeg',
+      undefined,
+      undefined
     );
     expect(headerMock).toHaveBeenCalledWith('Content-Type', 'image/jpeg');
     expect(headerMock).toHaveBeenCalledWith(
@@ -1452,7 +1456,9 @@ describe('exportPlotAsImage', () => {
     expect(exportPlotAsImageService).toHaveBeenCalledWith(
       'mock-data-layer-id',
       'mock-plot-id',
-      'svg'
+      'svg',
+      undefined,
+      undefined
     );
     expect(headerMock).toHaveBeenCalledWith('Content-Type', 'image/svg+xml');
     expect(headerMock).toHaveBeenCalledWith(
@@ -1473,7 +1479,9 @@ describe('exportPlotAsImage', () => {
     expect(exportPlotAsImageService).toHaveBeenCalledWith(
       'mock-data-layer-id',
       'mock-plot-id',
-      'png'
+      'png',
+      undefined,
+      undefined
     );
     expect(statusMock).toHaveBeenCalledWith(HTTP_CONSTANTS.HTTP_STATUS_OK);
   });
@@ -1589,5 +1597,56 @@ describe('exportPlotAsImage', () => {
     expect(sendMock).toHaveBeenCalledWith({
       error: 'Error exporting plot as image',
     });
+  });
+
+  it('should pass width and height parameters when provided', async () => {
+    req.query = { format: 'png', width: 1024, height: 768 };
+    const mockImageBuffer = Buffer.from('mock-image-data');
+    vi.mocked(exportPlotAsImageService).mockResolvedValue(mockImageBuffer);
+
+    await exportPlotAsImage(req, res);
+
+    expect(exportPlotAsImageService).toHaveBeenCalledWith(
+      'mock-data-layer-id',
+      'mock-plot-id',
+      'png',
+      1024,
+      768
+    );
+    expect(statusMock).toHaveBeenCalledWith(HTTP_CONSTANTS.HTTP_STATUS_OK);
+  });
+
+  it('should handle only width parameter', async () => {
+    req.query = { format: 'png', width: 1920 };
+    const mockImageBuffer = Buffer.from('mock-image-data');
+    vi.mocked(exportPlotAsImageService).mockResolvedValue(mockImageBuffer);
+
+    await exportPlotAsImage(req, res);
+
+    expect(exportPlotAsImageService).toHaveBeenCalledWith(
+      'mock-data-layer-id',
+      'mock-plot-id',
+      'png',
+      1920,
+      undefined
+    );
+    expect(statusMock).toHaveBeenCalledWith(HTTP_CONSTANTS.HTTP_STATUS_OK);
+  });
+
+  it('should handle only height parameter', async () => {
+    req.query = { format: 'png', height: 1080 };
+    const mockImageBuffer = Buffer.from('mock-image-data');
+    vi.mocked(exportPlotAsImageService).mockResolvedValue(mockImageBuffer);
+
+    await exportPlotAsImage(req, res);
+
+    expect(exportPlotAsImageService).toHaveBeenCalledWith(
+      'mock-data-layer-id',
+      'mock-plot-id',
+      'png',
+      undefined,
+      1080
+    );
+    expect(statusMock).toHaveBeenCalledWith(HTTP_CONSTANTS.HTTP_STATUS_OK);
   });
 });

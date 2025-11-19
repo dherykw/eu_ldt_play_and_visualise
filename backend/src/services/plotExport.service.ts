@@ -70,11 +70,19 @@ export async function exportPlotAsDataFileService(
 export async function exportPlotAsImageService(
   dataLayerId: string,
   plotId: string,
-  format: ExportImageFormat
+  format: ExportImageFormat,
+  width?: number,
+  height?: number
 ): Promise<Buffer> {
   const { plot, data } = await loadPlotAndData(dataLayerId, plotId);
 
-  const imageBuffer = await generateChartImage(plot, data, format);
+  const imageBuffer = await generateChartImage(
+    plot,
+    data,
+    format,
+    width,
+    height
+  );
 
   return imageBuffer;
 }

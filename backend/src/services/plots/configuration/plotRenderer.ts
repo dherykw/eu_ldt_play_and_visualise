@@ -49,11 +49,13 @@ async function renderChartToBuffer(
 export async function generateChartImage(
   plot: any,
   data: Record<string, unknown>[],
-  format: ImageFormat = 'png'
+  format?: ImageFormat,
+  width?: number,
+  height?: number
 ): Promise<Buffer> {
   registerChartComponents();
 
   const chartConfig = buildChartConfiguration(plot, data);
 
-  return renderChartToBuffer(chartConfig, format);
+  return renderChartToBuffer(chartConfig, format ?? 'png', width, height);
 }

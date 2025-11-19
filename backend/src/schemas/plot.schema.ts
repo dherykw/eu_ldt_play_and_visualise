@@ -348,6 +348,18 @@ export const exportPlotImageSchema: FastifySchema = {
         enum: ['jpeg', 'png', 'svg'],
         description: 'Desired export format',
       },
+      width: {
+        type: 'number',
+        minimum: 100,
+        maximum: 4000,
+        description: 'Width of the exported image in pixels',
+      },
+      height: {
+        type: 'number',
+        minimum: 100,
+        maximum: 4000,
+        description: 'Height of the exported image in pixels',
+      },
     },
     required: ['format'],
   },

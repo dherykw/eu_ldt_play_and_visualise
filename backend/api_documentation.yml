@@ -3437,6 +3437,20 @@ paths:
           required: true
           in: query
           name: format
+        - type: number
+          minimum: 100
+          maximum: 4000
+          description: Width of the exported image in pixels
+          required: false
+          in: query
+          name: width
+        - type: number
+          minimum: 100
+          maximum: 4000
+          description: Height of the exported image in pixels
+          required: false
+          in: query
+          name: height
         - type: string
           format: uuid
           description: ID of the data layer associated with the plot

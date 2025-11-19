@@ -351,12 +351,15 @@ function validateImageFormat(format: string): format is ExportImageFormat {
 }
 
 export const exportPlotAsImage = async (
-  req: FastifyRequest<{ Params: PlotParams; Querystring: { format?: string } }>,
+  req: FastifyRequest<{
+    Params: PlotParams;
+    Querystring: { format?: string; width?: number; height?: number };
+  }>,
   res: FastifyReply
 ): Promise<void> => {
   try {
     const { dataLayerId, plotId } = req.params;
-    const { format } = req.query;
+    const { format, width, height } = req.query;
 
     if (!dataLayerId || !plotId) {
       return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
@@ -377,7 +380,9 @@ export const exportPlotAsImage = async (
     const plotImageBuffer = await exportPlotAsImageService(
       dataLayerId,
       plotId,
-      normalizedFormat
+      normalizedFormat,
+      width,
+      height
     );
 
     const mimeTypes: Record<string, string> = {

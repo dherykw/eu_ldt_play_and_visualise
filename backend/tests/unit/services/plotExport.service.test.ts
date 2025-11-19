@@ -407,7 +407,9 @@ describe('exportPlotAsImageService', () => {
       expect(generateChartImage).toHaveBeenCalledWith(
         mockPlotInfo,
         mockData,
-        ExportImageFormat.PNG
+        ExportImageFormat.PNG,
+        undefined,
+        undefined
       );
       expect(result).toBe(mockImageBuffer);
     });
@@ -422,7 +424,9 @@ describe('exportPlotAsImageService', () => {
       expect(generateChartImage).toHaveBeenCalledWith(
         mockPlotInfo,
         mockData,
-        ExportImageFormat.JPEG
+        ExportImageFormat.JPEG,
+        undefined,
+        undefined
       );
       expect(result).toBe(mockImageBuffer);
     });
@@ -437,7 +441,9 @@ describe('exportPlotAsImageService', () => {
       expect(generateChartImage).toHaveBeenCalledWith(
         mockPlotInfo,
         mockData,
-        ExportImageFormat.SVG
+        ExportImageFormat.SVG,
+        undefined,
+        undefined
       );
       expect(result).toBe(mockImageBuffer);
     });
@@ -464,7 +470,9 @@ describe('exportPlotAsImageService', () => {
       expect(generateChartImage).toHaveBeenCalledWith(
         plotWithComplexConfig,
         mockData,
-        ExportImageFormat.PNG
+        ExportImageFormat.PNG,
+        undefined,
+        undefined
       );
     });
   });
@@ -602,7 +610,9 @@ describe('exportPlotAsImageService', () => {
       expect(generateChartImage).toHaveBeenCalledWith(
         mockPlotInfo,
         largeData,
-        ExportImageFormat.PNG
+        ExportImageFormat.PNG,
+        undefined,
+        undefined
       );
       expect(result).toBe(mockImageBuffer);
     });
@@ -630,7 +640,9 @@ describe('exportPlotAsImageService', () => {
           expect(generateChartImage).toHaveBeenCalledWith(
             plot,
             mockData,
-            ExportImageFormat.PNG
+            ExportImageFormat.PNG,
+            undefined,
+            undefined
           );
         })
       );
@@ -652,7 +664,66 @@ describe('exportPlotAsImageService', () => {
       expect(generateChartImage).toHaveBeenCalledWith(
         plotWithEmptyConfig,
         mockData,
-        ExportImageFormat.PNG
+        ExportImageFormat.PNG,
+        undefined,
+        undefined
+      );
+      expect(result).toBe(mockImageBuffer);
+    });
+
+    it('should pass width and height parameters when provided', async () => {
+      const result = await exportPlotAsImageService(
+        mockDataLayerId,
+        mockPlotId,
+        ExportImageFormat.PNG,
+        1024,
+        768
+      );
+
+      expect(generateChartImage).toHaveBeenCalledWith(
+        mockPlotInfo,
+        mockData,
+        ExportImageFormat.PNG,
+        1024,
+        768
+      );
+      expect(result).toBe(mockImageBuffer);
+    });
+
+    it('should pass only width parameter when height is not provided', async () => {
+      const result = await exportPlotAsImageService(
+        mockDataLayerId,
+        mockPlotId,
+        ExportImageFormat.PNG,
+        1920,
+        undefined
+      );
+
+      expect(generateChartImage).toHaveBeenCalledWith(
+        mockPlotInfo,
+        mockData,
+        ExportImageFormat.PNG,
+        1920,
+        undefined
+      );
+      expect(result).toBe(mockImageBuffer);
+    });
+
+    it('should pass only height parameter when width is not provided', async () => {
+      const result = await exportPlotAsImageService(
+        mockDataLayerId,
+        mockPlotId,
+        ExportImageFormat.PNG,
+        undefined,
+        1080
+      );
+
+      expect(generateChartImage).toHaveBeenCalledWith(
+        mockPlotInfo,
+        mockData,
+        ExportImageFormat.PNG,
+        undefined,
+        1080
       );
       expect(result).toBe(mockImageBuffer);
     });

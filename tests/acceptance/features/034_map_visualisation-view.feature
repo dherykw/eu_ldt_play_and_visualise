@@ -53,7 +53,7 @@ Feature: [P&V-VIZ01] Select map to display
     And I click "Map Settings" button
     Then Map is displayed in view mode
 
-  @TC12827 @tech
+  @TC12827 @tech @errorCase
   Scenario: P&V-VIZ01-FTC02 - The system displays an error when map cannot be found or fails to load.
     Given I am logged in as technician
     And I navigate to "Maps"

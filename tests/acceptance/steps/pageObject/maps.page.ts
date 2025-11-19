@@ -97,6 +97,7 @@ export class MapsPage extends CommonPage {
                 retry++;
             }
         }
+        await this.page.waitForLoadState('networkidle');
     }
 
     async waitForZoomToStartChanging() {
@@ -323,10 +324,12 @@ export class MapsPage extends CommonPage {
         else await expect(this.mapItemsListLayersLocator.getByTestId('maps-form-item').filter({hasText: name})).not.toBeVisible()
     }
 
-    async openKanbanMapDetails(name: string) {
+    async openKanbanMapDetails(name: string, shouldMapBeDisplayed = true) {
         await this.mapItemLocator(name).getByRole('button', {name: 'Open'}).click();
-        await this.waitForZoomToStartChanging();
-        await this.waitForZoomToNotChange()
+        if (shouldMapBeDisplayed) {
+            await this.waitForZoomToStartChanging();
+            await this.waitForZoomToNotChange()
+        }
     }
 
     async isMapVisible(name: string, isVisible: boolean) {

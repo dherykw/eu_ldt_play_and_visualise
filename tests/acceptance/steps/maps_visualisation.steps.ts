@@ -54,8 +54,8 @@ Then('layer with name {string} is( not) visible in map layers list', async ({$st
     }
     await mapsPage.isLayerVisibleInMapLayerList(layerName, visible)
 });
-When(/^I click Open on "([^"]*)" map$/, async ({}, mapName: string) => {
-    await mapsPage.openKanbanMapDetails(mapName)
+When(/^I click Open on "([^"]*)" map$/, async ({$tags}, mapName: string) => {
+    await mapsPage.openKanbanMapDetails(mapName, !$tags.includes('@errorCase'))
 });
 
 Then(/^I (can|can not) see maps:$/, async ({}, visible: string, visualisationTable: DataTable) => {

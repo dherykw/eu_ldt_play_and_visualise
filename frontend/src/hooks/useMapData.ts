@@ -6,93 +6,89 @@
  */
 import { useState, useEffect, useMemo } from 'react';
 import { IApiService, CustomError } from '../services/api';
-import fetchMissingSources from '../utils/fetchMissingSourcesSSE';
 import {
   MapDataResponse,
   MapSource,
   MapError,
   UseSourcesDataHookResult,
 } from '../components/Maps/maps.interfaces';
-
-interface RejectedSourceResult {
-  status: 'rejected';
-  reason: MapError;
-}
-
-function isRejectedSourceResult(
-  source: MapSource | RejectedSourceResult,
-): source is RejectedSourceResult {
-  return (source as RejectedSourceResult).status === 'rejected';
-}
+import { useSseResources } from './useSseResources';
 
 const useMapData = (apiService: IApiService, map_id: string): UseSourcesDataHookResult => {
-  const [mapSources, setMapSources] = useState<MapSource[]>([]);
-  const [isLoadingMapData, setIsLoadingMapData] = useState<boolean>(true);
-  const [mapErrors, setMapErrors] = useState<MapError[]>([]);
+  const [layerIds, setLayerIds] = useState<string[]>([]);
+  const [metadataError, setMetadataError] = useState<MapError | null>(null);
+  const [isMetadataLoading, setIsMetadataLoading] = useState<boolean>(true);
+
   useEffect(() => {
     if (!map_id) {
-      setIsLoadingMapData(false);
-      setMapSources([]);
-      setMapErrors([]);
+      setIsMetadataLoading(false);
+      setLayerIds([]);
+      setMetadataError(null);
       return;
     }
 
-    const fetchMapData = async () => {
-      setIsLoadingMapData(true);
-      setMapErrors([]);
-      const fetchedMapData: MapSource[] = [];
-      const currentErrors: MapError[] = [];
-
+    const fetchMapMetadata = async () => {
+      setIsMetadataLoading(true);
+      setLayerIds([]);
+      setMetadataError(null);
       try {
-        const mapDataResponse = await apiService.request<MapDataResponse>(`maps/${map_id}`, 'GET');
-        const layersToFetch = mapDataResponse.layers || [];
-        const uniqueLayerIdsToFetch = Array.from(new Set(layersToFetch.map((layer) => layer.id)));
-        const existingSourceIds = new Set<string>();
-
-        const { fetchedSources, errors } = await fetchMissingSources(
-          apiService,
-          uniqueLayerIdsToFetch,
-          existingSourceIds,
-        );
-
-        const fetchedSourceMap = new Map<string, MapSource>();
-        const rejectedSourceReasons: MapError[] = [];
-
-        fetchedSources.forEach((source) => {
-          if (isRejectedSourceResult(source)) {
-            rejectedSourceReasons.push(source.reason);
-          } else {
-            fetchedSourceMap.set(source.id, source);
-          }
-        });
-
-        fetchedSourceMap.forEach((source) => {
-          fetchedMapData.push(source);
-        });
-
-        currentErrors.push(...errors, ...rejectedSourceReasons);
+        const path = `maps/${map_id}`;
+        const response = await apiService.request<MapDataResponse>(path, 'GET');
+        const layers = response.layers || [];
+        const idsFromResponse = layers.map((layer) => layer.id);
+        const uniqueLayerIds = Array.from(new Set(idsFromResponse));
+        setLayerIds(uniqueLayerIds);
       } catch (error: unknown) {
-        // eslint-disable-next-line prettier/prettier
-        const customError = error instanceof CustomError ? error : new CustomError('Unknown error', 'UNKNOWN_ERROR');
-        currentErrors.push({
+        let customError: CustomError;
+        if (error instanceof CustomError) {
+          customError = error;
+        } else {
+          const message = 'Failed to fetch map metadata';
+          customError = new CustomError(message, 'UNKNOWN_ERROR');
+        }
+        const generatedError: MapError = {
           id: map_id,
           type: 'map',
           error: customError,
-        });
+        };
+        setMetadataError(generatedError);
       } finally {
-        setMapSources(fetchedMapData);
-        setMapErrors(currentErrors);
-        setIsLoadingMapData(false);
+        setIsMetadataLoading(false);
       }
     };
 
-    fetchMapData();
+    fetchMapMetadata();
   }, [apiService, map_id]);
 
-  return useMemo(
+  const sseResult = useSseResources(apiService, layerIds);
+  const { resources, errors: resourceErrors } = sseResult;
+  const areResourcesLoading = sseResult.isLoading;
+
+  const mapSources = useMemo((): MapSource[] => {
+    const transformResourceToSource = (resource: { id: string; data: unknown }): MapSource => ({
+      id: resource.id,
+      type: 'geojson',
+      data: resource.data,
+    });
+    return resources.map(transformResourceToSource);
+  }, [resources]);
+
+  const mapErrors = useMemo((): MapError[] => {
+    const allErrors = [...resourceErrors];
+    if (metadataError) {
+      allErrors.unshift(metadataError);
+    }
+    return allErrors;
+  }, [metadataError, resourceErrors]);
+
+  const isLoadingMapData = isMetadataLoading || areResourcesLoading;
+
+  const result = useMemo(
     () => ({ mapSources, isLoadingMapData, mapErrors }),
     [mapSources, isLoadingMapData, mapErrors],
   );
+
+  return result;
 };
 
 export default useMapData;

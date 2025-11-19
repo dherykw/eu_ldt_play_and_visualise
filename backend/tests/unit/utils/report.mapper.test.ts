@@ -21,8 +21,8 @@ describe('toReportResponse', () => {
         owner_id: 'user-123',
         map_id: 'map-123',
         scope: 'PUBLIC',
-        layers: [{ id: 'layer-1', configuration: { key: 'value' } }],
-        plots: [{ id: 'plot-1', configuration: { key: 'value' } }],
+        layers: ['layer-key-1', 'layer-key-2'],
+        plots: ['plot-uuid-1', 'plot-uuid-2'],
         frecuency: 'weekly',
       },
     };
@@ -35,8 +35,8 @@ describe('toReportResponse', () => {
       description: 'Test Description',
       owner: 'user-123',
       scope: 'PUBLIC',
-      layers: [{ id: 'layer-1', configuration: { key: 'value' } }],
-      plots: [{ id: 'plot-1', configuration: { key: 'value' } }],
+      layers: ['layer-key-1', 'layer-key-2'],
+      plots: ['plot-uuid-1', 'plot-uuid-2'],
       frecuency: 'weekly',
     });
   });
@@ -49,8 +49,8 @@ describe('toReportResponse', () => {
       owner_id: 'user-123',
       map_id: 'map-123',
       scope: 'RESTRICTED',
-      layers: [{ id: 'layer-1', configuration: { key: 'value' } }],
-      plots: [{ id: 'plot-1', configuration: { key: 'value' } }],
+      layers: ['layer-key-3'],
+      plots: ['plot-uuid-3', 'plot-uuid-4'],
       frecuency: 'monthly',
     };
 
@@ -62,8 +62,8 @@ describe('toReportResponse', () => {
       description: 'Test Description',
       owner: 'user-123',
       scope: 'RESTRICTED',
-      layers: [{ id: 'layer-1', configuration: { key: 'value' } }],
-      plots: [{ id: 'plot-1', configuration: { key: 'value' } }],
+      layers: ['layer-key-3'],
+      plots: ['plot-uuid-3', 'plot-uuid-4'],
       frecuency: 'monthly',
     });
   });
@@ -379,6 +379,72 @@ describe('toReportResponse', () => {
       id: 'plot-2',
       configuration: { type: 'line', dashed: true },
     });
+  });
+
+  it('should fall back to report.layers when dataValues.layers is null', () => {
+    const mockReport = {
+      dataValues: {
+        id: 'report-123',
+        name: 'Test Report',
+        description: 'Test Description',
+        owner_id: 'user-123',
+        scope: 'PUBLIC',
+        layers: null,
+        plots: null,
+        frecuency: 'weekly',
+      },
+      layers: [{ id: 'fallback-layer', configuration: { type: 'fallback' } }],
+      plots: [{ id: 'fallback-plot', configuration: { type: 'fallback' } }],
+    };
+
+    const result = toReportResponse(mockReport);
+
+    expect(result.layers).toEqual([
+      { id: 'fallback-layer', configuration: { type: 'fallback' } },
+    ]);
+    expect(result.plots).toEqual([
+      { id: 'fallback-plot', configuration: { type: 'fallback' } },
+    ]);
+  });
+
+  it('should fall back to empty arrays when both dataValues and direct layers/plots are null', () => {
+    const mockReport = {
+      dataValues: {
+        id: 'report-123',
+        name: 'Test Report',
+        description: 'Test Description',
+        owner_id: 'user-123',
+        scope: 'PUBLIC',
+        layers: null,
+        plots: null,
+        frecuency: 'weekly',
+      },
+      layers: null,
+      plots: null,
+    };
+
+    const result = toReportResponse(mockReport);
+
+    expect(result.layers).toEqual([]);
+    expect(result.plots).toEqual([]);
+  });
+
+  it('should handle report without dataValues and with null layers/plots', () => {
+    const mockReport = {
+      id: 'report-123',
+      name: 'Test Report',
+      description: 'Test Description',
+      owner_id: 'user-123',
+      scope: 'PUBLIC',
+      layers: null,
+      plots: null,
+      frecuency: 'weekly',
+    };
+
+    const result = toReportResponse(mockReport);
+
+    expect(result.layers).toEqual([]);
+    expect(result.plots).toEqual([]);
   });
 });
 

@@ -8,34 +8,6 @@
 import { FastifySchema } from 'fastify';
 import { errorResponseSchema } from './map.schema.js';
 
-export const reportConfigurationSchema = {
-  type: 'object',
-  properties: {
-    key: { type: 'string' },
-  },
-  additionalProperties: { type: 'string' },
-  required: ['key'],
-  description: 'Configuration object for layers and plots',
-};
-
-export const reportLayerSchema = {
-  type: 'object',
-  properties: {
-    id: { type: 'string', format: 'uuid' },
-    configuration: reportConfigurationSchema,
-  },
-  required: ['id', 'configuration'],
-};
-
-export const reportPlotSchema = {
-  type: 'object',
-  properties: {
-    id: { type: 'string', format: 'uuid' },
-    configuration: reportConfigurationSchema,
-  },
-  required: ['id', 'configuration'],
-};
-
 export const scopeSchema = {
   type: 'string',
   enum: ['PRIVATE', 'RESTRICTED', 'PUBLIC'],
@@ -274,6 +246,39 @@ export const updateReportSchema: FastifySchema = {
   body: reportBodySchema,
   response: {
     200: reportItemSchema,
+    400: errorResponseSchema,
+    401: errorResponseSchema,
+    404: errorResponseSchema,
+    500: errorResponseSchema,
+  },
+};
+
+export const deleteReportSchema: FastifySchema = {
+  tags: ['Reports'],
+  summary: 'Delete a report',
+  description:
+    'Deletes a report identified by its unique ID within a specific map',
+  params: {
+    type: 'object',
+    required: ['mapId', 'reportId'],
+    properties: {
+      mapId: {
+        type: 'string',
+        format: 'uuid',
+        description: 'ID of the map',
+      },
+      reportId: {
+        type: 'string',
+        format: 'uuid',
+        description: 'ID of the report to delete',
+      },
+    },
+  },
+  response: {
+    204: {
+      type: 'null',
+      description: 'Report deleted successfully',
+    },
     400: errorResponseSchema,
     401: errorResponseSchema,
     404: errorResponseSchema,

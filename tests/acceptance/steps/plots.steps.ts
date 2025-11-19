@@ -10,12 +10,15 @@ import {DataTable} from "playwright-bdd";
 import {expect} from "@playwright/test";
 import {blockEditing, blockResponses} from "../support/commonFunctions";
 import {PlotsPage} from "./pageObject/plots.page";
+import {MapsPage} from "./pageObject/maps.page";
 
 
 let plotsPage: PlotsPage
+let mapsPage: MapsPage
 
 Before(async ({page}) => {
     plotsPage = new PlotsPage(page);
+    mapsPage = new MapsPage(page);
 });
 
 
@@ -52,4 +55,26 @@ When(/^plots are unavailable$/, async ({page}) => {
 
 When(/^plots delete is unavailable$/, async ({page}) => {
     await blockEditing(page, /\/plots/, 'DELETE');
+});
+
+When(/^I (add|update) plots in map with:$/, async ({}, action: string, layerTable: DataTable) => {
+    if (!await mapsPage.addPlotToMapButton.isVisible()) await mapsPage.layerPlotButtonLocator.click();
+    if (action === 'add') await mapsPage.fillAddingPlotToMapForm(layerTable.hashes())
+    if (action === 'update') await mapsPage.fillPlotForm(layerTable.hashes()[0])
+});
+
+When(/^plot icon is visible on map$/, async () => {
+    await expect(plotsPage.plotIconLocator).toBeVisible();
+});
+When(/^I click on plot icon$/, async () => {
+    await plotsPage.plotIconLocator.click();
+
+});
+Then(/^I can see plot details:$/, async ({}, listOfPlots: DataTable) => {
+    await expect(plotsPage.plotDetailsLocator).toBeVisible();
+    await plotsPage.verifyPlotsAreVisible(listOfPlots.hashes());
+});
+
+Then(/^I can see "([^"]*)" message$/, async ({page}, message:string) => {
+    await expect(page.getByText(message)).toBeVisible();
 });

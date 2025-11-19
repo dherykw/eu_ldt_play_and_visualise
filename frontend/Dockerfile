@@ -10,17 +10,19 @@ RUN npm install --legacy-peer-deps
 COPY . .
 
 # Build the application
+RUN npm cache clean --force
 RUN npm run build
 
-# Development command (keep the container running for development)
-# CMD ["tail", "-f", "/dev/null"]
-
-# # Production Stage
-FROM nginxinc/nginx-unprivileged:stable-alpine AS production
+# Production Stage
+FROM nginx:stable-alpine AS production
 WORKDIR /usr/share/nginx/html
 
 # Copy the build output to replace the default nginx contents
 COPY --from=builder /app/dist /usr/share/nginx/html
+
+# Fix permissions for all files so nginx can read them
+RUN find /usr/share/nginx/html -type f -exec chmod 644 {} \; && \
+    find /usr/share/nginx/html -type d -exec chmod 755 {} \;
 
 # Copy the custom Nginx configuration
 COPY nginx.conf /etc/nginx/conf.d/default.conf
@@ -28,5 +30,4 @@ COPY nginx.conf /etc/nginx/conf.d/default.conf
 # Expose port 8080
 EXPOSE 8080
 
-# Command to start Nginx (already configured in the base image)
-# CMD ["nginx", "-g", "daemon off;"]
+# CMD is already in base image - nginx starts automatically

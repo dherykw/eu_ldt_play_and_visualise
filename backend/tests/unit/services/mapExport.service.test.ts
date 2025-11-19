@@ -8,7 +8,7 @@
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import sharp from 'sharp';
-import mbgl from '@maplibre/maplibre-gl-native';
+
 import https from 'node:https';
 import { EventEmitter } from 'node:events';
 import { IncomingMessage } from 'node:http';
@@ -28,32 +28,26 @@ vi.mock('../../../src/services/dataLayerData.service');
 vi.mock('../../../src/utils/mapsLayers.js');
 vi.mock('sharp');
 vi.mock('https');
-vi.mock('@maplibre/maplibre-gl-native', () => {
-  const mockMapInstance = {
-    load: vi.fn((style, callback) => callback(null)),
-    addSource: vi.fn(),
-    addLayer: vi.fn(),
-    render: vi.fn((options, callback) =>
-      callback(null, Buffer.from('mocked-pixel-data'))
-    ),
-    release: vi.fn(),
-  };
-  return {
-    default: {
-      Map: vi.fn(() => mockMapInstance),
-    },
-    Map: vi.fn(() => mockMapInstance),
-  };
-});
-
+let globalMockMapInstance: any;
+function MockMap() {
+  return globalMockMapInstance;
+}
+vi.mock('@maplibre/maplibre-gl-native', () => ({
+  default: { Map: MockMap },
+  Map: MockMap,
+}));
 const mockMapId = 'map-id-123';
-const mockUserId = 'user-id-abc';
 const mockRawMapBuffer = Buffer.from('raw-pixel-data');
 const mockFinalImageBuffer = Buffer.from('final-processed-image');
 
 const mockMapData = {
   id: mockMapId,
+  name: 'Test Map',
+  owner: 'test-owner',
+  scope: 'PUBLIC' as import('../../../src/types/map.types').MapScope,
+  description: 'A test map',
   style_url: 'style-1',
+  map_image: '',
   layers: [
     {
       id: 'layer-1',
@@ -64,6 +58,7 @@ const mockMapData = {
       configuration: { name: 'Layer 2', color: '#00ff00', key: 'layer-2-key' },
     },
   ],
+  plots: [],
   municipalities: [
     {
       geographicalBoundary: {
@@ -72,20 +67,14 @@ const mockMapData = {
         minLongitude: -4,
         maxLongitude: -2,
       },
+      id: 'mun-1',
+      name: 'Test Municipality',
     },
   ],
 };
 
 describe('mapExport.service', () => {
-  const mockMapInstance = {
-    load: vi.fn(),
-    addSource: vi.fn(),
-    addLayer: vi.fn(),
-    render: vi.fn((options, callback) => {
-      callback(null, mockRawMapBuffer);
-    }),
-    release: vi.fn(),
-  };
+  let mockMapInstance: any;
 
   const mockSharpInstance = {
     png: vi.fn().mockReturnThis(),
@@ -96,6 +85,16 @@ describe('mapExport.service', () => {
   };
 
   beforeEach(() => {
+    mockMapInstance = {
+      load: vi.fn(),
+      addSource: vi.fn(),
+      addLayer: vi.fn(),
+      render: vi.fn((options, callback) => {
+        callback(null, mockRawMapBuffer);
+      }),
+      release: vi.fn(),
+    };
+    globalMockMapInstance = mockMapInstance;
     vi.clearAllMocks();
     vi.mocked(mapService.getMapByIdService).mockResolvedValue(
       mockMapData as any
@@ -112,7 +111,6 @@ describe('mapExport.service', () => {
     vi.mocked(mapsLayersUtils.mapLayerConfigToLayerProps).mockReturnValue({
       layer: { id: 'mock-layer', type: 'fill', source: 'mock-source' } as any,
     });
-    vi.mocked(mbgl.Map).mockReturnValue(mockMapInstance as any);
     vi.mocked(sharp).mockReturnValue(mockSharpInstance as any);
   });
 
@@ -125,12 +123,8 @@ describe('mapExport.service', () => {
         legend: false,
       };
 
-      const result = await exportMapAsImage(mockMapId, mockUserId, exportData);
+      const result = await exportMapAsImage(mockMapData, exportData);
 
-      expect(mapService.getMapByIdService).toHaveBeenCalledWith(
-        mockMapId,
-        mockUserId
-      );
       expect(dataLayerDataService.fetchDataLayerData).toHaveBeenCalledTimes(
         1 + mockMapData.layers.length
       );
@@ -168,7 +162,7 @@ describe('mapExport.service', () => {
         legend: true,
       };
 
-      await exportMapAsImage(mockMapId, mockUserId, exportData);
+      await exportMapAsImage(mockMapData, exportData);
 
       expect(sharp).toHaveBeenCalledTimes(2);
       expect(mockSharpInstance.composite).toHaveBeenCalledWith(
@@ -184,7 +178,7 @@ describe('mapExport.service', () => {
         legend: false,
       };
 
-      await exportMapAsImage(mockMapId, mockUserId, exportData);
+      await exportMapAsImage(mockMapData, exportData);
 
       expect(mockSharpInstance.jpeg).toHaveBeenCalled();
     });
@@ -197,7 +191,7 @@ describe('mapExport.service', () => {
         legend: false,
       };
 
-      await exportMapAsImage(mockMapId, mockUserId, exportData);
+      await exportMapAsImage(mockMapData, exportData);
 
       expect(mockSharpInstance.gif).toHaveBeenCalled();
     });
@@ -210,7 +204,7 @@ describe('mapExport.service', () => {
         legend: false,
       };
 
-      const result = await exportMapAsImage(mockMapId, mockUserId, exportData);
+      const result = await exportMapAsImage(mockMapData, exportData);
 
       expect(mockSharpInstance.png).toHaveBeenCalled();
       const resultString = result.toString('utf-8');
@@ -229,9 +223,9 @@ describe('mapExport.service', () => {
         legend: false,
       };
 
-      await expect(
-        exportMapAsImage(mockMapId, mockUserId, exportData)
-      ).rejects.toThrow('map not found');
+      await expect(exportMapAsImage(null, exportData)).rejects.toThrow(
+        'map not found'
+      );
     });
 
     it('should only render specified layers', async () => {
@@ -243,12 +237,7 @@ describe('mapExport.service', () => {
       };
       const onlyLayers = ['layer-1-key'];
 
-      await exportMapAsImage(mockMapId, mockUserId, exportData, onlyLayers);
-
-      expect(mapService.getMapByIdService).toHaveBeenCalledWith(
-        mockMapId,
-        mockUserId
-      );
+      await exportMapAsImage(mockMapData, exportData, onlyLayers);
 
       expect(dataLayerDataService.fetchDataLayerData).toHaveBeenCalledWith(
         'style-1',
@@ -425,14 +414,10 @@ describe('mapExport.service', () => {
     });
 
     it('should fetch map, process unique layers, and combine their GeoJSON data', async () => {
-      const result = await exportMapAsData(mockMapId, mockUserId);
+      const result = await exportMapAsData(mockMapData);
 
-      expect(mapService.getMapByIdService).toHaveBeenCalledWith(
-        mockMapId,
-        mockUserId
-      );
       expect(mapsLayersUtils.sortLayers).toHaveBeenCalledWith(
-        mockMapDataWithDuplicateLayers.layers
+        mockMapData.layers
       );
 
       expect(dataLayerDataService.fetchDataLayerData).toHaveBeenCalledTimes(2);
@@ -463,7 +448,7 @@ describe('mapExport.service', () => {
         bounds: null,
       });
 
-      const result = await exportMapAsData(mockMapId, mockUserId);
+      const result = await exportMapAsData(mockMapData);
 
       expect(dataLayerDataService.fetchDataLayerData).toHaveBeenCalledTimes(2);
       expect(result.type).toBe('FeatureCollection');
@@ -473,9 +458,7 @@ describe('mapExport.service', () => {
     it('should throw an error if the map is not found', async () => {
       vi.mocked(mapService.getMapByIdService).mockResolvedValue(null);
 
-      await expect(exportMapAsData(mockMapId, mockUserId)).rejects.toThrow(
-        'map not found'
-      );
+      await expect(exportMapAsData(null)).rejects.toThrow('map not found');
     });
   });
 });

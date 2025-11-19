@@ -4878,6 +4878,71 @@ paths:
                 type: string
             required:
               - error
+    delete:
+      summary: Delete a report
+      description: Deletes a report identified by its unique ID within a specific map
+      tags:
+        - Reports
+      parameters:
+        - type: string
+          format: uuid
+          description: ID of the map
+          required: true
+          in: path
+          name: mapId
+        - type: string
+          format: uuid
+          description: ID of the report to delete
+          required: true
+          in: path
+          name: reportId
+      responses:
+        '204':
+          description: Report deleted successfully
+        '400':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+        '401':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+        '404':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+        '500':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
   /api/maps/{mapId}/reports/name/{name}:
     get:
       summary: Get report by name

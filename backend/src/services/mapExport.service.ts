@@ -15,19 +15,16 @@ import {
 } from '../utils/mapExport.js';
 import { GeoJSONFeatureCollection } from '../utils/apiResponseTransformer/commonGeoJsonUtils.js';
 import { DataLayerDataType } from '../types/dataLayer.types.js';
-import { getMapByIdService } from './map.service.js';
 import { ExportParams } from '../types/export.type.js';
 import { sortLayers } from '../utils/mapsLayers.js';
+import { MapResponse } from '../utils/maps.mapper.js';
 
 export async function exportMapAsImage(
-  mapId: string,
-  userId: string,
+  mapData: MapResponse | null,
   exportData: ExportParams,
   onlyLayers: string[] = []
 ): Promise<Buffer> {
   const { format, width, height, legend } = exportData;
-
-  const mapData = await getMapByIdService(mapId, userId);
 
   if (!mapData) {
     throw new Error('map not found');
@@ -82,11 +79,8 @@ export async function exportMapAsImage(
 }
 
 export async function exportMapAsData(
-  mapId: string,
-  userId: string
+  mapData: MapResponse | null
 ): Promise<GeoJSONFeatureCollection> {
-  const mapData = await getMapByIdService(mapId, userId);
-
   if (!mapData) {
     throw new Error('map not found');
   }

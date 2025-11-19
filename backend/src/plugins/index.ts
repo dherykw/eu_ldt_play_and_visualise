@@ -12,6 +12,7 @@
  */
 import cors from '@fastify/cors';
 import { FastifyInstance } from 'fastify';
+import ssePlugin from 'fastify-sse-v2';
 import authPlugin from './auth.js';
 import cookiePlugin from './cookie.js';
 import { setupMorganLogger } from './logging/logger.js';
@@ -46,4 +47,7 @@ export async function registerPlugins(server: FastifyInstance) {
 
   // Cookie
   await server.register(cookiePlugin);
+
+  // SSE
+  await server.register(ssePlugin);
 }

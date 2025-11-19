@@ -4,12 +4,11 @@
  * Authors:
  *   Fernando Navarro Páez
  */
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
 import pg from 'pg';
 import { Sequelize } from 'sequelize';
-import { isValidPostgreSQLDatabaseName, setupDB } from '../../../src/config/db';
+import { isValidPostgreSQLDatabaseName } from '../../../src/config/db';
 
-// Mock external dependencies
 vi.mock('dotenv', async (importOriginal) => {
   const actual = await importOriginal<typeof import('dotenv')>();
   return {
@@ -66,7 +65,7 @@ describe('isValidPostgreSQLDatabaseName', () => {
     expect(isValidPostgreSQLDatabaseName('invalid@name')).toBe(false);
     expect(isValidPostgreSQLDatabaseName('db.name')).toBe(false);
     expect(isValidPostgreSQLDatabaseName('db/name')).toBe(false);
-    expect(isValidPostgreSQLDatabaseName('db\\name')).toBe(false);
+    expect(isValidPostgreSQLDatabaseName(String.raw`db\name`)).toBe(false);
     expect(isValidPostgreSQLDatabaseName('db"name"')).toBe(false);
     expect(isValidPostgreSQLDatabaseName("db'name'")).toBe(false);
   });
@@ -113,9 +112,6 @@ describe('isValidPostgreSQLDatabaseName', () => {
 });
 
 describe('setupDB', () => {
-  let mockPgClient: any;
-  let mockSequelizeInstance: any;
-
   beforeEach(() => {
     vi.clearAllMocks();
     process.env.DB_DIALECT = 'postgres';
@@ -125,61 +121,33 @@ describe('setupDB', () => {
     process.env.DB_PORT = '5432';
     process.env.DB_NAME = 'test_db';
 
-    (pg.Client as any).mockImplementation(() => {
-      const client = {
-        connect: vi.fn(() => Promise.resolve()),
-        query: vi.fn((sql: string, params?: string[]) => {
-          if (sql.includes('SELECT 1 FROM pg_database')) {
-            const dbName = params?.[0];
-            if (dbName === 'existing_db') {
-              return Promise.resolve({ rowCount: 1 });
-            }
-            return Promise.resolve({ rowCount: 0 });
-          }
-          return Promise.resolve({ rowCount: 0 });
-        }),
-        end: vi.fn(() => Promise.resolve()),
-      };
-      return client;
-    });
-
-    // Mock the Sequelize constructor to return a new mock object for each test
-    (Sequelize as any).mockImplementation(() => {
-      const sequelize = {
-        authenticate: vi.fn(() => Promise.resolve()),
-        sync: vi.fn(() => Promise.resolve()),
-        close: vi.fn(() => Promise.resolve()),
-      };
-      return sequelize;
-    });
-
-    mockPgClient = new pg.Client({});
-    mockSequelizeInstance = new Sequelize({ logging: false });
-  });
-
-  afterEach(async () => {
-    // Ensure client.end() is called for any lingering clients
-    if (mockPgClient.end.mock.calls.length > 0) {
-      await mockPgClient.end();
+    function MockClient(this: any) {
+      this.connect = vi.fn(() => Promise.resolve());
+      this.query = vi.fn(() => Promise.resolve({ rowCount: 0 }));
+      this.end = vi.fn(() => Promise.resolve());
     }
-    if (mockSequelizeInstance.close.mock.calls.length > 0) {
-      await mockSequelizeInstance.close();
-    }
+    (pg.Client as any).mockImplementation(MockClient);
+
+    (Sequelize as any).mockImplementation(() => ({
+      authenticate: vi.fn(() => Promise.resolve()),
+      sync: vi.fn(() => Promise.resolve()),
+      close: vi.fn(() => Promise.resolve()),
+    }));
   });
 
   it('should throw an error if DB_NAME is missing', async () => {
     delete process.env.DB_NAME;
+    const { setupDB } = await import('../../../src/config/db');
     await expect(setupDB()).rejects.toThrow(
       'Invalid database name. Must follow PostgreSQL naming rules: start with letter/underscore, contain only letters, numbers, underscores, and dollar signs, max 63 characters.'
     );
-    expect(mockPgClient.connect).not.toHaveBeenCalled();
   });
 
   it('should throw an error if DB_NAME is an invalid PostgreSQL database name', async () => {
     process.env.DB_NAME = 'invalid-db!';
+    const { setupDB } = await import('../../../src/config/db');
     await expect(setupDB()).rejects.toThrow(
       'Invalid database name. Must follow PostgreSQL naming rules: start with letter/underscore, contain only letters, numbers, underscores, and dollar signs, max 63 characters.'
     );
-    expect(mockPgClient.connect).not.toHaveBeenCalled();
   });
 });

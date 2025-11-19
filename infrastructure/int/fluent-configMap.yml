@@ -2,7 +2,7 @@ apiVersion: v1
 kind: ConfigMap
 metadata:
   name: fluent-configmap
-  namespace: participate
+  namespace: playvisualise
 data:
   fluent-bit.conf: |
     [SERVICE]

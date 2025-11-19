@@ -13,9 +13,10 @@ data:
 
     [INPUT]
         Name        tail
-        Path        /code/log/app.log
+        Path        /app/dist/plugins/logging/logs/*.log
+        Path_Key          filename
         Tag         app.log
-        DB          /code/log/flb_kube.db
+        DB         /app/dist/plugins/logging/logs/flb_kube.db
         Refresh_Interval 5
         Parser      json
 

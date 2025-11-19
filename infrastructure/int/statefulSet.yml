@@ -163,6 +163,9 @@ spec:
       volumes:
       - name: fluentbit-buffer
         emptyDir: {}
+      - name: config
+        configMap:
+          name: fluent-configmap
       - name: tool1pgstorage
         persistentVolumeClaim:
           claimName: postgres-pvc

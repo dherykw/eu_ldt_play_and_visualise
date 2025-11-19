@@ -9,37 +9,6 @@ Feature: [P&V-PLO02] Modify the configuration of an existing plot for a data lay
     Given I am logged in as technician
     And I navigate to "Data Layers"
 
-  @precondition
-  Scenario Outline: Precondition - Create a plot to be modify
-    And I filter data with "AT_Test_plots_edit"
-    And I open more "AT_Test_plots_edit" in table
-    And I click "Plots" menu item
-    And I click "New plot" button
-    Then a form to add a new plot is displayed
-    When I choose "Bar Diagram" in plot type
-    Then specific plot configuration options for "Bar Diagram" are displayed
-    When I fill general plot details:
-      | Name   | Association Type |
-      | <name> | Layer            |
-    And I configure plot options:
-      | Option       | Value       |
-      | X Axis Title | X Title     |
-      | Y Axis Title | Y Title     |
-      | Categories   | Building Id |
-      | Values       | Cost        |
-      | Bar style    | Horizontal  |
-    And I click "Save" button
-    Then warning dialog "Save" appear
-    When I click "Save" button
-    Then "A new plot has been added" message is displayed
-    And the new plot "Edit_Plot" is listed in available plots
-
-    Examples:
-      | name            |
-      | Edit_Plot       |
-      | Duplicated_Plot |
-
-
   @TC12695
   Scenario Outline: P&V-PLO02-FTC02 - The system displays a validation error when attempting to modify a plot with missing required fields
     And I filter data with "AT_Test_plots_edit"
@@ -54,7 +23,7 @@ Feature: [P&V-PLO02] Modify the configuration of an existing plot for a data lay
       | Option       | Value        |
       | X Axis Title | <XAxisTitle> |
       | Y Axis Title | <YAxisTitle> |
-      | Bar style    | Horizontal  |
+      | Bar style    | Horizontal   |
     And I click "Save" button
     Then warning dialog "Save" appear
     When I click "Save" button
@@ -79,12 +48,12 @@ Feature: [P&V-PLO02] Modify the configuration of an existing plot for a data lay
       | Name             | Association Type |
       | UCS_Bar_plot_API | Layer            |
     And I configure plot options:
-      | Option       | Value       |
-      | X Axis Title | X Title     |
-      | Y Axis Title | Y Title     |
-      | Categories   | Building Id |
-      | Values       | Cost        |
-      | Bar style    | Horizontal  |
+      | Option       | Value      |
+      | X Axis Title | X Title    |
+      | Y Axis Title | Y Title    |
+      | Categories   | Capin      |
+      | Values       | Pop Other  |
+      | Bar style    | Horizontal |
     And plots are unavailable
     And I click "Save" button
     Then warning dialog "Save" appear
@@ -138,8 +107,8 @@ Feature: [P&V-PLO02] Modify the configuration of an existing plot for a data lay
       | Option       | Value          |
       | X Axis Title | X Title Edited |
       | Y Axis Title | Y Title Edited |
-      | Categories   | Quadkey        |
-      | Values       | Building Id    |
+      | Categories   | Cityalt        |
+      | Values       | Capin          |
       | Bar style    | Horizontal     |
     And I click "Save" button
     Then warning dialog "Save" appear

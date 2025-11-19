@@ -6,11 +6,11 @@
  *   Fernando Navarro Páez
  */
 import {
-  ReportListResponse,
+  ReportResponseData,
   ReportWithMapResponse,
 } from '../types/report.types.js';
 
-export function toReportResponse(report: any): ReportListResponse {
+export function toReportResponse(report: any): ReportResponseData {
   return {
     id: report?.dataValues?.id ?? report?.id,
     name: report?.dataValues?.name ?? report?.name,

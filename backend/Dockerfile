@@ -1,5 +1,7 @@
+ARG NODE_VERSION=22.15.0
+
 # Builder Stage
-FROM node:22-slim AS builder
+FROM node:${NODE_VERSION}-slim AS builder
 WORKDIR /app
 
 # Copy package files and install dependencies
@@ -15,14 +17,12 @@ COPY src/ ./src
 # Build the application and validate output
 RUN npm run build
 
-# CMD ["tail", "-f", "/dev/null"]
-
 # Production Stage
 FROM ubuntu:22.04 AS production
+ARG NODE_VERSION
 
 # Add environment variables
 ENV NODE_ENV=production
-
 ENV APP_NAME='EU LDT Play and Visualise'
 ENV APP_VERSION='0.0.1'
 ENV SERVICE_NAME='Play and Visualise Backend'
@@ -35,12 +35,19 @@ ENV DB_DIALECT='postgres'
 ENV DB_PORT=5432
 
 RUN apt-get update && \
-    apt-get install -y --no-install-recommends ca-certificates curl gnupg && \
-    \
-    curl -fsSL https://deb.nodesource.com/setup_22.x | bash - && \
-    apt-get install -y nodejs && \
+    apt-get install -y --no-install-recommends \
+        ca-certificates \
+        curl \
+        gnupg \
+        xz-utils \
+    && \
+    curl -fsSL "https://nodejs.org/dist/v${NODE_VERSION}/node-v${NODE_VERSION}-linux-x64.tar.xz" -o nodejs.tar.xz && \
+    tar -xJf nodejs.tar.xz -C /usr/local --strip-components=1 --no-same-owner && \
+    rm nodejs.tar.xz && \
     \
     apt-get install -y --no-install-recommends \
+        fontconfig \
+        fonts-liberation \
         libcurl4 \
         libegl1 \
         libgl1 \
@@ -52,8 +59,6 @@ RUN apt-get update && \
         libuv1-dev \
         libwebp-dev \
         xvfb \
-        fonts-liberation \
-        fontconfig \
     && \
     fc-cache -f -v && \
     adduser --system --group node && \
@@ -62,19 +67,19 @@ RUN apt-get update && \
 
 WORKDIR /app
 
-# Copy only necessary files
-COPY --from=builder /app/dist ./dist
-COPY --from=builder /app/node_modules ./node_modules
-COPY --from=builder /app/package*.json ./
+# Copy files and change ownership to node BEFORE switching user
+COPY --from=builder --chown=node:node /app/dist ./dist
+COPY --from=builder --chown=node:node /app/node_modules ./node_modules
+COPY --from=builder --chown=node:node /app/package*.json ./
 
-RUN mkdir -p /app/dist/plugins/logging/logs
-RUN chown -R node:node /app/dist/plugins/logging/logs
-RUN touch /app/api_documentation.yml
-RUN chown -R node:node /app/api_documentation.yml
+RUN mkdir -p /app/dist/plugins/logging/logs \
+    && chown -R node:node /app/dist/plugins/logging/logs \
+    && touch /app/api_documentation.yml \
+    && chown -R node:node /app/api_documentation.yml
 
 USER node
 
 EXPOSE 3000
 
-# Start the app
+# Start the app. If we use array syntax, it doesn't run, so we use xvfb-run this way
 CMD xvfb-run --auto-servernum --server-args="-screen 0 1024x768x24" npm start

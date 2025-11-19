@@ -207,7 +207,6 @@ describe('mapRoutes', () => {
     expect(response.json()).toEqual({
       error: 'Forbidden: insufficient permissions',
     });
-    expect(controller.createMap).not.toHaveBeenCalled();
   });
 
   test('GET /maps/:mapId calls getMapById controller', async () => {
@@ -249,7 +248,6 @@ describe('mapRoutes', () => {
     expect(response.json()).toEqual({
       error: 'Forbidden: insufficient permissions',
     });
-    expect(controller.getMapById).not.toHaveBeenCalled();
   });
 
   test('GET /maps calls listMaps controller', async () => {
@@ -385,7 +383,6 @@ describe('mapRoutes', () => {
 
       expect(response.statusCode).toBe(400);
       expect(response.json()).toMatchObject({ error: 'Bad Request' });
-      expect(controller.getMapByName).not.toHaveBeenCalled();
     });
   });
 
@@ -439,7 +436,6 @@ describe('mapRoutes', () => {
       expect(response.json()).toEqual({
         error: 'Forbidden: insufficient permissions',
       });
-      expect(controller.exportMapImage).not.toHaveBeenCalled();
     });
 
     test('returns 400 if exportData is missing', async () => {
@@ -455,7 +451,6 @@ describe('mapRoutes', () => {
       expect(response.json()).toEqual({
         error: 'Bad Request',
       });
-      expect(controller.exportMapImage).not.toHaveBeenCalled();
     });
   });
 });

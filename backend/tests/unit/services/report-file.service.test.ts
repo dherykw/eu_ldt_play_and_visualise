@@ -68,7 +68,11 @@ describe('Report File Service', () => {
       setTextColor: vi.fn(),
     };
 
-    vi.mocked(jsPDF).mockImplementation(() => mockJsPdfInstance);
+    (jsPDF as unknown as any).mockImplementation(function jsPDFMockConstructor(
+      this: any
+    ) {
+      return mockJsPdfInstance;
+    });
     vi.mocked(getReportWithMapByIdService).mockResolvedValue(mockReport);
     vi.mocked(exportMapAsImage).mockResolvedValue(mockMapImage);
   });

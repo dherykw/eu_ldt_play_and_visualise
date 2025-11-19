@@ -63,7 +63,10 @@ describe('startNotificationService', () => {
 
     mockHandleNewNotificationEvent = vi.fn();
 
-    mockLeaderElectorImpl = vi.fn(() => mockLeaderElectorInstance) as any;
+    function MockLeaderElectorImpl() {
+      return mockLeaderElectorInstance;
+    }
+    mockLeaderElectorImpl = vi.fn(MockLeaderElectorImpl) as any;
 
     // Set environment variables for dbConfig
     process.env.DB_USERNAME = mockDbConfig.user;

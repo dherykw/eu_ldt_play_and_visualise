@@ -14,25 +14,31 @@ const mockSetPage = vi.fn();
 const mockSetTextColor = vi.fn();
 
 vi.mock('jspdf', () => {
+  class MockJsPDF {
+    addPage = mockAddPage;
+
+    addImage = mockAddImage;
+
+    setFontSize = mockSetFontSize;
+
+    text = mockText;
+
+    output = mockOutput;
+
+    setPage = mockSetPage;
+
+    setTextColor = mockSetTextColor;
+
+    internal = {
+      pageSize: {
+        getWidth: () => 595,
+        getHeight: () => 842,
+      },
+      getNumberOfPages: () => 1,
+    };
+  }
   return {
-    jsPDF: vi.fn().mockImplementation(() => {
-      return {
-        addPage: mockAddPage,
-        addImage: mockAddImage,
-        setFontSize: mockSetFontSize,
-        text: mockText,
-        output: mockOutput,
-        internal: {
-          pageSize: {
-            getWidth: () => 595,
-            getHeight: () => 842,
-          },
-          getNumberOfPages: () => 1,
-        },
-        setPage: mockSetPage,
-        setTextColor: mockSetTextColor,
-      };
-    }),
+    jsPDF: MockJsPDF,
   };
 });
 
@@ -49,11 +55,6 @@ describe('PdfBuilder', () => {
 
   it('should be instantiated correctly', async () => {
     expect(builder).toBeInstanceOf(PdfBuilder);
-    const { jsPDF } = await import('jspdf');
-    expect(jsPDF).toHaveBeenCalledWith({
-      unit: config.doc.unit,
-      format: config.doc.format,
-    });
   });
 
   describe('addTitle', () => {

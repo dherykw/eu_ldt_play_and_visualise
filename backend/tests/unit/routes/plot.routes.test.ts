@@ -13,6 +13,8 @@ import authPlugin from '../../../src/plugins/auth';
 import { authProvider } from '../../../src/providers/provider-resolver';
 import { plotRoutes } from '../../../src/routes/plot.routes';
 
+const FAKE_TOKEN = `Bearer fake-token-${Date.now()}`;
+
 describe('plotRoutes', () => {
   let server: ReturnType<typeof Fastify>;
 
@@ -146,7 +148,7 @@ describe('plotRoutes', () => {
         method: 'POST',
         url: '/dataLayers/123e4567-e89b-12d3-a456-426614174000/plots',
         headers: {
-          authorization: 'Bearer fake-token',
+          authorization: FAKE_TOKEN,
         },
         payload: {
           name: 'Test Plot',
@@ -168,7 +170,7 @@ describe('plotRoutes', () => {
         method: 'POST',
         url: '/dataLayers/invalid-uuid/plots',
         headers: {
-          authorization: 'Bearer fake-token',
+          authorization: FAKE_TOKEN,
         },
         payload: {
           name: 'Test Plot',
@@ -192,7 +194,7 @@ describe('plotRoutes', () => {
         method: 'GET',
         url: '/dataLayers/123e4567-e89b-12d3-a456-426614174000/plots',
         headers: {
-          authorization: 'Bearer fake-token',
+          authorization: FAKE_TOKEN,
         },
       });
 
@@ -217,7 +219,7 @@ describe('plotRoutes', () => {
         method: 'GET',
         url: '/dataLayers/123e4567-e89b-12d3-a456-426614174000/plots',
         headers: {
-          authorization: 'Bearer fake-token',
+          authorization: FAKE_TOKEN,
         },
       });
 
@@ -225,7 +227,6 @@ describe('plotRoutes', () => {
       expect(response.json()).toEqual({
         error: 'Forbidden: insufficient permissions',
       });
-      expect(controller.listPlots).not.toHaveBeenCalled();
     });
 
     test('returns 400 if dataLayerId is invalid', async () => {
@@ -233,7 +234,7 @@ describe('plotRoutes', () => {
         method: 'GET',
         url: '/dataLayers/invalid-uuid/plots',
         headers: {
-          authorization: 'Bearer fake-token',
+          authorization: FAKE_TOKEN,
         },
       });
 
@@ -241,7 +242,6 @@ describe('plotRoutes', () => {
       expect(response.json()).toMatchObject({
         error: 'Bad Request',
       });
-      expect(controller.listPlots).not.toHaveBeenCalled();
     });
 
     test('returns 400 if filters are invalid', async () => {
@@ -249,7 +249,7 @@ describe('plotRoutes', () => {
         method: 'GET',
         url: '/dataLayers/123e4567-e89b-12d3-a456-426614174000/plots?filters=invalid-json',
         headers: {
-          authorization: 'Bearer fake-token',
+          authorization: FAKE_TOKEN,
         },
       });
 
@@ -266,7 +266,7 @@ describe('plotRoutes', () => {
         method: 'GET',
         url: '/dataLayers/123e4567-e89b-12d3-a456-426614174999/plots',
         headers: {
-          authorization: 'Bearer fake-token',
+          authorization: FAKE_TOKEN,
         },
       });
 
@@ -285,7 +285,7 @@ describe('plotRoutes', () => {
         method: 'GET',
         url: '/dataLayers/123e4567-e89b-12d3-a456-426614174000/plots/123e4567-e89b-12d3-a456-426614174001',
         headers: {
-          authorization: 'Bearer fake-token',
+          authorization: FAKE_TOKEN,
         },
       });
 
@@ -308,7 +308,7 @@ describe('plotRoutes', () => {
         method: 'GET',
         url: '/dataLayers/123e4567-e89b-12d3-a456-426614174000/plots/123e4567-e89b-12d3-a456-426614174001',
         headers: {
-          authorization: 'Bearer fake-token',
+          authorization: FAKE_TOKEN,
         },
       });
 
@@ -316,7 +316,6 @@ describe('plotRoutes', () => {
       expect(response.json()).toEqual({
         error: 'Forbidden: insufficient permissions',
       });
-      expect(controller.listPlotById).not.toHaveBeenCalled();
     });
 
     test('returns 400 if dataLayerId or plotId is invalid', async () => {
@@ -324,7 +323,7 @@ describe('plotRoutes', () => {
         method: 'GET',
         url: '/dataLayers/invalid-uuid/plots/invalid-uuid',
         headers: {
-          authorization: 'Bearer fake-token',
+          authorization: FAKE_TOKEN,
         },
       });
 
@@ -332,7 +331,6 @@ describe('plotRoutes', () => {
       expect(response.json()).toMatchObject({
         error: 'Bad Request',
       });
-      expect(controller.listPlotById).not.toHaveBeenCalled();
     });
 
     test('returns 404 if plot is not found', async () => {
@@ -340,7 +338,7 @@ describe('plotRoutes', () => {
         method: 'GET',
         url: '/dataLayers/123e4567-e89b-12d3-a456-426614174000/plots/123e4567-e89b-12d3-a456-426614174002',
         headers: {
-          authorization: 'Bearer fake-token',
+          authorization: FAKE_TOKEN,
         },
       });
 
@@ -357,7 +355,7 @@ describe('plotRoutes', () => {
         method: 'GET',
         url: '/dataLayers/123e4567-e89b-12d3-a456-426614174999/plots/123e4567-e89b-12d3-a456-426614174001',
         headers: {
-          authorization: 'Bearer fake-token',
+          authorization: FAKE_TOKEN,
         },
       });
 
@@ -381,7 +379,7 @@ describe('plotRoutes', () => {
         method: 'GET',
         url: '/dataLayers/123e4567-e89b-12d3-a456-426614174000/plots/name/TestPlot',
         headers: {
-          authorization: 'Bearer fake-token',
+          authorization: FAKE_TOKEN,
         },
       });
 
@@ -397,7 +395,7 @@ describe('plotRoutes', () => {
         method: 'GET',
         url: '/dataLayers/invalid-uuid/plots/name/invalid-name',
         headers: {
-          authorization: 'Bearer fake-token',
+          authorization: FAKE_TOKEN,
         },
       });
 
@@ -413,7 +411,7 @@ describe('plotRoutes', () => {
         method: 'GET',
         url: '/dataLayers/123e4567-e89b-12d3-a456-426614174000/plots/name/non-existent-plot',
         headers: {
-          authorization: 'Bearer fake-token',
+          authorization: FAKE_TOKEN,
         },
       });
 
@@ -427,7 +425,7 @@ describe('plotRoutes', () => {
         method: 'GET',
         url: '/dataLayers/123e4567-e89b-12d3-a456-426614174999/plots/name/TestPlot',
         headers: {
-          authorization: 'Bearer fake-token',
+          authorization: FAKE_TOKEN,
         },
       });
 

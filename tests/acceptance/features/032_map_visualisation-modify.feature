@@ -16,6 +16,7 @@ Feature: [P&V-MAP02] Modify the configuration of a map (ID: 12723)
     When I fill maps visualisation form with:
       | Name       | Description | Scope Type | Map Style Information | Municipalities       |
       | FTC01-edit | test        | Private    | Liberty_layer         | MUN_Populated_places |
+    And I wait for zoom to not change
     And I click "Save" button
     Then warning dialog "Save" appear
     When I click "Save" button

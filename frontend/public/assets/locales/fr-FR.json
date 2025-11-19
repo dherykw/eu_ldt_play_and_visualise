@@ -224,7 +224,7 @@
         "style": "Style",
         "layers": "Couches",
         "plots": "Parcelle",
-        "dataLayers": "Couches de Connées",
+        "dataLayers": "Couches de Données",
         "type": "Type",
         "color": "Couleur",
         "opacity": "Opacité",
@@ -243,7 +243,7 @@
         "style": "Sélectionner le style",
         "layers": "Sélectionnez les couches",
         "plots": "Sélectionnez la parcelle",
-        "dataLayers": "Sélectionnez les couche de connées",
+        "dataLayers": "Sélectionnez les couches de données",
         "type": "Sélectionnez le type",
         "color": "Entrez la couleur",
         "mapFonts": "Sélectionner le type de police",
@@ -265,7 +265,7 @@
         "mapSettings": "Paramètres de la Carte",
         "3Dview": "Vue 3D",
         "2Dview": "Vue 2D",
-        "1stPersonView": "Vue à la Première Personne",
+        "1stPersonView": "Vue à la première personne",
         "report": "Rapport"
       },
       "layers": {

@@ -29,7 +29,8 @@ const UI = {
     ZOOM_PREFIX: "Zoom ",
     INTERACTIVE_LABEL: "Interactive",
     TYPE_LABEL: "Type",
-    DATALAYERS_LABEL: "DataLayers"
+    DATALAYERS_LABEL: "DataLayers",
+    PLOT_LABEL: "Plot"
 } as const;
 
 export class MapsPage extends CommonPage {
@@ -40,7 +41,9 @@ export class MapsPage extends CommonPage {
     readonly mapItemLocator: (name: string) => Locator;
     readonly moreButtonInMap: (name: string) => Locator;
     readonly addLayerToMapButton: Locator;
+    readonly addPlotToMapButton: Locator;
     readonly mapItemsListLayersLocator: Locator;
+    readonly mapItemsListPlotsLocator: Locator;
     readonly mapActionButtons: (name: string) => Locator;
     readonly visibilityButton: (name: string) => Locator;
     readonly mapsFormItems: Locator;
@@ -50,9 +53,9 @@ export class MapsPage extends CommonPage {
     readonly zoomButton: (name: string) => Locator
     readonly mapLocator: Locator
     readonly mapCompareLocator: Locator
-    readonly layerButtonLocator: Locator
+    readonly layerPlotButtonLocator: Locator
     readonly mapButtonLocator: Locator
-    readonly interactiveSwitchLocator:Locator
+    readonly interactiveSwitchLocator: Locator
 
     constructor(page: Page) {
         super(page);
@@ -60,10 +63,12 @@ export class MapsPage extends CommonPage {
         this.mapVisualisationForm = page.getByTestId(UI.MAP_FORM_TESTID)
         this.mapsSubmenu = page.locator('.mapsbar');
         this.mapGridLocator = page.getByTestId('map-grid-container');
+        this.mapItemsListLayersLocator = this.page.getByTestId('maps-form-list-Layers')
+        this.mapItemsListPlotsLocator = this.page.getByTestId('maps-form-list-Plots')
         this.mapItemLocator = (name: string) => this.mapGridLocator.getByTestId(/map-item-/).filter({hasText: name});
         this.moreButtonInMap = (name: string) => this.mapItemLocator(name).locator("[id^=\"long-button-\"]");
-        this.addLayerToMapButton = this.mapVisualisationForm.getByText(UI.ADD_BUTTON_TEXT, {exact: true});
-        this.mapItemsListLayersLocator = this.page.getByTestId('maps-form-list-Layers')
+        this.addLayerToMapButton = this.mapItemsListLayersLocator.getByText(UI.ADD_BUTTON_TEXT, {exact: true});
+        this.addPlotToMapButton = this.mapItemsListPlotsLocator.getByText(UI.ADD_BUTTON_TEXT, {exact: true});
         this.mapsFormItems = this.page.getByTestId('maps-form-item')
         this.layoutColorPickerLocator = this.page.getByTestId('configuration.color-color-selector')
         this.visibilityButton = (name: string) => this.mapsFormItems.filter({hasText: name}).getByTestId('maps-form-list-item-visibility');
@@ -72,9 +77,9 @@ export class MapsPage extends CommonPage {
         this.zoomButton = (option: string) => this.page.getByRole('button', {name: `${UI.ZOOM_PREFIX}${option}`})
         this.mapLocator = this.page.getByTestId('map-view-container')
         this.mapCompareLocator = this.page.getByTestId('map-compare-one')
-        this.layerButtonLocator = this.mapVisualisationForm.getByTestId('layers-plots-button')
+        this.layerPlotButtonLocator = this.mapVisualisationForm.getByTestId('layers-plots-button')
         this.mapButtonLocator = this.mapVisualisationForm.getByTestId('map-information-button')
-        this.interactiveSwitchLocator = this.page.getByRole('checkbox', { name: UI.INTERACTIVE_LABEL })
+        this.interactiveSwitchLocator = this.page.getByRole('checkbox', {name: UI.INTERACTIVE_LABEL})
     }
 
     async waitForZoomToNotChange() {
@@ -92,6 +97,23 @@ export class MapsPage extends CommonPage {
                 retry++;
             }
         }
+    }
+
+    async waitForZoomToStartChanging() {
+        let zoomChanged = true
+        await expect(this.mapZoomValue.first()).toBeVisible({timeout: 10000});
+        let initialZoomValue = await this.mapZoomValue.first().textContent();
+        let retry = 0;
+        while (!zoomChanged || retry > 10) {
+            initialZoomValue = await this.mapZoomValue.first().textContent();
+            await this.page.waitForTimeout(1000);
+            const finalZoomValue = await this.mapZoomValue.first().textContent();
+            if (finalZoomValue === initialZoomValue) {
+                zoomChanged = false;
+            }
+            retry++;
+        }
+
     }
 
     async navigateToMapsSubpage(name: string) {
@@ -199,13 +221,13 @@ export class MapsPage extends CommonPage {
         if (layerData['DataLayers'] !== undefined) {
             await this.mapItemsListLayersLocator.getByRole('combobox', {name: UI.DATALAYERS_LABEL}).click();
             if (layerData['DataLayers'] === '') {
-                if (await this.clearButton( UI.DATALAYERS_LABEL).isVisible()) {
-                    await this.clearButton( UI.DATALAYERS_LABEL).click();
+                if (await this.clearButton(UI.DATALAYERS_LABEL).isVisible()) {
+                    await this.clearButton(UI.DATALAYERS_LABEL).click();
                 } else {
-                    await this.mapItemsListLayersLocator.getByRole('combobox', {name:  UI.DATALAYERS_LABEL}).press('Tab');
+                    await this.mapItemsListLayersLocator.getByRole('combobox', {name: UI.DATALAYERS_LABEL}).press('Tab');
                 }
             } else {
-                await this.page.getByRole('combobox', {name:  UI.DATALAYERS_LABEL}).fill(layerData['DataLayers']);
+                await this.page.getByRole('combobox', {name: UI.DATALAYERS_LABEL}).fill(layerData['DataLayers']);
                 await this.page.getByRole('option', {name: layerData['DataLayers'], exact: true}).click();
             }
         }
@@ -233,8 +255,8 @@ export class MapsPage extends CommonPage {
         }
         if (layerData.Opacity !== undefined) await this.mapItemsListLayersLocator.getByRole('spinbutton', {name: UI.OPACITY_LABEL}).fill(layerData.Opacity);
         if (layerData.interactive) {
-            if(layerData.interactive === 'true') await this.interactiveSwitchLocator.check();
-            if(layerData.interactive === 'false') await this.interactiveSwitchLocator.uncheck();
+            if (layerData.interactive === 'true') await this.interactiveSwitchLocator.check();
+            if (layerData.interactive === 'false') await this.interactiveSwitchLocator.uncheck();
         }
     }
 
@@ -242,6 +264,43 @@ export class MapsPage extends CommonPage {
         for (const layerData of data) {
             await this.addLayerToMapButton.click();
             await this.fillLayerForm(layerData);
+            await this.page.getByRole('button', {name: UI.CONFIRM_BUTTON_TEXT}).click();
+        }
+    }
+
+    async fillPlotForm(data: any) {
+        if (data['DataLayers'] !== undefined) {
+            await this.mapItemsListPlotsLocator.getByRole('combobox', {name: UI.DATALAYERS_LABEL}).click();
+            if (data['DataLayers'] === '') {
+                if (await this.clearButton(UI.DATALAYERS_LABEL).isVisible()) {
+                    await this.clearButton(UI.DATALAYERS_LABEL).click();
+                } else {
+                    await this.mapItemsListPlotsLocator.getByRole('combobox', {name: UI.DATALAYERS_LABEL}).press('Tab');
+                }
+            } else {
+                await this.page.getByRole('combobox', {name: UI.DATALAYERS_LABEL}).fill(data['DataLayers']);
+                await this.page.getByRole('option', {name: data['DataLayers'], exact: true}).click();
+            }
+        }
+        if (data['Plot'] !== undefined) {
+            await this.mapItemsListPlotsLocator.getByRole('combobox', {name: UI.PLOT_LABEL}).click();
+            if (data['Plot'] === '') {
+                if (await this.clearButton(UI.PLOT_LABEL).isVisible()) {
+                    await this.clearButton(UI.PLOT_LABEL).click();
+                } else {
+                    await this.mapItemsListPlotsLocator.getByRole('combobox', {name: UI.PLOT_LABEL}).press('Tab');
+                }
+            } else {
+                await this.page.getByRole('combobox', {name: UI.PLOT_LABEL}).fill(data['Plot']);
+                await this.page.getByRole('option', {name: data['Plot'], exact: true}).click();
+            }
+        }
+    }
+
+    async fillAddingPlotToMapForm(data: any) {
+        for (const layerData of data) {
+            await this.addPlotToMapButton.click();
+            await this.fillPlotForm(layerData);
             await this.page.getByRole('button', {name: UI.CONFIRM_BUTTON_TEXT}).click();
         }
     }
@@ -266,7 +325,7 @@ export class MapsPage extends CommonPage {
 
     async openKanbanMapDetails(name: string) {
         await this.mapItemLocator(name).getByRole('button', {name: 'Open'}).click();
-        await this.page.waitForTimeout(1000);
+        await this.waitForZoomToStartChanging();
         await this.waitForZoomToNotChange()
     }
 
@@ -393,12 +452,12 @@ export class MapsPage extends CommonPage {
             const buttonLocator = this.page.getByRole('button', {name})
             await buttonLocator.scrollIntoViewIfNeeded();
             const box = await buttonLocator.boundingBox();
-            await buttonLocator.click({position: {x: box.width -10, y: box.height -10}});
+            await buttonLocator.click({position: {x: box.width - 10, y: box.height - 10}});
         }
     }
 
-    async clickMapPosition(positionX:number, positionY:number) {
-        await this.page.getByRole('region', { name: 'Map' }).click({
+    async clickMapPosition(positionX: number, positionY: number) {
+        await this.page.getByRole('region', {name: 'Map'}).click({
             position: {
                 x: positionX,
                 y: positionY
@@ -407,12 +466,12 @@ export class MapsPage extends CommonPage {
     }
 
     async checkElementDetails(isDisplayed: boolean) {
-        if(isDisplayed) {
-            await expect(this.page.getByRole('heading', {name: 'Element details'})).toBeVisible();
+        if (isDisplayed) {
+            await expect(this.page.getByRole('heading', {name: 'Element Details'}).first()).toBeVisible();
             await expect(this.page.getByRole('columnheader', {name: 'Value'})).toBeVisible();
             await expect(this.page.getByRole('columnheader', {name: 'Property'})).toBeVisible();
         } else {
-            await expect(this.page.getByRole('heading', {name: 'Element details'})).not.toBeVisible();
+            await expect(this.page.getByRole('heading', {name: 'Element Details'})).not.toBeVisible();
         }
     }
 

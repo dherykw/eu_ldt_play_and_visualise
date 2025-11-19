@@ -43,6 +43,8 @@ const mockMapInstance = {
   isZooming: jest.fn(() => false),
   isRotating: jest.fn(() => false),
   once: jest.fn((_event, callback) => callback()),
+  on: jest.fn(),
+  off: jest.fn(),
   getCanvas: jest.fn(() => ({
     toDataURL: jest.fn(() => 'data:image/png;base64,mockImageData'),
     style: mockCanvasStyle,
@@ -606,6 +608,39 @@ describe('MapView', () => {
     }
 
     expect(mockOnFeatureClick).not.toHaveBeenCalled();
+  });
+  it('handleMissingImage añade imagen transparente al mapa cuando falta una imagen', () => {
+    render(
+      <MapView
+        sources={[]}
+        layers={[]}
+        interactiveLayers={[]}
+        initialViewState={{
+          bounds: [
+            [0, 0],
+            [1, 1],
+          ],
+          zoom: 10,
+          bearing: 0,
+          pitch: 0,
+        }}
+        mapStyleData={{ version: 8, sources: {}, layers: [] }}
+        style={{ width: '100%', height: '100%' }}
+        maxPitch={0}
+        mapRef={mockMapRef}
+        onMapError={jest.fn()}
+        isLoadingMapData={false}
+        combineBoundary={{ minLongitude: 0, minLatitude: 0, maxLongitude: 1, maxLatitude: 1 }}
+      />,
+    );
+    const fakeMap = { addImage: jest.fn() };
+    const fakeEvent = { target: fakeMap, id: 'missing-image-id' };
+    expect(mockMapInstance.on).toHaveBeenCalledWith('styleimagemissing', expect.any(Function));
+    const handler = mockMapInstance.on.mock.calls.find(
+      (call) => call[0] === 'styleimagemissing',
+    )[1];
+    handler(fakeEvent);
+    expect(fakeMap.addImage).toHaveBeenCalledWith('missing-image-id', expect.any(Object));
   });
 });
 

@@ -13,6 +13,7 @@ import {
   createPlot,
   deletePlot,
   exportPlotAsDataFile,
+  exportPlotAsImage,
   findDataLayerByName,
   listPlotById,
   listPlots,
@@ -28,7 +29,10 @@ import {
   listPlotsService,
   updatePlotService,
 } from '../../../src/services/plot.service';
-import { exportPlotAsDataFileService } from '../../../src/services/plotExport.service';
+import {
+  exportPlotAsDataFileService,
+  exportPlotAsImageService,
+} from '../../../src/services/plotExport.service';
 import {
   PlotBody,
   PlotListRoute,
@@ -1360,5 +1364,230 @@ describe('exportPlotAsDataFile', () => {
     await exportPlotAsDataFile(req, res);
 
     expect(req.log.error).toHaveBeenCalledWith(error);
+  });
+});
+
+describe('exportPlotAsImage', () => {
+  let req: any;
+  let res: FastifyReply;
+  let statusMock: ReturnType<typeof vi.fn>;
+  let sendMock: ReturnType<typeof vi.fn>;
+  let headerMock: ReturnType<typeof vi.fn>;
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    statusMock = vi.fn().mockReturnThis();
+    sendMock = vi.fn();
+    headerMock = vi.fn().mockReturnThis();
+
+    req = {
+      params: {
+        dataLayerId: 'mock-data-layer-id',
+        plotId: 'mock-plot-id',
+      },
+      query: {
+        format: 'png',
+      },
+      log: {
+        error: vi.fn(),
+      },
+    };
+
+    res = {
+      status: statusMock,
+      send: sendMock,
+      header: headerMock,
+    } as unknown as FastifyReply;
+  });
+
+  it('should export plot as PNG image successfully', async () => {
+    const mockImageBuffer = Buffer.from('mock-png-image-data');
+    vi.mocked(exportPlotAsImageService).mockResolvedValue(mockImageBuffer);
+
+    await exportPlotAsImage(req, res);
+
+    expect(exportPlotAsImageService).toHaveBeenCalledWith(
+      'mock-data-layer-id',
+      'mock-plot-id',
+      'png'
+    );
+    expect(headerMock).toHaveBeenCalledWith('Content-Type', 'image/png');
+    expect(headerMock).toHaveBeenCalledWith(
+      'Content-Disposition',
+      'attachment; filename="plot_mock-plot-id.png"'
+    );
+    expect(headerMock).toHaveBeenCalledWith('Cache-Control', 'no-cache');
+    expect(statusMock).toHaveBeenCalledWith(HTTP_CONSTANTS.HTTP_STATUS_OK);
+    expect(sendMock).toHaveBeenCalledWith(mockImageBuffer);
+  });
+
+  it('should export plot as JPEG image successfully', async () => {
+    req.query.format = 'jpeg';
+    const mockImageBuffer = Buffer.from('mock-jpeg-image-data');
+    vi.mocked(exportPlotAsImageService).mockResolvedValue(mockImageBuffer);
+
+    await exportPlotAsImage(req, res);
+
+    expect(exportPlotAsImageService).toHaveBeenCalledWith(
+      'mock-data-layer-id',
+      'mock-plot-id',
+      'jpeg'
+    );
+    expect(headerMock).toHaveBeenCalledWith('Content-Type', 'image/jpeg');
+    expect(headerMock).toHaveBeenCalledWith(
+      'Content-Disposition',
+      'attachment; filename="plot_mock-plot-id.jpg"'
+    );
+    expect(statusMock).toHaveBeenCalledWith(HTTP_CONSTANTS.HTTP_STATUS_OK);
+    expect(sendMock).toHaveBeenCalledWith(mockImageBuffer);
+  });
+
+  it('should export plot as SVG image successfully', async () => {
+    req.query.format = 'svg';
+    const mockImageBuffer = Buffer.from('<svg>mock-svg-content</svg>');
+    vi.mocked(exportPlotAsImageService).mockResolvedValue(mockImageBuffer);
+
+    await exportPlotAsImage(req, res);
+
+    expect(exportPlotAsImageService).toHaveBeenCalledWith(
+      'mock-data-layer-id',
+      'mock-plot-id',
+      'svg'
+    );
+    expect(headerMock).toHaveBeenCalledWith('Content-Type', 'image/svg+xml');
+    expect(headerMock).toHaveBeenCalledWith(
+      'Content-Disposition',
+      'attachment; filename="plot_mock-plot-id.svg"'
+    );
+    expect(statusMock).toHaveBeenCalledWith(HTTP_CONSTANTS.HTTP_STATUS_OK);
+    expect(sendMock).toHaveBeenCalledWith(mockImageBuffer);
+  });
+
+  it('should handle uppercase format by normalizing to lowercase', async () => {
+    req.query.format = 'PNG';
+    const mockImageBuffer = Buffer.from('mock-image-data');
+    vi.mocked(exportPlotAsImageService).mockResolvedValue(mockImageBuffer);
+
+    await exportPlotAsImage(req, res);
+
+    expect(exportPlotAsImageService).toHaveBeenCalledWith(
+      'mock-data-layer-id',
+      'mock-plot-id',
+      'png'
+    );
+    expect(statusMock).toHaveBeenCalledWith(HTTP_CONSTANTS.HTTP_STATUS_OK);
+  });
+
+  it('should return 400 if dataLayerId is missing', async () => {
+    req.params = { plotId: 'mock-plot-id' };
+
+    await exportPlotAsImage(req, res);
+
+    expect(exportPlotAsImageService).not.toHaveBeenCalled();
+    expect(statusMock).toHaveBeenCalledWith(
+      HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
+    );
+    expect(sendMock).toHaveBeenCalledWith({
+      error: 'Error exporting plot as image',
+      details: 'dataLayerId and plotId are required',
+    });
+  });
+
+  it('should return 400 if plotId is missing', async () => {
+    req.params = { dataLayerId: 'mock-data-layer-id' };
+
+    await exportPlotAsImage(req, res);
+
+    expect(exportPlotAsImageService).not.toHaveBeenCalled();
+    expect(statusMock).toHaveBeenCalledWith(
+      HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
+    );
+    expect(sendMock).toHaveBeenCalledWith({
+      error: 'Error exporting plot as image',
+      details: 'dataLayerId and plotId are required',
+    });
+  });
+
+  it('should return 400 for invalid image format', async () => {
+    req.query.format = 'invalid-format';
+
+    await exportPlotAsImage(req, res);
+
+    expect(exportPlotAsImageService).not.toHaveBeenCalled();
+    expect(statusMock).toHaveBeenCalledWith(
+      HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
+    );
+    expect(sendMock).toHaveBeenCalledWith({
+      error: 'Invalid format',
+      details: expect.stringContaining('invalid-format'),
+    });
+  });
+
+  it('should return 400 for unsupported image format like PDF', async () => {
+    req.query.format = 'pdf';
+
+    await exportPlotAsImage(req, res);
+
+    expect(exportPlotAsImageService).not.toHaveBeenCalled();
+    expect(statusMock).toHaveBeenCalledWith(
+      HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
+    );
+    expect(sendMock).toHaveBeenCalledWith({
+      error: 'Invalid format',
+      details: expect.stringContaining('pdf'),
+    });
+  });
+
+  it('should return 500 when exportPlotAsImageService throws error', async () => {
+    const error = new Error('Failed to generate chart image');
+    vi.mocked(exportPlotAsImageService).mockRejectedValue(error);
+
+    await exportPlotAsImage(req, res);
+
+    expect(statusMock).toHaveBeenCalledWith(
+      HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
+    );
+    expect(sendMock).toHaveBeenCalledWith({
+      error: 'Error exporting plot as image',
+    });
+  });
+
+  it('should log errors when export fails', async () => {
+    const error = new Error('Rendering error');
+    vi.mocked(exportPlotAsImageService).mockRejectedValue(error);
+
+    await exportPlotAsImage(req, res);
+
+    expect(req.log.error).toHaveBeenCalledWith(error);
+  });
+
+  it('should handle service errors gracefully', async () => {
+    vi.mocked(exportPlotAsImageService).mockRejectedValue(
+      new Error('Plot not found')
+    );
+
+    await exportPlotAsImage(req, res);
+
+    expect(statusMock).toHaveBeenCalledWith(
+      HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
+    );
+    expect(sendMock).toHaveBeenCalledWith({
+      error: 'Error exporting plot as image',
+    });
+  });
+
+  it('should handle non-Error exceptions', async () => {
+    vi.mocked(exportPlotAsImageService).mockRejectedValue(
+      'String error message'
+    );
+
+    await exportPlotAsImage(req, res);
+
+    expect(statusMock).toHaveBeenCalledWith(
+      HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
+    );
+    expect(sendMock).toHaveBeenCalledWith({
+      error: 'Error exporting plot as image',
+    });
   });
 });

@@ -4,18 +4,11 @@
  * Authors:
  *   Luis Aviles
  */
-const DEFAULT_COLORS = [
-  'rgba(54, 162, 235, 0.7)',
-  'rgba(255, 99, 132, 0.7)',
-  'rgba(255, 206, 86, 0.7)',
-  'rgba(75, 192, 192, 0.7)',
-  'rgba(153, 102, 255, 0.7)',
-  'rgba(255, 159, 64, 0.7)',
-];
+import { DEFAULT_COLORS } from './shared';
 
 interface ScatterDataset {
   label: string;
-  data: Array<{ x: number | string; y: number | string }>;
+  data: Array<{ x: number; y: number }>;
   backgroundColor: string;
   borderColor: string;
   pointRadius: number | number[];
@@ -48,10 +41,18 @@ function createScatterDataByColumns(
         (item) => String(item[colorColumn]) === colorValue
       );
 
-      const scatterPoints = filteredData.map((item) => ({
-        x: item[xColumn] as number | string,
-        y: item[yColumn] as number | string,
-      }));
+      const scatterPoints = filteredData
+        .map((item) => {
+          const xVal = Number(item[xColumn]);
+          const yVal = Number(item[yColumn]);
+
+          if (Number.isNaN(xVal) || Number.isNaN(yVal)) {
+            return null;
+          }
+
+          return { x: xVal, y: yVal };
+        })
+        .filter((point): point is { x: number; y: number } => point !== null);
 
       let pointRadii: number | number[] = 5;
       let hoverRadii: number | number[] = 7;
@@ -78,10 +79,18 @@ function createScatterDataByColumns(
     });
   }
 
-  const scatterPoints = data.map((item) => ({
-    x: item[xColumn] as number | string,
-    y: item[yColumn] as number | string,
-  }));
+  const scatterPoints = data
+    .map((item) => {
+      const xVal = Number(item[xColumn]);
+      const yVal = Number(item[yColumn]);
+
+      if (Number.isNaN(xVal) || Number.isNaN(yVal)) {
+        return null;
+      }
+
+      return { x: xVal, y: yVal };
+    })
+    .filter((point): point is { x: number; y: number } => point !== null);
 
   let pointRadii: number | number[] = 5;
   let hoverRadii: number | number[] = 7;

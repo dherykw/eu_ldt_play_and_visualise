@@ -7,10 +7,15 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fetchDataLayerData } from '../../../src/services/dataLayerData.service';
 import { listPlotByIdService } from '../../../src/services/plot.service';
-import { exportPlotAsDataFileService } from '../../../src/services/plotExport.service';
+import {
+  exportPlotAsDataFileService,
+  exportPlotAsImageService,
+} from '../../../src/services/plotExport.service';
+import { generateChartImage } from '../../../src/services/plots/configuration/plotRenderer';
 import { DataLayerDataType } from '../../../src/types/dataLayer.types';
 import {
   ExportFormat,
+  ExportImageFormat,
   PlotAssociationType,
   PlotType,
 } from '../../../src/types/plots.type';
@@ -23,6 +28,7 @@ import {
 vi.mock('../../../src/services/dataLayerData.service');
 vi.mock('../../../src/services/plot.service');
 vi.mock('../../../src/utils/exportFormatters');
+vi.mock('../../../src/services/plots/configuration/plotRenderer');
 
 describe('exportPlotAsDataFileService', () => {
   const mockDataLayerId = 'data-layer-123';
@@ -337,6 +343,318 @@ describe('exportPlotAsDataFileService', () => {
 
       expect(convertToJSON).toHaveBeenCalledWith(complexData);
       expect(result.data).toBe(JSON.stringify(complexData));
+    });
+  });
+});
+
+describe('exportPlotAsImageService', () => {
+  const mockDataLayerId = 'data-layer-123';
+  const mockPlotId = 'plot-456';
+  const mockPlotInfo = {
+    id: 'plot-456',
+    name: 'Test Plot',
+    owner: 'user-123',
+    associationType: PlotAssociationType.LAYER,
+    plotType: PlotType.BAR_DIAGRAM,
+    configuration: {
+      x: 'column1',
+      y: 'column2',
+    },
+  };
+  const mockData = [
+    { column1: 'value1', column2: 10 },
+    { column1: 'value2', column2: 20 },
+  ];
+  const mockImageBuffer = Buffer.from('mock-image-data');
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  describe('successful image export', () => {
+    beforeEach(() => {
+      vi.mocked(listPlotByIdService).mockResolvedValue(mockPlotInfo);
+      vi.mocked(fetchDataLayerData).mockResolvedValue({
+        data: mockData,
+        properties: ['column1', 'column2'],
+        errors: [],
+        bounds: null,
+      });
+      vi.mocked(generateChartImage).mockResolvedValue(mockImageBuffer);
+    });
+
+    it('should export plot as PNG image', async () => {
+      const result = await exportPlotAsImageService(
+        mockDataLayerId,
+        mockPlotId,
+        ExportImageFormat.PNG
+      );
+
+      expect(listPlotByIdService).toHaveBeenCalledWith(
+        mockDataLayerId,
+        mockPlotId
+      );
+      expect(fetchDataLayerData).toHaveBeenCalledWith(
+        mockDataLayerId,
+        expect.objectContaining({
+          getDataFromDB: expect.any(Function),
+          getAPIAuthInfo: expect.any(Function),
+          getDataFromAPI: expect.any(Function),
+          getUCSToken: expect.any(Function),
+        }),
+        DataLayerDataType.PLOT
+      );
+      expect(generateChartImage).toHaveBeenCalledWith(
+        mockPlotInfo,
+        mockData,
+        ExportImageFormat.PNG
+      );
+      expect(result).toBe(mockImageBuffer);
+    });
+
+    it('should export plot as JPEG image', async () => {
+      const result = await exportPlotAsImageService(
+        mockDataLayerId,
+        mockPlotId,
+        ExportImageFormat.JPEG
+      );
+
+      expect(generateChartImage).toHaveBeenCalledWith(
+        mockPlotInfo,
+        mockData,
+        ExportImageFormat.JPEG
+      );
+      expect(result).toBe(mockImageBuffer);
+    });
+
+    it('should export plot as SVG image', async () => {
+      const result = await exportPlotAsImageService(
+        mockDataLayerId,
+        mockPlotId,
+        ExportImageFormat.SVG
+      );
+
+      expect(generateChartImage).toHaveBeenCalledWith(
+        mockPlotInfo,
+        mockData,
+        ExportImageFormat.SVG
+      );
+      expect(result).toBe(mockImageBuffer);
+    });
+
+    it('should pass correct plot configuration to generateChartImage', async () => {
+      const plotWithComplexConfig = {
+        ...mockPlotInfo,
+        configuration: {
+          x: 'column1',
+          y: 'column2',
+          colors: ['#ff0000', '#00ff00'],
+          title: 'Test Chart',
+          showLegend: true,
+        },
+      };
+      vi.mocked(listPlotByIdService).mockResolvedValue(plotWithComplexConfig);
+
+      await exportPlotAsImageService(
+        mockDataLayerId,
+        mockPlotId,
+        ExportImageFormat.PNG
+      );
+
+      expect(generateChartImage).toHaveBeenCalledWith(
+        plotWithComplexConfig,
+        mockData,
+        ExportImageFormat.PNG
+      );
+    });
+  });
+
+  describe('error handling', () => {
+    it('should throw error when plot is not found', async () => {
+      vi.mocked(listPlotByIdService).mockResolvedValue(null as any);
+
+      await expect(
+        exportPlotAsImageService(
+          mockDataLayerId,
+          mockPlotId,
+          ExportImageFormat.PNG
+        )
+      ).rejects.toThrow(
+        `Plot with id ${mockPlotId} not found in data layer ${mockDataLayerId}`
+      );
+
+      expect(fetchDataLayerData).not.toHaveBeenCalled();
+      expect(generateChartImage).not.toHaveBeenCalled();
+    });
+
+    it('should throw error when fetchDataLayerData returns errors', async () => {
+      vi.mocked(listPlotByIdService).mockResolvedValue(mockPlotInfo);
+      vi.mocked(fetchDataLayerData).mockResolvedValue({
+        data: [],
+        properties: [],
+        errors: ['Database connection failed', 'Timeout'],
+        bounds: null,
+      });
+
+      await expect(
+        exportPlotAsImageService(
+          mockDataLayerId,
+          mockPlotId,
+          ExportImageFormat.PNG
+        )
+      ).rejects.toThrow(
+        'Error fetching data layer data: Database connection failed, Timeout'
+      );
+
+      expect(generateChartImage).not.toHaveBeenCalled();
+    });
+
+    it('should throw error when data is empty', async () => {
+      vi.mocked(listPlotByIdService).mockResolvedValue(mockPlotInfo);
+      vi.mocked(fetchDataLayerData).mockResolvedValue({
+        data: [],
+        properties: [],
+        errors: [],
+        bounds: null,
+      });
+
+      await expect(
+        exportPlotAsImageService(
+          mockDataLayerId,
+          mockPlotId,
+          ExportImageFormat.PNG
+        )
+      ).rejects.toThrow('No data available for this plot');
+
+      expect(generateChartImage).not.toHaveBeenCalled();
+    });
+
+    it('should throw error when data is not an array', async () => {
+      vi.mocked(listPlotByIdService).mockResolvedValue(mockPlotInfo);
+      vi.mocked(fetchDataLayerData).mockResolvedValue({
+        data: { invalid: 'structure' } as any,
+        properties: [],
+        errors: [],
+        bounds: null,
+      });
+
+      await expect(
+        exportPlotAsImageService(
+          mockDataLayerId,
+          mockPlotId,
+          ExportImageFormat.PNG
+        )
+      ).rejects.toThrow('No data available for this plot');
+    });
+
+    it('should propagate error from generateChartImage', async () => {
+      vi.mocked(listPlotByIdService).mockResolvedValue(mockPlotInfo);
+      vi.mocked(fetchDataLayerData).mockResolvedValue({
+        data: mockData,
+        properties: ['column1', 'column2'],
+        errors: [],
+        bounds: null,
+      });
+      vi.mocked(generateChartImage).mockRejectedValue(
+        new Error('Chart rendering failed')
+      );
+
+      await expect(
+        exportPlotAsImageService(
+          mockDataLayerId,
+          mockPlotId,
+          ExportImageFormat.PNG
+        )
+      ).rejects.toThrow('Chart rendering failed');
+    });
+  });
+
+  describe('edge cases', () => {
+    beforeEach(() => {
+      vi.mocked(listPlotByIdService).mockResolvedValue(mockPlotInfo);
+      vi.mocked(fetchDataLayerData).mockResolvedValue({
+        data: mockData,
+        properties: ['column1', 'column2'],
+        errors: [],
+        bounds: null,
+      });
+      vi.mocked(generateChartImage).mockResolvedValue(mockImageBuffer);
+    });
+
+    it('should handle large datasets', async () => {
+      const largeData = Array.from({ length: 1000 }, (_, i) => ({
+        column1: `value${i}`,
+        column2: i * 10,
+      }));
+      vi.mocked(fetchDataLayerData).mockResolvedValue({
+        data: largeData,
+        properties: ['column1', 'column2'],
+        errors: [],
+        bounds: null,
+      });
+
+      const result = await exportPlotAsImageService(
+        mockDataLayerId,
+        mockPlotId,
+        ExportImageFormat.PNG
+      );
+
+      expect(generateChartImage).toHaveBeenCalledWith(
+        mockPlotInfo,
+        largeData,
+        ExportImageFormat.PNG
+      );
+      expect(result).toBe(mockImageBuffer);
+    });
+
+    it('should handle different plot types', async () => {
+      const plotTypes = [
+        { type: PlotType.BAR_DIAGRAM, name: 'BAR_DIAGRAM' },
+        { type: PlotType.PIE_CHART, name: 'PIE_CHART' },
+        { type: PlotType.HISTOGRAM, name: 'HISTOGRAM' },
+        { type: PlotType.SCATTERPLOT, name: 'SCATTERPLOT' },
+        { type: PlotType.TIME_SERIES_PLOT, name: 'TIME_SERIES_PLOT' },
+      ];
+
+      await Promise.all(
+        plotTypes.map(async ({ type: plotType }) => {
+          const plot = { ...mockPlotInfo, plotType };
+          vi.mocked(listPlotByIdService).mockResolvedValue(plot);
+
+          await exportPlotAsImageService(
+            mockDataLayerId,
+            mockPlotId,
+            ExportImageFormat.PNG
+          );
+
+          expect(generateChartImage).toHaveBeenCalledWith(
+            plot,
+            mockData,
+            ExportImageFormat.PNG
+          );
+        })
+      );
+    });
+
+    it('should handle empty configuration object', async () => {
+      const plotWithEmptyConfig = {
+        ...mockPlotInfo,
+        configuration: {},
+      };
+      vi.mocked(listPlotByIdService).mockResolvedValue(plotWithEmptyConfig);
+
+      const result = await exportPlotAsImageService(
+        mockDataLayerId,
+        mockPlotId,
+        ExportImageFormat.PNG
+      );
+
+      expect(generateChartImage).toHaveBeenCalledWith(
+        plotWithEmptyConfig,
+        mockData,
+        ExportImageFormat.PNG
+      );
+      expect(result).toBe(mockImageBuffer);
     });
   });
 });

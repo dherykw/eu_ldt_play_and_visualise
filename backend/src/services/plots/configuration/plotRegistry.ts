@@ -17,6 +17,7 @@ import {
   LineElement,
   PieController,
   PointElement,
+  ScatterController,
   Title,
   Tooltip,
 } from 'chart.js';
@@ -37,6 +38,7 @@ export function registerChartComponents(): void {
     ArcElement,
     DoughnutController,
     PieController,
+    ScatterController,
     Title,
     Tooltip,
     Legend

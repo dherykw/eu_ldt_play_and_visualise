@@ -4,15 +4,7 @@
  * Authors:
  *   Luis Aviles
  */
-
-const DEFAULT_COLORS = [
-  'rgba(54, 162, 235, 0.7)',
-  'rgba(255, 99, 132, 0.7)',
-  'rgba(255, 206, 86, 0.7)',
-  'rgba(75, 192, 192, 0.7)',
-  'rgba(153, 102, 255, 0.7)',
-  'rgba(255, 159, 64, 0.7)',
-];
+import { convertValuesToArray, DEFAULT_COLORS } from './shared';
 
 interface BarChartResult {
   type: 'bar';
@@ -28,10 +20,6 @@ interface BarChartResult {
   xAxisTitle: string;
   yAxisTitle: string;
   indexAxis?: 'x' | 'y';
-}
-
-function convertValuesToArray(values: string | string[]): string[] {
-  return Array.isArray(values) ? values : [values];
 }
 
 function aggregateDataByCategory(

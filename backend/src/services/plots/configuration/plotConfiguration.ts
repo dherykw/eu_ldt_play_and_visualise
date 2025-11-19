@@ -5,91 +5,153 @@
  *   Luis Aviles
  */
 import { ChartConfiguration, ChartType } from 'chart.js';
-import buildBarChartConfig from '../generators/barChartGenerator';
-import buildHistogramConfig from '../generators/histogramGenerator';
-import buildPieChartConfig from '../generators/pieChartGenerator';
-import buildScatterPlotConfig from '../generators/scatterGenerator';
-import buildTimeSeriesConfig from '../generators/timeSeriesGenerator';
-
-interface PlotConfiguration {
-  categories?: string;
-  legend?: string;
-  values: string;
-}
-
-interface PlotInfo {
-  name: string;
-  plotType:
-    | 'BAR_DIAGRAM'
-    | 'PIE_CHART'
-    | 'HISTOGRAM'
-    | 'SCATTERPLOT'
-    | 'TIME_SERIES_PLOT';
-  configuration: PlotConfiguration;
-}
+import { PlotBody as Plot } from '../../../types/plots.type.js';
+import buildBarChartConfig from '../generators/barChartGenerator.js';
+import buildHistogramConfig from '../generators/histogramGenerator.js';
+import buildPieChartConfig from '../generators/pieChartGenerator.js';
+import buildScatterPlotConfig from '../generators/scatterGenerator.js';
+import buildTimeSeriesConfig from '../generators/timeSeriesGenerator.js';
 
 interface ChartGeneratorResult {
   type: ChartType;
   title: string;
   labels: (string | number | Date)[];
-  values: any;
+  datasets: any[];
   xAxisTitle?: string;
   yAxisTitle?: string;
   indexAxis?: 'x' | 'y';
 }
 
+function selectGenerator(plotType: Plot['plotType']) {
+  const generators = {
+    BAR_DIAGRAM: buildBarChartConfig,
+    PIE_CHART: buildPieChartConfig,
+    HISTOGRAM: buildHistogramConfig,
+    SCATTERPLOT: buildScatterPlotConfig,
+    TIME_SERIES_PLOT: buildTimeSeriesConfig,
+  };
+
+  const generator = generators[plotType];
+
+  if (!generator) {
+    throw new Error(`Unsupported plot type: ${plotType}`);
+  }
+
+  return generator;
+}
+
+function buildTitleConfig(title: string) {
+  return {
+    display: true,
+    text: title,
+    font: {
+      size: 16,
+      weight: 'bold' as const,
+    },
+    padding: {
+      top: 10,
+      bottom: 10,
+    },
+  };
+}
+
+function buildLegendConfig(type: ChartType) {
+  const position: 'right' | 'top' = type === 'pie' ? 'right' : 'top';
+  return {
+    display: true,
+    position,
+  };
+}
+
+function buildTooltipConfig(type: ChartType) {
+  if (type === 'pie') {
+    return {
+      enabled: true,
+      callbacks: {
+        label(context: any) {
+          const label = context.label ?? '';
+          const value = context.parsed;
+          const { dataset } = context;
+          const total = dataset.data.reduce(
+            (acc: number, val: number) => acc + val,
+            0
+          );
+          const percentage = ((value / total) * 100).toFixed(1);
+          return `${label}: ${value} (${percentage}%)`;
+        },
+      },
+    };
+  }
+
+  return {
+    enabled: true,
+  };
+}
+
+function buildScalesConfig(
+  type: ChartType,
+  xAxisTitle?: string,
+  yAxisTitle?: string
+) {
+  if (type === 'pie') {
+    return undefined;
+  }
+
+  if (type === 'scatter') {
+    return {
+      x: {
+        type: 'linear' as const,
+        title: {
+          display: !!xAxisTitle,
+          text: xAxisTitle ?? '',
+        },
+      },
+      y: {
+        type: 'linear' as const,
+        title: {
+          display: !!yAxisTitle,
+          text: yAxisTitle ?? '',
+        },
+      },
+    };
+  }
+
+  return {
+    x: {
+      title: {
+        display: !!xAxisTitle,
+        text: xAxisTitle ?? '',
+      },
+      grid: {
+        display: false,
+      },
+    },
+    y: {
+      beginAtZero: true,
+      title: {
+        display: !!yAxisTitle,
+        text: yAxisTitle ?? '',
+      },
+      grid: {
+        display: true,
+        color: 'rgba(0, 0, 0, 0.1)',
+      },
+    },
+  };
+}
+
+// final configuration of Chart.js
 function assembleChartConfiguration(
   result: ChartGeneratorResult
 ): ChartConfiguration {
-  const { type, title, labels, values, xAxisTitle, yAxisTitle, indexAxis } =
+  const { type, title, labels, datasets, xAxisTitle, yAxisTitle, indexAxis } =
     result;
-
-  const scales =
-    type === 'pie' || type === 'doughnut'
-      ? undefined
-      : {
-          x: {
-            title: {
-              display: !!xAxisTitle,
-              text: xAxisTitle ?? '',
-            },
-          },
-          y: {
-            beginAtZero: true,
-            title: {
-              display: !!yAxisTitle,
-              text: yAxisTitle ?? '',
-            },
-          },
-        };
-
-  const tooltipConfig =
-    type === 'pie' || type === 'doughnut'
-      ? {
-          enabled: true,
-          callbacks: {
-            label(context: any) {
-              const label = context.label ?? '';
-              const value = context.parsed;
-              const { dataset } = context;
-              const total = dataset.data.reduce(
-                (acc: number, val: number) => acc + val,
-                0
-              );
-              const percentage = ((value / total) * 100).toFixed(1);
-              return `${label}: ${value} (${percentage}%)`;
-            },
-          },
-        }
-      : {
-          enabled: true,
-        };
 
   return {
     type,
     data: {
       labels,
-      datasets: values,
+      datasets,
     },
     options: {
       indexAxis,
@@ -97,103 +159,24 @@ function assembleChartConfiguration(
       animation: false,
       maintainAspectRatio: true,
       plugins: {
-        title: {
-          display: true,
-          text: title,
-          font: {
-            size: 16,
-            weight: 'bold',
-          },
-          padding: {
-            top: 10,
-            bottom: 10,
-          },
-        },
-        legend: {
-          display: true,
-          position: type === 'pie' ? 'right' : 'top',
-        },
-        tooltip: tooltipConfig,
+        title: buildTitleConfig(title),
+        legend: buildLegendConfig(type),
+        tooltip: buildTooltipConfig(type),
       },
-      scales,
+      scales: buildScalesConfig(type, xAxisTitle, yAxisTitle),
     },
   };
 }
 
 export function buildChartConfiguration(
-  plot: PlotInfo,
+  plot: Plot,
   data: Record<string, unknown>[]
 ): ChartConfiguration {
   if (!data || !Array.isArray(data) || data.length === 0) {
     throw new Error('No data available for plot');
   }
 
-  let generatorResult: ChartGeneratorResult;
-
-  switch (plot.plotType) {
-    case 'BAR_DIAGRAM': {
-      const barResult = buildBarChartConfig(plot, data);
-      generatorResult = {
-        type: barResult.type,
-        title: barResult.title,
-        labels: barResult.labels,
-        values: barResult.datasets,
-        xAxisTitle: barResult.xAxisTitle,
-        yAxisTitle: barResult.yAxisTitle,
-        indexAxis: barResult.indexAxis,
-      };
-      break;
-    }
-    case 'PIE_CHART': {
-      const pieResult = buildPieChartConfig(plot, data);
-      generatorResult = {
-        type: pieResult.type,
-        title: pieResult.title,
-        labels: pieResult.labels,
-        values: pieResult.datasets,
-      };
-      break;
-    }
-    case 'HISTOGRAM': {
-      const histResult = buildHistogramConfig(plot, data);
-      generatorResult = {
-        type: histResult.type,
-        title: histResult.title,
-        labels: histResult.labels,
-        values: histResult.datasets,
-        xAxisTitle: histResult.xAxisTitle,
-        yAxisTitle: histResult.yAxisTitle,
-        indexAxis: histResult.indexAxis,
-      };
-      break;
-    }
-    case 'SCATTERPLOT': {
-      const scatterResult = buildScatterPlotConfig(plot, data);
-      generatorResult = {
-        type: scatterResult.type,
-        title: scatterResult.title,
-        labels: scatterResult.labels,
-        values: scatterResult.datasets,
-        xAxisTitle: scatterResult.xAxisTitle,
-        yAxisTitle: scatterResult.yAxisTitle,
-      };
-      break;
-    }
-    case 'TIME_SERIES_PLOT': {
-      const timeSeriesResult = buildTimeSeriesConfig(plot, data);
-      generatorResult = {
-        type: timeSeriesResult.type,
-        title: timeSeriesResult.title,
-        labels: timeSeriesResult.labels,
-        values: timeSeriesResult.datasets,
-        xAxisTitle: timeSeriesResult.xAxisTitle,
-        yAxisTitle: timeSeriesResult.yAxisTitle,
-      };
-      break;
-    }
-    default:
-      throw new Error(`Unsupported plot type: ${plot.plotType}`);
-  }
+  const generatorResult = selectGenerator(plot.plotType)(plot, data);
 
   return assembleChartConfiguration(generatorResult);
 }

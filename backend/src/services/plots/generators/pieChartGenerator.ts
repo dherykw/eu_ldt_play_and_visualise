@@ -4,19 +4,7 @@
  * Authors:
  *   Luis Aviles
  */
-
-const DEFAULT_COLORS = [
-  'rgba(54, 162, 235, 0.7)',
-  'rgba(255, 99, 132, 0.7)',
-  'rgba(255, 206, 86, 0.7)',
-  'rgba(75, 192, 192, 0.7)',
-  'rgba(153, 102, 255, 0.7)',
-  'rgba(255, 159, 64, 0.7)',
-  'rgba(255, 205, 210, 0.7)',
-  'rgba(129, 199, 132, 0.7)',
-  'rgba(179, 157, 219, 0.7)',
-  'rgba(255, 167, 38, 0.7)',
-];
+import { convertValuesToArray, DEFAULT_COLORS } from './shared';
 
 interface PieChartResult {
   type: 'pie';
@@ -29,10 +17,6 @@ interface PieChartResult {
     borderColor: string[];
     borderWidth: number;
   }>;
-}
-
-function convertValuesToArray(values: string | string[]): string[] {
-  return Array.isArray(values) ? values : [values];
 }
 
 function aggregateDataByCategory(

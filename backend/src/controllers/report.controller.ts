@@ -11,22 +11,43 @@ import { constants as HTTP_CONSTANTS } from 'node:http2';
 import {
   createReportService,
   getReportsService,
-  getReportByIdService,
   getReportByNameService,
   listReportsService,
   updateReportService,
+  deleteReportService,
+  getReportDataById,
+  getAllReportsData,
+  validateReportAccess,
+  validateMapAccess,
 } from '@services/report.service.js';
 import { generateReportFileService } from '@services/report-file.service.js';
-import { getMapByIdService } from '@services/map.service.js';
 import { sanitizeResponse } from '../utils/sanitizeResponse.js';
-import {
-  CreateReportSuccessResponse,
-  ReportBody,
-} from '../types/report.types.js';
+import { ReportResponseData, ReportBody } from '../types/report.types.js';
 import { toReportResponse } from '../utils/report.mapper.js';
 import { FilterRoute } from '../types/filter.type.js';
 import { authProvider } from '../providers/provider-resolver.js';
 import { getFileReportName } from '../utils/report.utils.js';
+
+function handleServiceError(
+  error: unknown,
+  res: FastifyReply,
+  operation: string
+): void {
+  const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+
+  if (errorMessage.includes('Failed to fetch user info')) {
+    res.status(HTTP_CONSTANTS.HTTP_STATUS_UNAUTHORIZED).send({
+      error: `Error ${operation} report`,
+      details: 'Authentication failed - please login again',
+    });
+    return;
+  }
+
+  res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+    error: `Error ${operation} report`,
+    details: errorMessage,
+  });
+}
 
 function validateMapId(mapId: string): string | null {
   if (!mapId) return 'Map ID is required';
@@ -44,44 +65,72 @@ function validateRequestBody(body: any): string | null {
   return null;
 }
 
-function handleServiceError(
-  error: unknown,
+function validateMapAndReportIds(
+  mapId: string,
+  reportId: string,
   res: FastifyReply,
   operation: string
-): void {
-  const errorMessage = error instanceof Error ? error.message : 'Unknown error';
-
-  if (errorMessage.includes('Failed to fetch user info')) {
-    res.status(HTTP_CONSTANTS.HTTP_STATUS_UNAUTHORIZED).send({
-      error: `Error ${operation} report`,
-      details: 'Authentication failed - please login again',
-    });
-    return;
-  }
-
-  const badRequestErrors = [
-    'Map ID is required',
-    'Report ID is required',
-    'Body is required',
-    'Owner ID is required',
-    'Missing required fields',
-    'not found',
-    'already exists',
-    'Invalid layer keys',
-    'Invalid plot IDs',
-  ];
-
-  if (badRequestErrors.some((err) => errorMessage.includes(err))) {
+): boolean {
+  const mapIdError = validateMapId(mapId);
+  if (mapIdError) {
     res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
       error: `Error ${operation} report`,
-      details: errorMessage,
+      details: mapIdError,
     });
-    return;
+    return false;
   }
 
-  res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
-    error: `Error ${operation} report`,
-  });
+  const reportIdError = validateReportId(reportId);
+  if (reportIdError) {
+    res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+      error: `Error ${operation} report`,
+      details: reportIdError,
+    });
+    return false;
+  }
+
+  return true;
+}
+
+async function validateReportAccessWithAuth(
+  req: FastifyRequest<{ Params: { mapId: string; reportId: string } }>,
+  res: FastifyReply,
+  operation: string
+): Promise<{ success: boolean; userInfo?: any; report?: any; map?: any }> {
+  try {
+    const { mapId, reportId } = req.params;
+
+    if (!validateMapAndReportIds(mapId, reportId, res, operation)) {
+      return { success: false };
+    }
+
+    const { userInfo, roles } = await authProvider.getUserInfo(
+      req.cookies.access_token
+    );
+
+    const { report, map } = await getReportDataById(mapId, reportId);
+
+    if (!validateMapAccess(map, userInfo.sub, roles)) {
+      res.status(HTTP_CONSTANTS.HTTP_STATUS_FORBIDDEN).send({
+        error: `Error ${operation} report`,
+        details: 'Forbidden access to map report',
+      });
+      return { success: false };
+    }
+
+    if (!validateReportAccess(report, userInfo.sub, roles)) {
+      res.status(HTTP_CONSTANTS.HTTP_STATUS_FORBIDDEN).send({
+        error: `Error ${operation} report`,
+        details: 'Forbidden access to report',
+      });
+      return { success: false };
+    }
+
+    return { success: true, userInfo, report, map };
+  } catch (error) {
+    handleServiceError(error, res, operation);
+    return { success: false };
+  }
 }
 
 export const createReport = async (
@@ -120,9 +169,7 @@ export const createReport = async (
       req.body,
       userInfo.sub
     );
-    const response: CreateReportSuccessResponse = toReportResponse(
-      createdReport
-    ) as CreateReportSuccessResponse;
+    const response: ReportResponseData = toReportResponse(createdReport);
 
     res
       .status(HTTP_CONSTANTS.HTTP_STATUS_CREATED)
@@ -140,41 +187,45 @@ export const getReportByName = async (
     const { mapId, name } = req.params;
 
     if (!mapId) {
-      return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+      res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
         error: 'Error fetching report',
         details: 'Map ID is required',
       });
+      return;
     }
 
     if (!name) {
-      return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+      res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
         error: 'Error fetching report',
         details: 'Name is required',
       });
+      return;
     }
 
     const report = await getReportByNameService(name, mapId);
 
     if (!report) {
-      return res.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send([]);
+      res.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send([]);
+      return;
     }
 
     const reportResponse = toReportResponse(report);
     const sanitizedResponse = sanitizeResponse(reportResponse);
 
-    return res.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send([sanitizedResponse]);
+    res.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send([sanitizedResponse]);
   } catch (error) {
     const errorMessage =
       error instanceof Error ? error.message : 'Unknown error';
 
     if (errorMessage.includes('Name and Map ID are required')) {
-      return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+      res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
         error: 'Error fetching report by name',
         details: errorMessage,
       });
+      return;
     }
 
-    return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+    res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
       error: 'Error retrieving report by name',
     });
   }
@@ -185,27 +236,28 @@ export const listReports = async (
   res: FastifyReply
 ): Promise<void> => {
   try {
+    const { userInfo, roles } = await authProvider.getUserInfo(
+      req.cookies.access_token
+    );
+
     let filters: any[] = [];
 
     if (req.query.filters) {
       try {
         filters = JSON.parse(req.query.filters);
       } catch {
-        return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+        res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
           error: 'Error fetching reports',
           details: 'Invalid filters format',
         });
+        return;
       }
     }
 
-    const responses = await listReportsService(filters);
-    return res
-      .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
-      .send(sanitizeResponse(responses));
-  } catch {
-    return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
-      error: 'Error fetching reports',
-    });
+    const responses = await listReportsService(filters, userInfo.sub, roles);
+    res.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send(sanitizeResponse(responses));
+  } catch (error) {
+    handleServiceError(error, res, 'fetching');
   }
 };
 
@@ -227,7 +279,21 @@ export const getReports = async (
       return;
     }
 
-    const reports = await getReportsService(mapId);
+    const { userInfo, roles } = await authProvider.getUserInfo(
+      req.cookies.access_token
+    );
+
+    const { map } = await getAllReportsData(mapId);
+
+    if (!validateMapAccess(map, userInfo.sub, roles)) {
+      res.status(HTTP_CONSTANTS.HTTP_STATUS_FORBIDDEN).send({
+        error: 'Error fetching reports',
+        details: 'Forbidden access to map reports',
+      });
+      return;
+    }
+
+    const reports = await getReportsService(mapId, userInfo.sub, roles);
     res.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send(sanitizeResponse(reports));
   } catch (error) {
     handleServiceError(error, res, 'fetching');
@@ -241,28 +307,14 @@ export const getReportById = async (
   res: FastifyReply
 ): Promise<void> => {
   try {
-    const { mapId, reportId } = req.params;
+    const validation = await validateReportAccessWithAuth(req, res, 'fetching');
+    if (!validation.success) return;
 
-    const mapIdError = validateMapId(mapId);
-    if (mapIdError) {
-      res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
-        error: 'Error fetching report',
-        details: mapIdError,
-      });
-      return;
-    }
-
-    const reportIdError = validateReportId(reportId);
-    if (reportIdError) {
-      res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
-        error: 'Error fetching report',
-        details: reportIdError,
-      });
-      return;
-    }
-
-    const report = await getReportByIdService(mapId, reportId);
-    res.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send(sanitizeResponse(report));
+    const { report } = validation;
+    const reportResponse = toReportResponse(report);
+    res
+      .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
+      .send(sanitizeResponse(reportResponse));
   } catch (error) {
     handleServiceError(error, res, 'fetching');
   }
@@ -276,25 +328,8 @@ export const updateReport = async (
   res: FastifyReply
 ): Promise<void> => {
   try {
-    const { mapId, reportId } = req.params;
-
-    const mapIdError = validateMapId(mapId);
-    if (mapIdError) {
-      res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
-        error: 'Error updating report',
-        details: mapIdError,
-      });
-      return;
-    }
-
-    const reportIdError = validateReportId(reportId);
-    if (reportIdError) {
-      res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
-        error: 'Error updating report',
-        details: reportIdError,
-      });
-      return;
-    }
+    const validation = await validateReportAccessWithAuth(req, res, 'updating');
+    if (!validation.success) return;
 
     const bodyError = validateRequestBody(req.body);
     if (bodyError) {
@@ -305,9 +340,9 @@ export const updateReport = async (
       return;
     }
 
-    const { userInfo } = await authProvider.getUserInfo(
-      req.cookies.access_token
-    );
+    const { userInfo } = validation;
+    const { mapId, reportId } = req.params;
+
     const updatedReport = await updateReportService(
       mapId,
       reportId,
@@ -329,61 +364,54 @@ export const getReportFile = async (
   res: FastifyReply
 ): Promise<void> => {
   try {
-    const { mapId, reportId } = req.params;
-
-    if (!mapId) {
-      return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
-        error: 'Error generating report file',
-        details: 'Map ID is required',
-      });
-    }
-
-    if (!reportId) {
-      return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
-        error: 'Error generating report file',
-        details: 'Report ID is required',
-      });
-    }
-
-    const { userInfo } = await authProvider.getUserInfo(
-      req.cookies.access_token
+    const validation = await validateReportAccessWithAuth(
+      req,
+      res,
+      'generating report file'
     );
+    if (!validation.success) return;
 
-    const mapData = await getMapByIdService(mapId);
+    const { map } = validation;
+    const { reportId } = req.params;
 
-    if (!mapData || mapData.owner !== userInfo.sub) {
-      return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
-        error: 'Error fetching map',
-        details: 'Forbidden access to private map',
-      });
-    }
-
-    const pdfBuffer = await generateReportFileService(mapData, reportId);
+    const pdfBuffer = await generateReportFileService(map, reportId);
 
     res.header('Content-Type', 'application/pdf');
     res.header(
       'Content-Disposition',
       `attachment; filename="${getFileReportName(Date.now())}"`
     );
-    return res.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send(pdfBuffer);
+    res.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send(pdfBuffer);
   } catch (error) {
-    const errorMessage =
-      error instanceof Error ? error.message : 'Unknown error';
+    handleServiceError(error, res, 'generating report file');
+  }
+};
 
-    if (
-      errorMessage.includes('Map ID is required') ||
-      errorMessage.includes('Report ID is required') ||
-      errorMessage.includes('not found')
-    ) {
-      return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
-        error: 'Error generating report file',
-        details: errorMessage,
+export const deleteReport = async (
+  req: FastifyRequest<{
+    Params: { mapId: string; reportId: string };
+  }>,
+  res: FastifyReply
+): Promise<void> => {
+  try {
+    const validation = await validateReportAccessWithAuth(req, res, 'deleting');
+    if (!validation.success) return;
+
+    const { userInfo } = validation;
+    const { mapId, reportId } = req.params;
+
+    const result = await deleteReportService(mapId, reportId, userInfo.sub);
+
+    if (!result) {
+      res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+        error: 'Error deleting report',
+        details: 'Report not found',
       });
+      return;
     }
 
-    return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
-      error: 'Error generating report file',
-      details: 'An unexpected error occurred',
-    });
+    res.status(HTTP_CONSTANTS.HTTP_STATUS_NO_CONTENT).send();
+  } catch (error) {
+    handleServiceError(error, res, 'deleting');
   }
 };

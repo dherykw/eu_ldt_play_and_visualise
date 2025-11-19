@@ -17,7 +17,7 @@ metadata:
 spec:
   ingressClassName: nginx
   rules:
-  - host: pv-demo.ldttoolbox.app
+  - host: tool1.server.example
     http:
       paths:
       - path: /api(/|$)(.*)
@@ -43,7 +43,7 @@ metadata:
 spec:
   ingressClassName: nginx
   rules:
-  - host: pv-demo.ldttoolbox.app
+  - host: tool1.server.example
     http:
       paths:
       - path: /(.*)

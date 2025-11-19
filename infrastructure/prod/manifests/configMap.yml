@@ -1,0 +1,23 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: tool1-config
+  namespace: playvisualise
+data:
+  postgres_user: _%TOOL1_PG_USER%_
+  pg_jdbc_url: jdbc:postgresql://_%TOOL1_PG_SERVICE_HOST%_:5432/default
+  DB_DIALECT: postgres
+  DB_HOST: _%TOOL1_PG_SERVICE_HOST%_
+  DB_USERNAME: _%TOOL1_APP_PG_USER%_
+  DB_PORT: "5432"
+  DB_NAME: playvisualise
+  USE_SWAGGER: "true"
+  AUTH_PROVIDER: 'TOOL5'
+  OAUTH2_REALM: 'LDT'
+  OAUTH2_CLIENT_ID: 'tool1'
+  OAUTH2_BASE_URL: '_%OAUTH2_BASE_URL%_'
+  OAUTH2_CALLBACK_URL: '_%OAUTH2_CALLBACK_URL%_'
+  FRONTEND_URL: '_%FRONTEND_URL%_'
+  COOKIE_DOMAIN: '_%COOKIE_DOMAIN%_'
+  TOOLS_LIST_API: '_%TOOLS_LIST_API%_'
+  ENVIRONMENT_NAME: int

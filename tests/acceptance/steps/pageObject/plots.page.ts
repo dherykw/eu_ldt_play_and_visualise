@@ -21,6 +21,8 @@ export class PlotsPage extends CommonPage {
     readonly plotTypeLocator: Locator;
     readonly plotConfigurationAccordion: Locator;
     readonly plotDetailsAccordion: Locator;
+    readonly plotIconLocator: Locator;
+    readonly plotDetailsLocator: Locator;
 
     constructor(page: Page) {
         super(page);
@@ -28,6 +30,8 @@ export class PlotsPage extends CommonPage {
         this.plotTypeLocator = page.getByRole("combobox", {name: "Plot Type"});
         this.plotConfigurationAccordion = page.getByTestId("plot-configuration-accordion");
         this.plotDetailsAccordion = page.getByTestId("plot-details-accordion");
+        this.plotIconLocator = page.getByRole('button', {name: 'show plots'})
+        this.plotDetailsLocator = page.getByRole('heading', {name: 'Plots'}).first()
     }
 
 
@@ -90,6 +94,12 @@ export class PlotsPage extends CommonPage {
             } else {
                 throw new Error(`No field with label ${label} found`);
             }
+        }
+    }
+
+    async verifyPlotsAreVisible(data: any) {
+        for (const plotName of data) {
+            await expect(this.page.getByRole('button', {name: plotName.Plot, exact: true})).toBeVisible();
         }
     }
 

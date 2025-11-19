@@ -46,10 +46,19 @@ describe('getDataLayerDataSSE', () => {
     expect(mockRes.sseContext.source.end).not.toHaveBeenCalled();
   });
 
-  test('handles non-Error thrown values gracefully', () => {
-    const error: unknown = 'some string error';
-    const errorMessage =
-      error instanceof Error ? error.message : 'Unknown error';
-    expect(errorMessage).toBe('Unknown error');
+  test('handles thrown Error objects gracefully', () => {
+    const originalSse = mockRes.sse;
+    mockRes.sse = () => {
+      throw new Error('some string error');
+    };
+    let caughtMessage = '';
+    try {
+      getDataLayerDataSSE(mockReq, mockRes);
+      vi.advanceTimersByTime(1000);
+    } catch (err) {
+      caughtMessage = err instanceof Error ? err.message : 'Unknown error';
+    }
+    expect(caughtMessage).toBe('some string error');
+    mockRes.sse = originalSse;
   });
 });

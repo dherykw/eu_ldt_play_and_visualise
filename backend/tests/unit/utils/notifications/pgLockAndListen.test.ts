@@ -22,8 +22,11 @@ vi.mock('pg', () => {
     end: vi.fn(),
     on: vi.fn(),
   };
+  function MockClient() {
+    return mockClient;
+  }
   return {
-    Client: vi.fn(() => mockClient),
+    Client: MockClient,
     Notification: vi.fn(),
   };
 });

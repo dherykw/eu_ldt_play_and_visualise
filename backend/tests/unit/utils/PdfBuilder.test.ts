@@ -1,3 +1,10 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Fernando Navarro Páez
+ */
+
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import {
   PDF_CONFIG_DEFAULT,
@@ -11,23 +18,24 @@ const mockSetFontSize = vi.fn();
 const mockText = vi.fn();
 const mockOutput = vi.fn().mockReturnValue(new ArrayBuffer(8));
 
+function MockJsPDF() {
+  return {
+    addPage: mockAddPage,
+    addImage: mockAddImage,
+    setFontSize: mockSetFontSize,
+    text: mockText,
+    output: mockOutput,
+    internal: {
+      pageSize: {
+        getWidth: () => 595,
+        getHeight: () => 842,
+      },
+    },
+  };
+}
 vi.mock('jspdf', () => {
   return {
-    jsPDF: vi.fn().mockImplementation(() => {
-      return {
-        addPage: mockAddPage,
-        addImage: mockAddImage,
-        setFontSize: mockSetFontSize,
-        text: mockText,
-        output: mockOutput,
-        internal: {
-          pageSize: {
-            getWidth: () => 595,
-            getHeight: () => 842,
-          },
-        },
-      };
-    }),
+    jsPDF: vi.fn(MockJsPDF),
   };
 });
 

@@ -8,7 +8,7 @@
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import sharp from 'sharp';
-import mbgl from '@maplibre/maplibre-gl-native';
+
 import https from 'node:https';
 import { EventEmitter } from 'node:events';
 import { IncomingMessage } from 'node:http';
@@ -28,24 +28,14 @@ vi.mock('../../../src/services/dataLayerData.service');
 vi.mock('../../../src/utils/mapsLayers.js');
 vi.mock('sharp');
 vi.mock('https');
-vi.mock('@maplibre/maplibre-gl-native', () => {
-  const mockMapInstance = {
-    load: vi.fn((style, callback) => callback(null)),
-    addSource: vi.fn(),
-    addLayer: vi.fn(),
-    render: vi.fn((options, callback) =>
-      callback(null, Buffer.from('mocked-pixel-data'))
-    ),
-    release: vi.fn(),
-  };
-  return {
-    default: {
-      Map: vi.fn(() => mockMapInstance),
-    },
-    Map: vi.fn(() => mockMapInstance),
-  };
-});
-
+let globalMockMapInstance: any;
+function MockMap() {
+  return globalMockMapInstance;
+}
+vi.mock('@maplibre/maplibre-gl-native', () => ({
+  default: { Map: MockMap },
+  Map: MockMap,
+}));
 const mockMapId = 'map-id-123';
 const mockRawMapBuffer = Buffer.from('raw-pixel-data');
 const mockFinalImageBuffer = Buffer.from('final-processed-image');
@@ -84,15 +74,7 @@ const mockMapData = {
 };
 
 describe('mapExport.service', () => {
-  const mockMapInstance = {
-    load: vi.fn(),
-    addSource: vi.fn(),
-    addLayer: vi.fn(),
-    render: vi.fn((options, callback) => {
-      callback(null, mockRawMapBuffer);
-    }),
-    release: vi.fn(),
-  };
+  let mockMapInstance: any;
 
   const mockSharpInstance = {
     png: vi.fn().mockReturnThis(),
@@ -103,6 +85,16 @@ describe('mapExport.service', () => {
   };
 
   beforeEach(() => {
+    mockMapInstance = {
+      load: vi.fn(),
+      addSource: vi.fn(),
+      addLayer: vi.fn(),
+      render: vi.fn((options, callback) => {
+        callback(null, mockRawMapBuffer);
+      }),
+      release: vi.fn(),
+    };
+    globalMockMapInstance = mockMapInstance;
     vi.clearAllMocks();
     vi.mocked(mapService.getMapByIdService).mockResolvedValue(
       mockMapData as any
@@ -119,7 +111,6 @@ describe('mapExport.service', () => {
     vi.mocked(mapsLayersUtils.mapLayerConfigToLayerProps).mockReturnValue({
       layer: { id: 'mock-layer', type: 'fill', source: 'mock-source' } as any,
     });
-    vi.mocked(mbgl.Map).mockReturnValue(mockMapInstance as any);
     vi.mocked(sharp).mockReturnValue(mockSharpInstance as any);
   });
 

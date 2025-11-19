@@ -6,7 +6,6 @@
  */
 
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import mbgl from '@maplibre/maplibre-gl-native';
 import https from 'node:https';
 import { EventEmitter } from 'node:events';
 import {
@@ -23,21 +22,14 @@ import { MapResponse } from '../../../src/utils/maps.mapper';
 import { DataLayerDataType } from '../../../src/types/dataLayer.types';
 import { MapScope } from '../../../src/types/map.types';
 
+let globalMockMapInstance: any;
+function MockMap() {
+  return globalMockMapInstance;
+}
 vi.mock('@maplibre/maplibre-gl-native', () => {
-  const mockMapInstance = {
-    load: vi.fn(),
-    addSource: vi.fn(),
-    addLayer: vi.fn(),
-    render: vi.fn((options: any, callback: any) => {
-      callback(null, { buffer: Buffer.from('mock-image-buffer') });
-    }),
-    release: vi.fn(),
-  };
   return {
-    default: {
-      Map: vi.fn(() => mockMapInstance),
-    },
-    Map: vi.fn(() => mockMapInstance),
+    default: { Map: MockMap },
+    Map: MockMap,
   };
 });
 
@@ -66,16 +58,19 @@ const requestAsPromise = (opts: any) => {
 };
 
 describe('mapHandler', () => {
-  let mockMapInstance: {
-    load: any;
-    addSource: any;
-    addLayer: any;
-    render: any;
-    release: any;
-  };
+  let mockMapInstance: any;
 
   beforeEach(() => {
-    mockMapInstance = new mbgl.Map({} as any);
+    mockMapInstance = {
+      load: vi.fn(),
+      addSource: vi.fn(),
+      addLayer: vi.fn(),
+      render: vi.fn((options: any, callback: any) => {
+        callback(null, { buffer: Buffer.from('mock-image-buffer') });
+      }),
+      release: vi.fn(),
+    };
+    globalMockMapInstance = mockMapInstance;
 
     vi.mocked(getData).mockResolvedValue({
       type: 'FeatureCollection',

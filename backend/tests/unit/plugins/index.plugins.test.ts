@@ -19,7 +19,7 @@ describe('registerPlugins', () => {
 
     await registerPlugins(mockServer);
 
-    expect(mockServer.register).toHaveBeenCalledTimes(5);
+    expect(mockServer.register).toHaveBeenCalledTimes(6);
     expect(logger.setupMorganLogger).toHaveBeenCalledTimes(1);
     expect(logger.setupMorganLogger).toHaveBeenCalledWith(mockServer);
   });

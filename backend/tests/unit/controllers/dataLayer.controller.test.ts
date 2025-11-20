@@ -1285,8 +1285,19 @@ describe('getDataLayerByName', () => {
 
 describe('getDataLayerData', () => {
   const FAKE_FRONTEND_URL = 'http://fake-frontend-url.com:2025';
+  let mockRaw: any;
   beforeEach(() => {
     vi.stubEnv('FRONTEND_URL', FAKE_FRONTEND_URL);
+    mockRaw = {
+      writeHead: vi.fn(),
+      write: vi.fn(),
+      end: vi.fn(),
+      on: vi.fn(),
+      socket: {
+        setTimeout: vi.fn(),
+        setNoDelay: vi.fn(),
+      },
+    };
   });
 
   test('should return status 200 and data layer data on success', async () => {
@@ -1514,16 +1525,8 @@ describe('getDataLayerData', () => {
       params: { dataLayerId },
       headers: { accept: 'text/event-stream', cookie: 'test_cookie_string' },
       query: {},
-      raw: {
-        on: vi.fn(),
-      },
+      raw: mockRaw,
     } as any;
-    const mockRaw = {
-      writeHead: vi.fn(),
-      write: vi.fn(),
-      end: vi.fn(),
-      on: vi.fn(),
-    };
     const mockReply = {
       status: vi.fn().mockReturnThis(),
       send: vi.fn(),
@@ -1572,16 +1575,8 @@ describe('getDataLayerData', () => {
       params: {},
       headers: { accept: 'text/event-stream', cookie: 'test_cookie_string' },
       query: {},
-      raw: {
-        on: vi.fn(),
-      },
+      raw: mockRaw,
     } as any;
-    const mockRaw = {
-      writeHead: vi.fn(),
-      write: vi.fn(),
-      end: vi.fn(),
-      on: vi.fn(),
-    };
     const mockReply = {
       status: vi.fn().mockReturnThis(),
       send: vi.fn(),
@@ -1610,16 +1605,8 @@ describe('getDataLayerData', () => {
       params: { dataLayerId },
       headers: { accept: 'text/event-stream', cookie: 'test_cookie_string' },
       query: {},
-      raw: {
-        on: vi.fn(),
-      },
+      raw: mockRaw,
     } as any;
-    const mockRaw = {
-      writeHead: vi.fn(),
-      write: vi.fn(),
-      end: vi.fn(),
-      on: vi.fn(),
-    };
     const mockReply = {
       status: vi.fn().mockReturnThis(),
       send: vi.fn(),
@@ -1665,6 +1652,7 @@ describe('getDataLayerData', () => {
   test('should register onClientDisconnect callback for SSE requests', async () => {
     const dataLayerId = 'test-id-123';
     const mockOn = vi.fn();
+    mockRaw.on = mockOn;
     const mockRequest: FastifyRequest<{
       Params: DataLayerParams;
       Querystring: { type?: DataLayerDataType };
@@ -1672,16 +1660,8 @@ describe('getDataLayerData', () => {
       params: { dataLayerId },
       headers: { accept: 'text/event-stream', cookie: 'test_cookie_string' },
       query: {},
-      raw: {
-        on: mockOn,
-      },
+      raw: mockRaw,
     } as any;
-    const mockRaw = {
-      writeHead: vi.fn(),
-      write: vi.fn(),
-      end: vi.fn(),
-      on: vi.fn(),
-    };
     const mockReply = {
       status: vi.fn().mockReturnThis(),
       send: vi.fn(),

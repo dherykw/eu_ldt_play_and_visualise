@@ -9,7 +9,7 @@
   },
   "maps": {
     "datalayers": "Data Layers",
-    "maps_visualisation": "Maps visualisation",
+    "maps_visualisation": "Map visualisation",
     "plots": "Plots",
     "municipalities": "Municipalities"
   },
@@ -17,7 +17,7 @@
     "dataSources": {
       "home": "Managing Data Sources",
       "create": "New Data Source",
-      "create_success": "A new Data Source has been added as an asset",
+      "create_success": "A new Data Source has been added",
       "edit": "Edit Data Source",
       "edit_success": "Data Source updated successfully",
       "delete_success": "Data Source deleted successfully",
@@ -224,7 +224,7 @@
         "style": "Style",
         "layers": "Layers",
         "plots": "Plot",
-        "dataLayers": "DataLayers",
+        "dataLayers": "Data Layers",
         "type": "Type",
         "color": "Color",
         "opacity": "Opacity",
@@ -266,7 +266,7 @@
         "mapSettings": "Map Settings",
         "3Dview": "3D View",
         "2Dview": "2D View",
-        "1stPersonView": "1st Person View"
+        "1stPersonView": "First Person View"
       },
       "layers": {
         "types": {
@@ -422,7 +422,7 @@
     "menus": {
       "account": {
         "settings": "Settings",
-        "logout": "Logout"
+        "logout": "Log out"
       }
     }
   },
@@ -432,7 +432,7 @@
       "body": "Are you sure you want to log out?",
       "buttons": {
         "cancel": "Cancel",
-        "confirm": "Yes, Log out"
+        "confirm": "Yes, log out"
       }
     },
     "sessionExpired": {
@@ -442,7 +442,7 @@
   },
   "delete": {
     "buttons": {
-      "confirm": "Yes, Delete"
+      "confirm": "Yes, delete"
     }
   },
   "save": {
@@ -471,7 +471,7 @@
     "positive_number_required": "Value must be a positive number",
     "allSelected": "All options selected",
     "noOptions": "No more options",
-    "apiError": "An API error occurred. Please try again later.",
+    "apiError": "An API error has occurred. Please try again later.",
     "confirmation": "Confirmation",
     "submit": "Submit",
     "information": "Information",

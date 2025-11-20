@@ -31,7 +31,7 @@ Feature: [P&V-PLO03] Delete a plot (ID: 12709)
     And I click "Save" button
     Then warning dialog "Save" appear
     When I click "Save" button
-    Then "A new plot has been added" message is displayed
+    Then I should see success message
     And the new plot "DEL_Plot" is listed in available plots
 
 

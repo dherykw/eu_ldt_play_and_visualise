@@ -9,7 +9,7 @@ Feature: [P&V-USE02] User logout
   Scenario Outline: P&V-USE02-FTC01 - The system successful logout
     Given I am logged in as <userType>
     When I open user menu
-    And I click "Logout" menu item
+    And I click "Log out" menu item
     Then I can see logout dialog
     When I confirm logout
     Then I am logged out

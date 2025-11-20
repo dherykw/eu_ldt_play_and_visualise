@@ -6,7 +6,7 @@
 Feature: [P&V-VIZ01] Select map to display
 
 
-  @preconditions
+  @precondition
   Scenario Outline:
     Given I am logged in as <user>
     And I navigate to "Maps"
@@ -22,7 +22,7 @@ Feature: [P&V-VIZ01] Select map to display
     And I click "Save" button
     Then warning dialog "Save" appear
     When I click "Save" button
-    Then "A new map has been added" message is displayed
+    Then I should see success message
 
     Examples:
       | user       | name           | description | scopeType  | mapStyleInformation |

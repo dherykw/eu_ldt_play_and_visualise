@@ -29,7 +29,7 @@ const UI = {
     ZOOM_PREFIX: "Zoom ",
     INTERACTIVE_LABEL: "Interactive",
     TYPE_LABEL: "Type",
-    DATALAYERS_LABEL: "DataLayers",
+    DATALAYERS_LABEL: "Data Layers",
     PLOT_LABEL: "Plot"
 } as const;
 

@@ -5,7 +5,7 @@
 @TS12933 @TP12617 @webGL @mode:serial
 Feature: [P&V-EXP01] Export a map as an image (ID: 12933)
 
-  @preconditions
+  @precondition
   Scenario Outline: Map exporting preparation
     Given I am logged in as <user>
     And I navigate to "Maps"
@@ -20,7 +20,7 @@ Feature: [P&V-EXP01] Export a map as an image (ID: 12933)
     And I click "Save" button
     Then warning dialog "Save" appear
     When I click "Save" button
-    Then "A new map has been added" message is displayed
+    Then I should see success message
 
     Examples:
       | user  | name       | description | scopeType | mapStyleInformation |

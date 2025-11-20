@@ -6,7 +6,7 @@
 Feature:  [P&V-NAV01] Zoom on the view of a map (ID: 12833)
   [P&V-NAV02] Move on the view of a map (ID: 12905)
 
-  @preconditions
+  @precondition
   Scenario Outline: Map navigation preparation
     Given I am logged in as <user>
     And I navigate to "Maps"
@@ -21,7 +21,7 @@ Feature:  [P&V-NAV01] Zoom on the view of a map (ID: 12833)
     And I click "Save" button
     Then warning dialog "Save" appear
     When I click "Save" button
-    Then "A new map has been added" message is displayed
+    Then I should see success message
 
     Examples:
       | user  | name    | description | scopeType | mapStyleInformation |

@@ -56,7 +56,7 @@ Feature: [P&V-MAP03] Add an additional data layer to a map (ID: 12731)
     And maps data layer is empty
     And I open Layers information
     When I add new Layer
-    And I open "DataLayers" combo box
+    And I open "Data Layers" combo box
     Then I can see "No additional data layers available" information
 
   @TC12734 @tech

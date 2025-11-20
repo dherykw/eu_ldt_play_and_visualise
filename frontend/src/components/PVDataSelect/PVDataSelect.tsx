@@ -85,16 +85,13 @@ export default function PVDataSelect<
     setTrigger(Date.now());
   }, [setTrigger]);
 
-  // const options = useMemo(() => data || [], [data]);
   const options = useMemo(() => {
     if (!data) return [];
 
-    // Si no hay IDs a excluir, devolver todos los datos
     if (excludeIds.length === 0) {
       return data;
     }
 
-    // Filtrar opciones, excluyendo las que están en excludeIds
     const excludeSet = new Set(excludeIds.map((id) => String(id)));
     return data.filter((option) => !excludeSet.has(String(option[valueKey])));
   }, [data, excludeIds, valueKey]);
@@ -128,7 +125,6 @@ export default function PVDataSelect<
             return valueSet.has(id);
           });
         } else {
-          // Single selection
           const value = String(field.value || '');
           selectedOptions = options.filter((option) => String(option[valueKey]) === value);
         }
@@ -145,8 +141,8 @@ export default function PVDataSelect<
               loading={loading}
               // eslint-disable-next-line @typescript-eslint/prefer-nullish-coalescing
               disabled={disabled || loading || !!error}
-              disableCloseOnSelect={multiple} // Only disable close on select for multiple
-              filterSelectedOptions={multiple} // Only filter selected options for multiple
+              disableCloseOnSelect={multiple}
+              filterSelectedOptions={multiple}
               getOptionLabel={(option) => String(option[getOptionLabelKey])}
               onChange={(_, newValue) => {
                 if (multiple) {
@@ -158,7 +154,7 @@ export default function PVDataSelect<
                 }
               }}
               isOptionEqualToValue={(option, value) => {
-                if (!value) return false; // Handle null/undefined value for single select
+                if (!value) return false;
                 const isEqual = String(option[valueKey]) === String(value[valueKey]);
                 return isEqual;
               }}
@@ -199,7 +195,6 @@ export default function PVDataSelect<
                   }}
                 />
               )}
-              // loadingText="Loading..."
             />
             {(fieldState.error ?? error) && (
               <FormHelperText error>{fieldState.error?.message ?? error?.message}</FormHelperText>

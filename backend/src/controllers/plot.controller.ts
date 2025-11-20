@@ -28,7 +28,10 @@ import {
   PlotParams,
   PlotRoute,
 } from '../types/plots.type.js';
-import { sanitizeResponse } from '../utils/sanitizeResponse.js';
+import {
+  sanitizeResponse,
+  sanitizeXmlResponse,
+} from '../utils/sanitizeResponse.js';
 
 export const createPlot = async (
   req: FastifyRequest<{ Body: PlotBody; Params: PlotParams }>,
@@ -298,6 +301,13 @@ export const exportPlotAsDataFile = async (
     const { dataLayerId, plotId } = req.params;
     const { format } = req.query;
 
+    if (!dataLayerId || !plotId) {
+      return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+        error: 'Error exporting plot data',
+        details: 'dataLayerId and plotId are required',
+      });
+    }
+
     const normalizedFormat = format!.toLowerCase();
 
     if (!validateFileFormat(normalizedFormat)) {
@@ -319,16 +329,9 @@ export const exportPlotAsDataFile = async (
 
     const encodedFileName = encodeURIComponent(safeFileName);
 
-    // For XML, we need to send the data as-is to preserve XML tags
-    // For JSON and CSV, we use sanitizeResponse to prevent XSS
-    // XML is safe because:
-    // 1. xmlbuilder2 library already escapes HTML entities
-    // 2. Content-Type is application/xml (not text/html)
-    // 3. X-Content-Type-Options: nosniff prevents MIME sniffing
-    // 4. Content-Disposition: attachment forces download
     const responseData =
       normalizedFormat === ExportFormat.XML
-        ? plotDataFile.data
+        ? sanitizeXmlResponse(plotDataFile.data)
         : sanitizeResponse(plotDataFile.data);
 
     return res

@@ -60,7 +60,7 @@ Feature:  [P&V-NAV01] Zoom on the view of a map (ID: 12833)
     Then zoom is displaying "Zoom: 1."
 
 
-  @TC12904 @tech
+  @TC12904 @tech @slow
   Scenario: P&V-NAV02-FTC01 - The system successfully pans the map to a new area
     Given I am logged in as technician
     And I navigate to "Maps"
@@ -90,7 +90,7 @@ Feature:  [P&V-NAV01] Zoom on the view of a map (ID: 12833)
     When I rotate map to the right
     Then the map visualization should have changed
 
-  @TC12904 @tech
+  @TC12904 @tech @slow
   Scenario: P&V-NAV04-FTC01 - The system successfully pitches in on the map (3D View)
     Given I am logged in as technician
     And I navigate to "Maps"

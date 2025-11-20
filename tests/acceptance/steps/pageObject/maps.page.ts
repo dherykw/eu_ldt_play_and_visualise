@@ -82,15 +82,15 @@ export class MapsPage extends CommonPage {
         this.interactiveSwitchLocator = this.page.getByRole('checkbox', {name: UI.INTERACTIVE_LABEL})
     }
 
-    async waitForZoomToNotChange() {
+    async waitForZoomToNotChange(index=0) {
         let zoomChanged = true
-        if (await this.mapZoomValue.first().isVisible()) {
-            let initialZoomValue = await this.mapZoomValue.first().textContent();
+        if (await this.mapZoomValue.nth(index).isVisible()) {
+            let initialZoomValue = await this.mapZoomValue.nth(index).textContent();
             let retry = 0;
-            while (zoomChanged || retry > 10) {
-                initialZoomValue = await this.mapZoomValue.first().textContent();
+            while (zoomChanged && retry < 10) {
+                initialZoomValue = await this.mapZoomValue.nth(index).textContent();
                 await this.page.waitForTimeout(1000);
-                const finalZoomValue = await this.mapZoomValue.first().textContent();
+                const finalZoomValue = await this.mapZoomValue.nth(index).textContent();
                 if (finalZoomValue === initialZoomValue) {
                     zoomChanged = false;
                 }
@@ -101,17 +101,16 @@ export class MapsPage extends CommonPage {
     }
 
     async waitForZoomToStartChanging() {
-        let zoomChanged = true
+        let zoomNotChanged = true
         await expect(this.mapZoomValue.first()).toBeVisible({timeout: 10000});
-        let initialZoomValue = await this.mapZoomValue.first().textContent();
+        const initialZoomValue = await this.mapZoomValue.first().textContent();
         let retry = 0;
-        while (!zoomChanged || retry > 10) {
-            initialZoomValue = await this.mapZoomValue.first().textContent();
-            await this.page.waitForTimeout(1000);
+        while (zoomNotChanged || retry < 10) {
             const finalZoomValue = await this.mapZoomValue.first().textContent();
-            if (finalZoomValue === initialZoomValue) {
-                zoomChanged = false;
+            if (finalZoomValue !== initialZoomValue) {
+                zoomNotChanged = false;
             }
+            await this.page.waitForTimeout(1000);
             retry++;
         }
 
@@ -399,6 +398,7 @@ export class MapsPage extends CommonPage {
         await this.page.waitForTimeout(2000);
         await expect(this.mapCompareLocator).toHaveCount(2)
         await this.waitForZoomToNotChange()
+        await this.waitForZoomToNotChange(1)
         const leftMap = await this.mapCompareLocator.nth(0).screenshot();
         const rightMap = await this.mapCompareLocator.nth(1).screenshot();
 

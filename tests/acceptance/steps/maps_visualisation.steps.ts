@@ -69,9 +69,9 @@ When(/^I click visibility on "([^"]*)" layer$/, async ({page}, visibility: strin
     await mapsPage.clickVisibilityButton(layerName);
 });
 
-When('the map visualization should have changed', async ({page}) => {
+When('the map visualization should have changed', async () => {
+    await mapsPage.waitForZoomToStartChanging()
     await mapsPage.waitForZoomToNotChange()
-    await page.waitForTimeout(1000)
     await mapsPage.verifyMapHasChanged();
 });
 

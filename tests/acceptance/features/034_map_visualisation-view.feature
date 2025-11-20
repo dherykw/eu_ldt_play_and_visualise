@@ -62,7 +62,7 @@ Feature: [P&V-VIZ01] Select map to display
     Then error message "Error loading the map" appear
 
 
-  @TC12858 @tech
+  @TC12858 @tech @slow
   Scenario: P&V-VIZ07-FTC01 - The system successfully hides a visible layer.
     Given I am logged in as technician
     And I navigate to "Maps"
@@ -121,7 +121,7 @@ Feature: [P&V-VIZ01] Select map to display
     When I click Open on "MAP_admin_pub" map
     Then map error message "AJAXError" appear
 
-  @TC12888 @TC12889 @tech @axe @webGL
+  @TC12888 @TC12889 @tech @axe @slow @webGL
   Scenario: P&V-VIZ10-FTC01 - The system successfully enables the side-by-side mode from the maps’ representation menu.
     Given I am logged in as technician
     And I navigate to "Maps"
@@ -152,7 +152,7 @@ Feature: [P&V-VIZ01] Select map to display
     Then I should see maps in 3D view
 
     #3d view
-  @TC13053 @TC12875 @tech
+  @TC13053 @TC12875 @tech @webGL
   Scenario: P&V-VIZ07-FTC04 P&V-VIZ08-FTC04 - The system does and does not display hidden layers in the 3D mode.
     Given I am logged in as technician
     And I navigate to "Maps"
@@ -167,6 +167,7 @@ Feature: [P&V-VIZ01] Select map to display
     And I see button "2D View" is enabled in maps actions
     And I see button "3D View" is disabled in maps actions
 
+  @webGL @slow
   Scenario: P&V-VIZ10-FTC01 - The system successfully enables the side-by-side mode from the maps’ representation menu. - 3d view compare
     Given I am logged in as technician
     And I navigate to "Maps"

@@ -349,14 +349,22 @@ export const getDataLayerData = async (
       });
 
       streamer = {
-        write: (formattedData: string) => {
-          res.raw.write(formattedData);
+        write: (formattedData: object) => {
+          if (typeof res.sse === 'function') {
+            res.sse(formattedData);
+          } else {
+            res.raw.write(`${JSON.stringify(formattedData)}\n\n`);
+          }
         },
         close: () => {
-          res.raw.end();
+          if (res.sseContext?.source) {
+            res.sseContext.source.end();
+          } else {
+            res.raw.end();
+          }
         },
         onClientDisconnect: (callback: () => void) => {
-          req.raw.on('close', callback);
+          req.socket.on('close', callback);
         },
         registerCleanup: () => {},
         executeCleanup: () => {},
@@ -393,9 +401,10 @@ export const getDataLayerData = async (
 
     if (streamer) {
       // If SSE headers were sent, send an SSE error event
-      streamer.write(
-        `event: error\ndata: ${JSON.stringify({ error: 'Error retrieving data layer data', details: errorMessage })}\n\n`
-      );
+      streamer.write({
+        error: 'Error retrieving data layer data',
+        details: errorMessage,
+      });
       streamer.close();
       return undefined;
     }

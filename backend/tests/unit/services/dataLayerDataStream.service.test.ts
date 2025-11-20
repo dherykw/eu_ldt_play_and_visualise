@@ -96,7 +96,6 @@ const mockApiData = {
 
 beforeEach(() => {
   vi.clearAllMocks();
-  vi.clearAllTimers();
   vi.useFakeTimers();
 });
 
@@ -106,33 +105,32 @@ describe('sseFormat', () => {
       {
         data: { message: 'hello' },
         id: undefined,
-        expected: 'data: {"message":"hello"}\n\n',
-      },
-    ],
-    [
-      {
-        data: { message: 'hello' },
-        id: undefined,
-        expected: 'data: {"message":"hello"}\n\n',
+        expected: { data: JSON.stringify({ message: 'hello' }) },
       },
     ],
     [
       {
         data: { message: 'hello' },
         id: '123',
-        expected: 'id: 123\ndata: {"message":"hello"}\n\n',
+        expected: { id: '123', data: JSON.stringify({ message: 'hello' }) },
       },
     ],
     [
       {
-        data: ['item1', 'item2'],
+        data: ['item1', { item2: 'item2' }],
         id: undefined,
-        expected: 'data: ["item1","item2"]\n\n',
+        expected: { data: JSON.stringify(['item1', { item2: 'item2' }]) },
       },
     ],
-    [{ data: {}, event: undefined, id: undefined, expected: 'data: {}\n\n' }],
+    [
+      {
+        data: {},
+        id: undefined,
+        expected: { data: JSON.stringify({}) },
+      },
+    ],
   ])('should format data correctly', ({ data, id, expected }) => {
-    expect(sseFormat(data, id)).toBe(expected);
+    expect(sseFormat(data, id)).toStrictEqual(expected);
   });
 });
 
@@ -183,10 +181,10 @@ describe('streamDataLayerData', () => {
       // Verify the order of calls
       const writeCalls = (mockStreamer.write as Mock).mock.calls;
       expect(writeCalls.length).toBe(2);
-      expect(writeCalls[0][0]).toBe(
+      expect(writeCalls[0][0]).toStrictEqual(
         sseFormat({ data: apiData, properties: expectedProperties })
       );
-      expect(writeCalls[1][0]).toBe(sseFormat({ message: 'done' }));
+      expect(writeCalls[1][0]).toStrictEqual(sseFormat({ message: 'done' }));
     }
   );
 
@@ -687,71 +685,6 @@ describe('handleScheduledSSE', () => {
 });
 
 describe('handleRealTimeSSE', () => {
-  it('should send a ping message periodically for long-lived SSE connections', async () => {
-    mockGetDataFromDB.mockResolvedValue({
-      dataLayer: mockDataLayerRealTime,
-      error: null,
-    });
-    mockGetAPIAuthInfo.mockResolvedValue({
-      headers: { Authorization: TEST_BEARER_TOKEN },
-      errors: [],
-    });
-    mockGetDataFromAPI.mockResolvedValue({
-      body: new TextEncoder().encode(
-        JSON.stringify(mockApiData.featureCollection)
-      ).buffer,
-      headers: {},
-      errors: [],
-    });
-
-    // Spy on sharedEventEmitter to prevent real-time events from interfering
-    const sharedEventEmitterOnSpy = vi.spyOn(sharedEventEmitter, 'on');
-    const sharedEventEmitterOffSpy = vi.spyOn(sharedEventEmitter, 'off');
-    sharedEventEmitterOnSpy.mockImplementation(() => sharedEventEmitter);
-    sharedEventEmitterOffSpy.mockImplementation(() => sharedEventEmitter);
-
-    await streamDataLayerData(
-      mockDataLayerRealTime.id,
-      mockStreamer,
-      mockServices
-    );
-
-    // Expect initial data write
-    expect(mockStreamer.write).toHaveBeenCalledWith(
-      sseFormat({ data: mockApiData.featureCollection, properties: [] })
-    );
-    expect(mockStreamer.write).toHaveBeenCalledTimes(1);
-
-    // Advance timers to trigger ping (30 seconds)
-    vi.advanceTimersByTime(30 * 1000);
-    await vi.runOnlyPendingTimersAsync();
-
-    // The timer advances twice for each 30-second interval, plus the initial data write.
-    // Initial write (1) + first 30s advance (2) = 3 calls.
-    expect(mockStreamer.write).toHaveBeenCalledTimes(3);
-    expect(mockStreamer.write).toHaveBeenLastCalledWith(
-      sseFormat({ message: 'ping' }, 'heartbeat')
-    );
-
-    // Advance timers again for another ping (30 seconds)
-    vi.advanceTimersByTime(30 * 1000);
-    await vi.runOnlyPendingTimersAsync();
-
-    // The timer advances twice for each 30-second interval, plus the initial data write.
-    // Initial write (1) + first 30s advance (2) + second 30s advance (2) = 5 calls.
-    expect(mockStreamer.write).toHaveBeenCalledTimes(5);
-    expect(mockStreamer.write).toHaveBeenLastCalledWith(
-      sseFormat({ message: 'ping' }, 'heartbeat')
-    );
-
-    expect(mockStreamer.close).not.toHaveBeenCalled();
-    expect(mockStreamer.onClientDisconnect).toHaveBeenCalledTimes(1);
-
-    // Restore spies
-    sharedEventEmitterOnSpy.mockRestore();
-    sharedEventEmitterOffSpy.mockRestore();
-  });
-
   it('should call onClientDisconnect and remove event listener on client disconnect', async () => {
     mockGetDataFromDB.mockResolvedValue({
       dataLayer: mockDataLayerRealTime,

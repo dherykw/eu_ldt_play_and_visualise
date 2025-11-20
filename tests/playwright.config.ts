@@ -33,7 +33,7 @@ export default defineConfig({
     retries: 0,
     maxFailures: process.env.CI ? 5 : 0,
     /* Opt out of parallel tests on CI. */
-    workers: process.env.CI ? 2 : 5,
+    workers: process.env.CI ? 1 : 5,
     /* Reporter to use. See https://playwright.dev/docs/test-reporters */
     reporter: process.env.CI ? [
         ["junit", {

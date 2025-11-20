@@ -319,6 +319,18 @@ export const exportPlotAsDataFile = async (
 
     const encodedFileName = encodeURIComponent(safeFileName);
 
+    // For XML, we need to send the data as-is to preserve XML tags
+    // For JSON and CSV, we use sanitizeResponse to prevent XSS
+    // XML is safe because:
+    // 1. xmlbuilder2 library already escapes HTML entities
+    // 2. Content-Type is application/xml (not text/html)
+    // 3. X-Content-Type-Options: nosniff prevents MIME sniffing
+    // 4. Content-Disposition: attachment forces download
+    const responseData =
+      normalizedFormat === ExportFormat.XML
+        ? plotDataFile.data
+        : sanitizeResponse(plotDataFile.data);
+
     return res
       .header('Content-Type', plotDataFile.mimeType)
       .header(
@@ -328,7 +340,7 @@ export const exportPlotAsDataFile = async (
       .header('Cache-Control', 'no-cache')
       .header('X-Content-Type-Options', 'nosniff')
       .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
-      .send(plotDataFile.data);
+      .send(responseData);
   } catch (error) {
     req.log.error(error);
 
@@ -340,16 +352,20 @@ export const exportPlotAsDataFile = async (
       errorMessage.includes('DataLayer not found') ||
       errorMessage.includes('Plot not found')
     ) {
-      return res.status(HTTP_CONSTANTS.HTTP_STATUS_NOT_FOUND).send({
-        error: 'Not Found',
-        details: errorMessage,
-      });
+      return res.status(HTTP_CONSTANTS.HTTP_STATUS_NOT_FOUND).send(
+        sanitizeResponse({
+          error: 'Not Found',
+          details: errorMessage,
+        })
+      );
     }
 
-    return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
-      error: 'Error exporting plot data',
-      details: errorMessage,
-    });
+    return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send(
+      sanitizeResponse({
+        error: 'Error exporting plot data',
+        details: errorMessage,
+      })
+    );
   }
 };
 

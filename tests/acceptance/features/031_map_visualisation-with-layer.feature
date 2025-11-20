@@ -102,7 +102,7 @@ Feature: [P&V-MAP03] Add an additional data layer to a map (ID: 12731)
     Then "Map updated successfully" message is displayed
 
 
-  @TC12739 @tech
+  @TC12739 @tech @webGL
   Scenario: P&V-MAP05-FTC01 - Successfully change the layer order
     Given I am logged in as technician
     And I navigate to "Maps"

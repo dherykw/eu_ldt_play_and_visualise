@@ -1195,9 +1195,13 @@ describe('exportPlotAsDataFile', () => {
     );
     expect(headerMock).toHaveBeenCalledWith(
       'Content-Disposition',
-      'attachment; filename="plot-test-data.json"'
+      'attachment; filename="plot-test-data.json"; filename*=UTF-8\'\'plot-test-data.json'
     );
     expect(headerMock).toHaveBeenCalledWith('Cache-Control', 'no-cache');
+    expect(headerMock).toHaveBeenCalledWith(
+      'X-Content-Type-Options',
+      'nosniff'
+    );
     expect(statusMock).toHaveBeenCalledWith(HTTP_CONSTANTS.HTTP_STATUS_OK);
     expect(sendMock).toHaveBeenCalledWith('{"test": "data"}');
   });
@@ -1226,7 +1230,12 @@ describe('exportPlotAsDataFile', () => {
     );
     expect(headerMock).toHaveBeenCalledWith(
       'Content-Disposition',
-      'attachment; filename="plot-test-data.csv"'
+      'attachment; filename="plot-test-data.csv"; filename*=UTF-8\'\'plot-test-data.csv'
+    );
+    expect(headerMock).toHaveBeenCalledWith('Cache-Control', 'no-cache');
+    expect(headerMock).toHaveBeenCalledWith(
+      'X-Content-Type-Options',
+      'nosniff'
     );
     expect(statusMock).toHaveBeenCalledWith(HTTP_CONSTANTS.HTTP_STATUS_OK);
     expect(sendMock).toHaveBeenCalledWith('column1,column2\nvalue1,value2');

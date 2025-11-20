@@ -313,13 +313,20 @@ export const exportPlotAsDataFile = async (
       normalizedFormat
     );
 
+    const safeFileName = plotDataFile.fileName
+      .replaceAll(/["\r\n]/g, '')
+      .replaceAll(/[^\w\s.-]/g, '_');
+
+    const encodedFileName = encodeURIComponent(safeFileName);
+
     return res
       .header('Content-Type', plotDataFile.mimeType)
       .header(
         'Content-Disposition',
-        `attachment; filename="${plotDataFile.fileName}"`
+        `attachment; filename="${safeFileName}"; filename*=UTF-8''${encodedFileName}`
       )
       .header('Cache-Control', 'no-cache')
+      .header('X-Content-Type-Options', 'nosniff')
       .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
       .send(plotDataFile.data);
   } catch (error) {

@@ -36,6 +36,10 @@ interface ExportPlotsProps {
   readonly plot: MapPlot | null;
 }
 
+function sanitizeFileName(name: string): string {
+  return name.replaceAll(/[^a-zA-Z0-9\s_-]/g, '_').trim();
+}
+
 function ExportPlots({ open, onClose, plot }: ExportPlotsProps) {
   const apiService: IApiService = useContext(ApiServiceContext)!;
   const { t } = useTranslation();
@@ -60,13 +64,15 @@ function ExportPlots({ open, onClose, plot }: ExportPlotsProps) {
 
       const blob = await apiService.request<Blob>(url, 'GET', { responseFormat: 'blob' });
 
-      const fileName = `${plot.configuration.name}-export.${selectedFormat}`;
+      const safePlotName = sanitizeFileName(plot.configuration.name);
+      const fileName = `${safePlotName}-export.${selectedFormat}`;
 
       const downloadUrl = globalThis.URL.createObjectURL(blob);
 
       const link = document.createElement('a');
-      link.href = downloadUrl;
-      link.download = fileName;
+      link.setAttribute('href', downloadUrl);
+      link.setAttribute('download', fileName);
+      link.style.display = 'none';
 
       document.body.appendChild(link);
       link.click();

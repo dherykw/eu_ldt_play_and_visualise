@@ -105,7 +105,7 @@ export class MapsPage extends CommonPage {
         await expect(this.mapZoomValue.first()).toBeVisible({timeout: 10000});
         const initialZoomValue = await this.mapZoomValue.first().textContent();
         let retry = 0;
-        while (zoomNotChanged || retry < 10) {
+        while (zoomNotChanged && retry < 10) {
             const finalZoomValue = await this.mapZoomValue.first().textContent();
             if (finalZoomValue !== initialZoomValue) {
                 zoomNotChanged = false;

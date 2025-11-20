@@ -1203,7 +1203,7 @@ describe('exportPlotAsDataFile', () => {
       'nosniff'
     );
     expect(statusMock).toHaveBeenCalledWith(HTTP_CONSTANTS.HTTP_STATUS_OK);
-    expect(sendMock).toHaveBeenCalledWith('{"test": "data"}');
+    expect(sendMock).toHaveBeenCalledWith(sanitizeResponse('{"test": "data"}'));
   });
 
   it('should export plot data successfully in CSV format', async () => {
@@ -1238,7 +1238,9 @@ describe('exportPlotAsDataFile', () => {
       'nosniff'
     );
     expect(statusMock).toHaveBeenCalledWith(HTTP_CONSTANTS.HTTP_STATUS_OK);
-    expect(sendMock).toHaveBeenCalledWith('column1,column2\nvalue1,value2');
+    expect(sendMock).toHaveBeenCalledWith(
+      sanitizeResponse('column1,column2\nvalue1,value2')
+    );
   });
 
   it('should export plot data successfully in XML format', async () => {
@@ -1312,10 +1314,12 @@ describe('exportPlotAsDataFile', () => {
     expect(statusMock).toHaveBeenCalledWith(
       HTTP_CONSTANTS.HTTP_STATUS_NOT_FOUND
     );
-    expect(sendMock).toHaveBeenCalledWith({
-      error: 'Not Found',
-      details: 'Plot not found',
-    });
+    expect(sendMock).toHaveBeenCalledWith(
+      sanitizeResponse({
+        error: 'Not Found',
+        details: 'Plot not found',
+      })
+    );
   });
 
   it('should return 404 when DataLayer is not found', async () => {
@@ -1328,10 +1332,12 @@ describe('exportPlotAsDataFile', () => {
     expect(statusMock).toHaveBeenCalledWith(
       HTTP_CONSTANTS.HTTP_STATUS_NOT_FOUND
     );
-    expect(sendMock).toHaveBeenCalledWith({
-      error: 'Not Found',
-      details: 'DataLayer not found',
-    });
+    expect(sendMock).toHaveBeenCalledWith(
+      sanitizeResponse({
+        error: 'Not Found',
+        details: 'DataLayer not found',
+      })
+    );
   });
 
   it('should return 500 for unknown errors', async () => {
@@ -1344,10 +1350,12 @@ describe('exportPlotAsDataFile', () => {
     expect(statusMock).toHaveBeenCalledWith(
       HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
     );
-    expect(sendMock).toHaveBeenCalledWith({
-      error: 'Error exporting plot data',
-      details: 'Database connection error',
-    });
+    expect(sendMock).toHaveBeenCalledWith(
+      sanitizeResponse({
+        error: 'Error exporting plot data',
+        details: 'Database connection error',
+      })
+    );
   });
 
   it('should handle non-Error exceptions', async () => {
@@ -1360,10 +1368,12 @@ describe('exportPlotAsDataFile', () => {
     expect(statusMock).toHaveBeenCalledWith(
       HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
     );
-    expect(sendMock).toHaveBeenCalledWith({
-      error: 'Error exporting plot data',
-      details: 'Unknown error',
-    });
+    expect(sendMock).toHaveBeenCalledWith(
+      sanitizeResponse({
+        error: 'Error exporting plot data',
+        details: 'Unknown error',
+      })
+    );
   });
 
   it('should log errors', async () => {

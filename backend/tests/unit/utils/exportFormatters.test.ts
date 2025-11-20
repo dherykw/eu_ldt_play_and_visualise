@@ -143,20 +143,61 @@ describe('exportFormatters', () => {
       expect(result).toBe('id,price,quantity\n1,99.99,0');
     });
 
-    it('should handle objects by converting to string', () => {
+    it('should handle objects by converting to JSON string', () => {
       const data = [{ id: 1, config: { key: 'value' } }];
 
       const result = convertToCSV(data);
 
-      expect(result).toContain('[object Object]');
+      expect(result).toBe('id,config\n1,"{""key"":""value""}"');
     });
 
-    it('should handle arrays by converting to string', () => {
+    it('should handle arrays by converting to JSON string', () => {
       const data = [{ id: 1, tags: ['tag1', 'tag2'] }];
 
       const result = convertToCSV(data);
 
-      expect(result).toContain('tag1,tag2');
+      expect(result).toBe('id,tags\n1,"[""tag1"",""tag2""]"');
+    });
+
+    it('should handle Date objects by converting to ISO string', () => {
+      const date = new Date('2024-01-15T10:30:00.000Z');
+      const data = [{ id: 1, createdAt: date }];
+
+      const result = convertToCSV(data);
+
+      expect(result).toContain('2024-01-15T10:30:00.000Z');
+    });
+
+    it('should prevent CSV Injection with formula starting with =', () => {
+      const data = [{ formula: '=SUM(A1:A10)' }];
+
+      const result = convertToCSV(data);
+
+      expect(result).toBe("formula\n'=SUM(A1:A10)");
+    });
+
+    it('should prevent CSV Injection with formula starting with +', () => {
+      const data = [{ formula: '+1+1' }];
+
+      const result = convertToCSV(data);
+
+      expect(result).toBe("formula\n'+1+1");
+    });
+
+    it('should prevent CSV Injection with formula starting with -', () => {
+      const data = [{ formula: '-1-1' }];
+
+      const result = convertToCSV(data);
+
+      expect(result).toBe("formula\n'-1-1");
+    });
+
+    it('should prevent CSV Injection with formula starting with @', () => {
+      const data = [{ formula: '@SUM(1,2)' }];
+
+      const result = convertToCSV(data);
+
+      expect(result).toBe('formula\n"\'@SUM(1,2)"');
     });
 
     it('should maintain column order from first object', () => {
@@ -259,22 +300,53 @@ describe('exportFormatters', () => {
       expect(result).not.toContain('Hello <World>');
     });
 
-    it('should handle objects by converting to string', () => {
+    it('should handle objects by converting to JSON string', () => {
       const data = [{ id: 1, config: { key: 'value' } }];
 
       const result = convertToXML(data);
 
       expect(result).toContain('<id>1</id>');
       expect(result).toContain('<config>');
+      expect(result).toContain('{"key":"value"}');
     });
 
-    it('should handle arrays by converting to string', () => {
-      const data = [{ id: 1, tags: ['tag1', 'tag2'] }];
+    it('should handle arrays with readable format', () => {
+      const data = [{ id: 1, tags: ['tag1', 'tag2', 'tag3'] }];
 
       const result = convertToXML(data);
 
       expect(result).toContain('<id>1</id>');
-      expect(result).toContain('<tags>');
+      expect(result).toContain('<tags>tag1, tag2, tag3</tags>');
+    });
+
+    it('should handle nested arrays with readable format', () => {
+      const data = [
+        {
+          id: 1,
+          matrix: [
+            [1, 2],
+            [3, 4],
+          ],
+        },
+      ];
+
+      const result = convertToXML(data);
+
+      expect(result).toContain('<id>1</id>');
+      expect(result).toContain('<matrix>');
+      expect(result).toContain('1, 2, 3, 4');
+    });
+
+    it('should handle Date objects by converting to ISO string', () => {
+      const date = new Date('2024-01-15T10:30:00.000Z');
+      const data = [{ id: 1, createdAt: date }];
+
+      const result = convertToXML(data);
+
+      expect(result).toContain('<id>1</id>');
+      expect(result).toContain(
+        '<createdAt>2024-01-15T10:30:00.000Z</createdAt>'
+      );
     });
 
     it('should create well-formed XML with proper structure', () => {

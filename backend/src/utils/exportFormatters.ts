@@ -6,6 +6,74 @@
  */
 import { create } from 'xmlbuilder2';
 
+function valueToString(value: unknown): string {
+  if (value === null || value === undefined) {
+    return '';
+  }
+
+  if (value instanceof Date) {
+    return value.toISOString();
+  }
+
+  if (
+    typeof value === 'string' ||
+    typeof value === 'number' ||
+    typeof value === 'boolean'
+  ) {
+    return String(value);
+  }
+
+  if (Array.isArray(value)) {
+    try {
+      return JSON.stringify(value);
+    } catch {
+      return '';
+    }
+  }
+
+  if (typeof value === 'object') {
+    try {
+      return JSON.stringify(value);
+    } catch {
+      return '';
+    }
+  }
+
+  return '';
+}
+
+function valueToXMLString(value: unknown): string {
+  if (value === null || value === undefined) {
+    return '';
+  }
+
+  if (value instanceof Date) {
+    return value.toISOString();
+  }
+
+  if (
+    typeof value === 'string' ||
+    typeof value === 'number' ||
+    typeof value === 'boolean'
+  ) {
+    return String(value);
+  }
+
+  if (Array.isArray(value)) {
+    return value.map((item) => valueToXMLString(item)).join(', ');
+  }
+
+  if (typeof value === 'object') {
+    try {
+      return JSON.stringify(value);
+    } catch {
+      return '';
+    }
+  }
+
+  return '';
+}
+
 export function convertToJSON(data: Record<string, unknown>[]): string {
   return JSON.stringify(data, null, 2);
 }
@@ -22,19 +90,25 @@ export function convertToCSV(data: Record<string, unknown>[]): string {
     return headers
       .map((header) => {
         const value = item[header];
+        let stringValue = valueToString(value);
 
-        if (value === null || value === undefined) {
+        if (stringValue === '') {
           return '';
         }
 
-        const stringValue = String(value);
+        const dangerousStarters = ['=', '+', '-', '@', '\t', '\r'];
+        if (
+          dangerousStarters.some((starter) => stringValue.startsWith(starter))
+        ) {
+          stringValue = `'${stringValue}`;
+        }
 
         if (
           stringValue.includes(',') ||
           stringValue.includes('"') ||
           stringValue.includes('\n')
         ) {
-          return `"${stringValue.replace(/"/g, '""')}"`;
+          return `"${stringValue.replaceAll('"', '""')}"`;
         }
 
         return stringValue;
@@ -52,11 +126,8 @@ export function convertToXML(data: Record<string, unknown>[]): string {
     const itemElement = root.ele('item');
 
     Object.entries(item).forEach(([key, value]) => {
-      if (value === null || value === undefined) {
-        itemElement.ele(key).txt('');
-      } else {
-        itemElement.ele(key).txt(String(value));
-      }
+      const stringValue = valueToXMLString(value);
+      itemElement.ele(key).txt(stringValue);
     });
   });
 

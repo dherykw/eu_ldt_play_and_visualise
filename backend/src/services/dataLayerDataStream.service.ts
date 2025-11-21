@@ -213,6 +213,14 @@ async function handleLongLivedSSE(
   };
   const dataLayerType = dataLayer.type;
 
+  const pingIntervalId = setInterval(() => {
+    streamer.write(sseFormat({ event: 'ping' }));
+  }, 30000);
+
+  streamer.registerCleanup(() => {
+    clearInterval(pingIntervalId);
+  });
+
   streamer.onClientDisconnect(() => {
     streamer.executeCleanup();
   });

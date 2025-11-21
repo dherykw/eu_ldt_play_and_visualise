@@ -538,13 +538,14 @@ describe('cleanup', () => {
     });
 
     const sharedEventEmitterOffSpy = vi.spyOn(sharedEventEmitter, 'off');
-    let registeredCleanupFn: (() => void) | undefined;
-
-    const registerCleanupSpy = vi
-      .spyOn(StreamerWrapper.prototype, 'registerCleanup')
-      .mockImplementationOnce((cleanupFn) => {
-        registeredCleanupFn = cleanupFn;
-      });
+    const registerCleanupSpy = vi.spyOn(
+      StreamerWrapper.prototype,
+      'registerCleanup'
+    );
+    const cleanupFns: Array<() => void> = [];
+    registerCleanupSpy.mockImplementation((cleanupFn) => {
+      cleanupFns.push(cleanupFn);
+    });
 
     await streamDataLayerData(
       mockDataLayerRealTime.id,
@@ -552,13 +553,12 @@ describe('cleanup', () => {
       mockServices
     );
 
-    expect(registerCleanupSpy).toHaveBeenCalledTimes(1);
-    expect(registeredCleanupFn).toBeDefined();
+    // Should register two cleanups: one for ping interval, one for event handler
+    expect(registerCleanupSpy).toHaveBeenCalledTimes(2);
+    expect(cleanupFns.length).toBe(2);
 
-    // Execute the captured cleanup function
-    if (registeredCleanupFn) {
-      registeredCleanupFn();
-    }
+    // Execute all cleanup functions
+    cleanupFns.forEach((fn) => fn());
 
     expect(sharedEventEmitterOffSpy).toHaveBeenCalledTimes(1);
     expect(sharedEventEmitterOffSpy).toHaveBeenCalledWith(
@@ -586,13 +586,20 @@ describe('cleanup', () => {
       errors: [],
     });
 
-    let registeredCleanupFn: (() => void) | undefined;
-    vi.spyOn(
+    let onClientDisconnectCallback: (() => void) | undefined;
+    const registerCleanupSpy = vi.spyOn(
       StreamerWrapper.prototype,
       'registerCleanup'
-    ).mockImplementationOnce((cleanupFn) => {
-      registeredCleanupFn = cleanupFn;
+    );
+    const cleanupFns: Array<() => void> = [];
+    registerCleanupSpy.mockImplementation((cleanupFn) => {
+      cleanupFns.push(cleanupFn);
     });
+    vi.spyOn(mockStreamer, 'onClientDisconnect').mockImplementationOnce(
+      (cb) => {
+        onClientDisconnectCallback = cb;
+      }
+    );
 
     await streamDataLayerData(
       mockDataLayerScheduled.id,
@@ -600,10 +607,13 @@ describe('cleanup', () => {
       mockServices
     );
 
-    expect(registeredCleanupFn).toBeDefined();
-    if (registeredCleanupFn) {
-      registeredCleanupFn();
+    // Simulate client disconnect
+    expect(onClientDisconnectCallback).toBeDefined();
+    if (onClientDisconnectCallback) {
+      onClientDisconnectCallback();
     }
+    // Execute all cleanup functions (as StreamerWrapper would)
+    cleanupFns.forEach((fn) => fn());
 
     expect(clearTimeoutSpy).toHaveBeenCalledTimes(1);
     expect(clearTimeoutSpy).toHaveBeenCalledWith(expect.any(Object));
@@ -703,6 +713,14 @@ describe('handleRealTimeSSE', () => {
     });
 
     const sharedEventEmitterOffSpy = vi.spyOn(sharedEventEmitter, 'off');
+    const registerCleanupSpy = vi.spyOn(
+      StreamerWrapper.prototype,
+      'registerCleanup'
+    );
+    const cleanupFns: Array<() => void> = [];
+    registerCleanupSpy.mockImplementation((cleanupFn) => {
+      cleanupFns.push(cleanupFn);
+    });
     let onClientDisconnectCallback: (() => void) | undefined;
     vi.spyOn(mockStreamer, 'onClientDisconnect').mockImplementationOnce(
       (callback) => {
@@ -720,6 +738,8 @@ describe('handleRealTimeSSE', () => {
     if (onClientDisconnectCallback) {
       onClientDisconnectCallback();
     }
+    // Execute all cleanup functions (as StreamerWrapper would)
+    cleanupFns.forEach((fn) => fn());
 
     expect(sharedEventEmitterOffSpy).toHaveBeenCalledTimes(1);
     expect(sharedEventEmitterOffSpy).toHaveBeenCalledWith(

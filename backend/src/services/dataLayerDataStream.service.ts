@@ -24,7 +24,7 @@ import {
 } from '../utils/dataLayerData/getUCSToken.js';
 
 export interface Streamer {
-  write: (formattedData: string) => void;
+  write: (formattedData: object) => void;
   close: () => void;
   onClientDisconnect: (callback: () => void) => void;
   registerCleanup: (cleanupFn: () => void) => void;
@@ -40,7 +40,7 @@ export class StreamerWrapper implements Streamer {
     this.currentStreamer = currentStreamer;
   }
 
-  write(formattedData: string): void {
+  write(formattedData: object): void {
     this.currentStreamer.write(formattedData);
   }
 
@@ -68,13 +68,11 @@ export class StreamerWrapper implements Streamer {
   }
 }
 
-export function sseFormat(data: unknown, id?: string): string {
-  let formattedData = '';
+export function sseFormat(data: unknown, id?: string): object {
   if (id) {
-    formattedData += `id: ${id}\n`;
+    return { id, data: JSON.stringify(data) };
   }
-  formattedData += `data: ${JSON.stringify(data)}\n\n`;
-  return formattedData;
+  return { data: JSON.stringify(data) };
 }
 
 async function fetchAndStreamData(
@@ -215,17 +213,17 @@ async function handleLongLivedSSE(
   };
   const dataLayerType = dataLayer.type;
 
-  let pingIntervalId: number;
+  const pingIntervalId = setInterval(() => {
+    streamer.write(sseFormat({ event: 'ping' }));
+  }, 30000);
 
-  streamer.onClientDisconnect(() => {
+  streamer.registerCleanup(() => {
     clearInterval(pingIntervalId);
-    streamer.executeCleanup();
   });
 
-  // Send a ping every 30 seconds to keep the connection alive
-  pingIntervalId = setInterval(() => {
-    streamer.write(sseFormat({ message: 'ping' }, 'heartbeat'));
-  }, 30000) as unknown as number;
+  streamer.onClientDisconnect(() => {
+    streamer.executeCleanup();
+  });
 
   switch (dataLayerType) {
     case DataLayerType.SCHEDULED:

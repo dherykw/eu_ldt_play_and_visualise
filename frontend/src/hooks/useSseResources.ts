@@ -23,6 +23,8 @@ export const useSseResources = (
   const [errors, setErrors] = useState<MapError[]>([]);
   const [loadingIds, setLoadingIds] = useState<Set<string>>(new Set());
 
+  const manager = useMemo(() => new SseResourceManager(apiService), [apiService]);
+
   const resourceIdKey = useMemo(() => {
     const sortedIds = [...resourceIds].sort((a, b) => a.localeCompare(b));
     return JSON.stringify(sortedIds);
@@ -34,10 +36,11 @@ export const useSseResources = (
       setResources([]);
       setErrors([]);
       setLoadingIds(new Set());
-      return () => {};
+      return () => {
+        manager.abort();
+      };
     }
 
-    const manager = new SseResourceManager(apiService);
     setLoadingIds(new Set(parsedResourceIds));
     setResources([]);
     setErrors([]);
@@ -51,9 +54,9 @@ export const useSseResources = (
       },
       onComplete: (resourceId: string) => {
         setLoadingIds((prev) => {
-          const newSet = new Set(prev);
-          newSet.delete(resourceId);
-          return newSet;
+          const nextState = new Set(prev);
+          nextState.delete(resourceId);
+          return nextState;
         });
       },
     };
@@ -63,7 +66,7 @@ export const useSseResources = (
     return () => {
       manager.abort();
     };
-  }, [apiService, resourceIdKey]);
+  }, [apiService, resourceIdKey, manager]);
 
   const isLoading = loadingIds.size > 0;
 

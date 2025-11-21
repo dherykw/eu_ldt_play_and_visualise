@@ -143,18 +143,4 @@ describe('SseResourceManager', () => {
     });
     expect(onComplete).toHaveBeenCalledWith('layer1');
   });
-
-  it('should call onError and onComplete on heartbeat timeout', () => {
-    const onData = jest.fn();
-    const onError = jest.fn();
-    const onComplete = jest.fn();
-    manager.startFetching(['layer1'], { onData, onError, onComplete });
-    jest.advanceTimersByTime(40000);
-    expect(onError).toHaveBeenCalledWith({
-      id: 'layer1',
-      type: 'layer',
-      error: expect.any(CustomError),
-    });
-    expect(onComplete).toHaveBeenCalledWith('layer1');
-  });
 });

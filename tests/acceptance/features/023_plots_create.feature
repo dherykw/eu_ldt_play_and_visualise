@@ -187,7 +187,7 @@ Feature: [P&V-PLO01] Create and configure a new plot for a data layer (ID: 12680
     And I click "Save" button
     Then warning dialog "Save" appear
     When I click "Save" button
-    Then error message "An API error occurred. Please try again later." appear for field
+    Then error message "An API error has occurred. Please try again later." appear for field
 
 
   @TC12691

@@ -29,7 +29,7 @@ const UI = {
     ZOOM_PREFIX: "Zoom ",
     INTERACTIVE_LABEL: "Interactive",
     TYPE_LABEL: "Type",
-    DATALAYERS_LABEL: "DataLayers",
+    DATALAYERS_LABEL: "Data Layers",
     PLOT_LABEL: "Plot"
 } as const;
 
@@ -82,35 +82,35 @@ export class MapsPage extends CommonPage {
         this.interactiveSwitchLocator = this.page.getByRole('checkbox', {name: UI.INTERACTIVE_LABEL})
     }
 
-    async waitForZoomToNotChange() {
+    async waitForZoomToNotChange(index=0) {
         let zoomChanged = true
-        if (await this.mapZoomValue.first().isVisible()) {
-            let initialZoomValue = await this.mapZoomValue.first().textContent();
+        if (await this.mapZoomValue.nth(index).isVisible()) {
+            let initialZoomValue = await this.mapZoomValue.nth(index).textContent();
             let retry = 0;
-            while (zoomChanged || retry > 10) {
-                initialZoomValue = await this.mapZoomValue.first().textContent();
+            while (zoomChanged && retry < 10) {
+                initialZoomValue = await this.mapZoomValue.nth(index).textContent();
                 await this.page.waitForTimeout(1000);
-                const finalZoomValue = await this.mapZoomValue.first().textContent();
+                const finalZoomValue = await this.mapZoomValue.nth(index).textContent();
                 if (finalZoomValue === initialZoomValue) {
                     zoomChanged = false;
                 }
                 retry++;
             }
         }
+        await this.page.waitForLoadState('networkidle');
     }
 
     async waitForZoomToStartChanging() {
-        let zoomChanged = true
+        let zoomNotChanged = true
         await expect(this.mapZoomValue.first()).toBeVisible({timeout: 10000});
-        let initialZoomValue = await this.mapZoomValue.first().textContent();
+        const initialZoomValue = await this.mapZoomValue.first().textContent();
         let retry = 0;
-        while (!zoomChanged || retry > 10) {
-            initialZoomValue = await this.mapZoomValue.first().textContent();
-            await this.page.waitForTimeout(1000);
+        while (zoomNotChanged && retry < 10) {
             const finalZoomValue = await this.mapZoomValue.first().textContent();
-            if (finalZoomValue === initialZoomValue) {
-                zoomChanged = false;
+            if (finalZoomValue !== initialZoomValue) {
+                zoomNotChanged = false;
             }
+            await this.page.waitForTimeout(1000);
             retry++;
         }
 
@@ -323,10 +323,12 @@ export class MapsPage extends CommonPage {
         else await expect(this.mapItemsListLayersLocator.getByTestId('maps-form-item').filter({hasText: name})).not.toBeVisible()
     }
 
-    async openKanbanMapDetails(name: string) {
+    async openKanbanMapDetails(name: string, shouldMapBeDisplayed = true) {
         await this.mapItemLocator(name).getByRole('button', {name: 'Open'}).click();
-        await this.waitForZoomToStartChanging();
-        await this.waitForZoomToNotChange()
+        if (shouldMapBeDisplayed) {
+            await this.waitForZoomToStartChanging();
+            await this.waitForZoomToNotChange()
+        }
     }
 
     async isMapVisible(name: string, isVisible: boolean) {
@@ -396,6 +398,7 @@ export class MapsPage extends CommonPage {
         await this.page.waitForTimeout(2000);
         await expect(this.mapCompareLocator).toHaveCount(2)
         await this.waitForZoomToNotChange()
+        await this.waitForZoomToNotChange(1)
         const leftMap = await this.mapCompareLocator.nth(0).screenshot();
         const rightMap = await this.mapCompareLocator.nth(1).screenshot();
 

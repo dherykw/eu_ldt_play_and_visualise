@@ -39,7 +39,7 @@ Feature: [P&V-MUN02] Modify the configuration of a municipality
     When I edit required fields for municipality "AT_Mun_edited"
     And municipality connection to database is unavailable
     And I click "Save" button
-    Then error message "An API error occurred. Please try again later." appear for field
+    Then error message "An API error has occurred. Please try again later." appear for field
 
   @TC12610
   Scenario: P&V-MUN02-FTC05 - The system does not save the municipality changes when the modification is cancelled

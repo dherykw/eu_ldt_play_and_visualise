@@ -359,4 +359,28 @@ describe('useMapData', () => {
     expect(mockApiService.request).toHaveBeenCalledTimes(2);
     expect(mockApiService.subscribeToSse).toHaveBeenCalledTimes(2);
   });
+
+  it('should handle response with no layers property', async () => {
+    const mapId = 'mapNoLayers';
+    (mockApiService.request as jest.Mock).mockResolvedValueOnce({});
+    const { result } = renderHook(() => useMapData(mockApiService, mapId));
+    await waitFor(() => expect(result.current.isLoadingMapData).toBe(false));
+    expect(result.current.mapSources).toEqual([]);
+    expect(result.current.mapErrors).toEqual([]);
+    expect(mockApiService.request).toHaveBeenCalledTimes(1);
+  });
+
+  it('should not set error if fetch is aborted', async () => {
+    const mapId = 'mapAbort';
+    const abortError = new Error('Request aborted');
+    abortError.name = 'AbortError';
+    (mockApiService.request as jest.Mock).mockRejectedValueOnce(abortError);
+
+    const { result } = renderHook(() => useMapData(mockApiService, mapId));
+
+    await waitFor(() => expect(result.current.isLoadingMapData).toBe(false));
+    expect(result.current.mapSources).toEqual([]);
+    expect(result.current.mapErrors).toEqual([]);
+    expect(mockApiService.request).toHaveBeenCalledTimes(1);
+  });
 });

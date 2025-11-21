@@ -56,7 +56,7 @@ Feature: [P&V-MAP03] Add an additional data layer to a map (ID: 12731)
     And maps data layer is empty
     And I open Layers information
     When I add new Layer
-    And I open "DataLayers" combo box
+    And I open "Data Layers" combo box
     Then I can see "No additional data layers available" information
 
   @TC12734 @tech
@@ -102,7 +102,7 @@ Feature: [P&V-MAP03] Add an additional data layer to a map (ID: 12731)
     Then "Map updated successfully" message is displayed
 
 
-  @TC12739 @tech
+  @TC12739 @tech @webGL
   Scenario: P&V-MAP05-FTC01 - Successfully change the layer order
     Given I am logged in as technician
     And I navigate to "Maps"
@@ -213,7 +213,7 @@ Feature: [P&V-MAP03] Add an additional data layer to a map (ID: 12731)
     When I click "Save" button
     Then "A new map has been added" message is displayed
 
-  @tech
+  @tech @webGL
   Scenario: P&V-MAP01-FTC0X - Successfully display plot details
     Given I am logged in as technician
     And I navigate to "Maps"
@@ -225,7 +225,7 @@ Feature: [P&V-MAP03] Add an additional data layer to a map (ID: 12731)
       | Map_test_bar |
       | Map_test_pie |
 
-  @TC12746 @tech
+  @TC12746 @tech @webGL
   Scenario: P&V-MAP01-FTC02 - Attempt to include plots when no plots are available for the selected layer and verify the error message is displayed
     Given I am logged in as technician
     And I navigate to "Maps"

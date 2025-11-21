@@ -171,10 +171,16 @@ export class CommonPage {
         await this.page.waitForLoadState("networkidle");
     }
 
-    async openMoreInTable(name: string) {
+    async openMoreInTable(name: string, expectedMenuItems = true) {
         await this.page.waitForLoadState("networkidle");
         await this.moreButtonInRowName(name)
             .click();
+        await this.page.waitForTimeout(500);
+        if(await this.page.getByRole("menuitem").count() <1 && expectedMenuItems){
+            await this.page.waitForTimeout(500);
+            await this.moreButtonInRowName(name)
+                .click();
+        }
         await this.page.waitForLoadState("networkidle");
     }
 

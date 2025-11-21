@@ -26,7 +26,7 @@ Feature: [P&V-DAT04] Modify a data source
     And I click "Save" button
     Then warning dialog "Save" appear
     When I click "Save" button
-    Then "A new Data Source has been added as an asset" message is displayed
+    Then I should see success message
 
 
   @admin

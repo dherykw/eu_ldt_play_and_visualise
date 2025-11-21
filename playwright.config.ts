@@ -36,6 +36,7 @@ defineConfig.projects = [
         use: {
             ...devices[useBrowser(browser).browser],
             channel: useBrowser(browser).channel,
+            viewport: {width: 1920, height: 1080},
         }
     },
     {
@@ -43,7 +44,8 @@ defineConfig.projects = [
         testMatch: /^(?!.*log(in|out)).*$/,
         use: {
             ...devices[useBrowser(browser).browser],
-            channel: useBrowser(browser).channel
+            channel: useBrowser(browser).channel,
+            viewport: {width: 1920, height: 1080},
         },
     }
 ];

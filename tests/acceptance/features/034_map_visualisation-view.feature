@@ -2,11 +2,11 @@
 # Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
 # Authors:
 #   Piotr Gajownik
-@TS127541 @TP12613 @mode:serial
+@TS127541 @TP12613 @mode:serial @webGL
 Feature: [P&V-VIZ01] Select map to display
 
 
-  @preconditions
+  @precondition
   Scenario Outline:
     Given I am logged in as <user>
     And I navigate to "Maps"
@@ -22,7 +22,7 @@ Feature: [P&V-VIZ01] Select map to display
     And I click "Save" button
     Then warning dialog "Save" appear
     When I click "Save" button
-    Then "A new map has been added" message is displayed
+    Then I should see success message
 
     Examples:
       | user       | name           | description | scopeType  | mapStyleInformation |
@@ -53,7 +53,7 @@ Feature: [P&V-VIZ01] Select map to display
     And I click "Map Settings" button
     Then Map is displayed in view mode
 
-  @TC12827 @tech
+  @TC12827 @tech @errorCase
   Scenario: P&V-VIZ01-FTC02 - The system displays an error when map cannot be found or fails to load.
     Given I am logged in as technician
     And I navigate to "Maps"
@@ -62,7 +62,7 @@ Feature: [P&V-VIZ01] Select map to display
     Then error message "Error loading the map" appear
 
 
-  @TC12858 @tech
+  @TC12858 @tech @slow
   Scenario: P&V-VIZ07-FTC01 - The system successfully hides a visible layer.
     Given I am logged in as technician
     And I navigate to "Maps"
@@ -121,7 +121,7 @@ Feature: [P&V-VIZ01] Select map to display
     When I click Open on "MAP_admin_pub" map
     Then map error message "AJAXError" appear
 
-  @TC12888 @TC12889 @tech @axe @webGL
+  @TC12888 @TC12889 @tech @axe @slow @webGL
   Scenario: P&V-VIZ10-FTC01 - The system successfully enables the side-by-side mode from the maps’ representation menu.
     Given I am logged in as technician
     And I navigate to "Maps"
@@ -152,7 +152,7 @@ Feature: [P&V-VIZ01] Select map to display
     Then I should see maps in 3D view
 
     #3d view
-  @TC13053 @TC12875 @tech
+  @TC13053 @TC12875 @tech @webGL
   Scenario: P&V-VIZ07-FTC04 P&V-VIZ08-FTC04 - The system does and does not display hidden layers in the 3D mode.
     Given I am logged in as technician
     And I navigate to "Maps"
@@ -167,6 +167,7 @@ Feature: [P&V-VIZ01] Select map to display
     And I see button "2D View" is enabled in maps actions
     And I see button "3D View" is disabled in maps actions
 
+  @webGL @slow
   Scenario: P&V-VIZ10-FTC01 - The system successfully enables the side-by-side mode from the maps’ representation menu. - 3d view compare
     Given I am logged in as technician
     And I navigate to "Maps"

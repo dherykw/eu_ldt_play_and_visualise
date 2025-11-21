@@ -7,7 +7,7 @@
  *   Fernando Navarro Páez
  */
 import * as GeoJSON from 'geojson';
-import React, { CSSProperties, useEffect, useMemo, useRef, useState } from 'react';
+import React, { CSSProperties, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Map, {
   Layer,
   LayerProps,
@@ -44,6 +44,17 @@ export interface MapViewProps {
   readonly onFeatureClick?: (properties: GeoJSON.GeoJsonProperties | null) => void;
   readonly combineBoundary: GeographicalBoundary;
 }
+
+interface MissingImageEvent {
+  target: maplibregl.Map;
+  id: string;
+}
+
+const transparentPixel = {
+  width: 1,
+  height: 1,
+  data: new Uint8Array([0, 0, 0, 0]),
+};
 
 function ZoomLevelIndicator({ currentZoom }: { readonly currentZoom: number }) {
   return (
@@ -90,6 +101,12 @@ function MapView({
   const [mapLoaded, setMapLoaded] = useState(false);
 
   const currentMapRef = mapRef || internalMapRef;
+
+  const handleMissingImage = useCallback((event: MissingImageEvent) => {
+    const map = event.target;
+    const missingImageId = event.id;
+    map.addImage(missingImageId, transparentPixel);
+  }, []);
 
   const orderedLayers = useMemo(() => {
     const simplified: LayerWithBefore[] = (layers as Partial<LayerWithOrdering>[])
@@ -143,7 +160,9 @@ function MapView({
       duration: 3000,
       easing: (t) => t,
     });
-  }, [boundsKey, watchedBounds, mapLoaded]);
+
+    map.on('styleimagemissing', handleMissingImage);
+  }, [boundsKey, watchedBounds, mapLoaded, handleMissingImage]);
 
   const newViewState: MapInitialViewState = {
     ...initialViewState,
@@ -177,7 +196,6 @@ function MapView({
         initialViewState={newViewState}
         style={{ ...style }}
         mapStyle={mapStyleData ?? DEFAULT_MAP_STYLE}
-        styleDiffing={false}
         maxPitch={maxPitch}
         onMove={(event) => setZoom(event.viewState.zoom)}
         onLoad={() => {

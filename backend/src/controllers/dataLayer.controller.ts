@@ -334,34 +334,22 @@ export const getDataLayerData = async (
       : DataLayerDataType.GEO;
 
     if (isSSE) {
-      // SSE logic
-      const { socket } = req.raw;
-      socket.setTimeout(0);
-      socket.setNoDelay(true);
-
       res.raw.writeHead(HTTP_CONSTANTS.HTTP_STATUS_OK, {
         'Content-Type': 'text/event-stream',
-        'Cache-Control': 'no-cache',
+        'Cache-Control': 'no-cache,no-transform',
         Connection: 'keep-alive',
         'Access-Control-Allow-Origin': process.env.FRONTEND_URL!,
         'Access-Control-Allow-Credentials': 'true',
         'X-Accel-Buffering': 'no',
+        'X-No-Compression': 'true',
       });
 
       streamer = {
         write: (formattedData: object) => {
-          if (typeof res.sse === 'function') {
-            res.sse(formattedData);
-          } else {
-            res.raw.write(`${JSON.stringify(formattedData)}\n\n`);
-          }
+          res.sse(formattedData);
         },
         close: () => {
-          if (res.sseContext?.source) {
-            res.sseContext.source.end();
-          } else {
-            res.raw.end();
-          }
+          res.sseContext.source.end();
         },
         onClientDisconnect: (callback: () => void) => {
           req.socket.on('close', callback);

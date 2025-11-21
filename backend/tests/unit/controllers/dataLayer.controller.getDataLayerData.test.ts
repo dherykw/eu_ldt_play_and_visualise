@@ -266,10 +266,14 @@ describe('getDataLayerData', () => {
       query: {},
       raw: mockRaw,
     };
+    const sseMock = vi.fn();
+    const endMock = vi.fn();
     const mockReply = {
       status: vi.fn().mockReturnThis(),
       send: vi.fn(),
       raw: mockRaw,
+      sse: sseMock,
+      sseContext: { source: { end: endMock } },
     };
     vi.mocked(
       dataLayerDataStreamService.streamDataLayerData
@@ -280,11 +284,12 @@ describe('getDataLayerData', () => {
     await getDataLayerData(mockRequest as any, mockReply as any);
     expect(mockReply.raw.writeHead).toHaveBeenCalledWith(200, {
       'Content-Type': 'text/event-stream',
-      'Cache-Control': 'no-cache',
+      'Cache-Control': 'no-cache,no-transform',
       Connection: 'keep-alive',
       'Access-Control-Allow-Origin': FAKE_FRONTEND_URL,
       'Access-Control-Allow-Credentials': 'true',
       'X-Accel-Buffering': 'no',
+      'X-No-Compression': 'true',
     });
     expect(dataLayerDataStreamService.streamDataLayerData).toHaveBeenCalledWith(
       dataLayerId,
@@ -296,10 +301,8 @@ describe('getDataLayerData', () => {
         getUCSToken,
       }
     );
-    expect(mockReply.raw.write).toHaveBeenCalledWith(
-      `${JSON.stringify({ key: 'value' })}\n\n`
-    );
-    expect(mockReply.raw.end).toHaveBeenCalled();
+    expect(sseMock).toHaveBeenCalledWith({ key: 'value' });
+    expect(endMock).toHaveBeenCalled();
     expect(fetchDataLayerData).not.toHaveBeenCalled();
   });
 
@@ -335,10 +338,14 @@ describe('getDataLayerData', () => {
       query: {},
       raw: mockRaw,
     };
+    const sseMock = vi.fn();
+    const endMock = vi.fn();
     const mockReply = {
       status: vi.fn().mockReturnThis(),
       send: vi.fn(),
       raw: mockRaw,
+      sse: sseMock,
+      sseContext: { source: { end: endMock } },
     };
     vi.mocked(
       dataLayerDataStreamService.streamDataLayerData
@@ -348,26 +355,18 @@ describe('getDataLayerData', () => {
     await getDataLayerData(mockRequest as any, mockReply as any);
     expect(mockReply.raw.writeHead).toHaveBeenCalledWith(200, {
       'Content-Type': 'text/event-stream',
-      'Cache-Control': 'no-cache',
+      'Cache-Control': 'no-cache,no-transform',
       Connection: 'keep-alive',
       'Access-Control-Allow-Origin': FAKE_FRONTEND_URL,
       'Access-Control-Allow-Credentials': 'true',
       'X-Accel-Buffering': 'no',
+      'X-No-Compression': 'true',
     });
-    expect(dataLayerDataStreamService.streamDataLayerData).toHaveBeenCalledWith(
-      dataLayerId,
-      expect.any(Object),
-      {
-        getDataFromDB,
-        getAPIAuthInfo,
-        getDataFromAPI,
-        getUCSToken,
-      }
-    );
-    expect(mockReply.raw.write).toHaveBeenCalledWith(
-      `${JSON.stringify({ error: 'Error retrieving data layer data', details: 'SSE streaming error' })}\n\n`
-    );
-    expect(mockReply.raw.end).toHaveBeenCalled();
+    expect(sseMock).toHaveBeenCalledWith({
+      error: 'Error retrieving data layer data',
+      details: 'SSE streaming error',
+    });
+    expect(endMock).toHaveBeenCalled();
     expect(mockReply.status).not.toHaveBeenCalled();
     expect(mockReply.send).not.toHaveBeenCalled();
   });
@@ -380,10 +379,14 @@ describe('getDataLayerData', () => {
       query: {},
       raw: mockRaw,
     });
+    const sseMock = vi.fn();
+    const endMock = vi.fn();
     const mockReply = {
       status: vi.fn().mockReturnThis(),
       send: vi.fn(),
       raw: mockRaw,
+      sse: sseMock,
+      sseContext: { source: { end: endMock } },
     };
     vi.mocked(
       dataLayerDataStreamService.streamDataLayerData

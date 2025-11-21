@@ -161,6 +161,7 @@ function ViewPlots({ plots }: ViewPlotsProps) {
             key={plot.id}
             className="accordion-style"
             sx={{ backgroundColor: '#F0F2F5 !important' }}
+            defaultExpanded
           >
             <AccordionSummary expandIcon={<ExpandMoreIcon />}>
               <Box

@@ -326,7 +326,8 @@
       "delete_body": "Are you sure you want to delete this Report?",
       "errors": {
         "nameExists": "Report name already exists",
-        "endDateBeforeStart": "End date must be after start date"
+        "endDateBeforeStart": "End date must be after start date",
+        "timeInPast": "Selected time is in the past"
       },
       "sections": {
         "information": "Information",

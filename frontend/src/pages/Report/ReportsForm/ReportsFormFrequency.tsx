@@ -24,8 +24,14 @@ import {
   Chip,
 } from '@mui/material';
 import dayjs from 'dayjs';
-import React from 'react';
-import { Control, Controller, UseFormGetValues, UseFormTrigger } from 'react-hook-form';
+import React, { useEffect } from 'react';
+import {
+  Control,
+  Controller,
+  UseFormGetValues,
+  UseFormTrigger,
+  useFormState,
+} from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import PVDatePicker from '../../../components/PVDatePicker/PVDatePicker';
 import PVTextField from '../../../components/Forms/PVTextField';
@@ -51,8 +57,37 @@ function ReportsFormFrequency({
 }: ReportsFormFrequencyProps): React.ReactElement {
   const { t } = useTranslation();
   const TRANSLATION_PREFIX = 'domains.reports';
+
+  const { errors, isSubmitted } = useFormState({ control });
+
   const monthDayValue = Number(watchedMonthDay);
   const endDateMinDate = watchedStartDate ? dayjs(watchedStartDate) : dayjs();
+
+  useEffect(() => {
+    if (isSubmitted) {
+      trigger();
+    }
+  }, [frequency, isSubmitted, trigger]);
+
+  const validateTime = (val: unknown) => {
+    if (!val) return t('common.required_field');
+
+    const timeVal = val as string;
+    const startDate = getValues('schedule.startDate');
+
+    if (!startDate) return true;
+
+    const isToday = dayjs(startDate).isSame(dayjs(), 'day');
+    if (isToday) {
+      const selectedTime = dayjs(timeVal);
+      const now = dayjs();
+
+      if (selectedTime.isBefore(now, 'minute')) {
+        return t(`${TRANSLATION_PREFIX}.errors.timeInPast`);
+      }
+    }
+    return true;
+  };
 
   return (
     <Accordion className="accordion-style" defaultExpanded sx={{ mt: 2 }}>
@@ -116,7 +151,10 @@ function ReportsFormFrequency({
                   name="schedule.time"
                   control={control}
                   label={t(`${TRANSLATION_PREFIX}.fields.time`)}
-                  rules={{ required: t('common.required_field') }}
+                  rules={{
+                    required: t('common.required_field'),
+                    validate: validateTime,
+                  }}
                   trigger={trigger}
                 />
               </Box>
@@ -126,34 +164,46 @@ function ReportsFormFrequency({
           {frequency === 'WEEKLY' && (
             <Box sx={{ width: '100%', display: 'flex', flexDirection: 'column', gap: 2 }}>
               <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap', alignItems: 'flex-start' }}>
-                <FormControl sx={{ minWidth: 250 }}>
+                <FormControl sx={{ minWidth: 250 }} error={!!errors.schedule?.daysOfWeek}>
                   <InputLabel id="days-label-weekly">
                     {t(`${TRANSLATION_PREFIX}.fields.daysOfWeek`)}
                   </InputLabel>
                   <Controller
                     name="schedule.daysOfWeek"
                     control={control}
-                    rules={{ required: t('common.required_field') }}
-                    render={({ field }) => (
-                      <Select
-                        name={field.name}
-                        onBlur={field.onBlur}
-                        labelId="days-label-weekly"
-                        multiple={false}
-                        value={field.value?.[0] || ''}
-                        onChange={(e) => {
-                          field.onChange([e.target.value]);
-                        }}
-                        input={
-                          <OutlinedInput label={t(`${TRANSLATION_PREFIX}.fields.daysOfWeek`)} />
-                        }
-                      >
-                        {['MO', 'TU', 'WE', 'TH', 'FR', 'SA', 'SU'].map((day) => (
-                          <MenuItem key={day} value={day}>
-                            {t(`common.days.${day}`)}
-                          </MenuItem>
-                        ))}
-                      </Select>
+                    rules={{
+                      required: t('common.required_field'),
+                      validate: (val) => (val && val.length > 0) || t('common.required_field'),
+                    }}
+                    render={({ field, fieldState }) => (
+                      <>
+                        <Select
+                          name={field.name}
+                          onBlur={field.onBlur}
+                          labelId="days-label-weekly"
+                          multiple={false}
+                          value={field.value?.[0] || ''}
+                          onChange={(e) => {
+                            field.onChange([e.target.value]);
+                            trigger('schedule.daysOfWeek');
+                          }}
+                          input={
+                            <OutlinedInput label={t(`${TRANSLATION_PREFIX}.fields.daysOfWeek`)} />
+                          }
+                          error={!!fieldState.error}
+                        >
+                          {['MO', 'TU', 'WE', 'TH', 'FR', 'SA', 'SU'].map((day) => (
+                            <MenuItem key={day} value={day}>
+                              {t(`common.days.${day}`)}
+                            </MenuItem>
+                          ))}
+                        </Select>
+                        <FormHelperText error={!!fieldState.error}>
+                          {fieldState.error
+                            ? fieldState.error.message
+                            : t(`${TRANSLATION_PREFIX}.helpers.selectDays`)}
+                        </FormHelperText>
+                      </>
                     )}
                   />
                 </FormControl>
@@ -163,7 +213,10 @@ function ReportsFormFrequency({
                     name="schedule.time"
                     control={control}
                     label={t(`${TRANSLATION_PREFIX}.fields.time`)}
-                    rules={{ required: t('common.required_field') }}
+                    rules={{
+                      required: t('common.required_field'),
+                      validate: validateTime,
+                    }}
                     trigger={trigger}
                   />
                 </Box>
@@ -236,7 +289,10 @@ function ReportsFormFrequency({
                     name="schedule.time"
                     control={control}
                     label={t(`${TRANSLATION_PREFIX}.fields.time`)}
-                    rules={{ required: t('common.required_field') }}
+                    rules={{
+                      required: t('common.required_field'),
+                      validate: validateTime,
+                    }}
                     trigger={trigger}
                   />
                 </Box>
@@ -319,42 +375,55 @@ function ReportsFormFrequency({
           {frequency === 'CUSTOM' && (
             <Box sx={{ width: '100%', display: 'flex', flexDirection: 'column', gap: 2 }}>
               <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap', alignItems: 'flex-start' }}>
-                <FormControl sx={{ minWidth: 250 }}>
+                <FormControl sx={{ minWidth: 250 }} error={!!errors.schedule?.daysOfWeek}>
                   <InputLabel id="days-label">
                     {t(`${TRANSLATION_PREFIX}.fields.daysOfWeek`)}
                   </InputLabel>
                   <Controller
                     name="schedule.daysOfWeek"
                     control={control}
-                    rules={{ required: t('common.required_field') }}
-                    render={({ field }) => (
-                      <Select
-                        name={field.name}
-                        value={field.value}
-                        onChange={field.onChange}
-                        onBlur={field.onBlur}
-                        labelId="days-label"
-                        multiple
-                        input={
-                          <OutlinedInput label={t(`${TRANSLATION_PREFIX}.fields.daysOfWeek`)} />
-                        }
-                        renderValue={(selected) => (
-                          <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
-                            {selected.map((value) => (
-                              <Chip key={value} label={t(`common.days.${value}`)} size="small" />
-                            ))}
-                          </Box>
-                        )}
-                      >
-                        {['MO', 'TU', 'WE', 'TH', 'FR', 'SA', 'SU'].map((day) => (
-                          <MenuItem key={day} value={day}>
-                            {t(`common.days.${day}`)}
-                          </MenuItem>
-                        ))}
-                      </Select>
+                    rules={{
+                      required: t('common.required_field'),
+                      validate: (val) => (val && val.length > 0) || t('common.required_field'),
+                    }}
+                    render={({ field, fieldState }) => (
+                      <>
+                        <Select
+                          name={field.name}
+                          value={field.value}
+                          onChange={(e) => {
+                            field.onChange(e);
+                            trigger('schedule.daysOfWeek');
+                          }}
+                          onBlur={field.onBlur}
+                          labelId="days-label"
+                          multiple
+                          input={
+                            <OutlinedInput label={t(`${TRANSLATION_PREFIX}.fields.daysOfWeek`)} />
+                          }
+                          error={!!fieldState.error}
+                          renderValue={(selected) => (
+                            <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
+                              {selected.map((value) => (
+                                <Chip key={value} label={t(`common.days.${value}`)} size="small" />
+                              ))}
+                            </Box>
+                          )}
+                        >
+                          {['MO', 'TU', 'WE', 'TH', 'FR', 'SA', 'SU'].map((day) => (
+                            <MenuItem key={day} value={day}>
+                              {t(`common.days.${day}`)}
+                            </MenuItem>
+                          ))}
+                        </Select>
+                        <FormHelperText error={!!fieldState.error}>
+                          {fieldState.error
+                            ? fieldState.error.message
+                            : t(`${TRANSLATION_PREFIX}.helpers.selectDays`)}
+                        </FormHelperText>
+                      </>
                     )}
                   />
-                  <FormHelperText>{t(`${TRANSLATION_PREFIX}.helpers.selectDays`)}</FormHelperText>
                 </FormControl>
 
                 <Box sx={{ minWidth: 200 }}>
@@ -362,7 +431,10 @@ function ReportsFormFrequency({
                     name="schedule.time"
                     control={control}
                     label={t(`${TRANSLATION_PREFIX}.fields.time`)}
-                    rules={{ required: t('common.required_field') }}
+                    rules={{
+                      required: t('common.required_field'),
+                      validate: validateTime,
+                    }}
                     trigger={trigger}
                   />
                 </Box>

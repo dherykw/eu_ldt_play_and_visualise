@@ -326,7 +326,8 @@
       "delete_body": "Sind Sie sicher, dass Sie diesen Bericht löschen möchten?",
       "errors": {
         "nameExists": "Ein Bericht mit diesem Namen existiert bereits",
-        "endDateBeforeStart": "Das Enddatum muss nach dem Startdatum liegen"
+        "endDateBeforeStart": "Das Enddatum muss nach dem Startdatum liegen",
+        "timeInPast": "Die ausgewählte Zeit liegt in der Vergangenheit"
       },
       "sections": {
         "information": "Informationen",

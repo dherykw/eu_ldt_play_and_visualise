@@ -326,7 +326,8 @@
       "delete_body": "Êtes-vous sûr de vouloir supprimer ce rapport ?",
       "errors": {
         "nameExists": "Un rapport avec ce nom existe déjà",
-        "endDateBeforeStart": "La date de fin doit être postérieure à la date de début"
+        "endDateBeforeStart": "La date de fin doit être postérieure à la date de début",
+        "timeInPast": "L'heure sélectionnée est dans le passé"
       },
       "sections": {
         "information": "Informations",

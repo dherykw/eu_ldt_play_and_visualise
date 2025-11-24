@@ -326,7 +326,8 @@
       "delete_body": "¿Estás seguro de que quieres eliminar este informe?",
       "errors": {
         "nameExists": "Ya existe un informe con este nombre",
-        "endDateBeforeStart": "La fecha de fin debe ser posterior a la de inicio"
+        "endDateBeforeStart": "La fecha de fin debe ser posterior a la de inicio",
+        "timeInPast": "La hora seleccionada ya ha pasado"
       },
       "sections": {
         "information": "Información",

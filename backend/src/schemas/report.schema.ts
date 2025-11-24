@@ -47,6 +47,11 @@ export const reportItemSchema = {
       type: 'string',
       description: 'iCalendar recurrence rule (RRULE format)',
     },
+    instances: {
+      type: 'integer',
+      description: 'Count of generated report instances',
+      default: 0,
+    },
   },
 };
 

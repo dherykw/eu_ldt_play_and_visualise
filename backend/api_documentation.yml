@@ -4541,6 +4541,10 @@ paths:
               frecuency:
                 type: string
                 description: iCalendar recurrence rule (RRULE format)
+              instances:
+                type: integer
+                description: Count of generated report instances
+                default: 0
         '400':
           description: Default Response
           schema:
@@ -4685,6 +4689,10 @@ paths:
               frecuency:
                 type: string
                 description: iCalendar recurrence rule (RRULE format)
+              instances:
+                type: integer
+                description: Count of generated report instances
+                default: 0
         '400':
           description: Default Response
           schema:
@@ -4857,6 +4865,10 @@ paths:
                 frecuency:
                   type: string
                   description: iCalendar recurrence rule (RRULE format)
+                instances:
+                  type: integer
+                  description: Count of generated report instances
+                  default: 0
             description: Returns array with report if found, empty array if not found
         '400':
           description: Default Response
@@ -4934,6 +4946,10 @@ paths:
                 frecuency:
                   type: string
                   description: iCalendar recurrence rule (RRULE format)
+                instances:
+                  type: integer
+                  description: Count of generated report instances
+                  default: 0
         '400':
           description: Default Response
           schema:
@@ -5012,6 +5028,10 @@ paths:
                 frecuency:
                   type: string
                   description: iCalendar recurrence rule (RRULE format)
+                instances:
+                  type: integer
+                  description: Count of generated report instances
+                  default: 0
         '400':
           description: Default Response
           schema:
@@ -5150,6 +5170,10 @@ paths:
               frecuency:
                 type: string
                 description: iCalendar recurrence rule (RRULE format)
+              instances:
+                type: integer
+                description: Count of generated report instances
+                default: 0
         '400':
           description: Default Response
           schema:

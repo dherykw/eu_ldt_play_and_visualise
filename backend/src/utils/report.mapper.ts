@@ -20,6 +20,7 @@ export function toReportResponse(report: any): ReportResponseData {
     layers: report?.dataValues?.layers ?? report?.layers ?? [],
     plots: report?.dataValues?.plots ?? report?.plots ?? [],
     frecuency: report?.dataValues?.frecuency ?? report?.frecuency,
+    instances: report?.dataValues?.instances ?? report?.instances ?? 0,
   };
 }
 

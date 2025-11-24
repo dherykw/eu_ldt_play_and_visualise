@@ -7,9 +7,9 @@
  */
 import { Report } from '@models/report.model.js';
 import { Map } from '@models/map.model.js';
+import { col, fn, Op, where } from 'sequelize';
 import { MapDatalayer } from '@models/mapDatalayer.model.js';
 import { Plot } from '@models/plot.model.js';
-import { col, fn, Op, where } from 'sequelize';
 import {
   AssetsType,
   RelationConfig,
@@ -188,22 +188,32 @@ async function validateLayersAndPlots(
   mapId: string,
   body: ReportBody
 ): Promise<void> {
-  if (body.layers.length > 0) {
+  if (body.layers && body.layers.length > 0) {
     const mapDataLayers = await MapDatalayer.findAll({
-      where: { map_id: mapId },
+      where: {
+        map_id: mapId,
+        datalayer_id: { [Op.in]: body.layers },
+      },
     });
 
-    const validLayerKeys = new Set(mapDataLayers.map((layer) => layer.key));
-    const invalidLayerKeys = body.layers.filter(
-      (layerKey) => !validLayerKeys.has(layerKey)
+    const validLayerIds = new Set(
+      mapDataLayers.map((layer) => layer.datalayer_id)
     );
 
-    if (invalidLayerKeys.length > 0) {
-      throw new Error(`Invalid layer keys: ${invalidLayerKeys.join(', ')}`);
+    const invalidLayerIds = body.layers.filter(
+      (layerId) => !validLayerIds.has(layerId)
+    );
+
+    if (invalidLayerIds.length > 0) {
+      throw new Error(
+        `Invalid layer IDs (not associated with this map): ${invalidLayerIds.join(
+          ', '
+        )}`
+      );
     }
   }
 
-  if (body.plots.length > 0) {
+  if (body.plots && body.plots.length > 0) {
     const mapPlots = await Plot.findAll({
       include: [
         {
@@ -323,7 +333,7 @@ export async function createReportService(
       owner_id: userId,
       scope: body.scope,
       layers: body.layers,
-      plots: body.plots,
+      plots: body.plots || [],
       frecuency: body.frecuency,
     };
 
@@ -484,7 +494,7 @@ export async function updateReportService(
       description: body.description,
       scope: body.scope,
       layers: body.layers,
-      plots: body.plots,
+      plots: body.plots || [],
       frecuency: body.frecuency,
     };
 

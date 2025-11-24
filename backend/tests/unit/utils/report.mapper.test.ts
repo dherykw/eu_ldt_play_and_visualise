@@ -38,6 +38,7 @@ describe('toReportResponse', () => {
       layers: ['layer-key-1', 'layer-key-2'],
       plots: ['plot-uuid-1', 'plot-uuid-2'],
       frecuency: 'weekly',
+      instances: 0,
     });
   });
 
@@ -65,7 +66,33 @@ describe('toReportResponse', () => {
       layers: ['layer-key-3'],
       plots: ['plot-uuid-3', 'plot-uuid-4'],
       frecuency: 'monthly',
+      instances: 0,
     });
+  });
+
+  it('should map instances correctly when provided', () => {
+    const mockReportWithDataValues = {
+      dataValues: {
+        id: 'report-1',
+        name: 'Test',
+        description: 'Desc',
+        owner_id: 'user-1',
+        scope: 'PRIVATE',
+        instances: 5,
+      },
+    };
+
+    const mockReportDirect = {
+      id: 'report-2',
+      name: 'Test',
+      description: 'Desc',
+      owner_id: 'user-1',
+      scope: 'PRIVATE',
+      instances: 10,
+    };
+
+    expect(toReportResponse(mockReportWithDataValues).instances).toBe(5);
+    expect(toReportResponse(mockReportDirect).instances).toBe(10);
   });
 
   it('should handle report with mixed dataValues and direct properties', () => {
@@ -94,6 +121,7 @@ describe('toReportResponse', () => {
       layers: [{ id: 'layer-1', configuration: { key: 'value' } }],
       plots: [{ id: 'plot-1', configuration: { key: 'value' } }],
       frecuency: 'daily',
+      instances: 0,
     });
   });
 
@@ -110,6 +138,7 @@ describe('toReportResponse', () => {
       layers: [],
       plots: [],
       frecuency: undefined,
+      instances: 0,
     });
 
     expect(result2).toEqual({
@@ -121,6 +150,7 @@ describe('toReportResponse', () => {
       layers: [],
       plots: [],
       frecuency: undefined,
+      instances: 0,
     });
   });
 
@@ -136,6 +166,7 @@ describe('toReportResponse', () => {
         layers: null,
         plots: null,
         frecuency: null,
+        instances: null,
       },
     };
 
@@ -150,6 +181,7 @@ describe('toReportResponse', () => {
       layers: [],
       plots: [],
       frecuency: undefined,
+      instances: 0,
     });
   });
 
@@ -194,6 +226,7 @@ describe('toReportResponse', () => {
       ],
       plots: [{ id: 'dataValues-plot', configuration: { key: 'dataValues' } }],
       frecuency: 'dataValues-frecuency',
+      instances: 0,
     });
   });
 
@@ -219,6 +252,7 @@ describe('toReportResponse', () => {
       layers: [],
       plots: [],
       frecuency: 'weekly',
+      instances: 0,
     });
   });
 
@@ -248,6 +282,7 @@ describe('toReportResponse', () => {
       layers: [],
       plots: [],
       frecuency: 'weekly',
+      instances: 0,
     });
   });
 
@@ -265,6 +300,7 @@ describe('toReportResponse', () => {
       layers: [],
       plots: [],
       frecuency: undefined,
+      instances: 0,
     });
   });
 
@@ -484,6 +520,7 @@ describe('toReportWithMapResponse', () => {
       plots: [{ id: 'plot-1', configuration: { key: 'value' } }],
       frecuency: 'weekly',
       map: mockMap,
+      instances: 0,
     });
   });
 
@@ -514,6 +551,7 @@ describe('toReportWithMapResponse', () => {
       plots: [{ id: 'plot-1', configuration: { key: 'value' } }],
       frecuency: 'weekly',
       map: undefined,
+      instances: 0,
     });
   });
 
@@ -531,6 +569,7 @@ describe('toReportWithMapResponse', () => {
       plots: [],
       frecuency: undefined,
       map: undefined,
+      instances: 0,
     });
 
     expect(result2).toEqual({
@@ -543,6 +582,7 @@ describe('toReportWithMapResponse', () => {
       plots: [],
       frecuency: undefined,
       map: undefined,
+      instances: 0,
     });
   });
 });

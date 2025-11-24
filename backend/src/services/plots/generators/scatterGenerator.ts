@@ -4,7 +4,7 @@
  * Authors:
  *   Luis Aviles
  */
-import { DEFAULT_COLORS } from './shared';
+import { DEFAULT_COLORS } from './shared.js';
 
 interface ScatterDataset {
   label: string;

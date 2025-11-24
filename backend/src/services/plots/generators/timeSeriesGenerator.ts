@@ -4,7 +4,7 @@
  * Authors:
  *   Luis Aviles
  */
-import { convertValuesToArray, DEFAULT_COLORS } from './shared';
+import { convertValuesToArray, DEFAULT_COLORS } from './shared.js';
 
 interface TimeSeriesDataset {
   label: string;

@@ -157,7 +157,7 @@ class FetchApiService implements IApiService {
 
       const { status } = response;
       if (responseBody) {
-        message = responseBody?.error ?? responseBody?.details ?? message;
+        message = responseBody?.error ?? responseBody?.details ?? message; // use nullish coalescing
       }
       if (status === 401) {
         const error = new CustomError(`${this.errorMessage}: Unauthorized`, String(status));

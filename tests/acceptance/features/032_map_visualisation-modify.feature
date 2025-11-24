@@ -16,10 +16,11 @@ Feature: [P&V-MAP02] Modify the configuration of a map (ID: 12723)
     When I fill maps visualisation form with:
       | Name       | Description | Scope Type | Map Style Information | Municipalities       |
       | FTC01-edit | test        | Private    | Liberty_layer         | MUN_Populated_places |
+    And I wait for zoom to not change
     And I click "Save" button
     Then warning dialog "Save" appear
     When I click "Save" button
-    Then "A new map has been added" message is displayed
+    Then I should see success message
 
   @TC12730
   Scenario: P&V-MAP02-FTC04 - The system does not modify a map when the modification is cancelled
@@ -43,7 +44,7 @@ Feature: [P&V-MAP02] Modify the configuration of a map (ID: 12723)
       | FTC03-e | newDescription1 |
     And maps are unavailable
     And I click "Save" button
-    Then error message "An API error occurred. Please try again later." appear for field
+    Then error message "An API error has occurred. Please try again later." appear for field
 
   @TC12725
   Scenario: P&V-MAP02-FTC02 - The system displays an error when the base layer isn’t compatible

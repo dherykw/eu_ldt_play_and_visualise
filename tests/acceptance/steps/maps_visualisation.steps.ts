@@ -54,8 +54,8 @@ Then('layer with name {string} is( not) visible in map layers list', async ({$st
     }
     await mapsPage.isLayerVisibleInMapLayerList(layerName, visible)
 });
-When(/^I click Open on "([^"]*)" map$/, async ({}, mapName: string) => {
-    await mapsPage.openKanbanMapDetails(mapName)
+When(/^I click Open on "([^"]*)" map$/, async ({$tags}, mapName: string) => {
+    await mapsPage.openKanbanMapDetails(mapName, !$tags.includes('@errorCase'))
 });
 
 Then(/^I (can|can not) see maps:$/, async ({}, visible: string, visualisationTable: DataTable) => {
@@ -69,9 +69,9 @@ When(/^I click visibility on "([^"]*)" layer$/, async ({page}, visibility: strin
     await mapsPage.clickVisibilityButton(layerName);
 });
 
-When('the map visualization should have changed', async ({page}) => {
+When('the map visualization should have changed', async () => {
+    await mapsPage.waitForZoomToStartChanging()
     await mapsPage.waitForZoomToNotChange()
-    await page.waitForTimeout(1000)
     await mapsPage.verifyMapHasChanged();
 });
 
@@ -149,8 +149,8 @@ When(/^I move the map (up|down)$/, async ({}, direction: string) => {
     await mapsPage.moveMap(direction)
 });
 
-Given(/^I open Layers information$/, async ({}) => {
-    await mapsPage.layerButtonLocator.click()
+Given(/^I open (Layers|Plots) information$/, async ({}) => {
+    await mapsPage.layerPlotButtonLocator.click()
 });
 When(/^I rotate map to the (left|right)$/, async ({}, direction: 'left' | 'right') => {
     await mapsPage.rotateMap(direction)
@@ -177,4 +177,8 @@ When(/^I click on map positon x:(\d+) y:(\d+)$/, async ({}, positionX:number, po
 
 Then('I should (not )see element details', async ({$step})=> {
     await mapsPage.checkElementDetails(!$step.title.includes("not"))
+});
+
+Then('I wait for zoom to not change', async ()=> {
+    await mapsPage.waitForZoomToNotChange()
 });

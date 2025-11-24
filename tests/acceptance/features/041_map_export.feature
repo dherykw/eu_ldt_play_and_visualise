@@ -5,7 +5,7 @@
 @TS12933 @TP12617 @webGL @mode:serial
 Feature: [P&V-EXP01] Export a map as an image (ID: 12933)
 
-  @preconditions
+  @precondition
   Scenario Outline: Map exporting preparation
     Given I am logged in as <user>
     And I navigate to "Maps"
@@ -20,7 +20,7 @@ Feature: [P&V-EXP01] Export a map as an image (ID: 12933)
     And I click "Save" button
     Then warning dialog "Save" appear
     When I click "Save" button
-    Then "A new map has been added" message is displayed
+    Then I should see success message
 
     Examples:
       | user  | name       | description | scopeType | mapStyleInformation |
@@ -77,3 +77,28 @@ Feature: [P&V-EXP01] Export a map as an image (ID: 12933)
       | 1x    | 16:9            |            |
       | 1x    | Free 100        |            |
       | 2x    | Original Screen | no         |
+
+  @TC12940
+  Scenario: P&V-EXP02-FTC01 - The system successfully exports a map as a GeoJSON file
+    Given I am logged in as technician
+    And I navigate to "Maps"
+    And I click Open on "MAP_export" map
+    And I click "Map Settings" button
+    When I click "Export map" button
+    And I click "As a data file" button
+    Then a form to export map as data file is displayed
+    And I export "GeoJSON" Map
+    Then I should get map downloaded in "GeoJSON" format
+
+  @TC12941 @tech @errorCase
+  Scenario: P&V-EXP02-FTC02 - The system displays an error when the generation of the data file fails
+    Given I am logged in as technician
+    And I navigate to "Maps"
+    And I click Open on "MAP_export" map
+    And I click "Map Settings" button
+    When I click "Export map" button
+    And I click "As a data file" button
+    Then a form to export map as data file is displayed
+    And export data file is unavailable
+    When I export "GeoJSON" Map
+    Then error message "We encountered an issue attempting to export the file" appear for field

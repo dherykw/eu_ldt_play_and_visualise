@@ -4,7 +4,7 @@
  * Authors:
  *   Fernando Navarro Páez
  */
-import { beforeEach, describe, expect, it, vi, Mock } from 'vitest';
+import { beforeEach, afterEach, describe, expect, it, vi, Mock } from 'vitest';
 import {
   sseFormat,
   streamDataLayerData,
@@ -96,8 +96,12 @@ const mockApiData = {
 
 beforeEach(() => {
   vi.clearAllMocks();
-  vi.clearAllTimers();
   vi.useFakeTimers();
+  vi.stubGlobal('process', { ...process, env: { ...process.env } });
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
 });
 
 describe('sseFormat', () => {
@@ -106,33 +110,32 @@ describe('sseFormat', () => {
       {
         data: { message: 'hello' },
         id: undefined,
-        expected: 'data: {"message":"hello"}\n\n',
-      },
-    ],
-    [
-      {
-        data: { message: 'hello' },
-        id: undefined,
-        expected: 'data: {"message":"hello"}\n\n',
+        expected: { data: JSON.stringify({ message: 'hello' }) },
       },
     ],
     [
       {
         data: { message: 'hello' },
         id: '123',
-        expected: 'id: 123\ndata: {"message":"hello"}\n\n',
+        expected: { id: '123', data: JSON.stringify({ message: 'hello' }) },
       },
     ],
     [
       {
-        data: ['item1', 'item2'],
+        data: ['item1', { item2: 'item2' }],
         id: undefined,
-        expected: 'data: ["item1","item2"]\n\n',
+        expected: { data: JSON.stringify(['item1', { item2: 'item2' }]) },
       },
     ],
-    [{ data: {}, event: undefined, id: undefined, expected: 'data: {}\n\n' }],
+    [
+      {
+        data: {},
+        id: undefined,
+        expected: { data: JSON.stringify({}) },
+      },
+    ],
   ])('should format data correctly', ({ data, id, expected }) => {
-    expect(sseFormat(data, id)).toBe(expected);
+    expect(sseFormat(data, id)).toStrictEqual(expected);
   });
 });
 
@@ -183,10 +186,10 @@ describe('streamDataLayerData', () => {
       // Verify the order of calls
       const writeCalls = (mockStreamer.write as Mock).mock.calls;
       expect(writeCalls.length).toBe(2);
-      expect(writeCalls[0][0]).toBe(
+      expect(writeCalls[0][0]).toStrictEqual(
         sseFormat({ data: apiData, properties: expectedProperties })
       );
-      expect(writeCalls[1][0]).toBe(sseFormat({ message: 'done' }));
+      expect(writeCalls[1][0]).toStrictEqual(sseFormat({ message: 'done' }));
     }
   );
 
@@ -540,13 +543,14 @@ describe('cleanup', () => {
     });
 
     const sharedEventEmitterOffSpy = vi.spyOn(sharedEventEmitter, 'off');
-    let registeredCleanupFn: (() => void) | undefined;
-
-    const registerCleanupSpy = vi
-      .spyOn(StreamerWrapper.prototype, 'registerCleanup')
-      .mockImplementationOnce((cleanupFn) => {
-        registeredCleanupFn = cleanupFn;
-      });
+    const registerCleanupSpy = vi.spyOn(
+      StreamerWrapper.prototype,
+      'registerCleanup'
+    );
+    const cleanupFns: Array<() => void> = [];
+    registerCleanupSpy.mockImplementation((cleanupFn) => {
+      cleanupFns.push(cleanupFn);
+    });
 
     await streamDataLayerData(
       mockDataLayerRealTime.id,
@@ -554,13 +558,12 @@ describe('cleanup', () => {
       mockServices
     );
 
-    expect(registerCleanupSpy).toHaveBeenCalledTimes(1);
-    expect(registeredCleanupFn).toBeDefined();
+    // Should register two cleanups: one for ping interval, one for event handler
+    expect(registerCleanupSpy).toHaveBeenCalledTimes(2);
+    expect(cleanupFns.length).toBe(2);
 
-    // Execute the captured cleanup function
-    if (registeredCleanupFn) {
-      registeredCleanupFn();
-    }
+    // Execute all cleanup functions
+    cleanupFns.forEach((fn) => fn());
 
     expect(sharedEventEmitterOffSpy).toHaveBeenCalledTimes(1);
     expect(sharedEventEmitterOffSpy).toHaveBeenCalledWith(
@@ -588,13 +591,20 @@ describe('cleanup', () => {
       errors: [],
     });
 
-    let registeredCleanupFn: (() => void) | undefined;
-    vi.spyOn(
+    let onClientDisconnectCallback: (() => void) | undefined;
+    const registerCleanupSpy = vi.spyOn(
       StreamerWrapper.prototype,
       'registerCleanup'
-    ).mockImplementationOnce((cleanupFn) => {
-      registeredCleanupFn = cleanupFn;
+    );
+    const cleanupFns: Array<() => void> = [];
+    registerCleanupSpy.mockImplementation((cleanupFn) => {
+      cleanupFns.push(cleanupFn);
     });
+    vi.spyOn(mockStreamer, 'onClientDisconnect').mockImplementationOnce(
+      (cb) => {
+        onClientDisconnectCallback = cb;
+      }
+    );
 
     await streamDataLayerData(
       mockDataLayerScheduled.id,
@@ -602,13 +612,73 @@ describe('cleanup', () => {
       mockServices
     );
 
-    expect(registeredCleanupFn).toBeDefined();
-    if (registeredCleanupFn) {
-      registeredCleanupFn();
+    // Simulate client disconnect
+    expect(onClientDisconnectCallback).toBeDefined();
+    if (onClientDisconnectCallback) {
+      onClientDisconnectCallback();
     }
+    // Execute all cleanup functions (as StreamerWrapper would)
+    cleanupFns.forEach((fn) => fn());
 
     expect(clearTimeoutSpy).toHaveBeenCalledTimes(1);
     expect(clearTimeoutSpy).toHaveBeenCalledWith(expect.any(Object));
+  });
+});
+
+describe('handleLongLivedSSE', () => {
+  it('should use default ping interval if SSE_PING_INTERVAL is not set', async () => {
+    const fakeEnv = { ...process.env };
+    delete fakeEnv.SSE_PING_INTERVAL;
+    vi.stubGlobal('process', { ...process, env: fakeEnv });
+    mockGetDataFromDB.mockResolvedValue({
+      dataLayer: mockDataLayerRealTime,
+      error: null,
+    });
+    mockGetAPIAuthInfo.mockResolvedValue({
+      headers: { Authorization: TEST_BEARER_TOKEN },
+      errors: [],
+    });
+    mockGetDataFromAPI.mockResolvedValue({
+      body: new TextEncoder().encode(JSON.stringify({})).buffer,
+      headers: {},
+      errors: [],
+    });
+    const setIntervalSpy = vi.spyOn(globalThis, 'setInterval');
+    await streamDataLayerData(
+      mockDataLayerRealTime.id,
+      mockStreamer,
+      mockServices
+    );
+    expect(setIntervalSpy).toHaveBeenCalledWith(expect.any(Function), 15000);
+    setIntervalSpy.mockRestore();
+    vi.unstubAllGlobals();
+  });
+
+  it('should use SSE_PING_INTERVAL if set', async () => {
+    const fakeEnv = { ...process.env, SSE_PING_INTERVAL: '20000' };
+    vi.stubGlobal('process', { ...process, env: fakeEnv });
+    mockGetDataFromDB.mockResolvedValue({
+      dataLayer: mockDataLayerRealTime,
+      error: null,
+    });
+    mockGetAPIAuthInfo.mockResolvedValue({
+      headers: { Authorization: TEST_BEARER_TOKEN },
+      errors: [],
+    });
+    mockGetDataFromAPI.mockResolvedValue({
+      body: new TextEncoder().encode(JSON.stringify({})).buffer,
+      headers: {},
+      errors: [],
+    });
+    const setIntervalSpy = vi.spyOn(globalThis, 'setInterval');
+    await streamDataLayerData(
+      mockDataLayerRealTime.id,
+      mockStreamer,
+      mockServices
+    );
+    expect(setIntervalSpy).toHaveBeenCalledWith(expect.any(Function), 20000);
+    setIntervalSpy.mockRestore();
+    vi.unstubAllGlobals();
   });
 });
 
@@ -687,71 +757,6 @@ describe('handleScheduledSSE', () => {
 });
 
 describe('handleRealTimeSSE', () => {
-  it('should send a ping message periodically for long-lived SSE connections', async () => {
-    mockGetDataFromDB.mockResolvedValue({
-      dataLayer: mockDataLayerRealTime,
-      error: null,
-    });
-    mockGetAPIAuthInfo.mockResolvedValue({
-      headers: { Authorization: TEST_BEARER_TOKEN },
-      errors: [],
-    });
-    mockGetDataFromAPI.mockResolvedValue({
-      body: new TextEncoder().encode(
-        JSON.stringify(mockApiData.featureCollection)
-      ).buffer,
-      headers: {},
-      errors: [],
-    });
-
-    // Spy on sharedEventEmitter to prevent real-time events from interfering
-    const sharedEventEmitterOnSpy = vi.spyOn(sharedEventEmitter, 'on');
-    const sharedEventEmitterOffSpy = vi.spyOn(sharedEventEmitter, 'off');
-    sharedEventEmitterOnSpy.mockImplementation(() => sharedEventEmitter);
-    sharedEventEmitterOffSpy.mockImplementation(() => sharedEventEmitter);
-
-    await streamDataLayerData(
-      mockDataLayerRealTime.id,
-      mockStreamer,
-      mockServices
-    );
-
-    // Expect initial data write
-    expect(mockStreamer.write).toHaveBeenCalledWith(
-      sseFormat({ data: mockApiData.featureCollection, properties: [] })
-    );
-    expect(mockStreamer.write).toHaveBeenCalledTimes(1);
-
-    // Advance timers to trigger ping (30 seconds)
-    vi.advanceTimersByTime(30 * 1000);
-    await vi.runOnlyPendingTimersAsync();
-
-    // The timer advances twice for each 30-second interval, plus the initial data write.
-    // Initial write (1) + first 30s advance (2) = 3 calls.
-    expect(mockStreamer.write).toHaveBeenCalledTimes(3);
-    expect(mockStreamer.write).toHaveBeenLastCalledWith(
-      sseFormat({ message: 'ping' }, 'heartbeat')
-    );
-
-    // Advance timers again for another ping (30 seconds)
-    vi.advanceTimersByTime(30 * 1000);
-    await vi.runOnlyPendingTimersAsync();
-
-    // The timer advances twice for each 30-second interval, plus the initial data write.
-    // Initial write (1) + first 30s advance (2) + second 30s advance (2) = 5 calls.
-    expect(mockStreamer.write).toHaveBeenCalledTimes(5);
-    expect(mockStreamer.write).toHaveBeenLastCalledWith(
-      sseFormat({ message: 'ping' }, 'heartbeat')
-    );
-
-    expect(mockStreamer.close).not.toHaveBeenCalled();
-    expect(mockStreamer.onClientDisconnect).toHaveBeenCalledTimes(1);
-
-    // Restore spies
-    sharedEventEmitterOnSpy.mockRestore();
-    sharedEventEmitterOffSpy.mockRestore();
-  });
-
   it('should call onClientDisconnect and remove event listener on client disconnect', async () => {
     mockGetDataFromDB.mockResolvedValue({
       dataLayer: mockDataLayerRealTime,
@@ -770,6 +775,14 @@ describe('handleRealTimeSSE', () => {
     });
 
     const sharedEventEmitterOffSpy = vi.spyOn(sharedEventEmitter, 'off');
+    const registerCleanupSpy = vi.spyOn(
+      StreamerWrapper.prototype,
+      'registerCleanup'
+    );
+    const cleanupFns: Array<() => void> = [];
+    registerCleanupSpy.mockImplementation((cleanupFn) => {
+      cleanupFns.push(cleanupFn);
+    });
     let onClientDisconnectCallback: (() => void) | undefined;
     vi.spyOn(mockStreamer, 'onClientDisconnect').mockImplementationOnce(
       (callback) => {
@@ -787,6 +800,8 @@ describe('handleRealTimeSSE', () => {
     if (onClientDisconnectCallback) {
       onClientDisconnectCallback();
     }
+    // Execute all cleanup functions (as StreamerWrapper would)
+    cleanupFns.forEach((fn) => fn());
 
     expect(sharedEventEmitterOffSpy).toHaveBeenCalledTimes(1);
     expect(sharedEventEmitterOffSpy).toHaveBeenCalledWith(

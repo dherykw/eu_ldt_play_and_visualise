@@ -24,21 +24,27 @@ const useMapData = (apiService: IApiService, map_id: string): UseSourcesDataHook
       setIsMetadataLoading(false);
       setLayerIds([]);
       setMetadataError(null);
-      return;
+      return () => {};
     }
 
+    const controller = new AbortController();
     const fetchMapMetadata = async () => {
       setIsMetadataLoading(true);
       setLayerIds([]);
       setMetadataError(null);
       try {
         const path = `maps/${map_id}`;
-        const response = await apiService.request<MapDataResponse>(path, 'GET');
+        const response = await apiService.request<MapDataResponse>(path, 'GET', {
+          signal: controller.signal,
+        });
         const layers = response.layers || [];
         const idsFromResponse = layers.map((layer) => layer.id);
         const uniqueLayerIds = Array.from(new Set(idsFromResponse));
         setLayerIds(uniqueLayerIds);
       } catch (error: unknown) {
+        if ((error as Error).name === 'AbortError') {
+          return;
+        }
         let customError: CustomError;
         if (error instanceof CustomError) {
           customError = error;
@@ -58,6 +64,9 @@ const useMapData = (apiService: IApiService, map_id: string): UseSourcesDataHook
     };
 
     fetchMapMetadata();
+    return () => {
+      controller.abort();
+    };
   }, [apiService, map_id]);
 
   const sseResult = useSseResources(apiService, layerIds);

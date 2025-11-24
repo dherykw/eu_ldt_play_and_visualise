@@ -120,3 +120,7 @@ Then(/^map error message "([^"]*)" appear$/, async ({page, $tags, browser}, erro
     await expect(page.getByTestId('map-error')).toContainText(errorText)
     await checkAxeIfTagged(page, { tags: $tags, browserName: browser.browserType().name() });
 });
+
+Then(/^I should see success message$/, async ({}) => {
+    await expect(commonPage.alertLocator('success').first()).toBeVisible()
+});

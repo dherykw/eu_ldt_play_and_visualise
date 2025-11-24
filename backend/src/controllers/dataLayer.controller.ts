@@ -271,6 +271,40 @@ export const getDataLayerByName = async (
   }
 };
 
+export const getDataLayerDataSSE = (
+  req: FastifyRequest<{
+    Params: DataLayerParams;
+    Querystring: { type?: DataLayerDataType };
+  }>,
+  res: FastifyReply
+): void => {
+  let count = 0;
+  const maxEvents = 15;
+
+  const intervalId = setInterval(() => {
+    count += 1;
+
+    res.sse({
+      id: String(count),
+      event: 'update',
+      data: JSON.stringify({
+        message: `Hello - Event ${count}`,
+        index: count - 1,
+      }),
+      retry: count * 1000,
+    });
+
+    if (count >= maxEvents) {
+      res.sseContext.source.end();
+      clearInterval(intervalId);
+    }
+  }, 1000);
+
+  req.socket.on('close', () => {
+    clearInterval(intervalId);
+  });
+};
+
 export const getDataLayerData = async (
   req: FastifyRequest<{
     Params: DataLayerParams;
@@ -300,25 +334,25 @@ export const getDataLayerData = async (
       : DataLayerDataType.GEO;
 
     if (isSSE) {
-      // SSE logic
       res.raw.writeHead(HTTP_CONSTANTS.HTTP_STATUS_OK, {
         'Content-Type': 'text/event-stream',
-        'Cache-Control': 'no-cache',
+        'Cache-Control': 'no-cache,no-transform',
         Connection: 'keep-alive',
         'Access-Control-Allow-Origin': process.env.FRONTEND_URL!,
         'Access-Control-Allow-Credentials': 'true',
         'X-Accel-Buffering': 'no',
+        'X-No-Compression': 'true',
       });
 
       streamer = {
-        write: (formattedData: string) => {
-          res.raw.write(formattedData);
+        write: (formattedData: object) => {
+          res.sse(formattedData);
         },
         close: () => {
-          res.raw.end();
+          res.sseContext.source.end();
         },
         onClientDisconnect: (callback: () => void) => {
-          req.raw.on('close', callback);
+          req.socket.on('close', callback);
         },
         registerCleanup: () => {},
         executeCleanup: () => {},
@@ -355,9 +389,10 @@ export const getDataLayerData = async (
 
     if (streamer) {
       // If SSE headers were sent, send an SSE error event
-      streamer.write(
-        `event: error\ndata: ${JSON.stringify({ error: 'Error retrieving data layer data', details: errorMessage })}\n\n`
-      );
+      streamer.write({
+        error: 'Error retrieving data layer data',
+        details: errorMessage,
+      });
       streamer.close();
       return undefined;
     }

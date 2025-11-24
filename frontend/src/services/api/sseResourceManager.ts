@@ -49,17 +49,13 @@ export class SseResourceManager {
 
   private createConnectionForResource(resourceId: string, callbacks: SseCallbacks): void {
     const resourceName = `dataLayers/${resourceId}/updateLayer?type=geo`;
-    let heartbeatTimer: NodeJS.Timeout;
     let retryCount = 0;
-    const maxRetries = 5;
-    const baseRetryDelay = 2000;
+    const maxRetries = 3;
+    const baseRetryDelay = 3000;
     let eventSource: EventSource;
 
     const connect = () => {
-      const HEARTBEAT_TIMEOUT = 40000;
-
       const cleanupAndComplete = (error?: CustomError) => {
-        clearTimeout(heartbeatTimer);
         if (error) {
           callbacks.onError({ id: resourceId, type: 'layer', error });
         }
@@ -67,21 +63,10 @@ export class SseResourceManager {
         this.close(resourceId);
       };
 
-      const resetHeartbeatTimer = () => {
-        clearTimeout(heartbeatTimer);
-        heartbeatTimer = setTimeout(() => {
-          const timeoutError = new CustomError('SSE connection timed out', 'CONNECTION_ERROR');
-          cleanupAndComplete(timeoutError);
-        }, HEARTBEAT_TIMEOUT);
-      };
-
       const handleMessage = (event: MessageEvent) => {
         try {
           retryCount = 0;
-          resetHeartbeatTimer();
           const responseData = JSON.parse(event.data);
-
-          if (responseData.message === 'ping') return;
 
           if (responseData.message === 'done') {
             cleanupAndComplete();
@@ -108,7 +93,6 @@ export class SseResourceManager {
       };
 
       const handleError = () => {
-        clearTimeout(heartbeatTimer);
         if (eventSource) {
           eventSource.close();
         }
@@ -127,7 +111,6 @@ export class SseResourceManager {
 
       eventSource = this.apiService.subscribeToSse(resourceName, handleMessage, handleError);
       this.activeConnections.set(resourceId, eventSource);
-      resetHeartbeatTimer();
     };
 
     connect();

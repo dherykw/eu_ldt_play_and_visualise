@@ -5,6 +5,7 @@
  *   Luis Aviles
  *   Fernando Navarro Páez
  *   Diego Urseira
+ *   Pablo Bruixola
  */
 import Box from '@mui/material/Box';
 import { GridColDef } from '@mui/x-data-grid';
@@ -28,7 +29,8 @@ function MapsList({ data, actions, checkboxSelection }: MapsListProps) {
     (record: MapsModel) => {
       const editAction = () => actions?.onEdit?.(record);
       const removeAction = () => actions?.onRemove?.(record);
-      return createDefaultPVActions(t, editAction, removeAction);
+      const reportsAction = () => actions?.onReports?.(record);
+      return createDefaultPVActions(t, editAction, removeAction, reportsAction);
     },
     [t, actions],
   );

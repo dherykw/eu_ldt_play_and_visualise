@@ -5,7 +5,9 @@
  *   Diego Urseira
  *   Luis Aviles
  *   Fernando Navarro Páez
+ *   Pablo Bruixola
  */
+import AssessmentOutlinedIcon from '@mui/icons-material/AssessmentOutlined';
 import DeleteOutlinedIcon from '@mui/icons-material/DeleteOutlined';
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
 import { fireEvent, render, screen } from '@testing-library/react';
@@ -38,7 +40,10 @@ jest.mock('../../../src/components/PVDataGrid/PVActionsMenu', () => ({
           <button
             key={action.label}
             type="button"
-            onClick={() => action.onClick(record)}
+            onClick={(e) => {
+              e.stopPropagation();
+              action.onClick(record);
+            }}
             data-testid={`${action.label.toLowerCase().replace('common.', '')}-button`}
           >
             {action.label}
@@ -47,7 +52,7 @@ jest.mock('../../../src/components/PVDataGrid/PVActionsMenu', () => ({
       </div>
     ),
   ),
-  createDefaultPVActions: jest.fn((t, onEdit, onRemove) => {
+  createDefaultPVActions: jest.fn((t, onEdit, onRemove, onReports) => {
     const actions: PVActionsMenuItem<MockListCardItem>[] = [];
     if (onEdit) {
       actions.push({
@@ -61,6 +66,13 @@ jest.mock('../../../src/components/PVDataGrid/PVActionsMenu', () => ({
         label: t('common.remove'),
         icon: DeleteOutlinedIcon,
         onClick: onRemove,
+      });
+    }
+    if (onReports) {
+      actions.push({
+        label: t('common.reports'),
+        icon: AssessmentOutlinedIcon,
+        onClick: onReports,
       });
     }
     return actions;
@@ -77,6 +89,7 @@ describe('ListCard', () => {
 
   const mockOnEdit = jest.fn();
   const mockOnRemove = jest.fn();
+  const mockOnReports = jest.fn();
   const mockHandleOpenShowMap = jest.fn();
 
   beforeEach(() => {
@@ -131,6 +144,26 @@ describe('ListCard', () => {
     expect(mockOnRemove).toHaveBeenCalledWith(mockCard);
   });
 
+  it('calls onReports when reports button is clicked', () => {
+    render(
+      <ListCard
+        card={mockCard}
+        actions={{
+          onEdit: mockOnEdit,
+          onRemove: mockOnRemove,
+          onReports: mockOnReports,
+        }}
+        handleOpenShowMap={mockHandleOpenShowMap}
+      />,
+    );
+
+    const reportsButton = screen.getByTestId('reports-button');
+    fireEvent.click(reportsButton);
+
+    expect(mockOnReports).toHaveBeenCalledTimes(1);
+    expect(mockOnReports).toHaveBeenCalledWith(mockCard);
+  });
+
   it('calls handleOpenShowMap when open button is clicked', () => {
     render(
       <ListCard
@@ -145,5 +178,56 @@ describe('ListCard', () => {
 
     expect(mockHandleOpenShowMap).toHaveBeenCalledTimes(1);
     expect(mockHandleOpenShowMap).toHaveBeenCalledWith(mockCard);
+  });
+
+  it('calls handleOpenShowMap when the card body is clicked', () => {
+    render(
+      <ListCard
+        card={mockCard}
+        actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }}
+        handleOpenShowMap={mockHandleOpenShowMap}
+      />,
+    );
+
+    const cardDescription = screen.getByText('This is a test description.');
+    fireEvent.click(cardDescription);
+
+    expect(mockHandleOpenShowMap).toHaveBeenCalledTimes(1);
+    expect(mockHandleOpenShowMap).toHaveBeenCalledWith(mockCard);
+  });
+
+  it('prevents opening the map when clicking on the header area', () => {
+    render(
+      <ListCard
+        card={mockCard}
+        actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }}
+        handleOpenShowMap={mockHandleOpenShowMap}
+      />,
+    );
+
+    const headerElement = screen.getByText('common.information');
+    fireEvent.click(headerElement);
+
+    expect(mockHandleOpenShowMap).not.toHaveBeenCalled();
+  });
+
+  it('renders default image and handles missing description when properties are undefined', () => {
+    const incompleteCard: MockListCardItem = {
+      id: '2',
+      name: 'Incomplete Card',
+    };
+
+    render(
+      <ListCard
+        card={incompleteCard}
+        actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }}
+        handleOpenShowMap={mockHandleOpenShowMap}
+      />,
+    );
+
+    const image = screen.getByAltText('Map for Incomplete Card');
+    expect(image).toHaveAttribute('src', '/images/default-map.png');
+
+    expect(screen.queryByText('This is a test description.')).not.toBeInTheDocument();
   });
 });

@@ -5,11 +5,13 @@
  *   Diego Urseira
  *   Luis Aviles
  *   Fernando Navarro Páez
+ *   Pablo Bruixola
  */
 import { SvgIconComponent } from '@mui/icons-material';
 import DeleteOutlinedIcon from '@mui/icons-material/DeleteOutlined';
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
+import AssignmentOutlinedIcon from '@mui/icons-material/AssignmentOutlined';
 import { IconButton, Menu, MenuItem } from '@mui/material';
 import { TFunction } from 'i18next';
 import React, { useState } from 'react';
@@ -95,6 +97,7 @@ export function createDefaultPVActions<T extends BaseModel>(
   t: TFunction,
   onEdit?: (record: T) => void,
   onRemove?: (record: T) => void,
+  onReports?: (record: T) => void,
 ): PVActionsMenuItem<T>[] {
   const actions: PVActionsMenuItem<T>[] = [];
 
@@ -103,6 +106,13 @@ export function createDefaultPVActions<T extends BaseModel>(
       label: t('common.edit', 'Edit'),
       icon: EditOutlinedIcon,
       onClick: onEdit,
+    });
+  }
+  if (onReports) {
+    actions.push({
+      label: t('common.reports', 'Reports'),
+      icon: AssignmentOutlinedIcon,
+      onClick: onReports,
     });
   }
   if (onRemove) {

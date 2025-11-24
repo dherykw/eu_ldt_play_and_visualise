@@ -1,0 +1,78 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Pablo Bruixola
+ */
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
+import { Accordion, AccordionSummary, Box, Typography } from '@mui/material';
+import React from 'react';
+import { Control } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
+import PVDataSelectLayers from '../../../../components/PVDataSelectLayers/PVDataSelectLayers';
+import ReportsFormLayersList from './ReportsFormLayersList';
+import { ReportsFormData, LayerItem } from '../../../../models/reports.model';
+import { MapError } from '../../../../components/Maps/maps.interfaces';
+
+interface ReportsFormLayersProps {
+  readonly control: Control<ReportsFormData>;
+  readonly initialLayers: string[];
+  readonly watchedLayers: string[];
+  readonly availableLayers: LayerItem[];
+  readonly selectedLayerItems: LayerItem[];
+  readonly mapErrors: MapError[];
+  readonly onSelectionChange: (selectedIds: (string | number)[]) => void;
+  readonly onReorderLayers: (activeId: string, overId: string) => void;
+  readonly onRemoveLayer: (id: string) => void;
+}
+
+function ReportsFormLayers({
+  control,
+  initialLayers,
+  watchedLayers,
+  availableLayers,
+  selectedLayerItems,
+  mapErrors,
+  onSelectionChange,
+  onReorderLayers,
+  onRemoveLayer,
+}: ReportsFormLayersProps): React.ReactElement {
+  const { t } = useTranslation();
+  const TRANSLATION_PREFIX = 'domains.reports';
+
+  return (
+    <Accordion className="accordion-style" defaultExpanded sx={{ mt: 2 }}>
+      <AccordionSummary expandIcon={<ExpandMoreIcon />}>
+        <Typography>{t(`${TRANSLATION_PREFIX}.sections.layers`)}</Typography>
+      </AccordionSummary>
+      <Box sx={{ padding: '16px' }}>
+        <PVDataSelectLayers
+          name="layers"
+          control={control}
+          label={t(`${TRANSLATION_PREFIX}.fields.layers`)}
+          placeholder={t(`${TRANSLATION_PREFIX}.placeholders.layers`)}
+          DOMAIN="dataLayers"
+          width="100%"
+          defaultValue={initialLayers}
+          onSelectionChange={onSelectionChange}
+          selectedLayerIds={watchedLayers}
+          options={availableLayers}
+          rules={{
+            required: t('common.required_field'),
+            validate: (val) => (Array.isArray(val) && val.length > 0) || t('common.required_field'),
+          }}
+        />
+        {selectedLayerItems.length > 0 && (
+          <ReportsFormLayersList
+            layers={selectedLayerItems}
+            errors={mapErrors}
+            onReorder={onReorderLayers}
+            onRemove={onRemoveLayer}
+          />
+        )}
+      </Box>
+    </Accordion>
+  );
+}
+
+export default ReportsFormLayers;

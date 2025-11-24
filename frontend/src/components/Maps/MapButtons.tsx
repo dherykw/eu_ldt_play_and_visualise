@@ -5,8 +5,9 @@
  *   Diego Urseira
  *   Luis Aviles
  *   Fernando Navarro Páez
+ *   Pablo Bruixola
  */
-import AssessmentOutlinedIcon from '@mui/icons-material/AssessmentOutlined';
+import AssignmentOutlinedIcon from '@mui/icons-material/AssignmentOutlined';
 import CompareIcon from '@mui/icons-material/Compare';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import InfoOutlineIcon from '@mui/icons-material/InfoOutline';
@@ -32,6 +33,7 @@ interface MapButtonsProps {
   readonly currentMapMode: string;
   readonly hasLayers: boolean;
   readonly enable3D: boolean;
+  readonly isEditContext: boolean;
 }
 
 interface MapButtonConfig {
@@ -40,7 +42,13 @@ interface MapButtonConfig {
   translationKey: string;
 }
 
-function MapButtons({ handleSetMapMode, currentMapMode, hasLayers, enable3D }: MapButtonsProps) {
+function MapButtons({
+  handleSetMapMode,
+  currentMapMode,
+  hasLayers,
+  enable3D,
+  isEditContext,
+}: MapButtonsProps) {
   const { t } = useTranslation();
   const TRANSLATION_PREFIX = 'domains.maps.buttons';
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
@@ -48,11 +56,15 @@ function MapButtons({ handleSetMapMode, currentMapMode, hasLayers, enable3D }: M
   const theme = useTheme();
   const isLgScreen = useMediaQuery(theme.breakpoints.up('lg'));
 
-  // Define which modes are enabled
-  const enabledModes = new Set([MAP_MODES.TWO_D_VIEW, MAP_MODES.COMPARE, MAP_MODES.THREE_D_VIEW]);
+  const enabledModes = new Set([
+    MAP_MODES.TWO_D_VIEW,
+    MAP_MODES.COMPARE,
+    MAP_MODES.THREE_D_VIEW,
+    ...(isEditContext ? [MAP_MODES.REPORT] : []),
+  ]);
 
   const mainButtonsConfig: MapButtonConfig[] = [
-    { mode: MAP_MODES.REPORT, icon: AssessmentOutlinedIcon, translationKey: 'report' },
+    { mode: MAP_MODES.REPORT, icon: AssignmentOutlinedIcon, translationKey: 'report' },
     { mode: MAP_MODES.SUMMARY, icon: InfoOutlineIcon, translationKey: 'summary' },
     { mode: MAP_MODES.COMPARE, icon: CompareIcon, translationKey: 'compare' },
   ];
@@ -92,8 +104,9 @@ function MapButtons({ handleSetMapMode, currentMapMode, hasLayers, enable3D }: M
     const isCurrentMode = currentMapMode === button.mode;
     const compareDisabled = allowCompareCheck && button.mode === MAP_MODES.COMPARE && !hasLayers;
     const threeDDisabled = button.mode === MAP_MODES.THREE_D_VIEW && !enable3D;
+    const reportDisabled = button.mode === MAP_MODES.REPORT && !isEditContext;
     const isModeDisabled = isCurrentMode || !enabledModes.has(button.mode);
-    const isDisabled = isModeDisabled || compareDisabled || threeDDisabled;
+    const isDisabled = isModeDisabled || compareDisabled || threeDDisabled || reportDisabled;
 
     return (
       <PVButton

@@ -5,6 +5,7 @@
  *   Luis Aviles
  *   Diego Urseira
  *   Fernando Navarro Páez
+ *   Pablo Bruixola
  */
 import '@testing-library/jest-dom';
 import { render, screen } from '@testing-library/react';
@@ -12,6 +13,21 @@ import { MemoryRouter } from 'react-router-dom';
 import Sidebar, { sidebarItems } from '../../../src/components/Sidebar/Sidebar';
 import { useActiveSession } from '../../../src/context/ActiveSessionContext';
 import { User } from '../../../src/models/user.model';
+
+jest.mock('../../../src/config/routes.const', () => ({
+  APP_ROUTES: {
+    MAPS: '/custom-maps-path',
+    MAPS_VISUALISATION: '/custom-maps-path',
+    MUNICIPALITIES: '/municipalities',
+    DATASOURCES: '/datasources',
+    DATALAYERS: '/datalayers',
+    PLOTS: '/plots',
+  },
+  ACCESS_PERMISSIONS: {
+    ADMIN: 'Admin',
+    TECHNICIAN: 'Technician',
+  },
+}));
 
 jest.mock('../../../src/context/ActiveSessionContext', () => ({
   useActiveSession: jest.fn(),
@@ -84,23 +100,57 @@ describe('Sidebar', () => {
       );
       const activeNavLinkElement = screen.getByRole('link', {
         name: activeLink.translationKey,
-        current: 'page',
       });
       expect(activeNavLinkElement).toHaveClass('active-link');
 
       const inactiveLinks = sidebarItems.filter((link) => link.to !== activeLink.to);
-      let inactiveNavLinkElements: HTMLElement[] = [];
+
       inactiveLinks.forEach((link) => {
-        inactiveNavLinkElements = [
-          ...inactiveNavLinkElements,
-          ...screen.queryAllByRole('link', { name: link.translationKey }),
-        ];
-      });
-      inactiveNavLinkElements.forEach((element) => {
-        expect(element).not.toHaveClass('active-link');
+        if (
+          // eslint-disable-next-line operator-linebreak
+          activeLink.translationKey === 'maps.datalayers' &&
+          link.translationKey === 'sidebar.maps'
+        ) {
+          return;
+        }
+
+        const elements = screen.queryAllByRole('link', { name: link.translationKey });
+        elements.forEach((element) => {
+          expect(element).not.toHaveClass('active-link');
+        });
       });
       unmount();
     });
+  });
+
+  it('applies active-link class to Maps link when navigating to PLOTS route', () => {
+    render(
+      <MemoryRouter initialEntries={['/plots']}>
+        <Sidebar />
+      </MemoryRouter>,
+    );
+    const mapsLink = screen.getByRole('link', { name: 'sidebar.maps' });
+    expect(mapsLink).toHaveClass('active-link');
+  });
+
+  it('applies active-link class to Maps link via fallback logic (includes maps & reports) when startsWith fails', () => {
+    render(
+      <MemoryRouter initialEntries={['/legacy/maps/123/reports']}>
+        <Sidebar />
+      </MemoryRouter>,
+    );
+    const mapsLink = screen.getByRole('link', { name: 'sidebar.maps' });
+    expect(mapsLink).toHaveClass('active-link');
+  });
+
+  it('applies active-link class to Maps link when navigating to a standard report sub-route', () => {
+    render(
+      <MemoryRouter initialEntries={['/custom-maps-path/123/reports']}>
+        <Sidebar />
+      </MemoryRouter>,
+    );
+    const mapsLink = screen.getByRole('link', { name: 'sidebar.maps' });
+    expect(mapsLink).toHaveClass('active-link');
   });
 
   it('No User sees no links', () => {

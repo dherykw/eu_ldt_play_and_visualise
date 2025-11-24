@@ -4,11 +4,13 @@
  * Authors:
  *   Diego Urseira
  *   Fernando Navarro Páez
+ *   Pablo Bruixola
  */
 import { render, screen, fireEvent } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import DeleteOutlinedIcon from '@mui/icons-material/DeleteOutlined';
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
+import AssignmentOutlinedIcon from '@mui/icons-material/AssignmentOutlined';
 import { TFunction } from 'i18next';
 import PVActionsMenu, {
   createDefaultPVActions,
@@ -113,6 +115,7 @@ describe('createDefaultPVActions', () => {
 
   const mockOnEdit = jest.fn();
   const mockOnRemove = jest.fn();
+  const mockOnReports = jest.fn();
 
   const mockRecord: MockModel = { id: '123', name: 'Test Record' };
 
@@ -150,10 +153,22 @@ describe('createDefaultPVActions', () => {
     expect(mockTFn).toHaveBeenCalledTimes(1);
   });
 
-  it('should return both edit and remove actions when both callbacks are provided', () => {
-    const actions = createDefaultPVActions(mockT, mockOnEdit, mockOnRemove);
+  it('should return only the reports action when only onReports is provided', () => {
+    const actions = createDefaultPVActions(mockT, undefined, undefined, mockOnReports);
 
-    expect(actions).toHaveLength(2);
+    expect(actions).toHaveLength(1);
+    expect(actions[0].label).toBe('common.reports');
+    expect(actions[0].icon).toBe(AssignmentOutlinedIcon);
+    expect(actions[0].onClick).toBe(mockOnReports);
+
+    expect(mockTFn).toHaveBeenCalledWith('common.reports', 'Reports');
+    expect(mockTFn).toHaveBeenCalledTimes(1);
+  });
+
+  it('should return edit, reports, and remove actions in correct order when all callbacks are provided', () => {
+    const actions = createDefaultPVActions(mockT, mockOnEdit, mockOnRemove, mockOnReports);
+
+    expect(actions).toHaveLength(3);
 
     expect(actions[0]).toMatchObject({
       label: 'common.edit',
@@ -162,31 +177,50 @@ describe('createDefaultPVActions', () => {
     });
 
     expect(actions[1]).toMatchObject({
+      label: 'common.reports',
+      icon: AssignmentOutlinedIcon,
+      onClick: mockOnReports,
+    });
+
+    expect(actions[2]).toMatchObject({
       label: 'common.remove',
       icon: DeleteOutlinedIcon,
       onClick: mockOnRemove,
     });
 
     expect(mockTFn).toHaveBeenCalledWith('common.edit', 'Edit');
+    expect(mockTFn).toHaveBeenCalledWith('common.reports', 'Reports');
     expect(mockTFn).toHaveBeenCalledWith('common.remove', 'Remove');
-    expect(mockTFn).toHaveBeenCalledTimes(2);
+    expect(mockTFn).toHaveBeenCalledTimes(3);
   });
 
   it('should call onEdit with the record when the edit action is invoked', () => {
-    const actions = createDefaultPVActions(mockT, mockOnEdit, mockOnRemove);
+    const actions = createDefaultPVActions(mockT, mockOnEdit, mockOnRemove, mockOnReports);
     actions[0].onClick(mockRecord);
 
     expect(mockOnEdit).toHaveBeenCalledTimes(1);
     expect(mockOnEdit).toHaveBeenCalledWith(mockRecord);
     expect(mockOnRemove).not.toHaveBeenCalled();
+    expect(mockOnReports).not.toHaveBeenCalled();
+  });
+
+  it('should call onReports with the record when the reports action is invoked', () => {
+    const actions = createDefaultPVActions(mockT, mockOnEdit, mockOnRemove, mockOnReports);
+    actions[1].onClick(mockRecord);
+
+    expect(mockOnReports).toHaveBeenCalledTimes(1);
+    expect(mockOnReports).toHaveBeenCalledWith(mockRecord);
+    expect(mockOnEdit).not.toHaveBeenCalled();
+    expect(mockOnRemove).not.toHaveBeenCalled();
   });
 
   it('should call onRemove with the record when the remove action is invoked', () => {
-    const actions = createDefaultPVActions(mockT, mockOnEdit, mockOnRemove);
-    actions[1].onClick(mockRecord);
+    const actions = createDefaultPVActions(mockT, mockOnEdit, mockOnRemove, mockOnReports);
+    actions[2].onClick(mockRecord);
 
     expect(mockOnRemove).toHaveBeenCalledTimes(1);
     expect(mockOnRemove).toHaveBeenCalledWith(mockRecord);
     expect(mockOnEdit).not.toHaveBeenCalled();
+    expect(mockOnReports).not.toHaveBeenCalled();
   });
 });

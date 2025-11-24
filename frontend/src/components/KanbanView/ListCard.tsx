@@ -5,6 +5,7 @@
  *   Luis Aviles
  *   Fernando Navarro Páez
  *   Diego Urseira
+ *   Pablo Bruixola
  */
 import {
   Box,
@@ -45,7 +46,8 @@ export default function ListCard<TModel extends ListCardItem>({
   const actions = useMemo(() => {
     const editAction = () => newActions?.onEdit?.(card);
     const removeAction = () => newActions?.onRemove?.(card);
-    return createDefaultPVActions(t, editAction, removeAction);
+    const reportsAction = () => newActions?.onReports?.(card);
+    return createDefaultPVActions(t, editAction, removeAction, reportsAction);
   }, [t, newActions, card]);
 
   return (

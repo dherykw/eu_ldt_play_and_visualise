@@ -5,6 +5,7 @@
  *   Luis Aviles
  *   Fernando Navarro Páez
  *   Diego Urseira
+ *   Pablo Bruixola
  */
 import { ReactElement, useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -261,6 +262,13 @@ const Maps = function MapsComponent(): ReactElement {
     [dispatch],
   );
 
+  const handleReportsMap = useCallback(
+    (record: DSModel): void => {
+      navigate(`/maps_visualisation/${record.id}/reports`);
+    },
+    [navigate],
+  );
+
   const handleSaveMaps = useCallback(
     (formData: MapsFormData): void => {
       latestFormDataRef.current = formData;
@@ -424,6 +432,7 @@ const Maps = function MapsComponent(): ReactElement {
       listActions: {
         onEdit: handleEditMaps,
         onRemove: handleRemoveMaps,
+        onReports: handleReportsMap,
       },
     },
     text: {

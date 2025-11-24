@@ -5,6 +5,7 @@
  *   Diego Urseira
  *   Fernando Navarro Páez
  *   Luis Aviles
+ *   Pablo Bruixola
  */
 /* eslint-disable @typescript-eslint/indent */
 /* eslint-disable function-paren-newline */
@@ -554,7 +555,16 @@ function MapsForm({
     />
   );
 
-  const handleSetMapMode = useCallback((mode: string) => setCurrentMapMode(mode), []);
+  const handleSetMapMode = useCallback(
+    (mode: string) => {
+      if (mode === MAP_MODES.REPORT && isEditContext && initialData?.id) {
+        navigate(APP_ROUTES.REPORTS.replace(':mapId', initialData.id));
+      } else {
+        setCurrentMapMode(mode);
+      }
+    },
+    [navigate, isEditContext, initialData?.id],
+  );
 
   const toolbarContent = (
     <MapsFormToolbar
@@ -571,6 +581,7 @@ function MapsForm({
       hasLayers={layerFields.length > 0}
       handleValidateFields={handleValidateBeforeSave}
       enable3D={is3DEnabled}
+      isEditContext={isEditContext}
     />
   );
 

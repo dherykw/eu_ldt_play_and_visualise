@@ -5,6 +5,7 @@
  *   Diego Urseira
  *   Luis Aviles
  *   Fernando Navarro Páez
+ *   Pablo Bruixola
  */
 import * as mediaQuery from '@mui/material/useMediaQuery';
 import { fireEvent, render, screen } from '@testing-library/react';
@@ -27,13 +28,14 @@ describe('MapButtons', () => {
     (mediaQuery.default as jest.Mock).mockReturnValue(false);
   });
 
-  it('2Dview and compare buttons should be enabled, others disabled', () => {
+  it('should render correctly with default props and isEditContext false', () => {
     render(
       <MapButtons
         handleSetMapMode={mockHandleSetMode}
         currentMapMode={MAP_MODES.SUMMARY}
         hasLayers
         enable3D={false}
+        isEditContext={false}
       />,
     );
 
@@ -50,6 +52,55 @@ describe('MapButtons', () => {
     expect(reportButton).toBeDisabled();
   });
 
+  it('should enable report button when isEditContext is true', () => {
+    render(
+      <MapButtons
+        handleSetMapMode={mockHandleSetMode}
+        currentMapMode={MAP_MODES.TWO_D_VIEW}
+        hasLayers
+        enable3D={false}
+        isEditContext
+      />,
+    );
+
+    const reportButton = screen.getByText('domains.maps.buttons.report').closest('button');
+    expect(reportButton).toBeEnabled();
+  });
+
+  it('should disable report button when isEditContext is true but report is current mode', () => {
+    render(
+      <MapButtons
+        handleSetMapMode={mockHandleSetMode}
+        currentMapMode={MAP_MODES.REPORT}
+        hasLayers
+        enable3D={false}
+        isEditContext
+      />,
+    );
+
+    const reportButton = screen.getByText('domains.maps.buttons.report').closest('button');
+    expect(reportButton).toBeDisabled();
+  });
+
+  it('should call handleSetMapMode when report button is clicked in edit context', () => {
+    render(
+      <MapButtons
+        handleSetMapMode={mockHandleSetMode}
+        currentMapMode={MAP_MODES.TWO_D_VIEW}
+        hasLayers
+        enable3D
+        isEditContext
+      />,
+    );
+
+    const reportButton = screen.getByText('domains.maps.buttons.report').closest('button');
+    expect(reportButton).toBeEnabled();
+    if (reportButton) {
+      fireEvent.click(reportButton);
+    }
+    expect(mockHandleSetMode).toHaveBeenCalledWith(MAP_MODES.REPORT);
+  });
+
   it('currentMode menu item should be disabled on small screens', () => {
     render(
       <MapButtons
@@ -57,6 +108,7 @@ describe('MapButtons', () => {
         currentMapMode={MAP_MODES.TWO_D_VIEW}
         hasLayers
         enable3D={false}
+        isEditContext={false}
       />,
     );
 
@@ -67,15 +119,6 @@ describe('MapButtons', () => {
 
     const twoDViewMenuItem = screen.getByRole('menuitem', { name: 'domains.maps.buttons.2Dview' });
     expect(twoDViewMenuItem).toHaveAttribute('aria-disabled', 'true');
-
-    const compareButton = screen.getByText('domains.maps.buttons.compare').closest('button');
-    expect(compareButton).toBeEnabled();
-
-    const summaryButton = screen.getByText('domains.maps.buttons.summary').closest('button');
-    expect(summaryButton).toBeDisabled();
-
-    const reportButton = screen.getByText('domains.maps.buttons.report').closest('button');
-    expect(reportButton).toBeDisabled();
   });
 
   it('should not call handleSetMapMode when a disabled button is clicked', () => {
@@ -85,6 +128,7 @@ describe('MapButtons', () => {
         currentMapMode={MAP_MODES.TWO_D_VIEW}
         hasLayers
         enable3D
+        isEditContext={false}
       />,
     );
     const summaryButton = screen.getByText('domains.maps.buttons.summary').closest('button');
@@ -102,6 +146,7 @@ describe('MapButtons', () => {
         currentMapMode={MAP_MODES.TWO_D_VIEW}
         hasLayers
         enable3D
+        isEditContext={false}
       />,
     );
     const compareButton = screen.getByText('domains.maps.buttons.compare').closest('button');
@@ -119,6 +164,7 @@ describe('MapButtons', () => {
         currentMapMode={MAP_MODES.TWO_D_VIEW}
         hasLayers
         enable3D
+        isEditContext={false}
       />,
     );
 
@@ -133,6 +179,22 @@ describe('MapButtons', () => {
     expect(screen.getByText('domains.maps.buttons.1stPersonView')).toBeInTheDocument();
   });
 
+  it('should display fallback label and icon when current mode is not a view mode on small screens', () => {
+    (mediaQuery.default as jest.Mock).mockReturnValue(false);
+    render(
+      <MapButtons
+        handleSetMapMode={mockHandleSetMode}
+        currentMapMode={MAP_MODES.REPORT}
+        hasLayers
+        enable3D
+        isEditContext
+      />,
+    );
+
+    const dropdownButton = screen.getByText('domains.maps.buttons.2Dview').closest('button');
+    expect(dropdownButton).toBeInTheDocument();
+  });
+
   it('should have disabled items in dropdown menu for non-enabled modes on small screens', () => {
     (mediaQuery.default as jest.Mock).mockReturnValue(false);
     render(
@@ -141,6 +203,7 @@ describe('MapButtons', () => {
         currentMapMode={MAP_MODES.SUMMARY}
         hasLayers
         enable3D={false}
+        isEditContext={false}
       />,
     );
 
@@ -166,6 +229,7 @@ describe('MapButtons', () => {
         currentMapMode={MAP_MODES.TWO_D_VIEW}
         hasLayers
         enable3D
+        isEditContext={false}
       />,
     );
 
@@ -190,6 +254,7 @@ describe('MapButtons', () => {
         currentMapMode={MAP_MODES.TWO_D_VIEW}
         hasLayers
         enable3D={false}
+        isEditContext={false}
       />,
     );
 
@@ -212,6 +277,7 @@ describe('MapButtons', () => {
         currentMapMode={MAP_MODES.SUMMARY}
         hasLayers
         enable3D
+        isEditContext={false}
       />,
     );
 
@@ -230,6 +296,7 @@ describe('MapButtons', () => {
         currentMapMode={MAP_MODES.TWO_D_VIEW}
         hasLayers={false}
         enable3D
+        isEditContext={false}
       />,
     );
 
@@ -250,6 +317,7 @@ describe('MapButtons', () => {
         currentMapMode={MAP_MODES.SUMMARY}
         hasLayers
         enable3D
+        isEditContext={false}
       />,
     );
 

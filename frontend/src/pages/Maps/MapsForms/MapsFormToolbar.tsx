@@ -5,6 +5,7 @@
  *   Diego Urseira
  *   Luis Aviles
  *   Fernando Navarro Páez
+ *   Pablo Bruixola
  */
 import { Box } from '@mui/material';
 import React from 'react';
@@ -29,6 +30,7 @@ interface MapsFormToolbarProps {
   readonly onSave: () => void;
   readonly handleValidateFields: () => Promise<boolean>;
   readonly enable3D: boolean;
+  readonly isEditContext: boolean;
 }
 
 function MapsFormToolbar({
@@ -45,6 +47,7 @@ function MapsFormToolbar({
   hasLayers,
   handleValidateFields,
   enable3D,
+  isEditContext,
 }: MapsFormToolbarProps): React.ReactElement {
   const { t } = useTranslation();
   const TRANSLATION_PREFIX = 'domains.maps';
@@ -72,6 +75,7 @@ function MapsFormToolbar({
           currentMapMode={currentMapMode}
           hasLayers={hasLayers}
           enable3D={enable3D}
+          isEditContext={isEditContext}
         />
         <Box
           sx={{

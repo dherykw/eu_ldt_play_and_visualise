@@ -78,11 +78,14 @@ function ReportsFormFrequency({
     if (!startDate) return true;
 
     const isToday = dayjs(startDate).isSame(dayjs(), 'day');
+
     if (isToday) {
-      const selectedTime = dayjs(timeVal);
+      const timeObj = dayjs(timeVal);
       const now = dayjs();
 
-      if (selectedTime.isBefore(now, 'minute')) {
+      const selectedTimeOnToday = dayjs().hour(timeObj.hour()).minute(timeObj.minute()).second(0);
+
+      if (selectedTimeOnToday.isBefore(now, 'minute')) {
         return t(`${TRANSLATION_PREFIX}.errors.timeInPast`);
       }
     }
@@ -104,7 +107,12 @@ function ReportsFormFrequency({
               <RadioGroup
                 name={field.name}
                 value={field.value}
-                onChange={field.onChange}
+                onChange={(e) => {
+                  field.onChange(e);
+                  if (isSubmitted) {
+                    setTimeout(() => trigger(), 0);
+                  }
+                }}
                 onBlur={field.onBlur}
                 row
               >

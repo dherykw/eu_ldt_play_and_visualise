@@ -4,7 +4,7 @@
  * Authors:
  *   Fernando Navarro Páez
  */
-import { beforeEach, describe, expect, it, vi, Mock } from 'vitest';
+import { beforeEach, afterEach, describe, expect, it, vi, Mock } from 'vitest';
 import {
   sseFormat,
   streamDataLayerData,
@@ -97,6 +97,11 @@ const mockApiData = {
 beforeEach(() => {
   vi.clearAllMocks();
   vi.useFakeTimers();
+  vi.stubGlobal('process', { ...process, env: { ...process.env } });
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
 });
 
 describe('sseFormat', () => {
@@ -617,6 +622,63 @@ describe('cleanup', () => {
 
     expect(clearTimeoutSpy).toHaveBeenCalledTimes(1);
     expect(clearTimeoutSpy).toHaveBeenCalledWith(expect.any(Object));
+  });
+});
+
+describe('handleLongLivedSSE', () => {
+  it('should use default ping interval if SSE_PING_INTERVAL is not set', async () => {
+    const fakeEnv = { ...process.env };
+    delete fakeEnv.SSE_PING_INTERVAL;
+    vi.stubGlobal('process', { ...process, env: fakeEnv });
+    mockGetDataFromDB.mockResolvedValue({
+      dataLayer: mockDataLayerRealTime,
+      error: null,
+    });
+    mockGetAPIAuthInfo.mockResolvedValue({
+      headers: { Authorization: TEST_BEARER_TOKEN },
+      errors: [],
+    });
+    mockGetDataFromAPI.mockResolvedValue({
+      body: new TextEncoder().encode(JSON.stringify({})).buffer,
+      headers: {},
+      errors: [],
+    });
+    const setIntervalSpy = vi.spyOn(globalThis, 'setInterval');
+    await streamDataLayerData(
+      mockDataLayerRealTime.id,
+      mockStreamer,
+      mockServices
+    );
+    expect(setIntervalSpy).toHaveBeenCalledWith(expect.any(Function), 15000);
+    setIntervalSpy.mockRestore();
+    vi.unstubAllGlobals();
+  });
+
+  it('should use SSE_PING_INTERVAL if set', async () => {
+    const fakeEnv = { ...process.env, SSE_PING_INTERVAL: '20000' };
+    vi.stubGlobal('process', { ...process, env: fakeEnv });
+    mockGetDataFromDB.mockResolvedValue({
+      dataLayer: mockDataLayerRealTime,
+      error: null,
+    });
+    mockGetAPIAuthInfo.mockResolvedValue({
+      headers: { Authorization: TEST_BEARER_TOKEN },
+      errors: [],
+    });
+    mockGetDataFromAPI.mockResolvedValue({
+      body: new TextEncoder().encode(JSON.stringify({})).buffer,
+      headers: {},
+      errors: [],
+    });
+    const setIntervalSpy = vi.spyOn(globalThis, 'setInterval');
+    await streamDataLayerData(
+      mockDataLayerRealTime.id,
+      mockStreamer,
+      mockServices
+    );
+    expect(setIntervalSpy).toHaveBeenCalledWith(expect.any(Function), 20000);
+    setIntervalSpy.mockRestore();
+    vi.unstubAllGlobals();
   });
 });
 

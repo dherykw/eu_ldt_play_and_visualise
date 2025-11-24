@@ -308,12 +308,16 @@ export const exportPlotAsDataFile = async (
       });
     }
 
-    const normalizedFormat = sanitizeResponse(format!.toLowerCase());
+    const normalizedFormat = format!.toLowerCase();
 
     if (!validateFileFormat(normalizedFormat)) {
+      const safeFormat = format!
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;');
+
       return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
         error: 'Invalid format',
-        details: `Format must be one of: ${Object.values(ExportFormat).join(', ')}. Got: ${format}`,
+        details: `Format must be one of: ${Object.values(ExportFormat).join(', ')}. Got: ${safeFormat}`,
       });
     }
 

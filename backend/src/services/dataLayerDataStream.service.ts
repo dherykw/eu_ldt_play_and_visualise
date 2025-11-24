@@ -211,11 +211,21 @@ async function handleLongLivedSSE(
     getDataFromAPI,
     getUCSToken,
   };
+
   const dataLayerType = dataLayer.type;
+
+  let pingIntervalMs = Number(process.env.SSE_PING_INTERVAL);
+  if (
+    Number.isNaN(pingIntervalMs) ||
+    pingIntervalMs <= 1000 ||
+    !pingIntervalMs
+  ) {
+    pingIntervalMs = 15000;
+  }
 
   const pingIntervalId = setInterval(() => {
     streamer.write(sseFormat({ event: 'ping' }));
-  }, 30000);
+  }, pingIntervalMs);
 
   streamer.registerCleanup(() => {
     clearInterval(pingIntervalId);

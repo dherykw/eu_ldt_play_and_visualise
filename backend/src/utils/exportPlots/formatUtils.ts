@@ -1,5 +1,9 @@
-import { ExportFormat } from '../../types/plots.type';
-import { convertToCSV, convertToJSON, convertToXML } from '../exportFormatters';
+import { ExportFormat } from '../../types/plots.type.js';
+import {
+  convertToCSV,
+  convertToJSON,
+  convertToXML,
+} from '../exportFormatters.js';
 
 export function getFormatInfo(format: ExportFormat) {
   switch (format) {

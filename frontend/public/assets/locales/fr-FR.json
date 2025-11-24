@@ -5,13 +5,15 @@
     "assets": "Actifs",
     "log_revision": "Révision du journal",
     "municipalities": "Municipalités",
-    "maps": "Cartes"
+    "maps": "Cartes",
+    "reports": "Rapports"
   },
   "maps": {
     "datalayers": "Couches de données",
     "maps_visualisation": "Visualisation de cartes",
     "plots": "Graphiques",
-    "municipalities": "Municipalités"
+    "municipalities": "Municipalités",
+    "reports": "Rapports"
   },
   "domains": {
     "dataSources": {
@@ -308,6 +310,71 @@
         "errorImage": "Nous avons rencontré un problème lors de l'exportation du fichier"
       }
     },
+    "reports": {
+      "home": "Rapports de la Carte",
+      "create": "Créer un Rapport",
+      "create_success": "Un nouveau rapport a été ajouté",
+      "edit": "Modifier le Rapport",
+      "edit_success": "Rapport mis à jour avec succès",
+      "delete_success": "Rapport supprimé avec succès",
+      "no_data": "Aucun rapport trouvé pour cette carte.",
+      "click_new": "Cliquez sur 'Créer un Rapport' pour commencer.",
+      "load_error": "Erreur lors du chargement des rapports",
+      "mutate_error": "Erreur lors de l'enregistrement du rapport",
+      "delete_error": "Erreur lors de la suppression du rapport",
+      "delete_title": "Supprimer le Rapport",
+      "delete_body": "Êtes-vous sûr de vouloir supprimer ce rapport ?",
+      "errors": {
+        "nameExists": "Un rapport avec ce nom existe déjà",
+        "endDateBeforeStart": "La date de fin doit être postérieure à la date de début"
+      },
+      "sections": {
+        "information": "Informations",
+        "layers": "Couches",
+        "plots": "Parcelles",
+        "frequency": "Fréquence"
+      },
+      "fields": {
+        "name": "Nom",
+        "description": "Description",
+        "scope": "Portée",
+        "layers": "Couches",
+        "plots": "Parcelles",
+        "frequency": "Fréquence",
+        "instances": "Instances",
+        "startDate": "Date de Début",
+        "endDate": "Date de Fin",
+        "time": "Heure",
+        "daysOfWeek": "Jours de la semaine",
+        "dayOfMonth": "Jour du mois"
+      },
+      "scope": {
+        "private": "Privé",
+        "restricted": "Restreint",
+        "public": "Public"
+      },
+      "frequency": {
+        "oneTime": "Une fois",
+        "weekly": "Hebdomadaire",
+        "monthly": "Mensuel",
+        "custom": "Personnalisé",
+        "moveToLastDay": "Déplacer au dernier jour du mois",
+        "skipShortMonths": "Répéter uniquement dans les mois avec ce jour"
+      },
+      "labels": {
+        "shortMonthHandling": "Dans les mois avec moins de jours :"
+      },
+      "placeholders": {
+        "layers": "Sélectionner les couches",
+        "plots": "Sélectionner les parcelles"
+      },
+      "helpers": {
+        "selectDays": "Sélectionnez les jours pour la répétition"
+      },
+      "messages": {
+        "dateTimePickersComingSoon": "Les sélecteurs de date et heure seront implémentés dans la prochaine phase"
+      }
+    },
     "cookies": {
       "essential" : {
         "name": "Cookies Essentiels",
@@ -483,7 +550,18 @@
     "of": "de",
     "noRows": "Aucune ligne",
     "only_integers": "Seuls les entiers sont autorisés",
-    "confirm": "Confirmer"
+    "confirm": "Confirmer",
+    "reports": "Rapports",
+    "unknown_map": "Carte Inconnue",
+    "days": {
+      "MO": "Lundi",
+      "TU": "Mardi",
+      "WE": "Mercredi",
+      "TH": "Jeudi",
+      "FR": "Vendredi",
+      "SA": "Samedi",
+      "SU": "Dimanche"
+    }
   },
   "errorBoundary": {
     "title": "Oups ! Quelque chose s'est mal passé.",

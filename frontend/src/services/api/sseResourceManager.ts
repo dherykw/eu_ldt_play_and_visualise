@@ -29,9 +29,10 @@ export class SseResourceManager {
   }
 
   public startFetching(resourceIds: string[], callbacks: SseCallbacks): void {
-    this.abort();
     resourceIds.forEach((id) => {
-      this.createConnectionForResource(id, callbacks);
+      if (!this.activeConnections.has(id)) {
+        this.createConnectionForResource(id, callbacks);
+      }
     });
   }
 

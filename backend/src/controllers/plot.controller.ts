@@ -308,7 +308,7 @@ export const exportPlotAsDataFile = async (
       });
     }
 
-    const normalizedFormat = format!.toLowerCase();
+    const normalizedFormat = sanitizeResponse(format!.toLowerCase());
 
     if (!validateFileFormat(normalizedFormat)) {
       return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({

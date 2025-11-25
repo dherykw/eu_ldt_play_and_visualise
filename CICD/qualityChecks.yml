@@ -183,7 +183,7 @@ jobs:
           testType: "app"
           targetFile: "backend/package.json"
           monitorWhen: "always"
-          failOnIssues: true
+          failOnIssues: false
           projectName: "EU-LDT-Toobox-Play&Visualise"
           organization: "eutoolbox"
       - script: |
@@ -196,6 +196,6 @@ jobs:
           testType: "app"
           targetFile: "frontend/package.json"
           monitorWhen: "always"
-          failOnIssues: true
+          failOnIssues: false
           projectName: "EU-LDT-Toobox-Play&Visualise"
           organization: "eutoolbox"

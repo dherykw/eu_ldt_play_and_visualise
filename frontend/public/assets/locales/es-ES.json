@@ -348,7 +348,12 @@
         "image": "Como una Imagen",
         "data": "Como un Archivo de Datos",
         "exporting": "Exportando...",
-        "error": "Hemos tenido un problema al intentar exportar el archivo"
+        "error": "Hemos tenido un problema al intentar exportar el archivo",
+        "heightMin": "La altura mínima es 100px",
+        "heightMax": "La altura máxima es 3000px",
+        "widthMin": "El ancho mínimo es 100px",
+        "widthMax": "El ancho máximo es 3000px",
+        "ratio": "Proporción (px)"
       },
       "errors": {
         "nameExists": "El nombre del gráfico ya existe",

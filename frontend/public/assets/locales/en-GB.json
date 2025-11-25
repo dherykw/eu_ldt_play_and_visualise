@@ -348,7 +348,12 @@
         "image": "As an Image",
         "data": "As Data File",
         "exporting": "Exporting...",
-        "error": "We encountered an issue attempting to export the file"
+        "error": "We encountered an issue attempting to export the file",
+        "heightMin": "Minimum height is 100px",
+        "heightMax": "Maximum height is 3000px",
+        "widthMin": "Minimum width is 100px",
+        "widthMax": "Maximum width is 3000px",
+        "ratio": "Ratio (px)"
       },
       "errors": {
         "nameExists": "Plot name already exists",

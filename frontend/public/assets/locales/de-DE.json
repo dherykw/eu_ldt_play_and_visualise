@@ -348,7 +348,12 @@
         "image": "Als Bild",
         "data": "Als Datendatei",
         "exporting": "Exportiere...",
-        "error": "Beim Versuch, die Datei zu exportieren, ist ein Problem aufgetreten"
+        "error": "Beim Versuch, die Datei zu exportieren, ist ein Problem aufgetreten",
+        "heightMin": "Minimale Höhe ist 100px",
+        "heightMax": "Maximale Höhe ist 3000px",
+        "widthMin": "Minimale Breite ist 100px",
+        "widthMax": "Maximale Breite ist 3000px",
+        "ratio": "Verhältnis  (px)"
       },
       "errors": {
         "nameExists": "Der Diagrammname existiert bereits",

@@ -1,9 +1,9 @@
 import {
-    FormatOption,
-    formatOptions,
-    PLOT_EXPORT_DATA_FORMAT,
-    PLOT_EXPORT_IMAGE_FORMAT,
-    PlotExportFormatType,
+  FormatOption,
+  formatOptions,
+  PLOT_EXPORT_DATA_FORMAT,
+  PLOT_EXPORT_IMAGE_FORMAT,
+  PlotExportFormatType,
 } from '../../../src/utils/exportPlots';
 
 describe('exportPlots utils', () => {

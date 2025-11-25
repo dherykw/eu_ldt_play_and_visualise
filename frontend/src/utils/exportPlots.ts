@@ -9,8 +9,8 @@ export interface FormatOption {
 
 export const formatOptions = <T extends Record<string, string | number>>(
   formatType: T,
-): FormatOption[] =>
-  Object.entries(formatType).map(([key, value]) => ({
+  // eslint-disable-next-line prettier/prettier
+): FormatOption[] => Object.entries(formatType).map(([key, value]) => ({
     label: key.toUpperCase(),
     value,
     sx: { ...theme.typography.bodyMedium },

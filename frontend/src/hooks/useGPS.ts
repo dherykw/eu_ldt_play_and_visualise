@@ -4,6 +4,7 @@
  * Authors:
  *   Fernando Navarro Páez
  */
+
 import { useState, useEffect, useCallback } from 'react';
 
 interface DeviceOrientationEventStatic {
@@ -17,105 +18,140 @@ export interface OrientationData {
   absolute: boolean;
 }
 
+const GEOLOCATION_OPTIONS: PositionOptions = {
+  enableHighAccuracy: true,
+  maximumAge: 0,
+  timeout: 5000,
+};
+
 export const useGPS = (enabled: boolean) => {
   const [currentGPS, setCurrentGPS] = useState<GeolocationCoordinates | null>(null);
   const [orientation, setOrientation] = useState<OrientationData | null>(null);
   const [errorGPS, setErrorGPS] = useState<number | null>(null);
   const [errorOrientation, setErrorOrientation] = useState<Error | null>(null);
 
-  const requestOrientationPermission = useCallback(async () => {
+  const reqPermission = useCallback(async () => {
     const doe = DeviceOrientationEvent as unknown as DeviceOrientationEventStatic;
-    if (typeof doe.requestPermission === 'function') {
+    const hasRequestPermission = typeof doe.requestPermission === 'function';
+
+    if (hasRequestPermission) {
       try {
-        const response = await doe.requestPermission();
-        if (response === 'granted') {
+        const response = await doe.requestPermission!();
+        const isGranted = response === 'granted';
+
+        if (isGranted) {
           setErrorOrientation(null);
           return true;
         }
+
         setErrorOrientation(new Error('Permission denied'));
         return false;
       } catch (error) {
-        setErrorOrientation(error instanceof Error ? error : new Error('Unknown error'));
+        const permissionError = error instanceof Error ? error : new Error('Unknown error');
+        setErrorOrientation(permissionError);
         return false;
       }
     }
+
     return true;
   }, []);
 
-  useEffect(() => {
-    let watchId: number | undefined;
+  const handleOrientationUpdate = useCallback((event: DeviceOrientationEvent) => {
+    const { alpha, beta, gamma, absolute } = event;
+    const hasData = alpha !== null || beta !== null || gamma !== null;
 
-    const handleOrientation = (event: DeviceOrientationEvent) => {
+    if (hasData) {
       setOrientation({
-        alpha: event.alpha,
-        beta: event.beta,
-        gamma: event.gamma,
-        absolute: event.absolute,
+        alpha,
+        beta,
+        gamma,
+        absolute,
       });
       setErrorOrientation(null);
-    };
+    }
+  }, []);
 
+  const handleGPSUpdate = useCallback((position: GeolocationPosition) => {
+    const { coords } = position;
+    const newGPSData = {
+      latitude: coords.latitude,
+      longitude: coords.longitude,
+      accuracy: coords.accuracy,
+      altitude: coords.altitude,
+      altitudeAccuracy: coords.altitudeAccuracy,
+      heading: coords.heading,
+      speed: coords.speed,
+    } as GeolocationCoordinates;
+
+    setCurrentGPS(newGPSData);
+    setErrorGPS(null);
+  }, []);
+
+  const handleGPSError = useCallback((err: GeolocationPositionError) => {
+    setErrorGPS(err.code);
+    setCurrentGPS(null);
+  }, []);
+
+  // eslint-disable-next-line consistent-return
+  useEffect(() => {
     if (enabled) {
-      if (globalThis.navigator?.geolocation) {
+      let watchId: number | undefined;
+      const hasGeolocation = !!globalThis.navigator?.geolocation;
+      const hasDeviceOrientation = !!globalThis.DeviceOrientationEvent;
+      const hasAbsoluteOrientation = 'ondeviceorientationabsolute' in globalThis;
+
+      if (hasGeolocation) {
         watchId = globalThis.navigator.geolocation.watchPosition(
-          (position) => {
-            setCurrentGPS({
-              latitude: position.coords.latitude,
-              longitude: position.coords.longitude,
-              accuracy: position.coords.accuracy,
-              altitude: position.coords.altitude,
-              altitudeAccuracy: position.coords.altitudeAccuracy,
-              heading: position.coords.heading,
-              speed: position.coords.speed,
-            } as GeolocationCoordinates);
-            setErrorGPS(null);
-          },
-          (err) => {
-            setErrorGPS(err.code);
-            setCurrentGPS(null);
-          },
-          {
-            enableHighAccuracy: true,
-            maximumAge: 0,
-            timeout: 5000,
-          },
+          handleGPSUpdate,
+          handleGPSError,
+          GEOLOCATION_OPTIONS,
         );
       } else {
         setErrorGPS(2);
       }
 
-      if (!globalThis.DeviceOrientationEvent) {
-        setErrorOrientation(new Error('DeviceOrientationEvent not supported'));
-      } else if ('ondeviceorientationabsolute' in globalThis) {
-        globalThis.addEventListener(
-          'deviceorientationabsolute',
-          handleOrientation as EventListener,
-        );
+      if (hasDeviceOrientation) {
+        globalThis.addEventListener('deviceorientation', handleOrientationUpdate);
+
+        if (hasAbsoluteOrientation) {
+          globalThis.addEventListener(
+            'deviceorientationabsolute',
+            handleOrientationUpdate as EventListener,
+          );
+        }
       } else {
-        globalThis.addEventListener('deviceorientation', handleOrientation);
+        setErrorOrientation(new Error('DeviceOrientationEvent not supported'));
       }
-    } else {
-      setCurrentGPS(null);
-      setOrientation(null);
-      setErrorGPS(null);
-      setErrorOrientation(null);
+
+      return () => {
+        if (watchId !== undefined && hasGeolocation) {
+          globalThis.navigator.geolocation.clearWatch(watchId);
+        }
+
+        globalThis.removeEventListener('deviceorientation', handleOrientationUpdate);
+
+        if (hasAbsoluteOrientation) {
+          globalThis.removeEventListener(
+            'deviceorientationabsolute',
+            handleOrientationUpdate as EventListener,
+          );
+        }
+      };
     }
 
-    return () => {
-      if (watchId !== undefined && globalThis.navigator?.geolocation) {
-        globalThis.navigator.geolocation.clearWatch(watchId);
-      }
-      globalThis.removeEventListener('deviceorientation', handleOrientation);
-      if ('ondeviceorientationabsolute' in globalThis) {
-        globalThis.removeEventListener(
-          'deviceorientationabsolute',
-          handleOrientation as EventListener,
-        );
-      }
-    };
-  }, [enabled]);
+    setCurrentGPS(null);
+    setOrientation(null);
+    setErrorGPS(null);
+    setErrorOrientation(null);
+  }, [enabled, handleGPSUpdate, handleGPSError, handleOrientationUpdate]);
 
-  return { currentGPS, orientation, errorGPS, errorOrientation, requestOrientationPermission };
+  return {
+    currentGPS,
+    orientation,
+    errorGPS,
+    errorOrientation,
+    reqPermission,
+  };
 };
 
 export default useGPS;

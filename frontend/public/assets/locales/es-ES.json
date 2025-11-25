@@ -266,7 +266,8 @@
         "3Dview": "Vista 3D",
         "2Dview": "Vista 2D",
         "1stPersonView": "Vista en Primera Persona",
-        "report": "Informe"
+        "report": "Informe",
+        "tracking": "GPS"
       },
       "layers": {
         "types": {

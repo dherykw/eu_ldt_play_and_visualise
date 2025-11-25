@@ -5,7 +5,7 @@
  *   Fernando Navarro Páez
  */
 import { renderHook, act } from '@testing-library/react';
-import { useGPS } from '../../src/hooks/useGPS';
+import { useGPS } from '../../../src/hooks/useGPS';
 
 describe('useGPS', () => {
   type OrientationHandler = (
@@ -254,7 +254,7 @@ describe('useGPS', () => {
       .ondeviceorientationabsolute;
   });
 
-  describe('requestOrientationPermission', () => {
+  describe('reqPermission', () => {
     const original = globalThis.DeviceOrientationEvent;
     afterEach(() => {
       globalThis.DeviceOrientationEvent = original;
@@ -270,7 +270,7 @@ describe('useGPS', () => {
       globalThis.DeviceOrientationEvent = devEvt;
       const { result } = renderHook(() => useGPS(true));
       await act(async () => {
-        const granted = await result.current.requestOrientationPermission();
+        const granted = await result.current.reqPermission();
         expect(granted).toBe(true);
         expect(result.current.errorOrientation === null).toBe(true);
       });
@@ -286,7 +286,7 @@ describe('useGPS', () => {
       globalThis.DeviceOrientationEvent = devEvt;
       const { result } = renderHook(() => useGPS(true));
       await act(async () => {
-        const granted = await result.current.requestOrientationPermission();
+        const granted = await result.current.reqPermission();
         expect(granted).toBe(false);
         const deniedMsg = result.current.errorOrientation?.message;
         const deniedMatch = deniedMsg && /denied/i.exec(deniedMsg);
@@ -304,7 +304,7 @@ describe('useGPS', () => {
       globalThis.DeviceOrientationEvent = devEvt;
       const { result } = renderHook(() => useGPS(true));
       await act(async () => {
-        const granted = await result.current.requestOrientationPermission();
+        const granted = await result.current.reqPermission();
         expect(granted).toBe(false);
         const failMsg = result.current.errorOrientation?.message;
         const failMatch = failMsg && /fail/.exec(failMsg);

@@ -571,6 +571,7 @@ function MapsForm({
       hasLayers={layerFields.length > 0}
       handleValidateFields={handleValidateBeforeSave}
       enable3D={is3DEnabled}
+      onTrackingChange={() => {}}
     />
   );
 

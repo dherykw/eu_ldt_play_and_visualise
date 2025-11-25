@@ -14,6 +14,7 @@ import FormButtons from '../../../components/Forms/FormButtons';
 import MapButtons from '../../../components/Maps/MapButtons';
 import PVButton from '../../../components/PVButton/PVButton';
 import { MAP_MODES } from '../../../config/config.const';
+import { MapTrackingState } from '../../../components/Maps/MapTracking';
 
 interface MapsFormToolbarProps {
   readonly isSidebarOpen: boolean;
@@ -29,6 +30,7 @@ interface MapsFormToolbarProps {
   readonly onSave: () => void;
   readonly handleValidateFields: () => Promise<boolean>;
   readonly enable3D: boolean;
+  readonly onTrackingChange: (state: MapTrackingState) => void;
 }
 
 function MapsFormToolbar({
@@ -45,6 +47,7 @@ function MapsFormToolbar({
   hasLayers,
   handleValidateFields,
   enable3D,
+  onTrackingChange,
 }: MapsFormToolbarProps): React.ReactElement {
   const { t } = useTranslation();
   const TRANSLATION_PREFIX = 'domains.maps';
@@ -72,6 +75,7 @@ function MapsFormToolbar({
           currentMapMode={currentMapMode}
           hasLayers={hasLayers}
           enable3D={enable3D}
+          onTrackingChange={onTrackingChange}
         />
         <Box
           sx={{

@@ -26,12 +26,14 @@ import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { MAP_MODES } from '../../config/config.const';
 import PVButton from '../PVButton/PVButton';
+import MapTracking, { MapTrackingState } from './MapTracking';
 
 interface MapButtonsProps {
   readonly handleSetMapMode: (mode: string) => void;
   readonly currentMapMode: string;
   readonly hasLayers: boolean;
   readonly enable3D: boolean;
+  readonly onTrackingChange: (state: MapTrackingState) => void;
 }
 
 interface MapButtonConfig {
@@ -40,7 +42,13 @@ interface MapButtonConfig {
   translationKey: string;
 }
 
-function MapButtons({ handleSetMapMode, currentMapMode, hasLayers, enable3D }: MapButtonsProps) {
+function MapButtons({
+  handleSetMapMode,
+  currentMapMode,
+  hasLayers,
+  enable3D,
+  onTrackingChange,
+}: MapButtonsProps) {
   const { t } = useTranslation();
   const TRANSLATION_PREFIX = 'domains.maps.buttons';
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
@@ -120,6 +128,8 @@ function MapButtons({ handleSetMapMode, currentMapMode, hasLayers, enable3D }: M
       data-testid="map-actions-buttons"
     >
       {mainButtonsConfig.map((button) => renderModeButton(button, true))}
+
+      <MapTracking onTrackingChange={onTrackingChange} />
 
       <Box
         sx={{

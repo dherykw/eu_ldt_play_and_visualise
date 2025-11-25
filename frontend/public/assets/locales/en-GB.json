@@ -307,6 +307,13 @@
         "inputText": "Input text",
         "exporting": "Exporting...",
         "errorImage": "We encountered an issue attempting to export the file"
+      },
+      "tracking": {
+       "error_generic": "An error occurred while trying to get your location", 
+       "success": "Location tracking enabled",
+       "permission_denied": "Permission to access location was denied",
+       "unsupported": "Location information is unavailable",
+       "signal_lost": "The connection to retrieve location information was lost"
       }
     },
     "cookies": {

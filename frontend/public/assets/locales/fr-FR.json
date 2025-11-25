@@ -307,10 +307,17 @@
         "inputText": "Texte saisi",
         "exporting": "Exportation...",
         "errorImage": "Nous avons rencontré un problème lors de l'exportation du fichier"
+      },
+      "tracking": {
+        "error_generic": "Une erreur s'est produite lors de la tentative d'obtention de votre position",
+        "success": "Suivi de la position activé",
+        "permission_denied": "L'autorisation d'accéder à la position a été refusée",
+        "unsupported": "Les informations de localisation ne sont pas disponibles",
+        "signal_lost": "La connexion pour obtenir les informations de localisation a été perdue"
       }
     },
     "cookies": {
-      "essential" : {
+      "essential": {
         "name": "Cookies Essentiels",
         "description": "Ces cookies sont nécessaires au fonctionnement de l'application web et ne peuvent pas être désactivés. Ils permettent la sécurité, l'accessibilité et les fonctionnalités essentielles."
       },
@@ -374,7 +381,7 @@
         "xAxisTitle": "Titre de l'Axe X",
         "yAxisTitle": "Titre de l'Axe Y"
       },
-      "selectValues":{
+      "selectValues": {
         "absoluteFrequency": "Fréquence Absolue",
         "relativeFrequency": "Fréquence Relative"
       },
@@ -394,7 +401,7 @@
         "LAYER": "Couche",
         "SCENARIO": "Scénario"
       },
-      "plotTypes":{
+      "plotTypes": {
         "BAR_DIAGRAM": "Diagramme à Barres",
         "PIE_CHART": "Diagramme Circulaire",
         "HISTOGRAM": "Histogramme",
@@ -442,7 +449,7 @@
     "saveBody1": "Voulez-vous enregistrer ?",
     "saveBody2": "Vos modifications seront appliquées immédiatement."
   },
-  "cancel":{
+  "cancel": {
     "cancelTitle": "Annuler",
     "cancelBody1": "Êtes-vous sûr de vouloir annuler?",
     "cancelBody2": "Cette action ne peut pas être annulée."
@@ -511,6 +518,6 @@
     "button": {
       "continue": "Continuer"
     },
-    "errorCode" : "Code d'erreur: "
+    "errorCode": "Code d'erreur: "
   }
 }

@@ -129,6 +129,16 @@ function MapButtons({
     >
       {mainButtonsConfig.map((button) => renderModeButton(button, true))}
 
+      <Box
+        sx={{
+          width: '3px',
+          height: '24px',
+          backgroundColor: '#C4C9CF',
+          marginRight: '8px',
+          marginLeft: '8px',
+        }}
+      />
+
       <MapTracking onTrackingChange={onTrackingChange} />
 
       <Box

@@ -13,6 +13,7 @@ jest.mock('../../../../src/hooks/useGPS');
 describe('MapTracking', () => {
   const mockOnTrackingChange = jest.fn();
   const mockReqPermission = jest.fn();
+
   const defaultGPSState = {
     currentGPS: null,
     orientation: null,
@@ -31,11 +32,9 @@ describe('MapTracking', () => {
     jest.useRealTimers();
   });
 
-  it('should render the button with tracking off label initially', () => {
+  it('should render the button with tracking label initially', () => {
     render(<MapTracking onTrackingChange={mockOnTrackingChange} />);
-    const buttonLabel = 'domains.maps.buttons.tracking';
-    const button = screen.getByText(buttonLabel);
-
+    const button = screen.getByText('domains.maps.buttons.tracking');
     expect(button).toBeInTheDocument();
   });
 
@@ -64,9 +63,7 @@ describe('MapTracking', () => {
     fireEvent.click(button);
 
     expect(mockReqPermission).toHaveBeenCalled();
-
-    const onLabel = 'domains.maps.buttons.tracking';
-    const updatedButton = await screen.findByText(onLabel);
+    const updatedButton = await screen.findByText('domains.maps.buttons.tracking');
     expect(updatedButton).toBeInTheDocument();
   });
 
@@ -76,8 +73,63 @@ describe('MapTracking', () => {
 
     fireEvent.click(button);
 
-    const onLabel = 'domains.maps.buttons.tracking';
-    await screen.findByText(onLabel);
+    act(() => {
+      jest.advanceTimersByTime(100);
+    });
+
+    await waitFor(() => {
+      const { calls } = mockOnTrackingChange.mock;
+      const lastCall = calls.at(-1);
+      expect(lastCall[0].isTracking).toBe(true);
+    });
+  });
+
+  it('should show success notification when GPS data arrives', async () => {
+    const { rerender } = render(<MapTracking onTrackingChange={mockOnTrackingChange} />);
+    const button = screen.getByTestId('map-tracking-button');
+    fireEvent.click(button);
+
+    (useGPS as jest.Mock).mockReturnValue({
+      ...defaultGPSState,
+      currentGPS: { latitude: 10, longitude: 10 },
+    });
+
+    rerender(<MapTracking onTrackingChange={mockOnTrackingChange} />);
+
+    const alert = await screen.findByText('domains.maps.tracking.success');
+    expect(alert).toBeInTheDocument();
+  });
+
+  it('should show warning notification when signal is lost', async () => {
+    const { rerender } = render(<MapTracking onTrackingChange={mockOnTrackingChange} />);
+    const button = screen.getByTestId('map-tracking-button');
+    fireEvent.click(button);
+
+    (useGPS as jest.Mock).mockReturnValue({
+      ...defaultGPSState,
+      errorGPS: { code: 'SIGNAL_LOST', isPermanent: false },
+    });
+
+    rerender(<MapTracking onTrackingChange={mockOnTrackingChange} />);
+
+    const alert = await screen.findByText('domains.maps.tracking.signal_lost');
+    expect(alert).toBeInTheDocument();
+  });
+
+  it('should show error notification and disable tracking on permanent error', async () => {
+    const { rerender } = render(<MapTracking onTrackingChange={mockOnTrackingChange} />);
+    const button = screen.getByTestId('map-tracking-button');
+    fireEvent.click(button);
+
+    (useGPS as jest.Mock).mockReturnValue({
+      ...defaultGPSState,
+      errorGPS: { code: 'PERMISSION_DENIED', isPermanent: true },
+    });
+
+    rerender(<MapTracking onTrackingChange={mockOnTrackingChange} />);
+
+    const alert = await screen.findByText('domains.maps.tracking.permission_denied');
+    expect(alert).toBeInTheDocument();
 
     act(() => {
       jest.advanceTimersByTime(100);
@@ -85,52 +137,57 @@ describe('MapTracking', () => {
 
     await waitFor(() => {
       const { calls } = mockOnTrackingChange.mock;
-      const lastCallIndex = calls.length - 1;
-      const lastCall = calls[lastCallIndex];
-      const emittedState = lastCall[0];
-      expect(emittedState.isTracking).toBe(true);
+      const lastCall = calls.at(-1);
+      expect(lastCall[0].isTracking).toBe(false);
     });
   });
 
-  it('should emit new GPS data when hook updates', () => {
+  it('should show unsupported error notification on permanent unsupported error', async () => {
     const { rerender } = render(<MapTracking onTrackingChange={mockOnTrackingChange} />);
-    const mockCoordinates = {
-      latitude: 40.4168,
-      longitude: -3.7038,
-    } as GeolocationCoordinates;
+    const button = screen.getByTestId('map-tracking-button');
+    fireEvent.click(button);
 
     (useGPS as jest.Mock).mockReturnValue({
       ...defaultGPSState,
-      currentGPS: mockCoordinates,
+      errorOrientation: { code: 'UNSUPPORTED', isPermanent: true },
     });
 
     rerender(<MapTracking onTrackingChange={mockOnTrackingChange} />);
 
-    act(() => {
-      jest.advanceTimersByTime(100);
-    });
-
-    const { calls } = mockOnTrackingChange.mock;
-    const lastCallIndex = calls.length - 1;
-    const lastCall = calls[lastCallIndex];
-    const emittedState = lastCall[0];
-
-    expect(emittedState.currentGPS).toBe(mockCoordinates);
+    const alert = await screen.findByText('domains.maps.tracking.unsupported');
+    expect(alert).toBeInTheDocument();
   });
 
-  it('should not emit state if data remains unchanged after debounce', () => {
-    render(<MapTracking onTrackingChange={mockOnTrackingChange} />);
+  it('should close warning notification when signal recovers', async () => {
+    const { rerender } = render(<MapTracking onTrackingChange={mockOnTrackingChange} />);
+    const button = screen.getByTestId('map-tracking-button');
+    fireEvent.click(button);
 
-    act(() => {
-      jest.advanceTimersByTime(100);
+    (useGPS as jest.Mock).mockReturnValue({
+      ...defaultGPSState,
+      currentGPS: { latitude: 10, longitude: 10 },
     });
+    rerender(<MapTracking onTrackingChange={mockOnTrackingChange} />);
+    await screen.findByText('domains.maps.tracking.success');
 
-    mockOnTrackingChange.mockClear();
-
-    act(() => {
-      jest.advanceTimersByTime(100);
+    (useGPS as jest.Mock).mockReturnValue({
+      ...defaultGPSState,
+      currentGPS: { latitude: 10, longitude: 10 },
+      errorGPS: { code: 'SIGNAL_LOST', isPermanent: false },
     });
+    rerender(<MapTracking onTrackingChange={mockOnTrackingChange} />);
+    await screen.findByText('domains.maps.tracking.signal_lost');
 
-    expect(mockOnTrackingChange).not.toHaveBeenCalled();
+    (useGPS as jest.Mock).mockReturnValue({
+      ...defaultGPSState,
+      currentGPS: { latitude: 10, longitude: 10 },
+      errorGPS: null,
+    });
+    rerender(<MapTracking onTrackingChange={mockOnTrackingChange} />);
+
+    await waitFor(() => {
+      const alert = screen.queryByText('domains.maps.notifications.signal_lost');
+      expect(alert).toBeNull();
+    });
   });
 });

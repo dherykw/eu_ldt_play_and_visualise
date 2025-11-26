@@ -30,6 +30,8 @@ import {
   RATIO_TYPE,
   RESOLUTION_TYPE,
 } from '../../../../../src/utils/mapsExportConst';
+import { calculateBoundaryFromPoint } from '../../../../../src/utils/mapBoundaries';
+import { MapTrackingState } from '../../../../../src/components/Maps/MapTracking';
 
 jest.mock('react-hook-form', () => ({
   useForm: jest.fn(),
@@ -146,6 +148,11 @@ jest.mock('../../../../../src/pages/Maps/MapsExport/MapsExport', () => ({
 jest.mock('../../../../../src/utils/mapExportUtils', () => ({
   calculateBaseDimensions: jest.fn(),
   applyResolutionMultiplier: jest.fn(),
+}));
+
+jest.mock('../../../../../src/utils/mapBoundaries', () => ({
+  calculateBoundaryFromPoint: jest.fn(),
+  combineBoundaries: jest.fn(),
 }));
 
 describe('MapsForm', () => {
@@ -866,7 +873,64 @@ describe('MapsForm', () => {
       currentMapMode: MAP_MODES.TWO_D_VIEW,
     });
   });
+  it('should calculate boundary from point when tracking is enabled and GPS is available', async () => {
+    const mockBoundary = {
+      minLongitude: -3.7038,
+      minLatitude: 40.4168,
+      maxLongitude: -3.7036,
+      maxLatitude: 40.417,
+    };
+    (calculateBoundaryFromPoint as jest.Mock).mockReturnValue(mockBoundary);
 
+    let onTrackingChangeFn: ((state: MapTrackingState) => void) | undefined;
+    (MapsFormToolbar as unknown as jest.Mock).mockImplementation((props) => {
+      onTrackingChangeFn = props.onTrackingChange;
+      return <div data-testid="maps-form-toolbar" />;
+    });
+
+    await act(async () => {
+      renderWithProviders(
+        <MapsForm
+          onSubmit={mockSubmit}
+          onCancel={mockCancel}
+          isLoading={false}
+          onMapStyleData={jest.fn()}
+          mapStyleInfo={mockMapStyleInfo}
+        />,
+      );
+    });
+
+    const trackingState: MapTrackingState = {
+      isTracking: true,
+      currentGPS: {
+        latitude: 40.4169,
+        longitude: -3.7037,
+        accuracy: 0,
+        altitude: null,
+        altitudeAccuracy: null,
+        heading: null,
+        speed: null,
+        toJSON: () => '',
+      },
+      orientation: null,
+      errorGPS: null,
+      errorOrientation: null,
+    };
+
+    await act(async () => {
+      if (onTrackingChangeFn) {
+        onTrackingChangeFn(trackingState);
+      }
+    });
+
+    expect(calculateBoundaryFromPoint).toHaveBeenCalledWith(trackingState.currentGPS, 0.25);
+    expect(MapsFormVisualization).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        combineBoundary: mockBoundary,
+      }),
+      undefined,
+    );
+  });
   describe('Export Functionality', () => {
     let onExportFn: () => void;
 
@@ -882,6 +946,7 @@ describe('MapsForm', () => {
 
       globalThis.URL.createObjectURL = jest.fn(() => 'blob:mock-url');
       globalThis.URL.revokeObjectURL = jest.fn();
+      jest.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
     });
 
     afterEach(() => {

@@ -3,7 +3,6 @@
  * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
  * Authors:
  *   Fernando Navarro Páez
- *   Adriel García Díaz
  *   Victor J. Ruiperez
  *   Luis Aviles
  *   Víctor Joaquín Ruipérez Oya

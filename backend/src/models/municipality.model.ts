@@ -4,7 +4,6 @@
  * Authors:
  *   Fernando Navarro Páez
  *   Diego Urseira
- *   Adriel García Díaz
  *   Victor J. Ruiperez
  *   Luis Aviles
  *   Víctor Joaquín Ruipérez Oya

@@ -271,7 +271,7 @@ describe('buildChartConfiguration', () => {
         mockData
       );
       expect(result.type).toBe('bar');
-      expect((result.options?.scales?.y as any)?.beginAtZero).toBe(true);
+      expect(result.options?.scales?.y?.beginAtZero).toBe(true);
     });
   });
 
@@ -350,7 +350,7 @@ describe('buildChartConfiguration', () => {
       vi.mocked(scatterGenerator.default).mockReturnValue(mockGeneratorResult);
 
       const result = buildChartConfiguration(scatterPlot, timeSeriesMockData);
-      const scales = result.options?.scales as any;
+      const scales = result.options?.scales;
 
       expect(scales?.x?.title?.display).toBe(true);
       expect(scales?.x?.title?.text).toBe('Custom X');
@@ -441,7 +441,7 @@ describe('buildChartConfiguration', () => {
 
     it('should configure title with correct styling', () => {
       const result = buildChartConfiguration(mockPlot, mockData);
-      const title = result.options?.plugins?.title as any;
+      const title = result.options?.plugins?.title;
 
       expect(title?.display).toBe(true);
       expect(title?.font?.size).toBe(16);
@@ -460,7 +460,7 @@ describe('buildChartConfiguration', () => {
 
     it('should configure scales with grid settings for non-pie charts', () => {
       const result = buildChartConfiguration(mockPlot, mockData);
-      const scales = result.options?.scales as any;
+      const scales = result.options?.scales;
 
       expect(scales?.x?.grid?.display).toBe(false);
       expect(scales?.y?.grid?.display).toBe(true);
@@ -470,7 +470,7 @@ describe('buildChartConfiguration', () => {
 
     it('should show axis titles when provided', () => {
       const result = buildChartConfiguration(mockPlot, mockData);
-      const scales = result.options?.scales as any;
+      const scales = result.options?.scales;
 
       expect(scales?.x?.title?.display).toBe(true);
       expect(scales?.x?.title?.text).toBe('X');
@@ -499,7 +499,7 @@ describe('buildChartConfiguration', () => {
       vi.mocked(barChartGenerator.default).mockReturnValue(mockGeneratorResult);
 
       const result = buildChartConfiguration(mockPlot, mockData);
-      const scales = result.options?.scales as any;
+      const scales = result.options?.scales;
 
       expect(scales?.x?.title?.display).toBe(false);
       expect(scales?.y?.title?.display).toBe(false);

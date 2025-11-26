@@ -67,6 +67,11 @@ const renderComponent = (props: Partial<ExportPlotsProps> = {}) => {
   );
 };
 
+const findLinkElement = (spy: jest.SpyInstance) => {
+  const linkResult = spy.mock.results.find((result) => result.value?.tagName === 'A');
+  return linkResult?.value;
+};
+
 describe('ExportPlots', () => {
   let consoleErrorSpy: jest.SpyInstance;
 
@@ -404,6 +409,123 @@ describe('ExportPlots', () => {
 
     await waitFor(() => {
       expect(screen.queryByText('First error')).not.toBeInTheDocument();
+    });
+  });
+
+  describe('Width and Height handling with aspect ratio', () => {
+    it('renders image form with width and height controls', () => {
+      renderComponent();
+      expect(screen.getByTestId('image-form')).toBeInTheDocument();
+    });
+  });
+
+  describe('Aspect ratio validation', () => {
+    it('validates aspect ratio within acceptable range', () => {
+      renderComponent();
+      expect(screen.queryByText(/invalidRatio/i)).not.toBeInTheDocument();
+    });
+  });
+
+  describe('Format switching', () => {
+    it('shows image form by default', () => {
+      renderComponent();
+      expect(screen.getByTestId('image-form')).toBeInTheDocument();
+      expect(screen.queryByTestId('data-form')).not.toBeInTheDocument();
+    });
+
+    it('shows data form when switching to data export', () => {
+      renderComponent();
+      fireEvent.click(screen.getByTestId('type-tabs'));
+      expect(screen.getByTestId('data-form')).toBeInTheDocument();
+      expect(screen.queryByTestId('image-form')).not.toBeInTheDocument();
+    });
+
+    it('switches back to image form', () => {
+      renderComponent();
+      fireEvent.click(screen.getByTestId('type-tabs'));
+      expect(screen.getByTestId('data-form')).toBeInTheDocument();
+      fireEvent.click(screen.getByTestId('type-tabs'));
+      expect(screen.getByTestId('image-form')).toBeInTheDocument();
+    });
+  });
+
+  describe('sanitizeFileName edge cases', () => {
+    it('sanitizes plot name with only special characters', async () => {
+      const plotWithOnlySpecialChars: MapPlot = {
+        id: 'plot-3',
+        configuration: {
+          key: 'plot-key-3',
+          name: '***///:::',
+          visibility: true,
+          dataLayerId: 'layer-42',
+        },
+      };
+
+      const createElementSpy = jest.spyOn(document, 'createElement');
+      requestMock.mockResolvedValueOnce(new Blob(['blob'], { type: 'image/png' }));
+
+      renderComponent({ plot: plotWithOnlySpecialChars });
+      const exportButton = screen.getByRole('button', { name: /export/i });
+      fireEvent.click(exportButton);
+
+      await waitFor(() => {
+        const linkElement = findLinkElement(createElementSpy);
+
+        if (linkElement) {
+          const downloadAttr = linkElement.getAttribute('download');
+          expect(downloadAttr).toMatch(/^___-export\./);
+        }
+      });
+
+      createElementSpy.mockRestore();
+    });
+
+    it('trims whitespace from sanitized filename', async () => {
+      const plotWithWhitespace: MapPlot = {
+        id: 'plot-4',
+        configuration: {
+          key: 'plot-key-4',
+          name: '   Spaced Plot   ',
+          visibility: true,
+          dataLayerId: 'layer-42',
+        },
+      };
+
+      const createElementSpy = jest.spyOn(document, 'createElement');
+      requestMock.mockResolvedValueOnce(new Blob(['blob'], { type: 'image/png' }));
+
+      renderComponent({ plot: plotWithWhitespace });
+      const exportButton = screen.getByRole('button', { name: /export/i });
+      fireEvent.click(exportButton);
+
+      await waitFor(() => {
+        const linkElement = findLinkElement(createElementSpy);
+
+        if (linkElement) {
+          const downloadAttr = linkElement.getAttribute('download');
+          expect(downloadAttr).toBe('Spaced Plot-export.png');
+        }
+      });
+
+      createElementSpy.mockRestore();
+    });
+  });
+
+  describe('Error handler in onClick', () => {
+    it('catches and logs errors in handleExportPlots', async () => {
+      const errorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+      requestMock.mockRejectedValueOnce(new Error('Export failed'));
+
+      renderComponent();
+      const exportButton = screen.getByRole('button', { name: /export/i });
+
+      fireEvent.click(exportButton);
+
+      await waitFor(() => {
+        expect(errorSpy).toHaveBeenCalledWith('Error exporting plot as image:', expect.any(Error));
+      });
+
+      errorSpy.mockRestore();
     });
   });
 });

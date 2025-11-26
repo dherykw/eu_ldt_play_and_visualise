@@ -19,7 +19,6 @@ Before(async ({page}) => {
     reportsPage = new ReportsPage(page);
 });
 
-
 Then('a form to add a new report is displayed', async ({page, $tags}) => {
     await expect(reportsPage.reportsForm).toBeVisible()
     if ($tags.includes("@axe")) {
@@ -29,21 +28,25 @@ Then('a form to add a new report is displayed', async ({page, $tags}) => {
             .toHaveLength(0);
     }
 });
-When(/^I fill general report details:$/, async ({}, data: DataTable) => {
-    await reportsPage.fillReportDetails(data)
-});
-Then(/^the new report "([^"]*)" is listed in available reports$/, async ({}, name: string) => {
-    throw new Error('NOT IMPLEMENTED' + name)
 
+When(/^I fill general report details:$/, async ({}, data: DataTable) => {
+    await reportsPage.fillReportDetails(data.hashes()[0])
 });
+
+Then('the new report {string} is( not) listed in available reports', async ({$step}, name) => {
+    await reportsPage.verifyItemIsInList(name, !$step.title.includes(" not"));
+});
+
 When(/^reports are unavailable$/, async ({}) => {
     throw new Error('NOT IMPLEMENTED')
 
 });
+
 When(/^reports delete is unavailable$/, async ({}) => {
     throw new Error('NOT IMPLEMENTED')
 
 });
-When(/^I add (layer|plot) in report with:$/, async ({}dataType: string) => {
 
+When(/^I add (layers|plots) in report with:$/, async ({}, dataType: string, data: DataTable) => {
+    await reportsPage.addPlotOrLayer(dataType, data.hashes())
 });

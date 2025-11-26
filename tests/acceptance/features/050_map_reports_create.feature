@@ -11,20 +11,28 @@ Feature: [P&V-REP01] Create and configure a new report for a map
     And I open more "PLOT_01" in maps
     And I click "Reports" menu item
 
-  @TC12801 @only
+  @TC12801 @axe @only
   Scenario: P&V-REP01-FTC01 - The technician creates a new report for a map
     And I click "Create Report" button
     Then a form to add a new report is displayed
     When I fill general report details:
       | Name            | Description                  | Scope  |
       | UCS_Test_Report | Test report for map analysis | Public |
-    And I add layer in report with:
+    And I add layers in report with:
       | Name   |
       | Pinkie |
     And I add plots in report with:
-      | Plot         |
+      | Name         |
       | Map_test_bar |
       | Map_test_pie |
+    And I set frequency to:
+      | frequency    | One Time  |
+      | Start Date   | Today     |
+      | Start Date   | Today     |
+      | Time         | Now       |
+      | Day Of Week  | Monday    |
+      | End Date     | Next Year |
+      | Day Of Month | 1         |
     And I click "Save" button
     Then warning dialog "Save" appear
     When I click "Save" button
@@ -37,16 +45,19 @@ Feature: [P&V-REP01] Create and configure a new report for a map
     And I click "Create Report" button
     Then a form to add a new report is displayed
     When I fill general report details:
-      | Name         | Description         | Scope         |
-      | <reportName> | <reportDescription> | <reportScope> |
+      | Name         | Description         |
+      | <reportName> | <reportDescription> |
+    And I add layers in report with:
+      | Name     |
+      | <layers> |
     And I click "Save" button
     Then error message "This field is required" appear for required field
 
     Examples:
-      | reportName     | reportDescription | reportScope |
-      |                | Description       | Full Map    |
-      | FTC02_no_desc  |                   | Full Map    |
-      | FTC02_no_scope | Description       |             |
+      | reportName     | reportDescription | layers |
+      |                | Description       | Pinkie |
+      | FTC02_no_desc  |                   | Pinkie |
+      | FTC02_no_layer | Description       |        |
 
 
   @TC12803

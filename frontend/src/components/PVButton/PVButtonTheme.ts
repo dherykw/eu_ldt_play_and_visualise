@@ -81,6 +81,16 @@ export default function PVButtonTheme(theme: Theme) {
           padding: '12px 0px',
         },
         export: {},
+        exportPlot: {
+          width: '250px',
+          padding: '14px 16px',
+          borderBottom: '1px solid #C4C9CF',
+          borderRadius: '0px',
+          color: '#21272A',
+          '&:hover': {
+            backgroundColor: '#f6f7f8ff',
+          },
+        },
       },
       modifiers: {
         disabled: {
@@ -95,6 +105,9 @@ export default function PVButtonTheme(theme: Theme) {
             borderRadius: '6px !important',
             opacity: '1 !important',
           },
+        },
+        exportPlotSelected: {
+          borderBottom: `2px solid ${theme.palette.primary.main}`,
         },
       },
     },

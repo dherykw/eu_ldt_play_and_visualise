@@ -53,6 +53,7 @@ interface PVDataSelectProps<
   readonly noDataMessage?: string;
   readonly filters?: IFilter[];
   readonly disabled?: boolean;
+  readonly excludeIds?: string[];
 }
 
 export default function PVDataSelect<
@@ -74,6 +75,7 @@ export default function PVDataSelect<
   noDataMessage,
   filters,
   disabled,
+  excludeIds = [],
 }: PVDataSelectProps<TF, TN, TOption>) {
   const { t } = useTranslation();
   const apiService = useApiService();
@@ -83,7 +85,16 @@ export default function PVDataSelect<
     setTrigger(Date.now());
   }, [setTrigger]);
 
-  const options = useMemo(() => data || [], [data]);
+  const options = useMemo(() => {
+    if (!data) return [];
+
+    if (excludeIds.length === 0) {
+      return data;
+    }
+
+    const excludeSet = new Set(excludeIds.map((id) => String(id)));
+    return data.filter((option) => !excludeSet.has(String(option[valueKey])));
+  }, [data, excludeIds, valueKey]);
 
   return (
     <Controller
@@ -114,7 +125,6 @@ export default function PVDataSelect<
             return valueSet.has(id);
           });
         } else {
-          // Single selection
           const value = String(field.value || '');
           selectedOptions = options.filter((option) => String(option[valueKey]) === value);
         }
@@ -131,8 +141,8 @@ export default function PVDataSelect<
               loading={loading}
               // eslint-disable-next-line @typescript-eslint/prefer-nullish-coalescing
               disabled={disabled || loading || !!error}
-              disableCloseOnSelect={multiple} // Only disable close on select for multiple
-              filterSelectedOptions={multiple} // Only filter selected options for multiple
+              disableCloseOnSelect={multiple}
+              filterSelectedOptions={multiple}
               getOptionLabel={(option) => String(option[getOptionLabelKey])}
               onChange={(_, newValue) => {
                 if (multiple) {
@@ -144,7 +154,7 @@ export default function PVDataSelect<
                 }
               }}
               isOptionEqualToValue={(option, value) => {
-                if (!value) return false; // Handle null/undefined value for single select
+                if (!value) return false;
                 const isEqual = String(option[valueKey]) === String(value[valueKey]);
                 return isEqual;
               }}
@@ -185,7 +195,6 @@ export default function PVDataSelect<
                   }}
                 />
               )}
-              // loadingText="Loading..."
             />
             {(fieldState.error ?? error) && (
               <FormHelperText error>{fieldState.error?.message ?? error?.message}</FormHelperText>
@@ -208,4 +217,5 @@ PVDataSelect.defaultProps = {
   noDataMessage: undefined,
   filters: undefined,
   disabled: false,
+  excludeIds: [],
 };

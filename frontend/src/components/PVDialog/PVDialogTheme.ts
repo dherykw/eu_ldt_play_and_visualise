@@ -25,9 +25,8 @@ export default function PVDialogTheme(theme: Theme) {
           padding: '0px 24px',
           ...theme.typography.bodyMedium,
           fontSize: theme.typography.bodyMedium.fontSize,
-          display: 'flex',
-          alignItems: 'center',
           color: '#3F484A !important',
+          overflow: 'visible',
         },
         '& .MuiDialogContentText-root': {
           color: '#3F484A !important',
@@ -51,7 +50,11 @@ export default function PVDialogTheme(theme: Theme) {
         },
         cookies: {},
         confirm: {},
-        export: {},
+        export: {
+          '& .MuiDialog-paper': {
+            width: '548px',
+          },
+        },
       },
       modifiers: {},
     },

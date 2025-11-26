@@ -1,4 +1,9 @@
-// useSseResources.ts
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Fernando Navarro Páez
+ */
 import { useState, useEffect, useMemo } from 'react';
 import { MapError } from '../components/Maps/maps.interfaces';
 import { SseResourceManager, SseCallbacks, SseResource } from '../services/api/sseResourceManager';

@@ -7,13 +7,23 @@
 import { renderHook, act } from '@testing-library/react';
 import { useGPS } from '../../../src/hooks/useGPS';
 
+function mockPositionError(code: number) {
+  return {
+    code,
+    message: 'Error',
+    PERMISSION_DENIED: 1,
+    POSITION_UNAVAILABLE: 2,
+    TIMEOUT: 3,
+  } as unknown as GeolocationPositionError;
+}
+
 describe('useGPS', () => {
   type OrientationHandler = (
     event: Partial<{
       alpha: number | null;
       beta: number | null;
       gamma: number | null;
-      absolute: boolean;
+      absolute: boolean | null;
     }>,
   ) => void;
 
@@ -38,17 +48,6 @@ describe('useGPS', () => {
 
     public static readonly requestPermission?: () => Promise<'granted' | 'denied'>;
   }
-
-  // eslint-disable-next-line arrow-body-style
-  const mockPositionError = (code: number) => {
-    return {
-      code,
-      message: 'Error',
-      PERMISSION_DENIED: 1,
-      POSITION_UNAVAILABLE: 2,
-      TIMEOUT: 3,
-    } as unknown as GeolocationPositionError;
-  };
 
   const mockPosition = {
     coords: {
@@ -101,7 +100,7 @@ describe('useGPS', () => {
       alpha: null,
       beta: null,
       gamma: null,
-      absolute: false,
+      absolute: null,
     };
     const devEvt = MockDeviceOrientationEvent as unknown as typeof DeviceOrientationEvent;
     globalThis.DeviceOrientationEvent = devEvt;

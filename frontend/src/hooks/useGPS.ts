@@ -58,12 +58,13 @@ export const useGPS = (enabled: boolean) => {
 
   const handleOrientationUpdate = useCallback((event: DeviceOrientationEvent) => {
     const { alpha, beta, gamma, absolute } = event;
-    const hasData = alpha !== null || beta !== null || gamma !== null;
+    const hasData = alpha !== null || beta !== null || gamma !== null || absolute !== null;
 
     if (hasData) {
       setOrientation({ alpha, beta, gamma, absolute });
       setErrorOrientation(null);
     } else {
+      setOrientation(null);
       setErrorOrientation({ code: 'UNAVAILABLE', isPermanent: false });
     }
   }, []);

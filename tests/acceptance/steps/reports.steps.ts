@@ -31,7 +31,6 @@ Then('a form to add a new report is displayed', async ({page, $tags}) => {
 });
 When(/^I fill general report details:$/, async ({}, data: DataTable) => {
     await reportsPage.fillReportDetails(data)
-    throw new Error('NOT IMPLEMENTED')
 });
 Then(/^the new report "([^"]*)" is listed in available reports$/, async ({}, name: string) => {
     throw new Error('NOT IMPLEMENTED' + name)
@@ -43,5 +42,8 @@ When(/^reports are unavailable$/, async ({}) => {
 });
 When(/^reports delete is unavailable$/, async ({}) => {
     throw new Error('NOT IMPLEMENTED')
+
+});
+When(/^I add (layer|plot) in report with:$/, async ({}dataType: string) => {
 
 });

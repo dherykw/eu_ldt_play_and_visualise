@@ -1,3 +1,10 @@
+/* eslint-disable @typescript-eslint/indent */
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Luis Aviles
+ */
 import { Box } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import PVButton from '../PVButton/PVButton';

@@ -1,3 +1,10 @@
+/* eslint-disable @typescript-eslint/indent */
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Luis Aviles
+ */
 import { Alert, CircularProgress, Typography } from '@mui/material';
 import Box from '@mui/material/Box';
 import { useContext, useEffect, useState } from 'react';

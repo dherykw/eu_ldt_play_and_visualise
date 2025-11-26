@@ -1,3 +1,10 @@
+/* eslint-disable @typescript-eslint/indent */
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Luis Aviles
+ */
 import { Control } from 'react-hook-form';
 import theme from '../../theme/theme';
 import {

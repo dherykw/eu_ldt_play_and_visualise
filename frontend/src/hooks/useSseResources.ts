@@ -5,7 +5,6 @@
  *   Fernando Navarro Páez
  */
 import { useState, useEffect, useMemo } from 'react';
-import { IApiService } from '../services/api';
 import { MapError } from '../components/Maps/maps.interfaces';
 import { SseResourceManager, SseCallbacks, SseResource } from '../services/api/sseResourceManager';
 
@@ -16,7 +15,7 @@ export interface UseSseResourcesResult {
 }
 
 export const useSseResources = (
-  apiService: IApiService,
+  manager: SseResourceManager,
   resourceIds: string[],
 ): UseSseResourcesResult => {
   const [resources, setResources] = useState<SseResource[]>([]);
@@ -30,14 +29,15 @@ export const useSseResources = (
 
   useEffect(() => {
     const parsedResourceIds = JSON.parse(resourceIdKey) as string[];
-    if (!apiService || parsedResourceIds.length === 0) {
+
+    if (parsedResourceIds.length === 0) {
       setResources([]);
       setErrors([]);
       setLoadingIds(new Set());
-      return () => {};
+      manager.abort();
+      return;
     }
 
-    const manager = new SseResourceManager(apiService);
     setLoadingIds(new Set(parsedResourceIds));
     setResources([]);
     setErrors([]);
@@ -51,19 +51,16 @@ export const useSseResources = (
       },
       onComplete: (resourceId: string) => {
         setLoadingIds((prev) => {
-          const newSet = new Set(prev);
-          newSet.delete(resourceId);
-          return newSet;
+          const nextState = new Set(prev);
+          nextState.delete(resourceId);
+          return nextState;
         });
       },
     };
 
     manager.startFetching(parsedResourceIds, callbacks);
-
-    return () => {
-      manager.abort();
-    };
-  }, [apiService, resourceIdKey]);
+    manager.abort(); // Cleanup on unmount or resourceIdKey change
+  }, [manager, resourceIdKey]);
 
   const isLoading = loadingIds.size > 0;
 

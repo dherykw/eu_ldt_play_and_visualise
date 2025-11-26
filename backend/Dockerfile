@@ -20,6 +20,7 @@ RUN npm run build
 # Production Stage
 FROM ubuntu:22.04 AS production
 ARG NODE_VERSION
+ARG TARGETARCH
 
 # Add environment variables
 ENV NODE_ENV=production
@@ -41,7 +42,10 @@ RUN apt-get update && \
         gnupg \
         xz-utils \
     && \
-    curl -fsSL "https://nodejs.org/dist/v${NODE_VERSION}/node-v${NODE_VERSION}-linux-x64.tar.xz" -o nodejs.tar.xz && \
+    ARCH="${TARGETARCH:-amd64}" && \
+    NODE_ARCH="x64" && \
+    if [ "$ARCH" = "arm64" ]; then NODE_ARCH="arm64"; fi && \
+    curl -fsSL "https://nodejs.org/dist/v${NODE_VERSION}/node-v${NODE_VERSION}-linux-${NODE_ARCH}.tar.xz" -o nodejs.tar.xz && \
     tar -xJf nodejs.tar.xz -C /usr/local --strip-components=1 --no-same-owner && \
     rm nodejs.tar.xz && \
     \

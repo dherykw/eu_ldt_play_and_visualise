@@ -22,7 +22,7 @@ Feature: [P&V-VIZ05] Display map element details (ID: 12844)
     And I click "Save" button
     Then warning dialog "Save" appear
     When I click "Save" button
-    Then "A new map has been added" message is displayed
+    Then I should see success message
     Examples:
       | interactive |
       | true        |

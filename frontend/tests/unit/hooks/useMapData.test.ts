@@ -82,7 +82,11 @@ describe('useMapData', () => {
     const { result } = renderHook(() => useMapData(mockApiService, mapId));
 
     await waitFor(() => {
-      expect(mockApiService.request).toHaveBeenCalledWith(`maps/${mapId}`, 'GET');
+      expect(mockApiService.request).toHaveBeenCalledWith(
+        `maps/${mapId}`,
+        'GET',
+        expect.objectContaining({ signal: expect.any(Object) }),
+      );
       expect(mockApiService.subscribeToSse).toHaveBeenCalledWith(
         `dataLayers/${layer1Id}/updateLayer?type=geo`,
         expect.any(Function),
@@ -147,7 +151,11 @@ describe('useMapData', () => {
       await waitFor(() => expect(result.current.isLoadingMapData).toBe(false));
 
       expect(mockApiService.request).toHaveBeenCalledTimes(1);
-      expect(mockApiService.request).toHaveBeenCalledWith(`maps/${mapId}`, 'GET');
+      expect(mockApiService.request).toHaveBeenCalledWith(
+        `maps/${mapId}`,
+        'GET',
+        expect.objectContaining({ signal: expect.any(Object) }),
+      );
 
       expect(result.current.mapSources).toEqual([]);
       expect(result.current.mapErrors).toEqual([{ id: mapId, type: 'map', error: mockError }]);
@@ -164,7 +172,11 @@ describe('useMapData', () => {
       await waitFor(() => expect(result.current.isLoadingMapData).toBe(false));
 
       expect(mockApiService.request).toHaveBeenCalledTimes(1);
-      expect(mockApiService.request).toHaveBeenCalledWith(`maps/${mapId}`, 'GET');
+      expect(mockApiService.request).toHaveBeenCalledWith(
+        `maps/${mapId}`,
+        'GET',
+        expect.objectContaining({ signal: expect.any(Object) }),
+      );
 
       expect(result.current.mapSources).toEqual([]);
       expect(result.current.mapErrors[0].id).toBe(mapId);
@@ -204,7 +216,11 @@ describe('useMapData', () => {
     const { result } = renderHook(() => useMapData(mockApiService, mapId));
 
     await waitFor(() => {
-      expect(mockApiService.request).toHaveBeenCalledWith(`maps/${mapId}`, 'GET');
+      expect(mockApiService.request).toHaveBeenCalledWith(
+        `maps/${mapId}`,
+        'GET',
+        expect.objectContaining({ signal: expect.any(Object) }),
+      );
       expect(mockApiService.subscribeToSse).toHaveBeenCalledWith(
         `dataLayers/${layerId}/updateLayer?type=geo`,
         expect.any(Function),
@@ -278,7 +294,11 @@ describe('useMapData', () => {
     });
 
     await waitFor(() => {
-      expect(mockApiService.request).toHaveBeenCalledWith(`maps/${mapId1}`, 'GET');
+      expect(mockApiService.request).toHaveBeenCalledWith(
+        `maps/${mapId1}`,
+        'GET',
+        expect.objectContaining({ signal: expect.any(Object) }),
+      );
       expect(mockApiService.subscribeToSse).toHaveBeenCalledWith(
         `dataLayers/${layerId1}/updateLayer?type=geo`,
         expect.any(Function),
@@ -310,7 +330,11 @@ describe('useMapData', () => {
     });
 
     await waitFor(() => {
-      expect(mockApiService.request).toHaveBeenCalledWith(`maps/${mapId2}`, 'GET');
+      expect(mockApiService.request).toHaveBeenCalledWith(
+        `maps/${mapId2}`,
+        'GET',
+        expect.objectContaining({ signal: expect.any(Object) }),
+      );
       expect(mockApiService.subscribeToSse).toHaveBeenCalledWith(
         `dataLayers/${layerId2}/updateLayer?type=geo`,
         expect.any(Function),
@@ -334,5 +358,29 @@ describe('useMapData', () => {
     ]);
     expect(mockApiService.request).toHaveBeenCalledTimes(2);
     expect(mockApiService.subscribeToSse).toHaveBeenCalledTimes(2);
+  });
+
+  it('should handle response with no layers property', async () => {
+    const mapId = 'mapNoLayers';
+    (mockApiService.request as jest.Mock).mockResolvedValueOnce({});
+    const { result } = renderHook(() => useMapData(mockApiService, mapId));
+    await waitFor(() => expect(result.current.isLoadingMapData).toBe(false));
+    expect(result.current.mapSources).toEqual([]);
+    expect(result.current.mapErrors).toEqual([]);
+    expect(mockApiService.request).toHaveBeenCalledTimes(1);
+  });
+
+  it('should not set error if fetch is aborted', async () => {
+    const mapId = 'mapAbort';
+    const abortError = new Error('Request aborted');
+    abortError.name = 'AbortError';
+    (mockApiService.request as jest.Mock).mockRejectedValueOnce(abortError);
+
+    const { result } = renderHook(() => useMapData(mockApiService, mapId));
+
+    await waitFor(() => expect(result.current.isLoadingMapData).toBe(false));
+    expect(result.current.mapSources).toEqual([]);
+    expect(result.current.mapErrors).toEqual([]);
+    expect(mockApiService.request).toHaveBeenCalledTimes(1);
   });
 });

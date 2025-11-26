@@ -8,17 +8,23 @@ Feature: [P&V-REP01] Create and configure a new report for a map
   Background:
     Given I am logged in as technician
     And I navigate to "Maps"
-
-  @TC12801
-  Scenario: P&V-REP01-FTC01 - The technician creates a new report for a map
-    And I filter data with "AT_Test_map"
-    And I open more "AT_Test_map" in table
+    And I open more "PLOT_01" in maps
     And I click "Reports" menu item
-    And I click "New report" button
+
+  @TC12801 @only
+  Scenario: P&V-REP01-FTC01 - The technician creates a new report for a map
+    And I click "Create Report" button
     Then a form to add a new report is displayed
     When I fill general report details:
-      | Report Name     | Report Description           | Report Scope |
-      | UCS_Test_Report | Test report for map analysis | Full Map     |
+      | Name            | Description                  | Scope  |
+      | UCS_Test_Report | Test report for map analysis | Public |
+    And I add layer in report with:
+      | Name   |
+      | Pinkie |
+    And I add plots in report with:
+      | Plot         |
+      | Map_test_bar |
+      | Map_test_pie |
     And I click "Save" button
     Then warning dialog "Save" appear
     When I click "Save" button
@@ -28,34 +34,28 @@ Feature: [P&V-REP01] Create and configure a new report for a map
 
   @TC12802
   Scenario Outline: P&V-REP01-FTC02 - The system displays a validation error when attempting to create a report with missing required fields
-    And I filter data with "AT_Test_map"
-    And I open more "AT_Test_map" in table
-    And I click "Reports" menu item
-    And I click "New report" button
+    And I click "Create Report" button
     Then a form to add a new report is displayed
     When I fill general report details:
-      | Report Name   | Report Description   | Report Scope   |
-      | <reportName>  | <reportDescription>  | <reportScope>  |
+      | Name         | Description         | Scope         |
+      | <reportName> | <reportDescription> | <reportScope> |
     And I click "Save" button
     Then error message "This field is required" appear for required field
 
     Examples:
-      | reportName      | reportDescription | reportScope |
-      |                 | Description       | Full Map    |
-      | FTC02_no_desc   |                   | Full Map    |
-      | FTC02_no_scope  | Description       |             |
+      | reportName     | reportDescription | reportScope |
+      |                | Description       | Full Map    |
+      | FTC02_no_desc  |                   | Full Map    |
+      | FTC02_no_scope | Description       |             |
 
 
   @TC12803
   Scenario: P&V-REP01-FTC03 - The system throws an error when it saves the changes
-    And I filter data with "AT_Test_map"
-    And I open more "AT_Test_map" in table
-    And I click "Reports" menu item
-    And I click "New report" button
+    And I click "Create Report" button
     Then a form to add a new report is displayed
     When I fill general report details:
-      | Report Name         | Report Description | Report Scope |
-      | FTC03_API_error     | API Error Test     | Full Map     |
+      | Name            | Description    | Scope    |
+      | FTC03_API_error | API Error Test | Full Map |
     And reports are unavailable
     And I click "Save" button
     Then error message "An API error occurred. Please try again later." appear for field
@@ -63,14 +63,11 @@ Feature: [P&V-REP01] Create and configure a new report for a map
 
   @TC12804
   Scenario: P&V-REP01-FTC04 - The system does not create a new report when the creation is cancelled
-    And I filter data with "AT_Test_map"
-    And I open more "AT_Test_map" in table
-    And I click "Reports" menu item
-    And I click "New report" button
+    And I click "Create Report" button
     Then a form to add a new report is displayed
     When I fill general report details:
-      | Report Name | Report Description | Report Scope |
-      | FTC04_Cancel| Cancel Test        | Full Map     |
+      | Report Name  | Description | Scope    |
+      | FTC04_Cancel | Cancel Test | Full Map |
     And I click "Cancel" button
     Then warning dialog "Discard" appear
     When I click "Discard" button
@@ -79,13 +76,10 @@ Feature: [P&V-REP01] Create and configure a new report for a map
 
   @TC12805
   Scenario: P&V-REP01-FTC05 - The system does not allow creating a report with an already existing name for that map
-    And I filter data with "AT_Test_map"
-    And I open more "AT_Test_map" in table
-    And I click "Reports" menu item
-    And I click "New report" button
+    And I click "Create Report" button
     Then a form to add a new report is displayed
     When I fill general report details:
-      | Report Name     | Report Description | Report Scope |
-      | UCS_Test_Report | Duplicate Test     | Full Map     |
+      | Name            | Description    | Scope    |
+      | UCS_Test_Report | Duplicate Test | Full Map |
     And I click "Save" button
     Then error message "Report name already exists" appear for field

@@ -207,6 +207,9 @@ Feature: [P&V-MAP03] Add an additional data layer to a map (ID: 12731)
       | DataLayers  | Plot         |
       | AT_Test_bar | Map_test_bar |
       | AT_Test_pie | Map_test_pie |
+    And I add layer in map with:
+      | Name   | DataLayers | Type   | Color  | Opacity |
+      | Pinkie | Pinkie     | Circle | ffc0cb | 100     |
     And plot icon is visible on map
     And I click "Save" button
     Then warning dialog "Save" appear

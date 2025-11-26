@@ -8,12 +8,11 @@ Feature: [P&V-REP03] Delete a report
   Background:
     Given I am logged in as technician
     And I navigate to "Maps"
+    And I open more "PLOT_01" in maps
+    And I click "Reports" menu item
 
   @precondition
   Scenario: Precondition - Create a report to be deleted
-    And I filter data with "AT_Test_map_delete"
-    And I open more "AT_Test_map_delete" in table
-    And I click "Reports" menu item
     And I click "New report" button
     Then a form to add a new report is displayed
     When I fill general report details:
@@ -28,9 +27,6 @@ Feature: [P&V-REP03] Delete a report
 
   @TC12821
   Scenario: P&V-REP03-FTC02 - The system displays a deletion error when trying to delete a report still being used
-    And I filter data with "AT_Test_map_delete"
-    And I open more "AT_Test_map_delete" in table
-    And I click "Reports" menu item
     And I open more "DEL_Report" in table
     When I click "Delete" menu item
     And reports delete is unavailable
@@ -40,9 +36,6 @@ Feature: [P&V-REP03] Delete a report
 
   @TC12822
   Scenario: P&V-REP03-FTC03 - The system does not delete a report when the deletion is cancelled
-    And I filter data with "AT_Test_map_delete"
-    And I open more "AT_Test_map_delete" in table
-    And I click "Reports" menu item
     And I open more "DEL_Report" in table
     When I click "Delete" menu item
     And I click "Cancel" button
@@ -51,9 +44,6 @@ Feature: [P&V-REP03] Delete a report
 
   @TC12820
   Scenario: P&V-REP03-FTC01 - The system successfully deleted the report
-    And I filter data with "AT_Test_map_delete"
-    And I open more "AT_Test_map_delete" in table
-    And I click "Reports" menu item
     And I open more "DEL_Report" in table
     When I click "Delete" menu item
     And I click "Yes, Delete" button

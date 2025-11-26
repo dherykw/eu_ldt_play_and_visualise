@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: EUPL-1.2
 /*
-* Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
-* Authors:
-*   Piotr Gajownik
-*   Blanca Conceiçao San frutos
-*/
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Piotr Gajownik
+ *   Blanca Conceiçao San frutos
+ */
 import {Locator, Page, expect} from "@playwright/test";
 import {fileURLToPath} from "url";
 import {dirname} from "path";

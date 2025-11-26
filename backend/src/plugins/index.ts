@@ -5,7 +5,6 @@
  *   Fernando Navarro Páez
  *   Luis Aviles
  *   Diego Urseira
- *   Adriel García Díaz
  *   Victor J. Ruiperez
  *   Anthony Leon
  *   Elena Mengual Mesa

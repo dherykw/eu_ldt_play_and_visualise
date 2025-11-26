@@ -2,8 +2,8 @@
 /*
  * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
  * Authors:
- *   Luis Aviles
  *   Pablo Bruixola
+ *   Luis Aviles
  */
 // test tokens
 export const INVALID_TOKEN_MOCK = 'invalid-token';

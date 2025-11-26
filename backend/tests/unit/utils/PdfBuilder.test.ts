@@ -4,7 +4,6 @@
  * Authors:
  *   Fernando Navarro Páez
  */
-
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import {
   PDF_CONFIG_DEFAULT,

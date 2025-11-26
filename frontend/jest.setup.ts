@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: EUPL-1.2
 /*
-* Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
-* Authors:
-*   Fernando Navarro Páez
-*   Luis Aviles
-*   Elena Mengual Mesa
-*   Víctor Joaquín Ruipérez Oya
-*/
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Fernando Navarro Páez
+ *   Luis Aviles
+ *   Elena Mengual Mesa
+ *   Víctor Joaquín Ruipérez Oya
+ */
 import '@testing-library/jest-dom';
 
 const stableT = (key: string) => key;

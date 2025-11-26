@@ -2,6 +2,7 @@
   "name": "eu-ldt-play-and-visualise-backend",
   "version": "0.0.0",
   "main": "index.js",
+  "type": "module",
   "scripts": {
     "prebuild": "rimraf dist",
     "build": "tsc && tsc-alias",

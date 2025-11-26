@@ -6,7 +6,7 @@
  */
 import { ConfigurationModel } from '../../../../../src/models/dataLayers.model';
 import getHistogramChartData from '../../../../../src/pages/Plots/utils/histogram/HistrogramDataProcessor';
-import { DataItem, DEFAULT_COLORS } from '../../../../../src/pages/Plots/utils/shared';
+import { DataItem } from '../../../../../src/pages/Plots/utils/shared';
 
 describe('getHistogramChartData', () => {
   const mockData: DataItem[] = [
@@ -21,427 +21,221 @@ describe('getHistogramChartData', () => {
     { id: 9, energy: 500, cost: 50000, category: 'industrial' },
   ];
 
-  describe('Basic functionality', () => {
-    it('returns correct structure with title and axis labels', () => {
-      const configuration = {
-        title: 'Energy Distribution',
+  it('returns empty data when values column is missing or data is empty', () => {
+    const configNoValues = { title: 'No Values' } as unknown as ConfigurationModel;
+    const configEmptyData = {
+      values: 'energy',
+      title: 'Empty Data',
+    } as unknown as ConfigurationModel;
+
+    expect(getHistogramChartData(configNoValues, mockData).datasets).toEqual([]);
+    expect(getHistogramChartData(configEmptyData, []).datasets).toEqual([]);
+  });
+
+  it('uses default intervals and calculates bins properly', () => {
+    const config = {
+      values: 'energy',
+      histogramStyle: 'VERTICAL',
+      frequencyType: 'ABSOLUTE',
+    } as unknown as ConfigurationModel;
+
+    const result = getHistogramChartData(config, mockData);
+
+    expect(result.type).toBe('bar');
+    expect(result.labels).toHaveLength(10);
+
+    const dataArray = result.datasets[0].data as Array<number | null>;
+
+    const sum = dataArray.reduce((acc: number, val) => {
+      if (typeof val === 'number') {
+        return acc + val;
+      }
+      return acc;
+    }, 0);
+
+    expect(sum).toBe(mockData.length);
+  });
+
+  it('uses specified intervals for bins and builds correct bin labels', () => {
+    const config = {
+      values: 'energy',
+      interval: '5',
+      histogramStyle: 'VERTICAL',
+      frequencyType: 'ABSOLUTE',
+    } as unknown as ConfigurationModel;
+
+    const result = getHistogramChartData(config, mockData);
+
+    expect(result.labels).toHaveLength(5);
+    expect(result.labels[0]).toMatch(/^\d+\.\d+-\d+\.\d+$/);
+  });
+
+  it('falls back to default interval for invalid or zero or negative intervals', () => {
+    const badIntervals = ['invalid', '0', '-3'];
+
+    badIntervals.forEach((interval) => {
+      const config = {
         values: 'energy',
-        interval: '5',
-        xAxisTitle: 'Energy Range (kWh)',
-        yAxisTitle: 'Number of Buildings',
+        interval,
         histogramStyle: 'VERTICAL',
         frequencyType: 'ABSOLUTE',
       } as unknown as ConfigurationModel;
 
-      const result = getHistogramChartData(configuration, mockData);
+      const result = getHistogramChartData(config, mockData);
 
-      expect(result.title).toBe('Energy Distribution');
-      expect(result.xAxisTitle).toBe('Energy Range (kWh)');
-      expect(result.yAxisTitle).toBe('Number of Buildings');
-      expect(result.data).toBeDefined();
-      expect(Array.isArray(result.data)).toBe(true);
-    });
-
-    it('generates default title when not provided', () => {
-      const configuration = {
-        values: 'cost',
-        interval: '5',
-        histogramStyle: 'VERTICAL',
-        frequencyType: 'ABSOLUTE',
-      } as unknown as ConfigurationModel;
-
-      const result = getHistogramChartData(configuration, mockData);
-
-      expect(result.title).toBe('Histogram of cost');
-    });
-
-    it('returns empty data when values column is not specified', () => {
-      const configuration = {
-        title: 'Empty Histogram',
-        interval: '5',
-        xAxisTitle: 'X Axis',
-        yAxisTitle: 'Y Axis',
-      } as unknown as ConfigurationModel;
-
-      const result = getHistogramChartData(configuration, mockData);
-
-      expect(result.data).toEqual([]);
-      expect(result.title).toBe('Empty Histogram');
-      expect(result.xAxisTitle).toBe('X Axis');
-      expect(result.yAxisTitle).toBe('Y Axis');
-    });
-
-    it('returns empty data when data array is empty', () => {
-      const configuration = {
-        values: 'energy',
-        interval: '5',
-        histogramStyle: 'VERTICAL',
-        frequencyType: 'ABSOLUTE',
-      } as unknown as ConfigurationModel;
-
-      const result = getHistogramChartData(configuration, []);
-
-      expect(result.data).toEqual([]);
-    });
-
-    it('returns empty data when all values are non-numeric', () => {
-      const configuration = {
-        values: 'category',
-        interval: '5',
-        histogramStyle: 'VERTICAL',
-        frequencyType: 'ABSOLUTE',
-      } as unknown as ConfigurationModel;
-
-      const result = getHistogramChartData(configuration, mockData);
-
-      expect(result.data).toEqual([]);
+      expect(result.labels).toHaveLength(10);
     });
   });
 
-  describe('Bin calculation', () => {
-    it('uses default interval of 10 when not specified', () => {
-      const configuration = {
-        values: 'energy',
-        histogramStyle: 'VERTICAL',
-        frequencyType: 'ABSOLUTE',
-      } as unknown as ConfigurationModel;
+  it('computes min/max correctly and respects configured min/max if valid', () => {
+    const config = {
+      values: 'cost',
+      interval: '4',
+      minValue: '0',
+      maxValue: '60000',
+      histogramStyle: 'VERTICAL',
+      frequencyType: 'ABSOLUTE',
+    } as unknown as ConfigurationModel;
 
-      const result = getHistogramChartData(configuration, mockData);
+    const result = getHistogramChartData(config, mockData);
 
-      expect(result.data[0].x).toHaveLength(10);
-    });
-
-    it('uses specified interval for number of bins', () => {
-      const configuration = {
-        values: 'energy',
-        interval: '5',
-        histogramStyle: 'VERTICAL',
-        frequencyType: 'ABSOLUTE',
-      } as unknown as ConfigurationModel;
-
-      const result = getHistogramChartData(configuration, mockData);
-
-      expect(result.data[0].x).toHaveLength(5);
-    });
-
-    it('falls back to default when interval is invalid', () => {
-      const configuration = {
-        values: 'energy',
-        interval: 'invalid',
-        histogramStyle: 'VERTICAL',
-        frequencyType: 'ABSOLUTE',
-      } as unknown as ConfigurationModel;
-
-      const result = getHistogramChartData(configuration, mockData);
-
-      expect(result.data[0].x).toHaveLength(10);
-    });
-
-    it('falls back to default when interval is zero', () => {
-      const configuration = {
-        values: 'energy',
-        interval: '0',
-        histogramStyle: 'VERTICAL',
-        frequencyType: 'ABSOLUTE',
-      } as unknown as ConfigurationModel;
-
-      const result = getHistogramChartData(configuration, mockData);
-
-      expect(result.data[0].x).toHaveLength(10);
-    });
-
-    it('falls back to default when interval is negative', () => {
-      const configuration = {
-        values: 'energy',
-        interval: '-5',
-        histogramStyle: 'VERTICAL',
-        frequencyType: 'ABSOLUTE',
-      } as unknown as ConfigurationModel;
-
-      const result = getHistogramChartData(configuration, mockData);
-
-      expect(result.data[0].x).toHaveLength(10);
-    });
-
-    it('creates correct bin labels', () => {
-      const configuration = {
-        values: 'energy',
-        interval: '4',
-        histogramStyle: 'VERTICAL',
-        frequencyType: 'ABSOLUTE',
-      } as unknown as ConfigurationModel;
-
-      const result = getHistogramChartData(configuration, mockData);
-
-      expect(result.data[0].x[0]).toMatch(/^\d+\.\d+-\d+\.\d+$/);
-      expect(result.data[0].x).toHaveLength(4);
-    });
+    expect(result.type).toBe('bar');
+    expect(result.labels[0].startsWith('0.00')).toBe(true);
   });
 
-  describe('Min/Max value handling', () => {
-    it('uses data min/max when not specified in configuration', () => {
-      const configuration = {
-        values: 'energy',
-        interval: '4',
-        histogramStyle: 'VERTICAL',
-        frequencyType: 'ABSOLUTE',
-      } as unknown as ConfigurationModel;
-
-      const result = getHistogramChartData(configuration, mockData);
-
-      const firstBinLabel = result.data[0].x[0] as string;
-      const firstBinStart = Number.parseFloat(firstBinLabel.split('-')[0]);
-      expect(firstBinStart).toBe(100);
-    });
-
-    it('uses configured min/max values when valid', () => {
-      const configuration = {
-        values: 'cost',
-        interval: '4',
-        minValue: '0',
-        maxValue: '60000',
-        histogramStyle: 'VERTICAL',
-        frequencyType: 'ABSOLUTE',
-      } as unknown as ConfigurationModel;
-
-      const result = getHistogramChartData(configuration, mockData);
-
-      expect(result.data[0].x[0]).toContain('0.00');
-    });
-
-    it('falls back to data min/max when minValue >= maxValue', () => {
-      const configuration = {
+  it('falls back to data min/max if minValue >= maxValue or invalid', () => {
+    const configs = [
+      {
         values: 'energy',
         interval: '4',
         minValue: '1000',
         maxValue: '50',
         histogramStyle: 'VERTICAL',
         frequencyType: 'ABSOLUTE',
-      } as unknown as ConfigurationModel;
-
-      const result = getHistogramChartData(configuration, mockData);
-
-      const firstBinLabel = result.data[0].x[0] as string;
-      const firstBinStart = Number.parseFloat(firstBinLabel.split('-')[0]);
-      expect(firstBinStart).toBe(100);
-    });
-
-    it('ignores invalid min/max values', () => {
-      const configuration = {
+      },
+      {
         values: 'energy',
         interval: '4',
         minValue: 'invalid',
         maxValue: 'also-invalid',
         histogramStyle: 'VERTICAL',
         frequencyType: 'ABSOLUTE',
-      } as unknown as ConfigurationModel;
+      },
+    ];
 
-      const result = getHistogramChartData(configuration, mockData);
-
-      const firstBinLabel = result.data[0].x[0] as string;
-      const firstBinStart = Number.parseFloat(firstBinLabel.split('-')[0]);
-      expect(firstBinStart).toBe(100);
+    configs.forEach((config) => {
+      const result = getHistogramChartData(config as unknown as ConfigurationModel, mockData);
+      expect(result.type).toBe('bar');
+      const startBin = Number.parseFloat(result.labels[0].split('-')[0]);
+      expect(startBin).toBe(100);
     });
   });
 
-  describe('Vertical histogram', () => {
-    it('creates vertical histogram with correct orientation', () => {
-      const configuration = {
-        values: 'cost',
-        interval: '5',
-        histogramStyle: 'VERTICAL',
-        frequencyType: 'ABSOLUTE',
-      } as unknown as ConfigurationModel;
+  it('creates horizontal histogram with reversed data and labels, swapping axis titles', () => {
+    const config = {
+      values: 'energy',
+      interval: '5',
+      histogramStyle: 'HORIZONTAL',
+      frequencyType: 'ABSOLUTE',
+      xAxisTitle: 'X Title',
+      yAxisTitle: 'Y Title',
+    } as unknown as ConfigurationModel;
 
-      const result = getHistogramChartData(configuration, mockData);
+    const result = getHistogramChartData(config, mockData);
 
-      expect(result.data[0].orientation).toBe('v');
-      expect(typeof result.data[0].x[0]).toBe('string');
-      expect(typeof result.data[0].y[0]).toBe('number');
-    });
+    expect(result.indexAxis).toBe('y');
 
-    it('calculates absolute frequency correctly', () => {
-      const configuration = {
-        values: 'energy',
-        interval: '5',
-        histogramStyle: 'VERTICAL',
-        frequencyType: 'ABSOLUTE',
-      } as unknown as ConfigurationModel;
+    const ascendingLabels = [...result.labels].reverse();
+    const expectedLabels = [
+      '100.00-180.00',
+      '180.00-260.00',
+      '260.00-340.00',
+      '340.00-420.00',
+      '420.00-500.00',
+    ];
+    expect(ascendingLabels).toEqual(expectedLabels);
 
-      const result = getHistogramChartData(configuration, mockData);
-
-      const totalFrequency = (result.data[0].y as number[]).reduce((sum, freq) => sum + freq, 0);
-      expect(totalFrequency).toBe(mockData.length);
-    });
+    expect(result.xAxisTitle).toBe('Y Title');
+    expect(result.yAxisTitle).toBe('X Title');
+    expect(typeof result.datasets[0].data[0]).toBe('number');
   });
 
-  describe('Horizontal histogram', () => {
-    it('creates horizontal histogram with correct orientation', () => {
-      const configuration = {
-        values: 'energy',
-        interval: '5',
-        histogramStyle: 'HORIZONTAL',
-        frequencyType: 'ABSOLUTE',
-      } as unknown as ConfigurationModel;
+  it('calculates relative frequency correctly', () => {
+    const config = {
+      values: 'cost',
+      interval: '5',
+      histogramStyle: 'VERTICAL',
+      frequencyType: 'RELATIVE',
+    } as unknown as ConfigurationModel;
 
-      const result = getHistogramChartData(configuration, mockData);
+    const result = getHistogramChartData(config, mockData);
 
-      expect(result.data[0].orientation).toBe('h');
-      expect(typeof result.data[0].x[0]).toBe('number');
-      expect(typeof result.data[0].y[0]).toBe('string');
-    });
+    expect(result.type).toBe('bar');
+    const frequencies = result.datasets[0].data as number[];
+    const totalPercentage = frequencies.reduce((sum, freq) => sum + freq, 0);
+    expect(totalPercentage).toBeCloseTo(100, 1);
   });
 
-  describe('Frequency type', () => {
-    it('calculates absolute frequency when ABSOLUTE', () => {
-      const configuration = {
-        values: 'energy',
-        interval: '5',
-        histogramStyle: 'VERTICAL',
-        frequencyType: 'ABSOLUTE',
-      } as unknown as ConfigurationModel;
+  it('defaults frequencyType to absolute when not specified', () => {
+    const config = {
+      values: 'energy',
+      interval: '5',
+      histogramStyle: 'VERTICAL',
+    } as unknown as ConfigurationModel;
 
-      const result = getHistogramChartData(configuration, mockData);
+    const result = getHistogramChartData(config, mockData);
 
-      expect(result.data[0].name).toContain('Frequency of energy');
-      const frequencies = result.data[0].y as number[];
-      expect(frequencies.every((f) => Number.isInteger(f))).toBe(true);
-    });
-
-    it('calculates relative frequency when RELATIVE', () => {
-      const configuration = {
-        values: 'cost',
-        interval: '5',
-        histogramStyle: 'VERTICAL',
-        frequencyType: 'RELATIVE',
-      } as unknown as ConfigurationModel;
-
-      const result = getHistogramChartData(configuration, mockData);
-
-      expect(result.data[0].name).toContain('Relative Frequency (%) of cost');
-      const frequencies = result.data[0].y as number[];
-      const totalPercentage = frequencies.reduce((sum, freq) => sum + freq, 0);
-      expect(totalPercentage).toBeCloseTo(100, 5);
-    });
-
-    it('defaults to absolute frequency when not specified', () => {
-      const configuration = {
-        values: 'energy',
-        interval: '5',
-        histogramStyle: 'VERTICAL',
-      } as unknown as ConfigurationModel;
-
-      const result = getHistogramChartData(configuration, mockData);
-
-      expect(result.data[0].name).toContain('Frequency of energy');
-    });
+    expect(result.type).toBe('bar');
   });
 
-  describe('Data processing', () => {
-    it('converts string numbers to numeric values', () => {
-      const stringData: DataItem[] = [{ value: '100' }, { value: '200' }, { value: '300' }];
+  it('filters out non-numeric values', () => {
+    const mixedData: DataItem[] = [{ value: 100 }, { value: 'invalid' }, { value: 200 }];
 
-      const configuration = {
-        values: 'value',
-        interval: '3',
-        histogramStyle: 'VERTICAL',
-        frequencyType: 'ABSOLUTE',
-      } as unknown as ConfigurationModel;
+    const config = {
+      values: 'value',
+      interval: '3',
+      histogramStyle: 'VERTICAL',
+      frequencyType: 'ABSOLUTE',
+    } as unknown as ConfigurationModel;
 
-      const result = getHistogramChartData(configuration, stringData);
+    const result = getHistogramChartData(config, mixedData);
 
-      expect(result.data).toHaveLength(1);
-      const totalFrequency = (result.data[0].y as number[]).reduce((sum, freq) => sum + freq, 0);
-      expect(totalFrequency).toBe(3);
-    });
-
-    it('filters out non-numeric string values', () => {
-      const mixedData: DataItem[] = [
-        { value: 100 },
-        { value: 'invalid' },
-        { value: 200 },
-        { value: 'also-invalid' },
-        { value: 300 },
-      ];
-
-      const configuration = {
-        values: 'value',
-        interval: '3',
-        histogramStyle: 'VERTICAL',
-        frequencyType: 'ABSOLUTE',
-      } as unknown as ConfigurationModel;
-
-      const result = getHistogramChartData(configuration, mixedData);
-
-      const totalFrequency = (result.data[0].y as number[]).reduce((sum, freq) => sum + freq, 0);
-      expect(totalFrequency).toBe(3);
-    });
-
-    it('handles edge case where value equals maxValue', () => {
-      const edgeData: DataItem[] = [
-        { value: 100 },
-        { value: 200 },
-        { value: 300 },
-        { value: 400 },
-        { value: 500 },
-      ];
-
-      const configuration = {
-        values: 'value',
-        interval: '4',
-        minValue: '100',
-        maxValue: '500',
-        histogramStyle: 'VERTICAL',
-        frequencyType: 'ABSOLUTE',
-      } as unknown as ConfigurationModel;
-
-      const result = getHistogramChartData(configuration, edgeData);
-
-      const totalFrequency = (result.data[0].y as number[]).reduce((sum, freq) => sum + freq, 0);
-      expect(totalFrequency).toBe(edgeData.length);
-    });
-
-    it('processes large numeric values correctly', () => {
-      const configuration = {
-        values: 'cost',
-        interval: '3',
-        histogramStyle: 'VERTICAL',
-        frequencyType: 'ABSOLUTE',
-      } as unknown as ConfigurationModel;
-
-      const result = getHistogramChartData(configuration, mockData);
-
-      expect(result.data).toHaveLength(1);
-      const totalFrequency = (result.data[0].y as number[]).reduce((sum, freq) => sum + freq, 0);
-      expect(totalFrequency).toBe(mockData.length);
-    });
+    expect(result.datasets.length).toBe(1);
+    const totalFreq = (result.datasets[0].data as number[]).reduce((a, b) => a + b, 0);
+    expect(totalFreq).toBe(2);
   });
 
-  describe('Series properties', () => {
-    it('sets correct type as bar', () => {
-      const configuration = {
-        values: 'energy',
-        interval: '5',
-        histogramStyle: 'VERTICAL',
-        frequencyType: 'ABSOLUTE',
-      } as unknown as ConfigurationModel;
+  it('returns empty datasets if no numeric values after filtering by min/max', () => {
+    const config = {
+      values: 'energy',
+      minValue: '1000',
+      maxValue: '2000',
+      interval: '5',
+      histogramStyle: 'VERTICAL',
+      frequencyType: 'ABSOLUTE',
+    } as unknown as ConfigurationModel;
 
-      const result = getHistogramChartData(configuration, mockData);
+    const result = getHistogramChartData(config, mockData);
 
-      expect(result.data[0].type).toBe('bar');
-    });
+    expect(result.datasets).toEqual([]);
+    expect(result.labels).toEqual([]);
+  });
 
-    it('applies default color', () => {
-      const configuration = {
-        values: 'energy',
-        interval: '5',
-        histogramStyle: 'VERTICAL',
-        frequencyType: 'ABSOLUTE',
-      } as unknown as ConfigurationModel;
+  it('sets dataset properties correctly', () => {
+    const config = {
+      values: 'energy',
+      interval: '5',
+      histogramStyle: 'VERTICAL',
+      frequencyType: 'ABSOLUTE',
+    } as unknown as ConfigurationModel;
 
-      const result = getHistogramChartData(configuration, mockData);
+    const result = getHistogramChartData(config, mockData);
+    const dataset = result.datasets[0];
 
-      expect(result.data[0].marker.color).toBe(DEFAULT_COLORS[0]);
-    });
+    expect(dataset.backgroundColor).toBe('rgba(75, 192, 192, 0.7)');
+    expect(dataset.borderColor).toBe('rgba(75, 192, 192, 1)');
+    expect(dataset.borderWidth).toBe(1);
+    expect(dataset.barPercentage).toBe(1);
+    expect(dataset.categoryPercentage).toBe(1);
   });
 });

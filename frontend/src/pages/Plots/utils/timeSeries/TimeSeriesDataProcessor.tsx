@@ -4,67 +4,67 @@
  * Authors:
  *   Luis Aviles
  */
+import { ChartDataset } from 'chart.js';
 import { ConfigurationModel } from '../../../../models/dataLayers.model';
 import { convertValuesToArray, DataItem, DEFAULT_COLORS } from '../shared';
 
-export interface TimeSeriesData {
-  type: 'scatter';
-  mode: 'lines';
-  name: string;
-  x: (string | Date)[];
-  y: (string | number)[];
-  line?: {
-    color: string;
-    width?: number;
-  };
-  marker?: {
-    color: string;
-    size?: number;
-  };
+export interface TimeSeriesDataset extends ChartDataset<'line'> {
+  data: (number | null)[];
 }
 
-interface TimeSeriesResult {
+export interface TimeSeriesResult {
+  type: 'line';
   title: string;
-  data: TimeSeriesData[];
+  labels: (string | Date)[];
+  datasets: TimeSeriesDataset[];
   xAxisTitle: string;
   yAxisTitle: string;
 }
 
-const createTimeSeriesData = (
-  categoriesColumn: string,
-  valuesColumn: string,
-  data: DataItem[],
-): TimeSeriesData[] => {
-  const categories = data.map((item) => item[categoriesColumn]);
-  const valuesArray = convertValuesToArray(valuesColumn);
-  // Convert categories to Date objects when possible
-  const dateCategories = categories.map((cat) => {
+function parseCategoriesToDates(categories: unknown[]): (string | Date)[] {
+  return categories.map((cat) => {
     const catString = String(cat);
     const dateValue = new Date(catString);
     return Number.isNaN(dateValue.getTime()) ? catString : dateValue;
   });
+}
 
-  return valuesArray.map((valueKey, idx) => {
-    const values = data.map((item) => item[valueKey]);
+function createTimeSeriesData(
+  categoriesColumn: string,
+  valuesColumn: string,
+  data: DataItem[],
+): { labels: (string | Date)[]; datasets: TimeSeriesDataset[] } {
+  const categories = data.map((item) => item[categoriesColumn]);
+  const labels = parseCategoriesToDates(categories);
+
+  const valuesArray = convertValuesToArray(valuesColumn);
+
+  const datasets: TimeSeriesDataset[] = valuesArray.map((valueKey, idx) => {
+    const values = data.map((item) => {
+      const value = item[valueKey];
+      if (value === null || value === undefined) return null;
+      const numValue = Number(value);
+      return Number.isNaN(numValue) ? null : numValue;
+    });
+
     const color = DEFAULT_COLORS[idx % DEFAULT_COLORS.length];
+    const backgroundColorWithAlpha = color.replace('1)', '0.1)');
 
     return {
-      type: 'scatter' as const,
-      mode: 'lines' as const,
-      name: valueKey,
-      x: dateCategories,
-      y: values,
-      line: {
-        color,
-        width: 2,
-      },
-      marker: {
-        color,
-        size: 6,
-      },
+      label: valueKey,
+      data: values,
+      borderColor: color,
+      backgroundColor: backgroundColorWithAlpha,
+      borderWidth: 2,
+      fill: false,
+      tension: 0.4,
+      pointRadius: 2,
+      pointHoverRadius: 4,
     };
   });
-};
+
+  return { labels, datasets };
+}
 
 export default function getTimeSeriesPlotData(
   configuration: ConfigurationModel,
@@ -72,10 +72,12 @@ export default function getTimeSeriesPlotData(
 ): TimeSeriesResult {
   if (!data.length) {
     return {
+      type: 'line' as const,
       title: configuration.title || 'Time Series Plot',
-      data: [],
-      xAxisTitle: configuration.xAxisTitle,
-      yAxisTitle: configuration.yAxisTitle,
+      labels: [],
+      datasets: [],
+      xAxisTitle: configuration.xAxisTitle || '',
+      yAxisTitle: configuration.yAxisTitle || '',
     };
   }
 
@@ -84,19 +86,25 @@ export default function getTimeSeriesPlotData(
 
   if (!categoriesColumn || !valuesColumn) {
     return {
+      type: 'line' as const,
       title: configuration.title || 'Time Series Plot',
-      data: [],
-      xAxisTitle: configuration.xAxisTitle,
-      yAxisTitle: configuration.yAxisTitle,
+      labels: [],
+      datasets: [],
+      xAxisTitle: configuration.xAxisTitle || '',
+      yAxisTitle: configuration.yAxisTitle || '',
     };
   }
 
-  const timeSeriesData = createTimeSeriesData(categoriesColumn, valuesColumn, data);
+  const { labels, datasets } = createTimeSeriesData(categoriesColumn, valuesColumn, data);
+
+  const valuesLabel = Array.isArray(valuesColumn) ? valuesColumn.join(', ') : valuesColumn;
 
   return {
-    title: configuration.title || `Time Series: ${valuesColumn} over ${categoriesColumn}`,
-    data: timeSeriesData,
-    xAxisTitle: configuration.xAxisTitle,
-    yAxisTitle: configuration.yAxisTitle,
+    type: 'line' as const,
+    title: configuration.title || `Time Series: ${valuesLabel} over ${categoriesColumn}`,
+    labels,
+    datasets,
+    xAxisTitle: configuration.xAxisTitle || categoriesColumn,
+    yAxisTitle: configuration.yAxisTitle || valuesLabel,
   };
 }

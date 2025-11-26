@@ -349,6 +349,20 @@
       "delete_title": "Supprimer le Graphique",
       "delete_body": "Êtes-vous sûr de vouloir supprimer ce graphique ?",
       "loading": "Chargement des graphiques...",
+      "noPlotsAvailable": "Aucun graphique disponible",
+      "export": {
+        "title": "Exporter le Graphique : {{plotName}}",
+        "format": "Format",
+        "image": "Comme une Image",
+        "data": "Comme un Fichier de Données",
+        "exporting": "Exportation...",
+        "error": "Nous avons rencontré un problème lors de l'exportation du fichier",
+        "heightMin": "Minimum height is 100px",
+        "heightMax": "Hauteur maximale est de 3000px",
+        "widthMin": "Largeur minimale est de 100px",
+        "widthMax": "Largeur maximale est de 3000px",
+        "ratio": "Ratio (px)"
+      },
       "errors": {
         "nameExists": "Le nom du graphique existe déjà",
         "invalidJsonConfiguration": "La configuration doit être un objet JSON valide",
@@ -491,7 +505,8 @@
     "of": "de",
     "noRows": "Aucune ligne",
     "only_integers": "Seuls les entiers sont autorisés",
-    "confirm": "Confirmer"
+    "confirm": "Confirmer",
+    "export": "Exporter"
   },
   "errorBoundary": {
     "title": "Oups ! Quelque chose s'est mal passé.",

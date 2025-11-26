@@ -276,3 +276,101 @@ export const deletePlotSchema: FastifySchema = {
     500: errorResponseSchema,
   },
 };
+
+export const exportPlotDataSchema: FastifySchema = {
+  tags: ['Plots'],
+  summary: 'Export plot data',
+  description: 'Exports the data of a specific plot in the desired format.',
+  params: {
+    type: 'object',
+    properties: {
+      dataLayerId: {
+        type: 'string',
+        format: 'uuid',
+        description: 'ID of the data layer associated with the plot',
+      },
+      plotId: {
+        type: 'string',
+        description: 'ID of the plot to export',
+      },
+    },
+    required: ['dataLayerId', 'plotId'],
+  },
+  querystring: {
+    type: 'object',
+    properties: {
+      format: {
+        type: 'string',
+        enum: ['csv', 'json', 'xml'],
+        description: 'Desired export format',
+      },
+    },
+    required: ['format'],
+  },
+  response: {
+    200: {
+      description: 'Plot data exported successfully',
+      type: 'string',
+      produces: ['text/csv', 'application/json', 'application/xml'],
+    },
+    400: errorResponseSchema,
+    403: errorResponseSchema,
+    404: errorResponseSchema,
+    500: errorResponseSchema,
+  },
+};
+
+export const exportPlotImageSchema: FastifySchema = {
+  tags: ['Plots'],
+  summary: 'Export plot as image',
+  description: 'Exports a plot as an image in PNG format.',
+  params: {
+    type: 'object',
+    properties: {
+      dataLayerId: {
+        type: 'string',
+        format: 'uuid',
+        description: 'ID of the data layer associated with the plot',
+      },
+      plotId: {
+        type: 'string',
+        format: 'uuid',
+        description: 'ID of the plot to export',
+      },
+    },
+    required: ['dataLayerId', 'plotId'],
+  },
+  querystring: {
+    type: 'object',
+    properties: {
+      format: {
+        type: 'string',
+        enum: ['jpeg', 'png', 'svg'],
+        description: 'Desired export format',
+      },
+      width: {
+        type: 'number',
+        minimum: 100,
+        maximum: 4000,
+        description: 'Width of the exported image in pixels',
+      },
+      height: {
+        type: 'number',
+        minimum: 100,
+        maximum: 4000,
+        description: 'Height of the exported image in pixels',
+      },
+    },
+    required: ['format'],
+  },
+  response: {
+    200: {
+      description: 'Plot image exported successfully',
+      type: 'string',
+      format: 'binary',
+    },
+    400: errorResponseSchema,
+    404: errorResponseSchema,
+    500: errorResponseSchema,
+  },
+};

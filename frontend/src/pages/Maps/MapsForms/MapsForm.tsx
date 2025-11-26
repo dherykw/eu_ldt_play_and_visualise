@@ -415,6 +415,7 @@ function MapsForm({
           console.error('Error getting plot:', error);
         }
       })}
+      selectedPlotIds={plotFields.map((plot) => plot.id)}
     />
   ) : null;
 

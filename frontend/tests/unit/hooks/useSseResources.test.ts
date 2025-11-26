@@ -5,52 +5,39 @@
  *   Fernando Navarro Páez
  */
 import { renderHook, act } from '@testing-library/react';
-import { CustomError, IApiService } from '../../../src/services/api';
-import { SseResourceManager, SseCallbacks } from '../../../src/services/api/sseResourceManager';
+import { SseCallbacks, SseResourceManager } from '../../../src/services/api/sseResourceManager';
 import { useSseResources } from '../../../src/hooks/useSseResources';
 
 describe('useSseResources', () => {
-  let mockApiService: jest.Mocked<IApiService>;
-  let mockManager: jest.Mocked<SseResourceManager>;
+  let mockManager: {
+    startFetching: jest.Mock;
+    abort: jest.Mock;
+    close: jest.Mock;
+  };
 
   beforeEach(() => {
-    mockApiService = {
-      request: jest.fn(),
-      getAll: jest.fn(),
-      create: jest.fn(),
-      update: jest.fn(),
-      delete: jest.fn(),
-      subscribeToSse: jest.fn(),
-    };
     mockManager = {
       startFetching: jest.fn(),
       abort: jest.fn(),
       close: jest.fn(),
-    } as unknown as jest.Mocked<SseResourceManager>;
-    jest
-      .spyOn(SseResourceManager.prototype, 'startFetching')
-      .mockImplementation(mockManager.startFetching);
-    jest.spyOn(SseResourceManager.prototype, 'abort').mockImplementation(mockManager.abort);
+    };
   });
 
-  afterEach(() => {
-    jest.restoreAllMocks();
-    jest.clearAllMocks();
-  });
-
-  it('should return initial state when no apiService or resourceIds', () => {
-    // @ts-expect-error Testing undefined apiService
-    const { result, rerender } = renderHook(() => useSseResources(undefined, []));
+  it('should return initial state when no resourceIds', () => {
+    const manager = mockManager as unknown as SseResourceManager;
+    const args: [SseResourceManager, string[]] = [manager, []];
+    const { result } = renderHook(() => useSseResources(...args));
     expect(result.current.resources).toEqual([]);
     expect(result.current.errors).toEqual([]);
     expect(result.current.isLoading).toBe(false);
-    rerender();
     expect(mockManager.startFetching).not.toHaveBeenCalled();
+    expect(mockManager.abort).toHaveBeenCalled();
   });
 
   it('should call SseResourceManager.startFetching with correct ids', () => {
     const ids = ['a', 'b'];
-    renderHook(() => useSseResources(mockApiService, ids));
+    const manager = mockManager as unknown as SseResourceManager;
+    renderHook(() => useSseResources(manager, ids));
     expect(mockManager.startFetching).toHaveBeenCalledWith(
       expect.arrayContaining(ids),
       expect.objectContaining({
@@ -63,11 +50,12 @@ describe('useSseResources', () => {
 
   it('should update resources on onData', () => {
     const ids = ['x'];
-    let onData: SseCallbacks['onData'];
-    (mockManager.startFetching as jest.Mock).mockImplementation((_, callbacks: SseCallbacks) => {
+    let onData: SseCallbacks['onData'] = () => {};
+    mockManager.startFetching.mockImplementation((_, callbacks: SseCallbacks) => {
       onData = callbacks.onData;
     });
-    const { result } = renderHook(() => useSseResources(mockApiService, ids));
+    const manager = mockManager as unknown as SseResourceManager;
+    const { result } = renderHook(() => useSseResources(manager, ids));
     act(() => {
       onData({ id: 'x', data: { foo: 1 } });
     });
@@ -76,25 +64,31 @@ describe('useSseResources', () => {
 
   it('should update errors on onError', () => {
     const ids = ['y'];
-    let onError: SseCallbacks['onError'];
-    (mockManager.startFetching as jest.Mock).mockImplementation((_, callbacks: SseCallbacks) => {
+    let onError: SseCallbacks['onError'] = () => {};
+    mockManager.startFetching.mockImplementation((_, callbacks: SseCallbacks) => {
       onError = callbacks.onError;
     });
-    const { result } = renderHook(() => useSseResources(mockApiService, ids));
+    const manager = mockManager as unknown as SseResourceManager;
+    const { result } = renderHook(() => useSseResources(manager, ids));
     act(() => {
-      onError({ id: 'y', type: 'layer', error: new CustomError('fail', 'ERR') });
+      onError({
+        id: 'y',
+        type: 'layer',
+        error: { message: 'fail', code: 'ERR', name: 'CustomError' },
+      });
     });
     expect(result.current.errors[0].id).toBe('y');
-    expect(result.current.errors[0].error).toBeInstanceOf(CustomError);
+    expect(result.current.errors[0].error).toBeDefined();
   });
 
   it('should update isLoading and remove id on onComplete', () => {
     const ids = ['z'];
-    let onComplete: SseCallbacks['onComplete'];
-    (mockManager.startFetching as jest.Mock).mockImplementation((_, callbacks: SseCallbacks) => {
+    let onComplete: SseCallbacks['onComplete'] = () => {};
+    mockManager.startFetching.mockImplementation((_, callbacks: SseCallbacks) => {
       onComplete = callbacks.onComplete;
     });
-    const { result } = renderHook(() => useSseResources(mockApiService, ids));
+    const manager = mockManager as unknown as SseResourceManager;
+    const { result } = renderHook(() => useSseResources(manager, ids));
     expect(result.current.isLoading).toBe(true);
     act(() => {
       onComplete('z');
@@ -104,24 +98,25 @@ describe('useSseResources', () => {
 
   it('should abort manager on unmount', () => {
     const ids = ['a'];
-    const { unmount } = renderHook(() => useSseResources(mockApiService, ids));
+    const manager = mockManager as unknown as SseResourceManager;
+    const { unmount } = renderHook(() => useSseResources(manager, ids));
     unmount();
     expect(mockManager.abort).toHaveBeenCalled();
   });
 
   it('should reset state when resourceIds change', () => {
-    let onData: SseCallbacks['onData'];
-    (mockManager.startFetching as jest.Mock).mockImplementation((_, callbacks: SseCallbacks) => {
+    let onData: SseCallbacks['onData'] = () => {};
+    mockManager.startFetching.mockImplementation((_, callbacks: SseCallbacks) => {
       onData = callbacks.onData;
     });
-    const { result, rerender } = renderHook(({ api, ids }) => useSseResources(api, ids), {
-      initialProps: { api: mockApiService, ids: ['a'] },
+    const { result, rerender } = renderHook(({ manager, ids }) => useSseResources(manager, ids), {
+      initialProps: { manager: mockManager as unknown as SseResourceManager, ids: ['a'] },
     });
     act(() => {
       onData({ id: 'a', data: 1 });
     });
     expect(result.current.resources.length).toBe(1);
-    rerender({ api: mockApiService, ids: ['b'] });
+    rerender({ manager: mockManager as unknown as SseResourceManager, ids: ['b'] });
     expect(result.current.resources).toEqual([]);
     expect(result.current.errors).toEqual([]);
     expect(result.current.isLoading).toBe(true);

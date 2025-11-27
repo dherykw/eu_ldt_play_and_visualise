@@ -18,7 +18,12 @@ import '../../../assets/styles/components.scss';
 import { FormComponentRenderProps } from '../../../components/Forms/FormManager';
 import PVConfirmDelete from '../../../components/Forms/PVConfirmDelete';
 import { getIdFromObjectOrString } from '../../../components/Forms/utils/formUtils';
-import { LayerConfig, MapError, MapStyleInfo } from '../../../components/Maps/maps.interfaces';
+import {
+  LayerConfig,
+  MapError,
+  MapStyleInfo,
+  MapTrackingState,
+} from '../../../components/Maps/maps.interfaces';
 import PVDialog, { ButtonConfig } from '../../../components/PVDialog/PVDialog';
 import { MAP_MODES } from '../../../config/config.const';
 import { APP_ROUTES } from '../../../config/routes.const';
@@ -71,7 +76,6 @@ import MapsFormPlot from './MapsFormPlot';
 import MapsFormToolbar from './MapsFormToolbar';
 import type { MapsFormVisualizationProps } from './MapsFormVisualization';
 import MapsFormVisualization from './MapsFormVisualization';
-import { MapTrackingState } from '../../../components/Maps/MapTracking';
 
 interface MapsFormProps {
   readonly initialData?: Partial<MapsFormData>;
@@ -564,6 +568,7 @@ function MapsForm({
     orientation: null,
     errorGPS: null,
     errorOrientation: null,
+    bearing: 0,
   });
 
   const toolbarContent = (
@@ -633,7 +638,7 @@ function MapsForm({
     onMapStyleData,
     currentMapMode,
     onApplyCompareResult: handleApplyCompareResult,
-    combineBoundary,
+    combineBoundary: { ...combineBoundary, bearing: trackingState.bearing },
     on3DStatusChange: handle3DStatusChange,
   };
 

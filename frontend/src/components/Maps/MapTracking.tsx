@@ -9,16 +9,9 @@ import { useTranslation } from 'react-i18next';
 import { AlertColor, Box } from '@mui/material';
 import GpsFixedIcon from '@mui/icons-material/GpsFixed';
 import PVButton from '../PVButton/PVButton';
-import { useGPS, OrientationData, TrackingError } from '../../hooks/useGPS';
+import { useGPS } from '../../hooks/useGPS';
 import PVSnackbar from '../PVSnackbar/PVSnackbar';
-
-export interface MapTrackingState {
-  isTracking: boolean;
-  currentGPS: GeolocationCoordinates | null;
-  orientation: OrientationData | null;
-  errorGPS: TrackingError | null;
-  errorOrientation: TrackingError | null;
-}
+import { MapTrackingState, TrackingError } from './maps.interfaces';
 
 interface MapTrackingProps {
   readonly onTrackingChange: (state: MapTrackingState) => void;
@@ -92,6 +85,7 @@ function MapTracking({ onTrackingChange }: MapTrackingProps) {
       orientation,
       errorGPS,
       errorOrientation,
+      bearing: hookData.bearing,
     };
 
     return JSON.stringify(trackingState, (key, value) => {

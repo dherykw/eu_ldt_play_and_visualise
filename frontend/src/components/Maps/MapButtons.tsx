@@ -26,7 +26,8 @@ import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { MAP_MODES } from '../../config/config.const';
 import PVButton from '../PVButton/PVButton';
-import MapTracking, { MapTrackingState } from './MapTracking';
+import { MapTrackingState } from './maps.interfaces';
+import MapTracking from './MapTracking';
 
 interface MapButtonsProps {
   readonly handleSetMapMode: (mode: string) => void;

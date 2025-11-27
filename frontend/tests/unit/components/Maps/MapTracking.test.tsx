@@ -5,7 +5,7 @@
  *   Fernando Navarro Páez
  */
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import MapTracking, { MapTrackingState } from '../../../../src/components/Maps/MapTracking';
+import MapTracking from '../../../../src/components/Maps/MapTracking';
 import { useGPS } from '../../../../src/hooks/useGPS';
 
 jest.mock('../../../../src/hooks/useGPS');
@@ -45,7 +45,7 @@ describe('MapTracking', () => {
       jest.advanceTimersByTime(100);
     });
 
-    const expectedState: MapTrackingState = {
+    const expectedState = {
       isTracking: false,
       currentGPS: null,
       orientation: null,

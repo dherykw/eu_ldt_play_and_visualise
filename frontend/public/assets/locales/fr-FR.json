@@ -309,11 +309,13 @@
         "errorImage": "Nous avons rencontré un problème lors de l'exportation du fichier"
       },
       "tracking": {
-        "error_generic": "Une erreur s'est produite lors de la tentative d'obtention de votre position",
+        "error_generic": "Impossible d'obtenir la localisation. Veuillez vérifier le GPS",
         "success": "Suivi de la position activé",
         "permission_denied": "L'autorisation d'accéder à la position a été refusée",
         "unsupported": "Les informations de localisation ne sont pas disponibles",
-        "signal_lost": "La connexion pour obtenir les informations de localisation a été perdue"
+        "signal_lost": "La connexion pour obtenir les informations de localisation a été perdue",
+        "orientation_unsupported": "Orientation non prise en charge. Veuillez vérifier la boussole",
+        "orientation_signal_lost": "La connexion pour obtenir l'orientation a été perdue"
       }
     },
     "cookies": {

@@ -14,11 +14,11 @@ import type {
   LayerConfig,
   MapError,
   MapInitialViewState,
+  MapPosition,
   MapStyleInfo,
 } from '../../../components/Maps/maps.interfaces';
 import MapView from '../../../components/Maps/MapView';
 import { useApiService } from '../../../context/ApiServiceContext';
-import { GeographicalBoundary } from '../../../models/municipalities.model';
 import { MAP_MODES } from '../../../config/config.const';
 
 export interface MapsFormVisualizationProps {
@@ -31,7 +31,7 @@ export interface MapsFormVisualizationProps {
   readonly onMapStyleData: (mapStyleInfo: MapStyleInfo) => void;
   readonly currentMapMode: string;
   readonly onApplyCompareResult?: (layers: LayerConfig[]) => void;
-  readonly combineBoundary: GeographicalBoundary;
+  readonly combineBoundary: MapPosition;
   readonly on3DStatusChange: (enabled: boolean) => void;
 }
 

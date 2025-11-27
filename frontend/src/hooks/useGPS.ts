@@ -5,21 +5,11 @@
  *   Fernando Navarro Páez
  */
 import { useState, useEffect, useCallback } from 'react';
+import { OrientationData, TrackingError } from '../components/Maps/maps.interfaces';
+import { calculateBearing } from '../utils/mapTracking.utils';
 
 interface DeviceOrientationEventStatic {
   requestPermission?: () => Promise<'granted' | 'denied'>;
-}
-
-export interface OrientationData {
-  alpha: number | null;
-  beta: number | null;
-  gamma: number | null;
-  absolute: boolean;
-}
-
-export interface TrackingError {
-  code: string;
-  isPermanent: boolean;
 }
 
 const GEOLOCATION_OPTIONS: PositionOptions = {
@@ -33,6 +23,7 @@ export const useGPS = (enabled: boolean) => {
   const [orientation, setOrientation] = useState<OrientationData | null>(null);
   const [errorGPS, setErrorGPS] = useState<TrackingError | null>(null);
   const [errorOrientation, setErrorOrientation] = useState<TrackingError | null>(null);
+  const [bearing, setBearing] = useState<number>(0);
 
   const reqPermission = useCallback(async () => {
     const doe = DeviceOrientationEvent as unknown as DeviceOrientationEventStatic;
@@ -155,12 +146,24 @@ export const useGPS = (enabled: boolean) => {
     };
   }, [enabled, handleGPSUpdate, handleGPSError, handleOrientationUpdate]);
 
+  useEffect(() => {
+    if (enabled && currentGPS && orientation) {
+      const newBearing = calculateBearing(
+        { currentGPS, orientation, errorGPS: null, errorOrientation: null },
+        globalThis.window,
+        1,
+      );
+      setBearing(newBearing);
+    }
+  }, [currentGPS, orientation, enabled]);
+
   return {
     currentGPS,
     orientation,
     errorGPS,
     errorOrientation,
     reqPermission,
+    bearing,
   };
 };
 

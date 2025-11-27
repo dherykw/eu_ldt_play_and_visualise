@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/indent */
 // SPDX-License-Identifier: EUPL-1.2
 /*
  * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
@@ -143,58 +142,65 @@ function PlotPreview({
 
   const indexAxisValue = 'indexAxis' in plotResult ? plotResult.indexAxis : 'x';
 
+  const getScalesConfig = () => {
+    if (plotResult.type === 'bar' || plotResult.type === 'line') {
+      return {
+        x: {
+          title: {
+            display: true,
+            text: plotResult.xAxisTitle || '',
+            font: {
+              family: 'Open Sans, sans-serif',
+              size: 14,
+            },
+          },
+          ticks: {
+            autoSkip: true,
+            maxRotation: 45,
+            minRotation: 0,
+          },
+        },
+        y: {
+          title: {
+            display: true,
+            text: plotResult.yAxisTitle || '',
+            font: {
+              family: 'Open Sans, sans-serif',
+              size: 14,
+            },
+          },
+        },
+      };
+    }
+
+    if (plotResult.type === 'scatter') {
+      return {
+        x: {
+          title: {
+            display: true,
+            text: plotResult.xAxisTitle || '',
+          },
+        },
+        y: {
+          title: {
+            display: true,
+            text: plotResult.yAxisTitle || '',
+          },
+        },
+      };
+    }
+
+    return undefined;
+  };
+
+  const scales = getScalesConfig();
+
   const options = {
     ...commonOptions,
     ...(plotResult.type === 'bar' || plotResult.type === 'line'
-      ? {
-          indexAxis: indexAxisValue ?? 'x',
-          scales: {
-            x: {
-              title: {
-                display: true,
-                text: plotResult.xAxisTitle || '',
-                font: {
-                  family: 'Open Sans, sans-serif',
-                  size: 14,
-                },
-              },
-              ticks: {
-                autoSkip: true,
-                maxRotation: 45,
-                minRotation: 0,
-              },
-            },
-            y: {
-              title: {
-                display: true,
-                text: plotResult.yAxisTitle || '',
-                font: {
-                  family: 'Open Sans, sans-serif',
-                  size: 14,
-                },
-              },
-            },
-          },
-        }
+      ? { indexAxis: indexAxisValue ?? 'x' }
       : {}),
-    ...(plotResult.type === 'scatter'
-      ? {
-          scales: {
-            x: {
-              title: {
-                display: true,
-                text: plotResult.xAxisTitle || '',
-              },
-            },
-            y: {
-              title: {
-                display: true,
-                text: plotResult.yAxisTitle || '',
-              },
-            },
-          },
-        }
-      : {}),
+    ...(scales ? { scales } : {}),
   };
 
   const chartStyle = {

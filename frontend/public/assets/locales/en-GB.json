@@ -335,7 +335,7 @@
       }
     },
     "plots": {
-      "home": "Plots Associated to [{{dataLayerName}}]",
+      "home": "Plots Associated to {{dataLayerName}}",
       "create": "New Plot",
       "create_success": "A new plot has been added",
       "edit": "Edit Plot",

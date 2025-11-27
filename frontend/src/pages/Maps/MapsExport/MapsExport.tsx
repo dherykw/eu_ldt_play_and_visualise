@@ -4,11 +4,11 @@
  * Authors:
  *   Diego Urseira
  */
-import CancelOutlinedIcon from '@mui/icons-material/CancelOutlined';
-import { Alert, Box, Button, useTheme } from '@mui/material';
+import { Box, Button, useTheme } from '@mui/material';
 import React, { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
+import PVSnackbar from '../../../components/PVSnackbar/PVSnackbar';
 import { CustomError } from '../../../services/api/IApiService';
 import {
   DATA_TYPE,
@@ -52,18 +52,8 @@ function MapsExport({ onSubmit, error }: MapsExportProps): React.ReactElement {
   return (
     <form id="map-export-form" data-testid="map-export-form" onSubmit={handleSubmit(onSubmit)}>
       {error && (
-        <Box sx={{ mt: 2 }}>
-          <Alert
-            severity="error"
-            icon={<CancelOutlinedIcon fontSize="inherit" />}
-            data-testid="export-error-message"
-            sx={{
-              borderRadius: '8px',
-              backgroundColor: '#FFD9DD',
-            }}
-          >
-            {error.message}
-          </Alert>
+        <Box sx={{ mt: 2 }} data-testid="export-error-message">
+          <PVSnackbar severity="error" message={error.message} />
         </Box>
       )}
       <Box

@@ -335,7 +335,7 @@
       }
     },
     "plots": {
-      "home": "Diagramme zu [{{dataLayerName}}]",
+      "home": "Diagramme zu {{dataLayerName}}",
       "create": "Neues Diagramm",
       "create_success": "Ein neues Diagramm wurde hinzugefügt",
       "edit": "Diagramm bearbeiten",

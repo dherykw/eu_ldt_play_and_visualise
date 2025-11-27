@@ -335,7 +335,7 @@
       }
     },
     "plots": {
-      "home": "Graphiques Associés à [{{dataLayerName}}]",
+      "home": "Graphiques Associés à {{dataLayerName}}",
       "create": "Nouveau Graphique",
       "create_success": "Un nouveau graphique a été ajouté",
       "edit": "Modifier le Graphique",

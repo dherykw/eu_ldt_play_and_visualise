@@ -5,7 +5,7 @@
  * Authors:
  *   Luis Aviles
  */
-import { Alert, CircularProgress, Typography } from '@mui/material';
+import { CircularProgress, Typography } from '@mui/material';
 import Box from '@mui/material/Box';
 import { useContext, useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -19,6 +19,7 @@ import {
   PlotExportFormData,
 } from '../../utils/exportPlots';
 import PVDialog from '../PVDialog/PVDialog';
+import PVSnackbar from '../PVSnackbar/PVSnackbar';
 import ExportDataForm from './ExportDataForm';
 import ExportImageForm from './ExportImageForm';
 import ExportTypeTabs from './ExportTypeTaps';
@@ -134,8 +135,7 @@ function ExportPlots({ open, onClose, plot }: ExportPlotsProps) {
     } catch (err) {
       // eslint-disable-next-line no-console
       console.error('Error exporting plot as data file:', err);
-      const errorMessage = err instanceof Error ? err.message : t('domains.plots.export.error');
-      setError(errorMessage);
+      setError(t('domains.plots.export.error'));
     } finally {
       setIsExporting(false);
     }
@@ -174,8 +174,7 @@ function ExportPlots({ open, onClose, plot }: ExportPlotsProps) {
     } catch (err) {
       // eslint-disable-next-line no-console
       console.error('Error exporting plot as image:', err);
-      const errorMessage = err instanceof Error ? err.message : t('domains.plots.export.error');
-      setError(errorMessage);
+      setError(t('domains.plots.export.error'));
     } finally {
       setIsExporting(false);
     }
@@ -216,7 +215,11 @@ function ExportPlots({ open, onClose, plot }: ExportPlotsProps) {
           <ExportDataForm control={control} />
         )}
       </form>
-      {error && <Alert severity="error">{error}</Alert>}
+      {error && (
+        <Box sx={{ mt: 2 }} data-testid="export-error-message">
+          <PVSnackbar severity="error" message={error} />
+        </Box>
+      )}
 
       {isExporting && (
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>

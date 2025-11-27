@@ -8,7 +8,6 @@ import { ConfigurationModel } from '../../../../../src/models/dataLayers.model';
 import getPieChartData from '../../../../../src/pages/Plots/utils/pieChart/PieChartDataProcessor';
 import { DataItem, DEFAULT_COLORS } from '../../../../../src/pages/Plots/utils/shared';
 
-// Mock convertValuesToArray from shared
 jest.mock('../../../../../src/pages/Plots/utils/shared', () => {
   const actual = jest.requireActual('../../../../../src/pages/Plots/utils/shared');
   return {
@@ -24,322 +23,112 @@ jest.mock('../../../../../src/pages/Plots/utils/shared', () => {
 
 describe('getPieChartData', () => {
   const mockData: DataItem[] = [
-    { category: 'Residential', value: 150, region: 'North' },
-    { category: 'Commercial', value: 250, region: 'South' },
-    { category: 'Industrial', value: 400, region: 'East' },
-    { category: 'Public', value: 100, region: 'West' },
+    { category: 'Residential', value1: 150, value2: 50 },
+    { category: 'Commercial', value1: 250, value2: 100 },
+    { category: 'Industrial', value1: 400, value2: 150 },
+    { category: 'Public', value1: 100, value2: 30 },
   ];
 
   afterEach(() => {
     jest.clearAllMocks();
   });
 
-  describe('Basic functionality', () => {
-    it('returns correct structure with title', () => {
-      const configuration = {
-        title: 'Energy Distribution by Category',
-        categories: 'category',
-        values: 'value',
-      } as unknown as ConfigurationModel;
+  it('returns empty data and labels if no categoryField or values provided', () => {
+    const configuration = {
+      title: 'Empty Pie',
+      values: [],
+    } as unknown as ConfigurationModel;
 
-      const result = getPieChartData(configuration, mockData);
+    const result = getPieChartData(configuration, []);
 
-      expect(result.title).toBe('Energy Distribution by Category');
-      expect(result.data).toBeDefined();
-      expect(Array.isArray(result.data)).toBe(true);
-    });
-
-    it('returns empty string for title when not provided', () => {
-      const configuration = {
-        categories: 'category',
-        values: 'value',
-      } as unknown as ConfigurationModel;
-
-      const result = getPieChartData(configuration, mockData);
-
-      expect(result.title).toBe('');
-    });
-
-    it('returns empty data array when neither categories nor legend is provided', () => {
-      const configuration = {
-        title: 'Empty Pie Chart',
-        values: 'value',
-      } as unknown as ConfigurationModel;
-
-      const result = getPieChartData(configuration, mockData);
-
-      expect(result.data).toEqual([]);
-    });
-
-    it('returns empty data array when values is not provided', () => {
-      const configuration = {
-        title: 'Empty Pie Chart',
-        categories: 'category',
-      } as unknown as ConfigurationModel;
-
-      const result = getPieChartData(configuration, mockData);
-
-      expect(result.data).toEqual([]);
-    });
+    expect(result.type).toBe('pie');
+    expect(result.labels).toEqual([]);
+    expect(result.datasets).toEqual([]);
+    expect(result.title).toBe('Empty Pie');
   });
 
-  describe('Pie chart using categories', () => {
-    it('creates pie chart with correct labels from categories', () => {
-      const configuration = {
-        title: 'Distribution by Category',
-        categories: 'category',
-        values: 'value',
-      } as unknown as ConfigurationModel;
+  it('aggregates data by category and creates multiple datasets', () => {
+    const configuration = {
+      title: 'Energy Distribution',
+      categories: 'category',
+      values: ['value1', 'value2'],
+    } as unknown as ConfigurationModel;
 
-      const result = getPieChartData(configuration, mockData);
+    const result = getPieChartData(configuration, mockData);
 
-      expect(result.data).toHaveLength(1);
-      expect(result.data[0].labels).toEqual(['Residential', 'Commercial', 'Industrial', 'Public']);
+    expect(result.type).toBe('pie');
+    expect(result.title).toBe('Energy Distribution');
+    expect(result.labels).toHaveLength(4);
+
+    result.labels.forEach((label, idx) => {
+      expect(label).toMatch(new RegExp(`${mockData[idx].category} \\(\\d+\\.\\d%\\)`));
     });
 
-    it('creates pie chart with correct values from categories', () => {
-      const configuration = {
-        categories: 'category',
-        values: 'value',
-      } as unknown as ConfigurationModel;
+    expect(result.datasets).toHaveLength(2);
 
-      const result = getPieChartData(configuration, mockData);
+    const sumValues1 = mockData.reduce((acc, curr) => acc + Number(curr.value1), 0);
+    const sumValues2 = mockData.reduce((acc, curr) => acc + Number(curr.value2), 0);
 
-      expect(result.data[0].values).toEqual([150, 250, 400, 100]);
-    });
+    expect(result.datasets[0].data.reduce((a, b) => a + Number(b), 0)).toBe(sumValues1);
+    expect(result.datasets[1].data.reduce((a, b) => a + Number(b), 0)).toBe(sumValues2);
 
-    it('sets correct type as pie', () => {
-      const configuration = {
-        categories: 'category',
-        values: 'value',
-      } as unknown as ConfigurationModel;
-
-      const result = getPieChartData(configuration, mockData);
-
-      expect(result.data[0].type).toBe('pie');
-    });
-
-    it('applies colors from DEFAULT_COLORS', () => {
-      const configuration = {
-        categories: 'category',
-        values: 'value',
-      } as unknown as ConfigurationModel;
-
-      const result = getPieChartData(configuration, mockData);
-
-      expect(result.data[0].marker.colors).toEqual(DEFAULT_COLORS.slice(0, 4));
-      expect(result.data[0].marker.colors).toHaveLength(4);
-    });
-
-    it('uses only first value column when multiple values provided', () => {
-      const configuration = {
-        categories: 'category',
-        values: ['value', 'region'],
-      } as unknown as ConfigurationModel;
-
-      const result = getPieChartData(configuration, mockData);
-
-      expect(result.data[0].values).toEqual([150, 250, 400, 100]);
-      expect(result.data).toHaveLength(1);
-    });
+    expect(result.datasets[0].backgroundColor).toHaveLength(mockData.length);
+    expect(result.datasets[0].borderColor).toHaveLength(mockData.length);
   });
 
-  describe('Pie chart using legend', () => {
-    it('creates pie chart with correct labels from legend', () => {
-      const configuration = {
-        title: 'Distribution by Region',
-        legend: 'region',
-        values: 'value',
-      } as unknown as ConfigurationModel;
+  it('prioritizes legend over categories if legend provided', () => {
+    const configuration = {
+      legend: 'category',
+      categories: 'unused',
+      values: 'value1',
+    } as unknown as ConfigurationModel;
 
-      const result = getPieChartData(configuration, mockData);
+    const result = getPieChartData(configuration, mockData);
 
-      expect(result.data).toHaveLength(1);
-      expect(result.data[0].labels).toEqual(['North', 'South', 'East', 'West']);
-    });
-
-    it('creates pie chart with correct values from legend', () => {
-      const configuration = {
-        legend: 'region',
-        values: 'value',
-      } as unknown as ConfigurationModel;
-
-      const result = getPieChartData(configuration, mockData);
-
-      expect(result.data[0].values).toEqual([150, 250, 400, 100]);
-    });
-
-    it('sets correct type as pie when using legend', () => {
-      const configuration = {
-        legend: 'region',
-        values: 'value',
-      } as unknown as ConfigurationModel;
-
-      const result = getPieChartData(configuration, mockData);
-
-      expect(result.data[0].type).toBe('pie');
-    });
-
-    it('applies colors from DEFAULT_COLORS when using legend', () => {
-      const configuration = {
-        legend: 'region',
-        values: 'value',
-      } as unknown as ConfigurationModel;
-
-      const result = getPieChartData(configuration, mockData);
-
-      expect(result.data[0].marker.colors).toEqual(DEFAULT_COLORS.slice(0, 4));
-    });
+    expect(result.labels[0]).toMatch(new RegExp(`${mockData[0].category}`));
   });
 
-  describe('Priority between categories and legend', () => {
-    it('prioritizes categories over legend when both are provided', () => {
-      const configuration = {
-        categories: 'category',
-        legend: 'region',
-        values: 'value',
-      } as unknown as ConfigurationModel;
+  it('handles numeric category labels correctly', () => {
+    const numericData: DataItem[] = [
+      { id: 1, value1: 100 },
+      { id: 2, value1: 200 },
+      { id: 3, value1: 300 },
+    ];
 
-      const result = getPieChartData(configuration, mockData);
+    const configuration = {
+      categories: 'id',
+      values: 'value1',
+    } as unknown as ConfigurationModel;
 
-      expect(result.data[0].labels).toEqual(['Residential', 'Commercial', 'Industrial', 'Public']);
-      expect(result.data[0].labels).not.toEqual(['North', 'South', 'East', 'West']);
-    });
+    const result = getPieChartData(configuration, numericData);
+
+    expect(result.labels[0]).toContain('1');
+    expect(result.labels).toHaveLength(3);
   });
 
-  describe('Data with different sizes', () => {
-    it('handles single data point', () => {
-      const singleData: DataItem[] = [{ category: 'Residential', value: 150 }];
+  it('handles single data point', () => {
+    const singleData: DataItem[] = [{ category: 'Single', value1: 100 }];
 
-      const configuration = {
-        categories: 'category',
-        values: 'value',
-      } as unknown as ConfigurationModel;
+    const configuration = {
+      categories: 'category',
+      values: 'value1',
+    } as unknown as ConfigurationModel;
 
-      const result = getPieChartData(configuration, singleData);
+    const result = getPieChartData(configuration, singleData);
 
-      expect(result.data[0].labels).toEqual(['Residential']);
-      expect(result.data[0].values).toEqual([150]);
-      expect(result.data[0].marker.colors).toEqual([DEFAULT_COLORS[0]]);
-    });
-
-    it('limits colors to DEFAULT_COLORS length when data exceeds available colors', () => {
-      const manyData: DataItem[] = Array.from({ length: 10 }, (_, i) => ({
-        category: `Category${i}`,
-        value: (i + 1) * 10,
-      }));
-
-      const configuration = {
-        categories: 'category',
-        values: 'value',
-      } as unknown as ConfigurationModel;
-
-      const result = getPieChartData(configuration, manyData);
-
-      expect(result.data[0].labels).toHaveLength(10);
-      expect(result.data[0].values).toHaveLength(10);
-      expect(result.data[0].marker.colors).toHaveLength(DEFAULT_COLORS.length);
-      expect(result.data[0].marker.colors).toEqual(DEFAULT_COLORS);
-    });
-
-    it('handles empty data array', () => {
-      const configuration = {
-        categories: 'category',
-        values: 'value',
-      } as unknown as ConfigurationModel;
-
-      const result = getPieChartData(configuration, []);
-
-      expect(result.data[0].labels).toEqual([]);
-      expect(result.data[0].values).toEqual([]);
-      expect(result.data[0].marker.colors).toEqual([]);
-    });
+    expect(result.labels).toHaveLength(1);
+    expect(result.datasets[0].data).toEqual([100]);
+    expect(result.datasets[0].backgroundColor).toEqual([DEFAULT_COLORS[0]]);
   });
 
-  describe('Data types', () => {
-    it('handles numeric labels', () => {
-      const numericData: DataItem[] = [
-        { id: 1, value: 100 },
-        { id: 2, value: 200 },
-        { id: 3, value: 300 },
-      ];
+  it('returns empty labels and datasets when categoryField is missing', () => {
+    const configuration = {
+      values: 'value1',
+    } as unknown as ConfigurationModel;
 
-      const configuration = {
-        categories: 'id',
-        values: 'value',
-      } as unknown as ConfigurationModel;
+    const result = getPieChartData(configuration, mockData);
 
-      const result = getPieChartData(configuration, numericData);
-
-      expect(result.data[0].labels).toEqual([1, 2, 3]);
-      expect(result.data[0].values).toEqual([100, 200, 300]);
-    });
-
-    it('handles string values', () => {
-      const stringValueData: DataItem[] = [
-        { category: 'A', value: '100' },
-        { category: 'B', value: '200' },
-        { category: 'C', value: '300' },
-      ];
-
-      const configuration = {
-        categories: 'category',
-        values: 'value',
-      } as unknown as ConfigurationModel;
-
-      const result = getPieChartData(configuration, stringValueData);
-
-      expect(result.data[0].values).toEqual(['100', '200', '300']);
-    });
-
-    it('handles mixed type labels', () => {
-      const mixedData: DataItem[] = [
-        { label: 'First', value: 100 },
-        { label: 2, value: 200 },
-        { label: 'Third', value: 300 },
-      ];
-
-      const configuration = {
-        categories: 'label',
-        values: 'value',
-      } as unknown as ConfigurationModel;
-
-      const result = getPieChartData(configuration, mixedData);
-
-      expect(result.data[0].labels).toEqual(['First', 2, 'Third']);
-    });
-  });
-
-  describe('Color assignment', () => {
-    it('assigns colors sequentially from DEFAULT_COLORS', () => {
-      const configuration = {
-        categories: 'category',
-        values: 'value',
-      } as unknown as ConfigurationModel;
-
-      const result = getPieChartData(configuration, mockData);
-
-      expect(result.data[0].marker.colors[0]).toBe(DEFAULT_COLORS[0]);
-      expect(result.data[0].marker.colors[1]).toBe(DEFAULT_COLORS[1]);
-      expect(result.data[0].marker.colors[2]).toBe(DEFAULT_COLORS[2]);
-      expect(result.data[0].marker.colors[3]).toBe(DEFAULT_COLORS[3]);
-    });
-
-    it('limits colors to data length when data is smaller than DEFAULT_COLORS', () => {
-      const smallData: DataItem[] = [
-        { category: 'A', value: 100 },
-        { category: 'B', value: 200 },
-      ];
-
-      const configuration = {
-        categories: 'category',
-        values: 'value',
-      } as unknown as ConfigurationModel;
-
-      const result = getPieChartData(configuration, smallData);
-
-      expect(result.data[0].marker.colors).toHaveLength(2);
-      expect(result.data[0].marker.colors).toEqual(DEFAULT_COLORS.slice(0, 2));
-    });
+    expect(result.labels).toEqual([]);
+    expect(result.datasets).toEqual([]);
   });
 });

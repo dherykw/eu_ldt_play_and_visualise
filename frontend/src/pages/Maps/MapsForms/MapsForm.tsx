@@ -37,7 +37,7 @@ import { GeographicalBoundary, MunicipalitiesModel } from '../../../models/munic
 import { PlotsModel } from '../../../models/plots.model';
 import { CustomError, IApiService } from '../../../services/api/IApiService';
 import { sortByBeforeKey, withBeforeKeysFromOrder } from '../../../utils/layerOrder';
-import { combineBoundaries } from '../../../utils/mapBoundaries';
+import { calculateBoundaryFromPoint, combineBoundaries } from '../../../utils/mapBoundaries';
 import { applyResolutionMultiplier, calculateBaseDimensions } from '../../../utils/mapExportUtils';
 import {
   deleteMapLayer,
@@ -71,6 +71,7 @@ import MapsFormPlot from './MapsFormPlot';
 import MapsFormToolbar from './MapsFormToolbar';
 import type { MapsFormVisualizationProps } from './MapsFormVisualization';
 import MapsFormVisualization from './MapsFormVisualization';
+import { MapTrackingState } from '../../../components/Maps/MapTracking';
 
 interface MapsFormProps {
   readonly initialData?: Partial<MapsFormData>;
@@ -415,6 +416,7 @@ function MapsForm({
           console.error('Error getting plot:', error);
         }
       })}
+      selectedPlotIds={plotFields.map((plot) => plot.id)}
     />
   ) : null;
 
@@ -556,6 +558,14 @@ function MapsForm({
 
   const handleSetMapMode = useCallback((mode: string) => setCurrentMapMode(mode), []);
 
+  const [trackingState, setTrackingState] = useState<MapTrackingState>({
+    isTracking: false,
+    currentGPS: null,
+    orientation: null,
+    errorGPS: null,
+    errorOrientation: null,
+  });
+
   const toolbarContent = (
     <MapsFormToolbar
       isSidebarOpen={isSidebarOpen}
@@ -571,6 +581,7 @@ function MapsForm({
       hasLayers={layerFields.length > 0}
       handleValidateFields={handleValidateBeforeSave}
       enable3D={is3DEnabled}
+      onTrackingChange={setTrackingState}
     />
   );
 
@@ -601,7 +612,10 @@ function MapsForm({
     };
   }, [selectedMunicipalities, apiService]);
 
-  const combineBoundary = combineBoundaries(boundaries ?? []);
+  // eslint-disable-next-line prettier/prettier
+  const combineBoundary = trackingState.isTracking && trackingState.currentGPS
+      ? calculateBoundaryFromPoint(trackingState.currentGPS, 0.25)
+      : combineBoundaries(boundaries ?? []);
 
   useEffect(() => {
     if (!is3DEnabled && currentMapMode === MAP_MODES.THREE_D_VIEW) {

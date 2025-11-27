@@ -34,6 +34,7 @@ describe('MapButtons', () => {
         currentMapMode={MAP_MODES.SUMMARY}
         hasLayers
         enable3D={false}
+        onTrackingChange={() => {}}
       />,
     );
 
@@ -57,6 +58,7 @@ describe('MapButtons', () => {
         currentMapMode={MAP_MODES.TWO_D_VIEW}
         hasLayers
         enable3D={false}
+        onTrackingChange={() => {}}
       />,
     );
 
@@ -85,6 +87,7 @@ describe('MapButtons', () => {
         currentMapMode={MAP_MODES.TWO_D_VIEW}
         hasLayers
         enable3D
+        onTrackingChange={() => {}}
       />,
     );
     const summaryButton = screen.getByText('domains.maps.buttons.summary').closest('button');
@@ -102,6 +105,7 @@ describe('MapButtons', () => {
         currentMapMode={MAP_MODES.TWO_D_VIEW}
         hasLayers
         enable3D
+        onTrackingChange={() => {}}
       />,
     );
     const compareButton = screen.getByText('domains.maps.buttons.compare').closest('button');
@@ -119,6 +123,7 @@ describe('MapButtons', () => {
         currentMapMode={MAP_MODES.TWO_D_VIEW}
         hasLayers
         enable3D
+        onTrackingChange={() => {}}
       />,
     );
 
@@ -141,6 +146,7 @@ describe('MapButtons', () => {
         currentMapMode={MAP_MODES.SUMMARY}
         hasLayers
         enable3D={false}
+        onTrackingChange={() => {}}
       />,
     );
 
@@ -166,6 +172,7 @@ describe('MapButtons', () => {
         currentMapMode={MAP_MODES.TWO_D_VIEW}
         hasLayers
         enable3D
+        onTrackingChange={() => {}}
       />,
     );
 
@@ -190,6 +197,7 @@ describe('MapButtons', () => {
         currentMapMode={MAP_MODES.TWO_D_VIEW}
         hasLayers
         enable3D={false}
+        onTrackingChange={() => {}}
       />,
     );
 
@@ -212,6 +220,7 @@ describe('MapButtons', () => {
         currentMapMode={MAP_MODES.SUMMARY}
         hasLayers
         enable3D
+        onTrackingChange={() => {}}
       />,
     );
 
@@ -230,6 +239,7 @@ describe('MapButtons', () => {
         currentMapMode={MAP_MODES.TWO_D_VIEW}
         hasLayers={false}
         enable3D
+        onTrackingChange={() => {}}
       />,
     );
 
@@ -250,6 +260,7 @@ describe('MapButtons', () => {
         currentMapMode={MAP_MODES.SUMMARY}
         hasLayers
         enable3D
+        onTrackingChange={() => {}}
       />,
     );
 

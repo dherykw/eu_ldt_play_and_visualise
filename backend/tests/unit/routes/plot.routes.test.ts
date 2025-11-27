@@ -2,8 +2,8 @@
 /*
  * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
  * Authors:
- *   Fernando Navarro Páez
  *   Luis Aviles
+ *   Fernando Navarro Páez
  */
 import Fastify from 'fastify';
 import { constants as HTTP_CONSTANTS } from 'node:http2';
@@ -21,6 +21,8 @@ describe('plotRoutes', () => {
   beforeEach(async () => {
     server = Fastify();
     process.env.JWT_SECRET = 'test-secret';
+
+    vi.clearAllMocks();
 
     vi.spyOn(controller, 'createPlot').mockImplementation(
       async (req, reply) => {
@@ -124,6 +126,77 @@ describe('plotRoutes', () => {
           associationType: req.body.associationType,
           plotType: req.body.plotType,
         });
+      }
+    );
+
+    vi.spyOn(controller, 'exportPlotAsDataFile').mockImplementation(
+      async (req, reply) => {
+        if (req.params.dataLayerId === '123e4567-e89b-12d3-a456-426614174999') {
+          return reply
+            .status(HTTP_CONSTANTS.HTTP_STATUS_NOT_FOUND)
+            .send({ error: 'Not Found', details: 'DataLayer not found' });
+        }
+        if (req.params.plotId === '123e4567-e89b-12d3-a456-426614174002') {
+          return reply
+            .status(HTTP_CONSTANTS.HTTP_STATUS_NOT_FOUND)
+            .send({ error: 'Not Found', details: 'Plot not found' });
+        }
+        if (!req.query.format) {
+          return reply
+            .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
+            .send({ error: 'Bad Request', details: 'Format is required' });
+        }
+        if (!['json', 'csv', 'xml'].includes(req.query.format)) {
+          return reply.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+            error: 'Invalid format',
+            details: `Unsupported format: ${req.query.format}`,
+          });
+        }
+        return reply
+          .header(
+            'Content-Type',
+            `application/${req.query.format}; charset=utf-8`
+          )
+          .header(
+            'Content-Disposition',
+            `attachment; filename="plot-data.${req.query.format}"`
+          )
+          .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
+          .send('mock-data-content');
+      }
+    );
+
+    vi.spyOn(controller, 'exportPlotAsImage').mockImplementation(
+      async (req, reply) => {
+        if (req.params.dataLayerId === '123e4567-e89b-12d3-a456-426614174999') {
+          return reply
+            .status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR)
+            .send({ error: 'Error exporting plot as image' });
+        }
+        if (req.params.plotId === '123e4567-e89b-12d3-a456-426614174002') {
+          return reply
+            .status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR)
+            .send({ error: 'Error exporting plot as image' });
+        }
+        const format = req.query.format ?? 'png';
+        const mimeTypes: Record<string, string> = {
+          png: 'image/png',
+          jpeg: 'image/jpeg',
+          svg: 'image/svg+xml',
+        };
+        const extensions: Record<string, string> = {
+          png: 'png',
+          jpeg: 'jpg',
+          svg: 'svg',
+        };
+        return reply
+          .header('Content-Type', mimeTypes[format])
+          .header(
+            'Content-Disposition',
+            `attachment; filename="plot_${req.params.plotId}.${extensions[format]}"`
+          )
+          .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
+          .send(Buffer.from('mock-image-data'));
       }
     );
 
@@ -435,6 +508,252 @@ describe('plotRoutes', () => {
         details: 'DataLayer not found',
       });
       expect(controller.findDataLayerByName).toHaveBeenCalled();
+    });
+  });
+
+  describe('GET /dataLayers/:dataLayerId/plots/:plotId/export', () => {
+    test('denies access if user does not have Technician or Administrator role', async () => {
+      vi.spyOn(authProvider, 'getUserInfo').mockResolvedValue({
+        roles: ['User'],
+        sub: 'owner-id',
+      });
+
+      const response = await server.inject({
+        method: 'GET',
+        url: '/dataLayers/123e4567-e89b-12d3-a456-426614174000/plots/123e4567-e89b-12d3-a456-426614174001/export?format=json',
+        headers: {
+          authorization: FAKE_TOKEN,
+        },
+      });
+
+      expect(response.statusCode).toBe(HTTP_CONSTANTS.HTTP_STATUS_FORBIDDEN);
+      expect(response.json()).toEqual({
+        error: 'Forbidden: insufficient permissions',
+      });
+      expect(controller.exportPlotAsDataFile).not.toHaveBeenCalled();
+    });
+
+    test('exports plot data successfully in JSON format', async () => {
+      const response = await server.inject({
+        method: 'GET',
+        url: '/dataLayers/123e4567-e89b-12d3-a456-426614174000/plots/123e4567-e89b-12d3-a456-426614174001/export?format=json',
+        headers: {
+          authorization: FAKE_TOKEN,
+        },
+      });
+
+      expect(response.statusCode).toBe(HTTP_CONSTANTS.HTTP_STATUS_OK);
+      expect(response.headers['content-type']).toBe(
+        'application/json; charset=utf-8'
+      );
+      expect(response.headers['content-disposition']).toBe(
+        'attachment; filename="plot-data.json"'
+      );
+      expect(controller.exportPlotAsDataFile).toHaveBeenCalled();
+    });
+
+    test('exports plot data successfully in CSV format', async () => {
+      const response = await server.inject({
+        method: 'GET',
+        url: '/dataLayers/123e4567-e89b-12d3-a456-426614174000/plots/123e4567-e89b-12d3-a456-426614174001/export?format=csv',
+        headers: {
+          authorization: FAKE_TOKEN,
+        },
+      });
+
+      expect(response.statusCode).toBe(HTTP_CONSTANTS.HTTP_STATUS_OK);
+      expect(response.headers['content-type']).toBe(
+        'application/csv; charset=utf-8'
+      );
+      expect(controller.exportPlotAsDataFile).toHaveBeenCalled();
+    });
+
+    test('exports plot data successfully in XML format', async () => {
+      const response = await server.inject({
+        method: 'GET',
+        url: '/dataLayers/123e4567-e89b-12d3-a456-426614174000/plots/123e4567-e89b-12d3-a456-426614174001/export?format=xml',
+        headers: {
+          authorization: FAKE_TOKEN,
+        },
+      });
+
+      expect(response.statusCode).toBe(HTTP_CONSTANTS.HTTP_STATUS_OK);
+      expect(response.headers['content-type']).toBe(
+        'application/xml; charset=utf-8'
+      );
+      expect(controller.exportPlotAsDataFile).toHaveBeenCalled();
+    });
+
+    test('returns 400 for invalid format', async () => {
+      const response = await server.inject({
+        method: 'GET',
+        url: '/dataLayers/123e4567-e89b-12d3-a456-426614174000/plots/123e4567-e89b-12d3-a456-426614174001/export?format=invalid',
+        headers: {
+          authorization: FAKE_TOKEN,
+        },
+      });
+
+      expect(response.statusCode).toBe(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST);
+      expect(response.json()).toMatchObject({
+        error: 'Bad Request',
+      });
+      expect(controller.exportPlotAsDataFile).not.toHaveBeenCalled();
+    });
+
+    test('returns 404 if DataLayer not found', async () => {
+      const response = await server.inject({
+        method: 'GET',
+        url: '/dataLayers/123e4567-e89b-12d3-a456-426614174999/plots/123e4567-e89b-12d3-a456-426614174001/export?format=json',
+        headers: {
+          authorization: FAKE_TOKEN,
+        },
+      });
+
+      expect(response.statusCode).toBe(HTTP_CONSTANTS.HTTP_STATUS_NOT_FOUND);
+      expect(response.json()).toEqual({
+        error: 'Not Found',
+        details: 'DataLayer not found',
+      });
+      expect(controller.exportPlotAsDataFile).toHaveBeenCalled();
+    });
+
+    test('returns 404 if Plot not found', async () => {
+      const response = await server.inject({
+        method: 'GET',
+        url: '/dataLayers/123e4567-e89b-12d3-a456-426614174000/plots/123e4567-e89b-12d3-a456-426614174002/export?format=json',
+        headers: {
+          authorization: FAKE_TOKEN,
+        },
+      });
+
+      expect(response.statusCode).toBe(HTTP_CONSTANTS.HTTP_STATUS_NOT_FOUND);
+      expect(response.json()).toEqual({
+        error: 'Not Found',
+        details: 'Plot not found',
+      });
+      expect(controller.exportPlotAsDataFile).toHaveBeenCalled();
+    });
+  });
+
+  describe('GET /dataLayers/:dataLayerId/plots/:plotId/export/image', () => {
+    test('denies access if user does not have Technician or Administrator role', async () => {
+      vi.spyOn(authProvider, 'getUserInfo').mockResolvedValue({
+        roles: ['User'],
+        sub: 'owner-id',
+      });
+
+      const response = await server.inject({
+        method: 'GET',
+        url: '/dataLayers/123e4567-e89b-12d3-a456-426614174000/plots/123e4567-e89b-12d3-a456-426614174001/export/image?format=png',
+        headers: {
+          authorization: FAKE_TOKEN,
+        },
+      });
+
+      expect(response.statusCode).toBe(HTTP_CONSTANTS.HTTP_STATUS_FORBIDDEN);
+      expect(response.json()).toEqual({
+        error: 'Forbidden: insufficient permissions',
+      });
+      expect(controller.exportPlotAsImage).not.toHaveBeenCalled();
+    });
+
+    test('exports plot as PNG image successfully', async () => {
+      const response = await server.inject({
+        method: 'GET',
+        url: '/dataLayers/123e4567-e89b-12d3-a456-426614174000/plots/123e4567-e89b-12d3-a456-426614174001/export/image?format=png',
+        headers: {
+          authorization: FAKE_TOKEN,
+        },
+      });
+
+      expect(response.statusCode).toBe(HTTP_CONSTANTS.HTTP_STATUS_OK);
+      expect(response.headers['content-type']).toBe('image/png');
+      expect(response.headers['content-disposition']).toContain(
+        'attachment; filename="plot_123e4567-e89b-12d3-a456-426614174001.png"'
+      );
+      expect(controller.exportPlotAsImage).toHaveBeenCalled();
+    });
+
+    test('exports plot as JPEG image successfully', async () => {
+      const response = await server.inject({
+        method: 'GET',
+        url: '/dataLayers/123e4567-e89b-12d3-a456-426614174000/plots/123e4567-e89b-12d3-a456-426614174001/export/image?format=jpeg',
+        headers: {
+          authorization: FAKE_TOKEN,
+        },
+      });
+
+      expect(response.statusCode).toBe(HTTP_CONSTANTS.HTTP_STATUS_OK);
+      expect(response.headers['content-type']).toBe('image/jpeg');
+      expect(response.headers['content-disposition']).toContain('.jpg"');
+      expect(controller.exportPlotAsImage).toHaveBeenCalled();
+    });
+
+    test('exports plot as SVG image successfully', async () => {
+      const response = await server.inject({
+        method: 'GET',
+        url: '/dataLayers/123e4567-e89b-12d3-a456-426614174000/plots/123e4567-e89b-12d3-a456-426614174001/export/image?format=svg',
+        headers: {
+          authorization: FAKE_TOKEN,
+        },
+      });
+
+      expect(response.statusCode).toBe(HTTP_CONSTANTS.HTTP_STATUS_OK);
+      expect(response.headers['content-type']).toBe('image/svg+xml');
+      expect(response.headers['content-disposition']).toContain('.svg"');
+      expect(controller.exportPlotAsImage).toHaveBeenCalled();
+    });
+
+    test('returns 400 for invalid image format', async () => {
+      const response = await server.inject({
+        method: 'GET',
+        url: '/dataLayers/123e4567-e89b-12d3-a456-426614174000/plots/123e4567-e89b-12d3-a456-426614174001/export/image?format=pdf',
+        headers: {
+          authorization: FAKE_TOKEN,
+        },
+      });
+
+      expect(response.statusCode).toBe(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST);
+      expect(response.json()).toMatchObject({
+        error: 'Bad Request',
+      });
+      expect(controller.exportPlotAsImage).not.toHaveBeenCalled();
+    });
+
+    test('returns 500 if error occurs during image export', async () => {
+      const response = await server.inject({
+        method: 'GET',
+        url: '/dataLayers/123e4567-e89b-12d3-a456-426614174999/plots/123e4567-e89b-12d3-a456-426614174001/export/image?format=png',
+        headers: {
+          authorization: FAKE_TOKEN,
+        },
+      });
+
+      expect(response.statusCode).toBe(
+        HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
+      );
+      expect(response.json()).toEqual({
+        error: 'Error exporting plot as image',
+      });
+      expect(controller.exportPlotAsImage).toHaveBeenCalled();
+    });
+
+    test('returns 500 if Plot not found during image export', async () => {
+      const response = await server.inject({
+        method: 'GET',
+        url: '/dataLayers/123e4567-e89b-12d3-a456-426614174000/plots/123e4567-e89b-12d3-a456-426614174002/export/image?format=png',
+        headers: {
+          authorization: FAKE_TOKEN,
+        },
+      });
+
+      expect(response.statusCode).toBe(
+        HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
+      );
+      expect(response.json()).toEqual({
+        error: 'Error exporting plot as image',
+      });
+      expect(controller.exportPlotAsImage).toHaveBeenCalled();
     });
   });
 });

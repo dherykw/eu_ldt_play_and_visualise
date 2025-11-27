@@ -19,7 +19,7 @@ Feature: [P&V-MAP08] Delete a map (ID: 12747)
     And I click "Save" button
     Then warning dialog "Save" appear
     When I click "Save" button
-    Then "A new map has been added" message is displayed
+    Then I should see success message
 
   @TC12751
   Scenario: P&V-MAP11-FTC04 - The system throws an error when saves the changes

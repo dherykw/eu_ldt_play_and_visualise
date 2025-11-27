@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: EUPL-1.2
 /*
-* Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
-* Authors:
-*   Piotr Gajownik
-*/
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Piotr Gajownik
+ */
 import * as oldConfig from "./tests/playwright.config";
 import {devices} from "@playwright/test";
 
@@ -36,6 +36,7 @@ defineConfig.projects = [
         use: {
             ...devices[useBrowser(browser).browser],
             channel: useBrowser(browser).channel,
+            viewport: {width: 1920, height: 1080},
         }
     },
     {
@@ -43,7 +44,8 @@ defineConfig.projects = [
         testMatch: /^(?!.*log(in|out)).*$/,
         use: {
             ...devices[useBrowser(browser).browser],
-            channel: useBrowser(browser).channel
+            channel: useBrowser(browser).channel,
+            viewport: {width: 1920, height: 1080},
         },
     }
 ];

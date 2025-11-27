@@ -4,25 +4,20 @@
  * Authors:
  *   Luis Aviles
  */
+import { ChartDataset } from 'chart.js';
 import { ConfigurationModel } from '../../../../models/dataLayers.model';
-import { DataItem, DEFAULT_COLORS } from '../shared';
+import { DataItem } from '../shared';
 
-export interface HistogramSeriesData {
+const DEFAULT_COLOR = 'rgba(75, 192, 192, 0.7)';
+
+export interface HistogramResult {
   type: 'bar';
-  name: string;
-  x: (string | number)[];
-  y: (string | number)[];
-  orientation?: 'h' | 'v';
-  marker: {
-    color: string;
-  };
-}
-
-interface HistogramResult {
   title: string;
-  data: HistogramSeriesData[];
+  labels: string[];
+  datasets: ChartDataset<'bar'>[];
   xAxisTitle: string;
   yAxisTitle: string;
+  indexAxis?: 'x' | 'y';
 }
 
 function parsePositiveInt(value: string | undefined, fallback: number): number {
@@ -54,10 +49,12 @@ export default function getHistogramChartData(
   const valuesColumn = configuration.values;
   if (!valuesColumn || data.length === 0) {
     return {
+      type: 'bar' as const,
       title: configuration.title || '',
-      data: [],
-      xAxisTitle: configuration.xAxisTitle,
-      yAxisTitle: configuration.yAxisTitle,
+      labels: [],
+      datasets: [],
+      xAxisTitle: configuration.xAxisTitle || '',
+      yAxisTitle: configuration.yAxisTitle || '',
     };
   }
 
@@ -73,14 +70,41 @@ export default function getHistogramChartData(
 
   if (numericValues.length === 0) {
     return {
+      type: 'bar' as const,
       title: configuration.title || '',
-      data: [],
-      xAxisTitle: configuration.xAxisTitle,
-      yAxisTitle: configuration.yAxisTitle,
+      labels: [],
+      datasets: [],
+      xAxisTitle: configuration.xAxisTitle || '',
+      yAxisTitle: configuration.yAxisTitle || '',
     };
   }
 
   const { minValue, maxValue } = computeMinMax(configuration, numericValues);
+
+  if (minValue >= maxValue) {
+    return {
+      type: 'bar' as const,
+      title: configuration.title || '',
+      labels: [],
+      datasets: [],
+      xAxisTitle: configuration.xAxisTitle || '',
+      yAxisTitle: configuration.yAxisTitle || '',
+    };
+  }
+
+  const filteredValues = numericValues.filter((value) => value >= minValue && value <= maxValue);
+
+  if (filteredValues.length === 0) {
+    return {
+      type: 'bar' as const,
+      title: configuration.title || '',
+      labels: [],
+      datasets: [],
+      xAxisTitle: configuration.xAxisTitle || '',
+      yAxisTitle: configuration.yAxisTitle || '',
+    };
+  }
+
   const binWidth = (maxValue - minValue) / numberOfBins;
 
   const binLabels: string[] = Array.from({ length: numberOfBins }, (_, i) => {
@@ -89,36 +113,45 @@ export default function getHistogramChartData(
     return `${start.toFixed(2)}-${end.toFixed(2)}`;
   });
 
-  const bins: number[] = numericValues.reduce(
+  const bins: number[] = filteredValues.reduce(
     (acc, value) => {
       let binIndex = Math.floor((value - minValue) / binWidth);
       if (binIndex === numberOfBins) binIndex = numberOfBins - 1;
-      if (binIndex >= 0 && binIndex < numberOfBins) acc[binIndex] += 1;
+      if (binIndex >= 0 && binIndex < numberOfBins) {
+        acc[binIndex] += 1;
+      }
       return acc;
     },
     new Array(numberOfBins).fill(0) as number[],
   );
 
   const isRelative = configuration.frequencyType === 'RELATIVE';
-  const finalBins = isRelative ? bins.map((c) => (c / numericValues.length) * 100) : bins;
+  const finalBins = isRelative ? bins.map((c) => (c / filteredValues.length) * 100) : bins;
 
-  const xData = isHorizontal ? finalBins : binLabels;
-  const yData = isHorizontal ? binLabels : finalBins;
-  const frequencyLabel = isRelative ? 'Relative Frequency (%)' : 'Frequency';
+  const dataset: ChartDataset<'bar'> = {
+    data: finalBins,
+    backgroundColor: DEFAULT_COLOR,
+    borderColor: DEFAULT_COLOR.replace('0.7', '1'),
+    borderWidth: 1,
+    barPercentage: 1,
+    categoryPercentage: 1,
+  };
+
+  const labelsToUse = isHorizontal ? [...binLabels].reverse() : binLabels;
+  const dataToUse = isHorizontal ? [...finalBins].reverse() : finalBins;
 
   return {
+    type: 'bar' as const,
     title: configuration.title || `Histogram of ${valuesColumn}`,
-    data: [
+    labels: labelsToUse,
+    datasets: [
       {
-        type: 'bar',
-        name: `${frequencyLabel} of ${valuesColumn}`,
-        x: xData,
-        y: yData,
-        orientation: isHorizontal ? 'h' : 'v',
-        marker: { color: DEFAULT_COLORS[0] },
+        ...dataset,
+        data: dataToUse,
       },
     ],
-    xAxisTitle: configuration.xAxisTitle || '',
-    yAxisTitle: configuration.yAxisTitle || '',
+    xAxisTitle: isHorizontal ? configuration.yAxisTitle : configuration.xAxisTitle,
+    yAxisTitle: isHorizontal ? configuration.xAxisTitle : configuration.yAxisTitle,
+    indexAxis: isHorizontal ? 'y' : 'x',
   };
 }

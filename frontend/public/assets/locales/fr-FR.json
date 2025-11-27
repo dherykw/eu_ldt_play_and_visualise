@@ -266,7 +266,8 @@
         "3Dview": "Vue 3D",
         "2Dview": "Vue 2D",
         "1stPersonView": "Vue à la première personne",
-        "report": "Rapport"
+        "report": "Rapport",
+        "tracking": "GPS"
       },
       "layers": {
         "types": {
@@ -306,10 +307,17 @@
         "inputText": "Texte saisi",
         "exporting": "Exportation...",
         "errorImage": "Nous avons rencontré un problème lors de l'exportation du fichier"
+      },
+      "tracking": {
+        "error_generic": "Une erreur s'est produite lors de la tentative d'obtention de votre position",
+        "success": "Suivi de la position activé",
+        "permission_denied": "L'autorisation d'accéder à la position a été refusée",
+        "unsupported": "Les informations de localisation ne sont pas disponibles",
+        "signal_lost": "La connexion pour obtenir les informations de localisation a été perdue"
       }
     },
     "cookies": {
-      "essential" : {
+      "essential": {
         "name": "Cookies Essentiels",
         "description": "Ces cookies sont nécessaires au fonctionnement de l'application web et ne peuvent pas être désactivés. Ils permettent la sécurité, l'accessibilité et les fonctionnalités essentielles."
       },
@@ -341,6 +349,20 @@
       "delete_title": "Supprimer le Graphique",
       "delete_body": "Êtes-vous sûr de vouloir supprimer ce graphique ?",
       "loading": "Chargement des graphiques...",
+      "noPlotsAvailable": "Aucun graphique disponible",
+      "export": {
+        "title": "Exporter le Graphique : {{plotName}}",
+        "format": "Format",
+        "image": "Comme une Image",
+        "data": "Comme un Fichier de Données",
+        "exporting": "Exportation...",
+        "error": "Nous avons rencontré un problème lors de l'exportation du fichier",
+        "heightMin": "Minimum height is 100px",
+        "heightMax": "Hauteur maximale est de 3000px",
+        "widthMin": "Largeur minimale est de 100px",
+        "widthMax": "Largeur maximale est de 3000px",
+        "ratio": "Ratio (px)"
+      },
       "errors": {
         "nameExists": "Le nom du graphique existe déjà",
         "invalidJsonConfiguration": "La configuration doit être un objet JSON valide",
@@ -373,7 +395,7 @@
         "xAxisTitle": "Titre de l'Axe X",
         "yAxisTitle": "Titre de l'Axe Y"
       },
-      "selectValues":{
+      "selectValues": {
         "absoluteFrequency": "Fréquence Absolue",
         "relativeFrequency": "Fréquence Relative"
       },
@@ -393,7 +415,7 @@
         "LAYER": "Couche",
         "SCENARIO": "Scénario"
       },
-      "plotTypes":{
+      "plotTypes": {
         "BAR_DIAGRAM": "Diagramme à Barres",
         "PIE_CHART": "Diagramme Circulaire",
         "HISTOGRAM": "Histogramme",
@@ -441,7 +463,7 @@
     "saveBody1": "Voulez-vous enregistrer ?",
     "saveBody2": "Vos modifications seront appliquées immédiatement."
   },
-  "cancel":{
+  "cancel": {
     "cancelTitle": "Annuler",
     "cancelBody1": "Êtes-vous sûr de vouloir annuler?",
     "cancelBody2": "Cette action ne peut pas être annulée."
@@ -483,7 +505,8 @@
     "of": "de",
     "noRows": "Aucune ligne",
     "only_integers": "Seuls les entiers sont autorisés",
-    "confirm": "Confirmer"
+    "confirm": "Confirmer",
+    "export": "Exporter"
   },
   "errorBoundary": {
     "title": "Oups ! Quelque chose s'est mal passé.",
@@ -510,6 +533,6 @@
     "button": {
       "continue": "Continuer"
     },
-    "errorCode" : "Code d'erreur: "
+    "errorCode": "Code d'erreur: "
   }
 }

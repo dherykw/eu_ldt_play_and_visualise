@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: EUPL-1.2
 /*
-* Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
-* Authors:
-*   Piotr Gajownik
-*/
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Piotr Gajownik
+ */
 import {request, APIRequestContext} from '@playwright/test';
 import {getToken, returnCsrf} from "../../acceptance_setup/getToken";
 import {dirname} from 'path';

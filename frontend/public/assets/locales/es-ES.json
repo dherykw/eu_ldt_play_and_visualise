@@ -266,7 +266,8 @@
         "3Dview": "Vista 3D",
         "2Dview": "Vista 2D",
         "1stPersonView": "Vista en Primera Persona",
-        "report": "Informe"
+        "report": "Informe",
+        "tracking": "GPS"
       },
       "layers": {
         "types": {
@@ -306,10 +307,17 @@
         "inputText": "Texto de entrada",
         "exporting": "Exportando...",
         "errorImage": "Hemos tenido un problema al intentar exportar el archivo"
+      },
+      "tracking": {
+        "error_generic": "Se produjo un error al intentar obtener su ubicación",
+        "success": "Seguimiento de ubicación habilitado",
+        "permission_denied": "Se denegó el permiso para acceder a la ubicación",
+        "unsupported": "La información de ubicación no está disponible",
+        "signal_lost": "Se perdió la conexión para obtener la información de ubicación"
       }
     },
     "cookies": {
-      "essential" : {
+      "essential": {
         "name": "Cookies Esenciales",
         "description": "Estas cookies son necesarias para el correcto funcionamiento de la aplicación web y no se pueden desactivar. Permiten la seguridad, la accesibilidad y las funciones esenciales."
       },
@@ -341,12 +349,25 @@
       "delete_title": "Eliminar Gráfico",
       "delete_body": "¿Estás seguro de que quieres eliminar este gráfico?",
       "loading": "Cargando gráficos...",
+      "noPlotsAvailable": "No hay gráficos disponibles",
+      "export": {
+        "title": "Exportar Gráfico: {{plotName}}",
+        "format": "Formato",
+        "image": "Como una Imagen",
+        "data": "Como un Archivo de Datos",
+        "exporting": "Exportando...",
+        "error": "Hemos tenido un problema al intentar exportar el archivo",
+        "heightMin": "La altura mínima es 100px",
+        "heightMax": "La altura máxima es 3000px",
+        "widthMin": "El ancho mínimo es 100px",
+        "widthMax": "El ancho máximo es 3000px",
+        "ratio": "Proporción (px)"
+      },
       "errors": {
         "nameExists": "El nombre del gráfico ya existe",
         "invalidJsonConfiguration": "La configuración debe ser un objeto JSON válido",
         "errorLoading": "Error al cargar gráficos: {{message}}",
         "noVisiblePlots": "No hay gráficos visibles disponibles"
-
       },
       "sections": {
         "plotInformation": "Información Básica",
@@ -374,7 +395,7 @@
         "xAxisTitle": "Título del Eje X",
         "yAxisTitle": "Título del Eje Y"
       },
-      "selectValues":{
+      "selectValues": {
         "absoluteFrequency": "Frecuencia Absoluta",
         "relativeFrequency": "Frecuencia Relativa"
       },
@@ -394,7 +415,7 @@
         "LAYER": "Capa",
         "SCENARIO": "Escenario"
       },
-      "plotTypes":{
+      "plotTypes": {
         "BAR_DIAGRAM": "Diagrama de Barras",
         "PIE_CHART": "Diagrama de Pastel",
         "HISTOGRAM": "Histograma",
@@ -442,7 +463,7 @@
     "saveBody1": "¿Quieres guardar?",
     "saveBody2": "Tus actualizaciones se aplicarán inmediatamente."
   },
-  "cancel":{
+  "cancel": {
     "cancelTitle": "Descartar",
     "cancelBody1": "¿Estás seguro de que quieres descartarlas?",
     "cancelBody2": "Esta acción no se puede deshacer."
@@ -484,7 +505,8 @@
     "of": "de",
     "noRows": "No hay registros",
     "only_integers": "Solo se permiten números enteros",
-    "confirm": "Confirmar"
+    "confirm": "Confirmar",
+    "export": "Exportar"
   },
   "errorBoundary": {
     "title": "¡Ups! Algo salió mal.",
@@ -496,7 +518,7 @@
     "unauthorized": {
       "title": "¡Ups! Parece que no tienes permiso para acceder.",
       "description": "No tienes permiso para acceder a este recurso.",
-      "summary" : "Asegúrate de tener las credenciales o derechos de acceso necesarios."
+      "summary": "Asegúrate de tener las credenciales o derechos de acceso necesarios."
     },
     "internalServerError": {
       "title": "¡Ups! Parece que hubo un problema con el servidor",
@@ -511,6 +533,6 @@
     "button": {
       "continue": "Continuar"
     },
-    "errorCode" : "Código de Error: "
+    "errorCode": "Código de Error: "
   }
 }

@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: EUPL-1.2
 /*
-* Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
-* Authors:
-*   Piotr Gajownik
-*/
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Piotr Gajownik
+ */
 import {When, Then, Before, Given} from "../support/hooks";
 import {checkAxeIfTagged} from "../support/commonFunctions";
 import {MapsPage} from "./pageObject/maps.page";
@@ -54,8 +54,8 @@ Then('layer with name {string} is( not) visible in map layers list', async ({$st
     }
     await mapsPage.isLayerVisibleInMapLayerList(layerName, visible)
 });
-When(/^I click Open on "([^"]*)" map$/, async ({}, mapName: string) => {
-    await mapsPage.openKanbanMapDetails(mapName)
+When(/^I click Open on "([^"]*)" map$/, async ({$tags}, mapName: string) => {
+    await mapsPage.openKanbanMapDetails(mapName, !$tags.includes('@errorCase'))
 });
 
 Then(/^I (can|can not) see maps:$/, async ({}, visible: string, visualisationTable: DataTable) => {
@@ -69,9 +69,9 @@ When(/^I click visibility on "([^"]*)" layer$/, async ({page}, visibility: strin
     await mapsPage.clickVisibilityButton(layerName);
 });
 
-When('the map visualization should have changed', async ({page}) => {
+When('the map visualization should have changed', async () => {
+    await mapsPage.waitForZoomToStartChanging()
     await mapsPage.waitForZoomToNotChange()
-    await page.waitForTimeout(1000)
     await mapsPage.verifyMapHasChanged();
 });
 

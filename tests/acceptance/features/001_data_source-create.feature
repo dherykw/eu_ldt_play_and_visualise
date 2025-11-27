@@ -19,7 +19,7 @@ Feature: [P&V-DAT01] Create and configure a new data source
     And I click "Save" button
     Then warning dialog "Save" appear
     When I click "Save" button
-    Then "A new Data Source has been added as an asset" message is displayed
+    Then "A new Data Source has been added" message is displayed
     And I filter data source with "AT_Platform"
     And new "AT_Platform" data source is displayed in list
 
@@ -31,7 +31,7 @@ Feature: [P&V-DAT01] Create and configure a new data source
     And I click "Save" button
     Then warning dialog "Save" appear
     When I click "Save" button
-    Then "A new Data Source has been added as an asset" message is displayed
+    Then "A new Data Source has been added" message is displayed
     And I filter data source with "AT_Scenarios"
     And new "AT_Scenarios" data source is displayed in list
 
@@ -43,7 +43,7 @@ Feature: [P&V-DAT01] Create and configure a new data source
     And I click "Save" button
     Then warning dialog "Save" appear
     When I click "Save" button
-    Then "A new Data Source has been added as an asset" message is displayed
+    Then "A new Data Source has been added" message is displayed
     And I filter data source with "AT_External"
     And new "AT_External" data source is displayed in list
 
@@ -93,7 +93,7 @@ Feature: [P&V-DAT01] Create and configure a new data source
     And I click "Cancel" button
     Then warning dialog "Discard" appear
     When I click "Discard" button
-    Then "A new Data Source has been added as an asset" message is not displayed
+    Then "A new Data Source has been added" message is not displayed
 
     Examples:
       | DataType                     |

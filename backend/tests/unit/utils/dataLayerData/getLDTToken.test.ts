@@ -1,3 +1,9 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Fernando Navarro Páez
+ */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { getLDTToken } from '../../../../src/utils/dataLayerData/getLDTToken';
 import { BaseAuthProvider } from '../../../../src/providers/auth-base.provider';

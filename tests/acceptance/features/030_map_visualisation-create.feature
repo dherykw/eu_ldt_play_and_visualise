@@ -78,4 +78,4 @@ Feature: [P&V-MAP01] Create and configure a new map (ID: 12716)
       | FTC06 | test        | Liberty_layer         |
     And maps are unavailable
     And I click "Save" button
-    Then error message "An API error occurred. Please try again later." appear for field
+    Then error message "An API error has occurred. Please try again later." appear for field

@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: EUPL-1.2
 /*
-* Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
-* Authors:
-*   Piotr Gajownik
-*/
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Piotr Gajownik
+ */
 import {Given, When, Then, Before} from "../support/hooks";
 import {CommonPage} from "./pageObject/common.page";
 import {expect} from "@playwright/test";
@@ -119,4 +119,8 @@ Given(/^requests for "([^"]*)" are blocked$/, async ({page}, urlAddress: string)
 Then(/^map error message "([^"]*)" appear$/, async ({page, $tags, browser}, errorText: string) => {
     await expect(page.getByTestId('map-error')).toContainText(errorText)
     await checkAxeIfTagged(page, { tags: $tags, browserName: browser.browserType().name() });
+});
+
+Then(/^I should see success message$/, async ({}) => {
+    await expect(commonPage.alertLocator('success').first()).toBeVisible()
 });

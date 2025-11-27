@@ -5,7 +5,6 @@
  *   Pablo Bruixola
  *   Fernando Navarro Páez
  */
-
 import { FastifyInstance } from 'fastify';
 import {
   createReport,

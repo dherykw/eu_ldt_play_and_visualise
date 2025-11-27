@@ -26,6 +26,11 @@ jest.mock('../../../../src/hooks/useAppConfig', () => ({
   }),
 }));
 
+jest.mock('../../../../src/hooks/useNewMapSources', () => ({
+  __esModule: true,
+  default: jest.fn(),
+}));
+
 const MockMapView = jest.fn(
   ({ sources, layers, initialViewState, mapStyle, style, onMapError }) => {
     useEffect(() => {}, [onMapError]);
@@ -96,8 +101,10 @@ describe('MapController', () => {
     (mockApiService.request as jest.Mock).mockImplementation(() => Promise.resolve(mockGeoJson));
   });
 
-  afterEach(() => {
-    jest.runAllTimers();
+  afterEach(async () => {
+    await act(async () => {
+      jest.runAllTimers();
+    });
     jest.useRealTimers();
   });
 

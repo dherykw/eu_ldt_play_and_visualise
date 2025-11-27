@@ -132,7 +132,7 @@ describe('ExportPlots', () => {
 
     const exportButton = screen.getByRole('button', { name: /export/i });
     fireEvent.click(exportButton);
-    await waitFor(() => expect(screen.getByText('Oh no!')).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText('domains.plots.export.error')).toBeInTheDocument());
   });
 
   it('shows "exporting..." while exporting', async () => {
@@ -401,14 +401,14 @@ describe('ExportPlots', () => {
     fireEvent.click(exportButton);
 
     await waitFor(() => {
-      expect(screen.getByText('First error')).toBeInTheDocument();
+      expect(screen.getByText('domains.plots.export.error')).toBeInTheDocument();
     });
 
     requestMock.mockResolvedValueOnce(new Blob(['blob'], { type: 'image/png' }));
     fireEvent.click(exportButton);
 
     await waitFor(() => {
-      expect(screen.queryByText('First error')).not.toBeInTheDocument();
+      expect(screen.queryByText('domains.plots.export.error')).not.toBeInTheDocument();
     });
   });
 

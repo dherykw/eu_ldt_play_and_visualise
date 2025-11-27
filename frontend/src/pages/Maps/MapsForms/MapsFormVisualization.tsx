@@ -17,7 +17,6 @@ import type {
   MapPosition,
   MapStyleInfo,
 } from '../../../components/Maps/maps.interfaces';
-import MapView from '../../../components/Maps/MapView';
 import { useApiService } from '../../../context/ApiServiceContext';
 import { MAP_MODES } from '../../../config/config.const';
 
@@ -77,7 +76,6 @@ function MapsFormVisualization({
         mapStyle={mapStyle}
         style={style}
         layers={layers}
-        MapViewComponent={MapView}
         mapRef={mapRef}
         onErrors={onMapControllerErrors}
         onFeatureClick={onFeatureClick}

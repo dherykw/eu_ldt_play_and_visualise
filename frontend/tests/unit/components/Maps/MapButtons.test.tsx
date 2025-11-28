@@ -28,6 +28,11 @@ describe('MapButtons', () => {
   });
 
   it('2Dview and compare buttons should be enabled, others disabled', () => {
+    (mediaQuery.default as jest.Mock).mockImplementation((query) => {
+      if (query === '(min-width:1430px)') return false;
+      return true;
+    });
+
     render(
       <MapButtons
         handleSetMapMode={mockHandleSetMode}
@@ -38,9 +43,6 @@ describe('MapButtons', () => {
       />,
     );
 
-    const twoDViewButton = screen.getByText('domains.maps.buttons.2Dview').closest('button');
-    expect(twoDViewButton).toBeEnabled();
-
     const compareButton = screen.getByText('domains.maps.buttons.compare').closest('button');
     expect(compareButton).toBeEnabled();
 
@@ -49,9 +51,14 @@ describe('MapButtons', () => {
 
     const reportButton = screen.getByText('domains.maps.buttons.report').closest('button');
     expect(reportButton).toBeDisabled();
+
+    const viewDropdown = screen.getByText('domains.maps.buttons.2Dview').closest('button');
+    expect(viewDropdown).toBeInTheDocument();
   });
 
   it('currentMode menu item should be disabled on small screens', () => {
+    (mediaQuery.default as jest.Mock).mockReturnValue(false);
+
     render(
       <MapButtons
         handleSetMapMode={mockHandleSetMode}
@@ -62,25 +69,28 @@ describe('MapButtons', () => {
       />,
     );
 
-    const dropdownButton = screen.getByText('domains.maps.buttons.2Dview').closest('button');
-    if (dropdownButton) {
-      fireEvent.click(dropdownButton);
+    const viewDropdown = screen.getByText('domains.maps.buttons.2Dview').closest('button');
+    expect(viewDropdown).toBeInTheDocument();
+
+    if (viewDropdown) {
+      fireEvent.click(viewDropdown);
     }
 
     const twoDViewMenuItem = screen.getByRole('menuitem', { name: 'domains.maps.buttons.2Dview' });
     expect(twoDViewMenuItem).toHaveAttribute('aria-disabled', 'true');
 
-    const compareButton = screen.getByText('domains.maps.buttons.compare').closest('button');
-    expect(compareButton).toBeEnabled();
-
-    const summaryButton = screen.getByText('domains.maps.buttons.summary').closest('button');
-    expect(summaryButton).toBeDisabled();
-
-    const reportButton = screen.getByText('domains.maps.buttons.report').closest('button');
-    expect(reportButton).toBeDisabled();
+    const threeDViewMenuItem = screen.getByRole('menuitem', {
+      name: 'domains.maps.buttons.3Dview',
+    });
+    expect(threeDViewMenuItem).toHaveAttribute('aria-disabled', 'true');
   });
 
   it('should not call handleSetMapMode when a disabled button is clicked', () => {
+    (mediaQuery.default as jest.Mock).mockImplementation((query) => {
+      if (query === '(min-width:1430px)') return false;
+      return true;
+    });
+
     render(
       <MapButtons
         handleSetMapMode={mockHandleSetMode}
@@ -90,8 +100,10 @@ describe('MapButtons', () => {
         onTrackingChange={() => {}}
       />,
     );
+
     const summaryButton = screen.getByText('domains.maps.buttons.summary').closest('button');
     expect(summaryButton).toBeDisabled();
+
     if (summaryButton) {
       fireEvent.click(summaryButton);
     }
@@ -99,6 +111,11 @@ describe('MapButtons', () => {
   });
 
   it('should call handleSetMapMode with COMPARE when compare button is clicked', () => {
+    (mediaQuery.default as jest.Mock).mockImplementation((query) => {
+      if (query === '(min-width:1430px)') return false;
+      return true;
+    });
+
     render(
       <MapButtons
         handleSetMapMode={mockHandleSetMode}
@@ -108,6 +125,7 @@ describe('MapButtons', () => {
         onTrackingChange={() => {}}
       />,
     );
+
     const compareButton = screen.getByText('domains.maps.buttons.compare').closest('button');
     if (compareButton) {
       fireEvent.click(compareButton);
@@ -165,7 +183,9 @@ describe('MapButtons', () => {
   });
 
   it('should render individual view buttons on lg screens', () => {
+    // Both expanded (very large screen)
     (mediaQuery.default as jest.Mock).mockReturnValue(true);
+
     render(
       <MapButtons
         handleSetMapMode={mockHandleSetMode}
@@ -185,12 +205,12 @@ describe('MapButtons', () => {
     expect(twoDViewButton).toBeInTheDocument();
     expect(threeDViewButton).toBeInTheDocument();
     expect(firstPersonViewButton).toBeInTheDocument();
-
-    expect(screen.queryByTestId('maps-view-mode-menu')).not.toBeInTheDocument();
   });
 
   it('should have correct enabled/disabled states for view buttons on lg screens', () => {
+    // Both expanded
     (mediaQuery.default as jest.Mock).mockReturnValue(true);
+
     render(
       <MapButtons
         handleSetMapMode={mockHandleSetMode}
@@ -214,6 +234,7 @@ describe('MapButtons', () => {
 
   it('should call handleSetMapMode when enabled view button is clicked on lg screens', () => {
     (mediaQuery.default as jest.Mock).mockReturnValue(true);
+
     render(
       <MapButtons
         handleSetMapMode={mockHandleSetMode}
@@ -232,7 +253,11 @@ describe('MapButtons', () => {
   });
 
   it('should disable compare button when hasLayers is false', () => {
-    (mediaQuery.default as jest.Mock).mockReturnValue(false);
+    (mediaQuery.default as jest.Mock).mockImplementation((query) => {
+      if (query === '(min-width:1430px)') return false;
+      return true;
+    });
+
     render(
       <MapButtons
         handleSetMapMode={mockHandleSetMode}

@@ -83,9 +83,12 @@ function ReportsFormFrequency({
       const timeObj = dayjs(timeVal);
       const now = dayjs();
 
-      const selectedTimeOnToday = dayjs().hour(timeObj.hour()).minute(timeObj.minute()).second(0);
+      const selectedDateTime = dayjs(startDate)
+        .hour(timeObj.hour())
+        .minute(timeObj.minute())
+        .second(0);
 
-      if (selectedTimeOnToday.isBefore(now, 'minute')) {
+      if (selectedDateTime.isBefore(now, 'minute')) {
         return t(`${TRANSLATION_PREFIX}.errors.timeInPast`);
       }
     }

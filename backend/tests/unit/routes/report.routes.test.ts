@@ -1,3 +1,10 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Pablo Bruixola
+ *   Fernando Navarro Páez
+ */
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { FastifyInstance } from 'fastify';
 import { reportRoutes } from '../../../src/routes/report.routes.js';

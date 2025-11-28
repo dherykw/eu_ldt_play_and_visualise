@@ -268,7 +268,8 @@
         "3Dview": "3D Ansicht",
         "2Dview": "2D Ansicht",
         "1stPersonView": "1st Person Ansicht",
-        "report": "Bericht"
+        "report": "Bericht",
+        "tracking": "GPS"
       },
       "layers": {
         "types": {
@@ -308,6 +309,13 @@
         "inputText": "Eingabetext",
         "exporting": "Exportieren...",
         "errorImage": "Beim Versuch, die Datei zu exportieren, ist ein Problem aufgetreten"
+      },
+      "tracking": {
+        "error_generic": "Beim Versuch, Ihren Standort zu ermitteln, ist ein Fehler aufgetreten",
+        "success": "Standortverfolgung aktiviert",
+        "permission_denied": "Zugriff auf den Standort wurde verweigert",
+        "unsupported": "Standortinformationen sind nicht verfügbar",
+        "signal_lost": "Die Verbindung zur Standortabfrage wurde unterbrochen"
       }
     },
     "reports": {
@@ -377,7 +385,7 @@
       }
     },
     "cookies": {
-      "essential" : {
+      "essential": {
         "name": "Notwendige Cookies",
         "description": "Diese Cookies sind für das Funktionieren der Webanwendung erforderlich und können nicht deaktiviert werden. Sie ermöglichen Sicherheit, Barrierefreiheit und wesentliche Funktionen."
       },
@@ -409,6 +417,20 @@
       "delete_title": "Diagramm löschen",
       "delete_body": "Sind Sie sicher, dass Sie dieses Diagramm löschen möchten?",
       "loading": "Lade Diagramme...",
+      "noPlotsAvailable": "Keine Diagramme verfügbar",
+      "export": {
+        "title": "Diagramm exportieren: {{plotName}}",
+        "format": "Format",
+        "image": "Als Bild",
+        "data": "Als Datendatei",
+        "exporting": "Exportiere...",
+        "error": "Beim Versuch, die Datei zu exportieren, ist ein Problem aufgetreten",
+        "heightMin": "Minimale Höhe ist 100px",
+        "heightMax": "Maximale Höhe ist 3000px",
+        "widthMin": "Minimale Breite ist 100px",
+        "widthMax": "Maximale Breite ist 3000px",
+        "ratio": "Verhältnis  (px)"
+      },
       "errors": {
         "nameExists": "Der Diagrammname existiert bereits",
         "invalidJsonConfiguration": "Die Konfiguration muss ein gültiges JSON-Objekt sein",
@@ -441,7 +463,7 @@
         "xAxisTitle": "X Achsentitel",
         "yAxisTitle": "Y Achsentitel"
       },
-      "selectValues":{
+      "selectValues": {
         "absoluteFrequency": "Absolute Häufigkeit",
         "relativeFrequency": "Relative Häufigkeit"
       },
@@ -461,7 +483,7 @@
         "LAYER": "Ebene",
         "SCENARIO": "Szenario"
       },
-      "plotTypes":{
+      "plotTypes": {
         "BAR_DIAGRAM": "Balkendiagramm",
         "PIE_CHART": "Kreisdiagramm",
         "HISTOGRAM": "Histogramm",
@@ -509,7 +531,7 @@
     "saveBody1": "Möchten Sie speichern?",
     "saveBody2": "Ihre Änderungen werden sofort angewendet."
   },
-  "cancel":{
+  "cancel": {
     "cancelTitle": "Verwerfen",
     "cancelBody1": "Sind Sie sicher, dass Sie sie verwerfen möchten?",
     "cancelBody2": "Diese Aktion kann nicht rückgängig gemacht werden."
@@ -562,7 +584,8 @@
       "FR": "Freitag",
       "SA": "Samstag",
       "SU": "Sonntag"
-    }
+    },
+    "export": "Exportieren"
   },
   "errorBoundary": {
     "title": "Hoppla! Etwas ist schief gelaufen.",
@@ -589,6 +612,6 @@
     "button": {
       "continue": "Weiter"
     },
-    "errorCode" : "Fehlercode: "
+    "errorCode": "Fehlercode: "
   }
 }

@@ -4,8 +4,9 @@
  * Authors:
  *   Fernando Navarro Páez
  */
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import { IApiService, CustomError } from '../services/api';
+import { SseResourceManager } from '../services/api/sseResourceManager';
 import {
   MapDataResponse,
   MapSource,
@@ -19,6 +20,10 @@ const useMapData = (apiService: IApiService, map_id: string): UseSourcesDataHook
   const [metadataError, setMetadataError] = useState<MapError | null>(null);
   const [isMetadataLoading, setIsMetadataLoading] = useState<boolean>(true);
 
+  const sseManagerRef = useRef<SseResourceManager | undefined>(undefined);
+  sseManagerRef.current ??= new SseResourceManager(apiService);
+  const sseManager = sseManagerRef.current;
+
   useEffect(() => {
     if (!map_id) {
       setIsMetadataLoading(false);
@@ -28,29 +33,31 @@ const useMapData = (apiService: IApiService, map_id: string): UseSourcesDataHook
     }
 
     const controller = new AbortController();
+
     const fetchMapMetadata = async () => {
       setIsMetadataLoading(true);
-      setLayerIds([]);
       setMetadataError(null);
+
       try {
         const path = `maps/${map_id}`;
         const response = await apiService.request<MapDataResponse>(path, 'GET', {
           signal: controller.signal,
         });
+
         const layers = response.layers || [];
         const idsFromResponse = layers.map((layer) => layer.id);
         const uniqueLayerIds = Array.from(new Set(idsFromResponse));
         setLayerIds(uniqueLayerIds);
       } catch (error: unknown) {
-        if ((error as Error).name === 'AbortError') {
+        if (controller.signal.aborted || (error as Error).name === 'AbortError') {
           return;
         }
+
         let customError: CustomError;
         if (error instanceof CustomError) {
           customError = error;
         } else {
-          const message = 'Failed to fetch map metadata';
-          customError = new CustomError(message, 'UNKNOWN_ERROR');
+          customError = new CustomError('Failed to fetch map metadata', 'UNKNOWN_ERROR');
         }
         const generatedError: MapError = {
           id: map_id,
@@ -59,17 +66,21 @@ const useMapData = (apiService: IApiService, map_id: string): UseSourcesDataHook
         };
         setMetadataError(generatedError);
       } finally {
-        setIsMetadataLoading(false);
+        if (!controller.signal.aborted) {
+          setIsMetadataLoading(false);
+        }
       }
     };
 
     fetchMapMetadata();
+
     return () => {
       controller.abort();
+      sseManager.abort();
     };
-  }, [apiService, map_id]);
+  }, [apiService, map_id, sseManager]);
 
-  const sseResult = useSseResources(apiService, layerIds);
+  const sseResult = useSseResources(sseManager, layerIds);
   const { resources, errors: resourceErrors } = sseResult;
   const areResourcesLoading = sseResult.isLoading;
 
@@ -92,12 +103,10 @@ const useMapData = (apiService: IApiService, map_id: string): UseSourcesDataHook
 
   const isLoadingMapData = isMetadataLoading || areResourcesLoading;
 
-  const result = useMemo(
+  return useMemo(
     () => ({ mapSources, isLoadingMapData, mapErrors }),
     [mapSources, isLoadingMapData, mapErrors],
   );
-
-  return result;
 };
 
 export default useMapData;

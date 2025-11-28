@@ -36,6 +36,7 @@ describe('MapButtons', () => {
         hasLayers
         enable3D={false}
         isEditContext={false}
+        onTrackingChange={() => {}}
       />,
     );
 
@@ -60,6 +61,7 @@ describe('MapButtons', () => {
         hasLayers
         enable3D={false}
         isEditContext
+        onTrackingChange={() => {}}
       />,
     );
 
@@ -75,6 +77,7 @@ describe('MapButtons', () => {
         hasLayers
         enable3D={false}
         isEditContext
+        onTrackingChange={() => {}}
       />,
     );
 
@@ -90,6 +93,7 @@ describe('MapButtons', () => {
         hasLayers
         enable3D
         isEditContext
+        onTrackingChange={() => {}}
       />,
     );
 
@@ -109,6 +113,7 @@ describe('MapButtons', () => {
         hasLayers
         enable3D={false}
         isEditContext={false}
+        onTrackingChange={() => {}}
       />,
     );
 
@@ -129,6 +134,7 @@ describe('MapButtons', () => {
         hasLayers
         enable3D
         isEditContext={false}
+        onTrackingChange={() => {}}
       />,
     );
     const summaryButton = screen.getByText('domains.maps.buttons.summary').closest('button');
@@ -147,6 +153,7 @@ describe('MapButtons', () => {
         hasLayers
         enable3D
         isEditContext={false}
+        onTrackingChange={() => {}}
       />,
     );
     const compareButton = screen.getByText('domains.maps.buttons.compare').closest('button');
@@ -165,6 +172,7 @@ describe('MapButtons', () => {
         hasLayers
         enable3D
         isEditContext={false}
+        onTrackingChange={() => {}}
       />,
     );
 
@@ -188,6 +196,7 @@ describe('MapButtons', () => {
         hasLayers
         enable3D
         isEditContext
+        onTrackingChange={() => {}}
       />,
     );
 
@@ -204,6 +213,7 @@ describe('MapButtons', () => {
         hasLayers
         enable3D={false}
         isEditContext={false}
+        onTrackingChange={() => {}}
       />,
     );
 
@@ -230,6 +240,7 @@ describe('MapButtons', () => {
         hasLayers
         enable3D
         isEditContext={false}
+        onTrackingChange={() => {}}
       />,
     );
 
@@ -255,6 +266,7 @@ describe('MapButtons', () => {
         hasLayers
         enable3D={false}
         isEditContext={false}
+        onTrackingChange={() => {}}
       />,
     );
 
@@ -278,6 +290,7 @@ describe('MapButtons', () => {
         hasLayers
         enable3D
         isEditContext={false}
+        onTrackingChange={() => {}}
       />,
     );
 
@@ -297,6 +310,7 @@ describe('MapButtons', () => {
         hasLayers={false}
         enable3D
         isEditContext={false}
+        onTrackingChange={() => {}}
       />,
     );
 
@@ -318,6 +332,7 @@ describe('MapButtons', () => {
         hasLayers
         enable3D
         isEditContext={false}
+        onTrackingChange={() => {}}
       />,
     );
 

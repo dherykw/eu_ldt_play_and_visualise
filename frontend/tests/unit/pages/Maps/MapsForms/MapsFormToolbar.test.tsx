@@ -26,6 +26,7 @@ describe('MapsFormToolbar', () => {
     handleValidateFields: jest.fn(),
     enable3D: false,
     isEditContext: false,
+    onTrackingChange: jest.fn(),
   };
 
   beforeEach(() => {
@@ -49,6 +50,7 @@ describe('MapsFormToolbar', () => {
         handleValidateFields={defaultProps.handleValidateFields}
         enable3D={false}
         isEditContext={defaultProps.isEditContext}
+        onTrackingChange={defaultProps.onTrackingChange}
       />,
     );
     expect(
@@ -73,6 +75,7 @@ describe('MapsFormToolbar', () => {
         handleValidateFields={defaultProps.handleValidateFields}
         enable3D={false}
         isEditContext={defaultProps.isEditContext}
+        onTrackingChange={defaultProps.onTrackingChange}
       />,
     );
     expect(
@@ -97,6 +100,7 @@ describe('MapsFormToolbar', () => {
         handleValidateFields={defaultProps.handleValidateFields}
         enable3D={false}
         isEditContext={defaultProps.isEditContext}
+        onTrackingChange={defaultProps.onTrackingChange}
       />,
     );
     expect(
@@ -121,6 +125,7 @@ describe('MapsFormToolbar', () => {
         handleValidateFields={defaultProps.handleValidateFields}
         enable3D={false}
         isEditContext={defaultProps.isEditContext}
+        onTrackingChange={defaultProps.onTrackingChange}
       />,
     );
     fireEvent.click(screen.getByRole('button', { name: 'domains.maps.buttons.mapSettings' }));
@@ -144,6 +149,7 @@ describe('MapsFormToolbar', () => {
         handleValidateFields={defaultProps.handleValidateFields}
         enable3D={false}
         isEditContext={defaultProps.isEditContext}
+        onTrackingChange={defaultProps.onTrackingChange}
       />,
     );
 
@@ -177,6 +183,7 @@ describe('MapsFormToolbar', () => {
         handleValidateFields={defaultProps.handleValidateFields}
         enable3D={false}
         isEditContext={defaultProps.isEditContext}
+        onTrackingChange={defaultProps.onTrackingChange}
       />,
     );
     fireEvent.click(screen.getByRole('button', { name: 'common.close' }));
@@ -200,6 +207,7 @@ describe('MapsFormToolbar', () => {
         handleValidateFields={defaultProps.handleValidateFields}
         enable3D={false}
         isEditContext={defaultProps.isEditContext}
+        onTrackingChange={defaultProps.onTrackingChange}
       />,
     );
     expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
@@ -220,6 +228,7 @@ describe('MapsFormToolbar', () => {
         handleValidateFields={defaultProps.handleValidateFields}
         enable3D={false}
         isEditContext={defaultProps.isEditContext}
+        onTrackingChange={defaultProps.onTrackingChange}
       />,
     );
     expect(screen.getByRole('button', { name: 'common.saving' })).toBeInTheDocument();
@@ -242,6 +251,7 @@ describe('MapsFormToolbar', () => {
         handleValidateFields={defaultProps.handleValidateFields}
         enable3D={false}
         isEditContext={defaultProps.isEditContext}
+        onTrackingChange={defaultProps.onTrackingChange}
       />,
     );
     expect(screen.getByRole('button', { name: 'common.save' })).not.toBeDisabled();
@@ -262,6 +272,7 @@ describe('MapsFormToolbar', () => {
         handleValidateFields={defaultProps.handleValidateFields}
         enable3D={false}
         isEditContext={defaultProps.isEditContext}
+        onTrackingChange={defaultProps.onTrackingChange}
       />,
     );
     expect(screen.getByRole('button', { name: 'common.save' })).toBeDisabled();
@@ -284,6 +295,7 @@ describe('MapsFormToolbar', () => {
         handleValidateFields={defaultProps.handleValidateFields}
         enable3D={false}
         isEditContext={defaultProps.isEditContext}
+        onTrackingChange={defaultProps.onTrackingChange}
       />,
     );
     expect(
@@ -308,6 +320,7 @@ describe('MapsFormToolbar', () => {
         handleValidateFields={defaultProps.handleValidateFields}
         enable3D={false}
         isEditContext={defaultProps.isEditContext}
+        onTrackingChange={defaultProps.onTrackingChange}
       />,
     );
     expect(screen.queryAllByRole('button', { name: 'common.save' })).toHaveLength(1);

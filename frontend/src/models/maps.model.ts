@@ -2,9 +2,9 @@
 /*
  * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
  * Authors:
+ *   Luis Aviles
  *   Diego Urseira
  *   Fernando Navarro Páez
- *   Luis Aviles
  */
 export interface Configuration {
   [key: string]: string;

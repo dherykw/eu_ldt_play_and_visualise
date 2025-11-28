@@ -5,7 +5,6 @@
  *   Pablo Bruixola
  *   Fernando Navarro Páez
  */
-
 import { FastifyReply, FastifyRequest } from 'fastify';
 import { constants as HTTP_CONSTANTS } from 'node:http2';
 import {

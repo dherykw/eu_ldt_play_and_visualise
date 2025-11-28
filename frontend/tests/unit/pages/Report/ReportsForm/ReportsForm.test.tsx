@@ -680,4 +680,177 @@ describe('ReportsForm', () => {
 
     expect(mockOnCancel).toHaveBeenCalled();
   });
+
+  it('handles form submission errors gracefully', async () => {
+    const mockFormData = {
+      name: '',
+      description: 'Test description',
+      scope: 'PRIVATE',
+      layers: [],
+      plots: [],
+      frecuency: 'ONE_TIME',
+      schedule: {
+        startDate: null,
+        endDate: null,
+        time: null,
+        daysOfWeek: [],
+        monthDay: '',
+        monthlyStrategy: 'SKIP',
+      },
+    } as ReportsFormData;
+
+    mockFormMethods.handleSubmit = jest
+      .fn()
+      .mockImplementation((fn: SubmitHandler<ReportsFormData>) => async () => {
+        await fn(mockFormData);
+      });
+
+    render(
+      <ApiServiceContext.Provider value={mockApiService}>
+        <ReportsForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />
+      </ApiServiceContext.Provider>,
+    );
+
+    const formButtonsMock = FormButtons as unknown as jest.Mock;
+    const lastCallProps = formButtonsMock.mock.calls.at(-1)?.[0];
+    const onSaveCallback = lastCallProps.onSave;
+
+    await expect(onSaveCallback()).rejects.toThrow('Name is required');
+  });
+
+  it('handles form submission error when no layers or plots selected', async () => {
+    const mockFormData = {
+      name: 'Test Report',
+      description: 'Test description',
+      scope: 'PRIVATE',
+      layers: [],
+      plots: [],
+      frecuency: 'ONE_TIME',
+      schedule: {
+        startDate: '2025-01-15',
+        endDate: null,
+        time: '10:00:00',
+        daysOfWeek: [],
+        monthDay: '',
+        monthlyStrategy: 'SKIP',
+      },
+    } as ReportsFormData;
+
+    mockFormMethods.handleSubmit = jest
+      .fn()
+      .mockImplementation((fn: SubmitHandler<ReportsFormData>) => async () => {
+        await fn(mockFormData);
+      });
+
+    render(
+      <ApiServiceContext.Provider value={mockApiService}>
+        <ReportsForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />
+      </ApiServiceContext.Provider>,
+    );
+
+    const formButtonsMock = FormButtons as unknown as jest.Mock;
+    const lastCallProps = formButtonsMock.mock.calls.at(-1)?.[0];
+    const onSaveCallback = lastCallProps.onSave;
+
+    await expect(onSaveCallback()).rejects.toThrow('At least one layer or plot must be selected');
+  });
+
+  it('handles form submission error when no start date provided', async () => {
+    const mockFormData = {
+      name: 'Test Report',
+      description: 'Test description',
+      scope: 'PRIVATE',
+      layers: ['layer-1'],
+      plots: [],
+      frecuency: 'ONE_TIME',
+      schedule: {
+        startDate: null,
+        endDate: null,
+        time: '10:00:00',
+        daysOfWeek: [],
+        monthDay: '',
+        monthlyStrategy: 'SKIP',
+      },
+    } as ReportsFormData;
+
+    mockFormMethods.handleSubmit = jest
+      .fn()
+      .mockImplementation((fn: SubmitHandler<ReportsFormData>) => async () => {
+        await fn(mockFormData);
+      });
+
+    render(
+      <ApiServiceContext.Provider value={mockApiService}>
+        <ReportsForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />
+      </ApiServiceContext.Provider>,
+    );
+
+    const formButtonsMock = FormButtons as unknown as jest.Mock;
+    const lastCallProps = formButtonsMock.mock.calls.at(-1)?.[0];
+    const onSaveCallback = lastCallProps.onSave;
+
+    await expect(onSaveCallback()).rejects.toThrow('Start date is required');
+  });
+
+  it('handles API connection error during name validation', async () => {
+    mockValidator.mockRejectedValue(new Error('API_CONNECTION_ERROR'));
+
+    render(
+      <ApiServiceContext.Provider value={mockApiService}>
+        <ReportsForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />
+      </ApiServiceContext.Provider>,
+    );
+
+    const generalMock = ReportsFormGeneral as unknown as jest.Mock;
+    const lastCallProps = generalMock.mock.calls.at(-1)?.[0];
+    const { validateName } = lastCallProps;
+
+    const result = await validateName('test-name');
+    expect(result).toBe('common.apiConnectionError');
+  });
+
+  it('handles generic API error during name validation', async () => {
+    mockValidator.mockRejectedValue(new Error('Some other error'));
+
+    render(
+      <ApiServiceContext.Provider value={mockApiService}>
+        <ReportsForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />
+      </ApiServiceContext.Provider>,
+    );
+
+    const generalMock = ReportsFormGeneral as unknown as jest.Mock;
+    const lastCallProps = generalMock.mock.calls.at(-1)?.[0];
+    const { validateName } = lastCallProps;
+
+    const result = await validateName('test-name');
+    expect(result).toBe('common.apiError');
+  });
+
+  it('handles convertUuidsToIds with empty available items', () => {
+    const initialData: Partial<ReportsFormData> = {
+      name: 'Test Report',
+      layers: ['layer-1'],
+      plots: ['plot-1'],
+    };
+
+    (useAvailableMapItems as jest.Mock).mockReturnValue({
+      allMapsLoading: false,
+      mapImage: 'base64img',
+      availableLayers: [],
+      availablePlots: [],
+    });
+
+    render(
+      <ApiServiceContext.Provider value={mockApiService}>
+        <ReportsForm
+          initialData={initialData}
+          onSubmit={mockOnSubmit}
+          onCancel={mockOnCancel}
+          isLoading={false}
+        />
+      </ApiServiceContext.Provider>,
+    );
+
+    expect(screen.getByTestId('reports-form')).toBeInTheDocument();
+  });
 });

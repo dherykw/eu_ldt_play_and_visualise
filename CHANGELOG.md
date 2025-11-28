@@ -1,3 +1,148 @@
+# Changelog from D03.04.Nov to D03.04.Dec
+ 
+## fix
+- fix npm run dev error
+- update file header license  in useSseResources.ts
+- correct formatting of import statements in exportPlots test file
+- sanitize format
+- include file extension for consistency
+- include file extension for consistency
+- update SSE connection settings
+- add missing SPDX license and copyright notice
+- add ping mechanism for long-lived SSE connections
+- add tests for aborted fetch at useMapData
+- add abort controller to useMapData
+- refactor sse realtime data layers
+- fix sonarQube errors in exportFormatters
+- fix plotController test to use sanitizeResponse
+- minor fix
+- correct typos and  wording in translations and other minor fixes
+- fix hight severity vulnerabilities # 19526
+- fix sonar issue and docker build
+- minor changes
+- update network access instructions
+- remove obsolete comments
+- fix some SSE errors
+- fix .js extension
+- try to fix map visualization with LT error on int environment
+- remove unnecessary transaction rollback in updateMap
+- Prefer using nullish coalescing operator
+- manage private maps securiy on map.controller
+- remove configuration-snippet from ingress.yml
+- add configuration-snippet on ingress.yml
+- remove configuration-snippet from ingress.yml
+- fix all hardcoded access_token on tests
+- fix fixed access_token on tests
+- fix circular dependencies
+- try to fix again libpng version mismatch
+- try to fix libpng version mismatch
+- add libpng-dev to system dependencies
+- fix script syntax for Install system dependencies for maplibre-gl-native
+- install system dependencies for maplibre-gl-native
+- remove enableTrackSlot from ViewPlots
+- fix plots form reload when selected dataLayer changes
+- update import paths to include file extensions
+- fix merge errors
+- fix types problems in MapsFormListItem
+- simplify retry count increment in createSsePromise
+- streamline error response in createNotification
+- streamline error response in createNotification
+- try to fix event-stream handling on int env # 19028
+- update refresh-token test to return 401 with error message for missing token
+- add dynamic column width calculation and adjust columns
+- improve error handling for missing refresh token and authentication failure
+- improve error handling for missing refresh token and authentication failure
+- fix nested properties to geojson # 19223
+- allow PVDataGrid 20-50 rows
+- This file is part of one cycle involving 2 files
+- try to fix getFormattedUTCTime, again
+- try to fix getFormattedUTCTime
+- fix getFormattedUTCTime
+- Fix Lint error with Author
+- table space adjustment in plotsForm
+
+## refactor
+- refactor export plot component
+- eliminate code duplication with validateReportAccessWithAuth helper and achieve 100% test coverage
+- move security validations to controller layer and achieve 100% test coverage
+- consolidate map and report ID validation into a single function
+- refactor mapExport
+- refactor to use mapExport on export report
+- (backend) render the layers correctly when creating or updating a map
+- (backend) add municipalities on map create schema
+- (frontend) fix build
+- simplify getData in mapExport.service.ts
+- refactor fetchDataLayerData
+
+## feat
+- Add authors
+- add chart.js to render Plots
+- move map view to GPS position
+- fix PR details
+- add tracking notifications
+- add GPS button on maps
+- Unit tests implementation
+- add useGPS hook
+- ignore snyk erros on pipeline
+- ignore snyk erros on pipeline
+- update SSE resource management in useMapData hook
+- sanitize export format
+- set ping interval for long-lived SSE using env vars
+- enhance plot export functionality with new image format options and validation
+- add sanitizeXmlResponse function and update exportPlotAsDataFile to use it
+- add sanitizeXmlResponse function and update exportPlotAsDataFile to use it
+- enhance exportPlotAsDataFile to handle XML format and sanitize error responses
+- sanitize file names in exportPlotAsDataFile response headers
+- add width and height parameters for image export in plot API
+- implement unit tests to all the plot generation files and refactor PlotConfiguration
+- improve error handling in test
+- add unit tests for SSE POC function
+- add a sse poc endpoint
+- add chart configuration and rendering functionalities for various plot types
+- implement API endpoint to export plots as image in various formats
+- add network access setup
+- implement scope-based access control and address PR feedback
+- Export Plots as a dataFile implementation
+- update token constants in report controller tests for consistency
+- update exported pdf report
+- rest api implementation to export plot as a data file
+- add /maps/mapId/reports/reportId/file to backend
+- add PUT endpoint for updating existing reports with detailed schema
+- add PUT route for updating reports with authorization and schema validation
+- add update report functionality with validation and error handling
+- add unit tests for updateReportService with various scenarios
+- add update report schema for modifying existing reports
+- add update report route with validation schema
+- add validation and error handling for report operations
+- refactor report validation and asset management functions
+- add unit tests for mapPlotsUtils functions
+- add unit tests for mapPlotsUtils functions
+- enhance MapsFormLayout with custom panel toggle and plots button
+- enhance MapsFormLayout with custom panel toggle and plots button
+- add 'noVisiblePlots' error message to multiple language files
+- add authors comment
+- (backend) add test generatemapimage
+- fix tests
+- (frontend) remove capture map
+- add loading and error handling messages for plots, enhance DetailsPanel and ViewPlots components
+- implement fetchAllPlotsData function and corresponding unit tests
+- add compact mode support to PlotPreview component and tests
+- (backend) generate map image
+- save changes commit
+- add SERVICE_CLIENT env vars
+- (frontend) add export map as data tests
+- (backend) add export map as data tests
+- (frontend) add component for export map as data
+- (backend) add export map as data
+- edit and delete plots in map
+- use a service account for EU_LDT_IDENTITY_MANAGEMENT
+- allow Plot selection to add into a map
+- add SSE ping # 19028
+
+## PR Merge
+- Add chart.js to render Plots- Add Auto tracking On / Off- fix(backend): fix npm run dev error- Export plot as image API implementation- update SSE resource management in useMapData hook- feat(backend): set ping interval for long-lived SSE using env vars- try to fix SSE request errors on Azure- Add tests to export map data to file- fix(frontend): correct typos and  wording in translations and other minor fixes- chore(backend): add a sse poc endpoint- Add tests for MAP07- fix(backend): fix high severity vulnerabilities- PR: [P&V-REP03] Delete a report (backend part)- Tool1 minikube setup- add network access setup- Fix SSE errors managment- fix(frontend): try to fix map visualization with LT error on int environment- SonarQube projecy key as a variable- fix(int): remove configuration-snippet from ingress.yml- fix(int): remove configuration-snippet from ingress.yml- Merge develop branch on main- Fix issue with snyk- Update Values- Make pipeline fail on Snyk issues- Adjust table columns- Fix auth (refresh-token)- fix(backend): fix nested properties to geojson- merge exp02 to main- feat(deploy): add SERVICE_CLIENT env vars- feat(backend): add SSE ping # 19028- Fix PVDataGrid pagination to allow 20-50 rows- fix: Fix Lint error with Author
+
+
 # Changelog from D03.04.Oct to D03.04.Nov
  
 ## feat
@@ -1116,6 +1261,7 @@
 - :busts_in_silhouette: Add CONTRIBUTORS #11915
 - :page_facing_up: Add LICENSE #10432
 - Add .gitignore
+
 
 
 

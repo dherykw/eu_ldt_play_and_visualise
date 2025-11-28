@@ -23,11 +23,13 @@ export interface PVButtonProps {
     | 'dialog'
     | 'filter'
     | 'add'
-    | 'export';
+    | 'export'
+    | 'exportPlot';
   };
   modifiers?: {
     disabled?: boolean;
     selected?: boolean;
+    exportPlotSelected?: boolean;
   };
 }
 
@@ -57,6 +59,7 @@ const variantsMapper = (variants: PVButtonProps['variants']) => {
     'primary-export': 'contained',
     'secondary-export': 'outlined',
     'tertiary-export': 'text',
+    'primary-exportPlot': 'text',
   };
 
   const combinationKey = `${variants.type}-${variants.scope}`;

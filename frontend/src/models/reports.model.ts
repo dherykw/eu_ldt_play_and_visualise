@@ -10,7 +10,7 @@ export interface ReportSchedule {
   endDate: string | null;
   time: string | null;
   daysOfWeek: string[];
-  monthDay: number | string;
+  monthDay: string;
   monthlyStrategy: 'SKIP' | 'LAST_DAY';
 }
 

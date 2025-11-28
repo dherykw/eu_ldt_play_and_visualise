@@ -127,6 +127,48 @@ describe('reportsUtils', () => {
 
       expect(result).toEqual([]);
     });
+
+    it('should handle layers without name property in object', () => {
+      const map: MapsModel = {
+        id: 'map1',
+        name: 'Test Map',
+        layers: [{ id: '1', configuration: {} }],
+      } as unknown as MapsModel;
+
+      const result = extractMapLayers(map);
+
+      expect(result).toEqual([{ id: '1', name: 'Unnamed Layer' }]);
+    });
+
+    it('should handle extractMapItems with useDirectId=false when no configuration key exists', () => {
+      const map: MapsModel = {
+        id: 'map1',
+        name: 'Test Map',
+        layers: [
+          { id: '1', name: 'Layer1', configuration: {} },
+          { id: '2', configuration: { name: 'Config Layer' } },
+        ],
+      } as unknown as MapsModel;
+
+      const result = extractMapLayers(map);
+
+      expect(result).toEqual([
+        { id: '1', name: 'Layer1' },
+        { id: '2', name: 'Config Layer' },
+      ]);
+    });
+
+    it('should handle layers with missing name property fallback', () => {
+      const map: MapsModel = {
+        id: 'map1',
+        name: 'Test Map',
+        layers: [{ id: '1', configuration: {} }],
+      } as unknown as MapsModel;
+
+      const result = extractMapLayers(map);
+
+      expect(result).toEqual([{ id: '1', name: 'Unnamed Layer' }]);
+    });
   });
 
   describe('extractMapPlots', () => {
@@ -218,6 +260,36 @@ describe('reportsUtils', () => {
 
       expect(result).toEqual([]);
     });
+
+    it('should handle plots without name property', () => {
+      const map: MapsModel = {
+        id: 'map1',
+        name: 'Test Map',
+        plots: [{ id: '1', configuration: {} }],
+      } as unknown as MapsModel;
+
+      const result = extractMapPlots(map);
+
+      expect(result).toEqual([{ id: '1', name: 'Unnamed Plot' }]);
+    });
+
+    it('should handle plots with useDirectId=true and missing name configuration', () => {
+      const map: MapsModel = {
+        id: 'map1',
+        name: 'Test Map',
+        plots: [
+          { id: '1', name: 'Plot1', configuration: {} },
+          { id: '2', configuration: {} },
+        ],
+      } as unknown as MapsModel;
+
+      const result = extractMapPlots(map);
+
+      expect(result).toEqual([
+        { id: '1', name: 'Plot1' },
+        { id: '2', name: 'Unnamed Plot' },
+      ]);
+    });
   });
 
   describe('transformDataSources', () => {
@@ -255,6 +327,47 @@ describe('reportsUtils', () => {
       const result = transformDataSources([]);
 
       expect(result).toEqual([]);
+    });
+
+    it('should return empty array when sources is not an array', () => {
+      const sources = 'not-an-array' as unknown as (string | { id: string | number })[];
+      const result = transformDataSources(sources);
+      expect(result).toEqual([]);
+    });
+
+    it('should filter out null and undefined sources', () => {
+      const sources = [{ id: 123 }, null, undefined, 'layer2'] as unknown as (
+        | string
+        | { id: string | number }
+      )[];
+      const result = transformDataSources(sources);
+      expect(result).toEqual(['123', 'layer2']);
+    });
+
+    it('should filter out objects with null or undefined id', () => {
+      const sources = [
+        { id: 123 },
+        { id: null },
+        { id: undefined },
+        { id: 'valid' },
+      ] as unknown as (string | { id: string | number })[];
+      const result = transformDataSources(sources);
+      expect(result).toEqual(['123', 'valid']);
+    });
+
+    it('should handle number sources', () => {
+      const sources = [123, 456] as unknown as (string | { id: string | number })[];
+      const result = transformDataSources(sources);
+      expect(result).toEqual(['123', '456']);
+    });
+
+    it('should filter out invalid object types', () => {
+      const sources = [{ notId: 'invalid' }, { id: 'valid' }, 'string'] as unknown as (
+        | string
+        | { id: string | number }
+      )[];
+      const result = transformDataSources(sources);
+      expect(result).toEqual(['valid', 'string']);
     });
   });
 
@@ -294,7 +407,7 @@ describe('reportsUtils', () => {
       const result = parseRRULE(rrule);
 
       expect(result.freq).toBe('MONTHLY');
-      expect(result.schedule.monthDay).toBe(15);
+      expect(result.schedule.monthDay).toBe('15');
     });
 
     it('should parse MONTHLY event with X-MONTHLY-STRATEGY', () => {
@@ -308,7 +421,7 @@ describe('reportsUtils', () => {
       const result = parseRRULE(rruleString);
 
       expect(result.freq).toBe('MONTHLY');
-      expect(result.schedule.monthDay).toBe(31);
+      expect(result.schedule.monthDay).toBe('31');
       expect(result.schedule.monthlyStrategy).toBe('LAST_DAY');
     });
 
@@ -531,6 +644,216 @@ describe('reportsUtils', () => {
       const result = generateRRULE(data);
 
       expect(result).toBe('');
+    });
+
+    it('should return empty string when validation fails for WEEKLY frequency', () => {
+      const data = {
+        frecuency: 'WEEKLY',
+        schedule: {
+          startDate: '2025-01-20T14:30:00',
+          endDate: null,
+          time: '2025-01-20T10:00:00',
+          daysOfWeek: [],
+          monthDay: '',
+          monthlyStrategy: 'SKIP',
+        },
+      } as unknown as Parameters<typeof generateRRULE>[0];
+
+      const result = generateRRULE(data);
+
+      expect(result).toBe('');
+    });
+
+    it('should return empty string when validation fails for MONTHLY frequency', () => {
+      const data = {
+        frecuency: 'MONTHLY',
+        schedule: {
+          startDate: '2025-01-20T14:30:00',
+          endDate: null,
+          time: '2025-01-20T10:00:00',
+          daysOfWeek: [],
+          monthDay: '',
+          monthlyStrategy: 'SKIP',
+        },
+      } as unknown as Parameters<typeof generateRRULE>[0];
+
+      const result = generateRRULE(data);
+
+      expect(result).toBe('');
+    });
+
+    it('should return empty string when startDate is invalid', () => {
+      const data = {
+        frecuency: 'ONE_TIME',
+        schedule: {
+          startDate: 'invalid-date',
+          endDate: null,
+          time: '2025-01-20T10:00:00',
+          daysOfWeek: [],
+          monthDay: '',
+          monthlyStrategy: 'SKIP',
+        },
+      } as unknown as Parameters<typeof generateRRULE>[0];
+
+      const result = generateRRULE(data);
+
+      expect(result).toBe('');
+    });
+
+    it('should return empty string when startDate is null', () => {
+      const data = {
+        frecuency: 'ONE_TIME',
+        schedule: {
+          startDate: null,
+          endDate: null,
+          time: '2025-01-20T10:00:00',
+          daysOfWeek: [],
+          monthDay: '',
+          monthlyStrategy: 'SKIP',
+        },
+      } as unknown as Parameters<typeof generateRRULE>[0];
+
+      const result = generateRRULE(data);
+
+      expect(result).toBe('');
+    });
+
+    it('should handle malformed data gracefully (catch block)', () => {
+      const malformedData = {
+        frecuency: 'ONE_TIME',
+        get schedule() {
+          throw new Error('Simulated error');
+        },
+      } as unknown as Parameters<typeof generateRRULE>[0];
+
+      const result = generateRRULE(malformedData);
+
+      expect(result).toBe('');
+    });
+
+    it('should return empty string when CUSTOM frequency has no daysOfWeek', () => {
+      const data = {
+        frecuency: 'CUSTOM',
+        schedule: {
+          startDate: '2025-01-20T14:30:00',
+          endDate: null,
+          time: '2025-01-20T10:00:00',
+          daysOfWeek: [],
+          monthDay: '',
+          monthlyStrategy: 'SKIP',
+        },
+      } as unknown as Parameters<typeof generateRRULE>[0];
+
+      const result = generateRRULE(data);
+
+      expect(result).toBe('');
+    });
+
+    it('should return empty string when schedule is null', () => {
+      const data = {
+        frecuency: 'ONE_TIME',
+        schedule: null,
+      } as unknown as Parameters<typeof generateRRULE>[0];
+
+      const result = generateRRULE(data);
+
+      expect(result).toBe('');
+    });
+
+    it('should handle WEEKLY frequency with day adjustment to next week', () => {
+      const data = {
+        frecuency: 'WEEKLY',
+        schedule: {
+          startDate: '2025-01-15T09:00:00Z',
+          endDate: null,
+          time: '10:30:00Z',
+          daysOfWeek: ['MO'],
+          monthDay: '',
+          monthlyStrategy: 'SKIP',
+        },
+      } as unknown as Parameters<typeof generateRRULE>[0];
+
+      const result = generateRRULE(data);
+
+      expect(result).toContain('RRULE:FREQ=WEEKLY');
+      expect(result).toContain('BYDAY=MO');
+    });
+
+    it('should handle MONTHLY without X-MONTHLY-STRATEGY for day < 29', () => {
+      const data = {
+        frecuency: 'MONTHLY',
+        schedule: {
+          startDate: '2025-01-15T10:30:00Z',
+          endDate: null,
+          time: '10:30:00Z',
+          daysOfWeek: [],
+          monthDay: '15',
+          monthlyStrategy: 'SKIP',
+        },
+      } as unknown as Parameters<typeof generateRRULE>[0];
+
+      const result = generateRRULE(data);
+
+      expect(result).toContain('RRULE:FREQ=MONTHLY');
+      expect(result).toContain('BYMONTHDAY=15');
+      expect(result).not.toContain('X-MONTHLY-STRATEGY');
+    });
+    it('should handle edge case with empty time in schedule', () => {
+      const data = {
+        frecuency: 'ONE_TIME',
+        schedule: {
+          startDate: '2025-01-15T10:30:00Z',
+          endDate: null,
+          time: null,
+          daysOfWeek: [],
+          monthDay: '',
+          monthlyStrategy: 'SKIP',
+        },
+      } as unknown as Parameters<typeof generateRRULE>[0];
+
+      const result = generateRRULE(data);
+
+      expect(result).toContain('DTSTART=');
+    });
+
+    it('should handle CUSTOM frequency without endDate', () => {
+      const data = {
+        frecuency: 'CUSTOM',
+        schedule: {
+          startDate: '2025-01-15T10:30:00Z',
+          endDate: null,
+          time: '10:30:00Z',
+          daysOfWeek: ['MO', 'WE', 'FR'],
+          monthDay: '',
+          monthlyStrategy: 'SKIP',
+        },
+      } as unknown as Parameters<typeof generateRRULE>[0];
+
+      const result = generateRRULE(data);
+
+      expect(result).toContain('RRULE:FREQ=WEEKLY');
+      expect(result).toContain('BYDAY=MO,WE,FR');
+      expect(result).not.toContain('UNTIL');
+    });
+
+    it('should handle WEEKLY frequency without endDate', () => {
+      const data = {
+        frecuency: 'WEEKLY',
+        schedule: {
+          startDate: '2025-01-15T10:30:00Z',
+          endDate: null,
+          time: '10:30:00Z',
+          daysOfWeek: ['TU'],
+          monthDay: '',
+          monthlyStrategy: 'SKIP',
+        },
+      } as unknown as Parameters<typeof generateRRULE>[0];
+
+      const result = generateRRULE(data);
+
+      expect(result).toContain('RRULE:FREQ=WEEKLY');
+      expect(result).toContain('BYDAY=TU');
+      expect(result).not.toContain('UNTIL');
     });
   });
 });

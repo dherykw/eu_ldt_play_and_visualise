@@ -1,8 +1,8 @@
 {
   "name": "eu-ldt-play-and-visualise-backend",
   "version": "0.0.0",
-  "type": "module",
   "main": "index.js",
+  "type": "module",
   "scripts": {
     "prebuild": "rimraf dist",
     "build": "tsc && tsc-alias",
@@ -39,6 +39,7 @@
     "ajv-errors": "^3.0.0",
     "ajv-formats": "^3.0.1",
     "body-parser": "^1.20.3",
+    "chart.js": "^4.5.1",
     "check-disk-space": "^3.4.0",
     "dotenv": "^16.4.7",
     "fastify": "^5.3.3",
@@ -59,9 +60,11 @@
     "sanitize-html": "^2.17.0",
     "sequelize": "^6.37.5",
     "sharp": "^0.34.3",
+    "skia-canvas": "^3.0.8",
     "umzug": "^3.8.2",
     "uuid": "^11.1.0",
-    "vite-tsconfig-paths": "^5.1.4"
+    "vite-tsconfig-paths": "^5.1.4",
+    "xmlbuilder2": "^4.0.0"
   },
   "devDependencies": {
     "@eslint/js": "^9.21.0",
@@ -70,7 +73,7 @@
     "@types/jest": "^29.5.14",
     "@types/js-yaml": "^4.0.9",
     "@types/morgan": "^1.9.9",
-    "@types/node": "^22.13.1",
+    "@types/node": "^22.19.1",
     "@types/nodemailer": "^6.4.17",
     "@types/passport": "^1.0.17",
     "@types/passport-oauth2": "^1.4.17",

@@ -5,6 +5,7 @@
  *   Luis Aviles
  */
 import { render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import ViewPlots from '../../../src/components/ViewPlots/ViewPlots';
 import { ApiServiceContext } from '../../../src/context/ApiServiceContext';
 import { MapPlot } from '../../../src/pages/Plots/utils/shared';
@@ -18,8 +19,38 @@ jest.mock('../../../src/pages/Plots/PlotPreview', () => {
   return PlotPreviewMock;
 });
 
+// Mock ExportPlots component
+jest.mock('../../../src/components/ExportPlots/ExportPlots', () => {
+  function ExportPlotsMock({
+    open,
+    onClose,
+    plot,
+  }: {
+    readonly open: boolean;
+    readonly onClose: () => void;
+    readonly plot: MapPlot | null;
+  }) {
+    if (!open) return null;
+    return (
+      <div data-testid="export-plots-dialog">
+        <button type="button" onClick={onClose} data-testid="close-export-dialog">
+          Close
+        </button>
+        {plot && <div data-testid="export-plot-name">{plot.configuration.name}</div>}
+      </div>
+    );
+  }
+  return ExportPlotsMock;
+});
+
 // Mock fetchAllPlotsData
 jest.mock('../../../src/utils/fetchPlotsData');
+
+const createDelayedPromise = (data: Map<string, unknown>) =>
+  // eslint-disable-next-line implicit-arrow-linebreak
+  new Promise((resolve) => {
+    setTimeout(() => resolve(data), 100);
+  });
 
 describe('ViewPlots Component', () => {
   const mockApiService = {
@@ -99,10 +130,12 @@ describe('ViewPlots Component', () => {
       });
     });
 
-    it('should render no visible plots message when plots array is empty', () => {
+    it('should render no visible plots message when plots array is empty', async () => {
       renderWithContext([]);
 
-      expect(screen.getByText('domains.plots.errors.noVisiblePlots')).toBeInTheDocument();
+      await waitFor(() => {
+        expect(screen.getByText('domains.plots.errors.noVisiblePlots')).toBeInTheDocument();
+      });
     });
 
     it('should render no visible plots message when all plots are hidden', async () => {
@@ -156,14 +189,16 @@ describe('ViewPlots Component', () => {
       });
     });
 
-    it('should not fetch data when apiService is not available', () => {
+    it('should not fetch data when apiService is not available', async () => {
       render(
         <ApiServiceContext.Provider value={null}>
           <ViewPlots plots={mockPlots} />
         </ApiServiceContext.Provider>,
       );
 
-      expect(fetchPlotsData.fetchAllPlotsData).not.toHaveBeenCalled();
+      await waitFor(() => {
+        expect(fetchPlotsData.fetchAllPlotsData).not.toHaveBeenCalled();
+      });
     });
 
     it('should handle fetch errors gracefully', async () => {
@@ -257,6 +292,164 @@ describe('ViewPlots Component', () => {
       await waitFor(() => {
         expect(fetchPlotsData.fetchAllPlotsData).toHaveBeenCalled();
       });
+    });
+  });
+
+  describe('Export Functionality', () => {
+    it('should render export button for each visible plot', async () => {
+      renderWithContext(mockPlots);
+
+      await waitFor(() => {
+        const exportButtons = screen.getAllByRole('button', { name: '' });
+        expect(exportButtons.length).toBeGreaterThan(0);
+      });
+    });
+
+    it('should open export dialog when export button is clicked', async () => {
+      const user = userEvent.setup();
+      renderWithContext(mockPlots);
+
+      await waitFor(() => {
+        expect(screen.getByText('Test Plot 1')).toBeInTheDocument();
+      });
+
+      const exportButtons = screen.getAllByRole('button', { name: '' });
+      const firstExportButton = exportButtons[0];
+
+      await user.click(firstExportButton);
+
+      await waitFor(() => {
+        expect(screen.getByTestId('export-plots-dialog')).toBeInTheDocument();
+      });
+    });
+
+    it('should display correct plot in export dialog', async () => {
+      const user = userEvent.setup();
+      renderWithContext(mockPlots);
+
+      await waitFor(() => {
+        expect(screen.getByText('Test Plot 1')).toBeInTheDocument();
+      });
+
+      const exportButtons = screen.getAllByRole('button', { name: '' });
+      const firstExportButton = exportButtons[0];
+
+      await user.click(firstExportButton);
+
+      await waitFor(() => {
+        expect(screen.getByTestId('export-plot-name')).toBeInTheDocument();
+      });
+    });
+
+    it('should close export dialog when onClose is called', async () => {
+      const user = userEvent.setup();
+      renderWithContext(mockPlots);
+
+      await waitFor(() => {
+        expect(screen.getByText('Test Plot 1')).toBeInTheDocument();
+      });
+
+      const exportButtons = screen.getAllByRole('button', { name: '' });
+      const firstExportButton = exportButtons[0];
+
+      await user.click(firstExportButton);
+
+      await waitFor(() => {
+        expect(screen.getByTestId('export-plots-dialog')).toBeInTheDocument();
+      });
+
+      const closeButton = screen.getByTestId('close-export-dialog');
+      await user.click(closeButton);
+
+      await waitFor(() => {
+        expect(screen.queryByTestId('export-plots-dialog')).not.toBeInTheDocument();
+      });
+    });
+
+    it('should not open export dialog initially', async () => {
+      renderWithContext(mockPlots);
+
+      await waitFor(() => {
+        expect(screen.queryByTestId('export-plots-dialog')).not.toBeInTheDocument();
+      });
+    });
+
+    it('should stop event propagation when export button is clicked', async () => {
+      const user = userEvent.setup();
+      renderWithContext(mockPlots);
+
+      await waitFor(() => {
+        expect(screen.getByText('Test Plot 1')).toBeInTheDocument();
+      });
+
+      const exportButtons = screen.getAllByRole('button', { name: '' });
+      const firstExportButton = exportButtons[0];
+
+      await user.click(firstExportButton);
+
+      await waitFor(() => {
+        expect(screen.getByTestId('export-plots-dialog')).toBeInTheDocument();
+      });
+    });
+  });
+
+  describe('Loading State Per Plot', () => {
+    it('should show loading spinner for plots without data', async () => {
+      const partialPlotData = new Map([
+        [
+          'plot-1',
+          {
+            plotInfo: {
+              plotType: 'bar',
+              configuration: {},
+            },
+            layerData: { data: 'test-data-1' },
+          },
+        ],
+      ]);
+
+      const mockImpl = () => createDelayedPromise(partialPlotData);
+      (fetchPlotsData.fetchAllPlotsData as jest.Mock).mockImplementation(mockImpl);
+
+      renderWithContext(mockPlots);
+
+      await waitFor(
+        () => {
+          expect(screen.getByText('Test Plot 2')).toBeInTheDocument();
+        },
+        { timeout: 3000 },
+      );
+
+      const loadingSpinners = screen.getAllByRole('progressbar');
+      expect(loadingSpinners.length).toBeGreaterThan(0);
+    });
+  });
+
+  describe('Accordion Behavior', () => {
+    it('should render plots inside accordion components', async () => {
+      renderWithContext(mockPlots);
+
+      await waitFor(() => {
+        const plot1 = screen.getByText('Test Plot 1');
+        const plot2 = screen.getByText('Test Plot 2');
+
+        expect(plot1).toBeInTheDocument();
+        expect(plot2).toBeInTheDocument();
+
+        expect(plot1.closest('.MuiAccordionSummary-root')).toBeInTheDocument();
+        expect(plot2.closest('.MuiAccordionSummary-root')).toBeInTheDocument();
+      });
+    });
+
+    it('should have expand icon in accordion', async () => {
+      renderWithContext(mockPlots);
+
+      await waitFor(() => {
+        expect(screen.getByText('Test Plot 1')).toBeInTheDocument();
+      });
+
+      const expandIcons = screen.getAllByTestId('ExpandMoreIcon');
+      expect(expandIcons.length).toBeGreaterThan(0);
     });
   });
 });

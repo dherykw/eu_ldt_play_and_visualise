@@ -28,3 +28,10 @@ export function sanitizeResponse(dataToSanitize: any): any {
   }
   return dataToSanitize;
 }
+
+export function sanitizeXmlResponse(dataToSanitize: any): string {
+  if (typeof dataToSanitize === 'string') {
+    return dataToSanitize;
+  }
+  return '';
+}

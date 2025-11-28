@@ -2112,4 +2112,347 @@ describe('Report Service', () => {
       expect(result).toEqual(mockReports);
     });
   });
+
+  describe('sanitizeDatabaseError', () => {
+    it('should sanitize database error with "invalid input syntax" message', async () => {
+      const mapId = 'map-123';
+      const userId = 'user-123';
+      const reportData = {
+        name: 'Test Report',
+        description: 'Test Description',
+        scope: 'PUBLIC' as MapScope,
+        layers: [],
+        plots: [],
+        frecuency: 'weekly',
+      };
+
+      const mockMap = { id: mapId };
+      const dbError = new Error('invalid input syntax for type uuid');
+
+      vi.mocked(Map.findByPk).mockResolvedValue(mockMap as any);
+      vi.mocked(Report.findOne).mockResolvedValue(null);
+      vi.mocked(Report.create).mockRejectedValue(dbError);
+
+      await expect(
+        createReportService(mapId, reportData, userId)
+      ).rejects.toThrow('Invalid data provided');
+      expect(mockTransaction.rollback).toHaveBeenCalled();
+    });
+
+    it('should sanitize database error with "violates" message', async () => {
+      const mapId = 'map-123';
+      const userId = 'user-123';
+      const reportData = {
+        name: 'Test Report',
+        description: 'Test Description',
+        scope: 'PUBLIC' as MapScope,
+        layers: [],
+        plots: [],
+        frecuency: 'weekly',
+      };
+
+      const mockMap = { id: mapId };
+      const dbError = new Error('violates foreign key constraint');
+
+      vi.mocked(Map.findByPk).mockResolvedValue(mockMap as any);
+      vi.mocked(Report.findOne).mockResolvedValue(null);
+      vi.mocked(Report.create).mockRejectedValue(dbError);
+
+      await expect(
+        createReportService(mapId, reportData, userId)
+      ).rejects.toThrow('Invalid data provided');
+    });
+
+    it('should sanitize database error with "constraint" message', async () => {
+      const mapId = 'map-123';
+      const userId = 'user-123';
+      const reportData = {
+        name: 'Test Report',
+        description: 'Test Description',
+        scope: 'PUBLIC' as MapScope,
+        layers: [],
+        plots: [],
+        frecuency: 'weekly',
+      };
+
+      const mockMap = { id: mapId };
+      const dbError = new Error('constraint violation error');
+
+      vi.mocked(Map.findByPk).mockResolvedValue(mockMap as any);
+      vi.mocked(Report.findOne).mockResolvedValue(null);
+      vi.mocked(Report.create).mockRejectedValue(dbError);
+
+      await expect(
+        createReportService(mapId, reportData, userId)
+      ).rejects.toThrow('Invalid data provided');
+    });
+
+    it('should sanitize database error with "duplicate key" message', async () => {
+      const mapId = 'map-123';
+      const userId = 'user-123';
+      const reportData = {
+        name: 'Test Report',
+        description: 'Test Description',
+        scope: 'PUBLIC' as MapScope,
+        layers: [],
+        plots: [],
+        frecuency: 'weekly',
+      };
+
+      const mockMap = { id: mapId };
+      const dbError = new Error(
+        'duplicate key value violates unique constraint'
+      );
+
+      vi.mocked(Map.findByPk).mockResolvedValue(mockMap as any);
+      vi.mocked(Report.findOne).mockResolvedValue(null);
+      vi.mocked(Report.create).mockRejectedValue(dbError);
+
+      await expect(
+        createReportService(mapId, reportData, userId)
+      ).rejects.toThrow('Invalid data provided');
+    });
+
+    it('should sanitize SequelizeValidationError', async () => {
+      const mapId = 'map-123';
+      const userId = 'user-123';
+      const reportData = {
+        name: 'Test Report',
+        description: 'Test Description',
+        scope: 'PUBLIC' as MapScope,
+        layers: [],
+        plots: [],
+        frecuency: 'weekly',
+      };
+
+      const mockMap = { id: mapId };
+      const dbError = new Error('Validation error');
+      dbError.name = 'SequelizeValidationError';
+
+      vi.mocked(Map.findByPk).mockResolvedValue(mockMap as any);
+      vi.mocked(Report.findOne).mockResolvedValue(null);
+      vi.mocked(Report.create).mockRejectedValue(dbError);
+
+      await expect(
+        createReportService(mapId, reportData, userId)
+      ).rejects.toThrow('Invalid data provided');
+    });
+
+    it('should sanitize SequelizeDatabaseError', async () => {
+      const mapId = 'map-123';
+      const userId = 'user-123';
+      const reportData = {
+        name: 'Test Report',
+        description: 'Test Description',
+        scope: 'PUBLIC' as MapScope,
+        layers: [],
+        plots: [],
+        frecuency: 'weekly',
+      };
+
+      const mockMap = { id: mapId };
+      const dbError = new Error('Database error');
+      dbError.name = 'SequelizeDatabaseError';
+
+      vi.mocked(Map.findByPk).mockResolvedValue(mockMap as any);
+      vi.mocked(Report.findOne).mockResolvedValue(null);
+      vi.mocked(Report.create).mockRejectedValue(dbError);
+
+      await expect(
+        createReportService(mapId, reportData, userId)
+      ).rejects.toThrow('Invalid data provided');
+    });
+
+    it('should sanitize SequelizeUniqueConstraintError', async () => {
+      const mapId = 'map-123';
+      const userId = 'user-123';
+      const reportData = {
+        name: 'Test Report',
+        description: 'Test Description',
+        scope: 'PUBLIC' as MapScope,
+        layers: [],
+        plots: [],
+        frecuency: 'weekly',
+      };
+
+      const mockMap = { id: mapId };
+      const dbError = new Error('Unique constraint error');
+      dbError.name = 'SequelizeUniqueConstraintError';
+
+      vi.mocked(Map.findByPk).mockResolvedValue(mockMap as any);
+      vi.mocked(Report.findOne).mockResolvedValue(null);
+      vi.mocked(Report.create).mockRejectedValue(dbError);
+
+      await expect(
+        createReportService(mapId, reportData, userId)
+      ).rejects.toThrow('Invalid data provided');
+    });
+
+    it('should sanitize SequelizeForeignKeyConstraintError', async () => {
+      const mapId = 'map-123';
+      const userId = 'user-123';
+      const reportData = {
+        name: 'Test Report',
+        description: 'Test Description',
+        scope: 'PUBLIC' as MapScope,
+        layers: [],
+        plots: [],
+        frecuency: 'weekly',
+      };
+
+      const mockMap = { id: mapId };
+      const dbError = new Error('Foreign key constraint error');
+      dbError.name = 'SequelizeForeignKeyConstraintError';
+
+      vi.mocked(Map.findByPk).mockResolvedValue(mockMap as any);
+      vi.mocked(Report.findOne).mockResolvedValue(null);
+      vi.mocked(Report.create).mockRejectedValue(dbError);
+
+      await expect(
+        createReportService(mapId, reportData, userId)
+      ).rejects.toThrow('Invalid data provided');
+    });
+
+    it('should not sanitize non-Error objects', async () => {
+      const mapId = 'map-123';
+      const userId = 'user-123';
+      const reportData = {
+        name: 'Test Report',
+        description: 'Test Description',
+        scope: 'PUBLIC' as MapScope,
+        layers: [],
+        plots: [],
+        frecuency: 'weekly',
+      };
+
+      const mockMap = { id: mapId };
+      const nonErrorObject = { message: 'Not an Error instance' };
+
+      vi.mocked(Map.findByPk).mockResolvedValue(mockMap as any);
+      vi.mocked(Report.findOne).mockResolvedValue(null);
+      vi.mocked(Report.create).mockRejectedValue(nonErrorObject);
+
+      await expect(
+        createReportService(mapId, reportData, userId)
+      ).rejects.toEqual(nonErrorObject);
+    });
+  });
+
+  describe('extractUuidFromKey', () => {
+    it('should extract UUID from a valid key string', async () => {
+      const mapId = 'map-123';
+      const userId = 'user-123';
+      const validUuid = '550e8400-e29b-41d4-a716-446655440000';
+      const reportData = {
+        name: 'Test Report',
+        description: 'Test Description',
+        scope: 'PUBLIC' as MapScope,
+        layers: [`layer-${validUuid}`],
+        plots: [],
+        frecuency: 'weekly',
+      };
+
+      const mockMap = { id: mapId };
+      const mockReport = {
+        id: 'report-123',
+        ...reportData,
+        dataValues: {
+          id: 'report-123',
+          ...reportData,
+        },
+      };
+
+      const mockMapDataLayers = [{ datalayer_id: validUuid }];
+      const mockAssetBody = { name: 'Test Asset', type: 'REPORT' };
+
+      vi.mocked(Map.findByPk).mockResolvedValue(mockMap as any);
+      vi.mocked(Report.findOne).mockResolvedValue(null);
+      vi.mocked(MapDatalayer.findAll).mockResolvedValue(
+        mockMapDataLayers as any
+      );
+      vi.mocked(Report.create).mockResolvedValue(mockReport as any);
+      vi.mocked(createAssetHandler).mockResolvedValue(mockAssetBody as any);
+      vi.mocked(insertAsset).mockResolvedValue(undefined);
+
+      const result = await createReportService(mapId, reportData, userId);
+
+      expect(MapDatalayer.findAll).toHaveBeenCalledWith({
+        where: {
+          map_id: mapId,
+          datalayer_id: { [Op.in]: [validUuid] },
+        },
+      });
+      expect(result).toBeDefined();
+    });
+
+    it('should return original key when no UUID is found', async () => {
+      const mapId = 'map-123';
+      const userId = 'user-123';
+      const invalidKey = 'not-a-uuid-key';
+      const reportData = {
+        name: 'Test Report',
+        description: 'Test Description',
+        scope: 'PUBLIC' as MapScope,
+        layers: [invalidKey],
+        plots: [],
+        frecuency: 'weekly',
+      };
+
+      const mockMap = { id: mapId };
+      const mockMapDataLayers: any[] = [];
+
+      vi.mocked(Map.findByPk).mockResolvedValue(mockMap as any);
+      vi.mocked(Report.findOne).mockResolvedValue(null);
+      vi.mocked(MapDatalayer.findAll).mockResolvedValue(mockMapDataLayers);
+
+      await expect(
+        createReportService(mapId, reportData, userId)
+      ).rejects.toThrow(
+        `Invalid layer IDs (not associated with this map): ${invalidKey}`
+      );
+
+      expect(MapDatalayer.findAll).toHaveBeenCalledWith({
+        where: {
+          map_id: mapId,
+          datalayer_id: { [Op.in]: [invalidKey] },
+        },
+      });
+    });
+
+    it('should return original plot key when no UUID is found in plots', async () => {
+      const mapId = 'map-123';
+      const userId = 'user-123';
+      const invalidPlotKey = 'not-a-uuid-plot';
+      const reportData = {
+        name: 'Test Report',
+        description: 'Test Description',
+        scope: 'PUBLIC' as MapScope,
+        layers: [],
+        plots: [invalidPlotKey],
+        frecuency: 'weekly',
+      };
+
+      const mockMap = { id: mapId };
+      const mockMapPlots: any[] = [];
+
+      vi.mocked(Map.findByPk).mockResolvedValue(mockMap as any);
+      vi.mocked(Report.findOne).mockResolvedValue(null);
+      vi.mocked(MapDatalayer.findAll).mockResolvedValue([]);
+      vi.mocked(Plot.findAll).mockResolvedValue(mockMapPlots);
+
+      await expect(
+        createReportService(mapId, reportData, userId)
+      ).rejects.toThrow(`Invalid plot IDs: ${invalidPlotKey}`);
+
+      expect(Plot.findAll).toHaveBeenCalledWith({
+        include: [
+          {
+            model: Map,
+            where: { id: mapId },
+            through: { attributes: [] },
+          },
+        ],
+      });
+    });
+  });
 });

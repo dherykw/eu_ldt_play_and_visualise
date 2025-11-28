@@ -36,7 +36,7 @@ export const reportItemSchema = {
     layers: {
       type: 'array',
       items: { type: 'string' },
-      description: 'Layer keys for the report',
+      description: 'Layer configuration keys for the report',
     },
     plots: {
       type: 'array',
@@ -76,13 +76,12 @@ export const reportBodySchema = {
         type: 'string',
         description: 'Layer configuration key',
       },
-      description: 'Array of layer keys for the report',
+      description: 'Array of layer configuration keys for the report',
     },
     plots: {
       type: 'array',
       items: {
         type: 'string',
-        format: 'uuid',
         description: 'Plot ID',
       },
       description: 'Array of plot IDs for the report',

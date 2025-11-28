@@ -4,7 +4,7 @@
  * Authors:
  *   Pablo Bruixola
  */
-import { useCallback, useEffect, useState, useReducer, useRef } from 'react';
+import { useCallback, useEffect, useReducer } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   getListAct,
@@ -26,8 +26,8 @@ import { IFilter } from '../config/interfaces';
 import { useApiService } from '../context/ApiServiceContext';
 import useList from './useList';
 import useMutate from './useMutate';
-import type { PVSnackbarProps } from '../components/PVSnackbar/PVSnackbar';
 import { ReportsModel, ReportsFormData } from '../models/reports.model';
+import { useCrudState } from './useCrudState';
 
 type DSModel = ReportsModel;
 type DSFormData = ReportsFormData;
@@ -50,18 +50,23 @@ const useReportsCrud = ({ mapId, domainKey }: UseReportsCrudProps) => {
   const apiService = useApiService();
 
   const [state, dispatch] = useReducer(crudReducer, getInitialCrudState());
-  const [currentFilters, setCurrentFilters] = useState<IFilter[]>([]);
-  const [showFilters, setShowFilters] = useState(false);
-  const [successNotification, setSuccessNotification] = useState<{
-    message: string;
-    severity: 'success';
-  } | null>(null);
-  const [operationError, setOperationError] = useState<unknown>(null);
-  const [listFetchError, setListFetchError] = useState<unknown>(null);
-  const [activeSnackbars, setActiveSnackbars] = useState<(PVSnackbarProps & { id: string })[]>([]);
 
-  const prevMutateHookLoading = useRef<boolean | undefined>(undefined);
-  const mutationTriggeredRef = useRef(false);
+  const {
+    currentFilters,
+    setCurrentFilters,
+    showFilters,
+    setShowFilters,
+    successNotification,
+    setSuccessNotification,
+    operationError,
+    setOperationError,
+    listFetchError,
+    setListFetchError,
+    activeSnackbars,
+    setActiveSnackbars,
+    prevMutateHookLoading,
+    mutationTriggeredRef,
+  } = useCrudState();
 
   const {
     data: listHookData,

@@ -5,11 +5,11 @@
  *   Pablo Bruixola
  */
 import dayjs from 'dayjs';
-import { MapsModel } from '../models/maps.model';
-import { LayerItem, ReportsFormData, RawMapLayer, RawMapPlot } from '../models/reports.model';
+import { MapsModel, MapLayer, MapPlot } from '../models/maps.model';
+import { LayerItem, ReportsFormData } from '../models/reports.model';
 
 const extractMapItems = (
-  items: (RawMapLayer | RawMapPlot)[] | null | undefined,
+  items: (MapLayer | MapPlot)[] | null | undefined,
   useDirectId: boolean = false,
   defaultName: string = 'Unnamed Item',
 ): LayerItem[] => {
@@ -21,11 +21,11 @@ const extractMapItems = (
 };
 
 export function extractMapLayers(map: MapsModel): LayerItem[] {
-  return extractMapItems(map.layers as RawMapLayer[], false, 'Unnamed Layer');
+  return extractMapItems(map.layers, false, 'Unnamed Layer');
 }
 
 export function extractMapPlots(map: MapsModel): LayerItem[] {
-  return extractMapItems(map.plots as RawMapPlot[], true, 'Unnamed Plot');
+  return extractMapItems(map.plots, true, 'Unnamed Plot');
 }
 
 export function transformDataSources(

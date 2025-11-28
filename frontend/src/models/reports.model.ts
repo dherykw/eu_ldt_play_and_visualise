@@ -17,22 +17,6 @@ export interface ReportSchedule {
 export interface LayerItem {
   id: string;
   name: string;
-  [key: string]: unknown;
-}
-
-export interface RawMapLayer {
-  id: string;
-  name?: string;
-  configuration?: {
-    name?: string;
-  };
-}
-
-export interface RawMapPlot {
-  id: string;
-  configuration?: {
-    name?: string;
-  };
 }
 
 export interface ReportsModel {

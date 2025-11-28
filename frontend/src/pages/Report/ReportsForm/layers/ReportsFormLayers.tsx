@@ -10,9 +10,11 @@ import React from 'react';
 import { Control } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import PVDataSelectLayers from '../../../../components/PVDataSelectLayers/PVDataSelectLayers';
-import ReportsFormLayersList from './ReportsFormLayersList';
+import ReportsFormList from '../shared/ReportsFormList';
 import { ReportsFormData, LayerItem } from '../../../../models/reports.model';
 import { MapError } from '../../../../components/Maps/maps.interfaces';
+
+type LayerOption = LayerItem & { [key: string]: unknown };
 
 interface ReportsFormLayersProps {
   readonly control: Control<ReportsFormData>;
@@ -56,14 +58,14 @@ function ReportsFormLayers({
           defaultValue={initialLayers}
           onSelectionChange={onSelectionChange}
           selectedLayerIds={watchedLayers}
-          options={availableLayers}
+          options={availableLayers as LayerOption[]}
           rules={{
             required: t('common.required_field'),
             validate: (val) => (Array.isArray(val) && val.length > 0) || t('common.required_field'),
           }}
         />
         {selectedLayerItems.length > 0 && (
-          <ReportsFormLayersList
+          <ReportsFormList
             layers={selectedLayerItems}
             errors={mapErrors}
             onReorder={onReorderLayers}

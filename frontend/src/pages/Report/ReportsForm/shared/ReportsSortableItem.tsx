@@ -10,16 +10,18 @@ import { Box } from '@mui/material';
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import type * as Css from 'csstype';
-import ReportsFormLayerItem, { ReportsFormLayerItemProps } from './ReportsFormLayerItem';
+import ReportsFormItem, { ReportsFormItemProps } from './ReportsFormItem';
 
-interface SortableReportsFormLayerItemProps extends ReportsFormLayerItemProps {
+interface SortableReportsFormItemProps extends ReportsFormItemProps {
   readonly id: string;
+  readonly type?: 'layers' | 'plots';
 }
 
-function ReportsSortableLayerItem({
+function ReportsSortableItem({
   id,
+  type = 'layers',
   ...props
-}: SortableReportsFormLayerItemProps): React.ReactElement {
+}: SortableReportsFormItemProps): React.ReactElement {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id,
   });
@@ -37,9 +39,18 @@ function ReportsSortableLayerItem({
 
   return (
     <Box ref={setNodeRef} style={style} {...attributes} {...listeners}>
-      <ReportsFormLayerItem name={props.name} onRemove={props.onRemove} errors={props.errors} />
+      <ReportsFormItem
+        name={props.name}
+        onRemove={props.onRemove}
+        errors={props.errors}
+        type={type}
+      />
     </Box>
   );
 }
 
-export default ReportsSortableLayerItem;
+ReportsSortableItem.defaultProps = {
+  type: 'layers',
+};
+
+export default ReportsSortableItem;

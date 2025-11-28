@@ -13,15 +13,17 @@ import { MapError } from '../../../../components/Maps/maps.interfaces';
 
 interface ShowErrorProps {
   readonly errors: MapError[];
+  readonly type?: 'layers' | 'plots';
 }
 
-function ShowError({ errors }: ShowErrorProps): React.ReactElement | null {
+function ShowError({ errors, type = 'layers' }: ShowErrorProps): React.ReactElement | null {
   const { t } = useTranslation();
   if (!errors || errors.length === 0) {
     return null;
   }
 
   const errorMessage = errors[0].error.message;
+  const itemType = type === 'plots' ? 'plot' : 'layer';
 
   return (
     <Box
@@ -31,10 +33,10 @@ function ShowError({ errors }: ShowErrorProps): React.ReactElement | null {
         display: 'flex',
         alignItems: 'center',
       }}
-      data-testid="reports-form-layer-item-errors"
+      data-testid={`reports-form-${itemType}-item-errors`}
     >
       <Typography variant="caption" display="block">
-        {t('domains.reports.layers.errors.layerCannotBeDisplayed')}
+        {t(`domains.reports.${type}.errors.${itemType}CannotBeDisplayed`)}
       </Typography>
       <Tooltip title={errorMessage}>
         <IconButton size="small">
@@ -45,24 +47,28 @@ function ShowError({ errors }: ShowErrorProps): React.ReactElement | null {
   );
 }
 
-export interface ReportsFormLayerItemProps {
+export interface ReportsFormItemProps {
   readonly name: string;
   readonly onRemove: (e?: React.MouseEvent) => void;
   readonly errors: MapError[];
+  readonly type?: 'layers' | 'plots';
 }
 
-function ReportsFormLayerItem({
+function ReportsFormItem({
   name,
   onRemove,
   errors,
-}: ReportsFormLayerItemProps): React.ReactElement {
+  type = 'layers',
+}: ReportsFormItemProps): React.ReactElement {
   const handleRemoveClick = (e: React.MouseEvent) => {
     e.stopPropagation();
     onRemove();
   };
 
+  const itemType = type === 'plots' ? 'plot' : 'layer';
+
   return (
-    <Box data-testid="reports-form-layer-item">
+    <Box data-testid={`reports-form-${itemType}-item`}>
       <Box
         sx={{
           display: 'flex',
@@ -107,13 +113,22 @@ function ReportsFormLayerItem({
               opacity: 0.8,
             },
           }}
+          data-testid={`reports-form-remove-${itemType}-button`}
         >
           <RemoveCircleOutlineOutlinedIcon />
         </Box>
       </Box>
-      <ShowError errors={errors} />
+      <ShowError errors={errors} type={type} />
     </Box>
   );
 }
 
-export default ReportsFormLayerItem;
+ReportsFormItem.defaultProps = {
+  type: 'layers',
+};
+
+ShowError.defaultProps = {
+  type: 'layers',
+};
+
+export default ReportsFormItem;

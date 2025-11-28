@@ -21,26 +21,24 @@ import {
 } from '@dnd-kit/sortable';
 import { Box } from '@mui/material';
 import { MapError } from '../../../../components/Maps/maps.interfaces';
-import ReportsSortableLayerItem from './ReportsSortableLayerItem';
+import { LayerItem } from '../../../../models/reports.model';
+import ReportsSortableItem from './ReportsSortableItem';
 
-interface LayerItem {
-  id: string;
-  name: string;
-}
-
-interface ReportsFormLayersListProps {
+interface ReportsFormListProps {
   readonly layers: LayerItem[];
   readonly errors: MapError[];
   readonly onReorder: (activeId: string, overId: string) => void;
   readonly onRemove: (id: string) => void;
+  readonly type?: 'layers' | 'plots';
 }
 
-function ReportsFormLayersList({
+function ReportsFormList({
   layers,
   errors,
   onReorder,
   onRemove,
-}: ReportsFormLayersListProps): React.ReactElement {
+  type = 'layers',
+}: ReportsFormListProps): React.ReactElement {
   const sensors = useSensors(
     useSensor(PointerSensor, {
       activationConstraint: {
@@ -62,7 +60,7 @@ function ReportsFormLayersList({
   const itemIds = layers.map((it) => it.id);
 
   return (
-    <Box data-testid="reports-form-layers-list" width="100%">
+    <Box data-testid={`reports-form-${type}-list`} width="100%">
       <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
         <SortableContext items={itemIds} strategy={verticalListSortingStrategy}>
           <Box sx={{ mt: 2 }}>
@@ -70,12 +68,13 @@ function ReportsFormLayersList({
               const itemErrors = errors.filter((error) => error.id === layer.id);
 
               return (
-                <ReportsSortableLayerItem
+                <ReportsSortableItem
                   key={layer.id}
                   id={layer.id}
                   name={layer.name}
                   onRemove={() => onRemove(layer.id)}
                   errors={itemErrors}
+                  type={type}
                 />
               );
             })}
@@ -86,4 +85,8 @@ function ReportsFormLayersList({
   );
 }
 
-export default ReportsFormLayersList;
+ReportsFormList.defaultProps = {
+  type: 'layers',
+};
+
+export default ReportsFormList;

@@ -17,22 +17,17 @@ import customParseFormat from 'dayjs/plugin/customParseFormat';
 import FormButtons from '../../../components/Forms/FormButtons';
 import { FormComponentRenderProps } from '../../../components/Forms/FormManager';
 import { ApiServiceContext } from '../../../context/ApiServiceContext';
-import { useValidateUnique } from '../../../hooks/useValidateUnique';
+import useValidateUniqueHook from '../../../hooks/useValidateUnique';
 import { IApiService } from '../../../services/api/IApiService';
-import { MapsModel } from '../../../models/maps.model';
-import useList from '../../../hooks/useList';
 import { MapError } from '../../../components/Maps/maps.interfaces';
-import {
-  ReportsModel,
-  ReportsFormData,
-  LayerItem,
-  RawMapLayer,
-  RawMapPlot,
-} from '../../../models/reports.model';
+import { ReportsModel, ReportsFormData } from '../../../models/reports.model';
 import ReportsFormGeneral from './ReportsFormGeneral';
 import ReportsFormLayers from './layers/ReportsFormLayers';
 import ReportsFormPlots from './plots/ReportsFormPlots';
 import ReportsFormFrequency from './ReportsFormFrequency';
+import useAvailableMapItems from '../../../hooks/useAvailableMapItems';
+import useSelectedMapItems from '../../../hooks/useSelectedMapItems';
+import { parseRRULE, generateRRULE, transformDataSources } from '../../../utils/reportsUtils';
 
 dayjs.extend(utc);
 dayjs.extend(customParseFormat);
@@ -43,214 +38,6 @@ interface ReportsFormProps {
   readonly onCancel: () => void;
   readonly isLoading: boolean;
   readonly onChange?: (formData: ReportsFormData) => void;
-}
-
-const extractMapLayers = (map: MapsModel): LayerItem[] => {
-  if (!map.layers || !Array.isArray(map.layers)) return [];
-  return (map.layers as unknown as RawMapLayer[]).map((l) => ({
-    id: l.id,
-    name: l.configuration?.name ?? l.name ?? 'Unnamed Layer',
-  }));
-};
-
-const extractMapPlots = (map: MapsModel): LayerItem[] => {
-  if (!map.plots || !Array.isArray(map.plots)) return [];
-  return (map.plots as unknown as RawMapPlot[]).map((p) => ({
-    id: p.id,
-    name: p.configuration?.name ?? 'Unnamed Plot',
-  }));
-};
-
-const parseRRULE = (
-  rruleString: string | undefined,
-): {
-  freq: string;
-  schedule: ReportsFormData['schedule'];
-} => {
-  const result = {
-    freq: 'ONE_TIME',
-    schedule: {
-      startDate: null as string | null,
-      endDate: null as string | null,
-      time: null as string | null,
-      daysOfWeek: [] as string[],
-      monthDay: '' as number | string,
-      monthlyStrategy: 'SKIP' as 'SKIP' | 'LAST_DAY',
-    },
-  };
-
-  if (!rruleString) return result;
-
-  if (!rruleString.includes('RRULE:')) {
-    const dtStartRegex = /DTSTART=([^;]+)/;
-    const dtStartMatch = dtStartRegex.exec(rruleString);
-    if (dtStartMatch) {
-      result.freq = 'ONE_TIME';
-      const [startDate] = dtStartMatch.splice(1);
-      result.schedule.startDate = startDate;
-      result.schedule.time = startDate;
-    }
-    return result;
-  }
-
-  const parts = rruleString.split(';');
-  const params = parts.reduce(
-    (acc, part) => {
-      let key;
-      let val;
-      if (part.startsWith('RRULE:')) {
-        [key, val] = part.replace('RRULE:', '').split('=');
-      } else {
-        [key, val] = part.split('=');
-      }
-      if (key && val) {
-        acc[key] = val;
-      }
-      return acc;
-    },
-    {} as Record<string, string>,
-  );
-
-  if (params.FREQ) result.freq = params.FREQ;
-  if (params.DTSTART) {
-    result.schedule.startDate = params.DTSTART;
-    result.schedule.time = params.DTSTART;
-  }
-  if (params.UNTIL) result.schedule.endDate = params.UNTIL;
-
-  if (params.BYDAY) {
-    result.schedule.daysOfWeek = params.BYDAY.split(',');
-    if (result.schedule.daysOfWeek.length > 1 && result.freq === 'WEEKLY') {
-      result.freq = 'CUSTOM';
-    }
-  }
-
-  if (params.BYMONTHDAY) {
-    result.schedule.monthDay = Number.parseInt(params.BYMONTHDAY, 10);
-  }
-  if (params['X-MONTHLY-STRATEGY']) {
-    result.schedule.monthlyStrategy = params['X-MONTHLY-STRATEGY'] as 'SKIP' | 'LAST_DAY';
-  }
-
-  return result;
-};
-
-function getDtStartUTC(schedule: ReportsFormData['schedule']): string {
-  if (!schedule.startDate) return '';
-  let dateBase = dayjs(schedule.startDate);
-  let targetHour = dateBase.hour();
-  let targetMinute = dateBase.minute();
-  const targetSecond = 0;
-
-  if (schedule.time) {
-    const timeObj = dayjs(schedule.time);
-    targetHour = timeObj.hour();
-    targetMinute = timeObj.minute();
-  }
-  dateBase = dateBase.hour(targetHour).minute(targetMinute).second(targetSecond);
-  return dateBase.utc().format('YYYY-MM-DDTHH:mm:ss[Z]');
-}
-
-function getWeeklyDtStartUTC(schedule: ReportsFormData['schedule']): string {
-  if (!schedule.startDate) return '';
-  let dateBase = dayjs(schedule.startDate);
-  let targetHour = dateBase.hour();
-  let targetMinute = dateBase.minute();
-
-  if (schedule.time) {
-    const timeObj = dayjs(schedule.time);
-    targetHour = timeObj.hour();
-    targetMinute = timeObj.minute();
-  }
-  dateBase = dateBase.hour(targetHour).minute(targetMinute).second(0);
-
-  const dayMap: Record<string, number> = { SU: 0, MO: 1, TU: 2, WE: 3, TH: 4, FR: 5, SA: 6 };
-
-  if (schedule.daysOfWeek.length === 1) {
-    const selectedDayStr = schedule.daysOfWeek[0];
-    const selectedDayIdx = dayMap[selectedDayStr];
-
-    if (dateBase.day() !== selectedDayIdx) {
-      dateBase = dateBase.day(selectedDayIdx);
-      if (dateBase.isBefore(dayjs(schedule.startDate))) {
-        dateBase = dateBase.add(1, 'week');
-      }
-    }
-  }
-  return dateBase.utc().format('YYYY-MM-DDTHH:mm:ss[Z]');
-}
-
-function buildStandardRule(
-  freq: string,
-  dtStart: string,
-  schedule: ReportsFormData['schedule'],
-): string {
-  let rule = `RRULE:FREQ=${freq};DTSTART=${dtStart}`;
-
-  if (freq === 'WEEKLY' && schedule.daysOfWeek.length > 0) {
-    rule += `;BYDAY=${schedule.daysOfWeek.join(',')}`;
-  }
-
-  if (freq === 'MONTHLY' && schedule.monthDay) {
-    rule += `;BYMONTHDAY=${schedule.monthDay}`;
-    if (Number(schedule.monthDay) >= 29 && schedule.monthlyStrategy) {
-      rule += `;X-MONTHLY-STRATEGY=${schedule.monthlyStrategy}`;
-    }
-  }
-
-  if (schedule.endDate) {
-    const endOfDay = dayjs(schedule.endDate).hour(23).minute(59).second(59);
-    const until = endOfDay.utc().format('YYYY-MM-DDTHH:mm:ss[Z]');
-    rule += `;UNTIL=${until}`;
-  }
-  return rule;
-}
-
-function buildCustomRule(dtStart: string, schedule: ReportsFormData['schedule']): string {
-  let rule = `RRULE:FREQ=WEEKLY;DTSTART=${dtStart}`;
-  if (schedule.daysOfWeek && schedule.daysOfWeek.length > 0) {
-    rule += `;BYDAY=${schedule.daysOfWeek.join(',')}`;
-  }
-  if (schedule.endDate) {
-    const endOfDay = dayjs(schedule.endDate).hour(23).minute(59).second(59);
-    const until = endOfDay.utc().format('YYYY-MM-DDTHH:mm:ss[Z]');
-    rule += `;UNTIL=${until}`;
-  }
-  return rule;
-}
-
-const generateRRULE = (data: ReportsFormData): string => {
-  const { frecuency: freqType, schedule } = data;
-  if (!schedule.startDate) return '';
-
-  if (freqType === 'ONE_TIME') {
-    const dtStart = getDtStartUTC(schedule);
-    return `DTSTART=${dtStart}`;
-  }
-  if (freqType === 'WEEKLY') {
-    const dtStart = getWeeklyDtStartUTC(schedule);
-    return buildStandardRule(freqType, dtStart, schedule);
-  }
-  if (freqType === 'MONTHLY') {
-    const dtStart = getDtStartUTC(schedule);
-    return buildStandardRule(freqType, dtStart, schedule);
-  }
-  if (freqType === 'CUSTOM') {
-    const dtStart = getDtStartUTC(schedule);
-    return buildCustomRule(dtStart, schedule);
-  }
-  return '';
-};
-
-function transformDataSources(sources: (string | { id: string | number })[] | undefined): string[] {
-  return (
-    sources?.map((source) => {
-      if (typeof source === 'object' && source !== null && 'id' in source) {
-        return String(source.id);
-      }
-      return String(source);
-    }) ?? []
-  );
 }
 
 function ReportsForm({
@@ -266,7 +53,7 @@ function ReportsForm({
   const TRANSLATION_PREFIX = 'domains.reports';
   const isEditContext: boolean = !!initialData && 'name' in initialData;
 
-  const { validator, isValidating } = useValidateUnique<ReportsModel>({
+  const { validator, isValidating } = useValidateUniqueHook<ReportsModel>({
     apiService,
     resourceName: `maps/${mapId}/reports`,
     fieldName: 'name',
@@ -274,19 +61,7 @@ function ReportsForm({
     isEditContext,
   });
 
-  const {
-    data: allMapsData,
-    loading: allMapsLoading,
-    setTrigger: setMapsTrigger,
-  } = useList<MapsModel>(apiService, 'maps');
-
-  const [mapImage, setMapImage] = useState<string | null>(null);
-
-  const [availableLayers, setAvailableLayers] = useState<LayerItem[]>([]);
-  const [selectedLayerItems, setSelectedLayerItems] = useState<LayerItem[]>([]);
-
-  const [availablePlots, setAvailablePlots] = useState<LayerItem[]>([]);
-  const [selectedPlotItems, setSelectedPlotItems] = useState<LayerItem[]>([]);
+  const { allMapsLoading, mapImage, availableLayers, availablePlots } = useAvailableMapItems();
 
   const [mapErrors] = useState<MapError[]>([]);
   const lastValidatedName = useRef<string | null>(null);
@@ -327,46 +102,25 @@ function ReportsForm({
   const watchedStartDate = watch('schedule.startDate');
   const watchedMonthDay = watch('schedule.monthDay');
 
-  useEffect(() => {
-    if (!allMapsLoading && allMapsData && mapId) {
-      const currentMap = allMapsData.find((map) => map.id === mapId);
-      if (currentMap) {
-        if (currentMap.map_image) {
-          setMapImage(currentMap.map_image);
-        }
-        setAvailableLayers(extractMapLayers(currentMap));
-        setAvailablePlots(extractMapPlots(currentMap));
-      }
-    }
-  }, [allMapsData, allMapsLoading, mapId]);
+  const selectedLayerItems = useSelectedMapItems(watchedLayers, availableLayers);
+  const selectedPlotItems = useSelectedMapItems(watchedPlots, availablePlots);
 
-  useEffect(() => {
-    setMapsTrigger(Date.now());
-  }, [setMapsTrigger]);
-
-  useEffect(() => {
-    if (watchedLayers && availableLayers.length > 0) {
-      const layerMap = new Map(availableLayers.map((layer) => [layer.id, layer]));
-      const selectedItems = watchedLayers
-        .map((layerId) => layerMap.get(layerId))
-        .filter((layer): layer is LayerItem => layer !== undefined);
-      setSelectedLayerItems(selectedItems);
-    } else if (watchedLayers && watchedLayers.length === 0) {
-      setSelectedLayerItems([]);
-    }
-  }, [watchedLayers, availableLayers]);
-
-  useEffect(() => {
-    if (watchedPlots && availablePlots.length > 0) {
-      const plotMap = new Map(availablePlots.map((plot) => [plot.id, plot]));
-      const selectedItems = watchedPlots
-        .map((plotId) => plotMap.get(plotId))
-        .filter((plot): plot is LayerItem => plot !== undefined);
-      setSelectedPlotItems(selectedItems);
-    } else if (watchedPlots && watchedPlots.length === 0) {
-      setSelectedPlotItems([]);
-    }
-  }, [watchedPlots, availablePlots]);
+  const convertUuidsToIds = (
+    uuids: (string | { id: string | number })[] | undefined,
+    availableItems: { id: string; name: string }[],
+    useExactMatch: boolean = false,
+  ): string[] => {
+    if (!uuids) return [];
+    const transformedUuids = transformDataSources(uuids);
+    return transformedUuids
+      .map((uuid) => {
+        const matchingItem = useExactMatch
+          ? availableItems.find((availItem) => availItem.id === uuid)
+          : availableItems.find((availItem) => availItem.id.includes(uuid));
+        return matchingItem ? matchingItem.id : uuid;
+      })
+      .filter(Boolean);
+  };
 
   useEffect(() => {
     const subscription = watch((value) => {
@@ -378,19 +132,20 @@ function ReportsForm({
   }, [onChange, watch]);
 
   useEffect(() => {
-    if (initialData) {
+    if (initialData && availableLayers.length > 0 && availablePlots.length > 0) {
       const parsedData = parseRRULE(initialData.frecuency);
+
       reset({
         name: initialData.name ?? '',
         description: initialData.description ?? '',
         scope: initialData.scope ?? 'PRIVATE',
-        layers: transformDataSources(initialData.layers),
-        plots: transformDataSources(initialData.plots),
+        layers: convertUuidsToIds(initialData.layers, availableLayers, false),
+        plots: convertUuidsToIds(initialData.plots, availablePlots, true),
         frecuency: parsedData.freq,
         schedule: parsedData.schedule,
       });
     }
-  }, [initialData, reset]);
+  }, [initialData, reset, availableLayers, availablePlots]);
 
   const actualIsSubmitting: boolean = isSubmitting || isLoading;
   const isDisabledByEditState: boolean = !Object.keys(dirtyFields).length;
@@ -402,18 +157,16 @@ function ReportsForm({
     setValue('layers', selectedIds.map(String), { shouldDirty: true });
   };
   const handleReorderLayers = (activeId: string, overId: string) => {
-    const currentLayers = getValues('layers') || [];
+    const currentLayers = getValues('layers') ?? [];
     const activeIndex = currentLayers.indexOf(activeId);
     const overIndex = currentLayers.indexOf(overId);
     if (activeIndex !== -1 && overIndex !== -1 && activeIndex !== overIndex) {
       const reordered = arrayMove(currentLayers, activeIndex, overIndex);
       setValue('layers', reordered, { shouldDirty: true });
-      const reorderedItems = arrayMove(selectedLayerItems, activeIndex, overIndex);
-      setSelectedLayerItems(reorderedItems);
     }
   };
   const handleRemoveLayer = (layerId: string) => {
-    const current = getValues('layers') || [];
+    const current = getValues('layers') ?? [];
     const updated = current.filter((id) => id !== layerId);
     setValue('layers', updated, { shouldDirty: true });
   };
@@ -422,18 +175,16 @@ function ReportsForm({
     setValue('plots', selectedIds.map(String), { shouldDirty: true });
   };
   const handleReorderPlots = (activeId: string, overId: string) => {
-    const currentPlots = getValues('plots') || [];
+    const currentPlots = getValues('plots') ?? [];
     const activeIndex = currentPlots.indexOf(activeId);
     const overIndex = currentPlots.indexOf(overId);
     if (activeIndex !== -1 && overIndex !== -1 && activeIndex !== overIndex) {
       const reordered = arrayMove(currentPlots, activeIndex, overIndex);
       setValue('plots', reordered, { shouldDirty: true });
-      const reorderedItems = arrayMove(selectedPlotItems, activeIndex, overIndex);
-      setSelectedPlotItems(reorderedItems);
     }
   };
   const handleRemovePlot = (plotId: string) => {
-    const current = getValues('plots') || [];
+    const current = getValues('plots') ?? [];
     const updated = current.filter((id) => id !== plotId);
     setValue('plots', updated, { shouldDirty: true });
   };
@@ -442,6 +193,8 @@ function ReportsForm({
     const rruleString = generateRRULE(data);
     const transformedData = {
       ...data,
+      layers: transformDataSources(data.layers),
+      plots: transformDataSources(data.plots),
       frecuency: rruleString,
     };
     onSubmit(transformedData);
@@ -527,8 +280,17 @@ ReportsForm.defaultProps = {
 };
 
 export function ReportsFormAdapter(props: Readonly<FormComponentRenderProps<ReportsFormData>>) {
-  // eslint-disable-next-line react/jsx-props-no-spreading
-  return <ReportsForm {...props} />;
+  const { initialData, onSubmit, onCancel, isLoading, onChange } = props;
+
+  return (
+    <ReportsForm
+      initialData={initialData}
+      onSubmit={onSubmit}
+      onCancel={onCancel}
+      isLoading={isLoading}
+      onChange={onChange}
+    />
+  );
 }
 
 export default ReportsForm;

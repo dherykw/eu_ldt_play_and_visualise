@@ -10,9 +10,11 @@ import React from 'react';
 import { Control } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import PVDataSelectLayers from '../../../../components/PVDataSelectLayers/PVDataSelectLayers';
-import ReportsFormLayersList from '../layers/ReportsFormLayersList';
+import ReportsFormList from '../shared/ReportsFormList';
 import { MapError } from '../../../../components/Maps/maps.interfaces';
 import { ReportsFormData, LayerItem } from '../../../../models/reports.model';
+
+type PlotOption = LayerItem & { [key: string]: unknown };
 
 interface ReportsFormPlotsProps {
   readonly control: Control<ReportsFormData>;
@@ -56,14 +58,19 @@ function ReportsFormPlots({
           defaultValue={initialPlots}
           onSelectionChange={onSelectionChange}
           selectedLayerIds={watchedPlots}
-          options={availablePlots}
+          options={availablePlots as PlotOption[]}
+          rules={{
+            required: t('common.required_field'),
+            validate: (val) => (Array.isArray(val) && val.length > 0) || t('common.required_field'),
+          }}
         />
         {selectedPlotItems.length > 0 && (
-          <ReportsFormLayersList
+          <ReportsFormList
             layers={selectedPlotItems}
             errors={mapErrors}
             onReorder={onReorderPlots}
             onRemove={onRemovePlot}
+            type="plots"
           />
         )}
       </Box>

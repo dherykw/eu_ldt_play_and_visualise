@@ -1,3 +1,9 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Luis Aviles
+ */
 import { UseFormGetValues, UseFormSetValue } from 'react-hook-form';
 import { MapLayer, MapsFormData, PlotFormData } from '../models/maps.model';
 import { PlotsModel } from '../models/plots.model';

@@ -2,8 +2,8 @@
 /*
  * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
  * Authors:
- *   Diego Urseira
  *   Fernando Navarro Páez
+ *   Diego Urseira
  */
 import { FastifyReply, FastifyRequest } from 'fastify';
 import { beforeEach, describe, expect, it, vi } from 'vitest';

@@ -2,8 +2,8 @@
 /*
  * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
  * Authors:
- *   Luis Aviles
  *   Fernando Navarro Páez
+ *   Luis Aviles
  */
 import { DataLayer } from '@models/dataLayer.model.js';
 import {

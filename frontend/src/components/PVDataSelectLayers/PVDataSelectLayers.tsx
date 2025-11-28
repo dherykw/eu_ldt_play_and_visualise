@@ -4,7 +4,6 @@
  * Authors:
  *   Pablo Bruixola
  */
-/* eslint-disable implicit-arrow-linebreak */
 import {
   Autocomplete,
   CircularProgress,
@@ -13,7 +12,7 @@ import {
   TextField,
   Box,
 } from '@mui/material';
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useCallback } from 'react';
 import {
   Control,
   Controller,
@@ -37,8 +36,8 @@ interface Option {
 
 interface PVDataSelectLayersProps<
   TF extends FieldValues,
-  TN extends Path<TF> = Path<TF>,
-  TOption extends Option = Option,
+  TN extends Path<TF>,
+  TOption extends Option,
 > {
   readonly name: TN;
   readonly control: Control<TF>;
@@ -94,17 +93,29 @@ export default function PVDataSelectLayers<
   const options = useMemo(() => externalOptions ?? data ?? [], [data, externalOptions]);
   const isLoading = !externalOptions && loading;
 
-  const availableOptions = useMemo(
-    () =>
-      options.filter((option) => {
-        const id = String(option[valueKey]);
-        return !selectedLayerIds.includes(id);
-      }),
-    [options, selectedLayerIds, valueKey],
+  const availableOptions = useMemo(() => {
+    const filtered = options.filter((option) => {
+      const id = String(option[valueKey]);
+      return !selectedLayerIds.includes(id);
+    });
+    return filtered;
+  }, [options, selectedLayerIds, valueKey]);
+
+  const isOptionEqualToValue = useCallback(
+    (option: TOption, value: TOption) => String(option[valueKey]) === String(value[valueKey]),
+    [valueKey],
   );
 
-  const isOptionEqualToValue = (option: TOption, value: TOption) =>
-    String(option[valueKey]) === String(value[valueKey]);
+  const getNoOptionsText = (): string => {
+    const allSelected = availableOptions.length === 0 && options.length > 0;
+    if (allSelected) {
+      return t('common.allSelected');
+    }
+    if (availableOptions.length === 0) {
+      return noDataMessage ?? t('common.noOptions');
+    }
+    return t('common.noOptions');
+  };
 
   return (
     <Box sx={{ width }}>
@@ -137,23 +148,16 @@ export default function PVDataSelectLayers<
                 onSelectionChange?.(stringIds);
               }}
               isOptionEqualToValue={isOptionEqualToValue}
-              noOptionsText={(() => {
-                const allSelected = availableOptions.length === 0 && options.length > 0;
-                if (allSelected) {
-                  return t('common.allSelected');
-                }
-                if (availableOptions.length === 0) {
-                  return noDataMessage ?? t('common.noOptions');
-                }
-                return t('common.noOptions');
-              })()}
+              noOptionsText={getNoOptionsText()}
               renderInput={(params) => (
                 <TextField
-                  // eslint-disable-next-line react/jsx-props-no-spreading
-                  {...params}
+                  id={params.id}
                   label={label}
                   placeholder={placeholder}
                   variant="outlined"
+                  disabled={params.disabled}
+                  fullWidth={params.fullWidth}
+                  size={params.size}
                   error={!!fieldState.error || (!!error && !externalOptions)}
                   sx={{
                     backgroundColor: '#fff',
@@ -172,6 +176,7 @@ export default function PVDataSelectLayers<
                       ),
                     },
                     inputLabel: { shrink: true },
+                    htmlInput: params.inputProps,
                   }}
                 />
               )}

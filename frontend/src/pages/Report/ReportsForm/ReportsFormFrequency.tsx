@@ -4,7 +4,6 @@
  * Authors:
  *   Pablo Bruixola
  */
-/* eslint-disable operator-linebreak */
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import {
   Accordion,
@@ -63,11 +62,7 @@ function ReportsFormFrequency({
   const monthDayValue = Number(watchedMonthDay);
   const endDateMinDate = watchedStartDate ? dayjs(watchedStartDate) : dayjs();
 
-  useEffect(() => {
-    if (isSubmitted) {
-      trigger();
-    }
-  }, [frequency, isSubmitted, trigger]);
+  const DAYS_OF_WEEK = ['MO', 'TU', 'WE', 'TH', 'FR', 'SA', 'SU'];
 
   const validateTime = (val: unknown) => {
     if (!val) return t('common.required_field');
@@ -94,6 +89,89 @@ function ReportsFormFrequency({
     }
     return true;
   };
+
+  const timePickerRules = {
+    required: t('common.required_field'),
+    validate: validateTime,
+  };
+
+  const startDateRules = { required: t('common.required_field') };
+
+  const getEndDateRules = (isRequired = true) => ({
+    ...(isRequired && { required: t('common.required_field') }),
+    validate: (val: unknown) => {
+      const start = getValues('schedule.startDate');
+      if (val && typeof val === 'string' && start && dayjs(val).isBefore(dayjs(start))) {
+        return t(`${TRANSLATION_PREFIX}.errors.endDateBeforeStart`);
+      }
+      return true;
+    },
+  });
+
+  function renderDaysMenuItems() {
+    return DAYS_OF_WEEK.map((day) => (
+      <MenuItem key={day} value={day}>
+        {t(`common.days.${day}`)}
+      </MenuItem>
+    ));
+  }
+
+  function renderFormHelperText(fieldState: { error?: { message?: string } }) {
+    return (
+      <FormHelperText error={!!fieldState.error}>
+        {fieldState.error
+          ? fieldState.error.message
+          : t(`${TRANSLATION_PREFIX}.helpers.selectDays`)}
+      </FormHelperText>
+    );
+  }
+
+  function renderTimePicker() {
+    return (
+      <Box sx={{ minWidth: 200 }}>
+        <PVTimePicker
+          name="schedule.time"
+          control={control}
+          label={t(`${TRANSLATION_PREFIX}.fields.time`)}
+          rules={timePickerRules}
+          trigger={trigger}
+        />
+      </Box>
+    );
+  }
+
+  function renderDatePickers(endDateRequired = true) {
+    return (
+      <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap' }}>
+        <Box sx={{ maxWidth: '300px', minWidth: '250px' }}>
+          <PVDatePicker
+            name="schedule.startDate"
+            control={control}
+            label={t(`${TRANSLATION_PREFIX}.fields.startDate`)}
+            rules={startDateRules}
+            minDate={dayjs()}
+            trigger={trigger}
+          />
+        </Box>
+        <Box sx={{ maxWidth: '300px', minWidth: '250px' }}>
+          <PVDatePicker
+            name="schedule.endDate"
+            control={control}
+            label={t(`${TRANSLATION_PREFIX}.fields.endDate`)}
+            rules={getEndDateRules(endDateRequired)}
+            minDate={endDateMinDate}
+            trigger={trigger}
+          />
+        </Box>
+      </Box>
+    );
+  }
+
+  useEffect(() => {
+    if (isSubmitted) {
+      trigger();
+    }
+  }, [frequency, isSubmitted, trigger]);
 
   return (
     <Accordion className="accordion-style" defaultExpanded sx={{ mt: 2 }}>
@@ -203,72 +281,18 @@ function ReportsFormFrequency({
                           }
                           error={!!fieldState.error}
                         >
-                          {['MO', 'TU', 'WE', 'TH', 'FR', 'SA', 'SU'].map((day) => (
-                            <MenuItem key={day} value={day}>
-                              {t(`common.days.${day}`)}
-                            </MenuItem>
-                          ))}
+                          {renderDaysMenuItems()}
                         </Select>
-                        <FormHelperText error={!!fieldState.error}>
-                          {fieldState.error
-                            ? fieldState.error.message
-                            : t(`${TRANSLATION_PREFIX}.helpers.selectDays`)}
-                        </FormHelperText>
+                        {renderFormHelperText(fieldState)}
                       </>
                     )}
                   />
                 </FormControl>
 
-                <Box sx={{ minWidth: 200 }}>
-                  <PVTimePicker
-                    name="schedule.time"
-                    control={control}
-                    label={t(`${TRANSLATION_PREFIX}.fields.time`)}
-                    rules={{
-                      required: t('common.required_field'),
-                      validate: validateTime,
-                    }}
-                    trigger={trigger}
-                  />
-                </Box>
+                {renderTimePicker()}
               </Box>
 
-              <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap' }}>
-                <Box sx={{ maxWidth: '300px', minWidth: '250px' }}>
-                  <PVDatePicker
-                    name="schedule.startDate"
-                    control={control}
-                    label={t(`${TRANSLATION_PREFIX}.fields.startDate`)}
-                    rules={{ required: t('common.required_field') }}
-                    minDate={dayjs()}
-                    trigger={trigger}
-                  />
-                </Box>
-                <Box sx={{ maxWidth: '300px', minWidth: '250px' }}>
-                  <PVDatePicker
-                    name="schedule.endDate"
-                    control={control}
-                    label={t(`${TRANSLATION_PREFIX}.fields.endDate`)}
-                    rules={{
-                      required: t('common.required_field'),
-                      validate: (val: unknown) => {
-                        const start = getValues('schedule.startDate');
-                        if (
-                          val &&
-                          typeof val === 'string' &&
-                          start &&
-                          dayjs(val).isBefore(dayjs(start))
-                        ) {
-                          return t(`${TRANSLATION_PREFIX}.errors.endDateBeforeStart`);
-                        }
-                        return true;
-                      },
-                    }}
-                    minDate={endDateMinDate}
-                    trigger={trigger}
-                  />
-                </Box>
-              </Box>
+              {renderDatePickers()}
             </Box>
           )}
 
@@ -295,18 +319,7 @@ function ReportsFormFrequency({
                   />
                 </Box>
 
-                <Box sx={{ minWidth: '200px' }}>
-                  <PVTimePicker
-                    name="schedule.time"
-                    control={control}
-                    label={t(`${TRANSLATION_PREFIX}.fields.time`)}
-                    rules={{
-                      required: t('common.required_field'),
-                      validate: validateTime,
-                    }}
-                    trigger={trigger}
-                  />
-                </Box>
+                {renderTimePicker()}
               </Box>
 
               {monthDayValue >= 29 && monthDayValue <= 31 && (
@@ -344,42 +357,7 @@ function ReportsFormFrequency({
                 </FormControl>
               )}
 
-              <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap' }}>
-                <Box sx={{ maxWidth: '300px', minWidth: '250px' }}>
-                  <PVDatePicker
-                    name="schedule.startDate"
-                    control={control}
-                    label={t(`${TRANSLATION_PREFIX}.fields.startDate`)}
-                    rules={{ required: t('common.required_field') }}
-                    minDate={dayjs()}
-                    trigger={trigger}
-                  />
-                </Box>
-                <Box sx={{ maxWidth: '300px', minWidth: '250px' }}>
-                  <PVDatePicker
-                    name="schedule.endDate"
-                    control={control}
-                    label={t(`${TRANSLATION_PREFIX}.fields.endDate`)}
-                    rules={{
-                      required: t('common.required_field'),
-                      validate: (val: unknown) => {
-                        const start = getValues('schedule.startDate');
-                        if (
-                          val &&
-                          typeof val === 'string' &&
-                          start &&
-                          dayjs(val).isBefore(dayjs(start))
-                        ) {
-                          return t(`${TRANSLATION_PREFIX}.errors.endDateBeforeStart`);
-                        }
-                        return true;
-                      },
-                    }}
-                    minDate={endDateMinDate}
-                    trigger={trigger}
-                  />
-                </Box>
-              </Box>
+              {renderDatePickers()}
             </Box>
           )}
 
@@ -421,72 +399,18 @@ function ReportsFormFrequency({
                             </Box>
                           )}
                         >
-                          {['MO', 'TU', 'WE', 'TH', 'FR', 'SA', 'SU'].map((day) => (
-                            <MenuItem key={day} value={day}>
-                              {t(`common.days.${day}`)}
-                            </MenuItem>
-                          ))}
+                          {renderDaysMenuItems()}
                         </Select>
-                        <FormHelperText error={!!fieldState.error}>
-                          {fieldState.error
-                            ? fieldState.error.message
-                            : t(`${TRANSLATION_PREFIX}.helpers.selectDays`)}
-                        </FormHelperText>
+                        {renderFormHelperText(fieldState)}
                       </>
                     )}
                   />
                 </FormControl>
 
-                <Box sx={{ minWidth: 200 }}>
-                  <PVTimePicker
-                    name="schedule.time"
-                    control={control}
-                    label={t(`${TRANSLATION_PREFIX}.fields.time`)}
-                    rules={{
-                      required: t('common.required_field'),
-                      validate: validateTime,
-                    }}
-                    trigger={trigger}
-                  />
-                </Box>
+                {renderTimePicker()}
               </Box>
 
-              <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap' }}>
-                <Box sx={{ maxWidth: '300px', minWidth: '250px' }}>
-                  <PVDatePicker
-                    name="schedule.startDate"
-                    control={control}
-                    label={t(`${TRANSLATION_PREFIX}.fields.startDate`)}
-                    rules={{ required: t('common.required_field') }}
-                    minDate={dayjs()}
-                    trigger={trigger}
-                  />
-                </Box>
-
-                <Box sx={{ maxWidth: '300px', minWidth: '250px' }}>
-                  <PVDatePicker
-                    name="schedule.endDate"
-                    control={control}
-                    label={t(`${TRANSLATION_PREFIX}.fields.endDate`)}
-                    rules={{
-                      validate: (val: unknown) => {
-                        const start = getValues('schedule.startDate');
-                        if (
-                          val &&
-                          typeof val === 'string' &&
-                          start &&
-                          dayjs(val).isBefore(dayjs(start))
-                        ) {
-                          return t(`${TRANSLATION_PREFIX}.errors.endDateBeforeStart`);
-                        }
-                        return true;
-                      },
-                    }}
-                    minDate={endDateMinDate}
-                    trigger={trigger}
-                  />
-                </Box>
-              </Box>
+              {renderDatePickers(false)}
             </Box>
           )}
         </Box>

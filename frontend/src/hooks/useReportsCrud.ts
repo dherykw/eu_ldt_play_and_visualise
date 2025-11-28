@@ -39,18 +39,17 @@ interface UseReportsCrudProps {
   domainKey: string;
 }
 
+const getInitialCrudState = (): DSState => ({
+  ...getInitialState<DSModel, DSFormData>(CS.LOADING),
+  viewMode: 'list',
+  hasKanbanView: false,
+});
+
 const useReportsCrud = ({ mapId, domainKey }: UseReportsCrudProps) => {
   const { t } = useTranslation();
   const apiService = useApiService();
 
-  const localReducer: React.Reducer<DSState, DSAction> = crudReducer;
-  const initialState: DSState = {
-    ...getInitialState<DSModel, DSFormData>(CS.LOADING),
-    viewMode: 'list',
-    hasKanbanView: false,
-  };
-
-  const [state, dispatch] = useReducer(localReducer, initialState);
+  const [state, dispatch] = useReducer(crudReducer, getInitialCrudState());
   const [currentFilters, setCurrentFilters] = useState<IFilter[]>([]);
   const [showFilters, setShowFilters] = useState(false);
   const [successNotification, setSuccessNotification] = useState<{
@@ -113,16 +112,19 @@ const useReportsCrud = ({ mapId, domainKey }: UseReportsCrudProps) => {
         state.current,
         state.targetId,
       );
-      if (!state.isMutating || !cmd) return;
-      if (mutationTriggeredRef.current) return;
+      if (!state.isMutating || !cmd || mutationTriggeredRef.current) return;
+
       mutationTriggeredRef.current = true;
 
-      if (cmd.type === 'create') {
-        await create(cmd.args[0] as DSFormData);
-      } else if (cmd.type === 'edit') {
-        await update(cmd.args[0] as string, cmd.args[1] as DSFormData);
-      } else if (cmd.type === 'delete') {
-        await remove(cmd.args[0] as string);
+      const mutationMap = {
+        create: () => create(cmd.args[0] as DSFormData),
+        edit: () => update(cmd.args[0] as string, cmd.args[1] as DSFormData),
+        delete: () => remove(cmd.args[0] as string),
+      };
+
+      const mutationFn = mutationMap[cmd.type];
+      if (mutationFn) {
+        await mutationFn();
       }
     };
 
@@ -138,26 +140,36 @@ const useReportsCrud = ({ mapId, domainKey }: UseReportsCrudProps) => {
     remove,
   ]);
 
+  const handleMutationOutput = useCallback(() => {
+    const out = getMutOut<DSModel, DSFormData>(
+      state.status,
+      mutateHookLoading,
+      mutateHookError,
+      t(`${domainKey}.create_success`),
+      t(`${domainKey}.edit_success`),
+      t(`${domainKey}.delete_success`),
+    );
+
+    if (out) {
+      if (out.dispatchAct) dispatch(out.dispatchAct);
+      if (out.snack) setSuccessNotification(out.snack);
+      if (out.error) setOperationError(out.error);
+    }
+    mutationTriggeredRef.current = false;
+  }, [state.status, mutateHookLoading, mutateHookError, t, domainKey]);
+
   useEffect(() => {
     if (state.isMutating && !mutateHookLoading && prevMutateHookLoading.current === true) {
-      const out = getMutOut<DSModel, DSFormData>(
-        state.status,
-        mutateHookLoading,
-        mutateHookError,
-        t(`${domainKey}.create_success`),
-        t(`${domainKey}.edit_success`),
-        t(`${domainKey}.delete_success`),
-      );
-
-      if (out) {
-        if (out.dispatchAct) dispatch(out.dispatchAct);
-        if (out.snack) setSuccessNotification(out.snack);
-        if (out.error) setOperationError(out.error);
-      }
-      mutationTriggeredRef.current = false;
+      handleMutationOutput();
     }
     prevMutateHookLoading.current = mutateHookLoading;
-  }, [state.isMutating, state.status, mutateHookLoading, mutateHookError, t, domainKey]);
+  }, [state.isMutating, mutateHookLoading, handleMutationOutput]);
+
+  const clearNotificationStates = useCallback(() => {
+    if (successNotification) setSuccessNotification(null);
+    if (operationError) setOperationError(null);
+    if (listFetchError) setListFetchError(null);
+  }, [successNotification, operationError, listFetchError]);
 
   useEffect(() => {
     const newNotif = getNotifications({
@@ -180,10 +192,8 @@ const useReportsCrud = ({ mapId, domainKey }: UseReportsCrudProps) => {
       ]);
     }
 
-    if (successNotification) setSuccessNotification(null);
-    if (operationError) setOperationError(null);
-    if (listFetchError) setListFetchError(null);
-  }, [state.status, t, successNotification, operationError, listFetchError, domainKey]);
+    clearNotificationStates();
+  }, [state.status, t, domainKey, clearNotificationStates]);
 
   useEffect(() => {
     if (shouldReload(state.status)) {

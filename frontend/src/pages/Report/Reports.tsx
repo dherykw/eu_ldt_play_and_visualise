@@ -27,6 +27,33 @@ const domainKey = `domains.${DOMAIN}`;
 
 type CrudStateType = import('../../crud/crudReducer').CrudStateType;
 
+const VISIBLE_BUTTON_STATES = new Set([
+  CS.EMPTY_VIEW,
+  CS.LIST_VIEW,
+  CS.LOAD_ERROR,
+  CS.LOADING,
+  CS.SAVING_NEW,
+  CS.SAVING_EDIT,
+  CS.DELETING,
+  CS.CONFIRM_DEL,
+] as const);
+
+const DISABLED_BUTTON_STATES = new Set([
+  CS.LOADING,
+  CS.SAVING_NEW,
+  CS.SAVING_EDIT,
+  CS.DELETING,
+  CS.CONFIRM_DEL,
+] as const);
+
+function isButtonVisible(status: CrudStateType): boolean {
+  return VISIBLE_BUTTON_STATES.has(status as never);
+}
+
+function isButtonDisabled(status: CrudStateType): boolean {
+  return DISABLED_BUTTON_STATES.has(status as never);
+}
+
 const getReportsBreadcrumbs = (
   status: CrudStateType,
   mapName: string,
@@ -99,27 +126,21 @@ const Reports = function ReportsComponent(): ReactElement {
   }, [mapId, mapName, setBreadcrumbs, t, state.status, isLoadingMap]);
 
   const pageActions = useCallback((): CrudViewProps<DSModel, DSFormData>['pageActions'] => {
-    const result: CrudViewProps<DSModel, DSFormData>['pageActions'] = [];
-    const isStatusEmptyView = state.status === CS.EMPTY_VIEW;
-    const isStatusListView = state.status === CS.LIST_VIEW;
-    const isStatusLoadError = state.status === CS.LOAD_ERROR;
-    const isVisibleAndActive = isStatusEmptyView || isStatusListView || isStatusLoadError;
-    const isLoading = state.status === CS.LOADING;
-    const isSaving = state.status === CS.SAVING_NEW || state.status === CS.SAVING_EDIT;
-    const isDeleting = state.status === CS.DELETING;
-    const isConfirmDel = state.status === CS.CONFIRM_DEL;
-    const isVisibleAndDisabled = isLoading || isSaving || isDeleting || isConfirmDel;
-    if (isVisibleAndActive || isVisibleAndDisabled) {
-      result.push({
+    if (!isButtonVisible(state.status)) {
+      return [];
+    }
+
+    const disabled = isButtonDisabled(state.status);
+    return [
+      {
         label: t(`${domainKey}.create`),
         onClick: handlers.onNew,
         variant: 'contained',
         color: 'primary',
-        disabled: isVisibleAndDisabled,
-        sx: { opacity: isVisibleAndDisabled ? 0.5 : 1 },
-      });
-    }
-    return result;
+        disabled,
+        sx: { opacity: disabled ? 0.5 : 1 },
+      },
+    ];
   }, [t, handlers.onNew, state.status]);
 
   const uiFlags = useMemo(() => {
@@ -150,60 +171,43 @@ const Reports = function ReportsComponent(): ReactElement {
     pageTitle = t(`${domainKey}.edit`);
   }
 
-  const crudViewProps: CrudViewProps<DSModel, DSFormData> = {
-    components: {
-      Filters: SearchFilter,
-      List: DataList,
-      Mutations: ReportsMutations as React.ComponentType<MutationsProps<DSModel, DSFormData>>,
-    },
-    uiFlags,
-    pageTitle,
-    pageActions: pageActions(),
-    activeSnackbars,
-    listHookError: listHookError as { code?: string; message?: string } | null,
-    items: state.items,
-    currentRecord: state.current ?? null,
-    currentFilters,
-    isMutating: state.isMutating,
-    activeView: state.viewMode,
-    handlers: {
-      onToggleFilters: handlers.onToggleFilters,
-      onFiltersChange: handlers.onFiltersChange,
-      onNew: handlers.onNew,
-      onSave: handlers.onSave,
-      onFormChange: handlers.onFormChange,
-      onClosePanel: handlers.onClosePanel,
-      onConfirmRemove: handlers.onConfirmRemove,
-      onCancelRemove: handlers.onCancelRemove,
-      listActions: {
-        onEdit: handlers.onEdit,
-        onRemove: handlers.onRemove,
-      },
-    },
-    text: {
-      domain: DOMAIN,
-      deleteTitle: t(`${domainKey}.delete_title`),
-      deleteBody: t(`${domainKey}.delete_body`),
-    },
-    t,
-  };
-
   return (
     <CrudView
-      components={crudViewProps.components}
-      uiFlags={crudViewProps.uiFlags}
-      pageTitle={crudViewProps.pageTitle}
-      pageActions={crudViewProps.pageActions}
-      activeSnackbars={crudViewProps.activeSnackbars}
-      listHookError={crudViewProps.listHookError}
-      items={crudViewProps.items}
-      currentRecord={crudViewProps.currentRecord}
-      currentFilters={crudViewProps.currentFilters}
-      isMutating={crudViewProps.isMutating}
-      activeView={crudViewProps.activeView}
-      handlers={crudViewProps.handlers}
-      text={crudViewProps.text}
-      t={crudViewProps.t}
+      components={{
+        Filters: SearchFilter,
+        List: DataList,
+        Mutations: ReportsMutations as React.ComponentType<MutationsProps<DSModel, DSFormData>>,
+      }}
+      uiFlags={uiFlags}
+      pageTitle={pageTitle}
+      pageActions={pageActions()}
+      activeSnackbars={activeSnackbars}
+      listHookError={listHookError as { code?: string; message?: string } | null}
+      items={state.items}
+      currentRecord={state.current ?? null}
+      currentFilters={currentFilters}
+      isMutating={state.isMutating}
+      activeView={state.viewMode}
+      handlers={{
+        onToggleFilters: handlers.onToggleFilters,
+        onFiltersChange: handlers.onFiltersChange,
+        onNew: handlers.onNew,
+        onSave: handlers.onSave,
+        onFormChange: handlers.onFormChange,
+        onClosePanel: handlers.onClosePanel,
+        onConfirmRemove: handlers.onConfirmRemove,
+        onCancelRemove: handlers.onCancelRemove,
+        listActions: {
+          onEdit: handlers.onEdit,
+          onRemove: handlers.onRemove,
+        },
+      }}
+      text={{
+        domain: DOMAIN,
+        deleteTitle: t(`${domainKey}.delete_title`),
+        deleteBody: t(`${domainKey}.delete_body`),
+      }}
+      t={t}
     />
   );
 };

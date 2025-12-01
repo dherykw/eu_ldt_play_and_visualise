@@ -188,7 +188,7 @@ function Separator() {
         width: '3px',
         height: '24px',
         backgroundColor: '#C4C9CF',
-        mx: '8px',
+        mx: '0px',
         borderRadius: '8px',
         flexShrink: 0,
       }}
@@ -204,10 +204,9 @@ export default function MapButtons({
   onTrackingChange,
 }: MapButtonsProps) {
   const { t } = useTranslation();
-  const theme = useTheme();
 
-  const isLg = useMediaQuery(theme.breakpoints.up('lg'));
-  const isViewExpanded = useMediaQuery('(min-width:1430px)');
+  const isLg = useMediaQuery('(min-width:1330px)');
+  const isViewExpanded = useMediaQuery('(min-width:1500px)');
 
   const [anchorMain, setAnchorMain] = React.useState<HTMLElement | null>(null);
   const [anchorView, setAnchorView] = React.useState<HTMLElement | null>(null);

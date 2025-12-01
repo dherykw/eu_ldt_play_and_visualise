@@ -52,8 +52,6 @@ const fetchMapStyleSSE = (
   const resourceName = `dataLayers/${mapStyleId}/updateLayer?type=base`;
 
   return new Promise<StyleSpecification>((resolve, reject) => {
-    let eventSource: EventSource;
-
     const handleMessage = (event: MessageEvent) => {
       try {
         const responseData = JSON.parse(event.data);
@@ -72,7 +70,7 @@ const fetchMapStyleSSE = (
       eventSource.close();
     };
 
-    eventSource = apiService.subscribeToSse(resourceName, handleMessage, handleError);
+    const eventSource = apiService.subscribeToSse(resourceName, handleMessage, handleError);
   });
 };
 

@@ -110,7 +110,7 @@ function KeyValueArrayField<TFormValues extends FieldValues, TName extends Array
       </Typography>
       <Stack spacing={1} sx={{ mt: 1 }}>
         {fields.map((item, index) => (
-          <Stack direction="row" spacing={1} key={item.id} alignItems="flex-start">
+          <Stack direction="row" spacing={1} key={`${item.id}-${index}`} alignItems="flex-start">
             <KeyValueInputField
               control={control}
               name={`${name}.${index}.key` as Path<TFormValues>}

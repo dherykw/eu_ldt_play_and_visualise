@@ -14,14 +14,13 @@ import {
   MapLibreErrorMessage,
   MapSource,
 } from './maps.interfaces';
-import { MapViewProps } from './MapView';
 import MapCompare from './Compare/MapCompare';
 import { MAP_MODES } from '../../config/config.const';
 import { mapLayerConfigToLayerProps } from '../../utils/mapUtils';
 import { GeographicalBoundary } from '../../models/municipalities.model';
+import MapView from './MapView';
 
 export interface MapModeControllerProps {
-  readonly MapViewComponent: React.ComponentType<MapViewProps>;
   readonly sources: MapSource[];
   readonly layers: LayerConfig[];
   readonly interactiveLayers: string[];
@@ -42,7 +41,6 @@ export interface MapModeControllerProps {
 }
 
 function MapModeController({
-  MapViewComponent,
   sources,
   layers,
   interactiveLayers,
@@ -82,7 +80,6 @@ function MapModeController({
     <Box sx={{ display: 'flex', gap: 1, height: '100%', width: '100%' }}>
       {currentMapMode === MAP_MODES.COMPARE && (
         <MapCompare
-          MapViewComponent={MapViewComponent}
           sources={sources}
           layers={layers}
           interactiveLayers={interactiveLayers ?? []}
@@ -103,7 +100,7 @@ function MapModeController({
           width: '100%',
         }}
       >
-        <MapViewComponent
+        <MapView
           key={mapKey}
           sources={sources}
           layers={layersFor2D ?? []}

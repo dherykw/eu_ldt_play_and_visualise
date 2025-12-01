@@ -309,11 +309,13 @@
         "errorImage": "Hemos tenido un problema al intentar exportar el archivo"
       },
       "tracking": {
-        "error_generic": "Se produjo un error al intentar obtener su ubicación",
+        "error_generic": "No se pudo obtener la ubicación. Por favor, revise el GPS",
         "success": "Seguimiento de ubicación habilitado",
         "permission_denied": "Se denegó el permiso para acceder a la ubicación",
         "unsupported": "La información de ubicación no está disponible",
-        "signal_lost": "Se perdió la conexión para obtener la información de ubicación"
+        "signal_lost": "Se perdió la conexión para obtener la información de ubicación",
+        "orientation_unsupported": "No se pudo obtener la orientación. Por favor, active la brújula",
+        "orientation_signal_lost": "Se perdió la conexión para obtener la orientación"
       }
     },
     "cookies": {

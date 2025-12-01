@@ -25,7 +25,6 @@ import {
   MapSource,
   MapStyleInfo,
 } from './maps.interfaces';
-import type { MapViewProps } from './MapView';
 import { MAP_MODES } from '../../config/config.const';
 import { GeographicalBoundary } from '../../models/municipalities.model';
 
@@ -36,7 +35,6 @@ interface MapControllerProps {
   readonly style: CSSProperties;
   readonly layers: LayerConfig[];
   readonly id: string | undefined;
-  readonly MapViewComponent: React.ComponentType<MapViewProps>;
   readonly mapRef: React.RefObject<MapRef | null>;
   readonly onErrors: (errors: MapError[]) => void;
   readonly onFeatureClick?: (properties: GeoJSON.GeoJsonProperties | null) => void;
@@ -83,7 +81,6 @@ function MapController({
   style,
   layers,
   id,
-  MapViewComponent,
   mapRef,
   onErrors,
   onFeatureClick,
@@ -233,7 +230,6 @@ function MapController({
         </Box>
       )}
       <MapModeController
-        MapViewComponent={MapViewComponent}
         sources={[...mapSources, ...allMapSources]}
         layers={layers}
         interactiveLayers={interactiveLayers ?? []}

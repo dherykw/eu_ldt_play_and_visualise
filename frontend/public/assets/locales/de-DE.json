@@ -309,11 +309,13 @@
         "errorImage": "Beim Versuch, die Datei zu exportieren, ist ein Problem aufgetreten"
       },
       "tracking": {
-        "error_generic": "Beim Versuch, Ihren Standort zu ermitteln, ist ein Fehler aufgetreten",
+        "error_generic": "Standort konnte nicht ermittelt werden. Bitte GPS prüfen",
         "success": "Standortverfolgung aktiviert",
         "permission_denied": "Zugriff auf den Standort wurde verweigert",
         "unsupported": "Standortinformationen sind nicht verfügbar",
-        "signal_lost": "Die Verbindung zur Standortabfrage wurde unterbrochen"
+        "signal_lost": "Die Verbindung zur Standortabfrage wurde unterbrochen",
+        "orientation_unsupported": "Orientierung nicht unterstützt. Bitte Kompass prüfen",
+        "orientation_signal_lost": "Die Verbindung zum Abrufen der Ausrichtung wurde verloren"
       }
     },
     "cookies": {

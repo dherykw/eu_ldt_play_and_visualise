@@ -398,20 +398,22 @@ function MapsForm({
       control={plotControl}
       onSubmit={handlePlotSubmit(async (plotData) => {
         let selectedPlot: PlotsModel | null = null;
-
-        selectedPlot = await apiService.request(
-          `dataLayers/${plotData.dataLayerId}/plots/${plotData.plotId}`,
-          'GET',
-        );
-
-        await handleActualPlotSubmit(plotData, {
-          getValues,
-          setValue,
-          editPlotIndex,
-          resetPlotForm,
-          setShowPlotForm,
-          selectedPlot,
-        });
+        try {
+          selectedPlot = await apiService.request(
+            `dataLayers/${plotData.dataLayerId}/plots/${plotData.plotId}`,
+            'GET',
+          );
+          await handleActualPlotSubmit(plotData, {
+            getValues,
+            setValue,
+            editPlotIndex,
+            resetPlotForm,
+            setShowPlotForm,
+            selectedPlot,
+          });
+        } catch (error) {
+          console.error('Error getting plot:', error);
+        }
       })}
       selectedPlotIds={plotFields.map((plot) => plot.id)}
     />

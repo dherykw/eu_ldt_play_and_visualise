@@ -122,9 +122,13 @@ function PlotsForm({
   useEffect(() => {
     if (dataLayerId) {
       const fetchData = async () => {
-        const result = await fetchLayersData(apiService, dataLayerId);
-        setPlotData(result.data);
-        setProperties(result.properties);
+        try {
+          const result = await fetchLayersData(apiService, dataLayerId);
+          setPlotData(result.data);
+          setProperties(result.properties);
+        } catch {
+          console.error('Error fetching layers data');
+        }
       };
 
       fetchData();

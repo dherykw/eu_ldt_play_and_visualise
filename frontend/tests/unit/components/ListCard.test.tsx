@@ -7,7 +7,6 @@
  *   Fernando Navarro Páez
  *   Pablo Bruixola
  */
-import AssessmentOutlinedIcon from '@mui/icons-material/AssessmentOutlined';
 import DeleteOutlinedIcon from '@mui/icons-material/DeleteOutlined';
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
 import { fireEvent, render, screen } from '@testing-library/react';
@@ -52,7 +51,7 @@ jest.mock('../../../src/components/PVDataGrid/PVActionsMenu', () => ({
       </div>
     ),
   ),
-  createDefaultPVActions: jest.fn((t, onEdit, onRemove, onReports) => {
+  createDefaultPVActions: jest.fn((t, onEdit, onRemove) => {
     const actions: PVActionsMenuItem<MockListCardItem>[] = [];
     if (onEdit) {
       actions.push({
@@ -66,13 +65,6 @@ jest.mock('../../../src/components/PVDataGrid/PVActionsMenu', () => ({
         label: t('common.remove'),
         icon: DeleteOutlinedIcon,
         onClick: onRemove,
-      });
-    }
-    if (onReports) {
-      actions.push({
-        label: t('common.reports'),
-        icon: AssessmentOutlinedIcon,
-        onClick: onReports,
       });
     }
     return actions;

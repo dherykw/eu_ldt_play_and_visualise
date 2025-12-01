@@ -105,25 +105,6 @@ function ReportsForm({
   const selectedLayerItems = useSelectedMapItems(watchedLayers, availableLayers);
   const selectedPlotItems = useSelectedMapItems(watchedPlots, availablePlots);
 
-  const convertUuidsToIds = (
-    uuids: (string | { id: string | number })[] | undefined,
-    availableItems: { id: string; name: string }[],
-    useExactMatch: boolean = false,
-  ): string[] => {
-    if (!uuids || !Array.isArray(uuids) || uuids.length === 0) return [];
-    if (!availableItems || !Array.isArray(availableItems) || availableItems.length === 0) return [];
-
-    const transformedUuids = transformDataSources(uuids);
-    return transformedUuids
-      .filter((uuid): uuid is string => Boolean(uuid) && typeof uuid === 'string')
-      .map((uuid) => {
-        const matchingItem = useExactMatch
-          ? availableItems.find((availItem) => availItem.id === uuid)
-          : availableItems.find((availItem) => availItem.id.includes(uuid));
-        return matchingItem ? matchingItem.id : uuid;
-      });
-  };
-
   useEffect(() => {
     const subscription = watch((value) => {
       if (onChange) {
@@ -141,8 +122,8 @@ function ReportsForm({
         name: initialData.name ?? '',
         description: initialData.description ?? '',
         scope: initialData.scope ?? 'PRIVATE',
-        layers: convertUuidsToIds(initialData.layers, availableLayers, false),
-        plots: convertUuidsToIds(initialData.plots, availablePlots, true),
+        layers: transformDataSources(initialData.layers),
+        plots: transformDataSources(initialData.plots),
         frecuency: parsedData.freq,
         schedule: parsedData.schedule,
       });
@@ -192,40 +173,19 @@ function ReportsForm({
   };
 
   const handleFormSubmit: SubmitHandler<ReportsFormData> = (data) => {
-    try {
-      const rruleString = generateRRULE(data);
+    const rruleString = generateRRULE(data);
 
-      // Validar que hay datos mínimos requeridos
-      if (!data.name?.trim()) {
-        throw new Error('Name is required');
-      }
+    const transformedLayers = transformDataSources(data.layers);
+    const transformedPlots = transformDataSources(data.plots);
 
-      if (!data.schedule?.startDate) {
-        throw new Error('Start date is required');
-      }
+    const transformedData = {
+      ...data,
+      layers: transformedLayers,
+      plots: transformedPlots,
+      frecuency: rruleString,
+    };
 
-      const transformedLayers = transformDataSources(data.layers);
-      const transformedPlots = transformDataSources(data.plots);
-
-      // Validar que hay al menos layers o plots
-      if (transformedLayers.length === 0 && transformedPlots.length === 0) {
-        throw new Error('At least one layer or plot must be selected');
-      }
-
-      const transformedData = {
-        ...data,
-        layers: transformedLayers,
-        plots: transformedPlots,
-        frecuency: rruleString,
-      };
-
-      onSubmit(transformedData);
-    } catch (error) {
-      // Re-throw the error to be handled by parent component
-      throw new Error(
-        `Report form submission failed: ${error instanceof Error ? error.message : 'Unknown error'}`,
-      );
-    }
+    onSubmit(transformedData);
   };
 
   const validateName = async (value: string): Promise<boolean | string> => {

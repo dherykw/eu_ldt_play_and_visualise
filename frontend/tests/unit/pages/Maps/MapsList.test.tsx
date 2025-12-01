@@ -7,7 +7,6 @@
  *   Luis Aviles
  *   Pablo Bruixola
  */
-import AssignmentOutlinedIcon from '@mui/icons-material/AssignmentOutlined';
 import DeleteOutlinedIcon from '@mui/icons-material/DeleteOutlined';
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
 import { fireEvent, render, screen } from '@testing-library/react';
@@ -48,20 +47,13 @@ jest.mock('../../../../src/components/PVDataGrid/PVActionsMenu', () => ({
       </div>
     ),
   ),
-  createDefaultPVActions: jest.fn((t, onEdit, onRemove, onReports) => {
+  createDefaultPVActions: jest.fn((t, onEdit, onRemove) => {
     const actions: PVActionsMenuItem<MapsModel>[] = [];
     if (onEdit) {
       actions.push({
         label: t('common.edit'),
         icon: EditOutlinedIcon,
         onClick: onEdit,
-      });
-    }
-    if (onReports) {
-      actions.push({
-        label: t('common.reports'),
-        icon: AssignmentOutlinedIcon,
-        onClick: onReports,
       });
     }
     if (onRemove) {
@@ -73,6 +65,7 @@ jest.mock('../../../../src/components/PVDataGrid/PVActionsMenu', () => ({
     }
     return actions;
   }),
+  PVActionsMenuItem: jest.fn(),
 }));
 
 const mockMaps: MapsModel[] = [

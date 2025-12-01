@@ -94,12 +94,12 @@ function MapsFormLayout({
               minWidth: '100px',
               maxWidth: {
                 xs: '150px',
-                sm: '275px',
+                sm: '250px',
                 md: '380px',
               },
               width: {
                 xs: '150px',
-                sm: '275px',
+                sm: '250px',
                 md: '340px',
                 lg: '380px',
               },

@@ -13,10 +13,8 @@ jobs:
     steps:
       - script: |
           npm install --prefix $(System.DefaultWorkingDirectory)
-          node --max-old-space-size=4096 $(npm bin)/cdxgen -r -o SBOM_Tool_1_EU_LDT_Play_and_visualise.json --deep --profile license-compliance --no-validate --ignore-composer-errors
+          npx cdxgen -r -o SBOM_Tool_1_EU_LDT_Play_and_visualise.json --deep --profile license-compliance --no-validate --ignore-composer-errors
         displayName: "Generate SBOM"
-        env:
-          NODE_OPTIONS: "--max-old-space-size=4096"
       - task: PublishPipelineArtifact@1
         displayName: Publish SBOM
         inputs:

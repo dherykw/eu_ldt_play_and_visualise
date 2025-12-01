@@ -2,8 +2,8 @@
 /*
  * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
  * Authors:
- *   Diego Urseira
  *   Luis Aviles
+ *   Diego Urseira
  */
 import { Theme } from '@mui/material/styles';
 

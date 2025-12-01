@@ -2,9 +2,9 @@
 /*
  * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
  * Authors:
+ *   Luis Aviles
  *   Fernando Navarro Páez
  *   Diego Urseira
- *   Luis Aviles
  *   Anthony Leon
  */
 import { CookieSerializeOptions } from '@fastify/cookie';

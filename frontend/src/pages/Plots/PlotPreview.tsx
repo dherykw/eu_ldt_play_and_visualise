@@ -81,8 +81,8 @@ function PlotPreview({
   plotType,
   configuration,
   data,
-  width = 550,
-  height = 550,
+  width,
+  height,
   compactMode = false,
   color,
 }: PlotPreviewProps) {
@@ -204,8 +204,8 @@ function PlotPreview({
   };
 
   const chartStyle = {
-    width: `${width}px`,
-    height: `${height}px`,
+    width: width ? `${width}px` : '100%',
+    height: height ? `${height}px` : '100%',
     backgroundColor: color ?? '#f8f9fa',
     padding: compactMode ? '10px' : '20px',
   };
@@ -218,8 +218,8 @@ function PlotPreview({
 }
 
 PlotPreview.defaultProps = {
-  width: 550,
-  height: 550,
+  width: undefined,
+  height: undefined,
   compactMode: false,
   color: undefined,
 };

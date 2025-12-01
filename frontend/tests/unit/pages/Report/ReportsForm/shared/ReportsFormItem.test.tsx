@@ -4,8 +4,6 @@
  * Authors:
  *   Pablo Bruixola
  */
-/* eslint-disable jsx-a11y/click-events-have-key-events */
-/* eslint-disable jsx-a11y/no-static-element-interactions */
 import { fireEvent, render, screen } from '@testing-library/react';
 import { MapError } from '../../../../../../src/components/Maps/maps.interfaces';
 import { CustomError } from '../../../../../../src/services/api';
@@ -110,13 +108,13 @@ describe('ReportsFormItem', () => {
     const onClickParent = jest.fn();
 
     render(
-      <div onClick={onClickParent}>
+      <button type="button" onClick={onClickParent}>
         <ReportsFormItem
           name={defaultProps.name}
           onRemove={onRemove}
           errors={defaultProps.errors}
         />
-      </div>,
+      </button>,
     );
 
     const icons = screen.getAllByTestId('RemoveCircleOutlineOutlinedIcon');
@@ -128,5 +126,33 @@ describe('ReportsFormItem', () => {
 
     expect(onRemove).toHaveBeenCalled();
     expect(onClickParent).not.toHaveBeenCalled();
+  });
+
+  it('should render correctly with type="plots"', () => {
+    render(<ReportsFormItem name="Test Plot" onRemove={mockOnRemove} errors={[]} type="plots" />);
+    expect(screen.getByText('Test Plot')).toBeInTheDocument();
+    expect(screen.getByTestId('reports-form-plot-item')).toBeInTheDocument();
+    expect(screen.getByTestId('reports-form-remove-plot-button')).toBeInTheDocument();
+  });
+
+  it('should display error message for plots when errors are provided', () => {
+    const mockErrors: MapError[] = [
+      {
+        id: '1',
+        type: 'layer',
+        error: { message: 'Plot error message' } as unknown as CustomError,
+      },
+    ];
+
+    render(
+      <ReportsFormItem name="Test Plot" onRemove={mockOnRemove} errors={mockErrors} type="plots" />,
+    );
+
+    expect(
+      screen.getByText('domains.reports.plots.errors.plotCannotBeDisplayed'),
+    ).toBeInTheDocument();
+
+    const errorContainer = screen.getByTestId('reports-form-plot-item-errors');
+    expect(errorContainer).toBeInTheDocument();
   });
 });

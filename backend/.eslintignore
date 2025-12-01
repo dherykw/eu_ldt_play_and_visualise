@@ -1,7 +1,0 @@
-access.log
-logs/
-*.log
-tsconfig-tests.json
-coverage/
-dist/
-node_modules/

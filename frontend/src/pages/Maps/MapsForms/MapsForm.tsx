@@ -6,7 +6,6 @@
  *   Fernando Navarro Páez
  *   Luis Aviles
  */
-/* eslint-disable @typescript-eslint/indent */
 /* eslint-disable function-paren-newline */
 import { Box } from '@mui/material';
 import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';

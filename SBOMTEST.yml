@@ -18,8 +18,7 @@ jobs:
     steps:
       - script: |
           npm install --prefix $(System.DefaultWorkingDirectory)
-          npm install @cyclonedx/cdxgen
-          npx cdxgen -r -o SBOM_Tool_1_EU_LDT_Play_and_visualise.json --deep --profile license-compliance --no-validate
+          npx cdxgen -r -o SBOM_Tool_1_EU_LDT_Play_and_visualise.json --deep --profile license-compliance --no-validate --ignore-composer-errors
         displayName: "Generate SBOM"
       - task: PublishPipelineArtifact@1
         displayName: Publish SBOM

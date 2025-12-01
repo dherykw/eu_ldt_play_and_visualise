@@ -4,7 +4,6 @@
  * Authors:
  *   Luis Aviles
  */
-/* eslint-disable @typescript-eslint/indent */
 import {
   FormatOption,
   formatOptions,

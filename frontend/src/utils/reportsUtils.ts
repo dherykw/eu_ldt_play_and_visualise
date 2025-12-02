@@ -49,22 +49,15 @@ export function transformDataSources(
     });
 }
 
-type RRuleParseResult = {
-  freq: string;
-  schedule: ReportsFormData['schedule'];
-};
-
-export const parseRRULE = (rruleString: string | undefined): RRuleParseResult => {
-  const result: RRuleParseResult = {
-    freq: 'ONE_TIME',
-    schedule: {
-      startDate: null,
-      endDate: null,
-      time: null,
-      daysOfWeek: [],
-      monthDay: '',
-      monthlyStrategy: 'SKIP',
-    },
+export const parseRRULE = (rruleString: string | undefined): ReportsFormData['frecuency'] => {
+  const result: ReportsFormData['frecuency'] = {
+    freqType: 'ONE_TIME',
+    startDate: null,
+    endDate: null,
+    time: null,
+    daysOfWeek: [],
+    monthDay: '',
+    monthlyStrategy: 'SKIP',
   };
 
   if (!rruleString) return result;
@@ -74,9 +67,9 @@ export const parseRRULE = (rruleString: string | undefined): RRuleParseResult =>
     const dtStartMatch = dtStartRegex.exec(rruleString);
     if (dtStartMatch) {
       const startDate = dtStartMatch[1];
-      result.freq = 'ONE_TIME';
-      result.schedule.startDate = startDate;
-      result.schedule.time = startDate;
+      result.freqType = 'ONE_TIME';
+      result.startDate = startDate;
+      result.time = startDate;
     }
     return result;
   }
@@ -99,39 +92,39 @@ export const parseRRULE = (rruleString: string | undefined): RRuleParseResult =>
     {} as Record<string, string>,
   );
 
-  if (params.FREQ) result.freq = params.FREQ;
+  if (params.FREQ) result.freqType = params.FREQ as 'WEEKLY' | 'MONTHLY' | 'CUSTOM';
   if (params.DTSTART) {
-    result.schedule.startDate = params.DTSTART;
-    result.schedule.time = params.DTSTART;
+    result.startDate = params.DTSTART;
+    result.time = params.DTSTART;
   }
-  if (params.UNTIL) result.schedule.endDate = params.UNTIL;
+  if (params.UNTIL) result.endDate = params.UNTIL;
 
   if (params.BYDAY) {
-    result.schedule.daysOfWeek = params.BYDAY.split(',');
-    if (result.schedule.daysOfWeek.length > 1 && result.freq === 'WEEKLY') {
-      result.freq = 'CUSTOM';
+    result.daysOfWeek = params.BYDAY.split(',');
+    if (result.daysOfWeek.length > 1 && result.freqType === 'WEEKLY') {
+      result.freqType = 'CUSTOM';
     }
   }
 
   if (params.BYMONTHDAY) {
-    result.schedule.monthDay = params.BYMONTHDAY;
+    result.monthDay = params.BYMONTHDAY;
   }
   if (params['X-MONTHLY-STRATEGY']) {
-    result.schedule.monthlyStrategy = params['X-MONTHLY-STRATEGY'] as 'SKIP' | 'LAST_DAY';
+    result.monthlyStrategy = params['X-MONTHLY-STRATEGY'] as 'SKIP' | 'LAST_DAY';
   }
 
   return result;
 };
 
-function getDtStartUTC(schedule: ReportsFormData['schedule']): string {
-  if (!schedule.startDate) return '';
-  let dateBase = dayjs(schedule.startDate);
+function getDtStartUTC(frecuency: ReportsFormData['frecuency']): string {
+  if (!frecuency.startDate) return '';
+  let dateBase = dayjs(frecuency.startDate);
   let targetHour = dateBase.hour();
   let targetMinute = dateBase.minute();
   const targetSecond = 0;
 
-  if (schedule.time) {
-    const timeObj = dayjs(schedule.time);
+  if (frecuency.time) {
+    const timeObj = dayjs(frecuency.time);
     targetHour = timeObj.hour();
     targetMinute = timeObj.minute();
   }
@@ -139,14 +132,14 @@ function getDtStartUTC(schedule: ReportsFormData['schedule']): string {
   return dateBase.utc().format('YYYY-MM-DDTHH:mm:ss[Z]');
 }
 
-function getWeeklyDtStartUTC(schedule: ReportsFormData['schedule']): string {
-  if (!schedule.startDate) return '';
-  let dateBase = dayjs(schedule.startDate);
+function getWeeklyDtStartUTC(frecuency: ReportsFormData['frecuency']): string {
+  if (!frecuency.startDate) return '';
+  let dateBase = dayjs(frecuency.startDate);
   let targetHour = dateBase.hour();
   let targetMinute = dateBase.minute();
 
-  if (schedule.time) {
-    const timeObj = dayjs(schedule.time);
+  if (frecuency.time) {
+    const timeObj = dayjs(frecuency.time);
     targetHour = timeObj.hour();
     targetMinute = timeObj.minute();
   }
@@ -154,13 +147,13 @@ function getWeeklyDtStartUTC(schedule: ReportsFormData['schedule']): string {
 
   const dayMap: Record<string, number> = { SU: 0, MO: 1, TU: 2, WE: 3, TH: 4, FR: 5, SA: 6 };
 
-  if (schedule.daysOfWeek.length === 1) {
-    const selectedDayStr = schedule.daysOfWeek[0];
+  if (frecuency.daysOfWeek.length === 1) {
+    const selectedDayStr = frecuency.daysOfWeek[0];
     const selectedDayIdx = dayMap[selectedDayStr];
 
     if (dateBase.day() !== selectedDayIdx) {
       dateBase = dateBase.day(selectedDayIdx);
-      if (dateBase.isBefore(dayjs(schedule.startDate))) {
+      if (dateBase.isBefore(dayjs(frecuency.startDate))) {
         dateBase = dateBase.add(1, 'week');
       }
     }
@@ -171,57 +164,54 @@ function getWeeklyDtStartUTC(schedule: ReportsFormData['schedule']): string {
 function buildStandardRule(
   freq: string,
   dtStart: string,
-  schedule: ReportsFormData['schedule'],
+  frecuency: ReportsFormData['frecuency'],
 ): string {
   let rule = `RRULE:FREQ=${freq};DTSTART=${dtStart}`;
 
-  if (freq === 'WEEKLY' && schedule.daysOfWeek.length > 0) {
-    rule += `;BYDAY=${schedule.daysOfWeek.join(',')}`;
+  if (freq === 'WEEKLY' && frecuency.daysOfWeek.length > 0) {
+    rule += `;BYDAY=${frecuency.daysOfWeek.join(',')}`;
   }
 
-  if (freq === 'MONTHLY' && schedule.monthDay) {
-    rule += `;BYMONTHDAY=${schedule.monthDay}`;
-    const monthDayNum = Number(schedule.monthDay);
-    if (monthDayNum >= 29 && monthDayNum <= 31 && schedule.monthlyStrategy) {
-      rule += `;X-MONTHLY-STRATEGY=${schedule.monthlyStrategy}`;
+  if (freq === 'MONTHLY' && frecuency.monthDay) {
+    rule += `;BYMONTHDAY=${frecuency.monthDay}`;
+    const monthDayNum = Number(frecuency.monthDay);
+    if (monthDayNum >= 29 && monthDayNum <= 31 && frecuency.monthlyStrategy) {
+      rule += `;X-MONTHLY-STRATEGY=${frecuency.monthlyStrategy}`;
     }
   }
 
-  if (schedule.endDate) {
-    const endOfDay = dayjs(schedule.endDate).hour(23).minute(59).second(59);
+  if (frecuency.endDate) {
+    const endOfDay = dayjs(frecuency.endDate).hour(23).minute(59).second(59);
     const until = endOfDay.utc().format('YYYY-MM-DDTHH:mm:ss[Z]');
     rule += `;UNTIL=${until}`;
   }
   return rule;
 }
 
-function buildCustomRule(dtStart: string, schedule: ReportsFormData['schedule']): string {
+function buildCustomRule(dtStart: string, frecuency: ReportsFormData['frecuency']): string {
   let rule = `RRULE:FREQ=WEEKLY;DTSTART=${dtStart}`;
-  if (schedule.daysOfWeek && schedule.daysOfWeek.length > 0) {
-    rule += `;BYDAY=${schedule.daysOfWeek.join(',')}`;
+  if (frecuency.daysOfWeek && frecuency.daysOfWeek.length > 0) {
+    rule += `;BYDAY=${frecuency.daysOfWeek.join(',')}`;
   }
-  if (schedule.endDate) {
-    const endOfDay = dayjs(schedule.endDate).hour(23).minute(59).second(59);
+  if (frecuency.endDate) {
+    const endOfDay = dayjs(frecuency.endDate).hour(23).minute(59).second(59);
     const until = endOfDay.utc().format('YYYY-MM-DDTHH:mm:ss[Z]');
     rule += `;UNTIL=${until}`;
   }
   return rule;
 }
 
-const validateScheduleForFrequency = (
-  freqType: string,
-  schedule: ReportsFormData['schedule'],
-): boolean => {
-  if (!schedule?.startDate || !dayjs(schedule.startDate).isValid()) {
+const validateScheduleForFrequency = (frecuency: ReportsFormData['frecuency']): boolean => {
+  if (!frecuency?.startDate || !dayjs(frecuency.startDate).isValid()) {
     return false;
   }
 
-  switch (freqType) {
+  switch (frecuency.freqType) {
     case 'WEEKLY':
     case 'CUSTOM':
-      return Boolean(schedule.daysOfWeek && schedule.daysOfWeek.length > 0);
+      return Boolean(frecuency.daysOfWeek && frecuency.daysOfWeek.length > 0);
     case 'MONTHLY':
-      return Boolean(schedule.monthDay);
+      return Boolean(frecuency.monthDay);
     case 'ONE_TIME':
       return true;
     default:
@@ -229,41 +219,36 @@ const validateScheduleForFrequency = (
   }
 };
 
-const generateRRULEByFrequency = (
-  freqType: string,
-  schedule: ReportsFormData['schedule'],
-): string => {
-  switch (freqType) {
+const generateRRULEByFrequency = (frecuency: ReportsFormData['frecuency']): string => {
+  switch (frecuency.freqType) {
     case 'ONE_TIME': {
-      const dtStart = getDtStartUTC(schedule);
+      const dtStart = getDtStartUTC(frecuency);
       return dtStart ? `DTSTART=${dtStart}` : '';
     }
     case 'WEEKLY': {
-      const dtStart = getWeeklyDtStartUTC(schedule);
-      return dtStart ? buildStandardRule(freqType, dtStart, schedule) : '';
+      const dtStart = getWeeklyDtStartUTC(frecuency);
+      return dtStart ? buildStandardRule(frecuency.freqType, dtStart, frecuency) : '';
     }
     case 'MONTHLY': {
-      const dtStart = getDtStartUTC(schedule);
-      return dtStart ? buildStandardRule(freqType, dtStart, schedule) : '';
+      const dtStart = getDtStartUTC(frecuency);
+      return dtStart ? buildStandardRule(frecuency.freqType, dtStart, frecuency) : '';
     }
     case 'CUSTOM': {
-      const dtStart = getDtStartUTC(schedule);
-      return dtStart ? buildCustomRule(dtStart, schedule) : '';
+      const dtStart = getDtStartUTC(frecuency);
+      return dtStart ? buildCustomRule(dtStart, frecuency) : '';
     }
     default:
       return '';
   }
 };
 
-export const generateRRULE = (data: ReportsFormData): string => {
+export const generateRRULE = (frecuency: ReportsFormData['frecuency']): string => {
   try {
-    const { frecuency: freqType, schedule } = data;
-
-    if (!validateScheduleForFrequency(freqType, schedule)) {
+    if (!validateScheduleForFrequency(frecuency)) {
       return '';
     }
 
-    return generateRRULEByFrequency(freqType, schedule);
+    return generateRRULEByFrequency(frecuency);
   } catch {
     // Return empty string for invalid data
     return '';

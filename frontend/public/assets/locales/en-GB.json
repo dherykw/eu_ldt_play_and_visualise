@@ -380,6 +380,7 @@
         "plots": "Select plots"
       },
       "helpers": {
+        "selectDay": "Select the day for repetition",
         "selectDays": "Select the days for repetition"
       },
       "messages": {

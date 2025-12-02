@@ -32,9 +32,9 @@ jest.mock('react-hook-form', () => {
       const fieldState = { error: null };
 
       if (name === 'frecuency') fieldValue = 'ONE_TIME';
-      if (name === 'schedule.daysOfWeek') fieldValue = [];
-      if (name === 'schedule.monthDay') fieldValue = 1;
-      if (name === 'schedule.monthlyStrategy') fieldValue = 'SKIP';
+      if (name === 'frecuency.daysOfWeek') fieldValue = [];
+      if (name === 'frecuency.monthDay') fieldValue = 1;
+      if (name === 'frecuency.monthlyStrategy') fieldValue = 'SKIP';
 
       return renderFn({
         field: {
@@ -98,7 +98,7 @@ describe('ReportsFormFrequency', () => {
     control: mockControl,
     getValues: mockGetValues,
     trigger: mockTrigger,
-    frequency: 'ONE_TIME',
+    freqType: 'ONE_TIME',
     watchedStartDate: null,
     watchedMonthDay: 1,
   };
@@ -109,7 +109,7 @@ describe('ReportsFormFrequency', () => {
         control={defaultProps.control}
         getValues={defaultProps.getValues}
         trigger={defaultProps.trigger}
-        frequency={defaultProps.frequency}
+        freqType={defaultProps.freqType}
         watchedStartDate={defaultProps.watchedStartDate}
         watchedMonthDay={defaultProps.watchedMonthDay}
       />,
@@ -123,7 +123,7 @@ describe('ReportsFormFrequency', () => {
         control={defaultProps.control}
         getValues={defaultProps.getValues}
         trigger={defaultProps.trigger}
-        frequency={defaultProps.frequency}
+        freqType={defaultProps.freqType}
         watchedStartDate={defaultProps.watchedStartDate}
         watchedMonthDay={defaultProps.watchedMonthDay}
       />,
@@ -141,14 +141,14 @@ describe('ReportsFormFrequency', () => {
         control={defaultProps.control}
         getValues={defaultProps.getValues}
         trigger={defaultProps.trigger}
-        frequency="ONE_TIME"
+        freqType="ONE_TIME"
         watchedStartDate={defaultProps.watchedStartDate}
         watchedMonthDay={defaultProps.watchedMonthDay}
       />,
     );
 
-    expect(screen.getByTestId('mock-datepicker-schedule.startDate')).toBeInTheDocument();
-    expect(screen.getByTestId('mock-timepicker-schedule.time')).toBeInTheDocument();
+    expect(screen.getByTestId('mock-datepicker-frecuency.startDate')).toBeInTheDocument();
+    expect(screen.getByTestId('mock-timepicker-frecuency.time')).toBeInTheDocument();
     expect(screen.queryByText('domains.reports.fields.daysOfWeek')).not.toBeInTheDocument();
   });
 
@@ -158,7 +158,7 @@ describe('ReportsFormFrequency', () => {
         control={defaultProps.control}
         getValues={defaultProps.getValues}
         trigger={defaultProps.trigger}
-        frequency="WEEKLY"
+        freqType="WEEKLY"
         watchedStartDate={defaultProps.watchedStartDate}
         watchedMonthDay={defaultProps.watchedMonthDay}
       />,
@@ -168,9 +168,9 @@ describe('ReportsFormFrequency', () => {
     expect(daysLabels.length).toBeGreaterThan(0);
     expect(daysLabels[0]).toBeInTheDocument();
 
-    expect(screen.getByTestId('mock-timepicker-schedule.time')).toBeInTheDocument();
-    expect(screen.getByTestId('mock-datepicker-schedule.startDate')).toBeInTheDocument();
-    expect(screen.getByTestId('mock-datepicker-schedule.endDate')).toBeInTheDocument();
+    expect(screen.getByTestId('mock-timepicker-frecuency.time')).toBeInTheDocument();
+    expect(screen.getByTestId('mock-datepicker-frecuency.startDate')).toBeInTheDocument();
+    expect(screen.getByTestId('mock-datepicker-frecuency.endDate')).toBeInTheDocument();
   });
 
   it('renders correctly for MONTHLY frequency', () => {
@@ -179,16 +179,16 @@ describe('ReportsFormFrequency', () => {
         control={defaultProps.control}
         getValues={defaultProps.getValues}
         trigger={defaultProps.trigger}
-        frequency="MONTHLY"
+        freqType="MONTHLY"
         watchedStartDate={defaultProps.watchedStartDate}
         watchedMonthDay={defaultProps.watchedMonthDay}
       />,
     );
 
-    expect(screen.getByTestId('mock-textfield-schedule.monthDay')).toBeInTheDocument();
-    expect(screen.getByTestId('mock-timepicker-schedule.time')).toBeInTheDocument();
-    expect(screen.getByTestId('mock-datepicker-schedule.startDate')).toBeInTheDocument();
-    expect(screen.getByTestId('mock-datepicker-schedule.endDate')).toBeInTheDocument();
+    expect(screen.getByTestId('mock-textfield-frecuency.monthDay')).toBeInTheDocument();
+    expect(screen.getByTestId('mock-timepicker-frecuency.time')).toBeInTheDocument();
+    expect(screen.getByTestId('mock-datepicker-frecuency.startDate')).toBeInTheDocument();
+    expect(screen.getByTestId('mock-datepicker-frecuency.endDate')).toBeInTheDocument();
   });
 
   it('renders short month handling options when watchedMonthDay is 29', () => {
@@ -197,7 +197,7 @@ describe('ReportsFormFrequency', () => {
         control={defaultProps.control}
         getValues={defaultProps.getValues}
         trigger={defaultProps.trigger}
-        frequency="MONTHLY"
+        freqType="MONTHLY"
         watchedStartDate={defaultProps.watchedStartDate}
         watchedMonthDay={29}
       />,
@@ -211,7 +211,7 @@ describe('ReportsFormFrequency', () => {
         control={defaultProps.control}
         getValues={defaultProps.getValues}
         trigger={defaultProps.trigger}
-        frequency="MONTHLY"
+        freqType="MONTHLY"
         watchedStartDate={defaultProps.watchedStartDate}
         watchedMonthDay={30}
       />,
@@ -225,7 +225,7 @@ describe('ReportsFormFrequency', () => {
         control={defaultProps.control}
         getValues={defaultProps.getValues}
         trigger={defaultProps.trigger}
-        frequency="MONTHLY"
+        freqType="MONTHLY"
         watchedStartDate={defaultProps.watchedStartDate}
         watchedMonthDay={31}
       />,
@@ -239,7 +239,7 @@ describe('ReportsFormFrequency', () => {
         control={defaultProps.control}
         getValues={defaultProps.getValues}
         trigger={defaultProps.trigger}
-        frequency="MONTHLY"
+        freqType="MONTHLY"
         watchedStartDate={defaultProps.watchedStartDate}
         watchedMonthDay={28}
       />,
@@ -253,7 +253,7 @@ describe('ReportsFormFrequency', () => {
         control={defaultProps.control}
         getValues={defaultProps.getValues}
         trigger={defaultProps.trigger}
-        frequency="MONTHLY"
+        freqType="MONTHLY"
         watchedStartDate={defaultProps.watchedStartDate}
         watchedMonthDay={15}
       />,
@@ -267,7 +267,7 @@ describe('ReportsFormFrequency', () => {
         control={defaultProps.control}
         getValues={defaultProps.getValues}
         trigger={defaultProps.trigger}
-        frequency="CUSTOM"
+        freqType="CUSTOM"
         watchedStartDate={defaultProps.watchedStartDate}
         watchedMonthDay={defaultProps.watchedMonthDay}
       />,
@@ -277,9 +277,9 @@ describe('ReportsFormFrequency', () => {
     expect(daysLabels.length).toBeGreaterThan(0);
     expect(daysLabels[0]).toBeInTheDocument();
 
-    expect(screen.getByTestId('mock-timepicker-schedule.time')).toBeInTheDocument();
-    expect(screen.getByTestId('mock-datepicker-schedule.startDate')).toBeInTheDocument();
-    expect(screen.getByTestId('mock-datepicker-schedule.endDate')).toBeInTheDocument();
+    expect(screen.getByTestId('mock-timepicker-frecuency.time')).toBeInTheDocument();
+    expect(screen.getByTestId('mock-datepicker-frecuency.startDate')).toBeInTheDocument();
+    expect(screen.getByTestId('mock-datepicker-frecuency.endDate')).toBeInTheDocument();
   });
 
   it('triggers validation when isSubmitted is true and frequency changes', () => {
@@ -293,7 +293,7 @@ describe('ReportsFormFrequency', () => {
         control={defaultProps.control}
         getValues={defaultProps.getValues}
         trigger={defaultProps.trigger}
-        frequency="ONE_TIME"
+        freqType="ONE_TIME"
         watchedStartDate={defaultProps.watchedStartDate}
         watchedMonthDay={defaultProps.watchedMonthDay}
       />,
@@ -304,7 +304,7 @@ describe('ReportsFormFrequency', () => {
         control={defaultProps.control}
         getValues={defaultProps.getValues}
         trigger={defaultProps.trigger}
-        frequency="WEEKLY"
+        freqType="WEEKLY"
         watchedStartDate={defaultProps.watchedStartDate}
         watchedMonthDay={defaultProps.watchedMonthDay}
       />,
@@ -319,7 +319,7 @@ describe('ReportsFormFrequency', () => {
         control={defaultProps.control}
         getValues={defaultProps.getValues}
         trigger={defaultProps.trigger}
-        frequency="ONE_TIME"
+        freqType="ONE_TIME"
         watchedStartDate={defaultProps.watchedStartDate}
         watchedMonthDay={defaultProps.watchedMonthDay}
       />,
@@ -331,7 +331,7 @@ describe('ReportsFormFrequency', () => {
         call[0] &&
         typeof call[0] === 'object' &&
         'name' in call[0] &&
-        call[0].name === 'schedule.time',
+        call[0].name === 'frecuency.time',
     );
 
     const timePickerProps = timePickerCall ? timePickerCall[0] : null;
@@ -339,7 +339,7 @@ describe('ReportsFormFrequency', () => {
 
     const today = dayjs().format('YYYY-MM-DD');
     (mockGetValues as jest.Mock).mockImplementation((field: string) => {
-      if (field === 'schedule.startDate') return today;
+      if (field === 'frecuency.startDate') return today;
       return null;
     });
 
@@ -375,7 +375,7 @@ describe('ReportsFormFrequency', () => {
         control={defaultProps.control}
         getValues={defaultProps.getValues}
         trigger={defaultProps.trigger}
-        frequency="ONE_TIME"
+        freqType="ONE_TIME"
         watchedStartDate={defaultProps.watchedStartDate}
         watchedMonthDay={defaultProps.watchedMonthDay}
       />,
@@ -387,7 +387,7 @@ describe('ReportsFormFrequency', () => {
         call[0] &&
         typeof call[0] === 'object' &&
         'name' in call[0] &&
-        call[0].name === 'schedule.time',
+        call[0].name === 'frecuency.time',
     );
 
     const timePickerProps = timePickerCall ? timePickerCall[0] : null;
@@ -395,7 +395,7 @@ describe('ReportsFormFrequency', () => {
 
     const futureDate = dayjs().add(1, 'day').format('YYYY-MM-DD');
     (mockGetValues as jest.Mock).mockImplementation((field: string) => {
-      if (field === 'schedule.startDate') return futureDate;
+      if (field === 'frecuency.startDate') return futureDate;
       return null;
     });
 
@@ -410,7 +410,7 @@ describe('ReportsFormFrequency', () => {
         control={defaultProps.control}
         getValues={defaultProps.getValues}
         trigger={defaultProps.trigger}
-        frequency="ONE_TIME"
+        freqType="ONE_TIME"
         watchedStartDate={defaultProps.watchedStartDate}
         watchedMonthDay={defaultProps.watchedMonthDay}
       />,
@@ -422,7 +422,7 @@ describe('ReportsFormFrequency', () => {
         call[0] &&
         typeof call[0] === 'object' &&
         'name' in call[0] &&
-        call[0].name === 'schedule.time',
+        call[0].name === 'frecuency.time',
     );
 
     const timePickerProps = timePickerCall ? timePickerCall[0] : null;
@@ -438,7 +438,7 @@ describe('ReportsFormFrequency', () => {
         control={defaultProps.control}
         getValues={defaultProps.getValues}
         trigger={defaultProps.trigger}
-        frequency="ONE_TIME"
+        freqType="ONE_TIME"
         watchedStartDate={defaultProps.watchedStartDate}
         watchedMonthDay={defaultProps.watchedMonthDay}
       />,
@@ -450,7 +450,7 @@ describe('ReportsFormFrequency', () => {
         call[0] &&
         typeof call[0] === 'object' &&
         'name' in call[0] &&
-        call[0].name === 'schedule.time',
+        call[0].name === 'frecuency.time',
     );
 
     const timePickerProps = timePickerCall ? timePickerCall[0] : null;
@@ -469,7 +469,7 @@ describe('ReportsFormFrequency', () => {
         control={defaultProps.control}
         getValues={defaultProps.getValues}
         trigger={defaultProps.trigger}
-        frequency="WEEKLY"
+        freqType="WEEKLY"
         watchedStartDate={defaultProps.watchedStartDate}
         watchedMonthDay={defaultProps.watchedMonthDay}
       />,
@@ -481,7 +481,7 @@ describe('ReportsFormFrequency', () => {
         call[0] &&
         typeof call[0] === 'object' &&
         'name' in call[0] &&
-        call[0].name === 'schedule.endDate',
+        call[0].name === 'frecuency.endDate',
     );
 
     const datePickerProps = datePickerCall ? datePickerCall[0] : null;
@@ -489,7 +489,7 @@ describe('ReportsFormFrequency', () => {
 
     const startDate = dayjs().add(5, 'day').format('YYYY-MM-DD');
     (mockGetValues as jest.Mock).mockImplementation((field: string) => {
-      if (field === 'schedule.startDate') return startDate;
+      if (field === 'frecuency.startDate') return startDate;
       return null;
     });
 
@@ -508,7 +508,7 @@ describe('ReportsFormFrequency', () => {
         control={defaultProps.control}
         getValues={defaultProps.getValues}
         trigger={defaultProps.trigger}
-        frequency="WEEKLY"
+        freqType="WEEKLY"
         watchedStartDate={defaultProps.watchedStartDate}
         watchedMonthDay={defaultProps.watchedMonthDay}
       />,
@@ -520,7 +520,7 @@ describe('ReportsFormFrequency', () => {
         call[0] &&
         typeof call[0] === 'object' &&
         'name' in call[0] &&
-        call[0].name === 'schedule.endDate',
+        call[0].name === 'frecuency.endDate',
     );
 
     const datePickerProps = datePickerCall ? datePickerCall[0] : null;
@@ -540,7 +540,7 @@ describe('ReportsFormFrequency', () => {
         control={defaultProps.control}
         getValues={defaultProps.getValues}
         trigger={defaultProps.trigger}
-        frequency="WEEKLY"
+        freqType="WEEKLY"
         watchedStartDate={watchedStartDate}
         watchedMonthDay={defaultProps.watchedMonthDay}
       />,
@@ -552,7 +552,7 @@ describe('ReportsFormFrequency', () => {
         call[0] &&
         typeof call[0] === 'object' &&
         'name' in call[0] &&
-        call[0].name === 'schedule.endDate',
+        call[0].name === 'frecuency.endDate',
     );
 
     const datePickerProps = datePickerCall ? datePickerCall[0] : null;
@@ -566,7 +566,7 @@ describe('ReportsFormFrequency', () => {
         control={defaultProps.control}
         getValues={defaultProps.getValues}
         trigger={defaultProps.trigger}
-        frequency="ONE_TIME"
+        freqType="ONE_TIME"
         watchedStartDate={defaultProps.watchedStartDate}
         watchedMonthDay={defaultProps.watchedMonthDay}
       />,
@@ -578,7 +578,7 @@ describe('ReportsFormFrequency', () => {
         call[0] &&
         typeof call[0] === 'object' &&
         'name' in call[0] &&
-        call[0].name === 'schedule.time',
+        call[0].name === 'frecuency.time',
     );
 
     const timePickerProps = timePickerCall ? timePickerCall[0] : null;
@@ -597,7 +597,7 @@ describe('ReportsFormFrequency', () => {
         control={defaultProps.control}
         getValues={defaultProps.getValues}
         trigger={defaultProps.trigger}
-        frequency="MONTHLY"
+        freqType="MONTHLY"
         watchedStartDate={defaultProps.watchedStartDate}
         watchedMonthDay={defaultProps.watchedMonthDay}
       />,
@@ -608,7 +608,7 @@ describe('ReportsFormFrequency', () => {
         call[0] &&
         typeof call[0] === 'object' &&
         'name' in call[0] &&
-        call[0].name === 'schedule.monthDay',
+        call[0].name === 'frecuency.monthDay',
     );
 
     const textFieldProps = textFieldCall ? textFieldCall[0] : null;
@@ -625,7 +625,7 @@ describe('ReportsFormFrequency', () => {
         control={defaultProps.control}
         getValues={defaultProps.getValues}
         trigger={defaultProps.trigger}
-        frequency="CUSTOM"
+        freqType="CUSTOM"
         watchedStartDate={defaultProps.watchedStartDate}
         watchedMonthDay={defaultProps.watchedMonthDay}
       />,
@@ -637,7 +637,7 @@ describe('ReportsFormFrequency', () => {
         call[0] &&
         typeof call[0] === 'object' &&
         'name' in call[0] &&
-        call[0].name === 'schedule.endDate',
+        call[0].name === 'frecuency.endDate',
     );
 
     const datePickerProps = datePickerCall ? datePickerCall[0] : null;
@@ -656,7 +656,7 @@ describe('ReportsFormFrequency', () => {
         control={defaultProps.control}
         getValues={defaultProps.getValues}
         trigger={defaultProps.trigger}
-        frequency="ONE_TIME"
+        freqType="ONE_TIME"
         watchedStartDate={defaultProps.watchedStartDate}
         watchedMonthDay={defaultProps.watchedMonthDay}
       />,
@@ -680,7 +680,7 @@ describe('ReportsFormFrequency', () => {
         control={defaultProps.control}
         getValues={defaultProps.getValues}
         trigger={defaultProps.trigger}
-        frequency="WEEKLY"
+        freqType="WEEKLY"
         watchedStartDate={defaultProps.watchedStartDate}
         watchedMonthDay={defaultProps.watchedMonthDay}
       />,
@@ -700,7 +700,7 @@ describe('ReportsFormFrequency', () => {
         control={defaultProps.control}
         getValues={defaultProps.getValues}
         trigger={defaultProps.trigger}
-        frequency="ONE_TIME"
+        freqType="ONE_TIME"
         watchedStartDate={defaultProps.watchedStartDate}
         watchedMonthDay={defaultProps.watchedMonthDay}
       />,
@@ -711,7 +711,7 @@ describe('ReportsFormFrequency', () => {
         control={defaultProps.control}
         getValues={defaultProps.getValues}
         trigger={defaultProps.trigger}
-        frequency="WEEKLY"
+        freqType="WEEKLY"
         watchedStartDate={defaultProps.watchedStartDate}
         watchedMonthDay={defaultProps.watchedMonthDay}
       />,
@@ -727,7 +727,7 @@ describe('ReportsFormFrequency', () => {
         control={defaultProps.control}
         getValues={defaultProps.getValues}
         trigger={defaultProps.trigger}
-        frequency="WEEKLY"
+        freqType="WEEKLY"
         watchedStartDate={watchedStartDate}
         watchedMonthDay={defaultProps.watchedMonthDay}
       />,
@@ -739,7 +739,7 @@ describe('ReportsFormFrequency', () => {
         call[0] &&
         typeof call[0] === 'object' &&
         'name' in call[0] &&
-        call[0].name === 'schedule.endDate',
+        call[0].name === 'frecuency.endDate',
     );
 
     const endDateProps = endDateCall ? endDateCall[0] : null;
@@ -752,7 +752,7 @@ describe('ReportsFormFrequency', () => {
         control={defaultProps.control}
         getValues={defaultProps.getValues}
         trigger={defaultProps.trigger}
-        frequency="MONTHLY"
+        freqType="MONTHLY"
         watchedStartDate={defaultProps.watchedStartDate}
         watchedMonthDay={31}
       />,
@@ -767,7 +767,7 @@ describe('ReportsFormFrequency', () => {
         control={defaultProps.control}
         getValues={defaultProps.getValues}
         trigger={defaultProps.trigger}
-        frequency="CUSTOM"
+        freqType="CUSTOM"
         watchedStartDate={defaultProps.watchedStartDate}
         watchedMonthDay={defaultProps.watchedMonthDay}
       />,
@@ -788,7 +788,7 @@ describe('ReportsFormFrequency', () => {
         control={defaultProps.control}
         getValues={defaultProps.getValues}
         trigger={defaultProps.trigger}
-        frequency="ONE_TIME"
+        freqType="ONE_TIME"
         watchedStartDate={defaultProps.watchedStartDate}
         watchedMonthDay={defaultProps.watchedMonthDay}
       />,
@@ -803,7 +803,7 @@ describe('ReportsFormFrequency', () => {
         control={defaultProps.control}
         getValues={defaultProps.getValues}
         trigger={defaultProps.trigger}
-        frequency="WEEKLY"
+        freqType="WEEKLY"
         watchedStartDate={defaultProps.watchedStartDate}
         watchedMonthDay={defaultProps.watchedMonthDay}
       />,
@@ -819,7 +819,7 @@ describe('ReportsFormFrequency', () => {
         control={defaultProps.control}
         getValues={defaultProps.getValues}
         trigger={defaultProps.trigger}
-        frequency="CUSTOM"
+        freqType="CUSTOM"
         watchedStartDate={defaultProps.watchedStartDate}
         watchedMonthDay={defaultProps.watchedMonthDay}
       />,
@@ -831,7 +831,7 @@ describe('ReportsFormFrequency', () => {
         call[0] &&
         typeof call[0] === 'object' &&
         'name' in call[0] &&
-        call[0].name === 'schedule.endDate',
+        call[0].name === 'frecuency.endDate',
     );
 
     const endDateProps = endDateCall ? endDateCall[0] : null;
@@ -849,7 +849,7 @@ describe('ReportsFormFrequency', () => {
         control={defaultProps.control}
         getValues={defaultProps.getValues}
         trigger={defaultProps.trigger}
-        frequency={defaultProps.frequency}
+        freqType={defaultProps.freqType}
         watchedStartDate={defaultProps.watchedStartDate}
         watchedMonthDay={defaultProps.watchedMonthDay}
       />,
@@ -866,7 +866,7 @@ describe('ReportsFormFrequency', () => {
         control={defaultProps.control}
         getValues={defaultProps.getValues}
         trigger={defaultProps.trigger}
-        frequency="MONTHLY"
+        freqType="MONTHLY"
         watchedStartDate={defaultProps.watchedStartDate}
         watchedMonthDay={defaultProps.watchedMonthDay}
       />,
@@ -878,7 +878,7 @@ describe('ReportsFormFrequency', () => {
         call[0] &&
         typeof call[0] === 'object' &&
         'name' in call[0] &&
-        call[0].name === 'schedule.endDate',
+        call[0].name === 'frecuency.endDate',
     );
 
     const endDateProps = endDateCall ? endDateCall[0] : null;
@@ -899,7 +899,7 @@ describe('ReportsFormFrequency', () => {
         control={defaultProps.control}
         getValues={defaultProps.getValues}
         trigger={defaultProps.trigger}
-        frequency="CUSTOM"
+        freqType="CUSTOM"
         watchedStartDate={defaultProps.watchedStartDate}
         watchedMonthDay={defaultProps.watchedMonthDay}
       />,
@@ -911,7 +911,7 @@ describe('ReportsFormFrequency', () => {
         call[0] &&
         typeof call[0] === 'object' &&
         'name' in call[0] &&
-        call[0].name === 'schedule.endDate',
+        call[0].name === 'frecuency.endDate',
     );
 
     const endDateProps = endDateCall ? endDateCall[0] : null;
@@ -936,9 +936,9 @@ describe('ReportsFormFrequency', () => {
     MockController.mockImplementation(({ render: renderFn, name }) => {
       let fieldValue: FieldValue = '';
       if (name === 'frecuency') fieldValue = 'ONE_TIME';
-      if (name === 'schedule.daysOfWeek') fieldValue = [];
-      if (name === 'schedule.monthDay') fieldValue = 1;
-      if (name === 'schedule.monthlyStrategy') fieldValue = 'SKIP';
+      if (name === 'frecuency.daysOfWeek') fieldValue = [];
+      if (name === 'frecuency.monthDay') fieldValue = 1;
+      if (name === 'frecuency.monthlyStrategy') fieldValue = 'SKIP';
 
       return renderFn({
         field: { name, value: fieldValue, onChange: mockOnChange, onBlur: jest.fn() },
@@ -951,7 +951,7 @@ describe('ReportsFormFrequency', () => {
         control={defaultProps.control}
         getValues={defaultProps.getValues}
         trigger={defaultProps.trigger}
-        frequency="ONE_TIME"
+        freqType="ONE_TIME"
         watchedStartDate={defaultProps.watchedStartDate}
         watchedMonthDay={defaultProps.watchedMonthDay}
       />,
@@ -968,7 +968,7 @@ describe('ReportsFormFrequency', () => {
         control={defaultProps.control}
         getValues={defaultProps.getValues}
         trigger={defaultProps.trigger}
-        frequency="ONE_TIME"
+        freqType="ONE_TIME"
         watchedStartDate={defaultProps.watchedStartDate}
         watchedMonthDay={defaultProps.watchedMonthDay}
       />,
@@ -980,7 +980,7 @@ describe('ReportsFormFrequency', () => {
         call[0] &&
         typeof call[0] === 'object' &&
         'name' in call[0] &&
-        call[0].name === 'schedule.time',
+        call[0].name === 'frecuency.time',
     );
 
     const timePickerProps = timePickerCall ? timePickerCall[0] : null;
@@ -1003,9 +1003,9 @@ describe('ReportsFormFrequency', () => {
     MockController.mockImplementation(({ render: renderFn, name }) => {
       let fieldValue: FieldValue = '';
       if (name === 'frecuency') fieldValue = 'WEEKLY';
-      if (name === 'schedule.daysOfWeek') fieldValue = [];
-      if (name === 'schedule.monthDay') fieldValue = 1;
-      if (name === 'schedule.monthlyStrategy') fieldValue = 'SKIP';
+      if (name === 'frecuency.daysOfWeek') fieldValue = [];
+      if (name === 'frecuency.monthDay') fieldValue = 1;
+      if (name === 'frecuency.monthlyStrategy') fieldValue = 'SKIP';
 
       return renderFn({
         field: { name, value: fieldValue, onChange: mockOnChange, onBlur: jest.fn() },
@@ -1018,7 +1018,7 @@ describe('ReportsFormFrequency', () => {
         control={defaultProps.control}
         getValues={defaultProps.getValues}
         trigger={mockTriggerLocal}
-        frequency="WEEKLY"
+        freqType="WEEKLY"
         watchedStartDate={defaultProps.watchedStartDate}
         watchedMonthDay={defaultProps.watchedMonthDay}
       />,
@@ -1034,9 +1034,9 @@ describe('ReportsFormFrequency', () => {
     MockController.mockImplementation(({ render: renderFn, name }) => {
       let fieldValue: FieldValue = '';
       if (name === 'frecuency') fieldValue = 'MONTHLY';
-      if (name === 'schedule.daysOfWeek') fieldValue = [];
-      if (name === 'schedule.monthDay') fieldValue = 1;
-      if (name === 'schedule.monthlyStrategy') fieldValue = 'SKIP';
+      if (name === 'frecuency.daysOfWeek') fieldValue = [];
+      if (name === 'frecuency.monthDay') fieldValue = 1;
+      if (name === 'frecuency.monthlyStrategy') fieldValue = 'SKIP';
 
       return renderFn({
         field: { name, value: fieldValue, onChange: mockOnChange, onBlur: jest.fn() },
@@ -1049,7 +1049,7 @@ describe('ReportsFormFrequency', () => {
         control={defaultProps.control}
         getValues={defaultProps.getValues}
         trigger={defaultProps.trigger}
-        frequency="MONTHLY"
+        freqType="MONTHLY"
         watchedStartDate={defaultProps.watchedStartDate}
         watchedMonthDay={31}
       />,
@@ -1066,9 +1066,9 @@ describe('ReportsFormFrequency', () => {
     MockController.mockImplementation(({ render: renderFn, name }) => {
       let fieldValue: FieldValue = '';
       if (name === 'frecuency') fieldValue = 'CUSTOM';
-      if (name === 'schedule.daysOfWeek') fieldValue = ['MO', 'FR'];
-      if (name === 'schedule.monthDay') fieldValue = 1;
-      if (name === 'schedule.monthlyStrategy') fieldValue = 'SKIP';
+      if (name === 'frecuency.daysOfWeek') fieldValue = ['MO', 'FR'];
+      if (name === 'frecuency.monthDay') fieldValue = 1;
+      if (name === 'frecuency.monthlyStrategy') fieldValue = 'SKIP';
 
       return renderFn({
         field: { name, value: fieldValue, onChange: mockOnChange, onBlur: jest.fn() },
@@ -1081,7 +1081,7 @@ describe('ReportsFormFrequency', () => {
         control={defaultProps.control}
         getValues={defaultProps.getValues}
         trigger={mockTriggerLocal}
-        frequency="CUSTOM"
+        freqType="CUSTOM"
         watchedStartDate={defaultProps.watchedStartDate}
         watchedMonthDay={defaultProps.watchedMonthDay}
       />,
@@ -1096,9 +1096,9 @@ describe('ReportsFormFrequency', () => {
     MockController.mockImplementation(({ render: renderFn, name }) => {
       let fieldValue: FieldValue = '';
       if (name === 'frecuency') fieldValue = 'CUSTOM';
-      if (name === 'schedule.daysOfWeek') fieldValue = ['MO', 'WE', 'FR'];
-      if (name === 'schedule.monthDay') fieldValue = 1;
-      if (name === 'schedule.monthlyStrategy') fieldValue = 'SKIP';
+      if (name === 'frecuency.daysOfWeek') fieldValue = ['MO', 'WE', 'FR'];
+      if (name === 'frecuency.monthDay') fieldValue = 1;
+      if (name === 'frecuency.monthlyStrategy') fieldValue = 'SKIP';
 
       return renderFn({
         field: { name, value: fieldValue, onChange: jest.fn(), onBlur: jest.fn() },
@@ -1111,7 +1111,7 @@ describe('ReportsFormFrequency', () => {
         control={defaultProps.control}
         getValues={defaultProps.getValues}
         trigger={defaultProps.trigger}
-        frequency="CUSTOM"
+        freqType="CUSTOM"
         watchedStartDate={defaultProps.watchedStartDate}
         watchedMonthDay={defaultProps.watchedMonthDay}
       />,
@@ -1126,7 +1126,7 @@ describe('ReportsFormFrequency', () => {
         control={defaultProps.control}
         getValues={defaultProps.getValues}
         trigger={defaultProps.trigger}
-        frequency="MONTHLY"
+        freqType="MONTHLY"
         watchedStartDate={defaultProps.watchedStartDate}
         watchedMonthDay={defaultProps.watchedMonthDay}
       />,
@@ -1138,7 +1138,7 @@ describe('ReportsFormFrequency', () => {
         call[0] &&
         typeof call[0] === 'object' &&
         'name' in call[0] &&
-        call[0].name === 'schedule.endDate',
+        call[0].name === 'frecuency.endDate',
     );
 
     const endDateProps = endDateCall ? endDateCall[0] : null;
@@ -1159,7 +1159,7 @@ describe('ReportsFormFrequency', () => {
         control={defaultProps.control}
         getValues={defaultProps.getValues}
         trigger={defaultProps.trigger}
-        frequency="CUSTOM"
+        freqType="CUSTOM"
         watchedStartDate={defaultProps.watchedStartDate}
         watchedMonthDay={defaultProps.watchedMonthDay}
       />,
@@ -1171,7 +1171,7 @@ describe('ReportsFormFrequency', () => {
         call[0] &&
         typeof call[0] === 'object' &&
         'name' in call[0] &&
-        call[0].name === 'schedule.endDate',
+        call[0].name === 'frecuency.endDate',
     );
 
     const endDateProps = endDateCall ? endDateCall[0] : null;
@@ -1194,7 +1194,7 @@ describe('ReportsFormFrequency', () => {
         control={defaultProps.control}
         getValues={defaultProps.getValues}
         trigger={defaultProps.trigger}
-        frequency="ONE_TIME"
+        freqType="ONE_TIME"
         watchedStartDate={null}
         watchedMonthDay={1}
       />,
@@ -1206,7 +1206,7 @@ describe('ReportsFormFrequency', () => {
         call[0] &&
         typeof call[0] === 'object' &&
         'name' in call[0] &&
-        call[0].name === 'schedule.time',
+        call[0].name === 'frecuency.time',
     );
 
     const timeProps = timeCall ? timeCall[0] : null;
@@ -1225,7 +1225,7 @@ describe('ReportsFormFrequency', () => {
         control={defaultProps.control}
         getValues={mockGetValuesFunc}
         trigger={defaultProps.trigger}
-        frequency="ONE_TIME"
+        freqType="ONE_TIME"
         watchedStartDate={today}
         watchedMonthDay={1}
       />,
@@ -1237,7 +1237,7 @@ describe('ReportsFormFrequency', () => {
         call[0] &&
         typeof call[0] === 'object' &&
         'name' in call[0] &&
-        call[0].name === 'schedule.time',
+        call[0].name === 'frecuency.time',
     );
 
     const timeProps = timeCall ? timeCall[0] : null;
@@ -1257,7 +1257,7 @@ describe('ReportsFormFrequency', () => {
         control={defaultProps.control}
         getValues={defaultProps.getValues}
         trigger={defaultProps.trigger}
-        frequency="ONE_TIME"
+        freqType="ONE_TIME"
         watchedStartDate={today}
         watchedMonthDay={1}
       />,
@@ -1269,7 +1269,7 @@ describe('ReportsFormFrequency', () => {
         call[0] &&
         typeof call[0] === 'object' &&
         'name' in call[0] &&
-        call[0].name === 'schedule.time',
+        call[0].name === 'frecuency.time',
     );
 
     const timeProps = timeCall ? timeCall[0] : null;
@@ -1286,7 +1286,7 @@ describe('ReportsFormFrequency', () => {
         control={defaultProps.control}
         getValues={defaultProps.getValues}
         trigger={defaultProps.trigger}
-        frequency="ONE_TIME"
+        freqType="ONE_TIME"
         watchedStartDate={null}
         watchedMonthDay={1}
       />,
@@ -1298,7 +1298,7 @@ describe('ReportsFormFrequency', () => {
         call[0] &&
         typeof call[0] === 'object' &&
         'name' in call[0] &&
-        call[0].name === 'schedule.time',
+        call[0].name === 'frecuency.time',
     );
 
     const timeProps = timeCall ? timeCall[0] : null;
@@ -1316,7 +1316,7 @@ describe('ReportsFormFrequency', () => {
         control={defaultProps.control}
         getValues={mockGetValuesFunc}
         trigger={defaultProps.trigger}
-        frequency="WEEKLY"
+        freqType="WEEKLY"
         watchedStartDate={null}
         watchedMonthDay={1}
       />,
@@ -1328,7 +1328,7 @@ describe('ReportsFormFrequency', () => {
         call[0] &&
         typeof call[0] === 'object' &&
         'name' in call[0] &&
-        call[0].name === 'schedule.endDate',
+        call[0].name === 'frecuency.endDate',
     );
 
     const endDateProps = endDateCall ? endDateCall[0] : null;
@@ -1346,7 +1346,7 @@ describe('ReportsFormFrequency', () => {
         control={defaultProps.control}
         getValues={defaultProps.getValues}
         trigger={defaultProps.trigger}
-        frequency="ONE_TIME"
+        freqType="ONE_TIME"
         watchedStartDate={null}
         watchedMonthDay={1}
       />,
@@ -1364,7 +1364,7 @@ describe('ReportsFormFrequency', () => {
         control={defaultProps.control}
         getValues={defaultProps.getValues}
         trigger={defaultProps.trigger}
-        frequency="MONTHLY"
+        freqType="MONTHLY"
         watchedStartDate={null}
         watchedMonthDay={30}
       />,
@@ -1381,7 +1381,7 @@ describe('ReportsFormFrequency', () => {
         control={defaultProps.control}
         getValues={defaultProps.getValues}
         trigger={defaultProps.trigger}
-        frequency="WEEKLY"
+        freqType="WEEKLY"
         watchedStartDate={defaultProps.watchedStartDate}
         watchedMonthDay={defaultProps.watchedMonthDay}
       />,
@@ -1397,7 +1397,7 @@ describe('ReportsFormFrequency', () => {
         control={defaultProps.control}
         getValues={defaultProps.getValues}
         trigger={defaultProps.trigger}
-        frequency="CUSTOM"
+        freqType="CUSTOM"
         watchedStartDate={defaultProps.watchedStartDate}
         watchedMonthDay={defaultProps.watchedMonthDay}
       />,
@@ -1422,13 +1422,13 @@ describe('ReportsFormFrequency', () => {
         control={defaultProps.control}
         getValues={defaultProps.getValues}
         trigger={defaultProps.trigger}
-        frequency="WEEKLY"
+        freqType="WEEKLY"
         watchedStartDate={defaultProps.watchedStartDate}
         watchedMonthDay={defaultProps.watchedMonthDay}
       />,
     );
 
-    expect(screen.getByText('domains.reports.helpers.selectDays')).toBeInTheDocument();
+    expect(screen.getByText('domains.reports.helpers.selectDay')).toBeInTheDocument();
   });
 
   it('should render helper text without error when field has no error', () => {
@@ -1442,7 +1442,7 @@ describe('ReportsFormFrequency', () => {
         control={defaultProps.control}
         getValues={defaultProps.getValues}
         trigger={defaultProps.trigger}
-        frequency="CUSTOM"
+        freqType="CUSTOM"
         watchedStartDate={defaultProps.watchedStartDate}
         watchedMonthDay={defaultProps.watchedMonthDay}
       />,
@@ -1457,13 +1457,13 @@ describe('ReportsFormFrequency', () => {
         control={defaultProps.control}
         getValues={defaultProps.getValues}
         trigger={defaultProps.trigger}
-        frequency="ONE_TIME"
+        freqType="ONE_TIME"
         watchedStartDate={defaultProps.watchedStartDate}
         watchedMonthDay={defaultProps.watchedMonthDay}
       />,
     );
 
-    expect(screen.getByTestId('mock-timepicker-schedule.time')).toBeInTheDocument();
+    expect(screen.getByTestId('mock-timepicker-frecuency.time')).toBeInTheDocument();
   });
 
   it('should render time picker for WEEKLY frequency', () => {
@@ -1472,13 +1472,13 @@ describe('ReportsFormFrequency', () => {
         control={defaultProps.control}
         getValues={defaultProps.getValues}
         trigger={defaultProps.trigger}
-        frequency="WEEKLY"
+        freqType="WEEKLY"
         watchedStartDate={defaultProps.watchedStartDate}
         watchedMonthDay={defaultProps.watchedMonthDay}
       />,
     );
 
-    expect(screen.getByTestId('mock-timepicker-schedule.time')).toBeInTheDocument();
+    expect(screen.getByTestId('mock-timepicker-frecuency.time')).toBeInTheDocument();
   });
 
   it('should render time picker for MONTHLY frequency', () => {
@@ -1487,13 +1487,13 @@ describe('ReportsFormFrequency', () => {
         control={defaultProps.control}
         getValues={defaultProps.getValues}
         trigger={defaultProps.trigger}
-        frequency="MONTHLY"
+        freqType="MONTHLY"
         watchedStartDate={defaultProps.watchedStartDate}
         watchedMonthDay={defaultProps.watchedMonthDay}
       />,
     );
 
-    expect(screen.getByTestId('mock-timepicker-schedule.time')).toBeInTheDocument();
+    expect(screen.getByTestId('mock-timepicker-frecuency.time')).toBeInTheDocument();
   });
 
   it('should render time picker for CUSTOM frequency', () => {
@@ -1502,13 +1502,13 @@ describe('ReportsFormFrequency', () => {
         control={defaultProps.control}
         getValues={defaultProps.getValues}
         trigger={defaultProps.trigger}
-        frequency="CUSTOM"
+        freqType="CUSTOM"
         watchedStartDate={defaultProps.watchedStartDate}
         watchedMonthDay={defaultProps.watchedMonthDay}
       />,
     );
 
-    expect(screen.getByTestId('mock-timepicker-schedule.time')).toBeInTheDocument();
+    expect(screen.getByTestId('mock-timepicker-frecuency.time')).toBeInTheDocument();
   });
 
   it('should render date pickers with endDateRequired true for WEEKLY', () => {
@@ -1517,7 +1517,7 @@ describe('ReportsFormFrequency', () => {
         control={defaultProps.control}
         getValues={defaultProps.getValues}
         trigger={defaultProps.trigger}
-        frequency="WEEKLY"
+        freqType="WEEKLY"
         watchedStartDate={defaultProps.watchedStartDate}
         watchedMonthDay={defaultProps.watchedMonthDay}
       />,
@@ -1529,7 +1529,7 @@ describe('ReportsFormFrequency', () => {
         call[0] &&
         typeof call[0] === 'object' &&
         'name' in call[0] &&
-        call[0].name === 'schedule.endDate',
+        call[0].name === 'frecuency.endDate',
     );
 
     const endDateProps = endDateCall ? endDateCall[0] : null;
@@ -1542,7 +1542,7 @@ describe('ReportsFormFrequency', () => {
         control={defaultProps.control}
         getValues={defaultProps.getValues}
         trigger={defaultProps.trigger}
-        frequency="MONTHLY"
+        freqType="MONTHLY"
         watchedStartDate={defaultProps.watchedStartDate}
         watchedMonthDay={defaultProps.watchedMonthDay}
       />,
@@ -1554,7 +1554,7 @@ describe('ReportsFormFrequency', () => {
         call[0] &&
         typeof call[0] === 'object' &&
         'name' in call[0] &&
-        call[0].name === 'schedule.endDate',
+        call[0].name === 'frecuency.endDate',
     );
 
     const endDateProps = endDateCall ? endDateCall[0] : null;
@@ -1567,7 +1567,7 @@ describe('ReportsFormFrequency', () => {
         control={defaultProps.control}
         getValues={defaultProps.getValues}
         trigger={defaultProps.trigger}
-        frequency="CUSTOM"
+        freqType="CUSTOM"
         watchedStartDate={defaultProps.watchedStartDate}
         watchedMonthDay={defaultProps.watchedMonthDay}
       />,
@@ -1579,10 +1579,40 @@ describe('ReportsFormFrequency', () => {
         call[0] &&
         typeof call[0] === 'object' &&
         'name' in call[0] &&
-        call[0].name === 'schedule.endDate',
+        call[0].name === 'frecuency.endDate',
     );
 
     const endDateProps = endDateCall ? endDateCall[0] : null;
     expect(endDateProps?.rules?.required).toBeUndefined();
+  });
+
+  it('should show singular helper text (selectDay) for WEEKLY frequency', () => {
+    render(
+      <ReportsFormFrequency
+        control={defaultProps.control}
+        getValues={defaultProps.getValues}
+        trigger={defaultProps.trigger}
+        freqType="WEEKLY"
+        watchedStartDate={defaultProps.watchedStartDate}
+        watchedMonthDay={defaultProps.watchedMonthDay}
+      />,
+    );
+
+    expect(screen.getByText('domains.reports.helpers.selectDay')).toBeInTheDocument();
+  });
+
+  it('should show plural helper text (selectDays) for CUSTOM frequency', () => {
+    render(
+      <ReportsFormFrequency
+        control={defaultProps.control}
+        getValues={defaultProps.getValues}
+        trigger={defaultProps.trigger}
+        freqType="CUSTOM"
+        watchedStartDate={defaultProps.watchedStartDate}
+        watchedMonthDay={defaultProps.watchedMonthDay}
+      />,
+    );
+
+    expect(screen.getByText('domains.reports.helpers.selectDays')).toBeInTheDocument();
   });
 });

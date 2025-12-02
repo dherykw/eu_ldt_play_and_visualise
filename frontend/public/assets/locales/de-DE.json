@@ -380,6 +380,7 @@
         "plots": "Grundstücke auswählen"
       },
       "helpers": {
+        "selectDay": "Wählen Sie den Tag für die Wiederholung aus",
         "selectDays": "Wählen Sie die Tage für die Wiederholung aus"
       },
       "messages": {

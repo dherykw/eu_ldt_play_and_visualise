@@ -510,8 +510,8 @@ describe('useReportsCrud', () => {
       scope: 'PRIVATE',
       layers: [],
       plots: [],
-      frecuency: 'ONE_TIME',
-      schedule: {
+      frecuency: {
+        freqType: 'ONE_TIME' as const,
         startDate: null,
         endDate: null,
         time: null,
@@ -530,7 +530,14 @@ describe('useReportsCrud', () => {
     });
 
     await waitFor(() => {
-      expect(mockCreate).toHaveBeenCalledWith(formData);
+      expect(mockCreate).toHaveBeenCalledWith({
+        name: 'New Report',
+        description: 'Description',
+        scope: 'PRIVATE',
+        layers: [],
+        plots: [],
+        frecuency: '',
+      });
     });
   });
 
@@ -593,8 +600,8 @@ describe('useReportsCrud', () => {
       scope: 'PRIVATE',
       layers: [],
       plots: [],
-      frecuency: 'ONE_TIME',
-      schedule: {
+      frecuency: {
+        freqType: 'ONE_TIME' as const,
         startDate: null,
         endDate: null,
         time: null,
@@ -613,7 +620,14 @@ describe('useReportsCrud', () => {
     });
 
     await waitFor(() => {
-      expect(mockUpdate).toHaveBeenCalledWith('1', formData);
+      expect(mockUpdate).toHaveBeenCalledWith('1', {
+        name: 'Updated Report',
+        description: 'Updated Description',
+        scope: 'PRIVATE',
+        layers: [],
+        plots: [],
+        frecuency: '',
+      });
     });
   });
 
@@ -722,8 +736,8 @@ describe('useReportsCrud', () => {
       scope: 'PRIVATE',
       layers: [],
       plots: [],
-      frecuency: 'ONE_TIME',
-      schedule: {
+      frecuency: {
+        freqType: 'ONE_TIME' as const,
         startDate: null,
         endDate: null,
         time: null,
@@ -745,7 +759,14 @@ describe('useReportsCrud', () => {
     });
 
     await waitFor(() => {
-      expect(mockCreate).toHaveBeenCalledWith(formData);
+      expect(mockCreate).toHaveBeenCalledWith({
+        name: 'New Report',
+        description: 'Description',
+        scope: 'PRIVATE',
+        layers: [],
+        plots: [],
+        frecuency: '',
+      });
     });
 
     loadingState = false;

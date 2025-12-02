@@ -27,14 +27,14 @@ import ReportsFormPlots from './plots/ReportsFormPlots';
 import ReportsFormFrequency from './ReportsFormFrequency';
 import useAvailableMapItems from '../../../hooks/useAvailableMapItems';
 import useSelectedMapItems from '../../../hooks/useSelectedMapItems';
-import { parseRRULE, generateRRULE, transformDataSources } from '../../../utils/reportsUtils';
+import { transformDataSources, parseRRULE } from '../../../utils/reportsUtils';
 
 dayjs.extend(utc);
 dayjs.extend(customParseFormat);
 
 interface ReportsFormProps {
   readonly initialData?: Partial<ReportsFormData>;
-  readonly onSubmit: SubmitHandler<ReportsFormData>;
+  readonly onSubmit: (data: ReportsFormData) => void;
   readonly onCancel: () => void;
   readonly isLoading: boolean;
   readonly onChange?: (formData: ReportsFormData) => void;
@@ -84,8 +84,8 @@ function ReportsForm({
       scope: initialData?.scope ?? 'PRIVATE',
       layers: transformDataSources(initialData?.layers),
       plots: transformDataSources(initialData?.plots),
-      frecuency: initialData?.frecuency ?? 'ONE_TIME',
-      schedule: {
+      frecuency: {
+        freqType: 'ONE_TIME',
         startDate: null,
         endDate: null,
         time: null,
@@ -96,11 +96,11 @@ function ReportsForm({
     },
   });
 
-  const frequency = watch('frecuency');
+  const freqType = watch('frecuency.freqType');
   const watchedLayers = watch('layers');
   const watchedPlots = watch('plots');
-  const watchedStartDate = watch('schedule.startDate');
-  const watchedMonthDay = watch('schedule.monthDay');
+  const watchedStartDate = watch('frecuency.startDate');
+  const watchedMonthDay = watch('frecuency.monthDay');
 
   const selectedLayerItems = useSelectedMapItems(watchedLayers, availableLayers);
   const selectedPlotItems = useSelectedMapItems(watchedPlots, availablePlots);
@@ -116,16 +116,13 @@ function ReportsForm({
 
   useEffect(() => {
     if (initialData && availableLayers.length > 0 && availablePlots.length > 0) {
-      const parsedData = parseRRULE(initialData.frecuency);
-
       reset({
         name: initialData.name ?? '',
         description: initialData.description ?? '',
         scope: initialData.scope ?? 'PRIVATE',
         layers: transformDataSources(initialData.layers),
         plots: transformDataSources(initialData.plots),
-        frecuency: parsedData.freq,
-        schedule: parsedData.schedule,
+        frecuency: initialData.frecuency,
       });
     }
   }, [initialData, reset, availableLayers, availablePlots]);
@@ -173,8 +170,6 @@ function ReportsForm({
   };
 
   const handleFormSubmit: SubmitHandler<ReportsFormData> = (data) => {
-    const rruleString = generateRRULE(data);
-
     const transformedLayers = transformDataSources(data.layers);
     const transformedPlots = transformDataSources(data.plots);
 
@@ -182,7 +177,6 @@ function ReportsForm({
       ...data,
       layers: transformedLayers,
       plots: transformedPlots,
-      frecuency: rruleString,
     };
 
     onSubmit(transformedData);
@@ -246,7 +240,7 @@ function ReportsForm({
         control={control}
         getValues={getValues}
         trigger={trigger}
-        frequency={frequency}
+        freqType={freqType}
         watchedStartDate={watchedStartDate}
         watchedMonthDay={watchedMonthDay}
       />
@@ -268,15 +262,24 @@ ReportsForm.defaultProps = {
 };
 
 export function ReportsFormAdapter(props: Readonly<FormComponentRenderProps<ReportsFormData>>) {
-  const { initialData, onSubmit, onCancel, isLoading, onChange } = props;
+  const { initialData, onSubmit, onCancel, isLoading } = props;
+
+  const convertedInitialData: Partial<ReportsFormData> | undefined = initialData
+    ? {
+        ...initialData,
+        frecuency:
+          typeof initialData.frecuency === 'string'
+            ? parseRRULE(initialData.frecuency)
+            : initialData.frecuency,
+      }
+    : undefined;
 
   return (
     <ReportsForm
-      initialData={initialData}
+      initialData={convertedInitialData}
       onSubmit={onSubmit}
       onCancel={onCancel}
       isLoading={isLoading}
-      onChange={onChange}
     />
   );
 }

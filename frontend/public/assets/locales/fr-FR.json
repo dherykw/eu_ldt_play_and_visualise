@@ -380,6 +380,7 @@
         "plots": "Sélectionner les parcelles"
       },
       "helpers": {
+        "selectDay": "Sélectionnez le jour pour la répétition",
         "selectDays": "Sélectionnez les jours pour la répétition"
       },
       "messages": {

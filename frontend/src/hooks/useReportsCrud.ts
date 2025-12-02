@@ -28,6 +28,7 @@ import useList from './useList';
 import useMutate from './useMutate';
 import { ReportsModel, ReportsFormData } from '../models/reports.model';
 import { useCrudState } from './useCrudState';
+import { generateRRULE } from '../utils/reportsUtils';
 
 type DSModel = ReportsModel;
 type DSFormData = ReportsFormData;
@@ -80,13 +81,18 @@ const useReportsCrud = ({ mapId, domainKey }: UseReportsCrudProps) => {
     ],
   });
 
+  type ModelPayload = Omit<
+    DSModel,
+    'id' | 'map_id' | 'owner_id' | 'createdAt' | 'updatedAt' | 'owner' | 'instances'
+  >;
+
   const {
     create,
     update,
     remove,
     loading: mutateHookLoading,
     error: mutateHookError,
-  } = useMutate<DSFormData, DSModel>(apiService, `maps/${mapId}/reports`);
+  } = useMutate<ModelPayload, DSModel>(apiService, `maps/${mapId}/reports`);
 
   useEffect(() => {
     if (state.status === CS.LOADING && state.isLoadingList) {
@@ -121,9 +127,14 @@ const useReportsCrud = ({ mapId, domainKey }: UseReportsCrudProps) => {
 
       mutationTriggeredRef.current = true;
 
+      const convertToModel = (formData: DSFormData): ModelPayload => ({
+        ...formData,
+        frecuency: generateRRULE(formData.frecuency),
+      });
+
       const mutationMap = {
-        create: () => create(cmd.args[0] as DSFormData),
-        edit: () => update(cmd.args[0] as string, cmd.args[1] as DSFormData),
+        create: () => create(convertToModel(cmd.args[0] as DSFormData)),
+        edit: () => update(cmd.args[0] as string, convertToModel(cmd.args[1] as DSFormData)),
         delete: () => remove(cmd.args[0] as string),
       };
 

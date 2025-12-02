@@ -83,7 +83,7 @@ jest.mock('../../../../../src/hooks/useSelectedMapItems', () => ({
 
 jest.mock('../../../../../src/utils/reportsUtils', () => ({
   parseRRULE: jest.fn(),
-  generateRRULE: jest.fn((data: ReportsFormData) => `RRULE:${data.frecuency}`),
+  generateRRULE: jest.fn(() => `RRULE:FREQ=WEEKLY`),
   transformDataSources: jest.fn((sources) => sources as string[]),
 }));
 
@@ -158,11 +158,11 @@ describe('ReportsForm', () => {
       if (typeof fieldNameOrCallback === 'function') {
         return { unsubscribe: jest.fn() };
       }
-      if (fieldNameOrCallback === 'frecuency') return 'ONE_TIME';
+      if (fieldNameOrCallback === 'frecuency.freqType') return 'ONE_TIME';
       if (fieldNameOrCallback === 'layers') return [];
       if (fieldNameOrCallback === 'plots') return [];
-      if (fieldNameOrCallback === 'schedule.startDate') return null;
-      if (fieldNameOrCallback === 'schedule.monthDay') return '';
+      if (fieldNameOrCallback === 'frecuency.startDate') return null;
+      if (fieldNameOrCallback === 'frecuency.monthDay') return '';
       return undefined;
     });
 
@@ -176,40 +176,34 @@ describe('ReportsForm', () => {
     (ReportsUtils.parseRRULE as jest.Mock).mockImplementation((rrule: string) => {
       if (rrule && rrule.includes('WEEKLY')) {
         return {
-          freq: 'WEEKLY',
-          schedule: {
-            startDate: '20250101T100000Z',
-            endDate: null,
-            time: '20250101T100000Z',
-            daysOfWeek: ['MO', 'FR'],
-            monthDay: '',
-            monthlyStrategy: 'SKIP',
-          },
+          freqType: 'WEEKLY',
+          startDate: '20250101T100000Z',
+          endDate: null,
+          time: '20250101T100000Z',
+          daysOfWeek: ['MO', 'FR'],
+          monthDay: '',
+          monthlyStrategy: 'SKIP',
         };
       }
       if (rrule && rrule.includes('DTSTART') && !rrule.includes('RRULE')) {
         return {
-          freq: 'ONE_TIME',
-          schedule: {
-            startDate: '20250101T100000Z',
-            endDate: null,
-            time: '20250101T100000Z',
-            daysOfWeek: [],
-            monthDay: '',
-            monthlyStrategy: 'SKIP',
-          },
-        };
-      }
-      return {
-        freq: 'ONE_TIME',
-        schedule: {
-          startDate: null,
+          freqType: 'ONE_TIME',
+          startDate: '20250101T100000Z',
           endDate: null,
-          time: null,
+          time: '20250101T100000Z',
           daysOfWeek: [],
           monthDay: '',
           monthlyStrategy: 'SKIP',
-        },
+        };
+      }
+      return {
+        freqType: 'ONE_TIME',
+        startDate: null,
+        endDate: null,
+        time: null,
+        daysOfWeek: [],
+        monthDay: '',
+        monthlyStrategy: 'SKIP',
       };
     });
   });
@@ -240,20 +234,30 @@ describe('ReportsForm', () => {
         defaultValues: expect.objectContaining({
           name: '',
           scope: 'PRIVATE',
-          frecuency: 'ONE_TIME',
+          frecuency: expect.objectContaining({
+            freqType: 'ONE_TIME',
+          }),
         }),
       }),
     );
   });
 
   it('populates form with initialData and calls parseRRULE', () => {
-    const initialData: Partial<ReportsFormData> = {
+    const initialData = {
       name: 'Existing Report',
       description: 'Desc',
-      scope: 'PUBLIC',
+      scope: 'PUBLIC' as const,
       layers: ['layer-1'],
       plots: ['plot-1'],
-      frecuency: 'RRULE:FREQ=WEEKLY;DTSTART=20250101T100000Z;BYDAY=MO,FR',
+      frecuency: {
+        freqType: 'WEEKLY' as const,
+        startDate: '20250101T100000Z',
+        endDate: null,
+        time: '10:00',
+        daysOfWeek: ['MO', 'FR'],
+        monthDay: '',
+        monthlyStrategy: 'SKIP' as const,
+      },
     };
 
     render(
@@ -267,13 +271,11 @@ describe('ReportsForm', () => {
       </ApiServiceContext.Provider>,
     );
 
-    expect(ReportsUtils.parseRRULE).toHaveBeenCalledWith(initialData.frecuency);
-
     expect(mockFormMethods.reset).toHaveBeenCalledWith(
       expect.objectContaining({
         name: 'Existing Report',
-        frecuency: 'WEEKLY',
-        schedule: expect.objectContaining({
+        frecuency: expect.objectContaining({
+          freqType: 'WEEKLY',
           startDate: '20250101T100000Z',
           daysOfWeek: ['MO', 'FR'],
         }),
@@ -282,9 +284,17 @@ describe('ReportsForm', () => {
   });
 
   it('parses simple DTSTART RRULE correctly', () => {
-    const initialData: Partial<ReportsFormData> = {
+    const initialData = {
       name: 'One Time Report',
-      frecuency: 'DTSTART=20250101T100000Z',
+      frecuency: {
+        freqType: 'ONE_TIME' as const,
+        startDate: '20250101T100000Z',
+        endDate: null,
+        time: '10:00',
+        daysOfWeek: [],
+        monthDay: '',
+        monthlyStrategy: 'SKIP' as const,
+      },
     };
 
     render(
@@ -300,10 +310,10 @@ describe('ReportsForm', () => {
 
     expect(mockFormMethods.reset).toHaveBeenCalledWith(
       expect.objectContaining({
-        frecuency: 'ONE_TIME',
-        schedule: expect.objectContaining({
+        frecuency: expect.objectContaining({
+          freqType: 'ONE_TIME',
           startDate: '20250101T100000Z',
-          time: '20250101T100000Z',
+          time: '10:00',
         }),
       }),
     );
@@ -507,14 +517,14 @@ describe('ReportsForm', () => {
 
   it('triggers validation and submits valid data, calling generateRRULE', async () => {
     mockFormMethods.trigger.mockResolvedValue(true);
-    const formData = {
+    const formData: ReportsFormData = {
       name: 'Test Report',
       description: 'Test Desc',
       scope: 'PRIVATE' as const,
-      frecuency: 'ONE_TIME',
       layers: ['layer-1'],
       plots: [],
-      schedule: {
+      frecuency: {
+        freqType: 'ONE_TIME' as const,
         startDate: '2025-01-01',
         endDate: null,
         time: '2025-01-01T10:00:00',
@@ -542,12 +552,17 @@ describe('ReportsForm', () => {
       onSubmitCallback();
     });
 
-    expect(ReportsUtils.generateRRULE).toHaveBeenCalledWith(formData);
-
     expect(mockOnSubmit).toHaveBeenCalledWith(
       expect.objectContaining({
-        ...formData,
-        frecuency: `RRULE:${formData.frecuency}`,
+        name: 'Test Report',
+        description: 'Test Desc',
+        scope: 'PRIVATE',
+        layers: ['layer-1'],
+        plots: [],
+        frecuency: expect.objectContaining({
+          freqType: 'ONE_TIME',
+          startDate: '2025-01-01',
+        }),
       }),
     );
   });
@@ -716,7 +731,7 @@ describe('ReportsForm', () => {
   });
 
   it('handles convertUuidsToIds with empty available items', () => {
-    const initialData: Partial<ReportsFormData> = {
+    const initialData = {
       name: 'Test Report',
       layers: ['layer-1'],
       plots: ['plot-1'],

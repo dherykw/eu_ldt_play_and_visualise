@@ -6,6 +6,7 @@
  */
 
 export interface ReportSchedule {
+  freqType: 'ONE_TIME' | 'WEEKLY' | 'MONTHLY' | 'CUSTOM';
   startDate: string | null;
   endDate: string | null;
   time: string | null;
@@ -41,6 +42,5 @@ export interface ReportsFormData {
   scope: 'PRIVATE' | 'RESTRICTED' | 'PUBLIC';
   layers: string[];
   plots: string[];
-  frecuency: string;
-  schedule: ReportSchedule;
+  frecuency: ReportSchedule;
 }

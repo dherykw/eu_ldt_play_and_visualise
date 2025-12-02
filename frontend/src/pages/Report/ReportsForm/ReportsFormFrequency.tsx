@@ -41,7 +41,7 @@ interface ReportsFormFrequencyProps {
   readonly control: Control<ReportsFormData>;
   readonly getValues: UseFormGetValues<ReportsFormData>;
   readonly trigger: UseFormTrigger<ReportsFormData>;
-  readonly frequency: string;
+  readonly freqType: string;
   readonly watchedStartDate: string | null;
   readonly watchedMonthDay: number | string;
 }
@@ -50,7 +50,7 @@ function ReportsFormFrequency({
   control,
   getValues,
   trigger,
-  frequency,
+  freqType,
   watchedStartDate,
   watchedMonthDay,
 }: ReportsFormFrequencyProps): React.ReactElement {
@@ -68,7 +68,7 @@ function ReportsFormFrequency({
     if (!val) return t('common.required_field');
 
     const timeVal = val as string;
-    const startDate = getValues('schedule.startDate');
+    const startDate = getValues('frecuency.startDate');
 
     if (!startDate) return true;
 
@@ -100,7 +100,7 @@ function ReportsFormFrequency({
   const getEndDateRules = (isRequired = true) => ({
     ...(isRequired && { required: t('common.required_field') }),
     validate: (val: unknown) => {
-      const start = getValues('schedule.startDate');
+      const start = getValues('frecuency.startDate');
       if (val && typeof val === 'string' && start && dayjs(val).isBefore(dayjs(start))) {
         return t(`${TRANSLATION_PREFIX}.errors.endDateBeforeStart`);
       }
@@ -116,12 +116,16 @@ function ReportsFormFrequency({
     ));
   }
 
-  function renderFormHelperText(fieldState: { error?: { message?: string } }) {
+  function renderFormHelperText(
+    fieldState: { error?: { message?: string } },
+    isMultiple: boolean = true,
+  ) {
+    const helperKey = isMultiple ? 'selectDays' : 'selectDay';
     return (
       <FormHelperText error={!!fieldState.error}>
         {fieldState.error
           ? fieldState.error.message
-          : t(`${TRANSLATION_PREFIX}.helpers.selectDays`)}
+          : t(`${TRANSLATION_PREFIX}.helpers.${helperKey}`)}
       </FormHelperText>
     );
   }
@@ -130,7 +134,7 @@ function ReportsFormFrequency({
     return (
       <Box sx={{ minWidth: 200 }}>
         <PVTimePicker
-          name="schedule.time"
+          name="frecuency.time"
           control={control}
           label={t(`${TRANSLATION_PREFIX}.fields.time`)}
           rules={timePickerRules}
@@ -145,7 +149,7 @@ function ReportsFormFrequency({
       <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap' }}>
         <Box sx={{ maxWidth: '300px', minWidth: '250px' }}>
           <PVDatePicker
-            name="schedule.startDate"
+            name="frecuency.startDate"
             control={control}
             label={t(`${TRANSLATION_PREFIX}.fields.startDate`)}
             rules={startDateRules}
@@ -155,7 +159,7 @@ function ReportsFormFrequency({
         </Box>
         <Box sx={{ maxWidth: '300px', minWidth: '250px' }}>
           <PVDatePicker
-            name="schedule.endDate"
+            name="frecuency.endDate"
             control={control}
             label={t(`${TRANSLATION_PREFIX}.fields.endDate`)}
             rules={getEndDateRules(endDateRequired)}
@@ -171,7 +175,7 @@ function ReportsFormFrequency({
     if (isSubmitted) {
       trigger();
     }
-  }, [frequency, isSubmitted, trigger]);
+  }, [freqType, isSubmitted, trigger]);
 
   return (
     <Accordion className="accordion-style" defaultExpanded sx={{ mt: 2 }}>
@@ -182,7 +186,7 @@ function ReportsFormFrequency({
         <FormControl component="fieldset" sx={{ mb: 1, width: '100%' }}>
           <FormLabel component="legend">{t(`${TRANSLATION_PREFIX}.fields.frequency`)}</FormLabel>
           <Controller
-            name="frecuency"
+            name="frecuency.freqType"
             control={control}
             render={({ field }) => (
               <RadioGroup
@@ -223,11 +227,11 @@ function ReportsFormFrequency({
         </FormControl>
 
         <Box sx={{ mt: 1, display: 'flex', gap: 2, flexWrap: 'wrap', alignItems: 'flex-start' }}>
-          {frequency === 'ONE_TIME' && (
+          {freqType === 'ONE_TIME' && (
             <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap' }}>
               <Box sx={{ minWidth: '300px' }}>
                 <PVDatePicker
-                  name="schedule.startDate"
+                  name="frecuency.startDate"
                   control={control}
                   label={t(`${TRANSLATION_PREFIX}.fields.startDate`)}
                   rules={{ required: t('common.required_field') }}
@@ -237,7 +241,7 @@ function ReportsFormFrequency({
               </Box>
               <Box sx={{ minWidth: '200px' }}>
                 <PVTimePicker
-                  name="schedule.time"
+                  name="frecuency.time"
                   control={control}
                   label={t(`${TRANSLATION_PREFIX}.fields.time`)}
                   rules={{
@@ -250,15 +254,15 @@ function ReportsFormFrequency({
             </Box>
           )}
 
-          {frequency === 'WEEKLY' && (
+          {freqType === 'WEEKLY' && (
             <Box sx={{ width: '100%', display: 'flex', flexDirection: 'column', gap: 2 }}>
               <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap', alignItems: 'flex-start' }}>
-                <FormControl sx={{ minWidth: 250 }} error={!!errors.schedule?.daysOfWeek}>
+                <FormControl sx={{ minWidth: 250 }} error={!!errors.frecuency?.daysOfWeek}>
                   <InputLabel id="days-label-weekly">
                     {t(`${TRANSLATION_PREFIX}.fields.daysOfWeek`)}
                   </InputLabel>
                   <Controller
-                    name="schedule.daysOfWeek"
+                    name="frecuency.daysOfWeek"
                     control={control}
                     rules={{
                       required: t('common.required_field'),
@@ -274,7 +278,7 @@ function ReportsFormFrequency({
                           value={field.value?.[0] || ''}
                           onChange={(e) => {
                             field.onChange([e.target.value]);
-                            trigger('schedule.daysOfWeek');
+                            trigger('frecuency.daysOfWeek');
                           }}
                           input={
                             <OutlinedInput label={t(`${TRANSLATION_PREFIX}.fields.daysOfWeek`)} />
@@ -283,7 +287,7 @@ function ReportsFormFrequency({
                         >
                           {renderDaysMenuItems()}
                         </Select>
-                        {renderFormHelperText(fieldState)}
+                        {renderFormHelperText(fieldState, false)}
                       </>
                     )}
                   />
@@ -296,12 +300,12 @@ function ReportsFormFrequency({
             </Box>
           )}
 
-          {frequency === 'MONTHLY' && (
+          {freqType === 'MONTHLY' && (
             <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, width: '100%' }}>
               <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap' }}>
                 <Box sx={{ minWidth: '150px' }}>
                   <PVTextField
-                    name="schedule.monthDay"
+                    name="frecuency.monthDay"
                     control={control}
                     label={t(`${TRANSLATION_PREFIX}.fields.dayOfMonth`)}
                     type="number"
@@ -331,7 +335,7 @@ function ReportsFormFrequency({
                     {t(`${TRANSLATION_PREFIX}.labels.shortMonthHandling`)}
                   </FormLabel>
                   <Controller
-                    name="schedule.monthlyStrategy"
+                    name="frecuency.monthlyStrategy"
                     control={control}
                     defaultValue="SKIP"
                     render={({ field }) => (
@@ -361,15 +365,15 @@ function ReportsFormFrequency({
             </Box>
           )}
 
-          {frequency === 'CUSTOM' && (
+          {freqType === 'CUSTOM' && (
             <Box sx={{ width: '100%', display: 'flex', flexDirection: 'column', gap: 2 }}>
               <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap', alignItems: 'flex-start' }}>
-                <FormControl sx={{ minWidth: 250 }} error={!!errors.schedule?.daysOfWeek}>
+                <FormControl sx={{ minWidth: 250 }} error={!!errors.frecuency?.daysOfWeek}>
                   <InputLabel id="days-label">
                     {t(`${TRANSLATION_PREFIX}.fields.daysOfWeek`)}
                   </InputLabel>
                   <Controller
-                    name="schedule.daysOfWeek"
+                    name="frecuency.daysOfWeek"
                     control={control}
                     rules={{
                       required: t('common.required_field'),
@@ -382,7 +386,7 @@ function ReportsFormFrequency({
                           value={field.value}
                           onChange={(e) => {
                             field.onChange(e);
-                            trigger('schedule.daysOfWeek');
+                            trigger('frecuency.daysOfWeek');
                           }}
                           onBlur={field.onBlur}
                           labelId="days-label"

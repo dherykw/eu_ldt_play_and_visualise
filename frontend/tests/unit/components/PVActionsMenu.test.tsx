@@ -4,7 +4,6 @@
  * Authors:
  *   Diego Urseira
  *   Fernando Navarro Páez
- *   Pablo Bruixola
  */
 import { render, screen, fireEvent } from '@testing-library/react';
 import '@testing-library/jest-dom';

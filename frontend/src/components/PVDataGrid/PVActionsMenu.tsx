@@ -5,7 +5,6 @@
  *   Diego Urseira
  *   Luis Aviles
  *   Fernando Navarro Páez
- *   Pablo Bruixola
  */
 import { SvgIconComponent } from '@mui/icons-material';
 import DeleteOutlinedIcon from '@mui/icons-material/DeleteOutlined';

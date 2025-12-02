@@ -16,13 +16,24 @@ Feature: [P&V-REP02] Modify the configuration of an existing report for a map
     And I click "Create Report" button
     Then a form to add a new report is displayed
     When I fill general report details:
-      | Report Name | Report Description  | Report Scope |
-      | <name>      | Original description| Full Map     |
+      | Name   | Description                  | Scope  |
+      | <name> | Test report for map analysis | Public |
+    And I add layers in report with:
+      | Name   |
+      | Pinkie |
+    And I add plots in report with:
+      | Name         |
+      | Map_test_bar |
+      | Map_test_pie |
+    And I set frequency to:
+      | Frequency  | One Time |
+      | Start Date | Today    |
+      | Time       | Now      |
     And I click "Save" button
     Then warning dialog "Save" appear
     When I click "Save" button
     Then "A new report has been added" message is displayed
-    And the new report "Edit_Report" is listed in available reports
+    And the new report "<name>" is listed in available reports
 
     Examples:
       | name              |
@@ -35,18 +46,17 @@ Feature: [P&V-REP02] Modify the configuration of an existing report for a map
     And I open more "Edit_Report" in table
     And I click "Edit" menu item
     When I fill general report details:
-      | Report Name   | Report Description   | Report Scope   |
-      | <newName>     | <reportDescription>  | <reportScope>  |
+      | Report Name  | Report Description  | Report Scope  |
+      | <reportName> | <reportDescription> | <reportScope> |
     And I click "Save" button
     Then warning dialog "Save" appear
     When I click "Save" button
     Then error message "This field is required" appear for required field
 
     Examples:
-      | newName | reportDescription | reportScope |
-      |         | Description       | Full Map    |
-      | Edit_1  |                   | Full Map    |
-      | Edit_1  | Description       |             |
+      | reportName     | reportDescription |
+      |                | Description       |
+      | FTC02_no_desc  |                   |
 
 
   @TC12812
@@ -68,8 +78,8 @@ Feature: [P&V-REP02] Modify the configuration of an existing report for a map
     And I open more "Edit_Report" in table
     And I click "Edit" menu item
     When I fill general report details:
-      | Report Name             | Report Description |
-      | UCS_Report_Cancel       | Cancel Test        |
+      | Report Name       | Report Description |
+      | UCS_Report_Cancel | Cancel Test        |
     And I click "Cancel" button
     Then warning dialog "Discard" appear
     When I click "Discard" button
@@ -94,8 +104,8 @@ Feature: [P&V-REP02] Modify the configuration of an existing report for a map
     And I open more "Edit_Report" in table
     And I click "Edit" menu item
     When I fill general report details:
-      | Report Name            | Report Description      | Report Scope |
-      | UCS_Report_edited      | Modified description    | Selected Area|
+      | Report Name       | Report Description   | Report Scope  |
+      | UCS_Report_edited | Modified description | Selected Area |
     And I click "Save" button
     Then warning dialog "Save" appear
     When I click "Save" button

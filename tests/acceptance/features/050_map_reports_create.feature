@@ -11,13 +11,13 @@ Feature: [P&V-REP01] Create and configure a new report for a map
     And I open more "PLOT_01" in maps
     And I click "Reports" menu item
 
-  @TC12801 @axe @only
+  @TC12801 @axe
   Scenario: P&V-REP01-FTC01 - The technician creates a new report for a map
     And I click "Create Report" button
     Then a form to add a new report is displayed
     When I fill general report details:
-      | Name            | Description                  | Scope  |
-      | UCS_Test_Report | Test report for map analysis | Public |
+      | Name        | Description                  | Scope  |
+      | Test_Report | Test report for map analysis | Public |
     And I add layers in report with:
       | Name   |
       | Pinkie |
@@ -26,18 +26,17 @@ Feature: [P&V-REP01] Create and configure a new report for a map
       | Map_test_bar |
       | Map_test_pie |
     And I set frequency to:
-      | frequency    | One Time  |
-      | Start Date   | Today     |
-      | Start Date   | Today     |
-      | Time         | Now       |
-      | Day Of Week  | Monday    |
-      | End Date     | Next Year |
-      | Day Of Month | 1         |
+      | Frequency  | One Time |
+      | Start Date | Today    |
+      | Time       | Now      |
+#      | Day Of Week  | Monday    |
+#      | End Date     | Next Year |
+#      | Day Of Month | 1         |
     And I click "Save" button
     Then warning dialog "Save" appear
     When I click "Save" button
     Then "A new report has been added" message is displayed
-    And the new report "UCS_Test_Report" is listed in available reports
+    And the new report "Test_Report" is listed in available reports
 
 
   @TC12802
@@ -50,26 +49,49 @@ Feature: [P&V-REP01] Create and configure a new report for a map
     And I add layers in report with:
       | Name     |
       | <layers> |
+    And I add plots in report with:
+      | Name    |
+      | <plots> |
+    And I set frequency to:
+      | Frequency  | One Time |
+      | Start Date | <date>   |
+      | Time       | <time>   |
     And I click "Save" button
     Then error message "This field is required" appear for required field
 
     Examples:
-      | reportName     | reportDescription | layers |
-      |                | Description       | Pinkie |
-      | FTC02_no_desc  |                   | Pinkie |
-      | FTC02_no_layer | Description       |        |
+      | reportName     | reportDescription | layers | plots        | date  | time |
+      |                | Description       | Pinkie | Map_test_bar | Today | now  |
+      | FTC02_no_desc  |                   | Pinkie | Map_test_bar | Today | now  |
+      | FTC02_no_layer | Description       |        | Map_test_bar | Today | now  |
+      | FTC02_no_plot  | Description       | Pinkie |              | Today | now  |
+      | FTC02_no_date  | Description       | Pinkie | Map_test_bar |       | now  |
+      | FTC02_no_time  | Description       | Pinkie | Map_test_bar | Today |      |
 
 
-  @TC12803
+  @TC12803 @only
   Scenario: P&V-REP01-FTC03 - The system throws an error when it saves the changes
     And I click "Create Report" button
     Then a form to add a new report is displayed
     When I fill general report details:
-      | Name            | Description    | Scope    |
-      | FTC03_API_error | API Error Test | Full Map |
+      | Name            | Description                  | Scope  |
+      | FTC03_API_error | Test report for map analysis | Public |
+    And I add layers in report with:
+      | Name   |
+      | Pinkie |
+    And I add plots in report with:
+      | Name         |
+      | Map_test_bar |
+      | Map_test_pie |
+    And I set frequency to:
+      | Frequency  | One Time |
+      | Start Date | Today    |
+      | Time       | Now      |
     And reports are unavailable
     And I click "Save" button
-    Then error message "An API error occurred. Please try again later." appear for field
+    Then warning dialog "Save" appear
+    When I click "Save" button
+    Then error message "Error saving Report" appear for field
 
 
   @TC12804
@@ -77,8 +99,19 @@ Feature: [P&V-REP01] Create and configure a new report for a map
     And I click "Create Report" button
     Then a form to add a new report is displayed
     When I fill general report details:
-      | Report Name  | Description | Scope    |
-      | FTC04_Cancel | Cancel Test | Full Map |
+      | Name             | Description                  | Scope  |
+      | FTC04_API_Cancel | Test report for map analysis | Public |
+    And I add layers in report with:
+      | Name   |
+      | Pinkie |
+    And I add plots in report with:
+      | Name         |
+      | Map_test_bar |
+      | Map_test_pie |
+    And I set frequency to:
+      | Frequency  | One Time |
+      | Start Date | Today    |
+      | Time       | Now      |
     And I click "Cancel" button
     Then warning dialog "Discard" appear
     When I click "Discard" button
@@ -90,7 +123,18 @@ Feature: [P&V-REP01] Create and configure a new report for a map
     And I click "Create Report" button
     Then a form to add a new report is displayed
     When I fill general report details:
-      | Name            | Description    | Scope    |
-      | UCS_Test_Report | Duplicate Test | Full Map |
+      | Name        | Description                  | Scope  |
+      | Test_Report | Test report for map analysis | Public |
+    And I add layers in report with:
+      | Name   |
+      | Pinkie |
+    And I add plots in report with:
+      | Name         |
+      | Map_test_bar |
+      | Map_test_pie |
+    And I set frequency to:
+      | Frequency  | One Time |
+      | Start Date | Today    |
+      | Time       | Now      |
     And I click "Save" button
     Then error message "Report name already exists" appear for field

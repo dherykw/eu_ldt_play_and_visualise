@@ -14,12 +14,7 @@ jest.mock('../../../../../src/components/Maps/Compare/MapCompareOne');
 
 const MockedMapCompareOne = MapCompareOne as unknown as jest.Mock;
 
-function MockMapViewComponent() {
-  return <div />;
-}
-
 const defaultProps = {
-  MapViewComponent: MockMapViewComponent,
   sources: [],
   layers: [],
   interactiveLayers: ['layer1'],
@@ -38,7 +33,6 @@ describe('MapCompare', () => {
   it('should render two MapCompareOne components', () => {
     render(
       <MapCompare
-        MapViewComponent={defaultProps.MapViewComponent}
         sources={defaultProps.sources}
         layers={defaultProps.layers}
         interactiveLayers={defaultProps.interactiveLayers}
@@ -55,7 +49,6 @@ describe('MapCompare', () => {
   it('should pass all required props and undefined for optional props to both children', () => {
     render(
       <MapCompare
-        MapViewComponent={defaultProps.MapViewComponent}
         sources={defaultProps.sources}
         layers={defaultProps.layers}
         interactiveLayers={defaultProps.interactiveLayers}
@@ -97,7 +90,6 @@ describe('MapCompare', () => {
 
     render(
       <MapCompare
-        MapViewComponent={defaultProps.MapViewComponent}
         sources={defaultProps.sources}
         layers={defaultProps.layers}
         interactiveLayers={defaultProps.interactiveLayers}
@@ -130,7 +122,6 @@ describe('MapCompare', () => {
   it('should pass optional props as undefined if they are not provided', () => {
     render(
       <MapCompare
-        MapViewComponent={defaultProps.MapViewComponent}
         sources={defaultProps.sources}
         layers={defaultProps.layers}
         // @ts-expect-error Testing undefined case

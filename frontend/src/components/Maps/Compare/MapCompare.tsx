@@ -11,12 +11,10 @@ import { CSSProperties, useEffect, useMemo, useState } from 'react';
 import { StyleSpecification } from 'react-map-gl/maplibre';
 import { mergeVisibilityFromCompare } from '../../../utils/mapCompareLayers';
 import { LayerConfig, MapLibreErrorMessage, MapSource } from '../maps.interfaces';
-import { MapViewProps } from '../MapView';
 import MapCompareOne from './MapCompareOne';
 import { GeographicalBoundary } from '../../../models/municipalities.model';
 
 interface MapCompareProps {
-  readonly MapViewComponent: React.ComponentType<MapViewProps>;
   readonly sources: MapSource[];
   readonly layers: LayerConfig[];
   readonly interactiveLayers: string[];
@@ -31,7 +29,6 @@ interface MapCompareProps {
 }
 
 function MapCompare({
-  MapViewComponent,
   sources,
   layers,
   interactiveLayers,
@@ -82,7 +79,6 @@ function MapCompare({
         }}
       >
         <MapCompareOne
-          MapViewComponent={MapViewComponent}
           sources={sources}
           layers={layers}
           interactiveLayers={interactiveLayers ?? []}
@@ -105,7 +101,6 @@ function MapCompare({
         }}
       >
         <MapCompareOne
-          MapViewComponent={MapViewComponent}
           sources={sources}
           layers={layers}
           interactiveLayers={interactiveLayers ?? []}

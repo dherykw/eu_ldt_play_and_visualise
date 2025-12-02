@@ -12,7 +12,7 @@ import { useTranslation } from 'react-i18next';
 import ArrowRightIcon from '../../../assets/icons/ArrowRightIcon';
 import FormButtons from '../../../components/Forms/FormButtons';
 import MapButtons from '../../../components/Maps/MapButtons';
-import { MapTrackingState } from '../../../components/Maps/MapTracking';
+import { MapTrackingState } from '../../../components/Maps/maps.interfaces';
 import PVButton from '../../../components/PVButton/PVButton';
 import { MAP_MODES } from '../../../config/config.const';
 

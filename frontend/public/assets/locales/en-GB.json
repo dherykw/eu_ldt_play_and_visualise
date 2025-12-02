@@ -311,11 +311,13 @@
         "errorImage": "We encountered an issue attempting to export the file"
       },
       "tracking": {
-       "error_generic": "An error occurred while trying to get your location", 
+       "error_generic": "Could not get location. Please check GPS",
        "success": "Location tracking enabled",
        "permission_denied": "Permission to access location was denied",
        "unsupported": "Location information is unavailable",
-       "signal_lost": "The connection to retrieve location information was lost"
+       "signal_lost": "The connection to retrieve location information was lost",
+       "orientation_unsupported": "Orientation not supported. Please check compass",
+       "orientation_signal_lost": "The connection to retrieve device orientation was lost"
       }
     },
     "reports": {

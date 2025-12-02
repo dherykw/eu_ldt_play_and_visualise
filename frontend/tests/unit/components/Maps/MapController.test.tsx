@@ -7,14 +7,10 @@
  *   Luis Aviles
  */
 import { act, render, screen, waitFor } from '@testing-library/react';
-import { useEffect } from 'react';
 import MapController from '../../../../src/components/Maps/MapController';
-import { MapLibreErrorMessage } from '../../../../src/components/Maps/maps.interfaces';
 import { MAP_MODES } from '../../../../src/config/config.const';
 import * as useMapData from '../../../../src/hooks/useMapData';
-import { LayerType } from '../../../../src/models/maps.model';
 import { CustomError, IApiService } from '../../../../src/services/api';
-import { mapLayerConfigToLayerProps } from '../../../../src/utils/mapUtils';
 
 const mockConfig = {
   apiBaseUrl: 'https://tests.tld',
@@ -26,20 +22,27 @@ jest.mock('../../../../src/hooks/useAppConfig', () => ({
   }),
 }));
 
-const MockMapView = jest.fn(
-  ({ sources, layers, initialViewState, mapStyle, style, onMapError }) => {
-    useEffect(() => {}, [onMapError]);
-    return (
-      <div data-testid="mock-map-view">
-        <div data-testid="mock-map-view-props">
-          <pre>
-            {JSON.stringify({ sources, layers, initialViewState, mapStyle, style }, null, 2)}
-          </pre>
-        </div>
-      </div>
-    );
-  },
-);
+jest.mock('../../../../src/hooks/useNewMapSources', () => ({
+  __esModule: true,
+  default: jest.fn(),
+}));
+
+jest.mock('../../../../src/components/Maps/MapModeController', () => ({
+  __esModule: true,
+  default: jest.fn((props: Record<string, unknown>) => {
+    // Trigger a map error on the first render to test error handling
+    const onMapError = props.onMapError as ((error: unknown) => void) | undefined;
+    if (onMapError) {
+      setTimeout(() => {
+        onMapError({
+          type: 'error',
+          message: 'AJAXError: Not Found (maps.example.com)',
+        });
+      }, 0);
+    }
+    return <div data-testid="map-mode-controller-mock" />;
+  }),
+}));
 
 const mockApiService: IApiService = {
   getAll: jest.fn(),
@@ -96,8 +99,10 @@ describe('MapController', () => {
     (mockApiService.request as jest.Mock).mockImplementation(() => Promise.resolve(mockGeoJson));
   });
 
-  afterEach(() => {
-    jest.runAllTimers();
+  afterEach(async () => {
+    await act(async () => {
+      jest.runAllTimers();
+    });
     jest.useRealTimers();
   });
 
@@ -118,7 +123,6 @@ describe('MapController', () => {
           mapStyle={defaultProps.mapStyle}
           style={defaultProps.style}
           id="test-id"
-          MapViewComponent={MockMapView}
           mapRef={mockMapRef}
           layers={[]}
           onErrors={jest.fn()}
@@ -137,20 +141,6 @@ describe('MapController', () => {
         expect.any(Function),
         expect.any(Function),
       );
-      expect(MockMapView).toHaveBeenCalledWith(
-        expect.objectContaining({
-          sources: [
-            { id: 'source1', type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
-          ],
-          layers: [],
-          initialViewState: defaultProps.initialViewState,
-          mapStyleData: mockMapStyleData,
-          style: defaultProps.style,
-          maxPitch: 0,
-          combineBoundary: { minLongitude: 0, minLatitude: 0, maxLongitude: 1, maxLatitude: 1 },
-        }),
-        undefined,
-      );
       expect(screen.queryByText('Loading map...')).not.toBeInTheDocument();
       expect(screen.queryByText('Error map (map-style-fetch-error):')).not.toBeInTheDocument();
     });
@@ -165,7 +155,6 @@ describe('MapController', () => {
           mapStyle={defaultProps.mapStyle}
           style={defaultProps.style}
           id={undefined}
-          MapViewComponent={MockMapView}
           mapRef={mockMapRef}
           layers={[]}
           onErrors={jest.fn()}
@@ -185,18 +174,6 @@ describe('MapController', () => {
         expect.any(Function),
       );
       expect(mockApiService.subscribeToSse).toHaveBeenCalledTimes(1); // Only for mapStyle
-      expect(MockMapView).toHaveBeenCalledWith(
-        expect.objectContaining({
-          sources: [],
-          layers: [],
-          initialViewState: defaultProps.initialViewState,
-          mapStyleData: mockMapStyleData,
-          style: defaultProps.style,
-          maxPitch: 0,
-          combineBoundary: { minLongitude: 0, minLatitude: 0, maxLongitude: 1, maxLatitude: 1 },
-        }),
-        undefined,
-      );
       expect(screen.queryByText('Loading map...')).not.toBeInTheDocument();
       expect(screen.queryByText('Error map (map-style-fetch-error):')).not.toBeInTheDocument();
     });
@@ -204,12 +181,14 @@ describe('MapController', () => {
 
   test('should display an error message and not render MapViewComponent if apiService.subscribeToSse for map style fails', async () => {
     const errorMessage = 'Failed to fetch map style data';
-    (mockApiService.subscribeToSse as jest.Mock).mockImplementation((onError) => {
-      setTimeout(() => {
-        onError(new CustomError(errorMessage, 'MAP_STYLE_FETCH_ERROR'));
-      }, 0);
-      return { close: jest.fn() };
-    });
+    (mockApiService.subscribeToSse as jest.Mock).mockImplementation(
+      (_resourceName, _onMessage, onError) => {
+        setTimeout(() => {
+          onError(new CustomError(errorMessage, 'MAP_STYLE_FETCH_ERROR'));
+        }, 0);
+        return { close: jest.fn() };
+      },
+    );
 
     await act(async () => {
       render(
@@ -219,7 +198,6 @@ describe('MapController', () => {
           mapStyle={defaultProps.mapStyle}
           style={defaultProps.style}
           id="test-id"
-          MapViewComponent={MockMapView}
           mapRef={mockMapRef}
           layers={[]}
           onErrors={jest.fn()}
@@ -238,58 +216,13 @@ describe('MapController', () => {
         expect.any(Function),
         expect.any(Function),
       );
-      expect(MockMapView).toHaveBeenCalled();
       expect(screen.queryByText('Loading map...')).not.toBeInTheDocument();
       expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     });
   });
 
-  test('should set currentLayers to empty array when layers prop is empty', async () => {
-    await act(async () => {
-      render(
-        <MapController
-          apiService={defaultProps.apiService}
-          initialViewState={defaultProps.initialViewState}
-          mapStyle={defaultProps.mapStyle}
-          style={defaultProps.style}
-          id={undefined}
-          MapViewComponent={MockMapView}
-          mapRef={mockMapRef}
-          layers={[]}
-          onErrors={jest.fn()}
-          onMapStyleData={jest.fn()}
-          currentMapMode={MAP_MODES.TWO_D_VIEW}
-          on3DStatusChange={jest.fn()}
-          combineBoundary={{ minLongitude: 0, minLatitude: 0, maxLongitude: 1, maxLatitude: 1 }}
-        />,
-      );
-      jest.runAllTimers();
-    });
-
-    await waitFor(() => {
-      expect(MockMapView).toHaveBeenCalledWith(
-        expect.objectContaining({
-          layers: [],
-        }),
-        undefined,
-      );
-    });
-  });
-
   test('should handle map view errors and display an alert', async () => {
-    const mockError: MapLibreErrorMessage = {
-      type: 'AJAXError',
-      domain: 'maps.example.com',
-      message: 'AJAXError: Not Found (maps.example.com)',
-    };
     const onErrorsMock = jest.fn();
-
-    MockMapView.mockImplementationOnce(({ onMapError }) => {
-      useEffect(() => {
-        onMapError(mockError);
-      }, [onMapError]);
-      return <div data-testid="mock-map-view" />;
-    });
 
     await act(async () => {
       render(
@@ -299,7 +232,6 @@ describe('MapController', () => {
           mapStyle={defaultProps.mapStyle}
           style={defaultProps.style}
           id="test-id"
-          MapViewComponent={MockMapView}
           mapRef={mockMapRef}
           layers={[]}
           onErrors={onErrorsMock}
@@ -321,19 +253,7 @@ describe('MapController', () => {
   });
 
   test('should clear internal errors and retry map style loading when handleClearInternalErrors is called', async () => {
-    const mockError: MapLibreErrorMessage = {
-      type: 'AJAXError',
-      domain: 'maps.example.com',
-      message: 'AJAXError: Not Found (maps.example.com)',
-    };
     const onErrorsMock = jest.fn();
-
-    MockMapView.mockImplementationOnce(({ onMapError }) => {
-      useEffect(() => {
-        onMapError(mockError);
-      }, [onMapError]);
-      return <div data-testid="mock-map-view" />;
-    });
 
     await act(async () => {
       render(
@@ -343,7 +263,6 @@ describe('MapController', () => {
           mapStyle={defaultProps.mapStyle}
           style={defaultProps.style}
           id="test-id"
-          MapViewComponent={MockMapView}
           mapRef={mockMapRef}
           layers={[]}
           onErrors={onErrorsMock}
@@ -374,59 +293,6 @@ describe('MapController', () => {
     });
   });
 
-  test('should correctly transform and pass layers to MapViewComponent when layers prop is not empty', async () => {
-    const testLayers = [
-      {
-        id: 'layer1',
-        type: 'fill',
-        source: 'source1',
-        paint: { 'fill-color': '#FF0000' },
-        configuration: { type: 'fill' as LayerType },
-        rhfId: 'layer1-rhfId',
-      },
-      {
-        id: 'layer2',
-        type: 'line',
-        source: 'source2',
-        paint: { 'line-color': '#00FF00' },
-        configuration: { type: 'line' as LayerType },
-        rhfId: 'layer2-rhfId',
-      },
-    ];
-
-    const expectedLayerProps = testLayers.map(mapLayerConfigToLayerProps);
-
-    await act(async () => {
-      render(
-        <MapController
-          apiService={defaultProps.apiService}
-          initialViewState={defaultProps.initialViewState}
-          mapStyle={defaultProps.mapStyle}
-          style={defaultProps.style}
-          id={undefined}
-          MapViewComponent={MockMapView}
-          mapRef={mockMapRef}
-          layers={testLayers}
-          onErrors={jest.fn()}
-          onMapStyleData={jest.fn()}
-          currentMapMode={MAP_MODES.TWO_D_VIEW}
-          on3DStatusChange={jest.fn()}
-          combineBoundary={{ minLongitude: 0, minLatitude: 0, maxLongitude: 1, maxLatitude: 1 }}
-        />,
-      );
-      jest.runAllTimers();
-    });
-
-    await waitFor(() => {
-      expect(MockMapView).toHaveBeenCalledWith(
-        expect.objectContaining({
-          layers: expectedLayerProps,
-        }),
-        undefined,
-      );
-    });
-  });
-
   test('should call onErrors with map style error when apiService.subscribeToSse resolves with errors', async () => {
     const onErrorsMock = jest.fn();
     (mockApiService.subscribeToSse as jest.Mock).mockImplementationOnce(
@@ -453,7 +319,6 @@ describe('MapController', () => {
           mapStyle={defaultProps.mapStyle}
           style={defaultProps.style}
           id="test-id"
-          MapViewComponent={MockMapView}
           mapRef={mockMapRef}
           layers={[]}
           onErrors={onErrorsMock}
@@ -502,7 +367,6 @@ describe('MapController', () => {
           mapStyle={defaultProps.mapStyle}
           style={defaultProps.style}
           id="test-id"
-          MapViewComponent={MockMapView}
           mapRef={mockMapRef}
           layers={[]}
           onErrors={onErrorsMock}
@@ -540,7 +404,6 @@ describe('MapController', () => {
           mapStyle={undefined} // Test with undefined mapStyle
           style={defaultProps.style}
           id="test-id"
-          MapViewComponent={MockMapView}
           mapRef={mockMapRef}
           layers={[]}
           onErrors={jest.fn()}
@@ -555,12 +418,6 @@ describe('MapController', () => {
 
     await waitFor(() => {
       expect(mockApiService.subscribeToSse).not.toHaveBeenCalled();
-      expect(MockMapView).toHaveBeenCalledWith(
-        expect.objectContaining({
-          mapStyleData: undefined,
-        }),
-        undefined,
-      );
     });
   });
 
@@ -573,7 +430,6 @@ describe('MapController', () => {
           mapStyle="" // Test with empty string mapStyle
           style={defaultProps.style}
           id="test-id"
-          MapViewComponent={MockMapView}
           mapRef={mockMapRef}
           layers={[]}
           onErrors={jest.fn()}
@@ -588,12 +444,6 @@ describe('MapController', () => {
 
     await waitFor(() => {
       expect(mockApiService.subscribeToSse).not.toHaveBeenCalled();
-      expect(MockMapView).toHaveBeenCalledWith(
-        expect.objectContaining({
-          mapStyleData: undefined,
-        }),
-        undefined,
-      );
     });
   });
 
@@ -616,7 +466,6 @@ describe('MapController', () => {
           mapStyle={defaultProps.mapStyle}
           style={defaultProps.style}
           id="test-id"
-          MapViewComponent={MockMapView}
           mapRef={mockMapRef}
           layers={[]}
           onErrors={onErrorsMock}

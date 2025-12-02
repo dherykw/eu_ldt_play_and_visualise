@@ -7,13 +7,23 @@
 import { renderHook, act } from '@testing-library/react';
 import { useGPS } from '../../../src/hooks/useGPS';
 
+function mockPositionError(code: number) {
+  return {
+    code,
+    message: 'Error',
+    PERMISSION_DENIED: 1,
+    POSITION_UNAVAILABLE: 2,
+    TIMEOUT: 3,
+  } as unknown as GeolocationPositionError;
+}
+
 describe('useGPS', () => {
   type OrientationHandler = (
     event: Partial<{
       alpha: number | null;
       beta: number | null;
       gamma: number | null;
-      absolute: boolean;
+      absolute: boolean | null;
     }>,
   ) => void;
 
@@ -38,17 +48,6 @@ describe('useGPS', () => {
 
     public static readonly requestPermission?: () => Promise<'granted' | 'denied'>;
   }
-
-  // eslint-disable-next-line arrow-body-style
-  const mockPositionError = (code: number) => {
-    return {
-      code,
-      message: 'Error',
-      PERMISSION_DENIED: 1,
-      POSITION_UNAVAILABLE: 2,
-      TIMEOUT: 3,
-    } as unknown as GeolocationPositionError;
-  };
 
   const mockPosition = {
     coords: {
@@ -101,7 +100,7 @@ describe('useGPS', () => {
       alpha: null,
       beta: null,
       gamma: null,
-      absolute: false,
+      absolute: null,
     };
     const devEvt = MockDeviceOrientationEvent as unknown as typeof DeviceOrientationEvent;
     globalThis.DeviceOrientationEvent = devEvt;
@@ -362,5 +361,51 @@ describe('useGPS', () => {
         isPermanent: true,
       });
     });
+
+    it('should return true if requestPermission is not a function', async () => {
+      const originalDeviceOrientationEvent = globalThis.DeviceOrientationEvent;
+      globalThis.DeviceOrientationEvent = {} as typeof DeviceOrientationEvent;
+      const { result } = renderHook(() => useGPS(true));
+      let granted;
+      await act(async () => {
+        granted = await result.current.reqPermission();
+      });
+      expect(granted).toBe(true);
+      globalThis.DeviceOrientationEvent = originalDeviceOrientationEvent;
+    });
+  });
+
+  it('should update bearing when currentGPS and orientation are set', () => {
+    let successCb: (position: { coords: typeof gps }) => void;
+    const mockEvent = { alpha: 90, beta: 0, gamma: 0, absolute: true };
+    const gps = {
+      latitude: 10,
+      longitude: 20,
+      accuracy: 5,
+      altitude: null,
+      altitudeAccuracy: null,
+      heading: null,
+      speed: null,
+    };
+    mockGeolocation.watchPosition.mockImplementation((success) => {
+      successCb = success;
+      return 1;
+    });
+    const devEvt = MockDeviceOrientationEvent as unknown as typeof DeviceOrientationEvent;
+    globalThis.DeviceOrientationEvent = devEvt;
+    const addEventListenerSpy = jest.spyOn(globalThis, 'addEventListener');
+    let orientationHandler: EventListener;
+    addEventListenerSpy.mockImplementation((event, handler) => {
+      if (event === 'deviceorientation') {
+        orientationHandler = handler as EventListener;
+      }
+    });
+    const { result } = renderHook(() => useGPS(true));
+    act(() => {
+      successCb({ coords: gps });
+      orientationHandler!(mockEvent as unknown as Event);
+    });
+    expect(result.current.bearing).toBe(90);
+    addEventListenerSpy.mockRestore();
   });
 });

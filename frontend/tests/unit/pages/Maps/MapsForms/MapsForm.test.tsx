@@ -11,7 +11,7 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import React from 'react';
 import { SubmitHandler, useForm, useWatch } from 'react-hook-form';
 import { MemoryRouter, useNavigate } from 'react-router-dom';
-import { MapStyleInfo } from '../../../../../src/components/Maps/maps.interfaces';
+import { MapStyleInfo, MapTrackingState } from '../../../../../src/components/Maps/maps.interfaces';
 import { MAP_MODES } from '../../../../../src/config/config.const';
 import { ApiServiceContext } from '../../../../../src/context/ApiServiceContext';
 import { ReadOnlyProvider } from '../../../../../src/context/ReadOnlyContext';
@@ -32,7 +32,6 @@ import {
   RESOLUTION_TYPE,
 } from '../../../../../src/utils/mapsExportConst';
 import { calculateBoundaryFromPoint } from '../../../../../src/utils/mapBoundaries';
-import { MapTrackingState } from '../../../../../src/components/Maps/MapTracking';
 
 jest.mock('../../../../../src/config/routes.const', () => ({
   APP_ROUTES: {
@@ -957,6 +956,7 @@ describe('MapsForm', () => {
       minLatitude: 40.4168,
       maxLongitude: -3.7036,
       maxLatitude: 40.417,
+      bearing: 0,
     };
     (calculateBoundaryFromPoint as jest.Mock).mockReturnValue(mockBoundary);
 
@@ -993,6 +993,7 @@ describe('MapsForm', () => {
       orientation: null,
       errorGPS: null,
       errorOrientation: null,
+      bearing: 0,
     };
 
     await act(async () => {
@@ -1009,6 +1010,7 @@ describe('MapsForm', () => {
       undefined,
     );
   });
+
   describe('Export Functionality', () => {
     let onExportFn: () => void;
 

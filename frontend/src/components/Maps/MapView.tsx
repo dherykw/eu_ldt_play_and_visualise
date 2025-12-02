@@ -24,9 +24,9 @@ import {
   LayerWithOrdering,
   MapInitialViewState,
   MapLibreErrorMessage,
+  MapPosition,
   MapSource,
 } from './maps.interfaces';
-import { GeographicalBoundary } from '../../models/municipalities.model';
 
 export const DEFAULT_MAP_STYLE = 'https://tiles.openfreemap.org/styles/positron';
 
@@ -42,7 +42,7 @@ export interface MapViewProps {
   readonly onMapError: (error: MapLibreErrorMessage) => void;
   readonly isLoadingMapData: boolean;
   readonly onFeatureClick?: (properties: GeoJSON.GeoJsonProperties | null) => void;
-  readonly combineBoundary: GeographicalBoundary;
+  readonly combineBoundary: MapPosition;
 }
 
 interface MissingImageEvent {
@@ -197,6 +197,7 @@ function MapView({
         style={{ ...style }}
         mapStyle={mapStyleData ?? DEFAULT_MAP_STYLE}
         maxPitch={maxPitch}
+        bearing={combineBoundary.bearing ?? 0}
         onMove={(event) => setZoom(event.viewState.zoom)}
         onLoad={() => {
           setMapLoaded(true);

@@ -429,7 +429,7 @@ describe('ReportsFormFrequency', () => {
     const validateTime = timePickerProps?.rules?.validate;
 
     const result = validateTime(null);
-    expect(result).toBe('common.required_field');
+    expect(result).toBe(true);
   });
 
   it('validates time when start date is not provided', () => {
@@ -460,76 +460,6 @@ describe('ReportsFormFrequency', () => {
 
     const time = '12:00';
     const result = validateTime(time);
-    expect(result).toBe(true);
-  });
-
-  it('validates end date correctly when end date is before start date', () => {
-    render(
-      <ReportsFormFrequency
-        control={defaultProps.control}
-        getValues={defaultProps.getValues}
-        trigger={defaultProps.trigger}
-        freqType="WEEKLY"
-        watchedStartDate={defaultProps.watchedStartDate}
-        watchedMonthDay={defaultProps.watchedMonthDay}
-      />,
-    );
-
-    const datePickerCalls = (PVDatePicker as unknown as jest.Mock).mock.calls;
-    const datePickerCall = datePickerCalls.find(
-      (call: unknown[]) =>
-        call[0] &&
-        typeof call[0] === 'object' &&
-        'name' in call[0] &&
-        call[0].name === 'frecuency.endDate',
-    );
-
-    const datePickerProps = datePickerCall ? datePickerCall[0] : null;
-    const validateEndDate = datePickerProps?.rules?.validate;
-
-    const startDate = dayjs().add(5, 'day').format('YYYY-MM-DD');
-    (mockGetValues as jest.Mock).mockImplementation((field: string) => {
-      if (field === 'frecuency.startDate') return startDate;
-      return null;
-    });
-
-    const invalidEndDate = dayjs().add(1, 'day').format('YYYY-MM-DD');
-    const resultInvalid = validateEndDate(invalidEndDate);
-    expect(resultInvalid).toBe('domains.reports.errors.endDateBeforeStart');
-
-    const validEndDate = dayjs().add(10, 'day').format('YYYY-MM-DD');
-    const resultValid = validateEndDate(validEndDate);
-    expect(resultValid).toBe(true);
-  });
-
-  it('validates end date correctly when start date is not set', () => {
-    render(
-      <ReportsFormFrequency
-        control={defaultProps.control}
-        getValues={defaultProps.getValues}
-        trigger={defaultProps.trigger}
-        freqType="WEEKLY"
-        watchedStartDate={defaultProps.watchedStartDate}
-        watchedMonthDay={defaultProps.watchedMonthDay}
-      />,
-    );
-
-    const datePickerCalls = (PVDatePicker as unknown as jest.Mock).mock.calls;
-    const datePickerCall = datePickerCalls.find(
-      (call: unknown[]) =>
-        call[0] &&
-        typeof call[0] === 'object' &&
-        'name' in call[0] &&
-        call[0].name === 'frecuency.endDate',
-    );
-
-    const datePickerProps = datePickerCall ? datePickerCall[0] : null;
-    const validateEndDate = datePickerProps?.rules?.validate;
-
-    (mockGetValues as jest.Mock).mockReturnValue(null);
-
-    const endDate = dayjs().add(1, 'day').format('YYYY-MM-DD');
-    const result = validateEndDate(endDate);
     expect(result).toBe(true);
   });
 
@@ -835,12 +765,8 @@ describe('ReportsFormFrequency', () => {
     );
 
     const endDateProps = endDateCall ? endDateCall[0] : null;
-    const validateEndDate = endDateProps?.rules?.validate;
 
-    (mockGetValues as jest.Mock).mockReturnValue(null);
-
-    const result = validateEndDate(null);
-    expect(result).toBe(true);
+    expect(endDateProps?.rules?.required).toBeUndefined();
   });
 
   it('should render ALL frequency options in RadioGroup', () => {
@@ -859,71 +785,6 @@ describe('ReportsFormFrequency', () => {
     expect(screen.getByText('domains.reports.frequency.weekly')).toBeInTheDocument();
     expect(screen.getByText('domains.reports.frequency.monthly')).toBeInTheDocument();
     expect(screen.getByText('domains.reports.frequency.custom')).toBeInTheDocument();
-  });
-  it('should validate endDate returns error when before startDate for MONTHLY', () => {
-    render(
-      <ReportsFormFrequency
-        control={defaultProps.control}
-        getValues={defaultProps.getValues}
-        trigger={defaultProps.trigger}
-        freqType="MONTHLY"
-        watchedStartDate={defaultProps.watchedStartDate}
-        watchedMonthDay={defaultProps.watchedMonthDay}
-      />,
-    );
-
-    const datePickerCalls = (PVDatePicker as unknown as jest.Mock).mock.calls;
-    const endDateCall = datePickerCalls.find(
-      (call: unknown[]) =>
-        call[0] &&
-        typeof call[0] === 'object' &&
-        'name' in call[0] &&
-        call[0].name === 'frecuency.endDate',
-    );
-
-    const endDateProps = endDateCall ? endDateCall[0] : null;
-    const validateEndDate = endDateProps?.rules?.validate;
-
-    const startDate = dayjs().add(5, 'day').format('YYYY-MM-DD');
-    const endDate = dayjs().add(2, 'day').format('YYYY-MM-DD');
-
-    (mockGetValues as jest.Mock).mockReturnValue(startDate);
-    const result = validateEndDate(endDate);
-
-    expect(result).toBe('domains.reports.errors.endDateBeforeStart');
-  });
-
-  it('should validate endDate returns error when before startDate for CUSTOM', () => {
-    render(
-      <ReportsFormFrequency
-        control={defaultProps.control}
-        getValues={defaultProps.getValues}
-        trigger={defaultProps.trigger}
-        freqType="CUSTOM"
-        watchedStartDate={defaultProps.watchedStartDate}
-        watchedMonthDay={defaultProps.watchedMonthDay}
-      />,
-    );
-
-    const datePickerCalls = (PVDatePicker as unknown as jest.Mock).mock.calls;
-    const endDateCall = datePickerCalls.find(
-      (call: unknown[]) =>
-        call[0] &&
-        typeof call[0] === 'object' &&
-        'name' in call[0] &&
-        call[0].name === 'frecuency.endDate',
-    );
-
-    const endDateProps = endDateCall ? endDateCall[0] : null;
-    const validateEndDate = endDateProps?.rules?.validate;
-
-    const startDate = dayjs().add(5, 'day').format('YYYY-MM-DD');
-    const endDate = dayjs().add(2, 'day').format('YYYY-MM-DD');
-
-    (mockGetValues as jest.Mock).mockReturnValue(startDate);
-    const result = validateEndDate(endDate);
-
-    expect(result).toBe('domains.reports.errors.endDateBeforeStart');
   });
 
   it('should trigger validation after setTimeout when frequency RadioGroup changes', () => {
@@ -1120,72 +981,6 @@ describe('ReportsFormFrequency', () => {
     expect(screen.getAllByText('domains.reports.fields.daysOfWeek')[0]).toBeInTheDocument();
   });
 
-  it('should validate endDate with valid string date for MONTHLY', () => {
-    render(
-      <ReportsFormFrequency
-        control={defaultProps.control}
-        getValues={defaultProps.getValues}
-        trigger={defaultProps.trigger}
-        freqType="MONTHLY"
-        watchedStartDate={defaultProps.watchedStartDate}
-        watchedMonthDay={defaultProps.watchedMonthDay}
-      />,
-    );
-
-    const datePickerCalls = (PVDatePicker as unknown as jest.Mock).mock.calls;
-    const endDateCall = datePickerCalls.find(
-      (call: unknown[]) =>
-        call[0] &&
-        typeof call[0] === 'object' &&
-        'name' in call[0] &&
-        call[0].name === 'frecuency.endDate',
-    );
-
-    const endDateProps = endDateCall ? endDateCall[0] : null;
-    const validateEndDate = endDateProps?.rules?.validate;
-
-    const startDate = dayjs().add(2, 'day').format('YYYY-MM-DD');
-    const endDate = dayjs().add(5, 'day').format('YYYY-MM-DD');
-
-    (mockGetValues as jest.Mock).mockReturnValue(startDate);
-    const result = validateEndDate(endDate);
-
-    expect(result).toBe(true);
-  });
-
-  it('should validate endDate with valid string date for CUSTOM', () => {
-    render(
-      <ReportsFormFrequency
-        control={defaultProps.control}
-        getValues={defaultProps.getValues}
-        trigger={defaultProps.trigger}
-        freqType="CUSTOM"
-        watchedStartDate={defaultProps.watchedStartDate}
-        watchedMonthDay={defaultProps.watchedMonthDay}
-      />,
-    );
-
-    const datePickerCalls = (PVDatePicker as unknown as jest.Mock).mock.calls;
-    const endDateCall = datePickerCalls.find(
-      (call: unknown[]) =>
-        call[0] &&
-        typeof call[0] === 'object' &&
-        'name' in call[0] &&
-        call[0].name === 'frecuency.endDate',
-    );
-
-    const endDateProps = endDateCall ? endDateCall[0] : null;
-    const validateEndDate = endDateProps?.rules?.validate;
-
-    const startDate = dayjs().add(2, 'day').format('YYYY-MM-DD');
-    const endDate = dayjs().add(5, 'day').format('YYYY-MM-DD');
-
-    (mockGetValues as jest.Mock).mockReturnValue(startDate);
-    const result = validateEndDate(endDate);
-
-    expect(result).toBe(true);
-  });
-
   it('should handle validateTime when no start date is available', () => {
     (mockGetValues as jest.Mock).mockReturnValue(null);
 
@@ -1305,38 +1100,6 @@ describe('ReportsFormFrequency', () => {
     const validateTime = timeProps?.rules?.validate;
 
     const result = validateTime('');
-    expect(result).toBe('common.required_field');
-  });
-
-  it('should handle endDate validation with null start date', () => {
-    const mockGetValuesFunc = jest.fn().mockReturnValue(null);
-
-    render(
-      <ReportsFormFrequency
-        control={defaultProps.control}
-        getValues={mockGetValuesFunc}
-        trigger={defaultProps.trigger}
-        freqType="WEEKLY"
-        watchedStartDate={null}
-        watchedMonthDay={1}
-      />,
-    );
-
-    const datePickerCalls = (PVDatePicker as unknown as jest.Mock).mock.calls;
-    const endDateCall = datePickerCalls.find(
-      (call: unknown[]) =>
-        call[0] &&
-        typeof call[0] === 'object' &&
-        'name' in call[0] &&
-        call[0].name === 'frecuency.endDate',
-    );
-
-    const endDateProps = endDateCall ? endDateCall[0] : null;
-    const validateEndDate = endDateProps?.rules?.validate;
-
-    const endDate = dayjs().add(5, 'day').format('YYYY-MM-DD');
-    const result = validateEndDate(endDate);
-
     expect(result).toBe(true);
   });
 

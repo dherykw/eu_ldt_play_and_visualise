@@ -36,6 +36,7 @@ import PVDatePicker from '../../../components/PVDatePicker/PVDatePicker';
 import PVTextField from '../../../components/Forms/PVTextField';
 import PVTimePicker from '../../../components/PVTimePicker/PVTimePicker';
 import { ReportsFormData } from '../../../models/reports.model';
+import validateTimeNotInPast from '../../../components/Forms/validations/validateTimeNotInPast';
 
 interface ReportsFormFrequencyProps {
   readonly control: Control<ReportsFormData>;
@@ -64,48 +65,23 @@ function ReportsFormFrequency({
 
   const DAYS_OF_WEEK = ['MO', 'TU', 'WE', 'TH', 'FR', 'SA', 'SU'];
 
-  const validateTime = (val: unknown) => {
-    if (!val) return t('common.required_field');
-
-    const timeVal = val as string;
-    const startDate = getValues('frecuency.startDate');
-
-    if (!startDate) return true;
-
-    const isToday = dayjs(startDate).isSame(dayjs(), 'day');
-
-    if (isToday) {
-      const timeObj = dayjs(timeVal);
-      const now = dayjs();
-
-      const selectedDateTime = dayjs(startDate)
-        .hour(timeObj.hour())
-        .minute(timeObj.minute())
-        .second(0);
-
-      if (selectedDateTime.isBefore(now, 'minute')) {
-        return t(`${TRANSLATION_PREFIX}.errors.timeInPast`);
-      }
-    }
-    return true;
-  };
-
   const timePickerRules = {
     required: t('common.required_field'),
-    validate: validateTime,
+    validate: (val: unknown) => {
+      const timeVal = val as string | null;
+      const startDate = getValues('frecuency.startDate');
+
+      if (!validateTimeNotInPast(timeVal, startDate)) {
+        return t(`${TRANSLATION_PREFIX}.errors.timeInPast`);
+      }
+      return true;
+    },
   };
 
   const startDateRules = { required: t('common.required_field') };
 
   const getEndDateRules = (isRequired = true) => ({
     ...(isRequired && { required: t('common.required_field') }),
-    validate: (val: unknown) => {
-      const start = getValues('frecuency.startDate');
-      if (val && typeof val === 'string' && start && dayjs(val).isBefore(dayjs(start))) {
-        return t(`${TRANSLATION_PREFIX}.errors.endDateBeforeStart`);
-      }
-      return true;
-    },
   });
 
   function renderDaysMenuItems() {
@@ -244,10 +220,7 @@ function ReportsFormFrequency({
                   name="frecuency.time"
                   control={control}
                   label={t(`${TRANSLATION_PREFIX}.fields.time`)}
-                  rules={{
-                    required: t('common.required_field'),
-                    validate: validateTime,
-                  }}
+                  rules={timePickerRules}
                   trigger={trigger}
                 />
               </Box>

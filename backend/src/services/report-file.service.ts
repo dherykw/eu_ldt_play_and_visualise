@@ -4,7 +4,7 @@
  * Authors:
  *   Fernando Navarro Páez
  */
-import { getReportWithMapByIdService } from './report.service.js';
+import { getReportWithMapAndPlotsByIdService } from './report.service.js';
 import { exportMapAsImage } from './mapExport.service.js';
 import { ReportWithMapResponse } from '../types/report.types.js';
 import { MapResponse } from '../utils/maps.mapper.js';
@@ -46,7 +46,10 @@ export async function generateReportFileService(
     throw new Error('Map not found');
   }
 
-  const report = await getReportWithMapByIdService(mapData.id, reportId);
+  const report = await getReportWithMapAndPlotsByIdService(
+    mapData.id,
+    reportId
+  );
 
   if (!report) {
     throw new Error('Report not found');

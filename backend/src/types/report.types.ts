@@ -7,6 +7,7 @@
  */
 import { Map } from '@models/map.model.js';
 import { MapScope } from './map.types.js';
+import { DataLayerConfiguration } from './dataLayer.types.js';
 
 export interface BaseReportData {
   name: string;
@@ -30,5 +31,30 @@ export interface ReportResponseData extends BaseReportData {
 }
 
 export interface ReportWithMapResponse extends ReportResponseData {
-  map: Map;
+  map: MapResponseData;
+}
+
+export interface MapDatalayerData {
+  map_id: string;
+  datalayer_id: string;
+  key: string;
+  configuration: DataLayerConfiguration;
+}
+
+export interface MapPlotData {
+  map_id: string;
+  plot_id: string;
+  configuration: DataLayerConfiguration;
+}
+
+export interface MapResponseData extends Partial<Map> {
+  layers: MapDatalayerData[];
+  plots: MapPlotData[];
+}
+
+export interface ReportWithMapAndDataResponse {
+  report: ReportCreationData;
+  map: any;
+  mapDatalayers: MapDatalayerData[];
+  mapPlots: MapPlotData[];
 }

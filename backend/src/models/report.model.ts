@@ -13,7 +13,7 @@ import { MapScope } from '../types/map.types.js';
 
 const { DataTypes } = SequelizePkg;
 
-interface ReportAttributes {
+export interface ReportAttributes {
   id: string;
   name: string;
   description: string;
@@ -27,7 +27,7 @@ interface ReportAttributes {
   updatedAt?: Date;
 }
 
-interface ReportCreationAttributes
+export interface ReportCreationAttributes
   extends Optional<
     ReportAttributes,
     'id' | 'layers' | 'plots' | 'createdAt' | 'updatedAt'

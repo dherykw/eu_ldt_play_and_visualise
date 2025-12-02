@@ -18,13 +18,12 @@ import {
 } from '../maps.interfaces';
 
 import { mapLayerConfigToLayerProps } from '../../../utils/mapUtils';
-import { MapViewProps } from '../MapView';
 import MapToolbarSideBySide from './MapToolbarSideBySide';
 import { MAP_MODES } from '../../../config/config.const';
 import { GeographicalBoundary } from '../../../models/municipalities.model';
+import MapView from '../MapView';
 
 interface MapCompareOneProps {
-  readonly MapViewComponent: React.ComponentType<MapViewProps>;
   readonly sources: MapSource[];
   readonly layers: LayerConfig[];
   readonly interactiveLayers: string[];
@@ -39,7 +38,6 @@ interface MapCompareOneProps {
 }
 
 function MapCompareOne({
-  MapViewComponent,
   sources,
   layers,
   interactiveLayers,
@@ -92,7 +90,7 @@ function MapCompareOne({
         onSetMode={setMapViewMode}
         is3DEnabled={is3DEnabled}
       />
-      <MapViewComponent
+      <MapView
         key={mapKey}
         sources={sources}
         layers={currentLayersProps ?? []}

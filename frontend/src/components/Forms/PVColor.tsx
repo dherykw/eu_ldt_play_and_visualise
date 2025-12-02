@@ -118,7 +118,7 @@ function PVColor<TF extends FieldValues, TN extends Path<TF> = Path<TF>>({
             rows={rows}
             placeholder={label}
             sx={defaultSx}
-            onClick={openPicker(field.value)}
+            onClick={openPicker(String(field.value ?? ''))}
             slotProps={{
               input: {
                 ...mergedInputProps,
@@ -143,7 +143,7 @@ function PVColor<TF extends FieldValues, TN extends Path<TF> = Path<TF>>({
             anchorEl={anchorEl}
             onClose={(_, reason) => {
               if (reason === 'backdropClick') return;
-              cancelPicker(field.value)();
+              cancelPicker(String(field.value ?? ''))();
             }}
             anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }}
           >
@@ -161,7 +161,7 @@ function PVColor<TF extends FieldValues, TN extends Path<TF> = Path<TF>>({
                   {t('common.ok')}
                 </PVButton>
                 <PVButton
-                  onClick={cancelPicker(field.value)}
+                  onClick={cancelPicker(String(field.value ?? ''))}
                   variants={{ type: 'secondary', scope: 'crud' }}
                 >
                   {t('common.cancel')}

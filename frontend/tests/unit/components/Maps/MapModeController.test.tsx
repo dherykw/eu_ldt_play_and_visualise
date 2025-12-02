@@ -11,9 +11,10 @@ import MapModeController from '../../../../src/components/Maps/MapModeController
 import MapCompare from '../../../../src/components/Maps/Compare/MapCompare';
 import { MAP_MODES } from '../../../../src/config/config.const';
 import { LayerConfig, MapSource } from '../../../../src/components/Maps/maps.interfaces';
-import { MapViewProps } from '../../../../src/components/Maps/MapView';
+import MapView, { MapViewProps } from '../../../../src/components/Maps/MapView';
 
 jest.mock('../../../../src/components/Maps/Compare/MapCompare');
+jest.mock('../../../../src/components/Maps/MapView');
 
 const MockedMapCompare = MapCompare as unknown as jest.Mock;
 
@@ -26,17 +27,13 @@ interface CapturedMapCompareProps {
 let lastReceivedMapCompareProps: CapturedMapCompareProps | null = null;
 let lastReceivedMapViewProps: Readonly<MapViewProps> | null = null;
 
-function MockMapViewComponent(props: Readonly<MapViewProps>) {
-  lastReceivedMapViewProps = props;
-  return <div data-testid="map-view-component" />;
-}
-
 const mockLayersTransformed: LayerProps[] = [
   { id: 'transformed-layer-1', type: 'custom', render: () => null },
 ];
 
 jest.mock('../../../../src/utils/mapUtils', () => ({
   mapLayerConfigToLayerProps: jest.fn(() => mockLayersTransformed[0]),
+  computeTopToBottomOrder: jest.fn((layers: Array<{ id: string }>) => layers.map((l) => l.id)),
 }));
 
 const mockLayersBBDD: LayerConfig[] = [
@@ -51,12 +48,15 @@ describe('MapModeController', () => {
       lastReceivedMapCompareProps = props;
       return <div data-testid="map-compare-component" />;
     });
+    (MapView as unknown as jest.Mock).mockImplementation((props: MapViewProps) => {
+      lastReceivedMapViewProps = props;
+      return <div data-testid="map-view-component" />;
+    });
   });
 
   it('should render MapCompare and pass the correct props when in COMPARE mode', () => {
     render(
       <MapModeController
-        MapViewComponent={MockMapViewComponent}
         sources={[]}
         layers={mockLayersBBDD}
         interactiveLayers={['interactive-layer']}
@@ -87,7 +87,6 @@ describe('MapModeController', () => {
   it('should render MapViewComponent with interactiveLayers undefined when in COMPARE mode', () => {
     render(
       <MapModeController
-        MapViewComponent={MockMapViewComponent}
         sources={[]}
         layers={mockLayersBBDD}
         // @ts-expect-error Testing undefined case
@@ -104,6 +103,10 @@ describe('MapModeController', () => {
         onMapError={jest.fn()}
         isLoadingMapData={false}
         currentMapMode={MAP_MODES.COMPARE}
+        is3DEnabled={false}
+        combineBoundary={{ minLatitude: 0, minLongitude: 0, maxLatitude: 1, maxLongitude: 1 }}
+        maxPitch={0}
+        mapKey=""
       />,
     );
 
@@ -115,7 +118,6 @@ describe('MapModeController', () => {
   it('should render MapViewComponent with correct props when not in COMPARE mode', () => {
     render(
       <MapModeController
-        MapViewComponent={MockMapViewComponent}
         sources={[]}
         layers={mockLayersBBDD}
         interactiveLayers={['interactive-layer']}
@@ -146,7 +148,6 @@ describe('MapModeController', () => {
   it('should render MapViewComponent with interactiveLayers undefined when not in COMPARE mode', () => {
     render(
       <MapModeController
-        MapViewComponent={MockMapViewComponent}
         sources={[]}
         layers={mockLayersBBDD}
         // @ts-expect-error Testing undefined case
@@ -163,6 +164,10 @@ describe('MapModeController', () => {
         onMapError={jest.fn()}
         isLoadingMapData={false}
         currentMapMode={MAP_MODES.TWO_D_VIEW}
+        is3DEnabled={false}
+        combineBoundary={{ minLatitude: 0, minLongitude: 0, maxLatitude: 1, maxLongitude: 1 }}
+        maxPitch={0}
+        mapKey=""
       />,
     );
 

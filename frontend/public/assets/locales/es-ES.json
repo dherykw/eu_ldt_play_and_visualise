@@ -337,7 +337,7 @@
       }
     },
     "plots": {
-      "home": "Gráficos Asociados a [{{dataLayerName}}]",
+      "home": "Gráficos Asociados a {{dataLayerName}}",
       "create": "Nuevo Gráfico",
       "create_success": "Se ha añadido un nuevo gráfico",
       "edit": "Editar Gráfico",
@@ -503,7 +503,7 @@
     "discard": "Descartar",
     "keep_editing": "Seguir editando",
     "rowsPerPage": "Filas por página",
-    "removeFilter": "Eliminar filtro",
+    "removeFilter": "Borrar filtros",
     "of": "de",
     "noRows": "No hay registros",
     "only_integers": "Solo se permiten números enteros",

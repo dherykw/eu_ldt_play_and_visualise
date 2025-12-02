@@ -63,8 +63,13 @@ const PageHeader = function pageHeader({
         <Stack direction="row" spacing={1.5} alignItems="center">
           {showFilterIcon && onToggleFilters && (
             <Tooltip title="Toggle Filters">
-              <IconButton onClick={onToggleFilters} aria-label="toggle filters" size="medium">
-                <FilterListIcon />
+              <IconButton
+                onClick={onToggleFilters}
+                sx={{ backgroundColor: '#E3E9EA', borderRadius: '8px' }}
+                aria-label="toggle filters"
+                size="medium"
+              >
+                <FilterListIcon sx={{ color: '#002C5E' }} />
               </IconButton>
             </Tooltip>
           )}

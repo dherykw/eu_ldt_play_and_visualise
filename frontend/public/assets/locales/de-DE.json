@@ -337,7 +337,7 @@
       }
     },
     "plots": {
-      "home": "Diagramme zu [{{dataLayerName}}]",
+      "home": "Diagramme zu {{dataLayerName}}",
       "create": "Neues Diagramm",
       "create_success": "Ein neues Diagramm wurde hinzugefügt",
       "edit": "Diagramm bearbeiten",
@@ -505,7 +505,7 @@
     "rowsPerPage": "Zeilen pro Seite",
     "of": "von",
     "noRows": "Keine Zeilen",
-    "removeFilter": "Filter entfernen",
+    "removeFilter": "Filter löschen",
     "only_integers": "Nur ganze Zahlen sind erlaubt",
     "confirm": "Bestätigen",
     "export": "Exportieren"

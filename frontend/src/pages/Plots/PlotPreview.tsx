@@ -81,8 +81,8 @@ function PlotPreview({
   plotType,
   configuration,
   data,
-  width = 550,
-  height = 550,
+  width,
+  height,
   compactMode = false,
   color,
 }: PlotPreviewProps) {
@@ -142,63 +142,70 @@ function PlotPreview({
 
   const indexAxisValue = 'indexAxis' in plotResult ? plotResult.indexAxis : 'x';
 
+  const getScalesConfig = () => {
+    if (plotResult.type === 'bar' || plotResult.type === 'line') {
+      return {
+        x: {
+          title: {
+            display: true,
+            text: plotResult.xAxisTitle || '',
+            font: {
+              family: 'Open Sans, sans-serif',
+              size: 14,
+            },
+          },
+          ticks: {
+            autoSkip: true,
+            maxRotation: 45,
+            minRotation: 0,
+          },
+        },
+        y: {
+          title: {
+            display: true,
+            text: plotResult.yAxisTitle || '',
+            font: {
+              family: 'Open Sans, sans-serif',
+              size: 14,
+            },
+          },
+        },
+      };
+    }
+
+    if (plotResult.type === 'scatter') {
+      return {
+        x: {
+          title: {
+            display: true,
+            text: plotResult.xAxisTitle || '',
+          },
+        },
+        y: {
+          title: {
+            display: true,
+            text: plotResult.yAxisTitle || '',
+          },
+        },
+      };
+    }
+
+    return undefined;
+  };
+
+  const scales = getScalesConfig();
+
   const options = {
     ...commonOptions,
     ...(plotResult.type === 'bar' || plotResult.type === 'line'
-      ? {
-          indexAxis: indexAxisValue ?? 'x',
-          scales: {
-            x: {
-              title: {
-                display: true,
-                text: plotResult.xAxisTitle || '',
-                font: {
-                  family: 'Open Sans, sans-serif',
-                  size: 14,
-                },
-              },
-              ticks: {
-                autoSkip: true,
-                maxRotation: 45,
-                minRotation: 0,
-              },
-            },
-            y: {
-              title: {
-                display: true,
-                text: plotResult.yAxisTitle || '',
-                font: {
-                  family: 'Open Sans, sans-serif',
-                  size: 14,
-                },
-              },
-            },
-          },
-        }
+      ? { indexAxis: indexAxisValue ?? 'x' }
       : {}),
-    ...(plotResult.type === 'scatter'
-      ? {
-          scales: {
-            x: {
-              title: {
-                display: true,
-                text: plotResult.xAxisTitle || '',
-              },
-            },
-            y: {
-              title: {
-                display: true,
-                text: plotResult.yAxisTitle || '',
-              },
-            },
-          },
-        }
-      : {}),
+    ...(scales ? { scales } : {}),
   };
 
   const chartStyle = {
-    width: `${width}px`,
-    height: `${height}px`,
+    width: width ? `${width}px` : '100%',
+    height: height ? `${height}px` : '100%',
     backgroundColor: color ?? '#f8f9fa',
     padding: compactMode ? '10px' : '20px',
   };
@@ -211,8 +218,8 @@ function PlotPreview({
 }
 
 PlotPreview.defaultProps = {
-  width: 550,
-  height: 550,
+  width: undefined,
+  height: undefined,
   compactMode: false,
   color: undefined,
 };

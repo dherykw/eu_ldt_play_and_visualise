@@ -22,8 +22,9 @@ import {
   useMediaQuery,
   useTheme,
 } from '@mui/material';
-import React, { useState } from 'react';
+import React from 'react';
 import { useTranslation } from 'react-i18next';
+
 import { MAP_MODES } from '../../config/config.const';
 import PVButton from '../PVButton/PVButton';
 import { MapTrackingState } from './maps.interfaces';
@@ -37,13 +38,166 @@ interface MapButtonsProps {
   readonly onTrackingChange: (state: MapTrackingState) => void;
 }
 
-interface MapButtonConfig {
+interface Config {
   mode: string;
   icon: React.ElementType;
-  translationKey: string;
+  key: string;
 }
 
-function MapButtons({
+function RenderButtonsOrMenu(props: {
+  readonly config: Config[];
+  readonly isExpanded: boolean;
+  readonly anchorEl: HTMLElement | null;
+  readonly setAnchorEl: (el: HTMLElement | null) => void;
+  readonly currentMapMode: string;
+  readonly enabledModes: Set<string>;
+  readonly hasLayers: boolean;
+  readonly enable3D: boolean;
+  readonly t: (k: string) => string;
+  readonly TRANSLATION_PREFIX: string;
+  readonly handleSetMapMode: (mode: string) => void;
+}) {
+  const {
+    config,
+    isExpanded,
+    anchorEl,
+    setAnchorEl,
+    currentMapMode,
+    enabledModes,
+    hasLayers,
+    enable3D,
+    t,
+    TRANSLATION_PREFIX,
+    handleSetMapMode,
+  } = props;
+
+  const openMenu = Boolean(anchorEl);
+
+  const handleOpen = (event: React.MouseEvent<HTMLElement>) => {
+    setAnchorEl(event.currentTarget);
+  };
+
+  const handleClose = () => setAnchorEl(null);
+
+  const handleSelect = (mode: string) => {
+    handleSetMapMode(mode);
+    setAnchorEl(null);
+  };
+
+  const getButtonState = (button: Config) => {
+    const isCurrent = currentMapMode === button.mode;
+    const compareDisabled = button.mode === MAP_MODES.COMPARE && !hasLayers;
+    const threeDDisabled = button.mode === MAP_MODES.THREE_D_VIEW && !enable3D;
+    const modeDisabled = !enabledModes.has(button.mode);
+    const isDisabled = isCurrent || modeDisabled || compareDisabled || threeDDisabled;
+
+    return { isCurrent, isDisabled };
+  };
+
+  const getCurrentButton = config.find((b) => b.mode === currentMapMode) ?? config[0];
+
+  const theme = useTheme();
+
+  const menuItemStyles = {
+    color: theme.palette.primary.main,
+    '&.MuiButtonBase-root.MuiMenuItem-root .MuiTypography-root': {
+      ...theme.typography.buttonBold,
+    },
+    '& .MuiListItemIcon-root .MuiSvgIcon-root': {
+      // eslint-disable-next-line prefer-template
+      fill: theme.palette.primary.main + ' !important',
+    },
+    '&.Mui-selected': {
+      backgroundColor: '#0044941F',
+      color: theme.palette.primary.main,
+      opacity: 1,
+      '& .MuiListItemIcon-root .MuiSvgIcon-root': {
+        // eslint-disable-next-line prefer-template
+        fill: theme.palette.primary.main + ' !important',
+      },
+    },
+  };
+
+  if (isExpanded) {
+    return (
+      <>
+        {config.map((button) => {
+          const { isCurrent, isDisabled } = getButtonState(button);
+          return (
+            <PVButton
+              key={button.mode}
+              variants={{ type: 'primary', scope: 'map' }}
+              modifiers={{ selected: isCurrent, disabled: isDisabled }}
+              onClick={() => handleSetMapMode(button.mode)}
+            >
+              <button.icon />
+              {t(`${TRANSLATION_PREFIX}.${button.key}`)}
+            </PVButton>
+          );
+        })}
+      </>
+    );
+  }
+
+  return (
+    <>
+      <PVButton
+        variants={{ type: 'primary', scope: 'map' }}
+        onClick={handleOpen}
+        modifiers={{
+          selected: config.some((b) => b.mode === currentMapMode),
+        }}
+      >
+        {React.createElement(getCurrentButton.icon)}
+        {t(`${TRANSLATION_PREFIX}.${getCurrentButton.key}`)}
+        <ExpandMoreIcon />
+      </PVButton>
+
+      <Menu
+        anchorEl={anchorEl}
+        open={openMenu}
+        onClose={handleClose}
+        transformOrigin={{ horizontal: 'left', vertical: 'top' }}
+        anchorOrigin={{ horizontal: 'left', vertical: 'bottom' }}
+      >
+        {config.map((button) => {
+          const { isCurrent, isDisabled } = getButtonState(button);
+          return (
+            <MenuItem
+              key={button.mode}
+              onClick={() => handleSelect(button.mode)}
+              disabled={isDisabled}
+              selected={isCurrent}
+              sx={menuItemStyles}
+            >
+              <ListItemIcon sx={{ color: 'inherit' }}>
+                <button.icon />
+              </ListItemIcon>
+              <ListItemText primary={t(`${TRANSLATION_PREFIX}.${button.key}`)} />
+            </MenuItem>
+          );
+        })}
+      </Menu>
+    </>
+  );
+}
+
+function Separator() {
+  return (
+    <Box
+      sx={{
+        width: '3px',
+        height: '24px',
+        backgroundColor: '#C4C9CF',
+        mx: '0px',
+        borderRadius: '8px',
+        flexShrink: 0,
+      }}
+    />
+  );
+}
+
+export default function MapButtons({
   handleSetMapMode,
   currentMapMode,
   hasLayers,
@@ -51,71 +205,28 @@ function MapButtons({
   onTrackingChange,
 }: MapButtonsProps) {
   const { t } = useTranslation();
-  const TRANSLATION_PREFIX = 'domains.maps.buttons';
-  const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
-  const open = Boolean(anchorEl);
-  const theme = useTheme();
-  const isLgScreen = useMediaQuery(theme.breakpoints.up('lg'));
 
-  // Define which modes are enabled
+  const isLg = useMediaQuery('(min-width:1330px)');
+  const isViewExpanded = useMediaQuery('(min-width:1500px)');
+
+  const [anchorMain, setAnchorMain] = React.useState<HTMLElement | null>(null);
+  const [anchorView, setAnchorView] = React.useState<HTMLElement | null>(null);
+
+  const TRANSLATION_PREFIX = 'domains.maps.buttons';
+
   const enabledModes = new Set([MAP_MODES.TWO_D_VIEW, MAP_MODES.COMPARE, MAP_MODES.THREE_D_VIEW]);
 
-  const mainButtonsConfig: MapButtonConfig[] = [
-    { mode: MAP_MODES.REPORT, icon: AssessmentOutlinedIcon, translationKey: 'report' },
-    { mode: MAP_MODES.SUMMARY, icon: InfoOutlineIcon, translationKey: 'summary' },
-    { mode: MAP_MODES.COMPARE, icon: CompareIcon, translationKey: 'compare' },
+  const mainButtonsConfig: Config[] = [
+    { mode: MAP_MODES.REPORT, icon: AssessmentOutlinedIcon, key: 'report' },
+    { mode: MAP_MODES.SUMMARY, icon: InfoOutlineIcon, key: 'summary' },
+    { mode: MAP_MODES.COMPARE, icon: CompareIcon, key: 'compare' },
   ];
 
-  const viewButtonsConfig: MapButtonConfig[] = [
-    { mode: MAP_MODES.TWO_D_VIEW, icon: ViewQuiltOutlinedIcon, translationKey: '2Dview' },
-    { mode: MAP_MODES.THREE_D_VIEW, icon: ThreeDRotationIcon, translationKey: '3Dview' },
-    { mode: MAP_MODES.FIRST_PERSON_VIEW, icon: VideocamOutlined, translationKey: '1stPersonView' },
+  const viewButtonsConfig: Config[] = [
+    { mode: MAP_MODES.TWO_D_VIEW, icon: ViewQuiltOutlinedIcon, key: '2Dview' },
+    { mode: MAP_MODES.THREE_D_VIEW, icon: ThreeDRotationIcon, key: '3Dview' },
+    { mode: MAP_MODES.FIRST_PERSON_VIEW, icon: VideocamOutlined, key: '1stPersonView' },
   ];
-
-  const handleMenuClick = (event: React.MouseEvent<HTMLElement>) => {
-    setAnchorEl(event.currentTarget);
-  };
-
-  const handleMenuClose = () => {
-    setAnchorEl(null);
-  };
-
-  const handleViewModeSelect = (mode: string) => {
-    handleSetMapMode(mode);
-    handleMenuClose();
-  };
-
-  const getCurrentViewIcon = () => {
-    const currentViewButton = viewButtonsConfig.find((b) => b.mode === currentMapMode);
-    return currentViewButton ? currentViewButton.icon : ViewQuiltOutlinedIcon;
-  };
-
-  const getCurrentViewLabel = () => {
-    const currentViewButton = viewButtonsConfig.find((b) => b.mode === currentMapMode);
-    return currentViewButton
-      ? t(`${TRANSLATION_PREFIX}.${currentViewButton.translationKey}`)
-      : t(`${TRANSLATION_PREFIX}.2Dview`);
-  };
-
-  const renderModeButton = (button: MapButtonConfig, allowCompareCheck = false) => {
-    const isCurrentMode = currentMapMode === button.mode;
-    const compareDisabled = allowCompareCheck && button.mode === MAP_MODES.COMPARE && !hasLayers;
-    const threeDDisabled = button.mode === MAP_MODES.THREE_D_VIEW && !enable3D;
-    const isModeDisabled = isCurrentMode || !enabledModes.has(button.mode);
-    const isDisabled = isModeDisabled || compareDisabled || threeDDisabled;
-
-    return (
-      <PVButton
-        key={button.mode}
-        variants={{ type: 'primary', scope: 'map' }}
-        modifiers={{ selected: isCurrentMode, disabled: isDisabled }}
-        onClick={() => handleSetMapMode(button.mode)}
-      >
-        <button.icon />
-        {t(`${TRANSLATION_PREFIX}.${button.translationKey}`)}
-      </PVButton>
-    );
-  };
 
   return (
     <Box
@@ -124,91 +235,43 @@ function MapButtons({
         flexDirection: 'row',
         alignItems: 'center',
         gap: 1,
-        marginLeft: '8px',
+        ml: '8px',
       }}
       data-testid="map-actions-buttons"
     >
-      {mainButtonsConfig.map((button) => renderModeButton(button, true))}
-
-      <Box
-        sx={{
-          width: '3px',
-          height: '24px',
-          backgroundColor: '#C4C9CF',
-          marginRight: '8px',
-          marginLeft: '8px',
-        }}
+      <RenderButtonsOrMenu
+        config={mainButtonsConfig}
+        isExpanded={isLg}
+        anchorEl={anchorMain}
+        setAnchorEl={setAnchorMain}
+        currentMapMode={currentMapMode}
+        enabledModes={enabledModes}
+        hasLayers={hasLayers}
+        enable3D={enable3D}
+        t={t}
+        TRANSLATION_PREFIX={TRANSLATION_PREFIX}
+        handleSetMapMode={handleSetMapMode}
       />
+
+      <Separator />
 
       <MapTracking onTrackingChange={onTrackingChange} />
 
-      <Box
-        sx={{
-          width: '3px',
-          height: '24px',
-          backgroundColor: '#C4C9CF',
-          marginRight: '8px',
-          marginLeft: '8px',
-        }}
+      <Separator />
+
+      <RenderButtonsOrMenu
+        config={viewButtonsConfig}
+        isExpanded={isViewExpanded}
+        anchorEl={anchorView}
+        setAnchorEl={setAnchorView}
+        currentMapMode={currentMapMode}
+        enabledModes={enabledModes}
+        hasLayers={hasLayers}
+        enable3D={enable3D}
+        t={t}
+        TRANSLATION_PREFIX={TRANSLATION_PREFIX}
+        handleSetMapMode={handleSetMapMode}
       />
-
-      {isLgScreen ? (
-        viewButtonsConfig.map((button) => renderModeButton(button))
-      ) : (
-        <>
-          <PVButton
-            variants={{ type: 'primary', scope: 'map' }}
-            onClick={handleMenuClick}
-            modifiers={{ selected: viewButtonsConfig.some((b) => b.mode === currentMapMode) }}
-          >
-            {React.createElement(getCurrentViewIcon())}
-            {getCurrentViewLabel()}
-            <ExpandMoreIcon />
-          </PVButton>
-
-          <Menu
-            data-testid="maps-view-mode-menu"
-            anchorEl={anchorEl}
-            open={open}
-            onClose={handleMenuClose}
-            slotProps={{
-              paper: {
-                'aria-labelledby': 'view-mode-button',
-              },
-            }}
-            transformOrigin={{ horizontal: 'left', vertical: 'top' }}
-            anchorOrigin={{ horizontal: 'left', vertical: 'bottom' }}
-          >
-            {viewButtonsConfig.map((button) => {
-              const isCurrentMode = currentMapMode === button.mode;
-              const threeDDisabled = button.mode === MAP_MODES.THREE_D_VIEW && !enable3D;
-              const isDisabled = isCurrentMode || !enabledModes.has(button.mode) || threeDDisabled;
-
-              return (
-                <MenuItem
-                  key={button.mode}
-                  onClick={() => handleViewModeSelect(button.mode)}
-                  disabled={isDisabled}
-                  selected={isCurrentMode}
-                  sx={{
-                    '&.Mui-selected': {
-                      backgroundColor: '#004494',
-                      color: '#ffffffff',
-                    },
-                  }}
-                >
-                  <ListItemIcon>
-                    <button.icon />
-                  </ListItemIcon>
-                  <ListItemText primary={t(`${TRANSLATION_PREFIX}.${button.translationKey}`)} />
-                </MenuItem>
-              );
-            })}
-          </Menu>
-        </>
-      )}
     </Box>
   );
 }
-
-export default MapButtons;

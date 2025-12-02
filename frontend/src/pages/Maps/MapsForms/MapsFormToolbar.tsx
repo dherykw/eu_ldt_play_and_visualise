@@ -13,9 +13,9 @@ import { useTranslation } from 'react-i18next';
 import ArrowRightIcon from '../../../assets/icons/ArrowRightIcon';
 import FormButtons from '../../../components/Forms/FormButtons';
 import MapButtons from '../../../components/Maps/MapButtons';
+import { MapTrackingState } from '../../../components/Maps/maps.interfaces';
 import PVButton from '../../../components/PVButton/PVButton';
 import { MAP_MODES } from '../../../config/config.const';
-import { MapTrackingState } from '../../../components/Maps/maps.interfaces';
 
 interface MapsFormToolbarProps {
   readonly isSidebarOpen: boolean;
@@ -84,9 +84,13 @@ function MapsFormToolbar({
         <Box
           sx={{
             width: '3px',
+            height: '24px',
             backgroundColor: '#C4C9CF',
-            marginRight: '16px',
+            marginRight: '8px',
             marginLeft: '8px',
+            borderRadius: '8px',
+            flexShrink: 0,
+            alignSelf: 'center',
           }}
         />
         <FormButtons

@@ -143,8 +143,8 @@ describe('PlotPreview Component', () => {
       <PlotPreview plotType="BAR_DIAGRAM" configuration={mockConfiguration} data={mockData} />,
     );
     const div = container.firstChild as HTMLElement;
-    expect(div.style.width).toBe('550px');
-    expect(div.style.height).toBe('550px');
+    expect(div.style.width).toBe('100%');
+    expect(div.style.height).toBe('100%');
 
     rerender(
       <PlotPreview

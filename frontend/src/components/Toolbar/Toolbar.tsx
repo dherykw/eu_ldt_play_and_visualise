@@ -85,24 +85,24 @@ function Toolbar() {
             <>
               <Tooltip title={t('toolbar.buttons.settings')}>
                 <IconButton onClick={handleSettings} data-testid="settings-button">
-                  <SettingsOutlinedIcon />
+                  <SettingsOutlinedIcon sx={{ color: '#6F797A' }} />
                 </IconButton>
               </Tooltip>
               <Tooltip title={t('toolbar.buttons.help')}>
                 <IconButton onClick={handleHelp} data-testid="help-button">
-                  <HelpOutlineOutlinedIcon />
+                  <HelpOutlineOutlinedIcon sx={{ color: '#6F797A' }} />
                 </IconButton>
               </Tooltip>
               <Tooltip title={t('toolbar.buttons.notifications')}>
                 <IconButton onClick={handleNotifications} data-testid="notifications-button">
-                  <NotificationsActiveOutlinedIcon />
+                  <NotificationsActiveOutlinedIcon sx={{ color: '#6F797A' }} />
                 </IconButton>
               </Tooltip>
             </>
           )}
           <Tooltip title={t('toolbar.buttons.account')}>
             <IconButton onClick={handleAccountMenuOpen} data-testid="account-button">
-              <AccountCircleOutlinedIcon />
+              <AccountCircleOutlinedIcon sx={{ color: '#6F797A' }} />
             </IconButton>
           </Tooltip>
         </div>

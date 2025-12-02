@@ -405,7 +405,7 @@
       }
     },
     "plots": {
-      "home": "Plots Associated to [{{dataLayerName}}]",
+      "home": "Plots Associated to {{dataLayerName}}",
       "create": "New Plot",
       "create_success": "A new plot has been added",
       "edit": "Edit Plot",
@@ -571,7 +571,7 @@
     "discard": "Discard",
     "keep_editing": "Keep editing",
     "rowsPerPage": "Rows per page",
-    "removeFilter": "Remove filter",
+    "removeFilter": "Clear filters",
     "of": "of",
     "noRows": "No rows",
     "only_integers": "Only integers are allowed",

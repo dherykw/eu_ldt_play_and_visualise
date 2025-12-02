@@ -8,6 +8,7 @@
  */
 import {
   Autocomplete,
+  Box,
   CircularProgress,
   FormControl,
   FormHelperText,
@@ -25,6 +26,8 @@ import {
 import { useTranslation } from 'react-i18next';
 
 import { ExpandMore } from '@mui/icons-material';
+import RadioButtonCheckedIcon from '@mui/icons-material/RadioButtonChecked';
+import RadioButtonUncheckedIcon from '@mui/icons-material/RadioButtonUnchecked';
 import { IFilter } from '../../config/interfaces';
 import { useApiService } from '../../context/ApiServiceContext';
 import useList from '../../hooks/useList';
@@ -157,6 +160,37 @@ export default function PVDataSelect<
                 if (!value) return false;
                 const isEqual = String(option[valueKey]) === String(value[valueKey]);
                 return isEqual;
+              }}
+              renderOption={(renderProps, option) => {
+                const isSelected = multiple
+                  ? selectedOptions.some(
+                      (selected) => String(selected[valueKey]) === String(option[valueKey]),
+                    )
+                  : selectedOptions[0] &&
+                    String(selectedOptions[0][valueKey]) === String(option[valueKey]);
+                return (
+                  <Box
+                    component="li"
+                    // eslint-disable-next-line react/jsx-props-no-spreading
+                    {...renderProps}
+                    sx={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 1,
+                    }}
+                  >
+                    {!multiple && (
+                      <>
+                        {isSelected ? (
+                          <RadioButtonCheckedIcon sx={{ color: 'primary.main', fontSize: 20 }} />
+                        ) : (
+                          <RadioButtonUncheckedIcon sx={{ color: 'grey.400', fontSize: 20 }} />
+                        )}
+                      </>
+                    )}
+                    {String(option[getOptionLabelKey])}
+                  </Box>
+                );
               }}
               noOptionsText={(() => {
                 if (options.length === 0) {

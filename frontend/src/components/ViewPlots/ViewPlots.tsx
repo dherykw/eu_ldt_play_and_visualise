@@ -195,15 +195,15 @@ function ViewPlots({ plots }: ViewPlotsProps) {
                 </IconButton>
               </Box>
             </AccordionSummary>
-            <PlotPreview
-              plotType={plotData.plotInfo.plotType}
-              configuration={plotData.plotInfo.configuration}
-              data={plotData.layerData}
-              width={300}
-              height={300}
-              compactMode
-              color="#F0F2F5"
-            />
+            <Box sx={{ width: '100%', height: '300px', padding: '8px' }}>
+              <PlotPreview
+                plotType={plotData.plotInfo.plotType}
+                configuration={plotData.plotInfo.configuration}
+                data={plotData.layerData}
+                compactMode
+                color="#F0F2F5"
+              />
+            </Box>
           </Accordion>
         );
       })}

@@ -31,7 +31,7 @@ interface MapsFormToolbarProps {
   readonly onSave: () => void;
   readonly handleValidateFields: () => Promise<boolean>;
   readonly enable3D: boolean;
-  readonly isEditContext: boolean;
+  readonly mapId?: string;
   readonly onTrackingChange: (state: MapTrackingState) => void;
 }
 
@@ -49,7 +49,7 @@ function MapsFormToolbar({
   hasLayers,
   handleValidateFields,
   enable3D,
-  isEditContext,
+  mapId,
   onTrackingChange,
 }: MapsFormToolbarProps): React.ReactElement {
   const { t } = useTranslation();
@@ -78,7 +78,7 @@ function MapsFormToolbar({
           currentMapMode={currentMapMode}
           hasLayers={hasLayers}
           enable3D={enable3D}
-          isEditContext={isEditContext}
+          mapId={mapId}
           onTrackingChange={onTrackingChange}
         />
         <Box

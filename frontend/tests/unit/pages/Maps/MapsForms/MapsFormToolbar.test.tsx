@@ -25,7 +25,7 @@ describe('MapsFormToolbar', () => {
     onSave: jest.fn(),
     handleValidateFields: jest.fn(),
     enable3D: false,
-    isEditContext: false,
+    mapId: undefined,
     onTrackingChange: jest.fn(),
   };
 
@@ -49,7 +49,7 @@ describe('MapsFormToolbar', () => {
         onSave={defaultProps.onSave}
         handleValidateFields={defaultProps.handleValidateFields}
         enable3D={false}
-        isEditContext={defaultProps.isEditContext}
+        mapId={defaultProps.mapId}
         onTrackingChange={defaultProps.onTrackingChange}
       />,
     );
@@ -74,7 +74,7 @@ describe('MapsFormToolbar', () => {
         onSave={defaultProps.onSave}
         handleValidateFields={defaultProps.handleValidateFields}
         enable3D={false}
-        isEditContext={defaultProps.isEditContext}
+        mapId={defaultProps.mapId}
         onTrackingChange={defaultProps.onTrackingChange}
       />,
     );
@@ -99,7 +99,7 @@ describe('MapsFormToolbar', () => {
         onSave={defaultProps.onSave}
         handleValidateFields={defaultProps.handleValidateFields}
         enable3D={false}
-        isEditContext={defaultProps.isEditContext}
+        mapId={defaultProps.mapId}
         onTrackingChange={defaultProps.onTrackingChange}
       />,
     );
@@ -124,7 +124,7 @@ describe('MapsFormToolbar', () => {
         onSave={defaultProps.onSave}
         handleValidateFields={defaultProps.handleValidateFields}
         enable3D={false}
-        isEditContext={defaultProps.isEditContext}
+        mapId={defaultProps.mapId}
         onTrackingChange={defaultProps.onTrackingChange}
       />,
     );
@@ -148,7 +148,7 @@ describe('MapsFormToolbar', () => {
         onSave={defaultProps.onSave}
         handleValidateFields={defaultProps.handleValidateFields}
         enable3D={false}
-        isEditContext={defaultProps.isEditContext}
+        mapId={defaultProps.mapId}
         onTrackingChange={defaultProps.onTrackingChange}
       />,
     );
@@ -182,7 +182,7 @@ describe('MapsFormToolbar', () => {
         onSave={defaultProps.onSave}
         handleValidateFields={defaultProps.handleValidateFields}
         enable3D={false}
-        isEditContext={defaultProps.isEditContext}
+        mapId={defaultProps.mapId}
         onTrackingChange={defaultProps.onTrackingChange}
       />,
     );
@@ -206,7 +206,7 @@ describe('MapsFormToolbar', () => {
         onSave={defaultProps.onSave}
         handleValidateFields={defaultProps.handleValidateFields}
         enable3D={false}
-        isEditContext={defaultProps.isEditContext}
+        mapId={defaultProps.mapId}
         onTrackingChange={defaultProps.onTrackingChange}
       />,
     );
@@ -227,7 +227,7 @@ describe('MapsFormToolbar', () => {
         onSave={defaultProps.onSave}
         handleValidateFields={defaultProps.handleValidateFields}
         enable3D={false}
-        isEditContext={defaultProps.isEditContext}
+        mapId={defaultProps.mapId}
         onTrackingChange={defaultProps.onTrackingChange}
       />,
     );
@@ -250,7 +250,7 @@ describe('MapsFormToolbar', () => {
         onSave={defaultProps.onSave}
         handleValidateFields={defaultProps.handleValidateFields}
         enable3D={false}
-        isEditContext={defaultProps.isEditContext}
+        mapId={defaultProps.mapId}
         onTrackingChange={defaultProps.onTrackingChange}
       />,
     );
@@ -271,7 +271,7 @@ describe('MapsFormToolbar', () => {
         onSave={defaultProps.onSave}
         handleValidateFields={defaultProps.handleValidateFields}
         enable3D={false}
-        isEditContext={defaultProps.isEditContext}
+        mapId={defaultProps.mapId}
         onTrackingChange={defaultProps.onTrackingChange}
       />,
     );
@@ -294,7 +294,7 @@ describe('MapsFormToolbar', () => {
         onSave={defaultProps.onSave}
         handleValidateFields={defaultProps.handleValidateFields}
         enable3D={false}
-        isEditContext={defaultProps.isEditContext}
+        mapId={defaultProps.mapId}
         onTrackingChange={defaultProps.onTrackingChange}
       />,
     );
@@ -319,7 +319,7 @@ describe('MapsFormToolbar', () => {
         onSave={defaultProps.onSave}
         handleValidateFields={defaultProps.handleValidateFields}
         enable3D={false}
-        isEditContext={defaultProps.isEditContext}
+        mapId={defaultProps.mapId}
         onTrackingChange={defaultProps.onTrackingChange}
       />,
     );

@@ -560,13 +560,13 @@ function MapsForm({
 
   const handleSetMapMode = useCallback(
     (mode: string) => {
-      if (mode === MAP_MODES.REPORT && isEditContext && initialData?.id) {
+      if (mode === MAP_MODES.REPORT && initialData?.id) {
         navigate(APP_ROUTES.REPORTS.replace(':mapId', initialData.id));
       } else {
         setCurrentMapMode(mode);
       }
     },
-    [navigate, isEditContext, initialData?.id],
+    [navigate, initialData?.id],
   );
 
   const [trackingState, setTrackingState] = useState<MapTrackingState>({
@@ -593,7 +593,7 @@ function MapsForm({
       hasLayers={layerFields.length > 0}
       handleValidateFields={handleValidateBeforeSave}
       enable3D={is3DEnabled}
-      isEditContext={isEditContext}
+      mapId={initialData?.id}
       onTrackingChange={setTrackingState}
     />
   );

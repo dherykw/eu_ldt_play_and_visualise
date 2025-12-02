@@ -28,14 +28,14 @@ describe('MapButtons', () => {
     (mediaQuery.default as jest.Mock).mockReturnValue(false);
   });
 
-  it('should render correctly with default props and isEditContext false', () => {
+  it('should render correctly with default props and no mapId', () => {
     render(
       <MapButtons
         handleSetMapMode={mockHandleSetMode}
         currentMapMode={MAP_MODES.SUMMARY}
         hasLayers
         enable3D={false}
-        isEditContext={false}
+        mapId={undefined}
         onTrackingChange={() => {}}
       />,
     );
@@ -53,14 +53,14 @@ describe('MapButtons', () => {
     expect(reportButton).toBeDisabled();
   });
 
-  it('should enable report button when isEditContext is true', () => {
+  it('should enable report button when mapId is provided', () => {
     render(
       <MapButtons
         handleSetMapMode={mockHandleSetMode}
         currentMapMode={MAP_MODES.TWO_D_VIEW}
         hasLayers
         enable3D={false}
-        isEditContext
+        mapId="123"
         onTrackingChange={() => {}}
       />,
     );
@@ -69,14 +69,14 @@ describe('MapButtons', () => {
     expect(reportButton).toBeEnabled();
   });
 
-  it('should disable report button when isEditContext is true but report is current mode', () => {
+  it('should disable report button when mapId is provided but report is current mode', () => {
     render(
       <MapButtons
         handleSetMapMode={mockHandleSetMode}
         currentMapMode={MAP_MODES.REPORT}
         hasLayers
         enable3D={false}
-        isEditContext
+        mapId="123"
         onTrackingChange={() => {}}
       />,
     );
@@ -85,14 +85,14 @@ describe('MapButtons', () => {
     expect(reportButton).toBeDisabled();
   });
 
-  it('should call handleSetMapMode when report button is clicked in edit context', () => {
+  it('should call handleSetMapMode when report button is clicked with mapId', () => {
     render(
       <MapButtons
         handleSetMapMode={mockHandleSetMode}
         currentMapMode={MAP_MODES.TWO_D_VIEW}
         hasLayers
         enable3D
-        isEditContext
+        mapId="123"
         onTrackingChange={() => {}}
       />,
     );
@@ -112,7 +112,7 @@ describe('MapButtons', () => {
         currentMapMode={MAP_MODES.TWO_D_VIEW}
         hasLayers
         enable3D={false}
-        isEditContext={false}
+        mapId={undefined}
         onTrackingChange={() => {}}
       />,
     );
@@ -133,7 +133,7 @@ describe('MapButtons', () => {
         currentMapMode={MAP_MODES.TWO_D_VIEW}
         hasLayers
         enable3D
-        isEditContext={false}
+        mapId={undefined}
         onTrackingChange={() => {}}
       />,
     );
@@ -152,7 +152,7 @@ describe('MapButtons', () => {
         currentMapMode={MAP_MODES.TWO_D_VIEW}
         hasLayers
         enable3D
-        isEditContext={false}
+        mapId={undefined}
         onTrackingChange={() => {}}
       />,
     );
@@ -171,7 +171,7 @@ describe('MapButtons', () => {
         currentMapMode={MAP_MODES.TWO_D_VIEW}
         hasLayers
         enable3D
-        isEditContext={false}
+        mapId={undefined}
         onTrackingChange={() => {}}
       />,
     );
@@ -195,7 +195,7 @@ describe('MapButtons', () => {
         currentMapMode={MAP_MODES.REPORT}
         hasLayers
         enable3D
-        isEditContext
+        mapId="123"
         onTrackingChange={() => {}}
       />,
     );
@@ -212,7 +212,7 @@ describe('MapButtons', () => {
         currentMapMode={MAP_MODES.SUMMARY}
         hasLayers
         enable3D={false}
-        isEditContext={false}
+        mapId={undefined}
         onTrackingChange={() => {}}
       />,
     );
@@ -239,7 +239,7 @@ describe('MapButtons', () => {
         currentMapMode={MAP_MODES.TWO_D_VIEW}
         hasLayers
         enable3D
-        isEditContext={false}
+        mapId={undefined}
         onTrackingChange={() => {}}
       />,
     );
@@ -265,7 +265,7 @@ describe('MapButtons', () => {
         currentMapMode={MAP_MODES.TWO_D_VIEW}
         hasLayers
         enable3D={false}
-        isEditContext={false}
+        mapId={undefined}
         onTrackingChange={() => {}}
       />,
     );
@@ -289,7 +289,7 @@ describe('MapButtons', () => {
         currentMapMode={MAP_MODES.SUMMARY}
         hasLayers
         enable3D
-        isEditContext={false}
+        mapId={undefined}
         onTrackingChange={() => {}}
       />,
     );
@@ -309,7 +309,7 @@ describe('MapButtons', () => {
         currentMapMode={MAP_MODES.TWO_D_VIEW}
         hasLayers={false}
         enable3D
-        isEditContext={false}
+        mapId={undefined}
         onTrackingChange={() => {}}
       />,
     );
@@ -331,7 +331,7 @@ describe('MapButtons', () => {
         currentMapMode={MAP_MODES.SUMMARY}
         hasLayers
         enable3D
-        isEditContext={false}
+        mapId={undefined}
         onTrackingChange={() => {}}
       />,
     );

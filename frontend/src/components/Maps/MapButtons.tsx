@@ -35,7 +35,7 @@ interface MapButtonsProps {
   readonly currentMapMode: string;
   readonly hasLayers: boolean;
   readonly enable3D: boolean;
-  readonly isEditContext: boolean;
+  readonly mapId?: string;
   readonly onTrackingChange: (state: MapTrackingState) => void;
 }
 
@@ -50,7 +50,7 @@ function MapButtons({
   currentMapMode,
   hasLayers,
   enable3D,
-  isEditContext,
+  mapId,
   onTrackingChange,
 }: MapButtonsProps) {
   const { t } = useTranslation();
@@ -64,7 +64,7 @@ function MapButtons({
     MAP_MODES.TWO_D_VIEW,
     MAP_MODES.COMPARE,
     MAP_MODES.THREE_D_VIEW,
-    ...(isEditContext ? [MAP_MODES.REPORT] : []),
+    ...(mapId ? [MAP_MODES.REPORT] : []),
   ]);
 
   const mainButtonsConfig: MapButtonConfig[] = [
@@ -108,7 +108,7 @@ function MapButtons({
     const isCurrentMode = currentMapMode === button.mode;
     const compareDisabled = allowCompareCheck && button.mode === MAP_MODES.COMPARE && !hasLayers;
     const threeDDisabled = button.mode === MAP_MODES.THREE_D_VIEW && !enable3D;
-    const reportDisabled = button.mode === MAP_MODES.REPORT && !isEditContext;
+    const reportDisabled = button.mode === MAP_MODES.REPORT && !mapId;
     const isModeDisabled = isCurrentMode || !enabledModes.has(button.mode);
     const isDisabled = isModeDisabled || compareDisabled || threeDDisabled || reportDisabled;
 

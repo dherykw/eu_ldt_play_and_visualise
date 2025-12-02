@@ -2,7 +2,7 @@
 # Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
 # Authors:
 #   Piotr Gajownik
-@TS12576 @TP12536 @mode:serial
+@TS12576 @TP12536
 Feature: [P&V-DAT02] Modify a data source
 
   Background:
@@ -57,8 +57,8 @@ Feature: [P&V-DAT02] Modify a data source
 
   @TC12580 @admin
   Scenario Outline: P&V-DAT02-FTC04 - The system displays a validation error when attempting to modify a data source with missing required fields
-    And I filter data source with "AT_Edit_P"
-    And I open more "AT_Edit_P" data source
+    And I filter data source with "AT_Airports"
+    And I open more "AT_Airports" data source
     And I click "Edit" menu item
     When I fill required fields for data source:
       | Name   | Source Configuration Type | Source Configuration Url | Security Configuration Type | Auth Server  | Client ID  | Client Secret  |
@@ -66,18 +66,18 @@ Feature: [P&V-DAT02] Modify a data source
     Then error message "This field is required" appear for required field
 
     Examples:
-      | Name      | SourceConfigurationType | SourceConfigurationUrl | AuthServer             | ClientID | ClientSecret |
-      |           | EU LDT Data Platform    | http://localhost:1233/ | http://localhost:1233/ | testId   | testSecret   |
-      | AT_Edit_P |                         | http://localhost:1233/ | http://localhost:1233/ | testId   | testSecret   |
-      | AT_Edit_P | EU LDT Data Platform    |                        | http://localhost:1233/ | testId   | testSecret   |
-      | AT_Edit_P | EU LDT Data Platform    | http://localhost:1233/ |                        | testId   | testSecret   |
-      | AT_Edit_P | EU LDT Data Platform    | http://localhost:1233/ | http://localhost:1233/ |          | testSecret   |
-      | AT_Edit_P | EU LDT Data Platform    | http://localhost:1233/ | http://localhost:1233/ | testId   |              |
+      | Name          | SourceConfigurationType | SourceConfigurationUrl | AuthServer             | ClientID | ClientSecret |
+      |               | EU LDT Data Platform    | http://localhost:1233/ | http://localhost:1233/ | testId   | testSecret   |
+      | AT_Airports_e |                         | http://localhost:1233/ | http://localhost:1233/ | testId   | testSecret   |
+      | AT_Airports_e | EU LDT Data Platform    |                        | http://localhost:1233/ | testId   | testSecret   |
+      | AT_Airports_e | EU LDT Data Platform    | http://localhost:1233/ |                        | testId   | testSecret   |
+      | AT_Airports_e | EU LDT Data Platform    | http://localhost:1233/ | http://localhost:1233/ |          | testSecret   |
+      | AT_Airports_e | EU LDT Data Platform    | http://localhost:1233/ | http://localhost:1233/ | testId   |              |
 
   @TC12580 @admin
   Scenario Outline: P&V-DAT02-FTC05 - The system displays a validation error when trying to modify a data source with invalid data
-    And I filter data source with "AT_Edit_P"
-    And I open more "AT_Edit_P" data source
+    And I filter data source with "AT_Airports"
+    And I open more "AT_Airports" data source
     And I click "Edit" menu item
     When I fill required fields for data source:
       | Name   | Source Configuration Type | Source Configuration Url | Security Configuration Type | Auth Server  | Client ID  | Client Secret  |
@@ -86,9 +86,9 @@ Feature: [P&V-DAT02] Modify a data source
     Then error message "Invalid URL" appear for required field
 
     Examples:
-      | Name     | SourceConfigurationUrl | AuthServer             | ClientID | ClientSecret |
-      | TestName | test                   | http://localhost:1233/ | testId   | testSecret   |
-      | TestName | http://localhost:1233/ | test                   | testId   | testSecret   |
+      | Name          | SourceConfigurationUrl | AuthServer             | ClientID | ClientSecret |
+      | AT_Airports_e | test                   | http://localhost:1233/ | testId   | testSecret   |
+      | AT_Airports_e | http://localhost:1233/ | test                   | testId   | testSecret   |
 
   @TC12582 @admin
   Scenario: P&V-DAT02-FTC06 - The system displays a validation error when trying to modify a data source into one that already exists
@@ -96,14 +96,14 @@ Feature: [P&V-DAT02] Modify a data source
     And I open more "AT_Edit_Ex" data source
     And I click "Edit" menu item
     When I fill required fields for data source:
-      | Name      | Source Configuration Type | Source Configuration Url | Security Configuration Type |
-      | AT_Edit_P | External                  | http://localhost:3211/   | EU LDT IDENTITY MANAGEMENT  |
+      | Name     | Source Configuration Type | Source Configuration Url | Security Configuration Type |
+      | AT_Reefs | External                  | http://localhost:3211/   | EU LDT IDENTITY MANAGEMENT  |
     Then error message "Data Source name already exists" appear for field
 
   @TC12583 @admin
   Scenario: P&V-DAT02-FTC07 - The system does not modify a data source when the creation is cancelled
-    And I filter data source with "AT_Edit_P"
-    And I open more "AT_Edit_P" data source
+    And I filter data source with "AT_Edit_Ex"
+    And I open more "AT_Edit_Ex" data source
     And I click "Edit" menu item
     When I fill required fields for data source:
       | Name       | Source Configuration Type | Source Configuration Url | Security Configuration Type |
@@ -116,16 +116,16 @@ Feature: [P&V-DAT02] Modify a data source
 
   @TC12589 @admin
   Scenario: P&V-DAT02-FTC08 - The system does not modify the data source when the system is unavailable
-    And I filter data source with "AT_Edit_P"
-    And I open more "AT_Edit_P" data source
+    And I filter data source with "AT_Airports"
+    And I open more "AT_Airports" data source
     And I click "Edit" menu item
     When I fill required fields for data source:
-      | Name       | Source Configuration Type | Source Configuration Url | Security Configuration Type |
-      | AT_Edit_PL | EU LDT Data Platform      | http://localhost:3211/   | EU LDT IDENTITY MANAGEMENT  |
+      | Name          | Source Configuration Type | Source Configuration Url | Security Configuration Type |
+      | AT_Airports_e | EU LDT Data Platform      | http://localhost:3211/   | EU LDT IDENTITY MANAGEMENT  |
     And data source is unavailable for saving
     And I click "Save" button
     Then warning dialog "Save" appear
     When I click "Save" button
     Then "Data Source has been updated." message is not displayed
-    And new "AT_Edit_PL" data source is not displayed in list
+    And new "AT_Airports_e" data source is not displayed in list
     And error message "Error saving Data Source" appear

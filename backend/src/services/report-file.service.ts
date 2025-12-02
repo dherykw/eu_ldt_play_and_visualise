@@ -13,18 +13,24 @@ import {
   PdfBuilder,
   ReportImageInput,
 } from '../utils/PdfBuilder.js';
+import {
+  preparePlotConfigurations,
+  generatePlotImages,
+} from '../utils/report.utils.js';
+
+export const MAIN_IMAGE_DIMENSIONS = { width: 1100, height: 620 };
 
 async function generatePdf(
   report: ReportWithMapResponse,
   mapImage: Buffer,
-  reportDate: Date
+  reportDate: Date,
+  secondaryImages: ReportImageInput[]
 ) {
   const mainImage: ReportImageInput = {
     buffer: mapImage,
-    dimensions: { width: 800, height: 600 },
+    dimensions: MAIN_IMAGE_DIMENSIONS,
     format: 'PNG',
   };
-  const secondaryImages: ReportImageInput[] = [];
   const title = report.name;
   const builder = new PdfBuilder(PDF_CONFIG_DEFAULT, title, reportDate);
 
@@ -55,16 +61,27 @@ export async function generateReportFileService(
     throw new Error('Report not found');
   }
 
-  const exportData = {
+  const exportMapData = {
     format: 'png',
-    width: 800,
-    height: 600,
+    width: MAIN_IMAGE_DIMENSIONS.width,
+    height: MAIN_IMAGE_DIMENSIONS.height,
     legend: true,
   };
 
-  const mapImage = await exportMapAsImage(mapData, exportData, report.layers);
+  const mapImage = await exportMapAsImage(
+    mapData,
+    exportMapData,
+    report.layers
+  );
 
-  const pdfBuffer = await generatePdf(report, mapImage, reportDate);
+  const plotConfigurations = preparePlotConfigurations(report);
+  const plotImages: ReportImageInput[] = await generatePlotImages(
+    plotConfigurations,
+    exportMapData.width / 2,
+    exportMapData.height / 2
+  );
+
+  const pdfBuffer = await generatePdf(report, mapImage, reportDate, plotImages);
 
   return pdfBuffer;
 }

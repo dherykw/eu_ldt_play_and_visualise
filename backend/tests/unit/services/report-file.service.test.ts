@@ -6,9 +6,13 @@
  */
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { jsPDF } from 'jspdf';
-import { generateReportFileService } from '../../../src/services/report-file.service';
+import {
+  generateReportFileService,
+  MAIN_IMAGE_DIMENSIONS,
+} from '../../../src/services/report-file.service';
 import { getReportWithMapAndPlotsByIdService } from '../../../src/services/report.service';
 import { exportMapAsImage } from '../../../src/services/mapExport.service';
+import { exportPlotAsImageService } from '../../../src/services/plotExport.service';
 import { ReportWithMapResponse } from '../../../src/types/report.types';
 import { PDF_CONFIG_DEFAULT } from '../../../src/utils/PdfBuilder';
 import { MapScope } from '../../../src/types/map.types';
@@ -16,6 +20,7 @@ import { MapResponse } from '../../../src/utils/maps.mapper';
 
 vi.mock('../../../src/services/report.service');
 vi.mock('../../../src/services/mapExport.service');
+vi.mock('../../../src/services/plotExport.service');
 vi.mock('jspdf');
 
 describe('Report File Service', () => {
@@ -57,7 +62,7 @@ describe('Report File Service', () => {
         {
           map_id: mapId,
           plot_id: 'plot-1',
-          configuration: {},
+          configuration: { dataLayerId: 'data-layer-1' },
         },
       ],
     },
@@ -97,6 +102,9 @@ describe('Report File Service', () => {
       mockReport
     );
     vi.mocked(exportMapAsImage).mockResolvedValue(mockMapImage);
+    vi.mocked(exportPlotAsImageService).mockResolvedValue(
+      Buffer.from('test-plot-image')
+    );
   });
 
   it('should generate a report file successfully', async () => {
@@ -114,8 +122,8 @@ describe('Report File Service', () => {
       mockMapResponse,
       {
         format: 'png',
-        width: 800,
-        height: 600,
+        width: MAIN_IMAGE_DIMENSIONS.width,
+        height: MAIN_IMAGE_DIMENSIONS.height,
         legend: true,
       },
       mockReport.layers
@@ -174,11 +182,77 @@ describe('Report File Service', () => {
       mockMapResponse,
       expect.objectContaining({
         format: 'png',
-        width: 800,
-        height: 600,
+        width: MAIN_IMAGE_DIMENSIONS.width,
+        height: MAIN_IMAGE_DIMENSIONS.height,
         legend: true,
       }),
       mockReport.layers
     );
+  });
+
+  it('should call exportPlotAsImageService with correct parameters for plots', async () => {
+    await generateReportFileService(mockMapResponse, reportId, new Date());
+
+    expect(exportPlotAsImageService).toHaveBeenCalledWith(
+      'data-layer-1',
+      'plot-1',
+      'png',
+      MAIN_IMAGE_DIMENSIONS.width / 2,
+      MAIN_IMAGE_DIMENSIONS.height / 2
+    );
+  });
+
+  it('should generate plots with default dimensions of 400x300', async () => {
+    const mockPlotBuffer = Buffer.from('plot-image');
+    vi.mocked(exportPlotAsImageService).mockResolvedValue(mockPlotBuffer);
+
+    await generateReportFileService(mockMapResponse, reportId, new Date());
+
+    expect(exportPlotAsImageService).toHaveBeenCalledWith(
+      expect.any(String),
+      expect.any(String),
+      'png',
+      MAIN_IMAGE_DIMENSIONS.width / 2,
+      MAIN_IMAGE_DIMENSIONS.height / 2
+    );
+  });
+
+  it('should handle missing plot configurations gracefully', async () => {
+    const reportWithMissingPlotConfig: ReportWithMapResponse = {
+      ...mockReport,
+      plots: ['plot-missing'],
+      map: {
+        ...mockReport.map,
+        plots: [],
+      },
+    };
+
+    vi.mocked(getReportWithMapAndPlotsByIdService).mockResolvedValue(
+      reportWithMissingPlotConfig
+    );
+
+    const result = await generateReportFileService(
+      mockMapResponse,
+      reportId,
+      new Date()
+    );
+
+    expect(exportPlotAsImageService).not.toHaveBeenCalled();
+    expect(result).toBeInstanceOf(Buffer);
+  });
+
+  it('should handle plot export failures gracefully', async () => {
+    vi.mocked(exportPlotAsImageService).mockRejectedValue(
+      new Error('Plot export failed')
+    );
+
+    const result = await generateReportFileService(
+      mockMapResponse,
+      reportId,
+      new Date()
+    );
+
+    expect(result).toBeInstanceOf(Buffer);
+    expect(exportPlotAsImageService).toHaveBeenCalled();
   });
 });

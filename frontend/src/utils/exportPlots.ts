@@ -4,7 +4,6 @@
  * Authors:
  *   Luis Aviles
  */
-/* eslint-disable @typescript-eslint/indent */
 import { SxProps, Theme } from '@mui/material';
 import theme from '../theme/theme';
 

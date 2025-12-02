@@ -32,7 +32,7 @@ all: init generate-env replace-tokens build-all
 init:
 	@echo "Initializing environment..."
 	@echo "Required Node, python and Docker"
-	cd $(PROJECT_DIR) && npm install --legacy-peer-deps
+	cd $(PROJECT_DIR) && npm install
 
 replace-tokens:
 	@echo "Replacing tokens in .env file..."
@@ -142,7 +142,7 @@ acceptance-tests:
 		make docker-stop \
 		&& docker compose -f docker-compose.yml -p play-and-visualize-test-$$browser up -d \
 		&& if [ "$$browser" = "firefox" ]; then \
-			npm install --workspace=tests --legacy-peer-deps \
+			npm install --workspace=tests \
 			&& export CI=true \
 			&& npx playwright install --with-deps firefox  \
 			&& npx bddgen \
@@ -159,7 +159,7 @@ acceptance-tests:
 				-e BROWSER=$$browser \
 				--env-file tests/acceptance/.env \
 				$(PLAYWRIGHT_IMAGE) \
-				sh -c "echo $$browser && npm install --legacy-peer-deps && npx bddgen --config playwright.config.ts && npx playwright test --config=playwright.config.ts" || true; \
+				sh -c "echo $$browser && npm install && npx bddgen --config playwright.config.ts && npx playwright test --config=playwright.config.ts" || true; \
 		fi; \
 	done
 
@@ -204,7 +204,7 @@ acceptance-tests-browser:
 	@make docker-stop \
 	&& docker compose -f docker-compose.yml -p play-and-visualize-test-$(BROWSER) up -d \
 	&& if [ $(BROWSER) = "firefox" ]; then \
-    			npm install --workspace=tests --legacy-peer-deps \
+    			npm install --workspace=tests \
     			&& export CI=true \
     			&& npx playwright install --with-deps  \
     			&& npx bddgen --tags "not @webGL"\
@@ -221,7 +221,7 @@ acceptance-tests-browser:
 			-e BROWSER=$(BROWSER) \
 			--env-file tests/acceptance/.env \
 			$(PLAYWRIGHT_IMAGE) \
-			sh -c "echo $$browser && npm install --legacy-peer-deps && npx bddgen --config playwright.config.ts && npx playwright test --config=playwright.config.ts"; \
+			sh -c "echo $$browser && npm install && npx bddgen --config playwright.config.ts && npx playwright test --config=playwright.config.ts"; \
 	fi;
 
 api-tests:
@@ -235,4 +235,4 @@ api-tests:
 		-e NODE_ENV=test \
 		--env-file tests/acceptance/.env \
 		$(PLAYWRIGHT_IMAGE) \
-		sh -c "npm install --legacy-peer-deps && npm run api:tests";
+		sh -c "npm install && npm run api:tests";

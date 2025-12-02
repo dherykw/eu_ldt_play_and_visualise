@@ -14,7 +14,7 @@ import FormButtons from '../../../components/Forms/FormButtons';
 import MapButtons from '../../../components/Maps/MapButtons';
 import PVButton from '../../../components/PVButton/PVButton';
 import { MAP_MODES } from '../../../config/config.const';
-import { MapTrackingState } from '../../../components/Maps/MapTracking';
+import { MapTrackingState } from '../../../components/Maps/maps.interfaces';
 
 interface MapsFormToolbarProps {
   readonly isSidebarOpen: boolean;

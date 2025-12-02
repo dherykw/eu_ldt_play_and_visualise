@@ -10,6 +10,7 @@ import { FieldArrayWithId } from 'react-hook-form';
 import { LayerProps } from 'react-map-gl/maplibre';
 import { MapLayer, MapPlot, MapsFormData } from '../../models/maps.model';
 import { CustomError } from '../../services/api';
+import { GeographicalBoundary } from '../../models/municipalities.model';
 
 export interface MapStyleInfo {
   fonts: string[];
@@ -102,4 +103,29 @@ export interface MapLibreErrorMessage {
   type: string;
   domain: string | null;
   message: string;
+}
+
+export interface MapPosition extends GeographicalBoundary {
+  bearing?: number;
+}
+
+export interface OrientationData {
+  alpha: number | null;
+  beta: number | null;
+  gamma: number | null;
+  absolute: boolean;
+}
+
+export interface TrackingError {
+  code: string;
+  isPermanent: boolean;
+}
+
+export interface MapTrackingState {
+  isTracking: boolean;
+  currentGPS: GeolocationCoordinates | null;
+  orientation: OrientationData | null;
+  errorGPS: TrackingError | null;
+  errorOrientation: TrackingError | null;
+  bearing: number;
 }

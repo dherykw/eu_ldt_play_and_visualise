@@ -39,7 +39,9 @@
     "xmlbuilder2": "^4.0.0"
   },
   "devDependencies": {
-    "husky": "^9.1.7"
+    "@cyclonedx/cdxgen": "^12.0.0",
+    "husky": "^9.1.7",
+    "keyv": "^5.5.4"
   },
   "lint-staged": {
     "frontend/**/*.{js,jsx,ts,tsx,scss,css}": [

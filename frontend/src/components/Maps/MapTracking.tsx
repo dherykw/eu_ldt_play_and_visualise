@@ -4,21 +4,14 @@
  * Authors:
  *   Fernando Navarro Páez
  */
-import { useState, useCallback, useEffect, useRef } from 'react';
+import { useState, useCallback, useEffect, useRef, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AlertColor, Box } from '@mui/material';
 import GpsFixedIcon from '@mui/icons-material/GpsFixed';
 import PVButton from '../PVButton/PVButton';
-import { useGPS, OrientationData, TrackingError } from '../../hooks/useGPS';
+import { useGPS } from '../../hooks/useGPS';
 import PVSnackbar from '../PVSnackbar/PVSnackbar';
-
-export interface MapTrackingState {
-  isTracking: boolean;
-  currentGPS: GeolocationCoordinates | null;
-  orientation: OrientationData | null;
-  errorGPS: TrackingError | null;
-  errorOrientation: TrackingError | null;
-}
+import { MapTrackingState, TrackingError } from './maps.interfaces';
 
 interface MapTrackingProps {
   readonly onTrackingChange: (state: MapTrackingState) => void;
@@ -42,6 +35,7 @@ const ERROR_MAPPING: Record<string, string> = {
 function MapTracking({ onTrackingChange }: MapTrackingProps) {
   const { t } = useTranslation();
   const [isTracking, setIsTracking] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
   const [notification, setNotification] = useState<NotificationState>({
     open: false,
     severity: 'success',
@@ -51,36 +45,68 @@ function MapTracking({ onTrackingChange }: MapTrackingProps) {
 
   const lastEmittedStateRef = useRef<string>('');
   const hasShownSuccessRef = useRef(false);
+  const hasShownOrientationWarningRef = useRef(false);
 
-  const { currentGPS, orientation, errorGPS, errorOrientation, reqPermission } = useGPS(isTracking);
+  const hookData = useGPS(isTracking);
+  const { currentGPS, orientation, errorGPS, errorOrientation, reqPermission } = hookData;
 
   const buttonVariants = { type: 'primary', scope: 'map' } as const;
-  const buttonModifiers = { selected: isTracking, disabled: false };
+  const buttonModifiers = { selected: isTracking, disabled: isLoading };
 
   const handleTrackingToggle = useCallback(async () => {
-    const nextTrackingState = !isTracking;
-
-    if (nextTrackingState) {
-      await reqPermission();
-      hasShownSuccessRef.current = false;
-    } else {
+    if (isTracking) {
+      setIsTracking(false);
       setNotification((prev) => ({ ...prev, open: false }));
+      return;
     }
 
-    setIsTracking(nextTrackingState);
-  }, [isTracking, reqPermission]);
+    try {
+      setIsLoading(true);
+      await reqPermission();
+      hasShownSuccessRef.current = false;
+      hasShownOrientationWarningRef.current = false;
+      setIsTracking(true);
+    } catch {
+      setNotification({
+        open: true,
+        severity: 'error',
+        message: t('domains.maps.tracking.error_generic'),
+        autoHideDuration: AUTOHIDE_DURATION_MS,
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  }, [isTracking, reqPermission, t]);
 
-  useEffect(() => {
+  const serializedState = useMemo(() => {
     const trackingState: MapTrackingState = {
       isTracking,
       currentGPS,
       orientation,
       errorGPS,
       errorOrientation,
+      bearing: hookData.bearing,
     };
 
-    const serializedState = JSON.stringify(trackingState);
+    return JSON.stringify(trackingState, (key, value) => {
+      if (key === 'currentGPS' && value) {
+        const coords = value as GeolocationCoordinates;
+        return {
+          latitude: coords.latitude,
+          longitude: coords.longitude,
+          accuracy: coords.accuracy,
+          heading: coords.heading,
+          speed: coords.speed,
+          altitude: coords.altitude,
+          altitudeAccuracy: coords.altitudeAccuracy,
+        };
+      }
+      return value;
+    });
+  }, [isTracking, currentGPS, orientation, errorGPS, errorOrientation]);
 
+  useEffect(() => {
+    const trackingState = JSON.parse(serializedState) as MapTrackingState;
     const updateHandler = setTimeout(() => {
       if (serializedState !== lastEmittedStateRef.current) {
         lastEmittedStateRef.current = serializedState;
@@ -89,18 +115,40 @@ function MapTracking({ onTrackingChange }: MapTrackingProps) {
     }, DEBOUNCE_DELAY_MS);
 
     return () => clearTimeout(updateHandler);
-  }, [isTracking, currentGPS, orientation, errorGPS, errorOrientation, onTrackingChange]);
+  }, [serializedState, onTrackingChange]);
 
-  useEffect(() => {
+  const handleOrientationWarning = useCallback(
+    (orientPerm: TrackingError | null, activeOrientationError: TrackingError | null) => {
+      if (activeOrientationError && !hasShownOrientationWarningRef.current) {
+        const messageKey = orientPerm
+          ? 'domains.maps.tracking.orientation_unsupported'
+          : 'domains.maps.tracking.orientation_signal_lost';
+
+        hasShownOrientationWarningRef.current = true;
+        setNotification({
+          open: true,
+          severity: 'warning',
+          message: t(messageKey),
+          autoHideDuration: AUTOHIDE_DURATION_MS,
+        });
+      }
+    },
+    [t],
+  );
+
+  const processFeedback = useCallback(() => {
     if (!isTracking) return;
 
+    const activeOrientationError = orientation ? null : errorOrientation;
     const gpsPerm = errorGPS?.isPermanent ? errorGPS : null;
-    const orientPerm = errorOrientation?.isPermanent ? errorOrientation : null;
-    const permanentError = gpsPerm ?? orientPerm;
+    const orientPerm = activeOrientationError?.isPermanent ? activeOrientationError : null;
 
-    if (permanentError) {
-      // eslint-disable-next-line prettier/prettier
-      const messageKey = ERROR_MAPPING[permanentError.code] ?? 'domains.maps.tracking.error_generic';
+    if (gpsPerm) {
+      const isTotalFailure = !!orientPerm;
+      const messageKey = isTotalFailure
+        ? 'domains.maps.tracking.error_all_sensors'
+        : (ERROR_MAPPING[gpsPerm.code] ?? 'domains.maps.tracking.error_generic');
+
       setNotification({
         open: true,
         severity: 'error',
@@ -132,15 +180,30 @@ function MapTracking({ onTrackingChange }: MapTrackingProps) {
       return;
     }
 
-    if (currentGPS && hasShownSuccessRef.current) {
+    if (currentGPS) {
+      // Ensure 'Signal Lost' warning is cleared if signal is back
       setNotification((prev) => {
-        if (prev.open && prev.severity === 'warning') {
+        if (prev.open && prev.message === t('domains.maps.tracking.signal_lost')) {
           return { ...prev, open: false };
         }
         return prev;
       });
+
+      handleOrientationWarning(orientPerm, activeOrientationError);
     }
-  }, [isTracking, errorGPS, errorOrientation, currentGPS, t]);
+  }, [
+    isTracking,
+    errorGPS,
+    errorOrientation,
+    orientation,
+    currentGPS,
+    handleOrientationWarning,
+    t,
+  ]);
+
+  useEffect(() => {
+    processFeedback();
+  }, [processFeedback]);
 
   useEffect(() => {
     if (notification.open && notification.autoHideDuration) {

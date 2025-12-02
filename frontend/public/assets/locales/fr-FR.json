@@ -435,7 +435,7 @@
     "menus": {
       "account": {
         "settings": "Paramètres",
-        "logout": "Déconnexion"
+        "logout": "Se déconnecter"
       }
     }
   },
@@ -501,7 +501,7 @@
     "discard": "Annuler",
     "keep_editing": "Continuer à éditer",
     "rowsPerPage": "Lignes par page",
-    "removeFilter": "Supprimer le filtre",
+    "removeFilter": "Effacer les filtres",
     "of": "de",
     "noRows": "Aucune ligne",
     "only_integers": "Seuls les entiers sont autorisés",

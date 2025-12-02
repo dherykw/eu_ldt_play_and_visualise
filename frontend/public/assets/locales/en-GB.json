@@ -501,7 +501,7 @@
     "discard": "Discard",
     "keep_editing": "Keep editing",
     "rowsPerPage": "Rows per page",
-    "removeFilter": "Remove filter",
+    "removeFilter": "Clear filters",
     "of": "of",
     "noRows": "No rows",
     "only_integers": "Only integers are allowed",

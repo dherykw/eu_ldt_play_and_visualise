@@ -55,6 +55,9 @@ export default function PVButtonTheme(theme: Theme) {
           },
         },
         crud: {},
+        filter: {
+          padding: '12px 10px',
+        },
         openMap: {
           '&:hover': {
             backgroundColor: '#7383961f',

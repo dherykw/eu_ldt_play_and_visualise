@@ -6,10 +6,13 @@
  *   Fernando Navarro Páez
  */
 import { ExpandMore } from '@mui/icons-material';
+import RadioButtonCheckedIcon from '@mui/icons-material/RadioButtonChecked';
+import RadioButtonUncheckedIcon from '@mui/icons-material/RadioButtonUnchecked';
 import {
   Autocomplete,
   AutocompleteProps,
   AutocompleteRenderInputParams,
+  Box,
   Chip,
   TextField,
   TextFieldProps,
@@ -120,6 +123,14 @@ function PVSelect<TF extends FieldValues, TN extends Path<TF> = Path<TF>>(
     return options.find((option) => option.value === fieldValue) ?? null;
   };
 
+  const isOptionSelected = (option: PVSelectOption, fieldValue: unknown): boolean => {
+    if (multiple) {
+      const arrayValue = fieldValue as string[] | undefined;
+      return arrayValue ? arrayValue.includes(option.value) : false;
+    }
+    return option.value === fieldValue;
+  };
+
   return (
     <Controller
       name={name}
@@ -135,6 +146,28 @@ function PVSelect<TF extends FieldValues, TN extends Path<TF> = Path<TF>>(
             noOptionsText: t('common.noOptions'),
             getOptionLabel: (option: PVSelectOption) => option.label,
             popupIcon: <ExpandMore />,
+            renderOption: (renderProps, option) => {
+              const isSelected = isOptionSelected(option, field.value);
+              return (
+                <Box
+                  component="li"
+                  // eslint-disable-next-line react/jsx-props-no-spreading
+                  {...renderProps}
+                  sx={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 1,
+                  }}
+                >
+                  {isSelected ? (
+                    <RadioButtonCheckedIcon sx={{ color: 'primary.main', fontSize: 20 }} />
+                  ) : (
+                    <RadioButtonUncheckedIcon sx={{ color: 'grey.400', fontSize: 20 }} />
+                  )}
+                  {option.label}
+                </Box>
+              );
+            },
             renderInput: (params: AutocompleteRenderInputParams) => (
               <TextField
                 // eslint-disable-next-line react/jsx-props-no-spreading

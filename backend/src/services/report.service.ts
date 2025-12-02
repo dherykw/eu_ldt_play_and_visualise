@@ -35,13 +35,6 @@ import { buildQuery } from '../utils/buildQueryFilter.js';
 import { FilterParams } from '../types/filter.type.js';
 import { Roles } from '../types/roles.enum.js';
 
-function extractUuidFromKey(key: string): string {
-  const uuidRegex =
-    /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
-  const match = uuidRegex.exec(key);
-  return match ? match[0] : key;
-}
-
 function sanitizeDatabaseError(error: any): Error {
   if (error instanceof Error) {
     if (
@@ -214,26 +207,24 @@ async function validateLayersAndPlots(
   body: ReportBody
 ): Promise<void> {
   if (body.layers && body.layers.length > 0) {
-    const layerUuids = body.layers.map(extractUuidFromKey);
+    const layerKeys = body.layers;
 
     const mapDataLayers = await MapDatalayer.findAll({
       where: {
         map_id: mapId,
-        datalayer_id: { [Op.in]: layerUuids },
+        key: { [Op.in]: layerKeys },
       },
     });
 
-    const validLayerIds = new Set(
-      mapDataLayers.map((layer) => layer.datalayer_id)
+    const validLayerKeys = new Set(mapDataLayers.map((layer) => layer.key));
+
+    const invalidLayerKeys = layerKeys.filter(
+      (layerKey) => !validLayerKeys.has(layerKey)
     );
 
-    const invalidLayerUuids = layerUuids.filter(
-      (layerId) => !validLayerIds.has(layerId)
-    );
-
-    if (invalidLayerUuids.length > 0) {
+    if (invalidLayerKeys.length > 0) {
       throw new Error(
-        `Invalid layer IDs (not associated with this map): ${invalidLayerUuids.join(
+        `Invalid layer IDs (not associated with this map): ${invalidLayerKeys.join(
           ', '
         )}`
       );
@@ -241,7 +232,7 @@ async function validateLayersAndPlots(
   }
 
   if (body.plots && body.plots.length > 0) {
-    const plotUuids = body.plots.map(extractUuidFromKey);
+    const plotIds = body.plots;
 
     const mapPlots = await Plot.findAll({
       include: [
@@ -257,12 +248,12 @@ async function validateLayersAndPlots(
       mapPlots.map((plot) => plot.dataValues?.id || plot.getDataValue('id'))
     );
 
-    const invalidPlotUuids = plotUuids.filter(
+    const invalidPlotIds = plotIds.filter(
       (plotId) => !validPlotIds.has(plotId)
     );
 
-    if (invalidPlotUuids.length > 0) {
-      throw new Error(`Invalid plot IDs: ${invalidPlotUuids.join(', ')}`);
+    if (invalidPlotIds.length > 0) {
+      throw new Error(`Invalid plot IDs: ${invalidPlotIds.join(', ')}`);
     }
   }
 }

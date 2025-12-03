@@ -543,7 +543,7 @@ describe('Report Service', () => {
       vi.mocked(createAssetHandler).mockResolvedValue(mockAssetBody as any);
       vi.mocked(insertAsset).mockResolvedValue(undefined);
 
-      // @ts-ignore - Ignoramos error de tipo si la interfaz requiere plots obligatorios
+      // @ts-ignore
       await createReportService(mapId, reportData, userId);
 
       expect(Report.create).toHaveBeenCalledWith(

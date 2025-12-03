@@ -36,6 +36,7 @@ interface MapButtonsProps {
   readonly hasLayers: boolean;
   readonly enable3D: boolean;
   readonly onTrackingChange: (state: MapTrackingState) => void;
+  readonly onSummaryClick?: () => void;
 }
 
 interface Config {
@@ -56,6 +57,7 @@ function RenderButtonsOrMenu(props: {
   readonly t: (k: string) => string;
   readonly TRANSLATION_PREFIX: string;
   readonly handleSetMapMode: (mode: string) => void;
+  readonly onSummaryClick?: () => void;
 }) {
   const {
     config,
@@ -69,9 +71,18 @@ function RenderButtonsOrMenu(props: {
     t,
     TRANSLATION_PREFIX,
     handleSetMapMode,
+    onSummaryClick,
   } = props;
 
   const openMenu = Boolean(anchorEl);
+
+  const handleModeChange = (mode: string) => {
+    if (mode === MAP_MODES.SUMMARY && onSummaryClick) {
+      onSummaryClick();
+    } else {
+      handleSetMapMode(mode);
+    }
+  };
 
   const handleOpen = (event: React.MouseEvent<HTMLElement>) => {
     setAnchorEl(event.currentTarget);
@@ -80,16 +91,18 @@ function RenderButtonsOrMenu(props: {
   const handleClose = () => setAnchorEl(null);
 
   const handleSelect = (mode: string) => {
-    handleSetMapMode(mode);
+    handleModeChange(mode);
     setAnchorEl(null);
   };
 
   const getButtonState = (button: Config) => {
     const isCurrent = currentMapMode === button.mode;
     const compareDisabled = button.mode === MAP_MODES.COMPARE && !hasLayers;
+    const summaryDisabled = button.mode === MAP_MODES.SUMMARY && !hasLayers;
     const threeDDisabled = button.mode === MAP_MODES.THREE_D_VIEW && !enable3D;
     const modeDisabled = !enabledModes.has(button.mode);
-    const isDisabled = isCurrent || modeDisabled || compareDisabled || threeDDisabled;
+    const isDisabled =
+      isCurrent || modeDisabled || compareDisabled || summaryDisabled || threeDDisabled;
 
     return { isCurrent, isDisabled };
   };
@@ -128,7 +141,7 @@ function RenderButtonsOrMenu(props: {
               key={button.mode}
               variants={{ type: 'primary', scope: 'map' }}
               modifiers={{ selected: isCurrent, disabled: isDisabled }}
-              onClick={() => handleSetMapMode(button.mode)}
+              onClick={() => handleModeChange(button.mode)}
             >
               <button.icon />
               {t(`${TRANSLATION_PREFIX}.${button.key}`)}
@@ -203,6 +216,7 @@ export default function MapButtons({
   hasLayers,
   enable3D,
   onTrackingChange,
+  onSummaryClick,
 }: MapButtonsProps) {
   const { t } = useTranslation();
 
@@ -214,7 +228,12 @@ export default function MapButtons({
 
   const TRANSLATION_PREFIX = 'domains.maps.buttons';
 
-  const enabledModes = new Set([MAP_MODES.TWO_D_VIEW, MAP_MODES.COMPARE, MAP_MODES.THREE_D_VIEW]);
+  const enabledModes = new Set([
+    MAP_MODES.TWO_D_VIEW,
+    MAP_MODES.COMPARE,
+    MAP_MODES.THREE_D_VIEW,
+    MAP_MODES.SUMMARY,
+  ]);
 
   const mainButtonsConfig: Config[] = [
     { mode: MAP_MODES.REPORT, icon: AssessmentOutlinedIcon, key: 'report' },
@@ -251,6 +270,7 @@ export default function MapButtons({
         t={t}
         TRANSLATION_PREFIX={TRANSLATION_PREFIX}
         handleSetMapMode={handleSetMapMode}
+        onSummaryClick={onSummaryClick}
       />
 
       <Separator />

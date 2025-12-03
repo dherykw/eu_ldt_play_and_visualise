@@ -23,6 +23,7 @@ import {
   MapStyleInfo,
   MapTrackingState,
 } from '../../../components/Maps/maps.interfaces';
+import MapSummary from '../../../components/MapSummary/MapSummary';
 import PVDialog, { ButtonConfig } from '../../../components/PVDialog/PVDialog';
 import { MAP_MODES } from '../../../config/config.const';
 import { APP_ROUTES } from '../../../config/routes.const';
@@ -277,6 +278,7 @@ function MapsForm({
   });
 
   const [isExportModalOpen, setIsExportModalOpen] = useState(false);
+  const [isSummaryDialogOpen, setIsSummaryDialogOpen] = useState(false);
 
   const handleOpenExportModal = () => {
     setIsExportModalOpen(true);
@@ -284,6 +286,14 @@ function MapsForm({
 
   const handleCloseExportModal = () => {
     setIsExportModalOpen(false);
+  };
+
+  const handleOpenSummaryDialog = () => {
+    setIsSummaryDialogOpen(true);
+  };
+
+  const handleCloseSummaryDialog = () => {
+    setIsSummaryDialogOpen(false);
   };
 
   const handleExportSubmit = async (data: MapsExportFormData) => {
@@ -586,6 +596,7 @@ function MapsForm({
       handleValidateFields={handleValidateBeforeSave}
       enable3D={is3DEnabled}
       onTrackingChange={setTrackingState}
+      onSummaryClick={handleOpenSummaryDialog}
     />
   );
 
@@ -710,6 +721,16 @@ function MapsForm({
         variants={{
           scope: 'export',
         }}
+      />
+      <MapSummary
+        open={isSummaryDialogOpen}
+        onClose={handleCloseSummaryDialog}
+        mapName={getValues('name')}
+        mapDescription={getValues('description')}
+        mapStyle={getValues('style_url')}
+        plots={currentPlots}
+        layers={getValues('layers')}
+        municipalities={getValues('municipalities')}
       />
     </Box>
   );

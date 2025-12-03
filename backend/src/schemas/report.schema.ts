@@ -47,6 +47,11 @@ export const reportItemSchema = {
       type: 'string',
       description: 'iCalendar recurrence rule (RRULE format)',
     },
+    next_run: {
+      type: ['string', 'null'],
+      format: 'date-time',
+      description: 'Next scheduled run date/time in UTC',
+    },
   },
 };
 

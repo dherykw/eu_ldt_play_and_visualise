@@ -4795,6 +4795,12 @@ paths:
               frecuency:
                 type: string
                 description: iCalendar recurrence rule (RRULE format)
+              next_run:
+                type:
+                  - 'null'
+                  - string
+                format: date-time
+                description: Next scheduled run date/time in UTC
         '400':
           description: Default Response
           schema:
@@ -4939,6 +4945,12 @@ paths:
               frecuency:
                 type: string
                 description: iCalendar recurrence rule (RRULE format)
+              next_run:
+                type:
+                  - 'null'
+                  - string
+                format: date-time
+                description: Next scheduled run date/time in UTC
         '400':
           description: Default Response
           schema:
@@ -5111,6 +5123,12 @@ paths:
                 frecuency:
                   type: string
                   description: iCalendar recurrence rule (RRULE format)
+                next_run:
+                  type:
+                    - 'null'
+                    - string
+                  format: date-time
+                  description: Next scheduled run date/time in UTC
             description: Returns array with report if found, empty array if not found
         '400':
           description: Default Response
@@ -5188,6 +5206,12 @@ paths:
                 frecuency:
                   type: string
                   description: iCalendar recurrence rule (RRULE format)
+                next_run:
+                  type:
+                    - 'null'
+                    - string
+                  format: date-time
+                  description: Next scheduled run date/time in UTC
         '400':
           description: Default Response
           schema:
@@ -5266,6 +5290,12 @@ paths:
                 frecuency:
                   type: string
                   description: iCalendar recurrence rule (RRULE format)
+                next_run:
+                  type:
+                    - 'null'
+                    - string
+                  format: date-time
+                  description: Next scheduled run date/time in UTC
         '400':
           description: Default Response
           schema:
@@ -5404,6 +5434,12 @@ paths:
               frecuency:
                 type: string
                 description: iCalendar recurrence rule (RRULE format)
+              next_run:
+                type:
+                  - 'null'
+                  - string
+                format: date-time
+                description: Next scheduled run date/time in UTC
         '400':
           description: Default Response
           schema:

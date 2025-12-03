@@ -8,25 +8,46 @@
 import {
   ReportResponseData,
   ReportWithMapResponse,
+  MapResponseData,
+  MapDatalayerData,
+  MapPlotData,
 } from '../types/report.types.js';
+import type { ReportAttributes } from '../models/report.model.js';
+import type { Map } from '../models/map.model.js';
 
-export function toReportResponse(report: any): ReportResponseData {
+interface ReportSetup extends Partial<ReportAttributes> {
+  dataValues?: Partial<ReportAttributes>;
+  map?: Map & { dataValues?: Record<string, unknown> };
+}
+
+export function toReportResponse(report: ReportSetup): ReportResponseData {
   return {
-    id: report?.dataValues?.id ?? report?.id,
-    name: report?.dataValues?.name ?? report?.name,
-    description: report?.dataValues?.description ?? report?.description,
-    owner: report?.dataValues?.owner_id ?? report?.owner_id,
-    scope: report?.dataValues?.scope ?? report?.scope,
+    id: (report?.dataValues?.id ?? report?.id) as string,
+    name: (report?.dataValues?.name ?? report?.name) as string,
+    description: (report?.dataValues?.description ??
+      report?.description) as string,
+    owner: (report?.dataValues?.owner_id ?? report?.owner_id) as string,
+    scope: (report?.dataValues?.scope ??
+      report?.scope) as ReportAttributes['scope'],
     layers: report?.dataValues?.layers ?? report?.layers ?? [],
     plots: report?.dataValues?.plots ?? report?.plots ?? [],
-    frecuency: report?.dataValues?.frecuency ?? report?.frecuency,
+    frecuency: (report?.dataValues?.frecuency ?? report?.frecuency) as string,
   };
 }
 
-export function toReportWithMapResponse(report: any): ReportWithMapResponse {
+export function toReportWithMapResponse(
+  report: ReportSetup,
+  mapDatalayers: MapDatalayerData[],
+  mapPlots: MapPlotData[]
+): ReportWithMapResponse {
   const reportResponse = toReportResponse(report);
+  const mapResponse: MapResponseData = {
+    ...report?.map?.dataValues,
+    layers: mapDatalayers,
+    plots: mapPlots,
+  };
   return {
     ...reportResponse,
-    map: report?.dataValues?.map ?? report?.map,
+    map: mapResponse,
   };
 }

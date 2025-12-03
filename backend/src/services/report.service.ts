@@ -8,6 +8,7 @@
 import { Report } from '@models/report.model.js';
 import { Map } from '@models/map.model.js';
 import { MapDatalayer } from '@models/mapDatalayer.model.js';
+import { MapPlot } from '@models/mapPlot.model.js';
 import { Plot } from '@models/plot.model.js';
 import { col, fn, Op, where } from 'sequelize';
 import {
@@ -115,7 +116,7 @@ export async function getReportDataById(
 export async function getReportDataWithMapById(
   mapId: string,
   reportId: string
-): Promise<{ report: any; map: any }> {
+): Promise<{ report: any; map: any; mapDatalayers: any[]; mapPlots: any[] }> {
   if (!mapId) {
     throw new Error('MapId is required');
   }
@@ -146,7 +147,22 @@ export async function getReportDataWithMapById(
     throw new Error('Report not found');
   }
 
-  return { report, map };
+  const mapDatalayers = await MapDatalayer.findAll({
+    where: { map_id: mapId },
+  });
+
+  const mapPlots = await MapPlot.findAll({
+    where: { map_id: mapId },
+  });
+
+  const result = {
+    report: report.dataValues,
+    map: map.dataValues,
+    mapDatalayers: mapDatalayers.map((layer) => layer.dataValues),
+    mapPlots: mapPlots.map((plot) => plot.dataValues),
+  };
+
+  return result;
 }
 
 export async function getAllReportsData(
@@ -445,13 +461,20 @@ export async function getReportByIdService(
   return toReportResponse(report);
 }
 
-export async function getReportWithMapByIdService(
+export async function getReportWithMapAndPlotsByIdService(
   mapId: string,
   reportId: string
 ): Promise<ReportWithMapResponse> {
-  const { report } = await getReportDataWithMapById(mapId, reportId);
+  const { report, mapDatalayers, mapPlots } = await getReportDataWithMapById(
+    mapId,
+    reportId
+  );
 
-  return toReportWithMapResponse(report);
+  console.log('Fetched report data:', { report, mapDatalayers, mapPlots });
+
+  const mapInfo = toReportWithMapResponse(report, mapDatalayers, mapPlots);
+
+  return mapInfo;
 }
 
 export async function updateReportService(

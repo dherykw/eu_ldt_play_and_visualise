@@ -20,6 +20,7 @@ import {
   validateMapAccess,
 } from '@services/report.service.js';
 import { generateReportFileService } from '@services/report-file.service.js';
+import { getMapByIdService } from '@services/map.service.js';
 import { sanitizeResponse } from '../utils/sanitizeResponse.js';
 import { ReportResponseData, ReportBody } from '../types/report.types.js';
 import { toReportResponse } from '../utils/report.mapper.js';
@@ -363,26 +364,66 @@ export const getReportFile = async (
   res: FastifyReply
 ): Promise<void> => {
   try {
-    const validation = await validateReportAccessWithAuth(
-      req,
-      res,
-      'generating report file'
+    const { mapId, reportId } = req.params;
+
+    if (!mapId) {
+      return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+        error: 'Error generating report file',
+        details: 'Map ID is required',
+      });
+    }
+
+    if (!reportId) {
+      return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+        error: 'Error generating report file',
+        details: 'Report ID is required',
+      });
+    }
+
+    const { userInfo } = await authProvider.getUserInfo(
+      req.cookies.access_token
     );
-    if (!validation.success) return;
 
-    const { map } = validation;
-    const { reportId } = req.params;
+    const mapData = await getMapByIdService(mapId);
 
-    const pdfBuffer = await generateReportFileService(map, reportId);
+    if (!mapData || mapData.owner !== userInfo.sub) {
+      return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+        error: 'Error fetching map',
+        details: 'Forbidden access to private map',
+      });
+    }
+
+    const pdfBuffer = await generateReportFileService(
+      mapData,
+      reportId,
+      new Date()
+    );
 
     res.header('Content-Type', 'application/pdf');
     res.header(
       'Content-Disposition',
       `attachment; filename="${getFileReportName(Date.now())}"`
     );
-    res.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send(pdfBuffer);
+    return res.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send(pdfBuffer);
   } catch (error) {
-    handleServiceError(error, res, 'generating report file');
+    const errorMessage =
+      error instanceof Error ? error.message : 'Unknown error';
+
+    if (
+      errorMessage.includes('Map ID is required') ||
+      errorMessage.includes('Report ID is required') ||
+      errorMessage.includes('not found')
+    ) {
+      return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+        error: 'Error generating report file',
+        details: errorMessage,
+      });
+    }
+
+    return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+      error: 'Error generating report file',
+      details: 'An unexpected error occurred',
+    });
   }
 };
 

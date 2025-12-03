@@ -26,18 +26,21 @@ Before(async ({page}) => {
 });
 
 
-Then(/^a form to export map is displayed$/, async () => {
-    await expect(exportPage.form).toBeVisible();
+Then(/^a form to export (map|plot) is displayed$/, async ({}, type:string) => {
+    if (type === 'map')
+        await expect(exportPage.mapForm).toBeVisible();
+    else
+        await expect(exportPage.plotForm).toBeVisible();
 });
 
-When(/^I export "([^"]*)" Map$/, async ({page, $tags}, formatRadioButton) => {
+When(/^I export "([^"]*)" (Map|Plot)$/, async ({page, $tags}, formatRadioButton:string, type:string) => {
     await exportPage.selectRadioButton(formatRadioButton);
     let downloadPromise: any
     if (!$tags.includes('@errorCase')) {
         downloadPromise = page.waitForEvent('download');
     }
     await exportPage.clickButton('Export');
-    let filename = `map.${formatRadioButton}`
+    let filename = `${type.toLowerCase()}.${formatRadioButton}`
     if (formatRadioButton === 'GeoJSON') {
         filename = 'GeoJSON.json'
     }
@@ -46,8 +49,8 @@ When(/^I export "([^"]*)" Map$/, async ({page, $tags}, formatRadioButton) => {
         await download.saveAs(exportPath + filename);
     }
 });
-Then(/^I should get map downloaded in "([^"]*)" format$/, async ({}, format: string) => {
-    let filename = `map.${format}`
+Then(/^I should get (map|plot) downloaded in "([^"]*)" format$/, async ({},type:string, format: string) => {
+    let filename = `${type.toLowerCase()}.${format}`
     if (format === 'GeoJSON') {
         filename = 'GeoJSON.json'
     }
@@ -55,15 +58,15 @@ Then(/^I should get map downloaded in "([^"]*)" format$/, async ({}, format: str
 });
 
 Then(/^export is unavailable$/, async ({page}) => {
-    await blockResponses(page, /image\?exportData/)
+    await blockResponses(page, /\?export/)
 });
 When(/^I set export details with:$/, async ({}, data: DataTable) => {
     await exportPage.setExportDetails(data.hashes()[0]);
 });
 
 Then(/^a form to export map as data file is displayed$/, async () => {
-    await expect(exportPage.form).toBeVisible();
-    await expect(exportPage.form).toContainText('GeoJSON');
+    await expect(exportPage.mapForm).toBeVisible();
+    await expect(exportPage.mapForm).toContainText('GeoJSON');
 });
 Then(/^export data file is unavailable$/, async ({page}) => {
     await blockResponses(page, /\/data$/)

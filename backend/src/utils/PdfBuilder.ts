@@ -13,7 +13,7 @@ export const PDF_CONFIG_DEFAULT = {
   },
   layout: {
     margins: {
-      top: 50,
+      top: 75,
       right: 50,
       bottom: 50,
       left: 50,
@@ -80,8 +80,14 @@ export class PdfBuilder {
 
   private readonly pageHeight: number;
 
-  constructor(config: PdfConfig) {
+  private readonly headerText: string;
+
+  private readonly reportDate: Date;
+
+  constructor(config: PdfConfig, headerText: string, reportDate: Date) {
     this.config = config;
+    this.headerText = headerText;
+    this.reportDate = reportDate;
     this.doc = new JsPDF({
       unit: this.config.doc.unit,
       format: this.config.doc.format,
@@ -153,6 +159,7 @@ export class PdfBuilder {
       if (this.yPos + scaledHeight > this.pageHeight - pageMargins.bottom) {
         this.doc.addPage();
         this.yPos = pageMargins.top;
+        this.addHeaderAndFooter();
         maxHeightInRow = scaledHeight;
       }
 
@@ -170,7 +177,35 @@ export class PdfBuilder {
     return this;
   }
 
+  private addHeaderAndFooter(): void {
+    const totalPages = (this.doc.internal as any).getNumberOfPages();
+    for (let i = 1; i <= totalPages; i += 1) {
+      this.doc.setPage(i);
+      this.doc.setFontSize(10);
+      this.doc.setTextColor(150);
+
+      const headerY = this.config.layout.margins.top / 2;
+      this.doc.text(this.headerText, this.config.layout.margins.left, headerY);
+
+      const pad = (n: number) => n.toString().padStart(2, '0');
+      const dateText = `${pad(this.reportDate.getDate())}/${pad(this.reportDate.getMonth() + 1)}/${this.reportDate.getFullYear().toString().slice(-2)} ${pad(this.reportDate.getHours())}:${pad(this.reportDate.getMinutes())}:${pad(this.reportDate.getSeconds())} UTC`;
+      this.doc.text(
+        dateText,
+        this.pageWidth - this.config.layout.margins.right,
+        headerY,
+        { align: 'right' }
+      );
+
+      const footerText = `${i} / ${totalPages}`;
+      const footerY = this.pageHeight - this.config.layout.margins.bottom / 2;
+      this.doc.text(footerText, this.pageWidth / 2, footerY, {
+        align: 'center',
+      });
+    }
+  }
+
   async build(): Promise<Buffer> {
+    this.addHeaderAndFooter();
     const arrayBuffer = this.doc.output('arraybuffer');
     return Buffer.from(arrayBuffer);
   }

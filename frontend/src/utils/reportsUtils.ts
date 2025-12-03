@@ -48,9 +48,117 @@ export function transformDataSources(
       return String(source);
     });
 }
+const parseCompactDate = (compactDate: string): string => {
+  if (compactDate.includes('-')) {
+    return compactDate;
+  }
+
+  const year = compactDate.substring(0, 4);
+  const month = compactDate.substring(4, 6);
+  const day = compactDate.substring(6, 8);
+  const hour = compactDate.substring(9, 11);
+  const minute = compactDate.substring(11, 13);
+  const second = compactDate.substring(13, 15);
+
+  return `${year}-${month}-${day}T${hour}:${minute}:${second}Z`;
+};
+
+const parseDtStartLine = (line: string, params: Record<string, string>): void => {
+  params.DTSTART = line.substring(8);
+};
+
+const parseRRuleLine = (line: string, params: Record<string, string>): void => {
+  const rrulePart = line.substring(6);
+  const parts = rrulePart.split(';');
+  for (const part of parts) {
+    const [key, val] = part.split('=') as [string, string];
+    if (key && val) {
+      params[key] = val;
+    }
+  }
+};
+
+const parseLegacyFormat = (line: string, params: Record<string, string>): void => {
+  const parts = line.split(';');
+  for (const part of parts) {
+    const cleanPart = part.startsWith('RRULE:') ? part.replace('RRULE:', '') : part;
+    const [key, val] = cleanPart.split('=') as [string, string];
+    if (key && val) {
+      params[key] = val;
+    }
+  }
+};
+
+const parseRRuleString = (rruleString: string): Record<string, string> => {
+  const lines = rruleString.split(/\r?\n/);
+  const params: Record<string, string> = {};
+
+  for (const line of lines) {
+    const trimmedLine = line.trim();
+    if (!trimmedLine) continue;
+
+    if (trimmedLine.startsWith('DTSTART:')) {
+      parseDtStartLine(trimmedLine, params);
+    } else if (trimmedLine.startsWith('RRULE:')) {
+      parseRRuleLine(trimmedLine, params);
+    } else if (trimmedLine.includes('=')) {
+      parseLegacyFormat(trimmedLine, params);
+    }
+  }
+
+  return params;
+};
+
+const buildOneTimeResult = (dtStart: string): ReportsFormData['frecuency'] => {
+  const startDate = parseCompactDate(dtStart);
+  return {
+    freqType: 'ONE_TIME',
+    startDate,
+    endDate: null,
+    time: startDate,
+    daysOfWeek: [],
+    monthDay: '',
+    monthlyStrategy: 'SKIP',
+  };
+};
+
+const applyFrequencyParams = (
+  result: ReportsFormData['frecuency'],
+  params: Record<string, string>,
+): void => {
+  if (params.FREQ) {
+    result.freqType = params.FREQ as 'WEEKLY' | 'MONTHLY' | 'CUSTOM';
+  }
+  if (params.DTSTART) {
+    const startDate = parseCompactDate(params.DTSTART);
+    result.startDate = startDate;
+    result.time = startDate;
+  }
+  if (params.UNTIL) {
+    result.endDate = parseCompactDate(params.UNTIL);
+  }
+  if (params.BYDAY) {
+    result.daysOfWeek = params.BYDAY.split(',');
+    if (result.daysOfWeek.length > 1 && result.freqType === 'WEEKLY') {
+      result.freqType = 'CUSTOM';
+    }
+  }
+  if (params.BYMONTHDAY) {
+    const monthDayValue = params.BYMONTHDAY;
+    if (monthDayValue === '-1') {
+      result.monthDay = '31';
+      result.monthlyStrategy = 'LAST_DAY';
+    } else {
+      result.monthDay = monthDayValue;
+    }
+  }
+  if (params['X-MONTHLY-STRATEGY']) {
+    result.monthlyStrategy = params['X-MONTHLY-STRATEGY'] as 'SKIP' | 'LAST_DAY';
+  }
+};
 
 export const parseRRULE = (rruleString: string | undefined): ReportsFormData['frecuency'] => {
-  const result: ReportsFormData['frecuency'] = {
+  const defaultResult: ReportsFormData['frecuency'] = {
     freqType: 'ONE_TIME',
     startDate: null,
     endDate: null,
@@ -60,61 +168,23 @@ export const parseRRULE = (rruleString: string | undefined): ReportsFormData['fr
     monthlyStrategy: 'SKIP',
   };
 
-  if (!rruleString) return result;
+  if (!rruleString) return defaultResult;
 
-  if (!rruleString.includes('RRULE:')) {
-    const dtStartRegex = /DTSTART=([^;]+)/;
-    const dtStartMatch = dtStartRegex.exec(rruleString);
-    if (dtStartMatch) {
-      const startDate = dtStartMatch[1];
-      result.freqType = 'ONE_TIME';
-      result.startDate = startDate;
-      result.time = startDate;
-    }
-    return result;
+  const params = parseRRuleString(rruleString);
+
+  if (!params.FREQ && params.DTSTART) {
+    return buildOneTimeResult(params.DTSTART);
   }
 
-  const parts = rruleString.split(';');
-  const params = parts.reduce(
-    (acc, part) => {
-      let key: string;
-      let val: string;
-      if (part.startsWith('RRULE:')) {
-        [key, val] = part.replace('RRULE:', '').split('=') as [string, string];
-      } else {
-        [key, val] = part.split('=') as [string, string];
-      }
-      if (key && val) {
-        acc[key] = val;
-      }
-      return acc;
-    },
-    {} as Record<string, string>,
-  );
-
-  if (params.FREQ) result.freqType = params.FREQ as 'WEEKLY' | 'MONTHLY' | 'CUSTOM';
-  if (params.DTSTART) {
-    result.startDate = params.DTSTART;
-    result.time = params.DTSTART;
-  }
-  if (params.UNTIL) result.endDate = params.UNTIL;
-
-  if (params.BYDAY) {
-    result.daysOfWeek = params.BYDAY.split(',');
-    if (result.daysOfWeek.length > 1 && result.freqType === 'WEEKLY') {
-      result.freqType = 'CUSTOM';
-    }
-  }
-
-  if (params.BYMONTHDAY) {
-    result.monthDay = params.BYMONTHDAY;
-  }
-  if (params['X-MONTHLY-STRATEGY']) {
-    result.monthlyStrategy = params['X-MONTHLY-STRATEGY'] as 'SKIP' | 'LAST_DAY';
-  }
+  const result = { ...defaultResult };
+  applyFrequencyParams(result, params);
 
   return result;
 };
+
+function formatDateCompact(date: dayjs.Dayjs): string {
+  return date.format('YYYYMMDDTHHmmss[Z]');
+}
 
 function getDtStartUTC(frecuency: ReportsFormData['frecuency']): string {
   if (!frecuency.startDate) return '';
@@ -129,7 +199,7 @@ function getDtStartUTC(frecuency: ReportsFormData['frecuency']): string {
     targetMinute = timeObj.minute();
   }
   dateBase = dateBase.hour(targetHour).minute(targetMinute).second(targetSecond);
-  return dateBase.utc().format('YYYY-MM-DDTHH:mm:ss[Z]');
+  return formatDateCompact(dateBase.utc());
 }
 
 function getWeeklyDtStartUTC(frecuency: ReportsFormData['frecuency']): string {
@@ -158,7 +228,7 @@ function getWeeklyDtStartUTC(frecuency: ReportsFormData['frecuency']): string {
       }
     }
   }
-  return dateBase.utc().format('YYYY-MM-DDTHH:mm:ss[Z]');
+  return formatDateCompact(dateBase.utc());
 }
 
 function buildStandardRule(
@@ -166,36 +236,37 @@ function buildStandardRule(
   dtStart: string,
   frecuency: ReportsFormData['frecuency'],
 ): string {
-  let rule = `RRULE:FREQ=${freq};DTSTART=${dtStart}`;
+  let rule = `DTSTART:${dtStart}\nRRULE:FREQ=${freq}`;
 
   if (freq === 'WEEKLY' && frecuency.daysOfWeek.length > 0) {
     rule += `;BYDAY=${frecuency.daysOfWeek.join(',')}`;
   }
 
   if (freq === 'MONTHLY' && frecuency.monthDay) {
-    rule += `;BYMONTHDAY=${frecuency.monthDay}`;
     const monthDayNum = Number(frecuency.monthDay);
-    if (monthDayNum >= 29 && monthDayNum <= 31 && frecuency.monthlyStrategy) {
-      rule += `;X-MONTHLY-STRATEGY=${frecuency.monthlyStrategy}`;
+    if (monthDayNum >= 29 && monthDayNum <= 31 && frecuency.monthlyStrategy === 'LAST_DAY') {
+      rule += `;BYMONTHDAY=-1`;
+    } else {
+      rule += `;BYMONTHDAY=${frecuency.monthDay}`;
     }
   }
 
   if (frecuency.endDate) {
     const endOfDay = dayjs(frecuency.endDate).hour(23).minute(59).second(59);
-    const until = endOfDay.utc().format('YYYY-MM-DDTHH:mm:ss[Z]');
+    const until = formatDateCompact(endOfDay.utc());
     rule += `;UNTIL=${until}`;
   }
   return rule;
 }
 
 function buildCustomRule(dtStart: string, frecuency: ReportsFormData['frecuency']): string {
-  let rule = `RRULE:FREQ=WEEKLY;DTSTART=${dtStart}`;
+  let rule = `DTSTART:${dtStart}\nRRULE:FREQ=WEEKLY`;
   if (frecuency.daysOfWeek && frecuency.daysOfWeek.length > 0) {
     rule += `;BYDAY=${frecuency.daysOfWeek.join(',')}`;
   }
   if (frecuency.endDate) {
     const endOfDay = dayjs(frecuency.endDate).hour(23).minute(59).second(59);
-    const until = endOfDay.utc().format('YYYY-MM-DDTHH:mm:ss[Z]');
+    const until = formatDateCompact(endOfDay.utc());
     rule += `;UNTIL=${until}`;
   }
   return rule;
@@ -209,9 +280,15 @@ const validateScheduleForFrequency = (frecuency: ReportsFormData['frecuency']): 
   switch (frecuency.freqType) {
     case 'WEEKLY':
     case 'CUSTOM':
-      return Boolean(frecuency.daysOfWeek && frecuency.daysOfWeek.length > 0);
+      return (
+        Boolean(frecuency.daysOfWeek && frecuency.daysOfWeek.length > 0) &&
+        Boolean(frecuency.endDate && dayjs(frecuency.endDate).isValid())
+      );
     case 'MONTHLY':
-      return Boolean(frecuency.monthDay);
+      return (
+        Boolean(frecuency.monthDay) &&
+        Boolean(frecuency.endDate && dayjs(frecuency.endDate).isValid())
+      );
     case 'ONE_TIME':
       return true;
     default:
@@ -223,7 +300,7 @@ const generateRRULEByFrequency = (frecuency: ReportsFormData['frecuency']): stri
   switch (frecuency.freqType) {
     case 'ONE_TIME': {
       const dtStart = getDtStartUTC(frecuency);
-      return dtStart ? `DTSTART=${dtStart}` : '';
+      return dtStart ? `DTSTART:${dtStart}` : '';
     }
     case 'WEEKLY': {
       const dtStart = getWeeklyDtStartUTC(frecuency);
@@ -250,7 +327,6 @@ export const generateRRULE = (frecuency: ReportsFormData['frecuency']): string =
 
     return generateRRULEByFrequency(frecuency);
   } catch {
-    // Return empty string for invalid data
     return '';
   }
 };

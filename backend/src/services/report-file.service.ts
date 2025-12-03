@@ -77,8 +77,8 @@ export async function generateReportFileService(
   const plotConfigurations = preparePlotConfigurations(report);
   const plotImages: ReportImageInput[] = await generatePlotImages(
     plotConfigurations,
-    exportMapData.width / 2,
-    exportMapData.height / 2
+    exportMapData.width,
+    exportMapData.height
   );
 
   const pdfBuffer = await generatePdf(report, mapImage, reportDate, plotImages);

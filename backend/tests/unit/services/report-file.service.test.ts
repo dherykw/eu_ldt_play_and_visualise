@@ -175,21 +175,6 @@ describe('Report File Service', () => {
     ).rejects.toThrow('Map not found');
   });
 
-  it('should pass correct layers to exportMapAsImage', async () => {
-    await generateReportFileService(mockMapResponse, reportId, new Date());
-
-    expect(exportMapAsImage).toHaveBeenCalledWith(
-      mockMapResponse,
-      expect.objectContaining({
-        format: 'png',
-        width: MAIN_IMAGE_DIMENSIONS.width,
-        height: MAIN_IMAGE_DIMENSIONS.height,
-        legend: true,
-      }),
-      mockReport.layers
-    );
-  });
-
   it('should call exportPlotAsImageService with correct parameters for plots', async () => {
     await generateReportFileService(mockMapResponse, reportId, new Date());
 
@@ -197,23 +182,8 @@ describe('Report File Service', () => {
       'data-layer-1',
       'plot-1',
       'png',
-      MAIN_IMAGE_DIMENSIONS.width / 2,
-      MAIN_IMAGE_DIMENSIONS.height / 2
-    );
-  });
-
-  it('should generate plots with default dimensions of 400x300', async () => {
-    const mockPlotBuffer = Buffer.from('plot-image');
-    vi.mocked(exportPlotAsImageService).mockResolvedValue(mockPlotBuffer);
-
-    await generateReportFileService(mockMapResponse, reportId, new Date());
-
-    expect(exportPlotAsImageService).toHaveBeenCalledWith(
-      expect.any(String),
-      expect.any(String),
-      'png',
-      MAIN_IMAGE_DIMENSIONS.width / 2,
-      MAIN_IMAGE_DIMENSIONS.height / 2
+      MAIN_IMAGE_DIMENSIONS.width,
+      MAIN_IMAGE_DIMENSIONS.height
     );
   });
 

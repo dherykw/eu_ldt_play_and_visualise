@@ -32,6 +32,7 @@ export function toReportResponse(report: ReportSetup): ReportResponseData {
     layers: report?.dataValues?.layers ?? report?.layers ?? [],
     plots: report?.dataValues?.plots ?? report?.plots ?? [],
     frecuency: (report?.dataValues?.frecuency ?? report?.frecuency) as string,
+    instances: 0,
   };
 }
 

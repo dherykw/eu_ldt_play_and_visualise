@@ -5,13 +5,15 @@
     "assets": "Vermögenswerte",
     "log_revision": "Protokollrevision",
     "municipalities": "Gemeinden",
-    "maps": "Karten"
+    "maps": "Karten",
+    "reports": "Berichte"
   },
   "maps": {
     "datalayers": "Datenschichten",
     "maps_visualisation": "Visualisierung der Karten",
     "plots": "Grafiken",
-    "municipalities": "Gemeinden"
+    "municipalities": "Gemeinden",
+    "reports": "Berichte"
   },
   "domains": {
     "dataSources": {
@@ -318,6 +320,73 @@
         "orientation_signal_lost": "Die Verbindung zum Abrufen der Ausrichtung wurde verloren"
       }
     },
+    "reports": {
+      "home": "Berichte der Karte",
+      "create": "Bericht erstellen",
+      "create_success": "Ein neuer bericht wurde hinzugefügt",
+      "edit": "Bericht bearbeiten",
+      "edit_success": "Bericht erfolgreich aktualisiert",
+      "delete_success": "Bericht erfolgreich gelöscht",
+      "no_data": "Keine Berichte für diese Karte gefunden.",
+      "click_new": "Klicken Sie auf 'Neuen Bericht erstellen' um zu beginnen.",
+      "load_error": "Fehler beim Laden der Berichte",
+      "mutate_error": "Fehler beim Speichern des Berichts",
+      "delete_error": "Fehler beim Löschen des Berichts",
+      "delete_title": "Bericht löschen",
+      "delete_body": "Sind Sie sicher, dass Sie diesen Bericht löschen möchten?",
+      "errors": {
+        "nameExists": "Ein Bericht mit diesem Namen existiert bereits",
+        "endDateBeforeStart": "Das Enddatum muss nach dem Startdatum liegen",
+        "timeInPast": "Die ausgewählte Zeit liegt in der Vergangenheit"
+      },
+      "sections": {
+        "information": "Informationen",
+        "layers": "Ebenen",
+        "plots": "Grundstücke",
+        "frequency": "Häufigkeit"
+      },
+      "fields": {
+        "name": "Name",
+        "description": "Beschreibung",
+        "scope": "Bereich",
+        "layers": "Ebenen",
+        "plots": "Grundstücke",
+        "frequency": "Häufigkeit",
+        "instances": "Instanzen",
+        "startDate": "Startdatum",
+        "endDate": "Enddatum",
+        "time": "Zeit",
+        "daysOfWeek": "Wochentage",
+        "dayOfMonth": "Tag des Monats"
+      },
+      "scope": {
+        "private": "Privat",
+        "restricted": "Eingeschränkt",
+        "public": "Öffentlich"
+      },
+      "frequency": {
+        "oneTime": "Einmalig",
+        "weekly": "Wöchentlich",
+        "monthly": "Monatlich",
+        "custom": "Benutzerdefiniert",
+        "moveToLastDay": "Auf den letzten Tag des Monats verschieben",
+        "skipShortMonths": "Nur in Monaten mit diesem Tag wiederholen"
+      },
+      "labels": {
+        "shortMonthHandling": "In Monaten mit weniger Tagen:"
+      },
+      "placeholders": {
+        "layers": "Ebenen auswählen",
+        "plots": "Grundstücke auswählen"
+      },
+      "helpers": {
+        "selectDay": "Wählen Sie den Tag für die Wiederholung aus",
+        "selectDays": "Wählen Sie die Tage für die Wiederholung aus"
+      },
+      "messages": {
+        "dateTimePickersComingSoon": "Datums- und Zeitauswahl wird in der nächsten Phase implementiert"
+      }
+    },
     "cookies": {
       "essential": {
         "name": "Notwendige Cookies",
@@ -508,6 +577,17 @@
     "removeFilter": "Filter löschen",
     "only_integers": "Nur ganze Zahlen sind erlaubt",
     "confirm": "Bestätigen",
+    "reports": "Berichte",
+    "unknown_map": "Unbekannte Karte",
+    "days": {
+      "MO": "Montag",
+      "TU": "Dienstag",
+      "WE": "Mittwoch",
+      "TH": "Donnerstag",
+      "FR": "Freitag",
+      "SA": "Samstag",
+      "SU": "Sonntag"
+    },
     "export": "Exportieren"
   },
   "errorBoundary": {

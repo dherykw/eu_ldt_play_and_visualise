@@ -30,6 +30,7 @@ import Municipalities from './pages/Municipalities/Municipalities';
 import Plots from './pages/Plots/Plots';
 import FetchApiService from './services/api/FetchApiService';
 import theme from './theme/theme';
+import Reports from './pages/Report/Reports';
 
 function AppContent() {
   const { expiredActiveSession } = useActiveSession();
@@ -102,6 +103,7 @@ function AppContent() {
               <Route path="/dataLayers/:dataLayerId/plots" element={<Plots />} />
               <Route path="/assets" element={<Assets />} />
               <Route path="/log-revision" element={<LogRevision />} />
+              <Route path={APP_ROUTES.REPORTS} element={<Reports />} />
             </Route>
           </Route>
 

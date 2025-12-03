@@ -5,6 +5,7 @@
  *   Luis Aviles
  *   Diego Urseira
  *   Fernando Navarro Páez
+ *   Pablo Bruixola
  */
 /* eslint-disable operator-linebreak */
 import FormatListBulletedIcon from '@mui/icons-material/FormatListBulleted';
@@ -76,7 +77,8 @@ const Sidebar = function Sidebar() {
             item.to === APP_ROUTES.MAPS &&
             (location.pathname.startsWith(APP_ROUTES.MAPS_VISUALISATION) ||
               location.pathname === APP_ROUTES.DATALAYERS ||
-              location.pathname === APP_ROUTES.PLOTS);
+              location.pathname === APP_ROUTES.PLOTS ||
+              (location.pathname.includes('/maps/') && location.pathname.includes('/reports')));
           return (
             <NavLink
               key={item.to}

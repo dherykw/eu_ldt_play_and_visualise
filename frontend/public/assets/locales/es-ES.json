@@ -5,13 +5,15 @@
     "assets": "Activos",
     "log_revision": "Revisión de registro",
     "municipalities": "Municipios",
-    "maps": "Mapas"
+    "maps": "Mapas",
+    "reports": "Informes"
   },
   "maps": {
     "datalayers": "Capas de datos",
     "maps_visualisation": "Visualización de mapas",
     "plots": "Gráficos",
-    "municipalities": "Municipios"
+    "municipalities": "Municipios",
+    "reports": "Informes"
   },
   "domains": {
     "dataSources": {
@@ -318,6 +320,73 @@
         "orientation_signal_lost": "Se perdió la conexión para obtener la orientación"
       }
     },
+    "reports": {
+      "home": "Informes del Mapa",
+      "create": "Crear Informe",
+      "create_success": "Se ha añadido un nuevo informe",
+      "edit": "Editar Informe",
+      "edit_success": "Informe actualizado correctamente",
+      "delete_success": "Informe eliminado correctamente",
+      "no_data": "No se han encontrado informes para este mapa.",
+      "click_new": "Haz clic en 'Crear Nuevo Informe' para comenzar.",
+      "load_error": "Error al cargar los informes",
+      "mutate_error": "Error al guardar el informe",
+      "delete_error": "Error al eliminar el informe",
+      "delete_title": "Eliminar Informe",
+      "delete_body": "¿Estás seguro de que quieres eliminar este informe?",
+      "errors": {
+        "nameExists": "Ya existe un informe con este nombre",
+        "endDateBeforeStart": "La fecha de fin debe ser posterior a la de inicio",
+        "timeInPast": "La hora seleccionada ya ha pasado"
+      },
+      "sections": {
+        "information": "Información",
+        "layers": "Capas",
+        "plots": "Parcelas",
+        "frequency": "Frecuencia"
+      },
+      "fields": {
+        "name": "Nombre",
+        "description": "Descripción",
+        "scope": "Alcance",
+        "layers": "Capas",
+        "plots": "Parcelas",
+        "frequency": "Frecuencia",
+        "instances": "Instancias",
+        "startDate": "Fecha de Inicio",
+        "endDate": "Fecha de Fin",
+        "time": "Hora",
+        "daysOfWeek": "Días de la Semana",
+        "dayOfMonth": "Día del Mes"
+      },
+      "scope": {
+        "private": "Privado",
+        "restricted": "Restringido",
+        "public": "Público"
+      },
+      "frequency": {
+        "oneTime": "Una vez",
+        "weekly": "Semanal",
+        "monthly": "Mensual",
+        "custom": "Personalizado",
+        "moveToLastDay": "Mover al último día del mes",
+        "skipShortMonths": "Repetir solo en meses con este día"
+      },
+      "labels": {
+        "shortMonthHandling": "En meses con menos días:"
+      },
+      "placeholders": {
+        "layers": "Seleccionar capas",
+        "plots": "Seleccionar parcelas"
+      },
+      "helpers": {
+        "selectDay": "Seleccione el día para la repetición",
+        "selectDays": "Seleccione los días para la repetición"
+      },
+      "messages": {
+        "dateTimePickersComingSoon": "Los selectores de fecha y hora se implementarán en la siguiente fase"
+      }
+    },
     "cookies": {
       "essential": {
         "name": "Cookies Esenciales",
@@ -508,6 +577,17 @@
     "noRows": "No hay registros",
     "only_integers": "Solo se permiten números enteros",
     "confirm": "Confirmar",
+    "reports": "Informes",
+    "unknown_map": "Mapa Desconocido",
+    "days": {
+      "MO": "Lunes",
+      "TU": "Martes",
+      "WE": "Miércoles",
+      "TH": "Jueves",
+      "FR": "Viernes",
+      "SA": "Sábado",
+      "SU": "Domingo"
+    },
     "export": "Exportar"
   },
   "errorBoundary": {

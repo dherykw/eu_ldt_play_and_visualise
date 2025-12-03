@@ -7,10 +7,10 @@
  */
 import { Report } from '@models/report.model.js';
 import { Map } from '@models/map.model.js';
+import { col, fn, Op, where } from 'sequelize';
 import { MapDatalayer } from '@models/mapDatalayer.model.js';
 import { MapPlot } from '@models/mapPlot.model.js';
 import { Plot } from '@models/plot.model.js';
-import { col, fn, Op, where } from 'sequelize';
 import {
   AssetsType,
   RelationConfig,
@@ -35,6 +35,24 @@ import {
 import { buildQuery } from '../utils/buildQueryFilter.js';
 import { FilterParams } from '../types/filter.type.js';
 import { Roles } from '../types/roles.enum.js';
+
+function sanitizeDatabaseError(error: any): Error {
+  if (error instanceof Error) {
+    if (
+      error.message.includes('invalid input syntax') ||
+      error.message.includes('violates') ||
+      error.message.includes('constraint') ||
+      error.message.includes('duplicate key') ||
+      error.name === 'SequelizeValidationError' ||
+      error.name === 'SequelizeDatabaseError' ||
+      error.name === 'SequelizeUniqueConstraintError' ||
+      error.name === 'SequelizeForeignKeyConstraintError'
+    ) {
+      return new Error('Invalid data provided');
+    }
+  }
+  return error;
+}
 
 export function validateReportAccess(
   report: any,
@@ -204,22 +222,34 @@ async function validateLayersAndPlots(
   mapId: string,
   body: ReportBody
 ): Promise<void> {
-  if (body.layers.length > 0) {
+  if (body.layers && body.layers.length > 0) {
+    const layerKeys = body.layers;
+
     const mapDataLayers = await MapDatalayer.findAll({
-      where: { map_id: mapId },
+      where: {
+        map_id: mapId,
+        key: { [Op.in]: layerKeys },
+      },
     });
 
     const validLayerKeys = new Set(mapDataLayers.map((layer) => layer.key));
-    const invalidLayerKeys = body.layers.filter(
+
+    const invalidLayerKeys = layerKeys.filter(
       (layerKey) => !validLayerKeys.has(layerKey)
     );
 
     if (invalidLayerKeys.length > 0) {
-      throw new Error(`Invalid layer keys: ${invalidLayerKeys.join(', ')}`);
+      throw new Error(
+        `Invalid layer IDs (not associated with this map): ${invalidLayerKeys.join(
+          ', '
+        )}`
+      );
     }
   }
 
-  if (body.plots.length > 0) {
+  if (body.plots && body.plots.length > 0) {
+    const plotIds = body.plots;
+
     const mapPlots = await Plot.findAll({
       include: [
         {
@@ -233,7 +263,8 @@ async function validateLayersAndPlots(
     const validPlotIds = new Set(
       mapPlots.map((plot) => plot.dataValues?.id || plot.getDataValue('id'))
     );
-    const invalidPlotIds = body.plots.filter(
+
+    const invalidPlotIds = plotIds.filter(
       (plotId) => !validPlotIds.has(plotId)
     );
 
@@ -339,7 +370,7 @@ export async function createReportService(
       owner_id: userId,
       scope: body.scope,
       layers: body.layers,
-      plots: body.plots,
+      plots: body.plots || [],
       frecuency: body.frecuency,
     };
 
@@ -356,7 +387,7 @@ export async function createReportService(
     return report;
   } catch (error) {
     await transaction.rollback();
-    throw error;
+    throw sanitizeDatabaseError(error);
   }
 }
 
@@ -507,7 +538,7 @@ export async function updateReportService(
       description: body.description,
       scope: body.scope,
       layers: body.layers,
-      plots: body.plots,
+      plots: body.plots || [],
       frecuency: body.frecuency,
     };
 
@@ -524,7 +555,7 @@ export async function updateReportService(
     return existingReport;
   } catch (error) {
     await transaction.rollback();
-    throw error;
+    throw sanitizeDatabaseError(error);
   }
 }
 
@@ -572,6 +603,6 @@ export async function deleteReportService(
     return true;
   } catch (error) {
     await transaction.rollback();
-    throw error;
+    throw sanitizeDatabaseError(error);
   }
 }

@@ -5,6 +5,7 @@
  *   Diego Urseira
  *   Fernando Navarro Páez
  *   Luis Aviles
+ *   Pablo Bruixola
  */
 /* eslint-disable function-paren-newline */
 import { Box } from '@mui/material';
@@ -400,13 +401,11 @@ function MapsForm({
       control={plotControl}
       onSubmit={handlePlotSubmit(async (plotData) => {
         let selectedPlot: PlotsModel | null = null;
-
         try {
           selectedPlot = await apiService.request(
             `dataLayers/${plotData.dataLayerId}/plots/${plotData.plotId}`,
             'GET',
           );
-
           await handleActualPlotSubmit(plotData, {
             getValues,
             setValue,
@@ -559,7 +558,16 @@ function MapsForm({
     />
   );
 
-  const handleSetMapMode = useCallback((mode: string) => setCurrentMapMode(mode), []);
+  const handleSetMapMode = useCallback(
+    (mode: string) => {
+      if (mode === MAP_MODES.REPORT && initialData?.id) {
+        navigate(APP_ROUTES.REPORTS.replace(':mapId', initialData.id));
+      } else {
+        setCurrentMapMode(mode);
+      }
+    },
+    [navigate, initialData?.id],
+  );
 
   const [trackingState, setTrackingState] = useState<MapTrackingState>({
     isTracking: false,
@@ -585,6 +593,7 @@ function MapsForm({
       hasLayers={layerFields.length > 0}
       handleValidateFields={handleValidateBeforeSave}
       enable3D={is3DEnabled}
+      mapId={initialData?.id}
       onTrackingChange={setTrackingState}
     />
   );

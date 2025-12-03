@@ -23,11 +23,13 @@ export interface ReportBody extends BaseReportData {}
 export interface ReportCreationData extends BaseReportData {
   map_id: string;
   owner_id: string;
+  next_run?: Date | null;
 }
 
 export interface ReportResponseData extends BaseReportData {
   id: string;
   owner: string;
+  next_run: Date | null;
 }
 
 export interface ReportWithMapResponse extends ReportResponseData {

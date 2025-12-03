@@ -50,6 +50,9 @@ vi.mock('../../../src/utils/assetHelper.js');
 vi.mock('../../../src/services/asset.service.js');
 vi.mock('../../../src/utils/buildQueryFilter.js');
 
+const TEST_REPORT_FREQUENCY =
+  'DTSTART:20250101T000000Z\nRRULE:FREQ=WEEKLY;COUNT=52';
+
 describe('Report Service', () => {
   let mockTransaction: any;
 
@@ -82,7 +85,7 @@ describe('Report Service', () => {
         scope: 'PUBLIC' as MapScope,
         layers: [],
         plots: [],
-        frecuency: 'weekly',
+        frecuency: TEST_REPORT_FREQUENCY,
         createdAt: new Date(),
         updatedAt: new Date(),
       };
@@ -138,7 +141,7 @@ describe('Report Service', () => {
         scope: 'PUBLIC' as MapScope,
         layers: ['layer-1'],
         plots: ['plot-1'],
-        frecuency: 'weekly',
+        frecuency: TEST_REPORT_FREQUENCY,
       };
 
       const mockMap = { id: mapId };
@@ -221,6 +224,7 @@ describe('Report Service', () => {
           layers: reportData.layers,
           plots: reportData.plots,
           frecuency: reportData.frecuency,
+          next_run: expect.any(Date),
         },
         { transaction: mockTransaction }
       );
@@ -252,7 +256,7 @@ describe('Report Service', () => {
         scope: 'PUBLIC' as MapScope,
         layers: [],
         plots: ['plot-1', 'plot-2'],
-        frecuency: 'weekly',
+        frecuency: TEST_REPORT_FREQUENCY,
       };
 
       const mockMap = { id: mapId };
@@ -315,6 +319,7 @@ describe('Report Service', () => {
           layers: reportData.layers,
           plots: reportData.plots,
           frecuency: reportData.frecuency,
+          next_run: expect.any(Date),
         },
         { transaction: mockTransaction }
       );
@@ -331,7 +336,7 @@ describe('Report Service', () => {
         scope: 'PUBLIC' as MapScope,
         layers: [],
         plots: [],
-        frecuency: 'weekly',
+        frecuency: TEST_REPORT_FREQUENCY,
       };
 
       const mockMap = { id: mapId };
@@ -377,6 +382,7 @@ describe('Report Service', () => {
           layers: reportData.layers,
           plots: reportData.plots,
           frecuency: reportData.frecuency,
+          next_run: expect.any(Date),
         },
         { transaction: mockTransaction }
       );
@@ -391,7 +397,7 @@ describe('Report Service', () => {
         scope: 'PUBLIC' as MapScope,
         layers: [],
         plots: [],
-        frecuency: 'weekly',
+        frecuency: TEST_REPORT_FREQUENCY,
       };
 
       vi.mocked(Map.findByPk).mockResolvedValue(null);
@@ -410,7 +416,7 @@ describe('Report Service', () => {
         scope: 'PUBLIC' as MapScope,
         layers: [],
         plots: [],
-        frecuency: 'weekly',
+        frecuency: TEST_REPORT_FREQUENCY,
       };
 
       const mockMap = { id: mapId };
@@ -433,7 +439,7 @@ describe('Report Service', () => {
         scope: 'PUBLIC' as MapScope,
         layers: ['invalid-layer-1', 'invalid-layer-2'],
         plots: [],
-        frecuency: 'weekly',
+        frecuency: TEST_REPORT_FREQUENCY,
       };
 
       const mockMap = { id: mapId };
@@ -462,7 +468,7 @@ describe('Report Service', () => {
         scope: 'PUBLIC' as MapScope,
         layers: [],
         plots: ['invalid-plot-1', 'invalid-plot-2'],
-        frecuency: 'weekly',
+        frecuency: 'DTSTART=20250101T000000Z\nFREQ=WEEKLY',
       };
 
       const mockMap = { id: mapId };
@@ -490,7 +496,7 @@ describe('Report Service', () => {
         scope: 'PUBLIC' as MapScope,
         layers: [],
         plots: [],
-        frecuency: 'weekly',
+        frecuency: 'DTSTART=20250101T000000Z\nFREQ=WEEKLY',
       };
 
       const mockMap = { id: mapId };
@@ -525,7 +531,7 @@ describe('Report Service', () => {
           scope: 'PUBLIC' as MapScope,
           layers: [],
           plots: [],
-          frecuency: 'weekly',
+          frecuency: TEST_REPORT_FREQUENCY,
           createdAt: new Date(),
           updatedAt: new Date(),
         },
@@ -538,7 +544,7 @@ describe('Report Service', () => {
           scope: 'RESTRICTED' as MapScope,
           layers: [],
           plots: [],
-          frecuency: 'monthly',
+          frecuency: 'DTSTART=20250101T000000Z\nFREQ=MONTHLY',
           createdAt: new Date(),
           updatedAt: new Date(),
         },
@@ -587,7 +593,7 @@ describe('Report Service', () => {
           scope: 'PUBLIC' as MapScope,
           layers: [],
           plots: [],
-          frecuency: 'weekly',
+          frecuency: 'DTSTART=20250101T000000Z\nFREQ=WEEKLY',
           createdAt: new Date(),
           updatedAt: new Date(),
         },
@@ -635,7 +641,7 @@ describe('Report Service', () => {
           scope: 'PUBLIC' as MapScope,
           layers: [],
           plots: [],
-          frecuency: 'weekly',
+          frecuency: 'DTSTART=20250101T000000Z\nFREQ=WEEKLY',
           createdAt: new Date(),
           updatedAt: new Date(),
         },
@@ -681,7 +687,7 @@ describe('Report Service', () => {
           scope: 'PUBLIC' as MapScope,
           layers: [],
           plots: [],
-          frecuency: 'weekly',
+          frecuency: 'DTSTART=20250101T000000Z\nFREQ=WEEKLY',
           createdAt: new Date(),
           updatedAt: new Date(),
         },
@@ -752,7 +758,7 @@ describe('Report Service', () => {
           scope: 'PUBLIC' as MapScope,
           layers: [],
           plots: [],
-          frecuency: 'weekly',
+          frecuency: 'DTSTART=20250101T000000Z\nFREQ=WEEKLY',
           createdAt: new Date(),
           updatedAt: new Date(),
         },
@@ -798,7 +804,7 @@ describe('Report Service', () => {
           scope: 'PUBLIC' as MapScope,
           layers: [],
           plots: [],
-          frecuency: 'weekly',
+          frecuency: 'DTSTART=20250101T000000Z\nFREQ=WEEKLY',
           createdAt: new Date(),
           updatedAt: new Date(),
         },
@@ -838,7 +844,7 @@ describe('Report Service', () => {
           scope: 'PUBLIC' as MapScope,
           layers: [],
           plots: [],
-          frecuency: 'weekly',
+          frecuency: 'DTSTART=20250101T000000Z\nFREQ=WEEKLY',
           createdAt: new Date(),
           updatedAt: new Date(),
         },
@@ -915,7 +921,7 @@ describe('Report Service', () => {
           scope: 'PUBLIC' as MapScope,
           layers: [],
           plots: [],
-          frecuency: 'weekly',
+          frecuency: 'DTSTART=20250101T000000Z\nFREQ=WEEKLY',
           createdAt: new Date(),
           updatedAt: new Date(),
         },
@@ -928,7 +934,7 @@ describe('Report Service', () => {
           scope: 'PRIVATE' as MapScope,
           layers: [],
           plots: [],
-          frecuency: 'monthly',
+          frecuency: 'DTSTART=20250101T000000Z\nFREQ=MONTHLY',
           createdAt: new Date(),
           updatedAt: new Date(),
         },
@@ -977,7 +983,7 @@ describe('Report Service', () => {
           scope: 'PUBLIC' as MapScope,
           layers: [],
           plots: [],
-          frecuency: 'weekly',
+          frecuency: 'DTSTART=20250101T000000Z\nFREQ=WEEKLY',
           createdAt: new Date(),
           updatedAt: new Date(),
         },
@@ -1024,7 +1030,7 @@ describe('Report Service', () => {
           scope: 'PUBLIC' as MapScope,
           layers: [],
           plots: [],
-          frecuency: 'weekly',
+          frecuency: 'DTSTART=20250101T000000Z\nFREQ=WEEKLY',
           createdAt: new Date(),
           updatedAt: new Date(),
         },
@@ -1124,7 +1130,7 @@ describe('Report Service', () => {
         scope: 'PUBLIC' as MapScope,
         layers: ['layer-1'],
         plots: ['plot-1'],
-        frecuency: 'weekly',
+        frecuency: 'DTSTART=20250101T000000Z\nFREQ=WEEKLY',
         createdAt: new Date(),
         updatedAt: new Date(),
       };
@@ -1150,7 +1156,7 @@ describe('Report Service', () => {
         scope: 'PUBLIC',
         layers: ['layer-1'],
         plots: ['plot-1'],
-        frecuency: 'weekly',
+        frecuency: 'DTSTART=20250101T000000Z\nFREQ=WEEKLY',
       });
     });
 
@@ -1213,7 +1219,7 @@ describe('Report Service', () => {
         scope: 'PUBLIC' as MapScope,
         layers: ['layer-1'],
         plots: ['plot-1'],
-        frecuency: 'weekly',
+        frecuency: 'DTSTART=20250101T000000Z\nFREQ=WEEKLY',
         createdAt: new Date(),
         updatedAt: new Date(),
         map: mockMap,
@@ -1276,7 +1282,7 @@ describe('Report Service', () => {
         scope: 'PUBLIC',
         layers: ['layer-1'],
         plots: ['plot-1'],
-        frecuency: 'weekly',
+        frecuency: 'DTSTART=20250101T000000Z\nFREQ=WEEKLY',
       });
     });
 
@@ -1325,7 +1331,7 @@ describe('Report Service', () => {
         scope: 'PRIVATE' as MapScope,
         layers: ['layer-2'],
         plots: ['plot-2'],
-        frecuency: 'monthly',
+        frecuency: 'DTSTART=20250101T000000Z\nFREQ=MONTHLY',
       };
 
       const mockMap = { id: mapId };
@@ -1338,7 +1344,7 @@ describe('Report Service', () => {
           scope: 'PUBLIC',
           layers: ['layer-1'],
           plots: ['plot-1'],
-          frecuency: 'weekly',
+          frecuency: 'DTSTART=20250101T000000Z\nFREQ=WEEKLY',
           map_id: mapId,
           owner_id: userId,
         },
@@ -1402,6 +1408,7 @@ describe('Report Service', () => {
           layers: updateData.layers,
           plots: updateData.plots,
           frecuency: updateData.frecuency,
+          next_run: expect.any(Date),
         },
         { transaction: mockTransaction }
       );
@@ -1432,7 +1439,7 @@ describe('Report Service', () => {
         scope: 'PRIVATE' as MapScope,
         layers: ['layer-2'],
         plots: ['plot-2'],
-        frecuency: 'monthly',
+        frecuency: 'DTSTART=20250101T000000Z\nFREQ=MONTHLY',
       };
 
       const mockMap = { id: mapId };
@@ -1445,7 +1452,7 @@ describe('Report Service', () => {
           scope: 'PUBLIC',
           layers: ['layer-1'],
           plots: ['plot-1'],
-          frecuency: 'weekly',
+          frecuency: 'DTSTART=20250101T000000Z\nFREQ=WEEKLY',
           map_id: mapId,
           owner_id: userId,
         },
@@ -1491,6 +1498,7 @@ describe('Report Service', () => {
           layers: updateData.layers,
           plots: updateData.plots,
           frecuency: updateData.frecuency,
+          next_run: expect.any(Date),
         },
         { transaction: mockTransaction }
       );
@@ -1508,7 +1516,7 @@ describe('Report Service', () => {
         scope: 'PRIVATE' as MapScope,
         layers: [],
         plots: [],
-        frecuency: 'monthly',
+        frecuency: 'DTSTART=20250101T000000Z\nFREQ=MONTHLY',
       };
 
       vi.mocked(Map.findByPk).mockResolvedValue(null);
@@ -1528,7 +1536,7 @@ describe('Report Service', () => {
         scope: 'PRIVATE' as MapScope,
         layers: [],
         plots: [],
-        frecuency: 'monthly',
+        frecuency: 'DTSTART=20250101T000000Z\nFREQ=MONTHLY',
       };
 
       const mockMap = { id: mapId };
@@ -1551,7 +1559,7 @@ describe('Report Service', () => {
         scope: 'PRIVATE' as MapScope,
         layers: [],
         plots: [],
-        frecuency: 'monthly',
+        frecuency: 'DTSTART=20250101T000000Z\nFREQ=MONTHLY',
       };
 
       const mockMap = { id: mapId };
@@ -1564,7 +1572,7 @@ describe('Report Service', () => {
           scope: 'PUBLIC',
           layers: [],
           plots: [],
-          frecuency: 'weekly',
+          frecuency: 'DTSTART=20250101T000000Z\nFREQ=WEEKLY',
           map_id: mapId,
           owner_id: userId,
         },
@@ -1591,7 +1599,7 @@ describe('Report Service', () => {
         scope: 'PRIVATE' as MapScope,
         layers: [],
         plots: [],
-        frecuency: 'monthly',
+        frecuency: 'DTSTART=20250101T000000Z\nFREQ=MONTHLY',
       };
 
       const mockMap = { id: mapId };
@@ -1604,7 +1612,7 @@ describe('Report Service', () => {
           scope: 'PUBLIC',
           layers: [],
           plots: [],
-          frecuency: 'weekly',
+          frecuency: 'DTSTART=20250101T000000Z\nFREQ=WEEKLY',
           map_id: mapId,
           owner_id: userId,
         },

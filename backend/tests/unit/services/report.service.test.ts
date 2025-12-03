@@ -10,6 +10,7 @@ import { Op } from 'sequelize';
 import { Report } from '../../../src/models/report.model.js';
 import { Map } from '../../../src/models/map.model.js';
 import { MapDatalayer } from '../../../src/models/mapDatalayer.model.js';
+import { MapPlot } from '../../../src/models/mapPlot.model.js';
 import { Plot } from '../../../src/models/plot.model.js';
 import {
   createReportService,
@@ -19,7 +20,7 @@ import {
   listReportsService,
   updateReportService,
   deleteReportService,
-  getReportWithMapByIdService,
+  getReportWithMapAndPlotsByIdService,
   validateReportAccess,
   validateMapAccess,
   getAllReportsData,
@@ -43,6 +44,7 @@ import { Roles } from '../../../src/types/roles.enum.js';
 vi.mock('../../../src/models/report.model.js');
 vi.mock('../../../src/models/map.model.js');
 vi.mock('../../../src/models/mapDatalayer.model.js');
+vi.mock('../../../src/models/mapPlot.model.js');
 vi.mock('../../../src/models/plot.model.js');
 vi.mock('../../../src/utils/assetHelper.js');
 vi.mock('../../../src/services/asset.service.js');
@@ -1197,7 +1199,7 @@ describe('Report Service', () => {
     });
   });
 
-  describe('getReportWithMapByIdService', () => {
+  describe('getReportWithMapAndPlotsByIdService', () => {
     it('should get report by id with map data successfully', async () => {
       const mapId = 'map-123';
       const reportId = 'report-123';
@@ -1216,11 +1218,35 @@ describe('Report Service', () => {
         updatedAt: new Date(),
         map: mockMap,
       };
+      const mockMapDatalayers = [
+        {
+          dataValues: {
+            id: 'layer-1',
+            map_id: mapId,
+            key: 'layer-key-1',
+          },
+        },
+      ];
+      const mockMapPlots = [
+        {
+          dataValues: {
+            id: 'plot-1',
+            map_id: mapId,
+            uuid: 'plot-uuid-1',
+          },
+        },
+      ];
 
       vi.mocked(Map.findByPk).mockResolvedValue(mockMap as any);
-      vi.mocked(Report.findOne).mockResolvedValue(mockReport as any);
+      vi.mocked(Report.findOne).mockResolvedValue({
+        dataValues: mockReport,
+      } as any);
+      vi.mocked(MapDatalayer.findAll).mockResolvedValue(
+        mockMapDatalayers as any
+      );
+      vi.mocked(MapPlot.findAll).mockResolvedValue(mockMapPlots as any);
 
-      const result = await getReportWithMapByIdService(mapId, reportId);
+      const result = await getReportWithMapAndPlotsByIdService(mapId, reportId);
 
       expect(Map.findByPk).toHaveBeenCalledWith(mapId);
       expect(Report.findOne).toHaveBeenCalledWith({
@@ -1235,6 +1261,12 @@ describe('Report Service', () => {
           },
         ],
       });
+      expect(MapDatalayer.findAll).toHaveBeenCalledWith({
+        where: { map_id: mapId },
+      });
+      expect(MapPlot.findAll).toHaveBeenCalledWith({
+        where: { map_id: mapId },
+      });
 
       expect(result).toMatchObject({
         id: reportId,
@@ -1245,27 +1277,26 @@ describe('Report Service', () => {
         layers: ['layer-1'],
         plots: ['plot-1'],
         frecuency: 'weekly',
-        map: mockMap,
       });
     });
 
     it('should throw error when mapId is missing', async () => {
       await expect(
-        getReportWithMapByIdService('', 'report-123')
+        getReportWithMapAndPlotsByIdService('', 'report-123')
       ).rejects.toThrow('MapId is required');
     });
 
     it('should throw error when reportId is missing', async () => {
-      await expect(getReportWithMapByIdService('map-123', '')).rejects.toThrow(
-        'ReportId is required'
-      );
+      await expect(
+        getReportWithMapAndPlotsByIdService('map-123', '')
+      ).rejects.toThrow('ReportId is required');
     });
 
     it('should throw error when map is not found', async () => {
       vi.mocked(Map.findByPk).mockResolvedValue(null);
 
       await expect(
-        getReportWithMapByIdService('map-123', 'report-123')
+        getReportWithMapAndPlotsByIdService('map-123', 'report-123')
       ).rejects.toThrow('Map not found');
     });
 
@@ -1278,7 +1309,7 @@ describe('Report Service', () => {
       vi.mocked(Report.findOne).mockResolvedValue(null);
 
       await expect(
-        getReportWithMapByIdService(mapId, reportId)
+        getReportWithMapAndPlotsByIdService(mapId, reportId)
       ).rejects.toThrow('Report not found');
     });
   });

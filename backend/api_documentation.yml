@@ -4883,9 +4883,9 @@ paths:
                 type: string
                 description: >-
                   iCalendar recurrence rule (RRULE format). Examples:
-                  "DTSTART=20251106
+                  "DTSTART:20251106T090000Z
 
-                  RRULE:FREQ=WEEKLY" or "DTSTART=20251106T090000
+                  RRULE:FREQ=WEEKLY;BYDAY=MO" or "DTSTART:20251106T090000Z
 
                   RRULE:FREQ=DAILY;COUNT=10"
                 minLength: 1
@@ -5369,9 +5369,9 @@ paths:
                 type: string
                 description: >-
                   iCalendar recurrence rule (RRULE format). Examples:
-                  "DTSTART=20251106
+                  "DTSTART:20251106T090000Z
 
-                  RRULE:FREQ=WEEKLY" or "DTSTART=20251106T090000
+                  RRULE:FREQ=WEEKLY;BYDAY=MO" or "DTSTART:20251106T090000Z
 
                   RRULE:FREQ=DAILY;COUNT=10"
                 minLength: 1

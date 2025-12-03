@@ -89,7 +89,7 @@ export const reportBodySchema = {
     frecuency: {
       type: 'string',
       description:
-        'iCalendar recurrence rule (RRULE format). Examples: "DTSTART=20251106\nRRULE:FREQ=WEEKLY" or "DTSTART=20251106T090000\nRRULE:FREQ=DAILY;COUNT=10"',
+        'iCalendar recurrence rule (RRULE format). Examples: "DTSTART:20251106T090000Z\nRRULE:FREQ=WEEKLY;BYDAY=MO" or "DTSTART:20251106T090000Z\nRRULE:FREQ=DAILY;COUNT=10"',
       minLength: 1,
     },
   },

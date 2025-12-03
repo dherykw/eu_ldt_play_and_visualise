@@ -5,6 +5,7 @@
  *   Fernando Navarro Páez
  *   Diego Urseira
  *   Luis Aviles
+ *   Pablo Bruixola
  */
 import DeleteOutlinedIcon from '@mui/icons-material/DeleteOutlined';
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
@@ -64,6 +65,7 @@ jest.mock('../../../../src/components/PVDataGrid/PVActionsMenu', () => ({
     }
     return actions;
   }),
+  PVActionsMenuItem: jest.fn(),
 }));
 
 const mockMaps: MapsModel[] = [
@@ -93,6 +95,7 @@ const mockMaps: MapsModel[] = [
 
 const mockOnEdit = jest.fn();
 const mockOnRemove = jest.fn();
+const mockOnReports = jest.fn();
 
 describe('MapsList', () => {
   beforeEach(() => {
@@ -103,7 +106,7 @@ describe('MapsList', () => {
     render(
       <MapsList
         data={mockMaps}
-        actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }}
+        actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove, onReports: mockOnReports }}
         checkboxSelection={false}
       />,
     );
@@ -117,7 +120,7 @@ describe('MapsList', () => {
     render(
       <MapsList
         data={mockMaps}
-        actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }}
+        actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove, onReports: mockOnReports }}
         checkboxSelection={false}
       />,
     );
@@ -131,7 +134,7 @@ describe('MapsList', () => {
     render(
       <MapsList
         data={mockMaps}
-        actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }}
+        actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove, onReports: mockOnReports }}
         checkboxSelection={false}
       />,
     );
@@ -147,7 +150,7 @@ describe('MapsList', () => {
     render(
       <MapsList
         data={mockMaps}
-        actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }}
+        actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove, onReports: mockOnReports }}
         checkboxSelection={false}
       />,
     );
@@ -162,11 +165,30 @@ describe('MapsList', () => {
     expect(mockOnEdit).toHaveBeenCalledWith(mockMaps[0]);
   });
 
+  it('calls onReports when "Reports" action is clicked', async () => {
+    render(
+      <MapsList
+        data={mockMaps}
+        actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove, onReports: mockOnReports }}
+        checkboxSelection={false}
+      />,
+    );
+
+    const actionMenus = screen.getAllByLabelText('More actions');
+    fireEvent.click(actionMenus[0]);
+
+    const reportsButtons = await screen.findAllByTestId('reports-button');
+    fireEvent.click(reportsButtons[0]);
+
+    expect(mockOnReports).toHaveBeenCalledTimes(1);
+    expect(mockOnReports).toHaveBeenCalledWith(mockMaps[0]);
+  });
+
   it('calls onRemove when "Remove" action is clicked', async () => {
     render(
       <MapsList
         data={mockMaps}
-        actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }}
+        actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove, onReports: mockOnReports }}
         checkboxSelection={false}
       />,
     );
@@ -190,7 +212,7 @@ describe('MapsList', () => {
       />,
     );
 
-    expect(screen.getAllByRole('checkbox')).toHaveLength(mockMaps.length + 1); // +1 for header checkbox
+    expect(screen.getAllByRole('checkbox')).toHaveLength(mockMaps.length + 1);
 
     rerender(
       <MapsList

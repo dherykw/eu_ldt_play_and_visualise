@@ -5,6 +5,7 @@
  *   Diego Urseira
  *   Fernando Navarro Páez
  *   Luis Aviles
+ *   Pablo Bruixola
  */
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import MapsFormToolbar from '../../../../../src/pages/Maps/MapsForms/MapsFormToolbar';
@@ -23,6 +24,8 @@ describe('MapsFormToolbar', () => {
     currentMapMode: MAP_MODES.TWO_D_VIEW,
     onSave: jest.fn(),
     handleValidateFields: jest.fn(),
+    enable3D: false,
+    mapId: undefined,
     onTrackingChange: jest.fn(),
   };
 
@@ -46,6 +49,7 @@ describe('MapsFormToolbar', () => {
         onSave={defaultProps.onSave}
         handleValidateFields={defaultProps.handleValidateFields}
         enable3D={false}
+        mapId={defaultProps.mapId}
         onTrackingChange={defaultProps.onTrackingChange}
       />,
     );
@@ -70,6 +74,7 @@ describe('MapsFormToolbar', () => {
         onSave={defaultProps.onSave}
         handleValidateFields={defaultProps.handleValidateFields}
         enable3D={false}
+        mapId={defaultProps.mapId}
         onTrackingChange={defaultProps.onTrackingChange}
       />,
     );
@@ -94,6 +99,7 @@ describe('MapsFormToolbar', () => {
         onSave={defaultProps.onSave}
         handleValidateFields={defaultProps.handleValidateFields}
         enable3D={false}
+        mapId={defaultProps.mapId}
         onTrackingChange={defaultProps.onTrackingChange}
       />,
     );
@@ -118,6 +124,7 @@ describe('MapsFormToolbar', () => {
         onSave={defaultProps.onSave}
         handleValidateFields={defaultProps.handleValidateFields}
         enable3D={false}
+        mapId={defaultProps.mapId}
         onTrackingChange={defaultProps.onTrackingChange}
       />,
     );
@@ -141,6 +148,7 @@ describe('MapsFormToolbar', () => {
         onSave={defaultProps.onSave}
         handleValidateFields={defaultProps.handleValidateFields}
         enable3D={false}
+        mapId={defaultProps.mapId}
         onTrackingChange={defaultProps.onTrackingChange}
       />,
     );
@@ -174,6 +182,7 @@ describe('MapsFormToolbar', () => {
         onSave={defaultProps.onSave}
         handleValidateFields={defaultProps.handleValidateFields}
         enable3D={false}
+        mapId={defaultProps.mapId}
         onTrackingChange={defaultProps.onTrackingChange}
       />,
     );
@@ -197,6 +206,7 @@ describe('MapsFormToolbar', () => {
         onSave={defaultProps.onSave}
         handleValidateFields={defaultProps.handleValidateFields}
         enable3D={false}
+        mapId={defaultProps.mapId}
         onTrackingChange={defaultProps.onTrackingChange}
       />,
     );
@@ -217,6 +227,7 @@ describe('MapsFormToolbar', () => {
         onSave={defaultProps.onSave}
         handleValidateFields={defaultProps.handleValidateFields}
         enable3D={false}
+        mapId={defaultProps.mapId}
         onTrackingChange={defaultProps.onTrackingChange}
       />,
     );
@@ -239,6 +250,7 @@ describe('MapsFormToolbar', () => {
         onSave={defaultProps.onSave}
         handleValidateFields={defaultProps.handleValidateFields}
         enable3D={false}
+        mapId={defaultProps.mapId}
         onTrackingChange={defaultProps.onTrackingChange}
       />,
     );
@@ -259,6 +271,7 @@ describe('MapsFormToolbar', () => {
         onSave={defaultProps.onSave}
         handleValidateFields={defaultProps.handleValidateFields}
         enable3D={false}
+        mapId={defaultProps.mapId}
         onTrackingChange={defaultProps.onTrackingChange}
       />,
     );
@@ -281,6 +294,7 @@ describe('MapsFormToolbar', () => {
         onSave={defaultProps.onSave}
         handleValidateFields={defaultProps.handleValidateFields}
         enable3D={false}
+        mapId={defaultProps.mapId}
         onTrackingChange={defaultProps.onTrackingChange}
       />,
     );
@@ -305,6 +319,7 @@ describe('MapsFormToolbar', () => {
         onSave={defaultProps.onSave}
         handleValidateFields={defaultProps.handleValidateFields}
         enable3D={false}
+        mapId={defaultProps.mapId}
         onTrackingChange={defaultProps.onTrackingChange}
       />,
     );

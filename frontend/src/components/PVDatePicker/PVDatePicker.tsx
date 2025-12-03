@@ -1,0 +1,88 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Pablo Bruixola
+ */
+import React from 'react';
+import {
+  Controller,
+  Control,
+  FieldValues,
+  Path,
+  RegisterOptions,
+  UseFormTrigger,
+} from 'react-hook-form';
+import { DatePicker } from '@mui/x-date-pickers/DatePicker';
+import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
+import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
+import dayjs, { Dayjs } from 'dayjs';
+import 'dayjs/locale/es';
+
+interface PVDatePickerProps<T extends FieldValues> {
+  readonly name: Path<T>;
+  readonly control: Control<T>;
+  readonly label: string;
+  readonly rules?: RegisterOptions<T, Path<T>>;
+  readonly minDate?: Dayjs;
+  readonly maxDate?: Dayjs;
+  readonly disabled?: boolean;
+  readonly trigger?: UseFormTrigger<T>;
+}
+
+function PVDatePicker<T extends FieldValues>({
+  name,
+  control,
+  label,
+  rules,
+  minDate,
+  maxDate,
+  disabled,
+  trigger,
+}: PVDatePickerProps<T>): React.ReactElement {
+  return (
+    <LocalizationProvider dateAdapter={AdapterDayjs} adapterLocale="es">
+      <Controller
+        name={name}
+        control={control}
+        rules={rules}
+        render={({ field: { onChange, value, ref, ...fieldProps }, fieldState: { error } }) => (
+          <DatePicker
+            // eslint-disable-next-line react/jsx-props-no-spreading
+            {...fieldProps}
+            label={label}
+            value={value ? dayjs(value) : null}
+            onChange={(newValue: Dayjs | null) => {
+              onChange(newValue ? newValue.toISOString() : null);
+              if (trigger) {
+                trigger(name);
+              }
+            }}
+            minDate={minDate}
+            maxDate={maxDate}
+            disabled={disabled}
+            slotProps={{
+              textField: {
+                error: !!error,
+                helperText: error?.message,
+                fullWidth: true,
+                inputRef: ref,
+                variant: 'outlined',
+              },
+            }}
+          />
+        )}
+      />
+    </LocalizationProvider>
+  );
+}
+
+PVDatePicker.defaultProps = {
+  rules: undefined,
+  minDate: undefined,
+  maxDate: undefined,
+  disabled: false,
+  trigger: undefined,
+};
+
+export default PVDatePicker;

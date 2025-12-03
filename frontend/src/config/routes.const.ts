@@ -5,6 +5,7 @@
  *   Luis Aviles
  *   Diego Urseira
  *   Fernando Navarro Páez
+ *   Pablo Bruixola
  */
 import { Crumb } from './interfaces';
 
@@ -16,6 +17,7 @@ export const APP_ROUTES = {
   MAPS: '/maps',
   MAPS_VISUALISATION: '/maps_visualisation',
   PLOTS: '/plots',
+  REPORTS: '/maps_visualisation/:mapId/reports',
 } as const; // 'as const' for literal type inference
 
 export const ACCESS_PERMISSIONS = {
@@ -45,5 +47,9 @@ export const BREADCRUMBS = {
   PLOTS: {
     label: 'maps.plots',
     path: APP_ROUTES.PLOTS,
+  },
+  REPORTS: {
+    label: 'domains.reports.home',
+    path: APP_ROUTES.REPORTS,
   },
 } satisfies Record<string, Crumb>;

@@ -10,12 +10,14 @@ import {extractNumbers} from "../../support/commonFunctions";
 
 
 export class ExportPage extends CommonPage {
-    readonly form: Locator;
+    readonly mapForm: Locator;
+    readonly plotForm: Locator;
 
 
     constructor(page: Page) {
         super(page);
-        this.form = page.locator('#map-export-form');
+        this.mapForm = page.locator('#map-export-form');
+        this.plotForm = page.getByTestId('plot-export-form');
     }
 
     async setExportDetails(data: any) {

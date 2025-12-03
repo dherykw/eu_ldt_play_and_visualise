@@ -5,6 +5,7 @@
  *   Diego Urseira
  *   Fernando Navarro Páez
  *   Luis Aviles
+ *   Pablo Bruixola
  */
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import React from 'react';
@@ -31,6 +32,19 @@ import {
   RESOLUTION_TYPE,
 } from '../../../../../src/utils/mapsExportConst';
 import { calculateBoundaryFromPoint } from '../../../../../src/utils/mapBoundaries';
+
+jest.mock('../../../../../src/config/routes.const', () => ({
+  APP_ROUTES: {
+    MAPS_VISUALISATION: '/maps_visualisation',
+    REPORTS: '/maps/:mapId/reports',
+  },
+  MAP_MODES: {
+    TWO_D_VIEW: '2D',
+    THREE_D_VIEW: '3D',
+    COMPARE: 'compare',
+    REPORT: 'report',
+  },
+}));
 
 jest.mock('react-hook-form', () => ({
   useForm: jest.fn(),
@@ -411,14 +425,16 @@ describe('MapsForm', () => {
       rerender(
         <MemoryRouter>
           <ReadOnlyProvider>
-            <MapsForm
-              onSubmit={mockSubmit}
-              onCancel={mockCancel}
-              isLoading={false}
-              initialData={newInitialData}
-              onMapStyleData={jest.fn()}
-              mapStyleInfo={mockMapStyleInfo}
-            />
+            <ApiServiceContext.Provider value={mockApiService}>
+              <MapsForm
+                onSubmit={mockSubmit}
+                onCancel={mockCancel}
+                isLoading={false}
+                initialData={newInitialData}
+                onMapStyleData={jest.fn()}
+                mapStyleInfo={mockMapStyleInfo}
+              />
+            </ApiServiceContext.Provider>
           </ReadOnlyProvider>
         </MemoryRouter>,
       );
@@ -873,6 +889,67 @@ describe('MapsForm', () => {
     });
   });
 
+  it('should navigate to reports page when map mode is set to REPORT in edit context', async () => {
+    let capturedHandleSetMapMode: (mode: string) => void;
+    (MapsFormToolbar as unknown as jest.Mock).mockImplementation(({ handleSetMapMode }) => {
+      capturedHandleSetMapMode = handleSetMapMode;
+      return <div data-testid="maps-form-toolbar" />;
+    });
+
+    const initialData = { id: 'map-123', name: 'Test Map' };
+
+    await act(async () => {
+      renderWithProviders(
+        <MapsForm
+          initialData={initialData}
+          onSubmit={mockSubmit}
+          onCancel={mockCancel}
+          isLoading={false}
+          onMapStyleData={jest.fn()}
+          mapStyleInfo={mockMapStyleInfo}
+        />,
+      );
+    });
+
+    await act(async () => {
+      capturedHandleSetMapMode!(MAP_MODES.REPORT);
+    });
+
+    expect(mockNavigate).toHaveBeenCalledWith('/maps/map-123/reports');
+  });
+
+  it('should set map mode normally when map mode is set to REPORT but not in edit context', async () => {
+    let capturedHandleSetMapMode: (mode: string) => void;
+    (MapsFormToolbar as unknown as jest.Mock).mockImplementation(({ handleSetMapMode }) => {
+      capturedHandleSetMapMode = handleSetMapMode;
+      return <div data-testid="maps-form-toolbar" />;
+    });
+
+    await act(async () => {
+      renderWithProviders(
+        <MapsForm
+          onSubmit={mockSubmit}
+          onCancel={mockCancel}
+          isLoading={false}
+          onMapStyleData={jest.fn()}
+          mapStyleInfo={mockMapStyleInfo}
+        />,
+      );
+    });
+
+    await act(async () => {
+      capturedHandleSetMapMode!(MAP_MODES.REPORT);
+    });
+
+    expect(mockNavigate).not.toHaveBeenCalled();
+
+    const { calls } = (MapsFormToolbar as jest.Mock).mock;
+    const lastCallProps = calls.at(-1)![0];
+    expect(lastCallProps).toMatchObject({
+      currentMapMode: MAP_MODES.REPORT,
+    });
+  });
+
   it('should calculate boundary from point when tracking is enabled and GPS is available', async () => {
     const mockBoundary = {
       minLongitude: -3.7038,
@@ -933,6 +1010,7 @@ describe('MapsForm', () => {
       undefined,
     );
   });
+
   describe('Export Functionality', () => {
     let onExportFn: () => void;
 

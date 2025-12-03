@@ -29,6 +29,7 @@ export interface ReportCreationData extends BaseReportData {
 export interface ReportResponseData extends BaseReportData {
   id: string;
   owner: string;
+  instances: number;
   next_run: Date | null;
 }
 

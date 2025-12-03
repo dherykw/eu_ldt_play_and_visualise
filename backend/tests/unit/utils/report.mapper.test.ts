@@ -45,6 +45,7 @@ describe('toReportResponse', () => {
       plots: ['plot-uuid-1', 'plot-uuid-2'],
       frecuency: TEST_REPORT_FREQUENCY,
       next_run: TEST_NEXT_RUN,
+      instances: 0,
     });
   });
 
@@ -74,6 +75,7 @@ describe('toReportResponse', () => {
       plots: ['plot-uuid-3', 'plot-uuid-4'],
       frecuency: TEST_REPORT_FREQUENCY,
       next_run: TEST_NEXT_RUN,
+      instances: 0,
     });
   });
 
@@ -105,6 +107,7 @@ describe('toReportResponse', () => {
       plots: ['plot-uuid-1'],
       frecuency: 'daily',
       next_run: TEST_NEXT_RUN,
+      instances: 0,
     });
   });
 
@@ -121,6 +124,7 @@ describe('toReportResponse', () => {
       layers: [],
       plots: [],
       frecuency: undefined,
+      instances: 0,
       next_run: null,
     });
 
@@ -133,6 +137,7 @@ describe('toReportResponse', () => {
       layers: [],
       plots: [],
       frecuency: undefined,
+      instances: 0,
       next_run: null,
     });
   });
@@ -149,6 +154,7 @@ describe('toReportResponse', () => {
         layers: null,
         plots: null,
         frecuency: null,
+        instances: null,
         next_run: TEST_NEXT_RUN,
       },
     } as any;
@@ -164,6 +170,7 @@ describe('toReportResponse', () => {
       layers: [],
       plots: [],
       frecuency: undefined,
+      instances: 0,
       next_run: TEST_NEXT_RUN,
     });
   });
@@ -204,6 +211,7 @@ describe('toReportResponse', () => {
       layers: ['dataValues-layer'],
       plots: ['dataValues-plot'],
       frecuency: 'dataValues-frecuency',
+      instances: 0,
       next_run: TEST_NEXT_RUN,
     });
   });
@@ -232,6 +240,7 @@ describe('toReportResponse', () => {
       plots: [],
       frecuency: TEST_REPORT_FREQUENCY,
       next_run: TEST_NEXT_RUN,
+      instances: 0,
     });
   });
 
@@ -263,6 +272,7 @@ describe('toReportResponse', () => {
       plots: [],
       frecuency: TEST_REPORT_FREQUENCY,
       next_run: TEST_NEXT_RUN,
+      instances: 0,
     });
   });
 
@@ -280,6 +290,7 @@ describe('toReportResponse', () => {
       layers: [],
       plots: [],
       frecuency: undefined,
+      instances: 0,
       next_run: null,
     });
   });
@@ -535,9 +546,9 @@ describe('toReportWithMapResponse', () => {
         layers: mockMapDatalayers,
         plots: mockMapPlots,
       },
+      instances: 0,
     });
 
-    // Verify map data is included separately
     expect(result.map.layers).toEqual(mockMapDatalayers);
     expect(result.map.plots).toEqual(mockMapPlots);
   });
@@ -630,6 +641,7 @@ describe('toReportWithMapResponse', () => {
         layers: mockMapDatalayers,
         plots: mockMapPlots,
       },
+      instances: 0,
     });
   });
 
@@ -651,6 +663,7 @@ describe('toReportWithMapResponse', () => {
         layers: [],
         plots: [],
       },
+      instances: 0,
     });
 
     expect(result2).toEqual({
@@ -667,6 +680,7 @@ describe('toReportWithMapResponse', () => {
         layers: [],
         plots: [],
       },
+      instances: 0,
     });
   });
 
@@ -697,13 +711,11 @@ describe('toReportWithMapResponse', () => {
 
     const result = toReportWithMapResponse(mockReport, [], []);
 
-    // The function only includes layers and plots in the map response
     expect(result.map).toEqual({
       layers: [],
       plots: [],
     });
 
-    // Map dataValues are not included in the current implementation
     expect(result.map.layers).toEqual([]);
     expect(result.map.plots).toEqual([]);
   });

@@ -17,6 +17,10 @@ Feature: [P&V-EXP01] Export a map as an image (ID: 12933)
     And I add layer in map with:
       | Name       | DataLayers | Type   | Color  | Opacity |
       | VIS_Pinkie | Pinkie     | Circle | ffc0cb | 100     |
+    And I add plots in map with:
+      | DataLayers  | Plot         |
+      | AT_Test_bar | Map_test_bar |
+      | AT_Test_pie | Map_test_pie |
     And I click "Save" button
     Then warning dialog "Save" appear
     When I click "Save" button
@@ -54,7 +58,7 @@ Feature: [P&V-EXP01] Export a map as an image (ID: 12933)
     Then a form to export map is displayed
     And export is unavailable
     When I export "PNG" Map
-    Then error message "We encountered an issue attempting to export the file" appear for field
+    Then error message "We encountered an issue attempting to export the file" appear
 
   Scenario Outline: P&V-EXP01-X - The system successfully exports a map as a image files with different settings
     Given I am logged in as technician
@@ -101,4 +105,51 @@ Feature: [P&V-EXP01] Export a map as an image (ID: 12933)
     Then a form to export map as data file is displayed
     And export data file is unavailable
     When I export "GeoJSON" Map
-    Then error message "We encountered an issue attempting to export the file" appear for field
+    Then error message "We encountered an issue attempting to export the file" appear
+
+  @TC12943 @TC12944 @TC12945
+  Scenario Outline: P&V-EXP03-FTC01 - The system successfully exports a plot as image
+    Given I am logged in as technician
+    And I navigate to "Maps"
+    And I click Open on "MAP_export" map
+    When I click on plot icon
+    And I click download button for "Map_test_bar" plot
+    Then a form to export plot is displayed
+    When I export "<format>" Plot
+    Then I should get plot downloaded in "<format>" format
+
+    Examples:
+      | format |
+      | PNG    |
+      | JPEG   |
+      | SVG    |
+
+  @TC12951 @TC12952 @TC12953
+  Scenario Outline: P&V-EXP04-FTC01 - The system successfully exports a plot as data file
+    Given I am logged in as technician
+    And I navigate to "Maps"
+    And I click Open on "MAP_export" map
+    When I click on plot icon
+    And I click download button for "Map_test_bar" plot
+    And I click "As a data file" button
+    Then a form to export plot is displayed
+    When I export "<format>" Plot
+    Then I should get plot downloaded in "<format>" format
+
+    Examples:
+      | format |
+      | CSV    |
+      | JSON   |
+      | XML    |
+
+  @TC12938 @tech @errorCase
+  Scenario: P&V-EXP03-FTC04 - The system displays an error when the generation of the file fails
+    Given I am logged in as technician
+    And I navigate to "Maps"
+    And I click Open on "MAP_export" map
+    When I click on plot icon
+    And I click download button for "Map_test_bar" plot
+    Then a form to export plot is displayed
+    And export is unavailable
+    When I export "PNG" Plot
+    Then error message "We encountered an issue attempting to export the file" appear

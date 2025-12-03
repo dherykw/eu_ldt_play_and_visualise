@@ -2,7 +2,7 @@
 # Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
 # Authors:
 #   Piotr Gajownik
-@TS12540 @TP12536 @mode:serial @admin
+@TS12540 @TP12536 @admin
 Feature: [P&V-DAT01] Create and configure a new data source
 
   Background:
@@ -51,7 +51,7 @@ Feature: [P&V-DAT01] Create and configure a new data source
   Scenario Outline: P&V-DAT01-FTC04 - (AA) The system displays a validation error when attempting to create a data source with missing required fields
     When I fill required fields for data source:
       | Name   | Source Configuration Type | Source Configuration Url | Security Configuration Type | Auth Server  | Client ID  | Client Secret  |
-      | <Name> | <SourceConfigurationType> | <SourceConfigurationUrl> | EXTERNAL OAUTH2  | <AuthServer> | <ClientID> | <ClientSecret> |
+      | <Name> | <SourceConfigurationType> | <SourceConfigurationUrl> | EXTERNAL OAUTH2             | <AuthServer> | <ClientID> | <ClientSecret> |
     And I click "Save" button
     Then error message "This field is required" appear for required field
 
@@ -80,16 +80,16 @@ Feature: [P&V-DAT01] Create and configure a new data source
   @TC12572
   Scenario: P&V-DAT01-FTC06 - The system displays a validation error when trying to add a data source that already exists
     When I fill required fields for data source:
-      | Name        | Source Configuration Type | Source Configuration Url | Security Configuration Type |
-      | AT_Platform | EU LDT Data Platform      | http://localhost:1233/   | EU LDT IDENTITY MANAGEMENT  |
+      | Name                | Source Configuration Type | Source Configuration Url | Security Configuration Type |
+      | AT_Populated_places | EU LDT Data Platform      | http://localhost:1233/   | EU LDT IDENTITY MANAGEMENT  |
     Then error message "Data Source name already exists" appear for field
 
 
   @TC12569
   Scenario Outline: P&V-DAT01-FTC07 - The system does not create a new data source when the creation is cancelled
     When I fill required fields for data source:
-      | Name        | Source Configuration Type | Source Configuration Url | Security Configuration Type |
-      | AT_Platform | <DataType>                | http://localhost:1233/   | EU LDT IDENTITY MANAGEMENT  |
+      | Name      | Source Configuration Type | Source Configuration Url | Security Configuration Type |
+      | AT_Cancel | <DataType>                | http://localhost:1233/   | EU LDT IDENTITY MANAGEMENT  |
     And I click "Cancel" button
     Then warning dialog "Discard" appear
     When I click "Discard" button

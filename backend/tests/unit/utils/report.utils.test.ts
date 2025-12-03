@@ -615,14 +615,14 @@ describe('calculateNextRun', () => {
   });
 
   it('should handle very large INTERVAL values', () => {
-    const baseDate = new Date('2025-01-01T10:00:00Z');
+    const baseDate = new Date('2025-12-21T10:00:00Z');
     const rruleString =
-      'DTSTART:20250101T100000Z\nRRULE:FREQ=DAILY;INTERVAL=365;COUNT=2';
+      'DTSTART:20250101T100000Z\nRRULE:FREQ=DAILY;INTERVAL=3650;COUNT=2';
 
     const result = calculateNextRun(rruleString, baseDate);
 
     expect(result).not.toBeNull();
-    // Next occurrence should be approximately 1 year later
-    expect(result!.getFullYear()).toBe(2026);
+    // Next occurrence should be in the year 2034
+    expect(result!.getFullYear()).toBe(2034);
   });
 });

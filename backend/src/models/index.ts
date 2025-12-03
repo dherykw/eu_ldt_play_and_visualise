@@ -27,6 +27,8 @@ import { Asset } from './asset.model.js';
 import { AssetChange } from './assetChange.model.js';
 import { AssetLineage } from './assetLineage.model.js';
 import { AssetField } from './assetField.model.js';
+import { Document } from './document.model.js';
+import { Instance } from './instance.model.js';
 
 export const models = {
   Asset,
@@ -35,6 +37,8 @@ export const models = {
   AssetField,
   Cookie,
   CookiePolicy,
+  Document,
+  Instance,
   Municipality,
   DataSource,
   UserMunicipality,

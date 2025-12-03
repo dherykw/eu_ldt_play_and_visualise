@@ -51,7 +51,7 @@ vi.mock('../../../src/services/asset.service.js');
 vi.mock('../../../src/utils/buildQueryFilter.js');
 
 const TEST_REPORT_FREQUENCY =
-  'DTSTART:20250101T000000Z\nRRULE:FREQ=WEEKLY;COUNT=52';
+  'DTSTART:20251210T100000Z\nRRULE:FREQ=WEEKLY;BYDAY=MO,WE;UNTIL=20360210T225959Z';
 
 describe('Report Service', () => {
   let mockTransaction: any;

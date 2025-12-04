@@ -19,8 +19,18 @@ export class ReportsPage extends CommonPage {
     }
 
     async fillReportDetails(data: any) {
-        if (data.Name !== undefined) await this.page.getByRole('textbox', {name: 'Name'}).fill(data.Name);
-        if (data.Description !== undefined) await this.page.getByRole('textbox', {name: 'Description'}).fill(data.Description);
+        if (data.Name !== undefined) {
+            if (data.Name === '') {
+                await this.page.getByRole('textbox', {name: 'Name'}).clear();
+                await this.page.getByRole('textbox', {name: 'Name'}).press('Tab');
+            } else await this.page.getByRole('textbox', {name: 'Name'}).fill(data.Name);
+        }
+        if (data.Description !== undefined) {
+            if (data.Description === '') {
+                await this.page.getByRole('textbox', {name: 'Description'}).clear();
+                await this.page.getByRole('textbox', {name: 'Description'}).press('Tab');
+            } else await this.page.getByRole('textbox', {name: 'Description'}).fill(data.Description);
+        }
         if (data['Scope'] !== undefined) {
             await this.page.getByRole('radio', {name: data['Scope']}).check();
         }
@@ -38,7 +48,8 @@ export class ReportsPage extends CommonPage {
         const frequencyObject = Object.fromEntries(data)
         await this.page.getByRole('radio', {name: frequencyObject.Frequency}).check();
         if (frequencyObject['Start Date'] !== undefined && frequencyObject['Start Date'] !== '') {
-            const day = String((new Date()).getDate())
+            const adding = frequencyObject['Start Date'] === 'Tomorrow' ? 1 : 0;
+            const day = String((new Date()).getDate() + adding)
             await this.page.getByRole('button', {name: 'Choose date'}).click()
             await this.page.getByRole('gridcell', {name: day, exact: true}).click()
         }

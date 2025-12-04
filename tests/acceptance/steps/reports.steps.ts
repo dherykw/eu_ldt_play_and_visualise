@@ -9,7 +9,7 @@ import {checkAccessibility} from "../support/checkAccessibility";
 import {DataTable} from "playwright-bdd";
 import {expect} from "@playwright/test";
 import {ReportsPage} from "./pageObject/reports.page";
-import {blockResponses} from "../support/commonFunctions";
+import {blockEditing, blockResponses} from "../support/commonFunctions";
 
 
 let reportsPage: ReportsPage
@@ -38,7 +38,6 @@ Then('the new report {string} is( not) listed in available reports', async ({$st
 
 When(/^reports are unavailable$/, async ({page}) => {
     await blockResponses(page, /\/reports/)
-
 });
 
 When(/^reports delete is unavailable$/, async ({}) => {
@@ -52,4 +51,10 @@ When(/^I add (layers|plots) in report with:$/, async ({}, dataType: string, data
 
 When(/^I set frequency to:$/, async ({}, data: DataTable) => {
     await reportsPage.setFrequency(data.raw())
+});
+When(/^I wait for (\d+) seconds$/, async ({page}, timeInSeconds: number) => {
+    await page.waitForTimeout(timeInSeconds * 1000)
+});
+When(/^edit reports are unavailable$/, async ({page}) => {
+    await blockEditing(page, /\/reports/)
 });

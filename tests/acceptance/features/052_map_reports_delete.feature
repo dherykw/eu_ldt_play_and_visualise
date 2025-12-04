@@ -2,7 +2,7 @@
 # Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
 # Authors:
 #   Piotr Gajownik
-@TS12820 @TP12820 @mode:serial @technician
+@TS12820 @TP12820 @mode:serial @technician @only
 Feature: [P&V-REP03] Delete a report
 
   Background:
@@ -12,24 +12,39 @@ Feature: [P&V-REP03] Delete a report
     And I click "Reports" menu item
 
   @precondition
-  Scenario: Precondition - Create a report to be deleted
-    And I click "New report" button
+  Scenario Outline: Precondition - Create a report to be deleted
+    And I click "Create Report" button
     Then a form to add a new report is displayed
     When I fill general report details:
-      | Report Name | Report Description | Report Scope |
-      | DEL_Report  | Report to delete   | Full Map     |
+      | Name   | Description                  | Scope  |
+      | <name> | Test report for map analysis | Public |
+    And I add layers in report with:
+      | Name   |
+      | Pinkie |
+    And I add plots in report with:
+      | Name         |
+      | Map_test_bar |
+      | Map_test_pie |
+    And I set frequency to:
+      | Frequency  | One Time |
+      | Start Date | Tomorrow    |
+      | Time       | Now      |
     And I click "Save" button
     Then warning dialog "Save" appear
     When I click "Save" button
     Then "A new report has been added" message is displayed
-    And the new report "DEL_Report" is listed in available reports
+    And the new report "<name>" is listed in available reports
+
+    Examples:
+      | name              |
+      | DEL_Report       |
 
 
   @TC12821
   Scenario: P&V-REP03-FTC02 - The system displays a deletion error when trying to delete a report still being used
     And I open more "DEL_Report" in table
     When I click "Delete" menu item
-    And reports delete is unavailable
+    And reports are unavailable
     And I click "Yes, Delete" button
     Then error message "Error deleting report" appear
 

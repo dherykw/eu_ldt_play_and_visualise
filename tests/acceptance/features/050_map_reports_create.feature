@@ -2,7 +2,7 @@
 # Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
 # Authors:
 #   Piotr Gajownik
-@TS12800 @TP12800 @mode:serial @technician @only
+@TS12800 @TP12800 @mode:serial @technician
 Feature: [P&V-REP01] Create and configure a new report for a map
 
   Background:
@@ -69,7 +69,7 @@ Feature: [P&V-REP01] Create and configure a new report for a map
       | FTC02_no_time  | Description       | Pinkie | Map_test_bar | Today |      |
 
 
-  @TC12803 @only
+  @TC12803
   Scenario: P&V-REP01-FTC03 - The system throws an error when it saves the changes
     And I click "Create Report" button
     Then a form to add a new report is displayed

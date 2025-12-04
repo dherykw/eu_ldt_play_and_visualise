@@ -27,7 +27,7 @@ Feature: [P&V-REP02] Modify the configuration of an existing report for a map
       | Map_test_pie |
     And I set frequency to:
       | Frequency  | One Time |
-      | Start Date | Today    |
+      | Start Date | Tomorrow    |
       | Time       | Now      |
     And I click "Save" button
     Then warning dialog "Save" appear
@@ -45,32 +45,31 @@ Feature: [P&V-REP02] Modify the configuration of an existing report for a map
   Scenario Outline: P&V-REP02-FTC02 - The system displays a validation error when attempting to modify a report with missing required fields
     And I open more "Edit_Report" in table
     And I click "Edit" menu item
+    And I wait for 2 seconds
     When I fill general report details:
-      | Report Name  | Report Description  | Report Scope  |
-      | <reportName> | <reportDescription> | <reportScope> |
-    And I click "Save" button
-    Then warning dialog "Save" appear
-    When I click "Save" button
+      | Name         | Description         |
+      | <reportName> | <reportDescription> |
     Then error message "This field is required" appear for required field
 
     Examples:
-      | reportName     | reportDescription |
-      |                | Description       |
-      | FTC02_no_desc  |                   |
+      | reportName    | reportDescription |
+      |               | Description       |
+      | FTC02_no_desc |                   |
 
 
   @TC12812
   Scenario: P&V-REP02-FTC03 - The system throws an error when it saves the modified report
     And I open more "Edit_Report" in table
     And I click "Edit" menu item
+    And I wait for 2 seconds
     When I fill general report details:
-      | Report Name          | Report Description | Report Scope |
-      | UCS_Report_API_error | API Error Test     | Full Map     |
-    And reports are unavailable
+      | Name                 | Description    |
+      | UCS_Report_API_error | API Error Test |
+    And edit reports are unavailable
     And I click "Save" button
     Then warning dialog "Save" appear
     When I click "Save" button
-    Then error message "An API error occurred. Please try again later." appear for field
+    Then error message "Error saving Report" appear for field
 
 
   @TC12813
@@ -78,8 +77,8 @@ Feature: [P&V-REP02] Modify the configuration of an existing report for a map
     And I open more "Edit_Report" in table
     And I click "Edit" menu item
     When I fill general report details:
-      | Report Name       | Report Description |
-      | UCS_Report_Cancel | Cancel Test        |
+      | Name              | Description |
+      | UCS_Report_Cancel | Cancel Test |
     And I click "Cancel" button
     Then warning dialog "Discard" appear
     When I click "Discard" button
@@ -91,7 +90,7 @@ Feature: [P&V-REP02] Modify the configuration of an existing report for a map
     And I open more "Edit_Report" in table
     And I click "Edit" menu item
     When I fill general report details:
-      | Report Name       |
+      | Name              |
       | Duplicated_Report |
     And I click "Save" button
     Then warning dialog "Save" appear
@@ -104,8 +103,8 @@ Feature: [P&V-REP02] Modify the configuration of an existing report for a map
     And I open more "Edit_Report" in table
     And I click "Edit" menu item
     When I fill general report details:
-      | Report Name       | Report Description   | Report Scope  |
-      | UCS_Report_edited | Modified description | Selected Area |
+      | Name              | Description          |
+      | UCS_Report_edited | Modified description |
     And I click "Save" button
     Then warning dialog "Save" appear
     When I click "Save" button

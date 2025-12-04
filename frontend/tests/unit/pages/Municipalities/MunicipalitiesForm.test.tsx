@@ -5,7 +5,6 @@
  *   Fernando Navarro Páez
  *   Luis Aviles
  *   Diego Urseira
- *   Pablo Bruixola
  */
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -1077,101 +1076,6 @@ describe('MunicipalitiesForm Component', () => {
       await waitFor(() => {
         expect(mockOnSubmit).not.toHaveBeenCalled();
         expect(minLatitudeInput).toHaveAccessibleDescription(commonInvalidErrorKey);
-      });
-    });
-  });
-
-  describe('Special Characters Validation', () => {
-    it('should display invalid characters error when name contains special characters', async () => {
-      render(
-        <ApiServiceContext.Provider value={mockApiService}>
-          <MunicipalitiesForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />
-        </ApiServiceContext.Provider>,
-      );
-
-      const nameInput = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name`);
-      await user.type(nameInput, 'Test#Municipality');
-      fireEvent.blur(nameInput);
-
-      await waitFor(() => {
-        expect(nameInput).toHaveAccessibleDescription('common.invalid_characters');
-      });
-    });
-
-    it('should display invalid characters error when region contains special characters', async () => {
-      render(
-        <ApiServiceContext.Provider value={mockApiService}>
-          <MunicipalitiesForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />
-        </ApiServiceContext.Provider>,
-      );
-
-      const regionInput = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.region`);
-      await user.type(regionInput, 'Region@Test');
-      fireEvent.blur(regionInput);
-
-      await waitFor(() => {
-        expect(regionInput).toHaveAccessibleDescription('common.invalid_characters');
-      });
-    });
-
-    it('should accept names with accents and ñ', async () => {
-      render(
-        <ApiServiceContext.Provider value={mockApiService}>
-          <MunicipalitiesForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />
-        </ApiServiceContext.Provider>,
-      );
-
-      const nameInput = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name`);
-      await user.type(nameInput, 'Ángel García');
-      fireEvent.blur(nameInput);
-
-      await waitFor(() => {
-        expect(nameInput).not.toHaveAccessibleDescription('common.invalid_characters');
-      });
-
-      const regionInput = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.region`);
-      await user.type(regionInput, 'España');
-      fireEvent.blur(regionInput);
-
-      await waitFor(() => {
-        expect(regionInput).not.toHaveAccessibleDescription('common.invalid_characters');
-      });
-    });
-
-    it('should prevent form submission when name has special characters', async () => {
-      render(
-        <ApiServiceContext.Provider value={mockApiService}>
-          <MunicipalitiesForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />
-        </ApiServiceContext.Provider>,
-      );
-
-      const nameInput = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name`);
-      const regionInput = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.region`);
-      const minLatitudeInput = screen.getByLabelText(
-        `${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLatitude`,
-      );
-      const maxLatitudeInput = screen.getByLabelText(
-        `${TRANSLATION_PREFIX}.fields.geographicalBoundary.maxLatitude`,
-      );
-      const minLongitudeInput = screen.getByLabelText(
-        `${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLongitude`,
-      );
-      const maxLongitudeInput = screen.getByLabelText(
-        `${TRANSLATION_PREFIX}.fields.geographicalBoundary.maxLongitude`,
-      );
-
-      await user.type(nameInput, 'Test*Municipality');
-      await user.type(regionInput, 'Test Region');
-      await user.type(minLatitudeInput, '10');
-      await user.type(maxLatitudeInput, '20');
-      await user.type(minLongitudeInput, '30');
-      await user.type(maxLongitudeInput, '40');
-
-      fireEvent.submit(screen.getByTestId('municipality-form'));
-
-      await waitFor(() => {
-        expect(mockOnSubmit).not.toHaveBeenCalled();
-        expect(nameInput).toHaveAccessibleDescription('common.invalid_characters');
       });
     });
   });

@@ -197,21 +197,7 @@ describe('ReportsFormGeneral', () => {
   });
 
   describe('Special Characters Validation', () => {
-    it('should pass validateName prop to component', () => {
-      const mockValidateName = jest.fn();
-      render(
-        <ReportsFormGeneral
-          control={defaultProps.control}
-          validateName={mockValidateName}
-          mapImage={defaultProps.mapImage}
-          isLoadingMap={defaultProps.isLoadingMap}
-        />,
-      );
-
-      expect(screen.getByTestId('mock-pv-textfield-name')).toBeInTheDocument();
-    });
-
-    it('should accept validateName function that returns true for valid characters', () => {
+    it('should validate name with special characters integration', () => {
       const mockValidateName = jest.fn().mockResolvedValue(true);
       render(
         <ReportsFormGeneral
@@ -222,11 +208,13 @@ describe('ReportsFormGeneral', () => {
         />,
       );
 
-      expect(screen.getByTestId('mock-pv-textfield-name')).toBeInTheDocument();
+      const nameField = screen.getByTestId('mock-pv-textfield-name');
+      expect(nameField).toBeInTheDocument();
+      expect(nameField).toHaveAttribute('data-label', 'domains.reports.fields.name');
     });
 
-    it('should accept validateName function that returns error for invalid characters', () => {
-      const mockValidateName = jest.fn().mockResolvedValue('common.invalid_characters');
+    it('should pass validateName prop correctly', () => {
+      const mockValidateName = jest.fn().mockResolvedValue('Name error');
       render(
         <ReportsFormGeneral
           control={defaultProps.control}

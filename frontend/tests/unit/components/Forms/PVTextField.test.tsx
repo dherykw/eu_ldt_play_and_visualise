@@ -253,4 +253,30 @@ describe('PVTextField Component', () => {
     const numberInput = screen.getByLabelText('Number');
     expect(numberInput).toHaveAttribute('type', 'number');
   });
+
+  describe('validateSpecialCharacters prop', () => {
+    it('should not validate special characters when validateSpecialCharacters is false', async () => {
+      const user = userEvent.setup();
+      render(
+        <TestWrapper defaultValues={defaultFormValues}>
+          {({ control }) => (
+            <PVTextField
+              name="testField"
+              control={control}
+              label="Test Field"
+              validateSpecialCharacters={false}
+            />
+          )}
+        </TestWrapper>,
+      );
+
+      const input = screen.getByLabelText('Test Field');
+      await user.type(input, 'Test@Name#123');
+      await user.tab();
+
+      await waitFor(() => {
+        expect(input).not.toHaveAccessibleDescription('common.invalid_characters');
+      });
+    });
+  });
 });

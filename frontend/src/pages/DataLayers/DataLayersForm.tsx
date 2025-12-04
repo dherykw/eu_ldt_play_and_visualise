@@ -17,7 +17,6 @@ import FormButtons from '../../components/Forms/FormButtons';
 import { FormComponentRenderProps } from '../../components/Forms/FormManager';
 import PVSelect from '../../components/Forms/PVSelect';
 import PVTextField from '../../components/Forms/PVTextField';
-import noSpecialCharacters from '../../components/Forms/validations/noSpecialCharacters';
 import { getIdFromObjectOrString } from '../../components/Forms/utils/formUtils';
 import PVDataSelect from '../../components/PVDataSelect/PVDataSelect';
 import { MAX_LENGTH_FIELDS } from '../../config/config.const';
@@ -178,12 +177,10 @@ function DataLayersForm({
               name="name"
               control={control as Control<DataLayersFormData>}
               label={t(`${TRANSLATION_PREFIX}.fields.name`)}
+              validateSpecialCharacters
               rules={{
                 required: t('common.required_field'),
                 validate: async (value) => {
-                  if (!noSpecialCharacters(value)) {
-                    return t('common.invalid_characters');
-                  }
                   try {
                     const isUnique = await validator(value);
                     return isUnique || t(`${TRANSLATION_PREFIX}.errors.nameExists`);

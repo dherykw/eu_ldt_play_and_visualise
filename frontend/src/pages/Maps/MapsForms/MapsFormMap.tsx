@@ -13,7 +13,6 @@ import { Control } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import PVSelect from '../../../components/Forms/PVSelect';
 import PVTextField from '../../../components/Forms/PVTextField';
-import noSpecialCharacters from '../../../components/Forms/validations/noSpecialCharacters';
 import { MapError } from '../../../components/Maps/maps.interfaces';
 import PVDataSelect from '../../../components/PVDataSelect/PVDataSelect';
 import { MAX_LENGTH_FIELDS } from '../../../config/config.const';
@@ -70,14 +69,10 @@ function MapsFormMap({
               name="name"
               control={control}
               label={t(`${TRANSLATION_PREFIX}.fields.name`)}
+              validateSpecialCharacters
               rules={{
                 required: t('common.required_field'),
-                validate: async (value) => {
-                  if (!noSpecialCharacters(value)) {
-                    return t('common.invalid_characters');
-                  }
-                  return await validateName(value);
-                },
+                validate: validateName,
                 maxLength: {
                   value: MAX_LENGTH_FIELDS.MEDIUM,
                   message: t('common.max_length_field', { value: MAX_LENGTH_FIELDS.MEDIUM }),

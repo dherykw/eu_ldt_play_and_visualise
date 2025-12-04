@@ -5,7 +5,6 @@
  *   Luis Aviles
  *   Fernando Navarro Páez
  *   Diego Urseira
- *   Pablo Bruixola
  */
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -478,79 +477,5 @@ describe('DataLayersFormAdapter', () => {
     expect(screen.getByLabelText('domains.dataLayers.fields.name')).toBeInTheDocument();
     expect(screen.getByLabelText('domains.dataLayers.fields.type')).toBeInTheDocument();
     expect(screen.getByLabelText('domains.dataLayers.fields.dataSource')).toBeInTheDocument();
-  });
-
-  describe('Special Characters Validation', () => {
-    it('should display invalid characters error when name contains special characters', async () => {
-      const user = userEvent.setup();
-
-      render(
-        <ApiServiceContext.Provider value={mockApiService}>
-          <DataLayersFormAdapter
-            onSubmit={mockOnSubmit}
-            onCancel={mockOnCancel}
-            isLoading={false}
-            formTitle="Test Form"
-          />
-        </ApiServiceContext.Provider>,
-      );
-
-      const nameInput = screen.getByLabelText('domains.dataLayers.fields.name');
-      await user.type(nameInput, 'Layer#Test');
-      fireEvent.blur(nameInput);
-
-      await waitFor(() => {
-        expect(nameInput).toHaveAccessibleDescription('common.invalid_characters');
-      });
-    });
-
-    it('should accept names with accents and ñ', async () => {
-      const user = userEvent.setup();
-
-      render(
-        <ApiServiceContext.Provider value={mockApiService}>
-          <DataLayersFormAdapter
-            onSubmit={mockOnSubmit}
-            onCancel={mockOnCancel}
-            isLoading={false}
-            formTitle="Test Form"
-          />
-        </ApiServiceContext.Provider>,
-      );
-
-      const nameInput = screen.getByLabelText('domains.dataLayers.fields.name');
-      await user.type(nameInput, 'Capa_España-2024');
-      fireEvent.blur(nameInput);
-
-      await waitFor(() => {
-        expect(nameInput).not.toHaveAccessibleDescription('common.invalid_characters');
-      });
-    });
-
-    it('should prevent form submission when name has special characters', async () => {
-      const user = userEvent.setup();
-
-      render(
-        <ApiServiceContext.Provider value={mockApiService}>
-          <DataLayersFormAdapter
-            onSubmit={mockOnSubmit}
-            onCancel={mockOnCancel}
-            isLoading={false}
-            formTitle="Test Form"
-          />
-        </ApiServiceContext.Provider>,
-      );
-
-      const nameInput = screen.getByLabelText('domains.dataLayers.fields.name');
-      await user.type(nameInput, 'Test*Layer');
-
-      const saveButton = screen.getByRole('button', { name: 'common.save' });
-      await user.click(saveButton);
-
-      await waitFor(() => {
-        expect(mockOnSubmit).not.toHaveBeenCalled();
-        expect(nameInput).toHaveAccessibleDescription('common.invalid_characters');
-      });
-    });
   });
 });

@@ -18,7 +18,6 @@ import { FormComponentRenderProps } from '../../components/Forms/FormManager';
 import KeyValueArrayField from '../../components/Forms/KeyValueArrayField';
 import PVSelect from '../../components/Forms/PVSelect';
 import PVTextField from '../../components/Forms/PVTextField';
-import noSpecialCharacters from '../../components/Forms/validations/noSpecialCharacters';
 import { MAX_LENGTH_FIELDS, SecurityType, SourceType } from '../../config/config.const';
 import { ApiServiceContext } from '../../context/ApiServiceContext';
 import { useValidateUnique } from '../../hooks/useValidateUnique';
@@ -187,12 +186,10 @@ function DataSourceForm({
             name="name"
             control={control as Control<DataSourceFormData>}
             label={t(`${DATA_SOURCES_PREFIX}.fields.name`)}
+            validateSpecialCharacters
             rules={{
               required: t('common.required_field'),
               validate: async (value) => {
-                if (!noSpecialCharacters(value)) {
-                  return t('common.invalid_characters');
-                }
                 try {
                   const isUnique = await validator(value);
                   return isUnique || t(`${DATA_SOURCES_PREFIX}.errors.nameExists`);

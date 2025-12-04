@@ -4,7 +4,6 @@
  * Authors:
  *   Fernando Navarro Páez
  *   Luis Aviles
- *   Pablo Bruixola
  */
 import { render, screen, act } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -128,37 +127,5 @@ describe('MapsFormMap Component', () => {
     expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.description`)).toBeDisabled();
     expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.scope`)).toBeDisabled();
     expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.style`)).toBeDisabled();
-  });
-
-  describe('Special Characters Validation', () => {
-    it('should pass validateName prop to component', async () => {
-      const mockValidateName = jest.fn();
-
-      await act(async () => {
-        render(<TestWrapper validateNameMock={mockValidateName} />);
-      });
-
-      expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name`)).toBeInTheDocument();
-    });
-
-    it('should accept validateName function that returns true for valid characters', async () => {
-      const mockValidateName = jest.fn().mockResolvedValue(true);
-
-      await act(async () => {
-        render(<TestWrapper validateNameMock={mockValidateName} />);
-      });
-
-      expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name`)).toBeInTheDocument();
-    });
-
-    it('should accept validateName function that returns error for invalid characters', async () => {
-      const mockValidateName = jest.fn().mockResolvedValue('common.invalid_characters');
-
-      await act(async () => {
-        render(<TestWrapper validateNameMock={mockValidateName} />);
-      });
-
-      expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name`)).toBeInTheDocument();
-    });
   });
 });

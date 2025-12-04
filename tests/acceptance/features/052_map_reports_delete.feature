@@ -2,7 +2,7 @@
 # Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
 # Authors:
 #   Piotr Gajownik
-@TS12820 @TP12820 @mode:serial @technician @only
+@TS12820 @TP12820 @mode:serial @technician
 Feature: [P&V-REP03] Delete a report
 
   Background:

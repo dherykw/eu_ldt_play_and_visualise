@@ -11,6 +11,7 @@ import {
   generateErrorPlotImage,
   preparePlotConfigurations,
   generatePlotImages,
+  calculateNextRun,
 } from '../../../src/utils/report.utils';
 import { exportPlotAsImageService } from '../../../src/services/plotExport.service';
 
@@ -419,5 +420,209 @@ describe('generatePlotImages', () => {
     expect(result[0].buffer).toBe(validBuffer);
     expect(result[1].buffer).toBeInstanceOf(Buffer);
     expect(result[2].buffer).toBeInstanceOf(Buffer);
+  });
+});
+
+describe('calculateNextRun', () => {
+  it('should calculate next run date for a valid RRULE string', () => {
+    const baseDate = new Date('2025-01-01T10:00:00Z');
+    const rruleString = 'DTSTART:20250101T100000Z\nRRULE:FREQ=DAILY;COUNT=5';
+
+    const result = calculateNextRun(rruleString, baseDate);
+
+    expect(result).toBeInstanceOf(Date);
+    expect(result).not.toBeNull();
+    expect(result!.getTime()).toBeGreaterThan(baseDate.getTime());
+  });
+
+  it('should return null for invalid RRULE string', () => {
+    const baseDate = new Date('2025-01-01T10:00:00Z');
+    const invalidRruleString = 'INVALID_RRULE_STRING';
+
+    const result = calculateNextRun(invalidRruleString, baseDate);
+
+    expect(result).toBeNull();
+  });
+
+  it('should return next occurrence for DAILY frequency', () => {
+    const baseDate = new Date('2025-01-01T10:00:00Z');
+    const rruleString = 'DTSTART:20250101T100000Z\nRRULE:FREQ=DAILY;COUNT=5';
+
+    const result = calculateNextRun(rruleString, baseDate);
+
+    expect(result).not.toBeNull();
+    // Next run should be the next day at the same time
+    const expectedNextDay = new Date('2025-01-02T10:00:00Z');
+    expect(result!.getUTCFullYear()).toBe(expectedNextDay.getUTCFullYear());
+    expect(result!.getUTCMonth()).toBe(expectedNextDay.getUTCMonth());
+    expect(result!.getUTCDate()).toBe(expectedNextDay.getUTCDate());
+  });
+
+  it('should return next occurrence for WEEKLY frequency', () => {
+    const baseDate = new Date('2025-01-01T10:00:00Z');
+    const rruleString = 'DTSTART:20250101T100000Z\nRRULE:FREQ=WEEKLY;COUNT=5';
+
+    const result = calculateNextRun(rruleString, baseDate);
+
+    expect(result).not.toBeNull();
+    // Next run should be 7 days later
+    const expectedNextWeek = new Date('2025-01-08T10:00:00Z');
+    expect(result!.getUTCFullYear()).toBe(expectedNextWeek.getUTCFullYear());
+    expect(result!.getUTCMonth()).toBe(expectedNextWeek.getUTCMonth());
+    expect(result!.getUTCDate()).toBe(expectedNextWeek.getUTCDate());
+  });
+
+  it('should return next occurrence for MONTHLY frequency', () => {
+    const baseDate = new Date('2025-01-01T10:00:00Z');
+    const rruleString = 'DTSTART:20250101T100000Z\nRRULE:FREQ=MONTHLY;COUNT=5';
+
+    const result = calculateNextRun(rruleString, baseDate);
+
+    expect(result).not.toBeNull();
+    // Next run should be next month on the same day
+    const expectedNextMonth = new Date('2025-02-01T10:00:00Z');
+    expect(result!.getUTCFullYear()).toBe(expectedNextMonth.getUTCFullYear());
+    expect(result!.getUTCMonth()).toBe(expectedNextMonth.getUTCMonth());
+    expect(result!.getUTCDate()).toBe(expectedNextMonth.getUTCDate());
+  });
+
+  it('should handle timezone-aware base dates', () => {
+    const baseDate = new Date('2025-01-15T14:30:00Z');
+    const rruleString = 'DTSTART:20250115T143000Z\nRRULE:FREQ=DAILY;COUNT=3';
+
+    const result = calculateNextRun(rruleString, baseDate);
+
+    expect(result).not.toBeNull();
+    expect(result!.getUTCHours()).toBe(14);
+    expect(result!.getUTCMinutes()).toBe(30);
+  });
+
+  it('should return null for malformed RRULE format', () => {
+    const baseDate = new Date('2025-01-01T10:00:00Z');
+    const malformedRrule = 'DTSTART:INVALID_DATE\nRRULE:FREQ=DAILY';
+
+    const result = calculateNextRun(malformedRrule, baseDate);
+
+    expect(result).toBeNull();
+  });
+
+  it('should return null for empty RRULE string', () => {
+    const baseDate = new Date('2025-01-01T10:00:00Z');
+
+    const result = calculateNextRun('', baseDate);
+
+    expect(result).toBeNull();
+  });
+
+  it('should handle RRULE with COUNT parameter', () => {
+    const baseDate = new Date('2025-01-01T10:00:00Z');
+    const rruleString = 'DTSTART:20250101T100000Z\nRRULE:FREQ=DAILY;COUNT=2';
+
+    const result = calculateNextRun(rruleString, baseDate);
+
+    // Should return the next occurrence (2025-01-02)
+    expect(result).not.toBeNull();
+    expect(result!.getUTCDate()).toBe(2);
+  });
+
+  it('should handle RRULE with UNTIL parameter', () => {
+    const baseDate = new Date('2025-01-01T10:00:00Z');
+    const rruleString =
+      'DTSTART:20250101T100000Z\nRRULE:FREQ=DAILY;UNTIL=20250110T100000Z';
+
+    const result = calculateNextRun(rruleString, baseDate);
+
+    expect(result).not.toBeNull();
+    expect(result!.getUTCDate()).toBe(2);
+  });
+
+  it('should return null when no next occurrence exists (after UNTIL)', () => {
+    const baseDate = new Date('2025-01-15T10:00:00Z');
+    const rruleString =
+      'DTSTART:20250101T100000Z\nRRULE:FREQ=DAILY;UNTIL=20250110T100000Z';
+
+    const result = calculateNextRun(rruleString, baseDate);
+
+    // Should return null because base date is after UNTIL date
+    expect(result).toBeNull();
+  });
+
+  it('should handle RRULE with INTERVAL parameter', () => {
+    const baseDate = new Date('2025-01-01T10:00:00Z');
+    const rruleString =
+      'DTSTART:20250101T100000Z\nRRULE:FREQ=DAILY;INTERVAL=2;COUNT=3';
+
+    const result = calculateNextRun(rruleString, baseDate);
+
+    expect(result).not.toBeNull();
+    // Next occurrence should be 2 days later
+    expect(result!.getUTCDate()).toBe(3);
+  });
+
+  it('should handle RRULE with BYDAY parameter', () => {
+    const baseDate = new Date('2025-01-06T10:00:00Z'); // Monday
+    const rruleString =
+      'DTSTART:20250106T100000Z\nRRULE:FREQ=WEEKLY;BYDAY=WE;COUNT=3';
+
+    const result = calculateNextRun(rruleString, baseDate);
+
+    expect(result).not.toBeNull();
+    // Next Wednesday should be 2 days later
+    expect(result!.getUTCDate()).toBe(8);
+  });
+
+  it('should preserve UTC time values', () => {
+    const baseDate = new Date('2025-01-01T23:59:59Z');
+    const rruleString = 'DTSTART:20250101T235959Z\nRRULE:FREQ=DAILY;COUNT=2';
+
+    const result = calculateNextRun(rruleString, baseDate);
+
+    expect(result).not.toBeNull();
+    expect(result!.getUTCHours()).toBe(23);
+    expect(result!.getUTCMinutes()).toBe(59);
+    expect(result!.getUTCSeconds()).toBe(59);
+  });
+
+  it('should handle dates at month boundaries', () => {
+    const baseDate = new Date('2025-01-31T10:00:00Z');
+    const rruleString = 'DTSTART:20250131T100000Z\nRRULE:FREQ=MONTHLY;COUNT=3';
+
+    const result = calculateNextRun(rruleString, baseDate);
+
+    expect(result).not.toBeNull();
+    // February doesn't have 31 days, so it should handle gracefully
+    expect(result).toBeInstanceOf(Date);
+  });
+
+  it('should return next occurrence excluding the base date itself', () => {
+    const baseDate = new Date('2025-01-01T10:00:00Z');
+    const rruleString = 'DTSTART:20250101T100000Z\nRRULE:FREQ=DAILY;COUNT=5';
+
+    const result = calculateNextRun(rruleString, baseDate);
+
+    expect(result).not.toBeNull();
+    expect(result!.getTime()).toBeGreaterThan(baseDate.getTime());
+  });
+
+  it('should handle case-insensitive RRULE parsing', () => {
+    const baseDate = new Date('2025-01-01T10:00:00Z');
+    const rruleString = 'dtstart:20250101T100000Z\nrrule:freq=daily;count=5';
+
+    const result = calculateNextRun(rruleString, baseDate);
+
+    // rrule library may or may not handle case insensitivity, but should not crash
+    expect(result === null || result instanceof Date).toBe(true);
+  });
+
+  it('should handle very large INTERVAL values', () => {
+    const baseDate = new Date('2025-12-21T10:00:00Z');
+    const rruleString =
+      'DTSTART:20250101T100000Z\nRRULE:FREQ=DAILY;INTERVAL=3650;COUNT=2';
+
+    const result = calculateNextRun(rruleString, baseDate);
+
+    expect(result).not.toBeNull();
+    // Next occurrence should be in the year 2034
+    expect(result!.getFullYear()).toBe(2034);
   });
 });

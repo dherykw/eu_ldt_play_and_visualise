@@ -33,6 +33,7 @@ export function toReportResponse(report: ReportSetup): ReportResponseData {
     plots: report?.dataValues?.plots ?? report?.plots ?? [],
     frecuency: (report?.dataValues?.frecuency ?? report?.frecuency) as string,
     instances: 0,
+    next_run: report?.dataValues?.next_run ?? report?.next_run ?? null,
   };
 }
 

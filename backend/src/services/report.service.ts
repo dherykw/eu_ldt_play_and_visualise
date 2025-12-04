@@ -35,6 +35,7 @@ import {
 import { buildQuery } from '../utils/buildQueryFilter.js';
 import { FilterParams } from '../types/filter.type.js';
 import { Roles } from '../types/roles.enum.js';
+import { calculateNextRun } from '../utils/report.utils.js';
 
 function sanitizeDatabaseError(error: any): Error {
   if (error instanceof Error) {
@@ -372,6 +373,7 @@ export async function createReportService(
       layers: body.layers,
       plots: body.plots || [],
       frecuency: body.frecuency,
+      next_run: calculateNextRun(body.frecuency, new Date()),
     };
 
     const report = await Report.create(reportData, { transaction });
@@ -501,8 +503,6 @@ export async function getReportWithMapAndPlotsByIdService(
     reportId
   );
 
-  console.log('Fetched report data:', { report, mapDatalayers, mapPlots });
-
   const mapInfo = toReportWithMapResponse(report, mapDatalayers, mapPlots);
 
   return mapInfo;
@@ -540,6 +540,7 @@ export async function updateReportService(
       layers: body.layers,
       plots: body.plots || [],
       frecuency: body.frecuency,
+      next_run: calculateNextRun(body.frecuency, new Date()),
     };
 
     await existingReport.update(updateData, { transaction });

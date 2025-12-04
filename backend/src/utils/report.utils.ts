@@ -5,10 +5,13 @@
  *   Fernando Navarro Páez
  */
 import sharp from 'sharp';
+import * as rrule from 'rrule';
 import { ReportWithMapResponse } from '../types/report.types.js';
 import { ReportImageInput } from './PdfBuilder.js';
 import { exportPlotAsImageService } from '../services/plotExport.service.js';
 import { ExportImageFormat } from '../types/plots.type.js';
+
+const { rrulestr } = rrule;
 
 export const getFileReportName = (timeStamp: number) => {
   return `report_${timeStamp}.pdf`;
@@ -108,3 +111,25 @@ export async function generatePlotImages(
 
   return plotImages;
 }
+
+export const calculateNextRun = (
+  rruleString: string,
+  baseDateUtc: Date
+): Date | null => {
+  try {
+    const rule = rrulestr(rruleString, { forceset: false });
+    const baseUtc = new Date(
+      Date.UTC(
+        baseDateUtc.getUTCFullYear(),
+        baseDateUtc.getUTCMonth(),
+        baseDateUtc.getUTCDate(),
+        baseDateUtc.getUTCHours(),
+        baseDateUtc.getUTCMinutes(),
+        baseDateUtc.getUTCSeconds()
+      )
+    );
+    return rule.after(baseUtc, false);
+  } catch {
+    return null;
+  }
+};

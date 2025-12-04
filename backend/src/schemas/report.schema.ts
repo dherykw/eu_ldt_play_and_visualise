@@ -52,6 +52,11 @@ export const reportItemSchema = {
       description: 'Count of generated report instances',
       default: 0,
     },
+    next_run: {
+      type: ['string', 'null'],
+      format: 'date-time',
+      description: 'Next scheduled run date/time in UTC',
+    },
   },
 };
 

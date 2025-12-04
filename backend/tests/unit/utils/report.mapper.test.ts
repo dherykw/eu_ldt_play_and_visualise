@@ -12,6 +12,10 @@ import {
 } from '../../../src/utils/report.mapper.js';
 import { MapScope } from '../../../src/types/map.types.js';
 
+const TEST_REPORT_FREQUENCY =
+  'DTSTART:20251210T100000Z\nRRULE:FREQ=WEEKLY;BYDAY=MO,WE;UNTIL=20360210T225959Z';
+const TEST_NEXT_RUN = new Date('2025-12-10T10:00:00Z');
+
 describe('toReportResponse', () => {
   it('should map report with dataValues correctly', () => {
     const mockReport = {
@@ -24,7 +28,8 @@ describe('toReportResponse', () => {
         scope: MapScope.PUBLIC,
         layers: ['layer-key-1', 'layer-key-2'],
         plots: ['plot-uuid-1', 'plot-uuid-2'],
-        frecuency: 'weekly',
+        frecuency: TEST_REPORT_FREQUENCY,
+        next_run: TEST_NEXT_RUN,
       },
     };
 
@@ -38,7 +43,8 @@ describe('toReportResponse', () => {
       scope: MapScope.PUBLIC,
       layers: ['layer-key-1', 'layer-key-2'],
       plots: ['plot-uuid-1', 'plot-uuid-2'],
-      frecuency: 'weekly',
+      frecuency: TEST_REPORT_FREQUENCY,
+      next_run: TEST_NEXT_RUN,
       instances: 0,
     });
   });
@@ -53,7 +59,8 @@ describe('toReportResponse', () => {
       scope: MapScope.RESTRICTED,
       layers: ['layer-key-3'],
       plots: ['plot-uuid-3', 'plot-uuid-4'],
-      frecuency: 'monthly',
+      frecuency: TEST_REPORT_FREQUENCY,
+      next_run: TEST_NEXT_RUN,
     };
 
     const result = toReportResponse(mockReport);
@@ -66,7 +73,8 @@ describe('toReportResponse', () => {
       scope: MapScope.RESTRICTED,
       layers: ['layer-key-3'],
       plots: ['plot-uuid-3', 'plot-uuid-4'],
-      frecuency: 'monthly',
+      frecuency: TEST_REPORT_FREQUENCY,
+      next_run: TEST_NEXT_RUN,
       instances: 0,
     });
   });
@@ -78,6 +86,7 @@ describe('toReportResponse', () => {
         name: 'Test Report',
         description: 'Test Description',
         scope: MapScope.PRIVATE,
+        next_run: TEST_NEXT_RUN,
       },
       owner_id: 'user-123',
       map_id: 'map-123',
@@ -97,6 +106,7 @@ describe('toReportResponse', () => {
       layers: ['layer-key-1'],
       plots: ['plot-uuid-1'],
       frecuency: 'daily',
+      next_run: TEST_NEXT_RUN,
       instances: 0,
     });
   });
@@ -115,6 +125,7 @@ describe('toReportResponse', () => {
       plots: [],
       frecuency: undefined,
       instances: 0,
+      next_run: null,
     });
 
     expect(result2).toEqual({
@@ -127,6 +138,7 @@ describe('toReportResponse', () => {
       plots: [],
       frecuency: undefined,
       instances: 0,
+      next_run: null,
     });
   });
 
@@ -143,6 +155,7 @@ describe('toReportResponse', () => {
         plots: null,
         frecuency: null,
         instances: null,
+        next_run: TEST_NEXT_RUN,
       },
     } as any;
 
@@ -158,6 +171,7 @@ describe('toReportResponse', () => {
       plots: [],
       frecuency: undefined,
       instances: 0,
+      next_run: TEST_NEXT_RUN,
     });
   });
 
@@ -173,6 +187,7 @@ describe('toReportResponse', () => {
         layers: ['dataValues-layer'],
         plots: ['dataValues-plot'],
         frecuency: 'dataValues-frecuency',
+        next_run: TEST_NEXT_RUN,
       },
       id: 'direct-id',
       name: 'direct-name',
@@ -197,6 +212,7 @@ describe('toReportResponse', () => {
       plots: ['dataValues-plot'],
       frecuency: 'dataValues-frecuency',
       instances: 0,
+      next_run: TEST_NEXT_RUN,
     });
   });
 
@@ -207,7 +223,8 @@ describe('toReportResponse', () => {
         name: 'Test Report',
         owner_id: 'user-123',
         scope: MapScope.RESTRICTED,
-        frecuency: 'weekly',
+        frecuency: TEST_REPORT_FREQUENCY,
+        next_run: TEST_NEXT_RUN,
       },
     };
 
@@ -221,7 +238,8 @@ describe('toReportResponse', () => {
       scope: MapScope.RESTRICTED,
       layers: [],
       plots: [],
-      frecuency: 'weekly',
+      frecuency: TEST_REPORT_FREQUENCY,
+      next_run: TEST_NEXT_RUN,
       instances: 0,
     });
   });
@@ -237,7 +255,8 @@ describe('toReportResponse', () => {
         scope: MapScope.PUBLIC,
         layers: undefined,
         plots: undefined,
-        frecuency: 'weekly',
+        frecuency: TEST_REPORT_FREQUENCY,
+        next_run: TEST_NEXT_RUN,
       },
     };
 
@@ -251,7 +270,8 @@ describe('toReportResponse', () => {
       scope: MapScope.PUBLIC,
       layers: [],
       plots: [],
-      frecuency: 'weekly',
+      frecuency: TEST_REPORT_FREQUENCY,
+      next_run: TEST_NEXT_RUN,
       instances: 0,
     });
   });
@@ -271,6 +291,7 @@ describe('toReportResponse', () => {
       plots: [],
       frecuency: undefined,
       instances: 0,
+      next_run: null,
     });
   });
 
@@ -282,7 +303,8 @@ describe('toReportResponse', () => {
         description: 'Test Description',
         owner_id: 'user-123',
         scope: MapScope.PUBLIC,
-        frecuency: 'weekly',
+        frecuency: TEST_REPORT_FREQUENCY,
+        next_run: TEST_NEXT_RUN,
       },
     };
 
@@ -306,7 +328,8 @@ describe('toReportResponse', () => {
         scope: MapScope.PRIVATE,
         layers: [],
         plots: [],
-        frecuency: 'weekly',
+        frecuency: TEST_REPORT_FREQUENCY,
+        next_run: TEST_NEXT_RUN,
       },
     };
 
@@ -325,7 +348,8 @@ describe('toReportResponse', () => {
         scope: MapScope.RESTRICTED,
         layers: [],
         plots: [],
-        frecuency: 'weekly',
+        frecuency: TEST_REPORT_FREQUENCY,
+        next_run: TEST_NEXT_RUN,
       },
     };
 
@@ -344,7 +368,8 @@ describe('toReportResponse', () => {
         scope: MapScope.PUBLIC,
         layers: [],
         plots: [],
-        frecuency: 'weekly',
+        frecuency: TEST_REPORT_FREQUENCY,
+        next_run: TEST_NEXT_RUN,
       },
     };
 
@@ -363,7 +388,8 @@ describe('toReportResponse', () => {
         scope: MapScope.PUBLIC,
         layers: ['layer-1', 'layer-2'],
         plots: ['plot-1', 'plot-2'],
-        frecuency: 'monthly',
+        frecuency: TEST_REPORT_FREQUENCY,
+        next_run: TEST_NEXT_RUN,
       },
     };
 
@@ -385,7 +411,8 @@ describe('toReportResponse', () => {
         scope: MapScope.PUBLIC,
         layers: null,
         plots: null,
-        frecuency: 'weekly',
+        frecuency: TEST_REPORT_FREQUENCY,
+        next_run: TEST_NEXT_RUN,
       },
       layers: ['fallback-layer'],
       plots: ['fallback-plot'],
@@ -407,7 +434,8 @@ describe('toReportResponse', () => {
         scope: MapScope.PUBLIC,
         layers: null,
         plots: null,
-        frecuency: 'weekly',
+        frecuency: TEST_REPORT_FREQUENCY,
+        next_run: TEST_NEXT_RUN,
       },
       layers: null,
       plots: null,
@@ -428,7 +456,8 @@ describe('toReportResponse', () => {
       scope: MapScope.PUBLIC,
       layers: null,
       plots: null,
-      frecuency: 'weekly',
+      frecuency: TEST_REPORT_FREQUENCY,
+      next_run: TEST_NEXT_RUN,
     } as any;
 
     const result = toReportResponse(mockReport);
@@ -457,8 +486,9 @@ describe('toReportWithMapResponse', () => {
         scope: MapScope.PUBLIC,
         layers: ['layer-1'],
         plots: ['plot-1'],
-        frecuency: 'weekly',
+        frecuency: TEST_REPORT_FREQUENCY,
         map: mockMap,
+        next_run: TEST_NEXT_RUN,
       },
     };
 
@@ -510,7 +540,8 @@ describe('toReportWithMapResponse', () => {
       scope: MapScope.PUBLIC,
       layers: ['layer-1'],
       plots: ['plot-1'],
-      frecuency: 'weekly',
+      frecuency: TEST_REPORT_FREQUENCY,
+      next_run: TEST_NEXT_RUN,
       map: {
         layers: mockMapDatalayers,
         plots: mockMapPlots,
@@ -533,7 +564,8 @@ describe('toReportWithMapResponse', () => {
         scope: MapScope.PUBLIC,
         layers: ['layer-1'],
         plots: ['plot-1'],
-        frecuency: 'weekly',
+        frecuency: TEST_REPORT_FREQUENCY,
+        next_run: TEST_NEXT_RUN,
       },
     };
 
@@ -603,7 +635,8 @@ describe('toReportWithMapResponse', () => {
       scope: MapScope.PUBLIC,
       layers: ['layer-1'],
       plots: ['plot-1'],
-      frecuency: 'weekly',
+      frecuency: TEST_REPORT_FREQUENCY,
+      next_run: TEST_NEXT_RUN,
       map: {
         layers: mockMapDatalayers,
         plots: mockMapPlots,
@@ -625,6 +658,7 @@ describe('toReportWithMapResponse', () => {
       layers: [],
       plots: [],
       frecuency: undefined,
+      next_run: null,
       map: {
         layers: [],
         plots: [],
@@ -641,6 +675,7 @@ describe('toReportWithMapResponse', () => {
       layers: [],
       plots: [],
       frecuency: undefined,
+      next_run: null,
       map: {
         layers: [],
         plots: [],
@@ -670,6 +705,7 @@ describe('toReportWithMapResponse', () => {
         plots: [],
         frecuency: 'daily',
         map: mockMap,
+        next_run: TEST_NEXT_RUN,
       },
     };
 
@@ -695,7 +731,8 @@ describe('toReportWithMapResponse', () => {
         scope: MapScope.RESTRICTED,
         layers: ['layer-a'],
         plots: ['plot-a'],
-        frecuency: 'monthly',
+        frecuency: TEST_REPORT_FREQUENCY,
+        next_run: TEST_NEXT_RUN,
       },
     };
 
@@ -759,7 +796,8 @@ describe('toReportWithMapResponse', () => {
         scope: MapScope.PUBLIC,
         layers: ['layer-x'],
         plots: ['plot-y'],
-        frecuency: 'weekly',
+        frecuency: TEST_REPORT_FREQUENCY,
+        next_run: TEST_NEXT_RUN,
       },
       map: mockMap,
     };
@@ -816,7 +854,8 @@ describe('toReportWithMapResponse', () => {
         scope: MapScope.PUBLIC,
         layers: [],
         plots: [],
-        frecuency: 'weekly',
+        frecuency: TEST_REPORT_FREQUENCY,
+        next_run: TEST_NEXT_RUN,
       },
     };
 
@@ -839,6 +878,7 @@ describe('toReportWithMapResponse', () => {
         layers: ['layer-s'],
         plots: [],
         frecuency: 'daily',
+        next_run: TEST_NEXT_RUN,
       },
     };
 
@@ -873,7 +913,8 @@ describe('toReportWithMapResponse', () => {
         scope: MapScope.PUBLIC,
         layers: [],
         plots: ['plot-s'],
-        frecuency: 'weekly',
+        frecuency: TEST_REPORT_FREQUENCY,
+        next_run: TEST_NEXT_RUN,
       },
     };
 

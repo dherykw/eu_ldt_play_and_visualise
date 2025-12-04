@@ -18,6 +18,7 @@ import { FormComponentRenderProps } from '../../components/Forms/FormManager';
 import PVSelect from '../../components/Forms/PVSelect';
 import PVTextField from '../../components/Forms/PVTextField';
 import { getIdFromObjectOrString } from '../../components/Forms/utils/formUtils';
+import { createUniqueNameValidator } from '../../components/Forms/validations/useUniqueNameValidator';
 import PVDataSelect from '../../components/PVDataSelect/PVDataSelect';
 import { MAX_LENGTH_FIELDS } from '../../config/config.const';
 import { ApiServiceContext } from '../../context/ApiServiceContext';
@@ -180,14 +181,11 @@ function DataLayersForm({
               validateSpecialCharacters
               rules={{
                 required: t('common.required_field'),
-                validate: async (value) => {
-                  try {
-                    const isUnique = await validator(value);
-                    return isUnique || t(`${TRANSLATION_PREFIX}.errors.nameExists`);
-                  } catch {
-                    return t('common.apiError');
-                  }
-                },
+                validate: createUniqueNameValidator(
+                  validator,
+                  t(`${TRANSLATION_PREFIX}.errors.nameExists`),
+                  t('common.apiError'),
+                ),
                 maxLength: {
                   value: MAX_LENGTH_FIELDS.MEDIUM,
                   message: t('common.max_length_field', { value: MAX_LENGTH_FIELDS.MEDIUM }),

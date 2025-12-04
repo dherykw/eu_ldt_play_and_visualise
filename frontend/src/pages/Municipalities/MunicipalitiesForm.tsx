@@ -17,6 +17,7 @@ import FormButtons from '../../components/Forms/FormButtons';
 import { FormComponentRenderProps } from '../../components/Forms/FormManager';
 import PVTextField from '../../components/Forms/PVTextField';
 import isDecimalPlacesValid from '../../components/Forms/validations/isDecimalPlacesValid';
+import { createUniqueNameValidator } from '../../components/Forms/validations/useUniqueNameValidator';
 import isLessThan from '../../components/Forms/validations/isLessThan';
 import usePairedValidation from '../../components/Forms/validations/usePairedValidation';
 import PVDataSelect from '../../components/PVDataSelect/PVDataSelect';
@@ -205,14 +206,11 @@ function MunicipalitiesForm({
             validateSpecialCharacters
             rules={{
               required: t('common.required_field'),
-              validate: async (value) => {
-                try {
-                  const isUnique = await validator(value);
-                  return isUnique || t(`${TRANSLATION_PREFIX}.errors.nameExists`);
-                } catch {
-                  return t('common.apiError');
-                }
-              },
+              validate: createUniqueNameValidator(
+                validator,
+                t(`${TRANSLATION_PREFIX}.errors.nameExists`),
+                t('common.apiError'),
+              ),
               maxLength: {
                 value: MAX_LENGTH_FIELDS.MEDIUM,
                 message: t('common.max_length_field', { value: MAX_LENGTH_FIELDS.MEDIUM }),

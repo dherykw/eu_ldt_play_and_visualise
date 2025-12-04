@@ -7,7 +7,6 @@
  *   Luis Aviles
  *   Pablo Bruixola
  */
-/* eslint-disable function-paren-newline */
 import { Box } from '@mui/material';
 import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { SubmitHandler, useFieldArray, useForm, useWatch } from 'react-hook-form';
@@ -30,6 +29,7 @@ import { APP_ROUTES } from '../../../config/routes.const';
 import { ApiServiceContext } from '../../../context/ApiServiceContext';
 import { useReadOnly } from '../../../context/ReadOnlyContext';
 import { useValidateUnique } from '../../../hooks/useValidateUnique';
+import { createUniqueNameValidator } from '../../../components/Forms/validations/useUniqueNameValidator';
 import {
   LayerFormData,
   MapLayer,
@@ -195,14 +195,11 @@ function MapsForm({
     keyName: 'rhfId',
   });
 
-  const validateName = async (value: string): Promise<boolean | string> => {
-    try {
-      const isUnique = await validator(value);
-      return isUnique || t(`${TRANSLATION_PREFIX}.errors.nameExists`);
-    } catch {
-      return t('common.apiError');
-    }
-  };
+  const validateName = createUniqueNameValidator(
+    validator,
+    t(`${TRANSLATION_PREFIX}.errors.nameExists`),
+    t('common.apiError'),
+  );
 
   const toggleSection = (section: string) => {
     setExpandedSections((prev) => ({

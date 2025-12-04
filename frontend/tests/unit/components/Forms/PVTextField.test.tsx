@@ -3,6 +3,7 @@
  * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
  * Authors:
  *   Fernando Navarro Páez
+ *   Pablo Bruixola
  */
 import React from 'react';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
@@ -255,28 +256,144 @@ describe('PVTextField Component', () => {
   });
 
   describe('validateSpecialCharacters prop', () => {
-    it('should not validate special characters when validateSpecialCharacters is false', async () => {
+    it('validates special characters correctly', async () => {
       const user = userEvent.setup();
+      const mockValidator = jest.fn().mockResolvedValue('Custom error');
+      const onSubmit = jest.fn();
+
       render(
         <TestWrapper defaultValues={defaultFormValues}>
-          {({ control }) => (
-            <PVTextField
-              name="testField"
-              control={control}
-              label="Test Field"
-              validateSpecialCharacters={false}
-            />
+          {({ control, handleSubmit }) => (
+            <form onSubmit={handleSubmit(onSubmit)}>
+              <PVTextField
+                name="testField"
+                control={control}
+                label="Test Field"
+                validateSpecialCharacters
+                rules={{ validate: mockValidator }}
+              />
+              <button type="submit">Submit</button>
+            </form>
           )}
         </TestWrapper>,
       );
 
       const input = screen.getByLabelText('Test Field');
-      await user.type(input, 'Test@Name#123');
-      await user.tab();
+      const submitButton = screen.getByRole('button', { name: 'Submit' });
+
+      await user.type(input, 'Invalid@#$');
+      await user.click(submitButton);
 
       await waitFor(() => {
-        expect(input).not.toHaveAccessibleDescription('common.invalid_characters');
+        expect(screen.getByText('common.invalid_characters')).toBeInTheDocument();
+        expect(mockValidator).not.toHaveBeenCalled();
       });
+
+      await user.clear(input);
+      await user.type(input, 'ValidName');
+      await user.click(submitButton);
+
+      await waitFor(() => {
+        expect(mockValidator).toHaveBeenCalled();
+        expect(screen.getByText('Custom error')).toBeInTheDocument();
+      });
+    });
+
+    it('executes object-based validators after special character validation', async () => {
+      const user = userEvent.setup();
+      const mockValidator1 = jest.fn().mockResolvedValue(true);
+      const mockValidator2 = jest.fn().mockResolvedValue('Validator 2 error');
+      const onSubmit = jest.fn();
+
+      render(
+        <TestWrapper defaultValues={defaultFormValues}>
+          {({ control, handleSubmit }) => (
+            <form onSubmit={handleSubmit(onSubmit)}>
+              <PVTextField
+                name="testField"
+                control={control}
+                label="Test Field"
+                validateSpecialCharacters
+                rules={{
+                  validate: {
+                    validator1: mockValidator1,
+                    validator2: mockValidator2,
+                  },
+                }}
+              />
+              <button type="submit">Submit</button>
+            </form>
+          )}
+        </TestWrapper>,
+      );
+
+      const input = screen.getByLabelText('Test Field');
+      await user.type(input, 'ValidName');
+
+      const submitButton = screen.getByRole('button', { name: 'Submit' });
+      await user.click(submitButton);
+
+      await waitFor(() => {
+        expect(mockValidator1).toHaveBeenCalled();
+        expect(mockValidator2).toHaveBeenCalled();
+        expect(screen.getByText('Validator 2 error')).toBeInTheDocument();
+      });
+    });
+
+    it('handles null, undefined, and empty values correctly', async () => {
+      const user = userEvent.setup();
+      const onSubmit = jest.fn();
+
+      render(
+        <TestWrapper defaultValues={defaultFormValues}>
+          {({ control, handleSubmit }) => (
+            <form onSubmit={handleSubmit(onSubmit)}>
+              <PVTextField
+                name="testField"
+                control={control}
+                label="Test Field"
+                validateSpecialCharacters
+              />
+              <button type="submit">Submit</button>
+            </form>
+          )}
+        </TestWrapper>,
+      );
+
+      const submitButton = screen.getByRole('button', { name: 'Submit' });
+      await user.click(submitButton);
+
+      await waitFor(() => {
+        expect(screen.queryByText('common.invalid_characters')).not.toBeInTheDocument();
+      });
+    });
+
+    it('handles color type with empty and non-empty values', () => {
+      const mockOnChange = jest.fn();
+
+      render(
+        <TestWrapper defaultValues={{ ...defaultFormValues, colorField: '#FF0000' }}>
+          {({ control }) => (
+            <PVTextField
+              name="colorField"
+              control={control}
+              label="Color Field"
+              type="color"
+              onChange={mockOnChange}
+            />
+          )}
+        </TestWrapper>,
+      );
+
+      const input = screen.getByLabelText<HTMLInputElement>('Color Field');
+      expect(input.value).toBe('#ff0000');
+
+      fireEvent.change(input, { target: { value: '' } });
+      expect(mockOnChange).toHaveBeenCalled();
+      expect(input.value).toBe('#000000');
+
+      fireEvent.change(input, { target: { value: '#00ff00' } });
+      expect(input.value).toBe('#00ff00');
     });
   });
 });

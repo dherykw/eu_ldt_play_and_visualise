@@ -5,6 +5,7 @@
  *   Luis Aviles
  *   Diego Urseira
  *   Fernando Navarro Páez
+ *   Pablo Bruixola
  */
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import { Accordion, AccordionSummary, Box, Typography } from '@mui/material';
@@ -68,6 +69,7 @@ function MapsFormMap({
               name="name"
               control={control}
               label={t(`${TRANSLATION_PREFIX}.fields.name`)}
+              validateSpecialCharacters
               rules={{
                 required: t('common.required_field'),
                 validate: validateName,

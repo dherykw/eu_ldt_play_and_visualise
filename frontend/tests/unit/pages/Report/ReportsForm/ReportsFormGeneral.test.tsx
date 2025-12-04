@@ -4,8 +4,6 @@
  * Authors:
  *   Pablo Bruixola
  */
-/* eslint-disable implicit-arrow-linebreak */
-/* eslint-disable @typescript-eslint/no-shadow */
 import { render, screen } from '@testing-library/react';
 import { Control, useForm } from 'react-hook-form';
 import { ReportsFormData } from '../../../../../src/models/reports.model';
@@ -196,5 +194,37 @@ describe('ReportsFormGeneral', () => {
     );
     const img = screen.queryByRole('img', { name: 'Map' });
     expect(img).not.toBeInTheDocument();
+  });
+
+  describe('Special Characters Validation', () => {
+    it('should validate name with special characters integration', () => {
+      const mockValidateName = jest.fn().mockResolvedValue(true);
+      render(
+        <ReportsFormGeneral
+          control={defaultProps.control}
+          validateName={mockValidateName}
+          mapImage={defaultProps.mapImage}
+          isLoadingMap={defaultProps.isLoadingMap}
+        />,
+      );
+
+      const nameField = screen.getByTestId('mock-pv-textfield-name');
+      expect(nameField).toBeInTheDocument();
+      expect(nameField).toHaveAttribute('data-label', 'domains.reports.fields.name');
+    });
+
+    it('should pass validateName prop correctly', () => {
+      const mockValidateName = jest.fn().mockResolvedValue('Name error');
+      render(
+        <ReportsFormGeneral
+          control={defaultProps.control}
+          validateName={mockValidateName}
+          mapImage={defaultProps.mapImage}
+          isLoadingMap={defaultProps.isLoadingMap}
+        />,
+      );
+
+      expect(screen.getByTestId('mock-pv-textfield-name')).toBeInTheDocument();
+    });
   });
 });

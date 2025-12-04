@@ -675,7 +675,7 @@ describe('ReportsForm', () => {
       if (validateName) result = await validateName('Name');
     });
 
-    expect(result).toBe('common.apiConnectionError');
+    expect(result).toBe('common.apiError');
   });
 
   it('calls onCancel when cancel button is triggered', () => {
@@ -710,7 +710,7 @@ describe('ReportsForm', () => {
     const { validateName } = lastCallProps;
 
     const result = await validateName('test-name');
-    expect(result).toBe('common.apiConnectionError');
+    expect(result).toBe('common.apiError');
   });
 
   it('handles generic API error during name validation', async () => {

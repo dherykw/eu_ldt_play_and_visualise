@@ -57,6 +57,7 @@ function ReportsFormGeneral({
             name="name"
             control={control}
             label={t(`${TRANSLATION_PREFIX}.fields.name`)}
+            validateSpecialCharacters
             rules={{
               required: t('common.required_field'),
               validate: validateName,

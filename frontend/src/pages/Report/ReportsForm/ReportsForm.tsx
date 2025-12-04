@@ -16,6 +16,7 @@ import customParseFormat from 'dayjs/plugin/customParseFormat';
 
 import FormButtons from '../../../components/Forms/FormButtons';
 import { FormComponentRenderProps } from '../../../components/Forms/FormManager';
+import { createUniqueNameValidator } from '../../../components/Forms/validations/useUniqueNameValidator';
 import { ApiServiceContext } from '../../../context/ApiServiceContext';
 import useValidateUniqueHook from '../../../hooks/useValidateUnique';
 import { IApiService } from '../../../services/api/IApiService';
@@ -184,9 +185,15 @@ function ReportsForm({
 
   const validateName = async (value: string): Promise<boolean | string> => {
     if (value === lastValidatedName.current) return lastNameValidationResult.current;
+
+    const baseValidator = createUniqueNameValidator(
+      validator,
+      t(`${TRANSLATION_PREFIX}.errors.nameExists`),
+      t('common.apiError'),
+    );
+
     try {
-      const isUnique = await validator(value);
-      const result = isUnique || t(`${TRANSLATION_PREFIX}.errors.nameExists`);
+      const result = await baseValidator(value);
       lastValidatedName.current = value;
       lastNameValidationResult.current = result;
       return result;

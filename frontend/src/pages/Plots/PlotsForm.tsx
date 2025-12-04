@@ -3,6 +3,7 @@
  * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
  * Authors:
  *   Luis Aviles
+ *   Pablo Bruixola
  */
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import { Accordion, AccordionSummary, Box, Typography, useTheme } from '@mui/material';
@@ -14,6 +15,7 @@ import FormButtons from '../../components/Forms/FormButtons';
 import { FormComponentRenderProps } from '../../components/Forms/FormManager';
 import PVSelect from '../../components/Forms/PVSelect';
 import PVTextField from '../../components/Forms/PVTextField';
+import { createUniqueNameValidator } from '../../components/Forms/validations/useUniqueNameValidator';
 import PVDataGrid from '../../components/PVDataGrid/PVDataGrid';
 import { ApiServiceContext } from '../../context/ApiServiceContext';
 import { useDataLayerId } from '../../context/DataLayerIdContext';
@@ -208,16 +210,14 @@ function PlotsForm({
                     name="name"
                     control={control as Control<PlotsFormData>}
                     label={t(`${TRANSLATION_PREFIX}.fields.name`)}
+                    validateSpecialCharacters
                     rules={{
                       required: t('common.required_field'),
-                      validate: async (value) => {
-                        try {
-                          const isUnique = await validator(value);
-                          return isUnique || t(`${TRANSLATION_PREFIX}.errors.nameExists`);
-                        } catch {
-                          return t('common.apiError');
-                        }
-                      },
+                      validate: createUniqueNameValidator(
+                        validator,
+                        t(`${TRANSLATION_PREFIX}.errors.nameExists`),
+                        t('common.apiError'),
+                      ),
                     }}
                     muiProps={{
                       InputProps: { className: 'input-style' },

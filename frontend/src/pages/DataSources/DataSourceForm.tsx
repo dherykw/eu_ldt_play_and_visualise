@@ -5,6 +5,7 @@
  *   Luis Aviles
  *   Diego Urseira
  *   Fernando Navarro Páez
+ *   Pablo Bruixola
  */
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import { Accordion, AccordionSummary, Box, Typography } from '@mui/material';
@@ -17,6 +18,7 @@ import { FormComponentRenderProps } from '../../components/Forms/FormManager';
 import KeyValueArrayField from '../../components/Forms/KeyValueArrayField';
 import PVSelect from '../../components/Forms/PVSelect';
 import PVTextField from '../../components/Forms/PVTextField';
+import { createUniqueNameValidator } from '../../components/Forms/validations/useUniqueNameValidator';
 import { MAX_LENGTH_FIELDS, SecurityType, SourceType } from '../../config/config.const';
 import { ApiServiceContext } from '../../context/ApiServiceContext';
 import { useValidateUnique } from '../../hooks/useValidateUnique';
@@ -185,16 +187,14 @@ function DataSourceForm({
             name="name"
             control={control as Control<DataSourceFormData>}
             label={t(`${DATA_SOURCES_PREFIX}.fields.name`)}
+            validateSpecialCharacters
             rules={{
               required: t('common.required_field'),
-              validate: async (value) => {
-                try {
-                  const isUnique = await validator(value);
-                  return isUnique || t(`${DATA_SOURCES_PREFIX}.errors.nameExists`);
-                } catch {
-                  return t('common.apiError');
-                }
-              },
+              validate: createUniqueNameValidator(
+                validator,
+                t(`${DATA_SOURCES_PREFIX}.errors.nameExists`),
+                t('common.apiError'),
+              ),
               maxLength: {
                 value: MAX_LENGTH_FIELDS.MEDIUM,
                 message: t('common.max_length_field', { value: MAX_LENGTH_FIELDS.MEDIUM }),

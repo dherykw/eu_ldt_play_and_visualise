@@ -20,6 +20,7 @@ import React from 'react';
 import { Control, Controller } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import PVTextField from '../../../components/Forms/PVTextField';
+import noSpecialCharacters from '../../../components/Forms/validations/noSpecialCharacters';
 import { MAX_LENGTH_FIELDS } from '../../../config/config.const';
 import { ReportsFormData } from '../../../models/reports.model';
 
@@ -59,7 +60,12 @@ function ReportsFormGeneral({
             label={t(`${TRANSLATION_PREFIX}.fields.name`)}
             rules={{
               required: t('common.required_field'),
-              validate: validateName,
+              validate: async (value) => {
+                if (!noSpecialCharacters(value)) {
+                  return t('common.invalid_characters');
+                }
+                return await validateName(value);
+              },
               maxLength: {
                 value: MAX_LENGTH_FIELDS.MEDIUM,
                 message: t('common.max_length_field', { value: MAX_LENGTH_FIELDS.MEDIUM }),

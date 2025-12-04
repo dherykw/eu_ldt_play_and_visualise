@@ -551,6 +551,7 @@
     "invalidUrl": "URL invalide",
     "invalid_uuid": "UUID invalide",
     "invalid": "Valeur invalide",
+    "invalid_characters": "Caractères non valides saisis. Seuls les lettres, chiffres et symboles autorisés sont permis.",
     "max_must_be_greater_than_min": "Le maximum doit être supérieur au minimum",
     "positive_number_required": "La valeur doit être un nombre positif",
     "allSelected": "Toutes les options sélectionnées",

@@ -4,6 +4,7 @@
  * Authors:
  *   Diego Urseira
  *   Fernando Navarro Páez
+ *   Pablo Bruixola
  */
 import { render, screen, fireEvent, waitFor, within, act } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -380,6 +381,66 @@ describe('DataSourceForm Component', () => {
           selector: `#${clientSecretInput.id}-helper-text`,
         }),
       ).not.toBeInTheDocument();
+    });
+  });
+
+  describe('Special Characters Validation', () => {
+    it('should display invalid characters error when name contains special characters', async () => {
+      render(<DataSourceForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />);
+
+      const nameInput = screen.getByLabelText(`${DATASOURCE_FIELDS_PREFIX}.name`);
+      await user.type(nameInput, 'DataSource@Test');
+      fireEvent.blur(nameInput);
+
+      await waitFor(() => {
+        expect(nameInput).toHaveAccessibleDescription(`${COMMON_ERRORS_PREFIX}.invalid_characters`);
+      });
+    });
+
+    it('should accept names with accents and special unicode characters', async () => {
+      render(<DataSourceForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />);
+
+      const nameInput = screen.getByLabelText(`${DATASOURCE_FIELDS_PREFIX}.name`);
+      await user.type(nameInput, 'Fuente_España-2024');
+      fireEvent.blur(nameInput);
+
+      await waitFor(() => {
+        expect(nameInput).not.toHaveAccessibleDescription(
+          `${COMMON_ERRORS_PREFIX}.invalid_characters`,
+        );
+      });
+    });
+
+    it('should prevent form submission when name has special characters', async () => {
+      render(<DataSourceForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />);
+
+      const nameInput = screen.getByLabelText(`${DATASOURCE_FIELDS_PREFIX}.name`);
+      await user.type(nameInput, 'Test#Source');
+
+      const sourceTypeInput = screen.getByLabelText(
+        `${DATASOURCE_FIELDS_PREFIX}.sourceConfiguration.type`,
+      );
+      await user.click(sourceTypeInput);
+      const sourceTypeOption = await screen.findByText('domains.dataSources.sourceType.EXTERNAL');
+      await user.click(sourceTypeOption);
+
+      const urlInput = screen.getByLabelText(`${DATASOURCE_FIELDS_PREFIX}.sourceConfiguration.url`);
+      await user.type(urlInput, 'http://example.com');
+
+      const securityTypeInput = screen.getByLabelText(
+        `${DATASOURCE_FIELDS_PREFIX}.securityConfiguration.type`,
+      );
+      await user.click(securityTypeInput);
+      const securityTypeOption = await screen.findByText('domains.dataSources.securityType.OTHER');
+      await user.click(securityTypeOption);
+
+      const saveButton = screen.getByRole('button', { name: 'common.save' });
+      await user.click(saveButton);
+
+      await waitFor(() => {
+        expect(mockOnSubmit).not.toHaveBeenCalled();
+        expect(nameInput).toHaveAccessibleDescription(`${COMMON_ERRORS_PREFIX}.invalid_characters`);
+      });
     });
   });
 });

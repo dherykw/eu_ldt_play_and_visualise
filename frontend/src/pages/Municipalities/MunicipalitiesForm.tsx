@@ -5,6 +5,7 @@
  *   Luis Aviles
  *   Diego Urseira
  *   Fernando Navarro Páez
+ *   Pablo Bruixola
  */
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import { Accordion, AccordionSummary, Box, Typography } from '@mui/material';
@@ -17,6 +18,7 @@ import { FormComponentRenderProps } from '../../components/Forms/FormManager';
 import PVTextField from '../../components/Forms/PVTextField';
 import isDecimalPlacesValid from '../../components/Forms/validations/isDecimalPlacesValid';
 import isLessThan from '../../components/Forms/validations/isLessThan';
+import noSpecialCharacters from '../../components/Forms/validations/noSpecialCharacters';
 import usePairedValidation from '../../components/Forms/validations/usePairedValidation';
 import PVDataSelect from '../../components/PVDataSelect/PVDataSelect';
 import { MAX_LENGTH_FIELDS } from '../../config/config.const';
@@ -191,6 +193,7 @@ function MunicipalitiesForm({
           sx={{
             maxWidth: '402px',
             paddingLeft: '16px',
+            paddingBottom: '16px',
             display: 'flex',
             flexDirection: 'column',
             gap: '16px',
@@ -203,6 +206,9 @@ function MunicipalitiesForm({
             rules={{
               required: t('common.required_field'),
               validate: async (value) => {
+                if (!noSpecialCharacters(value)) {
+                  return t('common.invalid_characters');
+                }
                 try {
                   const isUnique = await validator(value);
                   return isUnique || t(`${TRANSLATION_PREFIX}.errors.nameExists`);
@@ -228,6 +234,7 @@ function MunicipalitiesForm({
             label={t(`${TRANSLATION_PREFIX}.fields.region`)}
             rules={{
               required: t('common.required_field'),
+              validate: (value) => noSpecialCharacters(value) || t('common.invalid_characters'),
               maxLength: {
                 value: MAX_LENGTH_FIELDS.MEDIUM,
                 message: t('common.max_length_field', { value: MAX_LENGTH_FIELDS.MEDIUM }),
@@ -237,7 +244,6 @@ function MunicipalitiesForm({
               InputProps: {
                 className: 'input-style',
                 inputProps: { maxLength: MAX_LENGTH_FIELDS.MEDIUM + 1 },
-                sx: { marginBottom: '16px' },
               },
             }}
           />

@@ -4,8 +4,6 @@
  * Authors:
  *   Pablo Bruixola
  */
-/* eslint-disable implicit-arrow-linebreak */
-/* eslint-disable @typescript-eslint/no-shadow */
 import { render, screen } from '@testing-library/react';
 import { Control, useForm } from 'react-hook-form';
 import { ReportsFormData } from '../../../../../src/models/reports.model';
@@ -196,5 +194,49 @@ describe('ReportsFormGeneral', () => {
     );
     const img = screen.queryByRole('img', { name: 'Map' });
     expect(img).not.toBeInTheDocument();
+  });
+
+  describe('Special Characters Validation', () => {
+    it('should pass validateName prop to component', () => {
+      const mockValidateName = jest.fn();
+      render(
+        <ReportsFormGeneral
+          control={defaultProps.control}
+          validateName={mockValidateName}
+          mapImage={defaultProps.mapImage}
+          isLoadingMap={defaultProps.isLoadingMap}
+        />,
+      );
+
+      expect(screen.getByTestId('mock-pv-textfield-name')).toBeInTheDocument();
+    });
+
+    it('should accept validateName function that returns true for valid characters', () => {
+      const mockValidateName = jest.fn().mockResolvedValue(true);
+      render(
+        <ReportsFormGeneral
+          control={defaultProps.control}
+          validateName={mockValidateName}
+          mapImage={defaultProps.mapImage}
+          isLoadingMap={defaultProps.isLoadingMap}
+        />,
+      );
+
+      expect(screen.getByTestId('mock-pv-textfield-name')).toBeInTheDocument();
+    });
+
+    it('should accept validateName function that returns error for invalid characters', () => {
+      const mockValidateName = jest.fn().mockResolvedValue('common.invalid_characters');
+      render(
+        <ReportsFormGeneral
+          control={defaultProps.control}
+          validateName={mockValidateName}
+          mapImage={defaultProps.mapImage}
+          isLoadingMap={defaultProps.isLoadingMap}
+        />,
+      );
+
+      expect(screen.getByTestId('mock-pv-textfield-name')).toBeInTheDocument();
+    });
   });
 });

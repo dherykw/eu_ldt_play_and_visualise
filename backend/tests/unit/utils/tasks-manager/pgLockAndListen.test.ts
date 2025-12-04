@@ -12,8 +12,8 @@ import {
   NotificationCallback,
   PostgresLock,
   secureChannelIdentifier,
-} from '../../../../src/utils/notifications/pgLockAndListen.js';
-import { ILogger } from '../../../../src/utils/notifications/createLogger.js';
+} from '../../../../src/utils/tasks-manager/pgLockAndListen.js';
+import { ILogger } from '../../../../src/utils/tasks-manager/createLogger.js';
 
 vi.mock('pg', () => {
   const mockClient = {
@@ -279,7 +279,7 @@ describe('createPostgresNotificationListener', () => {
       mockDbConfig,
       mockLogger
     );
-    await listener.stop(); // Call stop before listen
+    await listener.stop();
 
     expect(mockClient.end).not.toHaveBeenCalled();
   });

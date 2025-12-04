@@ -7,6 +7,8 @@
 import { Transaction } from 'sequelize';
 import { Instance } from '../models/instance.model.js';
 import { InstanceCreationData } from '../types/instance.types.js';
+import { createDocumentService } from './document.service.js';
+import { sequelize } from '@config/db.js';
 
 export async function createInstanceService(
   data: InstanceCreationData,
@@ -26,6 +28,24 @@ export async function createInstanceService(
   );
 
   return instance;
+}
+
+export async function createInstanceWithDocumentService(
+  data: InstanceCreationData,
+  content: Buffer
+): Promise<Instance> {
+  const transaction = await sequelize.transaction();
+
+  try {
+    const instance = await createInstanceService(data, transaction);
+    await createDocumentService(content, instance.id, transaction);
+    await transaction.commit();
+
+    return instance;
+  } catch (error) {
+    await transaction.rollback();
+    throw error;
+  }
 }
 
 export async function getInstanceByIdService(

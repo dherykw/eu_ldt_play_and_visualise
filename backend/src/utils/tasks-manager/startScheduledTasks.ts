@@ -7,22 +7,22 @@
 import { ILogger } from './createLogger.js';
 import { getLeaderElector } from './startLeaderElection.js';
 import { Role } from './LeaderElector.js';
+import { executeScheduledInstanceGeneration } from '../reportGenerationTask.js';
 
-export interface PeriodicTaskConfig {
+export interface ScheduledTaskConfig {
   taskIntervalSeconds: number;
   task: () => Promise<{ nextIntervalSeconds: number; error: string | null }>;
 }
 
-export const INITIAL_TASK_INTERVAL_SECONDS = 1 * 60; // 1 minute
-export const MAX_TASK_INTERVAL_SECONDS = 5 * 60; // 5 minutes
+export const INITIAL_TASK_INTERVAL_SECONDS = 10;
+export const MAX_TASK_INTERVAL_SECONDS = 30;
 
 let taskTimeout: NodeJS.Timeout | null = null;
 
-const getScheduledTasks = (logger: ILogger): PeriodicTaskConfig => ({
+const getScheduledTasks = (logger: ILogger): ScheduledTaskConfig => ({
   taskIntervalSeconds: INITIAL_TASK_INTERVAL_SECONDS,
   task: async () => {
-    logger.info('Add new scheduled task');
-    return { nextIntervalSeconds: MAX_TASK_INTERVAL_SECONDS, error: null };
+    return executeScheduledInstanceGeneration(logger);
   },
 });
 
@@ -54,7 +54,7 @@ export const startScheduledTasks = (logger: ILogger): void => {
   scheduleNextTask();
 };
 
-export const stopPeriodicTasks = (): void => {
+export const stopScheduledTasks = (): void => {
   if (taskTimeout) {
     clearTimeout(taskTimeout);
     taskTimeout = null;

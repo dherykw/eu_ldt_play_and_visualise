@@ -28,7 +28,7 @@ import {
 } from './utils/tasks-manager/startLeaderElection.js';
 import {
   startScheduledTasks,
-  stopPeriodicTasks,
+  stopScheduledTasks,
 } from './utils/tasks-manager/startScheduledTasks.js';
 import {
   createPostgresLockProvider,
@@ -99,7 +99,7 @@ try {
   const gracefulShutdown = async (): Promise<void> => {
     logger.info('Shutdown signal received.');
 
-    stopPeriodicTasks();
+    stopScheduledTasks();
     await stopLeaderElection();
     await stopNotificationService();
     await server.close();

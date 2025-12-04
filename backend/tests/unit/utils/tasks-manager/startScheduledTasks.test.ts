@@ -7,12 +7,14 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import {
   startScheduledTasks,
-  stopPeriodicTasks,
+  stopScheduledTasks,
 } from '../../../../src/utils/tasks-manager/startScheduledTasks.js';
 import { Role } from '../../../../src/utils/tasks-manager/LeaderElector.js';
 import * as startLeaderElection from '../../../../src/utils/tasks-manager/startLeaderElection.js';
+import * as reportGeneration from '../../../../src/utils/reportGenerationTask.js';
 
 vi.mock('../../../../src/utils/tasks-manager/startLeaderElection.js');
+vi.mock('../../../../src/utils/reportGenerationTask.js');
 
 describe('startScheduledTasks', () => {
   const mockLogger = {
@@ -28,10 +30,16 @@ describe('startScheduledTasks', () => {
     vi.spyOn(startLeaderElection, 'getLeaderElector').mockImplementation(
       mockGetLeaderElector
     );
+    vi.mocked(
+      reportGeneration.executeScheduledInstanceGeneration
+    ).mockResolvedValue({
+      nextIntervalSeconds: 300,
+      error: null,
+    });
   });
 
   afterEach(() => {
-    stopPeriodicTasks();
+    stopScheduledTasks();
     vi.useRealTimers();
   });
 
@@ -42,7 +50,9 @@ describe('startScheduledTasks', () => {
 
     await vi.runOnlyPendingTimersAsync();
 
-    expect(mockLogger.info).toHaveBeenCalledWith('Add new scheduled task');
+    expect(
+      vi.mocked(reportGeneration.executeScheduledInstanceGeneration)
+    ).toHaveBeenCalled();
   });
 
   it('should NOT execute task when instance is FOLLOWER', async () => {
@@ -52,7 +62,9 @@ describe('startScheduledTasks', () => {
 
     await vi.runOnlyPendingTimersAsync();
 
-    expect(mockLogger.info).not.toHaveBeenCalledWith('Add new scheduled task');
+    expect(
+      vi.mocked(reportGeneration.executeScheduledInstanceGeneration)
+    ).not.toHaveBeenCalled();
   });
 
   it('should log error if getLeaderElector fails', async () => {
@@ -71,16 +83,18 @@ describe('startScheduledTasks', () => {
     );
   });
 
-  it('should stop interval when stopPeriodicTasks is called', async () => {
+  it('should stop interval when stopScheduledTasks is called', async () => {
     mockGetLeaderElector.mockReturnValue({ getRole: () => Role.LEADER });
 
     startScheduledTasks(mockLogger as any);
 
-    stopPeriodicTasks();
+    stopScheduledTasks();
 
     await vi.runOnlyPendingTimersAsync();
 
-    expect(mockLogger.info).not.toHaveBeenCalledWith('Add new scheduled task');
+    expect(
+      vi.mocked(reportGeneration.executeScheduledInstanceGeneration)
+    ).not.toHaveBeenCalled();
   });
 
   it('should execute task multiple times', async () => {
@@ -92,10 +106,10 @@ describe('startScheduledTasks', () => {
     await vi.runOnlyPendingTimersAsync();
     await vi.runOnlyPendingTimersAsync();
 
-    const executionCount = mockLogger.info.mock.calls.filter(
-      (call) => call[0] === 'Add new scheduled task'
-    ).length;
-    expect(executionCount).toBeGreaterThan(1);
+    expect(
+      vi.mocked(reportGeneration.executeScheduledInstanceGeneration).mock.calls
+        .length
+    ).toBeGreaterThan(1);
   });
 
   it('should reschedule task with dynamic interval returned by task', async () => {
@@ -107,9 +121,9 @@ describe('startScheduledTasks', () => {
     await vi.runOnlyPendingTimersAsync();
     await vi.runOnlyPendingTimersAsync();
 
-    const executionCount = mockLogger.info.mock.calls.filter(
-      (call) => call[0] === 'Add new scheduled task'
-    ).length;
-    expect(executionCount).toBeGreaterThan(1);
+    expect(
+      vi.mocked(reportGeneration.executeScheduledInstanceGeneration).mock.calls
+        .length
+    ).toBeGreaterThan(1);
   });
 });

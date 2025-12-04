@@ -8,11 +8,30 @@ Feature: [P&V-REP01] Create and configure a new report for a map
   Background:
     Given I am logged in as technician
     And I navigate to "Maps"
-    And I open more "PLOT_01" in maps
-    And I click "Reports" menu item
+
+  Scenario: Precondition - Create a map for reports
+    When I click "New map" button
+    And a form to add a new map visualisation is displayed
+    When I fill maps visualisation form with:
+      | Name    | Description | Scope Type | Map Style Information |
+      | Map_report_create | test        | Public     | BaseLayer             |
+    And I add plots in map with:
+      | DataLayers  | Plot         |
+      | AT_Test_bar | Map_test_bar |
+      | AT_Test_pie | Map_test_pie |
+    And I add layer in map with:
+      | Name   | DataLayers | Type   | Color  | Opacity |
+      | Pinkie | Pinkie     | Circle | ffc0cb | 100     |
+    And plot icon is visible on map
+    And I click "Save" button
+    Then warning dialog "Save" appear
+    When I click "Save" button
+    Then "A new map has been added" message is displayed
 
   @TC12801 @axe
   Scenario: P&V-REP01-FTC01 - The technician creates a new report for a map
+    And I open more "Map_report_create" in maps
+    And I click "Reports" menu item
     And I click "Create Report" button
     Then a form to add a new report is displayed
     When I fill general report details:
@@ -41,6 +60,8 @@ Feature: [P&V-REP01] Create and configure a new report for a map
 
   @TC12802
   Scenario Outline: P&V-REP01-FTC02 - The system displays a validation error when attempting to create a report with missing required fields
+    And I open more "Map_report_create" in maps
+    And I click "Reports" menu item
     And I click "Create Report" button
     Then a form to add a new report is displayed
     When I fill general report details:
@@ -71,6 +92,8 @@ Feature: [P&V-REP01] Create and configure a new report for a map
 
   @TC12803
   Scenario: P&V-REP01-FTC03 - The system throws an error when it saves the changes
+    And I open more "Map_report_create" in maps
+    And I click "Reports" menu item
     And I click "Create Report" button
     Then a form to add a new report is displayed
     When I fill general report details:
@@ -96,6 +119,8 @@ Feature: [P&V-REP01] Create and configure a new report for a map
 
   @TC12804
   Scenario: P&V-REP01-FTC04 - The system does not create a new report when the creation is cancelled
+    And I open more "Map_report_create" in maps
+    And I click "Reports" menu item
     And I click "Create Report" button
     Then a form to add a new report is displayed
     When I fill general report details:
@@ -120,6 +145,8 @@ Feature: [P&V-REP01] Create and configure a new report for a map
 
   @TC12805
   Scenario: P&V-REP01-FTC05 - The system does not allow creating a report with an already existing name for that map
+    And I open more "Map_report_create" in maps
+    And I click "Reports" menu item
     And I click "Create Report" button
     Then a form to add a new report is displayed
     When I fill general report details:

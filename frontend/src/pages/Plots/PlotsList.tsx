@@ -46,6 +46,7 @@ function PlotsList({ data, actions, checkboxSelection }: PlotsListProps) {
       sortable: true,
       flex: 1,
       disableColumnMenu: true,
+      renderCell: (params) => t(`domains.plots.plotTypes.${params.value}`),
     },
     {
       field: 'actions',

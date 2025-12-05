@@ -12,6 +12,24 @@ export enum PlotAssociationType {
   SCENARIO = 'SCENARIO',
 }
 
+export interface PlotDataFileExport {
+  data: string;
+  mimeType: string;
+  fileName: string;
+}
+
+export enum ExportFormat {
+  CSV = 'csv',
+  JSON = 'json',
+  XML = 'xml',
+}
+
+export enum ExportImageFormat {
+  PNG = 'png',
+  JPEG = 'jpeg',
+  SVG = 'svg',
+}
+
 export enum PlotType {
   BAR_DIAGRAM = 'BAR_DIAGRAM',
   PIE_CHART = 'PIE_CHART',
@@ -45,5 +63,25 @@ export interface PlotListRoute extends RouteGenericInterface {
   Params: PlotParams;
   Querystring: {
     filters?: string;
+  };
+}
+
+export interface PlotExportRoute extends RouteGenericInterface {
+  Params: {
+    plotId: string;
+    dataLayerId: string;
+  };
+  Querystring: {
+    format?: 'csv' | 'json' | 'xml';
+  };
+}
+
+export interface PlotImageExportRoute extends RouteGenericInterface {
+  Params: {
+    plotId: string;
+    dataLayerId: string;
+  };
+  Querystring: {
+    format?: 'png' | 'jpeg' | 'svg';
   };
 }

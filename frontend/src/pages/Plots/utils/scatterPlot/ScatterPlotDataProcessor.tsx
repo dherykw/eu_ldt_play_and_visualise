@@ -4,24 +4,19 @@
  * Authors:
  *   Luis Aviles
  */
+import { ChartDataset } from 'chart.js';
 import { ConfigurationModel } from '../../../../models/dataLayers.model';
 import { DataItem, DEFAULT_COLORS } from '../shared';
 
-export interface ScatterSeriesData {
-  type: 'scatter';
-  mode: 'markers' | 'lines';
-  name: string;
-  x: (string | number)[];
-  y: (string | number)[];
-  marker: {
-    color: string | string[];
-    size?: number | number[];
-  };
+interface ScatterDataset extends ChartDataset<'scatter'> {
+  data: Array<{ x: number; y: number }>;
 }
 
-interface ScatterPlotResult {
+export interface ScatterPlotResult {
+  type: 'scatter';
   title: string;
-  data: ScatterSeriesData[];
+  labels: never[];
+  datasets: ScatterDataset[];
   xAxisTitle: string;
   yAxisTitle: string;
 }
@@ -32,63 +27,80 @@ const createScatterDataByColumns = (
   colorColumn: string | undefined,
   sizeColumn: string | undefined,
   data: DataItem[],
-): ScatterSeriesData[] => {
-  const xValues = data.map((item) => item[xColumn]);
-  const yValues = data.map((item) => item[yColumn]);
-
-  let sizes: number | number[] = 8; // Default size
-
+): ScatterDataset[] => {
   if (colorColumn) {
-    // Group by color column values and create separate series
-    const uniqueColors = [...new Set(data.map((item) => item[colorColumn]))];
+    const uniqueColors = [...new Set(data.map((item) => String(item[colorColumn])))];
 
     return uniqueColors.map((colorValue, idx) => {
-      const filteredData = data.filter((item) => item[colorColumn] === colorValue);
-      const seriesX = filteredData.map((item) => item[xColumn]);
-      const seriesY = filteredData.map((item) => item[yColumn]);
+      const filteredData = data.filter((item) => String(item[colorColumn]) === colorValue);
 
-      let seriesSizes: number | number[] = 8;
+      const scatterPoints = filteredData
+        .map((item) => {
+          const xVal = Number(item[xColumn]);
+          const yVal = Number(item[yColumn]);
+
+          if (Number.isNaN(xVal) || Number.isNaN(yVal)) {
+            return null;
+          }
+
+          return { x: xVal, y: yVal };
+        })
+        .filter((point): point is { x: number; y: number } => point !== null);
+
+      let pointRadii: number | number[] = 5;
+      let hoverRadii: number | number[] = 7;
+
       if (sizeColumn) {
-        seriesSizes = filteredData.map((item) => {
+        pointRadii = filteredData.map((item) => {
           const size = Number(item[sizeColumn]);
-          return Number.isNaN(size) ? 8 : Math.max(4, Math.min(20, size));
+          return Number.isNaN(size) ? 5 : Math.max(3, Math.min(15, size));
         });
+        hoverRadii = pointRadii.map((r: number) => r + 2);
       }
 
       return {
-        type: 'scatter' as const,
-        mode: 'markers' as const,
-        name: String(colorValue),
-        x: seriesX,
-        y: seriesY,
-        marker: {
-          color: DEFAULT_COLORS[idx % DEFAULT_COLORS.length],
-          size: seriesSizes,
-        },
+        label: colorValue,
+        data: scatterPoints,
+        backgroundColor: DEFAULT_COLORS[idx % DEFAULT_COLORS.length],
+        borderColor: DEFAULT_COLORS[idx % DEFAULT_COLORS.length].replace('0.7', '1'),
+        pointRadius: pointRadii,
+        pointHoverRadius: hoverRadii,
       };
     });
   }
 
-  if (sizeColumn) {
-    sizes = data.map((item) => {
-      const size = Number(item[sizeColumn]);
-      return Number.isNaN(size) ? 8 : Math.max(4, Math.min(20, size));
-    });
-  }
+  const scatterPoints = data
+    .map((item) => {
+      const xVal = Number(item[xColumn]);
+      const yVal = Number(item[yColumn]);
 
-  const singleColor = DEFAULT_COLORS[0];
+      if (Number.isNaN(xVal) || Number.isNaN(yVal)) {
+        return null;
+      }
+
+      return { x: xVal, y: yVal };
+    })
+    .filter((point): point is { x: number; y: number } => point !== null);
+
+  let pointRadii: number | number[] = 5;
+  let hoverRadii: number | number[] = 7;
+
+  if (sizeColumn) {
+    pointRadii = data.map((item) => {
+      const size = Number(item[sizeColumn]);
+      return Number.isNaN(size) ? 5 : Math.max(3, Math.min(15, size));
+    });
+    hoverRadii = pointRadii.map((r: number) => r + 2);
+  }
 
   return [
     {
-      type: 'scatter' as const,
-      mode: 'markers' as const,
-      name: 'Data Points',
-      x: xValues,
-      y: yValues,
-      marker: {
-        color: singleColor,
-        size: sizes,
-      },
+      label: '',
+      data: scatterPoints,
+      backgroundColor: DEFAULT_COLORS[0],
+      borderColor: DEFAULT_COLORS[0].replace('0.7', '1'),
+      pointRadius: pointRadii,
+      pointHoverRadius: hoverRadii,
     },
   ];
 };
@@ -99,10 +111,12 @@ export default function getScatterPlotData(
 ): ScatterPlotResult {
   if (!data.length) {
     return {
+      type: 'scatter' as const,
       title: configuration.title || 'Scatter Plot',
-      data: [],
-      xAxisTitle: configuration.xAxisTitle,
-      yAxisTitle: configuration.yAxisTitle,
+      labels: [],
+      datasets: [],
+      xAxisTitle: configuration.xAxisTitle || '',
+      yAxisTitle: configuration.yAxisTitle || '',
     };
   }
 
@@ -113,18 +127,22 @@ export default function getScatterPlotData(
 
   if (!xColumn || !yColumn) {
     return {
+      type: 'scatter' as const,
       title: configuration.title || 'Scatter Plot',
-      data: [],
-      xAxisTitle: configuration.xAxisTitle,
-      yAxisTitle: configuration.yAxisTitle,
+      labels: [],
+      datasets: [],
+      xAxisTitle: configuration.xAxisTitle || '',
+      yAxisTitle: configuration.yAxisTitle || '',
     };
   }
 
-  const scatterData = createScatterDataByColumns(xColumn, yColumn, colorColumn, sizeColumn, data);
+  const datasets = createScatterDataByColumns(xColumn, yColumn, colorColumn, sizeColumn, data);
 
   return {
+    type: 'scatter' as const,
     title: configuration.title || `${yColumn} vs ${xColumn}`,
-    data: scatterData,
+    labels: [],
+    datasets,
     xAxisTitle: configuration.xAxisTitle,
     yAxisTitle: configuration.yAxisTitle,
   };

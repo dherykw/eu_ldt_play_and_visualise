@@ -5,6 +5,7 @@
  *   Diego Urseira
  *   Fernando Navarro Páez
  *   Luis Aviles
+ *   Pablo Bruixola
  */
 import {
   TextFieldProps as MTP,
@@ -22,6 +23,8 @@ import {
   PathValue,
   RegisterOptions as RHFRO,
 } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
+import noSpecialCharacters from './validations/noSpecialCharacters';
 
 type BaseR<TF extends FieldValues, TN extends Path<TF>> = RHFRO<TF, TN>;
 
@@ -49,6 +52,7 @@ interface Props<TF extends FieldValues, TN extends Path<TF> = Path<TF>> {
   readonly muiProps?: ExplicitMuiProps;
   readonly onChange?: (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => void;
   readonly placeholder?: string;
+  readonly validateSpecialCharacters?: boolean;
 }
 
 function PVTextField<TF extends FieldValues, TN extends Path<TF> = Path<TF>>({
@@ -61,16 +65,57 @@ function PVTextField<TF extends FieldValues, TN extends Path<TF> = Path<TF>>({
   muiProps,
   onChange,
   placeholder,
+  validateSpecialCharacters = false,
 }: Props<TF, TN>): React.ReactElement {
+  const { t } = useTranslation();
   const { variant, size, color, disabled, multiline, rows, InputProps, sx } = muiProps ?? {};
 
   const defaultSx = { margin: 0, ...sx };
+
+  const enhancedRules = React.useMemo(() => {
+    if (!validateSpecialCharacters) {
+      return rules;
+    }
+
+    const originalValidate = rules?.validate;
+
+    return {
+      ...rules,
+      validate: async (value: PathValue<TF, TN>, formValues: TF) => {
+        const stringValue = value === null || value === undefined ? '' : String(value);
+
+        if (!noSpecialCharacters(stringValue)) {
+          return t('common.invalid_characters');
+        }
+
+        if (originalValidate) {
+          if (typeof originalValidate === 'function') {
+            const result = await originalValidate(value, formValues);
+            return result;
+          }
+
+          const validators = originalValidate as Record<
+            string,
+            (v: PathValue<TF, TN>, fv: TF) => Promise<string | boolean> | string | boolean
+          >;
+          for (const key of Object.keys(validators)) {
+            const result = await validators[key](value, formValues);
+            if (result !== true && result !== undefined) {
+              return result as string;
+            }
+          }
+        }
+
+        return true;
+      },
+    };
+  }, [rules, validateSpecialCharacters, t]);
 
   return (
     <Controller
       name={name}
       control={control}
-      rules={rules}
+      rules={enhancedRules}
       defaultValue={type === 'color' && defVal === '' ? undefined : defVal}
       render={({ field, fieldState }) => (
         <TextField
@@ -119,6 +164,7 @@ PVTextField.defaultProps = {
   muiProps: {},
   onChange: undefined,
   placeholder: undefined,
+  validateSpecialCharacters: false,
 };
 
 export default PVTextField;

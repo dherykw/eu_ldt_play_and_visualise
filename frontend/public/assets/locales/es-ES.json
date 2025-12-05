@@ -5,13 +5,15 @@
     "assets": "Activos",
     "log_revision": "Revisión de registro",
     "municipalities": "Municipios",
-    "maps": "Mapas"
+    "maps": "Mapas",
+    "reports": "Informes"
   },
   "maps": {
     "datalayers": "Capas de datos",
     "maps_visualisation": "Visualización de mapas",
     "plots": "Gráficos",
-    "municipalities": "Municipios"
+    "municipalities": "Municipios",
+    "reports": "Informes"
   },
   "domains": {
     "dataSources": {
@@ -266,7 +268,8 @@
         "3Dview": "Vista 3D",
         "2Dview": "Vista 2D",
         "1stPersonView": "Vista en Primera Persona",
-        "report": "Informe"
+        "report": "Informe",
+        "tracking": "GPS"
       },
       "layers": {
         "types": {
@@ -306,10 +309,86 @@
         "inputText": "Texto de entrada",
         "exporting": "Exportando...",
         "errorImage": "Hemos tenido un problema al intentar exportar el archivo"
+      },
+      "tracking": {
+        "error_generic": "No se pudo obtener la ubicación. Por favor, revise el GPS",
+        "success": "Seguimiento de ubicación habilitado",
+        "permission_denied": "Se denegó el permiso para acceder a la ubicación",
+        "unsupported": "La información de ubicación no está disponible",
+        "signal_lost": "Se perdió la conexión para obtener la información de ubicación",
+        "orientation_unsupported": "No se pudo obtener la orientación. Por favor, active la brújula",
+        "orientation_signal_lost": "Se perdió la conexión para obtener la orientación"
+      }
+    },
+    "reports": {
+      "home": "Informes del Mapa",
+      "create": "Crear Informe",
+      "create_success": "Se ha añadido un nuevo informe",
+      "edit": "Editar Informe",
+      "edit_success": "Informe actualizado correctamente",
+      "delete_success": "Informe eliminado correctamente",
+      "no_data": "No se han encontrado informes para este mapa.",
+      "click_new": "Haz clic en 'Crear Nuevo Informe' para comenzar.",
+      "load_error": "Error al cargar los informes",
+      "mutate_error": "Error al guardar el informe",
+      "delete_error": "Error al eliminar el informe",
+      "delete_title": "Eliminar Informe",
+      "delete_body": "¿Estás seguro de que quieres eliminar este informe?",
+      "errors": {
+        "nameExists": "Ya existe un informe con este nombre",
+        "endDateBeforeStart": "La fecha de fin debe ser posterior a la de inicio",
+        "timeInPast": "La hora seleccionada ya ha pasado"
+      },
+      "sections": {
+        "information": "Información",
+        "layers": "Capas",
+        "plots": "Parcelas",
+        "frequency": "Frecuencia"
+      },
+      "fields": {
+        "name": "Nombre",
+        "description": "Descripción",
+        "scope": "Alcance",
+        "layers": "Capas",
+        "plots": "Parcelas",
+        "frequency": "Frecuencia",
+        "instances": "Instancias",
+        "startDate": "Fecha de Inicio",
+        "endDate": "Fecha de Fin",
+        "time": "Hora",
+        "daysOfWeek": "Días de la Semana",
+        "dayOfMonth": "Día del Mes"
+      },
+      "scope": {
+        "private": "Privado",
+        "restricted": "Restringido",
+        "public": "Público"
+      },
+      "frequency": {
+        "oneTime": "Una vez",
+        "weekly": "Semanal",
+        "monthly": "Mensual",
+        "custom": "Personalizado",
+        "moveToLastDay": "Mover al último día del mes",
+        "skipShortMonths": "Repetir solo en meses con este día"
+      },
+      "labels": {
+        "shortMonthHandling": "En meses con menos días:"
+      },
+      "placeholders": {
+        "layers": "Seleccionar capas",
+        "plots": "Seleccionar parcelas"
+      },
+      "helpers": {
+        "selectDay": "Seleccione el día para la repetición",
+        "selectDays": "Seleccione los días para la repetición"
+      },
+      "messages": {
+        "dateTimePickersComingSoon": "Los selectores de fecha y hora se implementarán en la siguiente fase"
       }
     },
     "cookies": {
-      "essential" : {
+      "essential": {
         "name": "Cookies Esenciales",
         "description": "Estas cookies son necesarias para el correcto funcionamiento de la aplicación web y no se pueden desactivar. Permiten la seguridad, la accesibilidad y las funciones esenciales."
       },
@@ -327,7 +406,7 @@
       }
     },
     "plots": {
-      "home": "Gráficos Asociados a [{{dataLayerName}}]",
+      "home": "Gráficos Asociados a {{dataLayerName}}",
       "create": "Nuevo Gráfico",
       "create_success": "Se ha añadido un nuevo gráfico",
       "edit": "Editar Gráfico",
@@ -341,12 +420,25 @@
       "delete_title": "Eliminar Gráfico",
       "delete_body": "¿Estás seguro de que quieres eliminar este gráfico?",
       "loading": "Cargando gráficos...",
+      "noPlotsAvailable": "No hay gráficos disponibles",
+      "export": {
+        "title": "Exportar Gráfico: {{plotName}}",
+        "format": "Formato",
+        "image": "Como una Imagen",
+        "data": "Como un Archivo de Datos",
+        "exporting": "Exportando...",
+        "error": "Hemos tenido un problema al intentar exportar el archivo",
+        "heightMin": "La altura mínima es 100px",
+        "heightMax": "La altura máxima es 3000px",
+        "widthMin": "El ancho mínimo es 100px",
+        "widthMax": "El ancho máximo es 3000px",
+        "ratio": "Proporción (px)"
+      },
       "errors": {
         "nameExists": "El nombre del gráfico ya existe",
         "invalidJsonConfiguration": "La configuración debe ser un objeto JSON válido",
         "errorLoading": "Error al cargar gráficos: {{message}}",
         "noVisiblePlots": "No hay gráficos visibles disponibles"
-
       },
       "sections": {
         "plotInformation": "Información Básica",
@@ -374,7 +466,7 @@
         "xAxisTitle": "Título del Eje X",
         "yAxisTitle": "Título del Eje Y"
       },
-      "selectValues":{
+      "selectValues": {
         "absoluteFrequency": "Frecuencia Absoluta",
         "relativeFrequency": "Frecuencia Relativa"
       },
@@ -394,7 +486,7 @@
         "LAYER": "Capa",
         "SCENARIO": "Escenario"
       },
-      "plotTypes":{
+      "plotTypes": {
         "BAR_DIAGRAM": "Diagrama de Barras",
         "PIE_CHART": "Diagrama de Pastel",
         "HISTOGRAM": "Histograma",
@@ -442,7 +534,7 @@
     "saveBody1": "¿Quieres guardar?",
     "saveBody2": "Tus actualizaciones se aplicarán inmediatamente."
   },
-  "cancel":{
+  "cancel": {
     "cancelTitle": "Descartar",
     "cancelBody1": "¿Estás seguro de que quieres descartarlas?",
     "cancelBody2": "Esta acción no se puede deshacer."
@@ -459,6 +551,7 @@
     "invalidUrl": "URL no válida",
     "invalid_uuid": "UUID no válido",
     "invalid": "Valor no válido",
+    "invalid_characters": "Caracteres no válidos introducidos. Solo se permiten letras, números y símbolos permitidos.",
     "max_must_be_greater_than_min": "Máximo debe ser mayor que mínimo",
     "positive_number_required": "El valor debe ser un número positivo",
     "allSelected": "Todas las opciones seleccionadas",
@@ -480,11 +573,23 @@
     "discard": "Descartar",
     "keep_editing": "Seguir editando",
     "rowsPerPage": "Filas por página",
-    "removeFilter": "Eliminar filtro",
+    "removeFilter": "Borrar filtros",
     "of": "de",
     "noRows": "No hay registros",
     "only_integers": "Solo se permiten números enteros",
-    "confirm": "Confirmar"
+    "confirm": "Confirmar",
+    "reports": "Informes",
+    "unknown_map": "Mapa Desconocido",
+    "days": {
+      "MO": "Lunes",
+      "TU": "Martes",
+      "WE": "Miércoles",
+      "TH": "Jueves",
+      "FR": "Viernes",
+      "SA": "Sábado",
+      "SU": "Domingo"
+    },
+    "export": "Exportar"
   },
   "errorBoundary": {
     "title": "¡Ups! Algo salió mal.",
@@ -496,7 +601,7 @@
     "unauthorized": {
       "title": "¡Ups! Parece que no tienes permiso para acceder.",
       "description": "No tienes permiso para acceder a este recurso.",
-      "summary" : "Asegúrate de tener las credenciales o derechos de acceso necesarios."
+      "summary": "Asegúrate de tener las credenciales o derechos de acceso necesarios."
     },
     "internalServerError": {
       "title": "¡Ups! Parece que hubo un problema con el servidor",
@@ -511,6 +616,6 @@
     "button": {
       "continue": "Continuar"
     },
-    "errorCode" : "Código de Error: "
+    "errorCode": "Código de Error: "
   }
 }

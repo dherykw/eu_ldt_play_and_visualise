@@ -5,13 +5,15 @@
     "assets": "Assets",
     "log_revision": "Log Revision",
     "municipalities": "Municipalities",
-    "maps": "Maps"
+    "maps": "Maps",
+    "reports": "Reports"
   },
   "maps": {
     "datalayers": "Data Layers",
     "maps_visualisation": "Map visualisation",
     "plots": "Plots",
-    "municipalities": "Municipalities"
+    "municipalities": "Municipalities",
+    "reports": "Reports"
   },
   "domains": {
     "dataSources": {
@@ -260,13 +262,14 @@
       "buttons": {
         "layer": "Add Layer",
         "plot": "Add Plot",
-        "report": "Report",
         "summary": "Map Summary",
         "compare": "Compare",
         "mapSettings": "Map Settings",
         "3Dview": "3D View",
         "2Dview": "2D View",
-        "1stPersonView": "First Person View"
+        "1stPersonView": "First Person View",
+        "report": "Report",
+        "tracking": "GPS"
       },
       "layers": {
         "types": {
@@ -306,6 +309,82 @@
         "inputText": "Input text",
         "exporting": "Exporting...",
         "errorImage": "We encountered an issue attempting to export the file"
+      },
+      "tracking": {
+       "error_generic": "Could not get location. Please check GPS",
+       "success": "Location tracking enabled",
+       "permission_denied": "Permission to access location was denied",
+       "unsupported": "Location information is unavailable",
+       "signal_lost": "The connection to retrieve location information was lost",
+       "orientation_unsupported": "Orientation not supported. Please check compass",
+       "orientation_signal_lost": "The connection to retrieve device orientation was lost"
+      }
+    },
+    "reports": {
+      "home": "Reports of Map",
+      "create": "Create Report",
+      "create_success": "A new report has been added",
+      "edit": "Edit Report",
+      "edit_success": "Report updated successfully",
+      "delete_success": "Report deleted successfully",
+      "no_data": "No reports found for this map.",
+      "click_new": "Click 'Create New Report' to get started.",
+      "load_error": "Error loading Reports",
+      "mutate_error": "Error saving Report",
+      "delete_error": "Error deleting Report",
+      "delete_title": "Delete Report",
+      "delete_body": "Are you sure you want to delete this Report?",
+      "errors": {
+        "nameExists": "Report name already exists",
+        "endDateBeforeStart": "End date must be after start date",
+        "timeInPast": "Selected time is in the past"
+      },
+      "sections": {
+        "information": "Information",
+        "layers": "Layers",
+        "plots": "Plots",
+        "frequency": "Frequency"
+      },
+      "fields": {
+        "name": "Name",
+        "description": "Description",
+        "scope": "Scope",
+        "layers": "Layers",
+        "plots": "Plots",
+        "frequency": "Frequency",
+        "instances": "Instances",
+        "startDate": "Start Date",
+        "endDate": "End Date",
+        "time": "Time",
+        "daysOfWeek": "Days of Week",
+        "dayOfMonth": "Day of Month"
+      },
+      "scope": {
+        "private": "Private",
+        "restricted": "Restricted",
+        "public": "Public"
+      },
+      "frequency": {
+        "oneTime": "One Time",
+        "weekly": "Weekly",
+        "monthly": "Monthly",
+        "custom": "Custom",
+        "moveToLastDay": "Move to the last day of the month",
+        "skipShortMonths": "Only repeat in months with this day"
+      },
+      "labels": {
+        "shortMonthHandling": "In months with fewer days:"
+      },
+      "placeholders": {
+        "layers": "Select layers",
+        "plots": "Select plots"
+      },
+      "helpers": {
+        "selectDay": "Select the day for repetition",
+        "selectDays": "Select the days for repetition"
+      },
+      "messages": {
+        "dateTimePickersComingSoon": "Date and time pickers will be implemented in the next phase"
       }
     },
     "cookies": {
@@ -327,7 +406,7 @@
       }
     },
     "plots": {
-      "home": "Plots Associated to [{{dataLayerName}}]",
+      "home": "Plots Associated to {{dataLayerName}}",
       "create": "New Plot",
       "create_success": "A new plot has been added",
       "edit": "Edit Plot",
@@ -341,6 +420,20 @@
       "delete_title": "Delete Plot",
       "delete_body": "Are you sure you want to delete this plot?",
       "loading": "Loading plots...",
+      "noPlotsAvailable": "No plots available",
+      "export": {
+        "title": "Export Plot: [{{plotName}}]",
+        "format": "Format",
+        "image": "As an Image",
+        "data": "As Data File",
+        "exporting": "Exporting...",
+        "error": "We encountered an issue attempting to export the file",
+        "heightMin": "Minimum height is 100px",
+        "heightMax": "Maximum height is 3000px",
+        "widthMin": "Minimum width is 100px",
+        "widthMax": "Maximum width is 3000px",
+        "ratio": "Ratio (px)"
+      },
       "errors": {
         "nameExists": "Plot name already exists",
         "invalidJsonConfiguration": "Configuration must be a valid JSON object",
@@ -458,6 +551,7 @@
     "invalidUrl": "Invalid URL",
     "invalid_uuid": "Invalid UUID",
     "invalid": "Invalid value",
+    "invalid_characters": "Invalid characters entered. Only letters, numbers, and permitted symbols are allowed.",
     "max_must_be_greater_than_min": "Maximum must be greater than minimum",
     "positive_number_required": "Value must be a positive number",
     "allSelected": "All options selected",
@@ -479,11 +573,23 @@
     "discard": "Discard",
     "keep_editing": "Keep editing",
     "rowsPerPage": "Rows per page",
-    "removeFilter": "Remove filter",
+    "removeFilter": "Clear filters",
     "of": "of",
     "noRows": "No rows",
     "only_integers": "Only integers are allowed",
-    "confirm": "Confirm"
+    "confirm": "Confirm",
+    "reports": "Reports",
+    "unknown_map": "Unknown Map",
+    "days": {
+      "MO": "Monday",
+      "TU": "Tuesday",
+      "WE": "Wednesday",
+      "TH": "Thursday",
+      "FR": "Friday",
+      "SA": "Saturday",
+      "SU": "Sunday"
+    },
+    "export": "Export"
   },
   "errorBoundary": {
     "title": "Oops! Something went wrong.",

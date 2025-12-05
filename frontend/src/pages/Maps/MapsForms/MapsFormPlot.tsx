@@ -18,9 +18,15 @@ interface MapsFormPlotProps {
   readonly onCancel: () => void;
   readonly control: Control<PlotFormData>;
   readonly onSubmit: (e?: React.BaseSyntheticEvent) => Promise<void>;
+  readonly selectedPlotIds?: string[];
 }
 
-function MapsFormPlot({ onCancel, control, onSubmit }: MapsFormPlotProps): React.ReactElement {
+function MapsFormPlot({
+  onCancel,
+  control,
+  onSubmit,
+  selectedPlotIds,
+}: MapsFormPlotProps): React.ReactElement {
   const TRANSLATION_PREFIX = 'domains.maps';
 
   const selectedDataLayerId = useWatch({
@@ -48,14 +54,16 @@ function MapsFormPlot({ onCancel, control, onSubmit }: MapsFormPlotProps): React
         <Box sx={{ width: '100%', maxWidth: '402px' }}>
           <PVDataSelect
             name="plotId"
+            key={selectedDataLayerId}
             control={control}
             label={t(`${TRANSLATION_PREFIX}.fields.plots`)}
             DOMAIN={`dataLayers/${selectedDataLayerId}/plots`}
             width="100%"
             placeholder={t(`${TRANSLATION_PREFIX}.placeholders.plots`)}
             multiple={false}
-            noDataMessage={t('domains.maps.noPlotsAvailable')}
+            noDataMessage={t('domains.plots.noPlotsAvailable')}
             disabled={!selectedDataLayerId}
+            excludeIds={selectedPlotIds}
           />
         </Box>
       )}
@@ -73,3 +81,7 @@ function MapsFormPlot({ onCancel, control, onSubmit }: MapsFormPlotProps): React
 }
 
 export default MapsFormPlot;
+
+MapsFormPlot.defaultProps = {
+  selectedPlotIds: [],
+};

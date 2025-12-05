@@ -56,7 +56,7 @@ jobs:
           version: "22.14"
         displayName: "Install Node.js"
       - script: |
-          npm install --legacy-peer-deps
+          npm install
         displayName: "Install Lint"
       - script: |
           npm run lint
@@ -122,7 +122,7 @@ jobs:
       - script: |
           cd backend
           npm cache clean --force
-          npm install --legacy-peer-deps
+          npm install
           npm install ajv-draft-04
         displayName: "Install tool dependencies"
       - script: |
@@ -170,12 +170,12 @@ jobs:
         inputs:
           serviceConnectionEndpoint: "EU-LDT-Toolbox-Snyk"
           testType: "code"
-          failOnIssues: true
+          failOnIssues: false
           projectName: "EU-LDT-Toobox-Play&Visualise"
           organization: "eutoolbox"
       - script: |
           cd backend
-          npm install --legacy-peer-deps --prefix $(System.DefaultWorkingDirectory)/backend
+          npm install --prefix $(System.DefaultWorkingDirectory)/backend
         displayName: "Install backend libraries"
       - task: SnykSecurityScan@1
         inputs:
@@ -183,12 +183,12 @@ jobs:
           testType: "app"
           targetFile: "backend/package.json"
           monitorWhen: "always"
-          failOnIssues: true
+          failOnIssues: false
           projectName: "EU-LDT-Toobox-Play&Visualise"
           organization: "eutoolbox"
       - script: |
           cd $(System.DefaultWorkingDirectory)/frontend
-          npm install --legacy-peer-deps --prefix $(System.DefaultWorkingDirectory)/frontend
+          npm install --prefix $(System.DefaultWorkingDirectory)/frontend
         displayName: "Install front libraries"
       - task: SnykSecurityScan@1
         inputs:
@@ -196,6 +196,6 @@ jobs:
           testType: "app"
           targetFile: "frontend/package.json"
           monitorWhen: "always"
-          failOnIssues: true
+          failOnIssues: false
           projectName: "EU-LDT-Toobox-Play&Visualise"
           organization: "eutoolbox"

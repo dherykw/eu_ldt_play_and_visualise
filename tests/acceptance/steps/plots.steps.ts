@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: EUPL-1.2
 /*
-* Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
-* Authors:
-*   Piotr Gajownik
-*/
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Piotr Gajownik
+ */
 import {When, Then, Before} from "../support/hooks";
 import {checkAccessibility} from "../support/checkAccessibility";
 import {DataTable} from "playwright-bdd";
@@ -75,6 +75,10 @@ Then(/^I can see plot details:$/, async ({}, listOfPlots: DataTable) => {
     await plotsPage.verifyPlotsAreVisible(listOfPlots.hashes());
 });
 
-Then(/^I can see "([^"]*)" message$/, async ({page}, message:string) => {
+Then(/^I can see "([^"]*)" message$/, async ({page}, message: string) => {
     await expect(page.getByText(message)).toBeVisible();
+});
+
+When(/^I click download button for "([^"]*)" plot$/, async ({page}, name: string) => {
+    await page.getByRole('button', {name: name}).getByRole('button').click();
 });

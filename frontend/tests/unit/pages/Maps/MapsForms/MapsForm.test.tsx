@@ -5,12 +5,13 @@
  *   Diego Urseira
  *   Fernando Navarro Páez
  *   Luis Aviles
+ *   Pablo Bruixola
  */
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import React from 'react';
 import { SubmitHandler, useForm, useWatch } from 'react-hook-form';
 import { MemoryRouter, useNavigate } from 'react-router-dom';
-import { MapStyleInfo } from '../../../../../src/components/Maps/maps.interfaces';
+import { MapStyleInfo, MapTrackingState } from '../../../../../src/components/Maps/maps.interfaces';
 import { MAP_MODES } from '../../../../../src/config/config.const';
 import { ApiServiceContext } from '../../../../../src/context/ApiServiceContext';
 import { ReadOnlyProvider } from '../../../../../src/context/ReadOnlyContext';
@@ -30,6 +31,20 @@ import {
   RATIO_TYPE,
   RESOLUTION_TYPE,
 } from '../../../../../src/utils/mapsExportConst';
+import { calculateBoundaryFromPoint } from '../../../../../src/utils/mapBoundaries';
+
+jest.mock('../../../../../src/config/routes.const', () => ({
+  APP_ROUTES: {
+    MAPS_VISUALISATION: '/maps_visualisation',
+    REPORTS: '/maps/:mapId/reports',
+  },
+  MAP_MODES: {
+    TWO_D_VIEW: '2D',
+    THREE_D_VIEW: '3D',
+    COMPARE: 'compare',
+    REPORT: 'report',
+  },
+}));
 
 jest.mock('react-hook-form', () => ({
   useForm: jest.fn(),
@@ -146,6 +161,11 @@ jest.mock('../../../../../src/pages/Maps/MapsExport/MapsExport', () => ({
 jest.mock('../../../../../src/utils/mapExportUtils', () => ({
   calculateBaseDimensions: jest.fn(),
   applyResolutionMultiplier: jest.fn(),
+}));
+
+jest.mock('../../../../../src/utils/mapBoundaries', () => ({
+  calculateBoundaryFromPoint: jest.fn(),
+  combineBoundaries: jest.fn(),
 }));
 
 describe('MapsForm', () => {
@@ -405,14 +425,16 @@ describe('MapsForm', () => {
       rerender(
         <MemoryRouter>
           <ReadOnlyProvider>
-            <MapsForm
-              onSubmit={mockSubmit}
-              onCancel={mockCancel}
-              isLoading={false}
-              initialData={newInitialData}
-              onMapStyleData={jest.fn()}
-              mapStyleInfo={mockMapStyleInfo}
-            />
+            <ApiServiceContext.Provider value={mockApiService}>
+              <MapsForm
+                onSubmit={mockSubmit}
+                onCancel={mockCancel}
+                isLoading={false}
+                initialData={newInitialData}
+                onMapStyleData={jest.fn()}
+                mapStyleInfo={mockMapStyleInfo}
+              />
+            </ApiServiceContext.Provider>
           </ReadOnlyProvider>
         </MemoryRouter>,
       );
@@ -867,6 +889,128 @@ describe('MapsForm', () => {
     });
   });
 
+  it('should navigate to reports page when map mode is set to REPORT in edit context', async () => {
+    let capturedHandleSetMapMode: (mode: string) => void;
+    (MapsFormToolbar as unknown as jest.Mock).mockImplementation(({ handleSetMapMode }) => {
+      capturedHandleSetMapMode = handleSetMapMode;
+      return <div data-testid="maps-form-toolbar" />;
+    });
+
+    const initialData = { id: 'map-123', name: 'Test Map' };
+
+    await act(async () => {
+      renderWithProviders(
+        <MapsForm
+          initialData={initialData}
+          onSubmit={mockSubmit}
+          onCancel={mockCancel}
+          isLoading={false}
+          onMapStyleData={jest.fn()}
+          mapStyleInfo={mockMapStyleInfo}
+        />,
+      );
+    });
+
+    await act(async () => {
+      capturedHandleSetMapMode!(MAP_MODES.REPORT);
+    });
+
+    expect(mockNavigate).toHaveBeenCalledWith('/maps/map-123/reports');
+  });
+
+  it('should set map mode normally when map mode is set to REPORT but not in edit context', async () => {
+    let capturedHandleSetMapMode: (mode: string) => void;
+    (MapsFormToolbar as unknown as jest.Mock).mockImplementation(({ handleSetMapMode }) => {
+      capturedHandleSetMapMode = handleSetMapMode;
+      return <div data-testid="maps-form-toolbar" />;
+    });
+
+    await act(async () => {
+      renderWithProviders(
+        <MapsForm
+          onSubmit={mockSubmit}
+          onCancel={mockCancel}
+          isLoading={false}
+          onMapStyleData={jest.fn()}
+          mapStyleInfo={mockMapStyleInfo}
+        />,
+      );
+    });
+
+    await act(async () => {
+      capturedHandleSetMapMode!(MAP_MODES.REPORT);
+    });
+
+    expect(mockNavigate).not.toHaveBeenCalled();
+
+    const { calls } = (MapsFormToolbar as jest.Mock).mock;
+    const lastCallProps = calls.at(-1)![0];
+    expect(lastCallProps).toMatchObject({
+      currentMapMode: MAP_MODES.REPORT,
+    });
+  });
+
+  it('should calculate boundary from point when tracking is enabled and GPS is available', async () => {
+    const mockBoundary = {
+      minLongitude: -3.7038,
+      minLatitude: 40.4168,
+      maxLongitude: -3.7036,
+      maxLatitude: 40.417,
+      bearing: 0,
+    };
+    (calculateBoundaryFromPoint as jest.Mock).mockReturnValue(mockBoundary);
+
+    let onTrackingChangeFn: ((state: MapTrackingState) => void) | undefined;
+    (MapsFormToolbar as unknown as jest.Mock).mockImplementation((props) => {
+      onTrackingChangeFn = props.onTrackingChange;
+      return <div data-testid="maps-form-toolbar" />;
+    });
+
+    await act(async () => {
+      renderWithProviders(
+        <MapsForm
+          onSubmit={mockSubmit}
+          onCancel={mockCancel}
+          isLoading={false}
+          onMapStyleData={jest.fn()}
+          mapStyleInfo={mockMapStyleInfo}
+        />,
+      );
+    });
+
+    const trackingState: MapTrackingState = {
+      isTracking: true,
+      currentGPS: {
+        latitude: 40.4169,
+        longitude: -3.7037,
+        accuracy: 0,
+        altitude: null,
+        altitudeAccuracy: null,
+        heading: null,
+        speed: null,
+        toJSON: () => '',
+      },
+      orientation: null,
+      errorGPS: null,
+      errorOrientation: null,
+      bearing: 0,
+    };
+
+    await act(async () => {
+      if (onTrackingChangeFn) {
+        onTrackingChangeFn(trackingState);
+      }
+    });
+
+    expect(calculateBoundaryFromPoint).toHaveBeenCalledWith(trackingState.currentGPS, 0.25);
+    expect(MapsFormVisualization).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        combineBoundary: mockBoundary,
+      }),
+      undefined,
+    );
+  });
+
   describe('Export Functionality', () => {
     let onExportFn: () => void;
 
@@ -882,6 +1026,7 @@ describe('MapsForm', () => {
 
       globalThis.URL.createObjectURL = jest.fn(() => 'blob:mock-url');
       globalThis.URL.revokeObjectURL = jest.fn();
+      jest.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
     });
 
     afterEach(() => {

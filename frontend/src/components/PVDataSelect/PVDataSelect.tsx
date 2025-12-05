@@ -8,6 +8,7 @@
  */
 import {
   Autocomplete,
+  Box,
   CircularProgress,
   FormControl,
   FormHelperText,
@@ -25,6 +26,8 @@ import {
 import { useTranslation } from 'react-i18next';
 
 import { ExpandMore } from '@mui/icons-material';
+import RadioButtonCheckedIcon from '@mui/icons-material/RadioButtonChecked';
+import RadioButtonUncheckedIcon from '@mui/icons-material/RadioButtonUnchecked';
 import { IFilter } from '../../config/interfaces';
 import { useApiService } from '../../context/ApiServiceContext';
 import useList from '../../hooks/useList';
@@ -53,6 +56,7 @@ interface PVDataSelectProps<
   readonly noDataMessage?: string;
   readonly filters?: IFilter[];
   readonly disabled?: boolean;
+  readonly excludeIds?: string[];
 }
 
 export default function PVDataSelect<
@@ -74,6 +78,7 @@ export default function PVDataSelect<
   noDataMessage,
   filters,
   disabled,
+  excludeIds = [],
 }: PVDataSelectProps<TF, TN, TOption>) {
   const { t } = useTranslation();
   const apiService = useApiService();
@@ -83,7 +88,16 @@ export default function PVDataSelect<
     setTrigger(Date.now());
   }, [setTrigger]);
 
-  const options = useMemo(() => data || [], [data]);
+  const options = useMemo(() => {
+    if (!data) return [];
+
+    if (excludeIds.length === 0) {
+      return data;
+    }
+
+    const excludeSet = new Set(excludeIds.map((id) => String(id)));
+    return data.filter((option) => !excludeSet.has(String(option[valueKey])));
+  }, [data, excludeIds, valueKey]);
 
   return (
     <Controller
@@ -114,7 +128,6 @@ export default function PVDataSelect<
             return valueSet.has(id);
           });
         } else {
-          // Single selection
           const value = String(field.value || '');
           selectedOptions = options.filter((option) => String(option[valueKey]) === value);
         }
@@ -131,8 +144,8 @@ export default function PVDataSelect<
               loading={loading}
               // eslint-disable-next-line @typescript-eslint/prefer-nullish-coalescing
               disabled={disabled || loading || !!error}
-              disableCloseOnSelect={multiple} // Only disable close on select for multiple
-              filterSelectedOptions={multiple} // Only filter selected options for multiple
+              disableCloseOnSelect={multiple}
+              filterSelectedOptions={multiple}
               getOptionLabel={(option) => String(option[getOptionLabelKey])}
               onChange={(_, newValue) => {
                 if (multiple) {
@@ -144,9 +157,40 @@ export default function PVDataSelect<
                 }
               }}
               isOptionEqualToValue={(option, value) => {
-                if (!value) return false; // Handle null/undefined value for single select
+                if (!value) return false;
                 const isEqual = String(option[valueKey]) === String(value[valueKey]);
                 return isEqual;
+              }}
+              renderOption={(renderProps, option) => {
+                const isSelected = multiple
+                  ? selectedOptions.some(
+                      (selected) => String(selected[valueKey]) === String(option[valueKey]),
+                    )
+                  : selectedOptions[0] &&
+                    String(selectedOptions[0][valueKey]) === String(option[valueKey]);
+                return (
+                  <Box
+                    component="li"
+                    // eslint-disable-next-line react/jsx-props-no-spreading
+                    {...renderProps}
+                    sx={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 1,
+                    }}
+                  >
+                    {!multiple && (
+                      <>
+                        {isSelected ? (
+                          <RadioButtonCheckedIcon sx={{ color: 'primary.main', fontSize: 20 }} />
+                        ) : (
+                          <RadioButtonUncheckedIcon sx={{ color: 'grey.400', fontSize: 20 }} />
+                        )}
+                      </>
+                    )}
+                    {String(option[getOptionLabelKey])}
+                  </Box>
+                );
               }}
               noOptionsText={(() => {
                 if (options.length === 0) {
@@ -185,7 +229,6 @@ export default function PVDataSelect<
                   }}
                 />
               )}
-              // loadingText="Loading..."
             />
             {(fieldState.error ?? error) && (
               <FormHelperText error>{fieldState.error?.message ?? error?.message}</FormHelperText>
@@ -208,4 +251,5 @@ PVDataSelect.defaultProps = {
   noDataMessage: undefined,
   filters: undefined,
   disabled: false,
+  excludeIds: [],
 };

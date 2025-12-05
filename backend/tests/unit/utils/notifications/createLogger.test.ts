@@ -2,7 +2,7 @@
 /*
  * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
  * Authors:
- *   Fernando Navarro Páez
+ *   Fernando Navarro Paez
  */
 import { describe, it, expect, vi } from 'vitest';
 import { createLogger } from '../../../../src/utils/notifications/createLogger.js';

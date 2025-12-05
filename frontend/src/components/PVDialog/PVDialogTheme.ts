@@ -2,8 +2,8 @@
 /*
  * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
  * Authors:
- *   Diego Urseira
  *   Luis Aviles
+ *   Diego Urseira
  */
 import { Theme } from '@mui/material/styles';
 
@@ -25,9 +25,8 @@ export default function PVDialogTheme(theme: Theme) {
           padding: '0px 24px',
           ...theme.typography.bodyMedium,
           fontSize: theme.typography.bodyMedium.fontSize,
-          display: 'flex',
-          alignItems: 'center',
           color: '#3F484A !important',
+          overflow: 'visible',
         },
         '& .MuiDialogContentText-root': {
           color: '#3F484A !important',
@@ -46,12 +45,15 @@ export default function PVDialogTheme(theme: Theme) {
         sessionExpired: {
           '& .MuiDialog-paper': {
             width: '400px',
-            height: '204px',
           },
         },
         cookies: {},
         confirm: {},
-        export: {},
+        export: {
+          '& .MuiDialog-paper': {
+            width: '548px',
+          },
+        },
       },
       modifiers: {},
     },

@@ -10,7 +10,6 @@ import { render, screen } from '@testing-library/react';
 import React from 'react';
 import { MapRef } from 'react-map-gl/maplibre';
 import MapController from '../../../../../src/components/Maps/MapController';
-import MapView from '../../../../../src/components/Maps/MapView';
 import { ApiServiceContext } from '../../../../../src/context/ApiServiceContext';
 import MapsFormVisualization from '../../../../../src/pages/Maps/MapsForms/MapsFormVisualization';
 import { MAP_MODES } from '../../../../../src/config/config.const';
@@ -106,11 +105,14 @@ describe('MapsFormVisualization', () => {
         },
         style: { width: '100%', height: '100%' },
         layers: testProps.layers,
-        MapViewComponent: MapView,
         mapRef: testProps.mapRef,
         onErrors: expect.any(Function),
         onMapStyleData: expect.any(Function),
         on3DStatusChange: expect.any(Function),
+        combineBoundary: testProps.combineBoundary,
+        currentMapMode: testProps.currentMapMode,
+        onFeatureClick: undefined,
+        onApplyCompareResult: undefined,
       }),
       undefined,
     );
@@ -130,11 +132,14 @@ describe('MapsFormVisualization', () => {
         mapStyle: 'https://example.com/styles/streets-v11',
         style: { width: '100%', height: '100%' },
         layers: [],
-        MapViewComponent: MapView,
         mapRef: expect.any(Object),
         onMapStyleData: expect.any(Function),
         onErrors: expect.any(Function),
         on3DStatusChange: expect.any(Function),
+        combineBoundary: { minLongitude: 0, minLatitude: 0, maxLongitude: 1, maxLatitude: 1 },
+        currentMapMode: MAP_MODES.TWO_D_VIEW,
+        onFeatureClick: undefined,
+        onApplyCompareResult: undefined,
       }),
       undefined,
     );
@@ -151,12 +156,17 @@ describe('MapsFormVisualization', () => {
         },
         style: { width: '100%', height: '100%' },
         layers: [],
-        MapViewComponent: MapView,
         apiService: mockApiService,
         mapRef: expect.any(Object),
         on3DStatusChange: expect.any(Function),
         combineBoundary: { minLongitude: 0, minLatitude: 0, maxLongitude: 1, maxLatitude: 1 },
         currentMapMode: MAP_MODES.TWO_D_VIEW,
+        id: 'test-map-id',
+        mapStyle: 'https://example.com/styles/streets-v11',
+        onErrors: expect.any(Function),
+        onMapStyleData: expect.any(Function),
+        onFeatureClick: undefined,
+        onApplyCompareResult: undefined,
       }),
       undefined,
     );

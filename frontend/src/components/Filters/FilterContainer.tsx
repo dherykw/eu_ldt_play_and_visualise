@@ -5,7 +5,6 @@
  *   Luis Aviles
  *   Fernando Navarro Páez
  */
-import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
 import { Stack } from '@mui/material';
 import React, { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -51,7 +50,6 @@ function FilterContainer(props: FilterContainerProps) {
           variants={{ type: 'primary', scope: 'filter' }}
           data-testid="filter-container-remove-button"
         >
-          <DeleteOutlineIcon />
           {t('common.removeFilter')}
         </PVButton>
       )}

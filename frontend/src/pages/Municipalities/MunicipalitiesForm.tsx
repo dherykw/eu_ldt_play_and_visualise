@@ -5,6 +5,7 @@
  *   Luis Aviles
  *   Diego Urseira
  *   Fernando Navarro Páez
+ *   Pablo Bruixola
  */
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import { Accordion, AccordionSummary, Box, Typography } from '@mui/material';
@@ -16,6 +17,7 @@ import FormButtons from '../../components/Forms/FormButtons';
 import { FormComponentRenderProps } from '../../components/Forms/FormManager';
 import PVTextField from '../../components/Forms/PVTextField';
 import isDecimalPlacesValid from '../../components/Forms/validations/isDecimalPlacesValid';
+import { createUniqueNameValidator } from '../../components/Forms/validations/useUniqueNameValidator';
 import isLessThan from '../../components/Forms/validations/isLessThan';
 import usePairedValidation from '../../components/Forms/validations/usePairedValidation';
 import PVDataSelect from '../../components/PVDataSelect/PVDataSelect';
@@ -191,6 +193,7 @@ function MunicipalitiesForm({
           sx={{
             maxWidth: '402px',
             paddingLeft: '16px',
+            paddingBottom: '16px',
             display: 'flex',
             flexDirection: 'column',
             gap: '16px',
@@ -200,16 +203,14 @@ function MunicipalitiesForm({
             name="name"
             control={control as Control<MunicipalitiesFormData>}
             label={t(`${TRANSLATION_PREFIX}.fields.name`)}
+            validateSpecialCharacters
             rules={{
               required: t('common.required_field'),
-              validate: async (value) => {
-                try {
-                  const isUnique = await validator(value);
-                  return isUnique || t(`${TRANSLATION_PREFIX}.errors.nameExists`);
-                } catch {
-                  return t('common.apiError');
-                }
-              },
+              validate: createUniqueNameValidator(
+                validator,
+                t(`${TRANSLATION_PREFIX}.errors.nameExists`),
+                t('common.apiError'),
+              ),
               maxLength: {
                 value: MAX_LENGTH_FIELDS.MEDIUM,
                 message: t('common.max_length_field', { value: MAX_LENGTH_FIELDS.MEDIUM }),
@@ -226,6 +227,7 @@ function MunicipalitiesForm({
             name="region"
             control={control as Control<MunicipalitiesFormData>}
             label={t(`${TRANSLATION_PREFIX}.fields.region`)}
+            validateSpecialCharacters
             rules={{
               required: t('common.required_field'),
               maxLength: {
@@ -237,7 +239,6 @@ function MunicipalitiesForm({
               InputProps: {
                 className: 'input-style',
                 inputProps: { maxLength: MAX_LENGTH_FIELDS.MEDIUM + 1 },
-                sx: { marginBottom: '16px' },
               },
             }}
           />

@@ -2,8 +2,8 @@
 /*
  * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
  * Authors:
- *   Luis Aviles
  *   Fernando Navarro Páez
+ *   Luis Aviles
  */
 import { DataLayer } from '@models/dataLayer.model.js';
 import {
@@ -334,29 +334,25 @@ export const getDataLayerData = async (
       : DataLayerDataType.GEO;
 
     if (isSSE) {
-      // SSE logic
-      const { socket } = req.raw;
-      socket.setTimeout(0);
-      socket.setNoDelay(true);
-
       res.raw.writeHead(HTTP_CONSTANTS.HTTP_STATUS_OK, {
         'Content-Type': 'text/event-stream',
-        'Cache-Control': 'no-cache',
+        'Cache-Control': 'no-cache,no-transform',
         Connection: 'keep-alive',
         'Access-Control-Allow-Origin': process.env.FRONTEND_URL!,
         'Access-Control-Allow-Credentials': 'true',
         'X-Accel-Buffering': 'no',
+        'X-No-Compression': 'true',
       });
 
       streamer = {
-        write: (formattedData: string) => {
-          res.raw.write(formattedData);
+        write: (formattedData: object) => {
+          res.sse(formattedData);
         },
         close: () => {
-          res.raw.end();
+          res.sseContext.source.end();
         },
         onClientDisconnect: (callback: () => void) => {
-          req.raw.on('close', callback);
+          req.socket.on('close', callback);
         },
         registerCleanup: () => {},
         executeCleanup: () => {},
@@ -393,9 +389,10 @@ export const getDataLayerData = async (
 
     if (streamer) {
       // If SSE headers were sent, send an SSE error event
-      streamer.write(
-        `event: error\ndata: ${JSON.stringify({ error: 'Error retrieving data layer data', details: errorMessage })}\n\n`
-      );
+      streamer.write({
+        error: 'Error retrieving data layer data',
+        details: errorMessage,
+      });
       streamer.close();
       return undefined;
     }

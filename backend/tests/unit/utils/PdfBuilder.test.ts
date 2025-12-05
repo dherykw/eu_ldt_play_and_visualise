@@ -4,7 +4,6 @@
  * Authors:
  *   Fernando Navarro Páez
  */
-
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import {
   PDF_CONFIG_DEFAULT,
@@ -17,44 +16,51 @@ const mockAddImage = vi.fn();
 const mockSetFontSize = vi.fn();
 const mockText = vi.fn();
 const mockOutput = vi.fn().mockReturnValue(new ArrayBuffer(8));
+const mockSetPage = vi.fn();
+const mockSetTextColor = vi.fn();
 
-function MockJsPDF() {
-  return {
-    addPage: mockAddPage,
-    addImage: mockAddImage,
-    setFontSize: mockSetFontSize,
-    text: mockText,
-    output: mockOutput,
-    internal: {
+vi.mock('jspdf', () => {
+  class MockJsPDF {
+    addPage = mockAddPage;
+
+    addImage = mockAddImage;
+
+    setFontSize = mockSetFontSize;
+
+    text = mockText;
+
+    output = mockOutput;
+
+    setPage = mockSetPage;
+
+    setTextColor = mockSetTextColor;
+
+    internal = {
       pageSize: {
         getWidth: () => 595,
         getHeight: () => 842,
       },
-    },
-  };
-}
-vi.mock('jspdf', () => {
+      getNumberOfPages: () => 1,
+    };
+  }
   return {
-    jsPDF: vi.fn(MockJsPDF),
+    jsPDF: MockJsPDF,
   };
 });
 
 describe('PdfBuilder', () => {
   let builder: PdfBuilder;
   const config = PDF_CONFIG_DEFAULT;
+  const headerText = 'Header';
+  const reportDate = new Date('2025-01-01T12:00:00Z');
 
   beforeEach(() => {
     vi.clearAllMocks();
-    builder = new PdfBuilder(config);
+    builder = new PdfBuilder(config, headerText, reportDate);
   });
 
   it('should be instantiated correctly', async () => {
     expect(builder).toBeInstanceOf(PdfBuilder);
-    const { jsPDF } = await import('jspdf');
-    expect(jsPDF).toHaveBeenCalledWith({
-      unit: config.doc.unit,
-      format: config.doc.format,
-    });
   });
 
   describe('addTitle', () => {

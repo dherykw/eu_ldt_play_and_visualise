@@ -5,9 +5,8 @@
  *   Diego Urseira
  *   Fernando Navarro Páez
  *   Luis Aviles
+ *   Pablo Bruixola
  */
-/* eslint-disable @typescript-eslint/indent */
-/* eslint-disable function-paren-newline */
 import { Box } from '@mui/material';
 import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { SubmitHandler, useFieldArray, useForm, useWatch } from 'react-hook-form';
@@ -18,13 +17,19 @@ import '../../../assets/styles/components.scss';
 import { FormComponentRenderProps } from '../../../components/Forms/FormManager';
 import PVConfirmDelete from '../../../components/Forms/PVConfirmDelete';
 import { getIdFromObjectOrString } from '../../../components/Forms/utils/formUtils';
-import { LayerConfig, MapError, MapStyleInfo } from '../../../components/Maps/maps.interfaces';
+import {
+  LayerConfig,
+  MapError,
+  MapStyleInfo,
+  MapTrackingState,
+} from '../../../components/Maps/maps.interfaces';
 import PVDialog, { ButtonConfig } from '../../../components/PVDialog/PVDialog';
 import { MAP_MODES } from '../../../config/config.const';
 import { APP_ROUTES } from '../../../config/routes.const';
 import { ApiServiceContext } from '../../../context/ApiServiceContext';
 import { useReadOnly } from '../../../context/ReadOnlyContext';
 import { useValidateUnique } from '../../../hooks/useValidateUnique';
+import { createUniqueNameValidator } from '../../../components/Forms/validations/useUniqueNameValidator';
 import {
   LayerFormData,
   MapLayer,
@@ -37,7 +42,7 @@ import { GeographicalBoundary, MunicipalitiesModel } from '../../../models/munic
 import { PlotsModel } from '../../../models/plots.model';
 import { CustomError, IApiService } from '../../../services/api/IApiService';
 import { sortByBeforeKey, withBeforeKeysFromOrder } from '../../../utils/layerOrder';
-import { combineBoundaries } from '../../../utils/mapBoundaries';
+import { calculateBoundaryFromPoint, combineBoundaries } from '../../../utils/mapBoundaries';
 import { applyResolutionMultiplier, calculateBaseDimensions } from '../../../utils/mapExportUtils';
 import {
   deleteMapLayer,
@@ -190,14 +195,11 @@ function MapsForm({
     keyName: 'rhfId',
   });
 
-  const validateName = async (value: string): Promise<boolean | string> => {
-    try {
-      const isUnique = await validator(value);
-      return isUnique || t(`${TRANSLATION_PREFIX}.errors.nameExists`);
-    } catch {
-      return t('common.apiError');
-    }
-  };
+  const validateName = createUniqueNameValidator(
+    validator,
+    t(`${TRANSLATION_PREFIX}.errors.nameExists`),
+    t('common.apiError'),
+  );
 
   const toggleSection = (section: string) => {
     setExpandedSections((prev) => ({
@@ -396,13 +398,11 @@ function MapsForm({
       control={plotControl}
       onSubmit={handlePlotSubmit(async (plotData) => {
         let selectedPlot: PlotsModel | null = null;
-
         try {
           selectedPlot = await apiService.request(
             `dataLayers/${plotData.dataLayerId}/plots/${plotData.plotId}`,
             'GET',
           );
-
           await handleActualPlotSubmit(plotData, {
             getValues,
             setValue,
@@ -415,6 +415,7 @@ function MapsForm({
           console.error('Error getting plot:', error);
         }
       })}
+      selectedPlotIds={plotFields.map((plot) => plot.id)}
     />
   ) : null;
 
@@ -554,7 +555,25 @@ function MapsForm({
     />
   );
 
-  const handleSetMapMode = useCallback((mode: string) => setCurrentMapMode(mode), []);
+  const handleSetMapMode = useCallback(
+    (mode: string) => {
+      if (mode === MAP_MODES.REPORT && initialData?.id) {
+        navigate(APP_ROUTES.REPORTS.replace(':mapId', initialData.id));
+      } else {
+        setCurrentMapMode(mode);
+      }
+    },
+    [navigate, initialData?.id],
+  );
+
+  const [trackingState, setTrackingState] = useState<MapTrackingState>({
+    isTracking: false,
+    currentGPS: null,
+    orientation: null,
+    errorGPS: null,
+    errorOrientation: null,
+    bearing: 0,
+  });
 
   const toolbarContent = (
     <MapsFormToolbar
@@ -571,6 +590,8 @@ function MapsForm({
       hasLayers={layerFields.length > 0}
       handleValidateFields={handleValidateBeforeSave}
       enable3D={is3DEnabled}
+      mapId={initialData?.id}
+      onTrackingChange={setTrackingState}
     />
   );
 
@@ -601,7 +622,10 @@ function MapsForm({
     };
   }, [selectedMunicipalities, apiService]);
 
-  const combineBoundary = combineBoundaries(boundaries ?? []);
+  // eslint-disable-next-line prettier/prettier
+  const combineBoundary = trackingState.isTracking && trackingState.currentGPS
+      ? calculateBoundaryFromPoint(trackingState.currentGPS, 0.25)
+      : combineBoundaries(boundaries ?? []);
 
   useEffect(() => {
     if (!is3DEnabled && currentMapMode === MAP_MODES.THREE_D_VIEW) {
@@ -619,7 +643,7 @@ function MapsForm({
     onMapStyleData,
     currentMapMode,
     onApplyCompareResult: handleApplyCompareResult,
-    combineBoundary,
+    combineBoundary: { ...combineBoundary, bearing: trackingState.bearing },
     on3DStatusChange: handle3DStatusChange,
   };
 

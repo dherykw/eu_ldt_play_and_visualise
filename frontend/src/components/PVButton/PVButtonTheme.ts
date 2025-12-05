@@ -2,8 +2,8 @@
 /*
  * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
  * Authors:
- *   Diego Urseira
  *   Luis Aviles
+ *   Diego Urseira
  */
 import { Theme } from '@mui/material/styles';
 
@@ -55,6 +55,9 @@ export default function PVButtonTheme(theme: Theme) {
           },
         },
         crud: {},
+        filter: {
+          padding: '12px 10px',
+        },
         openMap: {
           '&:hover': {
             backgroundColor: '#7383961f',
@@ -81,6 +84,16 @@ export default function PVButtonTheme(theme: Theme) {
           padding: '12px 0px',
         },
         export: {},
+        exportPlot: {
+          width: '250px',
+          padding: '14px 16px',
+          borderBottom: '1px solid #C4C9CF',
+          borderRadius: '0px',
+          color: '#21272A',
+          '&:hover': {
+            backgroundColor: '#f6f7f8ff',
+          },
+        },
       },
       modifiers: {
         disabled: {
@@ -95,6 +108,9 @@ export default function PVButtonTheme(theme: Theme) {
             borderRadius: '6px !important',
             opacity: '1 !important',
           },
+        },
+        exportPlotSelected: {
+          borderBottom: `2px solid ${theme.palette.primary.main}`,
         },
       },
     },

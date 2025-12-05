@@ -41,7 +41,7 @@ function SearchFilterField(props: SearchFilterFieldProps) {
           input: {
             disableUnderline: true,
             sx: (theme) => ({
-              borderRadius: '50px',
+              borderRadius: '28px',
               overflow: 'hidden',
               '& .MuiInputBase-input': {
                 paddingTop: theme.spacing(2), // Ej: 16px
@@ -49,6 +49,7 @@ function SearchFilterField(props: SearchFilterFieldProps) {
                 paddingLeft: theme.spacing(2.5), // Ej: 12px
                 paddingRight: theme.spacing(1.5),
               },
+              gap: '4px',
               backgroundColor: '#F0F2F5',
               width: '360px',
             }),

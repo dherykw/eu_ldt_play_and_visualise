@@ -5,6 +5,7 @@
  *   Diego Urseira
  *   Fernando Navarro Páez
  *   Luis Aviles
+ *   Pablo Bruixola
  */
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import MapsFormToolbar from '../../../../../src/pages/Maps/MapsForms/MapsFormToolbar';
@@ -23,6 +24,9 @@ describe('MapsFormToolbar', () => {
     currentMapMode: MAP_MODES.TWO_D_VIEW,
     onSave: jest.fn(),
     handleValidateFields: jest.fn(),
+    enable3D: false,
+    mapId: undefined,
+    onTrackingChange: jest.fn(),
   };
 
   beforeEach(() => {
@@ -45,6 +49,8 @@ describe('MapsFormToolbar', () => {
         onSave={defaultProps.onSave}
         handleValidateFields={defaultProps.handleValidateFields}
         enable3D={false}
+        mapId={defaultProps.mapId}
+        onTrackingChange={defaultProps.onTrackingChange}
       />,
     );
     expect(
@@ -68,6 +74,8 @@ describe('MapsFormToolbar', () => {
         onSave={defaultProps.onSave}
         handleValidateFields={defaultProps.handleValidateFields}
         enable3D={false}
+        mapId={defaultProps.mapId}
+        onTrackingChange={defaultProps.onTrackingChange}
       />,
     );
     expect(
@@ -91,6 +99,8 @@ describe('MapsFormToolbar', () => {
         onSave={defaultProps.onSave}
         handleValidateFields={defaultProps.handleValidateFields}
         enable3D={false}
+        mapId={defaultProps.mapId}
+        onTrackingChange={defaultProps.onTrackingChange}
       />,
     );
     expect(
@@ -114,6 +124,8 @@ describe('MapsFormToolbar', () => {
         onSave={defaultProps.onSave}
         handleValidateFields={defaultProps.handleValidateFields}
         enable3D={false}
+        mapId={defaultProps.mapId}
+        onTrackingChange={defaultProps.onTrackingChange}
       />,
     );
     fireEvent.click(screen.getByRole('button', { name: 'domains.maps.buttons.mapSettings' }));
@@ -136,6 +148,8 @@ describe('MapsFormToolbar', () => {
         onSave={defaultProps.onSave}
         handleValidateFields={defaultProps.handleValidateFields}
         enable3D={false}
+        mapId={defaultProps.mapId}
+        onTrackingChange={defaultProps.onTrackingChange}
       />,
     );
 
@@ -168,6 +182,8 @@ describe('MapsFormToolbar', () => {
         onSave={defaultProps.onSave}
         handleValidateFields={defaultProps.handleValidateFields}
         enable3D={false}
+        mapId={defaultProps.mapId}
+        onTrackingChange={defaultProps.onTrackingChange}
       />,
     );
     fireEvent.click(screen.getByRole('button', { name: 'common.close' }));
@@ -190,6 +206,8 @@ describe('MapsFormToolbar', () => {
         onSave={defaultProps.onSave}
         handleValidateFields={defaultProps.handleValidateFields}
         enable3D={false}
+        mapId={defaultProps.mapId}
+        onTrackingChange={defaultProps.onTrackingChange}
       />,
     );
     expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
@@ -209,6 +227,8 @@ describe('MapsFormToolbar', () => {
         onSave={defaultProps.onSave}
         handleValidateFields={defaultProps.handleValidateFields}
         enable3D={false}
+        mapId={defaultProps.mapId}
+        onTrackingChange={defaultProps.onTrackingChange}
       />,
     );
     expect(screen.getByRole('button', { name: 'common.saving' })).toBeInTheDocument();
@@ -230,6 +250,8 @@ describe('MapsFormToolbar', () => {
         onSave={defaultProps.onSave}
         handleValidateFields={defaultProps.handleValidateFields}
         enable3D={false}
+        mapId={defaultProps.mapId}
+        onTrackingChange={defaultProps.onTrackingChange}
       />,
     );
     expect(screen.getByRole('button', { name: 'common.save' })).not.toBeDisabled();
@@ -249,6 +271,8 @@ describe('MapsFormToolbar', () => {
         onSave={defaultProps.onSave}
         handleValidateFields={defaultProps.handleValidateFields}
         enable3D={false}
+        mapId={defaultProps.mapId}
+        onTrackingChange={defaultProps.onTrackingChange}
       />,
     );
     expect(screen.getByRole('button', { name: 'common.save' })).toBeDisabled();
@@ -270,6 +294,8 @@ describe('MapsFormToolbar', () => {
         onSave={defaultProps.onSave}
         handleValidateFields={defaultProps.handleValidateFields}
         enable3D={false}
+        mapId={defaultProps.mapId}
+        onTrackingChange={defaultProps.onTrackingChange}
       />,
     );
     expect(
@@ -293,6 +319,8 @@ describe('MapsFormToolbar', () => {
         onSave={defaultProps.onSave}
         handleValidateFields={defaultProps.handleValidateFields}
         enable3D={false}
+        mapId={defaultProps.mapId}
+        onTrackingChange={defaultProps.onTrackingChange}
       />,
     );
     expect(screen.queryAllByRole('button', { name: 'common.save' })).toHaveLength(1);

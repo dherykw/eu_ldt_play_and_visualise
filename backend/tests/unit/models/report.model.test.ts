@@ -2,6 +2,7 @@
 /*
  * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
  * Authors:
+ *   Pablo Bruixola
  *   Fernando Navarro Páez
  */
 import { describe, it, expect, vi, afterEach } from 'vitest';
@@ -10,15 +11,25 @@ import { Report } from '../../../src/models/report.model';
 
 vi.mock('../../../src/models/base.model.js', () => {
   class MockBaseModel {
-    static init() {}
+    static init() {
+      return this;
+    }
 
-    static associate() {}
+    static associate() {
+      return this;
+    }
 
-    static belongsToMany() {}
+    static belongsToMany() {
+      return this;
+    }
 
-    static hasMany() {}
+    static hasMany() {
+      return this;
+    }
 
-    static belongsTo() {}
+    static belongsTo() {
+      return this;
+    }
   }
   return {
     BaseModel: MockBaseModel,
@@ -82,6 +93,10 @@ describe('Report Model', () => {
         frecuency: {
           type: DataTypes.STRING,
           allowNull: false,
+        },
+        next_run: {
+          type: DataTypes.DATE,
+          allowNull: true,
         },
         createdAt: {
           type: DataTypes.DATE,

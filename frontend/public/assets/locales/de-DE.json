@@ -5,13 +5,15 @@
     "assets": "Vermögenswerte",
     "log_revision": "Protokollrevision",
     "municipalities": "Gemeinden",
-    "maps": "Karten"
+    "maps": "Karten",
+    "reports": "Berichte"
   },
   "maps": {
     "datalayers": "Datenschichten",
     "maps_visualisation": "Visualisierung der Karten",
     "plots": "Grafiken",
-    "municipalities": "Gemeinden"
+    "municipalities": "Gemeinden",
+    "reports": "Berichte"
   },
   "domains": {
     "dataSources": {
@@ -266,7 +268,8 @@
         "3Dview": "3D Ansicht",
         "2Dview": "2D Ansicht",
         "1stPersonView": "1st Person Ansicht",
-        "report": "Bericht"
+        "report": "Bericht",
+        "tracking": "GPS"
       },
       "layers": {
         "types": {
@@ -306,10 +309,86 @@
         "inputText": "Eingabetext",
         "exporting": "Exportieren...",
         "errorImage": "Beim Versuch, die Datei zu exportieren, ist ein Problem aufgetreten"
+      },
+      "tracking": {
+        "error_generic": "Standort konnte nicht ermittelt werden. Bitte GPS prüfen",
+        "success": "Standortverfolgung aktiviert",
+        "permission_denied": "Zugriff auf den Standort wurde verweigert",
+        "unsupported": "Standortinformationen sind nicht verfügbar",
+        "signal_lost": "Die Verbindung zur Standortabfrage wurde unterbrochen",
+        "orientation_unsupported": "Orientierung nicht unterstützt. Bitte Kompass prüfen",
+        "orientation_signal_lost": "Die Verbindung zum Abrufen der Ausrichtung wurde verloren"
+      }
+    },
+    "reports": {
+      "home": "Berichte der Karte",
+      "create": "Bericht erstellen",
+      "create_success": "Ein neuer bericht wurde hinzugefügt",
+      "edit": "Bericht bearbeiten",
+      "edit_success": "Bericht erfolgreich aktualisiert",
+      "delete_success": "Bericht erfolgreich gelöscht",
+      "no_data": "Keine Berichte für diese Karte gefunden.",
+      "click_new": "Klicken Sie auf 'Neuen Bericht erstellen' um zu beginnen.",
+      "load_error": "Fehler beim Laden der Berichte",
+      "mutate_error": "Fehler beim Speichern des Berichts",
+      "delete_error": "Fehler beim Löschen des Berichts",
+      "delete_title": "Bericht löschen",
+      "delete_body": "Sind Sie sicher, dass Sie diesen Bericht löschen möchten?",
+      "errors": {
+        "nameExists": "Ein Bericht mit diesem Namen existiert bereits",
+        "endDateBeforeStart": "Das Enddatum muss nach dem Startdatum liegen",
+        "timeInPast": "Die ausgewählte Zeit liegt in der Vergangenheit"
+      },
+      "sections": {
+        "information": "Informationen",
+        "layers": "Ebenen",
+        "plots": "Grundstücke",
+        "frequency": "Häufigkeit"
+      },
+      "fields": {
+        "name": "Name",
+        "description": "Beschreibung",
+        "scope": "Bereich",
+        "layers": "Ebenen",
+        "plots": "Grundstücke",
+        "frequency": "Häufigkeit",
+        "instances": "Instanzen",
+        "startDate": "Startdatum",
+        "endDate": "Enddatum",
+        "time": "Zeit",
+        "daysOfWeek": "Wochentage",
+        "dayOfMonth": "Tag des Monats"
+      },
+      "scope": {
+        "private": "Privat",
+        "restricted": "Eingeschränkt",
+        "public": "Öffentlich"
+      },
+      "frequency": {
+        "oneTime": "Einmalig",
+        "weekly": "Wöchentlich",
+        "monthly": "Monatlich",
+        "custom": "Benutzerdefiniert",
+        "moveToLastDay": "Auf den letzten Tag des Monats verschieben",
+        "skipShortMonths": "Nur in Monaten mit diesem Tag wiederholen"
+      },
+      "labels": {
+        "shortMonthHandling": "In Monaten mit weniger Tagen:"
+      },
+      "placeholders": {
+        "layers": "Ebenen auswählen",
+        "plots": "Grundstücke auswählen"
+      },
+      "helpers": {
+        "selectDay": "Wählen Sie den Tag für die Wiederholung aus",
+        "selectDays": "Wählen Sie die Tage für die Wiederholung aus"
+      },
+      "messages": {
+        "dateTimePickersComingSoon": "Datums- und Zeitauswahl wird in der nächsten Phase implementiert"
       }
     },
     "cookies": {
-      "essential" : {
+      "essential": {
         "name": "Notwendige Cookies",
         "description": "Diese Cookies sind für das Funktionieren der Webanwendung erforderlich und können nicht deaktiviert werden. Sie ermöglichen Sicherheit, Barrierefreiheit und wesentliche Funktionen."
       },
@@ -327,7 +406,7 @@
       }
     },
     "plots": {
-      "home": "Diagramme zu [{{dataLayerName}}]",
+      "home": "Diagramme zu {{dataLayerName}}",
       "create": "Neues Diagramm",
       "create_success": "Ein neues Diagramm wurde hinzugefügt",
       "edit": "Diagramm bearbeiten",
@@ -341,6 +420,20 @@
       "delete_title": "Diagramm löschen",
       "delete_body": "Sind Sie sicher, dass Sie dieses Diagramm löschen möchten?",
       "loading": "Lade Diagramme...",
+      "noPlotsAvailable": "Keine Diagramme verfügbar",
+      "export": {
+        "title": "Diagramm exportieren: {{plotName}}",
+        "format": "Format",
+        "image": "Als Bild",
+        "data": "Als Datendatei",
+        "exporting": "Exportiere...",
+        "error": "Beim Versuch, die Datei zu exportieren, ist ein Problem aufgetreten",
+        "heightMin": "Minimale Höhe ist 100px",
+        "heightMax": "Maximale Höhe ist 3000px",
+        "widthMin": "Minimale Breite ist 100px",
+        "widthMax": "Maximale Breite ist 3000px",
+        "ratio": "Verhältnis  (px)"
+      },
       "errors": {
         "nameExists": "Der Diagrammname existiert bereits",
         "invalidJsonConfiguration": "Die Konfiguration muss ein gültiges JSON-Objekt sein",
@@ -373,7 +466,7 @@
         "xAxisTitle": "X Achsentitel",
         "yAxisTitle": "Y Achsentitel"
       },
-      "selectValues":{
+      "selectValues": {
         "absoluteFrequency": "Absolute Häufigkeit",
         "relativeFrequency": "Relative Häufigkeit"
       },
@@ -393,7 +486,7 @@
         "LAYER": "Ebene",
         "SCENARIO": "Szenario"
       },
-      "plotTypes":{
+      "plotTypes": {
         "BAR_DIAGRAM": "Balkendiagramm",
         "PIE_CHART": "Kreisdiagramm",
         "HISTOGRAM": "Histogramm",
@@ -441,7 +534,7 @@
     "saveBody1": "Möchten Sie speichern?",
     "saveBody2": "Ihre Änderungen werden sofort angewendet."
   },
-  "cancel":{
+  "cancel": {
     "cancelTitle": "Verwerfen",
     "cancelBody1": "Sind Sie sicher, dass Sie sie verwerfen möchten?",
     "cancelBody2": "Diese Aktion kann nicht rückgängig gemacht werden."
@@ -458,6 +551,7 @@
     "invalidUrl": "Ungültige URL",
     "invalid_uuid": "Ungültige UUID",
     "invalid": "Ungültiger Wert",
+    "invalid_characters": "Ungültige Zeichen eingegeben. Nur Buchstaben, Zahlen und zulässige Symbole sind erlaubt.",
     "max_must_be_greater_than_min": "Maximum muss größer sein als Minimum",
     "positive_number_required": "Wert muss eine positive Zahl sein",
     "allSelected": "Alle Optionen ausgewählt",
@@ -481,9 +575,21 @@
     "rowsPerPage": "Zeilen pro Seite",
     "of": "von",
     "noRows": "Keine Zeilen",
-    "removeFilter": "Filter entfernen",
+    "removeFilter": "Filter löschen",
     "only_integers": "Nur ganze Zahlen sind erlaubt",
-    "confirm": "Bestätigen"
+    "confirm": "Bestätigen",
+    "reports": "Berichte",
+    "unknown_map": "Unbekannte Karte",
+    "days": {
+      "MO": "Montag",
+      "TU": "Dienstag",
+      "WE": "Mittwoch",
+      "TH": "Donnerstag",
+      "FR": "Freitag",
+      "SA": "Samstag",
+      "SU": "Sonntag"
+    },
+    "export": "Exportieren"
   },
   "errorBoundary": {
     "title": "Hoppla! Etwas ist schief gelaufen.",
@@ -510,6 +616,6 @@
     "button": {
       "continue": "Weiter"
     },
-    "errorCode" : "Fehlercode: "
+    "errorCode": "Fehlercode: "
   }
 }

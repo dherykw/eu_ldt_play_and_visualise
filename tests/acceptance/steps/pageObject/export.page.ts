@@ -1,21 +1,23 @@
 // SPDX-License-Identifier: EUPL-1.2
 /*
-* Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
-* Authors:
-*   Piotr Gajownik
-*/
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Piotr Gajownik
+ */
 import {Locator, Page} from "@playwright/test";
 import {CommonPage} from "./common.page";
 import {extractNumbers} from "../../support/commonFunctions";
 
 
 export class ExportPage extends CommonPage {
-    readonly form: Locator;
+    readonly mapForm: Locator;
+    readonly plotForm: Locator;
 
 
     constructor(page: Page) {
         super(page);
-        this.form = page.locator('#map-export-form');
+        this.mapForm = page.locator('#map-export-form');
+        this.plotForm = page.getByTestId('plot-export-form');
     }
 
     async setExportDetails(data: any) {

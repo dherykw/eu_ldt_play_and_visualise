@@ -100,7 +100,9 @@ function DetailsPanel({ properties, onClose, plots }: DetailsPanelProps): React.
   return (
     <Box
       sx={{
-        width: '350px',
+        width: { sm: '250px', md: '350px', lg: '380px' },
+        minWidth: '280px',
+        maxWidth: '100%',
         backgroundColor: '#f6f8fa',
         height: 'calc(100% - 8px)',
         borderRadius: '10px',

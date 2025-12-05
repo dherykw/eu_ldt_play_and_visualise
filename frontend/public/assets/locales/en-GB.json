@@ -11,7 +11,8 @@
     "datalayers": "Data Layers",
     "maps_visualisation": "Map visualisation",
     "plots": "Plots",
-    "municipalities": "Municipalities"
+    "municipalities": "Municipalities",
+    "summary": "Map Summary"
   },
   "domains": {
     "dataSources": {
@@ -279,6 +280,10 @@
           "background": "Background",
           "fill-extrusion": "Building"
         },
+        "color": "Color",
+        "property": "Property",
+        "interactive": "Interactive",
+        "type": "Type",
         "errors": {
           "layerCannotBeDisplayed": "Layer cannot be displayed",
           "layerKeyExists": "The layer already exists"

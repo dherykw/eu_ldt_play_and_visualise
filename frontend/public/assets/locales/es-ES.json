@@ -11,7 +11,9 @@
     "datalayers": "Capas de datos",
     "maps_visualisation": "Visualización de mapas",
     "plots": "Gráficos",
-    "municipalities": "Municipios"
+    "municipalities": "Municipios",
+    "summary": "Resumen del Mapa"
+
   },
   "domains": {
     "dataSources": {
@@ -279,6 +281,10 @@
           "background": "Fondo",
           "fill-extrusion": "Edificio"
         },
+        "color": "Color",
+        "property": "Propiedad",
+        "interactive": "Interactivo",
+        "type": "Tipo",
         "errors": {
           "layerCannotBeDisplayed": "La capa no se puede mostrar",
           "layerKeyExists": "La capa ya existe"

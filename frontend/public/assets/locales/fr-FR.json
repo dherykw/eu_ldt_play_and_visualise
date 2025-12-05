@@ -11,7 +11,9 @@
     "datalayers": "Couches de données",
     "maps_visualisation": "Visualisation de cartes",
     "plots": "Graphiques",
-    "municipalities": "Municipalités"
+    "municipalities": "Municipalités",
+    "summary": "Résumé de la carte"
+
   },
   "domains": {
     "dataSources": {
@@ -279,6 +281,10 @@
           "background": "Arrière-plan",
           "fill-extrusion": "Bâtiment"
         },
+        "color": "Color",
+        "property": "Propriété",
+        "interactive": "Interactif",
+        "type": "Type",
         "errors": {
           "layerCannotBeDisplayed": "La couche ne peut pas être affichée",
           "layerKeyExists": "La couche existe déjà"

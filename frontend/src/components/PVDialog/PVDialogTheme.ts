@@ -51,7 +51,30 @@ export default function PVDialogTheme(theme: Theme) {
         confirm: {},
         export: {
           '& .MuiDialog-paper': {
-            width: '548px',
+            width: '750px',
+            maxWidth: 'none',
+            height: '650px',
+            display: 'flex',
+            flexDirection: 'column',
+            padding: '24px',
+          },
+          '& .MuiDialogTitle-root': {
+            padding: '0px',
+            paddingBottom: '16px',
+          },
+          '& .MuiDialogContent-root': {
+            padding: '0px',
+            overflow: 'hidden',
+            flex: 1,
+            display: 'flex',
+            flexDirection: 'column',
+          },
+          '& .MuiDialogContentText-root': {
+            flex: 1,
+            overflow: 'hidden',
+            display: 'flex',
+            flexDirection: 'column',
+            margin: 0,
           },
         },
       },

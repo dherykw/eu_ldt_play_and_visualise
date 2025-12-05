@@ -726,8 +726,8 @@ function MapsForm({
         open={isSummaryDialogOpen}
         onClose={handleCloseSummaryDialog}
         mapName={getValues('name')}
-        mapDescription={getValues('description')}
         mapStyle={getValues('style_url')}
+        mapScope={getValues('scope')}
         plots={currentPlots}
         layers={getValues('layers')}
         municipalities={getValues('municipalities')}

@@ -9,7 +9,6 @@ import PVDialog from '../PVDialog/PVDialog';
 interface MapSummaryDialogProps {
   readonly open: boolean;
   readonly onClose: () => void;
-  readonly isLoading: boolean;
   readonly content: React.ReactElement;
   readonly translation: (key: string) => string;
 }
@@ -17,22 +16,16 @@ interface MapSummaryDialogProps {
 export default function MapSummaryDialog({
   open,
   onClose,
-  isLoading,
   content,
   translation,
 }: MapSummaryDialogProps) {
   return (
     <PVDialog
       open={open}
-      title={translation('domains.maps.summary.title')}
+      title={translation('maps.summary')}
       content={content}
-      buttons={[
-        {
-          text: translation('common.close'),
-          variants: { type: 'primary', scope: 'export' },
-          onClick: onClose,
-        },
-      ]}
+      onClose={onClose}
+      buttons={[]}
       variants={{ scope: 'export' }}
     />
   );

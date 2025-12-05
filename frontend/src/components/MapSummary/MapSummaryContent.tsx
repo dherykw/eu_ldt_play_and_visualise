@@ -4,19 +4,313 @@
  * Authors:
  *   Luis Aviles
  */
+import CheckCircleIcon from '@mui/icons-material/CheckCircle';
+import CloseIcon from '@mui/icons-material/Close';
+import { Box, Typography, useTheme } from '@mui/material';
+import { GridColDef } from '@mui/x-data-grid';
+import React from 'react';
+import { DataLayerModel } from '../../models/dataLayers.model';
+import { MunicipalitiesModel } from '../../models/municipalities.model';
+import { LayerMapSummary, PlotMapSummary } from '../../utils/mapSummary';
+import PVDataGrid from '../PVDataGrid/PVDataGrid';
+
 interface MapSummaryContentProps {
   readonly isLoading: boolean;
-  readonly data: unknown[];
   readonly error: string | null;
+  readonly mapName: string;
+  readonly mapStyleData: string;
+  readonly municipality: MunicipalitiesModel[];
+  readonly layers: LayerMapSummary[];
+  readonly plots?: PlotMapSummary[];
+  readonly dataLayers: DataLayerModel[];
   readonly translation: (key: string) => string;
+  readonly mapScope?: string;
 }
 
 export default function MapSummaryContent({
   isLoading,
   error,
-  data,
+  mapName,
+  mapStyleData,
+  mapScope,
+  municipality,
+  layers,
+  plots,
+  dataLayers,
   translation,
-}: MapSummaryContentProps) {
+}: MapSummaryContentProps): React.ReactElement {
+  const theme = useTheme();
+
+  if (isLoading) {
+    return <p>Loading...</p>;
+  }
+
+  if (error) {
+    return <p>Error: {error}</p>;
+  }
+
+  const municipalityColumns: GridColDef<MunicipalitiesModel>[] = [
+    {
+      field: 'name',
+      headerName: translation('domains.municipalities.fields.name'),
+      flex: 0.8,
+      sortable: true,
+      disableColumnMenu: true,
+    },
+    {
+      field: 'geographicalBoundary',
+      headerName: translation('domains.municipalities.sections.geographicalBoundary'),
+      flex: 1,
+      sortable: false,
+      disableColumnMenu: true,
+      renderCell: (params) => {
+        const boundary = params.value;
+        if (!boundary) return 'N/A';
+        return `[${boundary.minLatitude}, ${boundary.minLongitude}] - [${boundary.maxLatitude}, ${boundary.maxLongitude}]`;
+      },
+    },
+  ];
+
+  const dataLayerColumns: GridColDef<DataLayerModel>[] = [
+    {
+      field: 'name',
+      headerName: translation('domains.dataLayers.fields.name'),
+      flex: 1,
+      sortable: true,
+      disableColumnMenu: true,
+    },
+    {
+      field: 'type',
+      headerName: translation('domains.dataLayers.fields.type'),
+      flex: 1,
+      sortable: true,
+      disableColumnMenu: true,
+      valueGetter: (_value, row) => {
+        const type = row.type;
+        return type ? translation(`domains.dataLayers.dataLayerTypes.${type}`) : 'N/A';
+      },
+    },
+    {
+      field: 'dataSource',
+      headerName: translation('domains.dataLayers.fields.dataSource'),
+      flex: 1,
+      sortable: false,
+      disableColumnMenu: true,
+      renderCell: (params) => {
+        const dataSource = params.value;
+        return dataSource?.name || 'N/A';
+      },
+    },
+  ];
+
+  const layerColumns: GridColDef<LayerMapSummary>[] = [
+    {
+      field: 'name',
+      headerName: translation('domains.maps.fields.name'),
+      flex: 1,
+      sortable: true,
+      disableColumnMenu: true,
+      valueGetter: (_value, row) => row.configuration?.name || 'N/A',
+    },
+    {
+      field: 'color',
+      headerName: translation('domains.maps.layers.color'),
+      flex: 0.4,
+      sortable: false,
+      disableColumnMenu: true,
+      align: 'center',
+      headerAlign: 'center',
+      renderCell: (params) => {
+        const color = params.row.configuration?.color;
+        if (!color) return 'N/A';
+        return (
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <div
+              style={{
+                width: '20px',
+                height: '20px',
+                backgroundColor: color,
+                border: '1px solid #ccc',
+                borderRadius: '4px',
+              }}
+            />
+          </div>
+        );
+      },
+    },
+    {
+      field: 'type',
+      headerName: translation('domains.maps.layers.type'),
+      flex: 0.5,
+      sortable: true,
+      disableColumnMenu: true,
+      valueGetter: (_value, row) => {
+        const type = row.configuration?.type;
+        return type ? translation(`domains.maps.layers.types.${type}`) : 'N/A';
+      },
+    },
+    {
+      field: 'dataLayerName',
+      headerName: translation('maps.datalayers'),
+      flex: 1,
+      sortable: true,
+      disableColumnMenu: true,
+    },
+    {
+      field: 'propField',
+      headerName: translation('domains.maps.layers.property'),
+      flex: 0.5,
+      sortable: true,
+      disableColumnMenu: true,
+      valueGetter: (_value, row) => row.configuration?.propField || 'N/A',
+    },
+    {
+      field: 'interactive',
+      headerName: translation('domains.maps.layers.interactive'),
+      flex: 0.5,
+      sortable: false,
+      disableColumnMenu: true,
+      align: 'center',
+      headerAlign: 'center',
+      renderCell: (params) => {
+        const isInteractive = params.row.configuration?.interactive;
+        const interactive = String(isInteractive) === 'true';
+        return interactive ? (
+          <CheckCircleIcon sx={{ color: 'green' }} />
+        ) : (
+          <CloseIcon sx={{ color: 'red' }} />
+        );
+      },
+    },
+  ];
+
+  const plotColumns: GridColDef<PlotMapSummary>[] = [
+    {
+      field: 'name',
+      headerName: translation('domains.plots.fields.name'),
+      flex: 1,
+      sortable: true,
+      disableColumnMenu: true,
+    },
+    {
+      field: 'plotType',
+      headerName: translation('domains.maps.layers.type'),
+      flex: 0.6,
+      sortable: true,
+      disableColumnMenu: true,
+      valueGetter: (_value, row) => {
+        const plotType = row.plotType;
+        return plotType ? translation(`domains.plots.plotTypes.${plotType}`) : 'N/A';
+      },
+    },
+    {
+      field: 'dataLayerName',
+      headerName: translation('maps.datalayers'),
+      flex: 0.8,
+      sortable: true,
+      disableColumnMenu: true,
+    },
+  ];
+
   return (
+    <Box
+      sx={{
+        display: 'flex',
+        flexDirection: 'column',
+        gap: '16px',
+        overflowY: 'auto',
+        height: '100%',
+        backgroundColor: theme.palette.grey[100],
+        '&::-webkit-scrollbar': {
+          width: '7px',
+        },
+        '&::-webkit-scrollbar-track': {
+          background: '#f1f1f1',
+          borderRadius: '6px',
+        },
+        '&::-webkit-scrollbar-thumb': {
+          background: '#c1c1c1',
+          borderRadius: '6px',
+          '&:hover': {
+            background: '#a8a8a8',
+          },
+        },
+      }}
+    >
+      <Box sx={{ display: 'flex', flexDirection: 'column', gap: '4px', paddingTop: '8px' }}>
+        <Typography sx={{ ...theme.typography.title4 }}>
+          {translation('domains.maps.fields.name')}:
+        </Typography>
+        <Typography sx={{ ...theme.typography.bodyMedium, color: '#52585B' }}>{mapName}</Typography>
+      </Box>
+
+      <Box sx={{ display: 'flex', flexDirection: 'column', gap: '4px', paddingTop: '8px' }}>
+        <Typography sx={{ ...theme.typography.title4 }}>
+          {translation('domains.maps.fields.scope')}:
+        </Typography>
+        <Typography sx={{ ...theme.typography.bodyMedium, color: '#52585B' }}>
+          {translation(`domains.maps.scopeTypes.${mapScope}`)}
+        </Typography>
+      </Box>
+
+      <Box sx={{ display: 'flex', flexDirection: 'column', gap: '4px', paddingTop: '8px' }}>
+        <Typography sx={{ ...theme.typography.title4 }}>
+          {translation('domains.maps.fields.style')}:
+        </Typography>
+        <Typography sx={{ ...theme.typography.bodyMedium, color: '#52585B' }}>
+          {mapStyleData}
+        </Typography>
+      </Box>
+
+      <Box sx={{ display: 'flex', flexDirection: 'column', gap: '16px', paddingTop: '8px' }}>
+        <Typography sx={{ ...theme.typography.title4 }}>
+          {translation('maps.municipalities')}:
+        </Typography>
+        <PVDataGrid
+          variants={{ scope: 'crud' }}
+          rows={municipality}
+          columns={municipalityColumns}
+          disableRowSelectionOnClick
+          hidePagination={true}
+        />
+      </Box>
+
+      <Box sx={{ display: 'flex', flexDirection: 'column', gap: '16px', paddingTop: '8px' }}>
+        <Typography sx={{ ...theme.typography.title4 }}>
+          {translation('maps.datalayers')}:
+        </Typography>
+        <PVDataGrid
+          variants={{ scope: 'crud' }}
+          rows={dataLayers}
+          columns={dataLayerColumns}
+          disableRowSelectionOnClick
+          hidePagination
+        />
+      </Box>
+
+      <Box sx={{ display: 'flex', flexDirection: 'column', gap: '16px', paddingTop: '8px' }}>
+        <Typography sx={{ ...theme.typography.title4 }}>
+          {translation('domains.maps.fields.layers')}:
+        </Typography>
+        <PVDataGrid
+          variants={{ scope: 'crud' }}
+          rows={layers}
+          columns={layerColumns}
+          disableRowSelectionOnClick
+          hidePagination
+        />
+      </Box>
+
+      <Box sx={{ display: 'flex', flexDirection: 'column', gap: '16px', paddingTop: '8px' }}>
+        <Typography sx={{ ...theme.typography.title4 }}>{translation('maps.plots')}:</Typography>
+        <PVDataGrid
+          variants={{ scope: 'crud' }}
+          rows={plots ?? []}
+          columns={plotColumns}
+          disableRowSelectionOnClick
+          hidePagination={true}
+        />
+      </Box>
+    </Box>
   );
 }

@@ -11,7 +11,9 @@
     "datalayers": "Datenschichten",
     "maps_visualisation": "Visualisierung der Karten",
     "plots": "Grafiken",
-    "municipalities": "Gemeinden"
+    "municipalities": "Gemeinden",
+    "summary": "Kartenübersicht"
+
   },
   "domains": {
     "dataSources": {
@@ -279,6 +281,10 @@
           "background": "Hintergrund",
           "fill-extrusion": "Gebäude"
         },
+        "color": "Farbe",
+        "property": "Eigenschaft",
+        "interactive": "Interaktiv",
+        "type": "Typ",
         "errors": {
           "layerCannotBeDisplayed": "Ebene kann nicht angezeigt werden",
           "layerKeyExists": "Die Ebene existiert bereits"

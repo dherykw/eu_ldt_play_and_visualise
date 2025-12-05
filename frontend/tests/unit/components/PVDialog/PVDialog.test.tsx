@@ -7,6 +7,7 @@
  */
 import WarningAmberOutlinedIcon from '@mui/icons-material/WarningAmberOutlined';
 import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import PVDialog from '../../../../src/components/PVDialog/PVDialog';
 
 describe('PVDialog', () => {
@@ -88,5 +89,67 @@ describe('PVDialog', () => {
       <PVDialog open title="Test" variants={{ scope: 'confirm' }} content="Content" buttons={[]} />,
     );
     expect(PVDialog.defaultProps.dialogIcon).toBeNull();
+  });
+
+  it('renders close button when onClose is provided', () => {
+    const onCloseMock = jest.fn();
+    render(
+      <PVDialog
+        open={defaultProps.open}
+        title={defaultProps.title}
+        content={defaultProps.content}
+        buttons={defaultProps.buttons}
+        variants={{ scope: 'confirm' }}
+        onClose={onCloseMock}
+      />,
+    );
+    const closeButton = screen.getByRole('button', { name: 'close' });
+    expect(closeButton).toBeInTheDocument();
+  });
+
+  it('does not render close button when onClose is not provided', () => {
+    render(
+      <PVDialog
+        open={defaultProps.open}
+        title={defaultProps.title}
+        content={defaultProps.content}
+        buttons={defaultProps.buttons}
+        variants={{ scope: 'confirm' }}
+      />,
+    );
+    const closeButton = screen.queryByRole('button', { name: 'close' });
+    expect(closeButton).not.toBeInTheDocument();
+  });
+
+  it('calls onClose when close button is clicked', async () => {
+    const user = userEvent.setup();
+    const onCloseMock = jest.fn();
+    render(
+      <PVDialog
+        open={defaultProps.open}
+        title={defaultProps.title}
+        content={defaultProps.content}
+        buttons={defaultProps.buttons}
+        variants={{ scope: 'confirm' }}
+        onClose={onCloseMock}
+      />,
+    );
+    const closeButton = screen.getByRole('button', { name: 'close' });
+    await user.click(closeButton);
+    expect(onCloseMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not render DialogActions when buttons array is empty', () => {
+    render(
+      <PVDialog
+        open={defaultProps.open}
+        title={defaultProps.title}
+        content={defaultProps.content}
+        buttons={[]}
+        variants={{ scope: 'confirm' }}
+      />,
+    );
+    const actionButtons = screen.queryAllByTestId('no-records-action');
+    expect(actionButtons).toHaveLength(0);
   });
 });

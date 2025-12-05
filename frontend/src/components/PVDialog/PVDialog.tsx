@@ -6,12 +6,14 @@
  *   Luis Aviles
  *   Fernando Navarro Páez
  */
+import CloseIcon from '@mui/icons-material/Close';
 import {
   Dialog,
   DialogActions,
   DialogContent,
   DialogContentText,
   DialogTitle,
+  IconButton,
 } from '@mui/material';
 import { useTheme } from '@mui/material/styles';
 import { ReactNode } from 'react';
@@ -41,9 +43,10 @@ interface Props {
   readonly buttons: ButtonConfig[];
   readonly dialogIcon?: ReactNode;
   readonly variants: PVDialogProps['variants'];
+  readonly onClose?: () => void;
 }
 
-function PVDialog({ open, title, content, buttons, dialogIcon, variants }: Props) {
+function PVDialog({ open, title, content, buttons, dialogIcon, variants, onClose }: Props) {
   const allButtons = [...buttons];
 
   const theme = useTheme();
@@ -57,25 +60,41 @@ function PVDialog({ open, title, content, buttons, dialogIcon, variants }: Props
       <DialogTitle id="responsive-dialog-title">
         {dialogIcon}
         {title}
+        {onClose && (
+          <IconButton
+            aria-label="close"
+            onClick={onClose}
+            sx={{
+              position: 'absolute',
+              right: 8,
+              top: 8,
+              color: (theme) => theme.palette.grey[500],
+            }}
+          >
+            <CloseIcon />
+          </IconButton>
+        )}
       </DialogTitle>
       <DialogContent>
         <DialogContentText component="div">{content}</DialogContentText>
       </DialogContent>
-      <DialogActions>
-        {allButtons.map((button) => (
-          <PVButton
-            key={button.text}
-            onClick={button.onClick}
-            data-testid="no-records-action"
-            variants={button.variants}
-            type={button.type}
-            form={button.form}
-            modifiers={button.modifiers}
-          >
-            {button.text}
-          </PVButton>
-        ))}
-      </DialogActions>
+      {allButtons.length > 0 && (
+        <DialogActions>
+          {allButtons.map((button) => (
+            <PVButton
+              key={button.text}
+              onClick={button.onClick}
+              data-testid="no-records-action"
+              variants={button.variants}
+              type={button.type}
+              form={button.form}
+              modifiers={button.modifiers}
+            >
+              {button.text}
+            </PVButton>
+          ))}
+        </DialogActions>
+      )}
     </Dialog>
   );
 }

@@ -70,6 +70,7 @@ const titleVariants = {
     fontWeight: 600,
     lineHeight: '20px',
     letterSpacing: '0.1px',
+    color: '#3C4245',
   },
   title5: {
     // X-Small

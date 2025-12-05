@@ -17,7 +17,6 @@ import { MapResponse } from './maps.mapper.js';
 
 export const MAX_TASK_INTERVAL_SECONDS = 90;
 const QUERY_LOOKAHEAD_SECONDS = 10;
-const NEXT_CALCULATION_BUFFER_SECONDS = 5;
 
 export async function findReportsDueForExecution(
   currentTime: Date,
@@ -41,10 +40,11 @@ export async function findReportsDueForExecution(
 export async function updateReportNextRun(
   reportId: string,
   frequency: string,
-  baseTime: Date,
+  currentDateUtc: Date,
+  nextRunDateUtc: Date,
   transaction?: Transaction
 ): Promise<void> {
-  const nextRun = calculateNextRun(frequency, baseTime);
+  const nextRun = calculateNextRun(frequency, currentDateUtc, nextRunDateUtc);
 
   await Report.update(
     { next_run: nextRun },
@@ -58,8 +58,9 @@ export async function updateReportNextRun(
 export async function processReportInstanceGeneration(
   report: Report,
   logger: ILogger,
-  currentTime: Date
-): Promise<void> {
+  currentDateUtc: Date,
+  nextRunDateUtc: Date
+): Promise<boolean> {
   try {
     let mapData: MapResponse | null;
     try {
@@ -71,9 +72,10 @@ export async function processReportInstanceGeneration(
       await updateReportNextRun(
         (report as any).id,
         (report as any).frecuency,
-        (report as any).next_run ?? currentTime
+        currentDateUtc,
+        nextRunDateUtc
       );
-      return;
+      return false;
     }
 
     if (!mapData) {
@@ -81,9 +83,10 @@ export async function processReportInstanceGeneration(
       await updateReportNextRun(
         (report as any).id,
         (report as any).frecuency,
-        (report as any).next_run ?? currentTime
+        (report as any).next_run ?? currentDateUtc,
+        nextRunDateUtc
       );
-      return;
+      return false;
     }
 
     let pdfBuffer: Buffer;
@@ -91,7 +94,7 @@ export async function processReportInstanceGeneration(
       pdfBuffer = await generateReportFileService(
         mapData,
         (report as any).id,
-        currentTime
+        currentDateUtc
       );
     } catch (error) {
       logger.error(
@@ -100,9 +103,10 @@ export async function processReportInstanceGeneration(
       await updateReportNextRun(
         (report as any).id,
         (report as any).frecuency,
-        (report as any).next_run ?? currentTime
+        currentDateUtc,
+        nextRunDateUtc
       );
-      return;
+      return false;
     }
 
     const transaction = await sequelize.transaction();
@@ -118,15 +122,14 @@ export async function processReportInstanceGeneration(
       await updateReportNextRun(
         (report as any).id,
         (report as any).frecuency,
-        (report as any).next_run ?? currentTime,
+        currentDateUtc,
+        nextRunDateUtc,
         transaction
       );
 
       await transaction.commit();
 
-      logger.info(
-        `Successfully generated instance for report ${(report as any).id}`
-      );
+      return true;
     } catch (error) {
       await transaction.rollback();
 
@@ -137,36 +140,63 @@ export async function processReportInstanceGeneration(
       await updateReportNextRun(
         (report as any).id,
         (report as any).frecuency,
-        (report as any).next_run ?? currentTime
+        currentDateUtc,
+        (report as any).next_run
       );
+      return false;
     }
   } catch (error) {
     logger.error(
       `Unexpected error processing report ${(report as any).id}: ${error instanceof Error ? error.message : String(error)}`
     );
+    return false;
   }
 }
 
 export async function processScheduledReports(
   logger: ILogger,
   currentTime: Date
-): Promise<void> {
+): Promise<{ found: number; processed: number }> {
+  let reports: Report[] = [];
+  let processedCount = 0;
+
   try {
-    const reports = await findReportsDueForExecution(
+    reports = await findReportsDueForExecution(
       currentTime,
       QUERY_LOOKAHEAD_SECONDS
     );
-
-    logger.info(`Found ${reports.length} reports due for execution`);
-
-    for (const report of reports) {
-      await processReportInstanceGeneration(report, logger, currentTime);
-    }
   } catch (error) {
     logger.error(
-      `Failed to process scheduled reports: ${error instanceof Error ? error.message : String(error)}`
+      `Failed to find reports due for execution: ${error instanceof Error ? error.message : String(error)}`
     );
+    return {
+      found: 0,
+      processed: 0,
+    };
   }
+
+  for (const report of reports) {
+    try {
+      const success = await processReportInstanceGeneration(
+        report,
+        logger,
+        currentTime,
+        (report as any).next_run
+      );
+      if (success) {
+        processedCount++;
+      }
+    } catch (error) {
+      logger.error(
+        `Error processing individual report: ${error instanceof Error ? error.message : String(error)}`
+      );
+    }
+  }
+
+  return {
+    found: reports.length,
+    processed: processedCount,
+  };
 }
 
 export async function getNextScheduledRun(): Promise<Date | null> {
@@ -184,63 +214,32 @@ export async function getNextScheduledRun(): Promise<Date | null> {
   return (report as any)?.next_run ?? null;
 }
 
-export function calculateNextExecutionInterval(
-  nextRun: Date | null,
-  currentTime: Date,
-  bufferSeconds: number,
-  maxIntervalSeconds: number
-): number {
-  if (nextRun === null) {
-    return maxIntervalSeconds;
-  }
-
-  const interval =
-    (nextRun.getTime() - currentTime.getTime()) / 1000 - bufferSeconds;
-
-  if (interval > maxIntervalSeconds) {
-    return maxIntervalSeconds;
-  }
-
-  if (interval <= 0) {
-    return 1;
-  }
-
-  return interval;
-}
-
 export async function executeScheduledInstanceGeneration(
   logger: ILogger
 ): Promise<{ nextIntervalSeconds: number; error: string | null }> {
   try {
     const processingTime = new Date();
 
-    await processScheduledReports(logger, processingTime);
-
-    const nextRun = await getNextScheduledRun();
-
-    const calculationTime = new Date();
-
-    const nextIntervalSeconds = calculateNextExecutionInterval(
-      nextRun,
-      calculationTime,
-      NEXT_CALCULATION_BUFFER_SECONDS,
-      MAX_TASK_INTERVAL_SECONDS
+    const { found, processed } = await processScheduledReports(
+      logger,
+      processingTime
     );
 
-    logger.info(
-      `Next scheduled instance generation in ${nextIntervalSeconds} seconds`
-    );
+    if (found > 0) {
+      const nextRun = await getNextScheduledRun();
+      const nextRunInfo = nextRun ? ` - Next: ${nextRun.toISOString()}` : '';
+      const message = `${processed}/${found} reports processed${nextRunInfo}`;
+      logger.info(message);
+    }
 
     return {
-      nextIntervalSeconds,
+      nextIntervalSeconds: MAX_TASK_INTERVAL_SECONDS,
       error: null,
     };
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : String(error);
 
-    logger.error(
-      `Critical error in scheduled instance generation: ${errorMessage}`
-    );
+    logger.error(`Error in scheduled instance generation: ${errorMessage}`);
 
     return {
       nextIntervalSeconds: MAX_TASK_INTERVAL_SECONDS,

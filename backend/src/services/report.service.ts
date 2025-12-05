@@ -373,7 +373,7 @@ export async function createReportService(
       layers: body.layers,
       plots: body.plots || [],
       frecuency: body.frecuency,
-      next_run: calculateNextRun(body.frecuency, new Date()),
+      next_run: calculateNextRun(body.frecuency, new Date(), null),
     };
 
     const report = await Report.create(reportData, { transaction });
@@ -540,7 +540,11 @@ export async function updateReportService(
       layers: body.layers,
       plots: body.plots || [],
       frecuency: body.frecuency,
-      next_run: calculateNextRun(body.frecuency, new Date()),
+      next_run: calculateNextRun(
+        body.frecuency,
+        new Date(),
+        existingReport.dataValues.next_run
+      ),
     };
 
     await existingReport.update(updateData, { transaction });

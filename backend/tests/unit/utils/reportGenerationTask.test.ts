@@ -12,7 +12,6 @@ import {
   processReportInstanceGeneration,
   processScheduledReports,
   getNextScheduledRun,
-  calculateNextExecutionInterval,
   executeScheduledInstanceGeneration,
   MAX_TASK_INTERVAL_SECONDS,
 } from '../../../src/utils/reportGenerationTask';
@@ -22,7 +21,6 @@ import { getMapByIdService } from '../../../src/services/map.service';
 import { generateReportFileService } from '../../../src/services/report-file.service';
 import { createInstanceService } from '../../../src/services/instance.service';
 import { createDocumentService } from '../../../src/services/document.service';
-import { calculateNextRun } from '../../../src/utils/report.utils';
 
 vi.mock('../../../src/models/report.model');
 vi.mock('../../../src/services/map.service');
@@ -30,14 +28,13 @@ vi.mock('../../../src/services/report-file.service');
 vi.mock('../../../src/services/instance.service');
 vi.mock('../../../src/services/document.service');
 vi.mock('@config/db');
-vi.mock('../../../src/utils/report.utils');
 
 afterEach(() => {
   vi.clearAllMocks();
 });
 
 describe('findReportsDueForExecution', () => {
-  it('should query reports with next_run in lookahead window', async () => {
+  it('should retrieve reports due in lookahead window', async () => {
     const currentTime = new Date('2025-01-01T10:00:00Z');
     const lookaheadSeconds = 10;
     const mockReports = [
@@ -78,7 +75,7 @@ describe('findReportsDueForExecution', () => {
     expect(result).toEqual([]);
   });
 
-  it('should calculate correct lookahead time', async () => {
+  it('should calculate correct lookahead deadline', async () => {
     const currentTime = new Date('2025-01-01T10:00:00Z');
     const lookaheadSeconds = 10;
 
@@ -117,36 +114,15 @@ describe('findReportsDueForExecution', () => {
 });
 
 describe('updateReportNextRun', () => {
-  it('should update report with calculated next run', async () => {
+  it('should set next_run to null for invalid rrule', async () => {
     const reportId = 'report-1';
-    const frequency = 'FREQ=DAILY';
-    const baseTime = new Date('2025-01-01T10:00:00Z');
-    const nextRunDate = new Date('2025-01-02T10:00:00Z');
+    const frequency = 'INVALID_RRULE_FORMAT';
+    const baseTime = new Date('2025-01-31T10:00:00Z');
+    const nextRunTime = new Date('2025-02-28T10:00:00Z');
 
-    vi.mocked(calculateNextRun).mockReturnValue(nextRunDate);
     vi.mocked(Report.update).mockResolvedValue([1] as any);
 
-    await updateReportNextRun(reportId, frequency, baseTime);
-
-    expect(calculateNextRun).toHaveBeenCalledWith(frequency, baseTime);
-    expect(Report.update).toHaveBeenCalledWith(
-      { next_run: nextRunDate },
-      expect.objectContaining({
-        where: { id: reportId },
-        transaction: undefined,
-      })
-    );
-  });
-
-  it('should update report with null when next run is null', async () => {
-    const reportId = 'report-1';
-    const frequency = 'INVALID';
-    const baseTime = new Date('2025-01-01T10:00:00Z');
-
-    vi.mocked(calculateNextRun).mockReturnValue(null);
-    vi.mocked(Report.update).mockResolvedValue([1] as any);
-
-    await updateReportNextRun(reportId, frequency, baseTime);
+    await updateReportNextRun(reportId, frequency, baseTime, nextRunTime);
 
     expect(Report.update).toHaveBeenCalledWith(
       { next_run: null },
@@ -156,18 +132,22 @@ describe('updateReportNextRun', () => {
     );
   });
 
-  it('should pass transaction when provided', async () => {
+  it('should include transaction when provided', async () => {
     const reportId = 'report-1';
-    const frequency = 'FREQ=DAILY';
-    const baseTime = new Date('2025-01-01T10:00:00Z');
+    const frequency = 'DTSTART:20250131T100000Z\nRRULE:FREQ=MONTHLY';
+    const baseTime = new Date('2025-01-31T10:00:00Z');
+    const nextRunTime = new Date('2025-02-28T10:00:00Z');
     const mockTransaction = {} as any;
 
-    vi.mocked(calculateNextRun).mockReturnValue(
-      new Date('2025-01-02T10:00:00Z')
-    );
     vi.mocked(Report.update).mockResolvedValue([1] as any);
 
-    await updateReportNextRun(reportId, frequency, baseTime, mockTransaction);
+    await updateReportNextRun(
+      reportId,
+      frequency,
+      baseTime,
+      nextRunTime,
+      mockTransaction
+    );
 
     expect(Report.update).toHaveBeenCalledWith(
       expect.any(Object),
@@ -175,6 +155,28 @@ describe('updateReportNextRun', () => {
         transaction: mockTransaction,
       })
     );
+  });
+
+  it('should calculate next run in future when base date is in the past', async () => {
+    const reportId = 'report-1';
+    const frequency =
+      'DTSTART:20250131T100000Z\nRRULE:FREQ=MONTHLY;BYMONTHDAY=-1';
+    const pastCurrentDate = new Date('2022-01-31T10:00:00Z');
+    const pastNextRun = new Date('2022-02-28T10:00:00Z');
+
+    vi.mocked(Report.update).mockResolvedValue([1] as any);
+
+    await updateReportNextRun(
+      reportId,
+      frequency,
+      pastCurrentDate,
+      pastNextRun
+    );
+
+    const actualNextRun = vi.mocked(Report.update).mock.calls[0][0]
+      .next_run as Date;
+
+    expect(actualNextRun.toISOString()).toBe('2025-02-28T10:00:00.000Z');
   });
 });
 
@@ -188,12 +190,14 @@ describe('processReportInstanceGeneration', () => {
     vi.clearAllMocks();
   });
 
-  it('should complete full flow on success', async () => {
+  it('should complete full generation pipeline on success', async () => {
+    const currentTime = new Date('2025-01-31T10:00:00Z');
+    const nextRunTime = new Date('2025-02-28T10:00:00Z');
     const mockReport = {
       map_id: 'map-1',
       id: 'report-1',
-      frecuency: 'FREQ=DAILY',
-      next_run: new Date('2025-01-01T10:00:00Z'),
+      frecuency: 'DTSTART:20250131T100000Z\nRRULE:FREQ=MONTHLY',
+      next_run: nextRunTime,
     } as any;
 
     const mockMapData = { id: 'map-1' };
@@ -204,16 +208,15 @@ describe('processReportInstanceGeneration', () => {
     vi.mocked(generateReportFileService).mockResolvedValue(mockPdfBuffer);
     vi.mocked(createInstanceService).mockResolvedValue(mockInstance as any);
     vi.mocked(createDocumentService).mockResolvedValue({} as any);
-    vi.mocked(calculateNextRun).mockReturnValue(
-      new Date('2025-01-02T10:00:00Z')
-    );
 
-    await processReportInstanceGeneration(
+    const result = await processReportInstanceGeneration(
       mockReport,
       mockLogger,
-      new Date('2025-01-01T10:00:00Z')
+      currentTime,
+      nextRunTime
     );
 
+    expect(result).toBe(true);
     expect(getMapByIdService).toHaveBeenCalledWith('map-1');
     expect(generateReportFileService).toHaveBeenCalledWith(
       mockMapData,
@@ -222,28 +225,27 @@ describe('processReportInstanceGeneration', () => {
     );
     expect(createInstanceService).toHaveBeenCalled();
     expect(createDocumentService).toHaveBeenCalled();
-    expect(mockLogger.info).toHaveBeenCalled();
   });
 
-  it('should handle map fetch failure', async () => {
+  it('should log error when map fetch fails', async () => {
+    const currentTime = new Date('2025-01-31T10:00:00Z');
+    const nextRunTime = new Date('2025-02-28T10:00:00Z');
     const mockReport = {
       map_id: 'map-1',
       id: 'report-1',
-      frecuency: 'FREQ=DAILY',
-      next_run: new Date('2025-01-01T10:00:00Z'),
+      frecuency: 'DTSTART:20250131T100000Z\nRRULE:FREQ=MONTHLY',
+      next_run: nextRunTime,
     } as any;
 
     const mapError = new Error('Map not found');
     vi.mocked(getMapByIdService).mockRejectedValue(mapError);
-    vi.mocked(calculateNextRun).mockReturnValue(
-      new Date('2025-01-02T10:00:00Z')
-    );
     vi.mocked(Report.update).mockResolvedValue([1] as any);
 
     await processReportInstanceGeneration(
       mockReport,
       mockLogger,
-      new Date('2025-01-01T10:00:00Z')
+      currentTime,
+      nextRunTime
     );
 
     expect(mockLogger.error).toHaveBeenCalledWith(
@@ -252,24 +254,24 @@ describe('processReportInstanceGeneration', () => {
     expect(Report.update).toHaveBeenCalled();
   });
 
-  it('should handle null map data', async () => {
+  it('should handle null map data gracefully', async () => {
+    const currentTime = new Date('2025-01-31T10:00:00Z');
+    const nextRunTime = new Date('2025-02-28T10:00:00Z');
     const mockReport = {
       map_id: 'map-1',
       id: 'report-1',
-      frecuency: 'FREQ=DAILY',
-      next_run: new Date('2025-01-01T10:00:00Z'),
+      frecuency: 'DTSTART:20250131T100000Z\nRRULE:FREQ=MONTHLY',
+      next_run: nextRunTime,
     } as any;
 
     vi.mocked(getMapByIdService).mockResolvedValue(null);
-    vi.mocked(calculateNextRun).mockReturnValue(
-      new Date('2025-01-02T10:00:00Z')
-    );
     vi.mocked(Report.update).mockResolvedValue([1] as any);
 
     await processReportInstanceGeneration(
       mockReport,
       mockLogger,
-      new Date('2025-01-01T10:00:00Z')
+      currentTime,
+      nextRunTime
     );
 
     expect(mockLogger.error).toHaveBeenCalledWith(
@@ -278,12 +280,14 @@ describe('processReportInstanceGeneration', () => {
     expect(Report.update).toHaveBeenCalled();
   });
 
-  it('should handle PDF generation failure', async () => {
+  it('should handle PDF generation errors', async () => {
+    const currentTime = new Date('2025-01-31T10:00:00Z');
+    const nextRunTime = new Date('2025-02-28T10:00:00Z');
     const mockReport = {
       map_id: 'map-1',
       id: 'report-1',
-      frecuency: 'FREQ=DAILY',
-      next_run: new Date('2025-01-01T10:00:00Z'),
+      frecuency: 'DTSTART:20250131T100000Z\nRRULE:FREQ=MONTHLY',
+      next_run: nextRunTime,
     } as any;
 
     const mockMapData = { id: 'map-1' };
@@ -291,15 +295,13 @@ describe('processReportInstanceGeneration', () => {
 
     vi.mocked(getMapByIdService).mockResolvedValue(mockMapData as any);
     vi.mocked(generateReportFileService).mockRejectedValue(pdfError);
-    vi.mocked(calculateNextRun).mockReturnValue(
-      new Date('2025-01-02T10:00:00Z')
-    );
     vi.mocked(Report.update).mockResolvedValue([1] as any);
 
     await processReportInstanceGeneration(
       mockReport,
       mockLogger,
-      new Date('2025-01-01T10:00:00Z')
+      currentTime,
+      nextRunTime
     );
 
     expect(mockLogger.error).toHaveBeenCalledWith(
@@ -308,12 +310,14 @@ describe('processReportInstanceGeneration', () => {
     expect(Report.update).toHaveBeenCalled();
   });
 
-  it('should rollback transaction on instance creation failure', async () => {
+  it('should handle instance creation failure', async () => {
+    const currentTime = new Date('2025-01-31T10:00:00Z');
+    const nextRunTime = new Date('2025-02-28T10:00:00Z');
     const mockReport = {
       map_id: 'map-1',
       id: 'report-1',
-      frecuency: 'FREQ=DAILY',
-      next_run: new Date('2025-01-01T10:00:00Z'),
+      frecuency: 'DTSTART:20250131T100000Z\nRRULE:FREQ=MONTHLY',
+      next_run: nextRunTime,
     } as any;
 
     const mockMapData = { id: 'map-1' };
@@ -323,15 +327,13 @@ describe('processReportInstanceGeneration', () => {
     vi.mocked(getMapByIdService).mockResolvedValue(mockMapData as any);
     vi.mocked(generateReportFileService).mockResolvedValue(mockPdfBuffer);
     vi.mocked(createInstanceService).mockRejectedValue(instanceError);
-    vi.mocked(calculateNextRun).mockReturnValue(
-      new Date('2025-01-02T10:00:00Z')
-    );
     vi.mocked(Report.update).mockResolvedValue([1] as any);
 
     await processReportInstanceGeneration(
       mockReport,
       mockLogger,
-      new Date('2025-01-01T10:00:00Z')
+      currentTime,
+      nextRunTime
     );
 
     expect(mockLogger.error).toHaveBeenCalledWith(
@@ -347,57 +349,66 @@ describe('processScheduledReports', () => {
     error: vi.fn(),
   };
 
-  it('should process all reports due for execution', async () => {
+  it('should process all reports and return count', async () => {
     const mockReports = [
-      { id: 'report-1', map_id: 'map-1', frecuency: 'FREQ=DAILY' },
-      { id: 'report-2', map_id: 'map-2', frecuency: 'FREQ=WEEKLY' },
+      {
+        id: 'report-1',
+        map_id: 'map-1',
+        frecuency: 'DTSTART:20250131T100000Z\nRRULE:FREQ=MONTHLY',
+      },
+      {
+        id: 'report-2',
+        map_id: 'map-2',
+        frecuency: 'DTSTART:20250131T100000Z\nRRULE:FREQ=MONTHLY',
+      },
     ] as any;
 
     vi.mocked(Report.findAll).mockResolvedValue(mockReports);
     vi.mocked(getMapByIdService).mockResolvedValue(null);
-    vi.mocked(calculateNextRun).mockReturnValue(new Date());
     vi.mocked(Report.update).mockResolvedValue([1] as any);
 
     const currentTime = new Date('2025-01-01T10:00:00Z');
 
-    await processScheduledReports(mockLogger, currentTime);
+    const result = await processScheduledReports(mockLogger, currentTime);
 
     expect(Report.findAll).toHaveBeenCalled();
-    expect(mockLogger.info).toHaveBeenCalledWith(
-      expect.stringContaining('Found 2 reports')
-    );
+    expect(result.found).toBe(2);
   });
 
-  it('should handle processing errors gracefully', async () => {
+  it('should handle database errors gracefully', async () => {
     const error = new Error('Database error');
     vi.mocked(Report.findAll).mockRejectedValue(error);
 
     const currentTime = new Date('2025-01-01T10:00:00Z');
 
-    await processScheduledReports(mockLogger, currentTime);
+    const result = await processScheduledReports(mockLogger, currentTime);
 
     expect(mockLogger.error).toHaveBeenCalledWith(
-      expect.stringContaining('Failed to process scheduled reports')
+      expect.stringContaining('Failed to find reports due for execution')
     );
+    expect(result.found).toBe(0);
   });
 
-  it('should log number of reports found', async () => {
+  it('should return correct count of reports', async () => {
     const mockReports = Array.from({ length: 5 }, (_, i) => ({
       id: `report-${i}`,
     }));
 
     vi.mocked(Report.findAll).mockResolvedValue(mockReports as any);
+    vi.mocked(getMapByIdService).mockResolvedValue(null);
+    vi.mocked(Report.update).mockResolvedValue([1] as any);
 
-    await processScheduledReports(mockLogger, new Date('2025-01-01T10:00:00Z'));
-
-    expect(mockLogger.info).toHaveBeenCalledWith(
-      expect.stringContaining('Found 5 reports')
+    const result = await processScheduledReports(
+      mockLogger,
+      new Date('2025-01-01T10:00:00Z')
     );
+
+    expect(result.found).toBe(5);
   });
 });
 
 describe('getNextScheduledRun', () => {
-  it('should return next scheduled run date', async () => {
+  it('should return earliest next_run date', async () => {
     const nextRunDate = new Date('2025-01-02T10:00:00Z');
     const mockReport = {
       next_run: nextRunDate,
@@ -430,7 +441,7 @@ describe('getNextScheduledRun', () => {
     expect(result).toBeNull();
   });
 
-  it('should query earliest next_run in ascending order', async () => {
+  it('should query with correct order and limit', async () => {
     const mockReport = {
       next_run: new Date('2025-01-02T10:00:00Z'),
     };
@@ -463,76 +474,6 @@ describe('getNextScheduledRun', () => {
   });
 });
 
-describe('calculateNextExecutionInterval', () => {
-  it('should return max interval when no next run', () => {
-    const currentTime = new Date('2025-01-01T10:00:00Z');
-
-    const result = calculateNextExecutionInterval(null, currentTime, 5, 300);
-
-    expect(result).toBe(300);
-  });
-
-  it('should calculate interval correctly', () => {
-    const currentTime = new Date('2025-01-01T10:00:00Z');
-    const nextRun = new Date('2025-01-01T10:01:00Z');
-
-    const result = calculateNextExecutionInterval(nextRun, currentTime, 5, 300);
-
-    expect(result).toBe(55); // 60 - 5 buffer
-  });
-
-  it('should cap interval at max value', () => {
-    const currentTime = new Date('2025-01-01T10:00:00Z');
-    const nextRun = new Date('2025-01-01T10:10:00Z');
-
-    const result = calculateNextExecutionInterval(nextRun, currentTime, 5, 300);
-
-    expect(result).toBeLessThanOrEqual(300);
-  });
-
-  it('should return 1 second minimum when interval is zero or negative', () => {
-    const currentTime = new Date('2025-01-01T10:00:00Z');
-    const nextRun = new Date('2025-01-01T09:59:50Z');
-
-    const result = calculateNextExecutionInterval(nextRun, currentTime, 5, 300);
-
-    expect(result).toBe(1);
-  });
-
-  it('should apply buffer correctly', () => {
-    const currentTime = new Date('2025-01-01T10:00:00Z');
-    const nextRun = new Date('2025-01-01T10:01:00Z');
-    const buffer = 10;
-
-    const result = calculateNextExecutionInterval(
-      nextRun,
-      currentTime,
-      buffer,
-      300
-    );
-
-    expect(result).toBe(50); // 60 - 10 buffer
-  });
-
-  it('should handle large intervals', () => {
-    const currentTime = new Date('2025-01-01T10:00:00Z');
-    const nextRun = new Date('2025-02-01T10:00:00Z');
-
-    const result = calculateNextExecutionInterval(nextRun, currentTime, 5, 300);
-
-    expect(result).toBe(300); // Should cap at max
-  });
-
-  it('should handle fractional seconds correctly', () => {
-    const currentTime = new Date('2025-01-01T10:00:00.000Z');
-    const nextRun = new Date('2025-01-01T10:00:30.500Z');
-
-    const result = calculateNextExecutionInterval(nextRun, currentTime, 5, 300);
-
-    expect(result).toBeCloseTo(25.5, 1);
-  });
-});
-
 describe('executeScheduledInstanceGeneration', () => {
   const mockLogger: ILogger = {
     info: vi.fn(),
@@ -543,21 +484,7 @@ describe('executeScheduledInstanceGeneration', () => {
     vi.clearAllMocks();
   });
 
-  it('should return next interval on success', async () => {
-    const nextRunDate = new Date('2025-01-01T10:01:00Z');
-
-    vi.mocked(Report.findAll).mockResolvedValue([]);
-    vi.mocked(Report.findOne).mockResolvedValue({
-      next_run: nextRunDate,
-    } as any);
-
-    const result = await executeScheduledInstanceGeneration(mockLogger);
-
-    expect(result.nextIntervalSeconds).toBeGreaterThan(0);
-    expect(result.error).toBeNull();
-  });
-
-  it('should return max interval when no reports scheduled', async () => {
+  it('should return max interval when no reports due', async () => {
     vi.mocked(Report.findAll).mockResolvedValue([]);
     vi.mocked(Report.findOne).mockResolvedValue(null);
 
@@ -567,12 +494,12 @@ describe('executeScheduledInstanceGeneration', () => {
     expect(result.error).toBeNull();
   });
 
-  it('should process reports before calculating next run', async () => {
+  it('should process reports and calculate next run', async () => {
     const mockReports = [
       {
         id: 'report-1',
         map_id: 'map-1',
-        frecuency: 'FREQ=DAILY',
+        frecuency: 'DTSTART:20250131T100000Z\nRRULE:FREQ=MONTHLY',
         next_run: new Date(),
       },
     ] as any;
@@ -580,7 +507,6 @@ describe('executeScheduledInstanceGeneration', () => {
     vi.mocked(Report.findAll).mockResolvedValue(mockReports);
     vi.mocked(Report.findOne).mockResolvedValue(null);
     vi.mocked(getMapByIdService).mockResolvedValue(null);
-    vi.mocked(calculateNextRun).mockReturnValue(new Date());
     vi.mocked(Report.update).mockResolvedValue([1] as any);
 
     await executeScheduledInstanceGeneration(mockLogger);
@@ -588,46 +514,58 @@ describe('executeScheduledInstanceGeneration', () => {
     expect(Report.findAll).toHaveBeenCalled();
   });
 
-  it('should return error message on critical failure', async () => {
+  it('should return error when next run query fails', async () => {
     const error = new Error('Database connection failed');
-    vi.mocked(Report.findAll).mockResolvedValue([]);
+    const mockReports = [
+      {
+        id: 'report-1',
+        map_id: 'map-1',
+        frecuency: 'DTSTART:20250131T100000Z\nRRULE:FREQ=MONTHLY',
+        next_run: new Date(),
+      },
+    ] as any;
+
+    vi.mocked(Report.findAll).mockResolvedValue(mockReports);
     vi.mocked(Report.findOne).mockRejectedValue(error);
+    vi.mocked(getMapByIdService).mockResolvedValue(null);
+    vi.mocked(Report.update).mockResolvedValue([1] as any);
 
     const result = await executeScheduledInstanceGeneration(mockLogger);
 
     expect(result.error).toBe(error.message);
     expect(result.nextIntervalSeconds).toBe(MAX_TASK_INTERVAL_SECONDS);
     expect(mockLogger.error).toHaveBeenCalledWith(
-      expect.stringContaining('Critical error')
+      expect.stringContaining('Error in scheduled instance generation')
     );
   });
 
-  it('should log next execution time', async () => {
-    const nextRunDate = new Date('2025-01-01T10:01:00Z');
+  it('should log info after processing reports', async () => {
+    const mockReports = [
+      {
+        id: 'report-1',
+        map_id: 'map-1',
+        frecuency: 'DTSTART:20250131T100000Z\nRRULE:FREQ=MONTHLY',
+        next_run: new Date(),
+      },
+    ] as any;
 
-    vi.mocked(Report.findAll).mockResolvedValue([]);
-    vi.mocked(Report.findOne).mockResolvedValue({
-      next_run: nextRunDate,
-    } as any);
+    vi.mocked(Report.findAll).mockResolvedValue(mockReports);
+    vi.mocked(Report.findOne).mockResolvedValue(null);
+    vi.mocked(getMapByIdService).mockResolvedValue(null);
+    vi.mocked(Report.update).mockResolvedValue([1] as any);
 
     await executeScheduledInstanceGeneration(mockLogger);
 
-    expect(mockLogger.info).toHaveBeenCalledWith(
-      expect.stringContaining('Next scheduled instance generation')
-    );
+    expect(mockLogger.info).toHaveBeenCalled();
   });
 
-  it('should use fresh timestamps for accurate interval calculation', async () => {
-    const nextRunDate = new Date(Date.now() + 60000);
-
+  it('should return positive interval and null error', async () => {
     vi.mocked(Report.findAll).mockResolvedValue([]);
-    vi.mocked(Report.findOne).mockResolvedValue({
-      next_run: nextRunDate,
-    } as any);
+    vi.mocked(Report.findOne).mockResolvedValue(null);
 
     const result = await executeScheduledInstanceGeneration(mockLogger);
 
     expect(result.nextIntervalSeconds).toBeGreaterThan(0);
-    expect(result.nextIntervalSeconds).toBeLessThanOrEqual(300);
+    expect(result.error).toBeNull();
   });
 });

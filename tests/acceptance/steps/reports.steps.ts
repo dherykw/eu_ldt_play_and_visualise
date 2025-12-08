@@ -28,7 +28,8 @@ Then('a form to add a new report is displayed', async ({page, $tags}) => {
     }
 });
 
-When(/^I fill general report details:$/, async ({}, data: DataTable) => {
+When(/^I fill general report details:$/, async ({page}, data: DataTable) => {
+    await page.waitForLoadState('networkidle')
     await reportsPage.fillReportDetails(data.hashes()[0])
 });
 

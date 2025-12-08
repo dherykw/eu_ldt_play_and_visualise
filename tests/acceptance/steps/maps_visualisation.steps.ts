@@ -21,7 +21,7 @@ Before(async ({page}) => {
 
 Then('a form to add a new map visualisation is displayed', async ({page, $tags}) => {
     await mapsPage.mapVisualisationFormDisplayed()
-    await checkAxeIfTagged(page, { tags: $tags, waitForNetworkIdle: true });
+    await checkAxeIfTagged(page, {tags: $tags, waitForNetworkIdle: true});
 });
 
 When(/^I fill maps visualisation form with:$/, async ({}, visualisationTable: DataTable) => {
@@ -170,15 +170,16 @@ When(/^I clear municipality list$/, async ({page},) => {
     await page.getByRole('combobox', {name: 'Municipalities'}).click();
     await mapsPage.clearButton('Municipalities').click()
 });
-When(/^I click on map positon x:(\d+) y:(\d+)$/, async ({}, positionX:number, positionY:number) => {
+When(/^I click on map positon x:(\d+) y:(\d+)$/, async ({}, positionX: number, positionY: number) => {
     await mapsPage.waitForZoomToNotChange()
     await mapsPage.clickMapPosition(positionX, positionY)
 });
 
-Then('I should (not )see element details', async ({$step})=> {
+Then('I should (not )see element details', async ({$step}) => {
     await mapsPage.checkElementDetails(!$step.title.includes("not"))
 });
 
-Then('I wait for zoom to not change', async ()=> {
-    await mapsPage.waitForZoomToNotChange()
+Then(/^I wait for zoom to (start|not) change$/, async ({}, action: string) => {
+    if (action === 'start') await mapsPage.waitForZoomToStartChanging()
+    else await mapsPage.waitForZoomToNotChange()
 });

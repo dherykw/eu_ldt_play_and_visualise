@@ -5,7 +5,7 @@
 @TS12731 @TP12714 @mode:serial
 Feature: [P&V-MAP03] Add an additional data layer to a map (ID: 12731)
 
-  @TC12732 @tech
+  @TC12732 @tech @precondition
   Scenario: P&V-MAP03-FTC01 - The system successfully adds an additional layer
     Given I am logged in as technician
     And I navigate to "Maps"
@@ -17,6 +17,7 @@ Feature: [P&V-MAP03] Add an additional data layer to a map (ID: 12731)
     And I add layer in map with:
       | Name   | DataLayers | Type   | Color  | Opacity |
       | Pinkie | Pinkie     | Circle | ffc0cb | 100     |
+    And I wait for zoom to not change
     And I click "Save" button
     Then warning dialog "Save" appear
     When I click "Save" button
@@ -91,6 +92,8 @@ Feature: [P&V-MAP03] Add an additional data layer to a map (ID: 12731)
     And I navigate to "Maps"
     And I open more "LAY_01" in maps
     And I click "Edit" menu item
+    And I wait for zoom to start change
+    And I wait for zoom to not change
     And I open Layers information
     And I click more in layer with name "Pinkie"
     When I click "Delete" menu item
@@ -111,6 +114,8 @@ Feature: [P&V-MAP03] Add an additional data layer to a map (ID: 12731)
     And I fill maps visualisation form with:
       | Name         | Description | Scope Type | Map Style Information | Municipalities       |
       | MAP05-LAY_01 | test        | Private    | BaseLayer             | MUN_Populated_places |
+    And I wait for zoom to start change
+    And I wait for zoom to not change
     And I add layer in map with:
       | Name   | DataLayers | Type | Color  | Opacity |
       | Lakes  | Lakes      | Fill | ffc0cb | 100     |
@@ -134,6 +139,8 @@ Feature: [P&V-MAP03] Add an additional data layer to a map (ID: 12731)
     When I fill maps visualisation form with:
       | Name         | Description | Scope Type | Map Style Information | Municipalities       |
       | MAP06-LAY_01 | test        | Private    | BaseLayer             | MUN_Populated_places |
+    And I wait for zoom to start change
+    And I wait for zoom to not change
     And I add layer in map with:
       | Name   | DataLayers | Type   | Color  | Opacity |
       | Pinkie | Pinkie     | Circle | ffc0cb | 100     |
@@ -143,6 +150,8 @@ Feature: [P&V-MAP03] Add an additional data layer to a map (ID: 12731)
     Then "A new map has been added" message is displayed
     And I open more "MAP06-LAY_01" in maps
     And I click "Edit" menu item
+    And I wait for zoom to start change
+    And I wait for zoom to not change
     And I open Layers information
     And I click more in layer with name "Pinkie"
     And I click "Edit" menu item

@@ -13,7 +13,7 @@ Feature: [P&V-REP01] Create and configure a new report for a map
     When I click "New map" button
     And a form to add a new map visualisation is displayed
     When I fill maps visualisation form with:
-      | Name    | Description | Scope Type | Map Style Information |
+      | Name              | Description | Scope Type | Map Style Information |
       | Map_report_create | test        | Public     | BaseLayer             |
     And I add plots in map with:
       | DataLayers  | Plot         |
@@ -22,6 +22,7 @@ Feature: [P&V-REP01] Create and configure a new report for a map
     And I add layer in map with:
       | Name   | DataLayers | Type   | Color  | Opacity |
       | Pinkie | Pinkie     | Circle | ffc0cb | 100     |
+    And I wait for zoom to not change
     And plot icon is visible on map
     And I click "Save" button
     Then warning dialog "Save" appear

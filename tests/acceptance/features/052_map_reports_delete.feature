@@ -23,6 +23,7 @@ Feature: [P&V-REP03] Delete a report
       | Name   | DataLayers | Type   | Color  | Opacity |
       | Pinkie | Pinkie     | Circle | ffc0cb | 100     |
     And plot icon is visible on map
+    And I wait for zoom to not change
     And I click "Save" button
     Then warning dialog "Save" appear
     When I click "Save" button

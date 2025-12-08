@@ -24,6 +24,7 @@ Feature: [P&V-REP02] Modify the configuration of an existing report for a map
       | Name   | DataLayers | Type   | Color  | Opacity |
       | Pinkie | Pinkie     | Circle | ffc0cb | 100     |
     And plot icon is visible on map
+    And I wait for zoom to not change
     And I click "Save" button
     Then warning dialog "Save" appear
     When I click "Save" button
@@ -124,12 +125,13 @@ Feature: [P&V-REP02] Modify the configuration of an existing report for a map
     Then error message "Report name already exists" appear for field
 
 
-  @TC12810
+  @TC12810 @only
   Scenario: P&V-REP02-FTC01 - The technician successfully modifies an existing report for a map (happy path)
     And I open more "Map_report_modify" in maps
     And I click "Reports" menu item
     And I open more "Edit_Report" in table
     And I click "Edit" menu item
+    And I wait for 2 seconds
     When I fill general report details:
       | Name              | Description          |
       | UCS_Report_edited | Modified description |

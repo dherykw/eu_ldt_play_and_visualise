@@ -102,7 +102,7 @@ export class MapsPage extends CommonPage {
 
     async waitForZoomToStartChanging() {
         let zoomNotChanged = true
-        await expect(this.mapZoomValue.first()).toBeVisible({timeout: 10000});
+        await expect(this.mapZoomValue.first()).toBeVisible();
         const initialZoomValue = await this.mapZoomValue.first().textContent();
         let retry = 0;
         while (zoomNotChanged && retry < 10) {
@@ -415,7 +415,7 @@ export class MapsPage extends CommonPage {
     }
 
     async checkZoomValue(value: string) {
-        await expect(this.mapZoomValue).toContainText(value, {timeout: 10000});
+        await expect(this.mapZoomValue).toContainText(value);
     }
 
     async moveMap(direction: string) {

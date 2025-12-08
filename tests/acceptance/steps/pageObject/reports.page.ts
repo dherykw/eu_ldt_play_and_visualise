@@ -62,12 +62,4 @@ export class ReportsPage extends CommonPage {
 
 
     }
-
 }
-
-// await page.getByRole('button', { name: 'Choose date' }).click();
-// await page.getByRole('gridcell', { name: '2', exact: true }).click();
-// await page.getByRole('button', { name: 'Choose time' }).click();
-// await page.getByRole('option', { name: '9 hours', exact: true }).click();
-// await page.getByRole('option', { name: '10 minutes' }).click();
-// await page.getByRole('button', { name: 'OK' }).click();

@@ -125,7 +125,7 @@ Feature: [P&V-REP02] Modify the configuration of an existing report for a map
     Then error message "Report name already exists" appear for field
 
 
-  @TC12810 @only
+  @TC12810
   Scenario: P&V-REP02-FTC01 - The technician successfully modifies an existing report for a map (happy path)
     And I open more "Map_report_modify" in maps
     And I click "Reports" menu item

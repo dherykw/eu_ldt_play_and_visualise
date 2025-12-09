@@ -4786,7 +4786,7 @@ paths:
                 type: array
                 items:
                   type: string
-                description: Layer keys for the report
+                description: Layer configuration keys for the report
               plots:
                 type: array
                 items:
@@ -4795,6 +4795,10 @@ paths:
               frecuency:
                 type: string
                 description: iCalendar recurrence rule (RRULE format)
+              instances:
+                type: integer
+                description: Count of generated report instances
+                default: 0
         '400':
           description: Default Response
           schema:
@@ -4868,21 +4872,20 @@ paths:
                 items:
                   type: string
                   description: Layer configuration key
-                description: Array of layer keys for the report
+                description: Array of layer configuration keys for the report
               plots:
                 type: array
                 items:
                   type: string
-                  format: uuid
                   description: Plot ID
                 description: Array of plot IDs for the report
               frecuency:
                 type: string
                 description: >-
                   iCalendar recurrence rule (RRULE format). Examples:
-                  "DTSTART=20251106
+                  "DTSTART:20251106T090000Z
 
-                  RRULE:FREQ=WEEKLY" or "DTSTART=20251106T090000
+                  RRULE:FREQ=WEEKLY;BYDAY=MO" or "DTSTART:20251106T090000Z
 
                   RRULE:FREQ=DAILY;COUNT=10"
                 minLength: 1
@@ -4930,7 +4933,7 @@ paths:
                 type: array
                 items:
                   type: string
-                description: Layer keys for the report
+                description: Layer configuration keys for the report
               plots:
                 type: array
                 items:
@@ -4939,6 +4942,10 @@ paths:
               frecuency:
                 type: string
                 description: iCalendar recurrence rule (RRULE format)
+              instances:
+                type: integer
+                description: Count of generated report instances
+                default: 0
         '400':
           description: Default Response
           schema:
@@ -5102,7 +5109,7 @@ paths:
                   type: array
                   items:
                     type: string
-                  description: Layer keys for the report
+                  description: Layer configuration keys for the report
                 plots:
                   type: array
                   items:
@@ -5111,6 +5118,10 @@ paths:
                 frecuency:
                   type: string
                   description: iCalendar recurrence rule (RRULE format)
+                instances:
+                  type: integer
+                  description: Count of generated report instances
+                  default: 0
             description: Returns array with report if found, empty array if not found
         '400':
           description: Default Response
@@ -5179,7 +5190,7 @@ paths:
                   type: array
                   items:
                     type: string
-                  description: Layer keys for the report
+                  description: Layer configuration keys for the report
                 plots:
                   type: array
                   items:
@@ -5188,6 +5199,10 @@ paths:
                 frecuency:
                   type: string
                   description: iCalendar recurrence rule (RRULE format)
+                instances:
+                  type: integer
+                  description: Count of generated report instances
+                  default: 0
         '400':
           description: Default Response
           schema:
@@ -5257,7 +5272,7 @@ paths:
                   type: array
                   items:
                     type: string
-                  description: Layer keys for the report
+                  description: Layer configuration keys for the report
                 plots:
                   type: array
                   items:
@@ -5266,6 +5281,10 @@ paths:
                 frecuency:
                   type: string
                   description: iCalendar recurrence rule (RRULE format)
+                instances:
+                  type: integer
+                  description: Count of generated report instances
+                  default: 0
         '400':
           description: Default Response
           schema:
@@ -5339,21 +5358,20 @@ paths:
                 items:
                   type: string
                   description: Layer configuration key
-                description: Array of layer keys for the report
+                description: Array of layer configuration keys for the report
               plots:
                 type: array
                 items:
                   type: string
-                  format: uuid
                   description: Plot ID
                 description: Array of plot IDs for the report
               frecuency:
                 type: string
                 description: >-
                   iCalendar recurrence rule (RRULE format). Examples:
-                  "DTSTART=20251106
+                  "DTSTART:20251106T090000Z
 
-                  RRULE:FREQ=WEEKLY" or "DTSTART=20251106T090000
+                  RRULE:FREQ=WEEKLY;BYDAY=MO" or "DTSTART:20251106T090000Z
 
                   RRULE:FREQ=DAILY;COUNT=10"
                 minLength: 1
@@ -5395,7 +5413,7 @@ paths:
                 type: array
                 items:
                   type: string
-                description: Layer keys for the report
+                description: Layer configuration keys for the report
               plots:
                 type: array
                 items:
@@ -5404,6 +5422,10 @@ paths:
               frecuency:
                 type: string
                 description: iCalendar recurrence rule (RRULE format)
+              instances:
+                type: integer
+                description: Count of generated report instances
+                default: 0
         '400':
           description: Default Response
           schema:

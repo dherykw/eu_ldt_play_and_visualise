@@ -5,8 +5,8 @@
  *   Diego Urseira
  *   Fernando Navarro Páez
  *   Luis Aviles
+ *   Pablo Bruixola
  */
-/* eslint-disable function-paren-newline */
 import { Box } from '@mui/material';
 import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { SubmitHandler, useFieldArray, useForm, useWatch } from 'react-hook-form';
@@ -30,6 +30,7 @@ import { APP_ROUTES } from '../../../config/routes.const';
 import { ApiServiceContext } from '../../../context/ApiServiceContext';
 import { useReadOnly } from '../../../context/ReadOnlyContext';
 import { useValidateUnique } from '../../../hooks/useValidateUnique';
+import { createUniqueNameValidator } from '../../../components/Forms/validations/useUniqueNameValidator';
 import {
   LayerFormData,
   MapLayer,
@@ -195,14 +196,11 @@ function MapsForm({
     keyName: 'rhfId',
   });
 
-  const validateName = async (value: string): Promise<boolean | string> => {
-    try {
-      const isUnique = await validator(value);
-      return isUnique || t(`${TRANSLATION_PREFIX}.errors.nameExists`);
-    } catch {
-      return t('common.apiError');
-    }
-  };
+  const validateName = createUniqueNameValidator(
+    validator,
+    t(`${TRANSLATION_PREFIX}.errors.nameExists`),
+    t('common.apiError'),
+  );
 
   const toggleSection = (section: string) => {
     setExpandedSections((prev) => ({
@@ -410,13 +408,11 @@ function MapsForm({
       control={plotControl}
       onSubmit={handlePlotSubmit(async (plotData) => {
         let selectedPlot: PlotsModel | null = null;
-
         try {
           selectedPlot = await apiService.request(
             `dataLayers/${plotData.dataLayerId}/plots/${plotData.plotId}`,
             'GET',
           );
-
           await handleActualPlotSubmit(plotData, {
             getValues,
             setValue,
@@ -569,7 +565,16 @@ function MapsForm({
     />
   );
 
-  const handleSetMapMode = useCallback((mode: string) => setCurrentMapMode(mode), []);
+  const handleSetMapMode = useCallback(
+    (mode: string) => {
+      if (mode === MAP_MODES.REPORT && initialData?.id) {
+        navigate(APP_ROUTES.REPORTS.replace(':mapId', initialData.id));
+      } else {
+        setCurrentMapMode(mode);
+      }
+    },
+    [navigate, initialData?.id],
+  );
 
   const [trackingState, setTrackingState] = useState<MapTrackingState>({
     isTracking: false,
@@ -595,6 +600,7 @@ function MapsForm({
       hasLayers={layerFields.length > 0}
       handleValidateFields={handleValidateBeforeSave}
       enable3D={is3DEnabled}
+      mapId={initialData?.id}
       onTrackingChange={setTrackingState}
       onSummaryClick={handleOpenSummaryDialog}
     />

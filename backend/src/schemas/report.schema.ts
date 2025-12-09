@@ -36,7 +36,7 @@ export const reportItemSchema = {
     layers: {
       type: 'array',
       items: { type: 'string' },
-      description: 'Layer keys for the report',
+      description: 'Layer configuration keys for the report',
     },
     plots: {
       type: 'array',
@@ -46,6 +46,16 @@ export const reportItemSchema = {
     frecuency: {
       type: 'string',
       description: 'iCalendar recurrence rule (RRULE format)',
+    },
+    instances: {
+      type: 'integer',
+      description: 'Count of generated report instances',
+      default: 0,
+    },
+    next_run: {
+      type: ['string', 'null'],
+      format: 'date-time',
+      description: 'Next scheduled run date/time in UTC',
     },
   },
 };
@@ -71,13 +81,12 @@ export const reportBodySchema = {
         type: 'string',
         description: 'Layer configuration key',
       },
-      description: 'Array of layer keys for the report',
+      description: 'Array of layer configuration keys for the report',
     },
     plots: {
       type: 'array',
       items: {
         type: 'string',
-        format: 'uuid',
         description: 'Plot ID',
       },
       description: 'Array of plot IDs for the report',
@@ -85,7 +94,7 @@ export const reportBodySchema = {
     frecuency: {
       type: 'string',
       description:
-        'iCalendar recurrence rule (RRULE format). Examples: "DTSTART=20251106\nRRULE:FREQ=WEEKLY" or "DTSTART=20251106T090000\nRRULE:FREQ=DAILY;COUNT=10"',
+        'iCalendar recurrence rule (RRULE format). Examples: "DTSTART:20251106T090000Z\nRRULE:FREQ=WEEKLY;BYDAY=MO" or "DTSTART:20251106T090000Z\nRRULE:FREQ=DAILY;COUNT=10"',
       minLength: 1,
     },
   },

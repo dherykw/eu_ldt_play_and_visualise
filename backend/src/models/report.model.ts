@@ -13,7 +13,7 @@ import { MapScope } from '../types/map.types.js';
 
 const { DataTypes } = SequelizePkg;
 
-interface ReportAttributes {
+export interface ReportAttributes {
   id: string;
   name: string;
   description: string;
@@ -23,11 +23,12 @@ interface ReportAttributes {
   layers: string[];
   plots: string[];
   frecuency: string;
+  next_run: Date | null;
   createdAt?: Date;
   updatedAt?: Date;
 }
 
-interface ReportCreationAttributes
+export interface ReportCreationAttributes
   extends Optional<
     ReportAttributes,
     'id' | 'layers' | 'plots' | 'createdAt' | 'updatedAt'
@@ -78,6 +79,10 @@ export class Report extends BaseModel<
         frecuency: {
           type: DataTypes.STRING,
           allowNull: false,
+        },
+        next_run: {
+          type: DataTypes.DATE,
+          allowNull: true,
         },
         createdAt: {
           type: DataTypes.DATE,

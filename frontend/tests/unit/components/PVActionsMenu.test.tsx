@@ -150,7 +150,7 @@ describe('createDefaultPVActions', () => {
     expect(mockTFn).toHaveBeenCalledTimes(1);
   });
 
-  it('should return both edit and remove actions when both callbacks are provided', () => {
+  it('should return edit and remove actions in correct order when all callbacks are provided', () => {
     const actions = createDefaultPVActions(mockT, mockOnEdit, mockOnRemove);
 
     expect(actions).toHaveLength(2);

@@ -5,8 +5,9 @@
  *   Diego Urseira
  *   Luis Aviles
  *   Fernando Navarro Páez
+ *   Pablo Bruixola
  */
-import AssessmentOutlinedIcon from '@mui/icons-material/AssessmentOutlined';
+import AssignmentOutlinedIcon from '@mui/icons-material/AssignmentOutlined';
 import CompareIcon from '@mui/icons-material/Compare';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import InfoOutlineIcon from '@mui/icons-material/InfoOutline';
@@ -24,7 +25,6 @@ import {
 } from '@mui/material';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-
 import { MAP_MODES } from '../../config/config.const';
 import PVButton from '../PVButton/PVButton';
 import { MapTrackingState } from './maps.interfaces';
@@ -35,6 +35,7 @@ interface MapButtonsProps {
   readonly currentMapMode: string;
   readonly hasLayers: boolean;
   readonly enable3D: boolean;
+  readonly mapId?: string;
   readonly onTrackingChange: (state: MapTrackingState) => void;
   readonly onSummaryClick?: () => void;
 }
@@ -54,6 +55,7 @@ function RenderButtonsOrMenu(props: {
   readonly enabledModes: Set<string>;
   readonly hasLayers: boolean;
   readonly enable3D: boolean;
+  readonly mapId?: string;
   readonly t: (k: string) => string;
   readonly TRANSLATION_PREFIX: string;
   readonly handleSetMapMode: (mode: string) => void;
@@ -68,6 +70,7 @@ function RenderButtonsOrMenu(props: {
     enabledModes,
     hasLayers,
     enable3D,
+    mapId,
     t,
     TRANSLATION_PREFIX,
     handleSetMapMode,
@@ -91,7 +94,7 @@ function RenderButtonsOrMenu(props: {
   const handleClose = () => setAnchorEl(null);
 
   const handleSelect = (mode: string) => {
-    handleModeChange(mode);
+    handleSetMapMode(mode);
     setAnchorEl(null);
   };
 
@@ -100,9 +103,15 @@ function RenderButtonsOrMenu(props: {
     const compareDisabled = button.mode === MAP_MODES.COMPARE && !hasLayers;
     const summaryDisabled = button.mode === MAP_MODES.SUMMARY && (!hasLayers || !onSummaryClick);
     const threeDDisabled = button.mode === MAP_MODES.THREE_D_VIEW && !enable3D;
+    const reportDisabled = button.mode === MAP_MODES.REPORT && !mapId;
     const modeDisabled = !enabledModes.has(button.mode);
     const isDisabled =
-      isCurrent || modeDisabled || compareDisabled || summaryDisabled || threeDDisabled;
+      isCurrent ||
+      modeDisabled ||
+      compareDisabled ||
+      threeDDisabled ||
+      reportDisabled ||
+      summaryDisabled;
 
     return { isCurrent, isDisabled };
   };
@@ -215,6 +224,7 @@ export default function MapButtons({
   currentMapMode,
   hasLayers,
   enable3D,
+  mapId,
   onTrackingChange,
   onSummaryClick,
 }: MapButtonsProps) {
@@ -232,11 +242,12 @@ export default function MapButtons({
     MAP_MODES.TWO_D_VIEW,
     MAP_MODES.COMPARE,
     MAP_MODES.THREE_D_VIEW,
+    ...(mapId ? [MAP_MODES.REPORT] : []),
     MAP_MODES.SUMMARY,
   ]);
 
   const mainButtonsConfig: Config[] = [
-    { mode: MAP_MODES.REPORT, icon: AssessmentOutlinedIcon, key: 'report' },
+    { mode: MAP_MODES.REPORT, icon: AssignmentOutlinedIcon, key: 'report' },
     { mode: MAP_MODES.SUMMARY, icon: InfoOutlineIcon, key: 'summary' },
     { mode: MAP_MODES.COMPARE, icon: CompareIcon, key: 'compare' },
   ];
@@ -267,6 +278,7 @@ export default function MapButtons({
         enabledModes={enabledModes}
         hasLayers={hasLayers}
         enable3D={enable3D}
+        mapId={mapId}
         t={t}
         TRANSLATION_PREFIX={TRANSLATION_PREFIX}
         handleSetMapMode={handleSetMapMode}
@@ -288,6 +300,7 @@ export default function MapButtons({
         enabledModes={enabledModes}
         hasLayers={hasLayers}
         enable3D={enable3D}
+        mapId={mapId}
         t={t}
         TRANSLATION_PREFIX={TRANSLATION_PREFIX}
         handleSetMapMode={handleSetMapMode}

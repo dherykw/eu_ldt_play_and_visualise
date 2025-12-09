@@ -5,7 +5,9 @@
  *   Luis Aviles
  *   Fernando Navarro Páez
  *   Diego Urseira
+ *   Pablo Bruixola
  */
+import AssignmentOutlinedIcon from '@mui/icons-material/AssignmentOutlined';
 import {
   Box,
   Card,
@@ -20,7 +22,10 @@ import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ListActions } from '../../crud/CrudView';
 import PVButton from '../PVButton/PVButton';
-import PVActionsMenu, { createDefaultPVActions } from '../PVDataGrid/PVActionsMenu';
+import PVActionsMenu, {
+  createDefaultPVActions,
+  PVActionsMenuItem,
+} from '../PVDataGrid/PVActionsMenu';
 
 interface ListCardItem {
   id: string | number;
@@ -45,7 +50,19 @@ export default function ListCard<TModel extends ListCardItem>({
   const actions = useMemo(() => {
     const editAction = () => newActions?.onEdit?.(card);
     const removeAction = () => newActions?.onRemove?.(card);
-    return createDefaultPVActions(t, editAction, removeAction);
+    const defaultActions = createDefaultPVActions(t, editAction, removeAction);
+
+    const customActions: PVActionsMenuItem<TModel>[] = [];
+
+    if (newActions?.onReports) {
+      customActions.push({
+        label: t('common.reports', 'Reports'),
+        icon: AssignmentOutlinedIcon,
+        onClick: (record) => newActions.onReports?.(record),
+      });
+    }
+
+    return [...defaultActions, ...customActions];
   }, [t, newActions, card]);
 
   return (

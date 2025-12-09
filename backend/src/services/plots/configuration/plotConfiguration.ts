@@ -3,6 +3,7 @@
  * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
  * Authors:
  *   Luis Aviles
+ *   Fernando Navarro Páez
  */
 import { ChartConfiguration, ChartType } from 'chart.js';
 import { PlotBody as Plot } from '../../../types/plots.type.js';
@@ -40,7 +41,7 @@ function selectGenerator(plotType: Plot['plotType']) {
   return generator;
 }
 
-function buildTitleConfig(title: string) {
+function buildTitleConfig(title: string, type: ChartType) {
   return {
     display: true,
     text: title,
@@ -52,18 +53,23 @@ function buildTitleConfig(title: string) {
       top: 10,
       bottom: 10,
     },
+    align: type === 'pie' ? ('start' as const) : ('center' as const),
   };
 }
 
-function buildLegendConfig(type: ChartType) {
+function buildLegendConfig(type: ChartType, datasetsCount: number) {
+  const isMultiSeriesChart =
+    (type === 'bar' || type === 'line') && datasetsCount >= 2;
+  const shouldShowLegend = type === 'pie' || isMultiSeriesChart;
   const position: 'right' | 'top' = type === 'pie' ? 'right' : 'top';
+
   return {
-    display: true,
+    display: shouldShowLegend,
     position,
   };
 }
 
-function buildTooltipConfig(type: ChartType) {
+export function buildTooltipConfig(type: ChartType) {
   if (type === 'pie') {
     return {
       enabled: true,
@@ -88,7 +94,7 @@ function buildTooltipConfig(type: ChartType) {
   };
 }
 
-function buildScalesConfig(
+export function buildScalesConfig(
   type: ChartType,
   xAxisTitle?: string,
   yAxisTitle?: string
@@ -140,7 +146,6 @@ function buildScalesConfig(
   };
 }
 
-// final configuration of Chart.js
 function assembleChartConfiguration(
   result: ChartGeneratorResult
 ): ChartConfiguration {
@@ -159,8 +164,8 @@ function assembleChartConfiguration(
       animation: false,
       maintainAspectRatio: true,
       plugins: {
-        title: buildTitleConfig(title),
-        legend: buildLegendConfig(type),
+        title: buildTitleConfig(title, type),
+        legend: buildLegendConfig(type, datasets.length),
         tooltip: buildTooltipConfig(type),
       },
       scales: buildScalesConfig(type, xAxisTitle, yAxisTitle),

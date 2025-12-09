@@ -5630,6 +5630,43 @@ paths:
                 type: string
               details:
                 type: string
+  /api/instances/{instanceId}/file:
+    get:
+      summary: Get instance file for download
+      description: Downloads the document content associated with an instance
+      tags:
+        - Instances
+      parameters:
+        - type: string
+          format: uuid
+          required: true
+          in: path
+          name: instanceId
+      responses:
+        '200':
+          description: File content
+          schema:
+            description: File content
+            type: string
+            format: binary
+        '404':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+        '500':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
   /api/notifications/{DATALAYER_ID}/{API_KEY}:
     post:
       summary: Create a new notification

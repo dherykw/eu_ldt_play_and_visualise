@@ -98,7 +98,8 @@ export async function createInstanceWithDocumentService(
 }
 
 export async function getInstanceByIdService(
-  id: string
+  id: string,
+  userId: string
 ): Promise<ReportInstance | null> {
   const instance = await Instance.findByPk(id, {
     include: [
@@ -113,7 +114,21 @@ export async function getInstanceByIdService(
     ],
   });
 
-  return instance ? toReportInstance(instance) : null;
+  if (!instance) {
+    return null;
+  }
+
+  const reportInstance = toReportInstance(instance);
+
+  if (reportInstance.report?.scope === MapScope.PRIVATE) {
+    if (reportInstance.report.owner_id !== userId) {
+      const error = new Error('Access denied to this instance');
+      (error as any).statusCode = 403;
+      throw error;
+    }
+  }
+
+  return reportInstance;
 }
 
 export async function listInstancesService(

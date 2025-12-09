@@ -5,10 +5,16 @@
  *   Fernando Navarro Páez
  */
 import { FastifyInstance } from 'fastify';
-import { listInstanceSchema } from '@schemas/instance.schema.js';
+import {
+  listInstanceSchema,
+  getInstanceFileSchema,
+} from '@schemas/instance.schema.js';
 import { FilterRoute } from '../types/filter.type.js';
 import { Roles } from '../types/roles.enum.js';
-import { listInstances } from '@controllers/instance.controller.js';
+import {
+  listInstances,
+  getInstanceFile,
+} from '@controllers/instance.controller.js';
 
 export async function instanceRoutes(server: FastifyInstance) {
   server.get<FilterRoute>(
@@ -18,5 +24,14 @@ export async function instanceRoutes(server: FastifyInstance) {
       schema: listInstanceSchema,
     },
     listInstances
+  );
+
+  server.get<{ Params: { instanceId: string } }>(
+    '/instances/:instanceId/file',
+    {
+      preHandler: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
+      schema: getInstanceFileSchema,
+    },
+    getInstanceFile
   );
 }

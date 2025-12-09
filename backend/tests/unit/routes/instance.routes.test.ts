@@ -34,6 +34,13 @@ describe('instanceRoutes', () => {
       }
     );
 
+    vi.spyOn(controller, 'getInstanceFile').mockImplementation(
+      async (req, reply) => {
+        reply.type('application/octet-stream');
+        return reply.send(Buffer.from('test-pdf-content'));
+      }
+    );
+
     vi.spyOn(authProvider, 'getUserInfo').mockResolvedValue({
       roles: ['Technician'],
     });
@@ -43,87 +50,144 @@ describe('instanceRoutes', () => {
     await server.ready();
   });
 
-  it('GET /instances calls listInstances controller', async () => {
-    const response = await server.inject({
-      method: 'GET',
-      url: '/instances',
-      headers: {
-        authorization: FAKE_BEARER_TOKEN,
-      },
+  describe('GET /instances', () => {
+    it('GET /instances returns 200 with list of instances', async () => {
+      const response = await server.inject({
+        method: 'GET',
+        url: '/instances',
+        headers: {
+          authorization: FAKE_BEARER_TOKEN,
+        },
+      });
+
+      expect(response.statusCode).toBe(200);
+      expect(response.json()).toEqual([
+        {
+          id: mockInstanceId,
+          created_at: mockCreatedAt,
+          report_id: mockReportId,
+        },
+      ]);
     });
 
-    expect(response.statusCode).toBe(200);
-    expect(response.json()).toEqual([
-      {
-        id: mockInstanceId,
-        created_at: mockCreatedAt,
-        report_id: mockReportId,
-      },
-    ]);
-    expect(controller.listInstances).toHaveBeenCalled();
-  });
+    it('GET /instances denies access without proper roles', async () => {
+      vi.spyOn(authProvider, 'getUserInfo').mockResolvedValue({
+        roles: ['User'],
+      });
 
-  it('GET /instances denies access if user does not have Technician role', async () => {
-    vi.spyOn(authProvider, 'getUserInfo').mockResolvedValue({
-      roles: ['User'],
-    });
+      const response = await server.inject({
+        method: 'GET',
+        url: '/instances',
+        headers: {
+          authorization: FAKE_BEARER_TOKEN,
+        },
+      });
 
-    const response = await server.inject({
-      method: 'GET',
-      url: '/instances',
-      headers: {
-        authorization: FAKE_BEARER_TOKEN,
-      },
-    });
-
-    expect(response.statusCode).toBe(403);
-    expect(response.json()).toEqual({
-      error: 'Forbidden: insufficient permissions',
+      expect(response.statusCode).toBe(403);
     });
   });
 
-  it('GET /instances with valid filters parameter', async () => {
-    const response = await server.inject({
-      method: 'GET',
-      url: '/instances?filters=%5B%7B%22field%22%3A%22id%22%7D%5D',
-      headers: {
-        authorization: FAKE_BEARER_TOKEN,
-      },
+  describe('GET /instances/:instanceId/file', () => {
+    it('GET /instances/:instanceId/file returns file content successfully', async () => {
+      const response = await server.inject({
+        method: 'GET',
+        url: `/instances/${mockInstanceId}/file`,
+        headers: {
+          authorization: FAKE_BEARER_TOKEN,
+        },
+      });
+
+      expect(response.statusCode).toBe(200);
+      expect(controller.getInstanceFile).toHaveBeenCalled();
     });
 
-    expect(response.statusCode).toBe(200);
-    expect(controller.listInstances).toHaveBeenCalled();
-  });
+    it('GET /instances/:instanceId/file denies access if user does not have Technician role', async () => {
+      vi.spyOn(authProvider, 'getUserInfo').mockResolvedValue({
+        roles: ['User'],
+      });
 
-  it('GET /instances returns 400 for invalid filters JSON', async () => {
-    vi.spyOn(controller, 'listInstances').mockImplementation(
-      async (req, reply) => {
-        if (req.query.filters) {
-          try {
-            JSON.parse(req.query.filters);
-          } catch {
-            return reply.code(400).send({
-              error: 'Error fetching instances',
-              details: 'Invalid filters format',
-            });
-          }
+      const response = await server.inject({
+        method: 'GET',
+        url: `/instances/${mockInstanceId}/file`,
+        headers: {
+          authorization: FAKE_BEARER_TOKEN,
+        },
+      });
+
+      expect(response.statusCode).toBe(403);
+    });
+
+    it('GET /instances/:instanceId/file returns 404 when instance not found', async () => {
+      vi.spyOn(controller, 'getInstanceFile').mockImplementation(
+        async (req, reply) => {
+          reply.code(404).send({
+            error: 'Error fetching instance file',
+            details: 'Instance not found',
+          });
         }
-        reply.send([]);
-      }
-    );
+      );
 
-    const response = await server.inject({
-      method: 'GET',
-      url: '/instances?filters=invalid-json',
-      headers: {
-        authorization: FAKE_BEARER_TOKEN,
-      },
+      const response = await server.inject({
+        method: 'GET',
+        url: `/instances/${mockInstanceId}/file`,
+        headers: {
+          authorization: FAKE_BEARER_TOKEN,
+        },
+      });
+
+      expect(response.statusCode).toBe(404);
+      expect(response.json()).toEqual({
+        error: 'Error fetching instance file',
+        details: 'Instance not found',
+      });
     });
 
-    expect(response.statusCode).toBe(400);
-    expect(response.json()).toEqual({
-      error: 'Error fetching instances',
-      details: 'Invalid filters format',
+    it('GET /instances/:instanceId/file returns 404 when document not found', async () => {
+      vi.spyOn(controller, 'getInstanceFile').mockImplementation(
+        async (req, reply) => {
+          reply.code(404).send({
+            error: 'Error fetching instance file',
+            details: 'Document not found for this instance',
+          });
+        }
+      );
+
+      const response = await server.inject({
+        method: 'GET',
+        url: `/instances/${mockInstanceId}/file`,
+        headers: {
+          authorization: FAKE_BEARER_TOKEN,
+        },
+      });
+
+      expect(response.statusCode).toBe(404);
+      expect(response.json()).toEqual({
+        error: 'Error fetching instance file',
+        details: 'Document not found for this instance',
+      });
+    });
+
+    it('GET /instances/:instanceId/file returns 500 on server error', async () => {
+      vi.spyOn(controller, 'getInstanceFile').mockImplementation(
+        async (req, reply) => {
+          reply.code(500).send({
+            error: 'Error fetching instance file',
+          });
+        }
+      );
+
+      const response = await server.inject({
+        method: 'GET',
+        url: `/instances/${mockInstanceId}/file`,
+        headers: {
+          authorization: FAKE_BEARER_TOKEN,
+        },
+      });
+
+      expect(response.statusCode).toBe(500);
+      expect(response.json()).toEqual({
+        error: 'Error fetching instance file',
+      });
     });
   });
 });

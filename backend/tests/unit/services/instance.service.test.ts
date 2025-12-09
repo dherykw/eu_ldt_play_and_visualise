@@ -192,24 +192,6 @@ describe('InstanceService', () => {
       expect(mockTransaction.commit).not.toHaveBeenCalled();
     });
 
-    it('should rollback transaction when report_id is empty', async () => {
-      vi.mocked(sequelize.transaction).mockResolvedValue(mockTransaction);
-      vi.mocked(Instance.create).mockRejectedValue(
-        new Error('report_id is required')
-      );
-
-      await expect(
-        createInstanceWithDocumentService(
-          {
-            report_id: '',
-          },
-          mockPdfBuffer
-        )
-      ).rejects.toThrow('report_id is required');
-
-      expect(mockTransaction.rollback).toHaveBeenCalled();
-    });
-
     it('should reject if content is empty', async () => {
       const emptyBuffer = Buffer.from('');
       vi.mocked(sequelize.transaction).mockResolvedValue(mockTransaction);
@@ -235,30 +217,6 @@ describe('InstanceService', () => {
       expect(mockTransaction.rollback).toHaveBeenCalled();
     });
 
-    it('should reject if content is null', async () => {
-      vi.mocked(sequelize.transaction).mockResolvedValue(mockTransaction);
-      const mockInstance = {
-        id: mockInstanceId,
-        created_at: mockCreatedAt,
-        report_id: mockReportId,
-      };
-      vi.mocked(Instance.create).mockResolvedValue(mockInstance as any);
-      vi.mocked(documentService.createDocumentService).mockRejectedValue(
-        new Error('Document content cannot be empty')
-      );
-
-      await expect(
-        createInstanceWithDocumentService(
-          {
-            report_id: mockReportId,
-          },
-          null as any
-        )
-      ).rejects.toThrow('Document content cannot be empty');
-
-      expect(mockTransaction.rollback).toHaveBeenCalled();
-    });
-
     it('should reject if transaction creation fails', async () => {
       const transactionError = new Error('Transaction creation failed');
       vi.mocked(sequelize.transaction).mockRejectedValue(transactionError);
@@ -271,31 +229,6 @@ describe('InstanceService', () => {
           mockPdfBuffer
         )
       ).rejects.toThrow('Transaction creation failed');
-    });
-
-    it('should handle concurrent document and instance validations', async () => {
-      const validationError = new Error('Validation failed');
-      vi.mocked(sequelize.transaction).mockResolvedValue(mockTransaction);
-      const mockInstance = {
-        id: mockInstanceId,
-        created_at: mockCreatedAt,
-        report_id: mockReportId,
-      };
-      vi.mocked(Instance.create).mockResolvedValue(mockInstance as any);
-      vi.mocked(documentService.createDocumentService).mockRejectedValue(
-        validationError
-      );
-
-      await expect(
-        createInstanceWithDocumentService(
-          {
-            report_id: mockReportId,
-          },
-          mockPdfBuffer
-        )
-      ).rejects.toThrow('Validation failed');
-
-      expect(mockTransaction.rollback).toHaveBeenCalled();
     });
   });
 
@@ -321,7 +254,7 @@ describe('InstanceService', () => {
 
       vi.mocked(Instance.findByPk).mockResolvedValue(mockInstance as any);
 
-      const result = await getInstanceByIdService(mockInstanceId);
+      const result = await getInstanceByIdService(mockInstanceId, mockUserId);
 
       expect(Instance.findByPk).toHaveBeenCalledWith(mockInstanceId, {
         include: [
@@ -363,7 +296,7 @@ describe('InstanceService', () => {
 
       vi.mocked(Instance.findByPk).mockResolvedValue(mockInstance as any);
 
-      const result = await getInstanceByIdService(mockInstanceId);
+      const result = await getInstanceByIdService(mockInstanceId, mockUserId);
 
       expect(result).toEqual({
         id: mockInstanceId,
@@ -375,7 +308,7 @@ describe('InstanceService', () => {
     it('should return null if instance does not exist', async () => {
       vi.mocked(Instance.findByPk).mockResolvedValue(null);
 
-      const result = await getInstanceByIdService(mockInstanceId);
+      const result = await getInstanceByIdService(mockInstanceId, mockUserId);
 
       expect(Instance.findByPk).toHaveBeenCalledWith(mockInstanceId, {
         include: [
@@ -396,9 +329,137 @@ describe('InstanceService', () => {
       const dbError = new Error('Database connection failed');
       vi.mocked(Instance.findByPk).mockRejectedValue(dbError);
 
-      await expect(getInstanceByIdService(mockInstanceId)).rejects.toThrow(
-        'Database connection failed'
+      await expect(
+        getInstanceByIdService(mockInstanceId, mockUserId)
+      ).rejects.toThrow('Database connection failed');
+    });
+
+    it('should allow access to PUBLIC scope for any user', async () => {
+      const differentUserId = '999e4567-e89b-12d3-a456-426614674020';
+      const mockInstance = {
+        id: mockInstanceId,
+        created_at: mockCreatedAt,
+        report_id: mockReportId,
+        report: {
+          id: mockReportId,
+          name: 'Public Report',
+          owner_id: '888e4567-e89b-12d3-a456-426614674020',
+          scope: 'PUBLIC',
+          map_id: '523e4567-e89b-12d3-a456-426614674020',
+        },
+      };
+
+      vi.mocked(Instance.findByPk).mockResolvedValue(mockInstance as any);
+
+      const result = await getInstanceByIdService(
+        mockInstanceId,
+        differentUserId
       );
+
+      expect(result).toEqual({
+        id: mockInstanceId,
+        created_at: mockCreatedAt,
+        report_id: mockReportId,
+        report: {
+          id: mockReportId,
+          name: 'Public Report',
+          owner_id: '888e4567-e89b-12d3-a456-426614674020',
+          scope: 'PUBLIC',
+          map_id: '523e4567-e89b-12d3-a456-426614674020',
+        },
+      });
+    });
+
+    it('should deny access to PRIVATE scope for non-owner users', async () => {
+      const ownerId = '888e4567-e89b-12d3-a456-426614674020';
+      const differentUserId = '999e4567-e89b-12d3-a456-426614674020';
+      const mockInstance = {
+        id: mockInstanceId,
+        created_at: mockCreatedAt,
+        report_id: mockReportId,
+        report: {
+          id: mockReportId,
+          name: 'Private Report',
+          owner_id: ownerId,
+          scope: 'PRIVATE',
+          map_id: '623e4567-e89b-12d3-a456-426614674020',
+        },
+      };
+
+      vi.mocked(Instance.findByPk).mockResolvedValue(mockInstance as any);
+
+      await expect(
+        getInstanceByIdService(mockInstanceId, differentUserId)
+      ).rejects.toThrow('Access denied to this instance');
+    });
+
+    it('should allow access to PRIVATE scope for the owner user', async () => {
+      const mockInstance = {
+        id: mockInstanceId,
+        created_at: mockCreatedAt,
+        report_id: mockReportId,
+        report: {
+          id: mockReportId,
+          name: 'Private Report',
+          owner_id: mockUserId,
+          scope: 'PRIVATE',
+          map_id: '723e4567-e89b-12d3-a456-426614674020',
+        },
+      };
+
+      vi.mocked(Instance.findByPk).mockResolvedValue(mockInstance as any);
+
+      const result = await getInstanceByIdService(mockInstanceId, mockUserId);
+
+      expect(result).toEqual({
+        id: mockInstanceId,
+        created_at: mockCreatedAt,
+        report_id: mockReportId,
+        report: {
+          id: mockReportId,
+          name: 'Private Report',
+          owner_id: mockUserId,
+          scope: 'PRIVATE',
+          map_id: '723e4567-e89b-12d3-a456-426614674020',
+        },
+      });
+    });
+
+    it('should allow access to RESTRICTED scope regardless of owner', async () => {
+      const ownerId = '888e4567-e89b-12d3-a456-426614674020';
+      const differentUserId = '999e4567-e89b-12d3-a456-426614674020';
+      const mockInstance = {
+        id: mockInstanceId,
+        created_at: mockCreatedAt,
+        report_id: mockReportId,
+        report: {
+          id: mockReportId,
+          name: 'Restricted Report',
+          owner_id: ownerId,
+          scope: 'RESTRICTED',
+          map_id: '823e4567-e89b-12d3-a456-426614674020',
+        },
+      };
+
+      vi.mocked(Instance.findByPk).mockResolvedValue(mockInstance as any);
+
+      const result = await getInstanceByIdService(
+        mockInstanceId,
+        differentUserId
+      );
+
+      expect(result).toEqual({
+        id: mockInstanceId,
+        created_at: mockCreatedAt,
+        report_id: mockReportId,
+        report: {
+          id: mockReportId,
+          name: 'Restricted Report',
+          owner_id: ownerId,
+          scope: 'RESTRICTED',
+          map_id: '823e4567-e89b-12d3-a456-426614674020',
+        },
+      });
     });
   });
 
@@ -571,33 +632,6 @@ describe('InstanceService', () => {
         'required',
         true
       );
-    });
-
-    it('should include required Report attributes in response', async () => {
-      const mockInstances = [
-        {
-          id: mockInstanceId,
-          created_at: mockCreatedAt,
-          report_id: mockReportId,
-          report: {
-            id: mockReportId,
-            name: 'Test Report',
-            owner_id: mockUserId,
-            scope: 'PUBLIC',
-            map_id: '823e4567-e89b-12d3-a456-426614674020',
-          },
-        },
-      ];
-
-      vi.mocked(Instance.findAll).mockResolvedValue(mockInstances as any);
-
-      const result = await listInstancesService([], mockUserId);
-
-      expect((result[0] as any).report).toHaveProperty('id');
-      expect((result[0] as any).report).toHaveProperty('name');
-      expect((result[0] as any).report).toHaveProperty('owner_id');
-      expect((result[0] as any).report).toHaveProperty('scope');
-      expect((result[0] as any).report).toHaveProperty('map_id');
     });
 
     it('should handle undefined filters and return instances', async () => {

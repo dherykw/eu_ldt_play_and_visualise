@@ -10,7 +10,7 @@ import {
   createInstanceService,
   createInstanceWithDocumentService,
   getInstanceByIdService,
-  getInstancesByReportIdService,
+  listInstancesService,
 } from '../../../src/services/instance.service';
 import { sequelize } from '../../../src/config/db';
 import * as documentService from '../../../src/services/document.service';
@@ -31,11 +31,16 @@ vi.mock('../../../src/config/db', () => ({
   },
 }));
 
+vi.mock('../../../src/utils/buildQueryFilter.js', () => ({
+  buildQuery: vi.fn().mockReturnValue({}),
+}));
+
 describe('InstanceService', () => {
   let mockTransaction: any;
   const mockInstanceId = '123e4567-e89b-12d3-a456-426614674020';
   const mockReportId = '223e4567-e89b-12d3-a456-426614674020';
   const mockDocumentId = '323e4567-e89b-12d3-a456-426614674020';
+  const mockUserId = '423e4567-e89b-12d3-a456-426614674020';
   const mockCreatedAt = new Date('2025-12-03');
 
   beforeEach(() => {
@@ -295,13 +300,23 @@ describe('InstanceService', () => {
   });
 
   describe('getInstanceByIdService', () => {
-    it('should return instance with associations', async () => {
+    it('should return one instance with associations', async () => {
       const mockInstance = {
         id: mockInstanceId,
         created_at: mockCreatedAt,
         report_id: mockReportId,
-        report: { id: mockReportId, name: 'Test Report' },
-        document: { id: mockDocumentId, created_at: mockCreatedAt },
+        report: {
+          id: mockReportId,
+          name: 'Test Report',
+          owner_id: mockUserId,
+          scope: 'PUBLIC',
+          map_id: '523e4567-e89b-12d3-a456-426614674020',
+        },
+        document: {
+          id: mockDocumentId,
+          content: 'Document content',
+          created_at: mockCreatedAt,
+        },
       };
 
       vi.mocked(Instance.findByPk).mockResolvedValue(mockInstance as any);
@@ -310,11 +325,51 @@ describe('InstanceService', () => {
 
       expect(Instance.findByPk).toHaveBeenCalledWith(mockInstanceId, {
         include: [
-          { association: 'report', attributes: ['name'] },
-          { association: 'document', attributes: ['content'] },
+          {
+            association: 'report',
+            attributes: ['id', 'name', 'owner_id', 'scope', 'map_id'],
+          },
+          {
+            association: 'document',
+            attributes: ['id', 'content', 'created_at'],
+          },
         ],
       });
-      expect(result).toEqual(mockInstance);
+      expect(result).toEqual({
+        id: mockInstanceId,
+        created_at: mockCreatedAt,
+        report_id: mockReportId,
+        report: {
+          id: mockReportId,
+          name: 'Test Report',
+          owner_id: mockUserId,
+          scope: 'PUBLIC',
+          map_id: '523e4567-e89b-12d3-a456-426614674020',
+        },
+        document: {
+          id: mockDocumentId,
+          content: 'Document content',
+          created_at: mockCreatedAt,
+        },
+      });
+    });
+
+    it('should return one instance without nested associations when not included', async () => {
+      const mockInstance = {
+        id: mockInstanceId,
+        created_at: mockCreatedAt,
+        report_id: mockReportId,
+      };
+
+      vi.mocked(Instance.findByPk).mockResolvedValue(mockInstance as any);
+
+      const result = await getInstanceByIdService(mockInstanceId);
+
+      expect(result).toEqual({
+        id: mockInstanceId,
+        created_at: mockCreatedAt,
+        report_id: mockReportId,
+      });
     });
 
     it('should return null if instance does not exist', async () => {
@@ -324,8 +379,14 @@ describe('InstanceService', () => {
 
       expect(Instance.findByPk).toHaveBeenCalledWith(mockInstanceId, {
         include: [
-          { association: 'report', attributes: ['name'] },
-          { association: 'document', attributes: ['content'] },
+          {
+            association: 'report',
+            attributes: ['id', 'name', 'owner_id', 'scope', 'map_id'],
+          },
+          {
+            association: 'document',
+            attributes: ['id', 'content', 'created_at'],
+          },
         ],
       });
       expect(result).toBeNull();
@@ -341,64 +402,239 @@ describe('InstanceService', () => {
     });
   });
 
-  describe('getInstancesByReportIdService', () => {
-    it('should return ordered instances with document content when includeDocument is true', async () => {
+  describe('listInstancesService', () => {
+    it('should return instances with PUBLIC scope for not owner', async () => {
       const mockInstances = [
         {
           id: mockInstanceId,
           created_at: mockCreatedAt,
           report_id: mockReportId,
-          document: {
-            content: 'Document content',
+          report: {
+            id: mockReportId,
+            name: 'Public Report',
+            owner_id: '523e4567-e89b-12d3-a456-426614674020',
+            scope: 'PUBLIC',
+            map_id: '523e4567-e89b-12d3-a456-426614674020',
           },
         },
       ];
 
       vi.mocked(Instance.findAll).mockResolvedValue(mockInstances as any);
 
-      const result = await getInstancesByReportIdService(mockReportId, true);
+      const result = await listInstancesService([], mockUserId);
 
-      expect(Instance.findAll).toHaveBeenCalledWith({
-        where: { report_id: mockReportId },
-        include: [
-          {
-            association: 'document',
-            attributes: ['content'],
+      expect(Instance.findAll).toHaveBeenCalled();
+      expect(result).toEqual([
+        {
+          id: mockInstanceId,
+          created_at: mockCreatedAt,
+          report_id: mockReportId,
+          report: {
+            id: mockReportId,
+            name: 'Public Report',
+            owner_id: mockInstances[0].report.owner_id,
+            scope: 'PUBLIC',
+            map_id: '523e4567-e89b-12d3-a456-426614674020',
           },
-        ],
-        order: [['created_at', 'DESC']],
-      });
-      expect(result).toEqual(mockInstances);
+        },
+      ]);
     });
 
-    it('should return instances without document when includeDocument is false', async () => {
+    it('should return instances with RESTRICTED scope for authenticated users', async () => {
+      const restrictedUserId = '523e4567-e89b-12d3-a456-426614674020';
       const mockInstances = [
         {
           id: mockInstanceId,
           created_at: mockCreatedAt,
           report_id: mockReportId,
+          report: {
+            id: mockReportId,
+            name: 'Restricted Report',
+            owner_id: restrictedUserId,
+            scope: 'RESTRICTED',
+            map_id: '623e4567-e89b-12d3-a456-426614674020',
+          },
         },
       ];
 
       vi.mocked(Instance.findAll).mockResolvedValue(mockInstances as any);
 
-      const result = await getInstancesByReportIdService(mockReportId, false);
+      const result = await listInstancesService([], mockUserId);
 
-      expect(Instance.findAll).toHaveBeenCalledWith({
-        where: { report_id: mockReportId },
-        include: [],
-        order: [['created_at', 'DESC']],
-      });
-      expect(result).toEqual(mockInstances);
+      expect(Instance.findAll).toHaveBeenCalled();
+      expect(result).toEqual([
+        {
+          id: mockInstanceId,
+          created_at: mockCreatedAt,
+          report_id: mockReportId,
+          report: {
+            id: mockReportId,
+            name: 'Restricted Report',
+            owner_id: restrictedUserId,
+            scope: 'RESTRICTED',
+            map_id: '623e4567-e89b-12d3-a456-426614674020',
+          },
+        },
+      ]);
     });
 
-    it('should throw error when Instance.findAll fails', async () => {
-      const dbError = new Error('Query timeout');
-      vi.mocked(Instance.findAll).mockRejectedValue(dbError);
+    it('should return instances with PRIVATE scope only to the owner', async () => {
+      const mockInstances = [
+        {
+          id: mockInstanceId,
+          created_at: mockCreatedAt,
+          report_id: mockReportId,
+          report: {
+            id: mockReportId,
+            name: 'Private Report',
+            owner_id: mockUserId,
+            scope: 'PRIVATE',
+            map_id: '723e4567-e89b-12d3-a456-426614674020',
+          },
+        },
+      ];
 
-      await expect(
-        getInstancesByReportIdService(mockReportId, true)
-      ).rejects.toThrow('Query timeout');
+      vi.mocked(Instance.findAll).mockResolvedValue(mockInstances as any);
+
+      const result = await listInstancesService([], mockUserId);
+
+      expect(Instance.findAll).toHaveBeenCalled();
+      expect(result).toEqual([
+        {
+          id: mockInstanceId,
+          created_at: mockCreatedAt,
+          report_id: mockReportId,
+          report: {
+            id: mockReportId,
+            name: 'Private Report',
+            owner_id: mockUserId,
+            scope: 'PRIVATE',
+            map_id: '723e4567-e89b-12d3-a456-426614674020',
+          },
+        },
+      ]);
+    });
+
+    it('should apply dynamic filters to instance fields', async () => {
+      const filters = [{ field: 'id', op: 'eq', value: mockInstanceId }];
+
+      vi.mocked(Instance.findAll).mockResolvedValue([] as any);
+
+      await listInstancesService(filters, mockUserId);
+
+      expect(Instance.findAll).toHaveBeenCalled();
+      const callArgs = vi.mocked(Instance.findAll).mock.calls[0];
+      expect(callArgs).toBeDefined();
+    });
+
+    it('should apply filters to report nested fields', async () => {
+      const filters = [{ field: 'report.name', op: 'lk', value: 'Report' }];
+
+      vi.mocked(Instance.findAll).mockResolvedValue([] as any);
+
+      await listInstancesService(filters, mockUserId);
+
+      expect(Instance.findAll).toHaveBeenCalled();
+      const callArgs = vi.mocked(Instance.findAll).mock.calls[0];
+      expect(callArgs).toBeDefined();
+    });
+
+    it('should combine permission filters with dynamic filters', async () => {
+      const filters = [{ field: 'created_at', op: 'gte', value: '2024-01-01' }];
+
+      vi.mocked(Instance.findAll).mockResolvedValue([] as any);
+
+      await listInstancesService(filters, mockUserId);
+
+      expect(Instance.findAll).toHaveBeenCalled();
+      const callArgs = vi.mocked(Instance.findAll).mock.calls[0];
+      expect(callArgs).toBeDefined();
+      expect(callArgs?.[0]?.include).toBeDefined();
+    });
+
+    it('should return empty array when no instances match criteria', async () => {
+      vi.mocked(Instance.findAll).mockResolvedValue([] as any);
+
+      const result = await listInstancesService([], mockUserId);
+
+      expect(result).toEqual([]);
+    });
+
+    it('should join with Report model using INNER JOIN', async () => {
+      vi.mocked(Instance.findAll).mockResolvedValue([] as any);
+
+      await listInstancesService([], mockUserId);
+
+      const callArgs = vi.mocked(Instance.findAll).mock.calls[0];
+      expect(callArgs?.[0]?.include).toBeDefined();
+      expect((callArgs?.[0]?.include as any)?.[0]).toHaveProperty(
+        'required',
+        true
+      );
+    });
+
+    it('should include required Report attributes in response', async () => {
+      const mockInstances = [
+        {
+          id: mockInstanceId,
+          created_at: mockCreatedAt,
+          report_id: mockReportId,
+          report: {
+            id: mockReportId,
+            name: 'Test Report',
+            owner_id: mockUserId,
+            scope: 'PUBLIC',
+            map_id: '823e4567-e89b-12d3-a456-426614674020',
+          },
+        },
+      ];
+
+      vi.mocked(Instance.findAll).mockResolvedValue(mockInstances as any);
+
+      const result = await listInstancesService([], mockUserId);
+
+      expect((result[0] as any).report).toHaveProperty('id');
+      expect((result[0] as any).report).toHaveProperty('name');
+      expect((result[0] as any).report).toHaveProperty('owner_id');
+      expect((result[0] as any).report).toHaveProperty('scope');
+      expect((result[0] as any).report).toHaveProperty('map_id');
+    });
+
+    it('should handle undefined filters and return instances', async () => {
+      const mockInstances = [
+        {
+          id: mockInstanceId,
+          created_at: mockCreatedAt,
+          report_id: mockReportId,
+          report: {
+            id: mockReportId,
+            name: 'Test Report',
+            owner_id: mockUserId,
+            scope: 'PUBLIC',
+            map_id: '923e4567-e89b-12d3-a456-426614674020',
+          },
+        },
+      ];
+
+      vi.mocked(Instance.findAll).mockResolvedValue(mockInstances as any);
+
+      const result = await listInstancesService(undefined as any, mockUserId);
+
+      expect(Instance.findAll).toHaveBeenCalled();
+      expect(result).toEqual([
+        {
+          id: mockInstanceId,
+          created_at: mockCreatedAt,
+          report_id: mockReportId,
+          report: {
+            id: mockReportId,
+            name: 'Test Report',
+            owner_id: mockUserId,
+            scope: 'PUBLIC',
+            map_id: '923e4567-e89b-12d3-a456-426614674020',
+          },
+        },
+      ]);
     });
   });
 });

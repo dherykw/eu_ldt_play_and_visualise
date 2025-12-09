@@ -4,16 +4,65 @@
  * Authors:
  *   Fernando Navarro Páez
  */
-import { Transaction } from 'sequelize';
+import { Op, Transaction } from 'sequelize';
 import { Instance } from '../models/instance.model.js';
 import { InstanceCreationData } from '../types/instance.types.js';
+import { FilterParams } from '../types/filter.type.js';
+import { MapScope } from '../types/map.types.js';
 import { createDocumentService } from './document.service.js';
 import { sequelize } from '@config/db.js';
+import { buildQuery } from '../utils/buildQueryFilter.js';
+
+export interface ReportInstance {
+  id: string;
+  created_at: Date;
+  report_id: string;
+  report?: {
+    id: string;
+    name: string;
+    owner_id: string;
+    scope: MapScope;
+    map_id: string;
+  };
+  document?: {
+    id: string;
+    content: Buffer;
+    created_at: Date;
+  };
+}
+
+function toReportInstance(instance: Partial<ReportInstance>): ReportInstance {
+  const resultInstance: ReportInstance = {
+    id: instance.id!,
+    created_at: instance.created_at!,
+    report_id: instance.report_id!,
+  };
+
+  if (instance.report) {
+    resultInstance.report = {
+      id: instance.report.id,
+      name: instance.report.name,
+      owner_id: instance.report.owner_id,
+      scope: instance.report.scope,
+      map_id: instance.report.map_id,
+    } as ReportInstance['report'];
+  }
+
+  if (instance.document) {
+    resultInstance.document = {
+      id: instance.document.id,
+      content: instance.document.content,
+      created_at: instance.document.created_at,
+    } as ReportInstance['document'];
+  }
+
+  return resultInstance;
+}
 
 export async function createInstanceService(
   data: InstanceCreationData,
   transaction: Transaction
-): Promise<Instance> {
+): Promise<ReportInstance> {
   if (!data.report_id) {
     throw new Error('report_id is required');
   }
@@ -27,13 +76,13 @@ export async function createInstanceService(
     }
   );
 
-  return instance;
+  return toReportInstance(instance);
 }
 
 export async function createInstanceWithDocumentService(
   data: InstanceCreationData,
   content: Buffer
-): Promise<Instance> {
+): Promise<ReportInstance> {
   const transaction = await sequelize.transaction();
 
   try {
@@ -41,7 +90,7 @@ export async function createInstanceWithDocumentService(
     await createDocumentService(content, instance.id, transaction);
     await transaction.commit();
 
-    return instance;
+    return toReportInstance(instance);
   } catch (error) {
     await transaction.rollback();
     throw error;
@@ -50,30 +99,61 @@ export async function createInstanceWithDocumentService(
 
 export async function getInstanceByIdService(
   id: string
-): Promise<Instance | null> {
+): Promise<ReportInstance | null> {
   const instance = await Instance.findByPk(id, {
     include: [
-      { association: 'report', attributes: ['name'] },
-      { association: 'document', attributes: ['content'] },
+      {
+        association: 'report',
+        attributes: ['id', 'name', 'owner_id', 'scope', 'map_id'],
+      },
+      {
+        association: 'document',
+        attributes: ['id', 'content', 'created_at'],
+      },
     ],
   });
 
-  return instance;
+  return instance ? toReportInstance(instance) : null;
 }
 
-export async function getInstancesByReportIdService(
-  reportId: string,
-  includeDocument: boolean
-): Promise<Instance[]> {
-  const includeOptions = includeDocument
-    ? [{ association: 'document', attributes: ['content'] }]
-    : [];
+export async function listInstancesService(
+  filters: FilterParams[],
+  userId: string
+): Promise<ReportInstance[]> {
+  const filter = buildQuery(filters || [], Instance);
+
+  const permissionFilter = {
+    [Op.or]: [
+      {
+        '$report.scope$': MapScope.PUBLIC,
+      },
+      {
+        '$report.scope$': MapScope.RESTRICTED,
+      },
+      {
+        [Op.and]: [
+          { '$report.scope$': MapScope.PRIVATE },
+          { '$report.owner_id$': userId },
+        ],
+      },
+    ],
+  };
+
+  const combinedFilter =
+    filters && filters.length > 0
+      ? { [Op.and]: [filter, permissionFilter] }
+      : permissionFilter;
 
   const instances = await Instance.findAll({
-    where: { report_id: reportId },
-    include: includeOptions,
-    order: [['created_at', 'DESC']],
+    where: combinedFilter,
+    include: [
+      {
+        association: 'report',
+        required: true,
+        attributes: ['id', 'name', 'owner_id', 'scope', 'map_id'],
+      },
+    ],
   });
 
-  return instances;
+  return instances.map((i) => toReportInstance(i));
 }

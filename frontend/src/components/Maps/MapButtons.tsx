@@ -94,7 +94,11 @@ function RenderButtonsOrMenu(props: {
   const handleClose = () => setAnchorEl(null);
 
   const handleSelect = (mode: string) => {
-    handleSetMapMode(mode);
+    if (mode === MAP_MODES.SUMMARY && onSummaryClick) {
+      onSummaryClick();
+    } else {
+      handleSetMapMode(mode);
+    }
     setAnchorEl(null);
   };
 

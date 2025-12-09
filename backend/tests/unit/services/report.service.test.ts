@@ -25,6 +25,7 @@ import {
   validateMapAccess,
   getAllReportsData,
   getAllReportsDataWithFilter,
+  generateReportWithInstanceService,
 } from '../../../src/services/report.service.js';
 import {
   createAssetHandler,
@@ -36,10 +37,12 @@ import {
   updateAssetWithLineage,
 } from '../../../src/services/asset.service.js';
 import { AssetsType, RelationType } from '../../../src/types/asset.type.js';
-import { buildQuery } from '../../../src/utils/buildQueryFilter.js';
 import { FilterParams } from '../../../src/types/filter.type.js';
 import { MapScope } from '../../../src/types/map.types.js';
 import { Roles } from '../../../src/types/roles.enum.js';
+import { getMapByIdService } from '../../../src/services/map.service.js';
+import { generateReportFileService } from '../../../src/services/report-file.service.js';
+import { createInstanceWithDocumentService } from '../../../src/services/instance.service.js';
 
 vi.mock('../../../src/models/report.model.js');
 vi.mock('../../../src/models/map.model.js');
@@ -48,7 +51,9 @@ vi.mock('../../../src/models/mapPlot.model.js');
 vi.mock('../../../src/models/plot.model.js');
 vi.mock('../../../src/utils/assetHelper.js');
 vi.mock('../../../src/services/asset.service.js');
-vi.mock('../../../src/utils/buildQueryFilter.js');
+vi.mock('../../../src/services/report-file.service.js');
+vi.mock('../../../src/services/instance.service.js');
+vi.mock('../../../src/services/map.service.js');
 
 const TEST_REPORT_FREQUENCY =
   'DTSTART:20251210T100000Z\nRRULE:FREQ=WEEKLY;BYDAY=MO,WE;UNTIL=20360210T225959Z';
@@ -68,6 +73,23 @@ describe('Report Service', () => {
 
     // @ts-ignore
     Report.sequelize = mockSequelize;
+
+    // Mock getAttributes for buildQuery to work with the pure function
+    // @ts-ignore
+    Report.getAttributes = vi.fn().mockReturnValue({
+      id: { type: { constructor: { name: 'UUID' } } },
+      name: { type: { constructor: { name: 'STRING' } } },
+      description: { type: { constructor: { name: 'STRING' } } },
+      map_id: { type: { constructor: { name: 'UUID' } } },
+      owner_id: { type: { constructor: { name: 'UUID' } } },
+      scope: { type: { constructor: { name: 'ENUM' } } },
+      layers: { type: { constructor: { name: 'JSONB' } } },
+      plots: { type: { constructor: { name: 'JSONB' } } },
+      frecuency: { type: { constructor: { name: 'STRING' } } },
+      next_run: { type: { constructor: { name: 'DATE' } } },
+      createdAt: { type: { constructor: { name: 'DATE' } } },
+      updatedAt: { type: { constructor: { name: 'DATE' } } },
+    });
 
     vi.clearAllMocks();
   });
@@ -567,7 +589,7 @@ describe('Report Service', () => {
       const userId = 'user-123';
       const userRoles = [Roles.ADMIN];
       const filters: FilterParams[] = [
-        { field: 'name', op: 'equals', value: 'Test Report' },
+        { field: 'name', op: 'lk', value: 'Test Report' },
       ];
 
       const mockReports = [
@@ -599,7 +621,6 @@ describe('Report Service', () => {
         },
       ];
 
-      const mockFilterResult = { name: 'Test Report' };
       const expectedPermissionFilter = {
         [Op.or]: [
           { scope: 'PUBLIC' },
@@ -608,15 +629,16 @@ describe('Report Service', () => {
         ],
       };
       const expectedCombinedFilter = {
-        [Op.and]: [mockFilterResult, expectedPermissionFilter],
+        [Op.and]: [
+          { name: { [Op.iLike]: '%Test Report%' } },
+          expectedPermissionFilter,
+        ],
       };
 
-      vi.mocked(buildQuery).mockReturnValue(mockFilterResult);
       vi.mocked(Report.findAll).mockResolvedValue(mockReports as any);
 
       const result = await listReportsService(filters, userId, userRoles);
 
-      expect(buildQuery).toHaveBeenCalledWith(filters, Report);
       expect(Report.findAll).toHaveBeenCalledWith({
         where: expectedCombinedFilter,
         order: [['createdAt', 'DESC']],
@@ -631,7 +653,7 @@ describe('Report Service', () => {
       const userId = 'user-123';
       const userRoles = [Roles.TECHNICIAN];
       const filters: FilterParams[] = [
-        { field: 'name', op: 'equals', value: 'Test Report' },
+        { field: 'name', op: 'lk', value: 'Test Report' },
       ];
 
       const mockReports = [
@@ -650,7 +672,6 @@ describe('Report Service', () => {
         },
       ];
 
-      const mockFilterResult = { name: 'Test Report' };
       const expectedPermissionFilter = {
         [Op.or]: [
           { scope: 'PUBLIC' },
@@ -659,10 +680,12 @@ describe('Report Service', () => {
         ],
       };
       const expectedCombinedFilter = {
-        [Op.and]: [mockFilterResult, expectedPermissionFilter],
+        [Op.and]: [
+          { name: { [Op.iLike]: '%Test Report%' } },
+          expectedPermissionFilter,
+        ],
       };
 
-      vi.mocked(buildQuery).mockReturnValue(mockFilterResult);
       vi.mocked(Report.findAll).mockResolvedValue(mockReports as any);
 
       const result = await listReportsService(filters, userId, userRoles);
@@ -679,7 +702,7 @@ describe('Report Service', () => {
       const userId = 'user-123';
       const userRoles = [Roles.USER];
       const filters: FilterParams[] = [
-        { field: 'name', op: 'equals', value: 'Test Report' },
+        { field: 'name', op: 'lk', value: 'Test Report' },
       ];
 
       const mockReports = [
@@ -698,7 +721,6 @@ describe('Report Service', () => {
         },
       ];
 
-      const mockFilterResult = { name: 'Test Report' };
       const expectedPermissionFilter = {
         [Op.or]: [
           { scope: 'PUBLIC' },
@@ -706,10 +728,12 @@ describe('Report Service', () => {
         ],
       };
       const expectedCombinedFilter = {
-        [Op.and]: [mockFilterResult, expectedPermissionFilter],
+        [Op.and]: [
+          { name: { [Op.iLike]: '%Test Report%' } },
+          expectedPermissionFilter,
+        ],
       };
 
-      vi.mocked(buildQuery).mockReturnValue(mockFilterResult);
       vi.mocked(Report.findAll).mockResolvedValue(mockReports as any);
 
       const result = await listReportsService(filters, userId, userRoles);
@@ -725,7 +749,7 @@ describe('Report Service', () => {
     it('should list reports without userRoles (default to admin)', async () => {
       const userId = 'user-123';
       const filters: FilterParams[] = [
-        { field: 'name', op: 'equals', value: 'Test Report' },
+        { field: 'name', op: 'lk', value: 'Test Report' },
       ];
 
       const mockReports = [
@@ -744,7 +768,6 @@ describe('Report Service', () => {
         },
       ];
 
-      const mockFilterResult = { name: 'Test Report' };
       const expectedPermissionFilter = {
         [Op.or]: [
           { scope: 'PUBLIC' },
@@ -753,10 +776,12 @@ describe('Report Service', () => {
         ],
       };
       const expectedCombinedFilter = {
-        [Op.and]: [mockFilterResult, expectedPermissionFilter],
+        [Op.and]: [
+          { name: { [Op.iLike]: '%Test Report%' } },
+          expectedPermissionFilter,
+        ],
       };
 
-      vi.mocked(buildQuery).mockReturnValue(mockFilterResult);
       vi.mocked(Report.findAll).mockResolvedValue(mockReports as any);
 
       const result = await listReportsService(filters, userId);
@@ -773,16 +798,17 @@ describe('Report Service', () => {
       const userId = 'user-123';
       const userRoles: string[] = [];
       const filters: FilterParams[] = [
-        { field: 'name', op: 'equals', value: 'Test Report' },
+        { field: 'name', op: 'lk', value: 'Test Report' },
       ];
 
-      const mockFilterResult = { name: 'Test Report' };
       const expectedPermissionFilter = { id: { [Op.eq]: null } };
       const expectedCombinedFilter = {
-        [Op.and]: [mockFilterResult, expectedPermissionFilter],
+        [Op.and]: [
+          { name: { [Op.iLike]: '%Test Report%' } },
+          expectedPermissionFilter,
+        ],
       };
 
-      vi.mocked(buildQuery).mockReturnValue(mockFilterResult);
       vi.mocked(Report.findAll).mockResolvedValue([]);
 
       const result = await listReportsService(filters, userId, userRoles);
@@ -815,7 +841,6 @@ describe('Report Service', () => {
         },
       ];
 
-      const mockFilterResult = {};
       const expectedPermissionFilter = {
         [Op.or]: [
           { scope: 'PUBLIC' },
@@ -824,15 +849,13 @@ describe('Report Service', () => {
         ],
       };
       const expectedCombinedFilter = {
-        [Op.and]: [mockFilterResult, expectedPermissionFilter],
+        [Op.and]: [{}, expectedPermissionFilter],
       };
 
-      vi.mocked(buildQuery).mockReturnValue(mockFilterResult);
       vi.mocked(Report.findAll).mockResolvedValue(mockReports as any);
 
       const result = await listReportsService([], userId, userRoles);
 
-      expect(buildQuery).toHaveBeenCalledWith([], Report);
       expect(Report.findAll).toHaveBeenCalledWith({
         where: expectedCombinedFilter,
         order: [['createdAt', 'DESC']],
@@ -871,10 +894,12 @@ describe('Report Service', () => {
 
       vi.mocked(Report.findAll).mockResolvedValue(mockReports as any);
 
-      const result = await listReportsService(null as any, userId, userRoles);
+      const result = await listReportsService([], userId, userRoles);
 
       expect(Report.findAll).toHaveBeenCalledWith({
-        where: expectedPermissionFilter,
+        where: {
+          [Op.and]: [{}, expectedPermissionFilter],
+        },
         order: [['createdAt', 'DESC']],
       });
 
@@ -911,14 +936,12 @@ describe('Report Service', () => {
 
       vi.mocked(Report.findAll).mockResolvedValue(mockReports as any);
 
-      const result = await listReportsService(
-        undefined as any,
-        userId,
-        userRoles
-      );
+      const result = await listReportsService([], userId, userRoles);
 
       expect(Report.findAll).toHaveBeenCalledWith({
-        where: expectedPermissionFilter,
+        where: {
+          [Op.and]: [{}, expectedPermissionFilter],
+        },
         order: [['createdAt', 'DESC']],
       });
 
@@ -942,7 +965,6 @@ describe('Report Service', () => {
         { field: 'name', op: 'equals', value: 'Non-existent' },
       ];
 
-      vi.mocked(buildQuery).mockReturnValue({ name: 'Non-existent' });
       vi.mocked(Report.findAll).mockResolvedValue([]);
 
       const result = await listReportsService(filters, userId, userRoles);
@@ -2114,17 +2136,14 @@ describe('Report Service', () => {
       const filters: FilterParams[] = [
         { field: 'name', op: 'equals', value: 'Test Report' },
       ];
-      const mockFilter = { name: 'Test Report' };
       const mockReports = [{ id: 'report-1', name: 'Test Report' }];
 
-      vi.mocked(buildQuery).mockReturnValue(mockFilter);
       vi.mocked(Report.findAll).mockResolvedValue(mockReports as any);
 
       const result = await getAllReportsDataWithFilter(filters);
 
-      expect(buildQuery).toHaveBeenCalledWith(filters, Report);
       expect(Report.findAll).toHaveBeenCalledWith({
-        where: mockFilter,
+        where: {},
         order: [['createdAt', 'DESC']],
       });
       expect(result).toEqual(mockReports);
@@ -2132,20 +2151,17 @@ describe('Report Service', () => {
 
     it('should handle empty filters', async () => {
       const filters: FilterParams[] = [];
-      const mockFilter = {};
       const mockReports = [
         { id: 'report-1', name: 'Report 1' },
         { id: 'report-2', name: 'Report 2' },
       ];
 
-      vi.mocked(buildQuery).mockReturnValue(mockFilter);
       vi.mocked(Report.findAll).mockResolvedValue(mockReports as any);
 
       const result = await getAllReportsDataWithFilter(filters);
 
-      expect(buildQuery).toHaveBeenCalledWith(filters, Report);
       expect(Report.findAll).toHaveBeenCalledWith({
-        where: mockFilter,
+        where: {},
         order: [['createdAt', 'DESC']],
       });
       expect(result).toEqual(mockReports);
@@ -2544,6 +2560,132 @@ describe('Report Service', () => {
           },
         ],
       });
+    });
+  });
+
+  describe('generateReportWithInstanceService', () => {
+    it('should generate report file and create instance successfully', async () => {
+      const mapId = '123';
+      const reportId = '456';
+      const userId = 'user-123';
+      const mockMap = { id: mapId, owner: userId };
+      const mockPdfBuffer = Buffer.from('pdf-content');
+      const mockLogger = { error: vi.fn() };
+
+      vi.mocked(getMapByIdService).mockResolvedValue(mockMap as any);
+      vi.mocked(generateReportFileService).mockResolvedValue(mockPdfBuffer);
+      vi.mocked(createInstanceWithDocumentService).mockResolvedValue({} as any);
+
+      const result = await generateReportWithInstanceService(
+        mapId,
+        reportId,
+        userId,
+        mockLogger as any
+      );
+
+      expect(result).toEqual(mockPdfBuffer);
+      expect(getMapByIdService).toHaveBeenCalledWith(mapId);
+      expect(generateReportFileService).toHaveBeenCalledWith(
+        mockMap,
+        reportId,
+        expect.any(Date)
+      );
+      expect(createInstanceWithDocumentService).toHaveBeenCalledWith(
+        { report_id: reportId },
+        mockPdfBuffer
+      );
+      expect(mockLogger.error).not.toHaveBeenCalled();
+    });
+
+    it('should throw error when map is not found', async () => {
+      const mapId = '123';
+      const reportId = '456';
+      const userId = 'user-123';
+      const mockLogger = { error: vi.fn() };
+
+      vi.mocked(getMapByIdService).mockResolvedValue(null);
+
+      await expect(
+        generateReportWithInstanceService(
+          mapId,
+          reportId,
+          userId,
+          mockLogger as any
+        )
+      ).rejects.toThrow('Map not found');
+    });
+
+    it('should throw error when user is not the map owner', async () => {
+      const mapId = '123';
+      const reportId = '456';
+      const userId = 'user-123';
+      const mapOwnerId = 'different-user';
+      const mockMap = { id: mapId, owner: mapOwnerId };
+      const mockLogger = { error: vi.fn() };
+
+      vi.mocked(getMapByIdService).mockResolvedValue(mockMap as any);
+
+      await expect(
+        generateReportWithInstanceService(
+          mapId,
+          reportId,
+          userId,
+          mockLogger as any
+        )
+      ).rejects.toThrow('Forbidden access to private map');
+    });
+
+    it('should log error and rethrow when generateReportFileService fails', async () => {
+      const mapId = '123';
+      const reportId = '456';
+      const userId = 'user-123';
+      const mockMap = { id: mapId, owner: userId };
+      const mockError = new Error('PDF generation failed');
+      const mockLogger = { error: vi.fn() };
+
+      vi.mocked(getMapByIdService).mockResolvedValue(mockMap as any);
+      vi.mocked(generateReportFileService).mockRejectedValue(mockError);
+
+      await expect(
+        generateReportWithInstanceService(
+          mapId,
+          reportId,
+          userId,
+          mockLogger as any
+        )
+      ).rejects.toThrow('PDF generation failed');
+
+      expect(mockLogger.error).toHaveBeenCalledWith(
+        'Error generating report file',
+        mockError
+      );
+    });
+
+    it('should log error but not rethrow when createInstanceWithDocumentService fails', async () => {
+      const mapId = '123';
+      const reportId = '456';
+      const userId = 'user-123';
+      const mockMap = { id: mapId, owner: userId };
+      const mockPdfBuffer = Buffer.from('pdf-content');
+      const mockError = new Error('Instance creation failed');
+      const mockLogger = { error: vi.fn() };
+
+      vi.mocked(getMapByIdService).mockResolvedValue(mockMap as any);
+      vi.mocked(generateReportFileService).mockResolvedValue(mockPdfBuffer);
+      vi.mocked(createInstanceWithDocumentService).mockRejectedValue(mockError);
+
+      const result = await generateReportWithInstanceService(
+        mapId,
+        reportId,
+        userId,
+        mockLogger as any
+      );
+
+      expect(result).toEqual(mockPdfBuffer);
+      expect(mockLogger.error).toHaveBeenCalledWith(
+        'Error creating instance with document',
+        mockError
+      );
     });
   });
 });

@@ -36,6 +36,9 @@ import { buildQuery } from '../utils/buildQueryFilter.js';
 import { FilterParams } from '../types/filter.type.js';
 import { Roles } from '../types/roles.enum.js';
 import { calculateNextRun } from '../utils/report.utils.js';
+import { generateReportFileService } from './report-file.service.js';
+import { createInstanceWithDocumentService } from './instance.service.js';
+import { getMapByIdService } from './map.service.js';
 
 function sanitizeDatabaseError(error: any): Error {
   if (error instanceof Error) {
@@ -610,4 +613,36 @@ export async function deleteReportService(
     await transaction.rollback();
     throw sanitizeDatabaseError(error);
   }
+}
+
+export async function generateReportWithInstanceService(
+  mapId: string,
+  reportId: string,
+  userId: string,
+  logger: { error: (message: string, error?: unknown) => void }
+): Promise<Buffer> {
+  const map = await getMapByIdService(mapId);
+  if (!map) throw new Error('Map not found');
+
+  if (map.owner !== userId) {
+    const error = new Error('Forbidden access to private map');
+    (error as any).statusCode = 403;
+    throw error;
+  }
+
+  let pdfBuffer: Buffer;
+  try {
+    pdfBuffer = await generateReportFileService(map, reportId, new Date());
+  } catch (fileError) {
+    logger.error('Error generating report file', fileError);
+    throw fileError;
+  }
+
+  try {
+    await createInstanceWithDocumentService({ report_id: reportId }, pdfBuffer);
+  } catch (instanceError) {
+    logger.error('Error creating instance with document', instanceError);
+  }
+
+  return pdfBuffer;
 }

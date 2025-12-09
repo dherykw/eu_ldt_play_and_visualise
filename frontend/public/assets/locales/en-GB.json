@@ -120,7 +120,8 @@
           "maxLatitude": "Max Latitude",
           "maxLongitude": "Max Longitude"
         },
-        "dataSources": "Data Sources"
+        "dataSources": "Data Sources",
+        "coordinates": "Coordinates"
       },
       "confirmation": {
         "dataSourcesModified": "Data sources have been modified. Do you want to save changes?"

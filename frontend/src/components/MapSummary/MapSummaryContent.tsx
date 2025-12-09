@@ -94,10 +94,22 @@ export default function MapSummaryContent({
       flex: 0.8,
       sortable: true,
       disableColumnMenu: true,
+      renderCell: (params) => (
+        <div
+          style={{
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+            whiteSpace: 'nowrap',
+          }}
+          title={params.value}
+        >
+          {params.value}
+        </div>
+      ),
     },
     {
       field: 'geographicalBoundary',
-      headerName: translation('domains.municipalities.sections.geographicalBoundary'),
+      headerName: translation('domains.municipalities.fields.coordinates'),
       flex: 1,
       sortable: false,
       disableColumnMenu: true,
@@ -116,11 +128,23 @@ export default function MapSummaryContent({
       flex: 1,
       sortable: true,
       disableColumnMenu: true,
+      renderCell: (params) => (
+        <div
+          style={{
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+            whiteSpace: 'nowrap',
+          }}
+          title={params.value}
+        >
+          {params.value}
+        </div>
+      ),
     },
     {
       field: 'type',
-      headerName: translation('domains.dataLayers.fields.type'),
-      flex: 1,
+      headerName: translation('domains.maps.layers.type'),
+      flex: 0.5,
       sortable: true,
       disableColumnMenu: true,
       valueGetter: (_value, row) => {
@@ -136,7 +160,19 @@ export default function MapSummaryContent({
       disableColumnMenu: true,
       renderCell: (params) => {
         const dataSource = params.value;
-        return dataSource?.name ?? 'N/A';
+        const name = dataSource?.name ?? 'N/A';
+        return (
+          <div
+            style={{
+              overflow: 'hidden',
+              textOverflow: 'ellipsis',
+              whiteSpace: 'nowrap',
+            }}
+            title={name}
+          >
+            {name}
+          </div>
+        );
       },
     },
   ];
@@ -148,7 +184,21 @@ export default function MapSummaryContent({
       flex: 1,
       sortable: true,
       disableColumnMenu: true,
-      valueGetter: (_value, row) => row.configuration?.name ?? 'N/A',
+      renderCell: (params) => {
+        const name = params.row.configuration?.name ?? 'N/A';
+        return (
+          <div
+            style={{
+              overflow: 'hidden',
+              textOverflow: 'ellipsis',
+              whiteSpace: 'nowrap',
+            }}
+            title={name}
+          >
+            {name}
+          </div>
+        );
+      },
     },
     {
       field: 'color',
@@ -193,6 +243,21 @@ export default function MapSummaryContent({
       flex: 1,
       sortable: true,
       disableColumnMenu: true,
+      renderCell: (params) => {
+        const dataLayerName = params.value ?? 'N/A';
+        return (
+          <div
+            style={{
+              overflow: 'hidden',
+              textOverflow: 'ellipsis',
+              whiteSpace: 'nowrap',
+            }}
+            title={dataLayerName}
+          >
+            {dataLayerName}
+          </div>
+        );
+      },
     },
     {
       field: 'propField',
@@ -229,6 +294,18 @@ export default function MapSummaryContent({
       flex: 1,
       sortable: true,
       disableColumnMenu: true,
+      renderCell: (params) => (
+        <div
+          style={{
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+            whiteSpace: 'nowrap',
+          }}
+          title={params.value}
+        >
+          {params.value}
+        </div>
+      ),
     },
     {
       field: 'plotType',
@@ -247,6 +324,18 @@ export default function MapSummaryContent({
       flex: 0.8,
       sortable: true,
       disableColumnMenu: true,
+      renderCell: (params) => (
+        <div
+          style={{
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+            whiteSpace: 'nowrap',
+          }}
+          title={params.value}
+        >
+          {params.value}
+        </div>
+      ),
     },
   ];
 

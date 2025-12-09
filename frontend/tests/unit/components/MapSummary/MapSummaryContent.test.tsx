@@ -451,9 +451,7 @@ describe('MapSummaryContent', () => {
       expect(screen.getByText('DataGrid with 1 rows')).toBeInTheDocument();
       expect(mockTranslation).toHaveBeenCalledWith('maps.municipalities');
       expect(mockTranslation).toHaveBeenCalledWith('domains.municipalities.fields.name');
-      expect(mockTranslation).toHaveBeenCalledWith(
-        'domains.municipalities.sections.geographicalBoundary',
-      );
+      expect(mockTranslation).toHaveBeenCalledWith('domains.municipalities.fields.coordinates');
     });
 
     it('renders data layers grid with correct data', () => {
@@ -470,7 +468,7 @@ describe('MapSummaryContent', () => {
       expect(screen.getByText('DataGrid with 1 rows')).toBeInTheDocument();
       expect(mockTranslation).toHaveBeenCalledWith('maps.datalayers');
       expect(mockTranslation).toHaveBeenCalledWith('domains.dataLayers.fields.name');
-      expect(mockTranslation).toHaveBeenCalledWith('domains.dataLayers.fields.type');
+      expect(mockTranslation).toHaveBeenCalledWith('domains.maps.layers.type');
       expect(mockTranslation).toHaveBeenCalledWith('domains.dataLayers.fields.dataSource');
     });
 

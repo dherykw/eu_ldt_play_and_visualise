@@ -120,7 +120,8 @@
           "maxLatitude": "Latitud Máx.",
           "maxLongitude": "Longitud Máx."
         },
-        "dataSources": "Fuentes de Datos"
+        "dataSources": "Fuentes de Datos",
+        "coordinates": "Coordenadas"
       },
       "confirmation": {
         "dataSourcesModified": "Las fuentes de datos han sido modificadas. ¿Desea guardar los cambios?"

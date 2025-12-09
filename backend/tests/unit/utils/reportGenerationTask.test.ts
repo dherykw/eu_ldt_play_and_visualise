@@ -21,13 +21,14 @@ import { getMapByIdService } from '../../../src/services/map.service';
 import { generateReportFileService } from '../../../src/services/report-file.service';
 import { createInstanceService } from '../../../src/services/instance.service';
 import { createDocumentService } from '../../../src/services/document.service';
+import { sequelize } from '../../../src/config/db';
 
 vi.mock('../../../src/models/report.model');
 vi.mock('../../../src/services/map.service');
 vi.mock('../../../src/services/report-file.service');
 vi.mock('../../../src/services/instance.service');
 vi.mock('../../../src/services/document.service');
-vi.mock('@config/db');
+vi.mock('../../../src/config/db');
 
 afterEach(() => {
   vi.clearAllMocks();
@@ -185,6 +186,10 @@ describe('processReportInstanceGeneration', () => {
     info: vi.fn(),
     error: vi.fn(),
   };
+  const mockTransaction = {
+    commit: vi.fn(),
+    rollback: vi.fn(),
+  };
 
   beforeEach(() => {
     vi.clearAllMocks();
@@ -204,10 +209,12 @@ describe('processReportInstanceGeneration', () => {
     const mockPdfBuffer = Buffer.from('pdf-content');
     const mockInstance = { id: 'instance-1' };
 
+    vi.mocked(sequelize.transaction).mockResolvedValue(mockTransaction as any);
     vi.mocked(getMapByIdService).mockResolvedValue(mockMapData as any);
     vi.mocked(generateReportFileService).mockResolvedValue(mockPdfBuffer);
     vi.mocked(createInstanceService).mockResolvedValue(mockInstance as any);
     vi.mocked(createDocumentService).mockResolvedValue({} as any);
+    vi.mocked(Report.update).mockResolvedValue([1] as any);
 
     const result = await processReportInstanceGeneration(
       mockReport,
@@ -225,6 +232,7 @@ describe('processReportInstanceGeneration', () => {
     );
     expect(createInstanceService).toHaveBeenCalled();
     expect(createDocumentService).toHaveBeenCalled();
+    expect(mockTransaction.commit).toHaveBeenCalled();
   });
 
   it('should log error when map fetch fails', async () => {
@@ -324,6 +332,7 @@ describe('processReportInstanceGeneration', () => {
     const mockPdfBuffer = Buffer.from('pdf-content');
     const instanceError = new Error('Instance creation failed');
 
+    vi.mocked(sequelize.transaction).mockResolvedValue(mockTransaction as any);
     vi.mocked(getMapByIdService).mockResolvedValue(mockMapData as any);
     vi.mocked(generateReportFileService).mockResolvedValue(mockPdfBuffer);
     vi.mocked(createInstanceService).mockRejectedValue(instanceError);
@@ -339,6 +348,7 @@ describe('processReportInstanceGeneration', () => {
     expect(mockLogger.error).toHaveBeenCalledWith(
       expect.stringContaining('Failed to process report')
     );
+    expect(mockTransaction.rollback).toHaveBeenCalled();
     expect(Report.update).toHaveBeenCalled();
   });
 });

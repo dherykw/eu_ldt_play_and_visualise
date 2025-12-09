@@ -51,6 +51,11 @@ export default function PVDialogTheme(theme: Theme) {
         confirm: {},
         export: {
           '& .MuiDialog-paper': {
+            width: '548px',
+          },
+        },
+        summary: {
+          '& .MuiDialog-paper': {
             width: '750px',
             maxWidth: 'none',
             height: '650px',

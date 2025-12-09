@@ -31,7 +31,6 @@ export function useMapSummaryData(
         setIsLoading(true);
         setError(null);
 
-        // fetch municipalities
         const municipalityDetails = await Promise.all(
           municipalities.map((id) =>
             api.request<MunicipalitiesModel>(`municipalities/${id}`, 'GET'),
@@ -39,7 +38,6 @@ export function useMapSummaryData(
         );
         setMunicipalityData(municipalityDetails);
 
-        // gather unique dataLayerIds
         const layerIds = layers.map((l) => l.id);
         const plotIds = plots.map((p) => p.configuration?.dataLayerId).filter(Boolean);
 
@@ -48,13 +46,11 @@ export function useMapSummaryData(
 
         const uniqueIds = [...new Set(allIds)];
 
-        // fetch data layers
         const dataLayersInfo = await Promise.all(
           uniqueIds.map((id) => api.request<DataLayerModel>(`dataLayers/${id}`, 'GET')),
         );
         setDataLayersData(dataLayersInfo);
 
-        // resolve base style name
         if (mapStyle) {
           const base = dataLayersInfo.find((d) => d.id === mapStyle);
           setMapStyleData(base?.name || 'Unknown Base Layer');
@@ -62,7 +58,6 @@ export function useMapSummaryData(
 
         const dataLayerNameMap = new Map(dataLayersInfo.map((dl) => [dl.id, dl.name]));
 
-        // enrich layers
         setLayersData(
           layers.map((l) => ({
             ...l,
@@ -70,7 +65,6 @@ export function useMapSummaryData(
           })),
         );
 
-        // fetch plot details + enrich them
         const plotDetails = await Promise.all(
           plots.map(async (plot) => {
             const id = plot.configuration?.dataLayerId;

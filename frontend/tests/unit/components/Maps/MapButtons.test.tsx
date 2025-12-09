@@ -300,4 +300,80 @@ describe('MapButtons', () => {
     }
     expect(mockHandleSetMode).toHaveBeenCalledWith(MAP_MODES.TWO_D_VIEW);
   });
+
+  it('should call onSummaryClick when summary button is clicked', () => {
+    const mockOnSummaryClick = jest.fn();
+    (mediaQuery.default as jest.Mock).mockImplementation((query) => {
+      if (query === '(min-width:1430px)') return false;
+      return true;
+    });
+
+    render(
+      <MapButtons
+        handleSetMapMode={mockHandleSetMode}
+        currentMapMode={MAP_MODES.TWO_D_VIEW}
+        hasLayers
+        enable3D
+        onTrackingChange={() => {}}
+        onSummaryClick={mockOnSummaryClick}
+      />,
+    );
+
+    const summaryButton = screen.getByText('domains.maps.buttons.summary').closest('button');
+    expect(summaryButton).toBeEnabled();
+
+    if (summaryButton) {
+      fireEvent.click(summaryButton);
+    }
+    expect(mockOnSummaryClick).toHaveBeenCalledTimes(1);
+    expect(mockHandleSetMode).not.toHaveBeenCalled();
+  });
+
+  it('should disable summary button when onSummaryClick is not provided', () => {
+    (mediaQuery.default as jest.Mock).mockImplementation((query) => {
+      if (query === '(min-width:1430px)') return false;
+      return true;
+    });
+
+    render(
+      <MapButtons
+        handleSetMapMode={mockHandleSetMode}
+        currentMapMode={MAP_MODES.TWO_D_VIEW}
+        hasLayers
+        enable3D
+        onTrackingChange={() => {}}
+      />,
+    );
+
+    const summaryButton = screen.getByText('domains.maps.buttons.summary').closest('button');
+    expect(summaryButton).toBeDisabled();
+  });
+
+  it('should disable summary button when hasLayers is false even with onSummaryClick', () => {
+    const mockOnSummaryClick = jest.fn();
+    (mediaQuery.default as jest.Mock).mockImplementation((query) => {
+      if (query === '(min-width:1430px)') return false;
+      return true;
+    });
+
+    render(
+      <MapButtons
+        handleSetMapMode={mockHandleSetMode}
+        currentMapMode={MAP_MODES.TWO_D_VIEW}
+        hasLayers={false}
+        enable3D
+        onTrackingChange={() => {}}
+        onSummaryClick={mockOnSummaryClick}
+      />,
+    );
+
+    const summaryButton = screen.getByText('domains.maps.buttons.summary').closest('button');
+    expect(summaryButton).toBeDisabled();
+
+    if (summaryButton) {
+      fireEvent.click(summaryButton);
+    }
+    expect(mockOnSummaryClick).not.toHaveBeenCalled();
+    expect(mockHandleSetMode).not.toHaveBeenCalled();
+  });
 });

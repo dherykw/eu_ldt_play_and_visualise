@@ -322,6 +322,10 @@
         "signal_lost": "Die Verbindung zur Standortabfrage wurde unterbrochen",
         "orientation_unsupported": "Orientierung nicht unterstützt. Bitte Kompass prüfen",
         "orientation_signal_lost": "Die Verbindung zum Abrufen der Ausrichtung wurde verloren"
+      },
+      "summary": {
+        "mapSummaryError": "Beim Laden der Kartenübersicht ist ein Fehler aufgetreten. \nBitte versuchen Sie es später erneut.",
+        "loading": "Lade Kartenübersicht..."
       }
     },
     "cookies": {

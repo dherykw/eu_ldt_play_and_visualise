@@ -63,6 +63,7 @@ function MapSummary({
           layers={layersData}
           plots={plotsData}
           translation={t}
+          onClose={onClose}
         />
       }
     />

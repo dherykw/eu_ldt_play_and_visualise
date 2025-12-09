@@ -26,7 +26,7 @@ export default function MapSummaryDialog({
       content={content}
       onClose={onClose}
       buttons={[]}
-      variants={{ scope: 'export' }}
+      variants={{ scope: 'summary' }}
     />
   );
 }

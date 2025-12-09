@@ -6,12 +6,14 @@
  */
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import CloseIcon from '@mui/icons-material/Close';
-import { Box, Typography, useTheme } from '@mui/material';
+import ErrorIcon from '@mui/icons-material/Error';
+import { Box, CircularProgress, Typography, useTheme } from '@mui/material';
 import { GridColDef } from '@mui/x-data-grid';
 import React from 'react';
 import { DataLayerModel } from '../../models/dataLayers.model';
 import { MunicipalitiesModel } from '../../models/municipalities.model';
 import { LayerMapSummary, PlotMapSummary } from '../../utils/mapSummary';
+import PVButton from '../PVButton/PVButton';
 import PVDataGrid from '../PVDataGrid/PVDataGrid';
 
 interface MapSummaryContentProps {
@@ -25,6 +27,7 @@ interface MapSummaryContentProps {
   readonly dataLayers: DataLayerModel[];
   readonly translation: (key: string) => string;
   readonly mapScope?: string;
+  readonly onClose: () => void;
 }
 
 export default function MapSummaryContent({
@@ -38,15 +41,50 @@ export default function MapSummaryContent({
   plots,
   dataLayers,
   translation,
+  onClose,
 }: MapSummaryContentProps): React.ReactElement {
   const theme = useTheme();
 
   if (isLoading) {
-    return <p>Loading...</p>;
+    return (
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+        <CircularProgress size="16px" />
+        <Typography sx={{ ...theme.typography.bodyMedium }}>
+          {translation('domains.maps.summary.loading')}
+        </Typography>{' '}
+      </Box>
+    );
   }
 
   if (error) {
-    return <p>Error: {error}</p>;
+    return (
+      <Box
+        sx={{
+          width: '100%',
+          height: '100%',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          flexDirection: 'column',
+        }}
+      >
+        <ErrorIcon sx={{ color: theme.palette.error.main, marginBottom: '8px' }} />
+        <Typography
+          sx={{
+            whiteSpace: 'pre-line',
+            ...theme.typography.bodyMedium,
+            color: theme.palette.error.main,
+            textAlign: 'center',
+            marginBottom: '16px',
+          }}
+        >
+          {translation('domains.maps.summary.mapSummaryError')}
+        </Typography>
+        <PVButton onClick={() => onClose()} variants={{ type: 'primary', scope: 'summary' }}>
+          {translation('common.close')}
+        </PVButton>
+      </Box>
+    );
   }
 
   const municipalityColumns: GridColDef<MunicipalitiesModel>[] = [

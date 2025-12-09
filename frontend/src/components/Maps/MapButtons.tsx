@@ -98,7 +98,7 @@ function RenderButtonsOrMenu(props: {
   const getButtonState = (button: Config) => {
     const isCurrent = currentMapMode === button.mode;
     const compareDisabled = button.mode === MAP_MODES.COMPARE && !hasLayers;
-    const summaryDisabled = button.mode === MAP_MODES.SUMMARY && !hasLayers;
+    const summaryDisabled = button.mode === MAP_MODES.SUMMARY && (!hasLayers || !onSummaryClick);
     const threeDDisabled = button.mode === MAP_MODES.THREE_D_VIEW && !enable3D;
     const modeDisabled = !enabledModes.has(button.mode);
     const isDisabled =

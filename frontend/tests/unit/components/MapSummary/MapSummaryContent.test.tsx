@@ -519,7 +519,7 @@ describe('MapSummaryContent', () => {
       );
 
       const gridsWithZeroRows = screen.getAllByText('DataGrid with 0 rows');
-      expect(gridsWithZeroRows).toHaveLength(4);
+      expect(gridsWithZeroRows).toHaveLength(2);
     });
 
     it('renders all grids with multiple data items', () => {

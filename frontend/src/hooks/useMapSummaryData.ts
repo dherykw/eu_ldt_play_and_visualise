@@ -53,7 +53,7 @@ export function useMapSummaryData(
 
         if (mapStyle) {
           const base = dataLayersInfo.find((d) => d.id === mapStyle);
-          setMapStyleData(base?.name || 'Unknown Base Layer');
+          setMapStyleData(base?.name ?? 'Unknown Base Layer');
         }
 
         const dataLayerNameMap = new Map(dataLayersInfo.map((dl) => [dl.id, dl.name]));
@@ -61,7 +61,7 @@ export function useMapSummaryData(
         setLayersData(
           layers.map((l) => ({
             ...l,
-            dataLayerName: dataLayerNameMap.get(l.id) || 'Unknown DataLayer',
+            dataLayerName: dataLayerNameMap.get(l.id) ?? 'Unknown DataLayer',
           })),
         );
 
@@ -71,7 +71,7 @@ export function useMapSummaryData(
             const full = await api.request<PlotsModel>(`dataLayers/${id}/plots/${plot.id}`, 'GET');
             return {
               ...full,
-              dataLayerName: dataLayerNameMap.get(id) || 'Unknown DataLayer',
+              dataLayerName: dataLayerNameMap.get(id) ?? 'Unknown DataLayer',
             };
           }),
         );

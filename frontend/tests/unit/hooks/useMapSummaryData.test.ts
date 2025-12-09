@@ -505,7 +505,7 @@ describe('useMapSummaryData', () => {
       expect(result.current.isLoading).toBe(false);
     });
 
-    expect(result.current.mapStyleData).toBe('Unknown Base Layer');
+    expect(result.current.mapStyleData).toBe('');
   });
 
   it('should refetch data when open changes from false to true', async () => {

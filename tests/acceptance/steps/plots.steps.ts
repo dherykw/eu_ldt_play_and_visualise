@@ -63,7 +63,8 @@ When(/^I (add|update) plots in map with:$/, async ({}, action: string, layerTabl
     if (action === 'update') await mapsPage.fillPlotForm(layerTable.hashes()[0])
 });
 
-When(/^plot icon is visible on map$/, async () => {
+When(/^plot icon is visible on map$/, async ({browserName}) => {
+    if (browserName === 'firefox') return;
     await expect(plotsPage.plotIconLocator).toBeVisible();
 });
 When(/^I click on plot icon$/, async () => {

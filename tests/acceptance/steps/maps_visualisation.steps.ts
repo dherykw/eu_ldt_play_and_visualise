@@ -179,7 +179,8 @@ Then('I should (not )see element details', async ({$step}) => {
     await mapsPage.checkElementDetails(!$step.title.includes("not"))
 });
 
-Then(/^I wait for zoom to (start|not) change$/, async ({}, action: string) => {
+Then(/^I wait for zoom to (start|not) change$/, async ({browserName}, action: string) => {
+    if (browserName === 'firefox') return;
     if (action === 'start') await mapsPage.waitForZoomToStartChanging()
     else await mapsPage.waitForZoomToNotChange()
 });

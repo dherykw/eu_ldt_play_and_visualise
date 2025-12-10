@@ -1,20 +1,4 @@
-kind: PersistentVolume
-apiVersion: v1
-metadata:
-  name: postgres-pv
-  labels:
-    type: local
-    app: tool1
-spec:
-  storageClassName: "standard"
-  capacity:
-    storage: 1Gi
-  accessModes:
-    - ReadWriteMany
-  persistentVolumeReclaimPolicy: Retain
-  hostPath:
-    path: "/opt/postgres"
----
+
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:

@@ -56,12 +56,35 @@ export default function PVDialogTheme(theme: Theme) {
         },
         summary: {
           '& .MuiDialog-paper': {
-            width: '750px',
-            maxWidth: 'none',
-            height: '650px',
+            width: '70%',
+            height: '80%',
+            minWidth: '320px',
+            minHeight: '400px',
             display: 'flex',
             flexDirection: 'column',
-            padding: '24px',
+            padding: '16px',
+            [theme.breakpoints.up('sm')]: {
+              width: '85%',
+              height: '85%',
+              minHeight: '500px',
+              padding: '20px',
+            },
+            [theme.breakpoints.up('md')]: {
+              width: '75%',
+              height: '80%',
+              minWidth: '700px',
+              minHeight: '650px',
+              padding: '24px',
+            },
+            [theme.breakpoints.up('lg')]: {
+              width: '70%',
+              height: '80%',
+            },
+            [theme.breakpoints.up('xl')]: {
+              width: '60%',
+              height: '80%',
+            },
+            maxWidth: 'none',
           },
           '& .MuiDialogTitle-root': {
             padding: '0px',

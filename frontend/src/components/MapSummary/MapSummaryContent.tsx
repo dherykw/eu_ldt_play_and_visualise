@@ -4,8 +4,8 @@
  * Authors:
  *   Luis Aviles
  */
+import CancelIcon from '@mui/icons-material/Cancel';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
-import CloseIcon from '@mui/icons-material/Close';
 import ErrorIcon from '@mui/icons-material/Error';
 import { Box, CircularProgress, Typography, useTheme } from '@mui/material';
 import { GridColDef } from '@mui/x-data-grid';
@@ -279,9 +279,9 @@ export default function MapSummaryContent({
         const isInteractive = params.row.configuration?.interactive;
         const interactive = String(isInteractive) === 'true';
         return interactive ? (
-          <CheckCircleIcon sx={{ color: 'green' }} />
+          <CheckCircleIcon sx={{ color: theme.palette.success.main }} />
         ) : (
-          <CloseIcon sx={{ color: 'red' }} />
+          <CancelIcon sx={{ color: theme.palette.error.main }} />
         );
       },
     },

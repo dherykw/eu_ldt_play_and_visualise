@@ -51,13 +51,14 @@ export class ReportsPage extends CommonPage {
             const adding = frequencyObject['Start Date'] === 'Tomorrow' ? 1 : 0;
             const day = String((new Date()).getDate() + adding)
             await this.page.getByRole('button', {name: 'Choose date'}).click()
-            await this.page.getByRole('gridcell', {name: day, exact: true}).click()
+            await this.page.getByRole('gridcell', {name: day, exact: true}).click({delay: 100})
+            if (await this.page.getByRole('dialog').getByRole('button', {name: 'OK'}).isVisible()) await this.page.getByRole('dialog').getByRole('button', {name: 'OK'}).click()
         }
         if (frequencyObject.Time !== undefined && frequencyObject.Time !== '') {
             const time = String((new Date()).getHours() + 1);
             await this.page.getByRole('button', {name: 'Choose time'}).click()
             await this.page.getByRole('option', {name: `${time} hours`, exact: true}).click()
-            await this.page.getByRole('dialog').getByRole('button', {name: 'OK'}).click();
+            await this.page.getByRole('dialog').getByRole('button', {name: 'OK'}).click({delay: 100});
         }
 
 

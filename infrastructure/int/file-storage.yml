@@ -7,8 +7,6 @@ spec:
   accessModes:
     - ReadWriteOnce
   persistentVolumeReclaimPolicy: Retain
-  hostPath:
-    path: "/opt/postgres"
   resources:
     requests:
       storage: 10Gi

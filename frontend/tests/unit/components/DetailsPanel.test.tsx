@@ -187,11 +187,11 @@ describe('DetailsPanel Component', () => {
       expect(screen.queryByText('domains.maps.mapDetails.title')).not.toBeInTheDocument();
     });
 
-    it('should render info icon when properties exist', () => {
+    it('should render accordion when properties exist', () => {
       const properties = { test: 'value' };
       render(<DetailsPanel properties={properties} onClose={mockOnClose} plots={mockPlots} />);
 
-      expect(screen.getByTestId('InfoOutlineIcon')).toBeInTheDocument();
+      expect(screen.getByText('domains.maps.mapDetails.title')).toBeInTheDocument();
     });
 
     it('should render close button', () => {
@@ -254,8 +254,6 @@ describe('DetailsPanel Component', () => {
 
       const clearIcon = screen.getByTestId('ClearIcon');
       expect(clearIcon).toBeInTheDocument();
-
-      expect(screen.getByTestId('InfoOutlineIcon')).toBeInTheDocument();
     });
 
     it('should render ViewProperties component with transformed data', () => {

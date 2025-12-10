@@ -6,58 +6,16 @@
  */
 import { Op, Transaction } from 'sequelize';
 import { Instance } from '../models/instance.model.js';
-import { InstanceCreationData } from '../types/instance.types.js';
+import {
+  InstanceCreationData,
+  ReportInstance,
+} from '../types/instance.types.js';
 import { FilterParams } from '../types/filter.type.js';
 import { MapScope } from '../types/map.types.js';
 import { createDocumentService } from './document.service.js';
 import { sequelize } from '@config/db.js';
 import { buildQuery } from '../utils/buildQueryFilter.js';
-
-export interface ReportInstance {
-  id: string;
-  created_at: Date;
-  report_id: string;
-  report?: {
-    id: string;
-    name: string;
-    owner_id: string;
-    scope: MapScope;
-    map_id: string;
-  };
-  document?: {
-    id: string;
-    content: Buffer;
-    created_at: Date;
-  };
-}
-
-function toReportInstance(instance: Partial<ReportInstance>): ReportInstance {
-  const resultInstance: ReportInstance = {
-    id: instance.id!,
-    created_at: instance.created_at!,
-    report_id: instance.report_id!,
-  };
-
-  if (instance.report) {
-    resultInstance.report = {
-      id: instance.report.id,
-      name: instance.report.name,
-      owner_id: instance.report.owner_id,
-      scope: instance.report.scope,
-      map_id: instance.report.map_id,
-    } as ReportInstance['report'];
-  }
-
-  if (instance.document) {
-    resultInstance.document = {
-      id: instance.document.id,
-      content: instance.document.content,
-      created_at: instance.document.created_at,
-    } as ReportInstance['document'];
-  }
-
-  return resultInstance;
-}
+import { toReportInstance } from '../utils/instance.mapper.js';
 
 export async function createInstanceService(
   data: InstanceCreationData,
@@ -90,7 +48,20 @@ export async function createInstanceWithDocumentService(
     await createDocumentService(content, instance.id, transaction);
     await transaction.commit();
 
-    return toReportInstance(instance);
+    const fullInstance = await Instance.findByPk(instance.id, {
+      include: [
+        {
+          association: 'report',
+          attributes: ['id', 'name', 'owner_id', 'scope', 'map_id'],
+        },
+        {
+          association: 'document',
+          attributes: ['id', 'content', 'created_at'],
+        },
+      ],
+    });
+
+    return toReportInstance(fullInstance!);
   } catch (error) {
     await transaction.rollback();
     throw error;

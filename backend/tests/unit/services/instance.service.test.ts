@@ -113,14 +113,25 @@ describe('InstanceService', () => {
     const mockPdfBuffer = Buffer.from('PDF content');
 
     it('should create instance with document successfully', async () => {
-      const mockInstance = {
+      const mockInstanceCreated = {
         id: mockInstanceId,
         created_at: mockCreatedAt,
         report_id: mockReportId,
       };
 
+      const mockInstanceFull = {
+        id: mockInstanceId,
+        created_at: mockCreatedAt,
+        report_id: mockReportId,
+        document: {
+          id: mockDocumentId,
+          created_at: mockCreatedAt,
+        },
+      };
+
       vi.mocked(sequelize.transaction).mockResolvedValue(mockTransaction);
-      vi.mocked(Instance.create).mockResolvedValue(mockInstance as any);
+      vi.mocked(Instance.create).mockResolvedValue(mockInstanceCreated as any);
+      vi.mocked(Instance.findByPk).mockResolvedValue(mockInstanceFull as any);
       vi.mocked(documentService.createDocumentService).mockResolvedValue({
         id: mockDocumentId,
         created_at: mockCreatedAt,
@@ -142,9 +153,21 @@ describe('InstanceService', () => {
         mockInstanceId,
         mockTransaction
       );
+      expect(Instance.findByPk).toHaveBeenCalledWith(mockInstanceId, {
+        include: [
+          {
+            association: 'report',
+            attributes: ['id', 'name', 'owner_id', 'scope', 'map_id'],
+          },
+          {
+            association: 'document',
+            attributes: ['id', 'content', 'created_at'],
+          },
+        ],
+      });
       expect(mockTransaction.commit).toHaveBeenCalled();
       expect(mockTransaction.rollback).not.toHaveBeenCalled();
-      expect(result).toEqual(mockInstance);
+      expect(result).toEqual(mockInstanceFull);
     });
 
     it('should rollback transaction if instance creation fails', async () => {
@@ -247,7 +270,7 @@ describe('InstanceService', () => {
         },
         document: {
           id: mockDocumentId,
-          content: 'Document content',
+          content: Buffer.from('Document content'),
           created_at: mockCreatedAt,
         },
       };
@@ -281,8 +304,8 @@ describe('InstanceService', () => {
         },
         document: {
           id: mockDocumentId,
-          content: 'Document content',
           created_at: mockCreatedAt,
+          content: Buffer.from('Document content'),
         },
       });
     });

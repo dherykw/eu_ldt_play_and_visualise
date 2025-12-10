@@ -7,6 +7,7 @@
  */
 import { Report } from '@models/report.model.js';
 import { Map } from '@models/map.model.js';
+import { Instance } from '@models/instance.model.js';
 import { col, fn, Op, where } from 'sequelize';
 import { MapDatalayer } from '@models/mapDatalayer.model.js';
 import { MapPlot } from '@models/mapPlot.model.js';
@@ -430,6 +431,30 @@ function buildReportPermissionFilter(userId: string, userRoles: string[]) {
   return { id: { [Op.eq]: null } };
 }
 
+async function getInstanceCountByReportIds(
+  reportIds: string[]
+): Promise<Record<string, number>> {
+  const counts = await Instance.findAll({
+    attributes: ['report_id', [fn('COUNT', col('id')), 'count']],
+    where: { report_id: { [Op.in]: reportIds } },
+    group: ['report_id'],
+    raw: true,
+  });
+
+  const countMap: Record<string, number> = {};
+  counts.forEach((item: any) => {
+    countMap[item.report_id] = Number.parseInt(item.count, 10);
+  });
+
+  reportIds.forEach((reportId) => {
+    if (!(reportId in countMap)) {
+      countMap[reportId] = 0;
+    }
+  });
+
+  return countMap;
+}
+
 export async function listReportsService(
   filters: FilterParams[],
   userId: string,
@@ -453,9 +478,14 @@ export async function listReportsService(
     order: [['createdAt', 'DESC']],
   });
 
-  const reportsResponse: ReportResponseData[] = reports.map((report) =>
-    toReportResponse(report)
-  );
+  const reportIds = reports.map((report) => report.dataValues.id);
+  const instanceCounts = await getInstanceCountByReportIds(reportIds);
+
+  const reportsResponse: ReportResponseData[] = reports.map((report) => {
+    const reportId = report.dataValues.id;
+    const instanceCount = instanceCounts[reportId] ?? 0;
+    return toReportResponse(report, instanceCount);
+  });
 
   return reportsResponse;
 }

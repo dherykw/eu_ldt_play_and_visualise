@@ -64,14 +64,14 @@ export async function processReportInstanceGeneration(
   try {
     let mapData: MapResponse | null;
     try {
-      mapData = await getMapByIdService((report as any).map_id);
+      mapData = await getMapByIdService(report.map_id);
     } catch (error) {
       logger.error(
-        `Failed to fetch map for report ${(report as any).id}: ${error instanceof Error ? error.message : String(error)}`
+        `Failed to fetch map for report ${report.id}: ${String(error)}`
       );
       await updateReportNextRun(
-        (report as any).id,
-        (report as any).frecuency,
+        report.id,
+        report.frecuency,
         currentDateUtc,
         nextRunDateUtc
       );
@@ -79,11 +79,11 @@ export async function processReportInstanceGeneration(
     }
 
     if (!mapData) {
-      logger.error(`Map not found for report ${(report as any).id}`);
+      logger.error(`Map not found for report ${report.id}`);
       await updateReportNextRun(
-        (report as any).id,
-        (report as any).frecuency,
-        (report as any).next_run ?? currentDateUtc,
+        report.id,
+        report.frecuency,
+        report.next_run ?? currentDateUtc,
         nextRunDateUtc
       );
       return false;
@@ -93,16 +93,16 @@ export async function processReportInstanceGeneration(
     try {
       pdfBuffer = await generateReportFileService(
         mapData,
-        (report as any).id,
+        report.id,
         currentDateUtc
       );
     } catch (error) {
       logger.error(
-        `Failed to generate PDF for report ${(report as any).id}: ${error instanceof Error ? error.message : String(error)}`
+        `Failed to generate PDF for report ${report.id}: ${String(error)}`
       );
       await updateReportNextRun(
-        (report as any).id,
-        (report as any).frecuency,
+        report.id,
+        report.frecuency,
         currentDateUtc,
         nextRunDateUtc
       );
@@ -113,15 +113,15 @@ export async function processReportInstanceGeneration(
 
     try {
       const instance = await createInstanceService(
-        { report_id: (report as any).id },
+        { report_id: report.id },
         transaction
       );
 
       await createDocumentService(pdfBuffer, instance.id, transaction);
 
       await updateReportNextRun(
-        (report as any).id,
-        (report as any).frecuency,
+        report.id,
+        report.frecuency,
         currentDateUtc,
         nextRunDateUtc,
         transaction
@@ -133,21 +133,19 @@ export async function processReportInstanceGeneration(
     } catch (error) {
       await transaction.rollback();
 
-      logger.error(
-        `Failed to process report ${(report as any).id}: ${error instanceof Error ? error.message : String(error)}`
-      );
+      logger.error(`Failed to process report ${report.id}: ${String(error)}`);
 
       await updateReportNextRun(
-        (report as any).id,
-        (report as any).frecuency,
+        report.id,
+        report.frecuency,
         currentDateUtc,
-        (report as any).next_run
+        report.next_run ?? currentDateUtc
       );
       return false;
     }
   } catch (error) {
     logger.error(
-      `Unexpected error processing report ${(report as any).id}: ${error instanceof Error ? error.message : String(error)}`
+      `Unexpected error processing report ${report.id}: ${String(error)}`
     );
     return false;
   }
@@ -166,9 +164,7 @@ export async function processScheduledReports(
       QUERY_LOOKAHEAD_SECONDS
     );
   } catch (error) {
-    logger.error(
-      `Failed to find reports due for execution: ${error instanceof Error ? error.message : String(error)}`
-    );
+    logger.error(`Failed to find reports due for execution: ${String(error)}`);
     return {
       found: 0,
       processed: 0,
@@ -176,20 +172,14 @@ export async function processScheduledReports(
   }
 
   for (const report of reports) {
-    try {
-      const success = await processReportInstanceGeneration(
-        report,
-        logger,
-        currentTime,
-        (report as any).next_run
-      );
-      if (success) {
-        processedCount++;
-      }
-    } catch (error) {
-      logger.error(
-        `Error processing individual report: ${error instanceof Error ? error.message : String(error)}`
-      );
+    const success = await processReportInstanceGeneration(
+      report,
+      logger,
+      currentTime,
+      report.next_run ?? currentTime
+    );
+    if (success) {
+      processedCount++;
     }
   }
 
@@ -211,7 +201,7 @@ export async function getNextScheduledRun(): Promise<Date | null> {
     limit: 1,
   });
 
-  return (report as any)?.next_run ?? null;
+  return report?.next_run ?? null;
 }
 
 export async function executeScheduledInstanceGeneration(
@@ -237,13 +227,11 @@ export async function executeScheduledInstanceGeneration(
       error: null,
     };
   } catch (error) {
-    const errorMessage = error instanceof Error ? error.message : String(error);
-
-    logger.error(`Error in scheduled instance generation: ${errorMessage}`);
+    logger.error(`Error in scheduled instance generation: ${String(error)}`);
 
     return {
       nextIntervalSeconds: MAX_TASK_INTERVAL_SECONDS,
-      error: errorMessage,
+      error: String(error),
     };
   }
 }

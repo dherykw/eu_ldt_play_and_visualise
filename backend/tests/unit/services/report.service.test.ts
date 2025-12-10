@@ -9,6 +9,7 @@ import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { Op } from 'sequelize';
 import { Report } from '../../../src/models/report.model.js';
 import { Map } from '../../../src/models/map.model.js';
+import { Instance } from '../../../src/models/instance.model.js';
 import { MapDatalayer } from '../../../src/models/mapDatalayer.model.js';
 import { Plot } from '../../../src/models/plot.model.js';
 import {
@@ -33,6 +34,7 @@ import { Roles } from '../../../src/types/roles.enum.js';
 
 vi.mock('../../../src/models/report.model.js');
 vi.mock('../../../src/models/map.model.js');
+vi.mock('../../../src/models/instance.model.js');
 vi.mock('../../../src/models/mapDatalayer.model.js');
 vi.mock('../../../src/models/plot.model.js');
 vi.mock('../../../src/utils/assetHelper.js');
@@ -469,7 +471,7 @@ describe('Report Service', () => {
         description: 'Test Description',
         scope: 'PUBLIC' as MapScope,
         layers: [],
-        frecuency: 'weekly',
+        frecuency: TEST_REPORT_FREQUENCY,
       };
 
       const mockMap = { id: mapId };
@@ -516,30 +518,34 @@ describe('Report Service', () => {
 
       const mockReports = [
         {
-          id: 'report-1',
-          name: 'Test Report',
-          description: 'Description 1',
-          owner_id: 'user-1',
-          map_id: 'map-1',
-          scope: 'PUBLIC' as MapScope,
-          layers: [],
-          plots: [],
-          frecuency: TEST_REPORT_FREQUENCY,
-          createdAt: new Date(),
-          updatedAt: new Date(),
+          dataValues: {
+            id: 'report-1',
+            name: 'Test Report',
+            description: 'Description 1',
+            owner_id: 'user-1',
+            map_id: 'map-1',
+            scope: 'PUBLIC' as MapScope,
+            layers: [],
+            plots: [],
+            frecuency: TEST_REPORT_FREQUENCY,
+            createdAt: new Date(),
+            updatedAt: new Date(),
+          },
         },
         {
-          id: 'report-2',
-          name: 'Test Report',
-          description: 'Description 2',
-          owner_id: 'user-2',
-          map_id: 'map-1',
-          scope: 'RESTRICTED' as MapScope,
-          layers: [],
-          plots: [],
-          frecuency: 'DTSTART=20250101T000000Z\nFREQ=MONTHLY',
-          createdAt: new Date(),
-          updatedAt: new Date(),
+          dataValues: {
+            id: 'report-2',
+            name: 'Test Report',
+            description: 'Description 2',
+            owner_id: 'user-2',
+            map_id: 'map-1',
+            scope: 'RESTRICTED' as MapScope,
+            layers: [],
+            plots: [],
+            frecuency: TEST_REPORT_FREQUENCY,
+            createdAt: new Date(),
+            updatedAt: new Date(),
+          },
         },
       ];
 
@@ -558,6 +564,7 @@ describe('Report Service', () => {
       };
 
       vi.mocked(Report.findAll).mockResolvedValue(mockReports as any);
+      vi.mocked(Instance.findAll).mockResolvedValue([]);
 
       const result = await listReportsService(filters, userId, userRoles);
 
@@ -580,17 +587,19 @@ describe('Report Service', () => {
 
       const mockReports = [
         {
-          id: 'report-1',
-          name: 'Test Report',
-          description: 'Description 1',
-          owner_id: 'user-1',
-          map_id: 'map-1',
-          scope: 'PUBLIC' as MapScope,
-          layers: [],
-          plots: [],
-          frecuency: 'DTSTART=20250101T000000Z\nFREQ=WEEKLY',
-          createdAt: new Date(),
-          updatedAt: new Date(),
+          dataValues: {
+            id: 'report-1',
+            name: 'Test Report',
+            description: 'Description 1',
+            owner_id: 'user-1',
+            map_id: 'map-1',
+            scope: 'PUBLIC' as MapScope,
+            layers: [],
+            plots: [],
+            frecuency: TEST_REPORT_FREQUENCY,
+            createdAt: new Date(),
+            updatedAt: new Date(),
+          },
         },
       ];
 
@@ -609,6 +618,7 @@ describe('Report Service', () => {
       };
 
       vi.mocked(Report.findAll).mockResolvedValue(mockReports as any);
+      vi.mocked(Instance.findAll).mockResolvedValue([]);
 
       const result = await listReportsService(filters, userId, userRoles);
 
@@ -629,17 +639,19 @@ describe('Report Service', () => {
 
       const mockReports = [
         {
-          id: 'report-1',
-          name: 'Test Report',
-          description: 'Description 1',
-          owner_id: 'user-1',
-          map_id: 'map-1',
-          scope: 'PUBLIC' as MapScope,
-          layers: [],
-          plots: [],
-          frecuency: 'DTSTART=20250101T000000Z\nFREQ=WEEKLY',
-          createdAt: new Date(),
-          updatedAt: new Date(),
+          dataValues: {
+            id: 'report-1',
+            name: 'Test Report',
+            description: 'Description 1',
+            owner_id: 'user-1',
+            map_id: 'map-1',
+            scope: 'PUBLIC' as MapScope,
+            layers: [],
+            plots: [],
+            frecuency: TEST_REPORT_FREQUENCY,
+            createdAt: new Date(),
+            updatedAt: new Date(),
+          },
         },
       ];
 
@@ -657,6 +669,7 @@ describe('Report Service', () => {
       };
 
       vi.mocked(Report.findAll).mockResolvedValue(mockReports as any);
+      vi.mocked(Instance.findAll).mockResolvedValue([]);
 
       const result = await listReportsService(filters, userId, userRoles);
 
@@ -676,17 +689,19 @@ describe('Report Service', () => {
 
       const mockReports = [
         {
-          id: 'report-1',
-          name: 'Test Report',
-          description: 'Description 1',
-          owner_id: 'user-1',
-          map_id: 'map-1',
-          scope: 'PUBLIC' as MapScope,
-          layers: [],
-          plots: [],
-          frecuency: 'DTSTART=20250101T000000Z\nFREQ=WEEKLY',
-          createdAt: new Date(),
-          updatedAt: new Date(),
+          dataValues: {
+            id: 'report-1',
+            name: 'Test Report',
+            description: 'Description 1',
+            owner_id: 'user-1',
+            map_id: 'map-1',
+            scope: 'PUBLIC' as MapScope,
+            layers: [],
+            plots: [],
+            frecuency: TEST_REPORT_FREQUENCY,
+            createdAt: new Date(),
+            updatedAt: new Date(),
+          },
         },
       ];
 
@@ -705,6 +720,7 @@ describe('Report Service', () => {
       };
 
       vi.mocked(Report.findAll).mockResolvedValue(mockReports as any);
+      vi.mocked(Instance.findAll).mockResolvedValue([]);
 
       const result = await listReportsService(filters, userId);
 
@@ -749,17 +765,19 @@ describe('Report Service', () => {
 
       const mockReports = [
         {
-          id: 'report-1',
-          name: 'Test Report',
-          description: 'Description 1',
-          owner_id: 'user-1',
-          map_id: 'map-1',
-          scope: 'PUBLIC' as MapScope,
-          layers: [],
-          plots: [],
-          frecuency: 'DTSTART=20250101T000000Z\nFREQ=WEEKLY',
-          createdAt: new Date(),
-          updatedAt: new Date(),
+          dataValues: {
+            id: 'report-1',
+            name: 'Test Report',
+            description: 'Description 1',
+            owner_id: 'user-1',
+            map_id: 'map-1',
+            scope: 'PUBLIC' as MapScope,
+            layers: [],
+            plots: [],
+            frecuency: TEST_REPORT_FREQUENCY,
+            createdAt: new Date(),
+            updatedAt: new Date(),
+          },
         },
       ];
 
@@ -775,6 +793,7 @@ describe('Report Service', () => {
       };
 
       vi.mocked(Report.findAll).mockResolvedValue(mockReports as any);
+      vi.mocked(Instance.findAll).mockResolvedValue([]);
 
       const result = await listReportsService([], userId, userRoles);
 
@@ -792,17 +811,19 @@ describe('Report Service', () => {
 
       const mockReports = [
         {
-          id: 'report-1',
-          name: 'Test Report',
-          description: 'Description 1',
-          owner_id: 'user-1',
-          map_id: 'map-1',
-          scope: 'PUBLIC' as MapScope,
-          layers: [],
-          plots: [],
-          frecuency: 'DTSTART=20250101T000000Z\nFREQ=WEEKLY',
-          createdAt: new Date(),
-          updatedAt: new Date(),
+          dataValues: {
+            id: 'report-1',
+            name: 'Test Report',
+            description: 'Description 1',
+            owner_id: 'user-1',
+            map_id: 'map-1',
+            scope: 'PUBLIC' as MapScope,
+            layers: [],
+            plots: [],
+            frecuency: TEST_REPORT_FREQUENCY,
+            createdAt: new Date(),
+            updatedAt: new Date(),
+          },
         },
       ];
 
@@ -815,6 +836,7 @@ describe('Report Service', () => {
       };
 
       vi.mocked(Report.findAll).mockResolvedValue(mockReports as any);
+      vi.mocked(Instance.findAll).mockResolvedValue([]);
 
       const result = await listReportsService([], userId, userRoles);
 
@@ -834,17 +856,19 @@ describe('Report Service', () => {
 
       const mockReports = [
         {
-          id: 'report-1',
-          name: 'Test Report',
-          description: 'Description 1',
-          owner_id: 'user-1',
-          map_id: 'map-1',
-          scope: 'PUBLIC' as MapScope,
-          layers: [],
-          plots: [],
-          frecuency: 'DTSTART=20250101T000000Z\nFREQ=WEEKLY',
-          createdAt: new Date(),
-          updatedAt: new Date(),
+          dataValues: {
+            id: 'report-1',
+            name: 'Test Report',
+            description: 'Description 1',
+            owner_id: 'user-1',
+            map_id: 'map-1',
+            scope: 'PUBLIC' as MapScope,
+            layers: [],
+            plots: [],
+            frecuency: TEST_REPORT_FREQUENCY,
+            createdAt: new Date(),
+            updatedAt: new Date(),
+          },
         },
       ];
 
@@ -857,6 +881,7 @@ describe('Report Service', () => {
       };
 
       vi.mocked(Report.findAll).mockResolvedValue(mockReports as any);
+      vi.mocked(Instance.findAll).mockResolvedValue([]);
 
       const result = await listReportsService([], userId, userRoles);
 
@@ -906,7 +931,7 @@ describe('Report Service', () => {
         scope: 'PRIVATE' as MapScope,
         layers: ['layer-2'],
         plots: ['plot-2'],
-        frecuency: 'DTSTART=20250101T000000Z\nFREQ=MONTHLY',
+        frecuency: TEST_REPORT_FREQUENCY,
       };
 
       const mockMap = { id: mapId };
@@ -919,7 +944,7 @@ describe('Report Service', () => {
           scope: 'PUBLIC',
           layers: ['layer-1'],
           plots: ['plot-1'],
-          frecuency: 'DTSTART=20250101T000000Z\nFREQ=WEEKLY',
+          frecuency: TEST_REPORT_FREQUENCY,
           map_id: mapId,
           owner_id: userId,
         },
@@ -1017,7 +1042,7 @@ describe('Report Service', () => {
         scope: 'PRIVATE' as MapScope,
         layers: ['layer-2'],
         plots: ['plot-2'],
-        frecuency: 'DTSTART=20250101T000000Z\nFREQ=MONTHLY',
+        frecuency: TEST_REPORT_FREQUENCY,
       };
 
       const mockMap = { id: mapId };
@@ -1030,7 +1055,7 @@ describe('Report Service', () => {
           scope: 'PUBLIC',
           layers: ['layer-1'],
           plots: ['plot-1'],
-          frecuency: 'DTSTART=20250101T000000Z\nFREQ=WEEKLY',
+          frecuency: TEST_REPORT_FREQUENCY,
           map_id: mapId,
           owner_id: userId,
         },
@@ -1097,7 +1122,7 @@ describe('Report Service', () => {
         scope: 'PRIVATE' as MapScope,
         layers: [],
         plots: [],
-        frecuency: 'DTSTART=20250101T000000Z\nFREQ=MONTHLY',
+        frecuency: TEST_REPORT_FREQUENCY,
       };
 
       vi.mocked(Map.findByPk).mockResolvedValue(null);
@@ -1140,7 +1165,7 @@ describe('Report Service', () => {
         scope: 'PRIVATE' as MapScope,
         layers: [],
         plots: [],
-        frecuency: 'DTSTART=20250101T000000Z\nFREQ=MONTHLY',
+        frecuency: TEST_REPORT_FREQUENCY,
       };
 
       const mockMap = { id: mapId };
@@ -1153,7 +1178,7 @@ describe('Report Service', () => {
           scope: 'PUBLIC',
           layers: [],
           plots: [],
-          frecuency: 'DTSTART=20250101T000000Z\nFREQ=WEEKLY',
+          frecuency: TEST_REPORT_FREQUENCY,
           map_id: mapId,
           owner_id: userId,
         },
@@ -1180,7 +1205,7 @@ describe('Report Service', () => {
         scope: 'PRIVATE' as MapScope,
         layers: [],
         plots: [],
-        frecuency: 'DTSTART=20250101T000000Z\nFREQ=MONTHLY',
+        frecuency: TEST_REPORT_FREQUENCY,
       };
 
       const mockMap = { id: mapId };
@@ -1193,7 +1218,7 @@ describe('Report Service', () => {
           scope: 'PUBLIC',
           layers: [],
           plots: [],
-          frecuency: 'DTSTART=20250101T000000Z\nFREQ=WEEKLY',
+          frecuency: TEST_REPORT_FREQUENCY,
           map_id: mapId,
           owner_id: userId,
         },
@@ -1221,7 +1246,7 @@ describe('Report Service', () => {
         description: 'Updated Description',
         scope: 'PRIVATE' as MapScope,
         layers: ['layer-2'],
-        frecuency: 'monthly',
+        frecuency: TEST_REPORT_FREQUENCY,
       };
 
       const mockMap = { id: mapId };

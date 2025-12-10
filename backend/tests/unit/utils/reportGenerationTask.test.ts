@@ -415,6 +415,46 @@ describe('processScheduledReports', () => {
 
     expect(result.found).toBe(5);
   });
+
+  it('should increment processedCount when reports are successfully processed', async () => {
+    const mockReports = [
+      {
+        id: 'report-1',
+        map_id: 'map-1',
+        frecuency: 'DTSTART:20250131T100000Z\nRRULE:FREQ=MONTHLY',
+        next_run: new Date('2025-02-28T10:00:00Z'),
+      },
+      {
+        id: 'report-2',
+        map_id: 'map-2',
+        frecuency: 'DTSTART:20250131T100000Z\nRRULE:FREQ=MONTHLY',
+        next_run: new Date('2025-02-28T10:00:00Z'),
+      },
+    ] as any;
+
+    const mockMapData = { id: 'map-1' };
+    const mockPdfBuffer = Buffer.from('pdf-content');
+    const mockInstance = { id: 'instance-1' };
+    const mockTransaction = {
+      commit: vi.fn(),
+      rollback: vi.fn(),
+    };
+
+    vi.mocked(Report.findAll).mockResolvedValue(mockReports);
+    vi.mocked(sequelize.transaction).mockResolvedValue(mockTransaction as any);
+    vi.mocked(getMapByIdService).mockResolvedValue(mockMapData as any);
+    vi.mocked(generateReportFileService).mockResolvedValue(mockPdfBuffer);
+    vi.mocked(createInstanceService).mockResolvedValue(mockInstance as any);
+    vi.mocked(createDocumentService).mockResolvedValue({} as any);
+    vi.mocked(Report.update).mockResolvedValue([1] as any);
+
+    const currentTime = new Date('2025-01-01T10:00:00Z');
+
+    const result = await processScheduledReports(mockLogger, currentTime);
+
+    expect(result.found).toBe(2);
+    expect(result.processed).toBe(2);
+  });
 });
 
 describe('getNextScheduledRun', () => {
@@ -542,7 +582,7 @@ describe('executeScheduledInstanceGeneration', () => {
 
     const result = await executeScheduledInstanceGeneration(mockLogger);
 
-    expect(result.error).toBe(error.message);
+    expect(result.error).toBe(`Error: Database connection failed`);
     expect(result.nextIntervalSeconds).toBe(MAX_TASK_INTERVAL_SECONDS);
     expect(mockLogger.error).toHaveBeenCalledWith(
       expect.stringContaining('Error in scheduled instance generation')

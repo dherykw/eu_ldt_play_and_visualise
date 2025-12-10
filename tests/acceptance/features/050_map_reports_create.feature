@@ -2,7 +2,7 @@
 # Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
 # Authors:
 #   Piotr Gajownik
-@TS12800 @TP12800 @mode:serial @technician
+@TS12800 @TP12800 @slow @mode:serial @technician
 Feature: [P&V-REP01] Create and configure a new report for a map
 
   Background:

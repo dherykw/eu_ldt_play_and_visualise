@@ -26,6 +26,18 @@ spec:
       hostname: tool1
       imagePullSecrets:
         - name: acr-secret
+
+       # ------------------- INIT CONTAINERS -------------------
+      initContainers:
+      - name: init-pgdata
+        image: busybox
+        command: ["sh", "-c", "mkdir -p /var/lib/postgresql/data/pgdata && chown -R 999:999 /var/lib/postgresql/data/pgdata"]
+        volumeMounts:
+        - name: tool1pgstorage
+          mountPath: /var/lib/postgresql/data
+      # -------------------------------------------------------
+
+
       containers:
       - name: tool1-be
         image: euldtshared.azurecr.io/eu-ldt-pv-int:_%CONTAINER_IMAGE_TOOL_BE_TAG%_

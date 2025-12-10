@@ -35,10 +35,17 @@ import {
 import { buildQuery } from '../utils/buildQueryFilter.js';
 import { FilterParams } from '../types/filter.type.js';
 import { Roles } from '../types/roles.enum.js';
-import { calculateNextRun } from '../utils/report.utils.js';
-import { generateReportFileService } from './report-file.service.js';
+import {
+  calculateNextRun,
+  generatePdf,
+  generatePlotImages,
+  preparePlotConfigurations,
+} from '../utils/report.utils.js';
 import { createInstanceWithDocumentService } from './instance.service.js';
 import { getMapByIdService } from './map.service.js';
+import { MapResponse } from '../utils/maps.mapper.js';
+import { exportMapAsImage } from './mapExport.service.js';
+import { ReportImageInput } from '../utils/PdfBuilder.js';
 
 function sanitizeDatabaseError(error: any): Error {
   if (error instanceof Error) {
@@ -643,6 +650,57 @@ export async function generateReportWithInstanceService(
   } catch (instanceError) {
     logger.error('Error creating instance with document', instanceError);
   }
+
+  return pdfBuffer;
+}
+
+export async function generateReportFileService(
+  mapData: MapResponse | null,
+  reportId: string,
+  reportDate: Date
+): Promise<Buffer> {
+  const MAIN_IMAGE_DIMENSIONS = { width: 1100, height: 620 };
+
+  if (!mapData) {
+    throw new Error('Map not found');
+  }
+
+  const report = await getReportWithMapAndPlotsByIdService(
+    mapData.id,
+    reportId
+  );
+
+  if (!report) {
+    throw new Error('Report not found');
+  }
+
+  const exportMapData = {
+    format: 'png',
+    width: MAIN_IMAGE_DIMENSIONS.width,
+    height: MAIN_IMAGE_DIMENSIONS.height,
+    legend: true,
+  };
+
+  const mapImage = await exportMapAsImage(
+    mapData,
+    exportMapData,
+    report.layers
+  );
+
+  const plotConfigurations = preparePlotConfigurations(report);
+  const plotImages: ReportImageInput[] = await generatePlotImages(
+    plotConfigurations,
+    exportMapData.width,
+    exportMapData.height
+  );
+
+  const pdfBuffer = await generatePdf(
+    report,
+    mapImage,
+    MAIN_IMAGE_DIMENSIONS,
+    reportDate,
+    plotImages
+  );
 
   return pdfBuffer;
 }

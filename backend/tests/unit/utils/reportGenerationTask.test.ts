@@ -18,14 +18,14 @@ import {
 import { Report } from '../../../src/models/report.model';
 import { ILogger } from '../../../src/utils/tasks-manager/createLogger';
 import { getMapByIdService } from '../../../src/services/map.service';
-import { generateReportFileService } from '../../../src/services/report-file.service';
 import { createInstanceService } from '../../../src/services/instance.service';
 import { createDocumentService } from '../../../src/services/document.service';
+import { generateReportFileService } from '../../../src/services/report.service';
 import { sequelize } from '../../../src/config/db';
 
 vi.mock('../../../src/models/report.model');
 vi.mock('../../../src/services/map.service');
-vi.mock('../../../src/services/report-file.service');
+vi.mock('../../../src/services/report.service');
 vi.mock('../../../src/services/instance.service');
 vi.mock('../../../src/services/document.service');
 vi.mock('../../../src/config/db');

@@ -5,13 +5,13 @@
  *   Fernando Navarro Páez
  */
 import { Op, Transaction } from 'sequelize';
+import { sequelize } from '@config/db.js';
 import { Report } from '../models/report.model.js';
 import { ILogger } from './tasks-manager/createLogger.js';
 import { getMapByIdService } from '../services/map.service.js';
-import { generateReportFileService } from '../services/report-file.service.js';
 import { createInstanceService } from '../services/instance.service.js';
 import { createDocumentService } from '../services/document.service.js';
-import { sequelize } from '@config/db.js';
+import { generateReportFileService } from '../services/report.service.js';
 import { calculateNextRun } from './report.utils.js';
 import { MapResponse } from './maps.mapper.js';
 

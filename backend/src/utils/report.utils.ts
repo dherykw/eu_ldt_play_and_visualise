@@ -7,7 +7,11 @@
 import sharp from 'sharp';
 import rrule from 'rrule';
 import { ReportWithMapResponse } from '../types/report.types.js';
-import { ReportImageInput } from './PdfBuilder.js';
+import {
+  PDF_CONFIG_DEFAULT,
+  PdfBuilder,
+  ReportImageInput,
+} from './PdfBuilder.js';
 import { exportPlotAsImageService } from '../services/plotExport.service.js';
 import { ExportImageFormat } from '../types/plots.type.js';
 
@@ -145,3 +149,27 @@ export const calculateNextRun = (
     return null;
   }
 };
+
+export async function generatePdf(
+  report: ReportWithMapResponse,
+  mapImage: Buffer,
+  mainImageDimensions: { width: number; height: number },
+  reportDate: Date,
+  secondaryImages: ReportImageInput[]
+) {
+  const mainImage: ReportImageInput = {
+    buffer: mapImage,
+    dimensions: mainImageDimensions,
+    format: 'PNG',
+  };
+  const title = report.name;
+  const builder = new PdfBuilder(PDF_CONFIG_DEFAULT, title, reportDate);
+
+  const pdfBuffer: Buffer = await builder
+    .addTitle(title)
+    .addMainImage(mainImage)
+    .addSecondaryImages(secondaryImages)
+    .build();
+
+  return pdfBuffer;
+}

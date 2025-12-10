@@ -66,6 +66,7 @@ Feature: [P&V-EXP01] Export a map as an image (ID: 12933)
     When I export "PNG" Map
     Then error message "We encountered an issue attempting to export the file" appear
 
+
   Scenario Outline: P&V-EXP01-X - The system successfully exports a map as a image files with different settings
     Given I am logged in as technician
     And I navigate to "Maps"
@@ -158,7 +159,7 @@ Feature: [P&V-EXP01] Export a map as an image (ID: 12933)
       | JSON   |
       | XML    |
 
-  @TC12938 @tech @errorCase
+  @TC12946 @tech @errorCase
   Scenario: P&V-EXP03-FTC04 - The system displays an error when the generation of the file fails
     Given I am logged in as technician
     And I navigate to "Maps"

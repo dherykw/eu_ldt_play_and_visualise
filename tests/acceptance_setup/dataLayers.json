@@ -130,5 +130,11 @@
     "dataSource": "AT_Populated_places",
     "type": "STATIC",
     "configuration": {}
+  },
+  {
+    "name": "Data Platform Building",
+    "dataSource": "Data Platform Building",
+    "type": "REAL_TIME",
+    "configuration": {}
   }
 ]

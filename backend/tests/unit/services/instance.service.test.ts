@@ -20,6 +20,17 @@ vi.mock('../../../src/models/instance.model', () => ({
     create: vi.fn(),
     findByPk: vi.fn(),
     findAll: vi.fn(),
+    getAttributes: vi.fn(() => ({
+      id: {
+        type: { constructor: { name: 'UUID' } },
+      },
+      created_at: {
+        type: { constructor: { name: 'DATE' } },
+      },
+      report_id: {
+        type: { constructor: { name: 'UUID' } },
+      },
+    })),
   },
 }));
 
@@ -29,10 +40,6 @@ vi.mock('../../../src/config/db', () => ({
   sequelize: {
     transaction: vi.fn(),
   },
-}));
-
-vi.mock('../../../src/utils/buildQueryFilter.js', () => ({
-  buildQuery: vi.fn().mockReturnValue({}),
 }));
 
 describe('InstanceService', () => {

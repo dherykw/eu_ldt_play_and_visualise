@@ -31,7 +31,7 @@ spec:
       initContainers:
       - name: init-pgdata
         image: busybox
-        command: ["sh", "-c", "mkdir -p /var/lib/postgresql/data/pgdata && chown -R 999:999 /var/lib/postgresql/data/pgdata"]
+        command: ["sh", "-c", "mkdir -p /var/lib/postgresql/data/pgdata && chown -R 999:999 /var/lib/postgresql/data"]
         volumeMounts:
         - name: tool1pgstorage
           mountPath: /var/lib/postgresql/data
@@ -141,9 +141,11 @@ spec:
           valueFrom:
             fieldRef:
               fieldPath: status.podIP
+        - name: PGDATA
+          value: /var/lib/postgresql/data/pgdata
         volumeMounts:
         - name: tool1pgstorage
-          mountPath: /var/lib/postgresql/data/pgdata
+          mountPath: /var/lib/postgresql/data
       volumes:
       - name: tool1pgstorage
         persistentVolumeClaim:

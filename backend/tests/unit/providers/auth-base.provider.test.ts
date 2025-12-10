@@ -5,20 +5,35 @@
  *   Fernando Navarro Páez
  *   Luis Aviles
  */
-/* eslint-disable max-classes-per-file */
 import { URLSearchParams } from 'node:url';
 import { afterEach, beforeEach, describe, expect, it, Mock, vi } from 'vitest';
 import { BaseAuthProvider } from '../../../src/providers/auth-base.provider';
+import { Roles } from '../../../src/types/roles.enum';
 import { ACCESS_TOKEN_BASE_AUTH } from '../../constants';
 
+const createMockJsonResponse = (data: any) => ({
+  json: () => Promise.resolve(data),
+});
+
+const createMockTextResponse = (text: string) => ({
+  text: () => Promise.resolve(text),
+});
+
+const createSuccessFetch = (data: any) =>
+  vi.fn(() => Promise.resolve({ ok: true, ...createMockJsonResponse(data) }));
+
+const createFailureFetch = (message: string) =>
+  vi.fn(() =>
+    Promise.resolve({ ok: false, ...createMockTextResponse(message) })
+  );
+
 class TestAuthProvider extends BaseAuthProvider {
-  private readonly loginUrl = 'http://login.url';
+  private readonly loginUrl = 'https://login.url';
 
   getLoginUrl(): Promise<string> {
     return Promise.resolve(this.loginUrl);
   }
 
-  // Public getters for protected properties for testing purposes
   public getBaseUrl(): string {
     return this.baseUrl;
   }
@@ -27,12 +42,13 @@ class TestAuthProvider extends BaseAuthProvider {
     return this.clientId;
   }
 }
+
 describe('BaseAuthProvider', () => {
   beforeEach(() => {
-    process.env.OAUTH2_BASE_URL = 'http://fake-oauth.com';
+    process.env.OAUTH2_BASE_URL = 'https://fake-oauth.com';
     process.env.OAUTH2_CLIENT_ID = 'fake-client-id';
     process.env.OAUTH2_CLIENT_SECRET = 'fake-client-secret';
-    process.env.OAUTH2_CALLBACK_URL = 'http://callback.url';
+    process.env.OAUTH2_CALLBACK_URL = 'https://callback.url';
     process.env.OAUTH2_REALM = 'fake-realm';
 
     vi.clearAllMocks();
@@ -44,7 +60,7 @@ describe('BaseAuthProvider', () => {
 
   it('constructor initializes correctly', () => {
     const instance = new TestAuthProvider();
-    expect(instance.getBaseUrl()).toBe('http://fake-oauth.com');
+    expect(instance.getBaseUrl()).toBe('https://fake-oauth.com');
     expect(instance.getClientId()).toBe('fake-client-id');
   });
 
@@ -55,15 +71,8 @@ describe('BaseAuthProvider', () => {
         refresh_token: 'refresh',
         id_token: 'id',
       };
-      vi.stubGlobal(
-        'fetch',
-        vi.fn(() =>
-          Promise.resolve({
-            ok: true,
-            json: () => Promise.resolve(fakeTokens),
-          })
-        )
-      );
+
+      vi.stubGlobal('fetch', createSuccessFetch(fakeTokens));
 
       const instance = new TestAuthProvider();
       const tokens = await instance.exchangeCodeForTokens(
@@ -72,7 +81,7 @@ describe('BaseAuthProvider', () => {
       );
 
       expect(fetch).toHaveBeenCalledWith(
-        'http://fake-oauth.com/realms/fake-realm/protocol/openid-connect/token',
+        'https://fake-oauth.com/realms/fake-realm/protocol/openid-connect/token',
         expect.objectContaining({
           method: 'POST',
           headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
@@ -96,15 +105,8 @@ describe('BaseAuthProvider', () => {
         refresh_token: 'refresh2',
         id_token: 'id2',
       };
-      vi.stubGlobal(
-        'fetch',
-        vi.fn(() =>
-          Promise.resolve({
-            ok: true,
-            json: () => Promise.resolve(fakeTokens),
-          })
-        )
-      );
+
+      vi.stubGlobal('fetch', createSuccessFetch(fakeTokens));
 
       const instance = new TestAuthProvider();
       const tokens = await instance.exchangeCodeForTokens('code456');
@@ -115,15 +117,7 @@ describe('BaseAuthProvider', () => {
     });
 
     it('throws error if fetch is not ok', async () => {
-      vi.stubGlobal(
-        'fetch',
-        vi.fn(() =>
-          Promise.resolve({
-            ok: false,
-            text: () => Promise.resolve('Bad request'),
-          })
-        )
-      );
+      vi.stubGlobal('fetch', createFailureFetch('Bad request'));
 
       const instance = new TestAuthProvider();
       await expect(instance.exchangeCodeForTokens('badcode')).rejects.toThrow(
@@ -139,21 +133,14 @@ describe('BaseAuthProvider', () => {
         refresh_token: 'newRefresh',
         id_token: 'newId',
       };
-      vi.stubGlobal(
-        'fetch',
-        vi.fn(() =>
-          Promise.resolve({
-            ok: true,
-            json: () => Promise.resolve(fakeTokens),
-          })
-        )
-      );
+
+      vi.stubGlobal('fetch', createSuccessFetch(fakeTokens));
 
       const instance = new TestAuthProvider();
       const tokens = await instance.refreshToken('oldRefresh');
 
       expect(fetch).toHaveBeenCalledWith(
-        'http://fake-oauth.com/realms/fake-realm/protocol/openid-connect/token',
+        'https://fake-oauth.com/realms/fake-realm/protocol/openid-connect/token',
         expect.objectContaining({
           method: 'POST',
           headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
@@ -169,15 +156,7 @@ describe('BaseAuthProvider', () => {
     });
 
     it('throws error if refresh token fail', async () => {
-      vi.stubGlobal(
-        'fetch',
-        vi.fn(() =>
-          Promise.resolve({
-            ok: false,
-            text: () => Promise.resolve('Refresh failed'),
-          })
-        )
-      );
+      vi.stubGlobal('fetch', createFailureFetch('Refresh failed'));
 
       const instance = new TestAuthProvider();
       await expect(instance.refreshToken('badRefresh')).rejects.toThrow(
@@ -197,7 +176,7 @@ describe('BaseAuthProvider', () => {
       await expect(instance.logout('idToken123')).resolves.toBeUndefined();
 
       expect(fetch).toHaveBeenCalledWith(
-        'http://fake-oauth.com/realms/fake-realm/protocol/openid-connect/logout',
+        'https://fake-oauth.com/realms/fake-realm/protocol/openid-connect/logout',
         expect.objectContaining({
           method: 'POST',
           headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
@@ -220,56 +199,69 @@ describe('BaseAuthProvider', () => {
   });
 
   describe('getUserInfo', () => {
-    const mockAccessToken =
-      'header.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyLCJyZXNvdXJjZV9hY2Nlc3MiOnsidG9vbDEiOnsicm9sZXMiOlsiYWRtaW4iLCJ1c2VyIl19fQ.signature';
-    const mockAccessTokenNoRoles =
-      'header.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.signature';
     const mockUserInfo = {
       sub: '1234567890',
       name: 'John Doe',
       email: 'john.doe@example.com',
     };
 
+    const createMockToken = (roles?: string[]) => {
+      const payload: Record<string, unknown> = {
+        sub: '1234567890',
+        name: 'John Doe',
+        iat: 1516239022,
+      };
+
+      if (roles) {
+        payload.resource_access = {
+          tool1: { roles },
+        };
+      }
+
+      const encodedPayload = Buffer.from(JSON.stringify(payload)).toString(
+        'base64url'
+      );
+      return `header.${encodedPayload}.signature`;
+    };
+
+    const createBufferToString = (decoded: string) => () => decoded;
+
+    const createBufferMock = (originalBufferFrom: typeof Buffer.from) => {
+      return (data: string, encoding: BufferEncoding) => {
+        if (encoding === 'base64url') {
+          const decoded = originalBufferFrom(data, 'base64url').toString(
+            'utf-8'
+          );
+          const toStringFn = createBufferToString(decoded);
+          const mockBuffer = { toString: toStringFn } as Buffer;
+          return mockBuffer;
+        }
+        return originalBufferFrom(data, encoding);
+      };
+    };
+
     beforeEach(() => {
       vi.clearAllMocks();
-      vi.spyOn(Buffer, 'from').mockImplementation((input: any) => {
-        const str = input.toString(); // Ensure input is treated as string for comparison
-        return {
-          toString: () => {
-            if (
-              str ===
-              'eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyLCJyZXNvdXJjZV9hY2Nlc3MiOnsidG9vbDEiOnsicm9sZXMiOlsiYWRtaW4iLCJ1c2VyIl19fQ'
-            ) {
-              return '{"sub":"1234567890","name":"John Doe","iat":1516239022,"resource_access":{"tool1":{"roles":["admin","user"]}}}';
-            }
-            if (
-              str ===
-              'eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ'
-            ) {
-              return '{"sub":"1234567890","name":"John Doe","iat":1516239022}';
-            }
-            return '';
-          },
-        } as any;
-      });
+      const originalBufferFrom = Buffer.from.bind(Buffer);
+      const bufferMock = createBufferMock(originalBufferFrom);
+      const typedBufferMock = bufferMock as typeof Buffer.from;
+      vi.spyOn(Buffer, 'from').mockImplementation(typedBufferMock);
     });
 
-    it('should return user info and roles successfully', async () => {
-      vi.stubGlobal(
-        'fetch',
-        vi.fn(() =>
-          Promise.resolve({
-            ok: true,
-            json: () => Promise.resolve(mockUserInfo),
-          })
-        )
-      );
+    it('should return user info and best role successfully', async () => {
+      const mockAccessToken = createMockToken([
+        'user',
+        'admin',
+        Roles.TECHNICIAN,
+        'other',
+      ]);
+      vi.stubGlobal('fetch', createSuccessFetch(mockUserInfo));
 
       const instance = new TestAuthProvider();
       const result = await instance.getUserInfo(mockAccessToken);
 
       expect(fetch).toHaveBeenCalledWith(
-        'http://fake-oauth.com/realms/fake-realm/protocol/openid-connect/userinfo',
+        'https://fake-oauth.com/realms/fake-realm/protocol/openid-connect/userinfo',
         expect.objectContaining({
           method: 'GET',
           headers: {
@@ -280,20 +272,13 @@ describe('BaseAuthProvider', () => {
       );
       expect(result).toEqual({
         userInfo: mockUserInfo,
-        roles: ['admin', 'user'],
+        roles: [Roles.ADMIN],
       });
     });
 
     it('should return user info with empty roles if pathRole is not found', async () => {
-      vi.stubGlobal(
-        'fetch',
-        vi.fn(() =>
-          Promise.resolve({
-            ok: true,
-            json: () => Promise.resolve(mockUserInfo),
-          })
-        )
-      );
+      const mockAccessTokenNoRoles = createMockToken();
+      vi.stubGlobal('fetch', createSuccessFetch(mockUserInfo));
 
       const instance = new TestAuthProvider();
       const result = await instance.getUserInfo(mockAccessTokenNoRoles);
@@ -302,26 +287,70 @@ describe('BaseAuthProvider', () => {
     });
 
     it('should throw an error if fetching user info fails', async () => {
-      vi.stubGlobal(
-        'fetch',
-        vi.fn(() =>
-          Promise.resolve({
-            ok: false,
-            text: () => Promise.resolve('User info fetch failed'),
-          })
-        )
-      );
+      vi.stubGlobal('fetch', createFailureFetch('User info fetch failed'));
 
       const instance = new TestAuthProvider();
       await expect(instance.getUserInfo('invalidToken')).rejects.toThrow(
         'Failed to fetch user info'
       );
     });
+
+    it('should return technician role when user has technician and user roles', async () => {
+      const mockToken = createMockToken(['user', 'technician']);
+      vi.stubGlobal('fetch', createSuccessFetch(mockUserInfo));
+
+      const instance = new TestAuthProvider();
+      const result = await instance.getUserInfo(mockToken);
+
+      expect(result).toEqual({
+        userInfo: mockUserInfo,
+        roles: [Roles.TECHNICIAN],
+      });
+    });
+
+    it('should return user role when user has user role only', async () => {
+      const mockToken = createMockToken(['user']);
+      vi.stubGlobal('fetch', createSuccessFetch(mockUserInfo));
+
+      const instance = new TestAuthProvider();
+      const result = await instance.getUserInfo(mockToken);
+
+      expect(result).toEqual({
+        userInfo: mockUserInfo,
+        roles: [Roles.USER],
+      });
+    });
+
+    it('should return empty array when no roles', async () => {
+      const mockToken = createMockToken([]);
+      vi.stubGlobal('fetch', createSuccessFetch(mockUserInfo));
+
+      const instance = new TestAuthProvider();
+      const result = await instance.getUserInfo(mockToken);
+
+      expect(result).toEqual({
+        userInfo: mockUserInfo,
+        roles: [],
+      });
+    });
+
+    it('should return empty array when user has invalid role only', async () => {
+      const mockToken = createMockToken(['invalid']);
+      vi.stubGlobal('fetch', createSuccessFetch(mockUserInfo));
+
+      const instance = new TestAuthProvider();
+      const result = await instance.getUserInfo(mockToken);
+
+      expect(result).toEqual({
+        userInfo: mockUserInfo,
+        roles: [],
+      });
+    });
   });
 });
 
 describe('getClientCredentialsToken', () => {
-  const authServer = 'http://test-auth.com';
+  const authServer = 'https://test-auth.com';
   const clientId = 'test-client';
   const clientSecret = 'test-secret';
 

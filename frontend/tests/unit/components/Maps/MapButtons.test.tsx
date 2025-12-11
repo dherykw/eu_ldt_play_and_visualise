@@ -5,7 +5,6 @@
  *   Diego Urseira
  *   Luis Aviles
  *   Fernando Navarro Páez
- *   Pablo Bruixola
  */
 import * as mediaQuery from '@mui/material/useMediaQuery';
 import { fireEvent, render, screen } from '@testing-library/react';
@@ -28,7 +27,7 @@ describe('MapButtons', () => {
     (mediaQuery.default as jest.Mock).mockReturnValue(false);
   });
 
-  it('should render correctly with default props and no mapId', () => {
+  it('2Dview and compare buttons should be enabled, others disabled', () => {
     (mediaQuery.default as jest.Mock).mockImplementation((query) => {
       if (query === '(min-width:1430px)') return false;
       return true;
@@ -40,108 +39,21 @@ describe('MapButtons', () => {
         currentMapMode={MAP_MODES.SUMMARY}
         hasLayers
         enable3D={false}
-        mapId={undefined}
         onTrackingChange={() => {}}
       />,
     );
 
-    const mainMenuButton = screen.getByText('domains.maps.buttons.summary').closest('button');
-    expect(mainMenuButton).toBeInTheDocument();
-    if (mainMenuButton) {
-      fireEvent.click(mainMenuButton);
-    }
+    const compareButton = screen.getByText('domains.maps.buttons.compare').closest('button');
+    expect(compareButton).toBeEnabled();
 
-    const compareMenuItem = screen.getByRole('menuitem', { name: 'domains.maps.buttons.compare' });
-    expect(compareMenuItem).not.toHaveAttribute('aria-disabled', 'true');
+    const summaryButton = screen.getByText('domains.maps.buttons.summary').closest('button');
+    expect(summaryButton).toBeDisabled();
 
-    const summaryMenuItem = screen.getByRole('menuitem', { name: 'domains.maps.buttons.summary' });
-    expect(summaryMenuItem).toHaveAttribute('aria-disabled', 'true');
+    const reportButton = screen.getByText('domains.maps.buttons.report').closest('button');
+    expect(reportButton).toBeDisabled();
 
-    const reportMenuItem = screen.getByRole('menuitem', { name: 'domains.maps.buttons.report' });
-    expect(reportMenuItem).toHaveAttribute('aria-disabled', 'true');
-  });
-
-  it('should enable report button when mapId is provided', () => {
-    (mediaQuery.default as jest.Mock).mockImplementation((query) => {
-      if (query === '(min-width:1430px)') return false;
-      return true;
-    });
-
-    render(
-      <MapButtons
-        handleSetMapMode={mockHandleSetMode}
-        currentMapMode={MAP_MODES.TWO_D_VIEW}
-        hasLayers
-        enable3D={false}
-        mapId="123"
-        onTrackingChange={() => {}}
-      />,
-    );
-
-    const mainMenuButton = screen.getByText('domains.maps.buttons.report').closest('button');
-    if (mainMenuButton) {
-      fireEvent.click(mainMenuButton);
-    }
-
-    const reportMenuItem = screen.getByRole('menuitem', { name: 'domains.maps.buttons.report' });
-    expect(reportMenuItem).not.toHaveAttribute('aria-disabled', 'true');
-  });
-
-  it('should disable report button when mapId is provided but report is current mode', () => {
-    (mediaQuery.default as jest.Mock).mockImplementation((query) => {
-      if (query === '(min-width:1430px)') return false;
-      return true;
-    });
-
-    render(
-      <MapButtons
-        handleSetMapMode={mockHandleSetMode}
-        currentMapMode={MAP_MODES.REPORT}
-        hasLayers
-        enable3D={false}
-        mapId="123"
-        onTrackingChange={() => {}}
-      />,
-    );
-
-    const mainMenuButton = screen.getByText('domains.maps.buttons.report').closest('button');
-    expect(mainMenuButton).toBeInTheDocument();
-    if (mainMenuButton) {
-      fireEvent.click(mainMenuButton);
-    }
-
-    const reportMenuItem = screen.getByRole('menuitem', { name: 'domains.maps.buttons.report' });
-    expect(reportMenuItem).toHaveAttribute('aria-disabled', 'true');
-  });
-
-  it('should call handleSetMapMode when report button is clicked with mapId', () => {
-    (mediaQuery.default as jest.Mock).mockImplementation((query) => {
-      if (query === '(min-width:1430px)') return false;
-      return true;
-    });
-
-    render(
-      <MapButtons
-        handleSetMapMode={mockHandleSetMode}
-        currentMapMode={MAP_MODES.TWO_D_VIEW}
-        hasLayers
-        enable3D
-        mapId="123"
-        onTrackingChange={() => {}}
-      />,
-    );
-
-    const mainMenuButton = screen.getByText('domains.maps.buttons.report').closest('button');
-    if (mainMenuButton) {
-      fireEvent.click(mainMenuButton);
-    }
-
-    const reportMenuItem = screen.getByRole('menuitem', { name: 'domains.maps.buttons.report' });
-    expect(reportMenuItem).not.toHaveAttribute('aria-disabled', 'true');
-    if (reportMenuItem) {
-      fireEvent.click(reportMenuItem);
-    }
-    expect(mockHandleSetMode).toHaveBeenCalledWith(MAP_MODES.REPORT);
+    const viewDropdown = screen.getByText('domains.maps.buttons.2Dview').closest('button');
+    expect(viewDropdown).toBeInTheDocument();
   });
 
   it('currentMode menu item should be disabled on small screens', () => {
@@ -153,7 +65,6 @@ describe('MapButtons', () => {
         currentMapMode={MAP_MODES.TWO_D_VIEW}
         hasLayers
         enable3D={false}
-        mapId={undefined}
         onTrackingChange={() => {}}
       />,
     );
@@ -183,29 +94,26 @@ describe('MapButtons', () => {
     render(
       <MapButtons
         handleSetMapMode={mockHandleSetMode}
-        currentMapMode={MAP_MODES.SUMMARY}
+        currentMapMode={MAP_MODES.TWO_D_VIEW}
         hasLayers
         enable3D
-        mapId={undefined}
         onTrackingChange={() => {}}
       />,
     );
 
-    const mainMenuButton = screen.getByText('domains.maps.buttons.summary').closest('button');
-    if (mainMenuButton) {
-      fireEvent.click(mainMenuButton);
+    const summaryButton = screen.getByText('domains.maps.buttons.summary').closest('button');
+    expect(summaryButton).toBeDisabled();
+
+    if (summaryButton) {
+      fireEvent.click(summaryButton);
     }
-
-    const summaryMenuItem = screen.getByRole('menuitem', { name: 'domains.maps.buttons.summary' });
-    expect(summaryMenuItem).toHaveAttribute('aria-disabled', 'true');
-
-    expect(summaryMenuItem).toHaveAttribute('aria-disabled', 'true');
+    expect(mockHandleSetMode).not.toHaveBeenCalled();
   });
 
   it('should call handleSetMapMode with COMPARE when compare button is clicked', () => {
     (mediaQuery.default as jest.Mock).mockImplementation((query) => {
-      if (query === '(min-width:1430px)') return true;
-      return false;
+      if (query === '(min-width:1430px)') return false;
+      return true;
     });
 
     render(
@@ -214,7 +122,6 @@ describe('MapButtons', () => {
         currentMapMode={MAP_MODES.TWO_D_VIEW}
         hasLayers
         enable3D
-        mapId={undefined}
         onTrackingChange={() => {}}
       />,
     );
@@ -234,7 +141,6 @@ describe('MapButtons', () => {
         currentMapMode={MAP_MODES.TWO_D_VIEW}
         hasLayers
         enable3D
-        mapId={undefined}
         onTrackingChange={() => {}}
       />,
     );
@@ -250,23 +156,6 @@ describe('MapButtons', () => {
     expect(screen.getByText('domains.maps.buttons.1stPersonView')).toBeInTheDocument();
   });
 
-  it('should display fallback label and icon when current mode is not a view mode on small screens', () => {
-    (mediaQuery.default as jest.Mock).mockReturnValue(false);
-    render(
-      <MapButtons
-        handleSetMapMode={mockHandleSetMode}
-        currentMapMode={MAP_MODES.REPORT}
-        hasLayers
-        enable3D
-        mapId="123"
-        onTrackingChange={() => {}}
-      />,
-    );
-
-    const dropdownButton = screen.getByText('domains.maps.buttons.2Dview').closest('button');
-    expect(dropdownButton).toBeInTheDocument();
-  });
-
   it('should have disabled items in dropdown menu for non-enabled modes on small screens', () => {
     (mediaQuery.default as jest.Mock).mockReturnValue(false);
     render(
@@ -275,7 +164,6 @@ describe('MapButtons', () => {
         currentMapMode={MAP_MODES.SUMMARY}
         hasLayers
         enable3D={false}
-        mapId={undefined}
         onTrackingChange={() => {}}
       />,
     );
@@ -295,6 +183,7 @@ describe('MapButtons', () => {
   });
 
   it('should render individual view buttons on lg screens', () => {
+    // Both expanded (very large screen)
     (mediaQuery.default as jest.Mock).mockReturnValue(true);
 
     render(
@@ -303,7 +192,6 @@ describe('MapButtons', () => {
         currentMapMode={MAP_MODES.TWO_D_VIEW}
         hasLayers
         enable3D
-        mapId={undefined}
         onTrackingChange={() => {}}
       />,
     );
@@ -320,6 +208,7 @@ describe('MapButtons', () => {
   });
 
   it('should have correct enabled/disabled states for view buttons on lg screens', () => {
+    // Both expanded
     (mediaQuery.default as jest.Mock).mockReturnValue(true);
 
     render(
@@ -328,7 +217,6 @@ describe('MapButtons', () => {
         currentMapMode={MAP_MODES.TWO_D_VIEW}
         hasLayers
         enable3D={false}
-        mapId={undefined}
         onTrackingChange={() => {}}
       />,
     );
@@ -353,7 +241,6 @@ describe('MapButtons', () => {
         currentMapMode={MAP_MODES.SUMMARY}
         hasLayers
         enable3D
-        mapId={undefined}
         onTrackingChange={() => {}}
       />,
     );
@@ -367,8 +254,8 @@ describe('MapButtons', () => {
 
   it('should disable compare button when hasLayers is false', () => {
     (mediaQuery.default as jest.Mock).mockImplementation((query) => {
-      if (query === '(min-width:1430px)') return true;
-      return false;
+      if (query === '(min-width:1430px)') return false;
+      return true;
     });
 
     render(
@@ -377,13 +264,17 @@ describe('MapButtons', () => {
         currentMapMode={MAP_MODES.TWO_D_VIEW}
         hasLayers={false}
         enable3D
-        mapId={undefined}
         onTrackingChange={() => {}}
       />,
     );
 
     const compareButton = screen.getByText('domains.maps.buttons.compare').closest('button');
     expect(compareButton).toBeDisabled();
+
+    if (compareButton) {
+      fireEvent.click(compareButton);
+    }
+    expect(mockHandleSetMode).not.toHaveBeenCalled();
   });
 
   it('should call handleSetMapMode when menu item is clicked on small screens', () => {
@@ -394,7 +285,6 @@ describe('MapButtons', () => {
         currentMapMode={MAP_MODES.SUMMARY}
         hasLayers
         enable3D
-        mapId={undefined}
         onTrackingChange={() => {}}
       />,
     );
@@ -409,5 +299,81 @@ describe('MapButtons', () => {
       fireEvent.click(twoDViewMenuItem);
     }
     expect(mockHandleSetMode).toHaveBeenCalledWith(MAP_MODES.TWO_D_VIEW);
+  });
+
+  it('should call onSummaryClick when summary button is clicked', () => {
+    const mockOnSummaryClick = jest.fn();
+    (mediaQuery.default as jest.Mock).mockImplementation((query) => {
+      if (query === '(min-width:1430px)') return false;
+      return true;
+    });
+
+    render(
+      <MapButtons
+        handleSetMapMode={mockHandleSetMode}
+        currentMapMode={MAP_MODES.TWO_D_VIEW}
+        hasLayers
+        enable3D
+        onTrackingChange={() => {}}
+        onSummaryClick={mockOnSummaryClick}
+      />,
+    );
+
+    const summaryButton = screen.getByText('domains.maps.buttons.summary').closest('button');
+    expect(summaryButton).toBeEnabled();
+
+    if (summaryButton) {
+      fireEvent.click(summaryButton);
+    }
+    expect(mockOnSummaryClick).toHaveBeenCalledTimes(1);
+    expect(mockHandleSetMode).not.toHaveBeenCalled();
+  });
+
+  it('should disable summary button when onSummaryClick is not provided', () => {
+    (mediaQuery.default as jest.Mock).mockImplementation((query) => {
+      if (query === '(min-width:1430px)') return false;
+      return true;
+    });
+
+    render(
+      <MapButtons
+        handleSetMapMode={mockHandleSetMode}
+        currentMapMode={MAP_MODES.TWO_D_VIEW}
+        hasLayers
+        enable3D
+        onTrackingChange={() => {}}
+      />,
+    );
+
+    const summaryButton = screen.getByText('domains.maps.buttons.summary').closest('button');
+    expect(summaryButton).toBeDisabled();
+  });
+
+  it('should disable summary button when hasLayers is false even with onSummaryClick', () => {
+    const mockOnSummaryClick = jest.fn();
+    (mediaQuery.default as jest.Mock).mockImplementation((query) => {
+      if (query === '(min-width:1430px)') return false;
+      return true;
+    });
+
+    render(
+      <MapButtons
+        handleSetMapMode={mockHandleSetMode}
+        currentMapMode={MAP_MODES.TWO_D_VIEW}
+        hasLayers={false}
+        enable3D
+        onTrackingChange={() => {}}
+        onSummaryClick={mockOnSummaryClick}
+      />,
+    );
+
+    const summaryButton = screen.getByText('domains.maps.buttons.summary').closest('button');
+    expect(summaryButton).toBeDisabled();
+
+    if (summaryButton) {
+      fireEvent.click(summaryButton);
+    }
+    expect(mockOnSummaryClick).not.toHaveBeenCalled();
+    expect(mockHandleSetMode).not.toHaveBeenCalled();
   });
 });

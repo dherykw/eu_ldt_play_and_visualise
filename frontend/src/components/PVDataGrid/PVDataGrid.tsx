@@ -27,6 +27,7 @@ interface GenericDataGridProps<T extends GridValidRowModel> {
   readonly testId?: string;
   readonly height?: number;
   readonly variants: PVDataGridProps['variants'];
+  readonly hidePagination?: boolean;
 }
 
 const DEFAULT_PAGE_SIZE = 10;
@@ -43,11 +44,14 @@ export default function GenericDataGrid<T extends GridValidRowModel>(
     testId,
     height,
     variants,
+    hidePagination,
   } = props;
 
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(pageSize ?? DEFAULT_PAGE_SIZE);
-  const paginatedRows = rows.slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage);
+  const paginatedRows = hidePagination
+    ? rows
+    : rows.slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage);
   const rowsPerPageOptions = [5, 10, 20, 50];
   const { t } = useTranslation();
   const theme = useTheme();
@@ -61,7 +65,7 @@ export default function GenericDataGrid<T extends GridValidRowModel>(
   });
 
   return (
-    <Box sx={{ height, width: '100%', minHeight: '300px' }}>
+    <Box sx={{ height, width: '100%' }}>
       <DataGrid
         sx={dataGridStyles}
         className="data-grid-table"
@@ -82,21 +86,23 @@ export default function GenericDataGrid<T extends GridValidRowModel>(
         data-testid={testId}
         hideFooter
       />
-      <TablePagination
-        sx={tablePaginationStyles}
-        component="div"
-        count={rows.length}
-        page={page}
-        onPageChange={(_, newPage) => setPage(newPage)}
-        rowsPerPage={rowsPerPage}
-        onRowsPerPageChange={(e) => {
-          setRowsPerPage(Number.parseInt(e.target.value, 10));
-          setPage(0);
-        }}
-        rowsPerPageOptions={variants.scope === 'mapDetails' ? [] : rowsPerPageOptions}
-        labelRowsPerPage={variants.scope === 'mapDetails' ? '' : t('common.rowsPerPage')}
-        labelDisplayedRows={({ from, to, count }) => `${from}–${to} ${t('common.of')} ${count}`}
-      />
+      {!hidePagination && (
+        <TablePagination
+          sx={tablePaginationStyles}
+          component="div"
+          count={rows.length}
+          page={page}
+          onPageChange={(_, newPage) => setPage(newPage)}
+          rowsPerPage={rowsPerPage}
+          onRowsPerPageChange={(e) => {
+            setRowsPerPage(Number.parseInt(e.target.value, 10));
+            setPage(0);
+          }}
+          rowsPerPageOptions={variants.scope === 'mapDetails' ? [] : rowsPerPageOptions}
+          labelRowsPerPage={variants.scope === 'mapDetails' ? '' : t('common.rowsPerPage')}
+          labelDisplayedRows={({ from, to, count }) => `${from}–${to} ${t('common.of')} ${count}`}
+        />
+      )}
     </Box>
   );
 }
@@ -107,4 +113,5 @@ GenericDataGrid.defaultProps = {
   disableRowSelectionOnClick: true,
   testId: 'data-grid',
   height: 0,
+  hidePagination: false,
 };

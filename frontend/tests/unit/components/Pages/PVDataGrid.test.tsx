@@ -119,4 +119,53 @@ describe('PVDataGrid', () => {
     expect(screen.getByText('common.noRows')).toBeInTheDocument();
     expect(screen.getByText('common.rowsPerPage')).toBeInTheDocument();
   });
+
+  it('hides pagination when hidePagination is true', () => {
+    const rowsWithMoreThanDefaultPageSize = generateMockRows(15);
+    render(
+      <PVDataGrid
+        rows={rowsWithMoreThanDefaultPageSize}
+        columns={mockColumns}
+        hidePagination={true}
+        variants={{}}
+      />,
+    );
+
+    expect(screen.queryByText('common.rowsPerPage')).not.toBeInTheDocument();
+
+    const gridElement = screen.getByRole('grid');
+    expect(gridElement).toHaveAttribute('aria-rowcount', '16');
+    expect(screen.getByText('Column 1 Row 1')).toBeInTheDocument();
+  });
+
+  it('shows pagination by default when hidePagination is not set', () => {
+    const rowsWithMoreThanDefaultPageSize = generateMockRows(15);
+    render(
+      <PVDataGrid rows={rowsWithMoreThanDefaultPageSize} columns={mockColumns} variants={{}} />,
+    );
+
+    expect(screen.getByText('common.rowsPerPage')).toBeInTheDocument();
+
+    expect(screen.getByText('Column 1 Row 1')).toBeInTheDocument();
+    expect(screen.getByText('Column 1 Row 10')).toBeInTheDocument();
+    expect(screen.queryByText('Column 1 Row 11')).not.toBeInTheDocument();
+  });
+
+  it('displays all rows when hidePagination is true even with pageSize set', () => {
+    const rowsWithMoreThanPageSize = generateMockRows(20);
+    render(
+      <PVDataGrid
+        rows={rowsWithMoreThanPageSize}
+        columns={mockColumns}
+        pageSize={5}
+        hidePagination={true}
+        variants={{}}
+      />,
+    );
+
+    expect(screen.queryByText('common.rowsPerPage')).not.toBeInTheDocument();
+    const gridElement = screen.getByRole('grid');
+    expect(gridElement).toHaveAttribute('aria-rowcount', '21');
+    expect(screen.getByText('Column 1 Row 1')).toBeInTheDocument();
+  });
 });

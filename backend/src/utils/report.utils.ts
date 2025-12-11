@@ -143,7 +143,14 @@ export const calculateNextRun = (
       Math.max(...dates.map((d) => d?.getTime() ?? 0))
     );
     const rule = new rrule.RRule(options);
-    const nextOccurrence = rule.after(searchFromDate, false);
+
+    const shouldIncludeExact =
+      searchFromDate.getTime() > baseUtc.getTime() &&
+      searchFromDate.getUTCDate() === baseUtc.getUTCDate() &&
+      searchFromDate.getUTCMonth() === baseUtc.getUTCMonth() &&
+      searchFromDate.getUTCFullYear() === baseUtc.getUTCFullYear();
+
+    const nextOccurrence = rule.after(searchFromDate, shouldIncludeExact);
     return nextOccurrence;
   } catch {
     return null;

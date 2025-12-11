@@ -7,6 +7,7 @@
  */
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { Op } from 'sequelize';
+import * as reportUtils from '../../../src/utils/report.utils.js';
 import { Report } from '../../../src/models/report.model.js';
 import { Map } from '../../../src/models/map.model.js';
 import { Instance } from '../../../src/models/instance.model.js';
@@ -45,6 +46,7 @@ const TEST_REPORT_FREQUENCY =
 
 describe('Report Service', () => {
   let mockTransaction: any;
+  let calculateNextRunSpy: any;
 
   beforeEach(() => {
     mockTransaction = {
@@ -73,6 +75,8 @@ describe('Report Service', () => {
       createdAt: { type: { constructor: { name: 'DATE' } } },
       updatedAt: { type: { constructor: { name: 'DATE' } } },
     });
+
+    calculateNextRunSpy = vi.spyOn(reportUtils, 'calculateNextRun');
 
     vi.clearAllMocks();
   });
@@ -193,6 +197,11 @@ describe('Report Service', () => {
       );
       expect(insertAsset).toHaveBeenCalledWith(mockAssetBody, mockTransaction);
       expect(mockTransaction.commit).toHaveBeenCalled();
+      const calculateNextRunCalls = calculateNextRunSpy.mock.calls;
+      expect(calculateNextRunCalls).toHaveLength(1);
+      expect(calculateNextRunCalls[0][0]).toBe(TEST_REPORT_FREQUENCY);
+      expect(calculateNextRunCalls[0][1]).toBeInstanceOf(Date);
+      expect(calculateNextRunCalls[0][2]).toBeNull();
       expect(result).toEqual(mockReport);
     });
 
@@ -272,7 +281,11 @@ describe('Report Service', () => {
         },
         { transaction: mockTransaction }
       );
-
+      const calculateNextRunCalls = calculateNextRunSpy.mock.calls;
+      expect(calculateNextRunCalls).toHaveLength(1);
+      expect(calculateNextRunCalls[0][0]).toBe(TEST_REPORT_FREQUENCY);
+      expect(calculateNextRunCalls[0][1]).toBeInstanceOf(Date);
+      expect(calculateNextRunCalls[0][2]).toBeNull();
       expect(result).toEqual(mockReport);
     });
 
@@ -335,6 +348,13 @@ describe('Report Service', () => {
         },
         { transaction: mockTransaction }
       );
+
+      const calculateNextRunCallsEmpty = calculateNextRunSpy.mock.calls;
+      expect(calculateNextRunCallsEmpty).toHaveLength(1);
+      expect(calculateNextRunCallsEmpty[0][0]).toBe(TEST_REPORT_FREQUENCY);
+      expect(calculateNextRunCallsEmpty[0][1]).toBeInstanceOf(Date);
+      expect(calculateNextRunCallsEmpty[0][2]).toBeNull();
+
       expect(mockTransaction.commit).toHaveBeenCalled();
       expect(result).toEqual(mockReport);
     });
@@ -505,6 +525,12 @@ describe('Report Service', () => {
         }),
         { transaction: mockTransaction }
       );
+
+      const calculateNextRunCallsUndefined = calculateNextRunSpy.mock.calls;
+      expect(calculateNextRunCallsUndefined).toHaveLength(1);
+      expect(calculateNextRunCallsUndefined[0][0]).toBe(TEST_REPORT_FREQUENCY);
+      expect(calculateNextRunCallsUndefined[0][1]).toBeInstanceOf(Date);
+      expect(calculateNextRunCallsUndefined[0][2]).toBeNull();
     });
   });
 
@@ -1015,6 +1041,13 @@ describe('Report Service', () => {
         },
         { transaction: mockTransaction }
       );
+
+      const updateCalculateNextRunCalls = calculateNextRunSpy.mock.calls;
+      expect(updateCalculateNextRunCalls).toHaveLength(1);
+      expect(updateCalculateNextRunCalls[0][0]).toBe(TEST_REPORT_FREQUENCY);
+      expect(updateCalculateNextRunCalls[0][1]).toBeInstanceOf(Date);
+      expect(updateCalculateNextRunCalls[0][2]).toBeNull();
+
       expect(updateAssetHandler).toHaveBeenCalledWith(
         updateData,
         existingReport.dataValues.id,
@@ -1107,6 +1140,11 @@ describe('Report Service', () => {
           next_run: expect.any(Date),
         },
         { transaction: mockTransaction }
+      );
+      expect(calculateNextRunSpy).toHaveBeenCalledWith(
+        TEST_REPORT_FREQUENCY,
+        expect.any(Date),
+        null
       );
       expect(mockTransaction.commit).toHaveBeenCalled();
       expect(result).toEqual(existingReport);
@@ -1287,6 +1325,11 @@ describe('Report Service', () => {
           plots: [],
         }),
         { transaction: mockTransaction }
+      );
+      expect(calculateNextRunSpy).toHaveBeenCalledWith(
+        TEST_REPORT_FREQUENCY,
+        expect.any(Date),
+        null
       );
     });
   });

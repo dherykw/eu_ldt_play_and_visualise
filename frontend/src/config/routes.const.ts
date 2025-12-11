@@ -18,6 +18,8 @@ export const APP_ROUTES = {
   MAPS_VISUALISATION: '/maps_visualisation',
   PLOTS: '/plots',
   REPORTS: '/maps_visualisation/:mapId/reports',
+  ALL_REPORTS: '/reports',
+  INSTANCES: '/maps_visualisation/:mapId/reports/:reportId/instances',
 } as const; // 'as const' for literal type inference
 
 export const ACCESS_PERMISSIONS = {
@@ -51,5 +53,13 @@ export const BREADCRUMBS = {
   REPORTS: {
     label: 'domains.reports.home',
     path: APP_ROUTES.REPORTS,
+  },
+  ALL_REPORTS: {
+    label: 'domains.reports.all_reports',
+    path: APP_ROUTES.ALL_REPORTS,
+  },
+  INSTANCES: {
+    label: 'domains.reports.instances_of',
+    path: APP_ROUTES.INSTANCES,
   },
 } satisfies Record<string, Crumb>;

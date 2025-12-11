@@ -31,6 +31,8 @@ import Plots from './pages/Plots/Plots';
 import FetchApiService from './services/api/FetchApiService';
 import theme from './theme/theme';
 import Reports from './pages/Report/Reports';
+import AllReports from './pages/Report/AllReports';
+import Instances from './pages/Instances/Instances';
 
 function AppContent() {
   const { expiredActiveSession } = useActiveSession();
@@ -104,6 +106,8 @@ function AppContent() {
               <Route path="/assets" element={<Assets />} />
               <Route path="/log-revision" element={<LogRevision />} />
               <Route path={APP_ROUTES.REPORTS} element={<Reports />} />
+              <Route path={APP_ROUTES.ALL_REPORTS} element={<AllReports />} />
+              <Route path={APP_ROUTES.INSTANCES} element={<Instances />} />
             </Route>
           </Route>
 

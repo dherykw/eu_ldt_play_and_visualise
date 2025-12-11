@@ -327,7 +327,10 @@
       },
       "summary": {
         "mapSummaryError": "Une erreur s'est produite lors du chargement du résumé de la carte. \nVeuillez réessayer plus tard.",
-        "loading": "Chargement du résumé de la carte..."
+        "loading": "Chargement du résumé de la carte...",
+        "mapName": "Nom de la Carte",
+        "mapScope": "Portée de la Carte",
+        "mapStyle": "Style de la Carte"
       }
     },
     "reports": {

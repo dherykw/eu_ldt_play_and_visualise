@@ -14,7 +14,7 @@
     "plots": "Gráficos",
     "municipalities": "Municipios",
     "reports": "Informes",
-    "summary": "Resumen del Mapa"
+    "summary": "Resumen del mapa"
   },
   "domains": {
     "dataSources": {
@@ -327,7 +327,10 @@
       },
       "summary": {
         "mapSummaryError": "Se ha producido un error al cargar el resumen del mapa. \nPor favor, inténtelo de nuevo más tarde.",
-        "loading": "Cargando resumen del mapa..."
+        "loading": "Cargando resumen del mapa...",
+        "mapName": "Nombre del Mapa",
+        "mapScope": "Alcance del Mapa",
+        "mapStyle": "Estilo del Mapa"
       }
     },
     "reports": {

@@ -408,7 +408,7 @@ describe('MapSummaryContent', () => {
       );
 
       expect(screen.getByText('European Traffic Map')).toBeInTheDocument();
-      expect(mockTranslation).toHaveBeenCalledWith('domains.maps.fields.name');
+      expect(mockTranslation).toHaveBeenCalledWith('domains.maps.summary.mapName');
     });
 
     it('displays map scope correctly', () => {
@@ -420,7 +420,7 @@ describe('MapSummaryContent', () => {
         />,
       );
 
-      expect(mockTranslation).toHaveBeenCalledWith('domains.maps.fields.scope');
+      expect(mockTranslation).toHaveBeenCalledWith('domains.maps.summary.mapScope');
       expect(mockTranslation).toHaveBeenCalledWith('domains.maps.scopeTypes.PRIVATE');
     });
 
@@ -434,7 +434,7 @@ describe('MapSummaryContent', () => {
       );
 
       expect(screen.getByText('Satellite View')).toBeInTheDocument();
-      expect(mockTranslation).toHaveBeenCalledWith('domains.maps.fields.style');
+      expect(mockTranslation).toHaveBeenCalledWith('domains.maps.summary.mapStyle');
     });
 
     it('renders municipality data grid with correct data', () => {

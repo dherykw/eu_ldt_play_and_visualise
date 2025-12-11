@@ -348,6 +348,7 @@ export default function MapSummaryContent({
         overflowY: 'auto',
         height: '100%',
         backgroundColor: theme.palette.grey[100],
+        paddingRight: '8px',
         '&::-webkit-scrollbar': {
           width: '7px',
         },
@@ -366,14 +367,14 @@ export default function MapSummaryContent({
     >
       <Box sx={{ display: 'flex', flexDirection: 'column', gap: '4px', paddingTop: '8px' }}>
         <Typography sx={{ ...theme.typography.title4 }}>
-          {translation('domains.maps.fields.name')}:
+          {translation('domains.maps.summary.mapName')}
         </Typography>
         <Typography sx={{ ...theme.typography.bodyMedium, color: '#52585B' }}>{mapName}</Typography>
       </Box>
 
       <Box sx={{ display: 'flex', flexDirection: 'column', gap: '4px', paddingTop: '8px' }}>
         <Typography sx={{ ...theme.typography.title4 }}>
-          {translation('domains.maps.fields.scope')}:
+          {translation('domains.maps.summary.mapScope')}
         </Typography>
         <Typography sx={{ ...theme.typography.bodyMedium, color: '#52585B' }}>
           {translation(`domains.maps.scopeTypes.${mapScope}`)}
@@ -382,7 +383,7 @@ export default function MapSummaryContent({
 
       <Box sx={{ display: 'flex', flexDirection: 'column', gap: '4px', paddingTop: '8px' }}>
         <Typography sx={{ ...theme.typography.title4 }}>
-          {translation('domains.maps.fields.style')}:
+          {translation('domains.maps.summary.mapStyle')}
         </Typography>
         <Typography sx={{ ...theme.typography.bodyMedium, color: '#52585B' }}>
           {mapStyleData}
@@ -392,7 +393,7 @@ export default function MapSummaryContent({
       {municipality && municipality.length > 0 && (
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: '16px', paddingTop: '8px' }}>
           <Typography sx={{ ...theme.typography.title4 }}>
-            {translation('maps.municipalities')}:
+            {translation('maps.municipalities')}
           </Typography>
           <PVDataGrid
             variants={{ scope: 'crud' }}
@@ -406,7 +407,7 @@ export default function MapSummaryContent({
 
       <Box sx={{ display: 'flex', flexDirection: 'column', gap: '16px', paddingTop: '8px' }}>
         <Typography sx={{ ...theme.typography.title4 }}>
-          {translation('maps.datalayers')}:
+          {translation('maps.datalayers')}
         </Typography>
         <PVDataGrid
           variants={{ scope: 'crud' }}
@@ -419,7 +420,7 @@ export default function MapSummaryContent({
 
       <Box sx={{ display: 'flex', flexDirection: 'column', gap: '16px', paddingTop: '8px' }}>
         <Typography sx={{ ...theme.typography.title4 }}>
-          {translation('domains.maps.fields.layers')}:
+          {translation('domains.maps.fields.layers')}
         </Typography>
         <PVDataGrid
           variants={{ scope: 'crud' }}
@@ -432,7 +433,7 @@ export default function MapSummaryContent({
 
       {plots && plots.length > 0 && (
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: '16px', paddingTop: '8px' }}>
-          <Typography sx={{ ...theme.typography.title4 }}>{translation('maps.plots')}:</Typography>
+          <Typography sx={{ ...theme.typography.title4 }}>{translation('maps.plots')}</Typography>
           <PVDataGrid
             variants={{ scope: 'crud' }}
             rows={plots}

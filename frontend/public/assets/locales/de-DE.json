@@ -327,7 +327,10 @@
       },
       "summary": {
         "mapSummaryError": "Beim Laden der Kartenübersicht ist ein Fehler aufgetreten. \nBitte versuchen Sie es später erneut.",
-        "loading": "Lade Kartenübersicht..."
+        "loading": "Lade Kartenübersicht...",
+        "mapName": "Kartenname",
+        "mapScope": "Kartenscope",
+        "mapStyle": "Kartenstil"
       }
     },
     "reports": {

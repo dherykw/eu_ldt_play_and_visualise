@@ -14,7 +14,7 @@
     "plots": "Plots",
     "municipalities": "Municipalities",
     "reports": "Reports",
-    "summary": "Map Summary"
+    "summary": "Map summary"
   },
   "domains": {
     "dataSources": {
@@ -327,7 +327,10 @@
       },
       "summary": {
         "mapSummaryError": "An error occurred while loading the map summary. \nPlease try again later.",
-        "loading": "Loading map summary..."
+        "loading": "Loading map summary...",
+        "mapName": "Map Name",
+        "mapScope": "Map Scope",
+        "mapStyle": "Map Style"
       }
     },
     "reports": {

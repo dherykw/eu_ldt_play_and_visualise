@@ -15,6 +15,7 @@ import {
   listMapsService,
   updateMapService,
 } from '@services/map.service.js';
+import { getInstanceByIdService } from '@services/instance.service.js';
 import { FastifyReply, FastifyRequest } from 'fastify';
 import { constants as HTTP_CONSTANTS } from 'node:http2';
 import {
@@ -419,6 +420,54 @@ export const exportMapData = async (
     }
     return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
       error: 'Error exporting map',
+    });
+  }
+};
+
+export const getInstanceFile = async (
+  req: FastifyRequest<{
+    Params: { mapId: string; reportId: string; instanceId: string };
+  }>,
+  res: FastifyReply
+): Promise<void> => {
+  const ERROR_FETCHING = 'Error fetching report instance file';
+
+  try {
+    const { mapId, reportId, instanceId } = req.params;
+
+    const { userInfo } = await authProvider.getUserInfo(
+      req.cookies.access_token
+    );
+
+    const instance = await getInstanceByIdService(instanceId, userInfo.sub);
+
+    if (
+      !instance?.report ||
+      !instance.document ||
+      instance.report.map_id !== mapId ||
+      instance.report_id !== reportId
+    ) {
+      return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+        error: ERROR_FETCHING,
+        details: 'Instance not found',
+      });
+    }
+
+    res.header(
+      'Content-Disposition',
+      `attachment; filename="report-${instanceId}.pdf"`
+    );
+    res.header('Content-Type', 'application/octet-stream');
+    return res.send(instance.document.content);
+  } catch (error) {
+    if ((error as any)?.statusCode === HTTP_CONSTANTS.HTTP_STATUS_FORBIDDEN) {
+      return res.status(HTTP_CONSTANTS.HTTP_STATUS_FORBIDDEN).send({
+        error: ERROR_FETCHING,
+        details: 'Forbidden: You do not have access to this instance',
+      });
+    }
+    return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+      error: ERROR_FETCHING,
     });
   }
 };

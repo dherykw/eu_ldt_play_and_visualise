@@ -34,13 +34,6 @@ describe('instanceRoutes', () => {
       }
     );
 
-    vi.spyOn(controller, 'getInstanceFile').mockImplementation(
-      async (req, reply) => {
-        reply.type('application/octet-stream');
-        return reply.send(Buffer.from('test-pdf-content'));
-      }
-    );
-
     vi.spyOn(authProvider, 'getUserInfo').mockResolvedValue({
       roles: ['Technician'],
     });
@@ -84,110 +77,6 @@ describe('instanceRoutes', () => {
       });
 
       expect(response.statusCode).toBe(403);
-    });
-  });
-
-  describe('GET /instances/:instanceId/file', () => {
-    it('GET /instances/:instanceId/file returns file content successfully', async () => {
-      const response = await server.inject({
-        method: 'GET',
-        url: `/instances/${mockInstanceId}/file`,
-        headers: {
-          authorization: FAKE_BEARER_TOKEN,
-        },
-      });
-
-      expect(response.statusCode).toBe(200);
-      expect(controller.getInstanceFile).toHaveBeenCalled();
-    });
-
-    it('GET /instances/:instanceId/file denies access if user does not have Technician role', async () => {
-      vi.spyOn(authProvider, 'getUserInfo').mockResolvedValue({
-        roles: ['User'],
-      });
-
-      const response = await server.inject({
-        method: 'GET',
-        url: `/instances/${mockInstanceId}/file`,
-        headers: {
-          authorization: FAKE_BEARER_TOKEN,
-        },
-      });
-
-      expect(response.statusCode).toBe(403);
-    });
-
-    it('GET /instances/:instanceId/file returns 404 when instance not found', async () => {
-      vi.spyOn(controller, 'getInstanceFile').mockImplementation(
-        async (req, reply) => {
-          reply.code(404).send({
-            error: 'Error fetching instance file',
-            details: 'Instance not found',
-          });
-        }
-      );
-
-      const response = await server.inject({
-        method: 'GET',
-        url: `/instances/${mockInstanceId}/file`,
-        headers: {
-          authorization: FAKE_BEARER_TOKEN,
-        },
-      });
-
-      expect(response.statusCode).toBe(404);
-      expect(response.json()).toEqual({
-        error: 'Error fetching instance file',
-        details: 'Instance not found',
-      });
-    });
-
-    it('GET /instances/:instanceId/file returns 404 when document not found', async () => {
-      vi.spyOn(controller, 'getInstanceFile').mockImplementation(
-        async (req, reply) => {
-          reply.code(404).send({
-            error: 'Error fetching instance file',
-            details: 'Document not found for this instance',
-          });
-        }
-      );
-
-      const response = await server.inject({
-        method: 'GET',
-        url: `/instances/${mockInstanceId}/file`,
-        headers: {
-          authorization: FAKE_BEARER_TOKEN,
-        },
-      });
-
-      expect(response.statusCode).toBe(404);
-      expect(response.json()).toEqual({
-        error: 'Error fetching instance file',
-        details: 'Document not found for this instance',
-      });
-    });
-
-    it('GET /instances/:instanceId/file returns 500 on server error', async () => {
-      vi.spyOn(controller, 'getInstanceFile').mockImplementation(
-        async (req, reply) => {
-          reply.code(500).send({
-            error: 'Error fetching instance file',
-          });
-        }
-      );
-
-      const response = await server.inject({
-        method: 'GET',
-        url: `/instances/${mockInstanceId}/file`,
-        headers: {
-          authorization: FAKE_BEARER_TOKEN,
-        },
-      });
-
-      expect(response.statusCode).toBe(500);
-      expect(response.json()).toEqual({
-        error: 'Error fetching instance file',
-      });
     });
   });
 });

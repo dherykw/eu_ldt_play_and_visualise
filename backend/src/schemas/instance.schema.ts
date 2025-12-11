@@ -66,25 +66,3 @@ export const listInstanceSchema: FastifySchema = {
     500: errorResponseSchema,
   },
 };
-
-export const getInstanceFileSchema: FastifySchema = {
-  tags: ['Instances'],
-  summary: 'Get instance file for download',
-  description: 'Downloads the document content associated with an instance',
-  params: {
-    type: 'object',
-    properties: {
-      instanceId: { type: 'string', format: 'uuid' },
-    },
-    required: ['instanceId'],
-  },
-  response: {
-    200: {
-      description: 'File content',
-      type: 'string',
-      format: 'binary',
-    },
-    404: errorResponseSchema,
-    500: errorResponseSchema,
-  },
-};

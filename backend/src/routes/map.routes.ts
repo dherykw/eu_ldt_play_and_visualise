@@ -15,6 +15,7 @@ import {
   getMapByNameSchema,
   listMapSchema,
   updateMapSchema,
+  getInstanceFileSchema,
 } from '@schemas/map.schema.js';
 import {
   createMap,
@@ -25,6 +26,7 @@ import {
   listMaps,
   exportMapImage,
   exportMapData,
+  getInstanceFile,
 } from '@controllers/map.controller.js';
 import { FilterRoute } from '../types/filter.type.js';
 import { MapRoute } from '../types/map.types.js';
@@ -106,5 +108,16 @@ export async function mapRoutes(server: FastifyInstance) {
       schema: exportMapDataSchema,
     },
     exportMapData
+  );
+
+  server.get<{
+    Params: { mapId: string; reportId: string; instanceId: string };
+  }>(
+    '/maps/:mapId/reports/:reportId/instances/:instanceId/file',
+    {
+      preHandler: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
+      schema: getInstanceFileSchema,
+    },
+    getInstanceFile
   );
 }

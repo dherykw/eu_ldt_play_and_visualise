@@ -4735,6 +4735,68 @@ paths:
                 type: string
             required:
               - error
+  /api/maps/{mapId}/reports/{reportId}/instances/{instanceId}/file:
+    get:
+      summary: Get instance file for download
+      description: Downloads the document content associated with an instance
+      tags:
+        - Maps
+      parameters:
+        - type: string
+          format: uuid
+          required: true
+          in: path
+          name: mapId
+        - type: string
+          format: uuid
+          required: true
+          in: path
+          name: reportId
+        - type: string
+          format: uuid
+          required: true
+          in: path
+          name: instanceId
+      responses:
+        '200':
+          description: File content
+          schema:
+            description: File content
+            type: string
+            format: binary
+        '403':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+        '404':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+        '500':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
   /api/maps/{mapId}/reports/{reportId}:
     get:
       summary: Get a specific report by ID
@@ -5613,43 +5675,6 @@ paths:
                   scope: PUBLIC
                   map_id: b2c3d4e5-f6a7-8901-bcde-f12345678901
         '400':
-          description: Default Response
-          schema:
-            type: object
-            properties:
-              error:
-                type: string
-              details:
-                type: string
-        '500':
-          description: Default Response
-          schema:
-            type: object
-            properties:
-              error:
-                type: string
-              details:
-                type: string
-  /api/instances/{instanceId}/file:
-    get:
-      summary: Get instance file for download
-      description: Downloads the document content associated with an instance
-      tags:
-        - Instances
-      parameters:
-        - type: string
-          format: uuid
-          required: true
-          in: path
-          name: instanceId
-      responses:
-        '200':
-          description: File content
-          schema:
-            description: File content
-            type: string
-            format: binary
-        '404':
           description: Default Response
           schema:
             type: object

@@ -5,7 +5,7 @@
  *   Diego Urseira
  *   Fernando Navarro Páez
  */
-import { render, screen, fireEvent, waitFor, within, act } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useValidateUnique } from '../../../../src/hooks/useValidateUnique';
 import DataSourceForm from '../../../../src/pages/DataSources/DataSourceForm';
@@ -35,9 +35,9 @@ describe('DataSourceForm Component', () => {
   it('should render without crashing', () => {
     render(<DataSourceForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />);
 
-    expect(screen.getByLabelText(`${DATASOURCE_FIELDS_PREFIX}.name`)).toBeInTheDocument();
+    expect(screen.getByLabelText(`${DATASOURCE_FIELDS_PREFIX}.name *`)).toBeInTheDocument();
     expect(
-      screen.getByLabelText(`${DATASOURCE_FIELDS_PREFIX}.sourceConfiguration.url`),
+      screen.getByLabelText(`${DATASOURCE_FIELDS_PREFIX}.sourceConfiguration.url *`),
     ).toBeInTheDocument();
     expect(screen.getByTestId('sourceConfiguration.headers-field')).toBeInTheDocument();
     expect(screen.getByTestId('securityConfiguration.headers-field')).toBeInTheDocument();
@@ -55,7 +55,7 @@ describe('DataSourceForm Component', () => {
       />,
     );
 
-    const nameInput = screen.getByLabelText(`${DATASOURCE_FIELDS_PREFIX}.name`);
+    const nameInput = screen.getByLabelText(`${DATASOURCE_FIELDS_PREFIX}.name *`);
     await user.type(nameInput, 'New Data Source Name');
 
     expect(mockOnChange).toHaveBeenCalled();
@@ -162,7 +162,7 @@ describe('DataSourceForm Component', () => {
         isLoading={false}
       />,
     );
-    const nameInput = screen.getByLabelText(`${DATASOURCE_FIELDS_PREFIX}.name`);
+    const nameInput = screen.getByLabelText(`${DATASOURCE_FIELDS_PREFIX}.name *`);
     await user.type(nameInput, 'Updated Existing Name');
 
     const saveButton = screen.getByRole('button', { name: 'common.save' });
@@ -217,7 +217,7 @@ describe('DataSourceForm Component', () => {
       );
 
       const securityTypeSelect = screen.getByLabelText(
-        `${DATASOURCE_FIELDS_PREFIX}.securityConfiguration.type`,
+        `${DATASOURCE_FIELDS_PREFIX}.securityConfiguration.type *`,
       );
 
       // Initially, OAuth2 fields should not be in the document
@@ -281,14 +281,14 @@ describe('DataSourceForm Component', () => {
       render(<DataSourceForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />);
 
       const securityTypeSelect = screen.getByLabelText(
-        `${DATASOURCE_FIELDS_PREFIX}.securityConfiguration.type`,
+        `${DATASOURCE_FIELDS_PREFIX}.securityConfiguration.type *`,
       );
       const saveButton = screen.getByRole('button', { name: 'common.save' });
 
       // Ensure other required fields are filled to isolate security type validation
-      await user.type(screen.getByLabelText(`${DATASOURCE_FIELDS_PREFIX}.name`), 'Test Name');
+      await user.type(screen.getByLabelText(`${DATASOURCE_FIELDS_PREFIX}.name *`), 'Test Name');
       await user.type(
-        screen.getByLabelText(`${DATASOURCE_FIELDS_PREFIX}.sourceConfiguration.url`),
+        screen.getByLabelText(`${DATASOURCE_FIELDS_PREFIX}.sourceConfiguration.url *`),
         'http://test.url',
       );
 
@@ -316,14 +316,14 @@ describe('DataSourceForm Component', () => {
       render(<DataSourceForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />);
 
       const securityTypeSelect = screen.getByLabelText(
-        `${DATASOURCE_FIELDS_PREFIX}.securityConfiguration.type`,
+        `${DATASOURCE_FIELDS_PREFIX}.securityConfiguration.type *`,
       );
       const saveButton = screen.getByRole('button', { name: 'common.save' });
 
       // Ensure other required fields are filled to isolate OAuth2 validation
-      await user.type(screen.getByLabelText(`${DATASOURCE_FIELDS_PREFIX}.name`), 'Test Name');
+      await user.type(screen.getByLabelText(`${DATASOURCE_FIELDS_PREFIX}.name *`), 'Test Name');
       await user.type(
-        screen.getByLabelText(`${DATASOURCE_FIELDS_PREFIX}.sourceConfiguration.url`),
+        screen.getByLabelText(`${DATASOURCE_FIELDS_PREFIX}.sourceConfiguration.url *`),
         'http://test.url',
       );
 

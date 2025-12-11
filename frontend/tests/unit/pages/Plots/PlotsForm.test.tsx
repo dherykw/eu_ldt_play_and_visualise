@@ -82,11 +82,11 @@ describe('PlotsForm Component', () => {
       expect(fetchLayersData).toHaveBeenCalled();
     });
 
-    expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name`)).toBeInTheDocument();
+    expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name *`)).toBeInTheDocument();
     expect(
-      screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.associationType`),
+      screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.associationType *`),
     ).toBeInTheDocument();
-    expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.plotType`)).toBeInTheDocument();
+    expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.plotType *`)).toBeInTheDocument();
 
     expect(screen.getByRole('button', { name: 'common.save' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'common.cancel' })).toBeInTheDocument();
@@ -123,7 +123,7 @@ describe('PlotsForm Component', () => {
       expect(fetchLayersData).toHaveBeenCalled();
     });
 
-    const nameInput = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name`);
+    const nameInput = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name *`);
     await user.type(nameInput, 'Existing Plot Name');
     fireEvent.blur(nameInput);
 
@@ -152,7 +152,7 @@ describe('PlotsForm Component', () => {
       expect(fetchLayersData).toHaveBeenCalled();
     });
 
-    const nameInput = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name`);
+    const nameInput = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name *`);
     await user.type(nameInput, 'Test Name');
     fireEvent.blur(nameInput);
 
@@ -182,7 +182,7 @@ describe('PlotsForm Component', () => {
       expect(fetchLayersData).toHaveBeenCalled();
     });
 
-    const nameInput = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name`);
+    const nameInput = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name *`);
     await user.clear(nameInput);
     await user.type(nameInput, 'New Name');
 
@@ -270,7 +270,7 @@ describe('PlotsForm Component', () => {
       expect(fetchLayersData).toHaveBeenCalled();
     });
 
-    const nameInput = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name`);
+    const nameInput = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name *`);
     await user.type(nameInput, 'Updated Name');
 
     const saveButton = screen.getByRole('button', { name: 'common.save' });
@@ -317,8 +317,8 @@ describe('PlotsForm Component', () => {
     });
 
     // Default plotType is BAR_DIAGRAM
-    expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.xAxisTitle`)).toBeInTheDocument();
-    expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.yAxisTitle`)).toBeInTheDocument();
+    expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.xAxisTitle *`)).toBeInTheDocument();
+    expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.yAxisTitle *`)).toBeInTheDocument();
   });
 
   it('should hide xAxis and yAxis fields when plotType is PIE_CHART', async () => {
@@ -344,10 +344,10 @@ describe('PlotsForm Component', () => {
 
     await waitFor(() => {
       expect(
-        screen.queryByLabelText(`${TRANSLATION_PREFIX}.fields.xAxisTitle`),
+        screen.queryByLabelText(`${TRANSLATION_PREFIX}.fields.xAxisTitle *`),
       ).not.toBeInTheDocument();
       expect(
-        screen.queryByLabelText(`${TRANSLATION_PREFIX}.fields.yAxisTitle`),
+        screen.queryByLabelText(`${TRANSLATION_PREFIX}.fields.yAxisTitle *`),
       ).not.toBeInTheDocument();
     });
   });
@@ -417,8 +417,8 @@ describe('PlotsFormAdapter', () => {
       expect(fetchLayersData).toHaveBeenCalled();
     });
 
-    expect(screen.getByLabelText('domains.plots.fields.name')).toBeInTheDocument();
-    expect(screen.getByLabelText('domains.plots.fields.associationType')).toBeInTheDocument();
-    expect(screen.getByLabelText('domains.plots.fields.plotType')).toBeInTheDocument();
+    expect(screen.getByLabelText('domains.plots.fields.name *')).toBeInTheDocument();
+    expect(screen.getByLabelText('domains.plots.fields.associationType *')).toBeInTheDocument();
+    expect(screen.getByLabelText('domains.plots.fields.plotType *')).toBeInTheDocument();
   });
 });

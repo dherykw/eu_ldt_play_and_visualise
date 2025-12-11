@@ -83,9 +83,9 @@ describe('DataLayersForm Component', () => {
       </ApiServiceContext.Provider>,
     );
 
-    expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name`)).toBeInTheDocument();
-    expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.type`)).toBeInTheDocument();
-    expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.dataSource`)).toBeInTheDocument();
+    expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name *`)).toBeInTheDocument();
+    expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.type *`)).toBeInTheDocument();
+    expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.dataSource *`)).toBeInTheDocument();
 
     expect(screen.getByRole('button', { name: 'common.save' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'common.cancel' })).toBeInTheDocument();
@@ -135,7 +135,7 @@ describe('DataLayersForm Component', () => {
       screen.getByText(`${TRANSLATION_PREFIX}.sections.configurationInformation`),
     ).toBeInTheDocument();
     expect(
-      screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.scheduledInterval`),
+      screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.scheduledInterval *`),
     ).toBeInTheDocument();
   });
 
@@ -162,7 +162,7 @@ describe('DataLayersForm Component', () => {
       screen.getByText(`${TRANSLATION_PREFIX}.sections.configurationInformation`),
     ).toBeInTheDocument();
     expect(
-      screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.scheduledInterval`),
+      screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.scheduledInterval *`),
     ).toBeInTheDocument();
   });
 
@@ -239,7 +239,7 @@ describe('DataLayersForm Component', () => {
       </ApiServiceContext.Provider>,
     );
 
-    const nameInput = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name`);
+    const nameInput = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name *`);
     await user.type(nameInput, 'Existing Data Layer Name');
     fireEvent.blur(nameInput);
 
@@ -267,7 +267,7 @@ describe('DataLayersForm Component', () => {
       </ApiServiceContext.Provider>,
     );
 
-    const nameInput = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name`);
+    const nameInput = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name *`);
     await user.type(nameInput, 'Test Name');
     fireEvent.blur(nameInput);
 
@@ -283,7 +283,7 @@ describe('DataLayersForm Component', () => {
       </ApiServiceContext.Provider>,
     );
 
-    const typeSelect = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.type`);
+    const typeSelect = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.type *`);
     await act(async () => {
       fireEvent.mouseDown(typeSelect);
     });
@@ -295,7 +295,7 @@ describe('DataLayersForm Component', () => {
     });
 
     const scheduledIntervalInput = screen.getByLabelText(
-      `${TRANSLATION_PREFIX}.fields.scheduledInterval`,
+      `${TRANSLATION_PREFIX}.fields.scheduledInterval *`,
     );
 
     // Test with 0
@@ -343,7 +343,7 @@ describe('DataLayersForm Component', () => {
       </ApiServiceContext.Provider>,
     );
 
-    const nameInput = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name`);
+    const nameInput = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name *`);
     await user.clear(nameInput);
     await user.type(nameInput, 'New Name');
 
@@ -422,7 +422,7 @@ describe('DataLayersForm Component', () => {
         />
       </ApiServiceContext.Provider>,
     );
-    const nameInput = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name`);
+    const nameInput = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name *`);
     await user.type(nameInput, 'Updated Name');
 
     const saveButton = screen.getByRole('button', { name: 'common.save' });
@@ -474,8 +474,8 @@ describe('DataLayersFormAdapter', () => {
     );
 
     // Verify that DataLayersForm is rendered by checking for an element it renders
-    expect(screen.getByLabelText('domains.dataLayers.fields.name')).toBeInTheDocument();
-    expect(screen.getByLabelText('domains.dataLayers.fields.type')).toBeInTheDocument();
-    expect(screen.getByLabelText('domains.dataLayers.fields.dataSource')).toBeInTheDocument();
+    expect(screen.getByLabelText('domains.dataLayers.fields.name *')).toBeInTheDocument();
+    expect(screen.getByLabelText('domains.dataLayers.fields.type *')).toBeInTheDocument();
+    expect(screen.getByLabelText('domains.dataLayers.fields.dataSource *')).toBeInTheDocument();
   });
 });

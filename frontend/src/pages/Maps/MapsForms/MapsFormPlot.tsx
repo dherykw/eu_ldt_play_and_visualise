@@ -40,7 +40,7 @@ function MapsFormPlot({
         <PVDataSelect
           name="dataLayerId"
           control={control}
-          label={t(`${TRANSLATION_PREFIX}.fields.dataLayers`)}
+          label={t(`${TRANSLATION_PREFIX}.fields.dataLayers`) + ' *'}
           DOMAIN="dataLayers"
           width="100%"
           placeholder={t(`${TRANSLATION_PREFIX}.placeholders.dataLayers`)}
@@ -56,7 +56,7 @@ function MapsFormPlot({
             name="plotId"
             key={selectedDataLayerId}
             control={control}
-            label={t(`${TRANSLATION_PREFIX}.fields.plots`)}
+            label={t(`${TRANSLATION_PREFIX}.fields.plots`) + ' *'}
             DOMAIN={`dataLayers/${selectedDataLayerId}/plots`}
             width="100%"
             placeholder={t(`${TRANSLATION_PREFIX}.placeholders.plots`)}

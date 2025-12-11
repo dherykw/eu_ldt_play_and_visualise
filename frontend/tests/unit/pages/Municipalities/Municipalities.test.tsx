@@ -307,22 +307,24 @@ describe('Municipalities Component', () => {
 
     await act(async () => {
       fireEvent.change(
-        screen.getByRole('textbox', { name: 'domains.municipalities.fields.name' }),
+        screen.getByRole('textbox', { name: 'domains.municipalities.fields.name *' }),
         {
           target: { value: 'New Mun' },
         },
       );
-      fireEvent.blur(screen.getByRole('textbox', { name: 'domains.municipalities.fields.name' }));
+      fireEvent.blur(screen.getByRole('textbox', { name: 'domains.municipalities.fields.name *' }));
       fireEvent.change(
-        screen.getByRole('textbox', { name: 'domains.municipalities.fields.region' }),
+        screen.getByRole('textbox', { name: 'domains.municipalities.fields.region *' }),
         {
           target: { value: 'New Reg' },
         },
       );
-      fireEvent.blur(screen.getByRole('textbox', { name: 'domains.municipalities.fields.region' }));
+      fireEvent.blur(
+        screen.getByRole('textbox', { name: 'domains.municipalities.fields.region *' }),
+      );
       fireEvent.change(
         screen.getByRole('spinbutton', {
-          name: 'domains.municipalities.fields.geographicalBoundary.minLatitude',
+          name: 'domains.municipalities.fields.geographicalBoundary.minLatitude *',
         }),
         {
           target: { value: -10 },
@@ -330,12 +332,12 @@ describe('Municipalities Component', () => {
       );
       fireEvent.blur(
         screen.getByRole('spinbutton', {
-          name: 'domains.municipalities.fields.geographicalBoundary.minLatitude',
+          name: 'domains.municipalities.fields.geographicalBoundary.minLatitude *',
         }),
       );
       fireEvent.change(
         screen.getByRole('spinbutton', {
-          name: 'domains.municipalities.fields.geographicalBoundary.maxLatitude',
+          name: 'domains.municipalities.fields.geographicalBoundary.maxLatitude *',
         }),
         {
           target: { value: 10 },
@@ -343,12 +345,12 @@ describe('Municipalities Component', () => {
       );
       fireEvent.blur(
         screen.getByRole('spinbutton', {
-          name: 'domains.municipalities.fields.geographicalBoundary.maxLatitude',
+          name: 'domains.municipalities.fields.geographicalBoundary.maxLatitude *',
         }),
       );
       fireEvent.change(
         screen.getByRole('spinbutton', {
-          name: 'domains.municipalities.fields.geographicalBoundary.minLongitude',
+          name: 'domains.municipalities.fields.geographicalBoundary.minLongitude *',
         }),
         {
           target: { value: -20 },
@@ -356,12 +358,12 @@ describe('Municipalities Component', () => {
       );
       fireEvent.blur(
         screen.getByRole('spinbutton', {
-          name: 'domains.municipalities.fields.geographicalBoundary.minLongitude',
+          name: 'domains.municipalities.fields.geographicalBoundary.minLongitude *',
         }),
       );
       fireEvent.change(
         screen.getByRole('spinbutton', {
-          name: 'domains.municipalities.fields.geographicalBoundary.maxLongitude',
+          name: 'domains.municipalities.fields.geographicalBoundary.maxLongitude *',
         }),
         {
           target: { value: 20 },
@@ -369,7 +371,7 @@ describe('Municipalities Component', () => {
       );
       fireEvent.blur(
         screen.getByRole('spinbutton', {
-          name: 'domains.municipalities.fields.geographicalBoundary.maxLongitude',
+          name: 'domains.municipalities.fields.geographicalBoundary.maxLongitude *',
         }),
       );
       fireEvent.click(screen.getByRole('button', { name: 'common.save' }));
@@ -419,22 +421,24 @@ describe('Municipalities Component', () => {
 
     await act(async () => {
       fireEvent.change(
-        screen.getByRole('textbox', { name: 'domains.municipalities.fields.name' }),
+        screen.getByRole('textbox', { name: 'domains.municipalities.fields.name *' }),
         {
           target: { value: 'New Mun' },
         },
       );
-      fireEvent.blur(screen.getByRole('textbox', { name: 'domains.municipalities.fields.name' }));
+      fireEvent.blur(screen.getByRole('textbox', { name: 'domains.municipalities.fields.name *' }));
       fireEvent.change(
-        screen.getByRole('textbox', { name: 'domains.municipalities.fields.region' }),
+        screen.getByRole('textbox', { name: 'domains.municipalities.fields.region *' }),
         {
           target: { value: 'New Reg' },
         },
       );
-      fireEvent.blur(screen.getByRole('textbox', { name: 'domains.municipalities.fields.region' }));
+      fireEvent.blur(
+        screen.getByRole('textbox', { name: 'domains.municipalities.fields.region *' }),
+      );
       fireEvent.change(
         screen.getByRole('spinbutton', {
-          name: 'domains.municipalities.fields.geographicalBoundary.minLatitude',
+          name: 'domains.municipalities.fields.geographicalBoundary.minLatitude *',
         }),
         {
           target: { value: '-10' },
@@ -442,12 +446,12 @@ describe('Municipalities Component', () => {
       );
       fireEvent.blur(
         screen.getByRole('spinbutton', {
-          name: 'domains.municipalities.fields.geographicalBoundary.minLatitude',
+          name: 'domains.municipalities.fields.geographicalBoundary.minLatitude *',
         }),
       );
       fireEvent.change(
         screen.getByRole('spinbutton', {
-          name: 'domains.municipalities.fields.geographicalBoundary.maxLatitude',
+          name: 'domains.municipalities.fields.geographicalBoundary.maxLatitude *',
         }),
         {
           target: { value: '10' },
@@ -455,12 +459,12 @@ describe('Municipalities Component', () => {
       );
       fireEvent.blur(
         screen.getByRole('spinbutton', {
-          name: 'domains.municipalities.fields.geographicalBoundary.maxLatitude',
+          name: 'domains.municipalities.fields.geographicalBoundary.maxLatitude *',
         }),
       );
       fireEvent.change(
         screen.getByRole('spinbutton', {
-          name: 'domains.municipalities.fields.geographicalBoundary.minLongitude',
+          name: 'domains.municipalities.fields.geographicalBoundary.minLongitude *',
         }),
         {
           target: { value: '-20' },
@@ -468,12 +472,12 @@ describe('Municipalities Component', () => {
       );
       fireEvent.blur(
         screen.getByRole('spinbutton', {
-          name: 'domains.municipalities.fields.geographicalBoundary.minLongitude',
+          name: 'domains.municipalities.fields.geographicalBoundary.minLongitude *',
         }),
       );
       fireEvent.change(
         screen.getByRole('spinbutton', {
-          name: 'domains.municipalities.fields.geographicalBoundary.maxLongitude',
+          name: 'domains.municipalities.fields.geographicalBoundary.maxLongitude *',
         }),
         {
           target: { value: '20' },
@@ -481,7 +485,7 @@ describe('Municipalities Component', () => {
       );
       fireEvent.blur(
         screen.getByRole('spinbutton', {
-          name: 'domains.municipalities.fields.geographicalBoundary.maxLongitude',
+          name: 'domains.municipalities.fields.geographicalBoundary.maxLongitude *',
         }),
       );
       fireEvent.click(screen.getByRole('button', { name: 'common.save' }));
@@ -611,22 +615,24 @@ describe('Municipalities Component', () => {
 
     await act(async () => {
       fireEvent.change(
-        screen.getByRole('textbox', { name: 'domains.municipalities.fields.name' }),
+        screen.getByRole('textbox', { name: 'domains.municipalities.fields.name *' }),
         {
           target: { value: createPayload.name },
         },
       );
-      fireEvent.blur(screen.getByRole('textbox', { name: 'domains.municipalities.fields.name' }));
+      fireEvent.blur(screen.getByRole('textbox', { name: 'domains.municipalities.fields.name *' }));
       fireEvent.change(
-        screen.getByRole('textbox', { name: 'domains.municipalities.fields.region' }),
+        screen.getByRole('textbox', { name: 'domains.municipalities.fields.region *' }),
         {
           target: { value: createPayload.region },
         },
       );
-      fireEvent.blur(screen.getByRole('textbox', { name: 'domains.municipalities.fields.region' }));
+      fireEvent.blur(
+        screen.getByRole('textbox', { name: 'domains.municipalities.fields.region *' }),
+      );
       fireEvent.change(
         screen.getByRole('spinbutton', {
-          name: 'domains.municipalities.fields.geographicalBoundary.minLatitude',
+          name: 'domains.municipalities.fields.geographicalBoundary.minLatitude *',
         }),
         {
           target: { value: createPayload.geographicalBoundary.minLatitude },
@@ -634,12 +640,12 @@ describe('Municipalities Component', () => {
       );
       fireEvent.blur(
         screen.getByRole('spinbutton', {
-          name: 'domains.municipalities.fields.geographicalBoundary.minLatitude',
+          name: 'domains.municipalities.fields.geographicalBoundary.minLatitude *',
         }),
       );
       fireEvent.change(
         screen.getByRole('spinbutton', {
-          name: 'domains.municipalities.fields.geographicalBoundary.maxLatitude',
+          name: 'domains.municipalities.fields.geographicalBoundary.maxLatitude *',
         }),
         {
           target: { value: createPayload.geographicalBoundary.maxLatitude },
@@ -647,12 +653,12 @@ describe('Municipalities Component', () => {
       );
       fireEvent.blur(
         screen.getByRole('spinbutton', {
-          name: 'domains.municipalities.fields.geographicalBoundary.maxLatitude',
+          name: 'domains.municipalities.fields.geographicalBoundary.maxLatitude *',
         }),
       );
       fireEvent.change(
         screen.getByRole('spinbutton', {
-          name: 'domains.municipalities.fields.geographicalBoundary.minLongitude',
+          name: 'domains.municipalities.fields.geographicalBoundary.minLongitude *',
         }),
         {
           target: { value: createPayload.geographicalBoundary.minLongitude },
@@ -660,12 +666,12 @@ describe('Municipalities Component', () => {
       );
       fireEvent.blur(
         screen.getByRole('spinbutton', {
-          name: 'domains.municipalities.fields.geographicalBoundary.minLongitude',
+          name: 'domains.municipalities.fields.geographicalBoundary.minLongitude *',
         }),
       );
       fireEvent.change(
         screen.getByRole('spinbutton', {
-          name: 'domains.municipalities.fields.geographicalBoundary.maxLongitude',
+          name: 'domains.municipalities.fields.geographicalBoundary.maxLongitude *',
         }),
         {
           target: { value: createPayload.geographicalBoundary.maxLongitude },
@@ -673,7 +679,7 @@ describe('Municipalities Component', () => {
       );
       fireEvent.blur(
         screen.getByRole('spinbutton', {
-          name: 'domains.municipalities.fields.geographicalBoundary.maxLongitude',
+          name: 'domains.municipalities.fields.geographicalBoundary.maxLongitude *',
         }),
       );
       fireEvent.click(screen.getByRole('button', { name: 'common.save' }));
@@ -750,22 +756,24 @@ describe('Municipalities Component', () => {
 
     await act(async () => {
       fireEvent.change(
-        screen.getByRole('textbox', { name: 'domains.municipalities.fields.name' }),
+        screen.getByRole('textbox', { name: 'domains.municipalities.fields.name *' }),
         {
           target: { value: updatedPayload.name },
         },
       );
-      fireEvent.blur(screen.getByRole('textbox', { name: 'domains.municipalities.fields.name' }));
+      fireEvent.blur(screen.getByRole('textbox', { name: 'domains.municipalities.fields.name *' }));
       fireEvent.change(
-        screen.getByRole('textbox', { name: 'domains.municipalities.fields.region' }),
+        screen.getByRole('textbox', { name: 'domains.municipalities.fields.region *' }),
         {
           target: { value: updatedPayload.region },
         },
       );
-      fireEvent.blur(screen.getByRole('textbox', { name: 'domains.municipalities.fields.region' }));
+      fireEvent.blur(
+        screen.getByRole('textbox', { name: 'domains.municipalities.fields.region *' }),
+      );
       fireEvent.change(
         screen.getByRole('spinbutton', {
-          name: 'domains.municipalities.fields.geographicalBoundary.minLatitude',
+          name: 'domains.municipalities.fields.geographicalBoundary.minLatitude *',
         }),
         {
           target: { value: updatedPayload.geographicalBoundary.minLatitude },
@@ -773,12 +781,12 @@ describe('Municipalities Component', () => {
       );
       fireEvent.blur(
         screen.getByRole('spinbutton', {
-          name: 'domains.municipalities.fields.geographicalBoundary.minLatitude',
+          name: 'domains.municipalities.fields.geographicalBoundary.minLatitude *',
         }),
       );
       fireEvent.change(
         screen.getByRole('spinbutton', {
-          name: 'domains.municipalities.fields.geographicalBoundary.maxLatitude',
+          name: 'domains.municipalities.fields.geographicalBoundary.maxLatitude *',
         }),
         {
           target: { value: updatedPayload.geographicalBoundary.maxLatitude },
@@ -786,12 +794,12 @@ describe('Municipalities Component', () => {
       );
       fireEvent.blur(
         screen.getByRole('spinbutton', {
-          name: 'domains.municipalities.fields.geographicalBoundary.maxLatitude',
+          name: 'domains.municipalities.fields.geographicalBoundary.maxLatitude *',
         }),
       );
       fireEvent.change(
         screen.getByRole('spinbutton', {
-          name: 'domains.municipalities.fields.geographicalBoundary.minLongitude',
+          name: 'domains.municipalities.fields.geographicalBoundary.minLongitude *',
         }),
         {
           target: { value: updatedPayload.geographicalBoundary.minLongitude },
@@ -799,12 +807,12 @@ describe('Municipalities Component', () => {
       );
       fireEvent.blur(
         screen.getByRole('spinbutton', {
-          name: 'domains.municipalities.fields.geographicalBoundary.minLongitude',
+          name: 'domains.municipalities.fields.geographicalBoundary.minLongitude *',
         }),
       );
       fireEvent.change(
         screen.getByRole('spinbutton', {
-          name: 'domains.municipalities.fields.geographicalBoundary.maxLongitude',
+          name: 'domains.municipalities.fields.geographicalBoundary.maxLongitude *',
         }),
         {
           target: { value: updatedPayload.geographicalBoundary.maxLongitude },
@@ -812,7 +820,7 @@ describe('Municipalities Component', () => {
       );
       fireEvent.blur(
         screen.getByRole('spinbutton', {
-          name: 'domains.municipalities.fields.geographicalBoundary.maxLongitude',
+          name: 'domains.municipalities.fields.geographicalBoundary.maxLongitude *',
         }),
       );
       const formSaveButton = screen.getByRole('button', { name: 'common.save' });
@@ -873,22 +881,24 @@ describe('Municipalities Component', () => {
 
     await act(async () => {
       fireEvent.change(
-        screen.getByRole('textbox', { name: 'domains.municipalities.fields.name' }),
+        screen.getByRole('textbox', { name: 'domains.municipalities.fields.name *' }),
         {
           target: { value: 'New Mun' },
         },
       );
-      fireEvent.blur(screen.getByRole('textbox', { name: 'domains.municipalities.fields.name' }));
+      fireEvent.blur(screen.getByRole('textbox', { name: 'domains.municipalities.fields.name *' }));
       fireEvent.change(
-        screen.getByRole('textbox', { name: 'domains.municipalities.fields.region' }),
+        screen.getByRole('textbox', { name: 'domains.municipalities.fields.region *' }),
         {
           target: { value: 'New Reg' },
         },
       );
-      fireEvent.blur(screen.getByRole('textbox', { name: 'domains.municipalities.fields.region' }));
+      fireEvent.blur(
+        screen.getByRole('textbox', { name: 'domains.municipalities.fields.region *' }),
+      );
       fireEvent.change(
         screen.getByRole('spinbutton', {
-          name: 'domains.municipalities.fields.geographicalBoundary.minLatitude',
+          name: 'domains.municipalities.fields.geographicalBoundary.minLatitude *',
         }),
         {
           target: { value: -10 },
@@ -896,12 +906,12 @@ describe('Municipalities Component', () => {
       );
       fireEvent.blur(
         screen.getByRole('spinbutton', {
-          name: 'domains.municipalities.fields.geographicalBoundary.minLatitude',
+          name: 'domains.municipalities.fields.geographicalBoundary.minLatitude *',
         }),
       );
       fireEvent.change(
         screen.getByRole('spinbutton', {
-          name: 'domains.municipalities.fields.geographicalBoundary.maxLatitude',
+          name: 'domains.municipalities.fields.geographicalBoundary.maxLatitude *',
         }),
         {
           target: { value: 10 },
@@ -909,12 +919,12 @@ describe('Municipalities Component', () => {
       );
       fireEvent.blur(
         screen.getByRole('spinbutton', {
-          name: 'domains.municipalities.fields.geographicalBoundary.maxLatitude',
+          name: 'domains.municipalities.fields.geographicalBoundary.maxLatitude *',
         }),
       );
       fireEvent.change(
         screen.getByRole('spinbutton', {
-          name: 'domains.municipalities.fields.geographicalBoundary.minLongitude',
+          name: 'domains.municipalities.fields.geographicalBoundary.minLongitude *',
         }),
         {
           target: { value: -20 },
@@ -922,12 +932,12 @@ describe('Municipalities Component', () => {
       );
       fireEvent.blur(
         screen.getByRole('spinbutton', {
-          name: 'domains.municipalities.fields.geographicalBoundary.minLongitude',
+          name: 'domains.municipalities.fields.geographicalBoundary.minLongitude *',
         }),
       );
       fireEvent.change(
         screen.getByRole('spinbutton', {
-          name: 'domains.municipalities.fields.geographicalBoundary.maxLongitude',
+          name: 'domains.municipalities.fields.geographicalBoundary.maxLongitude *',
         }),
         {
           target: { value: 20 },
@@ -935,7 +945,7 @@ describe('Municipalities Component', () => {
       );
       fireEvent.blur(
         screen.getByRole('spinbutton', {
-          name: 'domains.municipalities.fields.geographicalBoundary.maxLongitude',
+          name: 'domains.municipalities.fields.geographicalBoundary.maxLongitude *',
         }),
       );
 

@@ -116,13 +116,17 @@ export async function generatePlotImages(
 
 export const calculateNextRun = (
   rruleString: string,
-  currentDateUtc: Date,
-  nextRunDateUtc: Date | null
+  currentDateUtc: Date
 ): Date | null => {
   if (rruleString.trim() === '') {
     return null;
   }
   try {
+    if (!rruleString.includes('RRULE:')) {
+      const options = rrule.RRule.parseString(rruleString);
+      return options.dtstart ?? null;
+    }
+
     const baseUtc = new Date(
       Date.UTC(
         currentDateUtc.getUTCFullYear(),
@@ -135,15 +139,13 @@ export const calculateNextRun = (
     );
     const options = rrule.RRule.parseString(rruleString);
     const dtstart = options.dtstart;
-    const dates = [baseUtc, nextRunDateUtc];
-    if (dtstart) {
-      dates.push(dtstart);
-    }
-    const searchFromDate = new Date(
-      Math.max(...dates.map((d) => d?.getTime() ?? 0))
+    const searchFromDate =
+      dtstart && dtstart.getTime() > baseUtc.getTime() ? dtstart : baseUtc;
+    const includeSearchDate = !!(
+      dtstart && searchFromDate.getTime() === dtstart.getTime()
     );
     const rule = new rrule.RRule(options);
-    const nextOccurrence = rule.after(searchFromDate, false);
+    const nextOccurrence = rule.after(searchFromDate, includeSearchDate);
     return nextOccurrence;
   } catch {
     return null;

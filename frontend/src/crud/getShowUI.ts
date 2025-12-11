@@ -3,6 +3,7 @@
  * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
  * Authors:
  *   Fernando Navarro Páez
+ *   Pablo Bruixola
  */
 import { CRUD_STATE as CS } from './crudReducer';
 
@@ -87,6 +88,7 @@ export function getShowUI(inputs: ShowUiInputs): ShowUiFlags {
 
     case CS.FORM_NEW:
     case CS.FORM_EDIT:
+    case CS.FORM_VIEW:
     case CS.NEW_ERROR:
     case CS.EDIT_ERROR:
     case CS.SAVING_NEW:

@@ -4,6 +4,7 @@
  * Authors:
  *   Luis Aviles
  *   Fernando Navarro Páez
+ *   Pablo Bruixola
  */
 import { Alert, Box, Typography } from '@mui/material';
 import React, { ReactElement } from 'react';
@@ -36,6 +37,9 @@ export interface MutationsProps<TModel, TFormData> {
   onFormChange: (formData: TFormData) => void;
   isParentLoading: boolean;
   isFormOpen: boolean;
+  formMode?: 'edit' | 'view';
+  onSwitchToEdit?: () => void;
+  onRemove?: (record: TModel) => void;
 }
 
 export interface CrudViewProps<TModel, TFormData> {
@@ -72,6 +76,7 @@ export interface CrudViewProps<TModel, TFormData> {
     onConfirmRemove: () => void;
     onCancelRemove: () => void;
     onToggleView?: () => void;
+    onSwitchToEdit?: () => void;
     listActions: ListActions<TModel>;
   };
   readonly text: {
@@ -82,6 +87,8 @@ export interface CrudViewProps<TModel, TFormData> {
   readonly t: (key: string) => string;
   readonly activeView: 'list' | 'kanban';
   readonly showPageHeader?: boolean;
+  readonly formMode?: 'edit' | 'view';
+  readonly pageTitleActions?: React.ReactNode;
 }
 
 function CrudView<TModel, TFormData>({
@@ -100,6 +107,8 @@ function CrudView<TModel, TFormData>({
   t,
   activeView,
   showPageHeader,
+  formMode,
+  pageTitleActions,
 }: CrudViewProps<TModel, TFormData>): ReactElement {
   const { Filters, List, Mutations } = components;
   const showList = uiFlags.showList || uiFlags.showKanbanView;
@@ -110,6 +119,7 @@ function CrudView<TModel, TFormData>({
         {!showPageHeader && (
           <PageHeader
             title={pageTitle}
+            titleActions={pageTitleActions}
             onToggleFilters={handlers.onToggleFilters}
             showFilterIcon={components.Filters && components.Filters !== undefined && showList}
             actions={pageActions}
@@ -173,6 +183,9 @@ function CrudView<TModel, TFormData>({
             onFormChange={handlers.onFormChange}
             isParentLoading={isMutating}
             isFormOpen={uiFlags.showForm}
+            formMode={formMode}
+            onSwitchToEdit={handlers.onSwitchToEdit}
+            onRemove={handlers.listActions.onRemove}
           />
         )}
 

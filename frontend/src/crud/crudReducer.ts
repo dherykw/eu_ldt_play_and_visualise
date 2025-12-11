@@ -3,6 +3,7 @@
  * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
  * Authors:
  *   Fernando Navarro Páez
+ *   Pablo Bruixola
  */
 export const CRUD_STATE = {
   IDLE: 'IDLE',
@@ -12,6 +13,7 @@ export const CRUD_STATE = {
   LOAD_ERROR: 'LOAD_ERROR',
   FORM_NEW: 'FORM_NEW',
   FORM_EDIT: 'FORM_EDIT',
+  FORM_VIEW: 'FORM_VIEW',
   SAVING_NEW: 'SAVING_NEW',
   SAVING_EDIT: 'SAVING_EDIT',
   NEW_ERROR: 'NEW_ERROR',
@@ -27,6 +29,8 @@ export const CRUD_ACTION_TYPE = {
   LOAD_ERR: 'LOAD_ERR',
   NEW_FORM_REQ: 'NEW_FORM_REQ',
   EDIT_FORM_REQ: 'EDIT_FORM_REQ',
+  VIEW_FORM_REQ: 'VIEW_FORM_REQ',
+  SWITCH_TO_EDIT: 'SWITCH_TO_EDIT',
   FORM_UPDATE: 'FORM_UPDATE',
   SAVE_NEW_REQ: 'SAVE_NEW_REQ',
   SAVE_EDIT_REQ: 'SAVE_EDIT_REQ',
@@ -67,12 +71,14 @@ export type CrudAction<TModel, TFormData> =
   | { type: typeof CRUD_ACTION_TYPE.LOAD_ERR }
   | { type: typeof CRUD_ACTION_TYPE.NEW_FORM_REQ }
   | { type: typeof CRUD_ACTION_TYPE.EDIT_FORM_REQ; payload: TModel }
+  | { type: typeof CRUD_ACTION_TYPE.VIEW_FORM_REQ; payload: TModel }
+  | { type: typeof CRUD_ACTION_TYPE.SWITCH_TO_EDIT }
   | { type: typeof CRUD_ACTION_TYPE.FORM_UPDATE; payload: TFormData }
   | { type: typeof CRUD_ACTION_TYPE.SAVE_NEW_REQ }
   | { type: typeof CRUD_ACTION_TYPE.SAVE_EDIT_REQ }
-  | { type: typeof CRUD_ACTION_TYPE.DELETE_CONFIRM_REQ; payload: { id: string } }
+  | { type: typeof CRUD_ACTION_TYPE.DELETE_CONFIRM_REQ; payload: { id: string; record?: TModel } }
   | { type: typeof CRUD_ACTION_TYPE.DELETE_REQ }
-  | { type: typeof CRUD_ACTION_TYPE.OP_SUCCESS; operation: CrudOp; newRecord?: TModel }
+  | { type: typeof CRUD_ACTION_TYPE.OP_SUCCESS; operation: CrudOp }
   | { type: typeof CRUD_ACTION_TYPE.OP_ERROR; operation: CrudOp }
   | { type: typeof CRUD_ACTION_TYPE.FORM_CLOSE; reload?: boolean }
   | { type: typeof CRUD_ACTION_TYPE.DELETE_CONFIRM_CANCEL }
@@ -155,13 +161,12 @@ function handleLoadOk<TModel, TFormData>(
   state: CrudState<TModel, TFormData>,
   action: { type: typeof CRUD_ACTION_TYPE.LOAD_OK; payload: TModel[] },
 ): CrudState<TModel, TFormData> {
-  const newState = {
+  return {
     ...state,
     status: action.payload.length === 0 ? CRUD_STATE.EMPTY_VIEW : CRUD_STATE.LIST_VIEW,
     items: action.payload,
     isLoadingList: false,
   };
-  return newState;
 }
 
 export function crudReducer<TModel extends Identifiable, TFormData>(
@@ -207,6 +212,19 @@ export function crudReducer<TModel extends Identifiable, TFormData>(
         targetId: action.payload.id,
         form: undefined,
       };
+    case CRUD_ACTION_TYPE.VIEW_FORM_REQ:
+      return {
+        ...state,
+        status: CRUD_STATE.FORM_VIEW,
+        current: action.payload,
+        targetId: action.payload.id,
+        form: undefined,
+      };
+    case CRUD_ACTION_TYPE.SWITCH_TO_EDIT:
+      return {
+        ...state,
+        status: CRUD_STATE.FORM_EDIT,
+      };
     case CRUD_ACTION_TYPE.FORM_UPDATE:
       return {
         ...state,
@@ -231,6 +249,7 @@ export function crudReducer<TModel extends Identifiable, TFormData>(
         ...state,
         status: CRUD_STATE.CONFIRM_DEL,
         targetId: action.payload.id,
+        current: action.payload.record ?? state.current,
       };
     case CRUD_ACTION_TYPE.DELETE_REQ:
       if (state.isMutating || !state.targetId) return state;
@@ -256,15 +275,13 @@ export function crudReducer<TModel extends Identifiable, TFormData>(
       );
     case CRUD_ACTION_TYPE.FORM_CLOSE:
       return handleFormClose(state);
-    case CRUD_ACTION_TYPE.DELETE_CONFIRM_CANCEL: {
-      // Always transition to LOADING to trigger a list refresh after canceling delete
+    case CRUD_ACTION_TYPE.DELETE_CONFIRM_CANCEL:
       return {
         ...state,
         status: CRUD_STATE.LOADING,
         isLoadingList: true,
         targetId: undefined,
       };
-    }
     default:
       return state;
   }

@@ -4,7 +4,7 @@
  * Authors:
  *   Fernando Navarro Páez
  */
-import { NotificationCallback } from './pgLockAndListen.js';
+import { NotificationCallback } from '../tasks-manager/pgLockAndListen.js';
 import { sharedEventEmitter } from './sharedEventEmitter.js';
 import { NotificationsService } from '../../services/notifications.service.js';
 

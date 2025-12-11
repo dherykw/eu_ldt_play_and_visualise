@@ -38,6 +38,19 @@ export class Report extends BaseModel<
   ReportAttributes,
   ReportCreationAttributes
 > {
+  declare id: string;
+  declare name: string;
+  declare description: string;
+  declare map_id: string;
+  declare owner_id: string;
+  declare scope: MapScope;
+  declare layers: string[];
+  declare plots: string[];
+  declare frecuency: string;
+  declare next_run: Date | null;
+  declare createdAt: Date;
+  declare updatedAt: Date;
+
   static initialize(sequelize: SequelizePkg.Sequelize) {
     Report.init(
       {
@@ -114,6 +127,10 @@ export class Report extends BaseModel<
     Report.belongsTo(models.UserMunicipality, {
       foreignKey: 'owner_id',
       targetKey: 'user_id',
+    });
+    Report.hasMany(models.Instance, {
+      foreignKey: 'report_id',
+      as: 'instances',
     });
   }
 }

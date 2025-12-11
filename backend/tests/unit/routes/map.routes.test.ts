@@ -11,6 +11,7 @@ import * as controller from '../../../src/controllers/map.controller';
 import authPlugin from '../../../src/plugins/auth';
 import { authProvider } from '../../../src/providers/provider-resolver';
 import { mapRoutes } from '../../../src/routes/map.routes';
+import { Roles } from '../../../src/types/roles.enum';
 
 vi.mock('@maplibre/maplibre-gl-native', () => {
   const mockMapInstance = {
@@ -29,6 +30,8 @@ vi.mock('@maplibre/maplibre-gl-native', () => {
     Map: vi.fn(() => mockMapInstance),
   };
 });
+
+const fakeBearerToken = `Bearer fake-jwt-token-${Date.now()}`;
 
 describe('mapRoutes', () => {
   let server: ReturnType<typeof Fastify>;
@@ -144,6 +147,19 @@ describe('mapRoutes', () => {
       }
     );
 
+    vi.spyOn(controller, 'getInstanceFile').mockImplementation(
+      async (req, reply) => {
+        const { instanceId } = req.params;
+        reply
+          .header(
+            'Content-Disposition',
+            `attachment; filename="report-${instanceId}.pdf"`
+          )
+          .header('Content-Type', 'application/octet-stream')
+          .send(Buffer.from('PDF content'));
+      }
+    );
+
     vi.spyOn(authProvider, 'getUserInfo').mockResolvedValue({
       roles: ['Technician'],
     });
@@ -158,7 +174,7 @@ describe('mapRoutes', () => {
       method: 'POST',
       url: '/maps',
       headers: {
-        authorization: 'Bearer fake-token',
+        authorization: fakeBearerToken,
       },
       payload: {
         name: 'Test Map',
@@ -191,7 +207,7 @@ describe('mapRoutes', () => {
       method: 'POST',
       url: '/maps',
       headers: {
-        authorization: 'Bearer fake-token',
+        authorization: fakeBearerToken,
       },
       payload: {
         name: 'Unauthorized Map',
@@ -214,7 +230,7 @@ describe('mapRoutes', () => {
       method: 'GET',
       url: '/maps/123e4567-e89b-12d3-a456-426614174000',
       headers: {
-        authorization: 'Bearer fake-token',
+        authorization: fakeBearerToken,
       },
     });
 
@@ -240,7 +256,7 @@ describe('mapRoutes', () => {
       method: 'GET',
       url: '/maps/123e4567-e89b-12d3-a456-426614174000',
       headers: {
-        authorization: 'Bearer fake-token',
+        authorization: fakeBearerToken,
       },
     });
 
@@ -255,7 +271,7 @@ describe('mapRoutes', () => {
       method: 'GET',
       url: '/maps',
       headers: {
-        authorization: 'Bearer fake-token',
+        authorization: fakeBearerToken,
       },
     });
 
@@ -283,7 +299,7 @@ describe('mapRoutes', () => {
       method: 'PUT',
       url: '/maps/123e4567-e89b-12d3-a456-426614174000',
       headers: {
-        authorization: 'Bearer fake-token',
+        authorization: fakeBearerToken,
       },
       payload: {
         name: 'Unauthorized Update',
@@ -302,7 +318,7 @@ describe('mapRoutes', () => {
       method: 'PUT',
       url: '/maps/invalid-uuid',
       headers: {
-        authorization: 'Bearer fake-token',
+        authorization: fakeBearerToken,
       },
       payload: {
         name: 'Invalid ID Update',
@@ -321,7 +337,7 @@ describe('mapRoutes', () => {
       method: 'PUT',
       url: '/maps/123e4567-e89b-12d3-a456-426614174000',
       headers: {
-        authorization: 'Bearer fake-token',
+        authorization: fakeBearerToken,
       },
       payload: {},
     });
@@ -339,7 +355,7 @@ describe('mapRoutes', () => {
         method: 'GET',
         url: '/maps/name/test-map',
         headers: {
-          authorization: 'Bearer fake-token',
+          authorization: fakeBearerToken,
         },
       });
 
@@ -363,7 +379,7 @@ describe('mapRoutes', () => {
         method: 'GET',
         url: '/maps/name/non-existent',
         headers: {
-          authorization: 'Bearer fake-token',
+          authorization: fakeBearerToken,
         },
       });
 
@@ -377,7 +393,7 @@ describe('mapRoutes', () => {
         method: 'GET',
         url: '/maps/name/',
         headers: {
-          authorization: 'Bearer fake-token',
+          authorization: fakeBearerToken,
         },
       });
 
@@ -403,7 +419,7 @@ describe('mapRoutes', () => {
           exportDataString
         )}`,
         headers: {
-          authorization: 'Bearer fake-token',
+          authorization: fakeBearerToken,
         },
       });
 
@@ -428,7 +444,7 @@ describe('mapRoutes', () => {
           exportDataString
         )}`,
         headers: {
-          authorization: 'Bearer fake-token',
+          authorization: fakeBearerToken,
         },
       });
 
@@ -443,13 +459,77 @@ describe('mapRoutes', () => {
         method: 'GET',
         url: `/maps/${mapId}/image`,
         headers: {
-          authorization: 'Bearer fake-token',
+          authorization: fakeBearerToken,
         },
       });
 
       expect(response.statusCode).toBe(400);
       expect(response.json()).toEqual({
         error: 'Bad Request',
+      });
+    });
+  });
+
+  describe('GET /maps/:mapId/reports/:reportId/instances/:instanceId/file', () => {
+    const mapId = '123e4567-e89b-12d3-a456-426614174000';
+    const reportId = '456e4567-e89b-12d3-a456-426614174001';
+    const instanceId = '789e4567-e89b-12d3-a456-426614174002';
+
+    test('allows Technician to download instance file', async () => {
+      vi.spyOn(authProvider, 'getUserInfo').mockResolvedValue({
+        roles: [Roles.TECHNICIAN],
+      });
+
+      const response = await server.inject({
+        method: 'GET',
+        url: `/maps/${mapId}/reports/${reportId}/instances/${instanceId}/file`,
+        headers: {
+          authorization: fakeBearerToken,
+        },
+      });
+
+      expect(response.statusCode).toBe(200);
+      expect(response.headers['content-type']).toBe('application/octet-stream');
+      expect(response.headers['content-disposition']).toBe(
+        `attachment; filename="report-${instanceId}.pdf"`
+      );
+      expect(response.rawPayload).toEqual(Buffer.from('PDF content'));
+      expect(controller.getInstanceFile).toHaveBeenCalled();
+    });
+
+    test('allows Admin to download instance file', async () => {
+      vi.spyOn(authProvider, 'getUserInfo').mockResolvedValue({
+        roles: [Roles.ADMIN],
+      });
+
+      const response = await server.inject({
+        method: 'GET',
+        url: `/maps/${mapId}/reports/${reportId}/instances/${instanceId}/file`,
+        headers: {
+          authorization: fakeBearerToken,
+        },
+      });
+
+      expect(response.statusCode).toBe(200);
+      expect(controller.getInstanceFile).toHaveBeenCalled();
+    });
+
+    test('denies access if user does not have Technician or Admin role', async () => {
+      vi.spyOn(authProvider, 'getUserInfo').mockResolvedValue({
+        roles: [Roles.USER],
+      });
+
+      const response = await server.inject({
+        method: 'GET',
+        url: `/maps/${mapId}/reports/${reportId}/instances/${instanceId}/file`,
+        headers: {
+          authorization: fakeBearerToken,
+        },
+      });
+
+      expect(response.statusCode).toBe(403);
+      expect(response.json()).toEqual({
+        error: 'Forbidden: insufficient permissions',
       });
     });
   });

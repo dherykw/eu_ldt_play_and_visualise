@@ -20,7 +20,10 @@ interface ReportSetup extends Partial<ReportAttributes> {
   map?: Map & { dataValues?: Record<string, unknown> };
 }
 
-export function toReportResponse(report: ReportSetup): ReportResponseData {
+export function toReportResponse(
+  report: ReportSetup,
+  instanceCount: number = 0
+): ReportResponseData {
   return {
     id: (report?.dataValues?.id ?? report?.id) as string,
     name: (report?.dataValues?.name ?? report?.name) as string,
@@ -32,7 +35,7 @@ export function toReportResponse(report: ReportSetup): ReportResponseData {
     layers: report?.dataValues?.layers ?? report?.layers ?? [],
     plots: report?.dataValues?.plots ?? report?.plots ?? [],
     frecuency: (report?.dataValues?.frecuency ?? report?.frecuency) as string,
-    instances: 0,
+    instances: instanceCount,
     next_run: report?.dataValues?.next_run ?? report?.next_run ?? null,
   };
 }

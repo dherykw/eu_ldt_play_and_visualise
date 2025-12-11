@@ -5,13 +5,15 @@
  *   Fernando Navarro Páez
  */
 import sharp from 'sharp';
-import * as rrule from 'rrule';
+import rrule from 'rrule';
 import { ReportWithMapResponse } from '../types/report.types.js';
-import { ReportImageInput } from './PdfBuilder.js';
+import {
+  PDF_CONFIG_DEFAULT,
+  PdfBuilder,
+  ReportImageInput,
+} from './PdfBuilder.js';
 import { exportPlotAsImageService } from '../services/plotExport.service.js';
 import { ExportImageFormat } from '../types/plots.type.js';
-
-const { rrulestr } = rrule;
 
 export const getFileReportName = (timeStamp: number) => {
   return `report_${timeStamp}.pdf`;
@@ -114,22 +116,60 @@ export async function generatePlotImages(
 
 export const calculateNextRun = (
   rruleString: string,
-  baseDateUtc: Date
+  currentDateUtc: Date,
+  nextRunDateUtc: Date | null
 ): Date | null => {
+  if (rruleString.trim() === '') {
+    return null;
+  }
   try {
-    const rule = rrulestr(rruleString, { forceset: false });
     const baseUtc = new Date(
       Date.UTC(
-        baseDateUtc.getUTCFullYear(),
-        baseDateUtc.getUTCMonth(),
-        baseDateUtc.getUTCDate(),
-        baseDateUtc.getUTCHours(),
-        baseDateUtc.getUTCMinutes(),
-        baseDateUtc.getUTCSeconds()
+        currentDateUtc.getUTCFullYear(),
+        currentDateUtc.getUTCMonth(),
+        currentDateUtc.getUTCDate(),
+        currentDateUtc.getUTCHours(),
+        currentDateUtc.getUTCMinutes(),
+        currentDateUtc.getUTCSeconds()
       )
     );
-    return rule.after(baseUtc, false);
+    const options = rrule.RRule.parseString(rruleString);
+    const dtstart = options.dtstart;
+    const dates = [baseUtc, nextRunDateUtc];
+    if (dtstart) {
+      dates.push(dtstart);
+    }
+    const searchFromDate = new Date(
+      Math.max(...dates.map((d) => d?.getTime() ?? 0))
+    );
+    const rule = new rrule.RRule(options);
+    const nextOccurrence = rule.after(searchFromDate, false);
+    return nextOccurrence;
   } catch {
     return null;
   }
 };
+
+export async function generatePdf(
+  report: ReportWithMapResponse,
+  mapImage: Buffer,
+  mainImageDimensions: { width: number; height: number },
+  reportDate: Date,
+  secondaryImages: ReportImageInput[]
+) {
+  const mainImage: ReportImageInput = {
+    buffer: mapImage,
+    dimensions: mainImageDimensions,
+    format: 'PNG',
+  };
+  const title = report.name;
+  const builder = new PdfBuilder(PDF_CONFIG_DEFAULT, title, reportDate);
+
+  const pdfBuffer: Buffer = await builder
+    .addTitle(title)
+    .addMainImage(mainImage)
+    .addSecondaryImages(secondaryImages)
+    .build();
+
+  return pdfBuffer;
+}

@@ -418,3 +418,28 @@ export const exportMapDataSchema: FastifySchema = {
     500: errorResponseSchema,
   },
 };
+
+export const getInstanceFileSchema: FastifySchema = {
+  tags: ['Maps'],
+  summary: 'Get instance file for download',
+  description: 'Downloads the document content associated with an instance',
+  params: {
+    type: 'object',
+    properties: {
+      mapId: { type: 'string', format: 'uuid' },
+      reportId: { type: 'string', format: 'uuid' },
+      instanceId: { type: 'string', format: 'uuid' },
+    },
+    required: ['mapId', 'reportId', 'instanceId'],
+  },
+  response: {
+    200: {
+      description: 'File content',
+      type: 'string',
+      format: 'binary',
+    },
+    404: errorResponseSchema,
+    403: errorResponseSchema,
+    500: errorResponseSchema,
+  },
+};

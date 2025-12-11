@@ -188,7 +188,9 @@ export class PdfBuilder {
       this.doc.text(this.headerText, this.config.layout.margins.left, headerY);
 
       const pad = (n: number) => n.toString().padStart(2, '0');
-      const dateText = `${pad(this.reportDate.getDate())}/${pad(this.reportDate.getMonth() + 1)}/${this.reportDate.getFullYear().toString().slice(-2)} ${pad(this.reportDate.getHours())}:${pad(this.reportDate.getMinutes())}:${pad(this.reportDate.getSeconds())} UTC`;
+      const date = `${pad(this.reportDate.getUTCDate())}/${pad(this.reportDate.getUTCMonth() + 1)}/${this.reportDate.getUTCFullYear().toString().slice(-2)}`;
+      const time = `${pad(this.reportDate.getUTCHours())}:${pad(this.reportDate.getUTCMinutes())}:${pad(this.reportDate.getUTCSeconds())} UTC`;
+      const dateText = `${date} ${time}`;
       this.doc.text(
         dateText,
         this.pageWidth - this.config.layout.margins.right,

@@ -12,4 +12,5 @@ export interface DocumentCreationData {
 export interface DocumentResponse {
   id: string;
   created_at: Date;
+  content?: Buffer;
 }

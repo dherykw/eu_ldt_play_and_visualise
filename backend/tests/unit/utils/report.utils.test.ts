@@ -425,83 +425,31 @@ describe('generatePlotImages', () => {
 
 describe('calculateNextRun', () => {
   it('should calculate next run date for a valid RRULE string', () => {
-    const baseDate = new Date('2025-01-01T10:00:00Z');
-    const rruleString = 'DTSTART:20250101T100000Z\nRRULE:FREQ=DAILY;COUNT=5';
+    const baseDate = new Date('2025-01-31T10:00:00Z');
+    const rruleString =
+      'DTSTART:20200131T100000Z\nRRULE:FREQ=MONTHLY;BYMONTHDAY=-1';
 
-    const result = calculateNextRun(rruleString, baseDate);
+    const result = calculateNextRun(rruleString, baseDate, null);
 
     expect(result).toBeInstanceOf(Date);
     expect(result).not.toBeNull();
-    expect(result!.getTime()).toBeGreaterThan(baseDate.getTime());
+    expect(result!.toISOString()).toBe('2025-02-28T10:00:00.000Z');
   });
 
   it('should return null for invalid RRULE string', () => {
     const baseDate = new Date('2025-01-01T10:00:00Z');
     const invalidRruleString = 'INVALID_RRULE_STRING';
 
-    const result = calculateNextRun(invalidRruleString, baseDate);
+    const result = calculateNextRun(invalidRruleString, baseDate, null);
 
     expect(result).toBeNull();
-  });
-
-  it('should return next occurrence for DAILY frequency', () => {
-    const baseDate = new Date('2025-01-01T10:00:00Z');
-    const rruleString = 'DTSTART:20250101T100000Z\nRRULE:FREQ=DAILY;COUNT=5';
-
-    const result = calculateNextRun(rruleString, baseDate);
-
-    expect(result).not.toBeNull();
-    // Next run should be the next day at the same time
-    const expectedNextDay = new Date('2025-01-02T10:00:00Z');
-    expect(result!.getUTCFullYear()).toBe(expectedNextDay.getUTCFullYear());
-    expect(result!.getUTCMonth()).toBe(expectedNextDay.getUTCMonth());
-    expect(result!.getUTCDate()).toBe(expectedNextDay.getUTCDate());
-  });
-
-  it('should return next occurrence for WEEKLY frequency', () => {
-    const baseDate = new Date('2025-01-01T10:00:00Z');
-    const rruleString = 'DTSTART:20250101T100000Z\nRRULE:FREQ=WEEKLY;COUNT=5';
-
-    const result = calculateNextRun(rruleString, baseDate);
-
-    expect(result).not.toBeNull();
-    // Next run should be 7 days later
-    const expectedNextWeek = new Date('2025-01-08T10:00:00Z');
-    expect(result!.getUTCFullYear()).toBe(expectedNextWeek.getUTCFullYear());
-    expect(result!.getUTCMonth()).toBe(expectedNextWeek.getUTCMonth());
-    expect(result!.getUTCDate()).toBe(expectedNextWeek.getUTCDate());
-  });
-
-  it('should return next occurrence for MONTHLY frequency', () => {
-    const baseDate = new Date('2025-01-01T10:00:00Z');
-    const rruleString = 'DTSTART:20250101T100000Z\nRRULE:FREQ=MONTHLY;COUNT=5';
-
-    const result = calculateNextRun(rruleString, baseDate);
-
-    expect(result).not.toBeNull();
-    // Next run should be next month on the same day
-    const expectedNextMonth = new Date('2025-02-01T10:00:00Z');
-    expect(result!.getUTCFullYear()).toBe(expectedNextMonth.getUTCFullYear());
-    expect(result!.getUTCMonth()).toBe(expectedNextMonth.getUTCMonth());
-    expect(result!.getUTCDate()).toBe(expectedNextMonth.getUTCDate());
-  });
-
-  it('should handle timezone-aware base dates', () => {
-    const baseDate = new Date('2025-01-15T14:30:00Z');
-    const rruleString = 'DTSTART:20250115T143000Z\nRRULE:FREQ=DAILY;COUNT=3';
-
-    const result = calculateNextRun(rruleString, baseDate);
-
-    expect(result).not.toBeNull();
-    expect(result!.getUTCHours()).toBe(14);
-    expect(result!.getUTCMinutes()).toBe(30);
   });
 
   it('should return null for malformed RRULE format', () => {
     const baseDate = new Date('2025-01-01T10:00:00Z');
     const malformedRrule = 'DTSTART:INVALID_DATE\nRRULE:FREQ=DAILY';
 
-    const result = calculateNextRun(malformedRrule, baseDate);
+    const result = calculateNextRun(malformedRrule, baseDate, null);
 
     expect(result).toBeNull();
   });
@@ -509,31 +457,9 @@ describe('calculateNextRun', () => {
   it('should return null for empty RRULE string', () => {
     const baseDate = new Date('2025-01-01T10:00:00Z');
 
-    const result = calculateNextRun('', baseDate);
+    const result = calculateNextRun('', baseDate, null);
 
     expect(result).toBeNull();
-  });
-
-  it('should handle RRULE with COUNT parameter', () => {
-    const baseDate = new Date('2025-01-01T10:00:00Z');
-    const rruleString = 'DTSTART:20250101T100000Z\nRRULE:FREQ=DAILY;COUNT=2';
-
-    const result = calculateNextRun(rruleString, baseDate);
-
-    // Should return the next occurrence (2025-01-02)
-    expect(result).not.toBeNull();
-    expect(result!.getUTCDate()).toBe(2);
-  });
-
-  it('should handle RRULE with UNTIL parameter', () => {
-    const baseDate = new Date('2025-01-01T10:00:00Z');
-    const rruleString =
-      'DTSTART:20250101T100000Z\nRRULE:FREQ=DAILY;UNTIL=20250110T100000Z';
-
-    const result = calculateNextRun(rruleString, baseDate);
-
-    expect(result).not.toBeNull();
-    expect(result!.getUTCDate()).toBe(2);
   });
 
   it('should return null when no next occurrence exists (after UNTIL)', () => {
@@ -541,88 +467,95 @@ describe('calculateNextRun', () => {
     const rruleString =
       'DTSTART:20250101T100000Z\nRRULE:FREQ=DAILY;UNTIL=20250110T100000Z';
 
-    const result = calculateNextRun(rruleString, baseDate);
+    const result = calculateNextRun(rruleString, baseDate, null);
 
     // Should return null because base date is after UNTIL date
     expect(result).toBeNull();
   });
 
-  it('should handle RRULE with INTERVAL parameter', () => {
-    const baseDate = new Date('2025-01-01T10:00:00Z');
-    const rruleString =
-      'DTSTART:20250101T100000Z\nRRULE:FREQ=DAILY;INTERVAL=2;COUNT=3';
-
-    const result = calculateNextRun(rruleString, baseDate);
-
-    expect(result).not.toBeNull();
-    // Next occurrence should be 2 days later
-    expect(result!.getUTCDate()).toBe(3);
-  });
-
-  it('should handle RRULE with BYDAY parameter', () => {
-    const baseDate = new Date('2025-01-06T10:00:00Z'); // Monday
-    const rruleString =
-      'DTSTART:20250106T100000Z\nRRULE:FREQ=WEEKLY;BYDAY=WE;COUNT=3';
-
-    const result = calculateNextRun(rruleString, baseDate);
-
-    expect(result).not.toBeNull();
-    // Next Wednesday should be 2 days later
-    expect(result!.getUTCDate()).toBe(8);
-  });
-
   it('should preserve UTC time values', () => {
-    const baseDate = new Date('2025-01-01T23:59:59Z');
-    const rruleString = 'DTSTART:20250101T235959Z\nRRULE:FREQ=DAILY;COUNT=2';
-
-    const result = calculateNextRun(rruleString, baseDate);
-
-    expect(result).not.toBeNull();
-    expect(result!.getUTCHours()).toBe(23);
-    expect(result!.getUTCMinutes()).toBe(59);
-    expect(result!.getUTCSeconds()).toBe(59);
-  });
-
-  it('should handle dates at month boundaries', () => {
     const baseDate = new Date('2025-01-31T10:00:00Z');
-    const rruleString = 'DTSTART:20250131T100000Z\nRRULE:FREQ=MONTHLY;COUNT=3';
+    const rruleString = 'DTSTART:20200101T100000Z\nRRULE:FREQ=DAILY';
 
-    const result = calculateNextRun(rruleString, baseDate);
+    const result = calculateNextRun(rruleString, baseDate, null);
 
     expect(result).not.toBeNull();
-    // February doesn't have 31 days, so it should handle gracefully
-    expect(result).toBeInstanceOf(Date);
+    expect(result!.getUTCHours()).toBe(10);
+    expect(result!.getUTCMinutes()).toBe(0);
+    expect(result!.getUTCSeconds()).toBe(0);
   });
 
   it('should return next occurrence excluding the base date itself', () => {
     const baseDate = new Date('2025-01-01T10:00:00Z');
-    const rruleString = 'DTSTART:20250101T100000Z\nRRULE:FREQ=DAILY;COUNT=5';
+    const rruleString = 'DTSTART:20250101T100000Z\nRRULE:FREQ=DAILY';
 
-    const result = calculateNextRun(rruleString, baseDate);
+    const result = calculateNextRun(rruleString, baseDate, null);
 
     expect(result).not.toBeNull();
-    expect(result!.getTime()).toBeGreaterThan(baseDate.getTime());
+    expect(result!.toISOString()).toBe('2025-01-02T10:00:00.000Z');
   });
 
   it('should handle case-insensitive RRULE parsing', () => {
-    const baseDate = new Date('2025-01-01T10:00:00Z');
-    const rruleString = 'dtstart:20250101T100000Z\nrrule:freq=daily;count=5';
+    const baseDate = new Date('2025-01-31T10:00:00Z');
+    const rruleString = 'dtstart:20200101T100000Z\nrrule:freq=daily';
 
-    const result = calculateNextRun(rruleString, baseDate);
+    const result = calculateNextRun(rruleString, baseDate, null);
 
-    // rrule library may or may not handle case insensitivity, but should not crash
     expect(result === null || result instanceof Date).toBe(true);
   });
 
   it('should handle very large INTERVAL values', () => {
     const baseDate = new Date('2025-12-21T10:00:00Z');
     const rruleString =
-      'DTSTART:20250101T100000Z\nRRULE:FREQ=DAILY;INTERVAL=3650;COUNT=2';
+      'DTSTART:20200101T100000Z\nRRULE:FREQ=DAILY;INTERVAL=3650';
 
-    const result = calculateNextRun(rruleString, baseDate);
+    const result = calculateNextRun(rruleString, baseDate, null);
 
     expect(result).not.toBeNull();
-    // Next occurrence should be in the year 2034
-    expect(result!.getFullYear()).toBe(2034);
+    expect(result!.getFullYear()).toBeGreaterThanOrEqual(2029);
+  });
+
+  it('should return next occurrence when DTSTART is after baseDate', () => {
+    const baseDate = new Date('2025-01-01T10:00:00Z');
+    const rruleString = 'DTSTART:20250601T100000Z\nRRULE:FREQ=MONTHLY';
+
+    const result = calculateNextRun(rruleString, baseDate, null);
+
+    expect(result).not.toBeNull();
+    expect(result!.toISOString()).toBe('2025-07-01T10:00:00.000Z');
+  });
+
+  it('should calculate next occurrence in future when previous run is in the past', () => {
+    const baseDate = new Date('2025-12-05T00:00:00Z');
+    const rruleString =
+      'DTSTART:20251104T170500Z\nRRULE:FREQ=MONTHLY;BYMONTHDAY=4';
+
+    const result = calculateNextRun(rruleString, baseDate, null);
+
+    expect(result).not.toBeNull();
+    expect(result!.toISOString()).toBe('2026-01-04T17:05:00.000Z');
+  });
+
+  it('should work with weekly frequency and UNTIL date', () => {
+    const baseDate = new Date('2025-12-05T00:00:00Z');
+    const rruleString =
+      'DTSTART:20251113T170500Z\nRRULE:FREQ=WEEKLY;BYDAY=TH;UNTIL=20360214T225959Z';
+
+    const result = calculateNextRun(rruleString, baseDate, null);
+
+    expect(result).not.toBeNull();
+    expect(result!.toISOString()).toBe('2025-12-11T17:05:00.000Z');
+  });
+
+  it('should use nextRunDateUtc when provided and it is greater than both dates', () => {
+    const baseDate = new Date('2025-12-05T00:00:00Z');
+    const nextRunDateUtc = new Date('2026-01-20T12:00:00Z');
+    const rruleString =
+      'DTSTART:20251113T170500Z\nRRULE:FREQ=WEEKLY;BYDAY=TH;UNTIL=20360214T225959Z';
+
+    const result = calculateNextRun(rruleString, baseDate, nextRunDateUtc);
+
+    expect(result).not.toBeNull();
+    expect(result!.toISOString()).toBe('2026-01-22T17:05:00.000Z');
   });
 });

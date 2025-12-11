@@ -8,12 +8,12 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import {
   LeaderElector,
   Role,
-} from '../../../../src/utils/notifications/LeaderElector.js';
-import { ILogger } from '../../../../src/utils/notifications/createLogger.js';
+} from '../../../../src/utils/tasks-manager/LeaderElector.js';
+import { ILogger } from '../../../../src/utils/tasks-manager/createLogger.js';
 import {
   ILock,
   ILockProvider,
-} from '../../../../src/utils/notifications/pgLockAndListen.js';
+} from '../../../../src/utils/tasks-manager/pgLockAndListen.js';
 
 describe('LeaderElector', () => {
   let mockLogger: ILogger;
@@ -63,10 +63,9 @@ describe('LeaderElector', () => {
   });
 
   it('stop should clear interval, release lock if active, and log', async () => {
-    // Simulate becoming a leader first
     (mockLockProvider.tryAcquire as any).mockResolvedValue(mockLock);
     leaderElector.start();
-    await vi.runAllTimersAsync(); // Run timers to allow tryAcquire to resolve
+    await vi.runAllTimersAsync();
 
     expect(leaderElector.getRole()).toBe(Role.LEADER);
 
@@ -155,7 +154,7 @@ describe('LeaderElector', () => {
     await vi.runAllTimersAsync(); // Become leader
 
     expect(leaderElector.getRole()).toBe(Role.LEADER);
-    expect(mockLock.release).not.toHaveBeenCalled(); // Lock not released yet
+    expect(mockLock.release).not.toHaveBeenCalled();
 
     await (leaderElector as any).cleanUpLeaderState();
 
@@ -193,7 +192,7 @@ describe('LeaderElector', () => {
 
     // Now let the lock acquisition resolve
     vi.advanceTimersByTime(50);
-    await acquirePromise; // Ensure the promise resolves
+    await acquirePromise;
 
     expect(mockLock.release).toHaveBeenCalled();
     expect(mockLogger.info).toHaveBeenCalledWith('Leader Elector stopping...');

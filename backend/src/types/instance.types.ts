@@ -5,7 +5,7 @@
  *   Fernando Navarro Páez
  */
 import { DocumentResponse } from './document.types.js';
-import { ReportResponseData } from './report.types.js';
+import { MapScope } from './map.types.js';
 
 export interface InstanceCreationData {
   report_id: string;
@@ -17,7 +17,15 @@ export interface InstanceResponse {
   report_id: string;
 }
 
-export interface InstanceWithRelationsResponse extends InstanceResponse {
-  report?: ReportResponseData;
+export interface ReportData {
+  id: string;
+  name: string;
+  owner_id: string;
+  scope: MapScope;
+  map_id: string;
+}
+
+export interface ReportInstance extends InstanceResponse {
+  report?: ReportData;
   document?: DocumentResponse;
 }

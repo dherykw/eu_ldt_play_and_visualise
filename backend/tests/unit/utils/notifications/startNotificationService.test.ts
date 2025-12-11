@@ -7,28 +7,22 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import {
   startNotificationService,
-  getLeaderElector,
+  stopNotificationService,
   NotificationServiceDependencies,
   EVENTS,
 } from '../../../../src/utils/notifications/startNotificationService.js';
-import { LeaderElector } from '../../../../src/utils/notifications/LeaderElector.js';
-import { ILogger } from '../../../../src/utils/notifications/createLogger.js';
+import { ILogger } from '../../../../src/utils/tasks-manager/createLogger.js';
 import {
-  ILockProvider,
   INotificationListener,
   NotificationCallback,
-} from '../../../../src/utils/notifications/pgLockAndListen.js';
+} from '../../../../src/utils/tasks-manager/pgLockAndListen.js';
+
+vi.mock('../../../../src/utils/tasks-manager/pgLockAndListen.js');
 
 describe('startNotificationService', () => {
   let mockLogger: ILogger;
-  let mockLeaderElectorInstance: LeaderElector;
   let mockPostgresNotificationListener: INotificationListener;
-  let mockPostgresLockProvider: (
-    dbConfig: any,
-    logger: ILogger
-  ) => ILockProvider;
   let mockHandleNewNotificationEvent: NotificationCallback;
-  let mockLeaderElectorImpl: typeof LeaderElector;
 
   const mockDbConfig = {
     user: 'test_user',
@@ -46,65 +40,33 @@ describe('startNotificationService', () => {
       error: vi.fn(),
     };
 
-    mockLeaderElectorInstance = {
-      start: vi.fn(),
-      stop: vi.fn(),
-      getRole: vi.fn(),
-    } as unknown as LeaderElector;
-
     mockPostgresNotificationListener = {
       listen: vi.fn(),
       stop: vi.fn(),
     } as unknown as INotificationListener;
 
-    mockPostgresLockProvider = vi.fn(() => ({
-      tryAcquire: vi.fn(),
-    })) as any;
-
     mockHandleNewNotificationEvent = vi.fn();
-
-    function MockLeaderElectorImpl() {
-      return mockLeaderElectorInstance;
-    }
-    mockLeaderElectorImpl = vi.fn(MockLeaderElectorImpl) as any;
-
-    // Set environment variables for dbConfig
-    process.env.DB_USERNAME = mockDbConfig.user;
-    process.env.DB_HOST = mockDbConfig.host;
-    process.env.DB_NAME = mockDbConfig.database;
-    process.env.DB_PASSWORD = mockDbConfig.password;
-    process.env.DB_PORT = mockDbConfig.port.toString();
   });
 
-  afterEach(() => {
-    vi.restoreAllMocks();
-    delete process.env.DB_USERNAME;
-    delete process.env.DB_HOST;
-    delete process.env.DB_NAME;
-    delete process.env.DB_PASSWORD;
-    delete process.env.DB_PORT;
+  afterEach(async () => {
+    await stopNotificationService();
   });
 
-  it('getLeaderElector should throw error if not initialized', () => {
-    expect(() => getLeaderElector()).toThrow(
-      'LeaderElector has not been initialized.'
-    );
-  });
+  it('should start notification listener', () => {
+    const mockPostgresNotificationListenerFactory = vi
+      .fn()
+      .mockReturnValue(mockPostgresNotificationListener);
 
-  it('startNotificationService should initialize LeaderElector and notification listener', () => {
     const deps: NotificationServiceDependencies = {
       logger: mockLogger,
-      postgresNotificationListener: vi
-        .fn()
-        .mockReturnValue(mockPostgresNotificationListener) as any,
-      postgresLockProvider: mockPostgresLockProvider,
+      postgresNotificationListener:
+        mockPostgresNotificationListenerFactory as any,
       handleNewNotification: mockHandleNewNotificationEvent,
-      LeaderElectorImpl: mockLeaderElectorImpl,
     };
 
-    startNotificationService(deps);
+    startNotificationService(deps, mockDbConfig);
 
-    expect(deps.postgresNotificationListener).toHaveBeenCalledWith(
+    expect(mockPostgresNotificationListenerFactory).toHaveBeenCalledWith(
       mockDbConfig,
       mockLogger
     );
@@ -112,21 +74,56 @@ describe('startNotificationService', () => {
       [EVENTS.NEW_NOTIFICATION],
       expect.any(Function)
     );
-    expect(mockPostgresLockProvider).toHaveBeenCalledWith(
-      mockDbConfig,
-      mockLogger
+    expect(mockLogger.info).toHaveBeenCalledWith(
+      'Notification service started'
     );
-    expect(mockLeaderElectorImpl).toHaveBeenCalledWith(
-      {
-        logger: mockLogger,
-        lockProvider: expect.any(Object),
-      },
-      {
-        lockKey: '1234567890',
-        followerIntervalMs: 5000,
-      }
-    );
-    expect(mockLeaderElectorInstance.start).toHaveBeenCalled();
-    expect(getLeaderElector()).toBe(mockLeaderElectorInstance);
+  });
+
+  it('should stop notification listener', async () => {
+    const mockPostgresNotificationListenerFactory = vi
+      .fn()
+      .mockReturnValue(mockPostgresNotificationListener);
+
+    const deps: NotificationServiceDependencies = {
+      logger: mockLogger,
+      postgresNotificationListener:
+        mockPostgresNotificationListenerFactory as any,
+      handleNewNotification: mockHandleNewNotificationEvent,
+    };
+
+    startNotificationService(deps, mockDbConfig);
+
+    await stopNotificationService();
+
+    expect(mockPostgresNotificationListener.stop).toHaveBeenCalledTimes(1);
+  });
+
+  it('should call notification listener with new notification event', () => {
+    const mockPostgresNotificationListenerFactory = vi
+      .fn()
+      .mockReturnValue(mockPostgresNotificationListener);
+
+    const deps: NotificationServiceDependencies = {
+      logger: mockLogger,
+      postgresNotificationListener:
+        mockPostgresNotificationListenerFactory as any,
+      handleNewNotification: mockHandleNewNotificationEvent,
+    };
+
+    startNotificationService(deps, mockDbConfig);
+
+    const listenCall = vi.mocked(mockPostgresNotificationListener.listen).mock
+      .calls[0];
+    expect(listenCall).toBeDefined();
+
+    const listenCallback = listenCall?.[1] as
+      | ((record: object) => void)
+      | undefined;
+    expect(listenCallback).toBeDefined();
+
+    const testRecord = { id: 123, message: 'test' };
+    listenCallback?.(testRecord);
+
+    expect(mockHandleNewNotificationEvent).toHaveBeenCalledWith(testRecord);
   });
 });

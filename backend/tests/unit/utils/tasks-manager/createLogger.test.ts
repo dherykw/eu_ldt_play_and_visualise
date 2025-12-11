@@ -5,7 +5,7 @@
  *   Fernando Navarro Paez
  */
 import { describe, it, expect, vi } from 'vitest';
-import { createLogger } from '../../../../src/utils/notifications/createLogger.js';
+import { createLogger } from '../../../../src/utils/tasks-manager/createLogger.js';
 
 describe('createLogger', () => {
   it('should log info messages with UTC time in the correct format', () => {

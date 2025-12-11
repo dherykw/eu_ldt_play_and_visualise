@@ -17,6 +17,7 @@ import {
   listMaps,
   exportMapImage,
   exportMapData,
+  getInstanceFile,
 } from '../../../src/controllers/map.controller';
 import {
   createMapService,
@@ -26,6 +27,7 @@ import {
   listMapsService,
   updateMapService,
 } from '../../../src/services/map.service';
+import { getInstanceByIdService } from '../../../src/services/instance.service';
 import {
   exportMapAsData,
   exportMapAsImage,
@@ -47,6 +49,10 @@ vi.mock('../../../src/services/map.service', () => ({
   getMapByNameService: vi.fn(),
   listMapsService: vi.fn(),
   updateMapService: vi.fn(),
+}));
+
+vi.mock('../../../src/services/instance.service', () => ({
+  getInstanceByIdService: vi.fn(),
 }));
 
 vi.mock('../../../src/services/mapExport.service', () => ({
@@ -605,7 +611,7 @@ describe('map.controller', () => {
       expect(getMapByIdService).not.toHaveBeenCalled();
     });
 
-    it('should return 404 if map is not found', async () => {
+    it('should return 400 if map is not found', async () => {
       const mockRequest: FastifyRequest<{ Params: MapParams }> = {
         params: { mapId: '123e4567-e89b-12d3-a456-426614174000' },
         cookies: {
@@ -768,7 +774,7 @@ describe('map.controller', () => {
       });
     });
 
-    it('should return 404 if map is not found', async () => {
+    it('should return 400 if map is not found', async () => {
       const mockRequest: FastifyRequest<{ Params: MapParams }> = {
         params: { mapId: '123e4567-e89b-12d3-a456-426614174000' },
         cookies: {
@@ -1148,7 +1154,7 @@ describe('map.controller', () => {
       expect(updateMapService).not.toHaveBeenCalled();
     });
 
-    it('should return 404 if map is not found', async () => {
+    it('should return 400 if map is not found', async () => {
       const mockBody: MapBody = {
         name: 'UpdateMap',
         description: 'Description Test',
@@ -1486,7 +1492,6 @@ describe('map.controller', () => {
     };
 
     it('should call exportMapAsData service and return a GeoJSON object with correct headers', async () => {
-      // Arrange
       const mockRequest = {
         params: { mapId },
         cookies: { access_token: fakeToken },
@@ -1494,10 +1499,8 @@ describe('map.controller', () => {
 
       vi.mocked(exportMapAsData).mockResolvedValue(mockGeoJson);
 
-      // Act
       await exportMapData(mockRequest, mockReply);
 
-      // Assert
       expect(exportMapAsData).toHaveBeenCalledWith(expect.anything());
       expect(mockReply.header).toHaveBeenCalledWith(
         'Content-Type',
@@ -1557,6 +1560,218 @@ describe('map.controller', () => {
       expect(mockReply.status).toHaveBeenCalledWith(400);
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Error exporting map',
+      });
+    });
+  });
+
+  describe('getInstanceFile', () => {
+    const mapId = 'map-123';
+    const reportId = 'report-456';
+    const instanceId = 'instance-789';
+    const instanceErrorMessage = 'Error fetching report instance file';
+
+    it('should return instance file with correct headers when all validations pass', async () => {
+      const mockRequest = {
+        params: { mapId, reportId, instanceId },
+        cookies: { access_token: fakeToken },
+      } as any;
+
+      const mockInstance = {
+        id: instanceId,
+        report_id: reportId,
+        report: {
+          id: reportId,
+          map_id: mapId,
+        },
+        document: {
+          content: Buffer.from('PDF content'),
+        },
+      };
+
+      vi.mocked(getInstanceByIdService).mockResolvedValue(mockInstance as any);
+
+      await getInstanceFile(mockRequest, mockReply);
+
+      expect(getInstanceByIdService).toHaveBeenCalledWith(
+        instanceId,
+        '123e4567-e89b-12d3-a456-426614175000'
+      );
+      expect(mockReply.header).toHaveBeenCalledWith(
+        'Content-Disposition',
+        `attachment; filename="report-${instanceId}.pdf"`
+      );
+      expect(mockReply.header).toHaveBeenCalledWith(
+        'Content-Type',
+        'application/octet-stream'
+      );
+      expect(mockReply.send).toHaveBeenCalledWith(
+        mockInstance.document.content
+      );
+    });
+
+    it('should return 400 when instance is not found', async () => {
+      const mockRequest = {
+        params: { mapId, reportId, instanceId },
+        cookies: { access_token: fakeToken },
+      } as any;
+
+      vi.mocked(getInstanceByIdService).mockResolvedValue(null);
+
+      await getInstanceFile(mockRequest, mockReply);
+
+      expect(mockReply.status).toHaveBeenCalledWith(400);
+      expect(mockReply.send).toHaveBeenCalledWith({
+        error: instanceErrorMessage,
+        details: 'Instance not found',
+      });
+    });
+
+    it('should return 400 when instance has no report', async () => {
+      const mockRequest = {
+        params: { mapId, reportId, instanceId },
+        cookies: { access_token: fakeToken },
+      } as any;
+
+      const mockInstance = {
+        id: instanceId,
+        report_id: reportId,
+        report: null,
+        document: {
+          content: Buffer.from('PDF content'),
+        },
+      };
+
+      vi.mocked(getInstanceByIdService).mockResolvedValue(mockInstance as any);
+
+      await getInstanceFile(mockRequest, mockReply);
+
+      expect(mockReply.status).toHaveBeenCalledWith(400);
+      expect(mockReply.send).toHaveBeenCalledWith({
+        error: instanceErrorMessage,
+        details: 'Instance not found',
+      });
+    });
+
+    it('should return 400 when instance has no document', async () => {
+      const mockRequest = {
+        params: { mapId, reportId, instanceId },
+        cookies: { access_token: fakeToken },
+      } as any;
+
+      const mockInstance = {
+        id: instanceId,
+        report_id: reportId,
+        report: {
+          id: reportId,
+          map_id: mapId,
+        },
+        document: null,
+      };
+
+      vi.mocked(getInstanceByIdService).mockResolvedValue(mockInstance as any);
+
+      await getInstanceFile(mockRequest, mockReply);
+
+      expect(mockReply.status).toHaveBeenCalledWith(400);
+      expect(mockReply.send).toHaveBeenCalledWith({
+        error: instanceErrorMessage,
+        details: 'Instance not found',
+      });
+    });
+
+    it('should return 400 when mapId does not match', async () => {
+      const mockRequest = {
+        params: { mapId: 'wrong-map', reportId, instanceId },
+        cookies: { access_token: fakeToken },
+      } as any;
+
+      const mockInstance = {
+        id: instanceId,
+        report_id: reportId,
+        report: {
+          id: reportId,
+          map_id: mapId,
+        },
+        document: {
+          content: Buffer.from('PDF content'),
+        },
+      };
+
+      vi.mocked(getInstanceByIdService).mockResolvedValue(mockInstance as any);
+
+      await getInstanceFile(mockRequest, mockReply);
+
+      expect(mockReply.status).toHaveBeenCalledWith(400);
+      expect(mockReply.send).toHaveBeenCalledWith({
+        error: instanceErrorMessage,
+        details: 'Instance not found',
+      });
+    });
+
+    it('should return 400 when reportId does not match', async () => {
+      const mockRequest = {
+        params: { mapId, reportId: 'wrong-report', instanceId },
+        cookies: { access_token: fakeToken },
+      } as any;
+
+      const mockInstance = {
+        id: instanceId,
+        report_id: reportId,
+        report: {
+          id: reportId,
+          map_id: mapId,
+        },
+        document: {
+          content: Buffer.from('PDF content'),
+        },
+      };
+
+      vi.mocked(getInstanceByIdService).mockResolvedValue(mockInstance as any);
+
+      await getInstanceFile(mockRequest, mockReply);
+
+      expect(mockReply.status).toHaveBeenCalledWith(400);
+      expect(mockReply.send).toHaveBeenCalledWith({
+        error: instanceErrorMessage,
+        details: 'Instance not found',
+      });
+    });
+
+    it('should return 403 when user does not have access', async () => {
+      const mockRequest = {
+        params: { mapId, reportId, instanceId },
+        cookies: { access_token: fakeToken },
+      } as any;
+
+      const forbiddenError = new Error('Access denied');
+      (forbiddenError as any).statusCode = 403;
+
+      vi.mocked(getInstanceByIdService).mockRejectedValue(forbiddenError);
+
+      await getInstanceFile(mockRequest, mockReply);
+
+      expect(mockReply.status).toHaveBeenCalledWith(403);
+      expect(mockReply.send).toHaveBeenCalledWith({
+        error: instanceErrorMessage,
+        details: 'Forbidden: You do not have access to this instance',
+      });
+    });
+
+    it('should return 400 for other errors', async () => {
+      const mockRequest = {
+        params: { mapId, reportId, instanceId },
+        cookies: { access_token: fakeToken },
+      } as any;
+
+      vi.mocked(getInstanceByIdService).mockRejectedValue(
+        new Error('Database error')
+      );
+
+      await getInstanceFile(mockRequest, mockReply);
+
+      expect(mockReply.status).toHaveBeenCalledWith(400);
+      expect(mockReply.send).toHaveBeenCalledWith({
+        error: instanceErrorMessage,
       });
     });
   });

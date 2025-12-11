@@ -7,6 +7,7 @@
  */
 import { Report } from '@models/report.model.js';
 import { Map } from '@models/map.model.js';
+import { Instance } from '@models/instance.model.js';
 import { col, fn, Op, where } from 'sequelize';
 import { MapDatalayer } from '@models/mapDatalayer.model.js';
 import { MapPlot } from '@models/mapPlot.model.js';
@@ -35,7 +36,17 @@ import {
 import { buildQuery } from '../utils/buildQueryFilter.js';
 import { FilterParams } from '../types/filter.type.js';
 import { Roles } from '../types/roles.enum.js';
-import { calculateNextRun } from '../utils/report.utils.js';
+import {
+  calculateNextRun,
+  generatePdf,
+  generatePlotImages,
+  preparePlotConfigurations,
+} from '../utils/report.utils.js';
+import { createInstanceWithDocumentService } from './instance.service.js';
+import { getMapByIdService } from './map.service.js';
+import { MapResponse } from '../utils/maps.mapper.js';
+import { exportMapAsImage } from './mapExport.service.js';
+import { ReportImageInput } from '../utils/PdfBuilder.js';
 
 function sanitizeDatabaseError(error: any): Error {
   if (error instanceof Error) {
@@ -373,7 +384,7 @@ export async function createReportService(
       layers: body.layers,
       plots: body.plots || [],
       frecuency: body.frecuency,
-      next_run: calculateNextRun(body.frecuency, new Date()),
+      next_run: calculateNextRun(body.frecuency, new Date(), null),
     };
 
     const report = await Report.create(reportData, { transaction });
@@ -420,6 +431,30 @@ function buildReportPermissionFilter(userId: string, userRoles: string[]) {
   return { id: { [Op.eq]: null } };
 }
 
+async function getInstanceCountByReportIds(
+  reportIds: string[]
+): Promise<Record<string, number>> {
+  const counts = await Instance.findAll({
+    attributes: ['report_id', [fn('COUNT', col('id')), 'count']],
+    where: { report_id: { [Op.in]: reportIds } },
+    group: ['report_id'],
+    raw: true,
+  });
+
+  const countMap: Record<string, number> = {};
+  counts.forEach((item: any) => {
+    countMap[item.report_id] = Number.parseInt(item.count, 10);
+  });
+
+  reportIds.forEach((reportId) => {
+    if (!(reportId in countMap)) {
+      countMap[reportId] = 0;
+    }
+  });
+
+  return countMap;
+}
+
 export async function listReportsService(
   filters: FilterParams[],
   userId: string,
@@ -443,9 +478,14 @@ export async function listReportsService(
     order: [['createdAt', 'DESC']],
   });
 
-  const reportsResponse: ReportResponseData[] = reports.map((report) =>
-    toReportResponse(report)
-  );
+  const reportIds = reports.map((report) => report.dataValues.id);
+  const instanceCounts = await getInstanceCountByReportIds(reportIds);
+
+  const reportsResponse: ReportResponseData[] = reports.map((report) => {
+    const reportId = report.dataValues.id;
+    const instanceCount = instanceCounts[reportId] ?? 0;
+    return toReportResponse(report, instanceCount);
+  });
 
   return reportsResponse;
 }
@@ -540,7 +580,11 @@ export async function updateReportService(
       layers: body.layers,
       plots: body.plots || [],
       frecuency: body.frecuency,
-      next_run: calculateNextRun(body.frecuency, new Date()),
+      next_run: calculateNextRun(
+        body.frecuency,
+        new Date(),
+        existingReport.dataValues.next_run
+      ),
     };
 
     await existingReport.update(updateData, { transaction });
@@ -606,4 +650,87 @@ export async function deleteReportService(
     await transaction.rollback();
     throw sanitizeDatabaseError(error);
   }
+}
+
+export async function generateReportWithInstanceService(
+  mapId: string,
+  reportId: string,
+  userId: string,
+  logger: { error: (message: string, error?: unknown) => void }
+): Promise<Buffer> {
+  const map = await getMapByIdService(mapId);
+  if (!map) throw new Error('Map not found');
+
+  if (map.owner !== userId) {
+    const error = new Error('Forbidden access to private map');
+    (error as any).statusCode = 403;
+    throw error;
+  }
+
+  let pdfBuffer: Buffer;
+  try {
+    pdfBuffer = await generateReportFileService(map, reportId, new Date());
+  } catch (fileError) {
+    logger.error('Error generating report file', fileError);
+    throw fileError;
+  }
+
+  try {
+    await createInstanceWithDocumentService({ report_id: reportId }, pdfBuffer);
+  } catch (instanceError) {
+    logger.error('Error creating instance with document', instanceError);
+  }
+
+  return pdfBuffer;
+}
+
+export async function generateReportFileService(
+  mapData: MapResponse | null,
+  reportId: string,
+  reportDate: Date
+): Promise<Buffer> {
+  const MAIN_IMAGE_DIMENSIONS = { width: 1100, height: 620 };
+
+  if (!mapData) {
+    throw new Error('Map not found');
+  }
+
+  const report = await getReportWithMapAndPlotsByIdService(
+    mapData.id,
+    reportId
+  );
+
+  if (!report) {
+    throw new Error('Report not found');
+  }
+
+  const exportMapData = {
+    format: 'png',
+    width: MAIN_IMAGE_DIMENSIONS.width,
+    height: MAIN_IMAGE_DIMENSIONS.height,
+    legend: true,
+  };
+
+  const mapImage = await exportMapAsImage(
+    mapData,
+    exportMapData,
+    report.layers
+  );
+
+  const plotConfigurations = preparePlotConfigurations(report);
+  const plotImages: ReportImageInput[] = await generatePlotImages(
+    plotConfigurations,
+    exportMapData.width,
+    exportMapData.height
+  );
+
+  const pdfBuffer = await generatePdf(
+    report,
+    mapImage,
+    MAIN_IMAGE_DIMENSIONS,
+    reportDate,
+    plotImages
+  );
+
+  return pdfBuffer;
 }

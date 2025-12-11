@@ -15,13 +15,29 @@ import ajvErrors from 'ajv-errors';
 import fastify from 'fastify';
 import fs from 'node:fs';
 import yaml from 'js-yaml';
+import { ClientConfig } from 'pg';
 import { setupDB } from '@config/db.js';
 import { registerPlugins } from './plugins/index.js';
 import { registerRoutes } from './routes/index.js';
 import { createErrorDetails } from './utils/error-handler.js';
+import { createLogger } from './utils/tasks-manager/createLogger.js';
+import { LeaderElector } from './utils/tasks-manager/LeaderElector.js';
 import {
-  notificationsDeps,
+  startLeaderElection,
+  stopLeaderElection,
+} from './utils/tasks-manager/startLeaderElection.js';
+import {
+  startScheduledTasks,
+  stopScheduledTasks,
+} from './utils/tasks-manager/startScheduledTasks.js';
+import {
+  createPostgresLockProvider,
+  createPostgresNotificationListener,
+} from './utils/tasks-manager/pgLockAndListen.js';
+import { handleNewNotificationEvent } from './utils/notifications/eventsHandlers.js';
+import {
   startNotificationService,
+  stopNotificationService,
 } from './utils/notifications/startNotificationService.js';
 
 const server = fastify({
@@ -50,9 +66,50 @@ try {
 
   await setupDB();
 
-  startNotificationService(notificationsDeps);
+  const dbConfig: ClientConfig = {
+    user: process.env.DB_USERNAME,
+    host: process.env.DB_HOST,
+    database: process.env.DB_NAME,
+    password: process.env.DB_PASSWORD,
+    port: Number.parseInt(process.env.DB_PORT as string, 10),
+  };
 
-  // Fastify API Documentation File Generation
+  const logger = createLogger(console);
+
+  startLeaderElection(
+    {
+      logger,
+      lockProvider: createPostgresLockProvider,
+      LeaderElectorImpl: LeaderElector,
+    },
+    dbConfig
+  );
+
+  startNotificationService(
+    {
+      logger,
+      postgresNotificationListener: createPostgresNotificationListener,
+      handleNewNotification: handleNewNotificationEvent,
+    },
+    dbConfig
+  );
+
+  startScheduledTasks(logger);
+
+  const gracefulShutdown = async (): Promise<void> => {
+    logger.info('Shutdown signal received.');
+
+    stopScheduledTasks();
+    await stopLeaderElection();
+    await stopNotificationService();
+    await server.close();
+
+    process.exit(0);
+  };
+
+  process.on('SIGTERM', gracefulShutdown);
+  process.on('SIGINT', gracefulShutdown);
+
   server.ready((err) => {
     if (err) throw err;
     const swaggerData = server.swagger();

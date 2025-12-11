@@ -22,6 +22,7 @@ import { toolsRoutes } from '../../../src/routes/tools.routes.js';
 import { mapRoutes } from '../../../src/routes/map.routes.js';
 import { notificationsRoutes } from '../../../src/routes/notifications.routes.js';
 import { reportRoutes } from '../../../src/routes/report.routes.js';
+import { instanceRoutes } from '../../../src/routes/instance.routes.js';
 
 vi.mock('@maplibre/maplibre-gl-native', () => {
   const mockMapInstance = {
@@ -68,6 +69,7 @@ describe('registerRoutes', () => {
       toolsRoutes,
       mapRoutes,
       reportRoutes,
+      instanceRoutes,
       notificationsRoutes,
     ];
 

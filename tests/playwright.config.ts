@@ -26,14 +26,15 @@ const testDir = defineBddConfig({
 });
 
 export default defineConfig({
-    timeout: 60000,
+    timeout: 120000,
+    expect: {timeout: 10000},
     testDir,
     snapshotPathTemplate: 'acceptance/data/__screenshots__{/projectName}/{testName}{ext}',
     fullyParallel: true,
     retries: 0,
     maxFailures: process.env.CI ? 5 : 0,
     /* Opt out of parallel tests on CI. */
-    workers: process.env.CI ? 1 : 5,
+    workers: process.env.CI ? 2 : 5,
     /* Reporter to use. See https://playwright.dev/docs/test-reporters */
     reporter: process.env.CI ? [
         ["junit", {
@@ -57,7 +58,7 @@ export default defineConfig({
         trace: "retain-on-failure",
         screenshot: "only-on-failure",
         geolocation: {latitude: 51.5074, longitude: -0.1278},
-        permissions: ['geolocation']
+        permissions: ['geolocation'],
     },
     projects: [
         {

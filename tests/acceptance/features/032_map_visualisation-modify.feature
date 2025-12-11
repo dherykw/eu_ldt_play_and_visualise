@@ -64,6 +64,8 @@ Feature: [P&V-MAP02] Modify the configuration of a map (ID: 12723)
     When I fill maps visualisation form with:
       | Name    | Description    | Scope Type | Map Style Information |
       | FTC01-e | newDescription | Private    | Liberty_layer         |
+    And I wait for zoom to start change
+    And I wait for zoom to not change
     And I click "Save" button
     Then warning dialog "Save" appear
     When I click "Save" button

@@ -14,6 +14,8 @@ Feature: [P&V-EXP01] Export a map as an image (ID: 12933)
     When I fill maps visualisation form with:
       | Name   | Description   | Scope Type  | Map Style Information | Municipalities |
       | <name> | <description> | <scopeType> | <mapStyleInformation> | Valencia       |
+    And I wait for zoom to start change
+    And I wait for zoom to not change
     And I add layer in map with:
       | Name       | DataLayers | Type   | Color  | Opacity |
       | VIS_Pinkie | Pinkie     | Circle | ffc0cb | 100     |
@@ -35,6 +37,8 @@ Feature: [P&V-EXP01] Export a map as an image (ID: 12933)
     Given I am logged in as technician
     And I navigate to "Maps"
     And I click Open on "MAP_export" map
+    And I wait for zoom to start change
+    And I wait for zoom to not change
     And I click "Map Settings" button
     When I click "Export map" button
     Then a form to export map is displayed
@@ -53,6 +57,8 @@ Feature: [P&V-EXP01] Export a map as an image (ID: 12933)
     Given I am logged in as technician
     And I navigate to "Maps"
     And I click Open on "MAP_export" map
+    And I wait for zoom to start change
+    And I wait for zoom to not change
     And I click "Map Settings" button
     When I click "Export map" button
     Then a form to export map is displayed
@@ -60,10 +66,13 @@ Feature: [P&V-EXP01] Export a map as an image (ID: 12933)
     When I export "PNG" Map
     Then error message "We encountered an issue attempting to export the file" appear
 
+
   Scenario Outline: P&V-EXP01-X - The system successfully exports a map as a image files with different settings
     Given I am logged in as technician
     And I navigate to "Maps"
     And I click Open on "MAP_export" map
+    And I wait for zoom to start change
+    And I wait for zoom to not change
     And I click "Map Settings" button
     When I click "Export map" button
     Then a form to export map is displayed
@@ -87,6 +96,8 @@ Feature: [P&V-EXP01] Export a map as an image (ID: 12933)
     Given I am logged in as technician
     And I navigate to "Maps"
     And I click Open on "MAP_export" map
+    And I wait for zoom to start change
+    And I wait for zoom to not change
     And I click "Map Settings" button
     When I click "Export map" button
     And I click "As a data file" button
@@ -99,6 +110,8 @@ Feature: [P&V-EXP01] Export a map as an image (ID: 12933)
     Given I am logged in as technician
     And I navigate to "Maps"
     And I click Open on "MAP_export" map
+    And I wait for zoom to start change
+    And I wait for zoom to not change
     And I click "Map Settings" button
     When I click "Export map" button
     And I click "As a data file" button
@@ -112,6 +125,8 @@ Feature: [P&V-EXP01] Export a map as an image (ID: 12933)
     Given I am logged in as technician
     And I navigate to "Maps"
     And I click Open on "MAP_export" map
+    And I wait for zoom to start change
+    And I wait for zoom to not change
     When I click on plot icon
     And I click download button for "Map_test_bar" plot
     Then a form to export plot is displayed
@@ -129,6 +144,8 @@ Feature: [P&V-EXP01] Export a map as an image (ID: 12933)
     Given I am logged in as technician
     And I navigate to "Maps"
     And I click Open on "MAP_export" map
+    And I wait for zoom to start change
+    And I wait for zoom to not change
     When I click on plot icon
     And I click download button for "Map_test_bar" plot
     And I click "As a data file" button
@@ -142,11 +159,13 @@ Feature: [P&V-EXP01] Export a map as an image (ID: 12933)
       | JSON   |
       | XML    |
 
-  @TC12938 @tech @errorCase
+  @TC12946 @tech @errorCase
   Scenario: P&V-EXP03-FTC04 - The system displays an error when the generation of the file fails
     Given I am logged in as technician
     And I navigate to "Maps"
     And I click Open on "MAP_export" map
+    And I wait for zoom to start change
+    And I wait for zoom to not change
     When I click on plot icon
     And I click download button for "Map_test_bar" plot
     Then a form to export plot is displayed

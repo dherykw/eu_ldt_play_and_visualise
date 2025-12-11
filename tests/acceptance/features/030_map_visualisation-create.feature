@@ -14,6 +14,8 @@ Feature: [P&V-MAP01] Create and configure a new map (ID: 12716)
     When I fill maps visualisation form with:
       | Name  | Description | Scope Type | Map Style Information | Municipalities       |
       | FTC01 | test        | Private    | Liberty_layer         | MUN_Populated_places |
+    And I wait for zoom to start change
+    And I wait for zoom to not change
     And I click "Save" button
     Then warning dialog "Save" appear
     When I click "Save" button

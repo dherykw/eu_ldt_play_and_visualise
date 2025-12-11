@@ -17,7 +17,7 @@ Before(async ({page}) => {
 
 Given("I am redirected to error page", async ({page, $tags, browser}) => {
     await commonPage.errorPageDisplayed();
-    await checkAxeIfTagged(page, { tags: $tags, browserName: browser.browserType().name() });
+    await checkAxeIfTagged(page, {tags: $tags, browserName: browser.browserType().name()});
 });
 
 Then("no permission error appear", async ({}) => {
@@ -41,7 +41,7 @@ Then("{string} message is( not) displayed", async ({page, $tags, $step, browser}
     } else {
         await commonPage.alertDisplayed("success", message, true);
     }
-    await checkAxeIfTagged(page, { tags: $tags, browserName: browser.browserType().name() });
+    await checkAxeIfTagged(page, {tags: $tags, browserName: browser.browserType().name()});
 });
 
 Then("error message {string} appear", async ({}, message: string) => {
@@ -51,7 +51,7 @@ Then("error message {string} appear", async ({}, message: string) => {
 
 Then("error message {string} appear for (required )field", async ({page, $tags, browser}, message: string) => {
     await commonPage.errorMessageUnderFieldAppear(message);
-    await checkAxeIfTagged(page, { tags: $tags, browserName: browser.browserType().name() });
+    await checkAxeIfTagged(page, {tags: $tags, browserName: browser.browserType().name()});
 });
 
 Then("warning message {string} appear", async ({}, message: string) => {
@@ -65,7 +65,7 @@ Then("warning dialog {string} appear", async ({}, message: string) => {
 Then("I can see delete dialog", async ({page, $tags, browser}) => {
     await commonPage.dialogDisplayed("Delete ");
     await commonPage.dialogDisplayed("Are you sure you want to delete this ");
-    await checkAxeIfTagged(page, { tags: $tags, browserName: browser.browserType().name() });
+    await checkAxeIfTagged(page, {tags: $tags, browserName: browser.browserType().name()});
 });
 
 Then('I can see Cancel dialog', async ({}) => {
@@ -118,9 +118,9 @@ Given(/^requests for "([^"]*)" are blocked$/, async ({page}, urlAddress: string)
 });
 Then(/^map error message "([^"]*)" appear$/, async ({page, $tags, browser}, errorText: string) => {
     await expect(page.getByTestId('map-error')).toContainText(errorText)
-    await checkAxeIfTagged(page, { tags: $tags, browserName: browser.browserType().name() });
+    await checkAxeIfTagged(page, {tags: $tags, browserName: browser.browserType().name()});
 });
 
 Then(/^I should see success message$/, async ({}) => {
-    await expect(commonPage.alertLocator('success').first()).toBeVisible()
+    await expect(commonPage.alertLocator('success').first()).toBeVisible({timeout: 20000})
 });

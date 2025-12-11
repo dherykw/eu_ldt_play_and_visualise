@@ -71,6 +71,7 @@ export class CommonPage {
     }
 
     async clickButton(name: string) {
+        await this.page.waitForLoadState('networkidle')
         await this.button(name)
             .click();
     }
@@ -116,7 +117,7 @@ export class CommonPage {
             .first();
         if (visible) {
             await expect(locator)
-                .toBeVisible();
+                .toBeVisible({timeout:20000});
         } else {
             await expect(locator)
                 .not

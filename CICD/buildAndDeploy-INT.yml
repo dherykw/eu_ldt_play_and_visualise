@@ -166,3 +166,13 @@ jobs:
         namespace: 'playvisualise'
         command: 'apply'
         arguments: '-f infrastructure/int/ingress.yml'
+    - task: Kubernetes@1
+            displayName: 'Restart StatefulSet - Tool1-0'
+            inputs:
+                connectionType: 'Azure Resource Manager'
+                azureSubscriptionEndpoint: 'EU-LDT-Toolbox-TF-Shared-INT'
+                azureResourceGroup: 'EU-LDT-Toolbox-Shared-INT'
+                kubernetesCluster: 'eu-ldt-tool-01-playvisualise-aks-int'
+                namespace: 'playvisualise'
+                command: 'rollout'
+                arguments: 'restart statefulset tool1'

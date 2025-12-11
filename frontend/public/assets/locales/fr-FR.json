@@ -153,7 +153,7 @@
         "name": "Nom",
         "owner": "Propriétaire",
         "dataSource": "Source de données",
-        "type": "Type de couche de données",
+        "type": "Type",
         "configuration": "Configuration",
         "scheduledInterval": "Intervalle programmé (minutes)"
       },
@@ -449,7 +449,7 @@
       "fields": {
         "name": "Nom",
         "associationType": "Type d'Association",
-        "plotType": "Type de Graphique",
+        "plotType": "Type",
         "configuration": "Configuration",
         "barStyle": "Style de Barres",
         "vertical": "Vertical",

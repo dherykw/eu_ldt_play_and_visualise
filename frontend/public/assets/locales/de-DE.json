@@ -153,7 +153,7 @@
         "name": "Name",
         "owner": "Eigentümer",
         "dataSource": "Datenquelle",
-        "type": "Datenebenentyp",
+        "type": "Typ",
         "configuration": "Konfiguration",
         "scheduledInterval": "Geplantes Intervall (Minuten)"
       },
@@ -449,7 +449,7 @@
       "fields": {
         "name": "Name",
         "associationType": "Assoziationstyp",
-        "plotType": "Diagrammtyp",
+        "plotType": "Typ",
         "configuration": "Konfiguration",
         "barStyle": "Balkenstil",
         "vertical": "Vertikal",

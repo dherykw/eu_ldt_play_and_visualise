@@ -13,8 +13,17 @@ import {
   AuthProvider,
   AuthTokens,
 } from '../interfaces/auth-provider.interface.js';
+import { Roles } from '../types/roles.enum.js';
 
 dotenv.config();
+
+const getBestRole = (roles: string[]): string[] => {
+  const roleHierarchy = [Roles.ADMIN, Roles.TECHNICIAN, Roles.USER];
+  const bestRole = roleHierarchy.find((role) =>
+    roles.some((r) => r.toLowerCase() === role.toLowerCase())
+  );
+  return bestRole ? [bestRole] : [];
+};
 
 export abstract class BaseAuthProvider implements AuthProvider {
   protected readonly baseUrl: string;
@@ -59,7 +68,7 @@ export abstract class BaseAuthProvider implements AuthProvider {
       this.pathRole
         .split('.')
         .reduce((acc, key) => acc?.[key], decodedPayload) ?? [];
-    return { userInfo: await response.json(), roles };
+    return { userInfo: await response.json(), roles: getBestRole(roles) };
   }
 
   abstract getLoginUrl(): Promise<string>;

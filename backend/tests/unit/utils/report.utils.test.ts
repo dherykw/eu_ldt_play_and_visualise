@@ -558,4 +558,24 @@ describe('calculateNextRun', () => {
     expect(result).not.toBeNull();
     expect(result!.toISOString()).toBe('2026-01-22T17:05:00.000Z');
   });
+
+  it('should handle multiple BYDAY values correctly', () => {
+    const baseDate = new Date('2025-12-11T10:00:00Z');
+    const rruleString =
+      'DTSTART:20251211T104000Z\nRRULE:FREQ=WEEKLY;BYDAY=MO,TU,WE,FR,TH;UNTIL=20251231T225959Z';
+
+    const result = calculateNextRun(rruleString, baseDate, null);
+
+    expect(result).not.toBeNull();
+    const expectedDate = '2025-12-11T10:40:00.000Z';
+    expect(result!.toISOString()).toBe(expectedDate);
+
+    const nextResult = calculateNextRun(
+      rruleString,
+      new Date('2025-12-11T10:41:00Z'),
+      new Date(expectedDate)
+    );
+    expect(nextResult).not.toBeNull();
+    expect(nextResult!.toISOString()).toBe('2025-12-12T10:40:00.000Z');
+  });
 });

@@ -27,6 +27,11 @@ export const reportItemSchema = {
       type: 'string',
       description: 'Description of the report',
     },
+    map_id: {
+      type: 'string',
+      format: 'uuid',
+      description: 'ID of the map',
+    },
     owner: {
       type: 'string',
       format: 'uuid',
@@ -56,6 +61,16 @@ export const reportItemSchema = {
       type: ['string', 'null'],
       format: 'date-time',
       description: 'Next scheduled run date/time in UTC',
+    },
+    createdAt: {
+      type: 'string',
+      format: 'date-time',
+      description: 'Creation date/time in UTC',
+    },
+    updatedAt: {
+      type: 'string',
+      format: 'date-time',
+      description: 'Last update date/time in UTC',
     },
   },
 };

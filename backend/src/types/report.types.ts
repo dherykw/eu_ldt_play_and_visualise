@@ -28,9 +28,12 @@ export interface ReportCreationData extends BaseReportData {
 
 export interface ReportResponseData extends BaseReportData {
   id: string;
+  map_id: string;
   owner: string;
   instances: number;
   next_run: Date | null;
+  createdAt: Date;
+  updatedAt: Date;
 }
 
 export interface ReportWithMapResponse extends ReportResponseData {

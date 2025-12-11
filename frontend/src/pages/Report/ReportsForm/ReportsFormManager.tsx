@@ -15,6 +15,9 @@ export interface ReportsFormManagerProps<TData, TInitData = Partial<TData>> {
   readonly isOpen: boolean;
   readonly onRequestClose: () => void;
   readonly onChange?: (formData: TData) => void;
+  readonly formMode?: 'edit' | 'view';
+  readonly onSwitchToEdit?: () => void;
+  readonly onRemove?: (record: TInitData) => void;
 }
 
 function ReportsFormManager<TData, TInitData = Partial<TData>>({
@@ -25,6 +28,9 @@ function ReportsFormManager<TData, TInitData = Partial<TData>>({
   isOpen,
   onRequestClose,
   onChange,
+  formMode,
+  onSwitchToEdit,
+  onRemove,
 }: Readonly<ReportsFormManagerProps<TData, TInitData>>): ReactElement | null {
   const handleFormSubmit = (formDataFromComponent: TData): void => {
     onSubmit(formDataFromComponent, initialData);
@@ -42,6 +48,9 @@ function ReportsFormManager<TData, TInitData = Partial<TData>>({
       isLoading={isLoading}
       formTitle=""
       onChange={onChange}
+      formMode={formMode}
+      onSwitchToEdit={onSwitchToEdit}
+      onRemove={onRemove as ((record: Partial<TData>) => void) | undefined}
     />
   );
 }
@@ -49,6 +58,9 @@ function ReportsFormManager<TData, TInitData = Partial<TData>>({
 ReportsFormManager.defaultProps = {
   initialData: null,
   onChange: () => {},
+  formMode: 'edit',
+  onSwitchToEdit: undefined,
+  onRemove: undefined,
 };
 
 export default ReportsFormManager;

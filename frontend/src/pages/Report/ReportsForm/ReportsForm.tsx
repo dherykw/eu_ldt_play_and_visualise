@@ -39,6 +39,7 @@ interface ReportsFormProps {
   readonly onCancel: () => void;
   readonly isLoading: boolean;
   readonly onChange?: (formData: ReportsFormData) => void;
+  readonly formMode?: 'edit' | 'view';
 }
 
 function ReportsForm({
@@ -47,12 +48,15 @@ function ReportsForm({
   onCancel,
   isLoading,
   onChange,
+  formMode = 'edit',
 }: ReportsFormProps): React.ReactElement {
   const { t } = useTranslation();
   const apiService: IApiService = useContext(ApiServiceContext)!;
-  const { mapId } = useParams<{ mapId: string }>();
+  const { mapId: mapIdFromUrl } = useParams<{ mapId: string }>();
+  const mapId = mapIdFromUrl || (initialData as ReportsFormData & { map_id?: string })?.map_id;
   const TRANSLATION_PREFIX = 'domains.reports';
   const isEditContext: boolean = !!initialData && 'name' in initialData;
+  const isReadOnly = formMode === 'view';
 
   const { validator, isValidating } = useValidateUniqueHook<ReportsModel>({
     apiService,
@@ -62,7 +66,7 @@ function ReportsForm({
     isEditContext,
   });
 
-  const { allMapsLoading, mapImage, availableLayers, availablePlots } = useAvailableMapItems();
+  const { allMapsLoading, mapImage, availableLayers, availablePlots } = useAvailableMapItems(mapId);
 
   const [mapErrors] = useState<MapError[]>([]);
   const lastValidatedName = useRef<string | null>(null);
@@ -211,6 +215,8 @@ function ReportsForm({
         validateName={validateName}
         mapImage={mapImage}
         isLoadingMap={allMapsLoading}
+        isReadOnly={isReadOnly}
+        initialData={initialData}
       />
 
       <Box sx={{ display: 'flex', gap: 2, flexDirection: { xs: 'column', md: 'row' } }}>
@@ -225,6 +231,7 @@ function ReportsForm({
             onSelectionChange={handleLayersSelectionChange}
             onReorderLayers={handleReorderLayers}
             onRemoveLayer={handleRemoveLayer}
+            isReadOnly={isReadOnly}
           />
         </Box>
 
@@ -239,26 +246,32 @@ function ReportsForm({
             onSelectionChange={handlePlotsSelectionChange}
             onReorderPlots={handleReorderPlots}
             onRemovePlot={handleRemovePlot}
+            isReadOnly={isReadOnly}
           />
         </Box>
       </Box>
 
-      <ReportsFormFrequency
-        control={control}
-        getValues={getValues}
-        trigger={trigger}
-        freqType={freqType}
-        watchedStartDate={watchedStartDate}
-        watchedMonthDay={watchedMonthDay}
-      />
+      {!isReadOnly && (
+        <ReportsFormFrequency
+          control={control}
+          getValues={getValues}
+          trigger={trigger}
+          freqType={freqType}
+          watchedStartDate={watchedStartDate}
+          watchedMonthDay={watchedMonthDay}
+          isReadOnly={isReadOnly}
+        />
+      )}
 
-      <FormButtons
-        onCancel={onCancel}
-        onSave={handleSubmit(handleFormSubmit)}
-        isLoading={actualIsSubmitting}
-        isSubmitDisabled={isSubmitDisabled}
-        onValidate={handleValidateBeforeSave}
-      />
+      {!isReadOnly && (
+        <FormButtons
+          onCancel={onCancel}
+          onSave={handleSubmit(handleFormSubmit)}
+          isLoading={actualIsSubmitting}
+          isSubmitDisabled={isSubmitDisabled}
+          onValidate={handleValidateBeforeSave}
+        />
+      )}
     </Box>
   );
 }
@@ -269,7 +282,7 @@ ReportsForm.defaultProps = {
 };
 
 export function ReportsFormAdapter(props: Readonly<FormComponentRenderProps<ReportsFormData>>) {
-  const { initialData, onSubmit, onCancel, isLoading } = props;
+  const { initialData, onSubmit, onCancel, isLoading, formMode } = props;
 
   const convertedInitialData: Partial<ReportsFormData> | undefined = initialData
     ? {
@@ -287,6 +300,7 @@ export function ReportsFormAdapter(props: Readonly<FormComponentRenderProps<Repo
       onSubmit={onSubmit}
       onCancel={onCancel}
       isLoading={isLoading}
+      formMode={formMode}
     />
   );
 }

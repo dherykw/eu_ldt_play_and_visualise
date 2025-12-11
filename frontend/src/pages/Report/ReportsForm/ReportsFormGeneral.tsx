@@ -22,12 +22,15 @@ import { useTranslation } from 'react-i18next';
 import PVTextField from '../../../components/Forms/PVTextField';
 import { MAX_LENGTH_FIELDS } from '../../../config/config.const';
 import { ReportsFormData } from '../../../models/reports.model';
+import ReportsFormDetailsGeneral from './ReportsFormDetailsGeneral';
 
 interface ReportsFormGeneralProps {
   readonly control: Control<ReportsFormData>;
   readonly validateName: (value: string) => Promise<boolean | string>;
   readonly mapImage: string | null;
   readonly isLoadingMap: boolean;
+  readonly isReadOnly?: boolean;
+  readonly initialData?: Partial<ReportsFormData>;
 }
 
 function ReportsFormGeneral({
@@ -35,9 +38,22 @@ function ReportsFormGeneral({
   validateName,
   mapImage,
   isLoadingMap,
+  isReadOnly = false,
+  initialData,
 }: ReportsFormGeneralProps): React.ReactElement {
   const { t } = useTranslation();
   const TRANSLATION_PREFIX = 'domains.reports';
+
+  if (isReadOnly) {
+    return (
+      <ReportsFormDetailsGeneral
+        control={control}
+        mapImage={mapImage}
+        isLoadingMap={isLoadingMap}
+        updatedAt={initialData?.updatedAt}
+      />
+    );
+  }
 
   return (
     <Accordion className="accordion-style" defaultExpanded>
@@ -67,6 +83,7 @@ function ReportsFormGeneral({
               },
             }}
             muiProps={{
+              disabled: isReadOnly,
               InputProps: {
                 className: 'input-style',
                 inputProps: { maxLength: MAX_LENGTH_FIELDS.MEDIUM + 1 },
@@ -85,6 +102,7 @@ function ReportsFormGeneral({
               },
             }}
             muiProps={{
+              disabled: isReadOnly,
               multiline: true,
               rows: 4,
               InputProps: {
@@ -110,16 +128,19 @@ function ReportsFormGeneral({
                     value="PRIVATE"
                     control={<Radio />}
                     label={t(`${TRANSLATION_PREFIX}.scope.private`)}
+                    disabled={isReadOnly}
                   />
                   <FormControlLabel
                     value="RESTRICTED"
                     control={<Radio />}
                     label={t(`${TRANSLATION_PREFIX}.scope.restricted`)}
+                    disabled={isReadOnly}
                   />
                   <FormControlLabel
                     value="PUBLIC"
                     control={<Radio />}
                     label={t(`${TRANSLATION_PREFIX}.scope.public`)}
+                    disabled={isReadOnly}
                   />
                 </RadioGroup>
               )}

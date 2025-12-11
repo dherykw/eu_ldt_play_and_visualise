@@ -16,6 +16,9 @@ interface ReportsMutationsProps {
   readonly isParentLoading?: boolean;
   readonly onFormChange?: (formData: DSFormData) => void;
   readonly isFormOpen: boolean;
+  readonly formMode?: 'edit' | 'view';
+  readonly onSwitchToEdit?: () => void;
+  readonly onRemove?: (record: ReportsModel) => void;
 }
 
 function ReportsMutations({
@@ -25,6 +28,9 @@ function ReportsMutations({
   isParentLoading,
   onFormChange,
   isFormOpen,
+  formMode,
+  onSwitchToEdit,
+  onRemove,
 }: ReportsMutationsProps): React.ReactElement {
   const handleSubmission = (formData: DSFormData): Promise<void> | void => onFormSubmit(formData);
 
@@ -39,6 +45,9 @@ function ReportsMutations({
       isOpen={isOpen}
       onRequestClose={onClosePanel}
       onChange={onFormChange ?? ReportsMutations.defaultProps.onFormChange}
+      formMode={formMode}
+      onSwitchToEdit={onSwitchToEdit}
+      onRemove={onRemove}
     />
   );
 }
@@ -47,6 +56,9 @@ ReportsMutations.defaultProps = {
   recordToManage: undefined,
   isParentLoading: false,
   onFormChange: () => {},
+  formMode: 'edit',
+  onSwitchToEdit: undefined,
+  onRemove: undefined,
 };
 
 export default ReportsMutations;

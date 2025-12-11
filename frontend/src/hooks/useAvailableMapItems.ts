@@ -20,9 +20,10 @@ interface UseAvailableMapItemsResult {
   availablePlots: LayerItem[];
 }
 
-function useAvailableMapItems(): UseAvailableMapItemsResult {
+function useAvailableMapItems(mapIdProp?: string): UseAvailableMapItemsResult {
   const apiService: IApiService = useContext(ApiServiceContext)!;
-  const { mapId } = useParams<{ mapId: string }>();
+  const { mapId: mapIdFromUrl } = useParams<{ mapId: string }>();
+  const mapId = mapIdProp || mapIdFromUrl;
 
   const [mapImage, setMapImage] = useState<string | null>(null);
   const [availableLayers, setAvailableLayers] = useState<LayerItem[]>([]);

@@ -188,9 +188,10 @@ function formatDateCompact(date: dayjs.Dayjs): string {
 
 function getDtStartUTC(frecuency: ReportsFormData['frecuency']): string {
   if (!frecuency.startDate) return '';
+
   let dateBase = dayjs(frecuency.startDate);
-  let targetHour = dateBase.hour();
-  let targetMinute = dateBase.minute();
+  let targetHour = 0;
+  let targetMinute = 0;
   const targetSecond = 0;
 
   if (frecuency.time) {
@@ -198,37 +199,9 @@ function getDtStartUTC(frecuency: ReportsFormData['frecuency']): string {
     targetHour = timeObj.hour();
     targetMinute = timeObj.minute();
   }
+
   dateBase = dateBase.hour(targetHour).minute(targetMinute).second(targetSecond);
-  return formatDateCompact(dateBase.utc());
-}
-
-function getWeeklyDtStartUTC(frecuency: ReportsFormData['frecuency']): string {
-  if (!frecuency.startDate) return '';
-  let dateBase = dayjs(frecuency.startDate);
-  let targetHour = dateBase.hour();
-  let targetMinute = dateBase.minute();
-
-  if (frecuency.time) {
-    const timeObj = dayjs(frecuency.time);
-    targetHour = timeObj.hour();
-    targetMinute = timeObj.minute();
-  }
-  dateBase = dateBase.hour(targetHour).minute(targetMinute).second(0);
-
-  const dayMap: Record<string, number> = { SU: 0, MO: 1, TU: 2, WE: 3, TH: 4, FR: 5, SA: 6 };
-
-  if (frecuency.daysOfWeek.length === 1) {
-    const selectedDayStr = frecuency.daysOfWeek[0];
-    const selectedDayIdx = dayMap[selectedDayStr];
-
-    if (dateBase.day() !== selectedDayIdx) {
-      dateBase = dateBase.day(selectedDayIdx);
-      if (dateBase.isBefore(dayjs(frecuency.startDate))) {
-        dateBase = dateBase.add(1, 'week');
-      }
-    }
-  }
-  return formatDateCompact(dateBase.utc());
+  return formatDateCompact(dayjs.utc(dateBase.format()));
 }
 
 function buildStandardRule(
@@ -302,10 +275,7 @@ const generateRRULEByFrequency = (frecuency: ReportsFormData['frecuency']): stri
       const dtStart = getDtStartUTC(frecuency);
       return dtStart ? `DTSTART:${dtStart}` : '';
     }
-    case 'WEEKLY': {
-      const dtStart = getWeeklyDtStartUTC(frecuency);
-      return dtStart ? buildStandardRule(frecuency.freqType, dtStart, frecuency) : '';
-    }
+    case 'WEEKLY':
     case 'MONTHLY': {
       const dtStart = getDtStartUTC(frecuency);
       return dtStart ? buildStandardRule(frecuency.freqType, dtStart, frecuency) : '';

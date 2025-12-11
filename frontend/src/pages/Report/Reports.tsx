@@ -21,6 +21,7 @@ import { useApiService } from '../../context/ApiServiceContext';
 import CrudView from '../../crud/CrudView';
 import type { CrudViewProps, MutationsProps } from '../../crud/CrudView';
 import ReportsMutations from './ReportsMutations';
+import FormViewButtons from '../../components/Forms/FormViewButtons';
 
 const DOMAIN = 'reports';
 const domainKey = `domains.${DOMAIN}`;
@@ -58,6 +59,7 @@ const getReportsBreadcrumbs = (
   status: CrudStateType,
   mapName: string,
   mapId: string,
+  reportName: string | undefined,
   t: (key: string) => string,
 ): Array<{ label: string; path?: string }> => {
   const baseBreadcrumbs = [
@@ -73,6 +75,9 @@ const getReportsBreadcrumbs = (
   }
   if (status === CS.FORM_EDIT || status === CS.EDIT_ERROR) {
     return [...baseBreadcrumbs, { label: t(`${domainKey}.edit`) }];
+  }
+  if (status === CS.FORM_VIEW) {
+    return [...baseBreadcrumbs, { label: reportName || t('common.details') }];
   }
 
   return baseBreadcrumbs;
@@ -120,10 +125,16 @@ const Reports = function ReportsComponent(): ReactElement {
 
   useEffect(() => {
     if (mapId && !isLoadingMap) {
-      const breadcrumbs = getReportsBreadcrumbs(state.status, mapName, mapId, t);
+      const breadcrumbs = getReportsBreadcrumbs(
+        state.status,
+        mapName,
+        mapId,
+        state.current?.name,
+        t,
+      );
       setBreadcrumbs(breadcrumbs);
     }
-  }, [mapId, mapName, setBreadcrumbs, t, state.status, isLoadingMap]);
+  }, [mapId, mapName, setBreadcrumbs, t, state.status, state.current?.name, isLoadingMap]);
 
   const pageActions = useCallback((): CrudViewProps<DSModel, DSFormData>['pageActions'] => {
     if (!isButtonVisible(state.status)) {
@@ -165,10 +176,25 @@ const Reports = function ReportsComponent(): ReactElement {
   ]);
 
   let pageTitle = `${t('domains.reports.home')} ${mapName || t('common.unknown_map')}`;
+  let pageTitleActions: React.ReactNode = null;
+
   if (state.status === CS.FORM_NEW || state.status === CS.NEW_ERROR) {
     pageTitle = t(`${domainKey}.create`);
   } else if (state.status === CS.FORM_EDIT || state.status === CS.EDIT_ERROR) {
     pageTitle = t(`${domainKey}.edit`);
+  } else if (state.status === CS.FORM_VIEW) {
+    pageTitle = t(`${domainKey}.report_details`);
+    pageTitleActions = (
+      <FormViewButtons
+        onEdit={handlers.onSwitchToEdit}
+        onDelete={() => state.current && handlers.onRemove(state.current)}
+        onExport={async () => {
+          if (state.current) {
+            await handlers.onExport(state.current.id);
+          }
+        }}
+      />
+    );
   }
 
   return (
@@ -180,6 +206,7 @@ const Reports = function ReportsComponent(): ReactElement {
       }}
       uiFlags={uiFlags}
       pageTitle={pageTitle}
+      pageTitleActions={pageTitleActions}
       pageActions={pageActions()}
       activeSnackbars={activeSnackbars}
       listHookError={listHookError as { code?: string; message?: string } | null}
@@ -197,9 +224,12 @@ const Reports = function ReportsComponent(): ReactElement {
         onClosePanel: handlers.onClosePanel,
         onConfirmRemove: handlers.onConfirmRemove,
         onCancelRemove: handlers.onCancelRemove,
+        onSwitchToEdit: handlers.onSwitchToEdit,
         listActions: {
           onEdit: handlers.onEdit,
           onRemove: handlers.onRemove,
+          onDetails: handlers.onDetails,
+          onInstanceHistory: handlers.onInstanceHistory,
         },
       }}
       text={{
@@ -208,6 +238,7 @@ const Reports = function ReportsComponent(): ReactElement {
         deleteBody: t(`${domainKey}.delete_body`),
       }}
       t={t}
+      formMode={state.status === CS.FORM_VIEW ? 'view' : 'edit'}
     />
   );
 };

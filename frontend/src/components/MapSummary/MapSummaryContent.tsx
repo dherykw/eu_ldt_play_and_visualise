@@ -280,10 +280,14 @@ export default function MapSummaryContent({
       renderCell: (params) => {
         const isInteractive = params.row.configuration?.interactive;
         const interactive = String(isInteractive) === 'true';
-        return interactive ? (
-          <CheckCircleIcon sx={{ color: theme.palette.success.main }} />
-        ) : (
-          <CancelIcon sx={{ color: theme.palette.error.main }} />
+        return (
+          <Box data-testid={interactive ? 'interactive-on' : 'interactive-off'}>
+            {interactive ? (
+              <CheckCircleIcon sx={{ color: theme.palette.success.main }} />
+            ) : (
+              <CancelIcon sx={{ color: theme.palette.error.main }} />
+            )}
+          </Box>
         );
       },
     },

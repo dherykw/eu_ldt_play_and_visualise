@@ -393,7 +393,10 @@ export default function MapSummaryContent({
       </Box>
 
       {municipality && municipality.length > 0 && (
-        <Box sx={{ display: 'flex', flexDirection: 'column', gap: '16px', paddingTop: '8px' }}>
+        <Box
+          data-testid="map-summary-municipalities"
+          sx={{ display: 'flex', flexDirection: 'column', gap: '16px', paddingTop: '8px' }}
+        >
           <Typography sx={{ ...theme.typography.title4 }}>
             {translation('maps.municipalities')}
           </Typography>
@@ -403,12 +406,14 @@ export default function MapSummaryContent({
             columns={municipalityColumns}
             disableRowSelectionOnClick
             hidePagination={true}
-            data-testid="map-summary-municipalities"
           />
         </Box>
       )}
 
-      <Box sx={{ display: 'flex', flexDirection: 'column', gap: '16px', paddingTop: '8px' }}>
+      <Box
+        data-testid="map-summary-datalayers"
+        sx={{ display: 'flex', flexDirection: 'column', gap: '16px', paddingTop: '8px' }}
+      >
         <Typography sx={{ ...theme.typography.title4 }}>
           {translation('maps.datalayers')}
         </Typography>
@@ -418,11 +423,13 @@ export default function MapSummaryContent({
           columns={dataLayerColumns}
           disableRowSelectionOnClick
           hidePagination
-          data-testid="map-summary-datalayers"
         />
       </Box>
 
-      <Box sx={{ display: 'flex', flexDirection: 'column', gap: '16px', paddingTop: '8px' }}>
+      <Box
+        data-testid="map-summary-layers"
+        sx={{ display: 'flex', flexDirection: 'column', gap: '16px', paddingTop: '8px' }}
+      >
         <Typography sx={{ ...theme.typography.title4 }}>
           {translation('domains.maps.fields.layers')}
         </Typography>
@@ -432,12 +439,14 @@ export default function MapSummaryContent({
           columns={layerColumns}
           disableRowSelectionOnClick
           hidePagination
-          data-testid="map-summary-layers"
         />
       </Box>
 
       {plots && plots.length > 0 && (
-        <Box sx={{ display: 'flex', flexDirection: 'column', gap: '16px', paddingTop: '8px' }}>
+        <Box
+          data-testid="map-summary-plots"
+          sx={{ display: 'flex', flexDirection: 'column', gap: '16px', paddingTop: '8px' }}
+        >
           <Typography sx={{ ...theme.typography.title4 }}>{translation('maps.plots')}</Typography>
           <PVDataGrid
             variants={{ scope: 'crud' }}
@@ -445,7 +454,6 @@ export default function MapSummaryContent({
             columns={plotColumns}
             disableRowSelectionOnClick
             hidePagination={true}
-            data-testid="map-summary-plots"
           />
         </Box>
       )}
